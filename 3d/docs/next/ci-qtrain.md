@@ -1,7 +1,7 @@
 # 🚇 The Q to Manhattan (`ci/qtrain`, roadmap 84) — hand-over
 
 What it is: FEATURES.md › qtrain · how: ARCHITECTURE › The Q past the last station. Switch `3d/js/features/qtrain/data.js` ON
-(`?qtrain=0` off). Built on `ci/coney`, so Coney Island's code comes with it; its own switch stays OFF and is not this branch's.
+(`?qtrain=0` off). Works with Coney Island's switch on or off.
 Look: ▶ PLAY, Avenue J station — or `__lulu3d.ctx.qtrain.go()` / `goHome()` in the console. Pictures: `3d/docs/qa/qtrain-*.jpg`
 (`QT_SHOTS=1 [QT_UPRIGHT=1] [QT_ONLY=<regex>] SMOKE3D_ONLY=qtrainlook`).
 

@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "q-to-manhattan", date: "2026-12-22", kind: "big", emoji: "🚇", title: "The Q goes over the bridge",
         text: "Ride the Q from Avenue J to Manhattan, free. Get a window seat: the bridge is the good part. The stairs come up by Gelt Street.", where: "midwood:manhattanQ" },
+    { id: "coney-island", date: "2026-12-22", kind: "big", emoji: "🎡", title: "Last stop: Coney Island",
+        text: "Stay on the Q past Kings Highway. There's a coaster, a wheel, a beach and a very good hot dog. Watch the gulls.", where: "midwood:coneyQ" },
     { id: "glowup-hands", date: "2026-12-22", kind: "small", emoji: "🦮", title: "Hands, handles and a leash",
         text: "Your dog walks on a leash now. The pizza man puts the slice right in your hand. And Lulu finally sits down in her car like a person." },
     { id: "glowup-real-moves", date: "2026-12-22", kind: "small", emoji: "🐶", title: "Down to say hello",

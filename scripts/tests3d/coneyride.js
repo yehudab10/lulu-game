@@ -16,12 +16,16 @@ module.exports = {
     const car0 = await g(`(() => { const s = ctx.foot.debug.F.car && ctx.foot.debug.F.car.stub; return s ? { x: s.x, z: s.z } : null; })()`);
     // to Kings Hwy's door, and the timetable run on to the outbound Q standing there
     const door = await g(`(() => { const S = ctx.useit.debug.station; S.ensure(); const s = S.ST.list.find(q => q.name === "KINGS HWY"), F = ctx.foot.debug.F, x = s.door.x + 0.6, z = s.door.z; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return { x, z }; })()`);
-    const seen = await t.L(`import("./js/features/town/rail.js").then(m => { const c = __lulu3d.ctx, S = c.useit.debug.station, s = S.ST.list.find(q => q.name === "KINGS HWY"); for (let i = 0; i < 900; i++) { if (S.trains().some(tr => tr.cfg.local && !S.nextStop(tr, s) && [0.2, 3, 6].every(a => { const r = m.railAt(tr, m.railNow() + a, {}); return r.on && r.dwell && Math.abs(r.z - s.zc) < 1; }))) return i; m.railSkip(1); } return -1; })`);
+    // (a train can pull out between the jump and the look: then the next one)
+    let seen = -1, lab = "";
+    for (let n = 0; n < 6 && !/CONEY/.test(lab); n++) {
+    seen = await t.L(`import("./js/features/town/rail.js").then(m => { const c = __lulu3d.ctx, S = c.useit.debug.station, s = S.ST.list.find(q => q.name === "KINGS HWY"); for (let i = 0; i < 900; i++) { if (S.trains().some(tr => tr.cfg.local && !S.nextStop(tr, s) && [0.2, 3, 6].every(a => { const r = m.railAt(tr, m.railNow() + a, {}); return r.on && r.dwell && Math.abs(r.z - s.zc) < 1; }))) return i; m.railSkip(1); } return -1; })`);
     const kh = await t.L(`import("./js/features/town/plan.js").then(m => { const q = m.toLocal(${door.x} - 0.6, ${door.z}, {}); return [+q.x.toFixed(1), +q.z.toFixed(1)]; })`), pin = await g(`(ctx.pins && ctx.pins.get("midwood:coneyQ") || {}).local`);
     t.check("the Map's pin is at that door", !pin || Math.hypot(pin[0] - kh[0], pin[1] - kh[1]) < 4, JSON.stringify([pin, kh]));
-    t.check("the outbound Q stops at Kings Hwy", seen >= 0, seen);
     await t.frames(6);
-    const lab = await g(`(() => { const s = ctx.foot.debug.interactables(); return s ? s.label : ""; })()`);
+    lab = await g(`(() => { const s = ctx.foot.debug.interactables(); return s ? s.label : ""; })()`);
+    }
+    t.check("the outbound Q stops at Kings Hwy", seen >= 0, seen);
     t.check("✋ RIDE THE Q → CONEY ISLAND at the station door", /CONEY ISLAND/.test(lab), lab);
     if (process.argv.includes("--shots")) await t.shot("kings");
     await g(`(() => { const c = ctx.coney.debug; c.find(); c.board("coney", "test"); return true; })()`);

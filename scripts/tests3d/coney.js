@@ -10,7 +10,7 @@ module.exports = {
     const err = () => g(`ctx.coney.debug.C.err || ctx.coney.debug.Q.err`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await g(`(ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
-    t.check("on in this test, off by default for players", await g(`ctx.coney.on`));
+    t.check("the switch is on", await g(`ctx.coney.on`));
     await g(`(window.__go = null, ctx.coney.go("boardwalk").then(v => window.__go = v), true)`);
     if (!await t.until(`window.__go != null`, "she can be put on the boardwalk", 180000)) return;
     await t.frames(20);
