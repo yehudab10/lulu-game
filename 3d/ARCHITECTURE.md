@@ -6873,3 +6873,15 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
 - **Money** (rule 5): nothing pays before it stands; a shop's till is a rate on HER coins (`TUNE.payback` 240 beats ≈ 60 h of play), each
   further shop × 0.94; a tax fills the town's purse (`S.purse`), never hers; upkeep is a sink. The town's money can never reach her wallet here.
 - **Cost:** `tick` returns on its first line while she has nothing going; no meshes, no per-frame DOM.
+
+## What gets built (`features/works/`, roadmap 88 B, `ci/works`)
+
+Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch `tune.js › SWITCH` (ON; `?works=0`: the plot is coneypark's empty lot again, her save is untouched).
+* **A ride is six numbers and the clock**: `{ move, theme, size, speed, safety, seed }` (`ride.js › clean` makes any junk into one). `moves.js › make(R)` → `car(i, u, m)` / `parts[].at(j, u, m)`, pure functions of u = seconds into the ride; at u 0 and `dur` everything is where she gets on. `ride.js › at(r, now)` = the round: 12 s loading → the ride → 17 s spare; trip n jams when `h01(seed, n)` says so, and uses the spare time to hang there. Same numbers + same second = the same picture on every screen, 0 messages. The bumpers are played through once with + − × ÷ √ only, so every machine gets the same bumps; the coasters' timetable is energy, as `coneypark/track.js`.
+* **A new move** = one row in `moves.js` (stay inside x ± 14.6, z ± 14 round the ride's middle; `row: true` when cars stand one behind another: a closer face camera); **a new theme** = one row in `themes.js` (`car(k)`: floor y 0, bench top 0.62; `prop(k)`: about 3 m, on y 0). It works with all the others; run `worksrules` and look at `scripts/works-sheet.js`.
+* **Drawn as** decor's Kit: one merged mesh a material for what stands still, one for the front, an InstancedMesh a turning part, the cars, the riders: 7–12 draws, 14–40k triangles. `Bag.rising()` sorts the parts from the ground up, so `B.rise(k)` (a growing draw range) builds it bottom first, for nothing.
+* **The plot** (`plot.js`): one attraction (`ctx.coney.addAttraction`, id `works`, plot `extra`) that shows the row of her save: empty (coneypark's `lot.js`) → site (`site.js`) → ready → open; `index.js › rebuild` takes it down and up again when that changes. Riding = a foot script on coneypark's `kit.js` (clock id `works`, `hurry` when she's alone, seats 4084–4089, hands up 4090–4095).
+* **Money** (`books.js`, pure): `perBeat(r, { beats, painted, n, paid })`; `index.js › earn` runs on played time, never on Shabbos / Yom Tov. Coins come in at two places: the box, the scrap.
+* **With `features/bigidea`**: an idea `{ do: "build", what: coaster | spinner | slowride | wheel, where: "coney:extra", opts: { move, theme, size, speed, safety, permit } }` goes straight into `raise(idea, lot, { paid, mins })`. Mr. Fink's plans (`plot.js › plans`) are the way in until its screen opens at the lot.
+* **Party parity / golden rule 11**: friends see her sit in her seat; what stands on THEIR plot is their own (seeing hers: step 4 of the plan). Nothing in Dina's mode.
+

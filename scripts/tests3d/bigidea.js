@@ -65,6 +65,7 @@ module.exports = {
     // ── they fight; she answers ──
     await g(`(${S}.runs[0].fights = [ { who: "landlords", name: "Mendel Brick", k: "lawsuit", at: 1, left: 5, push: 4, on: 0 }, { who: "kids", name: "Ezzy", k: "chalk", at: 1, left: 2, push: 1, on: 0 } ], ${S}.runs[0].up = 60, ${S}.runs[0].t = 0.2, true)`);
     await t.until(`__lulu3d.ctx.bigidea.debug.E.needsHer() === 2`, "the first answers come while she plays", 20000);
+    t.check("Ima texts her that somebody's fighting it", /start/.test(await g(`${S}.runs[0].told || ""`)));
     t.check("the fights came by themselves, on the game's own time", await g(`${S}.runs[0].b === 1`));
     await g(`(ctx.phone.openPhone("mine", { pin: "bigidea" }), true)`); await t.frames(8);
     t.check("the 📱 row says people are fighting it", /fighting it/.test(await g(`document.querySelector("#lpApp").innerText`) || ""));

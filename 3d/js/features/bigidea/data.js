@@ -3,7 +3,7 @@
 export const SWITCH = { on: true };
 export const CLOCK = {
     first: 45,                             // seconds of play till the first answer comes after she starts something
-    beat: 180,                             // seconds of play a beat while people are still fighting about it
+    // (…and a beat while people are still fighting about it: ideas.js › PACE, by its size)
     calm: 900,                             // …and once it stands (a morning / an evening)
 };
 export const PURSE = { start: 3000, income: 110, most: 12000, from: "midwood" };      // the TOWN's money (never hers): what comes in each calm beat
@@ -16,6 +16,8 @@ export const UI = {
     holy: "Not today. It'll keep till after Shabbos.",
     slot: { do: "Do what?", what: "Do it to what?", where: "Where?", how: "How will you get it done?" },
     size: ["Very small", "Regular size", "Very big"], tue: "Only on Tuesdays", tueOff: "Every day",
+    told: { from: "Ima", start: ["{name} is telling everybody about {gist}. Not nicely. Go and talk. Wear a sweater.", "The whole building's talking about {gist}. {name} is the loud one. Do something, mamaleh.", "I heard it from the fish man: {name} is against {gist}. You have time. Don't wait for all of it."],
+        losing: ["They're winning, about {gist}. I didn't raise you to let {name} win.", "It's not looking good for {gist}. Go NOW. The soup will wait."] },
     kept: "Nobody paid for it any more, so it stopped.",
     began: ["It's out there now. Listen.", "You said it out loud. There's no putting it back.", "Somebody's already heard. It was a quiet street."],
 };

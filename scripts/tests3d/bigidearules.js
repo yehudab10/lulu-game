@@ -112,7 +112,9 @@ module.exports = {
 
     let early = 0; const cst = { left: 0, fought: 0 };
     for (let q = 1; q <= 150; q++) { const j = mk("build", "coaster", "coney:extra", "own"); j.seed = q; let r = I.start(j, {}, 0, "c" + q); for (let b = 1; b < 40 && r.st === "on"; b++) r = I.step(r, {}, b).run; if (r.st === "fell") { if (r.b < I.TUNE.grace) early++; } else cst.left++; if (I.play(j, {}, "c" + q, 1).st === "stands") cst.fought++; }
-    t.check(`a coaster she paid for never falls before she's heard of a fight; left alone ${Math.round(cst.left / 1.5)} %, fought for ${Math.round(cst.fought / 1.5)} %`, early === 0 && cst.fought > 45 && cst.left < cst.fought);
+    t.check(`a coaster she paid for never falls before she's heard of a fight; left alone ${Math.round(cst.left / 1.5)} %, fought for ${Math.round(cst.fought / 1.5)} %`, early === 0 && cst.left >= 15 && cst.left < 60 && cst.fought > 75);
+    const hrs = i => I.TUNE.grace * I.paceOf(i) / 3600;
+    t.check(`before a big thing can fall she has hours of play (a coaster ${hrs(mk("build", "coaster", "coney:extra", "own")).toFixed(1)}, free rents ${hrs(mk("free", "rents", "midwood", "own")).toFixed(1)}); a small one is settled in minutes`, hrs(mk("build", "coaster", "coney:extra", "own")) >= 1.5 && hrs(mk("free", "rents", "midwood", "own")) >= 1.5 && hrs(mk("ban", "horns", "mw_j", "own")) <= 0.25);
 
     // ── who notices ──
     const st = (i, more) => Object.assign(I.start(i, {}, 0, "n1"), { b: 3, age: 0 }, more), here = { town: "midwood", street: "Avenue J" }, there = { town: "midwood", street: "Ocean Pkwy" };

@@ -14,7 +14,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - **Step 4 — other people's ideas** she fights with the same blocks. Then write down what the relay would need; don't build it.
 
 ## Decided
-- A beat = 3 minutes of play while people fight over it, 15 once it stands (a morning / an evening).
+- A beat = 3 to 30 minutes of play while people fight over it (by size, `PACE`), 15 once it stands (a morning / an evening).
 - The odds are real plays of the idea: once with nobody answering, once with a reasonable player (one answer a beat, 600 coins). Shown as "leave it to them" / "fight for it".
 - Children and Ima: talk or meet halfway only (menu, `act()`, `cleanRow`).
 - How hard a big idea is comes from the idea alone; who she is makes it LOUDER, not harder.
@@ -23,7 +23,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - A shop of hers pays 1/240 of what she put in each calm beat (close to a house's yield); other people's money never pays her.
 
 ## Unsure of
-- Nothing can fall before beat 4 (she has to hear of a fight first). The hardest roads: a big coaster (left alone 3 %, fought for about 4 in 10).
+- Nothing can fall before beat 4, and a beat of a fight lasts longer the bigger the idea is (`ideas.js › PACE`: 3 minutes of play for a small one, 25–30 for size 4–5 = about 2 hours at least). Ima texts her when the first fight comes and when she is losing. A coaster on her own money: left alone 11 %, fought for 73 %.
 - `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
 - Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
 - A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).

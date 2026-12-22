@@ -115,12 +115,22 @@ export function stop(run) {
     trim(); saveSoon(); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea });
 }
 
+/** Somebody tells her: once when the first fight comes, once when she's losing (only what's worth a text: size 3 and up, or real money). */
+function tell(run) {
+    const f = run.fights.find(x => x.on && x.left), k = run.up < 30 && run.told ? "losing" : "start";
+    if (!f || run.st !== "on" || (run.told || "").includes(k) || !(I.size(run.idea, {}) >= 3 || run.paid >= 800)) return;
+    run.told = (run.told || "") + k;
+    const L = UI.told[k], msg = L[Math.floor(I.roll(run.id, k) * L.length)].split("{name}").join(f.name).split("{gist}").join(I.gist(run.idea));
+    try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: UI.told.from, emoji: "💜", color: "#7E57C2", msg, thread: "ima", need: true }); } catch (e) { /* no phone */ }
+    emit("bigidea:told", { id: run.id, k, msg });
+}
 /** One beat of one idea. */
 export function beatRun(run) {
     const W = worldOf(run), town = townOf(run.idea), was = run.st, r = I.rowBeat(run, { a: [], c: run.c || [] }, W, run.b + 1);
     Object.assign(run, r.run);
     if (was !== "on") run.age = (run.age || 0) + 1;
     for (const e of r.events) { news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
+    tell(run);
     if (was === "stands") {
         if (r.bill.town) { if (purse(town) >= r.bill.town) S.purse[town] = purse(town) - r.bill.town; else lapse(run); }
         if (r.bill.hers && run.st === "stands") { if (!canPay(r.bill.hers) || !buyExtra("idea", "keep:" + run.id, r.bill.hers).ok) lapse(run); else run.kept = (run.kept || 0) + r.bill.hers; }
@@ -159,6 +169,6 @@ export function calmBeat() {
 export function tick(dt) {
     if (!S.runs.length && !Object.keys(S.nums).length) return;
     if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
-    for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? CLOCK.beat : r.t) - dt) <= 0) { r.t = CLOCK.beat; beatRun(r); trim(); saveSoon(); return; }
+    for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) { r.t = I.paceOf(r.idea); beatRun(r); trim(); saveSoon(); return; }
     if ((S.calm = (S.calm || 0) + dt) >= CLOCK.calm) { S.calm = 0; calmBeat(); }
 }
