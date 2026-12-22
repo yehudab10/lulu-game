@@ -64,7 +64,7 @@ export function showOff(id) { const S = SCREENS.find(s => s.id === id); if (S) M
 function look(dt) {
     const s = M.shot, S = s.S, cam = ctx.camera; s.t += dt; if (s.t > s.dur || !ctx.foot || !ctx.foot.active) { M.shot = null; return; }
     const part = S.parts[Math.floor((S.parts.length - 1) / 2)], y = (S.y0 + S.y1) / 2, hgt = S.y1 - S.y0, wide = S.parts.reduce((a, p) => a + p[2] - p[1], 0), up = cam.aspect < 1;
-    const f = Math.tan(cam.fov * Math.PI / 360), back = Math.max(hgt / f, wide / (f * cam.aspect)) * (up ? 0.62 : 0.72), u = S.parts.length > 1 ? (part[1] < 1 ? part[1] : part[2]) : (part[1] + part[2]) / 2;
+    const f = Math.tan(cam.fov * Math.PI / 360), back = Math.max(hgt / f, wide / (f * cam.aspect)) * (up ? 0.8 : 0.72), u = S.parts.length > 1 ? (part[1] < 1 ? part[1] : part[2]) : (part[1] + part[2]) / 2;
     const a = onWall(part[0], u, 0), b = onWall(part[0], u, Math.min(26, back)), o = ctx.manhattan.origin; _p.set(o.x + b.x, Math.max(2.4, y - 5), o.z + b.z); _l.set(o.x + a.x, y, o.z + a.z);
     const e = x => x * x * (3 - 2 * x), k = e(Math.min(1, s.t / 0.9)) * e(Math.min(1, (s.dur - s.t) / 0.8)); _m.lookAt(_p, _l, UP); _q.setFromRotationMatrix(_m);
     cam.position.lerp(_p, k); cam.quaternion.slerp(_q, k); cam.updateMatrixWorld();

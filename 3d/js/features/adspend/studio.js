@@ -15,7 +15,7 @@ import { showOff } from "./mordy.js";
 
 css("adspend", `
 .card.ad-card { width: min(600px, 100%); max-height: 96vh; padding: 14px; overflow: auto; text-align: left; color: #FFF6E9; background: linear-gradient(170deg, #2A1038, #150A22 70%); border: 3px solid #FFD54F; }
-.ad { display: grid; gap: 10px; }
+.ad { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .ad h3 { margin: 0; font-size: 19px; color: #FFE082; }
 .ad p { margin: 0; font-size: 14.5px; line-height: 1.35; color: #EBDDF7; }
 .ad-wall { position: relative; border-radius: 10px; padding: 7px; background: #0B0612; box-shadow: 0 0 0 2px #4A2C63, 0 0 34px var(--glow, rgba(255,120,60,.45)); }
@@ -27,15 +27,15 @@ css("adspend", `
 .ad-card .ad-b { font: inherit; font-weight: 800; border: 0; cursor: pointer; color: #2A1038; background: #FFD54F; border-radius: 12px; min-height: 44px; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .1s; }
 .ad-card .ad-b:active { transform: scale(.94); }
 .ad-card .ad-b.focus, .ad-card .ad-s.focus, .ad-card .ad-t.focus { outline: 3px solid #fff; outline-offset: 2px; }
-.ad-sw { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
-.ad-card .ad-s { width: 44px; height: 40px; border: 0; border-radius: 11px; cursor: pointer; padding: 0; position: relative; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+.ad-sw { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.ad-card .ad-s { width: 100%; height: 42px; border: 0; border-radius: 11px; cursor: pointer; padding: 0; position: relative; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
 .ad-card .ad-s.on { box-shadow: inset 0 0 0 3px #fff, 0 0 12px rgba(255,255,255,.45); }
 .ad-go { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
 .ad-go .btn { margin: 0; min-height: 48px; }
-.ad-ts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ad-ts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ad-card .ad-t { font: inherit; color: #fff; border: 0; cursor: pointer; border-radius: 14px; background: rgba(255,255,255,.1); padding: 10px 6px; display: grid; justify-items: center; align-content: end; gap: 6px; text-align: center; }
 .ad-card .ad-t.on { background: rgba(255,213,79,.24); box-shadow: inset 0 0 0 3px #FFD54F; }
-.ad-t canvas { border-radius: 4px; box-shadow: 0 0 14px rgba(255,255,255,.25); }
+.ad-t canvas { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 14px rgba(255,255,255,.25); }
 .ad-t b { font-size: 14.5px; line-height: 1.15; } .ad-t span { display: inline-flex; gap: 4px; align-items: center; font-weight: 800; color: #FFE082; }
 .ad-card .ad-env { font: inherit; font-size: 14px; font-weight: 700; color: #FFCDD2; background: none; border: 2px dashed rgba(255,138,128,.6); border-radius: 12px; min-height: 44px; padding: 6px 12px; cursor: pointer; }
 .ad-card .ad-env.on { color: #fff; border-style: solid; background: rgba(229,57,53,.28); } .ad-card .ad-env.focus { outline: 3px solid #fff; }
@@ -46,10 +46,10 @@ css("adspend", `
 .ad-li.off { opacity: .55; } .ad-li.off .ad-bar { background: #78909C; }
 .ad-li em { font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.12); } .ad-li em.hit { background: #2E7D32; } .ad-li em.flop { background: #C62828; } .ad-li em.dark { background: #455A64; }
 @media (orientation: landscape) and (max-height: 560px) {
-  .card.ad-card { width: min(800px, 96vw); padding: 12px; } .ad.two { grid-template-columns: 1.05fr 1fr; column-gap: 14px; } .ad.two > .ad-r { grid-column: 2; grid-row: 1 / span 6; display: grid; gap: 7px; align-content: start; }
+  .card.ad-card { width: min(800px, 96vw); padding: 12px; } .ad.two { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 14px; } .ad.two > .ad-wall { align-self: center; grid-row: 1 / span 6; } .ad.two > .ad-r { grid-column: 2; grid-row: 1 / span 6; display: grid; gap: 7px; align-content: start; }
   .ad-list { grid-template-columns: 1fr 1fr; column-gap: 18px; } .ad-row .ad-v { min-height: 40px; }
 }
-.ad-r { display: grid; gap: 8px; }
+.ad-r { display: grid; gap: 8px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .lp-ad { display: grid; gap: 10px; } .lp-ad canvas { width: 100%; height: auto; border-radius: 8px; }
 `);
 

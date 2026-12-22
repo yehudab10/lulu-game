@@ -16,7 +16,8 @@ import { store, saveNow, wallet } from "../../core/save.js";
 import { secs, SOURCE } from "../timessq/state.js";
 import { ADS, L as TL } from "../timessq/data.js";
 import { SCREENS } from "../timessq/layout.js";
-import "./art.js";
+import { ART } from "./art.js";
+import { SPONSOR } from "../banter/ads.js";
 import { SWITCH, COMPANIES, TIERS, TASTE, CROOK, WEEK, DAY, HOUR, L } from "./data.js";
 import * as R from "./rules.js";
 import { ADSPEND } from "../corporate/rules.js";
@@ -31,7 +32,6 @@ if (!Array.isArray(S.ads)) S.ads = [];
 S.ads = S.ads.filter(a => a && TIERS[a.tier] && R.decode(a.code) && a.until > a.at).slice(-12);
 export const V = { off: 0, rev: 0, show: null, log: [], t: 0, syncAt: 0 };
 export const live = () => SWITCH.on && ctx.enabled(ID) && !(ctx.G && ctx.G.mode === "dina") && !!(ctx.timessq && ctx.timessq.on);
-export const SWITCH_ON = () => SWITCH.on && !!ctx.enabled(ID);
 export const now = () => secs() * 1000 + V.off;
 const pickOf = (a, k) => a[Math.floor(R.h01(k) * a.length) % a.length];
 
@@ -162,7 +162,14 @@ on("boot", () => {
         render: el => import("./studio.js").then(m => m.phonePage(el)) }); } catch (e) { console.warn("[adspend] phone", e); }
 });
 
-ADSPEND.by = (co, day, income) => (SWITCH.on ? R.booksAds(co, day, income) : null);
+// 🛣️ the same ad on the highway: her own while it's up, else the week's biggest spender
+SPONSOR.by = () => {
+    if (!live()) return null;
+    const T = now(), mine = S.ads.filter(a => !a.co && a.until > T).slice(-1)[0], b = mine ? null : R.boardAt(T).find(x => x.turns), ad = mine ? R.decode(mine.code) : b && weekAds(T).find(a => a.id === b.id); if (!ad) return null;
+    return { key: "sponsor:" + ad.id + ":" + ad.line, bg: ["#FFFFFF", "#FFF3E0"], ink: "#212121", accent: ad.c1, art: g => { g.fillStyle = ad.c2; g.fillRect(-170, -170, 340, 340); g.scale(108, 108); (ART[ad.art] || ART.blank)(g); }, head: ad.name, sub: ad.line, small: "As seen in Times Square-ish",
+        react: mine ? ["That's MY ad! On the HIGHWAY!", "I know them. I AM them."] : ["They're on every wall in Manhattan too.", "How much does a company like that MAKE?"] };
+};
+ADSPEND.by = (co, day, income) => (SWITCH.on && ctx.timessq && ctx.timessq.on ? R.booksAds(co, day, income) : null);
 ctx.adspend = {
     get on() { return live(); },
     board: () => R.boardAt(now()), ads: () => mineUp().map(a => Object.assign({}, a)), quote, buy, margin,

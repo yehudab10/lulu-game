@@ -23,7 +23,7 @@ function wire() {
         ] });
     }
 }
-on("boot", () => { try { if (AD.SWITCH_ON()) wire(); } catch (e) { console.warn("[adspend] boss", e); } });
+on("boot", () => { try { if (AD.live()) wire(); } catch (e) { console.warn("[adspend] boss", e); } });
 /** What she decided goes up, and waits for its figures. */
 on("corp:work", e => {
     if (!e || e.id !== id(e.co) || !AD.live()) return;
