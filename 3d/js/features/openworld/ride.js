@@ -67,6 +67,14 @@ export function startRide(uid) {
     emit("stat", { id: "owRides", n: 1 });
     return "";
 }
+/** Her camera as she's let out: the picture GLIDES behind her own car / her — never a cut in one frame. (She may have got in half a second ago,
+ *  the camera still swinging round behind the driver's car: a snap finished that half-turn at once, 6–22 m — the driver arrested mid-ride,
+ *  qafriends.) Set down far from where she was looking from (a warp): a cut, as anywhere. */
+function outCam() {
+    const cam = ctx.cam, c = ctx.camera && ctx.camera.position, P = ctx.car.pos;
+    if (!cam) return;
+    if (cam.blend && c && Math.hypot(c.x - P.x, c.z - P.z) < 40) cam.blend(0.6); else cam.snap();
+}
 export function stopRide(quiet = false, opts = {}) {
     const uid = RIDE.uid;
     if (!uid) return false;
@@ -75,6 +83,8 @@ export function stopRide(quiet = false, opts = {}) {
     H.prompt("");
     const car = ctx.car, rc = ctx.party && ctx.party.remoteCar(uid), p = ctx.party && ctx.party.peer(uid);
     hideCar(false);
+    // (tests: which way everything faced as she was let out — car, the driver's car as drawn, the camera from the car)
+    { const c = ctx.camera && ctx.camera.position, d = a => (a == null ? "-" : Math.round(a * 57.3)); rlog("stop", `car ${d(car.h)} driver ${rc ? d(rc.h) + (rc.shown ? "" : " hidden") : "-"} cam ${c ? d(Math.atan2(car.pos.x - c.x, car.pos.z - c.z)) : "-"} state ${p ? p.m : "-"} pc ${p && p.x && Array.isArray(p.x.pc) ? d(p.x.pc[2] / 1000) : "-"}`); }
     // the driver parked + walked off (or went inside): out at the kerb by their parked car, on her feet
     const pc = p && p.x && Array.isArray(p.x.pc) ? p.x.pc : null;
     let slow = rc && rc.shown && !rc.foot && Math.abs(rc.speed) < 4;
@@ -87,7 +97,7 @@ export function stopRide(quiet = false, opts = {}) {
         car.s = n.s; car.d = n.d;
         car.vx = car.vz = 0; car.vF = 0;
         car.syncObject();
-        if (ctx.cam) ctx.cam.snap();
+        outCam();
         if (ctx.party) ctx.party.respawned();
         if (ctx.foot && ctx.foot.start && ctx.state === "playing") { try { ctx.foot.start("parked", { line: quiet ? "" : `Thanks for the lift, ${E.nameOf(uid)}! 👋` }); } catch (e) { console.error("[ride] out", e); } }
         if (!quiet) { tone(784, 0.1, "triangle", 0.14, 523); rumble(0.2, 0.3, 120); }
@@ -107,7 +117,7 @@ export function stopRide(quiet = false, opts = {}) {
         car.s = n.s; car.d = n.d;
         car.vx = rc.vx; car.vz = rc.vz; car.vF = Math.max(0, rc.speed);
     }
-    if (ctx.cam) ctx.cam.snap();
+    outCam();
     if (ctx.party) ctx.party.respawned();
     if (!quiet) { H.toast(`👋 Thanks for the lift, ${E.nameOf(uid)}!`, "pink"); tone(784, 0.1, "triangle", 0.14, 523); rumble(0.2, 0.3, 120); }
     emit("openworld:hopout", { uid, how: "car" });

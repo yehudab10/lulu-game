@@ -217,7 +217,7 @@ class Mate {
         const pose = this.em ? Object.assign({ walk }, this.em.E.pose) : poseOf(bits, walk);
         this.person.update(dt, pose);
         // (the room's own extras on her — features/market: her cart in front, her hands on it)
-        if (rt.def && rt.def.mate) { try { rt.def.mate(rt, this.person, bits & ROOM_BITS, dt); } catch (e) { /* a room's extra never breaks the friend */ } }
+        if (rt.def && rt.def.mate) { try { this.hc = p && p.hc; rt.def.mate(rt, this.person, bits & ROOM_BITS, dt, this); } catch (e) { /* a room's extra never breaks the friend */ } }
         if (this.em && this.em.E.hop) o.position.y += Math.abs(Math.sin(this.em.t * 7)) * this.em.E.hop;
         // the nametag: over her head, readable from the room's camera, out of the way when the camera's close
         if (this.tag) {

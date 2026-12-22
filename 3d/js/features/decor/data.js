@@ -71,6 +71,7 @@ export const SLOTS = [
         { id: "arcade_poster", icon: "🕹️", name: "Dovid & Bubbe's poster", price: 0, earned: true, desc: "Neon on black. Signed by Bubbe. In ballpoint. Firmly." },
         { id: "coney_photo", icon: "📸", name: "You, at the top of the Krechtzer", price: 0, earned: true, desc: "Three coins at the picture board. The scream is included." },
         { id: "tsq_photo", icon: "🎥", name: "You, forty feet wide", price: 0, earned: true, desc: "Off the big screen at Times Square-ish. Four coins. Your hair looks fine." },
+        { id: "dent_poster", icon: "🎬", name: "A poster from the Dent", price: 0, earned: true, desc: "There were nine of them upstairs. If you're in the picture, it's the one with you." },
         { id: "tsq_caricature", icon: "🖍️", name: "You, by Zelig", price: 0, earned: true, desc: "Drawn standing up at Times Square-ish. The head's a little big. Is it?" },
         { id: "coney_poster", icon: "🎢", name: "The Krechtzer poster", price: 0, earned: true, desc: "Groaning since 1931. From the boardwalk, for a fistful of tickets." },
         // (🔦 EARNED at the end of a trail — features/secrets grants them, once per trail; never sold)
