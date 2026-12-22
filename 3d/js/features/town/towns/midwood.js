@@ -59,6 +59,9 @@ export default {
     ],
     // block faces (s / n / w / e = z− / z+ / x− / x+). "k,l": column (0 = Ocean Pkwy → E 8th … 4 = E 16th → Ocean Ave),
     // row (0 = Ave M → L, 1 = L → K, 2 = K → J); "k,Kings Hwy": the 4-sided blocks between Kings Hwy and Avenue M.
+    clearings: [          // (features/works/lots.js: empty lots an idea can be built on; the houses in the gap are left out)
+        { block: "2,1", face: "s", w: 22, d: 19, spot: "worksLot1" }, { block: "0,2", face: "e", w: 22, d: 19, spot: "worksLot2" },
+    ],
     blockDefault: "mwhomes",
     blocks: {
         "0,0": { faces: { w: "pkwy", s: "avem" } }, "1,0": { faces: { s: "avem", e: "dealer", n: "hospital" } }, "2,0": { faces: { s: "realty", w: "cia" } },    // (features/realestate: Brick by Brick Realty on Avenue M)
