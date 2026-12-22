@@ -1,0 +1,9 @@
+// A walk in the running game, as a strip: node scripts/artblock/strip.js <out.png> [query] [look]
+const path = require("path"), L = require("../looktest/lib.js"), { pop } = require("./pop.js"), { execFileSync } = require("child_process"), fs = require("fs");
+(async () => {
+  const [out, q = "", look = "woman", n = "8"] = process.argv.slice(2), s = await L.open({ query: q, quality: "medium", viewport: { width: 420, height: 390 }, scale: 1 }); await L.toMidwood(s, ["Avenue J", -69, 1.75]); await L.clean(s); await L.timeOfDay(s, "noon"); if (q.includes("artblock=1")) await s.until("__lulu3d.ctx.artblock.ready", "ready");
+  await s.L(pop(16)); await s.L(`import("/3d/js/features/homes/crowd.js").then(h => { const C = h.C, p = window.__p = C.peds.find(p => p.pop && p.look === "${look}" && p.kind === "walker" && p.st && p.st.name === "Avenue J"); for (const o of C.peds) if (o !== p && Math.abs(o.along + 50) < 14 && o.st === p.st) o.along += 24; p.side = -1; p.lat = p.want = 8.2; p.along = -54; if (p.type === 'stroller') p.type = 'woman'; p.props = null; p.dir = 1; p.lastNode = null; })`);
+  await s.L(`import("/3d/js/core/ctx.js").then(m => { m.hook("prerender", (dt, cam) => { const p = window.__p; window.__t = (window.__t || 0) + dt; if (!p) return; cam.position.set(p.x + 0.2, 1.2, p.z + 2.55); cam.lookAt(p.x, 0.92, p.z); cam.fov = 48; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }, 200); })`); await s.frames(30);
+  const f = [], d = path.dirname(out); for (let i = 0; i < +n; i++) { const x = path.join(d, `st${process.pid}-${i}.png`); await s.page.screenshot({ path: x }); f.push(x); await s.frames(2); }
+  console.log(JSON.stringify(await s.g(`({ x: window.__p.x, t: window.__t, errs: 0 })`)), s.errors.slice(0, 2)); execFileSync("convert", [...f.flatMap(x => ["(", x, "-crop", "210x390+105+0", "+repage", ")"]), "+append", out]); f.forEach(x => fs.unlinkSync(x)); await s.close();
+})().catch(e => { console.error(e); process.exit(1); });

@@ -30,6 +30,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/features/fresh/                        🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
   js/features/lulu/                         🎞️ the ANIMATED LULU (default): skinned Lulu on foot (person.js), a budget by graphics level, ?look=0 = today's; her improved car (car.js › ctx.carBuild.pick)
   js/features/cardoors/                     🚪 car doors: her car's door swings open, she steps in / out, it shuts behind her (ctx.carDoors; doors carved from the merged body — 0 extra draws while shut)
+  js/features/artblock/                     🎨 ONE BLOCK OF AVENUE J, done properly — asleep unless ?artblock=1: the art + motion trial (painted atlas, one body for everybody, motion by the ground)
   js/features/looktest/                     🎨 the LOOK TEST — asleep unless ?look=2: an improved car (+ a lite phone build), a skinned Lulu (walk / run / idle), better light by tier, a 🎨 panel to flip TODAY ↔ NEW + fps (3d/docs/looktest/README.md)
   js/features/heist/                        🏦 banks in the towns, cartoon robberies to foil, Lulu's own heist, road snatchers, the cops' stun nets + spike strips
   js/features/underworld/                   😈 crooked cops, Velvel's garage, the Fixer's jobs + heat, road-ragers / gang cars / pickpockets
@@ -6908,6 +6909,22 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 * **At a counter**: `show(code)` / `showToss(code)` put one number (0–4095) on the foot code's lean / throw: the race + lane + points, or the bagel + bottle. Everyone near reads it (`othersAt`, `boothCode`): her herring swims, her balls roll, her bagels fly there too. 0 messages, no new field.
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
+
+## One block of Avenue J (`features/artblock/`, roadmap 91, `ci/artblock` — OFF, `?artblock=1`)
+
+The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, `main.js` is imported, and the pictures + models (`3d/trial/artblock/`,
+1.8 MB, NOT in the app: `copy-web.js` stages a fixed list of folders) are fetched when she is in Midwood. Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
+* **It touches nobody's files.** `cut.js` swaps the INDEX of the town's merged clusters for one without the triangles that stand in the block's places; `crowd.js`
+  steps in front of the crowd's figure pools (`homes/crowd.js › C.rigs`) and of people spawned one by one (`lulu/npc.js › NPC.live`); `cards.js` takes the flat
+  shutters out of the storefronts' card mesh; the doors copy the town's door matrices, the kerb cars follow `T.pcars`. Colliders, spots and ids are never written. `ctx.artblock.flip(false)` = TODAY, all of it back.
+* **One material** (`material.js`): atlas × the shop's colour (atlas alpha = how much of it a texel takes) × occlusion baked in the vertices, plain Lambert. Per vertex
+  `aks` = kind, slot, how much of the shops' own light falls there after dark. A shop window is a flat quad with a ROOM worked out per pixel from one picture.
+* **One mesh a side** (`block.js › Pile`): each piece is a slice of the index: near, far ("thin" = the same corners, fewer triangles) or not at all; `move(it, matrix)` for a door or a shoved car.
+* **Pictures** (`squeeze.js`): a worker packs the .webp into ETC2 (phones) / DXT5 (computers): 1 byte a pixel instead of 4, no extra download; anything missing → the plain texture. `&artblocktex=etc|dxt|raw`.
+* **People** (`people.js` + `moves.js`): 24 bones, every garment in ONE mesh; a person's slot in the shared buffer holds only what they wear, their bones are a row of a
+  small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
+  A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
+* Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
 
