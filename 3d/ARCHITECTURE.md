@@ -6913,6 +6913,11 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
   the first download, nor in the app's bundle (`copy-web.js › EXCLUDE`): asked for when she walks in, the app's from lulu.boats.
 - **The house** (`house.js`): one merged mesh a part, seats instanced, the audience = Gelt Street's `crowd()`; who sits where and when he comes is a function of t; they step round her. Lights: the
   set's own + three (wash, colour, follow spot). LOW: 54 people, ~65 draws; faster than Gelt Street (`BW_SPEED=1 SMOKE3D_ONLY=broadwayspeed`).
+- **She's in it** (`onstage.js`): a part (`parts.js › PARTS[show][rung]`) names an actor of the score (`who`); every frame after `Stage.set` Lulu is put where he is (`shadow()`), with his step or gesture, and he is
+  hidden: no second staging. The chart is made from the score itself (`career.js › notesOf`: his dances → steps on every 2nd beat; his unsung lines → "Your line!"). The short version = `segs(S)`, seconds of the
+  show, played by driving `clock.js › force` (her own copy of the evening; null = back to the real one). Costumes over her own clothes: `wear(p, list)` → take off. `play.js` knows no stage: `street.js` uses it
+  through `ctx.foot.script`. A new show's parts: rows in PARTS + `S.can`; test `broadwaystage` checks the charts. Tests play with `play.js › auto { on, speed, miss }`.
+- **Her own show** isn't in the timetable (that is one for everybody): `producer.js › mount(prod)` puts a third row into `SHOWS` (`shows/index.js › put`), and it only ever plays on her own clock (`force`), never for others.
 - **Outside** (`town.js`): the marquee is a region of the square's atlas (`ctx.timessq.debug.T.P.repaint(id, fn)`), the booth a ✋, the hat `lotto.js` (pure), two rows in 📱.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
@@ -7083,6 +7088,9 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 - **Things that break** (`things.js`): `LIST` is laid out from `ctx.town.fronts` (same everywhere: the front's number), a new kind = a row in `STUFF` + `LOOKS` (whole, in bits). All of it near her is ONE mesh, rebuilt when something changes or she has walked 25 m (45 m on LOW, else 70).
 - **In a room** (`brawl.js`, called from `interiors/bar.js`): a room's person on loan = `rec.stunt` (the interiors engine leaves them alone) + a `RigBody` + a `Tumble` with the room's own `solid` (its walls, its `cols`) and its own particles / bubbles. The brawl starts on `rt.every`, so a public room starts it on
   everybody's screen at the same beat; what SHE does in it is hers. The cloud: one instanced mesh of puffs + five small meshes. `endBrawl(rt)` puts everybody back, whenever.
+- **The ring** (`gym.js`, `ring.js`, `ringdata.js`): the room is `ctx.interiors.ruckusgym`; its door = the first front on Avenue J that is CLOSED for good (`addGoneSign`: nobody can lease those, tag `ruckus:gym`). `startBout(rt, row, onBoard)` spawns the opponent (`rec.stunt`), `boutTick` drives both from the def's `tick`
+  (she's the engine's while she walks, a `RigBody` with `rt.lock` while she swings / rolls / flies), `RopeTumble` = a Tumble whose wall gives them back, `endBout(quit)` always puts everything back. Add an opponent = a row in `FOES`, then `node scripts/looktest/ruckusladder.js` (a masher, a hammerer and a reader against each: ~1 min).
+- **What comes to her** (`comes.js`): modes `mug` / `mugged` / `collect` in `engine.js › MODES`, `join(p, COMES.grudge)`; `options()` says what could come, `come(what)` starts it, `tickComes` is the clock (time on foot in town only) and ends any fight when a child turns up. Another one = a function in `come` + its row in `COMES`.
 - **The camera's step aside** after a big hit is not on LOW (it cost ~10 ms a frame there), not for something thrown, not in a food fight.
 - **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
 - **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW from one fixed camera: +1–3 draws, the frame's time the same (4 alternated pairs, `scripts/looktest/ruckusperf.js`); with the camera's step aside (`… ruckusperf.js free`) the picture shows more street: ~+45 draws, ~+20 % frame time in software WebGL while it lasts (≤ 4 s).

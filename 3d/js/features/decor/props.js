@@ -516,6 +516,15 @@ const IN = {
             });
             picture(k, tex, 0.6, 0.84, 0.8, 1.62, "#FF4F9A", 0.03, "glow");
         },
+        // 🥊 features/ruckus: the belt from Pincus's Gym
+        ruckus_belt(k) {
+            const tex = paintTex("art:ruckus_belt", 384, 192, (g, W, H) => {
+                g.fillStyle = "#2B1414"; g.fillRect(0, 0, W, H); g.fillStyle = "#8E1B1B"; g.fillRect(16, H / 2 - 32, W - 32, 64); g.fillStyle = "#5D1010"; g.fillRect(16, H / 2 + 20, W - 32, 12);
+                for (const [x, r] of [[W * 0.2, 34], [W * 0.8, 34], [W / 2, 66]]) { g.beginPath(); g.arc(x, H / 2, r, 0, Math.PI * 2); g.fillStyle = "#B8860B"; g.fill(); g.beginPath(); g.arc(x, H / 2, r - 7, 0, Math.PI * 2); g.fillStyle = "#FFD54F"; g.fill(); }
+                text(g, "CHAMPION", W / 2, H / 2 + 2, 20, "#5D1010", 900); text(g, "of the basement", W / 2, H / 2 + 24, 13, "#5D1010", 700);
+            });
+            picture(k, tex, 0.8, 0.4, 0.8, 1.66, "#B8860B", 0.06);
+        },
         // 🔦 features/secrets' trophies (the end of a trail)
         secrets_redpen(k) {
             const tex = paintTex("art:secrets_redpen", 320, 220, (g, W, H) => {

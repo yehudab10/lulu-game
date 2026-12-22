@@ -13,22 +13,24 @@ Look at any second: `BW_SHOTS=1 BW_OUT=<dir> BW_AT="kvetch:122,kvetch:210" [BW_U
 - **The balcony is closed** ("for cleaning, 1961"): no fourth price, a joke instead.
 - The recording is the slave, the clock is the master: a phone that stalls is put back on the beat within a second.
 
-## Left, in the plan's order
-1. **The stage career** (`careers` role row + FAME): costume on the corner → busker → "Radiator #2" → understudy → the lead. The played work = `room.js › onStage` grown up: she already stands in the
-   line and dances the chorus's steps (`S.call.move`); hits are counted (`B.up.hits`). Needs: a `fame` number (events `broadway:onstage`, `broadway:seen` are there), pay inside careers' slope,
-   her name on the marquee (`town.js › marquee`), an actor's part handed to her (`Stage.actor` with her own person).
-2. **Putting on her own show** (money → fame): pick the play, the lead, the budget, the ads (`ci/adspend`), opening night, the Shmooze's critic in row C, the review on scandal's front page, weeks of takings that
-   fade. A gamble; a sim test proves it is no faucet (rule 5).
-3. **Fame ↔ the town:** a better table at the Grill, a client who wants to meet her, recognised by a cop; a scandal closes the show. Rows through `connect` / `react` (two are in: Ima, Sol).
-4. **The crooked side** (rule 14): counterfeit tickets by the subway, a paid review, a box for an official, laundering through an empty house.
-5. Gelt Street's people in the good seats after the bell; the ticket stub in the scrapbook, a poster on her wall; Twelve Angry Mechutanim.
+- **The career is not a careers ROLE** (no desk, no exam, doesn't take one of her three jobs, no real-day waits): Bluma keeps its own ladder; only the pay goes through careers' payroll.
+- **Two ways on stage:** NOW = the short version on her own clock (`force`), so nobody waits ten minutes to play; or the real curtain, for 2.3 × the pay and 1.7 × the fame.
+- **Understudy and lead are the same part**; the lead's name goes on the marquee (`car().r >= 5`), on her own screen only: the marquee can't be everybody's star at once.
+- **A flop pays a little and is a little fame**: the hook is the best joke in it.
+- **Her own show runs on real time** (sixteen game nights = eight hours; the box waits for ever), on the marquee at the early and the late show. Weeks of real days would have been forgotten.
+- **Openings in a week thin each other** (× 0.8): that, not a limit, is why it's no faucet.
 
-**Contract with ci/adspend (their word, 2026-12-22):** expose fame as `ctx.broadway.fame()` → 0…100 and the ads read it by themselves (from 12 up a company a week asks for her face; the pay
-follows the fame). Kvetch is one of the advertisers (id `kvetch`); a show of hers can take a wall for a week with `ctx.timessq.show(id, ad)` / `release(id)`. Not built here yet.
+## Left
+1. **Fame ↔ the town:** done = lines on the square, Ima, Sol, a scandal closes the show. Left = a better table at a restaurant, a cop who recognises her, a client who wants to meet her (rows in `connect` / `react`).
+2. **Fake tickets by the subway** as a man on the street (now they're a row at Morty's); Gelt Street's people in the good seats after the bell; the stub in the scrapbook, a poster on her wall.
+3. **Twelve Angry Mechutanim** (waits for a song; the coordinator holds the allowance).
+
+**Pictures:** `BWS_SHOTS=1 BW_OUT=<dir> [BW_UPRIGHT=1] [BWS_PARTS=kvetch:5] SMOKE3D_ONLY=broadwaystage` (parts, lines, the hook) · `broadwaystreet` (the corner) · `broadwayown` (`BWO_PLAY=goat`).
 
 ## Tests
 The close set is green on the merged head. `native` fails two checks (`ota: a copy that never reaches the title…`, `stuck: the panel appears`) with and without this branch: seen on ed4283d too.
 
 ## Not checked
-A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
+A car parked at the kerb can stand in the lower part of the picture at the corner on a phone held upright (`street.js › camera`): she stays in sight, it isn't pretty. The real show with her in it, from curtain to curtain (`real: true`), wasn't played through: only the short one. A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
+How the stage game FEELS in a real hand (the hit window is ± 0.36 s, by tests and eye only). A friend's phone while she's on stage (`bwr` hides the actor she stands in for; not run with two pages).
 Two players side by side in the house (seats next to each other follow from `ctx.together.mates()`; the shared clock does the rest).
