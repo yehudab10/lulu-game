@@ -437,13 +437,13 @@ function handleNotes(req, res, pathname) {
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
 // --- 📺 players' ads in Times Square-ish (ads.mjs, ci/adspend) ---------------------------------------------------------
-// Dev / test only: ADS_ON=1 turns the switch on here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
+// Dev / test only: ADS_ON=1 / 0 sets the switch here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
 let adsP = null;
 function adsReg() {
   if (!adsP) adsP = acctReg().then((A) => Promise.all([import("./ads.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:");
     if (!q || !A) return null;
-    return m.createAds(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => process.env.ADS_ON === "1" || !!w.WORLD.ads,
+    return m.createAds(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => (process.env.ADS_ON != null ? process.env.ADS_ON === "1" : !!w.WORLD.ads),
       config: process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0 } : {} });
   }));
   return adsP;

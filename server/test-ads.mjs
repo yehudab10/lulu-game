@@ -28,7 +28,7 @@ async function relay(env, fn) {
 
 console.log("▶ ads in Times Square-ish (local relay)");
 check("the switch is there", "ads" in WORLD);
-if (!WORLD.ads) await relay({}, async () => {
+await relay({ ADS_ON: "0" }, async () => {
   const c = await get("/ads/config"), n = await get("/ads/now"), p = await post("/ads/put", {});
   check("OFF: config says so, everything else is refused", c.st === 200 && c.j.off === 1 && n.st === 503 && p.st === 503, JSON.stringify([c, n, p]));
 });
