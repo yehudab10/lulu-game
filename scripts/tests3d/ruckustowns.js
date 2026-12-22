@@ -2,7 +2,7 @@
 // every one it must refuse. And children who aren't the sidewalk's — on Coney's rides, in the queues, at the booths — stop anything from starting near them.
 module.exports = {
   name: "ruckustowns", viewport: { width: 640, height: 360 },
-  query: "&ruckus=1&manhattan=1&seasonDate=2026-11-16T12:00&enable=homes,town,law,foot,atmos,interiors,seasons,houseitems,crime,moves,coney,coneypark,manhattan,qtrain,abroad,jerusalem,ruckus",
+  query: "&ruckus=1&manhattan=1&seasonDate=2026-11-16T12:00&enable=homes,town,law,foot,atmos,interiors,seasons,houseitems,crime,moves,coney,coneypark,manhattan,qtrain,abroad,jerusalem,animals,farm,pets,ruckus",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, D = "ctx.ruckus.debug";
@@ -16,6 +16,8 @@ module.exports = {
       const r = await g(`(() => { const D = ${D}, out = {}, bad = []; let n = 0, got = 0; for (const p of D.peds()) { const k = p.kind + "/" + p.type + "/" + p.look + (p.buddy ? "+" : ""), v = D.never(p); out[k] = v || "CAN"; if (!v && (/kid|stroller|scooter|dog|bike|porch/.test(k) || p.buddy || p.quiet || p.pray || p.stand)) bad.push(k); if (v) { n++; if (D.hitPed(p, D.WEAPONS.pan, 1, { x: p.x + 1, z: p.z })) got++; } } return { n, got, bad, out, q: D.quietPlaces().map(s => s.k) }; })()`);
       console.log("      " + id + " " + JSON.stringify(r.out) + " quiet: " + r.q.join(" "));
       t.check(`${id}: nobody on the never list can be hit, asked or forced (${r.n} people refused)`, r.n > 0 && r.got === 0 && r.bad.length === 0, JSON.stringify(r.bad));
+      const an = await g(`(() => { const D = ${D}, L = D.animals(); return { n: L.length, bad: L.filter(a => D.guests(a.x, a.z, 1).length || D.offers(a.x, a.z, 0.3).some(o => D.never(o.p))).length, know: !ctx.animals || ctx.animals.debug.HZ.list.every(h => L.some(a => a.x === h.x && a.z === h.z)) }; })()`);
+      t.check(`${id}: the animals about (${an.n}) are known to a flying person, and nobody offers one`, an.bad === 0 && an.know, JSON.stringify(an));
       if (id === "coney") {
         await g(`(ctx.foot.start("droveOff"), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot in Coney", 60000);
         const plots = await g(`["coaster", "slow", "skee", "prizes", "rings", "extra"].map(k => { try { const p = ctx.coney.plot(k); return p ? [k, ctx.coney.toWorld(p.x, p.z)] : null; } catch (e) { return null; } }).filter(Boolean)`);
