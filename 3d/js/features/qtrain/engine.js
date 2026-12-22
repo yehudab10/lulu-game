@@ -17,7 +17,7 @@
 //   id, event                  "coney" · the event's name ({ to: stop id | "home", phase })
 //   on(), here()               is the line running · is she in its far town now
 //   ride: { stop, time, dozeAfter, label, homeLabel, stayOn, doze }      Midwood's station; the first leg's seconds; the labels
-//   say:  { moving, out, back: [{ at, who, say }] (the first leg, each way), arrive, home: [lines], ads, chased? }
+//   say:  { moving, out, back: [{ at, who: "lulu" | "rider" (a grown-up one), say }] (the first leg, each way), arrive, home: [lines], ads, chased? }
 //                              (chased: with the law right behind her the Q isn't a way out — this line instead of the ride)
 //   card: { out: [line, sub], back: [line, sub], home: [line, sub] }     getting on, each way · getting off in Midwood
 //   room: { id, tagline, sign(out, stop) → [lines] }
@@ -303,15 +303,15 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         d.view = L.view(rt, { out, dark, cold: cold(), day: set.sun.intensity });
         // the riders: a seat each, by the train (friends on it see the same car)
         let h = 0; for (const c of Q.key + d.to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-        const seats = [[-1, -4.4], [-1, -3.3], [1, -4.9], [-1, 2.9], [1, 3.4], [-1, 3.9], [1, 5.6], [-1, 5.9], [1, -3.9]];
-        d.riders = [];
+        const seats = [[1, -3.9], [-1, -4.4], [-1, -3.3], [1, -4.9], [-1, 2.9], [1, 3.4], [-1, 3.9], [1, 5.6], [-1, 5.9]], TALK = 0;
+        d.riders = []; d.talker = null;            // (the rider who talks: always a grown-up, on the seat the picture shows)
         seats.forEach(([s, z], i) => {
             const r = ((h >>> (i % 16)) % 97) / 97;
-            if (r > 0.86) return;
+            if (r > 0.86 && i !== TALK) return;
             if (d.riders.length >= (ctx.gfx && ctx.gfx.tier === "low" ? 4 : 7)) return;
-            const key = ["npcMan", "npcWoman", "npcWoman", "npcKid", "npcMan"][(i + (h % 5)) % 5], cs = cold() ? COATS : LIGHT;
+            const key = i === TALK ? (h % 2 ? "npcMan" : "npcWoman") : ["npcMan", "npcWoman", "npcWoman", "npcKid", "npcMan"][(i + (h % 5)) % 5], cs = cold() ? COATS : LIGHT;
             const p = rt.person("rider" + i, key, { x: s * (W - 0.3), z, ry: -s * Math.PI / 2 }, { pose: { sit: true }, faceLulu: false, role: "seat", colors: { Top: cs[(i * 3 + (h % 7)) % cs.length], Bottom: "#263238" } });
-            d.riders.push(p.p.obj);
+            d.riders.push(p.p.obj); if (i === TALK) d.talker = p.p.obj;
         });
         d.seat = { x: W - 0.36, z: PLACES[0], ry: -Math.PI / 2 };
         rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
@@ -354,8 +354,8 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         const lines = d.lines;
         { const at = d.offer() && d.up ? rt.lulu.obj.position : d.seat; d.hot.x = at.x; d.hot.z = at.z; }
         if (d.said < lines.length && u > lines[d.said].at && !ctx.dialogOpen) {
-            const l = lines[d.said++], r = d.riders[(d.said * 3) % Math.max(1, d.riders.length)];
-            rt.bubble(l.say, l.who === "rider" && r ? r : rt.lulu.obj, 3);
+            const l = lines[d.said++];
+            rt.bubble(l.say, l.who === "rider" && d.talker ? d.talker : rt.lulu.obj, 3);
         }
         // (she stayed on: the doors close again and the next leg begins)
         if (!d.done && u >= 1 && d.stay && d.on()) { const n = d.on(); emit(L.event, { to: n, phase: "stay" }); Q.from = d.from = d.to; Q.to = d.to = n; leg(d); return; }

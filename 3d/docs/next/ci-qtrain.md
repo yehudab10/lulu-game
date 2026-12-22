@@ -8,7 +8,7 @@ Look: ▶ PLAY, Avenue J station — or `__lulu3d.ctx.qtrain.go()` / `goHome()` 
 ## Decided
 - **Where:** Broadway's east sidewalk, 45 m north of Gelt St, between two lamps: a bin ahead of her, not a lamp post in her face.
 - **The Q runs on Shabbos / Yom Tov** as every other Q in the game does.
-- **Chased = no ride** (either way, and no "stay on"). Coney's table has no such line: a line `chased` in `coney/data.js › SAY` gives it one.
+- **Chased = no ride** (either way, and no "stay on"). Both lines: `SAY.chased` in each table.
 - When both Qs stand at Avenue J together (53 s of an hour), the ✋ there is the one to Manhattan.
 
 ## Speed (this machine, software WebGL, on foot on Broadway, the same frame with and without the entrance, medians of 24 alternated pairs, LOW)

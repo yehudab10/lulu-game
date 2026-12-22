@@ -37,7 +37,7 @@ export const SAY = {
     chased: "With THEM right behind me? They'd hold the train. Lose them first.",
     out: [
         { at: 0.05, who: "lulu", say: "One train. Ten hands of tolls. I'm a genius." },
-        { at: 0.31, who: "lulu", say: "We're on the BRIDGE! Everybody look! …Nobody's looking." },
+        { at: 0.31, who: "lulu", say: "We're on the BRIDGE! Everybody look! Why is nobody looking?" },
         { at: 0.5, who: "rider", say: "Forty years I ride this. I still look." },
         { at: 0.72, who: "lulu", say: "And now it's dark. I was enjoying that." },
         { at: 0.9, who: "rider", say: "Watch the gap, sweetheart. It watches you." },

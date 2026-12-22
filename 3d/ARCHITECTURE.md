@@ -6827,7 +6827,7 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   `leaveCar()` runs before `foot.end`, while the town the car stands in is still up (features/cars writes the place in its frame);
   `takesCar: true` = also at the far end. A far end that can't be built → back out where she came from, never nowhere.
 - **The law:** a line with `say.chased` refuses the ride (✋ and stay on) while `ctx.law.chasing` / `ctx.foot.chasing`, as the coach does.
-  Being wanted, without anyone behind her, doesn't stop her. Coney's table has no such line yet.
+  Both lines have one. Being wanted, without anyone behind her, doesn't stop her.
 - **The window** (`manhattan.js › view`): seven painted layers on both sides of the car, 14 draws at most, painted once a ride; the
   tunnel's mouth and the platform are planes that slide past. `p` runs Brooklyn → Broadway; the way home is the same list backwards.
 - **The entrance** (`entrance.js`, one a stop: `data.js › STOPS[].stair`) goes into `ctx.manhattan.root()` on `manhattan:built`. The town's pavement is one
