@@ -7,7 +7,7 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 2. **The same ride for everybody: the game's side + the relay's half: ON since 2026-12-22 (`WORLD.ideas: 1`; the note is in).** `server/ideas.mjs` (its header = the endpoints; `node server/test-ideas.mjs`), `net.js`, `rows.js`, `mood.js`, a plot a lot. Works with the switch off, on, and the relay down (`workspals`). **To switch on:** the coordinator deploys with 0, looks at `/ideas/config` (`{ off: 1 }`), sets 1, deploys again. Then add the note below to `whatsnew/notes.js`.
    > 🎡 **One boardwalk for everybody** (big): "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it."
 3. **The balance: settled** with ci/bigidea. A beat on a lot = 25 minutes of play or more, and never two within 2 real hours (engine + relay); nothing falls before beat 4; Ima texts at the first fight and when she's losing; a letter from Mr. Fink with coins when it's down. A coaster: about 15 % stand alone, 70–79 % fought for; an enormous one about 4 % / 52 %.
-4. **Buildings on town lots:** two in Midwood, two in Lakewood, 21 things (`building.js`, `townplot.js`). Shared through the relay like the rides (same rows; not yet tried by two players on a town lot). Left: rooms behind the doors, a slide she really slides down, walkers going in and out, Manhattan's lots, `fund` / `open` a shop that needs no lot showing on a FOR LEASE front.
+4. **Buildings on town lots:** two in Midwood, two in Lakewood, 21 things (`building.js`, `townplot.js`). Shared through the relay like the rides (same rows: `workstownpals`). Left: rooms behind the doors, a slide she really slides down, walkers going in and out, Manhattan's lots, `fund` / `open` a shop that needs no lot showing on a FOR LEASE front.
 5. Coney's powers (the Boardwalk Association, Fink, the booths' protection, the inspector), building without a permit end to end. The red stop-work paper: `ctx.works.paper(id, on)` is called by bigidea's engine, not built.
 
 ## Decided
@@ -22,7 +22,7 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 - A run on a lot takes the row's id before its first beat; if the row comes later, the run stays her own.
 
 ## Open
-- Three lots on Coney fill up quickly. More would fit on the sand between the steps (x -92, 37, 110, 190; z 123, facing the city): measure them on LOW first.
+- Three lots on Coney fill up quickly. Measured (`worksspeed`, LOW): three big rides cost +20 draws and +80k triangles from the boardwalk. More would fit on the sand between the steps (x -92, 37, 110, 190; z 123, facing the city).
 - What people say about a ride reaches only those standing by it. The paper and the radio know her own ideas only (`bigidea/ties.js`).
 
 ## Look, test

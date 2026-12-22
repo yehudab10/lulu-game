@@ -50,9 +50,9 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
         for (const c of S.solids) c.r = 0; Object.assign(S, { group: null, B: null, site: null, op: null, ribbon: null, folk: [], spawned: [], pk: [], pkKey: "", solids: [], mode: "", row: null, talking: null, cheerT: 0, rose: null });
     }
     function update(dt, t) {
-        if (!S.group) return; const f = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos); S.kit.dist = f ? Math.max(0, Math.hypot(f.x - S.group.position.x, f.z - S.group.position.z) - 11) : 1e9; S.group.visible = S.kit.dist < 260; if (!S.group.visible) return;
+        if (!S.group) return; if (S.mode === "site" && W.pct(S.row) >= 1) return void W.changed(LOT); const f = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos); S.kit.dist = f ? Math.max(0, Math.hypot(f.x - S.group.position.x, f.z - S.group.position.z) - 11) : 1e9; S.group.visible = S.kit.dist < 260; if (!S.group.visible) return;
         const near = K.crowd(S.kit, S.spawned), shut = W.shut(), row = S.row; if (S.B) S.B.update(t, K.isNight());
-        if (S.mode === "site") { const p = W.pct(row); if (p >= 1) return void W.changed(LOT); S.site.update(dt, t, p, !shut); const k = Math.max(0, Math.min(1, (p - 0.3) / 0.64)); if (Math.abs(k - (S.rose ?? -1)) > 0.004) { S.rose = k; S.B.rise(k * 0.999); S.B.group.visible = k > 0; } }
+        if (S.mode === "site") { const p = W.pct(row); S.site.update(dt, t, p, !shut); const k = Math.max(0, Math.min(1, (p - 0.3) / 0.64)); if (Math.abs(k - (S.rose ?? -1)) > 0.004) { S.rose = k; S.B.rise(k * 0.999); S.B.group.visible = k > 0; } }
         if (!near) return; answer(dt); if (S.cheerT > 0) S.cheerT -= dt; let hx = 0, hz = 99; if (f) { _v.set(f.x, 0, f.z); S.group.worldToLocal(_v); hx = _v.x; hz = _v.z; }
         for (const p of S.spawned) { if (S.site && S.site.men.includes(p)) continue; const i = S.spawned.indexOf(p); if (p === S.op && p.lookAt && Math.hypot(hx - p.home.x, hz - p.home.z) < 8) p.lookAt(hx, hz, 0.4); p.update(dt, { talk: S.talking === p || (i % 2 && Math.sin(t * 0.5 + i) > 0.4), cheer: S.cheerT > 0 || (p.yes && Math.sin(t * 0.8 + i) > 0.5), point: i % 3 === 0 && Math.sin(t * 0.3 + i * 2) > 0.85 }); }
     }
