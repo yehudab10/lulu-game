@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import * as A from "../../audio.js";
 import { ctx } from "../../core/ctx.js";
-import { toLocal } from "../town/plan.js";
+import { toLocal, toWorld } from "../town/plan.js";
 import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
 
@@ -49,6 +49,7 @@ function house(P, x, z, w, d, h, i) {
 // 🕍 The people praying at the Wall are the crowd's own people now (ci/jlm3 landing 2: faces + hair like everyone in the
 // city — people.js › kotel(), quiet: no ✋, no reactions, a slow sway as they pray).
 export function buildOldCity(group) {
+    lampHook();
     quietHook();          // (ctx.foot is there by now — at boot it may not be)
     const P = new Parts(), G = new Parts(), W = new Parts();
     const Z = OC.wallZ;
@@ -231,7 +232,7 @@ export function buildOldCity(group) {
     };
     furn(MX + 2, KX - 2, 6, 11); furn(-KX + 2, MX - 2, 4, 23);
     // lamps along the low wall + round the plaza's sides: their lanterns warm at dusk + night
-    for (const [x, z] of [[-30, PZ - 1.2], [-12, PZ - 1.2], [12, PZ - 1.2], [30, PZ - 1.2], [-KX + 1.5, z0 + 8], [KX - 1.5, z0 + 8], [-KX + 1.5, z0 + 20], [KX - 1.5, z0 + 20]]) {
+    for (const [x, z] of KW.lamps = [[-30, PZ - 1.2], [-12, PZ - 1.2], [12, PZ - 1.2], [30, PZ - 1.2], [-KX + 1.5, z0 + 8], [KX - 1.5, z0 + 8], [-KX + 1.5, z0 + 20], [KX - 1.5, z0 + 20]]) {
         P.cyl(0.32, 0.4, 0.5, x, 0.25, z, "#CDBB98", 6); P.cyl(0.08, 0.11, 5.2, x, 2.9, z, "#2E3B33", 6);
         G.cyl(0.26, 0.18, 0.62, x, 5.8, z, "#FFE3A0", 6, { look: "glow" }); P.sphere(0.26, x, 6.15, z, "#2E3B33", { sy: 0.7, seg: 6 });
         solid(x, z, 0.4, "lamp");
@@ -248,16 +249,17 @@ export function buildOldCity(group) {
         P.box(2.2, 80, 2.2, x, 38, z, "#F5F5F5", { rz: -0.35 });
         for (let k = 0; k < 14; k++) { const t = 0.25 + k * 0.05, px = x - Math.sin(-0.35) * 80 * t, py = 78 * t, ex = x + 6 + k * 4.4, mx = (px + ex) / 2, my = (py + 7.6) / 2, L = Math.hypot(ex - px, py - 7.6);
             P.box(0.12, L, 0.12, mx, my, z, "#CFD8DC", { rz: Math.atan2(ex - px, py - 7.6) }); } }
-    // (the Wall's stones: their own material — at dusk + night the floodlights warm them gold, as they are — tick())
+    // (the Wall's stones: their own material — at dusk + night the floodlights warm them gold, as they are — tick(): the light is
+    //  the stones' own colours turned up warm, not a glow painted over them — ci/glowup2: a flat glow hid every joint)
     if (!KW.mat) KW.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: new THREE.Color("#FFB45E"), emissiveIntensity: 0 });
     const meshes = [...P.build(group, mats()), ...G.build(group, mats()), ...W.build(group, { solid: KW.mat })];
     return { meshes, tick, dispose };
 }
 
 // ── the quiet: in the plaza no ✋ (foot), a calmer camera (foot's F.hush), the music drops, one line of hers ──
-const KW = { mat: null };
+const KW = { mat: null, lamps: [] };
 function tick() {
-    if (KW.mat) { const nt = ctx.atmos ? +ctx.atmos.night || 0 : 0; KW.mat.emissiveIntensity = Math.min(0.42, nt * 0.5); }
+    if (KW.mat) { const nt = ctx.atmos ? +ctx.atmos.night || 0 : 0; KW.mat.color.setRGB(1 + nt * 4.4, 1 + nt * 2.7, 1 + nt * 0.35); KW.mat.emissiveIntensity = nt * 0.05; }
     const F = ctx.foot && ctx.foot.active ? ctx.foot.pos : null;
     const inside = !!(F && ctx.state === "footRun" && atKotel(F.x, F.z));
     if (inside && !KS.inside) {
@@ -268,6 +270,20 @@ function tick() {
     KS.inside = inside;
 }
 function dispose() { if (KS.music) A.duckMusic(0.32); Object.assign(KS, { inside: false, said: false, music: false }); }
+// (the plaza's lanterns light the paving round them, and the floodlit Wall lights the stones at its foot — atmos' own pools)
+let lampsOn = false, lampList = null;
+function lampHook() {
+    if (lampsOn || !(ctx.atmos && ctx.atmos.addLamps)) return;
+    lampsOn = true;
+    ctx.atmos.addLamps(() => {
+        if (!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem")) return null;
+        if (!lampList) {
+            lampList = [...KW.lamps, [-6.5, 257]].map(([x, z]) => { const w = toWorld(x, z, {}); return { x: w.x, y: z < 300 ? 4.9 : 5.8, z: w.z, r: 7, k: 0.34 }; });
+            for (let x = -OC.plaza.x + 5; x < OC.plaza.x; x += 7) { const w = toWorld(x, OC.plaza.z1 - 2.5, {}); lampList.push({ x: w.x, y: 0, z: w.z, r: 8, k: 0.3, glow: 0 }); }
+        }
+        return lampList;
+    });
+}
 let quietOn = false;
 export function quietHook() { if (!quietOn && ctx.foot && ctx.foot.addQuiet) { quietOn = true; ctx.foot.addQuiet(p => atKotel(p.x, p.z)); } }
 export const oldDebug = { OC, KS, KW, atKotel };

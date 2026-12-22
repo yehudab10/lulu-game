@@ -31,7 +31,8 @@ export default {
     region: "il",
     origin: { x: -13500, z: -16500 },     // (far from the highway, both home towns and Jerusalem — its sea runs 1.2 km out west)
     s0: 620000,
-    ground: "#DDD5C3",
+    ground: "#DDD5C3", pave: 1,          // (pale slabs between the blocks: world.js › uPave)
+    lampGap: 25,                          // (a street lamp every 25 m, sides in turn)
     seed: 3,
     cell: 70,
     noStops: true,                        // nobody drives: no stop signs, no stop bars

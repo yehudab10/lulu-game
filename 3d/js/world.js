@@ -908,7 +908,12 @@ export class World {
  }`);
         };
         gmat.customProgramCacheKey = () => "world-ground-patches2";
-        const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), gmat);
+        // (ci/glowup2: one 1.8 km quad, its corners far behind the lens, lost so much depth precision that whole patches of it were
+        //  drawn OVER paving lying 3 cm above it, a frame at a time — green flashes on Yaffo St, up to half the lower picture in
+        //  Tel Aviv, the farm's dirt gone at night. Small pieces near her, big ones far out: 128 triangles, the same plane)
+        const E = [-SIZE / 2, -300, -80, -24, 0, 24, 80, 300, SIZE / 2], ggeo = new THREE.PlaneGeometry(SIZE, SIZE, 8, 8), gp = ggeo.attributes.position, gu = ggeo.attributes.uv;
+        for (let i = 0; i < gp.count; i++) { const x = E[i % 9], y = -E[Math.floor(i / 9)]; gp.setXY(i, x, y); gu.setXY(i, x / SIZE + 0.5, y / SIZE + 0.5); }
+        const ground = new THREE.Mesh(ggeo, gmat);
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
         this.ground = ground;

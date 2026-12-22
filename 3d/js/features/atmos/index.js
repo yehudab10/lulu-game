@@ -28,7 +28,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { autoDrive } from "../../core/driving.js";
 import { S, quality, QMUL, worldVisible, say, said, smooth, clamp } from "./common.js";
 import { skyTick, skyVisuals, skyHide, skyRestore, skyInfo, TIMES, phaseName } from "./sky.js";
-import { lightsBoot, lightsTick, lightsHide, lightsInfo, syncLamps } from "./lights.js";
+import { lightsBoot, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } from "./lights.js";
 import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
 import * as sfx from "./sfx.js";
@@ -206,6 +206,8 @@ ctx.atmos = {
     get weather() { return W.kind; },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; },
+    /** 💡 A place's own lamps: a flare + a pool of light each after dark, no draw call of their own (lights.js › addLamps). */
+    addLamps,
     /** The world's current sky + light + weather (what the driving scene last showed) — see dress.js. */
     look,
     /** Dress an outdoor cutscene set in that sky: dress(set, { lamps: [[x, y, z]…], sky, stars, fog, lights, weather }). */

@@ -11,6 +11,15 @@ const E = process.env, TAG = E.GLOW_TAG || "", VIEW = E.GLOW_VIEW || "side", Q =
 const DIR = E.GLOW_DIR || path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "glowup-raw");
 const SIZE = VIEW === "up" ? { width: 390, height: 844 } : { width: 844, height: 390 };
 const [SN, SE] = (E.GLOW_STRIP || "1x0").split("x").map(Number);
+// (round 2) helpers for GLOW_AT's js: __put(x, z, heading, pitch) = town-local metres on foot · __farm / __campus(x, z, heading, pitch) =
+//   the place's own metres · __lap(s, d) = her car on the highway. GLOW_TIME takes a list: "noon,night".
+const HELP = `(() => { const c = ctx, aim = (x, z, h, p) => { const F = c.foot.debug.F; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = h; F.h = F.camYaw = h; if (F.vel) F.vel.set(0, 0, 0);
+    if (c.cam && c.cam.free) { c.cam.free.yaw = h; c.cam.free.pitch = p == null ? 0.2 : p; } return true; };
+  window.__put = (x, z, h, p) => { const o = c.town.debug.PL.ORIGIN; return aim(o.x + x, o.z + z, h, p); };
+  window.__lap = (s, d = 5.25) => { const p = c.world.road.point(s, d, {}); c.car.place(p.x, p.z, p.h); c.car.s = s; c.car.d = d; c.car.vx = c.car.vz = 0; c.world.prebuild && c.world.prebuild(s); c.cam.snap && c.cam.snap(); return true; };
+  window.__walk = () => { if (L3.state !== "footRun") c.foot.begin ? c.foot.begin() : 0; return L3.state; };
+  const at = (feat, get) => (x, z, tx, tz, p) => { const sp = get(), a = c[feat].debug.local(sp, x, z, {}), b = c[feat].debug.local(sp, tx, tz, {}); return aim(a.x, a.z, Math.atan2(b.x - a.x, b.z - a.z), p); };
+  window.__farm = at("farm", () => c.farm.debug.live.L.spot); window.__campus = at("campus", () => c.campus.debug.C.spots.find(s => s.obj)); })()`;
 module.exports = {
   name: "glowuptour",
   viewport: SIZE,
@@ -62,15 +71,16 @@ module.exports = {
     }
     if (E.GLOW_AT) {
       await g(`L3.startRun({ mode: "cruise", quick: true })`);
-      await t.until(`__lulu3d.state === "playing"`, "starts", 60000);
+      await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "starts", 120000);
       await g(`(ctx.law && ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), ctx.G.invT = 0, ctx.G.tutorial = false, true)`);
-      await time(E.GLOW_TIME || "noon");
+      await g(`(${HELP}, true)`);
       const src = E.GLOW_AT.startsWith("@") ? fs.readFileSync(E.GLOW_AT.slice(1), "utf8") : E.GLOW_AT;
+      for (const when of (E.GLOW_TIME || "noon").split(",")) { await time(when); await t.frames(10);
       for (const part of src.split(";;")) {
         const i = part.indexOf(":"); if (i < 0) continue;
-        const name = part.slice(0, i).trim(), js = part.slice(i + 1).trim();
-        try { const r = await g(js); if (r && r !== true) console.log(`   ${name} → ${JSON.stringify(r).slice(0, 300)}`); await t.frames(+E.GLOW_WAIT || 45); await shoot(name); } catch (e) { console.log(`   ! ${name}: ${String(e).slice(0, 200)}`); }
-      }
+        const name = part.slice(0, i).trim() + (when === "noon" ? "" : "." + when), js = part.slice(i + 1).trim();
+        try { const r = await g(js); if (r && r !== true) console.log(`   ${name} → ${JSON.stringify(r).slice(0, 300)}`); await t.frames(+E.GLOW_WAIT || 45); await g(js); await t.frames(2); await shoot(name); } catch (e) { console.log(`   ! ${name}: ${String(e).split("\n")[0].slice(0, 160)}`); }
+      } }
     }
     t.check("glowuptour: pictures taken", true);
   },

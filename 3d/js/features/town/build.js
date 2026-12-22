@@ -181,7 +181,14 @@ export function* buildTownSteps(def) {
     // ── ground: asphalt, markings, sidewalks, curbs ──────────────────────
     const asphalt = [], walks = [], marks = [];
     /** A strip of street st between along u0 → u1 and lateral d0 → d1 (the far edge's alongs can differ: a slanted end). */
+    //  (ci/glowup2: never one piece longer than ~36 m: a 500 m quad loses so much depth precision at her feet that it draws over the
+    //  pool of light, or the paint, a few cm above it — world.js › buildGround has the same story)
     const strip = (list, st, u0, u1, d0, d1, y, color, u0b = u0, u1b = u1) => {
+        const n = Math.ceil(Math.max(Math.abs(u1 - u0), Math.abs(u1b - u0b)) / 36);
+        if (n > 1) { for (let i = 0; i < n; i++) stripPiece(list, st, u0 + (u1 - u0) * i / n, u0 + (u1 - u0) * (i + 1) / n, d0, d1, y, color, u0b + (u1b - u0b) * i / n, u0b + (u1b - u0b) * (i + 1) / n); }
+        else stripPiece(list, st, u0, u1, d0, d1, y, color, u0b, u1b);
+    };
+    const stripPiece = (list, st, u0, u1, d0, d1, y, color, u0b, u1b) => {
         if (st.axis !== "diag" && u0 === u0b && u1 === u1b) {
             const a = streetPoint(st, u0, d0, {}), b = streetPoint(st, u1, d1, {});
             list.push({ x0: Math.min(a.x, b.x), z0: Math.min(a.z, b.z), x1: Math.max(a.x, b.x), z1: Math.max(a.z, b.z), y, color });
@@ -384,6 +391,12 @@ export function* buildTownSteps(def) {
             const side = (st.id + k) % 2 ? 1 : -1;      // a lamp at mid-block, alternating sides
             const mid = (u0 + u1) / 2 + 6, lp = streetPoint(st, mid, side * (st.walk - 0.4), {}), lc = streetPoint(st, mid, 0, {});
             lampAt(lp.x, lp.z, Math.atan2(lc.x - lp.x, lc.z - lp.z));
+            // (a town with `lampGap` — Jerusalem, Tel Aviv: long blocks that went pitch dark between two corners — has one every so many m)
+            if (def.lampGap && !st.data.dark) for (const dir of [-1, 1]) for (let j = 1, u = mid + dir * def.lampGap; u > u0 - 2 && u < u1 + 2; j++, u += dir * def.lampGap) {
+                const sd = j % 2 ? -side : side, p = streetPoint(st, u, sd * (st.walk - 0.4), {}), q = streetPoint(st, u, 0, {});
+                if (clearAt(st, u, sd) || colliders.some(c => Math.hypot(c.x - p.x, c.z - p.z) < (c.r || 0.3) + 1.2)) continue;
+                lampAt(p.x, p.z, Math.atan2(q.x - p.x, q.z - p.z));
+            }
         }
         yield "street furniture@338";
     }
@@ -647,9 +660,9 @@ export function* buildTownSteps(def) {
     root.add(T.halos);
     yield "halos";
     const poolGeo = new THREE.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
-    const poolMat = new THREE.MeshBasicMaterial({ map: glowTex, color: "#ffe6b8", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+    const poolMat = new THREE.MeshBasicMaterial({ map: glowTex, color: "#ffbe7a", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     T.pools = new THREE.InstancedMesh(poolGeo, poolMat, Math.max(1, T.lamps.length));
-    T.lamps.forEach((l, k) => T.pools.setMatrixAt(k, new THREE.Matrix4().compose(_p.set(l.gx, 0.06, l.gz), _q.identity(), _s.set(9, 1, 9))));
+    T.lamps.forEach((l, k) => T.pools.setMatrixAt(k, new THREE.Matrix4().compose(_p.set(l.gx, 0.07, l.gz), _q.identity(), _s.set(15, 1, 15))));
     T.pools.visible = false;
     root.add(T.pools);
     own.push(glowTex, haloGeo, haloMat, poolGeo, poolMat, T.pools);

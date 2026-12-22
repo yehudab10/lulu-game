@@ -91,8 +91,49 @@ function lamp(G, GL, S, x, z) {
     G.prim("cyl", x, 0, z, 0, 0.07, 4.2, 0.07, COL.dark);
     G.box(x - 0.05, x + 0.05, 4.1, 4.2, z - 0.4, z + 0.05, COL.dark);
     GL.box(x - 0.18, x + 0.18, 3.95, 4.12, z - 0.55, z - 0.2, "#fff4d6");
+    S.lamps.push([x, 4.0, z - 0.38]);
     S.solid.push([x, z, 0.12, "pole"]);
 }
+
+// ── the glass: panes in frames, a room behind each (ci/glowup2: every window band was one blank blue strip, and at night one
+//    blank cream slab). A 4 × 4-pane picture wrapped round every glass face by its own metres: by day frames, blinds + a little
+//    sky in the panes; at night some rooms are lit, some dim, some dark ──
+const PANE = { w: 1.6, h: 3.2 };          // (one pane + its room, metres)
+const PANES = [];
+function panes(night) {
+    if (PANES[night]) return PANES[night];
+    const N = 512, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), q = N / 4, R = mulberry(77);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+        const x = i * q, y = j * q, r = R(), first = !i && !j, lit = first || r < 0.5 ? 1 : r < 0.72 ? 0.42 : 0.1, blind = R() < 0.35 && !first ? 0.2 + R() * 0.4 : 0, desk = R();
+        if (night) {
+            const v = Math.round(255 * lit), gr = g.createLinearGradient(0, y, 0, y + q);
+            gr.addColorStop(0, `rgb(${v},${Math.round(v * 0.96)},${Math.round(v * 0.86)})`); gr.addColorStop(1, `rgb(${Math.round(v * 0.72)},${Math.round(v * 0.62)},${Math.round(v * 0.5)})`);
+            g.fillStyle = gr; g.fillRect(x, y, q, q);
+            g.fillStyle = "rgba(40,26,12,0.32)";          // (a desk, a screen, a plant against the light)
+            g.fillRect(x + q * (0.12 + desk * 0.3), y + q * 0.74, q * 0.42, q * 0.26); g.fillRect(x + q * (0.2 + desk * 0.3), y + q * 0.6, q * 0.16, q * 0.12);
+        } else {
+            const gr = g.createLinearGradient(x, y, x + q * 0.5, y + q), b = 0.82 + R() * 0.18, f = k => `rgb(${Math.round(255 * b * k * 0.95)},${Math.round(255 * b * k)},${Math.round(255 * Math.min(1, b * k * 1.03))})`;
+            gr.addColorStop(0, f(1)); gr.addColorStop(0.55, f(0.86)); gr.addColorStop(1, f(0.66));
+            g.fillStyle = gr; g.fillRect(x, y, q, q);
+        }
+        if (blind) { g.fillStyle = night ? "rgba(90,62,34,0.45)" : "rgba(255,252,244,0.6)"; g.fillRect(x, y, q, q * blind); }
+        g.fillStyle = night ? "#000" : "#56646c"; g.fillRect(x, y, q, 6); g.fillRect(x, y, 5, q); g.fillRect(x + q - 5, y, 5, q); g.fillRect(x, y + q * 0.3, q, 3);
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    return (PANES[night] = t);
+}
+/** Every glass face's picture by its own metres (along the wall × up); a lamp's little head = the middle of one lit pane. */
+function glassUv(GL) {
+    const P = GL.pos, U = GL.uv;
+    for (let i = 0, k = 0; i < P.length; i += 9, k += 6) {
+        const ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2], vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2];
+        let nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; const L = Math.hypot(nx, nz), small = Math.hypot(ux, uy, uz) < 0.7;
+        if (small || L < 1e-5) { for (let j = 0; j < 6; j += 2) { U[k + j] = LIT[0]; U[k + j + 1] = LIT[1]; } continue; }
+        nx /= L; nz /= L;
+        for (let j = 0; j < 3; j++) { U[k + j * 2] = (P[i + j * 3] * nz - P[i + j * 3 + 2] * nx) / (PANE.w * 4); U[k + j * 2 + 1] = (P[i + j * 3 + 1] - 0.6) / (PANE.h * 4); }
+    }
+}
+const LIT = [0.12, 0.95];          // (inside the first pane: always lit)
 
 // ── the ground ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 function ground(G, T, GL, S, rnd) {
@@ -364,14 +405,15 @@ let BUILT = null;
 export function buildPark() {
     if (BUILT) return BUILT;
     const rnd = mulberry(2745);
-    const G = new Geo(2745), GL = new Geo(5), T = new Geo(6), S = { solid: [], benches: [] };
+    const G = new Geo(2745), GL = new Geo(5), T = new Geo(6), S = { solid: [], benches: [], lamps: [] };
     ground(G, T, GL, S, rnd); visitorCentre(G, GL, T, S); keynoteHall(G, GL, T, S); rind(G, GL, T, S); atrium(G, GL, T, S);
     cafe(G, GL, T, S, rnd); lab(G, GL, T, S); sculpture(G, S); monument(G, T, S); booth(G, GL, T, S); plots(G, T, S);
     const group = new THREE.Group(); group.name = "KumquatPark";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.9 }, o)), { name: o.name });
     mesh("CampusStatic", G, flat({ name: "CampusStatic", side: THREE.DoubleSide }), true);
-    mesh("CampusGlass", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.35, emissive: "#ffd59a", emissiveIntensity: 0.0, side: THREE.DoubleSide }), { name: "CampusGlass" }));
+    glassUv(GL);
+    mesh("CampusGlass", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, map: panes(0), roughness: 0.3, metalness: 0.05, color: new THREE.Color(1.5, 1.5, 1.5), emissive: "#ffd59a", emissiveMap: panes(1), emissiveIntensity: 0.0, side: THREE.DoubleSide }), { name: "CampusGlass" }));
     const signMat = Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.7, emissive: "#ffffff", emissiveMap: atlas(), emissiveIntensity: 0.0 }), { name: "CampusSigns" });
     mesh("CampusSigns", T, signMat);
     mesh("CampusCars", carsModel(S), flat({ name: "CampusCars" }), true);
@@ -379,7 +421,7 @@ export function buildPark() {
     const truck = mesh("CampusTruck", tr.G, flat({ name: "CampusTruck" }), true);
     const tsign = mesh("CampusTruckSign", tr.T, signMat);
     truck.visible = tsign.visible = false;
-    BUILT = { group, solid: S.solid, benches: S.benches, tris: { static: G.tris, glass: GL.tris, signs: T.tris, truck: tr.G.tris + tr.T.tris, cars: group.getObjectByName("CampusCars").geometry.attributes.position.count / 3 } };
+    BUILT = { group, lamps: S.lamps, solid: S.solid, benches: S.benches, tris: { static: G.tris, glass: GL.tris, signs: T.tris, truck: tr.G.tris + tr.T.tris, cars: group.getObjectByName("CampusCars").geometry.attributes.position.count / 3 } };
     return BUILT;
 }
 export { uvOf, atlas };
