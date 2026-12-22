@@ -20,8 +20,9 @@ import { voice } from "../farm/voices.js";
 import { SWITCH, GOATS, TUNE, L } from "./data.js";
 import * as PAPER from "./paper.js";
 import { M, think, herSay, bleat, climbErrand, eatErrand, carNear } from "./mind.js";
+import { current } from "../interiors/engine.js";
 import { doorsTick, staysOut, D } from "./doors.js";
-import { strayTick, ST } from "./stray.js";
+import { strayTick, slot, ST } from "./stray.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fill = (t, name) => t.replace(/\{name\}/g, name);
 const S = store("animals", { g: null });
@@ -148,6 +149,6 @@ on("animals:ate", e => { if (!e || e.kind === "malka") return; try { if (ctx.mp 
 on("mp:event", e => { if (!e || e.k !== "goat" || !e.d || !isOn() || e.late) return; const s = PAPER.byKey(String(e.d.k || "")); if (s) PAPER.eat(s); });
 
 ctx.animals = {
-    get on() { return isOn(); }, along, take, home, gone, malka, staysOut,
-    debug: { S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot,
+    debug: { S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };
