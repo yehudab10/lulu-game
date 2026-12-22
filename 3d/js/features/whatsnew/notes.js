@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "who-runs-coney", date: "2026-12-22", kind: "small", emoji: "🪑", title: "Who runs Coney Island?",
+        text: "Seven old-timers on folding chairs vote no on everything. Win four of them over. And mind Cousin Shloimy: he looks after things.", where: "midwood:coneyQ" },
+    { id: "red-paper", date: "2026-12-22", kind: "small", emoji: "🛑", title: "You didn't ask anybody?",
+        text: "Build a ride without a permit: cheaper, quicker, and Inspector Pinchas tapes a red paper to it. Take him for a ride. He's never been asked." },
     { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
         text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Look the old pickle in the eye." },
     { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",

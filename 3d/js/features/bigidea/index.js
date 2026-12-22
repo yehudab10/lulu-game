@@ -45,6 +45,9 @@ ctx.bigidea = {
     town: t => (E.live() ? E.nums(t) : {}),
     /** features/works: a ride bought from Mr. Fink → a run like any other. */
     adopt: (idea, o) => E.adopt(idea, o), pack: idea => I.packWorld(idea, E.worldOf(idea)),
+    /** …and what she can say to the ones fighting it, right there at the site (features/works › papers.js): the same acts, the same luck. */
+    fights: site => { const r = E.S.runs.find(x => x.site === site && x.st === "on"); return r ? E.fightsOf(r).map(f => ({ who: f.who, name: f.name, k: f.k, left: f.left, acts: I.acts(r, f.who, E.worldOf(r)).map(a => Object.assign({ options: a.id === "change" ? I.change(r.idea, f.who, E.worldOf(r)).map(i => [i, (r.idea.opts || {}).permit && !(i.opts || {}).permit ? "permit" : "other"]) : [] }, a)) })) : []; },
+    answer: (site, who, act, pick = 0) => { const r = E.S.runs.find(x => x.site === site && x.st === "on"); return r ? E.answerFight(r, who, act, pick) : null; },
     going: () => E.going().map(r => ({ id: r.id, site: r.site ?? null, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,

@@ -16,7 +16,8 @@ import * as B from "./books.js";
 import { Bag } from "./parts.js";
 import { answering, free } from "./crowd.js";
 import { buildSite } from "./site.js";
-import { FINK, NEPHEW, FOLK, L, SIGNS, T } from "./lines.js";
+import { FINK, NEPHEW, FOLK, L, SIGNS, T, POWER, PAPER } from "./lines.js";
+import { papers, fall as wreck } from "./papers.js";
 
 export const SEATN = 6;          // six seats a ride, and the same six with her hands up (index.js: which numbers)
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _look = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _x = new THREE.Vector3(), _e = new THREE.Euler(), _q2 = new THREE.Quaternion();
@@ -26,6 +27,7 @@ export const solids = [...[...Array(15)].map((_, i) => [-14 + i * 2, 12.3, 1.05]
 export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     const empty = makeLot(SIGNS[n]), S = { group: null, kit: null, mode: "", ride: null, B: null, site: null, folk: [], riding: null, ui: null, unseat: null, spawned: [] };
     const answer = answering(S, W, LOT, (d, i) => person(d, 6.4 + i * 1.9, 15.7 + (i & 1) * 0.5, (i - 2) * -0.12));
+    const paper = papers(S, W, LOT, (d, x, z, ry) => person(d, x, z, ry), () => (S.mode === "site" ? { paper: [9.4, 1.25, 13.05], man: [7.2, 14.5, 0.35] } : { paper: [G.x, 1.5, 13.15], man: [G.x + 2.9, 14.9, 0.1] }));
     const yaw = () => { _e.setFromRotationMatrix(S.group.matrixWorld, "YXZ"); return _e.y; };
     const world = (x, y, z, o = _p) => o.set(x, y, z).applyMatrix4(S.group.matrixWorld);
     const taken = i => K.taken(SEAT0 + i);
@@ -74,7 +76,8 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
                 if (!far || (S.skip = (S.skip | 0) + 1) % 3 === 0 || S.riding) { const A = S.B.update(run || S.riding || S.ui ? now() : 0, { night: nt, taken: takenBy, empty: S.mode !== "open" || (!run && !S.riding), few: kit.dist > 60 ? 0.5 : 0.66 }); S.A = A; lunch(A, dt); if (near && !S.riding && S.mode === "open") bystand(A); }
             }
         }
-        if (!near) return; answer(dt);
+        if (S.fell) { if (!S.fell.tick(dt)) { const f = S.fell; S.fell = null; f.done(); } return; }
+        if (S.mode !== "empty" && S.mode !== "plan") paper.tick(dt); if (!near) return; answer(dt); if (S.pin) S.pin.update(dt, { talk: S.talking === S.pin, point: Math.sin(t * 0.5) > 0.9 });
         const her = ctx.foot && ctx.foot.pos; let hx = 0, hz = 99; if (her) { world(0, 0, 0); _v.set(her.x, 0, her.z); S.group.worldToLocal(_v); hx = _v.x; hz = _v.z; }
         for (const p of [S.fink, S.op]) if (p) { if (p.lookAt && Math.hypot(hx - p.obj.position.x, hz - p.obj.position.z) < 9) p.lookAt(hx, hz, 0.4); p.update(dt, { talk: S.talking === p, wave: S.waveT > 0 && p === S.op, cheer: S.cheerT > 0 }); }
         if (S.cheerT > 0) S.cheerT -= dt; if (S.waveT > 0) S.waveT -= dt;
@@ -94,7 +97,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     /** over: somebody else's time on this lot is up, and she wants it. */
     async function plans(over = false) {
         if (S.ui || S.riding || S.talking || S.mode !== (over ? "open" : "empty")) return; if (!over && !W.free(LOT) && !W.tour()) return void K.say(S.fink && S.fink.obj, T.one, 4); const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
-        let seed = (Math.random() * 60000) | 0, dice = () => R.clean({ move: pick(R.MOVE_IDS), theme: pick(R.THEME_IDS), size: 1, speed: 1, safety: 1, seed: seed = (seed * 7 + 131) % 60000 }), r = dice(), built = null;
+        let seed = (Math.random() * 60000) | 0, dice = () => R.clean({ move: pick(R.MOVE_IDS), theme: pick(R.THEME_IDS), size: 1, speed: 1, safety: 1, seed: seed = (seed * 7 + 131) % 60000 }), r = dice(), built = null, how = "own";
         const tour = W.tour(); if (tour) { S.talking = S.fink; const c = await choose(FINK.name, T.tour(tour.name), [tour.n ? `Empty the box · ${tour.n} coins` : "Is it behaving?", "Good"], { emoji: "🎢", person: S.fink }); if (c === 0) K.say(S.fink && S.fink.obj, pick(W.tourBox() ? L.box : L.empty), 3); S.talking = null; return; }
         if (over) { S.fink = person(FINK, 1.6, 15.4, 0.15); for (const p of [...S.folk, ...(S.pk || []), S.op]) if (p) p.obj.position.y = -60; S.mode = "plan"; }
         S.ui = { t: 0, a: 0 }; const home = F.pos.clone(), show = () => { S.mode = "plan"; standRide(r); empty.hide(true); };
@@ -103,12 +106,13 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         const fk = S.fink, ask = (t, o, x = {}) => choose(FINK.name, t, o, Object.assign({ emoji: "🎢", person: fk }, x));
         try {
             for (let f = 0; S.ui; ) {
-                const price = B.cost(r); K.off(CLK, R.LOAD + S.B.M.dur * 0.2);
-                const c = await ask(text || `${R.nameOf(r)}. ${line(r)}${W.foes(r, LOT)}`, [`Build it · ${price} coins`, `It ${what(r)}`, `It's about ${R.THEMES[r.theme].name}`, `Size: ${WORDS.size[r.size].toLowerCase()}`, `Speed: ${WORDS.speed[r.speed].toLowerCase()}`, `Safety: ${WORDS.safety[r.safety].toLowerCase()}`, "Surprise me", "Not today"], { focus: f });
+                const price = W.priceOf(r, how), ways = W.ways(LOT), way = ways.find(q => q.id === how); K.off(CLK, R.LOAD + S.B.M.dur * 0.2);
+                const c = await ask(text || `${R.nameOf(r)}. ${line(r)}${how !== "own" && way.with ? " " + way.with : ""}${W.foes(r, LOT, how)}`, [`Build it · ${price} coins`, `It ${what(r)}`, `It's about ${R.THEMES[r.theme].name}`, `Size: ${WORDS.size[r.size].toLowerCase()}`, `Speed: ${WORDS.speed[r.speed].toLowerCase()}`, `Safety: ${WORDS.safety[r.safety].toLowerCase()}`, POWER.ways[how], "Surprise me", "Not today"], { focus: f });
                 text = ""; f = Math.max(0, c); if (!S.ui) break;
-                if (c < 0 || c === 7) { text = pick(L.bye); break; }
+                if (c < 0 || c === 8) { text = pick(L.bye); break; }
                 if (c === 0) { if (K.coins() < price) { text = pick(L.broke); continue; } built = r; break; }
-                if (c === 6) { r = dice(); show(); continue; }
+                if (c === 7) { r = dice(); show(); continue; }
+                if (c === 6) { const a = await ask(POWER.askWay, ways.map(q => `${POWER.ways[q.id]} · ${W.priceOf(r, q.id)} coins`), { focus: ways.findIndex(q => q.id === how) }); if (a >= 0) how = ways[a].id; continue; }
                 if (c === 1) { const m = await sheet(ask, "What does it do?", R.MOVE_IDS, id => cap(R.MOVES[id].name)); if (m) r = R.clean(Object.assign({}, r, { move: m })); }
                 if (c === 2) { const m = await sheet(ask, "What's it about?", R.THEME_IDS, id => cap(R.THEMES[id].name)); if (m) r = R.clean(Object.assign({}, r, { theme: m })); }
                 for (const [i, k] of [[3, "size"], [4, "speed"], [5, "safety"]]) if (c === i) { const q = [0, 1, 2].map(v => R.clean(Object.assign({}, r, { [k]: v }))); const a = await ask({ size: "How big?", speed: "How fast?", safety: "How much goes on safety? My cousin asks me to ask." }[k], q.map((x, v) => `${WORDS[k][v]} · ${B.cost(x)} coins`), { focus: r[k] }); if (a >= 0) r = q[a]; }
@@ -116,7 +120,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
             }
         } finally {
             const live = !!S.ui; S.ui = null; S.talking = null; document.body.classList.remove("cp-busy"); if (ctx.cam) ctx.cam.snap();
-            if (S.group && S.mode === "plan") { if (!over) { standRide(null); empty.hide(false); S.mode = "empty"; } const said = t => { if (S.fink) K.say(S.fink.obj, t, 5); }; if (built && live) { S.talking = S.fink; W.start(LOT, built).then(why => { S.talking = null; if (over && why) W.again(LOT); said(why ? (why === "broke" ? pick(L.broke) : why === "taken" ? pick(T.taken) : T[why] || (why === "again" ? T.one : T.other)) : pick(L.sold)); }); } else { if (over) W.again(LOT); if (text) said(text); } }
+            if (S.group && S.mode === "plan") { if (!over) { standRide(null); empty.hide(false); S.mode = "empty"; } const said = t => { if (S.fink) K.say(S.fink.obj, t, 5); }; if (built && live) { S.talking = S.fink; W.start(LOT, built, how).then(why => { S.talking = null; if (over && why) W.again(LOT); said(why ? (why === "broke" ? pick(L.broke) : why === "taken" ? pick(T.taken) : T[why] || (why === "again" ? T.one : T.other)) : pick(L.sold)); }); } else { if (over) W.again(LOT); if (text) said(text); } }
         }
     }
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -127,7 +131,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
 
     // ── the ribbon, the box, the paint ──
     async function cut() {
-        if (S.talking || S.mode !== "ready") return; S.talking = S.fink; try { await dlgSay(FINK.name, pick(L.ribbon), { person: S.fink }); } finally { S.talking = null; } if (!S.group || S.mode !== "ready") return;
+        if (S.talking || S.mode !== "ready") return; if (paper.up() && !W.brave(LOT)) { K.say(ctx.foot.person && ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void (S.pin && paper.talk(ride)); } S.talking = S.fink; try { await dlgSay(FINK.name, pick(L.ribbon), { person: S.fink }); } finally { S.talking = null; } if (!S.group || S.mode !== "ready") return;
         if (S.ribbon) { S.ribbon.visible = false; } S.cheerT = 5; for (const x of [-4, 0, 4]) { world(G.x + x, 3.2, 14, _v); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
         K.say(S.fink && S.fink.obj, pick(L.cut), 3.5); if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(L.lulu), 3); W.open(LOT); S.mode = "open"; S.row = W.shown(LOT);
     }
@@ -163,10 +167,11 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
 
     // ── riding it ──
     function ride() {
-        const me = ctx.foot.person, F = ctx.foot.debug && ctx.foot.debug.F; if (!me || !S.B || S.mode !== "open" || S.riding) return false; if (!W.mine(LOT) && !K.pay(W.fare(S.row))) { K.say(S.op && S.op.obj, "It's a few coins, mameleh. I don't make the rules. She does.", 3); return false; }
+        const me = ctx.foot.person, F = ctx.foot.debug && ctx.foot.debug.F; if (!me || !S.B || !(S.mode === "open" || (S.mode === "ready" && S.pin)) || S.riding) return false; if (!W.mine(LOT) && !K.pay(W.fare(S.row))) { K.say(S.op && S.op.obj, "It's a few coins, mameleh. I don't make the rules. She does.", 3); return false; }
         const Q = S.riding = { phase: "walk", leg: 0, t: 0, seat: -1, view: save3d.settings.cpView | 0, yaw: 0, pitch: 0, hands: 0, said: {}, from: new THREE.Vector3(), fq: new THREE.Quaternion(), home: F.pos.clone(), old: new THREE.Vector3(), v: 0 };
         const ok = ctx.foot.script({ noPickups: true, update: (dt, P) => step(Q, dt, P || {}, me, F), camera: dt => camera(Q, dt, me), abort: () => finish(Q, me, F, true) }); if (!ok) { S.riding = null; return false; }
-        me.idleOn = false; K.busy("wait"); K.how({ touch: "Tap ✕ to change your mind", pad: "{back} change your mind", keys: "Backspace: change your mind" }); return true;
+        S.back = null; const back = new Promise(f => { S.back = f; }); if (S.pin) S.pin.aboard = true;
+        me.idleOn = false; K.busy("wait"); K.how({ touch: "Tap ✕ to change your mind", pad: "{back} change your mind", keys: "Backspace: change your mind" }); return back;
     }
     function walkTo(me, x, y, z, dt, sp = 2.8) { world(x, y, z); const o = me.obj.position, d = Math.hypot(_p.x - o.x, _p.z - o.z), k = Math.min(1, sp * dt / Math.max(0.001, d)); o.x += (_p.x - o.x) * k; o.z += (_p.z - o.z) * k; o.y += (_p.y - o.y) * Math.min(1, dt * 8); if (d > 0.08) me.face(_p.x, _p.z, dt, 10); me.update(dt, { walk: d > 0.08 ? sp : 0 }); return d < 0.12; }
     const once = (Q, id, on, fn) => { if (on && !Q.said[id]) { Q.said[id] = true; fn(); } };
@@ -189,6 +194,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         seatWorld(Q.seat, A.u, Q.sp = Q.sp || new THREE.Vector3(), Q.sq = Q.sq || new THREE.Quaternion());
         if (k < 1) { me.obj.position.lerpVectors(Q.from, Q.sp, k); me.obj.position.y += Math.sin(k * Math.PI) * 0.4; me.obj.quaternion.slerpQuaternions(Q.fq, Q.sq, k); } else { me.obj.rotation.order = "XYZ"; me.obj.position.copy(Q.sp); me.obj.quaternion.copy(Q.sq); }
         if (dt > 0) { const v = Q.old.distanceTo(Q.sp) / dt; Q.v += (Math.min(25, k < 1 ? 0 : v) - Q.v) * Math.min(1, dt * 6); } Q.old.copy(Q.sp);
+        if (S.pin && S.pin.aboard) { const o = S.pin.obj; S.B.seat(Q.seat ^ 1, A.u, _m2); _m2.decompose(o.position, o.quaternion, _s); S.pin.update(dt, { sit: true, cheer: riding && Q.v > 4 }); }
         const hold = riding && (input.interactHeld || input.jumpHeld || input.handbrake), up = !!hold; Q.hands += ((up ? 1 : 0) - Q.hands) * Math.min(1, dt * 9); if (up !== Q.up) { Q.up = up; ctx.foot.pose(11, { prop: SEAT0 + (up ? SEATN : 0) + Q.seat }); }
         me.update(dt, { sit: k > 0.5, cheer: Q.hands > 0.4 || (A.stuck > 0.4 && A.stuck < 0.5) });
         if (P.honk && riding && !(Q.sc > ctx.time)) yell(Q, me, pick(L.go));
@@ -201,9 +207,9 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     }
     function yell(Q, me, t) { Q.sc = ctx.time + 0.8; K.say(me.obj, t, 1.4); const f = 620 + Math.random() * 120; K.tone(f, 0.7, "sawtooth", 0.05, f * 1.5); K.tone(f * 1.5, 0.7, "triangle", 0.05, f * 1.9); }
     function finish(Q, me, F, cutIt = false) {
-        if (Q.done) return; Q.done = true; S.riding = null; me.idleOn = true; K.rushOff(); ctx.foot.pose(0); K.busy(""); me.obj.rotation.order = "XYZ"; me.obj.quaternion.identity(); me.obj.rotation.set(0, S.group ? yaw() : 0, 0);
+        if (Q.done) return; Q.done = true; if (Q.out && W.rode) W.rode(LOT); if (S.pin && S.pin.aboard) { S.pin.aboard = false; S.pin.obj.position.set(S.pin.home.x, 0, S.pin.home.z); S.pin.obj.rotation.set(0, S.pin.home.ry, 0); } if (S.back) { S.back(!!Q.out && !cutIt); S.back = null; } S.riding = null; me.idleOn = true; K.rushOff(); ctx.foot.pose(0); K.busy(""); me.obj.rotation.order = "XYZ"; me.obj.quaternion.identity(); me.obj.rotation.set(0, S.group ? yaw() : 0, 0);
         if (cutIt || !S.group) { me.obj.position.y = 0; return; }
-        world(G.x, 0, G.z + 5.2); me.obj.position.copy(_p); F.pos.set(_p.x, 0, _p.z); const y = yaw(); if (F.h != null) F.h = y; if (ctx.cam.free) ctx.cam.free.reset(y + 2.6); ctx.cam.snap(); if (Q.out) { K.say(S.op && S.op.obj, pick(L.off), 3); if (W.rode) W.rode(LOT); }
+        world(G.x, 0, G.z + 5.2); me.obj.position.copy(_p); F.pos.set(_p.x, 0, _p.z); const y = yaw(); if (F.h != null) F.h = y; if (ctx.cam.free) ctx.cam.free.reset(y + 2.6); ctx.cam.snap(); if (Q.out) { K.say(S.op && S.op.obj, pick(L.off), 3); }
     }
     function camera(Q, dt, me) {
         const cam = ctx.camera, tall = cam.aspect < 1, M = S.B.M; if (Q.phase === "walk") { world(G.x + 10, 4.2, 23, _v); world(-2, 3.0, 4, _look); ctx.cam.cinematic(_v, _look, dt, 2.2, tall ? 70 : 54); return true; }
@@ -218,14 +224,17 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     const actions = [
         { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && !S.talking, label: () => "BUILD SOMETHING LOUD", act: () => plans() },
         { id: "worksSite", x: 4.6, z: 15.4, r: 3, short: "TALK", can: () => S.mode === "site", label: () => S.row && S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING, MR. FINK?", act: talkSite },
-        { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => "CUT THE RIBBON", act: cut },
+        { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => (paper.up() && !W.brave(LOT) ? PAPER.gate : "CUT THE RIBBON"), act: cut },
+        { id: "worksPaper", get x() { const p = paper.spot(); return p ? p[0] : 0; }, get z() { const p = paper.spot(); return p ? p[1] : -99; }, r: 2.2, short: "TALK", can: () => !!S.pin && !S.riding, label: () => "TALK TO THE INSPECTOR", act: () => paper.talk(ride) },
         { id: "worksRide", x: BOOTH.x, z: 15.6, r: 3.2, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => W.mine(LOT) ? (S.row.full ? "THE BOX IS FULL" : S.row.name) : `RIDE ${S.row.name} · ${W.fare(S.row)} coins`, act: talkOp },
         { id: "worksGate", x: G.x, z: 15.2, r: 2.6, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => `RIDE ${S.row.name}` + (W.mine(LOT) ? "" : ` · ${W.fare(S.row)} coins`), act: ride },
     ];
+    /** It's not theirs any more, and she's there: it comes down in front of her. done() after. → false: nobody's watching */
+    function fall(done) { if (!S.group || !S.B || S.fell || S.kit.dist > 70 || !["site", "ready", "open"].includes(S.mode)) return false; const site = S.site; if (site) site.group.visible = false; for (const o of S.sheet || []) o.visible = false; S.B.group.visible = true; S.fell = wreck(S, k => S.B.rise(k), S.B.M.tall, 12.6); S.fell.done = done; for (const p of S.folk) { p.obj.position.set(G.x - 1 + S.folk.indexOf(p) * 2, 0, 17.6); p.obj.rotation.y = Math.PI; } return true; }
     /** Shabbos and Yom Tov: nobody works, nothing moves (coney offers no ✋ either). */
     function dispose() {
         const Q = S.riding; if (Q && ctx.foot && ctx.foot.person) finish(Q, ctx.foot.person, ctx.foot.debug.F, true); if (S.ui) { S.ui = null; document.body.classList.remove("cp-busy"); } if (S.unseat) S.unseat(); if (S.mode === "empty" || S.mode === "plan") empty.dispose();
-        Object.assign(S, { group: null, B: null, site: null, folk: [], fink: null, op: null, riding: null, unseat: null, spawned: [], lunch: null, ribbon: null, pk: [], pkKey: "", moodT: 1, sayT: 6, mode: "", rose: null, A: null, row: null, talking: null, cheerT: 0 });
+        paper.clear(); Object.assign(S, { fell: null, group: null, B: null, site: null, folk: [], fink: null, op: null, riding: null, unseat: null, spawned: [], lunch: null, ribbon: null, pk: [], pkKey: "", moodT: 1, sayT: 6, mode: "", rose: null, A: null, row: null, talking: null, cheerT: 0 });
     }
-    return { LOT, build, update, plans, cut, talkOp, talkSite, ride, actions, dispose, debug: { S, R, B, K, now, empty } };
+    return { LOT, build, update, fall, paper, plans, cut, talkOp, talkSite, ride, actions, dispose, debug: { S, R, B, K, now, empty } };
 }
