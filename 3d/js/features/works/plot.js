@@ -99,7 +99,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     // ── Mr. Fink and the plans: the ride itself stands there while she's choosing (that's what a plan is for) ──
     const WORDS = { size: ["Small", "A good size", "Enormous"], speed: ["Careful", "Quick", "Much too fast"], safety: ["As little as possible", "The usual", "Spare no expense"] };
     async function plans() {
-        if (S.ui || S.riding || S.mode !== "empty") return; const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
+        if (S.ui || S.riding || S.talking || S.mode !== "empty") return; if (!W.free(LOT) && !W.tour()) return void K.say(S.fink && S.fink.obj, T.one, 4); const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
         let seed = (Math.random() * 60000) | 0, dice = () => R.clean({ move: pick(R.MOVE_IDS), theme: pick(R.THEME_IDS), size: 1, speed: 1, safety: 1, seed: seed = (seed * 7 + 131) % 60000 }), r = dice(), built = null;
         const tour = W.tour(); if (tour) { S.talking = S.fink; const c = await choose(FINK.name, T.tour(tour.name), [tour.n ? `Empty the box · ${tour.n} coins` : "Is it behaving?", "Good"], { emoji: "🎢", person: S.fink }); if (c === 0) K.say(S.fink && S.fink.obj, pick(W.tourBox() ? L.box : L.empty), 3); S.talking = null; return; }
         S.ui = { t: 0, a: 0 }; const home = F.pos.clone(), show = () => { S.mode = "plan"; standRide(r); empty.hide(true); };
@@ -221,7 +221,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         cam.position.copy(Q.cp); if (calm || Q.view === 2) cam.up.set(0, 1, 0); else cam.up.copy(Q.up3.lerp(_s.set(0, 1, 0).lerp(_u, 0.7), Math.min(1, dt * 9))).normalize(); cam.lookAt(_look.copy(Q.cp).add(Q.aim)); if (Q.snap) cam.fov = fov; Q.snap = false; cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); cam.up.set(0, 1, 0); ctx.cam.snap(); return true;
     }
     const actions = [
-        { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && W.free(LOT), label: () => "BUILD SOMETHING LOUD", act: plans },
+        { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && !S.talking, label: () => "BUILD SOMETHING LOUD", act: plans },
         { id: "worksSite", x: 4.6, z: 15.4, r: 3, short: "TALK", can: () => S.mode === "site", label: () => S.row && S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING, MR. FINK?", act: talkSite },
         { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => "CUT THE RIBBON", act: cut },
         { id: "worksRide", x: BOOTH.x, z: 15.6, r: 3.2, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => W.mine(LOT) ? (S.row.full ? "THE BOX IS FULL" : S.row.name) : `RIDE ${S.row.name} · ${W.fare(S.row)} coins`, act: talkOp },

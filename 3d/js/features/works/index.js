@@ -94,7 +94,7 @@ async function register() {
 
 // ── a lot's hands (plot.js) ──
 const H = {
-    shown: at, mine: lot => !!(at(lot) && at(lot).mine && at(lot).key), free: lot => live() && !at(lot) && !(N.on && [...P.at.values()].some(o => o.mine)), pct, start,
+    shown: at, mine: lot => !!(at(lot) && at(lot).mine && at(lot).key), free: lot => live() && !at(lot) && ![...P.at.values()].some(o => o.mine), pct, start,
     changed: lot => { emit("works:changed", { lot, stage: "ready" }); plug(lot); },
     open(lot) { const o = at(lot); if (!o) return; o.openAt = V.clock(); saveNow(); emit("works:open", { lot }); if (o.id) post("site", { id: o.id, open: 1 }).then(a => { if (a.ok) put(a.row); }); },
     take(lot) { return empty(at(lot)); }, worn: o => B.wear(o.coat), paint(lot) { const o = at(lot); if (!o || !wallet.spend(B.paint(o.r))) return false; o.coat = 0; saveNow(); return true; },

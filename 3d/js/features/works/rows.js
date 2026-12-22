@@ -60,7 +60,8 @@ export function places(town) {
     for (const k of keys()) { const o = get(k); if (LOTS[lotOf(k)].town !== town || (o.id && [...at.values()].includes(o))) continue; const lot = !taken(o.at) ? o.at : !taken(lotOf(k)) ? lotOf(k) : Object.keys(LOTS).find(l => LOTS[l].town === town && !taken(l)); if (lot) at.set(lot, o); else tour.push(k); }
     return { at, tour };
 }
-export const open = (town, P = places(town)) => openLots(town, l => P.at.has(l));
+/** The lots that stand open. With the relay off there is one, as ever (nobody else could take it). */
+export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l)); return N.on ? L : L.filter((l, i) => P.at.has(l) || !i); };
 /** The relay's row on a lot (whoever's), or null. */
 export const rowOn = lot => { if (N.on) for (const r of N.rows.values()) if (r.i && r.i[2] === lot) return r; return null; };
 export const forget = key => { delete recs()[key]; saveNow(); };
