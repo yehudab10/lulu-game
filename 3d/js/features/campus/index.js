@@ -130,6 +130,16 @@ function animate(spot) {
     if (spot.truck && spot.truck.visible !== lunch) { spot.truck.visible = lunch; if (spot.truckSign) spot.truckSign.visible = lunch; }
 }
 
+// (its lamp posts light the paths: atmos draws them with its own)
+let lampAt = null, lampList = null;
+on("boot", () => { if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => {
+    const sp = campusOn() ? nearSpot(260) : null;
+    if (!sp) { lampAt = lampList = null; return null; }          // (driven off: nothing of the old copy is kept)
+    const at = sp.key + "@" + sp.x.toFixed(1);          // (a name, never the copy itself: it may be long gone by the next night)
+    if (lampAt !== at) { lampAt = at; lampList = buildPark().lamps.map(([x, y, z]) => { const p = local(sp, x, z, {}); return { x: p.x, y, z: p.z, r: 6, k: 0.34 }; }); }
+    return lampList;
+}); });
+
 // ── 📍 the Map ──
 let pinned = false;
 hook("hud", () => {

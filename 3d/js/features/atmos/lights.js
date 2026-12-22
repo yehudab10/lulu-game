@@ -439,12 +439,27 @@ export function lightsTick(dt) {
             }
         }
     }
+    // a place's own lamps (the campus, the farm, the Kotel plaza…): a flare + a pool each, in the two meshes that are drawn anyway
+    if (lamp > 0.01) for (const fn of lampSets) {
+        let list = null;
+        try { list = fn(); } catch (e) { console.error("[atmos lamps]", e); }
+        if (list) for (let i = 0; i < list.length; i++) {
+            const l = list[i], dx = l.x - cam.x, dz = l.z - cam.z;
+            if (dx * dx + dz * dz > 140 * 140) continue;
+            if (l.glow !== 0) glows.add(l.x, l.y, l.z, l.glow || 0.8, 1, 0.82, 0.52, lamp * 0.8);
+            pools.add(l.px != null ? l.px : l.x, l.pz != null ? l.pz : l.z, 0, 0, l.r || 6.5, l.r || 6.5, 1, 0.78, 0.48, lamp * (l.k || 0.36), 0, 0);
+        }
+    }
     for (const fn of extraGlows) { try { fn(glows); } catch (e) { console.error("[atmos glow]", e); } }
     glows.end(); pools.end();
 }
 /** Other atmos modules add their own flares (balloon burners…). */
 const extraGlows = [];
 export function addGlowSource(fn) { extraGlows.push(fn); }
+/** 💡 Lamps of a place off the lamp-posted road: fn() → [{ x, y, z (world), px?, pz? (its pool), r?, k?, glow? (0 = no flare) }] | null, asked
+ *  each frame after dark (keep the list, don't make it anew). No draw call of its own. (A pool is clipped 8 m from its centre.) */
+const lampSets = [];
+export function addLamps(fn) { lampSets.push(fn); }
 
 export function lightsHide() {
     glows.begin(); glows.end(); pools.begin(); pools.end();

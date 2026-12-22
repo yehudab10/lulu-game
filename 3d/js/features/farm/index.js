@@ -138,6 +138,16 @@ function animate(spot, t) {
     if (spot.shafts) { const o = 0.13 * (1 - night) * (1 - wet * 0.7); spot.shafts.material.opacity = o; spot.shafts.visible = o > 0.01; }
 }
 
+// (its lamps light the ground under them: atmos draws them with its own)
+let lampAt = null, lampList = null;
+on("boot", () => { if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => {
+    const sp = farmSwitch() ? nearSpot(200) : null;
+    if (!sp || !(F.built || buildFarm()).lamps) { lampAt = lampList = null; return null; }
+    const at = sp.key + "@" + sp.x.toFixed(1);          // (a name, never the copy itself: it may be long gone by the next night)
+    if (lampAt !== at) { lampAt = at; lampList = (F.built || buildFarm()).lamps.map(([x, y, z]) => { const p = local(sp, x, z, {}); return { x: p.x, y, z: p.z, r: 7, k: 0.36 }; }); }
+    return lampList;
+}); });
+
 // ── 📍 the Map ──
 let pinned = false;
 hook("hud", () => {

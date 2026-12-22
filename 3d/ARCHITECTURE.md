@@ -479,6 +479,11 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   on a mid-range phone; frame ms in software GL are noisy — compare the draws). LOW is batch 1; MEDIUM is batches 1 + 2.
   † re-measured with the same road events on both sides (a barrier set / a pedestrian / a billboard came and went between
   runs: ±40 draws of content).
+  *Flat things a few cm apart* (ci/glowup2): NEVER one long quad under them — a 500–1800 m quad loses so much depth precision at her
+  feet that it's drawn OVER what lies 3 cm above it, a frame at a time (grass over the pavement). The world's ground is a grid (small
+  pieces near her), a town's street strips are ≤ 36 m each (`town/build.js › strip`). Test `groundclean`. *Lamps:* a town's `lampGap: 25`
+  = a street lamp every 25 m, all of them 2 draws; a PLACE's own lamps → `ctx.atmos.addLamps(() => [{ x, y, z, r, k }] | null)`: a flare
+  + a pool of light each after dark in the two meshes atmos draws anyway (campus, farm, the Kotel plaza). Return a kept list, null when far.
 
   | scene | LOW draws | MEDIUM real draws (gl) | MEDIUM shadow-pass draws | MEDIUM render JS (median ms) |
   |---|---|---|---|---|

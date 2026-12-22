@@ -96,6 +96,12 @@ export function buildTube(o) {
         const sec = [[XS.berm, -0.05], [W + 0.4, XS.bermY], [0, XS.bermY + 0.4]];
         const rows = ts.map(t => sec.map(([r, y]) => at(t, side * r, y)));
         trim.quadStrip(side > 0 ? rows.map(r => r.slice().reverse()) : rows, o.grass || "#6FA04A");
+        // (its open end beside the portal: a stone wing wall down the slope, a coping on it — ci/glowup2: one saw the slope's dark
+        //  underside, a black triangle either side of the mouth)
+        const T0 = -0.05, r0 = W + 0.4, r1 = XS.berm + 0.3, y1 = XS.bermY + 0.25, wing = side > 0 ? [[r0, 0], [r1, 0], [r1, 0.25], [r0, y1]] : [[r1, 0], [r0, 0], [r0, y1], [r1, 0.25]];
+        trim.quad(...wing.map(([r, y]) => at(T0, side * r, y)), "#A79F90");
+        const cope = [[r0, y1], [r1, 0.25]], q = [at(T0, side * cope[0][0], cope[0][1] + 0.02), at(T0, side * cope[1][0], cope[1][1] + 0.02), at(T0 + 0.9, side * cope[1][0], cope[1][1] + 0.02), at(T0 + 0.9, side * cope[0][0], cope[0][1] + 0.02)];
+        trim.quad(...(side > 0 ? q : q.reverse()), "#8C8476");
     }
     // the portal: a concrete face round the opening, a name board above
     const colliders = [];

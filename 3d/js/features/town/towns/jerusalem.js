@@ -29,7 +29,8 @@ export default {
     region: "il",
     origin: { x: -9000, z: -15000 },     // (far from the highway and both home towns: nothing of theirs is near)
     s0: 600000,
-    ground: "#E3D6BC",
+    ground: "#E3D6BC", pave: 1,          // (worn stone slabs between the buildings: world.js › uPave)
+    lampGap: 25,                          // (a street lamp every 25 m, sides in turn)
     seed: 972,
     cell: 70,
     stone: true,                          // walls: limestone courses (facade.js)

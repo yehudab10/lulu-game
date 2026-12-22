@@ -756,7 +756,7 @@ function tick(dt) {
     T.mats.lit.emissiveIntensity = 0.2 + n * 3.6;
     T.halos.visible = T.pools.visible = n > 0.04;
     T.halos.material.opacity = Math.min(1, n * 1.3);
-    T.pools.material.opacity = n * 0.55;
+    T.pools.material.opacity = n * 0.8;
     for (const w of T.waters || []) w.material.map.offset.x = (t * 0.01) % 1;
     for (const h of S.haz) h.grp.visible = Math.floor(t * 1.6) % 2 === 0;
     // the highway's traffic she left behind: gone once it's well out of sight
