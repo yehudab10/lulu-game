@@ -34,7 +34,9 @@ export const TUNE = {
     help: 0.3,                            // what a voice for it adds each beat while it's being decided
     push: [0.35, 1.3],                     // a fight's push × (how much they mind it / 3.6), inside these
     luck: 40,                              // how much the mood that week matters (± half of it)
-    big: [0, -4, 0, 7, 16, 23], bigPush: [1, 1, 1, 1.15, 1.3, 1.4],            // a bigger idea starts further back: it needs her
+    big: [0, -2, 2, 11, 19, 33], bigPush: [1.1, 1.1, 1.15, 1.4, 1.5, 2.2],            // a bigger idea starts further back: it needs her
+    grace: 4,                              // nobody wins before this beat: she hears of a fight before she can lose to it
+    earnest: 11,                            // a big thing built all on her own money starts this much further on: they can see she means it
     maxFights: 4,                          // so many fight; the rest only talk
     payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
@@ -223,6 +225,7 @@ export function startAt(idea, world, S) {
     const H = HOW[idea.how], w = world || {}, s = S || sides(idea, world), sum = l => l.reduce((a, v) => a + Math.min(5, Math.abs(v.score)), 0);
     let up = H.pull + (H.forged && !mayorOf(idea, world) ? H.forged.pull : 0);
     for (const k in H.by) up += H.by[k] * (k === "trust" ? ((w.nums || {}).trust || 0) : Math.max(0, w[k] || 0));
+    if (idea.do === "build" && idea.how === "own" && size(idea, {}) >= 4) up += TUNE.earnest;
     return clamp(Math.round(up + sum(s.yes) * TUNE.lift - sum(s.no) * TUNE.drag - TUNE.big[size(idea, {})]), 6, 94);
 }
 export const ODDS = [[0.85, "It'll probably work."], [0.6, "It might well work."], [0.4, "It could go either way."], [0.15, "It'll be hard."], [0, "They'll stop it."]];
@@ -259,7 +262,7 @@ export function start(idea, world, beat = 0, id = "") {
     const s = sides(idea, world), z = size(idea, {}), foes = s.no.slice(0, TUNE.maxFights);
     return {
         v: V, idea, id: id || String(idea.seed), b0: beat, b: beat, up: clamp(Math.round(startAt(idea, world, s) + (roll(id || idea.seed, idea.do, idea.what, "luck") - 0.5) * TUNE.luck), 4, 96), st: "on",
-        help: r1(Math.min(6, s.yes.reduce((a, v) => a + Math.min(4, v.score), 0) * TUNE.help)),
+        help: r1(Math.min(6, s.yes.reduce((a, v) => a + Math.min(4, v.score), 0) * TUNE.help / TUNE.bigPush[z])),      // (the bigger it is, the less friends alone can carry it)
         fights: foes.map((v, i) => ({ who: v.who, name: v.name, k: v.fight, at: beat + 1 + (i >> 1), left: FIGHTS[v.fight].beats, push: r1(FIGHTS[v.fight].push * clamp(-v.score / 3.6, TUNE.push[0], TUNE.push[1]) * TUNE.bigPush[z]), on: 0 })),
         had: [],
     };
@@ -272,18 +275,18 @@ export function step(run0, world, beat) {
     if (run.st === "fell" || run.st === "done") return out;
     const P = price(idea, world);
     if (run.st === "stands") { out.bill = P.keep; out.brings = P.brings; out.till = P.till; return out; }
-    let last = null;
+    let last = null; const floor = n < TUNE.grace ? 3 : -999;
     run.up += run.help;
     for (const f of run.fights) {
         if (!f.left || f.at > run.b) continue;
         const F = FIGHTS[f.k];
         if (!f.on) { f.on = 1; ev.push({ t: "fight", who: f.who, name: f.name, k: f.k, text: nameIn(F.starts, f.name) }); }
-        run.up -= f.push * (0.3 + 1.4 * roll(run.id, idea.seed, run.b, f.who)); f.left--; last = f;
+        run.up -= f.push * (0.3 + 1.4 * roll(run.id, idea.seed, run.b, f.who)); f.left--; last = f; run.up = Math.max(run.up, floor);
         if (run.up <= 0) break;
         if (!f.left) ev.push({ t: "over", who: f.who, name: f.name, k: f.k, text: nameIn(F.ends, f.name) });
     }
     if (run.up > 0) for (const R of risksOf(idea, world)) if (!run.had.includes(R.id) && roll(run.id, idea.seed, run.b, R.id) < R.p) {
-        run.had.push(R.id); run.up -= RISKS[R.id].hit; ev.push({ t: "risk", id: R.id, tie: RISKS[R.id].tie, text: RISKS[R.id].then });
+        run.had.push(R.id); run.up = Math.max(run.up - RISKS[R.id].hit, floor); ev.push({ t: "risk", id: R.id, tie: RISKS[R.id].tie, text: RISKS[R.id].then });
         if (run.up <= 0) break;
     }
     run.up = clamp(r1(run.up), 0, 100);
@@ -337,6 +340,7 @@ export function change(idea, who, world) {
 // ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────
 // Row = { v, id, by (player id), n (username), town, i: [do, what, where, how, seed, opts], w: [mayor 0|1, rung, fame, fear, trust] (who she was that day),
 //         t (ms, started), b (beats it has lived: her client counts them while she plays; the relay allows ≤ 1 per BEAT_MS since t),
+//         s: [rush, open] (only what gets built; ms, 0 = not yet: she paid overtime / cut the ribbon — a building's stage comes from t, not b),
 //         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat) }
 // No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
 // never sent, it is rolled here. One answer per player per idea is the relay's to keep.
@@ -352,8 +356,8 @@ export function cleanRow(raw) {
     const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
     const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ["talk", "pay", "change", "lean"].includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
     const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
-    const W = raw.w;
-    return { v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: Math.max(0, Number(raw.t) || 0), b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) };
+    const W = raw.w, t0 = Math.max(0, Number(raw.t) || 0), s = Array.isArray(raw.s) && raw.s.length === 2 && raw.s.every(x => typeof x === "number" && isFinite(x) && (x === 0 || x >= t0)) ? { s: [raw.s[0], raw.s[1]] } : {};
+    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s);
 }
 /** What other players' answers do on one beat: each counts, each a little less than the one before, so a crowd of friends can't own it. */
 export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, x)); return r1(clamp(f(yes) - f(no), -18, 18)); };
@@ -395,9 +399,9 @@ export function* every(o = {}) {
         for (const h in HOW) yield Object.assign({}, i, { how: h, opts: {}, seed: 1 + Math.floor(roll(d, w, p, h) * 1e9) });
     }
 }
-/** What can stand in this slot (the rest of the sentence bends to it): ids. o: { town, works } */
+/** What can stand in this slot (the rest of the sentence bends to it): ids. o: { town, works: false = nothing built, can(idea) → bool (what features/works can raise) } */
 export function choices(slot, idea, o = {}) {
-    const ok = i => (o.works !== false || !needsWorks(i)), near = p => !o.town || WHERE[p].town === o.town;
+    const ok = i => (o.works !== false || !needsWorks(i)) && (!o.can || o.can(i)), near = p => !o.town || WHERE[p].town === o.town;
     const any = (d, w, ps) => ps.some(p => fits(d, w, p) && ok({ do: d, what: w, where: p }));
     const ps = Object.keys(WHERE).filter(near);
     if (slot === "do") return Object.keys(DO).filter(d => Object.keys(WHAT).some(w => any(d, w, ps)));
@@ -417,9 +421,11 @@ export function put(idea, slot, id, o = {}) {
 }
 /** 🎲 A whole sentence out of nothing. o: { town, works, how, where } */
 export function surprise(seed, o = {}) {
-    const ds = choices("do", null, o).filter(d => !o.where || Object.keys(WHAT).some(w => fits(d, w, o.where)));
+    const good = (d, w) => !o.where || (fits(d, w, o.where) && (o.works !== false || !needsWorks({ do: d, what: w, where: o.where })) && (!o.can || o.can({ do: d, what: w, where: o.where })));
+    const all = choices("do", null, o).filter(d => Object.keys(WHAT).some(w => good(d, w))), ds = all.length ? all : choices("do", null, o);
+    if (!all.length) o = Object.assign({}, o, { where: "" });
     const i = { v: V, seed: 1 + Math.floor(roll(seed, "s") * 1e9), do: pickOf(ds, seed, "d"), opts: {} };
-    const ws = choices("what", i, o).filter(w => !o.where || fits(i.do, w, o.where));
+    const ws = choices("what", i, o).filter(w => !o.where || good(i.do, w));
     i.what = pickOf(ws, seed, "w");
     i.where = o.where || pickOf(choices("where", i, o), seed, "p");
     i.how = o.how || pickOf(Object.keys(HOW), seed, "h");
