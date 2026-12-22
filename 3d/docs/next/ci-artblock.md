@@ -33,6 +33,16 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 ---
 
+# HAND-OVER (2026-12-22): built, landed, OFF. It waits for the owner
+**Waiting for two answers:** which Lulu (`3d/docs/qa/artblock-lulu.jpg`; today's is the default), and whether NEW runs as well as TODAY on his own phone (`lulu.boats/3d/?artblock=1`, the panel's fps). Nobody switches it on (`SWITCH.on`) without his word.
+**When he says yes:** the roll-out table below, step 1 first; colliders before steps 2–5; `features/town`'s own sheet packed (16 MB back for everybody) before step 2. Going live also means moving `3d/trial/artblock/` where the app's bundle takes it.
+**When he says no to something:** looks = `3d/blender/artblock/paint*.py`, `store.py`, `street.py`, `people.py`; colours + shop rooms = `data.js`; clouds, the line, Lulu = `clouds.js`, `crowd.js › WAITS`, `lulu.js`.
+**Building the files again:** `python3 3d/blender/assets_artblock.py --only people` (or `pics,atlas,kit,people,moves`; needs `pip install bpy`). A new entry in `people.py › PARTS` needs `people,moves` BOTH (the list of parts travels in `moves.bin`; forget it and the part never shows). `moves` needs the CC0 clips again: `CREDITS.md`, `ARTBLOCK_CLIPS`, `ARTBLOCK_SKEL`.
+**Looking + measuring** (`NODE_PATH=/opt/node-tools/node_modules`): `scripts/artblock/` `before.js` (fixed cameras), `line.js`, `lulu.js` (`ONLY=hers|new`), `stage.js` (moves), `speed.js`, `memory.js`, `leak.js`, `play.js`. One at a time for `speed.js`: anything else running spoils it.
+**Traps:** weights must sum to 255 · a feature's "talking" is lips only unless it is to HER · 26 bodies, 7 kept (`KEEP`) · a hook that throws in `crowd.js` takes Lulu and the clouds down with it · pictures with 16 extra walkers are a packed street, not a normal one.
+
+---
+
 # What was built (2026-12-22) — OFF for players, `lulu.boats/3d/?artblock=1`
 
 The block: Avenue J from Coney Island Ave to E 15th St, both sides, 11 storefronts + the pizza shop.
@@ -51,26 +61,35 @@ The block: Avenue J from Coney Island Ave to E 15th St, both sides, 11 storefron
 - **Own compression, on the device** (`squeeze.js`), not KTX2: the usual transcoder is Apache-2.0 (the rule here says CC0 / MIT) and half a megabyte more to load.
 - **No `.blend`**: the scripts write the models themselves; they are the source.
 - **The trees, bench, mailbox, crates… have no colliders** — the rule was "colliders stay exactly where they are". They stand against the walls or on the kerb line; a tree trunk on the north kerb can be walked through. A roll-out would add them.
+- **The line** (the coordinator's note: crossed arms look cross): each person who stands about does the next thing on a list: texting, reading the menu board, hands in pockets, a shopping bag, a phone call, chatting. Someone a feature calls "talking" while just standing moves the lips and keeps the stance; the hands talk when it is to HER.
+- **A rush hour**: 26 bodies (18 on a weak phone), 7 kept for the ones who stand about + Lulu; when the crowd has the rest, the nearest people get them and somebody farther off shows today's body.
+- **Clouds**: cards painted in code (no file), both sets (the world's 16, the weather's 22), tinted by the same material, so night and storms still colour them; they change over as she comes near the block. At a few angles a card is seen a little from the side.
+- **Lulu, two ways** (the panel's "Lulu: hers / new", or `&artlulu=new`; **hers is what you get**): NEW is moved by her OWN skeleton every frame, so every walk, wave and jump she has stays hers and what hangs on her stays put; kept from today's: the fringe roll, long brown hair, shades on her head, pink cheeks, puffed shoulders, blue top + long skirt, pink shoes (her colours are read from her model, so the wardrobe's colours carry over; a hat or garment SHAPE from the wardrobe does not). Only while she is on foot on the block. The owner picks.
 - **The clips are animators' work, not (known) motion capture.** They look right; don't call them "recorded".
 
 ## Looks: the pictures (`3d/docs/qa/`, TODAY above, NEW below, same camera + hour, phone size)
-`artblock-street-{noon,golden,night,rain}` · `-street-noon-low` (weak phone) · `-across-{noon,golden,night}` · `-close-noon`, `-1-close-night` (a storefront) · `-line-noon` (people close) · `-drive-noon` (from the car) · `-1-walk` (a walk in the running game) · `-motion-{walks,sit,talk,ruckus,more}` (strips on a bare stage). Who walks by differs between the halves: the town rolls dice.
+`artblock-street-{noon,golden,night,rain}` · `-street-noon-low` (weak phone) · `-across-{noon,golden,night}` · `-close-noon`, `-1-close-night` (a storefront) · `-line-noon` (people close) · `-drive-noon` (from the car) · `-1-walk` (a walk in the running game) · `-lulu` (hers | new) · `-motion-{walks,sit,talk,ruckus,more}` (strips on a bare stage). Who walks by differs between the halves: the town rolls dice.
 
 ## Speed: TODAY | NEW on one running page, 8 alternated pairs a camera, noon (`scripts/artblock/speed.js`)
 Software drawing, 844 × 390: only the ratio means anything, and pairs scatter by ± 20–30 %. Draws and triangles are exact (shadow pass included).
 
 | level | camera | draws | triangles | time, median of the pair ratios (spread) |
 |---|---|---|---|---|
-| LOW | street | 101 → 88 | 158k → 144k | × 0.95 (0.72–1.19) |
-| LOW | across | 133 → 118 | 183k → 165k | × 0.86 (0.62–0.98) |
-| LOW | wide | 103 → 90 | 150k → 140k | × 0.91 (0.78–1.00) |
-| MEDIUM | street | 181 → 173 | 228k → 219k | × 0.84 (0.56–0.87) |
-| MEDIUM | across | 177 → 165 | 211k → 213k | **a wash**: × 1.01 (0.92–1.06), again × 1.05 (0.90–1.27), taking its parts away one by one 138 against 142 ms |
-| MEDIUM | wide | 187 → 168 | 239k → 227k | × 0.88 (0.73–1.10) |
-| HIGH | street | 184 → 165 | 233k → 221k | × 0.83 (0.62–1.25) |
-| HIGH | across | 185 → 171 | 244k → 234k | × 0.88 (0.76–1.06) |
-| HIGH | wide | 188 → 172 | 236k → 231k | × 0.93 (0.72–1.04) |
+| LOW | street | 101 → 85 | 182k → 141k | × 0.77 (0.54–0.89) |
+| LOW | across | 122 → 100 | 186k → 147k | × 0.77 (0.64–1.15) |
+| LOW | wide | 102 → 87 | 173k → 139k | × 0.92 (0.72–1.09) |
+| MEDIUM | street | 194 → 174 | 251k → 217k | × 0.98 (0.69–1.10): a wash |
+| MEDIUM | across | 183 → 163 | 240k → 217k | × 0.89 (0.79–1.46) |
+| MEDIUM | wide | 179 → 177 | 240k → 222k | × 0.83 (0.77–1.08) |
+| HIGH | street | 201 → 196 | 240k → 219k | × 0.95 (0.79–1.17) |
+| HIGH | across | 186 → 163 | 234k → 211k | **a wash**: × 1.01 (0.83–1.23) |
+| HIGH | wide | 179 → 173 | 240k → 214k | × 0.95 (0.83–1.05) |
 
+(At the spot where the test counts, with few people about, the draws are level with today: 0 and + 1 in two runs of 9 pairs.)
+(The third round, with the painted clouds, the calmer line and Lulu's parts in: the clouds alone save ~17k triangles where they're all in view. The night camera and the empty street below are from the round before, without them.) Lulu's new body was not timed on its own: she is one more person in the people's one draw, and today's Lulu still draws her shadow.
+
+| level | camera | draws | triangles | time |
+|---|---|---|---|---|
 | MEDIUM, night | street | 188 → 180 | 225k → 213k | × 0.87 (0.75–1.05) |
 
 **An empty street** (nobody of the crowd out, so the new people win nothing back; `EMPTY=1`): the time still doesn't rise, but the TRIANGLES do, because a real storefront has more of them than a box:
@@ -80,11 +99,25 @@ LOW street 66 → 64 draws, 90k → 106k triangles, × 0.81 · LOW across 91 →
 
 | | LOW | MEDIUM |
 |---|---|---|
-| textures | 32.3 → 35.9 MB | 55.1 → 64.6 MB |
-| vertex buffers | 11.2 → 16.0 MB | 19.3 → 24.5 MB |
-| download, once, only with the switch | ~1.4 MB | ~1.6 MB |
+| textures | 32.5 → 35.0 MB (+ 2.5; was + 4.0) | 55.1 → 63.6 MB (+ 8.5; was + 10.0 with the clouds) |
+| vertex buffers | 11.5 → 15.8 MB | 19.3 → 24.4 MB |
+| download, once, only with the switch | ~1.5 MB | ~1.7 MB |
 
-The added memory is because the town's own atlas + models stay loaded for the rest of Midwood; a town done wholly this way would drop them. Without the packing on the device it was + 37 MB on MEDIUM.
+Cut since: the shop signs at 3/4 size (full on HIGH), the clouds' picture packed, the people's picture at half size on LOW. What's left on MEDIUM: the atlas 5.3, the signs 1.5, the people 1.3, clouds 0.2. The atlas is the block's look (bricks, shop rooms); at half size the shop rooms blur, so it stays.
+
+### What the whole of Midwood would hold at once (MEDIUM, worked out from the above, not measured)
+| | today | all of Midwood this way |
+|---|---|---|
+| the town's own picture sheet (`town/kit.js › Atlas`, 2048 × 2048, a canvas, NOT packed) | 21.3 MB | packed the same way: 5.3 |
+| this atlas, people, clouds (shared by every street, they don't add up) | – | 6.8 |
+| a second sheet of shop rooms + houses' surfaces | – | 5.3 |
+| shop signs: only the two or three blocks near her | – | 1.5 each: 3–4.5 |
+| everything else that's there today | ~34 | ~34 |
+| **textures** | **55 MB** | **~55–56 MB: level with today** |
+| **vertices** | 19 MB | ~25–30 MB: ~2 MB a block for the near ones, the far version alone for the rest |
+
+**It is level only if the town's sheet is packed too.** Without that it is ~71 MB. `squeeze.js` takes a canvas as it is, and that change alone would save 16 MB for EVERY player today, new look or not, in every town. It is `features/town`'s file, so it is its owner's to do (not tried: its sheet's flip + who writes to it later must be checked).
+
 **Load:** the block arrives by itself in the background (files + packing 4–6 s here with two runs on one machine, then a ~2 s build at ≤ 3 ms a frame); she sees TODAY until it is ready. HIGH's memory, a night's or a rainy frame's time, and battery were not measured.
 
 ## What rolling it out would cost (estimates, from what this block took)
@@ -96,9 +129,31 @@ The added memory is because the town's own atlas + models stay loaded for the re
 | the new people everywhere (towns, rooms, uniforms) | yes for looks (read off today's models' materials) | 0 | ~2.5 MB, whatever the number of people | half a day: held props, Lulu, every feature that hangs a thing on a limb |
 | rooms (walk-in interiors) | no | unknown | unknown | not tried here: nothing in this trial proves a room |
 
+## Rolling it out to the towns: in this order (estimates; "work" = one agent's sessions, not calendar time)
+Reading order: the biggest change she sees for the least new art and download comes first. Every step can go live on its own behind the same switch.
+
+| step | what | reused as it is | new art | adds to the download | work |
+|---|---|---|---|---|---|
+| **1. The people, everywhere** | the new bodies for the crowd, the locals and (if the owner picks her) Lulu, in every town | bodies, clothes, moves, `takeCrowd` / `takeFolk` / `takeLulu` | held things (stroller handle, trays), a few uniforms | ~0.5 MB once (`people.*`, `moves.bin`), then 0 a town | 1–2 |
+| **2. Midwood's avenues** | the rest of J, M, Kings Hwy: 17 rows / blocks of the same store model; road, kerbs, trees, lamps, cars; painted clouds for the whole town; the grade | atlas, storefronts, signs, street things, `cut.js` | a second sheet of shop rooms | ~1.4 MB once (atlas + kit), + ~0.15 | 2 ("the block" must follow her; that is the one real piece of code) |
+| **3. The rest of Midwood** | houses, rowhouses, apartments, the station + el, library, hall, bakery | brick, stone, windows, occlusion, far versions | ~15 buildings | + 0.6–0.9 MB; today's Midwood models + atlas drop out, which is what gives the memory back | 3–4 |
+| **4. Coney Island** | Surf Ave's fronts are the SAME store model; then the boardwalk, terminal, stands | steps 1–2 whole | boards, sand, stand fronts, ~6 pieces; the rides are built by code and stay as they are at first | + 0.3–0.5 MB | 2 |
+| **5. Lakewood** | Main St's 13 shop rows, then duplexes, townhouses, the campus | steps 1–2; house parts from step 3 | siding, shingles, lawns: a suburb, not brick; ~8 buildings | + 0.4–0.6 MB | 2–3 |
+| **6. Manhattan** | Gelt St, Broadway, Times Square-ish | people, road, cars, street things | a TOWER kit (stone foot, repeating floors, a crown) in place of code-built boxes; the 42 screens stay | + 0.4–0.6 MB | 3–4 |
+
+**All four towns: about 4–5 MB more, in pieces that arrive with the town they belong to**, never in the first download; no town is held twice. `3d/assets` is 77 MB today, all towns and rooms together.
+**The app** gets the same files, so its bundle grows by the same 4–5 MB (less today's models as they retire).
+**The gate before step 1:** the owner's own phone. All timing here is software drawing. If his phone's fps reading is lower on NEW, stop there and find out why first.
+**Not in the table:** rooms you walk into (nothing here proves one), Israel's towns, the highway.
+
+**Colliders, before any step 2–5 goes live:** today a tree stands on the block with NO collider (the rule was "colliders stay exactly as they are"): she walks through a trunk. Each new street thing gets what today's equal has: tree trunk, lamp, hydrant, mailbox, bench, basket, crates = a post / box in `T.colliders` of the same `kind` and size as the town's own; never narrower pavement than today (a stroller must pass: `works`, crowd paths and doors are checked against it); the town's own hydrants and lamps keep theirs and only change looks. One test: everything taller than 0.4 m on a pavement has a collider, and no door spot is blocked.
+**A child is a child:** the new child's body is given by the model's NAME, the same rule `features/ruckus` uses for who can never be hit (it was by height). Tested both ways on the street's crowd and on ten person models. A new child model must have `kid`, `child` or `baby` in its name.
+
+**What is ready to reuse:** the atlas + painter (`paint*.py`), occlusion / lamp glow (`kit.py`), storefront pieces (`store.py`), street things (`street.py`), body + clothes (`people.py`, `people.js`), moves (`moves.py`, `moves.js`), taking a town's pieces off from outside (`cut.js`), packing on the device (`squeeze.js`), clouds (`clouds.js`: works anywhere, knows nothing of the block), Lulu (`lulu.js`: the same).
+
 ## Not done, said plainly
 - **Sky, fog, grade, exposure are the town's own.** Changing them for one block would show as a jump at its edges; it belongs to a roll-out of the whole town.
-- **Lulu, her car, the traffic, dogs, strollers, e-bikes, the arcade machine on the pavement** are today's. Someone who holds a feature's own thing keeps today's body too (the thing hangs on it).
+- **Her car, the traffic, dogs, strollers, e-bikes, the arcade machine on the pavement** are today's. Someone who holds a feature's own thing keeps today's body too (the thing hangs on it).
 - **People still turn by swinging round** in place; the turn clips are in the file but nothing plays them yet.
 - **Never seen on a real phone or a graphics chip.** Every time below is software drawing: only the ratios count, and only roughly.
 

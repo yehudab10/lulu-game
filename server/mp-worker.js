@@ -506,7 +506,7 @@ export class Board {
   }
   ideasReg() {
     if (!this.ideas) this.ideas = createIdeas(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      mayorOf: (town) => (W.WORLD.civic ? this.civicReg().mayorOf(town) : ""), on: () => !!W.WORLD.ideas });
+      mayorOf: (town) => (W.WORLD.civic ? this.civicReg().mayorOf(town) : ""), on: () => !!W.WORLD.ideas, mates: () => !!W.WORLD.ideaMates });
     return this.ideas;
   }
   plaquesReg() {

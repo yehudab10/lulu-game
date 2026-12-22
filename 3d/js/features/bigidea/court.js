@@ -23,6 +23,13 @@ export const CHARGE = {
         { who: "JUDGE", p: "judge", text: "I looked at it. I'll need a minute. Nobody talk to me." },
     ],
 };
+export const NIGHT = {
+    key: "HAMMERING IN THE DARK", name: "HAMMERING IN THE DARK", weight: 1, nudge: "none",
+    cop: ["Miss, is that your building? It's bigger than it was at supper.", "The paper said STOP. The hammer said otherwise."],
+    lulu: ["It grew! Buildings grow! Ask a building!", "I was holding the hammer for a friend. The friend was a nail."],
+    defense: "my client can't sleep. Some people count sheep. She counts bricks. Out loud, on top of each other.",
+    court: [{ who: "PROSECUTOR", p: "prosecutor", text: "The red paper said STOP. We have a photo of it. It has cement on it." }, { who: "JUDGE", p: "judge", text: "Is the cement dry? Then don't put it on my desk." }],
+};
 const S = E.S;
 if (!Array.isArray(S.court)) S.court = [];          // forged orders waiting for a judge: { id (the run), town, n (calm beats), gist, warrant? }
 
@@ -55,6 +62,36 @@ function lawsuit(run, f) {
         ] }],
     });
 }
+/** THE TOWN v. LULU: somebody was hammering in the dark. */
+function nightwork(c) {
+    const waiting = () => S.court.find(x => x.id === c.id) || null;
+    addCase({
+        id: "bigidea:night:" + c.id, town: caseTown(c.town), title: "THE TOWN v. LULU", label: "⚖️ Who was hammering at two in the morning? Go in.", docket: () => "📋 NOW: The Town v. Lulu — hammering in the dark",
+        priority: 8, available: () => !!waiting(), cast: { other: Object.assign({ name: "INSPECTOR PINCHAS", emoji: "📋", color: "#6D4C41" }, seat) },
+        acts: { ruling: async () => { const r = rule(c.id); await say("THE JUDGE", r.warned ? "I live on that street. It was the best sleep I've had in years. It covered my wife's snoring. Go." : `${r.n} coins. And give the hammer to the bailiff. He's been looking at it.`, { emoji: "👨‍⚖️", color: "#7E57C2" }); } },
+        hearings: [{ title: "hammering in the dark", steps: [
+            ["bailiff", "The Town against Lulu. About a noise. Please be quiet, so we can talk about the noise."],
+            ["other", `I put up a red paper that said STOP. At two in the morning I heard ${c.gist} getting TALLER.`], { do: "gavel" },
+            ["judge", "Miss Lulu, what were you doing there at two in the morning?"], { do: "luluToStand" },
+            { choose: { who: "lulu", text: "What do you tell the judge?", options: [
+                { label: "Hanging a picture. A big one.", then: [["judge", "With a cement mixer?"]] },
+                { label: "The paper said STOP. It didn't say when.", then: [["judge", "Let me see the paper. …Hm. Inspector, it doesn't say when."]] },
+                { label: "Working. We used the quiet hammers.", then: [["judge", "There are quiet hammers? Bailiff, write that down."]] },
+            ] } },
+            { do: "ruling" }, { do: "gavel" }, { do: "luluToGallery" },
+        ] }],
+    });
+}
+on("bigidea:answer", e => {
+    if (e && e.act === "night" && !e.ok) caught(e);
+});
+on("bigidea:caught", e => caught(e));      // (it was the partner who was heard: both of them were hammering)
+function caught(e) {
+    const r = e && E.runOf(e.id); if (!r || (r.by && !r.part) || S.court.some(c => c.id === r.id)) return;
+    const c = { id: r.id, town: r.town, n: 0, gist: I.gist(r.idea), kind: "night" }; S.court.push(c); if (S.court.length > 4) S.court.shift(); nightwork(c); saveSoon();
+}
+/** A partner in a forged order answers for it too. */
+on("bigidea:blame", e => { const r = e && E.runOf(e.id); if (!r || S.court.some(c => c.id === r.id)) return; const c = { id: r.id, town: r.town, n: 0, gist: I.gist(r.idea) }; S.court.push(c); if (S.court.length > 4) S.court.shift(); forgery(c); saveSoon(); });
 /** THE TOWN v. LULU: the mayor didn't write that. */
 function forgery(c) {
     const waiting = () => S.court.find(x => x.id === c.id) || null, mayor = I.faceOf("mayor", c.town), who = mayor === "The mayor" ? "the mayor" : mayor;
@@ -109,10 +146,10 @@ on("bigidea:event", e => {
     if (ev.tie === "owes" && run.idea.how === "family") { S.don = Math.min(3, (S.don | 0) + 1); saveSoon(); }
 });
 /** Every calm beat (engine.js emits it): a judge who's been waiting too long sends somebody. */
-on("bigidea:calm", () => { for (const c of S.court) if (++c.n >= TUNE.late && !c.warrant) { c.warrant = 1; try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(CHARGE.name); } catch (e) { /* no law */ } } });
+on("bigidea:calm", () => { for (const c of S.court) if (++c.n >= TUNE.late && !c.warrant) { c.warrant = 1; try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant((c.kind === "night" ? NIGHT : CHARGE).name); } catch (e) { /* no law */ } } });
 const served = () => { if (S.court.some(c => c.warrant)) { S.court = S.court.filter(c => !c.warrant); saveSoon(); } };
 on("law:cleared", served); on("law:arrest", served);
 on("boot", () => {
-    try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { /* no law */ }
-    setTimeout(() => { if (!E.live()) return; for (const c of S.court) forgery(c); for (const r of S.runs) if (r.st === "on" && !r.by) for (const f of r.fights) if (f.on && f.left && I.FIGHTS[f.k].court) lawsuit(r, f); }, 0);
+    try { if (ctx.law && ctx.law.addCharge) { ctx.law.addCharge(CHARGE); ctx.law.addCharge(NIGHT); } } catch (e) { /* no law */ }
+    setTimeout(() => { if (!E.live()) return; for (const c of S.court) (c.kind === "night" ? nightwork : forgery)(c); for (const r of S.runs) if (r.st === "on" && !r.by) for (const f of r.fights) if (f.on && f.left && I.FIGHTS[f.k].court) lawsuit(r, f); }, 0);
 });

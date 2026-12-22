@@ -89,6 +89,8 @@ export class Pose {
         const T = this.top; if (T) { T.t += dt; T.w += Math.max(-dt / T.fade, Math.min(dt / T.fade, T.to - T.w)); if (T.w <= 0 && T.to === 0) this.top = null; else if (!T.c.loop && T.t > T.c.dur - 0.3) T.to = 0; }
         const k = 1 - Math.exp(-dt * 6); this.look += (this.lookT - this.look) * k; this.lookY += (this.lookTY - this.lookY) * k;
     }
+    /** The turns are already in Q (lulu.js): put the joints together from the hips, the lower sole at height `ground`. */
+    place(B, x, y, z, ground = 0) { fk(this.M, B, this.Q, this.J, x, y, z); const d = soles(B, this.Q, this.J) - ground; for (let b = 0; b < NB; b++) this.J[b * 3 + 1] -= d; return this; }
     /** → this.Q (turns) + this.J (joints) in the person's own frame. */
     solve(B) {
         const Q = this.Q, M = this.M, L = this.on; Q.fill(0); _p.fill(0); let left = 1, g = 0;
