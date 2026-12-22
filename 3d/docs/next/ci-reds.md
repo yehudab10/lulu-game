@@ -42,10 +42,16 @@ tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · car
 
 airport (the kerb, reported red on main by ci/subway): not reproduced: the kerb parts pass on that main and the whole file passes here, on the new clock.
 
-## Not explained (watch them)
+## The two that were not explained (one still half open)
 
-- **qafriends**: a passenger's camera jumped 22 m once when the driver was arrested mid-ride (1 of 4 runs here; the other three clean).
-- **qa14**: her car stopped or knocked out on one stretch of the lap, on CI and once here, then clean three times; the test now says what hit her.
+- **qafriends** (b, half fixed): the passenger's camera jumping when the driver is arrested. One cause found and fixed: being let out
+  SNAPPED a camera still swinging round behind the driver's car (caught once, 6.2 m, on the frame of `stop`); it glides now (`openworld/ride.js` › `outCam`).
+  **A second one is left, 1 in 27 repeated arrests after the fix:** 11.4 m in one frame, from behind the car to in front of it, SIX FRAMES BEFORE she's let
+  out — so not the let-out, but while the glide from getting in (on foot, her free camera turned away → the seat) should still be running. Cause not
+  known; the glide in `core/camera.js` (`startBlend` / `applyBlend`) is where to look first. The 22 m jump of the night was never caught
+  itself, so which of the two it was isn't known. To repeat: `QAF_ARRESTS=9 SMOKE3D_ONLY=qafriends npm run smoke:3d` (two in three start on foot, looking away).
+- **qa14** (c, explained): the test drove the lap with nobody steering, so she drifted off a bend or ran into a road crew's barricade in her lane (caught
+  at the very place CI stopped). It steers now, and a stretch whose lane is taken is judged on the inner lane. 2 of 2 red before, 4 of 4 green after.
 - **lookpass5jump**'s cousin, the arms off a walk: 25.4° a frame at take-off (the line for a stand is 25°); not touched.
 
 ## The night run finishes
