@@ -130,6 +130,20 @@ defineAnimal("hamster", {
     looks: { golden: {} },
 });
 
+// (a mouse in a shop, for her cat to see out: features/animals)
+defineAnimal("mouse", {
+    plan: "quad",
+    body: { len: 0.05, rx: 0.026, ry: 0.027, chest: 0.95, rump: 1.2 },
+    legs: { len: 0.016, r: 0.006, paw: 0.008, thigh: 1.6, shoulder: 1.3, sock: 0.3, bend: 0 },
+    neck: { len: 0.004, r: 0.02, pitch: 0.4, up: 0.15, fwd: 0.35 },
+    head: { r: [0.023, 0.022, 0.028], muzzle: { len: 0.018, rx: 0.011, ry: 0.009, drop: -0.004 }, nose: 0.005, eye: 0.0055, eyeX: 0.015, eyeY: 0.008, eyeZ: 0.018,
+        ears: { kind: "round", len: 0.03, w: 0.032, at: [0.017, 0.018, -0.008] } },
+    tail: { len: 0.1, r: 0.0045, tip: 0.002, pitch: 0.2, curl: 0.5 },
+    fur: { base: "#9AA0A8", belly: "#E9E6E0", muzzle: "#C9C6C4", paws: "#F4B8B0", ears: "#8A9098", earIn: "#F4B8B0", tail: "#F0A9A2", nose: "#E58A93", tongue: null },
+    gait: { run: 0.25, swing: 0.7, lift: 0.5 },
+    looks: { grey: {} },
+});
+
 defineAnimal("turtle", {
     plan: "quad",
     body: { len: 0.1, rx: 0.06, ry: 0.03, sit: 0.5, chest: 0.6, rump: 0.6,

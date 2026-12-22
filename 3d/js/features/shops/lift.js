@@ -37,6 +37,7 @@ function calm() {
     if (S.day) for (const p of Object.keys(S.watch)) S.watch[p] = Math.max(0, S.watch[p] - LIFT.calm);
     S.day = k; saveSoon();
 }
+on("animals:told", e => { if (e && e.what === "lift") { for (const p of Object.keys(S.watch)) S.watch[p] = (S.watch[p] || 0) + LIFT.seenAfter / 2; saveSoon(); } });      // (her parrot said it out loud, in front of somebody)
 const lowkey = () => { try { return !!(ctx.perks && ctx.perks.has && ctx.perks.has("lowkey")); } catch (e) { return false; } };
 /** The chance the keeper at `place` sees her take something now (0..1). */
 export function chance(place) {

@@ -26,7 +26,7 @@ import { ctx, on } from "../../core/ctx.js";
 import { live, beaconAt } from "./common.js";
 import { R, stage, schedNow, cleanup as endRobbery } from "./robbery.js";
 import { J, S, setPlan, dropPlan, startJob, offerTip, cooldownLeft } from "./job.js";
-import { SN, CT, snatch, carTheft, endSnatch, endTheft, guardOf, guardLabel, guardTable } from "./snatch.js";
+import { SN, CT, snatch, carTheft, endSnatch, endTheft, guardOf, guardLabel, guardTable, animalStops, gooseGuards } from "./snatch.js";
 import { GEAR, fireNet, laySpikes, ripNet, flatTyres, isFlat } from "./gear.js";
 import { enterBank, bankDef } from "./bank.js";
 import { partyDebug } from "./party.js";
@@ -44,6 +44,7 @@ ctx.heist = {
     get robbery() { return R.ev; },
     get snatcher() { return SN.ev; },
     get thief() { return CT.ev; },
+    animalStops, gooseGuards,      // (features/animals: her dog, the goose)
     /** 🔒 a car's protection from thieves (skin id → "none" | "lock" | "alarm") + its card line ("" when none). */
     guardOf, guardLabel,
     /** Is any heist thing going on (other than `except`: "robbery" | "snatch" | "job" | "plan" — a job only planned)?
