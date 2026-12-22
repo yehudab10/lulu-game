@@ -3,6 +3,7 @@
 //
 // THE SWITCH: ON. `?qtrain=1` on for a page, `?qtrain=0` off; a test page (?test) follows `&enable=…qtrain…`. It never runs while
 // Manhattan itself is off (its own switch + the app brake: ctx.manhattan.on). Coney Island's line has its own (coney/data.js).
+import { SWITCH as TSQ } from "../timessq/data.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]qtrain=([^&]*)/) || [])[1];
 export const SWITCH = { on: true };
@@ -28,6 +29,11 @@ export const STOPS = [
     //  heading north and comes up heading south, toward Gelt St)
     { id: "manhattan", name: "BROADWAY · GELT ST", wall: ["BROADWAY", "GELT ST"], card: ["Broadway · Gelt Street", "Up the stairs. Keep right."], where: "Broadway by Gelt Street, down the stairs",
         stair: { x: -73.1, z: -53.7, h: 0 } },
+    // 🌃 Times Square-ish (ci/timessq): the same kerb of Broadway, north of Canal St, right on the square
+    ...(TSQ.on ? [{ id: "timessq", name: "TIMES SQ-ISH", wall: ["TIMES SQ", "-ISH"], card: ["Times Square-ish", "Up the stairs. Look up. Keep walking."], where: "Times Square-ish, down the stairs", time: 16,
+        out: [{ at: 0.2, who: "rider", say: "Next stop, everybody in the world gets off. Hold your bag." }, { at: 0.7, who: "lulu", say: "I can feel the lights from under the ground." }],
+        back: [{ at: 0.3, who: "rider", say: "You looked up, didn't you. First day, everybody looks up." }, { at: 0.75, who: "lulu", say: "I still see dots. Beautiful dots." }],
+        stair: { x: -73.1, z: 247.5, h: 0 } }] : []),
 ];
 /** Every entrance's stairs: steps, their run + rise, the landing below, half the width, how far before the top step she stands. */
 export const STAIR = { steps: 14, run: 0.3, rise: 0.19, landing: 0.9, half: 0.75, land: 1.3 };
