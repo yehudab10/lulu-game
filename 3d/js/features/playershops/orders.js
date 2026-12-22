@@ -222,6 +222,8 @@ function pay(c, late) {
     if (late) p = c.type === "special" ? p * ORDERS.special.late : cost + (p - cost) * ORDERS.late;
     // (ci/scandal, roadmap 67: she's in the paper → people keep away a while; the margin thins, the goods' cost always comes back)
     try { const k = ctx.scandal && ctx.scandal.shoppers ? ctx.scandal.shoppers() : 1; if (k < 1 && p > cost) p = cost + (p - cost) * Math.max(0, k); } catch (e) { /* */ }
+    // (ci/adspend: her shop is on the screens of Times Square-ish → each order's margin is a little better; before the slope, so it bends with everything else)
+    O.seen = 0; try { const k = ctx.adspend ? ctx.adspend.margin() : 1; if (k > 1 && p > cost) { O.seen = Math.round((p - cost) * (k - 1)); p += O.seen; } } catch (e) { /* */ }
     p = Math.round(p);
     // (no wall — ci/limits + golden rule 14 › More never makes less: a standing / special order past the day's capOf has a
     //  thinner margin, and all orders' profit past ORDERS.dayProfit keeps 0.8 a `unit` — earn's gentle slope, the thinner of
@@ -254,7 +256,7 @@ export function deliver() {
     const V = c.type === "catering" ? ORDERS.catering[c.venue] : null;
     act("give");
     const p = pay(c, late);
-    if (!ctx.skipping) H.toast(`${c.emoji} ${V ? V.done : late ? "Late — but they took it. Less than they promised." : pick(["Delivered! They pay at the door.", "Delivered. They counted. Twice. It's all there."])} +${fmt(p)} 💰`, "gold", { prio: 3, key: "ps:order" });
+    if (!ctx.skipping) H.toast(`${c.emoji} ${V ? V.done : late ? "Late — but they took it. Less than they promised." : pick(["Delivered! They pay at the door.", "Delivered. They counted. Twice. It's all there."])}${O.seen > 0 ? " They saw you on the big screens!" : ""} +${fmt(p)} 💰`, "gold", { prio: 3, key: "ps:order" });
     return p;
 }
 /** Give the order up (the goods stay in the car as boxes she can carry back in). */

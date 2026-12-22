@@ -13,6 +13,8 @@ import { canvasTex } from "../../world.js";
 
 const FONT = `Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
 
+/** Who rents this one (features/adspend: whoever has the giant corner this week, or her own ad): by() → a design | null. */
+export const SPONSOR = { by: null };
 export const ADS = [
     // ── generic ──
     { id: "ima", generic: true, bg: ["#E3F2FD", "#BBDEFB"], ink: "#0D47A1", accent: "#E91E63", art: "eyes",
@@ -23,6 +25,7 @@ export const ADS = [
         react: ["Fabio, I need you. Desperately.", "My hair IS an emergency."] },
     { id: "lawyer", generic: true, dynamic: lawyer },
     { id: "avigail", generic: true, legs: [3], dynamic: avigail },
+    { id: "sponsor", generic: true, dynamic: () => (SPONSOR.by && SPONSOR.by()) || lawyer() },
     { id: "cholent", generic: true, legs: [0], bg: ["#FFF8E1", "#FFE0B2"], ink: "#4E342E", accent: "#D84315", art: "pot",
         head: "HONK IF YOU", sub: "LOVE CHOLENT", small: "Slow-cooked since Friday",
         react: ["*honks internally*", "Who DOESN'T love cholent?"] },

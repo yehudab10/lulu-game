@@ -1328,6 +1328,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feature | in a party | how / why |
 |---|---|---|
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
+| adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
@@ -6859,6 +6860,18 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   while nobody else drives it, handed back when she walks out.
 - `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
 - **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
+
+### Who is on the screens (`features/adspend/`, roadmap 85 B, `ci/adspend`)
+
+- `rules.js` is PURE and is the whole of it: `sizeAt / healthAt / budgetOf` (the shared tape WITHOUT her own world's events, so every phone agrees) → `auction(week)` → `turnsAt(T)`
+  (who is in trouble this hour is struck out) → `place(turns, bookings)` (players' ads into the first turn of a few fixed screens a size) → `rotaNow(turns, n)`. `server/ads.mjs` and the Node test import it.
+- The square asks: `timessq/state.js › SOURCE.by = { ads(), rota(n), key(), news() }` (`ctx.timessq.source(o)`; null = its own rota). `key()` changes when the answer does, so a screen turns over
+  within half a second. A company's words change by the week: the sheet repaints that cell only; an ad no screen shows gives its place up. ≤ 4 different players' ads at once (`ROOM`; more take 10-minute turns).
+- **An ad's code** (`"kugel-1-3-0-7-2"`, `"co-nebech"`): kind, picture, two words, line, colours. `decode(code)` is the ONLY way from a code to a picture, on the phone and on the relay: anything else is null.
+- **The price**: `stocks/data.js › ADNEWS` + a listing's `ads` = the size of its weekly step, a walk by week number (−½σ²: fair, as the keynote's), from 2026-12-27 on, so nothing before it moved.
+- **Her ad** lives in `lulu3dSave.adspend` (`ads`, `ran`, `heat`, `boss`); `settle()` brings the figures after two days, the Commission, the end of the week. The relay's part (`net.js`): config once a session,
+  the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
+- `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
 
