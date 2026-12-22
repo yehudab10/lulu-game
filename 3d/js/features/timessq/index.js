@@ -16,7 +16,8 @@
 //    theater         { id, name, x, z, nx, nz, u0, u1, seg, door }   the Schmaltz's front + its door (town-local): ci/broadway builds behind it
 //    ball            ball.js › state now + next()
 //    debug }
-//    (traffic.js the stream round the bow-tie, flow.js its timetable · agent.js the ticket for blocking the box)
+//    (traffic.js the stream round the bow-tie, flow.js its timetable · agent.js the ticket for blocking the box · costumes.js, hustlers.js the costume hustlers ·
+//    corner.js her turn in the bagel · lines.js what they say)
 //  Events: timessq:ticket { amount, late } · timessq:built { root } · timessq:gone · timessq:show { id, ad } · timessq:midnight { year }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
@@ -32,6 +33,8 @@ import { T, PIECES, timessqOn, fail, shut, secs, night, herLocal } from "./state
 import { CROWD } from "./crowd.js";
 import { TRAFFIC } from "./traffic.js";
 import { AGENT } from "./agent.js";
+import { HUST } from "./hustlers.js";
+import { CORNER_ST } from "./corner.js";
 import "./ball.js";
 
 const adOf = a => (typeof a === "string" ? ADS.concat(HOUSE).find(x => x.id === a) || null : a || null);
@@ -129,5 +132,6 @@ ctx.timessq = {
     quiet: shut,
     theater: Object.assign({}, THEATER),
     ball: null,
-    debug: { T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, crowd: CROWD, build, drop, err: () => T.err },
+    corner: { on: false },
+    debug: { T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, hust: HUST, corner: CORNER_ST, crowd: CROWD, build, drop, err: () => T.err },
 };

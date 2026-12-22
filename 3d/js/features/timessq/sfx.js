@@ -18,6 +18,9 @@ export const sfx = {
     /** A car horn: three of them, none polite. */
     horn(k = 0, v = 1) { const f = [392, 330, 466][k % 3], n = [1, 2, 3][k % 3]; for (let i = 0; i < n; i++) for (const m of [1, 1.26]) tone(f * m, n > 1 ? 0.16 : 0.55, 0.05 * v, "square", i * 0.22, 1700); },
     whistle(v = 1) { for (let i = 0; i < 2; i++) { tone(2350, 0.28, 0.05 * v, "triangle", i * 0.36, 6000); noise(0.28, 0.05 * v, 2300, 2500, 9, i * 0.36, 0.02); } },
+    shutter() { noise(0.05, 0.3, 3200, 2600, 1.2, 0, 0.003); noise(0.06, 0.22, 2300, 1800, 1.2, 0.07, 0.003); },
+    coin() { tone(988, 0.09, 0.05, "square", 0, 4000); tone(1319, 0.22, 0.05, "square", 0.08, 4000); },
+    tick(n) { tone(n ? 660 : 990, n ? 0.08 : 0.3, 0.06, "square", 0, 4000); },
     midnight() { this.roar(1.2); for (let i = 0; i < 4; i++) tone([392, 523, 659, 784][i], 1.6, 0.07, "triangle", i * 0.07, 3000); for (let i = 0; i < 6; i++) tone(233 + (i % 3) * 29, 0.7, 0.04, "square", 0.3 + i * 0.31, 1100); for (let i = 0; i < 5; i++) noise(0.7, 0.2, 260, 90, 0.8, 0.8 + i * 0.75, 0.01); },
     /** The hum of the square, by how full it is and how near she is (0 = off). */
     hum(k) { const a = k > 0.01 || bed ? audio() : null; if (!a) return; if (!bed) { const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; s.loop = true; b.type = "bandpass"; b.frequency.value = 480; b.Q.value = 0.5; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(out); s.start(); bed = { s, g }; } bed.g.gain.setTargetAtTime(0.075 * k, a.currentTime, 0.6); if (k <= 0.01) { const x = bed; bed = null; x.s.stop(a.currentTime + 3); } },

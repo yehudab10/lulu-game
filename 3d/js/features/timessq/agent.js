@@ -39,7 +39,7 @@ addPiece("agent", root => {
     const own = [], say = (list, dur = 2.4) => { if (!p) return; p.obj.updateMatrixWorld(true); sayAt(list[Math.floor(Math.random() * list.length)], p.obj, { y: 2.15, dur, cls: A.mode === "write" ? "angry" : undefined }); };
     function make() {
         if (!models.copPerson) return false;
-        p = spawnPerson("copPerson", { colors: { Top: "#1A2A4A" } }); g.add(p.obj);
+        A.say = say; p = spawnPerson("copPerson", { colors: { Top: "#1A2A4A" } }); g.add(p.obj);
         // his vest, his gloves, his pad
         const part = (geo, color, on, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); on.add(m); own.push(m); return m; };
         const find = re => { let o = null; p.obj.traverse(q => { if (!o && re.test(q.name)) o = q; }); return o; }, body = find(/^Body/), arm = find(/^Arm_R/);

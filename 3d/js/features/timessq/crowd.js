@@ -28,7 +28,7 @@ export const TUNE = {
 };
 /** How full by the hour of the sky's day (it never sleeps, it only sits down). */
 export const FULL = h => (h < 2 ? 0.85 : h < 5 ? 0.4 : h < 8 ? 0.4 + (h - 5) * 0.12 : h < 11 ? 0.76 + (h - 8) * 0.08 : 1);
-export const CROWD = { mood: "", shout: null, extra: [], cross: [], dodged: 0, stats: { drawn: 0, near: 0, mid: 0, far: 0 } };
+export const CROWD = { mood: "", shout: null, extra: [], cross: [], push: null, stand: [], standing: 0, dodged: 0, stats: { drawn: 0, near: 0, mid: 0, far: 0 } };
 
 const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const C3 = h => new THREE.Color(h), pickOf = (a, r) => a[Math.floor(r * a.length) % a.length];
@@ -70,6 +70,8 @@ export function walkerAt(w, t) {
     return { x: _o.x + nx * w.off, z: _o.z + nz * w.off, h: _o.h + (back ? Math.PI : 0), walk: r < WALK ? 1 : 0, up: r >= WALK };
 }
 
+// (the costumes' beats — hustlers.js › SPOTS — are kept free of people who stand)
+const BEATS = [[-98.6, 227.5], [-93.6, 252], [-111.5, 236], [-109.3, 250.5], [-98.4, 270.6], [-92.6, 277.4], [-93.4, 230], [-93.2, 246.5], [-96.2, 239.5], [-110.4, 243.5], [-95.4, 274], [-93.3, 238]].map(([x, z]) => [x, z, 1.5]);
 const SHARE = [2, 3, 0, 2, 1, 3, 4, 2, 5, 3, 6];      // (which crossing the i-th one uses: most at the tip of the plaza)
 /** Someone who crosses at c (flow.js › CROSSINGS) at time t: over on even turns, back on odd ones, waiting at the kerb between → { x, z, h, walk }. Pure. */
 export function crosserAt(w, t) {
@@ -85,13 +87,13 @@ function props(geo, mat, n, name) { const m = new THREE.InstancedMesh(geo, mat, 
 addPiece("crowd", root => {
     try { ensureModels(["npcMan", "npcWoman"]); } catch (e) { /* the tick waits */ }
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", N = TUNE[tier] || TUNE.medium, g = new THREE.Group(); g.name = "TimesSqCrowd"; root.add(g);
-    const stand = spots(T.P.cols, N.eve), LN = lanes(), W = LN.reduce((a, l) => a + l.w, 0), walk = [];
+    const stand = spots(T.P.cols.concat(BEATS), N.eve), LN = lanes(), W = LN.reduce((a, l) => a + l.w, 0), walk = [];
     // some sit on the red steps
     const sit = []; for (let k = 0; k < Math.round(N.stand * 0.2); k++) { const row = Math.floor(rnd(k + 0.77) * (STEPS.n - 1)) + 1, x = STEPS.x - STEPS.w / 2 + 1 + Math.floor(rnd(k + 0.88) * 20) * 0.88; if (sit.some(o => o.row === row && Math.abs(o.x - x) < 0.8)) continue; sit.push(Object.assign(person(8000 + k), { row, x, z: STEPS.z0 + row * STEPS.run + 0.42, y: (STEPS.n - row) * STEPS.rise - 0.02, kind: "sit", h: 0 })); }
     for (let i = 0; i < N.walk; i++) { let r = rnd(i + 0.31) * W, l = LN[0]; for (const q of LN) { r -= q.w; if (r <= 0) { l = q; break; } } const w = person(3000 + i); w.lane = l; w.tour = rnd(i + 0.41) < 0.55; w.v = w.tour ? 0.75 + rnd(i + 0.51) * 0.3 : 1.35 + rnd(i + 0.51) * 0.5; w.ph = rnd(i + 0.61) * 400; w.off = (rnd(i + 0.71) - 0.5) * 0.7; walk.push(w); }
     // the crossers: shared out over the crossings, some ahead, some who only noticed the light now
     const cross = []; for (let i = 0; i < N.cross; i++) { const c = CROSSINGS[SHARE[i % SHARE.length]], w = person(6000 + i); w.c = c; w.v = 1.35 + rnd(i + 0.33) * 0.55; w.late = rnd(i + 0.43) * Math.max(0, Math.min(9, c.win[1] - c.len / w.v - 2)); w.off = (rnd(i + 0.53) - 0.5) * (c.wide - 0.5); w.wa = rnd(i + 0.63) * 1.1; w.wb = rnd(i + 0.73) * 1.1; w.phone = rnd(i + 0.83) < 0.3; cross.push(w); }
-    CROWD.cross = cross;
+    CROWD.cross = cross; CROWD.stand = stand;
     // the group behind the flag: one lane, one leader, eight who follow
     const flagL = LN[LN.length - 2], tour = []; for (let i = 0; i < (tier === "low" ? 6 : 9); i++) { const w = person(7000 + i); w.lane = flagL; w.tour = true; w.v = 0.7; w.ph = 40 - i * 0.55; w.off = i ? (i % 2 ? -0.45 : 0.45) : 0; w.lead = !i; if (i) w.cols.top = C3("#FFEB3B"); tour.push(w); }
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.42).translate(0.36, 2.55, 0), new THREE.MeshStandardMaterial({ color: "#FF1744", side: THREE.DoubleSide, roughness: 0.8 })), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.7, 5).translate(0.05, 1.95, 0), new THREE.MeshStandardMaterial({ color: "#ECEFF1" }));
@@ -121,7 +123,7 @@ addPiece("crowd", root => {
             yelp -= dt; frame++; lodT = frame % N.slow; const t = secs(), n = night(), rain = ((ctx.atmos && ctx.atmos.rain) || (ctx.atmos && ctx.atmos.weather === "rain" ? 1 : 0)) > 0.3, holy = !!T.holy, mood = holy ? "calm" : CROWD.mood;
             const eve = mood === "look" || mood === "count" || mood === "cheer" || mood === "party", hour = ctx.wallst ? hourOfDay() : 14, full = eve || mood === "wait" ? 1 : holy ? 0.3 : FULL(hour) * (rain ? 0.75 : 1);
             const nS = Math.round((eve ? N.eve : mood === "wait" ? (N.eve + N.stand) / 2 : N.stand) * full), nW = Math.round(N.walk * full * (eve ? 0.6 : 1));
-            for (const R of Object.values(sets)) R.begin(); if (lodT === 0) lod.begin();
+            CROWD.standing = nS; for (const R of Object.values(sets)) R.begin(); if (lodT === 0) lod.begin();
             let np = 0, nu = 0; const S = CROWD.stats; S.drawn = 0; nearest = [];
             // who has wheels near people now: her own car (she may drive anywhere) + the stream's cars that are off their timetable
             const W4 = wheels(o, her), watch = CROWD.watch; if (watch) watch.length = 0;
@@ -143,18 +145,22 @@ addPiece("crowd", root => {
                 const p = stand[i]; let x = p.x + p.dx, z = p.z + p.dz, h = p.h, a;
                 // (she walks through: they step aside, and back after her)
                 if (her && ctx.foot && ctx.foot.active) { const ex = p.x + p.dx - her.x, ez = p.z + p.dz - her.z, ed = Math.hypot(ex, ez), k = Math.min(1, dt * 7); if (ed < 0.85) { const q = (0.85 - ed) / (ed || 1); p.dx += ex * q * k * 2; p.dz += ez * q * k * 2; } else if (ed > 1.8) { p.dx *= 1 - dt * 0.8; p.dz *= 1 - dt * 0.8; } }
+                if (CROWD.push && !eve) for (const H of CROWD.push) { const ex = x - H.x, ez = z - H.z; if (Math.abs(ex) < 1 && Math.abs(ez) < 1) { const ed = Math.hypot(ex, ez), q = (1 - ed) / (ed || 1); if (ed < 1) { x += ex * q; z += ez * q; } } }
                 const c = (t + p.ph) % 23, tw = Math.atan2(TOWER.cx - x, TOWER.z0 - z), sw = Math.sin(t * 1.1 + p.ph) * 0.05;
                 if (eve) { h = tw + (p.kind === "chat" ? Math.sin(p.ph) * 0.5 : 0); if (mood === "cheer" || (mood === "count" && (t + p.ph) % 1 < 0.45)) a = cheer(p, mood === "cheer" ? 1 : 0.35); else if (mood === "party") a = p.i % 3 ? cheer(p, 0.4 + 0.4 * Math.sin(p.ph)) : { armR: -1.3, elbowR: 1.2, phone: 1, bodyX: -0.08 }; else a = p.kind === "photo" || p.kind === "selfie" ? { armL: -1.75, armR: -1.75, elbowL: 0.9, elbowR: 0.9, bodyX: -0.12, phone: 1 } : { bodyX: -0.14 + sw, armL: sw, armR: -sw }; }
                 else if (p.kind === "look") a = c < 15 ? { bodyX: -0.15 + sw, armL: sw, armR: c > 6 && c < 10 ? -2.5 : -sw, elbowR: c > 6 && c < 10 ? 0.15 : 0 } : { bodyX: sw };
                 else if (p.kind === "photo") { h += Math.sin(t * 0.13 + p.ph) * 0.8; a = c < 17 ? { armL: -1.75, armR: -1.75, elbowL: 0.9, elbowR: 0.9, bodyX: -0.12, phone: 1 } : { armR: -0.9, elbowR: 1.5, bodyX: 0.12, phone: 0 }; }
                 else if (p.kind === "selfie") { h += Math.sin(t * 0.21 + p.ph) * 0.5; a = { armR: -1.65, armRz: -0.1, elbowR: 0.1, armL: c < 12 ? -2.3 : 0, armLz: 0.4, bodyX: sw, phone: 2 }; }
                 else a = { armR: -0.5 + Math.sin(t * 2.3 + p.ph) * 0.35, elbowR: 1.1, armL: sw * 2, bodyX: sw };
+                // (corner.js: whoever wants a picture with the bagel waves at her, and holds the camera up when she's there)
+                if (p.shoot) continue;                         // (the lens is where they stand)
+                if (p.call && her) { h = Math.atan2(her.x - x, her.z - z); a = { armR: -2.75, armRz: Math.sin(t * 8 + p.ph) * 0.4, armL: -0.6, elbowL: 0.6, bodyX: 0.05, y: 0.08 + Math.abs(Math.sin(t * 4 + p.ph)) * 0.05 }; }
                 one(p, x, z, h, a);
             }
             if (!holy) for (const p of sit) one(p, p.x, p.z, p.h, eve && (mood === "cheer" || mood === "count") ? Object.assign(cheer(p, 0), { y: p.y - 0.42, legL: -1.5, legR: -1.5, kneeL: 1.45, kneeR: 1.45, sit: 1 }) : { y: p.y - 0.42, legL: -1.5, legR: -1.5, kneeL: 1.45, kneeR: 1.45, armL: -0.5, armR: p.i % 3 ? -0.5 : -1.2, elbowR: p.i % 3 ? 0.4 : 1.3, elbowL: 0.4, bodyX: -0.06, sit: 1 });
             const go = (w, k = 0) => { const q = walkerAt(w, t), s = Math.sin((t * w.v * 4.6 + w.ph)) * q.walk; let x = q.x, z = q.z; if (her && ctx.foot && ctx.foot.active) { const ex = x - her.x, ez = z - her.z, ed = Math.hypot(ex, ez); if (ed < 1.1) { const f = (1.1 - ed) * 0.9 / (ed || 1); x += ex * f; z += ez * f; } } one(w, x, z, q.h, q.up ? { bodyX: -0.14, armR: w.i % 2 ? -1.75 : 0, armL: w.i % 2 ? -1.75 : 0, elbowL: 0.9, elbowR: 0.9 * (w.i % 2), phone: w.i % 2 ? 1 : 0 } : { armL: s * 0.6, armR: k ? -2.9 : -s * 0.6, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, elbowL: 0.25, elbowR: k ? 0 : 0.25 }); return q; };
             for (let i = 0; i < nW; i++) go(walk[i]);
-            const nC = Math.round(N.cross * full * (eve ? 0.5 : 1)); for (let i = 0; i < nC; i++) { const w = cross[i], q = crosserAt(w, t), s = Math.sin(t * w.v * 4.6 + w.ph) * q.walk; one(w, q.x, q.z, q.h, { armL: s * 0.6, armR: w.phone ? -1.2 : -s * 0.6, elbowR: w.phone ? 1.4 : 0.25, elbowL: 0.25, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, bodyX: w.phone ? 0.14 : 0 }); }
+            const nC = Math.round(N.cross * full); for (let i = 0; i < nC; i++) { const w = cross[i], q = crosserAt(w, t), s = Math.sin(t * w.v * 4.6 + w.ph) * q.walk; one(w, q.x, q.z, q.h, { armL: s * 0.6, armR: w.phone ? -1.2 : -s * 0.6, elbowR: w.phone ? 1.4 : 0.25, elbowL: 0.25, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, bodyX: w.phone ? 0.14 : 0 }); }
             for (const q of CROWD.extra) { let p = riders.get(q.id); if (!p) riders.set(q.id, p = Object.assign(person(q.id), { s: q.s || 1 })); q.a.y = q.y; one(p, q.x, q.z, q.h + (q.dh || 0), q.a); }
             const showT = !holy && !eve; flag.visible = pole.visible = showT; if (showT) for (const w of tour) { const q = go(w, w.lead ? 1 : 0); if (w.lead) for (const m of [flag, pole]) { m.position.set(q.x + Math.cos(q.h) * -0.2, 0.05, q.z + Math.sin(q.h) * 0.2); m.rotation.y = q.h + (m === flag ? Math.sin(t * 3) * 0.25 : 0); } }
             for (const R of Object.values(sets)) R.end(); if (lodT === 0) lod.end();
