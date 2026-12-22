@@ -50,7 +50,7 @@ ctx.bigidea = {
     /** features/works: a ride bought from Mr. Fink → a run like any other. */
     adopt: (idea, o) => E.adopt(idea, o), pack: idea => I.packWorld(idea, E.worldOf(idea)),
     /** features/works: the ✋ on the red paper. */
-    paper: site => paperTalk(site),
+    paper: (site, o) => paperTalk(site, o),
     going: () => E.going().map(r => ({ id: r.id, site: r.site ?? null, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,
