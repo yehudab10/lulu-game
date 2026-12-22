@@ -8,6 +8,10 @@ Look at it: `3d/?coney=1`, ▶ PLAY, `__lulu3d.ctx.coney.go("coaster")` once ci/
 All five attractions on their plots, played through their real controls by the test, pictures looked at (sideways + upright,
 noon + night): `3d/docs/qa/coneypark-*.jpg`.
 
+Speed (this machine, software WebGL, LOW, looking at the whole park, shown / hidden alternated 8 times): 156 → 174 ms a
+frame, 38 → 55 draws, 28k → 78k triangles; all five updates together ~0.1 ms. Not measured on a real phone. After leaving:
+nothing of the rides left on the graphics card.
+
 ## Left
 1. Two players for real (`scripts/lib/party3d.js`): side by side in one train, across in one wheel car, in one race.
 2. Give a prize to a friend (no channel for it yet: houseitems' GIVE is for neighbours).

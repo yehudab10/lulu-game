@@ -8,6 +8,7 @@ module.exports = {
   viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 },
   query: "&enable=coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: ONLY === "speed" ? { settings: { quality: "low", vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" } } : undefined,
   async run(t) {
     const g = t.game, D = `__lulu3d.ctx.coneypark.debug`, tag = (UP ? "up-" : "") + (TIME !== "noon" ? TIME + "-" : "");
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), tix = () => g(`ctx.arcade.tickets`);
@@ -73,7 +74,7 @@ module.exports = {
       t.check("a rubber herring in her bag", await g(`${D}.fink.take("herring")`) === "ok" && await g(`ctx.houseitems.bag.some(b => (b.id || b) === "herring")`)); await t.key("Backspace"); await t.frames(10);
     }
     if (ONLY === "speed") {      // (by hand, SMOKE3D_FAST=0: LOW, on the boardwalk looking back at the park + in the front seat; rides shown / hidden, alternated)
-      await g(`(L3.ctx.gfx, (async () => { const m = await import("./js/core/save.js"); m.save3d.settings.quality = "low"; ctx.emit && ctx.emit("settings", { id: "quality" }); })(), true)`); await near("coaster", 30, 38); await t.frames(20);
+      await near("coaster", 30, 38); await t.frames(20);
       console.log(await t.L(`(async () => { const ctx = __lulu3d.ctx, ids = ["coaster", "wheel", "skee", "rings", "fink"], G = ids.map(i => ctx.coney.attraction(i).group), out = { on: [], off: [] }, gl = ctx.renderer.getContext(), px = new Uint8Array(4); const one = () => { const t0 = performance.now(); ctx.renderer.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t0; }; one(); const calls = {}; for (let r = 0; r < 8; r++) for (const k of r % 2 ? ["off", "on"] : ["on", "off"]) { G.forEach(q => q.visible = k === "on"); one(); for (let i = 0; i < 4; i++) out[k].push(one()); calls[k] = [ctx.renderer.info.render.calls, ctx.renderer.info.render.triangles]; } G.forEach(q => q.visible = true); const med = a => a.sort((x, y) => x - y)[a.length >> 1].toFixed(1); const D = ctx.coney.debug.C.built, up = {}; for (const i of ids) { const E = D.get(i), t0 = performance.now(); for (let j = 0; j < 400; j++) E.def.update(1 / 60, j / 60, E.kit); up[i] = +((performance.now() - t0) / 400).toFixed(3); } return JSON.stringify({ tier: ctx.gfx.tier, frameOn: med(out.on), frameOff: med(out.off), calls, updateMs: up }); })()`)); return;
     }
     if (part("perf")) {
