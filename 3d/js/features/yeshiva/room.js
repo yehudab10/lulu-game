@@ -409,7 +409,8 @@ export function guestWave(d, peer = null) {
     const V = rt.data.V, el = (wnow() - d.t0) / 1000;
     if (el > GUEST.late || el < -5) return false;                                    // (too old: she's long settled in)
     if (V.guest || (V.in && !V.settled) || rt.busy || ctx.dialogOpen) return false;   // (my own wave is still on — we walked in together — or one already runs)
-    V.guest = { t0: d.t0, id: peer && peer.id, focus: new THREE.Vector3(0, 0, ZF - 3.4), beat: 0, was: { in: V.in, settled: V.settled, front: V.front } };
+    // (heard late — a slow phone, a slow line: it still plays through, never cut off as it starts)
+    V.guest = { end: Math.max(GUEST.end, el + 12), t0: d.t0, id: peer && peer.id, focus: new THREE.Vector3(0, 0, ZF - 3.4), beat: 0, was: { in: V.in, settled: V.settled, front: V.front } };
     V.focus = V.guest.focus;
     V.in = true; V.settled = false; V.front = 0;
     V.guests = (V.guests || 0) + 1; V.lastGuest = V.guest;
@@ -448,7 +449,8 @@ function guestTick(rt, V, dt) {
     }
     // …and the room hums back (or she left: the same)
     const gone = a && a[0] !== "yeshiva" && el > 3;
-    if (el >= GUEST.end || gone) endGuest(rt, V);
+    // (…not while he's still on his way over to her)
+    if (gone || (el >= G.end && (G.beat >= 4 || el >= G.end + 10))) endGuest(rt, V);
 }
 function endGuest(rt, V) {
     const G = V.guest;
