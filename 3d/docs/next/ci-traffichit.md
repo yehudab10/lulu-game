@@ -36,3 +36,21 @@ Two traps, both caught by `useitbus`: a player who just stands in the lane must 
 
 Red on main without this branch (09139eb2d), not touched: `alive` (wallstResShaft: no prop moves), `perf` (31 undisposed
 geometries against 30; mostly the shared people cache, `lulu/npc.js`).
+
+## C. Second round (branch `ci/traffichit2`) — `alive` done, `perf` NOT finished
+
+- **alive** — done: the one-bedroom (`wallst/penthouse.js`, `resShaft`) has washing on a line over the radiator that sways.
+- **perf** — do NOT land the last commit's test as it is (it is red), and do NOT raise the limit: it is not only caches.
+  Measured with `PERF3D_SCENES=cruise,drive PERF3D_DRIVE=<s>`, two runs, one of each length:
+
+  | drive | people bakes kept (≤ 48) | dealers' kit parts (≤ 6) | everything else | textures left |
+  |---|---|---|---|---|
+  | 40 s | 13 | 6 | **62** | 0 |
+  | 120 s | 39 | 6 | **263** | 7 |
+
+  `renderer.info` geometries went 321 → 746 over the long drive, textures 38 → 71.
+  The old check summed only the 14 biggest rows (`K.orphans` ends in `.slice(0, 14)`), so most of it was never counted.
+  Next: print every row of "rest" and split it in two: geometries of the shared model library (`models.js`: a template's
+  geometry leaves the scene with its last clone and is kept on purpose, a bounded number) and the ones built per object and
+  never disposed. Suspects from the rows: `chunk/BanterBillboard` and `ReBillboard` (materials + 1024 px textures),
+  `ReArrowBoard`, `lodFar`, an unnamed `PlaneGeometry`. `userData.kept` (npc.js, dealers/models.js) is the marker to reuse.
