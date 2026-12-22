@@ -16,9 +16,8 @@ import { Stage } from "./stage.js";
 import { Pit, preload, SFX, babble } from "./sound.js";
 import { Caption, seatMode, hintText, eyeOf } from "./watch.js";
 import { tonight, NOTE } from "./mishaps.js";
-import { pose, apply } from "./dance.js";
-import { beatAt } from "./stage.js";
-import { bluma, taken, WHO, seen as seenBy } from "./onstage.js";
+import * as F from "./friends.js";
+import { bluma, WHO, seen as seenBy } from "./onstage.js";
 import { SHOWS, score, lenOf, loadSongs, POSTERS } from "./shows/index.js";
 
 kit("broadway_kit", -H.z0 * 2);          // (its door at z = z0)
@@ -39,9 +38,9 @@ export function giveTicket(n, kind, from = "") { S.tix = { n, kind, from }; save
 /** A free seat for her ticket: by an aisle, nobody (a friend, a neighbour she'd squash) in it. */
 function seatFor(rt, kind) {
     const T = TICKETS.find(t => t.id === kind) || TICKETS[0]; const busy = (x, z) => mates().some(m => Math.abs(m.x - x) < 0.4 && Math.abs(m.z - z) < 0.5);
-    if (T.box) { for (const [x, z] of [[H.box.x, H.box.z + 0.35], [H.box.x, H.box.z - 0.55], [-H.box.x, H.box.z + 0.35], [-H.box.x, H.box.z - 0.55]]) if (!busy(x, z)) return { x, z, box: true, aisle: { x: Math.sign(x) * 7.0, z: -2.0 } }; }
-    for (const r of T.rows || [7, 8]) for (const i of [8, 5, 6, 7, 9, 10, 11, 12]) { const x = XS[i], z = rowZ(r); if (!busy(x, z)) return { x, z, r, aisle: { x: (x <= 0 ? -1 : 1) * H.aisle, z } }; }
-    return { x: XS[8], z: rowZ(5), r: 5, aisle: { x: -H.aisle, z: rowZ(5) } };
+    if (T.box) { for (const [x, z] of [[H.box.x, H.box.z + 0.35], [H.box.x, H.box.z - 0.55], [-H.box.x, H.box.z + 0.35], [-H.box.x, H.box.z - 0.55]]) if (!busy(x, z)) return { x, z, kind, box: true, aisle: { x: Math.sign(x) * 7.0, z: -2.0 } }; }
+    for (const r of T.rows || [7, 8]) for (const i of [8, 5, 6, 7, 9, 10, 11, 12]) { const x = XS[i], z = rowZ(r); if (!busy(x, z)) return { x, z, r, kind, aisle: { x: (x <= 0 ? -1 : 1) * H.aisle, z } }; }
+    return { x: XS[8], z: rowZ(5), r: 5, kind, aisle: { x: -H.aisle, z: rowZ(5) } };
 }
 function build(rt) {
     const D = buildHouse(rt, POSTERS()); rt.data.bw = { D, st: null, pit: null, cap: new Caption(), id: null, seat: null, rt, turn: null, strikes: 0, doorK: 1, lk: 1, going: false, quietT: 0, phone: null }; R.rt = rt; hold(true); loadSongs();
@@ -85,13 +84,23 @@ async function usher(rt) {
 /** Is it between two scenes (± a few seconds)? */
 const gapNow = (st, t) => !st || t < 0 || st.S.gaps.some(g => t >= g - 1 && t < g + 9);
 
+/** Excuse me, excuse me: along the row into B.seat. */
+function slideTo(B, L0) {
+    const seat = B.seat, from = L0.position.clone(), n = Math.min(2.4, Math.max(0.5, Math.hypot(seat.x - from.x, seat.z - from.z) / 1.6)); let k = 0;
+    B.slide = dt => { k = Math.min(1, k + dt / n); L0.position.set(from.x + (seat.x - from.x) * k, floorAt(seat.x, seat.z), from.z + (seat.z - from.z) * k); L0.rotation.y += (Math.atan2(0 - seat.x, 9 - seat.z) * (seat.box ? 1 : 0.4) - L0.rotation.y) * Math.min(1, dt * 7); return k >= 1; };
+}
+/** Two friends on one won ticket sat down on the same chair at the same moment: the one who isn't first in the alphabet of ids moves over. */
+function squashed(rt, dt) {
+    const B = rt.data.bw; if ((B.sqT = (B.sqT || 0) - dt) > 0 || B.slide || !B.seat || (B.up && B.up.on)) return; B.sqT = 0.8; const m = mates().find(q => q.sit && Math.abs(q.x - B.seat.x) < 0.3 && Math.abs(q.z - B.seat.z) < 0.4); if (!m) return; const mine = /^mp:/.test(m.uid) ? "mp:" + (ctx.mp && ctx.mp.myId) : ctx.party && ctx.party.uid; if (!mine || String(m.uid) > String(mine)) return;
+    const k = seatFor(rt, B.seat.kind); if (k.box !== B.seat.box) return; Object.assign(B.seat, k); slideTo(B, rt.lulu.obj);
+}
 async function sit(rt) {
-    const B = rt.data.bw, seat = B.seat, L0 = rt.lulu.obj; rt.busy = true;
+    const B = rt.data.bw, L0 = rt.lulu.obj; rt.busy = true; if (skipMates(B.seat.x, B.seat.z)) { const k = seatFor(rt, B.seat.kind); if (!!k.box === !!B.seat.box) { B.seat.x = k.x; B.seat.z = k.z; B.seat.r = k.r; B.seat.aisle = k.aisle; } } const seat = B.seat;      // (a friend sat down there meanwhile)
     // (her own day, nobody else's: she may shut her eyes till the curtain; the shared clock waits for nobody, so there Mr. Fein says how long)
     { const o = state(), m = Math.round(-o.t / 60); if (!o.on && o.t < -45 && !force.t) { if (!shared()) { if (await rt.choose(L.usher, `Curtain in ${Math.max(1, m)} min. You want I should wake you?`, ["Wake me for the curtain", "I'll look around"], { emoji: "🔦" }) === 0) skip(-o.t - 14); } else setTimeout(() => { if (B.seated && !rt.disposed && state().t < -30) B.cap.say(L.usher, `Curtain in ${Math.max(1, m)} min. Talk to your neighbor. Quietly. No. Quieter.`, 4.5); }, 5200); } }
     if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(seat.x, floorAt(seat.x, seat.z), seat.z); res(); }); });
     // along the row: excuse me, excuse me
-    const from = L0.position.clone(), n = Math.min(2.4, Math.max(0.5, Math.hypot(seat.x - from.x, seat.z - from.z) / 1.6)); let k = 0; B.slide = dt => { k = Math.min(1, k + dt / n); L0.position.set(from.x + (seat.x - from.x) * k, floorAt(seat.x, seat.z), from.z + (seat.z - from.z) * k); L0.rotation.y += (Math.atan2(0 - seat.x, 9 - seat.z) * (seat.box ? 1 : 0.4) - L0.rotation.y) * Math.min(1, dt * 7); return k >= 1; };
+    slideTo(B, L0);
     B.cols = rt.cols.map(c => c.on); for (const c of rt.cols) if (/^(seats|box|rail)/.test(c.id)) c.on = false; B.seated = true; if (B.mark) B.mark.visible = false; emit("broadway:seat", { seat }); const o0 = state(), n0 = o0.P.n; let why = "up", seenT = 0, hinted = 0, left = false;
     if (S.hint !== 1) { S.hint = 1; saveSoon(); const h = hintText(); if (h) { ctx.G.hint = h; hinted = 9; } }
     if (o0.t < -4 && !o0.on) { B.cap.say(L.usher, L.phones, 4.2); if (B.mishap && o0.t < -11) setTimeout(() => { if (B.seated && !rt.disposed && state().t < -2) B.cap.say(L.usher, NOTE[B.mishap], 4.6); }, 4600); }
@@ -118,20 +127,19 @@ function behave(rt, id, s) {
 }
 /** ☝️ GET UP HERE: near the end somebody on stage points at her — if she sits where they can see her, or she's been a good crowd. Once a show. */
 function calling(B, o) { const c = B.st && B.st.S.call; if (!c || B.up || !o.on || o.t < c.t || o.t > c.t0 - 0.6) return false; if (B.chosen == null) { const S_ = B.rt && B.rt.data.seatS; B.chosen = (B.seat && (B.seat.box || (B.seat.r || 0) >= 6)) || (S_ && S_.spirit > 0.62) || dice(o.P.n, "call") < 0.3; if (B.chosen) { const w = B.st.S.cast[c.who]; B.cap.say(w.name, c.ask, 3.4, w.ink); if (w.voice) babble(c.ask, w.voice, 3); B.st.A[c.who].p.act("point", 2); } } return !!B.chosen; }
-const _on = new THREE.Vector3();
 /** She's in the line: the same steps as everybody, half a second behind and enjoying it. */
 function onStage(rt, dt, o) {
     const B = rt.data.bw, st = B.st, c = st.S.call, p = rt.lulu; if (o.t > c.t1 || !o.on) { if (!B.up.out) { B.up.out = true; const n = B.up.hits; dissolve(() => { if (B.up) B.up.on = false; }); S.stage = (S.stage || 0) + 1; saveSoon(); seenBy(1.5, 20); emit("broadway:onstage", { show: st.S.id, hits: n, first: S.stage === 1 }); emit("stat", { id: "onStage", n: 1 }); setTimeout(() => { if (B.seated && !rt.disposed) B.cap.say("Row D", n > 7 ? "You were WONDERFUL. You kicked my nephew, but you were wonderful." : "You were up there! You looked very… surprised.", 3, "#FFC58A"); }, 900); } return; }
-    let m = null; for (const q of c.move) if (o.t >= q[0]) m = q; _on.set(c.x, H.stage, c.z); p.obj.position.copy(_on); p.obj.rotation.y = Math.PI; rt.luluPose = {}; if (!m) return; const b0 = beatAt(st.S, m[0] + 0.02), b = Math.max(0, (st.beat || 0) - Math.round(b0 || 0) - 0.35), G = pose(m[1], b * (m[2] || 1), 3, 7, false); B.post = G; p.obj.position.x += -G.dx; p.obj.position.y += G.hop; p.obj.rotation.y += G.yaw; apply(p, G, 1);
+    rt.luluPose = {}; B.post = F.inLine(st, p, o.t);
 }
 const _eye = new THREE.Vector3(), _st = { fill: 0, t: 0, eye: _eye };
 function tick(rt, dt) {
     const B = rt.data.bw; if (!B) return; let o = state(); if (!o) return;
     if (B.id !== o.P.n + "|" + o.P.show && !B.seated && !(B.role && !force.t)) { stageFor(rt); o = state(); }
-    if (B.slide && B.slide(dt)) B.slide = null; else if (B.up && B.up.on) onStage(rt, dt, o); else if (B.seated && !B.slide && B.seat) { const p = rt.lulu.obj.position; p.x = B.seat.x; p.z = B.seat.z; }
+    if (B.slide && B.slide(dt)) B.slide = null; else if (B.up && B.up.on) onStage(rt, dt, o); else if (B.seated && !B.slide && B.seat) { const p = rt.lulu.obj.position; p.x = B.seat.x; p.z = B.seat.z; squashed(rt, dt); }
     const st = B.st, inHouse = rt.lulu.obj.position.z > H.zw - 0.3, near = rt.lulu.obj.position.z > H.zw - 5.5; B.D.house.visible = B.D.stage.visible = near || rt.set.camera.position.z > H.zw; if (st) st.g.visible = B.D.house.visible; B.D.lobby.visible = !B.seated;
     // the stage at this second (the engine's own clock never enters it)
-    if (st) { const T = Math.max(-30, Math.min(o.t, st.S.len)); if (o.t > -40 && (inHouse || near)) st.set(o.t > st.S.len ? st.S.len : T, dt); else if (B.idleT !== o.P.n) { B.idleT = o.P.n; st.set(-30, 0); } if (B.laughT > 0) { B.laughT -= dt; st.mood.laugh = Math.max(st.mood.laugh, 0.9); } if (B.role) B.role.tick(dt); else if (o.on) taken(o, st);
+    if (st) { const T = Math.max(-30, Math.min(o.t, st.S.len)); if (o.t > -40 && (inHouse || near)) st.set(o.t > st.S.len ? st.S.len : T, dt); else if (B.idleT !== o.P.n) { B.idleT = o.P.n; st.set(-30, 0); } if (B.laughT > 0) { B.laughT -= dt; st.mood.laugh = Math.max(st.mood.laugh, 0.9); } if (B.role) B.role.tick(dt); F.taken(st, B.role);
         if (o.on || (o.t > -14 && o.t < o.len + 1)) { B.pit.tick(o.t); B.live = true; } else if (B.live) { B.live = false; B.pit.stop(); st.on = (k, q) => B.pit.cue(k, q); A.setMusic("../story-relax.mp3"); A.duckMusic(0.2); } if (!B.live && o.t < -14 && !B.hum) { B.hum = true; } if (B.live) { B.hum = false; A.duckMusic(inHouse ? 0.85 : 0.25); if (A.setMusicMuffle) A.setMusicMuffle(inHouse ? 0 : 0.7); } }
     if (!inHouse) B.D.lights({ lobby: true, house: 1, wash: 0, washC: "#fff", tint: 0.75, tintC: "#FFC27A", spot: null, spotK: 0 });
     // the doors: open till the curtain; then between the scenes; or when she slips in
@@ -156,7 +164,8 @@ defineInterior({
     bounds: { x0: -H.W / 2 + 0.4, x1: H.W / 2 - 0.4, z0: H.z0 + 0.5, z1: H.rail - 0.45 }, ground: floorAt, cam: { dist: 6, height: 3 },
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } },
     tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
-    dispose(rt) { const B = rt.data.bw; R.rt = null; hold(false); if (!B) return; if (A.setMusicMuffle) A.setMusicMuffle(0); B.cap.clear(); document.body.classList.remove("bw-seat", "bw-dark"); if (B.pit) B.pit.stop(); if (B.st) B.st.dispose(); if (B.D && B.D.dispose) B.D.dispose(); rt.data.bw = null; },
+    shareBits: F.shareBits, mate: F.mate,
+    dispose(rt) { const B = rt.data.bw; R.rt = null; F.clearUp(); hold(false); if (!B) return; if (A.setMusicMuffle) A.setMusicMuffle(0); B.cap.clear(); document.body.classList.remove("bw-seat", "bw-dark"); if (B.pit) B.pit.stop(); if (B.st) B.st.dispose(); if (B.D && B.D.dispose) B.D.dispose(); rt.data.bw = null; },
 });
 on("pause", ({ paused }) => { if (R.rt) pause(paused); });
 export { seatFor, stageFor, tick as debugTick, sit, skip, shared, force, eyeOf, HALF, CHAT, ROWS };

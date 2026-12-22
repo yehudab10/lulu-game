@@ -10,12 +10,12 @@ export const SHOW_IDS = ["kvetch", "kugel"];
 const START = PERFS.map(p => realFrac(clockFor(p.h)) * DAY_S);
 const U0 = realFrac(worldClockAt(0)) * DAY_S;
 
-export const force = { t: null };       // tests + pictures: { day, k, t } holds the moment
+export const force = { t: null, off: 0 };       // tests + pictures: { day, k, t } holds the moment · off = seconds added to the shared clock
 /** Seconds on the house's clock: whole days of DAY_S; its remainder is the time of day. */
 export function nowS() {
     const WS = ctx.mp && ctx.mp.worldSky;
-    if (WS && WS.on() && ctx.worldClock) return ctx.worldClock.now() / 1000 + U0;
-    if (ctx.party && ctx.party.active && ctx.party.synced) return ctx.party.clock() / 1000 + U0;
+    if (WS && WS.on() && ctx.worldClock) return ctx.worldClock.now() / 1000 + U0 + force.off;
+    if (ctx.party && ctx.party.active && ctx.party.synced) return ctx.party.clock() / 1000 + U0 + force.off;
     // (her own day: the sky's hour + which day it is, by the device. In a room her sky may stand still: rooms count on from here.)
     if (own.at != null) return own.at + (performance.now() - own.t0 - own.held) / 1000;
     const A = ctx.atmos, u = realFrac(A && typeof A.clock === "number" ? A.clock : 0.3) * DAY_S;

@@ -43,6 +43,8 @@ export const NOTES = [
         text: "Ask Yankel for Mrs. Ganz. Leave her on your car, or next to your snack machine. Nobody will touch it. Nobody will come near it." },
     { id: "in-it-together", date: "2026-12-22", kind: "small", emoji: "🤝", title: "In it together",
         text: "Like somebody's idea? Ask to go in on it. You share the bills, the arguments and the blame. If the judge calls, bring a friend." },
+    { id: "being-known", date: "2026-12-22", kind: "small", emoji: "🌟", title: "They know your face",
+        text: "Get famous at the Schmaltz: friends in the seats see you up there, the Grill finds you a table, and even a policeman may have a favorite." },
     { id: "schmaltz-theater", date: "2026-12-22", kind: "big", emoji: "🎭", title: "The curtain goes up",
         text: "Two musicals, played live at the Schmaltz on Times Square-ish. Buy a seat, clap in time, bring friends. Silence your phone. Ours too." },
     { id: "manhattan-lots", date: "2026-12-22", kind: "small", emoji: "🏙️", title: "Seventy feet of nothing",
