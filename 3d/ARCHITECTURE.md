@@ -6919,8 +6919,12 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Room → room** (hall → platform → car): the exit callback opens the next room through the state `subwayStep`; `finishLeave()` goes to the
   title only when no room was opened; a `dissolve` inside a `dissolve` is the same cut.
 - **The hall** (`station.js`): `HERE.v` = this visit `{ stop, line, ways: [left, right], board(), next(), leave }`; a way =
-  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION = a row in `data.js › LOOKS` + `AGENTS` and a visit from its feature. Regulars, the
+  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION past Midwood = a row in `LOOKS` + `AGENTS` under the stop's `name` (any line made with `makeLine`); its look = `dress: id` → `dress.js › DRESS[id]`, `FLOORS`, `PICS`. Regulars, the
   agent's shift and the watchers' sweeps are functions of the clock: the same for friends. `sees(d, w, x, z)` = the one test of a look.
+- **The stations past Midwood** (`far.js`): `farAt(stop id, dir, t)` = the train there, a pure function of the world's clock (rolls in, stands, goes; the
+  two ways half a turn apart). `qtrain/engine.js` asks `ctx.subway.far` (`has / standing / key / enter`) for the ✋ on the street; without it (`?subway=0`) a
+  train is always waiting, as before. The platform (`track.js › subwayTrack`) is a built room, the train Midwood's model in three draws; backdrops, flags and
+  glass take no camera ray (`raycast` off), or the lens is pushed down. `under: true` = the street is up the front stairs and the trains down the back ones.
 - **The fare's rules** (`fare.js`, no three.js): `heat(line)`, `officer(line, r1, r2)`, `ticket(where, paid)`. Coins only ever leave.
 - **Party parity / golden rule 11:** car, hall and platform are public rooms: friends and strangers in the same one are seen; 0 new messages.
 
