@@ -123,7 +123,7 @@ seen / seized / appealed times. No IP is stored (rate limits keep it in memory f
 
 **The government's knobs** — `CONFIG` at the top of `homes.mjs` ("subject to change if the government decides
 differently"; a server deploy changes them, no new client needed — clients show whatever `/homes/config` says):
-`cap` 10 homes a player · `idleDays` 14 (no hello → the Abandoned Kugel Ordinance seizes their homes) · `holdDays` 7
+`cap` homes a player (0 = no limit, since 2026-12-22; > 0 = the switch back, new claims only) · `seenGapMs` (a house's "last seen" is written once an hour, not every hello) · `idleDays` 14 (no hello → the Abandoned Kugel Ordinance seizes their homes) · `holdDays` 7
 (seized → back on the market) · `appealWin` 0.5 (the court's odds) · `claimGapMs` 3000 (per player AND per IP) ·
 `maxRows` 20000. If the towns fill up, turn `idleDays` down first (14 → 7), then `cap` (10 → 5).
 
