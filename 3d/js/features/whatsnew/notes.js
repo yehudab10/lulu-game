@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "subway-people", date: "2026-12-22", kind: "small", emoji: "🐦", title: "You won't believe who got on",
+        text: "Most trains, nobody. Some trains: a man whose pigeon checks tickets. Say hello, play along, or walk into the next car." },
     { id: "subway-far-stations", date: "2026-12-22", kind: "small", emoji: "🚉", title: "Three more stations",
         text: "Go down the stairs on Broadway, or into Coney Island's glass terminal. Each one looks like its place. The gull has no ticket." },
     { id: "subway-inside", date: "2026-12-22", kind: "small", emoji: "🚇", title: "Inside the Q",

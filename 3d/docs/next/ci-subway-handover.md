@@ -15,6 +15,12 @@ Speed: `SUBWAY_PERF=1 SW_TIER=low|medium SMOKE3D_ONLY=subwayperf`, alone on the 
 - No hat of her own on the platform (the plan's busking idea): coin sources from standing still were taken out of the game before.
 - Nothing down here pays: two small one-time firsts (the first bag, the first station) and the usual first-visit coins.
 
+## Speed (this machine, software WebGL, medians of 4 alternated pairs, ms a frame, 2026-12-22)
+LOW: street 74 · sitting 50 · standing 61 · from outside 56. MEDIUM: street 119 · sitting 71 · standing 87 · from outside 100. Not measured on a real phone.
+Why outside was dear: the town's merged pieces all stand at the origin, so nothing sorts them, and the 1.8 km country ground was shaded in full under
+them. `window.js › sortTown` draws the train, then the blocks near to far, the town's ground, the country last (put back when she's off): 92 → 61 ms
+on LOW, 134 → 94 on MEDIUM, the same picture (0.01–0.06 % of its points differ). **The walk and the drive outside still draw it the old way.**
+
 ## Good to know before building on it
 - A new room of ours: its id goes in `heist/bank.js › TOWN_INTERIORS` and in `together/rooms.js › SHARED`.
 - Tests: `scripts/lib/subway.js` (`gap`, `train`, `at(u)`, `far`, `farTrain`, `answer(rx)`); knobs: `station.debug.DBG` (`cop`, who looks),
