@@ -82,7 +82,7 @@ export function seatMode(rt, o) {
             if (S.poseT > 0 && (S.poseT -= dt) <= 0) S.pose = null;
             // (the hall follows her a little: they like a leader)
             const m = st && st.mood; if (m) { if (S.clapT < 0.9) m.clap = Math.max(m.clap, 0.16 + S.spirit * 0.2); if (S.laughT < 1.2 && m.laugh > 0.1) m.laugh = Math.min(1, m.laugh + 0.2); }
-            r.luluPose = S.stand ? { cheer: true } : S.pose === "clap" ? { sit: true, clap: true } : S.pose === "laugh" ? { sit: true, cheer: false } : { sit: true };
+            if (!(o.up && o.up())) r.luluPose = S.stand ? { cheer: true } : S.pose === "clap" ? { sit: true, clap: true } : S.pose === "laugh" ? { sit: true, cheer: false } : { sit: true };
             if (S.pose === "laugh" && r.lulu.acting !== "laugh") r.lulu.act("laugh"); if (S.pose === "candy" && r.lulu.acting !== "squeeze") r.lulu.act("squeeze", 1.4); if (S.pose === "shout" && r.lulu.acting !== "point") r.lulu.act("point", 1.2);
             return o.tick(dt, S) === true;
         },
@@ -90,8 +90,8 @@ export function seatMode(rt, o) {
     };
 }
 function camera(rt, dt, snap, S, o) {
-    const cam = rt.set.camera, asp = window.innerWidth / Math.max(1, window.innerHeight), st = o.stage(), now = o.now(); eyeOf(o.seat, _e);
-    let x = 0, y = 2.4, w = 13; if (st && now && (now.on || now.t > now.len)) { x = st.camX; y = st.camY; w = st.camW; } else { x = 0; y = 3.1; w = 17; }
+    const cam = rt.set.camera, asp = window.innerWidth / Math.max(1, window.innerHeight), st = o.stage(), now = o.now(); eyeOf(o.seat, _e); const up = o.up && o.up();
+    let x = 0, y = 2.4, w = 13; if (up) { x = rt.lulu.obj.position.x * 0.6; y = 1.7; w = 6.6; } else if (st && now && (now.on || now.t > now.len)) { x = st.camX; y = st.camY; w = st.camW; } else { x = 0; y = 3.1; w = 17; }
     // (a phone held upright can't show the whole stage: it follows whoever is speaking)
     const wp = asp < 1 ? Math.min(w, 5.0 + Math.max(0, w - 5) * 0.12) : Math.min(w, 12); if (asp < 1 && w > 5.2 && st && st.line && !st.line.all && st.A[st.line.who]) x += (st.A[st.line.who].p.obj.position.x - x) * 0.8;
     S.zoomK += ((S.zoom ? 0.5 : 1) - S.zoomK) * (1 - Math.exp(-dt * 6)); const V = Math.max(w / 1.72 * (1 + 0.2 * Math.max(0, Math.min(1, (w - 8) / 3))), 2.7, wp / asp) * S.zoomK;

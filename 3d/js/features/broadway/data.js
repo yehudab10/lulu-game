@@ -16,7 +16,7 @@ export const PERFS = [
     { id: "matinee", h: 11, name: "Matinee", at: "11 am" },
     { id: "early", h: 17.5, name: "Early show", at: "5:30 pm" },
     { id: "evening", h: 20, name: "Evening show", at: "8 pm" },
-    { id: "late", h: 1, name: "Late show", at: "1 am" },
+    { id: "late", h: 2, name: "Late show", at: "2 am" },
 ];
 export const DOORS_S = 150;          // real seconds before the curtain the audience starts coming in
 export const AFTER_S = 40;           // …and how long it takes to go home

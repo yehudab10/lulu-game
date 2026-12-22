@@ -16,6 +16,7 @@ import { Bag, painted, glowTex, words, brush, own as owner } from "./kit.js";
 import { pose, apply } from "./dance.js";
 import { dress } from "./wardrobe.js";
 import { H } from "./data.js";
+import * as MIS from "./mishaps.js";
 
 const cl = v => Math.max(0, Math.min(1, v)), ease = u => { u = cl(u); return u * u * (3 - 2 * u); };
 /** Numbers that change at cues: keys { t, d, v: {…} }. at(t) is looked up, never stepped. */
@@ -65,7 +66,7 @@ export function beatAt(S, t) {
     return null;
 }
 
-const _a = {}, _b = {}, _cam = {}, _v = new THREE.Vector3();
+const _a = {}, _b = {}, _c = {}, _cam = {}, _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 export class Stage {
     /** rt: the room · D: house.js' build · S: a Score · opts { quirks: a Set of tonight's small disasters } */
     constructor(rt, D, S, opts = {}) {
@@ -76,6 +77,7 @@ export class Stage {
         for (const id in S.pieces) { const p = S.pieces[id], o = p.build(K); const w = new THREE.Group(); w.add(o); w.name = id; this.g.add(w); this.P[id] = { w, o, p }; }
         for (const id in S.cast) { const c = S.cast[id], p = spawnPerson(c.model || "npcMan", { colors: c.colors || null, scale: c.scale || 1, outfit: false }); p.idleOn = false; p.idleSeed = "bw" + id; dress(K, p, c.wear || [], c); this.g.add(p.obj); this.A[id] = { p, c, w: 0, mv: null, ry: Math.PI, last: -1e9, ai: 0 }; }
         this.fx = new Fx(this); this.look = { x: 0 }; this.mood = { clap: 0, laugh: 0, gasp: 0, stand: 0 };
+        this.hear = () => {}; this.aside = () => {}; this.laughs = 0; this.gasps = 0; this.laugh = d => { this.laughs = d; }; this.gasp = d => { this.gasps = d; }; MIS.setup(this, opts.mishap || null);
         this.cue = 0; this.on = null;            // on(cue kind, cue): the sound (sound.js) — each is told once, never when we jump over it
     }
     dispose() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); for (const d of this.mine) if (d && d.dispose) d.dispose(); this.mine.length = 0; this.fx = null; }
@@ -85,17 +87,18 @@ export class Stage {
         const S = this.S, t0 = this.t, cut = !(t > t0 && t - t0 < 1.2); this.t = t; if (cut) dt = 0;
         const beat = this.beat = beatAt(S, t), D = this.D;
         D.curtain(S.curT.at(t, _b).k, t); const L = S.lightT.at(t, this.L || (this.L = {})); 
-        for (const id in this.P) { const o = this.P[id], v = o.p.track.at(t, _b); o.w.position.set(v.x, SY + v.y, v.z); o.w.rotation.y = v.ry; let vis = true; for (const s of S.shows) { if (s.t > t) break; if (s.id === id) vis = s.on; } o.w.visible = vis && Math.abs(v.x) < 11.5 && v.y < 9; if (o.o.userData.tick) o.o.userData.tick(t, beat, this); }
+        for (const id in this.P) { const o = this.P[id], v = o.p.track.at(MIS.pieceT(this, id, t), _b); o.w.position.set(v.x, SY + v.y, v.z); o.w.rotation.y = v.ry; let vis = true; for (const s of S.shows) { if (s.t > t) break; if (s.id === id) vis = s.on; } o.w.visible = vis && Math.abs(v.x) < 11.5 && v.y < 9; if (o.o.userData.tick) o.o.userData.tick(t, beat, this); }
+        this.line = null; for (let i = S.says.length - 1; i >= 0; i--) { const s = S.says[i]; if (s.t <= t && t < s.t + s.d + (s.sung ? 0.15 : 0.35)) { this.line = s; break; } if (s.t < t - 9) break; }
         for (const id in this.A) this.actor(id, t, dt, beat, cut);
         let sp = null, sk = 1; for (let i = S.spots.length - 1; i >= 0; i--) if (S.spots[i].t <= t) { sp = S.spots[i].who; break; }
         const tgt = sp && this.where(sp, _v); if (tgt) { const p = this.sp || (this.sp = tgt.clone()); if (cut) p.copy(tgt); else p.lerp(tgt, 1 - Math.exp(-dt * 6)); }
         this.sk = (cut ? (tgt ? 1 : 0) : (this.sk || 0) + ((tgt ? 1 : 0) - (this.sk || 0)) * (1 - Math.exp(-dt * 7)));
-        L.spot = this.sp || null; L.spotK = this.sk; D.lights(this.power != null ? Object.assign({}, L, { wash: L.wash * this.power, tint: L.tint * this.power }) : L);
+        if (this.torch) { L.spot = _v2.copy(tgt || this.where(S.can && S.can.lead)).add(_v3.set(Math.sin(t * 1.9) * 1.1, 0, Math.sin(t * 1.3) * 0.5)); L.spotK = 0.8; } else { L.spot = this.sp || null; L.spotK = this.sk; } D.lights(this.power != null ? Object.assign({}, L, { wash: L.wash * this.power, tint: L.tint * this.power }) : L);
         // how the house takes it
         const m = this.mood; m.clap = m.laugh = m.gasp = m.stand = 0; for (const a of S.auds) { if (a.t > t) break; const u = t - a.t; if (u < a.d + 0.7) m[a.kind] = Math.max(m[a.kind], a.k * Math.min(1, u / 0.35, (a.d + 0.7 - u) / 0.7)); }
+        MIS.tick(this, t, dt, cut); if (this.laughs > 0) { this.laughs -= dt; m.laugh = 1; } if (this.gasps > 0) { this.gasps -= dt; m.gasp = 1; }
         const c = S.camT.at(t, _cam); this.camX = c.x; this.camY = c.y; this.camW = c.w; if (c.on && this.A[c.on]) { const q = this.A[c.on].p.obj.position; this.camX = q.x; } this.look.x = this.camX;
-        // who speaks now + the cues that just went by
-        this.line = null; for (let i = S.says.length - 1; i >= 0; i--) { const s = S.says[i]; if (s.t <= t && t < s.t + s.d + (s.sung ? 0.15 : 0.35)) { this.line = s; break; } if (s.t < t - 9) break; }
+        // the cues that just went by
         if (this.on && !cut) for (const [k, L] of [["say", S.says], ["snd", S.snds], ["aud", S.auds], ["fx", S.fxs]]) for (const q of L) { if (q.t > t) break; if (q.t > t0) this.on(k, q); }
         this.fx.set(t, dt, S.fxs);
     }
@@ -103,7 +106,7 @@ export class Stage {
         const a = this.A[id], p = a.p, S = this.S, o = p.obj, v = a.c.track.at(t, _a), k = a.c.track.K[a.c.track.idx(t)];
         const vx = k.d > 0 && v.moving ? (v.x - a.x) / Math.max(1e-3, dt) : 0, vz = k.d > 0 && v.moving ? (v.z - a.z) / Math.max(1e-3, dt) : 0, sp = cut ? 0 : Math.min(4, Math.hypot(vx, vz)); a.x = v.x; a.z = v.z;
         // the way he faces: along his walk, else where the cue says
-        let h; if (sp > 0.45) h = Math.atan2(vx, vz); else if (typeof v.h === "number") h = v.h; else if (v.h !== "out" && (this.A[v.h] || this.P[v.h])) { const q = this.where(v.h, _v); h = Math.atan2(q.x - v.x, q.z - v.z); if (this.A[v.h]) { let e = h - Math.PI; while (e < -Math.PI) e += Math.PI * 2; h = Math.PI + Math.max(-0.95, Math.min(0.95, e)); } } else h = Math.PI;      // (two people talking still talk to the house: nobody shows it his back)
+        let h; if (sp > 0.45) h = Math.atan2(vx, vz); else if (typeof v.h === "number") h = v.h; else if (v.h !== "out" && (this.A[v.h] || this.P[v.h])) { const q = this.A[v.h] ? this.A[v.h].c.track.at(t, _c) : this.where(v.h, _v); h = Math.atan2(q.x - v.x, q.z - v.z); if (this.A[v.h]) { let e = h - Math.PI; while (e < -Math.PI) e += Math.PI * 2; h = Math.PI + Math.max(-0.95, Math.min(0.95, e)); } } else h = Math.PI;      // (two people talking still talk to the house: nobody shows it his back)
         const line = this.line, mine = line && line.t <= t && (line.who === id || line.all);
         let d = h - a.ry; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; a.ry += cut ? d : d * Math.min(1, dt * 8);
         // the step he's in
@@ -114,7 +117,7 @@ export class Stage {
         const talk = !!(line && !line.sung && line.who === id);
         p.update(dt, { walk: sp, talk, idle: false });
         let dx = 0, dz = 0, hop = 0, yaw = 0;
-        if (a.w > 0 && a.mv) { const m = a.mv, b0 = beatAt(S, m.t0 + 0.02), b = beat != null && b0 != null ? beat - Math.round(b0) : (t - m.t0) * 1.7, G = pose(m.move, Math.max(0, b) * m.rate + m.off, m.i, m.n, m.flip); apply(p, G, ease(a.w) * (sp > 0.6 ? 0.55 : 1) * (p.action ? 0.35 : 1)); dx = G.dx * a.w; dz = G.dz * a.w; hop = G.hop * a.w; yaw = G.yaw; }
+        if (a.w > 0 && a.mv) { const m = a.mv, b0 = beatAt(S, m.t0 + 0.02), b = beat != null && b0 != null ? beat - Math.round(b0) : (t - m.t0) * 1.7, G = pose(m.move, Math.max(0, b - MIS.lateBy(this, id)) * m.rate + m.off, m.i, m.n, MIS.lateBy(this, id) ? !m.flip : m.flip); apply(p, G, ease(a.w) * (sp > 0.6 ? 0.55 : 1) * (p.action ? 0.35 : 1)); dx = G.dx * a.w; dz = G.dz * a.w; hop = G.hop * a.w; yaw = G.yaw; }
         if (p.mouth) { const w = mine ? 0.35 + 0.65 * Math.abs(Math.sin(t * (line.sung ? 7.5 : 12.5) + a.c.id.length)) : 0; p.mouth.scale.set(1 + (line && line.sung ? 0.25 : -0.1) * w, 1 + (line && line.sung ? 3.4 : 2.2) * w, 1); }
         const sing = mine && line.sung && !line.all ? 0.02 * Math.abs(Math.sin(t * 9)) : 0;
         // (his own left is the house's right: a sidestep is along his shoulders)
@@ -133,7 +136,7 @@ class Fx {
     set(t, dt, L) {
         const r = (i, k) => { const x = Math.sin(i * 91.7 + k * 47.3) * 43758.5453; return x - Math.floor(x); }; let n = 0, m = 0;
         for (const f of L) { if (f.t > t) break; const u = t - f.t, at = f.on ? this.st.where(f.on, this.v) : this.v.set(f.x || 0, SY, f.z || 9); const ax = at.x + (f.dx || 0), ay = SY + (f.y != null ? f.y : 1.2), az = at.z + (f.dz || 0);
-            if ((f.name === "steam" || f.name === "dust" || f.name === "smoke") && u < f.d + 1.6) { const N = f.n || 22, life = f.name === "dust" ? 1.4 : 1.6; for (let i = 0; i < N && n < this.n; i++) { const b = r(i, f.t) * f.d, k = (u - b) / life; if (k < 0 || k > 1) continue; const sz = (f.name === "dust" ? 0.25 : 0.4) + k * (f.name === "dust" ? 0.5 : 1.0), fall = f.name === "dust" ? -0.9 * k * k : 1.7 * k; this.M.compose(this.v.set(ax + (r(i, 2) - 0.5) * (f.w || 0.6) + (f.vx || 0) * k + Math.sin(k * 5 + i) * 0.12, ay + fall, az - 0.25 - r(i, 3) * 0.3), this.q, this.s.setScalar(sz)); this.im.setMatrixAt(n, this.M); const a = Math.sin(k * Math.PI) * (f.name === "dust" ? 0.12 : 0.15); this.c.set(f.c || "#dfe8ff").multiplyScalar(a); this.im.setColorAt(n, this.c); n++; } }
+            if ((f.name === "steam" || f.name === "dust" || f.name === "smoke") && u < f.d + 1.6) { const N = f.n || 22, life = f.name === "dust" ? 1.4 : 1.6; for (let i = 0; i < N && n < this.n; i++) { const b = r(i, f.t) * f.d, k = (u - b) / life; if (k < 0 || k > 1) continue; const sz = (f.name === "dust" ? 0.4 : 0.55) + k * (f.name === "dust" ? 0.8 : 1.5) * (0.7 + r(i, 9) * 0.6), fall = f.name === "dust" ? -0.9 * k * k : 1.7 * k; this.M.compose(this.v.set(ax + (r(i, 2) - 0.5) * (f.w || 0.6) + (f.vx || 0) * k + Math.sin(k * 5 + i) * 0.12, ay + fall, az - 0.25 - r(i, 3) * 0.3), this.q, this.s.setScalar(sz)); this.im.setMatrixAt(n, this.M); const a = Math.sin(k * Math.PI) * (f.name === "dust" ? 0.07 : 0.075); this.c.set(f.c || "#cfe0ff").multiplyScalar(a); this.im.setColorAt(n, this.c); n++; } }
             if (f.name === "confetti" && u < f.d + 5) for (let i = 0; i < 220; i++) { const b = r(i, 5) * f.d, k = u - b; if (k < 0 || k > 5) continue; this.M.compose(this.v.set((r(i, 6) - 0.5) * 11 + Math.sin(k * 2 + i) * 0.3, SY + 6.4 - k * (1.2 + r(i, 7) * 0.6), 5.4 + r(i, 8) * 5), new THREE.Quaternion().setFromEuler(this.e.set(k * 3 + i, k * 2, i)), this.s.setScalar(k * 1.5 > 6 ? 0 : 1)); this.co.setMatrixAt(m++, this.M); } }
         this.im.count = n; this.im.visible = n > 0; if (n) { this.im.instanceMatrix.needsUpdate = true; this.im.instanceColor.needsUpdate = true; } this.co.count = m; this.co.visible = m > 0; if (m) this.co.instanceMatrix.needsUpdate = true;
     }

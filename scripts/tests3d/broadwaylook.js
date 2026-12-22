@@ -13,6 +13,7 @@ module.exports = {
     await g(`(ctx.broadway.debug.at("${AT[0][0]}", ${AT[0][1]}), ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true }), true)`); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
     await g(`ctx.interiors.schmaltz.warm().then(() => ctx.broadway.debug.Room.R && (window.__w = 1))`); await t.until(`window.__w`, "warm", 60000); await g(`fetch("assets/music/shows.json").then(() => 1)`); await g(`ctx.broadway.debug.score("kvetch"), true`); await t.frames(20);
     await g(`ctx.broadway.enter()`); if (!await t.until(`__lulu3d.ctx.state === "interior" && __lulu3d.ctx.broadway.debug.B`, "inside", 60000)) return t.check("inside", false, await g(`ctx.broadway.debug.err()`));
+    if (process.env.BW_MISHAP) await g(`(ctx.broadway.debug.mishap("${process.env.BW_MISHAP}"), true)`);
     await t.frames(20); if (!process.env.BW_AT && !process.env.BW_STRIP) await snap("lobby");
     await g(`(ctx.broadway.ticket("${SEAT}"), window.__s = 0, ctx.broadway.debug.Room.sit(ctx.broadway.debug.Room.R.rt), true)`); await t.until(`__lulu3d.ctx.broadway.debug.Room.R.rt.data.seatS`, "seated", 20000); await t.frames(60);
     for (const [show, s] of AT) { if (process.env.BW_STRIP) break; await g(`(ctx.broadway.debug.at("${show}", ${s} - 1), true)`); await t.frames(6); for (let k = 5; k >= 0; k--) { await g(`(ctx.broadway.debug.at("${show}", ${s} - ${k} * 0.1), true)`); await t.frames(k ? 5 : 16); } await snap(`${show}-${s}`); }
