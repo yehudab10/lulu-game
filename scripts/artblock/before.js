@@ -10,6 +10,7 @@ const CAMS = require("./cams.js");
   await L.toMidwood(s, ["Avenue J", CAMS.CAR[0], CAMS.CAR[1]]);
   await L.clean(s);
   if (q.includes("artblock=1")) await s.until("__lulu3d.ctx.artblock && __lulu3d.ctx.artblock.ready", "artblock", 240000);
+  await s.L(require("./pop.js").pop(16)); await s.frames(12);
   for (const t of times.split(",")) {
     const rain = t === "rain";
     await L.timeOfDay(s, rain ? "noon" : t);

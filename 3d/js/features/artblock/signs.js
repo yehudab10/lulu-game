@@ -8,7 +8,7 @@ export function signSheet(list, small = false) {
     const k = small ? 0.5 : 1, W = 2048 * k, H = 1024 * k, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"); g.scale(k, k);
     list.forEach((s, i) => { const x = (i % COLS) * 1024, y = Math.floor(i / COLS) * 128; g.save(); g.translate(x, y + 9); g.beginPath(); g.rect(0, 0, 1024, 110); g.clip(); board(g, 1024, 110, s, SIGNS[i % SIGNS.length], i); g.restore(); });
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = small ? 1 : 2;
     return t;
 }
 export const cellOf = i => ({ u: (i % COLS) / COLS, v: (Math.floor(i / COLS) * 128 + 9) / 1024, w: 1 / COLS, h: 110 / 1024 });

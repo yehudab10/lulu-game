@@ -10,7 +10,7 @@ if "atlas" in ONLY:
     print("atlas", os.path.getsize(os.path.join(OUT, "artblock_atlas.webp")) // 1024, "KB, half", os.path.getsize(os.path.join(OUT, "artblock_atlas_lo.webp")) // 1024, "KB")
 if "kit" in ONLY:
     import bpy, kit, store; t = time.time(); nodes = []
-    for f in (store.storeA, store.storeB, store.storeC, store.leaf): m = f(); st = m.name.startswith("store"); nodes.append((m.name, m, kit.occlusion(m, ground=st), kit.lampglow(m, store.LAMPS[m.name]) if st else [0] * len(m.P)))
+    for f in (store.storeA, store.storeB, store.storeC, store.roller, store.papered, *(lambda k=k: store.leaf(k) for k in range(4))): m = f(); st = m.name.startswith("store"); nodes.append((m.name, m, kit.occlusion(m) if st else [1] * len(m.P), kit.lampglow(m, store.LAMPS[m.name]) if st else [0] * len(m.P)))
     kit.glb(os.path.join(OUT, "artblock_kit.glb"), nodes); print("%.1f s" % (time.time() - t))
 if "people" in ONLY:
     import bpy, numpy as np, kit, people; from PIL import Image

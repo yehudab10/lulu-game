@@ -163,9 +163,19 @@ def storeC():
     m = Mesh("storeC"); groundfloor(m); awning(m, "slope"); fascia(m); W = [(-3.2, 5.12, 1.2, 1.4), (0, 5.02, 1.25, 1.62), (3.2, 5.12, 1.2, 1.4)]; upper(m, W)
     for i, (a, b, c, d) in enumerate(W): upwindow(m, a, b, c, d, "win%d" % [3, 1, 2][i], "arch" if i != 1 else "arch", ac=i == 0)
     fire_escape(m); shell(m, 7.35); corbel(m); return m
-def leaf():
+def roller():
+    """the window's roll-down shutter, all the way down (the game rolls it: block.js › rollShutters)"""
+    m = Mesh("roller"); x0, x1, y0, y1, n = -4.34, 1.74, .44, 2.64, 5
+    for i in range(n): h = (y1 - y0) / n; m.rect((x0, y0 + i * h, Z + .178), (x1 - x0, 0, 0), (0, h - 1e-4, 0), "shutter", cut=3.1, sv=.419 / h, tint="#c4c9cc", slot=0)
+    m.rect((x0, y0 - .02, Z + .19), (x1 - x0, 0, 0), (0, .07, 0), "iron", cut=3.1, tint="#7e858a"); return m
+def papered():
+    """COMING SOON: brown paper and notices over the whole window"""
+    m = Mesh("papered"); x0, x1, y0, y1 = -4.30, 1.70, .44, 2.12
+    for i in range(4): a = x0 + (x1 - x0) * i / 4; m.pic((a, y0, Z + .10), ((x1 - x0) / 4, 0, 0), (0, y1 - y0, 0), "posters", sub=[(0, 0, 1, .98), (0, .02, 1, 1)][i % 2])
+    return m
+def leaf(k=0):
     """the door's leaf in the game's own door box (unit cube): drawn with the town's door matrices, so it opens as today's"""
-    m = Mesh("door"); m.pic((-.5, -.5, .52), (1, 0, 0), (0, 1, 0), "door0", kind=1); m.pic((.5, -.5, -.52), (-1, 0, 0), (0, 1, 0), "door0", kind=1); m.fitrect((-.5, -.5, -.52), (0, 0, 1.04), (0, 1, 0), "paint", **WOOD); m.fitrect((.5, -.5, .52), (0, 0, -1.04), (0, 1, 0), "paint", **WOOD); return m
+    m = Mesh("door%d" % k); m.pic((-.5, -.5, .52), (1, 0, 0), (0, 1, 0), "door%d" % k, kind=1); m.pic((.5, -.5, -.52), (-1, 0, 0), (0, 1, 0), "door%d" % k, kind=1); m.fitrect((-.5, -.5, -.52), (0, 0, 1.04), (0, 1, 0), "paint", **WOOD); m.fitrect((.5, -.5, .52), (0, 0, -1.04), (0, 1, 0), "paint", **WOOD); return m
 
 # after dark: the goosenecks over the sign, the window's own light on its frame, the sill and the underside of the awning
 _goose = lambda xs: [(x, 4.66, Z + .86, .85, .85) for x in xs]

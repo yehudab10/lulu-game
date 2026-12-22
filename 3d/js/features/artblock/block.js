@@ -69,33 +69,46 @@ export function insideFronts(fronts) {
     };
 }
 export function* buildSteps(T, kit, { small = false } = {}) {
-    const fronts = frontsOf(T), out = { fronts, meshes: [], doors: [], sheet: signSheet(fronts.map(f => ({ name: f.name, sub: f.sub })), small) };
-    const door = pieceOf(kit.door), H = new THREE.Matrix4();
+    const fronts = frontsOf(T), out = { fronts, meshes: [], doors: [], rollers: [], roller: pieceOf(kit.roller), sheet: signSheet(fronts.map(f => ({ name: f.name, sub: f.sub })), small) };
+    const H = new THREE.Matrix4();
     for (const south of [true, false]) {
         const pile = new Pile(), mine = [];
         for (const F of fronts) {
             if (F.south !== south) continue;
             pile.add(pieceOf(kit[F.look.model]), at(F.f.x, F.f.z, F.f.rot), { tints: F.look, room: F.room, cell: cellOf(F.i) });
-            for (const d of T.doors) if (Math.hypot(d.x - F.f.lotX, d.z - F.f.lotZ) < 5.5) for (const r of d.leaves) { r.mesh.getMatrixAt(r.i, H); mine.push({ r, at: pile.add(door, H, { tints: F.look }) }); }
+            for (const d of T.doors) if (Math.hypot(d.x - F.f.lotX, d.z - F.f.lotZ) < 5.5) for (const r of d.leaves) { r.mesh.getMatrixAt(r.i, H); const piece = pieceOf(kit["door" + F.look.door]); mine.push({ r, piece, at: pile.add(piece, H, { tints: F.look }) }); }
+            if (F.state === "soon") pile.add(pieceOf(kit.papered), at(F.f.x, F.f.z, F.f.rot));
+            if (F.state === "open") { const m = at(F.f.x, F.f.z, F.f.rot).clone(); out.rollers.push({ F, m, south, at: pile.add(pieceOf(kit.roller), m), k: -1 }); }
             yield;
         }
         const g = yield* pile.build(); g.attributes.position.setUsage(THREE.DynamicDrawUsage);
-        out.meshes.push({ geometry: g, south }); for (const m of mine) out.doors.push(Object.assign(m, { g, was: new Float32Array(16) }));
+        out.meshes.push({ geometry: g, south }); for (const r of out.rollers) if (r.south === south) r.g = g;
+        for (const m of mine) out.doors.push(Object.assign(m, { g, was: new Float32Array(16) }));
         yield;
     }
     // the shadow the row throws: plain boxes (the building, its awning, its cornice)
     const boxes = []; for (const F of fronts) for (const [w, h, d, y, z] of [[10, 7.6, 13, 3.8, 0], [9.9, 0.1, 1.3, 3.1, 7.2], [10, 0.25, 0.7, 7.5, 6.8]]) { const b = new THREE.BoxGeometry(w, h, d); b.translate(0, y, z); b.applyMatrix4(at(F.f.x, F.f.z, F.f.rot)); boxes.push(b); }
-    out.casters = boxes; out.door = door;
+    out.casters = boxes;
     return out;
 }
 const _a = new Float32Array(16);
 /** The doors swing with the town's own (features/town/doors.js turns those; these copy the matrix when it changes). */
-export function followDoors(doors, piece) {
+export function followDoors(doors) {
     for (const d of doors) {
         const A = d.r.mesh.instanceMatrix.array, o = d.r.i * 16; let same = true;
         for (let k = 0; k < 16; k++) if (d.was[k] !== A[o + k]) { same = false; d.was[k] = A[o + k]; }
         if (same) continue;
-        _m.fromArray(d.was); const pos = d.g.attributes.position, nor = d.g.attributes.normal; place(piece, _m, pos.array, nor.array, d.at);
+        _m.fromArray(d.was); const pos = d.g.attributes.position, nor = d.g.attributes.normal; const piece = d.piece; place(piece, _m, pos.array, nor.array, d.at);
         pos.addUpdateRange(d.at * 3, piece.n * 3); pos.needsUpdate = true; nor.addUpdateRange(d.at * 4, piece.n * 4); nor.needsUpdate = true;
+    }
+}
+
+/** The windows' shutters roll with the shop's hours. closed(F) → is it shut now? */
+const TOP = 2.64, FALL = 2.24;
+export function rollShutters(list, piece, closed, dt) {
+    const e = new Float32Array(piece.P);
+    for (const r of list) {
+        const want = closed(r.F) ? 1 : 0; if (r.k === want) continue; r.k = r.k < 0 ? want : Math.max(0, Math.min(1, r.k + Math.sign(want - r.k) * dt / 1.4));
+        for (let i = 0; i < piece.n; i++) e[i * 3 + 1] = Math.min(TOP, piece.P[i * 3 + 1] + FALL * (1 - r.k)); const pos = r.g.attributes.position; place({ n: piece.n, P: e, N: piece.N }, r.m, pos.array, r.g.attributes.normal.array, r.at); pos.addUpdateRange(r.at * 3, piece.n * 3); pos.needsUpdate = true;
     }
 }

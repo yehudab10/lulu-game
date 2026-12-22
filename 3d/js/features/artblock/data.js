@@ -3,12 +3,12 @@ export const BLOCK = { town: "midwood", x0: -79, x1: 6, z: 245, south: 226, nort
 // what each front is: which of the three buildings, its brick, cloth and wood; which shop is behind the glass. By build order
 // along the street, so neighbours always differ; a shop's own trade picks the room and the goods.
 export const LOOKS = [
-    { model: "storeA", Walls: "#d6735a", Awning: "#c23b30", Wood: "#3a8f79", Trim: "#efe3cc" },
-    { model: "storeC", Walls: "#e0a878", Awning: "#2f7a62", Wood: "#b9493c", Trim: "#f0e2c4" },
-    { model: "storeB", Walls: "#b9604f", Awning: "#e0902f", Wood: "#3f73a8", Trim: "#e8dcc6" },
-    { model: "storeA", Walls: "#e8c090", Awning: "#2d5f8e", Wood: "#2f8797", Trim: "#f4ead6" },
-    { model: "storeC", Walls: "#c9664e", Awning: "#8d4a8f", Wood: "#7a62b3", Trim: "#efe1c8" },
-    { model: "storeB", Walls: "#d98860", Awning: "#c23b30", Wood: "#4b9462", Trim: "#eadfc9" },
+    { model: "storeA", Walls: "#d6735a", Awning: "#c23b30", Wood: "#3a8f79", door: 1, Trim: "#efe3cc" },
+    { model: "storeC", Walls: "#e0a878", Awning: "#2f7a62", Wood: "#b9493c", door: 0, Trim: "#f0e2c4" },
+    { model: "storeB", Walls: "#b9604f", Awning: "#e0902f", Wood: "#3f73a8", door: 3, Trim: "#e8dcc6" },
+    { model: "storeA", Walls: "#e8c090", Awning: "#2d5f8e", Wood: "#2f8797", door: 1, Trim: "#f4ead6" },
+    { model: "storeC", Walls: "#c9664e", Awning: "#8d4a8f", Wood: "#7a62b3", door: 3, Trim: "#efe1c8" },
+    { model: "storeB", Walls: "#d98860", Awning: "#c23b30", Wood: "#4b9462", door: 2, Trim: "#eadfc9" },
 ];
 /** → [room, goods] for a front by its state + name (rooms: artblock/pics.py). */
 export function roomOf(name, state) {

@@ -43,6 +43,7 @@ function table(node) {      // the mesh's plain arrays + its triangles by part
         v.fromBufferAttribute(A.position, i).applyMatrix4(node.matrix).toArray(P, i * 3); T[i * 2] = A.uv.getX(i); T[i * 2 + 1] = A.uv.getY(i);
         for (let k = 0; k < 4; k++) { if (k < 3) N[i * 4 + k] = Math.round(A.normal.getComponent(i, k) * 127); C[i * 4 + k] = Math.round(A.color.getComponent(i, k) * 255); K[i * 4 + k] = A.uv1.getComponent(i, k); B[i * 4 + k] = A.skinIndex.getComponent(i, k); W[i * 4 + k] = Math.round(A.skinWeight.getComponent(i, k) * 255); }
     }
+    for (let i = 0; i < n; i++) { let m = 0; for (let k = 1; k < 3; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; W[i * 4 + m] += 255 - W[i * 4] - W[i * 4 + 1] - W[i * 4 + 2]; }      // (they add up to EXACTLY one: 1/255 short × 250 m from the town's middle = a metre of torn skirt)
     const I = g.index.array, by = new Map(); for (let t = 0; t < I.length; t += 3) { const p = K[I[t] * 4 + 2]; let l = by.get(p); if (!l) by.set(p, l = []); l.push(I[t], I[t + 1], I[t + 2]); }
     return { P, N, T, C, K, B, W, by };
 }
