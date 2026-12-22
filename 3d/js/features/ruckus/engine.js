@@ -70,7 +70,12 @@ export function tumbleFx(b, W, power, turnsHead) {
 }
 
 /** 🐐 Animals about (features/animals' goats, sheep, hens, a cow; whoever walks at her side): nobody hits one, nobody lands on one. */
-export function animals() { const A = ctx.animals && ctx.animals.debug, L = A ? A.HZ.list.slice() : [], c = (A && A.W && A.W.comp) || (ctx.pets && ctx.pets.world && ctx.pets.world.comp); if (c && c.x != null) L.push({ x: c.x, z: c.z, r: 0.35 }); return L; }
+let _an = [], _anT = -1;
+export function animals() { const t = ctx.time || 0; if (_anT < 0 || t < _anT || t - _anT > 0.25) { _anT = t; _an = lookRound(); } return _an; }          // (a list to build: four times a second at most)
+function lookRound() {
+    if (ctx.animals && ctx.animals.on && ctx.animals.around) { try { return ctx.animals.around(); } catch (e) { /* the old way */ } }
+    const A = ctx.animals && ctx.animals.debug, L = A ? A.HZ.list.slice() : [], c = (A && A.W && A.W.comp) || (ctx.pets && ctx.pets.world && ctx.pets.world.comp); if (c && c.x != null) L.push({ x: c.x, z: c.z, r: 0.35 }); return L;
+}
 /** Would a step from (x, z) to (nx, nz) bring somebody onto one? */
 export const onAnimal = (x, z, nx, nz) => animals().some(a => { const R = (a.r || 0.4) + 1.15, d = Math.hypot(nx - a.x, nz - a.z); return d < R && d < Math.hypot(x - a.x, z - a.z); });
 /** They go roughly where they were hit to — up to 40° aside for open ground: past the parked cars, not behind them, and to where she can see it. */
