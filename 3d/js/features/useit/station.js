@@ -106,7 +106,7 @@ if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => ST.list.map(s => s.seat)
 // ── 🚇 ride the Q ──
 const _w = new THREE.Vector3(), _r = {};
 const passengerEye = new THREE.Vector3(), windowView = new THREE.Vector3();
-// (beyond the last station in town a train is leaving for somewhere she can't ride to)
+// (beyond the last station in town: features/qtrain rides her on, a line each — with a line off, the train just leaves)
 const BEYOND = { "AVENUE J": "MANHATTAN", "KINGS HWY": "CONEY ISLAND" };
 /** The station train tr stops at NEXT after station s (the one she'd get off at) | null when it leaves town from s. */
 function nextStop(tr, s) {
@@ -120,7 +120,7 @@ function nextStop(tr, s) {
     return best;
 }
 /** A local train (a Q) standing in station s right now → { tr, i, to } | null. `ride` = only one with a next station in
- *  town (the Q about to leave town from the last station isn't a ride: the other Q, the other way, is). */
+ *  town (the Q about to leave town from the last station is features/qtrain's ride; the other Q, the other way, is ours). */
 function qIn(s, ride = false) {
     const t = railNow();
     let i = 0;

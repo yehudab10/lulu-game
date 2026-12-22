@@ -1327,6 +1327,8 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
+| qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
 | cameos | **seeded** + personal scenes | `cameos/party.js`: Avigail on foot, Chez Fabio, Heshy's pool, an uncle, the sasquatch from the road plan, their verge spot from `ctx.party.seeded`; the porch / salon scenes are YOUR states (no pause — friends keep driving); two friends at one cameo each get their own copy. Off: Avigail's coupe (it drives); the crash aftermath (no wrecks in a party) |
@@ -1390,6 +1392,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | bank 🏦 | **personal** (nothing shared) | Behind its switch (`?bank=1`). The bank lobby is heist's room (shared in 🌍 Free Roam as before); her account, score, cards and loans are her own save — no lending between players, nothing shared with friends. With friends the teller works as solo; the 📱 💳 row shows only once her account is open |
 | tamper 🔌 | **shared flags** (room notes) | Behind its switch. A flag (dark block / flood / jam / blind lens) rides the relay's room memory notes (`ctx.mp.note("tp:<site>")`, the streets hydrant pattern, no `server/` change): a friend in the same town sees the same dark block, water, red beacon and smear until its end on the world clock. The charge, the chase and the bill stay hers. |
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
+| bigidea 📐 | **personal** (her save, her screen) | Coins, fights and the towns' numbers are hers; nothing touches shared traffic or another player's things. What gets BUILT will be seen by friends through features/works. |
 | scandal 📰 | **the world's stories shared** (world clock + seed, 0 messages); hers personal | The NPC officials' own stories are seeded by `ctx.worldDate()` (rules.js › worldStories): every player and friend sees the same front page, radio callers and street talk. A story ABOUT her is shared (part 2, `shared.js`): one room note `sh:<id>` where she is while it runs (≤ 3 an hour + one per new room) → passers-by in that room say her headline; the coins she made or lost stay her own result. The player mayor's recall IS shared: a room note `rc:<town>` while her story runs (≤ 3 an hour, only in her town), the signers' open count note `rcn:<town>` (1 a signature), the signature itself one POST to `/civic/recall`; her office check one GET + POST every 5 min only while a story about her runs. |
 | secretary 🗂️ | personal (her own results) | City Hall's secretary is cityhall's person (already in everyone's lobby); what she tells Lulu, Lulu's meeting and her own hired secretary are her own results. |
 | highlife 💸 | personal (her own results) | The guest aboard sits in her jet's cabin, which is her own room (power's `sharedLife: false`); the deals, the bills and the letters are her own results (golden rule 11's exception). N-LULU on the apron is power's (and goes when the leasing company takes it). 0 messages. |
@@ -1475,6 +1478,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.dmv` | dmv | 🪪 **the licence** (roadmap 53, `ci/dmv`; ON since 2026-12-07 — `features/dmv/data.js` › `SWITCH`, `?dmv=0`). `live()` · `points()` / `records()` (camera tickets READ from `ctx.cameras`, court records; faded / spent flags) · `suspended()` / `daysLeft()` · `suspend(why)` (features/buzz's 2nd DUI) · `reinstate(how)` · `roadTest()` (features/parking: the START box starts a run without the unlock) · `stopBlocked()` · `enter()` / `spot()`. Events `dmv:<suspend · reinstate · points · warn · stop · number · called · paid · quiz · booked · roadPass · class · enter · fee>`. |
 | `ctx.apps` | apps | 📲 **apps on the Kumquat phones** (roadmap 63, `ci/appstore-ugc`; `features/apps/data.js` › `SWITCH`: ON since 2026-12-08, `?apps=0` off). `on` · `live()` (the switch, not Dina, a Kumquat 7 +, the iPhone brake) · `tier()` (0–3, from `ctx.phonestore`) · `slots()` · `list()` → `[{ id, name, by, blurb, about, perms, kept, usable }]` · `kept()` · `keep(id)` → `{ ok, why? }` · `drop(id)` · `open(id)` (the phone opens on that app) · `allow(id, perm, yes)` · **`sdk.add(row)`** — a feature gives apps something to READ: `{ name: "ns.fn", min, max, perm?, gives, doc, eg, fn: (…args) => plainCopy }` (never replaces a row; never a row that moves coins, items or the save) · `sdk.rows()` · `sdk.version`. Events `apps:open / close / keep / drop { id }`. |
 | `ctx.power` | power | 🎩 **wealth becomes power** (roadmap 58, `ci/power`; behind `features/power/data.js` › `SWITCH`, `?power=1`). `on` · `rung` (0–5) · `standing()` → `{ w, rung, name, line, parts, top, next }` (rules.js, pure; from `ctx.bank.worth()`, homes, cars, `ctx.playershops.mine()`, her own lifetime-spend + played-day counters, a warrant, a scandal) · `facts()` · `favours()` / `mayor(kind)` (`permit` · `ticket` · `ribbon`; ONE a real week from rung 3) · `mayorLeft()` · `pass(charge)` (law/cops.js › notice asks on a 2nd PETTY strike: the captain's line → one more warning, 2 a real week from rung 2; never reckless, never once a call-in is on) · `welcome(town)` (town/index.js's welcome sign asks: "ribbon cut today by …") · `scandal()` · `risk(kind)` (an envelope's odds in words — cityhall's inspector row asks) · `deals` { `offers(who)`, `deal(kind)`, `list()`, `gossiping()` } · `jet` { `jetRows()`, `fly(how, { walk })`, `buyJet()`, `board(dir)`, `flyWhy(dir, { gate })`, `where()`, `gate()`, `stand`, `cabin`, `hire()`, `hired()`, `ride()` } · `plaques` { `PLACES`, `recordOf(id)`, `textOf(id)`, `mine()`, `sponsor(id, text, price)`, `report(id)`, `refresh()`, `atPlaque(id)`, `built` } · `debug`. Events: `power:rung` · `power:favour` · `power:pass` · `power:sponsor` · `power:dinner` · `power:report` · `power:deal` {kind, phase made|exposed} · `power:jet` · `power:driver`. ARCHITECTURE › Wealth becomes power. |
+| `ctx.bigidea` | bigidea | 📐 `on` · `open({ where?, how?, do?, what?, idea?, run? })` the sentence screen with those words filled in · `town(id)` → the town's numbers −100 … 100 (`{}` = as always) · `going()` · `ideas` (the pure contract). Events `bigidea:start / event / answer / end / ripple`. |
 | `ctx.scandal` | scandal | 📰 **scandals** (roadmap 67, `ci/scandal`; `features/scandal/data.js › SWITCH`, `?scandal=0`). `on` · `stories()` (the world's + hers) · `front()` → `{ s, o, head, stage, heat }` · `under(id \| "mayor:<town>")` → the person's line while that official is under fire, else "" (power's `mayor()`, `pass()` and `deals.offers` ask) · `open(story)` (power's `scandal(story)` is the door for hers) · `learn(who, from)` · `held()` · `use(key, "tip" \| "rival" \| "hush" \| "keep")` · `herHeat()` · `shoppers()` · `way(id, "sorry" \| "amends")` · `today()` · `debug`. Events: `scandal:open` · `scandal:stage` {id, stage, verdict?} · `scandal:learn` · `scandal:use`. ARCHITECTURE › Scandals. |
 | `ctx.secretary` | secretary | 🗂️ **a secretary** (roadmap 66, `ci/scandal`; `features/secretary/data.js › SWITCH`, `?secretary=0`). `on` · `atDoor(town)` → City Hall's secretary with her character · `meetDay()` · `boss()` (why she'd need one: shop / route / mayor / ceo / listed) · `candidates()` · `hire(id)` · `raise()` · `fire()` · `mine()` · `calendar()` → [{ icon, text }] · `debug`. Events: `secretary:meet` {town, how booked\|fund\|met} · `secretary:spill` · `secretary:hire` · `secretary:leak`. Hooks it uses: cityhall `LOBBY_BUILDERS`, careers `desks.js › EXTRA`, power `mayor(kind, { meeting })` + `scandal(story)`, scandal `learn` / `under`. |
 | `ctx.highlife` | highlife | 💸 **the high life** (roadmap 77 C, `ci/highlife`; `features/highlife/data.js` › `SWITCH`, `?highlife=0`). `on` · `jetWhy(dir)` (power's `flyWhy` asks: "" or Captain Bracha's line when the crew walked) · `payUp()` · `keeps()` · `heat(k)` · `owing` · `behind` · `walked` · `aboard` (`boarding`, `seat`, `rowLabel`, `talk`, `invest(n, side)`, `word()`, `carry()`, `landed()`, `settle()`, `flight`, `AX.force`) · `debug`. ARCHITECTURE › The high life. |
@@ -6788,7 +6792,7 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
 
 ## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
 
-Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney=1`, tests `&enable=…coney…`).
+Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 2026-12-22; `?coney=0` off, tests `&enable=…coney…`).
 - **The ground** is a stand-alone town (`towns/coney.js`, `region: "us"`, NOT a `ROUTE` stop) at `layout.js › ORIGIN`. +z = the
   sea. The engine gives the streets, the shops on Surf Ave, the crowd and the townspeople; the blocks of the midway are empty
   (`faceKinds.open`): what stands there is `layout.js › PLOTS`.
@@ -6796,8 +6800,8 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   `addAttraction(def)` for everybody else (the header is the contract). One foot spot serves every attraction's ✋ (the nearest
   offered one). A piece / an attraction that throws is noted once in `debug.C.err` and never stops the others. On leaving: each
   group through `freeTree`, then `kit.own()`'s.
-- **The Q** (`ride.js`): `useit/station.js` is untouched; `find()` offers the ride only when `nextStop()` is null (the outbound
-  Q at KINGS HWY). street → the `coneyRide` card → the room `coneyQ` (its id is in `heist/bank.js › TOWN_INTERIORS`, or the
+- **The Q** (`ride.js` = Coney's table; the machinery is `qtrain/engine.js`, next section): `useit/station.js` is untouched; `find()` offers the ride only when `nextStop()` is null (the outbound
+  Q at KINGS HWY). street → the `qRide` card → the room `coneyQ` (its id is in `heist/bank.js › TOWN_INTERIORS`, or the
   town would pack itself away) → card → `go("station")`. During the ride `ctx.town.prebuildFar("coney", 4)` / home
   `prebuild("midwood", exitS, 4)`; the train waits for it. `leaveCar()` runs right before `foot.end`, while Midwood still
   stands (features/cars writes the place in the town's frame). The far end fails → the other end (never stuck).
@@ -6809,6 +6813,54 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
 - No server change, no new message, nothing in Dina's mode; Shabbos / Yom Tov: the stand's shutter is down, the walk, the
   bench, the sea and the Q are there.
 
+## Times Square-ish (`features/timessq/`, roadmap 85 A, `ci/timessq`)
+
+Part of Manhattan's town, north of Canal St: `layout.js` (pure numbers: streets, the two bent walls as SEGMENTS, buildings, screens, plaza, steps; `on(seg, u, b)`
+= a point u metres along a front, b out from it) → `towns/manhattan.js` adds the avenue + the north street from `layout.js › STREETS` while the switch is on, so
+traffic, paint, kerbs and the graph are the town engine's own. Everything else is built on `manhattan:built` into `ctx.manhattan.root()` and freed on `manhattan:gone`.
+- **THE SCREENS' CONTRACT** (`index.js`): `ctx.timessq.screens()` → `[{ id, size: "giant" | "big" | "small", w, h, x, z, ad }]`; `show(id, ad)` → true / false, `ad` = an id of `ads()`,
+  an object of that shape `{ id, art, name, line, c1, c2, ink, pat }` (`art` = a drawing of `art.js › ART`; never free text on a screen other players see), or null = dark. A shown
+  screen is the caller's until `release(id)`; the rest follow the rota (a third change every 24 s of the world's clock, the same on every phone). What's shown survives Shabbos and leaving.
+  24 companies fit on the sheet at once (16 are ours + 3 of the house); one more is painted into a free slot, an unseen one's slot is used again. Event `timessq:show`.
+- **How the screens move** (`screens.js`): one mesh, one shader. Each vertex carries its screen's row; a float texture (5 texels a row) says which two cells of the picture sheet it shows, its
+  two colours, the pattern behind, the countdown's mode. The sheet is painted once a visit (a few cells a frame), the drawings on clear ground; the pattern, the bounce, the change between the
+  picture and the words, the bulbs, the news band and the digits are the shader's. Changing hands = writing 5 texels. The sheet is 2048 × 4096 on HIGH, ¾ on MEDIUM, ½ on LOW.
+- **The light** (`glow.js`): no real light. A sheet over the ground sums the big screens per vertex; MEDIUM (rain) + HIGH follow each ground pixel's mirrored line of sight to the walls (`SEGS`) and
+  read a 64 × 84 picture of what glows where; halos are one more mesh. None of it by day. People: `core/nightlight.js › NL.key` turned up while she's in the square.
+- **The crowd** (`crowd.js`): places + poses are a pure function of the world's clock and a seed; three figures by distance (homes' `SkinRig`, a thinner far copy, `LodCrowd` refreshed every
+  `slow` frames); nobody behind the camera or between it and her. `CROWD.mood` is the ball's.
+- **The ball**: `drop.js` (pure): `dropOf(year)`, `next(ms)`, `stateAt(ms)` → `up · eve · fall · party · down · lit · rest`. `ctx.timessq.debug.ball.at(ms, hold?)` pretends a time. The dark round midnight = `G.atmosClock`, only
+  while nobody else drives it, handed back when she walks out.
+- `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
+- **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
+
+## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
+
+`useit/station.js` runs the trains inside Midwood; a train with no `nextStop()` leaves town, and that is where a LINE starts.
+- **One engine, a table a line** (`engine.js › makeLine(L)`, the header is the contract): the station it leaves from, labels, lines,
+  the cards, the car's sign, `view(rt, …) → tick(dt, s, sx)` for what is outside (s = where the train is: 0 Midwood, 1 the first stop,
+  2 the second), the far town and its `stops`. Lines:
+  `coney/ride.js` (KINGS HWY → Coney Island) and `manhattan.js` (AVENUE J → Manhattan). A third one is another table + its room id in
+  `heist/bank.js › TOWN_INTERIORS`. One ride at a time across all lines (`riding()`); a new day / the title ends one broken off.
+- **More stops:** a ride is one LEG, to the next stop either way. Near a leg's end, while the line goes on, the car's ✋ is STAY ON → the
+  stop after (press again: get off after all); at the stop the next leg simply begins in the same room. On the street the ✋ names the next
+  stop, or asks which way where trains go both ways. Manhattan's stops are rows of `data.js › STOPS`: `{ id, name, wall, card, where,
+  time, out?, back?, stair: { x, z, h } }` — `entrance(stop)` builds the stairs at any heading. Test `qtrainstops` adds one at run time.
+- **The way:** street → the `qRide` card → the car (a room, `SHARED[room]` = the departure's number, so friends on one train share it)
+  → card → the far end, built during the ride (`prebuildFar`, 4 ms a frame; home: `prebuild("midwood")`); the train waits for it.
+  `leaveCar()` runs before `foot.end`, while the town the car stands in is still up (features/cars writes the place in its frame);
+  `takesCar: true` = also at the far end. A far end that can't be built → back out where she came from, never nowhere.
+- **The law:** a line with `say.chased` refuses the ride (✋ and stay on) while `ctx.law.chasing` / `ctx.foot.chasing`, as the coach does.
+  Both lines have one. Being wanted, without anyone behind her, doesn't stop her.
+- **The window** (`manhattan.js › view`): seven painted layers on both sides of the car, 14 draws at most, painted once a ride; the
+  tunnel's mouth and the platform are planes that slide past. `p` runs Brooklyn → Broadway; the way home is the same list backwards.
+- **The entrance** (`entrance.js`, one a stop: `data.js › STOPS[].stair`) goes into `ctx.manhattan.root()` on `manhattan:built`. The town's pavement is one
+  flat sheet, so THE HOLE is draw order: the stairwell first (`renderOrder` −30), her while she's on the stairs (−29), then a lid at
+  street level that writes only depth (−28); the pavement drawn after it can't cover it. 5 draws, 2.6k triangles (+ halos at night).
+  Its place, between two of Broadway's lamps on the kerb side, is checked by the test: clear of every kerb spot, lot door and collider.
+- **Party parity / golden rule 11:** the train and its timetable run on the world clock; friends share the car and the street with no new
+  message; the stairs are her own few steps (others see her walk to the top / from it).
+
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
 * **The clock is the ride** — `kit.js › now(id)`: the world's clock online (a group's without it, her own offline) + a small offset per ride. `clock(id, period, on(), group, r)` registers a ride; `hurry(id, s)` moves it on only while no other player is within r metres (she never waits for a train nobody else waits for); as soon as somebody is, a ride she isn't on runs a bit fast until it's back on the shared clock. A connection lost or found mid-ride changes the offset, never the train under her. `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.
@@ -6817,3 +6869,41 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
 * **At a counter**: `show(code)` / `showToss(code)` put one number (0–4095) on the foot code's lean / throw: the race + lane + points, or the bagel + bottle. Everyone near reads it (`othersAt`, `boothCode`): her herring swims, her balls roll, her bagels fly there too. 0 messages, no new field.
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
+
+## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
+
+An idea is a SENTENCE of blocks; the town is PEOPLE WHO WANT THINGS; what happens is worked out from the two. Nobody writes outcomes.
+Files: `blocks.js` (DO, WHAT, WHERE, HOW, KINDS, the numbers, RIPPLES) · `people.js` (INTERESTS, FIGHTS, RISKS, REPLIES) · `ideas.js`
+(PURE; its header is the contract with `features/works`: Idea, World, Run, `check / price / answer / start / step / acts / act / change /
+drift`; change it only by adding) · `data.js` (switch, clock, UI words, HEADS, card pictures) · `engine.js` (save `f.bigidea`, who she is,
+purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
+
+- **How it's worked out.** A thing's `tags` × the verb's `sign` (+ what the verb and the way add) = what there's more / less of
+  (`effects`), louder where it hurts (`FEELS`: noise among homes). Each interest's `want` × that = for or against, how much, and the line
+  they say. The start = the way's `pull` + who she is + the two sides; every beat the fights push down, friends push up, a risk may
+  bite. ≤ 0 = it fell; all fights over = it stands. Same idea + world + beat = the same answer on every machine.
+- **Who notices** (`notice.js`, pure): `loud(run)` = size, more while it's fought over, less once people are used to it → `REACH[n]` says
+  what it reaches; `knows(run, world, { town, street })`, `person(run, world, at, k)` → what the k-th person says + does (`act`: stop / point /
+  photo / argue / look / pass — nothing plays the gestures yet), `topic(run)` → a picket line (its id travels between friends).
+- **One row for everybody** (`ideas.js › ONE ROW`): who she was that day, the beats it has lived, her answers, other players' yes / no by beat.
+  `replay(row)` works out the run; whether an answer WORKED is rolled there, never sent. `engine.js › rowOf(run)`; `ctx.bigidea.going()[i].row`.
+- **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
+  *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
+  push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.
+  *a verb* → `DO` (the kinds + places it takes, sign, adds) + `GROUP` + a headline in `HEADS`. *a place* → `WHERE` (a lot: `addWhere`).
+  *a person* → `INTERESTS` (want, fight, nature) + a face in `faces.js`. *a tag* → `TAGS`, and at least one interest must want or hate it.
+- **Money** (rule 5): nothing pays before it stands; a shop's till is a rate on HER coins (`TUNE.payback` 240 beats ≈ 60 h of play), each
+  further shop × 0.94; a tax fills the town's purse (`S.purse`), never hers; upkeep is a sink. The town's money can never reach her wallet here.
+- **Cost:** `tick` returns on its first line while she has nothing going; no meshes, no per-frame DOM.
+
+## What gets built (`features/works/`, roadmap 88 B, `ci/works`)
+
+Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch `tune.js › SWITCH` (ON; `?works=0`: the plot is coneypark's empty lot again, her save is untouched).
+* **A ride is six numbers and the clock**: `{ move, theme, size, speed, safety, seed }` (`ride.js › clean` makes any junk into one). `moves.js › make(R)` → `car(i, u, m)` / `parts[].at(j, u, m)`, pure functions of u = seconds into the ride; at u 0 and `dur` everything is where she gets on. `ride.js › at(r, now)` = the round: 12 s loading → the ride → 17 s spare; trip n jams when `h01(seed, n)` says so, and uses the spare time to hang there. Same numbers + same second = the same picture on every screen, 0 messages. The bumpers are played through once with + − × ÷ √ only, so every machine gets the same bumps; the coasters' timetable is energy, as `coneypark/track.js`.
+* **A new move** = one row in `moves.js` (stay inside x ± 14.6, z ± 14 round the ride's middle; `row: true` when cars stand one behind another: a closer face camera); **a new theme** = one row in `themes.js` (`car(k)`: floor y 0, bench top 0.62; `prop(k)`: about 3 m, on y 0). It works with all the others; run `worksrules` and look at `scripts/works-sheet.js`.
+* **Drawn as** decor's Kit: one merged mesh a material for what stands still, one for the front, an InstancedMesh a turning part, the cars, the riders: 7–12 draws, 14–40k triangles. `Bag.rising()` sorts the parts from the ground up, so `B.rise(k)` (a growing draw range) builds it bottom first, for nothing.
+* **The plot** (`plot.js`): one attraction (`ctx.coney.addAttraction`, id `works`, plot `extra`) that shows the row of her save: empty (coneypark's `lot.js`) → site (`site.js`) → ready → open; `index.js › rebuild` takes it down and up again when that changes. Riding = a foot script on coneypark's `kit.js` (clock id `works`, `hurry` when she's alone, seats 4084–4089, hands up 4090–4095).
+* **Money** (`books.js`, pure): `perBeat(r, { beats, painted, n, paid })`; `index.js › earn` runs on played time, never on Shabbos / Yom Tov. Coins come in at two places: the box, the scrap.
+* **With `features/bigidea`**: an idea `{ do: "build", what: coaster | spinner | slowride | wheel, where: "coney:extra", opts: { move, theme, size, speed, safety, permit } }` goes straight into `raise(idea, lot, { paid, mins })`. Mr. Fink's plans (`plot.js › plans`) are the way in until its screen opens at the lot.
+* **Party parity / golden rule 11**: friends see her sit in her seat; what stands on THEIR plot is their own (seeing hers: step 4 of the plan). Nothing in Dina's mode.
+

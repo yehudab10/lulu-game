@@ -28,6 +28,11 @@ module.exports = {
     t.check("the outbound Q stops at Kings Hwy", seen >= 0, seen);
     t.check("✋ RIDE THE Q → CONEY ISLAND at the station door", /CONEY ISLAND/.test(lab), lab);
     if (process.argv.includes("--shots")) await t.shot("kings");
+    // the law right behind her: the Q isn't a way out — she's told so, and stays on the street (the way home is the same rule)
+    const chase = on => g(on ? `(window.__ch = Object.getOwnPropertyDescriptor(ctx.foot, "chasing"), Object.defineProperty(ctx.foot, "chasing", { get: () => true, configurable: true }), true)` : `(Object.defineProperty(ctx.foot, "chasing", window.__ch), true)`);
+    const press = () => g(`(() => { const s = ctx.foot.debug.interactables(); if (s && s.ent && s.ent.act) s.ent.act(); return s ? s.label : ""; })()`);
+    await chase(true); const pc = await press(); await t.frames(10);
+    t.check("chased: no ride to Coney Island", /CONEY/.test(pc) && await g(`ctx.state === "footRun" && !ctx.coney.debug.Q.to`), pc); await chase(false);
     await g(`(() => { const c = ctx.coney.debug; c.find(); c.board("coney", "test"); return true; })()`);
     if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "she's in the train car", 60000)) return t.check("ride", false, await err());
     await t.frames(60);
@@ -42,6 +47,8 @@ module.exports = {
     await g(`(() => { const o = ctx.coney.origin, F = ctx.foot.debug.F; F.pos.set(o.x + 1, 0, o.z - 10); F.lulu.obj.position.copy(F.pos); return true; })()`); await t.frames(6);
     const l2 = await g(`(() => { const s = ctx.foot.debug.interactables(); return s ? s.label : ""; })()`);
     t.check("✋ RIDE THE Q HOME at the same doors", /HOME/.test(l2), l2);
+    await chase(true); const ph = await press(); await t.frames(10);
+    t.check("chased: no ride home either", /HOME/.test(ph) && await g(`ctx.state === "footRun" && !ctx.coney.debug.Q.to`), ph); await chase(false);
     await g(`(ctx.coney.debug.find(), ctx.coney.debug.board("home", "test2"), true)`);
     if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.ctx.coney.debug.CAR.rt.data.to === "home"`, "in the car home", 60000)) return;
     await t.frames(30);

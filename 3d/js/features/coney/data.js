@@ -19,6 +19,8 @@ export const RIDE = {
 };
 export const SAY = {
     moving: "We're moving! I'll get off when it stops. That's how trains work.",
+    /** (the law right behind her: the Q isn't a way out, either way) */
+    chased: "With THEM right behind me? They'd hold the doors. Lose them first, then the beach.",
     out: [
         { at: 0.06, who: "lulu", say: "To the LAST stop. I've always wondered what's past Kings Highway." },
         { at: 0.3, who: "rider", say: "You bring a sweater? You'll want a sweater." },
