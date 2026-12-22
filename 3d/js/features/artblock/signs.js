@@ -4,8 +4,8 @@ import { SIGNS } from "./data.js";
 const F = `Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
 export const COLS = 2, ROWS = 8;
 /** list: [{ name, sub }] → a CanvasTexture; cell i is cellOf(i). */
-export function signSheet(list, small = false) {
-    const k = small ? 0.5 : 1, W = 2048 * k, H = 1024 * k, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+export function signSheet(list, small = false, big = false) {
+    const k = small ? 0.5 : big ? 1 : 0.75, W = 2048 * k, H = 1024 * k, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"); g.scale(k, k);
     list.forEach((s, i) => { const x = (i % COLS) * 1024, y = Math.floor(i / COLS) * 128; g.save(); g.translate(x, y + 9); g.beginPath(); g.rect(0, 0, 1024, 110); g.clip(); board(g, 1024, 110, s, SIGNS[i % SIGNS.length], i); g.restore(); });
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = small ? 1 : 2;

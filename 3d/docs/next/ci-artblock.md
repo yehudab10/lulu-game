@@ -33,6 +33,16 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 ---
 
+# HAND-OVER (2026-12-22): built, landed, OFF. It waits for the owner
+**Waiting for two answers:** which Lulu (`3d/docs/qa/artblock-lulu.jpg`; today's is the default), and whether NEW runs as well as TODAY on his own phone (`lulu.boats/3d/?artblock=1`, the panel's fps). Nobody switches it on (`SWITCH.on`) without his word.
+**When he says yes:** the roll-out table below, step 1 first; colliders before steps 2–5; `features/town`'s own sheet packed (16 MB back for everybody) before step 2. Going live also means moving `3d/trial/artblock/` where the app's bundle takes it.
+**When he says no to something:** looks = `3d/blender/artblock/paint*.py`, `store.py`, `street.py`, `people.py`; colours + shop rooms = `data.js`; clouds, the line, Lulu = `clouds.js`, `crowd.js › WAITS`, `lulu.js`.
+**Building the files again:** `python3 3d/blender/assets_artblock.py --only people` (or `pics,atlas,kit,people,moves`; needs `pip install bpy`). A new entry in `people.py › PARTS` needs `people,moves` BOTH (the list of parts travels in `moves.bin`; forget it and the part never shows). `moves` needs the CC0 clips again: `CREDITS.md`, `ARTBLOCK_CLIPS`, `ARTBLOCK_SKEL`.
+**Looking + measuring** (`NODE_PATH=/opt/node-tools/node_modules`): `scripts/artblock/` `before.js` (fixed cameras), `line.js`, `lulu.js` (`ONLY=hers|new`), `stage.js` (moves), `speed.js`, `memory.js`, `leak.js`, `play.js`. One at a time for `speed.js`: anything else running spoils it.
+**Traps:** weights must sum to 255 · a feature's "talking" is lips only unless it is to HER · 26 bodies, 7 kept (`KEEP`) · a hook that throws in `crowd.js` takes Lulu and the clouds down with it · pictures with 16 extra walkers are a packed street, not a normal one.
+
+---
+
 # What was built (2026-12-22) — OFF for players, `lulu.boats/3d/?artblock=1`
 
 The block: Avenue J from Coney Island Ave to E 15th St, both sides, 11 storefronts + the pizza shop.
@@ -75,6 +85,7 @@ Software drawing, 844 × 390: only the ratio means anything, and pairs scatter b
 | HIGH | across | 186 → 163 | 234k → 211k | **a wash**: × 1.01 (0.83–1.23) |
 | HIGH | wide | 179 → 173 | 240k → 214k | × 0.95 (0.83–1.05) |
 
+(At the spot where the test counts, with few people about, the draws are level with today: 0 and + 1 in two runs of 9 pairs.)
 (The third round, with the painted clouds, the calmer line and Lulu's parts in: the clouds alone save ~17k triangles where they're all in view. The night camera and the empty street below are from the round before, without them.) Lulu's new body was not timed on its own: she is one more person in the people's one draw, and today's Lulu still draws her shadow.
 
 | level | camera | draws | triangles | time |
@@ -88,11 +99,25 @@ LOW street 66 → 64 draws, 90k → 106k triangles, × 0.81 · LOW across 91 →
 
 | | LOW | MEDIUM |
 |---|---|---|
-| textures | 32.3 → 35.9 MB | 55.1 → 64.6 MB |
-| vertex buffers | 11.2 → 16.0 MB | 19.3 → 24.5 MB |
-| download, once, only with the switch | ~1.4 MB | ~1.6 MB |
+| textures | 32.5 → 35.0 MB (+ 2.5; was + 4.0) | 55.1 → 63.6 MB (+ 8.5; was + 10.0 with the clouds) |
+| vertex buffers | 11.5 → 15.8 MB | 19.3 → 24.4 MB |
+| download, once, only with the switch | ~1.5 MB | ~1.7 MB |
 
-The added memory is because the town's own atlas + models stay loaded for the rest of Midwood; a town done wholly this way would drop them. Without the packing on the device it was + 37 MB on MEDIUM.
+Cut since: the shop signs at 3/4 size (full on HIGH), the clouds' picture packed, the people's picture at half size on LOW. What's left on MEDIUM: the atlas 5.3, the signs 1.5, the people 1.3, clouds 0.2. The atlas is the block's look (bricks, shop rooms); at half size the shop rooms blur, so it stays.
+
+### What the whole of Midwood would hold at once (MEDIUM, worked out from the above, not measured)
+| | today | all of Midwood this way |
+|---|---|---|
+| the town's own picture sheet (`town/kit.js › Atlas`, 2048 × 2048, a canvas, NOT packed) | 21.3 MB | packed the same way: 5.3 |
+| this atlas, people, clouds (shared by every street, they don't add up) | – | 6.8 |
+| a second sheet of shop rooms + houses' surfaces | – | 5.3 |
+| shop signs: only the two or three blocks near her | – | 1.5 each: 3–4.5 |
+| everything else that's there today | ~34 | ~34 |
+| **textures** | **55 MB** | **~55–56 MB: level with today** |
+| **vertices** | 19 MB | ~25–30 MB: ~2 MB a block for the near ones, the far version alone for the rest |
+
+**It is level only if the town's sheet is packed too.** Without that it is ~71 MB. `squeeze.js` takes a canvas as it is, and that change alone would save 16 MB for EVERY player today, new look or not, in every town. It is `features/town`'s file, so it is its owner's to do (not tried: its sheet's flip + who writes to it later must be checked).
+
 **Load:** the block arrives by itself in the background (files + packing 4–6 s here with two runs on one machine, then a ~2 s build at ≤ 3 ms a frame); she sees TODAY until it is ready. HIGH's memory, a night's or a rainy frame's time, and battery were not measured.
 
 ## What rolling it out would cost (estimates, from what this block took)
@@ -120,6 +145,9 @@ Reading order: the biggest change she sees for the least new art and download co
 **The app** gets the same files, so its bundle grows by the same 4–5 MB (less today's models as they retire).
 **The gate before step 1:** the owner's own phone. All timing here is software drawing. If his phone's fps reading is lower on NEW, stop there and find out why first.
 **Not in the table:** rooms you walk into (nothing here proves one), Israel's towns, the highway.
+
+**Colliders, before any step 2–5 goes live:** today a tree stands on the block with NO collider (the rule was "colliders stay exactly as they are"): she walks through a trunk. Each new street thing gets what today's equal has: tree trunk, lamp, hydrant, mailbox, bench, basket, crates = a post / box in `T.colliders` of the same `kind` and size as the town's own; never narrower pavement than today (a stroller must pass: `works`, crowd paths and doors are checked against it); the town's own hydrants and lamps keep theirs and only change looks. One test: everything taller than 0.4 m on a pavement has a collider, and no door spot is blocked.
+**A child is a child:** the new child's body is given by the model's NAME, the same rule `features/ruckus` uses for who can never be hit (it was by height). Tested both ways on the street's crowd and on ten person models. A new child model must have `kid`, `child` or `baby` in its name.
 
 **What is ready to reuse:** the atlas + painter (`paint*.py`), occlusion / lamp glow (`kit.py`), storefront pieces (`store.py`), street things (`street.py`), body + clothes (`people.py`, `people.js`), moves (`moves.py`, `moves.js`), taking a town's pieces off from outside (`cut.js`), packing on the device (`squeeze.js`), clouds (`clouds.js`: works anywhere, knows nothing of the block), Lulu (`lulu.js`: the same).
 
