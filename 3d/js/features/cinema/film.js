@@ -16,6 +16,8 @@ import { Track } from "../broadway/stage.js";
 import { Bag, painted, glowTex, words, brush, SERIF, FONT } from "../broadway/kit.js";
 import { dress } from "../broadway/wardrobe.js";
 import { pose, apply } from "../broadway/dance.js";
+import { wear } from "../broadway/onstage.js";
+import { PARTS, nameCard } from "./films/parts.js";
 
 const cl = v => Math.max(0, Math.min(1, v)), ease = u => { u = cl(u); return u * u * (3 - 2 * u); };
 export class Reel {
@@ -58,17 +60,29 @@ const r01 = (i, k) => { const x = Math.sin(i * 91.7 + k * 47.3) * 43758.5453; re
 /** One print of a film: the sets, the people, the camera. set(t, dt) puts everything where second t has it. */
 export class Film {
     constructor(F) {
-        this.F = F; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1.85, 0.1, 260); this.mine = []; const own = (...x) => { this.mine.push(...x); return x[0]; };
+        this.F = this.F0 = F; this.hers = []; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1.85, 0.1, 260); this.mine = []; const own = (...x) => { this.mine.push(...x); return x[0]; };
         const K = this.K = { own, Bag, words, brush, THREE, SERIF, FONT, painted: (w, h, d, o) => painted(own, w, h, d, o), glow: () => this.gt || (this.gt = glowTex(own)), mat: o => own(new THREE.MeshStandardMaterial(o)), basic: o => own(new THREE.MeshBasicMaterial(o)) };
         this.hemi = new THREE.HemisphereLight("#fff", "#777", 1.6); this.key = new THREE.DirectionalLight("#fff", 2.2); this.rim = new THREE.DirectionalLight("#fff", 0.8); this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target); this.scene.background = new THREE.Color("#000"); this.fog = new THREE.Fog("#000", 20, 90);
         this.S = {}; this.P = {}; this.A = {};
         for (const id in F.places) { const g = new THREE.Group(); g.name = id; g.add(F.places[id].build(K)); g.visible = false; this.scene.add(g); this.S[id] = g; }
         for (const id in F.props) { const p = F.props[id], w = new THREE.Group(), o = p.build(K); w.add(o); this.scene.add(w); this.P[id] = { w, o, p }; }
         for (const id in F.cast) { const c = F.cast[id], p = spawnPerson(c.model || "npcMan", { colors: c.colors || null, scale: c.scale || 1, outfit: false, plain: true }); p.idleOn = false; dress(K, p, c.wear || []); this.scene.add(p.obj); this.A[id] = { p, c, ry: 0, x: 0, z: 0, w: 0, set: "" }; }
-        const n = Object.keys(this.A).length; this.blob = new THREE.InstancedMesh(own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), own(new THREE.MeshBasicMaterial({ map: K.glow(), color: "#000", transparent: true, opacity: 0.5, depthWrite: false })), Math.max(1, n)); this.blob.frustumCulled = false; this.scene.add(this.blob);
+        const n = Object.keys(this.A).length; this.blob = new THREE.InstancedMesh(own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), own(new THREE.MeshBasicMaterial({ map: K.glow(), color: "#000", transparent: true, opacity: 0.5, depthWrite: false })), n + 3); this.blob.frustumCulled = false; this.scene.add(this.blob);
         this.fx = new Fx(this); this.t = -1e9; this.line = null; this.mood = { laugh: 0, clap: 0, gasp: 0 }; this.on = null; this.grade = null; this.black = 1; this.card = null; this.cardK = 0; this.focus = 0; this.place = null;
     }
-    dispose() { this.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); for (const d of this.mine) if (d && d.dispose) d.dispose(); this.mine.length = 0; this.fx = null; }
+    /** Who else is in this print: [{ rung (1 … 3), name, make() → a person }], the first one in the best place. The film's own seconds stay as they are. */
+    recast(list) {
+        for (const h of this.hers) { h.off(); h.a.p.obj.removeFromParent(); delete this.A[h.id]; } this.hers = []; const F0 = this.F0, F = this.F = Object.assign(Object.create(Object.getPrototypeOf(F0)), F0), P = PARTS[F0.id]; this.sh = null; if (!P || !list.length) return;
+        F.cast = Object.assign({}, F0.cast); for (const k of ["shots", "says", "acts", "auds", "cards"]) F[k] = F0[k].slice();
+        list.slice(0, 3).forEach((w, i) => {
+            const id = "her" + i, c = { id, name: w.name, ink: i ? "#9BE7FF" : "#FF8AC4", voice: { f: 300 + i * 25, size: 1.15 }, track: new Track({ x: 0, y: 0, z: 0, h: 0, set: "", sit: 0 }) }, p = w.make(), dx = i * 0.75 * (i % 2 ? -1 : 1); for (const [t, d, v] of P.keys) c.track.key(t, d, "x" in v ? Object.assign({}, v, { x: v.x + dx, z: v.z + i * 0.35 }) : v); p.idleOn = false; F.cast[id] = c; this.scene.add(p.obj); this.A[id] = { p, c, ry: 0, x: 0, z: 0, w: 0, set: "", hid: true }; this.hers.push({ id, a: this.A[id], off: wear(p, P.wear) });
+            // (one of them has the lines; the others are in it too)
+            const top = i ? 1 : w.rung; for (let r = 1; r <= top; r++) { const q = P[r]; for (const [t, g] of q.acts || []) F.acts.push({ t, who: id, name: g, d: 0 }); if (i) continue; for (const [t, s, d] of q.says || []) { F.says.push({ t, d, who: id, text: s }); F.auds.push({ t: t + d - 0.25, kind: "laugh", d: 1.3, k: 0.9 }); } for (const [t, d, s] of q.cuts || []) this.cut(t, d, Object.assign({ k: "cu", who: id, side: 0.3, dist: 1.3, up: 0.02, push: 0.12, fov: 32 }, s), r === top ? nameCard(w.name, P.as[top], top > 2) : null); }
+        }); for (const k of ["shots", "says", "acts", "auds", "cards"]) F[k].sort((a, b) => a.t - b.t);
+    }
+    /** Shot s for d seconds from t, then whatever was on goes on (its own movement as if nothing had happened). */
+    cut(t, d, s, name) { const L = this.F.shots.sort((a, b) => a.t - b.t), e = t + d, on = last(L, e), set = last(L, t).set; this.F.shots = L.filter(q => q.t < t || q.t >= e); if (on && on.t < e) this.F.shots.push(Object.assign({}, on, { t: e, from: on.from != null ? on.from : on.t })); this.F.shots.push(Object.assign({ t, set }, s)); if (name) this.F.cards.push({ t: t + 0.1, d: d - 0.1, draw: name, over: true, inK: 0.15 }); }
+    dispose() { this.recast([]); this.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); for (const d of this.mine) if (d && d.dispose) d.dispose(); this.mine.length = 0; this.fx = null; }
     head(who, out) { const a = this.A[who]; if (!a) { const p = this.P[who]; return p ? out.copy(p.w.position).setY(p.w.position.y + (p.o.userData.head || 0.6)) : out.set(0, 1.5, 0); } return out.set(a.p.obj.position.x, a.p.obj.position.y + (1.56 - 0.34 * (a.sit || 0)) * (a.c.scale || 1), a.p.obj.position.z); }
     set(t, dt) {
         const F = this.F, t0 = this.t, jump = !(t >= t0 && t - t0 < 1); this.t = t; if (jump) dt = 0;
@@ -98,8 +112,8 @@ export class Film {
     }
     whereIs(who, t, out) { const q = this.F.cast[who] || this.F.props[who]; if (!q) return out.set(0, 0, 0); const v = q.track.at(t, _b); return out.set(v.x, v.y, v.z); }
     camera(t, s, cut) {
-        const F = this.F, i = F.shots.indexOf(s), end = i + 1 < F.shots.length ? F.shots[i + 1].t : F.len, u = cl((t - s.t) / Math.max(0.4, end - s.t)), C = this.cam; let fov = s.fov || 40;
-        if (s.k === "wide") { _e.set(...s.eye); _l.set(...s.at); const q = s.d ? ease((t - s.t) / s.d) : ease(u); if (s.to) _e.lerp(_d.set(...s.to), q); if (s.atTo) _l.lerp(_d.set(...s.atTo), q); if (s.fov2) fov += (s.fov2 - fov) * q; }
+        const F = this.F, i = F.shots.indexOf(s), end = i + 1 < F.shots.length ? F.shots[i + 1].t : F.len, s0 = s.from != null ? s.from : s.t, u = cl((t - s0) / Math.max(0.4, end - s0)), C = this.cam; let fov = s.fov || 40;
+        if (s.k === "wide") { _e.set(...s.eye); _l.set(...s.at); const q = s.d ? ease((t - s0) / s.d) : ease(u); if (s.to) _e.lerp(_d.set(...s.to), q); if (s.atTo) _l.lerp(_d.set(...s.atTo), q); if (s.fov2) fov += (s.fov2 - fov) * q; }
         else if (s.k === "cu") { this.head(s.who, _h1); const a = this.A[s.who], ry = (a ? a.ry : s.ry || 0) + s.side, D = (s.dist * (a ? a.c.scale || 1 : 1)) * (1 - s.push * u); _e.set(_h1.x + Math.sin(ry) * D, _h1.y + s.up * D * 3 + (s.high || 0), _h1.z + Math.cos(ry) * D); _l.copy(_h1); _l.y -= 0.05 * D; }
         else if (s.k === "two" || s.k === "over") { this.head(s.who, _h1); this.head(s.b, _h2); _d.subVectors(_h2, _h1).setY(0); const n = Math.max(0.3, _d.length()); _d.divideScalar(n);
             // (two people: from the side their faces are on)

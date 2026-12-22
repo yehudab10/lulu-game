@@ -85,12 +85,19 @@ Look at a film: `CN_SHEET="meir:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook no
 - Zelig is upstairs for the first seconds and during a jam: then nobody watches the door. That is the crooked way in, with the balcony; his flashlight is what can go wrong. A bill of 15 coins, no police.
 - Nobody dies, nobody is hurt; the boy in the first film lives under the stairs because it's rent-controlled.
 
-## Left, in the plan's order
-1. **A job:** a shift at the counter / the projector (`careers` / `earn`, tapering, WITH a sim against an honest hour, about 951 coins).
-2. **The way up:** an extra in the next film (`film.js › actor` can take her own person), a line, a poster with her on it; `ctx.broadway.fame` is the shared number.
-3. **Afterwards:** people outside talk about the film (`react`; the event `cinema:seen {film}` is there), the ticket stub in the scrapbook (stats `moviesSeen`, `movieTickets` are counted), a poster on her wall.
-4. **Her money fixes it:** the marquee's missing letter, a plaque, regulars who complain. An ad before the film from a company in the game, a trailer for the Schmaltz.
-5. A second house by the water (a data row). (**Friends: done** 2026-12-22, `friends.js`: popcorn hand to hand, a laugh that spreads.)
+## Decided since (2026-12-22, second session)
+- **Getzel shoots in the Dent's basement**: the owner's "extra → line → poster" is three small games, a minute each, and nobody is sent home: after the third take "it's art" (less fame).
+- **The film never gets longer because she's in it:** her seconds are cut in where nobody speaks. So it stays the same showing for everybody.
+- **Fame comes at the premiere** (when she sits there and sees it), not at the shoot: once a part. No coins at all for being in a film.
+- **A friend's part** is seen by whoever is in the house with them; a stranger outside knows nothing about it (nothing is sent).
+- **The two people outside share one bubble** (what one says and what the other says to that): the street's budget for bubbles is one at a time, 8 s apart.
+- **The job is small:** 24 coins for a perfect minute, six a day at that, then × 0.8 each. Coins and the letter go through what was there (careers' payroll, `rt.pay`).
+- **The letter and the plaque are on her own screen**; other players see the old sign. (A shared sign would need the relay.)
+- **After the letter she never pays for a ticket**, whether it hangs there or not: the money's gone either way.
+
+## Left (nobody asked for it yet)
+1. An ad before the film from a company in the game, a trailer for the Schmaltz.
+2. A second house by the water (a data row).
 
 ## Not checked
-A real phone: how it SOUNDS (tests are silent), how warm it gets. (Two players side by side: test `cinemafriends`, the same frame. The balcony's light: test `cinemabalcony`.)
+A real phone: how it SOUNDS (tests are silent), how warm it gets; the feel of the three shoots and the counter under a thumb (tests play them by themselves). A friend seen working behind the counter or gone to the basement (the bits are there, no test). (Two players side by side: test `cinemafriends`, the same frame. The balcony's light: test `cinemabalcony`.)

@@ -507,6 +507,14 @@ const IN = {
             });
             picture(k, tex, 1.3, 0.6, 0.8, 1.62, "#2B2B33", 0.05);
         },
+        dent_poster(k) {          // (🎬 features/cinema/after.js: hers if she's on one, else the picture she's seen the most)
+            const C = ctx.cinema, im = C && C.picture ? C.picture() : null;
+            const tex = paintTex("art:dent_poster:" + (im ? C.pictureNo() : 0), 384, 560, (g, W, H) => {
+                if (im) return g.drawImage(im, 0, 0, W, H);
+                g.fillStyle = "#3E1F5E"; g.fillRect(0, 0, W, H); text(g, "THE DENT", W / 2, H * 0.16, 56, "#FFE082", 900); g.fillStyle = "#F3E2B4"; g.beginPath(); g.arc(W / 2, H * 0.52, W * 0.32, 0, 7); g.fill(); text(g, "SINCE 1937", W / 2, H * 0.9, 34, "#FFF8E1", 800);
+            });
+            picture(k, tex, 0.62, 0.9, 0.8, 1.62, "#96202E", 0.03);
+        },
         tsq_caricature(k) {       // (Zelig's drawing of her: features/timessq/stands.js; somebody else's wall = his sign)
             const TQ = ctx.timessq, im = TQ && TQ.caricature ? TQ.caricature() : null, tex = paintTex("art:tsq_caricature:" + (im ? TQ.caricatureNo() : 0), 360, 480, (g, W, H) => { if (im) return g.drawImage(im, 0, 0, W, H); g.fillStyle = "#FAF3E2"; g.fillRect(0, 0, W, H); text(g, "PORTRAITS", W / 2, 180, 50, "#2B1B2E", 900); text(g, "by Zelig", W / 2, 245, 40, "#C62828", 800); });
             picture(k, tex, 0.66, 0.88, 0.8, 1.62, "#4E342E", 0.05);

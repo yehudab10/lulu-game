@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "dent-star", date: "2026-12-22", kind: "small", emoji: "🎥", title: "They need you in the picture",
+        text: "The Dent's films are shot in its basement. Walk through one, say a line, end up on the poster. Or sell the popcorn. He needs a hand." },
     { id: "dent-popcorn", date: "2026-12-22", kind: "small", emoji: "🍿", title: "Pass the popcorn",
         text: "Sit next to a friend at the Dent and hold out the tub. And if you both start laughing at the same time… good luck stopping." },
     { id: "the-dent", date: "2026-12-22", kind: "small", emoji: "🎬", title: "The Dent is open",
