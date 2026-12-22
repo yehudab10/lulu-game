@@ -330,6 +330,8 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
 ## Graphics & performance (`js/core/quality.js`, `gfx.js`, `post.js`, `js/lod.js`)
 
 **A painted sheet nobody draws on again is packed: `packSheet(material, ctx.renderer)`** (`js/core/packtex.js`, `ci/smooth`): a worker turns the canvas into ASTC / BPTC, a quarter of the memory, letters as sharp; the canvas shows until then and stays on a device without the formats. Every canvas texture of 1024 × 1024 or more goes through it (test `smooth`). `?packtex=0` = plain.
+
+**A model of many plain-painted parts is one draw: `oneDraw(root)`** (`js/core/onedraw.js`, `ci/smooth`): the real parts stay in the scene and are read every frame (place, colour, roughness, metalness, glow, visible), so go on moving / painting / hiding them; they are only left out of the camera's pass. A part with a picture, glass, or a shader of its own is drawn by itself. Traffic, `spawnPerson` and her car have it; give it to a new hand-built prop of more than a few parts. For instanced props nobody recolours: `instanced(tpl, n, [], null, { one: true })`. `?onedraw=0` = part by part. Look at who draws: `node scripts/smooth/draws.js midwood low`.
 * **Tiers** — ⚙️ Settings → 🖼️ Graphics cycles AUTO / HIGH / MEDIUM / LOW (`save3d.settings.quality`); `ctx.gfx`
   = `{ setting, tier, T, pixelRatio, info() }`. Read `ctx.gfx.tier` (or atmos' `quality()`), never the raw setting.
   LOW: no shadow map (blob contact shadows instead), 65 % draw distance + the fog pulled in to match, LOD from 40 m,

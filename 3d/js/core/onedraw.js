@@ -39,6 +39,13 @@ function keyOf(m) {
     if (own(m, "onBeforeRender") || own(m, "onAfterRender") || m.renderOrder || m.layers.mask !== 1) return null;
     return a.side + (a.flatShading ? "f" : "") + (m.receiveShadow ? "r" : "") + (a.envMap ? "e" + a.envMap.uuid + a.envMapIntensity : "") + (m.isSkinnedMesh ? "s" + m.skeleton.uuid + m.parent.uuid : "");
 }
+/** Still what it was when it joined? (every part, every frame: no strings, nothing made) */
+function same(b, m, k) {
+    const a = m.material; if (m.geometry !== b.geos[k] || m.layers.mask !== 1) return false;
+    if (a !== b.mats[k]) { if (keyOf(m) !== b.key) return false; b.mats[k] = a; }
+    return !a.transparent && a.opacity === 1 && a.visible && !a.map && !a.emissiveMap && !a.normalMap && !a.alphaTest && !a.vertexColors && !a.wireframe && a.depthTest && a.depthWrite && a.colorWrite && !a.polygonOffset
+        && a.envMap === b.env && (!b.env || a.envMapIntensity === b.envI) && a.side === b.side && a.flatShading === b.flat && m.receiveShadow === b.rs && a.onBeforeCompile === b.plain;
+}
 const seen = (m, root) => { for (let p = m; p; p = p.parent) { if (!p.visible) return false; if (p === root) return true; } return false; };
 
 const put = (s, a, b) => { if (!s.includes(a)) console.warn("[onedraw] shader: no", a); return s.replace(a, b); };
@@ -90,7 +97,8 @@ const WARM = new Set();          // the looks whose shader has been made ready
 /** One mesh for the parts of one key. */
 class Batch {
     constructor(root, key, parts) {
-        this.key = key; this.parts = parts; this.geos = parts.map(p => p.geometry); const skin = this.skin = !!parts[0].isSkinnedMesh;
+        this.key = key; this.parts = parts; this.geos = parts.map(p => p.geometry); this.mats = parts.map(p => p.material);
+        const a = this.mats[0]; Object.assign(this, { env: a.envMap, envI: a.envMapIntensity, side: a.side, flat: a.flatShading, rs: parts[0].receiveShadow, plain: a.onBeforeCompile }); const skin = this.skin = !!parts[0].isSkinnedMesh;
         this.G = mergedOf(this.geos, skin); const geo = this.G.geo;
         this.data = new Float32Array(PX * 4 * parts.length);
         this.table = new THREE.DataTexture(this.data, PX, parts.length, THREE.RGBAFormat, THREE.FloatType);
@@ -105,7 +113,7 @@ class Batch {
     /** Which parts it draws this frame; → how many. */
     choose(root) {
         let n = 0;
-        this.parts.forEach((p, k) => { const on = p.geometry === this.geos[k] && keyOf(p) === this.key && seen(p, root); this.live[k] = on ? 1 : 0; if (on) n++; });
+        this.parts.forEach((p, k) => { const on = same(this, p, k) && seen(p, root); this.live[k] = on ? 1 : 0; if (on) n++; });
         return n;
     }
     fill(root) {
@@ -113,9 +121,11 @@ class Batch {
         if (this.skin) { this.mesh.bindMatrix.copy(base.bindMatrix); this.mesh.bindMatrixInverse.copy(base.bindMatrixInverse); }          // (one skeleton moves them all)
         this.parts.forEach((p, k) => {
             const o = k * PX * 4; if (!this.live[k]) { D.fill(0, o, o + 12); return; }          // (all its corners in one point: nothing is drawn)
-            const e = _m.multiplyMatrices(_i, p.matrixWorld).elements, a = p.material;
+            const a = p.material, bf = k && this.live[k - 1] && this.parts[k - 1]; let e;
+            if (bf && bf.parent === p.parent && bf.matrixWorld.equals(p.matrixWorld)) D.copyWithin(o, o - PX * 4, o - PX * 4 + 24);          // (its neighbour stands in the same place: a wheel's four parts)
+            else { e = _m.multiplyMatrices(_i, p.matrixWorld).elements;
             for (let r = 0; r < 3; r++) { D[o + r * 4] = e[r]; D[o + r * 4 + 1] = e[4 + r]; D[o + r * 4 + 2] = e[8 + r]; D[o + r * 4 + 3] = e[12 + r]; }
-            const q = _n.getNormalMatrix(_m).elements; for (let r = 0; r < 3; r++) { D[o + 12 + r * 4] = q[r]; D[o + 13 + r * 4] = q[3 + r]; D[o + 14 + r * 4] = q[6 + r]; }
+            const q = _n.getNormalMatrix(_m).elements; for (let r = 0; r < 3; r++) { D[o + 12 + r * 4] = q[r]; D[o + 13 + r * 4] = q[3 + r]; D[o + 14 + r * 4] = q[6 + r]; } }
             D[o + 24] = a.color.r; D[o + 25] = a.color.g; D[o + 26] = a.color.b; D[o + 27] = a.roughness;
             _c.copy(a.emissive).multiplyScalar(a.emissiveIntensity); D[o + 28] = _c.r; D[o + 29] = _c.g; D[o + 30] = _c.b; D[o + 31] = a.metalness;
         });
@@ -141,7 +151,7 @@ class OneDraw {
     drop() { for (const b of this.batches) b.dispose(); this.batches = []; this.sig = ""; }
     prepare(scene) {
         const r = this.ref.deref(); if (!r) return void this.dispose(); let top = r; while (top.parent) top = top.parent;
-        if (top !== scene) { if (this.batches.length && top.type !== "Scene" && ++this.away > 90) this.drop(); return; }          // (out of the world: its memory goes too)
+        if (top !== scene) { if (this.batches.length && ++this.away > 90) { this.drop(); this.t = 0; } return; }          // (out of the world, or in a room she has left: its memory goes too)
         this.away = 0; if (!shownIn(r)) return;
         r.updateWorldMatrix(true, false);
         if (this.t-- <= 0) { this.t = EVERY; r.updateWorldMatrix(true, true); this.look(r); }
