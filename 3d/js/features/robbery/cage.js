@@ -14,7 +14,7 @@ import { saveSoon, wallet } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { CAGE, SWITCH, LINES } from "./data.js";
 import * as R from "./rules.js";
-import { S, RB, live, free, pick, fill, record, riskNow, rollWrong, copOutside, hourNow, seize, log } from "./index.js";
+import { S, RB, ENTRIES, live, free, pick, fill, record, riskNow, rollWrong, copOutside, hourNow, seize, log } from "./index.js";
 import { kidsHere } from "./till.js";
 
 const KEY = "cage@jfk";
@@ -51,8 +51,9 @@ const frame = (rt, secs = 6) => { const k = rt.byId.cage; if (k) rt.useShot = { 
 export async function menu(rt) {
     const k = rt.byId.cage, kp = k ? k.p : null;
     frame(rt, 3);
-    const i = RB.force.menu != null ? RB.force.menu : await rt.choose("🎰 The cage", "", CAGE.opts, { person: kp });
-    if (rt.disposed || i < 0 || i === 4) return "";
+    const more = ENTRIES.cage.filter(e => e.label());
+    const i = RB.force.menu != null ? RB.force.menu : await rt.choose("🎰 The cage", "", [...CAGE.opts.slice(0, 4), ...more.map(e => e.label()), CAGE.opts[4]], { person: kp });
+    if (rt.disposed || i < 0 || i === 4 + more.length) return "";
     if (i === 0) {
         const n = cageHere();
         rt.bubble(pick(n >= CAGE.fat[0] ? CAGE.fatL : CAGE.thinL), rt.lulu.obj, 3.2);
@@ -62,6 +63,7 @@ export async function menu(rt) {
         return "case";
     }
     if (kidsHere(rt)) { rt.bubble(pick(LINES.notKid), rt.lulu.obj, 2.6); return "kid"; }
+    if (i > 3) return viaEntry(rt, more[i - 4]);
     const way = ["sneak", "talk", "inside"][i - 1];
     if (way === "inside" && !member()) { rt.bubble(pick(CAGE.noFeivel), rt.lulu.obj, 2.8); return "nofeivel"; }
     RB.job = { place: "cage", way: "cage", t: Date.now() };
@@ -98,6 +100,37 @@ export async function menu(rt) {
     } finally { RB.job = null; }
 }
 
+/** 🚪 In another feature's way (index.js › ENTRIES): its act, then this job's own roll, record and cops. */
+export async function viaEntry(rt, E) {
+    const n = cageHere();
+    RB.job = { place: "cage", way: "cage", via: E.id, t: Date.now() };
+    frame(rt, 12);
+    try {
+        const A = await E.approach(rt, { n, fat: n >= CAGE.fat[0] });
+        if (!A || rt.disposed) return "";
+        const p = riskNow(A.base + Math.max(0, alert() - R.alertNow(S.places[KEY])), KEY), wrong = rollWrong(p);
+        log("cageTry", { way: E.id, n, p: Math.round(p * 100) / 100, wrong });
+        S.cageDay = dnNow(); saveSoon();
+        if (wrong) {
+            rumble(0.6, 0.8, 300, true);
+            record({ place: KEY, way: "cage", take: 0, till: true, seen: true, charge: CAGE.charge, witnesses: ["cage"] });
+            const more = (await A.wrong()) || [];
+            if (more.length && ctx.law && ctx.law.addWanted) try { ctx.law.addWanted(more); } catch (e) { /* */ }
+            copOutside([CAGE.charge, ...more], { fast: true });
+            if (!rt.disposed) { rt.bubble(pick(CAGE.walked), rt.lulu.obj, 3); await rt.wait(1.8); }
+            if (!rt.disposed) rt.leave();
+            return "security";
+        }
+        const whole = Math.round(n * (A.share || 1)), take = Math.round(whole * (1 - (A.cut || 0)));
+        const eye = RB.force.eye != null ? !!RB.force.eye : Math.random() < A.eye;
+        const got = record({ place: KEY, way: "cage", take, till: true, seen: eye, charge: CAGE.charge, witnesses: eye ? ["cage"] : [] });
+        H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+        await A.right(got, whole - take);
+        if (eye && !rt.disposed) rt.bubble(pick(CAGE.eyeL), rt.lulu.obj, 2.8);
+        return eye ? "ok-seen" : "ok";
+    } finally { RB.job = null; }
+}
+
 /** 🎰 the hot purse into chips and out again (the house edge) — or the eye in the sky calls it in (seized + a warrant). */
 export async function chips(rt) {
     const k = rt.byId.cage, kp = k ? k.p : null, n = S.hot | 0;
@@ -121,4 +154,10 @@ export async function chips(rt) {
 }
 
 export const cageDebug = { menu, chips, cageHere, KEY, DOOR, WIN };
-on("boot", () => { if (ctx.rob && ctx.rob.debug) ctx.rob.debug.cage = cageDebug; });
+on("boot", () => {
+    if (!ctx.rob) return;
+    ctx.rob.debug.cage = cageDebug;
+    /** The day number now, and in how many days the next count night is (0 = tonight, still to come or on now). */
+    ctx.rob.today = dnNow;
+    ctx.rob.countIn = () => { const d = dnNow(); for (let k = 0; k < 15; k++) if (R.countNight(d + k) && S.cageDay !== d + k) return k; return null; };
+});

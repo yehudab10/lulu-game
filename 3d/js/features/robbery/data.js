@@ -15,7 +15,7 @@ export const BAR = {
     arrest: 0.05,                   // the arrest, the cell, the town court's scene: ~3 minutes of her play
     camp: 0.7,                      // a federal charge: the marshals' bus + a played sentence at the camp (features/fedprison)
     big: ["envelope", "atm", "truck", "cage"],      // the BIG jobs: a seen one is on every cop's dash (HOT.ride) — 2–4 honest hours clean (the ATM ~1)
-    federal: ["ARMORED CAR", "CASINO CAGE", "INSURANCE FRAUD", "MONEY LAUNDERING"],      // robbery's charges on fedprison's FEDERAL list
+    federal: ["ARMORED CAR", "CASINO CAGE", "INSURANCE FRAUD", "CARPET INSPECTOR", "MONEY LAUNDERING"],      // robbery's charges on fedprison's FEDERAL list
 };
 
 export const ID = "robbery";
@@ -572,6 +572,13 @@ export const COURT = [
         arg: "my client believes the house had won enough for one night, your honor, and acted out of a sense of balance.",
         prosecutor: ["The defendant robbed a casino. On count night. The one night they count.", "Exhibit A: the eye in the sky. Exhibit B: her, waving at it."],
         judge: ["A casino. The court has never been to a casino. The court would like to keep it that way. Proceed."] },
+    // (fedprison's 🧶 carpet job: the charge on top when the forged badge is found)
+    { key: "IMPERSONATING A CARPET INSPECTOR (FORGED BADGE)", weight: 3, fine: 500,
+        cop: ["There is no such thing as a federal carpet inspector, your honor. We checked. Twice. We wanted there to be.", "The badge has an eagle on it. The eagle is holding a tape measure."],
+        lulu: ["Somebody SHOULD be inspecting that carpet!", "Have you SEEN that carpet?!"],
+        arg: "my client saw a carpet in need, your honor, and stepped forward where others merely stepped.",
+        prosecutor: ["Exhibit A: a badge. Exhibit B: a bite out of the badge.", "The defendant told security the pile was too high. It was. That is not a defense."],
+        judge: ["The court has seen that carpet. The court has sympathy. The court has limits. Proceed."] },
     { key: "MONEY LAUNDERING (CASINO CHIPS)", weight: 3,
         cop: ["Marked bills at the cage, your honor. She wanted them in chips. Then out of chips.", "In, out, clean. Except the bills were marked."],
         lulu: ["I was PLAYING! Very briefly!", "I'm a high roller! I roll high and fast!"],

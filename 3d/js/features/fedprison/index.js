@@ -7,6 +7,7 @@
 //   rules.js   pure maths: isFederal / sentenceFor / advance / the ways out early / simulate (golden rule 5)
 //   state.js   the term (save3d.f.fedprison), the HUD chip, every action the camp's ✋ spots run, release → home
 //   camp.js    Shlufy Pines Federal Camp — one locked walk-in room on the interiors engine, built from boxes
+//   schemes.js / carpet.js  what is plotted inside and paid off outside (🧶 the carpet job: carpetdata.js, carpetrules.js)
 //   bus.js     "fedBus": the marshals' bus from the court to the gate (a skippable scene)
 //
 // HOW SHE GETS HERE: law's court gives a JAIL verdict on a sheet with a FEDERAL charge (a tag on law's own charge
@@ -27,6 +28,7 @@ import { CAMP, LAP, company } from "./camp.js";
 import { busDebug } from "./bus.js";
 import { KHAKIS, wearing as khakis } from "./wear.js";
 import { schemesDebug } from "./schemes.js";
+import { carpetDebug } from "./carpet.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = (Q.match(/[?&]fedprison=([^&]*)/) || [])[1];
@@ -102,6 +104,6 @@ ctx.fedprison = {
     get serving() { return !!S.term; },
     /** The inmates who are her contacts now (slice 2; slice 4's schemes start from them): [{ id, name, trade }] */
     contacts: () => Object.keys(S.contacts || {}).filter(id => INMATES[id] && !S.informed.includes(id)).map(id => ({ id, name: INMATES[id].name, trade: INMATES[id].trade })),
-    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis, company, schemes: schemesDebug,
-        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; S.wore = null; S.plans = {}; S.sal = { uses: 0 }; S.tip = null; LOG.length = 0; saveSoon(); } },
+    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis, company, schemes: schemesDebug, carpet: carpetDebug,
+        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; S.wore = null; S.plans = {}; S.sal = { uses: 0 }; S.tip = null; S.carpet = null; S.fame = null; S.carpets = 0; LOG.length = 0; saveSoon(); } },
 };

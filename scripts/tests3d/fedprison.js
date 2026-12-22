@@ -64,6 +64,9 @@ module.exports = {
       salEach.every(v => v <= 0.6 + 1e-9) && ss.sal.perCoin < ss.sal.velvel && R.salRisk(99) < 1);
     t.check(`📈 Marty's tip: the news is ± the same size, 50/50 (EV 0) — a buy on it returns ${(ss.marty.mean * 100).toFixed(2)} % vs ${(ss.marty.honest * 100).toFixed(2)} % without the tip (the same fees), BEFORE the Commission's insider risk`,
       Math.abs(R.martyMove(0.1) + R.martyMove(0.9)) < 1e-12 && Math.abs(ss.marty.mean - ss.marty.honest) < 0.002 && Math.abs(ss.marty.upShare - 0.5) < 0.01);
+    // 📦 Hershy's manifest (trade's customs desk): one load a plan — a few coins either way, a stop is always federal
+    const mEV = [[300, 23], [1000, 23], [3000, 69], [5000, 92], [20000, 400]].map(([p, k]) => Math.round(R.manifestEv(p, k)));
+    t.check(`📦 Hershy's manifest against declaring, by load (300 … 20,000 paid): ${mEV.join(", ")} — never more than a small tip, once a plan`, mEV.every(v => v < 250) && mEV[0] < 0 && mEV[4] < 0);
     const srcs = ["data.js", "rules.js", "state.js", "camp.js", "bus.js", "index.js", "wear.js", "schemes.js"].map(f => fs.readFileSync(path.join(base, f), "utf8")).join("\n");
     t.check("🚫 no betting inside, no coins paid out (no addCoins / rt.coins / wallet.add)", !/\baddCoins\b|rt\.coins\(|wallet\.add\(|\bbet\b|poker|blackjack|dice/i.test(srcs));
     t.check("🚫 no guns in the words", !/\b(gun|pistol|rifle|shoot)\b/i.test(srcs));
