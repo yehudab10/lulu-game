@@ -711,10 +711,24 @@ function addLap(template) {
     } catch (e) { console.error("[lulu] lap", e); }
 }
 
+/** skClone gives EVERY skinned part (~11) its own copy of the one skeleton: 11 × the bone maths and 11 bone textures sent to
+ *  the graphics card a frame. The parts that shared a skeleton in the model share one here too. */
+function oneSkeleton(template, obj) {
+    const src = [], by = new Map(); let i = 0;
+    template.traverse(o => { if (o.isSkinnedMesh) src.push(o.skeleton); });
+    obj.traverse(o => {
+        if (!o.isSkinnedMesh) return;
+        const s = src[i++], k = by.get(s);
+        if (k) o.bind(k, o.bindMatrix); else by.set(s, o.skeleton);
+    });
+}
+/** She's gone for good (off the scene): her bone texture goes too (her geometries + materials are shared, they stay). */
+export function freeSkeleton(obj) { if (obj) obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
 /** A skinned Lulu: cloned with her skeleton, recoloured, given the sockets, dressed, wrapped. */
 export function lookPerson(template, clips, { colors = null, scale = 1, outfit } = {}, dresser = null) {
     addLap(template);
     const obj = skClone(template);
+    oneSkeleton(template, obj);
     obj.scale.setScalar(1);
     if (colors) obj.traverse(o => {
         if (!o.isMesh) return;

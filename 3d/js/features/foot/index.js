@@ -41,6 +41,7 @@ import { lungeTick, lungeClear } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
+import { freeSkeleton } from "../lulu/person.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
 const LULU_R = 0.32;
@@ -185,7 +186,7 @@ function swapLulu() {
     const p = makeLulu();
     p.obj.position.copy(old.obj.position);
     p.obj.rotation.copy(old.obj.rotation);
-    ctx.scene.remove(old.obj);
+    ctx.scene.remove(old.obj); freeSkeleton(old.obj);
     ctx.scene.add(p.obj);
     F.lulu = p;
 }
@@ -367,7 +368,7 @@ function end(why = "end") {
     const G = ctx.G, T = ctx.traffic;
     saveFrac(f, true);
     flushDist(f);
-    ctx.scene.remove(f.lulu.obj);
+    ctx.scene.remove(f.lulu.obj); freeSkeleton(f.lulu.obj);
     for (const p of f.peds) ctx.scene.remove(p.p.obj);
     for (const a of f.animals) ctx.scene.remove(a.p.obj);
     for (const pc of f.parked) { if (pc.ext) { if (pc.ext.drop) try { pc.ext.drop(pc); } catch (e) { console.error(e); } } else ctx.scene.remove(pc.obj); }
