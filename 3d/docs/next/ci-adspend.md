@@ -5,7 +5,7 @@ Look: walk to the south end of the plaza (Mordy, town-local −92.5, 229.5), or 
 Pictures: `AS_SHOTS=1 [AS_UPRIGHT=1] [AS_ONLY=<regex>] [AS_OUT=<dir>] SMOKE3D_ONLY=adspendlook`.
 
 ## For the coordinator: the relay
-`server/ads.mjs` adds `/ads/config`, `/ads/now`, `/ads/put`, `/ads/down` + ONE table `ads` (id, player id, size, code, from, until). `WORLD.ads` is 0: deploying changes nothing until it is 1.
+`server/ads.mjs` adds `/ads/config`, `/ads/now`, `/ads/put`, `/ads/down` + ONE table `ads` (id, player id, size, code, from, until). `WORLD.ads` is 1: ON since 2026-12-22 (deployed off first).
 Requests: a session near the square asks the config once and the list at most every 5 minutes; a write only when somebody buys. Nothing typed is ever kept (a code of picks, checked by the game's own `decode`).
 ≤ 4 ads an account, ≤ 300 in the world, a week at most. A deleted account's ads go with it. Test: `node server/test-ads.mjs`. Off / on / gone: `adspendmp`.
 
