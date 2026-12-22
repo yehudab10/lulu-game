@@ -63,6 +63,7 @@ export const PRIZES = [
 ];
 Object.assign(L, {
     feivel: ["Roll the ball, feed the herring! He's fast when he's hungry!", "Up the lane, in the hole, home in time for supper!", "The far hole's worth three. The near hole's worth a sigh."],
+    feivelFull: "Five lanes, five elbows. We're full, mameleh. Next race!",
     feivelTease: ["That ball has never seen a hole before.", "My herring just looked at me. He looked worried.", "Less elbow! More fish!", "Mrs. Katz does this with her glasses OFF."],
     feivelWin: ["The lady takes it! By a tail!", "First fin over the line! Mazel tov to the herring!"],
     feivelLose: ["So close! If the race was shorter. And slower.", "Your herring stopped to talk to someone. It happens."],

@@ -6,7 +6,7 @@ import { save3d, wallet } from "../../core/save.js";
 import { mats } from "../decor/props.js";
 import { keep } from "../../core/kept.js";
 import { input, addTouchButton } from "../../input.js";
-import { friends } from "../together/where.js";
+import { friends, locate } from "../together/where.js";
 import { tone, noise, synth } from "../interiors/fx.js";
 
 export const FONT = "Fredoka, Arial, sans-serif";
@@ -73,15 +73,59 @@ export function bulbs(points, r, name) {
 export const isNight = () => !!(ctx.atmos && ctx.atmos.night > 0.4);
 export const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 
-// ── the clock: online the world's own (the same train at the same place on every screen), alone her own ──
-let skew = 0;
-export const online = () => !!(ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock) || !!(ctx.party && ctx.party.active);
-/** Seconds. Alone, `hurry(s)` may move it on (nobody else is waiting on that train). */
-export function now() { return online() && ctx.worldClock ? (ctx.worldClock.now() / 1000) % 1e6 : ctx.time + skew; }
-export function hurry(s) { if (!online() && s > 0) { skew += s; return true; } return false; }
+// ── the clock: online the world's own (the same train at the same place on every screen), alone her own. Each ride has its
+// own small offset: while nobody else is near it she may be hurried along (no waiting for a train nobody else waits for);
+// the moment somebody's there, a ride she isn't on runs a bit fast until it's back on the shared clock. A
+// connection lost or found in the middle of a ride never moves the train under her: the offset takes up the difference. ──
+const CLK = { kind: "", base: 0, at: 0, off: {}, of: {} };
+/** A ride's clock: per = the seconds after which it looks the same again, on() = she's on it now (then it's left alone),
+ *  group + r: where it stands, how near somebody else counts. */
+export function clock(id, per, on, group, r) { CLK.of[id] = { per, on, group, r }; if (CLK.off[id] == null) CLK.off[id] = 0; }
+function base() {
+    let k = "own", t = ctx.time;
+    if (ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock) { k = "world"; t = (ctx.worldClock.now() / 1000) % 1e6; }
+    else if (ctx.party && ctx.party.active && ctx.party.synced && ctx.party.clock) { k = "party"; t = (ctx.party.clock() / 1000) % 1e6; }
+    if (k !== CLK.kind) { if (CLK.kind) { const jump = CLK.base + (ctx.time - CLK.at) - t; for (const id in CLK.off) CLK.off[id] += jump; } CLK.kind = k; }
+    CLK.base = t; CLK.at = ctx.time;
+    return t;
+}
+/** Seconds on ride `id`'s clock. */
+export const now = id => base() + (CLK.off[id] || 0);
+/** Nobody else at ride `id` to wait for: she's offline, or no other player is near it. */
+export const alone = id => { base(); const O = CLK.of[id]; return CLK.kind === "own" || !O || !othersAt(O.group, 0, 0, O.r).length; };
+/** Move ride `id` on by s seconds — only while she's alone at it. */
+export function hurry(id, s) { if (!(s > 0) || !alone(id)) return false; CLK.off[id] = (CLK.off[id] || 0) + s; return true; }
+export function tickClock(dt) {
+    for (const id in CLK.of) {
+        const O = CLK.of[id], P = O.per; if (!CLK.off[id] || O.on() || alone(id)) continue;
+        const r = ((CLK.off[id] % P) + P) % P;
+        CLK.off[id] = r < 4 ? Math.max(0, r - dt * 0.6) : r + dt * 1.4 >= P ? 0 : r + dt * 1.4;
+    }
+}
+export const clockInfo = CLK;
+
+/** Two people took one place in the same second (o = the other one): true = it's hers to move over (the same answer, the
+ *  other way round, on the other screen). */
+export const yields = o => !!o && String(o.me || "") > String(o.id || "");
+/** Who sits in seat `id` (4000–4067)? */
+export const sitter = id => others().find(o => o.f && o.f[0] === 11 && (o.f[3] >= 4068 ? o.f[3] - 68 : o.f[3]) === id) || null;
+
+// ── who else is in Coney Island (friends + strangers), read a few times a second: { id, x, z (world), f: the foot code } ──
+const OT = []; let otAt = -1;
+export function others() {
+    if (ctx.time - otAt < 0.15 && ctx.time >= otAt) return OT;
+    otAt = ctx.time; OT.length = 0;
+    const P = ctx.party;
+    if (P && P.active && P.peer) for (const uid of friends()) { const l = locate(uid), p = P.peer(uid); if (l && l.kind === "here" && l.zone === "coney" && P.fresh(p, 8000)) OT.push({ id: uid, me: P.uid, x: l.x, z: l.z, f: p.x && Array.isArray(p.x.f) ? p.x.f : null }); }
+    if (ctx.mp && ctx.mp.drawnPeers) for (const p of ctx.mp.drawnPeers()) if (p.foot) OT.push({ id: p.id, me: ctx.mp.myId, x: p.x, z: p.z, f: p.f || null });
+    return OT;
+}
+const _w = new THREE.Vector3();
+/** The others within r metres of (x, z) in `group`'s frame. */
+export function othersAt(group, x, z, r) { if (!others().length) return OT; _w.set(x, 0, z).applyMatrix4(group.matrixWorld); return others().filter(o => Math.hypot(o.x - _w.x, o.z - _w.z) < r); }
 
 // ── the seats: useit's moving seats (ctx.foot.pose 11 + the seat's number) — a friend sits where she sits, 0 messages ──
-// 4000–4015 the coaster (train × 8 + seat) · 4020–4067 the wheel (car × 4 + seat)
+// 4000–4015 the coaster (train × 8 + seat) · 4068–4083 the same seats with her hands up · 4020–4067 the wheel (car × 4 + seat)
 const SEATS = [];
 const seen = new Map();
 export function seats(from, n, fn) {
@@ -94,7 +138,7 @@ let hooked = false;
 export function hookSeats() {
     if (hooked || !ctx.useit) return;
     hooked = true;
-    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(id, ctx.time); return S.fn(id - S.from); } return null; });
+    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(id >= 4068 ? id - 68 : id, ctx.time); return S.fn(id - S.from); } return null; });
 }
 
 // ── her at a ride / a booth: the walk's controls go, a short line of what does what ──
@@ -108,9 +152,10 @@ body.cp-busy #arcBoard .how:empty { display: none; }
 #cpHow.on { opacity: 1; }
 @media (max-width: 520px) { #cpHow { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); font-size: 13px; border-radius: 14px; } body.arcade-play #cpHow { top: auto; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
 `);
-let howEl = null, howT = 0, howKey = "";
+let howEl = null, howT = 0, howKey = "", howOf = null;
 /** Said once for the device in her hands, gone after a few seconds: { touch, pad, keys } | "" */
 export function how(t) {
+    howOf = t || null;
     const s = !t ? "" : input.device === "touch" ? t.touch : input.device === "gamepad" ? t.pad : t.keys;
     if (s === howKey) return;
     howKey = s;
@@ -124,7 +169,7 @@ export function busy(id) {
     document.body.classList.toggle("cp-busy", !!id);
     if (!id) how("");
 }
-export function tickHow() { if (howT && ctx.time - howT > 7) { howEl.classList.remove("on"); howT = 0; } }
+export function tickHow() { if (howOf && howT) how(howOf); if (howT && ctx.time - howT > 7) { howEl.classList.remove("on"); howT = 0; } }
 /** Touch buttons for what she's on: [id, picture, label, action, where]. Made once. */
 export function touchButton(id, emoji, label, action, at) {
     if (HER.buttons[id]) return;
@@ -162,18 +207,15 @@ export const sfxWin = big => (big ? [523, 659, 784, 1047, 1319] : [523, 659, 784
 /** decor's four shared materials outlive a visit (the place frees everything under a plot when she leaves). */
 export function keepShared() { for (const m of Object.values(mats())) keep(m, "shared"); }
 
-// ── friends at the booths: one small field on the update her group already gets (d.x.cp = [booth, round, lane, score]) ──
-let sent = "";
-export function share(booth, n = 0, lane = 0, score = 0) {
-    const P = ctx.party; if (!P || !P.active || !P.setX) { sent = ""; return; }
-    const w = booth ? [booth, n | 0, lane, score] : null, k = JSON.stringify(w); if (k === sent) return;
-    sent = k; try { P.setX("cp", w); } catch (e) { /* not connected */ }
+// ── what she's doing at a booth, for everyone near (friends + strangers, 0 messages): the foot code's "leaning at a
+// counter" (14) / "throwing" (13) carries a number (0–4095) that only the booth reads —
+//   the Herring Dash  (race & 15) × 125 + lane × 25 + points      · Bagel Toss  2000 + bagels thrown × 21 + (bottle hit + 1)
+let shown = -1, shownAt = 0, tossT = 0;
+export function show(code) {
+    if (code < 0) { if (shown >= 0 && ctx.foot) ctx.foot.pose(0); shown = -1; return; }
+    if (ctx.time < tossT || (code === shown && ctx.time - shownAt < 1.5)) return;
+    shown = code; shownAt = ctx.time; ctx.foot.pose(14, { prop: code, secs: 3 });
 }
-const FR = []; let frAt = -1;
-/** [{ uid, n, lane, score }] — the friends playing at `booth` now (read a few times a second). */
-export function friendsAt(booth) {
-    const P = ctx.party;
-    if (!P || !P.active || !P.peer) { FR.length = 0; return FR; }
-    if (ctx.time - frAt > 0.2 || ctx.time < frAt) { frAt = ctx.time; FR.length = 0; for (const uid of friends()) { const p = P.peer(uid), a = p && P.fresh(p, 8000) && p.x && p.x.cp; if (Array.isArray(a) && a.length === 4 && typeof a[0] === "string") FR.push({ uid, booth: a[0], n: a[1] | 0, lane: clamp(a[2] | 0, 0, 4), score: clamp(a[3] | 0, 0, 99) }); } }
-    return FR.filter(q => q.booth === booth);
-}
+export function showToss(code) { shown = -1; tossT = ctx.time + 0.8; ctx.foot.pose(13, { prop: code }); }
+/** The number of somebody at a booth, or -1. */
+export const boothCode = o => (o.f && (o.f[0] === 13 || o.f[0] === 14) && o.f.length > 3 ? o.f[3] | 0 : -1);
