@@ -459,7 +459,7 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   * **vertex buffers shared between geometries** (`carshape.js`): dispose() frees every buffer the geometry lists, so take the shared
     ones off it first (`dropCarObject`), or reuse the mesh (`nearcars.js`: each town takes over the last one's).
   A cache names what it keeps — `keep(geo, "people")` — and has a ceiling in `scripts/lib/leakprobe.js` › `CEILING`. The model library
-  (`"models"`) stays on the card once seen: ≤ 54 MB if she saw every model in the game, ~5 MB of it on a long highway drive.
+  (`"models"`) stays on the card once seen: ≤ 54 MB if she saw every model in the game, ~3 MB of it out of sight after a 240 s highway drive.
   Tests: `leaks` (a drive of 120 s against 40 s), `leakstown` (town ↔ highway over and over, round Midwood), `leaksrooms` (ten rooms,
   three times round), and `perf`'s drive prints EVERY row: scene · kept (by whom) · held (out of the scene, no cache's name) · lost
   (nobody has it, never disposed: always a bug), each with where it was and who made it.
