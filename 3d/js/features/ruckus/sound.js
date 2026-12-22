@@ -24,6 +24,7 @@ const S = {
     crash() { tone(80, 0.3, "sine", 0.26, 36); noise(0.2, 0.16, 700); for (let i = 0; i < 4; i++) { tone(140 - i * 14, 0.14, "sine", 0.14, 55, 0.12 + i * 0.13); noise(0.08, 0.09, 900); } },
     crack2() { noise(0.05, 0.24, 1900); tone(300, 0.1, "square", 0.09, 120); tone(180, 0.18, "triangle", 0.12, 70, 0.08); },
     clang() { tone(330, 0.4, "square", 0.06, 300); tone(517, 0.3, "triangle", 0.09, 490); noise(0.12, 0.15, 1400); for (let i = 0; i < 3; i++) tone(420 + i * 60, 0.1, "square", 0.04, 300, 0.2 + i * 0.14); },
+    bell() { for (const w of [0, 0.28]) { tone(1180, 0.7, "triangle", 0.1, 1170, w); tone(2360, 0.35, "sine", 0.05, 2340, w); } },
     pop() { tone(380, 0.08, "sine", 0.1, 820); },
     whistleFor() { tone(1500, 0.16, "sine", 0.07, 2300); tone(2300, 0.2, "sine", 0.07, 1400, 0.18); },
     crack() { noise(0.03, 0.2, 3200); noise(0.03, 0.16, 2600); tone(523, 0.12, "triangle", 0.08, 0, 0.15); tone(784, 0.25, "triangle", 0.08, 0, 0.27); },
