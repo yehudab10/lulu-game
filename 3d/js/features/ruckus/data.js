@@ -2,8 +2,8 @@
 // A hit = WHO × WITH WHAT × WHERE THEY STAND. Add a weapon = a row in WEAPONS. Add a person's answer = a row in NATURES
 // (+ its `after` in answers.js if it does something new). Nothing here pays coins, ever.
 export const ID = "ruckus";
-/** Off until the coordinator has answered (the store's review note). `?ruckus=1` on for a page, `?ruckus=0` off. */
-export const SWITCH = { on: false };
+/** ON since 2026-12-22 (the store's review note says so: store/RESUBMIT_18PLUS.md). `?ruckus=0` = off for a page. */
+export const SWITCH = { on: true };
 
 export const TUNE = {
     hold: 0.24,             // s the button is down before it's a wind-up (shorter = a tap: never a hit with her hands down)

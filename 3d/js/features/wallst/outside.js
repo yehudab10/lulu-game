@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
+import { freeMaterial } from "../../core/kept.js";
 import { spawnPerson } from "../../core/people.js";
 import { choose, say } from "../../core/dialog.js";
 import { buyExtra } from "../garage/buy.js";
@@ -47,6 +48,8 @@ function drop() {
     for (const v of OUT.vendors.concat(OUT.doormen || [])) if (v.p.obj.parent) v.p.obj.parent.remove(v.p.obj);
     OUT.vendors = []; OUT.doormen = null;
     if (OUT.rigs && OUT.rigs.sets) for (const R of Object.values(OUT.rigs.sets)) R.dispose();
+    // (its three meshes are made anew each visit: freed here, or every trip leaves a street on the graphics card; the signs' picture is kept)
+    for (const m of OUT.S.group.children) if (/^Gelt/.test(m.name)) { m.geometry.dispose(); freeMaterial(m.material); }
     OUT.rigs = null; OUT.S = null; OUT.ws = null;
     emit("wallst:street", { built: false });
 }
