@@ -3,7 +3,7 @@
 The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row: ARCHITECTURE › The big idea.
 
 ## Where it stands
-- **Step 1, landed 2026-12-22:** the contract (`ideas.js`), the data, the sentence screen, fights and answers, the towns' numbers with
+- **Step 1, finished + green 2026-12-22 (check `git log origin/main` for whether it has landed; the landing was waiting for a permission):** the contract (`ideas.js`), the data, the sentence screen, fights and answers, the towns' numbers with
   second effects, size 1–5 and who notices (street, paper, radio, chat, a picket line), the shareable row + `replay`. Sentences that need a building are left out until `ctx.works.raise` exists
   (`I.needsWorks`, `E.works()`).
 - **Step 2, next — the ties.** `ctx.bigidea.town(id)` gives the numbers; nothing outside reads them yet. To do: shop prices, rents (hers as a
@@ -27,3 +27,6 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
 - Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
 - A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).
+- `engine.js › begin` charges her before `ctx.works.raise()`; if that returns null she is not refunded yet (it checks the lot is free first).
+- Fighting for an idea may be too easy for a nobody (freezing the rents by a forged order: 83 %).
+- The first cards for DO are sorted by what people care about most; the coordinator would like them grouped by where + who she is.
