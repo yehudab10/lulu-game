@@ -10,7 +10,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { addTouchButton, input } from "../../input.js";
 import { footCrime } from "../crime/common.js";
 import { STUFF, THINGS, FOOD, ID, SWITCH, TUNE, WEAPONS, NATURES, ONLOOKERS, COURT, weaponOf } from "./data.js";
-import { MODES, impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
+import { tell, MODES, impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
 import { addGuest, guest, guests } from "./guests.js";
 import { R, bonk, tickHands, guardPose, owns, lit, dukes, lower, aim, inHand, emptyHands, walking, takes, pepper } from "./hands.js";
 import { never, offers, natureOf, quietPlaces, placeSays, childNear, FORCE, peds } from "./people.js";
@@ -19,6 +19,7 @@ import { played } from "./sound.js";
 import { crowdSay } from "../homes/crowd.js";
 import { onFace, FF, foodOut, tickFood, clearFood, foodStep, startFight, feed, stop as stopFood, throwIt } from "./food.js";
 import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingAt } from "./things.js";
+import { BR, brawlRoom, brawlTick, startBrawl, endBrawl } from "./brawl.js";
 import { makeProp } from "../houseitems/props.js";
 
 const Q = new URLSearchParams(location.search);
@@ -27,6 +28,8 @@ const wanted = () => (Q.get("ruckus") === "0" ? false : Q.get("ruckus") === "1" 
 /** Is it here, now? (never in Dina's mode; a party: step 5) */
 export const live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && !!(ctx.town && ctx.town.active) && !(ctx.region && ctx.region.abroad) && !(ctx.party && ctx.party.active);
 R.live = live;
+BR.live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && S.mode !== "gentle" && !(ctx.party && ctx.party.active);
+BR.tell = tell;
 R.gentle = () => S.mode === "gentle";          // (⚙️ Fighting: gentle = shoves + pillows, nobody flies)
 
 MODES.food = foodStep;
@@ -99,6 +102,7 @@ function playOther(person, kind) {
 const GLOVE = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M12 25c-3-9 3-17 13-17 9 0 15 6 14 14-.6 5-3 7-4 11H17c-1-3-4-5-5-8z" fill="#E53935" stroke="#4A1512" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 21c-5-1-8 3-6 7s7 5 11 3c3-2 2-6-1-7" fill="#EF5350" stroke="#4A1512" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 14c3-2 8-2 11 0" stroke="#FFCDD2" stroke-width="2.6" stroke-linecap="round" fill="none"/><rect x="15" y="33" width="21" height="8" rx="3" fill="#FFF8E1" stroke="#4A1512" stroke-width="2.6"/></svg>`;
 css("ruckus", `#tx_rk_hit svg { display: block; margin: 0 auto -3px; } #tx_rk_hit.up { background: rgba(255, 193, 7, .92); color: #3E2723; }`);
 const btn = addTouchButton({ id: "rk_hit", emoji: GLOVE, label: "FISTS", action: "item", visible: () => live() && walking2() && emptyHands() && lit() && (R.dukes > 0 || pepper() <= 0) });          // (with pepper in her pocket the 🌶️ button is there already: tap = spray, hold = this)
+addTouchButton({ id: "rk_in", emoji: GLOVE, label: "JUMP IN", action: "item", visible: () => !!BR.near && ctx.state === "interior" && !ctx.dialogOpen });          // (🌪️ the bar brawl)
 const walking2 = () => walking() || R.mode !== "";
 hook("hud", () => { if (!btn || !live()) return; const up = R.dukes > 0; if (btn._up !== up) { btn._up = up; btn.classList.toggle("up", up); btn.querySelector("small").textContent = up ? "HIT" : "FISTS"; } });
 
@@ -119,6 +123,8 @@ ctx.ruckus = {
     playOther,
     /** features/houseitems: one press at a crook / a cop with a thing in hand → a real hit (false = its own BONK) */
     bonk,
+    /** interiors/bar.js: the brawl */
+    brawl: { room: brawlRoom, tick: brawlTick, start: startBrawl, end: endBrawl, BR },
     /** Another feature's crook: guests.js */
     addGuest, guest,
     get active() { return ACT.length > 0 || R.mode !== ""; },

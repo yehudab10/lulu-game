@@ -76,6 +76,17 @@ export const THINGS = {
     broke: ["THIS is what you have?! …I'll write down the rest.", "I'm putting it on a TAB. The whole AVENUE has the tab."], ran: ["Run! RUN! We know your MOTHER!", "It goes on your TAB! We ALL have the tab!"],
 };
 
+/** 🌪️ The Thirsty Scholar's brawl (brawl.js). every: s between the room's own chances · odds of each · secs of cloud · bill: Sol's glasses, if she was in it */
+export const BRAWL = {
+    every: [70, 130], odds: 0.35, secs: 13, bill: 18,
+    spark: ["It's MY round!", "It is NOT your round! It's MY round!"],
+    join: ["Hey! That was MY olive!", "I don't know what it's about but I'm IN!", "Sheila, hold my seltzer!"], jump: ["GERONIMOOO!", "Make ROOM!", "*POW* *BIFF* OW! Who has a CHICKEN?!"],
+    pull: ["*grabs an ankle* Got one!", "Out! OUT you come!", "Whose foot IS this?"], after: ["…did we win?", "What was it ABOUT?", "Somebody bit my HAT.", "Good to see you, Murray."],
+    lulu: ["*sees birds* …I had them. I HAD them.", "Whose shoe is this?", "Worth it."],
+    schlomo: ["*puts down his seltzer* Gentlemen.", "I said GENTLEMEN."], pay: ["{n} for the glasses. And the stool. The chicken's on the house.", "That's {n}. You fight, you buy."], broke: "No coins? You're sweeping. …sit down, sit down.",
+    thanks: "You pulled two of them out by the FEET. The seltzer's always free for you.", again: "…so whose round is it?",
+};
+
 /** HOW TEN KINDS OF PEOPLE ANSWER. Who is which is theirs for good (seeded from the person), leaning on `w` (woman) / `m` (man) only by
  *  what the figure can play. `fight`: how many of hers it takes · `hits`: how many of theirs they want to land · `with` their weapon. */
 export const NATURES = {
