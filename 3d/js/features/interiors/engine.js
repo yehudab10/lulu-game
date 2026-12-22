@@ -993,7 +993,7 @@ export class Room {
             A.setMusic("../walking.mp3");
             try { cb(); } catch (e) { console.error("[interiors] exit callback", e); }
         }
-        if (ctx.state === "interior") setState("title");
+        if (ctx.state === "interior" && !cur) setState("title");      // (…unless the way out led straight into the next room: features/subway)
     }
     dispose() {
         if (this.disposed) return;

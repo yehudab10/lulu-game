@@ -396,6 +396,12 @@ export function side(run0, id, world, r) {
 // No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
 // never sent, it is rolled here. One answer per player per idea is the relay's to keep.
 export const BEAT_MS = 150000, ROW = { a: 40, c: 60, b: 4000, votes: 40 };
+/** The answers this copy of the rules knows. One it doesn't know (a newer phone's) is left out, never a reason to end anything. */
+export const ANSWERS = ["talk", "pay", "change", "lean", "court"];
+/** Which rules these are: a number made of the data + CODE (count it up when the WORKING of a beat changes, not only a row). A phone and
+ *  a relay with different ones can replay the same row to different ends: then the relay ends nothing by itself (server/ideas.mjs). */
+const CODE = 1;
+export const RULES = Math.floor(roll(CODE, JSON.stringify([TUNE, DO, WHAT, HOW, KINDS, FEELS, SIZES, TUESDAYS, INTERESTS, FIGHTS, RISKS])) * 1e9);
 export const worldFor = row => { const p = WHERE[row.i[2]], w = row.w; return { town: p.town, mayor: w[0] ? p.town : "", rung: w[1], fame: w[2], fear: w[3], nums: { trust: w[4] } }; };
 export const packWorld = (idea, world) => { const w = world || {}, n = (x, m) => clamp(Math.round(Number(x) || 0), 0, m); return [mayorOf(idea, w) ? 1 : 0, n(w.rung, 5), n(w.fame, 3), n(w.fear, 3), clamp(Math.round((w.nums || {}).trust || 0), -100, 100)]; };
 export const rowIdea = row => clean({ do: row.i[0], what: row.i[1], where: row.i[2], how: row.i[3], seed: row.i[4], opts: row.i[5] });
@@ -405,7 +411,7 @@ export function cleanRow(raw) {
     const idea = clean({ do: raw.i[0], what: raw.i[1], where: raw.i[2], how: raw.i[3], seed: raw.i[4], opts: raw.i[5] });
     if (!idea) return null;
     const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
-    const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ["talk", "pay", "change", "lean", "court"].includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
+    const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ANSWERS.includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
     const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
     const W = raw.w, t0 = Math.max(0, Number(raw.t) || 0), s = Array.isArray(raw.s) && raw.s.length === 2 && raw.s.every(x => typeof x === "number" && isFinite(x) && (x === 0 || x >= t0)) ? { s: [raw.s[0], raw.s[1]] } : {};
     return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s);
