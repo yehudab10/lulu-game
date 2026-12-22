@@ -74,6 +74,7 @@ Look at a film: `CN_SHEET="meir:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook no
 
 ## Decided
 - **The lot is on Avenue L at the corner of Coney Island Avenue** (block 2,0 north), not on Coney Island Avenue itself: every face there is a store row and a player's shop could be in it.
+- **It stands in a CLEARING** (`town/build.js`, `use:` in a clearing), not as the face's kind: a new face kind re-rolled the whole town after it (57 homes moved, and players own homes by their place). Test `cinemadice`.
 - **A showing every 6 minutes** (5 a game day), three films in turn: the longest wait is under 6 minutes, and alone she may doze till it starts.
 - **The films run 2:50 to 3:40**, not 4:00: the jokes land better, and trailers + film + a jam must fit in 6 minutes.
 - **A jam stops the film for everybody** (seeded, 26 s). Helping never makes it start sooner for her alone; it earns a free ticket.
