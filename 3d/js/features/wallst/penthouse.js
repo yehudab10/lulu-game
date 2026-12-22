@@ -196,6 +196,18 @@ function buildResidence(rt, key) {
     if (L.view === "sky" || L.view === "loft") { const bm = S.M("#ff1744", { emissive: "#ff1744", emissiveIntensity: 1.5 }); const b = [];
         for (const [f, y] of [[-0.275, 0.76], [0.08, 0.83], [0.35, 0.71]]) { const s = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.05, 6, 4)), bm); s.position.set(f * W, y * H, D / 2 - 0.12); rt.add(s); b.push(s); }
         rt.data.beacons = b; }
+    // the one-bedroom: the washing dries on a line over the radiator, and the warm air never lets it hang still
+    if (L.view === "shaft") {
+        const y = 2.05, z = D / 2 - 0.24, w = [];
+        const line = new THREE.Mesh(rt.own(new THREE.BoxGeometry(2.3, 0.012, 0.012)), S.M("#8d8d8d")); line.position.set(A.view.x, y, z); rt.add(line);
+        const piece = (shape, color, dx) => { const g = new THREE.Shape(shape.map(([px, py]) => new THREE.Vector2(px, py))), geo = rt.own(new THREE.ShapeGeometry(g));
+            const m = new THREE.Mesh(geo, S.M(color, { side: THREE.DoubleSide, roughness: 0.9 })); m.name = "Washing"; m.position.set(A.view.x + dx, y, z); rt.add(m); w.push(m); };
+        // (each hangs from its top edge, y 0: a shirt, a towel, one sock — the other one is a mystery)
+        piece([[-0.13, 0], [-0.3, -0.12], [-0.24, -0.24], [-0.15, -0.18], [-0.16, -0.58], [0.16, -0.58], [0.15, -0.18], [0.24, -0.24], [0.3, -0.12], [0.13, 0], [0, -0.06]], "#90caf9", -0.72);
+        piece([[-0.2, 0], [-0.2, -0.5], [0.2, -0.5], [0.2, 0]], "#ffcc80", 0.05);
+        piece([[-0.05, 0], [-0.05, -0.24], [-0.17, -0.3], [-0.15, -0.37], [0.05, -0.34], [0.05, 0]], "#ef9a9a", 0.62);
+        rt.data.washing = w;
+    }
     // the painting on the left wall
     sign(rt, 1.6, 0.9, -W / 2 + 0.08, Math.min(2.4, H - 0.8), L.fire ? 0.9 : -1.6, Math.PI / 2, (g, w, h) => { g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 10; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = "#26a69a"; g.fillRect(w * 0.15, h * 0.2, w * 0.3, h * 0.55); g.fillStyle = "#ef5350"; g.beginPath(); g.arc(w * 0.66, h * 0.48, h * 0.24, 0, 7); g.fill(); drawLines(g, L.art, w / 2, h * 0.9, h * 0.08, "#5d4037"); });
     // ✋ the view · the telescope · the sofa (sit / stand) · the piano (a few notes) — anyone in the room may (a visitor too)
@@ -237,6 +249,7 @@ for (const [key, L] of Object.entries(LOOKS)) {
         build(rt) { buildResidence(rt, key); },
         tick(rt, dt) {
             const t = (rt.t || 0);
+            if (rt.data.washing) rt.data.washing.forEach((m, i) => { m.rotation.x = -0.05 + Math.sin(t * (1.1 + i * 0.23) + i * 1.7) * 0.07; m.rotation.z = Math.sin(t * (0.8 + i * 0.17) + i) * 0.035; });
             if (rt.data.flames) { rt.data.flames.forEach((f, i) => { const s = 0.8 + Math.sin(t * (7 + i * 3)) * 0.15 + Math.sin(t * 13.7 + i) * 0.08; f.scale.set(1, s, 1); }); rt.data.fireLight.intensity = 1.2 + Math.sin(t * 9) * 0.25 + Math.sin(t * 23) * 0.12; }
             if (rt.data.scope) rt.data.scope.rotation.y = Math.sin(t * 0.15) * 0.6;
             if (rt.data.beacons) { const on = (t % 1.6) < 0.5; for (const b of rt.data.beacons) b.visible = on && rt.data.phase !== "day"; }

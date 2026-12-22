@@ -20,7 +20,7 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
-import { MORTGAGE, SALE, BANKERS, BANK_LINES, BANK_TEXTS, CAP, STARTER } from "./data.js";
+import { MORTGAGE, SALE, BANKERS, BANK_LINES, BANK_TEXTS, STARTER } from "./data.js";
 import { registry, S } from "./registry.js";
 import { valueOf, today, listings, isListed } from "./market.js";
 import { finalize, log } from "./deal.js";
@@ -99,7 +99,6 @@ export function takeFor(id, info, p) {
 export function take(rec, p, extra = null) {
     if (party()) return { ok: false, why: "party" };
     if (!isListed(rec)) return { ok: false, why: "gone" };
-    if (registry.count() >= CAP) return { ok: false, why: "cap" };
     if (wallet.coins < p.down) return { ok: false, why: "coins" };
     if (!wallet.spend(p.down)) return { ok: false, why: "coins" };
     const r = finalize(rec, p.down, "mortgage", extra);
@@ -303,7 +302,6 @@ async function bankBuy(rt, sayB, chooseB) {
     }
     const list = listings();
     if (!list.length) { await sayB(BANK_LINES.noList); return false; }
-    if (registry.count() >= CAP) { await sayB("TEN homes? The bank is impressed. The town clerk is not. That's the limit, dear."); return false; }
     const i = await pickPaged(chooseB, "Which one? (Today's listings in town.)", list.map(r => `🏠 ${r.address} — ${Math.round(valueOf(r)).toLocaleString("en-US")} 💰`));
     const rec = i >= 0 ? list[i] : null;
     if (!rec || rt.disposed) return false;
@@ -315,8 +313,8 @@ async function bankBuy(rt, sayB, chooseB) {
     if (!q.ok) { await sayB(B.blockLine(q.why, q)); return false; }
     await sayB(pick(BANK_LINES.paper));
     const c = await svClaim(rec.id);
-    if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "That's ten homes, dear. The limit." : COUNCIL.taken(c.by)); return false; }
-    if (!isListed(rec) || registry.count() >= CAP || !B.payDown(q.down)) { if (c.server) svRelease(rec.id); await sayB(BANK_LINES.broke); return false; }
+    if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : COUNCIL.taken(c.by)); return false; }
+    if (!isListed(rec) || !B.payDown(q.down)) { if (c.server) svRelease(rec.id); await sayB(BANK_LINES.broke); return false; }
     const r = finalize(rec, q.down, "mortgage", { reg: !!c.server });
     if (!r.ok) { if (c.server) svRelease(rec.id); wallet.add(q.down); await sayB("Oy — that one just sold! Pick another."); return false; }
     B.sign(q, { kind: "home", what: rec.id, label: rec.address, id: rec.id });
@@ -330,7 +328,6 @@ async function bankBuy(rt, sayB, chooseB) {
 async function buyWith(rt, sayB, chooseB) {
     const list = listings();
     if (!list.length) { await sayB(BANK_LINES.noList); return false; }
-    if (registry.count() >= CAP) { await sayB("TEN homes? The bank is impressed. The town clerk is not. That's the limit, dear."); return false; }
     const i = await pickPaged(chooseB, "Which one? (Today's listings in town.)", list.map(r => `🏠 ${r.address} — ${fmt(valueOf(r))} 💰`));
     const rec = i >= 0 ? list[i] : null;
     if (!rec || rt.disposed) return false;
@@ -352,10 +349,10 @@ async function buyWith(rt, sayB, chooseB) {
     const s = await chooseB(`${fmt(p.down)} down now, then ${fmt(p.perDay)} a day you play, for ${p.days} days. Total ${fmt(p.down + p.total)}.`, [`✍️ Sign (all forty times) — ${fmt(p.down)} 💰`, "✖ Wait, let me think"]);
     if (s !== 0 || rt.disposed) return false;
     const c = await svClaim(rec.id);           // (the world-wide registry first, when the server has it)
-    if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "That's ten homes, dear. The limit." : COUNCIL.taken(c.by)); return false; }
+    if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : COUNCIL.taken(c.by)); return false; }
     const r = take(rec, p, { reg: !!c.server });
     if (!r.ok && c.server) svRelease(rec.id);
-    if (!r.ok) { await sayB(r.why === "coins" ? BANK_LINES.broke : r.why === "cap" ? "That's ten homes, dear. The limit." : "Oy — that one just sold! Pick another."); return false; }
+    if (!r.ok) { await sayB(r.why === "coins" ? BANK_LINES.broke : r.why === "cap" ? "The town clerk is out of ink, dear. No new deeds for you today." : "Oy — that one just sold! Pick another."); return false; }
     await sayB(pick(BANK_LINES.done));
     return true;
 }
