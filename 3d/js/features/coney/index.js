@@ -28,7 +28,7 @@
 //  Events: coney:built { root } · coney:gone · coney:shut { on } · coney:ride { to: "coney" | "home", phase }.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
-import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { ensureModels } from "../../models.js";
 import { freeTree } from "../../core/kept.js";
 import { holyNow } from "../storefronts/hours.js";
@@ -134,7 +134,11 @@ on("town:enter", e => {
     for (const d of C.defs) raise(d);
     emit("coney:built", { root: g });
 });
+// The highway's own things stay on the highway: a run's SCORE and the walk's "Find a car to borrow" (she came by the Q).
+css("coney-hud", `body.in-coney .pill.score { display: none !important; }`);
+function quiet(on) { document.body.classList.toggle("in-coney", on); const F = on && ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (F && F.goal) F.goal = ""; }
 function down() {
+    quiet(false);
     if (!C.root) return;
     emit("coney:gone", {});
     for (const E of [...C.built.values()]) lower(E);
@@ -147,7 +151,7 @@ on("title", down);
 
 hook("tick", dt => {
     if (!C.root || !here()) return;
-    dt = dt || 1 / 60; C.t += dt;
+    dt = dt || 1 / 60; C.t += dt; quiet(true);
     const s = shut();
     if (s !== C.wasShut) {
         C.wasShut = s; emit("coney:shut", { on: s });

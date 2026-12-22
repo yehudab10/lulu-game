@@ -35,7 +35,7 @@ export class Planks {
     build(name, open = false) {
         const all = this.list.length; this.list.sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0)); const big = this.list.filter(q => !q[2]).length, box = new THREE.BoxGeometry(1, 1, 1);
         if (open) { const g = box.groups, ix = [...box.index.array]; box.setIndex(g.filter(q => q.materialIndex !== 2 && q.materialIndex !== 3).flatMap(q => ix.slice(q.start, q.start + q.count))); box.clearGroups(); }
-        const mesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: 0.85 }), this.list.length);
+        const mesh = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial(), this.list.length);
         this.list.forEach(([m, c], i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, _c.set(c)); });
         mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = false; mesh.computeBoundingSphere(); mesh.userData.far = on => { mesh.count = on ? big : all; };
         this.list = null;
@@ -181,6 +181,8 @@ export function touchButton(id, emoji, label, action, at) {
     if (HER.buttons[id]) return;
     HER.buttons[id] = addTouchButton({ id: "cp" + id, emoji, label, action, visible: () => [].concat(at).includes(HER.at) });
 }
+/** The people of a ride, too far off to be more than a dot: not drawn, not moved. → true: they're near enough. */
+export function crowd(kit, list) { const on = !kit || kit.dist < (lowTier() ? 45 : 80); for (const p of list) if (p && p.obj && (on || p.obj.visible) && p.obj.visible !== on) p.obj.visible = on; return on; }
 /** Calm screen (⚙️) or what she told the operator: no roll, no shake, an even horizon. */
 export const calm = () => !!save3d.settings.calm;
 export const say = (o, t, s = 2.6) => { if (o && ctx.foot && ctx.foot.say) ctx.foot.say(o, t, s); };

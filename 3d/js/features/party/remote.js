@@ -590,7 +590,7 @@ function step(rc, p, dt, road, cam) {
     rc.tag.sp.scale.set(rc.tag.base * kk, rc.tag.base * rc.tag.aspect * kk, 1);
     rc.tag.sp.visible = dist < 320 && near > 0.02;
     rc.tag.sp.material.opacity = near;
-    rc.tag.sp.position.y = (rc.foot ? 2.35 : 2.6) + (kk - 1) * 0.12;
+    rc.tag.sp.position.y = (rc.foot ? 2.35 : 2.6) + (kk - 1) * 0.12 + (rc.foot && rc.seatY || 0);
     rc.bubble.k = Math.min(2.6, kk);
     rc.bubble.fade = 0.35 + 0.65 * near;
     rc.bubble.update(dt, 3.5 + (kk - 1) * 0.35);
@@ -687,7 +687,9 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
         return;
     }
     // (a seat that carries her off the ground — features/coneypark's train, its wheel —: its height + tilt too)
-    if (seat && seat.abs && ob.parent) { ob.position.y = _seatV.y; if (seat.q) ob.quaternion.copy(_seatQ.invert().multiply(seat.q)); rc.tilted = true; } else if (rc.tilted) { rc.tilted = false; ob.rotation.set(0, 0, 0); }
+    if (seat && seat.abs && ob.parent) { ob.position.y = _seatV.y; if (seat.q) ob.quaternion.copy(_seatQ.invert().multiply(seat.q)); rc.tilted = true; rc.seatY = ob.position.y - 0.4; } else if (rc.tilted) { rc.tilted = false; rc.seatY = 0; ob.rotation.set(0, 0, 0); }
+    // (…and her name over her head there, not over the spot where she got on)
+    { const tg = rc.tag && (rc.tag.sp || rc.tag); if (tg && tg.position && tg.parent === ob.parent && (rc.tilted || rc.tagOff)) { rc.tagOff = rc.tilted; tg.position.x = rc.tilted ? ob.position.x : 0; tg.position.z = rc.tilted ? ob.position.z : 0; } }
     w.update(dt, { walk: a === 0 || a === 3 || a >= 12 ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3 || !!(seat && seat.cheer), air: a === 10 ? 1 : 0 });
 }
 

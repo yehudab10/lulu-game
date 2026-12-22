@@ -16,7 +16,7 @@ on("boot", () => {
     if (!ctx.coney || !ctx.coney.addAttraction) return;
     for (const [id, plot, mod, dz] of RIDES) ctx.coney.addAttraction({
         id, plot, models: ["npcMan", "npcKid", "npcWoman"],
-        build(group, P, kit) { K.hookSeats(); K.keepShared(); const g = new THREE.Group(); g.position.z = dz; group.add(g); if (mod.debug && mod.debug.S === undefined) mod.debug.kit = kit; mod.build(g, kit); g.updateMatrixWorld(true); for (const [x, z, r] of mod.solids || []) kit.solid(x, z + dz, r); },
+        build(group, P, kit) { K.hookSeats(); K.keepShared(); const g = new THREE.Group(); g.position.z = dz; group.add(g); if (mod.debug) mod.debug.kit = kit; mod.build(g, kit); g.updateMatrixWorld(true); for (const [x, z, r] of mod.solids || []) kit.solid(x, z + dz, r); },
         update(dt, t, kit) { if (kit.dist < 260) mod.update(dt, K.now(id === "skee" ? "dash" : id), kit); },
         actions: mod.actions.map(a => Object.assign({}, a, { z: a.z + dz })),
         dispose() { mod.dispose(); },

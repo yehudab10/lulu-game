@@ -202,7 +202,8 @@ export function update(dt, t, kit) {
     S.bars.instanceMatrix.needsUpdate = S.extras.instanceMatrix.needsUpdate = S.extras.instanceColor.needsUpdate = true; S.extras.count = live;
     if (S.snap) { const R = S.snap; S.snap = null; photo(R); }          // (the train + everybody in it are where they are this frame)
     const nt = K.isNight(); S.bulbs.visible = nt || !far; S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12; S.board.material.emissiveIntensity = nt ? 0.5 : 0.25;
-    const P = S.people, her = ctx.foot && ctx.foot.pos;
+    const P = S.people; if (!mine && !K.crowd(kit, Object.values(P))) return;
+    const her = ctx.foot && ctx.foot.pos;
     if (P.izzy) { if (her) { _p.set(her.x, 0, her.z); S.group.worldToLocal(_p); if (Math.hypot(_p.x - BOOTH.x, _p.z - BOOTH.z) < 9 && P.izzy.lookAt) P.izzy.lookAt(_p.x, _p.z, 0.4); } P.izzy.update(dt, { talk: !!(ctx.dialogOpen && S.talking), wave: !!(mine && mine.waveT > 0) }); }
     if (!(mine && mine.party)) for (const i of [0, 1]) if (P["rider" + i]) P["rider" + i].update(dt, {});
 }
@@ -236,7 +237,7 @@ export function ride(want = 0) {
     });
     if (!ok) { S.ride = null; return false; }
     me.idleOn = false;            // (no nodding off in her seat)
-    K.busy("wait"); K.how({ touch: "Tap ✕ to change your mind", pad: "{back}: change your mind", keys: "Backspace: change your mind" });
+    K.busy("wait"); K.how({ touch: "Tap ✕ to change your mind", pad: "{back} change your mind", keys: "Backspace: change your mind" });
     return true;
 }
 const local = (x, y, z, out) => out.set(x, y, z).applyMatrix4(S.group.matrixWorld);
@@ -307,7 +308,7 @@ function step(R, dt, P, me, F) {
         // the two regulars, a row away
         for (const i of [0, 1]) { const p = S.people["rider" + i], q = i ? R.r1 : R.r0; if (!p || !R.party) continue; if (K.taken(4000 + R.train * 8 + q)) { const f = [2, 3, 4, 5].find(j => j !== R.seat && j !== R.r0 && j !== R.r1 && seatFree(R.train, j)); if (f != null) { if (i) R.r1 = f; else R.r0 = f; } p.obj.visible = false; continue; } p.obj.visible = true; carMatrix(s, q >> 1, _m2); _m2.multiply(_m.makeTranslation(seatX(q), SEAT_Y + (i ? 0.26 : 0), -0.42)); _m2.decompose(p.obj.position, p.obj.quaternion, _p); if (riding) sway(s, q, p.obj.position, p.obj.quaternion); if (i) p.obj.scale.setScalar(0.78); p.update(dt, { sit: true, cheer: i === 1 && rt > T.tTop - 1 && rt < T.tBrake }); }
         if (riding) moments(R, rt, dt, me, say, T);
-        if (R.t > 0.8) K.how(!riding && _t.in > RIDE.bars ? { touch: "Tap ✕ to change your mind", pad: "{back}: change your mind", keys: "Backspace: change your mind" } : !riding ? { touch: "Drag to look around", pad: "Right stick: look around", keys: "Mouse: look around · C: another view" } : rt < T.tTop - 8 ? { touch: "Hold HANDS UP · tap SCREAM · tap VIEW", pad: "Hold {interact}: hands up · {honk}: scream · {camera}: view", keys: "Hold Space: hands up · H: scream · C: view" } : R.howOff || "");
+        if (R.t > 0.8) K.how(!riding && _t.in > RIDE.bars ? { touch: "Tap ✕ to change your mind", pad: "{back} change your mind", keys: "Backspace: change your mind" } : !riding ? { touch: "Drag to look around", pad: "Right stick: look around", keys: "Mouse: look around · C: another view" } : rt < T.tTop - 8 ? { touch: "Hold HANDS UP · tap SCREAM · tap VIEW", pad: "Hold {interact} hands up · {honk} scream · {camera} view", keys: "Hold Space: hands up · H: scream · C: view" } : R.howOff || "");
     }
     F.pos.set(R.home.x, 0, R.home.z);
     return true;
@@ -411,14 +412,14 @@ export function lookPhoto() {
     const ok = ctx.foot.script({
         update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && !got && t > 0.8 && (P.interact || P.confirm)) {
             if (K.coins() < C.photo) { K.say(me.obj, pick(L.printBroke)); return true; }
-            got = makePrint(S.shot) && K.pay(C.photo); if (got) { K.noise(0.18, 0.1, 3200); K.sfxWin(false); K.say(me.obj, pick(L.printGot), 3); K.busy("photo2"); K.how({ touch: "Tap ✕ to step away", pad: "{back}: step away", keys: "Backspace: step away" }); }
+            got = makePrint(S.shot) && K.pay(C.photo); if (got) { K.noise(0.18, 0.1, 3200); K.sfxWin(false); K.say(me.obj, pick(L.printGot), 3); K.busy("photo2"); K.how({ touch: "Tap ✕ to step away", pad: "{back} step away", keys: "Backspace: step away" }); }
             return true;
         }
         if (t > 0.5 && (P.back || ((!buy || got) && (P.interact || P.confirm)) || Math.hypot(input.moveX, input.moveY) > 0.5)) { K.busy(""); K.say(me.obj, S.photo ? S.photo.hands ? pick(["Look at my hands! So brave!", "That's going on the fridge."]) : pick(["Is that my face? That's my FACE?", "I look like I saw the bill."]) : "Somebody has to be first."); return false; } return true; },
         camera(dt) { const tall = ctx.camera.aspect < 1; local(BOARD.x - (tall ? 0 : 0.35), 2.2, BOARD.z + (tall ? 7.6 : 4.0), _pos); local(BOARD.x - (tall ? 0 : 0.35), 2.12 + (tall ? 0 : 0.12), BOARD.z + 0.9, _look); ctx.cam.cinematic(_pos, _look, dt, 4, 50); return true; },
         abort() { K.busy(""); },
     });
-    if (ok) { K.busy(buy ? "photo" : "photo2"); K.how(buy ? { touch: `PRINT IT · ${C.photo} coins, for your wall`, pad: `{interact}: a print for your wall · ${C.photo} coins · {back}: step away`, keys: `E: a print for your wall · ${C.photo} coins · Backspace: step away` } : { touch: "Tap ✕ to step away", pad: "{back}: step away", keys: "Backspace: step away" }); }
+    if (ok) { K.busy(buy ? "photo" : "photo2"); K.how(buy ? { touch: `PRINT IT · ${C.photo} coins, for your wall`, pad: `{interact} a print for your wall · ${C.photo} coins · {back} step away`, keys: `E: a print for your wall · ${C.photo} coins · Backspace: step away` } : { touch: "Tap ✕ to step away", pad: "{back} step away", keys: "Backspace: step away" }); }
 }
 /** Colliders (the deck's front, the booth, the board): [x, z, r]. */
 export const solids = [...Array(14)].map((_, i) => [-13 + i * 2, 13.6, 1.5]);

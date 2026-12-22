@@ -28,6 +28,7 @@ module.exports = {
     const near = async (id, x, z, h = Math.PI) => { await g(`(() => { const E = ctx.coney.attraction("${id}"), F = ctx.foot.debug.F, w = E.kit.toWorld(${x}, ${z}), y = E.kit.heading(${h}); F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.h = y; F.lulu.obj.rotation.y = y; ctx.cam.free.reset(y); ctx.cam.snap(); return true; })()`); await t.frames(20); };
     const pickOpt = async re => { await t.until(`__lulu3d.ctx.dialogOpen`, "asked", 8000); await t.frames(20); await t.click(re); await t.frames(4); if (await g(`ctx.dialogOpen`)) await t.click(re); await t.frames(4); };
     const c0 = await coins();
+    t.check("nothing of the highway follows her in: no SCORE, no \"find a car to borrow\", no driving line", await t.L(`(() => { const e = document.querySelector(".pill.score"); return (!e || getComputedStyle(e).display === "none") && !document.querySelector(".foot-goal") && !/ored of driving|BETTER ride/.test(document.body.textContent); })()`));
     if (part("coaster")) {
       const S = `${D}.coaster.S`;
       await near("coaster", 9.4, 29); await t.shot(tag + "front");

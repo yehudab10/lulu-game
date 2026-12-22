@@ -99,7 +99,9 @@ export const skee = {
         for (const f of H.fly) { f.t += dt; const u = Math.min(1, f.t / f.dur), up = f.back ? Math.sin(u * Math.PI) * f.u : f.u * Math.min(1, u * 1.15); const sink = f.pts && u > 0.87 ? (u - 0.87) * 1.6 : 0; if (bi < 10) put(H.balls, bi++, LX(f.lane) + f.x * up / Math.max(0.2, f.u), 1.2 + up * 0.3 - sink, 2.55 - up * 3.3, f.t * 9); }
         H.fly = H.fly.filter(f => { if (f.t < f.dur) return true; if (f.cb) f.cb(); return false; });
         if (r.phase === "race") for (const k of [0, 1]) { if (!H.riv[k].obj.visible) continue; const m = Math.floor((r.t + k) / 1.9); if (H["b" + k] !== m) { H["b" + k] = m; if (H.fly.length < 8) H.fly.push({ lane: k ? 3 : 1, t: 0, dur: 1.1, x: Math.sin(m * 7.3 + k) * 0.25, u: 0.45 + 0.4 * Math.abs(Math.sin(m * 3.1 + k)), pts: 1 }); H.riv[k].act && H.riv[k].act("toss"); } }
+        if (H.hold && bi < 10 && G && !G.end) put(H.balls, bi++, H.hold[0], 1.2, 2.5 + H.hold[1]); H.hold = null;          // (the next ball, pulled back as she holds)
         H.balls.count = bi; H.balls.instanceMatrix.needsUpdate = true;
+        if (!K.crowd(H.kit, [H.host])) { for (const p of H.riv) p.obj.visible = false; return; }
         H.host.update(dt, { talk: r.phase === "race", wave: r.phase === "lobby" && r.t < 2 }); H.riv.forEach((p, k) => p.update(dt, { cheer: r.phase === "rest" && S[k ? 3 : 1] >= SKEE.goal }));
         if (H.n !== n) { H.n = n; if (ctx.foot && ctx.foot.pos && H.kit && H.kit.dist < 8 && !G) K.say(H.host.obj, pick(L.feivel), 3); }
         if (r.phase === "race" && H.bell !== n) { H.bell = n; if (H.kit && H.kit.dist < 14) { K.tone(1320, 0.13, "square", 0.06); K.tone(1320, 0.3, "square", 0.05, 0, 0.18); } }
@@ -128,7 +130,7 @@ export const skee = {
             cells([["points", `${G.score}/${SKEE.goal}`], ["place", ["", "1st", "2nd", "3rd", "4th", "5th"][1 + H.S.filter((s, i) => i !== lane && s > G.score).length]], ["time", Math.ceil(r.left)]], SKEE.cols[lane]);
             const th = G.T.update(dt); power(G.T.holding ? G.T.power : 0, [0.76, 0.87]);
             // where it's aimed: the ball waits at the foot of the lane, turned her way
-            if (H.balls.count < 10) put(H.balls, H.balls.count++, LX(lane) + G.T.aim * 0.35, 1.2, 2.62); H.balls.instanceMatrix.needsUpdate = true;
+            H.hold = [LX(lane) + G.T.aim * 0.5, G.T.holding ? G.T.power * 0.22 : 0];
             if (th) { const q = R.roll(th.aim, th.p); me.act && me.act("toss"); K.showToss(code(G.n, G.score)); K.noise(0.35, 0.05, 420); H.fly.push({ lane, t: 0, dur: 0.95, x: q.x, u: q.u, pts: q.pts, back: q.back, cb: () => { if (!H.game || G.end) return; G.score += q.pts; if (q.pts) { pop("+" + q.pts, q.pts === 3 ? "#FF5252" : "#FFE14F"); K.tone(500 + q.pts * 160, 0.12, "square", 0.05); } else { K.tone(170, 0.16, "triangle", 0.08, 120); if (Math.random() < 0.3) K.say(H.host.obj, pick(L.feivelTease), 2.4); } } }); }
             return false;
         });
@@ -155,10 +157,11 @@ export const rings = {
     update(dt, t) {
         B.lit(t); const now = K.now("rings"), w = B.game ? B.w : 0.12 * Math.sin(now * 0.4); B.rw = (B.rw || 0) + (w - (B.rw || 0)) * Math.min(1, dt * 3); const s = Math.abs(B.rw) / 0.22; B.ribbon.rotation.set(0, B.rw < 0 ? Math.PI : 0, (-1.35 * (1 - Math.min(1, s)) + Math.sin(now * 9) * 0.07)); 
         let i = 0; for (const b of B.on) { b.t += dt; const u = Math.min(1, b.t / 0.8); if (u < 1) put(B.bagels, i++, b.a[0] + (b.b[0] - b.a[0]) * u, b.a[1] + (b.b[1] - b.a[1]) * u + Math.sin(u * Math.PI) * 1.1, b.a[2] + (b.b[2] - b.a[2]) * u, 0.3 * (1 - u), b.t * 9); else { if (!b.landed) { b.landed = true; b.cb && b.cb(); } if (b.hit) put(B.bagels, i++, b.b[0], b.b[1] - 0.12 - 0.05 * Math.min(1, (b.t - 0.8) * 5), b.b[2], Math.sin(b.t * 14) * 0.3 * Math.max(0, 1.5 - b.t), 0); else if (b.t < 1.5) put(B.bagels, i++, b.b[0] + (b.t - 0.8) * b.vx, Math.max(0.2, b.b[1] - 5 * (b.t - 0.8) ** 2), b.b[2] - (b.t - 0.8) * 0.8, b.t * 8, b.t * 5); } if (i > 11) break; }
+        if (B.hold && i < 12) put(B.bagels, i++, B.hold[0], B.hold[1], 2.75, 0.45); B.hold = null;
         B.bagels.count = i; B.bagels.instanceMatrix.needsUpdate = true;
         // somebody else's bagels: the same throw to the same bottle (the foot code says which)
         for (const o of K.othersAt(B.group, 0, 3, 9)) { const c = K.boothCode(o) - 2000; if (c < 0 || c >= 189) continue; const n = Math.floor(c / 21), hit = c % 21 - 1, w = B.was[o.id]; if (n && w != null && n > w && B.on.length < 10) { _v.set(o.x, 0, o.z); B.group.worldToLocal(_v); const at = hit >= 0 ? neck(hit) : [_v.x * 0.5 + Math.sin(n * 9) * 1.4, 1.7 + (n % 3) * 0.4, -0.6]; B.on.push({ t: 0, a: [_v.x, 1.5, 2.6], b: at, hit: hit >= 0, vx: Math.sin(n * 5) * 2, other: true }); } B.was[o.id] = n; }
-        B.host.update(dt, { talk: !!B.game && Math.sin(now) > 0.6 });
+        if (K.crowd(B.kit, [B.host])) B.host.update(dt, { talk: !!B.game && Math.sin(now) > 0.6 });
     },
     start() {
         if (B.game) return; if (!K.pay(RINGS.cost)) { K.say(B.host.obj, pick(L.broke)); return; }
@@ -174,15 +177,15 @@ export const rings = {
             if (G.end) return G.t - G.end > 2.6;
             const th = G.T.update(dt); power(G.T.holding ? G.T.power : 0, null);
             // the next bagel in hand, held where she's aiming
-            if (G.n < RINGS.bagels) { if (B.bagels.count < 12) put(B.bagels, B.bagels.count++, G.T.aim * 1.9, 1.35 + (G.T.holding ? G.T.power * 0.25 : 0), 2.75, 0.3); B.bagels.instanceMatrix.needsUpdate = true; }
+            if (G.n < RINGS.bagels) { B.hold = [sx * 0.4 + G.T.aim * 1.9, 1.35 + (G.T.holding ? G.T.power * 0.3 : 0)]; }
             if (th && G.n < RINGS.bagels) {
                 const w = B.w, q = R.toss(th.aim, th.p, w, B.gold), row = K.clamp(q.row, -1, 4.2), at = q.hit >= 0 ? neck(q.hit) : [(q.col - 2) * 0.95, 1.5 + row * 0.42 - 0.1, 0.6 - row * 1.15]; G.n++; G.lastHit = q.hit; me.act && me.act("toss"); K.showToss(2000 + G.n * 21 + q.hit + 1); K.noise(0.2, 0.05, 900);
-                B.on.push({ t: 0, a: [th.aim * 1.9, 1.5, 2.6], b: at, hit: q.hit >= 0, vx: Math.sin(G.n * 5) * 2, cb: () => { G.score += q.pts; if (q.pts) { pop("+" + q.pts, q.pts === 5 ? "#FFC107" : "#FFE14F"); K.tone(900, 0.1, "triangle", 0.12); K.tone(1320, 0.2, "sine", 0.08, 0, 0.06); if (q.pts === 5 || Math.random() < 0.4) K.say(B.host.obj, pick(q.pts === 5 ? L.faigyGold : L.faigyHit), 2.2); } else { K.tone(1500 + Math.random() * 300, 0.06, "triangle", 0.09); K.tone(260, 0.1, "square", 0.04, 180, 0.08); if (Math.random() < 0.4) K.say(B.host.obj, pick(L.faigyMiss), 2.4); } } });
+                B.on.push({ t: 0, a: [sx * 0.4 + th.aim * 1.9, 1.5, 2.75], b: at, hit: q.hit >= 0, vx: Math.sin(G.n * 5) * 2, cb: () => { G.score += q.pts; if (q.pts) { pop("+" + q.pts, q.pts === 5 ? "#FFC107" : "#FFE14F"); K.tone(900, 0.1, "triangle", 0.12); K.tone(1320, 0.2, "sine", 0.08, 0, 0.06); if (q.pts === 5 || Math.random() < 0.4) K.say(B.host.obj, pick(q.pts === 5 ? L.faigyGold : L.faigyHit), 2.2); } else { K.tone(1500 + Math.random() * 300, 0.06, "triangle", 0.09); K.tone(260, 0.1, "square", 0.04, 180, 0.08); if (Math.random() < 0.4) K.say(B.host.obj, pick(L.faigyMiss), 2.4); } } });
             }
             return false;
         });
     },
-    dispose() { Object.assign(B, { group: null, bottles: null, bagels: null, host: null, ribbon: null, on: [], gold: null }); },
+    dispose() { Object.assign(B, { group: null, hold: null, bottles: null, bagels: null, host: null, ribbon: null, on: [], gold: null }); },
 };
 rings.actions = [{ id: "rings", x: 0, z: 5.4, r: 3.4, label: () => `TOSS BAGELS · ${RINGS.cost} coins`, act: () => rings.start() }];
 
@@ -210,14 +213,14 @@ export const fink = {
         F.host = person(group, STAND.host, 3.6, 1.6, -0.5, 0.1);
     },
     update(dt, t) {
-        F.lit(t); F.host.update(dt, { talk: !!F.game && F.game.t < 2 });
+        F.lit(t); if (K.crowd(F.kit, [F.host])) F.host.update(dt, { talk: !!F.game && F.game.t < 2 });
         const T = (ctx.arcade && ctx.arcade.tickets) || 0, key = PRIZES.map(p => (owned(p) ? 2 : T >= p.t ? 1 : 0)).join("");
         if (key !== F.key) { F.key = key; PRIZES.forEach((p, i) => F.tags[i].userData.redraw((g, w, h) => { g.fillStyle = key[i] === "2" ? "#2E7D32" : key[i] === "1" ? "#FFF8E1" : "#4A3560"; g.fillRect(0, 0, w, h); g.strokeStyle = "#FF9F1C"; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); if (key[i] === "2") return K.words(g, "YOURS", w / 2, h / 2 + 2, 40, "#FFF"); g.fillStyle = "#FF9F1C"; g.fillRect(36, 20, 52, 28); K.words(g, String(p.t), 164, h / 2 + 2, 44, key[i] === "1" ? "#BF360C" : "#FFB74D"); })); }
     },
     start() {
         K.say(F.host.obj, pick(L.fink), 3); let i = 0, nav = new Nav(), tap = null;
         play(F, "fink", [0, 1.7, -1.7].find(x => !K.othersAt(F.group, x, 4.2, 0.9).length) ?? 0, 4.2, tall => [0, tall ? 2.25 : 2.4, tall ? 6.3 : 4.9, 0, tall ? 1.45 : 1.95, -1.4, tall ? 88 : 50], (G, dt, P) => {
-            if (!G.off) { G.T.unbind(); G.off = bindPointer({ active: () => !ctx.paused, up: e => { let b = -1, bd = 90; for (let j = 0; j < 8; j++) { const s = spot(j); local(F, s[0], s[1] + 0.3, s[2], _v).project(ctx.camera); const d = Math.hypot((_v.x + 1) / 2 * innerWidth - e.clientX, (1 - _v.y) / 2 * innerHeight - e.clientY); if (d < bd) { bd = d; b = j; } } if (b >= 0) tap = b; } }); K.how({ touch: "Tap a prize, tap it again to take it", pad: "Stick: point · {interact}: take it · {back}: leave", keys: "Arrows: point · Space: take it · Backspace: leave" }); }
+            if (!G.off) { G.T.unbind(); G.off = bindPointer({ active: () => !ctx.paused, up: e => { let b = -1, bd = 90; for (let j = 0; j < 8; j++) { const s = spot(j); local(F, s[0], s[1] + 0.3, s[2], _v).project(ctx.camera); const d = Math.hypot((_v.x + 1) / 2 * innerWidth - e.clientX, (1 - _v.y) / 2 * innerHeight - e.clientY); if (d < bd) { bd = d; b = j; } } if (b >= 0) tap = b; } }); K.how({ touch: "Tap a prize, tap it again to take it", pad: "Stick: point · {interact} take it · {back} leave", keys: "Arrows: point · Space: take it · Backspace: leave" }); }
             let go = P.interact || P.confirm; const n = nav.step(dt, P);
             if (n.edge) { i = (i + n.dx + (n.dy ? 4 : 0) + 8) % 8; K.tone(660, 0.03, "square", 0.03); }
             if (tap != null) { if (tap === i) go = true; else { i = tap; K.tone(660, 0.03, "square", 0.03); } tap = null; }
