@@ -25,9 +25,10 @@ export function takeLulu(folk, inside, frame) {
             p.obj.updateWorldMatrix(true, true); p.obj.getWorldQuaternion(_o).invert(); const names = Object.keys(M.I), Q = P.Q; let low = 9;
             for (const n of names) { const b = p.bones[FROM[n]], i = M.I[n] * 4; if (!b) continue; b.getWorldQuaternion(_q).premultiply(_o); _q.multiply(_r.copy(L.rest[FROM[n]]).invert()); const arm = /^(arm|fore|hand|fing)/.test(n); if (arm) _q.multiply(hang[n.slice(-1)]); Q[i] = _q.x; Q[i + 1] = _q.y; Q[i + 2] = _q.z; Q[i + 3] = _q.w; }
             // her hips' own path (a bob, a sit, a crouch), scaled to these legs; the lower shoe where her own lower shoe is
-            p.bones.Hips.getWorldPosition(_v); p.obj.worldToLocal(_v); for (const f of ["FootL", "FootR"]) { p.bones[f].getWorldPosition(_w); p.obj.worldToLocal(_w); low = Math.min(low, _w.y); }
-            P.place(B, _v.x, _v.y * B.hipY / 0.86, _v.z, Math.max(0, low - 0.085));
-            s.root = (L.root || (L.root = new THREE.Matrix4())).multiplyMatrices(frame, p.obj.matrixWorld); s.root.elements[13] += 0.055; folk.fill(s, false); const talk = !!(p.talkT > 0 || (p.last && p.last.talk)); s.t += dt; s.face(dt, talk, null); s.write();
+            p.bones.Hips.getWorldPosition(_v); p.obj.worldToLocal(_v); for (const f of ["FootL", "FootR"]) { p.bones[f].getWorldPosition(_w); p.obj.worldToLocal(_w); const y = _w.y; p.bones[f].getWorldQuaternion(_q).premultiply(_o).multiply(_r.copy(L.rest[f]).invert()); for (const z of [-0.06, 0.13]) low = Math.min(low, y + _w.set(0, -0.085, z).applyQuaternion(_q).y); }          // (heel and toe, not the ankle: that one rises when she pushes off)
+            P.place(B, _v.x, _v.y * B.hipY / 0.86, _v.z, Math.max(0, low));
+            s.root = (L.root || (L.root = new THREE.Matrix4())).multiplyMatrices(frame, p.obj.matrixWorld); s.root.elements[13] += Math.max(0, 0.055 - p.obj.matrixWorld.elements[13]);          // (the paving is painted 5.5 cm above y 0; foot stands her at 5 already)
+             folk.fill(s, false); const talk = !!(p.talkT > 0 || (p.last && p.last.talk)); s.t += dt; s.face(dt, talk, null); s.write();
         },
         set(v) { L.on = v; if (!v) drop(); }, drop,
     };
