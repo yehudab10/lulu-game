@@ -30,7 +30,8 @@ export const nums = town => S.nums[town] || {};
 export function world(town) {
     if (FORCE.world) return Object.assign({ nums: nums(town), chest: purse(town), town }, FORCE.world);
     let rung = 0; try { rung = (ctx.power && ctx.power.on && ctx.power.rung) || 0; } catch (e) { /* */ }
-    return { town, mayor: isMayor(town) ? town : "", rung: typeof rung === "number" ? rung : 0, fame: Math.max(lvl("generous"), lvl("trusted")), fear: lvl("feared"), chest: purse(town), nums: nums(town) };
+    const L = (ctx.works && ctx.works.lift && ctx.works.lift(town)) || {};          // (Coney Island: who's behind her there — the old-timers, Mr. Fink, the cousins: works/power.js)
+    return { town, mayor: isMayor(town) ? town : "", rung: Math.min(5, (typeof rung === "number" ? rung : 0) + (L.rung || 0)), fame: Math.min(3, Math.max(lvl("generous"), lvl("trusted")) + (L.fame || 0)), fear: Math.min(3, lvl("feared") + (L.fear || 0)), chest: purse(town), nums: nums(town) };
 }
 const townOf = i => I.WHERE[i.where].town;
 /** The world an idea is judged in: a new one by who she is now; a started one by who she was that day (the row every machine agrees on). */
