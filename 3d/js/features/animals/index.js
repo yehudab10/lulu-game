@@ -30,6 +30,8 @@ import { petMind, dogOdds, JB } from "./jobs.js";
 import { parrotTick, hear, repeat, PR } from "./parrot.js";
 import { gooseMind, gooseMenu, gooseTick, guard, guards, call, post, GS } from "./goose.js";
 import { cityTick, hensOut, eggsBy, CT } from "./city.js";
+import { localsTick, outHere, ziskindHelps, garbage, LC, dropLocals, spotsNow, actLocal } from "./locals.js";
+import { toShow, fansTick, showNews, showOpen, SW } from "./show.js";
 import { MALKA, GOOSE } from "./jobs-data.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fill = (t, name) => t.replace(/\{name\}/g, name);
@@ -134,7 +136,7 @@ export function gone(id) {
 
 /** Malka is writing; the goat is in the car. → "eaten" (she gives up) | "again" (she has another pad) | null (no goat). crime/corrupt.js asks. */
 export async function malka(who) {
-    const c = W.comp, pet = isOn() ? ctx.pets.active() : null; if (!pet || !c || !(W.where === "car" || (c.shoulder && ctx.state === "playing"))) return null;
+    const c = W.comp, pet = isOn() ? ctx.pets.active() : null; if (isOn() && !(pet && c && (W.where === "car" || (c.shoulder && ctx.state === "playing")))) return ziskindHelps(who); if (!pet || !c || !(W.where === "car" || (c.shoulder && ctx.state === "playing"))) return null;
     if (pet.species !== "goat") {      // (a rabbit's ears, a cat on her pad, a bird that says it all: jobs-data.js › MALKA)
         const R = MALKA[pet.species]; if (!R) return null; const F = ctx.animals.debug.force.malka, up = F != null ? F : Math.random() < R.up;
         c.animal.set(pet.species === "goose" ? "hiss" : c.animal.clips.speak ? "speak" : "ride", { restart: true, once: pet.species !== "goose", then: "ride" }); c.chewT = 1.8; if (pet.species === "goose") voice("honk", c.group); else worldApi.voice(pet.species);
@@ -160,7 +162,7 @@ hook("tick", dt => {
     if (RT.at && W.comp && W.where === "foot" && along()) { W.comp.place(RT.at.x, RT.at.z, RT.at.h); RT.at = null; }
     if (ctx.animals.debug.eachTick) ctx.animals.debug.eachTick(dt);      // (tests: a player who walks)
     HZ.list.length = 0; if (live) { looseTick(dt); if (ST.comp && !ST.comp.up) HZ.list.push({ x: ST.comp.x, z: ST.comp.z, r: 0.4, what: "goat" }); }
-    gooseTick(dt, live); if (live) { parrotTick(dt); cityTick(dt); }
+    gooseTick(dt, live); if (live) { parrotTick(dt); cityTick(dt); localsTick(dt); fansTick(dt); } else if (LC.live.size) dropLocals();
     if ((slow -= dt) > 0) { if (live) { strayTick(dt); doorsTick(dt); } return; }
     slow = 0.4;
     PAPER.tick(live && ctx.state !== "interior");
@@ -170,7 +172,7 @@ hook("tick", dt => {
 });
 on("run:start", () => { if (isOn()) wear(); });
 on("animals:brake", e => { if (ctx.paused || !isOn()) return; const l = LL.brake[e.what]; if (l && ctx.banter && ctx.banter.say) try { ctx.banter.say(pickOf(l)); } catch (err) { /* quiet */ } });
-CHAT_EXTRA.push(day => { const n = news(); return isOn() && n && Math.abs((n.day | 0) - dayNo()) <= 1 && LL.news[n.kind] ? [{ day, who: "kvetchman", text: LL.news[n.kind], paper: true }] : []; });
+CHAT_EXTRA.push(day => { const n = news(); return isOn() && n && Math.abs((n.day | 0) - dayNo()) <= 1 && (LL.news[n.kind] || showNews(n)) ? [{ day, who: "kvetchman", text: LL.news[n.kind] || showNews(n), paper: true }] : []; });
 
 // ── other players: a goat ate it there too (one small event a meal) ──
 on("animals:ate", e => { if (!e || e.kind === "malka") return; try { if (ctx.mp && ctx.mp.event && ctx.mp.connected) { ctx.mp.event("goat", { k: String(e.key).slice(0, 40) }); RT.sent++; } } catch (err) { /* offline */ } });
@@ -178,8 +180,8 @@ on("mp:event", e => { if (!e || e.k !== "goat" || !e.d || !isOn() || e.late) ret
 
 ctx.animals = {
     get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot, layFor, outNow, wire,
-    guard, guards, call, post, hear,
+    guard, guards, call, post, hear, outHere, toShow,
     /** Every animal out on this screen right now: [{ x, z, r, what }] (features/ruckus: nobody flies into one). */
     around() { const o = HZ.list.map(h => ({ x: h.x, z: h.z, r: h.r, what: h.what })), c = W.comp; if (c && W.where === "foot") o.push({ x: c.x, z: c.z, r: 0.45, what: c.sp }); if (ctx.pets.netDebug) for (const p of ctx.pets.netDebug().pups) if (!p.attached && p.visible) o.push({ x: p.x, z: p.z, r: 0.45, what: p.sp }); return o; },
-    debug: { CT, hensOut, eggsBy, JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    debug: { SW, showOpen, LC, garbage, spotsNow, actLocal, CT, hensOut, eggsBy, JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };

@@ -63,7 +63,7 @@ export const L = {
 /** Nothing holy is a gag, and a school day is a school day: here it stays outside, somebody holds it. (a prefix counts) */
 export const HOLD = ["shul", "yeshiva", "school", "semMain", "semDorm", "purposeSimcha", "kollege"];
 /** …and here nobody brings an animal at all (a cell, a plane, a stage show): as before. */
-export const NEVER = ["fedprison", "power", "tka", "benGurion", "hotelPlane", "coneyQ", "manhattanQ"];
+export const NEVER = ["fedprison", "power", "tka", "benGurion", "hotelPlane", "coneyQ", "manhattanQ", "petShow"];
 /** Which kind of place a room is (the first prefix that fits), and who speaks there (the first of `who` who's in, else the nearest). */
 export const KIND = [
     ["court", ["courthouse", "roadsideCourt"], ["bailiff", "clerk", "judge"]],
