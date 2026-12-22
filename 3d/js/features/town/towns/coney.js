@@ -25,6 +25,7 @@ export default {
     seed: 50,
     cell: 70,
     noStops: true,
+    noFronts: true,                       // (its shops are scenery: nothing to rent, nothing to claim)
     paveToFronts: true,
     squares: [
         { name: "The Pier", x0: -68, x1: -52, z0: 100, z1: 216 },

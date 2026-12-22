@@ -1058,7 +1058,7 @@ function* placeFace(B, kind, fr, counters) {
         // (features/storefronts: every shopfront, in build order — its state + the name it really shows (a street never
         //  repeats one: town/fronts.js' namer), where its door is)
         // (a town abroad — region ≠ "us" — keeps its own signs: no storefront states / leases there)
-        const home = !B.def.region || B.def.region === "us";
+        const home = !B.def.noFronts && (!B.def.region || B.def.region === "us");      // (noFronts: shopfronts for the look only, none to rent or walk into — Coney Island)
         if (home && text && (k === "town_shop" || k === "town_mw_store")) {
             const list = k === "town_shop" ? "shops" : (it.list || "avej");
             let st = null;
