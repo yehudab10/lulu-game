@@ -180,7 +180,7 @@ addPiece("traffic", root => {
             for (const o of ob) {
                 if (Math.abs(o.x - S.x) > 34 || Math.abs(o.z - S.z) > 34) continue;
                 for (const [px, pz] of o.pts) {
-                    const w = wayOf(px, pz, S.u + 15, 20), d = wrap(w.u - S.u); if (d < 0.2 || d > tv.see + S.half || w.d > 6) continue;
+                    const w = wayOf(px, pz, S.u + 15, 20), d = wrap(w.u - S.u); if (d < (S.pass ? S.half + 0.6 : 0.2) || d > tv.see + S.half || w.d > 6) continue;      // (going round her: beside her already is past her)
                     wayAt(w.u, 0, _w); const lat = (px - _w.x) * Math.cos(_w.h) - (pz - _w.z) * Math.sin(_w.h), mine2 = S.pass ? S.pass.side : swingAt(w.u, standing);
                     if (Math.abs(lat - mine2) > (S.w.kind === "tsq_bus" ? 1.3 : 0.92) + o.r + 0.12) continue;
                     const r = d - S.half - o.r - tv.room, along = o.speed > 0.5 ? o.speed * Math.max(0, Math.cos(o.h - _w.h)) : 0;
@@ -202,6 +202,7 @@ addPiece("traffic", root => {
                 const to = [blocker.lat + need, blocker.lat - need].sort((p, q) => Math.abs(p) - Math.abs(q)).find(free), side = to != null ? to : S.waited > 3 ? Math.min(4.7, blocker.lat + need) : null;
                 if (side != null) { S.pass = { side, to: blocker.u + S.half + 4 }; S.waited = 0; TRAFFIC.stats.passes++; } else { S.stood = tv.pass - 2; S.waited = (S.waited || 0) + 1; }
             }
+            if (S.pass && stuck && S.stood > tv.pass + 14) { S.pass = 0; S.stood = tv.pass - 1; S.waited = 4; }                      // (she moved over too: think again)
             if (S.pass && wrap(S.u - S.pass.to) > 0) { S.pass = 0; S.stood = 0; }
             const wantSide = S.pass ? S.pass.side : swingAt(S.u + 2, standing), ds = wantSide - S.side, most = (S.pass || S.side > 1.7 || S.side < 0 ? 1.7 : 6) * dt; S.side += Math.max(-most, Math.min(most, ds));
             if (S.pass && Math.abs(S.pass.side - S.side) > 0.6) { S.u -= Math.max(0, step - 0.5 * dt); S.lag = goal - S.u; }        // (over first, then past)
