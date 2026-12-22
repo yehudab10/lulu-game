@@ -23,7 +23,7 @@ function hut(group, w, back, stripe, name, tag, bg) {
     k.box(w, h, 0.2, back, 0, h / 2, -5.4); for (const s of [-1, 1]) { k.box(0.2, h, 8.4, back, s * (w / 2 - 0.1), h / 2, -1.2); k.box(0.26, h + 0.3, 0.26, "#FFF3DC", s * (w / 2 - 0.13), h / 2, 3.1); }
     k.box(w, 0.1, 8.8, "#8A6238", 0, 0.05, -1.1); k.box(w - 0.4, 0.95, 0.5, stripe, 0, 0.48, 3.0); k.box(w - 0.2, 0.08, 0.72, "#FFF3DC", 0, 0.97, 3.0);
     const n = Math.round(w / 0.9); for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * w / n; k.box(w / n, 0.08, 2.3, i % 2 ? "#FFF8EC" : stripe, x, h - 0.25, 4.0, { rx: 0.32 }); k.cyl(w / n / 2, w / n / 2, 0.06, i % 2 ? "#FFF8EC" : stripe, x, h - 0.66, 5.08, { rx: Math.PI / 2 }, 10); }
-    k.box(w, 0.16, 8.8, "#5D4037", 0, h + 0.05, -1.2);
+    k.box(w, 0.16, 8.8, "#C9A27A", 0, h + 0.05, -1.2);
     group.add(k.build("booth"));
     const sg = K.sign(w - 0.8, 1.35, 768, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = "#FFD54F"; g.lineWidth = 8; g.strokeRect(8, 8, W - 16, H - 16); K.words(g, name, W / 2, H * (tag ? 0.42 : 0.52), H * 0.44, "#FFF8E1", { stroke: "rgba(0,0,0,.45)", lw: 8, w: W - 60 }); if (tag) K.words(g, tag, W / 2, H * 0.8, H * 0.2, "#FFD54F", { w: W - 80 }); });
     sg.position.set(0, h + 0.85, 3.3); group.add(sg);
@@ -32,7 +32,7 @@ function hut(group, w, back, stripe, name, tag, bg) {
     const bl = K.bulbs(B, 0.07, "booth_bulbs"); group.add(bl);
     // after dark the inside is lit from its own lamp (no light added to the scene: the back wall glows warm)
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.5, h - 0.4), new THREE.MeshBasicMaterial({ color: "#FFB060", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); glow.position.set(0, h / 2, -5.2); group.add(glow);
-    return t => { const nt = K.isNight(); bl.userData.tick(t, nt); sg.material.emissiveIntensity = nt ? 0.75 : 0.12; glow.material.opacity = nt ? 0.22 : 0; glow.visible = nt; };
+    return t => { const nt = K.isNight(); bl.userData.tick(t, nt); sg.material.emissiveIntensity = nt ? 0.75 : 0.12; glow.material.opacity = nt ? 0.24 : 0.07; };
 }
 const person = (group, d, x, z, ry, y = 0) => { const p = spawnPerson(d.key, { colors: d.colors, scale: d.key === "npcKid" ? 0.8 : 1 }); p.obj.position.set(x, y, z); p.obj.rotation.y = ry; p.obj.name = "cp_" + d.name; group.add(p.obj); return p; };
 const local = (S, x, y, z, v) => v.set(x, y, z).applyMatrix4(S.group.matrixWorld);
@@ -40,7 +40,7 @@ const tickets = (n, title, score, line) => { if (ctx.arcade && ctx.arcade.addTic
 /** She stands at the counter and plays: walk to (x, z), then tick(dt, P) until it says true; the camera at from → look. */
 function play(S, id, x, z, shot, tick, end) {
     const me = ctx.foot.person, F = ctx.foot.debug && ctx.foot.debug.F; if (!me || S.game) return false;
-    const G = S.game = { t: 0, at: false, T: new Thrower({ period: 1.5 }), done: false };
+    const G = S.game = { t: 0, at: false, T: new Thrower({ period: 1.5, held: () => input.jumpHeld }), done: false };
     const stop = () => { if (G.done) return; G.done = true; G.T.unbind(); if (G.off) G.off(); power(null); atMachine(false); K.busy(""); ctx.foot.pose(0); S.game = null; if (end) end(G); };
     const ok = ctx.foot.script({
         noPickups: true,
@@ -63,7 +63,7 @@ const H = { group: null, game: null }, LX = i => (i - 2) * 2.3;
 export const skee = {
     debug: H, plot: "skee", models: ["npcMan", "npcKid", "npcWoman"],
     build(group) {
-        H.group = group; H.lit = hut(group, 13, "#0D3B66", "#1E88E5", SKEE.name, "FIRST FISH HOME WINS", "#0B2E50");
+        H.group = group; H.lit = hut(group, 13, "#2C7DB8", "#1E88E5", SKEE.name, "FIRST FISH HOME WINS", "#0B2E50");
         const k = new Kit(), col = SKEE.cols;
         for (let i = 0; i < 5; i++) {
             const x = LX(i); k.box(1.7, 0.1, 3.6, "#D7B27A", x, 1.12, 1.0, { rx: 0.09 }); for (const s of [-1, 1]) k.box(0.1, 0.24, 3.7, col[i], x + s * 0.88, 1.2, 1.0, { rx: 0.09 }); k.box(1.86, 0.42, 0.12, col[i], x, 1.42, -0.86); k.box(1.7, 0.9, 3.4, "#0B2E50", x, 0.5, 0.95);
@@ -100,7 +100,7 @@ export const skee = {
     start() {
         if (H.game) return; if (!K.pay(SKEE.cost)) { K.say(H.host.obj, pick(L.broke)); return; }
         const busy = K.friendsAt("skee").map(q => q.lane), lane = [2, 0, 4].find(i => !busy.includes(i)) ?? 2;
-        play(H, "skee", LX(lane), 4.15, tall => [LX(lane) * 0.9, tall ? 3.5 : 2.75, tall ? 7.2 : 5.9, LX(lane) * 0.55, tall ? 2.2 : 2.15, -2, tall ? 66 : 52], (G, dt, P, me) => {
+        play(H, "skee", LX(lane), 4.15, tall => [LX(lane) * 0.9, tall ? 3.0 : 2.75, 5.9, LX(lane) * (tall ? 0.3 : 0.55), tall ? 2.0 : 2.15, -2, tall ? 82 : 52], (G, dt, P, me) => {
             const r = R.round(K.now());
             if (G.lane == null) { G.lane = lane; G.score = 0; G.n = r.phase === "lobby" && r.t > 1 ? r.n : r.n + 1; }
             if (r.n < G.n) { K.hurry(dt * 9); cells([["next race", "…"]], SKEE.cols[lane]); K.share("skee", G.n, lane, 0); return false; }          // (alone she never waits a race out)
@@ -129,7 +129,7 @@ const B = { group: null, game: null }, neck = i => { const c = i % RINGS.cols, r
 export const rings = {
     debug: B, plot: "rings", models: ["npcWoman"],
     build(group) {
-        B.group = group; B.lit = hut(group, 9, "#7A2E1D", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12");
+        B.group = group; B.lit = hut(group, 9, "#D9764F", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12");
         const k = new Kit(); for (let r = 0; r < RINGS.rows; r++) { const [, y, z] = neck(r * 5); k.box(5.4, y - 0.72, 0.95, r % 2 ? "#FFF3DC" : "#F4B183", 0, (y - 0.72) / 2, z); }
         const b = new Kit(); b.cyl(0.14, 0.14, 0.38, "#FFFFFF", 0, -0.52, 0, {}, 12); b.cyl(0.05, 0.14, 0.18, "#FFFFFF", 0, -0.24, 0, {}, 12); b.cyl(0.05, 0.05, 0.24, "#CFD8DC", 0, -0.04, 0, {}, 8); b.box(0.09, 0.05, 0.18, "#90A4AE", 0, 0.08, 0.03);
         const n = RINGS.cols * RINGS.rows; B.bottles = one(b, "bottles", n); for (let i = 0; i < n; i++) { const p = neck(i); put(B.bottles, i, ...p); B.bottles.setColorAt(i, C.set("#7FC8E8")); } group.add(B.bottles);
@@ -149,7 +149,7 @@ export const rings = {
         if (B.game) return; if (!K.pay(RINGS.cost)) { K.say(B.host.obj, pick(L.broke)); return; }
         B.on = []; B.seed = (Math.floor(K.now()) * 31 + 7) | 0; K.say(B.host.obj, pick(L.faigy), 3);
         const paint = g => { if (B.gold === g) return; B.gold = g; for (let i = 0; i < 20; i++) B.bottles.setColorAt(i, C.set(i === g ? "#FFC107" : i >= 15 ? "#F48FB1" : i >= 10 ? "#A5D6A7" : "#7FC8E8")); B.bottles.instanceColor.needsUpdate = true; };
-        play(B, "rings", 0, 4.1, tall => [tall ? 0.2 : 0.9, tall ? 3.5 : 3.0, tall ? 7.4 : 5.9, 0, tall ? 1.9 : 1.75, -1.4, tall ? 58 : 46], (G, dt, P, me) => {
+        play(B, "rings", 0, 4.1, tall => [tall ? 0.4 : 0.9, 3.0, 5.9, 0, 1.75, -1.4, tall ? 80 : 46], (G, dt, P, me) => {
             if (G.n == null) { G.n = 0; G.score = 0; K.how(HOWTO); }
             B.w = R.wind(B.seed, G.n); if (!G.end) paint(R.goldAt(B.seed, G.n));
             cells([["points", G.score], ["bagels", Math.max(0, RINGS.bagels - G.n)]], "#FF8A50"); K.share("rings", B.seed, 0, G.score);
@@ -186,7 +186,7 @@ const owned = p => p.kind !== "carry" && prizeOwned(p, null), off = p => (p.kind
 export const fink = {
     debug: F, plot: "prizes", models: ["npcMan"],
     build(group) {
-        F.group = group; F.lit = hut(group, 9, "#3B2358", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640");
+        F.group = group; F.lit = hut(group, 9, "#8C63B8", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640");
         const k = new Kit(); for (const y of [2.35, 1.25]) { k.box(7.4, 0.08, 0.7, "#B98B58", 0, y - 0.04, -1.2); k.box(7.4, 0.05, 0.05, "#FFD54F", 0, y - 0.02, -0.84); } k.box(7.4, 3, 0.1, "#2A1640", 0, 2.1, -1.6);
         PRIZES.forEach((p, i) => LOOK[p.look](k, ...spot(i))); group.add(k.build("junk"));
         F.tags = PRIZES.map((p, i) => { const s = spot(i), m = K.sign(1.0, 0.26, 256, () => { }); m.position.set(s[0], s[1] - 0.2, -0.8); group.add(m); return m; }); F.key = "";
@@ -200,7 +200,7 @@ export const fink = {
     },
     start() {
         K.say(F.host.obj, pick(L.fink), 3); let i = 0, nav = new Nav(), tap = null;
-        play(F, "fink", 0, 4.2, tall => [0, tall ? 2.6 : 2.4, tall ? 8.6 : 4.9, 0, tall ? 2.1 : 1.95, -1.4, tall ? 62 : 50], (G, dt, P) => {
+        play(F, "fink", 0, 4.2, tall => [0, tall ? 2.9 : 2.4, tall ? 7.2 : 4.9, 0, tall ? 1.7 : 1.95, -1.4, tall ? 88 : 50], (G, dt, P) => {
             if (!G.off) { G.T.unbind(); G.off = bindPointer({ active: () => !ctx.paused, up: e => { let b = -1, bd = 90; for (let j = 0; j < 8; j++) { const s = spot(j); local(F, s[0], s[1] + 0.3, s[2], _v).project(ctx.camera); const d = Math.hypot((_v.x + 1) / 2 * innerWidth - e.clientX, (1 - _v.y) / 2 * innerHeight - e.clientY); if (d < bd) { bd = d; b = j; } } if (b >= 0) tap = b; } }); K.how({ touch: "Tap a prize, tap it again to take it", pad: "Stick: point · ✕ take it · ○ leave", keys: "Arrows: point · Space: take it · Backspace: leave" }); }
             let go = P.interact || P.confirm; const n = nav.step(dt, P);
             if (n.edge) { i = (i + n.dx + (n.dy ? 4 : 0) + 8) % 8; K.tone(660, 0.03, "square", 0.03); }

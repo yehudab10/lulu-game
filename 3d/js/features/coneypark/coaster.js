@@ -216,6 +216,7 @@ export function ride(want = 0) {
         abort: () => finish(R, me, F, true),
     });
     if (!ok) { S.ride = null; return false; }
+    me.idleOn = false;            // (no nodding off in her seat)
     K.busy("wait");
     return true;
 }
@@ -273,7 +274,7 @@ function step(R, dt, P, me, F) {
         if (_t.in > 0 && _t.in < RIDE.bars && !R.said.bar) { R.said.bar = true; K.tone(300, 0.08, "square", 0.08); K.noise(0.12, 0.14, 1600); rumble(0.4, 0.3, 90); K.say(S.people.izzy && S.people.izzy.obj, pick(L.izzyBar)); }
         const hold = riding && (input.interactHeld || input.handbrake || input.jumpHeld);
         R.hands += ((hold ? 1 : 0) - R.hands) * Math.min(1, dt * 9); if (hold) { R.handsT += dt; if (rt > T.tDrop && rt < T.tLow + 1) R.brave = true; }
-        me.update(dt, { sit: k > 0.5, cheer: R.hands > 0.4, talk: R.screamT > 0 });
+        K.headUp(me); me.update(dt, { sit: k > 0.5, cheer: R.hands > 0.4 });
         if (R.screamT > 0) R.screamT -= dt;
         if (P.honk && riding && !(R.screamT > 0.3)) scream(R, me, pick(L.scream));
         // the two regulars, a row away
@@ -319,7 +320,7 @@ function photo(R) {
     if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(K.isNight() ? 3.4 : 1.5); S.group.add(S.print); }
 }
 function finish(R, me, F, cut = false) {
-    if (R.done) return; R.done = true;
+    if (R.done) return; R.done = true; me.idleOn = true;
     K.rushOff(); ctx.foot.pose(0); K.busy(""); S.ride = null; me.obj.rotation.order = "XYZ";
     local(R.out ? OUTG.x : GATE.x, 0, OUTG.z + 1.2, _p); const y = yawOf();
     me.obj.quaternion.identity(); me.obj.rotation.set(0, y, 0);
@@ -378,7 +379,7 @@ export function lookPhoto() {
     let t = 0;
     const ok = ctx.foot.script({
         update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (t > 0.5 && (P.back || P.interact || P.confirm || Math.hypot(input.moveX, input.moveY) > 0.5)) { K.busy(""); K.say(me.obj, S.photo ? S.photo.hands ? pick(["Look at my hands! So brave!", "That's going on the fridge."]) : pick(["Is that my face? That's my FACE?", "I look like I saw the bill."]) : "Somebody has to be first."); return false; } return true; },
-        camera(dt) { const tall = ctx.camera.aspect < 1; local(BOARD.x - 0.35, 2.2, BOARD.z + (tall ? 5.4 : 4.0), _pos); local(BOARD.x - 0.35, 2.12 + (tall ? 0 : 0.12), BOARD.z + 0.9, _look); ctx.cam.cinematic(_pos, _look, dt, 4, 50); return true; },
+        camera(dt) { const tall = ctx.camera.aspect < 1; local(BOARD.x - (tall ? 0 : 0.35), 2.2, BOARD.z + (tall ? 7.6 : 4.0), _pos); local(BOARD.x - (tall ? 0 : 0.35), 2.12 + (tall ? 0 : 0.12), BOARD.z + 0.9, _look); ctx.cam.cinematic(_pos, _look, dt, 4, 50); return true; },
         abort() { K.busy(""); },
     });
     if (ok) { K.busy("photo"); K.how({ touch: "Tap ✋ to step away", pad: "○ step away", keys: "Backspace: step away" }); }
@@ -386,7 +387,7 @@ export function lookPhoto() {
 /** Colliders (the deck's front, the booth, the board): [x, z, r]. */
 export const solids = [...Array(14)].map((_, i) => [-13 + i * 2, 13.6, 1.5]);
 export const actions = [
-    { id: "krechtzer", x: GATE.x + 1.6, z: 18.9, r: 2.6, short: "RIDE", label: () => `RIDE ${C.name} · ${C.cost} coins`, act: talk },
+    { id: "krechtzer", x: GATE.x + 1.6, z: 19.4, r: 3.4, short: "RIDE", label: () => `RIDE ${C.name} · ${C.cost} coins`, act: talk },
     { id: "krechtzerPhoto", x: BOARD.x, z: BOARD.z + 2.2, r: 1.9, short: "LOOK", label: () => (S.photo ? "LOOK AT YOUR PHOTO" : "LOOK AT THE BOARD"), act: lookPhoto },
 ];
 export function dispose() {

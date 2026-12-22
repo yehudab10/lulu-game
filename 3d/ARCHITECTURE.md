@@ -6760,3 +6760,10 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
   when she pays (`S.page { found, used }`), used once.
 * **Her own:** `store("secretary").mine` { id, leak, sharp, wage, owed }; a played day = the wage, then a leak roll
   (leak × 0.09 × her highest react `crooked` level in hall / trade / street) → `ctx.power.scandal({ src: "secretary" })`.
+
+## Coney Island's rides (`features/coneypark/`, ci/coneypark)
+* **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
+* **The clock is the ride** — `kit.js › now()`: the world's clock online, her own alone (`hurry(s)` moves only that one on). `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.
+* **Seats**: `kit.js › seats(from, n, fn)` answers `ctx.useit.spot`; `taken(id)` = another player's copy asked for that seat a moment ago. A seat `{ x, y, z, h, q, abs: true }` carries a friend off the ground.
+* **Cheap**: planks / rails / trains / bulbs are instanced (`Planks`, `bulbs`); the coaster is 15 draws, 32k triangles; one 440 × 280 render at the drop goes straight into the board's texture (nothing read back). `K.keepShared()` keeps decor's four materials when the place frees a plot.
+* **Party parity**: works in a party and with strangers near (seats); the race's friend scores are party-only (`d.x.cp`). No server change. Never in Dina's mode (the place isn't there).

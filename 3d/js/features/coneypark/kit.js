@@ -102,10 +102,11 @@ css("coneypark", `
 body.cp-busy #stickZone, body.cp-busy #footPad, body.cp-busy #touch .pedals, body.cp-busy #padHint,
 body.cp-busy #touchExtra > button:not([id^="tx_cp"]) { display: none !important; }
 body.cp-busy.arcade-play #touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
+body.cp-busy #arcBoard .how:empty { display: none; }
 #cpHow { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 5px 16px; font: 700 15px var(--font); opacity: 0; transition: opacity .5s; max-width: calc(100vw - 32px); text-align: center; }
 #cpHow.on { opacity: 1; }
-@media (max-width: 520px) { #cpHow { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); font-size: 13px; border-radius: 14px; } }
+@media (max-width: 520px) { #cpHow { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); font-size: 13px; border-radius: 14px; } body.arcade-play #cpHow { top: auto; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
 `);
 let howEl = null, howT = 0, howKey = "";
 /** Said once for the device in her hands, gone after a few seconds: { touch, pad, keys } | "" */
@@ -134,6 +135,9 @@ export const calm = () => !!save3d.settings.calm;
 export const say = (o, t, s = 2.6) => { if (o && ctx.foot && ctx.foot.say) ctx.foot.say(o, t, s); };
 /** A few coins (a sink, golden rule 5). → false: she's short. */
 export function pay(n) { if (n <= 0) return true; const ok = wallet.spend(n); if (ok) tone(988, 0.08, "square", 0.05); return ok; }
+/** Her head level before a seated frame: lulu/person.js adds its nods to the head bone, and the walk's clip never writes that
+ *  bone back, so what a talk / a run left behind stays (she rode with her chin on her chest). */
+export function headUp(me) { const h = me.bones && me.bones.Head; if (h) h.quaternion.identity(); }
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 

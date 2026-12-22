@@ -88,7 +88,7 @@ function step(R, dt, P, me, F) {
         return true;
     }
     seatWorld(R.id, _p); const k = K.ease(R.t / 0.8); me.obj.position.lerpVectors(R.from, _p, k); me.obj.rotation.set(0, yaw() + ((R.id & 3) < 2 ? Math.PI / 2 : -Math.PI / 2), 0);
-    me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false });
+    K.headUp(me); me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false });
     if (R.t < 1.6 && !R.hur) { R.hur = true; K.hurry(still(now) - 1.8); }
     if (P.back && R.t > 1) { R.want = !R.want; K.say(me.obj, R.want ? "I'll get off at the bottom." : "One more look.", 2); }
     if (R.want && low(now) !== R.id >> 2) K.hurry(dt * 7);                       // (alone, Pessel brings it round; with others aboard it takes the time it takes)
