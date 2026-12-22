@@ -10,7 +10,7 @@ const cache = new Map(), DAY = 864e5, OLD = 5 * DAY;
 export function moodOf(row, now) {
     if (!row || !Array.isArray(row.i)) return null; const key = [row.id, row.b, (row.a || []).length, (row.c || []).length, Math.floor((now - row.t) / DAY)].join(); let m = cache.get(key); if (m) return m;
     const run = I.replay(row); if (!run) return null; const days = Math.max(0, (now - row.t) / DAY); if (run.st === "on" && now - row.t > OLD) run.st = "stands"; run.age = run.st === "on" ? 0 : Math.round(days * 2);
-    const w = I.worldFor(row), town = row.town || I.WHERE[row.i[2]].town; m = { size: NO.loud(run, w), st: run.st, topic: NO.topic(run, w), paper: run.st === "on" ? run.fights.find(f => f.k === "stopwork" && f.on && f.left) || null : null, framed: run.st === "stands" && !!(run.idea.opts || {}).permit, say: (k, at = town) => NO.person(run, w, { town: at, street: "" }, k) };
+    const w = I.worldFor(row), town = row.town || I.WHERE[row.i[2]].town; m = { size: NO.loud(run, w), st: run.st, topic: NO.topic(run, w), paper: run.st !== "on" ? null : I.paperOf ? I.paperOf(run) : run.fights.find(f => f.k === "stopwork" && f.on && f.left) || null, framed: run.st === "stands" && !!(run.idea.opts || {}).permit, say: (k, at = town) => NO.person(run, w, { town: at, street: "" }, k) };
     if (cache.size > 24) cache.clear(); cache.set(key, m); return m;
 }
 /** The row of a ride only her own town has (the relay off): bigidea's run of it. */

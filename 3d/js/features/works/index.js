@@ -89,7 +89,7 @@ function reconcile(h, had) {
 /** Its row is gone. Fought down or reported: it's gone, and she's told, with what it still fetched. Anything else took only its place. */
 function lost(k, why) {
     const o = get(k); if (!o) return; const lot = o.at;
-    if (why === "fell" || why === "reports") { const n = Math.floor(o.box) + Math.floor(o.paid * (why === "fell" ? TUNE.fell : TUNE.reported)); V.forget(k); if (n > 0) wallet.add(n); letter(NEWS[why](o.name, n)); changed(lot); emit("works:gone", { id: k, why }); return; }
+    if (why === "fell" || why === "reports" || why === "seized") { const n = Math.floor(o.box) + Math.floor(o.paid * (why === "reports" ? TUNE.reported : TUNE.fell)); V.forget(k); if (n > 0) wallet.add(n); letter(NEWS[why](o.name, n)); changed(lot); emit("works:gone", { id: k, why }); return; }
     delete recs()[k].id; recs()[k].away = 1;
 }
 /** A ride of hers the relay doesn't know (built before, offline, or its lot was needed): on the first free lot, as it stood. */
@@ -188,6 +188,8 @@ ctx.works = {
     lift: town => (live() && town === TOWN ? PW.lift() : {}),
     minutes: buildMins, raise, remove, down, beat, waiting: key => asking && !!get(key) && !get(key).id,
     /** Fought down (features/bigidea): what it still fetched is hers, and Mr. Fink writes. */
+    /** The paper on her site went up, changed or went (features/bigidea): it's looked at again at once. */
+    paper(key) { const o = get(key), Q = o && (PLOTS[o.at] || TP[o.at]); if (Q) Q.p.debug.S.paperT = 0; },
     lose(key, why = "fell") { const o = get(key), id = o && o.id; lost(key, why); if (id) letGo(id); return !!o; },
     state: id => { const o = get(id); return o ? { id, lot: o.at, kind: o.kind, what: o.i ? o.i.what : "", stage: stage(o), pct: pct(o), name: o.name, ride: Object.assign({}, o.r), idea: o.idea || null, permit: o.permit || "", box: Math.floor(o.box), paid: o.paid } : null; },
     mine: keys, at: lot => { const o = at(lot), r = o && V.rowOn(lot); return o ? { name: o.name, by: o.by || "", mine: !!o.mine, stage: stage(o), yes: (r && r.yes) | 0, no: (r && r.no) | 0 } : null; },

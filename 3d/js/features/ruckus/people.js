@@ -10,6 +10,7 @@ const GROWN = new Set(["man", "woman", "bochur", "mail", "shopper"]);
 /** Why this person can never be hit → a word (tests list them) | "". Asked of everyone, every time. */
 export function never(p) {
     if (!p) return "nobody";
+    if (p.guest) return p.role !== "cop" && p.role !== "crook" ? "not a kind we know" : KID.test((p.person && p.person.obj.userData.personKey) || "") ? "child" : p.alive() ? "" : "gone";
     if (p.look === "kid" || (p.buddy && p.buddy.look === "kid")) return "child";
     if (p.type === "stroller") return "child";                 // (a baby's in it)
     if (p.type === "scooter" || p.ball || p.lemonade || p.mate) return "child";

@@ -34,6 +34,7 @@ export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFEREN
 export const NEWS = {
     fell: (n, c) => `They got their way, mameleh. ${n} is down. The old-timers clapped. Then they asked where the ride went. My cousin sold what was left: ${c} coins, all yours.`,
     reports: (n, c) => `Too many people complained about ${n}, so it had to come down. Not my idea. I got you ${c} coins for it. Give it a few days, then come see me.`,
+    seized: (n, c) => `The town took ${n}, mameleh. No permit, too many red papers. They say the mayor was going to cut the ribbon, and he couldn't find it. I sold them the metal back: ${c} coins, all yours.`,
     back: (n, w) => `I found you a place. ${n} is standing again, ${w}. Not a scratch. One scratch.`,
     foes: (who, z) => (z >= 4 ? ` ${who[0]} will fight you on it. For days.` : ""),
     away: "It's at a fair in New Jersey until a lot is free", over: "Its time on the lot is up. Somebody may want it.", rent: "The ground rent is due. Tzvi takes it.", warned: "It's coming down tomorrow. Too many people complained.",

@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Seven old-timers on folding chairs vote no on everything. Win four of them over. And mind Cousin Shloimy: he looks after things.", where: "midwood:coneyQ" },
     { id: "red-paper", date: "2026-12-22", kind: "small", emoji: "🛑", title: "You didn't ask anybody?",
         text: "Build a ride with no permit: cheaper, quicker, and an inspector tapes a red paper to it. Take him for a ride. Nobody ever asked him." },
+    { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",
+        text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. Melons and windows break too. Somebody will want money." },
     { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
         text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Mind the old pickle." },
     { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",
