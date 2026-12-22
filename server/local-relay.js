@@ -322,7 +322,7 @@ function acctReg() {
     return m.createAccounts(q, { clock: () => Date.now() + homesClock.offset,
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
-      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
+      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -436,6 +436,28 @@ function handleNotes(req, res, pathname) {
   });
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
+// --- 📐 the Big Idea for everybody (ideas.mjs — the SAME code the worker runs, on node:sqlite) --------------------------------
+// Dev / test only: IDEAS=1 switches it on (else world.mjs › WORLD.ideas); IDEAS_CFG='{"startGapMs":0}' changes the knobs; POST
+// /ideas/_clock {offset} moves the accounts' clock. The production worker has none of these.
+let ideasP = null, ideasNow = null;
+function ideasReg() {
+  if (!ideasP) ideasP = acctReg().then((A) => Promise.all([import("./ideas.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:"); if (!q || !A) return null;
+    return ideasNow = m.createIdeas(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), mayorOf: (town) => (civicNow ? civicNow.mayorOf(town) : ""),
+      on: () => (process.env.IDEAS != null ? process.env.IDEAS === "1" : !!w.WORLD.ideas), config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, startGapMs: 0 } : {}, JSON.parse(process.env.IDEAS_CFG || "{}")) });
+  }));
+  return ideasP;
+}
+function handleIdeas(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj), qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body) => {
+    if (pathname === "/ideas/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true }); return; }
+    ideasReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no ideas here" } })).then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = ""; req.on("data", (c) => { raw += c; if (raw.length > 6 * 1024) req.destroy(); }); req.on("end", () => { let body = null; try { body = JSON.parse(raw || "{}"); } catch (e) { done(400, { error: "bad json" }); return; } run(body); });
+}
 // --- 🏷️ names on buildings (plaques.mjs — the SAME code the worker runs, on node:sqlite; ci/power-server) --------------
 // Dev / test only: POST /plaques/_clock {offset} moves the same clock (the hold running out); PLAQUES_OFF=1 starts with the
 // kill switch off; PLAQUES_CFG='{"textGapMs":0}' changes the knobs. The production worker has none of these.
@@ -601,6 +623,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/world/")) { handleWorld(req, res, pathname); return; }
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
+  if (pathname.startsWith("/ideas/")) { handleIdeas(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }

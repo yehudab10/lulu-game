@@ -27,6 +27,7 @@ module.exports = {
 
     // hold the right trigger, weave with the left stick
     await t.hold(7, 1);
+    await t.game(`ctx.G.invT = 999`);                  // (no stray car takes a heart before the head-on crash below, which puts it back to 0)
     const s0 = await t.game(`ctx.car.s`);
     for (let i = 0; i < 30; i++) { await t.stick((Math.sin(i / 4) * 0.5).toFixed(3)); await t.frames(3); }
     await t.stick(0);

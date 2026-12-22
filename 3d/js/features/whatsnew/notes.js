@@ -17,6 +17,16 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "one-boardwalk", date: "2026-12-22", kind: "small", emoji: "🎡", title: "One boardwalk for everybody",
+        text: "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it.", where: "midwood:coneyQ" },
+    { id: "times-square-ish", date: "2026-12-22", kind: "small", emoji: "🌃", title: "Times Square-ish is open",
+        text: "Ride the Q past Gelt Street, or drive up Broadway. Look up. On December 31 a ball comes down and everybody counts." },
+    { id: "ride-argued", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Not everybody likes your ride",
+        text: "Build a big ride in Coney Island and people come with signs. Some of them like it! Talk to the ones who don't. You have days.", where: "midwood:coneyQ" },
+    { id: "big-idea", date: "2026-12-22", kind: "small", emoji: "💡", title: "Have a big idea",
+        text: "Freeze the rents. Ban Tuesdays. Throw a parade for no reason. Say it on your phone, under My stuff, and see who fights you." },
+    { id: "build-a-ride", date: "2026-12-22", kind: "big", emoji: "🎢", title: "Build your own ride",
+        text: "Mr. Fink's empty lot in Coney Island is waiting. Pick what it does and what it's about. A pickle that swings? Go and ride it.", where: "midwood:coneyQ" },
     { id: "glowup-knees", date: "2026-12-22", kind: "small", emoji: "🦵", title: "The men got knees",
         text: "They bend when they walk and sit now. Dark cars shine at noon. And your route's helper really does his evening round. Go and look." },
     { id: "q-to-manhattan", date: "2026-12-22", kind: "small", emoji: "🚇", title: "The Q goes over the bridge",
