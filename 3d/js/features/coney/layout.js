@@ -36,7 +36,7 @@ export const PLOTS = [
     { id: "skee", name: "skee-ball", x: -20, z: 67, h: 0, w: 14, d: 14, high: 7 },
     { id: "prizes", name: "the prize booth", x: -35, z: 67, h: 0, w: 10, d: 14, high: 7 },
     { id: "rings", name: "ring toss", x: -48, z: 67, h: 0, w: 10, d: 14, high: 7 },
-    { id: "extra", name: "one more ride, if there's time", x: -96, z: 54, h: 0, w: 32, d: 36, high: 14 },
+    { id: "extra", name: "what she builds (features/works)", x: -96, z: 54, h: 0, w: 32, d: 36, high: 30 },
     // ── ci/coney's own ──
     { id: "hotdogs", name: "the hot dog stand", x: 21, z: 67, h: 0, w: 16, d: 14, high: 9, own: true },
 ];

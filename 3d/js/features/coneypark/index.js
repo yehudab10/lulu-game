@@ -15,7 +15,7 @@ import * as lot from "./lot.js";
 const RIDES = [["coaster", "coaster", coaster, 8], ["wheel", "slow", wheel, 5], ["skee", "skee", skee, 0], ["rings", "rings", rings, 0], ["fink", "prizes", fink, 0], ["lot", "extra", lot, 0]];
 on("boot", () => {
     if (!ctx.coney || !ctx.coney.addAttraction) return;
-    for (const [id, plot, mod, dz] of RIDES) ctx.coney.addAttraction({
+    for (const [id, plot, mod, dz] of RIDES) if (id !== "lot" || !(ctx.works && ctx.works.debug.SWITCH.on)) ctx.coney.addAttraction({          // (the empty plot is features/works': what she builds there)
         id, plot, models: ["npcMan", "npcKid", "npcWoman"],
         build(group, P, kit) { K.hookSeats(); K.keepShared(); const g = new THREE.Group(); g.position.z = dz; group.add(g); if (mod.debug) mod.debug.kit = kit; mod.build(g, kit); g.updateMatrixWorld(true); for (const [x, z, r] of mod.solids || []) kit.solid(x, z + dz, r); },
         update(dt, t, kit) { if (kit.dist < 260) mod.update(dt, K.now(id === "skee" ? "dash" : id), kit); },

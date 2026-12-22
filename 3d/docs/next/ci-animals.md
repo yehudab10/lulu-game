@@ -96,4 +96,7 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - The pets' jobs hang on `W.mind` / `W.errand` (pets/world.js): a dog's nose = an errand that walks to a `secrets` place; careful, `W.mind` is only
   set for guests now (`p.guest` in index.js).
 - Ideas not built: letting them out at the farm's gate on purpose; the hens inside the pizza shop; the sheep on the Q (agree with `ci/subway`).
+- Fixed on the way, an old one: a dog that changed sides stayed 0.57 m from her instead of 0.95 (pets/companion.js; `petspics` caught it about one run in three).
+- Not mine, seen on the way: `propsanim` is red on main too (Coney's `herring:BONK` has no animation).
+- Not measured: real milliseconds on a phone (the test clock fakes the timer; only draws + triangles are real numbers).
 - Two test habits that saved an hour: `APICS=` / `ALOOSE_PART=` parts side by side (≤ 3 browsers), and strips of frames instead of stills.

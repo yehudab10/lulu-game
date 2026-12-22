@@ -9,6 +9,7 @@ import { GRID, LOTS } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
 import DEF from "../town/towns/manhattan.js";
+import { SWITCH as TSQ } from "../timessq/data.js";
 
 const TA = GRID.tunnels.a, TB = GRID.tunnels.b;
 /** The tubes' paths in town-local metres: t from the portal INTO the tube, r to the right of that way in. */
@@ -85,7 +86,7 @@ export function buildInside(root, claimed) {
     const heads = [];
     const xsN = DEF.streets.filter(t => t.axis === "ns" && t.grid !== false).map(t => t.c), zsE = DEF.streets.filter(t => t.axis === "ew" && t.grid !== false).map(t => t.c);
     for (const st of DEF.streets) {
-        if (st.grid === false) continue;
+        if (st.grid === false || st.axis === "diag") continue;          // (the slanted avenue: features/timessq puts its own furniture there)
         const lanes = st.lanes || 1, curb = st.park === false ? 3.5 * lanes + 0.2 : 3.5 * lanes + 2.1, dd = curb + 0.8;
         const cross = st.axis === "ns" ? zsE : xsN;
         let k = 0;
@@ -93,6 +94,7 @@ export function buildInside(root, claimed) {
             if (cross.some(c => Math.abs(c - a) < 14)) continue;
             for (const side of [-1, 1]) {
                 const x = st.axis === "ns" ? st.c + side * dd : a, z = st.axis === "ns" ? a : st.c + side * dd;
+                if (TSQ.on && (z > 206 || (z > 190 && Math.abs(x + 146) < 16))) continue;       // (the square's own ground, + the avenue's mouth on Canal St)
                 const ox = st.axis === "ns" ? -side : 0, oz = st.axis === "ns" ? 0 : -side;     // (toward the street)
                 if (LOTS.some(P => P.kind !== "plaza" && x > P.x0 - 1 && x < P.x1 + 1 && z > P.z0 - 1 && z < P.z1 + 1)) continue;
                 const kind = (k + (side > 0 ? 1 : 0)) % 2 === 0 ? "lamp" : ["bin", "hydrant", "news", "bollards"][(k + (side > 0 ? 2 : 0)) % 4];
@@ -117,8 +119,8 @@ export function buildInside(root, claimed) {
     B.push([(G.x0 + G.x1) / 2, 0.06, (G.z0 + G.z1) / 2, G.x1 - G.x0, 0.12, G.z1 - G.z0, "#CFC6B6"]);
     B.push([(G.x0 + G.x1) / 2, 0.2, G.z0, G.x1 - G.x0, 0.4, 0.5, "#9E978A"], [G.x0, 0.2, (G.z0 + G.z1) / 2, 0.5, 0.4, G.z1 - G.z0, "#9E978A"], [G.x1, 0.2, (G.z0 + G.z1) / 2, 0.5, 0.4, G.z1 - G.z0, "#9E978A"]);
     // Broadway's barricade at the top (Midtown is under construction)
-    B.push([-80, 0.6, 424, 14, 1.2, 0.5, "#F57C00"], [-80, 1.6, 424, 14, 0.3, 0.4, "#FFFFFF"]);
-    add(board(L.SIGNS.midtown, -80, 3.4, 423.6, 10, 2.2, Math.PI, "#F57C00", "#111111"));
+    if (!TSQ.on) B.push([-80, 0.6, 424, 14, 1.2, 0.5, "#F57C00"], [-80, 1.6, 424, 14, 0.3, 0.4, "#FFFFFF"]);
+    if (!TSQ.on) add(board(L.SIGNS.midtown, -80, 3.4, 423.6, 10, 2.2, Math.PI, "#F57C00", "#111111"));
     add(board(L.SIGNS.park, -200, 3.0, GRID.ew["Dead Battery Pl"] - 14, 8, 2.0, Math.PI, "#2E7D32", "#FFFFFF"));
     const mesh = new THREE.Mesh(boxes(B), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
     mesh.name = "MhInside";

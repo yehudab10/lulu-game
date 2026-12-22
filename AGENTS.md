@@ -165,7 +165,7 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    guard's failure was hidden: **never pipe the guard** — `guard | tail` — **and never chain a push with `;`**.)
    **Allowed for every agent session** (owner 2026-12-22): `.claude/settings.json` (tracked) lets `scripts/land.sh "…"` and
    the plain `git push origin HEAD:main` run without a prompt. Nothing else is in it — no force-push, no relay deploy, no app
-   release; widening it is the owner's word. If a push is refused anyway, don't look for another way: push your `ci/<name>`
+   release; widening it is the owner's word. Run it as a command of its own. If a push is refused anyway, don't look for another way: push your `ci/<name>`
    branch and tell the coordinator.
    What it runs — before every push to `main`: `node scripts/guard.js` (under a second: fails on a git conflict marker in any tracked
    .js / .mjs / .html / .json / .md / .css file and on any module / script / JSON that doesn't parse — **always after
@@ -474,6 +474,19 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 
 ## 5. How work is organised
 
+- **🟢 DON'T ASK, DO** (owner 2026-12-22: agents "don't need to ask … for permission to do stuff since it's wasting time … have them
+  do it themselves"). An agent with a job decides, builds, looks at its own pictures, tests, **lands on `main` itself, switches its
+  feature ON itself** when it passes its plan's bar and the golden rules (12: look at it at real size, upright + sideways), writes its
+  what's-new note, and goes on to the next step of its plan. No "may I land / switch on / is this OK?" to the coordinator; small and
+  middling design questions are decided and written under "Decided". The coordinator reads what landed and speaks up if something's off.
+  A feature that changes what the app's reviewer is told (betting, fighting, chat, buying) updates `store/RESUBMIT_18PLUS.md` in the
+  same landing (its marked block stays ≤ 4,000 characters).
+  **What this doesn't change:** the relay is still deployed by the coordinator alone (rule 3: say what the deploy adds, that's a
+  notice, not a question); real money, taking away a protection of other players, a model called while the game runs, the app's id /
+  signing / ads / version / release and `?artblock` going on for everybody are the OWNER's word; and a refusal by a permission check
+  is never worked around: run `scripts/land.sh "…"` as a command of its own (nothing before or after it: that is the form the owner
+  allowed), and if it is still refused, push your `ci/<name>` branch, send the coordinator the sha in one line, and carry on with the next step.
+  Write to the coordinator only for: a relay deploy, something blocked, a hand-over, or a finished plan.
 - **One feature = one `ci/<name>` branch**, branched from `main`.
 - **Push after every commit** and commit work-in-progress at least every ~30 min
   with a message saying *what's done and what's left* — another agent may have to
@@ -516,9 +529,13 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/timessq` | 🌃 TIMES SQUARE-ISH, THE PLACE (roadmap 85 A, owner 2026-12-22) — `features/timessq/` on Manhattan's `timessq` block. Contract for `ci/adspend` + `ci/broadway`: `ctx.timessq` (index.js's header). Hand-over `3d/docs/next/ci-timessq-a.md`. Started 2026-12-22. | **LANDED 2026-12-22, switch ON** (the bow-tie, the screens, the crowd, THE BALL for December 31, the Q's stop). The rest of part A is `ci/timessq2`. |
+| `ci/timessq2` | 🚕 TIMES SQUARE-ISH, PART 2 (roadmap 85 A) — the annoying traffic, the costume hustlers, the extras; `features/timessq/` from `ci-timessq-a.md` › Left. | 2026-12-22: started. |
+| `ci/adspend` | 📺 WHO'S ON THE SCREENS (roadmap 85 B) — companies buy ads out of their books, hers too: `features/adspend/`. | 2026-12-22: started. |
+| `ci/broadway` | 🎭 THE THEATER (roadmap 85 C) — real shows, the ticket lotto, friends, the stage career, her own show: `features/broadway/`; the two songs are on the branch. | 2026-12-22: started. |
 | `ci/qtrain` | 🚇 THE Q TO MANHATTAN (roadmap 84, owner 2026-12-22: "the Q should now also go into Manhattan as well") — from Midwood's stations over the bridge to a subway entrance on lower Broadway, and home. One ride engine for Coney + Manhattan (`features/qtrain/engine.js`). On top of `ci/coney`. Switch `?qtrain=0` off. Hand-over `3d/docs/next/ci-qtrain.md`. Started 2026-12-22. | **LANDED 2026-12-22**, switch ON (on top of Coney Island, live on main). Tests `qtrain`, `qtraincar`, `qtrainsafe`, `qtrainfriends`, `qtraintouch`(`wide`), `qtrainleaks`. Left: nothing known. |
-| `ci/bigidea` | 📐 THE BIG IDEA (roadmap 88, owner 2026-12-22) — `features/bigidea/`: ideas as sentences of blocks, the interests that answer, the town's numbers, the sentence screen, the every-sentence test. Owns the contract `features/bigidea/ideas.js`. Plan `3d/docs/next/ci-bigidea.md`. | 2026-12-22: started. |
-| `ci/works` | 🏗️ WHAT GETS BUILT (roadmap 88, same plan) — `features/works/`: the kit of parts, building sites, lots, rides she can ride; Coney Island's empty plot first (`coneypark/lot.js`). | 2026-12-22: started. |
+| `ci/bigidea` | 📐 THE BIG IDEA (roadmap 88, owner 2026-12-22) — `features/bigidea/`: ideas as sentences of blocks, the interests that answer, the town's numbers, the sentence screen, the every-sentence test. Owns the contract `features/bigidea/ideas.js`. Plan `3d/docs/next/ci-bigidea.md`. | 2026-12-22: **STEP 1 LANDED** (the contract, the sentence screen, fights, the towns' numbers; ideas that need no building). Next: step 2, the ties (prices, rents, elections, court, the family, stocks read the numbers), then building with ci/works. Hand-over `3d/docs/next/ci-bigidea-handover.md`. |
+| `ci/works` | 🏗️ WHAT GETS BUILT (roadmap 88, same plan) — `features/works/`: the kit of parts, building sites, lots, rides she can ride; Coney Island's empty plot first. Hand-over `3d/docs/next/ci-works.md`. | **STEP 1 LANDED 2026-12-22**, ON (`?works=0` off): a ride of her own on Coney's plot, 12 moves × 15 themes. Tests `works`, `workstouch`, `workstouchwide`, `worksride`, `worksrules`, `worksleaks`. Left: 2 buildings + town lots, 3 Coney's powers + no permit, 4 friends see it. |
 | `ci/animals` | 🐐 THE ANIMALS GET OUT (roadmap 89, owner 2026-12-22) — the farm + the pets tied into the towns, the law, the shops, the thieves; owns `features/farm/` + `features/pets/` while it runs. Plan `3d/docs/next/ci-animals.md`. | 2026-12-22: ① landed (a goat at her side, LOST GOAT posters, the loose one, every room answers an animal: `features/animals/`) + ② (the loose herd, the cow in the lane, a car always stops). Next ③ the pets' jobs + the goose. |
 | `ci/ruckus` | 💥 RUCKUS (roadmap 90, owner 2026-12-22) — `features/ruckus/`: the hit engine, how people answer, breakables, food fights, the ring, silly launchers. Plan `3d/docs/next/ci-ruckus.md`. | 2026-12-22: started. |
 | `ci/artblock` | 🎨 ONE BLOCK OF AVENUE J, DONE PROPERLY (roadmap 91, owner 2026-12-22) — `features/artblock/` + `3d/blender/assets_artblock*.py`, OFF (`?artblock=1`). Plan `3d/docs/next/ci-artblock.md`. | 2026-12-22: started. |
