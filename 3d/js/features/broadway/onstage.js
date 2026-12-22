@@ -67,18 +67,18 @@ function hook3d() { const mine = [], own = o => (mine.push(o), o), B = new Bag()
 
 /** The whole of it: the brief, the costume, the show, and what Bluma thinks. o: { show, rung, real, quiet (tests: no talk) } → the result */
 export async function goOn(rt, o) {
-    const B = rt.data.bw, S_ = score(o.show); if (!S_ || B.role) return null; const P = PARTS[o.show][C.RUNGS[o.rung].id], c = car(), n = o.real ? state().P.n : 900000 + (c.n | 0) * 7 + SHOW_IDS.indexOf(o.show), house = HOUSES[Math.floor(dice(n, "house") * 3)], ch = chart(S_, P, { short: !o.real, r: k => dice(n, "ch" + k + o.show), easy: 1 }), person = rt.byId.bluma, stage0 = o.stage || {};
+    const B = rt.data.bw, S_ = score(o.show); if (!S_ || B.role) return null; const P = o.part || PARTS[o.show][C.RUNGS[o.rung].id], c = car(), n = o.real ? state().P.n : 900000 + (c.n | 0) * 7 + Math.max(0, SHOW_IDS.indexOf(o.show)), house = HOUSES[Math.floor(dice(n, "house") * 3)], ch = chart(S_, P, { short: !o.real, r: k => dice(n, "ch" + k + o.show), easy: 1 }), person = rt.byId.bluma, stage0 = o.stage || {};
     rt.busy = true;
     try {
         if (!o.quiet) { await rt.say(WHO, P.say, { emoji: "🎭", person }); const w = ch.moments.filter(m => m.k === "line"); if (w.length) await rt.say(WHO, `Your ${w.length > 1 ? "lines" : "line"}. Say it back in your head: ${w.map(m => `"${m.right}"`).join(" … ")}`, { emoji: "📜", person }); await rt.say(WHO, house.say, { emoji: "🎟️", person }); }
         if (o.real && state().P.n !== n) return null;
-        const back = rt.lulu.obj.position.clone(), yaw = rt.lulu.obj.rotation.y; let off = null, end = null, clock = ch.segs[0][0] - 2.2, seg = 0, jump = false, hook = null, hookT = 0, quitT = 0; const segs = ch.segs.concat([[S_.len - 17, S_.len - 3.5]]);
+        const back = rt.lulu.obj.position.clone(), yaw = rt.lulu.obj.rotation.y; let off = null, end = null, clock = ch.segs[0][0] - 2.2, seg = 0, jump = false, hook = null, hookT = 0, quitT = 0; const segs = ch.segs.map(q => q.slice()), last = segs[segs.length - 1]; if (last[1] > S_.len - 17) last[1] = S_.len - 3.5; else segs.push([S_.len - 17, S_.len - 3.5]);      // (…and the bows)
         if (!o.real) { force.t = { show: o.show, t: clock, n }; }
         await new Promise(res => dissolve(() => { off = wear(rt.lulu, P.wear); res(); }));
         if (o.real) tellFriends(n, o.rung);
         const play = new Play({ moments: ch.moments, mood: stage0.mood != null ? stage0.mood : 0.5, house: house.id, now: () => state().t, on: (k, m, ok) => event(rt, play, k, m, ok) });
         B.role = { who: P.who, play, tick: dt => shadow(rt, P.who, play, dt, hook) };
-        const cam = { s: 0 }; rt.camFn = (r, dt, snap) => camera(r, dt, snap, cam);
+        B.role.t0 = 0; const cam = { s: 0 }; rt.camFn = (r, dt, snap) => camera(r, dt, snap, cam);
         await rt.runMode({
             update(r, dt, Pr) {
                 const t = state();
@@ -91,10 +91,10 @@ export async function goOn(rt, o) {
                 return false;
             },
         });
-        play.end(); const res = end === "walk" ? null : C.played(c, { rung: o.rung, mood: play.mood, acc: play.acc, hooked: end === "hook", real: o.real }, Date.now());
+        play.end(); const res = end === "walk" ? null : o.own ? C.verdict({ mood: play.mood, acc: play.acc, hooked: end === "hook" }) : C.played(c, { rung: o.rung, mood: play.mood, acc: play.acc, hooked: end === "hook", real: o.real }, Date.now());
         await new Promise(r2 => dissolve(() => { if (hook) hook.userData.drop(); off(); B.role = null; rt.camFn = null; rt.luluPose = null; if (!o.real) force.t = null; rt.lulu.obj.position.copy(back); rt.lulu.obj.rotation.y = yaw; r2(); }));
         if (!res) { saveSoon(); if (!o.quiet) await rt.say(WHO, "You walked OFF? In the middle? …There's a door for that. It's in act three.", { emoji: "🎭", person }); return null; }
-        S.on = null; saveSoon(); const pay = payCareer(res.want, "on stage at the Schmaltz", res.q !== "flop"); emit("broadway:played", { show: o.show, rung: o.rung, q: res.q, fame: res.fame, real: !!o.real, pay: pay.n }); emit("stat", { id: "onStage", n: 1 });
+        if (o.own) return res; S.on = null; saveSoon(); const pay = payCareer(res.want, "on stage at the Schmaltz", res.q !== "flop"); emit("broadway:played", { show: o.show, rung: o.rung, q: res.q, fame: res.fame, real: !!o.real, pay: pay.n }); emit("stat", { id: "onStage", n: 1 });
         if (!o.quiet) { applause(1.4, 0.3); await rt.say(WHO, pick(L.q[res.q]), { emoji: { flop: "🪝", poor: "😬", okay: "🙂", good: "😄", great: "🌟" }[res.q], person }); if (res.up) { SFX.rimshot(); await rt.say(WHO, L.up[C.RUNGS[c.r].id], { emoji: "🌟", person }); } }
         return Object.assign(res, { pay: pay.n });
     } catch (e) { console.error("[broadway] on stage", e); R.err = R.err || "onstage: " + String((e && e.stack) || e).slice(0, 400); if (!o.real) force.t = null; B.role = null; rt.camFn = null; return null; } finally { rt.busy = false; document.body.classList.remove("bw-play", "bw-pick"); const r = document.getElementById("bwPlay"); if (r) r.classList.remove("on", "pick"); }
@@ -121,7 +121,7 @@ function shadow(rt, who, play, dt, hooked) {
     if (G) { const w = play.oops > 0 ? 1 : Math.max(0.3, a.w); apply(p, G, w); if (r.trick && r.trick.t < 1.6) { o.rotation.y += G.yaw; o.position.y += G.hop; } } else if (a.g && a.g !== r.g) { r.g = a.g; if (st.t - a.g.t < 1.2 && p.act) p.act(a.g.name, a.g.d); }
     if (play.mood > 0.62) st.mood.clap = Math.max(st.mood.clap, (play.mood - 0.62) * 0.9);
 }
-function camera(rt, dt, snap, c) {
+export function camera(rt, dt, snap, c) {
     const B = rt.data.bw, st = B.st, r = B.role; if (!st || !r) return false; const cam = rt.set.camera, asp = window.innerWidth / Math.max(1, window.innerHeight), up = asp < 1, first = !c.s; c.s = 1;
     const hx = r.x != null && Math.abs(r.x) < 6 ? r.x : st.camX || 0, w = up ? 4.6 : 7.4, x = hx * (up ? 0.92 : 0.72), V = Math.max(up ? 4.4 : 3.7, w / asp); _eye.set(x * 0.35, 1.5, -2.6); _look.set(x, H.stage + 1.35 - V * (up ? 0.13 : 0.17), 8);
     const k = first || snap ? 1 : 1 - Math.exp(-dt * 4); (c.e || (c.e = _eye.clone())).lerp(_eye, k); (c.l || (c.l = _look.clone())).lerp(_look, k); cam.position.copy(c.e); const f = 2 * Math.atan(V / 2 / c.e.distanceTo(c.l)) * 180 / Math.PI; c.f = c.f ? c.f + (f - c.f) * k : f; if (Math.abs(cam.fov - c.f) > 0.01) { cam.fov = c.f; cam.updateProjectionMatrix(); } cam.lookAt(c.l); return true;

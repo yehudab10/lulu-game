@@ -6898,6 +6898,7 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
   hidden: no second staging. The chart is made from the score itself (`career.js › notesOf`: his dances → steps on every 2nd beat; his unsung lines → "Your line!"). The short version = `segs(S)`, seconds of the
   show, played by driving `clock.js › force` (her own copy of the evening; null = back to the real one). Costumes over her own clothes: `wear(p, list)` → take off. `play.js` knows no stage: `street.js` uses it
   through `ctx.foot.script`. A new show's parts: rows in PARTS + `S.can`; test `broadwaystage` checks the charts. Tests play with `play.js › auto { on, speed, miss }`.
+- **Her own show** isn't in the timetable (that is one for everybody): `producer.js › mount(prod)` puts a third row into `SHOWS` (`shows/index.js › put`), and it only ever plays on her own clock (`force`), never for others.
 - **Outside** (`town.js`): the marquee is a region of the square's atlas (`ctx.timessq.debug.T.P.repaint(id, fn)`), the booth a ✋, the hat `lotto.js` (pure), two rows in 📱.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)

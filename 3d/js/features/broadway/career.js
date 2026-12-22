@@ -11,10 +11,10 @@ export const RUNGS = [
     { id: "hat", name: "Dancer with a hat", need: 2, cap: 26, pay: 19, gain: 5 },
     { id: "row", name: "In the back row", need: 2, cap: 44, pay: 32, gain: 8 },
     { id: "words", name: "A part with words", need: 2, cap: 62, pay: 35, gain: 10 },
-    { id: "under", name: "The understudy", need: 2, cap: 80, pay: 38, gain: 12 },
-    { id: "lead", name: "The lead", need: Infinity, cap: 100, pay: 40, gain: 14 },
+    { id: "under", name: "The understudy", need: 2, cap: 80, pay: 36, gain: 12 },
+    { id: "lead", name: "The lead", need: Infinity, cap: 100, pay: 38, gain: 14 },
 ];
-export const TUNE = { real: { pay: 2.2, fame: 1.7 }, fadeFrom: 3, fade: 1, floor: 0.6, hook: 0.05, okay: 0.45, good: 0.66, great: 0.86, up: 0.6 };
+export const TUNE = { real: { pay: 2.3, fame: 1.7 }, fadeFrom: 3, fade: 1, floor: 0.6, hook: 0.05, okay: 0.45, good: 0.66, great: 0.86, up: 0.6 };
 export const fresh = () => ({ r: 0, good: 0, f: 0, top: 0, at: 0, n: 0, flops: 0 });
 export function clean(c) { const d = fresh(); if (!c || typeof c !== "object") return d; for (const k in d) if (typeof c[k] === "number" && isFinite(c[k])) d[k] = Math.max(0, c[k]); d.r = Math.min(RUNGS.length - 1, d.r | 0); d.f = Math.min(100, d.f); d.top = Math.min(100, Math.max(d.top, d.f)); return d; }
 /** Her fame now. */
