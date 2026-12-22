@@ -12,7 +12,6 @@ import { face, words } from "./art.js";
 const N = SCREENS.length, ROWS = 5;
 // ── the sheet: the pictures (2 : 1, 4 to a row), the words (8 : 3, 4 to a row), the tall ones (1 : 2, 10 to a row), the digits ──
 const SW = 2048, SH = 4096, MAX = 24;                   // (24 companies on it at once: ours, + room for a few more — ci/adspend, a player's shop)
-const ALL = ADS.concat(HOUSE);
 const wideAt = i => ({ x: (i % 4) * 512, y: Math.floor(i / 4) * 256, w: 512, h: 256 });
 const lineAt = i => ({ x: (i % 4) * 512, y: 1536 + Math.floor(i / 4) * 192, w: 512, h: 192 });
 const tallAt = i => ({ x: (i % 10) * 192, y: 2688 + Math.floor(i / 10) * 384, w: 192, h: 384 });
@@ -164,7 +163,8 @@ export function meet(p, q, b) {
 const SMALLS = SCREENS.map((s, i) => (s.size === "small" ? i : -1)).filter(i => i >= 0);
 const bladeRow = i => N + i;
 
-export function buildScreens({ scale = 1 } = {}) {
+export function buildScreens({ scale = 1, ads = ADS } = {}) {
+    const ALL = ads.concat(HOUSE), house = new Set(HOUSE.map(h => h.id)), look = a => [a.art, a.name, a.line, a.ink].join("|");
     const W = SW * scale, H = SH * scale, R = N + BLADES.length;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d");
@@ -192,7 +192,14 @@ export function buildScreens({ scale = 1 } = {}) {
     const aspect = k => (k < N ? widthOf(SCREENS[k]) / (SCREENS[k].y1 - SCREENS[k].y0) : BLADES[k - N][4] / (BLADES[k - N][3] - BLADES[k - N][2]));
     /** Row k shows `ad` (an object like data.js › ADS; null = dark). */
     function setRow(k, ad, blink = true) {
-        if (ad && !slot.has(ad.id)) { let i = ALL.length; const used = new Set([...slot.values()].map(s => s.i)); while (used.has(i)) i++; if (i >= MAX) { const old = [...slot.entries()].find(([id, s]) => s.i >= ALL.length && !shown.some(x => x && x.id === id)); if (!old) return false; slot.delete(old[0]); i = old[1].i; } put(ad, i); }
+        // (a company's words change by the week: painted again in its own place. A new one takes a free place, or one of an ad no screen shows)
+        const was = ad && slot.get(ad.id);
+        if (was && was.ad !== ad && look(was.ad) !== look(ad)) put(ad, was.i);
+        if (ad && !was) {
+            const used = new Set([...slot.values()].map(s => s.i)); let i = 0; while (used.has(i)) i++;
+            if (i >= MAX) { const old = [...slot.keys()].find(id => !house.has(id) && !shown.some(x => x && x.id === id)); if (!old) return false; i = slot.get(old).i; slot.delete(old); }
+            put(ad, i);
+        }
         shown[k] = ad;
         if (!ad) { at(4, k, -10, tab[(4 * R + k) * 4 + 1], 2, 0.05); return true; }
         const { i } = slot.get(ad.id), tall = aspect(k) < 0.85;

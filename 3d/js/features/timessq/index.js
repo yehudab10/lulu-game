@@ -11,6 +11,7 @@
 //    screens() → [{ id, size: "giant" | "big" | "small", w, h (metres), ad (what it shows: an ad's id, null = dark), x, z (its middle, town-local) }]
 //    show(id, ad)    an ad (data.js › ADS' shape, or one of their ids) on a screen until the next show() · null = dark · → true / false.
 //                    A screen somebody has shown something on is theirs: the rota leaves it alone until release(id)
+//    source(o)       who decides the rota (state.js › SOURCE; features/adspend) · redress() = look again now
 //    release(id)     back to the square's own rota          ads() → our own companies' ads
 //    quiet()         Shabbos / Yom Tov: every screen says only that (show() is kept, and is back afterwards)
 //    theater         { id, name, x, z, nx, nz, u0, u1, seg, door }   the Schmaltz's front + its door (town-local): ci/broadway builds behind it
@@ -27,11 +28,13 @@ import { SCREENS, THEATER, SEGS, OCCLUDERS, inSquare, on as onWall } from "./lay
 import { buildPlace } from "./place.js";
 import { buildScreens, widthOf } from "./screens.js";
 import { buildGlow } from "./glow.js";
-import { T, PIECES, timessqOn, fail, shut, secs, night, herLocal } from "./state.js";
+import { T, PIECES, SOURCE, timessqOn, fail, shut, secs, night, herLocal } from "./state.js";
 import "./crowd.js";
 import "./ball.js";
 
-const adOf = a => (typeof a === "string" ? ADS.concat(HOUSE).find(x => x.id === a) || null : a || null);
+const src = (k, ...a) => { const S = SOURCE.by; if (!S) return null; try { return S[k](...a); } catch (e) { fail("source " + k, e); return null; } };
+const adsNow = () => src("ads") || ADS;
+const adOf = a => (typeof a === "string" ? adsNow().concat(HOUSE).find(x => x.id === a) || null : a || null);
 // ── the rota until ci/adspend decides: every ROTA s a third of the screens change, the same on every phone ──
 const ROTA = 24;
 const MID = SCREENS.map(S => { const p = S.parts[Math.floor(S.parts.length / 2)]; return onWall(p[0], (p[1] + p[2]) / 2, 1); });
@@ -41,15 +44,16 @@ export function rotaOf(n) {
     SCREENS.forEach((S, k) => { let i = (k * 5 + Math.floor((n + (k % 3)) / 3) * 7) % ADS.length; for (let j = 0; j < ADS.length && out.some((a, q) => a === ADS[i] && Math.hypot(MID[q].x - MID[k].x, MID[q].z - MID[k].z) < 45); j++) i = (i + 3) % ADS.length; out.push(ADS[i]); });
     return out;
 }
+const YOURS = HOUSE.find(h => h.id === "yours");
 function dress(force = false) {
     const X = T.X; if (!X) return;
     const holy = shut() ? (ctx.seasons && ctx.seasons.day && (ctx.seasons.day() || {}).yomtov && !(ctx.seasons.day() || {}).shabbos ? "goodyomtov" : "goodshabbos") : null;
-    const n = Math.floor(secs() / ROTA);
-    if (!force && holy === T.holy && n === T.rota) return;
-    const all = force || holy !== T.holy; T.holy = holy; T.rota = n;
-    X.quiet(!!holy); const turn = holy ? null : rotaOf(n);
+    const n = Math.floor(secs() / ROTA), key = src("key") || "";
+    if (!force && holy === T.holy && n === T.rota && key === T.srcKey) return;
+    const all = force || holy !== T.holy; T.holy = holy; T.rota = n; T.srcKey = key;
+    X.quiet(!!holy); const turn = holy ? null : src("rota", n) || rotaOf(n);
     SCREENS.forEach((S, k) => {
-        const want = holy ? adOf(holy) : T.theirs.has(S.id) ? T.theirs.get(S.id) : turn[k];
+        const want = holy ? adOf(holy) : T.theirs.has(S.id) ? T.theirs.get(S.id) : turn[k] || YOURS;
         if (all || X.shown[k] !== want) X.set(S.id, want, !all);
     });
     if (T.W) T.W.colors(k => X.colorOf(k), holy ? 0.35 : 1);
@@ -59,9 +63,10 @@ function news() {
     const out = [];
     if (shut()) return "GOOD SHABBOS   •   ";
     try { const f = ctx.scandal && ctx.scandal.front && ctx.scandal.front(); if (f && f.head) out.push(String(f.head).toUpperCase()); } catch (e) { /* no paper today */ }
+    for (const l of src("news") || []) out.push(l);
     try { const b = ctx.wallst && ctx.wallst.board ? ctx.wallst.board() : null; for (const r of (b && b.live && b.rows || []).slice(0, 5)) out.push(`${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}${Math.abs(r.chg).toFixed(1)}%`); } catch (e) { /* closed */ }
     const n = Math.floor(secs() / 600); for (let i = 0; i < 6; i++) out.push(TICKER[(n + i) % TICKER.length]);
-    return out.slice(0, 11).join("   •   ") + "   •   ";
+    return out.slice(0, 12).join("   •   ") + "   •   ";
 }
 
 function build(root) {
@@ -69,7 +74,7 @@ function build(root) {
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", t0 = performance.now();
     T.root = root;
     T.P = buildPlace({ cheap: tier !== "high" }); root.add(T.P.group);
-    T.X = buildScreens({ scale: tier === "low" ? 0.5 : tier === "medium" ? 0.75 : 1 }); T.X.mesh.visible = false; root.add(T.X.mesh);
+    T.X = buildScreens({ scale: tier === "low" ? 0.5 : tier === "medium" ? 0.75 : 1, ads: adsNow() }); T.X.mesh.visible = false; root.add(T.X.mesh);
     T.W = buildGlow({ mirror: tier !== "low", dry: tier === "high" }); root.add(T.W.group);
     for (const [x, z, r] of T.P.cols) { const w = ctx.manhattan.toWorld(x, z); ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); }
     // (what stands behind the tall fronts isn't drawn: the town's own line-of-sight test gets their footprints)
@@ -122,7 +127,8 @@ ctx.timessq = {
     screens: () => SCREENS.map((S, k) => { const p = S.parts[0], c = onWall(p[0], (p[1] + p[2]) / 2, 1); return { id: S.id, size: S.size, w: +widthOf(S).toFixed(1), h: S.y1 - S.y0, x: +c.x.toFixed(1), z: +c.z.toFixed(1), ad: T.X ? (T.X.shown[k] || {}).id || null : (T.theirs.get(S.id) || {}).id || null }; }),
     show(id, ad) { if (!SCREENS.some(s => s.id === id)) return false; const a = adOf(ad); if (ad && !a) return false; T.theirs.set(id, a); if (T.X && !T.holy) { T.X.set(id, a); T.W.colors(k => T.X.colorOf(k)); } emit("timessq:show", { id, ad: a && a.id }); return true; },
     release(id) { if (!T.theirs.delete(id)) return false; dress(true); return true; },
-    ads: () => ADS.map(a => Object.assign({}, a)),
+    ads: () => adsNow().map(a => Object.assign({}, a)),
+    source(o) { SOURCE.by = o || null; T.rota = -1; }, redress() { if (T.X) { T.rota = -1; dress(); T.X.news(news()); } },
     quiet: shut,
     theater: Object.assign({}, THEATER),
     ball: null,
