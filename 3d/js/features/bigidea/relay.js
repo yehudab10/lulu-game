@@ -38,7 +38,7 @@ E.LAW.beat = async run => {
         if (!a.ok) {      // (no line: the world waits a few minutes, then it goes on in her own town)
             run.miss = (run.miss || 0) + 1; if (!["off", "rate", "name", "beat"].includes(a.why) || run.miss > 5) { delete run.row; run.t = 1; } else run.t = 40; return;
         }
-        run.miss = 0; if (a.row) run.c = a.row.c || []; const v = run.c.find(x => x[0] === b);
+        run.miss = 0; if (a.row) { run.c = a.row.c || []; E.take(run, a.row); } const v = run.c.find(x => x[0] === b);
         E.beatRun(run); if (v) E.tellNews(run, UI.signed(v[1], v[2])); run.t = I.paceOf(run.idea); if (a.st !== "on" && a.st !== "stands" && run.st === "on") delete run.row;
     } finally { asking.delete(run.id); }
     E.trimRuns(); saveSoon();
@@ -51,10 +51,10 @@ const blocked = () => { try { return new Set(((ctx.friends && ctx.friends.blocke
 export function guests(rows, town, now) {
     const no = blocked(), out = [], here = (a, b) => a.do === b.do && a.what === b.what && a.where === b.where;
     for (const row of rows || []) {
-        if (!row || row.mine || S.runs.some(r => r.id === row.id) || !Array.isArray(row.i)) continue;
+        if (!row || row.mine || (S.with && S.with[row.id]) || S.runs.some(r => r.id === row.id) || !Array.isArray(row.i)) continue;
         const i = I.rowIdea(row); if (!i || I.onLot(i) || I.WHERE[i.where].town !== town || no.has(String(row.n || "").toLowerCase()) || S.runs.some(r => E.ON(r) && here(r.idea, i))) continue;
         const run = I.replay(row); if (!run || !E.ON(run)) continue;
-        out.push(Object.assign(run, { by: "player", name: String(row.n || "").slice(0, 24) || "Somebody", foreign: 1, i0: i, w: row.w, a: [], c: [], town, age: run.st === "stands" ? Math.floor(Math.max(0, now - row.t) / HOUR / 2) : 0, yes: row.yes | 0, no: row.no | 0, t0: row.t }));
+        out.push(Object.assign(run, { by: "player", name: String(row.n || "").slice(0, 24) || "Somebody", duo: row.m ? `${row.n} and ${row.m}` : "", foreign: 1, i0: i, w: row.w, a: [], c: [], town, age: run.st === "stands" ? Math.floor(Math.max(0, now - row.t) / HOUR / 2) : 0, yes: row.yes | 0, no: row.no | 0, t0: row.t }));
     }
     return out.sort((a, b) => (b.yes + b.no) - (a.yes + a.no) || b.t0 - a.t0).slice(0, MAX);
 }

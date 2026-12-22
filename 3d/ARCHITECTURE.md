@@ -6994,6 +6994,11 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   not `night` = the building waits and no ribbon is cut. Two more answers: `late` (buy the permit: legal, dearer than at the start) and `night` (carry on after dark till the
   next beat; heard = a bigger fight + `court.js › nightwork` in 2B, once a building). Fell to the red paper = the town may keep it (`run.seized`); stands = grandfathered.
   bigidea calls `ctx.works.paper(site, p | null)` and `ctx.works.lose(site, "seized")` (only once `ctx.works.seizes` is true); the ✋ on the paper = `ctx.bigidea.paper(site)`.
+- **Two players behind one idea** (`mates.js` ↔ `server/ideas.mjs › PARTNERS`; `WORLD.ideaMates`, told as `cfg.mates`; without it nobody is offered it): ask → the owner says yes to
+  one. The row carries `m` (who), `j` (the beat she joined: `TUNE.mate` = what two are worth) and `p` (her answers, counted on the NEXT beat, so the owner's `a` never changes under
+  her). Her runs are `E.GUESTS.part` (read through `/ideas/hello`, never saved); `S.with[id]` = what she paid. She pays `shareOf` once and half of each upkeep; the owner's
+  phone bills the other half; a shop earns each a rate on her OWN coins. Forged / heard at night = both in 2B (`bigidea:blame` / `bigidea:caught`). No coins between accounts.
+  Extra requests: one `hello` every 2 minutes while she has a partner, asked, or has a law in the book.
 - **A town never fills up** (`engine.js › busy / othersIn`): a fight counts 1, what stands ½ (hers, theirs, guests', the lots'). `OTHERS.slower[busy]` × `every` till an
   npc's next idea; 4 and more = nobody starts anything, and a standing one of theirs runs out sooner (`crowded`).
 - **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first

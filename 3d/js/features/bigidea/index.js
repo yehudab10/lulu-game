@@ -10,6 +10,7 @@
 //   fronts.js  the shop she paid for, in a real empty front she can walk into
 //   ways.js    ways in from the world: the mayor's pad, FOR LEASE, people who ask, the Don
 //   relay.js   everybody's laws: hers go into the one registry, the others' are lived with and answered
+//   mates.js   two players behind one idea
 //   ties.js    the street, the paper and the group chat talk about it · faces.js  the people, drawn
 //   screen.js   the sentence screen, what she's started, answering a fight
 // She opens it from 📱 › My stuff (one row). ctx.bigidea = { on, open(o), town(t), going(), debug }.
@@ -27,6 +28,7 @@ import * as ST from "./street.js";
 import { FR, ROOMS } from "./fronts.js";
 import * as WY from "./ways.js";
 import { relayDebug } from "./relay.js";
+import * as MT from "./mates.js";
 import { paperTalk } from "./permit.js";
 import { UI } from "./data.js";
 
@@ -35,7 +37,7 @@ on("boot", () => {
     if (!ctx.phone || !ctx.phone.add) return;
     ctx.phone.add({
         kind: "owned", id: "bigidea", order: 58, visible: () => E.live(),
-        row: () => { const n = E.needsHer(), g = E.going().length; return { icon: "💡", color: "#2F6FB5", title: UI.row, sub: n ? `${n} ${n === 1 ? "person has" : "people have"} something to say` : g ? `${g} going` : UI.rowSub, badge: n || "" }; },
+        row: () => { const n = E.needsHer() + MT.allWaiting(), g = E.going().length; return { icon: "💡", color: "#2F6FB5", title: UI.row, sub: n ? `${n} ${n === 1 ? "person has" : "people have"} something to say` : g ? `${g} going` : UI.rowSub, badge: n || "" }; },
         render: (el, api) => SC.phonePage(el, api),
     });
 });
@@ -53,5 +55,5 @@ ctx.bigidea = {
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,
     ideas: I,
-    debug: { E, S: E.S, SC, I, TIES, N, W, CT, SG, signTick, ST, FR, ROOMS, WY, RL: relayDebug },
+    debug: { E, S: E.S, SC, I, TIES, N, W, CT, SG, signTick, ST, FR, ROOMS, WY, RL: relayDebug, MT },
 };
