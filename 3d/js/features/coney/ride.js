@@ -11,9 +11,7 @@
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css } from "../../core/ctx.js";
 import { defineInterior, current } from "../interiors/engine.js";
-import { models } from "../../models.js";
 import { SHARED } from "../together/rooms.js";
-import { Crowd } from "../airport/terminal-crowd.js";
 import { kit } from "../abroad/kit.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
@@ -190,10 +188,12 @@ on("boot", () => {
 
 // ── 🚃 the car (1 unit = 1 m; z = along the train, she looks across the aisle toward −x) ─────────────────────
 export const ROOM = "coneyQ";
+const PLACES = [0.35, -0.5, -1.35, -2.1];      // (the window seats kept for her + the friends on the same train)
+const COATS = ["#5D4037", "#1A237E", "#B71C1C", "#37474F", "#33691E", "#6A1B9A"], LIGHT = ["#FFFFFF", "#4FC3F7", "#81C784", "#FF8A65", "#FFF59D", "#B39DDB"];
 const W = 1.42, LEN = 7.2, HH = 2.35;
 defineInterior({
     id: ROOM, name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: "Next stop: the ocean",
-    model: "homesKit", models: ["airportTerminalProps", "npcMan", "npcWoman", "npcKid"],
+    model: "homesKit", models: ["npcMan", "npcWoman", "npcKid"],
     music: "../story-relax.mp3", light: "indoor", sky: "#BFE3F7",
     cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,
     build, tick, luluPost, dispose,
@@ -274,27 +274,30 @@ function build(rt) {
         m.position.set(s * (7 - k * 0.05), 2.4, 0); m.rotation.y = -s * Math.PI / 2; m.renderOrder = k; rt.add(m); d.walls.push({ m, k });
     }
     // the riders: a seat each, by the train (friends on it see the same car)
-    const Cr = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: ctx.gfx && ctx.gfx.tier === "low" ? 4 : 8 });
     let h = 0; for (const c of Q.key + d.to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const seats = [[-1, -4.4], [-1, -3.3], [1, -4.9], [-1, 2.9], [1, 3.4], [-1, 3.9], [1, 5.6], [-1, 5.9], [1, -2.9]];
+    const seats = [[-1, -4.4], [-1, -3.3], [1, -4.9], [-1, 2.9], [1, 3.4], [-1, 3.9], [1, 5.6], [-1, 5.9], [1, -3.9]];
     d.riders = [];
     seats.forEach(([s, z], i) => {
         const r = ((h >>> (i % 16)) % 97) / 97;
         if (r > 0.86) return;
-        d.riders.push(Cr.add({ look: ["man", "woman", "woman", "kid", "man"][(i + (h % 5)) % 5], x: s * (W - 0.3), z, y: 0, ry: -s * Math.PI / 2, pose: { sit: true }, seed: (r + i * 0.137) % 1, bag: i % 3 === 0 }));
+        if (d.riders.length >= (ctx.gfx && ctx.gfx.tier === "low" ? 4 : 7)) return;
+        const key = ["npcMan", "npcWoman", "npcWoman", "npcKid", "npcMan"][(i + (h % 5)) % 5], cs = winter() ? COATS : LIGHT;
+        const p = rt.person("rider" + i, key, { x: s * (W - 0.3), z, ry: -s * Math.PI / 2 }, { pose: { sit: true }, faceLulu: false, role: "seat", colors: { Top: cs[(i * 3 + (h % 7)) % cs.length], Bottom: "#263238" } });
+        d.riders.push(p.p.obj);
     });
-    d.seat = { x: W - 0.3, z: 0.35, ry: -Math.PI / 2 };
+    d.seat = { x: W - 0.3, z: PLACES[0], ry: -Math.PI / 2 };
     rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
     rt.bounds = { x0: -W + 0.62, x1: W - 0.62, z0: -LEN + 0.5, z1: LEN - 0.5 };
-    rt.hot({ id: "up", x: d.seat.x, z: d.seat.z, r: 1.3, label: () => (d.up ? "Sit by the window" : d.t > RIDE.dozeAfter ? RIDE.doze : "Stand up"), enabled: () => !d.done,
+    d.hot = rt.hot({ id: "up", x: d.seat.x, z: d.seat.z, r: 1.3, label: () => (d.up ? "Sit by the window" : d.t > RIDE.dozeAfter ? RIDE.doze : "Stand up"), enabled: () => !d.done,
         action: () => { if (d.up) { d.up = false; rt.luluPose = { sit: true }; } else if (d.t > RIDE.dozeAfter) d.doze = 1; else { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); } } });
+    { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }      // (features/alive hangs a wall clock + a fan in a room without one: not in a train)
     rt.askLeave = async () => { await rt.say("Lulu", SAY.moving, { emoji: "🚇" }); };
     rt.updateCamera = (dt, snap) => lens(rt, dt, snap);
     CAR.rt = rt;
 }
 function tick(rt, dt) {
     const d = rt.data;
-    if (!d.crowd) return;
+    if (!d.riders) return;
     d.t += dt * (d.doze ? 4 : 1);
     // the far end goes up in slices while she rides
     if (!d.ready) {
@@ -307,16 +310,21 @@ function tick(rt, dt) {
     for (const t of d.tex) t.offset.x = (t.offset.x + sx * (t === d.tex[1] ? 0.35 : 1) + 1) % 1;
     const sh = Math.max(0, Math.min(1, d.to === "coney" ? (u - 0.58) / 0.12 : (0.36 - u) / 0.12));
     for (const w of d.walls) if (w.k) { w.m.material.opacity = sh; w.m.visible = sh > 0.01; }
-    d.crowd.update(dt, rt.set.camera);
+    // (a friend already on her seat: she slides along to the next free one)
+    if (!d.up && (d.shuffle = (d.shuffle || 0.4) - dt) < 0) {
+        d.shuffle = 0.5 + Math.random();
+        const others = ctx.together && ctx.together.mates ? ctx.together.mates() : [], taken = z => others.some(m => Math.abs(m.z - z) < 0.5 && m.x > 0.5);
+        if (taken(d.seat.z) && Math.random() < 0.6) { const f = PLACES.find(z => !taken(z)); if (f != null) { d.seat.z = f; d.hot.z = f; } }
+    }
     const L = d.to === "coney" ? SAY.out : SAY.back;
     if (d.said < L.length && u > L[d.said].at && !ctx.dialogOpen) {
         const l = L[d.said++], r = d.riders[(d.said * 3) % Math.max(1, d.riders.length)];
-        rt.bubble(l.say, l.who === "rider" && r ? r.anchor : rt.lulu.obj, 3);
+        rt.bubble(l.say, l.who === "rider" && r ? r : rt.lulu.obj, 3);
     }
     if (!d.done && u >= 1 && (d.ready || d.t > T + 45) && !ctx.dialogOpen) { d.done = true; emit("coney:ride", { to: d.to, phase: "stop" }); rt.leave(); }
 }
 function luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); } }
-function dispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); CAR.rt = null; }
+function dispose() { CAR.rt = null; }
 
 // ── the lens: sitting, across the aisle on her with the window behind her; standing, down the car behind her ──
 const V = new THREE.Vector3(), A = new THREE.Vector3(), AT = new THREE.Vector3();

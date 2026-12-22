@@ -1,7 +1,7 @@
 // features/town/towns — CONEY ISLAND's words (ci/coney, roadmap 50): signs, street plaques, Lulu, the gossip. Parody only: no
 // real park, ride, brand or person.
 export const SIGNS = {
-    welcome: ["CONEY ISLAND", "LAST STOP · EVERYBODY OFF", "the ocean is that way. follow the seagulls."],
+    welcome: ["CONEY ISLAND", "LAST STOP", "the ocean is that way"],
     tee: ["CONEY ISLAND"],
     oneWay: "ONE WAY",
     lowClearance: null,

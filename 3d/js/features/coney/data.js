@@ -32,6 +32,9 @@ export const SAY = {
     ],
     arrive: ["Last stop! Everybody off! …That's me. I'm everybody.", "I can HEAR the ocean. And somebody selling onions."],
     home: ["I'm still sandy. Ima's going to notice.", "Home! I smell like onions and ocean."],
+    stroll: ["If I lived here I'd be sandy ALL the time.", "Smells like salt and onions. My two favourites.", "That gull knows something.", "I could walk these boards all day. My shoes disagree."],
+    strollCold: ["My nose is a popsicle. Worth it.", "Beach in December. Nobody can say I'm boring."],
+    strollNight: ["All the little lights. Okay, that's pretty."],
     /** the cards over the windows */
     ads: [
         { lines: ["SAND IN YOUR COUCH?", "call Ima. she knows."], bg: "#FFF3D6", fg: "#C62828" },

@@ -81,6 +81,9 @@ function tick(dt, t, p) {
         const b = ctx.coney.debug.sitters.filter(q => Math.abs(q.x - p.x) < 9 && Math.abs(q.z - p.z) < 9);
         if (b.length && !ctx.dialogOpen) { const q = pick(b), w = toWorld(q.x, q.z); _a.position.set(w.x, 0.1, w.z); _a.updateMatrixWorld(true); ctx.foot.say(_a, pick(OVERHEARD.any.concat(night() ? OVERHEARD.night : [], winter() ? OVERHEARD.winter : OVERHEARD.summer)), 2.8); }
     }
+    // (the street's own first goal + small talk are about finding a car: nobody has one here — hers are about here)
+    const F = ctx.foot.debug.F;
+    if (F) { if (/car/i.test(F.goal || "")) F.goal = ""; if (F.chatT < 0.5) { F.chatT = 26 + Math.random() * 20; if (!ctx.dialogOpen && ctx.state === "footRun") say(pick(SAY.stroll.concat(winter() ? SAY.strollCold : [], night() ? SAY.strollNight : [])), 2.6); } }
     // the sunset from the end of the pier: sat there half a minute while it goes down
     const sit = ctx.useit && ctx.useit.sitting;
     if (sit && p.z > 200 && sunsetNow()) {
