@@ -2171,6 +2171,16 @@ someone comes to turn it down, 9 s) / off · the floor lamp → the room's light
 → squeak · plant → water · coat rack → a coat · the wall phone → it rings (the family goes to see) · inside the front door → the
 doorbell (everyone to the door) · the sink → the tap. Gated per test (`&enable=usables` / `safes`). Test `usables`.
 
+**From one pose into the next (ci/glowup3, `core/people.js` › FROM ONE POSE INTO THE NEXT; the skinned Lulu: `lulu/person.js` ›
+`blendPose`):** `person.update(dt, { sit, wave, point, … })` EASES by itself: a changed pose fades in over 0.24 s, a sit / stand takes
+`SIT_S` (0.42 s) with the weight going forward and the feet on the floor (`person.low` = how far the hips are down now; `sitDrop`).
+Straight into the pose, no easing: her first update, moved further in one frame than legs could (`jumped()`), a new parent, unseen for
+0.6 s, or **`update(0, pose)`** — so pose someone ONCE with dt 0; once with a small dt leaves them half-way. A pose laid over what she's
+doing (an emote): set `person.over = pose` every frame it lasts, never a second `update`. `cuffed: true` = hands together in front
+(`CUFFED`; a `cuffs()` group sits at (0, 0.86, 0.2)). `act("stroke", 0, low)` crouches, `low` 0…1. Nothing is allocated a frame:
+keep it so (`poseperf`). A bone the skinned Lulu's clips drive and a layer turns belongs in `driven` (the mixer writes a bone only when
+its value changed). Others see 15 = crouching to stroke, 16 = hands together. Tests `posemotion`; strips from the side `posepics`.
+
 **What using a thing LOOKS like (features/houseitems `act.js` + `core/people.js` › `GESTURES`, 2026-11-29 — the owner:
 "nothing happens visually really"):** every use plays an ACTION on top of its bubble. (1) **Gestures:** `person.act(name,
 dur?)` plays a one-shot gesture OVER whatever `update()` is asked for (walking, a room's pose) — `swing swat spray blow eat
