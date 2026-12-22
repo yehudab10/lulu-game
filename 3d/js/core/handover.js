@@ -32,7 +32,7 @@ export function handOver({ from, to, thing = null, then = "pocket", step = 0.25,
     for (let i = RUN.length - 1; i >= 0; i--) { const r = RUN[i]; if (r.from === from || r.to === to || r.from === to || r.to === from) end(r); }
     const o = typeof thing === "function" ? thing() : thing || bag();
     const h = () => ({ x: 0, y: 0, z: 0, w: 0, lean: 0 });
-    const r = { from, to, o, then, step, low, onPass, onDone, t: 0, passed: false, done: false, hf: h(), ht: h(), sf: 0, st: 0, size: o.scale.x, dur: then === "eat" ? PASS.eat : then === "keep" ? PASS.back : PASS.away, stop() { end(r); } };
+    const r = { from, to, o, then, step, low, onPass, onDone, t: 0, passed: false, done: false, hf: h(), ht: h(), sf: 0, st: 0, size: o.scale.x, dur: !to.limbs ? PASS.back : then === "eat" ? PASS.eat : then === "keep" ? PASS.back : PASS.away, stop() { end(r); } };
     if (from.limbs) from.hand = r.hf;
     if (to.limbs) to.hand = r.ht;
     root(from.obj).add(o);
@@ -108,6 +108,7 @@ function tick(r, dt) {
     }
     // (eaten: her arm belongs to the bites · put away: it shrinks into her pocket)
     if (r.passed && r.then === "eat") { if (to.hand === ht) { ht.w = 1 - smooth01((t - PASS.meet) / 0.25); if (ht.w <= 0) to.hand = null; } o.scale.setScalar(r.size * Math.max(0.15, 1 - 0.85 * Math.max(0, (t - PASS.meet - 0.35) / (PASS.eat - PASS.meet - 0.35)))); }
+    else if (r.passed && !to.limbs) o.scale.setScalar(r.size * Math.max(0.02, 1 - smooth01((t - PASS.meet) / 0.22)));          // (the crowd's hands are drawn elsewhere: tucked away at once, before that arm moves on)
     else if (r.then === "pocket") o.scale.setScalar(r.size * Math.max(0.02, 1 - smooth01((t - PASS.back) / (PASS.away - PASS.back))) * Math.min(1, 0.2 + t / 0.12));
     else o.scale.setScalar(r.size * Math.min(1, 0.2 + t / 0.12));
     (k < 0.5 || !to.limbs ? from : to).obj.getWorldQuaternion(_q); o.quaternion.copy(_q);

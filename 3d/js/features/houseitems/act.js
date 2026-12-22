@@ -251,16 +251,16 @@ const KINDS = {
         turnTo(env, o.target);
         // (the other person: a neighbour from homes' crowd turns to her and reaches for it — their point pose — then waves thanks)
         const ped = o.target && o.target.ped;
-        if (ped) { env.person.obj.getWorldPosition(_b); ped.lookAt = { x: _b.x, z: _b.z }; ped.lookAtT = 2.4; ped.pointT = 0.7; }
+        if (ped) { env.person.obj.getWorldPosition(_b); ped.lookAt = { x: _b.x, z: _b.z }; ped.lookAtT = 2.4; ped.pointT = 0.7; ped.chatT = Math.max(ped.chatT || 0, 2.2); }          // (a passer-by stops for it)
         const near = o.target && o.target.obj && o.prop && Math.hypot(o.target.obj.getWorldPosition(_b).x - env.person.obj.getWorldPosition(_a).x, _b.z - _a.z) < 2;
         const other = near && (o.target.person && o.target.person.limbs ? o.target.person : ped ? pedHand(ped, env.person.obj) : null);
         if (other) {
             const at = new THREE.Vector3();
             return !!handOver({ from: env.person, to: other, thing: o.prop, step: 0, then: "pocket", onPass: () => {
-                if (ped) { ped.pointT = 0; if (o.owner) { ped.jumpT = 0.4; ped.pointT = 1.2; } else { ped.waveT = 1.4; ped.hopT = 0.4; } }
+                if (ped) ped.pointT = 0.4;          // (their hand stays out till the thing is theirs, then they wave)
                 snd("chime"); other.palm(at); burst(env, at, o.owner ? PAL.star : PAL.heart, 10, 1.2, 0.5, 0.9, 1.3);
                 word(env, o.target, o.owner ? "❗" : "❤️", o.owner ? "#FFD54F" : "#FF80AB"); if (o.owner) react(o.target, "flinch");
-            }, onDone: () => { if (other.drop) other.drop(); } });
+            }, onDone: () => { if (other.drop) other.drop(); if (ped) { ped.pointT = 0; if (o.owner) { ped.jumpT = 0.4; ped.pointT = 1.2; } else { ped.waveT = 1.4; ped.hopT = 0.4; } } } });
         }
         return start(env, "give", [[beatOf("give"), () => {
             const prop = o.prop && o.prop();

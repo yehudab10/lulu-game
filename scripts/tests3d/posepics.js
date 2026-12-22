@@ -11,7 +11,7 @@ module.exports = {
   deviceScaleFactor: 2,
   query: "&enable=places,shops,storefronts,world,town,life,atmos,foot,homes,interiors,moves,pets,useit,usables,lulu,law,houseitems" + (E.POSE_QUERY || ""),
   save2d: { totalCoins: 2000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
-  save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  save3d: { settings: { quality: E.POSE_TIER || "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     if (!TAG) { t.check("posepics: pictures only (set POSE_TAG)", true); return; }
     fs.mkdirSync(DIR, { recursive: true });
@@ -39,6 +39,17 @@ module.exports = {
     const want = k => !ONLY.length || ONLY.includes(k);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "PLAY", 120000)) return;
+    if (ONLY.includes("ima")) {          // (alone, with POSE_QUERY=",decor": her house stands by the highway — walking in at Ima's front door)
+      if (await g(`L3.state`) !== "footRun") await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.doors.ima.debug.f`, "at Ima's", 60000);
+      await g(`(() => { window.__pp.put = (x, z, y) => { const F = ctx.foot.debug.F; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = y; F.h = y; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = y; }; return true; })()`);
+      await g(`(() => { const f = ctx.doors.ima.debug.f; if (!f) return false; const v = new ctx.THREE.Vector3(); f.mesh.updateWorldMatrix(true, false); v.copy(f.c).applyMatrix4(f.mesh.matrixWorld); const n = new ctx.THREE.Vector3(0, 0, f.out).transformDirection(f.mesh.matrixWorld); window.__pp.put(v.x + n.x * 3, v.z + n.z * 3, Math.atan2(-n.x, -n.z)); return true; })()`); await t.frames(120);
+      const d = await g(`(() => { const f = ctx.doors.ima.debug.f; let b = null; ctx.foot.spots().forEach(sp => { const w = sp.walkIn; if (!w || w.n !== 0.7) return; let at = null; try { at = w.at ? w.at() : sp.pos(); } catch (e) { return; } if (at && at.nx != null) b = { x: at.x, z: at.z, nx: at.nx, nz: at.nz }; }); return { f: !!f, b }; })()`);
+      console.log("   · ima " + JSON.stringify(d));
+      if (d.b) { const q = d.b, y = Math.atan2(-q.nx, -q.nz); await g(`(window.__pp.put(${q.x + q.nx * 3.2}, ${q.z + q.nz * 3.2}, ${y}), true)`); await t.frames(150); await g(`(window.__pp.put(${q.x + q.nx * 3.2}, ${q.z + q.nz * 3.2}, ${y}), true)`); await t.frames(8);
+        await strip("ima-door", 12, 3, `${q.x}, ${q.z}, ${y}, 5.4, 1.9, 1.0, 1.0`, `true`, 240, 260, () => t.page.keyboard.down("w")); await t.page.keyboard.up("w"); }
+      return;
+    }
     if (ONLY.includes("shuk")) {          // (alone, with POSE_QUERY="&abroad=il&town=jerusalem": Bracha hands her the rugelach)
       await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot in Jerusalem", 60000);
       await g(`(ctx.il.IL.force = { day: 2, hour: 11 }, true)`);
@@ -129,7 +140,7 @@ module.exports = {
       if (want("makolet") && await t.until(`__lulu3d.ctx.shops.debug.counter.K.makolet && __lulu3d.ctx.shops.debug.counter.K.makolet.p.obj.parent`, "the makolet's keeper", 30000)) { await t.frames(30);
         await strip("makolet-buy", 10, 4, `${(m.mx + m.kx) / 2}, ${(m.mz + m.kz) / 2}, ${Math.atan2(m.kx - m.mx, m.kz - m.mz)}, 4.4, 1.7, 0.95, 0.3`, `window.__pp.gd.serve(ctx.shops.debug.counter.K.makolet.p, ctx.foot.debug.F.lulu, "pepper", { step: 0.5 })`, 240, 260); }
       if (want("gift")) {
-        const q = await g(`(() => { const P = ctx.foot.pos, l = ctx.homes.debug.CR.peds.filter(p => p.x != null && p.look !== "kid" && p.type !== "dog" && p.type !== "scooter").sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (!l) return null; window.__pp.ped = l; const y = (l.h || 0) + Math.PI; window.__pp.put(l.x + Math.sin(l.h || 0) * 1.3, l.z + Math.cos(l.h || 0) * 1.3, y); return { x: l.x, z: l.z, y }; })()`);
+        const q = await g(`(() => { const P = ctx.foot.pos, l = ctx.homes.debug.CR.peds.filter(p => p.x != null && p.look !== "kid" && p.type !== "dog" && p.type !== "scooter").sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (!l) return null; window.__pp.ped = l; l.chatT = 9; const y = (l.h || 0) + Math.PI; window.__pp.put(l.x + Math.sin(l.h || 0) * 1.3, l.z + Math.cos(l.h || 0) * 1.3, y); return { x: l.x, z: l.z, y }; })()`);
         console.log("   · ped " + JSON.stringify(q)); await t.frames(20);
         const r = await g(`(() => { const l = window.__pp.ped, P = ctx.foot.pos; return { x: (l.x + P.x) / 2, z: (l.z + P.z) / 2, h: Math.atan2(l.x - P.x, l.z - P.z), d: Math.hypot(l.x - P.x, l.z - P.z) }; })()`);
         await strip("gift-ped", 10, 4, `${r.x}, ${r.z}, ${r.h}, -4.2, 1.6, 0.95`, `(() => { const l = window.__pp.ped, o = new ctx.THREE.Object3D(); o.position.set(l.x, 2, l.z); o.updateMatrixWorld(); window.__pp.act.play("GIVE", { target: { obj: o, ped: l }, prop: () => window.__pp.gd.goodModel("babka") || window.__pp.gd.goodModel("knots") }); return true; })()`, 240, 260); console.log("   · gift d " + r.d);
@@ -146,14 +157,7 @@ module.exports = {
       await g(`(ctx.hustle.start("delivery", { food: "kugel", dist: 60 }), true)`); await t.frames(60);
       const c = await g(`(() => { const j = ctx.hustle.job || (ctx.hustle.debug && ctx.hustle.debug.J && ctx.hustle.debug.J.job); if (!j || !j.customer) return { no: Object.keys(ctx.hustle) }; const o = j.customer.obj.position, r = ctx.world.road.point(j.dropS, 5.2, {}); ctx.car.place(r.x, r.z, r.h); ctx.car.s = j.dropS; ctx.car.d = 5.2; ctx.car.vx = ctx.car.vz = 0; return { x: o.x, z: o.z, h: j.customer.obj.rotation.y, phase: j.phase }; })()`);
       console.log("   · food " + JSON.stringify(c));
-      if (c.x != null) await strip("food-catch", 12, 4, `${c.x}, ${c.z}, ${c.h}, 4.6, 1.6, 1.0, 0.5`, `true`, 240, 260);
-    }
-    if (want("ima")) {          // (walking in at Ima's front door)
-      await g(`(() => { const f = ctx.doors.ima.debug.f; if (!f) return false; const v = new ctx.THREE.Vector3(); f.mesh.updateWorldMatrix(true, false); v.copy(f.c).applyMatrix4(f.mesh.matrixWorld); const n = new ctx.THREE.Vector3(0, 0, f.out).transformDirection(f.mesh.matrixWorld); window.__pp.put(v.x + n.x * 3, v.z + n.z * 3, Math.atan2(-n.x, -n.z)); return true; })()`); await t.frames(120);
-      const d = await g(`(() => { const f = ctx.doors.ima.debug.f; let b = null; ctx.foot.spots().forEach(sp => { const w = sp.walkIn; if (!w || w.n !== 0.7) return; let at = null; try { at = w.at ? w.at() : sp.pos(); } catch (e) { return; } if (at && at.nx != null) b = { x: at.x, z: at.z, nx: at.nx, nz: at.nz }; }); return { f: !!f, b }; })()`);
-      console.log("   · ima " + JSON.stringify(d));
-      if (d.b) { const q = d.b, y = Math.atan2(-q.nx, -q.nz); await g(`(window.__pp.put(${q.x + q.nx * 3.2}, ${q.z + q.nz * 3.2}, ${y}), true)`); await t.frames(150); await g(`(window.__pp.put(${q.x + q.nx * 3.2}, ${q.z + q.nz * 3.2}, ${y}), true)`); await t.frames(8);
-        await strip("ima-door", 12, 3, `${q.x}, ${q.z}, ${y}, 5.4, 1.9, 1.0, 1.0`, `true`, 240, 260, () => t.page.keyboard.down("w")); await t.page.keyboard.up("w"); }
+      if (c.x != null) await strip("food-catch", 12, 3, `${c.x}, ${c.z}, ${c.h}, 4.2, 1.6, 1.1, -0.7`, `true`, 240, 260);
     }
     if (want("walk")) {          // (walking the dog down the pavement, then stopping)
       await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt("dog", { look: "goofy", free: true }), true)`);
@@ -161,7 +165,13 @@ module.exports = {
       await t.until(`__lulu3d.ctx.pets.world.W.comp && __lulu3d.ctx.pets.world.W.comp.group.parent`, "the dog", 40000); await t.page.keyboard.down("w"); await t.frames(50);
       const follow = `(() => { const W = window.__pp, s0 = W.shot; if (!W.s0) { W.s0 = s0; W.shot = function () { const P = ctx.foot.pos, h = ctx.foot.obj.rotation.y; this.lens(P.x + Math.sin(h) * 0.6, P.z + Math.cos(h) * 0.6, h, 5.2, 1.7, 0.75, this.trn || -0.5); return W.s0.call(this); }; } return true; })()`;
       await strip("walk-dog", 8, 6, `${a.x}, ${a.z}, ${a.h}`, follow, 300, 260);
-      await t.page.keyboard.up("w");
+      await t.page.keyboard.up("w"); await t.frames(30);
+      // (what a dog on a leash costs, in one page, taking turns: the same picture with the dog + leash, the dog alone, neither)
+      console.log("   · dogperf " + JSON.stringify(await g(`(() => { const c = ctx.pets.world.W.comp, R = ctx.renderer, l = c.leash, L = ctx.foot.obj.userData.person, r = {}, px = new Uint8Array(4), gl = R.getContext();
+        const set = m => { c.group.visible = m > 0; l.mesh.visible = m > 1; }, med = a => +a.sort((x, y) => x - y)[a.length >> 1].toFixed(2);
+        const T = [[], [], []], N = []; for (let k = 0; k < 45; k++) { const m = k % 3; set(m); const t0 = performance.now(); R.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 5) T[m].push(performance.now() - t0); N[m] = [R.info.render.calls, R.info.render.triangles]; }
+        set(2); const t1 = performance.now(); for (let i = 0; i < 2000; i++) c.walkOn(L, true, 1 / 60); r.leashStepUs = +((performance.now() - t1) / 2).toFixed(1); const t2 = performance.now(); for (let i = 0; i < 2000; i++) c.animal.update(1 / 60); r.dogStepUs = +((performance.now() - t2) / 2).toFixed(1);
+        r.none = { calls: N[0], ms: med(T[0]) }; r.dog = { calls: N[1], ms: med(T[1]) }; r.dogLeash = { calls: N[2], ms: med(T[2]) }; r.tier = ctx.gfx.tier; return r; })()`)));
       await strip("walk-stop", 8, 9, `${a.x}, ${a.z}, ${a.h}`, `true`, 300, 260);
       console.log("   · leash " + JSON.stringify(await g(`(() => { const c = ctx.pets.world.W.comp, l = c.leash; return l && { w: l.w, left: l.left, sag: l.sag, vis: l.mesh.visible, st: c.state }; })()`)));
       await g(`(window.__pp.shot = window.__pp.s0, true)`);
