@@ -78,7 +78,15 @@ async function body(t, guests) {
     await p.game(`ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 })`);
     if (!await p.until(`ctx.town.active && ctx.town.id === "lakewood" && !!ctx.civic.spot("precinct")`, `${p.label}: in Lakewood`, 60000)) return;
   }
-  const carAt = (p, dist, side) => p.game(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); const sp = ctx.civic.spot("precinct"); const car = ctx.car;
+  // (a page left alone while the other one loads may have rolled out of town: back in before anybody is placed at the door)
+  const inTown = async p => {
+    if (!await p.game(`ctx.town.active && ctx.town.id === "lakewood" && !!ctx.civic.spot("precinct")`)) {
+      console.log(`    · ${p.label}: out of town (${await p.game(`JSON.stringify({ st: ctx.state, town: ctx.town.active && ctx.town.id, s: Math.round(ctx.car.s), v: ctx.car.vF })`)}) — back in`);
+      await p.game(`(ctx.town.active || ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 }), true)`);
+    }
+    return p.until(`ctx.town.active && ctx.town.id === "lakewood" && !!ctx.civic.spot("precinct")`, `${p.label}: in Lakewood at the precinct`, 60000);
+  };
+  const carAt = async (p, dist, side) => await inTown(p) && p.game(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); const sp = ctx.civic.spot("precinct"); const car = ctx.car;
       const x = sp.x + sp.nx * ${dist} + sp.ux * ${side}, z = sp.z + sp.nz * ${dist} + sp.uz * ${side}; car.place(x, z, Math.atan2(sp.ux, sp.uz)); car.vx = car.vz = 0;
       const n = ctx.world.road.nearest(x, z, car.s, {}); car.s = n.s; car.d = n.d; ctx.cam.snap(); return true; })()`);
   const caughtTogether = async (label) => {

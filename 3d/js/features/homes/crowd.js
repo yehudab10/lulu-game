@@ -600,7 +600,8 @@ export function tickCrowd(dt) {
     const cfx = Math.sin(car.h), cfz = Math.cos(car.h);
     const nearCap = C.nearCap || TUNE.MAX_NEAR, nearR = Math.min(TUNE.NEAR, C.nearR || TUNE.NEAR);
     let nNear = 0, nFar = 0, nHid = 0, nNight = 0, nHome = 0, cand = 0, cand2 = 0;
-    for (const r of Object.values(C.rigs)) r.begin();
+    for (const r of Object.values(C.rigs)) { r.begin(); r.keep = r.kept || 0; r.kept = 0; }      // (keep: last frame's full figures of this look not come to yet)
+    let keep = C.kept || 0; C.kept = 0;
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
     C.lod.begin();
@@ -625,8 +626,17 @@ export function tickCrowd(dt) {
         // (👥 ci/lookpass5-crowd: not one hard line at nearR where everyone pops at once — each person has their own distance
         //  (± TUNE.STAG, from their id) and stays the full figure TUNE.HYST further out than where they became one, so
         //  nobody flickers between the two at the edge)
-        const nr = Math.max(6, nearR + ((((p.id * 2654435761) >>> 0) % 1000) / 1000 * 2 - 1) * TUNE.STAG) + (p.wasNear ? TUNE.HYST : 0);
-        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max);
+        const nr = Math.max(6, nearR + ((((p.id * 2654435761) >>> 0) % 1000) / 1000 * 2 - 1) * TUNE.STAG) + (p.wasNear ? TUNE.HYST + (ctx.time - p.nearAt < 1.1 ? 5 : 0) : 0);      // (just became one: a second's grace — she may be running the other way)
+        // (…and whoever just became the far figure stays it for a second: in a crowd the radius draws in and out as she runs —
+        //  and a look's pool fills and empties — faster than the slack above, and somebody popped there and back. Up close
+        //  she's always the full figure at once)
+        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max)
+            && (p.wasNear || d < 16 || (!(ctx.time - p.farAt < 1.1) && nNear + keep < nearCap && (!rg || p.kind === "bike" || rg.n + rg.keep < rg.max)));
+        // (a newcomer takes a FREE place in a look's pool, never one of somebody who has it: the pool went by the list's order,
+        //  so whoever stood later in it lost her figure a moment after she got it)
+        if (p.wasNear) { keep--; if (rg && p.kind !== "bike") rg.keep--; }
+        if (near) { C.kept++; if (rg && p.kind !== "bike") rg.kept++; }
+        if (p.wasNear && !near) p.farAt = ctx.time; else if (near && !p.wasNear) p.nearAt = ctx.time;
         p.wasNear = near;
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {

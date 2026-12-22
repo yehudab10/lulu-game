@@ -19,9 +19,9 @@ module.exports = {
     /** Where an object is on the screen (0..1), or null when it is behind the camera. */
     const onScreen = code => g(`(() => { const o = ${code}; if (!o) return null; const v = new ctx.THREE.Vector3(); o.getWorldPosition(v); v.y += 0.2; const cam = (ctx.view && ctx.view.camera) || ctx.camera; cam.updateMatrixWorld(); v.project(cam); return v.z > 1 ? null : { x: +(v.x * 0.5 + 0.5).toFixed(2), y: +(0.5 - v.y * 0.5).toFixed(2) }; })()`);
     const inFrame = s => !!s && s.x > 0.06 && s.x < 0.94 && s.y > 0.08 && s.y < 0.9;
-    const shots = async (name, obj = `${W}.comp && ${W}.comp.group`, what = "the pet", settle = 10) => {
+    const shots = async (name, obj = `${W}.comp && ${W}.comp.group`, what = "the pet", settle = 10, before = null) => {
       for (const [w, h] of [[390, 844], [844, 390]]) {
-        await t.page.setViewportSize({ width: w, height: h }); await t.frames(settle);
+        await t.page.setViewportSize({ width: w, height: h }); if (before) await before(); await t.frames(settle);
         const s = await onScreen(obj);
         const rel = await g(`(() => { const c = ${W}.comp, p = ctx.foot && ctx.foot.pos, h = ctx.foot && ctx.foot.facing; if (!c || !p || h == null) return null; const cam = ctx.camera.position; return { ahead: +((c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h)).toFixed(1), side: +((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)).toFixed(1), v: +c.v.toFixed(1), st: c.state, camBack: +((cam.x - p.x) * Math.sin(h) + (cam.z - p.z) * Math.cos(h)).toFixed(1), camY: +cam.y.toFixed(1) }; })()`);
         t.check(`${name} ${w}×${h}: ${what} is in the picture`, inFrame(s), JSON.stringify(s) + " " + JSON.stringify(rel));
@@ -67,8 +67,10 @@ module.exports = {
       await shots("foot-sit");
       await t.stick(0, -1); await t.frames(75);
       t.check("walking: it trots beside her, a step to the side", await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing; return Math.abs((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)) > 0.7 && c.v > 0.5; })()`));
-      await shots("foot-walk", undefined, "the dog", 50);
-      await t.stick(0, 0); await t.frames(60);
+      // (each picture from the same stretch of pavement: she kept walking between the two, as far as the machine was slow —
+      //  on GitHub into the next house's front, the camera squeezed up against her)
+      await shots("foot-walk", undefined, "the dog", 75, async () => { await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(30); await t.stick(0, -1); });
+      await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(110);
       // fetch: the throw, the run, the way back
       await g(`(ctx.pets.give("ball"), ctx.pets.world.throwBall(ctx.pets.world.activeRaw()), true)`);
       await t.frames(9);
