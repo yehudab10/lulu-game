@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Friends can box, if you both say yes every time. Three falls, nothing lost but dignity. Switch it on in Settings. Or don't!" },
     { id: "ruckus-toys", date: "2026-12-22", kind: "small", emoji: "🥒", title: "A man with a suitcase",
         text: "Fishel sells pickles that fly, a glove on a spring and worse, near the pizza shop. They point THAT way. Mostly. And who tied that piano?" },
+    { id: "forty-feet-wide", date: "2026-12-22", kind: "small", emoji: "🎥", title: "Your face, forty feet wide",
+        text: "There's a yellow star on the ground in Times Square-ish. Stand on it and look up. Bring a friend. Hi, Ima!" },
     { id: "costume-corner", date: "2026-12-22", kind: "small", emoji: "🥯", title: "A bagel wants a picture",
         text: "Four people in rented costumes work Times Square-ish. The picture is free. Then it isn't. Or rent the bagel and take their corner." },
     { id: "dont-block-the-box", date: "2026-12-22", kind: "small", emoji: "🚕", title: "Try driving through it",

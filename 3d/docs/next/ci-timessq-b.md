@@ -23,5 +23,14 @@ The man with the "free" CDs · "you like comedy?" ticket sellers (they lead to t
 - `CROWD.extra` is emptied by the crowd after it has drawn it, so it doesn't matter who ticks first.
 - Her face borrows `w3-big` only while somebody stands on the star; the company that paid for it gets it straight back.
 
+## Checked on main, 2026-12-22
+- The ball as players have it: `node scripts/ball-as-players.js <folder>` (no test switches, the clock near midnight): it comes down, confetti, fireworks, 2027. Two players at midnight: `timessqfriends`. The trains with the new stop: every `qtrain*` test but `qtrainlook` (pictures only).
+- Speed on LOW, medians, the square / Gelt Street: noon 82 / 103 ms, night 87 / 97 ms (night measured before the star, the cart and the cowboy). MEDIUM night 131 / 149 ms (traffic only), with more triangles than Gelt Street (as before this part).
+
+## Good to know
+- LOW is near `timessqspeed`'s triangle limit (302 000–312 000 of about 314 000): whatever comes next must be small there or take something out.
+- The loop tests take the traffic as they find it (the world's clock), so a rare fault shows once in a few runs: after touching `traffic.js` or `flow.js` run `timessqloop` + `timessqloop2` at least three times.
+- `adspendmp` failed once here ("its switch is off"): main had just turned `WORLD.ads` on. Not looked into (ci/adspend's).
+
 ## Not checked
-A real phone · how it sounds.
+A real phone · how it sounds · her face on the screen with a second player on the star (the code reads the same list the crowd's friends use; only the tests' one player has stood on it).
