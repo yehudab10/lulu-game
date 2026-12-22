@@ -269,7 +269,11 @@ module.exports = {
     if (want("middrive") || want("midfoot")) await townDone();
     if (want("middrive")) await townScene("middrive", "midwood", "Avenue J", -200, "drive");
     if (want("midfoot")) await townScene("midfoot", "midwood", "Avenue J", -150, "foot");
-    if (["towndrive", "townfoot", "middrive", "midfoot"].some(want)) await step("towns done", townDone);
+    // (the two towns off the ROUTE, on foot — PERF3D_ADD=manhattan,coney: Broadway · Coney Island's boardwalk, ci/coney)
+    if (want("manfoot") || want("coneyfoot")) await townDone();
+    if (want("manfoot")) { await townScene("manfoot", "manhattan", "Broadway", -60, "foot"); await townDone(); }
+    if (want("coneyfoot")) await townScene("coneyfoot", "coney", "Boardwalk", -60, "foot");
+    if (["towndrive", "townfoot", "middrive", "midfoot", "manfoot", "coneyfoot"].some(want)) await step("towns done", townDone);
 
     // ── ONE WORLD: the T-junction with both towns standing in view, then an attached Lakewood (the highway's chunks drawn) ──
     if (want("attached")) await step("attached", async () => {

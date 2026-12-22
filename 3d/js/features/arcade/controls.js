@@ -61,7 +61,7 @@ export class Thrower {
     /** Per frame → a throw {aim, p} when she lets go, else null. */
     update(dt) {
         if (this.queue) { const q = this.queue; this.queue = null; this.hold = -1; this.armed = false; return q; }
-        const holding = !!(input.interactHeld || input.handbrake || this.finger);
+        const holding = !!(input.interactHeld || input.handbrake || this.finger || (this.opts.held && this.opts.held()));      // (opts.held: outdoors Space is the jump — features/coneypark)
         if (!holding) this.armed = true;                               // (the press that brought her here doesn't count)
         if (this.hold < 0 && !this.finger) this.aim = clamp(this.aim + (input.moveX + (input.lookX || 0)) * dt * 1.1, -1, 1);
         if (holding && this.hold < 0 && this.armed) { this.hold = 0; this.power = 0; }
