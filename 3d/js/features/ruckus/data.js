@@ -153,6 +153,12 @@ export const COMES = {
         off: ["She's WALKING. They always WALK.", "Okay. The OTHER way."], paid: ["A pleasure. {n}. I'll tell them you're a nice girl.", "{n}. Look at that. Nobody had to fly."], some: "{n}? …it's a start. I'll be back for the rest.", none: "NOTHING? …I've never felt so sorry for somebody I came to shake.",
         row: { fight: 3, hits: 2, with: "hands", lines: ["Nothing personal."], won: ["And you STILL owe them.", "This was the CHEAP visit."], lost: ["I'm going back to SOFTWARE.", "They don't pay me enough. They pay me in MELONS."] } },
 };
+/** 🤝 With a friend who said yes (pals.js). falls / secs: when it's over · wait: s an ask stands · again: s before the same friend's next ask shows */
+export const PALS = {
+    falls: 3, secs: 75, wait: 14, again: 25, up: "🥊 SQUARE UP WITH {n}?", yes: "🥊 OKAY, SQUARE UP", enough: "🏳️ ENOUGH",
+    ask: ["So? You and me? *puts up her dukes*", "Remember the last rugelach? *fists up*", "Three falls. For NOTHING. For honour."], go: ["Ding ding!", "Not the hair!", "I love you. Put them UP."],
+    won: ["Three-nothing! …who's counting. ME.", "Good fight. Your shoe's over there."], lost: ["You've been PRACTISING.", "I let you. …I didn't let you."], even: ["Call it a draw. Pizza?", "Same time tomorrow?"], stop: ["Enough! I have a stitch.", "Okay, okay. Friends. Ow."],
+};
 export const LINES = {
     dukes: ["*puts up her dukes* …so? Nu?", "*fists up* I've seen this in a MOVIE.", "*bounces on her toes* Float like a… something."],
     eye: ["Why are you holding that like THAT?", "…you wouldn't.", "Sweetheart, put that DOWN.", "Is this about the parking?"],

@@ -19,6 +19,7 @@ import { onAnimal, hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, 
 import { throwIt, feed, onFace, startFight, gooOn } from "./food.js";
 import { thingNear, thingAt, smash } from "./things.js";
 import { fire, boom, TY } from "./toys.js";
+import { fightOn, palTarget, palWeapon, blow } from "./pals.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
@@ -27,11 +28,12 @@ const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
 export const walking = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.phase === "walk" && !ctx.dialogOpen && !ctx.paused);
 const say = (t, own = true) => { try { ctx.foot.say(ctx.foot.obj, t, 2.4, own ? { own: true } : undefined); } catch (e) { /* */ } };
 /** What she'd hit with: the thing in her hand, else her hands. */
-export const inHand = () => { try { const h = ctx.houseitems && ctx.houseitems.hand; return weaponOf(h ? h.id || h : "hands"); } catch (e) { return "hands"; } };
+export const inHand = () => { try { const h = ctx.houseitems && ctx.houseitems.hand, id = weaponOf(h ? h.id || h : "hands"); return fightOn() ? palWeapon(id) : id; } catch (e) { return "hands"; } };
 
 /** The one she means: near, and the way the stick (or she) points. */
 export function aim(r = null) {
     const me = ctx.foot && ctx.foot.pos; if (!me) return null;
+    if (fightOn()) return palTarget(r == null ? lookR() : r);          // (🤝 a friend who said yes: her, and nobody else)
     const hh = ctx.foot.facing || 0, fy = ctx.foot.frameYaw != null ? ctx.foot.frameYaw : hh, l = Math.hypot(input.moveX, input.moveY);
     let ux = Math.sin(hh), uz = Math.cos(hh);
     if (l > 0.35) { ux = Math.sin(fy) * -input.moveY - Math.cos(fy) * input.moveX; uz = Math.cos(fy) * -input.moveY + Math.sin(fy) * input.moveX; ux /= l; uz /= l; }
@@ -66,7 +68,7 @@ export const owns = () => R.live() && (R.dukes > 0 || R.mode !== "" || (R.down >
 export const takes = () => R.live() && emptyHands() && lit();
 export const pepper = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
 
-TY.R = R;
+TY.R = R; R.refuse = why => refuse(why);
 export function refuse(why) {
     if (R.saidT > ctx.time) return; R.saidT = ctx.time + 3;
     say(say1(why === "kids" ? LINES.kids : why === "day" ? LINES.day : LINES.holy)); tell("refused", { why });
@@ -79,7 +81,7 @@ export function lower() { R.dukes = 0; }
 
 // ── a strike, as a scripted moment on foot (she's planted; the camera stays) ─
 function begin(quick, at = null) {
-    const me = ctx.foot.pos, why = fighting() ? "" : R.force.place != null ? R.force.place : placeSays(me.x, me.z);
+    const me = ctx.foot.pos, why = fighting() || fightOn() ? "" : R.force.place != null ? R.force.place : placeSays(me.x, me.z);
     if (why) { if (!at) refuse(why); return false; }
     R.wid = R.gentle && R.gentle() && inHand() !== "pillow" && inHand() !== "pie" ? "hands" : inHand(); R.W = WEAPONS[R.wid]; R.tgt = at || aim(); R.auto = !!at; R.quick = quick && !R.W.launch; R.k = 0; R.kick = 0; R.P = 0; R.w = 0; R.freeze = 0; R.done = false;
     const def = { update: stepStrike, abort: endStrike, footY: 0 };
@@ -129,11 +131,12 @@ function stepStrike(dt, P) {
     if (R.kick > 0) { const st = R.kick * dt; R.kick = Math.max(0, R.kick - dt * 26); if (!solid(S.x - Math.sin(S.h) * (st + 0.4), S.z - Math.cos(S.h) * (st + 0.4))) { S.x -= Math.sin(S.h) * st; S.z -= Math.cos(S.h) * st; } }          // (it kicks)
     if (!R.done && R.w >= (R.quick ? 0.05 : 0.07)) {
         R.done = true;
-        if (!W.launch) shown(R.wid, R.power >= 0.45);
+        if (!W.launch && !fightOn()) shown(R.wid, R.power >= 0.45);
         if (W.launch) {
             const st = fire(R.wid, W, t, t ? Math.hypot(t.x - S.x, t.z - S.z) : 99, S, R.power); if (st === false) refuse("kids"); else { if (!R.boom) shown(R.wid, true); R.freeze = st; try { rumble(0.4, 0.7, 170); } catch (e) { /* */ } }
             dukes(true); R.body.apply(dt); return true;
         }
+        if (fightOn()) { const f = palTarget(3); if (f && Math.hypot(f.x - S.x, f.z - S.z) < W.reach + 1) { blow(R.wid, R.power, S); R.freeze = 0.06; } else { fx.word(S.x + Math.sin(S.h), 2.0, S.z + Math.cos(S.h), "WHIFF!", false); tell("miss"); } dukes(true); R.body.apply(dt); return true; }
         const d = t ? Math.hypot(t.x - S.x, t.z - S.z) : 9, throws = W.throws || (R.wid === "kugel" && d > 2.1), far = throws || W.jet;
         const from = { x: S.x, z: S.z }, a = !far && t && !t.thing && d < W.reach + 0.55 ? hitPed(t, W, R.power, from) : null;
         if (throws) hurl(t, d, S);
@@ -185,7 +188,7 @@ HER.food = (wid, x, z) => {
 
 // ── somebody hits HER ────────────────────────────────────────────────────
 HER.down = () => !!R.tum || !!(ctx.foot && ctx.foot.phase === "script" && !R.mode) || !!(ctx.G && ctx.G.invT > 0.3);
-HER.hit = ({ dx, dz, W, power, slip = false, up = 0 }) => {
+HER.hit = ({ dx, dz, W, power, slip = false, up = 0, free = false }) => {
     const G = ctx.G, f = F(); if (!f || !G || R.tum) return false;
     if (ctx.foot.phase === "script" && !R.mode) return false;                  // (rolling / a scripted moment: it goes past her)
     if (ctx.foot.phase !== "walk" && !R.mode) return false;
@@ -201,7 +204,7 @@ HER.hit = ({ dx, dz, W, power, slip = false, up = 0 }) => {
     R.line = "";
     R.hurt++; R.fatal = false;
     try { rumble(0.9, 1, 320, true); } catch (e) { /* */ }
-    if (big && !party) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)
+    if (big && !party && !free) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)
         G.hearts--; H.setHearts(G.hearts, G.maxHearts); H.flash(); R.shiner = 3600;
         R.fatal = G.hearts <= 0;
         tell("hurt", { hearts: G.hearts });
@@ -249,7 +252,7 @@ export function tickHands(dt) {
     }
     if (!held) {                                                               // (let go early: a tap)
         const was = R.dukes > 0; R.down = -1;
-        if (was) { const g = aim(); if (g && g.guest) begin(false, g); else begin(true); }          // (a crook, a cop: one press is a real one)
+        if (was) { const g = aim(); if (g && g.guest && !g.friend) begin(false, g); else begin(true); }          // (a crook, a cop: one press is a real one)
         else if (R.near && emptyHands() && pepper() > 0) { const f = F(); if (f) usePepper(f.pos, f.lulu.obj.rotation.y, true); }
         else if (R.near && emptyHands()) { const me = ctx.foot.pos, why = R.force.place != null ? R.force.place : placeSays(me.x, me.z); if (why) refuse(why); else dukes(); }
     }

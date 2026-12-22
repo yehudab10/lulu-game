@@ -25,6 +25,7 @@ import { M as BOUT, startBout, endBout, boutTick } from "./ring.js";
 import { FOES } from "./ringdata.js";
 import { CM, tickComes, come, options as comesOptions } from "./comes.js";
 import { TY, TR, FI, PI, tickToys, clearToys, fishelSpot, ropeSpot, canLay, lay, put, drop, deal, price, onTop, stealOdds, ropeAt } from "./toys.js";
+import { PL, palSpot, tickPals, clearPals, fightOn, ask as askPal, yes as yesPal, stop as stopPal, able as palAble, friend as palNear } from "./pals.js";
 import { makeProp } from "../houseitems/props.js";
 
 const Q = new URLSearchParams(location.search);
@@ -32,12 +33,13 @@ export const S = store(ID, { v: 1, mode: "full", hits: 0, mem: {} });
 const wanted = () => (Q.get("ruckus") === "0" ? false : Q.get("ruckus") === "1" ? true : SWITCH.on);
 /** Is it here, now? (never in Dina's mode; a party: step 5) */
 export const live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && !!(ctx.town && ctx.town.active) && !(ctx.region && ctx.region.abroad) && !(ctx.party && ctx.party.active);
-R.live = live;
+R.live = () => live() || fightOn();          // (in a group the street is left alone: only a friend who said yes)
 BR.live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && S.mode !== "gentle" && !(ctx.party && ctx.party.active);
 BR.tell = tell;
 GYMS.S = S; GYMS.live = () => wanted() && ctx.enabled(ID) && !(ctx.G && ctx.G.mode === "dina") && !(ctx.party && ctx.party.active);
 BOUT.gentle = () => S.mode === "gentle";
 if (wanted()) gymDoor();
+PL.S = S; PL.R = R; PL.wanted = () => wanted() && ctx.enabled(ID);
 TY.S = S; TY.live = live; TY.refuse = refuse;
 R.gentle = () => S.mode === "gentle";          // (⚙️ Fighting: gentle = shoves + pillows, nobody flies)
 
@@ -48,11 +50,11 @@ let actorOn = false;
 function actor() {
     if (actorOn || !wanted() || !ctx.enabled(ID)) return;
     actorOn = true;
-    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (live()) { tickThings(dt); tickToys(dt); tickComes(dt); } return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); clearToys(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
+    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (PL.M || PL.inc || PL.out) tickPals(dt); if (live()) { tickThings(dt); tickToys(dt); tickComes(dt); } return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); clearToys(); clearPals(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
 }
 on("foot:start", actor); on("run:start", () => { clear(); clearFood(); clearToys(); resetThings(); actor(); }); on("town:shared", () => { clear(); clearFood(); });
 on("town:leave", () => { clearFood(); clearToys(); resetThings(); });
-on("boot", () => { if (wanted() && ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(pieSpot); ctx.foot.addSpot(fishelSpot); ctx.foot.addSpot(ropeSpot); } try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
+on("boot", () => { if (wanted() && ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(pieSpot); ctx.foot.addSpot(fishelSpot); ctx.foot.addSpot(ropeSpot); ctx.foot.addSpot(palSpot); } try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
 
 // ── the world hears about it ─────────────────────────────────────────────
 ON.push((ev, d) => {
@@ -140,6 +142,9 @@ addMenuItem("settings", {
     action: () => { S.mode = S.mode === "gentle" ? "full" : "gentle"; saveSoon(); },
 });
 
+// (🤝 hers alone: off till she says so, on her own device; step 5)
+addMenuItem("settings", { id: "ruckuspals", order: 65, visible: () => wanted(), label: () => `🤝 Fighting with friends <b>${S.pals ? "IF WE BOTH SAY YES" : "OFF"}</b>`, action: () => { S.pals = !S.pals; if (!S.pals) clearPals(); saveSoon(); } });
+
 ctx.ruckus = {
     get on() { return live(); },
     /** features/houseitems asks before it uses the thing in her hand: this press is a fight's. */
@@ -163,5 +168,5 @@ ctx.ruckus = {
     never, get fighting() { return fighting(); },
     /** a fresh copy of a thing (the keeper's broom) */
     prop: id => makeProp(id),
-    debug: { toys: { TY, TR, FI, PI, put, drop, deal, price, onTop, stealOdds, ropeAt, clearToys }, CM, come, comesOptions, animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
+    debug: { pals: { PL, ask: askPal, yes: yesPal, stop: stopPal, able: palAble, near: palNear, spot: palSpot }, toys: { TY, TR, FI, PI, put, drop, deal, price, onTop, stealOdds, ropeAt, clearToys }, CM, come, comesOptions, animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
 };
