@@ -1013,9 +1013,6 @@ export class Room {
         try { this.fadePeople(0, true); } catch (e) { /* */ }
         if (this.orbiting && ctx.cam && ctx.cam.free) ctx.cam.free.release();      // (outside, the street's rig starts fresh)
         if (this.set) {
-            // (somebody standing by OUTSIDE the scene when she leaves — made, not on yet, or already gone home — goes with the room like
-            //  everyone in it: left out they stayed in the skinned people's budget for good, one a visit to City Hall — idlelife)
-            for (const q of this.people) if (q.p && q.p.obj && !q.p.obj.parent) this.set.scene.add(q.p.obj);
             this.set.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
             this.set.dispose();
         }

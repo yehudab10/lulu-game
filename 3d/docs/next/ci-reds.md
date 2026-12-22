@@ -9,7 +9,7 @@
 | towntraffic | **Vans through vans in Midwood, online:** a block's loop van turns out of the avenue through the through traffic's lane, two clocks with nothing to do with each other: 844 overlaps in 3 h of the shared clock. Loops beside a corridor now go round in a whole number of its slots and start between two of them (`openworld/towntraffic.js › tuneLoops`): 0. **Offline:** the town's own drivers crossed that lane without a look (about one a 10 minutes) → they look where those cars WILL be (`flowMeets`, `town/cars.js › clearToGo`). **The bus that crept:** it rode the device's clock, everybody else game time → offline both ride game time. The test now scans an hour of the clock + three ten-minute seeds, stepped by hand: no luck in it. |
 | careersplaw | **✋ ARREST did nothing on a quick line:** it asks the relay twice in a row and the relay takes one write per 0.6 s from a player → refused ("rate"), no arrest. It waits and says it again, as the election's writes do. |
 | lookpass5jump | Jumping just after a turn or a step, her legs sprang up to 46° in one frame (the planted feet let go at once). They ease out: ≤ 22°. The test asks at the moments that showed it. |
-| idlelife (budget) | City Hall's two stand-ins who aren't in the room when she leaves stayed in the skinned-people budget for good, one more a visit. They go with the room. |
+| idlelife (budget) | On public comment night City Hall sends its two waiting people home; taken out before they were ever drawn, they kept their places in the skinned-people budget for another 10 s of play. Whoever is taken out of a scene now leaves it at the next look. |
 
 ## A rule that's gone (a)
 
