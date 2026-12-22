@@ -31,6 +31,6 @@ Look at any second: `BW_SHOTS=1 BW_OUT=<dir> BW_AT="kvetch:122,kvetch:210" [BW_U
 The close set is green on the merged head. `native` fails two checks (`ota: a copy that never reaches the title…`, `stuck: the panel appears`) with and without this branch: seen on ed4283d too.
 
 ## Not checked
-A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
+A car parked at the kerb can stand in the lower part of the picture at the corner on a phone held upright (`street.js › camera`): she stays in sight, it isn't pretty. The real show with her in it, from curtain to curtain (`real: true`), wasn't played through: only the short one. A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
 How the stage game FEELS in a real hand (the hit window is ± 0.36 s, by tests and eye only). A friend's phone while she's on stage (`bwr` hides the actor she stands in for; not run with two pages).
 Two players side by side in the house (seats next to each other follow from `ctx.together.mates()`; the shared clock does the rest).
