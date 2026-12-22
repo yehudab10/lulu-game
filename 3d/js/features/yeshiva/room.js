@@ -317,6 +317,7 @@ function waveTick(rt, V, dt) {
     //  barely saw it. Now the hush starts a step inside the front door and spreads out from HER through the lobby, the
     //  colonnade and down the whole hall: every head turns to look, then snaps down into the Gemara as it passes.)
     if (!V.in && L.z < ZF - 2.4 && !V.settled) { V.in = true; V.front = 0; shareWave(V); }
+    if (V.shareT0 != null && !V.sent) shareWave(V);
     if (V.in) V.front += dt * 8.5;
     if (V.in && !V.settled) HUM.level(V.front > 6 ? 0.14 : 1 - V.front / 7);
     // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
@@ -391,8 +392,12 @@ const zoneNow = () => (ctx.town && ctx.town.active ? ctx.town.id || "" : "");
 const wnow = () => (ctx.worldClock ? ctx.worldClock.now() : Date.now());
 function shareWave(V) {
     if (V.sent) return;
+    // (not while her connection is still hopping from the road's rooms to the town's — a slow phone walks in first, and nobody
+    //  inside ever heard of her: it waits for the right room, ≤ 8 s, with the moment she really stepped in)
+    if (V.shareT0 == null) V.shareT0 = Math.round(wnow());
+    if (ctx.mp && ctx.mp.inPlace && !ctx.mp.inPlace() && wnow() - V.shareT0 < 8000) return;
     V.sent = true;
-    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ywave", { r: "", z: zoneNow(), t0: Math.round(wnow()) }); } catch (e) { console.error("[yeshiva] share", e); }
+    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ywave", { r: "", z: zoneNow(), t0: V.shareT0 }); } catch (e) { console.error("[yeshiva] share", e); }
 }
 /** Someone else walked in: start the room's reaction to her on my screen (if I'm inside the same yeshiva and calm). */
 export function guestWave(d, peer = null) {
