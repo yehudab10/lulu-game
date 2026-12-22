@@ -8,7 +8,7 @@ import * as R from "./rules.js";
 import { khakisOff } from "./wear.js";
 
 /** Her save: the term (null = free), how many federal sentences so far, who she named to the agent (for good). */
-export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {}, wore: null, plans: {}, sal: { uses: 0 }, tip: null });
+export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {}, wore: null, plans: {}, sal: { uses: 0 }, tip: null, carpet: null, fame: null, carpets: 0 });
 if (!S.contacts || typeof S.contacts !== "object") S.contacts = {};
 /** Test knobs: rolls (0–1) for the next appeal / lawyer / guard. Empty in the game. */
 export const FORCE = {};
@@ -36,7 +36,7 @@ export function visitorNow() {
     return null;
 }
 /** 🤫 slice 4 (schemes.js fills it): the rows a contact adds to his ✋ menu, the plan, and what happens at release. */
-export const PLAN = { rows: () => [], run: null, release: null };
+export const PLAN = { rows: () => [], run: null, release: null, evening: null };
 const roll = k => { const v = FORCE[k]; if (v != null) { delete FORCE[k]; return v; } return Math.random(); };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -81,7 +81,7 @@ export async function doSlot(rt, id, line) {
     if (adv.newDay) {
         if (adv.good) await rt.say("CO Pinsky", LINES.goodTime(adv.good), { emoji: "👮", color: "#455a64", person: rt.byId.pinsky });
     }
-    if (id === "count" && t.slot === 6) mailCall();
+    if (id === "count" && t.slot === 6) { mailCall(); if (PLAN.evening) await PLAN.evening(rt); }      // (🧶 a cell check: the napkin)
     chipShow(true);
     if (R.done(t)) await release(rt);
     return { ok: true, adv };
@@ -133,10 +133,11 @@ export async function release(rt) {
 const days = n => `${n} day${n === 1 ? "" : "s"}`;
 export async function appealDesk(rt, who) {
     const t = T(); if (!t) return;
-    const S_ = { person: who, emoji: "🖋️", color: "#6a1b9a" }, need = SHORTEN.appeal.sessions;
-    const opts = t.appealWork >= need ? [`📮 File the appeal · 💰${SHORTEN.appeal.stamps} in stamps`, "💬 Talk to Yossel", "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", "Not now"];
+    const S_ = { person: who, emoji: "🖋️", color: "#6a1b9a" }, need = SHORTEN.appeal.sessions, plan = PLAN.rows("yossel") || [];
+    const opts = t.appealWork >= need ? [`📮 File the appeal · 💰${SHORTEN.appeal.stamps} in stamps`, "💬 Talk to Yossel", ...plan, "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", ...plan, "Not now"];
     const i = await rt.choose(who.name, t.appealWork >= need ? "The brief's ready. File it?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
     if (i === 1) { await rt.say(who.name, pick(INMATES.yossel.lines), S_); t.talked = t.talked || {}; if (t.talked.yossel !== t.day) { t.talked.yossel = t.day; await bond(rt, "yossel", 1, "talk"); } return; }
+    if (i > 1 && i < 2 + plan.length) return PLAN.run && PLAN.run(rt, "yossel", S_, i - 2);
     if (i !== 0) return;
     if (t.appealWork < need) {
         t.appealWork++; t.served += 1; saveSoon(); chipShow(true);
@@ -238,7 +239,7 @@ export async function inmateTalk(rt, id) {
         if (t.talked[id] !== t.day) { t.talked[id] = t.day; await bond(rt, id, 1, "talk"); }
         return;
     }
-    if (plan.length && i === bag.length + 1) return PLAN.run && PLAN.run(rt, id, S_);
+    if (i > bag.length && i <= bag.length + plan.length) return PLAN.run && PLAN.run(rt, id, S_, i - bag.length - 1);
     if (i < 1 || i > bag.length) return;
     const c = bag[i - 1];
     t.bag[c.id] -= 1; saveSoon();

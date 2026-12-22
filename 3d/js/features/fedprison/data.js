@@ -15,7 +15,7 @@ export const NAME = { full: "Shlufy Pines Federal Camp", short: "Shlufy Pines", 
 export const FEDERAL = {
     keys: ["SECURITIES FRAUD", "INSIDER TRADING", "MARKET MANIPULATION", "BRIBING A PUBLIC SERVANT", "ARMORED CAR ROBBERY",
         "ARMOURED CAR ROBBERY", "BANK ROBBERY", "BANK HEIST", "CASINO CAGE ROBBERY", "INSURANCE FRAUD", "SMUGGLING (FEDERAL)",
-        "MONEY LAUNDERING", "RACKETEERING", "CUSTOMS FRAUD", "WIRE FRAUD", "COUNTERFEIT"],
+        "CARPET INSPECTOR", "MONEY LAUNDERING", "RACKETEERING", "CUSTOMS FRAUD", "WIRE FRAUD", "COUNTERFEIT"],
     exact: ["BRIBERY"],
 };
 
@@ -141,6 +141,9 @@ export const SCHEMES = {
     overheard: { p: 0.15, days: 10 },
     marty: { icon: "📈", name: "Marty's early tip", move: 0.06, after: 15 * 60000, fees: 0.018 },
     sal: { icon: "🧮", name: "Sal's cousin's books", rate: 0.8, risk: 0.25, riskGrow: 0.1, riskMax: 0.85, charge: "MONEY LAUNDERING (SAL'S BOOKS)" },
+    //   📦 hershy: one manifest for one load of trade's at JFK (trade/data.js › GREEN.ways.manifest: rarely stopped — and then
+    //      it's always SMUGGLING (FEDERAL) and a double fine). rules.js › manifestEv: a few coins either way, once a plan.
+    hershy: { icon: "📦", name: "Hershy's manifest" },
 };
 export const SCHEME_LINES = {
     marty: { pitch: "Here's the thing. I still hear things. When you're out, I'll write you a name. Something's coming for it. Up, down — I hear 'coming', not 'which way'. You buy, you don't buy, I never said anything.",
@@ -153,6 +156,9 @@ export const SCHEME_LINES = {
         ok: ["Sal's cousin called. The books are open. *counts* Eighty on the hundred. Don't tell anybody I'm this nice.", "Sal's books. Clean as a whistle. A whistle somebody else blew."],
         caught: "Bad news. Sal's cousin got audited. The money's frozen — gone. And there's paper on you now, kid. Money laundering. Federal.",
         cold: "*Sal shakes his head* You named a guy to the agent. I don't do business with people who name guys." },
+    hershy: { pitch: "You ever bring anything home from a trip? Dishes? Halva? I write you a manifest. One load. Four pages. Page one is beautiful. Nobody ever got to page four. If somebody does get to page four… don't have been there.",
+        deal: "*writes on a paper towel, very small* It'll be in your mailbox. Fold it in thirds. Customs loves thirds.",
+        letter: "Bruck. It's in the envelope. One load, JFK, the customs desk. Hand it over with a sigh. Everybody with real paperwork sighs. — H.T." },
     notShabbos: "Not today, Bruck. Shabbos. We talk business after havdalah. I'm a crook, I'm not an animal.",
     overheard: "*CO Pinsky leans in* Planning something, ladies and gentlemen? A write-up and {d} more days. Enjoy the laundry.",
     planned: "That's planned already. Now we wait. Patience is a federal skill.",

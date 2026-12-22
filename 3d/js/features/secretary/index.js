@@ -25,6 +25,7 @@ import { SWITCH, AT_DOORS, MEET, TALK, CANDIDATES, HIRE, LINES } from "./data.js
 import * as WK from "./work.js";
 import * as CK from "./clerk.js";
 import * as DRS from "./doors.js";
+import { frumieDebug } from "./frumie.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = new URLSearchParams(Q).get("secretary");
@@ -295,7 +296,7 @@ ctx.secretary = {
     get on() { return live(); },
     mine, hire, raise, fire, calendar, candidates, atDoor, meetDay, boss,
     debug: {
-        S, LOG, FORCE, SWITCH, newDay, dayMine, door, WK, CK, doors: DRS.doorsDebug,
+        S, LOG, FORCE, SWITCH, newDay, dayMine, door, WK, CK, doors: DRS.doorsDebug, frumie: frumieDebug,
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { for (let i = 0; i < n; i++) { S.played++; S.spilled = {}; S.cold = {}; dayMine(); } saveSoon(); return S.played; },
         reset() { S.played = 0; S.day = null; S.meet = null; S.fund = 0; S.spilled = {}; S.cold = {}; S.mine = null; S.fundOut = null; S.page = null; S.pages = 0; S.clerkSaid = null; S.doors = null; LOG.length = 0; FORCE.holy = null; FORCE.roll = null; FORCE.boss = null; saveSoon(); },

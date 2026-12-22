@@ -223,7 +223,7 @@ export const boxDuty = () => { const b = boxSplit(); return R.dutyOn(CUSTOMS, GO
 export function green(way = "lane") {
     if (!live() || S.where !== "arrive") return { why: "none" };
     const hidden = way === "box" ? (S.box ? boxSplit() : []) : S.carry.slice();
-    if (!hidden.length) return { why: "none" };
+    if (!hidden.length || (way === "manifest" && !S.manifest)) return { why: "none" };
     const declared = S.carry.filter(u => !hidden.includes(u));
     const dutyAll = R.dutyOn(CUSTOMS, GOODS, S.carry), dutyDecl = R.dutyOn(CUSTOMS, GOODS, declared), hv = R.paid(hidden);
     const cut = way === "broker" ? Math.round(hv * GREEN.ways.broker.cut) : 0;
@@ -231,9 +231,9 @@ export function green(way = "lane") {
     S.spent += cut + dutyDecl;
     const p = stopChance(way), h = plotzHeat();
     S.heat = h + (way === "broker" ? GREEN.ways.broker.heat : 1); S.heatAt = today();
-    S.box = false;
+    S.box = false; if (way === "manifest") S.manifest = false;
     if (roll() < p) {
-        const c = R.caught(GREEN, hv);
+        const c = R.caught(GREEN, hv, way);
         S.where = "held"; S.heldAt = today(); S.owe = c.fine + (dutyAll - dutyDecl); saveSoon();
         try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([c.charge]); } catch (e) { console.warn("[trade] law", e); }
         note("caught", { way, p, fine: c.fine, charge: c.charge });
@@ -263,11 +263,11 @@ async function customsDesk(rt, officer) {
     const n = Math.max(1, R.bagsFor(BAGS, kgCarry()));
     const q = S.where === "held" ? L.held(n, owe) : (plotzLine() ? plotzLine() + " " : "") + L.custQ(n, R.paid(S.carry));
     // 🟥 declare · 🟩 the green lane · 📦 the box marked BOOKS (if she packed one) · not now — the world says no, never a greyed row
-    const ways = S.where === "arrive" ? ["red", "lane"].concat(S.box ? ["box"] : []) : ["red"];
-    const opts = ways.map(w => (w === "red" ? L.red(owe) : w === "lane" ? L.green : L.boxRow(boxDuty()))).concat([L.later]);
+    const ways = S.where === "arrive" ? ["red", "lane"].concat(S.box ? ["box"] : [], S.manifest ? ["manifest"] : []) : ["red"];
+    const opts = ways.map(w => (w === "red" ? L.red(owe) : w === "lane" ? L.green : w === "manifest" ? L.manifestRow : L.boxRow(boxDuty()))).concat([L.later]);
     const k = await rt.choose(CUSTOMS.officer, q, opts, o);
     if (rt.disposed || k < 0 || k >= ways.length) return;
-    if (ways[k] !== "red") { const r = green(ways[k]); await greenSay(rt, r, o); return; }
+    if (ways[k] !== "red") { const r = green(ways[k]); if (r.caught && ways[k] === "manifest") await rt.say(CUSTOMS.officer, L.manifestRead, o); await greenSay(rt, r, o); return; }
     const why = declare();
     await rt.say(CUSTOMS.officer, why === "poor" ? L.dutyBroke : L.dutyPaid(owe), o);
     if (why === "poor" && S.where === "arrive") { S.where = "held"; S.heldAt = today(); saveSoon(); }
@@ -482,6 +482,8 @@ on("boot", () => {
 
 installFarm({ S, live, today: () => today(), holy: () => holy(), STALL, BUYERS, text, note });
 export const api = {
+    /** 📦 fedprison's Hershy: one manifest for one load (JFK's desk asks for it). → bool */
+    manifest(v) { if (!live()) return false; S.manifest = !!v; saveSoon(); return S.manifest; },
     get on() { return live(); }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {

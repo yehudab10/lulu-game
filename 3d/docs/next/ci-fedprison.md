@@ -88,8 +88,15 @@ laundering hot money at a better rate than Velvel's 60 % (with a growing RACKETE
 customs (coordinate). A two-player job planned in the yard → partners (needs slice 3). Plotted inside as a ✋ row on
 the inmate ("🤫 Plan something"), paid off OUTSIDE through the feature that exists; never coins handed over.
 
+## Hand-over (2026-12-22, ci/smallthings — the big scheme)
+**Done:** 🧶 the carpet job (Yossel's papers grown into the whole crew's plan; `carpet.js` / `carpetdata.js` / `carpetrules.js`, robbery's
+`ctx.rob.addEntry`) and 📦 Hershy's manifest (`ctx.trade.manifest`). FEATURES › fedprison has the shape; `carpetjob` plays it end to end.
+**Left:** a two-player version planned in the yard. A shape that fits: the mate (`ctx.together.mates()`) takes Marty's place on the
+phone — both hold the same drawn facts (one small event when they shake on it), each does her own job at her own cage from her own
+wallet, and a mate standing in the casino that night is worth `CARPET.phone`. Nothing of the other player's is ever touched.
+
 ## Hand-over (2026-12-21, after slices 3 + 4 — second builder)
-**Left:** 🖋️ Yossel's papers (a forged pass for robbery's big jobs: a cheaper / safer entry with a FORGERY charge risk —
+**Left then (now done, above, but for the two-player one):** 🖋️ Yossel's papers (a forged pass for robbery's big jobs: a cheaper / safer entry with a FORGERY charge risk —
 `ctx.rob` has no entry hook yet; ask ci/robbery) · 📦 Hershy's manifest (ci/trade's green lane — `trade/rules.js › greenStop`
 takes `{ manifest }` once trade plays its slice 3; coordinate: the manifest lowers the stop chance but a stop is then
 SMUGGLING (FEDERAL), EV ≤ declaring) · a two-player scheme planned in the yard (both inside → a crew job outside through

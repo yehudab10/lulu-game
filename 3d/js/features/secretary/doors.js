@@ -32,6 +32,7 @@ const herName = () => { try { return (ctx.player && ctx.player.name && ctx.playe
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const h01 = k => { let h = 2166136261; for (const c of String(k)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 const oddsWords = p => (p >= 0.75 ? "3 in 4 it comes out" : p >= 0.5 ? "1 in 2 it comes out" : p >= 0.33 ? "1 in 3 it comes out" : p >= 0.2 ? "1 in 4 it comes out" : "1 in 5 it comes out");
+/** …and AUNT FRUMIE, the Don's, is frumie.js. */
 export const DR = { log: [] };
 const log = (ev, d = {}) => { DR.log.push(Object.assign({ ev, t: Date.now() }, d)); if (DR.log.length > 40) DR.log.shift(); };
 /** Door state in the secretary's save (made on first use). */
@@ -195,4 +196,6 @@ async function audience(say, co, b) {
     log("hi", { co });
     return say(DL.rHi(b));
 }
+/** For the next door (frumie.js): the same patience, dice, odds and stories. */
+export const kit = { D, S, live, holy, roll, pick, h01, oddsWords, crookOdds, storyHer, log, herName };
 export const doorsDebug = { DR, D: () => D(), banNow, gOf, worksAt };

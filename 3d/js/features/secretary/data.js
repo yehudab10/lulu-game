@@ -102,6 +102,40 @@ export const DOORS = {
         wait: [1, 2], word: 4,                                         // played days to his opening · a good word: careers points (corp)
         flowers: { price: 150, p: 0.25, grow: 0.12, cap: 0.85 },
     },
+    // the Don's: Aunt Frumie, knitting by the counter at Shpilkis Appetizing (careers' herring shop — frumie.js). Loyal + sharp.
+    frumie: { name: "Aunt Frumie", leak: 0.1, sharp: 0.9, wait: [1, 2], word: 4,
+        fund: { price: 180, p: 0.25, grow: 0.12, cap: 0.85, heat: 6 },    // the knitting fund (a sink): today — unless the cop across the street was looking
+        cool: 15, coolKeep: 0.6, coolBack: 0.7 },                         // the Don has a word: street heat off · each ask is worth less · that wears off (× a played day)
+};
+/** 🧶 Aunt Frumie's words (frumie.js). */
+export const FRUMIE = {
+    hello: ["Sit. Did you eat? You didn't eat. What do you need?", "*click, click, click* Talk. I can knit and listen. I can knit and do anything.", "You're standing in my light, bubbele. Good. Now I can see who you are."],
+    rows: { see: `🎩 "I need to see Zalman"`, now: "🎩 Zalman will see me now", kishke: `🗞️ "What do you hear about the Kishke brothers?"`, bag: "👀 Peek in the knitting bag", wool: "🧶 Hold the wool", nah: "Not now" },
+    ask: (d, n) => `*doesn't look up* Everybody needs to see Zalman. Zalman needs to see the herring. After the Sunday delivery. That's ${d === 1 ? "tomorrow" : "in " + d + " days"}. Don't ask why Sunday is ${d === 1 ? "tomorrow" : "in " + d + " days"}. *click* Or there's the knitting fund. ${n}. For wool.`,
+    opts: (d, n, odds) => [`🐟 Wait for the delivery (${d === 1 ? "tomorrow" : d + " days"})`, `🧶 ${n} for the knitting fund · ${odds}`, "Not now"],
+    booked: "I'll tell him. Wear a sweater. Not that one.",
+    notYet: d => `The truck comes ${d === 1 ? "tomorrow" : "in " + d + " days"}. You can't rush a herring.`,
+    broke: n => `Wool costs ${n}. Good wool. What you have there buys a button.`,
+    fund: "*the envelope goes into the bag and the bag closes by itself* So generous. Look how long the scarf is getting. ZALMAN! Somebody nice is here!",
+    out: "*without looking up* There's a policeman across the street writing on a pad. He's got your name. He spelled it right. I'm sorry, bubbele.",
+    head: n => `${n} HANDS ENVELOPE TO KNITTING FUND. SCARF NOW ELEVEN FEET LONG. POLICE ARE COUNTING THE STITCHES.`,
+    talked: "Zalman doesn't know you. Zalman never knew you. *click* It's a shame. He liked you, before he never knew you.",
+    don: "Frumie says you're all right. Frumie doesn't say that. So. One thing. What do you need?",
+    donOpts: { cool: `🧊 "It's hot out there for me."`, word: `🕴️ "Put in a word for me."`, hi: `🐟 "I only came to say hello."` },
+    cooled: "I'll make a call. *makes a call, says one word, it's 'herring'* Go home the long way. By the time you're there, nobody saw anything.",
+    coolThin: "Again? *sighs* I'm running out of people who owe me a herring. I'll do what I can.",
+    cold: "Hot? *looks out the window* It's nice out. You're fine. Have a herring.",
+    word: "I'll tell the boys you're serious. *to the back room* SHE'S SERIOUS! *from the back room* OKAY!",
+    hi: "Hello? *long silence* Nobody comes just to say hello. *wipes one eye with a napkin* Frumie. Give her the GOOD herring.",
+    loyal: ["The Kishkes? I don't talk about the Kishkes. I pray they find a dentist.", "*knits louder*", "Ask me about Zalman and I'll ask your mother about you."],
+    spill: w => `*leans in, needles still going* About Zalman I know nothing. About the Kishkes — ${w}. I drop stitches. I don't drop names.`,
+    said: "I told you one already. One a day. It's like a vitamin.",
+    dry: "The Kishkes were quiet this month. I don't like it. It's like when children are quiet.",
+    bagOk: w => `She's counting stitches with her eyes shut. In the bag, under the wool, a card in very small writing: ${w}.`,
+    bagCaught: "*a needle taps your hand, very gently, exactly once* That's cashmere. And it's none of your business. We'll talk tomorrow.",
+    cross: "*click click click* She's knitting AT you.",
+    wool: ["Hands up. Not like THAT. Like you're holding a big kugel. Good. *wraps wool round them* Now you can't touch anything. That's why everybody's on time here.",
+        "Hold still. I made Zalman this scarf in '94. He's still not allowed to take it off.", "You've got good hands. Steady. You could've been a knitter. Or a dentist."],
 };
 export const DOOR_LINES = {
     talk: "🗞️ \"Anything interesting lately?\"",

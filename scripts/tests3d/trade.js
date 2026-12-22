@@ -139,6 +139,19 @@ module.exports = {
       t.check(`📦 the box: the silver in it isn't declared (duty ${all} → ${bd} on the rest)`, bd < all);
       const b = await g(`(${TD}.FORCE.rolls = [0.99], ${T}.green("box"))`);
       t.check(`📦 waved through with the box (saved ${b.saved})`, b.caught === false && b.saved > 0);
+      // 📦 fedprison's Hershy: one manifest, one load — rarely stopped, and then always federal with a double fine
+      await g(`(${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.owe = 0, ${TD}.S.box = false, true)`);
+      await load(2);
+      t.check("📦 no manifest, no such road", (await g(`${T}.green("manifest")`)).why === "none");
+      await g(`${T}.manifest(true)`);
+      const pm = await g(`${T}.stopChance("manifest")`), pl = await g(`${T}.stopChance("lane")`);
+      await g(`(__interiors.room.hots.find(x => x.id === "tradeCustoms").action(__interiors.room), ${TD}.FORCE.rolls = [0.99], true)`);
+      const dm = await toChoice();
+      await pickOpt(/Hershy's manifest/); await tapOut();
+      t.check(`📦 Hershy's manifest at the desk (${dm.opts.join(" | ")}): stopped less (${pl.toFixed(2)} → ${pm.toFixed(2)}), waved through, spent`, pm < pl && await g(`${TD}.S.where === "" && !${TD}.S.manifest`));
+      await load(2); await g(`${T}.manifest(true)`);
+      const mf = await g(`(${TD}.FORCE.rolls = [0.0], ${T}.green("manifest"))`);
+      t.check(`📦 …he read page four: ${mf.charge}, a double fine (${mf.fine})`, mf.caught && mf.federal && mf.charge === "SMUGGLING (FEDERAL)" && mf.fine === Math.round(440 * 0.35 * 2) && !(await g(`${TD}.S.manifest`)));
       await g(`(${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.owe = 0, ${TD}.S.heat = 0, ${TD}.S.box = false, ${TD}.FORCE.rolls = null, (ctx.law && ctx.law.clearHeat && ctx.law.clearHeat()), true)`);
       // Shabbos / Yom Tov: the desks are shut
       await load(1);

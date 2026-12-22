@@ -41,7 +41,9 @@ export const GREEN = { base: 0.17, perBag: 0.02, file: 0.15, heat: 0.15, heatK: 
     //   the other ways past: Shimmy "knows a guy" (a cut of what she paid; his guy waves it through — fewer stops, her face
     //   warms up slower) · the mislabeled box (Kilo sells a box marked BOOKS: up to 10 kg in it isn't declared at the red
     //   desk; the rest is — books don't clink: he looks twice) · her jet's own stand (fewer eyes; the hold counts its kilos in Shlepper-loads)
-    ways: { broker: { mul: 0.5, cut: 0.08, heat: 0.5 }, box: { mul: 1.3, kg: 10, price: 15 }, jet: { mul: 0.8 } } };
+    ways: { broker: { mul: 0.5, cut: 0.08, heat: 0.5 }, box: { mul: 1.3, kg: 10, price: 15 }, jet: { mul: 0.8 },
+        // (fedprison's Hershy Tarif: ONE manifest a plan made inside. Rarely stopped; but a forged paper is always the federal charge)
+        manifest: { mul: 0.45, fine: 2, federal: true } } };
 
 // ── 🤝 THE BUYERS (home) ──
 //   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less of what's over
@@ -147,6 +149,8 @@ export const L = {
     orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,
     // 🟩 slice 3: the green lane, Shimmy, the box marked BOOKS, her jet's hold (the exact player-facing words — store review)
     green: "🟩 Nothing to declare (the green lane)",
+    manifestRow: "📦 Hand him Hershy's manifest (nobody reads page four)",
+    manifestRead: "*turns to page four* …\"One (1) crate of nothing, assorted.\" *takes off his glasses* I've been waiting thirty years to read a page four.",
     boxRow: d => `📦 Declare it — the box is books · duty ${d} 💰`,
     plotz: ["", "Officer Plotz looks at you a second longer than he needs to.", "Officer Plotz: \"You again. Nice bags. Heavy bags.\"",
         "Officer Plotz: \"Every day this week? I'm starting a little file on you. With a sticker.\""],

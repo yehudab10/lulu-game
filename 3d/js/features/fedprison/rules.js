@@ -1,5 +1,7 @@
 // features/fedprison/rules.js — the pure maths (no DOM, no ctx): which charges are federal, how long, the day's
 // schedule, good time, the ways to shorten it, and a long-run sim that proves nothing here pays coins out.
+import { CUSTOMS, GREEN, BAGS } from "../trade/data.js";
+import * as TR from "../trade/rules.js";
 import { SCHEMES, FEDERAL, SENTENCE, SLOTS, GOOD, SHORTEN } from "./data.js";
 
 const EXTRA = new Set();        // other features' tags (ctx.fedprison.tag)
@@ -119,6 +121,12 @@ export function salWash(n, uses, r) {
 }
 /** Marty's news: r (0–1) → the move (± the same size: the tip is worth 0 before costs). */
 export const martyMove = r => (r < 0.5 ? 1 : -1) * SCHEMES.marty.move;
+/** 📦 Hershy's manifest on a load she paid `paid` for (kg `kg`), against declaring it: the duty saved, less a stop's double fine
+ *  (the duty is owed then too) and the federal time (`camp` coins of her time). → coins, once a plan. */
+export function manifestEv(paid, kg, { heat = 0, camp = 665 } = {}) {
+    const duty = Math.max(0, (paid - CUSTOMS.allowance) * CUSTOMS.rate), p = TR.greenStop(GREEN, { bags: Math.max(1, Math.ceil(kg / BAGS.kg)), heat, way: "manifest" });
+    return duty * (1 - p) - p * (TR.caught(GREEN, paid, "manifest").fine + camp);
+}
 /** THE LONG RUN (golden rule 5): every scheme against the road she'd take without it.
  *  sal: `careers` careers of `washes` washes of `hot` coins each — back per hot coin vs Velvel's 60 (rate × (1 − risk) ≤ 0.6 at
  *  every wash). marty: a buy before the news, sold after — the mean return vs holding without the tip (0 − the same fees),

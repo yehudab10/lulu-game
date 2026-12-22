@@ -29,6 +29,12 @@ if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\brobbery\b/.test(Q);
 export const S = store(ID, { hot: 0, places: {}, robbed: {}, seenAt: [], jobs: 0, seen: 0, pockets: 0, washed: 0, seized: 0, knows: {}, parcels: {} });
 for (const k of ["places", "robbed", "knows"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
 if (!Array.isArray(S.seenAt)) S.seenAt = [];
+/** 🚪 ANOTHER WAY IN: a feature's own approach to a job (fedprison's 🧶 carpet at the cage). ctx.rob.addEntry(place, { id,
+ *  label() → a row in that job's menu | null, approach(rt, { n, fat }) → null (walked away) | { base (its risk before the
+ *  world's part), share, cut (0–1 of the take), eye, wrong() → [extra charges], right(got, crew) } }). robbery rolls it, writes
+ *  the job and sends the cops; the feature only tells the story. */
+export const ENTRIES = { cage: [] };
+const addEntry = (place, E) => { const l = ENTRIES[place]; if (!l || !E || !E.id || !E.approach) return false; const i = l.findIndex(e => e.id === E.id); if (i >= 0) l.splice(i, 1); l.push(E); return true; };
 /** Test knobs: force.roll (true = it goes wrong · false = it goes right) · force.react · force.hour · force.holy · log. */
 export const RB = { force: {}, log: [], outside: null };
 export const log = (ev, d = {}) => { RB.log.push(Object.assign({ ev }, d)); if (RB.log.length > 80) RB.log.shift(); };
@@ -241,6 +247,7 @@ ctx.rob = {
     /** 🔥 the hot purse: coins she can't spend until they're washed. */
     get hot() { return S.hot | 0; },
     wash,
+    addEntry,
     /** What's in `place`'s till now (the pizza shop: "pizza") at the world's hour. */
     till: (place, key) => tillHere(place, key),
     debug: { S, RB, R, SWITCH, record, riskNow, seize, addHot, copOutside, patrol, RISK, PIN, lookout },

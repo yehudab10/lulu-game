@@ -33,6 +33,7 @@ import * as ROB from "../3d/js/features/robbery/rules.js";
 import * as SCR from "../3d/js/features/scandal/rules.js";
 import * as GRF from "../3d/js/features/careers/graft.js";
 import * as FPR from "../3d/js/features/fedprison/rules.js";
+import * as FPC from "../3d/js/features/fedprison/carpetrules.js";
 import { SCHEMES as FPS } from "../3d/js/features/fedprison/data.js";
 import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
@@ -305,6 +306,11 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const martyEv = (FPR.martyMove(0.1) + FPR.martyMove(0.9)) / 2;      // (± the same size, 50/50: 0 — analytic, not the sim's noise)
             row("fedprison", `Sal's books: ${hot} hot at ${FPS.sal.rate * 100} not Velvel's 60 — EV over Velvel, a career of 8 washes`, "crooked", (s.sal.perCoin - s.sal.velvel) * hot * 60 / wm, 0, wm, `audit ${FPS.sal.risk * 100} % + ${FPS.sal.riskGrow * 100} % a wash: frozen + MONEY LAUNDERING (federal)`, "sim:fedprison/rules.simSchemes");
             row("fedprison", `Marty's tip: a ${stake} buy on it, sold after the news — EV over the same trade without the tip`, "crooked", martyEv * stake * 60 / tm, stake, tm, "the Commission reads the tape: INSIDER TRADING (federal)", "fedprison/rules.martyMove");
+            // 🧶 the carpet job: every piece, every answer right; the sentence it is plotted in + count night ≈ an hour of play. Farmed:
+            //  each further plan is a term she goes in for, and the casino has met the carpet
+            const once = FPC.simCarpet({ careers: 6000 }), farm = FPC.simCarpet({ careers: 2000, jobs: 6 });
+            row("fedprison", `the carpet job, the whole plan played well: ONE (its EV) — six of them: ${Math.round(farm.mean)}`, "crooked", Math.round(once.firstJob), 0, 60, `best clean ${once.maxClean}; the cage's fine + the camp`, "sim:fedprison/carpetrules.simCarpet");
+            crooked.push({ group: "fedprison", job: "the carpet job", size: "big", mins: 60, clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the cage's fine ${ROB.fineOf(RD.CAGE.charge)} + the camp (+ ${ROB.fineOf("IMPERSONATING A CARPET INSPECTOR (FORGED BADGE)")} for the badge)`, src: "sim:fedprison/carpetrules.simCarpet" });
         }
         // scandal: a piece of dirt takes PAY.findHours to find; what she does with it (scandal/rules.js › ev + simulate)
         {

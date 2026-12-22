@@ -41,7 +41,10 @@ export const greenStop = (G, { bags = 1, file = false, heat = 0, way = "lane" } 
     return Math.min(0.9, Math.max(0, p * m));
 };
 /** Caught: THAT load seized (into the cage) + a fine in proportion to what she paid for it; past `federal` the federal charge. */
-export const caught = (G, paid) => ({ fine: Math.round(Math.max(0, paid) * G.fine), federal: paid > G.federal, charge: paid > G.federal ? G.fedCharge : G.charge });
+export const caught = (G, paid, way = "") => {
+    const W = (G.ways && G.ways[way]) || {}, fed = !!W.federal || paid > G.federal;
+    return { fine: Math.round(Math.max(0, paid) * G.fine * (W.fine || 1)), federal: fed, charge: fed ? G.fedCharge : G.charge };
+};
 /** Officer Plotz's interest now (cooled by played days). */
 export const heatNow = (G, h, at, today) => cool(h, today - (at | 0), G.fade);
 /** Has a unit gone off? (dates) */
@@ -59,6 +62,7 @@ export function heal(S) {
     if (!S || typeof S !== "object") S = {};
     S.v = 1;
     S.bags = Math.max(0, S.bags | 0);
+    S.manifest = !!S.manifest;
     if (!Array.isArray(S.carry)) S.carry = [];
     if (!Array.isArray(S.home)) S.home = [];
     if (!["", "il", "desk", "hold", "arrive", "held"].includes(S.where)) S.where = "";

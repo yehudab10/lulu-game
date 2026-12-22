@@ -10,6 +10,7 @@
 //     🧮 Sal — a row at Velvel's shack (ctx.underworld.velvelRow): her hot money (ctx.rob.hot) washed through his cousin's
 //        books at 80 instead of 60, with an audit risk that grows each wash: caught → that hot money frozen (gone) + a
 //        MONEY LAUNDERING warrant (federal: the next arrest is Shlufy Pines).
+//     📦 Hershy — at release his manifest comes in the mail: ONE load of trade's past JFK's desk (ctx.trade.manifest).
 //   rules.js › simSchemes proves each pays ≤ the road she'd take without it (golden rule 5). No coin is ever paid by this
 //   file: the payoff is robbery's own wash / the market's own tape.
 import { ctx, on } from "../../core/ctx.js";
@@ -17,6 +18,7 @@ import { saveSoon } from "../../core/save.js";
 import { SCHEMES, SCHEME_LINES, INMATES } from "./data.js";
 import * as R from "./rules.js";
 import { S, T, note, live, chipShow, PLAN } from "./state.js";
+import { crewRows, evening, released } from "./carpet.js";
 
 if (!S.plans || typeof S.plans !== "object") S.plans = {};
 if (!S.sal || typeof S.sal !== "object") S.sal = { uses: 0 };
@@ -29,9 +31,13 @@ const termNo = () => S.priors | 0;
 export const planned = id => !!(S.plans[id] && S.plans[id].term === termNo());
 
 // ── inside: the row + the plan ──
-PLAN.rows = id => (SCHEMES[id] && S.contacts[id] ? ["🤫 Plan something"] : []);
-PLAN.run = async (rt, id, S_) => {
+const smallRows = id => (SCHEMES[id] && S.contacts[id] && (id !== "hershy" || (ctx.trade && ctx.trade.manifest)) ? ["🤫 Plan something"] : []);
+PLAN.rows = id => [...smallRows(id), ...crewRows(id).map(r => r.label)];
+PLAN.evening = evening;
+PLAN.run = async (rt, id, S_, k = 0) => {
     const t = T(); if (!t) return;
+    const big = crewRows(id)[k - smallRows(id).length];      // (🧶 the carpet job — carpet.js)
+    if (big) return holy() ? rt.say(INMATES[id].name, SCHEME_LINES.notShabbos, S_) : big.run(rt, S_);
     const I = INMATES[id], L = SCHEME_LINES[id];
     if (holy()) return rt.say(I.name, SCHEME_LINES.notShabbos, S_);
     if (planned(id)) return rt.say(I.name, SCHEME_LINES.planned, S_);
@@ -48,7 +54,19 @@ PLAN.run = async (rt, id, S_) => {
 };
 
 // ── outside: 📈 Marty's letter at release, his news a while later ──
+/** 📦 Hershy's manifest comes in the mail: trade's customs desk takes it (one load). */
+function manifestOut(term) {
+    const p = S.plans.hershy;
+    if (!p || p.term !== term || S.informed.includes("hershy") || !(ctx.trade && ctx.trade.manifest)) return;
+    delete S.plans.hershy; saveSoon();
+    if (!ctx.trade.manifest(true)) return;
+    const I = INMATES.hershy;
+    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: I.name, emoji: I.emoji, color: I.color, msg: SCHEME_LINES.hershy.letter, thread: I.name, need: true }); } catch (e) { /* no phone */ }
+    note("manifest", {});
+}
 PLAN.release = term => {
+    released();
+    manifestOut(term);
     const p = S.plans.marty;
     if (!p || p.term !== term || S.informed.includes("marty")) return;
     const St = ctx.stocks;
