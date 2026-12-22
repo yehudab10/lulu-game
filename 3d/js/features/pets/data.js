@@ -49,6 +49,7 @@ export const SPECIES = {
  *  the one pet slot (index.js › setGuest). "rope": walks beside her on a rope, stands instead of sitting, has a mind of its own. */
 Object.assign(SPECIES, {
     goat:    { id: "goat",    name: "Goat",  comes: "rope", home: "farm", tricks: false, car: "seat", looks: ["white", "brown", "patch"] },
+    goose:   { id: "goose",   name: "Goose", comes: "goose", home: "farm", tricks: false, car: "seat", looks: ["white"] },      // (no rope: she comes because she wants to)
 });
 export const SPECIES_ORDER = ["dog", "cat", "parrot", "rabbit", "hamster", "goldfish", "turtle"];
 
@@ -78,9 +79,9 @@ export const NAMES = {
 };
 
 // (a guest's names: the farm's own, in farm/herd-data.js + the goats of her pen. Index = the wire: only ever ADD at the end)
-Object.assign(NAMES, { goat: ["Kneidel", "Latke", "Tzimmes", "Shmendrik", "Bissel", "Nudnik", "Kvetch"] });
+Object.assign(NAMES, { goat: ["Kneidel", "Latke", "Tzimmes", "Shmendrik", "Bissel", "Nudnik", "Kvetch"], goose: ["Mrs. Ganz"] });
 /** The wire's species letters: the store's seven, then the guests (only ever ADD at the end). */
-export const WIRE_ORDER = SPECIES_ORDER.concat(["goat"]);
+export const WIRE_ORDER = SPECIES_ORDER.concat(["goat", "goose"]);
 
 /** THINGS TO BUY (the pet store sells these; `ctx.pets.buy(id)` pays, `ctx.pets.give(id)` hands one over free).
  *  kind "food": a bag = `uses` feedings, each +`mood`. kind "toy": owned for good, opens a way to play.
@@ -146,7 +147,7 @@ export const LINES = {
     wait: ["{name} waits here."],
 };
 /** Sounds per species (audio.js sfxFoley families; "" = silent). */
-export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "", goat: "" };
+export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "", goat: "", goose: "" };
 
 /** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: the bed + the bowl just inside the front door (the first thing she
  *  sees coming home) and the console with the little ones beside them, on the right — the side Ima's bubble doesn't use. A house without a
@@ -186,5 +187,5 @@ ITEM_ORDER.push("bedPlush", "bedRoyal");
  *  knee. Used wherever a pet stands in the world (with her, at home, other players' pets): `ctx.pets.sizeOf(species, look)`.
  *  The pet store's pens / podium should ask the same number. The stay-home little ones are sized by their cage / bowl / tank. */
 export const SIZE = { "dog.fluffy": 1.6, "dog.goofy": 1.08, "dog.sausage": 1.6, cat: 1.55, rabbit: 2.1, parrot: 1.25, hamster: 1, goldfish: 1, turtle: 1,
-    goat: 1.28, "goat.patch": 0.92 };
+    goat: 1.28, "goat.patch": 0.92, goose: 1.5 };
 export const BALL_R = 0.17;        // m: the fetch ball (reads at 10 m)

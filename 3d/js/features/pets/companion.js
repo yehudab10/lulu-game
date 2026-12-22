@@ -20,6 +20,7 @@ const STYLE = {
     aloof: { ahead: 1.2, side: 0.85, near: 1.45, sitAfter: 0.5, vmax: 6.5, lag: 1.8, far: 12 },
     hop: { ahead: 1.2, side: 0.8, near: 1.2, sitAfter: 1.4, vmax: 5, lag: 0, far: 22 },
     rope: { ahead: 1.1, side: 1.05, near: 1.35, sitAfter: 1e9, vmax: 7, lag: 0, far: 26 },      // (a farm animal on a rope: it stands about, it doesn't sit for her)
+    goose: { ahead: 0.7, side: 1.1, near: 1.35, sitAfter: 1e9, vmax: 7, lag: 0, far: 26 },      // (waddles along, stands guard when she stops)
     shoulder: { ahead: 0, side: 0, near: 0, sitAfter: 0, vmax: 0, lag: 0, far: 1e9 },
 };
 const _v = new THREE.Vector3();

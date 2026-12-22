@@ -1328,6 +1328,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). Hers alone: strikes, the call-up (others see her walk onto the stage). |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
@@ -5788,6 +5789,19 @@ never a real company's mark, building shape or product.
 - **A car always stops** (`hazards.js › HZ.list`, rebuilt every frame): town/cars.js `otherWalkers`, openworld/towntraffic.js (`playersHere`,
   `blockedAhead`, `flowBlocked`) and roadevents' `blockers` read it; her own car through `hook("controls")`: speed held to √(2·20·room).
   Measured 25 … 80 m/s straight at the cow with gas + nitro: nearest 3.4 m, 0 damage. Anything new that walks on a road: push it on the list.
+- **Jobs** (③): `W.mind` is asked for her OWN pet too (`petMind`), so a job is an errand like the goat's: `runAt(at, { v, reach, clip, onHit, after })`
+  runs at something that moves; friends near her see it through `d.pe`. Thieves are reached through two services only: `ctx.underworld.thief`
+  { phase, x, z, runT, foil(how), tackle(how) } and `ctx.heist.snatcher` + `ctx.heist.animalStops(name)` / `gooseGuards()`. The mouse is kit species
+  `mouse`, on her own screen. Heard things: save `animals.heard` [{ k, d }] ≤ 3; `animals:told { what }`.
+- **A goose on guard** (`goose.js`): save `animals.post` { what, id, town, s: [lx, lz], a, b, h, y, day }: a place in a town is kept in its nearest
+  storefront's own frame, so it is the same place on every lap and screen. Others see it by ONE room note { gs } renewed every 20 minutes.
+  **The relay takes 6 notes a minute from a player and drops the rest without an answer**: a note that matters is sent again until `ok`, and the
+  herd's mask waits its turn (`share`: one per 12 s, the last at once).
+- **The lawn + the eggs** (`city.js`): `ctx.homes.doorRow` + a `lawn` job on homes' ledger (`jobsAdd`); the row ends the door scene at once, the grazing
+  is an errand (friends see the goat; the neighbour who comes out is on her own screen). `hensOut(town)` is pure in the clock + the escape's mask.
+- **A loose animal never runs on the spot**: moving less than 45 % of what it wants for 0.35 s → it goes round (`veer`, loose.js › step), the other
+  side if that was no better.
+- **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.
@@ -6873,6 +6887,27 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Her ad** lives in `lulu3dSave.adspend` (`ads`, `ran`, `heat`, `boss`); `settle()` brings the figures after two days, the Commission, the end of the week. The relay's part (`net.js`): config once a session,
   the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
 - `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
+
+## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)
+
+One room on the interiors engine (`room.js`, id `schmaltz`), one number: **t = seconds since the curtain**. Nothing on stage is stepped; everything is looked up at t, so a late comer,
+a friend and a phone that dropped frames see the same picture, and a test can jump to any second (`ctx.broadway.debug.at("kvetch", 120)`; null = let it run).
+- **The timetable** (`clock.js`, pure but for the clock): `nowS()` = the world's clock, a party's, else her own sky's (in the room it counts on by itself: `hold / pause`); `onAt(s, len)`
+  → `{ P: { n, k, day, show, at }, t, on }`. n numbers every performance for ever; `dice(n, key)` seeds whatever may differ between nights.
+- **A show is a SCORE** (`shows/<id>.js`; the words of a score: `stage.js`'s header): actors (model, colours, costume pieces of `wardrobe.js`, a voice), pieces (built in code, painted flats
+  `K.painted`), and cues in seconds: `go / say / talk / act / dance / move / light / spot / cam / snd / fx / aud / song / band / gap`. Cues may be written in any order. +x is the house's LEFT.
+  `S.can` = what may go wrong where, `S.call` = when she's called up, `S.answers` = what the cast says back, `S.quietAt` = when a phone would hurt. **A new show** = one file + a row in
+  `shows/index.js` (its `len` must match the score: test `broadway` says so, and that every line is said on stage and in the picture).
+- **`stage.js › Stage.set(t, dt)`**: tracks → pieces, actors, lights, mood, camera wish, the line being said. An actor = `spawnPerson(…, { plain: true })` baked with his costume into ≤ 6 draws
+  (one mesh a limb + a mouth that opens). `dance.js`: a move is a pose at a beat; `beatAt(S, t)` reads the recording's tracked beats (`shows.json › beats`), so a chorus is in time by itself.
+  People who talk to each other are turned at most 54° from the house.
+- **The room's camera**: `rt.camFn(rt, dt, snap) → true` (new in the interiors engine) = a room holds the camera itself. `watch.js`: her eyes from her seat, a long lens on what the score's `cam`
+  asks for; a phone held upright follows whoever speaks. The words = `Caption` (a line, or an `aside` over it).
+- **Sound** (`sound.js`): the recording is slaved to t (`audio.js › musicAt / musicSeek / preloadMusic`, new); band styles, babble voices and the audience are the synth's. The two songs are not in
+  the first download, nor in the app's bundle (`copy-web.js › EXCLUDE`): asked for when she walks in, the app's from lulu.boats.
+- **The house** (`house.js`): one merged mesh a part, seats instanced, the audience = Gelt Street's `crowd()`; who sits where and when he comes is a function of t; they step round her. Lights: the
+  set's own + three (wash, colour, follow spot). LOW: 54 people, ~65 draws; faster than Gelt Street (`BW_SPEED=1 SMOKE3D_ONLY=broadwayspeed`).
+- **Outside** (`town.js`): the marquee is a region of the square's atlas (`ctx.timessq.debug.T.P.repaint(id, fn)`), the booth a ✋, the hat `lotto.js` (pure), two rows in 📱.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
 
