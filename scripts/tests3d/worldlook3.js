@@ -50,6 +50,12 @@ module.exports = {
       { where: "cars-side", foot: await look("E 34th St", 150, -6.4, 150, -1) },
       { where: "cars-ahead", foot: await look("E 34th St", 160, -9.5, 190, -13) },
     ];
+    // (…and beside whichever car really stands nearest to her now: the four spots above were written for the kerbs of 2026-12-05, and the
+    //  cars have been re-parked since — not one within 10 m of any of them, so nothing asked for the hero build)
+    views.push({ where: "cars-beside", foot: await g(`import("./js/features/town/plan.js").then(P => { const N = ctx.town.debug.S.T.nearCars, l = P.toLocal(ctx.foot.pos.x, ctx.foot.pos.z, {}); if (!N) return null;
+      const pc = N.list.filter(c => !c.gone && !c.live).sort((a, b) => Math.hypot(a.x - l.x, a.z - l.z) - Math.hypot(b.x - l.x, b.z - l.z))[0]; if (!pc) return null;
+      const d = Math.hypot(l.x - pc.x, l.z - pc.z) || 1, a = ctx.town.plan.world(pc.x + (l.x - pc.x) / d * 3, pc.z + (l.z - pc.z) / d * 3, {}), b = ctx.town.plan.world(pc.x, pc.z, {});
+      return { x: a.x, z: a.z, yaw: Math.atan2(b.x - a.x, b.z - a.z) }; })`) });
     const hours = SHOTS ? ["noon", "night"] : ["noon"];
     const out = {};
     for (const v of views) {

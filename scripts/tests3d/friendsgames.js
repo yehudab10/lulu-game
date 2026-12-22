@@ -107,6 +107,8 @@ async function body(t, pages) {
   t.check("🏁 the race starts (A asked, B hopped in)", !!n1);
   if (n1) {
     await A.frames(30);
+    // (both standing: "the same spot" below is asked seconds later, and a car still rolling would be somewhere else by then)
+    for (const P of [A, B]) await P.game(`(ctx.car.vx = ctx.car.vz = 0, ctx.car.vF = 0, ctx.car.speed = 0, true)`);
     const a1 = await A.game(RUN), b1 = await B.game(RUN);
     t.check("…A is STILL on her own run: same run, 2 hearts, 37 coins, Lakewood (no party run, no grid)", same(a0, a1) && a1.act === "roam" && a1.state === "playing", JSON.stringify([a0, a1]));
     t.check("…B too: her own run, 1 heart, 12 coins", same(b0, b1) && b1.act === "roam", JSON.stringify([b0, b1]));
