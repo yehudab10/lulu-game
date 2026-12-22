@@ -78,7 +78,8 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 | ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
 | ③ the pets' jobs + Mrs. Ganz guards | ✅ built 2026-12-22, tests `animalsjobs` `animalsherdmp`, pictures `APICS=hunt,goose,hood,point` |
 | ④ the city needs the farm: the goat does lawns, no eggs while the hens are out, a hen's name on the cake | ✅ built 2026-12-22, test `animalscity` |
-| ⑤ the city's own animals + the pet show · ⑥ the Big Idea's rows | to do |
+| ⑤ the city's own animals + the pet show | ✅ built 2026-12-22, tests `animalslocals` `animalsshow` `animalsrules` |
+| ⑥ the Big Idea's rows | ✅ five rows, 2026-12-22, test `bigidearules` |
 
 ## Decided
 - One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
@@ -101,7 +102,24 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - ④ The lawn is a homes favour like any other (their ledger, their slope), so it can't be a faucet; what limits it in the world is the goat's stomach.
 - ④ Not built: a petting corner at a wedding or a school fair, wool, eggs carried by hand (the crates of `trade` already do that for coins).
 
-## Hand-over for ⑤ (whoever carries on)
+- ⑤ What a local does with HER is on her own screen (two players can both walk Shoko home). Where they stand and what they do by themselves is the same for everybody.
+- ⑤ The raccoon never lies: a tip that isn't true would be noise. He wants paying each time (a crust = two answers), so he isn't a free map of secrets.
+- ⑤ Nobody can catch, own or enter Nudelman. Perel is the one stray who can become hers, and she decides.
+- ⑤ The show pays a rosette and pet food, never coins: it can be played all day, so coins would be a faucet. It starts when she signs up (no waiting for a clock), and
+  nobody can bet on it. It is hers alone: other players see the rosette, not the show.
+- ⑤ The rivals get better with her wins, along a curve that stops: a good player still wins about 8 in 10 after 25 wins.
+- ⑥ Yankel is not an 18th interest: every interest needs a line about every field, a face and a way to fight, for one joke. Rows and `say` lines instead. No petting ZOO on a
+  lot: features/works would have to know how to build it; a petting corner (a service) stands on the pavement.
+
+## Speed on LOW, Midwood on foot (whole frame, software WebGL, 8 alternated pairs on one page, `ANIMALS_PERF=1`)
+Steps 1 to 4 on against off: the street 81.8 → 82.8 ms (+0.8 a pair), the herd beside her 82.3 → 84.5 ms (+1.6 a pair). Nothing to fix.
+
+## Hand-over (after ⑤ + ⑥)
+- The plan is finished. Ideas left: letting them out on purpose, hens inside the pizza shop, the sheep on the Q, another town's locals (Manhattan has none).
+- Looked at: every local by its own hour, upright; the show upright and sideways; Lakewood's herd and choir; the cat and the mouse in the pizza shop (the mouse was
+  too small to see: 2.6 → 3.6). Not looked at: Mrs. Perlman at her door (a car stood in front), the locals sideways, the bigger mouse, HIGH graphics, a real phone; LOW's speed with ⑤ in.
+
+## Hand-over for ⑤ (done; kept for what it says about ③)
 - ⑤ is: Mr. Feigel's pigeons, a cat that lives at the laundromat, a dog that waits at the Q every evening (names, a small life each on the world clock like
   `stray.js › slot`); a stray can become hers (`ctx.pets.adopt(sp, { free: true })` once each; the cap of 4 stays); the pet show: silly categories, a judge who
   can be bribed (rule 5 › corruption), no betting. ⑥: agree on the farm + animals as rows with the `ci/bigidea` session, which owns those files.

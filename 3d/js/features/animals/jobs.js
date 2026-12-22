@@ -111,10 +111,10 @@ function charm(rt, c) {
 }
 // ── 🐈 in a shop: the mouse is seen out ──
 function mouse(rt, c, clampAny) {
-    const m = makeAnimal("mouse", { scale: 2.6 }), g = m.group, door = rt.spots && rt.spots.door, b = rt.bounds, her = rt.lulu.obj.position;
+    const m = makeAnimal("mouse", { scale: 3.6 }), g = m.group, door = rt.spots && rt.spots.door, b = rt.bounds, her = rt.lulu.obj.position;
     let a0 = Math.random() * 6.28, q = null; for (let i = 0; i < 8 && !q; i++) { const p = { x: her.x + Math.sin(a0 + i) * 3, z: her.z + Math.cos(a0 + i) * 3 }; if (!b || (p.x > b.x0 + 0.4 && p.x < b.x1 - 0.4 && p.z > b.z0 + 0.4 && p.z < b.z1 - 0.4)) q = p; }
     q = q || { x: her.x + 1, z: her.z + 1 }; clampAny(q);
-    rt.set.add(g); g.scale.setScalar(m.scale || 2.6); g.position.set(q.x, 0, q.z);
+    rt.set.add(g); g.scale.setScalar(m.scale || 3.6); g.position.set(q.x, 0, q.z);
     let t = 0, h = a0, turn = 0, said = false, out = 0;
     JB.mouse = { x: q.x, z: q.z, group: g }; note("mouse"); worldApi.voice("cat");
     const who = D.by && D.by.p.obj.visible && seen(D.by.p.obj) ? D.by.p.obj : null, say = (lines, s) => { const r = who || ((rt.people || []).find(p => p.p && p.p.obj.visible && seen(p.p.obj)) || { p: {} }).p.obj; if (r) rt.bubble(pickOf(lines), r, s); };

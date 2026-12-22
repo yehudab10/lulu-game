@@ -330,6 +330,12 @@ function buildQuad(def, wear, tier) {
             for (const s of [1, -1]) B.ell({ c: add3(bc, [s * u * 0.52, 0, u * 0.08]), r: [u * 0.2, u * 0.12, u * 0.06], rot: [0, 0, s * 0.3], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
             B.ell({ c: add3(bc, [0, 0, u * 0.1]), r: [u * 0.17, u * 0.2, u * 0.16], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
         }
+        if (W.neck.shape === "rosette") {      // (first place: a pleated disc, a button, two tails)
+            const u = Math.max(nk.r, hd.r[0] * 0.8), rc = add3(fp, [u * 0.2, -u * 0.55, u * 0.36]);
+            for (const q of [-1, 1]) B.cap({ a: rc, b: add3(rc, [q * u * 0.24, -u * 0.95, -u * 0.02]), ra: u * 0.15, rb: u * 0.13, flat: 0.25, col: q > 0 ? W.neck.col : W.neck.trim, skin: wsk, steps: 1 });
+            for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; B.ell({ c: add3(rc, [Math.sin(a) * u * 0.32, Math.cos(a) * u * 0.32, 0]), r: [u * 0.17, u * 0.17, u * 0.07], col: W.neck.col, seg: "small", skin: wsk }); }
+            B.ell({ c: add3(rc, [0, 0, u * 0.06]), r: [u * 0.25, u * 0.25, u * 0.09], col: W.neck.trim || "#FFFFFF", seg: "mid", skin: wsk });
+        }
     }
     if (W.body) {
         const k = 1.09, col = W.body.col, trim = W.body.trim || "#FFFFFF";
@@ -414,6 +420,7 @@ function buildBird(def, wear, tier) {
         const c = add3(nb, mul3(nkd, nk.len * 0.3 + hd.r * 0.05)), r = Math.max(nk.r, hd.r * 0.72);
         B.ring({ c, r, tube: hd.r * 0.09, tall: 1.4, col: W.neck.col, bone: body });
         const fp = add3(c, [0, 0, r]);
+        if (W.neck.shape === "rosette") { for (const q of [1, -1]) B.cap({ a: fp, b: add3(fp, [q * hd.r * 0.2, -hd.r * 0.7, 0]), ra: hd.r * 0.12, rb: hd.r * 0.1, flat: 0.3, col: W.neck.col, bone: body, steps: 1 }); B.ell({ c: add3(fp, [0, 0, hd.r * 0.05]), r: [hd.r * 0.36, hd.r * 0.36, hd.r * 0.1], col: W.neck.col, seg: "mid", bone: body }); B.ell({ c: add3(fp, [0, 0, hd.r * 0.12]), r: [hd.r * 0.18, hd.r * 0.18, hd.r * 0.09], col: W.neck.trim || "#FFFFFF", seg: "small", bone: body }); }
         if (W.neck.shape === "bowtie") { for (const s of [1, -1]) B.cap({ a: fp, b: add3(fp, [s * hd.r * 0.6, 0, -hd.r * 0.05]), ra: hd.r * 0.08, rb: hd.r * 0.28, flat: 0.35, col: W.neck.col, bone: body, steps: 1 }); B.ell({ c: add3(fp, [0, 0, hd.r * 0.05]), r: [hd.r * 0.11, hd.r * 0.13, hd.r * 0.1], col: W.neck.col, seg: "small", bone: body }); }
     }
     return { geo: B.geometry(), sk, dim: { H, leg: lg.len, ry: bd.r[1], hc, tilt }, plan: "bird" };
