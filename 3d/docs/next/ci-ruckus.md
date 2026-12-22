@@ -82,6 +82,8 @@ back, cousins, law, memory, ⚙️ gentle, the 🥊 button (finger both ways, pa
 **Learnt the hard way:** on foot `ctx.car.pos` is HER; online walkers follow the world clock (`ped.holdT` stops one); a ✋ press may sit her on a bench; polls on the fast clock can step over 3 s.
 **Not done in step 1:** nobody has LISTENED to the sounds (synth, `sound.js`); the props weren't each filmed close; the owner has to answer the age rating (`store/OWNER_TODO.md`);
 "no faucet" = a check of seven fights, not a long sim (needed the moment anything in here can pay).
+**Animals (features/animals, landing after us):** never hittable (nobody offers them), but a flying person can still pass through one: give `engine.js › openWay` their places
+and add them to `ruckustowns`. **The wire:** `RK:…` are codes 26–45 of houseitems' WIRE, live since c1700b48; anything new ("SLAP") goes at the END.
 **Next, step 2** (nobody's yes needed: AGENTS.md › 5; the lines that hold still hold): cops + crooks fly too (their chase code owns their place: `foot.chase.p`, crime/porch, underworld's
 pickpocket → a RigBody whose `move` writes back) · food (pies, kugel thrown, seltzer in the face; fights that spread) · breaking things (pooled, somebody sweeps, somebody pays) · the bar brawl
 (rooms: people there are the interiors engine's, offer them; the dust cloud with arms, a shoe and a chicken) → 3 the ring + fights that come to her → 4 launchers, traps, machines → 5 friends.
