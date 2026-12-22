@@ -181,6 +181,9 @@ const BIRD = {
     speak: { once: true, dur: 1.6, fn(P, t, a) { const k = pulse(t, 0, 0.15, 1.4, 1.6), y = sin(t * 13) * 0.5 + 0.5; P.jaw = y * 0.55 * k; P.headX = -0.15 * k + y * 0.1 * k; P.ry = y * 0.08 * k; P.headZ = sin(t * 4) * 0.2 * k; P.wingL = P.wingR = 0.12 * k; } },
     happy: { once: true, dur: 1.4, fn(P, t, a) { const k = pulse(t, 0, 0.2, 1.1, 1.4), w = sin(t * 15); P.ry = abs(w) * 0.25 * k; P.rr = w * 0.12 * k; P.wingL = P.wingR = 0.35 * k + w * 0.1 * k; P.headZ = w * 0.2 * k; P.blink = 0.6 * k; } },
     eat: { noLook: true, fn(P, t, a) { BIRD.peck.fn(P, t, a); } },
+    sit: { fn(P, t, a) { BIRD.idle.fn(P, t, a); P.ry -= 0.45; P.FLu = P.FRu = -0.9; } },      // (settled down on its feet)
+    charge: { noLook: true, fn(P, t, a) { const p = t * 2.6 * TAU, w = sin(t * 22); P.FLu = sin(p) * 0.85; P.FRu = -sin(p) * 0.85; P.rr = sin(p) * 0.12; P.ry = abs(sin(p)) * 0.22; P.rp = 0.3; P.wingL = P.wingR = 1.15 + w * 0.3; P.wingX = -0.25; P.neckX = 0.55; P.headX = -0.6; P.jaw = 0.5; P.tailX = 0.3; } },      // (neck out, wings out, coming)
+    hiss: { noLook: true, fn(P, t, a) { const w = sin(t * 9); P.rp = 0.12; P.wingL = P.wingR = 0.75 + w * 0.08; P.neckX = 0.5 + w * 0.06; P.headX = -0.5; P.headY = sin(t * 3.2) * 0.25; P.jaw = 0.4 + w * 0.05; P.tailX = 0.25; P.FLu = 0.1; P.FRu = -0.1; } },
     sleep: { noLook: true, fn(P, t, a) { P.ry = -0.25 + sin(t * 1.2) * 0.02; P.headY = 1.2; P.headX = 0.4; P.blink = 1; P.FLu = P.FRu = -0.5; } },
 };
 

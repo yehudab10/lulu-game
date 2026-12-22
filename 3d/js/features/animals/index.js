@@ -26,12 +26,19 @@ import { strayTick, slot, ST } from "./stray.js";
 import { looseTick, layFor, outNow, isOut, wire, news, dayNo, drop, LS } from "./loose.js";
 import { HZ } from "./hazards.js";
 import { CHAT_EXTRA } from "../react/index.js";
+import { petMind, dogOdds, JB } from "./jobs.js";
+import { parrotTick, hear, repeat, PR } from "./parrot.js";
+import { gooseMind, gooseMenu, gooseTick, guard, guards, call, post, GS } from "./goose.js";
+import { MALKA, GOOSE } from "./jobs-data.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fill = (t, name) => t.replace(/\{name\}/g, name);
 const S = store("animals", { g: null }); LS.store = S;
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 export const isOn = () => SWITCH.on && !!ctx.pets && ctx.pets.on() && !dina();
 const dayKey = () => { const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+/** The guests by name: which species, which look, which of the farm's herd. */
+const GUEST = Object.assign({}, ...Object.entries(GOATS).map(([n, g]) => ({ [n]: { sp: "goat", look: g.look, id: g.id } })), { [GOOSE.name]: { sp: "goose", look: "white", id: "ganz" } });
+const spOf = n => (GUEST[n] ? GUEST[n].sp : "goat");
 const RT = { leaving: null, street: 6, back: 8, sent: 0, t: 0 };
 
 /** The goat with her: { name, from } | null. */
@@ -39,14 +46,14 @@ export const along = () => { const p = isOn() && ctx.pets.active(); return p && 
 function wear() {
     const g = S.g;
     if (!g || !isOn()) { if (ctx.pets && ctx.pets.active() && ctx.pets.active().guest) ctx.pets.setGuest(null); return false; }
-    const i = NAMES.goat.indexOf(g.n); if (i < 0) { S.g = null; return false; }
-    return ctx.pets.setGuest({ sp: "goat", look: g.look || (GOATS[g.n] || {}).look || "white", name: i });
+    const sp = spOf(g.n), i = NAMES[sp].indexOf(g.n); if (i < 0) { S.g = null; return false; }
+    return ctx.pets.setGuest({ sp, look: g.look || (GUEST[g.n] || {}).look || "white", name: i });
 }
 /** A goat comes along. from: "yankel" (for the day) | "street" (for the day) | "pen" (her own: as long as she likes). at: { x, z, h } where it stands. */
 export function take(name, from = "yankel", at = null) {
-    if (!isOn() || NAMES.goat.indexOf(name) < 0) return false;
-    worldApi.endErrand();
-    S.g = { n: name, from, day: dayKey(), look: (GOATS[name] || {}).look || "white" }; saveSoon();
+    if (!isOn() || NAMES[spOf(name)].indexOf(name) < 0) return false;
+    worldApi.endErrand(); if (name === GOOSE.name && post()) S.post = null;
+    S.g = { n: name, from, day: dayKey(), look: (GUEST[name] || {}).look || "white" }; saveSoon();
     const ok = wear(); M.hungry = 4; M.climbCd = 3; RT.street = 5;
     if (ok && at) RT.at = at;
     emit("animals:along", { name, from });
@@ -72,15 +79,17 @@ function leaveErrand() {
 
 // ── ✋ on it ──
 W.guestMenu = async (p, c) => {
+    if (p.sp === "goose") return gooseMenu(p, c);
     const name = ctx.pets.active().name, i = await choose(name, pickOf(L.menu), ["🤚 Scratch his chin", "👉 Send him home", "✖ Never mind"], { emoji: "🐐", portrait: false });
     if (!W.comp || W.comp !== c || !along()) return;
     if (i === 0) { if (W.errand && W.errand.kind === "climb") { bleat(c); worldApi.heart(3); } else { worldApi.doPet(p); voice("meh", c.group); } }
     else if (i === 1) { const l = pickOf(L.home); herSay(fill(l, name)); home(true); }
 };
-W.mind = (dt, her, c, p, rt) => { if (p && p.guest && isOn()) W.errand = think(dt, her, c, p, rt); };
+W.mind = (dt, her, c, p, rt) => { if (p && isOn()) W.errand = p.sp === "goose" ? gooseMind(dt, her, c, p, rt) : p.guest ? think(dt, her, c, p, rt) : petMind(dt, her, c, p, rt); };
 
 // ── the street answers ──
-W.street = (dt, c) => {
+W.street = (dt, c, p) => {
+    if (p && p.sp === "goose") return;      // (she does her own talking: goose.js)
     if (ctx.engaged && ctx.engaged()) return;
     RT.street -= dt; RT.back -= dt;
     const H = ctx.homes; if (!H || !H.pedNear) return;
@@ -102,19 +111,21 @@ let rowsIn = false;
 function yankelRows() {
     if (!isOn()) return [];
     const a = along(), out = [];
+    if (a && a.species === "goose") return [{ label: GOOSE.back, run: async () => { home(false); return pickOf(GOOSE.backSay); } }];
     if (a) return [{ label: fill(a.from === "pen" ? L.yankel.back.replace("Here's", "Put") : L.yankel.back, a.name), run: async () => { home(false); return fill(pickOf(L.yankel.backSay), a.name); } }];
     out.push({ label: L.yankel.ask, run: async () => {
         const names = Object.keys(GOATS).filter(n => !gone(GOATS[n].id)), i = await choose("Farmer Yankel", L.yankel.which, [...names, "✖ None"], { emoji: "👨‍🌾" });
         if (!names[i]) return null;
         take(names[i], "yankel"); return fill(pickOf(L.yankel.give), names[i]);
     } });
+    if (!gone(GUEST[GOOSE.name].id)) out.push({ label: GOOSE.ask, run: async () => { take(GOOSE.name, "yankel"); return pickOf(GOOSE.give); } });
     for (const g of ctx.farm.pen().animals) if (g.kind === "goat") out.push({ label: fill(L.yankel.own, g.name), run: async () => { take(g.name, "pen"); return L.yankel.ownSay; } });
     return out;
 }
 /** Is this animal of the farm's herd out (with her, on the avenue, with a player she can see)? The herd doesn't draw it twice. */
 export function gone(id) {
     if (!isOn()) return false;
-    const is = n => GOATS[n] && GOATS[n].id === id, a = along();
+    const is = n => GUEST[n] && GUEST[n].id === id, a = along(); if (id === GUEST[GOOSE.name].id && post()) return true;
     if ((a && a.from !== "pen" && is(a.name)) || (ST.name && is(ST.name))) return true;
     if (isOut(id)) return true;
     return !!ctx.pets.guests && ctx.pets.guests().some(is);
@@ -122,7 +133,13 @@ export function gone(id) {
 
 /** Malka is writing; the goat is in the car. → "eaten" (she gives up) | "again" (she has another pad) | null (no goat). crime/corrupt.js asks. */
 export async function malka(who) {
-    const c = W.comp; if (!along() || !c || W.where !== "car") return null;
+    const c = W.comp, pet = isOn() ? ctx.pets.active() : null; if (!pet || !c || !(W.where === "car" || (c.shoulder && ctx.state === "playing"))) return null;
+    if (pet.species !== "goat") {      // (a rabbit's ears, a cat on her pad, a bird that says it all: jobs-data.js › MALKA)
+        const R = MALKA[pet.species]; if (!R) return null; const F = ctx.animals.debug.force.malka, up = F != null ? F : Math.random() < R.up;
+        c.animal.set(pet.species === "goose" ? "hiss" : c.animal.clips.speak ? "speak" : "ride", { restart: true, once: pet.species !== "goose", then: "ride" }); c.chewT = 1.8; if (pet.species === "goose") voice("honk", c.group); else worldApi.voice(pet.species);
+        emit("animals:job", { job: "malka", sp: pet.species, up }); await new Promise(r => setTimeout(r, ctx.skipping ? 0 : 900));
+        return { up, line: pickOf(up ? R.yes : R.no) };
+    }
     c.animal.set("chew"); c.chewT = 2.6; if (who) { const v = who.position; M.scraps.puff(ctx.scene, v.x, 1.35, v.z, 7); }
     M.ate++; emit("animals:ate", { key: "malka", kind: "malka" });
     const up = ctx.animals.debug.force.malka != null ? ctx.animals.debug.force.malka : Math.random() < TUNE.malkaGivesUp;
@@ -142,6 +159,7 @@ hook("tick", dt => {
     if (RT.at && W.comp && W.where === "foot" && along()) { W.comp.place(RT.at.x, RT.at.z, RT.at.h); RT.at = null; }
     if (ctx.animals.debug.eachTick) ctx.animals.debug.eachTick(dt);      // (tests: a player who walks)
     HZ.list.length = 0; if (live) { looseTick(dt); if (ST.comp && !ST.comp.up) HZ.list.push({ x: ST.comp.x, z: ST.comp.z, r: 0.4, what: "goat" }); }
+    gooseTick(dt, live); if (live) parrotTick(dt);
     if ((slow -= dt) > 0) { if (live) { strayTick(dt); doorsTick(dt); } return; }
     slow = 0.4;
     PAPER.tick(live && ctx.state !== "interior");
@@ -159,5 +177,8 @@ on("mp:event", e => { if (!e || e.k !== "goat" || !e.d || !isOn() || e.late) ret
 
 ctx.animals = {
     get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot, layFor, outNow, wire,
-    debug: { LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    guard, guards, call, post, hear,
+    /** Every animal out on this screen right now: [{ x, z, r, what }] (features/ruckus: nobody flies into one). */
+    around() { const o = HZ.list.map(h => ({ x: h.x, z: h.z, r: h.r, what: h.what })), c = W.comp; if (c && W.where === "foot") o.push({ x: c.x, z: c.z, r: 0.45, what: c.sp }); if (ctx.pets.netDebug) for (const p of ctx.pets.netDebug().pups) if (!p.attached && p.visible) o.push({ x: p.x, z: p.z, r: 0.45, what: p.sp }); return o; },
+    debug: { JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };
