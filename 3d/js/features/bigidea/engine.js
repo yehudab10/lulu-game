@@ -103,7 +103,8 @@ export const theirs = town => all().filter(r => ON(r) && r.by && (!town || townO
 export function othersBegin(town, who = null, idea = null) {
     if (!live() || holy() || S.runs.some(r => ON(r) && r.by && r.town === town)) return null;
     const list = Object.keys(I.OWNERS).filter(w => !I.INTERESTS[w].towns || I.INTERESTS[w].towns.includes(town)).filter(w => w !== "mayor" || !isMayor(town)).filter(w => w !== S.lastBy), n = S.next;
-    const w = who || list[Math.floor(I.roll("by", n, town, S.played | 0) * list.length)], i = idea || I.ideaOf(w, town, `${n}:${Math.floor(Math.random() * 1e6)}`, { works: false, can });
+    const at = Math.floor(I.roll("by", n, town, S.played | 0) * list.length), tries = who ? [who] : list.map((x, k) => list[(at + k) % list.length]);      // (whoever's turn it is; nothing he'd like → the next one)
+    let w = "", i = null; for (const x of tries) { w = x; i = idea || I.ideaOf(x, town, `${n}:${Math.floor(Math.random() * 1e6)}`, { works: false, can }); if (i && !all().some(r => ON(r) && same(r.idea, i))) break; i = null; }
     if (!w || !i || all().some(r => ON(r) && same(r.idea, i))) return null;
     const pw = I.packWorld(i, w === "mayor" ? { mayor: town } : {}), run = I.start(i, I.worldFor({ i: ["", "", i.where], w: pw }), 0, "o" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
     run.fights = run.fights.filter(f => f.who !== w);

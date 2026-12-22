@@ -79,7 +79,7 @@ module.exports = {
     t.check("his shop stands: it costs her nothing and pays her nothing", (await coins()) === c2 && await g(`${S}.runs[0].st === "stands"`));
     await g(`(${S}.runs[0].age = 30, ${E}.calmBeat(), true)`); t.check("…and it runs out by itself", await g(`${S}.runs[0].st === "over"`));
     let n = 0; for (let k = 0; k < 6; k++) { await g(`(${S}.runs = [], ${S}.next += 3, true)`); if (await g(`(() => { const r = ${E}.othersBegin("midwood"); return !!r && ctx.bigidea.ideas.check(r.idea) === "" && !["kids", "ima", "grump"].includes(r.by) && ${E}.can(r.idea); })()`)) n++; }
-    t.check(`people have ideas of their own (${n} of 6 mornings)`, n >= 4);
+    t.check(`people have ideas of their own (${n} of 6 mornings)`, n >= 5);
 
     // ── the Don ──
     await g(`(${S}.runs = [], ${S}.don = 1, true)`); t.check("the Don remembers he helped", await g(`ctx.react.ROWS.find(r => r.id === "big_don").when({}) === true`));
