@@ -40,13 +40,15 @@ export const coneyOn = () => SWITCH.on && !dina();
 export const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);
 export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 
-export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], force: {}, wasShut: null, t: 0, err: null };
+export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null };
 export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
 export const hour = () => { if (C.force.hour != null) return C.force.hour; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
 export const night = () => (C.force.night != null ? !!C.force.night : ((ctx.atmos && ctx.atmos.night) || 0) > 0.5);
 export const month = () => (C.force.month != null ? C.force.month : (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth());
 export const winter = () => { const m = month(); return m >= 10 || m <= 2; };
 
+/** LOW: a small thing at town-local (x, z) that nobody can make out from r metres isn't drawn from there (→ the object). */
+export function farOff(o, x, z, r) { if (tier() === "low") C.far.push({ o, x, z, r }); return o; }
 /** A collider at town-local (x, z). */
 export function solid(x, z, r, kind = "wall") { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null; }
 /** Her place in the town's frame, on foot in Coney Island — else null. */
@@ -143,7 +145,7 @@ function down() {
     emit("coney:gone", {});
     for (const E of [...C.built.values()]) lower(E);
     for (const p of C.parts) { try { if (p.dispose) p.dispose(); } catch (e) { fail(p.name, e); } }
-    C.parts = [];
+    C.parts = []; C.far = [];
     freeTree(C.root); C.root = null;
 }
 on("town:leave", e => { if (!e || !e.town || e.town === TOWN) down(); });
@@ -159,6 +161,7 @@ hook("tick", dt => {
         for (const E of C.built.values()) if (E.ready && E.def.shut) { try { E.def.shut(s, E.kit); } catch (e) { fail(E.def.id, e); } }
     }
     const p = herLocal();
+    if (p && C.far.length && (C.farT = (C.farT || 0) - dt) < 0) { C.farT = 0.3; for (const f of C.far) f.o.visible = Math.hypot(p.x - f.x, p.z - f.z) < f.r; }
     for (const q of C.parts) if (q.tick) { try { q.tick(dt, C.t, p); } catch (e) { fail(q.name, e); q.tick = null; } }
     for (const E of C.built.values()) {
         if (!E.ready) continue;

@@ -8,7 +8,7 @@ import * as H from "../../hud.js";
 import { Merger } from "../town/kit.js";
 import { Parts, person, mats, glow, nightK, Boards, tile, seeded } from "./kit.js";
 import { WALK, SAND, SEA, PIER, STATION, ORIGIN, PLOTS, toWorld, toLocal } from "./layout.js";
-import { C, addPiece, solid, here, winter, tier, hour, herLocal } from "./index.js";
+import { C, addPiece, solid, farOff, here, winter, tier, hour, herLocal } from "./index.js";
 import { SEA_SAY } from "./data.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -121,7 +121,7 @@ function build(root) {
         for (const [k, L, W] of [[0, 0.3, 0.06], [1, 0.45, 0.04]]) hand.push({ k, ry, x: CX + dx * (0.71 + k * 0.005), z: CZ + dz * (0.71 + k * 0.005), L, W });
     }
     const hg = new THREE.PlaneGeometry(1, 1); hg.translate(0, 0.42, 0);
-    S.hands = new THREE.InstancedMesh(hg, new THREE.MeshBasicMaterial({ color: "#1B1B1B" }), hand.length); S.hands.name = "Coney_hands"; S.hands.userData.list = hand; S.hands.frustumCulled = false; root.add(S.hands); S.clockAt = -1;
+    S.hands = new THREE.InstancedMesh(hg, new THREE.MeshBasicMaterial({ color: "#1B1B1B" }), hand.length); S.hands.name = "Coney_hands"; S.hands.userData.list = hand; S.hands.frustumCulled = false; root.add(S.hands); farOff(S.hands, 0, 88, 40); S.clockAt = -1;
 
     // ── the pier: a deck out over the water, rails, lamps, a little shelter at the end with a bench ──
     const pw = PIER.x1 - PIER.x0, pcx = (PIER.x0 + PIER.x1) / 2, pl = PIER.z1 - PIER.z0;
@@ -195,7 +195,7 @@ function terminal(P, Bd, root) {
     // up top: the platform, its steel + glass roof in three humps, the train
     P.box(w - 4, 0.9, z1 - z0 - 8, 0, 7.0, cz - 2, "#8C867C");
     for (const hz of [-26, -38, -50]) { for (let k = 0; k < 7; k++) { const an = Math.PI * (k + 0.5) / 7; const g = new THREE.BoxGeometry(w - 6, 0.14, 2.8); g.rotateX(-(Math.PI / 2 - an)); g.translate(0, 11.8 + Math.sin(an) * 2.3, hz + Math.cos(an) * 5.8); P.add(g, k % 2 ? "#9FC3CC" : "#8BB3BE", "shiny"); } for (let x = -40; x <= 40; x += 10) for (const s of [-5.6, 5.6]) P.box(0.3, 4.6, 0.3, x, 9.6, hz + s, ST); }
-    if (models.town_mw_train) { const m = new Merger(1e6); for (let k = 0; k < 4; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition((k - 1.5) * 15.2, 7.45, -21.5), { Bullet: "#FCCC0A" }); const T = ctx.town && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T; const MM = T && T.mats; try { for (const mesh of m.build(MM || C.trainMats)) { mesh.matrixAutoUpdate = false; mesh.name = "Coney_train"; root.add(mesh); } } catch (e) { console.warn("[coney] the train up top", e); } }
+    if (models.town_mw_train) { const m = new Merger(1e6); for (let k = 0; k < 4; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition((k - 1.5) * 15.2, 7.45, -21.5), { Bullet: "#FCCC0A" }); const T = ctx.town && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T; const MM = T && T.mats; try { for (const mesh of m.build(MM || C.trainMats)) { mesh.matrixAutoUpdate = false; mesh.name = "Coney_train"; root.add(mesh); farOff(mesh, 0, -20, 95); } } catch (e) { console.warn("[coney] the train up top", e); } }
     wallLine(x0, F + 0.1, x1, F + 0.1, 0.7);
 }
 const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
@@ -208,7 +208,7 @@ function hands() {
 }
 function tick(dt, t, p) {
     const k = nightK();
-    glow(S.M); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.3;
+    glow(S.M); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
     const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
     S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
     // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)

@@ -11,7 +11,7 @@ import { tone } from "../interiors/fx.js";
 import { Parts, mats, seeded } from "./kit.js";
 import { SEA, WALK, SPOTS, toWorld } from "./layout.js";
 import { SWITCH, TOWN, SHELLS, HAT, SUNSET, OVERHEARD, PEOPLE, SAY } from "./data.js";
-import { C, addPiece, coneyOn, here, herLocal, night, winter, solid } from "./index.js";
+import { C, addPiece, coneyOn, here, herLocal, night, winter, solid, farOff } from "./index.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const S = store("coney", { shells: 0, day: "", got: [], hat: 0, painted: 0, sunset: 0, met: {} });
@@ -45,7 +45,7 @@ function buildCastle() {
     tower(0, 0, 0.35 + n * 0.17, 0.32); [[-0.75, -0.55], [0.75, -0.55], [-0.75, 0.6], [0.75, 0.6]].slice(0, n).forEach(([x, z], i) => { tower(x, z, 0.35 + n * 0.08, 0.2); P.sphere(0.07, x, 0.45, z + 0.22, HUE[i], { seg: 6 }); });
     if (n >= 4) for (const [x, z, w, d] of [[0, -0.55, 1.4, 0.13], [0, 0.6, 1.4, 0.13], [-0.75, 0, 0.13, 1.1], [0.75, 0, 0.13, 1.1]]) P.box(w, 0.34, d, x, 0.34, z, A);
     if (n >= 6) { P.cyl(0.015, 0.015, 0.9, 0, 1.95, 0, "#8D6E63", 5); P.box(0.5, 0.28, 0.02, 0.26, 2.22, 0, "#FF4FA3"); P.sphere(0.05, 0, 2.42, 0, "#FFD54F", { seg: 6 }); }
-    P.build(g, L.M); L.root.add(g); g.updateMatrixWorld(true);
+    P.build(g, L.M); L.root.add(g); g.updateMatrixWorld(true); farOff(g, CASTLE.x, CASTLE.z, 60);
 }
 // ── 🎨 the easel: a painting of the sea at this hour ──
 function paintSea() {
@@ -65,17 +65,19 @@ function build(root) {
     const P = new Parts();
     for (const s of [-0.4, 0.4]) P.box(0.05, 1.9, 0.05, EASEL.x + s, 0.93, EASEL.z, "#8D6E63", { rz: -s * 0.25 }); P.box(0.05, 1.7, 0.05, EASEL.x, 0.85, EASEL.z + 0.35, "#8D6E63", { rx: -0.32 }); P.box(1.2, 0.06, 0.12, EASEL.x, 0.88, EASEL.z - 0.06, "#6D4C41"); P.box(1.3, 1.0, 0.04, EASEL.x, 1.4, EASEL.z - 0.02, "#F5F0E6");
     P.box(0.4, 0.5, 0.3, EASEL.x + 1.0, 0.25, EASEL.z, "#5D4037"); for (let k = 0; k < 5; k++) P.cyl(0.03, 0.03, 0.1, EASEL.x + 0.86 + k * 0.07, 0.55, EASEL.z, ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#FFFFFF"][k], 6); solid(EASEL.x, EASEL.z, 0.6, "easel");
+    for (const [dx, dz, r] of [[0, 0, 0.55], [0.7, 0.5, 0.7], [0.5, -0.7, 0.6]]) { const g = new THREE.IcosahedronGeometry(r, 0); g.translate(ROCK.x + dx, 0.15, ROCK.z + dz); P.add(g, "#75726C"); }
     P.build(root, L.M);
     L.canvas = document.createElement("canvas"); L.canvas.width = 256; L.canvas.height = 192; L.tex = new THREE.CanvasTexture(L.canvas); L.tex.colorSpace = THREE.SRGBColorSpace;
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshStandardMaterial({ map: L.tex, roughness: 0.6 })); pm.rotation.y = Math.PI; pm.position.set(EASEL.x, 1.4, EASEL.z - 0.045); pm.name = "Coney_painting"; root.add(pm); paintSea();
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshStandardMaterial({ map: L.tex, roughness: 0.6 })); pm.rotation.y = Math.PI; pm.position.set(EASEL.x, 1.4, EASEL.z - 0.045); pm.name = "Coney_painting"; root.add(pm); farOff(pm, EASEL.x, EASEL.z, 45); paintSea();
     // Zaidy's hat, on the rocks at the far end (until she finds it)
-    if (!S.hat) { const H = new Parts(); H.cyl(0.26, 0.26, 0.03, 0, 0.02, 0, "#6D4327", 14); H.cyl(0.14, 0.165, 0.17, 0, 0.11, 0, "#7A4D2E", 12); H.cyl(0.168, 0.168, 0.035, 0, 0.055, 0, "#3E2723", 12); L.hat = new THREE.Group(); H.build(L.hat, L.M); L.hat.position.set(ROCK.x, 0.62, ROCK.z); L.hat.rotation.z = 0.2; root.add(L.hat); for (const [dx, dz, r] of [[0, 0, 0.55], [0.7, 0.5, 0.7], [0.5, -0.7, 0.6]]) { const g = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), new THREE.MeshStandardMaterial({ color: "#75726C", roughness: 1 })); g.position.set(ROCK.x + dx, 0.15, ROCK.z + dz); root.add(g); } }
+    if (!S.hat) { const H = new Parts(); H.cyl(0.26, 0.26, 0.03, 0, 0.02, 0, "#6D4327", 14); H.cyl(0.14, 0.165, 0.17, 0, 0.11, 0, "#7A4D2E", 12); H.cyl(0.168, 0.168, 0.035, 0, 0.055, 0, "#3E2723", 12); L.hat = new THREE.Group(); H.build(L.hat, L.M); L.hat.position.set(ROCK.x, 0.62, ROCK.z); L.hat.rotation.z = 0.2; root.add(L.hat); farOff(L.hat, ROCK.x, ROCK.z, 60); }
 }
 /** Lines between the people who sit about (their places come from the benches with someone on them). */
 const _a = new THREE.Object3D();
 function tick(dt, t, p) {
     if ((L.slow = (L.slow || 0) - dt) < 0) { L.slow = 2; paintSea(); }
     if (!p) return;
+    if (L.shells) L.shells.visible = p.z > WALK.z1 - 2;          // (nobody sees a shell from the boards)
     if ((L.talkT -= dt) < 0) {
         L.talkT = 14 + Math.random() * 12;
         const b = ctx.coney.debug.sitters.filter(q => Math.abs(q.x - p.x) < 9 && Math.abs(q.z - p.z) < 9);
