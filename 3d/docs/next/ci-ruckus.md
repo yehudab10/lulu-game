@@ -74,7 +74,7 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 - The lawyer takes 12 coins once per hit person: a cost, never a payout. Nothing pays her.
 - A roll in the wind-up calls it off; ✋ puts her fists down.
 
-## Hand-over (steps 1 + 2 LANDED ON, 2026-12-22)
+## Hand-over (step 1 is on main and ON; step 2 is finished and tested on `ci/ruckus`, 2026-12-22: check `git log origin/main` for whether it has landed)
 **What's there** (how to add things: ARCHITECTURE › Ruckus):
 - step 1: the engine, hands + props, seven answers + four kinds of onlookers, somebody who hits back, cousins, law, memory, ⚙️ gentle, the 🥊 button, strangers see it.
 - step 2: `guests.js` (the cop on her tail, the pickpocket, the porch pirate fly, then their own story goes on) · `food.js` (pies, a thrown kugel, seltzer; cream on faces; the food fight) · `things.js` (what stands outside the
