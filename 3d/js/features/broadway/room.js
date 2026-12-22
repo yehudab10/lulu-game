@@ -9,7 +9,7 @@ import { dissolve } from "../../core/transition.js";
 import { kit } from "../wallst/kit.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
-import { ROOM, H, L, TICKETS, HALF, PERFS, XS, ROWS, rowZ, floorAt, NAME, CHAT } from "./data.js";
+import { LOTTO, ROOM, H, L, TICKETS, HALF, PERFS, XS, ROWS, rowZ, floorAt, NAME, CHAT } from "./data.js";
 import { onAt, nowS, fill, dice, hold, pause, skip, shared, force } from "./clock.js";
 import { buildHouse } from "./house.js";
 import { Stage } from "./stage.js";
@@ -31,6 +31,8 @@ const mates = () => (ctx.together && ctx.together.mates ? ctx.together.mates() :
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Her ticket, if it's for performance n. */
 export const ticketFor = n => (S.tix && S.tix.n === n ? S.tix : null);
+/** A won seat is for whoever is there on time: a minute and a half late = standing at the back, later still = the man from Teaneck has it. */
+export function late(o) { const k = ticketFor(o.P.n); if (!k || (k.from !== "lotto" && k.from !== "friend") || k.in) return null; if (o.t > LOTTO.gone) { S.tix = null; saveSoon(); return "gone"; } if (o.t > LOTTO.grace && k.kind !== "back") { k.kind = "back"; saveSoon(); return "back"; } return null; }
 export function giveTicket(n, kind, from = "") { S.tix = { n, kind, from }; saveSoon(); emit("broadway:ticket", { n, kind, from }); }
 
 /** A free seat for her ticket: by an aisle, nobody (a friend, a neighbour she'd squash) in it. */
@@ -51,6 +53,8 @@ function build(rt) {
     rt.hot({ id: "candy", x: -H.W / 2 + 2.2, z: -16, r: 1.5, label: "🍬 Very loud candy · 💰3", action: r => { if (!r.pay(3)) return r.say("Mr. Lekach (candy)", "Three coins. For this noise? It's a bargain.", { emoji: "🍬" }); S.candy = Math.min(12, (S.candy || 0) + 4); saveSoon(); SFX.crinkle(); return r.say("Mr. Lekach (candy)", "Four in a bag. Unwrap them slowly. It doesn't help, but you'll feel polite.", { emoji: "🍬", person: r.byId.candyman }); } });
     rt.hot({ id: "seat", x: 0, z: 0, r: 1.3, label: () => { const o = state(); return o && !o.on && o.t < 0 ? "💺 Sit down" : "💺 Sit down, quietly"; }, enabled: r => !!r.data.bw.seat && r.lulu.obj.position.z > H.zw, action: r => sit(r) });
     rt.hot({ id: "sneakSeat", x: 0, z: 0, r: 1.0, label: "💺 Take somebody's seat", enabled: r => { const B = r.data.bw, h = hotOf(r, "sneakSeat"), p = r.lulu.obj.position; if (B.seat || p.z < H.zw + 1) return false; h.x = p.x; h.z = p.z; return true; }, action: r => { r.data.bw.seat = seatFor(r, "back"); r.data.bw.stolen = true; return sit(r); } });
+    // (somebody in the lobby always has an opinion)
+    rt.every(9, 15, r => { const o = state(), p = r.lulu.obj.position; if (!o || o.on || r.busy || p.z > H.zw) return; const L_ = o.t > o.len ? CHAT.after : CHAT.before, at = new THREE.Vector3(-4.6, 1.9, -15.8); if (p.x > 1) at.set(5.1, 1.9, -13.2); r.bubble(pick(L_), at, 3); }, { first: 4 });
     stageFor(rt);
 }
 const hotOf = (rt, id) => rt.hots.find(h => h.id === id);
@@ -69,7 +73,8 @@ async function office(rt) {
 }
 async function usher(rt) {
     const B = rt.data.bw, o = state(), person = rt.byId.fein, tk = ticketFor(o.P.n), who = L.usher;
-    if (tk || B.in) { if (o.on && !gapNow(B.st, o.t)) { const i = await rt.choose(who, L.late[0], ["I'll wait", "Slip in now"], { emoji: "🔦", person }); if (i === 1) { B.sneak = 6; SFX.creak(); } return; } return rt.say(who, tk ? L.ticket[tk.kind] || L.ticket.back : "You're in. Go in. Why are you talking to me?", { emoji: "🔦", person }); }
+    const lt = late(o); if (lt) { B.seat = lt === "gone" ? null : seatFor(rt, "back"); placeSeat(rt); if (lt === "gone") return rt.say(who, LOTTO.say.gone, { emoji: "🔦", person }); await rt.say(who, LOTTO.say.back, { emoji: "🔦", person }); }
+    if (tk || B.in) { if (tk) tk.in = 1; if (o.on && !gapNow(B.st, o.t)) { const i = await rt.choose(who, L.late[0], ["I'll wait", "Slip in now"], { emoji: "🔦", person }); if (i === 1) { B.sneak = 6; SFX.creak(); } return; } return rt.say(who, tk ? (tk.from === "lotto" ? LOTTO.say.usher : L.ticket[tk.kind] || L.ticket.back) : "You're in. Go in. Why are you talking to me?", { emoji: "🔦", person }); }
     const i = await rt.choose(who, pick(L.noTicket), ["I'll buy one", "Something for your trouble · 💰20", "Walk past him"], { emoji: "🔦", person });
     if (i === 1) { if (!rt.pay(20)) return rt.say(who, "With what? With THAT?", { emoji: "🔦", person }); B.in = true; return rt.say(who, "I see nothing. I've got a flashlight and I see nothing.", { emoji: "🔦", person }); }
     if (i === 2) { if (Math.random() < 0.45) { B.in = true; B.watched = true; return rt.say("", "He's explaining the word \"intermission\" to a man from Teaneck. You walk in like you own the place.", { emoji: "🔦" }); } S.out++; return rt.say(who, "Excuse me. EXCUSE me. That's a door. You're a person without a ticket. Do you see the problem?", { emoji: "🔦", person }); }
@@ -122,13 +127,13 @@ function tick(rt, dt) {
     // the stage at this second (the engine's own clock never enters it)
     if (st) { const T = Math.max(-30, Math.min(o.t, st.S.len)); if (o.t > -40 && (inHouse || near)) st.set(o.t > st.S.len ? st.S.len : T, dt); else if (B.idleT !== o.P.n) { B.idleT = o.P.n; st.set(-30, 0); } if (B.laughT > 0) { B.laughT -= dt; st.mood.laugh = Math.max(st.mood.laugh, 0.9); }
         if (o.on || (o.t > -14 && o.t < o.len + 1)) { B.pit.tick(o.t); B.live = true; } else if (B.live) { B.live = false; B.pit.stop(); st.on = (k, q) => B.pit.cue(k, q); A.setMusic("../story-relax.mp3"); A.duckMusic(0.2); } if (!B.live && o.t < -14 && !B.hum) { B.hum = true; } if (B.live) { B.hum = false; A.duckMusic(inHouse ? 0.85 : 0.25); if (A.setMusicMuffle) A.setMusicMuffle(inHouse ? 0 : 0.7); } }
-    if (!inHouse) B.D.lights({ house: 1, wash: 0, washC: "#fff", tint: 0, tintC: "#fff", spot: null, spotK: 0 });
+    if (!inHouse) B.D.lights({ lobby: true, house: 1, wash: 0, washC: "#fff", tint: 0.75, tintC: "#FFC27A", spot: null, spotK: 0 });
     // the doors: open till the curtain; then between the scenes; or when she slips in
     const gap = gapNow(st, o.t), tk = ticketFor(o.P.n), ok = !!tk || B.in; if (B.sneak > 0) B.sneak -= dt; const open = (!o.on || gap || B.sneak > 0 || inHouse); B.doorK += ((open ? 1 : 0) - B.doorK) * Math.min(1, dt * 5); for (const p of B.D.leaves) p.rotation.y = p.userData.k * -1.75 * B.doorK; for (const c of B.D.doors) c.on = !inHouse && (!ok || !open);
     if (B.wasOpen === false && open && o.on && tk && !inHouse) { rt.bubble(L.lateGo[0], rt.byId.fein.p.obj, 2.6); } B.wasOpen = open; if (B.sneak > 0 && inHouse && !B.snuck) { B.snuck = true; B.turn = { t: 0, d: 3, k: 0.8 }; B.strikes += 0.5; rt.bubble(L.sneak, rt.byId.fein.p.obj, 3); }
     // the house
     if (B.D.house.visible && dt > 0) {
-        const every = ctx.gfx && ctx.gfx.tier === "low" ? 3 : 2; B.f = (B.f || 0) + 1; if (B.f % every === 0 || B.f < 3) { _eye.copy(rt.set.camera.position); const m = st ? st.mood : {}; _st.going = o.t > o.len; _st.fill = fill(o.t, o.len); _st.t = o.t; _st.beat = st && B.live ? st.beat : null; _st.clap = m.clap; _st.laugh = m.laugh; _st.gasp = m.gasp; _st.stand = m.stand; _st.look = st ? st.look : null; _st.skip = B.seated ? skipSeats(B) : skipMates;
+        const every = ctx.gfx && ctx.gfx.tier === "low" ? 3 : 2; B.f = (B.f || 0) + 1; if (B.f % every === 0 || B.f < 3) { _eye.copy(rt.set.camera.position); const m = st ? st.mood : {}; _st.going = o.t > o.len; _st.her = rt.lulu.obj.position; _st.lobby = !B.seated && !inHouse; _st.showing = o.on; _st.fill = fill(o.t, o.len); _st.t = o.t; _st.beat = st && B.live ? st.beat : null; _st.clap = m.clap; _st.laugh = m.laugh; _st.gasp = m.gasp; _st.stand = m.stand; _st.look = st ? st.look : null; _st.skip = B.seated ? skipSeats(B) : skipMates;
             if (B.turn) { B.turn.t += dt * every; const u = B.turn.t / B.turn.d; if (u >= 1) B.turn = null; else _st.turn = { x: rt.lulu.obj.position.x, z: rt.lulu.obj.position.z, k: B.turn.k * Math.sin(Math.min(1, u) * Math.PI) }; } if (!B.turn) _st.turn = null; B.D.audience(_st); }
         // her phone, if nobody silenced it
         const ph = B.phone; if (B.seated && ph && !ph.rung && o.on && o.t > ph.at && o.t < ph.at + 2 && dice(o.P.n, "ring") < 0.34) { ph.rung = true; SFX.ring(); B.turn = { t: 0, d: 4.5, k: 1 }; B.strikes += 1; B.cap.say("Lulu", L.ring[0], 2.4, "#FF8AC4"); setTimeout(() => { if (!rt.disposed && B.seated) B.cap.say(L.usher, L.ring[2], 3); }, 2600); }

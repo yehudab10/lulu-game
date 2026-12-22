@@ -5,7 +5,7 @@
 // Square-ish, so it is never open to walk into while that (or Manhattan) is off.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]broadway=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bbroadway\b/.test(Q);
@@ -70,3 +70,11 @@ export const CHAT = {
     before: ["Is this seat taken? It has a coat on it. Is it the coat's seat?", "I read the book. There's no book.", "Last time the set fell on him. BEST part.", "Can you see? I can see. I'm not switching.", "Sixty coins and no legroom. I LOVE the theater.", "My nephew's in this. He's the third neighbor.", "Did you lock the car? …Did you?"],
     after: ["I cried. I also had something in my eye. A radiator.", "The first half was good. There's one half.", "My cousin does it better. My cousin's a dentist.", "You call that a kugel?", "I laughed so much I missed it."],
 };
+
+/** 🎟️ THE BROADWAY LOTTO: free, one name a day in the hat, drawn at `h` for that evening's show. Never coins, never sold on. `odds`: one draw in so many. */
+export const LOTTO = { h: 18, at: "6 pm", perf: 2, odds: 1 / 6, guests: 3, grace: 90, gone: 210,
+    say: { usher: "The LOTTO! Row C, all of you. Eleven years I work here, I never won it. Go. Sit. Enjoy.", back: "You won, mazel tov. You're also late. Row C is sitting. For you there's the back, it's very exclusive, it's by the door.", gone: "The lotto seats? A man from Teaneck has them. He was early. Teaneck people are always early." } };
+export const BOOTH = { who: "Shprintzy (half-price tickets)", label: "🎟️ Half-price tickets",
+    hi: (show, at) => `Half price! ${show}, ${at}. It's the whole show. The sign is a joke. My brother painted the sign.`, on: show => `${show} started. For half price you get the half that's left. That's not a joke, that's math.`,
+    shut: "Closed. Shabbos is full price.", in: "Your name's in the hat. It's a real hat. It was my zeidy's. We pick at six.", again: "You're in the hat already. One name, one hat. What do you want, two heads?", late: "We picked already. Tomorrow's hat is open, I'll put you in.",
+    lotto: "🎩 The lotto (free)" };
