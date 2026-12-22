@@ -3,7 +3,7 @@
 const trip = require("../lib/subway.js");
 module.exports = {
   name: "subwaylines", viewport: { width: 844, height: 390 },
-  query: "&enable=town,useit,foot,homes,atmos,cars,law,manhattan,wallst,qtrain,coney,interiors,pins,subway",
+  query: "&enable=town,useit,foot,homes,atmos,cars,law,manhattan,timessq,adspend,wallst,qtrain,coney,interiors,pins,subway",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, q = trip(t), D = `__lulu3d.ctx.qtrain.debug`, C = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
@@ -16,6 +16,8 @@ module.exports = {
     if (!await t.until(`${D}.CAR.rt && ${D}.CAR.rt.data.riders && ${D}.CAR.rt.data.to === "manhattan" && __lulu3d.state === "interior"`, "on over the bridge", 60000)) return t.check("stay on", false, await g(`ctx.qtrain.debug.Q.err`));
     t.check("staying on costs nothing more, the ride in town is over", await C() === 98 && await g(`!ctx.subway.riding && !ctx.streetView && !ctx.useit.debug.station.ST.riding`), String(await C()));
     const d = await g(`(() => { const d = ctx.qtrain.debug.CAR.rt.data; return { car: !!d.car, riders: d.riders.length, talker: !!d.talker }; })()`); t.check("the same car", d.car && d.riders > 0 && d.talker, JSON.stringify(d));
+    // the companies' cards over the windows: this week's, the same for everybody on this departure
+    const ad = await g(`(() => { let n = 0; ctx.qtrain.debug.CAR.rt.set.scene.traverse(o => { if (o.name === "SubwayCard") n++; }); const a = ctx.adspend.cards(4, "x").map(c => c.lines[0]).join(), b = ctx.adspend.cards(4, "x").map(c => c.lines[0]).join(); return { n, same: a === b && a.length > 3 }; })()`); t.check("this week's companies hang over the windows", ad.n >= 3 && ad.same, JSON.stringify(ad));
     await t.frames(20); await t.stick(0, -1); await t.frames(16); await t.stick(0, 0); t.check("the stick stands her up here too", await g(`ctx.qtrain.debug.CAR.rt.data.up === true`));
     await g(`(ctx.qtrain.debug.CAR.rt.data.t = 34, true)`);
     if (!await t.until(`__lulu3d.ctx.manhattan.in() && __lulu3d.state === "footRun" && !${D}.Q.to && __lulu3d.ctx.foot.phase === "walk"`, "up on Broadway", 120000)) return;

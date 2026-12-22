@@ -22,7 +22,7 @@ import { SWITCH, CAR as C, RIDE, SAY, LABEL, FARE, FSAY, FLABEL } from "./data.j
 import { S as S3, holy, coins } from "./fare.js";
 import { HERE } from "./station.js";
 import { UP } from "./platform.js";
-import { shell, crowd, lens, hold } from "./car.js";
+import { shell, crowd, cards, lens, hold } from "./car.js";
 import { liveWindow } from "./window.js";
 
 export { S3 };
@@ -133,7 +133,7 @@ function build(rt) {
     const hour = hourNow ? hourNow() : 12, dark = ((ctx.atmos && ctx.atmos.night) || 0) > 0.5, names = [N.from, ...N.ahead].map(s => s.name), end = beyond(tr, N.ahead[N.ahead.length - 1]);
     if (end) names.push(end.L.stops[end.L.stops.length - 1].name.split(" · ")[0]);
     Object.assign(d, { t: 0, v: 0, up: false, stay: false, said: 0, leaving: 0, N, names });
-    d.car = shell(rt, { strip: names, ads: SAY.ads, dark });
+    d.car = shell(rt, { strip: names, ads: cards(N.key, SAY.ads), dark });
     d.riders = crowd(rt, { seed: N.key, hour, cold: winter() });
     d.talker = d.riders[0] && d.riders[0].p.obj;
     d.seat = { x: C.W - 0.36, z: C.seats[0], ry: -Math.PI / 2 };

@@ -42,7 +42,7 @@ import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { railNow } from "../town/rail.js";
 import { SWITCH as SUBWAY } from "../subway/data.js";
-import { shell, crowd, lens as carLens, hold } from "../subway/car.js";
+import { shell, crowd, cards, lens as carLens, hold } from "../subway/car.js";
 import { hourNow } from "../../core/daytime.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -286,7 +286,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         Object.assign(d, { t: 0, to, from, out, stay: false, up: false, done: false, said: 0, doze: 0, v: 0 });
         set.hemi.color.set("#FFF6E4"); set.hemi.groundColor.set("#9A948A"); set.hemi.intensity = 1.7; set.sun.intensity = dark ? 0.5 : 1.1; set.sun.position.set(-5, 9, 3);
         // (one car, one look, on every ride: features/subway/car.js; `?subway=0` = the first one, below)
-        d.car = SUBWAY.on ? shell(rt, { ads: L.say.ads, dark, strip: ["MIDWOOD"].concat(L.stops.map(q => q.name.split(" · ")[0]))[out ? "slice" : "reverse"]() }) : null;
+        d.car = SUBWAY.on ? shell(rt, { ads: cards(Q.key, L.say.ads), dark, strip: ["MIDWOOD"].concat(L.stops.map(q => q.name.split(" · ")[0]))[out ? "slice" : "reverse"]() }) : null;
         if (!d.car) {
         // the shell: floor, ceiling, the walls below + above the windows, the pillars between them
         B.box(W * 2 + 0.2, 0.1, LEN * 2, "#5C6166", 0, -0.05, 0); B.box(0.8, 0.012, LEN * 2, "#6F757B", 0, 0.006, 0);

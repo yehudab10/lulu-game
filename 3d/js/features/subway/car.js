@@ -57,7 +57,7 @@ export function shell(rt, { strip = null, ads = [], dark = false } = {}) {
     const tubes = rt.own(new THREE.InstancedMesh(tg, tube, 2)), M = new THREE.Matrix4();
     [-0.62, 0.62].forEach((x, i) => tubes.setMatrixAt(i, M.makeTranslation(x, HH - 0.01, 0))); rt.add(tubes);
     // the car cards over the windows (drawn signs, the game's own shops)
-    ads.forEach((a, i) => { const s = i % 2 ? 1 : -1; B.sign(a.lines, s * (W - 0.012), 2.1, [-1.5, 1.6, -5.6][Math.floor(i / 2) % 3], 1.6, 0.34, { bg: a.bg, fg: a.fg, font: 54, ry: -s * Math.PI / 2 }); });
+    ads.forEach((a, i) => { const s = i % 2 ? 1 : -1, x = s * (W - 0.012), z = [-1.5, 1.6, -5.6][Math.floor(i / 2) % 3]; if (a.draw) drawn(rt, a, x, 2.1, z, -s * Math.PI / 2); else B.sign(a.lines, x, 2.1, z, 1.6, 0.34, { bg: a.bg, fg: a.fg, font: 54, ry: -s * Math.PI / 2 }); });
     // the strip map: this line's stops, the next one lit (over the doors, both sides' readers + the end wall)
     const S = strip ? stripMap(rt, strip) : null;
     { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }      // (features/alive hangs a wall clock + a fan in a room without one: not in a train)
@@ -68,6 +68,20 @@ export function shell(rt, { strip = null, ads = [], dark = false } = {}) {
         get open() { return k0; },
         stripAt(i, arrived = false) { if (S) S(i, arrived); },
     };
+}
+/** The cards of this train: the companies who pay for it this week (features/adspend — the same ones for everybody on this departure), with
+ *  one of the line's own in between; without them, the line's own. */
+export function cards(seed, own) {
+    let c = []; try { c = ctx.adspend && ctx.adspend.cards ? ctx.adspend.cards(4, seed) : []; } catch (e) { console.error("[subway] cards", e); }
+    if (!c.length) return own;
+    const k = Math.floor(h01(seed + "ad") * own.length), mine = i => own[(k + i) % own.length]; return [c[0], c[1] || mine(2), mine(0), c[2] || mine(3), c[3] || mine(4), mine(1)];
+}
+/** A company's card: its own drawing (4.7 : 1). */
+function drawn(rt, a, x, y, z, ry) {
+    const c = document.createElement("canvas"); c.width = 752; c.height = 160; const g = c.getContext("2d");
+    try { a.draw(g, 752, 160); } catch (e) { g.fillStyle = a.bg; g.fillRect(0, 0, 752, 160); }
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.34)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }))); m.position.set(x, y, z); m.rotation.y = ry; m.name = "SubwayCard"; rt.add(m);
 }
 /** One door leaf: a frame round its window. */
 function leaf(B, s, z) {

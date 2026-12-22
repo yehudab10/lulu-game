@@ -5,7 +5,7 @@ const SHOTS = !!process.env.SW_SHOTS, UP = !!process.env.SW_UPRIGHT, ONLY = proc
 const trip = require("../lib/subway.js");
 module.exports = {
   name: "subwaylook", viewport: UP ? { width: 390, height: 844 } : { width: 960, height: 540 }, deviceScaleFactor: +process.env.SW_DSF || (SHOTS ? 2 : 1),
-  query: "&enable=town,useit,foot,homes,atmos,cars,interiors,pins,world,qtrain,manhattan,subway",
+  query: "&enable=town,useit,foot,homes,atmos,cars,interiors,pins,world,qtrain,manhattan,timessq,adspend,subway",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.SW_TIER || "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, q = trip(t);

@@ -155,7 +155,7 @@ export const DRESS = {
         const roof = plane(rt, sky, X * 2 - 0.3, 11, true); roof.rotation.x = Math.PI / 2; roof.position.set(0, H - 0.01, 0.4); roof.raycast = THREE.Object3D.prototype.raycast;
         for (let z = -4.8; z <= 6; z += 1.35) B.box(X * 2, 0.12, 0.1, "#F4F6F7", 0, H - 0.07, z); for (const x of [-3, -1, 1, 3]) B.box(0.08, 0.08, 11, "#DCE4E8", x, H - 0.05, 0.4);
         for (const s of [-1, 1]) { const w = plane(rt, sky, 10.4, 0.86, true); w.raycast = THREE.Object3D.prototype.raycast; at(w, s * (X - 0.012), 2.78, 0.6, -s * Math.PI / 2); for (let z = -4.6; z <= 5.8; z += 1.3) B.box(0.06, 0.95, 0.09, "#F4F6F7", s * (X - 0.03), 2.78, z); for (const y of [2.32, 3.24]) B.box(0.07, 0.07, 10.5, "#E4572E", s * (X - 0.03), y, 0.6); }
-        flags(rt, [-X, 3.2, -1.2], [X, 3.2, -3.4], 0.35, 20); flags(rt, [X - 0.1, 3.25, 5.4], [X - 0.1, 3.25, -0.6], 0.22, 13); flags(rt, [-X + 0.1, 3.25, 5.4], [-X + 0.1, 3.25, 0.4], 0.22, 11);
+        flags(rt, [-X, 3.36, -4.0], [X, 3.36, -4.0], 0.06, 22); flags(rt, [X - 0.1, 3.25, 5.4], [X - 0.1, 3.25, -0.6], 0.22, 13); flags(rt, [-X + 0.1, 3.25, 5.4], [-X + 0.1, 3.25, 0.4], 0.22, 11);
         at(mosaic(rt, 2.3, 1.55, "wheel", "#FFFFFF"), 0, 1.3, BACK - 0.39);
         // sand blown in by the doors, an umbrella somebody will come back for, a pail
         const sg = rt.own(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)), sm = rt.own(new THREE.MeshStandardMaterial({ color: "#E9D5A3", roughness: 1 })); for (const [x, z, r, h] of [[-2.4, 5.8, 1.3, 0.05], [2.9, 5.9, 1.0, 0.05], [4.7, -0.2, 0.7, 0.05]]) { const m = new THREE.Mesh(sg, sm); m.position.set(x, -0.01, z); m.scale.set(r, h, r * 0.7); m.receiveShadow = true; m.raycast = THREE.Object3D.prototype.raycast; rt.add(m); }
