@@ -110,7 +110,14 @@ export const PIECES = [
 PIECES.push({ id: "lanes_shirt", slot: "top", shop: "prize", prize: true, price: 0, color: "#B71C1C", brand: "East Midwood Lanes", name: "The LANES bowling shirt", icon: "🎳",
     line: "Earned, not bought: a 200 game. Sheldon stitched her name on the pocket himself. Spelled it wrong. Kept it." });
 // 🕹️ earned with tickets at Dovid & Bubbe's prize counter (features/arcade) — `prize`: not on any shop's rack, never for coins
+
 PIECES.push(
+    { id: "coney_headband", slot: "acc", shape: "headband", shop: "prize", prize: true, price: 0, color: "#D63A34", brand: "Fink's Finest Junk", name: "The Krechtzer Headband", icon: "🎀",
+      line: "From the boardwalk. Coaster red. Holds the hair down on the way down." },
+    { id: "coney_shades", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#26C6DA", brand: "Fink's Finest Junk", name: "Boardwalk Shades", icon: "🕶️",
+      line: "Sea green. Everything looks like summer. Even February." },
+    { id: "coney_bag", slot: "acc", shape: "bag", shop: "prize", prize: true, price: 0, color: "#F48FB1", brand: "Fink's Finest Junk", name: "Cotton-Candy Bag", icon: "👜",
+      line: "Pink, fluffy, not edible. Mr. Fink has had to say so." },
     { id: "arcade_headband", slot: "acc", shape: "headband", shop: "prize", prize: true, price: 0, color: "#FF4F9A", brand: "Dovid & Bubbe's", name: "Pixel Headband", icon: "🎀",
       line: "Won with tickets. Little neon squares. Level up." },
     { id: "arcade_shades", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#FF9F1C", brand: "Dovid & Bubbe's", name: "Ticket-Stub Shades", icon: "🕶️",

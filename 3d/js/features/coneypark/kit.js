@@ -3,7 +3,10 @@
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
 import { save3d, wallet } from "../../core/save.js";
+import { mats } from "../decor/props.js";
+import { keep } from "../../core/kept.js";
 import { input, addTouchButton } from "../../input.js";
+import { friends } from "../together/where.js";
 import { tone, noise, synth } from "../interiors/fx.js";
 
 export const FONT = "Fredoka, Arial, sans-serif";
@@ -98,6 +101,7 @@ export function hookSeats() {
 css("coneypark", `
 body.cp-busy #stickZone, body.cp-busy #footPad, body.cp-busy #touch .pedals, body.cp-busy #padHint,
 body.cp-busy #touchExtra > button:not([id^="tx_cp"]) { display: none !important; }
+body.cp-busy.arcade-play #touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
 #cpHow { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 5px 16px; font: 700 15px var(--font); opacity: 0; transition: opacity .5s; max-width: calc(100vw - 32px); text-align: center; }
 #cpHow.on { opacity: 1; }
@@ -149,3 +153,23 @@ export function rush(level, pitch = 500) {
     wind.g.gain.setTargetAtTime(Math.max(0, level) * 0.22, wind.A.currentTime, 0.12); wind.f.frequency.setTargetAtTime(pitch, wind.A.currentTime, 0.12);
 }
 export function rushOff() { if (!wind) return; try { wind.g.gain.setTargetAtTime(0, wind.A.currentTime, 0.1); wind.s.stop(wind.A.currentTime + 0.6); } catch (e) { /* */ } wind = null; }
+
+export const sfxWin = big => (big ? [523, 659, 784, 1047, 1319] : [523, 659, 784]).forEach((f, i) => tone(f, 0.16, "square", 0.05, 0, i * 0.09));
+/** decor's four shared materials outlive a visit (the place frees everything under a plot when she leaves). */
+export function keepShared() { for (const m of Object.values(mats())) keep(m, "shared"); }
+
+// ── friends at the booths: one small field on the update her group already gets (d.x.cp = [booth, round, lane, score]) ──
+let sent = "";
+export function share(booth, n = 0, lane = 0, score = 0) {
+    const P = ctx.party; if (!P || !P.active || !P.setX) { sent = ""; return; }
+    const w = booth ? [booth, n | 0, lane, score] : null, k = JSON.stringify(w); if (k === sent) return;
+    sent = k; try { P.setX("cp", w); } catch (e) { /* not connected */ }
+}
+const FR = []; let frAt = -1;
+/** [{ uid, n, lane, score }] — the friends playing at `booth` now (read a few times a second). */
+export function friendsAt(booth) {
+    const P = ctx.party;
+    if (!P || !P.active || !P.peer) { FR.length = 0; return FR; }
+    if (ctx.time - frAt > 0.2 || ctx.time < frAt) { frAt = ctx.time; FR.length = 0; for (const uid of friends()) { const p = P.peer(uid), a = p && P.fresh(p, 8000) && p.x && p.x.cp; if (Array.isArray(a) && a.length === 4 && typeof a[0] === "string") FR.push({ uid, booth: a[0], n: a[1] | 0, lane: clamp(a[2] | 0, 0, 4), score: clamp(a[3] | 0, 0, 99) }); } }
+    return FR.filter(q => q.booth === booth);
+}

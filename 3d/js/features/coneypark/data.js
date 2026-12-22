@@ -25,7 +25,6 @@ export const L = {
     izzyBar: ["Bar's down. If it isn't, wave.", "Hats, glasses, opinions: hold on to all of them.", "Knees in. Off you go. Regards to the top."],
     izzyBack: ["Everyone's here? I count the same as before. Good.", "You went up a mensch, you came down with hair.", "Your picture's on the board. I'm sorry in advance."],
     izzyBroke: ["Four coins. I don't take buttons. Any more.", "No coins, no groans."],
-    izzyShut: ["Closed. Even the coaster rests."],
     // on the hill, near the top, at the drop, the hops, the brakes — a rider's lines (a different one each trip)
     lift: [
         ["Mr. Blatt", "Wake me at the bottom."], ["Mr. Blatt", "Every click is a year off. I'm on my third life."], ["Mr. Blatt", "It says here coasters are safe. Page six."],
@@ -38,8 +37,41 @@ export const L = {
     brakes: [["Zissy (10)", "Fifteen!"], ["Mr. Blatt", "Was that it? In '31 it was taller."], ["Lulu", "I'm fine. My knees are visiting someone else."], ["Lulu", "I'd like to do that never. Or right now."]],
     scream: ["AAAAH!", "WHEEEE!", "OY! OY! OY!", "MAMELEH!", "WAAAAAH!"],
     pesselHello: ["Sit. Look at the sea. It's been there all day.", "One turn, two turns, who's counting? I'm not.", "Bring a friend, bring a problem. It's a slow wheel."],
-    pesselShut: ["Closed. Come when it's a weekday."],
     pesselBroke: ["Three coins, mameleh. The view is free from down here."],
     pesselOff: ["So? Better?", "You see? Nothing happened. Isn't that nice?", "Mind the step. It's the only fast thing here."],
     up: ["You can see all the way to the parkway.", "The whole boardwalk looks like a toy.", "It's quiet up here. Nobody's asking me for anything.", "Is that the Krechtzer? It sounds worse from above.", "I could stay up here till supper."],
 };
+// ── the booths ──
+export const SKEE = { name: "THE GREAT HERRING DASH", cost: 4, goal: 24, lobby: 10, race: 44, rest: 8, lanes: 5, cols: ["#F06292", "#29B6F6", "#FFD54F", "#81C784", "#BA68C8"],
+    host: { key: "npcMan", name: "Captain Feivel", colors: { Shirt: "#1565C0", Pants: "#263238" } },
+    rivals: [{ key: "npcWoman", name: "Mrs. Katz", colors: { Top: "#AD1457", Skirt: "#212121" }, rate: 0.5 }, { key: "npcKid", name: "Dovy (8)", colors: { Top: "#FF7043", Pants: "#37474F" }, rate: 0.44 }] };
+export const RINGS = { name: "BAGEL TOSS", cost: 3, bagels: 8, cols: 5, rows: 4, pts: [1, 1, 2, 3], gold: 5,
+    host: { key: "npcWoman", name: "Faigy", colors: { Top: "#EF6C00", Skirt: "#3E2723" } } };
+/** Tickets: a pure function of how she played (never less for a better game). */
+export const TICKETS = { skee: (score, place) => 2 + Math.floor(score / 4) + ([0, 9, 5, 2][place] || 0), rings: score => 1 + Math.round(score * 0.9) };
+/** The prize stand: tickets only. kind "carry" = features/houseitems (as often as she likes) · "decor" / "clothes" = once. */
+export const STAND = { name: "FINK'S FINEST JUNK", host: { key: "npcMan", name: "Mr. Fink", colors: { Shirt: "#6A1B9A", Pants: "#212121" } } };
+export const PRIZES = [
+    { id: "herring", kind: "carry", item: "herring", t: 40, name: "A rubber herring", look: "herring" },
+    { id: "cheadband", kind: "clothes", piece: "coney_headband", t: 120, name: "The Krechtzer headband", look: "headband" },
+    { id: "cposter", kind: "decor", slot: "art", opt: "coney_poster", t: 160, name: "The Krechtzer poster", look: "poster" },
+    { id: "cshades", kind: "clothes", piece: "coney_shades", t: 220, name: "Boardwalk shades", look: "shades" },
+    { id: "cplush", kind: "decor", slot: "shelf", opt: "coney_herring", t: 280, name: "Captain Herring, plush", look: "plush" },
+    { id: "cbag", kind: "clothes", piece: "coney_bag", t: 360, name: "Cotton-candy bag", look: "bag" },
+    { id: "crug", kind: "decor", slot: "rug", opt: "coney_pretzel", t: 420, name: "The pretzel rug", look: "pretzel" },
+    { id: "clamp", kind: "decor", slot: "lamp", opt: "coney_bulbs", t: 600, name: "A sign that says OY", look: "oy" },
+];
+Object.assign(L, {
+    feivel: ["Roll the ball, feed the herring! He's fast when he's hungry!", "Up the lane, in the hole, home in time for supper!", "The far hole's worth three. The near hole's worth a sigh."],
+    feivelTease: ["That ball has never seen a hole before.", "My herring just looked at me. He looked worried.", "Less elbow! More fish!", "Mrs. Katz does this with her glasses OFF."],
+    feivelWin: ["The lady takes it! By a tail!", "First fin over the line! Mazel tov to the herring!"],
+    feivelLose: ["So close! If the race was shorter. And slower.", "Your herring stopped to talk to someone. It happens."],
+    faigy: ["Bagel on a bottle. My two-year-old does it. By accident.", "Watch the ribbon. The wind here works for me.", "The gold one moves. So do I, at five o'clock."],
+    faigyMiss: ["That bagel's in New Jersey.", "Somewhere a pigeon thanks you.", "Were you aiming at the ocean?", "It's a bagel. It WANTS to have something in the middle."],
+    faigyHit: ["Nu! Look who showed up!", "On the neck! Like a scarf!", "Beginner's luck. Do it again."],
+    faigyGold: ["THE GOLD ONE! I have to lie down.", "Gold! Nobody tell my husband."],
+    fink: ["All prizes. No refunds. No questions about the herring.", "You like that one? It's been waiting for you since spring.", "Tickets only. My wife says money makes people strange."],
+    finkShort: ["Come back with more tickets. He'll wait. He's rubber.", "You're a little short. Not you. The tickets."],
+    finkGot: ["Wear it in good health. Or hang it. Or feed it.", "Sold! For paper! What a business."],
+    broke: ["A few coins, sweetheart. I've got bottles to feed."],
+});

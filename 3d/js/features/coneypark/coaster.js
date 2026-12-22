@@ -6,14 +6,13 @@ import { ctx, pick } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import { input, rumble } from "../../input.js";
 import { spawnPerson } from "../../core/people.js";
-import { ensureModels } from "../../models.js";
 import { say as dlgSay, choose } from "../../core/dialog.js";
 import { Kit } from "../decor/props.js";
 import { track, sAt, placeAt, place, trainAt, RIDE } from "./track.js";
 import { COASTER as C, L } from "./data.js";
 import * as K from "./kit.js";
 
-export const SIZE = { w: 80, d: 34 };          // x −38 … 42, z −14 … 20 (the front, where people stand)
+// (it stands in x −38 … 42, z −14 … 17; people stand and queue in front, to z 20)
 const WOOD = ["#EFE0C0", "#E7D4AE", "#F5E9CF", "#DEC898"], TIE = "#9C7A54", RAIL = "#D63A34";
 const CARS = RIDE.cars, SEAT_Y = 0.12, N = CARS * 2;
 const GATE = { x: 7.2, z: 18.6 }, OUTG = { x: -9.5, z: 18.2 }, BOOTH = { x: 10.4, z: 17.2 }, BOARD = { x: -13.2, z: 16.4 };
@@ -154,9 +153,7 @@ export function build(group) {
     people(group);
     for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel"] : "coaster");
 }
-async function people(group) {
-    await ensureModels(["npcMan", "npcKid", "npcWoman"]).catch(() => { });
-    if (S.group !== group) return;
+function people(group) {
     const put = (id, d, x, y, z, ry) => { const p = spawnPerson(d.key, { colors: d.colors, scale: d.key === "npcKid" ? 0.78 : 1 }); p.obj.position.set(x, y, z); p.obj.rotation.y = ry; p.obj.name = "cp_" + id; group.add(p.obj); S.people[id] = p; p.home = { x, y, z, ry }; return p; };
     put("izzy", C.operator, BOOTH.x - 0.9, 0.9, 14.9, 0);
     C.riders.forEach((r, i) => put("rider" + i, r, 10.2 + i * 1.3, 0, 19.8, -Math.PI / 2 + i * 0.3));
@@ -386,8 +383,10 @@ export function lookPhoto() {
     });
     if (ok) { K.busy("photo"); K.how({ touch: "Tap ✋ to step away", pad: "○ step away", keys: "Backspace: step away" }); }
 }
-export const spots = [
-    { id: "krechtzer", x: GATE.x + 1.6, z: 18.9, r: 2.6, short: "RIDE", label: () => `RIDE ${C.name} · ${C.cost} coins`, act: talk, shut: () => K.say(S.people.izzy && S.people.izzy.obj, pick(L.izzyShut)) },
+/** Colliders (the deck's front, the booth, the board): [x, z, r]. */
+export const solids = [...Array(14)].map((_, i) => [-13 + i * 2, 13.6, 1.5]);
+export const actions = [
+    { id: "krechtzer", x: GATE.x + 1.6, z: 18.9, r: 2.6, short: "RIDE", label: () => `RIDE ${C.name} · ${C.cost} coins`, act: talk },
     { id: "krechtzerPhoto", x: BOARD.x, z: BOARD.z + 2.2, r: 1.9, short: "LOOK", label: () => (S.photo ? "LOOK AT YOUR PHOTO" : "LOOK AT THE BOARD"), act: lookPhoto },
 ];
 export function dispose() {
