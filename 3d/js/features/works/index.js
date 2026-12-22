@@ -17,6 +17,7 @@ import * as V from "./rows.js";
 import { N, post, probe, list, hello, due, wake, greet, put } from "./net.js";
 import { LOTS, openLots } from "./lots.js";
 import { makePlot, solids } from "./plot.js";
+import { moodOf, ownRow } from "./mood.js";
 import { FINK, NEWS } from "./lines.js";
 import * as K from "../coneypark/kit.js";
 import * as emptyLot from "../coneypark/lot.js";
@@ -101,6 +102,7 @@ const H = {
     rushCost: o => Math.max(20, Math.round(o.paid * TUNE.overtime * (1 - pct(o)) / 10) * 10),
     async rush(lot) { const o = at(lot); if (!o) return "off"; const n = H.rushCost(o); if (wallet.coins < n) return "broke"; if (o.id) { const a = await post("site", { id: o.id, rush: 1 }); if (!a.ok) return "off"; put(a.row); wallet.spend(n); look(); saveNow(); return ""; } wallet.spend(n); o.t0 = V.clock() - (o.mins - 0.35) * 60000; saveNow(); return ""; },
     fare: o => TUNE.fare[o.r.size],
+    mood(lot) { const o = at(lot); return o ? moodOf(V.rowOn(lot) || (o.key && ownRow(o.key)), Date.now() + (V.rowOn(lot) ? N.skew : 0)) : null; },
     // somebody else's: what she says to it (once), and a word to whoever looks after the place
     word: lot => { const r = V.rowOn(lot); return r ? { yes: r.yes | 0, no: r.no | 0, said: V.D().said.includes(r.id) } : null; },
     async answer(lot, yes) { const r = V.rowOn(lot); if (!r) return false; const a = await post("answer", { id: r.id, yes: yes ? 1 : 0 }); if (a.ok) { r.yes = a.yes; r.no = a.no; } if (a.ok || a.why === "once") { const s = V.D().said; s.push(r.id); if (s.length > 40) s.shift(); saveSoon(); } return a.ok; },

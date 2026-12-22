@@ -2,6 +2,8 @@
 export const FINK = { key: "npcMan", name: "Mr. Fink", colors: { Shirt: "#6A1B9A", Pants: "#212121" } };
 export const NEPHEW = { key: "npcMan", name: "Tzvi Fink", colors: { Shirt: "#00897B", Pants: "#263238" } };
 export const FOLK = [{ key: "npcWoman", colors: { Top: "#AD1457", Skirt: "#263238" } }, { key: "npcKid", colors: { Top: "#FF7043", Pants: "#37474F" }, scale: 0.78 }, { key: "npcMan", colors: { Shirt: "#FFF3E0", Pants: "#3E2723" } }, { key: "npcKid", colors: { Top: "#29B6F6", Skirt: "#1A237E", Pants: "#1A237E" }, scale: 0.82 }];
+/** Who stands outside a big one with a sign (the ones against carry the town's own words: bigidea/notice.js). */
+export const PICKET = [{ key: "npcMan", colors: { Shirt: "#5D4037", Pants: "#263238" } }, { key: "npcWoman", colors: { Top: "#3949AB", Skirt: "#212121" } }, { key: "npcKid", colors: { Top: "#EC407A", Skirt: "#1A237E", Pants: "#1A237E" }, scale: 0.85, yes: "LET IT SPIN" }, { key: "npcMan", colors: { Shirt: "#ECEFF1", Pants: "#4E342E" } }, { key: "npcWoman", colors: { Top: "#00897B", Skirt: "#263238" }, yes: "I LIKE IT LOUD" }];
 export const L = {
     hello: ["Fifty years I've been telling people: any day now. You want to make an honest man out of me?", "You see a hole in the boardwalk. I see a hole in the boardwalk with a LINE in front of it.", "I had plans for this lot. I spilled soup on them. You got plans?"],
     sold: ["Sold. I'll call my cousin with the digger. He's awake? He's awake.", "Beautiful. I'll take down the sign. I'm going to cry. No I'm not."],

@@ -13,9 +13,9 @@ import * as K from "../coneypark/kit.js";
 import { makeLot } from "../coneypark/lot.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
-import { Bag } from "./parts.js";
+import { Bag, board, words } from "./parts.js";
 import { buildSite } from "./site.js";
-import { FINK, NEPHEW, FOLK, L, SIGNS, T } from "./lines.js";
+import { FINK, NEPHEW, FOLK, PICKET, L, SIGNS, T } from "./lines.js";
 
 export const SEATN = 6;          // six seats a ride, and the same six with her hands up (index.js: which numbers)
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _look = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _x = new THREE.Vector3(), _e = new THREE.Euler(), _q2 = new THREE.Quaternion();
@@ -46,6 +46,14 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
             if (S.mode === "ready") { ribbon(); S.fink = person(FINK, -2.9, 14.8, -0.5); S.folk.forEach((p, i) => { p.obj.position.set(G.x - 3.5 + i * 2.1, 0, 17.2 + (i & 1)); p.obj.rotation.y = Math.PI + (1.5 - i) * 0.25; }); }
         }
     }
+    // ── the town's answer, by its size (mood.js): what people here say about it, and from size 4 a few with signs, for and against ──
+    function town(dt) {
+        if ((S.moodT = (S.moodT ?? 1) - dt) > 0) return; S.moodT = 3; const M = S.row && S.mode !== "plan" ? W.mood(LOT) : null, key = M && M.topic && M.size >= 4 ? M.topic.id : "";
+        if (key !== S.pkKey) { S.pkKey = key; for (const p of S.pk || []) { S.group.remove(p.obj); free(p.obj); S.spawned.splice(S.spawned.indexOf(p), 1); } S.pk = !key ? [] : (K.lowTier() ? PICKET.slice(0, 3) : PICKET).map((d, i) => { const p = person(d, 6.4 + i * 1.9, 15.7 + (i & 1) * 0.5, (i - 2) * -0.12), yes = d.yes; p.obj.add(placard(yes ? d.yes : M.topic.signs[i % M.topic.signs.length], yes)); p.yes = !!yes; return p; }); }
+        if (!M || S.riding || S.ui || S.talking || S.kit.dist > 14 || (S.sayT = (S.sayT ?? 6) - 3) > 0) return; const k = S.sayK = (S.sayK ?? Math.floor(Math.random() * 40)) + 1, q = M.say(k); S.sayT = 9 + Math.random() * 9; if (!q) return;
+        const L2 = q.side ? (S.pk || []).filter(p => p.yes === q.side > 0) : [], who = L2.length ? L2[k % L2.length] : S.folk.length ? S.folk[k % S.folk.length] : S.fink; if (who && who.obj.visible) K.say(who.obj, q.say, 5);
+    }
+    function placard(t, yes) { const g = new THREE.Group(), k = new Bag(); k.cyl(0.03, 0.03, 1.5, "#C9A27A", 0.36, 1.5, 0.22, {}, 6); g.add(K.matte(k.build("works_stick"))); const b = board(1.25, 0.8, 256, (c, w, h) => { c.fillStyle = yes ? "#FFF59D" : "#FFFDE7"; c.fillRect(0, 0, w, h); const L = t.split(" "), m = L.length > 2 ? Math.ceil(L.length / 2) : L.length, two = L.length > 2; words(c, L.slice(0, m).join(" "), w / 2, h * (two ? 0.32 : 0.5), h * 0.34, yes ? "#1B5E20" : "#C62828", w * 0.9); if (two) words(c, L.slice(m).join(" "), w / 2, h * 0.7, h * 0.34, yes ? "#1B5E20" : "#C62828", w * 0.9); }); b.position.set(0.36, 2.3, 0.26); g.add(b); return g; }
     function standRide(r) {
         if (S.B) { S.group.remove(S.B.group); free(S.B.group); S.B = null; } if (!r) return;
         S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier() }); S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
@@ -73,10 +81,11 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
                 if (!far || (S.skip = (S.skip | 0) + 1) % 3 === 0 || S.riding) { const A = S.B.update(run || S.riding || S.ui ? now() : 0, { night: nt, taken: takenBy, empty: S.mode !== "open" || (!run && !S.riding), few: kit.dist > 60 ? 0.5 : 0.66 }); S.A = A; lunch(A, dt); if (near && !S.riding && S.mode === "open") bystand(A); }
             }
         }
-        if (!near) return;
+        if (!near) return; town(dt);
         const her = ctx.foot && ctx.foot.pos; let hx = 0, hz = 99; if (her) { world(0, 0, 0); _v.set(her.x, 0, her.z); S.group.worldToLocal(_v); hx = _v.x; hz = _v.z; }
         for (const p of [S.fink, S.op]) if (p) { if (p.lookAt && Math.hypot(hx - p.obj.position.x, hz - p.obj.position.z) < 9) p.lookAt(hx, hz, 0.4); p.update(dt, { talk: S.talking === p, wave: S.waveT > 0 && p === S.op, cheer: S.cheerT > 0 }); }
         if (S.cheerT > 0) S.cheerT -= dt; if (S.waveT > 0) S.waveT -= dt;
+        for (const p of S.pk || []) p.update(dt, { cheer: p.yes && Math.sin(t * 0.8 + p.home.x) > 0.5, talk: !p.yes && Math.sin(t * 0.6 + p.home.x) > 0.2 });
         S.folk.forEach((p, i) => p.update(dt, { cheer: S.cheerT > 0 || (S.mode === "open" && S.A && S.A.riding && i === 1 && Math.sin(t * 0.7) > 0.6), talk: i === 2 && Math.sin(t * 0.4) > 0.3 }));
     }
     /** The queue moves up while it loads, looks up while it runs. */
@@ -221,7 +230,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     /** Shabbos and Yom Tov: nobody works, nothing moves (coney offers no ✋ either). */
     function dispose() {
         const Q = S.riding; if (Q && ctx.foot && ctx.foot.person) finish(Q, ctx.foot.person, ctx.foot.debug.F, true); if (S.ui) { S.ui = null; document.body.classList.remove("cp-busy"); } if (S.unseat) S.unseat(); if (S.mode === "empty" || S.mode === "plan") empty.dispose();
-        Object.assign(S, { group: null, B: null, site: null, folk: [], fink: null, op: null, riding: null, unseat: null, spawned: [], lunch: null, ribbon: null, mode: "", rose: null, A: null, row: null, talking: null, cheerT: 0 });
+        Object.assign(S, { group: null, B: null, site: null, folk: [], fink: null, op: null, riding: null, unseat: null, spawned: [], lunch: null, ribbon: null, pk: [], pkKey: "", moodT: 1, sayT: 6, mode: "", rose: null, A: null, row: null, talking: null, cheerT: 0 });
     }
     return { LOT, build, update, plans, cut, talkOp, talkSite, ride, actions, dispose, debug: { S, R, B, K, now, empty } };
 }
