@@ -15,6 +15,10 @@ Requests: a session near the square asks the config once and the list at most ev
   +280; the giant corner for one shop always loses (−320 … −1,200), all of them at once too. The most anybody makes is ~550 a week on top of ~3,600 of work: a wager on her business, nothing without the work.
 - A false claim every week: worse than an honest ad for the usual shop; once is found 1 in 6 times, the fifth in a row 2 in 3.
 
+## Speed (software WebGL, on foot at night, 2 alternated pairs, off on on off; the square, Gelt Street beside it in the same run)
+LOW without the ads 77 / 84 ms, with 78 / 103 (Gelt Street 92 / 91, 98 / 105: the last run was slower everywhere) · MEDIUM without 130 / 135, with 128 / 128 (Gelt Street 152 … 174). ~4 draws more. Nothing left behind after six visits.
+`timessqspeed`'s triangle line is red on MEDIUM (~198k against ~157k) with the ads and without them: it was so before this branch.
+
 ## Decided
 - **The figures' step is a fair coin on the SHARED tape** (like Kumquat's keynote): everybody's price moves alike, nobody can know, buying before Thursday brings nothing after fees.
 - **The tape's seed is a choice.** `stocksrules` measures ONE 80-year path. With the seed "ads:" the reader and the insider fell just under their lines; with three others every line held. "ada:" is one of those three; no line of that test was loosened.
