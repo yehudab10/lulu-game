@@ -7,7 +7,7 @@ import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { Merger } from "../town/kit.js";
 import { Parts, person, mats, glow, nightK, Boards, tile, seeded } from "./kit.js";
-import { WALK, SAND, SEA, PIER, STATION, ORIGIN, PLOTS, toWorld, toLocal } from "./layout.js";
+import { WALK, SAND, SEA, PIER, STATION, ORIGIN, PLOTS, onSandLot, toWorld, toLocal } from "./layout.js";
 import { C, addPiece, solid, farOff, here, winter, tier, hour, herLocal } from "./index.js";
 import { SEA_SAY } from "./data.js";
 
@@ -141,7 +141,7 @@ function build(root) {
     for (const [z, s, seed] of [[176, 1, 4], [188, -1, 7], [193, 1, 10], [168, -1, 13]]) { const x = pcx + s * (pw / 2 - 0.85); dressed(P, x, z, s * Math.PI / 2, { seed, skirt: false, arms: "guitar" }); P.cyl(0.015, 0.03, 3.6, x + s * 1.9, 1.95, z, "#5D4037", 4, { rz: -s * 1.05 }); P.box(0.4, 0.32, 0.4, x - s * 0.2, 0.2, z + 0.9, "#1E88E5"); solid(x, z, 0.4, "person"); }
 
     // ── the beach: the lifeguard's chair, the board, a snow fence in winter / umbrellas in summer, people by the water ──
-    for (const lx of [-20, 104, 196]) {
+    for (const lx of [-20, 84, 215]) {
         for (const s of [-0.7, 0.7]) for (const q of [-0.7, 0.7]) P.box(0.12, 2.6, 0.12, lx + s, 1.3, 124 + q, "#F5F5F5", { rz: -s * 0.12 });
         P.box(1.5, 0.12, 1.3, lx, 2.35, 124, "#E53935"); P.box(1.5, 0.9, 0.1, lx, 2.85, 123.4, "#E53935"); for (let k = 0; k < 4; k++) P.box(1.2, 0.08, 0.08, lx, 0.45 + k * 0.5, 124.8, "#F5F5F5");
         solid(lx, 124, 1.0, "chair");
@@ -149,13 +149,13 @@ function build(root) {
     Bd.add("beach", 4.4, 1.1, 12, 2.3, 98.6, Math.PI); Bd.add("beach", 4.4, 1.1, 12, 2.3, 98.7, 0); for (const s of [-1.9, 1.9]) { P.box(0.14, 2.9, 0.14, 12 + s, 1.45, 98.65, "#ECEFF1"); solid(12 + s, 98.65, 0.2, "post"); }
     for (const gx of [-88, 128]) { Bd.add("gulls", 3.4, 0.85, gx, 1.9, 77.4, 0); Bd.add("gulls", 3.4, 0.85, gx, 1.9, 77.3, Math.PI); for (const s of [-1.5, 1.5]) P.box(0.1, 2.4, 0.06, gx + s, 1.2, 77.35, "#78909C"); solid(gx, 77.35, 0.5, "post"); }
     if (w) {
-        for (const [x0, x1, z] of [[-200, -140, 112], [24, 58, 110], [170, 215, 113]]) for (let x = x0; x < x1; x += 0.42) P.box(0.09, 1.1 + ((x * 7 | 0) % 3) * 0.06, 0.03, x, 0.52, z + Math.sin(x * 0.4) * 0.5, "#B5483A", { rz: Math.sin(x * 3) * 0.06 });
+        for (const [x0, x1, z] of [[-200, -140, 112], [132, 147, 111], [56, 62, 112]]) for (let x = x0; x < x1; x += 0.42) P.box(0.09, 1.1 + ((x * 7 | 0) % 3) * 0.06, 0.03, x, 0.52, z + Math.sin(x * 0.4) * 0.5, "#B5483A", { rz: Math.sin(x * 3) * 0.06 });
         for (const [x, z, sd] of [[-34, 141, 3], [-32.8, 141.3, 6], [44, 143, 9], [128, 138, 12], [129, 138.4, 2], [-150, 140, 5]]) { dressed(P, x, z, 0.1, { seed: sd }); solid(x, z, 0.35, "person"); }
         // a snowman somebody made of sand
-        for (const [r, y] of [[0.55, 0.45], [0.4, 1.15], [0.28, 1.68]]) P.sphere(r, 30, y, 118, "#E3D3A8", { seg: 9 }); P.cone(0.05, 0.3, 30, 1.68, 118.35, "#EF6C00", 5); P.cyl(0.26, 0.26, 0.05, 30, 1.9, 118, "#263238", 9); P.cyl(0.18, 0.18, 0.28, 30, 2.05, 118, "#263238", 9); P.box(0.6, 0.1, 0.55, 30, 1.42, 118, "#C62828"); solid(30, 118, 0.6, "sandman");
+        for (const [r, y] of [[0.55, 0.45], [0.4, 1.15], [0.28, 1.68]]) P.sphere(r, 13, y, 116, "#E3D3A8", { seg: 9 }); P.cone(0.05, 0.3, 13, 1.68, 116.35, "#EF6C00", 5); P.cyl(0.26, 0.26, 0.05, 13, 1.9, 116, "#263238", 9); P.cyl(0.18, 0.18, 0.28, 13, 2.05, 116, "#263238", 9); P.box(0.6, 0.1, 0.55, 13, 1.42, 116, "#C62828"); solid(13, 116, 0.6, "sandman");
     } else {
         const UM = ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#FFFFFF", "#8E24AA"]; let k = 0;
-        for (const z of [108, 118, 130]) for (let x = -210; x < 235; x += 13) { const jx = x + R() * 5; if (Math.abs(jx + 60) < 10 || Math.abs(jx) < 5 || [-20, 104, 196].some(q => Math.abs(jx - q) < 4)) continue; k++; P.cyl(0.04, 0.04, 2.3, jx, 1.15, z, "#ECEFF1", 4); P.cone(1.5, 0.5, jx, 2.3, z, UM[k % 6], 9); P.box(1.6, 0.02, 1.9, jx + 0.5, 0.06, z + 0.4, UM[(k + 2) % 6]); if (k % 2) dressed(P, jx + 0.4, z + 0.2, 0.2, { sit: true, y: -0.4, seed: k }); solid(jx, z, 0.4, "umbrella"); }
+        for (const z of [108, 118, 130]) for (let x = -210; x < 235; x += 13) { const jx = x + R() * 5; if (Math.abs(jx + 60) < 10 || Math.abs(jx) < 5 || onSandLot(jx, z, 1.6) || [-20, 84, 215].some(q => Math.abs(jx - q) < 4)) continue; k++; P.cyl(0.04, 0.04, 2.3, jx, 1.15, z, "#ECEFF1", 4); P.cone(1.5, 0.5, jx, 2.3, z, UM[k % 6], 9); P.box(1.6, 0.02, 1.9, jx + 0.5, 0.06, z + 0.4, UM[(k + 2) % 6]); if (k % 2) dressed(P, jx + 0.4, z + 0.2, 0.2, { sit: true, y: -0.4, seed: k }); solid(jx, z, 0.4, "umbrella"); }
     }
     // the ends of the beach: a jetty of rocks each way (the way on is somebody else's beach)
     for (const s of [-1, 1]) { const x = s < 0 ? WALK.x0 - 6 : WALK.x1 + 6; for (let z = 78; z < 190; z += 1.5) { const g = new THREE.IcosahedronGeometry(0.9 + R() * 0.7, 0); g.rotateY(R() * 6); g.translate(x + (R() - 0.5) * 1.6, 0.35, z); P.add(g, R() < 0.5 ? "#7D7A74" : "#6B6963"); if (z < 153) solid(x, z, 1.2, "rock"); } }

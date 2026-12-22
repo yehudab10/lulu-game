@@ -126,6 +126,7 @@ function reconcile(mine) {
     let changed = false;
     for (const [id, x] of srv) {
         const h = S.owned[id];
+        if (!h && SV.q.some(q => q.op === "release" && q.id === id)) continue;          // (she let it go; the server hasn't heard yet)
         if (!h) {
             // (a restored phone: the server knows a home this device doesn't — it comes back, the address fills in in town)
             const [town, lx, lz] = id.split(":");

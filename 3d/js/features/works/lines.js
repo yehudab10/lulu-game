@@ -27,7 +27,9 @@ export const L = {
     shut: ["Shut today. The ride's resting too."],
 };
 /** The empty lots' signs: the first is coneypark's own (since 1974). */
-export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFERENT DAY, SAYS MR. FINK", small: "(this sign is on loan)" }, { name: "FOUND ANOTHER ONE", tag: "IT WAS UNDER A TARP, SAYS MR. FINK", small: "(the tarp is for sale)" }];
+export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFERENT DAY, SAYS MR. FINK", small: "(this sign is on loan)" }, { name: "FOUND ANOTHER ONE", tag: "IT WAS UNDER A TARP, SAYS MR. FINK", small: "(the tarp is for sale)" },
+    { name: "SAND TO LET", tag: "THE SAND IS INCLUDED, SAYS MR. FINK", small: "(please bring back the sand)" }, { name: "A BEAUTIFUL SPOT", tag: "SEA VIEW. THE SEA DOESN'T KNOW YET", small: "(the sea was not asked)" },
+    { name: "ALMOST DRY LAND", tag: "MEASURED TWICE, SAYS MR. FINK", small: "(once with a fish)" }, { name: "THE LAST ONE", tag: "THIS TIME HE MEANS IT, SAYS MR. FINK", small: "(he has said this before)" }];
 /** What Mr. Fink writes her, and what her row in the phone says when something's up. */
 export const NEWS = {
     fell: (n, c) => `They got their way, mameleh. ${n} is down. The old-timers clapped. Then they asked where the ride went. My cousin sold what was left: ${c} coins, all yours.`,
@@ -54,6 +56,8 @@ export const TOWN = {
 };
 /** Who stands at the door, and what there is to do: use it (a few coins, a sink), and what she says after. */
 export const KEEPER = { any: { key: "npcMan", colors: { Shirt: "#FBC02D", Pants: "#37474F" } }, grocery: { key: "npcWoman", colors: { Top: "#2E7D32", Skirt: "#263238" } }, park: { key: "npcMan", colors: { Shirt: "#558B2F", Pants: "#4E342E" } }, picklemuseum: { key: "npcWoman", colors: { Top: "#3E8E41", Skirt: "#212121" } } };
+/** Whoever stands there looks like the name she goes by. */
+export const keeperOf = what => KEEPER[what] || (/^(Shprintza|Raizel)$/.test((USE[what] || USE.any).who || "Shprintza") ? { key: "npcWoman", colors: { Top: "#F2A33A", Skirt: "#37474F" } } : KEEPER.any);
 export const USE = {
     any: { who: "Shprintza", ask: "Have a look", did: ["Not bad. I'd walk past it again."], hello: ["You came to look? Look. Looking's free.", "It wasn't here on Monday. I was here on Monday."] },
     grocery: { who: "Shprintza", ask: "Buy a tomato", coins: 2, did: ["It's a very good tomato. It's a normal tomato."] }, pickleshop: { who: "Getzel", ask: "One pickle, please", coins: 2, did: ["CRUNCH. Whoever heard that, I'm sorry."] }, bakery: { who: "Getzel", ask: "A bagel", coins: 3, did: ["It's warm! It's three in the afternoon and it's WARM!"] },
@@ -62,4 +66,10 @@ export const USE = {
     park: { who: "Moishe", ask: "Sit down a minute", did: ["Ahhh. A tree. It's not doing anything. I love it."] }, playground: { who: "Moishe", ask: "Go down the slide", did: ["WHEEEE! Again! No. My skirt says no."] }, parkinglot: { who: "Moishe", ask: "Look for a spot", did: ["There's a spot! In BROOKLYN! Take a picture!"] }, statue: { who: "Moishe", ask: "Stand like her", did: ["Is my nose really like that? It's a strong nose."] },
     tower: { who: "Shprintza", ask: "Take the elevator", coins: 2, did: ["I can see my house! I can see INTO my house!"] }, bridge: { who: "Moishe", ask: "Walk to the end", did: ["It goes up, and then it stops. Like my uncle's stories."] }, picklemuseum: { who: "Raizel", ask: "See the art", coins: 3, did: ["There's a pickle in there from 1911. It looked at me."] }, seltzer: { who: "Moishe", ask: "Take a sip", did: ["It went up my nose. The whole fountain went up my nose."] },
     benches: { who: "Moishe", ask: "Try them all", did: ["Number nineteen. That's the one."] }, clock: { who: "Moishe", ask: "What time is it?", did: ["It says half past eleven. It says it to everybody."] }, pigeonhotel: { who: "Raizel", ask: "Ask for a room", coins: 1, did: ["They're full. Of pigeons."] }, slide: { who: "Moishe", ask: "Take the fast way down", coins: 2, did: ["AAAAH! …I left my stomach on the third floor!"] },
+};
+/** Behind the doors (room.js). */
+export const ROOM = {
+    poor: "It's a few coins, sheifele. For the lights.",
+    tomatoes: { lulu: ["I only took the BOTTOM one!", "It was like that when I came in.", "Nobody saw. …Everybody saw."], keeper: ["Every day. Every single day.", "Four hours I built that. FOUR HOURS.", "The top one, mameleh. We take from the TOP."] },
+    art: ["PICKLE, SMILING", "PICKLE IN A HAT", "PICKLE, AGAIN", "PICKLE AT SEA", "THE LAST PICKLE", "UNTITLED (PICKLE)"],
 };

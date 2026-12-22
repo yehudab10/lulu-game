@@ -5,6 +5,7 @@
 import { ctx } from "../../core/ctx.js";
 import { RULES } from "../bigidea/ideas.js";
 import { MP_URL } from "../multiplayer/net.js";
+import { LOTS } from "./lots.js";
 
 const QS = new URLSearchParams(location.search), now = () => performance.now() / 1000;
 export const N = { on: false, cfg: null, skew: 0, town: "", rows: new Map(), listAt: -1e9, probeAt: -1e9, helloAt: -1e9, named: true, loaded: false, n: 0 };
@@ -40,6 +41,8 @@ export async function rowsOf(town) {
 }
 /** → { mine: [rows], gone: [{ id, why }] } | null */
 export async function hello() { N.helloAt = now(); const r = await post("hello"); if (r.ok) N.named = true; return r.ok ? { mine: r.mine || [], gone: r.gone || [] } : null; }
+/** Does the relay we talk to have this lot? (No relay: every lot is there.) */
+export const knows = lot => !N.on || !N.cfg || (Array.isArray(N.cfg.lots) ? N.cfg.lots.includes(lot) : !LOTS[lot].late);
 export const due = near => now() - N.listAt > (near ? 20 : 60), wake = () => !N.on && now() - N.probeAt > 600, greet = () => now() - N.helloAt > 3000;
 /** One row came back from a write: everybody's list has it at once here. */
 export const put = row => { if (row && row.id) N.rows.set(row.id, row); };

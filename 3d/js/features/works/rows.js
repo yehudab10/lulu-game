@@ -11,7 +11,7 @@ import { LOTS, isLot, openLots, buildMins } from "./lots.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
 import { canBuild, nameOf as signOf } from "./building.js";
-import { N } from "./net.js";
+import { N, knows } from "./net.js";
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 export const T = { off: 0 };          // (tests move the building clock)
@@ -67,7 +67,7 @@ export function places(town) {
     return { at, tour };
 }
 /** The lots that stand open. With the relay off there is one, as ever (nobody else could take it). */
-export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l)); return N.on ? L : L.filter((l, i) => LOTS[l].spot || P.at.has(l) || !i); };
+export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l), knows); return N.on ? L : L.filter((l, i) => LOTS[l].spot || P.at.has(l) || !i); };
 /** The relay's row on a lot (whoever's), or null. */
 export const rowOn = lot => { if (N.on) for (const r of N.rows.values()) if (r.i && r.i[2] === lot) return r; return null; };
 export const forget = key => { delete recs()[key]; saveNow(); };
