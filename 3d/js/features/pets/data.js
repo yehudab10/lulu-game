@@ -45,6 +45,11 @@ export const SPECIES = {
     goldfish: { id: "goldfish", name: "Goldfish", comes: "home",     home: "bowl",  tricks: false, car: "",         looks: ["gold"] },
     turtle:   { id: "turtle",   name: "Turtle",   comes: "home",     home: "tank",  tricks: false, car: "",         looks: ["box"] },
 };
+/** THE FARM'S ANIMALS THAT CAN COME ALONG (roadmap 89, features/animals): never in the store, never in `SPECIES_ORDER`: a GUEST in
+ *  the one pet slot (index.js › setGuest). "rope": walks beside her on a rope, stands instead of sitting, has a mind of its own. */
+Object.assign(SPECIES, {
+    goat:    { id: "goat",    name: "Goat",  comes: "rope", home: "farm", tricks: false, car: "seat", looks: ["white", "brown", "patch"] },
+});
 export const SPECIES_ORDER = ["dog", "cat", "parrot", "rabbit", "hamster", "goldfish", "turtle"];
 
 /** LOOKS: `<species>.<look>` → what the shop card says + the adoption fee. The shape itself is shapes.js › same key. */
@@ -71,6 +76,11 @@ export const NAMES = {
     goldfish: ["Gefilte", "Herring", "Lox", "Carp Diem", "Shabbos Fish", "Sushi (no)"],
     turtle:   ["Shlepper", "Zman", "Reb Slow", "Matzah", "Pekel", "Yavash"],
 };
+
+// (a guest's names: the farm's own, in farm/herd-data.js + the goats of her pen. Index = the wire: only ever ADD at the end)
+Object.assign(NAMES, { goat: ["Kneidel", "Latke", "Tzimmes", "Shmendrik", "Bissel", "Nudnik", "Kvetch"] });
+/** The wire's species letters: the store's seven, then the guests (only ever ADD at the end). */
+export const WIRE_ORDER = SPECIES_ORDER.concat(["goat"]);
 
 /** THINGS TO BUY (the pet store sells these; `ctx.pets.buy(id)` pays, `ctx.pets.give(id)` hands one over free).
  *  kind "food": a bag = `uses` feedings, each +`mood`. kind "toy": owned for good, opens a way to play.
@@ -136,7 +146,7 @@ export const LINES = {
     wait: ["{name} waits here."],
 };
 /** Sounds per species (audio.js sfxFoley families; "" = silent). */
-export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "" };
+export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "", goat: "" };
 
 /** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: the bed + the bowl just inside the front door (the first thing she
  *  sees coming home) and the console with the little ones beside them, on the right — the side Ima's bubble doesn't use. A house without a
@@ -175,5 +185,6 @@ ITEM_ORDER.push("bedPlush", "bedRoyal");
  *  her pets are cartoon-sized too, so they read at the walking camera: a dog to about mid-thigh, a cat / a rabbit to her
  *  knee. Used wherever a pet stands in the world (with her, at home, other players' pets): `ctx.pets.sizeOf(species, look)`.
  *  The pet store's pens / podium should ask the same number. The stay-home little ones are sized by their cage / bowl / tank. */
-export const SIZE = { "dog.fluffy": 1.6, "dog.goofy": 1.08, "dog.sausage": 1.6, cat: 1.55, rabbit: 2.1, parrot: 1.25, hamster: 1, goldfish: 1, turtle: 1 };
+export const SIZE = { "dog.fluffy": 1.6, "dog.goofy": 1.08, "dog.sausage": 1.6, cat: 1.55, rabbit: 2.1, parrot: 1.25, hamster: 1, goldfish: 1, turtle: 1,
+    goat: 1.28, "goat.patch": 0.92 };
 export const BALL_R = 0.17;        // m: the fetch ball (reads at 10 m)

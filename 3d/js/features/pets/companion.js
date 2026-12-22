@@ -11,16 +11,20 @@ import { makeAnimal } from "./rig.js";
 import { SPECIES, SIZE } from "./data.js";
 import { Leash } from "./leash.js";
 
-export const STATE = { follow: "w", sit: "s", lie: "l", car: "c", perch: "p", wait: "d" };      // (the wire letters)
+export const STATE = { follow: "w", sit: "s", lie: "l", car: "c", perch: "p", wait: "d", hood: "h", roof: "r" };      // (h / r: up on a car, HIGH below)
+export const HIGH = { h: 0.95, r: 1.5 };      // (the wire letters)
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI * 3) % TAU) - Math.PI;
 const STYLE = {
     // (the camera walks BEHIND her: a pet is always a good step to the SIDE, never behind her legs)
     heel: { ahead: 2.0, side: 0.95, near: 1.3, sitAfter: 1.1, vmax: 7.5, lag: 0, far: 26 },
     aloof: { ahead: 1.2, side: 0.85, near: 1.45, sitAfter: 0.5, vmax: 6.5, lag: 1.8, far: 12 },
     hop: { ahead: 1.2, side: 0.8, near: 1.2, sitAfter: 1.4, vmax: 5, lag: 0, far: 22 },
+    rope: { ahead: 1.1, side: 1.05, near: 1.35, sitAfter: 1e9, vmax: 7, lag: 0, far: 26 },      // (a farm animal on a rope: it stands about, it doesn't sit for her)
     shoulder: { ahead: 0, side: 0, near: 0, sitAfter: 0, vmax: 0, lag: 0, far: 1e9 },
 };
 const _v = new THREE.Vector3();
+let ROPE = null;
+const ropeMat = () => ROPE || (ROPE = new THREE.MeshLambertMaterial({ color: 0xB98A4E, emissive: 0xB98A4E, emissiveIntensity: 0.15 }));
 
 export class Companion {
     /** pet: { sp | species, look, wear } · opts: { wearDefs(wear) → rig wear, tier, remote: true } */
@@ -120,7 +124,8 @@ export class Companion {
         if (!this.placed || Math.hypot(tx - this.x, tz - this.z) > 12) this.place(tx, tz, th);
         if (this.shoulder || letter === STATE.car || letter === STATE.perch) { A.set(letter === STATE.car ? "ride" : this.shoulder ? "perch" : "idle"); A.update(dt); return; }
         if (this.busy) { this.busyT -= dt; if (this.busyT <= 0) this.busy = null; A.update(dt); this.sync(); return; }
-        const d = this.goto(tx, tz, 8, dt, 0.1);
+        const d = this.goto(tx, tz, 8, dt, 0.1), up = HIGH[letter] || 0;
+        this.y += (up - this.y) * Math.min(1, dt * 7);
         if (this.v > 0.15) A.move(this.v);
         else { this.h += wrap(th - this.h) * Math.min(1, dt * 5); A.set(letter === STATE.sit || letter === STATE.wait ? "sit" : letter === STATE.lie ? "lie" : "idle"); A.wag(letter === STATE.sit && !this.K.lag ? 0.4 : 0); }
         A.update(dt); this.sync();
@@ -130,12 +135,13 @@ export class Companion {
         this.animal.update(dt); this.sync();
     }
     /** The wire letter for what it is doing now. */
-    get letter() { return this.shoulder ? STATE.perch : this.state === "wait" ? STATE.wait : this.state === "sit" ? (this.animal.clip === "lie" ? STATE.lie : STATE.sit) : STATE.follow; }
+    get letter() { return this.shoulder ? STATE.perch : this.up ? this.up : this.state === "wait" ? STATE.wait : this.state === "sit" ? (this.animal.clip === "lie" ? STATE.lie : STATE.sit) : STATE.follow; }
     dress(wear) { this.animal.dress(wear); }
     /** A dog's leash to whoever walks it (leash.js), every frame it could be on one; person null = off. */
     walkOn(person, on, dt) {
-        if (this.sp !== "dog") return;
-        if (!this.leash) { if (!on || !person) return; this.leash = new Leash(); }
+        const rope = this.style === "rope";
+        if (this.sp !== "dog" && !rope) return;
+        if (!this.leash) { if (!on || !person) return; this.leash = new Leash(); if (rope) this.leash.mesh.material = ropeMat(); }
         this.leash.update(person, this, on, dt);
     }
     dispose() { if (this.leash) { this.leash.dispose(); this.leash = null; } this.animal.dispose(); }
