@@ -52,6 +52,7 @@ export const L = {
     // ── the street ──
     street: ["Is that a GOAT?", "Lady. Your dog has horns.", "That's a goat. I'm not saying anything. I'm saying: that's a goat.", "By my zaidy we had one. She also looked at me like that.", "It's eating. What's it eating? Is that MINE?", "Does it do lawns?",
         "Alternate side parking and now THIS.", "I moved here from the country to get away from this.", "Nice goat. He's married?"],
+    law: { banned: ["Goats are BANNED now. …He's eating the sign that says so.", "That's an illegal goat. I saw nothing. I saw horns, and nothing."], mow: ["Look, it's the Lawn Department.", "Is he with the city? He looks like he's with the city."] },
     back: ["Whoa whoa whoa. Nice goat.", "I'll go around. I'll go around.", "It LOOKED at me.", "My hat. He's looking at my hat."],
     kid: ["A GOAT! MA! A GOAT!", "Can I ride him? Can I? Can I?", "He ate my worksheet! THANK YOU!", "What's his NAME?"],
     // ── the ones who hold the rope ──
@@ -63,7 +64,7 @@ export const L = {
 /** Nothing holy is a gag, and a school day is a school day: here it stays outside, somebody holds it. (a prefix counts) */
 export const HOLD = ["shul", "yeshiva", "school", "semMain", "semDorm", "purposeSimcha", "kollege"];
 /** …and here nobody brings an animal at all (a cell, a plane, a stage show): as before. */
-export const NEVER = ["fedprison", "power", "tka", "benGurion", "hotelPlane", "coneyQ", "manhattanQ"];
+export const NEVER = ["fedprison", "power", "tka", "benGurion", "hotelPlane", "coneyQ", "manhattanQ", "petShow"];
 /** Which kind of place a room is (the first prefix that fits), and who speaks there (the first of `who` who's in, else the nearest). */
 export const KIND = [
     ["court", ["courthouse", "roadsideCourt"], ["bailiff", "clerk", "judge"]],

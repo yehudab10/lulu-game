@@ -42,7 +42,7 @@ export const PIC = {
     park: "tree", playground: "ball", parkinglot: "parking", statue: "user", tower: "bank", bridge: "road", picklemuseum: "pickle", seltzer: "drop", benches: "sit", clock: "clock", pigeonhotel: "duck", slide: "down",
     coaster: "rocket", spinner: "swirl", slowride: "snail", wheel: "steer",
     parade: "flag", cookoff: "pot", onesong: "music", picklefest: "pickle", nap: "sleepy", fireworks: "sparkle", feast: "platter",
-    sweeping: "broom", nightwatch: "bulb", shuttle: "bus", potholes: "road", soup: "pot",
+    sweeping: "broom", nightwatch: "bulb", shuttle: "bus", potholes: "road", soup: "pot", roosters: "bell", goatmow: "tree", petting: "heart", petshow: "trophy",
     pushcart: "cart", kugelhut: "pot", karaoke: "music", towyard: "car", phonebooth: "contacts", bench: "sit", watertower: "drop", art: "palette",
     r_rents: "key", r_star: "star", r_jersey: "pickle", r_soup: "fish", r_ufo: "rocket", r_free: "pot",
 };

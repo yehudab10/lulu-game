@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "pet-show", date: "2026-12-22", kind: "small", emoji: "🏆", title: "The Grand Pet Show",
+        text: "In the back of the pet store: three silly rounds, three judges, one rosette. Kugel is not a bribe. Kugel is a snack for a judge." },
+    { id: "city-animals", date: "2026-12-22", kind: "small", emoji: "🦝", title: "Nudelman knows your garbage",
+        text: "Midwood has a raccoon with opinions, a pigeon who walks to work, a cat who'll think about it, and a dog who waits for the Q." },
     { id: "forty-feet-wide", date: "2026-12-22", kind: "small", emoji: "🎥", title: "Your face, forty feet wide",
         text: "There's a yellow star on the ground in Times Square-ish. Stand on it and look up. Bring a friend. Hi, Ima!" },
     { id: "costume-corner", date: "2026-12-22", kind: "small", emoji: "🥯", title: "A bagel wants a picture",

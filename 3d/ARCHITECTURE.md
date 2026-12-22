@@ -5803,6 +5803,12 @@ never a real company's mark, building shape or product.
   side if that was no better.
 - **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
+- **The city's own** (`locals.js`): `outHere(town, hour, rest)` says who, `spots()` where (from the posters' walls, `kerbAt`, the laundromat's door, the rail station, a
+  front door), `STEP[kind]` what one does this frame; bodies are pets' `Companion`s built within 85 m. A new one = a row in `LOCALS`, a spot, a step, a talk. They
+  are kit species outside `SPECIES_ORDER` and `WIRE_ORDER`. `LC.racket` { what, t, x, z } = a noise outside: entering a house near it calls `homes.distract` once.
+- **The pet show** (`show.js`): the store's `rt.opts.exit` is swapped for one that opens the next room (state `petShowStep` between them). Its animals are its own
+  (`beast`), her real one waits outside (`NEVER`). `lens(rt, shot)` holds the engine's fixed camera (`camTo` + `cam.fixed`), `camBack` frees it. A round = a
+  `runMode` that resolves to 0…1; `mode.dbg` is what a test plays with (getters on the mode itself are lost: the engine copies it).
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.
 
