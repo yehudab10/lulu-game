@@ -4,7 +4,7 @@ const { startRelay } = require("../lib/party3d.js"), tsq = require("../lib/tsq.j
 const PORT = 33500 + (process.pid % 20000), URL = `ws://127.0.0.1:${PORT}`, HTTP = `http://127.0.0.1:${PORT}`;
 module.exports = Object.assign({ name: "adspendmp", query: q0.Q + `,adspend,playershops,phone&mpurl=${encodeURIComponent(URL)}` }, q0.save("low"), { async run(t) {
   const g = t.game, q = tsq(t), sleep = ms => new Promise(r => setTimeout(r, ms)), api = async (p, b) => { await sleep(60); const r = await fetch(HTTP + p, b ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) } : {}); return { st: r.status, j: await r.json().catch(() => null) }; };
-  process.env.ACCT_FAST = "1"; delete process.env.ADS_ON; let relay = await startRelay(PORT);
+  process.env.ACCT_FAST = "1"; process.env.ADS_ON = "0"; let relay = await startRelay(PORT);
   const wall = () => g(`(() => { const D = ctx.adspend.debug, T = D.now(); return [...new Set(D.R.place(D.R.turnsAt(T), D.R.upNow(D.bookings(), T)).flat().filter(x => x && x.startsWith("ad:")))]; })()`), account = async who => { await t.until(`(__lulu3d.ctx.accounts.hello(true), !!__lulu3d.ctx.accounts.on)`, who, 30000); return (await g(`ctx.accounts.setName("${IPO.nm("zz_Ad")}")`) || {}).ok; };
   try {
     t.check("she has a username", await account("her account")); if (!await q.there()) return;

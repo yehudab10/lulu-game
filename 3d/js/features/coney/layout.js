@@ -9,7 +9,7 @@
 //             z  0          Surf Ave (an avenue: shops on its city side, + on its sea side west of Stillwell)
 //             z  14 … 74    THE MIDWAY: every plot stands here
 //             z  78 … 96    the boardwalk (she arrives down Stillwell Ave, x 0, and walks out onto it)
-//             z  96 … 150   the sand     · z 150 → the sea · the pier: x −66 … −54, out to z 214
+//             z  96 … 150   the sand (four lots on it, z 105 … 141)     · z 150 → the sea · the pier: x −66 … −54, out to z 214
 //
 // A PLOT = { id, name, x, z (its centre), h (the way its FRONT faces), w (across the front), d (front to back), high (the
 // most it may stand up, m) }. An attraction builds in the plot's OWN frame: origin = the plot's centre on the ground,
@@ -39,9 +39,16 @@ export const PLOTS = [
     { id: "extra", name: "what she builds (features/works)", x: -96, z: 54, h: 0, w: 32, d: 36, high: 30 },
     { id: "extra2", name: "Mr. Fink's other lot (features/works; nothing there until it opens)", x: -166, z: 54, h: 0, w: 32, d: 36, high: 30 },
     { id: "extra3", name: "Mr. Fink's third lot (features/works)", x: -204, z: 54, h: 0, w: 32, d: 36, high: 30 },
+    // (on the sand, between the steps: their fronts face the boardwalk. The beach's own things keep out of them: onSandLot)
+    { id: "sand1", name: "the sand by the pier (features/works)", x: -92, z: 123, h: Math.PI, w: 32, d: 36, high: 30, sand: true },
+    { id: "sand2", name: "the sand across from the wheel (features/works)", x: 37, z: 123, h: Math.PI, w: 32, d: 36, high: 30, sand: true },
+    { id: "sand3", name: "the sand across from the coaster (features/works)", x: 110, z: 123, h: Math.PI, w: 32, d: 36, high: 30, sand: true },
+    { id: "sand4", name: "the far end of the sand (features/works)", x: 190, z: 123, h: Math.PI, w: 32, d: 36, high: 30, sand: true },
     // ── ci/coney's own ──
     { id: "hotdogs", name: "the hot dog stand", x: 21, z: 67, h: 0, w: 16, d: 14, high: 9, own: true },
 ];
+/** Is (x, z) on one of the lots on the sand (pad: metres round it)? */
+export const onSandLot = (x, z, pad = 1) => PLOTS.some(p => p.sand && Math.abs(x - p.x) < p.w / 2 + pad && Math.abs(z - p.z) < p.d / 2 + pad);
 export const plotOf = id => PLOTS.find(p => p.id === id) || null;
 
 /** Places by name (local): where she meets a friend, where the pins point, where `ctx.coney.go(name)` puts her down. */

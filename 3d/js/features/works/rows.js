@@ -11,7 +11,7 @@ import { LOTS, isLot, openLots, buildMins } from "./lots.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
 import { canBuild, nameOf as signOf } from "./building.js";
-import { N } from "./net.js";
+import { N, knows } from "./net.js";
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 export const T = { off: 0 };          // (tests move the building clock)
@@ -33,7 +33,7 @@ export const thingOf = idea => { const i = idea && idea.do ? I.clean(idea) : nul
 export const isShop = o => o.kind === "ride" || (!!o.i && I.isBusiness(o.i));
 const WHATS = { coaster: "coaster", twister: "coaster", drop: "coaster", slow: "slowride", float: "slowride", wheel: "wheel" };
 /** A ride picked from Mr. Fink's plans → the sentence it is ("I'm going to BUILD a ride that spins on the empty lot with my own money"). */
-export const ideaOf = (r, lot, permit) => I.clean({ do: "build", what: WHATS[r.move] || "spinner", where: lot, how: "own", seed: r.seed || 65536, opts: Object.assign({ move: r.move, theme: r.theme, size: r.size, speed: r.speed, safety: r.safety }, permit ? { permit } : {}) });
+export const ideaOf = (r, lot, permit, how) => I.clean({ do: "build", what: WHATS[r.move] || "spinner", where: lot, how: how || "own", seed: r.seed || 65536, opts: Object.assign({ move: r.move, theme: r.theme, size: r.size, speed: r.speed, safety: r.safety }, permit ? { permit } : {}) });
 
 /** A thing's name (the one on its sign, or what it is) and the numbers books.js counts with. */
 function dress(o) { const p = o.i.opts || {}; o.name = signOf(o.i) || I.WHAT[o.i.what].card.toUpperCase(); o.r = { move: "", theme: o.i.what, size: [0, 1, 2].includes(p.size) ? p.size : 1, speed: 1, safety: 2, seed: o.i.seed % 65536 }; return o; }
@@ -67,7 +67,7 @@ export function places(town) {
     return { at, tour };
 }
 /** The lots that stand open. With the relay off there is one, as ever (nobody else could take it). */
-export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l)); return N.on ? L : L.filter((l, i) => LOTS[l].spot || P.at.has(l) || !i); };
+export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l), knows); return N.on ? L : L.filter((l, i) => LOTS[l].spot || P.at.has(l) || !i); };
 /** The relay's row on a lot (whoever's), or null. */
 export const rowOn = lot => { if (N.on) for (const r of N.rows.values()) if (r.i && r.i[2] === lot) return r; return null; };
 export const forget = key => { delete recs()[key]; saveNow(); };

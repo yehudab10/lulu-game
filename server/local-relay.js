@@ -437,13 +437,13 @@ function handleNotes(req, res, pathname) {
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
 // --- 📺 players' ads in Times Square-ish (ads.mjs, ci/adspend) ---------------------------------------------------------
-// Dev / test only: ADS_ON=1 turns the switch on here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
+// Dev / test only: ADS_ON=1 / 0 sets the switch here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
 let adsP = null;
 function adsReg() {
   if (!adsP) adsP = acctReg().then((A) => Promise.all([import("./ads.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:");
     if (!q || !A) return null;
-    return m.createAds(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => process.env.ADS_ON === "1" || !!w.WORLD.ads,
+    return m.createAds(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => (process.env.ADS_ON != null ? process.env.ADS_ON === "1" : !!w.WORLD.ads),
       config: process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0 } : {} });
   }));
   return adsP;
@@ -465,7 +465,7 @@ function ideasReg() {
   if (!ideasP) ideasP = acctReg().then((A) => Promise.all([import("./ideas.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:"); if (!q || !A) return null;
     return ideasNow = m.createIdeas(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), mayorOf: (town) => (civicNow ? civicNow.mayorOf(town) : ""),
-      on: () => (process.env.IDEAS != null ? process.env.IDEAS === "1" : !!w.WORLD.ideas), config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, startGapMs: 0 } : {}, JSON.parse(process.env.IDEAS_CFG || "{}")) });
+      on: () => (process.env.IDEAS != null ? process.env.IDEAS === "1" : !!w.WORLD.ideas), mates: () => (process.env.IDEA_MATES != null ? process.env.IDEA_MATES === "1" : !!w.WORLD.ideaMates), config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, startGapMs: 0 } : {}, JSON.parse(process.env.IDEAS_CFG || "{}")) });
   }));
   return ideasP;
 }

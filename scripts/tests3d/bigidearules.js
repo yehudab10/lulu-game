@@ -185,5 +185,45 @@ module.exports = {
     // signing for a mayor she isn't: harder, not hopeless
     const fo = (h, w) => { let s = 0; for (let q = 1; q <= 14; q++) { const j = mk("freeze", "rents", "midwood", h); j.seed = q * 7919; s += I.oddsFought(j, w, 16); } return s / 14; }, forged = fo("order", {}), real = fo("order", { mayor: "midwood" });
     t.check(`a nobody signs for the mayor and fights for it: ${Math.round(forged * 100)} % (the mayor herself ${Math.round(real * 100)} %)`, forged > 0.4 && forged < 0.8 && real > forged);
+
+    // ── building against somebody's idea ──
+    let rv = 0, rvBad = [], none = 0; const weird = new Set();
+    for (const i of I.every()) if (i.how === "own") for (const by of ["player", "landlords", "kids"]) {
+      const r = Object.assign(I.start(i, {}, 0, "o1abcdef"), { by }), L = I.rivals(r, {}, { can: x => x.do === "build" }); if (!L.length) { if (I.WHAT[i.what].kind !== "rumour") none++; continue; }
+      for (const x of L) { rv++; const q = I.start(x, {}, 0, "i1abcdef"), s = I.sentence(x, {}), P = I.price(x, {}), f = q.fights[0];
+        if (I.check(x) || x.opts.vs !== "o1abcdef" || I.INTERESTS[x.opts.vb].spare || !f || f.who !== x.opts.vb || q.fights.filter(y => y.who === f.who).length !== 1 || P.hers <= 0 || I.WHERE[x.where].town !== I.WHERE[i.where].town || (x.do === i.do && x.what === i.what) || JSON.stringify(I.clean(JSON.parse(JSON.stringify(x)))) !== JSON.stringify(x)) rvBad.push(s); if (!/ and just to annoy [A-Z]/.test(s)) weird.add(s); }
+    }
+    t.check(`something can go up against every idea (${rv}): a real sentence in the same town, at a price, and whoever loves theirs fights back; never a child`, rv > 2000 && !none && !rvBad.length && !weird.size, [none, ...rvBad.slice(0, 2), ...[...weird].slice(0, 2)].join(" / "));
+    t.check("a made-up opponent is dropped (a child, nobody, a strange id)", [["kids", "o1abcdef"], ["nobody", "o1abcdef"], ["landlords", "x'; DROP"], ["__proto__", "o1abcdef"]].every(([vb, vs]) => { const c = I.clean({ do: "put", what: "garden", where: "mw_j", how: "own", seed: 3, opts: { vs, vb } }); return c && !c.opts.vs && !c.opts.vb; }));
+    const riv = n => Array.from({ length: n }, (_, k) => ({ st: "stands", idea: mk("put", ["garden", "stand", "quiet"][k % 3], "mw_j", "own") })); let slope = true; for (let n = 1; n < 12; n++) { const a = I.duel(riv(n)) - I.duel(riv(n - 1)); if (a <= 0 || (n > 1 && a > I.duel(riv(n - 1)))) slope = false; }
+    t.check("more against it always takes a little more, never less", slope && I.duel([]) === 0);
+
+    // ── no permit ──
+    let pOk = 0, pN = 0, legal = 0, taken = 0, nights = 0, badP = 0; const permitted = { none: 0, bent: 0 };
+    for (let k = 0; k < 600; k++) {
+      const kind = k % 2 ? "none" : "bent", i = I.clean({ do: "build", what: ["coaster", "spinner", "park", "pickleshop"][k % 4], where: "coney:extra", how: "own", seed: k + 1, opts: { permit: kind } }), row = { id: "p" + k, i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: [0, k % 6, k % 4, 0, 0], b: 0, a: [], c: [] }, W = I.worldFor(row);
+      let run = I.start(i, W, 0, row.id), seen = false;
+      for (let b = 1; b < 40 && run.st === "on"; b++) { run = I.rowBeat(run, { a: [], c: [] }, W, b).run; row.b = b; const P = I.paperOf(run); if (P) { seen = true; const id = ["late", "night", "talk", "pay"][(k >> 2) % 4], A = I.acts(run, P.who, W).find(a => a.id === id); if (A) { run = I.act(run, P.who, id, W).run; row.a.push([b, P.who, id, 0]); if (id === "night" && I.paperOf(run) && I.paperOf(run).night) nights++; if (id === "late") { legal++; if (run.idea.opts.permit || I.paperOf(run) || A.cost < 60) badP++; } } } }
+      if (seen) permitted[kind]++; if (run.seized) { taken++; if (run.st !== "fell") badP++; } pN++;
+      const far = I.replay(JSON.parse(JSON.stringify(row))); if (far.st === run.st && far.up === run.up && far.seized === run.seized && JSON.stringify([far.idea, I.paperOf(far)]) === JSON.stringify([run.idea, I.paperOf(run)])) pOk++;
+    }
+    t.check(`no permit: the red paper always comes, a cousin's permit gets by sometimes; bought late it's legal; the town keeps a few (${JSON.stringify(permitted)}, ${legal} bought, ${nights} nights, ${taken} taken)`, permitted.none === 300 && permitted.bent > 120 && permitted.bent < 290 && legal > 50 && nights > 20 && taken > 5 && !badP);
+    t.check(`another screen has the same paper on the same fence at the same time (${pOk}/${pN})`, pOk === pN);
+    const pr = o => I.price(mk("build", "coaster", "coney:extra", "own", o), {}).hers; t.check("cheaper without, dearer when it's bought late", pr({ permit: "none" }) < pr({}) && pr({ permit: "none" }) * (1 + I.TUNE.noPermit.late) > pr({}));
+    t.check("nothing is halfway about a permit (it costs what it costs)", [1, 2, 3, 4, 5, 6].every(s => { const r = I.step(I.start(mk("build", "coaster", "coney:extra", "own", { permit: "none" }), {}, 0, "h" + s), {}, 1).run; return r.fights.every(f => I.change(r.idea, f.who, {}).every(x => x.opts.permit === "none" || !I.needsWorks(x))); }));
+
+    // ── two behind one idea ──
+    let mOk = 0, wonA = 0, wonB = 0, mBad = 0; const M = 400;
+    for (let k = 0; k < M; k++) {
+      const i = I.surprise("mate" + k), row = { id: "m" + k, i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: [0, k % 6, k % 4, 0, 0], b: 0, a: [], c: [], p: [], j: 1, m: "Perl" }, W = I.worldFor(row), end = r => r.st === "stands" || r.st === "done";
+      let one = I.start(i, W, 0, row.id), two = one; for (let b = 1; b < 30 && one.st === "on"; b++) one = I.rowBeat(one, { a: [], c: [] }, W, b).run;
+      for (let b = 1; b < 30 && two.st === "on"; b++) { two = I.rowBeat(two, row, W, b).run; row.b = b; const f = two.st === "on" && two.fights.find(x => x.on && x.left > 1 && !I.INTERESTS[x.who].spare); if (f && k % 3) row.p.push([b + 1, f.who, "talk", 0]); }
+      if (end(one)) wonA++; if (end(two)) wonB++; if (end(one) && !end(two)) mBad++;
+      const far = I.replay(JSON.parse(JSON.stringify(row))); if (far.st === two.st && far.up === two.up) mOk++;
+    }
+    t.check(`a partner helps and never hurts: ${wonA} of ${M} alone, ${wonB} with her; the same on every screen (${mOk})`, wonB > wonA && mBad === 0 && mOk === M);
+    const mr = I.cleanRow({ id: "x", i: ["freeze", "rents", "midwood", "own", 5, {}], w: [0, 0, 0, 3, 0], b: 5, a: [], c: [], p: [[1, "kids", "lean"], [1, "tenants", "change"], [2, "tenants", "talk"], [9, "tenants", "talk"]], m: "y".repeat(99), j: -4 });
+    t.check("…what a partner may say is checked in a row from anywhere: no child leaned on, not the sentence, not the future", mr.p.length === 1 && mr.p[0][2] === "talk" && mr.m.length === 24 && mr.j === 0, JSON.stringify(mr));
+    let sh = 0; for (const i of I.every()) if (i.how === "own" && I.isBusiness(i)) { const s = I.shareOf(i, {}); if (s < I.TUNE.mate.least || s > Math.max(40, I.price(i, {}).hers * 0.26) || I.tillOf(s, 0) * 200 > s) sh++; } t.check("her part costs real coins and comes back no faster than anybody's", sh === 0, String(sh));
   },
 };

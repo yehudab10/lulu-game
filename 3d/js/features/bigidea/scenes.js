@@ -38,6 +38,10 @@ const ANY = ["man", "woman", "woman", "man", "kid"];
 
 /** The scene at board number k of this idea (0 = the main one: the others get a smaller crowd). thin: fewer people (a slow phone). */
 export function scene(run, world, k = 0, thin = 1) {
+    const S = scene_(run, world, k, thin); if (I.WHAT[run.idea.what].kind === "camp" && N.phase(run) !== "gone" && N.phase(run)) S.props = S.props.concat(run.idea.what);      // (what she put up stands there, whoever else does)
+    return S;
+}
+function scene_(run, world, k, thin) {
     const i = run.idea, seed = run.id + ":" + k, S = { people: [], loop: null, props: [], signs: N.topicOf(i).signs, fight: null, day: "" };
     const add = o => S.people.push(Object.assign({ look: ANY[Math.floor(R(seed, "l", S.people.length) * ANY.length)], u: 0, d: 1.6, face: "board", pose: "", chat: false, sit: false, side: 0 }, o));
     const cut = n => Math.max(1, Math.round(n * thin));
