@@ -15,6 +15,7 @@ import { HALL as G, FARE as F, FSAY as T, FLABEL as LB, LOOKS, AGENTS, OFFICER }
 import { S, holy, heat, warm, officer, ticket, coins } from "./fare.js";
 import { h01, part } from "./car.js";
 import { DRESS } from "./dress.js";
+import { MSAY } from "./moments-data.js";
 import { hourNow } from "../../core/daytime.js";
 
 const COPKEY = "npcMan";
@@ -224,9 +225,15 @@ export async function evade(rt, how, i = 0) {
     if (s.cop || (s.agent && d.cop)) return caught(rt);
     warm(d.v.line, s.agent || s.camera ? 1.6 : 1);
     emit("subway:fare", { stop: d.v.stop, how, seen: s.agent ? "agent" : s.camera ? "camera" : "" });
+    if (s.agent || s.camera) known4it();
     if (s.agent) { d.shouted = true; rt.bubble(pick(T.shout), d.agent.q.p.obj, 3.2); tone(880, 0.25, "square", 0.06); try { if (ctx.react && ctx.react.did) ctx.react.did("fareHop", { sneaky: 1 }, [], "street"); } catch (e) { /* no react */ } }
     else { rt.bubble(s.camera ? T.camera : pick(how === "hop" ? T.hopped : how === "gate" ? T.gate : T.slipped), o, 2.6); const g = (d.regs || []).find(r => r.q.p.obj.visible); if (g && known > 0.5) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(T.regular), g.q.p.obj, 2.4); } }); }
     return true;
+}
+/** Somebody everybody knows, seen going over a turnstile: it's in the paper (once every few days: the paper has other news). */
+function known4it() {
+    const P = ctx.power, now = Date.now(); if (!P || !P.on || !(P.rung >= 3) || now - (S.press || 0) < 3 * 864e5) return; S.press = now; saveSoon();
+    try { P.scandal({ size: 1, src: "subway", head: MSAY.hopHead }); } catch (e) { console.warn("[subway] the paper", e); }
 }
 /** While she's at it: whoever has her in their look now has seen it. */
 function look(rt) { const d = rt.data, P = rt.lulu.obj.position; if (!d.seen || DBG.blind) return; for (const w of d.watch) if (sees(d, w, P.x, P.z)) d.seen[w.cop ? "cop" : w.camera ? "camera" : "agent"] = true; }
@@ -267,10 +274,12 @@ async function booth(rt) {
     const owe = S.owes * F.price, opts = ["Which train?"], act = ["train"];
     if (owe > 0 && coins() >= owe) { opts.push(`Pay what I owe · ${owe}`); act.push("owe"); }
     if (!d.in && coins() < F.price) { opts.push("I've got no coins"); act.push("broke"); }
+    if (S.bag && S.bag.rides >= 0) { opts.push(MSAY.handIn); act.push("bag"); }
     opts.push("Never mind");
     const i = opts.length > 2 ? await rt.choose(a.who, heat(d.v.line) > 2 ? pick(T.again) : (AGENTS[d.v.stop] || {}).hello || "Yes, mamaleh. What is it?", opts, who) : 0;
     if (rt.disposed) return;
     if (act[i] === "owe" && rt.pay(owe)) { S.owes = 0; saveSoon(); return rt.say(a.who, T.paidBack, who); }
+    if (act[i] === "bag") { emit("subway:bag", { id: S.bag.id, how: "handed" }); S.bag = null; saveSoon(); try { if (ctx.react && ctx.react.did) ctx.react.did("subwayBag", { kind: 1 }, [], "street"); if (ctx.earn && ctx.earn.first) ctx.earn.first("subwayBag", "Your first bag for the lost and found"); } catch (e) { /* */ } return rt.say(a.who, pick(MSAY.handed), who); }
     if (act[i] === "broke") return broke(rt);
     if (act[i] === "train") return rt.say(a.who, d.v.next ? d.v.next() : T.noTrain, who);
 }

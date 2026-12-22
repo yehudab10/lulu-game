@@ -24,7 +24,7 @@ import { HERE } from "./station.js";
 import { UP } from "./platform.js";
 import { shell, crowd, cards, lens, hold } from "./car.js";
 import { liveWindow } from "./window.js";
-import { stage } from "./acts.js";
+import { stage, rideStarts } from "./acts.js";
 import { NEXTCAR } from "./acts-data.js";
 
 export { S3 };
@@ -50,6 +50,7 @@ function begin(from, q) {
     const N = RIDING.now = { tr, i: q.i, from, first: from, car: 0, to: q.to || ahead[0], ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
     ST().ST.riding = { from: from.i, to: N.to.i, tr, ahead };
     emit("useit:train", { from: from.name, to: N.to.name });
+    rideStarts();
     if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
     return N;
 }
@@ -283,6 +284,7 @@ on("boot", () => {
     if (b) paintButton(b, S3.outside);
     for (const l of LINES) on(l.L.event, e => {
         if (!e || e.phase !== "on" || !enabled()) return;
+        rideStarts();
         if (RIDING.now) done(); else if (!STEP.paid) payOnTheRun(l.Q.from === "home" ? l.L.ride.stop : l.L.id);
         STEP.paid = false;
     });

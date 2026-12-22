@@ -19,6 +19,7 @@ import { h01, part } from "./car.js";
 import { holy } from "./fare.js";
 import { doorway, light } from "./platform.js";
 import { tiles, column, paintBoard } from "./station.js";
+import { things } from "./things.js";
 import { mosaic, poster, adsNow, floorOf, neon, flags, ticker, gull, isNight } from "./dress.js";
 
 /** This visit: { stop, id, dir, sign, at(t, o), on(), down() } — far.js fills it. */
@@ -46,7 +47,7 @@ function train(rt) {
 function build(rt) {
     rt.root.visible = false;
     const d = rt.data, v = rt.opts.visit, look = LOOKS[v.stop], B = kit(rt), under = !!look.under, H = under ? 3.5 : 4.4, LEN = L1 - L0, MID = (L0 + L1) / 2, free = holy();
-    ROOM.v = v; ROOM.rt = rt; Object.assign(d, { v, look, under, t: 0, k: 0, here: false, sat: false, ticks: [], board: null });
+    ROOM.v = v; ROOM.rt = rt; const old = v.fromOld; Object.assign(d, { v, look, under, t: 0, k: 0, here: false, sat: false, ticks: [], board: null });
     // the platform, its edge, the bed, two pairs of rails
     B.box(X1 - X0, 0.75, LEN, look.floor, (X0 + X1) / 2, -0.38, MID); B.box(0.4, 0.014, LEN, "#F2C230", X0 + 0.22, 0.012, MID);
     B.box(8, 0.1, LEN + 40, under ? "#2B2925" : "#8C8271", -3, BED - 0.06, MID);
@@ -66,6 +67,7 @@ function build(rt) {
     for (const [z, ry] of [[-7.6, 0], [-7.64, Math.PI], [12.4, 0], [12.36, Math.PI]]) B.sign([v.stop, "→ " + v.sign], 2.75, 2.75, z, 2.0, 0.54, { bg: look.name[0], fg: look.name[1], font: 66, sizes: [1, 0.68], ry, emissive: 0.75 });
     { const c = document.createElement("canvas"); c.width = 640; c.height = 76; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const g = rt.own(new THREE.PlaneGeometry(1.9, 0.225)), m = rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); for (const [z, ry] of [[-7.6, 0], [12.36, Math.PI]]) { const o = new THREE.Mesh(g, m); o.position.set(2.75, 2.35, z); o.rotation.y = ry; rt.add(o); } d.board = { c, tx, last: "" }; }
     (under ? tunnel : shed)(rt, B, { look, H, LEN, MID, tiled, free });
+    d.ticks.push(...things(rt, B, { d, look, free, X1, L0, v }));      // (a busker, the chips, the stick, a little door: things.js)
     B.bake();
     // the train, its open doors
     d.train = train(rt); d.train.visible = false;
@@ -76,6 +78,7 @@ function build(rt) {
     const key = v.id + v.dir + Math.floor(railNow() / 600), n = { night: 1, day: 3, rush: 5 }[part(hourNow())], cs = ["#5D4037", "#00695C", "#B71C1C", "#546E7A", "#6A1B9A"];
     d.waiting = [[3.3, 7.6, -1.9], [2.7, 10.4, -1.2], [3.5, -5.2, -1.4], [2.7, 17.5, -2.2], [3.2, -9.4, -1.0]].slice(0, n).map(([x, z, ry], i) => rt.person("wait" + i, h01(key + i) < 0.5 ? "npcMan" : "npcWoman", { x, z, ry }, { faceLulu: false, role: "wait", colors: { Top: cs[(Math.floor(h01(key) * 5) + i) % 5], Bottom: "#263238" } }));
     rt.spots.lulu = { x: 2.25, y: 0, z: 2.9, ry: Math.PI }; rt.lulu.obj.position.set(2.25, 0, 2.9); rt.lulu.obj.rotation.y = Math.PI;
+    if (old) { v.fromOld = false; rt.lulu.obj.position.set(3.35, 0, L0 + 2.2); rt.lulu.obj.rotation.y = 0; }      // (out of the little door)
     rt.bounds = { x0: X0 + 0.42, x1: X1 - 0.35, z0: L0 + 1.5, z1: L1 - 1.5 };
     { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }
     d.on = rt.hot({ id: "on", x: 1.8, z: DOORS[0], r: 3.2, enabled: () => d.here && !d.leave, label: LB.on + v.sign, action: () => board(rt) });

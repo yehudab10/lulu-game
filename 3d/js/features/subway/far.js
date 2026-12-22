@@ -10,6 +10,7 @@ import { FAR as F, FSAY, LOOKS } from "./data.js";
 import { h01 } from "./car.js";
 import { HERE } from "./station.js";
 import { ROOM } from "./track.js";
+import "./old.js";
 import { enabled, enter, leaveTo, STEP } from "./ride.js";
 
 /** The train at far stop `id` going `dir` (−1 home · 1 on) at time t → { n: its number, z: m from where it stands (the way it goes = +),
@@ -36,8 +37,13 @@ function waysOf(l, k, hall) {
         for (let i = to; i >= 0 && i <= L.stops.length; i += dir) rest.push(i ? L.stops[i - 1].name.split(" · ")[0] : "BROOKLYN");
         const standing = () => farAt(s.id, dir).here, on = () => { STEP.paid = true; l.board(id, farKey(s.id, dir), s.id); };
         return { dir, sign: rest[0], sub: rest.length > 1 ? "then " + rest.slice(1).join(" · ") : dir < 0 ? L.ride.stop : "last stop", standing,
-            go: dash => (dash && standing() ? on() : enter("subwayTrack", { visit: { stop: s.name, id: s.id, dir, sign: rest[0], at: (t, o) => farAt(s.id, dir, t, o), on, down: () => hall(true) }, exit: () => leaveTo(ROOM.v, s, () => street(s)) }, () => street(s))) };
+            go: dash => (dash && standing() ? on() : track({ stop: s.name, id: s.id, dir, sign: rest[0], at: (t, o) => farAt(s.id, dir, t, o), on, down: () => hall(true) }, s)) };
     });
+}
+/** Onto the platform; through the little door at its end and back (old.js). */
+function track(visit, s) {
+    visit.old = () => enter("subwayOld", { exit: () => { visit.fromOld = true; track(visit, s); } }, () => street(s));
+    return enter("subwayTrack", { visit, exit: () => leaveTo(ROOM.v, s, () => street(s)) }, () => street(s));
 }
 /** Up the stairs (out of the doors) of stop s, onto its own street. */
 function street(s) {

@@ -8,6 +8,10 @@ import { makeLine } from "./engine.js";
 import { canvas, seeded, sky, roofs, strip } from "./view.js";
 import { SWITCH, RIDE, LEG, SAY, STOPS } from "./data.js";
 import { entrance } from "./entrance.js";
+import { S as SUB } from "../subway/fare.js";
+import { MSAY } from "../subway/moments-data.js";
+import { SWITCH as SUBWAY } from "../subway/data.js";
+import { saveSoon } from "../../core/save.js";
 
 const M = () => ctx.manhattan;
 export const qOn = () => !!(SWITCH.on && M() && M().on);
@@ -100,6 +104,11 @@ function boat(g, dark, out) {
     }
     g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(2, 111, 252, 4);
 }
+/** A small door in the tunnel's wall, and a light under it. Nobody else ever looks up in time. */
+function littleDoor(g) {
+    const k = g.createRadialGradient(64, 150, 6, 64, 130, 120); k.addColorStop(0, "rgba(255,214,140,.75)"); k.addColorStop(1, "rgba(255,214,140,0)"); g.fillStyle = k; g.fillRect(0, 0, 128, 256);
+    g.fillStyle = "#1F6B4F"; g.fillRect(30, 60, 68, 160); g.fillStyle = "#F6D58E"; g.fillRect(36, 66, 56, 154); g.fillStyle = "#4E3A2B"; g.fillRect(36, 66, 40, 150); g.fillStyle = "#6B5138"; g.fillRect(42, 74, 28, 60); g.fillRect(42, 144, 28, 62); g.fillStyle = "#D9A441"; g.fillRect(68, 140, 5, 8);
+}
 /** The far wall's layers, each on both sides of the car (the other side's pictures run the other way). → tick(dt, u, sx, v) */
 function view(rt, { out, dark, cold, day }) {
     const sides = [1, -1], own = o => rt.own(o);
@@ -125,6 +134,7 @@ function view(rt, { out, dark, cold, day }) {
     const ship = layer(g => boat(g, dark, out), { x: 6.9, w: 2, h: 1, y: 1.3, order: 3, size: [256, 128] });
     const span = layer(g => steel(g, dark), { x: 3.4, w: 44, h: 4.6, y: 1.5, of: 1.6, order: 4 });
     const hole = layer(g => tunnel(g, seeded(21)), { x: 2.4, w: 60, h: 4.4, y: 1.5, of: 2.6, order: 5, clear: false });
+    const little = SUBWAY.on ? layer(littleDoor, { x: 2.39, w: 1.3, h: 2.6, y: 1.35, order: 6, size: [128, 256] }) : null; let seen = !!SUB.saw || !SUBWAY.on;
     const halts = STOPS.map(q => layer(g => platform(g, q.wall), { x: 2.35, w: 40, h: 4.4, y: 1.5, of: 2, order: 6, clear: false }));
     const ease = k => 1 - (1 - k) * (1 - k), SUN = rt.set.sun, dir = out ? 1 : -1;
     return (dt, s0, sx) => {
@@ -140,6 +150,7 @@ function view(rt, { out, dark, cold, day }) {
         // the steel slides in from ahead, the tunnel's mouth after it, the platform last, slowing down
         span.show(br > 0 && tn < 1 ? 1 : 0); span.at((1 - ease(br)) * 44);
         hole.each(m => { m.visible = tn > 0; }); hole.at((1 - tn) * 60);
+        if (little) { const q = tn >= 1 ? (p - 0.8) / 0.03 : 9; little.show(Math.abs(q) < 1 ? 1 : 0); little.at(-q * 13); if (!seen && out && Math.abs(q) < 0.3) { seen = true; SUB.saw = 1; saveSoon(); rt.bubble(MSAY.saw, rt.lulu.obj, 3.2); } }
         // (each platform slides in as the train nears it, and away behind her when she rides on)
         halts.forEach((L, i) => { const q = (s0 - (i + 1)) / w, near = Math.abs(q) < 1; L.each(m => { m.visible = near; }); if (near) L.at(-Math.sign(q) * q * q * 48); });
         SUN.intensity = day * (1 - 0.7 * tn);

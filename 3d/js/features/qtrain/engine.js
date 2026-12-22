@@ -42,8 +42,9 @@ import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { railNow } from "../town/rail.js";
 import { SWITCH as SUBWAY } from "../subway/data.js";
-import { shell, crowd, cards, lens as carLens, hold } from "../subway/car.js";
+import { shell, crowd, cards, part, lens as carLens, hold } from "../subway/car.js";
 import { stage } from "../subway/acts.js";
+import { held, marketLine } from "../subway/moments.js";
 import { NEXTCAR } from "../subway/acts-data.js";
 import { holy } from "../subway/fare.js";
 import { hourNow } from "../../core/daytime.js";
@@ -389,8 +390,12 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         if (d.said < lines.length && u > lines[d.said].at && d.stage && d.stage.act) d.said++;           // (somebody else has the floor)
         else if (d.said < lines.length && u > lines[d.said].at && !ctx.dialogOpen) {
             const l = lines[d.said++];
-            rt.bubble(l.say, l.who === "rider" && d.talker ? d.talker : rt.lulu.obj, 3);
+            // (Gelt Street's people at rush hour have one subject)
+            const mk = l.who === "rider" && L.id === "manhattan" && part(hourNow()) === "rush" ? marketLine() : "";
+            rt.bubble(mk || l.say, l.who === "rider" && d.talker ? d.talker : rt.lulu.obj, 3);
         }
+        // (at the platform's edge and it isn't up yet: "a train ahead of us")
+        if (d.car && u >= 1 && !d.ready && !busy) held(rt, d, dt);
         // (she stayed on: the doors close again and the next leg begins)
         if (!d.done && u >= 1 && d.stay && d.on()) { const n = d.on(); emit(L.event, { to: n, phase: "stay" }); Q.from = d.from = d.to; Q.to = d.to = n; leg(d); return; }
         if (!d.done && u >= 1 && (d.ready || d.t > T + 45) && !ctx.dialogOpen && !busy) { d.done = true; emit(L.event, { to: d.to, phase: "stop" }); rt.leave(); }

@@ -118,10 +118,10 @@ function stripMap(rt, stops) {
 
 // ── the riders ──
 const COATS = ["#5D4037", "#3F51B5", "#B71C1C", "#546E7A", "#33691E", "#6A1B9A", "#00695C", "#A1662F"];
-// (never on her own bench beside the lens, z 1.6 … 2.6: a shoulder with no face in the corner of the picture)
-const SEATS = [[1, -5.0], [-1, -4.95], [-1, 1.4], [-1, -1.7], [1, 5.1], [-1, 5.6], [-1, 0.35], [1, -6.0], [-1, -6.1], [1, 6.1]];
+// (never on the bench the lens looks over, −x from z 0 to 3.2, nor standing in front of it: a shoulder with no face, or a coat over the whole picture)
+const SEATS = [[1, -5.0], [-1, -4.95], [-1, -1.1], [-1, -1.7], [1, 5.1], [-1, 5.6], [-1, -2.45], [1, -6.0], [-1, -6.1], [1, 6.1]];
 // (standing: at the straps, looking out over the heads of the ones who sit)
-const STANDS = [[0.6, -1.95, 1.45], [-0.6, 2.0, -1.7], [-0.6, -5.6, -1.4], [0.6, 5.5, 1.7]];
+const STANDS = [[0.6, -1.95, 1.45], [-0.6, 5.0, -1.7], [-0.6, -5.6, -1.4], [0.6, 5.5, 1.7]];
 const LULUS = [["#8D5A34", "#4FC3F7"], ["#212121", "#F48FB1"], ["#D9A441", "#4FC3F7"], ["#B5482A", "#AED581"], ["#8D5A34", "#FFF176"], ["#5D4037", "#CE93D8"]];
 /** A hand up on the strap (a person's `post`, after her pose): k 0 … 1. */
 export const hold = (p, k = 1, arm = "Arm_R") => { const l = p.limbs && p.limbs[arm]; if (l && k > 0.01) { l.rotateX(-2.55 * k); l.rotateZ((arm === "Arm_R" ? 0.12 : -0.12) * k); } };

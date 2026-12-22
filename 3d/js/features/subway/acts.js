@@ -12,12 +12,15 @@ import { PROPS } from "./acts-props.js";
 import { S } from "./fare.js";
 import { h01 } from "./car.js";
 import { CAR as C } from "./data.js";
+import { moment, momentOf, rideStarts, DBGM, fame } from "./moments.js";
+import { MSAY } from "./moments-data.js";
 import * as SFX from "../town/sfx.js";
 
 if (!S.met) S.met = {};
 /** tests: who's on (undefined = as seeded, null = nobody, or an id). */
 export const DBG = { act: undefined };
 const inHours = (a, h) => !a.hours || (a.hours[0] > a.hours[1] ? h >= a.hours[0] || h < a.hours[1] : h >= a.hours[0] && h < a.hours[1]);
+export { rideStarts, momentOf, DBGM };
 export function castOf(key, hour = 12, holy = false) {
     if (DBG.act !== undefined) return ACTS.find(a => a.id === DBG.act) || null;
     const r = h01(key + "act"), tier = r < RARITY.none ? null : r < RARITY.odd ? "odd" : r < RARITY.rare ? "rare" : "legend";
@@ -41,7 +44,12 @@ export function stage(rt, d, { key, hour, holy, u, next }) {
     if (next) for (const e of [-1, 1]) rt.hot({ id: "next" + e, x: 0, z: e * (C.LEN - 0.75), r: 0.85, label: NEXTCAR.label, enabled: () => d.up && !d.leaving && !d.done && !W.busy && u() < 0.85, action: () => { SFX.chime(0.4); next(); } });
     /** ✋ is theirs now (from her seat too: the stick stands her up). */
     W.open = () => !!act && !W.done && !W.busy && !d.leaving && !d.done && W.T > 1.2 && !(d.offer && d.offer());
-    if (!act) { W.tick = () => {}; return W; }
+    if (!act) {
+        W.tick = dt => { W.T += dt; }; moment(rt, d, W, { key, hour, holy, u });
+        // (a face from the billboards: the car has noticed)
+        const f0 = W.tick; let seen = !(fame() >= 25 && h01(key + "fame") < 0.5); W.tick = dt => { f0(dt); if (!seen && W.T > 4 && !W.busy && !ctx.dialogOpen && d.talker) { seen = true; rt.bubble(pick(MSAY.famous), d.talker, 3); } };
+        return W;
+    }
     const met = S.met[act.id] || 0; let A = null, move = null, head = null;
     W.build = () => {
         const [x, z, ry] = act.at;
@@ -85,10 +93,12 @@ export function stage(rt, d, { key, hour, holy, u, next }) {
     function cheer() { for (const q of rt.people) if (/^rider/.test(q.id)) { const p0 = q.pose; q.pose = Object.assign({}, p0, { cheer: true }); rt.timers.push({ once: true, t: 2.4, gate: false, fn: () => { q.pose = p0; } }); } }
     W.tick = dt => {
         W.T += dt;
+        // (a phone held upright: they'd be out of the picture — the lens stays with them while ✋ is up)
+        if (act.who && !W.busy && !d.up && rt.set.camera.aspect < 1) { if (W.open()) { d.focus = { x: act.at[0], z: act.at[1], k: 0.9 }; W.leans = true; } else if (W.leans) { W.leans = false; d.focus = null; } }
         if (d.dance > 0) { d.dance -= dt; if (d.up) rt.luluPose = d.dance > 0 ? { dance: true } : null; }
         if (W.busy || W.done || ctx.dialogOpen) return;
         // on their own: a line every few seconds, for whoever listens
-        if (W.T > W.wait && W.said < act.hi.length && u() < 0.9) { let t = act.hi[W.said++]; if (t === "{fact}") t = fact(); if (W.said === 1) { SFX.ping(); d.focus = { x: act.at[0], z: act.at[1], k: 0.55 }; rt.timers.push({ once: true, t: 3, gate: false, fn: () => { if (!W.busy) d.focus = null; } }); } say(t, head, 3); W.wait = W.T + 6.5; }
+        if (W.T > W.wait && W.said < act.hi.length && u() < 0.9) { let t = act.hi[W.said++]; if (t === "{fact}") t = fact(); if (W.said === 1) { SFX.ping(); d.focus = { x: act.at[0], z: act.at[1], k: 0.55 }; rt.timers.push({ once: true, t: 3, gate: false, fn: () => { if (!W.busy && !W.leans) d.focus = null; } }); } say(t, head, 3); W.wait = W.T + 6.5; }
     };
     return W;
 }
