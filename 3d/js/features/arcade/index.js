@@ -772,6 +772,9 @@ ctx.arcade = {
     get card() { return S.credits; },
     get tickets() { return S.tickets; },
     get loose() { return S.loose; },
+    /** The boardwalk's booths (features/coneypark) pay + take the SAME tickets (never coins). quiet: a refund, not a win. */
+    addTickets(n, quiet = false) { n = Math.max(0, Math.floor(n) || 0); S.tickets += n; if (!quiet) { S.ticketsWon += n; emit("stat", { id: "arcadeTickets", n }); } saveSoon(); return S.tickets; },
+    spendTickets(n) { if (!(n > 0) || S.tickets < n) return false; S.tickets -= n; saveSoon(); return true; },
     isOpen,
     /** realestate/house.js: her shelf holds the mini cabinet → its ✋ (plays a Tower of Babka there; pays nothing). */
     miniCab,

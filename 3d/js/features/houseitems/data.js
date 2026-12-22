@@ -28,6 +28,7 @@ export const ITEMS = {
     balloon: { name: "water balloon", emoji: "🎈", prop: "WaterBalloon", verbs: ["BONK", "THROW"], uses: 1, bonk: "SPLOOSH", car: "TOSS" },
     // ── round 2 (the owner: "make those items pick up able in houses"): code-built props (props.js), picked up in houses
     //    through homes' extra pickups (`pickup`: the surface it sits on + the room's reactions when she uses it on someone)
+    herring: { name: "rubber herring", emoji: "🐟", make: "herring", verbs: ["BONK"], uses: 0, keep: true, bonk: "SLAP" },          // (features/coneypark's prize stand)
     rollingpin: { name: "rolling pin", emoji: "🪵", make: "rollingpin", verbs: ["BONK"], uses: 0, pickup: "counter", bonkSay: "PIN" },
     rugelach: { name: "rugelach", emoji: "🥐", make: "rugelach", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true, pickup: "table", car: "GIVE_AVIGAIL" },
     // (challah is food and a gift — never thrown, never dropped on a pavement)

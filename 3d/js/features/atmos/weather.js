@@ -436,16 +436,18 @@ const RAIN_DAY = new THREE.Color("#e4ecf5"), RAIN_NIGHT = new THREE.Color("#9fb0
 export function weatherVisuals(dt) {
     ensureMeshes();
     const q = S.q, car = ctx.car;
+    // (under a roof out of doors — ctx.atmos.roof: the streaks thin out and go; the ground stays wet, the sound stays)
+    S.dry += ((S.roof ? 1 : 0) - S.dry) * Math.min(1, dt * 6); const air = 1 - S.dry, rain = S.rain * air, snow = S.snow * air;
     // rain streaks: slanted by the wind and by the car's own speed
     const ru = rainMesh.material.uniforms;
-    rainMesh.visible = S.rain > 0.004;
+    rainMesh.visible = rain > 0.004;
     if (rainMesh.visible) {
         const cvx = car.vx || 0, cvz = car.vz || 0;
         V1.set(S.wind.x - cvx * 0.55, -ru.uFall.value, S.wind.z - cvz * 0.55).normalize().negate();
         ru.uStreak.value.copy(V1);
         ru.uLen.value = 0.55 + Math.min(1.2, car.speed * 0.022);
         ru.uTime.value = S.time;
-        ru.uAmount.value = S.rain;                                   // (the draw range already scales with quality)
+        ru.uAmount.value = rain;                                   // (the draw range already scales with quality)
         ru.uColor.value.copy(RAIN_DAY).lerp(RAIN_NIGHT, S.night);
         ru.uOpacity.value = lerp(0.62, 0.5, S.night) + S.flash * 0.4;
         rainMesh.geometry.setDrawRange(0, Math.ceil(MAX_RAIN * q) * 6);
@@ -455,15 +457,15 @@ export function weatherVisuals(dt) {
         ru.uBeam.value = onFoot || !car.obj.visible ? 0 : S.lightsOn * smooth(0.2, 0.7, S.night);
     }
     const su = snowMesh.material.uniforms;
-    snowMesh.visible = S.snow > 0.004;
+    snowMesh.visible = snow > 0.004;
     if (snowMesh.visible) {
-        su.uTime.value = S.time; su.uAmount.value = S.snow;
+        su.uTime.value = S.time; su.uAmount.value = snow;
         snowMesh.geometry.setDrawRange(0, Math.ceil(MAX_SNOW * Math.max(0.45, q)) * 6);
         su.uColor.value.copy(SNOW_DAY).lerp(SNOW_NIGHT, S.night);
     }
     const pu = splashMesh.material.uniforms;
-    splashMesh.visible = S.rain > 0.05;
-    if (splashMesh.visible) { pu.uTime.value = S.time; pu.uAmount.value = S.rain * Math.max(0.5, q); }
+    splashMesh.visible = rain > 0.05;
+    if (splashMesh.visible) { pu.uTime.value = S.time; pu.uAmount.value = rain * Math.max(0.5, q); }
     setSurfaces(S.wet, S.snowCover);
 
     // the windscreen (Lulu's eyes, in the car)

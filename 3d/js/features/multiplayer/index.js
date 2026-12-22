@@ -480,7 +480,7 @@ ctx.mp.relabel = N.relabel;             // (features/friends: a friend recognise
 ctx.mp.ghostAt = ghostAt;
 /** The strangers drawn on THIS screen right now: [{ x, z, mps, foot }] (life/pigeons.js: a flock scatters from a player who
  *  runs / drives fast through it on every screen that draws her — no message, her drawn spot + speed). */
-ctx.mp.drawnPeers = (out = []) => { for (const id in MP.peers) { const p = MP.peers[id]; if (p.onScreen && Number.isFinite(p.drawnX)) out.push({ x: p.drawnX, z: p.drawnZ, mps: p.drawnMps || 0, foot: !!p.drawnFoot }); } return out; };
+ctx.mp.drawnPeers = (out = []) => { for (const id in MP.peers) { const p = MP.peers[id]; if (p.onScreen && Number.isFinite(p.drawnX)) out.push({ x: p.drawnX, z: p.drawnZ, mps: p.drawnMps || 0, foot: !!p.drawnFoot, id: p.id || id, f: p.f || null }); } return out; };
 ctx.mp.tagOnScreen = id => { const p = MP.peers[id] ? null : ctx.mp.peerById && ctx.mp.peerById(id); return tagOnScreen(p && p.key ? p.key : id); };   // (a relay id or a key)
 const TAP = { x: 0, y: 0, t: 0, id: -1 };
 function tapOk(e) {
