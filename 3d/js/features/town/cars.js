@@ -297,6 +297,9 @@ function drive(dt, c) {
             //  ci/reds2; a driver who has to wait waits AT the line, the roll-through kind too)
             const wait = dist < 7 && !clearToGo(c, T, st, node, lineAt, dist);
             if (wait) v = Math.min(v, Math.max(0, dist * 0.9));
+            // (at rush hour a left across both lanes may never open: after a while at the line, some other way will do)
+            T.held = wait && dist < 1.5 ? (T.held || 0) + dt : 0;
+            if (T.held > 6) { T.held = 0; T.pick = null; }
             if (!stopsAt(st, node)) {
                 // the priority road: no stop sign, just ease off for the turn
                 if (dist < 20) v = Math.min(v, Math.max(5.5, dist * 0.5), wait ? Math.max(0, dist * 0.9) : 99);
@@ -322,12 +325,20 @@ function drive(dt, c) {
     T.stuck = c.speed < 0.2 ? T.stuck + dt : 0;
 }
 
+/** Does a double-parked van stand in the lane `dir` of `street` between `node` and the next crossing? */
+function doubleParked(street, dir, node) {
+    const st = PL.STREETS[street], a = nodeAlong(st, node), nx = nodeAhead(st, a + dir * 2, dir), b = nx ? nodeAlong(st, nx) : dir > 0 ? st.a1 : st.a0;
+    return C.hazards.some(h => { const T = h.data.town, x = h.s - st.base; return T.street === street && T.dir === dir && (x - a) * dir > 0 && (b - x) * dir > 0; });
+}
 /** Which way this driver goes at `node` (rolled once, kept until it's through): a move of movesFrom, or null = turn round. */
 function moveAt(c, T, node) {
     if (T.pick && T.pick.node === node) return T.pick.m;
     const R = routeOf(c.kind);
     let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node));
     if (R) { const ok = moves.filter(m => R.has(m.street)); if (ok.length) moves = ok; }
+    // (not into a block with a van double-parked in that lane: whoever did stood behind it for good, and the queue grew back into the
+    //  crossing — ci/reds2; if every way is like that, any will do)
+    { const ok = moves.filter(m => !doubleParked(m.street, m.dir, node)); if (ok.length) moves = ok; }
     const straight = moves.find(m => m.street === T.street);
     const m = !moves.length ? null : straight && C.rnd() < 0.5 ? straight : moves[Math.floor(C.rnd() * moves.length)];
     T.pick = { node, m };
@@ -462,6 +473,7 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
         const dir = C.rnd() < 0.5 ? 1 : -1;
         if (blocked(st.id, 1, st.cross[seg].node) && dir > 0) continue;
         if (blocked(st.id, -1, st.cross[seg + 1].node) && dir < 0) continue;
+        if (doubleParked(st.id, dir, st.cross[dir > 0 ? seg : seg + 1].node)) continue;
         const p = streetPoint(st, along, laneD(dir), _p);
         const w = toWorld(p.x, p.z, _nw), wx = w.x, wz = w.z;
         if (Math.hypot(wx - car.pos.x, wz - car.pos.z) < minD) continue;

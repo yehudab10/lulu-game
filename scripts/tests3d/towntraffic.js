@@ -117,7 +117,7 @@ module.exports = {
             if (i % 1800 === 1799) for (const o of L) { const w = last.get(o), D = o.data || {}; if (w && (D.town ? D.town.mode !== "park" : D.flowCar)) { of++; if (Math.hypot(w[0] - o.x, w[1] - o.z) > 5) moved++; } last.set(o, [o.x, o.z]); } }
           return { bad, moved, of }; })`);
         t.check(`midwood: ten minutes of traffic (seed ${seed}) — nobody drives through anybody`, r.bad.length === 0, JSON.stringify(r.bad));
-        t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.75);
+        t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.85);
       }
     }
     await t.shot("towntraffic-end");
