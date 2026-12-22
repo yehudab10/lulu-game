@@ -5776,6 +5776,14 @@ never a real company's mark, building shape or product.
 - **Doors** (`doors.js`): `ctx.pets.waitsAt(id)` = `staysOut(id)` while the feature is on. A tick after `interior:enter` (pets/rooms.js
   has put the animal in): the exchange by `KIND`, said only by a person in the camera's view (`seen`). A new room needs nothing: it falls to
   "shop"; give it a row in `KIND` if it's another kind of place. Test `animalsrules` walks every registered room id.
+- **The loose ones** (`loose.js`): `outNow(T, town)` is pure in the clock; `layHerd` finds a free kerb (places/out.js `kerbAt`, careers/scene.js
+  `kerbClear`), `layCow` one of three lap metres kept clear with `world.reserve`. `herding.js › wish()` (pure) is one animal's will; an animal
+  is stepped by the screen of the player nearest to it (`owns`) and rides on her update as `d.az` = [group, i, dx×10, dz×10, …] (≤ 5 + 1 animals,
+  0 extra messages, validated in multiplayer/net.js); who is up in the wagon = a room note { lo, m: mask } per change (≤ 7 an escape).
+- **A car always stops** (`hazards.js › HZ.list`, rebuilt every frame): town/cars.js `otherWalkers`, openworld/towntraffic.js (`playersHere`,
+  `blockedAhead`, `flowBlocked`) and roadevents' `blockers` read it; her own car through `hook("controls")`: speed held to √(2·20·room).
+  Measured 25 … 80 m/s straight at the cow with gas + nitro: nearest 3.4 m, 0 damage. Anything new that walks on a road: push it on the list.
+- **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.
 

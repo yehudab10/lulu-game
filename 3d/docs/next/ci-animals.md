@@ -75,7 +75,7 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 |---|---|
 | audit | ✅ above |
 | ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
-| ② the great escape: the town's loose herd, the cow in the highway lane | next |
+| ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
 | ③ pets' jobs + the goose guards · ④ the city needs the farm · ⑤ the city's own animals | to do |
 
 ## Decided
@@ -85,3 +85,15 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - There was no parking ticket, wheel boot or stop-work order to eat (nothing like it exists as a thing in the world). It eats what does: LOST posters, FOR LEASE / HELP WANTED signs, Malka's ticket as she writes it, a file at City Hall (4 in 10 it's her own open camera ticket).
 - Rooms: everybody objects, nobody stops her (rule 14). A shul, a yeshiva, the schools, a simcha: held outside, kindly, and no line inside.
 - An animal does come into strangers' houses with her, sneaking or knocking.
+- The herd: 11 of every 18 minutes in a town; the cow: 10 of every 14 on the highway (all three spots within a kilometre of the farm).
+- Bringing them home pays an egg sandwich, trust and a line in the Shmooze, never coins: an escape comes back every few minutes, coins would be a faucet.
+- Zalmen, Yankel's nephew, runs the wagon, so Yankel isn't in two places.
+- A loose animal's position rides on the nearest player's own update. No relay change.
+
+## Hand-over (for whoever does ③)
+- A new animal at her side = a row in pets/data.js `SPECIES` (`comes: "rope"`, or `"heel"` for the goose), its names at the end of `NAMES`, its letter at
+  the END of `WIRE_ORDER`, a `SIZE`; `ctx.animals.take()` knows goats only today (make it take a species), `think()` in mind.js is the goat's mind.
+- The pets' jobs hang on `W.mind` / `W.errand` (pets/world.js): a dog's nose = an errand that walks to a `secrets` place; careful, `W.mind` is only
+  set for guests now (`p.guest` in index.js).
+- Ideas not built: letting them out at the farm's gate on purpose; the hens inside the pizza shop; the sheep on the Q (agree with `ci/subway`).
+- Two test habits that saved an hour: `APICS=` / `ALOOSE_PART=` parts side by side (≤ 3 browsers), and strips of frames instead of stills.

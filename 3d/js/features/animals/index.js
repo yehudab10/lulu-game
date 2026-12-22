@@ -17,15 +17,18 @@ import { W, worldApi } from "../pets/world.js";
 import { YANKEL_ROWS, isRest, liveDebug as FARM } from "../farm/live.js";
 import { floater } from "../foot/bubbles.js";
 import { voice } from "../farm/voices.js";
-import { SWITCH, GOATS, TUNE, L } from "./data.js";
+import { SWITCH, GOATS, TUNE, L, LL } from "./data.js";
 import * as PAPER from "./paper.js";
 import { M, think, herSay, bleat, climbErrand, eatErrand, carNear } from "./mind.js";
 import { current } from "../interiors/engine.js";
 import { doorsTick, staysOut, D } from "./doors.js";
 import { strayTick, slot, ST } from "./stray.js";
+import { looseTick, layFor, outNow, isOut, wire, news, dayNo, LS } from "./loose.js";
+import { HZ } from "./hazards.js";
+import { CHAT_EXTRA } from "../react/index.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fill = (t, name) => t.replace(/\{name\}/g, name);
-const S = store("animals", { g: null });
+const S = store("animals", { g: null }); LS.store = S;
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 export const isOn = () => SWITCH.on && !!ctx.pets && ctx.pets.on() && !dina();
 const dayKey = () => { const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
@@ -112,6 +115,7 @@ export function gone(id) {
     if (!isOn()) return false;
     const is = n => GOATS[n] && GOATS[n].id === id, a = along();
     if ((a && a.from !== "pen" && is(a.name)) || (ST.name && is(ST.name))) return true;
+    if (isOut(id)) return true;
     return !!ctx.pets.guests && ctx.pets.guests().some(is);
 }
 
@@ -135,6 +139,8 @@ hook("tick", dt => {
     M.scraps.update(dt);
     if (W.comp && W.comp.chewT > 0) W.comp.chewT -= dt;
     if (RT.at && W.comp && W.where === "foot" && along()) { W.comp.place(RT.at.x, RT.at.z, RT.at.h); RT.at = null; }
+    if (ctx.animals.debug.eachTick) ctx.animals.debug.eachTick(dt);      // (tests: a player who walks)
+    HZ.list.length = 0; if (live) { looseTick(dt); if (ST.comp && !ST.comp.up) HZ.list.push({ x: ST.comp.x, z: ST.comp.z, r: 0.4, what: "goat" }); }
     if ((slow -= dt) > 0) { if (live) { strayTick(dt); doorsTick(dt); } return; }
     slow = 0.4;
     PAPER.tick(live && ctx.state !== "interior");
@@ -143,12 +149,14 @@ hook("tick", dt => {
     if (S.g && S.g.from !== "pen" && S.g.day !== dayKey() && !(ctx.engaged && ctx.engaged()) && ctx.state !== "interior") home(false);
 });
 on("run:start", () => { if (isOn()) wear(); });
+on("animals:brake", e => { if (ctx.paused || !isOn()) return; const l = LL.brake[e.what]; if (l && ctx.banter && ctx.banter.say) try { ctx.banter.say(pickOf(l)); } catch (err) { /* quiet */ } });
+CHAT_EXTRA.push(day => { const n = news(); return isOn() && n && Math.abs((n.day | 0) - dayNo()) <= 1 && LL.news[n.kind] ? [{ day, who: "kvetchman", text: LL.news[n.kind], paper: true }] : []; });
 
 // ── other players: a goat ate it there too (one small event a meal) ──
 on("animals:ate", e => { if (!e || e.kind === "malka") return; try { if (ctx.mp && ctx.mp.event && ctx.mp.connected) { ctx.mp.event("goat", { k: String(e.key).slice(0, 40) }); RT.sent++; } } catch (err) { /* offline */ } });
 on("mp:event", e => { if (!e || e.k !== "goat" || !e.d || !isOn() || e.late) return; const s = PAPER.byKey(String(e.d.k || "")); if (s) PAPER.eat(s); });
 
 ctx.animals = {
-    get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot,
-    debug: { S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot, layFor, outNow, wire,
+    debug: { LS, HZ, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };

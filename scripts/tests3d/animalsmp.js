@@ -8,7 +8,7 @@ const SAVE3D = { settings: { quality: "medium" }, f: { meta: { tutorialDone: tru
 module.exports = {
   name: "animalsmp", viewport: { width: 640, height: 400 }, query: Q, save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Goat Watcher" }, save3d: SAVE3D,
   async run(t) {
-    const relay = await startRelay(PORT); setWallCap(4 * 60000); let B = null;
+    const relay = await startRelay(PORT); setWallCap(3 * 60000); let B = null;
     try {
       const A = hostPage(t), g = t.game;
       const drive = async P => { await P.game(`L3.startRun({ mode: "cruise", quick: true })`); await P.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts"); if (await P.game(`ctx.foot.active`)) { await P.game(`(ctx.foot.end("test"), true)`); await P.frames(3); } if (await P.game(`L3.state`) !== "playing") { await P.game(`(L3.setState("playing"), true)`); await P.frames(3); } await P.game(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`); };
@@ -26,6 +26,15 @@ module.exports = {
       await A.until(`ctx.pets.netDebug().pups.some(p => p.letter === "h")`, "it's up on something", 20000); await A.frames(60);
       t.check("…and stands that high on A's screen too", await g(`(() => { let y = 0; ctx.scene.traverse(o => { if (o.name === "animal:goat" && o.visible) y = Math.max(y, o.position.y); }); return y; })()`) > 0.7);
       await B.game(`(ctx.animals.home(false), true)`); await A.until(`!ctx.pets.netDebug().pups.some(p => p.sp === "goat")`, "home: gone from A's screen", 20000);
+      // ── the cow: B leads her with grass, A's screen follows (`az` on B's update), and A knows she's up in the wagon (one room note) ──
+      const F = `(ctx.animals.debug.LS.force = { key: "hw:mp", kind: "cow", seed: 4 }, true)`, lay = await g(`(ctx.car.s = 5150, ctx.animals.layFor({ key: "hw:mp", kind: "cow", seed: 4 }))`);
+      await g(PLACE(lay.s - 24, 1.75)); await B.game(`(ctx.foot.end("test"), L3.setState("playing"), true)`); await B.frames(4); await B.game(PLACE(lay.s - 14, 9.6)); await g(F); await B.game(F);
+      if (!await A.until(`!!ctx.animals.debug.LS.G`, "A: a cow in the lane", 20000) || !await B.until(`!!ctx.animals.debug.LS.G`, "B: the same cow", 20000)) return;
+      const cow = P => P.game(`(() => { const m = ctx.animals.debug.LS.G.mem[0]; return [m.x, m.z, m.up]; })()`), a0 = await cow(A), b0 = await cow(B); t.check("in the same place on both screens", Math.hypot(a0[0] - b0[0], a0[1] - b0[1]) < 0.1, JSON.stringify([a0, b0]));
+      await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B here", 30000); await B.game(`(ctx.foot.start("parked", { noIntro: true }), true)`); await B.until(`ctx.foot.phase === "walk"`, "B walking");
+      await B.game(`(() => { const G = ctx.animals.debug.LS.G, F = ctx.foot.debug.F; F.pos.set(G.tuft[2].x, 0, G.tuft[2].z); ctx.foot.spots().find(s => s.short === "GRASS").act(); ctx.animals.debug.eachTick = dt => { const G = ctx.animals.debug.LS.G; if (!G || !(ctx.animals.debug.LS.grass > 0)) return; const c = G.mem[0], d = Math.hypot(F.pos.x - c.x, F.pos.z - c.z), dx = G.gate.x - F.pos.x, dz = G.gate.z - F.pos.z, l = Math.hypot(dx, dz); if (d < 4.2 && l > 0.3) { F.pos.x += dx / l * 3 * dt; F.pos.z += dz / l * 3 * dt; } }; return true; })()`);
+      await A.until(`(() => { const G = ctx.animals.debug.LS.G, m = G && G.mem[0]; return m && Math.hypot(m.x - ${a0[0]}, m.z - ${a0[1]}) > 2; })()`, "she walks after B on A's screen too", 40000);
+      await A.until(`ctx.animals.debug.LS.G && ctx.animals.debug.LS.G.mem[0].up`, "…and is up in the wagon on both", 30000); t.check("B led her", true, JSON.stringify(await B.game(`ctx.animals.debug.LS.log`)).slice(-300)); t.check("A gets no thanks for watching", await g(`!ctx.animals.debug.S.thanks`) && await B.game(`ctx.animals.debug.S.thanks === 1`));
     } finally { if (B) { t.check("B: no page errors", B.errors.length === 0, B.errors.slice(0, 2).join(" | ").slice(0, 400)); try { await B.page.close(); } catch (e) { /* gone */ } } relay.kill(); }
   },
 };

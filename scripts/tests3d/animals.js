@@ -46,7 +46,7 @@ module.exports = {
     });
     await step("climb", async () => {
       await walk(); await g(`(ctx.animals.take("Kneidel", "yankel"), ${X}.M.hungry = 999, true)`);
-      await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.set(c.x + Math.sin(c.h) * 5 + 2, 0, c.z + Math.cos(c.h) * 5); return true; })()`); await t.frames(20);
+      await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.set(c.x + Math.sin(c.h) * 5 + 2, 0, c.z + Math.cos(c.h) * 5); if (${X}.W.comp) ${X}.W.comp.placed = false; return true; })()`); await t.frames(30);
       const r = await g(`${X}.climb({ r: 12 })`); t.check("her car has a hood it can stand on", !!r && r.hood > 0.5 && r.hood < 1.6, JSON.stringify(r)); if (!r) return;
       if (await U(`!!ctx.animals.debug.W.comp.up`, "up it goes")) { t.check("its feet are ON the car, and others are told it's up there", Math.abs(await g(`${X}.W.comp.y`) - r.hood) < 0.05 && /^[hr]$/.test(await g(`ctx.pets.wireNow()[1]`))); await g(`(${X}.W.errand.down = true, true)`); await U(`!ctx.animals.debug.W.errand`, "down again"); t.check("on the ground", Math.abs(await g(`${X}.W.comp.y`)) < 0.01); }
       await g(`(ctx.foot.end("test"), L3.setState("playing"), true)`); await t.frames(20);

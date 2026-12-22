@@ -116,3 +116,25 @@ export const CHEWED = {
 export const ANIMAL_WORD = { goat: "goat", dog: "dog", cat: "cat", parrot: "bird", rabbit: "rabbit" };
 /** What the animal answers in a bubble. */
 export const VOICE_LINE = { goat: ["Meh-eh.", "Meh.", "Maaa."], dog: ["Woof.", "Wuf?"], cat: ["Mrow.", "…"], parrot: ["Nu? NU?", "It's a bargain!"], rabbit: ["…"] };
+
+// ── ② THEY GOT OUT (loose.js) ──────────────────────────────────────────────────────────────────────────────────
+/** When (s of the shared clock) + where. `lap`: the highway metres the cow picks from: just past the farm (4,650); each kept clear of roadside scenery. */
+export const LOOSE = { herd: { every: 1080, live: 660 }, cow: { every: 840, live: 600, lap: [4990, 5190, 5380] }, near: 150, drop: 240 };
+export const LL = {
+    hello: ["They got out! Who left the gate open? …Don't ask who left the gate open.", "Lady! You have legs? Walk BEHIND them! Up the ramp!", "Three sheep, three hens, one gate. I counted everything except the gate."],
+    helloCow: ["She's not broken. She's THINKING.", "Twenty minutes she's standing there. She likes the view.", "Don't push. My uncle pushed once. He's still there."],
+    hint: ["Get behind them. They go where you're not.", "Slow! Like it's Shabbos afternoon!", "Toward the wagon. The WAGON. The big wooden thing."],
+    hintCow: ["Grass! By the side there! She'll go to Toronto for grass.", "She doesn't speak Honk. Get her some grass."],
+    withGrass: ["Walk! Walk! Don't stop, she'll eat it!", "That's it. To the wagon. Don't let her catch you."],
+    run: ["Don't RUN! They think you're a sale!", "WALK! You're scaring the hens. You're scaring ME."],
+    more: ["Nice! {n} more!", "In she goes. {n} to go.", "{n} more! I'm counting! For once!"],
+    done: ["All of them! ALL of them! Here, an egg sandwich. It's from the one you just chased.", "Everybody's in. Tell my uncle I did it. Tell him it was planned."],
+    doneCow: ["There she goes. The wagon will never be the same. Here, an egg sandwich.", "Look at that. Like a queen. Everybody can go to work now."],
+    grass: ["Okay. Shprintza. Look what I've got.", "Fresh. Organic. From the highway."],
+    bite: ["She ate it. That was the plan and she ATE it.", "Okay. More grass."],
+    push: ["She weighs more than my CAR.", "Nothing. She didn't even notice.", "I think she's leaning back."],
+    brake: { cow: ["COW! COW COW COW.", "That's a cow. In my LANE."], sheep: ["SHEEP!", "Take your time. No, really."], chicken: ["Chicken! Why is it crossing the—"], goat: ["Goat! GOAT!"] },
+    crowd: ["Better than TV.", "In Brooklyn. SHEEP. In Brooklyn.", "I got the whole thing on video."], crowdKid: ["AGAIN! AGAIN!", "The chicken went ZOOM!"],
+    voice: { sheep: ["Baa.", "Baaaa?", "Baa!"], chicken: ["Bok?", "Buk-AWK!"], cow: ["Mmmoo.", "Moooo."] },
+    news: { herd: "Three sheep and three hens were seen on the avenue. Two of the hens had a better sense of direction than the B9 bus.", cow: "A cow held up the highway this morning. Witnesses say she had right of way." },
+};
