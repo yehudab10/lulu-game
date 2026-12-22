@@ -37,12 +37,19 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - An npc never empties the town's pockets (no free rents or groceries of theirs), never puts anybody's name on anything, and runs out after ten calm beats.
 - Another player's law touches prices she pays, inside the bands; never what her own tenants pay, never coins.
 
+- Against somebody's idea: an npc's loses people to it every beat, standing or not; a player's gets one "no" and nothing else, ever. A stand or a garden comes down when there's
+  nothing left to be against.
+- No permit is a gamble that's a little cheaper: without one a coaster stands 53 % of the time when fought for (59 % with), a spinner 43 % (87 %). Bought late, it's dearer than at the start.
+- One partner an idea. She's worth a lot (400 random ideas: 202 stand alone, 276 with her) and never makes one worse. Either can walk away; a "no" is for good.
+
 ## Unsure of
 - One npc idea every 45 minutes of play in the town she's in: right, or too many boards?
 - `EVERY` = 3 minutes between looks at the shared list: cheap for the relay; a friend's new law takes that long to show unless she walks into town.
 - The crowds stand on the pavement of a real street: a board can be near a door. Nobody is solid, so nothing is blocked.
 
 ## Left
+- Somebody of the town with an idea against HERS (the earlier session built one on `ci/bigidea-partners`, commit 0365ca2f7, not merged: its partners and rivals are a second version of what's here).
+- `ctx.works.seizes = true` from ci/works turns "the town took it" on; the paper itself is theirs (`works/papers.js`).
 - An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
 - Asking to go in on a RIDE or a building from its own ✋ (features/works): `ctx.bigidea.open({ run: id })` has the button once `E.GUESTS` holds lots; today only laws, prices, shops and camps are asked about.
 - An npc who goes in on hers, or on another npc's.
@@ -50,5 +57,5 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 
 ## Tests + tools
 `bigidearules` (Node, ~100 s: every sentence, the row, the odds, prices, landlords, boards, defences) · `bigidea` (the screen) · `bigideaworld` (prices, court) ·
-`bigideastreet` (crowds; `--shots` = every scene) · `bigideaways` (the pad, people who ask, npcs' ideas) · `bigideapals` (two players on the local relay) ·
+`bigideastreet` (crowds; `--shots` = every scene) · `bigideaways` (the pad, people who ask, npcs' ideas) · `bigideapals` (two players on the local relay) · `bigideaagainst` · `bigideapermit` · `bigideamates` (partners, two pages) ·
 `node scripts/bigidea-read.mjs 50 [seed] [mayor's town]`: read it after every row you add. `ctx.bigidea.debug.E.FORCE = { world, roll }` in tests.
