@@ -109,6 +109,9 @@ module.exports = {
     await g(`(ctx.__w = ctx.works, ctx.__log = [], Object.defineProperty(ctx, "works", { configurable: true, writable: true, value: { on: true, lots: t => t === "coney" ? [{ id: "coney:extra", town: "coney", kinds: ["ride"], free: !ctx.__log.length }] : [], raise: (i, l, o) => { ctx.__log.push([i.what, l, o.paid]); return l; }, paper: () => {}, remove: id => ctx.__log.push(["gone", id]) } }), true)`);
     const ride = `{ v: 1, seed: 9, do: "build", what: "slowride", where: "coney:extra", how: "backers", opts: {} }`;
     t.check("a ride can be built where there's a lot for it, a tower can't, paint can't", await g(`${E}.why(${ride}) === "" && ${E}.can({ do: "build", what: "tower", where: "coney:extra" }) === false && ${E}.can({ do: "paint", what: "bench", where: "mw_j" }) === false`), await g(`${E}.why(${ride})`));
+    const c4 = await coins(), n4 = await g(`${S}.runs.length`);
+    await g(`(() => { const w = ctx.works, r = w.raise; w.raise = () => null; const x = ${E}.begin(${ride}); w.raise = r; return x === null; })()`);
+    t.check("the lot goes in the same second: every coin back, nothing started", (await coins()) === c4 && await g(`${S}.runs.length`) === n4);
     const m3 = await g(`(() => { const r = ${E}.begin(${ride}); return r && r.site === "coney:extra" && ctx.__log[0][2] === r.paid && r.paid > 0; })()`);
     t.check("she pays, features/works raises it for what she paid; the lot is taken", m3 && await g(`${E}.why(Object.assign(${ride}, { what: "spinner" })) !== ""`));
     await g(`(${E}.stop(${S}.runs[0]), ctx.works = ctx.__w, true)`);

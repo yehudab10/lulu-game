@@ -27,6 +27,5 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
 - Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
 - A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).
-- `engine.js › begin` charges her before `ctx.works.raise()`; if that returns null she is not refunded yet (it checks the lot is free first).
 - Fighting for an idea may be too easy for a nobody (freezing the rents by a forged order: 83 %).
 - The first cards for DO are sorted by what people care about most; the coordinator would like them grouped by where + who she is.

@@ -73,9 +73,12 @@ export function begin(idea) {
     const w = I.packWorld(idea, W), i0 = I.clean(idea), run = I.start(i0, I.worldFor({ i: ["", "", idea.where], w }), 0, "i" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
     Object.assign(run, { w, i0, a: [], c: [], at: Date.now(), age: 0 });
     run.t = CLOCK.first; run.paid = P.hers; run.town = town;
+    if (I.needsWorks(idea)) {                                                     // (somebody took the lot in the same second: every coin back, nothing started)
+        try { run.site = ctx.works.raise(i0, idea.where, { paid: P.hers, mins: P.beats * I.BEAT_MS / 60000 }); } catch (e) { console.warn("[bigidea] raise", e); }
+        if (run.site == null) { if (P.hers) addCoins(P.hers, "refund"); if (P.town) S.purse[town] = purse(town) + P.town; saveSoon(); return null; }
+    }
     S.runs.unshift(run);
     news(run, UI.began[Math.floor(I.roll(run.id, idea.seed) * UI.began.length)]);
-    if (I.needsWorks(idea) && works()) { try { run.site = ctx.works.raise(i0, idea.where, { paid: P.hers, mins: P.beats * I.BEAT_MS / 60000 }); } catch (e) { console.warn("[bigidea] raise", e); } }
     trim(); saveSoon();
     emit("bigidea:start", { id: run.id, idea, town, paid: P.hers });
     return run;
