@@ -27,6 +27,8 @@ tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · car
 | airport-terminal | The family of twelve walked past the duty-free cart, whose ✋ was then nearer. |
 | poseperf | On a busy machine a round still ran partly interpreted (every number boxed). The best of up to five: what the code leaves is there every round. |
 | crimecar | Her cart compared with a place read before the wait (3.04 m, line 3). Both at once. |
+| partners ("one court clock", red every night) | Not a drift: the pair's clock stands at 8 s while one is on her way in and starts over at 22 when she's there. The test put its 240 s on top before the guest's had started over (22 − 8 = 14 s apart). It waits for both; the line is 3 s now, it was 6. |
+| friends | Only the group's host ends a race; the test asked A. |
 | petspics | One frame; a goofy dog stops for a sniff. Two seconds of looks. |
 
 airport (the kerb, reported red on main by ci/subway): not reproduced: the kerb parts pass on that main and the whole file passes here, on the new clock.
