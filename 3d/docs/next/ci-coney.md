@@ -10,14 +10,14 @@ The Q there and back · the terminal, Stillwell, the boardwalk, beach, sea, pier
 five people, shells + castle, Zaidy's hat, the painter, the sunset · friends on one train + at the clock · pins.
 Pictures: `3d/docs/qa/coney-*.jpg`.
 
-## Speed (4 alternated pairs each, this machine, software WebGL, the rides at 64a656485 in, on foot: the boardwalk against
+## Speed (4 alternated pairs each, this machine, software WebGL, at 600cad700, everything in, on foot: the boardwalk against
 Manhattan's Broadway; the two of a pair run side by side)
 | | whole frame | scripts | draws | triangles |
 |---|---|---|---|---|
-| LOW | 249.3 ms against 248.3 | 9.4 against 10.3 | 138 against 137 | 157k against 278k |
-| MEDIUM | 386.8 ms against 415.1 | 10.1 against 10.7 | 189 against 166 | 204k against 285k |
+| LOW | 245.7 ms against 244.2 | 10.1 against 9.5 | 140 against 137 | 161k against 275k |
+| MEDIUM | 408.1 ms against 442.1 | 11.4 against 12.4 | 185 against 166 | 199k against 294k |
 
-LOW is level (0.4 %, pairs differ by 3 either way), MEDIUM faster. Not measured on a real phone. `index.js › farOff()` keeps
+LOW is level (0.6 %; single pairs fall either way), MEDIUM about 8 % faster. Not measured on a real phone. `index.js › farOff()` keeps
 small far things off the screen on LOW.
 
 ## Decided

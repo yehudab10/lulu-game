@@ -28,8 +28,11 @@ function make(wide) {
       if (!await t.until(`window.__up === true && __lulu3d.state === "footRun"`, "on foot in Midwood", 120000)) return;
       await finger("touchStart", [[wide ? 420 : 30, wide ? 150 : 300]]); await finger("touchEnd", []); await t.frames(20);
       await g(`(() => { const S = ctx.useit.debug.station; S.ensure(); const s = S.ST.list.find(q => q.name === "KINGS HWY"), F = ctx.foot.debug.F; F.pos.set(s.door.x + 0.6, 0, s.door.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
-      await t.L(`import("./js/features/town/rail.js").then(m => { const S = __lulu3d.ctx.useit.debug.station, s = S.ST.list.find(q => q.name === "KINGS HWY"); for (let i = 0; i < 900; i++) { if (S.trains().some(tr => tr.cfg.local && !S.nextStop(tr, s) && [0.2, 4, 7].every(a => { const r = m.railAt(tr, m.railNow() + a, {}); return r.on && r.dwell && Math.abs(r.z - s.zc) < 1; }))) return i; m.railSkip(1); } })`);
-      await t.frames(6);
+      // (the timetable runs on by itself: a train can pull out between the jump and the look — then the next one, as a player waits)
+      for (let n = 0; n < 6 && !/CONEY/.test(await label()); n++) {
+        await t.L(`import("./js/features/town/rail.js").then(m => { const S = __lulu3d.ctx.useit.debug.station, s = S.ST.list.find(q => q.name === "KINGS HWY"); for (let i = 0; i < 900; i++) { if (S.trains().some(tr => tr.cfg.local && !S.nextStop(tr, s) && [0.2, 4, 7].every(a => { const r = m.railAt(tr, m.railNow() + a, {}); return r.on && r.dwell && Math.abs(r.z - s.zc) < 1; }))) return i; m.railSkip(1); } })`);
+        await t.frames(3);
+      }
       const lq = await label(); t.check("the ✋ is the Q to Coney Island", /CONEY/.test(lq), lq); await tapAt("the Q at Kings Hwy", HAND);
       if (!await t.until(`${D}.CAR.rt && ${D}.CAR.rt.data.riders && !document.querySelector("#coneyCard.on")`, "in the train", 60000)) return;
       await t.frames(30); await t.shot("car");
