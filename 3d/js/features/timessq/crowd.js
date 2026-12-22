@@ -19,6 +19,7 @@ import { meet } from "./screens.js";
 import { L } from "./data.js";
 import { sfx } from "./sfx.js";
 import { CYCLE, CROSSINGS } from "./flow.js";
+import { taken } from "./steps.js";
 
 export const TUNE = {
     //        stand  eve  walk  near figures  thin figures  how near each (m)
@@ -71,7 +72,7 @@ export function walkerAt(w, t) {
 }
 
 // (the costumes' beats — hustlers.js › SPOTS — are kept free of people who stand)
-const BEATS = [[-98.6, 227.5], [-93.6, 252], [-111.5, 236], [-109.3, 250.5], [-98.4, 270.6], [-92.6, 277.4], [-88.6, 244.5], [-88.6, 257], [-96.2, 239.5], [-110.4, 243.5], [-95.4, 274], [-89.5, 250.7]].map(([x, z]) => [x, z, 1.5]);
+const BEATS = [[-98.6, 227.5], [-93.6, 252], [-111.5, 236], [-109.3, 250.5], [-98.4, 270.6], [-92.6, 277.4], [-88.6, 244.5], [-88.6, 257], [-96.2, 239.5], [-110.4, 243.5], [-95.4, 274], [-89.5, 250.7]].map(([x, z]) => [x, z, 1.5]).concat([[-104.5, 249.5, 2.1], [-105.8, 252.6, 1.2]]);      // (…and the star, and the way the lens looks at it)
 const SHARE = [2, 3, 0, 2, 1, 3, 4, 2, 5, 3, 6];      // (which crossing the i-th one uses: most at the tip of the plaza)
 /** Someone who crosses at c (flow.js › CROSSINGS) at time t: over on even turns, back on odd ones, waiting at the kerb between → { x, z, h, walk }. Pure. */
 export function crosserAt(w, t) {
@@ -89,7 +90,7 @@ addPiece("crowd", root => {
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", N = TUNE[tier] || TUNE.medium, g = new THREE.Group(); g.name = "TimesSqCrowd"; root.add(g);
     const stand = spots(T.P.cols.concat(BEATS), N.eve), LN = lanes(), W = LN.reduce((a, l) => a + l.w, 0), walk = [];
     // some sit on the red steps
-    const sit = []; for (let k = 0; k < Math.round(N.stand * 0.2); k++) { const row = Math.floor(rnd(k + 0.77) * (STEPS.n - 1)) + 1, x = STEPS.x - STEPS.w / 2 + 1 + Math.floor(rnd(k + 0.88) * 20) * 0.88; if (sit.some(o => o.row === row && Math.abs(o.x - x) < 0.8)) continue; sit.push(Object.assign(person(8000 + k), { row, x, z: STEPS.z0 + row * STEPS.run + 0.42, y: (STEPS.n - row) * STEPS.rise - 0.02, kind: "sit", h: 0 })); }
+    const sit = []; for (let k = 0; k < Math.round(N.stand * 0.2); k++) { const row = Math.floor(rnd(k + 0.77) * (STEPS.n - 1)) + 1, x = STEPS.x - STEPS.w / 2 + 1 + Math.floor(rnd(k + 0.88) * 20) * 0.88; if (taken(x, row) || sit.some(o => o.row === row && Math.abs(o.x - x) < 0.8)) continue; sit.push(Object.assign(person(8000 + k), { row, x, z: STEPS.z0 + row * STEPS.run + 0.42, y: (STEPS.n - row) * STEPS.rise - 0.02, kind: "sit", h: 0 })); }
     for (let i = 0; i < N.walk; i++) { let r = rnd(i + 0.31) * W, l = LN[0]; for (const q of LN) { r -= q.w; if (r <= 0) { l = q; break; } } const w = person(3000 + i); w.lane = l; w.tour = rnd(i + 0.41) < 0.55; w.v = w.tour ? 0.75 + rnd(i + 0.51) * 0.3 : 1.35 + rnd(i + 0.51) * 0.5; w.ph = rnd(i + 0.61) * 400; w.off = (rnd(i + 0.71) - 0.5) * 0.7; walk.push(w); }
     // the crossers: shared out over the crossings, some ahead, some who only noticed the light now
     const cross = []; for (let i = 0; i < N.cross; i++) { const c = CROSSINGS[SHARE[i % SHARE.length]], w = person(6000 + i); w.c = c; w.v = 1.35 + rnd(i + 0.33) * 0.55; w.late = rnd(i + 0.43) * Math.max(0, Math.min(9, c.win[1] - c.len / w.v - 2)); w.off = (rnd(i + 0.53) - 0.5) * (c.wide - 0.5); w.wa = rnd(i + 0.63) * 1.1; w.wb = rnd(i + 0.73) * 1.1; w.phone = rnd(i + 0.83) < 0.3; cross.push(w); }

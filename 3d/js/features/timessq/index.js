@@ -18,7 +18,7 @@
 //    ball            ball.js › state now + next()
 //    debug }
 //    (traffic.js the stream round the bow-tie, flow.js its timetable · agent.js the ticket for blocking the box · costumes.js, hustlers.js the costume hustlers ·
-//    corner.js her turn in the bagel · lines.js what they say)
+//    corner.js her turn in the bagel · live.js her face on a screen · steps.js the red steps' seats · lines.js what they say)
 //  Events: timessq:ticket { amount, late } · timessq:built { root } · timessq:gone · timessq:show { id, ad } · timessq:midnight { year }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
@@ -36,6 +36,8 @@ import { TRAFFIC } from "./traffic.js";
 import { AGENT } from "./agent.js";
 import { HUST } from "./hustlers.js";
 import { CORNER_ST } from "./corner.js";
+import { LIVE } from "./live.js";
+import "./steps.js";
 import "./ball.js";
 
 const src = (k, ...a) => { const S = SOURCE.by; if (!S) return null; try { return S[k](...a); } catch (e) { fail("source " + k, e); return null; } };
@@ -139,5 +141,7 @@ ctx.timessq = {
     theater: Object.assign({}, THEATER),
     ball: null,
     corner: { on: false },
-    debug: { T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, hust: HUST, corner: CORNER_ST, crowd: CROWD, build, drop, err: () => T.err },
+    /** Her own print from the star on the plaza (live.js): decor hangs it. */
+    picture: () => LIVE.picture(), printNo: () => LIVE.printNo(),
+    debug: { T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, hust: HUST, corner: CORNER_ST, live: LIVE, crowd: CROWD, build, drop, err: () => T.err },
 };

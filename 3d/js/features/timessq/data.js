@@ -76,5 +76,11 @@ export const L = {
         ticket: "🎫 Blocking the box — Broadway + Seventh-ish",
         lulu: ["I was in it for ONE second! …Ninety seconds!", "It's not my box! Whose box is it?!"],
     },
+    // 🎥 her face on the screen (live.js). lines[0] is the tag in the corner
+    live: {
+        star: ["STAND HERE", "LOOK UP"], keep: p => `📸 KEEP THIS ONE: ${p}`, broke: "A print is 4 coins. The face is free.", got: "It's rolled up in your bag. Hang it on your wall.",
+        lines: ["LIVE", "WHO IS THAT?!", "SOMEBODY'S DAUGHTER", "SHE NEEDS A SWEATER", "NOT AN AD. A PERSON.", "SINGLE? ASK HER MOTHER", "STILL STANDING THERE"],
+        lulu: ["That's ME! That's my FACE! It's the size of a BUS!", "Hi, Ima! …Can Ima see this?", "Oh no. My hair is forty feet wide."],
+    },
     phone: { before: at => `The ball drops at Times Square-ish tonight, ${at}`, moved: at => `The ball rests on Shabbos. It drops ${at}` },
 };
