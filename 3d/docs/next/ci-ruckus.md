@@ -74,8 +74,14 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 - The lawyer takes 12 coins once per hit person: a cost, never a payout. Nothing pays her.
 - A roll in the wind-up calls it off; ✋ puts her fists down.
 
-## Hand-over (step 1, 2026-12-22)
-Done: the engine, hands + nine props, seven answers + four kinds of onlookers, law, memory, setting, the button, test `ruckus`.
-Asked by the coordinator before it goes ON (2026-12-22): strangers see it · the button by a real finger both ways + a controller · the never list in every town ·
-no pepper toast · people go where she can see them + the camera's one step aside · close pictures (`3d/docs/qa/ruckus-5-*.jpg`) · `law`. All built; the switch waits for the yes.
-Left in step 1: the props looked at one by one; the cop + the crooks still get houseitems' BONK (their chase code owns their place). Then steps 2–5 as planned.
+## Hand-over (step 1 LANDED ON, 2026-12-22, c1700b48)
+**What's there:** the engine (`features/ruckus/`, how to add things: ARCHITECTURE › Ruckus), hands + nine props, seven answers + four kinds of onlookers, somebody who hits
+back, cousins, law, memory, ⚙️ gentle, the 🥊 button (finger both ways, pad, keys), strangers see it, the never list in Lakewood / Midwood / Coney / Manhattan, the camera's step.
+**Tests:** `ruckus` · `ruckustouch` + `ruckustouchup` · `ruckustowns` · `ruckusfriends` (two pages: run it ALONE, slow next to others). Films: `scripts/looktest/ruckus.js <dir> <nature>
+<weapon> <hold s> close|game|gametall <n> <every>` (env `OFF=3.6` = open road) · `ruckusperf.js [free]`.
+**Learnt the hard way:** on foot `ctx.car.pos` is HER; online walkers follow the world clock (`ped.holdT` stops one); a ✋ press may sit her on a bench; polls on the fast clock can step over 3 s.
+**Not done in step 1:** nobody has LISTENED to the sounds (synth, `sound.js`); the props weren't each filmed close; the owner has to answer the age rating (`store/OWNER_TODO.md`);
+"no faucet" = a check of seven fights, not a long sim (needed the moment anything in here can pay).
+**Next, step 2** (nobody's yes needed: AGENTS.md › 5; the lines that hold still hold): cops + crooks fly too (their chase code owns their place: `foot.chase.p`, crime/porch, underworld's
+pickpocket → a RigBody whose `move` writes back) · food (pies, kugel thrown, seltzer in the face; fights that spread) · breaking things (pooled, somebody sweeps, somebody pays) · the bar brawl
+(rooms: people there are the interiors engine's, offer them; the dust cloud with arms, a shoe and a chicken) → 3 the ring + fights that come to her → 4 launchers, traps, machines → 5 friends.
