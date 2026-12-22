@@ -51,6 +51,11 @@ Object.assign(SPECIES, {
     goat:    { id: "goat",    name: "Goat",  comes: "rope", home: "farm", tricks: false, car: "seat", looks: ["white", "brown", "patch"] },
     goose:   { id: "goose",   name: "Goose", comes: "goose", home: "farm", tricks: false, car: "seat", looks: ["white"] },      // (no rope: she comes because she wants to)
 });
+// (the city's own: features/animals/locals.js draws them with the same body; nobody's pet, never on the wire)
+Object.assign(SPECIES, {
+    raccoon: { id: "raccoon", name: "Raccoon", comes: "aloof", home: "street", tricks: false, car: "", looks: [""] },
+    pigeon:  { id: "pigeon",  name: "Pigeon",  comes: "aloof", home: "street", tricks: false, car: "", looks: [""] },
+});
 export const SPECIES_ORDER = ["dog", "cat", "parrot", "rabbit", "hamster", "goldfish", "turtle"];
 
 /** LOOKS: `<species>.<look>` → what the shop card says + the adoption fee. The shape itself is shapes.js › same key. */
@@ -70,7 +75,7 @@ export const LOOKS = {
 /** NAMES are PICKED (other players see them — no free text). One list per species; index = what goes over the wire. */
 export const NAMES = {
     dog:      ["Kugel", "Cholent", "Shnitzel", "Babka", "Kishke", "Latke", "Gribenes", "Farfel", "Motek", "Shlumpy", "Reb Woof", "Tzimmes"],
-    cat:      ["Lokshen", "Shmutz", "Rebbetzin", "Bissli", "Ketzele", "Schmaltz", "Pilpel", "Gefilte", "Shluffy", "Mittens Goldberg"],
+    cat:      ["Lokshen", "Shmutz", "Rebbetzin", "Bissli", "Ketzele", "Schmaltz", "Pilpel", "Gefilte", "Shluffy", "Mittens Goldberg", "Perel"],
     parrot:   ["Chatzkel", "Yenta", "Pretzel", "Shayna", "Mr. Nu", "Kvetch", "Polly Esther", "Zeidy"],
     rabbit:   ["Kneidel", "Mandel", "Hopsalot", "Tzitzi", "Rugelach", "Bamba"],
     hamster:  ["Kichel", "Nosh", "Pupik", "Bagel", "Shpitz", "Knish"],
@@ -180,6 +185,8 @@ ITEMS.arcadeCollar = { id: "arcadeCollar", kind: "wear", name: "Golden-ticket co
 ITEMS.arcadeSweater = { id: "arcadeSweater", kind: "wear", name: "High-score sweater", price: 0, prize: true, slot: "body", shape: "sweater", col: "#00897B", for: ["dog", "cat"] };
 // (stage 3: a seasonal prize — AFTER the others: the wire letters already out there never move)
 ITEMS.arcadeScarf = { id: "arcadeScarf", kind: "wear", name: "Winter scarf", price: 0, prize: true, slot: "neck", shape: "bandana", col: "#FAFAFA", trim: "#E53935", for: ["dog", "cat"] };
+// (the pet show's first prize: features/animals/show.js. LAST of the prize wear: the wire's letters never move)
+ITEMS.showRosette = { id: "showRosette", kind: "wear", name: "First-place rosette", price: 0, prize: true, slot: "neck", shape: "rosette", col: "#2E6FD9", trim: "#FFD54F", for: ["dog", "cat", "rabbit", "parrot"] };
 ITEM_ORDER.push("bedPlush", "bedRoyal");
 
 /** HOW BIG A PET IS IN THE WORLD (× the kit's own size; key = species or species.look). She is a cartoon with a big head —
@@ -187,5 +194,5 @@ ITEM_ORDER.push("bedPlush", "bedRoyal");
  *  knee. Used wherever a pet stands in the world (with her, at home, other players' pets): `ctx.pets.sizeOf(species, look)`.
  *  The pet store's pens / podium should ask the same number. The stay-home little ones are sized by their cage / bowl / tank. */
 export const SIZE = { "dog.fluffy": 1.6, "dog.goofy": 1.08, "dog.sausage": 1.6, cat: 1.55, rabbit: 2.1, parrot: 1.25, hamster: 1, goldfish: 1, turtle: 1,
-    goat: 1.28, "goat.patch": 0.92, goose: 1.5 };
+    raccoon: 1.9, pigeon: 1.9, goat: 1.28, "goat.patch": 0.92, goose: 1.5 };
 export const BALL_R = 0.17;        // m: the fetch ball (reads at 10 m)

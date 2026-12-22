@@ -14,16 +14,16 @@ css("broadway", `
 #bwCap.on { opacity: 1; transform: translate(-50%, 0); }
 #bwCap b { display: block; font-size: 13px; font-weight: 700; letter-spacing: .03em; opacity: .95; }
 #bwCap i { font-style: normal; } #bwCap.sung i { opacity: .55; transition: opacity .12s, color .12s; } #bwCap.sung i.o { opacity: 1; color: var(--ink2, #FFE082); } #bwCap.sung i.n { display: inline-block; opacity: 1; color: #fff; transform: translateY(-3px); }
-#bwActs { position: fixed; z-index: 7; display: flex; gap: 7px; right: calc(max(12px, env(safe-area-inset-right)) + 4px); bottom: max(12px, env(safe-area-inset-bottom)); flex-direction: column; opacity: 0; transition: opacity .25s; pointer-events: none; }
-#bwActs.on { opacity: 1; } #bwActs.on button { pointer-events: auto; }
-#bwActs button { width: min(52px, 11.6vh); height: min(52px, 11.6vh); border-radius: 50%; border: 3px solid #2B1B2E; background: #FFF3DC; padding: 0; display: grid; place-items: center; box-shadow: 0 3px 0 #2B1B2E; transition: transform .1s, background .15s, opacity .2s; cursor: pointer; position: relative; }
-#bwActs button svg { width: 66%; height: 66%; display: block; } #bwActs button.down, #bwActs button:active { transform: translateY(3px) scale(.94); box-shadow: 0 0 0 #2B1B2E; } #bwActs button.sel { background: #FFD54F; } #bwActs button.hit { background: #69F0AE; } #bwActs button.no { display: none; }
-#bwActs button.call { animation: bwCall .5s infinite alternate; background: #FF80AB; } @keyframes bwCall { to { transform: scale(1.12); } }
-@media (orientation: portrait) { #bwActs button { width: 52px; height: 52px; } #bwActs { flex-direction: row; right: auto; left: 50%; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); } body.bw-seat { --bw-up: 78px; } #bwCap { font-size: 19px; } }
-body.tv #bwCap { font-size: 32px; } body.tv #bwCap b { font-size: 20px; } body.tv #bwActs button { width: 74px; height: 74px; } 
+.bw-acts { position: fixed; z-index: 7; display: flex; gap: 7px; right: calc(max(12px, env(safe-area-inset-right)) + 4px); bottom: max(12px, env(safe-area-inset-bottom)); flex-direction: column; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.bw-acts.on { opacity: 1; } .bw-acts.on button { pointer-events: auto; }
+.bw-acts button { width: min(52px, 11.6vh); height: min(52px, 11.6vh); border-radius: 50%; border: 3px solid #2B1B2E; background: #FFF3DC; padding: 0; display: grid; place-items: center; box-shadow: 0 3px 0 #2B1B2E; transition: transform .1s, background .15s, opacity .2s; cursor: pointer; position: relative; }
+.bw-acts button svg { width: 66%; height: 66%; display: block; } .bw-acts button.down, .bw-acts button:active { transform: translateY(3px) scale(.94); box-shadow: 0 0 0 #2B1B2E; } .bw-acts button.sel { background: #FFD54F; } .bw-acts button.hit { background: #69F0AE; } .bw-acts button.no { display: none; }
+.bw-acts button.call { animation: bwCall .5s infinite alternate; background: #FF80AB; } @keyframes bwCall { to { transform: scale(1.12); } }
+@media (orientation: portrait) { .bw-acts button { width: 52px; height: 52px; } .bw-acts { flex-direction: row; right: auto; left: 50%; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); } body.bw-seat { --bw-up: 78px; } #bwCap { font-size: 19px; } }
+body.tv #bwCap { font-size: 32px; } body.tv #bwCap b { font-size: 20px; } body.tv .bw-acts button { width: 74px; height: 74px; } 
 body.bw-seat #hud .int-chip, body.bw-seat #stickZone { opacity: 0; } body.bw-dark #hud .hud-top { opacity: .28; transition: opacity .6s; }
 `);
-const svg = s => `<svg viewBox="0 0 40 40" fill="none" stroke="#2B1B2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+export const svg = s => `<svg viewBox="0 0 40 40" fill="none" stroke="#2B1B2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
 export const ICON = {
     clap: svg(`<path d="M13 21 8 14c-1-2 1-4 3-2l6 7" fill="#FFCC9E"/><path d="M12 22 20 10c1.400-2 4.200-.4 3 2l-3 6 5-7c1.500-2 4.200-.2 3 2l-4 7 3.500-4c1.600-1.700 4 .1 2.800 2.200L25 29c-3 5-9 6-12.500 2S9.500 25 12 22Z" fill="#FFCC9E"/><path d="M30 6l1.500-3M34 10l3-1.500M8 7 6 4" stroke="#FF7043"/>`),
     laugh: svg(`<circle cx="20" cy="20" r="15" fill="#FFD54F"/><path d="M10 17c1.500-3 5-3 6 0M24 17c1.500-3 5-3 6 0"/><path d="M11 22h18c0 6-4 9.500-9 9.500S11 28 11 22Z" fill="#fff"/><path d="M15 29.500c2.500-3 7.500-3 10 0" stroke="#E53935"/>`),
@@ -33,7 +33,7 @@ export const ICON = {
     stand: svg(`<circle cx="20" cy="8" r="5" fill="#FFCC9E"/><path d="M20 14v12M20 26l-5 10M20 26l5 10M20 17 9 9M20 17 31 9"/><path d="M5 5l2 2M35 5l-2 2M3 13h3M37 13h-3" stroke="#FF7043"/>`),
 };
 const cap = document.createElement("div"); cap.id = "bwCap"; cap.setAttribute("aria-live", "off"); document.body.appendChild(cap);
-const bar = document.createElement("div"); bar.id = "bwActs"; document.body.appendChild(bar);
+const bar = document.createElement("div"); bar.id = "bwActs"; bar.className = "bw-acts"; document.body.appendChild(bar);
 const ACTS = ["clap", "laugh", "candy", "shout", "glasses", "stand"], NAMES = { clap: "Clap", laugh: "Laugh", candy: "Unwrap a candy", shout: "Shout something", glasses: "Opera glasses", stand: "Stand up and cheer" };
 const BTN = {}; let queue = [];
 for (const id of ACTS) { const b = BTN[id] = document.createElement("button"); b.innerHTML = ICON[id]; b.setAttribute("aria-label", NAMES[id]); b.dataset.act = id; b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); queue.push(id); }); bar.appendChild(b); }

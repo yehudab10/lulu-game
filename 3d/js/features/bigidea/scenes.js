@@ -27,7 +27,7 @@ export const FIGHT = {
 /** What each one-day thing looks like. */
 export const DAY = {
     parade: { march: 14, pose: "cheer", watch: 5, props: [] }, cookoff: { props: ["pots"], n: 7, chat: 1 }, onesong: { props: ["stage"], n: 8, pose: "cheer", singer: 1 }, picklefest: { props: ["barrels", "pots"], n: 8, chat: 1 },
-    nap: { props: ["chairs"], n: 6, sit: 1, pose: "nap" }, fireworks: { props: ["rockets"], n: 7, pose: "photo" }, feast: { props: ["longtable"], n: 10, sit: 1, chat: 1 },
+    nap: { props: ["chairs"], n: 6, sit: 1, pose: "nap" }, fireworks: { props: ["rockets"], n: 7, pose: "photo" }, feast: { props: ["longtable"], n: 10, sit: 1, chat: 1 }, petshow: { props: ["chairs"], n: 8, pose: "cheer", chat: 1 },
 };
 const R = (...a) => I.roll(...a);
 /** Is this one-day thing happening now? (while it's on, and for a good while after it was carried) */

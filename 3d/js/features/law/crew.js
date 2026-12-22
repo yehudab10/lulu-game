@@ -159,7 +159,10 @@ function hostEvent(uid, k, a) {
         }
         if (!other) return;
         hostSet(pz => {
-            const ca = activeOf(pz, uid), cb = activeOf(pz, other);
+            let ca = activeOf(pz, uid), cb = activeOf(pz, other);
+            // (the crew of their LAST trouble, caught and out again, lives on a few seconds: a new crime together in that time was
+            //  "already in one", then that one ended — and each was chased alone. Both on a NEW chase = that story is over)
+            if (ca && ca === cb && ca.b0) { ca.ph = "done"; ca.end = Math.round(t); ca = cb = null; }
             if (ca && cb) return false;                                    // (each already in one: leave it)
             if (!ca && !cb) { newCrew(pz, [other, uid], ""); return; }
             const c = ca || cb, add = ca ? other : uid;

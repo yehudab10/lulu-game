@@ -21,6 +21,7 @@ import { clothesUse } from "../../clothes/data.js";
 import { cityhallUse } from "../../cityhall/place.js";
 import { marketUse, marketFace } from "../../market/place.js";
 import { dmvUse } from "../../dmv/place.js";
+import { cinemaUse, cinemaClearing } from "../../cinema/place.js";
 
 // the grid
 const OP = -250, E8 = -165, CIA = -80, E15 = 5, RAIL = 45, E16 = 85, OA = 175;
@@ -61,6 +62,7 @@ export default {
     // row (0 = Ave M → L, 1 = L → K, 2 = K → J); "k,Kings Hwy": the 4-sided blocks between Kings Hwy and Avenue M.
     clearings: [          // (features/works/lots.js: empty lots an idea can be built on; the houses in the gap are left out)
         { block: "2,1", face: "s", w: 22, d: 19, spot: "worksLot1" }, { block: "0,2", face: "e", w: 22, d: 19, spot: "worksLot2" },
+        ...cinemaClearing({ block: "2,0", face: "n", u: -14 }),       // (features/cinema: The Dent stands in its gap)
     ],
     blockDefault: "mwhomes",
     blocks: {
@@ -121,6 +123,8 @@ export default {
         // features/dmv (roadmap 53): the Midwood DMV on Avenue K, next door west of Borough Hall (across Coney Island Ave) — a
         // code-built one-storey office + its road-test lot, a house either side; its door is a ✋ (features/dmv/office.js)
         dmv: dmvUse({ with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
+        // features/cinema (roadmap 86): The Dent, the old movie theater — it stands in a clearing (above), so no other house in town moves
+        cinema: cinemaUse(),
         // features/family (roadmap 32 · stage C): the Avenue M Ballroom — Lakewood's simcha-hall model in Midwood, a store row
         // either side; its door is a ✋ (Avigail's wedding plays inside on the hall's evenings — features/family/hall.js)
         simchahall: { key: "town_hall", fallback: "town_mw_store", dims: { w: 34, d: 22, prot: 4.3 }, sign: L.SIGNS.simchahall, spot: "simchaHall",

@@ -13,7 +13,7 @@ import { lodBody } from "./ambient.js";
 import { nearCarsMesh, setShapeAt } from "./carshape.js";
 import { skyUniforms } from "./nearcars.js";
 import { flowMeets } from "../openworld/towntraffic.js";
-import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
+import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, keptOut, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
 
 registerKind("town_van", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#C3C8CE" } });
 registerKind("town_bus", { len: 10.6, halfW: 1.25, circles: [-3.6, -1.2, 1.2, 3.6], r: 1.3, mass: 5, model: "roadevents_school_bus", paint: false });
@@ -334,7 +334,7 @@ function doubleParked(street, dir, node) {
 function moveAt(c, T, node) {
     if (T.pick && T.pick.node === node) return T.pick.m;
     const R = routeOf(c.kind);
-    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node));
+    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node) && !keptOut(m.street, m.dir, node));
     if (R) { const ok = moves.filter(m => R.has(m.street)); if (ok.length) moves = ok; }
     // (not into a block with a van double-parked in that lane: whoever did stood behind it for good, and the queue grew back into the
     //  crossing — ci/reds2; if every way is like that, any will do)
@@ -497,6 +497,7 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
         const dir = C.rnd() < 0.5 ? 1 : -1;
         if (blocked(st.id, 1, st.cross[seg].node) && dir > 0) continue;
         if (blocked(st.id, -1, st.cross[seg + 1].node) && dir < 0) continue;
+        if (keptOut(st.id, 1, st.cross[seg].node)) continue;
         if (doubleParked(st.id, dir, st.cross[dir > 0 ? seg : seg + 1].node)) continue;
         const p = streetPoint(st, along, laneD(dir), _p);
         const w = toWorld(p.x, p.z, _nw), wx = w.x, wz = w.z;

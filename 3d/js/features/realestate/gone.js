@@ -20,6 +20,8 @@ export const GONE = {
     "lakewood:109:215": ["142 Minivan Way", 11000], "lakewood:115:215": ["144 Minivan Way", 10450], "lakewood:127:215": ["148 Minivan Way", 10100], "lakewood:133:215": ["148 Minivan Way", 9900],
     "lakewood:166:88": ["161 Carpool Ln", 9000], "lakewood:171:88": ["163 Carpool Ln", 9000], "lakewood:177:88": ["165 Carpool Ln", 10100], "lakewood:187:89": ["169 Carpool Ln", 11000],
     "lakewood:193:89": ["171 Carpool Ln", 11000], "lakewood:201:88": ["173 Carpool Ln", 9000], "lakewood:206:88": ["175 Carpool Ln", 9000], "lakewood:212:88": ["177 Carpool Ln", 9000],
+    // 2026-12-22: the old movie theater on Avenue L (features/cinema): two houses, four front doors
+    "midwood:-17:32": ["178 Avenue L", 14700], "midwood:-33:32": ["172 Avenue L", 7000], "midwood:-28:32": ["174 Avenue L", 7000], "midwood:-23:32": ["176 Avenue L", 7000],
 };
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), fmt = n => Math.round(n).toLocaleString("en-US");
 const loanOf = id => { try { return (ctx.bank && ctx.bank.loanOn && ctx.bank.loanOn(id)) || null; } catch (e) { return null; } };

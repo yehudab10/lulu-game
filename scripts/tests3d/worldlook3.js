@@ -38,9 +38,11 @@ module.exports = {
     const look = async (name, a, d, a2, d2) => { const p = await streetPt(name, a, d), q = await streetPt(name, a2, d2); return p && q ? { x: p.x, z: p.z, yaw: Math.atan2(q.x - p.x, q.z - p.z) } : null; };
     const near = () => g(`import("./js/features/town/plan.js").then(P => { const N = ctx.town.debug.S.T.nearCars; if (!N) return null;
       const c = ctx.camera.position, l = P.toLocal(c.x, c.z, {}), fw = c.clone(); ctx.camera.getWorldDirection(fw);
-      const f = P.toLocal(c.x + fw.x, c.z + fw.z, {}), fl = Math.hypot(f.x - l.x, f.z - l.z) || 1, ux = (f.x - l.x) / fl, uz = (f.z - l.z) / fl; let in10 = 0;
+      const f = P.toLocal(c.x + fw.x, c.z + fw.z, {}), fl = Math.hypot(f.x - l.x, f.z - l.z) || 1, ux = (f.x - l.x) / fl, uz = (f.z - l.z) / fl; let in10 = 0, lifted = 0;
       for (const pc of N.list) if (!pc.gone && !pc.live && Math.hypot(pc.x - l.x, pc.z - l.z) < 13 && (pc.x - l.x) * ux + (pc.z - l.z) * uz > -2) in10++;
-      return { near: N.mesh.count, hero: N.hero ? N.hero.count : -1, in10,
+      // (a car she's beside on foot is lifted out of the kerb as an object of its own — in the same hero build, two at most: parked.js › lift)
+      for (const pc of N.list) if (pc.live && pc.live.hero && Math.hypot(pc.x - l.x, pc.z - l.z) < 13 && (pc.x - l.x) * ux + (pc.z - l.z) * uz > -2) lifted++;
+      return { near: N.mesh.count, hero: N.hero ? N.hero.count + lifted : -1, in10,
         heroTris: N.hero ? N.hero.geometry.attributes.position.count / 3 : 0, nearTris: N.mesh.geometry.attributes.position.count / 3 }; })`);
 
     // Lulu on the sidewalk right beside the kerb cars (E 34th St: the facades' black car; Avenue M's kerb)
@@ -50,6 +52,12 @@ module.exports = {
       { where: "cars-side", foot: await look("E 34th St", 150, -6.4, 150, -1) },
       { where: "cars-ahead", foot: await look("E 34th St", 160, -9.5, 190, -13) },
     ];
+    // (…and beside whichever car really stands nearest to her now: the four spots above were written for the kerbs of 2026-12-05, and the
+    //  cars have been re-parked since — not one within 10 m of any of them, so nothing asked for the hero build)
+    views.push({ where: "cars-beside", foot: await g(`import("./js/features/town/plan.js").then(P => { const N = ctx.town.debug.S.T.nearCars, l = P.toLocal(ctx.foot.pos.x, ctx.foot.pos.z, {}); if (!N) return null;
+      const pc = N.list.filter(c => !c.gone && !c.live).sort((a, b) => Math.hypot(a.x - l.x, a.z - l.z) - Math.hypot(b.x - l.x, b.z - l.z))[0]; if (!pc) return null;
+      const d = Math.hypot(l.x - pc.x, l.z - pc.z) || 1, a = ctx.town.plan.world(pc.x + (l.x - pc.x) / d * 3, pc.z + (l.z - pc.z) / d * 3, {}), b = ctx.town.plan.world(pc.x, pc.z, {});
+      return { x: a.x, z: a.z, yaw: Math.atan2(b.x - a.x, b.z - a.z) }; })`) });
     const hours = SHOTS ? ["noon", "night"] : ["noon"];
     const out = {};
     for (const v of views) {

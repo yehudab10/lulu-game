@@ -253,6 +253,7 @@ export function* buildTownSteps(def) {
     }
     // crosswalks, stop bars (a stop sign at every approach but the circle's and a priority road's)
     for (const n of PL.NODES) {
+        if (n.signal) continue;                                          // (a light: whoever runs it paints its zebras)
         for (const sid of [n.ns, n.ew]) {
             const st = PL.STREETS[sid], cs = otherAt(n, sid), na = nodeAlong(st, n);
             for (const dir of [-1, 1]) {
@@ -355,6 +356,7 @@ export function* buildTownSteps(def) {
 
     // ── street furniture: parked cars, lamps ─────────────────────────────
     const chair = def.chair && street(def.chair.street);
+    if (def.noPark && def.noPark.length) T.noPark = [...(T.noPark || []), ...def.noPark];          // (a kerb the town keeps clear: { x, z, r }, town-local)
     const parkSkip = 1 - (def.parkRate != null ? def.parkRate : 0.58);
     function lampAt(x, z, rot) {
         const lm = mergeLamps && staticOf("town_lamp");
@@ -965,9 +967,10 @@ function* placeFace(B, kind, fr, counters, clear = null) {
     // a one-off landmark face split in two (the railway runs through it): the other half is ordinary shops
     if ((kind === "bakery" && T.spots.bakery) || (kind === "mwpizza" && T.spots.pizza) || (kind === "carsvc" && T.spots.carsvc)) kind = "avej";
     const gaps = (clear || []).map(c => ({ c, u: fr.len / 2 + (c.u || 0), h: c.w / 2 })), inGap = (u, w) => gaps.some(g => Math.abs(u - g.u) < g.h + w / 2);
-    for (const { c, u } of gaps) { const sp = lotSpotOf(fr, u, { dims: c }); T.spots[c.spot] = sp; (T.noPark || (T.noPark = [])).push(sp.noPark); }
-    for (const it of layoutFace(kind, fr.len, R, B.def)) {
-        yield "item"; const cut = gaps.length > 0 && inGap(it.u, (DIMS[it.key] || { w: 3.4 }).w - 0.6);
+    for (const { c, u } of gaps) { if (c.use) continue; const sp = lotSpotOf(fr, u, { dims: c }); T.spots[c.spot] = sp; (T.noPark || (T.noPark = [])).push(sp.noPark); }
+    const items = layoutFace(kind, fr.len, R, B.def); for (const { c, u } of gaps) { const use = c.use && B.def.uses && B.def.uses[c.use]; if (use && models[use.key]) items.push({ key: use.key, u, own: true, use }); }      // (a landmark in the gap: features/cinema)
+    for (const it of items) {
+        yield "item"; const cut = gaps.length > 0 && !it.own && inGap(it.u, (DIMS[it.key] || { w: 3.4 }).w - 0.6);
         const D = DIMS[it.key] || (it.use && it.use.dims) || { w: 10, d: 10, prot: 0 };
         const back = D.prot + D.d / 2;       // centre's distance in from the lot line
         const lotX = fr.ox + fr.ux * it.u, lotZ = fr.oz + fr.uz * it.u;

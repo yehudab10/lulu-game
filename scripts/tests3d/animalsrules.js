@@ -23,5 +23,11 @@ module.exports = {
     t.check("the pets' letters on the wire haven't moved", R.toWire({ sp: "dog", look: "goofy", name: 3, wear: {} }) === "01.3" && R.fromWire("60.0").sp === "turtle" && P.WIRE_ORDER.slice(0, 7).join() === P.SPECIES_ORDER.join());
     t.check("a goat is not for sale", !P.SPECIES_ORDER.includes("goat") && !Object.keys(P.LOOKS).some(k => k.startsWith("goat")));
     t.check("rubbish on the wire is no animal", [null, "", "zz.z", "70", "7z.0", "70.zz", "70.0.zzzzzzzzzzzzz"].every(w => R.fromWire(w) === null || R.fromWire(w) === undefined));
+    // 🏆 the pet show in numbers (show-rules.js, 3,000 shows a row): playing well wins, the others get better but never unbeatable, cheating is a gamble, and there's not a coin in it
+    const SR = await imp("animals/show-rules.js"), SD = await imp("animals/show-data.js"), win = o => { let n = 0; for (let i = 0; i < 3000; i++) n += SR.simShow(i * 7919 + 3, o).place === 1 ? 1 : 0; return n / 3000; };
+    const a = win({ skill: 0.9, wins: 0 }), b = win({ skill: 0.9, wins: 25 }), c = win({ skill: 0.3, wins: 0 }), d6 = win({ skill: 0.6, wins: 3 }), k6 = win({ skill: 0.6, wins: 3, kugel: true }), k9 = win({ skill: 0.6, wins: 3, kugel: true, recent: 4 }), q9 = win({ skill: 0.9, wins: 3, squeak: true });
+    t.check("played well she wins; badly she doesn't; after 25 wins it's harder, never a wall", a > 0.9 && c < 0.1 && b > 0.5 && b < a, [a, b, c].map(v => v.toFixed(2)).join(" ")); t.check("the kugel helps, each slice less; the sleeve can only hurt a good player", k6 > d6 && k9 < k6 && q9 < a, [d6, k6, k9, q9].map(v => v.toFixed(2)).join(" "));
+    t.check("the show pays no coins (its files never hand one out)", !/addCoins|wallet\.add|rt\.coins|rt\.star/.test(fs.readFileSync(path.join(base, "animals/show.js"), "utf8") + fs.readFileSync(path.join(base, "animals/locals.js"), "utf8")));
+    const LD = await imp("animals/locals-data.js"); t.check("nobody is hurt in the new lines either; one of them short enough for a bubble each", !/slaughter|shecht|kill|sacrific|korban|kappor|\bbet\b|wager/i.test(JSON.stringify([LD.LC_L, SD.SL])) && Object.values(LD.LC_L.raccoon).flat().every(x => x.length < 110));
   },
 };

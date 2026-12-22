@@ -498,6 +498,15 @@ const IN = {
             });
             picture(k, tex, 1.1, 0.7, 0.8, 1.62, "#FFD54F", 0.05);
         },
+        tsq_photo(k) {            // (her own print off the big screen: features/timessq/live.js; somebody else's wall = the star, drawn)
+            const TQ = ctx.timessq, im = TQ && TQ.picture ? TQ.picture() : null;
+            const tex = paintTex("art:tsq_photo:" + (im ? TQ.printNo() : 0), 448, 208, (g, W, H) => {
+                if (im) return g.drawImage(im, 0, 0, W, H);
+                g.fillStyle = "#F0123F"; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H * 0.65); g.fillStyle = "#FF9614"; for (let i = 0; i < 9; i++) { g.rotate(Math.PI * 2 / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-60, 420); g.lineTo(60, 420); g.fill(); } g.restore();
+                g.fillStyle = "#FFF8EE"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 34 : 82; g.lineTo(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r); } g.closePath(); g.fill();
+            });
+            picture(k, tex, 1.3, 0.6, 0.8, 1.62, "#2B2B33", 0.05);
+        },
         coney_poster(k) {
             const tex = paintTex("art:coney_poster", 256, 360, (g, W, H) => {
                 g.fillStyle = "#F5E9CF"; g.fillRect(0, 0, W, H); g.fillStyle = "#4FB3D9"; g.fillRect(14, 110, W - 28, 170);

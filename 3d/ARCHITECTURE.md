@@ -1332,7 +1332,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
-| broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). Hers alone: strikes, the call-up (others see her walk onto the stage). |
+| broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
@@ -5807,6 +5807,12 @@ never a real company's mark, building shape or product.
   side if that was no better.
 - **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
+- **The city's own** (`locals.js`): `outHere(town, hour, rest)` says who, `spots()` where (from the posters' walls, `kerbAt`, the laundromat's door, the rail station, a
+  front door), `STEP[kind]` what one does this frame; bodies are pets' `Companion`s built within 85 m. A new one = a row in `LOCALS`, a spot, a step, a talk. They
+  are kit species outside `SPECIES_ORDER` and `WIRE_ORDER`. `LC.racket` { what, t, x, z } = a noise outside: entering a house near it calls `homes.distract` once.
+- **The pet show** (`show.js`): the store's `rt.opts.exit` is swapped for one that opens the next room (state `petShowStep` between them). Its animals are its own
+  (`beast`), her real one waits outside (`NEVER`). `lens(rt, shot)` holds the engine's fixed camera (`camTo` + `cam.fixed`), `camBack` frees it. A round = a
+  `runMode` that resolves to 0…1; `mode.dbg` is what a test plays with (getters on the mode itself are lost: the engine copies it).
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.
 
@@ -6877,6 +6883,17 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   `slow` frames); nobody behind the camera or between it and her. `CROWD.mood` is the ball's.
 - **The ball**: `drop.js` (pure): `dropOf(year)`, `next(ms)`, `stateAt(ms)` → `up · eve · fall · party · down · lit · rest`. `ctx.timessq.debug.ball.at(ms, hold?)` pretends a time. The dark round midnight = `G.atmosClock`, only
   while nobody else drives it, handed back when she walks out.
+- **The traffic** (`flow.js`, pure, checked in Node): everything repeats every `CYCLE` (60 s) of the world's clock. One platoon (`KIND`: 7 slots, slot 3 the slow one) is worked out once, from standing at
+  Broadway's red light until it stands there again `LAPS` (3) cycles later; the platoons are the same journey a cycle apart, so `uAt(platoon, slot, t)` = metres along the way is a look-up and friends see one jam (0 messages).
+  `CROSSINGS[].win` = when the stream leaves a gap there, worked out from the same table: that's when people walk (`crowd.js › crosserAt`). `VANS` / `vansAt(n)`; `swingAt` = how far the stream goes round one. Change a number, run `timessqtraffic`.
+  `traffic.js` turns it into `ctx.traffic` cars (immune, `obj` hidden, drawn as 3 instanced meshes). `S.lag` = metres behind the timetable on THIS screen: it holds behind her, friends, other traffic; off its time it obeys the light and the
+  crossings by itself, then catches up. Stood behind somebody for `TUNE.pass` s: round them, on whichever side is free. The town's own drivers stay out (`towns/manhattan.js › keepOut`, `signals` = crossings with a light: no stop signs, no town zebras).
+  **The costumes** (`costumes.js`): `makeSuit(id)` = one SkinnedMesh, six stiff bones, one draw; `.pose({ armL, …, lean, headY })`. `hustlers.js › beat(id, t)` = where each stands (pure, world clock); from the moment one has seen HER he is this
+  screen's own (`mode`: come · pitch · pose · ask · follow · home · flee · rival). **Something she has on that isn't hers**: `ctx.houseitems.addWorn(id, make)` once at boot, `lendWorn(id | null)`: friends + strangers draw it (the hat's field, 0 new messages).
+  **Live** (`live.js`): a 448 × 208 render target filmed 7 / 12 / 20 times a second (LOW / MEDIUM / HIGH) while somebody stands on the star. `only(fn)` hides every scene child that isn't a light or a figure near the star, so it is ~20 draws; its shaders
+  are compiled beforehand (`compileAsync` with the target set) as she walks up. It lies OVER the screen `w3-big`, so the auction underneath knows nothing of it.
+  `state.js › clearView(x, z, a, d)` = the heading nearest `a` from which a lens sees that spot past lamps and trees.
+  `CROWD.extra` = figures another piece wants drawn this frame (`{ id, x, y, z, h, a: pose }`, by the crowd's own levels of detail); `CROWD.cars()` = whose wheels people jump away from.
 - `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
 - **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
 
@@ -6891,6 +6908,13 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Her ad** lives in `lulu3dSave.adspend` (`ads`, `ran`, `heat`, `boss`); `settle()` brings the figures after two days, the Commission, the end of the week. The relay's part (`net.js`): config once a session,
   the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
 - `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
+
+## The Dent (`features/cinema/`, roadmap 86, `ci/cinema`)
+
+A movie is a SCREENPLAY written with a running clock (`film.js › Reel`: `scene / put / walk / say / cu / two / over / wide / card / music / fx / laugh …`, the words are listed on top of the file), and `Film.set(t)` looks every frame up from t (Broadway's `Track`): own scene, lights and camera, people from `spawnPerson` + Broadway's wardrobe, sets from `films/sets.js`.
+`screen.js` draws it into one picture (324 / 540 / 720 lines by tier) 15 or 24 times a second and shows it through a projector shader (grade, grain, dust, jumpy gate, the burn). `clock.js › showing(s)`: slots of 360 s of Broadway's `nowS()` → doors, trailers (`pre`), film, jam, out; the jam is seeded and stops the film for everybody, so no messages (multiplayer-viewable by the world's clock; friends' puppets sit in the seats by `together`).
+`room.js` runs the evening, `seat.js` her view + buttons (Broadway's `.bw-acts` + `Caption`), `house.js` the building's inside. Only the hall she can see is drawn: seated = the hall + the screen, the lobby hidden. The film exists only while she's near it and is disposed on leaving.
+**A new film** = one file in `films/`, a row in `films/index.js` (+ `POSTERS`) and in `data.js › ORDER`; look at it with `CN_SHEET="<id>:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook node scripts/smoke3d.js`. Keep trailers + film + jam under `SLOT - DOORS`.
 
 ## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)
 
@@ -7089,10 +7113,15 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 - **The ring** (`gym.js`, `ring.js`, `ringdata.js`): the room is `ctx.interiors.ruckusgym`; its door = the first front on Avenue J that is CLOSED for good (`addGoneSign`: nobody can lease those, tag `ruckus:gym`). `startBout(rt, row, onBoard)` spawns the opponent (`rec.stunt`), `boutTick` drives both from the def's `tick`
   (she's the engine's while she walks, a `RigBody` with `rt.lock` while she swings / rolls / flies), `RopeTumble` = a Tumble whose wall gives them back, `endBout(quit)` always puts everything back. Add an opponent = a row in `FOES`, then `node scripts/looktest/ruckusladder.js` (a masher, a hammerer and a reader against each: ~1 min).
 - **What comes to her** (`comes.js`): modes `mug` / `mugged` / `collect` in `engine.js › MODES`, `join(p, COMES.grudge)`; `options()` says what could come, `come(what)` starts it, `tickComes` is the clock (time on foot in town only) and ends any fight when a child turns up. Another one = a function in `come` + its row in `COMES`.
+- **Launchers, traps, the piano** (`toys.js`, step 4): a launcher = a WEAPONS row with `launch` (never in gentle, always the big one) + one of `throws` / `jet` / `spring` / `gift`, `back` (how often it goes off the wrong way: `fire()` → `R.boom`, played by `boom()` on her next free
+  frame, power < 0.55 = never a heart), its bag row in houseitems (`uses`, a shape in `props.js` that points down her arm) and `RK:<id>:1` at the END of the WIRE (56 codes; `multiplayer/net.js` drops 64 and up). A trap = a row with `trap` (never swung), houseitems' verb `LAY` → `lay()`; `TR` is walked only while something lies there; `hitPed(…, { slip | press, unseen })`.
+  Fishel (`SPOTS.fishel`) and the piano (`LIST` kind `piano`: smash / owner / bill / sweep / back are things.js') stand at the two free fronts nearest the pizza shop, the same for everybody; prices + odds in `TOYS`. Children: `childNear` at the target (4.5 m), the trap (5 m), the X (9 m). Film: `scripts/looktest/ruckustoys.js`; tests `ruckustoys`, `ruckustraps`.
+- **With a friend** (`pals.js`, step 5): a match lives in `PL.M` on both devices, made only by an ask (`rka`) and a yes (`rky`) with both `S.pals` on (⚙️, off by default). While it's on `aim()` returns the friend and nothing else, `begin()` skips nobody's rules, and her swing goes over as `rkh`; `take()` on the TARGET's device
+  checks the match, the sender, the weapon (`palWeapon`: nothing used up or fired), the distance and the pace, then calls `HER.hit({ free: true })` (never a heart). `rkd` = I'm down, `rkx` = enough. The group's own broadcasts: no relay change. In a group the street itself is still left alone (`live()` is false). Test `ruckuspals` (`RUCKUS_SHOTS=<dir>` = both screens).
 - **The camera's step aside** after a big hit is not on LOW (it cost ~10 ms a frame there), not for something thrown, not in a food fight.
 - **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
 - **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW from one fixed camera: +1–3 draws, the frame's time the same (4 alternated pairs, `scripts/looktest/ruckusperf.js`); with the camera's step aside (`… ruckusperf.js free`) the picture shows more street: ~+45 draws, ~+20 % frame time in software WebGL while it lasts (≤ 4 s).
-- **Party parity / golden rule 11:** off in a party (step 5). A stranger near her SEES it (a pie and what it starts too; a window she breaks breaks there): her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
+- **Party parity / golden rule 11:** in a group the street's fights are off; only the match with a friend (above). A stranger near her SEES it (a pie and what it starts too; a window she breaks breaks there): her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
 - **Children outside the crowd** (rides, queues, booths, parades): `people.js › otherKid` — any figure from a child's model within `TUNE.kids`; asked only when she's about to start something. Tests `ruckustowns`, `ruckustouch` (`up`).
 
 ## What gets built (`features/works/`, roadmap 88 B, `ci/works`)

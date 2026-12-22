@@ -57,5 +57,7 @@ Level: nothing of the game's needed fixing (what moves is which trains, coins an
 ## Tests
 `smooth` (sheets, letters, the one draw against the parts, no plain texture ≥ 1024² in the scene) · `smoothleak` (the walk five times) · `homedress` (the room's sheet).
 
+Close set + core, platform, gfx, perf, nolag, foot…: 74 files, 72 passed at once; `perf` (a friend joining the party: "free roam: GO") and `airport-terminal` ("the family clear of the duty-free cart") also fail on plain main. `perf` on HIGH, WebGL draws before | after: cruise 263 | 198, highway 343 | 274, town 211 | 140, on foot 411 | 371, a room 83 | 72.
+
 ## Not checked
 A real phone, a real graphics chip, Safari. The ASTC path was read back from the graphics code this browser has, not from an iPhone's chip.

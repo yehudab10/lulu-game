@@ -190,10 +190,13 @@ export function mate(rt, person, bits, dt) {
 }
 
 // ── Tzippy asks what she came for ─────────────────────────────────────────
+// (features/animals/show.js hangs the show in the back room on her menu)
+const show = () => (ctx.animals && ctx.animals.on && ctx.animals.toShow) || null;
 export async function ask(rt) {
     const o = rt.byId.clerk, opt = { color: LOOK.teal, person: o };
     const i = await rt.choose(L.clerk, pick(["What are we looking for?", "Who are we meeting today?", "A friend? A snack for a friend? Advice? I have all three."]),
-        ["Which one should I get?", "Supplies", "Anything from a farm?", "Not now"], opt);
+        ["Which one should I get?", "Supplies", "Anything from a farm?", ...(show() ? ["🏆 The pet show (in the back)"] : []), "Not now"], opt);
+    if (i === 3 && show()) return void show()(rt);
     if (i === 0) {
         rt.data.did = true;
         const pen = pick(PENS), lines = L.opinion[pen.sp] || L.opinion.any;

@@ -760,16 +760,18 @@ export function notice(charge, opts = {}) {
     if (opts.src && opts.src.noticeUntil > ctx.time) return "";
     const amount = opts.amount != null ? opts.amount : TUNE.susWarn;
     // (a warning stays live until it has drained: any offense meanwhile is the second strike)
+    // (🌟 an officer who has seen her on stage: a fan makes the second one a warning again, a man who paid for row D makes the first weigh more: broadway/known.js)
+    const star = amount < 0.999 && !L.bolo && ctx.broadway && ctx.broadway.cop ? ctx.broadway.cop(L.sus > 0.04) : null;
     if (amount >= 0.999 || L.sus > 0.04) {
         // (🎩 roadmap 58: a captain who knows her lets a SECOND petty strike go as one more warning — 2 a real week,
         //  never a reckless one (amount ≥ 1), never once a chase / call-in is on; features/power › pass)
-        const cap = amount < 0.999 && !L.bolo && ctx.power && ctx.power.pass ? ctx.power.pass(charge) : "";
+        const fan = star && star.k === "fan" ? star.line : "", cap = fan || (amount < 0.999 && !L.bolo && ctx.power && ctx.power.pass ? ctx.power.pass(charge) : "");
         if (cap) {
             L.susT = ctx.time;
             if (opts.src) opts.src.noticeUntil = ctx.time + 4;
-            H.banner(`<b>${cap}</b><small>${charge.toLowerCase()} · a warning — the captain knows you</small>`, 2600, { key: "law:warn", prio: 2 });
+            H.banner(`<b>${cap}</b><small>${charge.toLowerCase()} · a warning — ${fan ? "he knows you from the theater" : "the captain knows you"}</small>`, 2600, { key: "law:warn", prio: 2 });
             X.chirp();
-            emit("law:warning", { charge, heat: L.sus, captain: true });
+            emit("law:warning", { charge, heat: L.sus, captain: !fan, fan: !!fan });
             return "warn";
         }
         L.sus = 0;
@@ -778,10 +780,10 @@ export function notice(charge, opts = {}) {
         else callIn(charge, { msg: opts.msg });
         return "chase";
     }
-    L.sus = Math.min(0.95, L.sus + amount);
+    L.sus = Math.min(0.95, L.sus + amount * (star && star.k === "critic" ? 1.6 : 1));
     L.susT = ctx.time;
     if (opts.src) opts.src.noticeUntil = ctx.time + 4;
-    H.banner(`<b>${opts.warn || pick(WARN_LINES.patrol)}</b><small>${charge.toLowerCase()} · ease off — once more and they chase</small>`, 2400, { key: "law:warn", prio: 2 });
+    H.banner(`<b>${(star && star.line) || opts.warn || pick(WARN_LINES.patrol)}</b><small>${charge.toLowerCase()} · ease off — once more and they chase</small>`, 2400, { key: "law:warn", prio: 2 });
     X.chirp();
     rumble(0.2, 0.4, 160);
     emit("law:warning", { charge, heat: L.sus });
