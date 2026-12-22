@@ -167,10 +167,10 @@ module.exports = {
       await strip("walk-dog", 8, 6, `${a.x}, ${a.z}, ${a.h}`, follow, 300, 260);
       await t.page.keyboard.up("w"); await t.frames(30);
       // (what a dog on a leash costs, in one page, taking turns: the same picture with the dog + leash, the dog alone, neither)
-      console.log("   · dogperf " + JSON.stringify(await g(`(() => { const c = ctx.pets.world.W.comp, R = ctx.renderer, l = c.leash, L = ctx.foot.obj.userData.person, r = {}, px = new Uint8Array(4), gl = R.getContext();
+      console.log("   · dogperf " + JSON.stringify(await g(`(() => { const now = window.__luluRealNow || performance.now.bind(performance), c = ctx.pets.world.W.comp, R = ctx.renderer, l = c.leash, L = ctx.foot.obj.userData.person, r = {}, px = new Uint8Array(4), gl = R.getContext();
         const set = m => { c.group.visible = m > 0; l.mesh.visible = m > 1; }, med = a => +a.sort((x, y) => x - y)[a.length >> 1].toFixed(2);
-        const T = [[], [], []], N = []; for (let k = 0; k < 45; k++) { const m = k % 3; set(m); const t0 = performance.now(); R.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 5) T[m].push(performance.now() - t0); N[m] = [R.info.render.calls, R.info.render.triangles]; }
-        set(2); const t1 = performance.now(); for (let i = 0; i < 2000; i++) c.walkOn(L, true, 1 / 60); r.leashStepUs = +((performance.now() - t1) / 2).toFixed(1); const t2 = performance.now(); for (let i = 0; i < 2000; i++) c.animal.update(1 / 60); r.dogStepUs = +((performance.now() - t2) / 2).toFixed(1);
+        const T = [[], [], []], N = []; for (let k = 0; k < 45; k++) { const m = k % 3; set(m); const t0 = now(); R.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 5) T[m].push(now() - t0); N[m] = [R.info.render.calls, R.info.render.triangles]; }
+        set(2); const t1 = now(); for (let i = 0; i < 2000; i++) c.walkOn(L, true, 1 / 60); r.leashStepUs = +((now() - t1) / 2).toFixed(1); const t2 = now(); for (let i = 0; i < 2000; i++) c.animal.update(1 / 60); r.dogStepUs = +((now() - t2) / 2).toFixed(1);
         r.none = { calls: N[0], ms: med(T[0]) }; r.dog = { calls: N[1], ms: med(T[1]) }; r.dogLeash = { calls: N[2], ms: med(T[2]) }; r.tier = ctx.gfx.tier; return r; })()`)));
       await strip("walk-stop", 8, 9, `${a.x}, ${a.z}, ${a.h}`, `true`, 300, 260);
       console.log("   · leash " + JSON.stringify(await g(`(() => { const c = ctx.pets.world.W.comp, l = c.leash; return l && { w: l.w, left: l.left, sag: l.sag, vis: l.mesh.visible, st: c.state }; })()`)));
