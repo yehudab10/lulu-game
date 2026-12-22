@@ -556,7 +556,6 @@ export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
     }
     return n;
 }
-export { sayAt as crowdSay };
 
 // ── e-bikes ──────────────────────────────────────────────────────────────
 function addBike(st, along, dir, R) {
