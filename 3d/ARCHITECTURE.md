@@ -5795,6 +5795,10 @@ never a real company's mark, building shape or product.
   storefront's own frame, so it is the same place on every lap and screen. Others see it by ONE room note { gs } renewed every 20 minutes.
   **The relay takes 6 notes a minute from a player and drops the rest without an answer**: a note that matters is sent again until `ok`, and the
   herd's mask waits its turn (`share`: one per 12 s, the last at once).
+- **The lawn + the eggs** (`city.js`): `ctx.homes.doorRow` + a `lawn` job on homes' ledger (`jobsAdd`); the row ends the door scene at once, the grazing
+  is an errand (friends see the goat; the neighbour who comes out is on her own screen). `hensOut(town)` is pure in the clock + the escape's mask.
+- **A loose animal never runs on the spot**: moving less than 45 % of what it wants for 0.35 s → it goes round (`veer`, loose.js › step), the other
+  side if that was no better.
 - **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the

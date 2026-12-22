@@ -29,6 +29,7 @@ import { CHAT_EXTRA } from "../react/index.js";
 import { petMind, dogOdds, JB } from "./jobs.js";
 import { parrotTick, hear, repeat, PR } from "./parrot.js";
 import { gooseMind, gooseMenu, gooseTick, guard, guards, call, post, GS } from "./goose.js";
+import { cityTick, hensOut, eggsBy, CT } from "./city.js";
 import { MALKA, GOOSE } from "./jobs-data.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fill = (t, name) => t.replace(/\{name\}/g, name);
@@ -159,7 +160,7 @@ hook("tick", dt => {
     if (RT.at && W.comp && W.where === "foot" && along()) { W.comp.place(RT.at.x, RT.at.z, RT.at.h); RT.at = null; }
     if (ctx.animals.debug.eachTick) ctx.animals.debug.eachTick(dt);      // (tests: a player who walks)
     HZ.list.length = 0; if (live) { looseTick(dt); if (ST.comp && !ST.comp.up) HZ.list.push({ x: ST.comp.x, z: ST.comp.z, r: 0.4, what: "goat" }); }
-    gooseTick(dt, live); if (live) parrotTick(dt);
+    gooseTick(dt, live); if (live) { parrotTick(dt); cityTick(dt); }
     if ((slow -= dt) > 0) { if (live) { strayTick(dt); doorsTick(dt); } return; }
     slow = 0.4;
     PAPER.tick(live && ctx.state !== "interior");
@@ -180,5 +181,5 @@ ctx.animals = {
     guard, guards, call, post, hear,
     /** Every animal out on this screen right now: [{ x, z, r, what }] (features/ruckus: nobody flies into one). */
     around() { const o = HZ.list.map(h => ({ x: h.x, z: h.z, r: h.r, what: h.what })), c = W.comp; if (c && W.where === "foot") o.push({ x: c.x, z: c.z, r: 0.45, what: c.sp }); if (ctx.pets.netDebug) for (const p of ctx.pets.netDebug().pups) if (!p.attached && p.visible) o.push({ x: p.x, z: p.z, r: 0.45, what: p.sp }); return o; },
-    debug: { JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    debug: { CT, hensOut, eggsBy, JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };

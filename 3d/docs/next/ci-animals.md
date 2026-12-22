@@ -77,7 +77,8 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 | ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
 | ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
 | ③ the pets' jobs + Mrs. Ganz guards | ✅ built 2026-12-22, tests `animalsjobs` `animalsherdmp`, pictures `APICS=hunt,goose,hood,point` |
-| ④ the city needs the farm · ⑤ the city's own animals + the pet show | to do |
+| ④ the city needs the farm: the goat does lawns, no eggs while the hens are out, a hen's name on the cake | ✅ built 2026-12-22, test `animalscity` |
+| ⑤ the city's own animals + the pet show · ⑥ the Big Idea's rows | to do |
 
 ## Decided
 - One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
@@ -96,6 +97,19 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - ③ The parrot in court is a joke and a deed, not evidence: a verdict that hangs on a bird would be a second court system.
 - ③ Hamster, turtle and goldfish have no job: they never leave the house, so nobody would ever see them do it.
 - ③ Mrs. Ganz guards a machine at a price (15 % fewer customers): she doesn't know friend from foe. At a player's shop she only stands there: the buyers are real players.
+
+- ④ The lawn is a homes favour like any other (their ledger, their slope), so it can't be a faucet; what limits it in the world is the goat's stomach.
+- ④ Not built: a petting corner at a wedding or a school fair, wool, eggs carried by hand (the crates of `trade` already do that for coins).
+
+## Hand-over for ⑤ (whoever carries on)
+- ⑤ is: Mr. Feigel's pigeons, a cat that lives at the laundromat, a dog that waits at the Q every evening (names, a small life each on the world clock like
+  `stray.js › slot`); a stray can become hers (`ctx.pets.adopt(sp, { free: true })` once each; the cap of 4 stays); the pet show: silly categories, a judge who
+  can be bribed (rule 5 › corruption), no betting. ⑥: agree on the farm + animals as rows with the `ci/bigidea` session, which owns those files.
+- The herd test was red on main before ③ (a sheep ran on the spot against something new on its street): fixed in `loose.js › step`.
+- Two players herding: `animalsherdmp`, both screens within 2 m while they run. The relay drops a player's 7th note in a minute without a word.
+- Looked at: the dog's chase, the goose, the hood, the nose, the lawn upright; the goat and the herd sideways. Not looked at: the mouse and the cat in a
+  house as pictures (only played by the test), Lakewood, HIGH graphics, a real phone.
+- `ctx.animals.around()` was offered to the ci/ruckus session so flying people miss the animals; whether they use it yet: ask / grep.
 
 ## Hand-over (from ① + ②, still true)
 - Tested on the merged head (17 files): all green except `animals` (a slip in the test, fixed, green since) and `towntraffic` (once red under load, then
