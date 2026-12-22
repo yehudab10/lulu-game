@@ -36,3 +36,6 @@ not seen on main.
 - Tests: `scripts/lib/subway.js` (`gap` = no train near, `train` = one standing, `at(u)` = along the way, `answer(rx)`); `station.debug.DBG`
   sets who is there (`cop`: null | "post" | "pillar" | "plain") and who looks.
 - Rough edges: the platform's canopy is black from below (the town's own model); at the platform the open door nearest the lens is big.
+- Companies' ads in the car (step 4), ready from `ci/adspend`: `ctx.adspend.cards(n, seed)` → `[{ lines, bg, fg, draw(g, w, h) }]`, `[]` while it's
+  off. `lines / bg / fg` fit `shell(rt, { ads })` as they are; `draw` paints a nicer strip (4.7 : 1). Seed = the departure's number; keep our own
+  cards as the fallback.
