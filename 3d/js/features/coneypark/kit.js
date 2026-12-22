@@ -1,4 +1,4 @@
-// features/coneypark/kit.js — what the rides and the booths share: one instanced box mesh for everything made of planks,
+// features/coneypark/kit.js — what the rides and the booths share: merged boxes for everything made of planks,
 // painted signs, a held Lulu (a seat that moves), the clock, the seats other screens see, a small HUD line.
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
@@ -12,7 +12,7 @@ import { tone, noise, synth } from "../interiors/fx.js";
 export const FONT = "Fredoka, Arial, sans-serif";
 export { tone, noise };
 
-// ── planks: every post, tie, brace and rail of a ride in ONE instanced mesh ──
+// ── planks: every post, tie, brace and rail of a ride, merged ──
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0), _c = new THREE.Color(), _x = new THREE.Vector3(), _z = new THREE.Vector3();
 export class Planks {
     constructor() { this.list = []; }
@@ -30,16 +30,30 @@ export class Planks {
         this.list.push([_m.clone().scale(_s.set(w, h, d)), color, small]);
         return this;
     }
-    /** open: beams without their end faces (they always end in another beam or in the ground). mesh.userData.far(on): only the big
-     *  pieces are drawn (the small ones stand last in the list: one number, no second mesh). */
-    build(name, open = false) {
-        const all = this.list.length; this.list.sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0)); const big = this.list.filter(q => !q[2]).length, box = new THREE.BoxGeometry(1, 1, 1);
-        if (open) { const g = box.groups, ix = [...box.index.array]; box.setIndex(g.filter(q => q.materialIndex !== 2 && q.materialIndex !== 3).flatMap(q => ix.slice(q.start, q.start + q.count))); box.clearGroups(); }
-        const mesh = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial(), this.list.length);
-        this.list.forEach(([m, c], i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, _c.set(c)); });
-        mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = false; mesh.computeBoundingSphere(); mesh.userData.far = on => { mesh.count = on ? big : all; };
-        this.list = null;
-        return mesh;
+    /** Everything as plain merged pieces, `parts` of them side by side along x (one out of view isn't drawn; a mesh per beam in an
+     *  instanced one cost far more than its triangles). open: no end faces (a beam always ends in another beam or the ground).
+     *  → a group; userData.far(on): only the big beams (the small ones stand last in each piece: one number). */
+    build(name, open = false, parts = 1) {
+        const box = new THREE.BoxGeometry(1, 1, 1), P = box.attributes.position, N = box.attributes.normal, faces = open ? [0, 1, 4, 5] : [0, 1, 2, 3, 4, 5], n = new THREE.Matrix3(), v = _a, out = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), L = this.list; out.name = name;
+        let x0 = 1e9, x1 = -1e9; for (const [m] of L) { x0 = Math.min(x0, m.elements[12]); x1 = Math.max(x1, m.elements[12]); }
+        const part = q => Math.min(parts - 1, Math.floor((q[0].elements[12] - x0) / Math.max(0.01, x1 - x0) * parts)), meshes = [];
+        for (let p = 0; p < parts; p++) {
+            const B = L.filter(q => part(q) === p).sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0)), nv = B.length * faces.length * 4; if (!nv) continue;
+            const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 3), col = new Uint8Array(nv * 3), ix = new (nv > 65535 ? Uint32Array : Uint16Array)(B.length * faces.length * 6); let k = 0, w = 0;
+            for (const [m, c] of B) {
+                n.getNormalMatrix(m); _c.set(c);
+                for (const f of faces) {
+                    for (const o of [0, 2, 1, 2, 3, 1]) ix[w++] = k + o;
+                    v.fromBufferAttribute(N, f * 4).applyMatrix3(n).normalize(); const nx = v.x * 127, ny = v.y * 127, nz = v.z * 127;
+                    for (let q = 0; q < 4; q++, k++) { v.fromBufferAttribute(P, f * 4 + q).applyMatrix4(m); pos[k * 3] = v.x; pos[k * 3 + 1] = v.y; pos[k * 3 + 2] = v.z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz; col[k * 3] = _c.r * 255; col[k * 3 + 1] = _c.g * 255; col[k * 3 + 2] = _c.b * 255; }
+                }
+            }
+            const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3, true)); g.setAttribute("color", new THREE.BufferAttribute(col, 3, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere();
+            const mesh = new THREE.Mesh(g, mat); mesh.name = name; mesh.userData.big = B.filter(q => !q[2]).length * faces.length * 6; mesh.matrixAutoUpdate = false; meshes.push(mesh); out.add(mesh);
+        }
+        box.dispose(); this.list = null;
+        out.userData.far = on => { for (const m of meshes) m.geometry.setDrawRange(0, on ? m.userData.big : Infinity); };
+        return out;
     }
 }
 const _y2 = new THREE.Vector3();
@@ -74,6 +88,8 @@ export function bulbs(points, r, name) {
     };
     return mesh;
 }
+/** She looks into a booth: no rain or snow falls between her and the counter. */
+export const roof = on => { if (ctx.atmos && ctx.atmos.roof) ctx.atmos.roof(on); };
 export const isNight = () => !!(ctx.atmos && ctx.atmos.night > 0.4);
 export const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 

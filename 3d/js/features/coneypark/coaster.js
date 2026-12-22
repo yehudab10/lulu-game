@@ -47,7 +47,7 @@ function structure() {
     for (let i = T.liftIn; i < T.top; i += 3) R.beam(q(T.P[i], T.R[i], T.U[i], 0, -0.1), q(T.P[i + 3], T.R[i + 3], T.U[i + 3], 0, -0.1), 0.06, 0.04, "#4A4A4A", true);
     // a handrail + walk boards up the hill
     for (let i = T.liftIn; i < T.top - 6; i += 6) { const a = T.P[i], b = T.P[i + 6]; R.beam([a[0], a[1] + 0.85, a[2] - 1.45], [b[0], b[1] + 0.85, b[2] - 1.45], 0.05, 0.05, "#F5E9CF"); R.beam([a[0], a[1] - 0.2, a[2] - 1.3], [a[0], a[1] + 0.85, a[2] - 1.45], 0.05, 0.05, "#F5E9CF", true); }
-    return S.planks = [W.build("krechtzer_wood", true), R.build("krechtzer_rails")];
+    return S.planks = [W.build("krechtzer_wood", true, 3), R.build("krechtzer_rails", false, 3)];
 }
 
 function station(g) {

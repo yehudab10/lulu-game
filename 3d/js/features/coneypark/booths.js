@@ -43,12 +43,12 @@ const tickets = (n, title, score, line) => { if (ctx.arcade && ctx.arcade.addTic
 function play(S, id, x0, z, shot, tick, end) {
     const me = ctx.foot.person, F = ctx.foot.debug && ctx.foot.debug.F; if (!me || S.game) return false;
     const G = S.game = { t: 0, at: false, T: new Thrower({ period: 1.5, held: () => input.jumpHeld }), done: false, x: x0 };
-    const stop = () => { if (G.done) return; G.done = true; G.T.unbind(); if (G.off) G.off(); K.show(-1); power(null); atMachine(false); K.busy(""); S.game = null; if (end) end(G); };
+    const stop = () => { if (G.done) return; G.done = true; G.T.unbind(); if (G.off) G.off(); K.roof(false); K.show(-1); power(null); atMachine(false); K.busy(""); S.game = null; if (end) end(G); };
     const ok = ctx.foot.script({
         noPickups: true,
         update(dt, P) {
             P = P || {}; const o = me.obj.position, x = G.x; local(S, x, 0, z, _v); const d = Math.hypot(_v.x - o.x, _v.z - o.z);
-            if (!G.at) { const k = Math.min(1, 2.8 * dt / Math.max(0.001, d)); o.x += (_v.x - o.x) * k; o.z += (_v.z - o.z) * k; if (d > 0.1) me.face(_v.x, _v.z, dt, 10); me.update(dt, { walk: d > 0.08 ? 2.8 : 0 }); if (d < 0.08) { G.at = true; atMachine(true); K.busy(id); G.T.bind(() => !ctx.paused && !ctx.dialogOpen); } }
+            if (!G.at) { const k = Math.min(1, 2.8 * dt / Math.max(0.001, d)); o.x += (_v.x - o.x) * k; o.z += (_v.z - o.z) * k; if (d > 0.1) me.face(_v.x, _v.z, dt, 10); me.update(dt, { walk: d > 0.08 ? 2.8 : 0 }); if (d < 0.08) { G.at = true; K.roof(true); atMachine(true); K.busy(id); G.T.bind(() => !ctx.paused && !ctx.dialogOpen); } }
             else { const st = d > 0.06, k = Math.min(1, 2.2 * dt / Math.max(0.001, d)); if (st) { o.x += (_v.x - o.x) * k; o.z += (_v.z - o.z) * k; me.face(_v.x, _v.z, dt, 10); } else { local(S, x, 0, z - 4, _l); me.face(_l.x, _l.z, dt, 9); } me.update(dt, { walk: st ? 2.2 : 0 }); G.t += dt; if (P.back && G.t > 0.3) { stop(); return false; } let fin = false; try { fin = tick(G, dt, P, me); } catch (e) { console.error("[coneypark]", id, e); fin = true; } if (fin) { stop(); F.pos.set(o.x, 0, o.z); return false; } }
             F.pos.set(o.x, 0, o.z); return true;
         },

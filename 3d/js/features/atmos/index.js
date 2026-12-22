@@ -204,6 +204,8 @@ ctx.atmos = {
     /** "cruise" (the day cycle runs: the sky's hour is the world's — storefronts/hours.js worldNow) | "base" | "off". */
     get mode() { return S.mode; },
     get weather() { return W.kind; },
+    /** Under a roof out of doors (a booth's counter): the rain / snow in front of the camera goes; on = false when she steps out. */
+    roof(on) { S.roof = !!on; },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; },
     /** 💡 A place's own lamps: a flare + a pool of light each after dark, no draw call of their own (lights.js › addLamps). */
