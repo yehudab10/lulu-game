@@ -1,6 +1,7 @@
 // features/artblock — build the block: one merged mesh a side (near + far version), from the kit's pieces set down exactly
 // where the town put its own (ctx.town.built.fronts), the doors riding the town's own door matrices.
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { BLOCK, LOOKS, roomOf } from "./data.js";
 import { signSheet, cellOf } from "./signs.js";
 
@@ -93,7 +94,7 @@ export function planOf(T) {
 /** Everything the block stands up, piece by piece (a generator: ≤ a few ms a step). */
 export function* buildSteps(T, plan, kit, { small = false } = {}) {
     const { fronts } = plan, K = n => pieceOf(kit[n]), names = fronts.map(f => ({ name: f.name, sub: f.sub })); names.push({ name: "SLICE OF SINAI", sub: "Motzei Shabbos line starts here →" }); if (T.def && T.def.lines && T.def.lines.SIGNS && T.def.lines.SIGNS.pizza) names[names.length - 1] = { name: T.def.lines.SIGNS.pizza[0], sub: T.def.lines.SIGNS.pizza[1] || "" };
-    const out = { plan, fronts, piles: [], doors: [], rollers: [], cars: [], roller: K("roller"), sheet: signSheet(names, small), shade: [] }, H = new THREE.Matrix4(), S = new Pile(), N = new Pile(), L = new Pile();
+    const out = { plan, fronts, piles: [], doors: [], rollers: [], cars: [], roller: K("roller"), sheet: signSheet(names, small, ctx.gfx && ctx.gfx.tier === "high"), shade: [] }, H = new THREE.Matrix4(), S = new Pile(), N = new Pile(), L = new Pile();
     for (const F of fronts) {
         const pile = F.south ? S : N, m = at(F.f.x, F.f.z, F.f.rot).clone(); pile.add(K(F.look.model), m, { tints: F.look, room: F.room, cell: cellOf(F.i), far: "thin" });
         for (const d of T.doors) if (Math.hypot(d.x - F.f.lotX, d.z - F.f.lotZ) < 5.5) for (const r of d.leaves) { r.mesh.getMatrixAt(r.i, H); out.doors.push({ r, pile, it: pile.add(K("door" + F.look.door), H, { tints: F.look }), was: new Float32Array(16) }); }

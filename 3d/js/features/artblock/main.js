@@ -32,7 +32,7 @@ function load() {
     const small = ctx.gfx && ctx.gfx.tier === "low", t0 = performance.now();
     const tex = squeeze(base + (small ? "atlas_lo.webp" : "atlas.webp"), ctx.renderer, { aniso: small ? 1 : 2, nearMip: small });
     const kit = new GLTFLoader().loadAsync(base + "kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
-    const ptex = squeeze(base + "people.webp", ctx.renderer, { nearMip: small });
+    const ptex = squeeze(base + "people.webp", ctx.renderer, { nearMip: small, half: small });
     const body = new GLTFLoader().loadAsync(base + "people.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
     const moves = fetch(base + "moves.bin").then(r => r.arrayBuffer()).then(parseMoves);
     return (AB.load = Promise.all([tex, kit, ptex, body, moves]).then(([map, k, pmap, b, mv]) => { AB.loadMs = performance.now() - t0; return { map, kit: k, small, pmap, body: b, moves: mv }; }).catch(e => { AB.load = null; AB.err = e; throw e; }));

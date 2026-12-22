@@ -98,7 +98,7 @@ export function signOf(run, town) {
     const i = run.idea, T = I.WHAT[i.what], tue = (i.opts || {}).tue ? " ON TUESDAYS" : "", n = NOUN[i.what] || T.card.replace(/^(A|An|The) /, "").toUpperCase();
     if (T.kind === "rumour" || !(run.st === "on" || run.st === "stands")) return null;
     if (run.st === "on" && i.do === "throw") return [n, "TODAY. NOBODY KNOWS WHY. COME."];
-    if (run.st === "on") return [`${I.DO[i.do].word} ${I.thing(i).toUpperCase()}${tue}?`, run.by ? `ASKS ${String(run.name).toUpperCase()}. SAY YES OR NO.` : "TOWN MEETING TONIGHT. BRING A CHAIR."];
+    if (run.st === "on") return [`${I.DO[i.do].word} ${I.thing(i).toUpperCase()}${tue}?`, run.by ? (run.duo ? `ASK ${run.duo.toUpperCase()}. SAY YES OR NO.` : `ASKS ${String(run.name).toUpperCase()}. SAY YES OR NO.`) : "TOWN MEETING TONIGHT. BRING A CHAIR."];
     return {
         freeze: [`${n} FROZEN${tue}`, "SAME AS LAST MONTH. NOT ONE COIN MORE."], cut: [`${n}: DOWN${tue}`, "A QUARTER LESS. BY LAW."],
         raise: [`${n}: UP`, "COMPLAINTS: THURSDAY, 4:00 TO 4:05."], free: [`FREE ${(T.free || T.bare).replace(/^(a|an|the) /, "").toUpperCase()}${tue}`, T.cost > 300 ? "YES, REALLY. YES, YOU TOO." : "ONE EACH. LIPA, THIS MEANS YOU."],

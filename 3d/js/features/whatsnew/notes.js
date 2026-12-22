@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "schmaltz-theater", date: "2026-12-22", kind: "big", emoji: "🎭", title: "The curtain goes up",
         text: "Two musicals, played live at the Schmaltz on Times Square-ish. Buy a seat, clap in time, bring friends. Silence your phone. Ours too." },
+    { id: "manhattan-lots", date: "2026-12-22", kind: "small", emoji: "🏙️", title: "Seventy feet of nothing",
+        text: "Two empty lots between the towers: one on Broadway, one on Pine St. Say your idea and it goes up. A bagel shop looks very brave there." },
+    { id: "who-runs-coney", date: "2026-12-22", kind: "small", emoji: "🪑", title: "Who runs Coney Island?",
+        text: "Seven old-timers on folding chairs vote no on everything. Win four of them over. And mind Cousin Shloimy: he looks after things.", where: "midwood:coneyQ" },
+    { id: "red-paper", date: "2026-12-22", kind: "small", emoji: "🛑", title: "You didn't ask anybody?",
+        text: "Build a ride with no permit: cheaper, quicker, and an inspector tapes a red paper to it. Take him for a ride. Nobody ever asked him." },
     { id: "no-permit", date: "2026-12-22", kind: "small", emoji: "📄", title: "What permit?",
         text: "Build it without asking. It's cheaper! Then Inspector Pinchas comes with red paper and tape. The crew owns flashlights. Just saying." },
     { id: "across-from-it", date: "2026-12-22", kind: "small", emoji: "🍅", title: "Put a garden up against it",
