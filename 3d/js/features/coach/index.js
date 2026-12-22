@@ -34,6 +34,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { LAP } from "../../world.js";
 import { gfx } from "../../core/quality.js";
+import { freeTree } from "../../core/kept.js";
 import { railNow } from "../town/rail.js";
 import { TAPER0 } from "../town/exit.js";
 import { buyExtra } from "../garage/buy.js";
@@ -173,7 +174,7 @@ function seatWorld(I, k, out = {}) {
 // ── the stop in the town she's in: the shelter, the board, the arrivals post ──
 function dropStop() {
     const S = CO.props;
-    if (S) { S.g.removeFromParent(); S.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); if (S.tex) S.tex.dispose(); }
+    if (S) freeTree(S.g);
     CO.props = null; CO.stop = null;
 }
 function buildStop() {

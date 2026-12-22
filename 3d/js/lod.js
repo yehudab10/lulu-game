@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bakeGeometry as bake } from "./merge.js";
+import { keep } from "./core/kept.js";
 
 /** Distance (m) beyond which a model shows its far copy; quality tiers scale it (core/quality.js). */
 export const LOD = { dist: 60 };
@@ -30,7 +31,17 @@ function baseList(base, test) {
     base.traverse(o => { if (test(o)) out.push({ o, m: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld) }); });
     return out;
 }
-const cache = new Map();          // signature → merged geometry (shared, never disposed: a handful of models × paints)
+// signature → { geo, users } (shared by every copy with the same model + colours). One nobody uses waits for the next car
+// in that paint, up to FAR_IDLE of them; past that the oldest are freed — e-bikes and riders come in random colours, so
+// every town she drove into used to leave its own far copies on the graphics card for good (ci/leak)
+const cache = new Map();
+const FAR_IDLE = 24;
+function letGo(e) {
+    if (--e.users > 0) return;
+    cache.delete(e.key); cache.set(e.key, e);          // (the newest of the waiting ones)
+    let idle = 0; for (const x of cache.values()) if (x.users <= 0) idle++;
+    if (idle > FAR_IDLE) for (const [k, x] of cache) if (x.users <= 0) { x.geo.dispose(); cache.delete(k); if (--idle <= FAR_IDLE) break; }
+}
 const live = new Set();
 const _inv = new THREE.Matrix4(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 
@@ -71,17 +82,19 @@ class FarLod {
             for (const e of src) sig.push(e.g.uuid + e.c.getHexString());
         }
         const key = sig.join("|");
-        let geo = cache.get(key);
-        if (!geo) {
+        let entry = cache.get(key);
+        if (!entry) {
             const list = src ? src.map(e => bake(e.g, e.m, _c.copy(e.c)))
                 : parts.map(o => bake(o.geometry, _m.multiplyMatrices(_inv, o.matrixWorld), _c.copy(o.material.color)));
-            geo = mergeGeometries(list, false);
+            const geo = mergeGeometries(list, false);
             for (const g of list) g.dispose();
             if (!geo) return false;
             geo.computeBoundingSphere();
-            cache.set(key, geo);
+            cache.set(key, entry = { key, geo: keep(geo, "far"), users: 0 });
         }
-        const far = this.far = new THREE.Mesh(geo, MAT);
+        entry.users++;
+        this.entry = entry;
+        const far = this.far = new THREE.Mesh(entry.geo, MAT);
         far.name = "lodFar";
         far.castShadow = false; far.receiveShadow = false;
         far.visible = false;
@@ -107,6 +120,7 @@ class FarLod {
         if (this.dead) return;
         this.set(false);
         if (this.far && this.far.parent) this.far.parent.remove(this.far);
+        if (this.entry) { letGo(this.entry); this.entry = null; }
         this.dead = true;
         live.delete(this);
     }
@@ -213,7 +227,7 @@ class ShadowProxy {
         const key = sig.join("|");
         let entry = SH.cache.get(key);
         if (!entry) {
-            entry = { users: 0, built: [...(baseSides || bySide)].map(([side, list]) => ({ side, geo: shGeometry(list) })).filter(b => b.geo) };
+            entry = { users: 0, built: [...(baseSides || bySide)].map(([side, list]) => ({ side, geo: keep(shGeometry(list), "shadow") })).filter(b => b.geo) };
             SH.cache.set(key, entry);
             // (bounded: a handful of models × layouts; unused ones are freed — GPU memory too — past 64)
             if (SH.cache.size > 64) for (const [k, en] of SH.cache) {

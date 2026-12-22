@@ -14,6 +14,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
 import { store, saveSoon } from "../../core/save.js";
 import { toWorld } from "../town/plan.js";
+import { keep, freeTree } from "../../core/kept.js";
 import { addUse, facing, U, footF, pose, cue, TUNE } from "./index.js";
 
 const say = (o, text, dur = 2.4) => { if (o && ctx.foot.say) ctx.foot.say(o, text, dur); };
@@ -47,14 +48,14 @@ const mats = () => MAT || (MAT = {
     line: new THREE.MeshBasicMaterial({ color: "#FFFFFF" }),
     board: new THREE.MeshStandardMaterial({ color: "#FAFAFA", roughness: 0.6 }),
     rim: new THREE.MeshStandardMaterial({ color: "#FF6D00", roughness: 0.4 }),
-});
+}, Object.values(MAT).forEach(m => keep(m, "shared")), MAT);
 const box = (g, m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 const cyl = (g, m, r, h, x, y, z) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 8), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 
 const P = { town: null, group: null, swings: [], saw: null, court: null, hops: [], kid: null, peerSeat: {} };
 function drop() {
     if (P.kid) { P.kid.obj.removeFromParent(); P.kid = null; }
-    if (P.group) { P.group.removeFromParent(); P.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
+    freeTree(P.group);
     Object.assign(P, { town: null, group: null, swings: [], saw: null, court: null, hops: [] });
 }
 
@@ -98,6 +99,7 @@ function fenceMat() {
     x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 32); x.moveTo(32, 0); x.lineTo(0, 32); x.stroke();
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(36, 6); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace;
     _fence = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, metalness: 0.4, roughness: 0.6 });
+    keep(_fence, "shared"); keep(t, "shared");
     return _fence;
 }
 function buildCourt(root, F) {

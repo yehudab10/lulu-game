@@ -10,15 +10,15 @@ import { BILLBOARDS } from "./config.js";
 import { R } from "./state.js";
 import { K, models, cloneWithColors, smoke } from "./common.js";
 import { spawnPerson } from "../../core/people.js";
+import { pictures } from "../../core/kept.js";
 import { varRibbon } from "./toll.js";
 
 const STORIES = ["tree", "offtrail", "pulled", "abandoned", "malfunction"];
 const PAINTS = ["#42A5F5", "#FFFFFF", "#FFCA28", "#66BB6A", "#EF5350", "#8D6E63", "#9E9E9E", "#26C6DA", "#263238", "#FF8A65", "#BA68C8"];
 let MUD = null, HOOD = null;
-const billMats = new Map();
-function billboardMat(msg) {
-    let m = billMats.get(msg);
-    if (m) return m;
+// (each message is a 1024 × 432 picture, ~2.3 MB on the graphics card: a long drive used to collect all 19 — ci/leak)
+const bills = pictures("billboards", 3);
+function paintBill(msg) {
     const tex = canvasTex(1024, 432, (g, w, h) => {
         const bgs = ["#FFF3E0", "#E3F2FD", "#FCE4EC", "#E8F5E9", "#FFFDE7", "#EDE7F6"];
         g.fillStyle = bgs[msg.length % bgs.length]; g.fillRect(0, 0, w, h);
@@ -34,9 +34,7 @@ function billboardMat(msg) {
         g.font = `700 ${size}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
         lines.forEach((ln, i) => g.fillText(ln, w / 2, (h - 46) / 2 + (i - (lines.length - 1) / 2) * size * 1.02, w - 60));
     }, false);
-    m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
-    billMats.set(msg, m);
-    return m;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
 }
 
 function inZone(s) { return R.zoneSched && s > R.zoneSched.s0 - 60 && s < R.zoneSched.s1 + 60; }
@@ -62,7 +60,8 @@ on("chunk:build", ({ chunk, world, s0 }) => {
             road.point(s, d, p);
             b.position.set(p.x, 0, p.z);
             b.rotation.y = facingRoad(p.h, side) + (r() - 0.5) * 0.4;
-            const mat = billboardMat(BILLBOARDS[Math.floor(r() * BILLBOARDS.length)]);
+            const msg = BILLBOARDS[Math.floor(r() * BILLBOARDS.length)];
+            const mat = bills.use(msg, () => paintBill(msg), chunk);
             b.traverse(o => { if (o.isMesh && o.material.name === "BillboardFace") o.material = mat; });
             chunk.add(b);
             b.updateMatrixWorld(true);

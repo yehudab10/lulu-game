@@ -21,7 +21,7 @@ import { worldMaterials, canvasTex } from "../../world.js";
 import { coinGeometry } from "../../core/coin.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { facadeBake } from "./facade.js";
-import { shapeFor, farKey, paintTop, ensureFarModels } from "./carshape.js";
+import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
@@ -703,6 +703,7 @@ export function* buildTownSteps(def) {
 
     T.dispose = () => {
         if (root.parent) root.parent.remove(root);
+        for (const o of root.children.filter(c => c.userData.pkShape)) dropCarObject(o);      // (kerb cars she had bumped or stood by)
         if (T.coinMesh.parent) T.coinMesh.parent.remove(T.coinMesh);
         for (const o of own) { try { o.dispose(); } catch (e) { /* already gone */ } }
         own.length = 0;

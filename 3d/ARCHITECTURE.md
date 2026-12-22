@@ -447,6 +447,22 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   grass picture, so a stone town came out as a lawn; `pave` draws slabs in the tint's own colour. Tests `roomground`, `roomperf`.
 * **Her weight** (`lulu/person.js` › `carry()`, numbers `CARRY`): two springs on top of the walk cycle — the spine leans into a
   start / a run and tips back on a stop (the head stays level, the feet aren't touched), the `Hem` bone trails and swings. Test `lulucarry`.
+* **What stays on the graphics card (`core/kept.js`, ci/leak 2026-12-22).** three.js uploads a geometry / texture the first time it is
+  drawn and only `dispose()` ever frees it: taking an object out of the scene frees nothing. So whatever you BUILD for a visit (a
+  chunk, a stop, a town's boards) you also let go:
+  * in a chunk: `chunk.own(geometry)` for each one you made (the chunk disposes them when it is recycled);
+  * a group of your own: `freeTree(group)` when it goes — geometry, instance buffers, materials and their pictures. It leaves alone
+    what a cache keeps, and it never throws a compiled shader away (the last material of a program is set aside, empty: disposing it
+    would mean compiling again, a hitch, the next time);
+  * something the same every time (a kit's materials, a board's one picture): make it ONCE and `keep(x, "shared")`;
+  * pictures painted by key (messages, neon): `pictures(name, idle)` — the ones showing + the last few, not every one ever seen;
+  * **vertex buffers shared between geometries** (`carshape.js`): dispose() frees every buffer the geometry lists, so take the shared
+    ones off it first (`dropCarObject`), or reuse the mesh (`nearcars.js`: each town takes over the last one's).
+  A cache names what it keeps — `keep(geo, "people")` — and has a ceiling in `scripts/lib/leakprobe.js` › `CEILING`. The model library
+  (`"models"`) stays on the card once seen: ≤ 54 MB if she saw every model in the game, ~3 MB of it out of sight after a 240 s highway drive.
+  Tests: `leaks` (a drive of 120 s against 40 s), `leakstown` (town ↔ highway over and over, round Midwood), `leaksrooms` (ten rooms,
+  three times round), and `perf`'s drive prints EVERY row: scene · kept (by whom) · held (out of the scene, no cache's name) · lost
+  (nobody has it, never disposed: always a bug), each with where it was and who made it.
 * **Measure** with `node scripts/perf3d.js` (`scripts/tests3d/perf.js`; `--compare a.json b.json`; `PERF3D_TIER`,
   `PERF3D_DRIVE`, `PERF3D_TOP=1` lists what's on screen by draws): busy Cruise, a storm at night, a rest area,
   Lakewood, on foot, the bar, a 🌍 Free Roam convoy — draw calls, triangles, JS ms (update vs render), DOM

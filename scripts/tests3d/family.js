@@ -150,7 +150,9 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.dialogOpen`, "closed", 15000);
       const c2 = await coins();
       t.check("…dropped off: +6 (and no more delivery)", c2 - c1 === 6 && !(await g(`ctx.homes.delivery`)), `${c1} → ${c2}`);
-      t.check("never past homes' day curve (cap + its small-change tail)", await g(`ctx.homes.jobs().coins <= ctx.homes.jobs().cap + ctx.homes.jobs().tail`));
+      // (the day's slope itself, not a ceiling: there is none since ci/limits part 3; 1 coin of slack = the rounding of a favour)
+      const dj = await t.L(`import("./js/features/homes/visits.js").then(m => { const J = window.__lulu3d.ctx.homes.jobs(); return { coins: J.coins, w: J.w, most: m.dayF(J.w) }; })`);
+      t.check("never past homes' day slope (what today's favours are worth on it)", dj.coins > 0 && dj.coins <= dj.most + 1, JSON.stringify(dj));
       await g(`(${D}.force.where = null, true)`);
     });
 

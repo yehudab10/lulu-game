@@ -15,6 +15,7 @@ import { addUse, U, footF, pose, cue } from "./index.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import * as SFX from "../town/sfx.js";
+import { freeTree } from "../../core/kept.js";
 
 const SEAT_TRAIN = 3720, SEAT_BENCH = 3730;
 const LRIDE = ["Stand clear of the closing doors! …that's me. I'm the doors.", "Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q."];
@@ -25,7 +26,7 @@ const ST = { town: null, list: [], group: null, lastT: 0, riding: null };
 const RD = () => (ctx.town && ctx.town.def && ctx.town.def.rail && ctx.town.def.rail.ride) || null;
 
 const TT = () => ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
-function drop() { if (ST.group) { ST.group.removeFromParent(); ST.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); } Object.assign(ST, { town: null, list: [], group: null }); }
+function drop() { freeTree(ST.group); Object.assign(ST, { town: null, list: [], group: null }); }
 function ensure() {
     const T = TT();
     if (!T || !T.rail || !T.rail.stations || !T.rail.stations.length || !ctx.enabled("useit")) { if (ST.town) drop(); return false; }

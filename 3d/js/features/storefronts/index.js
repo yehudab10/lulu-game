@@ -29,6 +29,7 @@ import * as AH from "./afterhours.js";
 import * as BD from "./backdoor.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
+import { keep, freeTree } from "../../core/kept.js";
 
 setFrontNamer(nameFront);
 
@@ -206,12 +207,12 @@ function texture() {
       for (let y = 0; y < 128; y += 8) { g.fillStyle = "#a9afb4"; g.fillRect(x, y, 128, 3); g.fillStyle = "#6f757a"; g.fillRect(x, y + 6, 128, 2); }
       g.fillStyle = "#4b5054"; g.fillRect(x, 116, 128, 12); g.fillStyle = "#c9a227"; g.fillRect(x + 58, 104, 12, 12); g.fillStyle = "#4b5054"; g.fillRect(x + 61, 99, 6, 6); }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2;
-    return (F.tex = t);
+    return (F.tex = keep(t, "shared"));
 }
 function clearLook() {
     if (F.glow) { F.glow.im.removeFromParent(); F.glow.im.geometry.dispose(); F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
-    if (F.group) { F.group.removeFromParent(); F.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); F.group = null; }
-    for (const b of F.boards) if (b.obj) { b.obj.removeFromParent(); b.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && o.material.map !== F.tex) { o.material.map.dispose(); o.material.dispose(); } }); }
+    freeTree(F.group); F.group = null;
+    for (const b of F.boards) freeTree(b.obj);
     F.boards = [];
 }
 function buildLook() {

@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx } from "./core/ctx.js";
 import { LOD_BASE } from "./lod.js";
+import { keep } from "./core/kept.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const FILES = {};
@@ -214,6 +215,8 @@ function prepare(root) {
     });
     aLineSkirts(root);
     openRailings(root);
+    // (the library: one template per file, its geometry shared by every copy — kept on purpose, core/kept.js)
+    root.traverse(o => { if (o.geometry) keep(o.geometry, "models"); for (const m of [].concat(o.material || [])) { keep(m, "models"); for (const k in m) if (m[k] && m[k].isTexture) keep(m[k], "models"); } });
     return root;
 }
 

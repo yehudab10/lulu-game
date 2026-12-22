@@ -130,6 +130,7 @@ function rollingStart() {
 
 // the suitcase: by the car in the driveway (a little pink case with a gold ring round it)
 const SC = { obj: null, ring: null, pos: new THREE.Vector3(), built: false };
+let SCM = null;          // (its colours: one set for good — home is rebuilt with every run)
 function buildSuitcase() {
     if (SC.built || !home.ready || !home.park || !home.group) return;
     SC.built = true;
@@ -138,9 +139,12 @@ function buildSuitcase() {
     SC.pos.set(P.x - lx * 1.75 - fx * 1.35, 0, P.z - lz * 1.75 - fz * 1.35);
     const g = new THREE.Group();
     g.name = "OneGameSuitcase";
-    const pink = new THREE.MeshStandardMaterial({ color: "#FF5FA2", roughness: 0.55 });
-    const dark = new THREE.MeshStandardMaterial({ color: "#8E2456", roughness: 0.7 });
-    const gold = new THREE.MeshStandardMaterial({ color: "#FFD54F", roughness: 0.4, metalness: 0.3 });
+    const { pink, dark, gold, glow } = SCM || (SCM = {
+        pink: new THREE.MeshStandardMaterial({ color: "#FF5FA2", roughness: 0.55 }),
+        dark: new THREE.MeshStandardMaterial({ color: "#8E2456", roughness: 0.7 }),
+        gold: new THREE.MeshStandardMaterial({ color: "#FFD54F", roughness: 0.4, metalness: 0.3 }),
+        glow: new THREE.MeshBasicMaterial({ color: "#FFD54F", transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }),
+    });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.66, 0.26), pink);
     body.position.y = 0.42; body.castShadow = true;
     const band = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.28), dark);
@@ -152,7 +156,7 @@ function buildSuitcase() {
     const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 10), dark);
     w1.rotation.z = Math.PI / 2; w1.position.set(-0.17, 0.05, 0);
     const w2 = w1.clone(); w2.position.x = 0.17;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 28), new THREE.MeshBasicMaterial({ color: "#FFD54F", transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 28), glow);
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
     g.add(body, band, handle, tag, w1, w2, ring);
     g.position.copy(SC.pos);

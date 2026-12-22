@@ -23,6 +23,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { canvasTex } from "../../world.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { keep, freeTree } from "../../core/kept.js";
 import { lotZ } from "./lot.js";
 
 /** The course in its rest area: u0 / dC = where local (0, 0) sits (rest-area road coords). */
@@ -115,7 +116,7 @@ function townCourse() {
 function dropTown() {
     const c = TC.c;
     if (!c) return;
-    if (c.statics) c.statics.removeFromParent();
+    freeTree(c.statics);
     c.chunk.dead = true; c.statics = null;
     dropAttendant(c);
     TC.c = null;
@@ -175,6 +176,8 @@ function mats() {
         wall: new THREE.MeshStandardMaterial({ color: COLS.wall, roughness: 0.8 }),
         steel: new THREE.MeshStandardMaterial({ color: COLS.steel, roughness: 0.4, metalness: 0.6 }),
     };
+    for (const k in M) keep(M[k], "shared");
+    keep(tex, "shared");
     return M;
 }
 /** Paint a geometry one colour (a vertex colour attribute) for the solid mesh. */
@@ -290,6 +293,7 @@ function buildStatic(c, chunk) {
         return;
     }
     chunk.group.add(g);
+    if (chunk.own) chunk.own(ms.geometry), chunk.own(mt.geometry);
     if (chunk.addCollider) for (const [x, z, r] of cols) { const p = toWorld(c, x, z, {}); chunk.addCollider({ x: p.x, z: p.z, r, kind: "prop" }); }
     c.chunk = chunk;
     c.statics = g;
@@ -312,11 +316,12 @@ export function liveCourses() { return courses().filter(c => c.chunk && !c.chunk
 
 // ── the attendant (+ his clipboard; the result board he holds up is index.js's) ──
 function dropAttendant(c) { if (c.person) { c.person.obj.removeFromParent(); c.person = null; } }
-let clipGeo = null;
+let clipGeo = null, pinGeo = null;
 function clipboard() {
     clipGeo = clipGeo || new THREE.BoxGeometry(0.26, 0.34, 0.03);
     const m = new THREE.Mesh(clipGeo, mats().wall);
-    const clip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.035), mats().steel);
+    pinGeo = pinGeo || new THREE.BoxGeometry(0.1, 0.04, 0.035);
+    const clip = new THREE.Mesh(pinGeo, mats().steel);
     clip.position.y = 0.17; m.add(clip);
     return m;
 }

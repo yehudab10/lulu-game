@@ -1,0 +1,71 @@
+// core/kept.js — KEPT ON PURPOSE. A geometry / texture / material that stays on the graphics card after it left the
+// scene is a leak, unless a cache keeps it for the next use. Such a cache says so here, by name, and has a ceiling:
+//
+//     keep(geo, "people")      // from now on it counts as that cache's, not as a leak
+//     keep(geo, null)          // in use again / handed over: it no longer does
+//
+// Read by the leak tests (scripts/lib/leakprobe.js, where each name's ceiling is checked); it changes nothing in the
+// game. A WeakMap rather than userData: BufferGeometry.clone() / copy() share userData, so every copy made from a kept
+// model would have passed as kept too.
+// …and freeTree(group): what a feature built for one visit (a town's boards, a stop, a lot's course) goes for good.
+import { ctx } from "./ctx.js";
+
+const KEPT = new WeakMap();
+export function keep(x, name) { if (x) { if (name) KEPT.set(x, name); else KEPT.delete(x); } return x; }
+export const keptAs = x => KEPT.get(x) || null;
+
+// A material's program (its compiled shader) goes with the last material that uses it, and the next one like it would be
+// compiled again: a hitch the next time she drives into town. So the last user of a program is set aside instead, empty
+// (its textures are gone): at most one a program, ~150 in the whole game.
+const LAST = new Set();
+/** Dispose a material nobody will use again, without ever losing a compiled shader. Its textures are the caller's. */
+export function freeMaterial(m) {
+    if (!m || KEPT.has(m)) return;
+    const P = ctx.renderer && ctx.renderer.properties && ctx.renderer.properties.get(m).programs;
+    if (P) for (const p of P.values()) if (p.usedTimes <= 1) { for (const k in m) if (m[k] && m[k].isTexture) m[k] = null; LAST.add(keep(m, "programs")); return; }
+    m.dispose();
+}
+/** Take `root` out of the scene and free every geometry, instance buffer, material and texture under it — except what a
+ *  cache keeps (keep() above: the model library, a feature's shared kit marked "shared", a mesh with userData.shared). */
+export function freeTree(root) {
+    if (!root) return;
+    root.removeFromParent();
+    const seen = new Set(), tex = new Set(), mats = new Set();
+    root.traverse(o => {
+        if (o.userData.shared) return;
+        if (o.geometry && !KEPT.has(o.geometry) && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
+        for (const m of [].concat(o.material || [])) if (!KEPT.has(m)) mats.add(m);
+        if (o.isInstancedMesh) o.dispose();
+    });
+    for (const m of mats) for (const k in m) if (m[k] && m[k].isTexture && !KEPT.has(m[k])) tex.add(m[k]);
+    for (const m of mats) freeMaterial(m);
+    for (const x of tex) x.dispose();
+}
+
+/** Pictures painted by key (a billboard's message, a neon sign) and shared by whoever shows them: the ones in use stay, the
+ *  last `idle` that nobody shows wait for the next time, older ones are freed and painted again if they come back.
+ *      const bills = pictures("billboards", 3);
+ *      const mat = bills.use(msg, () => new MeshStandardMaterial({ map: … }), chunk);     // released with the chunk (its own()) */
+export function pictures(name, idle) {
+    const map = new Map();          // key → { x, users } (insertion order = how lately it went idle)
+    const mark = (x, n) => { keep(x, n); if (x.map) keep(x.map, n); };
+    const free = x => { const t = x.isTexture ? x : x.map; if (x.isMaterial) freeMaterial(x); if (t) t.dispose(); };
+    return {
+        map,
+        use(key, make, owner) {
+            let e = map.get(key);
+            if (!e) map.set(key, e = { x: make(), users: 0 });
+            e.users++; mark(e.x, null);
+            let done = false;
+            owner.own({ dispose() {
+                if (done) return;
+                done = true;
+                if (--e.users > 0) return;
+                mark(e.x, name); map.delete(key); map.set(key, e);
+                let n = 0; for (const v of map.values()) if (!v.users) n++;
+                for (const [k, v] of map) { if (n <= idle) break; if (v.users) continue; map.delete(k); mark(v.x, null); free(v.x); n--; }
+            } });
+            return e.x;
+        },
+    };
+}

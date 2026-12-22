@@ -20,6 +20,7 @@ import { hideTagged } from "./kit.js";
 import { NEAR_CAR } from "./build.js";
 import { toLocal } from "./plan.js";
 import { nearCarsMesh, setShapeAt, CAR_U } from "./carshape.js";
+import { keep } from "../../core/kept.js";
 
 const CAP = 64;                       // (instances: the most near cars a view holds is ~25)
 export const HERO = { on: typeof location === "undefined" || new URLSearchParams(location.search).get("herocars") !== "0", d: 12, cap: 6 };
@@ -32,13 +33,25 @@ const isLow = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 const tierOk = () => NEAR_CAR.on;
 const hiddenNow = tag => !!(tag && tag.parts && tag.parts.length && tag.parts[0].saved);
 
+// The near-car meshes are the same for every town, so a town that goes hands its two back for the next one (ci/leak: each
+// town built used to leave both on the graphics card). At most as many as towns ever stood at once.
+const SPARE = { near: [], hero: [] };
+function take(kind) {
+    const m = SPARE[kind].pop() || (kind === "hero" ? nearCarsMesh(HERO.cap, true) : nearCarsMesh(CAP));
+    keep(m.geometry, null); m.count = 0;
+    return m;
+}
+function giveBack(N) {
+    for (const [kind, m] of [["near", N.mesh], ["hero", N.hero]]) if (m) { m.removeFromParent(); m.onBeforeRender = () => {}; keep(m.geometry, "nearcars"); SPARE[kind].push(m); }
+}
+
 /** Make the town's near-car mesh (once per town build; T.root holds it, so it goes when the town goes). */
 export function setupNearCars(T) {
     if (T.nearCars) return;                       // (a town standing by the road is entered again: its mesh is there)
     if (!tierOk() || !((T.pcars && T.pcars.length) || (T.nearOnly && T.nearOnly.length))) return;
     const list = (T.pcars || []).filter(pc => pc.shape).concat(T.nearOnly || []);
     if (!list.length) return;
-    const mesh = nearCarsMesh(CAP);
+    const mesh = take("near");
     mesh.frustumCulled = false;            // (refilled every frame with only what's near and ahead)
     // (no shadow of its own — each near car carries its own soft patch on the ground: a shadow pass of the near cars
     //  cost ~7k triangles a frame, over the town's budget at night — measured, nightlife.js)
@@ -50,7 +63,7 @@ export function setupNearCars(T) {
     mesh.onBeforeRender = () => { if (frameNo() - N.f > 20) { mesh.count = 0; release(N); } };
     T.root.add(mesh);
     if (HERO.on) {
-        const hero = nearCarsMesh(HERO.cap, true);
+        const hero = take("hero");
         hero.frustumCulled = false; hero.castShadow = false; hero.receiveShadow = true;
         hero.name = "town:nearcars:hero";
         hero.onBeforeRender = () => { if (frameNo() - N.f > 20) { hero.count = 0; mesh.count = 0; release(N); } };
@@ -58,6 +71,8 @@ export function setupNearCars(T) {
         N.hero = hero;
     }
     T.nearCars = N;
+    const gone = T.dispose;
+    T.dispose = () => { gone(); if (T.nearCars === N) { T.nearCars = null; giveBack(N); } };
 }
 /** Every far build this module hid shows again. */
 function release(N) {
