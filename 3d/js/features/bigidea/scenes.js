@@ -55,7 +55,7 @@ export function scene(run, world, k = 0, thin = 1) {
         return S;
     }
     const p = N.phase(run), loud = N.loud(run, world), f = fightAt(run, k);
-    if (run.by && run.st === "on" && !k) add({ u: -1.5, d: 1.2, face: "her", who: run.by, name: run.name, side: 1, look: lookOf(run.by, run.name), top: SHIRT[run.by], pose: "hold" });      // (his own idea: he stands at his sign)
+    if (run.by && !run.foreign && run.st === "on" && !k) add({ u: -1.5, d: 1.2, face: "her", who: run.by, name: run.name, side: 1, look: lookOf(run.by, run.name), top: SHIRT[run.by], pose: "hold" });      // (his own idea: he stands at his sign)
     let n = p ? CROWD[p][loud] || 0 : 0; if (k) n = Math.ceil(n * 0.4); n = n ? cut(n) : 0;
     if (f) {
         const F = FIGHT[f.k] || {}; S.fight = f; S.props = (F.props || []).slice();

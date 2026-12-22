@@ -11,6 +11,8 @@ import { faceSvg } from "./faces.js";
 import * as I from "./ideas.js";
 import * as E from "./engine.js";
 import { headline } from "./ties.js";
+import { lookOf } from "./scenes.js";
+import { vote, voted } from "./relay.js";
 import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS } from "./data.js";
 
 css("bigidea", `
@@ -242,17 +244,17 @@ const luck = p => LUCK.find(l => p >= l[0])[1];
 function differs(a, b) { const W = E.world(I.WHERE[a.where].town), x = I.words(a, W), y = I.words(b, W); const d = y.find(w => !x.some(z => z.slot === w.slot && z.text === w.text)); return d ? d.text : ""; }
 /** Somebody else's idea: who wants it, who's against it with her, back it or fight it. */
 function theirPage(r, focus) {
-    const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = V_.find(v => v.who === r.by) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = E.ON(r) ? I.sides_(r, E.world(r.town)) : [], R = V.reply && V.reply.run === r.id ? V.reply : null;
-    const st = { on: r.up > 66 ? "He's winning." : r.up > 33 ? "It could go either way." : "He's losing them.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
+    const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
+    const st = { on: r.foreign ? `${r.yes | 0} for, ${r.no | 0} against` : r.up > 66 ? "It's going their way." : r.up > 33 ? "It could go either way." : "They're losing people.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
     const btn = a => `<button class="bi-a" id="biA_${a.id}" data-side="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins" : "Free"}${a.p < 1 ? ", " + luck(a.p) : ""}</small></button>`, yes = A.filter(a => a.side > 0), no = A.filter(a => a.side < 0);
-    const L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.name)} wants to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, "his own $1").replace(/\bI won't\b/g, "he won't").replace(/\bI'll\b/g, "he'll").replace(/\bbehind me\b/g, "behind him").replace(/\bfor me\b/g, "for him"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
-      <div class="bi-half"><div class="bi-side yes"><div class="bi-v" style="--i:0"><span class="bi-f">${faceSvg(r.by, r.name)}</span><span class="bi-b" data-voice><b>${esc(r.name)}</b>${esc(R ? R.say : own.say || "It's a good idea. It's MINE.")}</span></div></div>
+    const her = r.foreign || lookOf(r.by, r.name) === "woman", L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.name)} wants to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, `${her ? "her" : "his"} own $1`).replace(/\bI won't\b/g, her ? "she won't" : "he won't").replace(/\bI'll\b/g, her ? "she'll" : "he'll").replace(/\bbehind me\b/g, her ? "behind her" : "behind him").replace(/\basked me to\b/g, her ? "asked her to" : "asked him to").replace(/\bI heard\b/g, her ? "she heard" : "he heard").replace(/\bI say\b/g, her ? "she says" : "he says").replace(/\bmyself\b/g, her ? "herself" : "himself").replace(/\bI can\b/g, her ? "she can" : "he can").replace(/\bof me\b/g, her ? "of herself" : "of himself"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
+      <div class="bi-half"><div class="bi-side yes"><div class="bi-v" style="--i:0"><span class="bi-f">${faceSvg(r.foreign ? own.who || "ima" : r.by, r.foreign ? own.name || "" : r.name)}</span><span class="bi-b" data-voice><b>${esc(r.foreign ? own.name || "Somebody" : r.name)}</b>${esc(R ? R.say : own.say || "It's a good idea. It's MINE.")}</span></div></div>
       ${yes.length ? `<div class="bi-ways">${yes.map(btn).join("")}</div>` : ""}</div><div class="bi-half">
       ${foe ? `<div class="bi-side no"><div class="bi-v" style="--i:1"><span class="bi-f">${faceSvg(foe.who, foe.name)}</span><span class="bi-b" data-voice><b>${esc(foe.name)}</b>${esc(foe.say)}</span></div></div>` : ""}
       ${no.length ? `<div class="bi-ways">${no.map(btn).join("")}</div>` : ""}</div>
       <div class="bi-go"><button class="btn primary" id="biOk">Good</button></div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : "biOk", cls: "bi-card icons", onPause: close });
-    card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", () => { const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
+    card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", async () => { if (r.foreign) { const q = await vote(r, b.dataset.side === "yes"); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); return; } const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
     card.querySelector("#biOk").addEventListener("click", close);
     H.refreshFocus(true); return true;
 }
@@ -303,7 +305,7 @@ function suggestions(town) {
 export function phonePage(el, api) {
     const go = E.going(), ended = E.S.runs.filter(r => !E.ON(r) && !r.by).slice(0, 2), other = E.theirs(), town = E.hereTown(), N = E.nums(town);
     const mood = Object.keys(I.NUMBERS).filter(k => Math.abs(N[k] || 0) >= 8).sort((a, b) => Math.abs(N[b]) - Math.abs(N[a])).slice(0, 3).map(k => (N[k] > 0 ? I.NUMBERS[k].up : I.NUMBERS[k].down));
-    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got his way" }[r.st] || ""}` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
+    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got it" }[r.st] || ""}` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
     if (!V.three || V.three.n !== E.S.next || V.three.town !== town) V.three = { n: E.S.next, town, L: suggestions(town) };
     const idea = (i, k) => `<button class="btn lp-row" data-idea="${k}"><span class="lp-av">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(i, E.worldOf(i)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${esc(I.voices(i, E.worldOf(i)).find(v => v.score > 0).name)} would love it</small></span></button>`;
     el.innerHTML = `<button class="btn primary" id="biNew">${icon("bulb", { size: 24 })} ${UI.fresh}</button>

@@ -84,21 +84,27 @@ export function begin(idea) {
     return run;
 }
 function trim() { let over = 0; S.runs = S.runs.filter(r => ON(r) || ++over <= KEEP.over); }
-export const runOf = id => S.runs.find(r => r.id === id) || null;
+/** relay.js: how a beat of a law everybody has goes. */
+export const LAW = { beat: null };
+export { news as tellNews, trim as trimRuns };
+/** Other players' laws and prices in the town she's in (relay.js: read from the relay, never saved). */
+export const GUESTS = { list: [] };
+export const all = () => (GUESTS.list.length ? S.runs.concat(GUESTS.list) : S.runs);
+export const runOf = id => all().find(r => r.id === id) || null;
 /** The fights waiting for an answer in a run. */
 export const fightsOf = run => (run.st === "on" ? run.fights.filter(f => f.on && f.left) : []);
 export const needsHer = () => S.runs.filter(r => !r.by).reduce((n, r) => n + fightsOf(r).length, 0);
 export const going = () => S.runs.filter(r => ON(r) && !r.by);
 /** Other people's ideas that are up now (an npc's; the relay's rows join here one day). */
-export const theirs = town => S.runs.filter(r => ON(r) && r.by && (!town || townOf(r.idea) === town));
+export const theirs = town => all().filter(r => ON(r) && r.by && (!town || townOf(r.idea) === town));
 
 // ── somebody else has a big idea (roadmap 88 › other people's ideas): the same sentence, the same fights, nobody's asked her ──
 /** `who` (an interest) starts one in `town`. → the run | null */
 export function othersBegin(town, who = null, idea = null) {
-    if (!live() || holy() || theirs(town).length) return null;
+    if (!live() || holy() || S.runs.some(r => ON(r) && r.by && r.town === town)) return null;
     const list = Object.keys(I.OWNERS).filter(w => !I.INTERESTS[w].towns || I.INTERESTS[w].towns.includes(town)).filter(w => w !== "mayor" || !isMayor(town)).filter(w => w !== S.lastBy), n = S.next;
     const w = who || list[Math.floor(I.roll("by", n, town, S.played | 0) * list.length)], i = idea || I.ideaOf(w, town, `${n}:${Math.floor(Math.random() * 1e6)}`, { works: false, can });
-    if (!w || !i || S.runs.some(r => ON(r) && same(r.idea, i))) return null;
+    if (!w || !i || all().some(r => ON(r) && same(r.idea, i))) return null;
     const pw = I.packWorld(i, w === "mayor" ? { mayor: town } : {}), run = I.start(i, I.worldFor({ i: ["", "", i.where], w: pw }), 0, "o" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
     run.fights = run.fights.filter(f => f.who !== w);
     Object.assign(run, { by: w, name: I.faceOf(w, town), w: pw, i0: i, a: [], c: [], at: Date.now(), age: 0, t: I.paceOf(i), town, did: {} });
@@ -209,7 +215,7 @@ export function calmBeat() {
     if (till > 0) { addCoins(till, "bigidea"); S.till = (S.till || 0) + till; }
     const towns = new Set([...S.runs.map(r => townOf(r.idea)), ...Object.keys(S.nums), ...Object.keys(S.purse)]);
     for (const t of towns) {
-        const d = I.drift(nums(t), S.runs.filter(r => townOf(r.idea) === t), world(t)), before = S.said[t] || [];
+        const d = I.drift(nums(t), all().filter(r => townOf(r.idea) === t), world(t)), before = S.said[t] || [];
         if (Object.values(d.nums).some(x => x)) S.nums[t] = d.nums; else delete S.nums[t];
         for (const x of d.said) if (!before.includes(x.id)) { S.news.unshift({ id: "", town: t, text: x.say, t: "ripple", n: S.next++ }); emit("bigidea:ripple", { town: t, id: x.id, say: x.say }); }
         if (d.said.length) S.said[t] = d.said.map(x => x.id); else delete S.said[t];
@@ -222,10 +228,11 @@ export function calmBeat() {
 /** Every frame of play (index.js hooks it): nothing at all while she has nothing going. */
 export function tick(dt) {
     if ((S.others = (S.others || 0) + dt) > OTHERS.every && !ctx.paused && !ctx.dialogOpen && live() && (ctx.state === "playing" || ctx.state === "footRun")) { S.others = 0; try { othersBegin(hereTown()); } catch (e) { console.warn("[bigidea] others", e); } }
-    if (!S.runs.length && !Object.keys(S.nums).length) return;
+    if (!S.runs.length && !GUESTS.list.length && !Object.keys(S.nums).length) return;
     if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
     for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) {
         if (r.site != null && I.onLot(r.idea)) { if ((r.last && Date.now() - r.last < I.LOT_MS) || ctx.works.waiting(r.site)) { r.t = 20; continue; } if (r.row) { r.t = 20; sharedBeat(r); return; } r.last = Date.now(); }
+        if (r.row && r.site == null && LAW.beat) { r.t = 45; LAW.beat(r); return; }      // (a law everybody has: relay.js asks first)
         r.t = I.paceOf(r.idea); beatRun(r); trim(); saveSoon(); return;
     }
     if ((S.calm = (S.calm || 0) + dt) >= CLOCK.calm) { S.calm = 0; calmBeat(); }

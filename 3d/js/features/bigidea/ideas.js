@@ -374,9 +374,9 @@ export function sides_(run, world) {
         { id: "yes", side: 1, label: "Say yes, out loud", cost: 0, p: 1, by: 5 + (w.fame || 0) * 2 },
         { id: "coins", side: 1, label: "Put coins in it", cost: five(40 + z * 40), p: 1, by: 12 },
         { id: "sign", side: -1, label: "Sign the petition", cost: 0, p: 1, by: 5 + (w.fame || 0) * 2 },
-        { id: "argue", side: -1, label: "Talk him out of it", cost: 0, p: c(N.talk * 0.7 + (w.fame || 0) * 0.06), by: 16 },
+        { id: "argue", side: -1, label: "Talk them out of it", cost: 0, p: c(N.talk * 0.7 + (w.fame || 0) * 0.06), by: 16 },
     ];
-    if (!spare) L.push({ id: "drop", side: -1, label: "Pay him to drop it", cost: five(80 + z * 70), p: c(N.pay * 0.8 + (w.rung || 0) * 0.04), by: 30 }, { id: "lean", side: -1, label: "Lean on him", cost: 0, p: c(N.lean * 0.8 + (w.fear || 0) * 0.12), by: 30 });
+    if (!spare) L.push({ id: "drop", side: -1, label: "Pay them to drop it", cost: five(80 + z * 70), p: c(N.pay * 0.8 + (w.rung || 0) * 0.04), by: 30 }, { id: "lean", side: -1, label: "Lean on them", cost: 0, p: c(N.lean * 0.8 + (w.fear || 0) * 0.12), by: 30 });
     return L.filter(a => !done[a.id] && !(law && a.side > 0));
 }
 /** She does it → { run, ok, cost }. A standing law can still be fought: enough of it and it falls ("repealed"). */

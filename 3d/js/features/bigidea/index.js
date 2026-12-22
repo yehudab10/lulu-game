@@ -8,6 +8,7 @@
 //               street.js puts them there, ✋ talk to them · court.js  2B, the paper, the Don, Gelt Street
 //   fronts.js  the shop she paid for, in a real empty front she can walk into
 //   ways.js    ways in from the world: the mayor's pad, FOR LEASE, people who ask, the Don
+//   relay.js   everybody's laws: hers go into the one registry, the others' are lived with and answered
 //   ties.js    the street, the paper and the group chat talk about it · faces.js  the people, drawn
 //   screen.js   the sentence screen, what she's started, answering a fight
 // She opens it from 📱 › My stuff (one row). ctx.bigidea = { on, open(o), town(t), going(), debug }.
@@ -24,6 +25,7 @@ import { SG, signTick } from "./signs.js";
 import * as ST from "./street.js";
 import { FR, ROOMS } from "./fronts.js";
 import * as WY from "./ways.js";
+import { relayDebug } from "./relay.js";
 import { UI } from "./data.js";
 
 hook("tick", E.tick, 0);
@@ -47,5 +49,5 @@ ctx.bigidea = {
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,
     ideas: I,
-    debug: { E, S: E.S, SC, I, TIES, N, W, CT, SG, signTick, ST, FR, ROOMS, WY },
+    debug: { E, S: E.S, SC, I, TIES, N, W, CT, SG, signTick, ST, FR, ROOMS, WY, RL: relayDebug },
 };

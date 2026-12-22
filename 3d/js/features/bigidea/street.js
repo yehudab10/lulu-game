@@ -19,7 +19,8 @@ import * as E from "./engine.js";
 import { SG } from "./signs.js";
 import { scene, dayOn } from "./scenes.js";
 import { build as propGeo } from "./props.js";
-import { LUCK, UI } from "./data.js";
+import { LUCK, UI, OTHERS } from "./data.js";
+import { vote, voted, report } from "./relay.js";
 import { faceSvg } from "./faces.js";
 
 export const TUNE = { near: 62, far: 82, sites: 2, seen: 40, walk: 1.35, talk: 5.5, hear: 12, spot: 4.6, notice: 7 };
@@ -146,7 +147,7 @@ function move(A, dt) {
     if (A.X.sticks) { A.X.sticks.count = st; A.X.sticks.instanceMatrix.needsUpdate = true; } if (A.X.phones) { A.X.phones.count = ph; A.X.phones.instanceMatrix.needsUpdate = true; }
 }
 hook("hud", dt => {
-    if (!E.S.runs.length && !ST.scenes.length && !ST.leaving.length) return;
+    if (!E.all().length && !ST.scenes.length && !ST.leaving.length) return;
     if (ctx.paused) return;
     if ((lookT -= dt) <= 0) { lookT = 0.6; tend(); }
     for (const A of ST.scenes) if (A.C.alive()) move(A, dt);
@@ -183,7 +184,7 @@ let cur = null;
 const spot = {
     r: TUNE.spot, short: "TALK",
     pos() { cur = nearScene(); return cur ? { x: cur.p.x, z: cur.p.z } : null; },
-    label() { if (!cur) return ""; const f = cur.A.S.fight, r = E.runOf(cur.A.run); return r && r.by && !cur.A.S.day ? `💬 TALK TO ${r.name.toUpperCase()}` : f ? `💬 TALK TO ${f.name.toUpperCase()}` : cur.A.S.day ? "👋 WHAT'S GOING ON?" : "👀 WHAT'S EVERYBODY LOOKING AT?"; },
+    label() { if (!cur) return ""; const f = cur.A.S.fight, r = E.runOf(cur.A.run); return r && r.foreign ? `🗳️ ${r.name.toUpperCase()}'S IDEA: YES OR NO?` : r && r.by && !cur.A.S.day ? `💬 TALK TO ${r.name.toUpperCase()}` : f ? `💬 TALK TO ${f.name.toUpperCase()}` : cur.A.S.day ? "👋 WHAT'S GOING ON?" : "👀 WHAT'S EVERYBODY LOOKING AT?"; },
     act() { if (cur) talk(cur.A, cur.p); },
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
@@ -202,6 +203,15 @@ export async function talk(A, p) {
     const W = E.worldOf(run), face = f ? { face: faceSvg(f.who, f.name), emoji: I.INTERESTS[f.who].icon, color: "#6D4C41" } : { emoji: "👀", color: "#1565C0" };
     if (ctx.talkcam && p) try { ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62, face: () => {} }, 3); } catch (e) { /* no two-shot */ }
     try {
+        const hear = async () => { for (let k = 0, said = 0; k < 6 && said < 2; k++) { const v = N.person(run, W, { town: SG.town }, ST.turn++); if (v) { said++; await say(v.name || "Somebody", v.say, { face: v.who ? faceSvg(v.who, v.name) : undefined, emoji: v.who ? I.INTERESTS[v.who].icon : "🧍", color: v.side < 0 ? "#B3261E" : "#1F7A45" }); } } };
+        if (run.foreign) {      // (another player's: everybody here lives with it, and says yes or no once)
+            const done = voted(run), L = done ? [] : ["👍 I'm for it", "👎 I'm against it"], clip = { emoji: "📋", color: "#6D4C41" };
+            const i = await choose(`${run.name}'s idea`, `${I.cap(I.gist(run.idea))}. ${I.cap(I.WHERE[run.idea.where].say)}. ${run.yes | 0} for, ${run.no | 0} against.${done ? " You've said your piece." : ""}`, L.concat(["💬 Ask what people think", "🚩 Report it", "‹ Walk on"]), { emoji: "🗳️", color: "#1565C0" });
+            const j = i - L.length; if (i < 0 || j === 2) return;
+            if (j < 0) { const q = await vote(run, i === 0); if (p) { if (i === 0) p.waveT = 1.6; else p.pointT = 1.2; } await say("The man with the clipboard", q.say, clip); }
+            else if (j === 1) { await report(run); await say("The man with the clipboard", OTHERS.reported, clip); } else await hear();
+            return;
+        }
         if (run.by && !(f && A.S.day)) {      // (somebody else's idea: he's the one standing here, and she's for it or against it)
             const own = I.voices(run.idea, W).find(v => v.who === run.by) || {}, his = { face: faceSvg(run.by, run.name), emoji: I.INTERESTS[run.by].icon, color: "#1F7A45" }, L = I.sides_(run, E.world(run.town)), lab = { yes: "👍", coins: "💰", sign: "✍️", argue: "💬", drop: "💰", lean: "😠" };
             const i = await choose(run.name, `${own.say || "It's a good idea."} So? Are you with me?`, L.map(a => `${lab[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""}${a.p < 1 ? ` · ${luck(a.p)}` : ""}`).concat(["‹ I'm only looking"]), his);
@@ -222,7 +232,7 @@ export async function talk(A, p) {
         }
         const eat = ["feast", "cookoff", "picklefest"].includes(A.S.day) && !A.ate, o = [A.S.day ? "🎉 Ask whose idea it was" : "💬 Ask what they think", "🪧 Read all about it"].concat(eat ? ["🍽️ Have some"] : [], ["‹ Walk on"]), T = N.topicOf(run.idea);
         const i = await choose(A.S.day ? I.cap(I.gist(run.idea)) : T.signs[0], T.about, o, face);
-        if (i === 0) for (let k = 0, said = 0; k < 6 && said < 2; k++) { const v = N.person(run, W, { town: SG.town }, ST.turn++); if (v) { said++; await say(v.name || "Somebody", v.say, { face: v.who ? faceSvg(v.who, v.name) : undefined, emoji: v.who ? I.INTERESTS[v.who].icon : "🧍", color: v.side < 0 ? "#B3261E" : "#1F7A45" }); } }
+        if (i === 0) await hear();
         if (eat && i === 2) { A.ate = true; try { ctx.perks && ctx.perks.give && ctx.perks.give("fed", { mins: 15, from: "bigidea" }); } catch (e) { /* no perks */ } await say("A lady with a spoon", EATS[A.S.day], { emoji: "🥄", color: "#2E7D32" }); }
         if (i === 1 && ctx.bigidea) ctx.bigidea.open({ run: run.id });
     } finally { busy = false; }

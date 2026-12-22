@@ -50,8 +50,12 @@ export const LUCK = [[0.72, "very likely"], [0.45, "maybe"], [0.2, "unlikely"], 
 /** Other people's big ideas: how often one comes up (seconds of play), how many calm beats it stands before it runs out by itself,
  *  and what he says when she backs him or fights him: [it worked, it didn't]. */
 export const OTHERS = {
+    // (another PLAYER's idea: she says yes or no to it, once; `counted` = what it stands at)
+    once: "You already told them. They wrote it down. It has your name on it, and a small drawing.", noName: "Whose yes is it? You need a username for that. It's on your phone.", offline: "Nobody's writing anything down right now. Try again later.",
+    counted: (name, y, n) => `${y} for ${name}, ${n} against. The clipboard's getting heavy.`,
+    reported: "Thanks. Somebody will look at it. You won't see it any more.",
     every: 2700, lasts: 10,
-    over: "{name} got tired of it. The sign's in his garage now, next to the other signs.", fell: "{name} gave it up. He says he was only asking.",
+    over: "{name} got tired of it. The sign's in the garage now, next to the other signs.", fell: "{name} gave it up. It was only a question, says {name}. It was a very big sign for a question.",
     say: {
         yes: [["You hear that? Lulu says YES. Write it down. Write down what she's wearing.", "One more yes. That's two. I was the first."], []],
         coins: [["For me? For the IDEA? I'm going to stand here a second.", "I'll buy a bigger sign. And lunch. The sign first."], []],

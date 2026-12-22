@@ -50,7 +50,7 @@ export function tenantOut(id) {
  *  (keep(n): n = its place among the homes she holds, in the order she bought them) — can be below 0 (the bills). */
 /** What a law or the town's rents do to what a tenant pays (features/bigidea): × on the day's rent; a law that RAISES them
  *  empties a flat now and then. The whole day's figure moves with it, bills too, so one more house still always adds. */
-const feels = town => (ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price("rent", town) : { x: 1, do: "" });
+const feels = town => (ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price("rent", town, true) : { x: 1, do: "" });
 export const LEAVES = 0.05;
 const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 export function rentToday(d = today()) {

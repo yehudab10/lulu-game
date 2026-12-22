@@ -45,7 +45,7 @@ export const ROOMS = {
 const V = { claimed: new Map(), group: null, key: "" };
 const streetOf = d => { let b = "", bd = 14; const L = toLocal(d.x, d.z, {}); for (const st of PL.STREETS) { const c = streetCoords(st, L.x, L.z, {}); if (c.along > st.a0 - 4 && c.along < st.a1 + 4 && Math.abs(c.d) < bd) { bd = Math.abs(c.d); b = st.name; } } return b; };
 /** Her shops that should be standing in this town. */
-const mine = town => E.S.runs.filter(r => r.st === "stands" && r.site == null && ["fund", "open"].includes(r.idea.do) && ROOMS[r.idea.what] && I.WHERE[r.idea.where].town === town);
+const mine = town => E.all().filter(r => r.st === "stands" && r.site == null && ["fund", "open"].includes(r.idea.do) && ROOMS[r.idea.what] && I.WHERE[r.idea.where].town === town);
 function plate(f, row, hers) {
     const c = document.createElement("canvas"); c.width = 1024; c.height = 120; const g = c.getContext("2d"), a = row.sign[0], b = hers ? "Lulu's own" : row.sign[1];      // (a shop somebody else pays for isn't LULU'S)
     g.fillStyle = row.pal[2]; g.fillRect(0, 0, 1024, 120); g.strokeStyle = "#FFF8E1"; g.lineWidth = 6; g.strokeRect(7, 7, 1010, 106); g.fillStyle = "#FFFFFF"; g.textAlign = "center"; g.textBaseline = "middle";
@@ -60,7 +60,7 @@ function drop() { for (const [, c] of V.claimed) try { ctx.storefronts.release(c
 let t = 0;
 export function frontTick(dt) {
     if ((t -= dt) > 0) return; t = 1;
-    const T = ctx.town, SF = ctx.storefronts, L = T && T.active && SF && E.live() && E.S.runs.length ? mine(T.id) : [];
+    const T = ctx.town, SF = ctx.storefronts, L = T && T.active && SF && E.live() && E.all().length ? mine(T.id) : [];
     const key = L.length ? `${T.id}@${Math.round(PL.ORIGIN.x)}|` + L.map(r => r.id).join() : "";
     if (key === V.key) return;
     if (ctx.state === "interior") return;      // (never while she stands in one of them)

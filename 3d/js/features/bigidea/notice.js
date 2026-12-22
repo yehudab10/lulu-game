@@ -37,7 +37,7 @@ export function loud(run, world) {
     return !p ? 0 : p === "always" ? Math.max(1, s - 2) : p === "used" || p === "gone" ? Math.max(1, s - 1) : s;
 }
 /** Somebody else's idea is his, not hers. */
-const HIS = { shock: ["Did you hear? {Gist}. {Where}!", "Whose idea was {gist}? …{Name}'s? Of course it's {Name}'s.", "{Name} wants {gist}. He told me twice. He was standing on something.", "Wait. {Gist}? {Where}? Did anybody ask Lulu?"] };
+const HIS = { shock: ["Did you hear? {Gist}. {Where}!", "Whose idea was {gist}? …{Name}'s? Of course it's {Name}'s.", "{Name} wants {gist}. I heard it twice. Once from the top of a chair.", "Wait. {Gist}? {Where}? Did anybody ask Lulu?"] };
 const fill = (s, idea, name = "") => { s = s.split("{Name}").join(name); const g = I.gist(idea), P = I.WHERE[idea.where]; return s.split("{gist}").join(g).split("{Gist}").join(I.cap(g)).split("{Where}").join(I.cap(P.say)).split("{Town}").join(TOWN[P.town]); };
 /** Does somebody standing here (a town, a street) know about it? */
 export function knows(run, world, at) {
