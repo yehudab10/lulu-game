@@ -158,9 +158,19 @@ async function body(t, guests) {
   }
   for (let run = 0; run < ARRESTS; run++) {
   await hostDrive();
+  // (two times in three: she's on FOOT beside the driver's car first, as after the knock-out above — her own free camera looking the other
+  //  way or sideways — and the arrest comes at once)
+  const quick = ARRESTS > 1 && run % 3 !== 0;
+  if (quick) {
+    await moved(A);
+    await A.game(`(() => { const rc = ctx.party.remoteCar(${HU}); if (rc && rc.shown) { const c = ctx.car, rx = -Math.cos(rc.h), rz = Math.sin(rc.h); c.place(rc.x - rx * 3.4, rc.z - rz * 3.4, rc.h); c.vx = c.vz = c.vF = 0; } if (!ctx.foot.active) ctx.foot.start("parked", { noIntro: true, line: "" }); return true; })()`);
+    await A.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "guest: on foot beside the driver", 20000);
+    await A.game(`(() => { const F = ctx.foot.debug.F, y = ctx.car.h + ${run % 2 ? Math.PI : Math.PI / 2}; F.camYaw = y; if (ctx.cam.free) ctx.cam.free.yaw = y; ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+    await A.frames(4);
+  }
   if (await ride("before the arrest")) {
-    if (ARRESTS > 1) { await t.hold(7, 0.6); await t.stick([0.9, -0.9, 0.5, 0, -0.5][run % 5]); await A.frames(20 + (run % 7) * 12); await t.hold(7, 0); await t.stick(0); }
-    await A.frames(15);
+    if (ARRESTS > 1 && !quick) { await t.hold(7, 0.6); await t.stick([0.9, -0.9, 0.5, 0, -0.5][run % 5]); await A.frames(20 + (run % 7) * 12); await t.hold(7, 0); await t.stick(0); }
+    await A.frames(quick ? 6 : 15);
     await W.reset(AW);
     await g(`(ctx.law.hold && ctx.law.hold(0), ctx.law.arrest(["RECKLESS DRIVING"]), true)`);
     await Hp.until(`ctx.state === "lawArrest"`, "host arrested", 20000);
