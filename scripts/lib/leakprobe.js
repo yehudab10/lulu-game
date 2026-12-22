@@ -34,9 +34,11 @@ const INSTALL = stacks => `Promise.all([import("three"), import("./js/core/kept.
     for (const m of [].concat(o.material || [], o.customDepthMaterial || [])) { see(m, size(m.map)); for (const k in m) { const v = m[k]; if (v && v.isTexture) see(v, size(v)); } } });
   K.scan = () => { const live = new Set(), C = __lulu3d.ctx; K.walk(C.scene, live); if (C.view && C.view.scene) K.walk(C.view.scene, live); return live; };
   K.snap = () => { const live = K.scan(), out = {};
+    // (a townsperson who is in the game now shows ONE of their three levels of detail: the other two are theirs, not left behind)
+    const theirs = new Set(), N = __lulu3d.ctx.lulu && __lulu3d.ctx.lulu.npc; if (N) for (const p of N.live) if (p.bake) for (const k of ["geo", "mid", "far"]) if (p.bake[k]) theirs.add(p.bake[k]);
     for (const k of ["geo", "tex", "mat"]) out[k] = { all: 0, kb: 0, sceneKb: 0, scene: 0, held: 0, lost: 0, kept: {}, keptKb: {}, rows: {}, inScene: {} };
     for (const [u, e] of K.up) { const r = out[e.k], b = bytes(e.ref.deref()) / 1024; r.all++; r.kb += b; if (live.has(u)) { r.scene++; r.sceneKb += b; const sk = (e.at || "?").replace(/\\d{3,}/g, "#") + "|" + e.made; r.inScene[sk] = (r.inScene[sk] || 0) + 1; continue; }
-      const x = e.ref.deref(), kept = x && K.keptAs(x); if (kept) { r.kept[kept] = (r.kept[kept] || 0) + 1; r.keptKb[kept] = Math.round((r.keptKb[kept] || 0) + b); continue; }
+      const x = e.ref.deref(), kept = x && (theirs.has(x) ? "figures" : K.keptAs(x)); if (kept) { r.kept[kept] = (r.kept[kept] || 0) + 1; r.keptKb[kept] = Math.round((r.keptKb[kept] || 0) + b); continue; }
       const w = x ? "held" : "lost"; r[w]++; const key = [w, (e.at || "(never seen in the scene)").replace(/\\d{3,}/g, "#"), e.made].join("|"); const q = r.rows[key] || (r.rows[key] = [0, 0]); q[0]++; q[1] += b; }
     for (const k in out) out[k].rows = Object.entries(out[k].rows).map(([a, [n, kb]]) => [n, ...a.split("|"), Math.round(kb)]).sort((a, b) => b[0] - a[0]);
     return out; };
@@ -61,6 +63,7 @@ module.exports = async function leakProbe(t, { stacks = true } = {}) {
 // A ceiling here is the cache's own limit in the code, never "what it happened to be": a cache without one is a leak.
 const CEILING = {
   people: 48,       // lulu/npc.js IDLE_MAX 16 baked figures × 3 levels of detail
+  figures: 288,     // the levels of detail of people in the game right now: ≤ 96 of them (NPC.cap) × 3
   far: 80,          // lod.js FAR_IDLE 24 far copies nobody shows + one a car waiting in traffic's pools
   shadow: 128,      // lod.js 64 layouts × ≤ 2 sides
   kits: 6,          // dealers/models.js one of each part
