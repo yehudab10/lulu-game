@@ -18,7 +18,7 @@
 export const NOTES = [
     // ── 2026-12-22 ──
     { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
-        text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Look the old pickle in the eye." },
+        text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Mind the old pickle." },
     { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",
         text: "Mr. Fink ran out of lots, so he's renting out the beach. When his three are taken, look on the sand. Sea view included.", where: "midwood:coneyQ" },
     { id: "somebody-elses-idea", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Go and talk to them",
