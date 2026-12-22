@@ -465,7 +465,7 @@ function ideasReg() {
   if (!ideasP) ideasP = acctReg().then((A) => Promise.all([import("./ideas.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:"); if (!q || !A) return null;
     return ideasNow = m.createIdeas(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), mayorOf: (town) => (civicNow ? civicNow.mayorOf(town) : ""),
-      on: () => (process.env.IDEAS != null ? process.env.IDEAS === "1" : !!w.WORLD.ideas), config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, startGapMs: 0 } : {}, JSON.parse(process.env.IDEAS_CFG || "{}")) });
+      on: () => (process.env.IDEAS != null ? process.env.IDEAS === "1" : !!w.WORLD.ideas), mates: () => (process.env.IDEA_MATES != null ? process.env.IDEA_MATES === "1" : !!w.WORLD.ideaMates), config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, startGapMs: 0 } : {}, JSON.parse(process.env.IDEAS_CFG || "{}")) });
   }));
   return ideasP;
 }

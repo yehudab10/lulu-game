@@ -114,6 +114,16 @@ export const ROWS = [
       effect: (c, A) => A.boost("fed", "Ima"),
       knows: () => "knows when you're broke. Always." },
 
+    // ── 🎭 the theater (features/broadway): Ima heard she went; Sol heard she was ON it ──
+    { id: "imaTheater", who: "ima", where: "text", cap: { days: 9999 },
+      when: c => c.stat("showsSeen") >= 1 && c.stat("onStage") < 1,
+      line: () => "You were at the THEATER? Without a sweater? Mrs. Glick saw you. She says the radiator was the best one in it.",
+      effect: () => {}, knows: () => "heard you go to the theater now. She's telling people." },
+    { id: "solStage", who: "sol", where: "bar", person: ["bartender"], cap: { days: 9999 },
+      when: c => c.stat("onStage") >= 1,
+      line: () => "You're the one they pulled up on the stage at the Schmaltz! My wife saw it. She says you kick like somebody getting out of a car.",
+      effect: (c, A) => A.boost("fed", "Sol"), knows: () => "saw you on stage. Well, his wife did." },
+
     // ── 🤵 Lenny: a big losing day → the host's sympathy plate at the buffet (🍽️ fed — food, never coins) ──
     { id: "hostLoss", who: "host", where: "text", cap: { days: 1 }, adult: true,
       when: c => c.loss() >= TUNE.bigLoss,

@@ -33,7 +33,7 @@ export const thingOf = idea => { const i = idea && idea.do ? I.clean(idea) : nul
 export const isShop = o => o.kind === "ride" || (!!o.i && I.isBusiness(o.i));
 const WHATS = { coaster: "coaster", twister: "coaster", drop: "coaster", slow: "slowride", float: "slowride", wheel: "wheel" };
 /** A ride picked from Mr. Fink's plans → the sentence it is ("I'm going to BUILD a ride that spins on the empty lot with my own money"). */
-export const ideaOf = (r, lot, permit) => I.clean({ do: "build", what: WHATS[r.move] || "spinner", where: lot, how: "own", seed: r.seed || 65536, opts: Object.assign({ move: r.move, theme: r.theme, size: r.size, speed: r.speed, safety: r.safety }, permit ? { permit } : {}) });
+export const ideaOf = (r, lot, permit, how) => I.clean({ do: "build", what: WHATS[r.move] || "spinner", where: lot, how: how || "own", seed: r.seed || 65536, opts: Object.assign({ move: r.move, theme: r.theme, size: r.size, speed: r.speed, safety: r.safety }, permit ? { permit } : {}) });
 
 /** A thing's name (the one on its sign, or what it is) and the numbers books.js counts with. */
 function dress(o) { const p = o.i.opts || {}; o.name = signOf(o.i) || I.WHAT[o.i.what].card.toUpperCase(); o.r = { move: "", theme: o.i.what, size: [0, 1, 2].includes(p.size) ? p.size : 1, speed: 1, safety: 2, seed: o.i.seed % 65536 }; return o; }

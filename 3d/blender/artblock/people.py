@@ -161,9 +161,12 @@ def hair(m):
     m.part = PT["hairLulu"]          # her own: fuller, longer, a soft roll of fringe low on the forehead
     shell(m, 1.12, lambda t: .062 - .47 * S(.27, .43, face(t)) + .010 * math.sin(t * 50), 20, "hair", HAIR, rows=9, grow=lambda t, y: .034 * S(.02, -.14, y) + .012 * math.sin(y * 36) * S(-.1, -.2, y) - .014 * S(-.30, -.42, y), w=drop)
     fr = []
-    for i in range(9):
-        a = (i / 8 - .5) * 2; th = a * 1.12; g = .30 + .70 * math.cos(a * 1.35); fr.append((HC + [math.sin(th) * .186, .088 - .020 * a * a + .010 * a, math.cos(th) * .176], np.array([math.sin(th) * .040 * g, 0, math.cos(th) * .040 * g]), (0, .040 * g, 0)))
-    m.loft(fr, 8, "hair", HAIR, lambda p, i, j: {"head": 1}, caps="both")
+    for i in range(11):
+        a = (i / 10 - .5) * 2; th = a * 1.16; g = max(.06, (1 - abs(a) ** 2.6) ** .6); fr.append((HC + [math.sin(th) * .190, .108 - .030 * a * a + .010 * a, math.cos(th) * .184], np.array([math.sin(th) * .050 * g, 0, math.cos(th) * .050 * g]), (0, .052 * g, 0)))
+    m.loft(fr, 10, "hair", HAIR, lambda p, i, j: {"head": 1}, caps="both")
+    for sg in (-1, 1):               # the two front locks: round and full, from the temple to the shoulder
+        lk = [(.168, .085, .092, .022), (.186, .020, .096, .036), (.196, -.060, .090, .043), (.192, -.140, .086, .046), (.180, -.215, .094, .044), (.170, -.285, .106, .034), (.166, -.335, .112, .012)]
+        m.loft([(HC + [sg * x, y, z], np.array([r * .92, 0, 0]), np.array([0, 0, r * 1.12])) for x, y, z, r in lk], 8, "hair", HAIR, lambda p, i, j: drop(p[1] - HC[1]), caps="both")
     m.part = PT["snood"]; shell(m, 1.075, lambda t: .098 - .15 * S(.30, .5, face(t)) - .06 * S(.6, .8, face(t)), 18, "plain", ACC, rows=5); m.ball(HC + [0, -.035, -.215], (.088, .082, .060), 9, 6, "plain", ACC, "head")
     m.part = PT["bun"]; m.ball(HC + [0, .075, -.200], (.072, .068, .060), 9, 5, "hair", HAIR, "head")
 def lathe(m, prof, n, cell, slot, bone="head", c=(0, 0, 0), tilt=0.0, **k):
@@ -212,7 +215,8 @@ def things(m):
         c = HC + [sg * .066, .196, .118]; k = 12; up = np.array([0, .55, -.835]); side = np.array([1, 0, -.16 * sg]); out = np.array([0, .835, .55])
         rim = [c + side * (math.cos(2 * math.pi * j / k) * .056) + up * (math.sin(2 * math.pi * j / k) * .040) for j in range(k)]
         m.put([c + out * .012] + rim + [q - out * .020 for q in rim], [(.5, .4)] * (2 * k + 1), [tuple(out)] * (k + 1) + [tuple(-out * .3 + (q - c) / np.linalg.norm(q - c)) for q in rim], [{"head": 1}] * (2 * k + 1), [t for j in range(k) for t in ((0, j + 1, (j + 1) % k + 1), (j + 1, j + 1 + k, (j + 1) % k + 1), ((j + 1) % k + 1, j + 1 + k, (j + 1) % k + 1 + k))], "plain", NONE, tint="#2a2230")
-        m.loft([(HC + [sg * .118, .190, .112], (.007, 0, 0), (0, .007, 0)), (HC + [sg * .203, .085, .01], (.007, 0, 0), (0, .007, 0))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
+        def on(th, y, off): rx, rz = hr(y / 1.12); return HC + [sg * math.sin(th) * (rx * 1.12 + off), y, math.cos(th) * (rz * 1.12 + off)]          # (the arms lie ON the hair, back over the ear)
+        m.loft([(q, (.006, 0, 0), (0, .007, 0)) for q in [HC + [sg * .112, .190, .110]] + [on(*q) for q in ((1.00, .176, .005), (1.22, .156, .003), (1.42, .134, .001), (1.62, .108, -.014))]], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
         rx, rz = hr(-.052); th = .60 * sg; m.ball(HC + [math.sin(th) * rx * .985, -.052, math.cos(th) * rz * .985], (.030, .022, .014), 8, 5, "plain", NONE, "head", tint="#f08aa6")
     m.loft([(HC + [-.018, .200, .122], (0, .007, 0), (0, 0, .007)), (HC + [.018, .200, .122], (0, .007, 0), (0, 0, .007))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
     m.part = PT["puffs"]

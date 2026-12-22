@@ -185,7 +185,7 @@ let cur = null;
 const spot = {
     r: TUNE.spot, short: "TALK",
     pos() { cur = nearScene(); return cur ? { x: cur.p.x, z: cur.p.z } : null; },
-    label() { if (!cur) return ""; const f = cur.A.S.fight, r = E.runOf(cur.A.run); return r && r.foreign ? `🗳️ ${r.name.toUpperCase()}'S IDEA: YES OR NO?` : r && r.by && !cur.A.S.day ? `💬 TALK TO ${r.name.toUpperCase()}` : f ? `💬 TALK TO ${f.name.toUpperCase()}` : cur.A.S.day ? "👋 WHAT'S GOING ON?" : "👀 WHAT'S EVERYBODY LOOKING AT?"; },
+    label() { if (!cur) return ""; const f = cur.A.S.fight, r = E.runOf(cur.A.run); return r && r.part ? "🤝 YOUR IDEA, YOU AND " + r.name.toUpperCase() : r && r.foreign ? `🗳️ ${r.name.toUpperCase()}'S IDEA: YES OR NO?` : r && r.by && !cur.A.S.day ? `💬 TALK TO ${r.name.toUpperCase()}` : f ? `💬 TALK TO ${f.name.toUpperCase()}` : cur.A.S.day ? "👋 WHAT'S GOING ON?" : "👀 WHAT'S EVERYBODY LOOKING AT?"; },
     act() { if (cur) talk(cur.A, cur.p); },
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
@@ -207,6 +207,7 @@ export async function talk(A, p) {
     if (ctx.talkcam && p) try { ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62, face: () => {} }, 3); } catch (e) { /* no two-shot */ }
     try {
         const hear = async () => { for (let k = 0, said = 0; k < 6 && said < 2; k++) { const v = N.person(run, W, { town: SG.town }, ST.turn++); if (v) { said++; await say(v.name || "Somebody", v.say, { face: v.who ? faceSvg(v.who, v.name) : undefined, emoji: v.who ? I.INTERESTS[v.who].icon : "🧍", color: v.side < 0 ? "#B3261E" : "#1F7A45" }); } } };
+        if (run.part) { setTimeout(() => ctx.bigidea && ctx.bigidea.open({ run: run.id }), 120); return; }      // (hers too)
         if (run.foreign) {      // (another player's: everybody here lives with it, and says yes or no once)
             const RV = rivalsOf(run).length ? ["🪧 " + OTHERS.rival] : [], done = voted(run), L = done ? [] : ["👍 I'm for it", "👎 I'm against it"], clip = { emoji: "📋", color: "#6D4C41" };
             const i = await choose(`${run.name}'s idea`, `${I.cap(I.gist(run.idea))}. ${I.cap(I.WHERE[run.idea.where].say)}. ${run.yes | 0} for, ${run.no | 0} against.${done ? " You've said your piece." : ""}`, L.concat(["💬 Ask what people think", "🚩 Report it"], RV, ["‹ Walk on"]), { emoji: "🗳️", color: "#1565C0" });

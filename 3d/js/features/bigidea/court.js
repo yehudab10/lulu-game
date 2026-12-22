@@ -83,9 +83,15 @@ function nightwork(c) {
     });
 }
 on("bigidea:answer", e => {
-    if (!e || e.act !== "night" || e.ok) return; const r = E.runOf(e.id); if (!r || r.by || S.court.some(c => c.id === r.id)) return;
-    const c = { id: r.id, town: r.town, n: 0, gist: I.gist(r.idea), kind: "night" }; S.court.push(c); if (S.court.length > 4) S.court.shift(); nightwork(c); saveSoon();
+    if (e && e.act === "night" && !e.ok) caught(e);
 });
+on("bigidea:caught", e => caught(e));      // (it was the partner who was heard: both of them were hammering)
+function caught(e) {
+    const r = e && E.runOf(e.id); if (!r || (r.by && !r.part) || S.court.some(c => c.id === r.id)) return;
+    const c = { id: r.id, town: r.town, n: 0, gist: I.gist(r.idea), kind: "night" }; S.court.push(c); if (S.court.length > 4) S.court.shift(); nightwork(c); saveSoon();
+}
+/** A partner in a forged order answers for it too. */
+on("bigidea:blame", e => { const r = e && E.runOf(e.id); if (!r || S.court.some(c => c.id === r.id)) return; const c = { id: r.id, town: r.town, n: 0, gist: I.gist(r.idea) }; S.court.push(c); if (S.court.length > 4) S.court.shift(); forgery(c); saveSoon(); });
 /** THE TOWN v. LULU: the mayor didn't write that. */
 function forgery(c) {
     const waiting = () => S.court.find(x => x.id === c.id) || null, mayor = I.faceOf("mayor", c.town), who = mayor === "The mayor" ? "the mayor" : mayor;

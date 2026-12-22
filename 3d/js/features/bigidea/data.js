@@ -71,6 +71,14 @@ export const OTHERS = {
         lean: [["I was just leaving. For the day. For the year.", "Take it down? It's down. It was down before you finished."], ["Now I'm going to do it LOUDER.", "I was scared of one person, and she taught third grade. You're not her."]],
     },
 };
+/** 🤝 Two players behind one idea (mates.js). */
+export const MATES = {
+    ask: "Go in on it together", askSub: n => `${n} coins, if they say yes`, title: "Together", asked: "You asked. They're thinking about it.",
+    wants: "{name} wants in. You'd share the bills from now on. And the blame.", yes: "Shake on it", no: "Not this time", you: "You and {name}", part: "Part ways", partSure: "Yes, part ways", leave: "I'm out", leaveSure: "Yes, I'm out",
+    say: { ok: "The man with the clipboard writes down both your names, very close together.", asked: "You asked already. Give them a minute. They're being dramatic about it.", two: "There are two of them already. Three's a committee.", busy: "There's a line. You're in too many of them as it is.", once: "They said no. It was a nice no.", yours: "You're in it already.", broke: "You can't afford your part yet.", name: "Whose half is it? You need a username for that. It's on your phone.", off: "Nobody's shaking hands right now. Try again later." },
+    text: { from: "Ima", yes: ["{name} said yes! You're partners in {gist}. Share the work. Share the sandwich too.", "You and {name}, in business together. {gist}! I'm telling the third floor."], poor: "{name} said yes, but your part costs more than you have. So it's a no. Next time bring your purse." },
+    joined: "{name} is in it with you now. You share the bills. You share the blame.", over: "It's over. {name} is folding up your half of the sign.", left: "{name} went home. It's all yours again.", think: "They'll think about it. You'll hear.", did: "{name} went to see {who}. “{say}”", rent: "Your half of it was due, and nobody paid. You're out.",
+};
 /** The verbs, in handfuls that belong together (the screen puts the one that fits who she is first). */
 export const DOS = {
     people: { title: "Get people going", more: "More of that", dos: ["throw", "put", "spread", "guard"] },
