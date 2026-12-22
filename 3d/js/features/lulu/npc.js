@@ -35,12 +35,14 @@ export function inDeadScene(o) {
 // bakes nobody uses any more (oldest first): a room's people come in random colours, so each visit can bake new ones —
 // keep the last IDLE_MAX for a quick way back, free the rest (ci/roomperf: a geometry a visit piled up otherwise)
 const IDLE = [], IDLE_MAX = 16;
+/** While a bake waits in IDLE its geometries say so (userData.kept): scripts/tests3d/perf.js counts what is kept on purpose apart from a leak. */
+const kept = (B, on) => { for (const g of [B.geo, B.mid, B.far]) if (g) g.userData.kept = on ? "people" : null; };
 function release(p) {
     const B = p.bake;
     if (!B || p.released) return;
     p.released = true;
     if (--B.users > 0) return;
-    IDLE.push(B);
+    IDLE.push(B); kept(B, true);
     while (IDLE.length > IDLE_MAX) {
         const o = IDLE.shift();
         if (o.users > 0 || o.by.get(o.ck) !== o) continue;
@@ -132,7 +134,7 @@ class NpcPerson extends Person {
     update(...a) {
         if (!NPC.live.has(this) && this.obj.parent && !inDeadScene(this.obj)) {
             NPC.live.add(this); this.gone = 0;
-            if (this.released) { this.released = false; this.bake.users++; const i = IDLE.indexOf(this.bake); if (i >= 0) IDLE.splice(i, 1); }
+            if (this.released) { this.released = false; this.bake.users++; kept(this.bake, false); const i = IDLE.indexOf(this.bake); if (i >= 0) IDLE.splice(i, 1); }
         }
         return super.update(...a);
     }
@@ -173,7 +175,7 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     const ck = colors ? JSON.stringify(colors) : "";
     let B = by.get(ck);
     if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); B.by = by; B.ck = ck; B.users = 0; }
-    if (!(B.users > 0)) { const i = IDLE.indexOf(B); if (i >= 0) IDLE.splice(i, 1); }
+    if (!(B.users > 0)) { kept(B, false); const i = IDLE.indexOf(B); if (i >= 0) IDLE.splice(i, 1); }
     if (!B.sphere) {          // padded once per bake (the geometry is shared, so every copy culls with it)
         if (!B.geo.boundingSphere) B.geo.computeBoundingSphere();
         B.geo.boundingSphere.radius += NPC.pad; B.sphere = true;

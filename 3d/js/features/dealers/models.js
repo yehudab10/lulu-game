@@ -85,7 +85,7 @@ function buildMazelati() {
 // ── the marques' body kits (car.js KITS): small parts hung on the convertible's anchors ──
 const kitMats = {}, kitGeos = {};
 const km = (k, opts) => kitMats[k] || (kitMats[k] = new THREE.MeshStandardMaterial(opts));
-const kg = (k, make) => kitGeos[k] || (kitGeos[k] = make());
+const kg = (k, make) => { if (!kitGeos[k]) { kitGeos[k] = make(); kitGeos[k].userData.kept = "kits"; } return kitGeos[k]; };      // (one of each for good: perf.js counts them apart from a leak)
 KITS.mazelati = (model, anchors, sk) => {
     const chrome = km("chrome", { color: "#E8E8E8", metalness: 0.9, roughness: 0.2 });
     const gold = km("gold" + (sk.stripe || ""), { color: sk.stripe || "#C9A227", metalness: 0.7, roughness: 0.3 });

@@ -349,9 +349,11 @@ module.exports = {
           const key = ch => { if (ch.name) return ch.name; let f = ""; ch.traverse(o => { if (!f && o !== ch && o.name) f = o.name; }); return ch.type + (f ? "<" + f + ">" : ""); };
           const count = (k, ch) => { let n = 0; ch.traverse(() => n++); const e = top[k] || (top[k] = [0, 0]); e[0]++; e[1] += n; };
           for (const ch of sc.children) { if (ch.name === "chunk") { for (const c2 of ch.children) count("chunk>" + key(c2), c2); } else count(key(ch), ch); }
-          sc.traverse(o => { const add = (x, kind) => { if (!x || !x.uuid) return; live.add(x.uuid); if (!K.seen.has(x.uuid)) K.seen.set(x.uuid, { kind, at: path(o) + " · " + (kind === "geo" ? (x.type || "") : (x.name || x.type)) + desc(x) }); };
+          sc.traverse(o => { const add = (x, kind) => { if (!x || !x.uuid) return; live.add(x.uuid); if (!K.seen.has(x.uuid)) K.seen.set(x.uuid, { ref: new WeakRef(x), kind, at: path(o) + " · " + (kind === "geo" ? (x.type || "") : (x.name || x.type)) + desc(x) }); };
             if (o.geometry) add(o.geometry, "geo"); for (const m of [].concat(o.material || [])) { add(m, "mat"); if (m) for (const k of ["map", "emissiveMap", "alphaMap", "normalMap"]) if (m[k]) add(m[k], "tex"); } });
           return { live, top }; };
+        // (what the game keeps ON PURPOSE for the next use — the last people's bakes, the dealers' kit parts — says so: userData.kept)
+        K.kept = () => { const { live } = K.scan(), n = {}; let rest = 0; for (const [u, v] of K.seen) if (v.kind === "geo" && !live.has(u) && !K.disposed.has(u)) { const g = v.ref && v.ref.deref(), k = g && g.userData && g.userData.kept; if (k) n[k] = (n[k] || 0) + 1; else rest++; } return { n, rest }; };
         K.orphans = () => { const { live, top } = K.scan(); const by = {}; for (const [u, v] of K.seen) if (!live.has(u) && !K.disposed.has(u)) { const k = v.kind + " " + v.at; by[k] = (by[k] || 0) + 1; }
           return { by: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 14), top }; };
         setInterval(() => K.scan(), 700); })`);
@@ -371,7 +373,8 @@ module.exports = {
       await g(`(window.__perfDrive = 0, true)`);
       await t.page.setViewportSize({ width: 1280, height: 720 });
       R.drive = S;
-      const lk = await t.L(`window.__lk ? window.__lk.orphans() : null`);
+      const lk = await t.L(`window.__lk ? window.__lk.orphans() : null`), kp = await t.L(`window.__lk ? window.__lk.kept() : { n: {}, rest: 0 }`);
+      console.log("   KEPT " + JSON.stringify(kp));
       if (lk) { R.orphans = lk.by; console.log("   ORPHANS (left the scene, never disposed): " + JSON.stringify(lk.by)); const z = [0, 0];
         R.growth = Object.entries(lk.top).map(([k, n]) => [k, (top0[k] || z).join("×"), n.join("×"), n[1] - (top0[k] || z)[1]]).filter(e => e[3] > 0).sort((a, b) => b[3] - a[3]).slice(0, 20);
         console.log("   SCENE growth (what [entries × objects] start → end): " + JSON.stringify(R.growth)); }
@@ -383,7 +386,10 @@ module.exports = {
       // a LEAK = something that left the scene and was never disposed (pooled traffic cars park a few here: that's fine).
       // What's live in the scene can grow with what's on the road (events, people, pools) — logged above, not a failure.
       const orphan = kind => (lk ? lk.by : []).filter(([k]) => k.startsWith(kind + " ")).reduce((a, [, n]) => a + n, 0);
-      t.check("no geometry leak: ≤ 30 geometries left the scene undisposed", orphan("geo") <= 30, String(orphan("geo")));
+      // (the two caches have their own ceilings — 16 bakes × 3 levels of detail (lulu/npc.js IDLE_MAX), 6 kit parts — and
+      //  everything else a tighter line than the 30 that used to cover them all)
+      t.check("no geometry leak: ≤ 20 geometries left the scene undisposed, not counting what's kept on purpose", kp.rest <= 20, JSON.stringify(kp));
+      t.check("…and what's kept stays within its ceiling (people ≤ 48, dealers' kits ≤ 6)", (kp.n.people || 0) <= 48 && (kp.n.kits || 0) <= 6, JSON.stringify(kp));
       t.check("no material leak: ≤ 40 materials left the scene undisposed", orphan("mat") <= 40, String(orphan("mat")));
       t.check("no texture leak: ≤ 6 textures left the scene undisposed", orphan("tex") <= 6, String(orphan("tex")));
       t.check("textures stay flat over the second half of the drive (≤ +8)", end.textures - mid.textures <= 8, `${mid.textures} → ${end.textures}`);
