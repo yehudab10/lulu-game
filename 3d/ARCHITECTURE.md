@@ -6789,7 +6789,7 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
 
 ## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
 
-Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney=1`, tests `&enable=…coney…`).
+Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 2026-12-22; `?coney=0` off, tests `&enable=…coney…`).
 - **The ground** is a stand-alone town (`towns/coney.js`, `region: "us"`, NOT a `ROUTE` stop) at `layout.js › ORIGIN`. +z = the
   sea. The engine gives the streets, the shops on Surf Ave, the crowd and the townspeople; the blocks of the midway are empty
   (`faceKinds.open`): what stands there is `layout.js › PLOTS`.
