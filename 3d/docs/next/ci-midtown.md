@@ -26,3 +26,10 @@ Fake theater tickets by the subway, the stub in the scrapbook, Twelve Angry Mech
 
 ## Not checked
 A real phone; how the room SOUNDS (laughter against the babble, tests are silent); whether the pause feels right in a real hand (the same ± 0.36 s as the stage).
+
+## Speed on LOW (one page, everything of this branch on the square switched on and off in turns, 8 pairs)
+It adds about 2,300 triangles of 300,000 and 2 draws (first version 7,800: on LOW these four people never take the close-up figure, and past 7 m the 70-triangle one: `crowd.js › thrift`).
+
+## Two of the square's tests that waver
+- `timessqspeed` compares triangles at whatever moment the traffic is in: the code from BEFORE this branch gave 326,810 (red) and 303,592 (green) minutes apart, the limit is about 315,000. A red there alone proves nothing: measure in one page, on and off.
+- `timessqloop` failed once in a run beside two other lanes, then passed alone three times and more; the old code passed too. Cause not found.
