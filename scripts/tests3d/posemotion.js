@@ -56,6 +56,26 @@ module.exports = {
       t.check(`${k}: sitting down and getting up, the feet stay as low as they stand and as they sit (${r.dip} … ${r.rise} m, seated ${r.seated})`, r.dip > Math.min(0, r.seated) - 0.02 && r.rise < 0.12, JSON.stringify(r));
       t.check(`${k}: posed with dt 0 = in the pose at once; an emote laid over her walk eases in, holds, and lets go`, r.pointed > 0.3 && r.still < 0.02 && r.over[0] < 0.4 && r.over[1] > 0.7 && Math.abs(r.over[2]) < 0.12, JSON.stringify(r));
     }
+    // 🤝 (ci/glowup4) a hand-over: the two hands meet and the thing goes across between them, never through the air; afterwards each has
+    // their hand and their place back; a new hand-over ends the one before; eating, the hand is at the mouth
+    const H = await g(`import("./js/core/handover.js").then(HO => { const { T, P } = window.__pm, out = {}, cam = ctx.camera, f = cam.getWorldDirection(new T.Vector3()); f.y = 0; f.normalize();
+      const V = () => new T.Vector3(), dt = 1 / 30;
+      for (const [name, ka, kb, d] of [["buy", "copPerson", "luluPerson", 1.5], ["give", "luluPerson", "copPerson", 1.0], ["men", "copPerson", "copPerson", 1.3]]) {
+        const mk = (k, s) => { const p = P.spawnPerson(k); p.idleOn = false; p.every = () => 1; p.obj.position.set(cam.position.x + f.x * (6 + s * d / 2), 0, cam.position.z + f.z * (6 + s * d / 2)); p.obj.rotation.y = Math.atan2(f.x * -s, f.z * -s); ctx.scene.add(p.obj); p.obj.updateMatrixWorld(true); for (let i = 0; i < 20; i++) p.update(dt, {}); return p; };
+        const a = mk(ka, -1), b = mk(kb, 1), at = a.obj.position.clone(), r = out[name] = { gap: 9, jump: 0, passes: 0 }; let last = null;
+        const h = HO.handOver({ from: a, to: b, then: "eat", onPass: () => { r.passes++; } });
+        const real = HO.handInfo().length;
+        for (let i = 0; i < 80 && HO.handing(b); i++) { a.update(dt, {}); b.update(dt, {}); a.obj.updateMatrixWorld(true); b.obj.updateMatrixWorld(true); HO.handTick(dt); const I = HO.handInfo()[0]; if (!I) break; r.gap = Math.min(r.gap, a.palm(V()).distanceTo(b.palm(V())));
+          const p = V().fromArray(I.at); if (last) r.jump = Math.max(r.jump, p.distanceTo(last)); last = p; if (I.t > 1.2 && I.t < 1.4) { const q = b.obj.worldToLocal(b.palm(V())); r.mouth = [q.x, q.y, q.z].map(x => +x.toFixed(2)); } }
+        for (let i = 0; i < 20; i++) { a.update(dt, {}); b.update(dt, {}); }
+        r.left = !!(a.hand || b.hand || h.o.parent); r.moved = a.obj.position.distanceTo(at); r.one = real === 1;
+        a.obj.removeFromParent(); b.obj.removeFromParent(); for (const k of ["gap", "jump", "moved"]) r[k] = +r[k].toFixed(3); }
+      return out; })`);
+    for (const [k, r] of Object.entries(H)) {
+      t.check(`hand-over (${k}): the two hands meet (${r.gap} m apart) and the thing never jumps (${r.jump} m a frame)`, r.gap <= 0.17 && r.jump <= 0.3 && r.passes === 1, JSON.stringify(r));
+      t.check(`hand-over (${k}): afterwards both have their hands and their places back`, !r.left && r.moved < 0.01, JSON.stringify(r));
+    }
+    t.check("eating: her hand is at her mouth", H.buy.mouth && H.buy.mouth[1] > 1.2 && H.buy.mouth[1] < 1.5 && Math.hypot(H.buy.mouth[0], H.buy.mouth[2]) < 0.45, JSON.stringify(H.buy.mouth));
     const B = await g(`import("./js/features/foot/bubbles.js").then(m => { const { T } = window.__pm, cam = ctx.camera, f = cam.getWorldDirection(new T.Vector3()), r = new T.Vector3(-f.z, 0, f.x); m.showBubbles(true);
       const at = k => new T.Vector3(cam.position.x + f.x * 7 + r.x * k, 0.4, cam.position.z + f.z * 7 + r.z * k);
       m.bubble(at(-0.4), "Here is every coin, counted twice.", 5, { own: true }); m.bubble(at(0.4), "My feet hurt already, and we just got here.", 5, { own: true });

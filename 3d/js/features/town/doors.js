@@ -65,7 +65,7 @@ export function openDoor(i, share = true, why = "walk", who = null, o = null) {
     if (s.t <= 0) { const f = typeof who === "boolean" ? who : flipFor(L[i], who); for (const r of L[i].leaves) r.flip = f && r.kind === "swing"; s.flip = !!f; }
     s.target = 1; s.until = ctx.time + (o && o.hold || DOORS.hold); s.rattle = 0;
     s.amt = o && o.amt ? o.amt : 1;                 // (a crack: a resident answering a knock holds it ~¼ open)
-    if (fresh) { s.t0 = ctx.time; sound(L[i]); lg("open", { i, why, amt: s.amt }); tint(L[i]); }
+    if (fresh) { s.t0 = ctx.time; sound(L[i]); lg(why === "reach" ? "reach" : "open", { i, why, amt: s.amt }); tint(L[i]); }      // (`doors:open` = somebody goes through, as ever)
     // (keyed town-locally, like homes' door ids: the door's own metres ×10 in its town — a town stands somewhere else on
     //  every lap, and friends a lap apart (or on a build with other doors) still find the same door)
     // (opened as she reached for it, REACHING below: the others hear of it once, when she really goes in)
@@ -121,7 +121,7 @@ hook("hud", dt => {
         H.left = RC.side; H.x = _h.x; H.y = L.obj.position.y + 1.02; H.z = _h.z; H.lean = 0.1;
     }
     H.w += Math.max(-dt * 6, Math.min(dt * 5, want - H.w));
-    if (H.w > 0.01) { if (L.hand === null || L.hand === H) L.hand = H; } else { if (L.hand === H) L.hand = null; H.w = 0; if (ctx.time - RC.on > 0.5) { RC.who = null; RC.sp = null; } }
+    if (H.w > 0.01) { if (L.hand === null || L.hand.soft) L.hand = H; } else { if (L.hand === H) L.hand = null; H.w = 0; if (ctx.time - RC.on > 0.5) { RC.who = null; RC.sp = null; } }
 });
 
 // (an open shop's doorway glows a dim warm, a shut / closed one stays dark — storefronts' hours know which)

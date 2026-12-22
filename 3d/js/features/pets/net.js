@@ -93,6 +93,7 @@ function drive(P, pe, base, dt, o) {
     if (g.parent !== o.scene) { o.scene.add(g); c.placed = false; g.scale.setScalar(c.animal.scale); g.rotation.set(0, 0, 0); c.animal.flap(0); if (c.animal.blob) c.animal.blob.visible = true; }
     g.visible = true;
     c.puppet(base.x + pe[2] / 10, base.z + pe[3] / 10, pe[4] / 100, letter, dt);
+    if (o.scene === ctx.scene) c.walkOn(o.person ? o.person.userData.person || null : null, !!o.person && letter !== STATE.wait && !c.busy, dt);
     P.x = c.x; P.z = c.z;
 }
 function tick(dt) {

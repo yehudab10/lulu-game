@@ -112,6 +112,17 @@ module.exports = {
       await t.frames(60);
       await strip("car-in", 12, 2, L, `ctx.foot.debug.press ? ctx.foot.debug.press() : 0`, 240, 260, () => t.page.keyboard.press("e", { delay: 60 }));
     }
+    if (want("walk")) {          // (walking the dog down the pavement, then stopping)
+      await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt("dog", { look: "goofy", free: true }), true)`);
+      const a = await g(`(() => { const W = window.__pp, a = W.path, h = W.b.rot + 1.57; W.put(a.x, a.z, h); return { x: a.x, z: a.z, h }; })()`);
+      await t.until(`__lulu3d.ctx.pets.world.W.comp && __lulu3d.ctx.pets.world.W.comp.group.parent`, "the dog", 40000); await t.page.keyboard.down("w"); await t.frames(50);
+      const follow = `(() => { const W = window.__pp, s0 = W.shot; if (!W.s0) { W.s0 = s0; W.shot = function () { const P = ctx.foot.pos, h = ctx.foot.obj.rotation.y; this.lens(P.x + Math.sin(h) * 0.6, P.z + Math.cos(h) * 0.6, h, 5.2, 1.7, 0.75, this.trn || -0.5); return W.s0.call(this); }; } return true; })()`;
+      await strip("walk-dog", 8, 6, `${a.x}, ${a.z}, ${a.h}`, follow, 300, 260);
+      await t.page.keyboard.up("w");
+      await strip("walk-stop", 8, 9, `${a.x}, ${a.z}, ${a.h}`, `true`, 300, 260);
+      console.log("   · leash " + JSON.stringify(await g(`(() => { const c = ctx.pets.world.W.comp, l = c.leash; return l && { w: l.w, left: l.left, sag: l.sag, vis: l.mesh.visible, st: c.state }; })()`)));
+      await g(`(window.__pp.shot = window.__pp.s0, true)`);
+    }
     if (want("shop")) {          // (a slice over the pizza shop's counter, in the room itself)
       await t.L(`(window.__rt = () => window.__interiors && window.__interiors.room, true)`);
       await g(`(ctx.interiors.shopsPizza.enter(), true)`); await t.until(`__lulu3d.state === "interior" && __lulu3d.window.__interiors && __interiors.room && __interiors.room.byId.server`, "the pizza shop", 60000); await t.frames(40);
