@@ -10,23 +10,29 @@ The Q there and back · the terminal, Stillwell, the boardwalk, beach, sea, pier
 five people, shells + castle, Zaidy's hat, the painter, the sunset · friends on one train + at the clock · pins.
 Pictures: `3d/docs/qa/coney-*.jpg`.
 
-## Speed (LOW, this machine, software WebGL, pairs run side by side, the rides included)
-Two pairs, Coney Island's boardwalk against Manhattan's Broadway, on foot: scripts 8.7 + 9.3 ms against 10.1 + 9.7 ms;
-triangles 189k against 274k; draws 165 against 136; the whole software frame 246 + 238 ms against 242 + 225 ms (about 4 % slower, inside the
-spread between runs). Not measured on a real phone. The rides are ~50 of the draws: merging the wheel / coaster / booth parts on
-LOW is the next saving.
+## Speed (4 alternated pairs each, this machine, software WebGL, the rides at 64a656485 in, on foot: the boardwalk against
+Manhattan's Broadway; the two of a pair run side by side)
+| | whole frame | scripts | draws | triangles |
+|---|---|---|---|---|
+| LOW | 249.3 ms against 248.3 | 9.4 against 10.3 | 138 against 137 | 157k against 278k |
+| MEDIUM | 386.8 ms against 415.1 | 10.1 against 10.7 | 189 against 166 | 204k against 285k |
+
+LOW is level (0.4 %, pairs differ by 3 either way), MEDIUM faster. Not measured on a real phone. `index.js › farOff()` keeps
+small far things off the screen on LOW.
+
+## Decided
+- **Shabbos / Yom Tov:** the Q runs, as Midwood's B/Q and Jerusalem's tram do in the game today (`useit/station.js` has no Shabbos rule);
+  the Mazel Trails coach, a private company, doesn't. So she can always get home. The stand and the rides are shut.
+- **"JUMP · hold = higher"** is the whole game's moves coach (`foot/index.js › coachHint`: until she has jumped 3 times, the
+  first 45 s of a walk). Not ours; a test's fresh save shows it every time.
+- **Its shops are scenery** (`noFronts`): a player could have leased one.
 
 ## Left
-1. A finger test on a phone: the ride, the order, a shell (the tests play by pad).
+1. A real phone (a whole trip by finger passes in the browser, upright + sideways: `coneytouch`, `coneytouchwide`).
 2. Friends don't see the food in her hand (needs a pose code: useit / foot, which wait for ci/landing).
 3. A whatsnew note, on the day the switch goes on (golden rule 13: one note, big): "Stay on the Q past Kings Highway."
 4. A summer look pass in May (light clothes + umbrellas are in; `force.month = 6` shows it).
 5. By car: not built. Nobody finds parking there.
-
-## Open on the merged branch (the rides': `ci/coneypark`)
-`coneyparkpals` fails: a friend's connection drops while they ride the coaster together, and the other screen still sees her
-seat taken 40 s later. Failed 3 of 3 full runs, one of them on `ci/coneypark` 749bc0fe8 itself. `coneyparkmp` (two strangers)
-failed the same check once with six pages running and passed alone.
 
 ## Found on the way (not ours to fix)
 Every `foot.start` leaves ~11 textures of her own figure on the graphics card (the bones of the skinned Lulu: no skeleton
