@@ -11,6 +11,7 @@ export const SKINS = ["#f3c6a2", "#e9b48c", "#f7d2b4", "#d99f78", "#c98c66"];
 export const BUILDS = {
     man: {}, big: { fat: 1.18, wide: 1.06, head: 1.0 }, thin: { fat: 0.9, leg: 1.05 }, woman: { fat: 0.95, leg: 0.97, spine: 0.97, wide: 0.92 },
     bubbe: { fat: 1.16, leg: 0.84, spine: 0.90, arm: 0.92, lean: 0.16, head: 0.98 }, zeide: { fat: 1.05, leg: 0.90, spine: 0.94, lean: 0.14 },
+    lulu: { fat: 0.92, leg: 0.97, spine: 0.97, wide: 0.88, head: 1.07 },
     kid: { fat: 0.76, leg: 0.58, spine: 0.70, arm: 0.64, head: 0.86, hand: 0.74, wide: 0.82 }, teen: { fat: 0.84, leg: 0.90, spine: 0.88, arm: 0.88, head: 0.95, wide: 0.9 },
 };
 export function folkMaterial(map, U) {

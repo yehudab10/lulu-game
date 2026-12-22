@@ -7,7 +7,7 @@ from kit import Mesh, SIZE
 from moves import BONES
 from paint_people import CELL
 B = {n: i for i, n in enumerate(BONES)}
-PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet"]
+PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet", "shades"]
 PT = {n: i for i, n in enumerate(PARTS)}
 SKIN, HAIR, TOP, BOT, ACC, NONE = 1, 2, 3, 4, 5, 0
 SHIFT = {"torso": 1, "skirt": 2, "eyes": 3, "mouth": 4, "shoe": 5, "hat": 6}
@@ -201,6 +201,11 @@ def things(m):
         for j in range(k): a, b = j * 2, ((j + 1) % k) * 2; tr += [(a, a + 1, b + 1), (a, b + 1, b)]
         m.put(pts, uv, nn, [{"head": 1}] * len(pts), tr, "plain", NONE, tint="#3a2d2b")
         m.loft([(HC + [sg * .118, .020, .160], (.004, 0, 0), (0, .005, 0)), (HC + [sg * .188, .018, .02], (.004, 0, 0), (0, .005, 0))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#3a2d2b")
+    shades_done = m.part; m.part = PT["shades"]          # (Lulu's: pushed up on her hair)
+    for sg in (-1, 1):
+        c = HC + [sg * .062, .168, .128]; k = 10; pts = [c] + [c + [math.cos(2 * math.pi * j / k) * .050, math.sin(2 * math.pi * j / k) * .034, -math.sin(2 * math.pi * j / k) * .026 - abs(math.cos(2 * math.pi * j / k)) * .010 * (1 if math.cos(2 * math.pi * j / k) * sg > 0 else 0)] for j in range(k)]; m.put(pts, [(.5, .4)] * (k + 1), [(0, .6, .8)] + [(math.cos(2 * math.pi * j / k) * .6, .6, .7) for j in range(k)], [{"head": 1}] * (k + 1), [(0, j + 1, (j + 1) % k + 1) for j in range(k)], "plain", NONE, tint="#2a2230")
+        m.loft([(HC + [sg * .105, .165, .122], (.006, 0, 0), (0, .006, 0)), (HC + [sg * .196, .085, .0], (.006, 0, 0), (0, .006, 0))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
+    m.loft([(HC + [-.022, .170, .136], (0, .006, 0), (0, 0, .006)), (HC + [.022, .170, .136], (0, .006, 0), (0, 0, .006))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230"); m.part = shades_done
     m.loft([(HC + [-.018, .016, .188], (0, .004, 0), (0, 0, .004)), (HC + [.018, .016, .188], (0, .004, 0), (0, 0, .004))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#3a2d2b")
     def box(part, c, sx, sy, sz, cell, slot, bone, tint="#ffffff"):
         m.part = PT[part]; c = np.asarray(c, float)

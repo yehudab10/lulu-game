@@ -8,6 +8,9 @@ import { outfit } from "./people.js";
 import { NPC } from "../lulu/npc.js";
 import { models } from "../../models.js";
 const LIFT = 0.055;       // (the block's paving lies a hand's breadth of paint above y 0: today's feet stood in it to the laces)
+const POCKETS = { L: [0.185, 0.80, 0.07], R: [-0.185, 0.80, 0.07] }, kindOf = p => p.look === "man" || p.look === "bochur";
+/** What somebody who just stands there does (the pizza line…): each the next one, so neighbours differ. */
+const WAITS = ["phone", "menu", "bag", "chat", "pockets", "fold"];
 const LOOKS = { man: "man", woman: "woman", kid: "kid", bochur: "bochur" };
 const hex = c => "#" + c.getHexString();
 /** folk: the block's Folk · inside(x, z in the world) → on the block? · base: world → the block's own frame (a Matrix4 inverse) */
@@ -20,7 +23,7 @@ export function takeCrowd(folk, inside, toFrame) {
         rig.add = function (owner, colors, far = false) {
             const host = on ? hostOf(owner) : null;
             if (host && !host.spin && inside(host.x, host.z)) {
-                let m = mine.get(owner); if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = folk.spawn(o); if (s) { m = { s, seen: frame, buddy: host !== owner, idle: ["idleA", "idleB", "idleFold"][Math.floor(r * 2.99)], walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
+                let m = mine.get(owner); if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = folk.spawn(o); if (s) { m = { s, seen: frame, buddy: host !== owner, idle: r < 0.5 ? "idleA" : "idleB", pockets: r > 0.3 && r < 0.6, walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
                 if (m) { m.seen = frame; const i = 1000 + held.size; held.set(i, { m, owner: host }); return i; }
             }
             return was.add.call(this, owner, colors, far);
@@ -30,7 +33,7 @@ export function takeCrowd(folk, inside, toFrame) {
             const step = moved > 1.2 ? 0 : moved, sp = step / Math.max(dt, 1e-3); m.sp = (m.sp || 0) + (sp - (m.sp || 0)) * Math.min(1, dt * 8);
             const talking = (m.buddy ? Math.sin(s.t * 0.9 + 2) > 0.2 : p.type === "pair" && Math.sin(s.t * 0.9 + 2) < -0.2) || p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
             if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" && !m.buddy ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
-            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : null;
+            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : m.pockets && m.sp < 0.12 && !talking && kindOf(p) ? POCKETS : null;
             // (ci/ruckus has them: its flight - turn, roll, squash - and its limbs, on the new body)
             const S = p.stunt; if (S) { s.root = (m.root || (m.root = new THREE.Matrix4())).multiplyMatrices(toFrame, root); s.root.elements[13] += LIFT; P.angles = S.pose || null; P.lookT = 0; P.over(null); s.tick(dt, S.walk ? step : 0, { far: p.dist > 11, talk: false, mood: "oops" }); return s.boneMatrix("armR", arm); } s.root = null; P.angles = null;
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
@@ -67,7 +70,7 @@ export function readModel(tpl) {
 const rootOf = o => { while (o.parent) o = o.parent; return o; };
 /** Draw the ones inside the block with the new bodies (their old figure keeps living, unseen: every feature that moves, turns or asks them works as before). */
 export function takeFolk(folk, inside, frame) {
-    const mine = new Map(), v = new THREE.Vector3(), tplOf = new Map(); let on = true;
+    const mine = new Map(), v = new THREE.Vector3(), tplOf = new Map(); let on = true, turn = 0;
     const tpl = B => { let t = tplOf.get(B); if (t === undefined) { const r = rootOf(B.nodes.Body.node); t = Object.values(models).includes(r) ? r : null; tplOf.set(B, t); } return t; };
     const plain = p => p.obj.children[0] && p.obj.children[0].name === "NpcSkin" && !Object.values(p.limbs || {}).some(l => l && l.children.some(c => c.isMesh || c.children.length));      // (someone holding a feature's own thing keeps today's figure: the thing hangs on it)
     const give = (p, m) => { p.obj.children[0].layers.mask = m.mask; p.update = m.was; if (Object.getPrototypeOf(p).update === m.was) delete p.update; folk.drop(m.s); mine.delete(p); };
@@ -76,8 +79,9 @@ export function takeFolk(folk, inside, frame) {
         frame(dt) {
             if (on) for (const p of NPC.live) {
                 if (mine.has(p) || !p.obj.parent || !p.obj.visible || rootOf(p.obj) !== ctx.scene) continue; p.obj.getWorldPosition(v); if (!inside(v.x, v.z) || !p.bake || !plain(p)) continue;
-                const t = tpl(p.bake); if (!t) continue; const R = readModel(t), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), s = folk.spawn({ wear: R.wear, cells: Object.assign({}, R.cells, seed > 0.5 && R.cells.torso === 0 ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }) }); if (!s) break;
-                const m = { s, was: p.update, mask: p.obj.children[0].layers.mask, o: {}, at: null, idle: ["idleA", "idleB", "idleFold"][Math.floor(seed * 2.99)] }; mine.set(p, m); p.obj.children[0].layers.mask = 0; s.pose.play(m.idle); s.pose.on[0].t = seed * 3;
+                const t = tpl(p.bake); if (!t) continue; const R = readModel(t), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !(woman && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "fold")) wait = "menu";
+                const s = folk.spawn({ wear: wait === "phone" || wait === "bag" ? [...R.wear, wait] : R.wear, cells: Object.assign({}, R.cells, seed > 0.5 && R.cells.torso === 0 ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }) }); if (!s) break;
+                const m = { s, was: p.update, mask: p.obj.children[0].layers.mask, o: {}, at: null, wait, idle: { phone: "phone", fold: "idleFold", chat: "talk", bag: "idleB", menu: "idleB", pockets: "idleA" }[wait] }; mine.set(p, m); p.obj.children[0].layers.mask = 0; s.pose.play(m.idle); s.pose.on[0].t = seed * 3;
                 p.update = function (d, o = {}) { m.o = o; return m.was.call(this, d, o); };
             }
             for (const [p, m] of mine) {
@@ -85,7 +89,9 @@ export function takeFolk(folk, inside, frame) {
                 m.s.visible = p.obj.visible; if (!p.obj.visible) continue; const cam = ctx.camera.position, far = v.distanceTo(cam), e = p.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]); v.applyMatrix4(frame); const step = m.at ? Math.min(1, Math.hypot(v.x - m.at.x, v.z - m.at.z)) : 0; (m.at || (m.at = v.clone())).copy(v);
                 const s = m.s, o = m.o || {}, P = s.pose; s.pos.copy(v); s.pos.y += LIFT; s.h = h + frame.userYaw; m.sp = (m.sp || 0) + (step / Math.max(dt, 1e-3) - (m.sp || 0)) * Math.min(1, dt * 8); const busy = o.talk || p.talkT > 0;
                 if (o.sit) P.play(busy ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(s.B === folk.build("woman") ? "walkW" : "walkM", 0.25); else P.play(o.cheer ? "cheer" : busy ? "talk" : m.idle, 0.4);
-                P.over(o.wave ? "wave" : o.point || o.stop ? "insult" : null); s.tick(dt, step, { far: far > 11, talk: busy, mood: o.wave || o.cheer ? "laugh" : null });
+                const still = m.sp < 0.12 && !o.sit; P.hands = m.wait === "pockets" && still && !busy && !o.cheer && !o.wave ? POCKETS : null;
+                if (m.wait === "menu" && still && !busy) { const beat = Math.sin(s.t * 0.7 + s.seed * 6); P.lookT = 0.75 * (Math.sin(h) > 0 ? 1 : -1) * (beat > -0.4 ? 1 : 0); P.lookTY = beat > -0.4 ? -0.45 : 0; } else { P.lookT = m.wait === "chat" && still ? 0.4 * Math.sin(s.t * 0.4) : 0; P.lookTY = 0; }
+                P.over(o.wave ? "wave" : o.point || o.stop ? "insult" : null); s.tick(dt, step, { far: far > 11, talk: busy || (still && ((m.wait === "chat" && Math.sin(s.t * 0.8) > -0.3) || (m.wait === "phone" && Math.sin(s.t * 0.6) > 0.1))), mood: o.wave || o.cheer ? "laugh" : null });
             }
         },
         set(q) { on = q; if (!q) for (const [p, m] of [...mine]) give(p, m); }, undo() { this.set(false); },
