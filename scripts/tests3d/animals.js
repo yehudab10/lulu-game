@@ -79,7 +79,7 @@ module.exports = {
       });
     });
     await step("dog", async () => {
-      await walk(); await g(`(ctx.pets.debug.reset(), ctx.pets.adopt("dog", { free: true }), true)`); await t.frames(20);
+      await walk(); await g(`(ctx.animals.home(false), ctx.pets.debug.reset(), ctx.pets.adopt("dog", { free: true }), true)`); await t.frames(20);
       await room("shopsPizza", async () => { await U(ANSWER, "her own dog is answered too", 20000); await t.frames(500); t.check("a dog eats nobody's paperwork", await g(`!${X}.D.log.some(l => l.ate)`)); });
     });
   },
