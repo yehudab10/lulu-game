@@ -27,6 +27,7 @@ A = the sky's reflection on car paint, 2 × 6.0 MB (`core/gfx.js › rebuildEnv`
 ## 3. A model of many plain-painted parts is ONE draw (`3d/js/core/onedraw.js`) — OFF for players
 **The switch:** `SWITCH.on = false`. `?onedraw=1` on · `0` off · **`lulu.boats/3d/?onedraw=ab`**: every 5 seconds the other way, both average fps in a corner (BEFORE = part by part, AFTER = one draw; AUTO's resolution changes hold still). Stand or drive on one stretch for half a minute. Both at the screen's own limit (60) = no difference to see on that phone. When it says AFTER is faster: `SWITCH.on = true`, a note is not needed.
 **Why off:** it saves draws, not measurable time here; and its first version sent a small texture per model in the middle of the picture, which can cost a phone's chip more than the draws save. Now ONE table for everybody goes over once, before the first draw (test `smooth` counts it). A look is drawn only once its shader has linked; if one fails, everything goes back to the real parts. A lost graphics context comes back by itself (`scripts/smooth/lost.js`).
+**Before it goes on:** with the switch forced on, `town`'s triangle check fails: 140.9k where its limit is ~130k (off: 119k and 126k in two runs, the traffic differs each time). A model that's half in the picture is drawn whole instead of part by part. Fix that (leave out the parts outside the picture, or drop far models from it), don't raise the limit. core, foot, garage, cars, interiors, streets, luluskeleton, skip pass with it on.
 **ON:** `onePaint`, the street props (nothing sent per frame; `?onepaint=0` off).
 
 The biggest group everywhere was her own car: 43 parts, 43 draws. Their triangles now stand once in one mesh; a small table holds where each part is and its paint, read from the REAL parts every frame, so every feature keeps moving, painting and hiding the real parts. Used by her car, traffic near her, her parked car, Lulu on foot (skinned), every single person from `spawnPerson`, the playground. `onePaint` does the same once for things that never change: the street props (one draw a kind; also in the shadow pass).
@@ -62,6 +63,8 @@ Level: nothing of the game's needed fixing (what moves is which trains, coins an
 `smooth` (sheets, letters, the one draw against the parts, no plain texture ≥ 1024² in the scene) · `smoothleak` (the walk five times) · `homedress` (the room's sheet).
 
 Close set + core, platform, gfx, perf, nolag, foot…: 74 files, 72 passed at once; `perf` (a friend joining the party: "free roam: GO") and `airport-terminal` ("the family clear of the duty-free cart") also fail on plain main. `perf` on HIGH with `oneDraw` on, WebGL draws before | after: cruise 263 | 198, highway 343 | 274, town 211 | 140, on foot 411 | 371, a room 83 | 72.
+
+The final version (one shared table, `oneDraw` off): 61 files, all passed.
 
 ## Not checked
 A real phone, a real graphics chip, Safari. The ASTC path was read back from the graphics code this browser has, not from an iPhone's chip.
