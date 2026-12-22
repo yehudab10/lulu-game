@@ -615,10 +615,13 @@ export function tickCrowd(dt) {
         p.out = !!out && !(p.show && !p.show());
         if (!p.out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
+        // 💥 (ci/ruckus) somebody in a hit: features/ruckus moves + turns them (stuntPed below); the street's own life waits
+        const sn = p.stunt || null;
+        if (sn) { p.x = sn.x; p.z = sn.z; p.h = sn.h; p.occ = false; p.acc = 0; p.t += dt; }
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
-        if ((p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
+        if (!sn && (p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
         // (the nearest get the full figure: with more people about than the cap — a busy square — the radius draws in a
         //  little, so it's always the closest ones, and a look whose pool is full takes the LOD rather than vanishing)
         if (d < nearR) cand++; if (d < nearR + 1.5) cand2++;
@@ -630,7 +633,7 @@ export function tickCrowd(dt) {
         // (…and whoever just became the far figure stays it for a second: in a crowd the radius draws in and out as she runs —
         //  and a look's pool fills and empties — faster than the slack above, and somebody popped there and back. Up close
         //  she's always the full figure at once)
-        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max)
+        const near = sn ? d < TUNE.FAR && (!rg || rg.n < rg.max) : d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max)
             && (p.wasNear || d < 16 || (!(ctx.time - p.farAt < 1.1) && nNear + keep < nearCap && (!rg || p.kind === "bike" || rg.n + rg.keep < rg.max)));
         // (a newcomer takes a FREE place in a look's pool, never one of somebody who has it: the pool went by the list's order,
         //  so whoever stood later in it lost her figure a moment after she got it)
@@ -639,7 +642,8 @@ export function tickCrowd(dt) {
         if (p.wasNear && !near) p.farAt = ctx.time; else if (near && !p.wasNear) p.nearAt = ctx.time;
         p.wasNear = near;
         p.acc += dt;
-        if (near || (C.frame + i) % 3 === 0) {
+        if (sn) p.acc = 0;
+        else if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
             if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
@@ -653,12 +657,15 @@ export function tickCrowd(dt) {
         }
         if (d > TUNE.FAR || p.occ || (p.blk && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
-        if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
+        if (sn) { /* (features/ruckus turns them) */ }
+        else if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
         let y = (p.y || 0) + (p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0);
         if (p.jumpT > 0) p.jumpT -= dt;
+        if (sn) stuntRoot(sn); else
         _root.compose(_v.set(p.x, y, p.z), q3(0, p.h, 0), _s.set(1, 1, 1));
         if (!near) {
+            if (sn) { nFar++; C.lod.add(p, p.colors, _root); continue; }
             nFar++;
             const sc = p.look === "kid" ? 0.72 : 1;
             // (far off, a walker still WALKS: the stand-in bobs + sways with her step instead of gliding along frozen)
@@ -692,14 +699,37 @@ export function tickCrowd(dt) {
     Object.assign(C.stats, { near: nNear, far: nFar, hidden: nHid, nightOut: nNight, home: nHome, ms: C.stats.ms * 0.9 + (performance.now() - t0) * 0.1 });
 }
 const UP = new THREE.Vector3(0, 1, 0), _v2 = new THREE.Vector3();
+/** 💥 Somebody in a hit (ci/ruckus): S = { x, y, z, h, pitch, roll, sx, sy, sz, piv, walk, pose } from features/ruckus/body.js — the
+ *  figure turns about its middle (piv m up) and squashes from its feet. Same instanced figure: no new draw call. */
+const _sq = new THREE.Matrix4();
+function stuntRoot(S) {
+    const pv = S.piv != null ? S.piv : 0.85;
+    _root.compose(_v.set(S.x, S.y + pv, S.z), _q.setFromEuler(_e.set(S.pitch || 0, S.h, S.roll || 0, "YXZ")), _s.set(1, 1, 1));
+    _root.multiply(_sq.makeScale(S.sx, S.sy, S.sz).setPosition(0, -pv, 0));
+}
+/** Take somebody of the street into a hit (S) / give them back to the street where they now stand (null). */
+export function stuntPed(p, S) {
+    if (S) { p.stunt = S; p.flee = null; p.chatT = 0; p.waveT = p.pointT = p.hopT = p.jumpT = 0; return; }
+    p.stunt = null;
+    if (p.blk) { const k = stuntHome(p, _p2); p.ox = p.x - k.x; p.oz = p.z - k.z; }
+    else if (p.kind === "walker" && p.st && !p.tour) { toLocal(p.x, p.z, _l); const sc = streetCoords(p.st, _l.x, _l.z, _l); p.along = sc.along; p.lat = Math.abs(sc.d); p.side = Math.sign(sc.d) || 1; p.speed = 0; }
+}
+const _p2 = { x: 0, z: 0 };
+/** Where the street wants them back (a ring walker: where the world clock has them; a porch / a stander: their spot); null = anywhere. */
+export function stuntHome(p, out = { x: 0, z: 0 }) {
+    if (p.blk) { ringAt(p, sharedClock(), _rp); toWorld(_rp.x, _rp.z, out); return out; }
+    if (p.kind === "walker" && !p.tour) return null;
+    return out;
+}
+export { sayAt as crowdSay };
 const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47, kid: 0.34 };
 
 /** One near figure: the person rig (+ a buddy, a dog, props). */
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
-    const walk = p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : 0;
+    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
-    const pose = { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
+    const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
         push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
         // the bike, the rider on it, the bag on the rack
@@ -763,7 +793,7 @@ const _ia = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, sway: 0, l
 function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     const a = _ia;
     a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
-    if (walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
+    if (o.stunt || walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
     if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
     if (p.pray && !o.sit) {
         // (praying: both hands in front holding a book, a slow bow forward and back up — each at their own pace)
@@ -810,6 +840,8 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     let sway = 0;
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
+    const sp = o.stunt && p.stunt ? p.stunt.pose : null;
+    if (sp && sp.w > 0) { const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     rig.pose(i, "Body", root, q3(bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), 0, sway), _dp.set(0, bob + talk + (o.sit ? -0.35 : 0), 0));
     const sdp = o.sit ? _v2.set(0, -0.35, 0) : null;
@@ -852,6 +884,11 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
+    const sp = o.stunt && p.stunt ? p.stunt.pose : null;
+    if (sp && sp.w > 0) {
+        const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w;
+        kneeL += (sp.knee - kneeL) * w; kneeR += (sp.knee - kneeR) * w; elbowL += (sp.elbow - elbowL) * w; elbowR += (sp.elbow - elbowR) * w;
+    }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     const am = rig.posePerson(i, root, { armL, armLz, armR, armRz, legL, legR, kneeL, kneeR, elbowL, elbowR,
         bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0) });

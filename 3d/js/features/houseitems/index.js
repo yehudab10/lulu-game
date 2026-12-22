@@ -528,6 +528,7 @@ function actor() {
             const P = input.pressed || {};
             if (P.fire && fireOnFoot() === "firework") { const p = luluPerson(); if (p && p.act) p.act("show"); }   // 🚀 on foot: straight up (gadgets.js) — never at anyone
             if (P.itemSwap) { swap(); syncProp(true); }
+            if (ctx.ruckus && ctx.ruckus.owns) { R.pressT = -1; return true; }          // (💥 a wind-up / her fists are up: this press is features/ruckus')
             // the item button: once = use (after a beat), twice quickly = swap
             // (the window: 0.3 s or 8 frames, whichever is longer — a slow phone's frames are long)
             if (P.item && (cur() || pocketed())) {          // (mid-action too: the new use simply takes over — the button never feels dead)

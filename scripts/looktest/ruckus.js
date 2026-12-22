@@ -1,0 +1,40 @@
+// Look test › 💥 ruckus: one hit photographed every few frames (wind-up, contact, flight, landing, the answer) as a contact sheet.
+//   NODE_PATH=/opt/node-tools/node_modules node scripts/looktest/ruckus.js <out dir> [nature] [weapon] [hold s] [wide|tall|game] [n] [every]
+const path = require("path"), fs = require("fs"), L = require("./lib.js");
+(async () => {
+  const [out = "/tmp/ruckus", nature = "back", weapon = "hands", hold = "1.2", shape = "wide", n = "24", every = "3", gap = "1.3"] = process.argv.slice(2);
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  const tall = shape === "tall", s = await L.open({ query: ",houseitems,moves,ruckus,crime,law,react&ruckus=1", viewport: tall ? { width: 390, height: 844 } : { width: 720, height: 400 }, scale: 1 });
+  await L.toMidwood(s, ["Avenue J", 150, 1.75]); await L.timeOfDay(s, "noon");
+  await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.foot.start("droveOff"), true)`);
+  await s.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); await s.frames(20);
+  await L.clean(s);
+  const D = "ctx.ruckus.debug";
+  // a grown-up walker a step in front of her on the sidewalk, everybody else on their way
+  const r = await s.g(`(() => { const D = ${D}, f = ctx.foot.debug.F; D.FORCE.day = false; D.R.force.place = "";
+    const t = D.peds().filter(p => !D.never(p) && p.kind === "walker").sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z));
+    const p = t.find(p => ${JSON.stringify(nature)} !== "bubbe" || p.look === "woman"); p.rkNature = ${JSON.stringify(nature)}; window.__p = p;
+    const h = p.h; f.pos.x = p.x + Math.sin(h) * 1.5; f.pos.z = p.z + Math.cos(h) * 1.5; f.lulu.obj.rotation.y = h + Math.PI; f.lulu.obj.position.set(f.pos.x, 0.05, f.pos.z); p.chatT = 6; p.lookAt = { x: f.pos.x, z: f.pos.z }; p.lookAtT = 6;
+    if (${JSON.stringify(weapon)} !== "hands") ctx.houseitems.add(${JSON.stringify(weapon)}, null, false);
+    return [p.look, p.type, D.never(p), !!D.aim(), t.length]; })()`);
+  console.log("target", JSON.stringify(r));
+  await s.frames(20);
+  if (shape !== "game") {
+    const c = await s.g(`(() => { const p = window.__p, h = p.h, m = ctx.foot.pos, sx = Math.cos(h), sz = -Math.sin(h);
+      const bx = p.x - Math.sin(h) * 1.6, bz = p.z - Math.cos(h) * 1.6; let k = 1; if (ctx.foot.debug.camSolid(bx + sx * 7, bz + sz * 7)) k = -1;
+      return { pos: [bx + sx * 7.5 * k - Math.sin(h) * 1, 2.3, bz + sz * 7.5 * k - Math.cos(h) * 1], look: [bx, 1.1, bz] }; })()`);
+    await L.pinCamera(s, { pos: c.pos, look: c.look, fov: tall ? 62 : 44, world: true, hideCar: false });
+  }
+  await s.g(`(ctx.hold = true, true)`);
+  const step = async k => { await s.g(`(ctx.hold = false, true)`); await s.frames(k); await s.g(`(ctx.hold = true, true)`); };
+  let i = 0; const log = [];
+  const snap = async () => { await s.page.screenshot({ path: path.join(out, `f${String(i++).padStart(3, "0")}.jpg`), type: "jpeg", quality: 85 }); log.push(await s.g(`(() => { const D = ${D}, a = D.actorOf(window.__p); return [ctx.time.toFixed(2), D.R.mode + (D.R.tum ? "H:" + D.R.tum.ph : ""), a ? a.mode + ":" + (a.tum ? a.tum.ph : a.ph || "") : "-", a ? +a.b.S.y.toFixed(2) : 0].join(" "); })()`)); };
+  await snap();
+  await s.page.keyboard.down("KeyG");
+  const w = Math.round(+hold * 30);
+  for (let f = 0; f < w; f += 9) { await step(Math.min(9, w - f)); await snap(); }
+  await s.page.keyboard.up("KeyG");
+  for (let f = 0; f < +n; f++) { await step(f < 14 ? +every : Math.round(+every * 3 * +gap)); await snap(); }
+  console.log(log.join("\n")); console.log("errors", s.errors.slice(0, 4));
+  await s.close();
+})().catch(e => { console.error(e); process.exit(1); });

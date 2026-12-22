@@ -40,3 +40,29 @@ The kind is already described ("Slapstick crime… no realistic weapons"), but t
 
 ## Order
 1. The engine + hands + props + how ten kinds of people answer, on Avenue J, with the law and the memory → 2. food + breaking things + the bar brawl → 3. the ring in the basement + fights that come to her → 4. launchers, traps, machines → 5. with friends (both agree) and `ci/bigidea`'s fear. Each lands by itself, looked at in motion.
+
+---
+# HOW A HIT WORKS (written before the code, 2026-12-22)
+
+**A hit = WHO × WITH WHAT × WHERE THEY STAND**, one function: `strike(attacker, victim, weapon, power 0…1)`.
+
+- **WHO — a body.** The engine never touches "a person", only a *body* somebody handed it: `{ kind, nature, x, z, h, stunt(pose), end() }`.
+  Two adapters: a passer-by of the crowd (instanced: `ped.stunt` = place, turn, squash, limbs — no new draw call, no swap of figures) and a
+  rigged Person (Lulu herself, the cop on foot, a crook). **Nobody is hittable by default.** A feature has to offer a body; what offers none (children,
+  animals, Ima's family, Dina, soldiers, friends and strangers online, keepers behind a counter) can't be reached at all. On top of that `NEVER` checks the
+  offered ones again (a child's figure, a stroller, a dog on a leash, somebody praying, a quiet place).
+- **WITH WHAT — a row** in `weapons.js`: weight (how slow the wind-up, how far they go), reach, noise, how she swings it, the sound, the stuff that flies, the word.
+- **WHERE THEY STAND**: an open street = a long silly arc and a bounce; something solid behind them = a SPLAT, flat on it, then a slow slide down.
+- **The timeline, the same for everyone** (`moves.js`): wind-up (readable, bigger with a longer hold) → contact: both freeze 2–4 frames, the victim squashed
+  → flight (stretch, spin, legs going) → landing (squash, dust, a bounce) → **a beat of nothing**, birds round the head → up again → what THEY make of it (their nature).
+- **What happens next** is `natures.js`: ten kinds of answer, data. Then the witnesses, then the law, then the memory.
+
+**The press** (one button, the item button's place; nothing new to learn):
+
+| | a tap | hold, let go |
+|---|---|---|
+| hands down (always, until she starts something) | as today: the thing in her hand does its usual job; empty-handed near somebody: she puts her fists up — nothing is hit | wind-up → a hit; she can still think better of it: walk/roll = cancelled |
+| fists up (5 s after a hit or a tap) | a quick one: a shove / a slap / a poke with the thing | the big one |
+
+Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the roll. Keys: G. The stick picks who (the nearest one that way). Roll = away (nothing lands on her while she rolls).
+✋ never hits: it's another button and pressing it puts her fists down.
