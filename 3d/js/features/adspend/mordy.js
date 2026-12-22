@@ -40,6 +40,8 @@ addPiece("mordy", root => {
     const tex = board(), lit = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.38), new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.6, side: THREE.DoubleSide })); lit.name = "AdspendMordy_board"; lit.position.set(1.57, 1.38, 0.85); lit.rotation.x = -0.11; grp.add(lit);
     const c = Math.cos(AT.h), s = Math.sin(AT.h), w = (x, z) => [AT.x + x * c + z * s, AT.z - x * s + z * c];
     for (const [x, z, r] of [[-0.45, 0.95, 0.55], [0.45, 0.95, 0.55], [1.57, 0.8, 0.55], [0, 0, 0.45]]) { const p = w(x, z), q = ctx.manhattan.toWorld(p[0], p[1]); T.P.cols.push([p[0], p[1], r + 0.35]); ctx.town.addCollider({ x: q.x, z: q.z, r, kind: "wall", manhattan: true }); }
+    // (nobody parks in front of his table: only the crowd reads these)
+    for (const z of [2.2, 4.4]) { const p = w(0.3, z); T.P.cols.push([p[0], p[1], 1.5]); }
     M.grp = grp; let was = null;
     return {
         tick(dt, t, her) {

@@ -436,6 +436,27 @@ function handleNotes(req, res, pathname) {
   });
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
+// --- 📺 players' ads in Times Square-ish (ads.mjs, ci/adspend) ---------------------------------------------------------
+// Dev / test only: ADS_ON=1 turns the switch on here (production: world.mjs › WORLD.ads); its clock is /plaques/_clock's.
+let adsP = null;
+function adsReg() {
+  if (!adsP) adsP = acctReg().then((A) => Promise.all([import("./ads.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    return m.createAds(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => process.env.ADS_ON === "1" || !!w.WORLD.ads,
+      config: process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0 } : {} });
+  }));
+  return adsP;
+}
+function handleAds(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const run = (body) => adsReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req)) : { status: 404, body: { error: "no ads here" } })).then((r) => sendBoard(res, r.status, r.body)).catch((e) => sendBoard(res, 500, { error: String(e && e.message) }));
+  if (req.method === "GET") { run({}); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 1024) req.destroy(); });
+  req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
+}
+
 // --- 🏷️ names on buildings (plaques.mjs — the SAME code the worker runs, on node:sqlite; ci/power-server) --------------
 // Dev / test only: POST /plaques/_clock {offset} moves the same clock (the hold running out); PLAQUES_OFF=1 starts with the
 // kill switch off; PLAQUES_CFG='{"textGapMs":0}' changes the knobs. The production worker has none of these.
@@ -601,6 +622,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/world/")) { handleWorld(req, res, pathname); return; }
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
+  if (pathname.startsWith("/ads/")) { handleAds(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }

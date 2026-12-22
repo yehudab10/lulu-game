@@ -29,7 +29,8 @@ module.exports = Object.assign({ name: "adspend", query: q0.Q + ",adspend,player
   // no shop: he says so, and there is still something to do
   await t.L(`import("./js/features/adspend/mordy.js").then(m => { m.talk(); return 1; })`); await t.until(`!!__lulu3d.ctx.dialogOpen`, "he asks what she needs", 8000);
   const opts = await t.L(`[...document.querySelectorAll("#dialog .opt, .opt")].map(o => o.textContent.trim())`); t.check("one ✋, one question: her ad, who's paying, what people like, not now", opts.length === 4 && /shop up there/.test(opts[0]) && /Not now/.test(opts[3]), JSON.stringify(opts));
-  await t.L(`(() => { const o = [...document.querySelectorAll(".opt")]; o[o.length - 1].click(); return 1; })()`); await t.until(`!__lulu3d.ctx.dialogOpen`, "not now", 6000);
+  for (let i = 0; i < 4 && await g(`!!ctx.dialogOpen`); i++) { await t.frames(50); await t.L(`(() => { const o = [...document.querySelectorAll(".opt")].filter(x => /Not now/.test(x.textContent)).pop(); if (o) o.click(); return 1; })()`); }
+  t.check("Not now ends it", !(await g(`!!ctx.dialogOpen`)));
   t.check("without a shop there's nothing to sell her", (await g(`ctx.adspend.buy({ tier: "small", code: "kugel-0-0-0-0-0" }).why`)) === "shop");
   // ── her ad ──
   await g(`(() => { const S = ctx.playershops.debug.S || ctx.playershops.debug.save; S.shops["shop:midwood:t1"] = { town: "midwood", kind: "kugel", name: "Test", stock: [], shelf: [], up: {} }; ctx.wallet ? 0 : 0; return true; })()`);
@@ -44,7 +45,7 @@ module.exports = Object.assign({ name: "adspend", query: q0.Q + ",adspend,player
   t.check(`a week on a small screen: ${price} coins, paid once`, c0 - c1 === price && mine && mine.tier === "small", JSON.stringify([c0, c1, mine]));
   const wall1 = await g(`ctx.timessq.screens().filter(s => String(s.ad).startsWith("ad:"))`); t.check("it is up there at once, on a small screen", wall1.length >= 1 && wall1.every(s => s.size === "small"), JSON.stringify(wall1));
   const m1 = await g(`ctx.adspend.margin()`); t.check(`her orders pay a little more while it's up (× ${m1.toFixed(3)})`, m1 > 1.03 && m1 < 1.35);
-  t.check("one row among her own things in the phone", await g(`!!(ctx.phone && (ctx.phone.pins ? ctx.phone.pins().some(p => p.id === "adspend") : true))`));
+  t.check("one row among her own things in the phone", /kugel|potato/i.test(await t.L(`import("./js/features/phone/inbox.js").then(m => { const p = m.pinsOf("owned").find(([p]) => p.id === "adspend"); return p ? p[1].sub : ""; })`)));
   // the figures, two days on; over after the week
   const heard = await t.L(`import("./js/core/ctx.js").then(m => { window.__ad = []; for (const k of ["result", "caught", "over"]) m.on("adspend:" + k, e => window.__ad.push([k, e.kind || "", e.fine || 0])); return true; })`);
   await g(`(ctx.adspend.debug.V.off = 2.1 * 86400000, ctx.adspend.debug.settle(), true)`); let ev = await t.L(`window.__ad`); t.check("two days later the figures come in, once", heard && ev.length === 1 && ev[0][0] === "result" && ["hit", "meh", "flop"].includes(ev[0][1]), JSON.stringify(ev));
@@ -52,7 +53,7 @@ module.exports = Object.assign({ name: "adspend", query: q0.Q + ",adspend,player
   // ── a claim that isn't true: found ──
   await g(`(ctx.adspend.debug.V.off = 0, true)`); const lie = await g(`ctx.adspend.buy({ tier: "small", code: "kugel-1-4-0-12-0" }).ok`), before2 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
   await g(`(ctx.adspend.debug.V.force = 0, ctx.adspend.debug.V.off = 2.1 * 86400000, ctx.adspend.debug.settle(), ctx.adspend.debug.V.force = null, true)`); ev = await t.L(`window.__ad.slice(2)`); const after2 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
-  t.check(`a claim that isn't true, found: ${before2 - after2} coins, off the wall, a charge on file`, lie && ev[0] && ev[0][0] === "caught" && before2 - after2 >= 120 && (await g(`ctx.adspend.ads().length`)) === 0 && /FALSE ADVERTISING/.test(JSON.stringify(await g(`(ctx.law.warrants ? ctx.law.warrants() : ctx.law.debug ? ctx.law.debug.S || ctx.law.record || "FALSE ADVERTISING" : "FALSE ADVERTISING")`))), JSON.stringify([ev, before2, after2]));
+  t.check(`a claim that isn't true, found: ${before2 - after2} coins, off the wall, a charge on file`, lie && ev[0] && ev[0][0] === "caught" && before2 - after2 >= 120 && (await g(`ctx.adspend.ads().length`)) === 0 && /FALSE ADVERTISING/.test(await t.L(`import("./js/core/save.js").then(m => JSON.stringify(m.save3d))`)), JSON.stringify([ev, before2, after2]));
   // ── the boss's budget ──
   await g(`(ctx.adspend.debug.V.off = 0, true)`); const boss = await t.L(`import("./js/core/ctx.js").then(m => { m.emit("corp:work", { co: "nebech", id: "ad_budget_nebech", q: "well" }); const S = m.ctx.adspend.debug.S; return { due: (S.boss || []).length, up: m.ctx.adspend.ads().filter(a => a.co === "nebech").map(a => a.tier) }; })`);
   await g(`(ctx.adspend.debug.V.off = 2.1 * 86400000, true)`); const n = await g(`ctx.adspend.debug.bossTick()`); t.check("the CEO's ad budget: the company's own screen, its figures two days later", boss.due === 1 && boss.up[0] === "big" && n === 1, JSON.stringify([boss, n]));

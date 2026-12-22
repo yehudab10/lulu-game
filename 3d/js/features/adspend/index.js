@@ -29,7 +29,7 @@ const ID = "adspend";
 export const S = store(ID, { ads: [], ran: {}, heat: { n: 0, w: 0 }, n: 0, met: 0 });
 if (!Array.isArray(S.ads)) S.ads = [];
 S.ads = S.ads.filter(a => a && TIERS[a.tier] && R.decode(a.code) && a.until > a.at).slice(-12);
-export const V = { off: 0, rev: 0, show: null, log: [], t: 0, news: null };
+export const V = { off: 0, rev: 0, show: null, log: [], t: 0, syncAt: 0 };
 export const live = () => SWITCH.on && ctx.enabled(ID) && !(ctx.G && ctx.G.mode === "dina") && !!(ctx.timessq && ctx.timessq.on);
 export const SWITCH_ON = () => SWITCH.on && !!ctx.enabled(ID);
 export const now = () => secs() * 1000 + V.off;
@@ -113,14 +113,14 @@ export function margin() { if (!live()) return 1; const T = now(); return R.lift
 /** What her ads add to an order right now, in whole percent. */
 export const percent = () => Math.round((margin() - 1) * 100);
 
-async function sync() { for (const a of S.ads) if (!a.srv && a.until > now()) { const r = await N.put(a); if (r && r.ok && r.id) { a.srv = r.id; saveNow(); await N.pull(true); V.rev++; } } }
+async function sync() { V.syncAt = Date.now(); for (const a of S.ads) if (!a.srv && a.until > now()) { const r = await N.put(a); if (r && r.ok && r.id) { a.srv = r.id; saveNow(); await N.pull(true); V.rev++; } } }
 const text = (from, msg, emoji, color) => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from, emoji, color, msg, thread: from, need: true, dur: 5 }); } catch (e) { /* no phone here */ } };
 /** The Commission, the shop next door, Mordy's boss: what she did comes back. */
 function caught(a) {
     const kind = a.crook.includes("envelope") && !R.decode(a.code).crook ? "envelope" : R.decode(a.code).crook || "envelope", fine = Math.min(wallet.coins, R.fineOf(a.paid)), w = R.weekOf(now());
     if (fine > 0) wallet.spend(fine);
     S.heat = { n: 0, w }; a.found = kind;
-    if (kind === "envelope") a.tier = "small"; else a.until = now();
+    if (kind === "envelope") a.tier = "small"; else a.until = Math.min(a.until, a.at + TASTE.first);
     N.down(a); a.srv = ""; V.rev++; if (kind === "envelope") sync();
     text(kind === "envelope" ? L.who : L.commission, L.caught[kind](fine), kind === "envelope" ? "📺" : "📜", "#B71C1C");
     if (kind !== "envelope" && ctx.law && ctx.law.addWarrant) try { ctx.law.addWarrant(["FALSE ADVERTISING"]); } catch (e) { /* */ }
@@ -149,7 +149,7 @@ hook("hud", dt => {
         if (S.ads.length && !ctx.dialogOpen) settle();
         if (S.boss && S.boss.length && !ctx.dialogOpen) bossTick();
         const h = Math.floor(now() / HOUR); if (h !== streetH) { streetH = h; street(); }
-        if (ctx.timessq.debug.T.near) N.pull().then(() => { if (S.ads.some(a => !a.srv && a.until > now()) && N.NV.on) sync(); });
+        if (ctx.timessq.debug.T.near) N.pull().then(() => { if (N.NV.on && Date.now() - V.syncAt > 300000 && S.ads.some(a => !a.srv && a.until > now())) sync(); });
     } catch (e) { if (!V.err) { V.err = String((e && e.stack) || e).slice(0, 400); console.error("[adspend]", e); } }
 });
 on("boot", () => {
