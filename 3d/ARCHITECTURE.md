@@ -6875,6 +6875,13 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
 - `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
 
+## The Dent (`features/cinema/`, roadmap 86, `ci/cinema`)
+
+A movie is a SCREENPLAY written with a running clock (`film.js › Reel`: `scene / put / walk / say / cu / two / over / wide / card / music / fx / laugh …`, the words are listed on top of the file), and `Film.set(t)` looks every frame up from t (Broadway's `Track`): own scene, lights and camera, people from `spawnPerson` + Broadway's wardrobe, sets from `films/sets.js`.
+`screen.js` draws it into one picture (324 / 540 / 720 lines by tier) 15 or 24 times a second and shows it through a projector shader (grade, grain, dust, jumpy gate, the burn). `clock.js › showing(s)`: slots of 360 s of Broadway's `nowS()` → doors, trailers (`pre`), film, jam, out; the jam is seeded and stops the film for everybody, so no messages (multiplayer-viewable by the world's clock; friends' puppets sit in the seats by `together`).
+`room.js` runs the evening, `seat.js` her view + buttons (Broadway's `.bw-acts` + `Caption`), `house.js` the building's inside. Only the hall she can see is drawn: seated = the hall + the screen, the lobby hidden. The film exists only while she's near it and is disposed on leaving.
+**A new film** = one file in `films/`, a row in `films/index.js` (+ `POSTERS`) and in `data.js › ORDER`; look at it with `CN_SHEET="<id>:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook node scripts/smoke3d.js`. Keep trailers + film + jam under `SLOT - DOORS`.
+
 ## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)
 
 One room on the interiors engine (`room.js`, id `schmaltz`), one number: **t = seconds since the curtain**. Nothing on stage is stepped; everything is looked up at t, so a late comer,

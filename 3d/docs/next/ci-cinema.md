@@ -64,3 +64,30 @@ From the seats, the screen is one small render target, at a lower rate on LOW. B
 
 ## Order
 The room + the projector + one film, looked at in pictures by the coordinator → the other two → people and trouble → friends → job + fame. Behind a switch until it's good.
+
+---
+# Hand-over (ci/cinema, 2026-12-22)
+
+What it is: FEATURES.md › cinema · how: ARCHITECTURE › The Dent. Switch `3d/js/features/cinema/data.js › SWITCH` (ON; `?cinema=0` off).
+Look at a film: `CN_SHEET="meir:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook node scripts/smoke3d.js` (one picture, a frame every 6 s with its words). From her seat: `CN_SHOTS=1 CN_AT="meir:52" [CN_SEAT=row,seat] [CN_TALL=1]
+[CN_BALC=1] [CN_UPRIGHT=1 | CN_TV=1]`, jammed: `CN_AT="meir:75:73"`; the lobby `CN_LOBBY=1`; the street `CN_SHOTS=1 SMOKE3D_ONLY=cinematown`. Console: `__lulu3d.ctx.cinema.debug.at("heshy", 100)`, `.slot("heshy", 20)`.
+
+## Decided
+- **The lot is on Avenue L at the corner of Coney Island Avenue** (block 2,0 north), not on Coney Island Avenue itself: every face there is a store row and a player's shop could be in it.
+- **A showing every 6 minutes** (5 a game day), three films in turn: the longest wait is under 6 minutes, and alone she may doze till it starts.
+- **The films run 2:50 to 3:40**, not 4:00: the jokes land better, and trailers + film + a jam must fit in 6 minutes.
+- **A jam stops the film for everybody** (seeded, 26 s). Helping never makes it start sooner for her alone; it earns a free ticket.
+- **All coins go out**, none come in: no sim needed yet. The job will need one.
+- The film's picture is 24 a second (15 on LOW): that is what a film is, and it is what makes it cheap.
+- Zelig is upstairs for the first seconds and during a jam: then nobody watches the door. That is the crooked way in, with the balcony; his flashlight is what can go wrong. A bill of 15 coins, no police.
+- Nobody dies, nobody is hurt; the boy in the first film lives under the stairs because it's rent-controlled.
+
+## Left, in the plan's order
+1. **A job:** a shift at the counter / the projector (`careers` / `earn`, tapering, WITH a sim against an honest hour, about 951 coins).
+2. **The way up:** an extra in the next film (`film.js › actor` can take her own person), a line, a poster with her on it; `ctx.broadway.fame` is the shared number.
+3. **Afterwards:** people outside talk about the film (`react`; the event `cinema:seen {film}` is there), the ticket stub in the scrapbook (stats `moviesSeen`, `movieTickets` are counted), a poster on her wall.
+4. **Her money fixes it:** the marquee's missing letter, a plaque, regulars who complain. An ad before the film from a company in the game, a trailer for the Schmaltz.
+5. **Friends:** share popcorn hand to hand, a laugh that spreads to the friend beside her. A second house by the water (a data row).
+
+## Not checked
+A real phone: how it SOUNDS (tests are silent), how warm it gets. Two players side by side in the seats (the clock and `together`'s seats do it; not driven with two browsers). The balcony's flashlight was not driven by a test.
