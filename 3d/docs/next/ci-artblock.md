@@ -53,6 +53,49 @@ The block: Avenue J from Coney Island Ave to E 15th St, both sides, 11 storefron
 - **The trees, bench, mailbox, crates… have no colliders** — the rule was "colliders stay exactly where they are". They stand against the walls or on the kerb line; a tree trunk on the north kerb can be walked through. A roll-out would add them.
 - **The clips are animators' work, not (known) motion capture.** They look right; don't call them "recorded".
 
+## Looks: the pictures (`3d/docs/qa/`, TODAY above, NEW below, same camera + hour, phone size)
+`artblock-street-{noon,golden,night,rain}` · `-street-noon-low` (weak phone) · `-across-{noon,golden,night}` · `-close-noon`, `-1-close-night` (a storefront) · `-line-noon` (people close) · `-drive-noon` (from the car) · `-1-walk` (a walk in the running game) · `-motion-{walks,sit,talk,ruckus,more}` (strips on a bare stage). Who walks by differs between the halves: the town rolls dice.
+
+## Speed: TODAY | NEW on one running page, 8 alternated pairs a camera, noon (`scripts/artblock/speed.js`)
+Software drawing, 844 × 390: only the ratio means anything, and pairs scatter by ± 20–30 %. Draws and triangles are exact (shadow pass included).
+
+| level | camera | draws | triangles | time, median of the pair ratios (spread) |
+|---|---|---|---|---|
+| LOW | street | 101 → 88 | 158k → 144k | × 0.95 (0.72–1.19) |
+| LOW | across | 133 → 118 | 183k → 165k | × 0.86 (0.62–0.98) |
+| LOW | wide | 103 → 90 | 150k → 140k | × 0.91 (0.78–1.00) |
+| MEDIUM | street | 181 → 173 | 228k → 219k | × 0.84 (0.56–0.87) |
+| MEDIUM | across | 177 → 165 | 211k → 213k | **a wash**: × 1.01 (0.92–1.06), again × 1.05 (0.90–1.27), taking its parts away one by one 138 against 142 ms |
+| MEDIUM | wide | 187 → 168 | 239k → 227k | × 0.88 (0.73–1.10) |
+| HIGH | street | 184 → 165 | 233k → 221k | × 0.83 (0.62–1.25) |
+| HIGH | across | 185 → 171 | 244k → 234k | × 0.88 (0.76–1.06) |
+| HIGH | wide | 188 → 172 | 236k → 231k | × 0.93 (0.72–1.04) |
+
+| MEDIUM, night | street | 188 → 180 | 225k → 213k | × 0.87 (0.75–1.05) |
+
+**An empty street** (nobody of the crowd out, so the new people win nothing back; `EMPTY=1`): the time still doesn't rise, but the TRIANGLES do, because a real storefront has more of them than a box:
+LOW street 66 → 64 draws, 90k → 106k triangles, × 0.81 · LOW across 91 → 88, 107k → 123k, × 0.85 · MEDIUM street 164 → 162, 162k → 173k, × 0.89 · MEDIUM across 164 → 162, 177k → 188k, × 0.94.
+
+**What it costs more of** (`memory.js`, everything on the graphics card at that spot; this is where "no worse on any" is NOT met):
+
+| | LOW | MEDIUM |
+|---|---|---|
+| textures | 32.3 → 35.9 MB | 55.1 → 64.6 MB |
+| vertex buffers | 11.2 → 16.0 MB | 19.3 → 24.5 MB |
+| download, once, only with the switch | ~1.4 MB | ~1.6 MB |
+
+The added memory is because the town's own atlas + models stay loaded for the rest of Midwood; a town done wholly this way would drop them. Without the packing on the device it was + 37 MB on MEDIUM.
+**Load:** the block arrives by itself in the background (files + packing 4–6 s here with two runs on one machine, then a ~2 s build at ≤ 3 ms a frame); she sees TODAY until it is ready. HIGH's memory, a night's or a rainy frame's time, and battery were not measured.
+
+## What rolling it out would cost (estimates, from what this block took)
+| | by script? | download | on the card | work |
+|---|---|---|---|---|
+| another block of the same store rows (Avenue M, Kings Hwy, Lakewood's Main St) | yes: `frontsOf()` reads the town's own list; colours + rooms are rows in `data.js` | ~0 | ~2 MB of vertices + 2.7 MB of signs (0.7 on LOW), freed behind her | an hour or two once, to make "the block" follow her; then minutes each |
+| a new KIND of building (house, rowhouse, apartments, precinct…) | half: the kit, the occlusion and the far version are scripts; the design is not | 30–60 KB | shared | 10–20 min each; Midwood has ~15 kinds |
+| a new shop interior behind glass | the render is a script; the little diorama is a dozen lines | ~15 KB | the sheet is full at 8: a second sheet, 5.3 MB | ~5 min each |
+| the new people everywhere (towns, rooms, uniforms) | yes for looks (read off today's models' materials) | 0 | ~2.5 MB, whatever the number of people | half a day: held props, Lulu, every feature that hangs a thing on a limb |
+| rooms (walk-in interiors) | no | unknown | unknown | not tried here: nothing in this trial proves a room |
+
 ## Not done, said plainly
 - **Sky, fog, grade, exposure are the town's own.** Changing them for one block would show as a jump at its edges; it belongs to a roll-out of the whole town.
 - **Lulu, her car, the traffic, dogs, strollers, e-bikes, the arcade machine on the pavement** are today's. Someone who holds a feature's own thing keeps today's body too (the thing hangs on it).

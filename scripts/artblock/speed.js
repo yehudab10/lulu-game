@@ -3,7 +3,7 @@
 const L = require("../looktest/lib.js"), CAMS = require("./cams.js"), { pop } = require("./pop.js");
 (async () => {
   const [tier = "medium", pairs = "8", cams = "street,across,wide", hour = "noon"] = process.argv.slice(2), s = await L.open({ query: "&artblock=1&artblockview=0", quality: tier, viewport: { width: 844, height: 390 }, scale: 1 }); await L.toMidwood(s, ["Avenue J", ...CAMS.CAR]); await L.clean(s);
-  await s.until("__lulu3d.ctx.artblock.ready", "ready"); await L.timeOfDay(s, hour); await s.L(pop(16)); await s.frames(40);
+  await s.until("__lulu3d.ctx.artblock.ready", "ready"); await L.timeOfDay(s, hour); if (process.env.EMPTY) await s.L(`import("/3d/js/features/homes/crowd.js").then(h => { for (const p of h.C.peds) p.show = () => false; })`); else await s.L(pop(16)); await s.frames(40);      // (EMPTY=1: nobody of the crowd out - the least the new people can win back)
   await s.g(`(() => { const gl = L3.renderer.getContext(), P = window.__cnt = { d: 0, t: 0 }; for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const o = gl[n].bind(gl); gl[n] = (...a) => { P.d++; const c = n.startsWith("drawEl") ? a[1] : a[2], k = n.endsWith("Instanced") ? a[a.length - 1] : 1; P.t += c * k / 3; return o(...a); }; } const e = gl.getExtension("WEBGL_multi_draw"); return 1; })()`);
   const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1], out = {};
   for (const c of cams.split(",")) {

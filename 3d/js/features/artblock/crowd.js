@@ -9,26 +9,28 @@ import { NPC } from "../lulu/npc.js";
 import { models } from "../../models.js";
 const LIFT = 0.055;       // (the block's paving lies a hand's breadth of paint above y 0: today's feet stood in it to the laces)
 const LOOKS = { man: "man", woman: "woman", kid: "kid", bochur: "bochur" };
-const hex = c => "#" + c.getHexString(), TALL = { man: 1, woman: 1, kid: 0.62, bochur: 1 };
+const hex = c => "#" + c.getHexString();
 /** folk: the block's Folk · inside(x, z in the world) → on the block? · base: world → the block's own frame (a Matrix4 inverse) */
 export function takeCrowd(folk, inside, toFrame) {
     const mine = new Map(), undo = [], arm = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3(); let frame = 0, on = true, dt = 0.016;
+    const hosts = new WeakMap(), hostOf = o => { if (o.x != null) return o; let h = hosts.get(o); if (!h) { h = C.peds.find(p => p.buddy === o); if (h) hosts.set(o, h); } return h || null; };      // (the one walking beside somebody has no place of their own: they go where the other goes)
     for (const [look, kind] of Object.entries(LOOKS)) {
         const rig = C.rigs[look]; if (!rig || rig.abWas) continue; const was = { add: rig.add, posePerson: rig.posePerson, pose: rig.pose, begin: rig.begin }; rig.abWas = was; const held = new Map();
         rig.begin = function () { held.clear(); return was.begin.call(this); };
         rig.add = function (owner, colors, far = false) {
-            if (on && inside(owner.x == null ? 1e9 : owner.x, owner.z) && !owner.spin) {
-                let m = mine.get(owner); if (!m) { const r = ((owner.id * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = folk.spawn(o); if (s) { m = { s, x: owner.x, z: owner.z, seen: frame, idle: ["idleA", "idleB", "idleFold"][Math.floor(r * 2.99)], walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
-                if (m) { m.seen = frame; const i = 1000 + held.size; held.set(i, { m, owner, far }); return i; }
+            const host = on ? hostOf(owner) : null;
+            if (host && !host.spin && inside(host.x, host.z)) {
+                let m = mine.get(owner); if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = folk.spawn(o); if (s) { m = { s, seen: frame, buddy: host !== owner, idle: ["idleA", "idleB", "idleFold"][Math.floor(r * 2.99)], walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
+                if (m) { m.seen = frame; const i = 1000 + held.size; held.set(i, { m, owner: host }); return i; }
             }
             return was.add.call(this, owner, colors, far);
         };
         const go = function (i, root, a) {
             const h = held.get(i); if (!h) return null; const { m, owner: p } = h, s = m.s, e = root.elements; v.set(e[12], e[13], e[14]).applyMatrix4(toFrame); const moved = m.at ? Math.hypot(v.x - m.at.x, v.z - m.at.z) : 0; (m.at || (m.at = new THREE.Vector3())).copy(v); s.pos.copy(v); s.pos.y += LIFT; s.h = Math.atan2(e[8], e[10]) + toFrame.userYaw;
             const step = moved > 1.2 ? 0 : moved, sp = step / Math.max(dt, 1e-3); m.sp = (m.sp || 0) + (sp - (m.sp || 0)) * Math.min(1, dt * 8);
-            const talking = p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
-            if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
-            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : null;
+            const talking = (m.buddy ? Math.sin(s.t * 0.9 + 2) > 0.2 : p.type === "pair" && Math.sin(s.t * 0.9 + 2) < -0.2) || p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
+            if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" && !m.buddy ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
+            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : null;
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
             s.tick(dt, step, { far: p.dist > 11, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
             return s.boneMatrix("armR", arm);
