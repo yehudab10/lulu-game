@@ -130,14 +130,14 @@ on("town:enter", e => {
     const g = C.root = new THREE.Group();
     g.name = "ConeyIsland"; g.position.set(ORIGIN.x, 0, ORIGIN.z);
     ctx.scene.add(g);
-    C.wasShut = shut(); C.t = 0;
+    C.wasShut = shut(); C.t = 0; quiet(true);
     for (const p of C.pieces) { try { C.parts.push(Object.assign({ name: p.name }, p.build(g) || {})); } catch (err) { fail(p.name, err); } }
     g.updateMatrixWorld(true);
     for (const d of C.defs) raise(d);
     emit("coney:built", { root: g });
 });
 // The highway's own things stay on the highway: a run's SCORE and the walk's "Find a car to borrow" (she came by the Q).
-css("coney-hud", `body.in-coney .pill.score { display: none !important; }`);
+css("coney-hud", `body.in-coney .pill.score, body.in-coney .foot-goal { display: none !important; }`);
 function quiet(on) { document.body.classList.toggle("in-coney", on); const F = on && ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (F && F.goal) F.goal = ""; }
 function down() {
     quiet(false);
