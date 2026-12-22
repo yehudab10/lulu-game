@@ -29,6 +29,8 @@ tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · car
 | crimecar | Her cart compared with a place read before the wait (3.04 m, line 3). Both at once. |
 | petspics | One frame; a goofy dog stops for a sniff. Two seconds of looks. |
 
+airport (the kerb, reported red on main by ci/subway): not reproduced: the kerb parts pass on that main and the whole file passes here, on the new clock.
+
 ## The night run finishes
 
 - **`fast: "real"`** (`core/testclock.js` › REAL): game time = real time at 30 steps a second, only the drawing thinned out. For two friends on the
