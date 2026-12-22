@@ -208,6 +208,14 @@ function buildResidence(rt, key) {
         piece([[-0.05, 0], [-0.05, -0.24], [-0.17, -0.3], [-0.15, -0.37], [0.05, -0.34], [0.05, 0]], "#ef9a9a", 0.62);
         rt.data.washing = w;
     }
+    // the loft: an old factory fan turning under the beams (by day the tower beacons are off, and nothing else moved)
+    if (L.view === "loft") {
+        const steel = S.M("#37474f", { roughness: 0.6 }), wood = S.M("#6d4c41"), g = new THREE.Group(); g.name = "CeilingFan"; g.position.set(0.8, H - 1.05, 3.3);
+        const rod = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6)), steel); rod.position.y = 0.53; g.add(rod);
+        const hub = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.13, 0.1, 0.16, 10)), steel); g.add(hub);
+        const blade = rt.own(new THREE.BoxGeometry(2.4, 0.025, 0.2)); for (const r of [0, Math.PI / 2]) { const b = new THREE.Mesh(blade, wood); b.rotation.y = r; b.position.y = -0.03; g.add(b); }
+        rt.add(g); rt.data.fan = g;
+    }
     // the painting on the left wall
     sign(rt, 1.6, 0.9, -W / 2 + 0.08, Math.min(2.4, H - 0.8), L.fire ? 0.9 : -1.6, Math.PI / 2, (g, w, h) => { g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 10; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = "#26a69a"; g.fillRect(w * 0.15, h * 0.2, w * 0.3, h * 0.55); g.fillStyle = "#ef5350"; g.beginPath(); g.arc(w * 0.66, h * 0.48, h * 0.24, 0, 7); g.fill(); drawLines(g, L.art, w / 2, h * 0.9, h * 0.08, "#5d4037"); });
     // ✋ the view · the telescope · the sofa (sit / stand) · the piano (a few notes) — anyone in the room may (a visitor too)
@@ -249,6 +257,7 @@ for (const [key, L] of Object.entries(LOOKS)) {
         build(rt) { buildResidence(rt, key); },
         tick(rt, dt) {
             const t = (rt.t || 0);
+            if (rt.data.fan) rt.data.fan.rotation.y = t * 1.6;
             if (rt.data.washing) rt.data.washing.forEach((m, i) => { m.rotation.x = -0.05 + Math.sin(t * (1.1 + i * 0.23) + i * 1.7) * 0.07; m.rotation.z = Math.sin(t * (0.8 + i * 0.17) + i) * 0.035; });
             if (rt.data.flames) { rt.data.flames.forEach((f, i) => { const s = 0.8 + Math.sin(t * (7 + i * 3)) * 0.15 + Math.sin(t * 13.7 + i) * 0.08; f.scale.set(1, s, 1); }); rt.data.fireLight.intensity = 1.2 + Math.sin(t * 9) * 0.25 + Math.sin(t * 23) * 0.12; }
             if (rt.data.scope) rt.data.scope.rotation.y = Math.sin(t * 0.15) * 0.6;
