@@ -18,6 +18,7 @@ import { guests } from "./guests.js";
 import { onAnimal, hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
 import { throwIt, feed, onFace, startFight, gooOn } from "./food.js";
 import { thingNear, thingAt, smash } from "./things.js";
+import { fire, boom, TY } from "./toys.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
@@ -65,7 +66,8 @@ export const owns = () => R.live() && (R.dukes > 0 || R.mode !== "" || (R.down >
 export const takes = () => R.live() && emptyHands() && lit();
 export const pepper = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
 
-function refuse(why) {
+TY.R = R;
+export function refuse(why) {
     if (R.saidT > ctx.time) return; R.saidT = ctx.time + 3;
     say(say1(why === "kids" ? LINES.kids : why === "day" ? LINES.day : LINES.holy)); tell("refused", { why });
 }
@@ -79,7 +81,7 @@ export function lower() { R.dukes = 0; }
 function begin(quick, at = null) {
     const me = ctx.foot.pos, why = fighting() ? "" : R.force.place != null ? R.force.place : placeSays(me.x, me.z);
     if (why) { if (!at) refuse(why); return false; }
-    R.wid = R.gentle && R.gentle() && inHand() !== "pillow" && inHand() !== "pie" ? "hands" : inHand(); R.W = WEAPONS[R.wid]; R.tgt = at || aim(); R.auto = !!at; R.quick = quick; R.k = 0; R.P = 0; R.w = 0; R.freeze = 0; R.done = false;
+    R.wid = R.gentle && R.gentle() && inHand() !== "pillow" && inHand() !== "pie" ? "hands" : inHand(); R.W = WEAPONS[R.wid]; R.tgt = at || aim(); R.auto = !!at; R.quick = quick && !R.W.launch; R.k = 0; R.kick = 0; R.P = 0; R.w = 0; R.freeze = 0; R.done = false;
     const def = { update: stepStrike, abort: endStrike, footY: 0 };
     R.mode = "wind";
     if (!ctx.foot.script(def)) { R.mode = ""; return false; }
@@ -103,6 +105,7 @@ function stepStrike(dt, P) {
         SWINGS[how](S, R.k, R.P, R.w);
         if (!R.quick) {
             if ((R.ticks -= dt) <= 0) { R.ticks = 0.15 - R.P * 0.08; snd("windup", R.P); }
+            if (W.launch && R.P > 0.92 && Math.random() < dt * 11) { snd("rattle"); fx.burst(S.x + Math.sin(S.h) * 0.6, 1.3, S.z + Math.cos(S.h) * 0.6, W.pal, 1, 1.2, 0.3, 0.4); }          // (overwound: let GO)
             if (R.P > 0.85 && Math.random() < dt * 14) fx.burst(S.x, 0.15, S.z, "dust", 2, 1.4, 0.5, 0.4);
             if (t && !t.stunt && !t.guest && !t.thing) { t.holdT = 0.5; t.chatT = Math.max(t.chatT || 0, 0.5); }          // (nobody strolls on under a raised frying pan)
             // they notice
@@ -118,14 +121,19 @@ function stepStrike(dt, P) {
     R.w += dt;
     const D = R.quick ? 0.3 : 0.42, k = 1 + R.w / D, t = R.tgt;
     if (!R.done && t) {
-        const dx = t.x - S.x, dz = t.z - S.z, d = Math.hypot(dx, dz) || 1, want = W.far && d > 2.1 ? 99 : t.thing ? 1.15 : W.reach * 0.72;
+        const dx = t.x - S.x, dz = t.z - S.z, d = Math.hypot(dx, dz) || 1, want = W.launch || (W.far && d > 2.1) ? 99 : t.thing ? 1.15 : W.reach * 0.72;
         turn(S, Math.atan2(dx, dz), dt, 24);
         if (d > want) { const st = Math.min(d - want, (R.quick ? 9 : 17) * dt); if (!solid(S.x + dx / d * (st + 0.3), S.z + dz / d * (st + 0.3))) { S.x += dx / d * st; S.z += dz / d * st; } }
     }
     SWINGS[how](S, Math.min(2, k), R.P, R.w);
+    if (R.kick > 0) { const st = R.kick * dt; R.kick = Math.max(0, R.kick - dt * 26); if (!solid(S.x - Math.sin(S.h) * (st + 0.4), S.z - Math.cos(S.h) * (st + 0.4))) { S.x -= Math.sin(S.h) * st; S.z -= Math.cos(S.h) * st; } }          // (it kicks)
     if (!R.done && R.w >= (R.quick ? 0.05 : 0.07)) {
         R.done = true;
-        shown(R.wid, R.power >= 0.45);
+        if (!W.launch) shown(R.wid, R.power >= 0.45);
+        if (W.launch) {
+            const st = fire(R.wid, W, t, t ? Math.hypot(t.x - S.x, t.z - S.z) : 99, S, R.power); if (st === false) refuse("kids"); else { if (!R.boom) shown(R.wid, true); R.freeze = st; try { rumble(0.4, 0.7, 170); } catch (e) { /* */ } }
+            dukes(true); R.body.apply(dt); return true;
+        }
         const d = t ? Math.hypot(t.x - S.x, t.z - S.z) : 9, throws = W.throws || (R.wid === "kugel" && d > 2.1), far = throws || W.jet;
         const from = { x: S.x, z: S.z }, a = !far && t && !t.thing && d < W.reach + 0.55 ? hitPed(t, W, R.power, from) : null;
         if (throws) hurl(t, d, S);
@@ -177,7 +185,7 @@ HER.food = (wid, x, z) => {
 
 // ── somebody hits HER ────────────────────────────────────────────────────
 HER.down = () => !!R.tum || !!(ctx.foot && ctx.foot.phase === "script" && !R.mode) || !!(ctx.G && ctx.G.invT > 0.3);
-HER.hit = ({ dx, dz, W, power }) => {
+HER.hit = ({ dx, dz, W, power, slip = false, up = 0 }) => {
     const G = ctx.G, f = F(); if (!f || !G || R.tum) return false;
     if (ctx.foot.phase === "script" && !R.mode) return false;                  // (rolling / a scripted moment: it goes past her)
     if (ctx.foot.phase !== "walk" && !R.mode) return false;
@@ -189,7 +197,8 @@ HER.hit = ({ dx, dz, W, power }) => {
     f.vel.set(0, 0, 0);
     R.body = new RigBody(f.lulu, (x, z) => { f.pos.x = x; f.pos.z = z; });
     impact(R.body.S.x, 1.25, R.body.S.z, W, power, true);
-    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, mind: onAnimal, on: tumbleFx(R.body, W, power), calm: soft() });
+    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, mind: onAnimal, on: tumbleFx(R.body, W, power), calm: soft(), slip, up });
+    R.line = "";
     R.hurt++; R.fatal = false;
     try { rumble(0.9, 1, 320, true); } catch (e) { /* */ }
     if (big && !party) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)
@@ -210,7 +219,7 @@ function stepHurt(dt) {
     R.body.apply(dt);
     if (on && R.tum.ph !== "done") return true;
     S.pose.w = 0; ctx.G.invT = Math.max(ctx.G.invT || 0, 1.6); ctx.G.invSoft = true;
-    endHurt(); say(say1(gooOn("her") ? LINES.yum : LINES.ow)); dukes(true);
+    endHurt(); say(R.line || say1(gooOn("her") ? LINES.yum : LINES.ow)); R.line = ""; dukes(true);
     return false;
 }
 
@@ -220,6 +229,7 @@ export function tickHands(dt) {
     if (R.cool > 0) R.cool -= dt; if (R.shiner > 0) R.shiner -= dt;
     if (R.rollNext && ctx.foot && ctx.foot.phase === "walk") { R.rollNext = false; footMove(); return; }
     if (!R.live() || !walking()) { R.pend = !!(input.itemHeld && (P.item || R.pend) && R.mode === ""); if (R.mode === "" && !R.tum) { R.down = -1; if (ctx.foot && ctx.foot.phase !== "script") R.dukes = 0; } return; }
+    if (R.boom) boom(dt);
     if ((R.nearT -= dt) <= 0) { R.nearT = 0.12; R.near = aim(); }
     if (R.dukes > 0) {
         R.dukes = fighting() ? Math.max(R.dukes, 0.5) : R.dukes - dt;

@@ -59,6 +59,16 @@ export const SWINGS = {
         if (k <= 1) { const u = ease(k); pose(S, { armR: -1.1 * u, armL: -1.1 * u, armRz: 0.15, armLz: -0.15, elbow: 1.7 * u, lean: -0.22 * u, legR: 0.3 * u, legL: -0.2 * u }); }
         else strikeOut(S, k, P, { armR: -1.55, armL: -1.55, armRz: 0.1, armLz: -0.1, lean: 0.4, legL: -0.5, legR: 0.45 });
     },
+    // hugged against her hip like a tuba: she leans back from it, it shakes, it goes — and takes her along a little
+    hip(S, k, P, t) {
+        if (k <= 1) { const u = ease(k), j = Math.sin(t * 46) * 0.05 * P; pose(S, { armR: -1.38 * u + j, armRz: 0.12, armL: -1.2 * u - j, armLz: -0.42, elbow: 0.35 * u, lean: -0.2 * u - 0.12 * P, legL: -0.3 * u, legR: 0.35 * u, knee: 0.25 * u }); S.sy = 1 - 0.05 * u * (0.5 + P); S.sx = S.sz = 1 + 0.04 * u; S.roll = Math.sin(t * 38) * 0.03 * P; }
+        else { strikeOut(S, k, P, { armR: -1.55, armRz: 0.12, armL: -1.3, armLz: -0.42, lean: -0.38, legL: -0.6, legR: 0.35 }); S.sz = 1 - 0.1 * Math.max(0, 1 - (k - 1) / 0.35); }
+    },
+    // one arm out straight, the other pulls the pickle back past her ear
+    pull(S, k, P, t) {
+        if (k <= 1) { const u = ease(k), j = Math.sin(t * 40) * 0.03 * P; pose(S, { armR: -1.55 * u + j, armRz: 0.1, armL: -1.5 * u - j, armLz: 0.15 + 0.5 * u * P, elbow: 1.3 * u, lean: -0.1 * u - 0.12 * P, turn: -0.45 * u, legL: -0.25 * u, legR: 0.25 * u }); S.sy = 1 + 0.03 * u; }
+        else strikeOut(S, k, P, { armR: -1.55, armRz: 0.1, armL: 0.9, armLz: 0.5, lean: 0.2, turn: 0.15, legL: -0.3, legR: 0.3 });
+    },
     // a jab with the end of it
     poke(S, k, P) {
         if (k <= 1) { const u = ease(k); pose(S, { armR: 0.35 * u, armRz: -0.2, armL: -0.9 * u, armLz: 0, elbow: 1.2 * u, lean: -0.12 * u, turn: -0.4 * u }); }
@@ -78,7 +88,7 @@ function strikeOut(S, k, P, T) {
 const LIE = -0.63;                                  // (S.y of somebody flat on the ground: their middle 0.22 up)
 export class Tumble {
     /** dx, dz: which way they go (unit) · solid(x, z) → is that spot inside a building · on(ev, p): "fly" "land" "splat" "peel" "down" "up" */
-    constructor(b, { dx, dz, power, W, solid = null, mind = null, on = null, spin = null, calm = false }) {
+    constructor(b, { dx, dz, power, W, solid = null, mind = null, on = null, spin = null, calm = false, slip = false, press = false, up = 0 }) {
         const S = b.S, p = clamp(power, 0, 1);
         Object.assign(this, { b, S, dx, dz, p, solid, mind, on: on || (() => { }), t: 0, ph: "squash", n: 0, calm });
         this.t0 = 0; this.soft = p < 0.3;                        // (a shove: back-pedalling, arms like a windmill — no flight)
@@ -92,6 +102,10 @@ export class Tumble {
         const face = Math.sin(S.h) * dx + Math.cos(S.h) * dz;
         this.back = face <= 0 ? 1 : -1;
         S.h = this.back > 0 ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz);
+        // (a peel: the feet go on ahead, the rest of them doesn't · a piano: flat as a coin, then an accordion · up: straight up, mostly)
+        if (slip) { this.back = 1; S.h = Math.atan2(dx, dz); this.v = 1.5 + p; this.vy = 4.4; this.soft = false; this.stop = 0.03; }
+        if (press) { this.soft = false; this.stop = 0; this.ph = "press"; }
+        if (up) { this.vy = up; this.v = 0.5; this.soft = false; }
         this.x0 = S.x; this.z0 = S.z;
         S.walk = 0; S.y = Math.max(0, S.y);
     }
@@ -106,6 +120,16 @@ export class Tumble {
             S.sy = 1 - (0.2 + 0.28 * p); S.sx = S.sz = 1 + 0.12 + 0.24 * p; S.roll = j; S.x = this.x0 + j * 0.6;
             pose(S, { armL: -1.0, armR: -1.0, armLz: 0.9, armRz: -0.9, lean: -0.3 * bk, knee: 0.5, legL: -0.2, legR: -0.2 });
             if (t >= this.stop) { S.x = this.x0; S.roll = 0; this.go(this.soft ? "stagger" : "fly"); this.T = Math.max(0.3, 2 * this.vy / TUNE.g); if (!this.soft) this.on("fly", this.T); }
+            return true;
+        }
+        if (this.ph === "press") {
+            // a beat as a pancake; one corner lifts; then they come up in folds like a squeeze-box, too tall, too short, right
+            const hold = 1.0; S.pitch = S.roll = 0; S.y = 0;
+            pose(S, { armL: -1.5, armR: -1.5, armLz: 1.35, armRz: -1.35, legL: 0, legR: 0 });
+            if (t < hold) { S.sy = 0.07 + (t > 0.6 ? Math.abs(Math.sin((t - 0.6) * 16)) * 0.05 : 0); S.sx = S.sz = 1.65; return true; }
+            const u = clamp((t - hold) / 1.1, 0, 1); if (!this.pl) { this.pl = true; this.on("peel", p); }
+            const w = 1 - Math.cos(u * 15.7) * Math.exp(-u * 3.4) * 0.93; S.sy = Math.max(0.07, w); S.sx = S.sz = 1 + (1 - S.sy) * 0.45;
+            if (u >= 1) { S.sx = S.sy = S.sz = 1; this.on("down", 0.5); this.go("dizzy"); }
             return true;
         }
         if (this.ph === "stagger") {

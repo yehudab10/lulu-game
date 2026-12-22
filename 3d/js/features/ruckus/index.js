@@ -12,7 +12,7 @@ import { footCrime } from "../crime/common.js";
 import { STUFF, THINGS, FOOD, ID, SWITCH, TUNE, WEAPONS, NATURES, ONLOOKERS, COURT, weaponOf } from "./data.js";
 import { animals, onAnimal, tell, MODES, impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
 import { addGuest, guest, guests } from "./guests.js";
-import { R, bonk, tickHands, guardPose, owns, lit, dukes, lower, aim, inHand, emptyHands, walking, takes, pepper } from "./hands.js";
+import { R, bonk, tickHands, guardPose, owns, lit, dukes, lower, aim, inHand, emptyHands, walking, takes, pepper, refuse } from "./hands.js";
 import { never, offers, natureOf, quietPlaces, placeSays, childNear, FORCE, peds } from "./people.js";
 import { birdsOut, starsOut } from "./fx.js";
 import { played } from "./sound.js";
@@ -24,6 +24,7 @@ import { G as GYMS, gymDoor, enter as enterGym, GYM_DEF, DOORS, ladder, nextFoe,
 import { M as BOUT, startBout, endBout, boutTick } from "./ring.js";
 import { FOES } from "./ringdata.js";
 import { CM, tickComes, come, options as comesOptions } from "./comes.js";
+import { TY, TR, FI, PI, tickToys, clearToys, fishelSpot, ropeSpot, canLay, lay, put, drop, deal, price, onTop, stealOdds, ropeAt } from "./toys.js";
 import { makeProp } from "../houseitems/props.js";
 
 const Q = new URLSearchParams(location.search);
@@ -37,6 +38,7 @@ BR.tell = tell;
 GYMS.S = S; GYMS.live = () => wanted() && ctx.enabled(ID) && !(ctx.G && ctx.G.mode === "dina") && !(ctx.party && ctx.party.active);
 BOUT.gentle = () => S.mode === "gentle";
 if (wanted()) gymDoor();
+TY.S = S; TY.live = live; TY.refuse = refuse;
 R.gentle = () => S.mode === "gentle";          // (⚙️ Fighting: gentle = shoves + pillows, nobody flies)
 
 MODES.food = foodStep;
@@ -46,11 +48,11 @@ let actorOn = false;
 function actor() {
     if (actorOn || !wanted() || !ctx.enabled(ID)) return;
     actorOn = true;
-    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (live()) { tickThings(dt); tickComes(dt); } return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
+    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (live()) { tickThings(dt); tickToys(dt); tickComes(dt); } return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); clearToys(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
 }
-on("foot:start", actor); on("run:start", () => { clear(); clearFood(); resetThings(); actor(); }); on("town:shared", () => { clear(); clearFood(); });
-on("town:leave", () => { clearFood(); resetThings(); });
-on("boot", () => { if (wanted() && ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(pieSpot); try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
+on("foot:start", actor); on("run:start", () => { clear(); clearFood(); clearToys(); resetThings(); actor(); }); on("town:shared", () => { clear(); clearFood(); });
+on("town:leave", () => { clearFood(); clearToys(); resetThings(); });
+on("boot", () => { if (wanted() && ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(pieSpot); ctx.foot.addSpot(fishelSpot); ctx.foot.addSpot(ropeSpot); } try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
 
 // ── the world hears about it ─────────────────────────────────────────────
 ON.push((ev, d) => {
@@ -60,7 +62,7 @@ ON.push((ev, d) => {
     if (ev === "foodfight" && d.what === "start" && !d.theirs) { try { footCrime("ruckus", "INCITING A FOOD FIGHT", { x: d.x, z: d.z }); } catch (e) { /* no crime */ } }
     if (ev !== "hit") return;
     S.hits++; saveSoon();
-    if (d.defence) return;                                                     // (they were already in it: nobody writes that down)
+    if (d.defence || d.unseen) return;                                                     // (they were already in it: nobody writes that down)
     try { footCrime("ruckus", d.W.charge, { x: d.x, z: d.z }); } catch (e) { /* no crime */ }
     // the block remembers who started it — once per person a while, never a farm for anything
     const now = Date.now(); if (now - (S.mem.deed || 0) < 90e3) return; S.mem.deed = now;
@@ -69,24 +71,41 @@ ON.push((ev, d) => {
 
 // ── the picture: while a big one plays out and she stands still, the camera takes one step aside (never a cut, she stays in it), to the side
 //    where no parked car stands in the way; walking, looking round or somebody hitting back ends it ──
-const _from = new THREE.Vector3(), _look = new THREE.Vector3(), FR = { from: _from, look: _look, rate: 2.6 };
+const _from = new THREE.Vector3(), _look = new THREE.Vector3();
+/** Eased here, from wherever the lens is and looks NOW (the camera's own easing starts from the last shot's aim, minutes and streets ago: one frame of a parked car). */
+const GP = new THREE.Vector3(), GL = new THREE.Vector3(), GF = { from: GP, look: GL, rate: 9999 }; let gT = -9;
+function glide(rate = 3) {
+    const t = ctx.time, c = ctx.camera, dt = t - gT; if (dt > 0.3 || dt < 0) { GP.copy(c.position); c.getWorldDirection(GL).multiplyScalar(Math.max(3, _look.distanceTo(c.position))).add(c.position); gT = t; }
+    const k = Math.min(1, Math.max(0, Math.min(dt, 0.1)) * rate); gT = t; GP.lerp(_from, k); GL.lerp(_look, Math.min(1, k * 1.5)); return GF;
+}
 let frameP = null, frameT0 = 0, side = 0;
 // (not on LOW — it shows more street, ~10 ms a frame there; not for something thrown from across the road; not in a food fight)
-const step = d => !(ctx.gfx && ctx.gfx.tier === "low") && !FF.on && ctx.foot && ctx.foot.pos && Math.hypot(d.x - ctx.foot.pos.x, d.z - ctx.foot.pos.z) < 3.2;
-ON.push((ev, d) => { if (ev === "hit" && d.power >= 0.45 && step(d)) { frameP = d.p; frameT0 = ctx.time; side = 0; } });
+const step = d => !(ctx.gfx && ctx.gfx.tier === "low") && !FF.on && ctx.foot && ctx.foot.pos && Math.hypot(d.x - ctx.foot.pos.x, d.z - ctx.foot.pos.z) < (d.W && d.W.launch ? 5.1 : 3.2);
+ON.push((ev, d) => { if (ev === "hit" && d.power >= 0.45 && step(d)) { frameP = d.p; frameT0 = ctx.time; side = 0; long = false; } });
+// (a launcher's landing across the road, at her size on a phone, is a dot: the picture goes over to have a look, and comes back)
+let long = false;
+ON.push((ev, d) => { if (ev === "hit" && d.W.launch && d.power >= 0.45 && !(ctx.gfx && ctx.gfx.tier === "low") && ctx.foot && ctx.foot.pos && Math.hypot(d.x - ctx.foot.pos.x, d.z - ctx.foot.pos.z) > 5) { frameP = d.p; frameT0 = ctx.time; long = true; const x = d.x - ctx.foot.pos.x, z = d.z - ctx.foot.pos.z, l = Math.hypot(x, z); LD.x = x / l; LD.z = z / l; } });
+const LD = { x: 0, z: 1 };
+/** 🎹 from across the sidewalk, till they're back in shape. */
+function pianoShot(F) {
+    const o = PI.o; if (!o || !(PI.ph === "fall" || (PI.downT && ctx.time - PI.downT < 3.2)) || !live() || input.lookDrag || Math.hypot(input.moveX, input.moveY) > 0.2 || (ctx.gfx && ctx.gfx.tier === "low") || Math.hypot(F.pos.x - o.x, F.pos.z - o.z) > 6) return null;
+    const up = innerHeight > innerWidth, b = up ? 5.6 : 4.6; _from.set(o.x + o.n.x * b - o.u.x * 1.5, up ? 3 : 2.5, o.z + o.n.z * b - o.u.z * 1.5); if (ctx.foot.debug.camSolid(_from.x, _from.z)) return null; _look.set(o.x + o.u.x * 0.5, 1.5, o.z + o.u.z * 0.5); return glide();
+}
 /** Can a lens there see the spot (h m up)? */
 const sees = (x, z, h = 0.7) => { for (let q = 0.12; q < 0.96; q += 0.12) if (solid(_from.x + (x - _from.x) * q, _from.z + (z - _from.z) * q, _from.y + (h - _from.y) * q)) return false; return true; };
 on("boot", () => {
     if (wanted() && ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(F => {
-        if (!frameP) return null;
+        if (!frameP) return pianoShot(F);
         const a = frameP.stunt && actorOf(frameP);
         if (!a || FF.on || ctx.time - frameT0 > 4.2 || !live() || input.lookDrag || Math.hypot(input.moveX, input.moveY) > 0.2 || a.mode === "fight" || a.mode === "home" || a.mode === "leave") { frameP = null; return null; }
-        const S = a.b.S, x = F.pos.x, z = F.pos.z, up = innerHeight > innerWidth; let dx = S.x - x, dz = S.z - z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+        const S = a.b.S, x = F.pos.x, z = F.pos.z, up = innerHeight > innerWidth; let dx = S.x - x, dz = S.z - z;
+        if (long) { const b = up ? 6 : 4.6; if (ctx.time - frameT0 > 3) { frameP = null; return null; } _from.set(S.x - LD.x * b + LD.z * 1.3, 3.1, S.z - LD.z * b - LD.x * 1.3); if (ctx.foot.debug.camSolid(_from.x, _from.z) || solid(_from.x, _from.z, 3.1)) { frameP = null; return null; } _look.set(S.x, 0.9 + Math.max(0, S.y) * 0.4, S.z); return glide(); }
+        const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
         const put = s => { const b = up ? 4.4 : 3.4, w = up ? 1.7 : 2.4; _from.set(x - dx * b + dz * w * s, up ? 2.7 : 2.3, z - dz * b - dx * w * s); };
         const ok = s => { put(s); return !ctx.foot.debug.camSolid(_from.x, _from.z) && !solid(_from.x, _from.z, _from.y) && sees(S.x + dx, S.z + dz) && sees(x, z, 1); };
         if (!side) { const c = ctx.camera.position, near = (c.x - x) * dz - (c.z - z) * dx >= 0 ? 1 : -1; side = ok(near) ? near : ok(-near) ? -near : 9; }
         if (side === 9) { frameP = null; return null; }                      // (no better place: her own camera stays as it is)
-        put(side); _look.set(x + dx * l * 0.5, 1.05 + Math.max(0, S.y) * 0.35, z + dz * l * 0.5); return FR;
+        put(side); _look.set(x + dx * l * 0.5, 1.05 + Math.max(0, S.y) * 0.35, z + dz * l * 0.5); return glide();
     });
 });
 const _p = new THREE.Vector3();
@@ -97,10 +116,10 @@ function playOther(person, kind) {
     if (!live() || !person || !person.obj) return false;
     const [, wid, b] = kind.split(":"), W = WEAPONS[wid], big = b === "1"; if (!W || !W.charge) return false;
     person.obj.getWorldPosition(_p); const e = person.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]);          // (which way they face in the world: a ghost's group does the turning)
-    try { person.act(W.how === "swing" ? "swing" : W.how === "swat" ? "swat" : W.how === "toss" ? "toss" : W.jet ? "spray" : "give"); } catch (e) { /* a body without gestures */ }
+    try { person.act(W.how === "swing" ? "swing" : W.how === "swat" ? "swat" : W.throws ? "toss" : W.jet ? "spray" : "give"); } catch (e) { /* a body without gestures */ }
     const t = childNear(_p.x, _p.z) ? null : offers(_p.x, _p.z, W.far || 2.8).map(o => o.p).find(p => (p.x - _p.x) * Math.sin(h) + (p.z - _p.z) * Math.cos(h) > -0.4);
     S.seen = (S.seen | 0) + 1;
-    if (t && ACT.length < 8 && W.throws) throwIt(wid, { x: _p.x + Math.sin(h) * 0.5, y: 1.5, z: _p.z + Math.cos(h) * 0.5 }, { x: t.x, y: 1.5, z: t.z }, () => { const a = feed(t, wid, big ? 0.6 : 0.2, { x: _p.x, z: _p.z }, true); if (a) startFight(a, true); return !!a; });
+    if (t && ACT.length < 8 && W.throws) throwIt(wid, { x: _p.x + Math.sin(h) * 0.5, y: 1.5, z: _p.z + Math.cos(h) * 0.5 }, { x: t.x, y: 1.5, z: t.z }, () => { const a = feed(t, wid, big ? 0.6 : 0.2, { x: _p.x, z: _p.z }, true); if (a && !W.launch) startFight(a, true); return !!a; });
     else if (t && ACT.length < 8) hitPed(t, W, big ? 0.75 : 0.2, { x: _p.x, z: _p.z }, true);
     else { const n = !W.far && thingNear(_p, Math.sin(h), Math.cos(h), 2.3, wid !== "hands"), o = n && n.o; if (o) return smash(o, "other", W, 0.6); }
     if (!t || ACT.length >= 8) impact(_p.x + Math.sin(h), 1.25, _p.z + Math.cos(h), W, big ? 0.6 : 0.2, big);
@@ -138,9 +157,11 @@ ctx.ruckus = {
     gym: { enter: enterGym, def: GYM_DEF, doors: DOORS, bout: BOUT, start: startBout, end: endBout, tick: boutTick, FOES, ladder, next: nextFoe, bag: BAG_ },
     /** Another feature's crook: guests.js */
     addGuest, guest,
+    /** 🍌 features/houseitems: the thing in her hand goes on the sidewalk (toys.js) */
+    canLay, lay,
     get active() { return ACT.length > 0 || R.mode !== ""; },
     never, get fighting() { return fighting(); },
     /** a fresh copy of a thing (the keeper's broom) */
     prop: id => makeProp(id),
-    debug: { CM, come, comesOptions, animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
+    debug: { toys: { TY, TR, FI, PI, put, drop, deal, price, onTop, stealOdds, ropeAt, clearToys }, CM, come, comesOptions, animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
 };
