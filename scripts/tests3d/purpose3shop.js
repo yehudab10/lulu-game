@@ -5,7 +5,7 @@
 // pictures (the stand stocked, her placing a pack, a neighbour buying), upright and sideways.
 module.exports = {
   name: "purpose3shop",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: "&abroad=1&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,interiors,family,shops,clothes,react,earn,airport,perks,phone,purpose",

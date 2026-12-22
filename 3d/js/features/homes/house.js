@@ -1084,6 +1084,15 @@ export function distract(rt, sec = 12, line = "🔔 Who's at the DOOR?!") {
     return n;
 }
 
+/** 🐈 (features/animals) the first resident about to spot her looks at `cat` instead for `sec` s: → { x, z, kind, obj } | null. Not twice the same one. */
+export function charm(rt, sec, line) {
+    const V = rt && rt.data && rt.data.V; if (!V || V.mode === "guest") return null;
+    const r = V.res.find(r => !r.K.animal && r.kind !== "baby" && !r.sleep && !r.friendly && !r.charmed && !(r.stun > 0) && r.meter > 0.45 && r.meter < 0.98 && (r.state === "routine" || r.state === "suspicious"));
+    if (!r) return null;
+    r.charmed = true; r.fx = "fooled"; r.stun = sec; r.fooled = sec; r.meter = 0; rt.bubble(line, r.p.obj, 2.6);
+    return { x: r.p.obj.position.x, z: r.p.obj.position.z, kind: r.kind, obj: r.p.obj };
+}
+
 // ── per frame ────────────────────────────────────────────────────────────
 function tick(rt, dt) {
     const V = rt.data.V;

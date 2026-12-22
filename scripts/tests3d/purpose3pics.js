@@ -4,7 +4,7 @@
 const Q = "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,day,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,seasons,storefronts,phonestore,react,earn,purpose";
 module.exports = {
   name: "purpose3pics",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: Q,

@@ -4953,7 +4953,7 @@ live / need; `raise`, `expire`, `flagAt`, `toNote` / `fromNote`, `sane`, `season
   `town:parkedHit`) + the owner in a bathrobe; for 25 s every cop near it looks THERE (`copSight` false unless she's within
   6 m of him), the town's patrol too (`patrolBlind`), homes' crowd turns to look (`lookAt`), a dark block's flashlights
   swing round. The 2nd on the same block that day: "that car again" — nobody looks (`rules.js` › `alarmWorks`).
-  📞 A NOISE COMPLAINT: 📱 💬 Messages › 🚓 Precinct — non-emergency (a pinned row, `addPin`; never a pop-up) → the patrol
+  📞 A NOISE COMPLAINT: 📱 📞 Contacts › 🚓 Precinct — non-emergency (a contact, `addPin`; never a pop-up) → the patrol
   on her block is off for 2 min (`patrolBlind`); the 2nd call is "the girl who cried kugel" (still sent), the 3rd brings a
   cop to HER (a chase, FILING A FALSE NOISE COMPLAINT + a bill), then nobody answers (`rules.js` › `callOutcome`).
   Dropped from landing 2: the pizza decoy (no ordering exists to hook — it would be a new system) and a dumpster / hedge
@@ -5789,6 +5789,19 @@ never a real company's mark, building shape or product.
 - **A car always stops** (`hazards.js › HZ.list`, rebuilt every frame): town/cars.js `otherWalkers`, openworld/towntraffic.js (`playersHere`,
   `blockedAhead`, `flowBlocked`) and roadevents' `blockers` read it; her own car through `hook("controls")`: speed held to √(2·20·room).
   Measured 25 … 80 m/s straight at the cow with gas + nitro: nearest 3.4 m, 0 damage. Anything new that walks on a road: push it on the list.
+- **Jobs** (③): `W.mind` is asked for her OWN pet too (`petMind`), so a job is an errand like the goat's: `runAt(at, { v, reach, clip, onHit, after })`
+  runs at something that moves; friends near her see it through `d.pe`. Thieves are reached through two services only: `ctx.underworld.thief`
+  { phase, x, z, runT, foil(how), tackle(how) } and `ctx.heist.snatcher` + `ctx.heist.animalStops(name)` / `gooseGuards()`. The mouse is kit species
+  `mouse`, on her own screen. Heard things: save `animals.heard` [{ k, d }] ≤ 3; `animals:told { what }`.
+- **A goose on guard** (`goose.js`): save `animals.post` { what, id, town, s: [lx, lz], a, b, h, y, day }: a place in a town is kept in its nearest
+  storefront's own frame, so it is the same place on every lap and screen. Others see it by ONE room note { gs } renewed every 20 minutes.
+  **The relay takes 6 notes a minute from a player and drops the rest without an answer**: a note that matters is sent again until `ok`, and the
+  herd's mask waits its turn (`share`: one per 12 s, the last at once).
+- **The lawn + the eggs** (`city.js`): `ctx.homes.doorRow` + a `lawn` job on homes' ledger (`jobsAdd`); the row ends the door scene at once, the grazing
+  is an errand (friends see the goat; the neighbour who comes out is on her own screen). `hensOut(town)` is pure in the clock + the escape's mask.
+- **A loose animal never runs on the spot**: moving less than 45 % of what it wants for 0.35 s → it goes round (`veer`, loose.js › step), the other
+  side if that was no better.
+- **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.
@@ -7069,6 +7082,9 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 - **Things that break** (`things.js`): `LIST` is laid out from `ctx.town.fronts` (same everywhere: the front's number), a new kind = a row in `STUFF` + `LOOKS` (whole, in bits). All of it near her is ONE mesh, rebuilt when something changes or she has walked 25 m (45 m on LOW, else 70).
 - **In a room** (`brawl.js`, called from `interiors/bar.js`): a room's person on loan = `rec.stunt` (the interiors engine leaves them alone) + a `RigBody` + a `Tumble` with the room's own `solid` (its walls, its `cols`) and its own particles / bubbles. The brawl starts on `rt.every`, so a public room starts it on
   everybody's screen at the same beat; what SHE does in it is hers. The cloud: one instanced mesh of puffs + five small meshes. `endBrawl(rt)` puts everybody back, whenever.
+- **The ring** (`gym.js`, `ring.js`, `ringdata.js`): the room is `ctx.interiors.ruckusgym`; its door = the first front on Avenue J that is CLOSED for good (`addGoneSign`: nobody can lease those, tag `ruckus:gym`). `startBout(rt, row, onBoard)` spawns the opponent (`rec.stunt`), `boutTick` drives both from the def's `tick`
+  (she's the engine's while she walks, a `RigBody` with `rt.lock` while she swings / rolls / flies), `RopeTumble` = a Tumble whose wall gives them back, `endBout(quit)` always puts everything back. Add an opponent = a row in `FOES`, then `node scripts/looktest/ruckusladder.js` (a masher, a hammerer and a reader against each: ~1 min).
+- **What comes to her** (`comes.js`): modes `mug` / `mugged` / `collect` in `engine.js › MODES`, `join(p, COMES.grudge)`; `options()` says what could come, `come(what)` starts it, `tickComes` is the clock (time on foot in town only) and ends any fight when a child turns up. Another one = a function in `come` + its row in `COMES`.
 - **The camera's step aside** after a big hit is not on LOW (it cost ~10 ms a frame there), not for something thrown, not in a food fight.
 - **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
 - **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW from one fixed camera: +1–3 draws, the frame's time the same (4 alternated pairs, `scripts/looktest/ruckusperf.js`); with the camera's step aside (`… ruckusperf.js free`) the picture shows more street: ~+45 draws, ~+20 % frame time in software WebGL while it lasts (≤ 4 s).

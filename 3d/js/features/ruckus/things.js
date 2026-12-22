@@ -99,7 +99,8 @@ export function thingNear(me, ux, uz, r, windows) {
     for (const o of LIST) { if (o.st !== "up" || (o.kind === "window" && !windows)) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * ux + dz * uz) / (d || 1) > 0.35) { bd = d; best = o; } }
     return best && { thing: true, id: best.id, o: best, d: bd, x: best.x, z: best.z, get stunt() { return null; } };
 }
-export const thingAt = (x, z, r, windows = false) => LIST.find(o => o.st === "up" && (windows || o.kind !== "window") && Math.hypot(o.x - x, o.z - z) < r) || null;
+/** The nearest one standing within r of a spot. */
+export function thingAt(x, z, r, windows = false) { let best = null, bd = r; for (const o of LIST) { if (o.st !== "up" || (!windows && o.kind === "window")) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } return best; }
 
 // ✋ a stack of cream pies off a table (a coin sink; what she does with them is her business)
 let pieT = null;

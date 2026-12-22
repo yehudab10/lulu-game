@@ -18,8 +18,12 @@ import { birdsOut, starsOut } from "./fx.js";
 import { played } from "./sound.js";
 import { crowdSay } from "../homes/crowd.js";
 import { onFace, FF, foodOut, tickFood, clearFood, foodStep, startFight, feed, stop as stopFood, throwIt } from "./food.js";
-import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingAt } from "./things.js";
+import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingNear } from "./things.js";
 import { BR, brawlRoom, brawlTick, startBrawl, endBrawl } from "./brawl.js";
+import { G as GYMS, gymDoor, enter as enterGym, GYM_DEF, DOORS, ladder, nextFoe, BAG_ } from "./gym.js";
+import { M as BOUT, startBout, endBout, boutTick } from "./ring.js";
+import { FOES } from "./ringdata.js";
+import { CM, tickComes, come, options as comesOptions } from "./comes.js";
 import { makeProp } from "../houseitems/props.js";
 
 const Q = new URLSearchParams(location.search);
@@ -30,15 +34,19 @@ export const live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !
 R.live = live;
 BR.live = () => wanted() && ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && S.mode !== "gentle" && !(ctx.party && ctx.party.active);
 BR.tell = tell;
+GYMS.S = S; GYMS.live = () => wanted() && ctx.enabled(ID) && !(ctx.G && ctx.G.mode === "dina") && !(ctx.party && ctx.party.active);
+BOUT.gentle = () => S.mode === "gentle";
+if (wanted()) gymDoor();
 R.gentle = () => S.mode === "gentle";          // (⚙️ Fighting: gentle = shoves + pillows, nobody flies)
 
 MODES.food = foodStep;
-setTab({ get: () => S.tab | 0, add(n) { S.tab = Math.min(400, (S.tab | 0) + Math.round(n)); saveSoon(); }, clear() { S.tab = 0; saveSoon(); } });          // (what she owes the avenue: a cost, never a coin to her)
+CM.S = S;
+setTab(CM.tab = { get: () => S.tab | 0, add(n) { S.tab = Math.min(400, (S.tab | 0) + Math.round(n)); saveSoon(); }, clear() { S.tab = 0; saveSoon(); } });          // (what she owes the avenue: a cost, never a coin to her)
 let actorOn = false;
 function actor() {
     if (actorOn || !wanted() || !ctx.enabled(ID)) return;
     actorOn = true;
-    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (live()) tickThings(dt); return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
+    addActor({ foot: true, update(dt) { if (ACT.length || R.idle < 2 || birdsOut() || starsOut()) { tick(dt); R.idle = ACT.length || birdsOut() || starsOut() ? 0 : (R.idle || 0) + 1; } if (ctx.foot && ctx.foot.active) { tickHands(dt); guardPose(dt); } if (foodOut()) tickFood(dt); if (live()) { tickThings(dt); tickComes(dt); } return true; }, dispose() { actorOn = false; clear(); clearFood(); clearThings(); R.mode = ""; R.tum = null; R.body = null; R.dukes = 0; } });
 }
 on("foot:start", actor); on("run:start", () => { clear(); clearFood(); resetThings(); actor(); }); on("town:shared", () => { clear(); clearFood(); });
 on("town:leave", () => { clearFood(); resetThings(); });
@@ -82,7 +90,8 @@ on("boot", () => {
     });
 });
 const _p = new THREE.Vector3();
-/** Another player's hit, seen here: their swing, the word, and whoever stands there in OUR street goes flying (in a shared town that's the same
+/** (a thing: picked the way their own screen picks it, so the SAME one breaks here)
+ *  Another player's hit, seen here: their swing, the word, and whoever stands there in OUR street goes flying (in a shared town that's the same
  *  person). No law, no memory, no answer to HER; a child near them → only the swing. Their settings are theirs: nobody of ours is ever hit by it. */
 function playOther(person, kind) {
     if (!live() || !person || !person.obj) return false;
@@ -93,7 +102,7 @@ function playOther(person, kind) {
     S.seen = (S.seen | 0) + 1;
     if (t && ACT.length < 8 && W.throws) throwIt(wid, { x: _p.x + Math.sin(h) * 0.5, y: 1.5, z: _p.z + Math.cos(h) * 0.5 }, { x: t.x, y: 1.5, z: t.z }, () => { const a = feed(t, wid, big ? 0.6 : 0.2, { x: _p.x, z: _p.z }, true); if (a) startFight(a, true); return !!a; });
     else if (t && ACT.length < 8) hitPed(t, W, big ? 0.75 : 0.2, { x: _p.x, z: _p.z }, true);
-    else { const o = !W.far && thingAt(_p.x + Math.sin(h) * 1.2, _p.z + Math.cos(h) * 1.2, 1.3, true); if (o) return smash(o, "other", W, 0.6); }
+    else { const n = !W.far && thingNear(_p, Math.sin(h), Math.cos(h), 2.3, wid !== "hands"), o = n && n.o; if (o) return smash(o, "other", W, 0.6); }
     if (!t || ACT.length >= 8) impact(_p.x + Math.sin(h), 1.25, _p.z + Math.cos(h), W, big ? 0.6 : 0.2, big);
     return true;
 }
@@ -125,11 +134,13 @@ ctx.ruckus = {
     bonk,
     /** interiors/bar.js: the brawl */
     brawl: { room: brawlRoom, tick: brawlTick, start: startBrawl, end: endBrawl, BR },
+    /** 🥊 Pincus's Gym (gym.js, ring.js) */
+    gym: { enter: enterGym, def: GYM_DEF, doors: DOORS, bout: BOUT, start: startBout, end: endBout, tick: boutTick, FOES, ladder, next: nextFoe, bag: BAG_ },
     /** Another feature's crook: guests.js */
     addGuest, guest,
     get active() { return ACT.length > 0 || R.mode !== ""; },
     never, get fighting() { return fighting(); },
     /** a fresh copy of a thing (the keeper's broom) */
     prop: id => makeProp(id),
-    debug: { animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
+    debug: { CM, come, comesOptions, animals, onAnimal, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
 };

@@ -2,7 +2,7 @@
 // (→ smoke-shots/3d-purpose3pics2-*.png with --shots; the looked-at ones are copied to 3d/docs/qa/purpose3-*.png).
 module.exports = {
   name: "purpose3pics2",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: "&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport,earn&abroad=il&town=jerusalem",

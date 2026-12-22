@@ -72,7 +72,7 @@ export const TUNE = {
         shomerDelay: 5,          // s the Shomrim take after her call (they SAY so); then Moishe comes, catches him, walks it back
         shoutR: 16,
         deter: 0.55,             // he SEES a pan / a broom / a seltzer… in her hand: the chance he picks someone else
-        dog: 0.85 },             // her dog at her side barks first: the chance he bolts            // 📣 STOP THIEF: a grown-up this close to HIM sticks a foot out
+        dog: 0.5 },             // her dog at her side barks first: the chance he bolts            // 📣 STOP THIEF: a grown-up this close to HIM sticks a foot out
     rager: { life: 48, outrun: 140, outrunFor: 2.5, top: 0.95, bumpEvery: [5, 8], flat: 0.4, startBehind: 55 },
     gang: { tail: [32, 46], lose: 160, loseFor: 2, gap: 24, top: 0.97, startBehind: 70 },
     copBust: { sees: 52, seeFor: 0.5 },   // a cop with eyes on a bad guy this long pulls him over
@@ -289,6 +289,7 @@ export const PICK = {
         bonk: ["That's what you get!", "Hands where I can see them — on your head. Where it hurts."],
         deter: ["That's right. Keep walking.", "Smart man."],
         dog: ["GOOD dog! Who's a good dog!"],
+        goose: ["Thank you, Mrs. Ganz. …Mrs. Ganz? That's enough, Mrs. Ganz."],
         lamp: ["*holds very, very still* …I'm a lamp."],
         squeak: ["The chicken strikes again."],
         zip: ["Zipped. Clasped. Goodbye.", "Best 140 coins I ever spent."],
@@ -296,11 +297,12 @@ export const PICK = {
     shout: { lulu: ["STOP! THIEF!", "SOMEBODY STOP HIM!"], help: ["Not on MY block!", "*sticks a foot out* Oops! My foot!", "Going somewhere, sonny?"],
         none: ["…nobody here but the pigeons.", "…the pigeons are not helping."], down: ["WHOA— *SPLAT* …okay, okay, take 'em!"] },
     deter: ["Not her. She's got a {item}.", "A {item}? Nope. I have a FAMILY.", "…she's holding a {item}. Today's not the day."],
-    dog: { bark: ["WOOF! WOOF! WOOF!", "GRRR… WOOF!"], thief: ["Nice doggy— NOPE. NOPE.", "Is that a DOG? I'm allergic! To getting bitten!"] },
+    dog: { bark: ["WOOF! WOOF! WOOF!", "GRRR… WOOF!"], thief: ["Nice doggy— NOPE. NOPE.", "Is that a DOG? I'm allergic! To getting bitten!"], caught: ["He's LICKING me! Call him off! He's LICKING ME!", "Okay! OKAY! Take the coins! He slobbered on my beanie!"] },
+    goose: { thief: ["Is that a GOOSE? Nope. No. I know about geese.", "A dog I can handle. That's a GOOSE."], caught: ["It has TEETH! On its TONGUE! Take the money!", "HONK she says! HONK! Fine! Here! ALL of it!"] },
     lamp: ["…huh. Where'd she go? …nice lamp, though.", "I could've SWORN there was a lady here. Just a lamp. A tall lamp."],
     squeak: ["*SQUEEEAK* — AAAH! What WAS that?!", "*SQUEAK* — he jumps a foot in the air and keeps going."],
     wary: ["That's the one with the {what}. Keep walking.", "Not HER. Word on the block is she's trouble. With a {what}.", "Nope. That's Lulu Bruck. Yossi still talks about the {what}."],
-    waryWhat: { roll: "roll", bag: "purse grip", bonk: "frying pan", call: "Shomrim", shomrim: "Shomrim", neighbour: "neighbours", lulu: "tackle", deter: "frying pan", dog: "dog", lamp: "lamp", squeak: "chicken", zip: "zipped bag" },
+    waryWhat: { roll: "roll", bag: "purse grip", bonk: "frying pan", call: "Shomrim", shomrim: "Shomrim", neighbour: "neighbours", lulu: "tackle", deter: "frying pan", dog: "dog", goose: "goose", lamp: "lamp", squeak: "chicken", zip: "zipped bag" },
     dispatch: ["📞 Shomrim. A pickpocket? Stay put — Moishe's on his way. Give him a minute, he's fast. For Moishe.", "📞 Shomrim! We're coming. A minute. Moishe's putting his sneakers on."],
     shomerBack: ["Here — every coin. Counted twice.", "Got 'em. All of 'em. He's sitting on the curb thinking about his choices."],
     backAll: "🔦 Moishe brought back all {n} 💰",

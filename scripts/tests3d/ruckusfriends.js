@@ -70,4 +70,37 @@ async function body(t, guests) {
   // another player can't be hit: nobody offers one
   const me2 = await B.game(`(() => { const f = ctx.foot.debug.F; return { x: f.pos.x, z: f.pos.z }; })()`);
   t.check("she herself is on nobody's list", await g(`${D}.offers(${me2.x}, ${me2.z}, 0.6).every(o => ${D}.peds().includes(o.p))`));
+  // 🥧 a pie she throws flies on the stranger's screen too, and lands on somebody there
+  await Hp.until(`${D}.ACT.length === 0`, "her street is whole again", 60000);
+  await g(`(ctx.houseitems.debug.clear(), ctx.houseitems.add("pie", null, false), ctx.ruckus.foodfights = false, true)`);
+  const near = async (dist, side) => { const q = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, p = D.offers(f.pos.x, f.pos.z, 400).map(o => o.p).find(p => !D.childNear(p.x, p.z)); p.holdT = 3; f.pos.x = p.x + Math.sin(p.h) * ${dist}; f.pos.z = p.z + Math.cos(p.h) * ${dist}; f.lulu.obj.rotation.y = p.h + Math.PI; D.R.nearT = 0; return { x: p.x, z: p.z }; })()`);
+    await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${q.x} + ${side}; f.pos.z = ${q.z} + 4; return true; })()`); };
+  await near(3.4, 2); await B.frames(20); await Hp.frames(20); await near(3.4, 2); await Hp.frames(3);
+  const p0 = await B.game(`({ seen: ${D}.S.seen | 0, tab: ${D}.S.tab | 0, coins: ctx.G.coins, bag: ctx.houseitems.bag.length })`);
+  await t.page.keyboard.down("KeyG"); await Hp.frames(30); await t.page.keyboard.up("KeyG");
+  t.check("the stranger sees the pie being thrown", !!await B.until(`(${D}.S.seen | 0) > ${p0.seen}`, "the throw", 40000));
+  t.check("…and there it lands: cream on somebody, or on the pavement", !!await B.until(`(${D}.played.slap | 0) + (${D}.played.splat | 0) > 0`, "splat", 20000), JSON.stringify(await B.game(`${D}.played`)));
+  await Hp.until(`${D}.ACT.length === 0 && ctx.foot.phase === "walk"`, "hers get up", 60000); await B.until(`${D}.ACT.length === 0`, "theirs get up", 60000);
+  // 🪟 what she breaks is broken there as well, THE SAME ONE (a stall in front of a window once broke here and the window there); the bill is hers alone
+  await g(`(ctx.houseitems.debug.clear(), ctx.houseitems.add("pan", null, false), true)`);
+  const w = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, o = D.things.filter(o => o.kind === "window" && o.st === "up" && !D.things.some(q => q !== o && Math.hypot(q.x - o.x, q.z - o.z) < 3)).sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z))[0]; window.__o = o; f.pos.x = o.x + o.n.x * 1.4; f.pos.z = o.z + o.n.z * 1.4; f.lulu.obj.rotation.y = o.h + Math.PI; return { id: o.id, x: f.pos.x, z: f.pos.z }; })()`);
+  await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${w.x} + 2; f.pos.z = ${w.z}; return true; })()`); await B.frames(40); await Hp.frames(40);
+  await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, o = window.__o; for (const p of D.peds()) if (Math.hypot(p.x - o.x, p.z - o.z) < 6) { p.x += 60; } f.pos.x = o.x + o.n.x * 1.4; f.pos.z = o.z + o.n.z * 1.4; f.lulu.obj.rotation.y = o.h + Math.PI; D.R.nearT = 0; return true; })()`);
+  await B.game(`(() => { const o = ${D}.things.find(o => o.id === ${JSON.stringify(w.id)}); window.__o = o; for (const p of ${D}.peds()) if (Math.hypot(p.x - o.x, p.z - o.z) < 6) p.x += 60; return o.st; })()`);
+  await Hp.frames(2); await t.page.keyboard.down("KeyG"); await Hp.frames(28); await t.page.keyboard.up("KeyG");
+  t.check("her window breaks", !!await Hp.until(`window.__o.st !== "up"`, "KSSSHHH", 20000), JSON.stringify(await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, o = window.__o, n = D.aim(); return { st: o.st, id: o.id, d: Math.hypot(f.pos.x - o.x, f.pos.z - o.z), hand: D.inHand(), phase: ctx.foot.phase, state: ctx.state, mode: D.R.mode, dukes: D.R.dukes, near: n && (n.thing ? n.o.id : n.type || "guest"), act: D.ACT.length, same: D.things.includes(o), up: D.things.find(q => q.id === o.id)?.st, tgt: D.R.tgt && (D.R.tgt.thing ? D.R.tgt.o.id : "person"), wall: ctx.ruckus.on }; })()`)));
+  t.check("…the same window, on the stranger's street too", !!await B.until(`window.__o.st !== "up"`, "there as well", 40000), JSON.stringify(await B.game(`[window.__o.id, window.__o.st, ${D}.S.seen]`)));
+  // …and a stall that stands in front of a window: both screens pick the stall
+  await Hp.until(`ctx.foot.phase === "walk" && ${D}.R.cool <= 0`, "she's free", 20000);
+  const s0 = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, up = D.things.filter(o => o.st === "up"), o = up.filter(o => o.kind !== "window" && up.some(q => q.kind === "window" && Math.hypot(q.x - o.x, q.z - o.z) < 2)).sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z))[0]; if (!o) return null; window.__o = o; f.pos.x = o.x + o.n.x * 1.4; f.pos.z = o.z + o.n.z * 1.4; f.lulu.obj.rotation.y = o.h + Math.PI; return { id: o.id, x: f.pos.x, z: f.pos.z }; })()`);
+  if (s0) {
+    await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${s0.x} + 2; f.pos.z = ${s0.z}; return true; })()`); await B.frames(40); await Hp.frames(40);
+    for (const P of [Hp, B]) await P.game(`(() => { const D = ${D}; window.__up = D.things.filter(o => o.st === "up").map(o => o.id); for (const p of D.peds()) if (Math.hypot(p.x - ${s0.x}, p.z - ${s0.z}) < 7) p.x += 60; return true; })()`);
+    const broke = `window.__up.filter(id => { const o = ${D}.things.find(o => o.id === id); return o && o.st !== "up"; })`;
+    await g(`(() => { ${D}.R.nearT = 0; return true; })()`); await Hp.frames(2); await t.page.keyboard.down("KeyG"); await Hp.frames(28); await t.page.keyboard.up("KeyG");
+    await Hp.until(`${broke}.length > 0`, "crash", 20000); await B.until(`${broke}.length > 0`, "crash there", 40000);
+    const [x, y] = [await g(broke), await B.game(broke)]; t.check("a stall before a window: the same thing breaks on both screens", x.join() === y.join() && x.length === 1, JSON.stringify([s0.id, x, y]));
+  }
+  await Hp.frames(30); const p1 = await B.game(`({ tab: ${D}.S.tab | 0, coins: ctx.G.coins })`);
+  t.check("the pie and the window cost the stranger nothing", p1.tab === p0.tab && p1.coins === p0.coins, JSON.stringify([p0, p1]));
 }

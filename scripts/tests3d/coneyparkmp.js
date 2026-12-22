@@ -62,7 +62,11 @@ function make(friends, second = false) {
     // the line goes dead, nobody says goodbye: no socket sends, closes or opens any more (a tunnel, a dead router). Page.setOffline
     // leaves an open socket to this machine alone, so it is done by hand.
     await B.L(`(() => { const W = window.WebSocket; window.__ws = [W, W.prototype.send, W.prototype.close]; W.prototype.send = W.prototype.close = function () { }; window.WebSocket = function () { throw new Error("no line"); }; return true; })()`);
-    t.check("A sees her seat empty soon after, and rides on", await A.until(`!${D}.K.taken(4000 + ${b.k * 8 + b.i}) && !!${S}.ride`, "her seat is empty", 40000)); await A.frames(3);
+    // (a silent friend is dropped after ~8 s of A's GAME; the train runs on the shared, REAL clock: on a machine at 3 frames a second A's
+    //  ride was over before those 8 s were. So: the seat empties, and A's ride either still goes or went its whole way)
+    await A.L(`(() => { const S = __lulu3d.ctx.coneypark.debug.coaster.S; window.__rt = 0; const f = () => { if (S.ride) window.__rt = Math.max(window.__rt, S.ride.rt || 0); requestAnimationFrame(f); }; f(); return true; })()`);
+    const empty = await A.until(`!${D}.K.taken(4000 + ${b.k * 8 + b.i})`, "her seat is empty", 40000), on = await A.game(`({ ride: !!${S}.ride, rt: +(window.__rt).toFixed(1) })`);
+    t.check(`A sees her seat empty soon after, and rides on (${JSON.stringify(on)})`, empty && (on.ride || on.rt > T.brake - 3)); await A.frames(3);
     t.check("…and no stranger pops up in it", await A.game(`(() => { const E = ${S}.extras, m = ctx.camera.matrix.clone(), v = ctx.camera.position.clone(), q = ctx.mp.sitSpot(4000 + ${b.k * 8 + b.i}); let near = 9; for (let i = 0; i < E.count; i++) { E.getMatrixAt(i, m); v.setFromMatrixPosition(m); ${S}.group.localToWorld(v); near = Math.min(near, Math.hypot(v.x - q.x, v.y - q.y, v.z - q.z)); } return near > 0.6; })()`));
     const back = await B.until(`!${S}.ride && ctx.foot.phase === "walk"`, "B: the ride ends as it should", 90000), jump = await B.game(`window.__jump`);
     t.check(`her own ride kept its time without the line (${jump.over.toFixed(2)} s off at most) and let her out at the station`, back && jump.n > 20 && jump.over < 0.6, JSON.stringify(jump));
@@ -74,7 +78,11 @@ function make(friends, second = false) {
   const rest = async (t, A, B, { drawn, both, name, guests }) => {
     for (const P of [A, B]) await P.L(`__lulu3d.ctx.coney.go({ x: ${P === A ? 55 : 57}, z: 77, h: Math.PI })`); await A.frames(20); await B.frames(20);
     t.check("their clocks for the wheel agree", await (async () => { for (let i = 0; i < 60; i++) { const q = await Promise.all([A, B].map(P => P.game(`${D}.K.clockInfo.off.wheel`))); if (q.every(x => Math.abs(x) < 0.05)) return true; await A.frames(20); } return false; })());
-    await Promise.all([A, B].map(P => P.game(`(${D}.sit(), true)`)));
+    // (they get in TOGETHER: both at the gate, both the moment the wheel has just stopped. Each walking up on their own, a page at 3
+    //  frames a second got there after the wheel had moved on, and sat in the next car: 6 m apart, as it should be then)
+    const go = 2 + Math.max(...await Promise.all([A, B].map(P => P.L(`import("./js/features/coneypark/wheel.js").then(W => { const D = __lulu3d.ctx.coneypark.debug, g = W.debug.S.group, v = __lulu3d.ctx.foot.person.obj.position.clone().set(0, 0, 2 + 1.7).applyMatrix4(g.matrixWorld), F = __lulu3d.ctx.foot.debug.F;
+      window.__gate = () => { F.pos.set(v.x, 0.05, v.z); F.vel.set(0, 0, 0); __lulu3d.ctx.foot.person.obj.position.set(v.x, 0.7, v.z); }; window.__gate(); window.__wstep = W.STEP; return Math.floor(D.K.now("wheel") / W.STEP); })`))));
+    await Promise.all([A, B].map(P => P.L(`(() => { const D = __lulu3d.ctx.coneypark.debug; const f = () => { const n = D.K.now("wheel"); if (n < ${go} * window.__wstep) return requestAnimationFrame(f); window.__gate(); D.sit(); }; f(); return true; })()`)));
     if (!await both(`${WS}.ride && ${WS}.ride.phase === "ride" && ${WS}.ride.t > 4`, "in a car of the wheel", 120000)) return;
     const ids = await Promise.all([A, B].map(P => P.game(`${WS}.ride.id`))); const dd = await drawn(A) ?? 99;
     t.check(`one car, across from each other (${ids}: ${dd.toFixed(2)} m)`, ids[0] >> 2 === ids[1] >> 2 && ids[0] !== ids[1] && dd > 0.6 && dd < 2, JSON.stringify(ids));
@@ -98,7 +106,7 @@ function make(friends, second = false) {
     t.check("the other one is gone; she plays on and gets her tickets", await A.until(`!${H}.game`, "the race ends", 120000) && await A.game(`ctx.arcade.tickets`) > k0 && await A.until(`!${H}.with.length`, "the lane is free", 30000));
   };
   return {
-    name, fast: false, viewport: { width: 844, height: 390 }, query: Q, save3d: S3,
+    name, fast: "real", viewport: { width: 844, height: 390 }, query: Q, save3d: S3,
     save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
     async run(t) {
       relay = await startRelay(PORT); setWallCap(8 * 60000); const guests = [];

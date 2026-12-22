@@ -39,7 +39,15 @@ function base() {
     return String(MP_URL || "").replace(/^ws/, "http");
 }
 const who = () => (ctx.player && ctx.player.id && ctx.player.secret ? { pid: ctx.player.id(), sec: ctx.player.secret() } : null);
+/** (Two asks in a row are normal here — "may I?", then the arrest itself — and the relay takes one write per 0.6 s from a player (and one per
+ *  0.2 s from a house: she and her sister on one Wi-Fi). On a quick line the second was refused every time and ✋ ARREST did nothing: wait
+ *  and say it again, as civic.js does.) */
 async function relay(path, body) {
+    let r = await relayOnce(path, body);
+    for (let k = 0; k < 3 && r && r.why === "rate"; k++) { await new Promise(ok => setTimeout(ok, 700 + Math.random() * 300)); r = await relayOnce(path, body); }
+    return r;
+}
+async function relayOnce(path, body) {
     if (PV.force.relay) return PV.force.relay(path, body);
     const b = base(), w = who();
     if (!b || !w) return { off: 1 };

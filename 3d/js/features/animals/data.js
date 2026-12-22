@@ -113,7 +113,7 @@ export const CHEWED = {
     lobby: ["That was a magazine from 1994. An antique."], pets: ["That's… hay. That's allowed."], shop: ["My receipts! I need those for the accountant!", "That was the sale sign. So: no sale."],
     mine: ["Lulu… Lulu… I had your ticket right HERE. What ticket."],
 };
-export const ANIMAL_WORD = { goat: "goat", dog: "dog", cat: "cat", parrot: "bird", rabbit: "rabbit" };
+export const ANIMAL_WORD = { goat: "goat", goose: "goose", dog: "dog", cat: "cat", parrot: "bird", rabbit: "rabbit" };
 /** What the animal answers in a bubble. */
 export const VOICE_LINE = { goat: ["Meh-eh.", "Meh.", "Maaa."], dog: ["Woof.", "Wuf?"], cat: ["Mrow.", "…"], parrot: ["Nu? NU?", "It's a bargain!"], rabbit: ["…"] };
 

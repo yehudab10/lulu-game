@@ -12,7 +12,7 @@ const VP = { width: 390, height: 844 };
 
 module.exports = {
   name: "abroadmp",
-  fast: false,
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: VP,
   query: Q,
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },

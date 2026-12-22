@@ -5,7 +5,7 @@
 const Q = "&enable=world,town,life,atmos,storefronts,phone,places,foot,pins,homes,seasons,interiors,decor,moves,pets";
 module.exports = {
   name: "petspics",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: Q,
@@ -66,7 +66,11 @@ module.exports = {
       t.check("standing on her street: the dog sits at her SIDE (a good step out, not behind her legs)", await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing; const side = Math.abs((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)); return c.animal.clip === "sit" && side > 0.7; })()`));
       await shots("foot-sit");
       await t.stick(0, -1); await t.frames(75);
-      t.check("walking: it trots beside her, a step to the side", await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing; return Math.abs((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)) > 0.7 && c.v > 0.5; })()`));
+      // (over two seconds, not in one frame: a GOOFY dog stops for a sniff now and then and trots after her again)
+      const trot = [];
+      for (let k = 0; k < 12; k++) { trot.push(await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing; return [+Math.abs((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)).toFixed(2), +c.v.toFixed(1)]; })()`)); await t.frames(5); }
+      const beside = trot.filter(([side, v]) => side > 0.7 && v > 0.5).length;
+      t.check(`walking: it trots beside her, a step to the side (${beside} of ${trot.length} looks)`, beside >= 8, JSON.stringify(trot));
       // (each picture from the same stretch of pavement: she kept walking between the two, as far as the machine was slow —
       //  on GitHub into the next house's front, the camera squeezed up against her)
       await shots("foot-walk", undefined, "the dog", 75, async () => { await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(30); await t.stick(0, -1); });

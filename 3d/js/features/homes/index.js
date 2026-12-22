@@ -37,7 +37,7 @@ import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
 import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdStare, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders, crowdMark } from "./crowd.js";
-import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot, addInside } from "./house.js";
+import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, charm, debugSpot, addInside } from "./house.js";
 import { whoOf } from "./who.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
@@ -686,6 +686,8 @@ ctx.homes = {
     knock(i) { const h = typeof i === "string" ? HS.byId.get(i) : HS.homes[i]; if (!h || !lived(h)) return false; const sc = doorstep(h); if (!sc) return false; knock(h, sc).catch(e => console.error(e)); return true; },
     /** 🔔 The doorbell rang (a friend covering for her — features/partners): everyone inside comes to the door for `sec`. → n */
     distract(sec = 12, line) { return VISIT.cur ? distract(currentRoom(), sec, line) : 0; },
+    /** 🐈 (features/animals) her cat walks in front of whoever is about to spot her → who looked | null. */
+    charm(sec, line) { return VISIT.cur ? charm(currentRoom(), sec, line) : null; },
     /** Today's homes jobs ledger: { d, n: {type: count}, coins (of DAY_CAP), done } · the job tables · the delivery she's carrying. */
     jobs: () => Object.assign({ cap: DAY_CAP, unit: DAY_UNIT, table: JOBS }, JSON.parse(JSON.stringify(ledger()))),
     get delivery() { const d = delivery(); return d ? Object.assign({}, d) : null; },

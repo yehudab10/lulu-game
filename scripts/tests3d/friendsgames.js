@@ -19,7 +19,7 @@ const Q = url => `&enable=party,openworld,foot,town,phone,friends,places,law,str
 
 module.exports = {
   name: "friendsgames",
-  fast: false,     // (two pages on the relay keep a REAL performance.now — like friends / friendsworld)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: Q(URL),
   save2d: { totalCoins: 200, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },

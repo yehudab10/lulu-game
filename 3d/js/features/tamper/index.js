@@ -433,7 +433,7 @@ function decoyTick(f, X, dt) {
     X.lookers = Math.max(X.lookers || 0, n);
 }
 
-// ── 📞 the noise complaint (📱 💬 Messages › 🚓 Precinct: a row on a menu, never a pop-up) ──
+// ── 📞 the noise complaint (📱 📞 Contacts › 🚓 Precinct: a row on a menu, never a pop-up) ──
 function nextStreet() {
     const P = toLocal(herPos().x, herPos().z, _l);
     const mine = blockName(P.x, P.z);

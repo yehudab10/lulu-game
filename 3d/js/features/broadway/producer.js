@@ -25,7 +25,7 @@ export const running = () => { const p = S.prod; return p && !p.over && M.days(p
 export const box = () => { const p = S.prod; if (!p) return 0; return Math.max(0, M.taken(p.total, p.over ? p.over - 1 : M.days(p.at, Date.now())) - p.got); };
 /** What the marquee says between the others. */
 export const bulbs = () => { const p = running(); return p ? { a: row(p.id).title.toUpperCase(), b: p.stars >= 3 ? `LULU PRESENTS · "${row(p.id).quote}"` : "LULU PRESENTS · SEATS AVAILABLE" } : null; };
-export function mount(p) { const P = row(p.id); put("hers", { id: "hers", title: P.title, bulbs: P.title.toUpperCase(), sub: "LULU PRESENTS", dry: true, len: 0, make: () => hers(P, M.SETS[p.set].k) }); SHOWS.hers.len = score("hers").len; return P; }
+export function mount(p) { const P = row(p.id); put("hers", { id: "hers", title: P.title, bulbs: P.title.toUpperCase(), sub: "LULU PRESENTS", dry: true, len: 0, make: () => hers(P, M.SETS[p.set].k, ["Lulu", "Fraydel Fink", "Hershel"][p.lead | 0]) }); SHOWS.hers.len = score("hers").len; return P; }
 export function part(P) { const wrong = [...P.a, ...P.z].filter(r => r[0] === "star" && r[3]); return { who: "star", name: "the lead", wear: ["boa", "flower"], every: 2, say: `Your show, your lead, your problem. ${P.title}. Break something. Not the door, the door's rented.`, segs: S_ => [[1.5, S_.len - 13.2]], lines: wrong.map((r, i) => [{ test: s => s === r[1] }, r[3], i ? "c" : "b", i ? "That's not what she says at home." : "She means something else. She wrote it. She should know."]) }; }
 
 /** Rows at Bluma's (onstage.js › bluma asks). */

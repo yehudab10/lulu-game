@@ -113,6 +113,7 @@ export function planLoops(plan, seed, town = "", extra = null) {
         }
         if (L.stops.length) { L.stops.sort((a, b) => a.u - b.u); L.dwell = STOP_DWELL; } else delete L.stops;
     }
+    loops.tuned = tuneLoops(loops, planFlow(plan, seed, town));      // (…and none ever turns through a car of the through traffic)
     return loops;
 }
 
@@ -192,12 +193,37 @@ function poseAt(L, phase, v, key, Tms, out) {
 /** 🚌 OFFLINE ONLY (the solo city bus — nobody else's screen to agree with): something in its lane just ahead — a town
  *  driver waiting at a stop sign, Lulu (in her car or on foot), a parked car shoved into the lane — and it waits instead of
  *  driving through it: its clock holds (TT.holdMs), which the stops' boards, the doors and the ride read the same way. */
+/** 🚌 Offline: every wait puts the bus off the moment tuneLoops found for it, so before it turns through the through traffic's lane it looks
+ *  where those cars will be (once it's IN the lane they look out for it: flowBlocked). */
+const _bm = {}, _bf = {};
+function busMeets(c, T) {
+    if (!TT.fcars.size) return false;
+    const D = c.data, L = D.loop, t0 = T / 1000, now = loopPoint(L, loopAt(L, D.phase, D.v, t0, _lb).u, {}), near = [];
+    for (const F of TT.flow) { const d = flowDist(F, now); if (d < 3.2) return false; if (d < 26) for (const k of F.cars) if (TT.fcars.has(k.key)) near.push([F, flowClock(k) / 1000 + k.phase, k.held]); }
+    for (let t = 0.15; t < 4 && near.length; t += 0.15) {
+        loopPoint(L, loopAt(L, D.phase, D.v, t0 + t, _lb).u, _bm);
+        const fx = Math.sin(_bm.h) * 3.4, fz = Math.cos(_bm.h) * 3.4;
+        for (const [F, tau, held] of near) {
+            flowLocal(F, tau + (held ? 0 : t), _bf);
+            for (const k of [-1, 0, 1]) if (Math.hypot(_bm.x + fx * k - _bf.x, _bm.z + fz * k - _bf.z) < 2.9) return true;
+        }
+    }
+    return false;
+}
 function blockedAhead(c, T) {
+    if (busMeets(c, T)) return true;
     // (along the loop itself — round its corners too: points 3, 6 and 9 m on from where it is now)
     const D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, _lb).u, pts = [];
     for (const k of [3, 6, 9]) pts.push(worldPose(loopPoint(L, u + k, {})));
     const near = (x, z, r) => pts.some(p => Math.hypot(p.x - x, p.z - z) < r);
     for (const o of ctx.traffic.cars) if (o !== c && !(o.data && o.data.loop) && near(o.x, o.z, 2.2)) return true;
+    // (a driver on its way round the corner into the bus's lane: let it in)
+    for (const o of ctx.traffic.cars) {
+        const q = o.data && o.data.town;
+        if (!q || q.mode !== "turn" || o.speed < 1) continue;
+        const e = q.turn.pts[q.turn.pts.length - 1], w = worldPose({ x: e.x, z: e.z, h: 0 });
+        for (const k of [6, 9, 12]) { const p = worldPose(loopPoint(L, u + k, {})); if (Math.hypot(p.x - w.x, p.z - w.z) < 3) return true; }
+    }
     const onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
     if (P && near(P.x, P.z, onFoot ? 1.5 : 2.2)) return true;
     for (const h of HZ.list) if (near(h.x, h.z, 1.5 + h.r)) return true;
@@ -207,7 +233,7 @@ function blockedAhead(c, T) {
 }
 const _lb = {};
 /** (tests) why the solo bus would / wouldn't hold now: its loop points ahead + what's near them */
-export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
+export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), why: busMeets(c, T) ? "a gap in the through traffic" : blockedAhead(c, T) ? "something in its lane" : "", u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
     const D = c.data, L = D.loop;
     // (offline: once a frame, if any solo car is blocked at the pose it was last drawn at, the clock holds for ALL the real
@@ -217,7 +243,8 @@ function ai(dt, c) {
         const raw = TT.rawClock();
         if (TT.lastRaw != null && raw > TT.lastRaw) {
             const Tprev = TT.lastRaw - TT.holdMs;
-            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; break; }
+            TT.holding = false;
+            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; TT.holding = true; break; }
         }
         TT.lastRaw = raw;
     }
@@ -225,7 +252,7 @@ function ai(dt, c) {
     const T = TT.solo ? now : lagClock(c, now, D.v, L, (ms, o) => worldPose(poseAt(L, D.phase, D.v, D.key, ms, o)));
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
     swing(D, _p);
-    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo || D.rate == null ? 1 : D.rate);
+    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo ? (TT.holding ? 0 : 1) : D.rate == null ? 1 : D.rate);      // (holding = standing: a driver at the next line waited for the bus that waited for it)
     D.at = T;
 }
 // ── holding back behind a player (online / in a party) ──
@@ -419,6 +446,7 @@ export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.dat
 // the online world they stand in the same places. Which ones are out is decided once a lap — half-way round the far
 // U-turn — from the hour then (share()), so a car never appears or vanishes along the street. Offline (nobody to agree
 // with) each car keeps its own hold: something in its lane just ahead (her, a town driver, the car in front) and it waits.
+const SLOT = 5.9, JITTER = 0.05;      // (s between two of its cars at the busiest · how unevenly, as a share of it)
 const FLOW_HOLD = [4, 8, 12];      // (m ahead along its path it looks for something in its lane)
 function planFlow(plan, seed, town) {
     const out = [];
@@ -430,13 +458,16 @@ function planFlow(plan, seed, town) {
         const d = Math.min(st.lanes * 3.5 - 1.75, 5.25);      // (the outer lane's middle)
         // (a double-parked hazard van in that lane: no corridor on that street)
         if ((plan.def.hazards || []).some(hz => hz.street === st.name && Math.abs(Math.abs(hz.d) - d) < 2)) return;
-        const T1 = len / FV.line, Ta = Math.PI * d / FV.turn, P = 2 * T1 + 2 * Ta;
-        const peak = Math.max(...prof), n = Math.max(1, Math.ceil(peak * len / 100));
+        const Ta = Math.PI * d / FV.turn, peak = Math.max(...prof);
+        // (its cars come by in SLOTS of SLOT or 2 × SLOT s, its speed trimmed a few % so a whole number of them goes round:
+        //  what lets every block loop turn through this lane between two of them, for ever — tuneLoops)
+        const P0 = 2 * len / FV.line + 2 * Ta, slot = P0 / Math.max(1, Math.ceil(peak * len / 100)) > SLOT * 1.5 ? 2 * SLOT : SLOT;
+        const n = Math.max(1, Math.round(P0 / slot)), P = n * slot, T1 = P / 2 - Ta, v = len / T1;
         // (a seeded order: which cars come out first as the hour fills up — stratified, so exactly `share` of n are out)
         const order = [...Array(n).keys()].sort((x, y) => h01(seed + 41 + si, x) - h01(seed + 41 + si, y));
         const cars = [];
-        for (let k = 0; k < n; k++) cars.push({ key: `tf:${town}:${si}:${k}`, k, rank: order.indexOf(k), phase: ((k + 0.5 + (h01(seed + 43 + si, k) - 0.5) * 0.5) / n) * P, hold: 0, lap: null, on: false, data: null });
-        out.push({ st, si, prof, a0, a1, d, T1, Ta, P, n, len, cars });
+        for (let k = 0; k < n; k++) cars.push({ key: `tf:${town}:${si}:${k}`, k, rank: order.indexOf(k), phase: (k + 0.5 + (h01(seed + 43 + si, k) - 0.5) * 2 * JITTER) * slot, hold: 0, lap: null, on: false, data: null });
+        out.push({ st, si, prof, a0, a1, d, T1, Ta, P, n, len, slot, v, cars });
     });
     return out;
 }
@@ -445,14 +476,76 @@ function flowLocal(F, tau, o) {
     const { st, a0, a1, d, T1, Ta, P } = F;
     tau = (((tau + T1 + Ta * 0.5) % P) + P) % P;
     let along, lat;
-    if (tau < T1) { along = a0 + FV.line * tau; lat = d; }
+    if (tau < T1) { along = a0 + F.v * tau; lat = d; }
     else if (tau < T1 + Ta) { const th = (tau - T1) / Ta * Math.PI; along = a1 + d * Math.sin(th); lat = d * Math.cos(th); }
-    else if (tau < 2 * T1 + Ta) { along = a1 - FV.line * (tau - T1 - Ta); lat = -d; }
+    else if (tau < 2 * T1 + Ta) { along = a1 - F.v * (tau - T1 - Ta); lat = -d; }
     else { const th = (tau - 2 * T1 - Ta) / Ta * Math.PI; along = a0 - d * Math.sin(th); lat = -d * Math.cos(th); }
     if (st.axis === "ns") { o.x = st.c - lat; o.z = along; }
     else if (st.axis === "ew") { o.x = along; o.z = st.c + lat; }
     else { o.x = st.px + st.ux * along + st.rx * lat; o.z = st.pz + st.uz * along + st.rz * lat; }
     return o;
+}
+/**
+ * 🚦 THE BLOCK LOOPS AND THE THROUGH TRAFFIC NEVER MEET (ci/reds2): a loop turns out of an avenue's inner lane THROUGH the
+ * corridor's outer one, and with two clocks that had nothing to do with each other a van drove through a van about once a
+ * minute somewhere in Midwood — on every screen of the world. Both are periodic, so they can be fitted once and for all:
+ * each loop beside a corridor goes round in a whole number of (double) slots — its speed trimmed a few % — so a loop car
+ * reaches each turn at the same moment between the same two slots every time round, and it is started at a moment where
+ * every one of them is clear. Pure (plan + seed), so every screen fits the same way. → [{ block, v, clear (m) }] (tests)
+ */
+const CLEAR = { town_van: 3.6, town_carsvc: 3.6, town_sweeper: 4, town_bus: 5.6, town_citybus: 5.6 };
+export function tuneLoops(loops, flows) {
+    const rep = [];
+    for (const L of loops) {
+        if (!L.cars.length) continue;
+        const beside = flows.filter(F => { const p = {}; for (let u = 0; u < L.len; u += 4) { loopPoint(L, u, p); if (flowDist(F, p) < 6) return true; } return false; });
+        if (!beside.length) continue;
+        const step = Math.max(...beside.map(F => F.slot)), stand = L.stops && L.dwell ? L.dwell * L.stops.length : 0;
+        const v0 = L.cars[0].v, m = Math.max(1, Math.round((L.len / v0 + stand) / step)), period = m * step, v = L.len / (period - stand);
+        if (!(v > v0 * 0.75 && v < v0 * 1.35)) continue;      // (a tiny block: leave it alone)
+        const taken = [], q = {}, o = {}, N = Math.round(period / 0.1);
+        for (const c of L.cars) {
+            c.v = v;
+            const t0 = c.phase / L.len * period;             // (where it was started, as a time round the loop)
+            let best = null;
+            // (the nearest start to its own that is clear — and as far from the loop's other cars as it was)
+            for (let k = 0; k <= Math.ceil(period / 0.4) && !(best && best.clear >= CLEAR[c.kind]); k++) {
+                const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2, ts = (((t0 + off) % period) + period) % period;
+                if (taken.some(x => { const d = Math.abs(x - ts); return Math.min(d, period - d) < Math.min(period / (L.cars.length + 1), 7 + (L.stops ? STOP_DWELL : 0)); })) continue;
+                const ph = ts * v;
+                let near = 1e9;
+                for (let i = 0; i < N && near > 1; i++) {
+                    const t = i * 0.1;
+                    loopPoint(L, loopAt(L, ph, v, t, o).u, q);
+                    for (const F of beside) { if (flowDist(F, q) > 7) continue; near = Math.min(near, slotDist(F, t, q)); }
+                }
+                if (!best || near > best.clear + 0.05) best = { clear: near, ph, ts };
+            }
+            if (!best) { taken.push(t0); continue; }
+            c.phase = best.ph; taken.push(best.ts);
+            rep.push({ block: L.block, key: c.key, v: +v.toFixed(2), clear: +best.clear.toFixed(2) });
+        }
+    }
+    return rep;
+}
+/** How far a local point is from a corridor's track (m, roughly: its two lanes + its two end boxes). */
+function flowDist(F, p) {
+    const { st, a0, a1, d } = F;
+    let along, lat;
+    if (st.axis === "ns") { along = p.z; lat = st.c - p.x; } else if (st.axis === "ew") { along = p.x; lat = p.z - st.c; }
+    else { const x = p.x - st.px, z = p.z - st.pz; along = x * st.ux + z * st.uz; lat = x * st.rx + z * st.rz; }
+    const past = along < a0 ? a0 - along : along > a1 ? along - a1 : 0;
+    return past > 0 ? Math.abs(Math.hypot(past, lat) - d) : Math.abs(Math.abs(lat) - d);
+}
+/** The nearest a car of corridor F — any slot, wherever in its jitter — comes to local point q at time t (s). */
+const _sd = {};
+function slotDist(F, t, q) {
+    let near = 1e9;
+    for (let k = 0; k < F.n; k++) for (const j of [-JITTER, JITTER]) {
+        flowLocal(F, t + (k + 0.5 + j) * F.slot, _sd);
+        near = Math.min(near, Math.hypot(_sd.x - q.x, _sd.z - q.z));
+    }
+    return near;
 }
 const _f0 = {}, _f1 = {};
 /** World pose {x, z, h} of corridor F at time tau (s). */
@@ -483,14 +576,37 @@ function flowClock(k) {
 function flowBlocked(F, k, ms) {
     const tau = ms / 1000 + k.phase, onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
     for (const m of FLOW_HOLD) {
-        const p = flowPose(F, tau + m / FV.line, _fb);
+        const p = flowPose(F, tau + m / F.v, _fb);
         if (P && Math.hypot(P.x - p.x, P.z - p.z) < (onFoot ? 1.6 : 2.3)) return true;
         for (const h of HZ.list) if (Math.hypot(h.x - p.x, h.z - p.z) < 1.5 + h.r) return true;
         for (const o of ctx.traffic.cars) if (o.data !== k.data && Math.abs(o.x - p.x) < 2.3 && Math.abs(o.z - p.z) < 2.3 && Math.hypot(o.x - p.x, o.z - p.z) < 2.2) return true;
     }
     return false;
 }
-const _fb = {}, _fp = {};
+const _fb = {}, _fp = {}, _fm = {};
+/**
+ * Would a car of the through traffic meet a town driver on its way through a crossing? The driver goes `lead` m to the start
+ * of `pts` (local; lead < 0 = it's already that far along them), from speed v0 up to vMax at `acc` m/s². The corridors' cars
+ * are where their clock will have them, so this is where they WILL be, not a guess (one held back stands where it is).
+ */
+export function flowMeets(pts, len, lead, v0, vMax, acc) {
+    if (!TT.fcars.size) return false;
+    let u = -lead, v = v0, x = pts[0].x, z = pts[0].z;
+    const cx = (pts[0].x + pts[pts.length - 1].x) / 2, cz = (pts[0].z + pts[pts.length - 1].z) / 2, near = [];
+    for (const F of TT.flow) if (flowDist(F, { x: cx, z: cz }) < len / 2 + 12) for (const k of F.cars) if (TT.fcars.has(k.key)) near.push([F, k, flowClock(k) / 1000 + k.phase]);
+    if (!near.length) return false;
+    for (let t = 0; t < 12 && u < len + 2; t += 0.15) {
+        if (u > 0) {
+            let r = u, i = 1;
+            for (; i < pts.length - 1; i++) { const sl = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); if (r <= sl) break; r -= sl; }
+            const a = pts[i - 1], b = pts[i], sl = Math.hypot(b.x - a.x, b.z - a.z) || 1, q = Math.min(1.5, r / sl);
+            x = a.x + (b.x - a.x) * q; z = a.z + (b.z - a.z) * q;
+        }
+        for (const [F, k, tau] of near) { flowLocal(F, tau + (k.held ? 0 : t), _fm); if (Math.hypot(_fm.x - x, _fm.z - z) < 3.6) return true; }
+        v = Math.min(vMax, v + acc * 0.15); u += v * 0.15;
+    }
+    return false;
+}
 function flowAi(dt, c) {
     const D = c.data, F = D.corr, k = D.fk;
     if (TT.flowSolo && dt > 0) {
@@ -500,15 +616,16 @@ function flowAi(dt, c) {
         //  leap past what it looked at: ≤ 0.4 s of road at once)
         const raw = TT.flowRaw ? TT.flowRaw() : Date.now(), was = k.raw != null && raw >= k.raw ? k.raw : raw, gone = raw - was;
         k.raw = raw;
-        if (flowBlocked(F, k, was - k.hold)) k.hold += gone;
+        k.held = flowBlocked(F, k, was - k.hold);
+        if (k.held) k.hold += gone;
         else if (gone > 400) k.hold += gone - 400;
     }
     const now = flowClock(k);
-    const ms = TT.flowSolo ? now : lagClock(c, now, FV.line, F, (at, o) => flowPose(F, at / 1000 + k.phase, o));
+    const ms = TT.flowSolo ? now : lagClock(c, now, F.v, F, (at, o) => flowPose(F, at / 1000 + k.phase, o));
     flowPose(F, ms / 1000 + k.phase, _fp);
     swing(D, _fp);
     const moved = Math.hypot(_fp.x - c.x, _fp.z - c.z);
-    c.speed = dt > 0 ? Math.min(FV.line, moved / dt) : FV.line;
+    c.speed = dt > 0 ? Math.min(F.v, moved / dt) : F.v;
     c.x = _fp.x; c.z = _fp.z; c.h = _fp.h;
     D.at = ms;
 }
