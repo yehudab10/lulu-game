@@ -5,9 +5,9 @@
 //        before the riders are put in: `clear` = the part of the aisle the scene needs · next(): into the next car
 //   d.focus = where the lens leans to while they talk (car.js › lens)
 import * as THREE from "three";
-import { ctx, emit, pick } from "../../core/ctx.js";
+import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { ACTS, RARITY, NEXTCAR } from "./acts-data.js";
+import { ACTS, RARITY, NEXTCAR, TOWNTALK } from "./acts-data.js";
 import { PROPS } from "./acts-props.js";
 import { S } from "./fare.js";
 import { h01 } from "./car.js";
@@ -17,6 +17,8 @@ import { MSAY } from "./moments-data.js";
 import * as SFX from "../town/sfx.js";
 
 if (!S.met) S.met = {};
+// (the ones she has met get talked about in town)
+on("boot", () => { try { if (ctx.react && ctx.react.addLine) for (const [id, line] of Object.entries(TOWNTALK)) ctx.react.addLine({ line, when: () => !!(S.met && S.met[id]) }); } catch (e) { console.error("[subway] town talk", e); } });
 /** tests: who's on (undefined = as seeded, null = nobody, or an id). */
 export const DBG = { act: undefined };
 const inHours = (a, h) => !a.hours || (a.hours[0] > a.hours[1] ? h >= a.hours[0] || h < a.hours[1] : h >= a.hours[0] && h < a.hours[1]);

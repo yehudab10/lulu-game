@@ -17,6 +17,7 @@ module.exports = {
     t.check("✋ Show the pigeon", /pigeon/i.test(await t.L(`(document.querySelector("#prompt") || document.body).textContent`)));
     await t.tap(0); if (!await q.answer(/Salute/)) return; await t.frames(30);
     t.check("she answered, and it's remembered; no coins in it", await g(`ctx.subway.debug.S3.met.pigeon === 1`) && await C() === c0);
+    t.check("the street talks about him", await g(`ctx.react.debug.LINES.filter(l => /pigeon with a badge/.test(l.line) && l.when()).length === 1 && !ctx.react.debug.LINES.some(l => /gold suit/.test(l.line) && l.when && l.when())`));
     // into the next car: other people, the same train
     await t.until(`!${R}.rt.data.stage.busy`, "the scene ends", 20000); await g(`(${A}.DBG.act = null, true)`); const k0 = await g(`ctx.subway.debug.RIDING.now.key`);
     await g(`(window.__rt = ctx.subway.debug.RIDING.rt, window.__rt.data.stage.stand(), window.__rt.hots.find(h => h.id === "next-1").action(), true)`);

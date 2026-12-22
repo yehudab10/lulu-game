@@ -88,4 +88,10 @@ export const ACTS = [
         hi: ["Oh! You're ALSO Lulu?", "We thought you were at home. She said you were at home.", "Every night, the last train. It's just… us."], label: "Ask Lulu", ask: "There's only one rule on this train: nobody mentions the bow. So! How was your day? How was OUR day?",
         opts: [["Which one of us is me?", "Wait. Which one of us is me?", ["That's what the one by the door asked. In March.", "It's you, silly. You're the one who has to get off."], "fun"], ["Say it all together", "One, two, three…", ["WATCH WHERE YOU'RE DRIVING, YOU BIG BAGEL!", "…I love when we do that."], "clap"], ["Compliment the bow", "I like your bow.", ["…She said it.", "She SAID it! Everybody! She likes the BOW!"], "dance"]], aside: ["You were great today. We were great today."], again: "She's back! We saved you a you." },
 ];
+/** What the street says about the ones she has met (features/react's street lines): the train isn't the only place they go. */
+export const TOWNTALK = {
+    pigeon: "A pigeon with a badge just wrote down my licence plate. It said you'd vouch for me.", cholent: "A woman on the Q said somebody told her PEPPER. She's telling everybody.", shprintzy: "You're not Shprintzy? There's a lady by the station showing people a picture of you.",
+    seltzer: "There was a knight in the dry cleaner's. In seltzer cans. He asked if you'd seen a dragon.", showtime: "My zaidy danced on the Q with some girl. All elbows, he says. He's eighty-four and he wants a pole at home.", owner: "A man in a gold suit held the door for me. He said it was HIS door.",
+    detective: "Somebody solved the Sandwich Case. It was in the paper. Page nine, by the pickles.", bees: "Two bees came into the shop. Very polite. I think they were both called Shira.",
+};
 export const NEXTCAR = { label: "Into the next car", card: ["The next car", "Hold on to something"], say: ["New car. New people. Same smell.", "Excuse me, sorry, excuse me. Hi. New car."] };
