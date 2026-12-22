@@ -253,7 +253,7 @@ function boxBusy(node, self) {
     const nw = toWorld(node.x, node.z, _nw), nx = nw.x, nz = nw.z;
     const r = node.r || 8, mine = self.data && self.data.town, side = !!mine && !PL.STREETS[mine.street].priority;
     for (const o of ctx.traffic.cars) {
-        if (o === self || o.hit) continue;
+        if (o === self || o.hit || o.data && o.data.flowCar && o.speed > 2) continue;      // (the through traffic: clearToGo looked at where it WILL be; one is always somewhere in the box at rush hour)
         const T = o.data && o.data.town;
         if (T && T.mode === "turn" && T.turn.node === node) return true;
         if (!T && Math.hypot(o.x - nx, o.z - nz) < r) return true;
@@ -387,12 +387,22 @@ const turnV = (T, node, m) => Math.min(T.cruise, isCircle(node) ? 6.5 : m.street
 /** May this driver, `dist` m from its line, go through the crossing now? Not while a car of the through traffic would meet
  *  it on the way (features/openworld › flowMeets: where those really will be), nor into a queue standing where it comes out. */
 function clearToGo(c, T, st, node, lineAt, dist) {
+    // (one at a time through a crossing, the priority road's drivers too: two turning at once stood nose to nose in the box for good)
+    for (const o of ctx.traffic.cars) { const q = o !== c && !o.hit && o.data && o.data.town; if (q && q.mode === "turn" && q.turn.node === node) return false; }
     const m = moveAt(c, T, node);
-    if (!m) return true;
+    if (!m) {       // (turning round where the street ends: not into whoever is standing in the lane back)
+        const b = streetPoint(st, c.s - st.base, laneD(-T.dir), {}), q = toWorld(b.x, b.z, _nw);
+        return !ctx.traffic.cars.some(o => o !== c && !o.hit && Math.hypot(o.x - q.x, o.z - q.z) < 7);
+    }
     const P = turnPath(T, st, node, m, streetPoint(st, lineAt, laneD(T.dir), {})), e = P.pts[P.pts.length - 1];
     if (flowMeets(P.pts, P.len, Math.max(0, dist), c.speed, turnV(T, node, m), 3)) return false;
-    const w = toWorld(e.x, e.z, _nw);
-    for (const o of ctx.traffic.cars) if (o !== c && o.speed < 1 && Math.hypot(o.x - w.x, o.z - w.z) < (c.spec && c.spec.len > 8 ? 9 : 6)) return false;
+    // (its OWN lane there: the cars waiting in the other one, 3.5 m over, once had three sides of Kings Hwy waiting for each other for good)
+    const w = toWorld(e.x, e.z, _nw), h = wH(headingOf(PL.STREETS[m.street], m.dir)), fx = Math.sin(h), fz = Math.cos(h), room = c.spec && c.spec.len > 8 ? 9 : 6;
+    for (const o of ctx.traffic.cars) {
+        if (o === c || o.speed >= 1) continue;
+        const dx = o.x - w.x, dz = o.z - w.z;
+        if (Math.abs(dx * fx + dz * fz) < room && Math.abs(-dx * fz + dz * fx) < 2.1) return false;
+    }
     return true;
 }
 /** +1 / −1: which way round the circle keeps the island on the driver's left, from point a. */
@@ -444,13 +454,27 @@ function turning(dt, c, T) {
     let dh = hw - c.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
     c.h += dh * Math.min(1, dt * 8);
 }
+/** What stands in a turning driver's way: another car ON the way it's going (the rest of its curve + a car's length down the
+ *  street it comes out on), not whoever is in front of its nose for a moment — that was the car waiting at the next line, for the
+ *  box to be free: the two of them waited for each other, and the avenue filled up behind them (ci/reds2). Her: a cone, as ever. */
+const _gt = {};
 function gapTurn(c) {
-    let g = 1e9;
-    const fx = Math.sin(c.h), fz = Math.cos(c.h);
+    const tr = c.data.town.turn, near = [];
     for (const o of ctx.traffic.cars) {
         if (o === c || o.hit || o.data && o.data.flowCar && o.speed > 2) continue;      // (the through traffic: it chose its moment)
-        const dx = o.x - c.x, dz = o.z - c.z, f = dx * fx + dz * fz;
-        if (f > 0 && f < 12 && Math.abs(-dx * fz + dz * fx) < 2.4) g = Math.min(g, f);
+        if (Math.abs(o.x - c.x) < 14 && Math.abs(o.z - c.z) < 14) near.push(o);
+    }
+    let g = 1e9;
+    const fx = Math.sin(c.h), fz = Math.cos(c.h), P = tr.pts, last = P.length - 1;
+    if (near.length) for (let f = 1.5; f < 12 && g > 1e8; f += 1.5) {
+        let r = tr.u + f, i = 1;
+        for (; i < last; i++) { const sl = Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (r <= sl) break; r -= sl; }
+        const p0 = P[i - 1], p1 = P[i], q = r / (Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1);      // (past the end: straight on)
+        toWorld(p0.x + (p1.x - p0.x) * q, p0.z + (p1.z - p0.z) * q, _gt);
+        for (const o of near) {
+            if ((o.x - c.x) * fx + (o.z - c.z) * fz < 0) continue;                      // (behind it)
+            if (Math.hypot(o.x - _gt.x, o.z - _gt.z) < 2.3) { g = f; break; }
+        }
     }
     const car = ctx.car, dx = car.pos.x - c.x, dz = car.pos.z - c.z, f = dx * fx + dz * fz;
     if (!(ctx.foot && ctx.foot.active) && f > 0 && f < 12 && Math.abs(-dx * fz + dz * fx) < 2.4) g = Math.min(g, f);

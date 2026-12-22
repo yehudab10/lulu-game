@@ -25,9 +25,11 @@ module.exports = {
       return t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "${id}"`, `in ${id}`, 60000);
     };
 
+    // (TT_PART=flow: only the ten minutes a seed — a minute instead of four, for whoever tunes the drivers)
+    const FLOW = process.env.TT_PART === "flow", TOWNS = FLOW ? [] : ["midwood", "lakewood"];
     // ── 🚌 the bus waits behind her car ──
     if (!await into("midwood")) return;
-    if (t.check("Midwood offline: the city bus rides its loop", await t.until(`!!(__lulu3d.ctx.openworld && __lulu3d.ctx.openworld.soloBus && __lulu3d.ctx.openworld.soloBus()) && !!__lulu3d.ctx.useit.debug.bus.busNow()`, "the solo bus", 30000))) {
+    if (!FLOW && t.check("Midwood offline: the city bus rides its loop", await t.until(`!!(__lulu3d.ctx.openworld && __lulu3d.ctx.openworld.soloBus && __lulu3d.ctx.openworld.soloBus()) && !!__lulu3d.ctx.useit.debug.bus.busNow()`, "the solo bus", 30000))) {
       // wait until it's driving (not at a stop), then stop her car 7 m ahead of it, in its lane
       await t.until(`(() => { const b = __lulu3d.ctx.useit.debug.bus.busNow(); return !!b && b.stop < 0 && b.c.speed > 1; })()`, "the bus driving", 60000);
       // (7 m on along the bus's own loop — round a corner if it's turning)
@@ -73,7 +75,7 @@ module.exports = {
           if (a.hit || b.hit) continue; const dd = Math.hypot(a.x - b.x, a.z - b.z);
           if (dd < 2.0 && W.over.length < 20) { const l = c.town.plan.local(a.x, a.z, {}); W.over.push({ kind: a.kind, with: b.kind, dd: +dd.toFixed(2), at: [Math.round(l.x), Math.round(l.z)] }); } }
       }; tick(); return true; })`);
-    for (const id of ["midwood", "lakewood"]) {
+    for (const id of TOWNS) {
       if (!await into(id)) continue;
       await g(`(ctx.foot.start("droveOff"), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
@@ -92,7 +94,7 @@ module.exports = {
       t.check(`${id}: no car drives through another car or a parked car`, r.over.length === 0, JSON.stringify(r.over).slice(0, 400));
     }
     // ── the shared clock: an hour of it, both towns ──
-    for (const id of ["midwood", "lakewood"]) {
+    for (const id of TOWNS) {
       if (!await into(id)) continue;
       const r = await t.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx, TT = M.TT, ex = {}; for (const [k, n] of Object.entries(c.town.def.traffic)) if (k !== "cop") ex[k] = n;
         const was = TT.loops, bad = {}; let cars = 0; TT.loops = M.planLoops(c.town.plan, 0x51A7E, "${id}", ex); const T0 = Math.floor(Date.now() / 3600e3) * 3600e3;
@@ -105,19 +107,22 @@ module.exports = {
     if (await into("midwood")) {
       await g(`(ctx.foot.start("droveOff"), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
+      // (once she's WALKING: the getting-out scene puts her back beside her car, in the lane, and the drivers rightly wait for her)
+      if (!await t.until(`__lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "walking", 30000)) return;
       await g(`(() => { const p = ctx.town.plan.world(-205, -20, {}), F = ctx.foot.debug.F; F.pos.set(p.x, 0.05, p.z); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); return true; })()`);
-      await t.frames(3);
-      // (her own car, left in the lane where she got out, would hold up everybody behind it for the whole ten minutes)
-      await g(`(() => { for (const c of ctx.traffic.cars.filter(c => c.kind === "foot_wreck_lulu")) ctx.traffic.remove(c); return true; })()`);
-      for (const seed of [10, 20, 30]) {
-        const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js")]).then(([m, C, P]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0;
+      await t.frames(6);
+      const off = await g(`(() => { const l = ctx.town.plan.local(ctx.foot.pos.x, ctx.foot.pos.z, {}); return Math.hypot(l.x + 205, l.z + 20); })()`);
+      if (!t.check(`she stands on a kerb, off every lane (${off.toFixed(1)} m from the spot)`, off < 3)) return;
+      for (const seed of (process.env.TT_SEEDS || "10,20,30").split(",").map(Number)) {
+        const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js")]).then(([m, C, P]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0; const stood = {};
+          for (const o of c.traffic.cars.filter(o => /^foot_wreck_/.test(o.kind))) c.traffic.remove(o);
           const who = o => { const D = o.data || {}, l = c.town.plan.local(o.x, o.z, {}); return (D.flowCar ? "through " : D.loop ? "loop " : D.town ? "own " + D.town.mode + " " : "") + o.kind + " at " + Math.round(l.x) + "," + Math.round(l.z); };
           for (let i = 0; i < 18000; i++) { c.frames++; c.time += 1 / 30; c.traffic.update(1 / 30, c.car, c.car.s, c.car.d, 0, false, c.time); m.runHooks("update", 1 / 30, {}, false); const L = c.traffic.cars;
             for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b]; if (Math.abs(p.x - q.x) >= 2 || Math.abs(p.z - q.z) >= 2 || p.hit || q.hit) continue; const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 2 && bad.length < 8) bad.push([d.toFixed(2), who(p), who(q)]); }
-            if (i % 1800 === 1799) for (const o of L) { const w = last.get(o), D = o.data || {}; if (w && (D.town ? D.town.mode !== "park" : D.flowCar)) { of++; if (Math.hypot(w[0] - o.x, w[1] - o.z) > 5) moved++; } last.set(o, [o.x, o.z]); } }
-          return { bad, moved, of }; })`);
+            if (i % 1800 === 1799) for (const o of L) { const w = last.get(o), D = o.data || {}; if (w && (D.town ? D.town.mode !== "park" : D.flowCar)) { of++; if (Math.hypot(w[0] - o.x, w[1] - o.z) > 5) moved++; else { const k = who(o); stood[k] = (stood[k] || 0) + 1; } } last.set(o, [o.x, o.z]); } }
+          return { bad, moved, of, still: c.traffic.cars.filter(o => o.speed < 0.2 && !(o.data && (o.data.flowCar || o.data.town && o.data.town.mode !== 'park'))).map(o => who(o) + (o.data ? ' {' + Object.keys(o.data).join() + '}' : '')), her: [who({ kind: 'her car', x: c.car.pos.x, z: c.car.pos.z }), who({ kind: 'she', x: c.foot.pos.x, z: c.foot.pos.z }), c.foot.active], stood: Object.entries(stood).sort((a, b) => b[1] - a[1]).slice(0, 12) }; })`);
         t.check(`midwood: ten minutes of traffic (seed ${seed}) — nobody drives through anybody`, r.bad.length === 0, JSON.stringify(r.bad));
-        t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.85);
+        t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.85, JSON.stringify({ stood: r.stood, still: r.still, her: r.her }));
       }
     }
     await t.shot("towntraffic-end");

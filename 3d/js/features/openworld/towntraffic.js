@@ -193,12 +193,37 @@ function poseAt(L, phase, v, key, Tms, out) {
 /** 🚌 OFFLINE ONLY (the solo city bus — nobody else's screen to agree with): something in its lane just ahead — a town
  *  driver waiting at a stop sign, Lulu (in her car or on foot), a parked car shoved into the lane — and it waits instead of
  *  driving through it: its clock holds (TT.holdMs), which the stops' boards, the doors and the ride read the same way. */
+/** 🚌 Offline: every wait puts the bus off the moment tuneLoops found for it, so before it turns through the through traffic's lane it looks
+ *  where those cars will be (once it's IN the lane they look out for it: flowBlocked). */
+const _bm = {}, _bf = {};
+function busMeets(c, T) {
+    if (!TT.fcars.size) return false;
+    const D = c.data, L = D.loop, t0 = T / 1000, now = loopPoint(L, loopAt(L, D.phase, D.v, t0, _lb).u, {}), near = [];
+    for (const F of TT.flow) { const d = flowDist(F, now); if (d < 3.2) return false; if (d < 26) for (const k of F.cars) if (TT.fcars.has(k.key)) near.push([F, flowClock(k) / 1000 + k.phase, k.held]); }
+    for (let t = 0.15; t < 4 && near.length; t += 0.15) {
+        loopPoint(L, loopAt(L, D.phase, D.v, t0 + t, _lb).u, _bm);
+        const fx = Math.sin(_bm.h) * 3.4, fz = Math.cos(_bm.h) * 3.4;
+        for (const [F, tau, held] of near) {
+            flowLocal(F, tau + (held ? 0 : t), _bf);
+            for (const k of [-1, 0, 1]) if (Math.hypot(_bm.x + fx * k - _bf.x, _bm.z + fz * k - _bf.z) < 2.9) return true;
+        }
+    }
+    return false;
+}
 function blockedAhead(c, T) {
+    if (busMeets(c, T)) return true;
     // (along the loop itself — round its corners too: points 3, 6 and 9 m on from where it is now)
     const D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, _lb).u, pts = [];
     for (const k of [3, 6, 9]) pts.push(worldPose(loopPoint(L, u + k, {})));
     const near = (x, z, r) => pts.some(p => Math.hypot(p.x - x, p.z - z) < r);
     for (const o of ctx.traffic.cars) if (o !== c && !(o.data && o.data.loop) && near(o.x, o.z, 2.2)) return true;
+    // (a driver on its way round the corner into the bus's lane: let it in)
+    for (const o of ctx.traffic.cars) {
+        const q = o.data && o.data.town;
+        if (!q || q.mode !== "turn" || o.speed < 1) continue;
+        const e = q.turn.pts[q.turn.pts.length - 1], w = worldPose({ x: e.x, z: e.z, h: 0 });
+        for (const k of [6, 9, 12]) { const p = worldPose(loopPoint(L, u + k, {})); if (Math.hypot(p.x - w.x, p.z - w.z) < 3) return true; }
+    }
     const onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
     if (P && near(P.x, P.z, onFoot ? 1.5 : 2.2)) return true;
     for (const h of HZ.list) if (near(h.x, h.z, 1.5 + h.r)) return true;
@@ -218,7 +243,8 @@ function ai(dt, c) {
         const raw = TT.rawClock();
         if (TT.lastRaw != null && raw > TT.lastRaw) {
             const Tprev = TT.lastRaw - TT.holdMs;
-            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; break; }
+            TT.holding = false;
+            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; TT.holding = true; break; }
         }
         TT.lastRaw = raw;
     }
@@ -226,7 +252,7 @@ function ai(dt, c) {
     const T = TT.solo ? now : lagClock(c, now, D.v, L, (ms, o) => worldPose(poseAt(L, D.phase, D.v, D.key, ms, o)));
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
     swing(D, _p);
-    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo || D.rate == null ? 1 : D.rate);
+    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo ? (TT.holding ? 0 : 1) : D.rate == null ? 1 : D.rate);      // (holding = standing: a driver at the next line waited for the bus that waited for it)
     D.at = T;
 }
 // ── holding back behind a player (online / in a party) ──
