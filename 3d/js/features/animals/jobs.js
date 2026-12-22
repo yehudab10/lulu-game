@@ -4,7 +4,7 @@
 //   🐈 a cat walks in front of whoever is about to spot her in a house (homes › charm), and sees the mouse out of a shop.
 // (What a parrot repeats is parrot.js; the goose is goose.js.) Everything is an `errand` of pets/world.js: friends near her see it run. No coins.
 import { Vector3 } from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import * as A from "../../audio.js";
 import { W, worldApi } from "../pets/world.js";
@@ -20,6 +20,7 @@ import { LS } from "./loose.js";
 const V3 = new Vector3(), pickOf = a => a[Math.floor(Math.random() * a.length)];
 export const JB = { hunted: null, noseT: 4, noseGap: 0, pointed: new Set(), rt: null, charmT: 0, mouse: null, mouseAt: 0, mouseT: -1e9, t: 0, log: [], force: {} };
 const note = (ev, o = {}) => { JB.log.push(Object.assign({ ev }, o)); if (JB.log.length > 40) JB.log.shift(); };
+on("run:start", () => { JB.mouseT = -1e9; JB.hunted = null; });
 const skill = () => (LS.store.dog || (LS.store.dog = { n: 0, got: 0 }));
 export const dogOdds = n => Math.min(JOB.dog.best, JOB.dog.odds + JOB.dog.learn * n);
 const bark = c => { worldApi.voice("dog"); c.act("speak", 1.1); };
@@ -84,7 +85,13 @@ function point(c, at, to, lines, what) {
     let ph = "sniff", t = 0, said = false; c.v = 0; note("nose", { what }); emit("animals:job", { job: "nose", sp: "dog", what });
     return { kind: "point", step(dt, her, c) {
         t += dt; const An = c.animal; An.lookAt(null);
-        if (ph === "sniff") { c.v = 0; An.set("sniff"); if (t > 1.3) { ph = "go"; t = 0; bark(c); } return true; }
+        if (ph === "sniff") {
+            c.v = 0; An.set("sniff");
+            if (t > 1.3) {      // (a step to the side of the line from her to it: she has to SEE it sit there, not look at the back of her own head)
+                ph = "go"; t = 0; bark(c); if (what === "door") { const dx = to.x - her.x, dz = to.z - her.z, l = Math.hypot(dx, dz) || 1, sd = (c.x - her.x) * dz - (c.z - her.z) * dx > 0 ? 1.5 : -1.5; at = { x: at.x + dz / l * sd, z: at.z - dx / l * sd }; }
+            }
+            return true;
+        }
         if (c.busy) { c.busyT -= dt; if (c.busyT <= 0) c.busy = null; return true; }
         if (ph === "go") { const d = c.goto(at.x, at.z, 3.6, dt, 0.25); An.move(c.v); if (d < 0.4 || t > 8) { ph = "sit"; t = 0; } return true; }
         c.v = 0; c.face(to.x, to.z, dt, 6); An.set("sit"); An.wag(0.7);

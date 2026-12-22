@@ -30,6 +30,7 @@ on("law:arrest", () => hear("arrest"));
 on("law:bust", () => hear("chase"));
 on("perks:give", e => { if (e && e.id === "fed") hear("fed"); });
 on("pets:fed", e => { if (e && e.pet && e.pet.species === "parrot") PR.quiet = ctx.time || 0; });
+on("run:start", () => { PR.quiet = -1e9; PR.doors.clear(); });
 /** What it says in this room, if anything: { says, back, told() } | null. (The newest first: it's proud of it.) */
 export function repeat() {
     const M = mem(); if (!M.length || !withHer()) return null;

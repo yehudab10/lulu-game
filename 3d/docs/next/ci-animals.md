@@ -76,7 +76,8 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 | audit | ✅ above |
 | ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
 | ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
-| ③ pets' jobs + the goose guards · ④ the city needs the farm · ⑤ the city's own animals | to do |
+| ③ the pets' jobs + Mrs. Ganz guards | ✅ built 2026-12-22, tests `animalsjobs` `animalsherdmp`, pictures `APICS=hunt,goose,hood,point` |
+| ④ the city needs the farm · ⑤ the city's own animals + the pet show | to do |
 
 ## Decided
 - One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
@@ -90,9 +91,13 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - Zalmen, Yankel's nephew, runs the wagon, so Yankel isn't in two places.
 - A loose animal's position rides on the nearest player's own update. No relay change.
 
-## Hand-over (for whoever does ③)
-- **First: land it.** ① + ② are finished on `ci/animals` with main merged in; `scripts/land.sh` was refused by a permission check on 2026-12-22. Once it's
-  through: change the `ci/animals` row in AGENTS.md to LANDED. Nothing else is left for this landing.
+- ③ The dog no longer scares a pickpocket off 85 times in 100 before he tries (now 50): a dog that never has to catch anybody has no job. What he took comes back nearly always.
+- ③ No level, no list, no word about "training": the dog gets better by doing it, and that's how you find out.
+- ③ The parrot in court is a joke and a deed, not evidence: a verdict that hangs on a bird would be a second court system.
+- ③ Hamster, turtle and goldfish have no job: they never leave the house, so nobody would ever see them do it.
+- ③ Mrs. Ganz guards a machine at a price (15 % fewer customers): she doesn't know friend from foe. At a player's shop she only stands there: the buyers are real players.
+
+## Hand-over (from ① + ②, still true)
 - Tested on the merged head (17 files): all green except `animals` (a slip in the test, fixed, green since) and `towntraffic` (once red under load, then
   green 2 of 2 here and 2 of 2 on main; that test runs without this feature, so its traffic changes do nothing there). Before the merge: 47 close files.
 - Not run: the rest of the suite (the nightly run's), the two-player HERD (only the cow and the goat were tried with two players), HIGH graphics, Lakewood's

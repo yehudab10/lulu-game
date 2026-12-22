@@ -5787,6 +5787,15 @@ never a real company's mark, building shape or product.
 - **A car always stops** (`hazards.js › HZ.list`, rebuilt every frame): town/cars.js `otherWalkers`, openworld/towntraffic.js (`playersHere`,
   `blockedAhead`, `flowBlocked`) and roadevents' `blockers` read it; her own car through `hook("controls")`: speed held to √(2·20·room).
   Measured 25 … 80 m/s straight at the cow with gas + nitro: nearest 3.4 m, 0 damage. Anything new that walks on a road: push it on the list.
+- **Jobs** (③): `W.mind` is asked for her OWN pet too (`petMind`), so a job is an errand like the goat's: `runAt(at, { v, reach, clip, onHit, after })`
+  runs at something that moves; friends near her see it through `d.pe`. Thieves are reached through two services only: `ctx.underworld.thief`
+  { phase, x, z, runT, foil(how), tackle(how) } and `ctx.heist.snatcher` + `ctx.heist.animalStops(name)` / `gooseGuards()`. The mouse is kit species
+  `mouse`, on her own screen. Heard things: save `animals.heard` [{ k, d }] ≤ 3; `animals:told { what }`.
+- **A goose on guard** (`goose.js`): save `animals.post` { what, id, town, s: [lx, lz], a, b, h, y, day }: a place in a town is kept in its nearest
+  storefront's own frame, so it is the same place on every lap and screen. Others see it by ONE room note { gs } renewed every 20 minutes.
+  **The relay takes 6 notes a minute from a player and drops the rest without an answer**: a note that matters is sent again until `ok`, and the
+  herd's mask waits its turn (`share`: one per 12 s, the last at once).
+- **`ctx.animals.around()`** = every animal on this screen [{ x, z, r, what }]: ask it before anything lands on a sidewalk (features/ruckus).
 - **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
 - **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
   loose one = one claim + one room note. The street's answers are lines said on her own screen.

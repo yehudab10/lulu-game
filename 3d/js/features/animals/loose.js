@@ -135,6 +135,7 @@ export function looseTick(dt) {
     for (const m of G.mem) step(G, m, dt, me, sheep, w);
     LS.wire = w.length > 1 ? w : null;
     if (G.bounce > 0) { G.bounce = Math.max(0, G.bounce - dt * 1.9); G.wagon.group.rotation.z = Math.sin(G.bounce * 17) * 0.035 * G.bounce; G.wagon.group.position.y = -Math.abs(Math.sin(G.bounce * 14)) * 0.05 * G.bounce; }
+    if (G.owe && LS.t - G.shareAt >= 12) share(G);
     zalmen(G, dt, me);
 }
 function step(G, m, dt, me, sheep, w) {
@@ -178,7 +179,8 @@ function aboard(G, m) {
     const left = G.mem.length - bits(G.mask); if (left > 0) return manSay(G, pickOf(LL.more).replace("{n}", left), 2.2);
     if (!(G.doneT >= 0)) finish(G);
 }
-function share(G) { try { const k = ctx.mp && ctx.mp.memKey && ctx.mp.memKey("loose", G.key); if (k && ctx.mp.note) ctx.mp.note(k, { lo: G.key, m: G.mask }, 15 * 60000); } catch (e) { /* only here */ } }
+/** (the relay takes 6 notes a minute from one player: the mask is the whole story, so the ones in between can wait their turn; the last goes at once) */
+function share(G) { const all = bits(G.mask) === G.mem.length; if (!all && LS.t - (G.shareAt == null ? -99 : G.shareAt) < 12) { G.owe = true; return; } G.shareAt = LS.t; G.owe = false; try { const k = ctx.mp && ctx.mp.memKey && ctx.mp.memKey("loose", G.key); if (k && ctx.mp.note) ctx.mp.note(k, { lo: G.key, m: G.mask }, 15 * 60000); } catch (e) { /* only here */ } }
 on("mp:note", e => {
     const d = e && e.d; if (!d || typeof d.lo !== "string" || !Number.isInteger(d.m) || d.m < 0 || d.m > 63) return;
     LS.mask.set(d.lo, (LS.mask.get(d.lo) | 0) | d.m); const G = LS.G; if (!G || G.key !== d.lo) return;

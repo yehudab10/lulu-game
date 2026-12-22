@@ -90,10 +90,11 @@ export function call(quiet = false) {
     leave(); ctx.animals.take(T.name, "yankel", at); if (!quiet) { honk(W.comp || { group: ctx.foot.obj }); note("call"); }
     return true;
 }
+const unpost = (key, n = 0) => { try { ctx.mp.unnote(key).then(r => { if (!(r && r.ok) && n < 3) setTimeout(() => unpost(key, n + 1), 15000); }).catch(() => {}); } catch (e) { /* only here */ } };
 function leave() {
     const P = post(); if (P && P.what === "machine" && ctx.route && ctx.route.thieves && ctx.route.thieves.settle) ctx.route.thieves.settle();
     store().post = null; saveSoon(); if (GS.body) { GS.body.dispose(); GS.body = null; }
-    if (GS.key && ctx.mp && ctx.mp.unnote) try { ctx.mp.unnote(GS.key); } catch (e) { /* only here */ } GS.key = "";
+    if (GS.key && ctx.mp && ctx.mp.unnote) unpost(GS.key); GS.key = "";
 }
 const where = P => { if (P.s) { const s = stores().find(s => Math.abs(s.lx - P.s[0]) < 0.6 && Math.abs(s.lz - P.s[1]) < 0.6); return s ? fromFrame(s, P) : null; } return ctx.town && ctx.town.active && !P.town ? null : { x: P.x, z: P.z, h: P.h }; };
 const body = (q, y) => { const c = new Companion({ sp: "goose", look: "white" }, {}); c.y = y || 0; c.place(q.x, q.z, q.h); ctx.scene.add(c.group); c.group.scale.setScalar(c.animal.scale); return c; };
@@ -124,7 +125,8 @@ export function gooseTick(dt, live) {
         }
         if (d < T.near && !GS.body) GS.body = body(q, P.y); else if (GS.body && d > T.near + 25) { GS.body.dispose(); GS.body = null; }
         if (GS.body) { if (q) { GS.body.x = q.x; GS.body.z = q.z; } stand(GS.body, q || GS.body, P.y, dt, me, true); if (!P.y) HZ.list.push({ x: GS.body.x, z: GS.body.z, r: 0.35, what: "goose" }); }
-        if (P.s && ctx.town && ctx.town.active && ctx.town.id === P.town && (ctx.time || 0) - GS.noteAt > 1200 && ctx.mp && ctx.mp.note && ctx.mp.memKey && ctx.mp.connected) { GS.noteAt = ctx.time || 0; try { GS.key = GS.key || ctx.mp.memKey("goose", Math.random().toString(36).slice(2, 10)); ctx.mp.note(GS.key, { gs: [P.town, P.s[0], P.s[1], P.a, P.b, P.h, P.y ? +P.y.toFixed(2) : 0] }, 30 * 60000); } catch (e) { /* only here */ } }
+        if (P.s && ctx.town && ctx.town.active && ctx.town.id === P.town && (ctx.time || 0) - GS.noteAt > 1200 && ctx.mp && ctx.mp.note && ctx.mp.memKey && ctx.mp.connected) { GS.noteAt = ctx.time || 0; try { GS.key = GS.key || ctx.mp.memKey("goose", Math.random().toString(36).slice(2, 10)); const key = GS.key; ctx.mp.note(GS.key, { gs: [P.town, P.s[0], P.s[1], P.a, P.b, P.h, P.y ? +P.y.toFixed(2) : 0] }, 30 * 60000).then(r => { if (!(r && r.ok) && GS.key === key) GS.noteAt = (ctx.time || 0) - 1185; }).catch(() => {});      // (the relay was busy with her: again in a quarter of a minute)
+            } catch (e) { /* only here */ } }
     } else if (GS.body) { GS.body.dispose(); GS.body = null; }
     // the ones other players left on guard
     for (const [k, o] of GS.others) {
@@ -135,7 +137,7 @@ export function gooseTick(dt, live) {
     }
 }
 function clear() { if (GS.body) { GS.body.dispose(); GS.body = null; } for (const o of GS.others.values()) if (o.body) { o.body.dispose(); o.body = null; } }
-on("title", clear); on("run:start", clear); on("town:leave", clear);
+on("title", clear); on("run:start", () => { clear(); GS.noteAt = -1e9; }); on("town:leave", clear);
 const num = v => typeof v === "number" && Number.isFinite(v);
 on("mp:note", e => {
     if (!e || typeof e.k !== "string" || !e.k.startsWith("goose:") || e.mine) return;
