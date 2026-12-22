@@ -43,6 +43,8 @@ export const L = {
     pesselOff: ["So? Better?", "You see? Nothing happened. Isn't that nice?", "Mind the step. It's the only fast thing here."],
     up: ["You can see all the way to the parkway.", "The whole boardwalk looks like a toy.", "It's quiet up here. Nobody's asking me for anything.", "Is that the Krechtzer? It sounds worse from above.", "I could stay up here till supper."],
 };
+// the empty plot (lot.js)
+export const LOT = { name: "SOMETHING LOUD IS COMING", tag: "ANY DAY NOW, SAYS MR. FINK", small: "(this sign put up in 1974)" };
 // ── the booths ──
 export const SKEE = { name: "THE GREAT HERRING DASH", cost: 4, goal: 24, lobby: 10, race: 44, rest: 8, lanes: 5, cols: ["#F06292", "#29B6F6", "#FFD54F", "#81C784", "#BA68C8"],
     host: { key: "npcMan", name: "Captain Feivel", colors: { Shirt: "#1565C0", Pants: "#263238" } },

@@ -22,9 +22,11 @@ module.exports = {
     const bad = await g(`(() => { const T = ctx.town.debug.S.T, o = ctx.coney.origin, out = []; const line = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); for (let i = 0; i <= n; i++) { const x = o.x + x0 + (x1 - x0) * i / n, z = o.z + z0 + (z1 - z0) * i / n; for (const c of T.near(x, z)) if (!c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.3) out.push([Math.round(x - o.x), Math.round(z - o.z), c.kind]); } }; line(2.5, -9, 2.5, 86); line(-225, 86.4, -2, 86.4); line(2, 86.4, 245, 86.4); line(-62, 88, -62, 200); line(3, 92, 3, 148); line(155, 92, 155, 148); return out.slice(0, 8); })()`);
     t.check("nothing solid on her way", bad.length === 0, JSON.stringify(bad));
     // the plug for the rides: build → its ✋ → gone on removal
+    // (every plot has something on it now: the fenced lot makes room for a moment)
+    await g(`(() => { const D = ctx.coney.debug.C, i = D.defs.findIndex(d => d.plot === "extra"); if (i >= 0) window.__lot = D.defs.splice(i, 1)[0]; return true; })()`);
     const plug = await g(`(() => { window.__n = { b: 0, d: 0, a: 0 }; window.__rm = ctx.coney.addAttraction({ id: "t", plot: "extra", build(gr, p, k) { __n.b++; __n.dist = k.dist; }, actions: [{ id: "x", x: 0, z: 19, label: "TEST RIDE", act() { __n.a++; } }], dispose() { __n.d++; } }); return true; })()`);
     await g(`(() => { const o = ctx.coney.origin, F = ctx.foot.debug.F; F.pos.set(o.x - 96, 0, o.z + 74.5); F.lulu.obj.position.copy(F.pos); return true; })()`); await t.frames(8);
-    const lb = await g(`(ctx.foot.debug.interactables() || {}).label || ""`); await g(`(window.__rm(), true)`);
+    const lb = await g(`(ctx.foot.debug.interactables() || {}).label || ""`); await g(`(window.__rm(), true)`); await g(`(window.__lot && ctx.coney.debug.C.defs.push(window.__lot), true)`);
     t.check("an attraction plugs in: built, its ✋ offered, freed on removal", lb === "TEST RIDE" && await g(`__n.b === 1 && __n.d === 1 && !ctx.coney.attraction("t")`), lb);
     t.check("nothing threw", !(await err()), await err());
     if (process.argv.includes("--shots")) {

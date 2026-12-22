@@ -31,7 +31,7 @@ function structure() {
         const p = T.P[i], r = T.R[i], y = p[1] - 0.32, rl = Math.hypot(r[0], r[2]) || 1, rx = r[0] / rl, rz = r[2] / rl;
         const spread = 1.05 + y * 0.045, top = [1, -1].map(s => [p[0] + r[0] * s, y + r[1] * s, p[2] + r[2] * s]), foot = [1, -1].map(s => [p[0] + rx * s * spread, 0, p[2] + rz * s * spread]);
         [0, 1].forEach(k => { const c = crossed(foot[k][0], foot[k][2], y); if (y < 0.4) return; const f = foot[k].slice(); if (c >= 0) { const u = (c + 2.9) / y; if (u > 0.85) return; f[0] += (top[k][0] - f[0]) * u; f[1] = c + 2.9; f[2] += (top[k][2] - f[2]) * u; } W.beam(f, top[k], 0.2, 0.2, h(i + k)); });
-        W.beam(top[0], top[1], 0.16, 0.24, h(i + 3));
+        W.beam(top[0], top[1], 0.16, 0.24, h(i + 3), true);          // (the ties hide it from afar)
         const at = (k, v) => [foot[k][0] + (top[k][0] - foot[k][0]) * v / y, v, foot[k][2] + (top[k][2] - foot[k][2]) * v / y];
         const low = Math.max(crossed(foot[0][0], foot[0][2], y), crossed(foot[1][0], foot[1][2], y)), from = low >= 0 ? low + 2.9 : 0.1;
         let b = 0; for (let v = y - 2.8; v > from; v -= 2.8, b++) { W.beam(at(0, v), at(1, v), 0.12, 0.16, h(b + i)); W.beam(at(b & 1, v), at(1 - (b & 1), Math.min(y, v + 2.8)), 0.09, 0.12, h(b), true); }
@@ -42,12 +42,12 @@ function structure() {
     const q = (p, r, u, a, b) => [p[0] + r[0] * a + u[0] * b, p[1] + r[1] * a + u[1] * b, p[2] + r[2] * a + u[2] * b];
     for (let i = 0; i < T.N; i += 2) R.turned(q(T.P[i], T.R[i], T.U[i], 0, -0.17), T.R[i], T.U[i], T.F[i], i % 8 ? 1.7 : 2.6, 0.1, 0.2, TIE, i % 4 > 0);
     // the rails, 1.5 m a piece (1 m on the bends is no different to the eye)
-    for (let i = 0; i < T.N; i += 3) { const j = (i + 3) % T.N, J = i + 3 >= T.N ? 0 : j; for (const s of [0.55, -0.55]) R.beam(q(T.P[i], T.R[i], T.U[i], s, -0.06), q(T.P[J], T.R[J], T.U[J], s, -0.06), 0.09, 0.12, RAIL); }
+    for (let i = 0; i < T.N; i += 3) { const j = (i + 3) % T.N, J = i + 3 >= T.N ? 0 : j; for (const s of [0.55, -0.55]) R.beam(q(T.P[i], T.R[i], T.U[i], s, -0.06), q(T.P[J], T.R[J], T.U[J], s, -0.06), 0.09, 0.12, RAIL, false, true); }
     // the chain on the hill
     for (let i = T.liftIn; i < T.top; i += 3) R.beam(q(T.P[i], T.R[i], T.U[i], 0, -0.1), q(T.P[i + 3], T.R[i + 3], T.U[i + 3], 0, -0.1), 0.06, 0.04, "#4A4A4A", true);
     // a handrail + walk boards up the hill
     for (let i = T.liftIn; i < T.top - 6; i += 6) { const a = T.P[i], b = T.P[i + 6]; R.beam([a[0], a[1] + 0.85, a[2] - 1.45], [b[0], b[1] + 0.85, b[2] - 1.45], 0.05, 0.05, "#F5E9CF"); R.beam([a[0], a[1] - 0.2, a[2] - 1.3], [a[0], a[1] + 0.85, a[2] - 1.45], 0.05, 0.05, "#F5E9CF", true); }
-    return S.planks = [W.build("krechtzer_wood", true, 3), R.build("krechtzer_rails", false, 3)];
+    return S.planks = [W.build("krechtzer_wood", true, R)];
 }
 
 function station(g) {
@@ -72,7 +72,6 @@ function station(g) {
     for (const z of [19.2, 20.4]) { k.box(4.6, 0.06, 0.06, "#D63A34", 11.4, 1.0, z); for (const x of [9.1, 11.4, 13.7]) k.box(0.07, 1.0, 0.07, "#FFF3DC", x, 0.5, z); }
     // half a bookcase, standing by itself on the deck: Zelig's
     k.box(1.0, 1.9, 0.34, "#7B4B2A", -5.9, 1.85, Z + 4.3); for (let i = 0; i < 4; i++) { k.box(0.88, 0.36, 0.3, "#3E2415", -5.9, 1.2 + i * 0.45, Z + 4.36); for (let j = 0; j < 5; j++) if ((i + j) % 4) k.box(0.1, 0.28, 0.2, ["#C62828", "#1565C0", "#2E7D32", "#F9A825"][(i * 3 + j) % 4], -6.22 + j * 0.16, 1.17 + i * 0.45, Z + 4.42); }
-    g.add(k.build("krechtzer_station"));
     // THE sign, on top of the roof: the name over a groaning face
     const sg = K.sign(14, 3.4, 1024, (c, w, h) => {
         c.clearRect(0, 0, w, h); const r = 40; c.fillStyle = "#7A1712"; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, r); c.fill(); c.fillStyle = "#D63A34"; c.beginPath(); c.roundRect(16, 16, w - 32, h - 32, r - 8); c.fill();
@@ -83,7 +82,8 @@ function station(g) {
         c.fillStyle = "#5B100C"; c.beginPath(); c.ellipse(130, h / 2 + 50, 26, 22, 0, 0, 7); c.fill(); c.fillStyle = "#5D3A1A"; c.beginPath(); c.ellipse(105, h / 2 + 22, 32, 12, 0.2, 0, 7); c.ellipse(155, h / 2 + 22, 32, 12, -0.2, 0, 7); c.fill();
     });
     sg.material.transparent = true; sg.position.set(0, 7.9, Z + 4.4); g.add(sg); S.sign = sg;
-    const bk = new Kit(); bk.box(13.6, 3.0, 0.16, "#5B100C", 0, 7.9, Z + 4.28); for (const x of [-5, 0, 5]) bk.box(0.16, 2, 0.16, "#5D4037", x, 6.4, Z + 4.1, { rx: -0.2 }); g.add(bk.build("krechtzer_signback"));
+    const bk = k; bk.box(13.6, 3.0, 0.16, "#5B100C", 0, 7.9, Z + 4.28); for (const x of [-5, 0, 5]) bk.box(0.16, 2, 0.16, "#5D4037", x, 6.4, Z + 4.1, { rx: -0.2 }); 
+    g.add(K.matte(k.build("krechtzer_station")));
     // the picture board's paper: the last ride's photo goes up here
     S.board = K.sign(2.2, 1.4, 512, blankBoard); S.board.material.emissiveIntensity = 0.25; S.board.position.set(BOARD.x, 2.0, BOARD.z + 0.98); g.add(S.board);
     const cap = K.sign(2.2, 0.26, 512, (c, w, h) => { c.fillStyle = "#FFD54F"; c.fillRect(0, 0, w, h); K.words(c, "YOUR FACE AT THE TOP", w / 2, h / 2 + 2, 40, "#5B100C", { w: w - 30 }); }); cap.position.set(BOARD.x, 2.96, BOARD.z + 0.98); g.add(cap);
@@ -105,7 +105,7 @@ function carKit(front) {
         for (const s of [-1, 1]) { k.ball(0.15, "#FFFFFF", s * 0.2, 0.76 + y, 1.36, { sz: 0.5 }); k.ball(0.07, "#2B1B2E", s * 0.18, 0.72 + y, 1.44, { sz: 0.5 }, 8); k.box(0.32, 0.12, 0.1, "#D9A56B", s * 0.2, 0.87 + y, 1.4, { rz: s * -0.16 }); k.box(0.32, 0.06, 0.08, "#5D3A1A", s * 0.22, 0.98 + y, 1.37, { rz: s * -0.3 }); k.ball(0.16, "#5D3A1A", s * 0.14, 0.5 + y, 1.43, { sy: 0.45, sz: 0.5, sx: 1.2 }); }
         k.ball(0.1, "#E09B6A", 0, 0.62 + y, 1.46, {}, 8); k.ball(0.12, "#5B100C", 0, 0.38 + y, 1.36, { sz: 0.4 }, 8);
     } else k.box(0.3, 0.1, 0.5, "#37474F", 0, 0.2, 1.2);
-    const g = k.build("car"), out = {};
+    const g = K.matte(k.build("car")), out = {};
     g.children.forEach(m => { out[m.material.name] = m; });
     return g.children.map(m => ({ geo: m.geometry, mat: m.material }));
 }
@@ -116,10 +116,10 @@ function trains(g) {
         S.trains.push({ m, front, n }); g.add(m);
     }
     const k = new Kit(); k.cyl(0.028, 0.028, 1.38, "#CFD8DC", 0, 0, 0.54, { rz: Math.PI / 2, m: "shiny" }, 8); for (const s of [-0.67, 0.67]) k.box(0.045, 0.05, 0.58, "#CFD8DC", s, 0, 0.26, { m: "shiny" }); k.cyl(0.05, 0.05, 1.1, "#2E7D6B", 0, 0, 0.54, { rz: Math.PI / 2, m: "shiny" }, 10);
-    const b = k.build("bar").children[0]; S.bars = new THREE.InstancedMesh(b.geometry, b.material, CARS * RIDE.trains); S.bars.frustumCulled = false; S.bars.name = "krechtzer_bars"; g.add(S.bars);
+    const b = K.matte(k.build("bar")).children[0]; S.bars = new THREE.InstancedMesh(b.geometry, b.material, CARS * RIDE.trains); S.bars.frustumCulled = false; S.bars.name = "krechtzer_bars"; g.add(S.bars);
     // cheap riders so a train is never empty: a body, a head, hair (one instanced mesh; they leave the seats real people take)
     const r = new Kit(); r.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); r.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 10); r.ball(0.16, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); r.box(0.4, 0.16, 0.5, "#37474F", 0, 0.7, 0.2);
-    const rm = r.build("rider").children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
+    const rm = K.matte(r.build("rider")).children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
 }
 /** Car c of train k's matrix, in the ride's frame → m (its place in _P). */
 function carMatrix(s, c, m, P = _P) {
@@ -180,8 +180,9 @@ function people(group) {
 }
 export function update(dt, t, kit) {
     if (!S.group) return;
-    const now = K.now("coaster"), mine = S.ride, far = !mine && kit && kit.dist > (K.lowTier() ? 40 : 75); let live = 0;          // (from far off: no small braces, no riders, no bulbs by day)
-    if (far !== S.far) { S.far = far; for (const m of S.planks) m.userData.far(far); }
+    const now = K.now("coaster"), mine = S.ride, far = !mine && kit && kit.dist > (K.lowTier() ? 40 : 75); let live = 0;          // (from far off: no riders, no bulbs by day)
+    const thin = !mine && !!kit && kit.dist > (K.lowTier() ? 9 : 14);          // (from the boardwalk the small braces + every second tie aren't missed)
+    if (far !== S.far || thin !== S.thin) { S.far = far; S.thin = thin; for (const m of S.planks) m.userData.far(thin); }
     for (let k = 0; k < RIDE.trains; k++) {
         trainAt(k, now, _t);
         const s = sAt(_t.t), up = _t.in > RIDE.bars ? 1 : 0; S.barK[k] += (up - S.barK[k]) * Math.min(1, dt * 5);
@@ -431,6 +432,6 @@ export function dispose() {
     if (S.ride && ctx.foot && ctx.foot.person) finish(S.ride, ctx.foot.person, ctx.foot.debug.F, true);
     if (S.unseat) S.unseat();
     if (S.shot) S.shot.dispose();
-    Object.assign(S, { group: null, planks: null, far: null, trains: null, bars: null, extras: null, people: {}, photo: null, print: null, shot: null, board: null, bulbs: null, unseat: null });
+    Object.assign(S, { group: null, planks: null, far: null, thin: null, trains: null, bars: null, extras: null, people: {}, photo: null, print: null, shot: null, board: null, bulbs: null, unseat: null });
 }
 export const debug = { S, track, GATE };
