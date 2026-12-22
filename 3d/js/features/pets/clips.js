@@ -149,6 +149,16 @@ const QUAD = {
         const k = pulse(t, 0, 0.2, 1.1, 1.4), w = sin(t * 16);
         P.hipsY = w * 0.22 * k; P.chestY = -w * 0.1 * k; P.ry = abs(sin(t * 8)) * 0.1 * k; P.tailY = w * 0.6 * k; P.tailX = 0.5 * k; P.headZ = w * 0.1 * k; P.neckX = -0.15 * k; P.jaw = 0.3 * k; P.blink = k * 0.6;
     } },
+    chew: { fn(P, t, a) {                                                                  // (something is in its mouth: the jaw goes round, it looks at nobody)
+        breathe(P, t, a); const m = t * 9; P.neckX = -0.12; P.headX = 0.04 + sin(m) * 0.03; P.headY = sin(m * 0.5) * 0.05; P.headZ = cos(m) * 0.07; P.jaw = 0.12 + max(0, sin(m)) * 0.4;
+        P.tailX = 0.5; P.tailY = sin(t * 13) * 0.35; P.earLz = sin(t * 2.1) * 0.18; P.earRz = -P.earLz;
+    } },
+    yank: { once: true, dur: 0.55, noLook: true, fn(P, t, a) {                              // (teeth in it: down, and it comes OFF)
+        const b = pulse(t, 0, 0.14, 0.18, 0.3), k = pulse(t, 0.2, 0.32, 0.4, 0.55);
+        P.neckX = 0.35 * b - 0.5 * k; P.headX = 0.1 * b - 0.35 * k; P.headZ = 0.35 * k; P.jaw = 0.5 * b; P.rp = -0.12 * k; P.FLu = P.FRu = -0.25 * k; P.BLu = P.BRu = 0.12 * k; P.ry = -0.05 * k;
+    } },
+    leap: { noLook: true, fn(P, t, a) { P.rp = -0.3 + min(1, t * 2.2) * 0.5; P.FLu = P.FRu = -0.9; P.FLl = P.FRl = 1.1; P.BLu = P.BRu = 0.8; P.BLl = P.BRl = 0.2; P.neckX = -0.2; P.tailX = 0.8; P.earLz = P.earRz = 0.6; } },
+    lord: { fn(P, t, a) { breathe(P, t, a); idleBits(P, t, a); P.neckX -= 0.22; P.headX -= 0.06; P.rp -= 0.03; P.tailX += 0.7; P.FRu = -0.12; P.FRl = 0.12; } },      // (up on something: chest out, king of it)
     fetch: { noLook: true, fn(P, t, a) { QUAD.run.fn(P, t, a); P.jaw = 0.5; } },
     wheel: { noLook: true, fn(P, t, a) { QUAD.run.fn(P, t, a); P.ry *= 0.4; } },            // (a hamster in its wheel: the run, in place)
     hide: { noLook: true, pant: false, fn(P, t, a) { const d = a.dim; P.ry = -((d.H - d.ry * 1.0) / d.leg); P.rz = 0; P.neckX = 0.2; P.blink = 1; for (const l of ["FL", "FR", "BL", "BR"]) { P[l + "u"] = l[0] === "F" ? 1.2 : -1.2; P[l + "z"] = -0.5; } P.tailX = -0.8; } },

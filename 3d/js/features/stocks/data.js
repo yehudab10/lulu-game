@@ -22,37 +22,42 @@ export const INDEX = { name: "Kvetch-30", base: 1000 };
  *  die — a new listing comes back later), of a big jump up, of a big fall (seeded by the year: the same for everyone);
  *  books = what its books say (the board + Mendy show it: a player who reads them picks better). */
 export const LIST = [
-    { t: "STICKR", co: "aba", name: "Gold Star Behavioral Group", short: "Gold Star", mark: "⭐", color: "#F2B705", sector: "care", p0: 24, beta: 0.6, vol: 0.20,
+    { t: "STICKR", ads: 0.010, co: "aba", name: "Gold Star Behavioral Group", short: "Gold Star", mark: "⭐", color: "#F2B705", sector: "care", p0: 24, beta: 0.6, vol: 0.20,
       mu: 0.08, div: 0.03, bust: 0.02, boom: 0.05, crash: 0.06, books: "sound",
       what: "Every small win counts. They count them twice — once for the kid, once for the insurance." },
-    { t: "NEBECH", co: "nebech", name: "Nebech Mutual Insurance", short: "Nebech Mutual", mark: "☂️", color: "#26A69A", sector: "insurance", p0: 41, beta: 0.8, vol: 0.18,
+    { t: "NEBECH", ads: 0.008, co: "nebech", name: "Nebech Mutual Insurance", short: "Nebech Mutual", mark: "☂️", color: "#26A69A", sector: "insurance", p0: 41, beta: 0.8, vol: 0.18,
       mu: 0.07, div: 0.04, bust: 0.01, boom: 0.03, crash: 0.05, books: "sound",
       what: "Covers almost everything. Read page 40." },
-    { t: "SHTARK", co: "shtark", name: "Shtark Holdings", short: "Shtark", mark: "🏬", color: "#6D4C41", sector: "holding", p0: 88, beta: 1.1, vol: 0.24,
+    { t: "SHTARK", ads: 0.010, co: "shtark", name: "Shtark Holdings", short: "Shtark", mark: "🏬", color: "#6D4C41", sector: "holding", p0: 88, beta: 1.1, vol: 0.24,
       mu: 0.08, div: 0.02, bust: 0.03, boom: 0.06, crash: 0.08, books: "sound",
       what: "Owns a little of everything. Nobody's sure what. Including them." },
-    { t: "ASFALT", co: "paving", name: "Feldstein Paving & Sons", short: "Feldstein Paving", mark: "🚧", color: "#F57C00", sector: "builders", p0: 17, beta: 1.0, vol: 0.26,
+    { t: "ASFALT", ads: 0.010, co: "paving", name: "Feldstein Paving & Sons", short: "Feldstein Paving", mark: "🚧", color: "#F57C00", sector: "builders", p0: 17, beta: 1.0, vol: 0.26,
       mu: 0.09, div: 0.02, bust: 0.05, boom: 0.08, crash: 0.14, books: "risky",
       what: "Every pothole in Midwood is a business plan." },
-    { t: "KUMQAT", co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.22,
+    { t: "KUMQAT", ads: 0.014, co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.22,
       mu: 0.12, div: 0, bust: 0.03, boom: 0.14, crash: 0.14, books: "growth",
       // 🎤 the keynote (features/campus/keynote.js: a show every 2 h of the shared clock, 9 min long): at each show's bow the
       // price jumps — up or down, nobody knows which (a seeded walk by show number: a fair coin, part of the SHARED tape)
       key: { every: 7200000, at: 540000, sig: 0.006 },
       what: "The phone with the fruit on it. The keynote is in the dome." },
-    { t: "MAHALL", co: null, name: "Glatt Mahal", short: "Glatt Mahal", mark: "🛒", color: "#2E7D32", sector: "food", p0: 33, beta: 0.5, vol: 0.15,
+    { t: "MAHALL", ads: 0.008, co: null, name: "Glatt Mahal", short: "Glatt Mahal", mark: "🛒", color: "#2E7D32", sector: "food", p0: 33, beta: 0.5, vol: 0.15,
       mu: 0.07, div: 0.035, bust: 0.01, boom: 0.03, crash: 0.05, books: "sound",
       what: "The supermarket. Twelve kinds of herring. Eleven are out." },
-    { t: "KUGAIR", co: null, name: "Kugel Air", short: "Kugel Air", mark: "✈️", color: "#1565C0", sector: "travel", p0: 12, beta: 1.2, vol: 0.32,
+    { t: "KUGAIR", ads: 0.018, co: null, name: "Kugel Air", short: "Kugel Air", mark: "✈️", color: "#1565C0", sector: "travel", p0: 12, beta: 1.2, vol: 0.32,
       mu: -0.02, div: 0, bust: 0.12, boom: 0.10, crash: 0.20, books: "shaky",
       what: "Flies to Tel Aviv. The kugel is extra. The legroom is a legend." },
-    { t: "TRAILZ", co: null, name: "Mazel Trails", short: "Mazel Trails", mark: "🚌", color: "#00838F", sector: "travel", p0: 8, beta: 0.9, vol: 0.22,
+    { t: "TRAILZ", ads: 0.014, co: null, name: "Mazel Trails", short: "Mazel Trails", mark: "🚌", color: "#00838F", sector: "travel", p0: 8, beta: 0.9, vol: 0.22,
       mu: 0.0, div: 0.01, bust: 0.10, boom: 0.06, crash: 0.15, books: "shaky",
       what: "The coach to Lakewood. On time, mostly, with a Tehillim." },
-    { t: "SLICES", co: null, name: "Slice of Sinai", short: "Slice of Sinai", mark: "🍕", color: "#C62828", sector: "food", p0: 15, beta: 0.7, vol: 0.20,
+    { t: "SLICES", ads: 0.014, co: null, name: "Slice of Sinai", short: "Slice of Sinai", mark: "🍕", color: "#C62828", sector: "food", p0: 15, beta: 0.7, vol: 0.20,
       mu: 0.07, div: 0.02, bust: 0.05, boom: 0.06, crash: 0.08, books: "risky",
       what: "Pizza. The line is longer than the menu." },
 ];
+
+/** 📺 THE WEEK'S ADVERTISING (features/adspend, roadmap 85 B): the figures of a company's week on the screens come out on Thursday 17:00 UTC and
+ *  its price moves then, up or down (a listing's `ads` = how much): like the keynote a FAIR coin, part of the shared tape, nobody knows which.
+ *  from = the first week that counts (a Sunday), so nothing before it moves. */
+export const ADNEWS = { from: Date.UTC(2026, 11, 27), every: 7 * 86400000, at: (4 * 24 + 17) * 3600000 };
 
 /** Booms / crashes / busts (rules.js › yearEvents): how big, and how long a bankrupt ticker stays dark before it lists again.
  *  News from her world lands `now` of its move at once and the rest over `lagDays` (a reader who acts fast gains). */

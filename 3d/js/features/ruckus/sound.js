@@ -1,0 +1,28 @@
+// features/ruckus — the sounds of a cartoon fight (the tiny synth): a wind-up that climbs, a big round hit, a slide whistle, a landing, birds.
+import { ctx } from "../../core/ctx.js";
+import { tone, noise } from "../interiors/fx.js";
+const S = {
+    // tone(freq, secs, wave, vol, slideTo, when)
+    windup(k) { tone(150 + k * 260, 0.09, "triangle", 0.05 + k * 0.04, 190 + k * 330); },
+    whoosh(p) { noise(0.16 + p * 0.1, 0.05 + p * 0.05, 900 + p * 900); tone(300, 0.14, "sine", 0.05, 900); },
+    sock(p) { tone(190, 0.16, "sine", 0.22, 55); noise(0.07, 0.16, 1500); if (p > 0.5) tone(95, 0.3, "sine", 0.2, 40, 0.01); },
+    gong(p) { tone(520, 0.9, "triangle", 0.1 + p * 0.05, 500); tone(787, 0.7, "sine", 0.06, 770); tone(1310, 0.45, "sine", 0.04, 1290); tone(120, 0.2, "sine", 0.2, 50); },
+    knock(p) { tone(420, 0.07, "square", 0.08, 250); tone(210, 0.12, "triangle", 0.18, 90); if (p > 0.5) tone(330, 0.07, "square", 0.05, 200, 0.09); },
+    fwump() { noise(0.24, 0.12, 520); tone(120, 0.2, "sine", 0.14, 55); },
+    squeak() { tone(900, 0.13, "square", 0.08, 1800); tone(1600, 0.2, "square", 0.06, 620, 0.13); tone(140, 0.12, "sine", 0.16, 60); },
+    slap() { noise(0.05, 0.2, 2600); noise(0.14, 0.07, 700); tone(260, 0.1, "sine", 0.12, 90); },
+    thud() { tone(85, 0.34, "sine", 0.3, 34); noise(0.12, 0.12, 380); },
+    // the flight: up and over, as long as they're in the air
+    whistle(t) { tone(620, t * 0.45, "sine", 0.07, 1150); tone(1150, t * 0.6, "sine", 0.07, 300, t * 0.42); },
+    land(p) { tone(110, 0.18, "sine", 0.16 + p * 0.1, 45); noise(0.14, 0.09 + p * 0.05, 480); },
+    boing() { tone(170, 0.12, "triangle", 0.1, 420); tone(300, 0.2, "triangle", 0.07, 160, 0.1); },
+    splat() { noise(0.2, 0.18, 800); tone(150, 0.22, "square", 0.07, 50); },
+    peel() { tone(700, 0.5, "sine", 0.05, 180); },
+    tweet(k) { const f = 2100 + (k % 3) * 330; tone(f, 0.07, "sine", 0.03, f + 500); tone(f + 200, 0.06, "sine", 0.025, f - 200, 0.09); },
+    pop() { tone(380, 0.08, "sine", 0.1, 820); },
+    whistleFor() { tone(1500, 0.16, "sine", 0.07, 2300); tone(2300, 0.2, "sine", 0.07, 1400, 0.18); },
+    crack() { noise(0.03, 0.2, 3200); noise(0.03, 0.16, 2600); tone(523, 0.12, "triangle", 0.08, 0, 0.15); tone(784, 0.25, "triangle", 0.08, 0, 0.27); },
+};
+/** Played (tests: counted). */
+export const played = {};
+export function snd(name, ...a) { if (ctx.skipping) return; played[name] = (played[name] || 0) + 1; try { S[name] && S[name](...a); } catch (e) { /* no audio yet */ } }

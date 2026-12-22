@@ -45,3 +45,21 @@ export const T = {
     rent: ["Two more weeks. I'm writing it on my hand.", "Paid! My uncle will stop looking at your ride like that."],
     tour: n => `Your ${n} is at a fair in New Jersey till a lot is free. They love it. The box still comes to you.`,
 };
+/** The town lots: the signs, the foreman, the opening. */
+export const TOWN = {
+    sign: [["EMPTY LOT", "GOT AN IDEA? ANY IDEA. PLEASE."], ["TO LET", "WAS GOING TO BE CONDOS. EVERYBODY SAID NO"]],
+    site: ["We found a pipe. Nobody knows whose.", "It's level. Mostly. The ground isn't.", "Three men are working. The other nine are watching. That's the union."],
+    cut: ["MAZEL TOV! It's open! Wipe your feet!", "It's finished! And only one wall is a surprise!"], lulu: ["I said it out loud and now it's THERE.", "I did that. With a sentence."],
+    yes: ["One for. I'm putting it on the fridge.", "She'll be so happy. She'll say she knew."], no: ["One against. Stand over there, with the others.", "Noted. I noted it hard."],
+};
+/** Who stands at the door, and what there is to do: use it (a few coins, a sink), and what she says after. */
+export const KEEPER = { any: { key: "npcMan", colors: { Shirt: "#FBC02D", Pants: "#37474F" } }, grocery: { key: "npcWoman", colors: { Top: "#2E7D32", Skirt: "#263238" } }, park: { key: "npcMan", colors: { Shirt: "#558B2F", Pants: "#4E342E" } }, picklemuseum: { key: "npcWoman", colors: { Top: "#3E8E41", Skirt: "#212121" } } };
+export const USE = {
+    any: { who: "Shprintza", ask: "Have a look", did: ["Not bad. I'd walk past it again."], hello: ["You came to look? Look. Looking's free.", "It wasn't here on Monday. I was here on Monday."] },
+    grocery: { who: "Shprintza", ask: "Buy a tomato", coins: 2, did: ["It's a very good tomato. It's a normal tomato."] }, pickleshop: { who: "Getzel", ask: "One pickle, please", coins: 2, did: ["CRUNCH. Whoever heard that, I'm sorry."] }, bakery: { who: "Getzel", ask: "A bagel", coins: 3, did: ["It's warm! It's three in the afternoon and it's WARM!"] },
+    laundromat: { who: "Shprintza", ask: "Watch it spin", coins: 1, did: ["Round and round. My sock waved."] }, hathospital: { who: "Dr. Kapelush", ask: "Check my hat", coins: 3, did: ["He says it needs rest and a smaller head."] }, kugelcounter: { who: "Getzel", ask: "A corner piece", coins: 3, did: ["The CORNER. The crunchy CORNER."] },
+    chess: { who: "Reb Zalman", ask: "Play a game", coins: 1, did: ["I lost to a man who was asleep."] }, gloves: { who: "Shprintza", ask: "Try the left one", coins: 2, did: ["It fits! Now I need the other one. Oh. Oh no."] }, umbrellas: { who: "Shprintza", ask: "Borrow an umbrella", coins: 1, did: ["Due back Thursday. If it rains Friday, I'm in trouble."] },
+    park: { who: "Moishe", ask: "Sit down a minute", did: ["Ahhh. A tree. It's not doing anything. I love it."] }, playground: { who: "Moishe", ask: "Go down the slide", did: ["WHEEEE! Again! No. My skirt says no."] }, parkinglot: { who: "Moishe", ask: "Look for a spot", did: ["There's a spot! In BROOKLYN! Take a picture!"] }, statue: { who: "Moishe", ask: "Stand like her", did: ["Is my nose really like that? It's a strong nose."] },
+    tower: { who: "Shprintza", ask: "Take the elevator", coins: 2, did: ["I can see my house! I can see INTO my house!"] }, bridge: { who: "Moishe", ask: "Walk to the end", did: ["It goes up, and then it stops. Like my uncle's stories."] }, picklemuseum: { who: "Raizel", ask: "See the art", coins: 3, did: ["There's a pickle in there from 1911. It looked at me."] }, seltzer: { who: "Moishe", ask: "Take a sip", did: ["It went up my nose. The whole fountain went up my nose."] },
+    benches: { who: "Moishe", ask: "Try them all", did: ["Number nineteen. That's the one."] }, clock: { who: "Moishe", ask: "What time is it?", did: ["It says half past eleven. It says it to everybody."] }, pigeonhotel: { who: "Raizel", ask: "Ask for a room", coins: 1, did: ["They're full. Of pigeons."] }, slide: { who: "Moishe", ask: "Take the fast way down", coins: 2, did: ["AAAAH! …I left my stomach on the third floor!"] },
+};

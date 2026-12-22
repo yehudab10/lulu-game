@@ -16,6 +16,7 @@
 // leaves its loop for everyone — it brakes along the loop to a stop L m on and eases toward the kerb, a pure
 // function of (the claim, the clock) like everything else here — and is hers to jack; once she drives off
 // in it, it's gone ("j"). Keys carry the town: "tw:<town>:<loop>:<n>".
+import { HZ } from "../animals/hazards.js";
 import { ctx, on } from "../../core/ctx.js";
 import { kindSpec } from "../../traffic.js";
 import { models, ensureModels } from "../../models.js";
@@ -199,6 +200,7 @@ function blockedAhead(c, T) {
     for (const o of ctx.traffic.cars) if (o !== c && !(o.data && o.data.loop) && near(o.x, o.z, 2.2)) return true;
     const onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
     if (P && near(P.x, P.z, onFoot ? 1.5 : 2.2)) return true;
+    for (const h of HZ.list) if (near(h.x, h.z, 1.5 + h.r)) return true;
     const TN = ctx.town && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
     if (TN && TN.near) for (const p of pts) for (const k of TN.near(p.x, p.z)) if (!k.off && k.kind === "car" && Math.hypot(k.x - p.x, k.z - p.z) < (k.r || 1) + 1.1) return true;
     return false;
@@ -250,6 +252,7 @@ function playersHere() {
         else if (ctx.mp && ctx.mp.drawnPeers) ctx.mp.drawnPeers(BL.mv);
     } catch (e) { /* (no multiplayer) */ }
     for (const p of BL.mv) BL.list.push({ x: p.x, z: p.z, vx: 0, vz: 0, foot: !!p.foot });
+    for (const h of HZ.list) BL.list.push({ x: h.x, z: h.z, vx: 0, vz: 0, foot: true });      // (a sheep in the road: features/animals)
     return BL.list;
 }
 const _h = {};
@@ -482,6 +485,7 @@ function flowBlocked(F, k, ms) {
     for (const m of FLOW_HOLD) {
         const p = flowPose(F, tau + m / FV.line, _fb);
         if (P && Math.hypot(P.x - p.x, P.z - p.z) < (onFoot ? 1.6 : 2.3)) return true;
+        for (const h of HZ.list) if (Math.hypot(h.x - p.x, h.z - p.z) < 1.5 + h.r) return true;
         for (const o of ctx.traffic.cars) if (o.data !== k.data && Math.abs(o.x - p.x) < 2.3 && Math.abs(o.z - p.z) < 2.3 && Math.hypot(o.x - p.x, o.z - p.z) < 2.2) return true;
     }
     return false;

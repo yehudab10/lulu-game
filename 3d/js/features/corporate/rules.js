@@ -64,8 +64,10 @@ export function effectsOn(fx, di) {
     return o;
 }
 /** The books on world day `di`: { day, income, costs, profit, rep, staff, owes, flags }. */
+export const ADSPEND = { by: null };       // features/adspend: (co, day, income) → { income, ads } | null (what its screens brought that day; `ads` = what of its costs they were)
 export function booksOf(row, di, fx, flags = {}) {
-    const b = baseBooks(row, di), e = effectsOn(fx, di);
+    const b = baseBooks(row, di), e = effectsOn(fx, di), ad = ADSPEND.by ? ADSPEND.by(row.id, di, b.income) : null;
+    if (ad) { b.income += ad.income; flags = Object.assign({ ads: ad.ads }, flags); }
     const income = Math.max(0, Math.round(b.income + e.income)), costs = Math.max(0, Math.round(b.costs + e.costs));
     return { day: di, income, costs, profit: income - costs, rep: Math.max(0, Math.min(100, Math.round(b.rep + e.rep))), staff: b.staff, owes: Math.max(0, Math.round(b.owes + e.owes)), flags };
 }
