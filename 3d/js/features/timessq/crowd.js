@@ -23,7 +23,7 @@ import { taken } from "./steps.js";
 
 export const TUNE = {
     //        stand  eve  walk  near figures  thin figures  how near each (m)
-    low: { stand: 110, eve: 170, walk: 24, cross: 54, near: 2, mid: 14, d: [4, 17], slow: 4, cell: 0.13 },
+    low: { stand: 110, eve: 170, walk: 24, cross: 42, near: 2, mid: 14, d: [4, 17], slow: 4, cell: 0.13 },
     medium: { stand: 150, eve: 240, walk: 44, cross: 88, near: 6, mid: 20, d: [8, 24], slow: 3, cell: 0.085 },
     high: { stand: 190, eve: 330, walk: 64, cross: 124, near: 16, mid: 44, d: [14, 38], slow: 2, cell: 0.05 },
 };

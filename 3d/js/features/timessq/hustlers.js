@@ -126,7 +126,7 @@ addPiece("hustlers", root => {
                 if (H.mode !== "beat" && H.mode !== "flee" && H.mode !== "pose") for (const [cx, cz, r] of T.P.cols) { const x = H.x - cx, z = H.z - cz, q = Math.hypot(x, z); if (q < r + 0.4 && q > 0.01) { H.x = cx + x / q * (r + 0.4); H.z = cz + z / q * (r + 0.4); } }
                 if (f && d < 0.95 && d > 0.01 && H.mode !== "pose") { H.x = hx + (H.x - hx) / d * 0.95; H.z = hz + (H.z - hz) / d * 0.95; }
                 const o = H.suit.obj; o.visible = !quiet || H.mode === "flee"; if (H.mode === "flee" && !H.walk && hideT > 6) o.visible = true; if (!o.visible) continue;
-                const cd = Math.hypot(H.x + O.x - cam.x, H.z + O.z - cam.z); if (cd > (ctx.gfx && ctx.gfx.tier === "low" ? 60 : 120) || cd < 1.4 || (cd < 3.2 && H.mode === "beat" && d > 2)) { o.visible = false; continue; }      // (nor right in the lens)
+                const cd = Math.hypot(H.x + O.x - cam.x, H.z + O.z - cam.z); if (cd > (ctx.gfx && ctx.gfx.tier === "low" ? 45 : 120) || cd < 1.4 || (cd < 3.2 && H.mode === "beat" && d > 2)) { o.visible = false; continue; }      // (nor right in the lens)
                 o.position.set(H.x, 0.06, H.z); const dh = Math.atan2(Math.sin(H.want - o.rotation.y), Math.cos(H.want - o.rotation.y)); o.rotation.y += dh * Math.min(1, dt * 7); H.h = o.rotation.y;
                 if (cd < 60 || (ctx.frames + H.k) % 3 === 0) H.suit.pose(gesture(H, t, H));
                 // …a word to nobody in particular

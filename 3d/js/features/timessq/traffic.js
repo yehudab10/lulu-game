@@ -170,16 +170,16 @@ addPiece("traffic", root => {
             if (jump) { S.u = goal; S.lag = 0; S.side = 0; S.pass = 0; } else S.lag = goal - S.u;
             // (far behind, and nobody sees it here or where it should be: it slips back onto its time)
             if (S.lag > 40 && unseen(S.x, S.z)) { const w = wayAt(goal, 0, {}); if (unseen(w.x, w.z) && !cars.some(Q => Q !== S && !Q.gone && Math.hypot(Q.x - w.x, Q.z - w.z) < 12)) { S.u = goal; S.lag = 0; S.side = 0; S.pass = 0; S.stood = S.waited = 0; } }
-            const off = S.lag > du + 0.5; let room = 1e9, who = null;
+            const off = S.lag > du + 0.5; let room = 1e9, who = null, lead = 0;
             // the car in front of it
-            for (const Q of cars) { if (Q === S || Q.gone) continue; const d = wrap(Q.u - S.u); if (d <= 0 || d > 40) continue; const r = d - Q.half - S.half - 0.9; if (r < room) room = r; }
+            for (const Q of cars) { if (Q === S || Q.gone) continue; const d = wrap(Q.u - S.u); if (d <= 0 || d > 40) continue; const r = d - Q.half - S.half - 0.9; if (r < room) { room = r; lead = Q.v; } }        // (it moves too: she who follows it needn't brake for where it was)
             if (off) {
-                const line = (at, stop) => { const d = wrap(at - S.half - S.u); if (stop && d > -0.6 && d < 40) room = Math.min(room, Math.max(0, d)); };
+                const line = (at, stop) => { const d = wrap(at - S.half - S.u); if (stop && d > -0.6 && d < 40 && d < room) { room = Math.max(0, d); lead = 0; } };
                 line(LINES.broadway, Lt.broadway !== "green" || avBusy); line(LINES.avenue, Lt.avenue !== "green" || bwBusy);
                 for (const x of CROSSINGS) line(x.at - x.wide / 2 - 0.9, walkOn(x, t));
-            } else { const line = (at, busy) => { const d = wrap(at - S.half - S.u); if (busy && d > -0.3 && d < 12) room = Math.min(room, Math.max(0, d)); }; line(LINES.broadway, avBusy); line(LINES.avenue, bwBusy); }
+            } else { const line = (at, busy) => { const d = wrap(at - S.half - S.u); if (busy && d > -0.3 && d < 12 && d < room) { room = Math.max(0, d); lead = 0; } }; line(LINES.broadway, avBusy); line(LINES.avenue, bwBusy); }
             // whoever is in its way
-            let lead = 0, blocker = null;
+            let blocker = null;
             for (const o of ob) {
                 if (Math.abs(o.x - S.x) > 34 || Math.abs(o.z - S.z) > 34) continue;
                 for (const [px, pz] of o.pts) {
@@ -193,7 +193,7 @@ addPiece("traffic", root => {
             // its step: on time as long as nothing is in the way
             const cap = room < 1e8 ? Math.sqrt(lead * lead + 2 * tv.brake * Math.max(0, room)) : 1e9; let step = du;
             if (S.lag > du + 0.02) step = Math.min(S.lag, Math.min(du / sec + tv.extra, S.v + tv.pick * sec) * sec);
-            step = Math.max(0, Math.min(step, cap * sec, Math.max(0, room)));
+            step = Math.max(0, Math.min(step, cap * sec, Math.max(0, room) + lead * sec));
             S.u += step; S.lag = goal - S.u; S.v = step / sec;
             // stood behind her: the horn, then round her
             const stuck = blocker && step < 0.15 * sec && blocker.speed < 0.6; if (stuck) held++;
@@ -216,7 +216,7 @@ addPiece("traffic", root => {
     }
     function draw(t, n) {
         let k = 0, r = 0, p = 0, b = 0, s = 0; const cam = ctx.camera.position, cx = cam.x - O.x, cz = cam.z - O.z;
-        ctx.camera.getWorldDirection(_v); const dx = _v.x, dz = _v.z, far = ctx.gfx && ctx.gfx.tier === "high" ? 240 : 150;
+        ctx.camera.getWorldDirection(_v); const dx = _v.x, dz = _v.z, far = ctx.gfx && ctx.gfx.tier === "high" ? 240 : ctx.gfx && ctx.gfx.tier === "low" ? 105 : 150;
         const see = (x, z) => { const a = x - cx, b = z - cz, d = Math.hypot(a, b); return d < far && (d < 14 || a * dx + b * dz > d * 0.12); };      // (what's behind her isn't drawn)
         for (const S of cars) {
             if (S.gone || !see(S.x, S.z)) continue;

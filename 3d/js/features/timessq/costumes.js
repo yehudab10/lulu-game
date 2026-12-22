@@ -3,11 +3,14 @@
 //   makeSuit(id) → { obj, pose({ …}), dispose } — ONE skinned mesh, one draw (six stiff bones: body, head, two arms, two legs)
 //   bagelRing()  → the ring alone, to wear over somebody (Lulu, a friend, a stranger: houseitems › addWorn)
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+
+const high = () => !!(ctx.gfx && ctx.gfx.tier !== "low");         // (LOW: no shadow of their own, and a coarser build: rounder than it needs to be is half the triangles)
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Color();
 const BODY = 0, HEAD = 1, AL = 2, AR = 3, LL = 4, LR = 5;
 const GEO = {}; // unit shapes, shared
-const unit = k => GEO[k] || (GEO[k] = (k === "ball" ? new THREE.SphereGeometry(1, 14, 10) : k === "blob" ? new THREE.SphereGeometry(1, 8, 6) : k === "cyl" ? new THREE.CylinderGeometry(1, 1, 1, 12) : k === "cone" ? new THREE.ConeGeometry(1, 1, 8) : k === "seed" ? new THREE.OctahedronGeometry(1, 0) : k === "spike" ? new THREE.ConeGeometry(1, 1, 4, 1, true) : new THREE.BoxGeometry(1, 1, 1)).toNonIndexed());
+const unit = k0 => { const f = high(), k = k0 + (f ? "" : "-"); return GEO[k] || (GEO[k] = shape(k0, f)); }, shape = (k, f) => ( (k === "ball" ? new THREE.SphereGeometry(1, f ? 14 : 9, f ? 10 : 6) : k === "blob" ? new THREE.SphereGeometry(1, f ? 8 : 6, f ? 6 : 4) : k === "cyl" ? new THREE.CylinderGeometry(1, 1, 1, f ? 12 : 8) : k === "cone" ? new THREE.ConeGeometry(1, 1, f ? 8 : 6) : k === "seed" ? new THREE.OctahedronGeometry(1, 0) : k === "spike" ? new THREE.ConeGeometry(1, 1, 4, 1, true) : new THREE.BoxGeometry(1, 1, 1)).toNonIndexed());
 const rnd = i => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
 
 class Suit {
@@ -21,7 +24,7 @@ class Suit {
     /** a stick from a to b */
     rod(bone, color, a, b, r0, r1 = r0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz), g = new THREE.CylinderGeometry(r1, r0, l, 10); _q.setFromUnitVectors(_p.set(0, 1, 0), _s.set(dx / l, dy / l, dz / l)); g.applyQuaternion(_q); return this.add(g, bone, color, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); }
     /** tufts of fur over a ball */
-    fur(bone, at, size, n, len, cols, seed, skip = null) { for (let k = 0; k < n; k++) { const y = 1 - 2 * (k + 0.5) / n, a = k * 2.39996 + seed, r = Math.sqrt(1 - y * y), d = [Math.cos(a) * r, y, Math.sin(a) * r]; if (skip && skip(d)) continue; const pos = [at[0] + d[0] * size[0], at[1] + d[1] * size[1], at[2] + d[2] * size[2]]; _q.setFromUnitVectors(_p.set(0, 1, 0), _s.set(d[0], d[1] - 0.75, d[2]).normalize()); const e = new THREE.Euler().setFromQuaternion(_q); this.add("spike", bone, cols[k % cols.length], pos, [len * 0.42, len * (0.8 + rnd(k + seed) * 0.6), len * 0.42], [e.x, e.y, e.z]); } return this; }
+    fur(bone, at, size, n, len, cols, seed, skip = null) { if (!high()) { n = Math.round(n * 0.6); len *= 1.2; } for (let k = 0; k < n; k++) { const y = 1 - 2 * (k + 0.5) / n, a = k * 2.39996 + seed, r = Math.sqrt(1 - y * y), d = [Math.cos(a) * r, y, Math.sin(a) * r]; if (skip && skip(d)) continue; const pos = [at[0] + d[0] * size[0], at[1] + d[1] * size[1], at[2] + d[2] * size[2]]; _q.setFromUnitVectors(_p.set(0, 1, 0), _s.set(d[0], d[1] - 0.75, d[2]).normalize()); const e = new THREE.Euler().setFromQuaternion(_q); this.add("spike", bone, cols[k % cols.length], pos, [len * 0.42, len * (0.8 + rnd(k + seed) * 0.6), len * 0.42], [e.x, e.y, e.z]); } return this; }
     geometry(skin = true) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3)); if (skin) { g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(this.i, 4)); const w = new Float32Array(this.i.length); for (let k = 0; k < w.length; k += 4) w[k] = 1; g.setAttribute("skinWeight", new THREE.BufferAttribute(w, 4)); } return g; }
 }
 const SKIN = "#F2C9A1", eye = (S, b, x, y, z, r, lookX = 0, lookY = 0, white = "#FFFFFF") => S.add("ball", b, white, [x, y, z], r).add("blob", b, "#17131C", [x + lookX * r, y + lookY * r, z + r * 0.8], r * 0.42);
@@ -29,6 +32,7 @@ const shoe = (S, b, x, c, sole = "#FFFFFF") => S.add("ball", b, c, [x, 0.09, 0.0
 
 /** The ring: a bagel stood on its edge, `y` = its middle; seeds on the front, a schmear that has seen better days. */
 function ring(S, b, y, R = 0.6, r = 0.235, seeds = 90) {
+    if (!high()) seeds = Math.round(seeds * 0.5);
     const t = new THREE.TorusGeometry(R, r, 12, 26); t.scale(1, 1.04, 0.95); S.add(t, b, "#C98A45", [0, y, 0]);
     const top = new THREE.TorusGeometry(R, r * 0.96, 10, 26); top.scale(1, 1.04, 0.5); S.add(top, b, "#A9692B", [0, y, 0.13]);
     const sch = new THREE.TorusGeometry(R * 0.98, r * 0.5, 8, 26); sch.scale(1.01, 1.05, 1); S.add(sch, b, "#FFF8E7", [0, y, -0.13]);
@@ -106,7 +110,7 @@ const material = () => mat || (mat = new THREE.MeshLambertMaterial({ vertexColor
 export function makeSuit(id) {
     let G = GEOS.get(id); if (!G) { const S = BUILD[id](); GEOS.set(id, G = { g: S.geometry(), piv: S.piv }); }
     const bones = G.piv.map((p, i) => { const b = new THREE.Bone(); b.position.set(...(i ? p : [0, 0, 0])); return b; }); for (let i = 1; i < 6; i++) bones[0].add(bones[i]);
-    const m = new THREE.SkinnedMesh(G.g, material()); m.name = "TimesSqSuit_" + id; m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.25, 0), 1.7); m.castShadow = true;      // (its own sphere: three.js would measure every bone)
+    const m = new THREE.SkinnedMesh(G.g, material()); m.name = "TimesSqSuit_" + id; m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.25, 0), 1.7); m.castShadow = high();      // (its own sphere: three.js would measure every bone)
     const obj = new THREE.Group(); obj.add(m); const [body, head, al, ar, ll, lr] = bones;
     return {
         id, obj, mesh: m, high: HIGH[id], tris: G.g.attributes.position.count / 3,
@@ -116,6 +120,6 @@ export function makeSuit(id) {
 }
 let RING = null;
 /** The bagel alone, to wear: her face looks out of the hole. (Shared geometry: remove it from its parent, never dispose it.) */
-export function bagelRing() { if (!RING) { const S = new Suit(); ring(S, 0, 0, 0.58, 0.22, 80); RING = S.geometry(false); ringMat = new THREE.MeshLambertMaterial({ vertexColors: true }); } const m = new THREE.Mesh(RING, ringMat); m.name = "TimesSqBagel"; m.position.set(0, 1.5, 0); m.castShadow = true; const g = new THREE.Group(); g.add(m); return g; }
+export function bagelRing() { if (!RING) { const S = new Suit(); ring(S, 0, 0, 0.58, 0.22, 80); RING = S.geometry(false); ringMat = new THREE.MeshLambertMaterial({ vertexColors: true }); } const m = new THREE.Mesh(RING, ringMat); m.name = "TimesSqBagel"; m.position.set(0, 1.5, 0); m.castShadow = high(); const g = new THREE.Group(); g.add(m); return g; }
 /** The square is gone: its suits' shapes go too (the ring stays: a friend may have it on anywhere). */
 export function dropSuits() { for (const G of GEOS.values()) G.g.dispose(); GEOS.clear(); if (mat) { mat.dispose(); mat = null; } }
