@@ -90,6 +90,8 @@ W.guestMenu = async (p, c) => {
 };
 W.mind = (dt, her, c, p, rt) => { if (p && isOn()) W.errand = p.sp === "goose" ? gooseMind(dt, her, c, p, rt) : p.guest ? think(dt, her, c, p, rt) : petMind(dt, her, c, p, rt); };
 
+/** What this town has decided about goats (features/bigidea): "banned" | "mow" | "". */
+export function goatLaw() { try { const t = ctx.town && ctx.town.id, r = ctx.bigidea && ctx.bigidea.on ? ctx.bigidea.going().filter(g => g.st === "stands" && g.town === t) : []; return r.some(g => g.idea.do === "ban" && g.idea.what === "goats") ? "banned" : r.some(g => g.idea.what === "goatmow" && g.idea.do !== "close") ? "mow" : ""; } catch (e) { return ""; } }
 // ── the street answers ──
 W.street = (dt, c, p) => {
     if (p && p.sp === "goose") return;      // (she does her own talking: goose.js)
@@ -105,7 +107,7 @@ W.street = (dt, c, p) => {
     if (RT.street <= 0) {
         const kid = Math.random() < 0.45 && H.pedNear(c.x, c.z, TUNE.streetR, q => q.look === "kid"), q = kid || H.pedNear(c.x, c.z, TUNE.streetR + (busy ? 4 : 0), q => q.kind !== "bike" && q.type !== "dog");
         RT.street = q ? TUNE.streetGap[0] + Math.random() * (TUNE.streetGap[1] - TUNE.streetGap[0]) : 1.5;
-        if (q) { q.face(c.x, c.z, 4); q.say(pickOf(q.look === "kid" ? L.kid : L.street), 2.8); D.seen++; try { H.stare(9, 3); } catch (e) { /* nobody out */ } }
+        if (q) { q.face(c.x, c.z, 4); { const law = Math.random() < 0.5 ? goatLaw() : ""; q.say(pickOf(law ? L.law[law] : q.look === "kid" ? L.kid : L.street), 2.8); } D.seen++; try { H.stare(9, 3); } catch (e) { /* nobody out */ } }
     }
 };
 
@@ -183,5 +185,5 @@ ctx.animals = {
     guard, guards, call, post, hear, outHere, toShow,
     /** Every animal out on this screen right now: [{ x, z, r, what }] (features/ruckus: nobody flies into one). */
     around() { const o = HZ.list.map(h => ({ x: h.x, z: h.z, r: h.r, what: h.what })), c = W.comp; if (c && W.where === "foot") o.push({ x: c.x, z: c.z, r: 0.45, what: c.sp }); if (ctx.pets.netDebug) for (const p of ctx.pets.netDebug().pups) if (!p.attached && p.visible) o.push({ x: p.x, z: p.z, r: 0.45, what: p.sp }); return o; },
-    debug: { SW, showOpen, LC, garbage, spotsNow, actLocal, CT, hensOut, eggsBy, JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    debug: { goatLaw, SW, showOpen, LC, garbage, spotsNow, actLocal, CT, hensOut, eggsBy, JB, PR, GS, dogOdds, repeat, LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };

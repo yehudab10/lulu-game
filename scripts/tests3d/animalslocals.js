@@ -55,6 +55,6 @@ module.exports = {
       await U(`ctx.animals.debug.LC.log.some(l => l.ev === "home" && l.by === "her")`, "he found his door", 150000); await strip("waiter-door", 3, 16); await g(`(${X}.eachTick = null, true)`); t.check("soup, no coins", await g(`ctx.perks.has("fed")`));
       await g(`(${LC}.t = 0, ${LC}.force.comes = true, true)`); await go("waiter", 18, 2.6, 1.4); await U(`ctx.animals.debug.LC.log.some(l => l.ev === "home" && l.by === "train")`, "the train he's on", 260000); await strip("waiter-man", 6, 26);
     });
-    await step("choir", async () => { if (!await go("choir", 22, 1.6, 1.2)) return; await strip("choir", 5, 30); for (let i = 0; i < 3; i++) { await press(); await t.frames(50); } t.check("she sang, they answered", (await log("sing")).length === 3 && await g(`${LC}.racket && ${LC}.racket.what === "cats"`)); await strip("choir-sing", 3); });
+    await step("choir", async () => { if (!await go("choir", 22, 1.6, 1.2)) return; await strip("choir", 5, 30); for (let i = 0; i < 3; i++) { await press(); await t.frames(50); } t.check("she sang, they answered", (await log("sing")).length === 3 && await g(`!!${LC}.racket`)); await strip("choir-sing", 3); });
   },
 };

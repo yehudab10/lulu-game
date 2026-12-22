@@ -70,6 +70,8 @@ export const WHAT = {
     earlytrash: W("habit", "Garbage trucks at 5 a.m.", "garbage trucks at five in the morning", 200, 14, { loud: 2, trash: -1.5, jobs: 0.5 }, { noise: 8, trust: 2 }),
     flamingos: W("habit", "Plastic flamingos", "plastic flamingos", 90, 6, { silly: 2, shiny: 1, birds: 0.4 }, { fun: 4 }, { say: { birds: "They never move. They never eat. I've tried everything." } }),
     mustard: W("habit", "Too much mustard", "too much mustard", 90, 6, { pickle: 0.6, silly: 1, trash: 0.7 }, { fun: 3 }, { say: { pickle: ["", "First they come for the mustard. We all know what sits next to the mustard."] } }),
+    roosters: W("habit", "Roosters", "roosters", 130, 9, { loud: 1.8, birds: 1, old: 0.7 }, { noise: 9, food: -2 }, { say: { grump: ["Four in the morning. FOUR. He's not even right.", "I haven't slept since they moved in. I'm the one who should be crowing."], birds: "A rooster is a pigeon with ambition." } }),
+    goats: W("habit", "Goats on the sidewalk", "goats on the sidewalk", 140, 9, { silly: 1.5, green: 0.6, fun: 1, trash: -0.6, crowd: 0.4 }, { fun: 5, noise: 1, trust: -1 }, { say: { inspector: "A goat ate the form for goats. I have no procedure for that.", grump: "At least they don't double park." } }),
     // shops
     grocery: W("shop", "A grocery store", an("a grocery store", "the grocery store"), 1600, 40, { dear: -2, rival: 2, jobs: 2, traffic: 0.5 }, { food: -12, jobs: 6, traffic: 2 }),
     pickleshop: W("shop", "A pickle shop", an("a pickle shop", "the pickle shop"), 900, 22, { pickle: 2, rival: 1, jobs: 1 }, { food: -3, jobs: 3, fun: 2 }),
@@ -106,12 +108,15 @@ export const WHAT = {
     nap: W("event", "A napping contest", an("a napping contest", "the napping contest", "napping contests"), 260, 0, { loud: -2, silly: 1.5, fun: 0.7 }, { fun: 5, noise: -10 }, { say: { grump: "I've been in training for thirty years." } }),
     fireworks: W("event", "Fireworks", an("a night of fireworks", "the fireworks", "fireworks"), 800, 0, { loud: 2.5, fun: 2, danger: 1, crowd: 1, birds: -1.5 }, { fun: 14, noise: 14, safety: -3 }),
     feast: W("event", "One very long table", an("a feast at one very long table", "the feast", "feasts at very long tables"), 700, 0, { sweet: 2, crowd: 1, fun: 1, traffic: 1, dear: -0.5 }, { fun: 10, trust: 6, traffic: 6 }),
+    petshow: W("event", "A pet show", an("a pet show", "the pet show", "pet shows"), 420, 0, { fun: 1.8, crowd: 1, silly: 1, loud: 0.6, birds: 0.5, vanity: 0.5 }, { fun: 10, noise: 3, trust: 2 }, { say: { kids: "Can I bring my ant? He sits. He sits REALLY well.", birds: "Gladys has been doing her neck all week." } }),
     // services
     sweeping: W("service", "Street sweeping", an("more street sweeping", "the street sweeping", "street sweeping"), 420, 26, { trash: -2, jobs: 1, parking: -0.5 }, { trust: 5, jobs: 3 }),
     nightwatch: W("service", "A night watch", an("a night watch with flashlights", "the night watch", "a night watch"), 480, 28, { safe: 2, jobs: 1, loud: 0.3 }, { safety: 10, jobs: 2 }),
     shuttle: W("service", "A shuttle bus", an("a shuttle bus", "the shuttle bus", "the shuttle bus"), 650, 34, { fare: -1.5, traffic: -1, jobs: 1 }, { traffic: -8, jobs: 2, trust: 3 }),
     potholes: W("service", "Pothole fixing", an("a pothole crew", "the pothole crew", "pothole fixing"), 520, 30, { jobs: 1.5, danger: -1.5, loud: 1 }, { safety: 6, traffic: -3, jobs: 3 }),
     soup: W("service", "Hot soup on the corner", an("hot soup on the corner", "the hot soup", "hot soup on the corner"), 380, 26, { dear: -1, sweet: 1, rival: 0.5, crowd: 0.5 }, { food: -5, trust: 6 }),
+    goatmow: W("service", "Goats instead of lawnmowers", an("goats instead of lawnmowers", "the lawn goats", "goats instead of lawnmowers"), 360, 18, { loud: -1.2, green: 1.2, silly: 1, jobs: -0.6 }, { noise: -7, fun: 4, jobs: -1 }, { say: { union: "Do the goats have a contract? Do they get LUNCH? …It's all lunch?", grump: ["Finally. A lawnmower that shuts up.", "He did my lawn. He also did my newspaper."] } }),
+    petting: W("service", "A petting corner", an("a petting corner with two goats and a sheep", "the petting corner", "a petting corner"), 440, 22, { fun: 1.6, silly: 0.6, crowd: 0.8, trash: 0.7 }, { fun: 8, trust: 2, noise: 2 }, { say: { kids: "He sneezed on me! It was the BEST DAY!", parents: "They come home happy and smelling like a barn. I'll take it." } }),
     // somebody else's
     pushcart: W("rival", "The cart with the rude sign", an("the pushcart with the rude sign", "the pushcart with the rude sign", "the pushcart with the rude sign"), 520, 14, { rival: 1.5, sweet: 1, silly: 0.7, trash: 0.5 }, { food: -3, fun: 2 }),
     kugelhut: W("rival", "Kugel Hut", an("Kugel Hut", "Kugel Hut", "Kugel Hut"), 900, 22, { rival: 2, sweet: 1, dear: -0.7, jobs: 1 }, { food: -5, jobs: 4 }, { say: { shops: "Kugel HUT. It comes out of a TUBE." } }),
