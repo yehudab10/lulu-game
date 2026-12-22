@@ -112,6 +112,9 @@ export function setPlan(def, at = null) {
         const n = nodeOf(def.circle.ns, def.circle.ew);
         if (n) { n.circle = true; PL.circle = Object.assign({ node: n, x: n.x, z: n.z }, def.circle); }
     }
+    // crossings with a LIGHT, and stretches the town's own drivers stay out of (another feature runs the traffic there:
+    // features/timessq): def.signals = [[street, street] …] · def.keepOut = [{ street, from, to } …]
+    for (const [a, b] of def.signals || []) { const n = nodeOf(a, b); if (n) n.signal = true; }
     // blocks: between neighbouring parallel streets that actually bound the rectangle
     // (a street with `grid: false` — an attached town's extra approach street — bounds no block and shifts no block key)
     const xs = [...new Set(PL.STREETS.filter(s => s.axis === "ns" && s.data.grid !== false).map(s => s.c))].sort((p, q) => p - q);
@@ -258,7 +261,8 @@ export function cutAt(st, n, dir, d, w) {
     return na - dir * (w - sg * d * m) / Math.abs(k);
 }
 /** Does street st's traffic get a stop sign at node n? (Not on a priority road crossing a side street.) */
-export function stopsAt(st, n) { return !n.circle && !(st.priority && !otherAt(n, st.id).priority); }
+// (…and at a crossing with a light — def.signals — nobody has a stop sign)
+export function stopsAt(st, n) { return !n.circle && !n.signal && !(st.priority && !otherAt(n, st.id).priority); }
 
 // ── the road: same API as world.js's Road ────────────────────────────────
 const _c = {}, _l = {};
@@ -344,6 +348,12 @@ export function blocked(sid, dir, n) {
         if (a >= b.from - 0.1 && a < b.to - 0.1) return true;
     }
     return false;
+}
+/** Is the stretch of street sid past node n, going dir, one the town's own drivers keep out of? (def.keepOut) */
+export function keptOut(sid, dir, n) {
+    const list = PL.def.keepOut; if (!list) return false;
+    const st = PL.STREETS[sid], a = nodeAlong(st, n) + dir * 2;
+    return list.some(k => k.street === st.name && a > k.from && a < k.to);
 }
 /** Shortest path between nodes (Dijkstra over ≤ a few hundred nodes): [node…] from a to b, or null. */
 export function pathNodes(a, b, avoidBlocked = false) {

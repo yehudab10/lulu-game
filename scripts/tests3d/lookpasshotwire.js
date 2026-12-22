@@ -50,7 +50,8 @@ module.exports = {
       log(view, `HOTWIRE / BORROW in front of a shop door: ${borrowOnWalk} of ${walks} spots · between shops: ${between} of ${4 * 4}`);
       if (!TAG) t.check(`${view}: walking past a shop door, the shop wins over a parked car's HOTWIRE (${borrowOnWalk} of ${walks})`, borrowOnWalk === 0);
       // (b) walk up to a parked car beside her and face it: HOTWIRE / BORROW
-      const car = await g(`(() => { const F = ctx.foot.debug.F, a = ctx.town.spot("makolet"); let best = null, bd = 1e9; for (const pc of F.parked) { if (pc.busted) continue; const d = Math.hypot(pc.x - a.x, pc.z - a.z); if (d < bd) { bd = d; best = pc; } } return best ? { x: best.x, z: best.z, h: best.h } : null; })()`);
+      // (not one standing at a Q station's stairs: while a train is in, that spot is RIDE THE Q's, like a shop's door is the shop's)
+      const car = await g(`(() => { const F = ctx.foot.debug.F, a = ctx.town.spot("makolet"), Q = ctx.useit && ctx.useit.debug && ctx.useit.debug.station, doors = Q ? Q.ST.list.map(s => s.door) : []; let best = null, bd = 1e9; for (const pc of F.parked) { if (pc.busted || doors.some(q => Math.hypot(pc.x - q.x, pc.z - q.z) < 3 + 3.6)) continue; const d = Math.hypot(pc.x - a.x, pc.z - a.z); if (d < bd) { bd = d; best = pc; } } return best ? { x: best.x, z: best.z, h: best.h } : null; })()`);
       t.check(`${view}: a parked car near the makolet`, !!car);
       if (car) {
         let got = 0;

@@ -4,7 +4,7 @@ const path = require("path");
 const port = 20000 + process.pid % 20000;
 const url = "ws://127.0.0.1:" + port;
 module.exports = {
-  name: "overflow", fast: false, query: "&enable=multiplayer&mpurl=" + encodeURIComponent(url),
+  name: "overflow", fast: "real", query: "&enable=multiplayer&mpurl=" + encodeURIComponent(url),
   async run(t) {
     const relay = spawn(process.execPath, [path.join(__dirname, "../../server/local-relay.js")],
       { env: { ...process.env, PORT: String(port), WORLD_PLACE: "1" } });

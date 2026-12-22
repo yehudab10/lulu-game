@@ -1,6 +1,6 @@
 // 🐐 THE ANIMALS GET OUT — THE PICTURES (roadmap 89): how it MOVES, as strips of frames (→ smoke-shots/3d-animalspics-*.png with --shots).
 // APICS=<parts> runs only those: poster, climb, roof, stray, rooms, car, held.
-const Q = "&enable=world,town,life,atmos,storefronts,playershops,earn,foot,pins,homes,interiors,places,cityhall,law,pets,farm,animals";
+const Q = "&enable=world,town,life,atmos,storefronts,playershops,earn,foot,pins,homes,interiors,places,cityhall,law,underworld,secrets,moves,pets,farm,animals";
 module.exports = {
   name: "animalspics", viewport: { width: 390, height: 844 }, hasTouch: true, query: Q,
   save2d: { totalCoins: 2000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
@@ -41,6 +41,13 @@ module.exports = {
       { const r = await g(`ctx.animals.debug.climb({ r: 14 })`); t.check("her car is climbable", !!r && r.hers && r.hood > 0.5, JSON.stringify(r)); const l = await g(`(() => { const c = ctx.animals.debug.W.comp, l = c.leash; return { w: l && l.w, vis: l && l.mesh.visible, hand: !!(l && l.who), ph: ctx.foot.phase, person: !!ctx.foot.obj.userData.person, sp: c.sp, st: c.style, busy: c.busy }; })()`); t.check("the rope", l.vis, JSON.stringify(l)); }
       await strip("climb", 12, 14);
     });
+    // ③ the jobs (only when asked for: each needs `underworld` too): APICS=hunt | goose | hood | point
+    const X = "ctx.animals.debug", UD = "ctx.underworld.debug", only = (n, fn) => ONLY.includes(n) ? step(n, fn) : null;
+    const thief = async (dx, dz) => { await g(`(${UD}.UW.enc = null, ${UD}.force.dog = false, ctx.underworld.spawn("pickpocket"))`); await t.until(`!!__lulu3d.ctx.underworld.debug.E && !!__lulu3d.ctx.underworld.debug.E.p`, "a pickpocket", 20000); await g(`(() => { const E = ${UD}.E, F = ctx.foot.debug.F, h = F.lulu.obj.rotation.y; E.x = F.pos.x + Math.sin(h) * ${dz} + Math.cos(h) * ${dx}; E.z = F.pos.z + Math.cos(h) * ${dz} - Math.sin(h) * ${dx}; return true; })()`); };
+    await only("hunt", async () => { await back(3, 3.6, 2, 1.3); await g(`(ctx.pets.adopt("dog", { free: true, look: "goofy" }), ${X}.JB.force.dog = true, true)`); await thief(0.6, 3); await t.until(`(__lulu3d.ctx.underworld.debug.E || {}).phase === "run"`, "he runs", 20000); await strip("hunt", 16, 12); });
+    await only("goose", async () => { await back(3, 3.6, 2, 1.3); await g(`(ctx.animals.take("Mrs. Ganz", "yankel"), true)`); await t.frames(60); await t.shot("goose-side"); await thief(0.8, 9); await strip("goose", 14, 12); });
+    await only("hood", async () => { const c = await g(`(() => { const s = ctx.foot.debug.F.car.stub; return { x: s.x, z: s.z, h: s.h }; })()`); await stand(c.x + Math.sin(c.h) * 4.6 + Math.cos(c.h) * 2.2, c.z + Math.cos(c.h) * 4.6 - Math.sin(c.h) * 2.2, c.h + Math.PI + 0.3); await g(`(ctx.animals.take("Mrs. Ganz", "yankel"), true)`); await t.frames(40); await g(`ctx.animals.guard()`); await strip("hood", 4, 30); });
+    await only("point", async () => { const d = await g(`(() => { const h = ctx.homes.doors()[4]; ctx.secrets.debug.force(h.id, "fence"); return h; })()`); await g(`(ctx.pets.adopt("dog", { free: true, look: "goofy" }), true)`); const h = await g(`ctx.homes.debug.byId(${JSON.stringify(d.id)})`).catch(() => null); void h; await stand(d.ap.x + 5, d.ap.z + 3, Math.atan2(-5, -3)); await g(`(${X}.JB.noseT = 0.5, true)`); await strip("point", 10, 30); });
     for (const p of ONLY.filter(p => p.startsWith("r_"))) await step(p, async () => {
       const id = p.slice(2), pet = process.env.APICS_PET;
       await g(pet ? `(ctx.pets.adopt("${pet}", { free: true }), true)` : `(ctx.animals.take("Latke", "yankel"), true)`); await t.frames(20);

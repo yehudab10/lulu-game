@@ -12,7 +12,8 @@ import { registerKind } from "../../traffic.js";
 import { lodBody } from "./ambient.js";
 import { nearCarsMesh, setShapeAt } from "./carshape.js";
 import { skyUniforms } from "./nearcars.js";
-import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
+import { flowMeets } from "../openworld/towntraffic.js";
+import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, keptOut, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
 
 registerKind("town_van", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#C3C8CE" } });
 registerKind("town_bus", { len: 10.6, halfW: 1.25, circles: [-3.6, -1.2, 1.2, 3.6], r: 1.3, mass: 5, model: "roadevents_school_bus", paint: false });
@@ -252,7 +253,7 @@ function boxBusy(node, self) {
     const nw = toWorld(node.x, node.z, _nw), nx = nw.x, nz = nw.z;
     const r = node.r || 8, mine = self.data && self.data.town, side = !!mine && !PL.STREETS[mine.street].priority;
     for (const o of ctx.traffic.cars) {
-        if (o === self || o.hit) continue;
+        if (o === self || o.hit || o.data && o.data.flowCar && o.speed > 2) continue;      // (the through traffic: clearToGo looked at where it WILL be; one is always somewhere in the box at rush hour)
         const T = o.data && o.data.town;
         if (T && T.mode === "turn" && T.turn.node === node) return true;
         if (!T && Math.hypot(o.x - nx, o.z - nz) < r) return true;
@@ -291,15 +292,25 @@ function drive(dt, c) {
         if (circle) {
             if (dist < 18) v = Math.min(v, Math.max(4, dist * 0.6));       // "yield" (lol)
             if (dist < 0.4) beginTurn(c, T, st, node);
-        } else if (!stopsAt(st, node)) {
-            // the priority road: no stop sign, just ease off for the turn
-            if (dist < 20) v = Math.min(v, Math.max(5.5, dist * 0.5));
-            if (dist < 0.8) beginTurn(c, T, st, node);
-        } else if (dist < 24) {
-            v = Math.min(v, Math.max(T.roll ? 3.2 : 0, dist * 0.55));
-            if (dist < 0.8 && (T.roll || c.speed < 0.5)) {
-                T.waited += dt;
-                if ((T.roll || T.waited > T.wait) && !boxBusy(node, c)) { T.waited = 0; beginTurn(c, T, st, node); }
+        } else {
+            // (the through traffic never stops for this box, and the street she turns into may be full: look before going —
+            //  ci/reds2; a driver who has to wait waits AT the line, the roll-through kind too)
+            const wait = dist < 7 && !clearToGo(c, T, st, node, lineAt, dist);
+            if (wait) v = Math.min(v, Math.max(0, dist * 0.9));
+            // (at rush hour a left across both lanes may never open: after a while at the line, some other way will do)
+            T.held = wait && dist < 1.5 ? (T.held || 0) + dt : 0;
+            if (T.held > 6) { T.held = 0; T.pick = null; }
+            if (!stopsAt(st, node)) {
+                // the priority road: no stop sign, just ease off for the turn
+                if (dist < 20) v = Math.min(v, Math.max(5.5, dist * 0.5), wait ? Math.max(0, dist * 0.9) : 99);
+                if (dist < 0.8 && !wait) beginTurn(c, T, st, node);
+            } else if (dist < 24) {
+                const busy = dist < 3 && T.roll && boxBusy(node, c);
+                v = Math.min(v, Math.max(T.roll && !wait && !busy ? 3.2 : 0, dist * 0.55));
+                if (dist < 0.8 && (T.roll || c.speed < 0.5)) {
+                    T.waited += dt;
+                    if (!wait && (T.roll || T.waited > T.wait) && !boxBusy(node, c)) { T.waited = 0; beginTurn(c, T, st, node); }
+                }
             }
         }
     } else if ((T.dir > 0 ? st.a1 - along : along - st.a0) < 10) {
@@ -314,19 +325,31 @@ function drive(dt, c) {
     T.stuck = c.speed < 0.2 ? T.stuck + dt : 0;
 }
 
-function beginTurn(c, T, st, node) {
+/** Does a double-parked van stand in the lane `dir` of `street` between `node` and the next crossing? */
+function doubleParked(street, dir, node) {
+    const st = PL.STREETS[street], a = nodeAlong(st, node), nx = nodeAhead(st, a + dir * 2, dir), b = nx ? nodeAlong(st, nx) : dir > 0 ? st.a1 : st.a0;
+    return C.hazards.some(h => { const T = h.data.town, x = h.s - st.base; return T.street === street && T.dir === dir && (x - a) * dir > 0 && (b - x) * dir > 0; });
+}
+/** Which way this driver goes at `node` (rolled once, kept until it's through): a move of movesFrom, or null = turn round. */
+function moveAt(c, T, node) {
+    if (T.pick && T.pick.node === node) return T.pick.m;
     const R = routeOf(c.kind);
-    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node));
+    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node) && !keptOut(m.street, m.dir, node));
     if (R) { const ok = moves.filter(m => R.has(m.street)); if (ok.length) moves = ok; }
-    if (!moves.length) { T.dir = -T.dir; c.dir = T.dir; T.node = nodeAhead(st, c.s - st.base, T.dir); return; }
+    // (not into a block with a van double-parked in that lane: whoever did stood behind it for good, and the queue grew back into the
+    //  crossing — ci/reds2; if every way is like that, any will do)
+    { const ok = moves.filter(m => !doubleParked(m.street, m.dir, node)); if (ok.length) moves = ok; }
     const straight = moves.find(m => m.street === T.street);
-    const m = straight && C.rnd() < 0.5 ? straight : moves[Math.floor(C.rnd() * moves.length)];
+    const m = !moves.length ? null : straight && C.rnd() < 0.5 ? straight : moves[Math.floor(C.rnd() * moves.length)];
+    T.pick = { node, m };
+    return m;
+}
+/** The way through `node` from local point a: { pts, len, exitAlong } */
+function turnPath(T, st, node, m, a) {
     const nst = PL.STREETS[m.street];
     const na = nodeAlong(nst, node);
     const exitAlong = isCircle(node) ? na + m.dir * RING_OUT : cutAt(nst, node, -m.dir, laneD(m.dir), otherAt(node, nst.id).outer + 3);
     // the path (local coords): from here to the new lane
-    toLocal(c.x, c.z, _l);
-    const a = { x: _l.x, z: _l.z };
     const b = streetPoint(nst, exitAlong, laneD(m.dir), {});
     const pts = [a];
     if (isCircle(node)) {
@@ -348,9 +371,39 @@ function beginTurn(c, T, st, node) {
     pts.push(b);
     let len = 0;
     for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+    return { pts, len, exitAlong };
+}
+function beginTurn(c, T, st, node) {
+    const m = moveAt(c, T, node);
+    T.pick = null;
+    if (!m) { T.dir = -T.dir; c.dir = T.dir; T.node = nodeAhead(st, c.s - st.base, T.dir); return; }
+    toLocal(c.x, c.z, _l);
+    const P = turnPath(T, st, node, m, { x: _l.x, z: _l.z });
     T.mode = "turn";
-    T.turn = { pts, len, u: 0, node, to: m, exitAlong };
+    T.turn = { pts: P.pts, len: P.len, u: 0, node, to: m, exitAlong: P.exitAlong };
     c.free = true;
+}
+const turnV = (T, node, m) => Math.min(T.cruise, isCircle(node) ? 6.5 : m.street === T.street ? 8 : 5.5);
+/** May this driver, `dist` m from its line, go through the crossing now? Not while a car of the through traffic would meet
+ *  it on the way (features/openworld › flowMeets: where those really will be), nor into a queue standing where it comes out. */
+function clearToGo(c, T, st, node, lineAt, dist) {
+    // (one at a time through a crossing, the priority road's drivers too: two turning at once stood nose to nose in the box for good)
+    for (const o of ctx.traffic.cars) { const q = o !== c && !o.hit && o.data && o.data.town; if (q && q.mode === "turn" && q.turn.node === node) return false; }
+    const m = moveAt(c, T, node);
+    if (!m) {       // (turning round where the street ends: not into whoever is standing in the lane back)
+        const b = streetPoint(st, c.s - st.base, laneD(-T.dir), {}), q = toWorld(b.x, b.z, _nw);
+        return !ctx.traffic.cars.some(o => o !== c && !o.hit && Math.hypot(o.x - q.x, o.z - q.z) < 7);
+    }
+    const P = turnPath(T, st, node, m, streetPoint(st, lineAt, laneD(T.dir), {})), e = P.pts[P.pts.length - 1];
+    if (flowMeets(P.pts, P.len, Math.max(0, dist), c.speed, turnV(T, node, m), 3)) return false;
+    // (its OWN lane there: the cars waiting in the other one, 3.5 m over, once had three sides of Kings Hwy waiting for each other for good)
+    const w = toWorld(e.x, e.z, _nw), h = wH(headingOf(PL.STREETS[m.street], m.dir)), fx = Math.sin(h), fz = Math.cos(h), room = c.spec && c.spec.len > 8 ? 9 : 6;
+    for (const o of ctx.traffic.cars) {
+        if (o === c || o.speed >= 1) continue;
+        const dx = o.x - w.x, dz = o.z - w.z;
+        if (Math.abs(dx * fx + dz * fz) < room && Math.abs(-dx * fz + dz * fx) < 2.1) return false;
+    }
+    return true;
 }
 /** +1 / −1: which way round the circle keeps the island on the driver's left, from point a. */
 function ringSign(cx, cz, a, R) {
@@ -370,10 +423,12 @@ function lineMeet(a, ha, b, hb) {
 
 function turning(dt, c, T) {
     const tr = T.turn;
-    const v = Math.min(T.cruise, isCircle(tr.node) ? 6.5 : tr.to.street === T.street ? 8 : 5.5);
+    const v = turnV(T, tr.node, tr.to);
     // still give way to whoever's right in front
     const ahead = gapTurn(c);
-    const want = ahead < 9 ? 0 : v;
+    let want = ahead < 9 ? 0 : v;
+    // (held up half-way: before moving on, the same look for the through traffic as at the line)
+    if (want && c.speed < 1 && tr.u > 1 && flowMeets(tr.pts, tr.len, -tr.u, c.speed, v, 3)) want = 0;
     c.speed += Math.max(-9 * dt, Math.min(3 * dt, want - c.speed));
     tr.u += c.speed * dt;
     if (tr.u >= tr.len) {
@@ -399,13 +454,27 @@ function turning(dt, c, T) {
     let dh = hw - c.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
     c.h += dh * Math.min(1, dt * 8);
 }
+/** What stands in a turning driver's way: another car ON the way it's going (the rest of its curve + a car's length down the
+ *  street it comes out on), not whoever is in front of its nose for a moment — that was the car waiting at the next line, for the
+ *  box to be free: the two of them waited for each other, and the avenue filled up behind them (ci/reds2). Her: a cone, as ever. */
+const _gt = {};
 function gapTurn(c) {
-    let g = 1e9;
-    const fx = Math.sin(c.h), fz = Math.cos(c.h);
+    const tr = c.data.town.turn, near = [];
     for (const o of ctx.traffic.cars) {
-        if (o === c || o.hit) continue;
-        const dx = o.x - c.x, dz = o.z - c.z, f = dx * fx + dz * fz;
-        if (f > 0 && f < 12 && Math.abs(-dx * fz + dz * fx) < 2.4) g = Math.min(g, f);
+        if (o === c || o.hit || o.data && o.data.flowCar && o.speed > 2) continue;      // (the through traffic: it chose its moment)
+        if (Math.abs(o.x - c.x) < 14 && Math.abs(o.z - c.z) < 14) near.push(o);
+    }
+    let g = 1e9;
+    const fx = Math.sin(c.h), fz = Math.cos(c.h), P = tr.pts, last = P.length - 1;
+    if (near.length) for (let f = 1.5; f < 12 && g > 1e8; f += 1.5) {
+        let r = tr.u + f, i = 1;
+        for (; i < last; i++) { const sl = Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (r <= sl) break; r -= sl; }
+        const p0 = P[i - 1], p1 = P[i], q = r / (Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1);      // (past the end: straight on)
+        toWorld(p0.x + (p1.x - p0.x) * q, p0.z + (p1.z - p0.z) * q, _gt);
+        for (const o of near) {
+            if ((o.x - c.x) * fx + (o.z - c.z) * fz < 0) continue;                      // (behind it)
+            if (Math.hypot(o.x - _gt.x, o.z - _gt.z) < 2.3) { g = f; break; }
+        }
     }
     const car = ctx.car, dx = car.pos.x - c.x, dz = car.pos.z - c.z, f = dx * fx + dz * fz;
     if (!(ctx.foot && ctx.foot.active) && f > 0 && f < 12 && Math.abs(-dx * fz + dz * fx) < 2.4) g = Math.min(g, f);
@@ -428,6 +497,8 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
         const dir = C.rnd() < 0.5 ? 1 : -1;
         if (blocked(st.id, 1, st.cross[seg].node) && dir > 0) continue;
         if (blocked(st.id, -1, st.cross[seg + 1].node) && dir < 0) continue;
+        if (keptOut(st.id, 1, st.cross[seg].node)) continue;
+        if (doubleParked(st.id, dir, st.cross[dir > 0 ? seg : seg + 1].node)) continue;
         const p = streetPoint(st, along, laneD(dir), _p);
         const w = toWorld(p.x, p.z, _nw), wx = w.x, wz = w.z;
         if (Math.hypot(wx - car.pos.x, wz - car.pos.z) < minD) continue;

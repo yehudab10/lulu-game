@@ -4,7 +4,7 @@
 module.exports = {
   name: "secretspics",
   viewport: { width: 1280, height: 720 },
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   query: "&enable=town,life,law,atmos,storefronts,phone,places,foot,homes,houseitems,react,interiors,seasons,secrets&secrets=1",
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" } },

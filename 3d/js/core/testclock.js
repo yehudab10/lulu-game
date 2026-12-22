@@ -14,6 +14,10 @@
 //   • PACE    between the harness's waits, the old clock's pace (one step per ~133 ms of real time): the game time
 //             that passes between two test commands is what it always was; inside a wait, a step every browser frame
 //   • CLOCK   the page's timers + performance.now follow game time (scripts/lib/vclock.js)
+//   • REAL    a test file says `fast: "real"` (two friends on the relay: messages, moments, seats and the party clock live
+//             on the wall clock): one step per 1/30 s of REAL time, in a wait and between waits, and the page's own clocks —
+//             game time = real time, as for a player at 30 fps. Only the drawing is thinned out. (On the old clock such a
+//             page ran at 1–3 frames a second on CI: a friend's 8-second message was gone before her game had looked once.)
 //   • a real frame on demand: realFrame() draws one full-size picture (screenshots)
 import { ctx } from "./ctx.js";
 
@@ -28,6 +32,7 @@ export const TC = {
     //  game time that passes between two test commands is what it always was; only inside a wait does it run flat out)
     idleMs: cfg ? Math.max(1, +cfg.idleMs || 133) : 133,
     idleAt: 0,
+    real: !!(cfg && cfg.real), next: 0,     // (REAL: the wall time the next step is due)
     run: 0,             // harness: run flat out with no gate (the OTHER pages of a test, while it waits on one)
     gate: null,         // { frame, fn, hit }
     renders: 0,
@@ -46,7 +51,15 @@ export function idle() { const c = TC.clock; if (c && c.started) c.idle(); }
 /** The game holds (no steps) while a gate has been hit and the harness hasn't let go yet. */
 export function held() { return !!(TC.gate && TC.gate.hit); }
 /** "hold" (a gate was hit) · "burst" (the harness is waiting: flat out) · "idle" (the old clock's pace). */
-export function mode() { return held() ? "hold" : (TC.gate || TC.run > 0) ? "burst" : "idle"; }
+export function mode() { return held() ? "hold" : TC.real ? "real" : (TC.gate || TC.run > 0) ? "burst" : "idle"; }
+/** REAL: is the next step due? (kept at 30 a second; a page that can't keep up isn't made to run after the time it lost) */
+export function due() {
+    if (!TC.real) return true;
+    const r = realNow();
+    if (r < TC.next - 1) return false;
+    TC.next = Math.max(TC.next + STEP_MS, r - STEP_MS);
+    return true;
+}
 export const realNow = () => (TC.clock ? TC.clock.real() : performance.now());
 /** Harness: +1 / -1 — run flat out while it waits on another page of the same test. */
 export function runAdd(n) { TC.run = Math.max(0, TC.run + (n | 0)); return TC.run; }

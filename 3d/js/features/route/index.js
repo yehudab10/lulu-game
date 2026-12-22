@@ -64,7 +64,8 @@ export function settleAll() {
     for (const m of S.machines) {
         if (!m.spot) continue;
         if (m.off) { m.at = t; continue; }
-        const o = R.settle(m, spotOf(m.spot), t, Object.assign({ noTheft: !!thieves.own }, ENV), share(m));
+        const goose = !!(ctx.animals && ctx.animals.guards && ctx.animals.guards("machine", m.id));      // (nobody touches the box; one customer in six thinks better of it)
+        const o = R.settle(m, spotOf(m.spot), t, Object.assign({ noTheft: !!thieves.own || goose }, ENV), share(m) * (goose ? 0.85 : 1));
         if (o.robbed) { log(`🦹 Someone jimmied the box at ${placeName(m)} · −${fmt(o.robbed)}`); emit("route:rob", { id: m.id, n: o.robbed }); }
         if (o.gum) log(`${SHLOIMY.emoji} ${SHLOIMY.gummed} (${placeName(m)})`);
         if (o.jammed) { log(`${SPOTS[spotOf(m.spot)].emoji} Jammed at ${placeName(m)}.`); emit("route:jam", { id: m.id }); }
@@ -466,6 +467,9 @@ const thieves = {
     own: false,
     /** Her machines standing in this town with coins in the box: [{ id, x, z, box }]. */
     targets() { if (!live() || !W.set) return []; settleAll(); return S.machines.filter(m => m.spot && m.box > 0 && machineAt(m)).map(m => Object.assign({ id: m.id, box: m.box }, machineAt(m))); },
+    /** (features/animals) all her machines standing here, whatever's in them: [{ id, x, z }]; settle() = work them out up to now. */
+    machines: () => (live() && W.set ? S.machines.filter(m => m.spot && machineAt(m)).map(m => Object.assign({ id: m.id }, machineAt(m))) : []),
+    settle: () => settleAll(),
     /** A thief broke into one: the box (or `share` of it) is gone. → coins taken */
     rob(id, share = 1) {
         const m = S.machines.find(o => o.id === id);

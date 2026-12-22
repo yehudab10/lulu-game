@@ -126,7 +126,9 @@ function makeCopy(name, change) {
   fs.mkdirSync(dst, { recursive: true });
   walk(src);
   for (const [rel, fn] of Object.entries(change)) {
-    const f = path.join(dst, rel), txt = fn(fs.readFileSync(f, "utf8"));
+    const f = path.join(dst, rel), was = fs.readFileSync(f, "utf8"), txt = fn(was);
+    // (a "broken" copy that isn't broken tests nothing: the page's <script> tag grew an attribute once and it booted fine)
+    if (txt === was) throw new Error(`makeCopy(${name}): the change to ${rel} changed nothing`);
     fs.unlinkSync(f); fs.writeFileSync(f, txt);
   }
 }
@@ -315,7 +317,7 @@ module.exports = {
       const saveBefore = await saveNow();
 
       makeCopy("www-ota-next", { "3d/index.html": h => h.replace("</head>", '<script>window.__otaMarker = "next";</script></head>') });
-      makeCopy("www-ota-bad", { "3d/index.html": h => h.replace('<script type="module" src="js/main.js"></script>', "") });
+      makeCopy("www-ota-bad", { "3d/index.html": h => h.replace(/<script type="module" src="js\/main\.js"[^\n]*<\/script>/, "") });
       fs.mkdirSync(OTA_DIRS[2], { recursive: true });
       const put = (f, m) => fs.writeFileSync(path.join(OTA_DIRS[2], f), JSON.stringify(m));
       const next = manifestOf("www-ota-next", origin);

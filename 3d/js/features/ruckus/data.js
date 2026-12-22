@@ -106,12 +106,22 @@ export const GUESTS = {
 /** What the people who only SAW it do (each: a share of them, a pose, lines). */
 export const ONLOOKERS = {
     films: { w: 3, pose: "film", lines: ["This is going straight on the Shmooze.", "Do it AGAIN, I wasn't recording!", "Smile! …no, not you. HER."] },
-    cheers: { w: 3, pose: "cheer", lines: ["FINALLY, something to watch on this block!", "My money's on the girl!", "Left! LEFT! Use your LEFT!"] },
+    cheers: { w: 3, pose: "cheer", lines: ["FINALLY, something to watch on this block!", "I'm with the GIRL!", "Left! LEFT! Use your LEFT!"] },
     popcorn: { w: 1, pose: "wave", lines: ["Popcorn! Hot popcorn! Front row, two dollars!", "Peanuts! Kosher peanuts! Who's watching?"] },
     tuts: { w: 3, pose: "point", lines: ["On Avenue J! In BROAD daylight!", "I know her MOTHER.", "Is this what they teach now?"] },
 };
 export const COUSIN = { fight: 1, hits: 1, with: "hands", lines: ["WHO touched him?!", "That's my COUSIN! …second cousin!", "I was in the middle of LUNCH for this!"], won: ["Tell your friends."], lost: ["I barely even KNOW him!", "He owes me money anyway."] };
 
+/** 🚪 What comes to HER (comes.js). first / every: s on foot in town · after: ms before a grudge walks up · collect.from: what the avenue lets slide */
+export const COMES = {
+    first: 200, every: [260, 460], after: 4 * 60e3, kids: ["…later. There's KIDS.", "*fixes his collar* Hi, kids! We're DANCING!"],
+    grudge: { fight: 2, hits: 1, with: "hands", lines: ["YOU. Last time. My HAT.", "Remember me? I remember YOU. I remember the PAVEMENT.", "I went home. I thought about it. I came BACK."], won: ["NOW we're even. Good Shabbos.", "I feel so much BETTER."], lost: ["…okay. I'm letting it go. My therapist was right.", "Same pavement! It's the SAME PAVEMENT!"] },
+    mug: { secs: 13, start: ["*pulls a banana out of his coat*", "*looks left, looks right, looks at the rugelach*"], give: ["The RUGELACH! Hand it over! This is a BANANA and it's RIPE!", "Nobody move! I just want the BAG! The one with the BUTTER on it!"], more: ["ALL of them! The chocolate ones TOO!", "I'll PEEL it! Don't think I won't PEEL it!"], got: ["RUGELACH! I have RUGELACH!"], sorry: ["Okay! OKAY! I'll go to the BAKERY!"],
+        thanks: ["You SAVED them! They're from my SISTER!", "God bless you! …they're a little squashed.", "My HERO! No, you can't have one. They're COUNTED."], lost: ["My RUGELACH! I waited on LINE for those!", "And everybody just WATCHED."] },
+    collect: { from: 30, again: 25 * 60e3, secs: 4, walk: 5.5, hey: ["Hey. You. With the TAB.", "Excuse me. The AVENUE sent me."], ask: ["{n} coins. Stand still and we're friends. Walk, and we're not.", "The shops made a list. It's all you. {n}. I'll wait right here."],
+        off: ["She's WALKING. They always WALK.", "Okay. The OTHER way."], paid: ["A pleasure. {n}. I'll tell them you're a nice girl.", "{n}. Look at that. Nobody had to fly."], some: "{n}? …it's a start. I'll be back for the rest.", none: "NOTHING? …I've never felt so sorry for somebody I came to shake.",
+        row: { fight: 3, hits: 2, with: "hands", lines: ["Nothing personal."], won: ["And you STILL owe them.", "This was the CHEAP visit."], lost: ["I'm going back to SOFTWARE.", "They don't pay me enough. They pay me in MELONS."] } },
+};
 export const LINES = {
     dukes: ["*puts up her dukes* …so? Nu?", "*fists up* I've seen this in a MOVIE.", "*bounces on her toes* Float like a… something."],
     eye: ["Why are you holding that like THAT?", "…you wouldn't.", "Sweetheart, put that DOWN.", "Is this about the parking?"],
