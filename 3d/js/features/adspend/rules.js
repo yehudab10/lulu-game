@@ -1,7 +1,8 @@
 // features/adspend/rules.js — 💡 the screens' money, PURE (the Node test adspendrules + server/ads.mjs import it). Everything about the companies is
 // a function of the world's clock and the shared tape (stocks/rules.js, without her own world's news), so every phone sees the same square
 // and not one message is sent. Everything about her own ad takes its week, her record and a seed.
-import { COMPANIES, WEEK0, WEEK, DAY, PRICE, TURNS, AUCTION, HEALTH, RESULT, TIERS, LIFT, TASTE, CROOK, STYLES, FIRST, SECOND, PICS, KIND_IDS, LINES, PALS, ROOM, SHIFT, BOSS } from "./data.js";
+import { ADS } from "../timessq/data.js";
+import { JOKES, FACE, COMPANIES, WEEK0, WEEK, DAY, PRICE, TURNS, AUCTION, HEALTH, RESULT, TIERS, LIFT, TASTE, CROOK, STYLES, FIRST, SECOND, PICS, KIND_IDS, LINES, PALS, ROOM, SHIFT, BOSS } from "./data.js";
 import { h01, gauss, walk, rowOf, stateAt, eraAt, adResult } from "../stocks/rules.js";
 import { ADNEWS, LIFE } from "../stocks/data.js";
 import { SCREENS, on } from "../timessq/layout.js";
@@ -80,12 +81,19 @@ export function rotaNow(turns, n) {
 /** "kugel-1-3-0-7-2" = kind, picture, first word, second word, line, colours. A company's own: "co-nebech". → the ad, or null when it isn't one. */
 export function decode(code) {
     const p = String(code || "").split("-");
-    if (p[0] === "co") { const c = p.length === 2 && byId(p[1]); return c ? { co: c.id } : null; }
+    if (p[0] === "co") {
+        const c = byId(p[1]), f = p.length === 3 && /^f[0-2]$/.test(p[2]) ? +p[2][1] : -1; if (!c || (p.length !== 2 && f < 0)) return null; if (f < 0) return { co: c.id };
+        const A = ADS.find(a => a.id === c.id); return { id: "ad:" + p.join("-"), art: "lulu" + f, name: A.name, line: c.lines[0], c1: A.c1, c2: A.c2, ink: A.ink, pat: A.pat, face: c.id };      // ("co-kumquat-f1": her face in Kumquat's ad)
+    }
     if (p.length !== 6 || !KIND_IDS.includes(p[0]) || !p.slice(1).every(x => /^\d{1,2}$/.test(x))) return null;
     const [pic, a, b, l, c] = p.slice(1).map(Number), kind = p[0];
     if (p.slice(1).join("-") !== [pic, a, b, l, c].join("-") || !PICS[kind][pic] || !FIRST[a] || !SECOND[kind][b] || !LINES[l] || !PALS[c]) return null;
     const P = PALS[c]; return { id: "ad:" + code, art: PICS[kind][pic], name: `${FIRST[a]} ${SECOND[kind][b]}`, line: LINES[l].t, c1: P[0], c2: P[1], ink: P[2], pat: P[3], kind, style: LINES[l].s, crook: LINES[l].crook || "" };
 }
+/** What the box takes for a night: a shop's own ad, or one of the box's three pictures ("pic-0"). */
+export function decodeNight(code) { const m = /^pic-(\d)$/.exec(String(code || "")); if (m) return JOKES[+m[1]] ? Object.assign({ id: "ad:" + code }, JOKES[+m[1]]) : null; const d = decode(code); return d && d.kind ? d : null; }
+/** The week's company that would like a known face (one that is up and well), the look it hopes for, the pay. gigs = weeks she did one. */
+export function faceOffer(w, fame, gigs = []) { if (fame < FACE.ask) return null; const L = COMPANIES.filter(c => auction(w).spent[c.id] > 0), c = L[Math.floor(h01(`adface:${w}`) * L.length)], n = gigs.filter(g => w - g < FACE.weeks).length; return c && !gigs.includes(w) ? { co: c.id, name: c.name, want: Math.floor(h01(`adlook:${w}`) * 3), pay: Math.round((FACE.base + FACE.per * Math.min(100, fame)) * Math.pow(FACE.thin, n)) } : null; }
 export const encode = d => [d.kind, d.pic, d.a, d.b, d.l, d.c].join("-");
 /** What a week on a tier costs when `sold` of that size are already out (it climbs with every one: only so many walls). */
 export const priceOf = (tier, sold = 0, listed = false) => { const t = TIERS[tier]; return Math.round(t.price * (listed ? t.listed : 1) * Math.pow(1 + t.up, sold) / 5) * 5; };
@@ -110,7 +118,7 @@ export function place(turns, up) {
 export const tasteOf = w => STYLES.slice().sort((a, b) => h01(`adtaste:${w}:${b}`) - h01(`adtaste:${w}:${a}`));
 /** An ad's quality: the week's taste × luck × her good name (0 … 1.25, playershops' rep multiplier) × how often this very ad ran before. */
 export function qualityOf({ code, w, seed, rep = 1, ran = 0 }) {
-    const d = decode(code); if (!d) return 0; if (d.co) return 1;
+    const d = decode(code); if (!d) return 0; if (d.co || d.face) return 1;
     const q = TASTE.rank[tasteOf(w).indexOf(d.style)] * (1 + TASTE.luck * (h01(`adluck:${seed}`) * 2 - 1)) * TASTE.rep * rep * (d.crook ? TASTE[d.crook] : 1);
     return Math.max(TASTE.floor, q * Math.max(0.5, Math.pow(TASTE.wear, ran)));
 }

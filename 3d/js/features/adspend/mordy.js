@@ -9,7 +9,7 @@ import { Geo } from "../farm/geo.js";
 import { addPiece, T, shut, night } from "../timessq/state.js";
 import { SCREENS, on as onWall } from "../timessq/layout.js";
 import { face, words } from "../timessq/art.js";
-import { L, STYLES } from "./data.js";
+import { L, STYLES, FACE } from "./data.js";
 import * as R from "./rules.js";
 import * as AD from "./index.js";
 import { openStudio, openBoard } from "./studio.js";
@@ -78,6 +78,8 @@ export async function talk() {
         const B = AD.business(), mine = AD.mineUp().filter(a => !a.co), rows = [];
         rows.push([L.rowNew, async () => { if (!B.kinds.length) { await say(L.who, L.noShop, O); return true; } openStudio(); return false; }]);
         if (mine.length) rows.push([L.rowMine, async () => { const a = mine[mine.length - 1]; await say(L.who, a.told ? L.result[a.kind || R.verdict(a.q)](AD.percent()) : `The numbers come in two days after it goes up. Till then they just… look. Orders pay ${AD.percent()}% more so far.`, O); return true; }]);
+        const fo = AD.faceOffer();
+        if (fo) rows.push([FACE.row, async () => { const p = await choose(L.who, FACE.offer(fo.name, fo.pay), FACE.poses.concat(L.not), O); if (p == null || p < 0 || p > 2) return true; const r = AD.faceDone(p); if (!r) return true; await say(L.who, `${pick(r.good ? FACE.good : FACE.bad)} ${r.pay} coins.`, O); showOff(AD.V.show.screen); setTimeout(() => { try { ctx.banter.say(FACE.up); } catch (e) { /* */ } }, 1400); return false; }]);
         rows.push([L.rowWho, async () => { openBoard(); return false; }]);
         rows.push([L.rowTaste, async () => { const t = R.tasteOf(R.weekOf(AD.now())); await say(L.who, L.taste[t[0]] + L.tasteNot[t[STYLES.length - 1]], O); return true; }]);
         const i = await choose(L.who, n ? "What else?" : hi, rows.map(r => r[0]).concat(L.not), O);
