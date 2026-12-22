@@ -5,7 +5,7 @@
 //   • somebody else has an idea: his sign, him beside it, ✋ → back him or fight him; it falls, or stands and runs out by itself;
 //     it never costs her a coin she didn't choose to give, and never pays her one
 //   • the Don remembers · nothing with ?bigidea=0's switch, nothing on Shabbos · --shots
-const Q = "&enable=town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,storefronts,places,interiors";
+const Q = "&enable=atmos,town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,storefronts,places,interiors";
 module.exports = {
   name: "bigideaways",
   viewport: { width: 390, height: 844 },
@@ -17,7 +17,7 @@ module.exports = {
     const g = c => t.game(c), B = "ctx.bigidea.debug", E = B + ".E", S = B + ".S", shots = process.argv.includes("--shots");
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
     const say = () => g(`(document.querySelector(".bi-say") || {}).textContent || ""`), tap = sel => g(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`);
-    const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`), pickOpt = async re => { for (let k = 0; k < 14 && !(await opts()).length; k++) { await t.tap(0); await t.frames(3); } return t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent)); if (!b) return false; b.click(); return true; })()`); };
+    const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`), pickOpt = async re => { for (let k = 0; k < 30; k++) { const r = await t.L(`(() => { const L = [...document.querySelectorAll("#dialog .opt")], b = L.find(b => ${re}.test(b.textContent)); if (!b) return L.length ? "none" : "wait"; if (getComputedStyle(b).visibility === "hidden") return "typing"; b.click(); return "ok"; })()`); if (r === "ok") return true; if (r === "none") return false; if (r === "wait") await t.tap(0); await t.frames(6); } return false; };
     const drain = async () => { for (let k = 0; k < 20 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); } };
     const pics = async name => { if (!shots) return; for (const [w, h] of [[390, 844], [844, 390], [1920, 1080]]) { await t.page.setViewportSize({ width: w, height: h }); await g(`(document.body.classList.toggle("tv", ${w} > 1500), true)`); await t.frames(8); await t.shot(`${name}-${w}`); } await g(`(document.body.classList.remove("tv"), true)`); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); };
     await t.until(`__lulu3d.state === "title"`, "title", 90000);

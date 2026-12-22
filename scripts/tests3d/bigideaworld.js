@@ -4,7 +4,7 @@
 //   • fares, meters, road crews, patrols and the next election read it; everything is back when the idea ends
 //   • a lawsuit is a case in Courtroom 2B (the right defence wins it); a forged order: the paper, a judge, a warrant
 //   • nothing standing = every number exactly as always · --shots: the boards by day and by night
-const Q = "&enable=town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,realestate,playershops,coach,law,places,scandal,stocks,storefronts";
+const Q = "&enable=atmos,town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,realestate,playershops,coach,law,places,scandal,stocks,storefronts";
 module.exports = {
   name: "bigideaworld",
   viewport: { width: 844, height: 390 },
@@ -49,7 +49,7 @@ module.exports = {
     const goTo = (k, d = 4.4) => g(`(() => { const s = ${B}.SG.sites[${k}], F = ctx.foot.debug.F, a = s.h, x = s.x + Math.sin(a) * ${d}, z = s.z + Math.cos(a) * ${d}; F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); F.phase = "walk"; const yaw = Math.atan2(s.x - x, s.z - z); F.h = yaw; ctx.cam.free.reset(yaw, 0.6); return true; })()`);
     const look = async name => { await t.frames(30); for (const [w, h] of [[844, 390], [390, 844], [1920, 1080]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(10); await t.shot(`${name}-${w}`); } await t.page.setViewportSize({ width: 844, height: 390 }); };
     await goTo(0); await look("frozen-day");
-    await g(`(ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("night"), true)`); await look("frozen-night"); await g(`(ctx.atmos.debug.time("day"), true)`);
+    await g(`(ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("night"), true)`); await look("frozen-night"); await g(`(ctx.atmos.debug.time("noon"), true)`);
     await clear();
 
     // ── free pizza, dear food ──

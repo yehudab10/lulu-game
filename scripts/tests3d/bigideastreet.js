@@ -3,7 +3,7 @@
 //   • they come walking, they turn to her, one of them says what he wants; ✋ → she answers him right there (the same as her phone)
 //   • used to it: fewer; always been there: one man asleep on a chair; Shabbos: nobody
 //   • a parade is a parade: people march past, others wave · its cost: people ≤ 24, draws small · --shots: every kind of scene
-const Q = "&enable=town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,storefronts,places";
+const Q = "&enable=atmos,town,foot,homes,phone,clothes,cityhall,careers,power,react,bigidea,shops,storefronts,places";
 module.exports = {
   name: "bigideastreet",
   viewport: { width: 844, height: 390 },
@@ -22,7 +22,7 @@ module.exports = {
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
     await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
-    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.time("day"), ctx.atmos.debug.freeze(true), ctx.town.load("midwood"), true)`);
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.town.load("midwood"), true)`);
     await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood loads", 90000);
     if (await g(`!(ctx.town.active && ctx.town.id === "midwood")`)) await g(`(ctx.town.enter({ town: "midwood", speed: 0 }), true)`);
     await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "into Midwood", 20000);
@@ -47,7 +47,7 @@ module.exports = {
     for (let k = 0; k < 12 && !(await opts()).length; k++) { await t.tap(0); await t.frames(3); }
     const O = await opts(); t.check("the same answers as on her phone, said to his face", O.length >= 4 && O.some(x => /Talk/.test(x)) && O.some(x => /Pay/.test(x)) && O.some(x => /halfway/.test(x)), O.join(" | "));
     if (shots) for (const [w, h] of [[844, 390], [390, 844], [1920, 1080]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(8); await t.shot("talk-" + w); } await t.page.setViewportSize({ width: 844, height: 390 });
-    await t.L(`([...document.querySelectorAll("#dialog .opt")].find(b => /Talk/.test(b.textContent)).click(), true)`); await t.frames(6);
+    for (let k = 0; k < 30 && await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => /Talk/.test(b.textContent)); if (!b) return false; if (getComputedStyle(b).visibility !== "hidden") b.click(); return true; })()`); k++) await t.frames(6);
     t.check("it worked: he lets it go", await g(`${S}.runs[0].fights[0].left === 0`));
     for (let k = 0; k < 20 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); }
     await t.until(`!__lulu3d.ctx.bigidea.debug.ST.ST.scenes.some(A => A.S.loop)`, "the picket line goes home", 8000);
@@ -64,7 +64,7 @@ module.exports = {
 
     // ── a parade ──
     await clear(); await stand("throw", "parade", "mw_j", { quiet: 1, b: 1 }); await here("the parade"); await t.frames(40);
-    t.check("a parade marches past, and people watch it", await g(`(() => { const A = ${ST}.scenes[0]; return A.S.day === "parade" && A.S.loop.n >= 6 && A.S.people.length >= 3; })()`)); await t.frames(150); await goTo(4.5, 3); await pic("parade");
+    t.check("a parade marches past, and people watch it", await g(`(() => { const A = ${ST}.scenes[0]; return A.S.day === "parade" && A.S.loop.n >= 6 && A.S.people.length >= 3; })()`)); await t.frames(150); await goTo(4.5, 3); await pic("parade"); if (shots) { await g(`(() => { const A = ${ST}.scenes[0], q = A.C.peds[0], F = ctx.foot.debug.F, x = q.x + Math.sin(q.h) * 6, z = q.z + Math.cos(q.h) * 6; F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); const y = Math.atan2(q.x - x, q.z - z); F.h = y; ctx.cam.free.reset(y, 0.4); return true; })()`); await t.frames(26); await t.shot("parade-front"); await g(`(ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("night"), true)`); await t.frames(40); await t.shot("parade-night"); await g(`(ctx.atmos.debug.time("noon"), true)`); }
     if (shots) {
       for (const w of ["feast", "cookoff", "onesong", "picklefest", "nap", "fireworks"]) { await clear(); await stand("throw", w, "mw_j", { quiet: 1, b: 1 }); await here(w); await goTo(5.5, 3); await pic("day-" + w); }
       for (const [who, k] of [["pickle", "barrels"], ["parents", "strollers"], ["kids", "chalk"], ["family", "herring"], ["tenants", "petition"], ["grump", "glare"], ["shops", "pricewar"], ["birds", "flock"], ["mayor", "speech"], ["inspector", "inspection"]]) { await clear(); await stand("free", "rents", "midwood", { fight: [who, k] }); await here(k); await goTo(5.5, 1.5); await pic("fight-" + k); }
