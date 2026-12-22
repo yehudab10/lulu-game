@@ -18,7 +18,7 @@ export const UI = {
     size: ["Very small", "Regular size", "Very big"], tue: "Only on Tuesdays", tueOff: "Every day",
     told: { from: "Ima", start: ["{name} is telling everybody about {gist}. Not nicely. Go and talk. Wear a sweater.", "The whole building's talking about {gist}. {name} is the loud one. Do something, mamaleh.", "I heard it from the fish man: {name} is against {gist}. You have time. Don't wait for all of it."],
         losing: ["They're winning, about {gist}. I didn't raise you to let {name} win.", "It's not looking good for {gist}. Go NOW. The soup will wait."] },
-    wait: "One second. Somebody's still talking.", signed: (y, n) => [y ? `${y} ${y === 1 ? "person" : "people"} on the boardwalk signed for it` : "", n ? `${n} signed against it` : ""].filter(Boolean).join(", ") + ".",
+    wait: "One second. Somebody's still talking.", signed: (y, n) => [y ? `${y} ${y === 1 ? "person" : "people"} signed for it` : "", n ? `${n} signed against it` : ""].filter(Boolean).join(", ") + ".",
     kept: "Nobody paid for it any more, so it stopped.",
     began: ["It's out there now. Listen.", "You said it out loud. There's no putting it back.", "Somebody's already heard. It was a quiet street."],
 };

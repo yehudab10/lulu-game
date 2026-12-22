@@ -57,9 +57,13 @@ const geo = () => (GEO.board ? GEO : Object.assign(GEO, {
 let paint = null;
 const paintMat = () => paint || (paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
 
+/** By the sea there's no street: Coney Island's own places (its local x, z and which way is the sea; people stand on the land side). */
+const SHORE = { ci_walk: [[-22, 93.4], [44, 93.4]], ci_beach: [[-14, 116]], ci_pier: [[-54.6, 132, 1, 0]] };
 /** Where the boards of an idea stand (world): on its street, or on six of the town's (the ones with shops first). */
 export function placesFor(idea, k = 0) {
     const B = ctx.town && ctx.town.built, P = I.WHERE[idea.where]; if (!B || !PL.STREETS.length) return [];
+    const shore = SHORE[idea.where], C = ctx.coney;
+    if (shore && C && C.toWorld) return shore.map(([x, z, nx = 0, nz = 1], i) => { const w = C.toWorld(x, z), o = C.toWorld(0, 0), q = C.toWorld(nx, nz), n = Math.hypot(q.x - o.x, q.z - o.z) || 1; return { x: w.x, z: w.z, nx: (q.x - o.x) / n, nz: (q.z - o.z) / n, street: P.card, h: Math.atan2(q.x - o.x, q.z - o.z) + TUNE.turn * (i % 2 ? -0.5 : 0.5) }; });
     const long = PL.STREETS.filter(s => s.a1 - s.a0 > 60), own = STREET[idea.where] && PL.byName[STREET[idea.where]];
     const list = P.kind === "town" || !own ? long.map(s => [Object.values(STREET).includes(s.name) ? 0 : 1, I.roll(idea.seed, s.name), s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, TUNE.town).map(x => x[2]) : Array(TUNE.street).fill(own), out = [];
     const o = {}, w = {};

@@ -6906,6 +6906,11 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
 - **Other people's ideas**: a run with `by` (an interest) + `name`; `engine.js › othersBegin` starts one every 45 minutes of play, one a town, `ideas.js › ideaOf`
   finds the sentence he'd love most; she backs or fights it (`sides_` / `side`, `answerTheirs`), it runs out by itself, it never costs or pays her by
   itself. `going()` / `needsHer()` are hers only, `theirs(town)` the others'.
+- **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first
+  beat; each beat is asked for there and brings back what the others said. Theirs are read every 3 minutes in the town she's in, `replay`ed, and kept in
+  `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's
+  hers to answer. A yes or a no, once (`vote`), 🚩 `report`. Her tenants' rent ignores them (`price("rent", town, true)`). The relay runs
+  the same `ideas.js`: change the rules there → the relay is redeployed, or the two disagree and her law goes on in her own town.
 - **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
   *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
   push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.
