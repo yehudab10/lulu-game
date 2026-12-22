@@ -70,10 +70,10 @@ async function body(t, guests) {
     return Hp.until(`ctx.state === "playing"`, "host driving", 30000);
   };
 
+  const E = await g(`ctx.town.exitOf("lakewood") || 0`);   // (Lakewood's own exit — each town has its own)
   if (!(+process.env.QAF_ARRESTS > 1)) {
   // ════ 1. the driver crosses an ATTACHED town's line with the passenger in ════
   await moved(Hp); await moved(A);
-  const E = await g(`ctx.town.exitOf("lakewood") || 0`);   // (Lakewood's own exit — each town has its own)
   for (const P of [Hp, A]) await P.game(`(ctx.town.load("lakewood"), ctx.town.load("midwood"), true)`);
   for (const P of [Hp, A]) await P.until(`ctx.town.loaded("lakewood") && ctx.town.loaded("midwood")`, `${P.label}: both towns' models`, 120000);
   // both up the lane toward the interchange (the towns build in slices from 900 m out, on each screen)
