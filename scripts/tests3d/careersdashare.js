@@ -15,7 +15,7 @@ const SHOTS = process.argv.includes("--shots");
 
 module.exports = {
   name: "careersdashare",
-  fast: false,     // (two pages on the relay keep a real performance.now)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 844, height: 390 },
   query: Q0,
   save2d: { totalCoins: 3000, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid", cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },

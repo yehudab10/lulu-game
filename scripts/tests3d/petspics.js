@@ -5,7 +5,7 @@
 const Q = "&enable=world,town,life,atmos,storefronts,phone,places,foot,pins,homes,seasons,interiors,decor,moves,pets";
 module.exports = {
   name: "petspics",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: Q,

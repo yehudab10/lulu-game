@@ -7,7 +7,7 @@
 //   --shots → smoke-shots/3d-petskit-*.png (the line-up, each species close, the clips)
 module.exports = {
   name: "petskit",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
   query: "&enable=pets",
   async run(t) {

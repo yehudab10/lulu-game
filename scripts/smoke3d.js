@@ -35,6 +35,10 @@ const FW = require("./lib/fastwait.js");
 const { evalRetry } = require("./lib/evalretry.js");
 const TESTS = path.join(__dirname, "tests3d");
 const SHOTS = process.argv.includes("--shots");
+// SMOKE3D_TOURS=0 (the night run): --shots saves each file's own t.shot() pictures as always, but the files don't see the flag — a
+// hundred of them answer it with a PICTURE TOUR for whoever is building the thing (both phone shapes, the slow clock: 22 files took 9,800 s
+// instead of 2,000 and careersmayor went red on a picture). No check lives in a tour; the night run plays what everybody plays at home.
+if (process.env.SMOKE3D_TOURS === "0") process.argv = process.argv.filter(a => a !== "--shots");
 const PROF = !!process.env.SMOKE3D_PROF;
 // THE FAST TEST CLOCK (3d/js/core/testclock.js): the picture is drawn every 6th frame on a small canvas, the game runs
 // a step every browser frame while a test waits (and the old pace between its commands), t.frames / t.until hold
@@ -42,13 +46,13 @@ const PROF = !!process.env.SMOKE3D_PROF;
 // same checks — far fewer draws.
 //   ON BY DEFAULT for every file, except a file that says `fast: false` (it measures draws / pictures per frame, or
 //   it's `core`, the real-time canary).  SMOKE3D_FAST=0 → every file on the old clock (one draw per 1/30 s step);
-//   SMOKE3D_FAST=1 → the same as the default.
+//   SMOKE3D_FAST=1 → the same as the default;  SMOKE3D_FAST=force → also the files that say `fast: false` (to try one).
 //   `fast: "real"` — for two friends on the relay: the same thinned-out drawing, but game time runs at REAL time (30 steps a
 //   second) and the page keeps its own clocks: what lives on the wall clock (messages, the party clock, presence) and what lives on
 //   game time stay together, as they are for players.
 const FAST_ENV = process.env.SMOKE3D_FAST;
 const FAST_CFG = { every: +process.env.SMOKE3D_FAST_EVERY || 6, scale: +process.env.SMOKE3D_FAST_SCALE || 0.25, anim: +process.env.SMOKE3D_FAST_ANIM || 8 };
-const fastFor = mod => mod.fast === false || FAST_ENV === "0" ? false : mod.fast === "real" ? "real" : true;
+const fastFor = mod => FAST_ENV === "0" || (mod.fast === false && FAST_ENV !== "force") ? false : mod.fast === "real" ? "real" : true;
 const ONLY = process.env.SMOKE3D_ONLY ? new RegExp("^(" + process.env.SMOKE3D_ONLY.split(",").join("|") + ")$") : null;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg", ".glb": "model/gltf-binary", ".json": "application/json" };
@@ -265,14 +269,16 @@ async function runFile(browser, base, file) {
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))
     .filter(f => !ONLY || ONLY.test(f.replace(/\.js$/, "")));
-  for (const f of files) await runFile(browser, base, f);
-  await browser.close();
-  server.close();
-  // (SMOKE3D_TIMES=<file>: each file's wall time + clock + pass, for scripts/durations.js — CI uploads it)
-  if (process.env.SMOKE3D_TIMES) {
+  // (SMOKE3D_TIMES=<file>: each file's wall time + clock + pass, for scripts/durations.js — CI uploads it. Written after EVERY file: a machine
+  //  that ran out of its 150 minutes uploaded nothing, so the files that were too slow were the ones nobody ever measured)
+  const times = () => {
+    if (!process.env.SMOKE3D_TIMES) return;
     fs.mkdirSync(path.dirname(path.resolve(process.env.SMOKE3D_TIMES)), { recursive: true });
     fs.writeFileSync(process.env.SMOKE3D_TIMES, JSON.stringify(results.map(r => ({ name: r.name, s: r.s, clock: r.fast ? "fast" : "slow", pass: !r.fails.length, fails: r.fails })), null, 1));
-  }
+  };
+  for (const f of files) { await runFile(browser, base, f); times(); }
+  await browser.close();
+  server.close();
   const bad = results.filter(r => r.fails.length);
   if (bad.length) {
     console.log(`\nsmoke3d: FAILED — ${bad.map(r => `${r.name} (${r.fails.join(", ")})`).join("; ")}`);

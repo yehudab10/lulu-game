@@ -98,7 +98,9 @@ async function body(t, guests) {
   const sp0 = await g(`${D}.S().roles.cop.sp`);
   const coins0 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
   // 4. the ask → her chip → STOP → law's own arrest on HER device
-  t.check("the cop asks (the relay gave an aid)", (await g(`${PV}.arrest(${PV}.target())`)) === true);
+  const tgt = await g(`(() => { const x = ${PV}.target(); return x ? { d: +x.d.toFixed(1), name: x.name } : { none: true, peers: ${PV}.peers(true), out: !!${PV}.PV.out, cfg: ${PV}.PV.cfgOn }; })()`);
+  const asked = await g(`${PV}.arrest(${PV}.target())`);
+  t.check("the cop asks (the relay gave an aid)", asked === true, JSON.stringify(tgt) + " " + JSON.stringify(await g(`${PV}.PV.log.slice(-3)`)));
   if (!await B.until(`!!${PV}.PV.inc`, "her game checked it and shows the chip", 30000)) { t.check("her log", false, JSON.stringify(await B.game(`${PV}.PV.log`))); return; }
   t.check(`the chip names the officer (${await B.game(`${PV}.PV.inc && ${PV}.PV.inc.name`)})`, (await B.game(`${PV}.PV.inc.name`)) === copName);
   t.check("her ✋ STOP is there", (await B.game(`${PV}.STOP_SPOT.label()`)) === "🙌 STOP" && !!(await B.game(`${PV}.STOP_SPOT.pos()`)));

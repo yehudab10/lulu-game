@@ -106,7 +106,7 @@ function make(friends, second = false) {
     t.check("the other one is gone; she plays on and gets her tickets", await A.until(`!${H}.game`, "the race ends", 120000) && await A.game(`ctx.arcade.tickets`) > k0 && await A.until(`!${H}.with.length`, "the lane is free", 30000));
   };
   return {
-    name, fast: false, viewport: { width: 844, height: 390 }, query: Q, save3d: S3,
+    name, fast: "real", viewport: { width: 844, height: 390 }, query: Q, save3d: S3,
     save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
     async run(t) {
       relay = await startRelay(PORT); setWallCap(8 * 60000); const guests = [];
