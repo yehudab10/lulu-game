@@ -41,6 +41,9 @@ import { input, glyph } from "../../input.js";
 import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { railNow } from "../town/rail.js";
+import { SWITCH as SUBWAY } from "../subway/data.js";
+import { shell, crowd, lens as carLens, hold } from "../subway/car.js";
+import { hourNow } from "../../core/daytime.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const ST = () => ctx.useit && ctx.useit.debug && ctx.useit.debug.station;
@@ -274,6 +277,9 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         const d = rt.data, B = kit(rt), set = rt.set, dark = dim(), to = rt.opts.to || L.id, from = rt.opts.from || (to === "home" ? L.id : "home"), out = stopNo(to) > stopNo(from);
         Object.assign(d, { t: 0, to, from, out, stay: false, up: false, done: false, said: 0, doze: 0, v: 0 });
         set.hemi.color.set("#FFF6E4"); set.hemi.groundColor.set("#9A948A"); set.hemi.intensity = 1.7; set.sun.intensity = dark ? 0.5 : 1.1; set.sun.position.set(-5, 9, 3);
+        // (one car, one look, on every ride: features/subway/car.js; `?subway=0` = the first one, below)
+        d.car = SUBWAY.on ? shell(rt, { ads: L.say.ads, dark, strip: ["MIDWOOD"].concat(L.stops.map(q => q.name.split(" · ")[0]))[out ? "slice" : "reverse"]() }) : null;
+        if (!d.car) {
         // the shell: floor, ceiling, the walls below + above the windows, the pillars between them
         B.box(W * 2 + 0.2, 0.1, LEN * 2, "#5C6166", 0, -0.05, 0); B.box(0.8, 0.012, LEN * 2, "#6F757B", 0, 0.006, 0);
         B.box(W * 2 + 0.2, 0.1, LEN * 2, "#ECEBE6", 0, HH + 0.05, 0);
@@ -299,8 +305,11 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         L.say.ads.forEach((a, i) => { const s = i % 2 ? 1 : -1; B.sign(a.lines, s * (W - 0.012), 2.08, -5.2 + Math.floor(i / 2) * 3.4, 1.6, 0.34, { bg: a.bg, fg: a.fg, font: 54, ry: -s * Math.PI / 2 }); });
         // the ceiling's light strips
         for (const s of [-1, 1]) { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.16, 0.02, LEN * 2 - 0.6)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFF8E6" }))); m.position.set(s * 0.62, HH - 0.01, 0); rt.add(m); }
+        }
         // outside
         d.view = L.view(rt, { out, dark, cold: cold(), day: set.sun.intensity });
+        if (d.car) { const all = crowd(rt, { seed: Q.key + d.to, hour: hourNow(), cold: cold() }); d.riders = all.map(q => q.p.obj); d.talker = d.riders[0] || null; }
+        else {
         // the riders: a seat each, by the train (friends on it see the same car)
         let h = 0; for (const c of Q.key + d.to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const seats = [[1, -3.9], [-1, -4.4], [-1, -3.3], [1, -4.9], [-1, 2.9], [1, 3.4], [-1, 3.9], [1, 5.6], [-1, 5.9]], TALK = 0;
@@ -313,6 +322,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
             const p = rt.person("rider" + i, key, { x: s * (W - 0.3), z, ry: -s * Math.PI / 2 }, { pose: { sit: true }, faceLulu: false, role: "seat", colors: { Top: cs[(i * 3 + (h % 7)) % cs.length], Bottom: "#263238" } });
             d.riders.push(p.p.obj); if (i === TALK) d.talker = p.p.obj;
         });
+        }
         d.seat = { x: W - 0.36, z: PLACES[0], ry: -Math.PI / 2 };
         rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
         rt.bounds = { x0: -W + 0.62, x1: W - 0.62, z0: -LEN + 0.5, z1: LEN - 0.5 };
@@ -323,7 +333,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
             action: () => { if (d.offer()) d.stay = !d.stay; else if (d.up) { d.up = false; rt.luluPose = { sit: true }; } else if (d.t > L.ride.dozeAfter) d.doze = 1; else { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); } } });
         { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }      // (features/alive hangs a wall clock + a fan in a room without one: not in a train)
         rt.askLeave = async () => { await rt.say("Lulu", L.say.moving, { emoji: "🚇" }); };
-        rt.updateCamera = (dt, snap) => lens(rt, dt, snap);
+        rt.updateCamera = (dt, snap) => (d.car ? carLens(rt, d, dt, snap) : lens(rt, dt, snap));
         leg(d); CAR.rt = rt;
     }
     /** This leg's length and lines (the first one's are the line's own). */
@@ -351,6 +361,11 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
             const others = ctx.together && ctx.together.mates ? ctx.together.mates() : [], taken = z => others.some(m => Math.abs(m.z - z) < 0.5 && m.x > 0.5);
             if (taken(d.seat.z) && Math.random() < 0.6) { const f = PLACES.find(z => !taken(z)); if (f != null) { d.seat.z = f; d.hot.z = f; } }
         }
+        if (d.car) {
+            const n = L.stops.length, i = k => (out ? k : n - k); d.car.stripAt(i(stopNo(d.to)), d.done);
+            // (the stick stands her up, as in town)
+            if (!d.up && !d.done && !d.doze && !ctx.dialogOpen && d.t > 0.8 && Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5) { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); }
+        }
         const lines = d.lines;
         { const at = d.offer() && d.up ? rt.lulu.obj.position : d.seat; d.hot.x = at.x; d.hot.z = at.z; }
         if (d.said < lines.length && u > lines[d.said].at && !ctx.dialogOpen) {
@@ -361,10 +376,11 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         if (!d.done && u >= 1 && d.stay && d.on()) { const n = d.on(); emit(L.event, { to: n, phase: "stay" }); Q.from = d.from = d.to; Q.to = d.to = n; leg(d); return; }
         if (!d.done && u >= 1 && (d.ready || d.t > T + 45) && !ctx.dialogOpen) { d.done = true; emit(L.event, { to: d.to, phase: "stop" }); rt.leave(); }
     }
-    function luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); } }
+    function luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); }
+        else if (d.car) { d.holdK = (d.holdK || 0) + ((Math.abs(o.position.x) > 0.3 && Math.hypot(rt.vel.x, rt.vel.z) < 0.25 && d.v > 0.12 ? 1 : 0) - (d.holdK || 0)) * 0.15; hold(rt.lulu, d.holdK); } }
     defineInterior({
         id: L.room.id, name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: L.room.tagline,
-        model: "homesKit", models: ["npcMan", "npcWoman", "npcKid"],
+        model: "homesKit", models: ["npcMan", "npcWoman", "npcKid", "town_bochur"],
         music: "../story-relax.mp3", light: "indoor", sky: "#BFE3F7",
         cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,
         build, tick, luluPost, dispose() { CAR.rt = null; },
