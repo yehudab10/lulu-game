@@ -1328,6 +1328,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feature | in a party | how / why |
 |---|---|---|
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
+| adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
@@ -1406,6 +1407,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own; HER CART shows on the others (pose bit 64: `def.shareBits` / `def.mate`, in the bits the room already sends). 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]). 🥯 Bagel Drop + 🎡 the Wheel of Kugel: personal (each screen draws its own board / turns its own wheel; 0 messages — her result is her own; others see her at it).
+| animals 🐐 | **on**: a goat along is a pet's five numbers (`d.pe` / `d.x.pe`); the loose one + the posters are the world clock's | Behind `?animals=0`. Rooms' answers are hers; a meal is one small event. The loose goat's slot follows the world clock online, the device's alone or in a 🎉 party. |
 | farm 🐐 | **the world's** (the place + the herd); her pen personal, shown | Behind its switch (`?farm=1`). The place is a fixed lap metre; the herd is a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `herd.js › herdClock`): every friend sees the same animals in the same places, nothing sent. Petting / feeding / her pen / the eggs / Yankel's talk are her own; friends near her see her gesture (useit's pose), the animal answer and her pen's animals through one small `farm` event (`ctx.mp.event`; the public relay only — in a 🎉 party's own room the herd still matches, the pats aren't relayed). Never in Dina's mode. |
 | campus 🍊 | **the world's** (the place, its people, the food truck, the keynote); purchases + lunch personal | Behind its switch (`?campus=0`). The place is a fixed lap metre; the staff on its walks and the keynote are pure functions of the shared clock (the world clock online, the party's clock in a 🎉 party — `life.js › clockS`, `keynote.js › keyClock`): every friend sees the same people in the same places and the same slide at the same second, nothing sent. The four rooms are one shared copy each (`together/rooms.js › SHARED`, "kumquat"): friends inside see each other. Rafi's line, a buy, a lunch are hers alone. Never in Dina's mode. |
 | robbery 🦹 | **personal** (off in a party game) | A job is her own business: the till's menu, the take, the hot purse, the status ladder. Friends near her see what the world already shares — the cop's foot chase (law's), the person shouting on the sidewalk (homes' crowd line). No relay message. In a party GAME (`ctx.party.activity()`) nothing starts. |
@@ -5764,6 +5766,31 @@ never a real company's mark, building shape or product.
 - Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`) ·
   `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`) · `campusjobs`.
 
+## The animals get out (`features/animals/`, roadmap 89, `ci/animals`)
+
+`ctx.animals`, behind `data.js › SWITCH` (`?animals=0`; tests `&enable=animals`). What it is: FEATURES › animals; the audit: `3d/docs/next/ci-animals.md`.
+
+- **The guest slot** (pets/index.js `GUEST`, `along()`, `ctx.pets.setGuest({ sp, look, name })`): one animal along at a time. A guest is
+  shaped like one of her pets, never saved in `pets`, never fed; everything that asked for "the active pet" asks `along()`. Its species are
+  rows in pets/data.js `SPECIES` (`comes: "rope"`), outside `SPECIES_ORDER` (the store's shelf), at the END of `WIRE_ORDER` (the wire's
+  letters never move; an older copy draws nothing for a letter it doesn't know). Save: `animals` { g: { n, from, day, look } }.
+- **Errands** (pets/world.js `W.errand` = { step(dt, her, c, clamp) → still at it, stop(c) }, `W.mind` decides, `endErrand()` at every door,
+  car and drop): outdoors and in rooms the companion does the errand instead of following. `eatErrand`, `climbErrand` (hood / roof heights
+  measured once per car shape by a ray), `leaveErrand`. Kit clips: `yank`, `chew`, `leap`, `lord`.
+- **Doors** (`doors.js`): `ctx.pets.waitsAt(id)` = `staysOut(id)` while the feature is on. A tick after `interior:enter` (pets/rooms.js
+  has put the animal in): the exchange by `KIND`, said only by a person in the camera's view (`seen`). A new room needs nothing: it falls to
+  "shop"; give it a row in `KIND` if it's another kind of place. Test `animalsrules` walks every registered room id.
+- **The loose ones** (`loose.js`): `outNow(T, town)` is pure in the clock; `layHerd` finds a free kerb (places/out.js `kerbAt`, careers/scene.js
+  `kerbClear`), `layCow` one of three lap metres kept clear with `world.reserve`. `herding.js › wish()` (pure) is one animal's will; an animal
+  is stepped by the screen of the player nearest to it (`owns`) and rides on her update as `d.az` = [group, i, dx×10, dz×10, …] (≤ 5 + 1 animals,
+  0 extra messages, validated in multiplayer/net.js); who is up in the wagon = a room note { lo, m: mask } per change (≤ 7 an escape).
+- **A car always stops** (`hazards.js › HZ.list`, rebuilt every frame): town/cars.js `otherWalkers`, openworld/towntraffic.js (`playersHere`,
+  `blockedAhead`, `flowBlocked`) and roadevents' `blockers` read it; her own car through `hook("controls")`: speed held to √(2·20·room).
+  Measured 25 … 80 m/s straight at the cow with gas + nitro: nearest 3.4 m, 0 damage. Anything new that walks on a road: push it on the list.
+- **Cost** (six animals + the wagon + Zalmen in view, 4 alternated pairs): LOW +10 draws / +8 k triangles, MEDIUM +15 / +24 k; nothing past 150 m.
+- **Everyone sees it**: posters + the loose goat = the world clock, 0 messages; hers = `d.pe`; a meal = one `goat` event; who took the
+  loose one = one claim + one room note. The street's answers are lines said on her own screen.
+
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
 
 The owner, 2026-12-11: "a pet store and system in place. Must be viewable for all players. Must be integrated nicely.
@@ -6833,6 +6860,18 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   while nobody else drives it, handed back when she walks out.
 - `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
 - **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
+
+### Who is on the screens (`features/adspend/`, roadmap 85 B, `ci/adspend`)
+
+- `rules.js` is PURE and is the whole of it: `sizeAt / healthAt / budgetOf` (the shared tape WITHOUT her own world's events, so every phone agrees) → `auction(week)` → `turnsAt(T)`
+  (who is in trouble this hour is struck out) → `place(turns, bookings)` (players' ads into the first turn of a few fixed screens a size) → `rotaNow(turns, n)`. `server/ads.mjs` and the Node test import it.
+- The square asks: `timessq/state.js › SOURCE.by = { ads(), rota(n), key(), news() }` (`ctx.timessq.source(o)`; null = its own rota). `key()` changes when the answer does, so a screen turns over
+  within half a second. A company's words change by the week: the sheet repaints that cell only; an ad no screen shows gives its place up. ≤ 4 different players' ads at once (`ROOM`; more take 10-minute turns).
+- **An ad's code** (`"kugel-1-3-0-7-2"`, `"co-nebech"`): kind, picture, two words, line, colours. `decode(code)` is the ONLY way from a code to a picture, on the phone and on the relay: anything else is null.
+- **The price**: `stocks/data.js › ADNEWS` + a listing's `ads` = the size of its weekly step, a walk by week number (−½σ²: fair, as the keynote's), from 2026-12-27 on, so nothing before it moved.
+- **Her ad** lives in `lulu3dSave.adspend` (`ads`, `ran`, `heat`, `boss`); `settle()` brings the figures after two days, the Commission, the end of the week. The relay's part (`net.js`): config once a session,
+  the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
+- `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
 

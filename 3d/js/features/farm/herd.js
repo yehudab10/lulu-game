@@ -238,7 +238,7 @@ export function tickHerd(H, dt, players, eye = null) {
         c.h += dh * Math.min(1, dt * (moving ? 7 : 3));
         a.pose = moving ? (fast ? (B.scatter ? "flap" : "run") : B.water && !a.way ? "swim" : "walk") : pose;
         if (a.view) {
-            const g = a.view.group, far = eye ? Math.hypot(c.x - eye.x, c.z - eye.z) : 0, show = far < a.far;
+            const g = a.view.group, far = eye ? Math.hypot(c.x - eye.x, c.z - eye.z) : 0, show = far < a.far && !(ctx.animals && ctx.animals.gone(a.def.id));      // (it's out: features/animals)
             if (g.visible !== show) g.visible = show;
             if (!show) continue;
             g.position.set(c.x, c.y, c.z); g.rotation.y = c.h;

@@ -3,7 +3,7 @@
 //   midpoint construction (Lévy) so any instant costs ~LEVELS hashes: no Math.random, nothing stored, the same tape for
 //   everyone. A random walk is a fair game; the −½σ² term makes the PRICE fair too (no drift to ride).
 //   HER WORLD: event jumps (move()) on top — permanent for a drop, a declared fade only for a rise — squashed into ±CAP.total.
-import { LIST, TAPE, FEES, CAP, HOURS, DEPTH, IMPACT, LIFE, NEWS } from "./data.js";
+import { LIST, TAPE, FEES, CAP, HOURS, DEPTH, IMPACT, LIFE, NEWS, ADNEWS } from "./data.js";
 
 export function h01(s) {
     let h = 2166136261 >>> 0;
@@ -41,6 +41,12 @@ export function tapeLog(row, n) {
 export const showsBy = (key, T) => Math.max(0, Math.floor((T - TAPE.EPOCH - key.at) / key.every) + 1);
 /** A listing's keynote jumps by T: a walk by show number (fair: −½σ² a show). */
 export function keyLog(row, T) { if (!row.key) return 0; const m = showsBy(row.key, T), s = row.key.sig; return s * walk("key:" + row.t, m) - 0.5 * s * s * m; }
+/** 📺 The advertising figures that are out by T (one a week), and what they did to a listing's price: a fair walk by week number (−½σ² each).
+ *  The seed ("ada:") is a choice: of four tried, one ("ads:") drew an 80-year path so unlucky that stocksrules' reader + insider lines fell just short. */
+export const adWeeksBy = T => Math.max(0, Math.floor((T - ADNEWS.from - ADNEWS.at) / ADNEWS.every) + 1);
+export function adLog(row, T) { if (!row.ads) return 0; const m = adWeeksBy(T); return m ? row.ads * walk("ada:" + row.t, m) - 0.5 * row.ads * row.ads * m : 0; }
+/** How week m's figures (m = 1, 2 …) came out: a standard normal, > 0 = people liked it. */
+export const adResult = (t, m) => (m > 0 ? walk("ada:" + t, m) - walk("ada:" + t, m - 1) : 0);
 /** Her world's part at T from her event list [{ at, pct, fade }] (pct = a fraction; a fade in days, rises only). */
 export function eventLog(evs, T) {
     let x = 0;
@@ -92,7 +98,7 @@ export function stateAt(row, T, evs) {
     const E = eraAt(row, T);
     if (E.dead) return { price: 0, era: E.e, dead: true };
     const n = stepOf(T), n0 = stepOf(E.start), dt = (T - E.start) / Y;
-    let x = Math.log(E.p0) + tapeLog(row, n) - tapeLog(row, n0) + keyLog(row, T) - keyLog(row, E.start) + (Math.log(1 + (row.mu || 0)) + lifeComp(row)) * dt;
+    let x = Math.log(E.p0) + tapeLog(row, n) - tapeLog(row, n0) + keyLog(row, T) - keyLog(row, E.start) + adLog(row, T) - adLog(row, E.start) + (Math.log(1 + (row.mu || 0)) + lifeComp(row)) * dt;
     for (let y = Math.floor((E.start - TAPE.EPOCH) / Y); y <= Math.floor((T - TAPE.EPOCH) / Y); y++) for (const ev of yearEvents(row, y)) if (ev.kind !== "bust" && ev.at > E.start && ev.at <= T) x += ev.j;
     if (row.div) x += exDates(E.start, T).length * Math.log(1 - row.div / LIFE.quarters);
     x += eventLog((evs || []).filter(e => e.at >= E.start), T);

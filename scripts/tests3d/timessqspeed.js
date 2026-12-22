@@ -1,9 +1,10 @@
 // ⏱️ TIMES SQUARE-ISH AGAINST GELT STREET (ci/timessq; the plan's bar: no slower on LOW and MEDIUM): she stands on the plaza, then on Gelt St, four
 // times each by turns; the same page, the same sky, every frame timed by itself (update + draw + gl.finish). TS_TIER=low|medium, TS_WHEN=noon|night|rain,
 // TS_PAIRS=4. In software WebGL the pixels cost far more than on a phone and the draws far less: read the draws + triangles beside the times.
+// TS_ADS=0: without the companies' ads + Mordy (ci/adspend).
 // Without TS_SPEED=1 it only checks the counts (a timing on a shared machine is no verdict).
 const tsq = require("../lib/tsq.js"), q0 = tsq({}), RUN = !!process.env.TS_SPEED, TIER = process.env.TS_TIER || "low", WHEN = process.env.TS_WHEN || "noon", PAIRS = RUN ? +(process.env.TS_PAIRS || 4) : 1;
-module.exports = Object.assign({ name: "timessqspeed", fast: false, viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, query: q0.Q, async run(t) {
+module.exports = Object.assign({ name: "timessqspeed", fast: false, viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, query: q0.Q + (process.env.TS_ADS === "0" ? "" : ",adspend"), async run(t) {
   const g = t.game, q = tsq(t);
   if (!await q.there() || !await q.foot(-100, 246, 0)) return;
   await q.sky(WHEN === "rain" ? "night" : WHEN, WHEN === "rain" ? 0.9 : 0); await t.until(`__lulu3d.ctx.timessq.debug.T.X.ready()`, "painted", 20000);
