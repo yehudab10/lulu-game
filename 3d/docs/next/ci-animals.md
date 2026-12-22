@@ -91,6 +91,12 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - A loose animal's position rides on the nearest player's own update. No relay change.
 
 ## Hand-over (for whoever does ③)
+- **First: land it.** ① + ② are finished on `ci/animals` with main merged in; `scripts/land.sh` was refused by a permission check on 2026-12-22. Once it's
+  through: change the `ci/animals` row in AGENTS.md to LANDED. Nothing else is left for this landing.
+- Tested on the merged head (17 files): all green except `animals` (a slip in the test, fixed, green since) and `towntraffic` (once red under load, then
+  green 2 of 2 here and 2 of 2 on main; that test runs without this feature, so its traffic changes do nothing there). Before the merge: 47 close files.
+- Not run: the rest of the suite (the nightly run's), the two-player HERD (only the cow and the goat were tried with two players), HIGH graphics, Lakewood's
+  herd, a real phone. Looked at: upright by day and night, the cow sideways too; the rooms and the goat on the street only upright by day.
 - A new animal at her side = a row in pets/data.js `SPECIES` (`comes: "rope"`, or `"heel"` for the goose), its names at the end of `NAMES`, its letter at
   the END of `WIRE_ORDER`, a `SIZE`; `ctx.animals.take()` knows goats only today (make it take a species), `think()` in mind.js is the goat's mind.
 - The pets' jobs hang on `W.mind` / `W.errand` (pets/world.js): a dog's nose = an errand that walks to a `secrets` place; careful, `W.mind` is only
