@@ -52,7 +52,9 @@ vec3 ground(float pat, vec2 p, vec2 size, vec3 a, vec3 b, float t) {
     else { k = clamp(0.5 + p.y / size.y, 0.0, 1.0); }
     return mix(a, b, clamp(k, 0.0, 1.0));
 }
-vec4 cell(vec4 c, vec2 q) { if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0); return texture2D(tSheet, c.xy + c.zw * q); }
+// (dx, dy: how fast the picture runs across the screen, from the unbroken coordinate: at the seam between two cells the picture would else be
+//  read from its smallest copy, a hair-thin wrong line)
+vec4 cell(vec4 c, vec2 q, vec2 dx, vec2 dy) { if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0); return textureGrad(tSheet, c.xy + c.zw * q, dx * c.zw, dy * c.zw); }
 void main() {
     float kind = vS.y, px = 0.0; vec2 size = vS.zw; vec3 col;
     if (kind > 0.5 && kind < 1.5) {                               // the bulbs: a chase round the marquee
@@ -72,8 +74,8 @@ void main() {
         if (mode > 1.5) {                                         // the countdown
             g = mode > 2.5 ? ground(0.0, p, size, vec3(0.75, 0.0, 0.25), vec3(0.1, 0.0, 0.35), uT * 2.0) : ground(3.0, p, size, vec3(0.02, 0.03, 0.12), vec3(0.09, 0.05, 0.3), uT);
             float da = uDigN * 0.56, fit = min(1.0, sa / da) * (uDigN < 3.5 ? 0.98 : 0.9);        // (the digits' own box: n × 0.56 wide for 1 high)
-            vec2 q = p / size.y / fit; q.x = q.x / 0.56 + uDigN * 0.5; q.y += 0.5;
-            if (q.x >= 0.0 && q.x < uDigN && q.y > 0.0 && q.y < 1.0) { int i = int(floor(q.x)); float d = uDig[i]; vec4 s = texture2D(tSheet, uDigCell.xy + vec2((d + fract(q.x)) * uDigCell.z, q.y * uDigCell.w)); g = g * (1.0 - s.a) + s.rgb; }
+            vec2 q = p / size.y / fit; q.x = q.x / 0.56 + uDigN * 0.5; q.y += 0.5; vec2 qx = dFdx(q), qy = dFdy(q);
+            if (q.x >= 0.0 && q.x < uDigN && q.y > 0.0 && q.y < 1.0) { int i = int(floor(q.x)); float d = uDig[i]; vec4 s = textureGrad(tSheet, uDigCell.xy + vec2((d + clamp(fract(q.x), 0.01, 0.99)) * uDigCell.z, q.y * uDigCell.w), qx * uDigCell.zw, qy * uDigCell.zw); g = g * (1.0 - s.a) + s.rgb; }
         } else {
             // the ad's two faces: the picture, then the words; blinds / a slide / squares between them
             float P = 8.0 + 3.0 * h1(sd + 3.0), c = mod(t, P), two = step(0.001, vB.z), way = floor(h1(sd + 7.0) * 3.0);
@@ -82,11 +84,12 @@ void main() {
             m *= two;
             vec4 R = m > 0.5 ? vB : vA; float ca = R.z / R.w * 0.5;         // (the cell's width ÷ height)
             float fit = (sa > ca ? ca / sa : 1.0), fy = (sa > ca ? 1.0 : sa / ca);
+            vec2 q0 = p / size * vec2(1.0 / fit, 1.0 / fy), qx = dFdx(q0), qy = dFdy(q0);
             float b = m > 0.5 ? 0.9 + 0.035 * sin(t * 5.0) : 0.92 + 0.05 * sin(t * 2.2); float tilt = uQuiet > 0.5 ? 0.0 : (m > 0.5 ? 0.0 : 0.035 * sin(t * 1.7));
             vec2 q = p / size * vec2(1.0 / fit, 1.0 / fy) / (uQuiet > 0.5 ? 0.92 : b); q += vec2(-q.y / ca, q.x * ca) * tilt; q += 0.5;
-            vec4 s = cell(R, q); g = g * (1.0 - s.a) + s.rgb;
+            vec4 s = cell(R, q, qx, qy); g = g * (1.0 - s.a) + s.rgb;
             // a wide screen has room left: the same picture again on both sides
-            if (sa > ca * 1.9 && mode < 0.5) for (float k = -1.0; k < 1.5; k += 2.0) { vec4 s2 = cell(R, q + vec2(k * 1.02, 0.0)); g = g * (1.0 - s2.a) + s2.rgb; }
+            if (sa > ca * 1.9 && mode < 0.5) for (float k = -1.0; k < 1.5; k += 2.0) { vec4 s2 = cell(R, q + vec2(k * 1.02, 0.0), qx, qy); g = g * (1.0 - s2.a) + s2.rgb; }
             if (uQuiet < 0.5) { float sw = fract(vUv.x * 0.6 + vUv.y * 0.25 - t * 0.11 - h1(sd)); g += vec3(0.22) * smoothstep(0.035, 0.0, abs(sw - 0.5)); }
         }
         g += vec3(0.9) * max(0.0, 1.0 - (uT - vE.x) * 2.2) * step(0.0, uT - vE.x);        // (a new picture arrives with a blink)

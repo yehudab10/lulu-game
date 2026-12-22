@@ -111,16 +111,17 @@ export const ART = {
 export function words(g, text, x, y, w, h, ink, max = 2, edge = null) {
     if (!text) return;
     const W = text.split(" "), font = s => `900 ${s}px "Fredoka", "Arial Black", Arial, sans-serif`;
+    const air = s => { if ("letterSpacing" in g) g.letterSpacing = `${(s * 0.035).toFixed(2)}px`; };       // (room for the outline between an I and a V)
     let best = null;
     const tryLines = n => { // split into n lines as even as they come
         const out = []; let rest = W.slice(); const total = text.length;
         for (let i = n; i > 1; i--) { const goal = rest.join(" ").length / i; let l = [rest.shift()]; while (rest.length > i - 1 && (l.join(" ") + " " + rest[0]).length <= goal + 2) l.push(rest.shift()); out.push(l.join(" ")); }
         out.push(rest.join(" ")); return total ? out.filter(Boolean) : out;
     };
-    for (let n = 1; n <= Math.min(max, W.length); n++) { const L = tryLines(n); g.font = font(100); const wide = Math.max(...L.map(l => g.measureText(l).width)) / 100, s = Math.min(w / wide, h / (L.length * 1.06)); if (!best || s > best.s) best = { s, L }; }
-    const s = best.s; g.font = font(s); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    for (let n = 1; n <= Math.min(max, W.length); n++) { const L = tryLines(n); g.font = font(100); air(100); const wide = Math.max(...L.map(l => g.measureText(l).width)) / 100, s = Math.min(w / wide, h / (L.length * 1.06)); if (!best || s > best.s) best = { s, L }; }
+    const s = best.s; g.font = font(s); air(s); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const dark = edge || (lum(ink) > 0.5 ? "rgba(20,8,30,.9)" : "rgba(255,255,255,.95)");
-    best.L.forEach((l, i) => { const yy = y + (i - (best.L.length - 1) / 2) * s * 1.02 + s * 0.04; g.lineWidth = s * 0.16; g.strokeStyle = dark; g.strokeText(l, x, yy); g.fillStyle = ink; g.fillText(l, x, yy); });
+    best.L.forEach((l, i) => { const yy = y + (i - (best.L.length - 1) / 2) * s * 1.02 + s * 0.04; g.lineWidth = s * 0.14; g.strokeStyle = dark; g.strokeText(l, x, yy); g.fillStyle = ink; g.fillText(l, x, yy); });
 }
 const lum = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 /** One face of an ad into a w × h cell at (0, 0): "wide" (picture + name) · "line" (the words) · "tall". */
