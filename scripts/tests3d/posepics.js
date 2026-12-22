@@ -90,6 +90,7 @@ module.exports = {
       fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64")); console.log("   · " + name + " " + JSON.stringify(await g(`window.__pp.info`)));
     };
     await drive("people-sit", 12, 2, [[4, { sit: true }], [18, {}]]);
+    await drive("people-walk", 12, 2, [[0, { walk: 1.6 }]]);
     await drive("people-talk", 12, 2, [[3, { wave: true }], [10, { point: true }], [17, { talk: true }]]);
     await g(`(() => { const W = window.__pp; W.man.obj.removeFromParent(); const L = W.P.spawnPerson("luluPerson"); W.fl = L; L.obj.position.set(W.spot.x, 0, W.spot.z); L.obj.rotation.y = W.b.rot; ctx.scene.add(L.obj); L.every = () => 1; const cf = null; return true; })()`);
     await drive("people-lulu", 12, 2, [[3, { wave: true }], [10, { sit: true }], [20, {}]], "fl");

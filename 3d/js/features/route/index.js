@@ -179,7 +179,7 @@ function build() {
     const mp = mottelPos();
     if (mp) ensureModels(["npcMan"]).then(() => {
         if (!W.set || W.town !== townId() || !models.npcMan || W.mottel) return;
-        const p = W.mottel = spawnPerson("npcMan", { colors: { Shirt: "#5D4037", Pants: "#37474F" } });
+        const p = W.mottel = spawnPerson("npcMan", { colors: { Top: "#5D4037", Bottom: "#37474F" } });
         p.obj.position.set(mp.x, 0, mp.z); p.obj.rotation.y = mp.rot;
         ctx.scene.add(p.obj);
     }).catch(() => {});
@@ -203,7 +203,7 @@ function heWork(dt) {
                 let best = null, bd = HE_SEEN.near;
                 for (const m of S.machines) { const q = m.spot && machineAt(m), k = q ? d(q) : 1e9; if (k < bd) { bd = k; best = { m, q }; } }
                 if (best) {
-                    const q = best.q, ux = Math.cos(q.rot), uz = -Math.sin(q.rot), p = spawnPerson("npcMan", { colors: { Shirt: "#2E7D32", Pants: "#4E5B66" } });
+                    const q = best.q, ux = Math.cos(q.rot), uz = -Math.sin(q.rot), p = spawnPerson("npcMan", { colors: { Top: "#2E7D32", Bottom: "#4E5B66" } });
                     // (a step to the side of the glass: her own spot in front of it stays free)
                     p.obj.position.set(q.fx + ux * 0.62, 0, q.fz + uz * 0.62); p.obj.rotation.y = Math.atan2(q.x - p.obj.position.x, q.z - p.obj.position.z);
                     if (!caseGeo) { caseGeo = new THREE.BoxGeometry(0.42, 0.24, 0.3).translate(0, 0.12, 0); caseMat = new THREE.MeshLambertMaterial({ color: 0xB98A56 }); }
