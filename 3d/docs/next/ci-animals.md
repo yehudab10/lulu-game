@@ -69,3 +69,19 @@ seen by others from the road.
 
 ## Order
 Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 → 4 → 5; 6 whenever `ci/bigidea` is ready for it. Each lands by itself, tested, looked at.
+
+## Status
+| step | state |
+|---|---|
+| audit | ✅ above |
+| ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
+| ② the great escape: the town's loose herd, the cow in the highway lane | next |
+| ③ pets' jobs + the goose guards · ④ the city needs the farm · ⑤ the city's own animals | to do |
+
+## Decided
+- One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
+- Lent for the day: the next real day it is simply back at the farm. Her own goat from the pen stays as long as she likes.
+- The goat comes to the player: a loose one in Midwood and Lakewood for 6½ of every 8 minutes, by a different shop each time.
+- There was no parking ticket, wheel boot or stop-work order to eat (nothing like it exists as a thing in the world). It eats what does: LOST posters, FOR LEASE / HELP WANTED signs, Malka's ticket as she writes it, a file at City Hall (4 in 10 it's her own open camera ticket).
+- Rooms: everybody objects, nobody stops her (rule 14). A shul, a yeshiva, the schools, a simcha: held outside, kindly, and no line inside.
+- An animal does come into strangers' houses with her, sneaking or knocking.

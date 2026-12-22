@@ -87,11 +87,12 @@ export function climbErrand(K, { roof = false, forever = false } = {}) {
                 if (d < 0.3) { c.h += Math.atan2(Math.sin(K.h + Math.PI - c.h), Math.cos(K.h + Math.PI - c.h)) * Math.min(1, dt * 9); if ((t += dt) > 0.4) { ph = "up"; leap(c); } }
                 return tot < 9;
             }
-            if (ph === "up") { if (arc(c, hood, 0.5, dt)) { c.up = "h"; if (top) { t = 0; ph = "mid"; An.set("lord"); } else { ph = "on"; t = 0; An.set("lord"); M.climbs++; note("climb", { hers: !!K.hers }); if (K.hers && !forever) herSay(pickOf(L.climb)); } } return true; }
+            if (ph === "up") { if (arc(c, hood, 0.5, dt)) { c.up = "h"; if (top) { t = 0; ph = "mid"; An.set("lord"); } else { ph = "on"; t = 0; An.set("lord"); M.climbs++; note("climb", { hers: !!K.hers });  this.say = K.hers && !forever; } } return true; }
             if (ph === "mid") { if ((t += dt) > 0.7) { ph = "up2"; leap(c); } return true; }
             if (ph === "up2") { if (arc(c, top, 0.45, dt)) { c.up = "r"; ph = "on"; t = 0; An.set("lord"); M.climbs++; note("climb", { roof: true }); } return true; }
             if (ph === "on") {
-                t += dt; const want = K.h + (top ? 1.2 : 0.75);      // (side-on to the street: a statue of itself)
+                t += dt; if (this.say && t > 1.9) { this.say = false; herSay(pickOf(L.climb)); }      // (a beat to look at it first)
+                const want = K.h + (top ? 1.2 : 0.75);      // (side-on to the street: a statue of itself)
                 c.h += Math.atan2(Math.sin(want - c.h), Math.cos(want - c.h)) * Math.min(1, dt * 3);
                 const far = Math.hypot(her.x - c.x, her.z - c.z);
                 An.lookAt(far < 9 ? _v.set(her.x, 1.4, her.z) : null); if (!c.busy && An.clip !== "lord" && An.clip !== "speak") An.set("lord");
