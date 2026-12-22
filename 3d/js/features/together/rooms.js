@@ -387,8 +387,8 @@ export function roomSay(text) { const R = myRoom(); if (R && R.rt.bubbles) R.rt.
 export function roomPose(E, t) {
     const R = myRoom();
     if (!R) return;
-    const l = R.rt.lulu, sp = Math.hypot(R.rt.vel.x, R.rt.vel.z);
-    l.update(0, Object.assign({ walk: sp }, E.pose));
+    const l = R.rt.lulu;
+    l.over = E.pose;          // (her next update eases into it — core/people.js)
     if (E.hop) l.obj.position.y = R.rt.groundAt(l.obj.position.x, l.obj.position.z) + Math.abs(Math.sin(t * 7)) * E.hop;
 }
 /** (ci/fedprison) The other players drawn in my room right now, read-only: [{ uid, name, x, z, sit }] — a room's own

@@ -21,11 +21,23 @@ const ARMS = ["Arm_L", "Arm_R"];
 // ── 🎞️ FROM ONE POSE INTO THE NEXT (ci/glowup2) ───────────────────────────
 // Sitting, waving, pointing, talking with the hands… used to switch on and off within one frame, for everyone. Now a pose
 // change keeps where the limbs really were and lets that difference fade (so what moves inside a pose is never slowed):
-// an arm in ~0.24 s, a sit / a stand in SIT_S with the weight going forward over the feet first. Put somewhere else in one
-// frame (a room built with people seated, a cut) = straight into the pose, as before.
+// an arm in ~0.24 s, a sit / a stand in SIT_S with the weight going forward over the feet first. STRAIGHT into the pose, as
+// before: the first update, someone put somewhere else in one frame (a room built with people seated, a cut: jumped()), another
+// parent, and update(0, pose) — "be in this pose now" (a pose laid over the frame's own update, or someone posed once and left).
+// Someone posed once with a real dt would stop half-way: pose them with 0. No allocations a frame.
 export const SIT_S = 0.42, POSE_S = 0.24;
 /** Which pose the options ask for (a number: compare, never read). The jump eases by itself; a walk is no pose. */
 export const poseKey = o => (o.sit ? 1 : 0) | (o.dance ? 2 : 0) | (o.cheer ? 4 : 0) | (o.wave ? 8 : 0) | (o.point ? 16 : 0) | (o.stop ? 32 : 0) | (o.clap ? 64 : 0) | (o.facepalm ? 128 : 0) | (o.talk ? 256 : 0) | (o.lie ? 512 : 0) | (o.cuffed ? 1024 : 0);
+export const WALKS = 2048;          // (people.js' own legs switch between standing and a stride: that eases too; the skinned Lulu blends her cycles)
+/** Moved further in one frame than legs could take her (a teleport, a seat she's put into, a new parent)? Remembers where she is. */
+export function jumped(F, obj, dt) {
+    const P = obj.position, up = obj.parent ? obj.parent.id : 0, d = Math.abs(P.x - F.x) + Math.abs(P.z - F.z);
+    const j = F.key < 0 || up !== F.up || d > 0.2 + 12 * dt;
+    F.x = P.x; F.z = P.z; F.up = up;
+    return j;
+}
+/** How far the hips are down (m) when a sit is `s` of the way (0…1, the thighs' share of their turn): the feet stay on the floor. */
+export const sitDrop = s => (s <= 0 ? 0 : s >= 1 ? 0.35 : 0.35 * (1 - Math.cos(1.4 * s)) / 0.830033);
 export const smooth01 = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 /** How much of a gesture shows at time t of dur: in over 0.13 s, out over 0.2 s (shorter ones: a third each). */
 export const actWeight = (t, dur) => smooth01(Math.min(1, t / Math.min(0.13, dur / 3), (dur - t) / Math.min(0.2, dur / 3)));
@@ -152,9 +164,17 @@ export function livePeople() {
     for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
     return out;
 }
+/** A limb's turn on top of its rest. */
+function rot(node, x, z, y) {
+    if (node) node.quaternion.copy(node.userData.base).multiply(_q.setFromEuler(_e.set(x, y, z, "XYZ")));
+}
 export class Person {
     constructor(obj) {
         this.obj = obj;
+        this.over = null;          // a pose laid over the NEXT update's own (an emote): set it every frame it lasts, update() takes it
+        this.low = 0;              // how far the hips are down in a seat right now (m)
+        // (the pose she's coming from: its key, how long into the change, how far each limb was from the new pose: `o`)
+        this.from = { key: -1, t: 1, dur: 1, x: 0, z: 0, up: 0, sit: 0, cut: true, a: new Float64Array(9), o: new Float64Array(9), q: null };
         if (typeof WeakRef === "function") { LIVE.push(new WeakRef(this)); if (LIVE.length > 600) livePeople(); }
         this.limbs = {};
         for (const p of PARTS) {
@@ -217,6 +237,7 @@ export class Person {
      *       facepalm (bool, hand to the forehead), clap (bool), stop (bool, both palms out: "wait up!")
      */
     update(dt, opts = {}) {
+        if (this.over) { opts = Object.assign({}, opts, this.over); this.over = null; }
         this.t += dt;
         const L = this.limbs;
         const walk = opts.walk || 0;
@@ -224,10 +245,6 @@ export class Person {
         const swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0;
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
-        const rot = (node, x, z = 0, y = 0) => {
-            if (!node) return;
-            node.quaternion.copy(node.userData.base).multiply(_q.setFromEuler(_e.set(x, y, z, "XYZ")));   // (no per-frame allocations)
-        };
         let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
         if (opts.sit) { legL = legR = -1.4; armL = armR = -0.5; }
         if (opts.dance) {
@@ -360,33 +377,32 @@ export class Person {
             }
         }
         // from the pose before into this one (see FROM ONE POSE INTO THE NEXT)
-        const F = this.from || (this.from = { key: -1, t: 1, dur: 1, legL: 0, legR: 0, armL: 0, armR: 0, armLz: 0, armRz: 0, x: 0, z: 0, sit: 0, o: [0, 0, 0, 0, 0, 0] });
-        const key = poseKey(opts), op = this.obj.position, cut = F.key < 0 || Math.abs(op.x - F.x) + Math.abs(op.z - F.z) > 0.9;
-        F.x = op.x; F.z = op.z;
-        if (cut) { F.t = F.dur; F.sit = opts.sit ? 1 : 0; }
+        const F = this.from, A = F.a, O = F.o, to = opts.sit ? 1 : 0, key = poseKey(opts) | (walk > 0.05 ? WALKS : 0);
+        const away = jumped(F, this.obj, dt);
+        if (away || (dt <= 0 && key !== F.key)) { F.t = F.dur; F.sit = to; }
         else if (key !== F.key) {
-            F.dur = (key ^ F.key) & 1 ? SIT_S : POSE_S; F.t = 0;
-            const o = F.o; o[0] = F.legL - legL; o[1] = F.legR - legR; o[2] = F.armL - armL; o[3] = F.armR - armR; o[4] = F.armLz - armLz; o[5] = F.armRz - armRz;
+            F.dur = (key ^ F.key) & 1 ? Math.max(POSE_S, SIT_S * Math.abs(to - F.sit)) : F.sit !== to ? Math.max(POSE_S, F.dur - F.t) : POSE_S; F.t = 0;
+            O[0] = A[0] - legL; O[1] = A[1] - legR; O[2] = A[2] - armL; O[3] = A[3] - armR; O[4] = A[4] - armLz; O[5] = A[5] - armRz; O[6] = A[6] - lean; O[7] = A[7] - sway; O[8] = A[8] - turn;
         }
         F.key = key;
         if (F.t < F.dur) {
             F.t += dt;
-            const r = 1 - smooth01(F.t / F.dur), o = F.o;
-            legL += o[0] * r; legR += o[1] * r; armL += o[2] * r; armR += o[3] * r; armLz += o[4] * r; armRz += o[5] * r;
+            const r = 1 - smooth01(F.t / F.dur);
+            legL += O[0] * r; legR += O[1] * r; armL += O[2] * r; armR += O[3] * r; armLz += O[4] * r; armRz += O[5] * r; lean += O[6] * r; sway += O[7] * r; turn += O[8] * r;
         }
-        F.legL = legL; F.legR = legR; F.armL = armL; F.armR = armR; F.armLz = armLz; F.armRz = armRz;
-        if (F.sit !== (opts.sit ? 1 : 0)) {
-            F.sit = opts.sit ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
+        A[0] = legL; A[1] = legR; A[2] = armL; A[3] = armR; A[4] = armLz; A[5] = armRz; A[6] = lean; A[7] = sway; A[8] = turn;
+        if (F.sit !== to) {
+            F.sit = to ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
             lean += Math.sin(Math.PI * F.sit) * 0.34;          // (down or up: her weight goes forward over her feet)
         }
-        const low = 0.35 * smooth01(F.sit);
-        rot(L.Leg_L, legL); rot(L.Leg_R, legR);
-        rot(L.Arm_L, armL, armLz); rot(L.Arm_R, armR, armRz);
+        const low = this.low = sitDrop(smooth01(F.sit));
+        rot(L.Leg_L, legL, 0, 0); rot(L.Leg_R, legR, 0, 0);
+        rot(L.Arm_L, armL, armLz, 0); rot(L.Arm_R, armR, armRz, 0);
         if (L.Body) {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
             L.Body.position.copy(L.Body.userData.basePos);
             L.Body.position.y += bob + breathe + (opts.talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
-            rot(L.Body, opts.facepalm ? 0.2 : opts.talk ? Math.sin(this.t * 6) * 0.03 : 0, opts.dance ? Math.sin(this.t * 7) * 0.12 : opts.facepalm ? Math.sin(this.t * 5) * 0.06 : 0);
+            rot(L.Body, opts.facepalm ? 0.2 : opts.talk ? Math.sin(this.t * 6) * 0.03 : 0, opts.dance ? Math.sin(this.t * 7) * 0.12 : opts.facepalm ? Math.sin(this.t * 5) * 0.06 : 0, 0);
         }
         // arms ride along with the body's sit offset
         for (const k of ARMS) {

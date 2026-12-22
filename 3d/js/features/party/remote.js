@@ -626,7 +626,7 @@ function setForm(rc, p) {
         if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(rc.walker, hi ? idOk(hi[0]) : null, hi ? idOk(hi[1]) : null);
         { const ha = look0(f) && p.x && Array.isArray(p.x.ha) && p.x.ha.length === 2 && Number.isInteger(p.x.ha[0]) && Number.isInteger(p.x.ha[1]) ? p.x.ha : null;    // (her prop action — ci/props)
           if (ha && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(rc.walker, ha, hi ? idOk(hi[0]) : null); }
-        rc.anim = Math.max(0, Math.min(14, f[0] | 0));
+        rc.anim = Math.max(0, Math.min(16, f[0] | 0));
         rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
         rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
     }
@@ -654,12 +654,12 @@ function animateWalker(rc, dt, sp, o, honk) { if (rc.walker) poseWalker(rc, rc.w
 export const POSE = { acts: 0, sits: 0, seats: 0, last: 0 };
 // (12 reach · 13 toss · 14 lean → the person's gestures; "reach" / "lean" once core/people.js has them — the skinned Lulu's
 //  roll-out — else today's nearest: "give" / "place")
-const POSE_ACT = { 12: () => (GESTURES.reach ? "reach" : "give"), 13: () => "toss", 14: () => (GESTURES.lean ? "lean" : "place") };     // (tests: the prop poses other players' walkers played)
+const POSE_ACT = { 12: () => (GESTURES.reach ? "reach" : "give"), 13: () => "toss", 14: () => (GESTURES.lean ? "lean" : "place"), 15: () => (GESTURES.stroke ? "stroke" : "place") };     // (tests: the prop poses other players' walkers played)
 export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     const rc = st, ob = w.obj;
     rc.footY = footY;
     // 🌍 a prop pose (ctx.foot.pose: 11 sit · 12 reach · 13 toss · 14 lean): a one-shot plays its gesture ONCE as it arrives
-    if (a >= 12 && a <= 14 && rc.lastPoseA !== a && w.act) { w.act(POSE_ACT[a]()); POSE.acts++; POSE.last = a; }
+    if (a >= 12 && a <= 15 && rc.lastPoseA !== a && w.act) { w.act(POSE_ACT[a]()); POSE.acts++; POSE.last = a; }
     if (a === 11 && rc.lastPoseA !== 11) POSE.sits++;
     rc.lastPoseA = a;
     // …a sit on a known prop snaps to that seat on this screen too (ctx.mp.sitSpot(prop) → { x, y, z, h }: the prop's owner)
@@ -686,7 +686,7 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
         if (em.hop) ob.position.y += Math.abs(Math.sin(em.t * 7)) * em.hop;
         return;
     }
-    w.update(dt, { walk: a === 0 || a === 3 || a >= 12 ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3, air: a === 10 ? 1 : 0 });
+    w.update(dt, { walk: a === 0 || a === 3 || (a >= 12 && a < 16) ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3, air: a === 10 ? 1 : 0, cuffed: a === 16 });
 }
 
 // a friend's emote (emotes.js reads d.x.e and sets rc.emote = { i, t, dur, pose, hop })

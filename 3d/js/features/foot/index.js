@@ -2759,11 +2759,13 @@ ctx.foot = {
     get vel() { return F ? F.vel : null; },
     /** What she's doing, as a small code for the party's friends (remote.js): 0 walk/run · 1 roll · 2 slide · 3 vault
      *  · 4 knocked flat · 5 dance (busk) · 6 wave · 7 busy (hotwire / approach) · 8 sit (sliding into a car) · 9 talk · 10 in the air (a jump)
-     *  · 11 sitting on a prop · 12 reach · 13 toss · 14 lean (pose() below — what a prop / a room's thing set). */
+     *  · 11 sitting on a prop · 12 reach · 13 toss · 14 lean · 15 crouching to stroke (pose() below — what a prop / a room's thing set)
+     *  · 16 hands together for the cuffs. (An older game reads 15 / 16 as 14.) */
     get animCode() {
         if (!F) return 0;
         const ph = F.phase;
         if (ph === "knock") return 4;
+        if (ph === "arrest" && F.phaseT >= 0.55) return 16;
         if (ph === "getin") return F.getin && F.getin.vault ? 3 : 8;      // (in through the door / over it — ci/cardoors)
         if (ph === "intro" && F.getout) return 8;
         const NP = F.netPose;
@@ -2790,7 +2792,7 @@ ctx.foot = {
         if (!F) return false;
         code = code | 0;
         if (!code) { F.netPose = null; return true; }
-        if (code < 11 || code > 14) return false;
+        if (code < 11 || code > 15) return false;
         const prop = Number.isInteger(opts.prop) && opts.prop >= 0 && opts.prop < 4096 ? opts.prop : -1;
         F.netPose = { code, prop, until: code === 11 ? Infinity : ctx.time + (opts.secs > 0 ? Math.min(3, opts.secs) : 0.8) };
         return true;

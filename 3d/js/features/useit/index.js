@@ -18,10 +18,10 @@
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
-import { GESTURES } from "../../core/people.js";
+import { GESTURES, SIT_S } from "../../core/people.js";
 import { PL, toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 
-export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35, LET_GO: 8 };
+export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35, LET_GO: 8, HEELS: 0.36 };
 const U = { providers: [], spots: [], lots: [], sitting: null, stats: { sits: 0 } };
 const live = () => ctx.enabled("useit");
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
@@ -70,10 +70,10 @@ function pickSeat() {
 }
 
 /** A few steps to (x, z): a walk that slows as she gets there → how fast she really goes (m/s, for her legs: no sliding feet). */
-function stepTo(o, x, z, dt) {
+function stepTo(o, x, z, dt, max = 2.6) {
     const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz);
     if (d < 0.004 || dt <= 0) return 0;
-    const step = Math.min(d, Math.max(0.35, Math.min(2.6, d * 6)) * dt);
+    const step = Math.min(d, Math.max(0.35, Math.min(max, d * 6)) * dt);
     o.position.x += dx / d * step; o.position.z += dz / d * step;
     return step / dt;
 }
@@ -81,14 +81,17 @@ function stepTo(o, x, z, dt) {
 function sit(b) {
     const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
     if (!L) return false;
-    let t = 0, up = -1;
+    let t = 0, up = -1, wait = 0, y0 = 0;
     U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z };
     U.stats.sits++;
     const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
+    // (where she stands to sit down: her heels where they'll be when she sits, so her feet stay put and only the hips go back)
+    const nearX = seatX + Math.sin(b.rot) * TUNE.HEELS, nearZ = seatZ + Math.cos(b.rot) * TUNE.HEELS, hr = Math.sin(b.rot), hc = Math.cos(b.rot);
     const ok = ctx.foot.script({
         update(dt) {
-            t += dt;
-            const o = L.obj;
+            const o = L.obj, far = Math.hypot(o.position.x - nearX, o.position.z - nearZ);
+            // (a seat a few steps off: she walks there first, then sits — never a slide into it)
+            if (up < 0 && t + dt >= TUNE.WALK_IN && t < TUNE.WALK_IN && far > 0.06 && wait < 2.4) wait += dt; else t += dt;
             // (something moved her far off the seat — a rescue, a JOIN, a teleport —: she isn't sitting any more. Without
             //  this the seat reeled her back across the town from wherever she'd been put.)
             if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > TUNE.LET_GO) {
@@ -99,18 +102,26 @@ function sit(b) {
             const mv = Math.hypot(input.moveX || 0, input.moveY || 0);
             if (up < 0 && t > TUNE.WALK_IN + 0.4 && (mv > TUNE.STICK || U.wantUp)) { up = t; U.wantUp = false; }      // (she moves the stick: up she gets)
             if (t < TUNE.WALK_IN) {
-                // a step to the spot in front, turning round
-                const sp = stepTo(o, b.sx, b.sz, dt);
-                L.face(b.sx + Math.sin(b.rot) * 2, b.sz + Math.cos(b.rot) * 2, dt, 10);
+                // a few steps to the spot in front, the way she's going; the last one turns her round
+                const sp = stepTo(o, nearX, nearZ, dt);
+                if (b.y) { const k = b.y * Math.max(0, 1 - far / 1.2); o.position.y += (k - o.position.y) * Math.min(1, dt * 8); }      // (a raised seat: the porch's deck)
+                if (far > 0.55) L.face(nearX, nearZ, dt, 10); else L.face(o.position.x + hr * 2, o.position.z + hc * 2, dt, 10);
                 L.update(dt, { walk: sp });
+                y0 = o.position.y;
             } else if (up < 0 || t - up < TUNE.STAND) {
-                const k = Math.min(1, dt * (b.front > 1.2 || b.stand ? 4 : 8));
-                const tx = up < 0 ? seatX : b.sx, tz = up < 0 ? seatZ : b.sz;
-                o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k;
-                if (b.y) o.position.y += ((up < 0 ? b.y : 0) - o.position.y) * k;      // (a raised seat: the porch's deck)
+                // her hips go back into the seat exactly as she sits (SIT_S), and come out of it as she stands
+                const s = up < 0 ? _e((t - TUNE.WALK_IN) / SIT_S) : 1 - _e((t - up) / SIT_S), k = up < 0 && s < 1 ? Math.min(1, dt * 14) : 1;
+                o.position.x += (nearX + (seatX - nearX) * s - o.position.x) * k; o.position.z += (nearZ + (seatZ - nearZ) * s - o.position.z) * k;
+                if (b.y) o.position.y = y0 + (b.y - y0) * s;
                 L.face(o.position.x + Math.sin(b.rot) * 2, o.position.z + Math.cos(b.rot) * 2, dt, 14);          // (the last of the turn, never a snap)
                 L.update(dt, { sit: up < 0, talk: up < 0 && t > TUNE.LEAN_AFTER && Math.sin(t * 0.7) > 0.85 });
                 if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) seated(b);
+            } else if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > 0.05 && t - up < TUNE.STAND + 2.4) {
+                // …and a step clear of it (off the porch: the way she came)
+                const sp = stepTo(o, b.sx, b.sz, dt, 3.2);
+                if (b.y) o.position.y += (0 - o.position.y) * Math.min(1, dt * 8);
+                if (sp > 0) L.face(b.sx, b.sz, dt, 8);
+                L.update(dt, { walk: Math.max(1, sp) });
             } else {
                 o.position.y = 0;
                 F.pos.set(o.position.x, 0, o.position.z);
@@ -136,7 +147,7 @@ function sit(b) {
 }
 const _cf = new THREE.Vector3(), _cl = new THREE.Vector3();
 const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-watching. It's research.", "This bench has seen things."];
-/** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 0 clear. */
+/** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 15 down to stroke something · 0 clear. */
 export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
 /** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
 function sitSpot(id) {
@@ -226,16 +237,17 @@ export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, cod
     const F = footF(), P = F && F.lulu;
     if (!P) return false;
     U.busy = true;
-    let t = 0, played = false;
+    let t = 0, played = false, wait = 0;
     const face = Math.atan2(c.px - c.x, c.pz - c.z);
     const ok = ctx.foot.script({
         update(dt) {
-            t += dt;
             const o = P.obj;
+            // (her clock starts when she's there: no reaching for a thing two steps away)
+            if (t === 0 && wait < 1.4 && Math.hypot(c.x - o.position.x, c.z - o.position.z) > 0.25) wait += dt; else t += dt;
             const sp = stepTo(o, c.x, c.z, dt);
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 9);
-            if (!played && t >= at && g) { played = true; if (P.act) P.act(g, 0, low); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : 12); if (K) cue(K.sound); }
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g, 0, low); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : g === "stroke" && low > 0.4 ? 15 : 12); if (K) cue(K.sound); }
             P.update(dt, { walk: sp, talk: talk && t > at, cheer: cheer && t > cheer });
             if (beat) beat(t, o, dt);
             F.pos.set(o.position.x, 0, o.position.z);

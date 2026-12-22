@@ -151,13 +151,14 @@ class NpcPerson extends Person {
             // (ci/polish1: SITTING — core/people.js lowers the body + the arms 0.35 into the seat and left the legs at their
             //  standing hips, a pose made for legs without knees: with knees the thighs came out of her chest and her feet
             //  hung in the air. The drawn legs sit down with her; the Leg_L / Leg_R nodes features read are untouched.)
-            if (i >= 3 && this.idleSit) M[i].premultiply(_m.makeTranslation(0, -0.35, 0));
+            if (i >= 3 && this.low > 0) M[i].premultiply(_m.makeTranslation(0, -this.low, 0));      // (this.low: on the way down / up, as far as the body is)
         });
         // knees: down when the thigh's forward (sitting); through a step while walking · elbows: a little, more as the arm comes forward
         const ang = n => { if (!n) return 0; _q.copy(n.userData.base).invert().multiply(n.quaternion); _e.setFromQuaternion(_q, "XYZ"); return _e.x; };
         const walking = Math.abs(this.phase - this.lastPhase) > 1e-4; this.lastPhase = this.phase;
         const c = Math.cos(this.phase), lL = ang(L.Leg_L), lR = ang(L.Leg_R), aL = ang(L.Arm_L), aR = ang(L.Arm_R);
-        const knee = (x, side) => x < -0.9 ? Math.min(1.45, -x) : walking ? 0.04 + 0.6 * Math.max(0, side * c) : 0.04;
+        const knee = (x, side) => x < -0.9 || this.low > 0 ? Math.max(0.04, Math.min(1.45, -x)) :          // (sitting down: the shin stays upright all the way)
+            walking ? 0.04 + 0.6 * Math.max(0, side * c) : 0.04;
         const elbow = x => Math.min(0.7, 0.12 + (walking ? 0.16 : 0) + 0.3 * Math.max(0, -x));
         this.U.uB.value.set(knee(lL, -1), knee(lR, 1), elbow(aL), elbow(aR));
         // the skirt's turn: what BOTH thighs do (apart mid-stride = none), and the lesser knee

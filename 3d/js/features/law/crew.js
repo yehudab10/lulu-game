@@ -467,7 +467,7 @@ export function cellTick(dt, J) {
     if (E) {
         E.t += dt;
         if (E.t > E.dur) { C.cell.emote = null; P().setX("e", null); }
-        else { J.me.update(0, Object.assign({ sit: true }, E.pose)); }
+        else { J.me.over = E.pose; }
     }
 }
 function X_in(uid) { emit("law:crewCell", { uid }); }

@@ -493,8 +493,9 @@ function animate(dt) {
     // uproar: the gallery jumps up and down
     if (uproarT > 0) {
         uproarT -= dt;
-        for (const p of C.crowd) p.update(dt, { sit: !cheer && uproarT < 0.2, cheer: cheer || Math.sin(st.t * 3 + p.obj.position.x) > 0.3 });
-        if (uproarT <= 0) for (const p of C.crowd) p.update(0.01, { sit: true });
+        // (the last half second they sit back down — then the bench is still again: whoever isn't quite down yet is put there)
+        for (const p of C.crowd) p.update(dt, { sit: uproarT < 0.5, cheer: uproarT >= 0.5 && (cheer || Math.sin(st.t * 3 + p.obj.position.x) > 0.3) });
+        if (uproarT <= 0) for (const p of C.crowd) p.update(0, { sit: true });
     }
     // the gavel
     if (C.gavel) {

@@ -197,7 +197,7 @@ hook("hud", dt => {
             let best = null, bd = NEAR * NEAR;
             for (const rc of R.cars.values()) { if (!rc.shown) continue; const d = (rc.x - ctx.foot.pos.x) ** 2 + (rc.z - ctx.foot.pos.z) ** 2; if (d < bd) { bd = d; best = rc; } }
             if (best && sp < 0.6) p.face(best.x, best.z, dt, 6);
-            p.update(0, Object.assign({ walk: sp }, E.pose));
+            p.over = E.pose;          // (her next update eases into it — core/people.js)
             if (E.hop) p.obj.position.y += Math.abs(Math.sin(ME.t * 7)) * E.hop;
         }
     }

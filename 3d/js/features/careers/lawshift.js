@@ -242,7 +242,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
             prosHome(api.C);
             if (da) { api.place(H.cast.lulu, PROS_TABLE); try { api.place(H.cast.defence, DEF_TABLE); } catch (e) { /* */ } }
             else api.place(H.cast.lulu, DEF_TABLE);
-            H.onStand = true; H.seat.lulu = da ? "respCounsel" : "petCounsel"; try { H.cast.lulu.update(0.01, { sit: false }); } catch (e) { /* */ } },
+            H.onStand = true; H.seat.lulu = da ? "respCounsel" : "petCounsel"; try { H.cast.lulu.update(0, { sit: false }); } catch (e) { /* */ } },
         // (her client stands beside her; the gavel shakes the picture a little)
         own: ["client", "lulu"],
         tick(H, dt) {

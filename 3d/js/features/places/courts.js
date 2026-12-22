@@ -159,7 +159,7 @@ async function play(f) {
         if (st === "judge") H.cast[k] = C.judge;
         else if (st === "bailiff") H.cast[k] = C.bailiff;
         else if (st === "respCounsel") H.cast[k] = C.prosecutor;
-        else if (k === "lulu") { H.cast.lulu = addTo(C, place(lulu(false), SEAT.gallery)); H.cast.lulu.update(0.01, { sit: true }); }
+        else if (k === "lulu") { H.cast.lulu = addTo(C, place(lulu(false), SEAT.gallery)); H.cast.lulu.update(0, { sit: true }); }
         else if (m.model) H.cast[k] = addTo(C, place(person(m.model, m.colors || null, m.fallback || "npcMan"), Array.isArray(st) ? st : SEAT[st] || SEAT.gallery));
     }
     if (c.setup) c.setup(H, api());
@@ -209,8 +209,8 @@ async function act(f, what) {
     if (typeof what === "function") return what(H, api());
     if (H.c.acts[what]) return H.c.acts[what](H, api());
     if (what === "gavel") { X.gavel(); if (C.gavel) H.gavelT = 0.45; return; }
-    if (what === "luluToStand") { H.onStand = true; place(H.cast.lulu, SEAT.stand); H.cast.lulu.update(0.01, { sit: false }); return; }
-    if (what === "luluToGallery") { H.onStand = false; place(H.cast.lulu, SEAT.gallery); H.cast.lulu.update(0.01, { sit: true }); return; }
+    if (what === "luluToStand") { H.onStand = true; place(H.cast.lulu, SEAT.stand); H.cast.lulu.update(0, { sit: false }); return; }
+    if (what === "luluToGallery") { H.onStand = false; place(H.cast.lulu, SEAT.gallery); H.cast.lulu.update(0, { sit: true }); return; }
 }
 function animate(dt) {
     const sp = H.speaker;

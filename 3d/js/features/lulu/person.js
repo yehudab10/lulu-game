@@ -16,13 +16,15 @@
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, SIT_S, POSE_S } from "../../core/people.js";
+import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, jumped, sitDrop, SIT_S, POSE_S } from "../../core/people.js";
 import { ctx } from "../../core/ctx.js";
 
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
-const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"];
+const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"], LAPS = ["LapF", "LapL", "LapR", "LapD"];
+const _legs = [0, 0], _armL = [0, 0], _armR = [0, 0], _low = { thigh: 1.4, knee: 1.4 };       // (poses(): scratch, nothing allocated a frame)
+const set2 = (o, a, b) => { o[0] = a; o[1] = b; return o; };
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
 // 🦶 THE GAIT (ci/lookpass5-feet): how far each clip's planted foot sweeps a cycle at stride k (the thighs' swing × k),
@@ -133,7 +135,9 @@ export class LookPerson extends Person {
         this.w = { idle: 1, walk: 0, run: 0 };
         this.cyc = 0;                                          // the walk / run phase, 0..1
         this.kStride = 1;                                      // the stride this frame (the thighs' swing × k — gait())
-        this.lastYaw = null; this.bank = 0; this.sitK = 0;
+        this.lastYaw = null; this.bank = 0; this.sitK = 0; this.lapA = 1.4;
+        this.from.q = LIMBS.map(() => new THREE.Quaternion());        // (how far each limb was from the new pose, at the change)
+        for (const n of LIMBS) if (B[n]) B[n].userData.blend = new THREE.Quaternion();
         this.skipT = 0; this.skipN = 0;
         this.socks = [];
         for (const [name, [, moves]] of Object.entries(SOCKETS)) {
@@ -169,7 +173,8 @@ export class LookPerson extends Person {
         this.skipT += dt;
         if (this.action) { this.action.t += dt; if (this.action.t >= this.action.dur) this.action = null; }
         if (n === 0 || ++this.skipN < n) return;
-        const unseen = this.skipT > 0.6;          // (she wasn't drawn: whatever she did meanwhile is done, not acted out now)
+        if (this.over) { opts = Object.assign({}, opts, this.over); this.over = null; }
+        const since = this.skipT, unseen = since > 0.6;          // (she wasn't drawn: whatever she did meanwhile is done, not acted out now)
         dt = Math.min(this.skipT, 0.25); this.skipT = 0; this.skipN = 0;
         this.t += dt;
         const sp = opts.walk || 0;
@@ -217,13 +222,13 @@ export class LookPerson extends Person {
         const want = THREE.MathUtils.clamp(-(dy / Math.max(dt, 1e-3)) * sp * 0.035, -0.22, 0.22);
         this.bank += (want - this.bank) * Math.min(1, dt * 8);
         this.rig.rotation.z = this.bank;
-        // (down / up in SIT_S, eased at both ends; put somewhere else in one frame = straight into it)
-        { const P = this.obj.position, F = this.from || (this.from = { key: -1, t: 1, dur: 1, x: P.x, z: P.z, sit: 0, q: [] });
-          F.cut = unseen || F.key < 0 || Math.abs(P.x - F.x) + Math.abs(P.z - F.z) > 0.9; F.x = P.x; F.z = P.z;
-          const to = opts.sit ? 1 : 0; F.sit = F.cut ? to : THREE.MathUtils.clamp(F.sit + (to ? dt : -dt) / SIT_S, 0, 1);
-          this.sitK = smooth01(F.sit); }
+        // (down / up in SIT_S, eased at both ends; put somewhere else in one frame, or posed with dt 0 = straight into it)
+        { const F = this.from, key = poseKey(opts), to = opts.sit ? 1 : 0;
+          F.cut = jumped(F, this.obj, since) || unseen || (since <= 0 && key !== F.key);
+          if (F.cut) F.sit = to; else if (F.sit !== to) F.sit = to ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
+          this.sitK = smooth01(F.sit); this.low = sitDrop(this.sitK); }
         this.rig.position.copy(this.rigBase);
-        this.rig.position.y -= 0.35 * this.sitK;
+        this.rig.position.y -= this.low;
         // (… and the hips sit so the foot she stands on is ON the ground — a longer stride would lift it, the clip's own bob
         //  doesn't know about k; walking only: the run has its moment in the air)
         // (on a slope — a stair's ramp, a pit's step — the floor under each foot isn't hers: trackSlope() learns it from how she moves)
@@ -247,7 +252,7 @@ export class LookPerson extends Person {
         if (this.bones.Lap) {
             const L = this.bones.Lap, k = this.sitK, a = (this.lapA || 1.4) * k; poseBone(L, -a);
             // (flattened, and lifted two fingers' width — straight up, in their turned frame — so the knees stay under it)
-            for (const n of ["LapF", "LapL", "LapR", "LapD"]) {
+            for (const n of LAPS) {
                 const b = this.bones[n]; if (!b) continue;
                 const p0 = b.userData.p0 || (b.userData.p0 = b.position.clone());
                 b.scale.set(1 - 0.25 * k, 1, 1 - 0.62 * k);
@@ -270,24 +275,23 @@ export class LookPerson extends Person {
     /** 🎞️ From one pose into the next (people.js › FROM ONE POSE INTO THE NEXT), bone by bone: at a change, how far each limb
      *  is from the new pose; that difference fades. + the weight going forward over her feet as she sits down / gets up. */
     blendPose(dt, opts) {
-        const F = this.from, B = this.bones, key = poseKey(opts);
+        const F = this.from, B = this.bones, key = poseKey(opts), was = F.key, to = opts.sit ? 1 : 0;
         const sat = F.sit > 0 && F.sit < 1 ? Math.sin(Math.PI * F.sit) : 0;
-        if (F.cut) F.t = F.dur;
-        else if (key !== F.key) {
-            F.dur = (key ^ F.key) & 1 ? SIT_S : POSE_S; F.t = 0;
-            for (let i = 0; i < LIMBS.length; i++) {
-                const b = B[LIMBS[i]], q = F.q[i] || (F.q[i] = new THREE.Quaternion());
-                if (b && b.userData.blend) q.copy(b.quaternion).invert().premultiply(b.userData.blend); else q.identity();
-            }
-        }
         F.key = key;
+        if (F.cut) F.t = F.dur;
+        else if (key !== was) {
+            // (the legs only when the pose takes them — sit, dance, lie —: a wave mid-stride leaves the planted feet alone)
+            const legs = ((key ^ was) & (1 | 2 | 512)) !== 0 || (F.legs && F.t < F.dur), left = F.dur - F.t;
+            F.dur = (key ^ was) & 1 ? Math.max(POSE_S, SIT_S * Math.abs(to - F.sit)) : F.sit !== to ? Math.max(POSE_S, left) : POSE_S; F.t = 0; F.legs = legs;
+            for (let i = legs ? 0 : 4; i < LIMBS.length; i++) { const b = B[LIMBS[i]]; if (b) F.q[i].copy(b.quaternion).invert().premultiply(b.userData.blend); }
+        }
         const on = F.t < F.dur;
         if (on) F.t += dt;
         const r = on ? 1 - smooth01(F.t / F.dur) : 0;
         for (let i = 0; i < LIMBS.length; i++) {
             const b = B[LIMBS[i]]; if (!b) continue;
-            if (r > 0) b.quaternion.premultiply(_q3.identity().slerp(F.q[i], r));
-            (b.userData.blend || (b.userData.blend = new THREE.Quaternion())).copy(b.quaternion);
+            if (r > 0 && (i > 3 || F.legs)) b.quaternion.premultiply(_q3.identity().slerp(F.q[i], r));
+            b.userData.blend.copy(b.quaternion);
         }
         if (sat) { turnBone(B.Spine, sat * 0.42); if (B.Head) turnBone(B.Head, -sat * 0.25); }
     }
@@ -494,20 +498,20 @@ export class LookPerson extends Person {
         if (this.airK < 0.01) { this.airK = 0; this.airU = null; }
         if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk || o.cuffed || this.airK > 0)) return;
         let legs = null, armL = null, armR = null;
-        if (o.sit) { legs = [-1.4, -1.4]; armL = [-0.5, 0.06]; armR = [-0.5, -0.06]; }
-        if (o.dance) { const d = Math.sin(this.t * 7); armL = [-2.4 + d * 0.4, 0.4]; armR = [-2.4 - d * 0.4, -0.4]; legs = [d * 0.25, -d * 0.25]; }
-        if (o.cheer) { const c = -2.7 + Math.sin(this.t * 10) * 0.15; armL = [c, 0.25]; armR = [c, -0.25]; }
-        if (o.wave) armR = [-2.6, -0.35 + Math.sin(this.t * 9) * 0.45];
-        if (o.point) armR = [-1.5, -0.05];
-        if (o.stop) { armL = [-1.55, 0.18]; armR = [-1.55, -0.18]; }
-        if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = [-1.25, 0.3 - c * 0.5]; armR = [-1.25, -(0.3 - c * 0.5)]; }
-        if (o.facepalm) armR = [-2.55, 0.55];
-        if (o.cuffed) { armL = [CUFFED.arm, -CUFFED.z]; armR = [CUFFED.arm, CUFFED.z]; }
+        if (o.sit) { legs = set2(_legs, -1.4, -1.4); armL = set2(_armL, -0.5, 0.06); armR = set2(_armR, -0.5, -0.06); }
+        if (o.dance) { const d = Math.sin(this.t * 7); armL = set2(_armL, -2.4 + d * 0.4, 0.4); armR = set2(_armR, -2.4 - d * 0.4, -0.4); legs = set2(_legs, d * 0.25, -d * 0.25); }
+        if (o.cheer) { const c = -2.7 + Math.sin(this.t * 10) * 0.15; armL = set2(_armL, c, 0.25); armR = set2(_armR, c, -0.25); }
+        if (o.wave) armR = set2(_armR, -2.6, -0.35 + Math.sin(this.t * 9) * 0.45);
+        if (o.point) armR = set2(_armR, -1.5, -0.05);
+        if (o.stop) { armL = set2(_armL, -1.55, 0.18); armR = set2(_armR, -1.55, -0.18); }
+        if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = set2(_armL, -1.25, 0.3 - c * 0.5); armR = set2(_armR, -1.25, -(0.3 - c * 0.5)); }
+        if (o.facepalm) armR = set2(_armR, -2.55, 0.55);
+        if (o.cuffed) { armL = set2(_armL, CUFFED.arm, -CUFFED.z); armR = set2(_armR, CUFFED.arm, CUFFED.z); }
         let airW = 1;
-        if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = [-0.95, 0.35]; const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = [a, z]; armR = [a, -z]; airW = this.airK; }
+        if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = set2(_legs, -0.95, 0.35); const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = set2(_armL, a, z); armR = set2(_armR, a, -z); airW = this.airK; }
         let knee = 1.4;
-        if (o.sit && !o.dance && !o.air) { const f = this.lowSeat(o.seatDrop || 0); legs = [-f.thigh, -f.thigh]; knee = f.knee; }
-        this.lapA = o.sit && legs ? -legs[0] : 1.4;
+        if (o.sit && !o.dance && !o.air) { const f = this.lowSeat(o.seatDrop || 0); legs = set2(_legs, -f.thigh, -f.thigh); knee = f.knee; }
+        if (o.sit && legs) this.lapA = -legs[0]; else if (this.sitK < 0.01) this.lapA = 1.4;          // (getting up from a low seat: the skirt comes up from where it lay)
         const jw = this.airK > 0 && !o.sit && !o.dance ? airW : 1, jumping = this.airK > 0 && !o.sit && !o.dance;
         if (legs) {
             poseBone(B.ThighL, legs[0], 0, 0, jw); poseBone(B.ThighR, legs[1], 0, 0, jw);
@@ -522,9 +526,9 @@ export class LookPerson extends Person {
     /** 🪑 A LOW seat (ci/polish1: the Kollege's tiny chairs, the rug — the room sits her `drop` m lower than a chair):
      *  the old pose kept her thighs level and pushed her feet through the floor. The knees come up instead, shins
      *  upright, the feet on the floor; lower still (on the floor itself) the thighs stop at 2.1 and the feet go forward.
-     *  → { thigh, knee } (the turns, a chair's 1.4 / 1.4 at drop 0). */
+     *  → { thigh, knee } (shared; the turns, a chair's 1.4 / 1.4 at drop 0). */
     lowSeat(drop) {
-        if (drop < 0.01) return { thigh: 1.4, knee: 1.4 };
+        if (drop < 0.01) { _low.thigh = _low.knee = 1.4; return _low; }
         if (!this.legLen) {
             const B = this.bones, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3();
             this.obj.updateMatrixWorld(true); this.obj.getWorldScale(s);
@@ -535,7 +539,7 @@ export class LookPerson extends Person {
         const { T, S } = this.legLen, c0 = T * Math.cos(1.4) + S;              // (the hip over the floor, on a chair)
         const thigh = Math.min(2.1, Math.acos(THREE.MathUtils.clamp(Math.cos(1.4) - drop / T, -1, 1)));
         const shin = Math.acos(THREE.MathUtils.clamp((c0 - drop - T * Math.cos(thigh)) / S, -1, 1));
-        return { thigh, knee: thigh - shin };
+        _low.thigh = thigh; _low.knee = thigh - shin; return _low;
     }
 
     /** A one-shot gesture (act()) on top — people.js' GESTURES, blended in over the first 10 % and out over the last 16 %. */
@@ -570,7 +574,7 @@ export class LookPerson extends Person {
                 _q2.copy(R).invert().multiply(k.req).multiply(R);
                 k.b.quaternion.copy(anim).multiply(_q2);
             }
-            if (k.off) this.rig.position.copy(this.rigBase).add(k.off).setY(this.rigBase.y + k.off.y - 0.35 * this.sitK);
+            if (k.off) this.rig.position.copy(this.rigBase).add(k.off).setY(this.rigBase.y + k.off.y - this.low);
         }
     }
 }

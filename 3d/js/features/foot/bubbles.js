@@ -147,10 +147,13 @@ export function updateBubbles(dt, camera) {
         let y0 = sp ? sp.y : sy;
         if (!b.float) {
             const bx = sp ? sp.x : x; let up = 0;
-            for (let j = live.length - 1; j > i; j--) {
-                const o = live[j];
-                if (o.float || o.pf !== frame || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
-                if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) up = Math.max(up, y0 - (o.py - o.pbh - 8));
+            for (let pass = 0, moved = true; moved && pass < 4; pass++) {          // (clear of one, it may meet the next)
+                moved = false;
+                for (let j = live.length - 1; j > i; j--) {
+                    const o = live[j];
+                    if (o.float || o.pf !== frame || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
+                    if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) { up = y0 - (o.py - o.pbh - 8); moved = true; }
+                }
             }
             if (y0 - up - bh < 50) up = 0;          // (no room up there: as it was)
             b.up = b.up == null ? up : b.up + (up - b.up) * Math.min(1, dt * 12);

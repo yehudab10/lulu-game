@@ -390,7 +390,7 @@ function caseDef(calls, dice, onDone) {
             const me = H.cast.lulu;
             api.place(me, SEATED); H.onStand = true;
             // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving would never pose her)
-            try { if (me.every) me.every = () => 1; me.update(0.01, { sit: false }); } catch (e) { /* the plain model */ }
+            try { if (me.every) me.every = () => 1; me.update(0, { sit: false }); } catch (e) { /* the plain model */ }
             // the gavel in her left hand (the block is on that side of the bench); the bailiff's closed eyes
             try { gv.obj = gavelFor(); (me.limbs && me.limbs.Arm_L ? me.limbs.Arm_L : me.obj).add(gv.obj); gv.obj.position.set(0, -0.5, 0.05); } catch (e) { gv.obj = null; }
             try { gv.eyes = lids(H.C.bailiff); } catch (e) { gv.eyes = null; }
