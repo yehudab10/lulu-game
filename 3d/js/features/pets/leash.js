@@ -53,7 +53,10 @@ export class Leash {
         if (this.mesh.parent !== scene) scene.add(this.mesh);
         this.mesh.visible = true;
         person.palm(_a, this.left); neck.getWorldPosition(_b); _b.y += 0.03;
-        const L = _a.distanceTo(_b), want = L < LEASH.len ? Math.min(0.36, Math.sqrt(Math.max(0, LEASH.len * LEASH.len - L * L)) * 0.2) : 0;
+        // (it walks away from her: the line comes in over its back, held short — a slack one would run through its body)
+        const away = Math.min(1, Math.max(0, ((_b.x - _a.x) * Math.sin(comp.h) + (_b.z - _a.z) * Math.cos(comp.h)) / Math.max(0.2, Math.hypot(_b.x - _a.x, _b.z - _a.z)) * 1.6));
+        this.away = (this.away || 0) + (away - (this.away || 0)) * Math.min(1, dt * 6); _b.y += 0.09 * this.away;
+        const L = _a.distanceTo(_b), want = (1 - 0.9 * this.away) * (L < LEASH.len ? Math.min(0.36, Math.sqrt(Math.max(0, LEASH.len * LEASH.len - L * L)) * 0.2) : 0);
         this.sag += (want - this.sag) * Math.min(1, dt * 9);
         _d.subVectors(_b, _a).normalize(); _r.set(-_d.z, 0, _d.x).normalize(); _u.crossVectors(_r, _d).normalize();
         const P = this.pos.array, w = Math.min(1, this.w * 1.2);

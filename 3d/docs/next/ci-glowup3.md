@@ -20,7 +20,13 @@ body eased; Lulu's head tipped further back every frame of a sit (the mixer writ
 merge of main, medians, update ms: LOW foot 4.15 → 4.07, town 3.50 → 4.12, room 4.93 → 5.09, party 4.45 → 6.01; MEDIUM foot 3.95 → 4.24, town
 3.96 → 3.61, room 5.40 → 5.06, party 4.85 → 4.67. LOW's party looked slower (5 more pairs: 4.61 → 5.06), so it was taken apart: the pose step
 runs twice a frame there, 0.03–0.14 ms on both sides, and with both versions running AT THE SAME MOMENT they cost the same (9.2 / 7.5 / 8.0 against
-7.0 / 7.8 / 9.2) with none of this batch's functions in the difference. Why the separate runs differ there: not found.
+7.0 / 7.8 / 9.2) with none of this batch's functions in the difference. On the merged head, both at once: party 6.7 / 6.2 / 6.4 / 7.1 → 8.1 / 8.9 / 5.8 / 6.5,
+and main against ITSELF 6.1 / 6.8 / 8.3 against 5.9 / 6.6 / 7.1: inside the noise, but higher more often than lower. One merged pair each, update ms:
+LOW foot 3.63 → 4.53, town 4.04 → 3.50, room 4.73 → 4.80; MEDIUM foot 3.64 → 3.78, town 3.93 → 3.90, room 5.80 → 5.12, party 6.41 → 6.19. perfroute (US leg,
+2 pairs): frames over 33 ms 96 → 95 and 79 → 70, over 100 ms 20 → 18 and 19 → 16, programs level.
+NOT measured: HIGH, a real phone, Jerusalem / Tel Aviv on the lag route, a crowd of friends on foot.
+
+**Tests:** 53 of the 54 close + named files green, `farm` repaired and green; `roomperf` is red on main too (same totals both sides; passed 1 of 2 here).
 
 ## Written, NOT landed
 
