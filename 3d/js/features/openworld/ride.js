@@ -75,6 +75,8 @@ export function stopRide(quiet = false, opts = {}) {
     H.prompt("");
     const car = ctx.car, rc = ctx.party && ctx.party.remoteCar(uid), p = ctx.party && ctx.party.peer(uid);
     hideCar(false);
+    // (tests: which way everything faced as she was let out — car, the driver's car as drawn, the camera from the car)
+    { const c = ctx.camera && ctx.camera.position, d = a => (a == null ? "-" : Math.round(a * 57.3)); rlog("stop", `car ${d(car.h)} driver ${rc ? d(rc.h) + (rc.shown ? "" : " hidden") : "-"} cam ${c ? d(Math.atan2(car.pos.x - c.x, car.pos.z - c.z)) : "-"} state ${p ? p.m : "-"} pc ${p && p.x && Array.isArray(p.x.pc) ? d(p.x.pc[2] / 1000) : "-"}`); }
     // the driver parked + walked off (or went inside): out at the kerb by their parked car, on her feet
     const pc = p && p.x && Array.isArray(p.x.pc) ? p.x.pc : null;
     let slow = rc && rc.shown && !rc.foot && Math.abs(rc.speed) < 4;

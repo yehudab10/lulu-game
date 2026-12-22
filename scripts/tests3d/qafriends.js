@@ -70,6 +70,7 @@ async function body(t, guests) {
     return Hp.until(`ctx.state === "playing"`, "host driving", 30000);
   };
 
+  if (!(+process.env.QAF_ARRESTS > 1)) {
   // ════ 1. the driver crosses an ATTACHED town's line with the passenger in ════
   await moved(Hp); await moved(A);
   const E = await g(`ctx.town.exitOf("lakewood") || 0`);   // (Lakewood's own exit — each town has its own)
@@ -146,9 +147,19 @@ async function body(t, guests) {
     await seg("the driver hit mid-ride", A, ["nan", "overlay", "flat", "hidden", "stuck", "nocontrol", "jump"]);
   }
 
+  }
+
   // ════ 4. the driver is arrested mid-ride ════
+  // (QAF_ARRESTS=<n>: only this part, n times, the driver going and turning another way each time — to catch a jump that shows once in a few)
+  const ARRESTS = Math.max(1, +process.env.QAF_ARRESTS || 1);
+  if (ARRESTS > 1) for (const P of [Hp, A]) {      // (in Lakewood, where it showed)
+    await P.game(`(ctx.town.load("lakewood"), true)`); await P.until(`ctx.town.loaded("lakewood")`, `${P.label}: Lakewood's models`, 120000);
+    await P.game(`(ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 }), true)`); await P.until(`ctx.town.active`, `${P.label}: in Lakewood`, 60000);
+  }
+  for (let run = 0; run < ARRESTS; run++) {
   await hostDrive();
   if (await ride("before the arrest")) {
+    if (ARRESTS > 1) { await t.hold(7, 0.6); await t.stick([0.9, -0.9, 0.5, 0, -0.5][run % 5]); await A.frames(20 + (run % 7) * 12); await t.hold(7, 0); await t.stick(0); }
     await A.frames(15);
     await W.reset(AW);
     await g(`(ctx.law.hold && ctx.law.hold(0), ctx.law.arrest(["RECKLESS DRIVING"]), true)`);
@@ -159,10 +170,13 @@ async function body(t, guests) {
     console.log("   during the driver's arrest:", JSON.stringify(await A.game(`({ state: ctx.state, riding: ctx.openworld.riding, shown: !!(ctx.party.remoteCar(${HU}) || {}).shown })`)));
     t.check("the driver arrested: the passenger isn't left riding a car that's vanished (≤ 2 s)", stuck <= 4, `${stuck} × 0.5 s`);
     if (await A.game(`ctx.openworld.riding != null`)) { await A.game(`ctx.openworld.hopOut({ moving: false })`); await A.frames(20); }
+    console.log("   RIDELOG arrest", JSON.stringify((await A.game(`ctx.openworld.debug.rideLog()`)).slice(-5)));
     await seg("the driver arrested mid-ride", A, ["nan", "overlay", "flat", "jump", "hidden", "stuck"]);
     await g(`(L3.setState("playing"), ctx.law.hold && ctx.law.hold(99999), true)`);
     await Hp.frames(10);
   }
+  }
+  if (ARRESTS > 1) return;
 
   // ════ 5. a Free Roam warp to a friend who's in an ATTACHED town ════
   await hostDrive();
