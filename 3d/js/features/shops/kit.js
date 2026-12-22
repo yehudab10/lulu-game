@@ -99,7 +99,10 @@ const last = new Map();
  * `enter` / `bye` (the caller's update draws it: `waving(person)`). `say(text)` shows the line (the room's bubble / foot's).
  */
 export function react(person, place, ev, say, lines = null) {
-    const L = (lines && lines[ev]) || (KIT.keeper[place] || {})[ev] || KIT.keeper.any[ev];
+    // (features/bigidea: walking in, the keeper says why the prices are what they are)
+    const law = ev === "enter" && EATS[place] && ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price(EATS[place]).say : "";
+    if (law && say) say(law);
+    const L = law ? null : (lines && lines[ev]) || (KIT.keeper[place] || {})[ev] || KIT.keeper.any[ev];
     if (L && L.length && say) say(pick(L));
     if (person) {
         const g = GEST[ev];
@@ -152,15 +155,20 @@ export function hasLine(gd) {
 export function offer(place, gd) {
     const st = STOCK[place] || {};
     if (isRare(place, gd.id) && left(place, gd.id, KIT.rare.max) <= 0) return { price: gd.price, was: null, chip: "SOLD OUT", sold: true };
-    let price = gd.price, was = null, chip = "", special = false;
+    // (features/bigidea: a law about food, or what the town's food costs this week — the same number on the card and at the till)
+    const law = EATS[place] && gd.kind === "good" && (gd.def.heal || gd.def.perk === "fed" || gd.def.perk === "coffee") && ctx.bigidea && ctx.bigidea.till ? ctx.bigidea.till(gd.price, EATS[place]) : null;
+    const base = law ? law.n : gd.price;
+    let price = base, was = law && law.was, chip = law ? law.tag : "", special = false;
     const sp = special_(place, st.special);
-    if (sp && sp.id === gd.id && left(place, "special:" + gd.id, KIT.special.max) > 0) { price = Math.max(1, Math.round(gd.price * (1 - sp.pct / 100))); was = gd.price; chip = `TODAY −${sp.pct}%`; special = true; }
+    if (sp && sp.id === gd.id && base > 0 && left(place, "special:" + gd.id, KIT.special.max) > 0) { price = Math.max(1, Math.round(base * (1 - sp.pct / 100))); was = gd.price; chip = `TODAY −${sp.pct}%`; special = true; }
     if (isRare(place, gd.id)) chip = chip || "★ RARE";
     const owned = gd.unlock && owns("item", gd.id);
-    const free = !owned && freeNext(place) && price <= KIT.punch.cap && !(gd.def && gd.def.heal && full());
+    const free = !owned && base > 0 && freeNext(place) && price <= KIT.punch.cap && !(gd.def && gd.def.heal && full());
     if (free) { was = gd.price; price = 0; chip = "🎟️ FREE"; }
     return { price, was, chip, sold: false, free, special };
 }
+/** The shops that sell something to eat → the price each listens to (bigidea/feel.js › KEYS). */
+const EATS = { pizza: "slice", bakery: "bagels", makolet: "food", kumquat: "food" };
 const special_ = (place, ids) => special(place, ids);
 /** What a good DOES once it's hers (a boost, fireworks, a heart) — after the till (buyGood) or without it (lift.js: an
  *  item from the garage catalogue goes through garage/buy.js › giveItem there). */
@@ -194,7 +202,7 @@ export function buyGood(place, gd) {
     applyGood(place, gd);
     if (o.special) took(place, "special:" + gd.id);
     if (isRare(place, gd.id)) took(place, gd.id);
-    stamp(place, o.free);
+    if (o.price > 0 || o.free) stamp(place, o.free);      // (a slice that's free by law stamps nothing)
     emit("stat", { id: "shopsItems", n: 1 });
     emit("shops:good", { place, id: gd.id, price: o.price, free: o.free, special: o.special });
     return { ok: true, free: o.free, special: o.special, price: o.price, gd };

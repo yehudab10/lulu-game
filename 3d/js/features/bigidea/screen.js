@@ -224,6 +224,9 @@ function go() {
     runPage(r.id);
 }
 
+/** "See them in court": the courthouse on the Map, a beam and an arrow (features/pins). */
+function toCourt() { try { ctx.pins.pingKind("court"); } catch (e) { /* no map */ } }
+
 // ── one idea she's started ───────────────────────────────────────────────────────────────────────────────────
 const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What's different in the sentence they'd settle for. */
@@ -240,7 +243,7 @@ function runPage(id, focus) {
         if (said && !f.left) return `<div class="bi-fight"><p class="bi-res" data-voice><span class="bi-f">${faceSvg(f.who, f.name)}</span><span><b>${esc(f.name)} let it go.</b> ${esc(said.say)}</span></p></div>`;      // (answered: one line, room for the next)
         const acts = open ? I.acts(r, f.who, W) : [];
         return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>
-          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;
+          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;
     }).join("");
     const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
     const head = r.st !== "on" ? headline(r) : "";
@@ -250,6 +253,7 @@ function runPage(id, focus) {
       <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button>${E.ON(r) ? `<button class="btn alt" id="biStop">${V.sure ? "Yes, call it off" : "Call it off"}</button>` : ""}</div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus || (F.length ? 0 : "biOk"), cls: "bi-card icons", onPause: close });
     card.querySelectorAll(".bi-a").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.act === "court") { close(); toCourt(); return; }
         const q = E.answerFight(E.runOf(id), b.dataset.who, b.dataset.act);
         if (q.no) { ui("nope"); V.reply = null; b.querySelector("small").textContent = q.no; return; }
         ui(q.ok ? "yes" : "nope"); V.reply = { who: b.dataset.who, say: q.say, ok: q.ok };

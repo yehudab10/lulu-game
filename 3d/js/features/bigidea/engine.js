@@ -163,7 +163,7 @@ export function calmBeat() {
         if (S.purse[t] === PURSE.start || S.purse[t] >= PURSE.most) { if (!S.nums[t] && !going().some(r => townOf(r.idea) === t)) delete S.purse[t]; }
     }
     if (S.news.length > KEEP.news) S.news.length = KEEP.news;
-    trim(); saveSoon();
+    trim(); saveSoon(); emit("bigidea:calm", {});
 }
 /** Every frame of play (index.js hooks it): nothing at all while she has nothing going. */
 export function tick(dt) {
