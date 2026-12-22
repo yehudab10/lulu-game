@@ -78,6 +78,8 @@ Look at a film: `CN_SHEET="meir:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook no
 - **A showing every 6 minutes** (5 a game day), three films in turn: the longest wait is under 6 minutes, and alone she may doze till it starts.
 - **The films run 2:50 to 3:40**, not 4:00: the jokes land better, and trailers + film + a jam must fit in 6 minutes.
 - **A jam stops the film for everybody** (seeded, 26 s). Helping never makes it start sooner for her alone; it earns a free ticket.
+- **Popcorn between friends is counted, coins never are:** the taker gets a handful, the giver loses one when she sees the hand; if a word gets lost on the way there is one handful too many in the world, and it is popcorn.
+- **A giggle isn't catching, a laugh is:** else two friends would never stop by themselves.
 - **All coins go out**, none come in: no sim needed yet. The job will need one.
 - The film's picture is 24 a second (15 on LOW): that is what a film is, and it is what makes it cheap.
 - Zelig is upstairs for the first seconds and during a jam: then nobody watches the door. That is the crooked way in, with the balcony; his flashlight is what can go wrong. A bill of 15 coins, no police.
@@ -88,7 +90,7 @@ Look at a film: `CN_SHEET="meir:0:300:6" CN_OUT=<dir> SMOKE3D_ONLY=cinemalook no
 2. **The way up:** an extra in the next film (`film.js › actor` can take her own person), a line, a poster with her on it; `ctx.broadway.fame` is the shared number.
 3. **Afterwards:** people outside talk about the film (`react`; the event `cinema:seen {film}` is there), the ticket stub in the scrapbook (stats `moviesSeen`, `movieTickets` are counted), a poster on her wall.
 4. **Her money fixes it:** the marquee's missing letter, a plaque, regulars who complain. An ad before the film from a company in the game, a trailer for the Schmaltz.
-5. **Friends:** share popcorn hand to hand, a laugh that spreads to the friend beside her. A second house by the water (a data row).
+5. A second house by the water (a data row). (**Friends: done** 2026-12-22, `friends.js`: popcorn hand to hand, a laugh that spreads.)
 
 ## Not checked
-A real phone: how it SOUNDS (tests are silent), how warm it gets. Two players side by side in the seats (the clock and `together`'s seats do it; not driven with two browsers). The balcony's flashlight was not driven by a test.
+A real phone: how it SOUNDS (tests are silent), how warm it gets. (Two players side by side: test `cinemafriends`, the same frame. The balcony's light: test `cinemabalcony`.)

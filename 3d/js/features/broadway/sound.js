@@ -65,3 +65,5 @@ export class Pit {
 }
 export const laughter = (d, k) => crowd("laugh", d, k);
 export const applause = (d, k) => crowd("clap", d, k);
+/** A roomful laughing for d seconds, k = how hard (0 … 1). */
+export const crowdLaugh = (d, k) => crowd("laugh", d, k);

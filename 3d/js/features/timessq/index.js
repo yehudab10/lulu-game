@@ -39,6 +39,7 @@ import { CORNER_ST } from "./corner.js";
 import { LIVE } from "./live.js";
 import "./steps.js";
 import "./corners.js";
+import { STANDS, caricature, caricatureNo } from "./stands.js";
 import "./ball.js";
 
 const src = (k, ...a) => { const S = SOURCE.by; if (!S) return null; try { return S[k](...a); } catch (e) { fail("source " + k, e); return null; } };
@@ -143,6 +144,6 @@ ctx.timessq = {
     ball: null,
     corner: { on: false },
     /** Her own print from the star on the plaza (live.js): decor hangs it. */
-    picture: () => LIVE.picture(), printNo: () => LIVE.printNo(),
-    debug: { T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, hust: HUST, corner: CORNER_ST, live: LIVE, crowd: CROWD, build, drop, err: () => T.err },
+    picture: () => LIVE.picture(), printNo: () => LIVE.printNo(), caricature, caricatureNo,
+    debug: { STANDS,  T, SWITCH, SCREENS, SEGS, L, dress, news, traffic: TRAFFIC, agent: AGENT, hust: HUST, corner: CORNER_ST, live: LIVE, crowd: CROWD, build, drop, err: () => T.err },
 };
