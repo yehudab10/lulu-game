@@ -78,7 +78,8 @@ module.exports = {
     await t.frames(45);
     const stop = await g(`ctx.foot.debug.F.lulu.w`);
     t.check("stopping → back to Idle", stop.idle > 0.8, JSON.stringify(stop));
-    const wave = await g(`(() => { const L1 = ctx.foot.debug.F.lulu, b = L1.bones.UpperArmR, q0 = b.quaternion.clone(); L1.update(1 / 30, { walk: 0, wave: true }); return 1 - Math.abs(q0.dot(b.quaternion)); })()`);
+    // (a pose eases in over ~¼ s since glowup3: a third of a second of it)
+    const wave = await g(`(() => { const L1 = ctx.foot.debug.F.lulu, b = L1.bones.UpperArmR, q0 = b.quaternion.clone(); for (let k = 0; k < 10; k++) L1.update(1 / 30, { walk: 0, wave: true }); return 1 - Math.abs(q0.dot(b.quaternion)); })()`);
     await btn("/Lulu:/"); await t.frames(3);
     t.check("🚶‍♀️ Lulu → Today: today's Lulu on foot", await g(`!ctx.foot.debug.F.lulu.look && !!ctx.foot.debug.F.lulu.obj.parent`));
     await btn("/Lulu:/"); await t.frames(3);
