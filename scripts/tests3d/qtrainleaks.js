@@ -16,6 +16,7 @@ module.exports = Object.assign({ name: "qtrainleaks", async run(t) {
   probe.flat(t, a, b, `${TRIPS - 2} more trips`, { geo: 4, tex: 3 });
   t.check("nothing of it is lost", b.geo.lost === 0 && b.tex.lost === 0, JSON.stringify([b.geo.lost, b.tex.lost]));
   t.check("materials stay flat", b.mat.held + b.mat.lost <= a.mat.held + a.mat.lost + 6, `${a.mat.held} → ${b.mat.held}`);
-  const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /qtrain/.test(r[3])).map(r => `${r[0]}× ${k} ${r[2]} ← ${r[3].split(" < ")[0]}`));
+  // (made by features/qtrain itself; the riders' tinted clothes are the people library's: counted above)
+  const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /qtrain/.test(r[3].split(" < ")[0])).map(r => `${r[0]}× ${k} ${r[2]} ← ${r[3].split(" < ")[0]}`));
   t.check("none of the Q's own things are left behind", own(b).length === 0, own(b).join(" ;; "));
 } }, LEAK, { query: "&enable=all&qtrain=1", fast: false });

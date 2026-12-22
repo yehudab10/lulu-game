@@ -79,7 +79,7 @@ export function build() {
     for (let x = -rx + 0.14; x < rx; x += 0.14) bar(x, zr);
     G.box(-rx, rx, 2.2, 2.66, S.z0 - 0.045, S.z0 + 0.045, dk); G.box(-rx - 0.04, rx + 0.04, 2.66, 2.71, S.z0 - 0.07, S.z0 + 0.07, iron);
     for (const s of [-1, 1]) G.box(s * (rx + 0.035) - 0.02, s * (rx + 0.035) + 0.02, 0.5, 1.08, S.z0 + 1.6, S.z0 + 3.9, "#121212");
-    const frame = new THREE.Mesh(own(G.geometry()), own(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7 }))); frame.name = "QFrame"; frame.castShadow = frame.receiveShadow = true; grp.add(frame);
+    const frame = new THREE.Mesh(own(G.geometry()), own(ctx.gfx && ctx.gfx.tier === "low" ? new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7 }))); frame.name = "QFrame"; frame.castShadow = frame.receiveShadow = true; grp.add(frame);
     // the boards' faces (over the stairs: both ways; on the railings: the walk's side and the street's)
     const w = rx - 0.03, z = 0.05, A = [0, 0.5, 1, 1], B = [0, 0, 1, 0.5];
     T.face([w, 2.21, S.z0 - z], [-w, 2.21, S.z0 - z], [-w, 2.65, S.z0 - z], [w, 2.65, S.z0 - z], A);

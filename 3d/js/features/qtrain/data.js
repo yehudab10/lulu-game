@@ -1,11 +1,11 @@
 // features/qtrain/data.js — every number, name and line of THE Q TO MANHATTAN (roadmap 84, ci/qtrain). The owner, 2026-12-22: "the Q
 // should now also go into Manhattan as well."
 //
-// THE SWITCH: `?qtrain=1` on for a page, `?qtrain=0` off; a test page (?test) follows `&enable=…qtrain…`. It never runs while
+// THE SWITCH: ON. `?qtrain=1` on for a page, `?qtrain=0` off; a test page (?test) follows `&enable=…qtrain…`. It never runs while
 // Manhattan itself is off (its own switch + the app brake: ctx.manhattan.on). Coney Island's line has its own (coney/data.js).
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]qtrain=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bqtrain\b/.test(Q);

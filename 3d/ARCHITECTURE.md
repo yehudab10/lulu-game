@@ -1327,6 +1327,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
 | cameos | **seeded** + personal scenes | `cameos/party.js`: Avigail on foot, Chez Fabio, Heshy's pool, an uncle, the sasquatch from the road plan, their verge spot from `ctx.party.seeded`; the porch / salon scenes are YOUR states (no pause — friends keep driving); two friends at one cameo each get their own copy. Off: Avigail's coupe (it drives); the crash aftermath (no wrecks in a party) |
@@ -6796,8 +6797,8 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   `addAttraction(def)` for everybody else (the header is the contract). One foot spot serves every attraction's ✋ (the nearest
   offered one). A piece / an attraction that throws is noted once in `debug.C.err` and never stops the others. On leaving: each
   group through `freeTree`, then `kit.own()`'s.
-- **The Q** (`ride.js`): `useit/station.js` is untouched; `find()` offers the ride only when `nextStop()` is null (the outbound
-  Q at KINGS HWY). street → the `coneyRide` card → the room `coneyQ` (its id is in `heist/bank.js › TOWN_INTERIORS`, or the
+- **The Q** (`ride.js` = Coney's table; the machinery is `qtrain/engine.js`, next section): `useit/station.js` is untouched; `find()` offers the ride only when `nextStop()` is null (the outbound
+  Q at KINGS HWY). street → the `qRide` card → the room `coneyQ` (its id is in `heist/bank.js › TOWN_INTERIORS`, or the
   town would pack itself away) → card → `go("station")`. During the ride `ctx.town.prebuildFar("coney", 4)` / home
   `prebuild("midwood", exitS, 4)`; the train waits for it. `leaveCar()` runs right before `foot.end`, while Midwood still
   stands (features/cars writes the place in the town's frame). The far end fails → the other end (never stuck).
@@ -6808,6 +6809,28 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   (ids 3900+). The food in her hand is seen by everyone near (`ctx.houseitems.addHeld` + `lend`, the `hi` field). Hers alone: the gull's dive, her shells / castle / hat / painting.
 - No server change, no new message, nothing in Dina's mode; Shabbos / Yom Tov: the stand's shutter is down, the walk, the
   bench, the sea and the Q are there.
+
+## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
+
+`useit/station.js` runs the trains inside Midwood; a train with no `nextStop()` leaves town, and that is where a LINE starts.
+- **One engine, a table a line** (`engine.js › makeLine(L)`, the header is the contract): the station it leaves from, labels, lines,
+  the cards, the car's sign, `view(rt, …) → tick(dt, u, sx)` for what is outside, the far town and where she stands there. Lines:
+  `coney/ride.js` (KINGS HWY → Coney Island) and `manhattan.js` (AVENUE J → Manhattan). A third one is another table + its room id in
+  `heist/bank.js › TOWN_INTERIORS`. One ride at a time across all lines (`riding()`); a new day / the title ends one broken off.
+- **The way:** street → the `qRide` card → the car (a room, `SHARED[room]` = the departure's number, so friends on one train share it)
+  → card → the far end, built during the ride (`prebuildFar`, 4 ms a frame; home: `prebuild("midwood")`); the train waits for it.
+  `leaveCar()` runs before `foot.end`, while the town the car stands in is still up (features/cars writes the place in its frame);
+  `takesCar: true` = also at the far end. A far end that can't be built → back out where she came from, never nowhere.
+- **The law:** a line with `say.chased` refuses the ride (✋ and stay on) while `ctx.law.chasing` / `ctx.foot.chasing`, as the coach does.
+  Being wanted, without anyone behind her, doesn't stop her. Coney's table has no such line yet.
+- **The window** (`manhattan.js › view`): seven painted layers on both sides of the car, 14 draws at most, painted once a ride; the
+  tunnel's mouth and the platform are planes that slide past. `p` runs Brooklyn → Broadway; the way home is the same list backwards.
+- **The entrance** (`entrance.js`, `data.js › STAIR`) goes into `ctx.manhattan.root()` on `manhattan:built`. The town's pavement is one
+  flat sheet, so THE HOLE is draw order: the stairwell first (`renderOrder` −30), her while she's on the stairs (−29), then a lid at
+  street level that writes only depth (−28); the pavement drawn after it can't cover it. 5 draws, 2.6k triangles (+ halos at night).
+  Its place, between two of Broadway's lamps on the kerb side, is checked by the test: clear of every kerb spot, lot door and collider.
+- **Party parity / golden rule 11:** the train and its timetable run on the world clock; friends share the car and the street with no new
+  message; the stairs are her own few steps (others see her walk to the top / from it).
 
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
