@@ -24,6 +24,7 @@ import { tickSwap, SWAP } from "./swap.js";
 import * as TL from "../town/towns/manhattan-lines.js";
 import "./models.js";
 import { buildInside } from "./inside.js";
+import { SWITCH as TSQ } from "../timessq/data.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 const inApp = () => !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -109,7 +110,7 @@ const R = { root: null };
  *  against the game scene by core/warm.js) — put up the moment she's in. */
 function prepInside() {
     if (!R.root) { R.root = new THREE.Group(); R.root.name = "ManhattanLots"; R.root.position.set(ORIGIN.x, 0, ORIGIN.z); }
-    if (!R.inside) { try { R.inside = buildInside(R.root, id => !!CLAIMS[id]); } catch (err) { console.error("[manhattan] inside", err); } }
+    if (!R.inside) { try { R.inside = buildInside(R.root, id => !!CLAIMS[id] || (id === "timessq" && TSQ.on)); } catch (err) { console.error("[manhattan] inside", err); } }
     if (ctx.scene && !R.root.parent) R.root.userData.warmIn = ctx.scene;
 }
 on("town:enter", e => {

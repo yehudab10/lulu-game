@@ -19,7 +19,7 @@ export const SIGNS = {
 };
 export const BLADES = {
     "West St": ["WEST ST"], "Broadway": ["BROADWAY"], "Broke St": ["BROKE ST"], "Water St": ["WATER ST"],
-    "Dead Battery Pl": ["DEAD BATTERY PL"], "Gelt St": ["GELT ST"], "Pine St": ["PINE ST"], "Canal St": ["CANAL ST"],
+    "Dead Battery Pl": ["DEAD BATTERY PL"], "Gelt St": ["GELT ST"], "Pine St": ["PINE ST"], "Canal St": ["CANAL ST"], "Seventh-ish Ave": ["SEVENTH-ISH AV"], "Forty-Nu St": ["W FORTY-NU ST"],
     "Dead Battery Tunnel": ["DEAD BATTERY TUNNEL"], "Hollandaise Tunnel": ["HOLLANDAISE TUNNEL"],
 };
 export const LULU = {
