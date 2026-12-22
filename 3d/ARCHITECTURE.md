@@ -6894,6 +6894,10 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
   the first download, nor in the app's bundle (`copy-web.js › EXCLUDE`): asked for when she walks in, the app's from lulu.boats.
 - **The house** (`house.js`): one merged mesh a part, seats instanced, the audience = Gelt Street's `crowd()`; who sits where and when he comes is a function of t; they step round her. Lights: the
   set's own + three (wash, colour, follow spot). LOW: 54 people, ~65 draws; faster than Gelt Street (`BW_SPEED=1 SMOKE3D_ONLY=broadwayspeed`).
+- **She's in it** (`onstage.js`): a part (`parts.js › PARTS[show][rung]`) names an actor of the score (`who`); every frame after `Stage.set` Lulu is put where he is (`shadow()`), with his step or gesture, and he is
+  hidden: no second staging. The chart is made from the score itself (`career.js › notesOf`: his dances → steps on every 2nd beat; his unsung lines → "Your line!"). The short version = `segs(S)`, seconds of the
+  show, played by driving `clock.js › force` (her own copy of the evening; null = back to the real one). Costumes over her own clothes: `wear(p, list)` → take off. `play.js` knows no stage: `street.js` uses it
+  through `ctx.foot.script`. A new show's parts: rows in PARTS + `S.can`; test `broadwaystage` checks the charts. Tests play with `play.js › auto { on, speed, miss }`.
 - **Outside** (`town.js`): the marquee is a region of the square's atlas (`ctx.timessq.debug.T.P.repaint(id, fn)`), the booth a ✋, the hat `lotto.js` (pure), two rows in 📱.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)

@@ -15,6 +15,9 @@ import * as C from "./clock.js";
 import { SHOWS, score } from "./shows/index.js";
 import * as Room from "./room.js";
 import * as Town from "./town.js";
+import * as Stage_ from "./onstage.js";
+import * as Street from "./street.js";
+import * as Career from "./career.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 export const broadwayOn = () => SWITCH.on && !dina() && !!(ctx.timessq && ctx.timessq.on);
@@ -32,8 +35,10 @@ on("boot", () => {
 ctx.broadway = {
     get on() { return broadwayOn(); },
     now() { const o = Room.state(); return o ? { show: o.P.show, title: SHOWS[o.P.show].title, t: o.t, on: o.on, inS: o.t < 0 ? -o.t : 0, at: PERFS[o.P.k].at, n: o.P.n } : null; },
+    /** 🌟 How known she is, 0 … 100 (career.js): the ads, the town and the marquee read it. seen(gain, cap) = somebody saw her · rung = career.js › RUNGS */
+    fame() { return SWITCH.on ? Math.round(Stage_.fame() * 10) / 10 : 0; }, seen: Stage_.seen, get rung() { return Stage_.car().r; }, get rungName() { return Career.RUNGS[Stage_.car().r].name; },
     enter, ticket(kind) { const o = Room.state(); Room.giveTicket(o.P.n, kind, "debug"); if (Room.R.rt) { const B = Room.R.rt.data.bw; B.seat = Room.seatFor(Room.R.rt, kind); } },
-    debug: { SWITCH, F, C, Room, Town, SHOWS, score, get B() { return Room.R.rt && Room.R.rt.data.bw; }, err: () => Room.R.err,
+    debug: { SWITCH, F, Stage: Stage_, Street, Career, C, Room, Town, SHOWS, score, get B() { return Room.R.rt && Room.R.rt.data.bw; }, err: () => Room.R.err,
         /** Tonight's disaster, by name (mishaps.js › KINDS); undefined = by the dice again. */
         mishap(k) { Room.R.mishap = k; const B = Room.R.rt && Room.R.rt.data.bw; if (B) B.id = null; },
         /** Hold the stage at second t of a show (tests, pictures); null = let it run. */
