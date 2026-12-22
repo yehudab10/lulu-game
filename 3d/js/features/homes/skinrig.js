@@ -106,6 +106,37 @@ function plan(template) {
     return { rootInv, nodes };
 }
 
+/** Every triangle that crosses the height y (root frame) cut along it, positions + normals interpolated → a plain
+ *  { attributes, index } the bake reads (the model's own geometry is left alone); the same g when nothing crosses. */
+function cutTube(g, m, y) {
+    const P = g.attributes.position, N = g.attributes.normal, n = P.count, T = g.index ? g.index.count : n, h = new Float32Array(n);
+    for (let i = 0; i < n; i++) h[i] = _v.fromBufferAttribute(P, i).applyMatrix4(m).y - y;
+    const at = j => (g.index ? g.index.getX(j) : j), pos = [], nor = [], idx = [], cut = new Map();
+    const mid = (a, b) => {          // (one new vertex an edge, shared by the triangles either side)
+        const k = a < b ? a * n + b : b * n + a; let v = cut.get(k);
+        if (v == null) {
+            const u = h[a] / (h[a] - h[b]); v = n + cut.size; cut.set(k, v);
+            pos.push(P.getX(a) + (P.getX(b) - P.getX(a)) * u, P.getY(a) + (P.getY(b) - P.getY(a)) * u, P.getZ(a) + (P.getZ(b) - P.getZ(a)) * u);
+            if (N) nor.push(N.getX(a) + (N.getX(b) - N.getX(a)) * u, N.getY(a) + (N.getY(b) - N.getY(a)) * u, N.getZ(a) + (N.getZ(b) - N.getZ(a)) * u);
+        }
+        return v;
+    };
+    for (let j = 0; j < T; j += 3) {
+        let a = at(j), b = at(j + 1), c = at(j + 2);
+        const sa = Math.sign(h[a]), sb = Math.sign(h[b]), sc = Math.sign(h[c]);
+        if (sa * sb >= 0 && sb * sc >= 0 && sa * sc >= 0) { idx.push(a, b, c); continue; }
+        if (sa === 0 || sb === 0 || sc === 0) {          // (one corner on the line: two triangles)
+            while (h[a] !== 0) { const q = a; a = b; b = c; c = q; }
+            const v = mid(b, c); idx.push(a, b, v, a, v, c); continue;
+        }
+        while (Math.sign(h[b]) !== Math.sign(h[c])) { const q = a; a = b; b = c; c = q; }          // (a: alone on its side)
+        const u = mid(a, b), v = mid(a, c); idx.push(a, u, v, u, b, c, u, c, v);
+    }
+    if (!cut.size) return g;
+    const cat = (A, more) => { const o = new Float32Array(n * 3 + more.length); for (let i = 0; i < n; i++) { o[i * 3] = A.getX(i); o[i * 3 + 1] = A.getY(i); o[i * 3 + 2] = A.getZ(i); } o.set(more, n * 3); return new THREE.BufferAttribute(o, 3); };
+    return { attributes: { position: cat(P, pos), normal: N ? cat(N, nor) : undefined }, index: new THREE.BufferAttribute(new Uint32Array(idx), 1) };
+}
+
 /** Bake a lib_people template for skinning, in its root's frame: { geo (position, normal, color, sp, pv, index), joint,
  *  nodes ({part: {node, piv}}), tris }. `colors` ({material name: hex}) recolours as it bakes (spawnPerson's colours). */
 export function bakeSkin(template, colors = null) {
@@ -127,6 +158,9 @@ export function bakeSkin(template, colors = null) {
             const len = Math.max(0.05, nodes[p].piv.y - (low[p] ?? nodes[p].piv.y - 0.6));
             out.joint[p] = { y: -len * (p.startsWith("Arm") ? 0.47 : 0.5), len };   // (relative to the pivot)
         }
+        // ci/glowup3 — A KNEE TO BEND: a trouser leg is a tube with a ring at each end, so a bent knee came out as one straight
+        // stick from the hip to the shoe. Two rings round the knee (cutTube) give it a thigh and a shin, sitting and walking.
+        for (const it of list) if (it.p && it.p.startsWith("Leg")) { const J = out.joint[it.p], y = nodes[it.p].piv.y + J.y, b = J.len * 0.16 * 0.7; it.geo = cutTube(cutTube(it.mesh.geometry, it.m, y - b), it.m, y + b); }
         // ci/polish1 — THE DRAPE: a Body mesh that hangs well below the hips (a skirt, a dress, a long coat) can't stay a
         // stiff cone when she sits (it read as a tub she sat IN). Its vertices become part 6: pv = (the body's pivot y, the
         // hips' y, z, the knee's height below them), sp.y = 6 + 0.4 × how much a vertex follows the thighs (0 at the
@@ -146,14 +180,14 @@ export function bakeSkin(template, colors = null) {
         }
         // bake: position, normal, color, slot, part, piv, bend
         let nv = 0, ni = 0;
-        for (const { mesh } of list) { const g = mesh.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+        for (const { mesh, geo } of list) { const g = geo || mesh.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
         // (attributes are scarce — WebGL guarantees 16, the instance matrix takes 4: sp = slot, part, bend weight ·
         //  pv = the limb's pivot + its joint's height below it)
         const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SP = new Float32Array(nv * 3), PV = new Float32Array(nv * 4);
         const IDX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
         let ov = 0, oi = 0;
-        for (const { mesh, p, m, drape } of list) {
-            const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
+        for (const { mesh, p, m, drape, geo } of list) {
+            const g = geo || mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
             _c.copy(mat.color || _c.set(1, 1, 1));
             if (colors && colors[mat.name]) _c.set(colors[mat.name]);
