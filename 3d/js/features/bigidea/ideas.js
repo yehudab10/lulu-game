@@ -35,7 +35,7 @@ export const TUNE = {
     push: [0.35, 1.3],                     // a fight's push × (how much they mind it / 3.6), inside these
     luck: 40,                              // how much the mood that week matters (± half of it)
     maxFights: 4,                          // so many fight; the rest only talk
-    payback: 60,                           // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
+    payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
     pull: 0.25,                            // how fast the town's numbers move to where they're pushed
     act: { talk: 0, pay: 60, lean: 0 },
@@ -105,12 +105,14 @@ export function words(idea, world) {
 export const sentence = (idea, world) => "I'm going to " + words(idea, world).map(w => w.text).join(" ") + ".";
 
 // ── what there's more of, and less of ────────────────────────────────────────────────────────────────────────
+/** More of the thing (+) or less (−) afterwards (a free service is MORE of it; a free price is a price gone). */
+export const signOf = idea => { const D = DO[idea.do], k = (D.signs || {})[(WHAT[idea.what] || {}).kind]; return k == null ? D.sign : k; };
 /** An idea → { tag: how much more (+) or less (−) }. */
 export function effects(idea, world) {
     const D = DO[idea.do], T = WHAT[idea.what], P = WHERE[idea.where], H = HOW[idea.how], o = idea.opts || {}, e = {};
     const add = (tags, k) => { for (const t in tags) e[t] = (e[t] || 0) + tags[t] * k; };
     const k = (SIZES[o.size == null ? 1 : o.size] || SIZES[1]).tags * (o.tue ? TUESDAYS.tags : 1);
-    add(T.tags, D.sign * k); add(D.adds, o.tue ? 0.6 : 1); add(H.adds, 1);
+    add(T.tags, signOf(idea) * k); add(D.adds, o.tue ? 0.6 : 1); add(H.adds, 1);
     if (H.forged && !mayorOf(idea, world)) add(H.forged.adds, 1);
     if (o.permit) add({ shady: o.permit === "none" ? 1.5 : 1 }, 1);
     for (const f of P.tags) for (const t in FEELS[f] || {}) if (e[t]) e[t] *= FEELS[f][t];
@@ -122,7 +124,7 @@ export function effects(idea, world) {
 export function pushes(idea, world) {
     const D = DO[idea.do], T = WHAT[idea.what], o = idea.opts || {}, out = {};
     const k = (SIZES[o.size == null ? 1 : o.size] || SIZES[1]).tags * (o.tue ? TUESDAYS.tags : 1) * (REACH[WHERE[idea.where].kind] || 1);
-    for (const n in T.push) out[n] = (out[n] || 0) + T.push[n] * D.sign * k;
+    for (const n in T.push) out[n] = (out[n] || 0) + T.push[n] * signOf(idea) * k;
     for (const src of [D.adds, HOW[idea.how].adds, HOW[idea.how].forged && !mayorOf(idea, world) ? HOW[idea.how].forged.adds : {}]) for (const t in src) for (const n in TAG_PUSH[t] || {}) out[n] = (out[n] || 0) + TAG_PUSH[t][n] * src[t] * 0.6;
     for (const n in out) { out[n] = clamp(r1(out[n]), -30, 30); if (!out[n]) delete out[n]; }
     return out;
@@ -141,11 +143,11 @@ export function price(idea, world) {
         keep: { hers: shop ? 0 : Math.round(keep * H.pay), town: Math.round(keep * (H.chest || 0)) },       // each beat, while it stands (a shop pays its own way)
         brings: idea.do === "tax" ? Math.round(T.cost * 0.08 * k) : 0,                                         // into the TOWN's purse each beat, never hers
         beats: Math.max(1, Math.round(D.days * 2 * (o.size === 2 ? 1.5 : o.size === 0 ? 0.6 : 1))),             // till it's there
-        till: shop ? tillOf(hers, 0) : 0,                                                                        // coins a beat from customers, once it stands
+        till: shop ? Math.round(tillOf(hers, 0)) : 0,                                                                        // coins a beat from customers, once it stands
     };
 }
 /** Coins a beat from a business she put `paid` of her own coins into, when she already has `n` others. Always more, a little less each. */
-export const tillOf = (paid, n) => Math.floor((paid / TUNE.payback) * Math.pow(TUNE.more, Math.max(0, n | 0)));
+export const tillOf = (paid, n) => Math.round((paid / TUNE.payback) * Math.pow(TUNE.more, Math.max(0, n | 0)) * 100) / 100;      // (≈ 1.7 % of what she put in for an hour of play: near a house, far under an honest hour)
 
 // ── who's for it, who's against it ───────────────────────────────────────────────────────────────────────────
 export const faceOf = (who, town) => { const I = INTERESTS[who]; return I ? (I.faces && I.faces[town]) || I.name : who; };
@@ -162,7 +164,7 @@ export function voices(idea, world) {
         if (!score) continue;
         const side = Math.sign(score), top = parts.filter(p => Math.sign(p[0]) === side).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0];
         const tag = top[1], less = e[tag] < 0 ? 1 : 0;
-        const own = T.say && T.say[who], mine = Array.isArray(own) ? own[DO[idea.do].sign < 0 ? 1 : 0] : own;
+        const own = T.say && T.say[who], mine = Array.isArray(own) ? own[signOf(idea) < 0 ? 1 : 0] : own;
         const say = mine || (I.lines ? pickOf(I.lines, idea.seed, who, idea.do, idea.what, idea.where) : lineOf(I.want[tag][1 + less], idea, who));
         const v = { who, name: faceOf(who, town), group: I.who, icon: I.icon, score, tag, less: !!less, say, fill: !!I.fill };
         if (score < 0) { v.fight = pickOf(I.fight, idea.seed, who, idea.do, idea.what, idea.where, idea.how); v.how = FIGHTS[v.fight].how; }
@@ -273,7 +275,8 @@ export function act(run0, who, id, world, r, pick = 0) {
 export function change(idea, who, world) {
     const score = i => { const v = voices(i, world).find(x => x.who === who); return v ? v.score : 0; }, now = score(idea), o = idea.opts || {}, L = [];
     if (now >= 0) return [];
-    const tryIt = (part, block) => { const i = Object.assign({}, idea, part); i.opts = Object.assign({}, o, part.opts); if (i.opts.size != null && !canSize(i)) delete i.opts.size; if (i.opts.tue && !canTue(i)) delete i.opts.tue; if (!needsWorks(i)) delete i.opts.permit; if (!check(i)) { const s = score(i); if (s > -TUNE.care) L.push([i, block, s]); } };
+    const tryIt = (part, block) => { const i = Object.assign({}, idea, part); i.opts = Object.assign({}, o, part.opts); if (i.opts.size != null && !canSize(i)) delete i.opts.size; if (i.opts.tue && !canTue(i)) delete i.opts.tue; if (!needsWorks(i)) delete i.opts.permit; if (!check(i)) { const s = score(i); if (s > -TUNE.care || ((block === "tue" || block === "size") && s > now * 0.6)) L.push([i, block, s]);      // (Tuesdays only, or a small one: it still stings, but it is halfway)
+    } };
     if (canTue(idea) && !o.tue) tryIt({ opts: { tue: 1 } }, "tue");
     if (canSize(idea) && o.size !== 0) tryIt({ opts: { size: 0 } }, "size");
     if (o.permit) tryIt({ opts: { permit: undefined } }, "permit");

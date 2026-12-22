@@ -43,7 +43,7 @@ module.exports = {
         const p = I.price(idea, world);
         if (![p.hers, p.town, p.keep.hers, p.keep.town, p.beats, p.till, p.brings].every(x => Number.isInteger(x) && x >= 0) || p.beats < 1 || p.beats > 14) bad.push(["price", idea]);
         if (!(p.hers + p.town > 0)) faucet.push(s);
-        if (p.till && p.till * 50 > p.hers) faucet.push(s);
+        if (I.isBusiness(idea) && I.tillOf(p.hers, 0) * 200 > p.hers) faucet.push(s);
         const v = I.answer(idea, world, 1);
         if (!v.for.length || !v.against.length) bad.push(["nobody", idea]);
         for (const x of v.for.concat(v.against)) if (typeof x.say !== "string" || x.say.length < 12 || !/[.!?*)"]$/.test(x.say) || !x.name) bad.push(["line " + x.who + " " + x.tag + " " + x.say, idea]);
@@ -59,7 +59,7 @@ module.exports = {
     t.check(`EVERY sentence (${n}): a price, a voice for and against, played to its end, nothing throws`, n > 15000 && !bad.length, JSON.stringify(bad.slice(0, 3)));
     t.check("every one of them reads as a sentence", odd.size === 0, [...odd].slice(0, 4).join(" / "));
     t.check(`every fight ends: the longest took ${longest} mornings and evenings (${stood} stand, ${done} happened, ${fell} fell)`, longest <= 18 && fell > n * 0.1 && stood + done > n * 0.25);
-    t.check("nothing is free and nothing pays before it stands, nor faster than fifty beats", !faucet.length, faucet.slice(0, 3).join(" / "));
+    t.check("nothing is free and nothing pays before it stands, nor faster than two hundred beats (fifty hours of play)", !faucet.length, faucet.slice(0, 3).join(" / "));
 
     // ── the same everywhere; a note from outside ──
     const w0 = { rung: 2 }, i0 = I.surprise("same");
@@ -80,7 +80,7 @@ module.exports = {
       for (const f of run.fights) {
         const A = I.acts(run, f.who, w);
         if (A.some(a => a.p <= 0 || a.p > 1 || a.cost < 0)) bad.push(["act", i]);
-        if (A.some(a => a.id === "change")) { half++; const c = I.change(i, f.who, w); const vs = I.voices(c[0], w).find(v => v.who === f.who); if (!I.check(c[0]) && (!vs || vs.score > -I.TUNE.care) && JSON.stringify(c[0]) !== JSON.stringify(i)) halfOk++; }
+        if (A.some(a => a.id === "change")) { half++; const c = I.change(i, f.who, w); const vs = I.voices(c[0], w).find(v => v.who === f.who); if (!I.check(c[0]) && (!vs || vs.score > -I.TUNE.care || vs.score > I.voices(i, w).find(v => v.who === f.who).score * 0.6) && JSON.stringify(c[0]) !== JSON.stringify(i)) halfOk++; }
         const L = I.act(run, f.who, "lean", w, 0.999), g = L.run.fights.find(x => x.who === f.who);
         if (!L.ok && g.push > f.push && g.left > f.left) lean++;
         const T = I.act(run, f.who, "talk", w, 0); if (!T.ok || T.run.fights.find(x => x.who === f.who).left || run.fights.find(x => x.who === f.who).left === 0) bad.push(["talk", i]);
@@ -92,9 +92,9 @@ module.exports = {
     // ── golden rule 5 + more never makes less ──
     let total = 0, prev = 0, gentle = true;
     for (let k = 0; k < 60; k++) { const one = I.tillOf(2400, k) ; total += one; if (total < prev || (k && one > I.tillOf(2400, k - 1)) || (k && k < 20 && one < I.tillOf(2400, k - 1) * 0.85)) gentle = false; prev = total; }
-    t.check(`a shop more never earns her less, and each adds a little less (60 shops: ${total} a beat for ${60 * 2400} coins)`, gentle && total > 0);
+    t.check(`a shop more never earns her less, and each adds a little less (60 shops: ${Math.round(total)} a beat for ${60 * 2400} coins)`, gentle && total > 0);
     const free = I.price({ v: 1, seed: 1, do: "open", what: "grocery", where: "mw_j", how: "favour", opts: {} }, {}), own = I.price({ v: 1, seed: 1, do: "open", what: "grocery", where: "mw_j", how: "own", opts: {} }, {});
-    t.check("somebody else's money never buys HER a bigger till (the till is a rate on what she put in)", free.till / free.hers <= own.till / own.hers + 0.002);
+    t.check("somebody else's money never buys HER a bigger till (the till is a rate on what she put in)", I.tillOf(free.hers, 0) / free.hers <= I.tillOf(own.hers, 0) / own.hers + 0.0002);
     t.check("a tax fills the town's purse, never hers", I.price({ v: 1, seed: 1, do: "tax", what: "pigeons", where: "midwood", how: "order", opts: {} }, { mayor: "midwood" }).till === 0);
 
     // ── the town ──

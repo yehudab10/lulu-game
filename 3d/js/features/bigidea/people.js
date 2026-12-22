@@ -165,3 +165,14 @@ export const RISKS = {
     danger: { p: 0.08, hit: 8, when: { tag: "danger", over: 1 }, say: "Somebody's going to get stuck, and it'll be somebody loud.", then: "Somebody got stuck. He's fine. He's been telling everybody he's fine for an hour.", tie: "stuck" },
     crush: { p: 0.08, hit: 5, when: { tag: "crowd", over: 2 }, say: "More people may come than there is street.", then: "Too many people came. Somebody started a line. Nobody knows what it's for, and it goes around the corner.", tie: "line" },
 };
+
+/** What they say when she answers their fight: [it worked, it didn't]. {name} = who she's talking to. */
+export const REPLIES = {
+    talk: [["You know what? Nobody ASKED me before. Fine.", "All right. But I'm going to keep the sign. It's a good sign.", "You talk like my sister. I never win with her either."],
+        ["I heard you. I was hoping you'd stop.", "Very interesting. No.", "I'd say yes, but then what would I do on Thursday?"]],
+    pay: [["This? This is a gift. I love gifts. What were we talking about?", "I never saw you, I never saw this, and I never saw it was exactly enough.", "Now THAT'S a point I hadn't considered."],
+        ["You think I can be BOUGHT? …For THAT?", "I'm keeping it. I'm also still angry. Those are two separate things.", "I'm giving this to a good cause. It's my lawyer."]],
+    change: [["Now why didn't you say that the FIRST time?", "That I can live with. I'll complain a little. For the exercise.", "Halfway! I came three quarters. But halfway."], []],
+    lean: [["…I just remembered I have to be somewhere. Forever.", "No problem! There's no problem. Who said problem?", "I've decided I was never here."],
+        ["Oh, you're THREATENING me? Sit. I'll get the others.", "I raised six boys. You're not even in the top six.", "Say it again, slower. My cousin's writing it down."]],
+};

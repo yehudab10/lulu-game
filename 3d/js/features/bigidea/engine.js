@@ -1,0 +1,145 @@
+// features/bigidea/engine.js — 📐 her ideas while she plays (roadmap 88): the runs, the towns' numbers and purses, the clock.
+// The rules are ideas.js (pure); this file keeps the save, asks the game who she is, and moves everything one beat at a time.
+// Costs nothing when she has nothing going: tick() returns on its first line.
+import { ctx, emit } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import { addCoins } from "../../core/driving.js";
+import { buyExtra, canPay } from "../garage/buy.js";
+import { policyOf } from "../careers/govern.js";
+import * as I from "./ideas.js";
+import { REPLIES } from "./people.js";
+import { CLOCK, PURSE, KEEP, UI, SWITCH } from "./data.js";
+
+const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("bigidea") : null;
+export const S = store("bigidea", { runs: [], nums: {}, purse: {}, said: {}, news: [], next: 1, calm: 0 });
+for (const k of ["runs", "news"]) if (!Array.isArray(S[k])) S[k] = [];
+for (const k of ["nums", "purse", "said"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
+S.runs = S.runs.filter(r => r && r.idea && I.clean(r.idea));                     // (an idea from a version that no longer has a block: gone quietly)
+const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || !!G.dina || /^dina/.test(ctx.state || ""); };
+export const live = () => Q !== "0" && (SWITCH.on || Q === "1") && ctx.enabled("bigidea") && !dina();
+export const holy = () => { try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
+export const FORCE = {};                                                          // tests: { world, roll }
+
+/** The town she's in (or Midwood, where she lives). */
+export const hereTown = () => { const t = ctx.town && ctx.town.active ? ctx.town.id : ""; return Object.values(I.WHERE).some(w => w.town === t) ? t : PURSE.from; };
+const isMayor = town => { try { return !!policyOf(town); } catch (e) { return false; } };
+const lvl = f => { try { return (ctx.react && ctx.react.on && ctx.react.level(f)) || 0; } catch (e) { return 0; } };
+export const purse = town => (typeof S.purse[town] === "number" ? S.purse[town] : PURSE.start);
+export const nums = town => S.nums[town] || {};
+/** Who she is, as ideas.js wants it, for an idea in `town`. */
+export function world(town) {
+    if (FORCE.world) return Object.assign({ nums: nums(town), chest: purse(town), town }, FORCE.world);
+    let rung = 0; try { rung = (ctx.power && ctx.power.on && ctx.power.rung) || 0; } catch (e) { /* */ }
+    return { town, mayor: isMayor(town) ? town : "", rung: typeof rung === "number" ? rung : 0, fame: Math.max(lvl("generous"), lvl("trusted")), fear: lvl("feared"), chest: purse(town), nums: nums(town) };
+}
+const townOf = i => I.WHERE[i.where].town;
+export const worldOf = idea => world(townOf(idea));
+export const works = () => !!(ctx.works && ctx.works.raise);
+const same = (a, b) => a.do === b.do && a.what === b.what && a.where === b.where;
+export const ON = r => r.st === "on" || r.st === "stands";
+
+/** Why she can't start this one right now ("" = she can). */
+export function why(idea) {
+    if (I.check(idea)) return UI.needs;
+    if (I.needsWorks(idea) && !works()) return UI.needs;
+    if (S.runs.some(r => ON(r) && same(r.idea, idea))) return UI.twice;
+    const P = I.price(idea, worldOf(idea));
+    if (P.hers && !canPay(P.hers)) return UI.broke;
+    if (P.town && purse(townOf(idea)) < P.town) return UI.brokeTown;
+    if (holy()) return UI.holy;
+    return "";
+}
+function news(run, text, extra) {
+    S.news.unshift(Object.assign({ id: run ? run.id : "", town: run ? townOf(run.idea) : "", text, n: S.next++ }, extra || {}));
+    if (S.news.length > KEEP.news) S.news.length = KEEP.news;
+}
+/** DO IT. → the run, or null (why() says why not) */
+export function begin(idea) {
+    if (!live() || why(idea)) return null;
+    const W = worldOf(idea), P = I.price(idea, W), town = townOf(idea);
+    if (P.hers && !buyExtra("idea", idea.do + ":" + idea.what, P.hers).ok) return null;
+    if (P.town) S.purse[town] = purse(town) - P.town;
+    const run = I.start(I.clean(idea), W, 0, "i" + S.next++);
+    run.t = CLOCK.first; run.paid = P.hers; run.town = town;
+    S.runs.unshift(run);
+    news(run, UI.began[Math.floor(I.roll(run.id, idea.seed) * UI.began.length)]);
+    if (I.needsWorks(idea) && works()) { try { run.site = ctx.works.raise(idea, idea.where); } catch (e) { console.warn("[bigidea] raise", e); } }
+    trim(); saveSoon();
+    emit("bigidea:start", { id: run.id, idea, town, paid: P.hers });
+    return run;
+}
+function trim() { let over = 0; S.runs = S.runs.filter(r => ON(r) || ++over <= KEEP.over); }
+export const runOf = id => S.runs.find(r => r.id === id) || null;
+/** The fights waiting for an answer in a run. */
+export const fightsOf = run => (run.st === "on" ? run.fights.filter(f => f.on && f.left) : []);
+export const needsHer = () => S.runs.reduce((n, r) => n + fightsOf(r).length, 0);
+export const going = () => S.runs.filter(ON);
+
+/** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
+export function answerFight(run, who, act, pick = 0) {
+    const W = worldOf(run.idea), A = I.acts(run, who, W).find(a => a.id === act);
+    if (!A) return { no: "" };
+    if (A.cost && !canPay(A.cost)) return { no: UI.broke };
+    if (A.cost && !buyExtra("idea", "answer:" + who, A.cost).ok) return { no: UI.broke };
+    const f0 = run.fights.find(f => f.who === who), tried = f0.tried || 0;
+    const r = I.act(run, who, act, W, FORCE.roll == null ? undefined : FORCE.roll, pick), L = REPLIES[act][r.ok ? 0 : 1];
+    const say = L[Math.floor(I.roll(run.id, who, act, tried, "say") * L.length)] || "";
+    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights });
+    news(run, `${f0.name}: “${say}”`, { who });
+    saveSoon();
+    emit("bigidea:answer", { id: run.id, who, act, ok: r.ok, cost: A.cost });
+    return { ok: r.ok, say, cost: A.cost };
+}
+/** She gives it up / closes it down. */
+export function stop(run) {
+    if (!ON(run)) return;
+    run.st = "over"; run.fights.forEach(f => { f.left = 0; });
+    if (run.site != null && works()) { try { ctx.works.remove(run.site); } catch (e) { /* */ } }
+    news(run, "You called it off. Somebody's folding up a sign, disappointed.");
+    trim(); saveSoon(); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea });
+}
+
+/** One beat of one idea. */
+export function beatRun(run) {
+    const W = worldOf(run.idea), town = townOf(run.idea), was = run.st, r = I.step(run, W, run.b + 1);
+    Object.assign(run, r.run);
+    for (const e of r.events) { news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
+    if (was === "stands") {
+        if (r.bill.town) { if (purse(town) >= r.bill.town) S.purse[town] = purse(town) - r.bill.town; else lapse(run); }
+        if (r.bill.hers && run.st === "stands") { if (!canPay(r.bill.hers) || !buyExtra("idea", "keep:" + run.id, r.bill.hers).ok) lapse(run); else run.kept = (run.kept || 0) + r.bill.hers; }
+        if (r.brings) S.purse[town] = Math.min(PURSE.most, purse(town) + r.brings);
+    }
+    if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
+    if (run.st !== was) {
+        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.remove(run.site); } catch (e) { /* */ } }
+        emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
+    }
+    return r;
+}
+function lapse(run) { run.st = "over"; news(run, UI.kept); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea }); }
+/** A morning or an evening for the towns: the standing ideas cost and bring, the numbers move, second effects are noticed. */
+export function calmBeat() {
+    const mine = S.runs.filter(r => r.st === "stands");
+    let till = 0, k = 0;
+    for (const r of mine) { const paid = r.paid || 0, shop = I.isBusiness(r.idea); beatRun(r); if (shop && r.st === "stands") till += I.tillOf(paid, k++); }
+    S.frac = (S.frac || 0) + till; till = Math.floor(S.frac); S.frac = Math.round((S.frac - till) * 100) / 100;      // (small change adds up)
+    if (till > 0) { addCoins(till, "bigidea"); S.till = (S.till || 0) + till; }
+    const towns = new Set([...S.runs.map(r => townOf(r.idea)), ...Object.keys(S.nums), ...Object.keys(S.purse)]);
+    for (const t of towns) {
+        const d = I.drift(nums(t), S.runs.filter(r => townOf(r.idea) === t), world(t)), before = S.said[t] || [];
+        if (Object.values(d.nums).some(x => x)) S.nums[t] = d.nums; else delete S.nums[t];
+        for (const x of d.said) if (!before.includes(x.id)) { S.news.unshift({ id: "", town: t, text: x.say, t: "ripple", n: S.next++ }); emit("bigidea:ripple", { town: t, id: x.id, say: x.say }); }
+        if (d.said.length) S.said[t] = d.said.map(x => x.id); else delete S.said[t];
+        S.purse[t] = Math.min(PURSE.most, purse(t) + PURSE.income);
+        if (S.purse[t] === PURSE.start || S.purse[t] >= PURSE.most) { if (!S.nums[t] && !going().some(r => townOf(r.idea) === t)) delete S.purse[t]; }
+    }
+    if (S.news.length > KEEP.news) S.news.length = KEEP.news;
+    trim(); saveSoon();
+}
+/** Every frame of play (index.js hooks it): nothing at all while she has nothing going. */
+export function tick(dt) {
+    if (!S.runs.length && !Object.keys(S.nums).length) return;
+    if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
+    for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? CLOCK.beat : r.t) - dt) <= 0) { r.t = CLOCK.beat; beatRun(r); trim(); saveSoon(); return; }
+    if ((S.calm = (S.calm || 0) + dt) >= CLOCK.calm) { S.calm = 0; calmBeat(); }
+}
