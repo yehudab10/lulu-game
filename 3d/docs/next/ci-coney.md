@@ -29,11 +29,12 @@ small far things off the screen on LOW.
 
 ## Left
 1. A real phone (a whole trip by finger passes in the browser, upright + sideways: `coneytouch`, `coneytouchwide`).
-2. Friends don't see the food in her hand (needs a pose code: useit / foot, which wait for ci/landing).
-3. A whatsnew note, on the day the switch goes on (golden rule 13: one note, big): "Stay on the Q past Kings Highway."
-4. A summer look pass in May (light clothes + umbrellas are in; `force.month = 6` shows it).
-5. By car: not built. Nobody finds parking there.
+2. The what's-new note, for the TOP of its day in `whatsnew/notes.js` when the switch goes on, not before (kind "small"; "big" only
+   if that day has fewer than 3 big ones):
+   `{ id: "coney-island", date: "<the day>", kind: "small", emoji: "🎡", title: "Last stop: Coney Island", text: "Stay on the Q past Kings Highway. There's a coaster, a wheel, a beach and a very good hot dog. Watch the gulls.", where: "midwood:coneyQ" },`
+3. A summer look pass in May (light clothes + umbrellas are in; `force.month = 6` shows it).
+4. By car: not built. Nobody finds parking there.
 
-## Found on the way (not ours to fix)
-Every `foot.start` leaves ~11 textures of her own figure on the graphics card (the bones of the skinned Lulu: no skeleton
-`dispose()` in `lulu/person.js`, which is in ci/landing). `coneyleaks` measures it as its control.
+## Taken in from ci/landing2
+Friends + strangers see the food in her hand: `ctx.houseitems.addHeld(id, make)` + `lend(id | null)`, sent in houseitems' own `hi`
+field (an older copy ignores an id it doesn't know). `coneyleaks` is strict now: a trip leaves no texture behind.

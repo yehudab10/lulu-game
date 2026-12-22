@@ -3,11 +3,12 @@
 // (turns to the grill, back, hands it over), and it's really in Lulu's hand: she walks with it and eats it bite by bite; the
 // last bite is what does something (perks). The gulls know (gulls.js) — a stolen one is replaced on the house.
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, on, emit } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { say, choose } from "../../core/dialog.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
+import { keep } from "../../core/kept.js";
 import { tone } from "../interiors/fx.js";
 import { Parts, mats, glow, nightK, Boards } from "./kit.js";
 import { C, addPiece, winter, hour, shut } from "./index.js";
@@ -21,12 +22,18 @@ const openNow = () => { const h = hour(); return !shut() && (C.force.open || (h 
 const lulu = () => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; return F && F.lulu; };
 
 // ── the food ──
-function model(kind) {
+/** What the other players see in her hand (houseitems' own `hi` field: no message of its own). */
+const show = kind => { try { if (ctx.houseitems && ctx.houseitems.lend) ctx.houseitems.lend(kind ? "coney_" + kind : null); } catch (e) { /* */ } };
+on("boot", () => { if (ctx.houseitems && ctx.houseitems.addHeld) for (const k of Object.keys(STAND.menu)) ctx.houseitems.addHeld("coney_" + k, () => model(k)); });
+// (one shape a kind for good: hers, a gull's, every friend's hand share it)
+const SHAPE = new Map(); let FMAT = null;
+function model(kind) { let m = SHAPE.get(kind); if (!m) { m = shape(kind); m.traverse(o => { if (o.isMesh) keep(o.geometry, "shared"); }); SHAPE.set(kind, m); } return m.clone(); }
+function shape(kind) {
     const g = new THREE.Group(), P = new Parts();
     if (kind === "frank") { P.box(0.075, 0.045, 0.24, 0, 0, 0, "#D9A05B"); P.box(0.02, 0.05, 0.24, -0.035, 0.025, 0, "#E8B46E"); P.box(0.02, 0.05, 0.24, 0.035, 0.025, 0, "#E8B46E"); P.cyl(0.022, 0.022, 0.29, 0, 0.04, 0, "#A63A24", 7, { rx: Math.PI / 2 }); for (let k = 0; k < 6; k++) P.box(0.02, 0.012, 0.03, k % 2 ? 0.01 : -0.01, 0.066, -0.1 + k * 0.04, "#FFC928"); P.box(0.11, 0.02, 0.2, 0, -0.025, 0, "#FFFFFF"); }
     else if (kind === "knish") { P.box(0.16, 0.07, 0.16, 0, 0, 0, "#D8953F"); P.box(0.13, 0.02, 0.13, 0, 0.04, 0, "#E9B25E"); P.box(0.19, 0.012, 0.19, 0, -0.04, 0, "#FFFFFF"); }
     else { P.cyl(0.05, 0.038, 0.15, 0, 0, 0, kind === "hot" ? "#C62828" : "#FFF59D", 10); P.cyl(0.053, 0.053, 0.015, 0, 0.08, 0, "#FFFFFF", 10); if (kind === "cold") P.cyl(0.006, 0.006, 0.14, 0.015, 0.13, 0, "#E53935", 5); }
-    const M = { solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }) }; P.build(g, M);
+    P.build(g, { solid: FMAT || (FMAT = keep(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), "shared")) });
     g.traverse(o => { if (o.isMesh) { o.matrixAutoUpdate = true; o.castShadow = false; } }); g.name = "Coney_food"; g.scale.setScalar(1.35);
     return g;
 }
@@ -35,11 +42,12 @@ function give(kind) {
     const m = STAND.menu[kind];
     Object.assign(FOOD, { kind, gull: !!m.gull, bites: m.bites, t: STAND.bite * 1.6, obj: model(kind) });
     if (C.root) C.root.add(FOOD.obj);
+    show(kind);
     emit("coney:food", { kind });
 }
-function drop() { if (FOOD.obj) { FOOD.obj.removeFromParent(); FOOD.obj.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } Object.assign(FOOD, { kind: null, gull: false, obj: null, bites: 0 }); }
+function drop() { if (FOOD.obj) FOOD.obj.removeFromParent(); show(null); Object.assign(FOOD, { kind: null, gull: false, obj: null, bites: 0 }); }
 /** It's gone from her hand (a gull) → the food's model, now the thief's to carry. */
-export function lose() { const o = FOOD.obj; FOOD.robbed++; Object.assign(FOOD, { kind: null, gull: false, obj: null, bites: 0 }); return o; }
+export function lose() { const o = FOOD.obj; show(null); FOOD.robbed++; Object.assign(FOOD, { kind: null, gull: false, obj: null, bites: 0 }); return o; }
 function eatTick(dt, p) {
     const L = lulu(); if (!FOOD.kind || !FOOD.obj) return;
     if (!L || !p) { FOOD.obj.visible = false; return; }

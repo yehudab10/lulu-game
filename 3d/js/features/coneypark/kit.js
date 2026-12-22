@@ -207,9 +207,6 @@ export const say = (o, t, s = 2.6) => { if (o && ctx.foot && ctx.foot.say) ctx.f
 export const coins = () => wallet.coins;
 /** A few coins (a sink, golden rule 5). → false: she's short. */
 export function pay(n) { if (n <= 0) return true; const ok = wallet.spend(n); if (ok) tone(988, 0.08, "square", 0.05); return ok; }
-/** Her head level before a seated frame: lulu/person.js adds its nods to the head bone, and the walk's clip never writes that
- *  bone back, so what a talk / a run left behind stays (she rode with her chin on her chest). */
-export function headUp(me) { const h = me.bones && me.bones.Head; if (h) h.quaternion.identity(); }
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 

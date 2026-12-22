@@ -89,7 +89,7 @@ function step(R, dt, P, me, F) {
     }
     seatWorld(R.id, _p); const k = K.ease(R.t / 0.8); me.obj.position.lerpVectors(R.from, _p, k); me.obj.rotation.set(0, yaw() + ((R.id & 3) < 2 ? Math.PI / 2 : -Math.PI / 2), 0);
     if (R.t > 1 && R.t < 20 && K.taken(4020 + R.id)) { if (K.yields(K.sitter(4020 + R.id))) { const c = R.id >> 2, i = [0, 2, 1, 3].find(q => !K.taken(4020 + c * 4 + q)); if (i != null) { R.id = c * 4 + i; R.from.copy(me.obj.position); R.t = 0; ctx.foot.pose(11, { prop: 4020 + R.id }); } } }
-    K.headUp(me); me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false }); if (k >= 1 && me.bones && me.bones.Head && !input.interactHeld) me.bones.Head.rotateY(((R.id & 3) < 2 ? -1 : 1) * (0.45 + 0.4 * Math.sin(R.t * 0.31)) + 0.12 * Math.sin(R.t * 0.83));          // (she looks round: mostly at the sea)
+    me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false }); if (k >= 1 && me.bones && me.bones.Head && !input.interactHeld) me.bones.Head.rotateY(((R.id & 3) < 2 ? -1 : 1) * (0.45 + 0.4 * Math.sin(R.t * 0.31)) + 0.12 * Math.sin(R.t * 0.83));          // (she looks round: mostly at the sea)
     if (R.t < 1.6 && !R.hur) { R.hur = true; K.hurry("wheel", still(now) - 1.8); }
     if (P.back && R.t > 1) { R.want = !R.want; K.say(me.obj, R.want ? "I'll get off at the bottom." : "One more look.", 2); }
     if (R.want && low(now) !== R.id >> 2) K.hurry("wheel", dt * 7);                       // (alone, Pessel brings it round; with others aboard it takes the time it takes)

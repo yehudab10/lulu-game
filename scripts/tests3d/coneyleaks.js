@@ -1,7 +1,7 @@
 // 🧹 CONEY ISLAND in and out, over and over (ci/coney): the ground, the stand, the gulls, the people, the picture on the easel —
 // nothing of it stays on the graphics card once she's back in Midwood (scripts/lib/leakprobe.js; the ride itself: coneyride).
-// THE CONTROL: every time she starts walking anywhere (foot.start) her own figure's bone textures stay behind — the game's,
-// not this place's — so the same number of starts in Midwood is measured first and a trip may leave no more than that.
+// Her own figure used to leave its bone textures behind at every start on foot; since that was fixed (one skeleton for Lulu) two
+// starts in Midwood leave nothing, and neither may a trip.
 // (fast: false — the fast clock shrinks + restores the canvas between draws.)
 const probe = require("../lib/leakprobe.js"), { LEAK, cruise } = require("../lib/leaktrips.js");
 const TRIPS = +(process.env.CONEYLEAKS_TRIPS || 3);
@@ -25,6 +25,7 @@ module.exports = Object.assign({ name: "coneyleaks", async run(t) {
   const n = TRIPS - 1;
   t.check("no geometry or texture of it is lost", c.geo.lost === 0 && c.tex.lost === 0, [c.geo.lost, c.tex.lost]);
   t.check("no geometry left behind", c.geo.held <= b.geo.held + 3, `${b.geo.held} → ${c.geo.held}`);
-  t.check("a trip leaves no more textures than two starts on foot do", c.tex.held - b.tex.held <= n * control + 3, `${n} trips: +${c.tex.held - b.tex.held}, control ${control} each`);
+  t.check("two starts on foot leave no textures behind", control <= 1, `+${control}`);
+  t.check("no texture left behind by a trip", c.tex.held - b.tex.held <= 3, `${n} trip(s): +${c.tex.held - b.tex.held}`);
   t.check("materials stay flat", c.mat.held <= b.mat.held + 4 && c.mat.lost === 0, `${b.mat.held} → ${c.mat.held}`);
 } }, LEAK, { query: "&enable=all&coney=1", fast: false });

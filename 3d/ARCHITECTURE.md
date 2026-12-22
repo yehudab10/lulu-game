@@ -6805,7 +6805,7 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   colour follows the night. The sea's emissive follows the fog's colour (gold at sunset). `ctx.horizon` is off while she's there.
 - **Party parity / golden rule 11:** the crowd, gulls, ship, clock and shells run on the world clock / the date; friends on
   one departure share the car (`SHARED.coneyQ` = the train's departure number) on different seats; benches are `useit` seats
-  (ids 3900+). Hers alone: the gull's dive, her shells / castle / hat / painting, and the food in her hand (not sent yet).
+  (ids 3900+). The food in her hand is seen by everyone near (`ctx.houseitems.addHeld` + `lend`, the `hi` field). Hers alone: the gull's dive, her shells / castle / hat / painting.
 - No server change, no new message, nothing in Dina's mode; Shabbos / Yom Tov: the stand's shutter is down, the walk, the
   bench, the sea and the Q are there.
 

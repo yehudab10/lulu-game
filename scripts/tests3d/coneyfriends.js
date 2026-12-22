@@ -5,7 +5,7 @@ const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.
 let relay = null;
 const PORT = 29000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,together,foot,town,useit,world,cars,law,coney,interiors,homes&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,together,foot,town,useit,world,cars,law,coney,interiors,homes,houseitems&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`;
 const SAVE2 = name => ({ totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink", mpName: name });
@@ -63,5 +63,11 @@ async function body(t, pages) {
   await A.game(put(2, 82, 0)); await B.game(put(2.5, 86.5, 3.1));
   t.check("by the clock: A sees B", await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B", 60000));
   t.check("…and B sees A", await B.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "B sees A", 60000));
+  // what B bought is in her hand on A's screen too (houseitems' `hi` field), and gone when she has eaten it
+  await B.game(`(ctx.coney.debug.give("frank"), ctx.coney.debug.food.t = 999, true)`);
+  const HOT = `(() => { let n = 0; __lulu3d.ctx.scene.traverse(o => { if (o.name === "Coney_food" && o.parent && o.parent.name !== "ConeyIsland") n++; }); return n; })()`;
+  t.check("A sees the frank in B's hand", await A.until(`${HOT} > 0`, "B's frank on A's screen", 20000));
   if (process.argv.includes("--shots")) { await A.frames(20); await t.shot("clock"); }
+  await B.game(`(ctx.coney.debug.food.bites = 1, ctx.coney.debug.food.t = 0, true)`);
+  t.check("…and gone when it's eaten", await A.until(`${HOT} === 0`, "B's hand is empty", 20000));
 }

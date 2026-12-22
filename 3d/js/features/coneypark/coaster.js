@@ -264,7 +264,7 @@ function step(R, dt, P, me, F) {
         else if (walkTo(me, GATE.x, 0.9, 14.6, dt, 2)) { R.phase = "wait"; R.t = 0; }
     } else if (R.phase === "wait") {
         me.obj.rotation.y += Math.atan2(Math.sin(yawOf() + Math.PI - me.obj.rotation.y), Math.cos(yawOf() + Math.PI - me.obj.rotation.y)) * Math.min(1, dt * 5);
-        me.update(dt, {});
+        me.update(dt, {}); K.roof(true);                                       // (the station's roof: no rain in the picture till the train pulls out)
         if (P.back && R.t > 0.4) { finish(R, me, F); return false; }              // (she changed her mind: down the steps again)
         for (let k = 0; k < RIDE.trains; k++) {
             trainAt(k, now, _t);
@@ -286,7 +286,7 @@ function step(R, dt, P, me, F) {
     } else {
         trainAt(R.train, now, _t);
         const riding = _t.in <= 0 && _t.trip === R.trip, rt = _t.t;
-        R.rt = riding ? rt : 0;
+        R.rt = riding ? rt : 0; K.roof(!riding);
         if (P.back && !riding && _t.in > RIDE.bars && !R.out) { finish(R, me, F); return false; }          // (till the bar comes down she can still get up)
         if (_t.in <= RIDE.bars && K.HER.at === "boarding") K.busy("coaster");
         if (riding) R.out = true;
@@ -303,7 +303,7 @@ function step(R, dt, P, me, F) {
         const up = R.hands > 0.4; if (up !== R.up || R.moved) { R.up = up; R.moved = false; ctx.foot.pose(11, { prop: (up ? 4068 : 4000) + R.train * 8 + R.seat }); }
         // two people in one seat (they sat down in the same second): one of them moves over
         if (!riding && k >= 1 && K.taken(4000 + R.train * 8 + R.seat)) { if (K.yields(K.sitter(4000 + R.train * 8 + R.seat))) { const i = seatOrder(R.want).find(q => seatFree(R.train, q)); if (i != null) { R.seat = i; R.phase = "sit"; R.t = 0; R.moved = true; R.from.copy(me.obj.position); R.fq = me.obj.quaternion.clone(); regulars(R); } } }
-        K.headUp(me); me.update(dt, { sit: k > 0.5, cheer: up }); if (riding && me.bones && me.bones.Head) { R.head = (R.head || 0) + (S.turn * 0.55 - (R.head || 0)) * Math.min(1, dt * 5); me.bones.Head.rotateY(R.head); }          // (she looks where it goes)
+        me.update(dt, { sit: k > 0.5, cheer: up }); if (riding && me.bones && me.bones.Head) { R.head = (R.head || 0) + (S.turn * 0.55 - (R.head || 0)) * Math.min(1, dt * 5); me.bones.Head.rotateY(R.head); }          // (she looks where it goes)
         if (R.screamT > 0) R.screamT -= dt;
         if (P.honk && riding && !(R.screamT > 0.3)) scream(R, me, pick(L.scream));
         // the two regulars, a row away
@@ -352,7 +352,7 @@ function photo(R) {
     S.photo = { hands: R.hands > 0.4, at: ctx.time };
     if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(1.3); S.group.add(S.print); }
 }
-function finish(R, me, F, cut = false) {
+function finish(R, me, F, cut = false) { K.roof(false);
     if (R.done) return; R.done = true; me.idleOn = true;
     K.rushOff(); ctx.foot.pose(0); K.busy(""); S.ride = null; me.obj.rotation.order = "XYZ";
     local(R.out ? OUTG.x : GATE.x, 0, OUTG.z + 1.2, _p); const y = yawOf();
