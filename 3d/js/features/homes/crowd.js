@@ -722,6 +722,8 @@ export function stuntHome(p, out = { x: 0, z: 0 }) {
     return out;
 }
 export { sayAt as crowdSay };
+/** Take down what they were saying (the hit cut them off). */
+export function crowdHush(p) { for (const a of C.anchors) if (a.ped === p && a.t > 0) { a.t = 0; try { if (ctx.foot && ctx.foot.clearSay) ctx.foot.clearSay(a.obj); } catch (e) { /* */ } } }
 const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47, kid: 0.34 };
 
 /** One near figure: the person rig (+ a buddy, a dog, props). */

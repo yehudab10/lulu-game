@@ -7,6 +7,8 @@ import { ctx } from "../../core/ctx.js";
 import { knockout as runKnockout } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { input, rumble } from "../../input.js";
+import { usePepper } from "../garage/items.js";
+import { shared } from "../../core/save.js";
 import { footMove } from "../moves/foot.js";
 import { TUNE, WEAPONS, weaponOf, LINES } from "./data.js";
 import { RigBody } from "./body.js";
@@ -16,7 +18,7 @@ import { hitPed, impact, tumbleFx, solid, shake, HER, ACT, say1, tell, turn, fig
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
-export const R = { down: -1, dukes: 0, mode: "", tgt: null, k: 0, P: 0, W: null, wid: "hands", tum: null, body: null, cool: 0, near: null, nearT: 0, saidT: 0, hurt: 0, rollNext: false, live: () => false, shiner: 0, force: {} };
+export const R = { down: -1, dukes: 0, mode: "", tgt: null, k: 0, P: 0, W: null, wid: "hands", tum: null, body: null, cool: 0, near: null, nearT: 0, saidT: 0, hurt: 0, rollNext: false, live: () => false, shiner: 0, idle: 9, force: {} };
 const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
 export const walking = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.phase === "walk" && !ctx.dialogOpen && !ctx.paused);
 const say = (t, own = true) => { try { ctx.foot.say(ctx.foot.obj, t, 2.4, own ? { own: true } : undefined); } catch (e) { /* */ } };
@@ -43,6 +45,10 @@ export function aim(r = TUNE.look) {
 export const lit = () => R.live() && (R.dukes > 0 || !!R.near);
 /** The item button is ours right now (houseitems keeps its hands off): she's winding up / her fists are up. */
 export const owns = () => R.live() && (R.dukes > 0 || R.mode !== "" || (R.down >= TUNE.hold && !!R.near));
+
+/** Empty-handed beside somebody the item button waits to see: a tap or a hold (features/garage's pepper spray asks — a tap still sprays, if she has any). */
+export const takes = () => R.live() && emptyHands() && lit();
+export const pepper = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
 
 function refuse(why) {
     if (R.saidT > ctx.time) return; R.saidT = ctx.time + 3;
@@ -157,14 +163,15 @@ export function tickHands(dt) {
     const P = input.pressed || {};
     if (R.cool > 0) R.cool -= dt; if (R.shiner > 0) R.shiner -= dt;
     if (R.rollNext && ctx.foot && ctx.foot.phase === "walk") { R.rollNext = false; footMove(); return; }
-    if (!R.live() || !walking()) { if (R.mode === "" && !R.tum) { R.down = -1; if (ctx.foot && ctx.foot.phase !== "script") R.dukes = 0; } return; }
+    if (!R.live() || !walking()) { R.pend = !!(input.itemHeld && (P.item || R.pend) && R.mode === ""); if (R.mode === "" && !R.tum) { R.down = -1; if (ctx.foot && ctx.foot.phase !== "script") R.dukes = 0; } return; }
     if ((R.nearT -= dt) <= 0) { R.nearT = 0.12; R.near = aim(); if (R.near && !fighting() && ctx.foot.pos && placeSays(ctx.foot.pos.x, ctx.foot.pos.z) === "town") R.near = null; }
     if (R.dukes > 0) {
         R.dukes = fighting() ? Math.max(R.dukes, 0.5) : R.dukes - dt;
         if (P.interact) lower();                                               // (she'd rather talk)
     }
     const held = input.itemHeld || R.force.held;
-    if (P.item && R.cool <= 0.05) R.down = 0; else if (R.down >= 0 && held) R.down += dt;
+    if ((P.item && R.cool <= 0.05) || (R.pend && held)) R.down = 0; else if (R.down >= 0 && held) R.down += dt;
+    R.pend = !!(P.item && R.cool > 0.05);                                       // (pressed at the end of a roll / a swing: remembered while it's held)
     if (R.down < 0) return;
     if (held && R.down >= TUNE.hold) {
         if (R.dukes > 0 || R.near) { R.down = -1; begin(false); }
@@ -174,6 +181,7 @@ export function tickHands(dt) {
     if (!held) {                                                               // (let go early: a tap)
         const was = R.dukes > 0; R.down = -1;
         if (was) begin(true);
+        else if (R.near && emptyHands() && pepper() > 0) { const f = F(); if (f) usePepper(f.pos, f.lulu.obj.rotation.y, true); }
         else if (R.near && emptyHands()) { const me = ctx.foot.pos, why = R.force.place != null ? R.force.place : placeSays(me.x, me.z); if (why) refuse(why); else dukes(); }
     }
 }

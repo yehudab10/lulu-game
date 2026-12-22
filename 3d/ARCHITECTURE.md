@@ -6845,3 +6845,19 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 202
 * **At a counter**: `show(code)` / `showToss(code)` put one number (0–4095) on the foot code's lean / throw: the race + lane + points, or the bagel + bottle. Everyone near reads it (`othersAt`, `boothCode`): her herring swims, her balls roll, her bagels fly there too. 0 messages, no new field.
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
+
+## Ruckus (`features/ruckus/`, roadmap 90, `ci/ruckus`)
+
+Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. The plan + the lines that hold: `3d/docs/next/ci-ruckus.md`.
+
+- **Who = a body** (`body.js`): `PedBody` (homes' crowd — `crowd.js › stuntPed(p, S)`: while `p.stunt` is set the street's own life waits and the same
+  instanced figure is drawn from S: place, pitch / roll about its middle, squash from its feet, `pose`) or `RigBody` (a rigged Person; the pose goes through
+  `GESTURES.ruckus`). `people.js › offers()` is an ALLOW-list and `never(p)` is asked again by `engine.js › hitPed / join`: never call past it.
+- **The timeline** (`moves.js`, pure): `SWINGS` (k 0…1 wind-up, 1…2 blow) and `Tumble` (squash → fly / stagger → bounce → down → up → dizzy → done; a wall or a car → splat → pop).
+- **What next** (`engine.js`): `answer()` → `ANSWERS[nature]` or `fight()` (square → 0.62 s of wind-up she can see → blow; two swing at once at most) → `goHome()` → `free()`.
+- **Her side** (`hands.js`): the press, her strike + being hit as `ctx.foot.script`s; `ctx.ruckus.owns` keeps houseitems off the button, `.takes` makes garage's pepper wait for a tap.
+- **Add a weapon:** a row in `data.js › WEAPONS` under the bag item's id (weight, reach, noise, `how` / `quick` = a SWINGS name, `snd` = a sound.js name, `pal`, words, charge, spin). Nothing else.
+- **Add a person's answer:** a row in `NATURES` (weights `w` / `m`, lines; `fight` + `hits` + `with` = they hit back) and, if they DO something new, a function of the same name in `ANSWERS` (`(a, dt) → still going?`, it writes `a.b.S`).
+- **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
+- **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW: ~+50 draws, the frame's time within noise (`scripts/looktest/ruckusperf.js`).
+- **Party parity / golden rule 11:** off in a party (step 5). Near strangers a hit is still only on HER screen: what's left is a field on her update, as houseitems' `ha`.

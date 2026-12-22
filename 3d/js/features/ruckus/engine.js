@@ -6,9 +6,10 @@ import { WEAPONS, NATURES, COUSIN, ONLOOKERS, TUNE, LINES } from "./data.js";
 import { PedBody } from "./body.js";
 import { Tumble, SWINGS, guard, pose, clamp, ease } from "./moves.js";
 import { offers, natureOf, never, peds, watcherOf } from "./people.js";
+import { topOf } from "../foot/jump.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
-import { crowdSay } from "../homes/crowd.js";
+import { crowdSay, crowdHush } from "../homes/crowd.js";
 
 export const ACT = [];                        // everybody in it: { p, b, mode, t, tum, N (their row), nat, hp, won, … }
 export const ON = [];                         // fn(ev, d): index.js (law, memory), tests
@@ -17,7 +18,23 @@ export const tell = (ev, d = {}) => { for (const f of ON) { try { f(ev, d); } ca
 const her = () => ctx.foot && ctx.foot.pos;
 const calm = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)"); } catch (e) { return { matches: false }; } })();
 export const soft = () => !!calm.matches;
-export const solid = (x, z) => { try { return !!(ctx.foot && ctx.foot.debug.camSolid(x, z)); } catch (e) { return false; } };
+/** Is (x, z) inside something solid at height y: a shopfront, a tree, a post, a parked or standing car (over its roof they fly on)? */
+const _lc = {};
+export function solid(x, z, y = 0) {
+    for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) {
+        if (c.off) continue;
+        const dx = x - c.x, dz = z - c.z, R = c.r + 0.12;
+        if (dx * dx + dz * dz < R * R) { const top = topOf(c); if (y < (top != null ? top : c.kind === "car" ? 1.45 : 3.5)) return true; }
+    }
+    if (y < 1.45) for (const c of ctx.traffic.cars) {
+        const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 20) continue;
+        const s = Math.sin(c.h), k = Math.cos(c.h), sp = c.spec || {};
+        if (Math.abs(dx * s + dz * k) < (sp.len || 4.4) / 2 + 0.15 && Math.abs(dx * k - dz * s) < (sp.halfW || 0.95) + 0.15) return true;
+    }
+    const T = ctx.town, pl = T && T.active && T.plan;
+    if (pl && pl.OCCLUDERS) { const L = pl.local(x, z, _lc); for (const r of pl.OCCLUDERS) if (L.x > r.x0 - 0.1 && L.x < r.x1 + 0.1 && L.z > r.z0 - 0.1 && L.z < r.z1 + 0.1) return true; }
+    return false;
+}
 export const shake = v => { if (ctx.G && !soft()) ctx.G.shake = Math.max(ctx.G.shake || 0, v); };
 export const actorOf = p => ACT.find(a => a.p === p) || null;
 export const fighting = () => ACT.some(a => a.mode === "fight");
@@ -25,8 +42,10 @@ export const fighting = () => ACT.some(a => a.mode === "fight");
 /** The sound + stuff + word of one hit, where it lands. */
 export function impact(x, y, z, W, power, big) {
     snd(W.snd, power);
-    fx.burst(x, y, z, W.pal, Math.round(8 + 18 * power), 2 + 3 * power, 0.4 + 0.3 * power, 0.7);
-    if (power > 0.5) fx.burst(x, y, z, "star", 10, 4.5, 0.55, 0.6);
+    const soft = W.pal === "feather" || W.pal === "dust" || W.pal === "flour" || W.pal === "water";
+    if (soft) fx.burst(x, y, z, W.pal, Math.round(8 + 14 * power), 2 + 3 * power, 0.35 + 0.25 * power, 0.7);
+    fx.starBurst(x, y, z, Math.round(4 + 14 * power), 3 + 3.5 * power, W.pal, W.pal === "feather" ? 0.25 : 1);
+    if (power > 0.5 && W.pal !== "star") fx.starBurst(x, y, z, 7, 5);
     fx.word(x, y + 1.0, z, say1(big ? W.word : W.soft || W.word), big);
     shake(0.08 + power * 0.3);
 }
@@ -58,6 +77,7 @@ export function hitPed(p, W, power, from) {
     if (!a) { a = { p, b: new PedBody(p), nat: natureOf(p), t: 0, mode: "", hp: 0, landed: 0 }; a.N = NATURES[a.nat]; a.hp = a.N.fight || 0; ACT.push(a); }
     const S = a.b.S;
     let dx = S.x - from.x, dz = S.z - from.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    crowdHush(p);
     impact(S.x - dx * 0.2, S.y + 1.25, S.z - dz * 0.2, W, power, power >= 0.45);
     a.tum = new Tumble(a.b, { dx, dz, power, W, solid, on: tumbleFx(a.b, W, power), calm: soft() });
     a.mode = "tumble"; a.t = 0; a.hits = (a.hits || 0) + 1; a.last = power; a.pw = power;
@@ -222,7 +242,7 @@ export function tick(dt) {
         if (!go) { drop(i); continue; }
         a.b.apply(dt);
     }
-    fx.tickBirds(dt);
+    fx.tickBirds(dt); fx.tickStars(dt);
 }
 function drop(i, up = true) { const a = ACT[i]; ACT.splice(i, 1); try { a.b.free(); } catch (e) { console.error("[ruckus] free", e); } if (up) tell("up", { p: a.p }); }
 export function clear() { while (ACT.length) drop(ACT.length - 1, false); fx.clearFx(); }

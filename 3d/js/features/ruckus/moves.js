@@ -76,10 +76,10 @@ export class Tumble {
     constructor(b, { dx, dz, power, W, solid = null, on = null, spin = null, calm = false }) {
         const S = b.S, p = clamp(power, 0, 1);
         Object.assign(this, { b, S, dx, dz, p, solid, on: on || (() => { }), t: 0, ph: "squash", n: 0, calm });
-        this.soft = p < 0.3;                        // (a shove: back-pedalling, arms like a windmill — no flight)
+        this.t0 = 0; this.soft = p < 0.3;                        // (a shove: back-pedalling, arms like a windmill — no flight)
         this.stop = 0.055 + 0.085 * p;              // 2–4 frames of nothing at all
         const far = (0.55 + (W ? W.weight : 0.4)) * (0.35 + p);
-        this.v = this.soft ? 2.6 : 2.4 + 5.2 * far;
+        this.v = this.soft ? 2.6 : 1.7 + 3.1 * far;          // (≤ ~5 m: the landing and what they make of it stay in her picture)
         this.vy = this.soft ? 0 : 3.2 + 4.6 * p * (0.6 + (W ? W.weight : 0.4) * 0.6);
         this.turns = this.soft ? 0 : spin != null ? spin : p > 0.55 ? (W ? W.spin : 1) : 0;
         if (calm) this.turns = Math.min(this.turns, 0);
@@ -130,6 +130,7 @@ export class Tumble {
             const u = clamp(t / this.Tb, 0, 1), sq = Math.max(0, 1 - t / 0.09);
             this.v *= Math.exp(-3.2 * dt);
             if (!this.step(this.v * dt)) this.v = 0;
+            if (this.on2 && this.t0 < 1.5) { this.v = Math.max(this.v, 3); this.n = Math.max(this.n, 2); this.t0 += dt; }
             S.pitch = -bk * 1.5; S.y = LIE + Math.max(0, this.vb * t - 0.5 * TUNE.g * t * t);
             S.sz = 1 - 0.38 * sq; S.sx = 1 + 0.22 * sq; S.sy = 1 + 0.12 * sq;           // (lying down: "flat" is front to back)
             pose(S, { armL: -2.6, armR: -2.6, armLz: 1.0 + u * 0.3, armRz: -1.0 - u * 0.3, legL: -0.5 * (1 - u), legR: -0.8 * (1 - u), knee: 0.4 });
@@ -185,7 +186,9 @@ export class Tumble {
     /** One step along their way → false when a building stands there. */
     step(d) {
         const S = this.S;
-        if (this.solid && this.solid(S.x + this.dx * (d + 0.35), S.z + this.dz * (d + 0.35))) return false;
+        // (already over / on it — a car's roof they came down on: on they slide, off the other side)
+        this.on2 = !!(this.solid && this.solid(S.x, S.z, 0));
+        if (this.solid && !this.on2 && this.solid(S.x + this.dx * (d + 0.35), S.z + this.dz * (d + 0.35), Math.max(0, S.y + 0.3))) return false;
         S.x += this.dx * d; S.z += this.dz * d; return true;
     }
     wall() {

@@ -14,16 +14,16 @@ const path = require("path"), fs = require("fs"), L = require("./lib.js");
   const r = await s.g(`(() => { const D = ${D}, f = ctx.foot.debug.F; D.FORCE.day = false; D.R.force.place = "";
     const t = D.peds().filter(p => !D.never(p) && p.kind === "walker").sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z));
     const p = t.find(p => ${JSON.stringify(nature)} !== "bubbe" || p.look === "woman"); p.rkNature = ${JSON.stringify(nature)}; window.__p = p;
-    const h = p.h; f.pos.x = p.x + Math.sin(h) * 1.5; f.pos.z = p.z + Math.cos(h) * 1.5; f.lulu.obj.rotation.y = h + Math.PI; f.lulu.obj.position.set(f.pos.x, 0.05, f.pos.z); p.chatT = 6; p.lookAt = { x: f.pos.x, z: f.pos.z }; p.lookAtT = 6;
+    const rd = ctx.town.debug.place ? null : null, c = ctx.car, h = c.h; const lx = Math.cos(h), lz = -Math.sin(h); p.x = c.pos.x + Math.sin(h) * 16 + lx * -1.6; p.z = c.pos.z + Math.cos(h) * 16 + lz * -1.6; p.h = h; f.pos.x = p.x + Math.sin(h) * 1.5; f.pos.z = p.z + Math.cos(h) * 1.5; f.lulu.obj.rotation.y = h + Math.PI; f.lulu.obj.position.set(f.pos.x, 0.05, f.pos.z); p.chatT = 9; p.lookAt = { x: f.pos.x, z: f.pos.z }; p.lookAtT = 6;
     if (${JSON.stringify(weapon)} !== "hands") ctx.houseitems.add(${JSON.stringify(weapon)}, null, false);
     return [p.look, p.type, D.never(p), !!D.aim(), t.length]; })()`);
   console.log("target", JSON.stringify(r));
   await s.frames(20);
   if (shape !== "game") {
-    const c = await s.g(`(() => { const p = window.__p, h = p.h, m = ctx.foot.pos, sx = Math.cos(h), sz = -Math.sin(h);
-      const bx = p.x - Math.sin(h) * 1.6, bz = p.z - Math.cos(h) * 1.6; let k = 1; if (ctx.foot.debug.camSolid(bx + sx * 7, bz + sz * 7)) k = -1;
-      return { pos: [bx + sx * 7.5 * k - Math.sin(h) * 1, 2.3, bz + sz * 7.5 * k - Math.cos(h) * 1], look: [bx, 1.1, bz] }; })()`);
-    await L.pinCamera(s, { pos: c.pos, look: c.look, fov: tall ? 62 : 44, world: true, hideCar: false });
+    const c = await s.g(`(() => { const p = window.__p, h = ctx.car.h, m = ctx.foot.pos, sx = Math.cos(h), sz = -Math.sin(h);
+      let fx = m.x - p.x, fz = m.z - p.z; const l = Math.hypot(fx, fz); fx /= l; fz /= l; const bx = p.x - fx * 1.4, bz = p.z - fz * 1.4, q = Math.abs(fx * sz - fz * sx) > 0.5 ? 1 : 1;
+      return { pos: [p.x - fx * 6.6 - sx * 2.8 * q, 1.9, p.z - fz * 6.6 - sz * 2.8 * q], look: [bx, 1.1, bz] }; })()`);
+    await L.pinCamera(s, { pos: c.pos, look: c.look, fov: tall ? 74 : 52, world: true, hideCar: false });
   }
   await s.g(`(ctx.hold = true, true)`);
   const step = async k => { await s.g(`(ctx.hold = false, true)`); await s.frames(k); await s.g(`(ctx.hold = true, true)`); };

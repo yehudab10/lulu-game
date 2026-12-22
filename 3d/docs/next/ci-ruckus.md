@@ -66,3 +66,15 @@ The kind is already described ("Slapstick crime… no realistic weapons"), but t
 
 Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the roll. Keys: G. The stick picks who (the nearest one that way). Roll = away (nothing lands on her while she rolls).
 ✋ never hits: it's another button and pressing it puts her fists down.
+
+## Decided
+- A tap never hits with her hands down; a hold does. Empty-handed a tap only puts her fists up. (The brief: never by accident.)
+- Pairs, porches, people at their own door, bikes and dog walkers can't be hit: company, family, riding, an animal on the leash.
+- Israel: nothing at all (soldiers, the Kotel). Quiet 32 m round shuls / schools / the college; no start with a child within 6 m.
+- The lawyer takes 12 coins once per hit person: a cost, never a payout. Nothing pays her.
+- A roll in the wind-up calls it off; ✋ puts her fists down.
+
+## Hand-over (step 1, 2026-12-22)
+Done: the engine, hands + nine props, seven answers + four kinds of onlookers, law, memory, setting, the button, test `ruckus`.
+Left in step 1: herring / trophy etc. looked at one by one; the cop + the crooks still get houseitems' BONK (their chase code owns their place); friends seeing it (rule 11);
+the never list walked in every town, not only Midwood; `closeness` of the Shmooze telling it. Then steps 2–5 as planned.

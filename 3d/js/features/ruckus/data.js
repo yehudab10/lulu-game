@@ -50,7 +50,7 @@ export const NATURES = {
     bubbe: { w: 5, m: 0, fight: 4, hits: 2, with: "handbag", lines: ["You call that a ZETZ? THIS is a zetz.", "I raised SIX. Come here.", "Sweetheart. I carried a stove up four flights."], won: ["Good. Now eat something, you're skin and bones.", "Nu. Regards to your mother."], lost: ["…not bad. Your grandmother hit harder."] },
     puncher: { w: 1, m: 4, fight: 2, hits: 2, with: "hands", lines: ["Oh, it's ON. Hold my coffee.", "I did ONE karate class!", "You want to dance? We'll DANCE."], won: ["And THAT'S for the parking spot!", "Ha! …ow. My shoulder."], lost: ["Okay! Okay. You win. Take the spot.", "I'd like to stop now, please."] },
     cousins: { w: 2, m: 3, calls: 3, lines: ["SHMULI! MENDY! She HIT me!", "You know how many COUSINS I have?!"], none: ["They're coming! …there's traffic. They're COMING, though."] },
-    lawyer: { w: 2, m: 3, sues: 12, lines: ["My cousin is a LAWYER. *I'm* my cousin.", "Pain. Suffering. Dry cleaning. You've been SERVED."], broke: ["You have HOW much? …forget it. I'll frame the bruise."] },
+    lawyer: { w: 2, m: 3, sues: 12, lines: ["My cousin is a LAWYER. I'M my cousin.", "Pain. Suffering. Dry cleaning. You've been SERVED."], broke: ["You have HOW much? …forget it. I'll frame the bruise."] },
     back: { w: 2, m: 2, lines: ["Wait. Wait! My BACK! Thirty years — it's FIXED!", "*crack* …ohhh. That's better than the chiropractor."] },
 };
 /** What the people who only SAW it do (each: a share of them, a pose, lines). */
