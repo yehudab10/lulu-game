@@ -5,7 +5,17 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 ## Where it stands
 - **Step 1** (2026-12-22): the contract, the sentence screen, fights and answers, the towns' numbers, sizes 1–5, the shareable row.
 - **Step 2** (2026-12-22): the town feels it · people act it out · ways in from the world · other people's ideas (npcs', and other players' laws over the relay).
-- **Next** (nobody's on it): see "Left".
+- **Step 3** (2026-12-22): ① building against somebody's idea + ② npcs hold back in a busy town: DONE. ③ no permit (contract with ci/works below) · ④ partners: next.
+
+## The no-permit contract (sent to ci/works; bigidea owns the law, works the site)
+- `I.paperOf(run)` → null | { who, name, night }, pure, from `replay(row)` on every screen. Up and not `night`: the building stays at "frame" at most and no ribbon is cut;
+  gone: it jumps to where its clock is. `night` 1: the paper's still up, lamps, it goes on.
+- bigidea calls `ctx.works.paper(site, p | null)` for her own run; the ✋ on the paper calls `ctx.bigidea.paper(site)`; `ctx.works.lose(site, "seized")` = the town opens it.
+
+## Partners, as planned
+- The relay: a table `idea_mates (id, pid, st, t)` behind its own flag (`WORLD.ideaMates`, told in `/ideas/config` as `mates`): ask → the owner says yes → one partner an idea.
+  Hers go beside the owner's: `p: [[beat, who, act, pick]]` in the row, counted on the NEXT beat (as votes are), so the owner's `a` never changes under her.
+- The partner pays into it on her own phone (a sink), half of each upkeep each, her till is a rate on what SHE put in; found out = both in 2B. No coins between accounts.
 
 ## Decided
 - A beat = 3 to 30 minutes of play while people fight over it (by size, `PACE`), 15 once it stands (a morning / an evening). On a lot: two real hours (ci/works).
@@ -31,7 +41,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 
 ## Left
 - An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
-- Building against somebody's idea (a quieter ride, a cheaper grocery), joining in as partners: the plan's last answers.
+- Joining in as partners.
 - Rows from ci/animals (a petting zoo, goats instead of lawnmowers) and ci/ruckus (the fear way): each needs a line in `scenes.js › FIGHT` / `DAY` too.
 
 ## Tests + tools

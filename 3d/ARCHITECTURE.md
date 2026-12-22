@@ -6962,6 +6962,12 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
 - **Other people's ideas**: a run with `by` (an interest) + `name`; `engine.js › othersBegin` starts one every 45 minutes of play, one a town, `ideas.js › ideaOf`
   finds the sentence he'd love most; she backs or fights it (`sides_` / `side`, `answerTheirs`), it runs out by itself, it never costs or pays her by
   itself. `going()` / `needsHer()` are hers only, `theirs(town)` the others'.
+- **Building against it** (`ideas.js › rivals / duel`): ≤ 3 ready sentences across from a run (the opposite law, another shop, a ride on another lot, a CAMP:
+  `WHAT` kind `camp` + `DO.put`, drawn by `props.js` left of its board). `opts.vs` = the run's id, `opts.vb` = the interest that minds (never a child): it's in the
+  sentence and fights first. An npc's idea loses `duel()` a beat to hers (`engine.js › beatRun`); a PLAYER's is never touched: starting it is her one "no" (the
+  relay's `cast`). When what it was against is gone, a camp has done its job (`alone`); a shop or a ride goes on.
+- **A town never fills up** (`engine.js › busy / othersIn`): a fight counts 1, what stands ½ (hers, theirs, guests', the lots'). `OTHERS.slower[busy]` × `every` till an
+  npc's next idea; 4 and more = nobody starts anything, and a standing one of theirs runs out sooner (`crowded`).
 - **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first
   beat; each beat is asked for there and brings back what the others said. Theirs are read every 3 minutes in the town she's in, `replay`ed, and kept in
   `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's

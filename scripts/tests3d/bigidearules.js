@@ -185,5 +185,17 @@ module.exports = {
     // signing for a mayor she isn't: harder, not hopeless
     const fo = (h, w) => { let s = 0; for (let q = 1; q <= 14; q++) { const j = mk("freeze", "rents", "midwood", h); j.seed = q * 7919; s += I.oddsFought(j, w, 16); } return s / 14; }, forged = fo("order", {}), real = fo("order", { mayor: "midwood" });
     t.check(`a nobody signs for the mayor and fights for it: ${Math.round(forged * 100)} % (the mayor herself ${Math.round(real * 100)} %)`, forged > 0.4 && forged < 0.8 && real > forged);
+
+    // ── building against somebody's idea ──
+    let rv = 0, rvBad = [], none = 0; const weird = new Set();
+    for (const i of I.every()) if (i.how === "own") for (const by of ["player", "landlords", "kids"]) {
+      const r = Object.assign(I.start(i, {}, 0, "o1abcdef"), { by }), L = I.rivals(r, {}, { can: x => x.do === "build" }); if (!L.length) { if (I.WHAT[i.what].kind !== "rumour") none++; continue; }
+      for (const x of L) { rv++; const q = I.start(x, {}, 0, "i1abcdef"), s = I.sentence(x, {}), P = I.price(x, {}), f = q.fights[0];
+        if (I.check(x) || x.opts.vs !== "o1abcdef" || I.INTERESTS[x.opts.vb].spare || !f || f.who !== x.opts.vb || q.fights.filter(y => y.who === f.who).length !== 1 || P.hers <= 0 || I.WHERE[x.where].town !== I.WHERE[i.where].town || (x.do === i.do && x.what === i.what) || JSON.stringify(I.clean(JSON.parse(JSON.stringify(x)))) !== JSON.stringify(x)) rvBad.push(s); if (!/ and just to annoy [A-Z]/.test(s)) weird.add(s); }
+    }
+    t.check(`something can go up against every idea (${rv}): a real sentence in the same town, at a price, and whoever loves theirs fights back; never a child`, rv > 2000 && !none && !rvBad.length && !weird.size, [none, ...rvBad.slice(0, 2), ...[...weird].slice(0, 2)].join(" / "));
+    t.check("a made-up opponent is dropped (a child, nobody, a strange id)", [["kids", "o1abcdef"], ["nobody", "o1abcdef"], ["landlords", "x'; DROP"], ["__proto__", "o1abcdef"]].every(([vb, vs]) => { const c = I.clean({ do: "put", what: "garden", where: "mw_j", how: "own", seed: 3, opts: { vs, vb } }); return c && !c.opts.vs && !c.opts.vb; }));
+    const riv = n => Array.from({ length: n }, (_, k) => ({ st: "stands", idea: mk("put", ["garden", "stand", "quiet"][k % 3], "mw_j", "own") })); let slope = true; for (let n = 1; n < 12; n++) { const a = I.duel(riv(n)) - I.duel(riv(n - 1)); if (a <= 0 || (n > 1 && a > I.duel(riv(n - 1)))) slope = false; }
+    t.check("more against it always takes a little more, never less", slope && I.duel([]) === 0);
   },
 };

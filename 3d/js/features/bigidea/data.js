@@ -26,6 +26,7 @@ export const UI = {
 export const HEADS = {
     fund: "WHO'S PAYING FOR {X}? SHE IS.", open: "{X} OPENS. LINE GOES AROUND LIPA.", build: "SOMEBODY'S BUILDING {X}. NOBODY'S SURPRISED ANY MORE.",
     freeze: "{X}: FROZEN. SO ARE SOME FACES.", cut: "{X}: DOWN. JAWS ALSO.", raise: "{X}: UP. VOICES ALSO.", free: "{X}: PEOPLE ASK WHAT THE CATCH IS.",
+    put: "{X}, OVERNIGHT. THE NEIGHBOURS HAVE COUNTED THE POLES.",
     ban: "{X} BANNED. {T} CHECKS UNDER THE BED.", allow: "{X} ALLOWED. {T} HOLDS ITS BREATH.", tax: "{X} TAXED. {X} DECLINED TO COMMENT.",
     throw: "{X}. BRING A CHAIR.", guard: "GUARD PLACED ON {X}. GUARD ALSO CONFUSED.", close: "{X} CLOSED. SIGN STILL RUDE.", buy: "SHE BOUGHT {X}. ON PURPOSE.",
     rename: "{X} HAS A NEW NAME. GUESS WHOSE.", paint: "{X} PAINTED. EYEWITNESSES SQUINT.", move: "{X} MOVED SIX FEET. MEN CAME TO WATCH.", tear: "{X} IS GONE. PEOPLE MISS IT ALREADY.",
@@ -33,7 +34,7 @@ export const HEADS = {
 };
 /** The drawn picture on each thing's card (core/icons.js); a thing without one takes its kind's. */
 export const PIC = {
-    kind: { price: "tag", habit: "talk", shop: "store", work: "crane", ride: "swirl", event: "party", service: "broom", rival: "store", fixture: "pin", rumour: "talk" },
+    kind: { price: "tag", habit: "talk", shop: "store", work: "crane", ride: "swirl", event: "party", service: "broom", rival: "store", fixture: "pin", rumour: "talk", camp: "sign" }, stand: "tag", garden: "tree", quiet: "sleepy",
     rents: "key", groceries: "cart", slice: "food", bagels: "bagel", pickles: "pickle", meters: "parking", rides: "car", weddings: "candle",
     pigeons: "duck", blowers: "nitro", horns: "horn", tuesdays: "calendar", double: "car", icecream: "icecream", streetball: "ball", speeches: "scroll", stands: "tag", selfies: "phone", scooters: "roll", earlytrash: "trash", flamingos: "duck", mustard: "jug",
     grocery: "cart", pickleshop: "pickle", bakery: "bagel", laundromat: "sock", hathospital: "hat", kugelcounter: "pot", chess: "crown", gloves: "hand", umbrellas: "umbrella",
@@ -55,6 +56,10 @@ export const OTHERS = {
     counted: (name, y, n) => `${y} for ${name}, ${n} against. The clipboard's getting heavy.`,
     reported: "Thanks. Somebody will look at it. You won't see it any more.",
     every: 2700, lasts: 10,
+    slower: [0.7, 1, 1.7, 2.8], crowded: 5,                 // × on `every` by how much is already going on in the town (4 and more: nobody starts anything); a standing one runs out this soon when it's full
+    rival: "Put something up against it", rivalAsk: "What goes up across from it?",
+    sigh: ["{name} looked across the street for a long time. Then {name} moved the sign a little to the left.", "People stop at {name}'s, look across, and cross.", "{name} is counting your customers. Out loud."],
+    alone: "There's nothing across the street to be against any more. You can take yours down. It did its job.", across: "{name} put up {gist}, right across from yours.",
     over: "{name} got tired of it. The sign's in the garage now, next to the other signs.", fell: "{name} gave it up. It was only a question, says {name}. It was a very big sign for a question.",
     say: {
         yes: [["You hear that? Lulu says YES. Write it down. Write down what she's wearing.", "One more yes. That's two. I was the first."], []],
@@ -67,7 +72,7 @@ export const OTHERS = {
 };
 /** The verbs, in handfuls that belong together (the screen puts the one that fits who she is first). */
 export const DOS = {
-    people: { title: "Get people going", more: "More of that", dos: ["throw", "spread", "guard"] },
+    people: { title: "Get people going", more: "More of that", dos: ["throw", "put", "spread", "guard"] },
     money: { title: "Put money in something", more: "More with money", dos: ["fund", "open", "build", "buy"] },
     rules: { title: "Make a rule", more: "More rules", dos: ["freeze", "cut", "free", "raise", "ban", "allow", "tax"] },
     things: { title: "Do something to something", more: "More things to do to things", dos: ["close", "rename", "tear", "paint", "move"] },

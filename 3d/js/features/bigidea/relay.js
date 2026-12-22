@@ -24,6 +24,7 @@ async function enroll(run) {
     if (!law(run) || I.WHAT[run.idea.what].kind === "rumour" || !await ready()) return;
     const a = await post("start", { i: wire(run.i0), w: run.w }); if (!a.ok) return;      // (a mayor only her own town knows, one idea too many: hers alone)
     const i = a.row && I.rowIdea(a.row); if (run.b > 0 || run.st !== "on" || !i) { post("end", { id: a.id }); return; }
+    const vs = (run.i0.opts || {}).vs; if (vs && !S.voted.includes(vs)) { S.voted.push(vs); if (S.voted.length > 80) S.voted.shift(); }      // (putting something up against it IS her no: the relay counted it)
     const was = run.id; Object.assign(run, I.start(i, I.worldFor(a.row), 0, a.id), { i0: i, w: a.row.w, a: [], c: [], row: 1 });
     for (const n of S.news) if (n.id === was) n.id = run.id; saveSoon(); emit("bigidea:shared", { id: run.id, was });
 }
@@ -60,7 +61,12 @@ export function guests(rows, town, now) {
 export async function poll(force) {
     const T = ctx.town, town = T && T.active ? T.id : ""; if (!town || !E.live() || R.busy || !Object.values(I.WHERE).some(w => w.town === town)) return;
     R.busy = true; R.at = sec(); R.town = town; if (force) R.probed = -1e9;
-    try { await ready(); const L = await rowsOf(town); R.n++; if (!N.on) E.GUESTS.list = []; else if (L && ctx.town && ctx.town.id === town) E.GUESTS.list = guests(L, town, Date.now() + N.skew); } catch (e) { /* as it was */ } finally { R.busy = false; }
+    try { await ready(); const L = await rowsOf(town); R.n++; if (!N.on) E.GUESTS.list = []; else if (L && ctx.town && ctx.town.id === town) { E.GUESTS.list = guests(L, town, Date.now() + N.skew); rivalry(L, town); } } catch (e) { /* as it was */ } finally { R.busy = false; }
+}
+/** Somebody put something up against hers → she hears of it, once. What HERS was against isn't in the book any more → it's done. */
+function rivalry(L, town) {
+    for (const g of E.GUESTS.list) { const r = S.runs.find(x => E.ON(x) && !x.by && x.id === (g.i0.opts || {}).vs); if (r && !(r.vsd || (r.vsd = [])).includes(g.id)) { r.vsd.push(g.id); E.tellNews(r, OTHERS.across.split("{name}").join(g.name).split("{gist}").join(I.gist(g.i0))); emit("bigidea:across", { id: r.id, by: g.name, rival: g.id }); saveSoon(); } }
+    for (const r of S.runs.slice()) { const vs = E.ON(r) && !r.by && r.town === town && (r.idea.opts || {}).vs; if (vs && vs[0] === "i" && !L.some(x => x && x.id === vs)) E.alone(vs); }
 }
 /** What she says to somebody's law: once. → { ok, say } */
 export async function vote(run, yes) {
