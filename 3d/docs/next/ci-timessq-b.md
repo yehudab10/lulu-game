@@ -3,7 +3,10 @@
 What it is: FEATURES.md › timessq · how: ARCHITECTURE › Times Square-ish · before it: `ci-timessq-a.md` · the plan: `ci-timessq.md`.
 
 ## Done
-1. **The annoying traffic** (`flow.js`, `traffic.js`, `agent.js`). 2. **The costume hustlers** (`costumes.js`, `hustlers.js`, `lines.js`), her turn in the bagel (`corner.js`). 3. The extras so far: **her face on the screen** (`live.js`), **the red steps** (`steps.js`).
+1. **The annoying traffic** (`flow.js`, `traffic.js`, `agent.js`). 2. **The costume hustlers** (`costumes.js`, `hustlers.js`, `lines.js`), her turn in the bagel (`corner.js`). 3. The extras so far: **her face on the screen** (`live.js`), **the red steps** (`steps.js`), **the pretzel cart + the Singing Cowboy** (`corners.js`).
+
+## Left (from the plan's list, all small)
+The man with the "free" CDs · "you like comedy?" ticket sellers (they lead to the Comedy Cellar, which has no room yet) · the souvenir shop (a snow globe for her shelf: a decor piece) · the caricature artist · Dec 28: look at the ball once more on main.
 
 ## Decided
 - **One stream, one side.** The cabs go round the bow-tie one way; the other half of every street stays open. That is what makes "always a way through" true by construction, and it needs no luck from the traffic code.
@@ -17,6 +20,7 @@ What it is: FEATURES.md › timessq · how: ARCHITECTURE › Times Square-ish ·
 ## Pictures
 `TS_SHOTS=1 TS_ONLY='^(bus|pedicab|van|cross|jam|agent|box)-(day|night|rain)' SMOKE3D_ONLY=timessqlook` · `HU_SHOTS=1 [TS_UPRIGHT=1] [TS_WHEN=night|rain] SMOKE3D_ONLY=timessqhustle` (`TS_OUT`, `TS_TIER`, `TS_DSF` as before).
 
+- `CROWD.extra` is emptied by the crowd after it has drawn it, so it doesn't matter who ticks first.
 - Her face borrows `w3-big` only while somebody stands on the star; the company that paid for it gets it straight back.
 
 ## Not checked

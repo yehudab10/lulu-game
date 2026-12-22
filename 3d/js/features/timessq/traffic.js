@@ -245,7 +245,7 @@ addPiece("traffic", root => {
     let her0 = null;
     return {
         tick(dt, _t, her) {
-            her0 = her; const t = secs(); TRAFFIC.t = t; CROWD.extra.length = 0; hornT -= dt; chat = Math.max(0, chat - dt);
+            her0 = her; const t = secs(); TRAFFIC.t = t; hornT -= dt; chat = Math.max(0, chat - dt);
             const close = !!her && her.z > 40; g.visible = close;
             if (!close) { if (ready) clear(); return; }
             if (!ready) { if (!start(t)) return; ready = true; prev = T.holy; round = null; }

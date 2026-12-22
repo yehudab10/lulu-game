@@ -118,9 +118,9 @@ addPiece("crowd", root => {
     return {
         tick(dt, t0, her) {
             // (the thin figure thinner than homes': there are so many of them)
-            if (!sets) { if (!models.npcMan || !models.npcWoman) return; const c0 = FAR.cell; FAR.cell = N.cell; try { sets = crowd({ add: o => g.add(o), set: { camera: ctx.camera } }, N.near + N.mid, "timessq"); } finally { FAR.cell = c0; } }
+            if (!sets) { CROWD.extra.length = 0; if (!models.npcMan || !models.npcWoman) return; const c0 = FAR.cell; FAR.cell = N.cell; try { sets = crowd({ add: o => g.add(o), set: { camera: ctx.camera } }, N.near + N.mid, "timessq"); } finally { FAR.cell = c0; } }
             const o = ctx.manhattan.origin; cam.copy(ctx.camera.position); cam.x -= o.x; cam.z -= o.z; ctx.camera.getWorldDirection(dir);
-            const close = cam.z > 60; g.visible = close; if (!close) { sfx.hum(0); return; }
+            const close = cam.z > 60; g.visible = close; if (!close) { sfx.hum(0); CROWD.extra.length = 0; return; }
             yelp -= dt; frame++; lodT = frame % N.slow; const t = secs(), n = night(), rain = ((ctx.atmos && ctx.atmos.rain) || (ctx.atmos && ctx.atmos.weather === "rain" ? 1 : 0)) > 0.3, holy = !!T.holy, mood = holy ? "calm" : CROWD.mood;
             const eve = mood === "look" || mood === "count" || mood === "cheer" || mood === "party", hour = ctx.wallst ? hourOfDay() : 14, full = eve || mood === "wait" ? 1 : holy ? 0.3 : FULL(hour) * (rain ? 0.75 : 1);
             const nS = Math.round((eve ? N.eve : mood === "wait" ? (N.eve + N.stand) / 2 : N.stand) * full), nW = Math.round(N.walk * full * (eve ? 0.6 : 1));
@@ -162,7 +162,7 @@ addPiece("crowd", root => {
             const go = (w, k = 0) => { const q = walkerAt(w, t), s = Math.sin((t * w.v * 4.6 + w.ph)) * q.walk; let x = q.x, z = q.z; if (her && ctx.foot && ctx.foot.active) { const ex = x - her.x, ez = z - her.z, ed = Math.hypot(ex, ez); if (ed < 1.1) { const f = (1.1 - ed) * 0.9 / (ed || 1); x += ex * f; z += ez * f; } } one(w, x, z, q.h, q.up ? { bodyX: -0.14, armR: w.i % 2 ? -1.75 : 0, armL: w.i % 2 ? -1.75 : 0, elbowL: 0.9, elbowR: 0.9 * (w.i % 2), phone: w.i % 2 ? 1 : 0 } : { armL: s * 0.6, armR: k ? -2.9 : -s * 0.6, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, elbowL: 0.25, elbowR: k ? 0 : 0.25 }); return q; };
             for (let i = 0; i < nW; i++) go(walk[i]);
             const nC = Math.round(N.cross * full); for (let i = 0; i < nC; i++) { const w = cross[i], q = crosserAt(w, t), s = Math.sin(t * w.v * 4.6 + w.ph) * q.walk; one(w, q.x, q.z, q.h, { armL: s * 0.6, armR: w.phone ? -1.2 : -s * 0.6, elbowR: w.phone ? 1.4 : 0.25, elbowL: 0.25, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, bodyX: w.phone ? 0.14 : 0 }); }
-            for (const q of CROWD.extra) { let p = riders.get(q.id); if (!p) riders.set(q.id, p = Object.assign(person(q.id), { s: q.s || 1 })); q.a.y = q.y; one(p, q.x, q.z, q.h + (q.dh || 0), q.a); }
+            for (const q of CROWD.extra) { let p = riders.get(q.id); if (!p) riders.set(q.id, p = Object.assign(person(q.id), { s: q.s || 1 })); q.a.y = q.y; one(p, q.x, q.z, q.h + (q.dh || 0), q.a); } CROWD.extra.length = 0;      // (drawn: whoever ticks before or after this one puts them there anew)
             const showT = !holy && !eve; flag.visible = pole.visible = showT; if (showT) for (const w of tour) { const q = go(w, w.lead ? 1 : 0); if (w.lead) for (const m of [flag, pole]) { m.position.set(q.x + Math.cos(q.h) * -0.2, 0.05, q.z + Math.sin(q.h) * 0.2); m.rotation.y = q.h + (m === flag ? Math.sin(t * 3) * 0.25 : 0); } }
             for (const R of Object.values(sets)) R.end(); if (lodT === 0) lod.end();
             ph.count = np; ph.visible = np > 0; if (np) ph.instanceMatrix.needsUpdate = true; um.count = nu; um.visible = nu > 0; if (nu) { um.instanceMatrix.needsUpdate = true; if (um.instanceColor) um.instanceColor.needsUpdate = true; }

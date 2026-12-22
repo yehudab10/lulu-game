@@ -37,6 +37,26 @@ export const T2 = {
     first: "Your first picture with a costume",
     label: n => `📸 PICTURE WITH ${n}`,
 };
+export const PRETZEL = {
+    who: "Shmiel", emoji: "🧔", color: "#8D4B12", label: "BUY A PRETZEL", short: "PRETZEL", board: ["PRETZELS", "PRICE: ASK"],
+    ask: ["Yes. Pretzel. Say something, I'll tell you the price.", "You want a pretzel? Talk. I price by ear."],
+    // how she asks → what it costs · what he answers. `again`: the same voice a second time today, or a new one from the same face
+    ways: [
+        { say: "Um, hi! One pretzel, please?", price: 9, back: ["Ohio! Beautiful state. Nine.", "'Please'! She said PLEASE! Nine coins."] },
+        { say: "Lemme get a pretzel.", price: 5, back: ["Ah, a neighbor. Five.", "Flatbush? I hear Flatbush. Five."] },
+        { say: "Nu, how much ALREADY?", price: 3, back: ["…Ma? Is that you? Three.", "That tone. I haven't heard that tone since my wedding. Three."] },
+        { say: "Bonjour! Le pretzel?", price: 12, back: ["Paris! Twelve. It comes with the paper.", "Très twelve."] },
+    ],
+    again: ["An hour ago you were from somewhere ELSE.", "I know that face. That face had a different mouth.", "Every time she comes, a new accent. What are you, a spy?"],
+    pay: p => `Pay ${p}`, no: "For a PRETZEL?!", walk: ["FOR A PRETZEL, YES!", "Fine! Go eat a hot dog! See what THAT costs!"], broke: "You've got lint. I don't take lint.", ok: ["Careful, it's hot. It was hot.", "Salt's free. The salt is the expensive part."],
+    lulu: ["Mm. It tastes like a bus. A GOOD bus.", "I'm from HERE. I've ALWAYS been from here."],
+};
+export const COWBOY = {
+    who: "🤠 The Singing Cowboy", emoji: "🤠", label: p => `🤠 A SONG FOR ${p}`, short: "SONG", color: "#8E1F1B",
+    idle: ["*strums* Oh, I'm a lonesome cowpoke… and my circulation's poor…", "*strums* Home, home in the 'Burg… where the radiator hiss and don't play…", "*strums* I got spurs that jingle… I got coats that don't zip…", "*strums* Git along, little taxi… git along… it's GREEN…"],
+    songs: [["She rode in from Brooklyn with wind in her hair…", "…and she tipped me TWO COINS, folks! TWO! Beware!"], ["There's a gal on the plaza, her eyes big and round…", "…she looked up at the screens and walked into the ground!"], ["Oh, the prairie is wide and the prairie is free…", "…but the rent on a one-bedroom? Don't talk to me!"], ["I had me a horse and his name it was Lou…", "…he's a manager now. In New Rochelle. It's true!"]],
+    ask: "How many coats? Six. It's a dry cold, ma'am. It's also a WET cold.", lulu: ["That's… kind of beautiful?", "He looks so WARM. Is he okay?", "It rhymed! It RHYMED!"], broke: "No charge for lookin', ma'am.",
+};
 export const CORNER = {
     sign: ["COSTUMES", "BY THE HOUR", "(NO REFUNDS. NO QUESTIONS)"], who: "🧵 Kalmen", emoji: "🧵",
     label: (a, b) => `🥯 WORK THE CORNER: ${a}–${b} 💰`, short: "BAGEL",

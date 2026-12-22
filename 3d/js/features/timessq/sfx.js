@@ -18,6 +18,8 @@ export const sfx = {
     /** A car horn: three of them, none polite. */
     horn(k = 0, v = 1) { const f = [392, 330, 466][k % 3], n = [1, 2, 3][k % 3]; for (let i = 0; i < n; i++) for (const m of [1, 1.26]) tone(f * m, n > 1 ? 0.16 : 0.55, 0.05 * v, "square", i * 0.22, 1700); },
     whistle(v = 1) { for (let i = 0; i < 2; i++) { tone(2350, 0.28, 0.05 * v, "triangle", i * 0.36, 6000); noise(0.28, 0.05 * v, 2300, 2500, 9, i * 0.36, 0.02); } },
+    /** The cowboy's guitar: one slow strum of chord k. */
+    strum(k = 0, v = 1) { const C = [[196, 247, 294, 392], [262, 330, 392, 523], [294, 370, 440, 587], [165, 247, 330, 392]][k % 4]; C.forEach((f, i) => tone(f * (1 + (i % 2 ? 0.004 : -0.003)), 1.1, 0.045 * v, "triangle", i * 0.045, 2600)); },
     shutter() { noise(0.05, 0.3, 3200, 2600, 1.2, 0, 0.003); noise(0.06, 0.22, 2300, 1800, 1.2, 0.07, 0.003); },
     coin() { tone(988, 0.09, 0.05, "square", 0, 4000); tone(1319, 0.22, 0.05, "square", 0.08, 4000); },
     tick(n) { tone(n ? 660 : 990, n ? 0.08 : 0.3, 0.06, "square", 0, 4000); },

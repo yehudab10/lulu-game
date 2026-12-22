@@ -18,7 +18,7 @@
 //    ball            ball.js › state now + next()
 //    debug }
 //    (traffic.js the stream round the bow-tie, flow.js its timetable · agent.js the ticket for blocking the box · costumes.js, hustlers.js the costume hustlers ·
-//    corner.js her turn in the bagel · live.js her face on a screen · steps.js the red steps' seats · lines.js what they say)
+//    corner.js her turn in the bagel · live.js her face on a screen · steps.js the red steps' seats · corners.js the pretzel cart + the cowboy · lines.js what they say)
 //  Events: timessq:ticket { amount, late } · timessq:built { root } · timessq:gone · timessq:show { id, ad } · timessq:midnight { year }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
@@ -38,6 +38,7 @@ import { HUST } from "./hustlers.js";
 import { CORNER_ST } from "./corner.js";
 import { LIVE } from "./live.js";
 import "./steps.js";
+import "./corners.js";
 import "./ball.js";
 
 const src = (k, ...a) => { const S = SOURCE.by; if (!S) return null; try { return S[k](...a); } catch (e) { fail("source " + k, e); return null; } };

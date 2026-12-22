@@ -84,8 +84,21 @@ const BUILD = {
         return S;
     },
 };
-export const SUITS = Object.keys(BUILD);
-export const HIGH = { shmutz: 2.35, liverty: 2.3, cough: 2.1, bagel: 2.25 };
+export const SUITS = Object.keys(BUILD);          // (the four hustlers; whoever comes after this line has a file of his own: corners.js)
+/** The singing cowboy. It's cold. He is wearing every coat he owns. */
+BUILD.cowboy = () => {
+    const S = new Suit(), C = ["#6D4C41", "#37474F", "#B71C1C", "#F9A825", "#1B5E20", "#4527A0"]; S.piv[HEAD] = [0, 1.5, 0]; S.piv[AL] = [0.42, 1.3, 0]; S.piv[AR] = [-0.42, 1.3, 0]; S.piv[LL] = [0.15, 0.6, 0]; S.piv[LR] = [-0.15, 0.6, 0];
+    C.forEach((c, k) => { const y0 = 0.42 + k * 0.1, r = 0.56 - k * 0.045; S.add(new THREE.CylinderGeometry(0.3, r, 1.36 - y0, 16, 1, true), BODY, c, [0, (1.36 + y0) / 2, 0]); S.add(new THREE.TorusGeometry(0.33 - k * 0.022, 0.06, 6, 16), BODY, c, [0, 1.3 + k * 0.035, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); });
+    S.add("ball", BODY, "#4527A0", [0, 1.34, 0], [0.3, 0.12, 0.24]); for (let k = 0; k < 4; k++) S.add("blob", BODY, "#FFD54F", [0, 0.98 + k * 0.1, 0.41 - k * 0.025], 0.028);
+    face(S, HEAD, 1.72, 0, { hair: "#8D6E63", tired: false }); S.add("ball", HEAD, "#6D4C41", [0, 1.655, 0.235], [0.13, 0.035, 0.04]);
+    S.add("ball", HEAD, "#EFE3CF", [0, 1.885, 0], [0.44, 0.035, 0.36]); S.add(new THREE.CylinderGeometry(0.2, 0.245, 0.23, 14), HEAD, "#EFE3CF", [0, 1.98, 0]); S.add(new THREE.CylinderGeometry(0.25, 0.252, 0.045, 14), HEAD, "#8E1F1B", [0, 1.905, 0]);
+    // the guitar hangs across him (three strings; he had four)
+    const wood = "#C97B33"; S.add("ball", BODY, wood, [-0.13, 0.93, 0.5], [0.23, 0.2, 0.07]).add("ball", BODY, wood, [0.12, 0.99, 0.5], [0.17, 0.15, 0.065]).add("cyl", BODY, "#2A1A12", [-0.02, 0.96, 0.565], [0.065, 0.02, 0.065], [Math.PI / 2, 0, 0]); S.rod(BODY, "#5D4037", [0.2, 1.01, 0.52], [0.72, 1.2, 0.5], 0.035, 0.03); S.add("box", BODY, "#3E2723", [0.78, 1.225, 0.5], [0.13, 0.085, 0.04], [0, 0, 0.35]); for (const d of [-0.015, 0, 0.015]) S.rod(BODY, "#ECEFF1", [-0.2, 0.89 + d, 0.575], [0.74, 1.215 + d, 0.54], 0.003);
+    for (const [b, s] of [[AL, 1], [AR, -1]]) { S.rod(b, "#4527A0", [s * 0.4, 1.32, 0], [s * 0.46, 0.92, 0], 0.13, 0.12); S.rod(b, "#1B5E20", [s * 0.46, 0.95, 0], [s * 0.47, 0.85, 0], 0.115, 0.11); S.add("ball", b, SKIN, [s * 0.47, 0.8, 0], [0.065, 0.075, 0.06]); }
+    for (const [b, s] of [[LL, 1], [LR, -1]]) { S.rod(b, "#1565C0", [s * 0.15, 0.62, 0], [s * 0.15, 0.2, 0], 0.1, 0.09); S.rod(b, "#8D4B12", [s * 0.15, 0.32, 0], [s * 0.15, 0.08, 0], 0.095); S.add("ball", b, "#8D4B12", [s * 0.15, 0.07, 0.07], [0.09, 0.075, 0.18]); }
+    return S;
+};
+export const HIGH = { shmutz: 2.35, liverty: 2.3, cough: 2.1, bagel: 2.25, cowboy: 2.25 };
 
 const GEOS = new Map(); let mat = null, ringMat = null;
 const material = () => mat || (mat = new THREE.MeshLambertMaterial({ vertexColors: true }));
