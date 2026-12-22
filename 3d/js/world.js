@@ -833,6 +833,7 @@ export class World {
      */
     setDistrict(d) {
         this.district = d || null;
+        this.groundPave.value = d && d.pave || 0;
         const show = !this.district || !!this.district.keepHighway;
         for (const c of this.chunks.values()) c.group.visible = show;
     }
@@ -888,15 +889,25 @@ export class World {
         const gmat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, color: "#ffffff" });
         // (ci/worldlook: the field isn't one flat green tiled every 9 m — big soft patches, lusher and drier, fixed to the
         //  world (not the camera), a few sines a pixel; whatever the leg's ground tint, it varies the same way)
+        // (ci/glowup: a PAVED district — Manhattan — tinted the grass "stone" and got a lawn round every tower. uPave (0 … 1):
+        //  the same ground as stone slabs in the tint's own colour, the grass picture only as a little wear)
+        this.groundPave = { value: 0 };
         gmat.onBeforeCompile = sh => {
+            sh.uniforms.uPave = this.groundPave;
             sh.vertexShader = "varying vec2 vGW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vGW = (modelMatrix * vec4(transformed, 1.0)).xz;");
-            sh.fragmentShader = "varying vec2 vGW;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+            sh.fragmentShader = "varying vec2 vGW; uniform float uPave;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
  float gwA = sin(vGW.x * 0.031 + sin(vGW.y * 0.019) * 2.1) * sin(vGW.y * 0.027 + sin(vGW.x * 0.013) * 1.7);
  float gwB = sin(vGW.x * 0.11 + vGW.y * 0.07) * sin(vGW.y * 0.13 - vGW.x * 0.05);
  diffuseColor.rgb *= 0.95 + 0.09 * gwA + 0.04 * gwB;
- diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.80), smoothstep(0.3, 0.9, gwA) * 0.55);`);
+ diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.80), smoothstep(0.3, 0.9, gwA) * 0.55);
+ if (uPave > 0.0) {
+  vec2 pv = vGW / 2.4, pd = min(fract(pv), 1.0 - fract(pv)), pw = fwidth(pv);
+  float pj = 1.0 - smoothstep(0.012, 0.012 + max(pw.x, pw.y) * 1.2, min(pd.x, pd.y)), ph = fract(sin(dot(floor(pv), vec2(12.9898, 78.233))) * 43758.5453);
+  vec3 stone = diffuse * (0.86 + 0.09 * ph + 0.05 * gwB) * (1.0 - 0.22 * pj * clamp(1.0 - max(pw.x, pw.y) * 3.0, 0.0, 1.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, stone, uPave);
+ }`);
         };
-        gmat.customProgramCacheKey = () => "world-ground-patches";
+        gmat.customProgramCacheKey = () => "world-ground-patches2";
         const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), gmat);
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
@@ -1026,7 +1037,7 @@ export class World {
     /** Build everything near the start before the first frame (always the highway's chunks). */
     prebuild(playerS) {
         const d = this.district;
-        this.district = null;
+        this.district = null; this.groundPave.value = 0;
         this.update(0, playerS, new THREE.Vector3(), 99);
         if (d) this.setDistrict(d);
     }

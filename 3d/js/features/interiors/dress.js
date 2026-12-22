@@ -334,3 +334,33 @@ export function bakeBoxes(rt, list, wall = false) {
     rt.add(mesh);
     return mesh;
 }
+
+const mix = (a, b, k) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+/** What makes a wall a wall (ci/glowup): a skirting board, a dado in a deeper shade with its rail, a crown under the ceiling —
+ *  on the back + side walls, in tones of the wall's own colour. Plain boxes: they bake into the shell, no draw of their own. */
+export function wallTrim(box, { W, D, H, wall, dado = true, tone = "#6A4E36", h = 1.02 }) {
+    const base = mix(wall, tone, 0.9), pan = mix(wall, tone, 0.66), rail = mix(wall, tone, 0.9), cap = mix(wall, tone, 0.4);
+    const run = (c, y0, y1, t) => {
+        box(c, -W / 2, W / 2, y0, y1, D / 2 - t, D / 2 + 0.01);
+        box(c, -W / 2 - 0.01, -W / 2 + t, y0, y1, -D / 2 + 0.07, D / 2 - t); box(c, W / 2 - t, W / 2 + 0.01, y0, y1, -D / 2 + 0.07, D / 2 - t);
+    };
+    run(base, 0, 0.16, 0.05);
+    if (dado) { run(pan, 0.16, h, 0.025); run(rail, h, h + 0.07, 0.055); }
+    run(cap, H - 0.2, H - 0.02, 0.07);
+}
+
+/** One thing made of several plain pieces (a chair: seat, back, post, five legs) → one mesh in the same group, the pieces'
+ *  colours on its vertices. The group keeps its place, its turn and its fade; it's one draw instead of one a piece. */
+export function bakeGroup(rt, group) {
+    const list = group.children.filter(o => o.isMesh && !o.children.length && o.material && o.material.color && !Array.isArray(o.material) && !o.material.transparent && !o.material.map
+        && !(o.material.emissive && o.material.emissive.r + o.material.emissive.g + o.material.emissive.b > 0.001));
+    if (list.length < 2) return null;
+    const c = new THREE.Color(), geos = list.map(o => { o.updateMatrix(); const g = bake(o.geometry, o.matrix, c.copy(o.material.color)); return g; });
+    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
+    if (!g) return null;
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: list[0].material.roughness, metalness: list[0].material.metalness })));
+    mesh.castShadow = list.some(o => o.castShadow); mesh.receiveShadow = true; mesh.name = "BakedThing";
+    for (const o of list) group.remove(o);
+    group.add(mesh);
+    return mesh;
+}

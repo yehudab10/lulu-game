@@ -9,7 +9,7 @@ import { models } from "../../models.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, wallTrim } from "../interiors/dress.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay } from "../shops/card.js";
 import * as H from "../../hud.js";
@@ -56,6 +56,7 @@ function build(rt) {
     const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = "#E9E6E1"; g.fillRect(0, 0, w, w); g.strokeStyle = "#D6D1CA"; g.lineWidth = 3; g.strokeRect(0, 0, w, w); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); }, { px: 128 });
     const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 1.5, D / 1.5);
     box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.35, metalness: 0.05 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2, true);
+    wallTrim(box, { W, D, H: WALL, wall: "#F7F8FA", dado: false, tone: "#5E6A72" });
     box("#F7F8FA", -W / 2, W / 2, 0, WALL, D / 2, D / 2 + 0.14);
     box("#F4F5F7", -W / 2 - 0.14, -W / 2, 0, WALL, -D / 2, D / 2);
     box("#F4F5F7", W / 2, W / 2 + 0.14, 0, WALL, -D / 2, D / 2);

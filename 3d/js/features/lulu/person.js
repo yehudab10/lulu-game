@@ -99,6 +99,8 @@ function poseBone(b, x, z = 0, y = 0, w = 1) {
     _q3.copy(b.userData.rest).multiply(_q2);
     if (w >= 1) b.quaternion.copy(_q3); else b.quaternion.slerp(_q3, w);
 }
+// carry(): rad — a run's own lean · per m/s² of speeding up · the most forward / back · the hem's trail at a run / at most
+const CARRY = { run: 0.1, acc: 0.018, fwd: 0.24, back: 0.17, trail: 0.3, hem: 0.5 };
 /** Turn a bone FROM WHERE IT IS by a model-space turn (a lean / sway on top of the cycle). */
 function turnBone(b, x, z = 0, y = 0) {
     if (!b || (!x && !z && !y)) return;
@@ -249,8 +251,38 @@ export class LookPerson extends Person {
             if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a); H.scale.set(1 - 0.28 * k, 1 + 0.4 * k, 1 - 0.42 * k);
                      H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.06 * k).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k)); }
         }
+        this.carry(dt, sp, opts);
         this.gesture();
         this.snap();
+    }
+
+    /** 🏃‍♀️ HER WEIGHT (ci/glowup): from behind — how she's nearly always seen — she started, ran and stopped bolt upright, her
+     *  skirt a cone. Two small springs on top of the cycle: her back leans into a start and a run, tips back as she brakes and
+     *  settles (feet untouched: it turns the spine only, the head stays level), and the hem trails her speed, swings out in a
+     *  turn and swings on past her when she stops. Nothing while she sits, jumps or poses. No allocations. */
+    carry(dt, sp, opts) {
+        const B = this.bones, c = this.cw || (this.cw = { sp, acc: 0, l: 0, lv: 0, h: 0, hv: 0, r: 0, rv: 0 });
+        if (!B.Spine) return;
+        const free = !opts.sit && !opts.air && this.sitK < 0.01;
+        let acc = (sp - c.sp) / Math.max(dt, 1e-3); c.sp = sp;
+        if (Math.abs(acc) > 60) acc = 0;                                   // (a teleport, a cut)
+        c.acc += (acc - c.acc) * Math.min(1, dt * 12);
+        const run = THREE.MathUtils.clamp((sp - 1) / 5, 0, 1);
+        const lw = free ? THREE.MathUtils.clamp(CARRY.run * run + c.acc * CARRY.acc, -CARRY.back, CARRY.fwd) : 0;
+        const hw = free ? THREE.MathUtils.clamp(CARRY.trail * Math.min(1, sp / 6) + c.acc * CARRY.acc * 1.6, -CARRY.hem, CARRY.hem) : 0;
+        const rw = free ? THREE.MathUtils.clamp(this.bank * -1.5, -CARRY.hem, CARRY.hem) : 0;
+        // (sub-steps: the springs stay calm on a slow phone's long frames)
+        for (let left = Math.min(dt, 0.25); left > 1e-4;) {
+            const h = Math.min(left, 1 / 60); left -= h;
+            c.lv += ((lw - c.l) * 130 - c.lv * 13) * h; c.l += c.lv * h;
+            c.hv += ((hw - c.h) * 90 - c.hv * 7) * h; c.h += c.hv * h;
+            c.rv += ((rw - c.r) * 90 - c.rv * 7) * h; c.r += c.rv * h;
+        }
+        if (Math.abs(c.l) > 1e-3) { turnBone(B.Spine, c.l); turnBone(B.Head, -c.l * 0.7); }
+        if (B.Hem && this.sitK < 0.01 && Math.abs(c.h) + Math.abs(c.r) > 1e-3) {
+            turnBone(B.Hem, c.h * 0.4, c.r * 0.4);
+            const p0 = B.Hem.userData.p0; if (p0) B.Hem.position.copy(p0).add(_dip.set(-c.r * 0.13, 0, -c.h * 0.13));
+        }
     }
 
     /** The slope she's walking on (rise over run, along the way she's going), learnt from her own movement: a stair's
