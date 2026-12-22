@@ -14,7 +14,7 @@ const lib = module.exports.lib = {
   open: async (t, r) => { const g = t.game, D = `__lulu3d.ctx.works.debug`; const n = await g(`(() => { const r = ${JSON.stringify(r)}, n = ${D}.B.cost(${D}.R.clean(r)); ctx.works.remove("coney:extra"); ctx.works.raise(r, "coney:extra", { paid: n }); const o = ${D}.D().lots["coney:extra"]; o.openAt = Date.now(); return n; })()`); await t.until(`${D}.plot.S.mode === "open"`, "it stands, open", 15000); return n; },
   ride: () => { const R = (process.env.WORKS_RIDE || "swing,herring,1,1,0,77").split(","); return { move: R[0], theme: R[1], size: +R[2], speed: +R[3], safety: +R[4], seed: +R[5] }; },
   near: async (t, x, z, h = Math.PI) => { await t.game(`(() => { const p = ctx.coney.plot("extra"), F = ctx.foot.debug.F, w = ctx.coney.toWorld(p.x + ${x}, p.z + ${z}); F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.h = ${h}; F.lulu.obj.rotation.y = ${h}; ctx.cam.free.reset(${h}); ctx.cam.snap(); return true; })()`); await t.frames(20); },
-  opt: async (t, re) => { if (!await t.until(`__lulu3d.ctx.dialogOpen`, "asked " + re, 8000)) return; await t.frames(20); await t.click(re); await t.frames(6); },
+  opt: async (t, re) => { if (!await t.until(`__lulu3d.ctx.dialogOpen`, "asked " + re, 8000)) return; await t.frames(20); await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => ${re}.test(b.textContent))`, "offered " + re, 15000); await t.click(re); await t.frames(6); },
 };
 Object.assign(module.exports, {
   name: "works", viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: lib.query,

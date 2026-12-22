@@ -132,7 +132,9 @@ export const clockInfo = CLK;
  *  other way round, on the other screen). */
 export const yields = o => !!o && String(o.me || "") > String(o.id || "");
 /** Who sits in seat `id` (4000–4067)? */
-export const sitter = id => others().find(o => o.f && o.f[0] === 11 && (o.f[3] >= 4090 ? o.f[3] - 6 : o.f[3] >= 4084 ? o.f[3] : o.f[3] >= 4068 ? o.f[3] - 68 : o.f[3]) === id) || null;
+export const sitter = id => others().find(o => o.f && o.f[0] === 11 && seatOf(o.f[3]) === id) || null;
+/** A seat's number, whether her hands are up or not. */
+export const seatOf = id => (id >= 4090 ? id - 6 : id >= 4084 ? id : id >= 4068 ? id - 68 : id >= 3860 && id < 3896 && (id - 3860) % 12 >= 6 ? id - 6 : id);
 
 // ── who else is in Coney Island (friends + strangers), read a few times a second: { id, x, z (world), f: the foot code } ──
 const OT = []; let otAt = -1;
@@ -149,7 +151,7 @@ const _w = new THREE.Vector3();
 export function othersAt(group, x, z, r) { if (!others().length) return OT; _w.set(x, 0, z).applyMatrix4(group.matrixWorld); return others().filter(o => Math.hypot(o.x - _w.x, o.z - _w.z) < r); }
 
 // ── the seats: useit's moving seats (ctx.foot.pose 11 + the seat's number) — a friend sits where she sits, 0 messages ──
-// 4084–4095 what she built herself (features/works) · 4000–4015 the coaster (train × 8 + seat) · 4068–4083 the same seats with her hands up · 4020–4067 the wheel (car × 4 + seat)
+// 4084–4095 what players build (features/works), the first lot; 3860–3895 the next ones (6 seats, the same 6 with hands up) · 4000–4015 the coaster (train × 8 + seat) · 4068–4083 the same seats with her hands up · 4020–4067 the wheel (car × 4 + seat)
 const SEATS = [];
 const seen = new Map();
 export function seats(from, n, fn) {
@@ -162,7 +164,7 @@ let hooked = false;
 export function hookSeats() {
     if (hooked || !ctx.useit) return;
     hooked = true;
-    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(id >= 4090 ? id - 6 : id >= 4084 ? id : id >= 4068 ? id - 68 : id, ctx.time); return S.fn(id - S.from); } return null; });
+    ctx.useit.spot(id => { for (const S of SEATS) if (id >= S.from && id < S.from + S.n) { seen.set(seatOf(id), ctx.time); return S.fn(id - S.from); } return null; });
 }
 
 // ── her at a ride / a booth: the walk's controls go, a short line of what does what ──

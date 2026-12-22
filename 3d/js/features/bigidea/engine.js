@@ -1,7 +1,7 @@
 // features/bigidea/engine.js — 📐 her ideas while she plays (roadmap 88): the runs, the towns' numbers and purses, the clock.
 // The rules are ideas.js (pure); this file keeps the save, asks the game who she is, and moves everything one beat at a time.
 // Costs nothing when she has nothing going: tick() returns on its first line.
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { buyExtra, canPay } from "../garage/buy.js";
@@ -74,7 +74,7 @@ export function begin(idea) {
     Object.assign(run, { w, i0, a: [], c: [], at: Date.now(), age: 0 });
     run.t = CLOCK.first; run.paid = P.hers; run.town = town;
     if (I.needsWorks(idea)) {                                                     // (somebody took the lot in the same second: every coin back, nothing started)
-        try { run.site = ctx.works.raise(i0, idea.where, { paid: P.hers, mins: P.beats * I.BEAT_MS / 60000 }); } catch (e) { console.warn("[bigidea] raise", e); }
+        try { run.site = ctx.works.raise(i0, idea.where, { paid: P.hers, w }); } catch (e) { console.warn("[bigidea] raise", e); }
         if (run.site == null) { if (P.hers) addCoins(P.hers, "refund"); if (P.town) S.purse[town] = purse(town) + P.town; saveSoon(); return null; }
     }
     S.runs.unshift(run);
@@ -93,7 +93,7 @@ export const going = () => S.runs.filter(ON);
 /** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
 export function answerFight(run, who, act, pick = 0) {
     const W = worldOf(run), A = I.acts(run, who, W).find(a => a.id === act);
-    if (!A) return { no: "" };
+    if (!A) return { no: "" }; if (asking.has(run.id)) return { no: UI.wait };
     if (A.cost && !canPay(A.cost)) return { no: UI.broke };
     if (A.cost && !buyExtra("idea", "answer:" + who, A.cost).ok) return { no: UI.broke };
     const f0 = run.fights.find(f => f.who === who), tried = f0.tried || 0;
@@ -106,11 +106,37 @@ export function answerFight(run, who, act, pick = 0) {
     emit("bigidea:answer", { id: run.id, who, act, ok: r.ok, cost: A.cost });
     return { ok: r.ok, say, cost: A.cost };
 }
+// ── what stands on a lot, for everybody (features/works › net.js; the relay on). run.row: the relay keeps this run's row, under the
+// same id, from its first beat: every beat is asked for there first and comes back with what other players said (c). ──
+/** Something that was paid for elsewhere (Mr. Fink's plans) gets the same fight and the same talk. → the run | null */
+export function adopt(idea, { paid = 0, site = null, w = null, id = "" } = {}) {
+    const i0 = live() && I.clean(idea); if (!i0) return null;
+    w = w || I.packWorld(i0, worldOf(i0)); const run = I.start(i0, I.worldFor({ i: ["", "", i0.where], w }), 0, id || "i" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
+    Object.assign(run, { w, i0, a: [], c: [], at: Date.now(), age: 0, t: CLOCK.first, paid, town: townOf(i0), site }); if (id) run.row = 1;
+    S.runs.unshift(run); trim(); saveSoon(); emit("bigidea:start", { id: run.id, idea: i0, town: run.town, paid }); return run;
+}
+const siteRun = site => S.runs.find(r => r.site === site && ON(r));
+on("works:row", e => {                                                            // (its row came: before its first beat it takes the row's id, luck and all; later it stays her own town's)
+    const r = siteRun(e.id), i = e.row && I.rowIdea(e.row); if (!r || !i) return;
+    if (r.b > 0 || r.st !== "on") { delete r.row; return; }
+    const was = r.id; Object.assign(r, I.start(i, I.worldFor(e.row), 0, e.row.id), { i0: i, w: e.row.w, a: [], c: [], row: 1 }); for (const n of S.news) if (n.id === was) n.id = r.id; saveSoon();
+});
+on("works:gone", e => { const r = siteRun(e.id); if (!r) return; r.st = "over"; r.fights.forEach(f => { f.left = 0; }); saveSoon(); emit("bigidea:end", { id: r.id, st: "over", idea: r.idea }); });
+const asking = new Set();
+async function sharedBeat(run) {
+    if (asking.has(run.id)) return; asking.add(run.id);
+    try {
+        const b = run.b + 1, a = await ctx.works.beat(run.site, b, run.a);
+        if (run.st !== "on") return; if (!a) { run.t = 60; return; }              // (no line: the world waits)
+        if (a.own) { delete run.row; return; }                                    // (the two no longer agree: hers goes on by itself)
+        run.c = a.c; const v = run.c.find(x => x[0] === b); beatRun(run); if (v) news(run, UI.signed(v[1], v[2])); run.last = Date.now(); run.t = I.paceOf(run.idea);
+    } finally { asking.delete(run.id); } trim(); saveSoon();
+}
 /** She gives it up / closes it down. */
 export function stop(run) {
     if (!ON(run)) return;
     run.st = "over"; run.fights.forEach(f => { f.left = 0; });
-    if (run.site != null && works()) { try { ctx.works.remove(run.site); } catch (e) { /* */ } }
+    if (run.site != null && works()) { try { ctx.works.down(run.site); } catch (e) { /* */ } }
     news(run, "You called it off. Somebody's folding up a sign, disappointed.");
     trim(); saveSoon(); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea });
 }
@@ -139,7 +165,7 @@ export function beatRun(run) {
     if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
     if (run.site != null && works() && ctx.works.paper) { try { ctx.works.paper(run.site, run.st === "on" && run.fights.some(f => f.k === "stopwork" && f.on && f.left)); } catch (e) { /* */ } }
     if (run.st !== was) {
-        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.remove(run.site); } catch (e) { /* */ } }
+        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, "fell"); } catch (e) { /* */ } }
         emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
     }
     return r;
@@ -169,6 +195,9 @@ export function calmBeat() {
 export function tick(dt) {
     if (!S.runs.length && !Object.keys(S.nums).length) return;
     if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
-    for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) { r.t = I.paceOf(r.idea); beatRun(r); trim(); saveSoon(); return; }
+    for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) {
+        if (r.site != null && I.onLot(r.idea)) { if ((r.last && Date.now() - r.last < I.LOT_MS) || ctx.works.waiting(r.site)) { r.t = 20; continue; } if (r.row) { r.t = 20; sharedBeat(r); return; } r.last = Date.now(); }
+        r.t = I.paceOf(r.idea); beatRun(r); trim(); saveSoon(); return;
+    }
     if ((S.calm = (S.calm || 0) + dt) >= CLOCK.calm) { S.calm = 0; calmBeat(); }
 }
