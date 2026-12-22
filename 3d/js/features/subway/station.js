@@ -14,6 +14,7 @@ import { canvasPlane } from "../interiors/fx.js";
 import { HALL as G, FARE as F, FSAY as T, FLABEL as LB, LOOKS, AGENTS, OFFICER } from "./data.js";
 import { S, holy, heat, warm, officer, ticket, coins } from "./fare.js";
 import { h01, part } from "./car.js";
+import { DRESS } from "./dress.js";
 import { hourNow } from "../../core/daytime.js";
 
 const COPKEY = "npcMan";
@@ -22,7 +23,7 @@ export const HERE = { v: null, rt: null };
 const clock = rt => { const T0 = roomClock(); return T0 == null ? ctx.time : T0 / 1000; };
 
 // ── the look ──
-function tiles(rt, color) {
+export function tiles(rt, color) {
     const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
     g.fillStyle = "#B9B3A6"; g.fillRect(0, 0, 128, 128); const k = new THREE.Color(color);
     for (let y = 0; y < 4; y++) for (let x = -1; x < 2; x++) { const s = 1 - h01(`t${x}${y}`) * 0.07; g.fillStyle = `rgb(${[k.r, k.g, k.b].map(v => Math.round(255 * Math.pow(v, 1 / 2.2) * s)).join(",")})`; g.fillRect(x * 64 + (y % 2) * 32 + 2, y * 32 + 2, 60, 28); }
@@ -30,18 +31,24 @@ function tiles(rt, color) {
 }
 function build(rt) {
     rt.root.visible = false;
-    const d = rt.data, v = rt.opts.visit || HERE.v, look = LOOKS[v.stop] || LOOKS["AVENUE J"], B = kit(rt), free = holy(), { x: X, z: Z, h: H, line: LZ } = G;
-    Object.assign(d, { v, free, in: free, paid: free, t: 0, act: null, open: free ? 1 : 0, sus: [], turn: [0, 0, 0] });
+    const d = rt.data, v = rt.opts.visit || HERE.v, look = LOOKS[v.stop] || LOOKS["AVENUE J"], B = kit(rt), free = holy(), under = !!look.under, { x: X, z: Z, h: H, line: LZ } = G;
+    Object.assign(d, { v, look, under, free, in: free, paid: free, t: 0, act: null, open: free ? 1 : 0, sus: [], turn: [0, 0, 0] });
     HERE.rt = rt;
     // floor, ceiling, walls; a band of trim over the tiles
-    B.box(X * 2, 0.1, Z * 2 + 3, look.floor, 0, -0.05, -1.5); B.box(X * 2, 0.012, 0.5, "#F2C230", 0, 0.006, LZ + 0.75);
+    // (under the street the trains are DOWN the back stairs: the floor ends where they begin)
+    const fz = under ? G.stairZ - 0.46 : -Z - 3; B.box(X * 2, 0.1, Z - fz, look.floor, 0, -0.05, (Z + fz) / 2); B.box(X * 2, 0.012, 0.5, "#F2C230", 0, 0.006, LZ + 0.75);
     const tex = tiles(rt, look.tile), tiled = (w, x, z, ry) => { const g = rt.own(new THREE.PlaneGeometry(w, 2.1)), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 1.2, uv.getY(i) * 2.5); const m = new THREE.Mesh(g, d.tileM || (d.tileM = rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })))); m.position.set(x, 1.05, z); m.rotation.y = ry; m.receiveShadow = true; rt.add(m); };
     const wall = (w, dd, x, z) => { B.box(w, H - 2.1, dd, look.wall, x, 2.1 + (H - 2.1) / 2, z); B.box(w + 0.02, 0.14, dd + 0.05, look.trim, x, 2.12, z); };
     for (const s of [-1, 1]) { wall(0.16, Z * 2 + 3, s * (X + 0.08), -1.5); tiled(Z * 2 + 3, s * X, -1.5, -s * Math.PI / 2); B.box(0.06, 0.16, Z * 2 + 3, look.trim, s * (X - 0.02), 0.08, -1.5); }
     // the front: the street doors, daylight in them
     for (const s of [-1, 1]) { wall(3.3, 0.16, s * 3.4, Z + 0.08); tiled(3.3, s * 3.4, Z, Math.PI); }
-    B.box(3.6, H - 2.5, 0.16, look.wall, 0, 2.5 + (H - 2.5) / 2, Z + 0.08); B.box(0.12, 2.5, 0.2, "#37474F", 0, 1.25, Z + 0.06); B.box(3.6, 0.12, 0.2, "#37474F", 0, 2.5, Z + 0.06);
-    const sky = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(3.6, 2.5)), rt.own(new THREE.MeshBasicMaterial({ color: ((ctx.atmos && ctx.atmos.night) || 0) > 0.5 ? "#1B2446" : "#DDF0FA" }))); sky.position.set(0, 1.25, Z + 0.12); sky.rotation.y = Math.PI; rt.add(sky);
+    B.box(3.6, H - 2.5, 0.16, look.wall, 0, 2.5 + (H - 2.5) / 2, Z + 0.08);
+    if (under) {        // …or the stairs up to the street, its light at the top
+        for (let k = 0; k < 10; k++) { B.box(3.6, 0.18, 0.32, k % 2 ? "#A9A498" : "#B6B1A5", 0, 0.09 + k * 0.18, Z + 0.3 + k * 0.3); B.box(3.6, 0.02, 0.05, "#F2C230", 0, 0.185 + k * 0.18, Z + 0.16 + k * 0.3); }
+        for (const s of [-1, 1]) { B.box(0.1, 4.6, 3.4, look.wall, s * 1.85, 2.3, Z + 1.8); const r = B.cyl(0.03, 3.4, "#C9CDD0", s * 1.7, 1.85, Z + 1.7, 8); r.rotation.x = 1.03; }
+        if (look.street) B.sign([look.street], 0, 2.94, Z - 0.02, 3.3, 0.5, { bg: "#111111", fg: "#FFFFFF", font: 70, ry: Math.PI });
+    } else { B.box(0.12, 2.5, 0.2, "#37474F", 0, 1.25, Z + 0.06); B.box(3.6, 0.12, 0.2, "#37474F", 0, 2.5, Z + 0.06); if (look.street) B.sign([look.street], 0, 2.94, Z - 0.02, 3.3, 0.5, { bg: look.name[0], fg: look.name[1], font: 70, ry: Math.PI }); }
+    const sky = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(3.6, 2.5)), rt.own(new THREE.MeshBasicMaterial({ color: ((ctx.atmos && ctx.atmos.night) || 0) > 0.5 ? "#1B2446" : "#DDF0FA" }))); sky.position.set(0, under ? 3 : 1.25, Z + (under ? 3.4 : 0.12)); if (under) sky.scale.y = 1.4; sky.rotation.y = Math.PI; rt.add(sky);
     // the back: two stairways up, their train over each
     const sw = 1.1;
     for (const [a, b] of [[-X, G.stairs[0] - sw], [G.stairs[0] + sw, G.stairs[1] - sw], [G.stairs[1] + sw, X]]) { wall(b - a, 0.16, (a + b) / 2, G.stairZ - 0.5); tiled(b - a, (a + b) / 2, G.stairZ - 0.41, 0); }
@@ -49,11 +56,14 @@ function build(rt) {
         const x = G.stairs[i], w = v.ways[i];
         if (!w) { wall(sw * 2, 0.16, x, G.stairZ - 0.5); tiled(sw * 2, x, G.stairZ - 0.41, 0); continue; }
         B.box(sw * 2, H - 2.5, 0.16, look.wall, x, 2.5 + (H - 2.5) / 2, G.stairZ - 0.5);
-        for (let k = 0; k < 9; k++) { B.box(sw * 2, 0.18, 0.32, k % 2 ? "#A9A498" : "#B6B1A5", x, 0.09 + k * 0.18, G.stairZ - 0.62 - k * 0.3); B.box(sw * 2, 0.02, 0.05, "#F2C230", x, 0.185 + k * 0.18, G.stairZ - 0.48 - k * 0.3); }
-        for (const s of [-1, 1]) { B.box(0.1, 3.4, 3, look.wall, x + s * (sw + 0.05), 1.7, G.stairZ - 2); const r = B.cyl(0.03, 3.2, "#C9CDD0", x + s * (sw - 0.1), 1.75, G.stairZ - 1.9, 8); r.rotation.x = -1.03; }
-        B.box(sw * 2, 3.6, 0.1, look.wall, x, 3, G.stairZ - 3.4);
-        B.sign([w.sign, w.sub], x, 2.86, G.stairZ - 0.4, 2.1, 0.62, { bg: "#111111", fg: "#FFFFFF", font: 78, sizes: [84, 54] });
-        rt.hot({ id: "way" + i, x, z: G.stairZ + 0.3, r: 1.15, label: LB.up + w.sign, enabled: () => d.in && !d.act, action: () => up(rt, i) });
+        const dn = under ? -1 : 1;
+        for (let k = 0; k < 9; k++) { const y = under ? -0.27 - k * 0.18 : 0.09 + k * 0.18; B.box(sw * 2, 0.18, 0.32, k % 2 ? "#A9A498" : "#B6B1A5", x, y, G.stairZ - 0.62 - k * 0.3); B.box(sw * 2, 0.02, 0.05, "#F2C230", x, y + 0.095, G.stairZ - 0.48 - k * 0.3); }
+        for (const s of [-1, 1]) { B.box(0.1, under ? 4.6 : 3.4, 3, look.wall, x + s * (sw + 0.05), under ? 0.4 : 1.7, G.stairZ - 2); const r = B.cyl(0.03, 3.2, "#C9CDD0", x + s * (sw - 0.1), under ? 0.1 : 1.75, G.stairZ - 1.9, 8); r.rotation.x = -1.03 * dn; }
+        B.box(sw * 2, under ? 5 : 3.6, 0.1, under ? look.tile : look.wall, x, under ? 0 : 3, G.stairZ - 3.4);
+        // (going down: the roof comes down over the steps, a lamp, and where they lead)
+        if (under) { const o = B.box(sw * 2, 0.1, 3.3, look.ceil, x, 1.95, G.stairZ - 1.95); o.rotation.x = -0.42; canvasSign(rt, x, 0.62, G.stairZ - 3.33); }
+        B.sign([w.sign, w.sub], x, 2.86, G.stairZ - 0.4, 2.1, 0.62, { bg: "#111111", fg: "#FFFFFF", font: 74, sizes: [1, 0.62], emissive: 0.6 });
+        rt.hot({ id: "way" + i, x, z: G.stairZ + 0.3, r: 1.15, label: (under ? LB.under : LB.up) + w.sign, enabled: () => d.in && !d.act, action: () => up(rt, i) });
     }
     // the line: rails, three turnstiles, the gate
     const cuts = [...G.turn, G.gate], edge = [[-X, G.booth.x - 1.2], [G.booth.x + 1.2, G.turn[0] - 0.55], [G.turn[2] + 0.55, G.gate - G.gateW / 2], [G.gate + G.gateW / 2, X]];
@@ -73,7 +83,7 @@ function build(rt) {
     { const K = kit(rt); for (let x = 0.06; x < G.gateW; x += 0.18) K.box(0.03, 1.9, 0.03, "#8E959A", x, 0.98, 0); for (const y of [0.1, 1.0, 1.9]) K.box(G.gateW, 0.07, 0.05, "#B9BFC4", G.gateW / 2, y, 0); K.sign(["EMERGENCY EXIT", "strollers, bubbes, cellos"], G.gateW / 2, 1.3, 0.04, 1.1, 0.34, { bg: "#C62828", fg: "#FFFFFF", font: 70 });
       const m = K.bake(), grp = new THREE.Group(), kids = [m, ...rt.set.scene.children.slice(-2).filter(o => o !== m && o.isMesh && o.position.y === 1.3)]; for (const o of kids) grp.add(o); grp.position.set(G.gate - G.gateW / 2, 0, LZ); rt.add(grp); d.gate = grp; }
 // the stop's name, in mosaic on the back wall between the stairs
-    B.sign([v.stop], 0, 2.5, G.stairZ - 0.4, 2.5, 0.52, { bg: look.name[0], fg: look.name[1], font: 88, border: look.name[1] });
+    B.sign([v.stop], 0, 2.5, G.stairZ - 0.4, 2.5, 0.52, { bg: look.name[0], fg: look.name[1], font: 78, border: look.name[1], emissive: look.under ? 0.5 : 0.15 });
     { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }
     // the booth
     const bx = G.booth.x, bz = G.booth.z;
@@ -85,21 +95,26 @@ function build(rt) {
     // the bench, the pillar, the map, a plant nobody waters
     const q = G.bench; B.box(0.5, 0.07, 2.2, "#8D5A34", q.x, 0.46, q.z); B.box(0.07, 0.5, 2.2, "#7A4C2B", q.x + 0.27, 0.8, q.z); for (const s of [-0.9, 0.9]) B.box(0.44, 0.44, 0.07, "#37474F", q.x, 0.22, q.z + s);
     rt.cols.push({ id: "bench", x0: q.x - 0.3, x1: X, z0: q.z - 1.15, z1: q.z + 1.15, on: true });
-    B.box(0.6, H, 0.6, look.wall, G.pillar.x, H / 2, G.pillar.z); B.box(0.66, 0.9, 0.66, look.trim, G.pillar.x, 0.45, G.pillar.z); rt.cols.push({ id: "pillar", x0: G.pillar.x - 0.33, x1: G.pillar.x + 0.33, z0: G.pillar.z - 0.33, z1: G.pillar.z + 0.33, on: true });
+    if (look.iron) column(B, G.pillar.x, G.pillar.z, H, look.iron); else { B.box(0.6, H, 0.6, look.wall, G.pillar.x, H / 2, G.pillar.z); B.box(0.66, 0.9, 0.66, look.trim, G.pillar.x, 0.45, G.pillar.z); } rt.cols.push({ id: "pillar", x0: G.pillar.x - 0.33, x1: G.pillar.x + 0.33, z0: G.pillar.z - 0.33, z1: G.pillar.z + 0.33, on: true });
     d.map = canvasPlane(rt.set, 1.7, 1.3, drawMap, { px: 512 }).mesh; rt.add(d.map); d.map.position.set(X - 0.065, 1.55, 0.7); d.map.rotation.y = -Math.PI / 2;
     B.box(0.04, 1.42, 1.82, "#37474F", X - 0.03, 1.55, 0.7);
     // the board over the line: the real trains
     { const c = document.createElement("canvas"); c.width = 640; c.height = 200; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 0.82)), rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }))); m.position.set(3.35, 2.55, LZ + 0.02); rt.add(m); B.box(2.7, 0.92, 0.1, "#26333C", 3.35, 2.55, LZ - 0.05); d.board = { c, tx, last: "" }; }
     for (const s of [-1.8, 1.8]) { const m = new THREE.Mesh(d.tubeG || (d.tubeG = rt.own(new THREE.BoxGeometry(0.2, 0.05, 8))), d.tubeM || (d.tubeM = rt.own(new THREE.MeshBasicMaterial({ color: "#FFF8E6" })))); m.position.set(s, H - 0.06, 0.3); rt.add(m); }
-    B.box(X * 2, 0.1, Z * 2 + 3, "#E4E0D6", 0, H + 0.05, -1.5);
+    B.box(X * 2, 0.1, Z * 2 + 3, look.ceil || "#E4E0D6", 0, H + 0.05, -1.5);
+    d.dress = look.dress && DRESS[look.dress] ? DRESS[look.dress](rt, B, look, { free, column }) : null;      // (what makes it this station: dress.js)
     B.bake();
     people(rt, v, free);
-    rt.spots.door = { x: 0, y: 0, z: Z - 0.35, ry: Math.PI }; rt.spots.lulu = { x: 0, y: 0, z: Z - 1.2, ry: Math.PI };
-    rt.lulu.obj.position.set(0, 0, Z - 1.2); rt.lulu.obj.rotation.y = Math.PI;
+    rt.spots.door = { x: 0, y: 0, z: Z - 0.35, ry: Math.PI }; rt.spots.lulu = { x: 0, y: 0, z: Z - 2.7, ry: Math.PI };
+    rt.lulu.obj.position.set(0, 0, Z - 2.7); rt.lulu.obj.rotation.y = Math.PI;
     rt.bounds = { x0: -X + 0.35, x1: X - 0.35, z0: G.stairZ + 0.02, z1: Z - 0.2 };
     if (v.back) { const i = v.ways[1] ? 1 : 0; d.in = true; rt.lulu.obj.position.set(G.stairs[i], 0, G.stairZ + 1.3); rt.lulu.obj.rotation.y = 0; }      // (down from the platform)
     fareSpots(rt);
 }
+/** The yellow Q and an arrow down, at the foot of the stairs. */
+function canvasSign(rt, x, y, z) { const m = canvasPlane(rt.set, 1.1, 0.62, (g, w, h) => { g.fillStyle = "#111"; g.fillRect(0, 0, w, h); g.fillStyle = "#FCCC0A"; g.beginPath(); g.arc(w * 0.3, h / 2, h * 0.34, 0, 7); g.fill(); g.fillStyle = "#111"; g.font = `800 ${h * 0.46}px Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Q", w * 0.3, h * 0.52); g.strokeStyle = "#FFF"; g.lineWidth = h * 0.09; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(w * 0.72, h * 0.24); g.lineTo(w * 0.72, h * 0.76); g.moveTo(w * 0.61, h * 0.56); g.lineTo(w * 0.72, h * 0.76); g.lineTo(w * 0.83, h * 0.56); g.stroke(); }, { px: 256 }).mesh; m.position.set(x, y, z); rt.add(m); }
+/** An old iron column: a fluted shaft, a gold neck, a wide head. */
+export function column(B, x, z, H, c) { B.cyl(0.2, H, c, x, H / 2, z, 10); B.cyl(0.29, 0.34, c, x, 0.17, z, 10); B.cyl(0.24, 0.07, "#D9A441", x, H - 0.62, z, 10); B.cyl(0.3, 0.16, c, x, H - 0.42, z, 10); B.box(0.78, 0.2, 0.78, c, x, H - 0.24, z); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; B.cyl(0.035, H - 1.3, "#2F8C69", x + Math.sin(a) * 0.19, H / 2 - 0.15, z + Math.cos(a) * 0.19, 5); } }
 function drawMap(g, w, h) {
     g.fillStyle = "#F4F1E8"; g.fillRect(0, 0, w, h); g.fillStyle = "#BFDDEB"; g.fillRect(0, h * 0.8, w, h * 0.2); g.beginPath(); g.moveTo(w * 0.3, 0); g.quadraticCurveTo(w * 0.42, h * 0.25, w * 0.2, h * 0.38); g.lineTo(w * 0.1, h * 0.36); g.quadraticCurveTo(w * 0.32, h * 0.2, w * 0.2, 0); g.fill();
     const L = [["#FCCC0A", [[0.12, 0.08], [0.28, 0.16], [0.5, 0.4], [0.52, 0.72], [0.4, 0.84]]], ["#FF6319", [[0.05, 0.2], [0.34, 0.3], [0.56, 0.42], [0.58, 0.72]]], ["#2E9E4F", [[0.4, 0.05], [0.8, 0.3], [0.86, 0.7]]], ["#C2185B", [[0.62, 0.05], [0.66, 0.34], [0.95, 0.5]]]];
@@ -253,7 +268,7 @@ async function booth(rt) {
     if (owe > 0 && coins() >= owe) { opts.push(`Pay what I owe · ${owe}`); act.push("owe"); }
     if (!d.in && coins() < F.price) { opts.push("I've got no coins"); act.push("broke"); }
     opts.push("Never mind");
-    const i = opts.length > 2 ? await rt.choose(a.who, heat(d.v.line) > 2 ? pick(T.again) : "Yes, mamaleh. What is it?", opts, who) : 0;
+    const i = opts.length > 2 ? await rt.choose(a.who, heat(d.v.line) > 2 ? pick(T.again) : (AGENTS[d.v.stop] || {}).hello || "Yes, mamaleh. What is it?", opts, who) : 0;
     if (rt.disposed) return;
     if (act[i] === "owe" && rt.pay(owe)) { S.owes = 0; saveSoon(); return rt.say(a.who, T.paidBack, who); }
     if (act[i] === "broke") return broke(rt);
@@ -272,6 +287,7 @@ function tick(rt, dt) {
     const d = rt.data, L = rt.lulu.obj, P = L.position; if (!d.v || !d.arms) return;
     d.t += dt;
     const t = clock(rt);
+    if (d.dress) d.dress(dt, t, P);
     // the agent's shift
     { const a = d.agent, o = a.q.p.obj; let u = (((t + h01(d.v.stop) * 9) % SHIFT_S) + SHIFT_S) % SHIFT_S, what = "look"; for (const [s, k] of SHIFT) { if (u < s) { what = k; break; } u -= s; }
       const mates = ctx.together && ctx.together.mates ? ctx.together.mates() : [], pal = mates.find(m => Math.abs(m.x - G.booth.x - 0.2) < 1.3 && Math.abs(m.z - G.booth.z - 1.75) < 1);
@@ -313,8 +329,8 @@ function tick(rt, dt) {
     // the board, once a second
     if ((d.bt = (d.bt || 0) - dt) < 0) { d.bt = 1; paintBoard(d); }
 }
-function paintBoard(d) {
-    const rows = d.v.board ? d.v.board() : [], key = JSON.stringify(rows), { c, tx } = d.board; if (key === d.board.last) return; d.board.last = key;
+export function paintBoard(d, rows = d.v.board ? d.v.board() : []) {
+    const key = JSON.stringify(rows), { c, tx } = d.board; if (key === d.board.last) return; d.board.last = key;
     const g = c.getContext("2d"); g.fillStyle = "#0F1418"; g.fillRect(0, 0, 640, 200);
     rows.slice(0, 3).forEach((r, k) => { const y = 38 + k * 62; g.fillStyle = r.color; g.beginPath(); g.arc(40, y, 24, 0, 7); g.fill(); g.fillStyle = r.line === "Q" ? "#111" : "#FFF"; g.font = "800 30px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.line, 40, y + 2); g.textAlign = "left"; g.fillStyle = "#E8EEF2"; g.font = "800 30px Fredoka, Arial"; g.fillText(r.to, 80, y, 390); g.textAlign = "right"; g.fillStyle = r.eta <= 0 ? "#69F0AE" : "#FFD54F"; g.fillText(r.eta <= 0 ? "HERE" : r.eta < 60 ? Math.ceil(r.eta / 5) * 5 + " s" : Math.floor(r.eta / 60) + ":" + String(Math.floor(r.eta % 60)).padStart(2, "0"), 620, y); });
     tx.needsUpdate = true;
@@ -323,7 +339,7 @@ defineInterior({
     id: "subwayHall", name: "the station", short: "the station", emoji: "🚇", title: "THE STATION", tagline: null,
     model: "homesKit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#C9C4B8", ceil: G.h,
     sharedLife: false, build, tick,
-    luluPost(rt) { const d = rt.data, o = rt.lulu.obj, q = G.bench; if (d.seat) { o.position.set(q.x - 0.12, 0, q.z + 0.5); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } else if (d.climb && o.position.z < G.stairZ - 0.4) o.position.y = Math.min(1.6, (G.stairZ - 0.4 - o.position.z) * 0.6); },
+    luluPost(rt) { const d = rt.data, o = rt.lulu.obj, q = G.bench; if (d.seat) { o.position.set(q.x - 0.12, 0, q.z + 0.5); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } else if (d.climb && o.position.z < G.stairZ - 0.4) o.position.y = (d.under ? -1 : 1) * Math.min(1.6, (G.stairZ - 0.4 - o.position.z) * 0.6); },
     dispose() { HERE.rt = null; },
 });
 SHARED.subwayHall = () => (HERE.v ? HERE.v.stop : null);

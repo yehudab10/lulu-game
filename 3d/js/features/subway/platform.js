@@ -27,14 +27,14 @@ function build(rt) {
     M(X1 - X0, (X0 + X1) / 2, "#A7A39A"); M(0.38, X0 + 0.22, "#F2C230", 0.012);
     const q = d.bench = { x: 3.75, z: 5.2 }; B.box(0.5, 0.07, 2.0, "#8D6E63", q.x, 0.46, q.z); B.box(0.07, 0.46, 2.0, "#7A5C50", q.x + 0.26, 0.76, q.z); for (const s of [-0.8, 0.8]) B.box(0.44, 0.44, 0.07, "#37474F", q.x, 0.22, q.z + s);
     B.bake();
-for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]) B.sign([v.stop, "→ " + v.sign], 2.75, 2.42, z, 1.7, 0.5, { bg: "#111111", fg: "#FFFFFF", font: 80, sizes: [84, 56], ry, emissive: 0.75 });
+for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]) B.sign([v.stop, "→ " + v.sign], 2.75, 2.42, z, 1.7, 0.5, { bg: "#111111", fg: "#FFFFFF", font: 72, sizes: [1, 0.66], ry, emissive: 0.75 });
     rt.cols.push({ id: "head", x0: 2.6, x1: X1, z0: -2.1, z1: 2.1, on: true }, { id: "bench", x0: q.x - 0.28, x1: X1, z0: q.z - 1.05, z1: q.z + 1.05, on: true });
     for (const z of [-15, -9, -3, 3, 9, 15]) rt.cols.push({ id: "post", x0: 2.95, x1: 3.15, z0: z - 0.1, z1: z + 0.1, on: true });
     // the open doors of her train: the light inside, two leaves aside
     const K = new THREE.Group(), glow = rt.own(new THREE.MeshBasicMaterial({ map: rt.own(doorway()), toneMapped: false })), pg = rt.own(new THREE.PlaneGeometry(1.24, 1.92)), im = rt.own(new THREE.InstancedMesh(pg, glow, DOORS.length)), m = new THREE.Matrix4();
     const lg = rt.own(new THREE.BoxGeometry(0.05, 1.96, 0.64)), leaf = rt.own(new THREE.InstancedMesh(lg, rt.own(new THREE.MeshStandardMaterial({ color: "#AEB6BC", roughness: 0.4, metalness: 0.3 })), DOORS.length * 2));
-    DOORS.forEach((z, i) => im.setMatrixAt(i, m.makeRotationY(Math.PI / 2).setPosition(1.545, 1.2, z)));
-    im.frustumCulled = leaf.frustumCulled = false; K.add(im, leaf); K.visible = false; rt.add(K); d.doors = { K, im, leaf, set(k) { DOORS.forEach((z, i) => { for (const e of [0, 1]) leaf.setMatrixAt(i * 2 + e, m.makeTranslation(1.575, 1.2, z + (e ? 1 : -1) * (0.33 + 0.6 * k))); }); leaf.instanceMatrix.needsUpdate = true; K.visible = k > 0.02; } };
+    DOORS.forEach((z, i) => im.setMatrixAt(i, m.makeRotationY(Math.PI / 2).setPosition(1.56, 1.2, z)));
+    im.frustumCulled = leaf.frustumCulled = false; K.add(im, leaf); K.visible = false; rt.add(K); d.doors = { K, im, leaf, set(k) { DOORS.forEach((z, i) => { for (const e of [0, 1]) leaf.setMatrixAt(i * 2 + e, m.makeTranslation(1.59, 1.2, z + (e ? 1 : -1) * (0.33 + 0.6 * k))); }); leaf.instanceMatrix.needsUpdate = true; K.visible = k > 0.02; } };
     // who's waiting
     const key = v.stop + v.dir + Math.floor(Date.now() / 6e5), n = { night: 0, day: 2, rush: 4 }[part(hourNow())];
     d.waiting = [[3.6, 7.4, -1.9], [2.6, 10.2, -1.2], [3.4, -6.2, -1.4], [2.7, 13.5, -2.2]].slice(0, n).map(([x, z, ry], i) => rt.person("wait" + i, h01(key + i) < 0.5 ? "npcMan" : "npcWoman", { x, z, ry }, { faceLulu: false, role: "wait", colors: { Top: ["#5D4037", "#00695C", "#B71C1C", "#546E7A"][Math.floor(h01(key + i + "c") * 4)], Bottom: "#263238" } }));
@@ -52,7 +52,7 @@ for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]
     d.win.tick(0); light(rt);
 }
 /** What shows through an open door: the lit car (drawn: the seats, a pole, the far window). */
-function doorway() {
+export function doorway() {
     const c = document.createElement("canvas"); c.width = 128; c.height = 200; const g = c.getContext("2d");
     g.fillStyle = "#EDE6D6"; g.fillRect(0, 0, 128, 200); g.fillStyle = "#FFF8E6"; g.fillRect(0, 0, 128, 16); g.fillStyle = "#52687A"; g.fillRect(6, 44, 116, 58); g.fillStyle = "#D9D6CD"; g.fillRect(60, 44, 6, 58);
     g.fillStyle = "#E8842C"; g.fillRect(0, 112, 128, 34); g.fillStyle = "#C96F20"; g.fillRect(0, 146, 128, 14); g.fillStyle = "#5C6166"; g.fillRect(0, 166, 128, 34); g.fillStyle = "#DDE1E4"; g.fillRect(84, 0, 6, 190); g.fillStyle = "#F2C230"; g.fillRect(0, 192, 128, 8);
@@ -60,7 +60,7 @@ function doorway() {
 }
 function board(rt) { const d = rt.data, v = d.v; if (d.leave) return; d.leave = true; v.leave = v.on; rt.leave(); }
 /** She stands in the street's own light. */
-function light(rt) { const L = ctx.lights, s = rt.set; s.hemi.color.copy(L.hemi.color); s.hemi.groundColor.copy(L.hemi.groundColor); s.hemi.intensity = L.hemi.intensity + 0.25; s.sun.color.copy(L.sun.color); s.sun.intensity = L.sun.intensity * 0.55; s.sun.position.set(-6, 16, 5);
+export function light(rt) { const L = ctx.lights, s = rt.set; s.hemi.color.copy(L.hemi.color); s.hemi.groundColor.copy(L.hemi.groundColor); s.hemi.intensity = L.hemi.intensity + 0.25; s.sun.color.copy(L.sun.color); s.sun.intensity = L.sun.intensity * 0.55; s.sun.position.set(-6, 16, 5);
     s.fill.color.set("#FFE2B0"); s.fill.intensity = 1.5 * ((ctx.atmos && ctx.atmos.night) || 0); }        // (the platform's lamps, once it's dark)
 
 function tick(rt, dt) {

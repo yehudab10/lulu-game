@@ -11,7 +11,7 @@ import { TOWN, RIDE, SAY } from "./data.js";
 import { coneyOn, here, night, winter } from "./index.js";
 
 /** The shore: the sea, the sand, the boards, the wheel and the coaster's hills. */
-function shore(g, R, dark, cold) {
+export function shore(g, R, dark, cold) {
     const sea = g.createLinearGradient(0, 118, 0, 200); sea.addColorStop(0, dark ? "#1A2C4E" : cold ? "#5F8296" : "#2E86B5"); sea.addColorStop(1, dark ? "#24395C" : cold ? "#86A5B0" : "#4FC3D0");
     g.fillStyle = sea; g.fillRect(0, 118, 1024, 90);
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + R() * 0.35})`; g.fillRect(R() * 1024, 124 + R() * 74, 8 + R() * 26, 1.5); }

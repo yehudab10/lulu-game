@@ -195,6 +195,9 @@ export function makeLine(L) {
                 if (!w) continue;
                 // (a train each way, while the line goes on past here)
                 spot = { from: idOf(k), to: [idOf(k - 1)].concat(k < L.stops.length ? [idOf(k + 1)] : []), key: "h" + Math.floor(railNow() / 45) };
+                // (🚉 a station she can go into, features/subway/far.js: the trains here have times too — `now`: the ways one stands for)
+                const far = station(L.stops[k - 1]);
+                if (far) { spot.now = spot.to.filter(id => far.standing(spot.from, stopNo(id) > k ? 1 : -1)); if (!spot.now.length) far.warm(); }
                 return w;
             }
             return null;
@@ -220,17 +223,22 @@ export function makeLine(L) {
     /** This departure's own name: friends who get on the same train share its car. */
     const trainKey = tr => { const R = tr.prof; return L.id[0] + (R ? Math.floor((railNow() + R.off) / R.P) : 0); };
     const nameOf = id => (id === "home" ? "BROOKLYN" : stopOf(id).name);
-    const label = () => (!spot ? "" : spot.from === "home" ? L.ride.label : spot.to.length > 1 ? "🚇 RIDE THE Q" : spot.to[0] === "home" ? L.ride.homeLabel : "🚇 RIDE THE Q → " + nameOf(spot.to[0]));
+    const station = s => { const f = ctx.subway && ctx.subway.far; return f && f.has(s) ? f : null; };
+    const label = () => (!spot ? "" : spot.now && !spot.now.length ? "🚇 GO IN" : spot.from === "home" ? L.ride.label : spot.to.length > 1 ? "🚇 RIDE THE Q" : spot.to[0] === "home" ? L.ride.homeLabel : "🚇 RIDE THE Q → " + nameOf(spot.to[0]));
     async function act() {
         if (!spot || refused()) return;
-        const { from, key, to: ways } = spot;
-        let to = ways[0];
+        const { from, to: ways, now } = spot, s = from === "home" ? null : stopOf(from), far = now && station(s);
+        let to = ways[0], key = spot.key;
+        const goIn = () => { const f = () => Promise.resolve().then(() => { if (ctx.state === "footRun" && !riding()) far.enter(from); }); if (s.down) s.down(f); else f(); };
+        if (far && !now.length) return goIn();
         if (ways.length > 1) {
-            const i = await choose("The Q", "Which way?", ways.map(id => "To " + nameOf(id)).concat("Not now"), { emoji: "🚇" });
-            if (!(i >= 0 && i < ways.length) || ctx.state !== "footRun" || riding()) return;
+            const i = await choose("The Q", "Which way?", ways.map(id => "To " + nameOf(id)).concat(far ? "Into the station" : [], "Not now"), { emoji: "🚇" });
+            if (!(i >= 0 && i < ways.length + (far ? 1 : 0)) || ctx.state !== "footRun" || riding()) return;
+            // (no train that way right now: she waits for it inside)
+            if (i === ways.length || (far && !far.standing(from, stopNo(ways[i]) > stopNo(from) ? 1 : -1))) return goIn();
             to = ways[i];
         }
-        const s = from === "home" ? null : stopOf(from);
+        if (far) key = far.key(from, stopNo(to) > stopNo(from) ? 1 : -1);
         if (s && s.down) s.down(() => board(to, key, from));
         else board(to, key, from);
     }

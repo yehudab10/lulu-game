@@ -31,7 +31,7 @@ const ST = () => ctx.useit && ctx.useit.debug && ctx.useit.debug.station;
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const chased = () => !!((ctx.law && ctx.law.chasing) || (ctx.foot && ctx.foot.chasing));
 const winter = () => { const m = (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth(); return m >= 10 || m <= 2; };
-const STEP = { lost: null, paid: false };
+export const STEP = { lost: null, paid: false };
 /** The ride now: { tr, i, from, to, ahead, key } | null. */
 export const RIDING = { now: null, rt: null, err: null, last: null };
 const _r = {};
@@ -93,7 +93,7 @@ function done() { const S = ST(); if (S) S.ST.riding = null; RIDING.now = null; 
 // (from one room straight into the next: the state between them — a room can't open while the one before it is still the state)
 registerState("subwayStep", { hud: true, touch: false, pausable: false, world: false, driving: false, update() { if (STEP.lost && ctx.stateT > 0.5) { STEP.lost(); } } });
 /** Into room `id` from the street or from another room of ours. `lost`: it couldn't be opened → back to the street. */
-function enter(id, opts, lost) {
+export function enter(id, opts, lost) {
     const F = footF(); if (!F) return false;
     F.lulu.obj.visible = false; F.script = null; F.phase = "walk"; F.handoff = "interior";
     H.prompt("");
@@ -232,7 +232,7 @@ function waysOf(s, v) {
     });
 }
 /** Where a room of the station lets her out: where she asked to go (up, down, on the train), or the street. */
-function leaveTo(v, s) { const go = v && v.leave; if (v) v.leave = null; if (go) go(); else street(s); }
+export function leaveTo(v, s, out = () => street(s)) { const go = v && v.leave; if (v) v.leave = null; if (go) go(); else out(); }
 export function hall(s, inside = false) {
     const F = footF(); if (!F) return false;
     const v = HERE.v = { stop: s.name, line: "midwood", leave: null, back: inside };

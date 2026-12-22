@@ -69,13 +69,22 @@ export const LOOKS = {
     "AVENUE J": { tile: "#E9E4D4", trim: "#2F6B4F", wall: "#F3EEDF", name: ["#2F6B4F", "#FFF8E1"], floor: "#8E8A80" },
     "AVENUE M": { tile: "#E6E9EC", trim: "#2D5E9E", wall: "#F1F3F4", name: ["#2D5E9E", "#FFFFFF"], floor: "#878C90" },
     "KINGS HWY": { tile: "#EFE3D0", trim: "#A3472A", wall: "#F6EDDC", name: ["#A3472A", "#FFF3D6"], floor: "#8F867A" },
+    // …and the ones past Midwood (far.js; what stands in them: dress.js). under: the street is UP the stairs, the trains are down
+    "BROADWAY · GELT ST": { under: true, dress: "gelt", tile: "#EFE9D8", trim: "#1F6B4F", wall: "#D9CFB6", name: ["#17513C", "#F3D27A"], floor: "#7E796E", ceil: "#8F8872", iron: "#1F6B4F", street: "BROADWAY · GELT ST" },
+    "TIMES SQ-ISH": { under: true, dress: "lights", tile: "#F4F6F8", trim: "#7B1FA2", wall: "#2A2140", name: ["#111111", "#FFEB3B"], floor: "#3B3947", ceil: "#1B1730", street: "TIMES SQUARE-ISH" },
+    "CONEY ISLAND": { dress: "shore", tile: "#BFE6EE", trim: "#E4572E", wall: "#F7F3E6", name: ["#0D47A1", "#FFFFFF"], floor: "#B9AE97", ceil: "#CFE9F2", street: "SURF AVE · THE OCEAN" },
 };
 /** Who sits in the booth at which stop. */
 export const AGENTS = {
     "AVENUE J": { name: "Mrs. Tokenberg", key: "npcWoman", hair: "#8D6E63", top: "#1F3A5F" },
     "AVENUE M": { name: "Mr. Farbstein", key: "npcMan", hair: "#90A4AE", top: "#1F3A5F" },
     "KINGS HWY": { name: "Mrs. Changeman", key: "npcWoman", hair: "#212121", top: "#1F3A5F" },
+    "BROADWAY · GELT ST": { name: "Mr. Nickelbaum", key: "npcMan", hair: "#ECEFF1", top: "#1B3B2F", hello: "Buying, selling, or riding? Riding is two coins. It was two coins yesterday. THAT'S a stable market." },
+    "TIMES SQ-ISH": { name: "Miss Marquee", key: "npcWoman", hair: "#C62828", top: "#6A1B9A", hello: "Welcome, welcome! Tonight only: a train! Also tomorrow. What can I do for you, star?" },
+    "CONEY ISLAND": { name: "Captain Tokens", key: "npcMan", hair: "#90A4AE", top: "#0277BD", hello: "Ahoy! You're standing at the end of the line. Or the beginning. Depends which way you're facing." },
 };
+/** 🛤️ THE TRAINS AT THE STATIONS PAST MIDWOOD (far.js): one each way every `every` s — it rolls in, stands, goes. On the world's clock. */
+export const FAR = { every: 40, come: 4.5, stand: 17, go: 4.5, run: 95 };
 export const OFFICER = { name: "Officer Blintz", top: "#1A237E" };
 export const FSAY = {
     tap: ["Beep. I'm a law-abiding beep.", "Two coins! In my day it was one coin. My day was Tuesday."],
@@ -103,6 +112,9 @@ export const FSAY = {
     caughtUp: "*puff* …You ran. To a platform. With no train on it.",
     which: "{board}", noTrain: "Next one? Look at the board. The board knows more than me.",
     chased: "With THEM right behind me? A station has one door. Lose them first.",
+    into: "Into the station", which2: "Which way?",
+    down: { now: "It's down there NOW, sweetheart. Run! Don't run. Walk fast.", next: "{to}, in {n} seconds. Down the stairs, stand behind the yellow." },
+    waitFar: { gelt: ["Everybody down here is looking at a number. Mine's the train.", "Warm wind. That's the train. Or the train's cousin."], lights: ["Even the tunnel has better lighting than my room.", "Somebody's humming the show. Everybody's humming the show."], shore: ["I can hear the ocean from the PLATFORM.", "There's sand up here. How is there sand up here?"] },
     wait: ["Any minute now. They always say any minute.", "I lean out, I look. I lean back. Nothing. It's a system."],
 };
-export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", down: "Down the stairs", on: "GET ON → ", sit: "Sit and wait" };
+export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", under: "Down to the trains → ", down: "Down the stairs", above: "Up the stairs", on: "GET ON → ", sit: "Sit and wait" };
