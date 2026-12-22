@@ -129,7 +129,9 @@ export function say(text, cls = "", gap = 14) {
 
 /** Is a run world on screen right now (not a menu-only scene or an interior set)? */
 export function worldVisible() {
-    if (!ctx.world || ctx.view) return false;
+    if (!ctx.world) return false;
+    if (ctx.streetView) return true;        // (a room with the living street behind its windows: features/subway/window.js)
+    if (ctx.view) return false;
     const def = ctx.states[ctx.state];
     return !!def && def.world !== false;
 }

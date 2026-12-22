@@ -3,6 +3,7 @@
 // talks to a relay it names (&mpurl=). Requests: config once a visit (every 10 min while off), hello once a visit, list walking
 // into the town and every 60 s there (20 s while somebody else is near), a write when she does something. No text is sent.
 import { ctx } from "../../core/ctx.js";
+import { RULES } from "../bigidea/ideas.js";
 import { MP_URL } from "../multiplayer/net.js";
 import { LOTS } from "./lots.js";
 
@@ -21,7 +22,7 @@ async function once(path, body) {
 function sleep() { N.on = false; N.loaded = false; N.rows = new Map(); }
 /** A write → the relay's answer { ok, why?, … }; { ok: false, why: "off" } when it can't be reached (what she asked for may or may not have happened). */
 export async function post(what, body = {}) {
-    if (!N.on || !me()) return { ok: false, why: "off" };
+    if (!N.on || !me()) return { ok: false, why: "off" }; if (what === "beat") body = Object.assign({ rules: RULES }, body);      // (which rules this phone plays by: a relay with others ends nothing by itself)
     try { let r = await once("/ideas/" + what, body); if (r.st === 429) { await new Promise(f => setTimeout(f, what === "start" ? 8200 : 900)); r = await once("/ideas/" + what, body); } if (r.st === 403) { N.named = false; return { ok: false, why: "name" }; } return r.st === 200 && r.j ? r.j : { ok: false, why: r.st === 429 ? "rate" : "off" }; } catch (e) { return { ok: false, why: "off" }; }
 }
 export async function probe() {

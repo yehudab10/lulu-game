@@ -1,0 +1,21 @@
+// What the subway tests share (ci/subway): a run, her on foot in Midwood, the timetable moved on to a train / a place on the way.
+module.exports = t => {
+  const g = t.game, R = `__lulu3d.ctx.subway.debug.RIDING`, base = require("./qtrip.js")(t);
+  const q = Object.assign({}, base, {
+    err: () => g(`ctx.subway.debug.RIDING.err`),
+    time: w => g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("${w}"), ctx.atmos.debug.freeze(true), true)`),
+    /** In the car, seated, the picture on. */
+    car: (what = "in the car") => t.until(`${R}.rt && ${R}.rt.ready && __lulu3d.state === "interior"`, what, 25000),
+    /** Run the timetable on till her train is `u` of the way to its next stop. */
+    at: async u => { const n = await t.L(`import("./js/features/town/rail.js").then(m => { const N = ${R}.now; if (!N) return -1; const span = N.to.zc - N.from.zc; for (let i = 0; i < 900; i++) { const r = m.railAt(N.tr, m.railNow(), {}); if (!r.on || (r.z - N.from.zc) / span >= ${u}) return i; m.railSkip(0.1); } return -2; })`); await t.frames(4); return n; },
+    /** Run the timetable on till no Q stands in that station and none comes for a while (✋ GO IN). */
+    gap: async name => { const n = await t.L(`import("./js/features/town/rail.js").then(m => { const S = __lulu3d.ctx.useit.debug.station; S.ensure(); const s = S.ST.list.find(q => q.name === "${name}"); for (let i = 0; i < 1200; i++) { const n = m.railNow(); if (S.trains().filter(tr => tr.cfg.local).every(tr => { const e = m.railEta(tr, s.zc, n); return e > 14; })) return true; m.railSkip(1); } return false; })`); await t.frames(4); return n; },
+    /** Press the answer that matches. */
+    answer: async rx => { const J = `[...document.querySelectorAll("#dialog.open .opt")].filter(b => b.style.visibility !== "hidden")`; if (!await t.until(`${J}.some(b => ${rx}.test(b.textContent))`, "an answer like " + rx, 25000)) return false; await t.frames(12); await t.L(`(${J}.find(b => ${rx}.test(b.textContent)).click(), true)`); await t.frames(6); return true; },
+    /** Read on until `code` is true. */
+    talkOn: async code => { for (let i = 0; i < 60; i++) { if (await t.L(code + " ? true : false")) return true; if (await t.L(`!!document.querySelector("#dialog.open") && !document.querySelector("#dialog.open .opt")`)) await t.page.keyboard.press("Enter"); await t.frames(5); } return false; },
+    street: (what = "off at the next station") => t.until(`__lulu3d.state === "footRun" && !${R}.now && __lulu3d.ctx.foot.phase === "walk"`, what, 90000),
+    ride: () => g(`(() => { const N = ctx.subway.debug.RIDING.now, rt = ctx.subway.debug.RIDING.rt; return N ? { from: N.from.name, to: N.to.name, key: N.key, u: rt && rt.data.u, v: rt && rt.data.v, up: rt && rt.data.up, out: rt && rt.data.win && rt.data.win.out, calls: rt && rt.data.win && rt.data.win.calls, tris: rt && rt.data.win && rt.data.win.tris, rect: rt && rt.data.win && rt.data.win.rect, riders: rt && rt.data.riders.length } : null; })()`),
+  });
+  return q;
+};

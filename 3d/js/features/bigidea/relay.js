@@ -38,11 +38,11 @@ E.LAW.beat = async run => {
             run.miss = (run.miss || 0) + 1; if (!["off", "rate", "name", "beat"].includes(a.why) || run.miss > 5) { delete run.row; run.t = 1; } else run.t = 40; return;
         }
         run.miss = 0; if (a.row) run.c = a.row.c || []; const v = run.c.find(x => x[0] === b);
-        E.beatRun(run); if (v) E.tellNews(run, UI.signed(v[1], v[2])); run.t = I.paceOf(run.idea); if (a.st === "fell" && run.st === "on") delete run.row;
+        E.beatRun(run); if (v) E.tellNews(run, UI.signed(v[1], v[2])); run.t = I.paceOf(run.idea); if (a.st !== "on" && a.st !== "stands" && run.st === "on") delete run.row;
     } finally { asking.delete(run.id); }
     E.trimRuns(); saveSoon();
 };
-on("bigidea:end", e => { const r = e && E.runOf(e.id); if (r && r.row && law(r) && e.st === "over") { delete r.row; post("end", { id: r.id }); } });
+on("bigidea:end", e => { const r = e && E.runOf(e.id); if (r && r.row && law(r) && e.st !== "stands") { delete r.row; post("end", { id: r.id }); } });
 
 // ── theirs ──
 const blocked = () => { try { return new Set(((ctx.friends && ctx.friends.blocked) || []).map(b => String(b.n || "").toLowerCase())); } catch (e) { return new Set(); } };
