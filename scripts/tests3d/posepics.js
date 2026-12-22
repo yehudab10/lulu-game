@@ -53,9 +53,9 @@ module.exports = {
     await t.frames(40);
     const B = `window.__pp.b`;
     if (want("bench")) await t.key("e");
-    await strip("bench-down", 12, 4, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75`, `window.__pp.press = 1`);
+    await strip("bench-down", 12, 4, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75, Math.PI`, `window.__pp.press = 1`);
     if (want("bench")) { await t.frames(20); }
-    await strip("bench-up", 9, 3, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75`, `ctx.useit.debug.standUp()`);
+    await strip("bench-up", 9, 3, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75, Math.PI`, `ctx.useit.debug.standUp()`);
     await t.frames(30);
     // a townsman + a cop: the poses one after the other
     const open = `(() => { const W = window.__pp, p = W.at(3.4, 3); return p; })()`;
