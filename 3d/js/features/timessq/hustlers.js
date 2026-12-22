@@ -25,7 +25,7 @@ const today = () => { const d = new Date().toDateString(); if (S.day !== d) { S.
 /** What a picture costs her now: a coin more for each one she already had today, more if she fetched the officer. */
 export const price = () => { const s = today(); return FEE.base + FEE.more * s.n + (s.grudge ? FEE.grudge : 0); };
 // each works two places on the plaza, STAY s at one, then ambles to the other (P = there and back)
-export const SPOTS = { shmutz: [[-98.6, 227.5], [-93.6, 252]], liverty: [[-111.5, 236], [-109.3, 250.5]], cough: [[-98.4, 270.6], [-92.6, 277.4]], bagel: [[-89.6, 244.5], [-89.4, 257]] };
+export const SPOTS = { shmutz: [[-98.6, 227.5], [-93.6, 252]], liverty: [[-111.5, 236], [-109.3, 250.5]], cough: [[-98.4, 270.6], [-92.6, 277.4]], bagel: [[-88.6, 244.5], [-88.6, 257]] };
 const STAY = 42;
 /** Where hustler `id` is at time t if nobody has got hold of him → { x, z, h, walk, at }. Pure. */
 export function beat(id, t, o = {}) {
