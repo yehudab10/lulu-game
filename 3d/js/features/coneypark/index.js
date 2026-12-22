@@ -8,6 +8,7 @@ import * as coaster from "./coaster.js";
 import * as wheel from "./wheel.js";
 import { skee, rings, fink } from "./booths.js";
 import * as K from "./kit.js";
+import { picture, printNo } from "./print.js";
 
 // (dx, dz: the ride's own frame on its plot — its front line where people stand comes to the plot's front)
 const RIDES = [["coaster", "coaster", coaster, 8], ["wheel", "slow", wheel, 5], ["skee", "skee", skee, 0], ["rings", "rings", rings, 0], ["fink", "prizes", fink, 0]];
@@ -21,6 +22,7 @@ on("boot", () => {
         dispose() { mod.dispose(); },
     });
 });
+on("boot", () => picture());          // (her print is decoded before she walks into her house)
 hook("tick", dt => { K.tickHow(); if (ctx.coney && ctx.coney.root && ctx.coney.root()) K.tickClock(dt || 0); });
 
-ctx.coneypark = { debug: { K, coaster: coaster.debug, wheel: wheel.debug, talk: coaster.talk, photo: coaster.lookPhoto, sit: wheel.ride, skee, rings, fink } };
+ctx.coneypark = { picture, printNo, debug: { K, coaster: coaster.debug, wheel: wheel.debug, talk: coaster.talk, photo: coaster.lookPhoto, sit: wheel.ride, skee, rings, fink } };

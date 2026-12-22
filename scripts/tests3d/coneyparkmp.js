@@ -18,7 +18,7 @@ function make(friends, second = false) {
     if (!await start(A)) return;
     let more = "";
     if (friends) { await A.game(`(ctx.party.hostRoam(), true)`); if (!await A.until(`ctx.party.activity && ctx.party.activity.k === "roam" && ctx.state === "playing"`, "Free Roam", 120000)) return; more = `&party=${await A.game(`ctx.party.code`)}&with=${await A.game(`ctx.party.uid`)}`; }
-    const B = await guestPage(t, "B", { totalCoins: 200, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q + more, friends ? { width: 640, height: 360 } : { width: 844, height: 390 }, S3); guests.push(B);
+    const B = await guestPage(t, "B", { totalCoins: 200, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q + more, { width: 568, height: 320 }, S3); guests.push(B);
     if (friends) { if (!await B.until(`ctx.party.connected && ctx.party.activity && ctx.party.activity.k === "roam" && ctx.state === "playing"`, "joins", 240000)) return; }
     else { await B.until(`__lulu3d && __lulu3d.state === "title"`, "boots", 120000); if (!await start(B)) return; if (!await A.until(`ctx.mp.connected`, "online", 60000) || !await B.until(`ctx.mp.connected`, "online", 60000)) return; }
     t.check(friends ? "two friends in a group" : "two strangers: no group on either screen", await A.game(`!!(ctx.party && ctx.party.active)`) === friends);
@@ -53,8 +53,9 @@ function make(friends, second = false) {
     await B.until(`${S}.ride.rt > ${T.drop} + 1`, "past the drop", 90000);
     await B.L(`(() => { const { ctx } = __lulu3d, S = ctx.coneypark.debug.coaster.S; window.__jump = 0; let s = S.ride.s; const f = () => { if (!S.ride) return; window.__jump = Math.max(window.__jump, Math.abs(S.ride.s - s)); s = S.ride.s; requestAnimationFrame(f); }; f(); return true; })()`);
     await B.page.context().setOffline(true).catch(() => { }); await B.game(`(${friends ? `ctx.party.leave(false)` : `ctx.mp.disconnect(true)`}, true)`);
+    if (process.env.CP_DBG) console.log("B gone", await A.game(`JSON.stringify([L3.frames, ${S}.ride && ${S}.ride.rt, ${D}.K.others().length])`), await B.game(`JSON.stringify([L3.frames, ctx.state, ctx.foot.phase, ${S}.ride && ${S}.ride.rt])`));
     t.check("A sees her seat empty soon after, and rides on", await A.until(`!${D}.K.taken(4000 + ${b.k * 8 + b.i}) && !!${S}.ride`, "her seat is empty", 40000)); await A.frames(3);
-    t.check("…and no stranger pops up in it", await A.game(`(m => { const e = m.elements; return e[0] === 0 && e[5] === 0; })((() => { const m = ctx.camera.matrix.clone(); ${S}.extras.getMatrixAt(${b.k * 8 + b.i}, m); return m; })())`));
+    t.check("…and no stranger pops up in it", await A.game(`(() => { const E = ${S}.extras, m = ctx.camera.matrix.clone(), v = ctx.camera.position.clone(), q = ctx.mp.sitSpot(4000 + ${b.k * 8 + b.i}); let near = 9; for (let i = 0; i < E.count; i++) { E.getMatrixAt(i, m); v.setFromMatrixPosition(m); ${S}.group.localToWorld(v); near = Math.min(near, Math.hypot(v.x - q.x, v.y - q.y, v.z - q.z)); } return near > 0.6; })()`));
     const back = await B.until(`!${S}.ride && ctx.foot.phase === "walk"`, "B: the ride ends as it should", 90000), jump = await B.game(`window.__jump`);
     t.check(`her own ride never jumped (${jump.toFixed(1)} m a frame at most) and let her out at the station`, back && jump < 6);
     await A.until(`!${S}.ride`, "A: back too", 90000);
@@ -80,15 +81,16 @@ function make(friends, second = false) {
     const L = await Promise.all([A, B].map(P => P.game(`({ lane: ${H}.game.lane, n: ${H}.game.n & 15 })`)));
     t.check(`the same race, two lanes (${L[0].lane} + ${L[1].lane})`, L[0].n === L[1].n && L[0].lane !== L[1].lane, JSON.stringify(L));
     const hold = async p => { await t.page.keyboard.down("Space"); for (let k = 0; k < 60; k++) { await t.frames(1); if (await A.game(`(q => !q || q.T.power >= ${p - 0.02})(${H}.game)`)) break; } await t.page.keyboard.up("Space"); await t.frames(20); };
+    await B.L(`(() => { const H = __lulu3d.ctx.coneypark.debug.skee.debug; window.__best = 0; const f = () => { if (H.S && H.with.some(q => q.lane === ${L[0].lane})) window.__best = Math.max(window.__best, H.S[${L[0].lane}]); requestAnimationFrame(f); }; f(); return true; })()`);
     for (let i = 0; i < 4; i++) await hold(0.65);
-    const s = await A.game(`${H}.game ? ${H}.game.score : -1`); t.check(`her points are on the other screen (${s})`, s > 0 && await B.until(`${H}.S[${L[0].lane}] >= ${s} && ${H}.with.some(q => q.lane === ${L[0].lane})`, "her herring", 15000)); await t.shot(name + "-race");
+    const s = await A.game(`${H}.game ? ${H}.game.score : -1`); t.check(`her points are on the other screen (${s})`, s > 0 && await B.until(`window.__best >= ${s}`, "her herring", 15000)); await t.shot(name + "-race");
     // ── one closes the game in the middle ──
     guests.splice(guests.indexOf(B), 1); t.check("B: no page errors", B.errors.length === 0, B.errors.slice(0, 3).join(" | ").slice(0, 600)); await B.page.close();
     for (let i = 0; i < 5; i++) await hold(0.65);
     t.check("the other one is gone; she plays on and gets her tickets", await A.until(`!${H}.game`, "the race ends", 120000) && await A.game(`ctx.arcade.tickets`) > k0 && await A.until(`!${H}.with.length`, "the lane is free", 30000));
   };
   return {
-    name, fast: false, viewport: { width: 1280, height: 720 }, query: Q, save3d: S3,
+    name, fast: false, viewport: { width: 844, height: 390 }, query: Q, save3d: S3,
     save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
     async run(t) {
       relay = await startRelay(PORT); setWallCap(8 * 60000); const guests = [];

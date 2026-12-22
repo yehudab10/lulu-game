@@ -5,7 +5,7 @@ import { ctx, css } from "../../core/ctx.js";
 import { save3d, wallet } from "../../core/save.js";
 import { mats } from "../decor/props.js";
 import { keep } from "../../core/kept.js";
-import { input, addTouchButton } from "../../input.js";
+import { input, addTouchButton, glyph } from "../../input.js";
 import { friends, locate } from "../together/where.js";
 import { tone, noise, synth } from "../interiors/fx.js";
 
@@ -16,24 +16,28 @@ export { tone, noise };
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0), _c = new THREE.Color(), _x = new THREE.Vector3(), _z = new THREE.Vector3();
 export class Planks {
     constructor() { this.list = []; }
-    /** A beam w × d from a to b ([x, y, z]). */
-    beam(a, b, w, d, color) {
+    /** A beam w × d from a to b ([x, y, z]). small: left out when it's looked at from far off. */
+    beam(a, b, w, d, color, small = false) {
         _a.fromArray(a); _b.fromArray(b); _s.subVectors(_b, _a);
         const l = _s.length(); if (l < 0.02) return this;
         _q.setFromUnitVectors(_y, _s.divideScalar(l));
-        this.list.push([new THREE.Matrix4().compose(_a.add(_b).multiplyScalar(0.5), _q, _s.set(w, l, d)), color]);
+        this.list.push([new THREE.Matrix4().compose(_a.add(_b).multiplyScalar(0.5), _q, _s.set(w, l, d)), color, small]);
         return this;
     }
     /** A box w × h × d turned to the axes r / u / f. */
-    turned(p, r, u, f, w, h, d, color) {
+    turned(p, r, u, f, w, h, d, color, small = false) {
         _m.makeBasis(_x.fromArray(r).negate(), _y2.fromArray(u), _z.fromArray(f)); _m.setPosition(p[0], p[1], p[2]);
-        this.list.push([_m.clone().scale(_s.set(w, h, d)), color]);
+        this.list.push([_m.clone().scale(_s.set(w, h, d)), color, small]);
         return this;
     }
-    build(name) {
-        const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.85 }), this.list.length);
+    /** open: beams without their end faces (they always end in another beam or in the ground). mesh.userData.far(on): only the big
+     *  pieces are drawn (the small ones stand last in the list: one number, no second mesh). */
+    build(name, open = false) {
+        const all = this.list.length; this.list.sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0)); const big = this.list.filter(q => !q[2]).length, box = new THREE.BoxGeometry(1, 1, 1);
+        if (open) { const g = box.groups, ix = [...box.index.array]; box.setIndex(g.filter(q => q.materialIndex !== 2 && q.materialIndex !== 3).flatMap(q => ix.slice(q.start, q.start + q.count))); box.clearGroups(); }
+        const mesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: 0.85 }), this.list.length);
         this.list.forEach(([m, c], i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, _c.set(c)); });
-        mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = false; mesh.computeBoundingSphere();
+        mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = false; mesh.computeBoundingSphere(); mesh.userData.far = on => { mesh.count = on ? big : all; };
         this.list = null;
         return mesh;
     }
@@ -145,22 +149,24 @@ export function hookSeats() {
 css("coneypark", `
 body.cp-busy #stickZone, body.cp-busy #footPad, body.cp-busy #touch .pedals, body.cp-busy #padHint,
 body.cp-busy #touchExtra > button:not([id^="tx_cp"]) { display: none !important; }
-body.cp-busy.arcade-play #touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
+body.cp-busy.arcade-play #touchExtra#touchExtra#touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
 body.cp-busy #arcBoard .how:empty { display: none; }
 #cpHow { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 5px 16px; font: 700 15px var(--font); opacity: 0; transition: opacity .5s; max-width: calc(100vw - 32px); text-align: center; }
 #cpHow.on { opacity: 1; }
+@media (max-height: 480px) { #cpHow.touch { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); font-size: 14px; } body.arcade-play #cpHow.touch { top: calc(74px + env(safe-area-inset-top, 0px)); } }
 @media (max-width: 520px) { #cpHow { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); font-size: 13px; border-radius: 14px; } body.arcade-play #cpHow { top: auto; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
 `);
 let howEl = null, howT = 0, howKey = "", howOf = null;
 /** Said once for the device in her hands, gone after a few seconds: { touch, pad, keys } | "" */
 export function how(t) {
     howOf = t || null;
-    const s = !t ? "" : input.device === "touch" ? t.touch : input.device === "gamepad" ? t.pad : t.keys;
+    const s = !t ? "" : input.device === "touch" ? t.touch : input.device === "gamepad" ? t.pad.replace(/\{(\w+)\}/g, (_, a) => glyph(a)) : t.keys;          // (the pad's own names: {interact} ✕ / A, {back} ○ / B, {honk} L1 / LB, {camera} △ / Y)
     if (s === howKey) return;
     howKey = s;
     if (!howEl) { howEl = document.createElement("div"); howEl.id = "cpHow"; document.body.appendChild(howEl); }
-    if (s) howEl.textContent = s;
+    if (s) howEl.innerHTML = s;
+    howEl.classList.toggle("touch", input.device === "touch");
     howEl.classList.toggle("on", !!s); howT = s ? ctx.time : 0;
 }
 export const HER = { at: "", buttons: {} };
@@ -178,6 +184,7 @@ export function touchButton(id, emoji, label, action, at) {
 /** Calm screen (⚙️) or what she told the operator: no roll, no shake, an even horizon. */
 export const calm = () => !!save3d.settings.calm;
 export const say = (o, t, s = 2.6) => { if (o && ctx.foot && ctx.foot.say) ctx.foot.say(o, t, s); };
+export const coins = () => wallet.coins;
 /** A few coins (a sink, golden rule 5). → false: she's short. */
 export function pay(n) { if (n <= 0) return true; const ok = wallet.spend(n); if (ok) tone(988, 0.08, "square", 0.05); return ok; }
 /** Her head level before a seated frame: lulu/person.js adds its nods to the head bone, and the walk's clip never writes that
