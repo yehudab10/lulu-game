@@ -81,6 +81,7 @@ export class Stage {
         this.cue = 0; this.on = null;            // on(cue kind, cue): the sound (sound.js) — each is told once, never when we jump over it
     }
     dispose() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); for (const d of this.mine) if (d && d.dispose) d.dispose(); this.mine.length = 0; this.fx = null; }
+    beatAt(t) { return beatAt(this.S, t); }
     where(who, o = _v) { const a = this.A[who]; if (a) o.copy(a.p.obj.position); else if (this.P[who]) o.copy(this.P[who].w.position).setY(SY); else o.set(0, SY, 8); return o; }
     /** The stage at t; dt = real seconds since the last look (0 = we jumped). */
     set(t, dt) {

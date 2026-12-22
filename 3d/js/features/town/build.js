@@ -252,6 +252,7 @@ export function* buildTownSteps(def) {
     }
     // crosswalks, stop bars (a stop sign at every approach but the circle's and a priority road's)
     for (const n of PL.NODES) {
+        if (n.signal) continue;                                          // (a light: whoever runs it paints its zebras)
         for (const sid of [n.ns, n.ew]) {
             const st = PL.STREETS[sid], cs = otherAt(n, sid), na = nodeAlong(st, n);
             for (const dir of [-1, 1]) {

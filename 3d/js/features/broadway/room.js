@@ -18,6 +18,7 @@ import { Caption, seatMode, hintText, eyeOf } from "./watch.js";
 import { tonight, NOTE } from "./mishaps.js";
 import { pose, apply } from "./dance.js";
 import { beatAt } from "./stage.js";
+import { bluma, taken, WHO, seen as seenBy } from "./onstage.js";
 import { SHOWS, score, lenOf, loadSongs, POSTERS } from "./shows/index.js";
 
 kit("broadway_kit", -H.z0 * 2);          // (its door at z = z0)
@@ -48,6 +49,8 @@ function build(rt) {
     rt.person("office", "npcWoman", { x: H.W / 2 - 1.0, z: -16.3, ry: -Math.PI / 2 }, { name: L.office, collide: false, colors: { Top: "#6A1B9A", Bottom: "#3D6E92", Hair: "#C98F45" } });
     rt.person("fein", "npcMan", { x: 0, z: H.zw - 1.1, ry: Math.PI }, { name: L.usher, colors: { Top: "#8E1626", Bottom: "#1E1D28", Hair: "#E8E3DC" } });
     rt.person("candyman", "npcMan", { x: -H.W / 2 + 0.75, z: -18.0, ry: 0.9 }, { name: "Mr. Lekach (candy)", collide: false, colors: { Top: "#FAFAFA", Bottom: "#4E342E", Hair: "#5A3A22" } });
+    rt.person("bluma", "npcWoman", { x: 3.6, z: H.zw - 1.0, ry: Math.PI }, { name: WHO, colors: { Top: "#1B1B22", Bottom: "#2A2A33", Hair: "#B23A2E" } });
+    rt.hot({ id: "bluma", x: 3.6, z: H.zw - 2.0, r: 1.3, who: "bluma", label: "📋 Bluma, the stage manager", action: r => bluma(r) });
     rt.hot({ id: "office", x: H.W / 2 - 2.6, z: -16.3, r: 1.5, who: "office", label: "🎟️ The box office", action: r => office(r) });
     rt.hot({ id: "fein", x: 0, z: H.zw - 2.0, r: 1.4, who: "fein", label: "🔦 Mr. Fein, the usher", action: r => usher(r) });
     rt.hot({ id: "candy", x: -H.W / 2 + 2.2, z: -16, r: 1.5, label: "🍬 Very loud candy · 💰3", action: r => { if (!r.pay(3)) return r.say("Mr. Lekach (candy)", "Three coins. For this noise? It's a bargain.", { emoji: "🍬" }); S.candy = Math.min(12, (S.candy || 0) + 4); saveSoon(); SFX.crinkle(); return r.say("Mr. Lekach (candy)", "Four in a bag. Unwrap them slowly. It doesn't help, but you'll feel polite.", { emoji: "🍬", person: r.byId.candyman }); } });
@@ -118,17 +121,17 @@ function calling(B, o) { const c = B.st && B.st.S.call; if (!c || B.up || !o.on 
 const _on = new THREE.Vector3();
 /** She's in the line: the same steps as everybody, half a second behind and enjoying it. */
 function onStage(rt, dt, o) {
-    const B = rt.data.bw, st = B.st, c = st.S.call, p = rt.lulu; if (o.t > c.t1 || !o.on) { if (!B.up.out) { B.up.out = true; const n = B.up.hits; dissolve(() => { if (B.up) B.up.on = false; }); S.stage = (S.stage || 0) + 1; saveSoon(); emit("broadway:onstage", { show: st.S.id, hits: n, first: S.stage === 1 }); emit("stat", { id: "onStage", n: 1 }); setTimeout(() => { if (B.seated && !rt.disposed) B.cap.say("Row D", n > 7 ? "You were WONDERFUL. You kicked my nephew, but you were wonderful." : "You were up there! You looked very… surprised.", 3, "#FFC58A"); }, 900); } return; }
+    const B = rt.data.bw, st = B.st, c = st.S.call, p = rt.lulu; if (o.t > c.t1 || !o.on) { if (!B.up.out) { B.up.out = true; const n = B.up.hits; dissolve(() => { if (B.up) B.up.on = false; }); S.stage = (S.stage || 0) + 1; saveSoon(); seenBy(1.5, 20); emit("broadway:onstage", { show: st.S.id, hits: n, first: S.stage === 1 }); emit("stat", { id: "onStage", n: 1 }); setTimeout(() => { if (B.seated && !rt.disposed) B.cap.say("Row D", n > 7 ? "You were WONDERFUL. You kicked my nephew, but you were wonderful." : "You were up there! You looked very… surprised.", 3, "#FFC58A"); }, 900); } return; }
     let m = null; for (const q of c.move) if (o.t >= q[0]) m = q; _on.set(c.x, H.stage, c.z); p.obj.position.copy(_on); p.obj.rotation.y = Math.PI; rt.luluPose = {}; if (!m) return; const b0 = beatAt(st.S, m[0] + 0.02), b = Math.max(0, (st.beat || 0) - Math.round(b0 || 0) - 0.35), G = pose(m[1], b * (m[2] || 1), 3, 7, false); B.post = G; p.obj.position.x += -G.dx; p.obj.position.y += G.hop; p.obj.rotation.y += G.yaw; apply(p, G, 1);
 }
 const _eye = new THREE.Vector3(), _st = { fill: 0, t: 0, eye: _eye };
 function tick(rt, dt) {
     const B = rt.data.bw; if (!B) return; let o = state(); if (!o) return;
-    if (B.id !== o.P.n + "|" + o.P.show && !B.seated) { stageFor(rt); o = state(); }
+    if (B.id !== o.P.n + "|" + o.P.show && !B.seated && !(B.role && !force.t)) { stageFor(rt); o = state(); }
     if (B.slide && B.slide(dt)) B.slide = null; else if (B.up && B.up.on) onStage(rt, dt, o); else if (B.seated && !B.slide && B.seat) { const p = rt.lulu.obj.position; p.x = B.seat.x; p.z = B.seat.z; }
     const st = B.st, inHouse = rt.lulu.obj.position.z > H.zw - 0.3, near = rt.lulu.obj.position.z > H.zw - 5.5; B.D.house.visible = B.D.stage.visible = near || rt.set.camera.position.z > H.zw; if (st) st.g.visible = B.D.house.visible; B.D.lobby.visible = !B.seated;
     // the stage at this second (the engine's own clock never enters it)
-    if (st) { const T = Math.max(-30, Math.min(o.t, st.S.len)); if (o.t > -40 && (inHouse || near)) st.set(o.t > st.S.len ? st.S.len : T, dt); else if (B.idleT !== o.P.n) { B.idleT = o.P.n; st.set(-30, 0); } if (B.laughT > 0) { B.laughT -= dt; st.mood.laugh = Math.max(st.mood.laugh, 0.9); }
+    if (st) { const T = Math.max(-30, Math.min(o.t, st.S.len)); if (o.t > -40 && (inHouse || near)) st.set(o.t > st.S.len ? st.S.len : T, dt); else if (B.idleT !== o.P.n) { B.idleT = o.P.n; st.set(-30, 0); } if (B.laughT > 0) { B.laughT -= dt; st.mood.laugh = Math.max(st.mood.laugh, 0.9); } if (B.role) B.role.tick(dt); else if (o.on) taken(o, st);
         if (o.on || (o.t > -14 && o.t < o.len + 1)) { B.pit.tick(o.t); B.live = true; } else if (B.live) { B.live = false; B.pit.stop(); st.on = (k, q) => B.pit.cue(k, q); A.setMusic("../story-relax.mp3"); A.duckMusic(0.2); } if (!B.live && o.t < -14 && !B.hum) { B.hum = true; } if (B.live) { B.hum = false; A.duckMusic(inHouse ? 0.85 : 0.25); if (A.setMusicMuffle) A.setMusicMuffle(inHouse ? 0 : 0.7); } }
     if (!inHouse) B.D.lights({ lobby: true, house: 1, wash: 0, washC: "#fff", tint: 0.75, tintC: "#FFC27A", spot: null, spotK: 0 });
     // the doors: open till the curtain; then between the scenes; or when she slips in
