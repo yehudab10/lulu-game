@@ -48,7 +48,7 @@ module.exports = {
       await U(`ctx.animals.debug.LS.G && ctx.animals.debug.LS.G.mem[0].up`, "up the ramp she goes", 30000); await t.frames(40); await t.shot("cow-done"); t.check("the lane is open again", await g(`!${LS}.G.block.active()`));
     });
     await step("brake", async () => {
-      await road(); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ${LS}.force = { key: "hw:t2", kind: "cow", seed: 4 }, true)`); await at(5060, 1.75); await U(`!!ctx.animals.debug.LS.G`, "a cow ahead"); const L = await g(`({ s: ${LS}.G.s, lane: ${LS}.G.lane })`), out = [];
+      await road(); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ${LS}.force = { key: "hw:t2", kind: "cow", seed: 4 }, true)`); await at(5060, 1.75); await g(`(${LS}.G && ${LS}.G.key !== "hw:t2" && ctx.animals.debug.drop(), true)`); await U(`!!ctx.animals.debug.LS.G && ctx.animals.debug.LS.G.key === "hw:t2"`, "a cow ahead");      // (not the one the cow part just put in the wagon) const L = await g(`({ s: ${LS}.G.s, lane: ${LS}.G.lane })`), out = [];
       for (const [v, off] of [[25, 0], [42, 0.9], [55, -1.2], [72, 0], [80, 0.4]]) {
         await at(L.s - 145, L.lane + off); await g(`(() => { const c = ctx.car, h = c.h; c.vx = Math.sin(h) * ${v}; c.vz = Math.cos(h) * ${v}; ctx.G.boost = 1; ctx.G.invT = 0; ${X}.HZ.near = 1e9; return true; })()`);
         await g(`(ctx.animals.debug.eachTick = () => { const c = ctx.car, m = ${LS}.G && ${LS}.G.mem[0]; if (!m) return; const dx = m.x - c.pos.x, dz = m.z - c.pos.z, d = Math.hypot(dx, dz), v = Math.hypot(c.vx, c.vz); if (d < 6 || v < 1) return; c.h = Math.atan2(dx, dz); c.vx = dx / d * v; c.vz = dz / d * v; }, true)`);      // (the road bends: she steers right AT her)

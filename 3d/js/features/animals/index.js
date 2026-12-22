@@ -23,7 +23,7 @@ import { M, think, herSay, bleat, climbErrand, eatErrand, carNear } from "./mind
 import { current } from "../interiors/engine.js";
 import { doorsTick, staysOut, D } from "./doors.js";
 import { strayTick, slot, ST } from "./stray.js";
-import { looseTick, layFor, outNow, isOut, wire, news, dayNo, LS } from "./loose.js";
+import { looseTick, layFor, outNow, isOut, wire, news, dayNo, drop, LS } from "./loose.js";
 import { HZ } from "./hazards.js";
 import { CHAT_EXTRA } from "../react/index.js";
 
@@ -159,5 +159,5 @@ on("mp:event", e => { if (!e || e.k !== "goat" || !e.d || !isOn() || e.late) ret
 
 ctx.animals = {
     get on() { return isOn(); }, along, take, home, gone, malka, staysOut, slot, layFor, outNow, wire,
-    debug: { LS, HZ, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
+    debug: { LS, HZ, drop, S, SWITCH, M, D, ST, RT, PAPER, W, force: {}, isRest, FARM, room: () => current(), climb: (o = {}) => { const c = W.comp, K = c && carNear(c.x, c.z, o.r || 12); if (K) W.errand = climbErrand(K, o); return K && { hood: K.hood, roof: K.roof, hers: !!K.hers }; }, eatErrand, floater },
 };

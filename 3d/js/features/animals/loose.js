@@ -81,7 +81,7 @@ function tufts(list) {
     if (!TG) { const v = []; for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.05 + (i % 5) * 0.045, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.4 + (i % 4) * 0.1, w = 0.035; v.push(x - w, 0, z, x + w, 0, z, x * 2.1, h, z * 2.1, x, 0, z + w, x, 0, z - w, x * 2.1, h, z * 2.1); } TG = new THREE.BufferGeometry(); TG.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); TG.computeVertexNormals(); TM = new THREE.MeshLambertMaterial({ color: 0x7CC142, emissive: 0x3E7A1E, emissiveIntensity: 0.5, side: THREE.DoubleSide }); }
     const g = new THREE.Group(); g.name = "CowGrass"; for (const t of list) { const m = new THREE.Mesh(TG, TM); m.position.set(t.x, 0, t.z); m.scale.setScalar(1.5); g.add(m); } ctx.scene.add(g); return g;
 }
-function drop() {
+export function drop() {
     const G = LS.G; if (!G) return; LS.G = null; LS.wire = null; setGrass(false);
     for (const m of G.mem) m.a.dispose(); G.wagon.dispose(); if (G.block) blockers.delete(G.block); if (G.tufts) G.tufts.removeFromParent();
     if (G.man) G.man.obj.removeFromParent(); note("gone", { key: G.key });
