@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "the-dent", date: "2026-12-22", kind: "small", emoji: "🎬", title: "The Dent is open",
         text: "Midwood's old movie house has three pictures, fresh popcorn and a very tall man in front of you. If the film breaks, run up and help." },
+    { id: "pet-show", date: "2026-12-22", kind: "small", emoji: "🏆", title: "The Grand Pet Show",
+        text: "In the back of the pet store: three silly rounds, three judges, one rosette. Kugel is not a bribe. Kugel is a snack for a judge." },
+    { id: "city-animals", date: "2026-12-22", kind: "small", emoji: "🦝", title: "Nudelman knows your garbage",
+        text: "Midwood has a raccoon with opinions, a pigeon who walks to work, a cat who'll think about it, and a dog who waits for the Q." },
+    { id: "forty-feet-wide", date: "2026-12-22", kind: "small", emoji: "🎥", title: "Your face, forty feet wide",
+        text: "There's a yellow star on the ground in Times Square-ish. Stand on it and look up. Bring a friend. Hi, Ima!" },
     { id: "costume-corner", date: "2026-12-22", kind: "small", emoji: "🥯", title: "A bagel wants a picture",
         text: "Four people in rented costumes work Times Square-ish. The picture is free. Then it isn't. Or rent the bagel and take their corner." },
     { id: "dont-block-the-box", date: "2026-12-22", kind: "small", emoji: "🚕", title: "Try driving through it",

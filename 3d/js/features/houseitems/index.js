@@ -672,6 +672,8 @@ ctx.houseitems = {
     lendWorn(id) { R.lentOn = id && LENT_ON.has(id) ? id : null; },
     get bag() { return S.bag.map(x => Object.assign({}, x, { name: ITEMS[x.id].name, emoji: ITEMS[x.id].emoji })); },
     get hand() { const it = cur(); return it ? it.id : null; },
+    /** Somebody takes it from her with her blessing (a swap: features/animals' raccoon) → true when she had one. */
+    take(id) { const i = S.bag.findIndex(b => b.id === id); if (i < 0) return false; gone(i); saveSoon(); return true; },
     /** What other players should see on her (on foot): the thing drawn in her hand · the thing worn on her head (ids or null). */
     get shown() { return R.lent ? R.lent : R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.lentOn ? R.lentOn : R.worn ? R.worn.id : null; },

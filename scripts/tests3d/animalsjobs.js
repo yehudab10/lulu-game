@@ -65,7 +65,7 @@ module.exports = {
     await step("mouse", async () => {
       await walk(); await pet("cat"); await g(`(${X}.JB.force.mouse = true, true)`); const c0 = await coins();
       await inRoom("shopsPizza", async () => {
-        if (!await U(`!!ctx.animals.debug.JB.mouse`, "a mouse", 40000)) return; const a = await g(`({ x: ${X}.JB.mouse.x, z: ${X}.JB.mouse.z })`); let min = 9;
+        if (!await U(`!!ctx.animals.debug.JB.mouse`, "a mouse", 40000)) return; if (process.argv.includes("--shots")) for (let i = 0; i < 9; i++) { await t.shot(`mouse-${i}`); await t.frames(18); } const a = await g(`({ x: ${X}.JB.mouse.x, z: ${X}.JB.mouse.z })`); let min = 9;
         for (let i = 0; i < 12; i++) { await t.frames(8); const d = await g(`(() => { const m = ${X}.JB.mouse, c = ${X}.W.comp; return m ? Math.hypot(m.x - c.x, m.z - c.z) : 9; })()`); min = Math.min(min, d); }
         await U(`!ctx.animals.debug.JB.mouse`, "it's out of the door", 20000); t.check("the cat never touched it", min > 0.35, `${min.toFixed(2)} m`); void a;
       });
