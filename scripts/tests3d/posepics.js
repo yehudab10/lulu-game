@@ -159,6 +159,18 @@ module.exports = {
       console.log("   · food " + JSON.stringify(c));
       if (c.x != null) await strip("food-catch", 12, 3, `${c.x}, ${c.z}, ${c.h}, 4.2, 1.6, 1.1, -0.7`, `true`, 240, 260);
     }
+    if (want("cars")) {          // (dark paint at noon: black, navy, wine red + a silver one, kerb cars of the near build)
+      await t.L(`import("./js/features/town/carshape.js").then(m => { window.__pp.cs = m; return true; })`);
+      const c = await g(`(() => { const W = window.__pp, p = W.path, h = W.b.rot; const o = ["#17181a", "#1b2a49", "#5a1420", "#b9bec4"].map((col, i) => { const m = W.cs.nearCarObject(E0(i), col); m.position.set(p.x + Math.sin(h + 1.57) * (i * 5.6 - 8.4), 0, p.z + Math.cos(h + 1.57) * (i * 5.6 - 8.4)); m.rotation.y = h + 1.57; ctx.scene.add(m); return m; }); W.cars = o; return { x: p.x, z: p.z, h }; function E0(i) { const l = W.cs.SHAPES; return Array.isArray(l) ? (l[i].id || l[i].key || i) : Object.keys(l || { sedan: 1 })[i]; } })()`);
+      for (const tm of ["noon", "night"]) { await g(`(ctx.atmos.debug.time("${tm}"), true)`); await t.frames(20); await strip("cars-" + tm, 1, 1, `${c.x}, ${c.z}, ${c.h - 1.57}, 13, 2.4, 0.7, 0.18`, `true`, 1100, 420); }
+      await g(`(ctx.atmos.debug.time("noon"), window.__pp.cars.forEach(m => m.removeFromParent()), true)`);
+    }
+    if (want("helper")) {          // (the route's helper on his evening round; POSE_QUERY=",route,market")
+      const c = await g(`(() => { const A = ctx.route, D = A.debug, id = Object.keys(D.W.spots)[0]; A.S.machines.length = 0; for (let i = 0; i < 2; i++) A.S.machines.push({ id: "m" + i, kind: i ? "dented" : "fresh", spot: "midwood:" + id, stock: 30, hold: 60, box: 0, at: D.now(), price: 2, owed: 0, stale: 0 }); A.S.helper = { name: "Berel", hired: D.now(), at: D.now(), checked: D.now(), honest: 0.8, till: 50 }; D.ENV.force.hour = 19.5; D.ENV.force.holy = false; D.build(); const q = D.slotPos(D.W.spots[id], 0); window.__pp.put(q.fx + Math.sin(q.rot) * 4, q.fz + Math.cos(q.rot) * 4, q.rot + Math.PI); return { x: q.fx, z: q.fz, h: q.rot }; })()`);
+      await t.until(`!!__lulu3d.ctx.route.debug.W.he`, "the helper at a machine", 20000); await t.frames(20);
+      await strip("helper-round", 8, 14, `${c.x}, ${c.z}, ${c.h - 1.57}, 5.2, 1.7, 0.95, 0.35`, `true`, 260, 280);
+      await g(`(ctx.route.debug.ENV.force.hour = 12, true)`); await t.frames(40); t.check("at noon he isn't there", await g(`!ctx.route.debug.W.he && !ctx.scene.getObjectByName("HelperCase")`));
+    }
     if (want("walk")) {          // (walking the dog down the pavement, then stopping)
       await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt("dog", { look: "goofy", free: true }), true)`);
       const a = await g(`(() => { const W = window.__pp, a = W.path, h = W.b.rot + 1.57; W.put(a.x, a.z, h); return { x: a.x, z: a.z, h }; })()`);

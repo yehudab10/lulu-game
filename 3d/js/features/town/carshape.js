@@ -467,7 +467,13 @@ if ( kMetal ) {
     vec3 Rw = inverseTransformDirection( reflect( -Vv, normal ), viewMatrix );
     float fr = pow( 1.0 - saturate( dot( normal, Vv ) ), 4.0 );
     vec3 sky = Rw.y > 0.0 ? mix( uSkyLo, uSkyHi, smoothstep( 0.0, 0.75, Rw.y ) ) : mix( uSkyLo, uGround, smoothstep( 0.0, 0.3, -Rw.y ) );
-    if ( kPaint ) outgoingLight += sky * ( 0.035 + 0.42 * fr ) * ( 0.55 + 0.45 * max( Rw.y, 0.0 ) );
+    if ( kPaint ) {
+        outgoingLight += sky * ( 0.035 + 0.42 * fr ) * ( 0.55 + 0.45 * max( Rw.y, 0.0 ) );
+        // (ci/glowup5: black, navy, wine red have next to no colour for the noon sun to shape — a flat cut-out. What shapes a dark
+        //  car is what it mirrors: more sky on it, and a soft line of light along its shoulder. By the sky's own light: nothing at night)
+        float dark = 1.0 - smoothstep( 0.03, 0.2, dot( vCar, vec3( 0.3, 0.6, 0.1 ) ) ), sh = ( vLoc.y - vSeam.w + 0.09 ) / 0.075;
+        if ( dark > 0.0 ) outgoingLight += sky * dark * ( 0.05 * smoothstep( -0.25, 0.6, Rw.y ) + 0.13 * exp( -sh * sh ) * step( 0.55, abs( vON.x ) ) );
+    }
     else if ( kGlass ) {
         // (the sky in the glass, a little stronger toward the top of each window — the roof line lit, the belt dark)
         float gy = smoothstep( vSeam.w + 0.04, vSeam.w + 0.5, vLoc.y );

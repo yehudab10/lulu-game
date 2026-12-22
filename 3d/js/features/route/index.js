@@ -16,6 +16,7 @@
 //  ctx.route = { on, S, settleAll(), thieves: { targets(), rob(id) }, cart, debug }. cart.js = 🌭 the food cart (slice 3). Events route:buy / place / collect / refill /
 //  jam / raise / rob. Stats routeMachines, routeCollects, routeCoins.
 // ────────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
 import { ctx, on, hook, emit, css } from "../../core/ctx.js";
 import { store, saveSoon, wallet, shared } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
@@ -183,7 +184,44 @@ function build() {
         ctx.scene.add(p.obj);
     }).catch(() => {});
 }
+// 🧑‍🔧 HE'S REALLY THERE (ci/glowup5): the helper was a line in the books. On his rounds (HELPER.hour + `round` game hours; not on
+// Shabbos / Yom Tov) he stands at the machine of hers nearest to her, a case of cans by his feet: opens it, fills it, pats it,
+// looks up when she comes by. Only a picture: what he collects and skims is rules.js, worked out as before.
+const HE_SEEN = { round: 3, near: 45, far: 65, acts: ["open", "take", "reach", "pat", "reach", "wipe"] };
+let caseGeo = null, caseMat = null;
+function heDrop() { const h = W.he; if (!h) return; W.he = null; h.p.obj.removeFromParent(); h.box.removeFromParent(); }
+function heWork(dt) {
+    if ((W.heT = (W.heT || 0) - dt) <= 0) {
+        W.heT = 0.5;
+        const H = S.helper, me = herPos(), t = now(), h = ENV.hourAt(t);
+        const on = !!H && !H.quit && !!me && !!W.set && h >= HELPER.hour && h < HELPER.hour + HE_SEEN.round && !ENV.holyAt(t);
+        if (!on) heDrop();
+        else {
+            const d = q => Math.hypot(me.x - q.x, me.z - q.z);
+            if (W.he && (W.he.name !== H.name || d(W.he.q) > HE_SEEN.far || !S.machines.includes(W.he.m) || !W.he.m.spot)) heDrop();
+            if (!W.he && models.npcMan) {
+                let best = null, bd = HE_SEEN.near;
+                for (const m of S.machines) { const q = m.spot && machineAt(m), k = q ? d(q) : 1e9; if (k < bd) { bd = k; best = { m, q }; } }
+                if (best) {
+                    const q = best.q, ux = Math.cos(q.rot), uz = -Math.sin(q.rot), p = spawnPerson("npcMan", { colors: { Shirt: "#2E7D32", Pants: "#4E5B66" } });
+                    // (a step to the side of the glass: her own spot in front of it stays free)
+                    p.obj.position.set(q.fx + ux * 0.62, 0, q.fz + uz * 0.62); p.obj.rotation.y = Math.atan2(q.x - p.obj.position.x, q.z - p.obj.position.z);
+                    if (!caseGeo) { caseGeo = new THREE.BoxGeometry(0.42, 0.24, 0.3).translate(0, 0.12, 0); caseMat = new THREE.MeshLambertMaterial({ color: 0xB98A56 }); }
+                    const box = new THREE.Mesh(caseGeo, caseMat); box.name = "HelperCase"; box.position.set(q.fx + ux * 1.15, 0, q.fz + uz * 1.15); box.rotation.y = q.rot + 0.3;
+                    ctx.scene.add(p.obj, box);
+                    W.he = { p, box, q, m: best.m, name: H.name, n: 0, t: 0.8, home: p.obj.rotation.y };
+                }
+            }
+        }
+    }
+    const e = W.he; if (!e) return;
+    const me = herPos(), o = e.p.obj, close = me && Math.hypot(me.x - o.position.x, me.z - o.position.z) < 5;
+    if (close) e.p.glance(me.x, me.z, 1.2);
+    if ((e.t -= dt) <= 0) { e.p.act(HE_SEEN.acts[e.n++ % HE_SEEN.acts.length]); e.t = 1.5 + (e.n % 3) * 0.5; }
+    e.p.update(dt || 0.016);
+}
 function drop() {
+    heDrop();
     if (W.set) { W.set.dispose(); W.set = null; }
     if (W.mottel) { if (W.mottel.obj.parent) W.mottel.obj.parent.remove(W.mottel.obj); W.mottel = null; }
     W.town = ""; W.spots = {};
@@ -192,6 +230,7 @@ on("town:enter", () => { try { build(); } catch (e) { console.warn("[route] buil
 on("town:leave", drop);
 on("run:start", drop);
 hook("prerender", dt => {
+    if (S.helper || W.he) { try { heWork(dt || 0); } catch (e) { console.warn("[route] helper", e); heDrop(); } }
     if (!W.mottel) return;
     try {
         const p = herPos(), M = W.mottel;
