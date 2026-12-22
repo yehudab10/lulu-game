@@ -11,6 +11,12 @@ export const PRICE = { ticket: 5, matinee: 3, corn: 3, candy: 2, tip: 10, bill: 
 /** 🌟 The way up (star.js): gain = the fame of a perfect one from nothing, cap = the most it can bring (career.js › seen: less and less, never less than before). Known = so
  *  famous already that he skips the walking. Lower than the stage's own ladder: one evening here is a few minutes. */
 export const STAR = { known: 35, rungs: [{ gain: 3, cap: 12 }, { gain: 4, cap: 22 }, { gain: 6, cap: 34 }] };
+/** 💼 A shift behind the counter (job.js): `want` = coins for a perfect one, about a minute with the talking; through the payroll everybody's work goes through
+ *  (careers › payCareer: a full day's work, then thinner and thinner), and Zelig has less for her to do after `full` of them a day (earn › thin: × 0.8 each, never nothing).
+ *  Test `cinemajob`: a perfect hour of it < an honest hour (951), one more is always more. A man who wants in without a ticket: `side` coins, and Zelig counts (risk, + more each time). */
+export const JOB = { want: 24, least: 0.35, full: 6, people: 10, patience: [7, 3.8], secs: 60, side: 8, risk: 0.15, riskUp: 0.14, forget: 86400000 * 2 };
+/** 🔠 Her money and the marquee (job.js): the missing letter + a plaque; putting it back in later costs only the ladder. */
+export const LETTER = { price: 1800, again: 90 };
 /** A showing: every SLOT seconds of the world's clock. doors → trailers → the picture → everybody out. */
 export const SLOT = 360, DOORS = 48, FIX = 26;
 export const ORDER = ["heshy", "hungry", "meir"];

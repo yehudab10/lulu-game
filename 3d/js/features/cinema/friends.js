@@ -27,7 +27,7 @@ export const lap = m => { m.position.set(0.02, 0.86, 0.34); m.scale.setScalar(1.
 /** The room's own word about another player (interiors › def.mate): after her usual pose. */
 export function mate(rt, person, bits, dt, who) {
     const B = rt.data.dent; if (!B) return; let m = M.get(person); if (!m) { for (const p of M.keys()) if (!p.obj.parent) M.delete(p); M.set(person, m = { bits: 0, code: "", at: 9, cup: null }); }
-    if (!(bits & 1) && (bits & AWAY) === AWAY) { person.obj.position.y = -60; m.away = true; return; } if (m.away) { m.away = false; person.obj.position.y = floorAt(0, person.obj.position.z); } m.who = who; const code = ACT[bits & WORK ? 0 : (bits >> 6) & 7]; if (code !== m.code) { m.code = code; m.at = 0; m.fresh = true; const p = POSE[code]; if (p) person.act(p[0], p[1]); } m.bits = bits; m.role = (bits >> 11) & 3; m.work = !!(bits & WORK);
+    if (!(bits & 1) && (bits & AWAY) === AWAY) { person.obj.position.y = -60; m.away = true; m.work = false; return; } if (m.away) { m.away = false; person.obj.position.y = floorAt(0, person.obj.position.z); } m.who = who; const code = ACT[bits & WORK ? 0 : (bits >> 6) & 7]; if (code !== m.code) { m.code = code; m.at = 0; m.fresh = true; const p = POSE[code]; if (p) person.act(p[0], p[1]); } m.bits = bits; m.role = (bits >> 11) & 3; m.work = !!(bits & WORK);
     if (!!(bits & CUP) !== !!m.cup) { if (m.cup) { m.cup.removeFromParent(); m.cup = null; } else person.obj.add(m.cup = lap(tub((...x) => rt.own(...x)))); } if (m.cup) m.cup.visible = !(bits & OFFER) || !B.seated || !beside(B, person);
     if (code === "clap") person.over = { clap: true, sit: !!(bits & 1) || undefined };
 }
