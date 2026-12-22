@@ -10,7 +10,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { addTouchButton, input } from "../../input.js";
 import { footCrime } from "../crime/common.js";
 import { STUFF, THINGS, FOOD, ID, SWITCH, TUNE, WEAPONS, NATURES, ONLOOKERS, COURT, weaponOf } from "./data.js";
-import { tell, MODES, impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
+import { animals, tell, MODES, impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
 import { addGuest, guest, guests } from "./guests.js";
 import { R, bonk, tickHands, guardPose, owns, lit, dukes, lower, aim, inHand, emptyHands, walking, takes, pepper } from "./hands.js";
 import { never, offers, natureOf, quietPlaces, placeSays, childNear, FORCE, peds } from "./people.js";
@@ -131,5 +131,5 @@ ctx.ruckus = {
     never, get fighting() { return fighting(); },
     /** a fresh copy of a thing (the keeper's broom) */
     prop: id => makeProp(id),
-    debug: { goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
+    debug: { animals, goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
 };

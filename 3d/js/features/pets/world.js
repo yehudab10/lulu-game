@@ -15,17 +15,18 @@ import { TUNE, ITEMS, WORLD, LINES, VOICE, FIRSTS, SPECIES, BALL_R } from "./dat
 import { Companion, STATE } from "./companion.js";
 import { makeBall } from "./props.js";
 import { useAt } from "../useit/index.js";
-import { live, S, wearDefs } from "./index.js";
+import { live, S, wearDefs, along } from "./index.js";
 import * as R from "./rules.js";
 
 export const W = {
     comp: null, petId: "", wearKey: "", where: "", ball: null, fetch: null, near: false, menu: false,
     t: 0, kidT: 30, crossT: 80, greetT: 10, parrotT: 40, greet: 0, log: [], seat: "", room: null, hold: null, trickT: -99, lastTrick: "",
+    errand: null, mind: null, street: null, guestMenu: null,      // (features/animals: what a guest is up to — { step(dt, her, c, clamp) → still at it } · its brain · the street's answer · its ✋)
 };
 const note = (ev, o = {}) => { W.log.push(Object.assign({ ev, t: +W.t.toFixed(1) }, o)); if (W.log.length > 50) W.log.shift(); };
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
-const activeRaw = () => (live() ? S.list.find(p => p.id === S.active) || null : null);
+const activeRaw = along;
 const nameOf = p => R.petName(p);
 const moodOf = p => (p.mood < TUNE.sulk ? -0.8 : p.mood >= TUNE.happy ? 0.7 : 0.1);
 const driving = () => { const st = ctx.states[ctx.state]; return !!(st && st.driving) && !(ctx.foot && ctx.foot.active); };
@@ -49,8 +50,10 @@ function ensure() {
     note("body", { sp: p.sp });
     return p;
 }
+/** Whatever a guest was up to, it stops (a door, the car, she's gone): down off the car, nothing in its mouth. */
+export function endErrand() { const e = W.errand; W.errand = null; if (e && e.stop) e.stop(W.comp); if (W.comp) { W.comp.y = 0; W.comp.up = null; } }
 export function drop() {
-    if (W.ball) { W.ball.dispose(); W.ball = null; } W.fetch = null;
+    if (W.ball) { W.ball.dispose(); W.ball = null; } W.fetch = null; endErrand();
     if (W.comp) { W.comp.dispose(); W.comp = null; }
     W.petId = ""; W.where = ""; W.near = false;
 }
@@ -65,6 +68,7 @@ const SEAT = { front: [-0.52, 0.6, -0.3], back: [-0.5, 0.62, -1.1] };      // (h
 function inCar(dt, p) {
     const car = ctx.car, c = W.comp;
     if (!car || !car.tilt) return hide();
+    if (W.errand) endErrand();
     c.walkOn(null, false, 0);
     park(car.tilt, "car");
     const taken = !!(car.attached && car.attached.passenger), s = taken ? SEAT.back : SEAT.front;
@@ -75,7 +79,7 @@ function inCar(dt, p) {
     g.scale.setScalar(c.animal.scale * k);
     if (c.animal.blob) c.animal.blob.visible = false;
     const sp = Math.abs(car.vF || 0);
-    c.animal.set(c.animal.clips.ride ? "ride" : "idle");
+    if (!(c.chewT > 0)) c.animal.set(c.animal.clips.ride ? "ride" : "idle");
     c.animal.flap(Math.max(0, Math.min(1, (sp - 3) / 14)));
     c.animal.mood(Math.max(c.mood, sp > 3 ? 1 : 0.3));      // (the wind: mouth open, tongue out)
     c.animal.wag(sp > 2 ? 0.5 : 0.2);
@@ -108,7 +112,9 @@ function onFoot(dt, p) {
     }
     if (g.parent !== ctx.scene) { g.rotation.set(0, 0, 0); }
     park(ctx.scene, "foot");
+    if (W.mind && !W.fetch && !W.errand && !c.busy) W.mind(dt, her, c, p, null);
     if (W.fetch) fetchStep(dt, her, p);
+    else if (W.errand) { if (!W.errand.step(dt, her, c, null)) W.errand = null; c.finish(dt); }
     else c.follow(her, dt, W.hold ? { wait: W.hold } : {});
     { const L = ctx.foot.obj && ctx.foot.obj.userData.person; c.walkOn(L, !W.fetch && !W.hold && !c.busy && ctx.foot.phase === "walk", dt); }
     W.near = Math.hypot(c.x - her.x, c.z - her.z) < 2.4;
@@ -193,6 +199,7 @@ function fetchStep(dt, her, p) {
 async function menu() {
     const p = activeRaw(), c = W.comp;
     if (!p || !c || W.menu || W.fetch) return;
+    if (p.guest && W.guestMenu) { W.menu = true; try { await W.guestMenu(p, c); } finally { W.menu = false; } return; }
     const opts = [{ k: "pet", label: "🤚 Pet" }];
     if (!c.shoulder && S.own.some(id => ITEMS[id].kind === "toy" && ITEMS[id].for.includes(p.sp)) && SPECIES[p.sp].comes === "heel" && p.sp === "dog") opts.push({ k: "ball", label: "🎾 Throw the ball" });
     const tr = ctx.pets.tricks(p.id), knows = tr.filter(t => t.knows), learning = tr.find(t => t.learning);
@@ -230,6 +237,7 @@ function notices(dt, p) {
     }
     if (!CROWD.on || !CROWD.peds) return;
     const near = (r, f) => { let best = null, bd = r; for (const q of CROWD.peds) { if (!q.out || q.quiet || q.kind === "bike" || !f(q)) continue; const d = Math.hypot(q.x - c.x, q.z - c.z); if (d < bd) { bd = d; best = q; } } return best; };
+    if (p.guest) { if (W.street) W.street(dt, c, p); return; }
     if (W.kidT <= 0) {
         const kid = near(WORLD.kidR, q => q.look === "kid");
         if (kid) {
@@ -255,7 +263,7 @@ function notices(dt, p) {
 
 // ── every frame ──
 hook("tick", dt => {
-    if (!live() || !S.active) { if (W.comp) drop(); return; }
+    if (!activeRaw()) { if (W.comp) drop(); return; }
     if (ctx.paused) return;
     W.t += dt;
     const p = ensure();
@@ -268,7 +276,7 @@ hook("tick", dt => {
 });
 on("pets:active", () => { const p = activeRaw(); if (!p) drop(); });
 on("pets:mood", e => { if (W.comp && e && e.pet && e.pet.id === W.petId) { const p = activeRaw(); if (p) W.comp.setMood(moodOf(p)); } });
-on("run:start", () => { W.fetch = null; W.hold = null; if (W.ball) W.ball.group.removeFromParent(); if (W.comp) W.comp.placed = false; });
+on("run:start", () => { W.fetch = null; endErrand(); W.hold = null; if (W.ball) W.ball.group.removeFromParent(); if (W.comp) W.comp.placed = false; });
 on("title", () => drop());
 
-export const worldApi = { W, menu, doPet, doTrick, doFeed, throwBall, herNow, STATE, moodOf, activeRaw, heart, voice, note, hide, park };
+export const worldApi = { W, endErrand, menu, doPet, doTrick, doFeed, throwBall, herNow, STATE, moodOf, activeRaw, heart, voice, note, hide, park };

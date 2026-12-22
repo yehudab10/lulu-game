@@ -93,6 +93,7 @@ export const LINES = {
     },
     SPRITZ: { thief: ["*PSSSHT* — right in the face. \"MY EYES! …it's just seltzer. MY EYES anyway!\""], cop: ["*PSSSHT* — \"That's ASSAULT WITH A BEVERAGE!\""], none: ["*PSSSHT* — refreshing."] },
     THWUMP: { thief: ["*THWUMP* — feathers everywhere. He's too confused to run."], cop: ["*THWUMP* — \"…a PILLOW?!\" (he's more hurt than hurt)"], none: ["*THWUMP* — the air is now feathers."] },
+    SLAP: { thief: ["*SHLAPP* — right across the hat. He'll smell it till Thursday. It's rubber. He doesn't know that."], cop: ["*SHLAPP* — \"…did you just hit me with a FISH?\""], none: ["*SHLAPP*… nobody. It wobbles for a while."] },
     BLOW: { thief: ["*VRRRRM* — he's blown right off his feet!"], cop: ["*VRRRRM* — his hat's halfway down the block."], none: ["*VRRRRM* — every leaf on the street, relocated."] },
     SPLOOSH: { thief: ["*SPLOOSH* — soaked. He forgets what he was stealing."], cop: ["*SPLOOSH* — \"…I'm putting that in the REPORT.\""], none: ["*SPLOOSH* — the sidewalk is clean now."] },
     EAT: { any: ["*eats the {item}* …someone's Bubbe made this with LOVE. ❤️ +1", "*the whole {item}, gone* …worth it. ❤️ +1"],

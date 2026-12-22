@@ -18,13 +18,17 @@
 export const NOTES = [
     // ── 2026-12-22 ──
     { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",
-        text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. The melons break too. So do the windows. Somebody will want money." },
+        text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. Melons and windows break too. Somebody will want money." },
     { id: "ruckus-hands", date: "2026-12-22", kind: "small", emoji: "🥊", title: "Put up your dukes",
         text: "Hold the item button next to somebody on the sidewalk, then let go. They'll get up. Careful with the bubbes: they hit back." },
     { id: "screens-for-sale", date: "2026-12-22", kind: "small", emoji: "📺", title: "Your shop, forty feet tall",
         text: "Big companies buy the big screens in Times Square-ish. When one goes dark, ask why. Got a shop? Find Mordy and put it up there." },
     { id: "one-boardwalk", date: "2026-12-22", kind: "small", emoji: "🎡", title: "One boardwalk for everybody",
         text: "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it.", where: "midwood:coneyQ" },
+    { id: "animals-escape", date: "2026-12-22", kind: "small", emoji: "🐑", title: "Somebody left the gate open",
+        text: "Sheep on the avenue. A cow in the fast lane. Walk behind the sheep, slowly. The cow you can't push. She does like grass, though." },
+    { id: "animals-goat", date: "2026-12-22", kind: "small", emoji: "🐐", title: "A goat got out",
+        text: "Find him on the avenue, or borrow one from Yankel. Take the rope. Take him to City Hall. Don't leave paper lying around." },
     { id: "town-lots", date: "2026-12-22", kind: "small", emoji: "🏗️", title: "Four empty lots",
         text: "Two in Midwood, two in Lakewood. Say your idea out loud and it goes up: a pickle museum, a park, a hotel for pigeons." },
     { id: "times-square-ish", date: "2026-12-22", kind: "small", emoji: "🌃", title: "Times Square-ish is open",

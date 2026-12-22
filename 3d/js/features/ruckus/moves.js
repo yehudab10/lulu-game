@@ -78,9 +78,9 @@ function strikeOut(S, k, P, T) {
 const LIE = -0.63;                                  // (S.y of somebody flat on the ground: their middle 0.22 up)
 export class Tumble {
     /** dx, dz: which way they go (unit) · solid(x, z) → is that spot inside a building · on(ev, p): "fly" "land" "splat" "peel" "down" "up" */
-    constructor(b, { dx, dz, power, W, solid = null, on = null, spin = null, calm = false }) {
+    constructor(b, { dx, dz, power, W, solid = null, mind = null, on = null, spin = null, calm = false }) {
         const S = b.S, p = clamp(power, 0, 1);
-        Object.assign(this, { b, S, dx, dz, p, solid, on: on || (() => { }), t: 0, ph: "squash", n: 0, calm });
+        Object.assign(this, { b, S, dx, dz, p, solid, mind, on: on || (() => { }), t: 0, ph: "squash", n: 0, calm });
         this.t0 = 0; this.soft = p < 0.3;                        // (a shove: back-pedalling, arms like a windmill — no flight)
         this.stop = 0.055 + 0.085 * p;              // 2–4 frames of nothing at all
         const far = (0.55 + (W ? W.weight : 0.4)) * (0.35 + p);
@@ -194,6 +194,7 @@ export class Tumble {
         // (already over / on it — a car's roof they came down on: on they slide, off the other side)
         this.on2 = !!(this.solid && this.solid(S.x, S.z, 0));
         if (this.solid && !this.on2 && this.solid(S.x + this.dx * (d + 0.35), S.z + this.dz * (d + 0.35), Math.max(0, S.y + 0.3))) return false;
+        if (this.mind && this.mind(S.x, S.z, S.x + this.dx * d, S.z + this.dz * d)) return true;          // (a goat there: they come straight down, short of it)
         S.x += this.dx * d; S.z += this.dz * d; return true;
     }
     wall() {

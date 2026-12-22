@@ -15,7 +15,7 @@ import { RigBody } from "./body.js";
 import { SWINGS, guard, Tumble, clamp } from "./moves.js";
 import { offers, placeSays, natureOf } from "./people.js";
 import { guests } from "./guests.js";
-import { hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
+import { onAnimal, hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
 import { throwIt, feed, onFace, startFight, gooOn } from "./food.js";
 import { thingNear, thingAt, smash } from "./things.js";
 import { snd } from "./sound.js";
@@ -189,7 +189,7 @@ HER.hit = ({ dx, dz, W, power }) => {
     f.vel.set(0, 0, 0);
     R.body = new RigBody(f.lulu, (x, z) => { f.pos.x = x; f.pos.z = z; });
     impact(R.body.S.x, 1.25, R.body.S.z, W, power, true);
-    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, on: tumbleFx(R.body, W, power), calm: soft() });
+    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, mind: onAnimal, on: tumbleFx(R.body, W, power), calm: soft() });
     R.hurt++; R.fatal = false;
     try { rumble(0.9, 1, 320, true); } catch (e) { /* */ }
     if (big && !party) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)

@@ -69,12 +69,16 @@ export function tumbleFx(b, W, power, turnsHead) {
     };
 }
 
+/** 🐐 Animals about (features/animals' goats, sheep, hens, a cow; whoever walks at her side): nobody hits one, nobody lands on one. */
+export function animals() { const A = ctx.animals && ctx.animals.debug, L = A ? A.HZ.list.slice() : [], c = (A && A.W && A.W.comp) || (ctx.pets && ctx.pets.world && ctx.pets.world.comp); if (c && c.x != null) L.push({ x: c.x, z: c.z, r: 0.35 }); return L; }
+/** Would a step from (x, z) to (nx, nz) bring somebody onto one? */
+export const onAnimal = (x, z, nx, nz) => animals().some(a => { const R = (a.r || 0.4) + 1.15, d = Math.hypot(nx - a.x, nz - a.z); return d < R && d < Math.hypot(x - a.x, z - a.z); });
 /** They go roughly where they were hit to — up to 40° aside for open ground: past the parked cars, not behind them, and to where she can see it. */
 function openWay(x, z, dx, dz, power, W) {
     const far = 1.5 + 4 * power * (0.6 + W.weight * 0.5), c = ctx.camera.position; let best = { x: dx, z: dz }, bs = -1e9;
     for (const a of [0, 0.35, -0.35, 0.7, -0.7]) {
         const s = Math.sin(a), k = Math.cos(a), ux = dx * k + dz * s, uz = dz * k - dx * s; let free = far;
-        for (let r = 0.7; r <= far + 0.8; r += 0.6) if (solid(x + ux * r, z + uz * r, 0, true)) { free = r - 0.6; break; }
+        for (let r = 0.7; r <= far + 0.8; r += 0.6) if (solid(x + ux * r, z + uz * r, 0, true) || onAnimal(x, z, x + ux * r, z + uz * r)) { free = r - 0.6; break; }
         const ex = x + ux * free, ez = z + uz * free; let seen = 1;           // (from the camera to where they'll lie: a car in between hides them)
         for (let q = 0.35; q < 0.95; q += 0.15) if (solid(c.x + (ex - c.x) * q, c.z + (ez - c.z) * q, c.y + (0.6 - c.y) * q)) { seen = 0; break; }
         const v = free / far * 1.4 + seen - Math.abs(a) * 0.5; if (v > bs) { bs = v; best = { x: ux, z: uz }; }
@@ -97,7 +101,7 @@ export function hitPed(p, W, power, from, theirs = false) {
     if (power >= 0.3) { const o = openWay(S.x, S.z, dx, dz, power, W); dx = o.x; dz = o.z; }
     if (!p.guest) crowdHush(p);
     impact(S.x - dx * 0.2, S.y + 1.25, S.z - dz * 0.2, W, power, power >= 0.45);
-    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, on: tumbleFx(a.b, W, power), calm: soft() });
+    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, mind: onAnimal, on: tumbleFx(a.b, W, power), calm: soft() });
     a.mode = "tumble"; a.t = 0; a.hits = (a.hits || 0) + 1; a.last = power; a.pw = power;
     if (wasFighting && !theirs) a.hp--;
     if (p.guest) { try { p.struck(W, power); } catch (e) { console.error("[ruckus] struck", e); } }

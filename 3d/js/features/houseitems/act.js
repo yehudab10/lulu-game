@@ -193,6 +193,7 @@ const KINDS = {
         stream: { pal: PAL.water, n: 3, speed: 5.5, spread: 0.35, size: 0.32, life: 0.45, drop: 0.6, from: 0.12, to: 0.8 } }); },
     PEPPER: (env, o) => { snd("hiss", 0.5); return strike(env, o, { gesture: "spray", hit: "tok", wordText: "ACHOO! 🌶️", color: "#FFAB91", pal: PAL.pepper, n: 12, speed: 1.6, size: 0.5, daze: "flinch", dazeT: 0,
         stream: { pal: PAL.pepper, n: 2, speed: 4, spread: 0.3, size: 0.4, life: 0.5, from: 0.12, to: 0.6 } }); },
+    SLAP: (env, o) => strike(env, o, { gesture: "swat", pre: "whoosh", hit: "tok", wordText: "SHLAPP! 🐟", color: "#B3E5FC", pal: PAL.water, n: 16, speed: 2.4, size: 0.45, daze: "dizzy", dazeT: 1.4, missWord: "flop!" }),
     THWUMP: (env, o) => strike(env, o, { gesture: "swat", pre: "whoosh", hit: "thwump", wordText: "THWUMP!", color: "#FFFFFF", pal: PAL.feather, n: 30, speed: 2, size: 0.6, life: 1.6, daze: "dizzy", dazeT: 1.4, missWord: "fwump" }),
     BLOW: (env, o) => { snd("blower"); return strike(env, o, { gesture: "blow", hit: "tok", wordText: "VRRRM! 💨", color: "#E0E0E0", pal: PAL.leaf, n: 10, speed: 3, size: 0.5, daze: "flinch", dazeT: 1.1,
         stream: { pal: PAL.leaf, n: 3, speed: 9, spread: 0.9, size: 0.42, life: 0.7, from: 0.1, to: 1.15 } }); },
@@ -445,8 +446,8 @@ export function hasAct(kind) { if (!kind) return false; return kind.startsWith("
  *  and plays nothing). */
 export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER", "ROLL", "RING", "NAP", "DRY",
     // 💥 features/ruckus: RK:<weapon>:<1 = a big one> (drawn by ctx.ruckus.playOther; still append only)
-    ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]),
-    // (step 2: food)
+    ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]), "SLAP",
+    // (ruckus, step 2: food)
     ...["pie", "seltzer"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`])];
 /** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
 export function otherEnv(person) {
