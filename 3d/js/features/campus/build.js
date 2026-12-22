@@ -164,7 +164,7 @@ function ground(G, T, GL, S, rnd) {
     // the plaza: pale paving in bands, a darker border
     for (let z = PLAZA.z0, i = 0; z < PLAZA.z1; z += 4, i++) G.box(PLAZA.x0, PLAZA.x1, 0, 0.04, z, Math.min(PLAZA.z1, z + 4), i % 2 ? COL.paving : COL.paving2);
     // the lawn ("the Peel") + the ring walk + the spine + the sculpture's circle
-    G.disc(LAWN.x, 0.035, LAWN.z, LAWN.rx, LAWN.rz, COL.lawn, 48);
+    // (the lawn is the world's own grass: a flat green disc lay over it here, plainer than what it hid — ci/glowup2)
     { const P = PATHS.ring, n = 72;
       for (let i = 0; i < n; i++) {
           const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2;
@@ -245,12 +245,12 @@ function rind(G, GL, T, S) {
             const [oax, oaz] = ell(ro[0], ro[1], a), [obx, obz] = ell(ro[0], ro[1], b), [iax, iaz] = ell(ri[0], ri[1], a), [ibx, ibz] = ell(ri[0], ri[1], b);
             for (let f = 0; f < R.floors; f++) {
                 const y0 = f * fh, yg0 = y0 + 0.95, yg1 = y0 + fh - 0.6, y1 = y0 + fh;
-                // outer face (counter-clockwise seen from outside), inner face (seen from the lawn)
+                // outer face, inner face (seen from the lawn) — the glass is one-sided: each pane's quad runs counter-clockwise as SEEN
                 G.quad([obx, y0, obz], [oax, y0, oaz], [oax, yg0, oaz], [obx, yg0, obz], COL.white);
-                GL.quad([obx, yg0, obz], [oax, yg0, oaz], [oax, yg1, oaz], [obx, yg1, obz], f % 2 ? COL.glass : COL.glassDark);
+                GL.quad([oax, yg0, oaz], [obx, yg0, obz], [obx, yg1, obz], [oax, yg1, oaz], f % 2 ? COL.glass : COL.glassDark);
                 G.quad([obx, yg1, obz], [oax, yg1, oaz], [oax, y1, oaz], [obx, y1, obz], COL.white2);
                 G.quad([iax, y0, iaz], [ibx, y0, ibz], [ibx, yg0, ibz], [iax, yg0, iaz], COL.white);
-                GL.quad([iax, yg0, iaz], [ibx, yg0, ibz], [ibx, yg1, ibz], [iax, yg1, iaz], f % 2 ? COL.glassDark : COL.glass);
+                GL.quad([ibx, yg0, ibz], [iax, yg0, iaz], [iax, yg1, iaz], [ibx, yg1, ibz], f % 2 ? COL.glassDark : COL.glass);
                 G.quad([iax, yg1, iaz], [ibx, yg1, ibz], [ibx, y1, ibz], [iax, y1, iaz], COL.white2);
             }
             // the green roof + the parapets

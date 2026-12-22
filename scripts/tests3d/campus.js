@@ -46,6 +46,12 @@ module.exports = {
       t.check("one model: the static park, the glass, the signs atlas, the staff's parked cars (+ the food truck and its sign)", ["CampusStatic", "CampusGlass", "CampusSigns", "CampusCars", "CampusTruck", "CampusTruckSign"].every(n => B.meshes.includes(n)) && B.meshes.length === 6, B.meshes.join());
       t.check("inside the budget: ≤ 48 k triangles for the whole park", B.total <= 48000, JSON.stringify(B.tris) + " = " + B.total);
       t.check("its buildings are solid (colliders round the walls)", B.solid > 150, String(B.solid));
+      // (ci/glowup2: the glass is one-sided — a pane wound the wrong way round is a hole one looks through the building by)
+      const W = await g(`(() => { const o = ${L}.C.spots.find(s => s.obj).obj.getObjectByName("CampusGlass"), P = o.geometry.attributes.position.array, cx = 0, cz = -56; let inn = 0, out = 0, bad = 0; const where = [];
+        for (let i = 0; i < P.length; i += 9) { const ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2], vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx, A = Math.hypot(nx, nz);
+          const x = (P[i] + P[i + 3] + P[i + 6]) / 3 - cx, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3 - cz; if (A < 1 || Math.abs(x) < 24) continue; const R = Math.hypot(x / 72, z / 47); if (R < 0.8 || R > 1.25 || z > 48 || Math.abs(z) < 6) continue;          // (not the hall's drum, the cafeteria's + the lab's fronts)
+          const f = nx * x + nz * z; if (R < 1) { inn++; if (f > 0) { bad++; where.push([Math.round(x + cx), Math.round(z + cz)]); } } else { out++; if (f < 0) { bad++; where.push([Math.round(x + cx), Math.round(z + cz)]); } } } return { inn, out, bad, where }; })()`);
+      t.check(`the Rind's glass faces out on both sides (${JSON.stringify(W)})`, W.inn > 100 && W.out > 100 && W.bad === 0, JSON.stringify(W));
       const pin = await g(`(ctx.pins && ctx.pins.list ? ctx.pins.list() : []).find(p => p.id === "hw:campus") || null`);
       t.check("on the 📱 Map: one entry, on the highway at its lap metre", !!pin && pin.lap === 2745, JSON.stringify(pin));
       const pl = await g(`ctx.places.at("campus").filter(s => Math.abs(s - ${S0}) < 1).length`);
