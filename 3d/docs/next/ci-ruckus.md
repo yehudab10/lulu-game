@@ -74,16 +74,18 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 - The lawyer takes 12 coins once per hit person: a cost, never a payout. Nothing pays her.
 - A roll in the wind-up calls it off; ✋ puts her fists down.
 
-## Hand-over (step 1 LANDED ON, 2026-12-22, c1700b48)
-**What's there:** the engine (`features/ruckus/`, how to add things: ARCHITECTURE › Ruckus), hands + nine props, seven answers + four kinds of onlookers, somebody who hits
-back, cousins, law, memory, ⚙️ gentle, the 🥊 button (finger both ways, pad, keys), strangers see it, the never list in Lakewood / Midwood / Coney / Manhattan, the camera's step.
-**Tests:** `ruckus` · `ruckustouch` + `ruckustouchup` · `ruckustowns` · `ruckusfriends` (two pages: run it ALONE, slow next to others). Films: `scripts/looktest/ruckus.js <dir> <nature>
-<weapon> <hold s> close|game|gametall <n> <every>` (env `OFF=3.6` = open road) · `ruckusperf.js [free]`.
-**Learnt the hard way:** on foot `ctx.car.pos` is HER; online walkers follow the world clock (`ped.holdT` stops one); a ✋ press may sit her on a bench; polls on the fast clock can step over 3 s.
-**Not done in step 1:** nobody has LISTENED to the sounds (synth, `sound.js`); the props weren't each filmed close; the owner has to answer the age rating (`store/OWNER_TODO.md`);
-"no faucet" = a check of seven fights, not a long sim (needed the moment anything in here can pay).
-**Animals (features/animals, landing after us):** never hittable (nobody offers them), but a flying person can still pass through one: give `engine.js › openWay` their places
-and add them to `ruckustowns`. **The wire:** `RK:…` are codes 26–45 of houseitems' WIRE, live since c1700b48; anything new ("SLAP") goes at the END.
-**Next, step 2** (nobody's yes needed: AGENTS.md › 5; the lines that hold still hold): cops + crooks fly too (their chase code owns their place: `foot.chase.p`, crime/porch, underworld's
-pickpocket → a RigBody whose `move` writes back) · food (pies, kugel thrown, seltzer in the face; fights that spread) · breaking things (pooled, somebody sweeps, somebody pays) · the bar brawl
-(rooms: people there are the interiors engine's, offer them; the dust cloud with arms, a shoe and a chicken) → 3 the ring + fights that come to her → 4 launchers, traps, machines → 5 friends.
+## Hand-over (steps 1 + 2 LANDED ON, 2026-12-22)
+**What's there** (how to add things: ARCHITECTURE › Ruckus):
+- step 1: the engine, hands + props, seven answers + four kinds of onlookers, somebody who hits back, cousins, law, memory, ⚙️ gentle, the 🥊 button, strangers see it.
+- step 2: `guests.js` (the cop on her tail, the pickpocket, the porch pirate fly, then their own story goes on) · `food.js` (pies, a thrown kugel, seltzer; cream on faces; the food fight) · `things.js` (what stands outside the
+  shops, the windows, the owner with the bill and the broom, the avenue's tab, pie tables) · `brawl.js` (the bar's cloud) · nobody lands on an animal (`engine.js › onAnimal`) · the camera's step aside is off on LOW.
+**Tests:** `ruckus` · `ruckusfly` · `ruckusbar` · `ruckustouch` + `ruckustouchup` · `ruckustowns` · `ruckusfriends` (two pages: run it ALONE). Films: `scripts/looktest/ruckus.js`, `ruckusfood.js <dir> pie|seltzer|thing|window|stand [tall] [n] [every] [kind]`,
+`ruckusbar.js <dir> wide|tall watch|in|pull` · `ruckusperf.js [free]`.
+**Learnt the hard way:** on foot `ctx.car.pos` is HER; online walkers follow the world clock (`ped.holdT` stops one); a ✋ press may sit her on a bench; polls on the fast clock can step over 3 s; with her fists up a tap is a quick one (a cop / a crook still gets the real one);
+`ctx.town.fronts` are WORLD coords; `HZ.list` of features/animals is emptied and filled every tick (copy it); two white eye holes and drips on a face = a skull, not a pie.
+**Not done:** nobody has LISTENED to the sounds (synth, `sound.js`) · food fights only in the street (a wedding, the pizza shop: offer the room's people as `brawl.js` does) · the friends' view of a thrown pie / a broken window is written (`playOther`) but only step 1's
+hit has a two-page test · three of the crooks fly; the moped snatcher (he's riding), robbery's nephews and heist's people don't (offer them: `ctx.ruckus.addGuest`) · no long "no faucet" sim yet: nothing in here pays, everything costs (needed the moment something pays).
+**The wire:** `RK:…` codes live in houseitems' WIRE: append at the END only.
+**Next, step 3:** the ring in the basement (a room on the interiors engine; `brawl.js` shows how a room's person is borrowed and thrown; opponents with names and habits = rows; a belt; NO betting: the owner's word) + fights that come to her
+(`engine.js › join(ped, row)` = somebody comes at her: a grudge with somebody she hit (`ped.rkNature`, the block remembers), a debt collector when the avenue's tab is high (`S.tab`), a mugging she can stop) → 4 the silly launchers (a weapon row with
+`throws` / `jet` is most of one; traps = a thing in `things.js` that somebody walks into) → 5 friends who both agree (decided on each one's own device, as Player law; the store's note says "never other players": correct it in the same landing).

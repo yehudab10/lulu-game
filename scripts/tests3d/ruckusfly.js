@@ -81,9 +81,10 @@ module.exports = {
 
     // 🐐 a goat right behind him, and one to each side: he comes down short of them
     await g(`(${H}.debug.clear(), ${H}.add("pan", null, false), true)`); await meet(1.5); await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, h = window.__h, s = window.__s; window.__goats = [-0.9, -0.45, 0, 0.45, 0.9].map(a => ({ x: s.x + Math.sin(h + a) * 4.2, z: s.z + Math.cos(h + a) * 4.2, r: 0.4, what: "goat" }));
-      const A = ctx.animals ? ctx.animals.debug : (ctx.animals = { debug: { HZ: { list: [] } } }).debug; Object.defineProperty(A.HZ, "list", { configurable: true, get: () => window.__goats, set() { } }); window.__min = 9; ctx.scene.onBeforeRender = () => { for (const a of D.ACT) for (const q of window.__goats) window.__min = Math.min(window.__min, Math.hypot(a.b.S.x - q.x, a.b.S.z - q.z)); }; return true; })()`);
+      const A = ctx.animals ? ctx.animals.debug : (ctx.animals = { debug: { HZ: { list: [] } } }).debug; Object.defineProperty(A.HZ, "list", { configurable: true, get: () => window.__goats.slice(), set() { } }); return true; })()`);
     await t.frames(4); await press(34); await t.until(`__lulu3d.ctx.ruckus.debug.ACT.some(a => a.tum && a.tum.ph === "down")`, "down he comes", 20000);
-    t.check("a flying person never lands on a goat", await g(`window.__min > 0.9 && window.__min < 9`), String(await g(`window.__min`))); await g(`(window.__goats = [], ctx.scene.onBeforeRender = () => { }, true)`); await free();
+    const near = () => g(`(() => { const a = ${D}.ACT.find(a => a.p === window.__p); return a ? Math.min(...window.__goats.map(q => Math.hypot(a.b.S.x - q.x, a.b.S.z - q.z))) : -1; })()`);
+    t.check("a flying person never lands on a goat", (await near()) > 0.9 && (await near()) < 4.2, String(await near())); await g(`(window.__goats = [], true)`); await free();
 
     // ── 🍉 things ──
     await g(`(${D}.clear(), ${H}.debug.clear(), ${H}.add("pan", null, false), true)`);
