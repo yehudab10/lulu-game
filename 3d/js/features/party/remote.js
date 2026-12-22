@@ -686,6 +686,8 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
         if (em.hop) ob.position.y += Math.abs(Math.sin(em.t * 7)) * em.hop;
         return;
     }
+    // (a seat that carries her off the ground — features/coneypark's train, its wheel —: its height + tilt too)
+    if (seat && seat.abs && ob.parent) { ob.position.y = _seatV.y; if (seat.q) ob.quaternion.copy(_seatQ.invert().multiply(seat.q)); rc.tilted = true; } else if (rc.tilted) { rc.tilted = false; ob.rotation.set(0, 0, 0); }
     w.update(dt, { walk: a === 0 || a === 3 || a >= 12 ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3, air: a === 10 ? 1 : 0 });
 }
 

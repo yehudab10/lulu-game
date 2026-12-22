@@ -69,6 +69,7 @@ export const SLOTS = [
         { id: "diploma", icon: "🎓", name: "Her diploma", price: 0, earned: true, desc: "Brooklyn Kollege of Knowledge. Signed at 4:07. She did the reading. Some of it." },
         // (🕹️ EARNED at Dovid & Bubbe's prize counter — features/arcade grants them for tickets; never sold for coins)
         { id: "arcade_poster", icon: "🕹️", name: "Dovid & Bubbe's poster", price: 0, earned: true, desc: "Neon on black. Signed by Bubbe. In ballpoint. Firmly." },
+        { id: "coney_poster", icon: "🎢", name: "The Krechtzer poster", price: 0, earned: true, desc: "Groaning since 1931. From the boardwalk, for a fistful of tickets." },
         // (🔦 EARNED at the end of a trail — features/secrets grants them, once per trail; never sold)
         { id: "secrets_redpen", icon: "🖊️", name: "The Red Pen, framed", price: 0, earned: true, desc: "The pen that wrote every loan on the block. Retired." },
         { id: "secrets_twenty", icon: "💵", name: "A framed wet twenty", price: 0, earned: true, desc: "Still a little damp. Not legal tender. Legal souvenir." },
@@ -84,6 +85,7 @@ export const SLOTS = [
         { id: "zebra", icon: "🦓", name: "Faux zebra rug", price: 180, desc: "No zebras were harmed. It's polyester." },
         { id: "shag", icon: "🟪", name: "Purple shag", price: 260, set: "disco", desc: "You will lose earrings in here. Worth it." },
         { id: "arcade_rug", icon: "💗", name: "Pixel-heart rug", price: 0, earned: true, desc: "Won at the arcade. Eight-bit hearts. Ten-out-of-ten cosy." },
+        { id: "coney_pretzel", icon: "🥨", name: "The pretzel rug", price: 0, earned: true, desc: "Won on the boardwalk. The salt is embroidered. She checked. Twice." },
         { id: "arcade_ticketrug", icon: "🎟️", name: "Ticket-roll rug", price: 0, earned: true, desc: "Looks like a strip of arcade tickets. Worth zero tickets. Priceless." },
         { id: "arcade_beachrug", icon: "🏖️", name: "Beach-towel rug", price: 0, earned: true, desc: "Won at the arcade in summer. Sand not included. Sand included anyway." },
     ] },
@@ -95,6 +97,7 @@ export const SLOTS = [
         { id: "disco", icon: "🪩", name: "Disco ball", price: 550, set: "disco", desc: "Spins. Sparkles. Ima has QUESTIONS." },
         { id: "arcade_lava", icon: "🚀", name: "Rocket lava lamp", price: 0, earned: true, desc: "A rocket full of lava. Bloop. Liftoff. Bloop. Won with tickets." },
         { id: "arcade_joystick", icon: "🕹️", name: "Neon joystick sign", price: 0, earned: true, desc: "A joystick in pink neon. The top shelf at Dovid & Bubbe's. Legend." },
+        { id: "coney_bulbs", icon: "💡", name: "A sign that says OY", price: 0, earned: true, desc: "Real boardwalk bulbs. For when the day needs a caption." },
     ] },
     { id: "shelf", where: "inside", room: "lulu", icon: "📚", name: "Shelf", verb: "Fill the shelf", opts: [
         { id: "books", icon: "📚", name: "Schoolbooks", price: 0, desc: "Mostly unread. Some highlighted. In pink." },
@@ -103,6 +106,7 @@ export const SLOTS = [
         { id: "cars", icon: "🚙", name: "Model cars", price: 200, set: "road", desc: "Every car she's ever wanted. In tiny." },
         { id: "trophies", icon: "🏆", name: "Trophy shelf", price: 320, desc: "'Most Improved Parallel Parker.' She earned it." },
         { id: "arcade_pickle", icon: "🥒", name: "The big pickle plush", price: 0, earned: true, desc: "A pickle with a face. Won at the arcade. Its name is Mr. Brine." },
+        { id: "coney_herring", icon: "🐟", name: "Captain Herring, plush", price: 0, earned: true, desc: "Won on the boardwalk. Outranks every other plush on the shelf." },
         { id: "arcade_squad", icon: "🧸", name: "The Nosh Squad", price: 0, earned: true, desc: "A bagel, a latke, a pickle, a fish and a bobka. Plush. Best friends." },
         { id: "arcade_gumball", icon: "🍬", name: "Gumball machine", price: 0, earned: true, desc: "It works. It takes pennies. Dina knows. Dina has found every penny." },
         { id: "arcade_minicab", icon: "🕹️", name: "Her own mini cabinet", price: 0, earned: true, desc: "Ten thousand tickets. A Tower of Babka that sits on her shelf. It PLAYS. ✋ it at home." },

@@ -488,6 +488,15 @@ const IN = {
             k.ball(0.05, "#E8B923", 0.8, 2.12, -2.72, { m: "shiny" }, 8);
         },
         // 🕹️ the arcade's prizes (features/arcade — earned with tickets)
+        coney_poster(k) {
+            const tex = paintTex("art:coney_poster", 256, 360, (g, W, H) => {
+                g.fillStyle = "#F5E9CF"; g.fillRect(0, 0, W, H); g.fillStyle = "#4FB3D9"; g.fillRect(14, 110, W - 28, 170);
+                g.strokeStyle = "#8E1F1B"; g.lineWidth = 7; g.beginPath(); for (let i = 0; i <= 40; i++) { const x = 14 + i * 5.7, y = 235 - 105 * Math.max(0, Math.sin(i * 0.13)) * (i < 24 ? 1 : 0.45); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+                g.lineWidth = 3; for (let i = 0; i <= 40; i += 2) { const x = 14 + i * 5.7, y = 235 - 105 * Math.max(0, Math.sin(i * 0.13)) * (i < 24 ? 1 : 0.45); g.beginPath(); g.moveTo(x, y); g.lineTo(x, 280); g.stroke(); }
+                g.fillStyle = "#D63A34"; g.fillRect(14, 14, W - 28, 88); text(g, "THE", W / 2, 34, 20, "#FFD54F", 800); text(g, "KRECHTZER", W / 2, 72, 38, "#FFF8E1", 900); text(g, "GROANING", W / 2, 308, 26, "#8E1F1B", 900); text(g, "SINCE 1931", W / 2, 336, 22, "#8E1F1B", 800);
+            });
+            picture(k, tex, 0.6, 0.84, 0.8, 1.62, "#8E1F1B", 0.03);
+        },
         arcade_poster(k) {
             const tex = paintTex("art:arcade_poster", 256, 360, (g, W, H) => {
                 g.fillStyle = "#12091F"; g.fillRect(0, 0, W, H);
@@ -580,6 +589,13 @@ const IN = {
                 k.cone(0.055, 0.09, i % 3 ? "#9C5BD9" : "#B47AE8", 0.4 + Math.cos(a) * r, 0.07, 0.5 + Math.sin(a) * r, {}, 5);
             }
         },
+        coney_pretzel(k) {
+            k.cyl(1.0, 1.0, 0.02, "#FFF3DC", 0.4, 0.012, 0.5, {}, 28);
+            const o = { rx: Math.PI / 2, sz: 0.12 };
+            for (const s of [-1, 1]) k.torus(0.34, 0.09, "#A1662F", 0.4 + s * 0.3, 0.03, 0.3, o, Math.PI * 2, 20);
+            k.torus(0.5, 0.09, "#A1662F", 0.4, 0.03, 0.55, o, Math.PI, 20);
+            for (let i = 0; i < 14; i++) k.box(0.04, 0.03, 0.04, "#FFFFFF", 0.4 + Math.cos(i * 0.9) * (0.3 + (i % 3) * 0.12), 0.045, 0.5 + Math.sin(i * 1.7) * 0.42);
+        },
         arcade_rug(k) {
             k.box(2.0, 0.02, 1.4, "#2A0F3D", 0.4, 0.012, 0.5);
             const heart = [".xx.xx.", "xxxxxxx", "xxxxxxx", ".xxxxx.", "..xxx..", "...x..."];
@@ -653,6 +669,14 @@ const IN = {
             b.ball(0.035, "#FFB300", x + 0.01, 0.92, z, { m: "glow", sy: 1.2 }, 8);
             k.child(b, { bob: 1 });
         },
+        coney_bulbs(k) {
+            const x0 = -1.7, y0 = 1.8, z = -2.72;
+            k.box(1.0, 0.6, 0.05, "#8E1F1B", x0, y0, z - 0.01);
+            k.torus(0.14, 0.03, "#FFD9A0", x0 - 0.22, y0, z + 0.04, { m: "glow" }, Math.PI * 2, 18);
+            for (const s of [-1, 1]) k.box(0.05, 0.19, 0.04, "#FFD9A0", x0 + 0.24 + s * 0.06, y0 + 0.08, z + 0.04, { rz: -s * 0.6, m: "glow" });
+            k.box(0.05, 0.18, 0.04, "#FFD9A0", x0 + 0.24, y0 - 0.08, z + 0.04, { m: "glow" });
+            for (let i = 0; i < 10; i++) for (const s of [-1, 1]) k.ball(0.022, i % 2 ? "#FFC94A" : "#FFFFFF", x0 - 0.45 + i * 0.1, y0 + s * 0.26, z + 0.04, { m: "glow" }, 5);
+        },
         arcade_joystick(k) {
             const x0 = -1.7, y0 = 1.62, z = -2.72, P = "#FF4FB0", t = 0.035;
             k.box(0.9, 0.62, 0.03, "#1A1033", x0, y0 + 0.2, z - 0.01);
@@ -705,6 +729,11 @@ const IN = {
             cup(SHELF.x, SHELF.ys[1], 1.8);
             cup(SHELF.x - 0.2, SHELF.ys[2], 1.1); cup(SHELF.x + 0.22, SHELF.ys[2], 1.3);
             k.box(0.3, 0.06, 0.01, "#FFFFFF", SHELF.x, SHELF.ys[1] + 0.03, SHELF.z + 0.065);
+        },
+        coney_herring(k) {
+            const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z;
+            k.ball(0.16, "#4FC3F7", x, y + 0.16, z, {}, 14); k.ball(0.1, "#E1F5FE", x, y + 0.12, z + 0.08, {}, 10); k.box(0.22, 0.03, 0.18, "#263238", x, y + 0.3, z); k.box(0.16, 0.07, 0.14, "#FFFFFF", x, y + 0.34, z);
+            for (const s of [-1, 1]) { k.ball(0.018, "#111111", x + s * 0.055, y + 0.21, z + 0.14, {}, 6); k.cone(0.055, 0.11, "#29B6F6", x + s * 0.18, y + 0.16, z, { rz: s * -1.2 }, 5); }
         },
         arcade_pickle(k) {
             const y = SHELF.ys[1];
