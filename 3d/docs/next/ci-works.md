@@ -10,7 +10,8 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 4. **Buildings on town lots:** two in Midwood, two in Lakewood, 21 things (`building.js`, `townplot.js`). Shared through the relay like the rides (same rows: `workstownpals`). Left: rooms behind the doors, a slide she really slides down, walkers going in and out, Manhattan's lots, `fund` / `open` a shop that needs no lot showing on a FOR LEASE front.
    **Rooms behind eleven of the doors: LANDED 2026-12-22** (`room.js`).
 5. **Four more lots on the sand** (they open after Fink's three; the relay needs a deploy to know them: until then nobody is offered one), **houses that made way** bought back (`realestate/gone.js`), **Coney's powers** (`power.js`) and **building without a permit end to end** (`papers.js`): 2026-12-22.
-6. Next: Manhattan's lots. Then: a slide she really slides down, the tower's view, a shop that needs no lot on a FOR LEASE front.
+   **Manhattan's two lots** (Broadway, Pine St): 2026-12-22, offered once the relay knows them.
+6. Left: a slide she really slides down, the tower's view, a shop that needs no lot on a FOR LEASE front.
 
 ## Decided
 - The ride itself stands on the plot while she chooses. Building takes 4 / 7 / 12 real minutes by size (cheap ¾, careful 1¼); overtime = 12 % of the price for what's left. A ride can open while it's still being argued about.
