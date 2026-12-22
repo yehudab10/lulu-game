@@ -6814,9 +6814,14 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
 
 `useit/station.js` runs the trains inside Midwood; a train with no `nextStop()` leaves town, and that is where a LINE starts.
 - **One engine, a table a line** (`engine.js › makeLine(L)`, the header is the contract): the station it leaves from, labels, lines,
-  the cards, the car's sign, `view(rt, …) → tick(dt, u, sx)` for what is outside, the far town and where she stands there. Lines:
+  the cards, the car's sign, `view(rt, …) → tick(dt, s, sx)` for what is outside (s = where the train is: 0 Midwood, 1 the first stop,
+  2 the second), the far town and its `stops`. Lines:
   `coney/ride.js` (KINGS HWY → Coney Island) and `manhattan.js` (AVENUE J → Manhattan). A third one is another table + its room id in
   `heist/bank.js › TOWN_INTERIORS`. One ride at a time across all lines (`riding()`); a new day / the title ends one broken off.
+- **More stops:** a ride is one LEG, to the next stop either way. Near a leg's end, while the line goes on, the car's ✋ is STAY ON → the
+  stop after (press again: get off after all); at the stop the next leg simply begins in the same room. On the street the ✋ names the next
+  stop, or asks which way where trains go both ways. Manhattan's stops are rows of `data.js › STOPS`: `{ id, name, wall, card, where,
+  time, out?, back?, stair: { x, z, h } }` — `entrance(stop)` builds the stairs at any heading. Test `qtrainstops` adds one at run time.
 - **The way:** street → the `qRide` card → the car (a room, `SHARED[room]` = the departure's number, so friends on one train share it)
   → card → the far end, built during the ride (`prebuildFar`, 4 ms a frame; home: `prebuild("midwood")`); the train waits for it.
   `leaveCar()` runs before `foot.end`, while the town the car stands in is still up (features/cars writes the place in its frame);
@@ -6825,7 +6830,7 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney
   Being wanted, without anyone behind her, doesn't stop her. Coney's table has no such line yet.
 - **The window** (`manhattan.js › view`): seven painted layers on both sides of the car, 14 draws at most, painted once a ride; the
   tunnel's mouth and the platform are planes that slide past. `p` runs Brooklyn → Broadway; the way home is the same list backwards.
-- **The entrance** (`entrance.js`, `data.js › STAIR`) goes into `ctx.manhattan.root()` on `manhattan:built`. The town's pavement is one
+- **The entrance** (`entrance.js`, one a stop: `data.js › STOPS[].stair`) goes into `ctx.manhattan.root()` on `manhattan:built`. The town's pavement is one
   flat sheet, so THE HOLE is draw order: the stairwell first (`renderOrder` −30), her while she's on the stairs (−29), then a lid at
   street level that writes only depth (−28); the pavement drawn after it can't cover it. 5 draws, 2.6k triangles (+ halos at night).
   Its place, between two of Broadway's lamps on the kerb side, is checked by the test: clear of every kerb spot, lot door and collider.

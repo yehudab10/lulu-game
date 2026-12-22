@@ -37,9 +37,9 @@ function view(rt, { out, dark, cold }) {
         const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(44, 8.5)), rt.own(new THREE.MeshBasicMaterial({ map: tex[k], transparent: k === 1, opacity: k ? 0 : 1, fog: false })));
         m.position.set(s * (7 - k * 0.05), 2.4, 0); m.rotation.y = -s * Math.PI / 2; m.renderOrder = k; rt.add(m); walls.push({ m, k });
     }
-    return (dt, u, sx) => {
+    return (dt, s, sx) => {
         for (const t of tex) t.offset.x = (t.offset.x + sx * 0.055 * (t === tex[1] ? 0.35 : 1) + 1) % 1;
-        const sh = Math.max(0, Math.min(1, out ? (u - 0.58) / 0.12 : (0.36 - u) / 0.12));
+        const sh = Math.max(0, Math.min(1, (s - (out ? 0.58 : 0.64)) / 0.12));
         for (const w of walls) if (w.k) { w.m.material.opacity = sh; w.m.visible = sh > 0.01; }
     };
 }
@@ -47,20 +47,21 @@ const _w = { x: 0, z: 0 };
 const LINE = makeLine({
     id: "coney", event: "coney:ride", on: coneyOn, here, night, winter, ride: RIDE, say: SAY,
     room: { id: "coneyQ", tagline: "Next stop: the ocean", sign: out => ["CONEY ISLAND", out ? "LAST STOP · bring a sweater" : "THIS TRAIN GOES THE OTHER WAY NOW"] },
-    card: { out: [["Q · to Coney Island", "Stand clear of the closing doors"], ["Coney Island", "Last stop. Everybody off!"]], back: [["Q · to Midwood", "Stand clear of the closing doors"], ["Kings Highway", "Watch your step"]] },
+    card: { out: ["Q · to Coney Island", "Stand clear of the closing doors"], back: ["Q · to Midwood", "Stand clear of the closing doors"], home: ["Kings Highway", "Watch your step"] },
     view,
-    far: {
-        town: TOWN, away: { x: ORIGIN.x - 900, z: ORIGIN.z - 900 },
+    town: TOWN, away: { x: ORIGIN.x - 900, z: ORIGIN.z - 900 },
+    stops: [{
+        id: "coney", name: "CONEY ISLAND", card: ["Coney Island", "Last stop. Everybody off!"],
         /** A named spot (layout.js › SPOTS) or { x, z, h } local. */
         at(where = "station") { const p = typeof where === "string" ? SPOTS[where] || SPOTS.station : where, w = toWorld(p.x, p.z); return { x: w.x, z: w.z, h: p.h || 0 }; },
         /** ✋ home anywhere along the terminal's doors. */
-        back(P) {
+        near(P) {
             const D = STATION.door, w = toWorld(D.x, D.z + 1.2);
             if (Math.abs(P.x - w.x) > 5 || Math.abs(P.z - w.z) > 3) return null;
             _w.x = Math.max(w.x - 4, Math.min(w.x + 4, P.x)); _w.z = w.z;
             return _w;
         },
-    },
+    }],
     first: ["coneyQ", "All the way to the last stop"],
 });
 export const { Q, CAR, go, goHome } = LINE;

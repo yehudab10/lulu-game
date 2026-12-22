@@ -18,10 +18,19 @@ export const RIDE = {
 /** What's outside, as shares of the ride (the way home runs the same list backwards). */
 export const LEG = { roofs: 0.27, bridge: 0.68, tunnel: 0.92 };
 
-/** The entrance on Broadway's east sidewalk (Manhattan's town-local metres): between two of the street's lamps, on the kerb
- *  side, so the walk past the shop fronts stays free. She goes down heading north, comes up heading south, toward Gelt St. */
-export const STAIR = { x: -73.1, z0: -53.7, steps: 14, run: 0.3, rise: 0.19, landing: 0.9, half: 0.75, land: -55.0 };
-export const STATION = "BROADWAY · GELT ST";
+/** THE STOPS past Midwood, in order. ONE MORE STOP = one more row (Times Square-ish, roadmap 85): the entrance, the pin, the boards, the
+ *  tunnel's platform and "stay on" all come from it. A row after the first also has `time` (s from the stop before) and may have its own
+ *  lines, `out` / `back` (as SAY's). The first row's id is the line's own: keep it "manhattan".
+ *  stair: the top step's middle, in Manhattan's town-local metres; h = the way DOWN (0 = north, π/2 = east …). It needs 1.9 m across and
+ *  5.5 m along the kerb, clear of lamps, doors and carts (test qtrain checks the first one's). */
+export const STOPS = [
+    // (Broadway's east sidewalk, between two of the street's lamps, kerb side: the walk past the shop fronts stays free. She goes down
+    //  heading north and comes up heading south, toward Gelt St)
+    { id: "manhattan", name: "BROADWAY · GELT ST", wall: ["BROADWAY", "GELT ST"], card: ["Broadway · Gelt Street", "Up the stairs. Keep right."], where: "Broadway by Gelt Street, down the stairs",
+        stair: { x: -73.1, z: -53.7, h: 0 } },
+];
+/** Every entrance's stairs: steps, their run + rise, the landing below, half the width, how far before the top step she stands. */
+export const STAIR = { steps: 14, run: 0.3, rise: 0.19, landing: 0.9, half: 0.75, land: 1.3 };
 
 export const SAY = {
     moving: "Not while it's moving! This is a train, not a minivan.",

@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { makeLine } from "./engine.js";
 import { canvas, seeded, sky, roofs, strip } from "./view.js";
-import { SWITCH, RIDE, LEG, SAY, STAIR, STATION } from "./data.js";
-import { up, down } from "./entrance.js";
+import { SWITCH, RIDE, LEG, SAY, STOPS } from "./data.js";
+import { entrance } from "./entrance.js";
 
 const M = () => ctx.manhattan;
 export const qOn = () => !!(SWITCH.on && M() && M().on);
@@ -75,13 +75,13 @@ function tunnel(g, R) {
     }
 }
 /** The station: white tile, a green band, its name on every panel. */
-function platform(g) {
+function platform(g, [a, b]) {
     g.fillStyle = "#E9E4D6"; g.fillRect(0, 0, 1024, 256);
     g.fillStyle = "rgba(90,80,60,.16)"; for (let y = 0; y < 256; y += 12) { g.fillRect(0, y, 1024, 1); for (let x = (y / 12) % 2 * 12; x < 1024; x += 24) g.fillRect(x, y, 1, 12); }
     g.fillStyle = "#1F6B4F"; g.fillRect(0, 74, 1024, 10); g.fillRect(0, 172, 1024, 6); g.fillStyle = "#D9A441"; g.fillRect(0, 84, 1024, 3);
-    for (const [x, a, b] of [[128, "BROADWAY", "GELT ST"], [640, "BROADWAY", "GELT ST"]]) {
+    for (const x of [128, 640]) {
         g.fillStyle = "#D9A441"; g.fillRect(x - 6, 92, 268, 76); g.fillStyle = "#17513C"; g.fillRect(x, 98, 256, 64);
-        g.fillStyle = "#FFF8E6"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 32px Georgia, serif"; g.fillText(a, x + 128, 118); g.font = "700 22px Georgia, serif"; g.fillText(b, x + 128, 146);
+        g.fillStyle = "#FFF8E6"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 32px Georgia, serif"; g.fillText(a, x + 128, 118, 240); g.font = "700 22px Georgia, serif"; g.fillText(b, x + 128, 146, 240);
     }
     for (const x of [16, 474, 528, 986]) { const k = g.createLinearGradient(x, 0, x + 24, 0); k.addColorStop(0, "#2B7A5B"); k.addColorStop(1, "#174B37"); g.fillStyle = k; g.fillRect(x, 0, 24, 256); }
 }
@@ -125,12 +125,12 @@ function view(rt, { out, dark, cold, day }) {
     const ship = layer(g => boat(g, dark, out), { x: 6.9, w: 2, h: 1, y: 1.3, order: 3, size: [256, 128] });
     const span = layer(g => steel(g, dark), { x: 3.4, w: 44, h: 4.6, y: 1.5, of: 1.6, order: 4 });
     const hole = layer(g => tunnel(g, seeded(21)), { x: 2.4, w: 60, h: 4.4, y: 1.5, of: 2.6, order: 5, clear: false });
-    const stop = layer(platform, { x: 2.35, w: 40, h: 4.4, y: 1.5, of: 2, order: 6, clear: false });
+    const halts = STOPS.map(q => layer(g => platform(g, q.wall), { x: 2.35, w: 40, h: 4.4, y: 1.5, of: 2, order: 6, clear: false }));
     const ease = k => 1 - (1 - k) * (1 - k), SUN = rt.set.sun, dir = out ? 1 : -1;
-    return (dt, u, sx) => {
-        // (p: 0 = Brooklyn … 1 = the station under Broadway, whichever way she rides)
-        const p = clamp(out ? u : 1 - u), { roofs: a, bridge: b, tunnel: c } = LEG;
-        const br = clamp((p - a) / 0.05), tn = clamp((p - b) / 0.035), st = clamp((p - c) / (1 - c));
+    return (dt, s0, sx) => {
+        // (p: 0 = Brooklyn … 1 = the first station, whichever way she rides; past it the line stays underground)
+        const p = clamp(s0), { roofs: a, bridge: b, tunnel: c } = LEG;
+        const br = clamp((p - a) / 0.05), tn = clamp((p - b) / 0.035), w = 1 - c;
         city.roll(sx * 0.055); water.roll(sx * 0.006); span.roll(sx * 0.5); hole.roll(sx * 0.6);
         city.show(br < 1 ? 1 : 0); water.show(tn < 1 ? br : 0);
         // the skyline comes up out of the river as she crosses (and sinks back into it on the way home)
@@ -140,24 +140,29 @@ function view(rt, { out, dark, cold, day }) {
         // the steel slides in from ahead, the tunnel's mouth after it, the platform last, slowing down
         span.show(br > 0 && tn < 1 ? 1 : 0); span.at((1 - ease(br)) * 44);
         hole.each(m => { m.visible = tn > 0; }); hole.at((1 - tn) * 60);
-        stop.each(m => { m.visible = st > 0; }); stop.at((1 - ease(st)) * 48);
+        // (each platform slides in as the train nears it, and away behind her when she rides on)
+        halts.forEach((L, i) => { const q = (s0 - (i + 1)) / w, near = Math.abs(q) < 1; L.each(m => { m.visible = near; }); if (near) L.at(-Math.sign(q) * q * q * 48); });
         SUN.intensity = day * (1 - 0.7 * tn);
     };
 }
 
-const O = () => M().origin, _b = { x: 0, z: 0 };
+const O = () => M().origin;
+/** A row of data.js › STOPS as a stop of the line: its entrance is where she comes up and goes down. */
+function stopOf(q) {
+    const E = entrance(q);
+    return Object.assign({}, q, {
+        /** The top of the stairs, or { x, z, h } in the town's metres. */
+        at(where) { const p = where && typeof where === "object" ? where : E.at(); return { x: O().x + p.x, z: O().z + p.z, h: p.h || 0 }; },
+        near: E.near, up: E.up, down: E.down,
+    });
+}
 export const LINE = makeLine({
     id: "manhattan", event: "qtrain:ride", on: qOn, here, ride: RIDE, say: SAY,
-    room: { id: "manhattanQ", tagline: "Next stop: over the bridge", sign: out => (out ? ["MANHATTAN", STATION + " · the bridge is included"] : ["BROOKLYN", "AVENUE J · you know the way"]) },
-    card: { out: [["Q · to Manhattan", "Stand clear of the closing doors"], ["Broadway · Gelt Street", "Up the stairs. Keep right."]], back: [["Q · to Midwood", "Stand clear of the closing doors"], ["Avenue J", "Watch your step"]] },
-    view,
-    far: {
-        town: "manhattan", get away() { return { x: O().x + 900, z: O().z + 900 }; },
-        /** The top of the stairs, or { x, z, h } in the town's metres. */
-        at(where) { const p = where && typeof where === "object" ? where : { x: STAIR.x, z: STAIR.land, h: Math.PI }; return { x: O().x + p.x, z: O().z + p.z, h: p.h || 0 }; },
-        back(P) { _b.x = O().x + STAIR.x; _b.z = O().z + STAIR.land; return Math.hypot(P.x - _b.x, P.z - _b.z) < 2.4 ? _b : null; },
-    },
-    takesCar: true, up, down,
+    room: { id: "manhattanQ", tagline: "Next stop: over the bridge", sign: (out, last) => (out ? ["MANHATTAN", last.name + " · the bridge is included"] : ["BROOKLYN", "AVENUE J · you know the way"]) },
+    card: { out: ["Q · to Manhattan", "Stand clear of the closing doors"], back: ["Q · to Brooklyn", "Stand clear of the closing doors"], home: ["Avenue J", "Watch your step"] },
+    view, town: "manhattan", get away() { return { x: O().x + 900, z: O().z + 900 }; },
+    stops: STOPS.map(stopOf),
+    takesCar: true,
     first: ["manhattanQ", "Over the bridge on the Q"],
 });
 
@@ -167,6 +172,8 @@ const AVE_J = [49.2, 238];
 on("boot", () => {
     const P = ctx.pins; if (!SWITCH.on || !P || !P.add) return;
     P.add({ id: "midwood:manhattanQ", name: "The Q to Manhattan", icon: "🌆", cat: "town", town: "midwood", local: AVE_J, group: "midwood", sub: "from Avenue J station, over the bridge", essential: true, hidden: () => !qOn() || here() });
-    P.add({ id: "manhattan:q", name: "The Q home", icon: "🚇", cat: "town", town: "manhattan", local: [STAIR.x, STAIR.land], sub: "Broadway by Gelt Street, down the stairs", essential: true, hidden: () => !qOn() || !here() });
+    for (const q of STOPS) { const p = entrance(q).at(); P.add({ id: q === STOPS[0] ? "manhattan:q" : "manhattan:q:" + q.id, name: q === STOPS[0] ? "The Q home" : "The Q", icon: "🚇", cat: "town", town: "manhattan", local: [p.x, p.z], sub: q.where, essential: true, hidden: () => !qOn() || !here() }); }
 });
-ctx.qtrain = { get on() { return qOn(); }, go: LINE.go, goHome: LINE.goHome, debug: { SWITCH, LINE, Q: LINE.Q, CAR: LINE.CAR, board: LINE.board, find: LINE.find, outbound: LINE.outbound } };
+ctx.qtrain = { get on() { return qOn(); }, stops: STOPS, go: LINE.go, goHome: LINE.goHome, debug: { SWITCH, LINE, Q: LINE.Q, CAR: LINE.CAR, board: LINE.board, find: LINE.find, outbound: LINE.outbound,
+    /** Tests: one more stop, exactly as a row of data.js › STOPS would add it (its entrance goes up with the next visit). */
+    addStop(row) { STOPS.push(row); LINE.L.stops.push(stopOf(row)); } } };

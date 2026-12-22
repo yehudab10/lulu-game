@@ -15,5 +15,10 @@ Look: ▶ PLAY, Avenue J station — or `__lulu3d.ctx.qtrain.go()` / `goHome()` 
 Right behind it 74.1 ms against 72.2 · walking past 72.0 against 70.3 · 30 m off 77.6 against 78.0. Since then its frame uses the cheaper
 material on LOW. 5 draws, 2.6k triangles. Not measured on a real phone.
 
+## The next stop (roadmap 85, Times Square-ish)
+Add a row to `data.js › STOPS` (its header says what each field is) with `time` (s from Broadway · Gelt St), lines for the leg if wanted,
+and `stair: { x, z, h }`: 1.9 m × 5.5 m of kerb-side pavement, clear of lamps, doors and carts. `qtrainstops` shows it working with a made-up
+one. The boards on the railings say "to BROOKLYN" at every stop; the car's sign names the last stop.
+
 ## Left
-Nothing known. A third line (another table for `engine.js`) is a day's work.
+Nothing known.
