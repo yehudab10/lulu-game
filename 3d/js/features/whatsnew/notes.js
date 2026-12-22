@@ -25,6 +25,8 @@ export const NOTES = [
         text: "Sheep on the avenue. A cow in the fast lane. Walk behind the sheep, slowly. The cow you can't push. She does like grass, though." },
     { id: "animals-goat", date: "2026-12-22", kind: "small", emoji: "🐐", title: "A goat got out",
         text: "Find him on the avenue, or borrow one from Yankel. Take the rope. Take him to City Hall. Don't leave paper lying around." },
+    { id: "town-lots", date: "2026-12-22", kind: "small", emoji: "🏗️", title: "Four empty lots",
+        text: "Two in Midwood, two in Lakewood. Say your idea out loud and it goes up: a pickle museum, a park, a hotel for pigeons." },
     { id: "times-square-ish", date: "2026-12-22", kind: "small", emoji: "🌃", title: "Times Square-ish is open",
         text: "Ride the Q past Gelt Street, or drive up Broadway. Look up. On December 31 a ball comes down and everybody counts." },
     { id: "ride-argued", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Not everybody likes your ride",

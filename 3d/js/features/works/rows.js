@@ -10,6 +10,7 @@ export { I };
 import { LOTS, isLot, openLots, buildMins } from "./lots.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
+import { canBuild, nameOf as signOf } from "./building.js";
 import { N } from "./net.js";
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -27,15 +28,20 @@ export function rideOf(idea) {
     const o = idea.opts || {}, by = { coaster: ["coaster", "twister"], spinner: ["spin", "whirl", "wave", "carpet", "swing"], slowride: ["slow", "float"], wheel: ["wheel"] }[idea.what], n = (+idea.seed >>> 0) || 1;
     return R.clean({ move: o.move || (by ? by[n % by.length] : R.MOVE_IDS[n % R.MOVE_IDS.length]), theme: o.theme || R.THEME_IDS[(n >> 4) % R.THEME_IDS.length], size: o.size ?? 1, speed: o.speed ?? 1, safety: o.safety ?? (o.permit === "none" ? 0 : 1), seed: n });
 }
+/** Anything else a lot can hold: a shop, a park, a tower … → its idea, made safe, or null. */
+export const thingOf = idea => { const i = idea && idea.do ? I.clean(idea) : null; return i && canBuild(i.what) ? i : null; };
+export const isShop = o => o.kind === "ride" || (!!o.i && I.isBusiness(o.i));
 const WHATS = { coaster: "coaster", twister: "coaster", drop: "coaster", slow: "slowride", float: "slowride", wheel: "wheel" };
 /** A ride picked from Mr. Fink's plans → the sentence it is ("I'm going to BUILD a ride that spins on the empty lot with my own money"). */
 export const ideaOf = (r, lot, permit) => I.clean({ do: "build", what: WHATS[r.move] || "spinner", where: lot, how: "own", seed: r.seed || 65536, opts: Object.assign({ move: r.move, theme: r.theme, size: r.size, speed: r.speed, safety: r.safety }, permit ? { permit } : {}) });
 
+/** A thing's name (the one on its sign, or what it is) and the numbers books.js counts with. */
+function dress(o) { const p = o.i.opts || {}; o.name = signOf(o.i) || I.WHAT[o.i.what].card.toUpperCase(); o.r = { move: "", theme: o.i.what, size: [0, 1, 2].includes(p.size) ? p.size : 1, speed: 1, safety: 2, seed: o.i.seed % 65536 }; return o; }
 /** What a save says, made safe → the record or null. */
 export function get(key) {
-    const o = own(recs(), key) ? recs()[key] : null; if (!o || typeof o !== "object" || o.kind !== "ride" || !isLot(lotOf(key))) return null;
-    o.r = R.clean(o.r); o.name = R.nameOf(o.r); if (!(o.t0 > 0) || o.t0 > clock() + 864e5) o.t0 = clock(); o.mins = Math.max(0.1, Math.min(600, +o.mins || B.minutes(o.r))); o.paid = Math.max(0, Math.min(1e6, +o.paid || 0));
-    o.box = Math.max(0, Math.min(B.boxHolds(o.r, o.paid), +o.box || 0)); o.beats = Math.max(0, +o.beats || 0); o.coat = Math.max(0, +o.coat || 0); o.full = o.box >= B.boxHolds(o.r, o.paid); if (!isLot(o.at)) o.at = lotOf(key); o.key = key; o.mine = true; return o;
+    const o = own(recs(), key) ? recs()[key] : null; if (!o || typeof o !== "object" || !isLot(lotOf(key))) return null;
+    if (o.kind === "thing") { o.i = thingOf(o.i); if (!o.i) return null; dress(o); } else if (o.kind === "ride") { o.r = R.clean(o.r); o.name = R.nameOf(o.r); } else return null; if (!(o.t0 > 0) || o.t0 > clock() + 864e5) o.t0 = clock(); o.mins = Math.max(0.1, Math.min(600, +o.mins || B.minutes(o.r))); o.paid = Math.max(0, Math.min(1e6, +o.paid || 0));
+    o.box = Math.max(0, Math.min(B.boxHolds(o.r, o.paid), +o.box || 0)); o.beats = Math.max(0, +o.beats || 0); o.coat = Math.max(0, +o.coat || 0); o.full = isShop(o) && o.box >= B.boxHolds(o.r, o.paid); if (!isLot(o.at)) o.at = lotOf(key); o.key = key; o.mine = true; return o;
 }
 export const keys = () => Object.keys(recs()).filter(k => get(k));
 export const pct = o => (o.openAt ? 1 : Math.max(0, Math.min(1, (clock() - o.t0) / 60000 / o.mins)));
@@ -51,7 +57,7 @@ const cache = new Map();
 function viewOf(row) {
     if (row.mine) { const k = keys().find(x => recs()[x].id === row.id); if (k) { const o = get(k); o.at = row.i[2]; o.row = undefined; return times(row, o); } }
     const c = cache.get(row.id); if (c) return times(row, Object.assign(c, { mine: !!row.mine }));
-    const idea = I.rowIdea(row), r = idea && rideOf(idea); if (!r) return null; const o = times(row, { kind: "ride", id: row.id, r, name: R.nameOf(r), by: String(row.n || "").slice(0, 24), paid: 0, box: 0, beats: 0, coat: 0, permit: (idea.opts || {}).permit || "", mine: !!row.mine }); if (cache.size > 40) cache.clear(); cache.set(row.id, o); return o;
+    const idea = I.rowIdea(row), i = idea && !LOTS[row.i[2]].plot ? thingOf(idea) : null, r = i ? null : idea && LOTS[row.i[2]].plot && rideOf(idea); if (!r && !i) return null; const o = times(row, { kind: r ? "ride" : "thing", id: row.id, ...(r ? { r, name: R.nameOf(r) } : dress({ i })), by: String(row.n || "").slice(0, 24), paid: 0, box: 0, beats: 0, coat: 0, permit: (idea.opts || {}).permit || "", mine: !!row.mine }); if (cache.size > 40) cache.clear(); cache.set(row.id, o); return o;
 }
 /** Who's where in a town: { at: Map lot → view, tour: [keys] } */
 export function places(town) {
@@ -61,7 +67,7 @@ export function places(town) {
     return { at, tour };
 }
 /** The lots that stand open. With the relay off there is one, as ever (nobody else could take it). */
-export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l)); return N.on ? L : L.filter((l, i) => P.at.has(l) || !i); };
+export const open = (town, P = places(town)) => { const L = openLots(town, l => P.at.has(l)); return N.on ? L : L.filter((l, i) => LOTS[l].spot || P.at.has(l) || !i); };
 /** The relay's row on a lot (whoever's), or null. */
 export const rowOn = lot => { if (N.on) for (const r of N.rows.values()) if (r.i && r.i[2] === lot) return r; return null; };
 export const forget = key => { delete recs()[key]; saveNow(); };
