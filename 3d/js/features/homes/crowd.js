@@ -314,7 +314,10 @@ const _rp = {};
 function ringStep(p, dt, t) {
     ringAt(p, t, _rp);
     if (p.flee) { p.flee.t -= dt; p.ox += p.flee.vx * dt; p.oz += p.flee.vz * dt; if (p.flee.t <= 0) p.flee = null; }
-    else if (p.ox || p.oz) { const k = Math.exp(-1.6 * dt); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }
+    else if (p.holdT > 0) {                      // (💥 ci/ruckus: she's winding up at them / a fight close by — they stop and stare; the block's clock goes on)
+        p.holdT -= dt; const x = p.x, z = p.z; toWorld(_rp.x, _rp.z, p); p.ox = x - p.x; p.oz = z - p.z;
+    }
+    else if (p.ox || p.oz) { const l = Math.hypot(p.ox, p.oz), k = Math.max(Math.exp(-1.6 * dt), l > 2 ? 1 - 3.2 * dt / l : 0); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }          // (a long way behind: at a run, not a slide)
     toWorld(_rp.x, _rp.z, p);
     p.x += p.ox; p.z += p.oz;
     p.lh = wH(_rp.h);

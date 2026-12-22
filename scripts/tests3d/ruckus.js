@@ -93,6 +93,13 @@ module.exports = {
     const h1 = await hits();
     for (let i = 0; i < 200; i++) { if (i % 40 === 0) await meet("runner"); await t.page.keyboard.press("KeyE"); if (i % 4 === 0) await t.frames(2); }
     t.check("200 ✋ presses beside somebody: nobody hit, her hands stay down", (await hits()) === h1 && await g(`${D}.R.dukes <= 0 && ${D}.ACT.length === 0`));
+    // ── another player's hit, seen here: the person in front of THEM goes over, nothing of it is hers ──
+    await t.frames(60); await g(`(${D}.clear(), true)`); await meet("bubbe"); const h9 = await hits();
+    const st = await g(`import("/3d/js/core/people.js").then(m => { const p = window.__p, o = m.spawnPerson("npcMan", {}); o.obj.position.set(p.x + 1.3, 0, p.z); o.obj.rotation.y = -Math.PI / 2; ctx.scene.add(o.obj); o.obj.updateMatrixWorld(true); const r = ctx.ruckus.playOther(o, "RK:pan:1"); ctx.scene.remove(o.obj); const a = ${D}.actorOf(p); return { r, theirs: !!(a && a.theirs), hearts: ctx.G.hearts }; })`);
+    t.check("another player's pan: the bubbe in front of them flies…", st.r && st.theirs, JSON.stringify(st));
+    await t.until(`__lulu3d.ctx.ruckus.debug.ACT.length === 0`, "she's up and on her way", 60000);
+    t.check("…and never comes for Lulu: no hit counted, no heart", (await hits()) === h9 && (await g(`ctx.G.hearts`)) === st.hearts);
+
     // ── pepper in her pocket keeps the tap ──
     await t.frames(120); await g(`(${D}.clear(), ${D}.lower(), import("/3d/js/core/save.js").then(m => { m.shared.update(s => { s.pepperSpray = 2; }); return true; }))`); await meet("runner"); await t.frames(6);
     const h2 = await hits(); await t.page.keyboard.press("KeyG"); await t.frames(8);

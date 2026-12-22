@@ -2,6 +2,7 @@
 // each is asked NEVER again. Children, animals, Ima's family, Dina, soldiers, friends and other players are offered by nobody.
 import { ctx } from "../../core/ctx.js";
 import { C as CR } from "../homes/crowd.js";
+import { livePeople } from "../../core/people.js";
 import { NATURES, ONLOOKERS, TUNE } from "./data.js";
 
 /** The crowd's grown-ups on their own feet (homes' `type`): anyone else on the street isn't one of the kinds below. */
@@ -46,7 +47,24 @@ export function offers(x, z, r) {
 /** A child this near: nothing starts. */
 export function childNear(x, z, r = TUNE.kids) {
     for (const p of peds()) if (p.out !== false && p.x != null && Math.hypot(p.x - x, p.z - z) < r && isKid(p)) return true;
-    return false;
+    return otherKid(x, z, r);
+}
+/** The children who aren't the sidewalk's: on a ride, in its queue, at a booth, in a parade, a family's own (any figure drawn from a child's
+ *  model, wherever a feature put it). Only asked when she's about to start something — never every frame. */
+const KID = /kid|dina|child|baby/i;
+function otherKid(x, z, r) {
+    for (const p of livePeople()) {
+        const o = p.obj; if (!o || !KID.test(o.userData.personKey || "")) continue;
+        let q = o, seen = true; while (q.parent) { if (!q.visible) seen = false; q = q.parent; }
+        if (!seen || q !== ctx.scene) continue;
+        const e = (o.updateWorldMatrix(true, false), o.matrixWorld.elements); if (Math.hypot(e[12] - x, e[14] - z) < r) return true;
+    }
+    let hit = false;
+    ctx.scene.traverseVisible(g => {                                           // (instanced children: a parade, a holiday's groups)
+        if (hit || !g.name || !g.name.startsWith("HomesRig:") || !/kid/i.test(g.name)) return;
+        g.traverse(im => { if (hit || !im.isInstancedMesh) return; const a = im.instanceMatrix.array; for (let i = 0; i < im.count; i++) if (Math.hypot(a[i * 16 + 12] - x, a[i * 16 + 14] - z) < r) { hit = true; return; } });
+    });
+    return hit;
 }
 
 // ── where nothing starts ─────────────────────────────────────────────────
@@ -60,6 +78,8 @@ export function quietPlaces() {
     hs = { id: T.id, n: Object.keys(T.spots).length, list: Object.keys(T.spots).filter(k => HOLY.test(k)).map(k => Object.assign({ k }, T.spot(k))).filter(s => s.x != null) };
     return hs.list;
 }
+/** Is she anywhere it could be at all (cheap: asked while she walks)? */
+export const inTownHere = () => !!(ctx.town && ctx.town.active);
 /** "" = fine here · else why not: "holy" | "abroad" | "kids" | "day" | "dina" | "town" */
 export function placeSays(x, z) {
     if (!ctx.town || !ctx.town.active) return "town";

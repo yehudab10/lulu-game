@@ -20,9 +20,9 @@ const calm = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)"
 export const soft = () => !!calm.matches;
 /** Is (x, z) inside something solid at height y: a shopfront, a tree, a post, a parked or standing car (over its roof they fly on)? */
 const _lc = {};
-export function solid(x, z, y = 0) {
+export function solid(x, z, y = 0, wide = false) {
     for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) {
-        if (c.off) continue;
+        if (c.off || (wide && c.r < 0.7 && c.kind !== "car")) continue;          // (wide: what somebody can SPLAT on — not a lamp post, a bin, a sign: they fly past those)
         const dx = x - c.x, dz = z - c.z, R = c.r + 0.12;
         if (dx * dx + dz * dz < R * R) { const top = topOf(c); if (y < (top != null ? top : c.kind === "car" ? 1.45 : 3.5)) return true; }
     }
@@ -49,6 +49,7 @@ export function impact(x, y, z, W, power, big) {
     fx.word(x, y + 1.0, z, say1(big ? W.word : W.soft || W.word), big);
     shake(0.08 + power * 0.3);
 }
+export const wideSolid = (x, z, y) => solid(x, z, y, true);
 /** What a tumble makes on its way (the same for her and for them). */
 export function tumbleFx(b, W, power, turnsHead) {
     return (ev, p) => {
@@ -68,8 +69,20 @@ export function tumbleFx(b, W, power, turnsHead) {
     };
 }
 
+/** They go roughly where they were hit to — up to 40° aside for open ground: past the parked cars, not behind them, and to where she can see it. */
+function openWay(x, z, dx, dz, power, W) {
+    const far = 1.5 + 4 * power * (0.6 + W.weight * 0.5), c = ctx.camera.position; let best = { x: dx, z: dz }, bs = -1e9;
+    for (const a of [0, 0.35, -0.35, 0.7, -0.7]) {
+        const s = Math.sin(a), k = Math.cos(a), ux = dx * k + dz * s, uz = dz * k - dx * s; let free = far;
+        for (let r = 0.7; r <= far + 0.8; r += 0.6) if (solid(x + ux * r, z + uz * r, 0, true)) { free = r - 0.6; break; }
+        const ex = x + ux * free, ez = z + uz * free; let seen = 1;           // (from the camera to where they'll lie: a car in between hides them)
+        for (let q = 0.35; q < 0.95; q += 0.15) if (solid(c.x + (ex - c.x) * q, c.z + (ez - c.z) * q, c.y + (0.6 - c.y) * q)) { seen = 0; break; }
+        const v = free / far * 1.4 + seen - Math.abs(a) * 0.5; if (v > bs) { bs = v; best = { x: ux, z: uz }; }
+    }
+    return best;
+}
 /** 💥 Lulu's hit lands on somebody of the street. power 0…1. → the actor | null (they're on the never list / gone) */
-export function hitPed(p, W, power, from) {
+export function hitPed(p, W, power, from, theirs = false) {
     if (!p || never(p)) return null;
     let a = actorOf(p);
     const wasFighting = !!(a && a.mode === "fight");
@@ -77,12 +90,14 @@ export function hitPed(p, W, power, from) {
     if (!a) { a = { p, b: new PedBody(p), nat: natureOf(p), t: 0, mode: "", hp: 0, landed: 0 }; a.N = NATURES[a.nat]; a.hp = a.N.fight || 0; ACT.push(a); }
     const S = a.b.S;
     let dx = S.x - from.x, dz = S.z - from.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    if (power >= 0.3) { const o = openWay(S.x, S.z, dx, dz, power, W); dx = o.x; dz = o.z; }
     crowdHush(p);
     impact(S.x - dx * 0.2, S.y + 1.25, S.z - dz * 0.2, W, power, power >= 0.45);
-    a.tum = new Tumble(a.b, { dx, dz, power, W, solid, on: tumbleFx(a.b, W, power), calm: soft() });
+    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, on: tumbleFx(a.b, W, power), calm: soft() });
     a.mode = "tumble"; a.t = 0; a.hits = (a.hits || 0) + 1; a.last = power; a.pw = power;
-    if (wasFighting) a.hp--;
+    if (wasFighting && !theirs) a.hp--;
     a.b.apply(0);
+    if (theirs) { if (!wasFighting) { a.theirs = true; a.hp = 0; a.done = true; } return a; }          // (another player's: it plays, and that's all — no law, no memory, nobody comes for HER)
     tell("hit", { p, nature: a.nat, power, W, x: S.x, z: S.z, defence: wasFighting || !!a.cousin });
     if (power >= 0.3) watchers(S.x, S.z, p);
     return a;
@@ -97,7 +112,7 @@ function watchers(x, z, not) {
     let said = 0;
     for (const { p } of near) {
         const w = watcherOf(p), D = ONLOOKERS[w];
-        p.lookAt = { x, z }; p.lookAtT = 5; p.chatT = Math.max(p.chatT || 0, 4.5); p.rkWatch = w;
+        p.lookAt = { x, z }; p.lookAtT = 5; p.chatT = Math.max(p.chatT || 0, 4.5); p.holdT = 4.5; p.rkWatch = w;
         if (D.pose === "cheer") p.hopT = 2.4; else if (D.pose === "wave") p.waveT = 3; else p.pointT = 3.5;
         if (talk && said < 2 && Math.random() < 0.6) { said++; const line = say1(D.lines); setTimeout(() => { if (!p.stunt) crowdSay(p, line, 2.4, "nice"); }, 900 + said * 1100); }
     }
@@ -117,6 +132,7 @@ const faceHer = (S, dt) => { const h = her(); if (h) turn(S, Math.atan2(h.x - S.
 /** They're up. Now what? */
 function answer(a) {
     const S = a.b.S; a.t = 0; a.tum = null; S.pose.w = 0; S.walk = 0;
+    if (a.theirs) { a.mode = a.nat === "back" || a.nat === "runner" ? a.nat : "leave"; if (a.mode !== "leave") a.b.say(say1(a.N.lines), 2.6); return; }
     if (a.hp > 0) { a.mode = "fight"; a.ph = "square"; a.cool = 0.7; if (!a.told) { a.told = true; a.b.say(say1(a.N.lines)); } tell("squares", { p: a.p }); return; }
     if (a.N.fight) { a.mode = "leave"; a.b.say(say1(a.N.lost)); tell("won", { p: a.p }); return; }
     a.mode = a.done ? "leave" : a.nat; a.done = true;

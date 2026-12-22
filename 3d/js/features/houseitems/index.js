@@ -414,8 +414,10 @@ function propOf(id) {
     return c;
 }
 function luluPerson() { const f = F(); return f && f.lulu; }
+/** (💥 a wind-up / a hit of features/ruckus is a scripted moment on foot: the thing stays in her hand, and friends hear of it) */
+const inHerHand = () => onFoot() || !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.ruckus && ctx.ruckus.active);
 function syncProp(force = false) {
-    const it = onFoot() ? cur() : null;
+    const it = inHerHand() ? cur() : null;
     const want = it && !(R.worn && R.worn.id === it.id) ? it.id : "";
     if (!force && want === R.propId && (!R.prop || R.prop.parent)) return;
     if (R.prop && R.prop.parent) R.prop.parent.remove(R.prop);
@@ -669,7 +671,9 @@ ctx.houseitems = {
     get shown() { return R.lent ? R.lent : R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.worn ? R.worn.id : null; },
     /** What she just did, for her update (multiplayer d.ha / party x.ha): [code, seq] for ~1.2 s after, else null. */
-    get wireAct() { const w = R.wire; return w && (ctx.time || 0) - w.t < 1.3 && onFoot() ? [w.code, w.seq] : null; },      // (game time: ≥ one 1 s send)
+    get wireAct() { const w = R.wire; return w && (ctx.time || 0) - w.t < 1.3 && inHerHand() ? [w.code, w.seq] : null; },      // (game time: ≥ one 1 s send)
+    /** 💥 features/ruckus: a hit of hers, on the same wire. */
+    showAct(kind) { const code = WIRE.indexOf(kind); if (code < 0) return false; R.wire = { code, seq: ((R.wire && R.wire.seq) | 0) % 999 + 1, t: ctx.time || 0 }; return true; },
     /** Another player's walker did a prop action (their d.ha / x.ha): play it on them once per seq — clamped to the known
      *  codes (an unknown one plays nothing), only near enough to see. person = their Person, ha = [code, seq], hand = their hand item. */
     playOther(person, ha, hand) {
@@ -679,9 +683,10 @@ ctx.houseitems = {
         U.hiSeq = seq;
         const kind = code >= 0 && code < WIRE.length ? WIRE[code] : null;
         if (!kind) return false;
-        const me = ctx.foot && ctx.foot.pos, o = person.obj.position;
+        const me = ctx.foot && ctx.foot.pos, o = person.obj.getWorldPosition(new THREE.Vector3());          // (a stranger's walker hangs in its ghost's group: its own position is 0, 0 — far from the origin nobody's prop action was ever seen)
         if (me && Math.hypot(o.x - me.x, o.z - me.z) > 40) return false;
         const D = hand && ITEMS[hand] ? hand : null;
+        if (kind.startsWith("RK:")) return !!(ctx.ruckus && ctx.ruckus.playOther && ctx.ruckus.playOther(person, kind));
         R.otherPlayed = (R.otherPlayed | 0) + 1; R.otherLast = kind;
         return play(kind, { env: otherEnv(person), prop: D ? () => propOf(D) : null, held: () => U.hiHand || null });
     },

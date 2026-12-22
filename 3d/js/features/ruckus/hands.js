@@ -14,7 +14,7 @@ import { TUNE, WEAPONS, weaponOf, LINES } from "./data.js";
 import { RigBody } from "./body.js";
 import { SWINGS, guard, Tumble, clamp } from "./moves.js";
 import { offers, placeSays, natureOf } from "./people.js";
-import { hitPed, impact, tumbleFx, solid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
+import { hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
@@ -54,6 +54,8 @@ function refuse(why) {
     if (R.saidT > ctx.time) return; R.saidT = ctx.time + 3;
     say(say1(why === "kids" ? LINES.kids : why === "day" ? LINES.day : LINES.holy)); tell("refused", { why });
 }
+/** 🌍 Everyone near her sees it: a code on her own update (houseitems' `ha`: no message of its own) — index.js › playOther draws it there. */
+const shown = (wid, big) => { try { ctx.houseitems.showAct(`RK:${wid}:${big ? 1 : 0}`); } catch (e) { /* no houseitems */ } };
 /** Put them up. */
 export function dukes(quiet = false) { const was = R.dukes > 0; R.dukes = TUNE.dukes; if (!was && !quiet) { say(say1(LINES.dukes)); snd("boing"); tell("dukes"); } }
 export function lower() { R.dukes = 0; }
@@ -87,6 +89,7 @@ function stepStrike(dt, P) {
         if (!R.quick) {
             if ((R.ticks -= dt) <= 0) { R.ticks = 0.15 - R.P * 0.08; snd("windup", R.P); }
             if (R.P > 0.85 && Math.random() < dt * 14) fx.burst(S.x, 0.15, S.z, "dust", 2, 1.4, 0.5, 0.4);
+            if (t && !t.stunt) { t.holdT = 0.5; t.chatT = Math.max(t.chatT || 0, 0.5); }          // (nobody strolls on under a raised frying pan)
             // they notice
             if (t && !R.eyed && R.w > 0.28 && !t.stunt) { R.eyed = true; t.lookAt = { x: S.x, z: S.z }; t.lookAtT = 2; t.chatT = Math.max(t.chatT || 0, 1.6); if (Math.random() < 0.5) tell("eyed", { p: t, line: say1(LINES.eye) }); }
             if (P.roll || P.interact || P.jump || ctx.dialogOpen) { R.rollNext = !!P.roll; SWINGS[how](S, 0, 0, 0); tell("cancelled"); endStrike(); R.cool = 0.15; return false; }
@@ -107,6 +110,7 @@ function stepStrike(dt, P) {
     SWINGS[how](S, Math.min(2, k), R.P, R.w);
     if (!R.done && R.w >= (R.quick ? 0.05 : 0.07)) {
         R.done = true;
+        shown(R.wid, R.power >= 0.45);
         const d = t ? Math.hypot(t.x - S.x, t.z - S.z) : 9, a = d < W.reach + 0.55 ? hitPed(t, W, R.power, { x: S.x, z: S.z }) : null;
         if (a) { R.freeze = a.tum.stop; try { rumble(0.25 + R.power * 0.5, 0.35 + R.power * 0.6, 90 + R.power * 160); } catch (e) { /* */ } }
         else if (t && R.force.static && R.force.static(t)) R.freeze = 0.08;
@@ -133,7 +137,7 @@ HER.hit = ({ dx, dz, W, power }) => {
     f.vel.set(0, 0, 0);
     R.body = new RigBody(f.lulu, (x, z) => { f.pos.x = x; f.pos.z = z; });
     impact(R.body.S.x, 1.25, R.body.S.z, W, power, true);
-    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid, on: tumbleFx(R.body, W, power), calm: soft() });
+    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, on: tumbleFx(R.body, W, power), calm: soft() });
     R.hurt++; R.fatal = false;
     try { rumble(0.9, 1, 320, true); } catch (e) { /* */ }
     if (big && !party) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)
@@ -164,7 +168,7 @@ export function tickHands(dt) {
     if (R.cool > 0) R.cool -= dt; if (R.shiner > 0) R.shiner -= dt;
     if (R.rollNext && ctx.foot && ctx.foot.phase === "walk") { R.rollNext = false; footMove(); return; }
     if (!R.live() || !walking()) { R.pend = !!(input.itemHeld && (P.item || R.pend) && R.mode === ""); if (R.mode === "" && !R.tum) { R.down = -1; if (ctx.foot && ctx.foot.phase !== "script") R.dukes = 0; } return; }
-    if ((R.nearT -= dt) <= 0) { R.nearT = 0.12; R.near = aim(); if (R.near && !fighting() && ctx.foot.pos && placeSays(ctx.foot.pos.x, ctx.foot.pos.z) === "town") R.near = null; }
+    if ((R.nearT -= dt) <= 0) { R.nearT = 0.12; R.near = aim(); }
     if (R.dukes > 0) {
         R.dukes = fighting() ? Math.max(R.dukes, 0.5) : R.dukes - dt;
         if (P.interact) lower();                                               // (she'd rather talk)

@@ -193,7 +193,8 @@ export class Tumble {
     }
     wall() {
         const S = this.S;
-        S.h = Math.atan2(-this.dx, -this.dz); this.back = -1; S.roll = 0; this.yw = Math.max(0.25, Math.min(2.2, S.y + 0.35)); S.y = this.yw;
+        S.h = Math.atan2(-this.dx, -this.dz); this.back = -1; S.roll = 0; const tall = this.solid(S.x + this.dx * 0.5, S.z + this.dz * 0.5, 2.2);          // (a car's side: low on it, never over its roof)
+        this.yw = tall ? Math.max(0.25, Math.min(2.2, S.y + 0.35)) : 0.12; S.y = this.yw;
         this.on("splat", this.p); this.go("splat");
     }
     clean() { const S = this.S; S.sx = S.sy = S.sz = 1; S.pitch = S.roll = S.y = 0; S.pose.w = 0; }

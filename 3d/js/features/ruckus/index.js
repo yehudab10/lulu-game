@@ -10,7 +10,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { addTouchButton, input } from "../../input.js";
 import { footCrime } from "../crime/common.js";
 import { ID, SWITCH, TUNE, WEAPONS, NATURES, ONLOOKERS, COURT, weaponOf } from "./data.js";
-import { ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
+import { impact, solid, ACT, ON, tick, clear, hitPed, join, fighting, FIGHT, HER, actorOf } from "./engine.js";
 import { R, tickHands, guardPose, owns, lit, dukes, lower, aim, inHand, emptyHands, walking, takes, pepper } from "./hands.js";
 import { never, offers, natureOf, quietPlaces, placeSays, childNear, FORCE, peds } from "./people.js";
 import { birdsOut, starsOut } from "./fx.js";
@@ -46,21 +46,40 @@ ON.push((ev, d) => {
     try { if (ctx.react && ctx.react.did) ctx.react.did("ruckus:" + (d.power >= 0.45 ? "hit" : "shove"), d.power >= 0.45 ? { feared: 1, trusted: -1, wild: 1 } : { wild: 1 }, [], "street"); } catch (e) { /* no react */ }
 });
 
-// ── the picture: while a big one plays out and she stands still, the camera eases out to her side, so she isn't standing in front of it ──
-const _from = new THREE.Vector3(), _look = new THREE.Vector3(), FR = { from: _from, look: _look, rate: 3.2 };
-let frameP = null, frameT = 0, side = 1;
-ON.push((ev, d) => { if (ev === "hit" && d.power >= 0.45) { frameP = d.p; frameT = 5; side = 0; } });
+// ── the picture: while a big one plays out and she stands still, the camera takes one step aside (never a cut, she stays in it), to the side
+//    where no parked car stands in the way; walking, looking round or somebody hitting back ends it ──
+const _from = new THREE.Vector3(), _look = new THREE.Vector3(), FR = { from: _from, look: _look, rate: 2.6 };
+let frameP = null, frameT0 = 0, side = 0;
+ON.push((ev, d) => { if (ev === "hit" && d.power >= 0.45) { frameP = d.p; frameT0 = ctx.time; side = 0; } });
+/** Can a lens there see the spot (h m up)? */
+const sees = (x, z, h = 0.7) => { for (let q = 0.12; q < 0.96; q += 0.12) if (solid(_from.x + (x - _from.x) * q, _from.z + (z - _from.z) * q, _from.y + (h - _from.y) * q)) return false; return true; };
 on("boot", () => {
     if (wanted() && ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(F => {
-        if (!frameP || (frameT -= 1 / 60) <= 0 || !frameP.stunt || !live() || input.lookDrag || Math.hypot(input.moveX, input.moveY) > 0.2) { frameP = null; return null; }
-        const a = actorOf(frameP); if (!a || a.mode === "fight" || a.mode === "home" || a.mode === "leave") return null;
-        const S = frameP.stunt, x = F.pos.x, z = F.pos.z; let dx = S.x - x, dz = S.z - z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-        const at = s => { _from.set(x - dx * 2.6 + dz * 2.5 * s, 2.15, z - dz * 2.6 - dx * 2.5 * s); return !ctx.foot.debug.camSolid(_from.x, _from.z); };
-        if (!side) side = at(1) ? 1 : at(-1) ? -1 : 2;
-        if (side === 2 || !at(side)) return null;
-        _look.set(x + dx * l * 0.55, 1.0 + Math.max(0, S.y) * 0.4, z + dz * l * 0.55); return FR;
+        if (!frameP) return null;
+        const a = frameP.stunt && actorOf(frameP);
+        if (!a || ctx.time - frameT0 > 4.2 || !live() || input.lookDrag || Math.hypot(input.moveX, input.moveY) > 0.2 || a.mode === "fight" || a.mode === "home" || a.mode === "leave") { frameP = null; return null; }
+        const S = a.b.S, x = F.pos.x, z = F.pos.z, up = innerHeight > innerWidth; let dx = S.x - x, dz = S.z - z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+        const put = s => { const b = up ? 4.4 : 3.4, w = up ? 1.7 : 2.4; _from.set(x - dx * b + dz * w * s, up ? 2.7 : 2.3, z - dz * b - dx * w * s); };
+        const ok = s => { put(s); return !ctx.foot.debug.camSolid(_from.x, _from.z) && !solid(_from.x, _from.z, _from.y) && sees(S.x + dx, S.z + dz) && sees(x, z, 1); };
+        if (!side) { const c = ctx.camera.position, near = (c.x - x) * dz - (c.z - z) * dx >= 0 ? 1 : -1; side = ok(near) ? near : ok(-near) ? -near : 9; }
+        if (side === 9) { frameP = null; return null; }                      // (no better place: her own camera stays as it is)
+        put(side); _look.set(x + dx * l * 0.5, 1.05 + Math.max(0, S.y) * 0.35, z + dz * l * 0.5); return FR;
     });
 });
+const _p = new THREE.Vector3();
+/** Another player's hit, seen here: their swing, the word, and whoever stands there in OUR street goes flying (in a shared town that's the same
+ *  person). No law, no memory, no answer to HER; a child near them → only the swing. Their settings are theirs: nobody of ours is ever hit by it. */
+function playOther(person, kind) {
+    if (!live() || !person || !person.obj) return false;
+    const [, wid, b] = kind.split(":"), W = WEAPONS[wid], big = b === "1"; if (!W || wid === "handbag") return false;
+    person.obj.getWorldPosition(_p); const e = person.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]);          // (which way they face in the world: a ghost's group does the turning)
+    try { person.act(W.how === "swing" ? "swing" : W.how === "swat" ? "swat" : "give"); } catch (e) { /* a body without gestures */ }
+    const t = childNear(_p.x, _p.z) ? null : offers(_p.x, _p.z, 2.8).map(o => o.p).find(p => (p.x - _p.x) * Math.sin(h) + (p.z - _p.z) * Math.cos(h) > -0.4);
+    S.seen = (S.seen | 0) + 1;
+    if (t && ACT.length < 8) hitPed(t, W, big ? 0.75 : 0.2, { x: _p.x, z: _p.z }, true);
+    else impact(_p.x + Math.sin(h), 1.25, _p.z + Math.cos(h), W, big ? 0.6 : 0.2, big);
+    return true;
+}
 
 // ── the button (its own only when her hands are empty: with a thing in hand it IS the 🎒 button) ──
 const GLOVE = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M12 25c-3-9 3-17 13-17 9 0 15 6 14 14-.6 5-3 7-4 11H17c-1-3-4-5-5-8z" fill="#E53935" stroke="#4A1512" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 21c-5-1-8 3-6 7s7 5 11 3c3-2 2-6-1-7" fill="#EF5350" stroke="#4A1512" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 14c3-2 8-2 11 0" stroke="#FFCDD2" stroke-width="2.6" stroke-linecap="round" fill="none"/><rect x="15" y="33" width="21" height="8" rx="3" fill="#FFF8E1" stroke="#4A1512" stroke-width="2.6"/></svg>`;
@@ -81,6 +100,9 @@ ctx.ruckus = {
     get owns() { return owns(); },
     /** features/garage asks: empty-handed beside somebody, a press waits for a tap (spray) or a hold (this). */
     get takes() { return takes(); },
+    /** she's been knocked over (foot's animCode: friends see her flat) */
+    get down() { return !!R.tum; },
+    playOther,
     get active() { return ACT.length > 0 || R.mode !== ""; },
     never, get fighting() { return fighting(); },
     debug: { never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },

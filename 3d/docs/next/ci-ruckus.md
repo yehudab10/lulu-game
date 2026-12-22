@@ -76,5 +76,6 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 
 ## Hand-over (step 1, 2026-12-22)
 Done: the engine, hands + nine props, seven answers + four kinds of onlookers, law, memory, setting, the button, test `ruckus`.
-Left in step 1: herring / trophy etc. looked at one by one; the cop + the crooks still get houseitems' BONK (their chase code owns their place); friends seeing it (rule 11);
-the never list walked in every town, not only Midwood; `closeness` of the Shmooze telling it. Then steps 2–5 as planned.
+Asked by the coordinator before it goes ON (2026-12-22): strangers see it · the button by a real finger both ways + a controller · the never list in every town ·
+no pepper toast · people go where she can see them + the camera's one step aside · close pictures (`3d/docs/qa/ruckus-5-*.jpg`) · `law`. All built; the switch waits for the yes.
+Left in step 1: the props looked at one by one; the cop + the crooks still get houseitems' BONK (their chase code owns their place). Then steps 2–5 as planned.

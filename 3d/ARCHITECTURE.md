@@ -6860,7 +6860,8 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 - **Add a person's answer:** a row in `NATURES` (weights `w` / `m`, lines; `fight` + `hits` + `with` = they hit back) and, if they DO something new, a function of the same name in `ANSWERS` (`(a, dt) → still going?`, it writes `a.b.S`).
 - **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
 - **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW: ~+50 draws, the frame's time within noise (`scripts/looktest/ruckusperf.js`).
-- **Party parity / golden rule 11:** off in a party (step 5). Near strangers a hit is still only on HER screen: what's left is a field on her update, as houseitems' `ha`.
+- **Party parity / golden rule 11:** off in a party (step 5). A stranger near her SEES it: her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
+- **Children outside the crowd** (rides, queues, booths, parades): `people.js › otherKid` — any figure from a child's model within `TUNE.kids`; asked only when she's about to start something. Tests `ruckustowns`, `ruckustouch` (`up`).
 
 ## What gets built (`features/works/`, roadmap 88 B, `ci/works`)
 
