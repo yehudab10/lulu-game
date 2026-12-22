@@ -75,7 +75,7 @@ export function afterStep() {
 /** Harness: hold at frame (now + frames) or the first step `code` is truthy. Returns hit-now. */
 export function setGate({ frames = 0, code = "", scope = true } = {}) {
     let fn = null;
-    // (the condition is written for the PAGE: `import("./js/…")` in it means 3d/js, not a folder beside this file)
+    // (the condition is written for the PAGE: a relative dynamic import in it means 3d/js, not a folder beside this file)
     if (code) code = code.replace(/\bimport\((["'`])\.\//g, (m, q) => `import(${q}${new URL("./", document.baseURI).href}`);
     // (scope: L3 + ctx in scope like party3d's waitOn; scope false = page globals only, like smoke3d's t.until)
     if (code) fn = scope ? new Function("L3", "ctx", `try { return !!(${code}); } catch (e) { return false; }`)
