@@ -3,26 +3,27 @@
 The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.md` › What gets built.
 
 ## Where it stands
-1. **A ride of her own on Coney's empty plot: LANDED 2026-12-22.** 12 moves × 15 themes, plans → hole → scaffold → ribbon → riding → the box → tear down.
-2. **The same ride for everybody.** The relay half is WRITTEN + TESTED, not deployed: `server/ideas.mjs` (its header = the endpoints), `node server/test-ideas.mjs`, wired into `mp-worker.js` + `local-relay.js` (`IDEAS=1` switches it on there), `WORLD.ideas: 0`; `civic.mjs` got a read-only `mayorOf(town)`. It imports `features/bigidea/{ideas,blocks,people}.js` (ci/bigidea's: copied here as of 0f55e60a; theirs wins in a merge) and `features/works/lots.js`.
-   **Left: the client.** (a) `plot.js` keeps its state in one `S`: make it a factory, one per lot of `lots.js`; add plots `extra2`, `extra3` to `coney/layout.js` (free ground: x -166 and -204, z 54; W 15th St is at x -132) shown by `openLots()`. (b) `net.js`: config once, `list?town=coney` on arrival and every ~60 s while there, `hello` once a visit; a lot shows the relay's row, else her own save's. `raise` = `start` first, THEN the coins; a lot lost in the same second costs nothing. (c) her offline ride moves to the relay when it wakes: `start` on its lot, else the first free one, else it waits "in my cousin's garage". (d) stage from `t` (+ `s`: rush, open), so friends see one scaffold; the ride's clock is already shared. (e) seats: 4084-4095 are 6 + 6 hands up for ONE lot; three lots need 2 + 2 each, or free ids elsewhere (the map is in `useit/index.js`'s header). (f) a stranger's ride: ride it (fare from `tune.js`, a sink), back it / fight it (`answer`), report it. (g) `scripts/tests3d/workspals.js`: two players, one ride, `IDEAS=1`.
-3. Buildings from an idea's tags + a seed, lots in Midwood + Lakewood, then Manhattan.
-4. Coney's powers (the Boardwalk Association, Fink, the booths' protection, the inspector), building without a permit end to end: with ci/bigidea. The red stop-work paper: `ctx.works.paper(id, on)` is promised to them, not built.
+1. **A ride of her own on Coney's plot: LANDED 2026-12-22.** 12 moves × 15 themes, plans → hole → scaffold → ribbon → riding → the box → tear down.
+2. **The same ride for everybody: the game's side + the relay's half, `WORLD.ideas: 0`.** `server/ideas.mjs` (its header = the endpoints; `node server/test-ideas.mjs`), `net.js`, `rows.js`, `mood.js`, a plot a lot. Works with the switch off, on, and the relay down (`workspals`). **To switch on:** the coordinator deploys with 0, looks at `/ideas/config` (`{ off: 1 }`), sets 1, deploys again. Then add the note below to `whatsnew/notes.js`.
+   > 🎡 **One boardwalk for everybody** (big): "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it."
+3. **The balance: settled** with ci/bigidea. A beat on a lot = 25 minutes of play or more, and never two within 2 real hours (engine + relay); nothing falls before beat 4; Ima texts at the first fight and when she's losing; a letter from Mr. Fink with coins when it's down. A coaster: about 15 % stand alone, 70–79 % fought for; an enormous one about 4 % / 52 %.
+4. **Next: buildings** from an idea's tags + a seed, lots in Midwood + Lakewood, then Manhattan. `lots.js` rows need `kinds: ["work", "shop"]`; `engine.js › can` and `rideOf` know rides only.
+5. Coney's powers (the Boardwalk Association, Fink, the booths' protection, the inspector), building without a permit end to end. The red stop-work paper: `ctx.works.paper(id, on)` is called by bigidea's engine, not built.
 
 ## Decided
-- The ride itself stands on the plot while she chooses: no separate picture, no sliders. Fink's menu is six words she can change.
-- Building takes 4 / 7 / 12 real minutes by size (cheap ¾, careful 1¼), goes on while she's away; overtime = 12 % of the price for what's left.
-- Money is bigidea's rate (240 beats to pay back), counted in PLAYED time, so nothing piles up overnight. The box holds 12 beats: then Tzvi shuts the gate until she empties it (a full box, not a cap on her).
-- Her own ride is free to her. Scrap 10 % of the price once open; half back if she calls it off while it's a hole.
-- `layout.js`'s height for the plot is 30 m now (was 14): nothing stands behind it but the back of the shops.
-- The ribbon needs her: a finished ride waits for her to open it.
-
-- **A lot everybody wants:** one lot a player in a town; hers for 14 days, kept again in the last 4 by paying ground rent; when her time is up it stands until somebody else wants it, and only then goes. Not seen for 6 days = gone. Fink finds the next lot when the ones before are taken (3 today). A law lasts 7 days at most. Five different reporters = its time is up tomorrow (never at once: friends can't knock a ride down).
-- One answer a player, counted on the NEXT beat, so what already happened never changes. The voters and the owner's id are never sent out.
+- The ride itself stands on the plot while she chooses. Building takes 4 / 7 / 12 real minutes by size (cheap ¾, careful 1¼); overtime = 12 % of the price for what's left. A ride can open while it's still being argued about.
+- Money is bigidea's rate (240 beats to pay back), in PLAYED time. The box holds 12 beats. Her own ride is free to her. Scrap 10 % once open, half back while it's a hole; fought down 25 %; taken down by reports 50 %. Always under what it cost.
+- **One lot a player in a town**, on or off the relay; hers for 14 days, kept again in the last 4 for ground rent (2 %). When her time is up it stands until somebody wants it and no other lot is free. Not seen for 6 days = the lot goes.
+- **Losing a lot never loses the ride:** it goes up again on the next free one as it stood; till then it's at a fair in New Jersey and the box still comes to her. Only a lost fight or five reports take the ride itself, and she's written to.
+- Five different reporters = down the next day, and three days before she may build again. Only she sees that it's coming.
+- `raise` first, coins after. No line when she buys = her own town's ride, entered at the relay the next time she comes.
+- No username yet, or the relay down: her ride stands on her own screen.
+- One answer a player, counted on the NEXT beat. A stranger's fare goes to nobody. The voters and the owner's id are never sent out.
+- A run on a lot takes the row's id before its first beat; if the row comes later, the run stays her own.
 
 ## Open
-- A coaster left alone still falls ~97 % of the time, not before beat 4 now; fought for, ~43 % stand (ci/bigidea, 0f55e60a).
-- For rides raised by works the box is the money: bigidea must not pay `till` as well.
+- Three lots on Coney fill up quickly. More would fit on the sand between the steps (x -92, 37, 110, 190; z 123, facing the city): measure them on LOW first.
+- What people say about a ride reaches only those standing by it. The paper and the radio know her own ideas only (`bigidea/ties.js`).
 
 ## Look, test
-`node scripts/works-sheet.js rides --n 24 --seed 5` (also `cars`, `--night`, `--each move`, `--only move=drop,theme=pickle`). `SMOKE3D_ONLY=works|worksride|worksrules|worksleaks node scripts/smoke3d.js --shots`; `WORKS_RIDE=coaster,pigeon,1,1,0,4 WORKS_UP=1 WORKS_TIME=night`.
+`node scripts/works-sheet.js rides --n 24 --seed 5` (also `cars`, `--night`, `--each move`, `--only move=drop,theme=pickle`). `SMOKE3D_ONLY=works|worksride|… node scripts/smoke3d.js --shots`; `WORKS_RIDE=coaster,pigeon,1,1,0,4 WORKS_UP=1 WORKS_TIME=night`.

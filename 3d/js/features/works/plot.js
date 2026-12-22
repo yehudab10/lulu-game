@@ -98,18 +98,20 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
 
     // ── Mr. Fink and the plans: the ride itself stands there while she's choosing (that's what a plan is for) ──
     const WORDS = { size: ["Small", "A good size", "Enormous"], speed: ["Careful", "Quick", "Much too fast"], safety: ["As little as possible", "The usual", "Spare no expense"] };
-    async function plans() {
-        if (S.ui || S.riding || S.talking || S.mode !== "empty") return; if (!W.free(LOT) && !W.tour()) return void K.say(S.fink && S.fink.obj, T.one, 4); const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
+    /** over: somebody else's time on this lot is up, and she wants it. */
+    async function plans(over = false) {
+        if (S.ui || S.riding || S.talking || S.mode !== (over ? "open" : "empty")) return; if (!over && !W.free(LOT) && !W.tour()) return void K.say(S.fink && S.fink.obj, T.one, 4); const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
         let seed = (Math.random() * 60000) | 0, dice = () => R.clean({ move: pick(R.MOVE_IDS), theme: pick(R.THEME_IDS), size: 1, speed: 1, safety: 1, seed: seed = (seed * 7 + 131) % 60000 }), r = dice(), built = null;
         const tour = W.tour(); if (tour) { S.talking = S.fink; const c = await choose(FINK.name, T.tour(tour.name), [tour.n ? `Empty the box · ${tour.n} coins` : "Is it behaving?", "Good"], { emoji: "🎢", person: S.fink }); if (c === 0) K.say(S.fink && S.fink.obj, pick(W.tourBox() ? L.box : L.empty), 3); S.talking = null; return; }
+        if (over) { S.fink = person(FINK, 1.6, 15.4, 0.15); for (const p of [...S.folk, ...(S.pk || []), S.op]) if (p) p.obj.position.y = -60; S.mode = "plan"; }
         S.ui = { t: 0, a: 0 }; const home = F.pos.clone(), show = () => { S.mode = "plan"; standRide(r); empty.hide(true); };
         const ok = ctx.foot.script({ noPickups: true, update(dt) { F.pos.copy(home); me.update(dt, {}); return !!S.ui; }, camera(dt) { return planCam(dt); }, abort() { S.ui = null; } });
         if (!ok) { S.ui = null; return; } document.body.classList.add("cp-busy"); show(); S.talking = S.fink; let text = pick(L.hello);
-        const person = S.fink, ask = (t, o, x = {}) => choose(FINK.name, t, o, Object.assign({ emoji: "🎢", person }, x));
+        const fk = S.fink, ask = (t, o, x = {}) => choose(FINK.name, t, o, Object.assign({ emoji: "🎢", person: fk }, x));
         try {
             for (let f = 0; S.ui; ) {
                 const price = B.cost(r); K.off(CLK, R.LOAD + S.B.M.dur * 0.2);
-                const c = await ask(text || `${R.nameOf(r)}. ${line(r)}`, [`Build it · ${price} coins`, `It ${what(r)}`, `It's about ${R.THEMES[r.theme].name}`, `Size: ${WORDS.size[r.size].toLowerCase()}`, `Speed: ${WORDS.speed[r.speed].toLowerCase()}`, `Safety: ${WORDS.safety[r.safety].toLowerCase()}`, "Surprise me", "Not today"], { focus: f });
+                const c = await ask(text || `${R.nameOf(r)}. ${line(r)}${W.foes(r, LOT)}`, [`Build it · ${price} coins`, `It ${what(r)}`, `It's about ${R.THEMES[r.theme].name}`, `Size: ${WORDS.size[r.size].toLowerCase()}`, `Speed: ${WORDS.speed[r.speed].toLowerCase()}`, `Safety: ${WORDS.safety[r.safety].toLowerCase()}`, "Surprise me", "Not today"], { focus: f });
                 text = ""; f = Math.max(0, c); if (!S.ui) break;
                 if (c < 0 || c === 7) { text = pick(L.bye); break; }
                 if (c === 0) { if (K.coins() < price) { text = pick(L.broke); continue; } built = r; break; }
@@ -121,7 +123,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
             }
         } finally {
             const live = !!S.ui; S.ui = null; S.talking = null; document.body.classList.remove("cp-busy"); if (ctx.cam) ctx.cam.snap();
-            if (S.group && S.mode === "plan") { standRide(null); empty.hide(false); S.mode = "empty"; const said = t => { if (S.fink) K.say(S.fink.obj, t, 5); }; if (built && live) { S.talking = S.fink; W.start(LOT, built).then(why => { S.talking = null; said(why ? (why === "broke" ? pick(L.broke) : why === "taken" ? pick(T.taken) : T[why] || (why === "again" ? T.one : T.other)) : pick(L.sold)); }); } else if (text) said(text); }
+            if (S.group && S.mode === "plan") { if (!over) { standRide(null); empty.hide(false); S.mode = "empty"; } const said = t => { if (S.fink) K.say(S.fink.obj, t, 5); }; if (built && live) { S.talking = S.fink; W.start(LOT, built).then(why => { S.talking = null; if (over && why) W.again(LOT); said(why ? (why === "broke" ? pick(L.broke) : why === "taken" ? pick(T.taken) : T[why] || (why === "again" ? T.one : T.other)) : pick(L.sold)); }); } else { if (over) W.again(LOT); if (text) said(text); } }
         }
     }
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -153,9 +155,9 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     }
     /** Somebody else's: ride it, say yes or no to it (once: it counts), pass a word on. */
     async function theirs(row) {
-        const w = W.word(LOT), fare = W.fare(row), o = [[`Ride it · ${fare} coins`, "ride"]]; if (w && !w.said) o.push(["I love it. Write that down", "yes"], ["Sign me up against it", "no"]); if (w) o.push(["Report it", "report"]); o.push(["Not now", ""]);
+        const w = W.word(LOT), fare = W.fare(row), o = [[`Ride it · ${fare} coins`, "ride"]]; if (w && !w.said) o.push(["I love it. Write that down", "yes"], ["Sign me up against it", "no"]); if (W.over(LOT)) o.push(["Her time's up. I want this lot", "over"]); if (w) o.push(["Report it", "report"]); o.push(["Not now", ""]);
         const c = await choose(NEPHEW.name, `${row.by ? `${row.by} built it. ` : ""}${pick(T.theirs)}${w && w.yes + w.no ? ` So far: ${w.yes} for, ${w.no} against.` : ""}`, o.map(q => q[0]), { emoji: "🎢", person: S.op }), a = c < 0 ? "" : o[c][1];
-        if (a === "ride") ride(); else if (a === "yes" || a === "no") { const ok = await W.answer(LOT, a === "yes"); if (S.op) K.say(S.op.obj, ok ? pick(T[a]) : T.off, 4); } else if (a === "report") { const ok = await W.report(LOT); if (S.op) K.say(S.op.obj, ok ? T.report : T.off, 4); }
+        if (a === "over") { S.talking = null; plans(true); } else if (a === "ride") ride(); else if (a === "yes" || a === "no") { const ok = await W.answer(LOT, a === "yes"); if (S.op) K.say(S.op.obj, ok ? pick(T[a]) : T.off, 4); } else if (a === "report") { const ok = await W.report(LOT); if (S.op) K.say(S.op.obj, ok ? T.report : T.off, 4); }
     }
     async function talkSite() {
         if (S.talking) return; S.talking = S.fink; const row = S.row; try {

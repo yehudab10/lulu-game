@@ -33,23 +33,29 @@ function record(r, lot, { idea = null, paid, mins, permit, id = "", up = 0 } = {
     const key = V.newKey(lot), o = recs()[key] = { kind: "ride", r, idea, t0: V.clock(), mins: mins || B.minutes(r), paid: paid ?? B.cost(r), permit: permit || "", box: 0, beats: 0, coat: 0, at: lot }; if (id) o.id = id; if (up) o.openAt = V.clock(); return key;
 }
 const wire = i => [i.do, i.what, i.where, i.how, i.seed, i.opts];
+/** Who she is that day, as the row says it (never a mayor out here). */
+const who = idea => { try { const w = ctx.bigidea && ctx.bigidea.on && ctx.bigidea.pack(idea); if (w) { w[0] = 0; return w; } } catch (e) { /* */ } return [0, 0, 0, 0, 0]; };
 /** From Mr. Fink's plans: the lot first, THEN the coins; a lot lost in the same second costs nothing. → "" (done) or why not */
 async function start(lot, r) {
-    const n = B.cost(r); if (wallet.coins < n) return "broke"; let id = "";
+    const n = B.cost(r); if (wallet.coins < n) return "broke"; let id = ""; const idea = V.ideaOf(r, lot), w = who(idea);
     if (N.on && N.named) {
-        const a = await post("start", { i: wire(V.ideaOf(r, lot)), w: [0, 0, 0, 0, 0] });
-        if (a.ok) { id = a.id; put(a.row); } else if (a.why !== "off" && a.why !== "name") { sync(true); return a.why === "lot" ? "taken" : a.why; }
+        const a = await post("start", { i: wire(idea), w });
+        if (a.ok) { id = a.id; if (a.was) N.rows.delete(a.was); put(a.row); } else if (a.why !== "off" && a.why !== "name") { sync(true); return a.why === "lot" ? "taken" : a.why; }
     }
     if (at(lot) && !id) return "taken"; if (!wallet.spend(n)) { if (id) letGo(id); return "broke"; }
-    record(r, lot, { paid: n, id }); changed(lot); return "";
+    const key = record(r, lot, { paid: n, id }); changed(lot); try { if (ctx.bigidea && ctx.bigidea.adopt) ctx.bigidea.adopt(idea, { paid: n, site: key, w, id }); } catch (e) { console.warn("[works] adopt", e); } return "";
 }
 /** The same for a sentence of the Big Idea, which has been paid for already. → its id at once, or null: nothing free there. */
-function raise(idea, lot, { paid, permit } = {}) {
+function raise(idea, lot, { paid, permit, w } = {}) {
     if (!live() || !LOTS[lot] || at(lot)) return null; const r = V.rideOf(idea); if (!r) return null;
-    const p = permit || (idea.opts && idea.opts.permit) || "", key = record(r, lot, { idea: idea.do ? idea : null, paid, permit: p }); changed(lot); register(); return key;
+    const p = permit || (idea.opts && idea.opts.permit) || "", key = record(r, lot, { idea: idea.do ? idea : null, paid, permit: p }); if (w) recs()[key].w = w; changed(lot); register(); return key;
 }
 function letGo(id) { N.rows.delete(id); V.D().bye.push(id); post("end", { id }).then(a => { if (a.ok || a.why === "gone") V.D().bye = V.D().bye.filter(x => x !== id); saveSoon(); }); }
 function remove(key) { const o = get(key); if (!o) return false; if (o.id) letGo(o.id); V.forget(key); changed(o.at); return true; }
+/** What it still fetches, and it's down: the box, the metal; half of it back while it's only a hole. */
+function down(key) { const o = get(key); if (!o) return false; const n = Math.floor(o.box) + H.scrap(o); if (n > 0) wallet.add(n); remove(key); emit("works:gone", { id: key, why: "down" }); return true; }
+/** One beat of the argument about it, at the relay: → { c } what others said so far · { own } her run and the row no longer agree · null: no line */
+async function beat(key, b, a) { const o = get(key); if (!o || !o.id) return { own: 1 }; const r = await post("beat", { id: o.id, b, a }); if (!r.ok) return r.why === "off" || r.why === "rate" || r.why === "name" || (r.why === "beat" && b >= (r.b | 0)) ? null : { own: 1 }; if (r.row && r.st === "on") put(r.row); return { c: (r.row && r.row.c) || [] }; }
 function changed(lot) { saveNow(); look(); const o = at(lot); emit("works:changed", { lot, stage: o ? stage(o) : "" }); setTimeout(plug, 0); }
 
 // ── the relay ──
@@ -75,8 +81,8 @@ function reconcile(h, had) {
 }
 /** Its row is gone. Fought down or reported: it's gone, and she's told, with what it still fetched. Anything else took only its place. */
 function lost(k, why) {
-    const o = get(k); if (!o) return;
-    if (why === "fell" || why === "reports") { const n = Math.floor(o.box) + Math.floor(o.paid * (why === "fell" ? TUNE.fell : TUNE.reported)); V.forget(k); if (n > 0) wallet.add(n); letter(NEWS[why](o.name, n)); emit("works:gone", { id: k, why }); return; }
+    const o = get(k); if (!o) return; const lot = o.at;
+    if (why === "fell" || why === "reports") { const n = Math.floor(o.box) + Math.floor(o.paid * (why === "fell" ? TUNE.fell : TUNE.reported)); V.forget(k); if (n > 0) wallet.add(n); letter(NEWS[why](o.name, n)); changed(lot); emit("works:gone", { id: k, why }); return; }
     delete recs()[k].id; recs()[k].away = 1;
 }
 /** A ride of hers the relay doesn't know (built before, offline, or its lot was needed): on the first free lot, as it stood. */
@@ -87,7 +93,7 @@ async function register() {
         for (const k of keys()) {
             const o = get(k); if (o.id || [...N.rows.values()].some(r => r.mine && LOTS[r.i[2]])) continue; const free = openLots(TOWN, l => !!V.rowOn(l)).find(l => !V.rowOn(l)); if (!free) break;
             const a = await post("start", { i: wire(o.idea ? Object.assign({}, o.idea, { where: free }) : V.ideaOf(o.r, free, o.permit)), w: o.w || [0, 0, 0, 0, 0], up: pct(o) >= 1 ? 1 : 0 }), q = recs()[k];
-            if (!a.ok) { if (a.why === "one" || a.why === "again") N.helloAt = -1e9; break; } if (!q) { letGo(a.id); break; } q.id = a.id; q.at = free; put(a.row); if (q.away) { delete q.away; letter(NEWS.back(o.name, LOTS[free].say)); } saveSoon();
+            if (!a.ok) { if (a.why === "one" || a.why === "again") N.helloAt = -1e9; break; } if (!q) { letGo(a.id); break; } q.id = a.id; q.at = free; put(a.row); emit("works:row", { id: k, row: a.row }); if (q.away) { delete q.away; letter(NEWS.back(o.name, LOTS[free].say)); } saveSoon();
         }
     } finally { asking = false; } look();
 }
@@ -98,15 +104,19 @@ const H = {
     changed: lot => { emit("works:changed", { lot, stage: "ready" }); plug(lot); },
     open(lot) { const o = at(lot); if (!o) return; o.openAt = V.clock(); saveNow(); emit("works:open", { lot }); if (o.id) post("site", { id: o.id, open: 1 }).then(a => { if (a.ok) put(a.row); }); },
     take(lot) { return empty(at(lot)); }, worn: o => B.wear(o.coat), paint(lot) { const o = at(lot); if (!o || !wallet.spend(B.paint(o.r))) return false; o.coat = 0; saveNow(); return true; },
-    scrap: o => Math.floor(o.paid * TUNE.scrap * (o.openAt ? 1 : 5 * (1 - pct(o) * 0.8))), down(lot) { const o = at(lot); if (!o || !o.key) return; const n = Math.floor(o.box) + H.scrap(o); if (n > 0) wallet.add(n); remove(o.key); },
+    scrap: o => Math.floor(o.paid * TUNE.scrap * (o.openAt ? 1 : 5 * (1 - pct(o) * 0.8))), down(lot) { const o = at(lot); if (o && o.key) down(o.key); },
     rushCost: o => Math.max(20, Math.round(o.paid * TUNE.overtime * (1 - pct(o)) / 10) * 10),
     async rush(lot) { const o = at(lot); if (!o) return "off"; const n = H.rushCost(o); if (wallet.coins < n) return "broke"; if (o.id) { const a = await post("site", { id: o.id, rush: 1 }); if (!a.ok) return "off"; put(a.row); wallet.spend(n); look(); saveNow(); return ""; } wallet.spend(n); o.t0 = V.clock() - (o.mins - 0.35) * 60000; saveNow(); return ""; },
     fare: o => TUNE.fare[o.r.size],
+    /** Who won't like it: said before she pays. */
+    foes(r, lot) { try { const i = V.ideaOf(r, lot), no = V.I.voices(i, {}).filter(v => v.score < 0 && !v.fill).slice(0, 2).map(v => v.name), z = V.I.size(i, {}); return no.length ? NEWS.foes(no, z) : ""; } catch (e) { return ""; } },
     mood(lot) { const o = at(lot); return o ? moodOf(V.rowOn(lot) || (o.key && ownRow(o.key)), Date.now() + (V.rowOn(lot) ? N.skew : 0)) : null; },
     // somebody else's: what she says to it (once), and a word to whoever looks after the place
     word: lot => { const r = V.rowOn(lot); return r ? { yes: r.yes | 0, no: r.no | 0, said: V.D().said.includes(r.id) } : null; },
     async answer(lot, yes) { const r = V.rowOn(lot); if (!r) return false; const a = await post("answer", { id: r.id, yes: yes ? 1 : 0 }); if (a.ok) { r.yes = a.yes; r.no = a.no; } if (a.ok || a.why === "once") { const s = V.D().said; s.push(r.id); if (s.length > 40) s.shift(); saveSoon(); } return a.ok; },
     async report(lot) { const r = V.rowOn(lot); return !!r && (await post("report", { id: r.id })).ok; },
+    /** Its time is up, no other lot is free, and she has none: this one can be had. */
+    over: lot => { const r = V.rowOn(lot); return !!r && !r.mine && r.til < Date.now() + N.skew && ![...P.at.values()].some(o => o.mine) && !keys().length && !V.open(TOWN, P).some(l => !at(l)); }, again: lot => plug(lot),
     // the ground rent: due in the last days of her time
     rent(lot) { const o = at(lot), r = V.rowOn(lot); if (!o || !r || !r.mine || !N.cfg || r.down || r.til - (Date.now() + N.skew) > N.cfg.keepDays * 864e5) return 0; return Math.max(20, Math.round(o.paid * TUNE.rent / 10) * 10); },
     async keep(lot) { const n = H.rent(lot), r = V.rowOn(lot); if (!n || wallet.coins < n) return "broke"; const a = await post("keep", { id: r.id }); if (!a.ok) return "off"; r.til = a.til; wallet.spend(n); return ""; },
@@ -156,7 +166,10 @@ const first = PLOTS["coney:extra"].p;
 ctx.works = {
     get on() { return live(); },
     lots: town => { const L = V.open(TOWN, look()); return Object.keys(LOTS).filter(l => (!town || LOTS[l].town === town) && L.includes(l)).map(l => Object.assign({ id: l }, LOTS[l], { free: !at(l) && H.free(l) })); },
-    raise, remove, state: id => { const o = get(id); return o ? { id, lot: o.at, kind: o.kind, stage: stage(o), pct: pct(o), name: o.name, ride: Object.assign({}, o.r), idea: o.idea || null, permit: o.permit || "", box: Math.floor(o.box), paid: o.paid } : null; },
+    raise, remove, down, beat, waiting: key => asking && !!get(key) && !get(key).id,
+    /** Fought down (features/bigidea): what it still fetched is hers, and Mr. Fink writes. */
+    lose(key, why = "fell") { const o = get(key), id = o && o.id; lost(key, why); if (id) letGo(id); return !!o; },
+    state: id => { const o = get(id); return o ? { id, lot: o.at, kind: o.kind, stage: stage(o), pct: pct(o), name: o.name, ride: Object.assign({}, o.r), idea: o.idea || null, permit: o.permit || "", box: Math.floor(o.box), paid: o.paid } : null; },
     mine: keys, at: lot => { const o = at(lot), r = o && V.rowOn(lot); return o ? { name: o.name, by: o.by || "", mine: !!o.mine, stage: stage(o), yes: (r && r.yes) | 0, no: (r && r.no) | 0 } : null; },
     debug: { T: V.T, D: V.D, R, B, V, N, H, PLOTS, sync, look, plug, reconcile, plot: first.debug, act: first, plots: Object.fromEntries(Object.entries(PLOTS).map(([k, q]) => [k, q.p])), earn, get, stage, pct, rebuild: (lot = "coney:extra") => plug(lot), emptyLot, SWITCH, wire: () => first },
 };
