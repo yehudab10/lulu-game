@@ -251,10 +251,10 @@ function build(rt) {
         // the benches (a bucket seat each: warm orange + yellow), backs, the panel by each door
         for (let z = -LEN + 0.9; z < LEN - 0.6; z += 0.52) {
             if (Math.abs(((z + LEN) % 4.8) - 4.3) < 0.62) continue;                      // (the doors)
-            B.box(0.46, 0.08, 0.48, Math.round(z / 0.52) % 3 ? "#E8842C" : "#F4B62E", s * (W - 0.25), 0.46, z);
-            B.box(0.07, 0.42, 0.48, Math.round(z / 0.52) % 3 ? "#D97622" : "#E5A622", s * (W - 0.05), 0.72, z);
+            B.box(0.46, 0.08, 0.48, Math.round(z / 0.52) % 3 ? "#E8842C" : "#F4B62E", s * (W - 0.25), 0.4, z);
+            B.box(0.07, 0.42, 0.48, Math.round(z / 0.52) % 3 ? "#D97622" : "#E5A622", s * (W - 0.05), 0.68, z);
         }
-        B.box(0.4, 0.42, LEN * 2 - 1, "#7A7F84", s * (W - 0.2), 0.21, 0);
+        B.box(0.4, 0.36, LEN * 2 - 1, "#7A7F84", s * (W - 0.2), 0.18, 0);
         for (let z = -LEN + 1.2; z < LEN; z += 1.9) B.cyl(0.025, 0.36, "#C62828", s * (W - 0.42), 1.88, z, 6);
         B.box(0.03, 0.03, LEN * 2 - 1, "#D7DBDE", s * (W - 0.42), 1.74, 0);
     }
@@ -285,7 +285,7 @@ function build(rt) {
         const p = rt.person("rider" + i, key, { x: s * (W - 0.3), z, ry: -s * Math.PI / 2 }, { pose: { sit: true }, faceLulu: false, role: "seat", colors: { Top: cs[(i * 3 + (h % 7)) % cs.length], Bottom: "#263238" } });
         d.riders.push(p.p.obj);
     });
-    d.seat = { x: W - 0.3, z: PLACES[0], ry: -Math.PI / 2 };
+    d.seat = { x: W - 0.36, z: PLACES[0], ry: -Math.PI / 2 };
     rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
     rt.bounds = { x0: -W + 0.62, x1: W - 0.62, z0: -LEN + 0.5, z1: LEN - 0.5 };
     d.hot = rt.hot({ id: "up", x: d.seat.x, z: d.seat.z, r: 1.3, label: () => (d.up ? "Sit by the window" : d.t > RIDE.dozeAfter ? RIDE.doze : "Stand up"), enabled: () => !d.done,

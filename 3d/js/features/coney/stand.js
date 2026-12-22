@@ -119,7 +119,7 @@ function update(dt, t, kit) {
     glow(K.M); K.B.night(k);
     K.down += ((op ? 0 : 1) - K.down) * Math.min(1, dt * 2.5); K.shutter.position.y = 2.2 * (1 - K.down); K.shutter.visible = K.down > 0.03;
     if (!K.who) return;
-    K.who.obj.visible = K.down < 0.9;
+    K.who.obj.visible = K.down < 0.9 && (kit.tier !== "low" || kit.dist < 45);
     if (kit.dist > 45 || !K.who.obj.visible) return;
     const her = kit.her(), O = K.who.obj, near = her && Math.hypot(her.x, her.z - 5) < 7;
     // (she keeps busy: along the grill and back; someone near — she turns to them; an order — to the grill)
