@@ -1,6 +1,6 @@
 # ci/glowup3 — hand-over (motion, round 3, 2026-12-22)
 
-## Landing 1 — how people move
+## Landing 1 — how people move (READY on `ci/glowup3`, NOT on main: the landing was refused by a permission check)
 
 | what a player saw | cause → fix |
 |---|---|
