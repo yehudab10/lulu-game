@@ -208,6 +208,13 @@ export default defineInterior({
         const sun = rt.person("sunbather", "npcWoman", { x: sb.x, z: sb.z, ry: 0 }, { colors: { Top: "#FF7043", Bottom: "#FF7043", Hair: "#FFD54F" }, faceLulu: false, collide: false });
         sun.p.obj.rotation.set(-Math.PI / 2, sb.ry, 0, "YXZ");
         sun.p.obj.position.set(sb.x, 0.16, sb.z + 0.8);
+        // (…under a blanket from the waist down: the lounger's lens, and everybody who walks up the beach, comes from the side of her feet)
+        const cv = document.createElement("canvas"); cv.width = 8; cv.height = 64; const cx = cv.getContext("2d");
+        for (let k = 0; k < 8; k++) { cx.fillStyle = k % 2 ? "#FFF8E1" : "#00897B"; cx.fillRect(0, k * 8, 8, 8); }
+        const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
+        const cloth = [[0, -0.6], [0.24, -0.59], [0.36, -0.52], [0.4, -0.34], [0.36, -0.05], [0.29, 0.3], [0.27, 0.42], [0.22, 0.45], [0, 0.45]].map(([r, y]) => new THREE.Vector2(r, y));
+        const rug = new THREE.Mesh(rt.own(new THREE.LatheGeometry(cloth, 20)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })));
+        rug.name = "SunBlanket"; rug.scale.set(1.04, 1, 0.82); rug.position.set(0, 0.5, 0.02); rug.receiveShadow = true; sun.p.obj.add(rug);
         const hs = rt.spot("heshy");
         const heshy = rt.person("heshy", "heshyPerson", "heshy", { name: "Heshy", collide: false, faceLulu: false });
         heshy.p.obj.position.y = -0.95;
