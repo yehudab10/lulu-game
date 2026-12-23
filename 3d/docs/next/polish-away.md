@@ -51,13 +51,18 @@ Golden hour → sunset: the sky's fill goes lilac while the sun goes orange (`at
 - The Sandy Shekel's dance floor stays as it was on Shabbos (`ci/telaviv`: "Tel Aviv stays open"); the new fire doesn't burn then.
 - The first look at a place runs once a save, five seconds, ends at a touch; no setting for it (`prefers-reduced-motion` skips it).
 
-## Left, best first
-1. A real phone: nobody has seen any of this on one. Numbers here are draws + triangles from a machine without a graphics chip.
-2. Jaffa Gate is now mostly people: 21 full bodies of 5,800 triangles each within 30 m (`homes/crowd.js › near`, jerusalem `max: 34`). Passed on to polish-home / newlook.
-3. Coney's forecourt between Surf Ave and the boards is a big bare floor when no lot stands on it.
-4. The casino, the hotel lobby, the theaters, the arcade, the yeshiva: looked at, not worked on.
-5. The farm at night: dark beyond the barn's lantern.
+## Hand-over (2026-12-23): a fresh session goes on from here
+**State:** steps 1–9 are on `ci/polish-away`, sent to the coordinator to land. Nothing half-done is on the branch.
+**Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
-## Step 9: the sky weighs what's in it
-Our drifting clouds (`atmos/sky.js › layoutClouds`) were 132 puffs a frame in every outdoor place, whatever the weather: on a fair day 102 of them shrunk to nothing. Now `count` = the ones that are out: 10,560 → 2,400 triangles on a clear day, everywhere.
-JFK's FULL test (`airport`, not `AIRPORT_PART=perf`: a part alone reads 2–3k low): main 135.8k, this branch before the clouds 140.1k, limit 137.5k.
+**Left, best first**
+1. **Tel Aviv + Jerusalem are still the heaviest places** (the coordinator's numbers: 954k + 744k triangles on MEDIUM; mine, one view each at 844 × 390 with the shadow pass, 238–481k and 364k: find out which spot + settings theirs are before believing either). What's left is mostly people: `homes/crowd.js` draws everybody within 30 m in full (a woman 5,772, a man 4,928; Jerusalem allows 34). A full body only within ~12 m, `skinFar` beyond, is the first thing to try; polish-home / newlook own the bodies.
+2. Look at everything above upright (`UP=1 node scripts/looktest/away.js …`), Tel Aviv's arrival first.
+3. JFK is close to its limit (`airport`, the whole file). Something new there replaces something.
+4. Coney's forecourt between Surf Ave and the boards is a big bare floor while no lot stands on it.
+5. Looked at once or not at all, not worked on: the casino's floor, the hotel lobby, the theaters, the arcade, the cinema, the comedy cellar, the yeshiva, the farm at night.
+
+**Traps that cost me time**
+- `runlocal.js` with a file name that doesn't exist runs NOTHING; piped into `tail` it still says exit 0. Read `--status`.
+- A part of a test (`AIRPORT_PART=perf`) reads lower than the whole file. Only the whole file counts.
+- `ctx.G.invT` set high in a test page = her car blinks (the crash shield): not a bug.
