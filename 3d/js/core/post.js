@@ -118,9 +118,24 @@ export class Post {
         r.autoClear = autoClear;
         info.calls = calls; info.triangles = tris; info.points = pts; info.lines = lines;
     }
+    /** A small picture (`px` device pixels square) of a scene into the canvas's viewport as the caller set it — a face in a dialogue: the same
+     *  shaders as the big one (drawn straight to the canvas each would be built a second time), tone-mapped the same, no bloom. */
+    corner(scene, camera, px) {
+        const r = this.r, prev = r.getRenderTarget(), autoClear = r.autoClear;
+        if (!this.small) this.small = new THREE.WebGLRenderTarget(px, px, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
+        else if (this.small.width !== px) this.small.setSize(px, px);
+        r.setRenderTarget(this.small); r.autoClear = true;
+        r.render(scene, camera);
+        const C = this.comp.m.uniforms;
+        C.tScene.value = this.small.texture; C.tBloom.value = this.small.texture; C.uStrength.value = 0;
+        r.setRenderTarget(null);
+        this.raw.call(r, this.comp.scene, qcam);
+        r.setRenderTarget(prev); r.autoClear = autoClear;
+    }
     /** Free the render targets (the passes are tiny and stay). */
     dispose() {
         if (this.scene) this.scene.dispose();
+        if (this.small) { this.small.dispose(); this.small = null; }
         for (const m of this.mips) m.dispose();
         this.scene = null; this.mips = []; this.w = this.h = 0;
     }

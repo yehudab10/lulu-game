@@ -477,6 +477,9 @@ The line carries one thing at a time: the scripts → what the title's picture s
     NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
     - HIGH draws into the bloom's target: `app.js › compileForPicture` compiles for it (everything made ahead was made for the canvas, and
       again inside the first draw). A caller that sets its own render target first is left alone.
+    - Whoever copies the canvas right after a draw (a soft cut, a photo, a bug report, a speed camera) draws with **`ctx.drawPicture(scene, cam)`**,
+      a small one into its own viewport (a dialogue's face) with `ctx.drawCorner(scene, cam, px)`; never `renderer.render()` to the canvas:
+      it has no bloom, and on HIGH every shader in it is built a second time (the first door: 50 at once, 5 s here → 0.3 s).
     - A light that lives in the WORLD (lit or dark) is added on the event `"lights"` (`app.js › boot`, before any model loads: the headlight,
       the speed camera's flash), never later: the number of lights is in every shader's key, one more = all of them made again.
     - A material that only casts (`userData.shadowOnly`) has none; the shadow map's own depth shaders are asked for at boot (`warmShadows`).

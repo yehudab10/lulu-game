@@ -99,7 +99,7 @@ export function portrait(name, opts = {}) {
         _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
         const dist = hh * 3.5;
         pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
-        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away) pcam.far = 80;
+        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away)
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
         // out at once, put everything back: the next frame paints over it
@@ -117,7 +117,7 @@ export function portrait(name, opts = {}) {
         // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
         const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
         if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
-        try { r.render(scene, pcam); } finally { if (sky) sky.intensity = sky0; for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

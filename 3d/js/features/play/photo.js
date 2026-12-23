@@ -356,7 +356,7 @@ export function snap() {
         const r = ctx.renderer, v = ctx.view, canvas = r.domElement;
         applyCamera();
         // render one fresh frame and read it straight back (the buffer is valid until we yield)
-        r.render(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);
+        ctx.drawPicture(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);
         const W = canvas.width, Hh = canvas.height, k = Math.min(1, 1920 / Math.max(W, Hh));
         const w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(Hh * k));
         const c = document.createElement("canvas");

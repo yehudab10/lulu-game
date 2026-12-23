@@ -247,7 +247,7 @@ function snapshot(cam, mph) {
         const prev = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), sm = r.shadowMap.autoUpdate;
         r.setClearColor("#B9D7EC", 1);                                          // (the sky is drawn elsewhere: a pale sky behind)
         r.shadowMap.autoUpdate = false;
-        try { r.setRenderTarget(null); r.clear(); r.render(ctx.scene, c); }
+        try { r.setRenderTarget(null); r.clear(); ctx.drawPicture(ctx.scene, c); }
         finally { r.shadowMap.autoUpdate = sm; r.setRenderTarget(prev); r.setClearColor(cc, ca); }
         const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
         const g = cv.getContext("2d");

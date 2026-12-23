@@ -24,6 +24,15 @@ module.exports = {
     t.check("people are drawn in one piece: the crowd's shader and theirs both build in the world's light", folk.crowd === true && folk.skin > 0 && folk.parts === 0, JSON.stringify(folk));
     t.check("what only casts a shadow has no shader of its own", await t.game(`L3.renderer.info.programs.every(p => !/^Shadow(Proxy|Batch)$/.test(p.name))`));
 
+    // whoever copies the picture (a soft cut at a door, a photo, a face in a dialogue) draws it the way the game does: the first door on HIGH built 50
+    // programs in one frame, for the canvas. Every picture of the world leaves the list as long as it was.
+    const copies = await t.game(`import("./js/core/portrait.js").then(P => { ctx.drawPicture(ctx.scene, ctx.camera); const R = L3.renderer, n = () => R.info.programs.length, a = n(), out = {};
+      ctx.dissolve(() => 0, { ms: 1 }); out.cut = n() - a; const who = [...ctx.lulu.npc.live].find(p => p.obj && p.obj.parent && p.obj.visible);
+      const f = P.portrait("Somebody", { person: who }); out.face = n() - a - out.cut; const x = f && f.getContext("2d").getImageData(0, 0, f.width, f.height).data; const seen = new Set(); if (x) for (let i = 0; i < x.length; i += 64) seen.add(x[i] >> 4 | x[i + 1] >> 4 << 4 | x[i + 2] >> 4 << 8); out.colors = seen.size; if (f) out.url = f.toDataURL(); return out; })`);
+    if (process.env.FACE && copies.url) require("fs").writeFileSync(process.env.FACE, Buffer.from(copies.url.split(",")[1], "base64")); delete copies.url;
+    t.check("a soft cut and a face in a dialogue build no shader of their own", copies.cut === 0 && copies.face === 0, JSON.stringify(copies));
+    t.check("…and the face is a picture", copies.colors > 12, String(copies.colors));
+
     // a new material, off to the side: asked for in one frame, finished in a later one, before anybody has drawn it
     const S0 = await t.game(`ctx.picture.stats()`);
     await t.L(`(async () => { const THREE = await import("three"), ctx = window.__lulu3d.ctx; window.__tw = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#f0f" })); __tw.material.onBeforeCompile = () => { }; __tw.material.customProgramCacheKey = () => "shaders-test"; __tw.visible = false; ctx.scene.add(__tw); window.__d0 = __lulu3d.renderer.info.render.frame; ctx.picture.hold(60000); })()`);

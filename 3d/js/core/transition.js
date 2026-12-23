@@ -29,7 +29,7 @@ function snapshot() {
         const w = Math.max(2, Math.min(src.width, 1280)), h = Math.max(2, Math.round(src.height * w / Math.max(1, src.width)));
         if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
         const v = ctx.view;
-        r.render(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);      // (the drawing buffer is only readable right after a draw)
+        ctx.drawPicture(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);      // (the drawing buffer is only readable right after a draw)
         g2.drawImage(src, 0, 0, w, h);
         el.style.transition = "none";
         el.style.transform = "none";

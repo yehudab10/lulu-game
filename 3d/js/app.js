@@ -126,6 +126,11 @@ function applySettings() {
 ctx.applySettings = applySettings;
 ctx.picture = { hold: holdPicture, held: pictureHeld, stats: warmStats };      // (core/warm.js)
 ctx.drawTarget = () => (post && post.scene) || null;      // (what a frame's scene is drawn into: a shader made ahead must be made for it)
+/** A picture of a scene for somebody who copies the canvas right after (a soft cut, a photo, a bug report, a speed camera): drawn the way the
+ *  game draws it. renderer.render() straight to the canvas has no bloom, and on HIGH it needs every shader a second time: the first door
+ *  she went through built 50 of them in one frame. drawCorner: a small one into the viewport the caller set (a face in a dialogue). */
+ctx.drawPicture = (s, c) => (post || renderer).render(s, c);
+ctx.drawCorner = (s, c, px) => (post ? post.corner(s, c, px) : renderer.render(s, c));
 ctx.platform = platform;
 
 function resize() {
