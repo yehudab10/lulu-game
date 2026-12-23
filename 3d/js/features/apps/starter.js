@@ -1,4 +1,4 @@
-// features/apps/starter.js — 📲 the THREE apps on a Kumquat + SEVEN examples that are NOT on the phone (roadmap 63,
+// features/apps/starter.js — 📲 the THREE apps on a Kumquat + SIX examples that are NOT on the phone (roadmap 63,
 // stage 1). Each one is a short text in Pip (lang.js) — the SAME kind of text a player's app will be — so they are the
 // proof that the box is big enough, the things the Workshop will start from (stage 2), and the examples in
 // 3d/docs/apps-sdk.md. No imports: node tests run them.
@@ -271,33 +271,6 @@ screen main
       else
         said = "To ping a pump, let this app see your map (the i button)."
       end
-    end
-  end
-end
-`;
-
-const errands = `
-app "Ima's List Helper"
-icon "check" "#F2994A"
-about "Ima's list for today, with what is left."
-
-screen main
-  var es = day.errands()
-  if es == nothing then
-    text "Let this app see your errands (the i button) and Ima's list shows up here.", "dim"
-  elseif #es == 0 then
-    text "No list from Ima right now.", "big center"
-    text "When she sends one, it shows up here.", "dim center"
-  else
-    var left = len(list.where(es, "done", false))
-    if left == 0 then
-      text "All done. Go tell Ima!", "big good"
-    else
-      text left .. " to go", "big"
-    end
-    progress #es - left, #es
-    for each e in es do
-      row e.text, e.total > 1 and (e.progress .. " of " .. e.total) or "", e.done and "Done" or "To do"
     end
   end
 end
@@ -596,7 +569,6 @@ export const STARTER = [
  *  3d/docs/apps-sdk.md, and the Workshop (stage 2) offers them as things to start from. */
 export const EXAMPLES = [
     { id: "k.calc", v: 1, blurb: "Sums, quickly", src: calc },
-    { id: "k.errands", v: 1, blurb: "What's left on Ima's list", src: errands },
     { id: "k.stopwatch", v: 1, blurb: "Time a lap around the block", src: stopwatch },
     { id: "k.coach", v: 1, blurb: "When the next coach leaves", src: coach },
     { id: "k.cars", v: 1, blurb: "Where your cars are", src: cars },

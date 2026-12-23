@@ -20,7 +20,9 @@ export const LIMITS = {
     screens: 20,
     steps: 20000,       // per handler / per screen draw (about 1–3 ms: no slicing needed, the budget IS the frame guard)
     perSecond: 60000,   // steps in any one second (timers)
-    overruns: 3,        // limit errors inside a minute → the app is stopped
+    overruns: 3,        // limit errors (or handlers slower than slowMs) inside a minute → the app is stopped
+    slowMs: 400,
+    deep: 24,           // a list in a list in a list… that an app may keep for next time
     depth: 40,          // calls inside calls
     exprDepth: 40, blockDepth: 20,
     str: 4000, list: 1000, keys: 100,
@@ -391,6 +393,8 @@ export function weight(v, cap = LIMITS.heap) {
     const w = x => { if (n > cap) return; if (typeof x === "string") n += x.length + 8; else if (isList(x)) { n += 8; for (const y of x) { if (n > cap) return; w(y); } } else if (isRec(x)) { n += 8; for (const k in x) { if (n > cap) return; n += k.length + 8; w(x[k]); } } else n += 8; };
     w(v); return n;
 }
+/** Is anything in here nested more than `max` deep? */
+const deeper = (v, max) => v !== null && typeof v === "object" && (max <= 0 || (isList(v) ? v : Object.values(v)).some(x => deeper(x, max - 1)));
 const numArg = (v, fn, i) => (typeof v === "number" ? v : bad("runtime", fn + " needs a number" + (i ? " as its " + i + " thing" : "") + ", not " + aType(v) + "."));
 const strArg = (v, fn) => (typeof v === "string" ? v : typeof v === "number" ? fmtNum(v) : bad("runtime", fn + " needs text, not " + aType(v) + "."));
 const listArg = (v, fn) => (isList(v) ? v : bad("runtime", fn + " needs a list, not " + aType(v) + "."));
@@ -412,16 +416,16 @@ export const CORE = new Map(Object.entries({
     "math.random": { min: 0, max: 2, fn: (rt, a, b) => { const r = rt.rng(); if (a == null) return r; const lo = b == null ? 1 : Math.ceil(numArg(a, "math.random")), hi = Math.floor(numArg(b == null ? a : b, "math.random")); return hi < lo ? lo : lo + Math.floor(r * (hi - lo + 1)); } },
     "math.pi": { min: 0, max: 0, fn: () => Math.PI },
     "string.len": { min: 1, max: 1, fn: (rt, s) => strArg(s, "string.len").length },
-    "string.upper": { min: 1, max: 1, fn: (rt, s) => strArg(s, "string.upper").toUpperCase() },
-    "string.lower": { min: 1, max: 1, fn: (rt, s) => strArg(s, "string.lower").toLowerCase() },
-    "string.trim": { min: 1, max: 1, fn: (rt, s) => strArg(s, "string.trim").trim() },
+    "string.upper": { min: 1, max: 1, fn: (rt, s) => rt.str(strArg(s, "string.upper").toUpperCase()) },
+    "string.lower": { min: 1, max: 1, fn: (rt, s) => rt.str(strArg(s, "string.lower").toLowerCase()) },
+    "string.trim": { min: 1, max: 1, fn: (rt, s) => rt.str(strArg(s, "string.trim")).trim() },
     "string.sub": { min: 2, max: 3, fn: (rt, s, i, j) => { s = strArg(s, "string.sub"); const a = Math.max(1, numArg(i, "string.sub") | 0); const b = j == null ? s.length : Math.min(s.length, numArg(j, "string.sub") | 0); return b < a ? "" : s.slice(a - 1, b); } },
-    "string.find": { min: 2, max: 2, fn: (rt, s, t) => { const i = strArg(s, "string.find").indexOf(strArg(t, "string.find")); return i < 0 ? null : i + 1; } },
-    "string.has": { min: 2, max: 2, fn: (rt, s, t) => strArg(s, "string.has").toLowerCase().includes(strArg(t, "string.has").toLowerCase()) },
-    "string.replace": { min: 3, max: 3, fn: (rt, s, a, b) => { a = strArg(a, "string.replace"); return a ? rt.str(strArg(s, "string.replace").split(a).join(strArg(b, "string.replace"))) : strArg(s, "string.replace"); } },
+    "string.find": { min: 2, max: 2, fn: (rt, s, t) => { s = strArg(s, "string.find"); t = strArg(t, "string.find"); rt.scan(s, t); const i = s.indexOf(t); return i < 0 ? null : i + 1; } },
+    "string.has": { min: 2, max: 2, fn: (rt, s, t) => { s = strArg(s, "string.has"); t = strArg(t, "string.has"); rt.scan(s, t); return s.toLowerCase().includes(t.toLowerCase()); } },
+    "string.replace": { min: 3, max: 3, fn: (rt, s, a, b) => { a = strArg(a, "string.replace"); rt.scan(strArg(s, "string.replace"), a); return a ? rt.str(strArg(s, "string.replace").split(a).join(strArg(b, "string.replace"))) : strArg(s, "string.replace"); } },
     "string.rep": { min: 2, max: 2, fn: (rt, s, n) => { s = strArg(s, "string.rep"); n = Math.max(0, numArg(n, "string.rep") | 0); if (s.length * n > rt.L.str) bad("limit", "That text would be too long (" + rt.L.str + " letters at most)."); return rt.str(s.repeat(n)); } },
-    "string.split": { min: 2, max: 2, fn: (rt, s, sep) => { sep = strArg(sep, "string.split"); s = strArg(s, "string.split"); return rt.list(sep ? s.split(sep) : s.split("")); } },
-    "string.num": { min: 1, max: 1, fn: (rt, s) => toNum(s) },
+    "string.split": { min: 2, max: 2, fn: (rt, s, sep) => { sep = strArg(sep, "string.split"); s = strArg(s, "string.split"); rt.scan(s, sep); return rt.list(sep ? s.split(sep) : s.split("")); } },
+    "string.num": { min: 1, max: 1, fn: (rt, s) => { if (typeof s === "string") rt.str(s); return toNum(s); } },
     "string.fmt": { min: 2, max: 2, fn: (rt, n, d) => numArg(n, "string.fmt").toFixed(Math.max(0, Math.min(6, numArg(d, "string.fmt") | 0))) },
     "string.pad": { min: 2, max: 3, fn: (rt, s, n, c) => { s = strArg(s, "string.pad"); n = Math.min(80, numArg(n, "string.pad") | 0); return s.padStart(n, c == null ? " " : strArg(c, "string.pad").slice(0, 1) || " "); } },
     "list.len": { min: 1, max: 1, fn: (rt, xs) => listArg(xs, "list.len").length },
@@ -455,6 +459,7 @@ export class MemStore {
     constructor(data, cap = LIMITS.store) { this.d = Object.create(null); this.cap = cap; if (data && typeof data === "object") for (const k of Object.keys(data)) if (!BADKEY.has(k)) this.d[k] = data[k]; }
     get(k) { return BADKEY.has(k) || !(k in this.d) ? undefined : this.d[k]; }
     set(k, v) {
+        if (v != null && deeper(v, LIMITS.deep)) return false;          // (too deep to write out)
         if (BADKEY.has(k) || (v != null && weight(v, this.cap * 8) > this.cap * 8)) return false;          // (weighed first: writing a value out is what costs)
         const old = this.d[k], had = k in this.d;
         if (v === null || v === undefined) delete this.d[k]; else this.d[k] = v;
@@ -467,6 +472,7 @@ export class MemStore {
 
 // ── check: names, screens, the SDK rows it uses (→ what it can see) ──────────────────────────────────────────────────
 function near(word, words) {
+    if (words.length > 400) return "";
     let best = null, bd = 3;
     for (const w of words) {
         if (Math.abs(w.length - word.length) > 2) continue;
@@ -479,6 +485,7 @@ function near(word, words) {
 /** The tree + the host's SDK table (Map name → row { min, max, perm?, tier? }) → { errors: [PipError], perms: [..], uses: [..] }. */
 export function check(ast, sdk) {
     const errors = [], uses = new Set(), perms = new Set(); let tier = 0;
+    const hint = (w, list) => (errors.length ? "" : near(w, list()));          // (only the first mistake is shown: guessing at five hundred is work for nothing)
     const err = (msg, ln) => { if (errors.length < 20) errors.push(new PipError("check", msg, ln)); };
     const fns = new Map(), screens = new Map(), globals = new Set(), nsAll = new Set(NS_CORE);
     if (sdk) for (const k of sdk.keys()) nsAll.add(k.split(".")[0]);
@@ -498,13 +505,13 @@ export function check(ast, sdk) {
     const all = s => { const o = [...globals]; for (; s; s = s.p) o.push(...s.n); return o; };
     function goCheck(g, s, ln) {
         const sc = screens.get(g.screen);
-        if (!sc) err("There is no screen called " + g.screen + "." + near(g.screen, [...screens.keys()]), ln);
+        if (!sc) err("There is no screen called " + g.screen + "." + hint(g.screen, () => [...screens.keys()]), ln);
         else if (g.args.length !== sc.params.length) err("Screen " + g.screen + " takes " + sc.params.length + " thing" + (sc.params.length === 1 ? "" : "s") + ", not " + g.args.length + ".", ln);
         g.args.forEach(a => ex(a, s));
     }
     function ex(e, s) {
         switch (e.t) {
-            case "id": if (!known(s, e.name)) err((fns.has(e.name) ? e.name + " is a function: call it with ( )." : screens.has(e.name) ? e.name + " is a screen, not a value." : "Pip doesn't know `" + e.name + "` yet: write  var " + e.name + " = …  first.") + (fns.has(e.name) || screens.has(e.name) ? "" : near(e.name, all(s))), e.ln); break;
+            case "id": if (!known(s, e.name)) err((fns.has(e.name) ? e.name + " is a function: call it with ( )." : screens.has(e.name) ? e.name + " is a screen, not a value." : "Pip doesn't know `" + e.name + "` yet: write  var " + e.name + " = …  first.") + (fns.has(e.name) || screens.has(e.name) ? "" : hint(e.name, () => all(s))), e.ln); break;
             case "list": e.items.forEach(x => ex(x, s)); break;
             case "rec": e.vals.forEach(x => ex(x, s)); break;
             case "dot": ex(e.obj, s); if (BADKEY.has(e.key)) err("Nothing has a part called " + e.key + ".", e.ln); break;
@@ -515,7 +522,7 @@ export function check(ast, sdk) {
                 e.args.forEach(x => ex(x, s));
                 const g = GLOBAL_FN[e.name], f = fns.get(e.name);
                 if (g) { if (e.args.length < g[0] || e.args.length > g[1]) err(e.name + "( ) takes " + g[0] + " thing.", e.ln); }
-                else if (!f) err("There is no function called " + e.name + "." + near(e.name, [...fns.keys(), ...Object.keys(GLOBAL_FN)]), e.ln);
+                else if (!f) err("There is no function called " + e.name + "." + hint(e.name, () => [...fns.keys(), ...Object.keys(GLOBAL_FN)]), e.ln);
                 else if (f.params.length !== e.args.length) err(e.name + "( ) takes " + f.params.length + " thing" + (f.params.length === 1 ? "" : "s") + ", not " + e.args.length + ".", e.ln);
                 break;
             }
@@ -524,7 +531,7 @@ export function check(ast, sdk) {
                 const ns = e.name.split(".")[0];
                 if (known(s, ns)) { err(ns + " is a variable: a value has no functions inside it.", e.ln); break; }
                 const row = CORE.get(e.name) || (sdk && sdk.get(e.name));
-                if (!row) { err("Pip doesn't know " + e.name + "( )." + near(e.name, [...CORE.keys(), ...(sdk ? sdk.keys() : [])]), e.ln); break; }
+                if (!row) { err("Pip doesn't know " + e.name + "( )." + hint(e.name, () => [...CORE.keys(), ...(sdk ? sdk.keys() : [])]), e.ln); break; }
                 const max = row.max == null ? row.min : row.max;
                 if (e.args.length < (row.min || 0) || e.args.length > max) err(e.name + "( ) takes " + (row.min === max ? max : (row.min || 0) + " to " + max) + " thing" + (max === 1 ? "" : "s") + ", not " + e.args.length + ".", e.ln);
                 uses.add(e.name); if (row.perm) perms.add(row.perm); if (row.tier > tier) tier = row.tier;
@@ -614,11 +621,14 @@ export class Runtime {
     tick() { if (++this.steps > this.cap) bad("limit", "This app did too much at once and was cut off.", this.ln); }
     cost(n) { this.steps += n > 0 ? n | 0 : 0; if (this.steps > this.cap) bad("limit", "This app did too much at once and was cut off.", this.ln); }
     str(s) { if (s.length > this.L.str) bad("limit", "That text got too long (" + this.L.str + " letters at most).", this.ln); this.cost(s.length >> 6); return s; }
+    /** Looking for one text inside another: it can cost their two lengths multiplied, so that is what it is charged. */
+    scan(s, t) { this.cost(1 + ((s.length * Math.min(s.length, Math.max(1, t.length))) >> 9)); }
     list(a) { if (a.length > this.L.list) bad("limit", "That list got too long (" + this.L.list + " things at most).", this.ln); this.cost(a.length >> 3); return a; }
     /** One guarded entry into the app. Returns true when it ran to its end. NEVER throws. */
     run(fn, mode) {
         if (this.dead) return false;
         const t = this.now(); if (t - this.win.t >= 1000 || t < this.win.t) { this.win.t = t; this.win.n = 0; }
+        const clock = typeof performance !== "undefined" ? performance.now() : 0;
         this.steps = 0; this.calls = 0; this.cap = Math.min(this.L.steps, this.L.perSecond - this.win.n); this.mode = mode; this.err = null;
         let ok = true;
         try {
@@ -632,6 +642,8 @@ export class Runtime {
             if (mode !== "render") this.herr = this.err;          // (what a press / a timer tripped over stays on screen until her next press)
             if (this.err.kind === "limit") { this.over = this.over.filter(x => t - x < 60000); this.over.push(t); if (this.over.length >= this.L.overruns) this.dead = "This app stopped responding."; }
         }
+        // (whatever the steps didn't see: a handler this slow in REAL time is an overrun like any other, three in a minute close the app)
+        if (clock && performance.now() - clock > this.L.slowMs && !(this.err && this.err.kind === "limit")) { this.over = this.over.filter(x => t - x < 60000); this.over.push(t); if (this.over.length >= this.L.overruns) this.dead = "This app stopped responding."; }
         this.win.n += this.steps; this.mode = "idle"; this.press = null;
         return ok;
     }
@@ -827,7 +839,7 @@ export class Runtime {
             case "number": { const v = this.ev(st.bind, s); this.emit({ k, value: num(v, 0), min: num(a[0], 0), max: num(a[1], 999999), step: num(a[2], 1) || 1, id: handler(st.body, null) }); break; }
             case "toggle": { const v = this.ev(st.bind, s); this.emit({ k, value: this.truthy(v), text: txt(a[0]).slice(0, 60), id: handler(st.body, null) }); break; }
             case "slider": { const v = this.ev(st.bind, s); const lo = num(a[0], 0), hi = Math.max(lo, num(a[1], 100)); this.emit({ k, value: Math.min(hi, Math.max(lo, num(v, lo))), min: lo, max: hi, step: num(a[2], 1) || 1, id: handler(st.body, null) }); break; }
-            case "pick": { const v = this.ev(st.bind, s); const opts = isList(a[0]) ? a[0].slice(0, 40).map(x => show(x, 0, { n: 40 })) : []; this.emit({ k, value: v === null ? "" : show(v, 0, { n: 40 }), options: opts, id: handler(st.body, null) }); break; }
+            case "pick": { const v = this.ev(st.bind, s); const opts = isList(a[0]) ? a[0].slice(0, 40).map(x => show(x, 0, { n: 40 })) : []; this.count += opts.length >> 1; this.emit({ k, value: v === null ? "" : show(v, 0, { n: 40 }), options: opts, id: handler(st.body, null) }); break; }
             case "progress": { const hi = num(a[1], 1) || 1; this.emit({ k, value: Math.min(1, Math.max(0, num(a[0], 0) / hi)) }); break; }
             case "icon": this.emit({ k, glyph: txt(a[0]).slice(0, 24), colour: typeof a[1] === "string" ? a[1].slice(0, 9) : "" }); break;
             case "space": this.emit({ k }); break;

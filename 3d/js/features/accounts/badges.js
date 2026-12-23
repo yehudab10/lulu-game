@@ -18,7 +18,12 @@ const key = norm;
 export const BADGES = [
     { id: "admin", mark: "🛡️", text: "ADMIN", title: "Admin", bg: "#ffc531", fg: "#2a1c00", is: k => k === key("Yehuda") },
     { id: "qa", mark: "🧪", text: "QA", title: "QA tester", bg: "#27d3b2", fg: "#03261f", is: k => k.includes(key("Shloim")) },
+    // 🛠️ she has an app in the Grove (features/apps, roadmap 63): the SERVER says so with the name (server/apps.mjs › badgeOf), never the spelling
+    { id: "dev", mark: "🛠️", text: "DEV", title: "Makes apps", bg: "#7a6fd6", fg: "#ffffff", is: k => GIVEN.get(k) === "dev" },
 ];
+/** Badges the server gave with a name: norm key → badge id. */
+const GIVEN = new Map();
+export function give(name, id) { const k = key(name); if (id) { if (GIVEN.size > 2000) GIVEN.clear(); GIVEN.set(k, id); } else GIVEN.delete(k); }
 for (const b of BADGES) b.tail = ` ${b.mark} ${b.text}`;
 
 /** A plain username → its badge row, or null. */

@@ -1,5 +1,5 @@
 // 📲 PIP + THE BOX, pure (features/apps/lang.js, sdktable.js, starter.js — roadmap 63), run in Node: no browser work, fast.
-//   • the language: every app we ship (the phone's three + the seven examples) compiles, prints back to the SAME tree (the Steps editor will rely on it), runs
+//   • the language: every app we ship (the phone's three + the six examples) compiles, prints back to the SAME tree (the Steps editor will rely on it), runs
 //   • THE BOX: endless loops, runaway text / lists / records / recursion / nesting, hoarding, the three forbidden names,
 //     things that are not Pip — each one contained with a plain sentence, in a blink, never a throw
 //   • the doors: a read she said no to gives nothing; a thing an app DOES only works from her own press, one a press;
@@ -44,9 +44,9 @@ module.exports = {
       if (c2.ok && JSON.stringify(L.bare(c.ast)) === JSON.stringify(L.bare(c2.ast)) && L.print(c2.ast) === p1) rtOk++; else t.check(`${a.id} prints back to the same tree`, false, c2.error ? c2.error.message : "different");
       sizes.push(a.src.length);
     }
-    t.check(`all ${S.ALL.length} apps (the phone's three + seven examples) compile and print back to the SAME tree (and the print is stable)`, rtOk === S.ALL.length && S.ALL.length === 10);
+    t.check(`all ${S.ALL.length} apps (the phone's three + six examples) compile and print back to the SAME tree (and the print is stable)`, rtOk === S.ALL.length && S.ALL.length === 9);
     t.check(`…each a short text (the biggest ${Math.max(...sizes)} letters of ${LIM.src} allowed), with a name, a drawn icon and an "about"`, Math.max(...sizes) < LIM.src / 4 && S.ALL.every(a => { const c = L.compile(a.src, sdk).ast; return c.name && c.icon && c.icon.glyph && /^#[0-9A-Fa-f]{6}$/.test(c.icon.colour) && c.about; }));
-    t.check("NO CLUTTER (the owner, 2026-12-08): three apps on the phone — Pump Finder, Tickets & Points, Notes — with a place to spare on a Kumquat 7; the other seven are examples, not on the phone", S.STARTER.map(a => a.id).join() === "k.gas,k.record,k.notes" && S.STARTER.length < D.SLOTS[1] && S.EXAMPLES.length === 7 && S.ALL.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.ALL.map(a => a.id)).size === 10);
+    t.check("NO CLUTTER (the owner, 2026-12-08): three apps on the phone — Pump Finder, Tickets & Points, Notes — with a place to spare on a Kumquat 7; the other six are examples, not on the phone", S.STARTER.map(a => a.id).join() === "k.gas,k.record,k.notes" && S.STARTER.length < D.SLOTS[1] && S.EXAMPLES.length === 6 && S.ALL.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.ALL.map(a => a.id)).size === 9);
     const usesAll = new Set(); for (const a of S.ALL) for (const u of L.compile(a.src, sdk).uses) usesAll.add(u);
     t.check("what an app asks to see is worked out from its text (Pump Finder: the map; Notes: nothing)", L.compile(S.ALL.find(a => a.id === "k.gas").src, sdk).perms.join() === "map" && L.compile(S.ALL.find(a => a.id === "k.notes").src, sdk).perms.length === 0);
     // every starter, mashed, with everything allowed and with everything refused

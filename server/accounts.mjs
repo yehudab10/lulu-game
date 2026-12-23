@@ -202,7 +202,7 @@ export function createAccounts(q, opts = {}) {
   // ── auth ──
   /** → { pid, sech, row } (row null: no account yet) | null (bad / someone else's secret) */
   async function who(body) {
-    if (!body || !PID_RE.test(body.pid) || !SEC_RE.test(body.sec)) return null;
+    if (!body || typeof body.pid !== "string" || typeof body.sec !== "string" || !PID_RE.test(body.pid) || !SEC_RE.test(body.sec)) return null;
     const h = await sha(body.sec);
     const row = acct(body.pid);
     if (row) return row.sech === h ? { pid: body.pid, sech: h, row } : null;
@@ -424,8 +424,8 @@ export function createAccounts(q, opts = {}) {
   }
   const ok = (b) => ({ status: 200, body: b });
   const safe = (fn) => { try { return fn(); } catch (e) { return null; } };      // (a neighbour's table never breaks a hello or a name)
-  /** The account that holds this username now (not a generated one): { pid, made, named } | null — for apps.mjs, never sent out. */
-  const holderOf = (name) => { schema(); const n = R.norm(name), r = n ? byNorm(n) : null; return r && r.name && !r.gen ? { pid: r.pid, made: r.made, named: r.named || 0 } : null; };
+  /** The account that holds this username now (not a generated one): { pid, name, made, named } | null — for apps.mjs, never sent out. */
+  const holderOf = (name) => { schema(); const n = R.norm(name), r = n ? byNorm(n) : null; return r && r.name && !r.gen ? { pid: r.pid, name: r.name, made: r.made, named: r.named || 0 } : null; };
   return { holderOf, handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; },
     friendsOf: (pid) => { schema(); return friendIds(pid); }, blocked: (a, b) => { schema(); return blocked(a, b); } };      // (🐓 farmpens.mjs: her friends' pens first, nobody blocked)
 }

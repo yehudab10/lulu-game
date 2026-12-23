@@ -1,12 +1,12 @@
 """THE NEW LULU as a model of her OWN skeleton (lulu_rig.glb's bones, its rest pose, its material names), cut from the new people's body (people.py) - so whatever
 knows today's skinned Lulu knows this one: rooms, mirrors, friends, the wardrobe's colours (by material name), what hangs on her sockets, every clip and pose.
-    python 3d/blender/artblock/luluskin.py            -> 3d/trial/lulu/lulu_new.glb, lulu_new_bouncy.glb, lulu_new_avigail.glb      (features/lulu/index.js, ?newlulu=1; OFF)
+    python 3d/blender/artblock/luluskin.py            -> 3d/assets/lulu/lulu_new.glb, lulu_new_bouncy.glb, lulu_new_avigail.glb      (features/lulu/index.js, ?newlulu=1; OFF)
 The picture is the people's sheet (assets/artblock/people.webp), beside the model; her cloth's four bones (SkF1 SkF2 SkB1 SkB2) hang from Hips (artblock/moves.js > cloth)."""
 import json, math, os, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets"))
 import bpy, people as P
-TRIAL = os.path.normpath(os.path.join(OUT, "..", "trial", "lulu")); RIG = os.path.join(OUT, "lulu_rig.glb"); BN = list(P.B)
+TRIAL = os.path.normpath(os.path.join(OUT, "..", "assets", "lulu")); RIG = os.path.join(OUT, "lulu_rig.glb"); BN = list(P.B)
 # my bone -> hers
 TO = {"pelvis": "Hips", "spine1": "Spine", "spine2": "Spine", "chest": "Chest", "clavL": "Chest", "clavR": "Chest", "neck": "Neck", "head": "Head", "skF1": "SkF1", "skF2": "SkF2", "skB1": "SkB1", "skB2": "SkB2", "hangL": "ForeArm.L", "hangR": "ForeArm.R"}
 for s in "LR": TO.update({"arm" + s: "UpperArm." + s, "fore" + s: "ForeArm." + s, "hand" + s: "ForeArm." + s, "fing" + s: "ForeArm." + s, "thigh" + s: "Thigh." + s, "calf" + s: "Shin." + s, "foot" + s: "Foot." + s, "toe" + s: "Foot." + s})

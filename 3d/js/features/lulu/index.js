@@ -23,12 +23,12 @@ const OFF = Q.get("look") === "0";
 /** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
 export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0, cap: null };
 ctx.lulu = LULU;
-/** THE NEW LULU (doll.js, newlulu.js, wardrobe.js). OFF: her face is the game's face, the owner looks first. PLAYERS = the switch: true = every device that has timed her and isn't slowed down by her
+/** THE NEW LULU (doll.js, newlulu.js, wardrobe.js). ON since 2026-12-23 (the owner: "U can do the new lulu"). PLAYERS = the switch: true = every device that has timed her and isn't slowed down by her
  *  (device.js: today's Lulu whenever in doubt, and the start never waits for the timing). ?newlulu=1 = on without asking the device (looking, tests) · ?newlulu=0 = today's · ?newlulu=auto = as PLAYERS
- *  would have it, and it says in the console what it measured and decided. How to switch her on: 3d/docs/next/ci-artblock.md › SWITCHING HER ON. */
-const PLAYERS = false, ASK = Q.get("newlulu"), AUTO = !OFF && (ASK === "auto" || (PLAYERS && ASK !== "0" && ASK !== "1"));
+ *  would have it, and it says in the console what it measured and decided. How to switch her on: 3d/docs/next/ci-artblock.md › SWITCHING HER ON · the way back: false. */
+const PLAYERS = true, ASK = Q.get("newlulu"), AUTO = !OFF && (ASK === "auto" || (PLAYERS && ASK !== "0" && ASK !== "1"));
 export const NEW = { on: ASK === "1", asked: AUTO };
-const NEWFILES = { luluBase: "../trial/lulu/base" };          /* (her skeleton + clips; what she looks like: doll.js. Not in assets/: the app would carry it unseen. Going live = move the folder, + doll.js › DIR) */
+const NEWFILES = { luluBase: "lulu/base" };          /* (her skeleton + clips; what she looks like: doll.js) */
 
 // person key → the skinned model (its model key)
 const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" };

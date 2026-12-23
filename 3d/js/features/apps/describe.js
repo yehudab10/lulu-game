@@ -210,7 +210,7 @@ export function draw(el) {
 export function open(d) { const N = H.NAV; N.page = "say"; N.id = d ? d.id : null; N.ask = false; seed = (Date.now() % 9973) + 1; hello().then(() => { if (onPage() && !AI.job && !document.activeElement?.matches?.("#paSay")) redraw(); }); }
 export function back() { const N = H.NAV, d = N.id && WS.byId(N.id); if (d) { WS.open(d.id, "try"); redraw({ top: true }); } else if (AI.job) H.goHome("say"); else { N.page = "new"; redraw({ top: true }, `[data-new="say"]`); } return true; }
 /** The row on the Workshop's "make an app" page. */
-export const rowHtml = () => (live() ? `<button class="btn lp-row pa-row" data-new="say">${UI.tile("talk", "#E8833A", "say")}<span class="lp-tx"><b>Describe it</b><small>${AI.job ? "Writing one now…" : AI.note && /couldn't|can't|lost|wrong/.test(AI.note) ? esc(AI.note) : "Say what you want, and the phone writes it"}</small></span></button>` : "");
+export const rowHtml = () => (live() ? `<button class="btn lp-row pa-row" data-wide="1" data-new="say">${UI.tile("talk", "#E8833A", "say")}<span class="lp-tx"><b>Describe it</b><small>${AI.job ? "Writing one now…" : AI.note && /couldn't|can't|lost|wrong/.test(AI.note) ? esc(AI.note) : "Say what you want, and the phone writes it"}</small></span></button>` : "");
 /** While one is being written: a tile among her apps. */
 export const cellHtml = () => (AI.job && !AI.job.draft ? `<button class="btn pa-app busy" data-draft="say">${UI.tile("talk", "#E8833A", "say")}<small>Writing…</small></button>` : "");
 export function init(hands, workshop) { H = hands; WS = workshop; }

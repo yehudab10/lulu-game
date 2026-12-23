@@ -10,18 +10,21 @@
 //   sdktable.js  THE SDK TABLE: every game fact an app may read, the three things it may do (pure: the docs read it)
 //   sdk.js       the code behind each row (read-only copies of `ctx.<feature>`)
 //   ui.js        the screen kit: draws an app's screen with the phone's own pieces (finger, keys, pad)
-//   starter.js   the three apps on the phone + seven examples that are NOT on it (tests, the docs, the Workshop), in Pip
+//   starter.js   the three apps on the phone + six examples that are NOT on it (tests, the docs, the Workshop), in Pip
 //   describe.js  ✍️ "DESCRIBE IT" (stage 4): she says what she wants, the relay has it written (server/appsai.mjs), it lands as a draft; webads.js: an ad for more, on the website (off)
 //   tryout.js    a finger that tries every button of an app (pure: the relay asks it before a described app goes out)
 //   workshop.js  THE WORKSHOP (stage 2): her own apps — Try · Steps · Pip · the Book;  steps.js: the card editor's model (pure)
+//
+//   grove.js     THE GROVE (stage 3): sending hers in, the apps other players made;  grovenet.js: its line to the relay (server/apps.mjs)
+//   review.js    REVIEW, for the admin + QA (the relay says who);  groverules.js: what may go in — the same file the relay reads (pure)
 //
 //  HOW AN APP IS BOXED IN (ARCHITECTURE › Apps on the phone): no eval, no page, no network — its text is walked by
 //  lang.js with a step budget; it sees the game only through sdk.js; she is asked before it sees anything of hers; what
 //  it remembers lives in its own little store outside the save. NOTHING an app can call moves a coin (golden rule 5).
 //
 //  ctx.apps = { on, live(), tier(), slots(), list(), kept(), keep(id), drop(id), open(id), allow(id, perm, yes),
-//               sdk: { add(row), rows(), version }, drafts(), debug }
-//  events  apps:open { id } · apps:close { id } · apps:keep { id } · apps:drop { id }
+//               sdk: { add(row), rows(), version }, drafts(), canPublish, publish(draftId), debug }
+//  events  apps:open { id } · apps:close { id } · apps:keep { id } · apps:drop { id } · apps:sent { id }
 //  Which phone: features/phonestore's model → SLOTS (the Mini has no Apps at all). Dina's mode: nothing.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
@@ -33,7 +36,9 @@ import { SDK_VERSION } from "./sdktable.js";
 import { SWITCH, ID, SLOTS, KUMQUAT, TUNE } from "./data.js";
 import { STARTER, EXAMPLES } from "./starter.js";
 import * as UI from "./ui.js";
-import { init as workshop } from "./workshop.js";
+import { init as workshop, typing } from "./workshop.js";
+import { init as grove, who, people } from "./grove.js";
+import { init as reviewer } from "./review.js";
 import * as SAY from "./describe.js";
 
 const esc = UI.esc;
@@ -75,14 +80,14 @@ function entry(def, c, by) {
         glyph: c.ast.icon ? c.ast.icon.glyph : "", colour: c.ast.icon ? c.ast.icon.colour : "", about: c.ast.about || def.blurb || "", perms: c.perms.filter(p => PERMS[p]), uses: c.uses, tier: c.tier || 0 };
 }
 let ready = false;
-function ensure() { if (ready) return; ready = true; for (const a of STARTER) register(a); }
+function ensure() { if (ready) return; ready = true; for (const a of STARTER) register(a); GR.ensure(); }
 
 function kept() {
     ensure();
     if (!Array.isArray(S.kept)) { S.kept = STARTER.map(a => a.id); saveSoon(); }
     return S.kept.filter(id => REG.has(id));
 }
-const usable = id => { const a = REG.get(id); if (a && a.draft) return true; const k = kept(), i = k.indexOf(id); return i >= 0 && i < slots() && !!a && a.tier <= tier(); };          // (her own apps use no place)
+const usable = id => { const a = REG.get(id); if (a && a.draft) return true; const k = kept(), i = k.indexOf(id); return i >= 0 && i < slots() && !!a && a.tier <= tier() && !GR.isDown(id); };          // (her own apps use no place)
 function keep(id) {
     ensure(); if (!REG.has(id)) return { ok: false, why: "unknown" };
     const k = kept(); if (k.includes(id)) return { ok: true };
@@ -111,7 +116,7 @@ function writeNow() { clearTimeout(writeT); writeT = 0; if (DATA) safe(() => loc
 function persist() {
     const ms = RUN.ms; if (!ms || !ms.dirty || !RUN.app) return;
     ms.dirty = false;
-    const d = data(), j = ms.json();
+    const d = data(), j = safe(() => ms.json(), {});
     if (Object.keys(j).length) d[RUN.app.id] = j; else delete d[RUN.app.id];
     const ids = Object.keys(d); for (let i = 0; ids.length - i > TUNE.dataApps; i++) delete d[ids[i]];
     if (!writeT) writeT = setTimeout(writeNow, 400);
@@ -154,8 +159,8 @@ function startApp(id, stay) {
     return true;
 }
 /** Is an app's screen what she is looking at? (the folder's own app page, or the Workshop's Try) */
-const running = () => NAV.page === "app" || (NAV.page === "make" && NAV.tab === "try" && !NAV.peek);
-const stage = () => (NAV.page === "make" ? document.getElementById("pwStage") : body());
+const running = () => NAV.page === "app" || RV.trying() || (NAV.page === "make" && NAV.tab === "try" && !NAV.peek);
+const stage = () => (NAV.page === "make" || NAV.page === "rev" ? document.getElementById("pwStage") : body());
 /** Time passes for the open app (only while it is on screen: away, it sleeps — `time.now()` still counts). */
 function beat(force) {
     if (!RUN.rt) return false;
@@ -182,8 +187,8 @@ const HOST = {
     bind(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); show(); } },
     set(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); persist(); } },
     later() { clearTimeout(RUN.laterT); RUN.laterT = setTimeout(() => { if (RUN.rt) show(); }, TUNE.inputWait); },
-    more() { if (!RUN.app) return; NAV.from = NAV.page === "make" ? "make" : "app"; NAV.page = "info"; NAV.id = RUN.app.id; NAV.ask = false; if (API) API.refresh({ top: true }); },
-    close() { if (NAV.page === "make") { stopApp(); NAV.tab = "steps"; if (API) API.refresh({ top: true }); return; } stopApp(); goHome(); },
+    more() { if (NAV.page === "rev") return RV.toDecide(); if (!RUN.app) return; NAV.from = NAV.page === "make" ? "make" : "app"; NAV.page = "info"; NAV.id = RUN.app.id; NAV.ask = false; if (API) API.refresh({ top: true }); },
+    close() { if (NAV.page === "rev") { stopApp(); return RV.toDecide(); } if (NAV.page === "make") { stopApp(); NAV.tab = "steps"; if (API) API.refresh({ top: true }); return; } stopApp(); goHome(); },
 };
 function goHome(focusId) {
     NAV.page = "home"; NAV.ask = false;
@@ -194,7 +199,7 @@ function goHome(focusId) {
 const head = a => ({ name: a.name, by: a.by, glyph: a.glyph, colour: a.colour, id: a.id });
 const phoneName = () => safe(() => (ctx.phonestore && ctx.phonestore.live ? ctx.phonestore.model().name : "Kumquat"), "Kumquat");
 function denyNote(el) {
-    const box = el.querySelector(":scope > .pa"); if (!box || !RUN.rt) return;
+    const box = el.querySelector(":scope > .pa"); if (!box || !RUN.rt || NAV.page === "rev") return;
     const no = [...RUN.rt.denied].filter(p => PERMS[p] && !granted(RUN.app.id, p)).map(p => PERMS[p].name.toLowerCase());
     let n = box.querySelector("#paDeny");
     if (!no.length) { if (n) n.remove(); return; }
@@ -207,30 +212,34 @@ function drawApp(el) {
     UI.draw(el, view, HOST, head(RUN.app)); denyNote(el);
 }
 function drawHome(el) {
-    const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft);
-    const cell = (a, i) => `<button class="btn pa-app${i < n && a.tier <= tier() ? "" : " off"}" data-open="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<small>${esc(a.name)}</small></button>`;
+    const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft && !a.grove);
+    const cell = (a, i) => `<button class="btn pa-app${i < n && a.tier <= tier() && !GR.isDown(a.id) ? "" : " off"}" data-open="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<small>${esc(a.name)}</small></button>`;
     let h = `<div class="pa" style="--pc:#2FA6A0"><p class="pa-sec">On your phone · ${Math.min(k.length, n)} of ${n}</p>`;
     h += k.length ? `<div class="pa-grid">${k.map((id, i) => cell(REG.get(id), i)).join("")}</div>` : `<p class="lp-note">No apps yet. Pick one below.</p>`;
     if (rest.length) {
         h += `<p class="pa-sec">More from ${esc(KUMQUAT)}</p>`;
-        h += rest.map(a => `<button class="btn lp-row pa-row" data-info="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<span class="lp-tx"><b>${esc(a.name)}</b><small>${esc(a.blurb)}</small></span><span class="lp-meta">${k.length < n ? "Get" : ""}</span></button>`).join("");
+        h += rest.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-info="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<span class="lp-tx"><b>${esc(a.name)}</b><small>${esc(a.blurb)}</small></span><span class="lp-meta">${k.length < n ? "Get" : ""}</span></button>`).join("");
         if (k.length >= n && n < SLOTS[SLOTS.length - 1]) h += `<p class="lp-note">Your ${esc(phoneName())} keeps ${n} apps. Take one off to add another. A bigger Kumquat keeps more.</p>`;
     }
-    el.innerHTML = h + WS.homeHtml() + `</div>`;
+    const lost = GR.lost();
+    el.innerHTML = h + GR.homeHtml() + WS.homeHtml() + (lost.length ? `<p class="pa-sec">Yours, in the Grove</p>` + lost.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-lost="${esc(a.id)}">${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n || "Your app")}</b><small>Get it back to change it</small></span></button>`).join("") : "") + `</div>`;
+    GR.check();
     el.firstChild.addEventListener("click", e => {
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
-        if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") { NAV.page = "say"; NAV.id = null; } else WS.open(d.dataset.draft); API.refresh({ top: true }); }
+        const l = e.target.closest("[data-lost]");
+        if (e.target.closest("[data-grove]")) { GR.openGrove(); API.refresh({ top: true }); } else if (e.target.closest("[data-review]")) RV.openQueue(); else if (l) GR.fetchBack(l.dataset.lost);
+        else if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") { NAV.page = "say"; NAV.id = null; } else WS.open(d.dataset.draft); API.refresh({ top: true }); }
         else if (o) {
             const id = o.dataset.open, r = startApp(id);
-            if (!r) { API.toast(REG.get(id) && REG.get(id).tier > tier() ? "This one needs a bigger Kumquat." : `Your phone keeps ${n} apps.`); NAV.page = "info"; NAV.id = id; NAV.from = "home"; NAV.ask = false; }
+            if (!r) { API.toast(GR.isDown(id) ? "This app was taken down." : REG.get(id) && REG.get(id).tier > tier() ? "This one needs a bigger Kumquat." : `Your phone keeps ${n} apps.`); NAV.page = "info"; NAV.id = id; NAV.from = "home"; NAV.ask = false; }
             API.refresh({ top: true });
         } else if (i) { NAV.page = "info"; NAV.id = i.dataset.info; NAV.from = "home"; NAV.ask = false; API.refresh({ top: true }); }
     });
 }
 function drawInfo(el) {
-    const a = REG.get(NAV.id); if (!a) { NAV.page = "home"; return drawHome(el); }
+    const a = REG.get(NAV.id); if (!a && GR.N.gid(NAV.id)) { el.innerHTML = GR.missing(); return; } if (!a) { NAV.page = "home"; return drawHome(el); }
     const mine = !!a.draft, k = kept(), has = mine || k.includes(a.id), can = usable(a.id), full = k.length >= slots(), ask = NAV.ask && has, saved = a.id in data();
-    let h = `<div class="pa" style="--pc:${UI.colourOf(a.colour, a.id)}"><div class="pa-hero">${UI.tile(a.glyph, a.colour, a.id, "lg")}<span><b>${esc(a.name)}</b><small>by ${esc(a.by)}</small></span></div>`;
+    let h = `<div class="pa" style="--pc:${UI.colourOf(a.colour, a.id)}"><div class="pa-hero">${UI.tile(a.glyph, a.colour, a.id, "lg")}<span><b>${esc(a.name)}</b><small>by ${a.grove ? who(a.by) : esc(a.by)}${a.grove && a.grove.k ? ", " + people(a.grove.k) : ""}</small></span></div>`;
     h += `<p class="pa-t">${esc(a.about)}</p>`;
     if (ask) {
         h += `<p class="pa-sec">Before it opens, it would like to see</p>`;
@@ -242,6 +251,7 @@ function drawInfo(el) {
         else if (has && can) h += `<button class="btn pa-btn b-primary" data-do="open">Open</button>`;
         else if (!has && !full) h += `<button class="btn pa-btn b-primary" data-do="keep">Add to my phone</button>`;
         else if (!has) h += `<p class="lp-note">Your ${esc(phoneName())} keeps ${slots()} apps. Take one off to add this one.</p>`;
+        else if (GR.isDown(a.id)) h += `<p class="pa-t s-bad s-bold">This app was taken down. What it saved stays here for now, in case it comes back.</p>`;
         else h += `<p class="lp-note">${a.tier > tier() ? "This one needs a bigger Kumquat." : `Your ${esc(phoneName())} keeps ${slots()} apps: this one is over the line.`}</p>`;
         h += `<p class="pa-sec">What it can see</p>`;
         if (!a.perms.length) h += `<p class="pa-t s-dim">Nothing of yours. Only what every app can: the time, the weather, the date and what's on the map of the world.</p>`;
@@ -251,7 +261,8 @@ function drawInfo(el) {
             if (saved) h += `<button class="btn pa-btn b-quiet" data-do="forget">Forget what it saved</button>`;
             if (!mine) h += `<button class="btn pa-btn b-danger" data-do="drop">Take it off my phone</button>`;
         }
-        if (!mine) h += `<p class="pa-sec">Make it yours</p><button class="btn pa-btn b-quiet" data-do="remix">Make my own copy to change</button>`;
+        if (!mine && !GR.isDown(a.id)) h += `<p class="pa-sec">Make it yours</p><button class="btn pa-btn b-quiet" data-do="remix">Make my own copy to change</button>`;
+        if (a.grove && !GR.isDown(a.id)) h += GR.infoHtml(a);
     }
     el.innerHTML = h + `</div>`;
     el.firstChild.addEventListener("click", e => {
@@ -259,6 +270,7 @@ function drawInfo(el) {
         if (p) { allow(a.id, p.dataset.perm, !granted(a.id, p.dataset.perm)); if (RUN.rt && RUN.app.id === a.id) RUN.rt.denied.clear(); API.refresh(); return; }
         if (!d) return;
         const what = d.dataset.do;
+        if (a.grove && GR.info(what, a)) return;
         if (what === "allow" || what === "deny") { for (const q of a.perms) if (grantOf(a.id, q) === undefined) allow(a.id, q, what === "allow"); startApp(a.id); API.refresh({ top: true }); }
         else if (what === "open") { const r = startApp(a.id); if (!r) API.toast("It can't open right now."); API.refresh({ top: true }); }
         else if (what === "keep") { const r = keep(a.id); if (!r.ok) API.toast(`Your phone keeps ${slots()} apps.`); API.refresh({ top: true }); }
@@ -271,6 +283,9 @@ function drawInfo(el) {
 function render(el, api, arg) {
     API = api; ensure();
     if (arg && arg.open && !arg.done) { arg.done = true; if (!startApp(arg.open)) { NAV.page = "info"; NAV.id = arg.open; NAV.from = "home"; NAV.ask = false; } }
+    if (arg && arg.send && !arg.done) { arg.done = true; GR.openSend(arg.send); }
+    if (GR.draw(el) || RV.draw(el)) return;
+    if (["send", "grove", "src", "wrong", "review", "rev"].includes(NAV.page)) NAV.page = "home";
     if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") { if (WS.draw(el)) return; NAV.page = "home"; }
     if (NAV.page === "app" && RUN.rt && usable(RUN.app.id)) return drawApp(el);
     if (NAV.page === "app") { stopApp(); NAV.page = "home"; }
@@ -280,6 +295,7 @@ function render(el, api, arg) {
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
     API = api || API;
+    if (GR.back() || RV.back()) return true;
     if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") return WS.back();
     if (NAV.page === "app" && RUN.rt) {
         if (RUN.rt.back()) { show(); return true; }
@@ -289,15 +305,21 @@ function back(api) {
         const id = NAV.id;
         if (NAV.from === "make" && WS.byId(id)) { NAV.page = "make"; RUN.key = ""; API.refresh({ top: true }); return true; }
         if (NAV.from === "app" && RUN.rt && RUN.app.id === id && !NAV.ask) { NAV.page = "app"; RUN.key = ""; API.refresh({ top: true }); return true; }
+        if (NAV.from === "grove") { NAV.page = "grove"; API.refresh({ top: true }); API.focus(`[data-gapp="${GR.N.gid(id)}"]`); return true; }
+        if (NAV.from === "send") { goHome(); return true; }
         goHome(id); return true;
     }
     return false;
 }
 
 // ── the Workshop (stage 2): her own apps ──
-const WS = workshop({ REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, onScreen, api: () => API, toast: t => { if (API) API.toast(t); } });
+const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API) API.toast(t); }, onScreen, live, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
+const WS = HANDS.WS = workshop(HANDS);
+// ── the Grove + Review (stage 3) ──
+const GR = HANDS.grove = grove(HANDS), RV = HANDS.review = reviewer(HANDS);
 
-if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back });
+if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back,
+    badge: () => (!live() || !GR.N.ready() ? null : ((GR.N.NET.me && GR.N.NET.me.q) || 0) + WS.D.list.filter(d => ["fix", "down"].includes(GR.state(d))).length || null) });
 // she left the folder for another app on the phone → the open app really closes (putting the phone away only lets it sleep)
 on("phone:app", e => { if (e && e.app !== ID && RUN.rt) { stopApp(); NAV.page = "home"; } });
 
@@ -314,11 +336,15 @@ ctx.apps = {
     allow,
     /** Another feature gives apps something to read: sdk.add({ name: "ns.fn", min, max, perm?, gives, doc, eg, fn }) */
     sdk: { add: addRow, rows: () => [...SDK.keys()], version: SDK_VERSION },
-    /** The apps she is making: [{ id, name, ok }] */
+    /** 🌳 Can she send an app of hers to the Grove right now? (the relay's yes, her phone) */
+    get canPublish() { return live() && GR.can(); },
+    /** Open her phone on draft `id`'s "Send it to the Grove" page. It never sends by itself. → bool */
+    publish: id => !!(live() && GR.can() && WS.byId(id) && ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id })),
+    /** The apps she is making: [{ id, name, ok, grove: null | "wait" | "live" | "fix" | "down" }] */
     drafts: () => (live() ? WS.list() : []),
     _badges: () => badgeTotals(),
-    debug: { S, RUN, NAV, AI: SAY, REG, SDK, SWITCH, HOST, WS, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
-        /** (tests) put the seven examples on this phone's list too */
+    debug: { S, RUN, NAV, AI: SAY, REG, SDK, SWITCH, HOST, WS, GR, RV, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+        /** (tests) put the six examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },
 };

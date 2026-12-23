@@ -54,6 +54,18 @@ accounts (roadmap 22). It does not touch the phone store's files.
 > game, what a waiting `after` holds) — all four fixed, plus `store.set` of the same family, each with a test in
 > `appslang`. Stage 3 (strangers' apps) should have the same review again before the Grove opens.
 
+> **STAGE 3, BEING BUILT (2026-12-23, `ci/appstore-grove`).** The coordinator's changes to the plan, so that the owner has nothing to do:
+> no GitHub token and no second repository (the log is PULLED into the branch `app-log`, `.github/workflows/app-log.yml`); reviewers are
+> found once by exact username (`server/apps.mjs › STAFF_SEED`, filled in at the deploy); everything behind `WORLD.apps / appsIos / appsPub`.
+> The routes, tables and numbers are in `server/README.md › The Grove` and `server/apps.mjs › CONFIG`; the rules an app is held to are
+> `features/apps/groverules.js`, one file for the game and the relay.
+>
+> **FOR OTHER FEATURES (roadmap 82's last lesson): the way to the publish button.**
+> `ctx.apps.canPublish` → `true` when the Grove is open, takes new apps, and she has a phone with Apps (else `false`: don't mention it).
+> `ctx.apps.publish(draftId)` → opens her phone on that draft's "Send it to the Grove" page (what others will see, then Send). → `true` when the
+> page is up. It never sends by itself. `draftId` is a draft's id from `ctx.apps.drafts()`, which also says how each one stands:
+> `{ id, name, ok, grove }`, `grove` = `null` | `"wait"` | `"live"` | `"fix"` | `"down"`. Event `apps:sent { id }` once one is really in.
+
 ## 1. The plan in 15 lines
 
 1. Her phone gets ONE new icon, **Apps**. Inside: the apps she has, **the Grove** (where players' apps are found),
