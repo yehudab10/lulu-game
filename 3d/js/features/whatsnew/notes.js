@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "yacht-too-big", date: "2026-12-23", kind: "big", emoji: "🛥️", title: "A yacht that's too big", where: "midwood:coneyQ",
         text: "It's off Coney Island, in front of the ocean. Walk aboard, take the wheel, blow the horn. Or buy it. Everybody will be furious." },
+    { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",
+        text: "Two doors, a velvet tray, and a man who sighs before every price. Try the tiara. It's heavy. Everybody will see it. That's the point." },
     { id: "known-at-home", date: "2026-12-23", kind: "small", emoji: "📌", title: "Everybody saw your picture",
         text: "Wanted? Ima heard, the pizza man heard, and Officer Knish brings the paper to your door. Offer him soup. He has a cold." },
     { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",

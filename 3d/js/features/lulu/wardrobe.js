@@ -49,6 +49,7 @@ export function lookOf(o = {}, { hair = "sheitel", colors = null } = {}) {
     }
     if (coat && (J || OVERCOAT.has(S.acc))) S.acc += "C"; if (coat && J) hide.acc = [S.outer === "puffer" ? "slim" : "puff"];          // (a belt in the size of the coat)
     const parts = []; for (const [k, s] of Object.entries(S)) if (s && !(hide[k] || []).includes("*")) parts.push([s, (hide[k] || []).filter((b, i, l) => l.indexOf(b) === i).sort()]);
+    if (o.jw) { parts.push(["jw:" + o.jw, []]); if (/h\d/.test(o.jw)) { const h = parts.find(q => q[0] === S.hair); if (h && !h[1].includes("topshades")) h[1] = [...h[1], "topshades"].sort(); } }          // (her jewelry, features/jewels/worn.js: made over everything above, in the same mesh; what's in her hair takes the place of her glasses)
     const C = colors || {}, c = (k, m) => (P[k] ? P[k].color : C[m] || BASE[k]);
     return { parts, hair, carries: CARRIED.test(S.acc || ""), hem: S.outer === "robe" ? 0.12 : (J && !coat && J.hem) || 0.27, pal: [C.Skin || SKIN, tone(/^#[0-9a-f]{6}$/i.test(C.Hair) ? C.Hair : HAIR), c("top", "Top"), c("skirt", "Bottom"), c("tights", "Tights"), c("shoes", "Shoes"), P.outer ? P.outer.color : "#ffffff", P.acc ? P.acc.color : "#ffffff"] };
 }
