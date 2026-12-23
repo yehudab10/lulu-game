@@ -92,6 +92,9 @@ ahead is named, not in reach: now the press walks her there, every door in the g
 face · "THE GROSSES" (KNOCK AT…) · "Lake photo 73 mi back" on the boardwalk · "Next stop: the ocean" on the way home from it.
 **The first minute:** Ima's first words lost their turn to a passer-by's "The Q! It stops!", and her list was cut off by her own nudge. Heard now, in order (0.9 s, 5.4 s), nobody
 else speaks for 16 s, and Dina has one line before the first drive.
+**Tests:** close set on 7f5ebd27, 89 files: 83 green. The six reds = `whatsnew` twice (a note 2 characters too long), `homes` twice (it wanted the old door label), `bubbletail` (the
+first minute's hush: it also silenced answers to a press, fixed; the test now starts as a second visit) and `manhattandrive` (red on clean f2a51933 too). `homes`, `bubbletail`, `whatsnew`
+green after the fixes (15708433c); `favors`, `talk`, `drivepast`, `talkrules`, `whatsnew` green again on 0f9ca0f99 (merged with main e4653cf1c). `unstuck` was stopped part-way, no red; `unstuck2` green.
 **How far each was played:** `carton` = asked + thanked only; flying the halva home was not. Three rooms' thanks were checked by data, not in the picture (hospital, Dent: my walker came late).
 The trip through Manhattan's tunnel itself and Lakewood by night: not played. The first TEN minutes: only the first one.
 
