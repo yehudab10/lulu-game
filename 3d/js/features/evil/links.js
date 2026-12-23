@@ -40,7 +40,7 @@ on("evil:dial", e => {
 });
 /** 💻 What stays in her computer when she got away with it (features/computer › the small door to the raid; does nothing without it): sold or shut in time, once a scheme.
  *  Everybody got their money back = nothing to find. A court that has dealt with it = answered. */
-const NOTE = { cure: "The real recipe: pickle juice", holes: "A map of the holes, with dates", loans: "Page nine, unglued", aunts: "The chart. It's a triangle", geese: "A list of the geese. One goose" };
+const NOTE = { cure: "The real recipe: pickle juice", holes: "A map of the holes, with dates", loans: "Page nine, unglued", aunts: "The chart. It's a triangle", geese: "A list of the geese. One goose", cells: "A law, handwritten, still wet", balloons: "Two order books, one hedge", potatoes: "4,209 potatoes, by name", retreat: "31 sets of keys, in a list" };
 on("evil:end", e => {
     if (e.how !== "sold" && e.how !== "closed") return;
     const n = e.gross | 0; if (n < 150) return;

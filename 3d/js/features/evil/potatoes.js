@@ -1,0 +1,41 @@
+// features/evil/potatoes.js — 🥔 ALL THE POTATOES, every word of it (pure). The week everybody fries, one person has every potato in town. She isn't frying.
+const M = "npcMan", W = "npcWoman", P = (key, name, Top, Bottom, Hair, open) => ({ key, name, colors: { Top, Bottom, Hair }, open });
+export const POTATOES = {
+    id: "potatoes", emoji: "🥔", icon: "potato", name: "All the Potatoes", pal: ["#F4ECD8", "#7A5C3E", "#A1662F"], plate: ["#4E342E", "#FFE0A3"],
+    pitch: "It's the week everybody fries. What do they need? A potato. Who has a potato? You. Who ELSE has a potato? Nobody. I like to let that one sit a minute.",
+    signs: ["ALL THE POTATOES", "ALL THE POTATOES", "YES. ALL OF THEM", "SMELL THAT? THAT'S NOT YOURS", "WHO NEEDS WHO NOW?"],
+    subs: ["a fair price, more or less", "more", "per potato. per EYE", "we also bought the onions", "try a turnip. go on"],
+    who: P(W, "Mrs. Bulbe", "#A1662F", "#4E342E", "#D7CCC8"),
+    hi: ["Four thousand, two hundred and nine. I know them by face.", "A man offered me a ring for a sack. I took the ring. He forgot about the sack.", "Shh. They're sleeping. If they wake up they grow, and then they're worth less."],
+    empty: "The storeroom's empty. I heard a lady FRYING, Lulu. I could smell it. Somebody's got a potato, and it isn't us.",
+    sells: ["One potato, in tissue paper, in a box. He asked if it's a gift. I said, at that price it's a memory.", "She wants to rent one. For the smell.", "He bought half. He'll be back for the other half. It costs more. It's lonely.", "She asked what they cost yesterday. I said, yesterday you were happy."],
+    dial: ["A little above the market. We ARE the market, so it's hard to say.", "By the pound. With my thumb on it.", "By the EYE. Some of them have nine.", "You pay to come in, you pay to look, and you may smell one through the glass.", "It's an auction. There's one potato. I'm also bidding."],
+    work: { label: "Stack the storeroom", done: ["Look at that tower. If it falls, I'll be buried in what I love.", "Nobody in this town can make a pancake without calling me \"ma'am\"."], step: "stack" },
+    turn: { label: "Buy the onions too", ask: "You know what they'll do? They'll fry onions. Out of SPITE. I can't sleep. Buy me the onions, Lulu. All of them. Then let's see what they put in the pan.",
+        done: "It cost {n}. The truck cried the whole way here. The driver too. There's nothing left in this town to fry. A man was seen looking at a shoe.", front: "ONIONS. ALSO ALL OF THEM", later: "Somebody made one out of a carrot. We don't talk about it. We bought the carrots." },
+    detective: { key: M, name: "Mr. Waag", colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#BDBDBD" }, emoji: "⚖️", of: "the Office of Fair Weights",
+        near: ["Office of Fair Weights. I weigh things. I weighed your doorstep. It smells like four thousand potatoes.", "My wife sent me out for five pounds of potatoes. On Monday. I live here now."],
+        ask: "Mr. Waag, Office of Fair Weights. There are nineteen stores in this town, and not one potato. Where do you think they went?",
+        a: ["\"It's a bad season.\"", "\"They're behind me.\"", "\"Have a fruit basket.\""], r: ["A bad season. One just rolled out from under your door. It looked at me.", "Behind… ALL of them? I'm a scale man, Miss. Everybody puts a thumb on it. You took the thumb OFF. I need to sit on something heavy.", "A fruit basket! …No potato in it? No. No, of course. It's lovely. I'll fry a pear."], bad: "There's a potato in the bottom. To make it look FULL. You couldn't help yourself. It weighs exactly one conviction." },
+    visitors: [
+        P(W, "Mrs. Lattke", "#EF6C00", "#455A64", "#8D6E63", "Thirty people are coming. THIRTY. I've got oil, I've got a pan, I've got an apron that says QUEEN. Queen of WHAT?"),
+        P(M, "Mr. Reibel", "#546E7A", "#263238", "#9E9E9E", "I bought a potato from you for nine coins. I got home. It was a stone. It was a NICE stone. I grated it for an hour."),
+        P(W, "Tante Ruchel", "#7B1FA2", "#4E342E", "#BDBDBD", "I made them out of noodles. Nobody said anything. It was so quiet, you could hear them chew. My brother hugged me. He never hugs me."),
+        P(M, "Pinkus with the fork", "#1E88E5", "#37474F", "#424242", "I've been holding this fork since Sunday. My wife says put it down. I can't. My hand believes."),
+        P(M, "Moe from the diner", "#C62828", "#263238", "#616161", "I sell home fries. That's it. That's the whole MENU. Today I sold \"home\". A man sat there. He said it was nice."),
+        P(W, "Mrs. Schmaltzer", "#00897B", "#37474F", "#6D4C41", "I heated the oil. I heated it because I had HOPE. Now I've got a hot pan and a cold family."),
+    ],
+    tenant: "You're my landlady. You've got four thousand potatoes in the store, and I found two hundred under my BED. In MY apartment! One of them was wearing my sock!",
+    again: { refund: "The money AND I keep the potato? …Don't move. Don't change your mind. I'm walking away backwards.", sorry: "Sorry doesn't get crispy, sweetheart. But you've got a nice face. Next year.", blame: "I should have bought them in the SPRING? Who KNOWS in the spring?! …Mr. Waag! She says I should have known!", sell: "A subscription? One potato a month? …By next year I'd have twelve. …I hate that I'm counting." },
+    letter: ["Dear Hungry Friend,", "Your request for a potato has been received, and the potato has been told.", "The price has gone up while you were reading this. It's going up now.", "For your convenience we have enclosed a picture of one. Please return the picture."],
+    song: ["♪ One potato, two potato, three potato, four,", "five potato, six potato, they're all behind my door!", "Want a little? Want a lot?", "How much have you got? How much have you GOT? ♪"],
+    ends: {
+        raid: { plate: ["CLOSED: OVERWEIGHT", "Office of Fair Weights"], text: "Mr. Waag opened the storeroom door. That's all he did. He OPENED it. They've found him. He's fine. He's got a potato in every pocket, and he's never been so happy.", scene: "\"Everybody take a bag,\" says Mr. Waag. The line goes around the block. He hands Lulu a peeler. \"You start,\" he says. There are four thousand, two hundred and nine." },
+        mob: { plate: ["THE TOWN TOOK IT", "it smells wonderful"], text: "They came with pans. Not to hit anybody. To FRY. They did it right there, on my counter. Three hundred people. They took it all, and they gave me one. With applesauce. I cried on it." },
+        sold: { plate: ["BIG STARCH", "a carbohydrate company"], text: "Big Starch bought every last one. They're not going to sell them either. They're going to turn them into a POWDER. I had to leave the room.", ask: "Good morning. Big Starch. We own the rice. We own most of the noodles. We've been waiting a very long time for somebody like you. {n} coins, and don't tell the corn." },
+        closed: { plate: ["SOLD OUT", "ask your heart"], text: "I sold the last one to a little old man, and I shut the light. He held it up like a candle. I'm not made of stone, Lulu. I SOLD the stone." },
+        sorry: { plate: ["WE'RE SORRY", "take one. take ten"], text: "You put the door on its back and used it for a table. Everybody got the money AND a sack. You could smell this block from the bridge. Mrs. Lattke let you wear the apron." },
+    },
+    tale: "bought every potato in town the week everybody fries",
+};
+export const STACK = { hint: "Press to drop the sack", neat: ["Right on top!", "Like a kugel on a kugel.", "They fit! They LIKE each other!"], off: ["It's leaning. I lean. It's fine.", "Closer to the middle! The MIDDLE!"], fall: ["*thump thump thump* …Nobody saw that.", "It fell. It's still a potato. That's the beauty."] };
