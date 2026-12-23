@@ -177,7 +177,7 @@ let cur = null;           // the Room Lulu is in
 let prevStick2d = false;
 export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
-on("device", () => { if (cur) cur.hintShown = false; });       // (re-drawn for the new device by update() — or dropped on touch)
+on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
 on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
 
