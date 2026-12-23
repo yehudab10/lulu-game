@@ -61,7 +61,7 @@ export function end(id, how, o = {}) {
     if (how === "raid") { try { ctx.law.addWanted([CHARGE[id]]); } catch (e) { /* no law */ } }
     mark(id, how, r);
     emit("stat", { id: how === "sorry" ? "evilSorry" : "evilEnds", n: 1 });
-    emit("evil:end", { id, how, name: X.name, back: out.back, got: out.got, front: r.front, near: out.near });
+    emit("evil:end", { id, how, name: X.name, gross: Math.round(r.gross), back: out.back, got: out.got, front: r.front, near: out.near });
     if (!o.quiet) text(Object.assign({ emoji: X.emoji }, X.who), X.ends[how].text);
     if (out.got) H.toast(`+${fmt(out.got)} 💰`, "gold"); else if (out.back) H.toast(`−${fmt(out.back)} 💰`, "red");
     return out;
@@ -70,7 +70,7 @@ export function end(id, how, o = {}) {
 function mark(id, how, r) {
     const M = { raid: { crooked: 2, wild: 1 }, mob: { crooked: 2, wild: 2 }, sold: { crooked: 1 }, closed: { crooked: 1 }, sorry: { kind: 2, generous: 1 } }[how];
     try { ctx.react.did("evil:" + how, M, ["feldman", "gold"], "street"); } catch (e) { /* no react */ }
-    if ((how === "raid" || how === "mob") && r.gross > 250) try { ctx.power.scandal({ head: { cure: "IT WAS PICKLE JUICE", holes: "SHE DUG IT, THEN SHE FIXED IT", loans: "900 PERCENT AND A COUCH", aunts: "IT WAS A TRIANGLE", geese: "ONE GOOSE, FOUR CHANDELIERS" }[id], size: r.gross > 900 ? 3 : 2, src: "evil" }); } catch (e) { /* no paper */ }
+    if ((how === "raid" || how === "mob") && r.gross > 250) try { ctx.power.scandal({ head: { cure: "IT WAS PICKLE JUICE", holes: "SHE DUG IT, THEN SHE FIXED IT", loans: "900 PERCENT AND A COUCH", aunts: "IT WAS A TRIANGLE", geese: "ONE GOOSE, FOUR CHANDELIERS", cells: "LOCKED UP FOR HUMMING", balloons: "SHE SOLD TO BOTH SIDES OF THE HEDGE", potatoes: "SHE HAD ALL THE POTATOES", retreat: "31 MINIVANS, BREATHING" }[id], size: r.gross > 900 ? 3 : 2, src: "evil" }); } catch (e) { /* no paper */ }
 }
 
 // ── time ──

@@ -676,7 +676,7 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     rc.lastPoseA = a;
     // …a sit on a known prop snaps to that seat on this screen too (ctx.mp.sitSpot(prop) → { x, y, z, h }: the prop's owner)
     let seat = null;
-    if (a === 11 && prop >= 0 && ctx.mp && typeof ctx.mp.sitSpot === "function") { try { seat = ctx.mp.sitSpot(prop); } catch (e) { seat = null; } }
+    if (a === 11 && prop >= 0 && ctx.mp && typeof ctx.mp.sitSpot === "function") { try { seat = ctx.mp.sitSpot(prop, ob.parent); } catch (e) { seat = null; } }
     if (seat && ob.parent && Number.isFinite(seat.x) && Number.isFinite(seat.z)) {
         ob.parent.updateMatrixWorld(); _seatV.set(seat.x, seat.y || 0, seat.z); ob.parent.worldToLocal(_seatV);
         ob.position.x = _seatV.x; ob.position.z = _seatV.z;

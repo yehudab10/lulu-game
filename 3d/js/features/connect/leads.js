@@ -22,6 +22,8 @@ export const LEADS = [
         ["The arcade on the avenue has a claw machine with my ring in it. Long story. Go win something."], { hours: [10, 23] }),
     L("dent", 1, "The Dent", "the old movie theater on Avenue L", "midwood:dent", c => c.visits("dent") > 0 || c.stat("moviesSeen") > 0,
         ["Go to the movies! The Dent, on Avenue L. The N fell off the sign, so now it's 'Now show ng.' We love it.", "They're looking for extras at the Dent, I hear. For the MOVIES. You have a face."]),
+    L("chopper", 2, "Hoch Air", "a helicopter to the next town, and a pilot who won't look", { midwood: "midwood:chopper", lakewood: "lakewood:chopper" }, c => c.stat("chopperTrips") > 0,
+        ["There's a man on East 34th with a helicopter on his roof. He's afraid of heights. He'll take you to Lakewood. I don't ask questions.", "You want to see your own roof from the top? Captain Hoch, East 34th Street. Hold on to your shoes."]),
     L("coney", 1, "Coney Island", "the Q goes there: a coaster, a wheel, seagulls", "midwood:coneyQ", c => c.been("coney"),
         ["You take the Q the other way, you're at Coney Island. A coaster made of WOOD. Hold your hot dog.", "The seagulls at Coney took my sandwich in 1987. I go back every year. I'm waiting for him."],
         { say: { ima: ["Take the train to Coney, get some air. Don't go on the Krechtzer. I know you'll go on the Krechtzer."] } }),
