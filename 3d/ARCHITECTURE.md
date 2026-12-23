@@ -469,6 +469,20 @@ The line carries one thing at a time: the scripts → what the title's picture s
     browser's own shader cache makes a second visit cheaper on a real device. Its own cost (4× CPU): 0.14–0.17 ms a
     frame driving, 0.5–0.65 ms in towns / rooms; an off-scene tree is tracked by its top group only (~340 entries, was
     ~4,400 parts).
+    **Made once, for the picture it's drawn in** (`ci/polish-engine`, 2026-12-23; test `shaders`; `node scripts/smooth/programs.js` lists every
+    program, who asked for it, and which were never drawn with). A program's key holds the target's color space + tone mapping and the
+    NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
+    - HIGH draws into the bloom's target: `app.js › compileForPicture` compiles for it (everything made ahead was made for the canvas, and
+      again inside the first draw). A caller that sets its own render target first is left alone.
+    - The world gets its lamp + headlight lights at boot (`features/atmos`): models that came in before wait for `warmLoaded()`.
+    - A material that only casts (`userData.shadowOnly`) has none; the shadow map's own depth shaders are asked for at boot (`warmShadows`).
+    - A "does it build here?" probe compiles in the world's light (`skinWorks`, `npcWorks`): it IS the shader the crowd uses then.
+    - **First use, ahead of time** (`finish`): three asks the driver for a program's uniforms the first time it draws with it, and each such
+      question waits for all the chip has to do. They're put as soon as the driver says "built", ≤ 4 ms a frame. `?finish=0` = off.
+    - **`ctx.picture.hold(ms)`**: the last picture stays until the new one's shaders are built, at most `ms`; the game, the clock and the
+      network go on. For a cut under something that is up anyway (a friends' race: the countdown). Not for a door or a walk.
+    - `checkShaderErrors` is on in `?test` and off for players (`?shaderlog=1` / `0`); by itself it saves nearly nothing (the uniforms question
+      waits just as long). A shader that doesn't build is still `[shader] … didn't build` in the console.
   * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
     times a sign (a whole-canvas copy each: ~1 s in the first frame of Ima's house); now on a small copy of that sign + its
     gutter — bit-identical atlas.
