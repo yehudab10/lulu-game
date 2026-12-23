@@ -28,7 +28,7 @@ Triangles, MEDIUM, noon, every feature on, 844 × 390 (`scripts/smooth/draws.js 
 
 ## Step 3: JFK's grounds
 `airport/grounds.js` (forecourt, zebra, the Lost Suitcase, flags, waiting travellers, carts, the clipped JFK, flower beds, the night's light), the casino's back + sides dressed.
-Budget: `airport` allows 120k triangles + her car on the kerb; the first version was 13k over. Now 136.9k of 137.5k: small things in blocks, only within 65 m. There is NO room left at JFK: something new there has to replace something.
+Budget: `airport` allows 120k triangles + her car on the kerb; the first version was 13k over. Now small things stand in blocks, drawn only within 65 m; see step 9 for the numbers.
 
 ## Step 4: the crowd
 Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: 31 of 393 on one exact spot at the end of Gordon St, now 0).
@@ -56,9 +56,9 @@ Golden hour → sunset: the sky's fill goes lilac while the sun goes orange (`at
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**
-1. **Tel Aviv + Jerusalem are still the heaviest places** (the coordinator's numbers: 954k + 744k triangles on MEDIUM; mine, one view each at 844 × 390 with the shadow pass, 238–481k and 364k: find out which spot + settings theirs are before believing either). What's left is mostly people: `homes/crowd.js` draws everybody within 30 m in full (a woman 5,772, a man 4,928; Jerusalem allows 34). A full body only within ~12 m, `skinFar` beyond, is the first thing to try; polish-home / newlook own the bodies.
+1. **Tel Aviv + Jerusalem: measure again with polish-engine's own tool.** Its 954k (Rothschild Blvd) + 744k (Strauss St) on MEDIUM were taken WITHOUT this branch. In my views Rothschild went 748k → 481k; Strauss St I never measured. What's left is mostly people: `homes/crowd.js` draws everybody within 30 m in full (a woman 5,772, a man 4,928; Jerusalem allows 34). A full body only within ~12 m, `skinFar` beyond, is the first thing to try; polish-home / newlook own the bodies.
 2. Look at everything above upright (`UP=1 node scripts/looktest/away.js …`), Tel Aviv's arrival first.
-3. JFK is close to its limit (`airport`, the whole file). Something new there replaces something.
+3. JFK has 5,000 triangles to spare (`airport`, the whole file: 132.5k of 137.5k).
 4. Coney's forecourt between Surf Ave and the boards is a big bare floor while no lot stands on it.
 5. Looked at once or not at all, not worked on: the casino's floor, the hotel lobby, the theaters, the arcade, the cinema, the comedy cellar, the yeshiva, the farm at night.
 
