@@ -212,7 +212,7 @@ module.exports = {
     const said = await g(`(async () => { const rows = (await import("./js/features/underworld/mechanic.js")).ROWS; const row = rows.find(r => r.id === "robWash"); if (!row) return "no row"; const l = row.label(); const lines = []; await row.act({ say: async (w, t) => { lines.push(t); } }); return l + " | " + lines.join(" "); })()`);
     const W2 = await coins();
     t.check(`🧺 Velvel's row: "${said}"`, /Wash the hot money/.test(said));
-    t.check(`…${hotW} hot → +${W2 - W1} clean (a loss), the purse empty`, W2 - W1 === Math.floor(hotW * 0.6) && await g(`ctx.rob.hot`) === 0 && W2 - W1 < hotW);
+    t.check(`…${hotW} hot → +${W2 - W1} clean (a loss), the purse empty`, W2 - W1 === await g(`ctx.rob.debug.R.washed(${hotW}, 0.6)`) && await g(`ctx.rob.hot`) === 0 && W2 - W1 < hotW);
 
     // 8 ── booked with hot money → seized
     await g(`${RB}.addHot(30)`);

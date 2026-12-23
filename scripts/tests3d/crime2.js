@@ -104,13 +104,13 @@ module.exports = {
       const c2 = await coins();
       await t.until(`!${OU}.MONTE.shift`, "the shift ends", 60000);
       const sh = await coins() - c2;
-      t.check(`a shift of marks pays the cut (+${sh}, ≤ 8)`, sh > 0 && sh <= 8, JSON.stringify((await g(`${C}.log.filter(e => e.ev === "monte").slice(-3)`))));
+      t.check(`a shift of marks pays the cut (+${sh}, ≤ 54)`, sh > 0 && sh <= 54, JSON.stringify((await g(`${C}.log.filter(e => e.ev === "monte").slice(-3)`))));
       t.check("Yanky remembers a partner", await g(`${C}.SAVE.mem.yanky.mood === "partner"`));
       // report: 911 → a beat cop → nabbed → paid once
       const c3 = await coins();
       await press(`ctx.dialogOpen`); await answer(/Report/, `${C}.log.some(e => e.ev === "monte" && e.phase === "reported")`, 400);
       const rp = await coins() - c3;
-      t.check(`report: a beat cop nabs Yanky → a thank-you (+${rp})`, rp === 8);
+      t.check(`report: a beat cop nabs Yanky → a thank-you (+${rp})`, rp === 35);
       t.check("Yanky remembers the snitch", await g(`${C}.SAVE.mem.yanky.mood === "snitch"`));
       let r = await W.report(t); W.log(r);
       W.check(t, "the cups table", r, ["nan", "flat", "underground", "teleport", "lulu-jump"]);

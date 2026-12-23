@@ -173,7 +173,7 @@ export function reactOf(type, u = Math.random()) {
     return "cop";
 }
 /** HOT money washed at `rate` → clean coins. A big load washes worse (HOT.load, HOT.taper — no cap: the world's price). */
-export const washed = (n, rate = HOT.velvel) => { n = Math.max(0, n); const l = HOT.load || Infinity; return Math.floor((Math.min(n, l) + Math.max(0, n - l) * (HOT.taper == null ? 1 : HOT.taper)) * rate); };
+export const washed = (n, rate = HOT.velvel) => { n = Math.max(0, n); const l = HOT.load || Infinity; return Math.floor((Math.min(n, l) + Math.max(0, n - l) * (HOT.taper == null ? 1 : HOT.taper)) * rate + 1e-6); };      // (+ a hair: 120/151 of 151 is 120, not 119)
 
 /**
  * THE LADDER: 0–5 from what other features already count.
