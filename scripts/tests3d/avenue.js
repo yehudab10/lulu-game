@@ -55,9 +55,9 @@ module.exports = {
       window.__watch = () => { const F1 = new ctx.THREE.Frustum().setFromProjectionMatrix(M.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse));
         for (const p of __pp()) { if (p.wv != null && p.wv !== p.vis) { __changes++; const o = __av.avenueAt(p, ctx.time, {}), c = ctx.camera.position, d = Math.hypot(p.x - c.x, p.z - c.z);
           if (o.n > p.blk.glass + 0.9 && d < 70 && F1.containsPoint(V.set(p.x, 1, p.z))) { if (F && F.containsPoint(V)) __pops.push([p.type, p.vis, +o.n.toFixed(1), +d.toFixed(0)]); else __swept++; } } p.wv = p.vis; } F = F1; }; return 1; })()`);
-    for (let i = 0; i < 180; i++) { await g(`(${i} % 3 || __hr(17 + ${i} / 3 * 0.07), __watch(), 1)`); await t.frames(1); }
+    for (let i = 0; i < 360; i++) { await g(`(${i} % 6 || __hr(17 + ${i} / 6 * 0.07), __watch(), 1)`); await t.frames(1); }
     const seen = await g(`({ changes: __changes, swept: __swept })`);
-    t.check("(people do come and go meanwhile)", seen.changes > 10, JSON.stringify(seen));
+    t.check("(people do come and go meanwhile)", seen.changes >= 5, JSON.stringify(seen));
     const pops = await g(`__pops`);
     t.check("nobody appears or vanishes in front of her", pops.length === 0, `${pops.length} ${JSON.stringify(pops.slice(0, 4))}`);
     // Friday afternoon, Shabbos

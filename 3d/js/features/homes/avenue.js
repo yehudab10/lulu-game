@@ -270,7 +270,9 @@ export function avenueAt(p, t, o) {
 }
 /** Before the crowd's step: who's out, and what her hands do. at: { x, z } world of where the clock has her. */
 export function avenueTick(p, o, x, z) {
-    const hid = o.act === "in", want = p.avOn !== null && ctx.time < p.wantT ? p.want1 : (p.wantT = ctx.time + 0.7 + (p.id % 7) * 0.1, p.want1 = wanted(p));       // (the hour, the doors: about once a second)
+    const way = p.av.trip, hid = o.act === "in", want = p.avOn !== null && ctx.time < p.wantT ? p.want1 : (p.wantT = ctx.time + 0.7 + (p.id % 7) * 0.1, p.want1 = wanted(p));       // (the hour, the doors: about once a second)
+    // (she just took another way: o / x / z are still the old one's — whether anybody would see her step out is asked where she'll really be, next time)
+    if (p.av.trip !== way && p.avOn !== null) { p.vis = false; return; }
     if (p.avOn === null) p.avOn = want;                              // (she drives into town: they are already there)
     else if (want !== p.avOn && (hid || !(inView(x, z)))) p.avOn = want;
     const was = p.vis;
