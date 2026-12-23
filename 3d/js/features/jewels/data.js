@@ -9,8 +9,8 @@ export const WHO = { k: "Mr. Karatnik", d: "Dovi (the nephew)" };
 export const FACE = { k: { emoji: "🧐", color: "#4a3728" }, d: { emoji: "🧤", color: "#3f6b8c" } };
 /** where a piece is worn: the letter of its id */
 export const PLACES = [
-    { id: "n", name: "Neck", none: "Nothing round my neck" }, { id: "e", name: "Ears", none: "Nothing in my ears" }, { id: "h", name: "Hair", none: "Nothing in my hair" }, { id: "p", name: "Pin", none: "No pin" },
-    { id: "b", name: "Right wrist", none: "Nothing on my right wrist" }, { id: "w", name: "Watch", none: "No watch" }, { id: "r", name: "Ring", none: "No ring" },
+    { id: "n", name: "Neck" }, { id: "e", name: "Ears" }, { id: "h", name: "Hair" }, { id: "p", name: "Pin" },
+    { id: "b", name: "Right wrist" }, { id: "w", name: "Watch" }, { id: "r", name: "Ring" },
 ];
 /** Prices against an honest played hour (~900 coins: scripts/money-benchmark.mjs): the smallest is a good morning's work, the biggest is what a Gelt Street bonus is for. ct = carats, as Mrs. next door counts them. */
 export const PIECES = [

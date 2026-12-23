@@ -15,7 +15,7 @@ export const codeOf = o => PLACES.filter(p => o && o[p]).map(p => p + (o[p] | 0)
 export const cleanCode = c => codeOf(parse(c));
 const HEADS = { sheitel: 1, bouncy: 1, avigail: 1 }, NO = { all: [0, 0] };
 /** the parts of her that pieces lie on, from her own shapes (levelOf: lulu/doll.js) */
-function measure(parts, lod, levelOf) {
+export function measure(parts, lod, levelOf) {
     const b = { neck: new Bucket(), wristL: new Bucket(), wristR: new Bucket(), handL: new Bucket(), handR: new Bucket(), head: new Bucket() }; let hair = "sheitel";
     for (const [s, hide] of parts) {
         if (s.startsWith("jw:")) continue; const h = s.replace(/B$|A$/, ""); if (HEADS[s]) hair = s; if (/^(legs|aline|flats|sneakers|loafers|sensible|lightup|coffee|pocketbook|shades|enormes)$/.test(s)) continue;
@@ -35,10 +35,11 @@ function measure(parts, lod, levelOf) {
 }
 export const STATS = { made: 0, ms: 0, tris: 0, last: null };
 /** lulu/doll.js asks for the shape "jw:<code>" as she's being put together: over these parts, at this level */
+const now = () => (typeof window !== "undefined" && window.__luluRealNow ? window.__luluRealNow() : performance.now());
 export function make(name, parts, lod, levelOf) {
-    const t0 = performance.now(), set = parse(name.slice(3)), w = M ? new M.Work(lod) : null; if (!w) return { n: 0, bits: NO, P: [], I: [] }; const body = measure(parts, lod, levelOf), hat = parts.some(([s]) => /^(cap|visor|strawhat|headset|crown|headband)/.test(s)), scarf = parts.some(([s]) => /^wrap/.test(s));
+    const t0 = now(), set = parse(name.slice(3)), w = M ? new M.Work(lod) : null; if (!w) return { n: 0, bits: NO, P: [], I: [] }; const body = measure(parts, lod, levelOf), hat = parts.some(([s]) => /^(cap|visor|strawhat|headset|crown|headband)/.test(s)), scarf = parts.some(([s]) => /^wrap/.test(s));
     for (const p of PLACES) { if (!set[p] || (p === "h" && hat) || (p === "n" && scarf && set[p] !== 6)) continue; const f = M.MAKE[p + set[p]]; if (f) try { f(w, body); } catch (e) { console.error("[jewels]", p + set[p], e); } }
-    const L = w.done(); STATS.made++; STATS.ms = performance.now() - t0; STATS.tris = L.I.length / 3; STATS.last = [name, lod, STATS.tris, Math.round(STATS.ms * 10) / 10]; return L;
+    const L = w.done(); STATS.made++; STATS.ms = now() - t0; STATS.tris = L.I.length / 3; STATS.last = [name, lod, STATS.tris, Math.round(STATS.ms * 10) / 10]; return L;
 }
 MAKERS.set("jw", { ready: shapesHere, load: loadPieces, make });
 
