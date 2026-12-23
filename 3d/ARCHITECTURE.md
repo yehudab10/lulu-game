@@ -412,6 +412,18 @@ the order the browser would run them, into ~100 chunks without comments and spac
   program; `--compare a.json b.json`). *Prove the picture:* `node scripts/perfpicture.js "<query A>" "<query B>"` freezes
   the game at exact frames (ctx.hold) in fixed spots, twice for A (the noise floor) and once for B. *Keep it won:* test
   `nolag` (counts, never timings). What landed:
+  * **A room made a little a frame (`features/interiors/slices.js`, ci/polish-home).** Walking in: `freeze()` (core/transition.js) holds the
+    street's last picture, easing toward the door; `Room.steps()` (a generator) makes the room under it, ≤ 9 ms a frame: model → her → the def's
+    `build` → floor shading → all shaders asked for at once → the camera settled → shaders linked → textures → shapes (one hidden
+    pixel is drawn) → its first picture. Until then `room.ready` is false, `ctx.view.hold` is set (nothing is drawn, AUTO graphics doesn't judge) and nobody
+    is told `interior:enter`. A heavy room: `build: sliced(function* (rt) { …; yield; … })` (engine.js exports `sliced`; without it the whole build is one
+    step). `room.log` = ms a step. The tests' fast clock builds in one go (`?roomslices=1` slices there too, `=0` never). Numbers: `node scripts/perfdoor.js
+    [room…]`, `--compare`. Test `roomslices`.
+  * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
+    Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
+    over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
+    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. `?instcull=0`.
+    Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
