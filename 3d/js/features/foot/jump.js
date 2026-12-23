@@ -350,6 +350,19 @@ export function camClip(F, tgt, dx, dy, dz, D) {
  *  scale: the highway's are 0.48 × scale, a town's street trees (0.4) stay ≤ ~1.05×, its boulevard / park ones go to ~1.5×). */
 const canopyR = c => Math.min(3.8, Math.max(c.r * 4.6 + 0.2, c.r < 0.42 ? 2.4 : 3.4));
 
+/** 🎥 A day (or a trip) that starts at a door: the yaw nearest `yaw0` from which the lens behind her really sees her. Straight behind her on the
+ *  sidewalk stood the kerb's tree: her first picture in Lakewood was the inside of its crown (ci/polish-connect). at = { x, z } */
+export function clearYaw(F, at, yaw0, dist = 6.6) {
+    let best = yaw0, bs = 1e9;
+    for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6]) {
+        const y = yaw0 + o, a = { x: at.x - Math.sin(y) * dist, y: 2.6, z: at.z - Math.cos(y) * dist };
+        let bad = 0; try { bad = lineBlock(F, a, { x: at.x, y: 1.3, z: at.z }) + (ctx.town && ctx.town.blocksSight && ctx.town.blocksSight(a.x, a.z, at.x, at.z) ? 4 : 0); } catch (e) { /* no world here */ }
+        const s = bad + Math.abs(o) * 0.35;
+        if (s < bs) { bs = s; best = y; }
+    }
+    return best;
+}
+
 /** 🎥 What stands on the line a → b (ci/camfix: the talk shot at a door, framed through a tree's crown): a street tree's
  *  trunk or its leaves, a lamp / sign pole, a car standing at the kerb. → a badness (0 = clear): ~1.5 a trunk, ~1.2 leaves
  *  across the line, ~1 a pole / a car body, + 2 when `a` (a lens) sits inside a crown. The colliders she walks into + the

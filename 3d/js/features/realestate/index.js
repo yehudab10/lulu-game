@@ -169,7 +169,7 @@ const doorSpot = {
         if (W.door && ctx.interiors.realestateHouse && ctx.interiors.realestateHouse.warm) ctx.interiors.realestateHouse.warm();
         return W.door ? W.at : null;      // (the nearest point of its doorway strip — ci/doors)
     },
-    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 YOUR HOUSE — GO IN" : null; },
+    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
     act() { if (W.door) goIn(W.door, "owner"); },
 };
 // her mailbox

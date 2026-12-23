@@ -12,6 +12,7 @@ import { J, startJob } from "./jobs.js";
 import { beacons } from "./beacon.js";
 import { need, models, cloneWithColors, findNodes, pt, placeFacing, rand, pick, carDist, reserve, solid, unbuiltAhead } from "./util.js";
 import * as SFX from "./sfx.js";
+import { holyNow } from "../storefronts/hours.js";
 
 export const M = { marker: null, t: rand(...TUNE.firstOffer), offering: false };
 
@@ -39,6 +40,7 @@ export function canOffer() {
     const party = !!(ctx.party && ctx.party.active);
     if (party ? !partyRoad() : G.mode !== "cruise") return false;
     if (J.job || J.pending || M.marker || M.offering) return false;
+    if (holyNow()) return false;              // (Shabbos / Yom Tov: no payphone rings, the board is empty, Dvorah's radio is off)
     if (ctx.foot && ctx.foot.active) return false;
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return false;
     if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return false;

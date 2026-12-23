@@ -4,7 +4,7 @@
 // Solo, never Shabbos / Yom Tov, not in Dina's mode, not while she's chased, not over anybody else's words. ?guests=0 off.
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
-import { store, saveSoon } from "../../core/save.js";
+import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { ensureModels } from "../../models.js";
 import { handOver } from "../../core/handover.js";
@@ -14,6 +14,7 @@ import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { holyNow } from "../storefronts/hours.js";
 import { CUR } from "../realestate/house.js";
+import { wantedFee, clearCharges } from "../interiors/police.js";
 import { dayKey } from "./index.js";
 import { afterFloaters } from "./talk.js";
 import { DOOR, MORNING, PARTY, guestById, whoComes } from "./guests.js";
@@ -36,12 +37,17 @@ const TAX = () => q(() => ctx.cityhall.tax);
 export function facts(rt) {
     const P = q(() => ctx.realestate.debug.S.decor[CUR.rec.id], {}), call = S.call && Date.now() - S.call.at < TUNE.callDays * 86400000 ? S.call : null;
     const has = slot => !!P[slot] && P[slot] !== "none";
-    return { has, any: Object.keys(P).some(has), nights: S.eve, meals: q(() => KIT().meals(), 0) | 0, owed: q(() => TAX().owed(), 0) | 0, call, role: q(() => ["nurse", "cop"].find(r => ctx.careers.has(r)), ""),
+    const P0 = q(() => ctx.pets.live() && ctx.pets.mine().find(x => x && x.name));
+    return { town: q(() => CUR.rec.town, ""), wanted: wanted(), behind: behind(), pet: P0 ? { name: P0.name } : null, has, any: Object.keys(P).some(has), nights: S.eve, meals: q(() => KIT().meals(), 0) | 0, owed: q(() => TAX().owed(), 0) | 0, call, role: q(() => ["nurse", "cop"].find(r => ctx.careers.has(r)), ""),
         law: S.law && { n: S.law.n, hot: !S.law.told && Date.now() - S.law.at < TUNE.callDays * 86400000, clean: S.law.clean ? 0 : S.eve - S.law.eve }, shop: shop(), news: q(() => ctx.talk.gossip("door")), eve: S.eve, met: id => { const r = S.g[id]; return !!r && r.at != null && !r.missed && (r.warm | 0) >= 0; },
         flag: id => !!S.flags[id], marked: S.marks[CUR.rec.id] === "crayon", tale: id => q(() => ctx.talk.has(id)) };
 }
+/** An open warrant, as the precinct's own window has it (interiors/police.js: the same price, the same clean slate). */
+export const wanted = () => { const l = q(() => ctx.law.warrants, []) || [], n = q(() => wantedFee(), 0) | 0; return l.length && n ? { n, what: String(l[0]).toLowerCase().replace(/^./, x => x.toUpperCase()).slice(0, 46) } : null; };
+/** A payment on a loan that didn't come: { n: due now, label } | null. */
+export const behind = () => { const L = (q(() => ctx.bank.loans(), []) || []).find(l => l && l.missed > 0 && l.due > 0), n = L ? q(() => ctx.bank.due, 0) | 0 : 0; return L && n > 0 ? { n, label: L.kind === "car" ? "the car" : L.kind === "home" ? "the house" : "the shop" } : null; };
 /** Her shop, as a customer sees it. */
-function shop() { const L = q(() => ctx.playershops.mine(), []).filter(s => !s.pending && Date.now() - (s.since || 0) > 1.5 * 86400000); if (!L.length) return null; const e = L.find(s => !(s.shelf || []).some(Boolean)); return { name: (e || L[0]).name || "your store", empty: !!e }; }
+function shop() { const L = q(() => ctx.playershops.mine(), []).filter(s => !s.pending && Date.now() - (s.since || 0) > 1.5 * 86400000); if (!L.length) return null; const e = L.find(s => !(s.shelf || []).some(Boolean)); return { all: L.map(s => s.name || "the store"), name: (e || L[0]).name || "your store", empty: !!e }; }
 /** Her record, for Officer Knish: how often, when, and how many evenings it's been quiet since. */
 on("law:arrest", () => { S.law = { n: ((S.law && S.law.n) | 0) + 1, at: Date.now(), eve: S.eve }; saveSoon(); });
 on("careers:call", e => { if (e && e.what && e.what.name && e.what.place && (e.q === "well" || e.q === "bad")) { S.call = { name: e.what.name, place: e.what.place, q: e.q, role: e.role, at: Date.now() }; saveSoon(); } });
@@ -83,7 +89,7 @@ function knock(rt, v, t0 = rt.t) {
         if (!quiet(rt)) return void rt.wait(1).then(() => round(n));
         for (let k = 0; k < 3; k++) tone(170, 0.07, "triangle", 0.2, 0, k * 0.18);
         if (n * TUNE.again >= TUNE.wait) { G.st = ""; rt.bubble(pick(DOOR.gone), at, 3.2, { hold: true }); missed(v); return; }
-        const say = n === 0 || n === 2 ? v.ch.knock : "";
+        const say = n === 0 || n === 2 ? word(v.ch.knock, v.c) : "";
         rt.wait(0.7).then(() => {
             if (gone(rt) || G.st !== "knock") return;
             if (say) rt.bubble(say, at, Math.max(3.6, say.length / 17), { hold: true }); else if (n === 1) rt.bubble(pick(DOOR.hers), rt.lulu.obj, 2.6);
@@ -142,13 +148,13 @@ async function open(rt, v, D) {
         r.at = S.eve; delete r.missed;
         if (o) {
             const fx = o.fx || {};
-            if (fx.pay === "tax" && !pay()) await rt.say(name, o.poor, op);
+            if (fx.pay && !pay(fx.pay)) await rt.say(name, o.poor, op);
             else {
                 if (fx.mark && kid) await scribble(rt, kid);
                 if (fx.feathers) for (let k = 0; k < 3; k++) rt.burst({ x: rt.lulu.obj.position.x, y: 1.4 + k * 0.3, z: rt.lulu.obj.position.z + 0.5 }, ["#FFFFFF", "#FFF8E1", "#F5F5F5"], 26, 2.2, 0.07);
                 const th = thing(rt, fx, v);
                 if (th) handOver({ from: th.hers ? rt.lulu : me.p, to: th.hers ? me.p : rt.lulu, thing: th.o, then: th.eat ? "eat" : "pocket" });
-                await rt.say(name, o.r, op);
+                await rt.say(name, word(o.r, c), op);
                 apply(fx, r, name);
                 for (const x of fx.crowd ? all : []) { if (gone(rt)) return; if (x.line) { faceShot(rt, x.me, [me].concat(all.map(y => y.me))); await rt.say(x.name, x.line, { emoji: x.emoji, person: x.me }); } }
                 if (fx.crowd && !gone(rt)) dissolve(() => { rt.camFn = null; rt.clearFades(); rt.updateCamera(0, true); }, { ms: 300 });
@@ -171,8 +177,16 @@ async function open(rt, v, D) {
     }
 }
 function drop(rt, rec) { if (!rec || !rt.people.includes(rec)) return; const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); delete rt.byId[rec.id]; rec.p.obj.removeFromParent(); }
-/** The town's tax, all of it or nothing, out of her pocket at her own door. */
-function pay() {
+/** The town's tax / her fine / what the bank is waiting for: all of it or nothing, at her own door. */
+function pay(what = "tax") {
+    if (what === "fine") {
+        const w = wanted(); if (!w || !wallet.spend(w.n)) return false;
+        clearCharges(); H.toast(`🧾 Charges settled −${w.n} 💰`, "", { key: "guests:fine", prio: 3 }); return true;
+    }
+    if (what === "loan") {
+        const b = behind(); if (!b || (wallet.coins + (q(() => ctx.bank.balance, 0) | 0)) < b.n) return false;
+        const n = q(() => ctx.bank.payDue(), 0) | 0; if (n) H.toast(`🏦 Paid the bank −${n} 💰`, "", { key: "guests:loan", prio: 3 }); return n > 0;
+    }
     const T = TAX(), qt = q(() => T.quote());
     if (!T || !qt || !qt.all) return false;
     const n = T.payNow("door"); if (!n) return false;

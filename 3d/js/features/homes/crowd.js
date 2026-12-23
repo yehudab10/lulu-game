@@ -1044,10 +1044,16 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // a wave as she passes
     if (d < 5.5 && ctx.time - p.waved > 30 && RND() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
-        // ("Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is — it was said on a Tuesday)
-        if (RND() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
+        if (RND() < 0.45) sayAt(p, pick(waveWords()), 1.8, "nice");
         emit("homes:wave", { id: p.id });
     }
+}
+/** What a passer-by calls out today. "Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is (it was
+ *  said on a Tuesday); "Gut voch!" only once it's out: Motzei Shabbos (it was said on a Wednesday). */
+export function waveWords() {
+    const jd = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null, out = !!(jd && jd.wd === 0 && jd.evening);
+    const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : jd ? jd.wd : new Date().getDay(), sh = !out && (dw === 5 || dw === 6);
+    return PED.wave.filter(w => /Shabbos/.test(w) ? sh : out || !/voch/.test(w));
 }
 /** 💬 Two people on the pavement talk: one line, then the other's answer — about her now and then (memory/talk.js), else about
  *  nothing much. She hears it when she walks by. */
@@ -1157,7 +1163,8 @@ export const crowdTalkSpot = {
             return;
         }
         // 🔐 near a house she's working on: a neighbour gossips (safes-talk.js — once a real day a house)
-        const slip = p.type !== "mail" ? neighbourSlip({ x: p.x, z: p.z }) : null;
+        // (…not in her first few hellos ever: those send her somewhere — connect/talk.js. The first thing a new player heard was whose safe is new)
+        const slip = p.type !== "mail" && !(ctx.talk && ctx.talk.on && ctx.talk.fresh) ? neighbourSlip({ x: p.x, z: p.z }) : null;
         if (slip) { sayAt(p, slip, 4.2); p.waveT = 1; emit("homes:talk", { type: p.type, safe: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
         let hi = null;
