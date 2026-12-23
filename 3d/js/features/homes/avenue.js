@@ -102,14 +102,15 @@ function row(L) {
     const m = d - S.walk;               // (from the shops' own line out to the pavement's house side)
     return { key: s0.f.id, x: s0.x + s0.nx * m, z: s0.z + s0.nz * m, ux: s0.ux, uz: s0.uz, nx: s0.nx, nz: s0.nz, len, pave: S.walk - S.outer,
         glass: Math.max(...L.map(s => s.ln - s.n - m)), fronts: L.map(s => s.a - s0.a),
-        // (somewhere to go INTO: a shop, a feature's own front, an office — not a papered window, not for lease, not gone)
-        doors: L.filter(s => ["open", "claimed", "use", "office", "dentist"].includes(s.f.state === "claimed" ? "claimed" : st(s.f))).map(s => ({ a: s.la - s0.a, n: s.ln - s.n - m, f: s.f, food: FOOD.test(s.f.name || "") })) };
+        // (somewhere to go INTO: a shop, a feature's own front, an office — by how the town was BUILT (the same on every
+        //  screen), not by who has taken a front since: an empty one just has nobody going to it, openNow)
+        doors: L.filter(s => ["open", "use", "office", "dentist", "lease"].includes(st(s.f))).map(s => ({ a: s.la - s0.a, n: s.ln - s.n - m, f: s.f, food: FOOD.test(s.f.name || "") })) };
 }
 /** Is there business at that door right now? */
 function openNow(d) {
     if (d.corner) return true;
     const s = d.f.state;
-    if (NOW.holy) return false;
+    if (NOW.holy || s === "lease" || s === "soon" || s === "gone") return false;
     if (s === "office" || s === "dentist") return NOW.day < 6 && between(NOW.h, 8.5, NOW.day === 5 ? 13 : 18.5);
     if (s === "open" || s === "closed") { if (d.k !== (NOW.h * 4 | 0)) { d.k = NOW.h * 4 | 0; const R = rowOf(d.f); d.on = !R || openAt(R.hours); } return d.on; }
     return between(NOW.h, 7, 23);
