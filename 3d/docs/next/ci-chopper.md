@@ -1,0 +1,42 @@
+# 🚁 The helicopter for a six-minute trip, and gold everything (`ci/chopper`, roadmap 102) — plan + hand-over
+
+`features/chopper/`, `ctx.chopper`, switch `data.js › SWITCH` (`?chopper=0` off). The coordinator lands from the branch; this file is kept current.
+
+## The idea in one line
+Captain Hoch owns a helicopter and is afraid of heights. He takes you from Midwood to Lakewood with his eyes shut, you hold the stick, and when you
+have found your other shoe the bus is already there.
+
+## What was measured (2026-12-23, software WebGL, MEDIUM, 844 × 390; draws / triangles hold for any machine)
+| Midwood | draws | triangles | |
+|---|---|---|---|
+| Avenue J from the street | 148 | 105k | what a phone draws today |
+| from 60 m up, as the game is now | 326 | 115k | **empty lawns**: the town hides a block that a STREET camera can't see (`town/index.js › cullClusters`) |
+| from 30 / 60 / 90 m, nothing hidden | 395 / 497 / 519 | 268k / 332k / 361k | looks great: roofs, avenues, the Q's embankment, the skyline in the haze |
+
+- Fog ends at 640 m, the camera sees 2,200 m. No hole at the horizon: ground, haze and hills go on.
+- One lap is a road 16 km long. Midwood's exit is at 3,600 m, JFK's at 8,800, Lakewood's at 12,000, both towns on the same side: 8 km as she flies.
+- The Mazel Trails coach already carries her along it as a foot script: the road streams under her feet, the towns hand over at their lines.
+
+## Decided
+- **No cut and no closed set: she flies over the real road.** Midwood's roof → along the highway → Lakewood, about two minutes at ~62 m/s, with the
+  traffic, JFK and the farm under her. The far towns with their own origin (Manhattan, Coney Island) get a cloud as the seam, in a later step.
+- **Her hand is on the stick within limits**: a corridor (35 m to the sides, 18 m up / down) that closes near the pads. No free flight: beyond the
+  road's strip nothing is built, and that would be the hole in the world.
+- The town gets a "seen from above" mode (one switch, `ctx.town.above`): no hiding by street sight lines, each look with its own reach. Up there
+  the sun's shadow map (a box of ±38 m round her feet) fades out and is not drawn: it pays for most of the houses.
+- The building stands in an empty lot on E 34th St, a block and a half from Lulu's house: the block that gets the noise is her own.
+- Not a shortcut: the form, the stairs, the wind, the shoe. It costs, it never pays.
+
+## Steps (each lands finished and ON)
+1. **The helicopter**: the building + roof in Midwood, the field behind the trees in Lakewood, Captain Hoch, the form, the climb, the flight both ways
+   and "once around and home", the stick, the talk, putting it down (on the H · beside it · in the wading pool), the shoe, friends see it fly.
+2. **What it does to the block**: hats, leaves, laundry, Mr. Pinter's papers, car alarms; the roof where it may not land + the fine; the petition; the
+   Shmooze; the crooked permit; buying it (a hangar bill), JFK and Manhattan's edge, a friend in the back seat, the yacht's deck (`addPad`).
+3. **Gold everything**: a gold-plated car of hers, the gold phone case, the toilet that greets her by name, gold things for homes she owns.
+
+## Contract (for the sister sessions)
+- `ctx.chopper.addPad({ id, town, name, at() → { x, y, z, h } | null, open?() })`: one more place it can go (95: the yacht's deck).
+- Events: `chopper:up` { from, to } · `chopper:down` { at, how } · later `chopper:wind` { x, z, r } · `chopper:bought` · `chopper:fine`.
+
+## Done
+(nothing yet)

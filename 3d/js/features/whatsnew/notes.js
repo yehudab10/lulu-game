@@ -26,6 +26,8 @@ export const NOTES = [
         text: "Zlata copies anything on NU.'s walls: hang it, pass it off, or swap it in while Mr. Nu reads. Thefts, an adjuster who looks." },
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
         text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
+    { id: "hoch-air", date: "2026-12-23", kind: "small", emoji: "🚁", title: "Up in a helicopter", where: "midwood:chopper",
+        text: "Captain Hoch on E 34th St flies you to Lakewood over the whole road. He keeps his eyes shut. You hold the stick." },
     { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",
         text: "Two doors, a velvet tray, and a man who sighs before every price. Try the tiara. It's heavy. Everybody will see it. That's the point." },
     { id: "crate-morning", date: "2026-12-23", kind: "small", emoji: "📦", title: "Your computer remembers",
