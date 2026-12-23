@@ -1,20 +1,21 @@
 // Tiny WebAudio tone helper for the parking + Shared Road features — the 2D
 // game's playTone(freq, dur, type, vol, sweepTo) chimes, beeps and stings.
-// It keeps its own AudioContext (core/audio.js doesn't export its synth), only
+// On the game's one AudioContext (audio.js › sharedAudio), so it only
 // starts after the first user gesture, and respects the Sound setting.
 import { save3d } from "../../core/save.js";
 import { ctx as game } from "../../core/ctx.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null;
 function ready() {
     if ((save3d.sound === false || game.skipping)) return false;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return false;
-        try { ac = new AC(); } catch (e) { return false; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.55;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
         const resume = () => { if (ac.state === "suspended") ac.resume().catch(() => {}); };
         window.addEventListener("pointerdown", resume, { passive: true });
         window.addEventListener("keydown", resume, { passive: true });

@@ -190,10 +190,25 @@ function loop(now) {
     const P = frameInput(dt);
     if (skipping()) { fastForward(P); return; }
     applyGfxPending();                  // (AUTO graphics: a new resolution / tier, right before this frame is drawn)
+    STILL.on = standsStill(interval / 1000);
     step(dt, P);
-    present(dt);
+    if (STILL.on && !STILL.due) return;
+    STILL.due = false; STILL.draws++;
+    present(STILL.on ? 0 : dt);
     if (!ctx.TEST && !ctx.paused && !document.hidden) adaptQuality(interval, performance.now() - t0);
 }
+
+/** ⏸️ PAUSED (the menu, the 📱): the picture behind it stands still, so it isn't drawn 60 times a second — a phone in her hand stays cool, its
+ *  battery lasts (ci/polish-engine). Everything is frozen in a pause anyway; what went on by itself (flags, waving arms, the sway of the
+ *  trees) now stops with it. Not in a group or with other players about: they go on, so she sees them go on. */
+const STILL = ctx.stillInfo = { on: false, t: 0, due: false, draws: 0, after: 1.2 };      // (after: the phone is up in her hand by then · due: something may have changed: one new picture)
+function standsStill(dt) {
+    if (!ctx.paused || (ctx.party && ctx.party.active) || (ctx.mp && ctx.mp.connected && ctx.mp.riders > 1)) { STILL.t = 0; return false; }
+    return (STILL.t += dt) > STILL.after;
+}
+for (const e of ["gfx", "state", "pause"]) on(e, () => { STILL.due = true; });
+for (const e of ["click", "visibilitychange"]) document.addEventListener(e, () => { STILL.due = true; }, true);      // (a button in the menu may change what stands behind it: her car, the graphics)
+canvas.addEventListener("webglcontextrestored", () => { STILL.due = true; });
 
 /** The start of every frame: count it, read the controls, the 🎵 key, the ⏭ pill. */
 function frameInput(dt) {
@@ -291,7 +306,7 @@ function step(dt, P) {
                 else if (v < -6 && facingDown && Math.abs(c.d) < 11) { _backT += dt; if (_backT > 2) w.dir = -1; }      // (on the highway's carriageways only: JFK's / a ramp's own roads never flip it)
                 else _backT = 0;
             }
-            w.update(dt, ctx.car.s, camera.position);
+            w.update(STILL.on ? 0 : dt, ctx.car.s, camera.position);
         }
         try { cam.update(dt); } catch (e) { console.error("Lulu3D camera error", e); }
         placeSun(ctx.car.pos);
@@ -504,13 +519,14 @@ on("save:elsewhere", () => {
 });
 if (!tab.mine && !document.hidden) emit("save:elsewhere");
 document.getElementById("pauseBtn").addEventListener("click", () => { A.unlockAudio(); pause(); });
-window.addEventListener("pointerdown", () => A.unlockAudio(), { passive: true });
-window.addEventListener("keydown", () => A.unlockAudio(), { passive: true });
+// (capture: before the features' own listeners, whose synths share the context it makes — audio.js › sharedAudio)
+window.addEventListener("pointerdown", () => A.unlockAudio(), { passive: true, capture: true });
+window.addEventListener("keydown", () => A.unlockAudio(), { passive: true, capture: true });
 // iOS (Safari + the app's WKWebView) only counts touchend / click as the gesture that may
 // start audio — and after a phone call, an ad or the app going to the background its
 // AudioContext comes back "interrupted": the next touch resumes it.
-window.addEventListener("touchend", () => A.unlockAudio(), { passive: true });
-window.addEventListener("click", () => A.unlockAudio(), { passive: true });
+window.addEventListener("touchend", () => A.unlockAudio(), { passive: true, capture: true });
+window.addEventListener("click", () => A.unlockAudio(), { passive: true, capture: true });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && A.audio.started) A.unlockAudio(); });
 
 // test hook for scripts/smoke3d.js

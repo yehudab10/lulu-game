@@ -6,6 +6,7 @@ import { ctx, css, on } from "../../core/ctx.js";
 import { save3d, shared, wallet } from "../../core/save.js";
 import { registerModels, ensureModels, models, cloneWithColors } from "../../models.js";
 import { input, glyph } from "../../input.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 // ── models (all lazy: nothing of Dina's world loads until she's picked) ──
 registerModels({
@@ -81,9 +82,9 @@ let ac = null, out = null;
 function audioCtx() {
     if ((save3d.sound === false || ctx.skipping)) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); out = ac.createGain(); out.gain.value = 0.75; out.connect(ac.destination); } catch (e) { ac = null; return null; }
+        try { ac = AC; out = ac.createGain(); out.gain.value = 0.75; out.connect(sharedOut()); } catch (e) { ac = null; return null; }
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { save3d } from "../../core/save.js";
 import { ctx as game, hook } from "../../core/ctx.js";
 import { hudRects } from "../../hud.js";
-import { audio as coreAudio } from "../../audio.js";
+import { audio as coreAudio, sharedAudio, sharedOut } from "../../audio.js";
 
 // ── particles ────────────────────────────────────────────────────────────
 const MAXP = 240;
@@ -561,9 +561,9 @@ function actx() {
     if ((save3d.sound === false || game.skipping)) return null;
     if (!ac) {
         if (!coreAudio.ready) return null;      // wait for the first gesture (the core unlocks it)
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination); } catch (e) { ac = null; return null; }
+        try { ac = AC; out = ac.createGain(); out.gain.value = 0.55; out.connect(sharedOut()); } catch (e) { ac = null; return null; }
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac;

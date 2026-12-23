@@ -8,17 +8,18 @@
 // game's Sound setting (save3d.sound).
 import { save3d } from "../../core/save.js";
 import { ctx as game } from "../../core/ctx.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null, noise = null;
 
 function ensure() {
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.75;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
         const len = Math.floor(ac.sampleRate * 1.5);
         noise = ac.createBuffer(1, len, ac.sampleRate);
         const d = noise.getChannelData(0);
