@@ -40,7 +40,7 @@ module.exports = {
       return { ok: true, opts };
     };
     const lineNow = async () => { let last = "", same = 0; for (let k = 0; k < 60; k++) { const d = await dlg(); if (!d.open) return last; if (d.text === last) { if (++same >= 3) return d.text; } else { last = d.text; same = 0; } await t.frames(5); } return last; };
-    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) await pickOpt(/Not today|Never mind|Back|✖|No thanks/); else await t.tap(0); await t.frames(3); } };
+    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) await pickOpt(/Not today|Never mind|Back|✖|No thanks|‹/); else await t.tap(0); await t.frames(3); } };
     const roomReady = () => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "inside a room", 20000);
     const leaveRoom = async () => { await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`); return t.until(`__lulu3d.state === "footRun" && !window.__interiors.room`, "back out on foot", 12000); };
     const tellerHot = () => g(`(() => { const r = window.__interiors.room; const h = r && r.hots.find(h => h.id === "teller"); return h ? { x: h.x, z: h.z } : null; })()`);
