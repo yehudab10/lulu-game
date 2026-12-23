@@ -47,13 +47,13 @@ Built: steps 1–3 above (on main), then part 2: 22f00ce0 (with the coordinator)
 - `ctx.landmarks.busy(s0, s1)`: ask it before placing anything big on the lap by the clock.
 
 **Open, heaviest first**
-1. The lap by day + night, the emptiest three stretches (being driven; by the list of fixed places: 8 920–10 480, 12 300–13 680, 14 300–15 700).
+1. The lap by day + night: DONE. Over 20 s with nothing standing there, both times: 12 100–13 600 (52 s), 14 300–15 600 (45 s), 9 600–10 400 (28 s): each
+   has its place now (`landmarks/quiet.js`). Still empty: 11 200–11 900 (24 s).
 2. (Parking + the 6 cm dip into the seat: looked at, both fine; the attendant's words no longer run off an upright phone.)
 3. `qafriends` "beside the host (≤ 30 m)": 55 m once, 19 m on the re-run.
 4. Play a whole robbery → chase → cell → court → street by thumb; step 3 only did the end of it.
 5. Never played: stealing a car, a real phone, a real controller. The sound was never listened to (engine voices, the tunnel's echo): numbers only.
 6. Online the shared cars can't move over for her horn beyond a flinch.
-7. A quiet stretch left at 9 100–10 000; a lighthouse on the coast.
 
 ## Decided
 - Only a PERSON's steering uses the new curve (`ctl.fine`); bots, scenes and autopilots keep the old wheel angle they're tuned to.
