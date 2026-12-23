@@ -58,35 +58,35 @@ export const L = {
 /** The 📱 🗺️ Map's "what you get here" lines: pin id (or a RegExp over ids) → line | (p) → line. Read from the code named. */
 export const LINES = [
     // ci/perks (perks/home.js) — Ima's house: the old bed (a short Rested) + Ima's dinner (a short Fed)
-    ["home:ima", "Nap in your old bed → Rested · dinner → Fed"],
+    ["home:ima", "A nap in your old bed. Dinner at seven"],
     // her own homes (perks/home.js + this branch's locals' price in perks/index.js)
-    [/^mine:/, () => (ctx.purpose && ctx.purpose.on ? "Cook → 🍲 home cooked (the best food there is) · bed → Rested · your stash · a hide-out · no towing · locals' price"
-        : "Bed → Rested · fridge → Fed · your stash · a hide-out · no towing · locals' price in town")],
+    [/^mine:/, () => (ctx.purpose && ctx.purpose.on ? "Cook the best food there is. Sleep, hide, keep your things, pay the locals' price"
+        : "Sleep, eat, hide and keep your things. Pay the locals' price in town")],
     // ci/purpose (purpose/groceries.js) — Glatt Mahal: groceries for her own kitchen + market's deli / sushi (Fed)
-    [/:market$/, () => (ctx.purpose && ctx.purpose.on ? "🛒 Groceries → cook at YOUR home (🍲) · the deli + sushi → Fed · Ima's list"
-        : "The deli + sushi → Fed · Ima's Thursday shopping")],
+    [/:market$/, () => (ctx.purpose && ctx.purpose.on ? "Groceries to cook at your own home. The deli and the sushi fill you up"
+        : "The deli and the sushi fill you up. Ima's Thursday shopping")],
     // shops3 (shops/data.js › STOCK + GOODS) — today's special is added live (index.js)
-    [/:makolet$/, "☕ coffee → faster on foot · pepper spray · the bubble shield"],
-    [/:pizza$/, "🍕 a slice → +1 heart · 🧄 knots → Fed (hearts come back)"],
-    [/:bakery$/, "🥐 rugelach → +1 heart · 🍫 babka → Fed (hearts come back)"],
-    [/:van$/, "🚀 fireworks · 🧥 the hoodie → cops notice you slower"],
+    [/:makolet$/, "Coffee makes you faster on foot. Pepper spray, the bubble shield"],
+    [/:pizza$/, "A slice gives a heart back. Garlic knots bring hearts back for a while"],
+    [/:bakery$/, "A rugelach gives a heart back. Babka brings hearts back for a while"],
+    [/:van$/, "Fireworks. A hoodie, so cops notice you slower"],
     [/:dealer$/, "Buy a car — or a free 60-second test drive"],
     [/:bling$/, "Horns + decorations for your car"],
     [/:clothes$/, "New outfits — try them on free"],
     // realestate + perks + this branch
-    [/:realty$/, "Buy a home → a bed, a stash, a hide-out + locals' price in that town"],
+    [/:realty$/, "Buy a home: a bed, a place for your things, and the locals' price in that town"],
     // this branch (index.js)
-    [/:bank$/, "Rent a safe-deposit box → a 2nd stash for your things"],
-    [/:cityhall$/, "Parking permit → your cars here aren't towed for a day · pay the impound"],
-    [/:precinct$/, "Sign the Neighborhood Watch → cops notice you slower · settle charges"],
-    [/:hospital$/, "A check-up → every heart back (once a day)"],
-    [/^hw:rest:/, "Stop the car a moment → a power nap: Rested (one crash forgiven)"],
-    ["midwood:lanes", "Bowl a whole game → Charm: 10% off in shops"],
-    ["campus", "The coffee room → a free cup: faster on foot (once a day)"],
+    [/:bank$/, "Rent a safe-deposit box for your things"],
+    [/:cityhall$/, "With a parking permit your cars here aren't towed for a day. Pay the impound"],
+    [/:precinct$/, "Sign the Neighborhood Watch and cops notice you slower. Settle charges"],
+    [/:hospital$/, "A check-up gives every heart back, once a day"],
+    [/^hw:rest:/, "Stop the car a moment for a power nap: one crash is forgiven"],
+    ["midwood:lanes", "Bowl a whole game and get 10% off in shops"],
+    ["campus", "A free coffee once a day makes you faster on foot"],
     // ci/perks (perks/jfk.js)
     ["hw:jfk", "Lay low (heat gone) · duty-free espresso + aviators · park, never towed"],
     // hotel (hotel/room.js → ctx.perks.stay)
-    ["jfk:hotel", "A room → Rested + breakfast, your stash + base; a day room, the concierge, plane-spotting"],
+    ["jfk:hotel", "A room for the night with breakfast, or just for the day. The concierge, plane-spotting"],
     // fuel (fuel/data.js + fuel/charge.js)
     [/^hw:fuel:/, "Fill the tank (an empty car coasts)"],
     [/^hw:charge:|:charger$/, "Charge a Tushla while it stands here"],

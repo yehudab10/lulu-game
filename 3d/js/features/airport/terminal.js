@@ -331,7 +331,7 @@ function hotspots(rt) {
     // check-in: the three desks
     for (const k of Object.keys(D.AIRLINES)) {
         const AL = D.AIRLINES[k];
-        rt.hot({ id: "desk_" + k, spot: k + "Talk", r: 1.5, label: `${AL.emoji} ${AL.name} check-in`, action: async rt => {
+        rt.hot({ id: "desk_" + k, spot: k + "Talk", r: 1.5, label: `${AL.emoji} Check in with ${AL.name}`, action: async rt => {
             const st = S_AGENT(AL.color);
             await say(rt, AL.agent, HELLO[k](), st, A[k]);
             if (rt.disposed) return;

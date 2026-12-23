@@ -405,7 +405,7 @@ function hots(rt) {
         } });
     // 🧑‍💼 the concierge (the desk's second ✋ — guests: one favour a real day; concierge.js)
     D.concierge = r => (ctx.hotel && ctx.hotel.debug && ctx.hotel.debug.conc ? ctx.hotel.debug.conc.talk(r) : null);
-    rt.hot({ id: "concierge", who: "ostrow", x: DESKP.x + 2.2, z: DESKP.z - 1.0, r: 1.1, label: ic("bell", "The concierge"), action: r => D.concierge(r) });
+    rt.hot({ id: "concierge", who: "ostrow", x: DESKP.x + 2.2, z: DESKP.z - 1.0, r: 1.1, label: ic("bell", "Talk to the concierge"), action: r => D.concierge(r) });
     rt.hot({ id: "bar", who: "sid", x: BARP.x + 2.3, z: BARP.z + 1.9, r: 1.4, label: ic("cup", "Order at the bar"),
         action: async r => {
             const i = await r.choose(BAR.name, barLine(), ["Order a seltzer · 2", "Order a Shirley Temple · 3", "Just look"], { emoji: "🥤", person: r.byId.sid });

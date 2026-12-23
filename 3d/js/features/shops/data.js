@@ -190,10 +190,10 @@ export const GOODS = {
     bamba:    { icon: "🥜", name: "Family-size Bamba", price: 9, perk: "fed", mins: 20, does: "🍽️ Fed for 20 min — a lost heart comes back every minute", look: "bag" },
     hoodie:   { icon: "🧥", name: "No-Questions Hoodie", price: 18, perk: "lowkey", does: "🕶️ low profile for 20 min — cops notice her slower", look: "hoodie" },
     finale:   { icon: "🎇", name: "The Grand Finale (10)", price: 150, missiles: 10, does: "🚀 +10 'fireworks' (missiles) — 50 less than ten singles", look: "crate" },
-    slice:    { icon: "🍕", name: "A slice", price: 6, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "slice" },
+    slice:    { icon: "🍕", name: "A slice", price: 6, heal: true, does: "❤️ +1 heart (one snack each time you play)", look: "slice" },
     knots:    { icon: "🧄", name: "Garlic knots", price: 8, perk: "fed", mins: 30, does: "🍽️ Fed for 30 min — a lost heart comes back every minute", look: "knots" },
     pie:      { icon: "🥧", name: "Mendy's Everything Pie", price: 14, perk: "fed", mins: 75, does: "🍽️ Fed for 75 min (it's a WHOLE pie)", look: "pie" },
-    rugelach: { icon: "🥐", name: "A rugelach", price: 4, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "rugelach" },
+    rugelach: { icon: "🥐", name: "A rugelach", price: 4, heal: true, does: "❤️ +1 heart (one snack each time you play)", look: "rugelach" },
     babka:    { icon: "🍫", name: "Chocolate babka", price: 10, perk: "fed", mins: 40, does: "🍽️ Fed for 40 min — a lost heart comes back every minute", look: "babka" },
     challah:  { icon: "🍞", name: "The Giant Challah", price: 12, perk: "fed", mins: 75, does: "🍽️ Fed for 75 min (it's the size of a toddler)", look: "challah" },
     // (🍊 Kumquat's flagship store at the campus — features/campus/accessories.js; agreed with ci/freedom for 🤏 Pocket it)

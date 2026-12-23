@@ -171,7 +171,7 @@ function mainBuild(rt) {
     rt.hot({ id: "semSeat", x: SEAT.x, z: SEAT.z + 0.55, r: 0.9, label: () => (SM.classNow() ? (SM.classDone() ? "🪑 Look at your seat (you sat through it)" : "📓 Sit in on the class") : "🪑 Look at your seat"), action: r => sitClass(r) });
     rt.hot({ id: "semUrn", x: URN.x - 0.7, z: URN.z + 0.7, r: 1.0, label: "☕ Get coffee from the urn", action: r => r.bubble(SM.classNow() ? "Three cups. For the tangent. You'll see." : "The urn. It's never off. It hums. It knows things.", r.lulu.obj, 2.8) });
     rt.hot({ id: "semFood", x: FOOD.x, z: FOOD.z + 0.6, r: 1.4, who: "cook", label: () => (SM.S.meal === SM.ilDayKey() ? "🍽️ Look at the schnitzel (you had it)" : "🍽️ Eat a schnitzel"), action: r => eat(r) });
-    rt.hot({ id: "semBoard", x: BOARDP.x, z: BOARDP.z + 0.8, r: 1.1, label: BOARD.title, action: r => readBoard(r) });
+    rt.hot({ id: "semBoard", x: BOARDP.x, z: BOARDP.z + 0.8, r: 1.1, label: "📌 Read the board", action: r => readBoard(r) });
     rt.hot({ id: "semMainDoor", x: 0, z: Z1 - 0.35, r: 1.0, label: "🚪 Go out to the courtyard", action: r => r.leave() });
     rt.every(10, 16, r => { if (r.busy) return; const L = d.meal ? DINING.cook : ["Girls! Class at quarter past! Which means half past!", "Who left a highlighter in the urn?", "Mrs. Pomerantz is on the phone with Boca again."]; r.bubble(pick(L), d.meal ? d.cook.p.obj : d.menaheles.p.obj, 3); }, { first: 6 });
     if (!SM.S.enrolled) rt.wait(1.0).then(() => { if (!rt.disposed) office(rt, true); });

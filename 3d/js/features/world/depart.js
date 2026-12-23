@@ -294,8 +294,9 @@ hook("hud", dt => {
             D.pendingLine2 = hers; D.t = 3.6;      // (Ima answers a beat later: the hud's timer shows it at D.t > 5.4)
         }
     }
-    // (at the car the walk hint is done — "Walk to your car (L) · A to hop in" stayed up at the door; ci/artpass)
-    if (dist <= 3.6 && D.first && ctx.G.hint && input.device !== "touch") ctx.G.hint = null;
+    // (at the car the walk hint is done — "Walk to your car (L) · A to hop in" stayed up at the door; ci/artpass;
+    //  and somebody who walked off to the avenue has decided: it followed her to the bakery's door)
+    if ((dist <= 3.6 || dist > 30) && D.first && ctx.G.hint && input.device !== "touch") ctx.G.hint = null;
     // (lookpass6 G: never a big pink cone across the picture — hidden while the walking camera is right by it)
     const cp = ctx.camera && ctx.camera.position, mx = car ? car.x : P.x, mz = car ? car.z : P.z;
     m.visible = !D.left && dist > 2.6 && !(cp && Math.hypot(cp.x - mx, cp.z - mz) < 3.6);

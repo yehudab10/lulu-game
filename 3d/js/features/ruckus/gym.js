@@ -101,7 +101,7 @@ function build(rt) {
     const loop = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.95, 0.014, 5, 26)), M_("#FFEB3B")); loop.scale.set(0.62, 1.08, 1); loop.rotation.y = -0.6; rt.add(loop); d.loop = loop; d.rp = rp;
     const mu = pool(CROWD.murray), ro = pool(CROWD.rope);
     rt.hot({ id: "pincus", who: "pincus", x: rt.byId.pincus.home.x, z: rt.byId.pincus.home.z, r: 1.7, label: "📣 Talk to Mrs. Pincus", action: r => talk(r) });
-    rt.hot({ id: "steps", x: C.x, z: C.z - h - 0.75, r: 1.3, label: () => "🥊 INTO THE RING", action: r => talk(r) });
+    rt.hot({ id: "steps", x: C.x, z: C.z - h - 0.75, r: 1.3, label: () => "🥊 Climb into the ring", action: r => talk(r) });
     rt.hot({ id: "murray", who: "murray", x: W / 2 - 1.5, z: -1.2, r: 1.4, label: "💬 Murray", action: r => r.say("Murray", mu(), { emoji: "🧢", color: "#546E7A", person: r.byId.murray }) });
     rt.hot({ id: "rope", who: "rope", x: 4.9, z: -4.2, r: 1.5, label: "💬 Pessi", action: r => r.say("Pessi", ro(), { emoji: "🤸", color: "#26A69A", person: r.byId.rope }) });
     rt.hot({ id: "belt", x: 5.5, z: D / 2 - 1.2, r: 1.2, label: "🏆 Look at the belt", action: r => r.say(PINCUS.name, save().belt ? PINCUS.champ : "The belt. Zlata's. Since 1961. You can LOOK.", { emoji: PINCUS.emoji, color: PINCUS.color, person: r.byId.pincus }) });
