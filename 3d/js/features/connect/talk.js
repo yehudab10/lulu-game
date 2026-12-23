@@ -294,6 +294,8 @@ export function afterFloaters(rt, fn, t1 = rt.t + TUNE.floater) {
 /** Did earn pay a "first time here" for this room just now (its floater may not be up yet)? */
 const firstTime = rt => { const f = K.first; return !!f && f.key.endsWith(":" + rt.def.id) && ctx.frames - f.f < 600; };
 on("earn:first", e => { if (e && /^(room|shop):/.test(e.key)) K.first = { key: e.key, f: ctx.frames || 0 }; });
+/** To somebody who never worked a shift: the street told her to walk in, and here she is. */
+const JOB = ["You're here about the job? End of the counter, there's a card. I wrote it myself. Twice.", "You have two hands? I need two hands. Come, end of the counter, we'll talk."];
 function voiceIn(rt, V) { for (const id of V[0]) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; } return null; }
 function speak(rt, V, t0, ima, force) {
     const L = debugLast();
@@ -304,7 +306,7 @@ function speak(rt, V, t0, ima, force) {
     const room = rt.def.id, o = { room, here: V[2] ? `${ctx.town && ctx.town.active ? ctx.town.id : "midwood"}:${V[2]}` : "", where: room };
     const g = !back && carried(S.favors).find(({ f, did }) => !did && f.room === room && f.greet && K.greet !== f.id && (stageOf(f) || {}).back);      // (she walks in with it)
     if (g) K.greet = g.f.id;
-    const t = back || (g ? g.f.greet : "") || stand(V[1], { where: room, urgent: true }) || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
+    const t = back || (g ? g.f.greet : "") || stand(V[1], { where: room, urgent: true }) || (C.stat("earnShifts") < 1 && ctx.earnShifts && ctx.earnShifts.asks && ctx.earnShifts.asks(room) ? JOB[Math.random() * JOB.length | 0] : "") || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
     if (!t) return "";
     K.roomAt = ctx.time;
     try { rt.bubble(t, who.p.obj, secs(t), { hold: true }); } catch (x) { console.warn("[talk] bubble", x); }
