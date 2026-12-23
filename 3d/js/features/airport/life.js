@@ -360,7 +360,7 @@ export function doorSpot(S) {
             sp.door = bd < 4 ? best : null;
             return sp.door;
         },
-        label() { return sp.door ? (canIn(term()) ? "🚪 TERMINAL 4½ · GO INSIDE" : "🚪 TERMINAL 4½ · opening soon") : null; },
+        label() { return sp.door ? (canIn(term()) ? "🚪 GO INSIDE TERMINAL 4½" : "🚪 TERMINAL 4½ · opening soon") : null; },
         act() {
             const T = term(), dr = sp.door;
             if (dr && canIn(T)) {

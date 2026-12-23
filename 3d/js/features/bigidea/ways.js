@@ -30,7 +30,7 @@ export function whereNow(p) {
 LOBBY_BUILDERS.push((rt, B, info) => {
     if (!ok() || !I.WHERE[info.town]) return;
     const x = info.MO + 0.98, z = -1.22; B.box(0.3, 0.02, 0.4, "#FFF59D", x, 0.815, z); B.box(0.3, 0.012, 0.05, "#C62828", x, 0.832, z - 0.16); const pen = B.box(0.018, 0.018, 0.24, "#7B1FA2", x + 0.21, 0.82, z + 0.02); pen.rotation.y = 0.5;
-    rt.hot({ id: "bigidea", x, z: -0.5, r: 0.62, label: () => (E.world(info.town).mayor ? "💡 The order pad" : "💡 The mayor's order pad"), enabled: ok,
+    rt.hot({ id: "bigidea", x, z: -0.5, r: 0.62, label: () => (E.world(info.town).mayor ? "💡 Write on the order pad" : "💡 Write on the mayor's order pad"), enabled: ok,
         action: async r => {
             const mayor = E.world(info.town).mayor, i = await r.choose("Lulu", mayor ? "\"By order of the mayor…\" and then an empty line. That's my line." : "\"By order of the mayor…\" and then an empty line. And a pen. And nobody's looking.", [mayor ? "💡 Fill it in" : "💡 Fill it in for him", "‹ Leave it"], { emoji: "💁‍♀️", color: "#E91E63" });
             if (i === 0) later(() => open({ where: info.town, how: "order", lead: "rules" }));

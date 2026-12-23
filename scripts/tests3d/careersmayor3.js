@@ -89,7 +89,7 @@ module.exports = {
 
     await step("her office", async () => {
       if (!await enterHall()) return;
-      t.check("the office is hers: the old mayor's not at the desk, ✋ Your desk", await g(`!${R}.byId.mayor && ${R}.hots.some(h => h.id === "mayor" && /Your desk/.test(typeof h.label === "function" ? h.label() : h.label))`));
+      t.check("the office is hers: the old mayor's not at the desk, ✋ Your desk", await g(`!${R}.byId.mayor && ${R}.hots.some(h => h.id === "mayor" && /your desk/.test(typeof h.label === "function" ? h.label() : h.label))`));
       await useHot("mayor");
       const o = await opts();
       t.check(`the desk asks (${JSON.stringify(o)})`, o.some(x => /Hold office hours/.test(x)) && o.some(x => /Not now/.test(x)));

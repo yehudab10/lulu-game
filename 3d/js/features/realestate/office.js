@@ -89,9 +89,9 @@ function build(rt) {
         rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.75, ry: 0 }, { name: R.name, colors: R.colors, pose: {} });
         rt.hot({ id: "realtor", x: OF - 0.6, z: -0.2, who: "realtor", r: 1.5, label: () => `💬 Talk to ${R.name.split(" ")[0]}`, action: talkRealtor });
     } catch (e) { console.warn("[realestate] realtor", e); }
-    rt.hot({ id: "board", x: OF + 1.25, z: bz + 0.95, r: 1.3, label: "📋 Today's listings", action: openBoard });
-    rt.hot({ id: "coffee", x: WA + 2.2, z: bz + 1.0, r: 1.0, label: "☕ The coffee machine", action: r => r.say("Lulu", pick(["It's a coffee machine. It makes a noise. It does NOT make coffee.", "*gurgle* …that's all it does. Gurgle.", "There's a sign: 'COFFEE FOR CLIENTS WHO SIGN'. Rude."]), { emoji: "☕" }) });
-    rt.hot({ id: "brochures", x: WA - 0.4, z: 1.0, r: 1.2, label: "📰 The brochures", action: r => r.say("A brochure", pick(["'LIVE THE DREAM — 2 BR, 1 BA, 0 PARKING'", "'CHARMING FIXER-UPPER (needs: everything)'", "'STEPS FROM THE SHUL!' (412 steps. They counted.)", "'MOTIVATED SELLER!!!' (the seller is a goose)"]), { emoji: "📰" }) });
+    rt.hot({ id: "board", x: OF + 1.25, z: bz + 0.95, r: 1.3, label: "📋 See today's listings", action: openBoard });
+    rt.hot({ id: "coffee", x: WA + 2.2, z: bz + 1.0, r: 1.0, label: "☕ Try the coffee machine", action: r => r.say("Lulu", pick(["It's a coffee machine. It makes a noise. It does NOT make coffee.", "*gurgle* …that's all it does. Gurgle.", "There's a sign: 'COFFEE FOR CLIENTS WHO SIGN'. Rude."]), { emoji: "☕" }) });
+    rt.hot({ id: "brochures", x: WA - 0.4, z: 1.0, r: 1.2, label: "📰 Read the brochures", action: r => r.say("A brochure", pick(["'LIVE THE DREAM — 2 BR, 1 BA, 0 PARKING'", "'CHARMING FIXER-UPPER (needs: everything)'", "'STEPS FROM THE SHUL!' (412 steps. They counted.)", "'MOTIVATED SELLER!!!' (the seller is a goose)"]), { emoji: "📰" }) });
     // ✋ things to use (ci/roomuse — features/usables): the client chair (from its side: the realtor keeps her own ✋), the
     // waiting couch (two seats), the coat rack (try a coat — it wobbles)
     const U = ctx.usables;

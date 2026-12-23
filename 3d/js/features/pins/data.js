@@ -24,8 +24,8 @@ function townPlaces(town) {
     add("bling", "shops", "✨", "Refael's Bling Bay", "horns + car decorations");
     add("makolet", "shops", "🛒", nm(MAKOLET[town]), "pepper spray · the shield · the phone plan");
     add("clothes", "shops", "👗", nm(CLOTHES[town]), "clothes · the fitting room");
-    add("pizza", "shops", "🍕", nm(ROOMS.pizza && ROOMS.pizza[town]), "a slice (once a run)");
-    if (ROOMS.bakery && ROOMS.bakery[town]) add("bakery", "shops", "🥖", nm(ROOMS.bakery[town]), "a rugelach (once a run)");
+    add("pizza", "shops", "🍕", nm(ROOMS.pizza && ROOMS.pizza[town]), "slices, knots, soda");
+    if (ROOMS.bakery && ROOMS.bakery[town]) add("bakery", "shops", "🥖", nm(ROOMS.bakery[town]), "rugelach, babka, coffee");
     const van = BLACK.spot && BLACK.spot[town];
     if (van) add("van", "shops", "😈", "Shmerel's van", "missiles · no questions", van.spot);
     add("realty", "town", "🏘️", REALTORS[town] ? REALTORS[town].firm : "the realtor's", "homes for sale");

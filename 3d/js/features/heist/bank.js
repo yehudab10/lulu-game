@@ -61,9 +61,9 @@ const def = defineInterior({
             action: rt => rt.say("The Teller", (tellerLine[town] || tellerLine.lakewood)(), Object.assign({ person: rt.byId.teller }, TELLER_S)) });
         rt.hot({ id: "line", spot: "line0", who: "line0", r: 1.5, track: true, label: "🧍 Chat with the line",
             action: rt => { const w = pick(["line0", "line1", "line2"]); return rt.say(rt.byId[w].name, lineLine(), Object.assign({ person: rt.byId[w] }, LINE_S)); } });
-        rt.hot({ id: "guard", spot: "guardTalk", who: "guard", r: 1.5, label: "😴 The guard (asleep)",
+        rt.hot({ id: "guard", spot: "guardTalk", who: "guard", r: 1.5, label: "😴 Listen to the guard (asleep)",
             action: rt => rt.say("The Guard", guardLine(), Object.assign({ person: rt.byId.guard }, GUARD_S)) });
-        rt.hot({ id: "lolly", spot: "lolly", r: 1.3, label: "🍭 Free lollipop", action: async rt => {
+        rt.hot({ id: "lolly", spot: "lolly", r: 1.3, label: "🍭 Take a free lollipop", action: async rt => {
             const first = !rt.used.lolly;
             rt.used.lolly = true;
             rt.luluHold(prop("Lollipop"), { y: -0.47, z: 0.06, rx: -2.2 });
@@ -71,8 +71,8 @@ const def = defineInterior({
             await rt.say("Lulu", first ? lollyLine() : LOLLY[2], { emoji: "🍭", color: "#E91E63" });
         } });
         const ff = rt.fx("founder");
-        if (ff) rt.hot({ id: "founder", x: ff.x + 1.1, z: ff.z, r: 1.4, label: "🖼️ The founder's portrait", action: rt => rt.say("Lulu", founderLine(), { emoji: "🖼️" }) });
-        rt.hot({ id: "vault", spot: "vault", r: 1.6, label: () => inParty() ? vaultLabel() : J.plan || J.job ? "🔒 The vault" : "🔍 Case the vault", action: caseVault });
+        if (ff) rt.hot({ id: "founder", x: ff.x + 1.1, z: ff.z, r: 1.4, label: "🖼️ Look at the founder's portrait", action: rt => rt.say("Lulu", founderLine(), { emoji: "🖼️" }) });
+        rt.hot({ id: "vault", spot: "vault", r: 1.6, label: () => inParty() ? vaultLabel() : J.plan || J.job ? "🔒 Look at the vault" : "🔍 Case the vault", action: caseVault });
         // the crew job's roles (with friends — crew.js): the talker at the window, the lookout by the guard
         rt.hot({ id: "crewTalk", spot: "window", r: 1.7, label: () => roleLabel("talker"), enabled: () => !!roleLabel("talker"), action: rt => roleAct(rt, "talker") });
         rt.hot({ id: "crewLook", spot: "guardTalk", r: 1.7, label: () => roleLabel("lookout"), enabled: () => !!roleLabel("lookout"), action: rt => roleAct(rt, "lookout") });

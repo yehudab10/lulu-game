@@ -605,14 +605,14 @@ V.build = rt => {
         m.boardText = () => { const top = boardTop(g); return top.length ? `TODAY: ${top[0][0]} ${g === "race" ? top[0][1].toFixed(1) + "s" : top[0][1]}` : ""; };
     }
     for (const id of Object.keys(V.people)) { const q = V.people[id], m = V.cabs[id]; if (m && m.video) rt.hot({ id: "watch_" + id, x: q.p.obj.position.x, z: q.p.obj.position.z + 0.4, r: 0.8, label: () => `👀 Watch ${q.name.split(" ")[0]} play`, action: r => r.bubble(pick(LINES.videoWatch), q.p.obj, 2.6) }); }
-    rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fun Card · ${fmt(S.credits)} credits`, action: r => cardMachine(r) });
-    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${fmt(S.loose)} tickets` : `🎟️ My card: ${fmt(S.tickets)} tickets`), action: r => muncher(r) });
-    rt.hot({ id: "prizes", x: COUNTER.x + 0.85, z: 3.7, r: 1.6, who: "dovid", label: () => `🏆 Prizes · ${fmt(S.tickets)} tickets`, action: r => prizeCounter(r) });
+    rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fill my Fun Card (${fmt(S.credits)} credits)`, action: r => cardMachine(r) });
+    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${fmt(S.loose)} tickets` : `🎟️ Look at my card (${fmt(S.tickets)} tickets)`), action: r => muncher(r) });
+    rt.hot({ id: "prizes", x: COUNTER.x + 0.85, z: 3.7, r: 1.6, who: "dovid", label: () => `🏆 Pick a prize (${fmt(S.tickets)} tickets)`, action: r => prizeCounter(r) });
     rt.hot({ id: "bubbe", x: MUNCHER.x - 0.6, z: MUNCHER.z + 1.0, r: 0.8, who: "bubbe", label: () => "💬 Bubbe Raizy", action: r => r.bubble(pick(["Every ticket counts. I count them. That's what counts.", "Forty years I'm counting tickets. Dovid says the machine counts. The machine LIES.", "You want a tip? Bop the bobka. Never the challah. That's life advice too."]), r.byId.bubbe.p.obj, 3) });
     // the room's life: the cheering, the claw kid watching, Dovid calling out a winner (shared timers)
     rt.every(18, 30, r => { if (r.disposed) return; const ps = Object.values(V.people); if (ps.length) r.bubble(pick(["WOOO!", "One more! ONE more!", "I'm SO close!", "Ima, I need more credits!", "Did you see that?!"]), pick(ps).p.obj, 2.2); }, { first: 5 });
     try { party(rt); } catch (e) { console.error("[arcade] party", e); }
-    rt.hot({ id: "topshelf", x: COUNTER.x + 0.85, z: 5.75, r: 0.9, label: "🏆 The top shelf", action: r => { const d = r.byId.dovid; r.bubble(LINES2.topShelf, d ? d.p.obj : r.lulu.obj, 3.6); } });
+    rt.hot({ id: "topshelf", x: COUNTER.x + 0.85, z: 5.75, r: 0.9, label: "🏆 Look at the top shelf", action: r => { const d = r.byId.dovid; r.bubble(LINES2.topShelf, d ? d.p.obj : r.lulu.obj, 3.6); } });
     if (!S.seen) { S.seen = true; saveSoon(); const d = rt.byId.dovid; if (d) rt.bubble(pick(LINES.hello), d.p.obj, 4); }
     emit("shops:open", { place: "arcade", town: "midwood" });
 };

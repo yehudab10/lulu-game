@@ -110,7 +110,7 @@ export const TAXI = {
 // ═══ 🧳 THE LOST SUITCASE ══════════════════════════════════════════════════
 export const BAG = {
     who: "Mrs. Perl Shpilkes", emoji: "🧳", color: "#7B1FA2",
-    label: { ask: "😰 A very frazzled traveler", hunt: "😰 Mrs. Shpilkes (still frazzled)", give: "🧳 Give Mrs. Shpilkes her suitcase", done: "😌 Mrs. Shpilkes (un-frazzled)" },
+    label: { ask: "😰 Talk to a very frazzled traveler", hunt: "😰 Talk to Mrs. Shpilkes (still frazzled)", give: "🧳 Give Mrs. Shpilkes her suitcase", done: "😌 Talk to Mrs. Shpilkes (un-frazzled)" },
     hello: [
         "My suitcase! It's GONE! It came off the carousel and then it went… somewhere! Without me!",
         "Have you seen a suitcase? Pink. A pom-pom on the handle. A sticker that says FRAGILE: KUGEL.",
