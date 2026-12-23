@@ -95,7 +95,7 @@ module.exports = {
         await press(`${S3}.TAGS.list[${i}].ripped`);
       }
       t.check("✋ RIP × 4", await g(`${S3}.TAGS.list.every(x => x.ripped)`));
-      t.check(`all four → the Fixer pays (+${(await coins()) - c0})`, (await coins()) - c0 === 12);
+      t.check(`all four → the Fixer pays (+${(await coins()) - c0})`, (await coins()) - c0 === 72);
       t.check("no second tip the same day", !(await g(`(${S3}.clearTags(), ${S3}.maybeTip(false))`)));
       // a cop sees the rips
       await resetLaw();
@@ -129,7 +129,7 @@ module.exports = {
       t.check("✋ SWIPE while he argues: she's got the herring", await g(`!!${S3}.HER.carry || ${C}.log.some(e => e.ev === "herring" && e.phase === "swipe")`));
       await footAt(P.x + 18, P.z + 18);
       await t.frames(6);
-      t.check(`away clean → Mendy pays (+${(await coins()) - c0})`, (await coins()) - c0 === 8 && await logHas("herring", "clean"));
+      t.check(`away clean → Mendy pays (+${(await coins()) - c0})`, (await coins()) - c0 === 64 && await logHas("herring", "clean"));
     });
 
     // ════ 🌬️ the air stand ════
@@ -185,7 +185,7 @@ module.exports = {
       const c1 = await coins();
       t.check("🕵️ Internal Affairs is a contact in the 📞 Phone", await g(`!!ctx.community && true`));
       await g(`${S3}.handIn("tuvia")`);
-      t.check(`hand it in → +10 (${c1} → ${await coins()}), Tuvia's reassigned for good`, (await coins()) - c1 === 10 && await g(`${C}.SAVE.mem.tuvia.mood === "gone" && !${S3}.spawnScene("tuvia")`));
+      t.check(`hand it in → +40 (${c1} → ${await coins()}), Tuvia's reassigned for good`, (await coins()) - c1 === 40 && await g(`${C}.SAVE.mem.tuvia.mood === "gone" && !${S3}.spawnScene("tuvia")`));
       t.check("features/memory remembers", await g(`ctx.memory ? ctx.memory.recall("crime").some(r => r.who === "tuvia" && r.did === "exposed") : true`));
       // evidence on Malka → hush money at the window
       await g(`(${S3}.snap("malka", "test"), true)`);
@@ -198,7 +198,7 @@ module.exports = {
       const c2 = await coins();
       await answer(/photo/);
       await t.frames(6);
-      t.check(`📸 "about this photo…" → hush money (+${(await coins()) - c2}), she's nervous`, (await coins()) - c2 === 8 && await g(`${C}.SAVE.mem.malka.mood === "nervous"`));
+      t.check(`📸 "about this photo…" → hush money (+${(await coins()) - c2}), she's nervous`, (await coins()) - c2 === 45 && await g(`${C}.SAVE.mem.malka.mood === "nervous"`));
       await g(`${C}.parkEnd("test")`);
       await parkHere(); await t.frames(3);
       await g(`ctx.crime.start("park")`);

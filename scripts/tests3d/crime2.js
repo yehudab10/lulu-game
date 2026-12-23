@@ -134,7 +134,7 @@ module.exports = {
       t.check("one a day", (await coins()) === c1);
       await g(`(${O}.WATCH.talkT = 30, true)`);
       await press(`ctx.dialogOpen`); await answer(/Report/, `${C}.log.some(e => e.ev === "watch" && e.phase === "reported")`, 400);
-      t.check(`report → nabbed → +6 (${c1} → ${await coins()})`, (await coins()) - c1 === 6);
+      t.check(`report → nabbed → +30 (${c1} → ${await coins()})`, (await coins()) - c1 === 30);
       await g(`(${C}.rebuild(), true)`);
       const Q = await g(`({ x: ${O}.WATCH.guy.x, z: ${O}.WATCH.guy.z })`);
       await footAt(Q.x + 20, Q.z);
@@ -176,7 +176,7 @@ module.exports = {
       await footAt(D.x + 0.6, D.z + 0.2);
       await t.frames(3);
       t.check("✋ RETURN at the family's door", await press(`${O}.PORCH.E && ${O}.PORCH.E.phase === "done"`));
-      t.check(`the family's thanks: +6 (${c0} → ${await coins()})`, (await coins()) - c0 === 6);
+      t.check(`the family's thanks: +38 (${c0} → ${await coins()})`, (await coins()) - c0 === 38);
       t.check("…and the household hears who brought it back (crime:porch → features/homes)", (await t.L(`window.__porch.some(e => e.phase === "back")`)));
       await g(`${O}.dropPorch()`);
       // 📞 Shomrim
@@ -186,7 +186,7 @@ module.exports = {
       const c1 = await coins();
       await g(`${O}.porchShomrim()`);
       t.check("📞 a Shomer runs him down and brings it back", await t.until(`${OU}.PORCH.E && ${OU}.PORCH.E.phase === "done"`, "the Shomer", 30000));
-      t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 3);
+      t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 18);
       await g(`${O}.dropPorch()`);
       // let him go
       await stand(22);

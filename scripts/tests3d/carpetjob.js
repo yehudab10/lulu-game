@@ -25,10 +25,10 @@ module.exports = {
     // ── the long run ──
     const CR = await import(url.pathToFileURL(path.join(FP, "carpetrules.js")).href), { CARPET } = await import(url.pathToFileURL(path.join(FP, "carpetdata.js")).href);
     const { BAR } = await import(url.pathToFileURL(path.join(FP, "..", "robbery", "data.js")).href);
-    const best = CR.simCarpet({ careers: 8000 }), byPiece = [0, 1, 2, 3, 4].map(pieces => Math.round(CR.simCarpet({ careers: 8000, pieces }).firstJob)), slip = CR.simCarpet({ careers: 8000, slips: 1 }), farm = CR.simCarpet({ careers: 3000, jobs: 6 });
-    t.check(`💰 the whole plan, played well, once: EV ${Math.round(best.firstJob)} (0 < it < an honest hour, ${BAR.hour}); its best clean take ${best.maxClean} = 2–4 honest hours`, best.firstJob > 0 && best.firstJob < BAR.hour && best.maxClean >= 2 * BAR.hour && best.maxClean <= 4 * BAR.hour);
+    const best = CR.simCarpet({ careers: 8000 }), byPiece = [0, 1, 2, 3, 4].map(pieces => Math.round(CR.simCarpet({ careers: 8000, pieces }).firstJob)), slip = CR.simCarpet({ careers: 8000, slips: 1 }), farm = CR.simCarpet({ careers: 3000, jobs: 6, who: "reckless" }), long = CR.simCarpet({ careers: 3000, jobs: 6 }), loose = CR.simCarpet({ careers: 3000, jobs: 6, who: "careless" });
+    t.check(`💰 the whole plan, played well: once ${Math.round(best.firstJob)}, and ${Math.round(long.per)} a job over six with a month and a half between — more than the honest hour it costs (${BAR.hour}); its best clean take ${best.maxClean} = 2–4 honest hours`, best.firstJob > 1.1 * BAR.hour && long.per > 1.05 * BAR.hour && best.maxClean >= 2 * BAR.hour && best.maxClean <= 4 * BAR.hour);
     t.check(`🧩 every piece is worth its cut (${byPiece.join(" → ")}); one wrong answer costs (${Math.round(slip.firstJob)})`, byPiece.every((v, i) => !i || v > byPiece[i - 1]) && slip.firstJob < best.firstJob);
-    t.check(`🔁 never a faucet: job by job ${farm.perJob.map(Math.round).join(", ")}`, farm.perJob.slice(1).every(v => v < 0) && farm.mean < 0);
+    t.check(`🔁 never a faucet: at every count night, careless ${Math.round(loose.per)} a job; reckless, job by job ${farm.perJob.map(Math.round).join(", ")}`, loose.per < BAR.hour && farm.perJob.slice(1).every(v => v < 0) && farm.mean < 0);
     t.check("🤫 more whispers a day are likelier overheard; no napkin, no cell search", CR.whisperP(3) > CR.whisperP(0) && CR.whisperP(99) < 1 && CR.searchP({ napkin: false }, 9) === 0 && CR.searchP({ napkin: true }, 2) > CR.searchP({ napkin: true }, 0));
 
     // ── inside ──

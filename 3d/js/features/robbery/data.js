@@ -25,7 +25,7 @@ export const BAR = {
  *  alternative. `run`: jobs in one outing before she goes home (small street jobs). */
 export const PACE = {
     pocket: { mins: 1.7, days: 1, run: 4 }, con: { mins: 1.7, days: 1, run: 3 }, car: { mins: 1.5, days: 1, run: 4 }, porch: { mins: 1.7, days: 1, run: 3 }, mug: { mins: 1.7, days: 1, run: 2 },
-    sneak: { mins: 4, days: 1 }, talk: { mins: 4, days: 1 }, stickup: { mins: 6, days: 4 }, breakin: { mins: 4, days: 1 }, fraud: { mins: 5, days: 50 },
+    sneak: { mins: 4, days: 1 }, talk: { mins: 4, days: 1 }, stickup: { mins: 5, days: 4 }, breakin: { mins: 4, days: 1 }, fraud: { mins: 5, days: 50 },
     atm: { mins: 20, days: 7 }, envelope: { mins: 25, days: 7 }, truck: { mins: 30, days: 7 }, cage: { mins: 45, days: 28 },
 };
 /** 👀 SHE LOOKED IT OVER FIRST: − this from the next job's risk there, for `hours` (one job uses it up). A till, the ATM, the
@@ -231,7 +231,7 @@ export const TRUCK = {
 //    cage is fat then; any other night it holds the change for the slots. The eye in the sky sees most of it. The top job. ──
 export const CAGE = {
     count: [0.5, 4.5],              // count night's hours (the world's clock, after midnight)
-    fat: [7000, 9500],              // on count night (HOT): Velvel ~2,980–4,030 — the top job
+    fat: [6400, 8300],              // on count night (HOT): Velvel ~2,800–3,600 — the top job
     thin: [50, 90],                 // any other time (change for the slots)
     sneak: 0.4,                     // the count cart through the side door (when he looks away)
     talk: 0.46,                     // "the Gaming Commission. Surprise audit." (a bluff)
@@ -437,7 +437,7 @@ export const LINES = {
     watched: ["*nobody's looking* …now.", "…okay. I've got the rhythm.", "*counts* …three, two…"],
     // 🛋️ what Velvel tells her while he counts (careful.js › advice)
     advice: {
-        clothes: ["And change your clothes, kid. They're describing that outfit up and down the avenue. New top, new girl.", "You came here in the SAME dress? They've got a drawing of that dress. Closet!"],
+        clothes: ["And change your clothes. They're describing that outfit up and down the avenue. New top, new girl.", "You came here in the SAME dress? They've got a drawing of that dress. Closet!"],
         low: ["Now go home. Sit a few days. People forget. People LOVE to forget.", "Do yourself a favor: lie low this week. Or go work the other town. Fresh faces — yours."],
     },
     // (the keeper remembers — but not THIS girl)

@@ -16,12 +16,12 @@ import { add, S } from "./registry.js";
 import { live, partyOn, inTown, need, models, pick, rand, pt, carLocal, bubble, luluSays, toast, stat,
     borrowPerson, returnPerson, beam, slotAhead, hornGlyph } from "./common.js";
 import * as T from "./lines.js";
+import { BUS } from "./pay.js";
 
 // the next stop (obj = a pooled shelter { obj, resv, s }) and the one she just served (old)
 const STOP = { phase: "off", t: 0, s: 0, obj: null, old: null, riders: [], boarded: 0 };
 const SHELTERS = [];                 // free shelters (two at most ever exist)
 const PEOPLE = ["npcMan", "npcWoman", "npcKid"];
-const FARE = 3;
 const _v = new THREE.Vector3();
 
 add({
@@ -155,7 +155,7 @@ function tick(dt, playing) {
 function pay() {
     const n = STOP.boarded;
     if (n > 0) {
-        const coins = n * FARE + 2;
+        const coins = n * BUS.fare + BUS.stop;
         addCoins(coins, "rides:bus");
         toast(`🚌 +${coins} 💰 · ${n} fare${n === 1 ? "" : "s"}`, "gold", "rides:bus");
         S.fares += n; saveSoon();

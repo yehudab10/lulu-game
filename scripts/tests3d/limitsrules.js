@@ -39,7 +39,7 @@ module.exports = {
       //  a GAMBLE: a real share of weeks still come out ahead at every pace, never a sure wipe-out.)
       t.check(`graft: a week of N takes EVERY day — a gamble whose odds worsen with use: one a day is a coin toss (most weeks ahead), more loses on average (${JSON.stringify(runs)})`,
         runs.every(r => r.net < r.taken) && runs[0].ahead >= 0.3 && runs.slice(1).every(r => r.net < 0) && runs.every((r, i) => i === 0 || r.net <= runs[i - 1].net + 15));
-      t.check(`graft: the clawback reaches only what's still traceable — a cold day keeps ${G.cold(100)} of 100 on the ledger`, G.cold(100) === 90 && G.cold(0) === 0);
+      t.check(`graft: the clawback reaches only what's still traceable — a cold day keeps ${G.cold(100)} of 100 on the ledger`, G.cold(100) === Math.floor(100 * (1 - G.HEAT.trail)) && G.cold(100) < 100 && G.cold(0) === 0);
       t.check("graft: a repeat today is hotter than the first (× (1 + ¼ n))", G.take(0, "permit", 1).heat > G.take(0, "permit", 0).heat * 1.2 && G.take(0, "permit", 0).heat === G.take(0, "permit").heat);
     }
 

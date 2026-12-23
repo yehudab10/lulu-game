@@ -38,10 +38,24 @@ import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
+import { PAY as HUSTLE, TUNE as HTUNE } from "../3d/js/features/hustle/data.js";
+import { PAY as FIXER, SPAWN as UWS } from "../3d/js/features/underworld/data.js";
+import { JOBS as FAVORS, DAY_CAP as FAVOR_CAP } from "../3d/js/features/homes/pay.js";
+import { PAY as PARTNER } from "../3d/js/features/partners/pay.js";
+import { LEVEL as PARK, levelPay, REFAEL } from "../3d/js/features/parking/pay.js";
+import { CHOP_PAY } from "../3d/js/features/streets/pay.js";
+import { BUS, CONE } from "../3d/js/features/rides/pay.js";
+import { JOB as CINEMA } from "../3d/js/features/cinema/data.js";
+import { RUNGS as STAGE } from "../3d/js/features/broadway/career.js";
+import { MIC } from "../3d/js/features/comedy/pay.js";
+import { PAY as JFK } from "../3d/js/features/airport/stage3-data.js";
+import { TOURJOB } from "../3d/js/features/purpose/data.js";
+import { PAY as CORP } from "../3d/js/features/corporate/data.js";
 import * as HR from "../3d/js/features/heist/rules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import { WHO3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 
 const require = createRequire(import.meta.url);
@@ -114,6 +128,8 @@ const ROLE_LIST = [
     ...Object.entries(ROLES).filter(([, r]) => r.pay && r.shift && r.pay.some(b => b[1] > 0)).map(([id, r]) => ({ id, pay: r.pay, mins: r.shift.mins })),
     // Wall Street's desks (finance/data.js › PAY): their shifts are the careers engine's — the cop's length is assumed
     ...Object.entries(FIN).map(([id, pay]) => ({ id, pay, mins: ROLES.cop.shift.mins })),
+    // the office job (corporate/data.js › PAY): added to careers' ROLES when the game starts, the same engine
+    { id: "corp", pay: CORP, mins: ROLES.cop.shift.mins },
 ];
 export function careerDay(who, rank, hours = 1) {
     const P = PLAYER[who], q = P.q;
@@ -186,6 +202,59 @@ export function crimeHour(who) {
 export function crimeFloors() {
     // (a unit of a kind ≈ 30 s at the fastest; past a day's cap … the floor, as earnlimits measures it)
     return CRIME_KINDS.map(k => { const cap = CM.PAY[k].perDay, u = Math.max(1, cap / 6), step = CM.dayCurve(cap * 40 + u, cap) - CM.dayCurve(cap * 40, cap); return { line: `crime › ${k}`, each: +step.toFixed(2), perHour: Math.round(step * 120) }; });
+}
+
+// ── 🧰 SIDE JOBS (ci/paywell): everything else that pays for a few minutes of her time — one go, a DECENT player, the walk there
+//    included. The pay is the game's; `mins` is how long a go takes (its own timers + the way there: a benchmark assumption).
+//    `tag`: "honest" (held to the honest band below) · "drive" (a skilled run against a clock, no thinning: printed, not held) ·
+//    "crooked" (a visible risk) · "wager".
+const mid = b => (b[0] + b[1]) / 2, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+export function sideJobs() {
+    const cab = HTUNE.cabFares || 3, out = [];
+    const add = (group, line, pay, mins, tag, note) => out.push({ group, line, pay: Math.round(pay), mins, perHour: Math.round(pay * 60 / mins), tag, note });
+    add("hustle", `a cab shift, ${cab} fares`, cab * (mid(HUSTLE.fare) + 12 * HUSTLE.secTip) + HUSTLE.streak * (cab - 1) * cab / 4, 5, "drive", "late = no fare");
+    add("hustle", "a hot delivery", mid(HUSTLE.delivery) * 0.85 + 8 * HUSTLE.deliveryTip, 2.5, "drive", "cold or spilled = nothing");
+    add("hustle", "the getaway drive", (mid(HUSTLE.getaway) * (1 - HUSTLE.bagLost) + 2 * HUSTLE.heatBonus) * 0.7, 5, "drive", "busted (3 in 10) = nothing");
+    add("underworld", "the Fixer's package", mid(FIXER.package) * 0.8, 5, "crooked", "heat; an offer every ~4 min; busted = nothing");
+    add("underworld", "the Fixer's wheelman run", (mid(FIXER.wheelman) + 2 * FIXER.wheelStar) * 0.7, 6, "crooked", "two stars on her tail; busted = nothing");
+    add("underworld", "lose the Fixer's tail", (mid(FIXER.tail) + 15) * 0.8, 5, "crooked", "heat; late = nothing");
+    add("underworld", "sell Velvel a borrowed car", mid([UWS.mechanic.buy.sedan, UWS.mechanic.buy.truck]) * (1 - UWS.mechanic.report * 0.3), 6, "crooked", `a neighbor calls it in ${UWS.mechanic.report * 100} %`);
+    add("streets", "Shmuel's chop shop", avg(Object.values(CHOP_PAY)) * 0.75, 5, "crooked", "a borrowed car, cops");
+    { const L = 4; let c = 0, m = 1; for (let n = 1; n <= L; n++) { c += levelPay(n, 2); m += PARK.secs(n) / 60 * 0.7 + 0.35; } add("parking", `the Parking Challenge, levels 1–${L}`, c, m, "drive", "hearts; a scratch costs a star"); }
+    add("parking", "Uncle Refael's trade-ins (one car)", REFAEL.pay[1], 2, "honest", "a scratch = less");
+    add("airport", "a taxi run from JFK", JFK.taxi, 4, "honest", "a crash = less");
+    add("rides", "the school bus / the B6 (a stop, 3 riders)", 3 * BUS.fare + BUS.stop, 0.6, "honest", "a borrowed bus");
+    add("rides", "the ice cream truck (a stop, 4 cones)", 4 * CONE, 0.6, "honest", "none");
+    add("homes", "neighbors' favors (one, on average)", avg(["mail", "dish", "groceries", "glasses", "babysit"].map(k => FAVORS[k].pay)), 2, "honest", `full up to ${FAVOR_CAP} a day, then small change`);
+    add("purpose", "the lost tour in Jerusalem", mid(TOURJOB.pay), 4.5, "honest", "lose them = nothing");
+    add("earn", "a photo for the paper", mid(E.PHOTO.pay), 3, "honest", "none");
+    add("earn", "a family errand", mid(E.FAMILY.pay), 4, "honest", "none");
+    add("earn", "the wedding valet (one car)", E.VALET.pay, 1.1, "honest", "driving off with it is theft");
+    add("cinema", "a shift at the Dent", CINEMA.want * 0.75, 1.8, "honest", "a queue that walks out");
+    add("comedy", "open mic at the Potato Cellar", MIC.base + MIC.k * 0.65, 2.2, "honest", "die = nothing");
+    for (const id of ["corner", "row", "lead"]) { const g = STAGE.find(x => x.id === id); add("broadway", g.name.toLowerCase(), g.pay * 0.82, id === "corner" ? 1.3 : 2, "honest", "a flop pays a third"); }
+    add("partners", "a dare / a flag & grab, her half", (PARTNER.dare.pot + PARTNER.grab.pot) / 4, 1.5, "honest", "needs a friend");
+    add("crime", "tell on the cups man / the watch man", mid([CM.PAY.monte.report, CM.PAY.watch.report]), 1.8, "honest", "he remembers");
+    add("crime", "bring a stolen parcel home", CM.PAY.porch.back, 2.2, "honest", "a tackle");
+    add("crime", "a shopping-cart joyride", Math.min(CM.PAY.cart.maxRide, CM.PAY.cart.base + 110 * CM.PAY.cart.perM + 2 * CM.PAY.cart.perScatter), 1.8, "crooked", "a cop's look, then a chase");
+    return out;
+}
+
+// ── 🏆 THE BEST MIXED PLAYER: `hours` played hours in one real day, every minute on the best thing left — the excellent route
+//    (5 machines + the cart, its minutes an hour), earn's best jobs as they thin, the career's shifts, and (after) a careful
+//    crook's week of jobs, one bank job a week (the bank remembers), each with its days of lying low. → coins a played hour
+export function mixedDay(crooked, route, hours = 1) {
+    const P = PLAYER.excellent, st = { n: {} };
+    let mins = 60 * hours - route.min * hours, coins = route.coins * hours;
+    const crook = (crooked || []).slice();
+    while (mins > 0) {
+        let best = null;
+        for (const k of P.kinds) { const m = PACE.earn[k], pay = Math.max(1, Math.round(band(JOBS[k].pay, 1) * multOf(k, st))); if (!best || pay / m > best.pay / best.m) best = { k, m, pay }; }
+        for (const c of crook) if (c.perDay > 0 && c.coins / c.mins > best.pay / best.m) best = { c, m: c.mins * c.perDay, pay: c.coins * c.perDay };
+        const f = Math.min(1, mins / best.m); coins += best.pay * f; mins -= best.m;
+        if (best.c) crook.splice(crook.indexOf(best.c), 1); else st.n[best.k] = (st.n[best.k] || 0) + 1;
+    }
+    return coins / hours;
 }
 
 // ── the whole table ──
@@ -267,76 +336,86 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         const fg = foilsHour("excellent", GRIND_H);
         curves.push({ name: "heist › foils, a grinder's day, cumulative", tot: cum(fg.out) });
         floors.push({ line: "heist › a foil at the floor", each: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))), perHour: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))) * Math.floor(3600 / HD.TUNE.robbery.every[0]) });
-        // 🏦 the bank job, priced by heist's own chase sim (heist/rules.js › simulate): ONE careful heist, and a farm of 30
+        // 🏦 the bank job, priced by heist's own chase sim (heist/rules.js › simulate) for the three players
+        const three = (o) => { o.honest = o.mins * ED.decent[1] / 60; crooked.push(o); };
         for (const plan of HD.PLANS) {
-            const once = HR.simulate({ plan: plan.id, careers: 4000, seed: 21 }), farm = HR.simulate({ plan: plan.id, jobs: 30, careers: 2000, seed: 22 });
-            row("heist", `the bank job (${plan.id}): its best hour = ONE careful heist (its EV) — 30 of them: ${Math.round(farm.mean)}`, "crooked", Math.round(once.firstJob), 0, 30, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★; on file till booked; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
-            crooked.push({ group: "heist", job: `the bank job (${plan.id})`, size: "big", clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the take on file back + ${HD.HEIST.fine} + the camp`, src: "sim:heist/rules.simulate" });
+            const once = HR.simulate({ plan: plan.id, careers: 6000, seed: 21 }), L = {};
+            for (const who of WHO3) L[who] = HR.simulate({ plan: plan.id, who, jobs: 20, careers: 1500, seed: 22 }).per;
+            row("heist", `the bank job (${plan.id}), played well — one a week, a job on average`, "careful", L.careful, 0, HD.CHASE.mins, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★ (less once it's cased); on file till it goes cold; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
+            three({ group: "heist", job: `the bank job (${plan.id})`, size: "big", mins: HD.CHASE.mins, days: HD.CHASE.days, clean: once.maxClean, once: once.firstJob, ...L, bust: `half of what's on file + ${HD.HEIST.fine} (a lawyer brings some back) + the camp on a jail verdict`, src: "sim:heist/rules.simulate" });
         }
         for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
         floors.push(...crimeFloors());
-        // 🦹 THE CROOKED LINES (ci/crimepay): each job's best clean take, the EV of ONE careful job, the EV of farming it, and
-        // what a bust costs — against the bar (violations › "crooked band": a small job < bar/6 clean; a middle one ≤ the bar;
-        // a big one 2–4 bars clean ONCE; every careful EV > 0 and < the bar; farming < 0)
-        const ROBSIZE = { sneak: "small", stickup: "small", pocket: "small", porch: "small", atm: "middle", envelope: "big", truck: "big", cage: "big" };
+        // 🦹 THE CROOKED LINES (ci/crimepay, ci/paywell): each job for THREE PLAYERS (robbery/players.js) — net coins a job over a long
+        // run, against the honest coins of the minutes it costs (violations › "crooked band")
+        const ROBSIZE = { pocket: "small", con: "small", mug: "small", car: "small", porch: "small", sneak: "small", talk: "small", stickup: "small", breakin: "small", fraud: "small", atm: "middle", envelope: "big", truck: "big", cage: "big" };
         for (const way of Object.keys(ROBSIZE)) {
-            const once = ROB.simulate({ way, jobs: 1, gapMin: 1440, careers: 4000, seed: 61 }), farm = ROB.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 63 });
-            row("robbery", `${way}: its best hour = ONE careful job (its EV; the rest of the hour free) — farming it every 10 min: ${Math.round(farm.perHour)}/h`, "crooked", once.firstJob, 0, 10, `best clean ${once.maxClean}; farming loses`, "sim:robbery/rules.simulate");
-            const charge = { pocket: RD.POCKET.charge, porch: RD.PORCH.charge, atm: RD.ATM.charge, envelope: RD.ENVELOPE.charge, truck: RD.TRUCK.charge, cage: RD.CAGE.charge }[way] || RD.WAYS[way].charge;
-            crooked.push({ group: "robbery", job: way, size: ROBSIZE[way], mins: { small: 5, middle: 20, big: 60 }[ROBSIZE[way]], clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the purse seized + ${RD.HOT.restitution}× it back + ${ROB.fineOf(charge)} in court + ${ROB.isFederal(charge) ? "the camp" : "a night in the cell"}`, src: "sim:robbery/rules.simulate" });
+            const T = ROB.three(way, { seed: 61 });
+            const charge = { pocket: RD.POCKET.charge, con: RD.CON.charge, mug: RD.MUG.charge, car: RD.CAR.charge, porch: RD.PORCH.charge, breakin: RD.BREAKIN.charge, fraud: RD.CLAIM.charge, atm: RD.ATM.charge, envelope: RD.ENVELOPE.charge, truck: RD.TRUCK.charge, cage: RD.CAGE.charge }[way] || RD.WAYS[way].charge;
+            row("robbery", `${way}, played well — a job on average, ${RD.PACE[way].days} real day${RD.PACE[way].days > 1 ? "s" : ""} of lying low between`, "careful", T.careful, 0, T.mins, `best clean ${T.clean}; back to back ${Math.round(T.reckless)} a job`, "sim:robbery/rules.three");
+            three({ group: "robbery", job: way, size: ROBSIZE[way], mins: T.mins, days: T.days / (RD.PACE[way].run || 1), clean: T.clean, once: T.once, careful: T.careful, careless: T.careless, reckless: T.reckless, bust: `the purse + ${Math.round(RD.HOT.restitution * 100)} % of it back + ${ROB.fineOf(charge)} in court + ${ROB.isFederal(charge) ? "the camp on a jail verdict" : "a night in the cell"}`, src: "sim:robbery/rules.three" });
         }
         // 🔦 secrets' big find: ONCE per trail (4 trails), clean — never farmable; what it costs her is time: a first thread is
         // ~1 in (rate × thread) doors she gets into (≈ a minute a door), then the trail's steps, a real day apart, ~15 min each
         {
             const doors = 1 / (SEC.TUNE.rate * SEC.TUNE.thread), steps = Math.max(...Object.values(SEC.TRAILS).map(t => t.steps.length));
-            crooked.push({ group: "secrets", job: "the big find's cut", size: "big", clean: SEC.TUNE.bigCut, once: SEC.TUNE.bigCut, farm: null, mins: Math.round(doors + steps * 15), bust: "none at the end — the ring's grudge; the risk was on the way (seen → the day shut, the next link warned)", src: "import" });
+            crooked.push({ group: "secrets", old: "once a trail", job: "the big find's cut", size: "big", clean: SEC.TUNE.bigCut, once: SEC.TUNE.bigCut, farm: null, mins: Math.round(doors + steps * 15), bust: "none at the end — the ring's grudge; the risk was on the way (seen → the day shut, the next link warned)", src: "import" });
         }
-        // 🔬 campus' leak: Moti's first offer, once a real week (the lab's new prototype) — its EV, and a year of every week
+        // 🔬 campus' leak: getting the prototype out (seen = nothing) and Moti in the lot; careful: one every two months, reckless: every week
         {
-            let tot = 0; const N = 2000, r = ROB.rng(81);
-            for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
-            crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
+            const go = 1 - LAB.LEAK.caughtRisk * 0.7, sim = (sales, gapDays, players) => LAB.simulate({ sales, gapDays, players, rng: ROB.rng(81) }) * go;
+            three({ group: "campus", job: "the leak (Moti)", size: "big", mins: 45, days: 56, clean: LAB.LEAK.base, once: LAB.ev(0) * go, careful: sim(12, 56, 1500), careless: sim(24, 14, 1500), reckless: sim(52, 7, 800), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "sim:campus/labrules.simulate" });
         }
         // 😈 evil's schemes (roadmap 98): one, dial at 2, the second act bought, closed after a played hour of customers — against twelve in a row
         for (const kind of ["cure", "holes", "loans", "aunts", "geese"]) {
             const P = { kind, greed: 2, beats: 75, turn: true }, one = EVR.simulate(P), farm = EVR.simulate(Object.assign({ runs: 12, careers: 80 }, P));
             row("evil", `${kind}: one scheme closed after 75 customers, its EV — twelve in a row: ${Math.round(farm.mean)}`, "crooked", one.mean / 1.25, 0, 60, "the investigator, the customers; the till gone + a share of the take back + a case", "sim:evil/rules.simulate");
-            crooked.push({ group: "evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });
+            crooked.push({ group: "evil", old: "ci/evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });
         }
-        // 🏛️ fedprison's schemes (plotted inside, paid outside): each EV against the road she'd take without it, per hour of
-        //  the time it takes — Sal's books a Velvel visit (~10 min a wash of 1,000 hot), Marty's tip a 2,000 buy held over the news
+        // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
+        //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news
         {
-            const s = FPR.simSchemes({ careers: 2000 }), hot = 1000, wm = 10, stake = 2000, tm = 15;
-            const martyEv = (FPR.martyMove(0.1) + FPR.martyMove(0.9)) / 2;      // (± the same size, 50/50: 0 — analytic, not the sim's noise)
-            row("fedprison", `Sal's books: ${hot} hot at ${FPS.sal.rate * 100} not Velvel's 60 — EV over Velvel, a career of 8 washes`, "crooked", (s.sal.perCoin - s.sal.velvel) * hot * 60 / wm, 0, wm, `audit ${FPS.sal.risk * 100} % + ${FPS.sal.riskGrow * 100} % a wash: frozen + MONEY LAUNDERING (federal)`, "sim:fedprison/rules.simSchemes");
-            row("fedprison", `Marty's tip: a ${stake} buy on it, sold after the news — EV over the same trade without the tip`, "crooked", martyEv * stake * 60 / tm, stake, tm, "the Commission reads the tape: INSIDER TRADING (federal)", "fedprison/rules.martyMove");
-            // 🧶 the carpet job: every piece, every answer right; the sentence it is plotted in + count night ≈ an hour of play. Farmed:
-            //  each further plan is a term she goes in for, and the casino has met the carpet
-            const once = FPC.simCarpet({ careers: 6000 }), farm = FPC.simCarpet({ careers: 2000, jobs: 6 });
-            row("fedprison", `the carpet job, the whole plan played well: ONE (its EV) — six of them: ${Math.round(farm.mean)}`, "crooked", Math.round(once.firstJob), 0, 60, `best clean ${once.maxClean}; the cage's fine + the camp`, "sim:fedprison/carpetrules.simCarpet");
-            crooked.push({ group: "fedprison", job: "the carpet job", size: "big", mins: 60, clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the cage's fine ${ROB.fineOf(RD.CAGE.charge)} + the camp (+ ${ROB.fineOf("IMPERSONATING A CARPET INSPECTOR (FORGED BADGE)")} for the badge)`, src: "sim:fedprison/carpetrules.simCarpet" });
+            const hot = 1000, wm = 10, stake = 5000, tm = 15, sal = {};
+            [["careful", 7], ["careless", 4], ["reckless", 0]].forEach(([who, gapDays]) => { const x = FPR.simSchemes({ careers: 3000, washes: 12, gapDays, hot }).sal; sal[who] = (x.perCoin - x.velvel) * hot; });
+            row("fedprison", `Sal's books: ${hot} hot at ${FPS.sal.rate * 100} not Velvel's 60, a wash a week — over Velvel, a wash`, "careful", sal.careful, 0, wm, `audit ${FPS.sal.risk * 100} % + ${FPS.sal.riskGrow * 100} % a wash, thin again in ${FPS.sal.rest} days: frozen + MONEY LAUNDERING (federal)`, "sim:fedprison/rules.simSchemes");
+            three({ group: "fedprison", job: "Sal's books (over Velvel)", size: "wash", mins: 5, days: 7, clean: Math.round(hot * (FPS.sal.rate - 0.6)), once: hot * ((1 - FPS.sal.risk) * FPS.sal.rate - 0.6), ...sal, bust: "the load frozen + a federal warrant", src: "sim:fedprison/rules.simSchemes" });
+            row("fedprison", `Marty's tip: a ${stake} buy on it, sold after the news — over the same trade without the tip (once a term)`, "careful", FPR.martyEdge() * stake, stake, tm, "he's wrong 1 in 4; the Commission reads the tape: INSIDER TRADING (federal)", "fedprison/rules.martyEdge");
+            const once = FPC.simCarpet({ careers: 6000 }), L = {};
+            for (const who of WHO3) L[who] = FPC.simCarpet({ careers: 1500, jobs: 6, who }).per;
+            row("fedprison", "the carpet job, the whole plan played well — a job on average, six of them", "careful", L.careful, 0, 60, `best clean ${once.maxClean}; the cage's fine + the camp`, "sim:fedprison/carpetrules.simCarpet");
+            three({ group: "fedprison", job: "the carpet job", size: "big", mins: 60, days: 45, clean: once.maxClean, once: once.firstJob, ...L, bust: `the cage's fine ${ROB.fineOf(RD.CAGE.charge)} + the camp on a jail verdict (+ ${ROB.fineOf("IMPERSONATING A CARPET INSPECTOR (FORGED BADGE)")} for the badge)`, src: "sim:fedprison/carpetrules.simCarpet" });
         }
         // scandal: a piece of dirt takes PAY.findHours to find; what she does with it (scandal/rules.js › ev + simulate)
         {
-            const per = 1 / SCR.honestPerFind() * B0.honestHour, mid = { who: "ostrow", size: 2, solid: true }, big = { who: "marxdani", size: 3, solid: true };
-            let sd = 0x5ca9; const rng = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
-            const honest = SCR.simulate(d => (d.solid ? "tip" : "keep"), 20000, rng), always = SCR.simulate(() => "hush", 20000, rng);
-            row("scandal", "dirt: tip Yenta what has a paper, keep the rumours — honest", "decent", honest.perFind * per, 0, 60, "none (a rumour sent in = libel)", "sim:scandal/rules.simulate");
-            row("scandal", `hush money, the first this month — its EV (a small one's story ${SCR.feeOf("hush", mid)}; the mayor's biggest ${SCR.feeOf("hush", big)}: ${Math.round(SCR.ev("hush", big) * per)}/h)`, "crooked", SCR.ev("hush", mid) * per, 0, 60, "about 1 in 3: the take × bust + EXTORTION in court + her name in the paper", "sim:scandal/rules.ev");
-            row("scandal", `hush money on every find — ${Math.round(always.perFind)} a find`, "crooked", always.perFind * per, 0, 60, "the odds grow with use; loses", "sim:scandal/rules.simulate");
+            const mins = B0.findHours * 60, per = 60 / mins, seeded = x => () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+            const run = (f, k) => SCR.simulate(f, 20000, seeded(0x5ca9 + k)).perFind;
+            const honest = run(d => (d.solid ? "tip" : "keep"), 1), careful = run((d, u) => (u.hush < 1 && d.size >= 2 ? "hush" : d.solid ? "tip" : "keep"), 2);
+            const careless = run((d, u) => (u.hush + u.rival < 4 ? (d.size >= 2 ? "hush" : "rival") : "keep"), 3), reckless = run(() => "hush", 4);
+            row("scandal", "dirt: tip Yenta what has a paper, keep the rumors — honest", "decent", honest * per, 0, 60, "none (a rumor sent in = libel)", "sim:scandal/rules.simulate");
+            row("scandal", "one hush a month, the rest to the paper", "careful", careful * per, 0, 60, "1 in 4: the take × bust + EXTORTION in court + her name in the paper", "sim:scandal/rules.simulate");
+            row("scandal", `hush money on every find — ${Math.round(reckless)} a find`, "crooked", reckless * per, 0, 60, "the odds grow with use; loses", "sim:scandal/rules.simulate");
+            const big = { who: "marxdani", size: 3, solid: true };
+            three({ group: "scandal", job: "hush money, once a month", size: "big", mins, days: 30, clean: SCR.feeOf("hush", big), once: SCR.ev("hush", { who: "ostrow", size: 2, solid: true }), careful, careless, reckless, bust: `the fee × ${B0.hush.bust} + EXTORTION`, src: "sim:scandal/rules.simulate" });
         }
         // careers › graft (the mayor's desk, Mendel Brick): paid through careers' payroll; found = the traceable part back + the
-        // auditor's fine (graft.js › HEAT.fine — ci/careers part 5, the crimepay sizing). A take is a ~3 min chat at her desk.
+        // auditor's fine (graft.js › HEAT.fine). A take is a ~3 min chat at her desk.
         {
-            let sd = 0x6a7f; const rng = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
-            const term = (greed) => { let net = 0, taken = 0; const N = 6000; for (let i = 0; i < N; i++) { const r = GRF.simulate(28, greed, rng); net += r.net; taken += r.taken; } return { net: net / N, takes: taken / N / 63 }; };
-            const careful = term(0.2), greedy = term(1);
-            row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term`, "crooked", careful.net / Math.max(1, careful.takes * 3) * 60, 0, 60, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
-            row("careers", `graft: a take every played day — ${Math.round(greedy.net)} a term`, "crooked", greedy.net / Math.max(1, greedy.takes * 3) * 60, 0, 60, "the heat grows with use; loses", "sim:careers/graft.simulate");
+            const rng = (x => () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; })(0x6a7f), each = Object.values(GRF.TAKES).reduce((a, x) => a + x.pay, 0) / Object.keys(GRF.TAKES).length;
+            const term = greed => { let net = 0, taken = 0; const N = 6000; for (let i = 0; i < N; i++) { const r = GRF.simulate(28, greed, rng); net += r.net; taken += r.taken; } return { net: net / N, per: net / Math.max(1, taken / each) }; };
+            const careful = term(0.2), careless = term(0.5), greedy = term(1);
+            row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term; a take`, "careful", careful.per, 0, 3, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
+            three({ group: "careers", job: "graft (a take at her desk)", size: "small", mins: 3, days: 5, clean: Math.max(...Object.values(GRF.TAKES).map(x => x.pay)), once: each * (1 - 0.08) - 0.08 * GRF.HEAT.fine, careful: careful.per, careless: careless.per, reckless: greedy.per, bust: `the traceable part back + ${GRF.HEAT.fine}; twice = out of office`, src: "sim:careers/graft.simulate" });
         }
+        // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
+        const side = sideJobs();
+        for (const j of side) row(j.group, `${j.line}: ${j.pay} a go (~${j.mins} min)`, "side", j.perHour, 0, 60, j.note, "import");
+        const crookWeek = crooked.filter(c => !c.old && c.careful > 0 && !/envelope|atm|^truck/.test(c.job) && !/classic|quiet/.test(c.job) && c.size !== "wash" && c.group !== "careers").map(c => ({ coins: c.careful, mins: c.mins, perDay: 1 / c.days }));
+        { const t = crooked.find(c => c.job === "truck"); if (t) crookWeek.push({ coins: t.careful, mins: t.mins, perDay: 1 / t.days }); }
+        const rt = { coins: R.all.perHour, min: R.all.minPerHour };
+        const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)) }));
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
-        return { rows, curves, floors, crooked, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
+        return { rows, curves, floors, crooked, side, mixed, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
     });
 }
 const cum = a => a.reduce((o, x) => (o.push((o.length ? o[o.length - 1] : 0) + x), o), []);
@@ -355,20 +434,32 @@ export function violations(B) {
     for (const c of B.curves) c.tot.forEach((x, i) => { if (i && x < c.tot[i - 1]) v.push({ rule: "total(n+1) < total(n)", line: c.name, n: x, bar: c.tot[i - 1], at: i + 1 }); });
     for (const f of B.floors) if (f.perHour > B.bar) v.push({ rule: "floor at the fastest pace > earn decent", line: f.line, n: f.perHour, bar: B.bar });
     for (const c of B.crooked || []) for (const why of crookedBand(c, B.bar)) v.push({ rule: "crooked band", line: `${c.group} › ${c.job} (${c.size})`, n: why, bar: B.bar });
+    for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
     return v;
 }
-/** A crooked line against the bar (ci/crimepay): → the reasons it is out of its band ([] = in band). */
+/** A crooked line against the honest coins of its minutes (ci/paywell — THE THREE PLAYERS): → why it is out of its band ([] = in).
+ *    careful   once AND over a long run: clearly ahead (≥ 1.1 × the honest coins of its minutes), never a wage on its own (≤ 3 bars)
+ *    careless  about even or behind (≤ 1.1 × honest, no worse than losing twice that)
+ *    reckless  loses
+ *  Sizes: small — a clean take under a third of the bar · middle ≤ 1.2 bars · big 1.8–4 bars. `old` (another session's feature, or a
+ *  thing that happens once): the first rule only — it pays when it's done once, and it isn't an income. */
 export function crookedBand(c, bar) {
-    const out = [];
-    if (c.size === "small" && c.clean >= bar / 6) out.push(`a small job's best clean ${c.clean} ≥ bar/6`);
-    if (c.size === "middle" && c.clean > bar) out.push(`a middle job's best clean ${c.clean} > the bar`);
-    if (c.size === "big" && (c.clean < 2 * bar || c.clean > 4 * bar)) out.push(`a big job's best clean ${c.clean} not 2–4 bars`);
-    if (c.size !== "small" && !(c.once > 0)) out.push(`one careful job's EV ${c.once} ≤ 0`);
-    const hrs = Math.max(1, (c.mins || 60) / 60);      // (what the job costs her in played time: an hour at least)
-    if (!(c.once < bar * hrs)) out.push(`one careful job's EV ${c.once} ≥ the ${Math.round(bar * hrs)} honest coins of the time it costs`);
-    if (c.farm !== null && !(c.farm < 0)) out.push(`farming it ${c.farm} ≥ 0`);
+    const out = [], n = x => Math.round(x);
+    if (c.size === "small" && c.clean >= bar / 3) out.push(`a small job's best clean ${c.clean} ≥ bar/3`);
+    if (c.size === "middle" && c.clean > bar * 1.2) out.push(`a middle job's best clean ${c.clean} > 1.2 bars`);
+    if (c.size === "big" && (c.clean < 1.8 * bar || c.clean > 4 * bar)) out.push(`a big job's best clean ${c.clean} not 1.8–4 bars`);
+    if (c.old) { if (!(c.once > 0)) out.push(`once pays ${c.once}`); if (c.farm != null && !(c.farm < 0)) out.push(`farming it ${c.farm} ≥ 0`); return out; }
+    const h = c.honest;
+    if (!(c.once >= 1.1 * h)) out.push(`careful, once: ${n(c.once)} < 1.1 × the ${n(h)} honest coins of its ${c.mins} min`);
+    if (!(c.careful >= 1.1 * h)) out.push(`careful, a long run: ${n(c.careful)} a job < 1.1 × ${n(h)}`);
+    if (c.careful > 3 * bar) out.push(`careful ${n(c.careful)} a job > 3 bars`);
+    if (c.careless > 1.1 * h) out.push(`careless ${n(c.careless)} a job is ahead of honest ${n(h)}`);
+    if (c.careless < -2 * Math.max(h, 40)) out.push(`careless ${n(c.careless)} a job loses more than twice the ${n(h)} it's worth`);
+    if (!(c.reckless < 0)) out.push(`reckless ${n(c.reckless)} ≥ 0`);
     return out;
 }
+/** The best mixed player may rise by a third at most (coordinator, ci/paywell: the dear things stay dear). */
+export const MIXED_RISE = 1 / 3;
 
 // ── print ──
 const pad = (s, n) => String(s).padStart(n), padE = (s, n) => String(s).padEnd(n);
@@ -384,9 +475,11 @@ function print(A, Bk) {
     });
     console.log("\nfloors at the fastest pace (golden rule 5: ≤ the bar):");
     A.floors.forEach((f, i) => console.log(`   ${padE(f.line, 36)} ${pad(f.each, 6)} a unit → ${pad(f.perHour, 5)} an hour${Bk ? ` → ${Bk.floors[i].perHour}` : ""}`));
-    console.log("\nthe crooked lines (ci/crimepay — small < bar/6 clean · middle ≤ bar · big 2–4 bars ONCE · one careful EV > 0 and under the honest coins of the time it costs (an hour at least) · farming < 0):");
-    console.log(`   ${padE("job", 34)}${padE("size", 8)}${pad("best clean", 11)}${pad("EV once", 9)}${pad("EV farm", 10)}${pad("min", 5)}  what a bust costs`);
-    for (const c of A.crooked || []) console.log(`   ${padE(c.group + " › " + c.job, 34)}${padE(c.size, 8)}${pad(c.clean, 11)}${pad(c.once, 9)}${pad(c.farm === null ? "once" : c.farm, 10)}${pad(c.mins || 60, 5)}  ${c.bust}${crookedBand(c, A.bar).length ? "  ✗" : ""}`);
+    console.log("\nTHE THREE PLAYERS (ci/paywell — net coins a JOB over a long run · honest = the same minutes at an ordinary honest job · careful ≥ 1.1 × honest, once and over the long run · careless about even or behind · reckless loses):");
+    console.log(`   ${padE("job", 38)}${padE("size", 8)}${pad("min", 5)}${pad("honest", 8)}${pad("clean", 7)}${pad("once", 7)}${pad("careful", 9)}${pad("careless", 9)}${pad("reckless", 9)}  what a bust costs`);
+    for (const c of A.crooked || []) { const bad = crookedBand(c, A.bar), q = x => (x == null ? "—" : Math.round(x)); console.log(c.old ? `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins || 60, 5)}${pad(Math.round((c.mins || 60) * A.bar / 60), 8)}${pad(c.clean, 7)}${pad(q(c.once), 7)}   (${c.old}: 12 in a row ${q(c.farm)})  ${c.bust}${bad.length ? "  ✗" : ""}` : `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins, 5)}${pad(q(c.honest), 8)}${pad(q(c.clean), 7)}${pad(q(c.once), 7)}${pad(q(c.careful), 9)}${pad(q(c.careless), 9)}${pad(q(c.reckless), 9)}  ${c.bust}${bad.length ? "  ✗ " + bad[0] : ""}`); }
+    console.log("\nTHE BEST MIXED PLAYER (excellent route + cart + the best jobs, coins a played hour; honest only → with a careful crook's week):");
+    for (const m of A.mixed) console.log(`   ${m.hours} played h a real day: ${m.honest} → ${m.crook} (+${Math.round((m.crook / m.honest - 1) * 100)} %)`);
     console.log("\ncurves (golden rule 14 › More never makes less):");
     A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
     for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {

@@ -12,10 +12,10 @@ import * as H from "../../hud.js";
 import { models, live, rand, pick, toast, stat, sfx, luluSays } from "./common.js";
 import { currentRide, RIDES } from "./jack.js";
 import * as T from "./lines.js";
+import { CHOP_PAY as PAY } from "./pay.js";
 
 export const CHOP = { job: null, nextT: 75, spawnT: 0, shop: null, done: 0 };
 const KIND_NAME = { sedan: "sedan", van: "minivan", truck: "box truck", streets_sports: "sports car" };
-const PAY = { sedan: 90, van: 110, truck: 150, streets_sports: 180 };
 // the traffic palette (traffic.js PAINTS) with names Shmuel would use
 const COLORS = { "#42a5f5": "blue", "#ffffff": "white", "#ffca28": "yellow", "#66bb6a": "green", "#ef5350": "red", "#263238": "black", "#26c6da": "teal", "#ba68c8": "purple" };
 const tmp = {};
