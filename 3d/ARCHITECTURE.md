@@ -5941,7 +5941,8 @@ works only in a room that has one: she walks over (`way` = round the furniture),
 - **The crooked side.** A piece's marks: `fake: 1` (Zlata's copy) · `hot: 1` (swapped in the gallery) · `gone: { at, by, back }` (stolen from her; it keeps its `k` + place, `at()` skips it, `theft.js` draws the
   clean square through `hang.js › DRAWN`) · `ins: step` (insured until). `own.js › real(o)` = neither fake nor hot: only those count as bought (`has`), have a worth, are stolen or insured. Everything delayed runs on
   the event `gallery:step`. Charges are `data.js › CHARGES` through `ctx.law.addCharge / addWarrant`, stories `ctx.scandal.open({ who: "lulu" })`. Forced picks for tests: `Crook.CK.force` { pass, found, envelope, press,
-  fraud, theft, hold }.
+  fraud, theft, hold }. What she got away with (passed off, swapped, a false claim paid) leaves one note through `ctx.computer?.evidence?.add` (`by: "gallery"`),
+  and a court that punished one of our charges answers it.
 - `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)

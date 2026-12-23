@@ -70,3 +70,10 @@ export async function envelope(rt, person) {
 }
 /** Her column comes out with the next step: she wept, or the envelope did. */
 on("gallery:step", () => { const e = S.env; if (!e) return; S.env = null; saveSoon(); MK.force = { by: e.by, id: e.bad ? "joke" : "rave", f: e.bad ? K.envelope.down : K.envelope.up }; if (e.bad) wanted(3, C.headBlech); marketStep(); });
+
+// ── what her computer remembers (features/computer, when it's there: ctx.computer.evidence): a note when she got away with it, once; a court that punished it makes ours old news ──
+const note = (what, weight) => { try { ctx.computer?.evidence?.add({ what, weight, by: "gallery", fed: false }); } catch (e) { console.warn("[gallery] evidence", e); } };
+on("gallery:passed", () => note("One painting, sold as two", 1));
+on("gallery:swapped", () => note("Two receipts for one painting", 2));
+on("gallery:claim", e => { if (e && e.fraud) note("A stolen painting, by the front door", 2); });
+on("law:verdict", e => { if (!e || (e.verdict !== "fine" && e.verdict !== "jail") || !(e.charges || []).some(c => CHARGES.some(q => q.key === (c && c.key || c)))) return; try { ctx.computer?.evidence?.answered("gallery"); } catch (x) { console.warn("[gallery] evidence", x); } });
