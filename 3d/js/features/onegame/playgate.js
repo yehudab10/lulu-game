@@ -22,7 +22,7 @@ import { home } from "../world/home.js";
 import * as A from "../../audio.js";
 
 const NOGATE = typeof location !== "undefined" && new URLSearchParams(location.search).has("nogate");      // (perfstart.js A / B: main's old ▶ PLAY)
-const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0, inAt: 0, at: 0, fails: 0 };
+const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0, inAt: 0, at: 0, fails: 0, since: 0 };      // (since: when she tapped "try again" last)
 const UP_MS = 25000, STEPS = 1200;      // (the wait for the street to stand, at most · the slices Midwood takes, about: for the percentage)
 const STALL_MS = 60000;            // no progress for this long while waiting → treat it as failed (offline, a stuck fetch)
 
@@ -71,9 +71,15 @@ function progress() {
     const b = m >= 1 && h.on && T.buildAt && at != null ? T.buildAt(id, at) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
     return homeStartReady() ? 100 : Math.min(99, Math.round(h.on ? m * 80 + up * 19 : m * 90 + (m >= 1 ? 5 : 0)));
 }
-/** The home town's models gave up since she pressed ▶ PLAY (the title goes on asking by itself; she hears that it isn't working). */
-const fails = () => (ctx.town && ctx.town.debug && ctx.town.debug.S.fails) || 0;
-function failed() { return fails() > PG.fails; }
+/** The models of the town her day starts in gave up since she pressed ▶ PLAY (the title goes on asking by itself; she hears that it isn't working). */
+const startId = () => { const A = awayTown(); return A ? A.id : homeTown(); };
+const lost = () => (ctx.town && ctx.town.lost ? ctx.town.lost(startId()) : { n: 0, began: 0 });
+function failed() { return lost().n > PG.fails; }
+/** Trying again after a failure: ask for all of it now. */
+function askAgain() { PG.fails = lost().n; const id = startId(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
+/** After "tap to try again" an EARLIER try can still be in the air, and it fails a second later: that isn't this tap's failure, so it asks again
+ *  (the tap was told "couldn't load" for it, on a line that was fine by then). A try that began with the tap counts, always. */
+function oldTryFailed() { if (!failed() || lost().began >= PG.since) return false; askAgain(); return true; }
 
 /** The tile's sub-line: kept in PG.msg (the title redraws itself; addPlaySub puts it back) and written now. */
 function line(text) {
@@ -100,6 +106,7 @@ function tick() {
     if (naming()) PG.lastMove = now;          // (she's picking her name: that's no lost connection)
     PG.pct = progress();
     if (PG.pct !== PG.lastPct) { PG.lastPct = PG.pct; PG.lastMove = now; }
+    if (oldTryFailed()) PG.lastMove = now;
     if (failed() || now - PG.lastMove > STALL_MS) {
         PG.failed = true;
         stop("Couldn't load your street. Check your connection, then tap ▶ PLAY to try again.");
@@ -113,7 +120,7 @@ ctx.playGate = start => {
     if (PG.waiting) { stop("Stopped. Tap ▶ PLAY when you're ready."); return; }          // (a second tap: stop waiting)
     if (NOGATE || !gateApplies() || (homeStartReady() && !naming())) { start(); return; }
     // (a retry after a failed download: ask the town again — its last load gave up)
-    if (PG.failed || failed()) { PG.failed = false; PG.fails = fails(); const A = awayTown(), id = A ? A.id : homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
+    if (PG.failed || failed()) { PG.failed = false; PG.since = performance.now(); askAgain(); }
     { const A = awayTown(); if (A && !ctx.town.loaded(A.id)) ctx.town.load(A.id); }      // (nobody else asks for it before she's on the road)
     PG.waiting = true; PG.start = start; PG.lastPct = -1; PG.lastMove = performance.now();
     document.body.classList.add("play-wait");

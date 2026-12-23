@@ -13,6 +13,7 @@ import { models, live, rand, pick, toast, stat, sfx, luluSays } from "./common.j
 import { currentRide, RIDES } from "./jack.js";
 import * as T from "./lines.js";
 import { CHOP_PAY as PAY } from "./pay.js";
+import { holyNow } from "../storefronts/hours.js";
 
 export const CHOP = { job: null, nextT: 75, spawnT: 0, shop: null, done: 0 };
 const KIND_NAME = { sedan: "sedan", van: "minivan", truck: "box truck", streets_sports: "sports car" };
@@ -145,13 +146,15 @@ function deliver(shop) {
     CHOP.nextT = rand(100, 160);
 }
 
+/** Would Shmuel call now? (Shabbos / Yom Tov: his phone is off too) */
+export const mayRing = () => !holyNow() && !(ctx.phone && ctx.phone.busy && ctx.phone.busy()) && !(ctx.law && ctx.law.chasing) && !ctx.engaged();
 hook("update", (dt, P, controlsOn) => {
     if (!controlsOn || ctx.state !== "playing" || (ctx.town && ctx.town.active)) return;   // (a town detour pauses the order)
     const job = CHOP.job;
     if (!job) {
         if (!live()) return;                               // (a 🎉 party too: Shmuel only calls ME)
         CHOP.nextT -= dt;
-        if (CHOP.nextT <= 0 && !(ctx.phone && ctx.phone.busy && ctx.phone.busy()) && !(ctx.law && ctx.law.chasing) && !ctx.engaged()) { CHOP.nextT = rand(100, 160); chopRequest(); }
+        if (CHOP.nextT <= 0 && mayRing()) { CHOP.nextT = rand(100, 160); chopRequest(); }
         return;
     }
     job.t += dt;

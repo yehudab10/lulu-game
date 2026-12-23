@@ -37,6 +37,8 @@ import { SCHEMES as FPS } from "../3d/js/features/fedprison/data.js";
 import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
+import * as GIG from "../3d/js/features/computer/gigrules.js";
+import { blank as gigBlank } from "../3d/js/features/computer/evidence.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
 import { PAY as HUSTLE, TUNE as HTUNE } from "../3d/js/features/hustle/data.js";
 import { PAY as FIXER, SPAWN as UWS } from "../3d/js/features/underworld/data.js";
@@ -375,6 +377,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             for (const k of Object.keys(EV3)) row("evil", `the ${k} one, twelve schemes in a row — a scheme (~${EVIL_MINS} min of her hands)`, k === "careful" ? k : "crooked", EV3[k].per, 0, EVIL_MINS, `a bust: ${Math.round(EV3[k].bust)} from her pocket + the till`, "sim:evil/rules.PLAYERS");
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
+        }
+        // 🕶️ the computer's odd jobs (roadmap 93 d; its own long run, gigrules.js): a twenty-minute sitting, a job on average. careful: plays them
+        //  well (q 0.85) and leaves the pot alone when it is thin · careless: half-hearted (0.65) · reckless: any job, any price, badly (0.4)
+        {
+            const sit = o => { const r = GIG.simulate(Object.assign({ blank: gigBlank, n: 800, mins: 20 }, o)); return r.mean / Math.max(1e-9, r.jobs); }, careful = sit({ q: 0.85 });
+            three({ group: "computer", job: "an odd job for the Fixer", size: "small", mins: GIG.GT.mins, days: 1 / 25, clean: Math.max(...GIG.GIGS.map(x => x.win - x.stake)), once: sit({ q: 0.85, mins: 2 }), careful, careless: sit({ q: 0.65 }), reckless: sit({ q: 0.4, greedy: true }), bust: "the stake; every job leaves a note on her computer: the crate", src: "sim:computer/gigrules.simulate" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news

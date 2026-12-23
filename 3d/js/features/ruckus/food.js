@@ -31,7 +31,7 @@ const inst = (geo, n, name) => { const m = new THREE.InstancedMesh(geo, new THRE
 // ── in the air ───────────────────────────────────────────────────────────
 const NF = 14, FLY = []; let flyM = null;
 /** A pie seen from any side: a tin, a crust, a heap of cream (a kugel, a knish… = the same shape in its own colour). */
-const pieGeo = () => bake([[new THREE.CylinderGeometry(0.17, 0.12, 0.06, 12), [0.8, 0.78, 0.74]], [new THREE.CylinderGeometry(0.185, 0.18, 0.03, 12), [0.87, 0.62, 0.32], 0, 0.035, 0], [new THREE.SphereGeometry(0.15, 10, 6), [1, 1, 1], 0, 0.045, 0, 1, 0.62, 1], [new THREE.SphereGeometry(0.07, 8, 5), [1, 1, 1], 0.02, 0.13, 0, 1, 0.8, 1], [new THREE.IcosahedronGeometry(0.03, 0), [0.9, 0.12, 0.15], 0.02, 0.2, 0]]);
+export const pieGeo = () => bake([[new THREE.CylinderGeometry(0.17, 0.12, 0.06, 12), [0.8, 0.78, 0.74]], [new THREE.CylinderGeometry(0.185, 0.18, 0.03, 12), [0.87, 0.62, 0.32], 0, 0.035, 0], [new THREE.SphereGeometry(0.15, 10, 6), [1, 1, 1], 0, 0.045, 0, 1, 0.62, 1], [new THREE.SphereGeometry(0.07, 8, 5), [1, 1, 1], 0.02, 0.13, 0, 1, 0.8, 1], [new THREE.IcosahedronGeometry(0.03, 0), [0.9, 0.12, 0.15], 0.02, 0.2, 0]]);
 /** from, to: { x, y, z } · onHit() when it gets there (→ false: it missed, it goes splat on the ground behind) */
 export function throwIt(wid, from, to, onHit, onWall = null) {
     if (FLY.length >= NF) FLY.shift();

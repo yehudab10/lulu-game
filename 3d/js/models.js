@@ -106,7 +106,7 @@ export const models = {};
 const CLIPS = {};
 /** A model's animation clips (by model key; [] for the many without). */
 export function modelClips(key) { return CLIPS[key] || []; }
-const pending = new Map();
+const pending = new Map(), ASKED = new Map();      // (key → the download in the air · when it was asked for)
 const loader = new GLTFLoader();
 
 /** Map model keys → asset file names (without .glb). */
@@ -191,9 +191,11 @@ function loadOne(key) {
         pending.delete(key);
         throw e;
     });
-    pending.set(key, p);
+    pending.set(key, p); ASKED.set(key, performance.now());
     return p;
 }
+/** Of these, when was the oldest one still in the air asked for? (performance.now(); Infinity: none is) — whoever asks for them now gets THAT download, and its end. */
+export function oldestAsk(keys) { let t = Infinity; for (const k of keys) if (pending.has(k)) t = Math.min(t, ASKED.get(k)); return t; }
 
 /** three's renderer.compileAsync compiles, then polls every material's program from a setTimeout until it's ready —
  *  and a material DISPOSED meanwhile (a set torn down, a stranger's car leaving) has no program any more: the poll threw

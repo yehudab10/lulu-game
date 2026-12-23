@@ -9,6 +9,7 @@
 import { ctx, on, emit } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { addCoins } from "../../core/driving.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const T = { crew: null, key: "", total: 0, clearAt: 0, driver: null, got: new Map(), was: "" };
 const PER_JOB_MAX = 5000;                            // a sanity cap on what one job's shares can add up to
@@ -32,6 +33,7 @@ export function payCrew(job, pay) {
 const why = id => {
     if (!ctx.hustle || !ctx.enabled("hustle")) return "Side jobs are off right now.";
     if (ctx.hustle.job) return "Finish the job you're doing first.";
+    if (holyNow()) return "Dispatch is closed today. Nobody's sending anybody anywhere.";
     if (ctx.state !== "playing" || (ctx.foot && ctx.foot.active)) return "Get in your car first.";
     if (id === "getaway" && !(ctx.law && ctx.enabled("law"))) return "Getaways are off right now.";
     return "";
@@ -83,4 +85,4 @@ setInterval(() => {
     } else if (T.was && q && q.x) { T.was = ""; T.driver = null; H.toast("The job is over. Nice teamwork!", "", { prio: 1 }); }
 }, 500);
 on("party:status", e => { if (!(e && e.want)) clear(); });
-export const togetherDebug = () => ({ crew: T.crew, key: T.key, total: T.total, driver: T.driver, got: [...T.got] });
+export const togetherDebug = () => ({ why, crew: T.crew, key: T.key, total: T.total, driver: T.driver, got: [...T.got] });

@@ -143,7 +143,7 @@ module.exports = {
     await talk(`!!window.__job && ${idle}`, [], "the job ends");
     const got = (await g(`ctx.rob.hot`)) - hot0, cut = CARPET.cut.sal + CARPET.cut.yossel[2] + CARPET.cut.hershy + CARPET.cut.marty;
     t.check(`🧶 out the side door: +${got} hot of ${n} (the crew's ${Math.round(cut * 100)} % is out), not a clean coin`, await g(`window.__job`) === "ok" && Math.abs(got - n * (1 - cut)) <= 2 && (await coins()) === w0);
-    t.check("🧾 no wrong answers; the plan is spent, the casino has met a carpet inspector", await g(`${FD}.LOG.filter(e => e.ev === "cageAsk").every(e => e.ok) && !${CP}.plan() && ${CP}.CR.fameNow(${FD}.S.fame) > 0.19`));
+    t.check("🧾 no wrong answers; the plan is spent, the casino has met a carpet inspector", await g(`${FD}.LOG.filter(e => e.ev === "cageAsk").every(e => e.ok) && !${CP}.plan() && ${CP}.CR.fameNow(${FD}.S.fame) > ${CARPET.famous - 0.01}`));
     t.check("…and the row is gone from the cage and the 📱", await g(`${CP}.ENTRY.label()`) === null);
     // ── wrong: the badge is eaten, then (another plan) found ──
     const again = async (eat, badgeRe) => {

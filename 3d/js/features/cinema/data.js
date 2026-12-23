@@ -14,14 +14,14 @@ export const STAR = { known: 35, rungs: [{ gain: 3, cap: 12 }, { gain: 4, cap: 2
 /** 💼 A shift behind the counter (job.js): `want` = coins for a perfect one, about a minute with the talking; through the payroll everybody's work goes through
  *  (careers › payCareer: a full day's work, then thinner and thinner), and Zelig has less for her to do after `full` of them a day (earn › thin: × 0.8 each, never nothing).
  *  Test `cinemajob`: a perfect hour of it < an honest hour (951), one more is always more. A man who wants in without a ticket: `side` coins, and Zelig counts (risk, + more each time). */
-export const JOB = { want: 36, least: 0.35, full: 6, people: 10, patience: [7, 3.8], secs: 60, side: 8, risk: 0.15, riskUp: 0.14, forget: 86400000 * 2 };
+export const JOB = { want: 36, least: 0.35, full: 6, people: 10, patience: [7, 3.8], secs: 60, side: 12, risk: 0.15, riskUp: 0.14, forget: 86400000 * 2 };
 /** 🔠 Her money and the marquee (job.js): the missing letter + a plaque; putting it back in later costs only the ladder. */
 export const LETTER = { price: 1800, again: 90 };
 /** A showing: every SLOT seconds of the world's clock. doors → trailers → the picture → everybody out. */
 export const SLOT = 360, DOORS = 48, FIX = 26;
 export const ORDER = ["heshy", "hungry", "meir"];
 export const L = {
-    door: "🎬 The Dent (movies)", shut: "GONE HOME FOR SHABBOS. THE FILM KEEPS.",
+    door: "🎬 GO INTO THE DENT", shut: "GONE HOME FOR SHABBOS. THE FILM KEEPS.",
     who: "Zelig (tickets, popcorn, projector)",
     hi: (t, when) => `${t}. ${when} I sell the ticket, I tear the ticket, I pop the corn, and then I run upstairs and I'm the projector. What'll it be?`,
     run: ["If I'm not here, I'm upstairs. If I'm not upstairs, it's burning.", "Since 1937. We've been meaning to fix it.", "The sign? We had all the letters. One of them wanted more money."],
