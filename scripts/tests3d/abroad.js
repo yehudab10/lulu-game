@@ -71,7 +71,7 @@ async function body(t) {
         if (waited++ < 8) { await t.frames(6); continue; }
       }
       // (a question whose rows aren't out yet: a ✋ here landed on the first row — Jerusalem, and the room was gone. 1 run in 3)
-      if (re && await t.L(`!!document.querySelector("#dialog .opt") && __lulu3d.ctx.dialogOpen`)) { await t.frames(4); continue; }
+      if (re && !o.length && await t.L(`!!document.querySelector("#dialog .opt") && __lulu3d.ctx.dialogOpen`)) { await t.frames(4); continue; }
       if (await g(`ctx.dialogOpen`)) await t.tap(0); else await t.frames(6);
     }
     t.check(label, false, "never reached: " + done + " · " + (await dialog()).slice(0, 140));
