@@ -114,15 +114,23 @@ const declined = () => DAY.no === DAY.day && DAY.day !== -1;
 const isDone = id => (DAY.prog[id] || 0) >= ((byId(id) || {}).n || 1);
 const complete = () => DAY.list.length > 0 && DAY.list.every(isDone);
 
+const partOf = () => { try { return ctx.houseHours.part(); } catch (e) { return ""; } };
+const q_ate = () => { try { return ctx.houseHours.ate(); } catch (e) { return false; } };
+/** What "home" is for, by the hour. */
+const HOMEWARD = () => (/evening|late/.test(partOf()) || (partOf() === "dinner" && q_ate()) ? "🏠 Home to bed" : "🏠 Home for dinner!");
 /** Ima's line at the door for today's list. */
-function imaLine() {
+/** also: she has just been told the car is hers and when dinner is (the very first start): the list goes on from there. */
+function imaLine(also) {
     ensureToday();
     if (DAY.home) return pick(["Back again? Dinner's in the fridge. Drive SAFE!", "You did everything already — go have FUN. Carefully!"]);
     if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
     if (!todo.length) return "Everything's done? Then come HOME for dinner! 🍲";
-    const parts = todo.map(it => it.ima);
-    return `Lulu! Today: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " — and " : ""}${parts[parts.length - 1]}. Home for dinner! 💕`;
+    const parts = todo.map(it => it.ima), pt = partOf();
+    // (by the hour: "Home for dinner!" at a quarter past seven, to somebody getting up from the table, was a mother who had not looked)
+    const end = pt === "dinner" ? (q_ate() ? "And not too late!" : "But eat first! It's on the table!") : pt === "evening" || pt === "late" ? "And not too late! I'm sleeping with one eye." : "Home for dinner!";
+    if (also) return `And while you're out: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? ", and " : ""}${parts[parts.length - 1]}! 💕`;
+    return `Lulu! ${/dinner|evening|late/.test(pt) ? "What's left" : "Today"}: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " — and " : ""}${parts[parts.length - 1]}. ${end} 💕`;
 }
 
 // ── on / off ─────────────────────────────────────────────────────────────
@@ -218,12 +226,12 @@ function target() {
         const HM = ctx.home, T = ctx.town;
         if (HM && HM.site === "town") {
             const name = (T && T.towns && T.towns[HM.town] && T.towns[HM.town].name) || "home";
-            if (T && T.active && T.id === HM.town) return { kind: "home", x: P.x, z: P.z, far: Math.hypot(P.x - ctx.car.pos.x, P.z - ctx.car.pos.z), label: "🏠 Home for dinner!" };
-            if (T && T.active) return { kind: "home", label: `🏠 Home for dinner! · back to the highway → ${name}` };
+            if (T && T.active && T.id === HM.town) return { kind: "home", x: P.x, z: P.z, far: Math.hypot(P.x - ctx.car.pos.x, P.z - ctx.car.pos.z), label: HOMEWARD() };
+            if (T && T.active) return { kind: "home", label: `${HOMEWARD()} · back to the highway → ${name}` };
             const ex = T && T.home;
-            return { kind: "home", s: ex ? ex.exitS : null, label: `🏠 Home for dinner! · the ${name} exit` };
+            return { kind: "home", s: ex ? ex.exitS : null, label: `${HOMEWARD()} · the ${name} exit` };
         }
-        return { kind: "home", s: P.s, x: P.x, z: P.z, label: "🏠 Home for dinner!" };
+        return { kind: "home", s: P.s, x: P.x, z: P.z, label: HOMEWARD() };
     }
     // (in town with "a side job" still to do: the nearest 🕐 HELP WANTED board — ci/earn's shifts are a job, and they're right here)
     const job = todo.find(it => it.kind === "job"), T0 = ctx.town;
@@ -287,13 +295,17 @@ function chipHtml(t, n, total, sl, dist) {
     return `<span class="dc-list">${icon("list", { size: 16 })}<span class="ic-vh">Ima's list </span><span class="ok ic-vh">${n}/${total}</span>${pips}</span>`
         + `<small class="dc-next">${itemPic(em)}<b>${words}</b>${dist ? `<span class="dc-far">${dist.replace(/^ · /, "")}</span>` : ""}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
 }
+const OFFL = { id: "", v: false };
+function offLap() { const T = ctx.town; if (!T || !T.active || !T.exitOf) return false; if (OFFL.id !== T.id) { OFFL.id = T.id; OFFL.v = T.exitOf(T.id) == null; } return OFFL.v; }
 function chipTick() {
     const def = ctx.states[ctx.state];
     if (!S.active || !def || !def.hud) { clearChip(); return; }
     const t = viaWayOut(target());
     const n = DAY.list.filter(isDone).length;
     // (a highway place from a town: its distance from the exit she took — hwS; a town target (home in Midwood) carries its own `far`)
-    const far = t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
+    // (somewhere the train goes, off the highway's lap: "73 mi back" means nothing on the boardwalk; only what is right here has a distance)
+    const off = offLap() && !(t && t.far != null && t.far < 1500);
+    const far = off ? null : t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
     const back = t && t.far == null && t.s != null && t.s < hwS();
     const dist = far != null ? (far > 300 ? ` · ${(far / MI).toFixed(1)} mi${back ? " back" : ""}` : far > 25 ? ` · ${Math.round(far)} m` : " · here!") : "";
     // (ci/artpass: the objective line is a picture + a count + ONE short noun + the distance — "📝 0/3 · 🥛 Milk · 1.2 mi";
@@ -440,7 +452,7 @@ ctx.day = {
     next: () => { try { const t = target(); return t && t.it ? { id: t.it.id, icon: t.it.icon, text: t.it.text } : null; } catch (e) { return null; } },
     get complete() { return complete(); },
     get home() { return DAY.home; },
-    imaLine: () => allowed() ? imaLine() : null,
+    imaLine: also => allowed() ? imaLine(also) : null,
     /** 🙅 Not today (📱 / the ✋ at Ima): no list today — no chip, no beacon, no list lines; only its reward is missed. */
     decline: opts => decline(opts),
     /** Changed her mind (📱): today's list is back. */

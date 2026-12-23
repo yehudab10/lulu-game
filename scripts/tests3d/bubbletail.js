@@ -16,7 +16,7 @@ module.exports = {
   hasTouch: true,
   query: "&enable=all",
   save2d: { totalCoins: 1250, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
-  save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true }, worldHome: { starts: 1 } } },
   async run(t) {
     const g = t.game;
     const hush = `(ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), document.querySelectorAll("#dialog.open").forEach(d => d.classList.remove("open")), true)`;
