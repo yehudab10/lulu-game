@@ -63,11 +63,20 @@ export function post(opts = {}) {
         color: opts.color || (who && who.color) || "#E91E63", msg: String(opts.msg || ""), t: Date.now(), r: !!opts.read,
         g: !!opts.thread, n: true,
     };
+    // (opts.about: one matter, one message. Today's tax bill takes the place of yesterday's, it doesn't lie on top of six of them)
+    if (opts.about) { m.ab = String(opts.about); forget(k, m.ab, true, m.msg.slice(0, 22)); }
     INBOX.msgs.push(m);
     while (INBOX.msgs.length > MAX) INBOX.msgs.shift();
     emit("phone:text", { from: m.from, thread: k, msg: m.msg });
     changed();
     return m;
+}
+/** This matter is over (the bill is paid): its message goes, a "please pay" that isn't true any more is not kept.
+ *  (like: the copies an older save still holds, from before messages knew what they were about) */
+export function forget(thread, about, quiet = false, like = "") {
+    const k = keyOf(thread), n = INBOX.msgs.length;
+    for (let i = n - 1; i >= 0; i--) if (INBOX.msgs[i].k === k && (INBOX.msgs[i].ab === about || (like && !INBOX.msgs[i].ab && INBOX.msgs[i].msg.startsWith(like)))) INBOX.msgs.splice(i, 1);
+    if (!quiet && INBOX.msgs.length !== n) changed();
 }
 export const unread = (k = null) => INBOX.msgs.reduce((n, m) => n + (!m.r && isNeed(m) && (k == null || m.k === k) ? 1 : 0), 0);
 /** Who isn't a person gets a drawn picture of what they are (the thread's key or the sender's name, lower case). */

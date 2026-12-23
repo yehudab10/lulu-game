@@ -126,7 +126,7 @@ function imaLine(also) {
     if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
     if (!todo.length) return "Everything's done? Then come HOME for dinner! 🍲";
-    const parts = todo.map(it => it.ima), pt = partOf();
+    const parts = todo.map(it => it.ima || String(it.text || it.short || "").replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())).filter(Boolean), pt = partOf();
     // (by the hour: "Home for dinner!" at a quarter past seven, to somebody getting up from the table, was a mother who had not looked)
     const end = pt === "dinner" ? (q_ate() ? "And not too late!" : "But eat first! It's on the table!") : pt === "evening" || pt === "late" ? "And not too late! I'm sleeping with one eye." : "Home for dinner!";
     if (also) return `And while you're out: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? ", and " : ""}${parts[parts.length - 1]}! 💕`;

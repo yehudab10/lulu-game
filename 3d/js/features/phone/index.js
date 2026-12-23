@@ -29,7 +29,7 @@ import { coachOn, coachOff } from "../../core/coach.js";
 import "./style.js";
 import "./look.js";                // (after style.js: the game-UI layer on top of it — ci/phoneui)
 import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp, refresh, buildCorner, refreshCorner, visibleApps, partyOn } from "./ui.js";
-import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown, pinsOf } from "./inbox.js";
+import { INBOX, post, forget, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown, pinsOf } from "./inbox.js";
 import { mineIds } from "./mine.js";
 import "./apps.js";
 import "./mine.js";
@@ -119,7 +119,7 @@ Object.assign(phone, {
     apps: () => visibleApps().map(a => a.id),
     /** Pinned rows showing in 💬 Messages now (ids). */
     pins,
-    inbox: { post, unread, threads, markRead, clear: clearInbox, get msgs() { return INBOX.msgs; }, familyLines, needs, shown },
+    inbox: { post, forget, unread, threads, markRead, clear: clearInbox, get msgs() { return INBOX.msgs; }, familyLines, needs, shown },
     _dbg: { PH, APPS, view, canOpen, openApp, refresh, TXT, TXT_STATS, CARD },
 });
 Object.defineProperty(phone, "isOpen", { get: () => PH.open, configurable: true });

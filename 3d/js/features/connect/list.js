@@ -61,8 +61,10 @@ export function init() {
         if (q(F)) return "favor";
         const days = ctx.day.debug.DAY.days | 0;
         if (days >= LIST.newDays && d % LIST.everyLater) return null;
-        const tier = T().tierNow(), l = LEADS.find(x => GO[x.id] && x.tier <= tier && undone(x));
-        return l ? goId(l.id) : null;
+        // (one of the next three, a different one each day: "go bowling" six days running was a mother with one idea)
+        const tier = T().tierNow(), L = LEADS.filter(x => GO[x.id] && x.tier <= tier && undone(x)).slice(0, 3);
+        const n = Math.round(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 86400000);
+        return L.length ? goId(L[n % L.length].id) : null;
     });
     // up from the table with the list done, her first evenings: the line on her screen was empty and nobody said a word. Ima does, and
     // the arrow leads there (a ping: one tap puts it away)
