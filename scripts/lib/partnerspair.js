@@ -191,16 +191,17 @@ async function crew(k) {
   const jc = await Promise.all(both.map(p => p.until(`!!${CR}.current() && /BANK HEIST/.test(${CR}.current().why)`, `${p.label}: the bank crew are partners`, 40000)));
   if (jc.every(Boolean)) t.check("…one crew for the job", true);
   await A.game(`ctx.party._debug.place(520, -1.75, 0)`);      // (not beside her when she's caught: stopping beside her = cuffed too)
+  await Hp.L(`import("./js/core/save.js").then(m => (m.wallet.spend(Math.max(0, m.wallet.coins - 300)), true))`);      // (less in her pocket than the court's fine)
   const bank0 = await coins(Hp);
   await g(`ctx.law.arrest(["BANK HEIST (WITH A BANANA)"], { skipCinematic: true })`);
   if (await Hp.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "busted")`, "host: law:crew busted", 30000)) t.check("the arrested member's screen reports busted", true);
   await A.game(`(() => { const L = ${D}.L; L.units.length = 0; if (L.chase) { L.chase.reinfT = 1e9; L.chase.evade = 0.99; } return true; })()`);
   if (await A.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "ok")`, "guest: law:crew ok (she got away)", 60000)) t.check("the member who got away reports ok", true);
   const { CELL, press, court } = await wayOut(k);
-  // Player law off. A bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 1,000, never into debt), so a wallet
-  //     of ~500 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
+  // Player law off. A bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 500, never into debt), so a wallet
+  //     of 300 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
   if (!await press(Hp, CELL, "the cell")) return;
-  t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 1000 && (await coins(Hp)) === 0);
+  t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 500 && (await coins(Hp)) === 0);
   t.check("…so bail is out of reach, and the card says so", await g(`document.querySelector("#lawBail").classList.contains("locked") && /can't make bail/.test(document.querySelector("#lawBail").textContent)`));
   await t.L(`document.querySelector("#lawBail").click()`); await Hp.frames(10);
   t.check("…pressing it leaves her in the cell, the card still up", await g(CELL));
