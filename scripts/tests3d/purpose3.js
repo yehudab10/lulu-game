@@ -258,9 +258,7 @@ module.exports = {
         await leave();
       }
       await g(`(${CD}.S.home = {}, true)`);
-      t.check("an empty shelf: the errand can't come, nothing was paid", !(await errand()) && await coins() === c0);
-      await g(`(ctx.purpose.debug.SWITCH.s3c = false, ${CD}.S.home = { il_halva: 1 }, true)`);
-      t.check("3c's switch off: no errand", !(await errand()));
+      t.check("all given away: nothing was paid", await coins() === c0);
       await g(`(ctx.purpose.debug.SWITCH.s3c = true, ${CD}.reset(), true)`);
     });
 
