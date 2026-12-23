@@ -6,6 +6,8 @@
 //   • a second tap stops waiting (and says so); a third waits again
 //   • once the models are let through → on foot at home (never a plain drive)
 //   • a failed download (the route aborts) → "Couldn't load your street…" and the next tap tries again → home
+//   • still no connection → it says so again (a try that began with the tap and failed is a failure)
+//   • a tap while an EARLIER try is still in the air and about to fail: that one's failure isn't the tap's → home
 module.exports = {
   name: "playgate",
   viewport: { width: 844, height: 390 },
@@ -19,9 +21,10 @@ module.exports = {
     const atHome = `__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`;
     const base = t.page.url().split("?")[0], query = t.page.url().split("?")[1];
     // hold the home town's models: "hold" (wait), "fail" (abort), "go" (let through)
-    let mode = "hold";
+    let mode = "hold", doom = null;      // (doom: one file the street needs, failing while it is set, whatever the mode)
     const held = [];
     await t.page.route(/\/3d\/assets\/town_[^/]*\.glb/, r => {
+      if (doom && r.request().url().endsWith("/town_mw_house.glb")) { doom.n++; return r.abort(); }
       if (mode === "go") return r.continue();
       if (mode === "fail") return r.abort();
       held.push(r);
@@ -58,10 +61,23 @@ module.exports = {
     t.check("…and it isn't waiting any more", !(await info()).waiting);
     await t.shot("failed");
 
-    // ── let the models through, tap again → the home start ──
-    await release();
+    // ── still no connection: the next tap tries, fails and says so (it doesn't wait for ever) ──
+    await t.frames(200);                                  // (every try of the first load has given up)
+    await t.click(/PLAY/); await t.frames(2);
+    t.check("still no connection: the next tap does try", (await info()).waiting);
+    t.check("…and when that try fails it says so again", await t.until(`!__lulu3d.ctx.playGateInfo().waiting && /Couldn't load your street/.test((document.querySelector("#screenCard #play .t-s") || {}).textContent || "")`, "a second failure says so", 60000), await sub());
+
+    // ── the connection is back, but a try from BEFORE the tap is still in the air, and it fails after it ──
+    // (the title asks again by itself the moment a try has failed: there is always one in the air)
+    doom = { n: 0 }; await release();
+    const inAir = () => g(`!!ctx.town.debug.S.loads[ctx.town.home.town]`), lost = () => g(`ctx.town.debug.S.fails | 0`);
+    for (let i = 0; i < 400 && !(doom.n && await inAir()); i++) await t.frames(1);
+    const f0 = await lost();
+    t.check("(an older try is in the air, one of its files already failing)", doom.n > 0 && await inAir(), JSON.stringify(doom));
     await t.click(/PLAY/);
     t.check("after a failure, ▶ PLAY tries again (waiting)", (await info()).waiting || await g(`ctx.state !== "title"`));
+    for (let i = 0; i < 600 && (await lost()) === f0; i++) await t.frames(1);
+    t.check("(…that older try fails, after the tap; from here the line is fine)", (await lost()) > f0, JSON.stringify(doom)); doom = null;
     // (never a plain drive: while it waits the state stays "title"; then the home start)
     t.check("▶ PLAY → on foot at home (the home start)", await t.until(atHome, "walking at home", 120000));
     t.check("…and it's home: Ima's (or her own) street", await g(`ctx.town && ctx.town.active`));
