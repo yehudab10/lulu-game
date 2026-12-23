@@ -79,7 +79,7 @@ function tick(rt, dt) {
     if (d.eta && d.t > d.eta && !here && !d.leave) { const s = railEta(v.tr, v.zc, railNow()); d.eta = d.t + 28; if (Number.isFinite(s) && s > 8) rt.bubble((s < 75 ? T.eta.soon : T.eta.long).replace("{n}", Math.round(s / 10) * 10), rt.lulu.obj, 2.8); }
 }
 defineInterior({
-    id: "subwayPlatform", name: "the platform", short: "the platform", emoji: "🚇", title: "THE PLATFORM", tagline: null,
+    id: "subwayPlatform", needs: o => !!o.visit, name: "the platform", short: "the platform", emoji: "🚇", title: "THE PLATFORM", tagline: null,
     model: "homesKit", models: ["npcMan", "npcWoman"], music: "../walking.mp3", light: "day", sky: "#BFE3F7", outdoor: false, ceil: 2.7,
     sharedLife: false, noWalkOut: true, build, tick,
     luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.sat) { o.position.set(d.bench.x - 0.1, 0, d.bench.z); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } },

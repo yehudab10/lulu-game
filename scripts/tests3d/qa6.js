@@ -23,7 +23,7 @@ module.exports = {
         const p0 = R.pts[0]; if (Math.hypot(p0.x - car.pos.x, p0.z - car.pos.z) < (R.r || 5)) { R.pts.shift(); if (!R.pts.length) return; }
         const q = R.pts[0], want = Math.atan2(q.x - car.pos.x, q.z - car.pos.z); let d = want - car.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
         const v = R.pts.length <= 2 && R.stop ? Math.min(R.v, 5) : R.v;
-        ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 3 ? 0.5 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000); })`);
+        ctl.fine = false; ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 3 ? 0.5 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000); })`);
     const route = (E, pairs, v, stop) => g(`(() => { const r = ctx.world.road, pts = ${JSON.stringify(pairs)}.map(([u, d]) => { const p = r.point(${E} + u, d, {}); return { x: p.x, z: p.z }; }); window.__route = { pts, v: ${v}, r: 6, stop: ${!!stop} }; return true; })()`);
     const place = (s, d, v = 0) => g(`(() => { const r = ctx.world.road, p = r.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.car.vx = Math.sin(p.h) * ${v}; ctx.car.vz = Math.cos(p.h) * ${v}; ctx.car.vF = ${v}; ctx.world.prebuild(${s}); ctx.cam.snap(); return true; })()`);
 

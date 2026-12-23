@@ -307,6 +307,19 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   A chunk wholly beyond the fog (× `world.drawScale`, the tier's draw distance) isn't drawn (`noCull` if it holds a
   `fog: false` material).
 
+* **🌉 Places on the highway** (`features/landmarks/`, ci/polish-road 2026-12-23): `data.js › MARKS` = [id, lap metres, the
+  roadside it reserves]. `index.js` streams them (one build a look, ≤ 700 m ahead; LOW ≤ 525 m), `build.js` makes each from the
+  road's own curve with `highwaylook/props.js › Builder` (+ `tri`, `face`, `grid`) into one vertex-coloured mesh. To add one: a
+  row in MARKS on a free stretch, a function in build.js, its circles in `solidOf`, a line in `LINES`. The river needs no height
+  in the road: `GU.uHwCut` (x, z, heading, half width) discards the ground plane there, the banks + water are meshes below it —
+  one cut at a time. The tunnel: `ctx.landmarks.depth(s, d)` 0..1 → `ctx.atmos.indoorDim` (sun + sky light down, headlights on),
+  `ctx.atmos.roof`, `A.setEcho`. `ctx.landmarks.walled(s)` = between walls: put no roadside there. Test `landmarks`.
+* **🚗 How it drives** (ci/polish-road 2026-12-23; test `roadfeel`): `car.step(ctl, env)` — `ctl.fine` (a person steers:
+  `steerCurve`, full stick = the tires' limit at any speed; bots / scenes leave it off and keep the raw wheel angle) · `env.wet`
+  (`WET`: longer braking, softer bends) · the body on springs (`SPRING`, `car.jolt(ix, iz)` for a knock; the wheels stay on the
+  road) · a hit = the hazards blink, the car is never hidden. `A.setEngineVoice(A.voiceFor(stats, mass, borrowed))` when the car
+  under her changes. Traffic: `traffic.js › DRIVER` + `dress(car)` — `car.brk` 0..1, `car.sig` −1 / 1 / 2 (left / right / both)
+  worked out from what the car DOES, whoever drives it; drawn by `atmos/lights.js › trafficLamps` in the one flare mesh.
 * **🛣️ The highway's look** (`features/highwaylook/`, ci/highwaylook 2026-12-05): the lap road as a designed world, cheap by
   construction. (1) GROUND (`ground.js`): chained into the world ground's shader (after world.js' patches, journey's sand blend +
   atmos' weather, at `color_fragment`): a mown verge in stripes along the shoulder, then a patchwork of fields (hashed cells of a
@@ -339,6 +352,18 @@ the order the browser would run them, into ~100 chunks without comments and spac
   import map in `index.html` names today's. The worker (`sw.js`) keeps a chunk for good: a returning player downloads only what changed.
 * `import.meta.url` keeps pointing at the source file's place. A dynamic `import("./x.js")` works as before (its own chunk, asked for at the start).
 * The app has the same page and the same chunks (`copy-web.js` stages today's only).
+
+**The first start on a slow line** (`js/models.js` › THE FIRST START, `features/onegame/playgate.js`, `index.html` › `earlyPlay`; test `firststart`).
+The line carries one thing at a time: the scripts → what the title's picture shows (≤ 20 models) → her street → the rest.
+* **▶ PLAY is on the loading screen from the first second** (plain HTML: tap, Enter, ✕). A press there is kept (`window.__lulu3dEarly`, over a
+  reload too) and pressed again on the title, so it goes through the same gates. A new player's name card comes first (`ctx.nameAsk()`). Not on a `?party=` link.
+* **▶ PLAY waits for the WHOLE street**: the town's models, what features said with `needAtHome([keys])` (the crowd, Ima, her parked car, the
+  coach stop) and the street standing (built a slice a frame while she waits, not in one freeze at the start). Does your feature put a model
+  of its own on her street at the start? `needAtHome([key])`, or on a slow line it pops in a minute later.
+* A preloaded model the title doesn't show: `registerModels({…}, { preload: true, later: true })` (or a function: is that so on this graphics level?).
+* What features ask for meanwhile (`ensureModels` at boot) waits until the street is in, or until she leaves the title or opens anything on it but ▶ PLAY.
+* A file lost on the way is asked for twice more before anybody hears of it; the title's own: again and again ("The connection dropped. Trying again…").
+* In `?test` all of this is off (everything at once, as ever); `&firststart=1` switches it on.
 * **What every place costs:** `node scripts/perfplaces.js` (draws, triangles, memory, worst frame, what stays behind; the table of
   2026-12-23 is in `3d/docs/next/polish-engine.md`; `--compare before.json after.json` for your own place).
 
@@ -1352,6 +1377,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
+| landmarks | **on** (the same for everyone) | Fixed lap metres + the train on the world clock: 0 messages. Colliders are the same on every screen; the tunnel's light + echo are each player's own |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
 | cameos | **seeded** + personal scenes | `cameos/party.js`: Avigail on foot, Chez Fabio, Heshy's pool, an uncle, the sasquatch from the road plan, their verge spot from `ctx.party.seeded`; the porch / salon scenes are YOUR states (no pause — friends keep driving); two friends at one cameo each get their own copy. Off: Avigail's coupe (it drives); the crash aftermath (no wrecks in a party) |

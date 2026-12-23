@@ -47,6 +47,9 @@ module.exports = {
     await t.tap(3);
 
     // head-on crash costs a heart and rumbles the pad
+    // (back in her lane first: the blind weave above can leave her out in the field, where the oncoming car misses her)
+    await t.game(`(() => { const c = ctx.car, p = ctx.world.road.point(c.s, 1.75, {}); c.place(p.x, p.z, p.h); c.d = 1.75; c.vx = Math.sin(p.h) * 20; c.vz = Math.cos(p.h) * 20; return true; })()`);
+    await t.frames(2);
     const h0 = await t.game(`ctx.G.hearts`);
     await t.game(`(ctx.G.invT = 0, window.__rumbles = [], ctx.traffic.add("sedan", ctx.car.s + 14, ctx.car.d, -1, 22))`);
     await t.frames(40);

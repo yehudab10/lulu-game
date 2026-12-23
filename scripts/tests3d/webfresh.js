@@ -133,7 +133,10 @@ module.exports = {
     // ── back on the title after a long time hidden ──
     S.page = OLD; S.live = "Fri, 04 Dec 2026 13:00:00 GMT";
     if (!await boot("&freshHidden=50")) return;
-    const hide = v => t.L(`(Object.defineProperty(document, "hidden", { configurable: true, get: () => ${v} }), document.dispatchEvent(new Event("visibilitychange")), true)`);
+    // (shown again, it reloads at once: the page may go away under this very call. Asked straight, not through t.L: its second try lands in
+    //  the new page before the game's script is there)
+    const hide = v => t.page.evaluate(v => { Object.defineProperty(document, "hidden", { configurable: true, get: () => v }); document.dispatchEvent(new Event("visibilitychange")); }, v)
+      .catch(e => { if (!/context was destroyed|navigation|Cannot find context/i.test(String(e && e.message))) throw e; });
     n0 = S.navs;
     await hide(true); await t.page.waitForTimeout(200); await hide(false);
     await t.until(`window.__lulu3d && __lulu3d.state === "title" && !!document.querySelector("#screenCard #play")`, "reloads onto the title", 120000);

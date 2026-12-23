@@ -24,7 +24,7 @@ module.exports = {
           const p0 = W.pts[0]; if (Math.hypot(p0.x - car.pos.x, p0.z - car.pos.z) < (W.r || 4)) { W.pts.shift(); if (!W.pts.length) return; } W.aim = W.pts[0]; }
         const q = W.aim, want = Math.atan2(q.x - car.pos.x, q.z - car.pos.z); let d = want - car.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
         const v = W.pts && W.pts.length <= 2 && W.stop ? Math.min(W.v, 5) : W.v;
-        ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 3 ? 0.5 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000);
+        ctl.fine = false; ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 3 ? 0.5 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000);
     })`);
     const evs = () => t.L(`window.__ev.slice()`);
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.message || e).slice(0, 240)); } };

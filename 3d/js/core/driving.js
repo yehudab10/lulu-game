@@ -22,6 +22,7 @@ import { HALF_ROAD, SHOULDER, paved, pavedAt } from "../world.js";
 import { input, rumble, triggerRumble, glyph, setBrakePedal } from "../input.js";
 import * as A from "../audio.js";
 import * as H from "../hud.js";
+import { startModels } from "../models.js";
 
 export const MAX_HEARTS = 3;
 const SPEED_TRAP_MPH = 75;
@@ -60,6 +61,10 @@ export function resetRun(opts = {}) {
 
 /** Reset and start the 3-2-1 countdown. opts.mode = "cruise" | "story" | … */
 export function startRun(opts = {}) {
+    // (the title came up before the last few models were in — models.js › THE FIRST START. ▶ PLAY's gate has waited for all her street
+    //  needs; anything else started from the title — the Story Trip's Bubbe — waits for them here)
+    const late = ctx.state === "title" && opts.mode !== "cruise" && startModels();
+    if (late) { late.then(() => { if (ctx.state === "title") startRun(opts); }); return; }
     // (the run before this one ends here: Restart / a jail release bank it like quitting does)
     if (ctx.G.started && !ctx.G.ended) endRun("restart");
     resetRun(opts);
@@ -277,7 +282,7 @@ export function roadPos() {
  */
 /** Holding the brake through a stop: how long the car stays stopped before the pedal reverses (s). */
 export const BRAKE_STOP = 0.6;
-const BRAKE_LATCH = { on: false, t: 0 };
+const BRAKE_LATCH = { on: false, t: 0 }, env = { offroad: 0, wet: 0 }, voiceCar = { st: null, m: 0, b: false };
 export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     const G = ctx.G, { car, world, traffic } = ctx;
     if (controlsOn) G.runTime += dt;
@@ -286,7 +291,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
 
     const ctl = ctlOverride || (controlsOn ? {
         steer: input.steer * (save3d.settings.steerSens || 1), throttle: input.throttle, brake: input.brake, handbrake: input.handbrake,
-        analog: input.device !== "keyboard",
+        analog: input.device !== "keyboard", fine: true,
     } : { steer: 0, throttle: 0, brake: 0.25, handbrake: false, analog: true });
     ctl.steer = Math.max(-1, Math.min(1, ctl.steer));
     // a scene driving her car (controls off) only ever slows it and holds it still — never backs it up (car.js › hold)
@@ -315,9 +320,10 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     }
     car.boosting = G.boosting;
 
-    // physics (sub-stepped)
+    // physics (sub-stepped). The rain is on the road, not only on the screen: longer braking, softer bends (car.js › WET)
+    env.offroad = offroad; env.wet = Math.max(0, Math.min(1, (ctx.atmos && ctx.atmos.wet) || 0));
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
-    for (let i = 0; i < n; i++) car.step(dt / n, ctl, { offroad });
+    for (let i = 0; i < n; i++) car.step(dt / n, ctl, env);
     if (absd > 70 && !rp.paved) {   // invisible fence far out in the fields (not on a road out there: an interchange's cross road)
         const push = (absd - 70) * Math.sign(rp.d);
         car.pos.x -= -Math.cos(rp.h) * push;
@@ -329,7 +335,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         if (Math.abs(ch.s0 + 100 - car.s) > 220) continue;
         for (const c of ch.colliders) {
             const dx = c.x - car.pos.x, dz = c.z - car.pos.z;
-            if (dx * dx + dz * dz > (car.circles ? 144 : 64) || c.off) continue;
+            if (dx * dx + dz * dz > (car.circles ? 144 : 64) || c.off || c.walk) continue;      // (walk: a wall her car slides along by itself — features/landmarks)
             const imp = car.collideStatic(c.x, c.z, c.r);
             if (!imp) continue;
             emit("crash", { impact: imp, kind: c.kind, collider: c });
@@ -408,6 +414,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         } else if (e.type === "nearMiss" && controlsOn && G.invT <= 0 && !G.selfDriving) closeCall(e.oncoming);   // (self-driving: no bonus)
         else if (e.type === "moved") H.toast("📣 Move it, buddy!", "");
         else if (e.type === "oncomingHonk") honkFromAfar();
+        else if (e.type === "behindHonk" && A.spatial.ready) { A.spatial.play("horn", e.car.obj, { gain: 0.9 }); emit("behindHonk", e); }
     }
 
     // actors (features' road things)
@@ -430,6 +437,10 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     else if (G.boosting) rumble(0.12, 0.3, 120);
     if (controlsOn && ctl.brake > 0.6 && car.vF > 12) triggerRumble(0.5, 0, 90);
 
+    if (voiceCar.st !== car.stats || voiceCar.m !== car.mass || voiceCar.b !== !!G.borrowed) {      // (another car under her: its own engine)
+        voiceCar.st = car.stats; voiceCar.m = car.mass; voiceCar.b = !!G.borrowed;
+        A.setEngineVoice(A.voiceFor(car.stats || {}, car.mass || 1, !!G.borrowed));
+    }
     A.updateEngine(car.vF, controlsOn ? ctl.throttle : 0, car.slip, offroad + (onShoulder && car.speed > 8 ? 0.4 : 0), G.boosting, true);
     A.sfxHorn(controlsOn && input.honkHeld && !G.customHorn);
     // (no i-frame blink once she's wrecked: the fatal hit's invT would flicker the car + Lulu all through the spin-out)
@@ -481,7 +492,7 @@ export function autoDrive(dt, d = 1.75, speed = 12) {
     const tgt = world.road.point(car.s + 14, d, {});
     const want = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z);
     const diff = wrapAngle(want - car.h);
-    return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true };
+    return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true, fine: false, pull: 0 };
 }
 
 // ── states ────────────────────────────────────────────────────────────────

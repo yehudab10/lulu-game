@@ -470,7 +470,7 @@ const CUT = { f: -9 };
 // ── the chase cam's walls (cam.carClip — set by foot while she's in a TOWN; null on the highway: no cost there) ──
 // Like the free camera on foot: a house / a block / the circle's statue / a tree's leaves between the car and the camera
 // brings it in at once to this side (rising a little when it's very close), then it eases back out.
-const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0, swing: 0, swingTo: 0, swingT: 0 }, _cp = new THREE.Vector3();
+const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0, swing: 0, swingTo: 0, swingT: 0, over: 0, overTo: 0 }, _cp = new THREE.Vector3();
 // 🎥 (ci/lookpass2-carcam — every session's first in-car frame: her car stands nose-out in the driveway, the garage right
 //  behind it; the lens was held in and climbed over to look straight down, upright the car cut off.) Stopped (or crawling)
 //  with a wall behind, the lens first SWINGS round the car to the open side at its normal height — the smallest turn
@@ -505,12 +505,16 @@ function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
 //  a tree's leaves (the see-through cuts them: foot/jump.js camClip's `leaves`), a car crossing the line for a moment
 //  (it has to stay there TV_DWELL s first, unless the lens is inside it). Once in, the lens waits OUT_HOLD s of clear
 //  line before it eases back out while she's moving, and its climb over a wall (camfix2) eases instead of jumping.)
-const TV_DWELL = 0.3, OUT_HOLD = 0.7;
+const TV_DWELL = 0.3, OUT_HOLD = 0.7, TV_CLOSE = 2.5;
+// (ci/polish-road: in a CHASE there is always a cruiser on her bumper, and each one squeezed the lens in onto the back of her
+//  head — at 72 mph, when she most needs to see the road. Something as low as a car is looked OVER: the lens rises just
+//  enough, up to OVER_MAX m; a truck / a bus still brings it in)
+const OVER_MAX = 1.8;
 /** The first traffic vehicle on the line from the pivot to the lens (an upright box per car, padded) → its distance
  *  along the line (≥ 1 m: one touching her bumper still leaves the lens on her side) | null. A handful of cars near her. */
 function trafficClip(p, dx, dy, dz, D) {
     const T = ctx.traffic;
-    CAR.tvIn = false;
+    CAR.tvIn = false; CAR.overTo = 0;
     if (!T || !T.cars || !T.cars.length) return null;
     let best = null;
     for (const c of T.cars) {
@@ -530,14 +534,25 @@ function trafficClip(p, dx, dy, dz, D) {
             if (u > t0) t0 = u; if (v < t1) t1 = v;
         }
         if (t0 > t1) continue;
-        const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : 2.1;     // (a truck / a bus / an ambulance · a car)
+        const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : (sp.mass || 1) >= 1.7 ? 2.5 : 2.1;     // (a truck / a bus / an ambulance · a big SUV · a car)
         if (p.y + dy * t0 > top) continue;      // (the line passes over its roof)
-        if (t1 >= D - 1e-3 && p.y + dy * D < top) CAR.tvIn = true;      // (the lens itself is inside it)
+        const up = (top + 0.12 - p.y) * D / Math.max(t0, 0.5) - dy * D;
+        if (top < 3 && up <= OVER_MAX) { CAR.overTo = Math.max(CAR.overTo, up); continue; }
+        // (the lens itself is inside it — or right behind it, TV_CLOSE m: a truck knocked sideways between them after a spin was the
+        //  whole picture in one flat colour for the dwell; sweeproad3, ci/polish-road)
+        if (t1 >= D - TV_CLOSE && p.y + dy * D < top) CAR.tvIn = true;
         if (best == null || t0 < best) best = t0;
     }
     return best == null ? null : Math.max(1, best - 0.3);
 }
 function carClip(snapped, dt) {
+    carClip0(snapped, dt);
+    // up over a low car behind (out at once when the lens is let go; eased both ways, never in a wall's grip)
+    const to = CAR.clipD < 90 ? 0 : CAR.overTo;
+    CAR.over += (to - CAR.over) * (snapped ? 1 : Math.min(1, dt * (to > CAR.over ? 4.5 : 1.6)));
+    if (CAR.over > 0.002) ctx.camera.position.y += CAR.over;
+}
+function carClip0(snapped, dt) {
     const fn = cam.carClip, car = ctx.car, camera = ctx.camera;
     _cp.set(car.pos.x, 1.4, car.pos.z);
     const vx = st.pos.x - _cp.x, vy = st.pos.y - _cp.y, vz = st.pos.z - _cp.z, D = Math.hypot(vx, vy, vz);
