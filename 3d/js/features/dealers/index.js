@@ -32,6 +32,7 @@ import { addPlace, local, sayAt } from "../world/places.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay } from "../shops/card.js";
 import { LUX, LUX_CARS, LUX_IDS, LAP_M, SAL, OPTIONS, BUILT_IN } from "./data.js";
 import { SHOW } from "./models.js";
+import { showCarOf } from "./showcar.js";
 import { haggle, remembered } from "./haggle.js";
 import { DS, perksOf, hasPerk, perksDebug } from "./perks.js";
 import { openTablet, evDebug } from "./ev.js";
@@ -100,10 +101,10 @@ function showCar(id) {
     for (const n of findNodes(o, "Driver")) n.visible = false;
     for (const n of findNodes(o, "Hair_")) n.visible = false;
     if (sk.kit && KITS[sk.kit]) KITS[sk.kit](o, anchorsOf(o), sk);
-    return o;
+    return showCarOf(o);
 }
 function dropShow() {
-    for (const c of D.cars) c.obj.removeFromParent();
+    for (const c of D.cars) c.show.dispose();
     D.cars = [];
     if (D.sal) { D.sal.obj.removeFromParent(); D.sal = null; }
     D.at = null;
@@ -115,11 +116,11 @@ hook("hud", dt => {
         dropShow();
         D.at = sp;
         LUX_IDS.forEach((id, k) => {
-            const p = padWorld(sp, k), obj = showCar(id);
+            const p = padWorld(sp, k), show = showCar(id), obj = show.obj;
             obj.position.set(p.x, 0.2, p.z);
             obj.rotation.y = sp.rot + (k < 2 ? 0.55 : -0.55);
             ctx.scene.add(obj);
-            D.cars.push({ id, obj, k });
+            D.cars.push({ id, obj, show, k });
         });
         if (models.npcMan) {
             D.sal = spawnPerson("npcMan", { colors: SAL.colors });

@@ -17,6 +17,7 @@ import { addPlace, local } from "../world/places.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "../shops/card.js";
 import { EV, EV_CARS, EV_IDS, LAP_M, ZEV, SUB } from "./data.js";
 import { EVSHOW } from "./models.js";
+import { showCarOf } from "./showcar.js";
 import { schlep } from "./schlep.js";
 import { DS } from "./perks.js";
 import { openConfig, wrapKit, configDebug, CF } from "./config.js";
@@ -67,7 +68,7 @@ function nearSpot(max = 110) {
 }
 const padWorld = (sp, k) => local(sp, EVSHOW.pads[k].x, EVSHOW.pads[k].z, {});
 function anchorsOf(obj) { const a = {}; obj.traverse(o => { if (o.name && o.name.startsWith("Anchor_")) a[o.name.slice(7).replace(/\d+$/, "")] = o; }); return a; }
-function drop() { for (const c of E.cars) c.obj.removeFromParent(); E.cars = []; E.at = null; }
+function drop() { for (const c of E.cars) c.show.dispose(); E.cars = []; E.at = null; }
 hook("hud", dt => {
     const sp = nearSpot(150);
     if (!sp || !models.lulu) { if (E.at) drop(); return; }
@@ -78,10 +79,10 @@ hook("hud", dt => {
             for (const n of findNodes(o, "Driver")) n.visible = false;
             for (const n of findNodes(o, "Hair_")) n.visible = false;
             KITS.tushla(o, anchorsOf(o), sk);
-            const p = padWorld(sp, k);
-            o.position.set(p.x, 0.1, p.z); o.rotation.y = sp.rot + Math.PI;     // (nose to the glass: the tidy row)
-            ctx.scene.add(o);
-            E.cars.push({ id, obj: o });
+            const p = padWorld(sp, k), show = showCarOf(o), obj = show.obj;
+            obj.position.set(p.x, 0.1, p.z); obj.rotation.y = sp.rot + Math.PI;     // (nose to the glass: the tidy row)
+            ctx.scene.add(obj);
+            E.cars.push({ id, obj, show });
         });
     }
     // the founder posts too much (only while she's here, on foot)

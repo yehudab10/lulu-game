@@ -346,6 +346,8 @@ export const cam = {
     get carSwing() { return CAR.swing; },
     /** The last frame the camera cut on its own (a glide that would have gone through a wall) — tests. */
     get cutFrame() { return CUT.f; },
+    /** Who held the lens this frame + how the chase cam stood (qawatch: what a flat picture was made of). */
+    get rig() { return { who: st.who, yaw: st.yaw, lookYaw: st.lookYaw, back: !!input.lookBack, clip: CAR.clipD, tv: CAR.tvT, over: CAR.over, swing: CAR.swing, rise: CAR.rise, glide: !!bl.on, at: { x: st.pos.x, y: st.pos.y, z: st.pos.z } }; },
     state: st,
 };
 ctx.cam = cam;
@@ -615,7 +617,9 @@ function updateCamera(dt) {
         st.lookPitch -= st.lookPitch * Math.min(1, dt * back);
     }
 
+    st.who = "state";
     if (def && def.camera && def.camera(dt) === true) return;
+    st.who = "chase";
 
     const shake = save3d.settings.calm ? 0 : (G.shake || 0);
     G.shake = Math.max(0, (G.shake || 0) - dt * 1.8);

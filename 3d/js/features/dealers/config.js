@@ -226,13 +226,13 @@ function preview(cfg) {
     const E = CF.E && CF.E();
     if (!E) return;
     for (const c of E.cars) {
-        if (cfg && c.id === CF.id) { resetPaint(c); applyCfg(c.obj, cfg); c.previewed = true; }
-        else if (c.previewed) { resetPaint(c); applyCfg(c.obj, cfgOf(c.id)); c.previewed = false; }
+        if (cfg && c.id === CF.id) { c.show.dress(o => { resetPaint(c.id, o); applyCfg(o, cfg); }); c.previewed = true; }
+        else if (c.previewed) { c.show.dress(o => { resetPaint(c.id, o); applyCfg(o, cfgOf(c.id)); }); c.previewed = false; }
     }
 }
-function resetPaint(c) {
-    const sk = SKINS[c.id];
-    c.obj.traverse(o => { if (o.isMesh && o.material && o.material.userData.cfgOwn && /^Body(Light|Dark)?$/.test(o.material.name)) o.material.color.set(o.material.name === "Body" ? sk.body : o.material.name === "BodyLight" ? sk.light : sk.dark); });
+function resetPaint(id, model) {
+    const sk = SKINS[id];
+    model.traverse(o => { if (o.isMesh && o.material && o.material.userData.cfgOwn && /^Body(Light|Dark)?$/.test(o.material.name)) o.material.color.set(o.material.name === "Body" ? sk.body : o.material.name === "BodyLight" ? sk.light : sk.dark); });
 }
 function homeCharger() {
     const FU = ctx.fuel;
