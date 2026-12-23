@@ -35,7 +35,7 @@ import * as VIEW from "./view.js";
 import { PLACES } from "./data.js";
 
 /** How far out of its door she stands when she comes out: the King Dovid's front + portico stand 6 m into the street (she came out INSIDE the stone). */
-const OUT = P => (P.kind !== "hotel" ? 1.4 : P.style === "grand" ? 7.6 : 1.8);
+const OUT = P => (P.kind !== "hotel" ? 1.4 : P.style === "grand" ? 6.6 : 1.8);
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 export const OPEN = { on: Q.get("ilhotel") !== "0" };
 const W = { group: null, town: null, places: [], wins: [], tris: 0, near: null, waking: null, wakes: 0, last: "" };
@@ -98,7 +98,7 @@ function nearDoor() {
     const p = ctx.foot && ctx.foot.pos;
     if (!p) return null;
     const O = ST.outCool();
-    let best = null, bd = 7;
+    let best = null, bd = 8.5;
     for (const P of W.places) {
         if (!P.world || P.data.owner) continue;
         const dd = Math.hypot(p.x - P.world.x, p.z - P.world.z);
@@ -108,7 +108,8 @@ function nearDoor() {
     W.near = best;
     return best;
 }
-function doorPos() { const P = nearDoor(); return P ? P.world : null; }
+const _dp = { x: 0, z: 0 };
+function doorPos() { const P = nearDoor(); if (!P) return null; if (P.style !== "grand" || !P.out) return P.world; _dp.x = P.world.x + Math.sin(P.out.h) * 3.8; _dp.z = P.world.z + Math.cos(P.out.h) * 3.8; return _dp; }       // (the King Dovid's doors: under the portico, on the middle's front)
 const LABEL = { hotel: P => `GO INTO ${P.name.toUpperCase()}`, hostel: () => "GO INTO THE HOSTEL", couch: P => `KNOCK AT ${P.name.toUpperCase()}` };
 /** In through P's door (the ✋, or walking straight in). */
 export function enter(P, opts = {}) {
