@@ -10,6 +10,7 @@
 // in ?test mode, so wait in FRAMES (t.frames(n)) or on a condition (t.until), never in milliseconds —
 // under the fast test clock (below) a real-time sleep is worth a different number of frames.
 //
+//   SMOKE3D_QUERY="&newlulu=1"   added to every page's address (a file run with a switch on)
 //   SMOKE3D_FAST=0          every file on the old clock (default: the fast test clock, except `fast: false` files)
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
 //   SMOKE3D_TIMES=<file>    each file's seconds + pass, as JSON (CI → scripts/durations.js)
@@ -232,7 +233,7 @@ async function runFile(browser, base, file) {
       // run with them on — a test that checks the paused behaviour (nocalls, calls) says &randomCalls=0 itself.
       if (!/[?&]randomCalls=/.test(query)) query += "&randomCalls=1";
       const b0 = Date.now();
-      await page.goto(`${base}/3d/?test${query}`);
+      await page.goto(`${base}/3d/?test${query}${process.env.SMOKE3D_QUERY || ""}`);
       const ok = await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots to the title screen", 120000);
       bootS += (Date.now() - b0) / 1000;
       return ok;

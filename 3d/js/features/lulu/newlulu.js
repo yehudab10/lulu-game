@@ -7,11 +7,14 @@ import { Doll, loadShapes, has, addShape, DIR } from "./doll.js";
 import { lookOf, HAIRS } from "./wardrobe.js";
 import { lookPerson } from "./person.js";
 import { clothOf } from "./cloth.js";
+import { squeeze } from "../artblock/squeeze.js";
 let map = null;
-const picture = () => { if (!map) { map = new THREE.TextureLoader().load(DIR + "lulu.webp"); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; } return map; };
+/** her picture: packed on the device (features/artblock/squeeze.js: 1.3 MB on the card instead of 5.3), half size on LOW; the few frames it takes she waits for (ready()) */
+let coming = null;
+const picture = () => map, getPicture = () => coming || (coming = squeeze(DIR + "lulu.webp", ctx.renderer, { aniso: 4, half: !!(ctx.gfx && ctx.gfx.tier === "low") }).then(t => { map = t; }));
 /** what she needs before she can be shown at all: herself in her own clothes */
-export const preload = () => { picture(); return loadShapes(lookOf({}).parts.map(p => p[0])); };
-export const ready = () => lookOf({}).parts.every(p => has(p[0]));
+export const preload = () => Promise.all([loadShapes(lookOf({}).parts.map(p => p[0])), new Promise(r => { const f = () => (ctx.renderer ? r(getPicture()) : setTimeout(f, 30)); f(); })]);
+export const ready = () => !!map && lookOf({}).parts.every(p => has(p[0]));
 /** key "luluPerson_bouncy" → "bouncy" */
 export const hairOf = key => { const h = String(key).split("_")[1] || "sheitel"; return HAIRS[h] ? h : "sheitel"; };
 const NOPE = new THREE.Color(), AT = { Skin: 1, Hair: 2, Top: 3, Bottom: 4, Tights: 5, Shoes: 6 };
@@ -19,7 +22,7 @@ export function newLulu(template, clips, key, opts, dresser) {
     const { scale = 1, outfit } = opts, colors = opts.colors ? { ...opts.colors } : {}, soft = !!(ctx.gfx && ctx.gfx.tier === "low"), p = lookPerson(template, clips, { scale, outfit: false, doll: true }), obj = p.obj, mesh = obj.getObjectByProperty("isSkinnedMesh", true), d = new Doll(mesh, picture(), soft), hair = hairOf(key);
     mesh.receiveShadow = !soft; mesh.castShadow = true; mesh.frustumCulled = false; p.shadow = mesh; p.isNew = true; p.doll = obj.userData.doll = d; p.cloth = clothOf(obj); p.hair = hair;
     if (colors.Eye && colors.Eye === colors.Skin) d.blank = true;          // (a shop window's dummy has no face)
-    obj.userData.dress = (o, extra) => { const l = lookOf(o, { hair, colors }); if (extra) uniform(l, extra, o); obj.userData.hem = l.hem; d.wear(l).catch(e => console.error("[lulu] dress", e)); };
+    obj.userData.dress = (o, extra) => { const l = lookOf(o, { hair, colors }); if (extra) uniform(l, extra, o); obj.userData.hem = l.hem; if (!d.look && l.parts.some(q => !has(q[0]))) d.wear({ ...lookOf({}, { colors }), pal: l.pal }); d.wear(l)          /* (never nobody: her own clothes until the files are here) */.catch(e => console.error("[lulu] dress", e)); };
     if (dresser && outfit !== false && !colors.Top) dresser(obj, outfit); else obj.userData.dress({});
     // (a feature that looks for her hair's material to change its colour — the salon, a friend's look — gets the colour itself)
     d.paint = name => { const c = d.U.luPal.value[AT[name]] || NOPE; return { name, color: { set(v) { if (v == null) delete colors[name]; else colors[name] = "#" + c.set(v).getHexString(); const l = d.look; if (l && AT[name]) { const q = lookOf({}, { hair, colors }).pal[AT[name] - 1]; if (name === "Hair" || name === "Skin") l.pal[AT[name] - 1] = q; c.set(name === "Hair" || name === "Skin" ? q : colors[name] || l.pal[AT[name] - 1]); } return this; }, getHexString: () => c.getHexString() } }; };
@@ -28,9 +31,8 @@ export function newLulu(template, clips, key, opts, dresser) {
 /** → her model for a picture: close-up shapes, standing easily, the skirt hung */
 export async function still(template, clips, key, colors) {
     const p = newLulu(template, clips, key, { colors }, colors && colors.Top ? null : ctx.clothes ? ctx.clothes.dress : null), d = p.doll; await loadShapes((d.look || lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: p.hair, colors })).parts.map(q => q[0]).filter(q => !q.startsWith("job:")), 0);
-    await new Promise(r => setTimeout(r, 0)); d.lod(0); d.face(0, 8); p.obj.updateMatrixWorld(true); p.cloth(0.03); await pictureReady(); return p.obj;
+    await new Promise(r => setTimeout(r, 0)); d.lod(0); d.face(0, 8); p.obj.updateMatrixWorld(true); p.cloth(0.03); return p.obj;
 }
-const pictureReady = () => new Promise(r => { const f = n => (picture().image && picture().image.width) || n > 200 ? r() : setTimeout(f, 20, n + 1); f(0); });
 // ── every frame, before she is drawn ──
 const _p = new THREE.Vector3(), SAY = [1, 0, 5, 3, 1, 5, 0, 3, 1, 4, 5, 2];
 /** how big she is in the picture → which of the three levels (a level is left only when she's a tenth past its line, so it never flickers) */
@@ -61,7 +63,7 @@ function uniform(look, parts, o) {
             const b = V.length, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, sg = k === "armL" ? 1 : -1;
             for (let i = 0; i < P.count; i++) {
                 v.fromBufferAttribute(P, i); let w;
-                if (k === "body") { if (v.y > 1.44) { cap = cap || v.y > 1.7; v.set(v.x * 1.06, 1.594 + (v.y - 1.562) * 1.10, v.z * 1.09 + 0.006); w = [[HEAD, 1]]; } else { const th = Math.atan2(v.x, v.z), r = Math.hypot(v.x, v.z), q = r > 0.05 ? Math.max(0.02, r - at(TODAY, v.y, th) + at(NEWER, v.y, th) + (v.y < 1.36 ? out : 0)) / r : 1; w = bodyW(v.y, v.x, v.z); v.x *= q; v.z *= q; } }
+                if (k === "body") { if (v.y > 1.44) { cap = cap || v.y > 1.7; { const face = v.z > 0.1 && v.y < 1.66, brow = v.z > 0.1 && !face && v.y < 1.74; v.set(v.x * 1.06, 1.594 + (v.y - 1.562) * 1.10 - (face ? 0.022 : 0), v.z * 1.09 + (brow ? 0.045 : 0.006)); }          /* (her eyes sit a little lower, her fringe comes further out) */ w = [[HEAD, 1]]; } else { const th = Math.atan2(v.x, v.z), r = Math.hypot(v.x, v.z), q = r > 0.05 ? Math.max(0.02, r - at(TODAY, v.y, th) + at(NEWER, v.y, th) + (v.y < 1.36 ? out : 0)) / r : 1; w = bodyW(v.y, v.x, v.z); v.x *= q; v.z *= q; } }
                 else { w = [[(v.y > -0.21 ? 5 : 6) + (k === "armL" ? 0 : 2), 1]]; v.x += sg * 0.221; v.y += 1.30; }
                 V.push({ p: v.toArray(), n: [N.getX(i), N.getY(i), N.getZ(i)], c: C ? [C.getX(i), C.getY(i), C.getZ(i)] : [1, 1, 1], w });
             }
