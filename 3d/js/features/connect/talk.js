@@ -26,7 +26,9 @@ import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
 import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
 import { init as initList } from "./list.js";
 import { pickStanding } from "./standing.js";
-import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin, stageOf } from "./favors.js";
+import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin, stageOf, bindGame } from "./favors.js";
+
+bindGame(ctx);
 
 /** Tune here. */
 export const TUNE = {

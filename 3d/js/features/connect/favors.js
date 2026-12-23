@@ -8,7 +8,9 @@
 //   when(c) · ask: what they say · name, hint: the Map's two lines · said: what they say when she's back · did: "Lulu {did}" (the block
 //   hears it; one thing at a time from one person) · saidBy (said, by what she did there: the event's id) · give: { boost } or { offer } (index.js › the effects). Never coins. }
 // At most TUNE.open wait at once, each is asked once in a life, nobody nags. PURE (rows + picking): talkrules runs it in Node.
-import { ctx } from "../../core/ctx.js";
+// (pure: no imports, talkrules reads it in node. talk.js hands over the game for stage())
+let ctx = {};
+export const bindGame = c => { ctx = c; };
 export const TUNE = { open: 2, gap: 240, roll: 0.7 };      // waiting at once · s between two asks · how often a person who has one asks
 
 const HALVA = {

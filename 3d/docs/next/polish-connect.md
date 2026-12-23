@@ -131,13 +131,13 @@ Shira: "you bought NOTHING?" over full bags · the shuk's light stood "715 m, le
 in rooms and in the plane · every long ✋ takes a second line upright (`style3d.css`). Test `halva` (a flight's own steps are `abroad`'s).
 **The bed in a house of her own, by eye:** five beds + the first night's mattress, both ways up. She and her blanket floated 40 cm over the mattress: the height is measured now (`perks/home.js › bedTop`).
 The canopy's post stood before her face, a wide screen was too far away, her line about the empty house came up over her asleep. Test `ownbed`.
-**Tests:** TESTS_HERE
+**Tests:** close set on d80ec93ec, 111 files: 110 green; `talkrules` red (favors.js had grown an import: fixed, green). After that three small coach fixes (day, LOW) + a merge of main: `coachride`, `coach`, `halva`, `ownbed`, `stoplook`, `talkrules`, `favors`, `talk`, `perks`, `whatsnew`, `core`, `pack` again on the final head.
 
 ## HAND-OVER (for the next session)
 **Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
 
 **Left, best first**
-1. A coach ride by day, with a friend, and on LOW (two passengers): the scenes fall back to the snack lady there; not looked at. The other favors with a trip in them (`nephew`, `sign`, `card`) have no `here` line.
+1. A coach ride with a friend: not looked at. The other favors with a trip in them (`nephew`, `sign`, `card`) have no `here` line.
 2. Leaving Pizza Shmizza the line stands between her and the lens. Lulu sleeps with her eyes open (the model has no lids). East Midwood Lanes' window shows groceries (newlook).
 3. `playershops` orders have no distance on their line, so no arrow. Labels in CAPS on the street that name the thing.
 4. A page to play in: `scripts/tests3d/zz_repl.js` (kept out of git by `.git/info/exclude`): code over HTTP; A* over `ctx.unstuck.normal`; a driver over `plan.js › pathNodes` that brakes and
