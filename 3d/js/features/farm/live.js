@@ -186,6 +186,32 @@ function syncEggs() {
     L.eggs.children.forEach((m, i) => { m.visible = i < n; });
 }
 
+/** 🥚 Yankel's own hens lay too: somebody in town asked her for a few (connect › favors "eggs"), so there are three in the coop's nest
+ *  boxes, and she reaches in. They go to him, never into her basket: nothing to sell. (Her own hens take real days to grow up.) */
+const BOXES = { x: 22.5, y: 1.08, z: -7.8, stand: { x: 22.5, z: -6.5 } };
+const errand = () => { try { return ctx.talk.carrying().some(x => x.f.id === "eggs" && !x.did); } catch (e) { return false; } };
+function syncErrand() {
+    const n = errand() && !rest() ? 3 : 0;
+    if (!n && !L.asked) return;
+    if (!L.asked && L.spot) {
+        L.asked = new THREE.Group(); L.asked.name = "FarmErrandEggs";
+        const geo = new THREE.SphereGeometry(0.075, 8, 6).scale(1, 1.3, 1), mat = new THREE.MeshStandardMaterial({ color: "#f3e9d2", roughness: 0.6 });
+        for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, mat); m.position.set(BOXES.x + (i - 1) * 0.93, BOXES.y, BOXES.z + 0.12); m.rotation.z = 0.5 + i; L.asked.add(m); }
+        L.spot.obj.add(L.asked);
+    }
+    if (L.asked) L.asked.visible = n > 0 && !L.picking;
+}
+function pickErrand() {
+    if (L.busy || !L.spot) return;
+    const P = ctx.foot.pos, w = W(BOXES.x, BOXES.z), h = toLocal(L.spot, P.x, P.z);
+    L.busy = "eggs"; let up = false;
+    const done = o => { L.busy = false; L.picking = false; if (!o) return; emit("farm:eggs", { n: 3, for: "errand" }); syncErrand(); herSay(pick(LULU.underHer), 3); };
+    const ok = useAt({ x: P.x, z: P.z, px: w.x, pz: w.z }, { g: "rub", at: 0.2, dur: 1.5,
+        beat() { if (up) return; up = true; L.picking = true; syncErrand(); for (let i = 0; i < 3; i++) { L.fx.egg(BOXES.x + (i - 1) * 0.93, BOXES.y, BOXES.z + 0.12, h.x, 1.0, h.z, 0.1 + i * 0.25); A.sfxPop(0.5); } },
+        end: done });
+    if (!ok) done(true);
+}
+
 // ── building / dropping the live farm ────────────────────────────────────────────────────────────────────────────
 function build(sp) {
     drop();
@@ -203,6 +229,7 @@ function drop() {
     if (L.fx) L.fx.dispose();
     if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
     if (L.eggs) { L.eggs.removeFromParent(); L.eggs = null; }
+    if (L.asked) { L.asked.removeFromParent(); L.asked = null; } L.picking = false;
     if (L.plate2) { L.plate2.removeFromParent(); L.plate2.geometry.dispose(); L.plate2 = null; }
     if (L.plate) { L.plate.removeFromParent(); L.plate.material.map.dispose(); L.plate.material.dispose(); L.plate.geometry.dispose(); L.plate = null; }
     L.spot = null; L.herd = null; L.pen = null; L.fx = null; L.feeders = []; L.guests.clear(); L.feedT = 0; L.brushT = 0; L.penDue = false; L.peerN = 0;
@@ -440,6 +467,7 @@ const SPOTS = [
     { r: 1.9, short: "BRUSH", pos() { return here() && L.brushT <= 0 ? W(BRUSH.x - 1.1, BRUSH.z) : null; }, label: () => "🪮 TAKE THE BRUSH", act: takeBrush },
     { r: 2.0, short: "EGGS", pos() { return here() && R.hens(S, today()).length ? W(NEST.stand.x, NEST.stand.z) : null; },
         label() { const n = R.waiting(S, today(), rest); return n ? `🥚 COLLECT ${n} EGG${n > 1 ? "S" : ""}` : "🥚 THE NESTS"; }, act: collectEggs },
+    { r: 1.9, short: "EGGS", pos() { if (!here()) return null; syncErrand(); return L.asked && L.asked.visible ? W(BOXES.stand.x, BOXES.stand.z) : null; }, label: () => "🥚 REACH UNDER THE HEN", act: pickErrand },
     { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 TALK TO FARMER YANKEL", act: () => { talk(); } },
 ];
 on("boot", () => { if (farmSwitch() && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });

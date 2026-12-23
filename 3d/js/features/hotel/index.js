@@ -289,7 +289,8 @@ on("boot", () => {
     // 📒 the spotter's card's badge (a full card: every parody tail seen from a hotel window)
     if (ctx.meta && ctx.meta.addBadge) ctx.meta.addBadge({ id: "hotelSpotter", icon: "✈️", name: "Plane Spotter", desc: "Spot every tail from the TKA Hotel's windows", prog: s => [Math.min(8, (s.stats && s.stats.hotelTails) || 0), 8] });
     // 📍 on the 📱 Map with JFK's places
-    if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "rooms · day rooms · the tubes · plane-spotting", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
+    if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "rooms · day rooms · the tubes · plane-spotting", group: "jfk", arrive: "jfk", at: () => doorPos() });
+    if (ctx.pins && ctx.pins.add) ctx.pins.add({ id: "jfk:kugelstellation", lap: "jfk", cat: "town", icon: "✈️", name: "The Kugelstellation", sub: "a plane that stays put · Lou's bar", group: "jfk", arrive: "jfk", at: () => H_.stairs || null }); } catch (e) { console.warn("[hotel] pin", e); }
 });
 
 // 🌅 her day can start here after a night in her room (wake.js)

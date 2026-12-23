@@ -26,6 +26,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
+import { input } from "../../input.js";
 import { ROWS, PEOPLE, TUNE, PLACE } from "./data.js";
 
 export const S = store("connect", { v: 1, used: {}, offer: null, refuse: {}, known: {}, loss: { d: "", n: 0 } });
@@ -217,6 +218,20 @@ function seen(rt, who) {
     try { who.p.obj.getWorldPosition(FACE); FACE.y += 1.45; cam.updateMatrixWorld(); FACE.project(cam); } catch (e) { return true; }
     return FACE.z < 1 && Math.abs(FACE.x) < 0.98 && FACE.y < 0.98 && FACE.y > -1;
 }
+/** They're beside her and behind the lens (Sheldon at the shoe counter): while she stands still and leaves the lens alone, it comes
+ *  round to them, the way a head turns when somebody clears their throat. */
+function glance(rt, who) {
+    if (rt.glancing || !(rt.orbitOn && rt.orbitOn()) || !ctx.cam || !ctx.cam.free) return;
+    rt.glancing = true;
+    const o = who.p.obj.position, l = rt.lulu.obj.position, to = Math.atan2(o.x - l.x, o.z - l.z), t0 = rt.t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const step = () => {
+        const d = wrap(to - ctx.cam.free.yaw), idle = !rt.active && !ctx.dialogOpen && Math.hypot(rt.vel.x, rt.vel.z) < 0.3 && !input.lookX && !input.lookY;
+        if (rt.disposed || current() !== rt || !idle || Math.abs(d) < 0.5 || rt.t - t0 > 2.5) { rt.glancing = false; return; }
+        ctx.cam.free.yaw += d * 0.09;
+        rt.wait(1 / 30).then(step);
+    };
+    step();
+}
 /** Once she's close enough to SEE them say it (the far end of a shop is off an upright phone's screen, and a speck on one
  *  held sideways): fn() when she is within `r` m of `who` with nothing else going on and their face in the picture
  *  (or after TUNE.saySeen s beside them all the same); never, if she leaves first. */
@@ -225,6 +240,7 @@ export function whenNear(rt, who, fn, r = TUNE.sayNear, unseen = 0) {
     const ok = () => (!l || Math.hypot(l.x - o.x, l.z - o.z) <= r && !rt.active && !ctx.dialogOpen) && !(rt.lineUp && rt.lineUp.at === who.p.obj && rt.t < rt.lineUp.till - 0.4);      // (…and they finish the sentence they are on)
     const near = ok(), see = near && (unseen >= TUNE.saySeen || seen(rt, who));
     if (see) { fn(); return; }
+    if (near) glance(rt, who);
     rt.wait(0.3).then(() => { if (!rt.disposed && current() === rt) whenNear(rt, who, fn, r, near ? unseen + 0.3 : 0); });
 }
 export function arrive(rt) {

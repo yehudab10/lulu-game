@@ -40,6 +40,7 @@ const SHOTS = process.argv.includes("--shots");
 // hundred of them answer it with a PICTURE TOUR for whoever is building the thing (both phone shapes, the slow clock: 22 files took 9,800 s
 // instead of 2,000 and careersmayor went red on a picture). No check lives in a tour; the night run plays what everybody plays at home.
 if (process.env.SMOKE3D_TOURS === "0") process.argv = process.argv.filter(a => a !== "--shots");
+const NAN = require("./lib/nantrap.js");
 const PROF = !!process.env.SMOKE3D_PROF;
 // THE FAST TEST CLOCK (3d/js/core/testclock.js): the picture is drawn every 6th frame on a small canvas, the game runs
 // a step every browser frame while a test waits (and the old pace between its commands), t.frames / t.until hold
@@ -75,6 +76,7 @@ const results = [];
 /** Every page a test file opens (its own + any friend's page via browser.newPage) gets the fast clock when it's on,
  *  and its screenshots draw one full-size frame first. */
 function fastPage(page, on) {
+  if (NAN.on) NAN.track(page);      // (SMOKE3D_NANTRAP=1: who writes a number that isn't one)
   if (!on) return page;
   const real = on === "real";
   if (real) page.addInitScript(cfg => { window.__luluFast = cfg; }, { ...FAST_CFG, real: true });
@@ -246,6 +248,7 @@ async function runFile(browser, base, file) {
   } catch (e) {
     t.check("test threw", false, String(e && e.message || e).slice(0, 300));
   }
+  if (NAN.on) await NAN.report();
   t.check("no page errors", errors.length === 0, errors.slice(0, 3).map(s => s.slice(0, 400)).join(" | "));
   console.log(`  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   if (PROF) {

@@ -119,7 +119,7 @@ hook("hud", dt => {
 });
 let going = false;
 /** Put her on foot at the west end of Yaffo St (loads the town first). → a promise of true once she's there. */
-export async function goDebug(at = { along: -232, d: 9 }) {
+export async function goDebug(at = { along: -232, d: 10.3 }) {
     if (going || !ctx.town) return false;
     going = true;
     try {

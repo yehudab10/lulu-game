@@ -241,7 +241,7 @@ const doorSpot = {
         if (!nearHome) return null;
         const n = plural(nearHome.name).toUpperCase();
         if (nearHome.label) return typeof nearHome.label === "function" ? nearHome.label(nearHome) : nearHome.label;
-        return deliveryFor(nearHome) ? `${JOBS[deliveryFor(nearHome).type].emoji} THE ${n} — DELIVER` : invited(nearHome) ? `🙋 THE ${n} — WAVING YOU IN` : `🏠 THE ${n}`;
+        return deliveryFor(nearHome) ? `${JOBS[deliveryFor(nearHome).type].emoji} THE ${n} — DELIVER` : invited(nearHome) ? `🙋 THE ${n} — WAVING YOU IN` : `🏠 KNOCK AT THE ${n}${/S$/.test(n) ? "'" : "'S"}`;
     },
     act() { if (nearHome) doorMenu(nearHome); },
 };
