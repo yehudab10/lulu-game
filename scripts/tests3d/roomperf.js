@@ -89,8 +89,9 @@ module.exports = {
     t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow, programs ≤ 2)`, grew.length <= 1 && grewP.length <= 2);
 
     // (core/kept.js holdShaders, ci/polish-engine: on main before it ~48 shaders were made again in EVERY round — the same ones, 0.15–0.6 s at each door)
-    const again = [3, 4, 5].map(r => memAt[r].links - memAt[r - 1].links);
-    t.check(`a room she has been in opens without making its shaders again (rounds 3–5: ${again.join(", ")} new)`, again.reduce((a, b) => a + b, 0) <= 6, JSON.stringify(memAt));
+    // (made − newly kept: something seen for the first time — a passer-by, a plant fading for the lens — may bring a shader of its own; the same one twice, never)
+    const again = [2, 3, 4, 5].map(r => (memAt[r].links - memAt[r - 1].links) - (memAt[r].progs - memAt[r - 1].progs));
+    t.check(`a room she has been in opens without making a shader it had (rounds 2–5: ${again.join(", ")} made again)`, again.every(n => n <= 0), JSON.stringify(memAt));
 
     const fb = await g(`ctx.lulu && ctx.lulu.npc ? ctx.lulu.npc.fallback : 0`);
     t.check(`no room's people fell back to the per-part figures after 20 visits (${fb})`, fb === 0);
