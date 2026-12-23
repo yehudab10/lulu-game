@@ -12,6 +12,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
+import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
 import "./car.js";                 // (her improved car: ctx.carBuild)
@@ -80,8 +81,10 @@ if (!OFF) {
         sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
     });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
+    let driverT = 0;
     const handOffAll = () => {
         npcHandOff();
+        if (NEW.on && newReady() && models.luluBase) { const t = performance.now(), d = Math.min(0.1, (t - (driverT || t)) / 1000); driverT = t; try { driverTick(d); } catch (e) { console.error("[lulu] driver", e); } }
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
             try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
