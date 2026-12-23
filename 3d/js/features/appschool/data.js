@@ -12,7 +12,7 @@ export const SAVE = { met: 0, loan: 0, done: {}, apps: {}, at: null };
  *  Words · how it opens / closes · `skin` the class of the box they are drawn in · `low` a box shorter than this (px) gets the flat bar. */
 export const PLACE = {
     have: "on your phone", full: "Your phone is full of apps. Delete one first.",
-    back: "It goes on on your phone, wherever you are. In Apps, under my name. I'll be there. I'm always there.",
+    back: "It goes on, on your phone, wherever you are. In Apps, under my name. I'll be there. I'm always there.",
     open: (ctx, arg) => !!(ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone("apps", arg)), close: ctx => !!(ctx.phone && ctx.phone.closePhone()),
     skin: ".lphone", low: 340,
 };

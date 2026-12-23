@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "b4ea94f2d27d9363",
+ "key": "a9f29248fc83084d",
  "builds": [
   {
-   "at": 1798048586623,
+   "at": 1798049573433,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.48232dda55.js",
@@ -79,7 +79,7 @@
     "apps-index.194902bee1.js",
     "purpose-tourjob.e93e0e573c.js",
     "campus-build.bb7b650bdc.js",
-    "pets-world.c5e29cead7.js",
+    "pets-world.a7bbe436c8.js",
     "animals-parrot.2ed234e74b.js",
     "careers-kollege-klass.d43ea0e5d7.js",
     "corporate-rules.a6afb40311.js",
@@ -107,11 +107,11 @@
     "bugreport-index.150829cb06.js",
     "connect-tales.9598e39665.js",
     "app.6665a5a26a.js",
+    "net.b9c6a3e364.js",
     "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
     "main.14f3caa2db.js",
-    "rooms.908cefc89d.js",
-    "net.b9c6a3e364.js"
+    "rooms.908cefc89d.js"
    ]
   },
   {
