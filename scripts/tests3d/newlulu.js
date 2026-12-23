@@ -1,13 +1,17 @@
 // 👗 THE NEW LULU (?newlulu=1, OFF for players): one mesh whatever she wears, the closet's changes, a uniform, a friend, the face, the levels, sitting.
 module.exports = {
   name: "newlulu",
-  query: "&enable=world,foot,town,lulu,clothes,careers&newlulu=1",
+  query: "&enable=world,foot,town,lulu,clothes,careers,banter,play&newlulu=1",
   save2d: { totalCoins: 500, cruiseUnlocked: true },
   save3d: { f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game;
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "starts", 60000)) return;
+    // at the wheel: the same Lulu, in what she has on, her neck where the car wants it, the little baked one not drawn
+    await t.until(`__lulu3d.ctx.car.driver.getObjectByName("LuluDriver")`, "she's at the wheel", 20000); await t.frames(30);
+    const w = await g(`(() => { const c = ctx.car, d = c.driver.getObjectByName("LuluDriver"); if (!d) return {}; let old = 0; c.driver.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible) old++; }); const n = d.getObjectByName("Neck"), v = n.position.clone(), m = n.position.clone(); n.getWorldPosition(v); c.model.getWorldPosition(m); return { doll: !!d.userData.doll, neck: +(v.y - m.y).toFixed(2), old }; })()`);
+    t.check("she drives: the new one, at the right height, alone in the seat", w.doll && w.neck > 1.28 && w.neck < 1.48 && w.old === 0, JSON.stringify(w));
     await g(`(ctx.car.vx = ctx.car.vz = 0, ctx.car.vF = 0, ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.foot.start("droveOff"), true)`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 30000)) return;
     await t.frames(20);

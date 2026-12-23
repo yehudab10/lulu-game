@@ -82,7 +82,7 @@ The card's memory with block AND people, MEDIUM, on the block (`memory.js`): tex
 **The way to 2 draws, tried and measured: it is 1 draw + 1 in the shadow map, dressed.** No bpy model, no named materials, no socket meshes: her head, hair and every garment are SHAPES (`3d/blender/lulu/pieces.py`, one function each, on her own skeleton, weighted to bend with her), put together on the device into one skinned mesh (`3d/js/features/lulu/doll.js`), leaving out what a layer hides. One picture (`lulupaint.py`: each cloth drawn as a height and lit once), one shader: colours are a palette in the material, gloss (silk, leather), fuzz (velour, wool) and gold are per corner, the eyes and the mouth are laid over the skin (no cut-outs, no second draw). Which piece is which shape, and what a coat hides: `wardrobe.js`.
 - Files: `3d/trial/lulu/`: `base.glb` (skeleton + her clips; today's rig is no longer needed beside it), `lulu.webp`, `<shape>.bin` (middle + far), `<shape>.near.bin` (close up only: closet, mirror, talking).
 - Build: `python3 3d/blender/lulu/lulupaint.py`, `python3 3d/blender/lulu/pieces.py [--only cable,robe]` (`pip install bpy`: only its ray caster). 10 s for everything.
-- Look: `scripts/lulu/stage.js '<json>' out.png` (any outfit, pose, side, level, today's or new), `sheet.js` (the owner's sheet), `numbers.js`; outfits in `outfits.js`.
+- Look: `scripts/lulu/poses.js`, `game.js`, `scripts/lulu/stage.js '<json>' out.png` (any outfit, pose, side, level, today's or new), `sheet.js` (the owner's sheet), `numbers.js`; outfits in `outfits.js`.
 **The sheet:** `3d/docs/qa/lulu-sheet.jpg` (eight outfits, today | new, front, side, back, at 2 x), sent to the coordinator 2026-12-23. Waiting for the owner's answer.
 **The numbers** (bare stage, 844 × 390, software drawing: only the ratio means anything, pairs scatter by ± 10 %; she at the middle level, 4.4 m from the camera, friends at middle / far; 9 pairs):
 | outfit | draws, her + her shadow | triangles, her + her shadow | frame, one Lulu (ms) | with six friends: draws | triangles | frame (ms) | download KB |
@@ -105,13 +105,26 @@ After the coordinator's notes (2026-12-23): the shapes' files are deflated (`unp
 
 **Traps:** what lies ON a coat must bend where the coat bends (`ys_of`), or the coat comes through it when she sits · poles of a flipped sheet · positions are 16 bit over ± 2.5 m (the Avigail bun is 2.05 m up) · a shape's file is fetched the first time it's worn: until then she keeps what she has on, and a brand-new Lulu starts in her own clothes.
 
+**Second session (2026-12-23, later): every pose, her car, the salon, friends, the numbers in the game.**
+- **Every pose looked at AND counted:** `scripts/lulu/poses.js <dir> all own,camel,puffer [xray]`: 40 poses (the game's own: falling, flung, face down, swimming, dancing, cuffs, seats of three heights, the coaster, stairs both ways, punches, hugs, bows) from 4 or 12 sides, from below too. `xray` paints a thigh or knee that shows magenta and the inside of anything green, and counts them. Result: nobody can look up her skirt from anywhere; what is left of "leg" is her knee just under the hem in a run seen from below, in tights. Found and fixed: a coat's lining and the skirt's cut edge came through the coat (`pieces.py › inside`: a lining bends with the rows of its own cloth; `doll.js › madeUp`: a skirt under a coat begins inside it, above the lining) · a hole at her waist when she bends (a waistband goes with the hips, the blouse reaches a hand down into the skirt) · the skirt flipped up behind in a run (`cloth.js › modest`: no heel higher than the cloth can go). "inside" counts > 150 in a coat are the lining's hidden side and the silk bow's two-sided tails: nothing the game draws.
+- **She drives** (`lulu/driver.js`): the Lulu who walks sits in the car's own `Driver` node in what she has on; her back, head and hands are read off `banter/rig.js`' springs every frame, so bops, waves, looks, honks and the photo poses (`play/poses.js › carHands`) all work. The little baked one is only not drawn.
+- **The start waits for her** (`models.js › bootWait`): a scene that began at once (the salon) was played by today's Lulu to its end.
+- **Seen in the running game** (`scripts/lulu/game.js <case> <dir> [tier] [today]`, `WEAR=<outfit>`): driving (coat, shades, photo poses), the salon + its mirror, the closet, Ima's table, the clothes shop, the lanes, the ruckus gym, six friends on Avenue J (three hairdos, hair colours, an old copy that sends only a colour, the jumpsuit).
+- **Numbers in the running game**, Avenue J, noon, 640 × 420, software drawing, 5 alternated pairs in one page, ONE run each, with other work on the machine (NONE = nobody):
+| level | who | draws today → new (none) | triangles today → new (none) | time new / today |
+|---|---|---|---|---|
+| MEDIUM | her alone | 119.7 → 112.3 (108) | 170.9k → 167.1k (149.7k) | × 1.02 |
+| MEDIUM | with six friends | 198 → 123.4 | 271.9k → 208.7k | × 1.00 |
+| LOW | her alone | 85 → 73.8 (72.8) | 78.9k → 75.2k (71k) | × 1.02 |
+| LOW | with six friends | 153 → 79.6 | 130.2k → 89.8k | × 0.94 |
+Memory on the card, seven Lulus: shapes 1,441 KB → 660 (MEDIUM), 501 (LOW); her picture, packed, + 1.33 MB (MEDIUM), + 0.33 (LOW). So MEDIUM + 0.55 MB, LOW − 0.6 MB. Not faster HERE: this machine pays for pixels, a phone pays for draws; not measured on a phone.
+
 **Left, in this order:**
-1. The owner's answer on the sheet (through the coordinator); then what he wants changed, the uniforms remade, `limited.js` pieces checked one by one.
-2. Not looked at: the car (`lulu_car*.glb`, a model of its own, not begun), the salon itself, the mirrors, friends on a real relay, cutscenes, the bed, swimming, falling, holding things (a stroller, a lead, a tray, the gestures of `houseitems`), a disguise (`community/by.js`), night and rain. One nib of a skirt can show at a coat's hem on a seat (`own` skirt under the camel).
-3. Tests that look for today's eleven meshes under `SMOKE3D_QUERY="&newlulu=1"`: `lulu` (5 checks), `luluskeleton` (1). `newlulu` is hers.
-4. Numbers in the running game (LOW, MEDIUM, alternated pairs), memory (`scripts/artblock/memory.js`), the packed picture on a chip that has the format: none of it measured.
-5. Going live: move `3d/trial/lulu/` into `3d/assets/`, `doll.js › DIR`, `NEW.on`; drop `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js`; FEATURES.md, ARCHITECTURE, a what's-new note.
-**Tests** (this machine, 2026-12-23): with the switch on: `clothes`, `clothesjfk`, `lulucarry`, `newlulu` green, `lulu` + `luluskeleton` red as in 3. With it off: `clothes`, `lulu`, `luluskeleton`, `lulucarry`, `artblockcloth` green; `artblockpeople` swings ("they change behind her back": red on `2d104f3` too, before any of this, green on this branch when run again). NOT run: everything else `affected.js` names; the branch isn't merged with today's main.
+1. The owner's answer on the sheet (through the coordinator).
+2. Friends' cars, the garage's show car and the party podium still have the little baked driver (today's face). `CarVisual` (`party/remote.js`) is baked into ONE mesh by `ghosts.js › bakedRide`, which skips skinned meshes and textures, so `driver.js` can't be used there. The way: once, take the Doll's far shapes in the driving pose, skin them on the CPU, split them by slot into plain meshes called as today's (`Shirt`, `Skin`, `Hair`, `Eye`…) and put them into the `Driver` / `Hair_*` nodes of the car's template: hair colours, skins and the baking then work as they do.
+3. Not looked at: the hospital + wedding cutscenes, jail, the bed, a stroller / lead / tray in her hands in the game, a disguise, night and rain, Dina's scenes, the foils on her head in the salon (placed for today's head), hats on `Anchor_head` in the car.
+4. Going live: move `3d/trial/lulu/` into `3d/assets/`, `doll.js › DIR`, `NEW.on`; the old rigs (`RIGS`) are still loaded beside her: load only `luluBase` then; drop `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js`; FEATURES.md, ARCHITECTURE, a what's-new note.
+@@TESTS@@
 **To see her:** `lulu.boats/3d/?newlulu=1` once this is on main; from the branch: `npm run serve`.
 
 ## The brief for the new Lulu and her clothes (hand-over, 2026-12-23, night; for a fresh session)
