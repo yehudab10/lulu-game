@@ -205,7 +205,7 @@ module.exports = {
         const o3 = await opts(160);
         if (n === 0 && tag === 1) {
           const B = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
-          t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)}); THE RULING: three picks`, o3.length === 3 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
+          t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)} o3=${JSON.stringify(o3)} beat=${await g(`${NC}.beat`)}); THE RULING: three picks`, o3.length === 3 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
         }
         if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);
@@ -240,7 +240,7 @@ module.exports = {
       const end = await g(`({ last: ${NC}.last, paid: ${D}.ledger().coins, by: ${D}.ledger().by.judge, sp: ${D}.S().roles.judge.sp, top: ctx.clothes.current().top, claims: ${NC}.stats.claims })`);
       t.check(`three claims ruled: fair · too hard · silly → ${JSON.stringify(end.last)}`, end.last && end.last.res.join() === "well,bad,bad" && end.claims === 3);
       t.check(`each ruling had its own reaction line (${said.map(s => s.slice(0, 40)).join(" | ")})`, said.length === 3 && new Set(said).size === 3);
-      t.check(`back in the lobby, paid a Magistrate's band (110–140) inside the career day: ${end.paid}, +${(await coins()) - c0}, SP ${end.sp}`, end.paid >= 110 && end.paid <= 140 && end.by === 1 && end.sp >= 2 && [end.paid, end.paid + 100].includes((await coins()) - c0));      // (+100: the day may have "a side job" on it — features/day, its own once-a-day reward)
+      t.check(`back in the lobby, paid a Magistrate's band (110–140) inside the career day: ${end.paid}, +${(await coins()) - c0}, SP ${end.sp}`, end.paid >= 110 && end.paid <= 140 && end.by === 1 && end.sp >= 2 && [end.paid, end.paid + 100].includes((await coins()) - c0));      // (+100: earn's first job of the day)
       t.check("…her robe came off with the shift", end.top !== "jd_robe");
       const A = await t.L(`import("./js/features/law/court.js").then(m => m.courtStage()).then(C => ({ judge: C.judge.obj.visible, pros: C.prosecutor.obj.visible, sun: +C.set.sun.intensity.toFixed(2), crowd: C.crowd.every(p => p.obj.visible), z: (() => { let n = 0; C.set.scene.traverse(o => { if (o.isSprite) n++; }); return n; })() }))`);
       t.check(`the courtroom is put back for the day: the judge, the prosecutor, the sun, the gallery (${JSON.stringify(A)})`, A.judge && A.pros && A.sun > 1.5 && A.crowd && A.z === 0);
