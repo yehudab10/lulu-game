@@ -25,6 +25,12 @@ module.exports = {
     await t.L(`(() => { const r = __interiors.room; r.lulu.obj.position.set(2, r.groundAt(2, -7.5), -7.5); return 1; })()`); await t.frames(240);
     const h = await t.L(`(() => { const r = __interiors.room; return { brr: !!r.data.brr, heshy: r.byId.heshy.p.obj.position.y, runner: r.byId.runner.p.obj.position.z, sea: !!r.set.scene.getObjectByName("ShtrandSea"), boat: r.set.scene.getObjectByName("ShtrandBoat").position.x, inland: !!r.set.scene.getObjectByName("Dress_inland") }; })()`);
     t.check("her feet are wet and she says so; Heshy floats, the boy keeps to the edge, the boat and the houses are there", h.brr && h.heshy < 1.2 && h.runner < -5 && h.runner > -8.6 && h.sea && h.inland && Math.abs(h.boat) < 76, JSON.stringify(h));
+    // under an umbrella, facing the sea: how much of the picture is cloth that isn't see-through
+    for (const [x, z] of [[-2.4, -3.6], [9.2, -0.4], [6.6, 2.4]]) {
+        await t.L(`(() => { const r = __interiors.room; r.lulu.obj.position.set(${x}, 0, ${z}); r.lulu.obj.rotation.y = Math.PI; __lulu3d.ctx.cam.free.yaw = Math.PI; r.updateCamera(0, true); return 1; })()`); await t.frames(50);
+        const u = await t.L(`(() => { const r = __interiors.room, T = __lulu3d.ctx.THREE, R = new T.Raycaster(), c = r.set.camera, U = [], L = r.lulu.obj.position.distanceTo(c.position); r.set.scene.traverse(o => { if (/^Dress_umb/.test(o.name) && o.visible && o.material.opacity > 0.3) U.push(o); }); let n = 0; for (let i = 0; i < 20; i++) for (let j = 0; j < 12; j++) { R.setFromCamera(new T.Vector2(-0.95 + i * 0.1, -0.92 + j * 0.167), c); const h = R.intersectObjects(U, false)[0]; if (h && h.distance < L) n++; } return n / 240; })()`);
+        t.check(`under the umbrella at ${x}, ${z}: its cloth isn't in the way`, u < 0.08, (u * 100).toFixed(0) + " %");
+    }
     t.check("what it costs", a.calls < 110 && a.tris < 120000, `${a.calls} draws, ${a.tris} triangles`);
     await g(`(__interiors.room.leave(), true)`); t.check("out again", await t.until(`__lulu3d.state === "playing"`, "out", 30000));
   },

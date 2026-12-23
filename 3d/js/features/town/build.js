@@ -995,7 +995,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         //  merged mesh (no new draw call). Brooklyn's store rows stood on a band of lawn; houses keep their lawns)
         if (PAVE_SHOPS.test((it.use && (models[it.use.key] ? it.use.key : it.use.fallback)) || it.key) && !B.def.paveToFronts) {
             // (…and across the gap to the shop next door: a green stripe between any two of them)
-            const h = D.w / 2 + 0.25, side = q => { let g = 0.25; for (const n of items) { if (n === it || !DIMS[n.key] && !n.use) continue; const N = DIMS[n.key] || (n.use && n.use.dims) || { w: 10 }, s = (n.u - it.u) * q; if (s > 0) { const e = s - (N.w + D.w) / 2; if (e > 0 && e < 5 && PAVE_SHOPS.test((n.use && (models[n.use.key] ? n.use.key : n.use.fallback)) || n.key)) g = Math.max(g, e / 2 + 0.02); } } return D.w / 2 + g; };
+            const h = D.w / 2 + 0.25, side = q => { let g = 0.25, last = true; for (const n of items) { if (n === it || !DIMS[n.key] && !n.use) continue; const N = DIMS[n.key] || (n.use && n.use.dims) || { w: 10 }, s = (n.u - it.u) * q; if (s > 0) { last = false; const e = s - (N.w + D.w) / 2; if (e > 0 && e < 5 && PAVE_SHOPS.test((n.use && (models[n.use.key] ? n.use.key : n.use.fallback)) || n.key)) g = Math.max(g, e / 2 + 0.02); } } if (last) { const e = q > 0 ? fr.len - it.u - D.w / 2 : it.u - D.w / 2; if (e > 0 && e < 9) g = e + FRONT - WALK + 0.1; } return D.w / 2 + g; };      // (last: to the corner)
             const a = it.u - side(-1), b = it.u + side(1), o = FRONT - WALK + 0.15;
             const P = (u, d) => [fr.ox + fr.ux * u + fr.nx * d, fr.oz + fr.uz * u + fr.nz * d];
             const z0 = -D.prot - 0.1;      // (right up to the glass: the awning reaches further out than the wall, and a strip of lawn was left under it)
@@ -1089,6 +1089,10 @@ function* placeFace(B, kind, fr, counters, clear = null) {
                 const dg = new THREE.PlaneGeometry(w, z1 - z0); dg.rotateX(-Math.PI / 2); dg.translate(x, 0.04, (z0 + z1) / 2); dg.applyMatrix4(mtx(sx, sz, fr.rot)); addColored(merge, dg, color, sx, sz, "flat");
             }
         }
+        // (the yeshivas' and shuls' way in was a black hole in a gray slab: a wooden frame, a lit window over the door, two lanterns. The door itself swings: doors.js)
+        if (k === "town_yeshiva") { const M = mtx(sx, sz, fr.rot), b = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); g.applyMatrix4(M); addColored(merge, g, c, sx, sz, "fronts"); }, Z = 10.2;
+            for (const q of [-1, 1]) { b(0.24, 3.1, 0.24, "#6B4226", q * 1.44, 1.55, Z); b(0.3, 0.16, 0.3, "#37302A", q * 2.0, 2.28, Z + 0.1); b(0.2, 0.36, 0.2, "#FFE2A0", q * 2.0, 2.54, Z + 0.1); b(0.32, 0.1, 0.32, "#37302A", q * 2.0, 2.77, Z + 0.1); }
+            b(3.12, 0.2, 0.26, "#6B4226", 0, 3.12, Z); b(2.64, 0.72, 0.1, "#F3D9A0", 0, 3.58, Z); b(3.12, 0.16, 0.26, "#6B4226", 0, 4.0, Z); for (const x of [-1.44, -0.44, 0.44, 1.44]) b(0.1, 0.76, 0.16, "#6B4226", x, 3.58, Z); b(4.9, 0.22, 0.5, "#D8D2C6", 0, 4.86, 9.95); }
         if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")
