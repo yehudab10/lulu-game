@@ -37,5 +37,5 @@ TOWN_INTERIORS: a NEW room of ours reached from another room must be added there
 
 ## Left (none of it blocks)
 - Lakewood has the vest and Lola, but Mr. Feifer only has a front in Midwood.
-- `richcrime:papers` waits for ci/computer's raid; a yacht / a painting as a way to move umbrellas (ctx.yacht, ctx.art) once those are on main.
+- `evidence.js` gives ci/computer's raid its notes (asleep until that part is on main); a yacht / a painting as a way to move umbrellas (ctx.yacht, ctx.art) once those are on main.
 - Lola in more places: today she stands by the courthouse only.

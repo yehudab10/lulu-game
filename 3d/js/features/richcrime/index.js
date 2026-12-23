@@ -24,6 +24,7 @@ import { STORE, ROOM, enter, street } from "./office.js";
 import { islandDebug, fly } from "./island.js";
 import { zifferDebug } from "./ziffer.js";
 import { cousinDebug } from "./cousin.js";
+import "./evidence.js";
 import { drawPhoto, G as studioG } from "./studio.js";
 
 // ── ⚖️ the judge: a fine, or hours in a vest. He doesn't offer it to somebody who skipped it, or on a federal sheet. ──

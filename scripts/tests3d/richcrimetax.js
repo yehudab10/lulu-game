@@ -26,6 +26,11 @@ module.exports = {
       await fresh(); n = (await I()).n; await g(`(${D}.M.out("ate"), true)`); t.check("🐐 he ate the only copy: stuck, but not a crime", (await I()).paper === "gone" && !(await I()).found && await g(`${D}.M.bring() === 0`)); await g(`(${D}.M.reprint(true), true)`); t.check("📄 …a new one costs a tenth", (await I()).n === n - Math.ceil(n * 0.1) && await g(`${D}.M.bring() > 0`), JSON.stringify([n, await I()]));
       t.check("⚖️ Agent Ziffer can take the stand", await t.L(`import("./js/features/law/court.js").then(m => !!m.WITNESSES.rc_ziffer().obj)`)); await g(`(${D}.reset(), true)`);
     });
+    await step("what sits in her computer", async () => {
+      await t.L(`(() => { const c = __lulu3d.ctx; window.__ev = []; window.__was = c.computer; c.computer = { evidence: { add: o => (__ev.push(o), true), answered: by => (__ev.push({ answered: by }), true) } }; return true; })()`);
+      await fresh(); await g(`(${D}.M.out("tax"), ${D}.FORCE.rolls = [0.1], ${D}.M.answer("deny"), true)`); let ev = await t.L(`__ev`); t.check(`💻 an island and a tax man who stopped asking are notes for a raid (${JSON.stringify(ev)})`, ev.length === 2 && ev.every(e => e.by === "richcrime" && e.what.length <= 60 && e.weight >= 1 && e.weight <= 4));
+      await fresh(); await t.L(`(__ev.length = 0, true)`); await g(`(${D}.M.out("tax"), ${D}.M.answer("pay"), true)`); t.check("💻 paying up is no note", (await t.L(`__ev`)).length === 0); await t.L(`import("./js/core/ctx.js").then(m => (m.emit("law:verdict", { verdict: "jail", charges: ["TAX EVASION"] }), true))`); ev = await t.L(`__ev`); t.check("💻 punished by a court: answered for", ev.some(e => e.answered === "richcrime")); await t.L(`(__lulu3d.ctx.computer = window.__was, true)`); await g(`(${D}.reset(), true)`);
+    });
     t.check("no errors", !await g(`${D}.ziffer.A.err`), await g(`${D}.ziffer.A.err || ""`));
   },
 };
