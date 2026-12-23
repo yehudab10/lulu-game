@@ -18,6 +18,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "forever-ish", date: "2026-12-23", kind: "small", emoji: "💧", title: "Turn 23. Again", where: "midwood:foreverish",
+        text: "A clinic with a waterfall opened in Midwood. Get into the ice, try the jar, and see who notices that your face has stopped." },
+    { id: "bunker-drill", date: "2026-12-23", kind: "secret", emoji: "🚨", title: "The drill", hint: "Mendy in Lakewood has a whistle now.",
+        text: "With four people on her list Mendy runs a drill in her bunker: a night underground because of a leaf blower. Three won't leave." },
     { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
         text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
     { id: "hoch-farther", date: "2026-12-23", kind: "small", emoji: "☁️", title: "Hoch goes farther", where: "midwood:chopper",

@@ -79,6 +79,8 @@ export const LEADS = [
         { say: { bar: ["A guy in here lost everything on Gelt Street and made it back by Thursday. He bought a round Wednesday. That was the mistake."] } }),
     L("bunker", 3, "Lower Lakewood", "a man in sunglasses sells holes in the ground", "lakewood:bunker", c => c.been("bunker"),
         ["There's a man on Route 9 selling BUNKERS. He says IT is coming. I said, what's coming? He said, exactly.", "My neighbor bought a hole in Lakewood. With a bathroom. One. For the whole family. They're not speaking. It echoes."]),
+    L("forever", 3, "Forever-ish", "a clinic with a waterfall in the lobby", "midwood:foreverish", c => c.visits("foreverish") > 0 || c.visits("evenlonger") > 0,
+        ["There's a place on the avenue with a WATERFALL in the lobby. They stop you from getting older. I went in fifty-two. I came out wet.", "Two clinics on one avenue, for living forever. One says forever. One says longer. I said, longer than WHAT?"]),
     L("nu", 3, "NU., the art gallery", "a potato in a window, on Broadway in the city", "midwood:manhattanQ", c => c.stat("artBought") > 0 || c.visits("nuGallery") > 0,
         ["Nothing on your WALLS? There's a gallery on Broadway, in the city. With a potato in the window. My sister cried."], { say: { money: ["Art. It's where people put money when they're tired of having it. Broadway. Don't sit on the bench."] }, hours: [10, 20] }),
     L("mazelati", 3, "Mazelati of Monsey", "cars that cost what a house costs", "hw:mazelati", c => c.been("mazelati"), ["You've outgrown that car. There's a man, Sal, in Monsey. Count your fingers after you shake his hand."]),
