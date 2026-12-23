@@ -36,7 +36,7 @@ export const TUNE = {
     visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
     truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
-    start: { cure: 220, holes: 260, loans: 320, aunts: 280, geese: 380 },
+    start: { cure: 220, holes: 260, loans: 320, aunts: 280, geese: 300 },
 };
 
 /** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */

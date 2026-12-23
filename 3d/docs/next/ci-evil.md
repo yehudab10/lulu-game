@@ -20,7 +20,7 @@ The engine + five: the miracle cure, Fixler's Tires, Quick Shmear Loans, Tante's
 - The power cut and candles of the brief: left out for now (features/tamper owns the dark street; a third thing for Kalman later). Pigeons + umbrellas are his second act.
 
 ### Money (evilrules + money-benchmark)
-One careful scheme: +740 … +900 (bar 951). The best run of hundreds: ~1,900. Twelve in a row, however she plays: a loss. Never closing: always ends badly.
+One careful scheme: +790 … +900 (bar 951). The best run of hundreds: ~1,900. Twelve in a row, however she plays: a loss. Never closing: always ends badly.
 
 ## Next, in this order
 1. 🚔 The jail's contract, paid by the head, and one day hers is one (through law / fedprison's hooks).
