@@ -1439,6 +1439,9 @@ clipCam.solidAt = (x, z) => camSolidAt(x, z) || !!(ctx.home && ctx.home.camSolid
 clipCam.maxYAt = (x, z) => ctx.home && ctx.home.lensMaxY ? ctx.home.lensMaxY(x, z) : null;
 // (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
 clipCam.noSwing = tgt => {
+    // (on the porch itself the wall is right behind her whichever way she turns: the lens may go round — ci/polish-home: it sat over
+    //  her head looking down at the siding, on the way to her own front door)
+    if (ctx.home && ctx.home.onPorch && ctx.home.onPorch(tgt.x, tgt.z)) return false;
     const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
     if (!a || a.nx == null || !a.w) return false;
     const dx = tgt.x - a.x, dz = tgt.z - a.z, u = dx * -a.nz + dz * a.nx, n = dx * a.nx + dz * a.nz;
@@ -2455,7 +2458,7 @@ function handoffInterior(id, door) {
     H.prompt("");
     clearBubbles();
     const exit = () => { if (F) setState("footRun", { resume: "interior", door }); };
-    emit("stat", { id: "footInteriors", n: 1 });
+    if (id !== "luluHome") emit("stat", { id: "footInteriors", n: 1 });       // (her own front door isn't "pop into a shop": Ima's list was ticked by it)
     try { reg.enter({ exit, door: id, from: "foot" }); }
     catch (err) { console.error("[foot] interior", id, err); exit(); }
     setTimeout(() => { wash.style.transition = "opacity .4s"; wash.style.opacity = "0"; }, 60);

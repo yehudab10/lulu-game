@@ -1093,6 +1093,7 @@ export const crowdTalkSpot = {
         const p = nearPed;
         if (!p) return;
         p.lookAt = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }; p.lookAtT = 3; p.chatT = 3;
+        if (!p.lemonade && !(ctx.time - (p.hiAt == null ? -99 : p.hiAt) < 60)) { p.hiAt = ctx.time; emit("stat", { id: "footChats", n: 1 }); }      // (Ima's "say hi to 2 people" — only the highway's walkers ever counted; the same person counts once a minute)
         // 🎥 a two-shot for the chat (core/talkcam.js) — the figure is instanced: a live spot where they stand
         if (ctx.talkcam) ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62,
             face: (x, z) => { p.lookAt = { x, z }; p.lookAtT = Math.max(p.lookAtT || 0, 0.5); } }, 2.9);

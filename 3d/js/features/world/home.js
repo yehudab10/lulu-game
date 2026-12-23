@@ -528,6 +528,12 @@ export function lensMaxY(x, z) {
     const E = B.eave, L = toHouse(B, x, z, _hd), n = EAVE_NEAR;
     return L.x > E.x0 - n && L.x < E.x1 + n && L.z > E.z0 && L.z < E.z1 + n ? E.y0 + 0.25 - EAVE_DROP : null;      // (y0 is the slab's underside less 0.25)
 }
+/** Is (x, z) on the family porch — under its roof, in front of the wall? */
+export function onPorch(x, z) {
+    const B = houseBox(); if (!B || !B.eave) return false;
+    const E = B.eave, L = toHouse(B, x, z, _hd);
+    return L.x > E.x0 && L.x < E.x1 && L.z > E.z0 - 1.2 && L.z < E.z1;
+}
 /** Tests: (x, z) in the house's own frame. */
 export function houseLocal(x, z) { const B = houseBox(); if (!B) return null; const L = toHouse(B, x, z, {}); return [+L.x.toFixed(2), +L.z.toFixed(2), +B.x0.toFixed(1), +B.x1.toFixed(1), +B.z0.toFixed(1), +B.z1.toFixed(1)]; }
 /** Tests: is a lens at (x, y, z) up by the porch roof (near / under it, higher than lensMaxY allows)? */
