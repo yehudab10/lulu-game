@@ -5,7 +5,7 @@
 //     itself shows her around. Going there ticks it.
 // Same rules + pay as every other list item (day/pay.js: once a day). Nothing here on Shabbos / Yom Tov, abroad, in Dina's mode.
 import { ctx, on, emit } from "../../core/ctx.js";
-import { LIST_HOOKS } from "../day/index.js";
+import { LIST_HOOKS, AFTER_DINNER } from "../day/index.js";
 import { holyNow } from "../storefronts/hours.js";
 import { LEADS, pinOf } from "./leads.js";
 import { backPin, goPin } from "./favors.js";
@@ -63,6 +63,14 @@ export function init() {
         if (days >= LIST.newDays && d % LIST.everyLater) return null;
         const tier = T().tierNow(), l = LEADS.find(x => GO[x.id] && x.tier <= tier && undone(x));
         return l ? goId(l.id) : null;
+    });
+    // up from the table with the list done, her first evenings: the line on her screen was empty and nobody said a word. Ima does, and
+    // the arrow leads there (a ping: one tap puts it away)
+    AFTER_DINNER.push(() => {
+        const h = new Date().getHours();
+        if (!live() || !ctx.town || !ctx.town.active || (ctx.day.debug.DAY.days | 0) > LIST.newDays || h >= 21 || h < 6) return null;
+        const tier = T().tierNow(), l = LEADS.find(x => GO[x.id] && x.tier <= tier && undone(x) && String(pinOf(x, ctx.town.id)).startsWith(ctx.town.id + ":"));
+        return l ? { line: `You ate? Good. Now ${GO[l.id]}!`, pin: pinOf(l, ctx.town.id) } : null;
     });
     // she's been: whatever made it true, the item on today's list ticks
     const look = () => { if (!ctx.day.debug.S.active) return; for (const it of ctx.day.list()) if (!it.done && it.id.startsWith("go:")) { const l = LEADS.find(x => goId(x.id) === it.id); if (l && !undone(l)) emit("talk:been:" + l.id, {}); } };

@@ -371,6 +371,8 @@ function beaconTick(dt) {
 export const BEAM = { op: 0.32, near: 9, far: 28, min: 0.12, hdr: 0.35 };
 const smooth01 = x => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
+/** What Ima says once she's up from the table: fn() → { line, pin } | null (connect: a place she's never been). */
+export const AFTER_DINNER = [];
 // ── home for dinner: the day's ending ────────────────────────────────────
 function homeTick(dt) {
     if (!S.active || !complete() || DAY.home) return;
@@ -397,8 +399,11 @@ function homeTick(dt) {
     const banner = `<span class="dn-card">${icon("home", { size: 30 })}<b>HOME FOR DINNER!</b><small>Ima: “${said}”</small>${chips ? `<span class="dn-chips">${chips}</span>` : ""}</span>`;
     // the day's ending: park, walk up to the porch, the title (world's beat) — or just the banner without it
     // (with friends: just the banner — the beat ends in a fresh solo run at home, and the group stays together)
-    if (S.group || !(ctx.places.home.comeHome && ctx.places.home.comeHome({ line: banner }))) H.banner(banner, 3400, { prio: 2 });
+    let next = null;
+    if (!S.group) for (const f of AFTER_DINNER) { try { next = f(); } catch (e) { console.error("[day] after dinner", e); } if (next) break; }
+    if (S.group || !(ctx.places.home.comeHome && ctx.places.home.comeHome({ line: banner, next: next ? next.line : "" }))) H.banner(banner, 3400, { prio: 2 });
     emit("day:home", { pay, good });
+    if (next && next.pin && ctx.pins && ctx.pins.ping && !(ctx.pins.target && ctx.pins.target())) ctx.pins.ping(next.pin, { from: "dinner" });
     S.active = false;
     clearChip(); hideBeacon();
 }

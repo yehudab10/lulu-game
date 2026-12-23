@@ -137,7 +137,7 @@ function imaSay(text, dur = 3.2) {
     D.said++;
     D.imaLine = text;
     // (on foot her own bubbles show; banter's only while driving)
-    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first, edge: D.first });      // (heard with her out of the picture too: upright the car is in the middle and the door off the side, so the first line was never seen) (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
+    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first || (D.sent && D.t < 5), edge: D.first || D.t < 8 });      // (heard with her out of the picture too: upright the car is in the middle and the door off the side, so the first line was never seen) (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
     if (ctx.banter && ctx.banter.bubble) return ctx.banter.bubble(text, ima.obj, { dur, y: 1.9, cls: "nice" });
     H.toast(`👩 Ima: ${text}`, "pink");
     return true;
@@ -207,8 +207,9 @@ function startAtHome(opts = {}, alt = null) {
     const lateLine = isLate() ? pick(IMA.late) : null;
     const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || dayLine || pick(IMA.any);
     D.pendingLine = line;
+    D.sent = opts.homeVia === "dinner" && !!opts.homeLine;      // (up from dinner, sent somewhere: said even with the coins still counting up, and nothing after it)
     D.fri = friday;
-    D.pendingLine2 = D.first && dayLine ? dayLine : (opts.homeLine || lateLine) && dayLine && line !== dayLine ? dayLine : null;
+    D.pendingLine2 = D.sent ? null : D.first && dayLine ? dayLine : (opts.homeLine || lateLine) && dayLine && line !== dayLine ? dayLine : null;
     emit("world:homeStart", { mode: G.mode, first: D.first, friday, via: opts.home ? "world" : opts.restart ? "restart" : "title" });
     return true;
 }
@@ -281,7 +282,7 @@ hook("hud", dt => {
     }
     D.t += dt;
     peopleTick(dt, "bye");
-    if (D.pendingLine && D.t > 0.6) { imaSay(D.pendingLine, D.first ? 4.5 : 4); D.pendingLine = null; }
+    if (D.pendingLine && D.t > 0.6) { imaSay(D.pendingLine, D.first || D.sent ? 4.5 : 4); D.pendingLine = null; }
     if (D.pendingLine2 && D.t > 5.4) { imaSay(D.pendingLine2, D.first ? 6 : 5); D.pendingLine2 = null; D.idleT = Math.min(D.idleT, 0); }
     // (…and one from Dina, once, before the first drive: she was waving in silence)
     if (D.first && !D.dinaSaid && D.t > 12.2 && !D.left) {
@@ -543,7 +544,7 @@ const HB = { line: "", v: new THREE.Vector3(), w: new THREE.Vector3() };
 registerState("worldHomeBeat", {
     hud: true, touch: false, pausable: false, world: true, skip: true,       // (hud: the "home for dinner" banner + the coins ticking up)
     enter(data = {}) {
-        HB.line = data.line || "";
+        HB.line = data.line || ""; HB.next = data.next || "";
         if (ctx.foot && ctx.foot.active && ctx.foot.end) ctx.foot.end("home");
         A.updateEngine(0, 0, 0, 0, false, false);
         placeParked();                                   // (the car in its spot; Lulu climbs out by the driver's door)
@@ -569,7 +570,7 @@ registerState("worldHomeBeat", {
     },
 });
 function beatDone() {
-    if (ctx.onegame && ctx.onegame.home) ctx.onegame.home({ via: "dinner", camBlend: 1.2, line: "" });
+    if (ctx.onegame && ctx.onegame.home) ctx.onegame.home({ via: "dinner", camBlend: 1.2, line: HB.next || "" });
     else setState("title");
 }
 export function comeHome(opts = {}) {

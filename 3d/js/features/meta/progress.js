@@ -148,7 +148,7 @@ function fireComplete(id) {
     const q = questState();
     if (q.notified[id]) return;
     q.notified[id] = true;
-    note("📜 QUEST COMPLETE — claim it in the menu!", "gold");
+    note("📜 QUEST COMPLETE — collect it in the Scrapbook!", "gold");
     chime([659, 880, 1175], 0.11, 0.22);
     emit("quest:complete", { id, def: questDef(id) });
     persistSoon(0);
