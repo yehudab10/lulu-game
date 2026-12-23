@@ -8,8 +8,15 @@
 //   when(c) · ask: what they say · name, hint: the Map's two lines · said: what they say when she's back · did: "Lulu {did}" (the block
 //   hears it; one thing at a time from one person) · saidBy (said, by what she did there: the event's id) · give: { boost } or { offer } (index.js › the effects). Never coins. }
 // At most TUNE.open wait at once, each is asked once in a life, nobody nags. PURE (rows + picking): talkrules runs it in Node.
+import { ctx } from "../../core/ctx.js";
 export const TUNE = { open: 2, gap: 240, roll: 0.7 };      // waiting at once · s between two asks · how often a person who has one asks
 
+const HALVA = {
+    il: { hint: "you have it: fly it home, the airline takes the bag", pin: "sherut:jerusalem", say: "Halva for Glatt Mahal: I have it. Now it has to fly." },
+    way: { hint: "it's in the plane's belly; at JFK, stop at the customs desk", pin: "hw:jfk" },
+    customs: { hint: "JFK, the customs desk by the arrivals door", pin: "hw:jfk" },
+    home: { hint: "Glatt Mahal: sell it to Mr. Pinter", back: true, say: "Four kilos of halva, home. Mr. Pinter won't believe it." },
+};
 const EGGS = { midwood: "midwood:pizza", lakewood: "lakewood:pizza" };
 export const FAVORS = [
     { id: "eggs", room: "shopsPizza", by: "the pizza man", tier: 1, pin: "hw:farm", back: EGGS, on: "farm:eggs", been: c => c.been("fv:eggs"),
@@ -43,7 +50,10 @@ export const FAVORS = [
         said: "Did he smile? Was he EATING? …It's all right if it was a different one. Somebody else's aunt will find mine. Take a box.", did: "went and was nice to somebody's nephew", give: { boost: "fed" } },
     { id: "carton", room: "marketStore", by: "the cashier at Glatt Mahal", tier: 3, pin: "hw:jfk", back: { midwood: "midwood:market", lakewood: "lakewood:market" }, near: { jerusalem: "jlm:shuk" }, on: "trade:sell", if: e => e.id === "halva", been: c => c.been("fv:carton"), when: c => c.been("israel"),
         ask: "You fly to Israel? At the end of the shuk there's Kilo & Sons. Halva by the CARTON. Bring some home. Everybody here will buy.",
-        name: "Halva by the carton", hint: "Kilo & Sons, the end of the shuk in Jerusalem; declare it at JFK",
+        name: "Halva by the carton", hint: "a halva brick from Kilo & Sons, the end of the shuk in Jerusalem",
+        // (it takes four stops: where she is with it says what comes next)
+        stage: () => (HALVA[ctx.trade && ctx.trade.stageOf ? ctx.trade.stageOf("halva") : ""] || null), steps: ["trade:buy", "trade:cleared"],
+        here: { jerusalem: "Halva for Glatt Mahal. The end of the shuk." }, greet: "Is that the HALVA? Don't show ME. Show Mr. Pinter. He'll cry.",
         said: "I heard you brought it! By the CARTON! My wife ate one in the car. The BOX. Go to the back, they're making you a plate.", did: "brought halva home by the carton", give: { boost: "fed" } },
     // ── the second thing (asked once the first one is over) + people with one of their own ──
     { id: "bed", room: "lanes", by: "Sheldon at the Lanes", tier: 2, pin: "jfk:hotel", back: { midwood: "midwood:lanes" }, on: "hotel:sleep", been: c => c.stat("hotelNights") > 0,
@@ -74,7 +84,9 @@ export const FAVORS = [
 export const favorById = id => FAVORS.find(f => f.id === id) || null;
 export const backPin = (f, town) => f.back[town] || f.back.midwood || "";
 /** Where to go for it, from the town she's in: the stand itself once she's in Coney, not the station back in Midwood. */
-export const goPin = (f, town) => (f.near && f.near[town]) || f.pin;
+export const goPin = (f, town) => { const s = stageOf(f); return s ? (s.back ? backPin(f, town) : s.pin) : (f.near && f.near[town]) || f.pin; };
+/** A favor with more than one stop: where she is with it now → { hint, pin | back, say } | null (still the first stop). */
+export const stageOf = f => { try { return (f.stage && f.stage()) || null; } catch (e) { return null; } };
 
 /** Who in `room` has something: { f, back: true } she did it, they want to hear · { f } they ask · null.
  *  o: { room, book: { id: { st: "asked" | "did" | "over" } }, tier, c } */

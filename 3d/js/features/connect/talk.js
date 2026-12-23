@@ -26,7 +26,7 @@ import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
 import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
 import { init as initList } from "./list.js";
 import { pickStanding } from "./standing.js";
-import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin } from "./favors.js";
+import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin, stageOf } from "./favors.js";
 
 /** Tune here. */
 export const TUNE = {
@@ -157,10 +157,22 @@ for (const f of FAVORS) on(f.on, e => {
 });
 /** It counted: she says so herself, once nobody else is talking (nothing told her that the hot dog was THE hot dog). */
 const MUST = ["I have to tell {by}.", "Wait till {by} hears this.", "That's one for {by}."];
-function tellThem(f, t0 = ctx.time + 3, till = ctx.time + 90) {
-    const text = MUST[FAVORS.indexOf(f) % MUST.length].replace("{by}", f.by);
+function tellThem(f) {
+    // (they're standing right here: Mr. Pinter pays her two steps from the cashier. Nobody walks out and in again to be thanked)
+    const rt = ctx.state === "interior" ? current() : null, V = rt && rt.def && rt.def.id === f.room && VOICES[f.room];
+    if (!V || !voiceIn(rt, V)) return herself(f, MUST[FAVORS.indexOf(f) % MUST.length].replace("{by}", f.by), 3, "did");
+    const till = ctx.time + 60, go = () => {
+        if (rt.disposed || current() !== rt || ctx.time > till || (S.favors[f.id] || {}).st !== "did") return;
+        if (ctx.dialogOpen || ctx.paused || rt.busy || rt.active) { setTimeout(go, 500); return; }
+        speak(rt, V, now(), false);
+    };
+    setTimeout(go, 900);
+}
+/** She says it herself once nobody else is talking (st: only while the favor still stands there). */
+function herself(f, text, wait = 3, st = "asked") {
+    const t0 = ctx.time + wait, till = ctx.time + 90;
     const go = () => {
-        if (ctx.time > till || !live() || (S.favors[f.id] || {}).st !== "did") return;
+        if (ctx.time > till || !live() || (S.favors[f.id] || {}).st !== st) return;
         const rt = ctx.state === "interior" ? current() : null, foot = ctx.state === "footRun" && ctx.foot && ctx.foot.active;
         const free = !ctx.dialogOpen && !ctx.paused && ctx.time >= t0 && (foot || (rt && rt.ready && !rt.busy && !rt.active && !(rt.lineUp && rt.t < rt.lineUp.till + 0.4)));
         if (!free) { setTimeout(go, 500); return; }
@@ -168,6 +180,14 @@ function tellThem(f, t0 = ctx.time + 3, till = ctx.time + 90) {
     };
     setTimeout(go, 500);
 }
+// (a favor with more than one stop: she says what comes next as she gets there, and the light on the Map moves on with her)
+for (const f of FAVORS) for (const ev of f.steps || []) on(ev, () => setTimeout(() => {
+    const st = live() && (S.favors[f.id] || {}).st === "asked" && stageOf(f);
+    if (!st || !st.say || K.step === f.id + st.say) return;
+    K.step = f.id + st.say; herself(f, st.say);
+    if (ctx.pins && [f.pin].concat(Object.values(f.near || {})).includes(ctx.pins.current && (ctx.pins.current.id || ctx.pins.current))) { const p = goPin(f, ctx.town && ctx.town.active ? ctx.town.id : "midwood"); if (p && ctx.pins.get(p)) ctx.pins.ping(p, { from: "talk" }); }
+}, 0));
+on("town:enter", e => { for (const { f, did } of live() ? carried(S.favors) : []) if (!did && !stageOf(f) && f.here && f.here[e.town] && K.here !== f.id) { K.here = f.id; herself(f, f.here[e.town], 8); return; } });
 /** What somebody of `kind` has to say to her right now: a tale first, else (o.lead) a lead. */
 function line(kind, o = {}) { return live() ? tale(kind, o) || (o.lead ? lead(kind, o) : "") : ""; }
 
@@ -217,11 +237,13 @@ function voiceIn(rt, V) { for (const id of V[0]) { const r = rt.byId && rt.byId[
 function speak(rt, V, t0, ima, force) {
     const L = debugLast();
     const w0 = voiceIn(rt, V), back = w0 && favor(rt.def.id, w0.name, { back: true });      // (she's back with it: that can't wait for anything)
-    if (!force && !back && ((L && L.at >= t0) || (!ima && ctx.time - K.roomAt < TUNE.roomGap))) return "";       // (one person's one remark: connect's row had something better)
+    if (!force && !back && !carried(S.favors).some(({ f, did }) => !did && f.room === rt.def.id && f.greet && K.greet !== f.id && (stageOf(f) || {}).back) && ((L && L.at >= t0) || (!ima && ctx.time - K.roomAt < TUNE.roomGap))) return "";       // (one person's one remark: connect's row had something better)
     const who = w0;
     if (!who) return "";
     const room = rt.def.id, o = { room, here: V[2] ? `${ctx.town && ctx.town.active ? ctx.town.id : "midwood"}:${V[2]}` : "", where: room };
-    const t = back || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
+    const g = !back && carried(S.favors).find(({ f, did }) => !did && f.room === room && f.greet && K.greet !== f.id && (stageOf(f) || {}).back);      // (she walks in with it)
+    if (g) K.greet = g.f.id;
+    const t = back || (g ? g.f.greet : "") || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
     if (!t) return "";
     K.roomAt = ctx.time;
     try { rt.bubble(t, who.p.obj, secs(t), { hold: true }); } catch (x) { console.warn("[talk] bubble", x); }
@@ -256,7 +278,7 @@ function heard() {
     if (!live()) return [];
     const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
     // (a favor she carries first; done: where they're waiting to hear)
-    const F = carried(S.favors).map(({ f, did }) => ({ id: "fv:" + f.id, name: did ? `Tell ${f.by}` : f.name, hint: did ? "you did it, they'll want to hear" : f.hint, pin: did ? backPin(f, town) : goPin(f, town) }));
+    const F = carried(S.favors).map(({ f, did }) => ({ id: "fv:" + f.id, name: did ? `Tell ${f.by}` : f.name, hint: did ? "you did it, they'll want to hear" : (stageOf(f) || f).hint, pin: did ? backPin(f, town) : goPin(f, town) }));
     return F.concat(Object.entries(S.told).map(([id, t]) => ({ l: leadById(id), at: t.at })).filter(x => { try { return x.l && !x.l.done(LC); } catch (e) { return false; } })
         .sort((a, b) => b.at - a.at).slice(0, TUNE.card).map(x => ({ id: x.l.id, name: x.l.name, hint: x.l.hint, pin: pinOf(x.l, town) })));
 }

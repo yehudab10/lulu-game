@@ -149,6 +149,7 @@ module.exports = {
     const tau0 = await g(`ctx.coach.riding.tau`);
     await t.key("e");
     await t.until(`${CW}.riding && ${CW}.riding.nap`, "napping", 4000);
+    await t.until(`${CW}.riding.tau > ${tau0} + 60`, "she dozes off, then the cut", 6000);
     await t.frames(20);
     const nz = await g(`({ tau: ctx.coach.riding.tau, dur: ctx.coach.riding.dur, rested: !!(ctx.perks && ctx.perks.has && ctx.perks.has("rested")) })`);
     t.check(`…it cuts to the last stretch (${tau0.toFixed(0)} s → ${nz.tau.toFixed(0)} s of ${nz.dur.toFixed(0)})`, nz.tau > tau0 + 60 && nz.dur - nz.tau < 120, JSON.stringify(nz));
