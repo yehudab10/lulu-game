@@ -32,7 +32,9 @@ module.exports = {
           const props = [];
           if (root) root.traverse(o => { if (!skip.has(o) && o !== root && !o.isLight && !o.isSprite) props.push(o); });
           const pose = o => [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.visible ? 1 : 0,
-            o.material && !Array.isArray(o.material) ? (o.material.emissiveIntensity || 0) + (o.material.opacity || 0) + (o.material.emissive ? o.material.emissive.r + o.material.emissive.g : 0) + (o.material.map ? o.material.map.offset.x + o.material.map.offset.y : 0) : 0];
+            o.material && !Array.isArray(o.material) ? (o.material.emissiveIntensity || 0) + (o.material.opacity || 0) + (o.material.emissive ? o.material.emissive.r + o.material.emissive.g : 0) + (o.material.map ? o.material.map.offset.x + o.material.map.offset.y : 0) : 0,
+            // (parts drawn in one instanced draw move by their own matrices: a wall clock's three hands)
+            ...(o.isInstancedMesh && o.count <= 12 ? o.instanceMatrix.array.slice(0, o.count * 16) : [])];
           this.S = { ppl: ppl.map(p => ({ p, q: Object.values(p.limbs).filter(n => n.parent).map(n => n.quaternion.clone()), moved: false })),
             props: props.map(o => ({ o, a: pose(o), moved: false })), pose };
           return { people: ppl.length, props: props.length };

@@ -25,6 +25,9 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **The lens beside a wall, part 2** (batch 5, `core/camera.js`, test `glidewall`) | squeezed to 1.5 m it also rises over her, a whole metre in ONE frame at some angles; and a wall the lens had already swung past wasn't seen coming. A turn under way: up to 1.4 m a frame → 0.8; beginning near a corner 1.65 → 1.28; beginning one frame from it 2.1 before and after (nothing can warn it). Never nearer than ~1.1 m to her head |
 | **A stopped town van is in ONE place** (batch 5, `towntraffic.js`, `party/index.js › claimStepTick`, test `towntraffic2`) | the stop was measured from where the van was drawn but timed from now: a half-second frame put it 3.6 m on, past her on the friend's screen, for good. A late claim snapped it back up to 1.6 m → rolls in half a second. Each screen kept its own wait: 8 m on one, 12 m on the other → the same. One the hold had stopped first could never be claimed; claimed, it drove on 2 m → stays |
 | **She isn't in her own list** (batch 5, `multiplayer/net.js › placeTick`) | on the title her main room is the lobby, and the lobby bridge joined it a second time |
+| **HIGH starts without its freezes** (session 3, `core/post.js`, `app.js › compileForPicture`, test `shaders`) | on HIGH every shader made ahead was made for the wrong target (100 of 172 never drawn with) and built again inside the first draw. Against main `1589982f`, two runs each: the title's worst frame 0.45–0.49 s → 0.08, ▶ PLAY's 1.1–1.6 s → 0.6, programs at her first door 208 → 137. (The door's own freeze, 4–7 s here before 2026-12-23 afternoon, went with polish-home's `ctx.repaint`, found at the same time; a dialogue's face, 18 shaders, with `ctx.drawCorner`.) MEDIUM: programs 143 → 139, frames over 100 ms on the route 12–15 → 10–13 |
+| **A race's start doesn't stand still** (session 3, `core/warm.js`, `partyGrid`) | one page on a machine of its own: longest frame 0.27–0.34 s → 0.16–0.18, silent on the wire 1.1–1.35 s → 0.66–0.82. The picture waits ~0.4 s behind the countdown, the clock and the line go on |
+| **A race keeps its host and every finish** (session 3, `party/net.js`, test `partyfreeze`) | a host frozen 4 s was replaced; a guest who took over never counted her OWN finish, and a replaced host's was lost → she has until 22 s after GO, both are told on |
 | `camsteady`'s now-and-then red ("camera jump 0.93", Forest Ave) | not the camera: a bus in her lane shoved the car the test drives on rails; the test clears it by its bodywork now. Shown by planting a bus (the same red on main), not caught in the red run itself |
 
 ### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
@@ -200,7 +203,41 @@ The heaviest look of each place (a town: every street both ways; a room: four di
 - **Batch 4's tests** (2026-12-23): on `00f4f91c9` 24 of 24 (core platform pack firststart foot camfix glidewall talkcam sharedhwy towntraffic2 party multiplayer qafriends friendsride camsteady avenue townlaps landmarks favors realpress whatsnew newpaint silentline wheelsroad); `unstuck` `trafficyield` `roadfeel` on the same game code (`9a18525ff`: a test file more). Only on `68f57e5a8`, before two merges of main: dealers dealerslot sweepcamera camgarage cardoors gfx world looktest.
 - **`unstuck`'s rest area was never one**: she had taken Lakewood's ramp, so the test's jump landed somewhere in the town or in the sand beyond it (green or red by luck, on main too). A town that isn't built yet takes her in however she leaves its ramp, a teleport too (`town/index.js`, `S.commit`); the route's own towns stand already and let go.
 
-## Next, from the coordinator (2026-12-23, 11:47 UTC): measure first, in this order
+## Session 3 (2026-12-23): what was asked, what it was
+1. **The race's freeze.** The 13–23 s were three pages on ONE graphics process: each waits for the others' work, no phone does. Alone it was a third of a second, plus over a second of silence although no frame was that long: frames starve while the chip builds shaders. Measure with `node scripts/smooth/racestart.js` (a browser a page).
+2. **The programs nobody draws with** (`node scripts/smooth/programs.js`). Not the sun's shadow: the headlight, the speed camera's flash and the farm's lamp joined the world after the first models (event `"lights"` now); the bloom's target (HIGH); shadow-only materials; two "does it build?" probes in a scene of their own. What is still idle at the title (~20) belongs to hidden things that show later: on purpose.
+3. **`checkShaderErrors` alone saves next to nothing** (1,282 → 1,193 ms of waiting): the next question three asks waits just as long. It's off for players; a shader that doesn't build still says so in the console.
+4. **Tried and dropped:** finishing all 60 shaders under the loading screen: title 2 s later on a slow phone. It only waits until they're built.
+5. **Tests that were red for reasons of their own:** `roomperf` (Midwood was still being built during its rounds, on main too), `atmos` (counted the road's chunks), `partyplus` (a van read in the middle of its half-second roll), `luluskeleton` (the shadow batch's tables had no name), the test clock (a short timer waited for the long one before it), `arcade` (51 draws: the wall clock's hands are one draw now, in every room).
+6. **A lesson:** a missing import made `skinWorks` answer "no", everybody was drawn in the old figure (+120 draws a street), and 27 green test files said nothing; only the route's draw count did. `shaders` checks it now.
+
+Never tried on a real phone. The seconds are software drawing on this machine; programs and draws are exact.
+
+## Next
+* ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
+* A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
+* **The full run on main 51377391666** (f87c68345, 2026-12-23 16:07 UTC). It doesn't contain session 3's part: what is red there is older. When this was
+  written 4 of its 16 machines were done (all four with reds), 12 still ran: read those too. Each red alone, on that commit and on today's main:
+
+| file | what it is | state |
+|---|---|---|
+| jlmtram | offline the trams run on the device's clock, the test rushed ahead of it | test on `fast: "real"`, green. Once, "the swept box is clear" found one nameless thing at z −93, x 3.8, y 1.9; not seen again, the check says what it is now |
+| doorexits-friendsil | she is set down in front of the King Dovid's steps since 9ce76a81, 6.6 m from the wall | measured from there, same 3.5 m; green |
+| lookpass3dressing | houses have a front wall with windows since 260733a1 | back panes = back windows, front ≥ 1, one draw; green |
+| nightlight | it read the screen after whatever was drawn next: a room being made ready draws one hidden pixel | waits for the picture itself; green |
+| arcade, arcade2 | the 51st draw: the wall clock's hands | one draw (in 90206aac5); green |
+| corporate | green alone on f87c68345 | once, under load? not explained |
+| phonestore | "back out" timed out | green alone on this branch; not tried on f87c68345 |
+| **qa15** | City Hall: closed windows, "ENTER at the door", stuck inside; 13 checks | NOT LOOKED AT: start here, it may be real |
+| **coneyparkmp2** | two friends' race on two lanes: one lane missing, her points not on the other screen | not looked at |
+| **qafriends2** | the guest can't get back in; `room` is null | not looked at |
+| animalslocals ("the train he's on"), animalsherdmp (3.58 m, limit 3), showit (89.6 %, limit 90), qatown (camera 1.77 m, limit 4.5) | | not looked at |
+| hudaway | known (coordinator) | |
+
+* The first full run WITH session 3's part: it changes `app.js`, `core/warm.js`, `models.js`, `party/net.js`. What would be mine: townspeople in the old figure (`shaders`),
+  a picture that stays standing at a race's start (`ctx.picture.stats()`), a light added after `"lights"`, a face or a photo without its glow.
+
+## (done) From the coordinator (2026-12-23, 11:47 UTC): measure first, in this order
 **Taken by session 3, branch `ci/polish-engine3`**, with the nightly's red list. This session (batches 1–5) ends with batch 5.
 Batch 5's tests, on `b6c768e40` (main `192e9ff54` is in it): 22 of 22 (towntraffic2 glidewall multiplayer camfix foot talkcam sweepcamera doors core platform pack party partyplus partyheist sharedhwy mpworld towntraffic friendsworld friendsride qafriends webfresh whatsnew), `towntraffic2` 4 of 4 more, four at a time. Never tried on a real phone.
 1. **A friends' race freezes at the start and changes its host.** (`ci/newlook-lulu`: `ci-artblock.md`, `polish.md`.) Every page stands still while shaders are built (13–23 s in software drawing, in `getProgramInfoLog` / `getShaderInfoLog`); `party/net.js › hostAlive` gives a silent host 4 s, another screen takes over, the results disagree (the three `party` reds, 1 of 16). Holding the host still for 6 s on purpose gives the same three.

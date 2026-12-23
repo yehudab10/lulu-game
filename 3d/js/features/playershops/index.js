@@ -29,6 +29,7 @@ import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
 import * as SVR from "./server.js";
 import * as HR from "./hearing.js";
+import "./phone.js";
 
 export const S = store(ID, { shops: {}, car: [], home: [], met: {}, day: null, log: [] });
 if (!S.shops || typeof S.shops !== "object") S.shops = {};

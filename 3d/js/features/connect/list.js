@@ -45,6 +45,9 @@ export function init() {
     for (const w of WORK) { w.named = true; w.can = () => !!q(w.has); ctx.day.addItem("job", w); }
     for (const l of LEADS) if (GO[l.id]) ctx.day.addItem("silly", { id: goId(l.id), named: true, kind: "event", ev: "talk:been:" + l.id, icon: l.icon || "🧭", short: l.name, text: `Go and see ${l.name.replace(/^The /, "the ")}`, ima: GO[l.id],
         get pin() { return pinOf(l, ctx.town && ctx.town.active ? ctx.town.id : "midwood"); } });
+    // (a kitchen of her own: now and then Ima's fun is that she eats something she made)
+    ctx.day.addItem("silly", { id: "cook", icon: "🍲", named: true, kind: "stat", stat: "homeCooked", n: 1, short: "Cook at home", text: "Cook something in your own kitchen", ima: "make yourself something hot, in your OWN kitchen, a person can't live on pizza",
+        can: () => !!q(() => ctx.home.startAt && ctx.realestate.owns(ctx.home.startAt.key) && ctx.purpose), get pin() { const s = q(() => ctx.home.startAt.key); return s ? "mine:" + s : null; } });
     // (somebody she knows is waiting for something: that's the best "fun" there is)
     const F = () => (live() && ctx.talk.carrying ? ctx.talk.carrying()[0] : null), fv = (k, or) => { const x = q(F); return x ? k(x) : or; };
     ctx.day.addItem("silly", { id: "favor", icon: "🫶", named: true, kind: "event", ev: "connect:favorStep", can: () => !!q(F),
@@ -60,13 +63,14 @@ export function init() {
         if (!live()) return null;
         if (q(F)) return "favor";
         const days = ctx.day.debug.DAY.days | 0;
-        if (days >= LIST.newDays && d % LIST.everyLater) return null;
+        if (days >= LIST.newDays && d % LIST.everyLater) return d % 5 === 0 ? "cook" : null;
         // (one of the next three, a different one each day: "go bowling" six days running was a mother with one idea)
         const tier = T().tierNow(), all = LEADS.filter(x => GO[x.id] && x.tier <= tier && undone(x));
         const there = all.filter(x => q(() => ctx.pins.get(pinOf(x, ctx.town && ctx.town.active ? ctx.town.id : "midwood"))));      // (only where the Map can lead her)
         const L = (there.length ? there : all).slice(0, 3);
         const n = Math.round(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 86400000);
-        return L.length ? goId(L[n % L.length].id) : null;
+        // (later it's every third day: the day itself then always gave the same one of three, and it was bowling again for a month)
+        return L.length ? goId(L[(days >= LIST.newDays ? Math.floor(n / LIST.everyLater) : n) % L.length].id) : null;
     });
     // up from the table with the list done, her first evenings: the line on her screen was empty and nobody said a word. Ima does, and
     // the arrow leads there (a ping: one tap puts it away)

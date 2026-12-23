@@ -42,6 +42,7 @@ module.exports = {
     await L(`(async () => { const I = await import("/3d/js/features/phone/inbox.js");
       for (const p of I._allPins()) { try { if (p.row()) p.visible = () => true; } catch (e) { /* its row needs real data */ } }
       for (let i = 0; i < 14; i++) I.post({ from: "Sender " + i, emoji: "💬", msg: "message " + i, thread: "t" + i, need: true }); return true; })()`);
+    await g(`((ctx.stocks && (ctx.stocks.debug.S.acct.practice = true)), 1)`);      // (a rich player HAS an account: without one Stocks is an invitation, under what is hers)
     const kept = await g(`ctx.phone.inbox.msgs.length`);
     for (const [w, h] of SIZES) {
       await t.page.setViewportSize({ width: w, height: h });

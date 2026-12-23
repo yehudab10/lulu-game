@@ -247,7 +247,7 @@ function snapshot(cam, mph) {
         const prev = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), sm = r.shadowMap.autoUpdate;
         r.setClearColor("#B9D7EC", 1);                                          // (the sky is drawn elsewhere: a pale sky behind)
         r.shadowMap.autoUpdate = false;
-        try { r.setRenderTarget(null); r.clear(); r.render(ctx.scene, c); }
+        try { r.setRenderTarget(null); r.clear(); ctx.drawPicture(ctx.scene, c); }
         finally { r.shadowMap.autoUpdate = sm; r.setRenderTarget(prev); r.setClearColor(cc, ca); }
         const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
         const g = cv.getContext("2d");
@@ -478,6 +478,8 @@ function chipTick() {
 // ── wiring ──
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) CM.spotRm = ctx.foot.addSpot(mailSpot);
+});
+on("lights", () => {
     CM.light = new THREE.PointLight("#ffffff", 0, 14, 1.6);
     ctx.scene.add(CM.light);
 });

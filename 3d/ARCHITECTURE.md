@@ -461,6 +461,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     frames, linked beside the game, and drawn once unseen (a driver finishes a shader at its first draw) only when nobody would see a long frame: the title,
     ❚❚, a conversation, she stands still. **New kinds of materials in rooms:** `RK_PART=1/3 node scripts/roomkit.js` (three parts), then `--write`; `--check [room…]`
     says what a room still has to make itself. `?roomkit=0` = off. Test `roomkit`.
+    What a room must not do to stay in it: `set.sun.castShadow = false` (say `flatSun(set)`: the same picture, the shared shaders), a `fog` of its own indoors, more than
+    8 point lamps, a SpotLight. A room that needs one of those lists its own (`stageLights: { spots | day: { sky, fog }, specs }`, the list from `node scripts/roomkit.js --check <room>`) and they're asked for on her way there.
   * `core/raytree.js › boxRay`: `mesh.raycast` for a small thing that BENDS (an animal): three.js bends every corner on the processor for each of the camera's rays.
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
@@ -480,6 +482,24 @@ The line carries one thing at a time: the scripts → what the title's picture s
     browser's own shader cache makes a second visit cheaper on a real device. Its own cost (4× CPU): 0.14–0.17 ms a
     frame driving, 0.5–0.65 ms in towns / rooms; an off-scene tree is tracked by its top group only (~340 entries, was
     ~4,400 parts).
+    **Made once, for the picture it's drawn in** (`ci/polish-engine`, 2026-12-23; test `shaders`; `node scripts/smooth/programs.js` lists every
+    program, who asked for it, and which were never drawn with). A program's key holds the target's color space + tone mapping and the
+    NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
+    - HIGH draws into the bloom's target: `app.js › compileForPicture` compiles for it (everything made ahead was made for the canvas, and
+      again inside the first draw). A caller that sets its own render target first is left alone.
+    - Whoever copies the canvas right after a draw uses **`ctx.repaint()`** (the picture as it is now: a soft cut, a photo, a bug report),
+      `ctx.drawPicture(scene, cam)` (another camera's: the speed camera), a small one into its own viewport (a dialogue's face) with `ctx.drawCorner(scene, cam, px)`; never `renderer.render()` to the canvas:
+      it has no bloom, and on HIGH every shader in it is built a second time (the first door: 50 at once, 5 s here → 0.3 s).
+    - A light that lives in the WORLD (lit or dark) is added on the event `"lights"` (`app.js › boot`, before any model loads: the headlight,
+      the speed camera's flash), never later: the number of lights is in every shader's key, one more = all of them made again.
+    - A material that only casts (`userData.shadowOnly`) has none; the shadow map's own depth shaders are asked for at boot (`warmShadows`).
+    - A "does it build here?" probe compiles in the world's light (`skinWorks`, `npcWorks`): it IS the shader the crowd uses then.
+    - **First use, ahead of time** (`finish`): three asks the driver for a program's uniforms the first time it draws with it, and each such
+      question waits for all the chip has to do. They're put as soon as the driver says "built", ≤ 4 ms a frame. `?finish=0` = off.
+    - **`ctx.picture.hold(ms)`**: the last picture stays until the new one's shaders are built, at most `ms`; the game, the clock and the
+      network go on. For a cut under something that is up anyway (a friends' race: the countdown). Not for a door or a walk.
+    - `checkShaderErrors` is on in `?test` and off for players (`?shaderlog=1` / `0`); by itself it saves nearly nothing (the uniforms question
+      waits just as long). A shader that doesn't build is still `[shader] … didn't build` in the console.
   * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
     times a sign (a whole-canvas copy each: ~1 s in the first frame of Ima's house); now on a small copy of that sign + its
     gutter — bit-identical atlas.
@@ -1333,6 +1353,13 @@ players about it runs as ever. Something of yours that moves behind the pause me
 
 **A line that dies without a word** (`core/line.js` › `watch`, both nets; test `silentline`): the device's network changed, the page came back, or
 friends are here and nothing has come for 5 s (20 s in the shared world) → one ping; no answer in 4 s → a new socket.
+
+**A host who stands still** (`party/net.js`; test `partyfreeze`). A silent host is replaced after 4 s + 20 of the others' frames, but as a race / trip begins
+every page builds its road and may stand still: until 22 s after GO (`START_PATIENCE`; dash + tag 5 s: they need her from the first coin) her silence counts
+for nothing. Nobody needs the host before the first finish, so one who is really gone holds nobody up; a closed connection counts at once. A page whose
+FRAMES starve (the chip is busy, timers run) sends a heartbeat without a pose once a second, ≤ 15 s (`beat`). And whoever takes over handles what she had
+told the silent host; a host who was replaced tells the new one the game's events only she knew, under their old numbers (`N.own`, `GAME_EVENTS`):
+a finish used to be lost, and two screens showed different results.
 
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
@@ -4943,6 +4970,11 @@ wraps `ctx.er.admit` while `region.abroad` → 🚑 Ichud Kugel (data `MEDIC`: t
 wing — drawn only then; `CABIN.window`), `CB.viewMix()` for tests. Tests `abroad.js` (on a phone held upright: the gate rows,
 the passport, the whole trip, missing a flight, turned back when wanted, 0 coins gets home, a reload abroad, Dina) +
 `abroadmp.js` (two pages: JOIN across the ocean refused both ways, allowed within one).
+
+## A dinner at a table (`features/dinner/`)
+`dinner(rt, "kitchen" | "window")` is one async run: talk → salads → main → tea → bill; every eating part is a room mode whose ✋ is one bite (`eating`: fork to the plate → `food.left(id, k)` → mouth), so the food on the
+table is the state. A room mode may say `prompt` (a string or a function): the engine writes it by the ✋ while the mode runs. Her chair is a frame (`at(C, u, f)`: u to her right, f away from her): plates, the waiter's place and the three lenses
+(`LENS`) are written in it, so a new table is one row in `TABLES`. A question's first row can't be picked in the first 0.22 s after its words finished by themselves (`core/dialog.js › fresh`).
 
 ## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
 **One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,

@@ -43,6 +43,7 @@ import { tick as partyTick, roam, P as PP, nearest as nearTen, friendDecor } fro
 import { SHARED } from "../together/rooms.js";
 import * as SVR from "./server.js";
 import * as GOTO from "./goto.js";
+import "./phone.js";
 import * as VISIT from "./visit.js";
 import * as GONE from "./gone.js";
 import { layoutYard, clearYard, ownMailbox, yardCount } from "./yard.js";

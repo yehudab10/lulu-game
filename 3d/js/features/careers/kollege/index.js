@@ -130,7 +130,7 @@ HOOKS.build.push(rt => {
 const ADLER = ["I'm supervising. From here. This is the chair they gave me.", "The plan is eleven pages. I wrote it. I'm sorry.", "The tablet's syncing. Don't touch it. Don't look at it.", "If you're not sure, ask me. That's what the small chair is for."];
 HOOKS.build.push(rt => {
     rt.person("super", "npcWoman", AT.superSeat, { name: "Mrs. Adler", colors: { Top: "#6A4C93", Bottom: "#2F2F36", Hair: "#8D6E63" }, pose: { sit: true }, faceLulu: false, collide: false, y: -0.14 });      // (the chair's seat is 0.3 m up: a very small chair)
-    let said = 0;
+    let said = Math.floor(Date.now() / 86400000);
     rt.hot({ id: "super", x: AT.superTalk.x, z: AT.superTalk.z, who: "super", r: 1.25, label: "🧩 Talk to Mrs. Adler",
         action: rt2 => rt2.say("Mrs. Adler", ADLER[said++ % ADLER.length], { person: rt2.byId.super, emoji: "🧩", color: "#00897B" }) });
 });

@@ -163,7 +163,7 @@ export function lodInfo() { let far = 0, n = 0; for (const l of live) { if (!l.r
 const SH = { live: new Set(), cache: new Map(), mats: new Map(), on: true, frame: 0, dropped: 0 };
 function shMat(side) {
     let m = SH.mats.get(side);
-    if (!m) { m = new THREE.MeshBasicMaterial({ side }); m.name = "ShadowProxy"; SH.mats.set(side, m); }
+    if (!m) { m = new THREE.MeshBasicMaterial({ side }); m.name = "ShadowProxy"; m.userData.shadowOnly = true; SH.mats.set(side, m); }
     return m;
 }
 function shGeometry(list) {
@@ -326,21 +326,23 @@ function sideBatch(side) {
     let sb = PB.sides.get(side);
     if (sb) return sb;
     const mat = new THREE.MeshBasicMaterial({ side });
-    mat.name = "ShadowBatch";
+    mat.name = "ShadowBatch"; mat.userData.shadowOnly = true;
     const m = new THREE.BatchedMesh(128, 16384, 32768, mat);
     m.name = "shadowBatch";
     m.castShadow = true; m.receiveShadow = false; m.visible = false; m.frustumCulled = false;
     m.sortObjects = false; m.perObjectFrustumCulled = true;
     m.matrixAutoUpdate = false;
     sb = { side, mesh: m, geos: new Map(), verts: 0, idx: 0, insts: 0, cap: { v: 16384, i: 32768, n: 128 }, used: false };
-    PB.sides.set(side, sb);
+    PB.sides.set(side, sb); sbTables(m);
     return sb;
 }
 function sbGrow(sb, needV, needI, needN) {
     const c = sb.cap, m = sb.mesh;
     if (needV > c.v || needI > c.i) { c.v = Math.max(c.v * 2, needV); c.i = Math.max(c.i * 2, needI); m.setGeometrySize(c.v, c.i); }
-    if (needN > c.n) { c.n = Math.max(c.n * 2, needN); m.setInstanceCount(c.n); }
+    if (needN > c.n) { c.n = Math.max(c.n * 2, needN); m.setInstanceCount(c.n); sbTables(m); }
 }
+/** Its two little tables (where each one stands, which are drawn) are never in the scene as anybody's texture: this cache's, by name. */
+function sbTables(m) { for (const x of [m._matricesTexture, m._indirectTexture]) if (x) keep(x, "shadow"); }
 function sbGeometry(sb, src) {
     let g = sb.geos.get(src);
     if (g != null) return g;

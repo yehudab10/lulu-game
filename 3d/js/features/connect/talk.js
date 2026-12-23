@@ -311,6 +311,14 @@ ctx.talk = {
     /** Is this news (the tale `id`, within `days`)? → its record | null */
     has(id, days = 5) { const r = S.tales.find(x => x.id === id); return r && now() - r.at < days * 86400000 ? r : null; },
     been: p => !!S.been[p],
+    /** The biggest fresh story that nobody has brought up in `key` yet (guests.js: her own door) → { id, you, her } | null · use: it's been brought up. */
+    gossip(key, use = false) {
+        const L = S.tales.filter(r => { const t = byId(r.id); return t && t.big >= 2 && fresh(r, now()) && !/^guest/.test(r.id) && !(r.said || []).includes(key); }).sort((a, b) => byId(b.id).big - byId(a.id).big || b.at - a.at), r = L[0];
+        if (!r) return null;
+        if (use) { r.said.push(key); saveSoon(); }
+        const w = Object.assign({ n: "a lot", name: "somebody small" }, r.v), what = byId(r.id).what;
+        return { id: r.id, you: fill(what, w, true), her: fill(what, w, false) };
+    },
     /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
     waiting: kind => live() && !!tale(kind, { peek: true }),
     debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),

@@ -17,6 +17,9 @@ module.exports = {
     const at = async (P, d, near, what) => { await P.frames(60); const w = await P.game(F.PL), m = F.dist(w, d); t.check(`${what}: on foot in Jerusalem, ${m.toFixed(1)} m away`, w.foot && w.st === "footRun" && w.town === "jerusalem" && m < near && !w.bad, JSON.stringify(w)); };
     if (!await start(A) || !await start(B)) return;
     const d = await F.inside(t, A, KD); if (!d) return;
+    // (the King Dovid's door is deep under its portico: it sets her down in front of the steps, 6.6 m from the wall — features/ilhotel/index.js › out, 2026-12-23)
+    const step = await A.game(`(() => { const o = ctx.ilhotel.debug.W.places.find(p => p.kind === "hotel").out; return { x: o.x, z: o.z }; })()`);
+    t.check("the foot of the steps is the hotel's own front", F.dist(step, d) < 9, JSON.stringify({ step, d }));
     const h = await F.host(t, A); if (!h) return;
     if (!await F.join(B, h)) return;
     await at(B, d, 14, "B joined A who's inside the hotel → its door");
@@ -24,10 +27,10 @@ module.exports = {
       await B.game(`(ctx.group.leave(), true)`); await B.frames(60);
       t.check("B leaves the group inside the lobby: still in the room", await B.game(`!ctx.group.active && ${F.READY}`));
       await B.game(`(__interiors.room.leave(), true)`); await B.until(`ctx.state === "footRun"`, "B: out", 30000);
-      await at(B, d, 3.5, "B left the group inside, then walked out");
+      await at(B, step, 3.5, "B left the group inside, then walked out: at the foot of its steps");
     }
     await A.game(`(__interiors.room.leave(), true)`); await A.until(`ctx.state === "footRun"`, "A: out", 30000);
-    await at(A, d, 3.5, "A walked out after her friend was gone");
+    await at(A, step, 3.5, "A walked out after her friend was gone: at the foot of its steps");
     await A.game(`(() => { ctx.party.active && ctx.group.leave(); const F = ctx.foot.debug.F, p = ctx.town.spot && ctx.town.spot("yaffo"); return true; })()`); await A.frames(20);
     const h2 = await F.host(t, A); if (!h2) return;
     if (!await F.inside(t, B, KD)) return;

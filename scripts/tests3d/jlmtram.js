@@ -27,7 +27,7 @@ function analyse(rows) {
   return { rev: revT.length, jump: +jump.toFixed(2), dMin: +Math.min(...ds).toFixed(2), dMax: +Math.max(...ds).toFixed(2), off: rows.filter(r => !r.on).length, n: rows.length, tramMin: +Math.min(...rows.map(r => r.tr)).toFixed(1) };
 }
 module.exports = {
-  name: "jlmtram",
+  name: "jlmtram", fast: "real",      // (the trams run on the DEVICE's clock: rushed frames left them behind: "60 frames later" was under a second, and she rode past the test's patience)
   viewport: { width: 390, height: 844 },
   query: "&enable=town,useit,foot,homes,unstuck,atmos&abroad=il&town=jerusalem",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
@@ -156,7 +156,7 @@ module.exports = {
         ctx.scene.traverse(o => { if (!o.isMesh || !o.visible || skip(o)) return; const pos = o.geometry && o.geometry.attributes.position; if (!pos) return; o.updateMatrixWorld();
           const n = o.isInstancedMesh ? o.count : 1;
           for (let k = 0; k < n; k++) { if (o.isInstancedMesh) { o.getMatrixAt(k, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld);
-            for (let i = 0; i < pos.count; i += (pos.count > 60000 ? 2 : 1)) { v.fromBufferAttribute(pos, i).applyMatrix4(m); verts++; if (v.y < 0.3 || v.y > 3.4) continue; const l = P.toLocal(v.x, v.z, {}); if (inBox(l.x, l.z, v.y)) { note([o.name, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name].filter(Boolean).join("<") + " @" + Math.round(l.z) + " x" + l.x.toFixed(1) + " y" + v.y.toFixed(1)); break; } } } });
+            for (let i = 0; i < pos.count; i += (pos.count > 60000 ? 2 : 1)) { v.fromBufferAttribute(pos, i).applyMatrix4(m); verts++; if (v.y < 0.3 || v.y > 3.4) continue; const l = P.toLocal(v.x, v.z, {}); if (inBox(l.x, l.z, v.y)) { note([o.name || o.type + ":" + o.geometry.type + ":" + (o.material.name || o.material.type) + (o.material.map ? ":picture" : "") + " #" + pos.count, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name].filter(Boolean).join("<") + " @" + Math.round(l.z) + " x" + l.x.toFixed(1) + " y" + v.y.toFixed(1)); break; } } } });
         // the people standing about (the crowd's standers) + the walkers' lanes
         const C = ctx.homes.debug && ctx.homes.debug.CR; let ppl = 0;
         if (C) for (const p of C.peds) { if (!p.stand) continue; const l = P.toLocal(p.x, p.z, {}); ppl++; if (inBox(l.x, l.z, null, 0.35)) note("person " + p.type + " @" + Math.round(l.z)); }

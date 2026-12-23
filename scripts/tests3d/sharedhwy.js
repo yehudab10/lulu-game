@@ -154,9 +154,10 @@ async function body(t, pages) {
   t.check("A1: a steamroller crawls (its own slow speed, on the clock)", !rl || (rl[0] === "roadevents_roller" && Math.abs(rl[1] - 45) < 1), JSON.stringify(rl));
   // she's parked beside a steamroller, in the other lane up ahead: a car coming up behind it pulls out round it. (Which one, and when: the world's
   // plan is asked where a quicker car will next be right behind one, in its lane. It took the first steamroller and hoped: on a thin stretch
-  // nobody came in a minute)
+  // nobody came in a minute; then it looked 150 s ahead, and at some hours the next one on these 16 km comes later than that. Ten minutes: sampled round
+  // the clock on 2026-12-23 there is one within 84 s on 48 km, every time)
   const MEET = `(() => { const D = ctx.party._debug, t0 = Math.round(ctx.worldClock.now()); let best = null;
-    for (let w = 14; w <= 150 && !best; w += 2) { const L = D.trafficAt(t0 + w * 1000, 0, ${LAP}).filter(c => c.dir > 0), soon = new Map(D.trafficAt(t0 + (w + 4) * 1000, 0, ${LAP}).map(c => [c.key, c.s]));
+    for (let w = 14; w <= 600 && !best; w += 2) { const L = D.trafficAt(t0 + w * 1000, 0, ${LAP}).filter(c => c.dir > 0), soon = new Map(D.trafficAt(t0 + (w + 4) * 1000, 0, ${LAP}).map(c => [c.key, c.s]));
       for (const r of L) { if (r.kind !== "roadevents_roller" || r.s < 300 || r.s > ${LAP} - 600) continue; const c = L.find(c => c !== r && !/^roadevents_/.test(c.kind) && Math.abs(c.d - r.d) < 1 && r.s - c.s > 25 && r.s - c.s < 70 && soon.get(c.key) - c.s > (soon.get(r.key) - r.s) + 20); if (c) { best = { w, key: r.key, by: c.key, s: r.s, d: r.d }; break; } } }
     return best; })()`;
   const back0 = await g(`[ctx.car.s, ctx.car.d]`), meet = rvA.some(x => x[1] === "roadevents_roller") ? await g(MEET) : null;
@@ -437,13 +438,18 @@ async function body(t, pages) {
   console.log(`   PERF shared highway: online ${a1.cars} cars / ${a1.calls} calls · offline ${a2.cars} cars / ${a2.calls} calls`);
   t.check("the shared traffic is no busier than a solo run's (≤ 16 cars in range)", a1.cars <= 16, JSON.stringify({ online: a1, offline: a2 }));
   // ── SHARED EVERYTHING D: a public room built from the world clock — the same people at the same spots for both ──
-  const WHO = `(() => { const r = window.__interiors && __interiors.room; return r && r.people ? r.people.map(q => q.id) : null; })()`;      // (red twice on 2026-12-23 with the first four the same: who else was there?)
-  const ROOMQ = `(() => { const r = window.__interiors && __interiors.room; return r && r.people && r.people.length ? r.people.map(q => { const o = q.obj || (q.p && q.p.obj); return o ? [Math.round(o.position.x * 10), Math.round(o.position.z * 10)] : null; }) : null; })()`;
+  // (who, and at which seat: q.home. Where a body is at this moment isn't the same thing: patron1 slides off the stool now and then, by the shared clock,
+  //  up to 0.35 m for 1.3 s, and the two screens are read one after the other. Red twice at 14:15 UTC on 2026-12-23, on two machines at once. So each body
+  //  is near its own seat on both, and the seats are the same)
+  const ROOMQ = `(() => { const r = window.__interiors && __interiors.room; return r && r.people && r.people.length ? r.people.map(q => [q.id, Math.round(q.home.x * 100), Math.round(q.home.z * 100)]) : null; })()`;
+  const ASTRAY = `__interiors.room.people.filter(q => { const o = q.obj || (q.p && q.p.obj); return o.parent === __interiors.room.set.scene && Math.hypot(o.position.x - q.home.x, o.position.z - q.home.z) > 0.5; }).map(q => q.id)`;
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = false; })), true)`);
   await A.until(`ctx.mp.worldSky.on()`, "A back online", 60000);
   await g(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`); await B.game(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`);
   const inA = await A.until(`!!${ROOMQ}`, "A: in the bar", 40000), inB = await B.until(`!!${ROOMQ}`, "B: in the bar", 40000);
   const pA = inA && await A.L(ROOMQ), pB = inB && await B.L(ROOMQ);
-  t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ who: await A.L(WHO), a: pA, whoB: await B.L(WHO), b: pB }));
+  t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ a: pA, b: pB }));
+  const astray = [await A.L(ASTRAY), await B.L(ASTRAY)];
+  t.check("D: …and everybody is at that seat on both", astray.every(x => x.length === 0), JSON.stringify(astray));
   for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the bar", 30000); }
 }

@@ -749,7 +749,7 @@ function phonePin() {
         ctx.phone.addPin({
             id: "arcade", order: 57, head: NAME, headIcon: "🕹️",
             visible: () => !dina() && (S.seen || S.credits > 0 || S.tickets > 0),
-            row: () => ({ icon: "🕹️", color: "#AD1457", title: NAME, sub: `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets` }),
+            row: () => { const none = !(S.credits > 0 || S.tickets + S.loose > 0 || S.prizes.length); return { icon: "🕹️", color: "#AD1457", title: NAME, sub: none ? "Games, tickets and a wall of prizes on Avenue M." : `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets`, none }; },
             render(el) {
                 const won = S.prizes.map(id => prizeById(id)).filter(Boolean);
                 const plush = Object.entries(S.plush).filter(([, n]) => n > 0).map(([id, n]) => { const p = PLUSH.find(q => q.id === id); return p ? `${p.name.replace(/^a /, "")} × ${n}` : ""; }).filter(Boolean);

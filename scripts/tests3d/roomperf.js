@@ -66,6 +66,9 @@ module.exports = {
     const first = {}, last = {}, memAt = {};
     // (every shader the graphics card is asked to make — each is a wait at the door)
     await t.L(`(() => { const P = WebGL2RenderingContext.prototype, o = P.linkProgram; window.__links = 0; P.linkProgram = function () { window.__links++; return o.apply(this, arguments); }; return true; })()`);
+    // (the street around her house is still being built, a few pieces a frame: what came with it in round 3 or 5 counted as a room's leak, on a slow
+    //  machine more often. First let it stand: nothing new on the card for four looks in a row)
+    for (let k = 0, calm = 0, was = ""; k < 60 && calm < 4; k++) { await t.frames(45); const m = await mem(), now = [m.links, m.geos, m.tex].join(); calm = now === was ? calm + 1 : 0; was = now; if (calm === 4) console.log("roomperf: the street stands after " + (k + 1) * 45 + " frames", now); }
     for (let round = 1; round <= ROUNDS; round++) {
       const measure = round === 1 || round === ROUNDS;
       for (const room of ROOMS) {
@@ -75,6 +78,9 @@ module.exports = {
         if (pf) console.log("roomperf", room, MAINQ, "visit", round, JSON.stringify(pf));
       }
       memAt[round] = await mem();
+      // (what is new since the last round, by name: whose shader it is)
+      const news = await t.game(`(() => { const who = ${require("../smooth/programs.js").WHO}, K = window.__progs || (window.__progs = new Set()), out = []; for (const p of L3.renderer.info.programs) if (!K.has(p)) { K.add(p); out.push(p.type + " " + p.name + " (" + p.usedTimes + ") · " + who(p)); } return out; })()`);
+      if (round > 1 && news.length) console.log("roomperf new shaders in round " + round + ":\n     " + news.join("\n     "));
       console.log("roomperf memory after round", round, JSON.stringify(memAt[round]));
     }
     for (const room of ROOMS) {

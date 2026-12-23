@@ -401,7 +401,9 @@ export function* buildTownSteps(def) {
             const u0 = st.cross[k].a + 14, u1 = st.cross[k + 1].a - 14;
             if (u1 - u0 < 6) continue;
             const side = (st.id + k) % 2 ? 1 : -1;      // a lamp at mid-block, alternating sides
-            const mid = (u0 + u1) / 2 + 6, lp = streetPoint(st, mid, side * (st.walk - 0.4), {}), lc = streetPoint(st, mid, 0, {});
+            const M0 = (u0 + u1) / 2 + 6, free = u => { const p = streetPoint(st, u, side * (st.walk - 0.4), {}); return u > u0 && u < u1 && !(T.entries || []).some(e => Math.hypot(e.x - p.x, e.z - p.z) < 3.6); };
+            // (never in the middle of a front door: the shul's on County Line Rd had one)
+            const mid = free(M0) ? M0 : [-4, 4, -6, 6, -8, 8].map(k => M0 + k).find(free) || M0, lp = streetPoint(st, mid, side * (st.walk - 0.4), {}), lc = streetPoint(st, mid, 0, {});
             lampAt(lp.x, lp.z, Math.atan2(lc.x - lp.x, lc.z - lp.z));
             // (a town with `lampGap` — Jerusalem, Tel Aviv: long blocks that went pitch dark between two corners — has one every so many m)
             if (def.lampGap && !st.data.dark) for (const dir of [-1, 1]) for (let j = 1, u = mid + dir * def.lampGap; u > u0 - 2 && u < u1 + 2; j++, u += dir * def.lampGap) {
@@ -459,7 +461,9 @@ export function* buildTownSteps(def) {
             atlas.quad(oneWayUV()[st.oneway > 0 ? 1 : 0], x + Math.sin(yaw) * 0.03, y, z + Math.cos(yaw) * 0.03, yaw, 1.05, 0.33);
             atlas.quad(oneWayUV()[st.oneway > 0 ? 0 : 1], x - Math.sin(yaw) * 0.03, y, z - Math.cos(yaw) * 0.03, yaw + Math.PI, 1.05, 0.33);
         }
-        const lx = n.x - Bs.ux * (A.outer + 2) / sn - A.ux * (Bs.outer + 2) / sn, lz = n.z - Bs.uz * (A.outer + 2) / sn - A.uz * (Bs.outer + 2) / sn;
+        let lx = n.x - Bs.ux * (A.outer + 2) / sn - A.ux * (Bs.outer + 2) / sn, lz = n.z - Bs.uz * (A.outer + 2) / sn - A.uz * (Bs.outer + 2) / sn;
+        // (a corner building's door right there: a few steps along, away from the crossing)
+        for (let k = 0; k < 3 && (T.entries || []).some(e => Math.hypot(e.x - lx, e.z - lz) < 3); k++) { lx -= A.ux * 1.6; lz -= A.uz * 1.6; }
         lampAt(lx, lz, Math.atan2(n.x - lx, n.z - lz));
         yield "street furniture@383";
     }
@@ -965,6 +969,9 @@ export function lotSpot(spot) {
 }
 /** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
 const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;
+/** …and the public buildings: a broad walk from the steps to the sidewalk (ci/polish-home: the bank, the hospital, the shul and the precinct stood behind a
+ *  strip of lawn nobody had ever walked on). Not a lot, a yard or a house. */
+const PAVE_PUBLIC = /^(town_hall|town_yeshiva|town_mw_shul|town_mw_apts)$/, NO_WALK = /_lot$|impound|carbase|frame|duplex|house/;
 /** A CLEARING: a gap of c.w metres in a face of houses, `{ block: "k,l", face, u?, w, d, spot }` in the town's data (def.clearings). The
  *  face is laid out as ever, with the same dice, and the houses in the gap are left out: nothing else in the town moves, so no
  *  front door gets another address (features/works' lots; a `uses` lot re-rolls the whole town after it). */
@@ -987,9 +994,19 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         // (ci/lookpass: a SHOP's front is paved from its wall out to the sidewalk — the sidewalk's own concrete, in the same
         //  merged mesh (no new draw call). Brooklyn's store rows stood on a band of lawn; houses keep their lawns)
         if (PAVE_SHOPS.test((it.use && (models[it.use.key] ? it.use.key : it.use.fallback)) || it.key) && !B.def.paveToFronts) {
-            const h = D.w / 2 + 0.25, a = it.u - h, b = it.u + h, o = FRONT - WALK + 0.15;
+            // (…and across the gap to the shop next door: a green stripe between any two of them)
+            const h = D.w / 2 + 0.25, side = q => { let g = 0.25, last = true; for (const n of items) { if (n === it || !DIMS[n.key] && !n.use) continue; const N = DIMS[n.key] || (n.use && n.use.dims) || { w: 10 }, s = (n.u - it.u) * q; if (s > 0) { last = false; const e = s - (N.w + D.w) / 2; if (e > 0 && e < 5 && PAVE_SHOPS.test((n.use && (models[n.use.key] ? n.use.key : n.use.fallback)) || n.key)) g = Math.max(g, e / 2 + 0.02); } } if (last) { const e = q > 0 ? fr.len - it.u - D.w / 2 : it.u - D.w / 2; if (e > 0 && e < 9) g = e + FRONT - WALK + 0.1; } return D.w / 2 + g; };      // (last: to the corner)
+            const a = it.u - side(-1), b = it.u + side(1), o = FRONT - WALK + 0.15;
             const P = (u, d) => [fr.ox + fr.ux * u + fr.nx * d, fr.oz + fr.uz * u + fr.nz * d];
-            B.walks.push({ pts: [P(a, -0.2), P(b, -0.2), P(b, o), P(a, o)], y: 0.045, color: null });
+            const z0 = -D.prot - 0.1;      // (right up to the glass: the awning reaches further out than the wall, and a strip of lawn was left under it)
+            B.walks.push({ pts: [P(a, z0), P(b, z0), P(b, o), P(a, o)], y: 0.045, color: null });
+        } else {
+            const pk = (it.use && (models[it.use.key] ? it.use.key : it.use.fallback)) || it.key;
+            if (!cut && !B.def.paveToFronts && (PAVE_PUBLIC.test(pk) || it.use && !it.use.lot && !NO_WALK.test(pk))) {
+                const w = Math.min(4, D.w * 0.2), o = FRONT - WALK + 0.15, P = (u, d) => [fr.ox + fr.ux * u + fr.nx * d, fr.oz + fr.uz * u + fr.nz * d], z0 = -Math.min(D.prot, 1.2);
+                B.walks.push({ pts: [P(it.u - w, z0), P(it.u + w, z0), P(it.u + w, o), P(it.u - w, o)], y: 0.045, color: null });
+                const q = P(it.u, FRONT - WALK + 0.4); (T.entries || (T.entries = [])).push({ x: q[0], z: q[1] });      // (no lamppost in front of it)
+            }
         }
         if (cut && it.key === "van") { if (PARKED.length > 1) R(); R(); continue; }          // (parkedCar's two throws)
         if (it.key === "van") {         // a minivan in the driveway, nose to the street
@@ -1072,6 +1089,10 @@ function* placeFace(B, kind, fr, counters, clear = null) {
                 const dg = new THREE.PlaneGeometry(w, z1 - z0); dg.rotateX(-Math.PI / 2); dg.translate(x, 0.04, (z0 + z1) / 2); dg.applyMatrix4(mtx(sx, sz, fr.rot)); addColored(merge, dg, color, sx, sz, "flat");
             }
         }
+        // (the yeshivas' and shuls' way in was a black hole in a gray slab: a wooden frame, a lit window over the door, two lanterns. The door itself swings: doors.js)
+        if (k === "town_yeshiva") { const M = mtx(sx, sz, fr.rot), b = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); g.applyMatrix4(M); addColored(merge, g, c, sx, sz, "fronts"); }, Z = 10.2;
+            for (const q of [-1, 1]) { b(0.24, 3.1, 0.24, "#6B4226", q * 1.44, 1.55, Z); b(0.3, 0.16, 0.3, "#37302A", q * 2.0, 2.28, Z + 0.1); b(0.2, 0.36, 0.2, "#FFE2A0", q * 2.0, 2.54, Z + 0.1); b(0.32, 0.1, 0.32, "#37302A", q * 2.0, 2.77, Z + 0.1); }
+            b(3.12, 0.2, 0.26, "#6B4226", 0, 3.12, Z); b(2.64, 0.72, 0.1, "#F3D9A0", 0, 3.58, Z); b(3.12, 0.16, 0.26, "#6B4226", 0, 4.0, Z); for (const x of [-1.44, -0.44, 0.44, 1.44]) b(0.1, 0.76, 0.16, "#6B4226", x, 3.58, Z); b(4.9, 0.22, 0.5, "#D8D2C6", 0, 4.86, 9.95); }
         if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")

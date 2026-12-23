@@ -33,8 +33,9 @@ module.exports = {
     const k = await g(`(() => { const H = ctx.homes.homes(), F = ctx.foot.debug.F; let best = -1, bd = 1e9; H.forEach((h, i) => { const d = h.door || h; if (d.x == null) return; const dd = Math.hypot(d.x - F.pos.x, d.z - F.pos.z); if (dd > 25 && dd < bd) { bd = dd; best = i; } }); return best; })()`);
     if (await g(`ctx.homes.enter(${k}, "guest", "door")`) && await inRoom("home")) {
       await t.frames(20);
-      const w = await g(`(() => { const r = __interiors.room, V = r.data.V; let im = null; r.set.scene.traverse(m => { if (m.name === "WindowView") im = m; }); return { windows: V.windows.length, panes: im ? im.count : 0, map: !!(im && im.material.map), z: im ? (() => { const M = new im.matrix.constructor(); im.getMatrixAt(0, M); return +M.elements[14].toFixed(3); })() : null }; })()`);
-      t.check(`(5) a house's ${w.windows} windows each show the street (${w.panes} painted panes, one draw)`, w.windows > 0 && w.panes === w.windows && w.map, JSON.stringify(w));
+      // (the back wall's windows; since 2026-12-23 the wall she came in through has some of its own, and the street shows through the open door: the same draw)
+      const w = await g(`(() => { const r = __interiors.room, V = r.data.V; const ims = []; r.set.scene.traverse(m => { if (m.name === "WindowView") ims.push(m); }); const im = ims[0], zs = []; if (im) for (let i = 0; i < im.count; i++) zs.push(+im.instanceMatrix.array[i * 16 + 14].toFixed(3)); return { windows: V.windows.length, draws: ims.length, back: zs.filter(z => z < 0).length, front: zs.filter(z => z > 0).length, map: !!(im && im.material.map) }; })()`);
+      t.check(`(5) a house's ${w.windows} back windows each show the street (${w.back} painted panes there, ${w.front} in the front wall + its door, one draw)`, w.windows > 0 && w.back === w.windows && w.front >= 1 && w.draws === 1 && w.map, JSON.stringify(w));
       await out();
     }
 

@@ -225,9 +225,8 @@ export function safeCompileAsync(r) {
  *  where it can (three's compileAsync). Best effort: a set with its own lights still compiles on first show. */
 function warmShaders(root) {
     const r = ctx.renderer;
-    if (!r || !r.compileAsync || !ctx.scene || !ctx.camera) return;
-    safeCompileAsync(r);
-    try { r.compileAsync(root, ctx.camera, ctx.scene).catch(() => { /* best effort */ }); } catch (e) { /* best effort */ }
+    if (!r || !r.compile || !ctx.scene || !ctx.camera) return;
+    try { r.compile(root, ctx.camera, ctx.scene); } catch (e) { /* best effort */ }          // (the browser builds in the background; core/warm.js finishes them)
 }
 
 /** Load models by key (cached). */

@@ -17,6 +17,7 @@ import { JOB_EXTRAS } from "../phone/apps.js";
 import { jobPic } from "../phone/jobart.js";
 import { SHIFT, SHIFTS } from "./data.js";
 import { fams, payJob, thin } from "./common.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -50,6 +51,7 @@ const SHIFT_FULL = ["We're covered today, sweetheart. Half the town already aske
 function blocked(id) {
     if (!live()) return "off";
     if (SH.cur) return "You're already on a shift.";
+    if (holyNow()) return "Not today. The shops are shut, and so is the back room.";
     if (!inTown()) return "Shifts are in town.";
     if (party() && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns())) return "Not while you're in a party game.";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2 || ctx.law.fugitive)) return "Lose the cops first.";
@@ -115,7 +117,7 @@ function nearSign(r = 2.4) {
 // ── the ✋ at the sign ─────────────────────────────────────────────────────
 const spot = {
     r: 2.4, short: "SHIFT",
-    pos() { const id = live() && !SH.cur ? nearSign(4) : null; return id ? { x: SH.signs.get(id).at.x, z: SH.signs.get(id).at.z } : null; },
+    pos() { const id = live() && !SH.cur && !holyNow() ? nearSign(4) : null; return id ? { x: SH.signs.get(id).at.x, z: SH.signs.get(id).at.z } : null; },
     label() { const id = nearSign(4), S = id && SHIFTS[id]; if (!S) return null; const [a, b] = band(mult(id)); return `${S.emoji} TAKE A SHIFT — ${a}–${b} 💰`; },
     act() { const id = nearSign(4); if (id) offer(id); return true; },
 };
@@ -303,6 +305,8 @@ JOB_EXTRAS.push({
         if (!live()) return "";
         const cur = SH.cur;
         if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av" style="--c:#FFA000">${jobPic(cur.id, S.emoji)}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
+        // (Shabbos / Yom Tov: the shops are shut, and the phone offered her three shifts in them — ci/polish-connect)
+        if (holyNow()) return `<p class="lp-sec">🕐 Shifts in town</p><p class="lp-note">The shops are shut today. They look for people again afterwards.</p>`;
         const n = left();
         // (ci/phoneui: the shift is its picture + numbers as chips — how many, how long — and a 📍 that marks the shop)
         let h = `<p class="lp-sec">🕐 Shifts in town · ${n ? `${n} left today` : "the slow hours (less pay)"}</p>`;
@@ -327,7 +331,7 @@ ctx.earnShifts = {
     /** The nearest HELP WANTED board in the town she's in with a shift left today: { id, x, z, emoji, name } | null
      *  (features/day points Ima's "side job" at it while she's in town). */
     nearest(p = null) {
-        if (!live() || !left()) return null;
+        if (!live() || !left() || holyNow()) return null;
         const q = p || (onFoot() ? ctx.foot.pos : ctx.car && ctx.car.pos);
         if (!q) return null;
         let best = null, bd = 1e9;

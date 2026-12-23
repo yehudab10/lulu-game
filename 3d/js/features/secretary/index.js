@@ -282,7 +282,7 @@ on("boot", () => {
         if (!ctx.phone || !ctx.phone.add) return;
         ctx.phone.add({ kind: "owned", id: "secretary", order: 58,
             visible: () => live() && !abroad() && (!!S.mine || !!boss()),
-            row: () => { const m = mine(); const c = m ? calendar() : []; return { icon: "🗂️", color: "#6A1B9A", title: LINES.row, sub: m ? (c[0] ? c[0].text : m.name) : LINES.rowNone }; },
+            row: () => { const m = mine(); const c = m ? calendar() : []; return { icon: "🗂️", color: "#6A1B9A", title: m ? LINES.row : LINES.rowNew, sub: m ? (c[0] ? c[0].text : m.name) : LINES.rowNone, none: !m }; },
             render });
     } catch (e) { console.warn("[secretary] phone", e); }
 });

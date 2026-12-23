@@ -35,7 +35,7 @@ import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js
 import { initWeek, WEEK_DBG } from "./week.js";
 import { initNeeds, NEEDS_DBG } from "./needs.js";
 import { initSimcha, SIMCHA_DBG } from "./simcha.js";
-import { initErrands, ERRANDS_DBG } from "./errands.js";
+import { initErrands, openAsks, ERRANDS_DBG } from "./errands.js";
 import { initCase, suitcase, CASE_DBG } from "./suitcase.js";
 import { initGoods, GOODS_DBG } from "./goods.js";
 import { initGifts, giftsApi, GIFTS_DBG } from "./gifts.js";
@@ -167,6 +167,8 @@ ctx.purpose = {
     /** …and of the car the cops would describe: her car's skin / the shell she's in + its paint (Paint & Pray changes it). */
     carKey: () => { const sh = ctx.foot && ctx.foot.shellObj, pc = ctx.streets && ctx.streets.paint && ctx.streets.paint.color; return `${(ctx.car && ctx.car.skinKey) || "pink"}|${sh ? sh.uuid : "own"}|${pc ? pc.name : ""}`; },
     stage: n => live(n),
+    /** Did she say yes to this neighbor's errand, and is it still open? ("shop": the shelves at Glatt Mahal ask.) */
+    askOpen: id => openAsks().some(a => a.id === id),
     look, dressed, townLook, lineFor, meals, trunkOf, seatsOf,
     /** 🧳 Her suitcase (stage 3a): { where, cap, count, left, items(), home(), total(id), cant(), add(id), take(id), fullLine() }. */
     suitcase,
