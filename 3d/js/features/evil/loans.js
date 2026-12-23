@@ -1,0 +1,51 @@
+// features/evil/loans.js — 💸 QUICK SHMEAR LOANS, every word of it (pure). Nine hundred percent, and a couch with a man on it.
+const M = "npcMan", W = "npcWoman", P = (key, name, Top, Bottom, Hair) => ({ key, name, colors: Object.assign({ Top, Bottom }, Hair ? { Hair } : {}) });
+export const LOANS = {
+    id: "loans", emoji: "💸", icon: "coins", name: "Quick Shmear Loans", pal: ["#E6EEF7", "#5D4A3A", "#B7791F"], plate: ["#5B1A1A", "#FFE9A8"],
+    pitch: "You give a person forty coins. A month later he owes you a couch. It's not stealing. There's a pen.",
+    signs: ["QUICK SHMEAR LOANS", "QUICK SHMEAR LOANS", "MONEY NOW! THINK LATER!", "SIGN HERE. HERE. AND HERE", "WE KNOW WHERE YOU SIT"],
+    subs: ["friendly money", "only 90%*", "only 900%*", "*per lunch", "nice couch, by the way"],
+    who: P(W, "Mrs. Prozent", "#7B1E3A", "#37474F", "#ECEFF1"),
+    hi: ["The big print is free. For the small print we rent out a magnifying glass. Two coins. A minute.", "He asked what's the interest. I said, I'm VERY interested.", "Page eight is glued to page nine. That's not a mistake. That's a department."],
+    empty: "Everybody's paid up or hiding. A couch, Lulu. Somebody has a couch. Take the boys and go for a drive.",
+    sells: ["He borrowed for his mother's birthday. We sent her a bill too.", "She paid the late fee. She was early. There's a fee for early.", "He signed with an X. I said, that's extra. X is a premium letter.", "He only came in to ask the time. He's paying it off till March."],
+    dial: ["Ninety percent. People say thank you. It's embarrassing.", "Two hundred. Plus the pen.", "Nine hundred, as advertised. On the back. In white.", "Nine hundred a WEEK, and a fee for looking at me like that.", "We lend you nothing, and you owe it back twice."],
+    work: { label: "Go and get a couch", done: ["Is that corduroy? Oh, that's worth more than HE is.", "Look at that. He warmed it up for the next one."], step: "couch" },
+    turn: { label: "Lend them the late fee", ask: "They can't pay the late fee. It's a tragedy. So I thought: what if we LEND them the late fee? With a late fee.",
+        done: "It cost {n} to print the forms. A man came in owing forty. He walked out owing a boat. We don't even have boats.", front: "ASK ABOUT OUR LOAN LOAN", later: "Somebody paid everything back today. All of it. I didn't know what to do. I called the police. He's allowed to, it turns out." },
+    detective: { key: W, name: "Ms. Zins", colors: { Top: "#283593", Bottom: "#212121", Hair: "#212121" }, emoji: "🔎", of: "the Bureau of Interest",
+        near: ["I'm from the Bureau of Interest. I'm interested.", "I brought my own magnifying glass. I read page nine. I had to go and lie down on a couch. While there still ARE couches."],
+        ask: "Ms. Zins, Bureau of Interest. I read your contract. It took a flashlight and a cousin. Nine hundred percent of WHAT?",
+        a: ["\"Of friendship.\"", "\"Of everything.\"", "\"Have a fruit basket.\""], r: ["Friendship. I'll put it under \"other\". \"Other\" is getting very full.", "Of… EVERYTHING? You said that out loud. To me. I don't even need the flashlight. I need a minute.", "Grapes? At what interest? …None? I've never had anything with none. Good afternoon."], bad: "Grapes. Forty-one of them. I'm a bureau, Miss. I count. That goes in the file." },
+    visitors: [
+        Object.assign(P(M, "Mr. Borger", "#6D4C41", "#37474F", "#9E9E9E"), { open: "I borrowed forty for a cake. I paid back two hundred. Mrs. Prozent says I'm almost at the frosting." }),
+        Object.assign(P(W, "Mrs. Leiher", "#00ACC1", "#455A64", "#5D4037"), { open: "Your boys took the table while we were eating. We're still holding the plates. My husband's arms are tired." }),
+        Object.assign(P(M, "Getzel the tailor", "#3949AB", "#263238", "#212121"), { open: "They took my scissors and my chair, and they said the thimble's on a payment plan." }),
+        Object.assign(P(W, "Mrs. Pfand", "#C0CA33", "#4E342E", "#8D6E63"), { open: "I got a letter that I owe for the letter. I wrote back. Now I owe for that one too." }),
+        Object.assign(P(M, "Mr. Schuldner", "#EF6C00", "#37474F", "#4E342E"), { open: "I was on that couch, you know. When they carried it. I got off at Avenue M. It was the best ride I've had in years. I want it BACK." }),
+        Object.assign(P(M, "Berish from the corner", "#8E24AA", "#263238", "#616161"), { open: "I never borrowed! I held the door for a man who borrowed. Now I'm a \"co-holder\"." }),
+    ],
+    again: { refund: "Zero? I owe ZERO? Say it again. Slowly. I want to call my wife and have you say it.", sorry: "Sorry with interest, or without? …Without. All right. That's something.", blame: "I should have read page nine? It was GLUED! …I know a lady at the Bureau. She has a very big flashlight.", sell: "A loan to pay the loan. …And a loan for THAT one. …I feel lighter! Why do I feel lighter? Where's my wallet?" },
+    letter: ["Dear Friend (see fee schedule for \"friend\"),", "This is a reminder that you were reminded. The reminder was 12 coins.", "Your couch is well. It asks about you.", "By reading this sentence you have borrowed it. Please return it by Thursday."],
+    song: ["♪ Need a little? Take a lot!", "Sign right here for what you've got!", "Your table, your lamp, your favorite chair…", "Quick! Shmear! Loans! …We're already there! ♪"],
+    ends: {
+        raid: { plate: ["CLOSED. WITH INTEREST", "Bureau of Interest"], text: "Ms. Zins read all nine pages out loud. To a crowd. When she got to page nine, a man fainted, and we'd already taken the couch. We're closed.", scene: "\"You signed as the guarantor,\" says Ms. Zins. \"Page nine.\" Lulu unglues page nine. It's her own signature. It has a little heart on it." },
+        mob: { plate: ["THE CUSTOMERS TOOK IT", "they had a form"], text: "They came in with a form. OUR form. They'd filled it in. They took the desk, the safe, the pen on the chain, the chain. Then they carried ME out, in my chair. They were very polite." },
+        sold: { plate: ["NEBECH FINANCIAL", "sorry in advance"], text: "Nebech Financial moved in. They looked at our rates and said, \"Oh. That's… LOW.\" I've never been so scared in my life.", ask: "Good day. Nebech Financial. Your customers can't pay, they can't leave, and they say thank you. It's beautiful. {n} coins for the whole drawer." },
+        closed: { plate: ["OUT TO LUNCH", "since Tuesday"], text: "I put the contracts in a box and I wrote KITCHEN on the box. Nobody ever opens KITCHEN. I'm keeping the magnifying glass." },
+        sorry: { plate: ["WE'RE SORRY", "come and get your couch"], text: "I tore up page nine in front of them. They cheered. Then they carried all the couches home, right down the avenue. One man was sleeping. They didn't wake him." },
+    },
+    tale: "lent people money at nine hundred percent and took their couches",
+};
+/** Whose couch it is this time, and what he says while they carry him out on it. */
+export const SITTERS = [
+    { name: "Mr. Schuldner", key: M, colors: { Top: "#EF6C00", Bottom: "#37474F", Hair: "#4E342E" }, couch: "#8D6E3C",
+        say: ["Don't mind me. I'm in the middle of a chapter.", "Left. LEFT. You'll scratch the doorframe. That's borrowed too.", "Ooh, a breeze. I never put it by a window.", "Is that Mrs. Glick? HELLO, MRS. GLICK! I'm being repossessed!", "Could somebody hand me my tea? It's on the table. …Where's the table?"],
+        spill: ["My TEA!", "Easy! I'm not paid off yet!", "I felt that in my spring. In the COUCH'S spring."], end: "Is this my stop? …Can I at least finish the page?" },
+    { name: "Mr. Polster", key: M, colors: { Top: "#26A69A", Bottom: "#4E342E", Hair: "#BDBDBD" }, couch: "#7E3F5B",
+        say: ["Wake me when we get there.", "I've had this couch nineteen years. It's never seen the street. Look at it. It's thrilled.", "You're holding it wrong. My wife held it better, and she hates it.", "Tell the big one he's stepping on my slipper.", "I'm not getting up. If I get up, it's YOURS."],
+        spill: ["There goes the remote!", "I found four coins! In the crack! …They're yours, aren't they.", "WATCH the arm! I need that arm! That's the good arm!"], end: "It's a nice van. Roomier than the living room. …The living room's empty." },
+    { name: "Mrs. Sessel", key: W, colors: { Top: "#AD1457", Bottom: "#37474F", Hair: "#9E9E9E" }, couch: "#3F6E8C",
+        say: ["I'm not stopping you. I'm only sitting. It's still a free couch.", "The plastic stays ON. I've kept that plastic on since my wedding.", "Good afternoon! …Yes, moving! …Sort of!", "Careful by the hedge. That hedge is the only thing you people don't own.", "My mother said never borrow. My mother also said never answer the door."],
+        spill: ["The PLASTIC!", "Oy! I dropped a stitch! Nobody move! …You're still moving.", "That's how you carry a couch? That's how you carry a GRUDGE."], end: "So. This is a van. …Do you have a cushion? You took mine in October." },
+];

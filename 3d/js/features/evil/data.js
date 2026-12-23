@@ -1,0 +1,62 @@
+// features/evil/data.js — 😈 the switch, the numbers, the court's lines (roadmap 98, ci/evil). PURE: Node imports it too.
+// The owner, 2026-12-23: "more ways to make money really evil-y". A SCHEME is a business for a cartoon villain. The words of each are in cure.js / holes.js / loans.js.
+// LINES THAT HOLD: victims are invented grown-ups who come back and answer; no child, no animal, nobody's real wallet; nothing holy; no real how-to
+// (it is pickle juice, a shovel and a couch); no blood, no weapon. The joke is on the villain and on the small print, never on whoever fell for it.
+
+/** THE SWITCH: `on` the whole thing (`?evil=0` off for a page) · one per scheme. */
+export const SWITCH = { on: true, cure: true, holes: true, loans: true };
+export const ID = "evil";
+export const TOWN = "midwood";
+
+/** The decent honest hour (money-benchmark's bar; moneybench checks it is the measured one ± 10 %). */
+export const BAR = { hour: 951 };
+
+export const TUNE = {
+    beat: 60,             // s of play between two "a customer came in"
+    // the dial, 1…5: what a beat brings (× take), how fast the file at the investigator's grows, how fast the customers' patience goes
+    greed: [null,
+        { take: 0.55, heat: 0.35, anger: 0.3 },
+        { take: 1.0, heat: 0.75, anger: 0.7 },
+        { take: 1.55, heat: 1.45, anger: 1.5 },
+        { take: 2.2, heat: 2.5, anger: 2.7 },
+        { take: 3.0, heat: 4.0, anger: 4.4 }],
+    take: 21,             // coins a beat at 2 on the dial, everybody still believing
+    batch: 14,            // beats her own hands' work lasts (a crate of bottles, a dug-up street, a carried-out couch)
+    crowd: 170,           // …people who haven't tried it yet: the more were served, the fewer walk in (a gentle slope, never zero)
+    floor: 0.35,
+    turn: { take: 1.7, heat: 1.35, anger: 1.8, from: 24, cost: 180 },      // the second act (she buys the one thing that works…): from `from` customers on
+    cool: { heat: 0.12, anger: 0.2 },      // a beat with nothing to sell: people forget a little
+    raid: { from: 30, p: 0.075, pow: 1.4 },       // the investigator's file → the chance a beat that he knocks; 100 = he knocks
+    mob: { from: 40, p: 0.08, pow: 1.4 },         // the customers' patience → the chance a beat that they come all together
+    offer: { from: 45, p: 0.03, share: 0.3, min: 150, max: 700, heat: 70 },       // somebody bigger wants to buy it
+    name: { heat: 0.3, fine: 0.3, shy: 0.16, offer: 0.5, other: 0.5, caught: 2, mob: 1, closed: 1, sold: 1, sorry: -2, fade: 5, max: 6 },      // her name stays: every next scheme's file grows faster. `shy`: fewer walk in, `offer`: nobody pays much for a shop with her name on it, `other`: one more scheme open at the same time. −1 per `fade` played days
+    raidBack: 0.55,       // what the court takes back at once: a share of what she already took out of the till (the customers get it)
+    fine: 320,            // …and what the case costs her in the end (law's own fine + a cell), for the long run's arithmetic only
+    sorry: 0.75,          // giving it all back: this share of everything it ever took (she can't find everybody)
+    visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
+    gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
+    start: { cure: 220, holes: 260, loans: 320 },
+};
+
+/** Law's charge strings. All three are federal when the customers' money crossed a state line — Lakewood counts (fedprison's tag). */
+export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)" };
+export const COURT = [
+    { key: CHARGE.cure, weight: 3,
+        cop: ["The bottle said it cures EVERYTHING, your honor. The small print said: except what you have.", "We tested it. It's a pickle's bathwater."],
+        lulu: ["Nobody who drank it ever got WORSE! Except the ones who got worse!", "The label says \"may\"! It's a very small \"may\"!"],
+        arg: "the product was sold as pickle juice in every language nobody asked about.",
+        prosecutor: ["Four hundred bottles. One pickle. ONE, your honor. It's in a jar. It's tired.", "Exhibit C is a man who hummed for eleven days."],
+        judge: ["The court's sister-in-law bought six. Proceed. Carefully."] },
+    { key: CHARGE.holes, weight: 2,
+        cop: ["She was in the hole, your honor. With a shovel. She said she was \"looking for it\".", "The tire shop opened at eight. The pothole opened at seven fifty."],
+        lulu: ["I was planting a TREE! …A flat one!", "I FOUND it like that! With the shovel in my hand!"],
+        arg: "my client merely removed some road that nobody was using at the time.",
+        prosecutor: ["The defendant dug it. The defendant fixed the tires. The defendant sent a card."],
+        judge: ["The court drove here this morning. The court has a flat. PROCEED."] },
+    { key: CHARGE.loans, weight: 3,
+        cop: ["They carried out a couch, your honor. The man was still on it. He was reading.", "Nine hundred percent. I had to sit down. There was nothing to sit on."],
+        lulu: ["He SIGNED it! Page nine! It's behind page eight, which is glued!", "I let him keep the cushion!"],
+        arg: "the interest was disclosed, your honor, in a color called 'white'.",
+        prosecutor: ["He borrowed forty coins for a birthday cake. He now owes a house. He doesn't HAVE a house."],
+        judge: ["The court read the contract. The court owes the defendant six coins for reading it. Proceed."] },
+];
