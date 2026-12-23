@@ -2024,6 +2024,20 @@ while driving (`ctx.phone.call`) and a short dialogue on foot. Nothing new on th
 "calling it in…" chip) and the minigame. **TODO(rides):** when `features/rides` lands, register the three org
 vehicles there (guarded) instead of growing abilities here.
 
+**The avenue keeps the hours (`homes/avenue.js`, ci/polish-home):** the shopping streets have their OWN people (towns whose `CROWD` has
+`avenue: true`: Midwood, Lakewood). The block-ring walkers never reached Kings Highway or Avenue J's north side (no whole block there).
+Each avenue person is a crowd walker with `p.blk` = her ROW (shops side by side on one pavement: `rowsOf()`, read from the town's plan +
+door leaves) and `p.av` = { trip, ph, keep, ds, at }: a TRIP is a closed loop of timed steps (out of a shop with a bag → a window / the
+phone → into the next → a while inside), `tripAt(trip, t)` is pure, so where she is = the clock (the world's online, `ctx.time` offline):
+0 messages, the same people on every screen — build it only from what every screen has (`f.st.state`, never who CLAIMED a front). A food
+shop's LINE is one trip with N riders one place apart in time; TALKERS stand; school kids by their hours. Who's out: `HOURS` / `FRIDAY`
+(share by the hour), rain, Shabbos (nobody), the doors she'd use being open — a change only happens inside a shop or out of the picture
+(`avenueTick`). `ctx.doors.open(…, "shopper")` swings the door. Tune: `AV.every` (metres of shopfront a person). Test `avenue`, `sharedtown`.
+**The talk of the block (`memory/talk.js` + `talk-data.js`):** `ctx.talk.about(id, what)` / the features' own events (`TOLD`) → a few real
+days of lines through `ctx.talk.line(channel)`: hi · pass · chat (two people: [a, b]) · kid · ima · dina · door · lulu; `musing()` is what
+she mutters in town. Asked by crowd.js (💬 SAY HI, passers-by, `overhear`), homes' door, Ima + Dina at home, foot's chatter. A new feature
+worth gossiping about: ONE row in `TALK` + one line in `TOLD`. Words only. Test `blocktalk`.
+
 **Homes (homes):** 🏠 living towns + breaking into houses. **The crowd** (`crowd.js`, `rig.js`): on `town:enter` (gated by
 `ctx.enabled("homes")`) ~35–40 walkers (strollers, scooters, pairs, dog walkers on leashes, bochurim, the mail carrier) walk the
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a

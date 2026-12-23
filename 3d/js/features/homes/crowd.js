@@ -668,11 +668,11 @@ export function tickCrowd(dt) {
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
         // 🛍️ the avenue's people: where the clock has them, whether they're out at this hour (avenue.js) — nothing while she's far
-        if (p.av && !p.stunt && (p.wasNear || p.avOn == null || (C.frame + i) % 4 === 0)) {
-            const r = p.blk, mid = r.len / 2;
-            toWorld(r.x + r.ux * mid, r.z + r.uz * mid, _av);
-            if (Math.hypot(_av.x - lp.x, _av.z - lp.z) > AV.far + mid) { p.vis = false; p.avOn = null; }
-            else { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
+        if (p.av && !p.stunt) {
+            const r = p.blk;
+            if (r.fr !== C.frame) { r.fr = C.frame; toWorld(r.x + r.ux * r.len / 2, r.z + r.uz * r.len / 2, _av); r.on = Math.hypot(_av.x - lp.x, _av.z - lp.z) < AV.far + r.len / 2; }      // (once a row)
+            if (!r.on) { p.vis = false; p.avOn = null; nHid++; p.out = false; continue; }
+            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
         }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.av ? p.vis || !!p.stunt : p.nightOnly ? nightOut
