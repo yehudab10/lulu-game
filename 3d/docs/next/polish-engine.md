@@ -280,7 +280,9 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 
 **Landed: `09dce1681`**, on main as `358a4fe1a`; 40 of 41 files green on it before.
 
-Still open: **`sweepcamera`**, red now and then at the same two spots, on untouched main `f21244d22` too (doors + rooms: 4 of 4 there, 2 of 4 on `09dce1681`): a yeshiva boy between the lens and her at Midwood's pizza door (turned left), and a coat rack at the lens by the leaf blower in one Lakewood house (`SWEEPCAM_PARTS=doors,rooms`, ~5 min). `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
+**`sweepcamera`'s two old spots were the test's** (red now and then on main too): the coat rack by the leaf blower was caught half way through turning see-through (~12 frames), the yeshiva boy at Midwood's pizza door was walking past, which the street's crowd may. Both get a second look now (24 / 45 frames on) and it prints what became of them; still solid or still there = red as before. 7 runs green, 5 second looks, 5 cleared.
+
+Still open from this list: the full suite on main with all of this in it; `sweeproad3`'s lap with the new fault rule; `perf` with its longer wait; `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
 
 Not in that run's list, on the coordinator's:
 
