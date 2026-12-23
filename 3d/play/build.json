@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "50753ddfd297a39d",
+ "key": "ab4346e5864b6755",
  "builds": [
   {
-   "at": 1798063912717,
+   "at": 1798065256811,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.1849109cfc.js",
@@ -87,7 +87,7 @@
     "corporate-share.f2fbb48884.js",
     "finance-stage.f4cfd01dda.js",
     "secrets-data.f2888ae186.js",
-    "robbery-rules.b72a984a27.js",
+    "robbery-rules.a960824672.js",
     "fedprison-rules.9e95d2da48.js",
     "manhattan-inside.1045d29afc.js",
     "qtrain-view.7ba21cd2ce.js",
@@ -113,11 +113,11 @@
     "landlady-people.c73723feaa.js",
     "connect-tales.5a4dc17998.js",
     "app.9029efc526.js",
-    "names.e4d6ab168e.js",
+    "pieces.6852d47bed.js",
     "rooms.908cefc89d.js",
     "net.b9c6a3e364.js",
+    "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
-    "pieces.6852d47bed.js",
     "main.14f3caa2db.js"
    ]
   },
