@@ -165,7 +165,8 @@ export function mayDraw(renderer) {
 export async function shadersIn(renderer, ms) {
     if (!FINISH || OFF) return;
     const t0 = performance.now();
-    for (;;) { holdShaders(renderer); finish(renderer); if (!open.length || performance.now() - t0 > ms) break; await new Promise(r => setTimeout(r, 12)); }
+    holdShaders(renderer); finish(renderer); const mine = new Set(open);          // (what comes in meanwhile, with the next models, waits its own turn)
+    for (;;) { finish(renderer); if (!open.some(p => mine.has(p)) || performance.now() - t0 > ms) break; await new Promise(r => setTimeout(r, 12)); }
     stats.bootMs = Math.round(performance.now() - t0);
 }
 if (typeof window !== "undefined") window.addEventListener("resize", () => { hold = null; });      // (a resized canvas is empty: draw it)
