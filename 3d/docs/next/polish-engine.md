@@ -19,6 +19,7 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **Sound works on an iPhone after a while too, and nothing shouts or whispers** (batch 3) | 23 features each opened a sound engine of their own → one. The salon's breaking glass −17 → −27 LUFS, a splash −22 → −28, a grudge's horn −22.5 → −25; the community's, the town's, the payphone's sounds +3…+10 dB: they were under the music (`scripts/soundmix.js`) |
 | **A phone stays cool in a pause and in the 📱** (batch 3) | the world was drawn 60 times a second behind the menu → not at all, the picture stands (alone; with others about as before) |
 | **A phone that leaves its Wi-Fi keeps its friends** (batch 4, `core/line.js`) | a silent line: 65 s in the shared world, for ever in a group → 4 s when the phone says so, ~9 s when it doesn't |
+| **The camera on foot doesn't pop or rock beside a house** (batch 4, `core/camera.js`, test `glidewall`) | a wall coming between: 2–3.6 m nearer in ONE frame → at most ~1 m, begun a third of a second before; on her own lot it rocked every five frames and ended in her hair → it stands still in the clear; a glide with a wall on its way jumped halfway → cuts at once |
 
 ### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
 | | ▶ PLAY can be tapped | title | in the game at home |
@@ -55,7 +56,7 @@ Ten commits in a row on main (2026-12-22/23), each packed and stored as git stor
 2. ~~The title's models~~ and 3. ~~the script in two halves~~: done / decided against, above.
 4. The rooms the measuring script can't open by itself (salon, subway hall / platform / track / car): they need their own way in. And the petstore keeps 2–3 MB after the second visit (`left` in the table).
 5. Friends in the new places: every one has its two-page test from its builder (`subwayfriends`, `broadwayfriends`, `cinemafriends`, `comedyfriends`, `coneyfriends`, `coneyparkpals`, `timessqfriends`, `timessqball`): read them in the nightly. Not done: by eye, LOW next to MEDIUM. The sound mix, a dropped line, the draws in a pause: done, above. Loops (rain, engine, siren, the plane) aren't in `soundmix.js` yet.
-6. The camera jump after an arrest: `core/camera.js › applyBlend` looks along the whole glide first now and cuts at once if a wall stands on it (it set off and cut halfway).
+6. The camera jump after an arrest: three causes found and cured in `core/camera.js` (the table). The arrest itself (`qafriends`, `QAF_ARRESTS=9`) hasn't been run nine times since.
 
 ## Every place, what it costs (`node scripts/perfplaces.js`, 2026-12-23)
 The heaviest look of each place (a town: every street both ways; a room: four directions), shadow pass included. `again` = the longest frame of the second visit, `left` = MB on the card after the second visit against the first (0 = nothing piles up). LOW + MEDIUM were measured before the shader and Midwood fixes above, HIGH after them: compare `again` within one level only.
