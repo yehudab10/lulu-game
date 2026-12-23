@@ -13,9 +13,11 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bakeGeometry as bake } from "./merge.js";
 import { keep } from "./core/kept.js";
+import { thin } from "./core/thin.js";
 
 /** Distance (m) beyond which a model shows its far copy; quality tiers scale it (core/quality.js). */
 export const LOD = { dist: 60 };
+const FAR_DOT = 0.0016, SHADOW_DOT = 0.05;      // (a dot at 1 m on a sharp phone · a dot of the sun's shadow map: 0.045 m on HIGH, 0.074 on MEDIUM)
 const LIVE = /^(Headlight|LightRed|LightBlue|Neon|Siren|Beacon|Glass|Lamp)/;
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
 MAT.name = "LodFar";
@@ -86,9 +88,11 @@ class FarLod {
         if (!entry) {
             const list = src ? src.map(e => bake(e.g, e.m, _c.copy(e.c)))
                 : parts.map(o => bake(o.geometry, _m.multiplyMatrices(_inv, o.matrixWorld), _c.copy(o.material.color)));
-            const geo = mergeGeometries(list, false);
+            let geo = mergeGeometries(list, false);
             for (const g of list) g.dispose();
             if (!geo) return false;
+            // (her own car's far copy was 14,900 triangles, 60 m and more away: what is closer together than a dot is one — core/thin.js)
+            if (geo.index ? geo.index.count > 3000 : geo.attributes.position.count > 3000) { const t = thin(geo, FAR_DOT * (this.dist || LOD.dist)); geo.dispose(); geo = t; }
             geo.computeBoundingSphere();
             cache.set(key, entry = { key, geo: keep(geo, "far"), users: 0 });
         }
@@ -173,6 +177,7 @@ function shGeometry(list) {
     const indexed = geos.every(g => g.index);
     const merged = mergeGeometries(indexed ? geos : geos.map(g => (g.index ? g.toNonIndexed() : g)), false);
     for (const g of geos) g.dispose();
+    if (merged && (merged.index ? merged.index.count : merged.attributes.position.count) > 3000) { const t = thin(merged, SHADOW_DOT); merged.dispose(); t.computeBoundingSphere(); return t; }      // (her own car: 18,000 triangles of shadow)
     if (merged) merged.computeBoundingSphere();
     return merged;
 }

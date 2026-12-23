@@ -9,12 +9,14 @@
 // its matrices say) or one with an ordinary material, worth ≥ 600 triangles. One that places its copies in its shader (frustumCulled =
 // false + a shader of its own) must register itself, or stays whole. im.userData.wholeCopies = true: never.
 // No second buffer on the card: the same attribute, filled with the ones in view (only when they or their places changed).
-// A mesh that throws a shadow keeps the copies near the view too (its shadow may reach in). ?instcull=0 = off. Test: instcull.js.
+// A mesh that throws a shadow keeps the copies near the view too (its shadow may reach in); those in the sun's box come first
+// in it, and the sun's pass draws only them. ?instcull=0 = off. Test: instcull.js.
 import * as THREE from "three";
 
 export const CULL = { on: !(typeof location !== "undefined" && /[?&]instcull=0\b/.test(location.search)), shadow: 9, seen: 0, all: 0, tris: 0, ms: 0, only: null };
 const LIST = new Set(), F = new THREE.Frustum(), M = new THREE.Matrix4(), W = new THREE.Matrix4(), S = new THREE.Sphere();
-let VIS = new Int32Array(256), busy = null;
+let VIS = new Int32Array(256), REST = new Int32Array(256), busy = null;
+const FS = new THREE.Frustum();
 
 export function cullCopies(im, { pad = 0 } = {}) {
     if (!im || !im.isInstancedMesh || im.morphTexture || LIST.has(im)) return im;
@@ -48,10 +50,17 @@ function attrsOf(im) {
     }
     return E;
 }
+/** The sun's pass draws the first E.sun of its copies. (Not one somebody else watches, nor one you can see through: its order shows.) */
+function sunny(im) {
+    const E = im.userData.cullE; if (E.says !== undefined) return E.says;
+    const own = k => Object.prototype.hasOwnProperty.call(im, k); E.says = !own("onBeforeShadow") && !own("onAfterShadow") && ![].concat(im.material).some(m => !m || m.transparent);
+    let n = 0; if (E.says) { im.onBeforeShadow = () => { n = im.count; const e = im.userData.cullE; if (busy && e && e.sun >= 0 && e.sun < n) im.count = e.sun; }; im.onAfterShadow = () => { im.count = n; }; }
+    return E.says;
+}
 /** Left out of it this time (switched off): the card gets every copy again, not the last view's. */
 function whole(im) { const E = im.userData.cullE; if (!E || E.k < 0) return; E.k = E.sig = -1; for (const a of E.A) { a.clearUpdateRanges(); a.version++; } }
 /** Right before the world is drawn with `cam`. */
-export function cullBegin(scene, cam, shadows) {
+export function cullBegin(scene, cam, shadows, sun = null) {
     if (busy) return false;
     if (!CULL.on) { for (const im of LIST) whole(im); return false; }
     look(scene); if (!LIST.size) return false;
@@ -59,6 +68,8 @@ export function cullBegin(scene, cam, shadows) {
     if (cam.parent === null) cam.updateMatrixWorld(); else cam.updateWorldMatrix(true, false);
     F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem);
     const P = F.planes;
+    if (!shadows || !sun || !sun.castShadow) sun = null;
+    else { sun.updateWorldMatrix(true, false); sun.target.updateWorldMatrix(true, false); sun.shadow.updateMatrices(sun); const c = sun.shadow.camera; FS.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem); }
     for (const im of LIST) {
         const n = im.count; if (!n || shown(im) !== scene) continue;
         if (CULL.only && !CULL.only(im)) { whole(im); continue; }          // (tests: which one)
@@ -66,18 +77,22 @@ export function cullBegin(scene, cam, shadows) {
         const g = im.geometry; if (g.boundingSphere === null) g.computeBoundingSphere();
         if (im.frustumCulled && im.boundingSphere === null) im.computeBoundingSphere();      // (three's own, for the whole mesh: before some are out)
         const E = attrsOf(im), a = im.instanceMatrix.array, w = im.matrixWorld.elements, b = g.boundingSphere, bx = b.center.x, by = b.center.y, bz = b.center.z, pad = im.userData.cullPad + (shadows && im.castShadow ? CULL.shadow : 0), ws = im.matrixWorld.getMaxScaleOnAxis();
-        if (VIS.length < n) VIS = new Int32Array(n * 2);
-        let k = 0, sig = n | 0;
+        if (VIS.length < n) { VIS = new Int32Array(n * 2); REST = new Int32Array(n * 2); }
+        const lit = sun && im.castShadow && sunny(im) ? FS.planes : null; let k = 0, no = 0, sig = n | 0;
         for (let i = 0, o = 0; i < n; i++, o += 16) {
             // (the ball's middle through the copy's matrix, then the mesh's; its size by the longer side: Sphere.applyMatrix4)
             const lx = a[o] * bx + a[o + 4] * by + a[o + 8] * bz + a[o + 12], ly = a[o + 1] * bx + a[o + 5] * by + a[o + 9] * bz + a[o + 13], lz = a[o + 2] * bx + a[o + 6] * by + a[o + 10] * bz + a[o + 14];
             const s2 = Math.max(a[o] * a[o] + a[o + 1] * a[o + 1] + a[o + 2] * a[o + 2], a[o + 4] * a[o + 4] + a[o + 5] * a[o + 5] + a[o + 6] * a[o + 6], a[o + 8] * a[o + 8] + a[o + 9] * a[o + 9] + a[o + 10] * a[o + 10]);
             const x = w[0] * lx + w[4] * ly + w[8] * lz + w[12], y = w[1] * lx + w[5] * ly + w[9] * lz + w[13], z = w[2] * lx + w[6] * ly + w[10] * lz + w[14], r = b.radius * Math.sqrt(s2) * ws + pad;
             let q = 0; for (; q < 6; q++) { const p = P[q], N = p.normal; if (N.x * x + N.y * y + N.z * z + p.constant < -r) break; }
-            if (q === 6) { VIS[k++] = i; sig = (Math.imul(sig, 31) + i) | 0; }
+            if (q < 6) continue;
+            if (lit) { for (q = 0; q < 6; q++) { const p = lit[q], N = p.normal; if (N.x * x + N.y * y + N.z * z + p.constant < -r) break; } if (q < 6) { REST[no++] = i; continue; } }
+            VIS[k++] = i;
         }
+        E.sun = lit ? k : -1; for (let i = 0; i < no; i++) VIS[k++] = REST[i];
+        for (let i = 0; i < k; i++) sig = (Math.imul(sig, 31) + VIS[i]) | 0;
         CULL.all += n; CULL.seen += k; CULL.tris += (n - k) * (g.index ? g.index.count : g.attributes.position.count) / 3;
-        const allIn = k === n, rec = { im, n, A: null }; busy.push(rec); im.count = k;
+        const allIn = k === n && !no, rec = { im, n, A: null }; busy.push(rec); im.count = k;
         if (!k) continue;                                       // (none in view: nothing to send either)
         const same = E.sig === sig && E.k === k;
         for (let j = 0; j < E.A.length; j++) {
@@ -101,10 +116,10 @@ export function cullEnd() {
     busy = null;
 }
 /** Every draw of the world goes through it (app.js, once): the frame itself, the picture held for a soft cut, a photo, a window. */
-export function installCull(renderer, worldOf) {
+export function installCull(renderer, worldOf, sunOf = () => null) {
     const draw = renderer.render;
     renderer.render = function (scene, cam) {
-        if (scene !== worldOf() || !cullBegin(scene, cam, renderer.shadowMap.enabled)) return draw.call(this, scene, cam);
+        if (scene !== worldOf() || !cullBegin(scene, cam, renderer.shadowMap.enabled, sunOf())) return draw.call(this, scene, cam);
         try { return draw.call(this, scene, cam); } finally { cullEnd(); }
     };
 }

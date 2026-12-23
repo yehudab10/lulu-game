@@ -22,7 +22,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { LAP, lapS, paved } from "../../world.js";
 import { models } from "../../models.js";
 import { addPlace, local, sayAt } from "../world/places.js";
-import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, STAND, PLOTS, YARDS, MILL } from "./data.js";
+import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, STAND, PLOTS, YARDS, MILL, BARN } from "./data.js";
 import { buildFarm } from "./build.js";
 import { farmSwitch } from "./switch.js";
 import { tick as liveTick, liveDebug, S as PENSAVE, sellEggs, buyAnimal, isRest } from "./live.js";
@@ -52,6 +52,8 @@ paved.push((s, d) => {
     if (u > FOOT.x1 + 2) return 0;
     return u < LOT.x1 && d < D_LOT ? 2 : 1;
 });
+// (under the hayloft the lens stays under it too: upright, the whole picture was the loft's planks)
+on("boot", () => { if (ctx.foot && ctx.foot.addLid) ctx.foot.addLid((x, z) => { if (!F.spots.length) return 0; const sp = nearSpot(60); if (!sp) return 0; const p = toLocal(sp, x, z, _lid); return p.x > BARN.x0 && p.x < BARN.x1 && p.z > BARN.z0 && p.z < BARN.loftZ + 0.5 ? BARN.loft - 0.2 : 0; }); });
 on("boot", () => {
     if (!farmSwitch()) return;
     // (🚌 the Mazel Trails driver passes it on every run: one more thing for Shimon to say — data only, only while the farm is there)
@@ -66,6 +68,7 @@ on("boot", () => {
 });
 
 /** World → the farm's own metres, for a live copy. */
+const _lid = {};
 function toLocal(sp, x, z, out = {}) {
     const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = x - sp.x, dz = z - sp.z;
     out.x = dx * c - dz * s; out.z = dx * s + dz * c;

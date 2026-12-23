@@ -9,6 +9,7 @@ import { saveSoon } from "../../core/save.js";
 import { payCareer } from "../careers/engine.js";
 import { holyNow } from "../storefronts/hours.js";
 import { synth, tone } from "../interiors/fx.js";
+import { addTouchButton } from "../../input.js";
 import { STYLES, SFX, applause } from "./sound.js";
 import { pose, apply } from "./dance.js";
 import { Bag } from "./kit.js";
@@ -78,6 +79,7 @@ const _c = new THREE.Vector3(), pickOf = (a, k) => a[Math.floor(k * a.length)];
 function band(t, next, set) { if (!synth()) return; const n = Math.floor((t + 0.12) * BPM / 60); if (n < 0) return; if (n - next > 3) next = n - 1; while (next < n) { next++; const sp = 60 / BPM, w0 = Math.max(0, next * sp - t); STYLES.overture(next, (f, w, l, type, v) => { if (f) tone(f, l * sp, type, v * 1.1, 0, w0 + w * sp); }); } set(next); }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
+    addTouchButton({ id: "bwStop", emoji: "✕", label: "STOP", action: "back", visible: () => !!(D.on && D.on.play && ctx.state === "footRun" && !ctx.dialogOpen) });
     ctx.foot.addSpot({ r: 2.2, short: "DANCE", pos: () => (live() && !D.on ? place() : null), label: () => (car().r ? L.hat : L.radiator), act: async () => { if (holyNow()) return say(L.who, L.dark, { emoji: "🌙" }); if (!car().r) return perform("corner"); const i = await choose(L.who, "A corner, a tune, New York. What'll it be?", ["Dance for the hat", "The radiator again", "Not now"], { emoji: "🎩" }); if (i === 0) return perform("hat"); if (i === 1) return perform("corner"); } });
 });
 on("timessq:gone", () => { if (D.on && D.on.play) { D.on.play.end(); } });

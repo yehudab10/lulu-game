@@ -37,6 +37,15 @@ const MODELS = {
         balcony: { z: 6.0, y: 3.72 } },
 };
 export const FRONT_KEYS = Object.keys(MODELS);
+/** 🏡 The ground in front (ci/polish-home): every front door has a walk to the sidewalk and every garage its driveway — [x, width, from z, a color
+ *  (null = the sidewalk's own concrete)], on every device: two triangles each, in the sidewalks' own mesh. */
+const GROUND = {
+    town_mw_house: [[-2.15, 1.5, 9.9, null]],
+    town_mw_rowhouse: [-3.6, 1.6, 6.8].map(x => [x, 1.35, 7.25, null]),
+    town_duplex: [-2.8, 2.8].map(x => [x, 1.5, 6.55, null]),
+    town_townhouses: [-5.5, 0, 5.5].flatMap(u => [[u + 1.6, 1.05, 5.5, null], [u - 1.1, 2.9, 5.5, "#9c978f"]]),
+};
+export const frontGround = key => GROUND[key] || [];
 
 /**
  * The extra tints for one house (merged with build.js's Walls / Roof): → { Trim?, Door?, DarkTrim?, Stone?, Hedge?, Deck? }.
@@ -75,6 +84,19 @@ export function dressFront(key, x, z, add) {
     const planter = (px, py, pz, R) => { const c = pk(POT, R); cyl(0.2, 0.15, 0.4, c, px, py + 0.2, pz); ball(0.24, pk(["#3F6B2F", "#4E7D3A", "#2E5E3A"], R), px, py + 0.55, pz); R(); };
     const awning = (dx, top, z0, w, hex) => { box(w, 0.06, 0.85, hex, dx, top, z0 + 0.38, 0.32); box(w, 0.16, 0.02, hex, dx, top - 0.2, z0 + 0.78); };
     const cans = (px, pz) => { for (const s of [0, 0.5]) { cyl(0.22, 0.2, 0.85, s ? "#1E88E5" : "#424242", px + s, 0.43, pz); } };
+    // green along the wall (a clipped hedge, or a bed of mulch with flowers), and what the children left on the grass: Lakewood's front lawns were bare
+    const hedge = (x0, x1, pz, R) => { const v = R(), w = x1 - x0, cx = (x0 + x1) / 2; if (v < 0.45) { const h = 0.45 + R() * 0.25; box(w, h, 0.5, pk(["#3F6B2F", "#4E7D3A", "#2E5E3A", "#5E8C45"], R), cx, h / 2, pz); }
+        else if (v < 0.85) { box(w, 0.1, 0.62, "#6D4C3B", cx, 0.05, pz); const c = pk(FLOWERS, R), c2 = pk(FLOWERS, R); for (let i = 0, k = Math.max(2, Math.round(w / 0.55)); i < k; i++) ball(0.13 + R() * 0.08, i % 3 === 1 ? "#4E7D3A" : i % 2 ? c : c2, x0 + (i + 0.5) * w / k, 0.19, pz + (R() - 0.5) * 0.24); } };
+    const TOYS = [
+        (px, pz, R) => { box(0.62, 0.3, 0.95, "#E53935", px, 0.33, pz); box(0.6, 0.07, 0.7, "#FDD835", px, 1.0, pz - 0.06); for (const s of [-0.26, 0.26]) for (const q of [-0.34, 0.24]) box(0.05, 0.5, 0.05, "#FDD835", px + s, 0.72, pz + q); for (const s of [-0.3, 0.3]) for (const q of [-0.3, 0.32]) box(0.1, 0.24, 0.24, "#212121", px + s, 0.13, pz + q); },      // the little red car with the yellow roof
+        (px, pz, R) => { const c = pk(["#1E88E5", "#43A047", "#FB8C00"], R); box(0.5, 0.08, 1.5, "#FDD835", px, 0.5, pz + 0.35, 0.62); box(0.5, 0.9, 0.5, c, px, 0.45, pz - 0.5); box(0.6, 0.35, 0.06, c, px, 1.1, pz - 0.74); },      // a slide
+        (px, pz, R) => { const c = pk(["#E53935", "#1E88E5", "#D81B60"], R); box(0.42, 0.22, 0.75, c, px, 0.34, pz); for (const s of [-0.2, 0.2]) for (const q of [-0.25, 0.25]) box(0.06, 0.2, 0.2, "#212121", px + s, 0.1, pz + q); box(0.04, 0.04, 0.6, "#424242", px, 0.42, pz + 0.62, 0.5); },      // a wagon
+        (px, pz, R) => { ball(0.19, pk(["#E53935", "#FDD835", "#1E88E5"], R), px - 0.5, 0.19, pz + 0.2); box(0.06, 0.06, 0.95, pk(["#D81B60", "#43A047"], R), px + 0.2, 0.09, pz); box(0.42, 0.05, 0.05, "#424242", px + 0.2, 0.12, pz + 0.46); cyl(0.14, 0.1, 0.24, "#FB8C00", px - 0.1, 0.12, pz - 0.4); },      // a ball, a scooter in the grass, a pail
+        (px, pz, R) => { const c = pk(["#37474F", "#5D4037", "#1F3A5F"], R); box(0.85, 0.42, 0.62, c, px, 0.72, pz); box(0.85, 0.34, 0.3, c, px, 1.05, pz - 0.2); box(0.8, 0.05, 0.05, "#9E9E9E", px, 1.1, pz + 0.55); for (const s of [-0.38, 0.38]) { box(0.05, 0.5, 0.05, "#9E9E9E", px + s, 0.36, pz + 0.2, 0.5); for (const q of [-0.25, 0.3]) box(0.06, 0.24, 0.24, "#212121", px + s, 0.12, pz + q); } },      // the double stroller
+    ];
+    const toy = (px, pz, R) => TOYS[Math.floor(R() * TOYS.length)](px, pz, R);
+    const mailbox = (px, pz, R) => { box(0.1, 1.05, 0.1, "#8D6E63", px, 0.52, pz); box(0.22, 0.24, 0.44, pk(["#37474F", "#ECEFF1", "#1F3A5F", "#5B2C2C"], R), px, 1.16, pz); box(0.03, 0.18, 0.08, "#E53935", px + 0.12, 1.3, pz - 0.1); };
+    const hoop = (px, py, pz) => { box(1.1, 0.75, 0.05, "#FFFFFF", px, py, pz + 0.05); box(0.45, 0.32, 0.02, "#E53935", px, py - 0.08, pz + 0.085); for (const s of [-0.22, 0.22]) box(0.04, 0.04, 0.45, "#FB8C00", px + s, py - 0.27, pz + 0.3); box(0.48, 0.04, 0.04, "#FB8C00", px, py - 0.27, pz + 0.52); };
     // the whole house's roll (shutters on the windows, window boxes) + each door's own
     const H = rngOf(hash(`${key}:${Math.round(x)}:${Math.round(z)}:front`));
     if (key === "town_mw_house") {
@@ -108,6 +130,11 @@ export function dressFront(key, x, z, add) {
             if (v < 0.5) { planter(d.x - 1.4, 0, d.z + 0.55, R); if (R() < 0.6) planter(d.x + 1.4, 0, d.z + 0.55, R); }
             else if (v < 0.7) { box(1.2, 0.06, 0.4, "#8D6E63", d.x + (d.x < 0 ? -1.85 : 1.85), 0.42, d.z + 0.35); for (const s of [-0.5, 0.5]) box(0.06, 0.42, 0.36, "#5D4037", d.x + (d.x < 0 ? -1.85 : 1.85) + s, 0.21, d.z + 0.35); }
             else if (v < 0.85) cans(d.x + (d.x < 0 ? -2.3 : 1.8), d.z + 0.5);
+            const Y = rngOf(hash(`${key}:${Math.round(x)}:${Math.round(z)}:${d.x}:yard`)), s = Math.sign(d.x);      // (a roll of its own: nothing that was there moves)
+            hedge(s < 0 ? -5.3 : 4.2, s < 0 ? -4.2 : 5.3, 5.4, Y); if (s > 0) hedge(-1.5, 1.5, 5.4, Y);
+            // (close to the house: the family stands from 7.1 m on, homes/crowd.js › addPorch)
+            if (Y() < 0.62) toy(s * (4.9 - Y() * 0.4), 6.45 + Y() * 0.2, Y); if (s > 0 && Y() < 0.3) toy(0.3 - Y() * 0.6, 6.5, Y);
+            if (Y() < 0.8) mailbox(d.x - s * 1.05, 8.75, Y);
             // this half's own windows: shutters + window boxes (the half nearest this door)
             const sh = R() < 0.5 ? pk(SHUTTER, R) : null, wb = R() < 0.5;
             for (const w of Mo.win) if (Math.sign(w.x) === Math.sign(d.x)) {
@@ -119,6 +146,9 @@ export function dressFront(key, x, z, add) {
             if (v < 0.6) { planter(d.unit - 0.7, B.y, B.z, R); if (R() < 0.5) planter(d.unit + 0.6, B.y, B.z, R); }
             if (R() < 0.5) planter(d.x - 0.55, 0, d.z + 0.35, R);
             if (R() < 0.3) { box(0.9, 0.7, 0.03, pk(AWNING, R), d.unit, B.y + 0.6, B.z + 0.47); }        // a flag / a towel over the balcony rail
+            const Y = rngOf(hash(`${key}:${Math.round(x)}:${Math.round(z)}:${d.x}:yard`)), sx = d.unit + 0.7;      // (between the driveway and the walk: 0.7 m of grass)
+            { const g = pk(["#3F6B2F", "#4E7D3A", "#2E5E3A"], Y); box(0.5, 0.55, 0.5, g, sx - 0.05, 0.27, 5.98); ball(0.3, g, sx - 0.05, 0.62, 5.98); } if (Y() < 0.7) mailbox(sx, 8.6, Y);
+            if (Y() < 0.4) hoop(d.unit - 1.1, 3.05, 5.72); if (Y() < 0.35) cans(d.unit - 2.6 + 0.02, 6.1);
         }
     }
     return n;

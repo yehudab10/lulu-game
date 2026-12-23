@@ -99,7 +99,8 @@ module.exports = {
       await t.L(`import("./js/core/ctx.js").then(m => { window.__off = null; m.on("useit:trainOff", e => { window.__off = e; }); })`);
       await t.key("e");
       t.check("she rides the tram", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding`, "riding", 4000));
-      t.check(`…and gets off at the next stop (${want})`, await t.until(`!!window.__off`, "off at the next stop", 40000) && (await t.L(`window.__off && window.__off.at`)) === want, JSON.stringify(await t.L(`window.__off`)));
+      // (the tram keeps the world's real clock, ~27 s to the next stop; this waits in GAME time, which runs ahead of it here, the lighter the picture the more)
+      t.check(`…and gets off at the next stop (${want})`, await t.until(`!!window.__off`, "off at the next stop", 90000) && (await t.L(`window.__off && window.__off.at`)) === want, JSON.stringify(await t.L(`window.__off`)));
       await t.frames(20);
     });
 

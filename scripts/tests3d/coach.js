@@ -92,8 +92,9 @@ module.exports = {
     }
     t.check("she leaves Midwood (on the coach)", left, JSON.stringify(w));
     t.check("…and is out on the highway", onHw, JSON.stringify(w));
-    if (onHw) { await rail(10); await t.frames(30); await t.shot("coach-highway-window"); await g(`(ctx.coach.debug.CO.ride.yaw = -0.62, true)`); await t.frames(4); await t.shot("coach-highway-ahead"); await g(`(ctx.coach.debug.CO.ride.yaw = 0, true)`); hwShot = true; }
+    if (onHw) { await rail(10); await t.frames(30); await t.shot("coach-highway-window"); hwShot = true; }
     void hwShot;
+    await t.until(`(R => !!R && R.seenRoad && R.lens.name !== "road")(__lulu3d.ctx.coach.debug.CO.ride)`, "the one look at the coach from outside has come and gone", 40000); await t.frames(20);
     { const c = await camIn(); t.check("on the highway the camera is still inside the coach", !!c && c.ok, JSON.stringify(c)); }
     t.check("…no coins picked up on the way", (await wallet()) === after, String(await wallet()));
     // walk the clock down the highway to the exit (the real thing, in steps)
@@ -149,6 +150,7 @@ module.exports = {
     const tau0 = await g(`ctx.coach.riding.tau`);
     await t.key("e");
     await t.until(`${CW}.riding && ${CW}.riding.nap`, "napping", 4000);
+    await t.until(`${CW}.riding.tau > ${tau0} + 60`, "she dozes off, then the cut", 6000);
     await t.frames(20);
     const nz = await g(`({ tau: ctx.coach.riding.tau, dur: ctx.coach.riding.dur, rested: !!(ctx.perks && ctx.perks.has && ctx.perks.has("rested")) })`);
     t.check(`…it cuts to the last stretch (${tau0.toFixed(0)} s → ${nz.tau.toFixed(0)} s of ${nz.dur.toFixed(0)})`, nz.tau > tau0 + 60 && nz.dur - nz.tau < 120, JSON.stringify(nz));

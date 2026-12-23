@@ -484,7 +484,11 @@ installFarm({ S, live, today: () => today(), holy: () => holy(), STALL, BUYERS, 
 export const api = {
     /** 📦 fedprison's Hershy: one manifest for one load (JFK's desk asks for it). → bool */
     manifest(v) { if (!live()) return false; S.manifest = !!v; saveSoon(); return S.manifest; },
-    get on() { return live(); }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
+    get on() { return live(); },
+    /** Goods of hers that are packed right now, wherever they are between here and there. */
+    get carrying() { return live() && S.carry.length > 0; },
+    /** Where the good `id` is on its way home: "" (she has none) | "il" (with her) | "way" (in the hold, at a counter) | "customs" (JFK: say so at the desk) | "home" (to sell). */
+    stageOf(id) { if (!live()) return ""; if (haveOf(id)) return "home"; if (!S.carry.some(u => u.g === id)) return ""; return S.where === "il" ? "il" : S.where === "arrive" || S.where === "held" ? "customs" : "way"; }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {
     debug: { S, LOG, FORCE, R, on: v => { SWITCH.on = v !== false; return SWITCH.on; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; }, give(id, n = 1, paid = 50) { for (let i = 0; i < n; i++) S.home.push({ g: id, paid, day: today() }); saveSoon(); return S.home.length; } },

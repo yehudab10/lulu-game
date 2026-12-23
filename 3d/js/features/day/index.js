@@ -316,7 +316,8 @@ function chipTick() {
     const n = DAY.list.filter(isDone).length;
     // (a highway place from a town: its distance from the exit she took — hwS; a town target (home in Midwood) carries its own `far`)
     // (somewhere the train goes, off the highway's lap: "73 mi back" means nothing on the boardwalk; only what is right here has a distance)
-    const off = offLap() && !(t && t.far != null && t.far < 1500);
+    const away = ctx.state === "interior" || !!(ctx.region && ctx.region.abroad);      // (in a room, in the plane, overseas: "0.6 mi back" with an arrow was never true)
+    const off = away || (offLap() && !(t && t.far != null && t.far < 1500));
     const far = off ? null : t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
     const back = t && t.far == null && t.s != null && t.s < hwS();
     const dist = far != null ? (far > 300 ? ` · ${(far / MI).toFixed(1)} mi${back ? " back" : ""}` : far > 25 ? ` · ${Math.round(far)} m` : " · here!") : "";

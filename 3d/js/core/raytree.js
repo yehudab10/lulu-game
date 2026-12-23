@@ -24,9 +24,9 @@ export function rayTree(g, mat) {
         return Array.isArray(mat) ? null : e.t;
     }
     if (Array.isArray(mat)) return null;
-    const n = (idx ? idx.count : pos.count) / 3;
+    const n = (g.userData.real || (idx ? idx.count : pos.count)) / 3;      // (real: town/detail.js keeps lighter lists for far off behind its own)
     let t = null;
-    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity) t = build(pos, idx, n);
+    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && (g.drawRange.count === Infinity || g.drawRange.count === g.userData.real)) t = build(pos, idx, n);
     TREES.set(g, { t, pos, pv: pos.version, idx, iv: idx ? idx.version : 0 });
     return t;
 }

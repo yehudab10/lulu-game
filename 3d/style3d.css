@@ -489,6 +489,8 @@ body.touch .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 10
 .hud-chip { background: var(--glass); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 15px; box-shadow: var(--shadow); white-space: nowrap; }
 .prompt { background: rgba(43, 27, 46, 0.82); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 17px; white-space: nowrap; }
 .prompt .glyph { background: #fff; color: var(--ink); }
+/* (an upright phone: a long ✋ takes a second line; it ran off both sides) */
+@media (max-aspect-ratio: 1/1) { .hud-slot.bottom .prompt { white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 24px); border-radius: 22px; } }
 
 /* extra feature touch buttons (missile, pepper spray, interact…) */
 #touchExtra { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 300px);
