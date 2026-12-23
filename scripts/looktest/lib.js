@@ -30,7 +30,7 @@ const SETTINGS = q => ({ quality: q, vibration: true, invertLook: false, steerSe
 const SEED = `(() => { let a = 1234567; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })()`;
 
-async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {}, enable = "atmos,town,world,homes,life,feel,foot,interiors,bloom" } = {}) {
+async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {}, date = "2026-11-16", clock = "15:00", enable = "atmos,town,world,homes,life,feel,foot,interiors,bloom" } = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -57,7 +57,7 @@ async function open({ query = "", quality = "medium", viewport = { width: 1280, 
       await page.waitForTimeout(150);
     }
   };
-  const q = `&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&enable=${enable}${query}`;
+  const q = `&shabbosDate=${date}T${clock}&seasonDate=${date}T12:00&randomCalls=0&enable=${enable}${query}`;
   await page.goto(`${base}/3d/?test${q}`);
   await until(`window.__lulu3d && __lulu3d.state === "title"`, "boot", 240000);
   return {
