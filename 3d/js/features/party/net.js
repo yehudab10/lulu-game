@@ -30,6 +30,11 @@
 //                of a crawling page isn't a dead host) → the first FRESH uid in
 //                the roster order claims epoch + 1; higher epoch wins, ties go to
 //                roster order. The old host steps down if it comes back.
+//                A race / trip that has just started has more patience (startGrace): every page builds its road then, a phone can stand
+//                still for seconds, and nobody needs the host before the first finish. Whoever takes over still handles what SHE had told
+//                the silent one, and a host who is replaced tells the new one what only she knew (N.own): a finish is never lost.
+//  • heartbeat — a page whose frames don't come (the graphics chip is busy building shaders) still says "I'm here" once a second,
+//                without a pose (beat), for at most 15 s.
 import { ctx, emit } from "../../core/ctx.js";
 import { shared } from "../../core/save.js";
 import { watch } from "../../core/line.js";
@@ -77,6 +82,7 @@ export const N = {
     host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
     seq: 0, sendT: 0, sends: [], urgent: false, lastSendAt: 0,
     evNonce: 0, pending: [],     // my reliable events → host
+    own: [],                     // …the last few of the game's own, sent or handled by me: told again if a new host never heard them
     silentTicks: 0,              // frames the host's been silent (takeover hysteresis)
     bcNonce: rint(1, 1e6), bcast: [],
     seen: {}, acks: {},          // host: processed nonces per uid
@@ -155,7 +161,7 @@ export function start(code, host) {
     //  one who hosts may wait alone for her first friend)
     Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
-        pending: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
+        pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
     N.players.clear(); N.byRid.clear();
     C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
@@ -338,6 +344,11 @@ function hostSnap(p, H, hello) {
         }
     }
     if (was !== p.uid) {
+        // (what the last host took and never passed on — she stood still, and so did what she knew: with its own number, so
+        //  nothing is counted twice. Only the game's own events: a chase isn't started again)
+        const got = (H.ak && H.ak[N.uid]) | 0, t = now();
+        for (const o of N.own) if (o.ev.n > got && t - o.at < 90000 && !N.pending.includes(o.ev)) N.pending.push(o.ev);
+        N.pending.sort((x, y) => x.n - y.n);
         C.samples.length = 0; C.nextPing = 0; C.pend.clear(); C.settled = false; C.hostLive = !hello;   // re-sync against the new host's clock (we keep slewing meanwhile)
         N.replies = [];
         emit("party:host", { host: p.uid });
@@ -407,6 +418,7 @@ function becomeHost(epoch, fresh) {
     }
     N.urgent = true;
     emit("party:host", { host: N.uid, me: true, fresh: !!fresh });
+    if (!fresh) { const mine = N.pending; N.pending = []; for (const ev of mine) hostEvent(N.uid, [ev.n, ev.k, ...ev.a]); }      // (what I had told the silent one is mine to handle now)
 }
 
 /** Host: change the activity state (bumps the version; goes out in the next snapshot). */
@@ -434,8 +446,10 @@ function hostEvent(uid, e) {
 export function sendEvent(kind, ...args) { queueEvent(kind, args); }
 // (NOT re-sent on a host change: a reliable event is only de-duplicated by its nonce — re-running one later under a new
 //  nonce (a chase started, a race finished, a claim) replays the game, e.g. a crew that shook the cops chased again.)
+const GAME_EVENTS = new Set(["fin", "arr", "claim", "tag", "in"]);      // (each names its game's id and is counted once: safe to tell a new host)
 function queueEvent(kind, args) {
     const ev = { n: ++N.evNonce, k: kind, a: args };
+    if (GAME_EVENTS.has(kind)) { N.own.push({ ev, at: now() }); if (N.own.length > 24) N.own.shift(); }
     if (N.isHost) { hostEvent(N.uid, [ev.n, kind, ...args]); return; }
     N.pending.push(ev);
     if (N.pending.length > 12) N.pending.shift();
@@ -477,23 +491,42 @@ export function othersHere(quietMs = 75000, leftMs = 20000) {
     }
     return false;
 }
+/** How long a host may be silent (ms). A race / a trip that has just begun: her page is building the road, and she's needed for the first
+ *  finish, ~50 s away — so she has until START_PATIENCE after GO, and not a second longer: a host who is really gone is replaced
+ *  then, before anybody can have finished (a closed connection counts at once, as ever). A dash / tag needs her from the first coin. */
+const START_PATIENCE = { race: 22000, trip: 22000, dash: 5000, tag: 5000 };
+export function startGrace() {
+    const A = N.A, more = A && A.ph === "go" && START_PATIENCE[A.k];
+    return more && C.synced && clock() < A.t0 + more ? 30000 : 4000;
+}
 export function hostAlive() {
     if (N.isHost) return true;
     const h = N.host && N.players.get(N.host);
     // (…and still HOSTING: the host's packets carry H. The host who reloads comes back with the same uid but a blank page that
     //  doesn't host — the others kept waiting for her, she waited for a host: stuck on the lobby screen, nobody leading.
     //  ci/friendsfix — friendshunt)
-    const grace = 4000 + ((h && (h.f & 16)) ? 20000 : 0);
-    return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace;
+    const grace = startGrace() + ((h && (h.f & 16)) ? 20000 : 0);
+    return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace && h.lastRecv - (h.lastH || 0) < ((h.f & 16) ? 24000 : 4000);
 }
 
 // ── the per-frame tick ───────────────────────────────────────────────────
-let lastWall = 0;
+let lastWall = 0, beatT = 0;
+/** No frame for a while (the graphics chip builds shaders: rAF starves, timers run): I'm still here. No pose: nothing new to say about
+ *  the car. A hidden page has its own way (flag 16), a loop that has stopped for good goes silent after 15 s. */
+function beat() {
+    if (!N.want) { clearInterval(beatT); beatT = 0; return; }
+    const t = now();
+    if (!N.connected || t - lastWall < 700 || t - lastWall > 15000 || t - N.lastSendAt < 900 || !windowOk(t)) return;
+    if (typeof document !== "undefined" && document.hidden) return;
+    N.beats = (N.beats | 0) + 1;
+    sendSnap(t, true);
+}
 export function tick() {
     const t = now();
     const dtMs = lastWall ? Math.min(250, t - lastWall) : 16;
     lastWall = t;
     if (!N.want) return;
+    if (!beatT && typeof setInterval === "function") beatT = setInterval(beat, 500);
     slewClock(dtMs);
     if (!N.sock && t >= N.reconnectAt) openSocket();
     // drop players who left long ago
@@ -555,7 +588,7 @@ function hostTick(t) {
     if (keep.length !== N.roster.length) { N.roster = keep; N.urgent = true; emit("party:roster", {}); }
 }
 
-function sendSnap(t) {
+function sendSnap(t, noPose = false) {
     N.lastSendAt = t;
     N.sends.push(t);
     N.urgent = false;
@@ -566,7 +599,7 @@ function sendSnap(t) {
     if (pr.hs) d.hs = pr.hs;
     if (pr.dc) d.dc = pr.dc;
     if (pr.rd) d.rd = 1;
-    if (N.pose) d.p = N.pose;
+    if (N.pose && !noPose) d.p = N.pose;
     const xk = N.xk;
     let hasXk = false;
     for (const k in xk) { hasXk = true; break; }
