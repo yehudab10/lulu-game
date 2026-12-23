@@ -12,6 +12,8 @@
 //                 jailbreak (banter's billboard, our face), evolving with notoriety
 //   recognize.js  👀 small recognitions other features ask for: the cop at the window,
 //                 Moishe at Paint & Pray, the hitchhiker, Avigail (coupe + porch)
+//   talk.js       🗣️ THE TALK OF THE BLOCK (ctx.talk): what passers-by, neighbours, Ima + Dina say about what she did
+//                 (talk-data.js: every line)
 //   data.js · lines.js · sfx.js
 //
 //  Service ctx.memory: grudges · notoriety() · remember(kind, data) · recall(kind) ·
@@ -26,6 +28,7 @@ import { M, CAP, ID, dirty, live, knobs, notoriety, logPush } from "./data.js";
 import { GR, addGrudge, eligible, scheduleGrudge, grudgeTick, grudgeAfter, grudgeReset, spawnGrudge, forgive, canMeet } from "./grudge.js";
 import { TX, queueText, textsTick, textsRunStart, onJobStart, onJobEnd, aviRunStart, faresMet, deliveryStars } from "./texts.js";
 import { PS, AD_ID, posterDesign, posterRunStart, posterTick, posterChunk, chaseTick, chaseEnded, released, owe, posterNow, variants } from "./poster.js";
+import "./talk.js";                 // 🗣️ ctx.talk: what the block says about her
 import { RC, recognize, rememberPaint } from "./recognize.js";
 
 const party = () => !!(ctx.party && ctx.party.active);

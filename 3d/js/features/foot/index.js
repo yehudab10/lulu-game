@@ -2644,7 +2644,12 @@ function chatter(dt) {
         // (ci/calm: was every 4–7 s whatever the setting — now ⚙️ Lulu's chatter decides; Quiet with friends)
         const ch = (save3d.settings && save3d.settings.chatter) || "normal";
         F.chatT = ch === "quiet" ? rand(30, 45) : ch === "chatty" ? rand(6, 10) : rand(18, 28);
-        if (!hasBubble(F.lulu.obj) && !F.chase) bubble(F.lulu.obj, pick(L.FOOT_LULU_CHAT), 2.0);
+        if (!hasBubble(F.lulu.obj) && !F.chase) {
+            // (in a town: the street she's on and what she's been up to — memory/talk.js; "where do I get a CAR" is the highway's, and her own car
+            //  may be right there)
+            const own = ctx.town && ctx.town.active && ctx.talk ? ctx.talk.musing() : null;
+            bubble(F.lulu.obj, own || pick(L.FOOT_LULU_CHAT), own ? 2.6 : 2.0);
+        }
     }
     if (F.hintT > 0) { F.hintT -= dt; if (F.hintT <= 0) ctx.G.hint = null; }
 }
