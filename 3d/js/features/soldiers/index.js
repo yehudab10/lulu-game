@@ -480,7 +480,7 @@ export async function talk(e) {
         const pickd = opts[i];
         if (pickd === L.menu.hi) { e.waveT = 1.4; await say(who, own ? own[e.li++ % own.length] : L.duty[e.li++ % L.duty.length], o); }
         else if (pickd === L.menu.way) await way(e, who, o);
-        else if (pickd === L.menu.nice) { e.waveT = 1.8; await say(who, pick(L.nice), o); await way(e, who, o); }
+        else if (pickd === L.menu.nice) { e.waveT = 1.8; emit("soldiers:nice", {}); await say(who, pick(L.nice), o); await way(e, who, o); }
         else if (pickd === L.menu.rank) { e.talkT = 3; await say(who, pick(L.rank), o); }
         note("talk", { who: e.name, chose: String(pickd || "").slice(0, 12) });
     } catch (err) { console.warn("[soldiers] talk", err); }

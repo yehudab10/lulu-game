@@ -145,6 +145,16 @@ function fire(row, name) {
     emit("connect:fire", { id: row.id, who: row.who, where: row.where });
     return line;
 }
+/** Somebody's thank-you (favors.js): the same effects a row has. who: a PEOPLE-like { name, line, place } for 🤝 Who knows you. */
+export function thank(id, give, who) {
+    A.row = { id, who: who.key || id };
+    // (one offer waits at a time: with one already waiting she gets their good word instead)
+    const o = give.offer && !offerLive() ? give.offer : null, b = give.boost || (o ? "" : "charm");
+    try { if (o) A.offer(Object.assign({}, o)); if (b) A.boost(b, who.name); } catch (e) { console.warn("[connect] thank", id, e); }
+    A.row = null;
+    S.known[who.key || id] = { name: who.name, line: who.line, at: now(), id, place: who.place || "" };
+    saveSoon();
+}
 const rowsAt = where => ROWS.filter(r => r.where === where);
 /** A place asks: is there a word for her here? → the person's line (effect applied) or "". */
 export function greet(place) {

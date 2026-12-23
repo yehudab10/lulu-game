@@ -57,6 +57,8 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    e("favor", "connect:favor", x => x.st === "over", 1, "{n}", {}, { v: x => ({ n: x.did }), marks: { kind: 1 }, saw: ["rubin"] }),
+
     // ── 🎡 Coney Island ──
     e("krechtzer", "coneypark:ride", x => x.id === "krechtzer", 2, "rode the Krechtzer and screamed the whole way", {
         street: ["That was YOU on the Krechtzer? I heard you from the boardwalk. My ice cream heard you."],
