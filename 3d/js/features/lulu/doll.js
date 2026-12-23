@@ -37,11 +37,11 @@ function madeUp(parts, lod) {
     for (const [s, hide] of parts) {
         const L = levelOf(s, lod), map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
         for (const [b, [a, c]] of Object.entries(L.bits)) if (!hide.includes(b)) for (let k = a; k < a + c; k++) { const v = L.I[k]; if (map[v] < 0) { map[v] = n + from.length; from.push(v); } idx.push(map[v]); }
-        runs.push([L, from, idx, n, hide.includes("skirttop")]); n += from.length; i += idx.length;
+        runs.push([L, from, idx, n, hide.includes("skirttop"), hide.includes("tuck")]); n += from.length; i += idx.length;
     }
     const P = new Float32Array(n * 3), N = new Int8Array(n * 4), T = new Uint16Array(n * 2), C = new Uint8Array(n * 4), K = new Uint8Array(n * 4), J = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I = new Uint16Array(i); let q = 0;
-    for (const [L, from, idx, o, under] of runs) {
-        from.forEach((v, k) => { const d = o + k; for (let e = 0; e < 3; e++) P[d * 3 + e] = L.P[v * 4 + e] * 2.5 / 32767; if (under && P[d * 3 + 1] > 0.385) { P[d * 3] *= 0.8; P[d * 3 + 1] += 0.05; P[d * 3 + 2] *= 0.8; }          /* (a skirt under a coat begins well inside it, above the coat's lining: its cut edge never shows, however high a heel goes) */ T[d * 2] = L.T[v * 2]; T[d * 2 + 1] = L.T[v * 2 + 1]; for (let e = 0; e < 4; e++) { N[d * 4 + e] = L.N[v * 4 + e]; C[d * 4 + e] = L.C[v * 4 + e]; K[d * 4 + e] = L.K[v * 4 + e]; J[d * 4 + e] = L.J[v * 4 + e]; W[d * 4 + e] = L.W[v * 4 + e]; } });
+    for (const [L, from, idx, o, under, tuck] of runs) {
+        from.forEach((v, k) => { const d = o + k; for (let e = 0; e < 3; e++) P[d * 3 + e] = L.P[v * 4 + e] * 2.5 / 32767; if (under && P[d * 3 + 1] > 0.385) { P[d * 3] *= 0.8; P[d * 3 + 1] += 0.05; P[d * 3 + 2] *= 0.8; }          /* (a skirt under a coat begins well inside it, above the coat's lining: its cut edge never shows, however high a heel goes) */ if (tuck) { const q = 1 - 0.14 * Math.min(1, Math.max(0, (P[d * 3 + 1] - 0.70) / 0.10)); P[d * 3] *= q; P[d * 3 + 2] *= q; }          /* ("tuck", under a jacket: from its hem up a skirt lies closer to her, so no knee pushes it through the jacket) */ T[d * 2] = L.T[v * 2]; T[d * 2 + 1] = L.T[v * 2 + 1]; for (let e = 0; e < 4; e++) { N[d * 4 + e] = L.N[v * 4 + e]; C[d * 4 + e] = L.C[v * 4 + e]; K[d * 4 + e] = L.K[v * 4 + e]; J[d * 4 + e] = L.J[v * 4 + e]; W[d * 4 + e] = L.W[v * 4 + e]; } });
         I.set(idx, q); q += idx.length;
     }
     const geo = new THREE.BufferGeometry(), at = (k, a, s, z) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, z));
