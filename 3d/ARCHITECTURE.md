@@ -7175,7 +7175,11 @@ models), `node scripts/chopper/look.js <dir> town road land … [up] [night] [lo
   on it · beside it · in the wading pool (Lakewood). No crash exists.
 * **A site** (`place.js › SITES`, town data): where its middle is, which way its front looks, where the skids stand. `index.js › siteAt(town, exitS)` answers before the town is built. Midwood's stands in a clearing (block 4,0 west).
 * **Others see it** (`show.js`): she sits (pose 11) in seat 3640 + her height / 1.3 m; `ctx.useit.spot(fn(id, who))` now also says whose copy asks, and the helicopter is drawn round it. 0 messages, no new field.
-* Events `chopper:board` `chopper:up` `chopper:wind` {x, z, r} `chopper:down` {at, how, round} `chopper:shoe` `chopper:shoed`. Solo and party alike; never in Dina's mode; closed Shabbos / Yom Tov; US only (its towns are).
+* **The block** (`block.js`, hung on `chopper:wind`): nine papers fly and are picked up by walking over them; `S.noise` = landings + take-offs, one forgotten every 260 s; at 4 Mrs. Feldheim comes, at 9 City Hall writes (`tax.addLine`) and the paper runs it.
+* **The roof it may not land on** (`place.js › HALLS`, `roof.js`): the town's wedding hall, `kind: "ledge"`; down the ladder is a dissolve to `ladder`, Officer Blum at `front`. A permit passes 0.7 × 0.8ⁿ. The helicopter + Hoch stay up there 90 s.
+* **Together**: a booking sends one `chopper` event { t: town, id }; for 26 s the ✋ by the desk is "go along with her". The guest flies her own copy of the trip and `follow()`s the other's copy; seats 3670–3699 = the stool. If the other is lost, the trip goes on by itself.
+* **Hers** (`own.js`): bought, fuel instead of the fare, the hangar once a played day. `ctx.life.alarmAt(x, z, h)` = a parked car's alarm set off by somebody else's wind.
+* Events `chopper:board` `chopper:up` `chopper:wind` {x, z, r} `chopper:down` {at, how, round} `chopper:shoe` `chopper:shoed` `chopper:petition` {how} `chopper:permit` {ok} `chopper:fine` {n} `chopper:bought` `chopper:lost`. Solo and party alike; never in Dina's mode; closed Shabbos / Yom Tov; US only (its towns are).
 
 ## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)
 

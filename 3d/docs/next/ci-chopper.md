@@ -39,4 +39,20 @@ have found your other shoe the bus is already there.
 - Events: `chopper:up` { from, to } · `chopper:down` { at, how } · later `chopper:wind` { x, z, r } · `chopper:bought` · `chopper:fine`.
 
 ## Done
-(nothing yet)
+**Step 1 (sha 9ce89924, the close set runs on exactly that):** the building + roof in Midwood, the field in Lakewood, Hoch, the climb, the flight both ways + once around, three views, the question, the stick
+alone, eyes shut, the landing (letter · beside · pool), the shoe, friends see it (0 messages). Tests `chopperrules`, `chopper`, `chopperback`, `chopperfriends`.
+**Step 2 (on the branch after it, tests `chopperblock` + the longer `chopperfriends`; not landed):** `block.js` Mr. Blech's nine papers, the laundry on Hoch's roof, two car alarms (`ctx.life.alarmAt`), the noise
+that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a seat by the window · City Hall's letter + the Shmooze); `roof.js` the wedding hall's roof, Officer Blum, the laminated permit (0.7 × 0.8ⁿ);
+`own.js` hers for 64,000, fuel, 320 a played day, two days owing and it's gone; a friend on the folding stool (one small event a trip: `chopper` { t, id }; she flies her own copy of the trip and follows the other's).
+
+## Left, in this order
+1. Step 2: look at `laundry` (the sheet over the bubble), the own (pink) one, the friend's stool from the front, all upright; run `runlocal --close` on its sha; send it.
+2. **Pads**: JFK's private stand, Manhattan's edge (its own far origin: a cloud as the seam, `ctx.town.prebuildFar`), `addPad` for ci/yacht. Said in the contract, not built.
+3. **Gold** (step 3), what was found: `car.mods` = { grip, top } multipliers but `features/carcare` writes it whole every frame (hook into its `mods(k)`); Big Mottel's body shop (`carcare/index.js` "the body shop") is
+   the place to plate the car she is in; `phonestore/data.js › CASES` takes a gold case as one row; `ctx.decor` has a gold door already; the rooms of homes she owns are `realestate/rooms.js` (no bathroom yet).
+4. Shabbos in the air can't happen (he is shut), but a trip begun a minute before candle lighting lands: leave it.
+
+## What to know
+- Test in a separate worktree (`git worktree add --detach ../lulu-test <sha>`): runlocal reads the files you are editing.
+- `scripts/chopper/look.js` steps the trip by hand between pictures, so bubbles pile up there; in the game they don't.
+- The five-limb townspeople have no Head: a hat goes on `limbs.Body`.
