@@ -162,7 +162,7 @@ function tellThem(f, t0 = ctx.time + 3, till = ctx.time + 90) {
     const go = () => {
         if (ctx.time > till || !live() || (S.favors[f.id] || {}).st !== "did") return;
         const rt = ctx.state === "interior" ? current() : null, foot = ctx.state === "footRun" && ctx.foot && ctx.foot.active;
-        const free = !ctx.dialogOpen && !ctx.paused && ctx.time >= t0 && (foot || (rt && rt.ready && !rt.busy && !rt.active));
+        const free = !ctx.dialogOpen && !ctx.paused && ctx.time >= t0 && (foot || (rt && rt.ready && !rt.busy && !rt.active && !(rt.lineUp && rt.t < rt.lineUp.till + 0.4)));
         if (!free) { setTimeout(go, 500); return; }
         try { if (rt) rt.bubble(text, rt.lulu.obj, 3); else ctx.foot.say(ctx.foot.obj, text, 3, { own: true }); note("tell", { id: f.id, text }); } catch (x) { console.warn("[talk] tell", x); }
     };

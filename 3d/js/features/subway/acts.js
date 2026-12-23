@@ -33,6 +33,7 @@ export function castOf(key, hour = 12, holy = false) {
 /** Somebody asked her to talk to one person on the Q (connect › favors "sister"): then there is one. */
 const wanted = () => { try { return ctx.talk.carrying().some(x => x.f.id === "sister" && !x.did); } catch (e) { return false; } };
 const somebody = (key, h, holy) => { const l = ACTS.filter(a => a.tier === "odd" && a.who && (!holy || a.holy) && inHours(a, h)); return l.length ? l[Math.floor(h01(key + "who") * l.length)] : null; };
+export const actFor = (key, h, holy) => castOf(key, h, holy) || (DBG.act === undefined && wanted() ? somebody(key, h, holy) : null);
 /** What the conductor knows about her: true things, said as if anybody could see them. */
 function fact() {
     const n = ctx.wallet && ctx.wallet.coins != null ? ctx.wallet.coins : null, L = [];
@@ -44,7 +45,7 @@ function fact() {
 }
 
 export function stage(rt, d, { key, hour, holy, u, next }) {
-    const act = castOf(key, hour, holy) || (DBG.act === undefined && wanted() ? somebody(key, hour, holy) : null), W = { act, busy: false, clear: act ? [-2.95, 3.1] : null, done: false, said: 0, T: 0, wait: 2.6 };
+    const act = actFor(key, hour, holy), W = { act, busy: false, clear: act ? [-2.95, 3.1] : null, done: false, said: 0, T: 0, wait: 2.6 };
     const root = new THREE.Group(); rt.add(root);
     if (next) for (const e of [-1, 1]) rt.hot({ id: "next" + e, x: 0, z: e * (C.LEN - 0.75), r: 0.85, label: NEXTCAR.label, enabled: () => d.up && !d.leaving && !d.done && !W.busy && u() < 0.85, action: () => { SFX.chime(0.4); next(); } });
     /** ✋ is theirs now (from her seat too: the stick stands her up). */
