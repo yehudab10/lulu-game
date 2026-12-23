@@ -81,7 +81,7 @@ export function begin(idea) {
     S.runs.unshift(run);
     news(run, UI.began[Math.floor(I.roll(run.id, idea.seed) * UI.began.length)]);
     trim(); saveSoon();
-    emit("bigidea:start", { id: run.id, idea, town, paid: P.hers });
+    emit("bigidea:start", { id: run.id, idea, town, paid: P.hers, word: I.thing(idea).replace(/^(a|an|the) /, "") });
     return run;
 }
 function trim() { let over = 0; S.runs = S.runs.filter(r => ON(r) || ++over <= KEEP.over); }
@@ -163,7 +163,7 @@ export function adopt(idea, { paid = 0, site = null, w = null, id = "" } = {}) {
     const i0 = live() && I.clean(idea); if (!i0) return null;
     w = w || I.packWorld(i0, worldOf(i0)); const run = I.start(i0, I.worldFor({ i: ["", "", i0.where], w }), 0, id || "i" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
     Object.assign(run, { w, i0, a: [], c: [], at: Date.now(), age: 0, t: CLOCK.first, paid, town: townOf(i0), site }); if (id) run.row = 1;
-    S.runs.unshift(run); trim(); saveSoon(); emit("bigidea:start", { id: run.id, idea: i0, town: run.town, paid }); return run;
+    S.runs.unshift(run); trim(); saveSoon(); emit("bigidea:start", { id: run.id, idea: i0, town: run.town, paid, word: I.thing(i0).replace(/^(a|an|the) /, "") }); return run;
 }
 const siteRun = site => S.runs.find(r => r.site === site && ON(r));
 on("works:row", e => {                                                            // (its row came: before its first beat it takes the row's id, luck and all; later it stays her own town's)

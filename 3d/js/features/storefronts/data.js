@@ -17,11 +17,14 @@
 // hours: "D-D h-h, h-h; D h-h" — days 0 (Sun) … 6 (Sat), hours as numbers (6.5 = 6:30, 26 = 2 am the next day).
 // Shabbos + Yom Tov (ctx.seasons.day()) close everything unless `shabbos: "motzei"` (opens after it on Saturday night).
 
+import { MORE } from "./more-shops.js";
+
 const P = (key, name, colors) => ({ key, name, colors });
 const MAN = "npcMan", WOMAN = "npcWoman", KID = "npcKid";
 
 /** The one-joke shops, by the name on their sign (line 1). who: [model, name, colours]; pal: [wall, shelves, accent];
- *  hi: what they say; act: her ONE thing ({ label, lines, cost? }); hours; shut: the door's joke when closed. */
+ *  hi: what they say; act: her ONE thing ({ label, lines, cost? }); hours; shut: the door's joke when closed; sig: the shop's own thing on the
+ *  floor + the table (room-wares.js). */
 export const SHOPS = {
     // ════ MIDWOOD — Avenue J ════
     "SHELF HELP SEFARIM": { emoji: "📚", who: P(MAN, "Reb Zalman", { Top: "#37474f", Bottom: "#212121" }), pal: ["#efe6d2", "#6d4c41", "#1a237e"],
@@ -52,7 +55,7 @@ export const SHOPS = {
         hi: ["Thursday night, the cholent's ready. Don't ask how. It's been ready since Tuesday.", "Sit. Eat. Talk about nothing. That's the whole business plan.", "Beans? Barley? A kishke the size of a toddler? We got it."],
         act: { label: "🪑 Sit at the counter with a bowl", lines: ["A bowl the size of a hubcap. Three yeshiva guys at the counter debate if kishke is a vegetable.", "She sits. She eats. She's not hungry anymore. She may never be hungry again.", "Someone starts a niggun. The whole counter joins. The cholent hums along."] },
         hours: "4 19-26", shut: "OPEN THURSDAY NIGHT TILL IT'S GONE (it's not Thursday night)" },
-    "ERE-V SHABBOS SALE": { emoji: "🏷️", who: P(MAN, "Mottel", { Top: "#fdd835", Bottom: "#37474f" }), pal: ["#fffde7", "#e0e0e0", "#f9a825"],
+    "ERE-V SHABBOS SALE": { sig: "mystery", emoji: "🏷️", who: P(MAN, "Mottel", { Top: "#fdd835", Bottom: "#37474f" }), pal: ["#fffde7", "#e0e0e0", "#f9a825"],
         hi: ["Everything must go by 3! Including me!", "Candles, napkins, a tablecloth with only one stain — EVERYTHING.", "Last-minute guests? I got forks. I got a folding table. I got a cousin."],
         act: { label: "🎁 The mystery-item table — 5 coins", cost: 5, lines: ["A mystery bag: 40 tealights and a single shoe horn. Mottel calls it 'a set'.", "A mystery bag: a challah cover that says MAZEL TOV ON YOUR BAR MITZVAH, FEIVEL.", "A mystery bag: one (1) napkin ring. 'They're sold separately,' Mottel says, proudly."] },
         hours: "5 8-15", shut: "SEE YOU FRIDAY (everything must go by 3)" },
@@ -74,11 +77,11 @@ export const SHOPS = {
         act: { label: "👁️ Take the eye test", lines: ["The chart's bottom line says: 'IF YOU CAN READ THIS YOU'RE STANDING TOO CLOSE'.", "E. F P. T O Z. L P E D. …PIZZA? 'Close enough,' says Dr. Ayin.", "Better one, or two? One. Or two? Two. Or one? She doesn't know anymore. Nobody knows."] },
         hours: "0-4 9-19", shut: "CLOSED — we can see you're disappointed" },
     // ════ MIDWOOD — Kings Highway ════
-    "99¢ & UP": { emoji: "🦆", who: P(MAN, "Benny", { Top: "#c62828", Bottom: "#263238" }), pal: ["#ffebee", "#ef9a9a", "#c62828"],
+    "99¢ & UP": { sig: "ducks", emoji: "🦆", who: P(MAN, "Benny", { Top: "#c62828", Bottom: "#263238" }), pal: ["#ffebee", "#ef9a9a", "#c62828"],
         hi: ["Everything ninety-nine cents! And up! Mostly up!", "That? A dollar forty-nine. The sign says 'and up'. This is the up.", "We have it. Whatever it is. Somewhere. Behind the other thing."],
         act: { label: "🦆 A rubber duck — 5 coins", cost: 5, lines: ["A rubber duck in a tiny black hat. It squeaks in a Litvish accent.", "A rubber duck. Benny says it's 'imported'. It says MADE IN THIS STORE on the bottom.", "Two rubber ducks stuck together. 'A set,' says Benny. 'For the price of one. And up.'"] },
         hours: "0-4 0-24; 5 0-14; 6 20.5-24", shabbos: "motzei", shut: "CLOSED (also 99¢ and up)" },
-    "FIX-A-PHONE": { emoji: "📱", who: P(MAN, "Moishe", { Top: "#212121", Bottom: "#424242" }), pal: ["#eceff1", "#90a4ae", "#212121"],
+    "FIX-A-PHONE": { sig: "phones", emoji: "📱", who: P(MAN, "Moishe", { Top: "#212121", Bottom: "#424242" }), pal: ["#eceff1", "#90a4ae", "#212121"],
         hi: ["Screens, cases, we don't ask. Don't ask.", "How did it crack? Don't tell me. I said don't ask. …Okay, tell me.", "Twenty minutes. Moishe minutes. Could be an hour."],
         act: { label: "📱 Get her screen fixed", lines: ["Moishe fixes it in four seconds with a hairdryer. He charges a story instead of money.", "'Who did this?' 'I dropped it.' 'From where?' 'The highway.' Moishe nods. He's seen worse.", "He hands it back. It's the same phone. It's better somehow. Don't ask."] },
         hours: "0-4 8-24; 5 8-14; 6 20.5-24", shabbos: "motzei", shut: "CLOSED — Moishe is fixing his own phone" },
@@ -86,7 +89,7 @@ export const SHOPS = {
         hi: ["Kosher sushi. The fish is glatt. The rice is mehadrin. The wasabi is a warning.", "Motzei Shabbos? This place is a MADHOUSE. Today it's quiet. Enjoy.", "We have a roll named after the rabbi. He's never tried it."],
         act: { label: "🍣 A taste of the 'glatt California'", lines: ["Imitation crab. In a kosher place it's an imitation of an imitation. It's delicious.", "Sweet potato tempura roll. A classic. Like a kugel that went to Japan.", "A dab of wasabi. A big dab. She can see through time for a second."] },
         hours: "0-4 12-24; 5 11-14; 6 20.5-25", shabbos: "motzei", shut: "CLOSED — we open at noon (Motzei Shabbos: 40 minutes after havdala)" },
-    "DISCOUNT KINGDOM": { emoji: "🏷️", who: P(WOMAN, "Mrs. Rosen", { Top: "#ffb300", Bottom: "#5d4037" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
+    "DISCOUNT KINGDOM": { sig: "deals", emoji: "🏷️", who: P(WOMAN, "Mrs. Rosen", { Top: "#ffb300", Bottom: "#5d4037" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
         hi: ["Nothing is discounted. It's the NAME. It's branding.", "That's twenty off! Off of what? Off of more.", "Everything you see, we have in another color. In the warehouse. Which is my sister's garage."],
         act: { label: "🔍 Browse the 'deals'", lines: ["A sign: 50% OFF. Underneath, a smaller sign: OF NOTHING.", "A toaster, a tallis bag, a lamp shaped like a fish. All the same price somehow.", "A price tag higher than the one at Avenue M Market. On the same thing. Proudly."] },
         hours: "0-4 10-20; 5 10-14", shut: "CLOSED — today's discount: 100%" },
@@ -95,43 +98,43 @@ export const SHOPS = {
         act: { label: "🥑 Squeeze an avocado", lines: ["She squeezes one. 'HEY!' says Gary, from across the store, with his back turned.", "Ripe. Perfect. She puts it back. Gary sighs like a man betrayed.", "It's a rock. 'Thursday,' says Gary. 'It'll be perfect Thursday. Everything is perfect Thursday.'"] },
         hours: "0-4 6-22; 5 6-15", shut: "CLOSED — Gary is at the market (arguing with tomatoes)" },
     // ════ MIDWOOD — the NEW ones (the copies' fronts) ════
-    "PICKLE PARADISE": { list: "avej", sign: ["PICKLE PARADISE", "sour · half-sour · emotionally sour"], emoji: "🥒", who: P(MAN, "Pinny", { Top: "#33691e", Bottom: "#1b5e20" }), pal: ["#f1f8e9", "#7cb342", "#1b5e20"],
+    "PICKLE PARADISE": { sig: "pickles", list: "avej", sign: ["PICKLE PARADISE", "sour · half-sour · emotionally sour"], emoji: "🥒", who: P(MAN, "Pinny", { Top: "#33691e", Bottom: "#1b5e20" }), pal: ["#f1f8e9", "#7cb342", "#1b5e20"],
         hi: ["Full sour builds character. Half sour builds half a character.", "These barrels are from the Lower East Side. 1951. Don't touch the green one.", "A pickle a day. Doctors hate this one trick. Mostly because of the salt."],
         act: { label: "🥒 Reach into the barrel", lines: ["Full sour. Her whole face folds in half. Pinny applauds.", "Half sour. Crunchy, bright, polite. 'A beginner,' says Pinny, warmly.", "A pickled tomato. Nobody has ever ordered the pickled tomato. Pinny is so happy he cries."] },
         hours: "0-4 0-24; 5 0-14; 6 21-24", shut: "CLOSED — even pickles keep Shabbos" },
-    "MAZEL TOV BALLOONS": { list: "avej", sign: ["MAZEL TOV BALLOONS", "helium · mylar · regret"], emoji: "🎈", who: P(WOMAN, "Sury", { Top: "#29b6f6", Bottom: "#5c6bc0" }), pal: ["#e1f5fe", "#f48fb1", "#0277bd"],
+    "MAZEL TOV BALLOONS": { sig: "balloons", list: "avej", sign: ["MAZEL TOV BALLOONS", "helium · mylar · regret"], emoji: "🎈", who: P(WOMAN, "Sury", { Top: "#29b6f6", Bottom: "#5c6bc0" }), pal: ["#e1f5fe", "#f48fb1", "#0277bd"],
         hi: ["Upsherin? Bar mitzvah? Third cousin got engaged? We have a balloon.", "Every balloon says MAZEL TOV. We don't do sad. We only do mazel tov.", "Careful with the helium. Last week Yitzy sang a whole Lecha Dodi like a chipmunk."],
         act: { label: "🎈 Take a sniff of helium", lines: ["'Mazel tov!' she says, like a cartoon mouse. Sury laughs so hard she drops eleven balloons.", "She tries to say something serious. It comes out like a kazoo. The balloons approve.", "Sury hands her a balloon that says MAZEL TOV ON YOUR NEW TOOTH. She doesn't have a new tooth. She takes it anyway."] },
         hours: "0-4 7-24; 5 7-13", shut: "CLOSED — every balloon is at a vort" },
-    "SOLE SURVIVOR SHOE REPAIR": { list: "avej", sign: ["SOLE SURVIVOR SHOE REPAIR", "since 1950 · heels while you wait"], emoji: "👞", who: P(MAN, "Old Mr. Katz", { Top: "#795548", Bottom: "#4e342e" }), pal: ["#efebe9", "#8d6e63", "#4e342e"],
+    "SOLE SURVIVOR SHOE REPAIR": { sig: "shoes", list: "avej", sign: ["SOLE SURVIVOR SHOE REPAIR", "since 1950 · heels while you wait"], emoji: "👞", who: P(MAN, "Old Mr. Katz", { Top: "#795548", Bottom: "#4e342e" }), pal: ["#efebe9", "#8d6e63", "#4e342e"],
         hi: ["Seventy years I fix shoes. They don't make them like they used to. They make them like THIS.", "Leave them, come back Tuesday. Which Tuesday? A Tuesday.", "I resoled the shoes of a man who walked to Lakewood. Twice. He said it was faster than the Parkway."],
         act: { label: "👟 Let him look at her sneakers", lines: ["He looks. He sighs. He says 'nu' in a way that contains a whole novel.", "He taps the heel. 'You drive too much.' How did he — 'I KNOW shoes.'", "He hands back the sneaker and a peppermint. The peppermint is from 1983. It's still good."] },
         hours: "0-4 6-17; 5 6-12", shut: "CLOSED — at the shoemaker's (yes, he has one)" },
-    "THE ONE SOCK LAUNDROMAT": { list: "avem", sign: ["THE ONE SOCK LAUNDROMAT", "we lose one. it's policy."], emoji: "🧦", who: P(WOMAN, "Dvora", { Top: "#90caf9", Bottom: "#455a64" }), pal: ["#e3f2fd", "#b0bec5", "#0277bd"],
+    "THE ONE SOCK LAUNDROMAT": { sig: "laundry", list: "avem", sign: ["THE ONE SOCK LAUNDROMAT", "we lose one. it's policy."], emoji: "🧦", who: P(WOMAN, "Dvora", { Top: "#90caf9", Bottom: "#455a64" }), pal: ["#e3f2fd", "#b0bec5", "#0277bd"],
         hi: ["Wash, dry, fold, and one sock goes to a better place.", "Machine four is haunted. It only does whites. Gently.", "The lost-and-found has eleven thousand socks. None of them match. None of them ever will."],
         act: { label: "🧦 Look in the lost-and-found", lines: ["Eleven thousand socks. One of them is hers. From 2019. She doesn't take it. It's happy here.", "A sock with a little embroidered Magen David. A sock with a dinosaur. A sock with a SECOND sock inside it.", "One glove. One mitten. One oven mitt. Dvora: 'We're branching out.'"] },
         hours: "0-4 0-24; 5 0-14; 6 20-24", shabbos: "motzei", shut: "CLOSED — the dryers are resting" },
-    "PERL'S PARTY PLATTERS": { list: "avem", sign: ["PERL'S PARTY PLATTERS", "serves 12 · feeds 40"], emoji: "🥗", who: P(WOMAN, "Perl", { Top: "#ef6c00", Bottom: "#4e342e" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
+    "PERL'S PARTY PLATTERS": { sig: "platters", list: "avem", sign: ["PERL'S PARTY PLATTERS", "serves 12 · feeds 40"], emoji: "🥗", who: P(WOMAN, "Perl", { Top: "#ef6c00", Bottom: "#4e342e" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
         hi: ["A platter for a bris, a vort, a 'we're just having a few people over'. Same platter.", "It says serves 12. It's never served 12. It's served 40 and a neighbor.", "Fruit, fish, dips, a pineapple carved like a swan. The swan is extra."],
         act: { label: "🦢 Admire the pineapple swan", lines: ["The pineapple swan looks at her with dignity. Perl carved it in four minutes. She is a genius.", "'Can I order one?' 'You can't afford the swan,' Perl says kindly. 'Nobody can afford the swan.'", "Perl gives her a taste of the egg salad. It's the best egg salad in Brooklyn and Perl knows it."] },
         hours: "0-4 6-20; 5 6-13", shut: "CLOSED — catering a vort (they're always catering a vort)" },
-    "TUTOR TOWN": { list: "avem", sign: ["TUTOR TOWN", "Gemara · SAT · parallel parking"], emoji: "📝", who: P(MAN, "Rabbi Doctor Stern", { Top: "#1a237e", Bottom: "#212121" }), pal: ["#e8eaf6", "#9fa8da", "#1a237e"],
+    "TUTOR TOWN": { sig: "tutor", list: "avem", sign: ["TUTOR TOWN", "Gemara · SAT · parallel parking"], emoji: "📝", who: P(MAN, "Rabbi Doctor Stern", { Top: "#1a237e", Bottom: "#212121" }), pal: ["#e8eaf6", "#9fa8da", "#1a237e"],
         hi: ["We tutor everything. Gemara, chemistry, how to talk to your mother-in-law.", "Our parallel parking course has a 4% pass rate. In Brooklyn that's very high.", "The SAT? Easy. Finding parking for the SAT? That we can't teach."],
         act: { label: "🚗 A free parallel-parking lesson", lines: ["He draws a diagram: two cars, a spot, and an arrow labeled 'PRAY'.", "'Mirror, signal, cut the wheel, and when in doubt — hazards.' He says this like a law of physics.", "'The secret,' he whispers, 'is to wait for someone to leave. Since 1962, nobody has.'"] },
         hours: "0-4 15-24", shut: "CLOSED — tutoring starts after school (3 pm) and runs till the SAT is over" },
-    "THE NOSH PIT": { list: "kh", sign: ["THE NOSH PIT", "snacks · nosh · more nosh"], emoji: "🍿", who: P(KID, "Yanky (Benny's nephew)", { Top: "#ff7043", Bottom: "#37474f" }), pal: ["#fff3e0", "#ffab91", "#d84315"],
+    "THE NOSH PIT": { sig: "nosh", list: "kh", sign: ["THE NOSH PIT", "snacks · nosh · more nosh"], emoji: "🍿", who: P(KID, "Yanky (Benny's nephew)", { Top: "#ff7043", Bottom: "#37474f" }), pal: ["#fff3e0", "#ffab91", "#d84315"],
         hi: ["Bissli! Bamba! A chocolate bar from a country you've never heard of!", "My uncle says I'm in charge. I'm eleven. I'm VERY in charge.", "We have the sour sticks. You know the ones. The ones that hurt."],
         act: { label: "🥜 Try the bamba", lines: ["Peanut puffs. She's four years old again. Yanky nods: 'Classic.'", "A sour stick. Her face does a thing. Yanky writes it down in a notebook titled 'FACES'.", "A chocolate bar in Hebrew. She can't read it. It's delicious in every language."] },
         hours: "0-4 7-22; 5 7-14", shut: "CLOSED — Yanky's at school (he's very upset about it)" },
-    "MR. KEY": { list: "kh", sign: ["MR. KEY", "keys cut · locks fixed · no questions"], emoji: "🔑", who: P(MAN, "Mr. Key", { Top: "#78909c", Bottom: "#37474f" }), pal: ["#eceff1", "#b0bec5", "#37474f"],
+    "MR. KEY": { sig: "keys", list: "kh", sign: ["MR. KEY", "keys cut · locks fixed · no questions"], emoji: "🔑", who: P(MAN, "Mr. Key", { Top: "#78909c", Bottom: "#37474f" }), pal: ["#eceff1", "#b0bec5", "#37474f"],
         hi: ["Keys cut while you wait. Locks fixed while you wait. Waiting while you wait.", "Locked out? I'll be there in five minutes. Brooklyn minutes. Bring a book.", "Every key in Midwood, I made. Except the one to the parking spots. Nobody has that one."],
         act: { label: "🔑 Watch him cut a key", lines: ["Sparks fly. The machine screams. He hands her a key. 'To what?' 'To possibility.'", "He cuts a key without looking. He doesn't even have a key to copy. It works on something somewhere.", "'This key opens the shul's kitchen,' he says. 'Don't tell the gabbai. He thinks it's magic.'"] },
         hours: "0-4 0-24; 5 0-13; 6 21-24", shut: "BACK IN 5 MIN (locked himself out)" },
-    "HAT BOX": { list: "kh", sign: ["HAT BOX", "black · black · navy (bold)"], emoji: "🎩", who: P(MAN, "Mr. Borsalino-Grossman", { Top: "#212121", Bottom: "#212121" }), pal: ["#212121", "#424242", "#e0e0e0"],
+    "HAT BOX": { sig: "hats", list: "kh", sign: ["HAT BOX", "black · black · navy (bold)"], emoji: "🎩", who: P(MAN, "Mr. Borsalino-Grossman", { Top: "#212121", Bottom: "#212121" }), pal: ["#212121", "#424242", "#e0e0e0"],
         hi: ["We have black. We have black. For the adventurous, a darker black.", "The navy one? Only for the brave. We sold one in 2004. People still talk.", "Brim width is a personal decision. And a family decision. And sometimes a community decision."],
         act: { label: "🎩 Look at the wall of hats", lines: ["Four hundred black hats on a wall. They are all different. He can tell. She cannot.", "He measures her head with a tape. 'Fifty-six. Like my grandfather. Good head.'", "One hat on the wall is navy. It's behind glass. It has a small sign: 'NOT FOR SALE (TOO MUCH)'."] },
         hours: "0-4 10-19; 5 10-13", shut: "CLOSED — all hats at a wedding" },
-    "TOY TOWN": { list: "kh", sign: ["TOY TOWN", "batteries not included. or sold."], emoji: "🧸", who: P(WOMAN, "Mrs. Pinter", { Top: "#ab47bc", Bottom: "#5c6bc0" }), pal: ["#f3e5f5", "#ce93d8", "#6a1b9a"],
+    "TOY TOWN": { sig: "toys", list: "kh", sign: ["TOY TOWN", "batteries not included. or sold."], emoji: "🧸", who: P(WOMAN, "Mrs. Pinter", { Top: "#ab47bc", Bottom: "#5c6bc0" }), pal: ["#f3e5f5", "#ce93d8", "#6a1b9a"],
         hi: ["Toys! Games! A plush challah that sings Shalom Aleichem!", "The batteries? Next door. Next door doesn't have them either.", "That's the last fidget spinner in Brooklyn. I'm not selling it. It's an heirloom now."],
         act: { label: "🧸 Squeeze the singing challah", lines: ["It sings Shalom Aleichem, slightly flat. A toddler in the corner sings along, slightly flatter.", "It sings the first line, then stops. 'It needs batteries,' says Mrs. Pinter. 'Nobody has batteries.'", "It sings. Mrs. Pinter sings. Lulu sings. The store is a small happy choir for six seconds."] },
         hours: "0-4 10-19; 5 10-13", shut: "CLOSED — the toys are having a sleepover" },
@@ -146,7 +149,7 @@ export const SHOPS = {
         hi: ["Seforim. And more. And more. We keep saying 'and more'. It's the brand.", "You want a sefer? Sure. You want a mug that says KOLLEL MOM? Also sure.", "Every chosson in Lakewood buys his gift here. Every kallah returns it here."],
         act: { label: "📚 Look at the shelf marked MORE", lines: ["The MORE shelf: a mezuzah case shaped like a minivan, a Shabbos clock, a cookbook called 'Kugel 2: The Revenge'.", "MORE: a tallis bag, a bag for the tallis bag, a bag for that bag.", "MORE: one (1) bobblehead of a rosh yeshiva. Reb Nosson: 'Don't ask. It sold out.'"] },
         hours: "0-4 8-24; 5 8-13", shut: "CLOSED (and more)" },
-    "DISCOUNT EVERYTHING": { emoji: "🌀", who: P(WOMAN, "Tzippy", { Top: "#26a69a", Bottom: "#455a64" }), pal: ["#e0f2f1", "#80cbc4", "#00695c"],
+    "DISCOUNT EVERYTHING": { sig: "spinners", emoji: "🌀", who: P(WOMAN, "Tzippy", { Top: "#26a69a", Bottom: "#455a64" }), pal: ["#e0f2f1", "#80cbc4", "#00695c"],
         hi: ["Everything is discounted! Nothing is discounted! Both are true! It's Lakewood!", "We have a cousin store in Midwood. They say the same thing. They're wrong about it differently.", "The fidget spinners are shaped like minivans. They sell themselves. Literally — one rolled out the door."],
         act: { label: "🚐 A minivan fidget spinner — 5 coins", cost: 5, lines: ["A tiny minivan that spins. It has a tiny sliding door. It opens without warning, like a real one.", "She spins it. It spins for eleven minutes. Tzippy is impressed. 'That's a good one.'", "It comes with a tiny sticker: MY OTHER CAR IS ALSO A MINIVAN."] },
         hours: "0-4 0-24; 5 0-14; 6 20-24", shut: "CLOSED — Shabbos (even nothing-discounted needs a rest)" },
@@ -162,7 +165,7 @@ export const SHOPS = {
         hi: ["Open all year! Somehow! Don't ask me how. I don't know how.", "A sukkah in July? It's called planning ahead. My wife calls it something else.", "Walls, s'chach, lights, a plastic fruit that looks too real. The fruit is a bestseller."],
         act: { label: "🍋 Get the sukkah pitch", lines: ["Feivel shows her a pop-up sukkah. It pops up. It keeps popping. It's in the parking lot now.", "'Ten-by-ten, with a window,' he whispers, like it's a secret. 'For the in-laws. They like to see out.'", "He sells her nothing. He's not sad. 'Come back in Elul,' he says. 'Everybody comes back in Elul.'"] },
         hours: "0-4 9-24; 5 9-13", shut: "CLOSED — Feivel is measuring someone's porch" },
-    "SHMUEL'S HARDWARE": { emoji: "🔩", who: P(MAN, "Shmuel", { Top: "#8d6e63", Bottom: "#37474f" }), pal: ["#efebe9", "#bcaaa4", "#bf360c"],
+    "SHMUEL'S HARDWARE": { sig: "hardware", emoji: "🔩", who: P(MAN, "Shmuel", { Top: "#8d6e63", Bottom: "#37474f" }), pal: ["#efebe9", "#bcaaa4", "#bf360c"],
         hi: ["Hardware and opinions. The opinions are free. The hardware is not.", "A screw? WHICH screw. There are four thousand screws. Tell me about the wall.", "You're building something? Don't. Hire someone. …I'll sell you the stuff anyway."],
         act: { label: "🔩 Ask for one screw", lines: ["She asks for one screw. Twenty minutes later she knows his views on drywall, the mayor, and his son-in-law.", "He gives her the screw. Free. 'For the lecture,' he says. 'The lecture was the price.'", "'What's it for?' 'A shelf.' Long silence. 'Bring me the shelf.'"] },
         hours: "0-4 8-13, 14-18; 5 8-12", shut: "CLOSED FOR LUNCH (1–2) AND OPINIONS" },
@@ -170,21 +173,24 @@ export const SHOPS = {
         hi: ["Friday morning, the kugel. Take a number. The number is 300.", "It's a lot of kugel. That's not a slogan. It's a warning.", "Potato, lokshen, Yerushalmi, broccoli — the broccoli is for the cousins from Monsey."],
         act: { label: "🎫 Join the Friday kugel line", lines: ["She takes number 301. The line wraps around the store, down the block, and back into the store.", "A woman in front of her is buying nine kugels. 'It's a small Shabbos,' she explains.", "Mrs. Lefkowitz slips her a corner piece. The crispy corner. She will think about it for a week."] },
         hours: "5 9-14", shut: "FRIDAYS ONLY (9–2) — it's a lot of kugel" },
-    "SIMCHA SNAPS PHOTO": { list: "shops", sign: ["SIMCHA SNAPS PHOTO", "we photoshop the uncle in"], emoji: "📸", who: P(MAN, "Zevi", { Top: "#455a64", Bottom: "#212121" }), pal: ["#eceff1", "#90a4ae", "#263238"],
+    "SIMCHA SNAPS PHOTO": { sig: "photo", list: "shops", sign: ["SIMCHA SNAPS PHOTO", "we photoshop the uncle in"], emoji: "📸", who: P(MAN, "Zevi", { Top: "#455a64", Bottom: "#212121" }), pal: ["#eceff1", "#90a4ae", "#263238"],
         hi: ["Weddings, bar mitzvahs, the family picture where everyone blinked.", "Uncle Shmuel missed the photo? Don't worry. He's in it now.", "We do passport photos too. Nobody has ever liked their passport photo. It's a law."],
         act: { label: "📸 Sit for a portrait", lines: ["Zevi takes the photo. He adds a sunset, a chandelier and two cousins she's never met.", "'Smile!' She smiles. 'Smile like it's a wedding!' She smiles harder. Zevi: 'Perfect. Slightly scary.'", "The photo shows her and, somehow, Uncle Shmuel. Nobody is sure who Uncle Shmuel is."] },
         hours: "0-4 10-24; 5 10-13", shut: "CLOSED — Zevi is at a wedding (all of them)" },
-    "STROLLER SERVICE CENTER": { list: "shops", sign: ["STROLLER SERVICE CENTER", "tires rotated · cup holders installed"], emoji: "👶", who: P(MAN, "Avrumi", { Top: "#3949ab", Bottom: "#263238" }), pal: ["#e8eaf6", "#9fa8da", "#283593"],
+    "STROLLER SERVICE CENTER": { sig: "strollers", list: "shops", sign: ["STROLLER SERVICE CENTER", "tires rotated · cup holders installed"], emoji: "👶", who: P(MAN, "Avrumi", { Top: "#3949ab", Bottom: "#263238" }), pal: ["#e8eaf6", "#9fa8da", "#283593"],
         hi: ["Tune-ups, flats, a double-to-triple conversion. Very popular.", "That stroller has done 40,000 miles. Some of them on the highway. Don't ask.", "We install cup holders. Then cup holders for the cup holders."],
         act: { label: "🛞 Watch a stroller tune-up", lines: ["Avrumi rotates the wheels of a quadruple stroller like it's a pit stop at Le Mans.", "He installs a seventh cup holder on a stroller. The mother cries with joy.", "He test-drives a stroller down the aisle. It drifts. He's very good."] },
         hours: "0-4 6-19; 5 6-12", shut: "CLOSED — out on a stroller tow" },
-    "SHMATA & SONS TAILOR": { list: "shops", sign: ["SHMATA & SONS TAILOR", "hems while you wait (a while)"], emoji: "🧵", who: P(MAN, "Mr. Shmata (the son)", { Top: "#6d4c41", Bottom: "#212121" }), pal: ["#efebe9", "#bcaaa4", "#3e2723"],
+    "SHMATA & SONS TAILOR": { sig: "tailor", list: "shops", sign: ["SHMATA & SONS TAILOR", "hems while you wait (a while)"], emoji: "🧵", who: P(MAN, "Mr. Shmata (the son)", { Top: "#6d4c41", Bottom: "#212121" }), pal: ["#efebe9", "#bcaaa4", "#3e2723"],
         hi: ["My father founded this store. His father founded the other store. I founded nothing. I hem.", "A hem, a button, a bekishe let out after Pesach — very common.", "Pins in my mouth means I'm listening. Pins in my hand means I'm judging."],
         act: { label: "🧵 Let him measure her for nothing in particular", lines: ["He measures her. 'You're perfect,' he says. 'Proportionally. Not as a person. As a person I don't know you.'", "He pins her sleeve. 'Too long.' 'I'm not buying anything.' 'Still too long.'", "He writes down her measurements 'for the file'. There is a whole file. For everyone. In Lakewood."] },
         hours: "0-4 7-21; 5 7-12", shut: "CLOSED — the son is at his father's store" },
 };
 
 /** Named shops that are NOT a one-joke room: their own state (the name stays on its one front). */
+// (🏪 the shops that took over papered COMING SOON fronts: more-shops.js; assign.js › opened puts them on the street)
+Object.assign(SHOPS, MORE);
+
 export const NAMED = {
     // saved for ci/carcare (after ci/cars): the four named Coney Island Ave shops + both Minivan Washes (the row's unnamed copies are ordinary fronts) (a wash, a body shop, tires, a muffler, a gas station)
     "MIDWOOD MINIVAN WASH": { state: "use", reserved: "carcare", shut: "BACK IN 5 — under a minivan" },

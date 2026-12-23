@@ -97,14 +97,15 @@ module.exports = {
       await t.until(`window.__interiors && window.__interiors.room && window.__interiors.room.def.id === "terminal" && window.__interiors.room.ready`, "the terminal", 120000);
       await g(`(() => { const r = window.__interiors.room; r.lulu.obj.position.set(6, 0, 0.5); r.updateCamera(0, true); return true; })()`);
       await t.frames(10);
-      const T = await t.L(`import("three").then(THREE => { const r = window.__interiors.room, cam = r.set.camera; let n = 0, same = 0;
-        // (what a nearLens fan from the lens tests: no big mesh whole — its chunks in reach instead)
-        const list = r.rayList(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), 3.6);
+      const T = await t.L(`import("three").then(async THREE => { const r = window.__interiors.room, cam = r.set.camera; let n = 0, same = 0;
+        // (what a nearLens fan from the lens tests: no big mesh swept whole — each is met through its tree of boxes, core/raytree.js)
+        const list = r.rayList(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), 60);
         const tris = x => { const g = x.geometry; return g ? (g.index ? g.index.count : g.attributes.position.count) / 3 : 0; };
-        const fan = list.filter(x => !x.userData.rayChunk && tris(x) >= 1500).length, chunks = r.rayList(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), 60).filter(x => x.userData.rayChunk).length;
+        const RT = await import("./js/core/raytree.js"), big = list.filter(x => x.isMesh && !x.isSkinnedMesh && !x.isInstancedMesh && tris(x) >= 1500);
+        const fan = big.filter(x => !RT.rayTree(x.geometry, x.material)).length, chunks = big.length;
         for (const far of [1.5, 3.6]) for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) { const d = r.rayDebug(-1 + (2 * i + 1) / 9, -1 + (2 * j + 1) / 7, far); n++; if (d.plain.join("|") === d.fast.join("|")) same++; }
         return { fan, chunks, n, same }; })`);
-      t.check("the terminal: a nearLens fan sweeps no big mesh whole (its chunks in reach instead)", T.fan === 0 && T.chunks > 0, JSON.stringify(T));
+      t.check("the terminal: a nearLens fan sweeps no big mesh whole (each has its tree)", T.fan === 0 && T.chunks > 0, JSON.stringify(T));
       t.check("the terminal: the same hits as intersectObjects for every ray", T.same === T.n, JSON.stringify(T));
       await g(`(window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out of the terminal", 30000);

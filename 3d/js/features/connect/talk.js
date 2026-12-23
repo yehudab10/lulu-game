@@ -238,6 +238,8 @@ ctx.talk = {
     /** Is this news (the tale `id`, within `days`)? → its record | null */
     has(id, days = 5) { const r = S.tales.find(x => x.id === id); return r && now() - r.at < days * 86400000 ? r : null; },
     been: p => !!S.been[p],
+    /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
+    waiting: kind => live() && !!tale(kind, { peek: true }),
     debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
         reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 }); K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };

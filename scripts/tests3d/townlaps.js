@@ -81,7 +81,7 @@ async function body(t, pages) {
     const ca = await g(`ctx.homes.debug.crowdShared(${T0 / 1000}, true)`), cb = await B.game(`ctx.homes.debug.crowdShared(${T0 / 1000}, true)`);
     const ids = new Map(ca.walkers.map(w => [w[0], JSON.stringify(w)]));
     const common = cb.walkers.filter(w => ids.has(w[0]));
-    t.check(`the same walkers at the same town-local spots (${common.length} in common)`, common.length > 10 && common.every(w => ids.get(w[0]) === JSON.stringify(w)), JSON.stringify({ a: ca.walkers.slice(0, 2), b: cb.walkers.slice(0, 2) }));
+    t.check(`the same walkers at the same town-local spots (${common.length} in common)`, common.length > 10 && common.every(w => ids.get(w[0]) === JSON.stringify(w)), JSON.stringify({ n: [ca.walkers.length, cb.walkers.length], differ: common.filter(w => ids.get(w[0]) !== JSON.stringify(w)).length, first: common.filter(w => ids.get(w[0]) !== JSON.stringify(w)).slice(0, 4).map(w => [ids.get(w[0]), JSON.stringify(w)]) }));
     // doors: the same ids (town:lx:lz) — door locks + porches key on them
     const da = await g(`ctx.homes.debug.HS.homes.slice(0, 8).map(h => h.id)`), db = await B.game(`ctx.homes.debug.HS.homes.slice(0, 8).map(h => h.id)`);
     t.check("the same doors (keyed by their town-local spot)", da.length > 3 && JSON.stringify(da) === JSON.stringify(db), JSON.stringify({ a: da.slice(0, 3), b: db.slice(0, 3) }));

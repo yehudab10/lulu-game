@@ -444,6 +444,7 @@ async function knock(home, sc) {
     let lines = outcome === "scene" ? pick(sd.door.lines) : pick(KNOCK[outcome] || KNOCK.kvetch);
     // a family that likes her says her NAME
     if (kind && byName(rec, home) && outcome !== "again_bad" && outcome !== "sleepy") lines = [pick(GREET_BY_NAME).replace("{who}", "Lulu")].concat(lines);
+    else if (kind && outcome !== "again_bad" && outcome !== "sleepy" && !KINDS[kind].animal && ctx.blocktalk && Math.random() < 0.6) { const l = ctx.blocktalk.line("door"); if (l) lines = [l].concat(lines); }      // (🗣️ the whole block knows: memory/talk.js)
     // …and the package (features/crime's porch pirate) — said once
     if (kind && rec && rec.pkg && outcome !== "sleepy") { lines = [PKG_LINE[rec.pkg]].concat(lines); rec.pkg = null; saveSoon(); }
     const who = kind ? (home.names[kind] || `The ${plural(home.name)}`) : "🏠";

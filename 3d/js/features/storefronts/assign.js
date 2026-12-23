@@ -44,9 +44,23 @@ export function nameFront(f, memo) {
     // (fronts another feature will take: ci/carcare — the named Coney Island Ave shops + both Minivan Washes; ci/lanes — the
     //  bowling alley's Avenue M run. Their state stays as it is until that feature claims them.)
     // (only the NAMED car-care shops: the row's unnamed copies are ordinary fronts — FOR LEASE for player shops etc.)
+    if (r && r.state === "soon" && !r.reserved && !r.bowling) r = opened(f, memo, r);
     if (r && r.reserved === "carcare") r.reserved = "carcare";
     if (r && r.bowling) r.reserved = "lanes";
     return r;
+}
+/** 🏪 A papered front that has opened since (more-shops.js, ci/polish-home): a street's COMING SOON fronts are its next new shops, one in
+ *  four stays papered (and whatever is left when the list runs out).
+ *  Decided AFTER the cycle, so every other front keeps the state + the place it always had (the ones features claim). */
+function opened(f, memo, r) {
+    const list = f.list || "avej", n = memo.soon || (memo.soon = {}), k = n[list] = (n[list] || 0) + 1;
+    if (k % 4 === 2) return r;
+    const used = memo.used || (memo.used = new Set());
+    const id = Object.keys(SHOPS).find(x => SHOPS[x].later && SHOPS[x].list === list && townOf(f.town, SHOPS[x]) === f.town && !used.has(x));
+    if (!id) return r;
+    used.add(id);
+    // (its own colours on a smaller cell: the town's sign sheet is tight)
+    return { lines: SHOPS[id].sign, state: "open", shop: id, small: true, style: { bg: "#FFFDF5", fg: [(SHOPS[id].pal || [])[2] || "#37474F", "#5D4037"] } };
 }
 function pickState(f, memo) {
     const town = f.town, list = f.list || "avej";
@@ -67,7 +81,7 @@ function pickState(f, memo) {
     // a copy: this street's next new shop…
     for (const id of Object.keys(SHOPS)) {
         const S = SHOPS[id];
-        if (S.list === list && townOf(town, S) === town && !used.has(id)) { used.add(id); return { lines: S.sign, state: "open", shop: id }; }
+        if (S.list === list && !S.later && townOf(town, S) === town && !used.has(id)) { used.add(id); return { lines: S.sign, state: "open", shop: id }; }
     }
     // …then the cycle of non-shops (one counter per town: neighbouring streets don't line up the same)
     // (one plain style + a smaller sign for all of them, whatever the street: one atlas cell per text — the town's sign

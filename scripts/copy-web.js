@@ -68,9 +68,16 @@ const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT,
 const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
+// The app plays the pack like the web does, so of the source it carries only what is asked for by name: the starter, and the notes
+// (scripts/ota-channel.js reads them for the update box). Everything else in 3d/js is still CHECKED below, just not shipped (25 MB of
+// 147). `--with-source` = all of it (the test adhold imports modules). No pack (pack.js --off) = the source IS the game.
+const SOURCE = !PACK.size || process.argv.includes("--with-source"), SHIP_JS = new Set(["3d/js/main.js", "3d/js/features/whatsnew/notes.js"]);
+const leftOut = rel => !SOURCE && /^3d\/js\/.*\.js$/.test(rel) && !SHIP_JS.has(rel);
+
 function copyTree(src, dst, stats) {
   const st = fs.statSync(src);
   const rel = path.relative(ROOT, src).split(path.sep).join("/");
+  if (leftOut(rel)) { stats.source++; return; }
   if (EXCLUDE.some(re => re.test(rel)) || (rel.startsWith("3d/play/") && !PACK.has(path.basename(rel)))) { stats.skipped.push(rel); return; }
   if (st.isDirectory()) {
     fs.mkdirSync(dst, { recursive: true });
@@ -86,7 +93,7 @@ function copyTree(src, dst, stats) {
 function stage() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  const stats = { files: 0, bytes: 0, skipped: [], missing: [] };
+  const stats = { files: 0, bytes: 0, source: 0, skipped: [], missing: [] };
   for (const f of ROOT_FILES) {
     const src = path.join(ROOT, f);
     if (fs.existsSync(src)) copyTree(src, path.join(OUT, f), stats);
@@ -145,7 +152,9 @@ function checkRefs() {
   for (const v of Object.values(imap)) need(path.join(pageDir, v), path.join(www3d, "index.html"), "import map");
 
   let scanned = 0;
-  for (const file of walk(www3d)) {
+  // (the source that isn't shipped is read where it is: what it asks for must be in www/ all the same)
+  const unshipped = SOURCE ? [] : walk(path.join(ROOT, "3d/js")).filter(f => leftOut(path.relative(ROOT, f).split(path.sep).join("/")));
+  for (const file of [...walk(www3d), ...unshipped]) {
     const ext = path.extname(file);
     if (![".js", ".mjs", ".html", ".css"].includes(ext)) continue;
     scanned++;
@@ -159,6 +168,8 @@ function checkRefs() {
         // (a chunk's plain name → the file the import map gives it; no pack = nobody asks for it)
         const chunk = path.relative(pageDir, path.resolve(path.dirname(file), spec)).split(path.sep).join("/");
         if (/^\.{0,2}\//.test(spec) && chunk.startsWith("play/")) { if (PACK.size) need(path.join(pageDir, imap["./" + chunk] || chunk), file, "import (pack)"); }
+        // (the starter's other way in, ?src=1: a web page's; the app's page always takes the pack)
+        else if (!SOURCE && chunk === "js/app.js" && path.relative(pageDir, file) === path.join("js", "main.js")) continue;
         else if (/^\.{0,2}\//.test(spec)) need(path.resolve(path.dirname(file), spec), file, "import");
         else { const r = resolveBare(spec); if (r) need(r, file, "import (map)"); else problems.push(`${path.relative(OUT, file)} → unmapped bare import "${spec}"`); }
       }
@@ -257,6 +268,7 @@ const { problems, scanned } = checkRefs();
 if (!built.files[built.startPath.replace(/^\//, "")]) problems.push(`the iOS start page ${built.startPath} (capacitor.config.json › server.appStartPath) is not in www/`);
 const mb = n => (n / 1048576).toFixed(1) + " MB";
 console.log(`copy-web: staged ${stats.files} files (${mb(stats.bytes)}) into www/ — 2.0 (3D) at www/3d/, classic 2D at www/classic.html`);
+if (stats.source) console.log(`copy-web: ${stats.source} source files stay home: the app plays the pack (3d/play/)`);
 if (stats.skipped.length) console.log(`copy-web: left out ${stats.skipped.length} dev-only file(s) (${stats.skipped.slice(0, 4).join(", ")}${stats.skipped.length > 4 ? ", …" : ""})`);
 console.log(`copy-web: checked the references in ${scanned} 3D file(s)`);
 const bad = stats.missing.map(f => `missing source file: ${f}`).concat(problems);

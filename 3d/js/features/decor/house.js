@@ -22,6 +22,7 @@ import { doorZones, fit, roomLim } from "../interiors/clear.js";
 import { houseUsables } from "../homes/usables-house.js";
 import { bakeBoxes } from "../interiors/dress.js";
 import { dressHouse, fridgeArt } from "./house-set.js";
+import { partNow, setTable, people, hello, tagline } from "./hours.js";
 
 const W = 6.2, D = 5.6, WALL = 2.7;
 const KCX = -W, LCX = 0, RCX = W;          // kitchen · living room · Lulu's room (centres)
@@ -48,7 +49,7 @@ export const houseRoom = () => RT;
 
 const DEF = defineInterior({
     id: "luluHome", name: "Home", short: "home", emoji: "🏠", title: "🏠 HOME SWEET HOME", model: "homesKit",
-    tagline: "Ima's house — dinner's at seven", models: ["imaPerson", "dinaPerson"], music: "../story-relax.mp3",
+    get tagline() { return tagline(); }, models: ["imaPerson", "dinaPerson", "lawAbba"], music: "../story-relax.mp3",
     light: "indoor", cam: { dist: 7.4, height: 5.8, lookY: 0.8, clampX: 2.6, open: { z1: 1.0 } }, walkSpeed: 3.5,
     build, tick, dispose,
 });
@@ -159,6 +160,9 @@ function build(rt) {
     const kg = new Kit();
     kg.box(0.36, 0.1, 0.28, "#E6B055", KCX - 1.3, 0.85, 0.9); kg.box(0.37, 0.025, 0.29, "#B8742E", KCX - 1.3, 0.905, 0.9);
     kg.box(0.44, 0.03, 0.34, "#ECEFF1", KCX - 1.3, 0.795, 0.9);
+    // (🕖 the house keeps the hours — hours.js: who's where, what's on the table)
+    const part = V.part = partNow().id, TB = { x: KCX - 1.3, z: 0.9 };
+    try { setTable(kg, TB, part); } catch (e) { console.error("[decor] table", e); }
     rt.add(kg.build("Kugel"));
     // living room (the rug, the photo wall, the window: house-set.js)
     V.couch = put("Couch", LCX - 0.8, bz + 0.75, 0, 2.2, 0.9);
@@ -218,16 +222,12 @@ function build(rt) {
     // ── her closet (features/clothes): changing only — nothing here is decorated (on the far wall, front of Dina's door) ──
     try { if (ctx.clothes && ctx.clothes.placeCloset) ctx.clothes.placeCloset(rt, { x: X1 - 0.33, z: 0.62, ry: -Math.PI / 2, col, where: "ima" }); } catch (e) { console.error("[decor] closet", e); }
 
-    // ── people: Ima at the stove ──
+    // ── people, by the hour (hours.js): Ima at the stove + Dina at the TV in the afternoon, everybody at the table at seven … ──
+    let cast = null;
     try {
-        rt.person("ima", "imaPerson", { x: KCX + 0.9, z: -1.62, ry: Math.PI * 0.62 }, { name: "Ima", pose: {}, post: imaLife, colors: { Bottom: "#55457E" } });      // (her long skirt in a plum-navy that takes the light — the model's charcoal read as a black cone)
-        rt.hot({ id: "ima", who: "ima", track: true, r: 1.6, label: "💬 Talk to Ima", action: talkIma });
-    } catch (e) { console.warn("[decor] ima", e); }
-    // …and Dina in the living room, watching TV from the floor (two or three lines, no rewards)
-    try {
-        rt.person("dina", "dinaPerson", { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -2.3 }, { name: "Dina", pose: { sit: true }, y: -0.12, post: dinaLife });
-        rt.hot({ id: "dina", who: "dina", track: true, r: 1.5, label: "💬 Talk to Dina", action: talkDina });
-    } catch (e) { console.warn("[decor] dina", e); }
+        cast = people({ rt, part, T: TB, cook: { x: KCX + 0.9, z: -1.62, ry: Math.PI * 0.62 }, counter: { x: KCX - 0.4, z: -1.62, ry: Math.PI }, couch: { x: LCX - 1.2, z: bz + 0.87, ry: 0 },
+            tv: { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -2.3 }, life: { ima: imaLife, dina: dinaLife }, talk: { ima: talkIma, dina: talkDina } });
+    } catch (e) { console.warn("[decor] people", e); }
 
     // ── the front door (no redecorate spots — roadmap 23) ──
     rt.hot({ id: "door", x: SPOTS.door.x, z: SPOTS.door.z, r: SPOTS.door.r, label: "🚪 Front door", action: frontDoor });
@@ -248,7 +248,7 @@ function build(rt) {
             fr.part.updateMatrixWorld(true);
             for (const p of (rt.data.MO ? rt.data.MO.props : [])) if (Math.abs(p.position.z - (bz + 0.79)) < 0.05 && p.position.x > KCX + 2.05) { p.position.z = bz + 0.84; fr.part.attach(p); }
         }
-        if (tv && tv.onUse && tv.state === 0) { tv.state = 1; tv.onUse(rt, tv, 1, true); }
+        if (tv && tv.onUse && tv.state === 0 && (!cast || cast.tv)) { tv.state = 1; tv.onUse(rt, tv, 1, true); }
     } catch (e) { console.error("[decor] fridge / tv", e); }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(DOOR_X, 0, D / 2 - 0.9);
@@ -258,8 +258,10 @@ function build(rt) {
     rt.wait(0.9).then(() => {
         if (rt.disposed) return;
         const ima = rt.byId.ima;
+        if (part !== "afternoon") said = said || hello(rt, part);
         // (one line from Ima per visit: the move-out stage's, else her usual)
-        if (ima) rt.bubble(said || pick(LINES.ima), ima.p.obj, 3.2);
+        // (…or what the whole block has already told her about today: memory/talk.js. With real news waiting — connect/talk.js — it's only a hello: that comes next)
+        if (ima) rt.bubble(said || (ctx.blocktalk && !ctx.blocktalk.hasNews("ima") && Math.random() < 0.7 && ctx.blocktalk.line("ima")) || pick(LINES.ima), ima.p.obj, 3.4);
     });
 }
 
@@ -275,6 +277,7 @@ function imaLife(p, dt, t, rt) {
     if (near && !S.inK) { S.greet = 2.6; p.act("wave"); }
     S.inK = near;
     if (S.greet > 0) { S.greet -= dt; p.face(L.x, L.z, dt, 5); return; }
+    if (rt.data.V.part === "morning") p.face(KCX - 0.4, -2.6, dt, 2.5); else       // (packing lunches at the counter)
     p.face(KCX + 1.75, -2.15, dt, 2.5);                   // (side-on at the stove: the pot, and her face to the room)
     if ((S.next -= dt) <= 0 && !p.acting) { S.next = 2.6 + Math.random() * 2.4; p.act(Math.random() < 0.72 ? "stir" : "sniff"); }
 }
@@ -325,9 +328,9 @@ async function frontDoor(rt) {
 async function talkIma(rt) {
     const V = rt.data.V;
     const extra = ctx.moveout && ctx.moveout.imaLines ? ctx.moveout.imaLines() : [];
-    const lines = extra.length && V.said % 2 === 0 ? extra : LINES.ima;
+    const lines = extra.length && V.said % 2 === 0 ? extra : LINES.ima, about = V.said % 2 === 0 && ctx.blocktalk ? ctx.blocktalk.line("ima") : null;
     V.said++;
-    await rt.say("Ima", pick(lines), { emoji: "👩", person: rt.byId.ima });
+    await rt.say("Ima", about || pick(lines), { emoji: "👩", person: rt.byId.ima });
 }
 
 /** Dina's room is open: solo (not a visit with friends) and her mode is in this build. */
@@ -343,8 +346,8 @@ async function dinaRoom(rt) {
 async function talkDina(rt) {
     const V = rt.data.V;
     V.dinaSaid = (V.dinaSaid || 0) + 1;
-    const lines = V.dinaSaid === 1 ? ["Shhh! This is the part where the dog finds the cat. 📺", ...LINES.dina] : LINES.dina;
-    await rt.say("Dina", pick(lines), { emoji: "👧", person: rt.byId.dina });
+    const lines = V.dinaSaid === 1 ? ["Shhh! This is the part where the dog finds the cat. 📺", ...LINES.dina] : LINES.dina, about = V.dinaSaid % 2 === 1 && ctx.blocktalk ? ctx.blocktalk.line("dina") : null;
+    await rt.say("Dina", about || pick(lines), { emoji: "👧", person: rt.byId.dina });
 }
 
 function tick(rt, dt) {
@@ -352,7 +355,7 @@ function tick(rt, dt) {
     if (!V) return;
     for (const k of ["lamp"]) animate(V.objs[k], rt.t, dt);
     // THE pot steams (low flame since Friday)
-    const pot = V.dress && V.dress.pot;
+    const pot = V.dress && V.dress.pot && V.part !== "late" ? V.dress.pot : null;
     if (pot && rt.particles && (V.steamT = (V.steamT || 0) - dt) <= 0) {
         V.steamT = 0.16 + Math.random() * 0.12;
         rt.particles.emit(pot.x + (Math.random() - 0.5) * 0.12, pot.y, pot.z + (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.06, 0.26 + Math.random() * 0.1, 0.015, 0.028 + Math.random() * 0.022, 1.2 + Math.random() * 0.5, "#F4F1EC", -0.1);
