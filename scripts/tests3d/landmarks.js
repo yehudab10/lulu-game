@@ -60,6 +60,13 @@ module.exports = {
     await t.frames(24);
     t.check("driving straight INTO it hurts", await G(`ctx.G.hearts`) < 3 && Math.abs(await G(`ctx.car.d`)) < 9.2, JSON.stringify(await G(`[ctx.G.hearts, ctx.car.d]`)));
 
+    // the quiet stretches' places live: the film runs, the balloons sway, the lamp turns and shines at night only
+    const twice = async (s, id, f) => { await go(s); await t.frames(16); const get = () => G(`(() => { const L = ${LM}.debug.LIVE.get("${id}"); return L ? ${f} : null; })()`); const a = await get(); await t.frames(40); return [a, await get()]; };
+    const film = await twice(12800, "drivein", "L.film.at"); t.check("the drive-in's film runs", film[0] != null && film[1] > film[0], JSON.stringify(film));
+    const sway = await twice(9900, "balloons", "+L.balloons.instanceMatrix.array[13].toFixed(3)"); t.check("the balloons sway on their ropes", sway[0] != null && sway[1] !== sway[0], JSON.stringify(sway));
+    const day = await twice(15000, "lighthouse", "[+L.lamp.rotation.y.toFixed(2), L.beam.visible]"); await G(`(ctx.atmos.debug.time("night"), true)`); const dark = await twice(15000, "lighthouse", "[+L.lamp.rotation.y.toFixed(2), L.beam.visible]"); await G(`(ctx.atmos.debug.time("noon"), true)`);
+    t.check("the lighthouse turns, and shines at night only", day[0] && !day[1][1] && dark[1][1] && dark[1][0] !== dark[0][0], JSON.stringify({ day, dark }));
+
     // the train
     await go(2560); await t.frames(16);
     const tr = await G(`(() => { const L = ${LM}.debug.LIVE.get("viaduct"), f = ms => ${LM}.debug.trainAt(ms, L.line); let on = 0; for (let i = 0; i < 95; i++) if (f(i * 1000) != null) on++; return { on, same: Math.abs(f(12345) - f(12345 + 95000 * 7)) < 1e-3, step: f(11000) - f(10000), y: L.line.y }; })()`);

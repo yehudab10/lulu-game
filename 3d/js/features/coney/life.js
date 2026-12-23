@@ -125,7 +125,7 @@ on("boot", () => {
 on("boot", () => {
     const P = ctx.pins; if (!SWITCH.on || !P || !P.add) return;
     P.add({ id: "midwood:coneyQ", name: "The Q to Coney Island", icon: "🎡", cat: "town", town: "midwood", local: [49.2, -127], group: "midwood", sub: "from Kings Hwy station, all the way to the last stop", essential: true, hidden: () => !coneyOn() || here() });
-    for (const [id, name, icon, s, sub] of [["clock", "The clock", "🕰️", "meet", "where everybody meets"], ["stand", "Bun Intended", "🌭", "hotdogs", "kosher franks, knishes"], ["pier", "The pier", "🎣", "pier", "the best seat for the sunset"], ["q", "The Q home", "🚇", "station", "back to Kings Hwy"]])
-        P.add({ id: "coney:" + id, name, icon, cat: "town", town: TOWN, local: [SPOTS[s].x, SPOTS[s].z], sub, essential: true, hidden: () => !here() });
+    for (const [id, name, icon, s, sub] of [["clock", "The clock", "🕰️", "meet", "where everybody meets"], ["stand", "Bun Intended", "🌭", { x: 21, z: 74 }, "kosher franks, knishes"], ["pier", "The pier", "🎣", "pier", "the best seat for the sunset"], ["q", "The Q home", "🚇", { x: 0, z: -9 }, "back to Kings Hwy"]])
+        P.add({ id: "coney:" + id, name, icon, cat: "town", town: TOWN, local: [(SPOTS[s] || s).x, (SPOTS[s] || s).z], sub, essential: true, hidden: () => !here() });
 });
 Object.assign(ctx.coney.debug, { life: L, save: S, shellAt, find: ctx.coney.debug.find, take, sunsetNow, findSpot: find, sitters: [], CASTLE, EASEL, ROCK });

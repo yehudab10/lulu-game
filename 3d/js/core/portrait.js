@@ -82,7 +82,7 @@ export function portrait(name, opts = {}) {
     try {
         const { obj, head } = headOf(p);
         if (head) _box.setFromObject(head); else _box.makeEmpty();
-        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); _box.min.y = _box.max.y - (_box.max.y - _box.min.y) * 0.2; }
+        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);
@@ -111,7 +111,10 @@ export function portrait(name, opts = {}) {
         // (somebody right at the lens is left out of the frame by their layers — core/lensfolk.js; they start to speak in that very
         //  frame, and their portrait was the wall behind them)
         const lost = []; obj.traverse(m => { if (m.isMesh && m.layers.mask === 0) { lost.push(m); m.layers.mask = 1; } });
-        try { r.render(scene, pcam); } finally { for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
+        // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
+        const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
+        if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
+        try { r.render(scene, pcam); } finally { if (sky) sky.intensity = sky0; for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

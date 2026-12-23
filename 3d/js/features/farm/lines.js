@@ -74,6 +74,7 @@ export const LULU = {
     brush: ["Who's a clean cow. YOU'RE a clean cow.", "This brush has seen things."],
     nibble: ["HEY. That's my SLEEVE.", "Excuse me?! I'm wearing that!", "…you're lucky you're cute."],
     scatter: ["Sorry! Sorry, chickens!", "I come in peace!!"],
+    underHer: ["She let me! She looked away and let me.", "Three. Still warm. Thank you, Babka.", "She said something. I think it was \"bill me.\""],
     eggs: ["Still warm!", "Eggs! Actual eggs!", "Thank you, ladies."],
     noEggs: ["Nothing yet. Tomorrow.", "No eggs. No rush."],
     basketFull: ["My basket's full — Yankel first."],

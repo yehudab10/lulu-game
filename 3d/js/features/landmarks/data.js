@@ -12,6 +12,10 @@ export const MARKS = [
     { id: "river", at: 7795, to: 7925, res: [-10, 10, 8.9, 999] },
     { id: "wind", at: 8500, to: 8920, res: null },
     { id: "pot", at: 10480, to: 10480, side: -1, d: -23, res: [-85, 16, 10.4, 40] },
+    // (the three emptiest stretches of the lap, day and night: quiet.js)
+    { id: "balloons", at: 9980, to: 9980, side: -1, res: [-165, 235, 18, 125] },
+    { id: "drivein", at: 12900, to: 12900, side: -1, d: -42, res: [-52, 8, 10.4, 72] },
+    { id: "lighthouse", at: 15080, to: 15080, side: 1, d: 40, res: [-18, 14, 10.4, 80] },
     { id: "bagel", at: 13680, to: 13680, side: -1, d: -23, res: [-85, 16, 10.4, 40] },
 ];
 export const markOf = id => MARKS.find(m => m.id === id);
@@ -34,6 +38,13 @@ export const SIGNS = [
     ["tunnel", 330, 10.6, ["KVETCH HILL TUNNEL", "headlights on, honking allowed"], "#1f7a46"],
     ["river", 260, 10.6, ["CHOLENT CREEK", "no diving, no dunking"], "#1f7a46"],
     ["pot", 420, 10.6, ["THE BIG CHOLENT", "¼ MILE", "still not ready"], "#7a4a1f"],
+    ["balloons", 430, 10.6, ["BALLOON FIELD", "¼ MILE", "hold on to your sheitel"], "#7a4a1f"],
+    // (the desert's own reading matter, one board at a time)
+    ["drivein", 640, 10.6, ["IF THE ROAD", "FEELS LONG"], "#8a2f28"],
+    ["drivein", 540, 10.6, ["AND YOUR SISTER", "SINGS WRONG"], "#8a2f28"],
+    ["drivein", 440, 10.6, ["DON'T GO HOME", "DON'T GIVE IN"], "#8a2f28"],
+    ["drivein", 340, 10.6, ["THERE'S A SEAT AT", "THE SCHLEP-IN"], "#8a2f28"],
+    ["lighthouse", 420, 10.6, ["POINT OY LIGHTHOUSE", "¼ MILE", "it's on. we checked."], "#7a4a1f"],
     ["bagel", 420, 10.6, ["BIG BAGEL", "¼ MILE", "the hole is free"], "#7a4a1f"],
 ];
 /** Lulu, now and then, going by (banter; her own switch for chatter counts). */
@@ -44,5 +55,8 @@ export const LINES = {
     pot: ["It's been cooking since 1974.", "Somebody stir that!"],
     bagel: ["I'd need a lot of shmear.", "The hole is bigger than my car."],
     wood: ["Look at those colors!", "Bubbe would make me stop for a picture."],
+    drivein: ["Is that… is that BUBBE?", "Free movie! For eleven seconds.", "I've seen it. The pickle did it."],
+    lighthouse: ["Hello, boats!", "Somebody has to change that bulb. Not me."],
+    balloons: ["I'm not going up in one. Who packed the BASKET?", "Look at the colors! Dina would never come down."],
     viaduct: ["Train! Wave!", "Duck!"],
 };

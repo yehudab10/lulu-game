@@ -83,10 +83,11 @@ function ficus(P, x, z, k) {
 }
 /** A bench facing local heading h at (x, z) (the seat's back behind her). */
 function bench(P, x, z, h) {
+    // (its length runs ACROSS the way it faces: seat + back had been a quarter turn off their own legs)
     const s = Math.sin(h), c = Math.cos(h);
-    P.box(1.7, 0.07, 0.5, x, 0.46, z, "#8D6E4A", { ry: h + Math.PI / 2 });
-    P.box(1.7, 0.42, 0.07, x - s * 0.24, 0.72, z - c * 0.24, "#8D6E4A", { ry: h + Math.PI / 2 });
-    for (const o of [-0.7, 0.7]) P.box(0.07, 0.46, 0.45, x + c * o, 0.23, z - s * o, "#37474F", { ry: h + Math.PI / 2 });
+    P.box(1.7, 0.07, 0.5, x, 0.46, z, "#8D6E4A", { ry: h });
+    P.box(1.7, 0.42, 0.07, x - s * 0.24, 0.72, z - c * 0.24, "#8D6E4A", { ry: h });
+    for (const o of [-0.7, 0.7]) P.box(0.07, 0.46, 0.45, x + c * o, 0.23, z - s * o, "#37474F", { ry: h });
 }
 
 // ── Rothschild's walk ──
