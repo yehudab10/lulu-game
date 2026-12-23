@@ -124,6 +124,7 @@ export const mirrorShown = () => !!CAM;
  *  upright one). `card()` → the card's element. Drag on the picture / the right stick turns her round. → stop() (the room's own camera takes over again from where this one stood). */
 export function besideCard(rt, card) {
     const cam = rt.set.camera, fov0 = cam.fov, at = rt.lulu.obj.position, TOP = 2.02, LOW = -0.06, MID = (TOP + LOW) / 2, to = new THREE.Vector3(), look = new THREE.Vector3(0, 0, 0);
+    if (rt.clearFades) rt.clearFades();          // (what the room's own camera had made see-through is solid again: this lens has nothing in its way)
     let turn = 0, n = 0, fx = 0.5, fy = 0.5, sx = null, sy = 0, wantFov = fov0, dist = 3, drag = null, done = false;
     const down = e => { if (!e.target.closest || !e.target.closest(".card")) drag = e.clientX; }, move = e => { if (drag == null) return; turn += (e.clientX - drag) * 0.012; drag = e.clientX; }, up = () => { drag = null; };
     addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);

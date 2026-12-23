@@ -11,7 +11,7 @@ import { W, D as DEPTH, WALL } from "./rooms.js";
 const BRASS = "#C9A646", BRASSD = "#9C7E2E";
 const PAST = [["MAYOR SHAPIRO", "1952–1960", "paved one street"], ["MAYOR KATZ", "1960–1988", "paved it again"], ["MAYOR FINKEL", "1988–2011", "potholes, mostly"]];
 
-export function dressHall(rt, { town, LB, WN, cz, accent = "#1F3A5F" }) {
+export function* dressHall(rt, { town, LB, WN, cz, accent = "#1F3A5F" }) {
     const D = dresser(rt), low = D.low;
     const bz = -DEPTH / 2, x0 = LB - W / 2, x1 = WN + W / 2;
 
@@ -141,5 +141,6 @@ export function dressHall(rt, { town, LB, WN, cz, accent = "#1F3A5F" }) {
     });
     D.clock(WN, 2.6, bz + 0.04, 0, () => D.decal(clock, 0.5, 0.5, WN, 2.6, bz + 0.03));
     D.pool(LB, 0.3, 2.0); D.pool(WN, -0.4, 2.2);
+    yield "dress";
     return D.finish();
 }

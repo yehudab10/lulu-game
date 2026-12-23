@@ -11,7 +11,7 @@ import { dresser, text, rrect } from "./dress.js";
 
 const KID = ["#EF5350", "#42A5F5", "#66BB6A", "#FFA726", "#AB47BC", "#26C6DA", "#FFEE58"];
 
-export function dressSchool(rt) {
+export function* dressSchool(rt) {
     const D = dresser(rt), low = D.low;
 
     // ── the floor: speckled cream hallway tiles, a coloured one here and there ──
@@ -109,5 +109,6 @@ export function dressSchool(rt) {
         D.box(0.04, 0.24, 0.06, "#B0BEC5", 8.97, 1.0, 2.65);
     }
     for (const x of [-6, 0, 6]) D.pool(x, -0.4, 2.3);
+    yield "dress";
     return D.finish();
 }

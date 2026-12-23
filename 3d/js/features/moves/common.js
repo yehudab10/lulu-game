@@ -208,19 +208,22 @@ export function reset() {
 }
 /** Once per frame from the HUD tick: the combo window. */
 export function tickCombo(dt) {
+    if (NEWS.length && (NEWS[0].t -= dt) <= 0 && (C.n <= 0 || (NEWS[0].t < -3))) { const m = NEWS.shift(); if (live()) H.banner(`<b>${m.icon} NEW MOVE: ${m.name.toUpperCase()}!</b><small>Practice it: Moves, in your Scrapbook</small>`, 2600, { key: "movesNew" }); }
     if (C.n <= 0) return;
     C.t -= dt;
     if (C.t <= 0) bank("time");
 }
 
 // ── first time you pull a move off: a hint pointing at the Moves page ─────
+// (its card waits until the move's own word — ROLL! … — has flown off and the combo is banked, ≤ ~4 s: it used to lie right over it; ci/polish-home)
+const NEWS = [];
 export function firstTime(fam) {
     if (!fam || S.seen[fam]) return;
     S.seen[fam] = 1;
     saveSoon();
     const m = MOVE[fam];
     if (!m || !live()) return;
-    H.banner(`<b>${m.icon} NEW MOVE: ${m.name.toUpperCase()}!</b><small>Practice it: Moves, in your Scrapbook</small>`, 2600, { key: "movesNew" });
+    NEWS.push({ icon: m.icon, name: m.name, t: 1.3 });
 }
 
 // ── controller feel ─────────────────────────────────────────────────────

@@ -14,6 +14,7 @@
 // Same API as rig.js's Rig (begin / add / end / dispose / group / tris) + posePerson(i, root, angles) → the right
 // arm's frame (for a held prop, as Rig.pose's matrix was). MEDIUM + HIGH only — LOW keeps the old Rig exactly.
 import * as THREE from "three";
+import { cullCopies } from "../../core/instcull.js";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
 /** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): ON by default since the
@@ -234,7 +235,7 @@ export function bakeSkin(template, colors = null) {
 
 /** 🔭 the far figure's numbers: from `at` m (± each person's own `stag`, so they don't all switch on one line), on a
  *  `cell`-m grid, normals bucketed by `nq` (0 = any way). Off: ?crowdmid=0. */
-export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, force: null,
+export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, medium: { cell: 0.055, nq: 0.5 }, low: { cell: 0.075, nq: 0.5 }, force: null,
     on() { if (this.force != null) return this.force; try { return new URLSearchParams(location.search).get("crowdmid") !== "0"; } catch (e) { return true; } } };
 
 /** 🔭 THE FAR FIGURE (ci/insides, the coordinator: "a cheaper far rig for the crowd … WITHOUT removing anyone"): the same
@@ -283,7 +284,7 @@ export function thinSkin(geo, cell = 0.04, nq = 1.4) {
 }
 
 export class SkinRig {
-    constructor(template, max, { name = "skin", far = false } = {}) {
+    constructor(template, max, { name = "skin", far = false, tier = "" } = {}) {
         const B = bakeSkin(template);
         this.max = max;
         this.skinned = true;
@@ -299,7 +300,7 @@ export class SkinRig {
         const im = this.im = new THREE.InstancedMesh(geo, skinMaterial(), max);
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.count = 0;
-        im.name = name + ":skin";
+        im.name = name + ":skin"; cullCopies(im, { pad: 0.6 });
         this.group.add(im);
         this.pivR = nodes.Arm_R.piv.clone();
         this.parts = { skin: { im, geo } };     // (crowd.js reads rig.parts._rest — none here)
@@ -311,14 +312,14 @@ export class SkinRig {
         // add(owner, colors, true) → an index ≥ max (posePerson / still take it as is). ?crowdmid=0 turns it off.
         this.mid = null;
         if (far && FAR.on()) {
-            const mg = thinSkin(geo, FAR.cell, FAR.nq);
+            const K = FAR[tier] && FAR[tier].cell ? FAR[tier] : FAR, mg = thinSkin(geo, K.cell, K.nq);
             for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
                 const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); mg.setAttribute(nm, a);
             }
             const mi = new THREE.InstancedMesh(mg, skinMaterial(), max);
             mi.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
             mi.frustumCulled = false; mi.castShadow = false; mi.receiveShadow = true; mi.count = 0; mi.visible = false;
-            mi.name = name + ":skinFar";
+            mi.name = name + ":skinFar"; cullCopies(mi, { pad: 0.6 });
             this.group.add(mi);
             this.mid = { im: mi, geo: mg, n: 0, owners: new Array(max).fill(null), dirty: false, tris: mg.index.count / 3 };
         }

@@ -161,8 +161,9 @@ function backness(o) {
     const b = g.boundingBox, e = o.matrixWorld.elements, hy = Math.abs(e[1]) * (b.max.x - b.min.x) + Math.abs(e[5]) * (b.max.y - b.min.y) + Math.abs(e[9]) * (b.max.z - b.min.z);
     return hy < 0.2 ? 3 : o.userData.wallLike === true || hy >= 2.2 ? 2 : 1;
 }
-/** The room rt has just been built: shade it. */
-export function groundRoom(rt) {
+/** The room rt has just been built: shade it. behind: nobody sees it yet and its shaders are made next (slices.js): its materials
+ *  are patched here and now — one set of shaders to make, not two. */
+export function groundRoom(rt, behind = false) {
     if (!GROUND.on || !rt.set || !rt.root || rt.def.outdoor || rt.def.ground0 === false) return null;
     const bd = rt.bounds, pad = PAD;
     const box = { x: bd.x0 - pad, z: bd.z0 - pad, w: bd.x1 - bd.x0 + pad * 2, d: bd.z1 - bd.z0 + pad * 2 };
@@ -192,7 +193,9 @@ export function groundRoom(rt) {
     U.uGrK.value.set(0, 0.42 / GROUND.rise, 0, 0); U.uGrC.value = 1;
     rt.groundInfo = null;
     white = rt.def.white0 != null ? rt.def.white0 : GROUND.white;
-    job = bake(rt, meshes, box, w, h, cell); prep = todo.size ? prepare(rt, [...todo]) : null; todo = null;
+    job = bake(rt, meshes, box, w, h, cell); prep = null;
+    if (behind) for (const m of todo.keys()) patch(m); else if (todo.size) prep = prepare(rt, [...todo]);
+    todo = null;
     return true;
 }
 let job = null, k = 0;

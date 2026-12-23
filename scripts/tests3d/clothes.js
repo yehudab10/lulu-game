@@ -206,6 +206,7 @@ module.exports = {
             c.updateMatrixWorld(true); const pts = [1.85, 1.0, 0.02].map(y => { v.copy(o.position); v.y += y; v.project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
             return { ok: b && pts.every(([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight && !(x > k.left && x < k.right && y > k.top && y < k.bottom)) && (pts[2][1] - pts[0][1]) / innerHeight > 0.3, b, pts, card: [k.left, k.top, k.right, k.bottom] }; })()`);
     }
+    t.check("…with nothing see-through left over her, and the day's list off her face", await g(`!(__interiors.room.faded && __interiors.room.faded.size) && [...document.querySelectorAll(".day-chip")].every(e => getComputedStyle(e).visibility === "hidden")`));
     await t.page.setViewportSize(vp); await t.frames(6);
     t.check("…and she stands beside the card, whole and big, on every screen", Object.values(seen).every(q => q.ok), JSON.stringify(seen));
     await t.click(/Put it on/);

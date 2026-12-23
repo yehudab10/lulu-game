@@ -51,7 +51,7 @@ function photo(g, w, h, bg, people, { floor = null } = {}) {
 }
 
 /** Dress Ima's house. B: house.js's numbers + helpers. → { pot, fridgeArt(pivot), dinaSeat } */
-export function dressHouse(rt, B) {
+export function* dressHouse(rt, B) {
     const D = dresser(rt), low = D.low;
     const { KCX, LCX, RCX, W } = B;
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
@@ -78,6 +78,7 @@ export function dressHouse(rt, B) {
         }
         D.box(0.16, 2.4, 0.02, "#EFE6D6", px, 1.2, -0.1 + 0.01); D.box(0.16, 2.4, 0.02, "#EFE6D6", px, 1.2, 1.3 - 0.01);   // jamb
     }
+    yield "dress";
     // the front's low cut-away wall gets a cap rail
     D.box(x1 - x0, 0.04, 0.16, "#F4EBDD", (x0 + x1) / 2, 0.52, 2.8);
 
@@ -88,6 +89,7 @@ export function dressHouse(rt, B) {
     out.sink = { x: sinkX, z: -2.45 };
     D.cluster("kitchenLower", { cast: false });
     const fz = -2.8 + cd + 0.006;
+    yield "dress";
     // (two clusters, each ≤ ~2 m: the room camera may fade either one)
     for (const [a0, a1, nm] of [[cx0, sinkX - 0.31, "kitchenLower"], [sinkX - 0.31, cx1, "kitchenLower2"]]) {
         D.cluster(nm, { cast: false });
@@ -104,6 +106,7 @@ export function dressHouse(rt, B) {
         D.box(0.016, 0.12, 0.022, HANDLE, x + 0.2, 0.43, fz + 0.022);
         if (!isSink) D.box(0.14, 0.018, 0.022, HANDLE, x, 0.75, fz + 0.022);
     }
+    yield "dress";
     // the sink: a basin cut in (dark), the faucet, a dish rack with plates, the soap
     D.box(0.62, 0.012, 0.42, "#9AA5AD", sinkX, ch + 0.045, -2.48);
     D.box(0.54, 0.006, 0.34, "#5F6B73", sinkX, ch + 0.05, -2.48);
@@ -113,11 +116,13 @@ export function dressHouse(rt, B) {
     for (const s of [-1, 1]) D.cyl(0.025, 0.04, "#E0E0E0", sinkX + s * 0.13, ch + 0.08, -2.72, { seg: 8 });
     D.box(0.08, 0.16, 0.05, "#43A047", sinkX + 0.38, ch + 0.1, -2.7);           // dish soap
     D.box(0.03, 0.03, 0.03, "#E0E0E0", sinkX + 0.38, ch + 0.2, -2.7);
+    yield "dress";
     // dish rack (left of the sink)
     { const x = sinkX - 0.62, z = -2.5;
       D.box(0.42, 0.03, 0.3, "#B0BEC5", x, ch + 0.06, z);
       for (let i = 0; i < 5; i++) D.cyl(0.11, 0.012, i % 2 ? "#FFFFFF" : "#BBDEFB", x - 0.14 + i * 0.07, ch + 0.17, z, { rz: Math.PI / 2, seg: 14 });
       D.cyl(0.04, 0.1, "#F06292", x + 0.15, ch + 0.13, z + 0.06, { seg: 8 }); }
+    yield "dress";
     // the canisters, the toaster, the challah board, the knife block, the paper towels
     { const cols = ["#E57373", "#81C784", "#64B5F6"], hs = [0.24, 0.2, 0.16];
       for (let i = 0; i < 3; i++) { const x = cx0 + 0.18 + i * 0.17; D.cyl(0.07, hs[i], cols[i], x, ch + 0.045 + hs[i] / 2, -2.68, { seg: 12 }); D.cyl(0.075, 0.03, "#FAFAFA", x, ch + 0.06 + hs[i], -2.68, { seg: 12 }); } }
@@ -130,6 +135,7 @@ export function dressHouse(rt, B) {
       D.box(0.22, 0.008, 0.03, "#CFD8DC", x + 0.05, ch + 0.08, z + 0.11, { ry: 0.3 }); }
     D.box(0.1, 0.2, 0.13, WOODD, cx1 - 0.25, ch + 0.14, -2.7, { rx: -0.25 });
     for (let i = 0; i < 3; i++) D.box(0.015, 0.07, 0.02, "#212121", cx1 - 0.28 + i * 0.03, ch + 0.27, -2.73);
+    yield "dress";
     // ── the uppers (left of the window), an open shelf of mugs (right of it), the hood over the stove ──
     D.cluster("kitchenUpper", { cast: false, wall: true });
     const ux0 = cx0, ux1 = sinkX - 0.68, uy0 = 1.6, uy1 = 2.35, ud = 0.34;
@@ -142,11 +148,13 @@ export function dressHouse(rt, B) {
     }
     D.cyl(0.05, 0.26, "#FFFFFF", ux0 + 0.3, uy0 - 0.08, -2.62, { rz: Math.PI / 2, seg: 10 });       // paper towels
     D.box(0.02, 0.06, 0.02, "#B0BEC5", ux0 + 0.16, uy0 - 0.03, -2.62); D.box(0.02, 0.06, 0.02, "#B0BEC5", ux0 + 0.44, uy0 - 0.03, -2.62);
+    yield "dress";
     // the shelf of mugs right of the window
     { const x = sinkX + 0.86;
       for (const y of [1.55, 1.95]) { D.box(0.38, 0.03, 0.2, WOOD, x, y, -2.7); D.box(0.02, 0.08, 0.15, "#795548", x, y - 0.05, -2.7); }
       ["#E91E63", "#FFC107", "#3F51B5"].forEach((c, i) => { D.cyl(0.04, 0.09, c, x - 0.12 + i * 0.12, 1.61, -2.68, { seg: 10 }); });
       ["#FFFFFF", "#80CBC4"].forEach((c, i) => D.cyl(0.06, 0.07, c, x - 0.08 + i * 0.16, 2.0, -2.68, { seg: 12 })); }
+    yield "dress";
     // the stove: white enamel, a black top, 4 burners, knobs on a backguard, THE pot + a kettle; the hood above
     const sx = KCX + 1.4, sz = -2.42;
     D.cluster("kitchenStove", { cast: false });
@@ -167,9 +175,11 @@ export function dressHouse(rt, B) {
     D.box(0.86, 0.14, 0.5, "#ECEFF1", sx, 1.78, -2.55); D.box(0.5, 0.42, 0.3, "#ECEFF1", sx, 2.06, -2.65);
     D.box(0.86, 0.02, 0.02, "#B0BEC5", sx, 1.72, -2.3);
     if (!low) D.glow(0.5, 0.01, 0.2, sx, 1.705, -2.55);
+    yield "dress";
     // oven mitts on a hook between the stove + the window (red check, painted on a box)
     for (const [dx, ry] of [[-0.04, 0.12], [0.08, -0.1]]) { D.box(0.12, 0.2, 0.03, dx < 0 ? "#D32F2F" : "#E57373", sx - 0.56 + dx, 1.26, -2.77, { rz: ry }); D.box(0.05, 0.07, 0.03, dx < 0 ? "#D32F2F" : "#E57373", sx - 0.56 + dx + 0.06, 1.23, -2.77, { rz: ry }); }
     D.box(0.2, 0.02, 0.03, "#B0BEC5", sx - 0.54, 1.38, -2.775);
+    yield "dress";
     // ── the fridge (its door is the usable's — `fridgeArt` paints it): body, top cap, a cabinet over it, cereal on top ──
     const fx = KCX + 2.5, fzc = -2.4;
     D.cluster("kitchenFridge", { cast: false });
@@ -180,18 +190,21 @@ export function dressHouse(rt, B) {
     D.box(0.2, 0.28, 0.07, "#FFB300", fx - 0.2, 1.98, fzc - 0.12); D.box(0.18, 0.06, 0.072, "#E53935", fx - 0.2, 2.02, fzc - 0.12);
     D.box(0.16, 0.23, 0.07, "#8E24AA", fx + 0.0, 1.955, fzc - 0.12, { ry: 0.2 });
     D.box(0.24, 0.12, 0.2, "#A1887F", fx + 0.24, 1.9, fzc - 0.05);                                    // the bread box
+    yield "dress";
     // ── the table: plastic tablecloth (a flared skirt + a painted top), four chairs, a fruit bowl ──
     const tx = KCX - 1.3, tz = 0.9;
     D.cluster("kitchenTable");
     D.cyl(0.06, 0.6, WOODD, tx, 0.36, tz, { seg: 10 }); D.cyl(0.3, 0.04, WOODD, tx, 0.02, tz, { seg: 16 });
     D.cyl(0.72, 0.14, "#F4EEE6", tx, 0.715, tz, { r2: 0.665, seg: 28 });
     D.cyl(0.725, 0.025, "#E57373", tx, 0.655, tz, { seg: 28 });
+    yield "dress";
     // the fruit bowl
     D.cyl(0.17, 0.08, "#4DB6AC", tx + 0.28, 0.82, tz - 0.22, { r2: 0.11, seg: 14 });
     for (const [dx, dz, c] of [[-0.06, 0, "#E53935"], [0.06, 0.02, "#FB8C00"], [0, -0.07, "#C0CA33"], [0, 0.07, "#E53935"], [0.01, 0, "#FDD835"]])
         D.sph(dx === 0.01 ? 0.05 : 0.055, c, tx + 0.28 + dx, dx === 0.01 ? 0.92 : 0.875, tz - 0.22 + dz);
     D.box(0.12, 0.09, 0.05, "#BDBDBD", tx - 0.3, 0.83, tz - 0.25); D.box(0.1, 0.07, 0.04, "#FFFFFF", tx - 0.3, 0.84, tz - 0.25);   // napkins
     D.cyl(0.02, 0.07, "#FFFFFF", tx - 0.15, 0.82, tz - 0.32, { seg: 8 }); D.cyl(0.02, 0.07, "#5D4037", tx - 0.1, 0.82, tz - 0.32, { seg: 8 });
+    yield "dress";
     // chairs: [x, z, ry] — two are the usables' seats (house.js ghosts), two more around the table
     const chair = (x, z, ry) => {
         const c = Math.cos(ry), s = Math.sin(ry), P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
@@ -204,6 +217,7 @@ export function dressHouse(rt, B) {
     for (const [x, z, ry] of B.chairs) chair(x, z, ry);
     chair(tx + 0.85, tz, -Math.PI / 2); D.col(tx + 0.63, tx + 1.07, tz - 0.22, tz + 0.22, "chair3");
     chair(tx, tz - 0.85, 0); D.col(tx - 0.22, tx + 0.22, tz - 1.07, tz - 0.63, "chair4");
+    yield "dress";
     // ── the wall phone + its long curly cord (on the partition's kitchen face, by the doorway) ──
     const phX = B.X0 + W - 0.075, phZ = -1.15, phY = 1.42;
     out.phone = { x: phX - 0.4, z: phZ };
@@ -212,6 +226,7 @@ export function dressHouse(rt, B) {
     D.box(0.045, 0.24, 0.07, "#E6D7B5", phX - 0.04, phY + 0.01, phZ + 0.0);
     D.box(0.05, 0.06, 0.09, "#E6D7B5", phX - 0.05, phY + 0.13, phZ); D.box(0.05, 0.06, 0.09, "#E6D7B5", phX - 0.05, phY - 0.11, phZ);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) D.box(0.006, 0.018, 0.022, "#8D6E63", phX - 0.026, phY - 0.06 + r * 0.03, phZ + 0.035 - c * 0.032 + 0.045 - 0.045);
+    yield "dress";
     // the cord: a coiled helix along a long droop (handset → almost the floor → back up to the base)
     { const path = t => { const a = phY - 0.15, sag = 0.92; return [phX - 0.05 - Math.sin(t * Math.PI) * 0.12, a - Math.sin(t * Math.PI) * sag, phZ - 0.02 + (t - 0.5) * 0.1]; };
       const turns = low ? 0 : 34, N = low ? 14 : 34 * 8;
@@ -220,6 +235,7 @@ export function dressHouse(rt, B) {
           const r = turns ? 0.018 : 0;
           D.box(0.011, 0.011, 0.011, "#E6D7B5", p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r * 0.4, p[2] + Math.sin(a) * r);
       } }
+    yield "dress";
     // ── a ceiling light + the warm pools ──
     D.cluster("lights", { cast: false, ray: false });
     for (const x of [KCX, LCX, RCX]) { D.cyl(0.24, 0.05, "#F5F5F5", x, WALLH - 0.03, 0.2, { seg: 16 }); D.cyl(0.08, 0.02, "#C9A227", x, WALLH - 0.005, 0.2, { seg: 10 }); }
@@ -242,6 +258,7 @@ export function dressHouse(rt, B) {
     D.decal(bsA, ux1 - cx0, 0.68, (cx0 + ux1) / 2, ch + 0.045 + 0.34, BZ + 0.002);
     D.decal(bsB, 1.12, 0.36, sinkX, ch + 0.045 + 0.18, BZ + 0.002);
     D.decal(bsC, (sx + 0.4) - (sinkX + 0.56), 0.82, (sx + 0.4 + sinkX + 0.56) / 2, ch + 0.045 + 0.41, BZ + 0.002);
+    yield "dress";
     // the window over the sink (the hour's sky) + café curtains
     const kwin = D.paint("kitchenWin", 280, 230, (g, w, h) => {
         windowView(g, w, h, hour, { blinds: false, frame: "#FFFFFF" });
@@ -258,6 +275,7 @@ export function dressHouse(rt, B) {
     D.cluster("kitchenUpper");
     D.cyl(0.05, 0.08, "#8D6E63", sinkX - 0.4, 1.43, -2.72, { r2: 0.06, seg: 10 }); D.sph(0.07, "#66BB6A", sinkX - 0.4, 1.53, -2.72, { sy: 0.8 });   // a little plant on the sill
     D.cyl(0.04, 0.12, "#FFFFFF", sinkX + 0.38, 1.45, -2.72, { seg: 8 }); D.sph(0.04, "#FFD54F", sinkX + 0.38, 1.54, -2.72);                    // a ceramic bird
+    yield "dress";
     // Ima's list (a little whiteboard on the end wall by the table) + the kids' drawings taped up
     const list = D.paint("imaList", 260, 200, (g, w, h) => {
         g.fillStyle = "#FAFAFA"; g.fillRect(0, 0, w, h); g.strokeStyle = "#90A4AE"; g.lineWidth = 10; g.strokeRect(0, 0, w, h);
@@ -272,8 +290,10 @@ export function dressHouse(rt, B) {
     const dr2 = drawing("draw2", "#E3F2FD", (g, w, h) => { g.strokeStyle = "#8E24AA"; for (const x of [0.3, 0.62]) { g.beginPath(); g.arc(w * x, h * 0.35, 12, 0, 7); g.stroke(); g.beginPath(); g.moveTo(w * x, h * 0.45); g.lineTo(w * x, h * 0.75); g.moveTo(w * x - 14, h * 0.58); g.lineTo(w * x + 14, h * 0.58); g.stroke(); } text(g, "IMA ♥", w / 2, h * 0.88, 18, "#D81B60"); });
     D.decal(dr1, 0.3, 0.26, endX, 1.6, -0.75, { ry: Math.PI / 2 });
     D.decal(dr2, 0.28, 0.24, endX, 1.25, -0.95, { ry: Math.PI / 2 });
+    yield "dress";
     // the clock over the table (features/alive's, its hands on the world clock)
     D.clock(endX + 0.02, 2.1, 0.9, Math.PI / 2);
+    yield "dress";
     // the tablecloth's print (a plastic floral on white) + a braided mat by the sink
     const cloth = D.paint("tablecloth", 256, 256, (g, w, h) => {
         g.fillStyle = "#FBF7F1"; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill();
@@ -334,11 +354,13 @@ export function dressHouse(rt, B) {
         D.box(b - a, t, 0.015, m, (a + b) / 2, y0, -2.785); D.box(b - a, t, 0.015, m, (a + b) / 2, y1, -2.785);
         D.box(t, y1 - y0, 0.015, m, a, (y0 + y1) / 2, -2.785); D.box(t, y1 - y0, 0.015, m, b, (y0 + y1) / 2, -2.785);
     }
+    yield "dress";
     // the side faces of the living room (the partitions) get the same rail
     for (const [px, s] of [[B.X0 + W, 1], [B.X0 + 2 * W, -1]]) {
         const fxx = px + s * 0.068;
         for (const [za, zb] of [[-2.78, -0.25], [1.45, 2.75]]) { D.box(0.012, 0.9, zb - za, "#E2CFB2", fxx, 0.45, (za + zb) / 2); D.box(0.035, 0.05, zb - za, TRIM, fxx + s * 0.01, 0.92, (za + zb) / 2); }
     }
+    yield "dress";
     // ── the window (x 1.15) with heavy drapes, a valance, a rod; the radiator cover under it ──
     const wx = LCX + 1.15;
     const lwin = D.paint("livingWin", 300, 330, (g, w, h) => {
@@ -369,6 +391,7 @@ export function dressHouse(rt, B) {
     D.box(0.16, 0.18, 0.08, "#8D6E63", wx - 0.3, 0.85, -2.62); D.sph(0.09, "#66BB6A", wx - 0.3, 1.0, -2.62);           // a plant on it
     D.box(0.22, 0.03, 0.15, "#FFFFFF", wx + 0.25, 0.77, -2.62, { ry: 0.2 }); D.box(0.2, 0.025, 0.14, "#90CAF9", wx + 0.25, 0.795, -2.62, { ry: -0.1 });   // the mail
     D.col(wx - 0.52, wx + 0.52, -2.8, -2.52, "radiator");
+    yield "dress";
     // ── the photo wall above the couch: mismatched frames, stepping up toward the window ──
     const frames = [
         // [x, y, w, h, frame colour, bg, people]
@@ -388,6 +411,7 @@ export function dressHouse(rt, B) {
         if (fc !== "#212121") D.box(w + 0.01, h + 0.01, 0.01, "#FAF7F0", x, y, z + 0.012);         // a mat
         D.decal(r, w - 0.03, h - 0.03, x, y, z + 0.02);
     });
+    yield "dress";
     // ── the bookcase (back-right corner) + the breakfront with the good dishes (the right partition) ──
     D.cluster("livingBooks");
     { const x = LCX + 2.5, w = 0.86, h = 2.0, d = 0.32, z = -2.8 + d / 2;
@@ -438,6 +462,7 @@ export function dressHouse(rt, B) {
       for (let i = 0; i <= 3; i++) D.box(0.02, 1.2, 0.03, "#6D4630", px - hd - 0.01, 1.5, z0 + len * i / 3);
       D.col(px - d - 0.05, px + 0.1, z0 - 0.02, z1 + 0.02, "breakfront");
     }
+    yield "dress";
     // ── the coffee table's candy dish, a pouf for Dina, a floor lamp's pool ──
     D.cluster("livingSmall", { cast: false });
     { const [x, y, z] = B.coffee;
@@ -447,6 +472,7 @@ export function dressHouse(rt, B) {
       D.box(0.05, 0.022, 0.03, "#FDD835", x + 0.47, y + 0.012, z + 0.18, { ry: 0.7 });                  // one escaped
       D.box(0.2, 0.02, 0.27, "#FFFFFF", x - 0.28, y + 0.01, z - 0.02, { ry: -0.2 }); D.box(0.2, 0.012, 0.27, "#1565C0", x - 0.28, y + 0.022, z - 0.02, { ry: -0.25 });   // a magazine
     }
+    yield "dress";
     // the paper on the coffee table, open at the listings (Ima circled a few — "for fun")
     { const [x, y, z] = B.coffee;
       const paper = D.paint("listings", 300, 210, (g, w, h) => {
@@ -461,6 +487,7 @@ export function dressHouse(rt, B) {
       D.decal(paper, 0.42, 0.3, x - 0.05, y + 0.032, z + 0.08, { rx: -Math.PI / 2, rz: 0.25 }); }
     if (B.dinaSeat) { const s = B.dinaSeat; D.cyl(0.27, 0.3, "#FF8A65", s.x, 0.15, s.z, { seg: 16 }); D.cyl(0.24, 0.04, "#FFAB91", s.x, 0.31, s.z, { seg: 16 }); }
     D.pool(B.lamp[0] + 0.1, B.lamp[1] + 0.5, 1.1);
+    yield "dress";
     // ── the rug (painted: an old Persian-ish one) + a growth chart by the kitchen door ──
     const rug = D.paint("livingRug", 520, 360, (g, w, h) => {
         g.fillStyle = "#8E2430"; g.fillRect(0, 0, w, h);
@@ -479,6 +506,7 @@ export function dressHouse(rt, B) {
         g.fillStyle = "#F3E5C0"; for (let y = 4; y < h; y += 9) { g.fillRect(0, y, 7, 3); g.fillRect(w - 7, y, 7, 3); }      // fringe
     });
     D.decal(rug, 2.7, 1.86, B.rug[0], 0.013, B.rug[1], { rx: -Math.PI / 2 });
+    yield "dress";
     // a runner from the front door in (walked on, never in the way)
     const runner = D.paint("hallRunner", 140, 420, (g, w, h) => {
         g.fillStyle = "#2E4A6B"; g.fillRect(0, 0, w, h);
@@ -500,7 +528,9 @@ export function dressHouse(rt, B) {
     // ═════════════════════════════════ HER ROOM ═════════════════════════════════
     try { dressHerRoom(D, B, hour); } catch (e) { console.error("[homedress] her room", e); }
 
+    yield "dress";
     D.finish();
+    yield "dress";
     // (every dressing piece that isn't the wall may be faded by the room camera — each cluster is ≤ ~2.5 m)
     for (const m of (rt.built || [])) if (/^Dress_/.test(m.name) && m.userData.wallLike !== true) m.userData.fadeOk = true;
     out.D = D;

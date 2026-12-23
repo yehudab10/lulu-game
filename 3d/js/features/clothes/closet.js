@@ -19,6 +19,7 @@ import { garment } from "./art.js";
 // left one (stage.js › besideCard frames her in what's left). Only the clothes scroll; the buttons are always in reach.
 css("closet-card", `
 .card.decor-card.shops-card.closet-card { display: flex; flex-direction: column; overflow: hidden; }
+body:has(.screen > .closet-card) .day-chip { visibility: hidden; }          /* (the day's list lay across her forehead) */
 .closet-card .dp.sp { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; } .closet-card .dp-head, .closet-card .menu { flex: none; }
 .card.decor-card.closet-card .sp-main { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 0; flex: 1 1 auto; } .closet-card .sp-hero { display: none; }
 .closet-card .sp-feat { flex: none; align-items: flex-start; } .closet-card .sp-feat .dp-desc { text-align: left; min-height: 2.6em; }
@@ -73,7 +74,7 @@ export function closetTick(rt, dt) {
     const C = rt && rt.data && rt.data.closet;
     if (!C) return;
     C.open += (C.want - C.open) * Math.min(1, dt * 8);
-    for (const d of C.doors) d.pivot.rotation.y = d.s * C.open * 1.7;
+    for (const d of C.doors) d.pivot.rotation.y = d.s * C.open * (d.wide ? 3.05 : 1.7);
 }
 
 /** The card: tiles = the saved looks, then her pieces slot by slot (+ her own plain piece to take one off). */
@@ -83,6 +84,8 @@ async function openCloset(rt) {
     await walkPath(rt, C.spot.x, C.spot.z, 6);
     if (rt.disposed) return;
     C.want = 1;
+    // (a door that would swing in between her and the lens folds right back along the closet's front: the lens stands on her +z side)
+    for (const d of C.doors) { const at = d.pivot.getWorldPosition(new THREE.Vector3()), f = C.ry + d.s * 1.7, ex = at.x - d.s * Math.cos(f) * W / 2, ez = at.z + d.s * Math.sin(f) * W / 2; d.wide = Math.max(at.z, ez) > C.spot.z && Math.min(at.x, ex) < C.spot.x + 0.7 && Math.max(at.x, ex) > C.spot.x - 0.7; }
     // she turns to the camera (the room's front: the mirror), the open closet beside her, in the part of the screen the card leaves free
     const lensBack = besideCard(rt, () => (cardOpen() ? document.querySelector("#screenCard") : null));
     const before = current();
