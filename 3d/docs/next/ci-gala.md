@@ -39,6 +39,9 @@ Lulu's honor: a silly cause, a hall, food, a band, Lulu in ice. Half now; the re
 - 2026-12-23: landings 1 + 2 built together (planner, chart, carpet, dinner, Mimi, speech, auction, fight / almost / nothing, bill, paper, memory, tales, lead). LOW ≈ 157k triangles / 100 draws in the biggest hall, before that 225k.
 - 2026-12-23: landing 3 built: the car's birthday (`party.js`, `life.js`). LOW ≈ 170k triangles / 132 draws with 400 guests and three copies of the car.
 - 2026-12-23: landing 4 built: friends of her group at the gala (`friends.js`, test `galafriends`: two pages). No server change.
+- 2026-12-23, second landing (the coordinator's two points): the chart's tray is only as tall as the guests still standing need, the card
+  has the rest (smaller words, then a slow scroll, if a guest has a lot to say); angry faces shake on their chair, not round the screen's
+  corner; the car party on LOW 171k → 133k triangles, 133 → 77 draws (a far figure for the 400, the cake as one mesh).
 
 ## Hand-over
 All four parts are built and ON. Ideas nobody has started: the yacht's deck as a hall (a `HALLS` row + ci/yacht's word), bigshot's entourage

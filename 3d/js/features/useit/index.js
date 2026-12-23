@@ -7,7 +7,7 @@
 // a door she's walking at still wins). Lines go through ctx.foot.say (the shared speech budget); nothing pays out.
 //
 //   ctx.useit.seats(fn)   another feature adds seats: fn() → [{ x, z, rot, kind, id, front?, seat?, label?, first?, firstText?,
-//                         onSit?(b, lulu), cam?: { from, look }, y? (a raised seat's floor) }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
+//                         onSit?(b, lulu), cam?: { from, look }, y? (a raised seat's floor), floor? (she stands on something this high: a ship's deck) }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
 // Seat ids (what other screens get with ctx.foot.pose 11 — 0–4095): Main Street 0–639 (lap chunk × 8 + j) · Midwood's mall
@@ -81,7 +81,7 @@ function stepTo(o, x, z, dt, max = 2.6) {
 function sit(b) {
     const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
     if (!L) return false;
-    let t = 0, up = -1, wait = 0, y0 = 0;
+    let t = 0, up = -1, wait = 0, y0 = 0; const G0 = b.floor || 0;
     U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z };
     U.stats.sits++;
     const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
@@ -95,7 +95,7 @@ function sit(b) {
             // (something moved her far off the seat — a rescue, a JOIN, a teleport —: she isn't sitting any more. Without
             //  this the seat reeled her back across the town from wherever she'd been put.)
             if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > TUNE.LET_GO) {
-                o.position.y = 0; F.pos.set(o.position.x, 0, o.position.z);
+                o.position.y = G0; F.pos.set(o.position.x, 0, o.position.z);
                 U.sitting = null; pose(0); emit("useit:stand", { kind: b.kind || "bench" });
                 return false;
             }
@@ -104,7 +104,7 @@ function sit(b) {
             if (t < TUNE.WALK_IN) {
                 // a few steps to the spot in front, the way she's going; the last one turns her round
                 const sp = stepTo(o, nearX, nearZ, dt);
-                if (b.y) { const k = b.y * Math.max(0, 1 - far / 1.2); o.position.y += (k - o.position.y) * Math.min(1, dt * 8); }      // (a raised seat: the porch's deck)
+                if (b.y) { const k = G0 + (b.y - G0) * Math.max(0, 1 - far / 1.2); o.position.y += (k - o.position.y) * Math.min(1, dt * 8); }      // (a raised seat: the porch's deck)
                 if (far > 0.55) L.face(nearX, nearZ, dt, 10); else L.face(o.position.x + hr * 2, o.position.z + hc * 2, dt, 10);
                 L.update(dt, { walk: sp });
                 y0 = o.position.y;
@@ -119,11 +119,11 @@ function sit(b) {
             } else if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > 0.05 && t - up < TUNE.STAND + 2.4) {
                 // …and a step clear of it (off the porch: the way she came)
                 const sp = stepTo(o, b.sx, b.sz, dt, 3.2);
-                if (b.y) o.position.y += (0 - o.position.y) * Math.min(1, dt * 8);
+                if (b.y) o.position.y += (G0 - o.position.y) * Math.min(1, dt * 8);
                 if (sp > 0) L.face(b.sx, b.sz, dt, 8);
                 L.update(dt, { walk: Math.max(1, sp) });
             } else {
-                o.position.y = 0;
+                o.position.y = G0;
                 F.pos.set(o.position.x, 0, o.position.z);
                 U.sitting = null;
                 pose(0);
@@ -133,7 +133,7 @@ function sit(b) {
             F.pos.set(o.position.x, 0, o.position.z);
             return true;
         },
-        abort() { U.sitting = null; pose(0); if (b.y) L.obj.position.y = 0; },
+        abort() { U.sitting = null; pose(0); if (b.y) L.obj.position.y = G0; },
         // (a seat inside something — a sukkah — brings its own shot: from outside, looking in)
         camera(dt) {
             if (!b.cam || !ctx.cam || !ctx.cam.cinematic || t < TUNE.WALK_IN * 0.6 || (up >= 0 && t - up > 0.1)) return false;
