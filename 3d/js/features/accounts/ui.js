@@ -21,7 +21,7 @@ const U = { asked: false, open: false, seq: 0 };
 css("accounts", `
 .name-badge { display: inline-block; vertical-align: 0.12em; margin-left: 0.3em; padding: 0.08em 0.5em 0.1em; border-radius: 999px;
   font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; line-height: 1.5; white-space: nowrap; }
-.name-badge .ic, small .name-badge .ic { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+.name-badge .ic { width: 1.2em !important; height: 1.2em !important; vertical-align: -0.22em !important; margin: 0 !important; }
 small > .name-badge { font-size: 0.8em; }
 .acct-card h2 { margin-bottom: 4px; }
 .acct-card .acct-sub { margin: 0 0 8px; }
