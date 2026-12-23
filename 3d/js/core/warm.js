@@ -161,6 +161,19 @@ export function mayDraw(renderer) {
     if (hold.clear < 2 && performance.now() < hold.until) { stats.heldFrames++; return false; }
     stats.heldMs = Math.round(performance.now() - hold.from); stats.heldLeft = open.length; hold = null; return true;
 }
+/** The shadow map's own shaders (three makes them inside its first shadow pass, one after the other, each waited for): asked for with the rest.
+ *  What casts one here: single things, crowds (instanced), the cars' and people's baked shadows (batched), Lulu (skinned). */
+export function warmShadows(renderer) {
+    if (OFF || !renderer.shadowMap.enabled || !ctx.scene) return;
+    const g = new THREE.BufferGeometry(), all = [], mats = [], old = renderer.getRenderTarget(), fog = ctx.scene.fog, rt = new THREE.WebGLRenderTarget(1, 1);
+    for (const side of [THREE.BackSide, THREE.DoubleSide]) {          // (a front face casts with its back: WebGLShadowMap › shadowSide)
+        const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }); mats.push(m);
+        for (const as of [{}, { isInstancedMesh: true, instanceColor: null, morphTexture: null }, { isBatchedMesh: true, _colorsTexture: null }, side === THREE.BackSide && { isSkinnedMesh: true }]) if (as) all.push(Object.assign(new THREE.Mesh(g, m), as));
+    }
+    try { ctx.scene.fog = null; renderer.setRenderTarget(rt); renderer.compile({ traverse(cb) { all.forEach(cb); }, traverseVisible() { } }, ctx.camera, ctx.scene); } catch (e) { /* best effort: made at the first shadow, as before */ }
+    ctx.scene.fog = fog; renderer.setRenderTarget(old); holdShaders(renderer);              // (no fog in a shadow · held now: they outlive these two materials)
+    for (const m of mats) m.dispose(); rt.dispose();
+}
 /** Under the loading screen (no frame loop yet): every shader asked for so far, built and finished; at most `ms`. */
 export async function shadersIn(renderer, ms) {
     if (!FINISH || OFF) return;

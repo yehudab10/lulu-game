@@ -72,6 +72,7 @@ const PROBE = ({ s2, s3 }) => {
       row.push(r); console.log(`\nrun ${run + 1} ${r.page}: silent ${r.silent} ms (at ${r.silentAt}) · worst frame ${r.worst} ms · shaders ${r.shaderMs} ms, ${r.links} links (${r.linksBefore} before) · GO late ${r.goLate} ms · host changes ${r.hostChanges}`);
       for (const l of r.long) console.log("   " + l);
       if (V) for (const x of await p.g(`(() => { const who = ${WHO}, by = new Map(L3.renderer.info.programs.map(p => [p.program, p])); return window.__rs.progs.filter(x => x[0] > ${p.at}).map(x => { const q = by.get(x[1]); return ((x[0] - ${p.at}) / 1000).toFixed(1) + "s " + (x[3] || "") + " · " + (q ? q.type + " " + q.name + " [" + q.cacheKey.split(",").slice(-14).join(",").slice(0, 90) + "]" + " · " + who(q) : "(gone)"); }); })()`)) console.log("   built " + x);
+      console.log("   picture held " + JSON.stringify(await p.g(`ctx.picture ? (({ heldMs, heldFrames, heldLeft, bootMs }) => ({ heldMs, heldFrames, heldLeft, bootMs }))(ctx.picture.stats()) : null`)));
       console.log("   waits:", Object.entries(M.waits).filter(x => x[1] > 50).map(([k, v]) => k + " " + Math.round(v)).join(" · "));
     }
     all.push(row);

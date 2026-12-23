@@ -45,7 +45,7 @@ if (require.main === module) (async () => {
   for (const s of ["boot", "play", "road"]) { const w = out.worst.filter(x => x[0] === s); console.log(`  ${s}: ${L.filter(e => e.step === s).length} built (${L.filter(e => e.step === s && !e.used).length} idle) · frames > 60 ms: ${w.length}, worst ${Math.max(0, ...w.map(x => x[1]))} ms (${(w.sort((a, b) => b[1] - a[1])[0] || [0, 0, 0])[2]} shaders)`); }
   for (const e of V ? L : idle) {
     let best = null, bd = 1e9; if (e.key && !e.used) for (const o of L) if (o.used && o.key && o.type === e.type) { const a = F(e), b = F(o); if (a.length !== b.length) continue; const d = a.map((x, i) => [i, x, b[i]]).filter(x => x[1] !== x[2]); if (d.length < bd) { bd = d.length; best = d; } }
-    console.log(`${e.used ? "  " : "✗ "}${e.at}ms ${e.step}/${e.st} ${e.type || (e.alive ? "?" : "(gone)")} "${e.name}" · ${e.who} · ← ${e.stack.filter(x => !/warm.js|present@|loop@/.test(x)).slice(0, 4).join(" ← ") || "warm pass"}${best ? ` · twin differs at ${best.slice(0, 5).map(d => d[0] + ":" + String(d[1]).slice(0, 40) + "≠" + String(d[2]).slice(0, 40)).join(" ")}` : ""}`);
+    console.log(`${e.used ? "  " : "✗ "}${e.at}ms ${e.step}/${e.st} ${e.type || (e.alive ? "?" : "(gone)")} "${e.name}" · ${e.type === "MeshDepthMaterial" ? e.key : e.who} · ← ${e.stack.filter(x => !/warm.js|present@|loop@/.test(x)).slice(0, 4).join(" ← ") || "warm pass"}${best ? ` · twin differs at ${best.slice(0, 5).map(d => d[0] + ":" + String(d[1]).slice(0, 40) + "≠" + String(d[2]).slice(0, 40)).join(" ")}` : ""}`);
   }
   await browser.close(); server.close(); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

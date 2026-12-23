@@ -25,7 +25,7 @@ import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
-import { installWarm, warmPass, mayDraw, shadersIn, holdPicture, pictureHeld, warmStats } from "./core/warm.js";
+import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats } from "./core/warm.js";
 import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
@@ -172,6 +172,7 @@ async function boot() {
     resetRun();
     warmPass(renderer);                 // (every shader of the world as it stands: asked for now, built while the title comes up)
     warmLoaded();                       // (…and of the models that came in before the world had its lights)
+    warmShadows(renderer);
     await shadersIn(renderer, 2500);    // (her car on the loading screen drives on meanwhile, ▶ PLAY can be tapped: the title's first picture then has nothing to wait for)
     H.setLoading(1, "Ready!");
     setTimeout(() => { H.hideLoading(); setState("title"); titleUp(); }, ctx.TEST ? 0 : 250);
