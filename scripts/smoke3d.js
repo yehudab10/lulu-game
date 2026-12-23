@@ -10,6 +10,7 @@
 // in ?test mode, so wait in FRAMES (t.frames(n)) or on a condition (t.until), never in milliseconds —
 // under the fast test clock (below) a real-time sleep is worth a different number of frames.
 //
+//   SMOKE3D_STOP_MIN=<n>    no new file after n minutes: says what it didn't play, and what was red so far (CI)
 //   SMOKE3D_FAST=0          every file on the old clock (default: the fast test clock, except `fast: false` files)
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
 //   SMOKE3D_TIMES=<file>    each file's seconds + pass, as JSON (CI → scripts/durations.js)
@@ -276,13 +277,18 @@ async function runFile(browser, base, file) {
     fs.mkdirSync(path.dirname(path.resolve(process.env.SMOKE3D_TIMES)), { recursive: true });
     fs.writeFileSync(process.env.SMOKE3D_TIMES, JSON.stringify(results.map(r => ({ name: r.name, s: r.s, clock: r.fast ? "fast" : "slow", pass: !r.fails.length, fails: r.fails })), null, 1));
   };
-  for (const f of files) { await runFile(browser, base, f); times(); }
+  // (SMOKE3D_STOP_MIN=<n>: no new file after n minutes. A machine that's killed at its limit says nothing at all, not even which of the files
+  //  it did play were red: on 2026-12-22 four of sixteen, with 6 red files nobody heard of)
+  const STOP = +process.env.SMOKE3D_STOP_MIN || 0, began = Date.now(), left = [];
+  for (const f of files) { if (STOP && Date.now() - began > STOP * 60000) { left.push(f.replace(/\.js$/, "")); continue; } await runFile(browser, base, f); times(); }
   await browser.close();
   server.close();
   const bad = results.filter(r => r.fails.length);
+  if (left.length) console.log(`\nsmoke3d: OUT OF TIME, not played: ${left.join(",")}`);
   if (bad.length) {
     console.log(`\nsmoke3d: FAILED — ${bad.map(r => `${r.name} (${r.fails.join(", ")})`).join("; ")}`);
     process.exit(1);
   }
   console.log(`\nsmoke3d: all ${results.length} test file(s) passed.`);
+  if (left.length) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -20,6 +20,7 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **A phone stays cool in a pause and in the 📱** (batch 3) | the world was drawn 60 times a second behind the menu → not at all, the picture stands (alone; with others about as before) |
 | **A phone that leaves its Wi-Fi keeps its friends** (batch 4, `core/line.js`) | a silent line: 65 s in the shared world, for ever in a group → 4 s when the phone says so, ~9 s when it doesn't |
 | **The camera on foot doesn't pop or rock beside a house** (batch 4, `core/camera.js`, test `glidewall`) | a wall coming between: 2–3.6 m nearer in ONE frame → at most ~1 m, begun a third of a second before; on her own lot it rocked every five frames and ended in her hair → it stands still in the clear; a glide with a wall on its way jumped halfway → cuts at once |
+| **New cars don't pop into their shine** (batch 4, `core/gfx.js › shine`, test `newpaint`) | every car stood dull for up to 1.5 s, then popped, its shader compiled twice; her own pink car was red when a game began → right in its first picture |
 
 ### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
 | | ▶ PLAY can be tapped | title | in the game at home |
