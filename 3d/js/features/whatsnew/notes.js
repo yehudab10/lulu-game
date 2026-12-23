@@ -18,12 +18,12 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "what-there-is", date: "2026-12-23", kind: "big", emoji: "🍽️", title: "Dinner in Jerusalem", where: "jlm:dinner",
+        text: "What There Is, on Ben Yehuda: no menu, eight salads nobody ordered, and a waiter who charges extra for smiling." },
     { id: "lulu-new-look", date: "2026-12-23", kind: "big", her: true, emoji: "💁‍♀️", title: "Lulu got dressed",
         text: "Same Lulu, better mirror. Her sweater is knitted, her satin shines, and every coat in your closet hangs like a coat. Go look." },
     { id: "shtrand-sea", date: "2026-12-23", kind: "small", emoji: "🌊", title: "The sea came in",
         text: "The beach has real waves now, a boardwalk town behind it, and a lifeguard you can actually see. Go get your shoes wet." },
-    { id: "excuse-me", date: "2026-12-23", kind: "small", emoji: "👀", title: "Excuse me, Lulu!",
-        text: "People on the street see you coming: they look up, and they step aside. Run through them and you'll hear about it." },
     { id: "whole-street", date: "2026-12-23", kind: "small", emoji: "🎈", title: "Your door gets busier",
         text: "Weeks in your own place? Now Officer Knish drops by, so do people with questions. And next door is whispering about balloons." },
     { id: "my-stuff-home", date: "2026-12-23", kind: "small", emoji: "🔑", title: "Your house is in your phone",

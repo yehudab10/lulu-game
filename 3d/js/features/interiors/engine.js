@@ -1117,7 +1117,9 @@ export class Room {
         // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
         //  safe's dial) takes B itself and closes, and the next B asks)
         // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
-        H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
+        // (a mode's own words for ✋: `prompt`, a string or "" — features/dinner: what's on the next fork)
+        if (this.mode && this.mode.prompt != null) { const w = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
+        else H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
         // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)

@@ -226,6 +226,9 @@ export const TALES = [
     e("israel", "abroad:landed", x => x.dir === "back" || x.dir === "home", 2, "just got back from Israel", {
         street: ["You were in ISRAEL! How was the weather? How was the food? How's my cousin? You didn't see him?"], ima: ["You're HOME. You're thin. You're tan. You're thin. Sit. What did Ruchie feed you, air?"],
         food: ["Back from Israel! So now my falafel isn't good enough. Go on. Say it."], shop: ["You just got back! You still have the sand in your shoes. Now it's on my floor. Welcome home."], money: ["Welcome back. Your card was in Jerusalem at two in the morning. We worried."] }, { saw: ["ima"] }),
+    e("dinnerOut", "dinner:done", () => true, 2, "had dinner at What There Is, in Jerusalem", {
+        street: ["You ate at What There Is? What was there?", "You ate by Savta Flora! Did Nissim smile? Did he CHARGE you?"], ima: ["Ruchie says you ate OUT. In Jerusalem. By somebody else's grandmother. …Was it good? Don't tell me."],
+        food: ["You ate eight salads in one sitting? In my store you can't finish one. I'm not hurt."] }, { saw: ["ima", "ruchie"] }),
     s("manhattan", "manhattanTolls", 1, "went into Manhattan", { street: ["You went into the CITY? On purpose? How much was parking? No. Don't. My heart."], ima: ["Manhattan. Did you hold your bag? In FRONT?"] }),
     e("legend", "subway:legend", () => true, 2, "met the one they tell stories about on the Q", { street: ["You SAW him? On the Q? I've been riding forty years! FORTY!"] }, { saw: ["yossi"] }),
     s("coachTrip", "coachRides", 1, "took the coach to Lakewood", { street: ["You took the Mazel Trails? Did you sit by the window? By the bathroom? I'm sorry."] }),
