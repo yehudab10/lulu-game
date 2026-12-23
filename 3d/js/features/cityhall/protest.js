@@ -129,7 +129,7 @@ function build(W) {
         // (the town's own figures, whole up close, thinned from 12 m on, a few triangles from the far end of the avenue: they were 9 whole
         //  people of ~5,000 triangles, drawn from anywhere in town — ci/polish-home)
         let r = null;
-        if (townSkinWanted() && skinnable(models[key]) && skinWorks(ctx.renderer, ctx.camera)) try { r = new SkinRig(models[key], K.marchers, { name: "protest-" + k, far: true, low: !!ctx.gfx && ctx.gfx.tier === "low" }); } catch (e) { r = null; }
+        if (townSkinWanted() && skinnable(models[key]) && skinWorks(ctx.renderer, ctx.camera)) try { r = new SkinRig(models[key], K.marchers, { name: "protest-" + k, far: true, tier: ctx.gfx ? ctx.gfx.tier : "" }); } catch (e) { r = null; }
         W.rigs[k] = r || new Rig(models[key], PERSON, K.marchers, { name: "protest-" + k });
         W.group.add(W.rigs[k].group);
     }

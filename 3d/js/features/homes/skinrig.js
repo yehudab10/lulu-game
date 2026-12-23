@@ -235,7 +235,7 @@ export function bakeSkin(template, colors = null) {
 
 /** 🔭 the far figure's numbers: from `at` m (± each person's own `stag`, so they don't all switch on one line), on a
  *  `cell`-m grid, normals bucketed by `nq` (0 = any way). Off: ?crowdmid=0. */
-export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, low: { cell: 0.075, nq: 0.5 }, force: null,
+export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, medium: { cell: 0.055, nq: 0.5 }, low: { cell: 0.075, nq: 0.5 }, force: null,
     on() { if (this.force != null) return this.force; try { return new URLSearchParams(location.search).get("crowdmid") !== "0"; } catch (e) { return true; } } };
 
 /** 🔭 THE FAR FIGURE (ci/insides, the coordinator: "a cheaper far rig for the crowd … WITHOUT removing anyone"): the same
@@ -284,7 +284,7 @@ export function thinSkin(geo, cell = 0.04, nq = 1.4) {
 }
 
 export class SkinRig {
-    constructor(template, max, { name = "skin", far = false, low = false } = {}) {
+    constructor(template, max, { name = "skin", far = false, tier = "" } = {}) {
         const B = bakeSkin(template);
         this.max = max;
         this.skinned = true;
@@ -312,7 +312,7 @@ export class SkinRig {
         // add(owner, colors, true) → an index ≥ max (posePerson / still take it as is). ?crowdmid=0 turns it off.
         this.mid = null;
         if (far && FAR.on()) {
-            const K = low ? FAR.low : FAR, mg = thinSkin(geo, K.cell, K.nq);
+            const K = FAR[tier] && FAR[tier].cell ? FAR[tier] : FAR, mg = thinSkin(geo, K.cell, K.nq);
             for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
                 const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); mg.setAttribute(nm, a);
             }
