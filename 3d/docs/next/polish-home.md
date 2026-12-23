@@ -123,10 +123,113 @@ real time and the test waited 40 s of game time, which now pass sooner because t
 
 **For ci/newlook:** the corner houses' side walls in Lakewood are one blank wall up to 9 m high right at the sidewalk (Lake Dr, 14th St, County Line Rd): windows or a vine would do.
 
+## Landing 4 (2026-12-23): every door, and her first five minutes
+**Doors, all rooms, in and out** (`node scripts/perfdoor.js`, three halves side by side, ms, no graphics chip here: compare only runs made the same way). What was
+wrong was never the build, it was how late a room SHOWED at a first visit: the street's picture stood there 1–5 s. In order of what it cost:
+* a shader is made for a number of lamps, and rooms have 0–8 of them: each room's shaders were its own. Now all rooms share one set, and the shared ones are made ahead (ARCHITECTURE › The shaders rooms share).
+* the pet shop: the camera's rays bent its twenty animals corner by corner, 1.7 s at the door and at every visit, 40–100 ms a frame inside: now 0.5 ms.
+* the held picture was drawn without HIGH's glow and LOW's nearer fog: a jump in the frame she pressed ✋. It is the same picture now, and it never stops moving.
+The way out was measured for the first time: one frame of 35–120 ms, nothing else. Nothing to fix. Rooms are let go again: shapes + pictures on the card come back to where they were.
+Still slow at a first visit: Schmaltz (its two spotlights make its shaders its own), the terminal, the beach, the shul, the school, the bar: what's left is their pictures going to the card. **Not measured: a real phone.**
+
+| room | 1st visit: longest frame | on screen after | 2nd: longest | on screen after | out, 1st · 2nd |
+|---|--:|--:|--:|--:|--:|
+| bar | 179 → 162 | 4379 → 2157 | 148 → 102 | 575 → 489 | 88 · 116 |
+| police | 221 → 120 | 3406 → 1074 | 115 → 129 | 817 → 891 | 83 · 84 |
+| home | 191 → 170 | 2715 → 1134 | 110 → 137 | 548 → 514 | 92 · 78 |
+| realty | 121 → 103 | 2459 → 508 | 100 → 118 | 351 → 568 | 60 · 47 |
+| courthouse | 114 → 119 | 3085 → 1133 | 96 → 128 | 641 → 469 | 72 · 81 |
+| roadsideHatzalah | 146 → 102 | 859 → 394 | 111 → 124 | 425 → 340 | 46 · 59 |
+| roadsideClinic | 121 → 137 | 429 → 331 | 118 → 148 | 404 → 390 | 37 · 58 |
+| shopsBakery | 181 → 154 | 910 → 723 | 117 → 101 | 696 → 468 | 70 · 54 |
+| arcade | 182 → 172 | 2393 → 1442 | 107 → 136 | 556 → 627 | 75 · 90 |
+| hotelLobby | 173 → 173 | 1762 → 1973 | 166 → 144 | 670 → 632 | 100 · 71 |
+| yeshiva | 161 → 135 | 1544 → 1739 | 113 → 139 | 470 → 514 | 72 · 58 |
+| benGurion | 145 → 162 | 1490 → 505 | 116 → 130 | 475 → 495 | 62 · 59 |
+| ilHostel | 137 → 113 | 447 → 370 | 89 → 140 | 353 → 373 | 42 · 57 |
+| semDorm | 96 → 102 | 369 → 338 | 111 → 126 | 337 → 392 | 40 · 44 |
+| dmv | 131 → 126 | 704 → 408 | 135 → 128 | 388 → 370 | 52 · 69 |
+| purposeSimcha | 102 → 120 | 677 → 383 | 108 → 109 | 315 → 307 | 67 · 78 |
+| campusCafe | 106 → 118 | 339 → 414 | 97 → 134 | 314 → 332 | 68 · 47 |
+| kollege | 147 → 156 | 2374 → 767 | 129 → 113 | 450 → 369 | 82 · 82 |
+| manhattanQ | 156 → 147 | 626 → 668 | 159 → 150 | 421 → 437 | 63 · 85 |
+| schmaltz | 235 → 216 | 2948 → 3710 | 196 → 197 | 701 → 717 | 44 · 40 |
+| wallstExchange | 144 → 174 | 1532 → 1110 | 150 → 168 | 538 → 513 | 75 · 74 |
+| wallstFundFloor | 93 → 140 | 275 → 353 | 126 → 138 | 329 → 334 | 62 · 46 |
+| wallstBoiler | 134 → 95 | 333 → 427 | 118 → 136 | 346 → 340 | 49 · 69 |
+| wallstPenthouse | 140 → 128 | 346 → 366 | 137 → 104 | 388 → 306 | 58 · 55 |
+| wallstResCrown | 96 → 118 | 363 → 381 | 92 → 128 | 290 → 372 | 67 · 52 |
+| school | 136 → 90 | 4057 → 2298 | 126 → 84 | 622 → 518 | 73 · 71 |
+| beach | 134 → 201 | 2652 → 3145 | 104 → 114 | 692 → 1488 | 65 · 50 |
+| bank | 133 → 118 | 1447 → 813 | 85 → 106 | 477 → 586 | 66 · 78 |
+| realestateHouse | 93 → 107 | 1578 → 308 | 78 → 122 | 242 → 365 | 54 · 52 |
+| roadsideTrooper | 133 → 125 | 1995 → 477 | 102 → 128 | 325 → 389 | 46 · 49 |
+| roadsideFirstAid | 136 → 92 | 445 → 308 | 118 → 122 | 319 → 337 | 40 · 32 |
+| shul | 113 → 139 | 1467 → 2276 | 102 → 132 | 312 → 369 | 44 · 36 |
+| clothesShop | 147 → 163 | 1379 → 686 | 105 → 143 | 438 → 666 | 55 · 59 |
+| terminal | 170 → 159 | 2894 → 2982 | 132 → 119 | 508 → 488 | 102 · 80 |
+| hotelPlane | 101 → 142 | 598 → 769 | 131 → 123 | 365 → 430 | 58 · 74 |
+| tkaBridge | 135 → 126 | 1206 → 841 | 113 → 169 | 314 → 494 | 67 · 80 |
+| ilLobby | 167 → 159 | 1807 → 608 | 117 → 167 | 499 → 774 | 102 · 97 |
+| ilCouch | 120 → 120 | 364 → 274 | 94 → 91 | 255 → 216 | 45 · 42 |
+| powerJet | 124 → 126 | 287 → 276 | 90 → 120 | 263 → 273 | 39 · 45 |
+| phonestore | 130 → 105 | 1945 → 367 | 81 → 153 | 283 → 368 | 61 · 44 |
+| campusStore | 138 → 144 | 633 → 364 | 86 → 157 | 313 → 382 | 52 · 63 |
+| campusKeynote | 101 → 132 | 715 → 430 | 107 → 111 | 368 → 582 | 63 · 54 |
+| corpOffice | 172 → 141 | 2378 → 474 | 114 → 167 | 342 → 434 | 74 · 45 |
+| coneyQ | 116 → 169 | 717 → 490 | 133 → 133 | 355 → 388 | 80 · 65 |
+| potatoCellar | 125 → 164 | 724 → 973 | 102 → 145 | 346 → 461 | 99 · 99 |
+| wallstBroker | 128 → 139 | 764 → 342 | 130 → 157 | 333 → 323 | 51 · 65 |
+| wallstRegulator | 136 → 113 | 349 → 317 | 125 → 122 | 327 → 279 | 56 · 47 |
+| wallstGrill | 140 → 115 | 411 → 365 | 86 → 157 | 256 → 345 | 76 · 61 |
+| wallstResShaft | 100 → 146 | 473 → 352 | 120 → 133 | 269 → 311 | 36 · 118 |
+| ruckusgym | 130 → 175 | 366 → 426 | 99 → 124 | 295 → 299 | 74 · 48 |
+| hospital | 320 → 124 | 4363 → 2271 | 147 → 112 | 641 → 535 | 76 · 71 |
+| storefront | 106 → 90 | 766 → 206 | 120 → 87 | 201 → 161 | 22 · 25 |
+| luluHome | 118 → 122 | 2946 → 1079 | 95 → 110 | 541 → 719 | 72 · 60 |
+| playershop | 97 → 107 | 1514 → 602 | 112 → 84 | 326 → 258 | 34 · 36 |
+| roadsideCourt | 117 → 115 | 585 → 432 | 113 → 120 | 422 → 442 | 39 · 39 |
+| roadsideWeigh | 126 → 103 | 276 → 370 | 89 → 101 | 286 → 345 | 55 · 40 |
+| shopsPizza | 100 → 106 | 1686 → 671 | 109 → 100 | 453 → 476 | 48 · 65 |
+| lanes | 99 → 136 | 754 → 1020 | 121 → 119 | 398 → 367 | 56 · 46 |
+| casino | 182 → 157 | 790 → 766 | 157 → 133 | 695 → 604 | 79 · 58 |
+| cityhall | 118 → 143 | 758 → 837 | 94 → 107 | 564 → 478 | 69 · 121 |
+| tkaCabin | 130 → 130 | 1208 → 921 | 109 → 144 | 425 → 376 | 57 · 61 |
+| ilRoom | 215 → 221 | 1915 → 1083 | 172 → 170 | 623 → 609 | 56 · 43 |
+| semMain | 163 → 169 | 686 → 513 | 123 → 136 | 555 → 453 | 60 · 85 |
+| marketStore | 86 → 134 | 663 → 614 | 90 → 131 | 492 → 588 | 68 · 79 |
+| petstore | 239 → 248 | 5326 → 1871 | 194 → 149 | 2272 → 554 | 74 · 78 |
+| campusAtrium | 126 → 110 | 1470 → 334 | 107 → 102 | 319 → 341 | 66 · 57 |
+| campusLab | 100 → 123 | 269 → 294 | 99 → 106 | 241 → 290 | 57 · 35 |
+| fedprison | 133 → 142 | 842 → 851 | 99 → 116 | 413 → 437 | 72 · 69 |
+| subwayOld | 141 → 191 | 725 → 1034 | 142 → 149 | 380 → 377 | 62 · 59 |
+| dent | 186 → 215 | 1173 → 1562 | 190 → 139 | 664 → 493 | 78 · 85 |
+| wallstFund | 106 → 100 | 339 → 379 | 97 → 126 | 284 → 295 | 48 · 47 |
+| wallstBank | 109 → 121 | 320 → 334 | 123 → 222 | 335 → 400 | 43 · 50 |
+| wallstGoat | 99 → 186 | 291 → 400 | 120 → 126 | 356 → 334 | 62 · 58 |
+| wallstResLoft | 123 → 131 | 296 → 305 | 95 → 145 | 240 → 348 | 56 · 43 |
+| worksRoom | 163 → 189 | 918 → 956 | 112 → 138 | 554 → 509 | 87 · 82 |
+| **middle** | 133 → 134 | 790 → 513 | 113 → 128 | 388 → 400 | 62 · 59 |
+| **worst** | 320 → 248 | 5326 → 3710 | 196 → 222 | 2272 → 1488 | 102 · 121 |
+
+(One run each, so ± 25 % a room; the first room of each third pays for the others: bar, school, hospital. "out" was not measured before.)
+
+**Her first five minutes** (a new save, thumb, upright + sideways, 8:30 in the morning; a controller only through the tests). Fixed:
+- The title told a phone to press Enter until it had been touched once (`input.js`).
+- The first screen said three things: Ima "the car's all yours", the biggest button GO INSIDE, the goal line "Side job 53 m". Now: the thumb on WALK, and nothing else until she takes a
+  step; the goal line comes when Ima has read out her list (`world/depart.js › ctx.firstStart`). ✋ pressed early still works.
+- Gas pressed like a beginner does it: a stop sign missed, Shomrim, handcuffs, inside the first minute. Nobody calls in her first two minutes' stop signs (`ctx.firstDrive`); Lulu still says what she did.
+- That traffic stop was filmed from inside her windshield (no heads) whenever her nose was to a wall: the lens takes the first free side (`law/bust.js › talkShot`, `ctx.cam.clear`).
+- A fifth of Midwood's shop windows had their cards mirrored (33 fronts of 165): OPEN, FOR LEASE, COMING SOON.
+- **Her own house** had no street wall inside: landing 3 gave every house one but hers. Windows, curtains, coats, her drawings; the street through an open front door (every house).
+- Upright, the goal line ran through the radio's name.
+Tests `roomkit`, `firstscreen` new.
+**Looked at and left:** walking through a doorway sideways the partition hides half of her for a second; upright a room's upper third is plain ceiling.
+
 ## Next (hand-over, 2026-12-23: for the session that goes on from landing 3)
 Landing 3 is commit 8711df78 (this branch); the coordinator lands it. Start from main once it's there.
 
-1. **Doors: the other ~45 rooms.** 25 of ~70 measured on 8711df78 (`node scripts/perfdoor.js`, MEDIUM, two halves side by side: PD_PART=1/2 + 2/2; ms; this machine has no
+1. *(Done in landing 4.)* **Doors: the other ~45 rooms.** 25 of ~70 measured on 8711df78 (`node scripts/perfdoor.js`, MEDIUM, two halves side by side: PD_PART=1/2 + 2/2; ms; this machine has no
    graphics chip, so compare only with runs made the same way). **No room had a frame over 140 ms, and none over 105 ms at a second visit.** What stands out is how LATE
    some rooms show at a first visit: 2.0–2.5 s (the bar, the hospital, the school, the courthouse, Ima's house), 1.4–1.9 s (the airport terminal, the beach, the trooper's post, the realty office).
    Look there first: what they wait for (models, shaders), not the build. The run was stopped, so nothing says yet that the rest are as good.
@@ -159,7 +262,7 @@ Landing 3 is commit 8711df78 (this branch); the coordinator lands it. Start from
 | police | 73 (0) | 927 | 78 | 467 |
 | playershop | 71 (0) | 591 | 84 | 236 |
 
-2. **Her own house and street once more as a brand-new player sees them in the first five minutes.** Not started. polish-connect changed the first minute too (`firstten`).
+2. *(Done in landing 4.)* **Her own house and street once more as a brand-new player sees them in the first five minutes.** polish-connect changed the first minute too (`firstten`).
 3. MEDIUM is still over 120k in three of the six rush-hour views, when people stand right next to her (a whole woman 5.8k, a child 4.7k). The street itself is ~40k now, so it's
    the crowd or nothing. A few thousand are left in what stands still: Lulu's shadow 3.1k, the coins' and `OnePaint`'s shadows 2–4k.
 4. **Never measured: a real phone.** Neither the cells nor the crowds.

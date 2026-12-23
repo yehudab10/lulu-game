@@ -454,6 +454,14 @@ The line carries one thing at a time: the scripts → what the title's picture s
     is told `interior:enter`. A heavy room: `build: sliced(function* (rt) { …; yield; … })` (engine.js exports `sliced`; without it the whole build is one
     step). `room.log` = ms a step. The tests' fast clock builds in one go (`?roomslices=1` slices there too, `=0` never). Numbers: `node scripts/perfdoor.js
     [room…]`, `--compare`. Test `roomslices`.
+  * **The shaders rooms share (`features/interiors/roomkit.js`, ci/polish-home).** A shader is written for a NUMBER of lamps, so rooms with 0–5 of them shared
+    next to nothing. Every room now has 8: the made-up ones are black, come last, have a reach of −1, and the pixel's sums end at the first of them
+    (`THREE.ShaderChunk.lights_fragment_begin`, patched there): no cost, the same picture byte for byte. A room that adds a lamp while she's inside goes through
+    `rt.pointLight()` (a made-up one makes room). `kitlist.js` = what the shaders many rooms use are made from: asked for a few seconds after the start, one every few
+    frames, linked beside the game, and drawn once unseen (a driver finishes a shader at its first draw) only when nobody would see a long frame: the title,
+    ❚❚, a conversation, she stands still. **New kinds of materials in rooms:** `RK_PART=1/3 node scripts/roomkit.js` (three parts), then `--write`; `--check [room…]`
+    says what a room still has to make itself. `?roomkit=0` = off. Test `roomkit`.
+  * `core/raytree.js › boxRay`: `mesh.raycast` for a small thing that BENDS (an animal): three.js bends every corner on the processor for each of the camera's rays.
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
     over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;

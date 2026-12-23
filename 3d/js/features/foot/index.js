@@ -2133,6 +2133,19 @@ function quietSpot() {
 }
 /** Places that frame their own shot (see footCamera › FRAMES). */
 const FRAMES = [];
+/** Any door of the game: its room is fetched while she walks up to it (twice a second, from 24 m), so the street melts into it instead of going
+ *  black. Seventeen doors had nobody asking (all of Gelt Street's, the theater's, The Dent, the Potato Cellar). A spot says which room it opens by its
+ *  walkIn, or, with no walking straight in, by `room: id`. */
+function warmAhead() {
+    if (!F.pos || F.phase !== "walk" || ctx.frames % 30) return;
+    for (const sp of spotList) {
+        let id = sp.room || null;
+        try { const w = id ? null : sp.walkIn; if (w) id = typeof w.id === "function" ? w.id() : w.id; } catch (e) { continue; }
+        const reg = id && ctx.interiors && ctx.interiors[id]; if (!reg || !reg.warm) continue;
+        let at = null; try { at = sp.pos ? sp.pos() : sp; } catch (e) { continue; }
+        if (at && Math.hypot(at.x - F.pos.x, at.z - F.pos.z) < 24) reg.warm();
+    }
+}
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
     if (F.hush) return quietSpot();        // (ci/kotel: only a quiet place's OWN spots — `quiet: true` — come through)
@@ -2281,6 +2294,7 @@ on("foot:dodge", () => coachDid("dodge"));
 on("moves:move", ({ id }) => { if (id === "roll" || id === "slide" || id === "vault") coachDid("roll"); });
 
 function interact(P, dt = 1 / 60) {
+    warmAhead();
     walkIn(dt);
     if (!F || F.handoff || ctx.state !== "footRun") return;     // (she just walked in)
     const reach = interactables();
