@@ -44,7 +44,7 @@ export const TUNE = {
     leadGap: 100,          // s between two leads
     again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
     sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
-    call: { first: 75, gap: 110, leads: 5, near: 2.6, far: 9, late: 22, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · not after this hour · from the car: how far, and only this slow, m/s)
+    call: { first: 75, gap: 110, leads: 5, near: 2.2, far: 12, late: 22, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · not after this hour · from the car: how far, and only this slow, m/s)
     card: 2,               // "You heard about": at most this many on the Map
     tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
@@ -240,11 +240,11 @@ function caller() {
     if (!f || !ctx.camera) return null;
     let best = null, bd = car ? T.car : T.far;
     for (const p of STREET.peds) {
-        if (!p.out || !p.vis || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0 || p.type === "talk") continue;
+        if (!p.out || !p.vis || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0) continue;
         const d = Math.hypot(p.x - f.x, p.z - f.z);
         if (d < T.near || d >= bd) continue;
         _v.set(p.x, 1.6, p.z).project(ctx.camera);
-        if (_v.z < 1 && Math.abs(_v.x) < 0.7 && Math.abs(_v.y) < 0.8) { best = p; bd = d; }
+        if (_v.z < 1 && Math.abs(_v.x) < 0.8 && Math.abs(_v.y) < 0.85) { best = p; bd = d; }
     }
     return best;
 }

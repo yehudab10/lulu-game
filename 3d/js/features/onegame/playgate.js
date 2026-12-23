@@ -34,7 +34,7 @@ function homeTown() { const h = ctx.town && ctx.town.home; return h && h.town ? 
  *  (ci/polish-connect part 11). */
 function awayTown() {
     const T = ctx.town, a = ctx.home && ctx.home.startAt, def = a && a.door && T && T.towns && T.towns[a.town];
-    if (!def || !def.attach || a.town === homeTown() || !T.exitOf) return null;
+    if (!def || !def.attach || a.town === homeTown() || !T.exitOf || (ctx.region && ctx.region.abroad)) return null;      // (overseas she starts where she sleeps)
     const exitS = T.exitOf(a.town, 0);
     return exitS == null ? null : { id: a.town, exitS };
 }
