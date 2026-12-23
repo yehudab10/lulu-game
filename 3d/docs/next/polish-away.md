@@ -96,9 +96,14 @@ Seen, not fixed:
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
 
+## Job 2: Israel's triangles, measured by the session before this one
+ba3513ea6 + main e32fa3346 (polish-home's lighter people), merged locally, WITHOUT step 12; `scripts/smooth/whatdraws.js`, noon, 480 × 222, one run, both ways along the street, shadows included:
+MEDIUM (goal 300k): Rothschild 275k / 251k, Strauss 254k / 263k. LOW (goal 150k): Rothschild 154k / 146k, Strauss 139k / 147k. So one view of four is 4k over on LOW: town blocks 84k, props 45k in 45 draws, people 3k.
+Totals swing by about 20k with who walks by; other streets and a real phone not measured. Step 12 adds a few boxes to the beach bar only.
+
 ## Job 4: `townlaps`
 The game, not the test: an avenue walker picks her way by which shops are open, but only while she isn't out. A friend who came into town before a shop opened or shut kept her on the old way for good. `homes/avenue.js › wanted` now settles it again
-whenever nobody can see the change. (It is not red every time: it depends on a shop's hour falling between the two arrivals. One run of the old code here was green, 786 of 786.)
+whenever nobody can see the change. (It is not red every time: it depends on a shop's hour falling between the two arrivals. The session before this one had it red 2 of 2 on plain main, mostly `errand` walkers, which are the ones with ways; one run of the old code here was green, 786 of 786.)
 
 ## Found on the way
 - A traffic car without a position (NaN) stayed for good and threw her off the map from anywhere, on foot (`traffic.js`, `foot/index.js › trafficStep`). Fixed + a check in
