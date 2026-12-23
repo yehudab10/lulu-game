@@ -11,6 +11,7 @@
 // origin, so a run that starts at s = 12 drives right past it); it hides itself
 // once the car is ~900 m away. Colliders live in chunk 0 like any other house.
 import * as THREE from "three";
+import { seeThrough } from "../../core/seethrough.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { models, cloneWithColors, findNodes, ensureModels, instanced } from "../../models.js";
@@ -265,7 +266,7 @@ function buildTownHome(spot, town) {
     g.add(drive);
     // a hedge round the sides + back of the lot (the street front stays open): the neighbours' houses are solid only on
     // their street side, so without it she could walk from her yard into their side / back walls (QA, qa7)
-    const hm = mats().hedge || (mats().hedge = new THREE.MeshStandardMaterial({ color: "#3F7A3A", roughness: 1 }));
+    const hm = mats().hedge || (mats().hedge = seeThrough(new THREE.MeshStandardMaterial({ color: "#3F7A3A", roughness: 1 }), { all: true }));      // (it thins out right at the lens, like every other bush: it filled the bottom of a phone in the very first picture)
     for (const e of lotEdges(spot)) {
         const hg = new THREE.BoxGeometry(HEDGE.t, HEDGE.h, e.len);
         const m = new THREE.Mesh(hg, hm);

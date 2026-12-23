@@ -1,19 +1,41 @@
 # 🏠 ci/polish-home — Midwood + Lakewood on foot, and life at home (roadmap 92, started 2026-12-23)
 
-Played first (2026-12-23, a new save + `&enable=all`, phone sideways + upright, offline and on a local relay). What holds this part
-back, best first:
+Played first (2026-12-23, a new save + `&enable=all`, phone sideways + upright, offline and on a local relay). What held this part back, best
+first, and where it stands:
 
-| # | what a player notices | measured / seen | job |
+| # | what a player noticed | measured / seen | done |
 |---|---|---|---|
-| 1 | **The shopping streets are empty.** Online (how nearly everybody plays) walkers only go round whole blocks, so Kings Highway and Avenue J's north side — over half of Midwood's shops — never have a single one; and it's the same few people at 8 am, 5:30 pm and midnight | people within 25 / 45 m, 5:30 pm, seven shops: online 0/0 · 0/1 · 2/4 · 5/7 · 0/0 · 0/3 · 0/0; offline 0–6 | **BIG 1: the avenue keeps the hours** |
-| 2 | **Nobody knows who she is.** A passer-by's gossip knows one thing (a burglary); 💬 SAY HI is one small pool whether she's mayor, wanted, on Broadway or broke; at home Ima says the same | `crowd.js` › react / crowdTalkSpot, `PED.gossip` | **BIG 2: the block talks about her** |
-| 3 | **The first minute.** Walking up to her own front door the lens ends over her head looking down at the siding; the hedge fills the bottom of the opening picture; "Pop into a shop" is ticked by going into her own house; "Is everyone DRUNK today?" on an empty lawn; NEW MOVE card on top of ROLL! | pictures in the first landing | small fixes, one landing |
-| 4 | Rooms, doors and buttons used the same way everywhere; hitches on the way in | to look at after 1–3 | |
+| 1 | **The shopping streets were empty.** The shared walkers go round whole blocks; Kings Highway and Avenue J's north side have none, so no walker ever went there; the same people at 5 am and 5 pm | online, 5:30 pm, people within 25 m at seven shops: 2 · 5 · 3 · 2 · 0 · 2 · 0 → **13 · 9 · 9 · 7 · 7 · 10 · 12** (then a little denser) | ✅ `homes/avenue.js`: people with errands by the hour, the weekday, the shops' hours: bags, windows, phones, bakery lines, talkers, school kids |
+| 2 | **Nobody knew who she is**: a passer-by knew one thing (a burglary), 💬 was one small pool | | ✅ `memory/talk.js`: 25 things she can be known for, said on the street, at doors, by Ima, Abba, Dina and herself |
+| 3 | **Home had no time of day**: "dinner's at seven" and never a dinner; Ima at the stove + Dina at the TV at 3 am, and on Shabbos | | ✅ `decor/hours.js` |
+| 4 | **Dead ends + sameness**: 37 fronts said COMING SOON; every one-joke shop had the same gift boxes inside, a barber too | COMING SOON 37 → 15 | ✅ 22 shops; every one-joke shop has its own thing (`room-wares.js`) |
+| 5 | **Every room's camera** swept ~9,000 triangles with up to 73 rays every few frames | `fadeOccluders` × 60 in a house: 182 / 150 ms → **11 / 15 ms**, the same 189 hits of 189 | ✅ `core/raytree.js` |
+| 6 | **The first minute**: on her own porch 4 of 6 directions looked down at the siding; the hedge filled the bottom of an upright phone; "Pop into a shop" ticked by her own door; "say hi to 2 people" never counted anybody in a town; "A car. Any car. Please." next to her car | pictures | ✅ |
+| 7 | What walking into a house costs: one frame of ~320 ms on this machine (the room built in one go: `loadNow` › `build`), then the ground's shadows (`ground.js` › `prepare`, 125) | CPU profile | next |
+| 8 | Lakewood on foot: played only by the numbers so far | | next |
+
+(A correction to the first version of this file: my first online counts were taken at 3 am of the shared sky, which is why they were all zeros. The
+numbers above are with the relay's clock set to 5:20 pm, before and after on the same spots.)
+
+Pictures: `3d/docs/qa/polish-home/`.
+
+## What it costs
+The avenue at its fullest, Kings Highway, MEDIUM, 844×390: draws 84 → 92, triangles ~101k → ~197k (26 full figures near her, the old cap, now
+filled), the crowd's own time 0.2 → 0.65 ms here. LOW: draws ±5, triangles +4…46k. Nothing is worked out for a row more than 120 m away.
+A one-joke shop: 35–38 meshes, 26–33k triangles.
 
 ## Decided
-- The new street people are a second kind of the SAME crowd (same instanced figures, same ✋ SAY HI, same scatter / fight / look): no new draw
-  calls. Where each is comes from the clock alone (golden rule 11 (a): the same people on every screen, 0 messages).
-- `ci/newlook` owns bodies and street furniture: only WHERE people are and WHAT they do changes here.
+- The new street people are the SAME crowd (same figures, ✋, scatter, fights): two more draws (the bag, the phone). Where each is comes from the
+  clock alone (golden rule 11 a), built only from what every screen has: not from who claimed a front (a test caught that), and from numbers
+  rounded to the millimetre (a lap further on, −0 turned a south-facing row into another one: `townlaps`).
+- Dinner gives one heart a real day (food, like cholent) and no coins.
+- Shabbos + Yom Tov at Ima's: nobody at the stove, no TV. No table laid: nothing holy is a scene to play.
+- Late at night Dina isn't on the porch; her mode's door in Lulu's room is always there.
+- `ci/newlook` owns bodies, fronts and street furniture: only WHERE people are and WHAT they do changed.
+
+## Next
+1. The one long frame walking into a house (row 7). 2. Lakewood on foot at every hour. 3. NEW MOVE card over the ROLL! float (upright + sideways).
+4. The 23 "Accountant · Lawyer" and 12 "Dentist upstairs" doors: a bell with somebody answering, at least.
 
 ## Sync log
-- 2026-12-23 — survey, plan.
+- 2026-12-23 — survey, plan; rows 1–6 built and tested.
