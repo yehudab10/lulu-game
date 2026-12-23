@@ -126,6 +126,10 @@ module.exports = {
       await g(`(ctx.car.vx = 0, ctx.car.vz = 0, ctx.car.vF = 0, true)`);
     });
 
+    // ── fathers wear trousers: the "readable skirt" recolor is for skirts (every bearded man had a plum or a green one) ──
+    { const c = await t.L(`import("./js/core/people.js").then(m => import("./js/models.js").then(q => q.ensureModels(["homesDad", "homesMom"]).then(() => ["homesDad", "homesMom"].map(k => m.readableSkirt(k, { Bottom: "#212121" }, "x").Bottom))))`);
+      t.check("a father keeps his black trousers; a mother's near-black skirt is lifted so it reads", c[0] === "#212121" && c[1] !== "#212121", c.join(" ")); }
+
     // ── 2. knock → answered → in as a guest ──
     await step("knock", async () => {
       await toDoor(0);
@@ -137,6 +141,7 @@ module.exports = {
         if (opts.length) { const i = opts.findIndex(o => /Go in/.test(o)); await t.L(`document.querySelectorAll("#dialog .opt")[${Math.max(0, i)}].click()`); await t.frames(3); }
         else await t.tap(0);
       }
+      t.check("the wall she came in through is a wall, seen from inside", await g(`L3.state !== "interior" || !!window.__interiors.room.scene.getObjectByName("FrontWall")`));
       t.check("the knock was answered (a family mid-meal)", (await evs(/homes:knock.*meal/)).length > 0);
       if (!await inside()) return;
       t.check("…and invited her in as a guest", await g(`ctx.homes.debug.room().mode === "guest"`));

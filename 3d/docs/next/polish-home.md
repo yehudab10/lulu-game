@@ -105,6 +105,11 @@ What is still over 120k in three of the six is people right next to her (a whole
 * The first version left out whole houses (two lists in one index joined the wrong way round): seen in a picture, not in a number. `blocksight` would catch it now.
 * 0.03 ms a frame here; a town's 190 blocks take ~0.6 s of sorting in all, 1.5 ms a frame, the nearest first. Not measured: a real phone.
 
+**The houses inside** (all seven kinds, sideways + upright): the wall she comes in through was nothing at all, a beige backdrop as soon as she turned round: now a wall with the
+door, coats on hooks, windows on the street with curtains, photographs, the children's drawings (`interiors/frontwall.js › houseFront`, one draw). Lakewood's windows showed
+Brooklyn's towers (`windowView(…, { suburb })`). Every bearded father wore a plum or a green SKIRT (since 2026-12-05: `people.js › readableSkirt` took him for a woman). "Grab
+the leaf blower" was the first thing five houses of seven said. Her own porch's posts thin out between the lens and her (`camfix` › GET IN, passed on by polish-road).
+
 **Decided:** `towhome` was the game (Lakewood's kerbs are full, the next 20 m were 115 m off): Tuvia double-parks beside a gap for one car, at the road's edge on Route 9.
 homes' "peds scatter" was the test (in 3 of 45 tries it dropped her car onto something solid). The NEW MOVE card: seen both ways, nothing lies over it.
 **For ci/newlook:** the corner houses' side walls in Lakewood are one blank wall up to 9 m high right at the sidewalk (Lake Dr, 14th St, County Line Rd): windows or a vine would do.
@@ -115,7 +120,7 @@ homes' "peds scatter" was the test (in 3 of 45 tries it dropped her car onto som
    b. *Her shadow* (`lulu/person.js › shadowCaster`, "LookShadow", 6.7k): a thinned copy; a shadow pixel is 7 cm on MEDIUM. −5k everywhere outdoors. Ask the new-Lulu session first.
    c. *Chunks past ~160 m* (up to 24k in the longest view): a second index on the same vertices with corners snapped to 0.35 m (≈ 2 px there).
    Not worth it: hiding what's behind buildings (3–10k: the chunks are too wide), dropping small pieces far off (~9k and you'd see it).
-2. *(Done in landing 3; the houses INSIDE are still to look at.)* **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
+2. *(Done in landing 3.)* **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
 3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
 4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
 5. *(Done in landing 3.)* `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
