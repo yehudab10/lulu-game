@@ -152,17 +152,21 @@ async function body(t, pages) {
   t.check("A1: the road's own vehicles ride in the world's traffic — the same ones in the same places on both screens", kinds.size >= 2 && rvA.length >= 4 && JSON.stringify(rvA.sort()) === JSON.stringify(rvB.sort()), JSON.stringify({ kinds: [...kinds], n: rvA.length, a: rvA.slice(0, 3) }));
   const rl = await g(`(k => { const f = T => ctx.party._debug.trafficAt(T, 0, ${LAP}).find(c => c.key === k); const a = f(${T2}), b = f(${T2} + 10000); return a && b ? [a.kind, +(b.s - a.s).toFixed(1)] : null; })(${JSON.stringify((rvA.find(x => x[1] === "roadevents_roller") || [])[0] || "")})`);
   t.check("A1: a steamroller crawls (its own slow speed, on the clock)", !rl || (rl[0] === "roadevents_roller" && Math.abs(rl[1] - 45) < 1), JSON.stringify(rl));
-  const roller = rvA.find(x => x[1] === "roadevents_roller");
-  if (roller) {        // she's parked beside it, in the other lane up ahead: the cars coming up behind it pull out round it
-    const back0 = await g(`[ctx.car.s, ctx.car.d]`);
-    const rs = await g(`(k => { const c = ctx.party._debug.trafficAt(Math.round(ctx.worldClock.now()), 0, ${LAP}).find(c => c.key === k); return c ? [c.s, c.d] : null; })(${JSON.stringify(roller[0])})`);
-    if (rs) {
-      await g(PLACE(rs[0] + 60, rs[1] > 3.5 ? 1.75 : 5.25)); await g(PARK); await A.frames(10);
-      const merged = await A.until(`(() => { const T = ctx.party._debug.traffic, r = [...T.cars.values()].find(c => c.data.party === ${JSON.stringify(roller[0])}); if (!r || !T.moverF.length) return false;
-        return [...T.cars.values()].some(c => c !== r && c.dir > 0 && Math.abs(c.data.lane - r.data.lane) < 1 && Math.abs(c.d - c.data.lane) > 1.2 && c.s < r.s + 12 && c.s > r.s - 80); })()`, "A: a car pulls out round the steamroller", 60000);
-      t.check("A1: the cars behind a steamroller merge round it (never through it)", merged);
-      await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
-    }
+  // she's parked beside a steamroller, in the other lane up ahead: a car coming up behind it pulls out round it. (Which one, and when: the world's
+  // plan is asked where a quicker car will next be right behind one, in its lane. It took the first steamroller and hoped: on a thin stretch
+  // nobody came in a minute)
+  const MEET = `(() => { const D = ctx.party._debug, t0 = Math.round(ctx.worldClock.now()); let best = null;
+    for (let w = 14; w <= 150 && !best; w += 2) { const L = D.trafficAt(t0 + w * 1000, 0, ${LAP}).filter(c => c.dir > 0), soon = new Map(D.trafficAt(t0 + (w + 4) * 1000, 0, ${LAP}).map(c => [c.key, c.s]));
+      for (const r of L) { if (r.kind !== "roadevents_roller" || r.s < 300 || r.s > ${LAP} - 600) continue; const c = L.find(c => c !== r && !/^roadevents_/.test(c.kind) && Math.abs(c.d - r.d) < 1 && r.s - c.s > 25 && r.s - c.s < 70 && soon.get(c.key) - c.s > (soon.get(r.key) - r.s) + 20); if (c) { best = { w, key: r.key, by: c.key, s: r.s, d: r.d }; break; } } }
+    return best; })()`;
+  const back0 = await g(`[ctx.car.s, ctx.car.d]`), meet = rvA.some(x => x[1] === "roadevents_roller") ? await g(MEET) : null;
+  t.check("A1: the plan has a car catching up with a steamroller soon", !rvA.some(x => x[1] === "roadevents_roller") || !!meet, JSON.stringify(meet));
+  if (meet) {
+    await g(PLACE(meet.s + 60, meet.d > 3.5 ? 1.75 : 5.25)); await g(PARK);
+    const merged = await A.until(`(() => { const T = ctx.party._debug.traffic, r = [...T.cars.values()].find(c => c.data.party === ${JSON.stringify(meet.key)}); if (!r || !T.moverF.length) return false;
+      return [...T.cars.values()].some(c => c !== r && c.dir > 0 && Math.abs(c.data.lane - r.data.lane) < 1 && Math.abs(c.d - c.data.lane) > 1.2 && c.s < r.s + 12 && c.s > r.s - 80); })()`, "A: a car pulls out round the steamroller", (meet.w + 40) * 1000);
+    t.check("A1: the cars behind a steamroller merge round it (never through it)", merged, JSON.stringify(meet));
+    await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
   }
   // ── A2: wrecks + breakdowns on the shoulder from the world plan — the same spots for both, and her screen parks them there ──
   // (asked of the world plan itself — wherever the test has her parked right now: a town's ramp isn't the shared highway)
