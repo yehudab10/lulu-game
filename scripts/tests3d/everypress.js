@@ -6,7 +6,7 @@ const AWAY = "casino,hotelLobby,hotelPlane,terminal,tkaCabin,benGurion,ilLobby,d
 const ONLY = (process.env.EVERYPRESS || AWAY).split(",").filter(k => k && k !== "all"), LIST = !!process.env.EVERYPRESS_LIST, [SH, OF] = (process.env.EVERYPRESS_SHARD || "1/1").split("/").map(Number);
 // Not a room to walk into like this (a train that has to come, a scene of its own), or somebody who only stands there with business she
 // doesn't have in a test: a sentence to serve, a house on offer, a shop that's hers, a bunk in a named town.
-const SKIP = /^(salon|subwayCar|subwayPlatform|subwayTrack|fedprison)$/, NEEDS = /^(realestateHouse\.realtor|worksRoom\.owner|playershop\.counter|ilHostel\.ilHostDesk|hotelLobby\.use_lounger\d)$/;
+const SKIP = /^(salon|subwayCar|subwayPlatform|subwayTrack|fedprison)$/, NEEDS = /^(realestateHouse\.realtor|worksRoom\.owner|playershop\.counter|ilHostel\.ilHostDesk|hotelLobby\.(use_lounger\d|poolLift))$/;
 const fs = require("fs"), path = require("path");
 const ALL = fs.readdirSync(path.join(__dirname, "..", "..", "3d", "js", "features")).filter(f => !/\.js$|^bugreport$/.test(f)).join(",") + ",all";
 module.exports = {

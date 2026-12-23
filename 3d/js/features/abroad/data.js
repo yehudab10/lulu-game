@@ -166,6 +166,7 @@ export const L = {
     loungeNo: "Business passengers only. You can look at the rugelach through the glass. Sadly.",
     // the cabin
     cabinIn: "Seat {seat}. The overhead bin is full of someone's bag of bagels. You sit. You buckle. You're going to Israel.",
+    cabinHome: "Seat {seat}. The overhead bin is full of everybody's halva. You sit. You buckle. You're going home.",
     takeoff: "Flight attendants, prepare for takeoff… The whole plane claps. Nobody knows why. Everyone claps.",
     sleepLabel: "😴 Sleep till we land",
     sleepCard: "✈️ zzz… somewhere over the Atlantic…",
