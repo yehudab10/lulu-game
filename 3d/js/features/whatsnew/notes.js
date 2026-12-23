@@ -18,7 +18,7 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
-    { id: "yacht-too-big", date: "2026-12-23", kind: "big", emoji: "🛥️", title: "A yacht that's too big", where: "midwood:coneyQ",
+    { id: "yacht-too-big", date: "2026-12-23", kind: "small", emoji: "🛥️", title: "A yacht that's too big", where: "midwood:coneyQ",
         text: "It's off Coney Island, in front of the ocean. Walk aboard, take the wheel, blow the horn. Or buy it. Everybody will be furious." },
     { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
         text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
