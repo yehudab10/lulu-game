@@ -233,17 +233,19 @@ comparison with a hole made on purpose sees 186,000. The check stays at 0; a red
 **Looked at and left:** walking through a doorway sideways the partition hides half of her for a second; upright a room's upper third is plain ceiling.
 
 ## Landing 5 (2026-12-23): a sea, people who see her, the last slow doors
-**The slow doors were real, not noise** (each run twice or three times, kit on beside `?roomkit=0`): the shul 1.4–1.8 s with the shared shaders, 1.0 without. `node scripts/roomkit.js
---check` said why: not ONE of its thirteen shaders was a shared one. The shul, the yeshiva and Schmaltz switched their sun's shadow off, the terminal had a fog that began behind its far wall:
-each a set of shaders of its own, and longer ones since landing 4. Now `flatSun(set)`, no fog, and Schmaltz's own list is asked for as she comes up to it (`stageLights`).
+**The slow doors were real, not noise.** `node scripts/roomkit.js --check` said why: not ONE of the shul's thirteen shaders was a shared one. The shul, the yeshiva and Schmaltz switched their sun's
+shadow off, the terminal had a fog that began behind its far wall: each a set of shaders of its own, and longer ones since landing 4. Now `flatSun(set)`, no fog; Schmaltz's and the beach's own lists
+are asked for as she comes near (`stageLights`; perfdoor waits for them, a player who runs straight in may not).
 
-| first visit, on screen after (ms, no graphics chip; one run after) | before | after |
+| first visit, on screen after (ms; no graphics chip; main and this branch in turn, nothing else running) | main | after |
 |---|--:|--:|
-| shul | 1361 · 1777 | 793 |
-| Schmaltz | 1986 · 2442 | 1186 |
-| the terminal | 2138 · 2023 | 754 |
-| the school | not run again here (landing 4: 2298) | 845 |
-| the beach | 1566 · 1439 (1355 without the kit: it was never one of the shared ones, it stands in daylight with a fog) | not measured since its rebuild |
+| shul | 1073 · 1113 | 737 · 722 |
+| Schmaltz | 1755 · 1770 | 1133 · 985 · 1059 |
+| the terminal | 1961 · 1912 | 748 · 811 |
+| the school (nothing changed for it) | 966 · 1010 | 961 · 889 |
+| the beach | 1251 · 1335 | 994 (one run; 1850 · 1602 before its shaders were asked for ahead) |
+
+(Lower all round than landing 4's table: that one ran three browsers at once. The bar and the hospital: 14–15 shaders, none of their own; not timed again.)
 
 **The people right next to her:** nobody saw her, and she walked through them. `homes/aside.js`: they go round, step back, look up. Lines only when she runs into them, once a person in 25 s.
 On Avenue J at half past five the closest anybody walking came to her was 0.68 m in 238 frames (she walking), 0.82 standing still.
@@ -252,6 +254,7 @@ A sea with waves in one shader (the game's thread moved 1,891 corners a frame be
 **Lakewood (and Midwood):** the bank, the hospital, the precinct, the shul and City Hall stood behind lawn: a walk to each; the shops' paving goes right up to the glass and across the gaps; no
 lamppost in front of a front door (`town/build.js › PAVE_PUBLIC`, `T.entries`).
 
+**`broadwaytalk`** (her own show) was red once with three lanes running, then green here and on main alone: cause not found.
 **Not done:** MEDIUM's weight with people right next to her (a whole woman is still 5.8k); Lakewood was only looked at (16 places, noon, five and night, on foot), not played for a while and
 not driven; its shul's door is one flat dark panel (`town_yeshiva`'s Door box: one instanced box, `town/doors.js` swings it); the beach was not seen at real night (the sky was still at sunset).
 **Never measured: a real phone**, the sea's shader above all.
