@@ -16,6 +16,7 @@ import { current } from "../interiors/engine.js";
 import { TILL, WAYS, HOT, LINES, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, tillHere, log } from "./index.js";
+import { alertOf, caseDone, oddsLine, lookNow } from "./careful.js";
 
 const ROOMS = Object.fromEntries(Object.entries(TILL).map(([place, T]) => [T.room, place]));
 const keyOf = place => `${place}@${townId() || "lakewood"}`;
@@ -46,7 +47,9 @@ function dress(rt, place) {
     // he knows her (seen here before): one line when she comes in
     familyLeaves(rt);
     const rec = S.places[keyOf(place)];
-    if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(lineOf(place, "keeperBack", LINES.keeperBack)), k.p.obj, 3); });
+    // (…unless she's changed since: then she only reminds him of somebody — careful.js)
+    const other = rec && rec.look != null && rec.look !== lookNow();
+    if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(other ? LINES.keeperMaybe : lineOf(place, "keeperBack", LINES.keeperBack)), k.p.obj, 3); });
     return T;
 }
 /** The box-built register at { x, y, z, ry } in a room (its drawer opens toward −z local: the keeper's side). → { g, drawer, open, want } */
@@ -129,15 +132,18 @@ async function tillMenu(rt, place) {
 
 /** 👀 What's in the drawer, how alert he is — her own thought, nothing else. */
 async function caseIt(rt, place, who) {
-    const key = keyOf(place), n = tillHere(place, key), alert = R.alertNow(S.places[key]);
+    const key = keyOf(place), n = tillHere(place, key), alert = alertOf(key);
     frame(rt, 6);
-    const lines = n >= 45 ? LINES.case.full : n >= 22 ? LINES.case.mid : LINES.case.thin;
+    caseDone(key);
+    const lines = n >= 180 ? LINES.case.full : n >= 90 ? LINES.case.mid : LINES.case.thin;
     log("case", { place: key, till: n, alert: Math.round(alert * 100) / 100 });
     rt.bubble(fill(pick(lines), { till: Math.round(n / 5) * 5, who }), rt.lulu.obj, 3.2);
     if (rt.lulu.act) rt.lulu.act("reach", 0.2);
     await rt.wait(3.3);
     if (rt.disposed) return;
     rt.bubble(fill(pick(alert > 0.15 ? lineOf(place, "alert", LINES.case.alert) : lineOf(place, "calm", LINES.case.calm)), { who }), rt.lulu.obj, 3);
+    await rt.wait(3.1);
+    if (!rt.disposed) rt.bubble(oddsLine(riskNow(WAYS.sneak.risk, key, witnessesIn(rt, place))), rt.lulu.obj, 3);      // (how it looks to her: the odds, said)
 }
 
 async function job(rt, place, way, k, who) {
@@ -235,7 +241,7 @@ async function job(rt, place, way, k, who) {
         rt.bubble(pick(LINES.stickup.always), rt.lulu.obj, 2.4);
         await rt.wait(2.2);
         await after(rt, got, take, till);
-        copOutside([W.charge]);       // (he's on the phone before the door shuts)
+        copOutside([W.charge], { late: true });       // (he's on the phone before the door shuts — she has a head start)
         return;
     }
     // he laughs — and swings the ladle: BONK (cartoon: stars, a stagger; nobody hurt beyond the game's knock-down)

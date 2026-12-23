@@ -59,11 +59,11 @@ module.exports = {
     t.check(`💰 THE LONG RUN: ${sim.terms} sentences, every road out taken — the prison paid her ${sim.coinsIn}, she paid ${Math.round(sim.perTerm)} a sentence on average (golden rule 5)`, sim.coinsIn === 0 && sim.coinsOut > 0);
     // 🤫 slice 4: the schemes, against the road she'd take without them (golden rule 5)
     const ss = R.simSchemes();
-    const salEach = Array.from({ length: 10 }, (_, u) => DA.SCHEMES.sal.rate * (1 - R.salRisk(u)));
-    t.check(`🧮 Sal's books: back per hot coin ${ss.sal.perCoin.toFixed(3)} over a career vs Velvel's ${ss.sal.velvel} — every wash's EV ≤ 60 (${salEach.map(v => v.toFixed(2)).join(", ")}), caught ${Math.round(ss.sal.caughtShare * 100)} %`,
-      salEach.every(v => v <= 0.6 + 1e-9) && ss.sal.perCoin < ss.sal.velvel && R.salRisk(99) < 1);
-    t.check(`📈 Marty's tip: the news is ± the same size, 50/50 (EV 0) — a buy on it returns ${(ss.marty.mean * 100).toFixed(2)} % vs ${(ss.marty.honest * 100).toFixed(2)} % without the tip (the same fees), BEFORE the Commission's insider risk`,
-      Math.abs(R.martyMove(0.1) + R.martyMove(0.9)) < 1e-12 && Math.abs(ss.marty.mean - ss.marty.honest) < 0.002 && Math.abs(ss.marty.upShare - 0.5) < 0.01);
+    const sG = [7, 4, 0].map(gapDays => R.simSchemes({ gapDays, washes: 12 }).sal.perCoin);
+    t.check(`🧮 Sal's books, back per hot coin: a wash a week ${sG[0].toFixed(3)} beats Velvel's ${ss.sal.velvel} · every four days ${sG[1].toFixed(3)} · one after another ${sG[2].toFixed(3)} loses to him (the books get thick, and thin again when she leaves them alone)`,
+      sG[0] > 0.65 && sG[1] < 0.6 && sG[2] < 0.5 && R.salRisk(99) < 1 && R.salUses(2, 1, 1 + 12 * 86400000) < 0.01);
+    t.check(`📈 Marty's tip: he says up and he's right ${Math.round(ss.marty.upShare * 100)} % of the time — a buy on it returns ${(ss.marty.mean * 100).toFixed(2)} % vs ${(ss.marty.honest * 100).toFixed(2)} % without it; it can go against her, and the Commission reads her tape`,
+      R.martyMove(0.1) > 0 && R.martyMove(0.99) < 0 && ss.marty.mean > 0.02 && ss.marty.mean < 0.08 && Math.abs(ss.marty.upShare - DA.SCHEMES.marty.right) < 0.01);
     // 📦 Hershy's manifest (trade's customs desk): one load a plan — a few coins either way, a stop is always federal
     const mEV = [[300, 23], [1000, 23], [3000, 69], [5000, 92], [20000, 400]].map(([p, k]) => Math.round(R.manifestEv(p, k)));
     t.check(`📦 Hershy's manifest against declaring, by load (300 … 20,000 paid): ${mEV.join(", ")} — never more than a small tip, once a plan`, mEV.every(v => v < 250) && mEV[0] < 0 && mEV[4] < 0);

@@ -307,6 +307,11 @@ export const ABBA_TIER = { name: "Abba", feeMul: 0, free: true, mitig: 0.80, blu
 export const ABBA_RETAIN_LINES = ["👨‍⚖️ ABBA took the case — for FREE! ❤️", "👨‍⚖️ \"For you, bubbeleh? No charge.\"",
     "👨‍⚖️ Abba cracks his knuckles. \"Watch THIS.\"", "👨‍⚖️ \"Don't tell Ima how fast you were going.\""];
 
+/** ⚖️ What comes back of the coins the court holds from a big crooked job (held.js — ci/paywell): the share by verdict + the line. */
+export const COURT_BACK = { dismissed: 1, fine: 0.5,
+    all: "⚖️ Case dismissed. The court gives {n} 💰 back. It looked like it hurt.",
+    half: "⚖️ Your lawyer got {n} 💰 of it back. Don't ask which some." };
+
 // The BOUNTY: severity-weighted and capped; bail / fine / plea all derive from it.
 export const CHARGE_WEIGHT = {
     "SPEEDING": 1, "DISTURBING THE PEACE": 1, "BEING SUSPICIOUS": 1, "JAYWALKING": 1,

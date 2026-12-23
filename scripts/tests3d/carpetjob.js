@@ -25,10 +25,10 @@ module.exports = {
     // ── the long run ──
     const CR = await import(url.pathToFileURL(path.join(FP, "carpetrules.js")).href), { CARPET } = await import(url.pathToFileURL(path.join(FP, "carpetdata.js")).href);
     const { BAR } = await import(url.pathToFileURL(path.join(FP, "..", "robbery", "data.js")).href);
-    const best = CR.simCarpet({ careers: 8000 }), byPiece = [0, 1, 2, 3, 4].map(pieces => Math.round(CR.simCarpet({ careers: 8000, pieces }).firstJob)), slip = CR.simCarpet({ careers: 8000, slips: 1 }), farm = CR.simCarpet({ careers: 3000, jobs: 6 });
-    t.check(`💰 the whole plan, played well, once: EV ${Math.round(best.firstJob)} (0 < it < an honest hour, ${BAR.hour}); its best clean take ${best.maxClean} = 2–4 honest hours`, best.firstJob > 0 && best.firstJob < BAR.hour && best.maxClean >= 2 * BAR.hour && best.maxClean <= 4 * BAR.hour);
+    const best = CR.simCarpet({ careers: 8000 }), byPiece = [0, 1, 2, 3, 4].map(pieces => Math.round(CR.simCarpet({ careers: 8000, pieces }).firstJob)), slip = CR.simCarpet({ careers: 8000, slips: 1 }), farm = CR.simCarpet({ careers: 3000, jobs: 6, who: "reckless" }), long = CR.simCarpet({ careers: 3000, jobs: 6 }), loose = CR.simCarpet({ careers: 3000, jobs: 6, who: "careless" });
+    t.check(`💰 the whole plan, played well: once ${Math.round(best.firstJob)}, and ${Math.round(long.per)} a job over six with a month and a half between — more than the honest hour it costs (${BAR.hour}); its best clean take ${best.maxClean} = 2–4 honest hours`, best.firstJob > 1.1 * BAR.hour && long.per > 1.05 * BAR.hour && best.maxClean >= 2 * BAR.hour && best.maxClean <= 4 * BAR.hour);
     t.check(`🧩 every piece is worth its cut (${byPiece.join(" → ")}); one wrong answer costs (${Math.round(slip.firstJob)})`, byPiece.every((v, i) => !i || v > byPiece[i - 1]) && slip.firstJob < best.firstJob);
-    t.check(`🔁 never a faucet: job by job ${farm.perJob.map(Math.round).join(", ")}`, farm.perJob.slice(1).every(v => v < 0) && farm.mean < 0);
+    t.check(`🔁 never a faucet: at every count night, careless ${Math.round(loose.per)} a job; reckless, job by job ${farm.perJob.map(Math.round).join(", ")}`, loose.per < BAR.hour && farm.perJob.slice(1).every(v => v < 0) && farm.mean < 0);
     t.check("🤫 more whispers a day are likelier overheard; no napkin, no cell search", CR.whisperP(3) > CR.whisperP(0) && CR.whisperP(99) < 1 && CR.searchP({ napkin: false }, 9) === 0 && CR.searchP({ napkin: true }, 2) > CR.searchP({ napkin: true }, 0));
 
     // ── inside ──
@@ -143,7 +143,7 @@ module.exports = {
     await talk(`!!window.__job && ${idle}`, [], "the job ends");
     const got = (await g(`ctx.rob.hot`)) - hot0, cut = CARPET.cut.sal + CARPET.cut.yossel[2] + CARPET.cut.hershy + CARPET.cut.marty;
     t.check(`🧶 out the side door: +${got} hot of ${n} (the crew's ${Math.round(cut * 100)} % is out), not a clean coin`, await g(`window.__job`) === "ok" && Math.abs(got - n * (1 - cut)) <= 2 && (await coins()) === w0);
-    t.check("🧾 no wrong answers; the plan is spent, the casino has met a carpet inspector", await g(`${FD}.LOG.filter(e => e.ev === "cageAsk").every(e => e.ok) && !${CP}.plan() && ${CP}.CR.fameNow(${FD}.S.fame) > 0.19`));
+    t.check("🧾 no wrong answers; the plan is spent, the casino has met a carpet inspector", await g(`${FD}.LOG.filter(e => e.ev === "cageAsk").every(e => e.ok) && !${CP}.plan() && ${CP}.CR.fameNow(${FD}.S.fame) > ${CARPET.famous - 0.01}`));
     t.check("…and the row is gone from the cage and the 📱", await g(`${CP}.ENTRY.label()`) === null);
     // ── wrong: the badge is eaten, then (another plan) found ──
     const again = async (eat, badgeRe) => {

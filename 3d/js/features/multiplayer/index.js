@@ -189,7 +189,7 @@ function myPose() {
         const k = car && car.skinKey;
         me.sk = k || null;
         try { me.ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; } catch (e) { me.ev = null; }
-        try { me.cc = k && ctx.carcare && ctx.carcare.look ? ctx.carcare.look(k) : null; } catch (e) { me.cc = null; }
+        try { me.cc = k && ctx.carcare && ctx.carcare.shown ? ctx.carcare.shown(k) : null; } catch (e) { me.cc = null; }
     }
     return me;
 }

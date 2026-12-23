@@ -10,8 +10,8 @@
 import { ctx, on, setState } from "../../core/ctx.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { dressBank } from "./bank-set.js";
-import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK } from "./data.js";
-import { setPlan, blocked, J } from "./job.js";
+import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK, CHASE } from "./data.js";
+import { setPlan, blocked, bankHeat, J } from "./job.js";
 import { prop, inTown, stat, inParty, partyFree } from "./common.js";
 import { vaultLabel, vaultAct, roleLabel, roleAct } from "./crew.js";
 
@@ -104,6 +104,8 @@ async function caseVault(rt) {
     if (rt.disposed) return;
     const why = blocked();
     if (why) { await rt.say("Lulu", why, { emoji: "⏳" }); return; }
+    await rt.say("Lulu", pick(bankHeat() >= CHASE.hotAt ? JOB.hot : JOB.calm), { emoji: "🕵️‍♀️", color: "#E91E63" });
+    if (rt.disposed) return;
     const opts = PLANS.map(p => `${p.emoji} ${p.name} <small>(${p.blurb})</small>`).concat([JOB.nah]);
     const i = await rt.choose("The plan", JOB.planAsk, opts, { emoji: "💰", color: "#2E7D32" });
     if (rt.disposed || i < 0) return;
@@ -146,7 +148,7 @@ on("boot", () => {
 // only the town's own buildings play inside a town — the bank and a house (features/homes' "home": its families
 // live on these streets) — and, since ci/doors, ANY room she walks into from the street (below); a room that opens while
 // she is not on foot here and is not on this list still sends her back to the highway (the old way)
-const TOWN_INTERIORS = new Set(["yachtSaloon", "galaHall", "galaCarParty", "coneyQ", "manhattanQ", "subwayCar", "subwayHall", "subwayPlatform", "subwayTrack", "subwayOld", "bank", "home", "police", "hospital", "courthouse", "shopsPizza", "shopsBakery", "shul", "yeshiva", "realty", "realestateHouse", "cityhall", "luluHome", "clothesShop", "storefront", "playershop", "lanes", "arcade", "ilLobby", "ilRoom", "ilHostel", "ilCouch", "semMain", "semDorm", "marketStore", "phonestore", "petstore", "dmv", "purposeSimcha", "kollege", "corpOffice"]);   // (+ features/clothes' clothing shops; features/places' precinct, hospital, courthouse lobby; features/shops' walk-in shops; features/shul; features/realestate's office + houses; features/cityhall; Lulu's own house on her Midwood street — features/decor, roadmap 14; features/storefronts' one-joke shops; features/ilhotel's hotel, hostel + couch abroad; features/sem's main building + dorm; features/dmv's office on Avenue K)
+const TOWN_INTERIORS = new Set(["richOffice", "richIsland", "richStudio", "yachtSaloon", "galaHall", "galaCarParty", "coneyQ", "manhattanQ", "subwayCar", "subwayHall", "subwayPlatform", "subwayTrack", "subwayOld", "bank", "home", "police", "hospital", "courthouse", "shopsPizza", "shopsBakery", "shul", "yeshiva", "realty", "realestateHouse", "cityhall", "luluHome", "clothesShop", "storefront", "playershop", "lanes", "arcade", "ilLobby", "ilRoom", "ilHostel", "ilCouch", "semMain", "semDorm", "marketStore", "phonestore", "petstore", "dmv", "purposeSimcha", "kollege", "corpOffice"]);   // (+ features/clothes' clothing shops; features/places' precinct, hospital, courthouse lobby; features/shops' walk-in shops; features/shul; features/realestate's office + houses; features/cityhall; Lulu's own house on her Midwood street — features/decor, roadmap 14; features/storefronts' one-joke shops; features/ilhotel's hotel, hostel + couch abroad; features/sem's main building + dorm; features/dmv's office on Avenue K)
 // ci/doors (the owner, 2026-12-21: "Exiting the wall street building teleported to the highway"): a room she WALKED into
 // from this town's street (or reached from another room) is IN the town — whatever its id. The list above only still
 // matters for a room that opens while she isn't on foot here (driving, a cutscene); a new walk-in room needs no entry

@@ -41,9 +41,9 @@ twice as high (the red steps too) · `coney/shore.js` no wave while she's aboard
 ## Left / ideas
 - The gallery (96): tried against `ci/gallery` in a local merge (test `yachtart`: its parcel, the wall by the arch, the sale → storage; our three pictures come down while she has art to hang). Nothing left to do when both are on main.
 - Strangers don't see her ship, only the one for sale (a field on the public update would do it).
-- The helicopter (102): there's an H on the two longer ships at u 46, y 8 (a lawn chair stands on it). `features/chopper` may land there.
+- The helicopter (102): the H is ready on all three ships. `yacht/pad.js` = `ctx.yacht.pad` { open(), at(), off(), arrive() }, handed to `ctx.chopper.addPad` at boot if it exists (contract at the top of the file, test `yachtpad`). The trip there, the seam to Coney's far origin and the ✋ on the roof are 102's.
 - Not measured on a real phone. The ship adds ≤ 22 draws / ~30k triangles to the boardwalk's view (the longest one, everything in it).
-- `coneyleaks` › "materials stay flat" is red with `?yacht=0` too (`interiors/roomkit.js › twin`): not from here.
+- `coneyleaks` is green since main's 896e79dda (the test waits until the rooms' shaders are made).
 
 ## Good to know
 `node scripts/smoke3d.js` with SMOKE3D_ONLY=yachtlook --shots, YL_OWN=1–3, YL_UPRIGHT=1 = every picture in 20 s.

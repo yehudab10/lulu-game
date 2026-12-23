@@ -130,27 +130,28 @@ export const MAIL = {
 /** 🤫 SCHEMES (slice 4): plotted inside with a contact, paid off OUTSIDE through what exists — each a visible gamble, never a
  *  faucet (golden rule 5; rules.js › simSchemes proves EV ≤ the honest / usual road). Planning itself can go wrong: a CO
  *  overhears → more time + a write-up (the world says no). No plan on Shabbos / Yom Tov.
- *   📈 marty: "early" — at release a letter names a ticker; a while later ITS news comes (ctx.stocks.move, her world's tape):
- *      up or down, 50/50, the same size (so the tip itself is worth 0), and the buy carries stocks' `know` mark, so finance's
+ *   📈 marty: "early" — at release a letter names a ticker and says UP; a while later ITS news comes (ctx.stocks.move, her world's
+ *      tape): he's right 3 times in 4 (`right`), wrong it falls as far; the buy carries stocks' `know` mark, so finance's
  *      Fairness Commission reads her tape (INSIDER TRADING — a federal charge). The honest road (no tip) is the same tape
  *      without the Commission.
  *   🧮 sal: "my cousin's books" — a row at Velvel's shack: her hot money washed at `rate` (Velvel: 60) but each wash an
  *      audit risk that GROWS (risk + riskGrow × washes, ≤ riskMax): caught → that hot money frozen (gone) + a MONEY
- *      LAUNDERING warrant (federal: her next arrest is Shlufy Pines). At the first wash rate × (1 − risk) = Velvel's 60. */
+ *      LAUNDERING warrant (federal: her next arrest is Shlufy Pines). The books get thin again (`rest` real days a wash): a wash
+ *      a week beats Velvel, one after another loses to him. */
 export const SCHEMES = {
     overheard: { p: 0.15, days: 10 },
-    marty: { icon: "📈", name: "Marty's early tip", move: 0.06, after: 15 * 60000, fees: 0.018 },
-    sal: { icon: "🧮", name: "Sal's cousin's books", rate: 0.8, risk: 0.25, riskGrow: 0.1, riskMax: 0.85, charge: "MONEY LAUNDERING (SAL'S BOOKS)" },
+    marty: { icon: "📈", name: "Marty's early tip", move: 0.12, right: 0.75, after: 15 * 60000, fees: 0.018 },
+    sal: { icon: "🧮", name: "Sal's cousin's books", rate: 0.8, risk: 0.1, riskGrow: 0.14, riskMax: 0.85, rest: 6, charge: "MONEY LAUNDERING (SAL'S BOOKS)" },
     //   📦 hershy: one manifest for one load of trade's at JFK (trade/data.js › GREEN.ways.manifest: rarely stopped — and then
     //      it's always SMUGGLING (FEDERAL) and a double fine). rules.js › manifestEv: a few coins either way, once a plan.
     hershy: { icon: "📦", name: "Hershy's manifest" },
 };
 export const SCHEME_LINES = {
-    marty: { pitch: "Here's the thing. I still hear things. When you're out, I'll write you a name. Something's coming for it. Up, down — I hear 'coming', not 'which way'. You buy, you don't buy, I never said anything.",
+    marty: { pitch: "Here's the thing. I still hear things. When you're out, I'll write you a name. Something good's coming for it. I'm usually right. Usually. You buy, you don't buy, I never said anything.",
         deal: "*taps his nose* Early, Bruck. Always early.",
-        letter: (name, t) => `Kid. ${name} (${t}). Something's coming. Soon. I'm not saying which way because I don't know which way. Don't write back. — M.F.`,
+        letter: (name, t) => `Kid. ${name} (${t}). Something good. Soon. Three times out of four I'm right about these. The fourth time I'm in here. Don't write back. — M.F.`,
         news: { up: "had good news. Marty was early. And right.", down: "had bad news. Marty was early. And wrong." } },
-    sal: { pitch: "Velvel gives you sixty on the coin? An insult. My cousin keeps books — real ones, mostly. Eighty. But every time you use him, the books get a little thicker, and thick books get audited. Your call.",
+    sal: { pitch: "Velvel gives you sixty on the coin? An insult. My cousin keeps books — real ones, mostly. Eighty. But every time you use him, the books get a little thicker, and thick books get audited. Leave them alone a week, they get thin again. Your call.",
         deal: "*writes a number on his palm, then licks it off* You never saw that.",
         row: (n, back, risk) => `🧮 Sal's cousin's books (${n} → ${back}, audit risk ${Math.round(risk * 100)} %)`,
         ok: ["Sal's cousin called. The books are open. *counts* Eighty on the hundred. Don't tell anybody I'm this nice.", "Sal's books. Clean as a whistle. A whistle somebody else blew."],

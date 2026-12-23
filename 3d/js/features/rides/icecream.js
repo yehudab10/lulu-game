@@ -15,11 +15,11 @@ import { add, HORN_KINDS, S } from "./registry.js";
 import { live, partyOn, inTown, need, models, pick, rand, pt, carLocal, bubble, luluSays, toast, stat,
     borrowPerson, returnPerson, hornGlyph } from "./common.js";
 import * as T from "./lines.js";
+import { CONE as PAY } from "./pay.js";
 
 const KIDS = [];                     // { p, phase: "run" | "buy" | "leave", t, s, said }
 const CONES = [];                    // pooled cone props
 const _v = new THREE.Vector3();
-const PAY = 3;
 
 HORN_KINDS.jingle = R => {
     const car = ctx.car, d = R.data;

@@ -12,6 +12,7 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { ATM, SWITCH, LINES } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, hourNow, log } from "./index.js";
+import { alertOf, caseDone, oddsLine } from "./careful.js";
 import { kidNear, pocketDebug } from "./pocket.js";
 import { linger, herSay, wait, choose, beat, faceTo } from "./kit.js";
 
@@ -65,11 +66,14 @@ export async function hatch(a) {
     const i = await choose("🏧 The ATM", ATM.opts.map((o, k) => (k === 1 ? `${o} (${S.keys | 0})` : o)));
     if (i < 0 || i === 3) return "";
     if (i === 0) {
-        const n = atmHere(town), f = R.fillOf(town, R.dayNum(clockMs())), alert = R.alertNow(S.places[key]);
+        const n = atmHere(town), f = R.fillOf(town, R.dayNum(clockMs())), alert = alertOf(key);
+        caseDone(key);
         herSay(pick(n <= 0 ? ATM.empty : n >= f * 0.7 ? ATM.full : ATM.mid), 2.8);
         log("atmCase", { n, alert: Math.round(alert * 100) / 100 });
         await wait(3);
         herSay(pick(alert > 0.15 ? ATM.watched : ATM.calm), 2.8);
+        await wait(3);
+        herSay(oddsLine(riskNow(ATM.key, key, 0)), 2.8);
         return "case";
     }
     if (kidNear(a.box.x, a.box.z) || pocketDebug.nearHoly(a.box.x, a.box.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: "atm" }); return "kid"; }

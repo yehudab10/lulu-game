@@ -34,7 +34,9 @@ import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "../sh
 import { openAt, nextOpen } from "../storefronts/hours.js";
 import { NAMED } from "../storefronts/data.js";
 import { ID, PRICE, TUNE, TIRES, MUFFLERS, SHOPS, L } from "./data.js";
-import { paintLook, dentLook, grime, bodyPoint, lookDebug } from "./look.js";
+import { paintLook, bodyMats, dentLook, grime, bodyPoint, lookDebug } from "./look.js";
+import { weigh, gild, tiles as goldTiles } from "../chopper/gold.js";          // ✨ (ci/chopper: gold plate)
+import { GOLD } from "../chopper/data.js";
 import { startDiy, D as DIY, diyTap } from "./dents.js";
 import { gossipNow, facts, hourKey } from "./gossip.js";
 import { art, meter } from "./art.js";
@@ -52,7 +54,7 @@ const footF = () => (ctx.foot && ctx.foot.debug ? ctx.foot.debug.F : null);
 const titleCase = s => String(s).split(" ").map((w, i) => (i && /^(OF|THE|&|AND)$/.test(w) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(" ");
 
 // ── a car's condition (saved with ctx.cars) ──
-const DEF = { dirt: 0, dents: 0, tire: "all", tireAt: 0, muf: "stock", shine: 0 };
+const DEF = { dirt: 0, dents: 0, tire: "all", tireAt: 0, muf: "stock", shine: 0, gold: 0, rub: 0 };
 /** Car k's condition: { dirt 0..1, dents 0..3, tire, tireAt (ms), muf, shine (ms it sparkles until) } — the live record. */
 export function cond(k) {
     const c = (ctx.cars && ctx.cars.care && ctx.cars.care(k)) || (S.local[k] || (S.local[k] = {}));
@@ -126,7 +128,7 @@ on("damage", () => {
 function mods(k) {
     const c = cond(k), t = TIRES[c.tire], f = 1 - wear(c), wet = clamp((ctx.atmos && ctx.atmos.wet) || 0);
     const g = t.dry + (t.wet - t.dry) * wet;
-    return { grip: 1 + (g - 1) * f, top: 1 + (t.top - 1) * f };
+    return weigh({ grip: 1 + (g - 1) * f, top: 1 + (t.top - 1) * f }, c);
 }
 function lawMuls() {
     const k = mine();
@@ -135,6 +137,7 @@ function lawMuls() {
     const c = cond(k);
     if (c.dirt >= TUNE.dirty && !shining(c)) S.look *= TUNE.copLookDirty;
     if (c.muf === "quiet" && ctx.atmos && ctx.atmos.night > 0.5) S.look *= TUNE.copLookQuiet;
+    if (c.gold) S.look *= GOLD.look;
     if (c.muf === "loud") S.hear *= TUNE.copHearLoud;
 }
 hook("copLook", () => S.look);
@@ -160,9 +163,10 @@ function dressAll() {
 }
 function dress(obj, k) {
     const c = cond(k), sh = shining(c) ? 1 : 0;
-    const sig = `${k}|${Math.round(c.dirt * 20)}|${sh}|${c.dents}`;
+    const sig = `${k}|${Math.round(c.dirt * 20)}|${sh}|${c.dents}|${c.gold ? 1 + c.rub : 0}`;
     if (obj.userData.careSig === sig) return;
     obj.userData.careSig = sig;
+    if (c.gold) gild(bodyMats(obj), c.rub);
     paintLook(obj, sh ? 0 : c.dirt, sh);
     dentLook(obj, c.dents * 2);
 }
@@ -394,8 +398,9 @@ function bodyCard(f, t) {
                     });
                     return { ok: true };
                 } },
+            ...goldTiles(c, art, cardSay, redress),
         ],
-        focus: c.dents > 1 ? "all" : "one",
+        focus: c.dents > 1 ? "all" : c.dents ? "one" : "gold",
     };
 }
 // 🛞 the tires
@@ -521,10 +526,10 @@ ctx.carcare = {
     /** A little of the dirt off her own car k (features/houseitems: a water balloon on the windshield — never a real wash) → true if it was dirty. */
     rinse(k, n = 0.2) { if (!on_() || !SKINS[k] || !owned(k)) return false; const c = cond(k); if (!(c.dirt > 0.05)) return false; c.dirt = clamp(c.dirt - n); saveSoon(); return true; },
     /** What other players see of car k (multiplayer's d.cc): [dirt 0..10, dents 0..3] — a fresh wash shows clean; null
-     *  when it isn't one of hers. */
-    look(k) { if (!on_() || !SKINS[k] || !owned(k)) return null; const c = cond(k); return [shining(c) ? 0 : Math.round(Math.min(1, c.dirt) * 10), Math.max(0, Math.min(3, c.dents | 0))]; },
+     *  when it isn't one of hers. (Was `look`, the same name as the cops' number below, which won: nobody ever saw a friend's dirt; found 2026-12-23) */
+    shown(k) { if (!on_() || !SKINS[k] || !owned(k)) return null; const c = cond(k); return [shining(c) ? 0 : Math.round(Math.min(1, c.dirt) * 10), Math.max(0, Math.min(3, c.dents | 0))].concat(c.gold ? [1 + c.rub] : []); },
     /** Dress another player's car copy (a clone of the lulu model): her dirt (0..10) on the paint, her dents (0..3). */
-    dressOther(obj, dirt10, dents) { if (!obj) return; if (dirt10) paintLook(obj, Math.min(10, dirt10) / 10, 0); if (dents) dentLook(obj, Math.min(3, dents) * 2); },
+    dressOther(obj, dirt10, dents, gold = 0) { if (!obj) return; if (gold) { gild(bodyMats(obj), gold - 1); paintLook(obj, Math.min(10, dirt10) / 10, 0); } if (dirt10) paintLook(obj, Math.min(10, dirt10) / 10, 0); if (dents) dentLook(obj, Math.min(3, dents) * 2); },
     get look() { return S.look; }, get hear() { return S.hear; },
     debug: { S, SAVE, D: DIY, diyTap, addDirt, lawMuls, facts, gossipNow, carAt, frontsHere, act, dressAll, mods, lookDebug, staffTick, claimTown },
 };

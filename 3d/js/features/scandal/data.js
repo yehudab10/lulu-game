@@ -114,18 +114,19 @@ export const VERDICT = {
  *  against an honest shift — 90–280 for ~10 minutes). `p` = the chance it goes wrong; `grow` = more each time she's
  *  done that this world-month (people notice a pattern) — no cap, the risk grows. */
 export const PAY = {
-    // sized against the measured DECENT honest hour (scripts/money-benchmark.mjs: 951) — coordinator 2026-12-21
-    honestHour: 951,
+    // sized against the measured DECENT honest hour (scripts/money-benchmark.mjs: 894); ci/paywell 2026-12-23 (the owner: "too strict"):
+    // the paper pays the half hour it cost her; a score kept rare (once a month, dirt with a paper on it) beats it; a habit loses
+    honestHour: 900,
     // a piece of dirt costs her about half an hour (a shift at the desk, a file, a visit, the walk) — the honest alternative
     findHours: 0.5,
     // bigger people pay more: the mayors + the CEOs × 1, everyone else × `small`
-    big: ["marxdani", "kugelman", "gelt", "plotkin", "shtark", "feldstein"], small: 0.6,
-    // 📰 Yenta: pocket money, paid only if it checks out (solid always does — never a loss); shaky 45 %; a wrong rumour = libel
-    tip: { fee: [0, 100, 170, 250], shakyTrue: 0.45, libel: 300 },
+    big: ["marxdani", "kugelman", "gelt", "plotkin", "shtark", "feldstein"], small: 0.7,
+    // 📰 Yenta: a story's fee, paid only if it checks out (solid always does — never a loss); shaky 45 %; a wrong rumour = libel
+    tip: { fee: [0, 700, 1080, 1500], shakyTrue: 0.45, libel: 1100 },
     // 💸 the rival: a real sum with its 1-in-4; a bust scales with the take (`bust` × the fee) + maybe a charge
-    rival: { fee: [0, 400, 600, 800], p: 0.25, grow: 0.15, bust: 1.5, charge: "SELLING CONFIDENTIAL RECORDS (CARTOON)" },
-    // 🤫 hush money: a SCORE, once a story (the dirt is used up) — about 1 in 3 the first time, worse after; EXTORTION + her name
-    hush: { fee: [0, 1000, 1700, 2500], p: 0.36, grow: 0.2, bust: 1.4, charge: "EXTORTION (A KUGEL-RELATED MATTER)" },
+    rival: { fee: [0, 1000, 1600, 2300], p: 0.2, grow: 0.16, bust: 0.9, charge: "SELLING CONFIDENTIAL RECORDS (CARTOON)" },
+    // 🤫 hush money: a SCORE, once a story (the dirt is used up) — about 1 in 4 the first time, worse after; EXTORTION + her name
+    hush: { fee: [0, 1600, 2600, 3500], p: 0.25, grow: 0.22, bust: 0.9, charge: "EXTORTION (A KUGEL-RELATED MATTER)" },
     cap: 0.92,
 };
 /** The size weight of an official (bigger people pay more). */

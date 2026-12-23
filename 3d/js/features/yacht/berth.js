@@ -144,7 +144,7 @@ export function scene(shots, sec, tick = null) {
     return new Promise(res => {
         const F = FOOT(); let t = 0, i = -1, done = false; const end = () => { if (done) return; done = true; if (ctx.cam && ctx.cam.blend) ctx.cam.blend(0.7); res(); }, me = F && F.lulu;
         const good = F && ctx.foot.script({ noPickups: true, tap: () => true,
-            update(dt, P) { t += dt; if (F) F.pos.y = 0; if (me) { me.obj.position.y = F.y || 0; me.update(dt, {}); } if (tick) { try { tick(t, dt); } catch (e) { fail("scene", e); } } if (t >= sec || (t > 1 && P && (P.back || P.confirm))) { if (tick) try { tick(sec + 1, 0); } catch (e) { /* */ } end(); return false; } return true; },
+            update(dt, P) { t += dt; if (F) F.pos.y = 0; if (me) { me.obj.position.y = F.y || 0; me.update(dt, {}); } if (tick) { try { tick(t, dt); } catch (e) { fail("scene", e); } } if (t >= sec || (t > 1 && P && (P.back || P.confirm || P.interact))) { if (tick) try { tick(sec + 1, 0); } catch (e) { /* */ } end(); return false; } return true; },
             camera(dt) { let k = 0; while (k + 1 < shots.length && shots[k + 1].t <= t) k++; const q = shots[k], tall = ctx.camera.aspect < 1; if (k !== i) { i = k; if (q.cut) ctx.cam.snap(); else if (!k && ctx.cam.blend) ctx.cam.blend(0.6); } const a = typeof q.from === "function" ? q.from(t - q.t) : q.from, b = typeof q.look === "function" ? q.look(t - q.t) : q.look; _f.set(ORIGIN.x + a[0], a[1], ORIGIN.z + a[2]); _l.set(ORIGIN.x + b[0], b[1], ORIGIN.z + b[2]); ctx.cam.cinematic(_f, _l, dt, q.rate || 1.6, (q.fov || 50) + (tall ? 16 : 0)); return true; },
             abort: end });
         if (!good) { if (tick) tick(sec + 1, 0); res(); }
