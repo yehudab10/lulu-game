@@ -107,6 +107,8 @@ game hour, and people already out never changed their way at all: 6–30 of 786 
 somebody who's out changes over when nobody can see it (`avenue.js › unseen`). The test gives the friend who has only just arrived ≤ 10 s, then all 786 must agree.
 
 ## Found on the way
+- `storefronts` › "lakewood: the FOR LEASE fronts listed" is a race, on plain main too (164f6f8bc: red 1 of 4): Lakewood has four empty fronts and player shops take all four within two seconds of her arrival; the test passes when it looks first. For connect (playershops).
+- `alive` › "purposeSimcha: ≥ 1 prop moves" is red on plain main (164f6f8bc) as well.
 - A traffic car without a position (NaN) stayed for good and threw her off the map from anywhere, on foot (`traffic.js`, `foot/index.js › trafficStep`). Fixed + a check in
   `unstuck`. WHO gives a car such a place is not known: `scripts/lib/nantrap.js` names the code when it happens; the console says "a car without a place".
 - `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
