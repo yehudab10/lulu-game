@@ -20,8 +20,8 @@ module.exports = {
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
     const label = () => g(`(ctx.foot.debug.interactables() || {}).label || ""`);
     const room = id => `window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(id)}`;
-    const topOf = expr => g(`(() => { let c = null; (${expr}).traverse(o => { if (o.isMesh && o.material && (o.userData.clBase || o.material).name === "Top" && !c) c = "#" + o.material.color.getHexString(); }); return c; })()`);
-    const shapes = expr => g(`(() => { let n = 0; (${expr}).traverse(o => { if (o.userData && o.userData.outfit) n++; }); return n; })()`);
+    const topOf = expr => g(`ctx.clothes.seen(${expr}).top`);          // (either Lulu: clothes/wear.js › seen)
+    const shapes = expr => g(`ctx.clothes.seen(${expr}).extras`);
     const playing = async () => { if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); } if (await st() !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); } };
     const town = async id => {
       if (await g(`ctx.town.active && ctx.town.id === ${JSON.stringify(id)}`)) return true;
@@ -167,7 +167,7 @@ module.exports = {
     const lined = await t.L(`import("./js/core/people.js").then(m => { const rt = __interiors.room, out = []; const looks = [{ outer: "mw_puffer", acc: "mw_shades" }, { outer: "mw_camel", acc: "mw_itbag" }, { outer: "lk_robe" }, { outer: "lk_cardigan", top: "lk_blouse", acc: "lk_pearls" }, { top: "mw_sweater", skirt: "mw_tennis", shoes: "mw_sneakers", acc: "mw_headband" }, { top: "lk_blue", skirt: "lk_navy", acc: "lk_pocketbook", shoes: "lk_shoes" }]; looks.forEach((o, i) => { const p = m.spawnPerson("luluPerson", { outfit: o }); p.obj.position.set(-3.2 + i * 1.25, 0, 2.2); rt.add(p.obj); out.push(p.obj); }); window.__lineup = out; rt.def.cam = Object.assign({}, rt.def.cam, { dist: 5.2, height: 1.6, lookY: 0.9, clampX: 0 }); rt.lulu.obj.position.set(0, 0, 0.6); return out.length; })`);
     await t.frames(40);
     await t.shot("lineup");
-    t.check("the line-up: every coat + extra shape builds (6 Lulus, one or two shapes each)", lined === 6 && await t.L(`window.__lineup.every(o => { let n = 0; o.traverse(x => { if (x.userData.outfit) n++; }); return n >= 1 && n <= 2; })`));
+    t.check("the line-up: every coat + extra shape builds (6 Lulus, one or two shapes each)", lined === 6 && await t.L(`window.__lineup.every(o => { const n = __lulu3d.ctx.clothes.seen(o).extras; return n >= 1 && n <= 2; })`));
     await t.L(`(window.__lineup.forEach(o => o.removeFromParent()), true)`);
     await walkOut();
     { const r = await W.report(t); W.log(r); W.check(t, "Midwood's clothing shop", r); }
@@ -228,11 +228,11 @@ module.exports = {
 
     // ════ 5. friends see it: her look rides in the party state; a friend's Lulu wears what she sends ════
     t.check("a friend's outfit (d.x.ot) dresses the Lulu drawn for her; an old client's (none) = the default look", await t.L(`import("./js/core/people.js").then(m => {
-      const C = __lulu3d.ctx.clothes, n = o => { let k = 0; o.traverse(x => { if (x.userData.outfit) k++; }); return k; };
+      const C = __lulu3d.ctx.clothes, n = o => __lulu3d.ctx.clothes.seen(o).extras;
       const a = m.spawnPerson("luluPerson", { outfit: C.outfitOf({ x: { ot: C.encode({ outer: "mw_puffer", acc: "mw_shades" }) } }) });
       const b = m.spawnPerson("luluPerson", { outfit: C.outfitOf({ x: {} }) });
       const c = m.spawnPerson("luluPerson", { colors: { Top: "#FF6D2E", Bottom: "#FF6D2E" } });
-      return n(a.obj) === 1 && n(b.obj) === 0 && n(c.obj) === 0;
+      return n(a.obj) === (a.doll ? 2 : 1) && n(b.obj) === 0 && n(c.obj) === 0;
     })`));
 
     // ════ 6. JFK's luxury house (built + waiting for its door from the airport: direct entry) ════
@@ -316,7 +316,7 @@ module.exports = {
     if (await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.obj`, "on foot at home after the reload", 60000)) {
       t.check("…on foot at home: in the coat", await topOf(`ctx.foot.obj`) === "#1d2a5c" && await shapes(`ctx.foot.obj`) === 1, String(await topOf(`ctx.foot.obj`)));
     }
-    const jail = await t.L(`import("./js/features/law/scene.js").then(m => { const top = o => { let c = null; o.traverse(x => { if (x.isMesh && x.material && (x.userData.clBase || x.material).name === "Top" && !c) c = "#" + x.material.color.getHexString(); }); return c; }, n = o => { let k = 0; o.traverse(x => { if (x.userData.outfit) k++; }); return k; };
+    const jail = await t.L(`import("./js/features/law/scene.js").then(m => { const top = o => __lulu3d.ctx.clothes.seen(o).top, n = o => __lulu3d.ctx.clothes.seen(o).extras;
       const a = m.lulu(true), b = m.lulu(false); return { jumpsuit: top(a.obj), jShapes: n(a.obj), after: top(b.obj), aShapes: n(b.obj) }; })`);
     t.check("jail: the jumpsuit replaces it (orange, no coat) … and out again she's back in the coat", jail.jumpsuit === "#ff6d2e" && jail.jShapes === 0 && jail.after === "#1d2a5c" && jail.aShapes === 1, JSON.stringify(jail));
     const pic = await t.L(`import("./js/features/meta/portraits.js").then(m => m.portrait("luluPerson", { size: 64 })).then(u => typeof u === "string" && u.length > 100)`);

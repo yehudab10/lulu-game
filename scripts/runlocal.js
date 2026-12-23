@@ -11,9 +11,10 @@
 //   --dir <folder>   where results + logs go (default /tmp/lulu-runlocal)
 //   --lanes <n>      runs side by side (default cores − 1, at least 1, at most 3: one core per browser)
 //   --fresh          forget earlier results in --dir
+//   --keep           count what was played on older code too
 //   --status         print where it stands and exit
 //
-// A file that passed is not run again. A file that FAILED is run again by the next call (one re-run before blaming
+// A file that passed is not run again, as long as the game's code and the test are the same. A file that FAILED is run again by the next call (one re-run before blaming
 // your change: AGENTS.md §4) — so "run it, then run it once more" leaves only the real failures.
 // Why: GitHub's machines are shared by every agent and come 5–6 at a time (hours of queue on a busy day). Lanes here
 // slow each other (software WebGL uses every core): a set takes about its recorded machine-minutes × 0.85 on this
@@ -54,6 +55,16 @@ if (unknown.length) { console.error("runlocal: no such test file(s): " + unknown
 if (!state.files.length) { console.error("runlocal: nothing to run — pass --affected or a comma list of test files."); process.exit(2); }
 save();
 
+// A pass counts for the code it was made on: the game's files, the harness and the test itself. Change any of them and it's played again (--keep = count it
+// all the same). It used to carry passes over silently: "38 of 38 green" had 11 from before the change (ci/polish-engine, 2026-12-23).
+const crypto = require("crypto");
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(f => (f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]));
+const GAME = (() => { const h = crypto.createHash("sha256"); for (const f of [...walk(path.join(ROOT, "3d/js")), ...walk(path.join(ROOT, "scripts/lib")), path.join(ROOT, "3d/index.html"), path.join(ROOT, "3d/style3d.css"), path.join(ROOT, "scripts/smoke3d.js")]) { let b = fs.readFileSync(f); if (f.endsWith("3d/index.html")) b = String(b).replace(/<script type="importmap">[\s\S]*?<\/script>/, ""); h.update(path.relative(ROOT, f) + "\0").update(b); } return h.digest("hex").slice(0, 12); })();      // (the import map only names the pack's chunks: made from 3d/js)
+const codeOf = f => GAME + "." + crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "scripts/tests3d", f + ".js"))).digest("hex").slice(0, 8);
+if (!has("--keep")) { const old = state.files.filter(f => state.results[f] && state.results[f].code !== codeOf(f));
+  if (old.length) console.log(`runlocal: ${old.length} played on other code, so not counted: ${old.join(", ")}`);
+  if (!has("--status")) { for (const f of old) delete state.results[f]; save(); } else for (const f of old) delete state.results[f]; }
+
 const summary = () => {
   const R = state.results, ok = state.files.filter(f => R[f] && R[f].pass), bad = state.files.filter(f => R[f] && !R[f].pass);
   return { ok, bad, left: state.files.filter(f => !R[f]) };
@@ -75,6 +86,7 @@ const queue = [...first.left.sort((a, b) => sec(b) - sec(a)), ...first.bad];
 if (!queue.length) { report(); process.exit(0); }
 console.log(`runlocal: ${queue.length} file(s) to run (${first.bad.length} of them a re-run of a failure) in ${Math.min(LANES, queue.length)} lane(s); roughly ${Math.max(1, Math.round(queue.reduce((a, f) => a + sec(f), 0) * 0.85 / 60))} min`);
 
+const CODE = Object.fromEntries(state.files.map(f => [f, codeOf(f)]));          // (as it is now: edited meanwhile, it won't count for the edit)
 const nextBatch = () => { const b = []; let t = 0; while (queue.length && (b.length === 0 || t + sec(queue[0]) <= BATCH_S)) { const f = queue.shift(); b.push(f); t += sec(f); } return b; };
 let batchNo = 0, running = 0, stopped = false;
 const kids = new Set();
@@ -97,7 +109,7 @@ function lane(i) {
     try { got = JSON.parse(fs.readFileSync(times, "utf8")); fs.rmSync(times, { force: true }); } catch (e) { /* the run died before it wrote its times */ }
     for (const f of batch) {
       const r = got.find(x => x.name === f);
-      state.results[f] = r ? { pass: !!r.pass, fails: r.fails || [], s: r.s, runs: ((state.results[f] || {}).runs || 0) + 1 }
+      state.results[f] = r ? { pass: !!r.pass, fails: r.fails || [], s: r.s, code: CODE[f], runs: ((state.results[f] || {}).runs || 0) + 1 }
         : { pass: false, fails: ["the test run stopped before this file finished (see lane" + i + ".log)"], runs: ((state.results[f] || {}).runs || 0) + 1 };
     }
     save();

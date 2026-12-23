@@ -97,10 +97,10 @@ function* sortSteps(mesh) {
     if (gone.has(g)) return null;
     if (g.index !== idx0) { reindexed(mesh); return null; }          // (it got another list while this one was put in order: once more)
     g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g); if (idx0) aside(g, idx0);
-    const D = (mesh.userData.detail = { all: m, sun, n: N, num, box, index: g.index }), ours = () => g.index === D.index || (reindexed(mesh), false);
+    const D = (mesh.userData.detail = { all: m, sun, n: N, num, box, list: g.index }), ours = () => g.index === D.list || (reindexed(mesh), false);
     mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on && ours()) { ready(r); draw(g, viewRanges(mesh, D, cam)); } };
     mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on && ours()) { ready(r); draw(g, sunRanges(mesh, D, sunCam, cam)); } };
-    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = 0; if (g.index === D.index) { g.drawRange.start = 0; g.drawRange.count = m; } };
+    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = 0; if (g.index === D.list) { g.drawRange.start = 0; g.drawRange.count = m; } };
     g.drawRange.count = m;
     return D;
 }

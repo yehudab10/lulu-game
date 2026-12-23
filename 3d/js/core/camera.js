@@ -63,7 +63,7 @@ function lookInput(dt) {
 // the free camera's state (on foot)
 /** m/s: how fast the free camera comes in to this side of a wall (out again: the slower ease below). */
 const CLIP_IN = 30;
-const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99, swing: 0, swingTo: 0, swingN: 0 };
+const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99, seenL: 0, seenT: 0, wasYaw: 0, wasX: 0, wasZ: 0, swing: 0, swingTo: 0, swingN: 0 };
 /** THE SWING (ci/lookpass): the boom behind her shorter than `short` m → try the yaws `steps` (rad) round her, nearest first,
  *  and ease there (≤ `rate` rad/s) once one gives `want` m (or `gain` m more than straight behind); re-checked every `every`
  *  frames; clear behind her again → back to 0. `lift`: the most the lens climbs over her head pressed against a wall. */
@@ -77,7 +77,9 @@ const lensOk = (clip, yaw, cp, l) => !clip.solidAt || ![l, l * 0.5].some(k => cl
 function swingTick(dt, looking, cut, D0, cp, sp, clip) {
     // the player turns the camera: the swing becomes part of where they put it (no jump), then it's theirs
     if (looking) { if (FREE.swing) { FREE.yaw = wrapAngle(FREE.yaw + FREE.swing); FREE.swing = FREE.swingTo = 0; } return; }
-    if (clip.noSwing && clip.noSwing(FREE.tgt) && limAt(clip, FREE.yaw + FREE.swingTo, cp, sp, D0) >= SWING.tight) FREE.swingTo = 0;
+    // (her own lot's shots stay straight behind her while there's room THERE. It asked about the swung place instead: clear, so back it went,
+    //  pinned, so out it swung again: the picture rocked every five frames and ended in her hair; ci/polish-engine)
+    if (clip.noSwing && clip.noSwing(FREE.tgt) && limAt(clip, FREE.yaw, cp, sp, D0) >= SWING.tight + (FREE.swingTo ? 0.5 : 0)) FREE.swingTo = 0;
     else if (cut || ++FREE.swingN >= SWING.every) {
         FREE.swingN = 0;
         const want = Math.min(D0, SWING.want), lim0 = limAt(clip, FREE.yaw, cp, sp, D0);
@@ -247,12 +249,29 @@ export const cam = {
             //  leaves it), i.e. clear of it. Then it's a quick glide, ≤ CLIP_IN m/s: walking up to a car's door beside a house,
             //  the line to the camera grazed the edge of the house's padded circle and "at once" put the camera 1.7 m nearer in
             //  ONE frame (home's hop-in). A cut / a snap / the camera's own spot inside something still comes in at once)
-            const soft = typeof r === "object" && r.out != null && r.out <= Math.min(FREE.clipD, D);
+            const soft = typeof r === "object" && r.out != null && r.out <= Math.min(FREE.clipD, D), was = Math.min(FREE.clipD, D);
             if (snapped || fresh || (lim < FREE.clipD && !soft)) FREE.clipD = lim;
             else if (lim < FREE.clipD) FREE.clipD = Math.max(lim, Math.min(FREE.clipD, D) - CLIP_IN * dt);
             else FREE.clipD = Math.min(lim, FREE.clipD + Math.min((D - FREE.clipD) * Math.min(1, dt * 4), dt * 7) + dt * 1.5);     // (≤ ~8.5 m/s: a slow frame can't pop it back out in one go — ci/doors)
+            // (…and before it's there: the boom swinging round behind her, or she walking past a corner, brings a wall between them — the
+            //  lens came in 3–4 m in ONE frame. So look where both will be over the next third of a second and come in on the way:
+            //  as fast as that needs, no faster; ci/polish-engine)
+            if (snapped || fresh) FREE.seenT = 0;
+            else if (!own && dt > 0) {
+                const w = clamp(wrapAngle(yawP - FREE.wasYaw) / dt, -4, 4), vx = clamp((FREE.tgt.x - FREE.wasX) / dt, -9, 9), vz = clamp((FREE.tgt.z - FREE.wasZ) / dt, -9, 9);
+                let rate = 0;
+                // (something narrow falls between two of the looks for a frame or two: what was seen coming still is, till its time)
+                if ((FREE.seenT -= dt) > 0.02 && was > FREE.seenL) rate = (was - FREE.seenL) / FREE.seenT;
+                if (Math.abs(w) > 0.1 || Math.hypot(vx, vz) > 0.5) for (const k of AHEAD_S) {
+                    const a = yawP + w * k; _ah.set(FREE.tgt.x + vx * k, FREE.tgt.y, FREE.tgt.z + vz * k);
+                    const q = clip(_ah, -Math.sin(a) * cp, sp, -Math.cos(a) * cp, D), l = typeof q === "number" ? q : q.d;
+                    if (l < was && !(typeof q === "object" && q.out != null && q.out <= was)) { const v = (was - l) / k; if (v > rate) { rate = v; FREE.seenL = l; FREE.seenT = k; } }
+                } else { rate = 0; FREE.seenT = 0; }
+                if (rate) FREE.clipD = Math.min(FREE.clipD, was - rate * dt);
+            }
             D = Math.min(D, FREE.clipD);
         } else { FREE.clipD = 99; FREE.noLift = false; FREE.craneW = 0; }
+        FREE.wasYaw = yawP; FREE.wasX = FREE.tgt.x; FREE.wasZ = FREE.tgt.z;
         // (ci/polish3: the clip asked to CRANE — stopped close at a house's front: up to 1.3 m higher the shorter the boom,
         //  eased, looking on ahead and down: her whole body + where she's going)
         FREE.crane = FREE.crane || 0;
@@ -433,6 +452,7 @@ function applyBlend(dt) {
     camera.fov = bl.fov + (camera.fov - bl.fov) * e;
     camera.updateProjectionMatrix();
 }
+const AHEAD_S = [0.11, 0.22, 0.33], _ah = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _rig = new THREE.Vector3(), _arc = new THREE.Vector3();
 // (round her, not through her: with a focus the glide swings round it — the distance, the bearing and the height each ease
 //  on their own — where the straight chord from the door shot to the chase cam dipped to ~3 m off the car and back out, two

@@ -182,6 +182,7 @@ export function startBlend(by = CM.by, opts = {}) {
 function disguise(B, on) {
     const o = ctx.foot.obj;
     if (!o) return;
+    if (o.userData.doll) { const U = { Top: "#9CC8EE", Bottom: "#1F2D63", Tights: "#1F2D63" }; if (!on) { if (ctx.clothes) ctx.clothes.dress(o); return; } for (const k in U) o.userData.doll.paint(k).color.set(U[k]); return; }          // (the new Lulu)
     if (on) {
         o.traverse(m => {
             if (!m.isMesh || !m.material) return;

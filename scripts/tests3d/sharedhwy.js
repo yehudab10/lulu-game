@@ -43,6 +43,10 @@ const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, t
 // her car stays put (an autopilot at 0: no input needed on a slow page)
 const PARK = `(ctx.banter && (ctx.banter.autopilot = { d: ctx.car.d, speed: 0 }), true)`;
 const LIVE = `(() => { const T = ctx.party._debug.traffic; return [...T.cars.values()].map(c => ({ key: c.data.party, s: c.s, d: c.d, at: c.data.at, held: !!c.data.held, u: c.data.u, v: c.data.v, dir: c.dir })); })()`;
+// the late cars with no reason to be late: nothing stands ahead of it (a player, a stop, a toll's lanes, another late car), it isn't driving round anything,
+// and it isn't hurrying back onto the clock either
+const NOWHY = `(() => { const T = ctx.party._debug.traffic, L = [...T.cars.values()]; return L.filter(c => { const D = c.data, x = c.dir * c.s, ahead = (s, far) => { const g = c.dir * s - x; return g > -6 && g < far; }; if (!D.held || D.pass || (c.speed || 0) > D.v + 2) return false;
+  return !(T.block.some(b => ahead(b.s, 60 + (b.gap || 9))) || (T.funnels || []).concat(T.moverF || []).some(f => { const g = f.s - c.s; return g > -30 && g < f.len + 30; }) || L.some(o => o !== c && o.dir === c.dir && o.data.held && Math.abs(o.d - c.d) < 2.5 && ahead(o.s, 20))); }).map(c => c.data.party); })()`;
 
 async function body(t, pages) {
   const A = hostPage(t), g = t.game;
@@ -88,8 +92,10 @@ async function body(t, pages) {
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const live = await P(LIVE);
     const bad = live.filter(c => !c.held && Math.abs(c.s - (c.u + c.dir * c.v * c.at / 1000)) > 0.5), held = live.filter(c => c.held).length;
-    // (only a car right behind a stopped player holds back — never most of them: a slow page's frame step doesn't drag them behind the clock)
-    t.check(`${nm}: every live shared car sits where the world clock puts it`, live.length >= 3 && !bad.length && held <= 3, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3) }));
+    // (a late car has a reason, or is on its way back to its place: a slow page's frame step doesn't drag it behind the clock. It counted them,
+    //  "≤ 3": how many there are is what happens to stand on the road by then — a stop, a train, the queue behind this parked player: 4–7 of 12)
+    let why = await P(NOWHY); if (why.length) { await (P === g ? A : B).frames(3); const w2 = await P(NOWHY); why = why.filter(k => w2.includes(k)); }
+    t.check(`${nm}: every live shared car sits where the world clock puts it, or has a reason not to`, live.length >= 3 && !bad.length && !why.length, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3), noReason: why }));
   }
   // ── STAGE C1: the road's planned events — the same things at the same lap metres for everyone on that stretch ──
   const LM = `(s => +(((s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(1))`;
@@ -116,7 +122,7 @@ async function body(t, pages) {
   await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
   await g(`(window.__trainT0 = ctx.worldClock.now() + 9000, true)`);
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
-  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", trainUp && queued, JSON.stringify(await g(`({ built: ${trainUp}, stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
+  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", trainUp && queued, JSON.stringify(await g(`({ built: ${trainUp}, her: [ctx.state, +ctx.car.s.toFixed(1), +ctx.car.d.toFixed(2), +ctx.car.h.toFixed(2)], players: ctx.party._debug.traffic.block.map(b => [Math.round(b.s - ctx.car.s), b.d ?? [b.d0, b.d1]]), stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it
   await g(`(ctx.roadevents.spawn("toll", { s: ctx.car.s + 420, open: [1] }), true)`);
   // (any narrowing on her screen counts — a work zone of her own may be out there too)
@@ -146,17 +152,21 @@ async function body(t, pages) {
   t.check("A1: the road's own vehicles ride in the world's traffic — the same ones in the same places on both screens", kinds.size >= 2 && rvA.length >= 4 && JSON.stringify(rvA.sort()) === JSON.stringify(rvB.sort()), JSON.stringify({ kinds: [...kinds], n: rvA.length, a: rvA.slice(0, 3) }));
   const rl = await g(`(k => { const f = T => ctx.party._debug.trafficAt(T, 0, ${LAP}).find(c => c.key === k); const a = f(${T2}), b = f(${T2} + 10000); return a && b ? [a.kind, +(b.s - a.s).toFixed(1)] : null; })(${JSON.stringify((rvA.find(x => x[1] === "roadevents_roller") || [])[0] || "")})`);
   t.check("A1: a steamroller crawls (its own slow speed, on the clock)", !rl || (rl[0] === "roadevents_roller" && Math.abs(rl[1] - 45) < 1), JSON.stringify(rl));
-  const roller = rvA.find(x => x[1] === "roadevents_roller");
-  if (roller) {        // she's parked beside it, in the other lane up ahead: the cars coming up behind it pull out round it
-    const back0 = await g(`[ctx.car.s, ctx.car.d]`);
-    const rs = await g(`(k => { const c = ctx.party._debug.trafficAt(Math.round(ctx.worldClock.now()), 0, ${LAP}).find(c => c.key === k); return c ? [c.s, c.d] : null; })(${JSON.stringify(roller[0])})`);
-    if (rs) {
-      await g(PLACE(rs[0] + 60, rs[1] > 3.5 ? 1.75 : 5.25)); await g(PARK); await A.frames(10);
-      const merged = await A.until(`(() => { const T = ctx.party._debug.traffic, r = [...T.cars.values()].find(c => c.data.party === ${JSON.stringify(roller[0])}); if (!r || !T.moverF.length) return false;
-        return [...T.cars.values()].some(c => c !== r && c.dir > 0 && Math.abs(c.data.lane - r.data.lane) < 1 && Math.abs(c.d - c.data.lane) > 1.2 && c.s < r.s + 12 && c.s > r.s - 80); })()`, "A: a car pulls out round the steamroller", 60000);
-      t.check("A1: the cars behind a steamroller merge round it (never through it)", merged);
-      await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
-    }
+  // she's parked beside a steamroller, in the other lane up ahead: a car coming up behind it pulls out round it. (Which one, and when: the world's
+  // plan is asked where a quicker car will next be right behind one, in its lane. It took the first steamroller and hoped: on a thin stretch
+  // nobody came in a minute)
+  const MEET = `(() => { const D = ctx.party._debug, t0 = Math.round(ctx.worldClock.now()); let best = null;
+    for (let w = 14; w <= 150 && !best; w += 2) { const L = D.trafficAt(t0 + w * 1000, 0, ${LAP}).filter(c => c.dir > 0), soon = new Map(D.trafficAt(t0 + (w + 4) * 1000, 0, ${LAP}).map(c => [c.key, c.s]));
+      for (const r of L) { if (r.kind !== "roadevents_roller" || r.s < 300 || r.s > ${LAP} - 600) continue; const c = L.find(c => c !== r && !/^roadevents_/.test(c.kind) && Math.abs(c.d - r.d) < 1 && r.s - c.s > 25 && r.s - c.s < 70 && soon.get(c.key) - c.s > (soon.get(r.key) - r.s) + 20); if (c) { best = { w, key: r.key, by: c.key, s: r.s, d: r.d }; break; } } }
+    return best; })()`;
+  const back0 = await g(`[ctx.car.s, ctx.car.d]`), meet = rvA.some(x => x[1] === "roadevents_roller") ? await g(MEET) : null;
+  t.check("A1: the plan has a car catching up with a steamroller soon", !rvA.some(x => x[1] === "roadevents_roller") || !!meet, JSON.stringify(meet));
+  if (meet) {
+    await g(PLACE(meet.s + 60, meet.d > 3.5 ? 1.75 : 5.25)); await g(PARK);
+    const merged = await A.until(`(() => { const T = ctx.party._debug.traffic, r = [...T.cars.values()].find(c => c.data.party === ${JSON.stringify(meet.key)}); if (!r || !T.moverF.length) return false;
+      return [...T.cars.values()].some(c => c !== r && c.dir > 0 && Math.abs(c.data.lane - r.data.lane) < 1 && Math.abs(c.d - c.data.lane) > 1.2 && c.s < r.s + 12 && c.s > r.s - 80); })()`, "A: a car pulls out round the steamroller", (meet.w + 40) * 1000);
+    t.check("A1: the cars behind a steamroller merge round it (never through it)", merged, JSON.stringify(meet));
+    await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
   }
   // ── A2: wrecks + breakdowns on the shoulder from the world plan — the same spots for both, and her screen parks them there ──
   // (asked of the world plan itself — wherever the test has her parked right now: a town's ramp isn't the shared highway)

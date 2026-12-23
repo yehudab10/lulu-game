@@ -22,6 +22,8 @@ const OFF = new URLSearchParams(location.search).get("look") === "0";
 export const CARS = { live: !OFF, lite: false, override: null };
 
 let real = null, driving = 0;
+/** THE NEW LULU in the copies (index.js sets it while she's on: little.js › carWithHer): (build, fine) → the same car with her in the seat, or null */
+export const SEATED = { car: null };
 /** "full" | "lite" | "base" for a copy of her car — `driven` = the car she's driving (PlayerCar). */
 export function pick(driven) {
     if (!CARS.live) return "base";
@@ -62,6 +64,7 @@ if (!OFF) {
         get() {
             if (CARS.override) { const o = CARS.override(); if (o) return o; }
             const b = pick(driving > 0);
+            if (SEATED.car && driving === 0) { const t = b === "full" ? models.luluCarFull || models.luluCarLite || real : b === "lite" ? models.luluCarLite || models.luluCarFull || real : real, o = t && SEATED.car(t, b === "full"); if (o) return t === models.luluCarLite ? watchLite(o) : o; }
             if (b === "full") return models.luluCarFull || models.luluCarLite || real;
             if (b === "lite") return watchLite(models.luluCarLite) || models.luluCarFull || real;
             return real;

@@ -175,6 +175,7 @@ export class LookPerson extends Person {
     }
 
     update(dt, opts = {}) {
+        this.lastOpts = opts;          // (her face goes with it: newlulu.js)
         if (this.onUpdate) this.onUpdate(this);
         // a fresh frame for the sockets, as people.js' update() puts its limbs back before a feature's post() turns them
         for (const k of this.socks) { k.s.quaternion.copy(k.s.userData.base); k.s.position.copy(k.s.userData.basePos); k.req = null; k.off = null; }
@@ -732,8 +733,8 @@ function oneSkeleton(template, obj) {
 /** She's gone for good (off the scene): her bone texture goes too (her geometries + materials are shared, they stay). */
 export function freeSkeleton(obj) { if (obj) obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
 /** A skinned Lulu: cloned with her skeleton, recoloured, given the sockets, dressed, wrapped. */
-export function lookPerson(template, clips, { colors = null, scale = 1, outfit } = {}, dresser = null) {
-    addLap(template);
+export function lookPerson(template, clips, { colors = null, scale = 1, outfit, doll = false } = {}, dresser = null) {          // (doll: the new Lulu, newlulu.js: one mesh that throws its own shadow, a skirt with bones of its own)
+    if (!doll) addLap(template);
     const obj = skClone(template);
     oneSkeleton(template, obj);
     obj.scale.setScalar(1);
@@ -767,7 +768,7 @@ export function lookPerson(template, clips, { colors = null, scale = 1, outfit }
         bone.add(s);
     }
     obj.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false; } });
-    const shadow = shadowCaster(template, obj);
+    const shadow = doll ? null : shadowCaster(template, obj);
     obj.scale.setScalar(scale);
     if (dresser && outfit !== false && !(colors && colors.Top)) { try { dresser(obj, outfit); } catch (e) { console.error("[lulu] dress", e); } }
     const p = new LookPerson(obj, clips);

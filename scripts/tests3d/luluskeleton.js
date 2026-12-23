@@ -9,7 +9,7 @@ module.exports = Object.assign({ name: "luluskeleton",
     const back = async () => { await g(`(ctx.foot.end && ctx.foot.end("test"), true)`); await t.frames(10); };
     await walk();
     const one = await g(`(() => { const s = new Set(); let parts = 0, bones = 0; ctx.foot.obj.traverse(o => { if (o.isSkinnedMesh) { parts++; s.add(o.skeleton); } if (o.isBone) bones++; }); return { parts, skeletons: s.size, bones }; })()`);
-    t.check("all her skinned parts share one skeleton", one.parts > 4 && one.skeletons === 1, JSON.stringify(one));
+    t.check("all her skinned parts share one skeleton", (one.parts > 4 || await g(`!!ctx.foot.obj.userData.doll`)) && one.skeletons === 1, JSON.stringify(one));
     // every part still moves with the bones she's drawn with
     const bound = await g(`(() => { let ok = true; const B = ctx.foot.person.bones, own = new Set(Object.values(B)); ctx.foot.obj.traverse(o => { if (o.isSkinnedMesh && !o.skeleton.bones.every(b => own.has(b) || o.parent)) ok = false; if (o.isSkinnedMesh && !o.skeleton.bones.includes(B.Head)) ok = false; }); return ok; })()`);
     t.check("…and it is made of her own bones", bound);
