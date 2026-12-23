@@ -28,7 +28,6 @@ function checkPeople(AB, PF, t, ms, world) {
     if (ok && C.phase === "new" && C.shown && DV.held < 16000 && ms < 30) { DV.held += ms; gfx.still = t + 250; } PF.on = C.shown; onShow(AB.now);
     if (C.result && !DV.psaved) { DV.psaved = true; if (C.result.sure) { DV.note.tiers[tier] = C.result; writeNote(store, DV.note); } }
 }
-const calm = () => ctx.state !== "title" && !ctx.paused && !ctx.dialogOpen && !ctx.hold && !ctx.skipping && !document.hidden && /playing|footRun/.test(ctx.state);
 const live = v => { if (!player || !!DV.note.live === v) return; DV.note.live = v ? 1 : 0; writeNote(store, DV.note); };
 /** NEW stands / is gone (main.js): while it stands the note says so, and a page that dies then is counted at the next start. */
 export function onShow(v) { v = v || (player && PF.on && PF.ready); DV.up = v; live(v && !document.hidden); }
