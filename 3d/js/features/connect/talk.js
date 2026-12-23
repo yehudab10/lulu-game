@@ -46,7 +46,7 @@ export const TUNE = {
     sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
     call: { first: 75, gap: 110, leads: 5, near: 2.2, far: 12, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · from the car: how far, and only this slow, m/s)
     card: 2,               // "You heard about": at most this many on the Map
-    tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
+    tier2: 300, tier3: 4000, tier4: 150000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
 };
 const OFF = /[?&]talk=0/.test(location.search);
@@ -83,7 +83,7 @@ function tell(id, v = {}) {
     note("tale", { id }); emit("talk:tale", { id });
     return r;
 }
-const took = (t, e) => { try { if (!t.if || t.if(e || {})) tell(t.id, t.v ? t.v(e || {}) : {}); } catch (x) { console.warn("[talk] tale", t.id, x); } };
+const took = (t, e) => { try { if (!t.if || t.if(e || {})) tell(t.id, t.v ? t.v(e || {}, LC) : {}); } catch (x) { console.warn("[talk] tale", t.id, x); } };
 const BY_STAT = {};
 for (const t of TALES) {
     if (t.stat) (BY_STAT[t.stat] = BY_STAT[t.stat] || []).push(t);
@@ -97,8 +97,12 @@ on("abroad:landed", e => { if (live() && e && e.dir !== "back") { S.been.israel 
 on("dealers:haggle", () => { if (live()) S.been.mazelati = 1; });
 
 // ── somebody says it ─────────────────────────────────────────────────────
-const LC = Object.create(C, { been: { value: p => !!S.been[p] } });
-function tierNow() { const n = C.coins(); if (n > S.rich) S.rich = n; const m = Math.max(n, S.rich * 0.5); return m >= TUNE.tier3 ? 3 : m >= TUNE.tier2 ? 2 : 1; }
+const LC = Object.create(C, {
+    been: { value: p => !!S.been[p] },
+    own: { value: id => !!(id === "yacht" ? ctx.yacht && ctx.yacht.owned : id === "koppel" ? ctx.bigshot && ctx.bigshot.people && ctx.bigshot.people().length : 0) },
+    piece: { value: id => { try { return ctx.jewels.piece(id).name.replace(/^The /, "the "); } catch (e) { return "a diamond"; } } },
+});
+function tierNow() { const n = C.coins(); if (n > S.rich) S.rich = n; const m = Math.max(n, S.rich * 0.5); return m >= TUNE.tier4 ? 4 : m >= TUNE.tier3 ? 3 : m >= TUNE.tier2 ? 2 : 1; }
 /** A tale for this kind of person, marked as said. → text | "" */
 function tale(kind, o = {}) {
     // (minAge is play time: a reload doesn't make old news new)
@@ -275,6 +279,7 @@ export const VOICES = {
     cityhall: [["secretary"], "hall", "cityhall"], dmv: [["clerk"], "hall"], courthouse: [["clerk"], "hall"],
     clothesShop: [["clerk"], "shop", "clothes"], lanes: [["sheldon"], "shop", "lanes"], arcade: [["bubbe", "dovid"], "shop", "arcade"], storefront: [["owner"], "shop"],
     marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dreidelStore: [["getzel"], "shop"], dent: [["zelig"], "shop", "dent"],
+    jewelsShop: [["k"], "gems"], nuGallery: [["nu"], "art"],
     hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["recep"], "desk"],
     ruckusgym: [["pincus"], "street"], ilLobby: [["desk"], "travel"], semMain: [["menaheles"], "travel"], luluHome: [["ima"], "ima"],
 };
