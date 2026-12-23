@@ -16,6 +16,7 @@
 //   workshop.js  THE WORKSHOP (stage 2): her own apps — Try · Steps · Pip · the Book;  steps.js: the card editor's model (pure)
 //
 //   grove.js     THE GROVE (stage 3): sending hers in, the apps other players made;  grovenet.js: its line to the relay (server/apps.mjs)
+//   desk.js      the Workshop's page on a computer: the code, and a phone drawn beside it that runs the app (roadmap 93)
 //   review.js    REVIEW, for the admin + QA (the relay says who);  groverules.js: what may go in — the same file the relay reads (pure)
 //
 //  HOW AN APP IS BOXED IN (ARCHITECTURE › Apps on the phone): no eval, no page, no network — its text is walked by
@@ -24,6 +25,10 @@
 //
 //  ctx.apps = { on, live(), tier(), slots(), list(), kept(), keep(id), drop(id), open(id), allow(id, perm, yes),
 //               sdk: { add(row), rows(), version }, drafts(), canPublish, publish(draftId), debug }
+//  TWO BOXES (roadmap 93): the phone, and a computer's screen (features/computer). `SEAT` below is the computer's while one is open. With computers in
+//  the game the phone uses, gets and tests apps, and has one row that says where making went; making (Steps, Pip, "Describe it", lessons, sending
+//  in, Review) is drawn at the computer. Without them (their switch off) everything is on the phone, as it was.
+//   ctx.apps.desk = { sit(host), up(), render(el, api, arg), back(), title() }     host = { body(), on(), both(), restage(fn) }
 //  events  apps:open { id } · apps:close { id } · apps:keep { id } · apps:drop { id } · apps:sent { id }
 //  Which phone: features/phonestore's model → SLOTS (the Mini has no Apps at all). Dina's mode: nothing.
 // ─────────────────────────────────────────────────────────────────────────
@@ -64,9 +69,16 @@ function tier() {
     return QP === "1" && TIER !== "phone" ? 3 : 0;          // (the phone store is off: the link `?apps=1` shows Apps as the top phone would have it)
 }
 const slots = () => SLOTS[tier()] || 0;
+// ── which box is open: a computer's (its hands), or null = the phone ──
+let SEAT = null;
+const seated = () => !!SEAT;
+/** Is making apps done at a computer? (features/computer is there and on) */
+const moved = () => seated() || !!safe(() => ctx.computer && ctx.computer.on, false);
+/** Pages that belong to making: a phone doesn't draw them once there are computers. */
+const MAKING = new Set(["make", "new", "say", "school", "send", "review", "rev"]);
 const onIphone = () => !!(ctx.native && ctx.native.active);
 /** Is there an Apps icon on her phone right now? */
-const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && (tier() >= 1 || loan());
+const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && (seated() || tier() >= 1 || loan());
 /** The classroom's old phone (features/appschool lends it): it runs the apps she makes and nothing else. */
 const loan = () => tier() < 1 && !!(COACH.loan && safe(() => COACH.loan(), false));
 
@@ -131,8 +143,8 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => { i
 const RUN = { app: null, rt: null, ms: null, view: null, key: "", timer: 0, last: 0, laterT: 0 };
 const NAV = { page: "home", id: null, from: "home", ask: false };
 let API = null;
-const body = () => document.getElementById("lpApp");
-const onScreen = () => { const PH = safe(() => ctx.phone._dbg.PH, null); return !!(PH && PH.open && PH.app && PH.app.id === ID && body()); };
+const body = () => (SEAT ? SEAT.body() : document.getElementById("lpApp"));
+const onScreen = () => { if (SEAT) return SEAT.on(); const PH = safe(() => ctx.phone._dbg.PH, null); return !!(PH && PH.open && PH.app && PH.app.id === ID && body()); };
 
 function stopApp() {
     if (!RUN.rt) return;
@@ -162,7 +174,7 @@ function startApp(id, stay) {
     return true;
 }
 /** Is an app's screen what she is looking at? (the folder's own app page, or the Workshop's Try) */
-const running = () => NAV.page === "app" || RV.trying() || (NAV.page === "make" && NAV.tab === "try" && !NAV.peek);
+const running = () => (SEAT ? !!document.getElementById("pwStage") && (NAV.page === "make" || NAV.page === "rev") : false) || NAV.page === "app" || RV.trying() || (NAV.page === "make" && NAV.tab === "try" && !NAV.peek);
 const stage = () => (NAV.page === "make" || NAV.page === "rev" ? document.getElementById("pwStage") : body());
 /** Time passes for the open app (only while it is on screen: away, it sleeps — `time.now()` still counts). */
 function beat(force) {
@@ -180,6 +192,7 @@ function show() {
     const el = stage(); if (!el || !RUN.rt || !running() || !onScreen()) return;
     const view = RUN.rt.render(), key = view.screen + "/" + view.depth;
     if (key === RUN.key && UI.patch(el, view)) { denyNote(el); return; }
+    if (SEAT) { RUN.view = view; SEAT.restage(() => { el.innerHTML = ""; drawApp(el); }); return; }          // (only the drawn phone: what she is typing beside it stays)
     const same = key === RUN.key, sc = body(), top = sc.scrollTop;
     RUN.view = view;
     if (API) API.refresh(same ? undefined : { top: true });
@@ -214,8 +227,11 @@ function drawApp(el) {
     const view = RUN.view || RUN.rt.render(); RUN.view = null; RUN.key = view.screen + "/" + view.depth;
     UI.draw(el, view, HOST, head(RUN.app)); denyNote(el);
 }
+/** The phone's one row about making: where the nearest computer is; a touch puts it on her Map. */
+const wayRow = () => safe(() => ctx.computer.row({ lesson: !!(COACH.going && COACH.going()), drafts: WS.list().length }), "");
+const wayTap = t => { const w = t.closest("[data-way]"); if (!w) return false; API.toast(ctx.computer.go()); return true; };
 function drawHome(el) {
-    if (loan()) { el.innerHTML = `<div class="pa" style="--pc:#2FA6A0">` + WS.homeHtml() + `</div>`; wireHome(el, 0); return; }          // (the classroom's phone: her own apps, no Grove)
+    if (loan()) { el.innerHTML = `<div class="pa" style="--pc:#2FA6A0">` + WS.homeHtml() + (moved() ? `<p class="lp-note">This phone is on loan from the greenhouse. It runs the apps you make.</p>` + wayRow() : "") + `</div>`; wireHome(el, 0); return; }          // (the classroom's phone: her own apps, no Grove)
     const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft && !a.grove);
     const cell = (a, i) => `<button class="btn pa-app${i < n && a.tier <= tier() && !GR.isDown(a.id) ? "" : " off"}" data-open="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<small>${esc(a.name)}</small></button>`;
     let h = `<div class="pa" style="--pc:#2FA6A0"><p class="pa-sec">On your phone · ${Math.min(k.length, n)} of ${n}</p>`;
@@ -225,23 +241,47 @@ function drawHome(el) {
         h += rest.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-info="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<span class="lp-tx"><b>${esc(a.name)}</b><small>${esc(a.blurb)}</small></span><span class="lp-meta">${k.length < n ? "Get" : ""}</span></button>`).join("");
         if (k.length >= n && n < SLOTS[SLOTS.length - 1]) h += `<p class="lp-note">Your ${esc(phoneName())} keeps ${n} apps. Take one off to add another. A bigger Kumquat keeps more.</p>`;
     }
-    const lost = GR.lost();
-    el.innerHTML = h + GR.homeHtml() + WS.homeHtml() + (lost.length ? `<p class="pa-sec">Yours, in the Grove</p>` + lost.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-lost="${esc(a.id)}">${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n || "Your app")}</b><small>Get it back to change it</small></span></button>`).join("") : "") + `</div>`;
+    const lost = moved() ? [] : GR.lost();
+    el.innerHTML = h + GR.homeHtml() + WS.homeHtml() + (moved() ? wayRow() : "") + (lost.length ? `<p class="pa-sec">Yours, in the Grove</p>` + lost.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-lost="${esc(a.id)}">${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n || "Your app")}</b><small>Get it back to change it</small></span></button>`).join("") : "") + `</div>`;
     GR.check(); wireHome(el, n);
 }
 function wireHome(el, n) {
     el.firstChild.addEventListener("click", e => {
-        if (COACH.tap && COACH.tap(e.target) === true) return;
+        if (wayTap(e.target) || (COACH.tap && COACH.tap(e.target) === true)) return;
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
         const l = e.target.closest("[data-lost]");
         if (e.target.closest("[data-grove]")) { GR.openGrove(); API.refresh({ top: true }); } else if (e.target.closest("[data-review]")) RV.openQueue(); else if (l) GR.fetchBack(l.dataset.lost);
-        else if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") { NAV.page = "say"; NAV.id = null; } else WS.open(d.dataset.draft); API.refresh({ top: true }); }
+        else if (d && moved() && !seated()) runMine(d.dataset.draft);
+        else if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") SAY.open(null); else WS.open(d.dataset.draft); API.refresh({ top: true }); }
         else if (o) {
             const id = o.dataset.open, r = startApp(id);
             if (!r) { API.toast(GR.isDown(id) ? "This app was taken down." : REG.get(id) && REG.get(id).tier > tier() ? "This one needs a bigger Kumquat." : `Your phone keeps ${n} apps.`); NAV.page = "info"; NAV.id = id; NAV.from = "home"; NAV.ask = false; }
             API.refresh({ top: true });
         } else if (i) { NAV.page = "info"; NAV.id = i.dataset.info; NAV.from = "home"; NAV.ask = false; API.refresh({ top: true }); }
     });
+}
+/** One of her own on the phone (there are computers: it runs here, it is changed there). */
+function runMine(id) {
+    if (id === "say") return API.toast("Still being written. It will be right here.");
+    const d = WS.byId(id); if (!d) return;
+    if (!d.ok) return API.toast("Something in it needs fixing. Your computer shows you where.");
+    if (d.fresh) { d.fresh = false; WS.write(); }
+    startApp(id); API.refresh({ top: true });
+}
+/** The computer's desktop: what she can start, and her apps. */
+function drawDesktop(el) {
+    WS.load(); ensure(); const r = GR.N.role(), q = (GR.N.NET.me && GR.N.NET.me.q) || 0, lost = GR.lost(), n = WS.D.list.length, u = WS.used(), c = WS.cap();
+    const big = (what, glyph, colour, title, small, badge) => `<button class="btn lc-go" ${what}>${UI.tile(glyph, colour, title)}<span><b>${title}</b><small>${small}</small></span>${badge ? `<i class="lp-badge">${badge}</i>` : ""}</button>`;
+    let h = `<div class="pa lc-home"><div class="lc-gos">`;
+    if (SAY.live() || SAY.AI.job) h += big(`data-draft="say"`, "talk", "#E8833A", "Describe it", SAY.AI.job ? "Writing one now…" : "Say what app you want");
+    if (u < c) h += big(`data-draft="new"`, "plus", "#7A6FD6", n ? "New app" : "Make an app", "Start from one that works");
+    h += COACH.tile ? COACH.tile(big) : "";
+    if (r) h += big(`data-review="1"`, "shield", "#5C6BC0", "Review", q ? q + " waiting" : "Nothing waiting", q);
+    h += `</div>`;
+    const cell = d => `<button class="btn pa-app" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.fresh ? `<i class="pw-new">New</i>` : d.ok ? GR.mark(d) : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`;
+    if (n || SAY.cellHtml()) h += `<p class="pa-sec">Your apps${u ? ` · ${u} of ${c}` : ""}</p><div class="pa-grid lc-grid">${WS.D.list.map(cell).join("")}${SAY.cellHtml()}</div>` + (u >= c ? `<p class="lp-note" id="pwFull">${esc(WS.full())}</p>` : "");
+    if (lost.length) h += `<p class="pa-sec">Yours, in the Grove</p><div class="pa-grid lc-grid">${lost.map(a => `<button class="btn pa-app" data-lost="${esc(a.id)}">${UI.tile(a.g, a.c, a.id)}<small>${esc(a.n || "Your app")}</small></button>`).join("")}</div><p class="lp-note">Pick one to have it here again.</p>`;
+    el.innerHTML = h + `</div>`; GR.check(); SAY.wake(); wireHome(el, 0);
 }
 function drawInfo(el) {
     const a = REG.get(NAV.id); if (!a && GR.N.gid(NAV.id)) { el.innerHTML = GR.missing(); return; } if (!a) { NAV.page = "home"; return drawHome(el); }
@@ -254,7 +294,8 @@ function drawInfo(el) {
         h += `<button class="btn pa-btn b-primary" data-do="allow">Allow and open</button><button class="btn pa-btn b-quiet" data-do="deny">Open without</button>`;
         h += `<p class="lp-note">You can change this any time with the i button.</p>`;
     } else {
-        if (mine) h += `<button class="btn pa-btn b-primary" data-do="edit">Change it</button>`;
+        if (mine) h += moved() && !seated() ? wayRow() : `<button class="btn pa-btn b-primary" data-do="edit">Change it</button>`;
+        else if (seated()) h += "";          // (a reviewer, at a computer: getting apps is the phone's)
         else if (has && can) h += `<button class="btn pa-btn b-primary" data-do="open">Open</button>`;
         else if (!has && !full) h += `<button class="btn pa-btn b-primary" data-do="keep">Add to my phone</button>`;
         else if (!has) h += `<p class="lp-note">Your ${esc(phoneName())} keeps ${slots()} apps. Take one off to add this one.</p>`;
@@ -273,6 +314,7 @@ function drawInfo(el) {
     }
     el.innerHTML = h + `</div>`;
     el.firstChild.addEventListener("click", e => {
+        if (wayTap(e.target)) return;
         const p = e.target.closest("[data-perm]"), d = e.target.closest("[data-do]");
         if (p) { allow(a.id, p.dataset.perm, !granted(a.id, p.dataset.perm)); if (RUN.rt && RUN.app.id === a.id) RUN.rt.denied.clear(); API.refresh(); return; }
         if (!d) return;
@@ -284,11 +326,14 @@ function drawInfo(el) {
         else if (what === "forget") { forget(a.id); API.toast("Forgotten."); API.refresh(); }
         else if (what === "drop") { drop(a.id); goHome(a.id); }
         else if (what === "edit") { WS.open(a.id, "steps"); API.refresh({ top: true }); }
-        else if (what === "remix") { if (!WS.remix(a.id)) API.toast(`Your phone keeps ${WS.cap()} apps of your own.`); API.refresh({ top: true }); }
+        else if (what === "remix") { HANDS.toast(WS.remix(a.id) ? (moved() && !seated() ? "A copy is on your computer now." : "") : WS.full()); API.refresh({ top: true }); }
     });
 }
 function render(el, api, arg) {
     API = api; ensure();
+    if (seated()) return renderDesk(el, arg);
+    if (moved() && MAKING.has(NAV.page)) NAV.page = "home";
+    if (arg && (arg.school || arg.send) && moved()) arg.done = true;
     if (arg && arg.school && COACH.enter && !arg.done) { arg.done = true; COACH.enter(arg.school); }
     if (arg && arg.open && !arg.done) { arg.done = true; if (!startApp(arg.open)) { NAV.page = "info"; NAV.id = arg.open; NAV.from = "home"; NAV.ask = false; } }
     if (arg && arg.send && !arg.done) { arg.done = true; GR.openSend(arg.send); }
@@ -300,6 +345,16 @@ function render(el, api, arg) {
     if (NAV.page === "app") { stopApp(); NAV.page = "home"; }
     if (NAV.page === "info") return drawInfo(el);
     drawHome(el);
+}
+/** At a computer: the desktop, or the page she is on. */
+function renderDesk(el, arg) {
+    if (arg && !arg.done) { arg.done = true; if (arg.school && COACH.enter) COACH.enter(arg.school); else if (arg.send) GR.openSend(arg.send); else if (arg.make) WS.open(arg.make); }
+    el.classList.toggle("lc-fill", NAV.page === "make" || NAV.page === "rev");          // (an app's page fills the window; every other one is a column that scrolls)
+    if (GR.draw(el) || RV.draw(el)) return;
+    if (NAV.page === "school" && COACH.page && COACH.page(el, arg)) return;
+    if (["make", "new", "say"].includes(NAV.page) && WS.draw(el)) return;
+    if (NAV.page === "info" && REG.get(NAV.id)) return drawInfo(el);
+    stopApp(); el.classList.remove("lc-fill"); NAV.page = "home"; drawDesktop(el);
 }
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
@@ -323,10 +378,10 @@ function back(api) {
 }
 
 // ── the Workshop (stage 2): her own apps ──
-const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API) API.toast(t); }, onScreen, live, loaned: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
+const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API && t) API.toast(t); }, moved, /** null on the phone, else how wide the computer's window is */ desk: () => (SEAT ? { both: SEAT.both() } : null), away: () => moved() && !seated(), way: () => ctx.computer.go(), wayRow, onScreen, live, loaned: () => !seated() && loan(), lent: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
 const WS = HANDS.WS = workshop(HANDS);
 // ── the Grove + Review (stage 3) ──
-NET_GATE.loaned = loan;
+NET_GATE.loaned = () => !seated() && loan();
 const GR = HANDS.grove = grove(HANDS), RV = HANDS.review = reviewer(HANDS);
 
 if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back,
@@ -336,6 +391,8 @@ on("phone:app", e => { if (e && e.app !== ID && RUN.rt) { stopApp(); NAV.page = 
 
 ctx.apps = {
     get on() { return SWITCH.on; },
+    /** The iPhone brake is pulled (SWITCH.native off, in the iPhone app): no apps on her phone, none at a computer. */
+    get held() { return onIphone() && !SWITCH.native; },
     live, tier, slots,
     /** Every app this phone knows: [{ id, name, by, blurb, about, perms, kept, usable }] */
     list: () => { ensure(); const k = kept(); return [...REG.values()].map(a => ({ id: a.id, name: a.name, by: a.by, blurb: a.blurb, about: a.about, perms: a.perms.slice(), kept: k.includes(a.id), usable: usable(a.id) })); },
@@ -349,14 +406,22 @@ ctx.apps = {
     sdk: { add: addRow, rows: () => [...SDK.keys()], version: SDK_VERSION },
     /** 🌳 Can she send an app of hers to the Grove right now? (the relay's yes, her phone) */
     get canPublish() { return live() && GR.can(); },
-    /** Open her phone on draft `id`'s "Send it to the Grove" page. It never sends by itself. → bool */
-    publish: id => !!(live() && GR.can() && WS.byId(id) && !WS.coached(WS.byId(id)) && ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id })),
+    /** Open draft `id`'s "Send it to the Grove" page (on the phone; with computers in the game: at the one she sits at). It never sends by itself. → bool */
+    publish: id => !!(live() && GR.can() && WS.byId(id) && !WS.coached(WS.byId(id)) && (moved() ? ctx.computer.open({ send: id }) : ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id }))),
+    /** The computer's side (features/computer): she sits down (host = its box) and gets up. */
+    desk: {
+        sit(host) { stopApp(); SEAT = host; NAV.page = "home"; NAV.ask = false; ensure(); },
+        up() { stopApp(); SEAT = null; NAV.page = "home"; NAV.ask = false; },
+        render, back,
+        /** What her window says on top. */
+        title: () => { const d = NAV.page === "make" && WS.byId(NAV.id); return d ? d.name : { new: "New app", say: "Describe it", school: "Mrs. Kern", send: "Send it in", review: "Review", rev: "Review", info: "About" }[NAV.page] || ""; },
+    },
     /** The apps she is making: [{ id, name, ok, grove: null | "wait" | "live" | "fix" | "down" }] */
     drafts: () => (live() ? WS.list() : []),
     _badges: () => badgeTotals(),
     /** Which phone runs them: her own, or the one on loan from the greenhouse? */
     get loan() { return loan(); },
-    debug: { S, RUN, NAV, COACH, api: () => API, loaned: loan, AI: SAY, REG, SDK, SWITCH, HOST, WS, GR, RV, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+    debug: { S, RUN, NAV, COACH, api: () => API, loaned: () => !seated() && loan(), AI: SAY, REG, SDK, SWITCH, HOST, WS, GR, RV, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
         /** (tests) put the six examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },

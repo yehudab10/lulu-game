@@ -122,7 +122,7 @@ USER CONTENT
 - NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign; same filter; 3 reports replace its text.
 - PET NAMES: same filter; 3 reports remove one.
 - PLAYER SHOPS: a player sets prices within limits; others buy with coins; no typed text. FARM PENS: animals named from a list.
-- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write as plain text in a toy language (source viewable; no network/device access, coins or links). Word filter, then a reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone. After notice + OK, a typed wish goes to Anthropic's Claude; it writes one.
+- PLAYER APPS (Phone > Apps > The Grove; made at a laptop; free): mini-apps players write in a toy text language (viewable; no network/device access, coins or links). Word filter, then a reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone. After notice + OK, a typed wish goes to Anthropic's Claude; it writes one.
 - WALL NOTES: a short note left in the Western Wall; never shown to others.
 - No chat, voice, photos, links; 8 preset gestures.
 
@@ -217,3 +217,10 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
    Claude, with "OK" and "Not now" (the website has no such screen: owner, 2026-12-23; `describe.js › askFirst`). Don't take the name out of the app. Nothing is sent before OK.
 4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
 5. **Ads**: the same rewarded ad as now, by her own tap, gives five more tries and never coins (`WORLD.appsAiAds`).
+
+---
+
+## 💻 Her computer (roadmap 93 a): where a reviewer finds "Describe it" now
+
+Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
+house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.

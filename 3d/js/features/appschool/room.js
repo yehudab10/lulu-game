@@ -151,7 +151,8 @@ async function talk(rt) {
         if (w === "no") { if (done) await rt.say(KERN, L.back[0], o); return; }
         if (w === "pip") { await rt.say(KERN, L.whatPip, o); continue; }
         if (w === "yanky") { s.whoY = 1; saveSoon(); await rt.say(KERN, L.whoYanky, o); continue; }
-        if (needsPhone() && !s.loan) { for (const t of L.loan) await rt.say(KERN, t, o); s.loan = 1; saveSoon(); sfx.coin && tone(660, 0.08, "triangle", 0.08, 880); }
+        if (PLACE.desk) { if (needsPhone() && !s.loan && !s.told) { s.told = 1; saveSoon(); await rt.say(KERN, L.noPhone, o); } }          // (features/computer: the lesson is at the classroom's computer)
+        else if (needsPhone() && !s.loan) { for (const t of L.loan) await rt.say(KERN, t, o); s.loan = 1; saveSoon(); sfx.coin && tone(660, 0.08, "triangle", 0.08, 880); }
         if (w === "again") return openSoon(rt, "page");
         const l = at || nx; if (!at) for (const t of l.hello) await rt.say(KERN, t, o);
         return openSoon(rt, l.id);
@@ -168,10 +169,10 @@ function openSoon(rt, id) {
 function done(fin) {
     const rt = current(); if (!rt || rt.def.id !== ROOM || rt.disposed || !ctx.phone) return false;
     // (behind the phone he has come over; the pot on the table is hers)
-    const y = rt.byId.yanky, Lu = rt.lulu.obj.position; rt.data.trying = true;
-    const side = Lu.x > 0.4 ? -1 : 1; y.p.obj.position.set(Lu.x + side * 1.15, 0, Math.min(Lu.z + 0.25, 0.95)); y.p.obj.rotation.y = Math.atan2(Lu.x - y.p.obj.position.x, Lu.z - y.p.obj.position.z);
+    const y = rt.byId.yanky, Lu = rt.lulu.obj.position; rt.data.trying = true; if (PLACE.desk) PLACE.close(ctx);          // (she is up, beside the classroom's computer: he comes to look over her shoulder)
+    const side = Lu.x > 0.4 ? -1 : 1; if (PLACE.desk) y.p.obj.position.set(Lu.x - 0.25, 0, Lu.z - 1.2); else y.p.obj.position.set(Lu.x + side * 1.15, 0, Math.min(Lu.z + 0.25, 0.95)); y.p.obj.rotation.y = Math.atan2(Lu.x - y.p.obj.position.x, Lu.z - y.p.obj.position.z);
     if (rt.data.can) rt.data.can.visible = false;
-    PLACE.close(ctx);
+    if (!PLACE.desk) PLACE.close(ctx);
     let n = 0; const go = () => { if (rt.disposed) return; if (ctx.paused || ctx.dialogOpen) { if (n++ < 60) setTimeout(go, 60); return; } tried(rt, fin).catch(e => console.error("[appschool] tried", e)).then(() => { rt.data.trying = false; rt.data.goY = rt.data.homeY; if (rt.data.can) rt.data.can.visible = true; }); };
     setTimeout(go, 60);
     return true;
