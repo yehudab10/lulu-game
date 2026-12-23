@@ -21,7 +21,7 @@ import { home } from "../world/home.js";
 import * as A from "../../audio.js";
 
 const NOGATE = typeof location !== "undefined" && new URLSearchParams(location.search).has("nogate");      // (perfstart.js A / B: main's old ▶ PLAY)
-const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0, inAt: 0, at: 0 };
+const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0, inAt: 0, at: 0, fails: 0 };
 const UP_MS = 25000, STEPS = 1200;      // (the wait for the street to stand, at most · the slices Midwood takes, about: for the percentage)
 const STALL_MS = 60000;            // no progress for this long while waiting → treat it as failed (offline, a stuck fetch)
 
@@ -59,8 +59,9 @@ function progress() {
     const b = m >= 1 && h.on && T.buildAt && home.exitS != null ? T.buildAt(id, home.exitS) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
     return homeStartReady() ? 100 : Math.min(99, Math.round(h.on ? m * 80 + up * 19 : m * 90 + (m >= 1 ? 5 : 0)));
 }
-/** The home town's models gave up (and nothing is trying again right now). */
-function failed() { const S = ctx.town && ctx.town.debug && ctx.town.debug.S, id = homeTown(); return !!(S && S.failed && id && !S.loads[id]); }
+/** The home town's models gave up since she pressed ▶ PLAY (the title goes on asking by itself; she hears that it isn't working). */
+const fails = () => (ctx.town && ctx.town.debug && ctx.town.debug.S.fails) || 0;
+function failed() { return fails() > PG.fails; }
 
 /** The tile's sub-line: kept in PG.msg (the title redraws itself; addPlaySub puts it back) and written now. */
 function line(text) {
@@ -98,7 +99,7 @@ ctx.playGate = start => {
     if (PG.waiting) { stop("Stopped. Tap ▶ PLAY when you're ready."); return; }          // (a second tap: stop waiting)
     if (NOGATE || !gateApplies() || (homeStartReady() && !naming())) { start(); return; }
     // (a retry after a failed download: ask the town again — its last load gave up)
-    if (PG.failed || failed()) { PG.failed = false; const id = homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
+    if (PG.failed || failed()) { PG.failed = false; PG.fails = fails(); const id = homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
     PG.waiting = true; PG.start = start; PG.lastPct = -1; PG.lastMove = performance.now();
     document.body.classList.add("play-wait");
     tick();

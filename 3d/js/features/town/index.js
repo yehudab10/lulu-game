@@ -101,7 +101,7 @@ function load(def = townFor(0)) {
     const extra = extraOf(def);
     if (!S.loads[id]) S.loads[id] = Promise.all([ensureModels(needsOf(def)), ...extra.map(k => ensureModels([k]).catch(() => null))])
         .then(() => { S.ok[id] = true; S.failed = false; if (def === townFor(0)) S.loaded = true; })
-        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; });
+        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; S.fails = (S.fails || 0) + 1; });
     if (def === townFor(0)) S.ready = S.loads[id];
     return S.loads[id];
 }
