@@ -64,6 +64,9 @@ const CONTACT_SUB = [
 ];
 const CONTACT_TOK = ["dm", "ig", "yt", "fb", "sc", "tt", "com", "net", "org", "cell", "snap", "kik", "phone"];
 
+/** The rude lists as they are written, for the filter that reads whole sentences (features/apps/groverules.js › prose). */
+export const WORDS = { rude: RUDE_SUB, rudeWords: RUDE_TOK };
+
 const L = l => l.map(fold).filter(w => w.length >= 2);
 const RS = L(RUDE_SUB), RT = new Set(L(RUDE_TOK)), SS = L(STAFF_SUB), STK = new Set(L(STAFF_TOK)),
     CS = L(CONTACT_SUB), CT = new Set(L(CONTACT_TOK));

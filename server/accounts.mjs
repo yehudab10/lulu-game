@@ -252,13 +252,14 @@ export function createAccounts(q, opts = {}) {
     if (path === "/acct/names") {
       const list = Array.isArray(body && body.q) ? body.q.slice(0, 30) : [];
       if (!gap("n:" + ip, 250, now)) return { status: 429, body: { error: "slow" } };
-      const out = [];
+      const out = [], badges = [];
       for (const e of list) {
         const [room, rid, t] = Array.isArray(e) ? e.map(String) : [];
         const pid = await ticketPid(t, room, rid, now);
         out.push(pid ? nameOf(pid) : null);
+        badges.push((pid && opts.badgeOf && safe(() => opts.badgeOf(pid))) || 0);
       }
-      return ok({ n: out });
+      return ok(badges.some(Boolean) ? { n: out, b: badges } : { n: out });      // (b: a badge the server gives, "dev" — apps.mjs; only when somebody here has one)
     }
 
     const me = await who(body);
@@ -293,7 +294,8 @@ export function createAccounts(q, opts = {}) {
           q(`UPDATE edges SET ${a === me.pid ? "ca" : "cb"} = ? WHERE a = ? AND b = ?`, c, a, b);
         }
       }
-      return ok(Object.assign(view(me.pid, now), { cfg: pubCfg() }));
+      const x = opts.extra ? safe(() => opts.extra(me.pid)) : null;          // (🌳 the Grove rides along: her role there, news of her own apps — apps.mjs)
+      return ok(Object.assign(view(me.pid, now), { cfg: pubCfg() }, x ? { grove: x } : {}));
     }
     if (!me.row) return { status: 403, body: { error: "no account" } };
     const row = me.row;
@@ -421,7 +423,10 @@ export function createAccounts(q, opts = {}) {
     return { status: 404, body: { error: "not found" } };
   }
   const ok = (b) => ({ status: 200, body: b });
-  return { handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; },
+  const safe = (fn) => { try { return fn(); } catch (e) { return null; } };      // (a neighbour's table never breaks a hello or a name)
+  /** The account that holds this username now (not a generated one): { pid, made, named } | null — for apps.mjs, never sent out. */
+  const holderOf = (name) => { schema(); const n = R.norm(name), r = n ? byNorm(n) : null; return r && r.name && !r.gen ? { pid: r.pid, made: r.made, named: r.named || 0 } : null; };
+  return { holderOf, handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; },
     friendsOf: (pid) => { schema(); return friendIds(pid); }, blocked: (a, b) => { schema(); return blocked(a, b); } };      // (🐓 farmpens.mjs: her friends' pens first, nobody blocked)
 }
 
