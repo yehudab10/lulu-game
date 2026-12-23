@@ -16,7 +16,7 @@ import { first as firstLook, settle, standing, HER } from "./device.js";
 import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
-import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle } from "./little.js";                 // (her improved car: ctx.carBuild)
+import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle, carWear } from "./little.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
 const OFF = Q.get("look") === "0";
@@ -52,11 +52,11 @@ if (!OFF) {
     /** (AUTO) her files are here: this device's word on her, before the first Lulu is made */
     async function decide() {
         await ensureModels(["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
-        if (settle(tierNow(), make) === "today") { NEW.on = false; SEATED.car = null; LULU.look = "today"; } else { LULU.look = "new"; standing(); }
+        if (settle(tierNow(), make) === "today") { NEW.on = false; SEATED.car = LULU.inCar = null; LULU.look = "today"; } else { LULU.look = "new"; standing(); }
     }
     LULU.her = HER;
     if (NEW.on) {          // (…and in every copy of her car: friends', the garage's, the party's)
-        SEATED.car = carWithHer; on("boot", () => setTimeout(warmLittle, 4000));
+        SEATED.car = carWithHer; LULU.inCar = carWear; on("boot", () => setTimeout(warmLittle, 4000));
         for (const [k, h] of [["cameos_hairBouncy", "bouncy"], ["cameos_hairAvigail", "avigail"]]) { let was = models[k]; Object.defineProperty(models, k, { configurable: true, enumerable: true, get: () => (NEW.on && was && hairForCar(h)) || was, set(v) { was = v; } }); }
     }
     setPersonFactory((key, opts, dresser) => {

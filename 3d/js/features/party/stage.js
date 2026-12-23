@@ -172,7 +172,7 @@ export function hide() { if (S) S.set.hide(); }
 export const shown = () => !!S && ctx.view === S.set.view;
 
 /**
- * Line the cars up. list: [{uid, sk, hc, name, host, ready, status, me, rank (podium place 0..)}].
+ * Line the cars up. list: [{uid, sk, hc, ot (what she wears), name, host, ready, status, me, rank (podium place 0..)}].
  */
 export function layout(list) {
     if (!S) build();
@@ -193,7 +193,7 @@ export function layout(list) {
         }
         if (c.v.skin !== e.sk) c.v.setSkin(e.sk);
         if (e.hc) c.v.setHair(e.hc);
-        c.v.setStyle(e.hs);
+        c.v.setStyle(e.hs); c.v.setOutfit(e.ot);
         c.tag.set(e.name, skinHex(e.sk), { host: e.host, ready: e.ready, status: e.status, me: e.me });
         if (S.mode === "podium" && e.rank != null && e.rank < 3) {
             const p = S.podTops[e.rank];
