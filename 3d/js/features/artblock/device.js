@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
-import { FORCED } from "./index.js";
+import { FORCED, SWITCH } from "./index.js";
 import { BLOCK } from "./data.js";
 import { Check, readNote, writeNote, wake, known, short } from "./check.js";
 
@@ -11,8 +11,8 @@ export const player = !FORCED;
 const store = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
 export const DV = { note: null, check: null, tier: null, done: false, last: 0, held: 0, shownAt: 0, calm: 0, box: new THREE.Box3(new THREE.Vector3(BLOCK.x0 - 6, -1, BLOCK.south - 14), new THREE.Vector3(BLOCK.x1 + 6, 22, BLOCK.north + 14)) };
 if (player) { DV.note = wake(readNote(store)); if (short(navigator)) DV.note.no = "memory"; writeNote(store, DV.note); }
-/** Is the new look worth loading on this device? (today's look is remembered = nothing of it is fetched) */
-export function wanted() { return !player || !DV.done && known(DV.note, gfx.tier) !== "today"; }
+/** Is the new look for this device, at this graphics level? (no, or today's look is remembered = nothing of it is fetched. It never goes while she looks at it: AUTO may step down a level in the middle of the block) */
+export function wanted(AB) { return !player || (!DV.done && SWITCH.tiers[gfx.tier] && known(DV.note, gfx.tier) !== "today") || !!(AB.now && DV.last && ctx.town && ctx.town.built === AB.T && !ctx.view && seen(AB)); }
 
 const live = v => { if (!player || !!DV.note.live === v) return; DV.note.live = v ? 1 : 0; writeNote(store, DV.note); };
 /** NEW stands / is gone (main.js): while it stands the note says so, and a page that dies then is counted at the next start. */

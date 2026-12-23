@@ -7022,7 +7022,7 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 
 ## One block of Avenue J (`features/artblock/`, roadmap 91, `ci/artblock` — OFF, `?artblock=1`)
 
-The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, `main.js` is imported, and the pictures + models (`3d/trial/artblock/`,
+The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, `main.js` is imported, and the pictures + models (`3d/assets/artblock/`,
 1.8 MB, NOT in the app: `copy-web.js` stages a fixed list of folders) are fetched when she is in Midwood. Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
 * **It touches nobody's files.** `cut.js` swaps the INDEX of the town's merged clusters for one without the triangles that stand in the block's places; `crowd.js`
   steps in front of the crowd's figure pools (`homes/crowd.js › C.rigs`) and of people spawned one by one (`lulu/npc.js › NPC.live`); `cards.js` takes the flat

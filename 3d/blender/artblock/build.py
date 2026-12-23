@@ -1,6 +1,6 @@
-"""python 3d/blender/assets_artblock.py [--only pics,atlas,kit] -> 3d/trial/artblock/"""
+"""python 3d/blender/assets_artblock.py [--only pics,atlas,kit] -> 3d/assets/artblock/"""
 import os, sys, subprocess, time
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "trial", "artblock")); CACHE = os.environ.get("ARTBLOCK_CACHE", os.path.join("/tmp", "artblock-pics"))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "artblock")); CACHE = os.environ.get("ARTBLOCK_CACHE", os.path.join("/tmp", "artblock-pics"))
 A = sys.argv; ONLY = set(A[A.index("--only") + 1].split(",")) if "--only" in A else {"pics", "atlas", "kit", "people"}
 run = lambda *a: subprocess.run([sys.executable, *a], check=True)
 if "pics" in ONLY: run(os.path.join(HERE, "pics.py"), CACHE)
