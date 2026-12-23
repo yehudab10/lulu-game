@@ -293,7 +293,10 @@ def _cop(m, over):          # a pressed tunic over a pale shirt and a black tie,
 TUNIC = [(1.372, .072, .068, -.006), (1.350, .108, .084, -.006), (1.318, .158, .099, -.005), (1.278, .186, .114, -.003), (1.205, .187, .134, .005), (1.125, .174, .149, .012), (1.044, .170, .147, .006), (.967, .175, .152, 0), (.90, .189, .168, 0), (.79, .213, .195, 0)]
 
 
-def _nurse(m, over):          # scrubs: a crossed neck with a white edge, short wide sleeves over long white ones, three pockets · stethoscope, badge on a reel, pen, watch · the red bag
+HEART = [(-.034 * math.sin(t) ** 3, .0021 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) + .004) for t in np.linspace(0, 2 * PI, 25)[:-1]]          # (a heart on the first-aid bag, not a cross)
+
+
+def _nurse(m, over):          # scrubs: a crossed neck with a white edge, short wide sleeves over long white ones, three pockets · stethoscope, badge on a reel, pen, watch · the red bag with a heart
     if not over:
         shirt(m, 1.17, "crew", "#f7f9fb", cuff=False); i0 = len(m.P); sleeves(m, "cotton", TOP, prof=[(.13, .054, .056), (.20, .054, .056), (.24, .053, .055), (.36, .050, .053), (.400, .049, .052)], n=12, rows=6, bit="all"); wrist(m, "rib", r=.047, y=(.900, .860), button=False, bit="all"); dye(m, i0, NONE, "#f7f9fb", TOP)
         i0 = len(m.P); K = TUNIC; sh = Shell(K); op = vee(1.358, 1.185, .50); m.marks = [1.350, 1.318, 1.185]; coat_body(m, K, "cotton", op, rows=10, n=24, lining="#3b6c68", shape=lambda a, y, t: .007 * S(.45, 1, t) * math.cos(5 * a)); fl = [(-.056, .002, .002), (-.048, .052, .050), (-.016, .078, .074), (.03, .083, .080), (.12, .081, .080), (.205, .086, .087), (.214, .087, .088), (.216, .062, .064)]; sleeves(m, "cotton", OUTER, prof=fl, n=14, rows=8, bit="all")
@@ -312,7 +315,7 @@ def _nurse(m, over):          # scrubs: a crossed neck with a white edge, short 
     badge(m, sh, .80, 1.218, .050, .068, off + .001, "#1e88e5"); o, F = frame(sh, .80, 1.262, off + .002); plate(m, o, F, disc(.013, 9), .006, "plain", NONE, torso_w, "#1e88e5", CLOTH, .7, .002)
     if m.q > .5 and not over: o, F = frame(sh, .50, 1.196, .010); m.tube([o + F[1] * y for y in (-.030, .020, .024)], [(.0055, .0055), (.0055, .0055), (.0005, .0005)], 6, "plain", NONE, torso_w, tint="#1565c0", gloss=.5); box(m, o + F[2] * .007 + F[1] * .002, (.003, .030, .003), F, "shine", NONE, torso_w, bevel=.001, tint=GOLD, kind=METAL)
     o, w = case(m, (.250, .165, .094), ACC, "#ffffff", gloss=.45); X, Y, Z = SIDEWAYS; box(m, o + Y * .052, (.256, .010, .099), SIDEWAYS, "shine", NONE, w, bevel=.003, tint=STEEL, kind=METAL)
-    for s in ((1, -1) if m.q > .5 else (1,)): F = (X * s, Y, Z * s); q = .016; plate(m, o + Z * s * .047 - Y * .014, F, disc(.046, 14), .003, "plain", NONE, w, "#ffffff", CLOTH, .4); plate(m, o + Z * s * .050 - Y * .014, F, [(.034, -.011), (.034, .011), (.011, .011), (.011, .034), (-.011, .034), (-.011, .011), (-.034, .011), (-.034, -.011), (-.011, -.011), (-.011, -.034), (.011, -.034), (.011, -.011)], .003, "plain", ACC, w, "#ffffff", CLOTH, .4)
+    for s in ((1, -1) if m.q > .5 else (1,)): F = (X * s, Y, Z * s); q = .016; plate(m, o + Z * s * .047 - Y * .014, F, disc(.046, 14), .003, "plain", NONE, w, "#ffffff", CLOTH, .4); plate(m, o + Z * s * .050 - Y * .014, F, HEART if m.q > .5 else HEART[::3], .003, "plain", ACC, w, "#ffffff", CLOTH, .4)
 
 
 DENIM = "#46699b"

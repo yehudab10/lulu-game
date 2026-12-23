@@ -15,7 +15,7 @@ import { shared } from "../../core/save.js";
 import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
-import "./car.js";                 // (her improved car: ctx.carBuild)
+import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle } from "./little.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
 const OFF = Q.get("look") === "0";
@@ -46,6 +46,10 @@ if (!OFF) {
     if (mine) pre[mine] = FILES[mine];
     registerModels(pre, { preload: true });
     registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style)); }          /* (or a scene that starts at once would be played by today's) */
+    if (NEW.on) {          // (…and in every copy of her car: friends', the garage's, the party's)
+        SEATED.car = carWithHer; on("boot", () => setTimeout(warmLittle, 4000));
+        for (const [k, h] of [["cameos_hairBouncy", "bouncy"], ["cameos_hairAvigail", "avigail"]]) { let was = models[k]; Object.defineProperty(models, k, { configurable: true, enumerable: true, get: () => (was && hairForCar(h)) || was, set(v) { was = v; } }); }
+    }
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
         const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)

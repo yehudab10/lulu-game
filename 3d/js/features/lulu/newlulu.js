@@ -15,6 +15,7 @@ let coming = null;
 const picture = () => map, getPicture = () => coming || (coming = squeeze(DIR + "lulu.webp", ctx.renderer, { aniso: 4, half: !!(ctx.gfx && ctx.gfx.tier === "low") }).then(t => { map = t; }));
 /** what she needs before she can be shown at all: herself in her own clothes, and in what she has on */
 export const preload = hair => Promise.all([loadShapes([...lookOf({}).parts, ...lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: HAIRS[hair] ? hair : "sheitel" }).parts].map(p => p[0]).filter((s, i, l) => l.indexOf(s) === i)), new Promise(r => { const f = () => (ctx.renderer ? r(getPicture()) : setTimeout(f, 30)); f(); })]);
+export const pictureNow = () => map;
 export const ready = () => !!map && lookOf({}).parts.every(p => has(p[0]));
 /** key "luluPerson_bouncy" → "bouncy" */
 export const hairOf = key => { const h = String(key).split("_")[1] || "sheitel"; return HAIRS[h] ? h : "sheitel"; };
