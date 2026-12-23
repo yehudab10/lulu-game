@@ -11,6 +11,7 @@ import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 import { ctx } from "../../core/ctx.js";
 
 /** A shop's KIND from its data row (its emoji): what its shelves hold + its floor. Unknown → "goods" (boxes, room.js). */
+import { WARES } from "./room-wares.js";
 const KINDS = { books: "📚📖", deli: "🐟🥩🍲🍣🥘👑", bakery: "🥐🥯☕", grocery: "🛒🥑💐🌿", style: "💇👕👓" };
 export function shopKind(row) {
     const e = String((row && row.emoji) || "");
@@ -20,7 +21,7 @@ export function shopKind(row) {
 
 const shade = (hex, f) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, f); return "#" + c.getHexString(); };
 
-export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods", rnd = Math.random }) {
+export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods", sig = "", rnd = Math.random }) {
     const Dz = dresser(rt), low = Dz.low;
     const wain = shade(wallC, -0.14), rail = shade(accent, 0.2);
 
@@ -114,7 +115,12 @@ export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods
     {
         Dz.cluster("display");
         const TX = -2.9, TZ = -0.25, TY = 0.84;
-        if (kind === "grocery") {
+        if (WARES[sig]) {
+            // (🪑 the shop's OWN thing — room-wares.js: on the table, and a piece on the floor right of the door)
+            const F = { x: 2.75, z: -0.25 };
+            WARES[sig](Object.assign(Object.create(Dz), { cluster() { /* one cluster */ } }), F, { x: TX, y: TY, z: TZ }, accent);
+            rt.cols.push({ id: "sig", x0: F.x - 0.8, x1: F.x + 0.8, z0: F.z - 0.5, z1: F.z + 0.5, on: true });
+        } else if (kind === "grocery") {
             for (const [dx, dz, c] of [[-0.45, -0.18, "#E53935"], [0.0, 0.15, "#7CB342"], [0.45, -0.15, "#FB8C00"]]) {
                 Dz.block(0.36, 0.14, 0.3, "#B58A5A", TX + dx, TY, TZ + dz); Dz.box(0.37, 0.02, 0.31, "#8D6534", TX + dx, TY + 0.13, TZ + dz);
                 if (!low) for (let k = 0; k < 6; k++) Dz.sph(0.055, c, TX + dx - 0.11 + (k % 3) * 0.11, TY + 0.18, TZ + dz - 0.06 + Math.floor(k / 3) * 0.12);

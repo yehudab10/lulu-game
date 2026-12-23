@@ -11,6 +11,7 @@
 // origin, so a run that starts at s = 12 drives right past it); it hides itself
 // once the car is ~900 m away. Colliders live in chunk 0 like any other house.
 import * as THREE from "three";
+import { seeThrough } from "../../core/seethrough.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { models, cloneWithColors, findNodes, ensureModels, instanced } from "../../models.js";
@@ -265,7 +266,7 @@ function buildTownHome(spot, town) {
     g.add(drive);
     // a hedge round the sides + back of the lot (the street front stays open): the neighbours' houses are solid only on
     // their street side, so without it she could walk from her yard into their side / back walls (QA, qa7)
-    const hm = mats().hedge || (mats().hedge = new THREE.MeshStandardMaterial({ color: "#3F7A3A", roughness: 1 }));
+    const hm = mats().hedge || (mats().hedge = seeThrough(new THREE.MeshStandardMaterial({ color: "#3F7A3A", roughness: 1 }), { all: true }));      // (it thins out right at the lens, like every other bush: it filled the bottom of a phone in the very first picture)
     for (const e of lotEdges(spot)) {
         const hg = new THREE.BoxGeometry(HEDGE.t, HEDGE.h, e.len);
         const m = new THREE.Mesh(hg, hm);
@@ -528,6 +529,12 @@ export function lensMaxY(x, z) {
     const E = B.eave, L = toHouse(B, x, z, _hd), n = EAVE_NEAR;
     return L.x > E.x0 - n && L.x < E.x1 + n && L.z > E.z0 && L.z < E.z1 + n ? E.y0 + 0.25 - EAVE_DROP : null;      // (y0 is the slab's underside less 0.25)
 }
+/** Is (x, z) on the family porch — under its roof, in front of the wall? */
+export function onPorch(x, z) {
+    const B = houseBox(); if (!B || !B.eave) return false;
+    const E = B.eave, L = toHouse(B, x, z, _hd);
+    return L.x > E.x0 && L.x < E.x1 && L.z > E.z0 - 1.2 && L.z < E.z1;
+}
 /** Tests: (x, z) in the house's own frame. */
 export function houseLocal(x, z) { const B = houseBox(); if (!B) return null; const L = toHouse(B, x, z, {}); return [+L.x.toFixed(2), +L.z.toFixed(2), +B.x0.toFixed(1), +B.x1.toFixed(1), +B.z0.toFixed(1), +B.z1.toFixed(1)]; }
 /** Tests: is a lens at (x, y, z) up by the porch roof (near / under it, higher than lensMaxY allows)? */
@@ -705,6 +712,8 @@ export function homeTick(dt) {
 export function peopleTick(dt, mood = null) {
     const { dina, lulu, pinsky } = home.people, t = ctx.time;
     const arriving = home.phase === "arriving";
+    // (🕖 in the middle of the night she's in bed — her room's door is inside; the title keeps its picture)
+    if (dina && ctx.state !== "title") dina.obj.visible = arriving || !(ctx.houseHours && ctx.houseHours.part() === "late"); else if (dina) dina.obj.visible = true;
     if (dina) {
         if (mood === "bye" || mood === "go") dina.update(dt, { sit: false, wave: true, cheer: mood === "go" });
         else if (arriving && home.ride && home.ride.m > home.ride.path.length * 0.5) dina.update(dt, { cheer: true });

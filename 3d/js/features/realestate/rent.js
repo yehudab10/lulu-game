@@ -26,10 +26,13 @@ const valueOfOwned = (id, h) => valueOf({ id, price: (h && h.price) || 0 });
 
 // ── tenants ──────────────────────────────────────────────────────────────
 export const tenantOf = id => { const r = S.rent[id]; return r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null; };
-/** Find a tenant for one of her homes: they move in tomorrow (the next played day). → the tenant | null */
-export function findTenant(id) {
+/** Find a tenant for one of her homes: they move in tomorrow (the next played day). who: that one (TENANTS index). → the tenant | null */
+export function findTenant(id, who = null) {
     if (!registry.mine(id) || tenantOf(id)) return null;
-    const k = Math.floor(Math.random() * TENANTS.length);
+    // (nobody rents two of her homes at once while there is somebody else to ask; who never moves in by themselves: `only`)
+    const taken = new Set(Object.values(S.rent).filter(r => r && r.tenant != null).map(r => r.tenant % TENANTS.length));
+    const all = TENANTS.map((x, i) => i).filter(i => !TENANTS[i].only), free = all.filter(i => !taken.has(i)), L = free.length ? free : all;
+    const k = who != null && TENANTS[who] ? who : L[Math.floor(Math.random() * L.length)];
     S.rent[id] = { tenant: k, since: today() + 1, pile: 0 };
     saveSoon();
     emit("realestate:tenant", { id, phase: "in", who: TENANTS[k].name });
@@ -52,13 +55,13 @@ export function tenantOut(id) {
  *  empties a flat now and then. The whole day's figure moves with it, bills too, so one more house still always adds. */
 const feels = town => (ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price("rent", town, true) : { x: 1, do: "" });
 export const LEAVES = 0.05;
-const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };      // (mixed: without it two days that differ by one digit came out side by side, and a tenant who was away was away for ten days in a row)
 export function rentToday(d = today()) {
     const rows = [], mine = registry.listFor(null).filter(h => !h.seized && !h.lost);
     mine.forEach((h, n) => {
         const r = S.rent[h.id];
         if (!r || r.tenant == null || d < r.since) return;
-        const law = feels(h.town), vacant = hashOf(`${h.id}|${d}`) < RENT.vacancy + (law.do === "raise" ? LEAVES : 0);
+        const law = feels(h.town), vacant = !(ctx.landlady && ctx.landlady.settled(h.id)) && hashOf(`${h.id}|${d}`) < RENT.vacancy + (law.do === "raise" ? LEAVES : 0);      // (a tenant for life is never away: features/landlady)
         rows.push({ id: h.id, n: Math.round(netRent(valueOfOwned(h.id, h), n, vacant) * law.x) || 0, vacant, law: law.do });
     });
     return rows;

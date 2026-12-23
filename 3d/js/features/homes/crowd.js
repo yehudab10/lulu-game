@@ -26,6 +26,8 @@ import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock a
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 import { idleAt, hn } from "../../core/idles.js";
+import { SMALLTALK, SMALLTALK_LATE, SMALLTALK_KIDS } from "../memory/talk-data.js";
+import { AV, spawnAvenue, avenueAt, avenueTick } from "./avenue.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -125,8 +127,15 @@ export function startCrowd(T, def, homes, opts = {}) {
         const node = findNodes(models.homesStreet, "Prop_" + name)[0];
         if (node) { C.props[name] = new Rig(node, [], n, { name }); C.group.add(C.props[name].group); }
     }
+    // (🛍️ the avenue's people — avenue.js: what she bought, the phone she's looking at)
+    if (cfg.avenue) for (const [name, n] of [["ShopBag", 16], ["Phone", 6]]) { C.props[name] = new Rig(handProp(name), [], n, { name }); C.group.add(C.props[name].group); }
     C.lod = new LodCrowd(cfg.lod || 140); C.group.add(C.lod.im);
-    C.nearCap = (cfg.near && cfg.near.max) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
+    // (LOW's figures have no lighter one for the middle distance, and a busy avenue filled the cap: +115k triangles on the weakest phones.
+    //  AV.near is how many are whole there — more than were ever near her on a street before the avenue had people)
+    const tier = ctx.gfx ? ctx.gfx.tier : q;
+    // (the thinned figure sooner than skinrig's 15 m where every triangle counts: at 2× a phone's size nobody can tell it from the whole one at 5 m)
+    C.farAt = tier === "high" ? SKIN_FAR.at : 8.5;
+    C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && AV.near[tier]) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();
     C.blobMat = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: "#000000", opacity: 0.32 });
@@ -168,6 +177,15 @@ export function startCrowd(T, def, homes, opts = {}) {
             if (i < must.length) type = must[i];
             addWalker(type, st, st.a0 + 6 + R() * (st.a1 - st.a0 - 12), R() < 0.5 ? 1 : -1, R() < 0.5 ? 1 : -1, R);
         }
+        // 🛍️ the shopping streets' own people, by the hour (avenue.js)
+        if (cfg.avenue) try {
+            const key = sharedTown() ? sharedRng : () => R;
+            spawnAvenue({ town: def.id, rng: key, scale, add: (look, type, AR) => {
+                if (!C.rigs[look]) return null;
+                const p = basePed({ kind: "walker", type, look, colors: colorsFor(look, AR), st: PL.STREETS[0], along: 0, dir: 1, side: 1, lat: 0, want: 0, rnd: AR(), lastNode: null, base: 1.2, errand: true });
+                C.peds.push(p); return p;
+            } });
+        } catch (e) { console.error("[homes] avenue", e); }
         // porches, lawns, driveways
         const pm = Object.entries(cfg.porchMix), pmW = pm.reduce((a, [, w]) => a + w, 0);
         const cap = Math.round(40 * scale);
@@ -251,8 +269,19 @@ function blockRing(b) {
     const pts = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]];
     return { pts, len: 2 * (X1 - X0 + Z1 - Z0), area: (b.x1 - b.x0) * (b.z1 - b.z0) };
 }
+/** The avenue's clock: the world's online, the game's own otherwise (it stops with the game). */
+const avenueClock = () => (sharedTown() || (ctx.party && ctx.party.active && ctx.worldClock) ? sharedClock() : ctx.time);
+/** What she carries: a paper bag from a shop, a phone (a few boxes, one draw each for the whole town). */
+function handProp(name) {
+    const g = new THREE.Group(), box = (w, h, d, y, z, color, x = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.8 })); m.position.set(x, y, z); g.add(m); };
+    if (name === "Phone") { box(0.075, 0.15, 0.014, 0.05, 0.03, "#263238"); box(0.062, 0.128, 0.004, 0.05, 0.02, "#B3E5FC"); return g; }
+    box(0.26, 0.28, 0.13, -0.27, 0, "#E9D8B4"); box(0.264, 0.07, 0.134, -0.27, 0, "#D81B60"); box(0.2, 0.09, 0.08, -0.1, 0, "#FAFAFA");
+    for (const x of [-0.07, 0.07]) box(0.014, 0.15, 0.014, -0.075, 0.05, "#C9B48A", x);
+    return g;
+}
 /** A walker's local pose on its ring at world time t (s). */
 function ringAt(p, t, o) {
+    if (p.av) return avenueAt(p, t, o);
     if (p.blk.lane) {
         // up and down one street's sidewalk (the town's entry road: no block to go round)
         const L = p.blk, len = L.a1 - L.a0, x = (p.ph + p.base * t) / len, f = ((x % 2) + 2) % 2, dir = f < 1 ? 1 : -1;
@@ -321,6 +350,7 @@ function ringStep(p, dt, t) {
     toWorld(_rp.x, _rp.z, p);
     p.x += p.ox; p.z += p.oz;
     p.lh = wH(_rp.h);
+    if (p.av) p.base = _rp.v;
     p.speed = p.base;
 }
 const _tb = {}, _tb2 = {};
@@ -570,7 +600,7 @@ function addBike(st, along, dir, R) {
  *  along a curve at up to BIKE.catchK × its speed, turning at most BIKE.turn rad/s — main put it there on one frame.
  *  Without dt (a respawn, out of sight) it's simply put there. */
 export const BIKE = { catchK: 1.3, turn: 3.2, snap: 25 };
-const _bk = { x: 0, z: 0 };
+const _bk = { x: 0, z: 0 }, _av = { x: 0, z: 0 }, _avo = {};
 function bikePlace(p, dt) {
     const lane = p.dir * (3.5 * (p.st.lanes || 1) - 0.9);
     const pt = streetPoint(p.st, p.along, lane, _p);
@@ -638,15 +668,22 @@ export function tickCrowd(dt) {
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
     C.lod.begin();
-    let blobs = 0, leashes = 0, wt = 0;
+    let blobs = 0, leashes = 0, wt = 0, at = 0;
     const lpos = C.leash.geometry.attributes.position;
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
+        // 🛍️ the avenue's people: where the clock has them, whether they're out at this hour (avenue.js) — nothing while she's far
+        if (p.av && p.blk && !p.stunt) {
+            const r = p.blk;
+            if (r.fr !== C.frame) { r.fr = C.frame; toWorld(r.x + r.ux * r.len / 2, r.z + r.uz * r.len / 2, _av); r.on = Math.hypot(_av.x - lp.x, _av.z - lp.z) < AV.far + r.len / 2; }      // (once a row)
+            if (!r.on) { p.vis = false; p.avOn = null; nHid++; p.out = false; continue; }
+            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
+        }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
-        const out = p.nightOnly ? nightOut
+        const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
         p.out = !!out && !(p.show && !p.show());
-        if (!p.out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
+        if (!p.out) { nHid++; if (!p.av && NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         // 💥 (ci/ruckus) somebody in a hit: features/ruckus moves + turns them (stuntPed below); the street's own life waits
         const sn = p.stunt || null;
@@ -678,7 +715,8 @@ export function tickCrowd(dt) {
         if (sn) p.acc = 0;
         else if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
-            if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
+            if (p.av) ringStep(p, sdt, at || (at = avenueClock()));
+            else if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.kind === "walker" && !(p.chatT > 0)) stepWalker(p, sdt);
             if (p.chatT > 0) p.chatT -= sdt;      // (a walker she said hi to stops for the chat)
@@ -727,6 +765,7 @@ export function tickCrowd(dt) {
     C.leash.geometry.setDrawRange(0, leashes * 2); C.leash.visible = leashes > 0; if (leashes) lpos.needsUpdate = true;
     // porch lights at night
     C.lights.visible = night > 0.08; C.lights.material.opacity = Math.min(1, night * 1.4);
+    if (foot && !ctx.dialogOpen) overhear(dt, lp);
     tickAnchors(dt);
     tickSound(dt, lp, night, wet);
     Object.assign(C.stats, { near: nNear, far: nFar, hidden: nHid, nightOut: nNight, home: nHome, ms: C.stats.ms * 0.9 + (performance.now() - t0) * 0.1 });
@@ -750,7 +789,7 @@ export function stuntPed(p, S) {
 const _p2 = { x: 0, z: 0 };
 /** Where the street wants them back (a ring walker: where the world clock has them; a porch / a stander: their spot); null = anywhere. */
 export function stuntHome(p, out = { x: 0, z: 0 }) {
-    if (p.blk) { ringAt(p, sharedClock(), _rp); toWorld(_rp.x, _rp.z, out); return out; }
+    if (p.blk) { ringAt(p, p.av ? avenueClock() : sharedClock(), _rp); toWorld(_rp.x, _rp.z, out); return out; }
     if (p.kind === "walker" && !p.tour) return null;
     return out;
 }
@@ -765,7 +804,7 @@ function drawNear(p, dt) {
     const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : p.go || 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
     const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
-        photo: p.pose === "photo" || p.photoT > 0, hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
+        photo: p.pose === "photo" || p.photoT > 0, phone: !!p.phone && walk <= 0.05 && !(p.chatT > 0), hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
         // the bike, the rider on it, the bag on the rack
         const bi = C.bike.add(p, null);
@@ -785,6 +824,8 @@ function drawNear(p, dt) {
             poseRig(brig, p.buddy, _body, { walk, talk: true }, p.phase + 1.3, p.t + 2);
         }
     }
+    const hand = pose.phone ? "Phone" : p.bagOn && !p.stunt && !pose.wave && !pose.point ? "ShopBag" : null;
+    if (hand && C.props[hand]) { const k = C.props[hand].add(p, null); if (k >= 0) { _m.compose(_v.set(0, -(HAND[p.look] || 0.47), 0.04), _q.identity(), _s.set(1, 1, 1)); C.props[hand].pose(k, "_rest", _m.premultiply(_arm)); } }
     // props: [name, "hand"] in the right hand, or [name, x, y, z] in the ped's frame
     for (const pr of p.props || []) {
         const R = C.props[pr[0]];
@@ -848,7 +889,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
     // (🔭 a skinned person past SKIN_FAR.at m — each at their own distance — is drawn as the far figure: skinrig.js › thinSkin)
     // (hysteresis: 1.5 m each way, so nobody flips figure and back at the line — lookpass5crowd's flicker check)
-    const far = !!rig.mid && p.dist > SKIN_FAR.at + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
+    const far = !!rig.mid && p.dist > (C.farAt || SKIN_FAR.at) + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
     p.wasFar = far;
     const i = rig.add(p, p.colors, far);
     if (i < 0) return;
@@ -878,6 +919,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     let sway = 0;
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
+    if (o.phone) { armR = -1.25; armRz = -0.2; }
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) { const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
@@ -925,6 +967,7 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
+    if (o.phone) { armR = -0.72; armRz = -0.22; elbowR = 1.25; bodyX += 0.05; }
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) {
         const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w;
@@ -959,7 +1002,13 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     const slow = foot || ctx.car.speed < 6;
     if (!slow || C.said > 0 || p.kind === "bike") return;
     // the gossip: is that THE Lulu?
-    if (!p.gossiped && d < 10 && notoriety() >= 1 && RND() < 0.02) {
+    // (🗣️ what she's known for these days — memory/talk.js: the mayor, the stage, the robber she stopped, the night in the precinct)
+    if (!p.gossiped && d < 7 && foot && !(C.gossT > ctx.time) && !p.chatT && p.type !== "talk" && ctx.blocktalk && RND() < 0.03) {
+        const own = ctx.blocktalk.line(p.look === "kid" ? "kid" : "pass");
+        C.gossT = ctx.time + (own ? 16 : 6);
+        if (own) { p.gossiped = true; C.said = 4; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2.4; if (p.look === "kid") p.waveT = 1.6; sayAt(p, own, 2.8, "nice", true); emit("homes:gossip", { line: own, about: true }); emit("stat", { id: "homesGossip", n: 1 }); return; }
+    }
+    if (!p.gossiped && d < 10 && notoriety() >= 1 && !(ctx.blocktalk && ctx.blocktalk.topics().length) && RND() < 0.02) {
         p.gossiped = true; C.said = 5;
         const line = sayPick(p, "gossip", PED.gossip, 6).replace("{fam}", C.burgled ? (/(s|z|x|sh|ch)$/i.test(C.burgled) ? C.burgled + "es" : C.burgled + "s") : "Goldbergs");
         p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 3; p.pointT = 1.6;
@@ -979,6 +1028,26 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
         if (RND() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
         emit("homes:wave", { id: p.id });
     }
+}
+/** 💬 Two people on the pavement talk: one line, then the other's answer — about her now and then (memory/talk.js), else about
+ *  nothing much. She hears it when she walks by. */
+function overhear(dt, lp) {
+    const O = C.over;
+    if (O) { O.t -= dt; if (O.t <= 0) { C.over = null; if (O.b.vis && C.peds.includes(O.b)) { sayAt(O.b, O.l, 2.8, "nice", O.own); if (O.own) { O.b.lookAt = { x: lp.x, z: lp.z }; O.b.lookAtT = 1.6; } } } return; }
+    if ((C.overT = (C.overT == null ? 3 : C.overT) - dt) > 0 || C.said > 0) return;
+    C.overT = 1;
+    let a = null, bd = 7.5;
+    for (const p of C.peds) if (p.type === "talk" && p.vis && !p.stunt && !(p.chatT > 0)) { const d = Math.hypot(p.x - lp.x, p.z - lp.z); if (d < bd) { bd = d; a = p; } }
+    if (!a) return;
+    const b = C.peds.find(p => p !== a && p.type === "talk" && p.vis && !p.stunt && p.blk === a.blk && p.av.g === a.av.g);
+    if (!b) return;
+    const own = a.look !== "kid" && ctx.blocktalk && Math.random() < 0.5 ? ctx.blocktalk.line("chat") : null, h = ctx.daytime ? ctx.daytime.hourNow() : 12;
+    const l = own || sayPick(a, "small", a.look === "kid" && b.look === "kid" ? SMALLTALK_KIDS : (h > 21.5 || h < 4) && Math.random() < 0.5 ? SMALLTALK_LATE : SMALLTALK, 20);
+    if (!l) return;
+    C.overT = 13 + RND() * 9; C.said = 6;
+    sayAt(a, l[0], 2.6, "nice", !!own);
+    C.over = { b, l: l[1], t: 2.7, own: !!own };
+    emit("homes:overheard", { line: l[0], about: !!own });
 }
 /** She honked: the nearest folks react — a grown-up jumps and points (and yells, or a "Nu?!"), a kid waves back. */
 export function crowdHonk() {
@@ -1058,6 +1127,7 @@ export const crowdTalkSpot = {
         const p = nearPed;
         if (!p) return;
         p.lookAt = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }; p.lookAtT = 3; p.chatT = 3;
+        if (!p.lemonade && !(ctx.time - (p.hiAt == null ? -99 : p.hiAt) < 60)) { p.hiAt = ctx.time; emit("stat", { id: "footChats", n: 1 }); }      // (Ima's "say hi to 2 people" — only the highway's walkers ever counted; the same person counts once a minute)
         // 🎥 a two-shot for the chat (core/talkcam.js) — the figure is instanced: a live spot where they stand
         if (ctx.talkcam) ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62,
             face: (x, z) => { p.lookAt = { x, z }; p.lookAtT = Math.max(p.lookAtT || 0, 0.5); } }, 2.9);
@@ -1072,6 +1142,7 @@ export const crowdTalkSpot = {
         // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
         let hi = null;
         try { hi = HOOKS.sayHi && p.type !== "mail" && !p.lines ? HOOKS.sayHi(p, C.def && C.def.id) : null; } catch (e) { hi = null; }
+        if (!hi && !p.lines && p.type !== "mail" && ctx.blocktalk && Math.random() < 0.6) hi = ctx.blocktalk.line(p.look === "kid" ? "kid" : "hi");
         if (hi) { sayAt(p, hi, Math.max(3.0, hi.length / 17), "nice", true); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
         const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;

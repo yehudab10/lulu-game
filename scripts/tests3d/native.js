@@ -55,7 +55,8 @@ function fakeCapacitor() {
     list: async () => ({ bundles: Object.entries(st.bundles).map(([id, b]) => ({ id, version: b.version, status: b.status })) }),
     notifyAppReady: async () => { ulog.push("ready"); if (window.__otaMarker === "next") {
         // Observe the normal Play gate without mutating the save by starting a run.
-        const { ctx } = await import(location.origin + dirOf(st.current) + "3d/js/core/ctx.js");
+        while (!window.__lulu3d) await new Promise(r => setTimeout(r, 20));          // (the running game's own ctx: the app plays the pack, an import would be a second copy)
+        const { ctx } = window.__lulu3d;
         ctx.playGate = () => { window.__continued = (window.__continued || 0) + 1; };
       } if (st.current !== "builtin") { st.bundles[st.current].status = "success"; st.fallback = st.current; saveSt(); } return { bundle: cur() }; },
     addListener: async (event, fn) => { window.__progress = fn; return { remove() { delete window.__progress; } }; },
@@ -169,6 +170,10 @@ module.exports = {
     // a coin balance written by "the old app" (the classic 2D game at the same origin)
     await t.L(`(() => { const s = JSON.parse(localStorage.getItem("luluSaveV2") || "{}"); s.totalCoins = 4321; s.ownedSkins = ["pink", "blue"]; localStorage.setItem("luluSaveV2", JSON.stringify(s)); })()`);
 
+    // (every model the game registers, from the source page: the app's bundle has no source files to ask)
+    const MODELS = await t.L(`import("./js/models.js").then(m => Object.values(m.modelFiles()))`);
+    t.check("web: the game registers its models", MODELS.length > 300, String(MODELS.length));
+
     // ── 2. the staged app bundle (www/) with a fake Capacitor ─────────────
     let staged = "";
     try { staged = execFileSync(process.execPath, [path.join(ROOT, "scripts", "copy-web.js")], { cwd: ROOT, encoding: "utf8" }); }
@@ -221,7 +226,7 @@ module.exports = {
       t.check("launcher: a loop stops after 3 rounds and shows a note instead", replaced === 3 && noted, `replaced ${replaced}×, note ${noted}`);
     }
 
-    await t.page.goto(`${origin}/www${nativeEntry}?test&enable=ads`);
+    await t.page.goto(`${origin}/www${nativeEntry}?test&pack=1&enable=ads`);
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "app bundle: native entry boots to the title", 120000)) return;
     t.check("app bundle: native on (Capacitor + AdMob + Haptics)", await g(`ctx.native.active && ctx.ads.native && ctx.haptics.native`));
     t.check("app bundle: the shared save carried over (same origin, new path)",
@@ -229,13 +234,14 @@ module.exports = {
 
     // everything the game can load is in the bundle (lazy models too), plus the Classic 2D page + music
     const missing = await t.L(`(async () => {
-      const m = await import(new URL("js/models.js", location.href).href);
-      const urls = Object.values(m.modelFiles()).concat(["../classic.html", "../game.js", "../style.css", "../luludriving.mp3", "../story-beach.mp3", "../dina.mp3", "../"]);
+      const urls = ${JSON.stringify(MODELS)}.concat(["../classic.html", "../game.js", "../style.css", "../luludriving.mp3", "../story-beach.mp3", "../dina.mp3", "../"]);
       const out = [];
       for (const u of urls) { const r = await fetch(u); if (!r.ok) out.push(r.status + " " + u); else await r.arrayBuffer(); }   // GET + read it all (a HEAD the test server answers with a body counts as a failed request)
       return out;
     })()`);
     t.check("app bundle: every registered model, the music and Classic 2D are in www/", missing.length === 0, missing.slice(0, 5).join(" | "));
+    t.check("app bundle: it plays the pack, and carries no other source than the starter and the notes", await t.L(`window.__lulu3dPack === true`)
+      && fs.readdirSync(path.join(ROOT, "www", "3d", "js"), { recursive: true }).filter(f => String(f).endsWith(".js")).length === 2);
     t.check("app bundle: everything the page loaded came from www/", await t.L(`performance.getEntriesByType("resource").filter(e => e.name.startsWith(location.origin) && !new URL(e.name).pathname.startsWith("/www/")).length === 0`));
 
     // ATT → AdMob.initialize (after the ~1.2 s launch delay)
@@ -333,7 +339,7 @@ module.exports = {
       put("launch.json", Object.assign(manifestOf("www-ota-launch", origin), { notes: [
         { title: "🛝 A slide in the park", text: "Climb up and slide down.", id: "t-ota-slide", date: "2026-01-02", kind: "small", emoji: "🛝", t: "A slide in the park" },
         { title: "no id (an old channel's note)", text: "ignored by the list" }] }));
-      const open = (q, label) => t.page.goto(`${origin}/www/3d/?test&otaManifest=${q}`).then(() => t.until(`window.__lulu3d && __lulu3d.state === "title"`, label, 120000));
+      const open = (q, label) => t.page.goto(`${origin}/www/3d/?test&pack=1&otaManifest=${q}`).then(() => t.until(`window.__lulu3d && __lulu3d.state === "title"`, label, 120000));
       const otaLog = () => t.L(`window.__otaLog || []`);
       const fake = () => t.L(`JSON.parse(localStorage.getItem("__fakeCapgo"))`);
 
@@ -421,7 +427,7 @@ module.exports = {
         await g(`ctx.whatsnew.debug.incoming.map(n => n.id).join() === "t-ota-slide" && ctx.whatsnew.debug.history().some(n => n.id === "t-ota-slide") && ctx.whatsnew.unseen().includes("t-ota-slide")`),
         await g(`JSON.stringify(ctx.whatsnew.debug.incoming)`));
       t.check("ota: …still the old copy (nothing switched under the title)", await t.L(`window.__otaMarker !== "launch"`));
-      await t.page.goto(`${origin}/www/3d/?test&otaManifest=/www-ota-test/launch.json`);
+      await t.page.goto(`${origin}/www/3d/?test&pack=1&otaManifest=/www-ota-test/launch.json`);
       const launched = await t.until(`location.pathname.startsWith("/www-ota-launch/") && window.__otaMarker === "launch" && window.__lulu3d && __lulu3d.state === "title"`,
         "ota: the next launch opens ON the copy that was ready (before the title)", 180000);
       if (!launched) t.check("ota: (why the launch switch didn't happen)", false, await g(`ctx.native.ota.debug.state.log.slice(-6).join(" | ")`) + " · " + await t.L(`location.pathname`));
@@ -442,7 +448,7 @@ module.exports = {
       // the app never shows a silent screen: a copy whose game code doesn't load → after a while a plain panel
       // (what failed, which copy) with "Use the built-in copy" → back to the bundled game, that copy never retried
       await t.L(`(() => { const st = JSON.parse(localStorage.getItem("__fakeCapgo")); st.bundles.dead = { version: "test-dead", status: "success", dir: "/www-ota-bad/" }; st.current = "dead"; localStorage.setItem("__fakeCapgo", JSON.stringify(st)); })()`);
-      await t.page.goto(`${origin}/www-ota-bad/3d/?test&stuck=3000`);
+      await t.page.goto(`${origin}/www-ota-bad/3d/?test&pack=1&stuck=3000`);
       const panel = await t.until(`!!document.getElementById("nativeStuck") && /test-dead/.test(document.getElementById("nsVer").textContent)`, "stuck: the panel appears", 60000);
       if (panel) {
         t.check("stuck: it says the game didn't start + which copy", await t.L(`/didn't start/.test(document.getElementById("nativeStuck").textContent) && /downloaded/.test(document.getElementById("nsVer").textContent)`));

@@ -22,6 +22,7 @@ import { dissolve } from "../../core/transition.js";
 import { models, ensureModels, registerModels, findNodes } from "../../models.js";
 import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
+import { rayTree, treeHits } from "../../core/raytree.js";
 import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
@@ -301,53 +302,8 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
 const FADE_AT = [0.95, 1.5];
-// 🎯 a big mesh's triangles in 2 m cells, for the camera's rays only (never drawn): each chunk shares the mesh's positions
-// and holds its own index — the same triangles, one chunk each, so a ray meets exactly what it met on the whole mesh.
-// Only a plain indexed / non-indexed mesh with one material, no groups, no morphs, the whole draw range — and static.
+// (🎯 the camera's rays meet a mesh through its tree of boxes — core/raytree.js: the same hits, without sweeping every triangle)
 const MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
-const CHUNKS = new WeakMap(), CHUNK_MIN = 1500, CHUNK_CELL = 2;
-function rayChunks(g, mat) {
-    const pos = g.attributes.position, idx = g.index;
-    let e = CHUNKS.get(g);
-    if (e) {
-        // (STATIC geometry only: a mesh whose positions / index change — a crowd baked into one mesh every frame — would
-        //  leave its chunks' cells and bounds behind; once seen changing it is tested whole, as before, for good)
-        if (e.ch && (e.pos !== pos || e.pv !== pos.version || e.idx !== idx || (idx && e.iv !== idx.version))) e.ch = null;
-        return e.ch;
-    }
-    const n = (idx ? idx.count : pos.count) / 3;
-    let ch = null;
-    if (n >= CHUNK_MIN && !Array.isArray(mat) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity && Number.isInteger(n)) {
-        const cells = new Map(), vi = k => idx ? idx.getX(k) : k;
-        for (let t = 0; t < n; t++) {
-            const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2);
-            const key = Math.floor((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3 / CHUNK_CELL) + "," + Math.floor((pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3 / CHUNK_CELL) + "," + Math.floor((pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3 / CHUNK_CELL);
-            let L = cells.get(key);
-            if (!L) cells.set(key, L = []);
-            L.push(a, b, c);
-        }
-        ch = [];
-        for (const L of cells.values()) {
-            const cg = new THREE.BufferGeometry();
-            cg.setAttribute("position", pos);
-            cg.setIndex(L);
-            // (bounds from THIS chunk's vertices: computeBounding* would measure the whole shared position buffer)
-            const bb = cg.boundingBox = new THREE.Box3(), v = new THREE.Vector3();
-            for (const k of L) bb.expandByPoint(v.fromBufferAttribute(pos, k));
-            const sp = cg.boundingSphere = new THREE.Sphere(bb.getCenter(new THREE.Vector3()), 0);
-            let r2 = 0; for (const k of L) r2 = Math.max(r2, sp.center.distanceToSquared(v.fromBufferAttribute(pos, k)));
-            // (a hair of margin: a ray exactly along a seam between two cells — or a flat chunk's box, which has no thickness —
-            //  missed both neighbours' bounds by the last decimal and went through the mesh; the triangles decide, not the box)
-            sp.radius = Math.sqrt(r2) + 1e-3; bb.expandByScalar(1e-3);
-            const m = new THREE.Mesh(cg);
-            m.userData.rayChunk = true;
-            m.matrixAutoUpdate = false;
-            ch.push(m);
-        }
-    }
-    CHUNKS.set(g, { ch, pos, pv: pos.version, idx, iv: idx ? idx.version : 0 });
-    return ch;
-}
 const NLO = new THREE.Vector3();
 const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere(), RV2 = new THREE.Vector3();
 const _LC = new THREE.Vector2();      // (🚪 lensCover: a point on the screen)
@@ -687,7 +643,7 @@ export class Room {
     }
     /** What a fan of rays from `o` can meet within `reach` m (→ rayHits). A plain mesh counts only if its world bounding
      *  sphere comes that near (every point a ray can hit it at lies in that sphere); a BIG plain mesh (a room's merged shell,
-     *  JFK's terminal: 12k triangles) is tested as its spatial chunks (rayChunks), again only those in reach; anything else
+     *  JFK's terminal: 12k triangles) is met through its tree of boxes (core/raytree.js); anything else
      *  (instanced, skinned, points…) as it is. The same objects in the order RAY.intersectObjects(rayRoots, true) visits
      *  them, so rayHits() returns its hits — same objects, same distances — for any ray from `o` with RAY.far ≤ reach,
      *  without walking the whole room and sweeping every triangle of the shell for each ray (JFK's terminal: ~100 ms every
@@ -700,11 +656,7 @@ export class Room {
                 const g = x.geometry;
                 if (x.isMesh && x.raycast === MESH_RAYCAST && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh && g && g.attributes.position) {
                     if (g.boundingSphere === null) g.computeBoundingSphere();
-                    if (near(g.boundingSphere, x.matrixWorld)) {
-                        const ch = rayChunks(g, x.material);
-                        if (!ch) out.push(x);
-                        else for (const c of ch) if (near(c.geometry.boundingSphere, x.matrixWorld)) { c.userData.src = x; c.material = x.material; c.matrixWorld.copy(x.matrixWorld); out.push(c); }
-                    }
+                    if (near(g.boundingSphere, x.matrixWorld)) out.push(x);
                 } else out.push(x);
             }
             const ch = x.children;
@@ -714,17 +666,22 @@ export class Room {
         return out;
     }
     /** RAY's hits on a rayList(), nearest first — what RAY.intersectObjects(rayRoots, true) returns for a ray in its reach
-     *  (a chunk's hit is its mesh's: h.object is the mesh). */
+     *  (each through its mesh's tree: core/raytree.js). */
     rayHits(list) {
         const hits = [];
         for (let i = 0; i < list.length; i++) {
-            const x = list[i], n = hits.length;
-            x.raycast(RAY, hits);
-            if (x.userData.rayChunk) for (let k = n; k < hits.length; k++) hits[k].object = x.userData.src;
+            const x = list[i];
+            // (a plain mesh whose ball the ray meets: its tree; anything else — skinned, instanced, many materials — as it does itself)
+            const T = x.isMesh && x.raycast === MESH_RAYCAST && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh && x.material ? rayTree(x.geometry, x.material) : null;
+            if (!T) { x.raycast(RAY, hits); continue; }
+            RS.copy(x.geometry.boundingSphere).applyMatrix4(x.matrixWorld);
+            if (RAY.ray.distanceSqToPoint(RS.center) <= RS.radius * RS.radius * 1.0001 + 1e-9) treeHits(x, T, RAY, hits);
         }
         hits.sort(byDistance);
         return hits;
     }
+    /** RAY as it is set now, through the whole room: RAY.intersectObjects(rayRoots, true), without the sweep. */
+    rayNow() { return this.rayHits(this.rayList(RAY.ray.origin, RAY.far)); }
     /** Tests (ci/perf-nolag): the camera's ray through screen point (x, y) out to `far`, plain (intersectObjects) and the
      *  rayList / rayHits way → { plain, fast }: "uuid:distance" per hit, nearest first — they must be the same. */
     rayDebug(x, y, far) {
@@ -1289,7 +1246,7 @@ export class Room {
         // …and the room's own walls (its big shell meshes: a set's walls don't always sit on its walking bounds)
         if (this.root && t > 0.6) {
             RAY.set(RV.set(tgt.x, tgt.y, tgt.z), RD.set(dx, dy, dz).normalize()); RAY.near = 0.2; RAY.far = t + 0.3;
-            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+            for (const h of this.rayNow()) {
                 if (!h.object.isMesh || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 t = Math.min(t, h.distance - 0.3);
                 break;
@@ -1301,7 +1258,7 @@ export class Room {
                 RV.set(tgt.x, tgt.y - CHEST_DROP, tgt.z); RD2.set(cx - RV.x, cy - RV.y, cz - RV.z);
                 const L = RD2.length();
                 RAY.set(RV, RD2.normalize()); RAY.near = 0.2; RAY.far = L + 0.3;
-                for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                for (const h of this.rayNow()) {
                     if (!h.object.isMesh || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                     // (only an edge right at the lens — the junk; something further off is part of the picture, and pulling the
                     //  lens in for it squeezed a stranger's kitchen: a mom's speech bubble came out wider than the phone)
@@ -1464,7 +1421,7 @@ export class Room {
         const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), cnt = new Map(), n = 15 * 11;
         for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) {
             NV.set(-1 + (2 * i + 1) / 15, -1 + (2 * j + 1) / 11); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = Math.max(0.1, dHer - 0.3);
-            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+            for (const h of this.rayNow()) {
                 const o = h.object; if (!o.isMesh || !o.visible) continue;
                 const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
                 // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
@@ -1546,7 +1503,7 @@ export class Room {
             RV.set(L.x, L.y + 1.0, L.z); RD.set(P.x - RV.x, y - RV.y, P.z - RV.z);
             const far = RD.length();
             RAY.set(RV, RD.normalize()); RAY.near = 0.15; RAY.far = Math.max(0.2, far - LIFT_MARGIN);
-            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+            for (const h of this.rayNow()) {
                 if (!h.object.isMesh || !h.object.visible || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
                 if (op < 0.5) continue;
@@ -1686,7 +1643,7 @@ export class Room {
         if (dz > 1e-4) t = Math.min(t, (B.z1 - L.z) / dz); else if (dz < -1e-4) t = Math.min(t, (B.z0 - L.z) / dz);
         if (this.root) {
             RAY.set(WV.set(L.x, L.y + 1.0, L.z), WD.set(dx, 0, dz).normalize()); RAY.near = 0.05; RAY.far = t;
-            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+            for (const h of this.rayNow()) {
                 if (!h.object.isMesh || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 t = Math.min(t, h.distance);
                 break;
