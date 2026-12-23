@@ -393,10 +393,39 @@ export class Atlas {
         const nrm = _v.set(0, 0, 1).applyMatrix3(_n.setFromMatrix4(m)).normalize();
         this.quads.push({ cell, pos, n: [nrm.x, nrm.y, nrm.z] });
     }
-    /** Shelf-pack every cell (tallest first, each into the FIRST shelf with room left — a short sign fills the end of an
-     *  earlier, taller shelf instead of opening a new one) at `scale`; false if they don't fit. (Plain "next shelf" packing
-     *  left Lakewood at 0.578 once the yeshiva's signs went up; first-fit packs the same cells at 0.589, Midwood 0.528 → 0.549.) */
+    /** Pack every cell at `scale` → false if they don't fit. Three ways, the first that fits: into the free rectangle it fills
+     *  best, widest first (or widest with a little height); else rows, tallest first (the old way). No one way is best for every
+     *  town: the more a sheet holds, the sharper every sign on it (Midwood with 22 more shops 0.511 → 0.523; ci/polish-home). */
     pack(scale) {
+        return this.packFree(scale, (a, b) => b.w - a.w || b.h - a.h) || this.packFree(scale, (a, b) => b.w + b.h / 2 - a.w - a.h / 2) || this.packRows(scale);
+    }
+    packFree(scale, order) {
+        const pad = 4, S = this.size, over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        const inside = (a, b) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+        let free = [{ x: 0, y: 0, w: S + pad, h: S + pad }];
+        for (const c of [...this.cells].sort(order)) {
+            const pw = Math.ceil(c.w * scale), ph = Math.ceil(c.h * scale), w = pw + pad, h = ph + pad;
+            let at = null, long = Infinity, short = Infinity;
+            for (const f of free) {
+                if (f.w < w || f.h < h) continue;
+                const l = Math.max(f.w - w, f.h - h), m = Math.min(f.w - w, f.h - h);
+                if (l < long || (l === long && m < short)) { long = l; short = m; at = f; }
+            }
+            if (!at) return false;
+            const p = { x: at.x, y: at.y, w, h }, next = [];
+            for (const f of free) {
+                if (!over(p, f)) { next.push(f); continue; }
+                if (p.x > f.x) next.push({ x: f.x, y: f.y, w: p.x - f.x, h: f.h });
+                if (p.x + w < f.x + f.w) next.push({ x: p.x + w, y: f.y, w: f.x + f.w - p.x - w, h: f.h });
+                if (p.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: p.y - f.y });
+                if (p.y + h < f.y + f.h) next.push({ x: f.x, y: p.y + h, w: f.w, h: f.y + f.h - p.y - h });
+            }
+            free = next.filter((f, i) => !next.some((g, j) => j !== i && inside(f, g) && (j < i || !inside(g, f))));
+            Object.assign(c, { x: p.x, y: p.y, pw, ph });
+        }
+        return true;
+    }
+    packRows(scale) {
         const pad = 4, S = this.size, shelves = [];
         let y = 0;
         for (const c of [...this.cells].sort((a, b) => b.h - a.h)) {
@@ -423,7 +452,7 @@ export class Atlas {
         // (the largest scale that packs — a bisection: a town just over a fixed step keeps most of its sharpness)
         if (!this.pack(1)) {
             let lo = 0.3, hi = 1;
-            for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (this.pack(m)) lo = m; else hi = m; }
+            for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (this.pack(m)) lo = m; else hi = m; yield "atlas"; }
             scale = lo;
             this.pack(scale);
         }

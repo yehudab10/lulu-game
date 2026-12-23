@@ -46,7 +46,9 @@ const plural = (x) => (fam ? x + (/(s|z|x|sh|ch)$/i.test(x) ? "es" : "s") : x);
 /** A line for `channel`, or null when nobody has anything to say. */
 export function line(channel) {
     if (dina()) return null;
-    const T = topics().filter(t => TALK[t.id][channel]);
+    // (what she overhears isn't said twice: once a story's been told on the street, they talk about something else for a while)
+    const once = channel === "chat" || channel === "pass" || channel === "lulu";
+    const T = topics().filter(t => TALK[t.id][channel] && (!once || TALK[t.id][channel].some(l => !said.includes(l))));
     if (!T.length) return null;
     // (the loudest gets the most words, not all of them)
     let r = Math.random() * T.reduce((s, t) => s + t.k * t.k, 0), t = T[0];

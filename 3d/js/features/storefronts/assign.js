@@ -59,7 +59,8 @@ function opened(f, memo, r) {
     const id = Object.keys(SHOPS).find(x => SHOPS[x].later && SHOPS[x].list === list && townOf(f.town, SHOPS[x]) === f.town && !used.has(x));
     if (!id) return r;
     used.add(id);
-    return { lines: SHOPS[id].sign, state: "open", shop: id };
+    // (its own colours on a smaller cell: the town's sign sheet is tight)
+    return { lines: SHOPS[id].sign, state: "open", shop: id, small: true, style: { bg: "#FFFDF5", fg: [(SHOPS[id].pal || [])[2] || "#37474F", "#5D4037"] } };
 }
 function pickState(f, memo) {
     const town = f.town, list = f.list || "avej";

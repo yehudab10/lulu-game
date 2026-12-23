@@ -185,7 +185,7 @@ export function spawnAvenue({ add, rng, scale = 1, town = "" }) {
     rows.forEach((row, ri) => {
         const base = ri * 128; let k = 0;
         const D = row.doors, food = D.find(d => d.food && d.f.st && d.f.st.state === "open");
-        const ends = [{ a: -4, corner: true }, { a: row.len + 4, corner: true }], P = D.concat(ends), n = Math.min(70, Math.max(3, Math.round(row.len / AV.every)));
+        const ends = [{ a: -4, corner: true }, { a: row.len + 4, corner: true }], P = D.concat(ends), n = Math.min(70, Math.max(6, Math.round(row.len / AV.every)));
         for (let i = 0; i < n; i++) {
             const R = rng(`av:${town}:${row.key}:${i}`), keep = R(), type = pickW(TYPES, R()), v = type === "bochur" ? 1.6 : type === "stroller" ? 1.0 : 1.15 + R() * 0.25;
             // (two or three places: the first the nearest to her share of the row, so they're spread along it; then a walk
