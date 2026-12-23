@@ -90,7 +90,7 @@ export function buildStreets(group) {
     P.cyl(6.5, 6.5, 0.02, 0, 0.051, 0, "#D9CBAE", 28);
     void ring;
     // (the whole town stands on worn stone, not grass: the world's own ground, paved — towns/jerusalem.js › pave)
-    const meshes = P.build(group, mats());
+    const meshes = P.build(group, mats(), { cell: 60 });
     if (!seatsOn && ctx.useit && ctx.useit.seats) { seatsOn = true; ctx.useit.seats(() => (ctx.town && ctx.town.active && ctx.town.id === "jerusalem" ? SEATS : [])); }
     return { meshes, dispose() { SEATS = []; } };
 }

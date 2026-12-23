@@ -168,7 +168,7 @@ function build(root) {
 
     // ── the terminal: brick + green steel, three great arches, the name, a Q standing up on the platform ──
     terminal(P, Bd, root);
-    P.build(root, M); Bd.build(root);
+    P.build(root, M, { cell: 60 }); Bd.build(root);
     if (ctx.coney.debug.sitters) ctx.coney.debug.sitters = S.sit;
     glow(M); hands();
     // (the horizon's far hills don't stand in the sea)

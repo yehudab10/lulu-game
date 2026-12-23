@@ -77,6 +77,16 @@ function fwindows(GL, F, a0, a1, y0, y1, b, rows, cols, color = "#9fc3df") {
     const wa = (a1 - a0) / cols, hy = (y1 - y0) / rows;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) fbox(GL, F, a0 + c * wa + wa * 0.15, a0 + (c + 1) * wa - wa * 0.15, y0 + r * hy + hy * 0.2, y0 + (r + 1) * hy - hy * 0.15, b - 0.05, b + 0.06, color);
 }
+/** The other three faces, the ones the side streets look at (they were blank walls as big as a house: ci/polish-away). Windows in
+ *  bays + a pier between bays, from b1 (behind the front) back to b0; one box right through the building does both sides. */
+function sides(G, GL, F, hw, b0, b1, y0, y1, pier, glass = "#9fc3df", floor = 4.2) {
+    const D = b1 - b0, nb = Math.max(2, Math.round(D / 5)), bw = D / nb, nr = Math.max(1, Math.floor((y1 - y0) / floor)), fh = (y1 - y0) / nr, na = Math.max(2, Math.round(2 * hw / 6)), aw = 2 * hw / na;
+    for (let r = 0; r < nr; r++) { const ya = y0 + r * fh + fh * 0.22, yb = y0 + (r + 1) * fh - fh * 0.2;
+        for (let k = 0; k < nb; k++) fbox(GL, F, -hw - 0.05, hw + 0.05, ya, yb, b0 + k * bw + bw * 0.22, b0 + (k + 1) * bw - bw * 0.22, glass);
+        for (let k = 0; k < na; k++) fbox(GL, F, -hw + k * aw + aw * 0.22, -hw + (k + 1) * aw - aw * 0.22, ya, yb, b0 - 0.05, b0 + 0.2, glass); }
+    for (let k = 0; k <= nb; k++) fbox(G, F, -hw - 0.22, hw + 0.22, 0, y1, b0 + k * bw - 0.28, b0 + k * bw + 0.28, pier);
+    for (let k = 0; k <= na; k++) fbox(G, F, -hw + k * aw - 0.28, -hw + k * aw + 0.28, 0, y1, b0 - 0.22, b0 + 0.2, pier);
+}
 /** Solid circles round a building's footprint (the town's colliders are circles). */
 function ringCols(out, P, inset = 1) {
     const x0 = P.x0 + inset, x1 = P.x1 - inset, z0 = P.z0 + inset, z1 = P.z1 - inset, step = 3.2, r = 1.9;
@@ -104,6 +114,7 @@ function exchange(G, GL, T, P, cols) {
     // the doors between the middle columns + windows down the sides
     fbox(G, F, -2.2, 2.2, 1.6, 7.5, -6.05, -5.9, "#3e2723");
     fwindows(GL, F, -hw + 2, hw - 2, 3, 15, -5.9, 2, 7, "#cfe3ec");
+    sides(G, GL, F, hw, -D, -7, 2.4, 21, "#d9cfb8", "#cfe3ec", 6);
     // the bell's little balcony over the door (a gold rail) — the same bell rings inside
     fbox(G, F, -3, 3, 15.2, 15.4, -6, -4.6, "#c9a227");
     ringCols(cols, P, 1.2);
@@ -120,6 +131,7 @@ function brokerage(G, GL, T, P, cols) {
     fsign(T, F, "broker", -hw + 2, hw - 2, 4.8, 6.6, 0.12);
     fsign(T, F, "ticker", -hw + 2, hw - 2, 3.0, 3.4, 0.1);                     // the ticker in the window
     fwindows(GL, F, -hw + 1, hw - 1, 7, H - 0.5, 0.05, 2, 6);
+    sides(G, GL, F, hw, -D, -0.6, 1.0, H - 0.6, "#8d6e63");
     // the side door up to the second floor (Shtick & Sons Securities — the boiler room) + its little sign
     fbox(G, F, hw - 3.6, hw - 2.4, 0, 2.8, -0.15, 0.08, "#1a237e"); fsign(T, F, "boiler", hw - 4.2, hw - 1.8, 2.95, 3.5, 0.12);
     ringCols(cols, P, 1.5);
@@ -132,6 +144,8 @@ function fundTower(G, GL, T, P, cols) {
     fbox(G, F, -hw, hw, 0, 4, -D, -3, "#263238");                              // the lobby floor (set back)
     fbox(GL, F, -hw + 1, hw - 1, 0.2, 3.8, -3.05, -2.9, "#d7eef7");
     fbox(G, F, -hw - 0.3, hw + 0.3, H, H + 1.2, -D - 0.3, -1.7, "#cfd8dc");
+    sides(G, GL, F, hw, -D, -3.2, 0.4, 4, "#37474f", "#d7eef7");
+    for (let y = 8; y < H; y += 4) fbox(G, F, -hw - 0.12, hw + 0.12, y, y + 0.25, -D - 0.12, -2.3, "#90a4ae");      // (the floor lines go all round)
     fsign(T, F, "fund", -5, 5, 4.4, 5.4, -1.8);
     ringCols(cols, P, 2);
 }
@@ -140,6 +154,7 @@ function regulator(G, GL, T, P, cols) {
     fbox(G, F, -hw, hw, 0, H, -D, 0, "#9e9e9e");
     fbox(G, F, -hw, hw, H, H + 0.6, -D, 0.2, "#8a8a8a");
     for (let y = 4; y < H - 1; y += 4) fbox(GL, F, -hw + 1, hw - 1, y, y + 1.6, -0.05, 0.08, "#b0bec5");   // ribbon windows
+    sides(G, GL, F, hw, -D, -0.6, 0.8, H - 0.4, "#8a8a8a", "#b0bec5");
     fbox(G, F, -1.2, 1.2, 0, 3.0, -0.1, 0.1, "#455a64");
     fbox(G, F, -3, 3, 3.2, 3.4, 0, 1.6, "#757575");                            // a flat little canopy
     fsign(T, F, "regulator", -7, 7, 3.6, 5.1, 0.12);
@@ -150,6 +165,8 @@ function bankTower(G, GL, T, P, cols) {
     fbox(G, F, -hw, hw, 0, H, -D, -1, "#d7ccb6");
     for (let a = -hw + 3; a < hw - 2; a += 3.4) fbox(GL, F, a - 0.9, a + 0.9, 8, H - 4, -0.95, -0.85, "#b3c7d6");   // tall window slots
     fbox(G, F, -hw - 0.5, hw + 0.5, 0, 7, -D, -0.2, "#c8bca6");                // the stone base
+    sides(G, GL, F, hw, -D, -1.6, 8, H - 4, "#cbbfa7", "#b3c7d6", 6.8);
+    sides(G, GL, F, hw + 0.5, -D, -0.8, 1.2, 6.6, "#bbae97", "#cfe3ec", 5.4);
     fbox(GL, F, -4, 4, 0.2, 5.5, -0.25, -0.1, "#cfe3ec");
     fbox(G, F, -hw * 0.6, hw * 0.6, H, H + 6, -D * 0.8, -3, "#c9a227");       // the gold crown
     G.prim("cone4", F.at(0, -D / 2).x, H + 6, F.at(0, -D / 2).z, Math.PI / 4, hw * 0.5, 8, hw * 0.5, "#c9a227");
