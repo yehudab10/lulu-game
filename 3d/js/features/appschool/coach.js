@@ -9,7 +9,8 @@ import { icon } from "../../core/icons.js";
 import { ui as uiSound } from "../../core/uisfx.js";
 import { COACH } from "../apps/workshop.js";
 import { esc } from "../apps/ui.js";
-import { LESSONS, lesson, look, KERN, YANKY } from "./lessons.js";
+import { PALETTE } from "../apps/steps.js";
+import { LESSONS, UNSAID, lesson, look, KERN, YANKY } from "./lessons.js";
 import { kern, yanky, pot } from "./faces.js";
 
 css("appschool", `
@@ -24,6 +25,10 @@ css("appschool", `
 .lphone .btn.as-go { flex: none; width: auto; max-width: 44%; min-height: 46px; padding: 6px 14px; border-radius: 15px; font-size: 15px; background: #FF8A3D; color: #fff; box-shadow: 0 3px 0 #C75C16; }
 .as-bar.long { flex-wrap: wrap; } .as-bar.long p { flex: 1 1 60%; } .lphone .as-bar.long .btn.as-go { width: 100%; max-width: none; min-height: 48px; }
 .pa.as-on .pw-card > i, .pa.as-on .pa-err small, .pa.as-on .pw-hint, .pa.as-on .pa-sec { font-size: 13px; } .lphone .as-on .lp-row small, .lphone .lp-row[data-as-door] small, .lphone .lp-row[data-as-map] small { font-size: 13px; } .lphone .lp-row[data-as-map] small { -webkit-line-clamp: 3; } .pa.as-on .lphone .btn.pw-card { font-size: 14px; }
+.pa.as-on .pw-tabs { box-shadow: 0 -14px 0 #FFF8EE; } .pa.as-on .pa-more { display: none; }
+.lphone .pa.as-on .btn.pw-card.bad { background: #FFDAD6; } .pa.as-on .pw-card.bad > i { background: #E5484D; } .lphone .pa.as-on .pa-err { background: #FFDAD6; box-shadow: inset 5px 0 0 #E5484D; }
+.lphone .pa.as-on .btn.pw-card.as-new { animation: asNew 1.1s ease; } @keyframes asNew { 0% { transform: scale(.7); opacity: 0; } 35% { transform: scale(1.04); opacity: 1; background: #CFE7C4; } 70% { background: #CFE7C4; } }
+.pa.as-on.as-fill [data-do="save"] { position: sticky; bottom: calc(var(--asbar, 70px) - 1px); z-index: 3; }
 .lphone .btn.as-go.focus { transform: none; box-shadow: 0 0 0 3px #fff; }
 .as-ideas { margin: -2px 0 2px; }
 .lphone .btn.pa-chip.as-idea { background: #E4F2DC; box-shadow: 0 3px 0 rgba(47, 93, 58, .22); }
@@ -71,7 +76,7 @@ function advance(c) {
         S.at.i = R.i; S.at.good = c.src; saveSoon();
         emit("appschool:beat", { les: les.id, beat: b.id });
         const nx = les.beats[R.i];
-        if (nx && nx.enter && S.at.in !== nx.id) { S.at.in = nx.id; const t = nx.enter(c); if (t && t !== c.src) { WS.setSrc(c.d, t, false); c = context(c.d) || c; saveSoon(); return { moved, c, redraw: true }; } }
+        if (nx && nx.enter && S.at.in !== nx.id) { S.at.in = nx.id; const t = nx.enter(c); if (nx.broken) { A.NAV.tab = "try"; A.NAV.card = null; WS.W.form = null; } if (t && t !== c.src) { WS.setSrc(c.d, t, false); c = context(c.d) || c; saveSoon(); return { moved, c, redraw: true }; } }
     }
     if (moved) uiSound("pick");
     return { moved, c };
@@ -81,15 +86,19 @@ function now(d) {
     let c = context(d);
     if (!c) return { say: "Now it isn't an app, it's a letter. I kept yours.", btn: "Put it back", act: "undo", mood: "brow" };
     if (R.hello) return { say: R.hello, btn: "All right", act: "hello", c };
-    const r = advance(c); c = r.c; if (r.moved && A.NAV.card != null && !A.NAV.add) R.fine = A.NAV.card; if (r.redraw) setTimeout(() => go({ top: true }), 0);
+    const r = advance(c); c = r.c;
+    // (the step she was asked for is in: back to the cards, where she can see it stand — unless the next thing is on this very card)
+    if (r.moved && A.NAV.card != null && !A.NAV.add) { const nb = R.les.beats[R.i]; if (!nb || nb.tab !== "steps" || val(nb.card, c) !== A.NAV.card) { A.NAV.card = null; WS.W.form = null; } }
+    if (r.redraw) setTimeout(() => go({ top: true }), 0);
     const les = R.les, b = les.beats[R.i], N = A.NAV;
     if (N.add) R.made = -1; else if (N.card == null) R.made = 0; else if (R.made === -1) R.made = N.card;
     if (!b) return { say: les.bye(c), btn: "Done", act: "finish", mood: "pleased", c, end: true };
     if ((les.need && !les.need(c)) || (!d.ok && b.id !== "oops")) return { say: "Something's missing that we need. I kept yours.", btn: "Put it back", act: "undo", mood: "brow", c, b };
     if (b.tab === "try") return N.tab === "try" ? { say: val(b.say, c), glow: val(b.glow, c), c, b } : { say: val(b.out || b.say, c), btn: "Try it", act: "try", mood: "pleased", c, b };
+    if (b.broken && N.tab === "try") return { say: b.broken, glow: `[data-do="fix"]`, mood: "brow", c, b };
     // a beat on the cards
     const card = val(b.card, c);
-    if (N.tab !== "steps") return { say: val(b.say, c), btn: b.btn || "Look inside", act: "steps", mood: b.btn ? "plain" : "pleased", c, b };
+    if (N.tab !== "steps") return { say: val(b.far || b.say, c), btn: b.btn || "Look inside", act: "steps", mood: b.btn ? "plain" : "pleased", c, b };
     if (N.pick) return { say: "Any one. You can change it tomorrow.", c, b, scope: "pick" };
     if (N.add) return Object.assign({ c, b, scope: "add" }, b.add ? { say: b.add.say, glow: `[data-add="${b.add.want}"]` } : { say: "Not now. Go back one.", btn: "Back", act: "list" });
     if (N.card != null) {
@@ -117,18 +126,22 @@ Object.assign(COACH, {
         const c = context(draft()) || {}, mine = b.tab === "steps" && f && f.ln === val(b.card, c);
         if (kind === "blank") return what === "a1" || what === "act" ? false : mine ? (val(b.blanks, c) || []).includes(what) : true;
         if (what === "inside" || what === "after") return mine && val(b.put, c) === what;
-        if (what === "remove") return !mine && f && f.ln !== R.fine;          // (a step the lesson was waiting for isn't offered away again)
+        if (what === "remove") return !mine;
         return !!v || !!N;
     },
-    steps(list) { const b = R.les.beats[R.i], ids = (b && b.add && b.add.ids) || ["text", "sound", "count"]; return ids.map(id => list.find(p => p.id === id)).filter(Boolean); },
+    steps(list) { const b = R.les.beats[R.i], ids = (b && b.add && b.add.ids) || ["text", "sound", "count"]; return ids.map(id => list.find(p => p.id === id) || PALETTE.find(p => p.id === id)).filter(Boolean); },
     drawn(box) {
         box.classList.add("as-on"); box.classList.toggle("as-card", A.NAV.card != null && !A.NAV.add && !A.NAV.pick);
-        refreshBar(); const b = V && V.b, c = V && V.c; glow(box);          // (an app that has just opened may have answered already)
+        refreshBar(); const b = V && V.b, c = V && V.c, bar = box.querySelector("#asBar"); glow(box);          // (an app that has just opened may have answered already)
+        box.classList.toggle("as-fill", !!(V && V.scope === "card" && b && !val(b.put, c))); if (bar) requestAnimationFrame(() => box.style.setProperty("--asbar", bar.offsetHeight + "px"));
+        // what is new since she last saw the cards comes in with a little hop
+        if (V && V.c && V.scope === "list") { const names = V.c.m.cards.map(k => k.chip + "|" + k.text), old = R.cards; if (old) V.c.m.cards.forEach((k, i) => { if (!k.bad && !old.includes(names[i])) { const e = box.querySelector(`[data-ln="${k.ln}"]`); if (e) e.classList.add("as-new"); } }); R.cards = names; }
         if (V && V.scope === "card" && b && b.ideas) for (const k of Object.keys(b.ideas)) {
             const inp = box.querySelector(`input[data-k="${k}"]`); if (!inp) continue;
             const puts = inp.nextElementSibling && inp.nextElementSibling.classList.contains("pw-puts") ? inp.nextElementSibling : null;
-            (puts || inp).insertAdjacentHTML("afterend", `<div class="pa-chips as-ideas">${val(b.ideas[k], c).map(t => `<button class="btn pa-chip as-idea" data-idea="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>`);
-            if (inp.value === "Hello" || inp.value === "Press me" || inp.value === "My App") { inp.placeholder = "Your own words"; }
+            if (puts && !b.ideas[k].some(x => x.includes("{"))) puts.remove();
+            (puts && puts.isConnected ? puts : inp).insertAdjacentHTML("afterend", `<div class="pa-chips as-ideas">${val(b.ideas[k], c).map(t => `<button class="btn pa-chip as-idea" data-idea="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>`);
+            if (UNSAID.includes(inp.value)) { inp.value = ""; inp.placeholder = k === "name" ? "A name of your own" : "Your own words"; }
         }
     },
     click(t, box, d) {
@@ -170,7 +183,7 @@ function light(box, e) {
     if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { const P = A.api(); if (P && P.focus) setTimeout(() => { if (e.isConnected) P.focus(".as-glow"); }, 0); }          // (a pad's ring stands on it too)
     requestAnimationFrame(() => {
         const sc = e.closest(".lp-appbody"), bar = box.querySelector("#asBar"); if (!sc) return;
-        const r = e.getBoundingClientRect(), top = sc.getBoundingClientRect().top + 48, bottom = (bar ? bar.getBoundingClientRect().top : sc.getBoundingClientRect().bottom) - 8;
+        const r = e.getBoundingClientRect(), top = sc.getBoundingClientRect().top + 48, bottom = (bar ? bar.getBoundingClientRect().top : sc.getBoundingClientRect().bottom) - 16;
         if (r.bottom > bottom) sc.scrollTop += Math.min(r.bottom - bottom, r.top - top); else if (r.top < top) sc.scrollTop -= top - r.top;
     });
 }
@@ -180,7 +193,7 @@ function refreshBar() {
     const box = old.closest(".pa"); V = now(d); const same = V.say === R.said; if (!same) { old.outerHTML = barHtml(V); R.said = V.say; }
     glow(box);
 }
-on("apps:press", e => { if (running() && S.at.draft === e.id) { R.pressed++; setTimeout(refreshBar, 0); } });
+on("apps:press", e => { if (running() && S.at.draft === e.id) { R.pressed++; if (e.rt && e.rt.acted.some(x => /^map\.ping/.test(x)) && R.i < 7 && R.les.id === "home") toast("Your Map has a new pin: home."); setTimeout(refreshBar, 0); } });
 // (closed and opened again as it was — not because she changed it: "Start again", or out to the folder and back)
 on("apps:close", e => { const d = running() && S.at.draft === e.id && draft(); if (d) R.closed = d.src; });
 on("apps:open", e => { const d = running() && S.at.draft === e.id && draft(); if (d && R.closed === d.src) R.opened++; R.closed = ""; });
@@ -203,7 +216,7 @@ export function start(id, { again = false, spoken = false } = {}) {
     if (!d) d = fresh(L);
     if (!d) return false;
     S.at = { les: id, i: 0, draft: d.id, good: d.src }; saveSoon();
-    Object.assign(R, { les: L, i: 0, pressed: 0, opened: 0, said: "", fin: null, made: 0, closed: "", hello: spoken ? "" : L.hello[0] });
+    Object.assign(R, { les: L, i: 0, pressed: 0, opened: 0, said: "", fin: null, made: 0, closed: "", cards: null, hello: spoken ? "" : L.hello[0] });
     emit("appschool:start", { les: id });
     return show(d.id);
 }
@@ -240,6 +253,7 @@ function drawPage(el) {
     WS.load(); const a = at(), n = next(), F = R.fin; let h = `<div class="pa as-on" style="--pc:#2F7D4A">`;
     if (F) {
         h += `<div class="as-hero">${pot(2)}<b>${esc(F.app)}</b></div>` + F.lines.map(([w, t]) => sayRow(w, t)).join("");
+        const more = (lesson(F.les) || {}).after; if (!n && more) h += sayRow("kern", more);
         if (n) h += `<button class="btn pa-btn b-primary" data-les="${n.id}">Next: ${esc(n.name)}</button>`;
         h += `<button class="btn pa-btn ${n ? "b-quiet" : "b-primary"}" data-mine="${esc(S.apps[F.les] || "")}">Look at my app</button>`;
     } else {

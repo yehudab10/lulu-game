@@ -315,7 +315,7 @@ export const PALETTE = [
     { id: "every", top: true, group: "Parts of the app", name: "Every second", say: "Steps on a timer", lines: ["every 1 do", "end"] },
 ];
 /** Which PALETTE rows fit `where` at card `ln`. */
-export function choices(m, ln, where) { return PALETTE.filter(p => (where === "top" ? !!p.top : !p.top)); }
+export function choices(m, ln, where) { return PALETTE.filter(p => !p.les && (where === "top" ? !!p.top : !p.top)); }
 
 /** Add a step: after card `ln`, inside it (first), or as a new part of the app ("top"). */
 export function add(m, ln, where, id) {

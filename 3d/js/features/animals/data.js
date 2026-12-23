@@ -78,11 +78,14 @@ export const KIND = [
     ["family", ["luluHome", "realestateHouse"], ["ima", "tenant", "realtor"]],
     ["lobby", ["hotelLobby", "il", "terminal", "corpOffice", "campus"], ["doris", "desk", "guard", "staff1", "maven"]],
     ["pets", ["petstore"], ["clerk"]],
+    ["green", ["appsGreenhouse"], ["kern", "yanky"]],
     ["shop", [""], ["owner", "clerk", "maven", "realtor"]],
 ];
 /** THE ANSWER at each kind of place: little exchanges [the person, the animal's own answer (null = its voice), the person]. {a} = goat /
  *  dog / cat…, {A} = its capital, {name}. `goat` first for a goat, `any` for every animal. The door stays open: they say it, it walks in. */
 export const SAY = {
+    green: { goat: [["That's a fern.", null, "That WAS a fern."], ["Not the seedlings.", null, "Good. Now he's growing an app."]],
+        any: [["A {a} in my greenhouse.", null, "It listens better than Yanky."], ["Is the {a} here for a lesson?", null, "It has no thumbs. Next."]] },
     court: { goat: [["Counsel, is that a goat?", null, "Let the record show: meh."], ["All rise. Not on the BENCH.", null, "Sustained."], ["No goats in the courtroom.", null, "He's a witness? Fine. Sit."]],
         any: [["Is the {a} represented?", null, "Then it can wait with the rest of us."], ["Order. That includes the {a}.", null, "Thank you."]] },
     city: { goat: [["You need a permit for that.", null, "He IS chewing the permit. That's… technically that's filing."], ["Window three. The goat, window four.", null, "Window four is closed."], ["Next! Next is a goat.", null, "Better manners than the last one."]],

@@ -187,7 +187,7 @@ async function tried(rt, fin) {
     for (const [w, t] of fin.lines) await rt.say(w === "kern" ? KERN : YANKY, t, w === "kern" ? o : oy);
     if (rt.disposed) return;
     const nx = next();
-    if (!nx) return void await rt.say(KERN, fin.first ? "That's what I have ready. More is coming up. Now make one I didn't tell you to make. That's the one I want to see." : L.back[0], o);
+    if (!nx) return void await rt.say(KERN, lesson(fin.les).after || L.back[0], o);
     const i = await rt.choose(KERN, "Another one? The next one goes on from there.", [`Next: ${nx.name}`, "That's enough for today"], o);
     if (i === 0) { for (const t of nx.hello) await rt.say(KERN, t, o); openSoon(rt, nx.id); } else await rt.say(KERN, L.back[0], o);
 }

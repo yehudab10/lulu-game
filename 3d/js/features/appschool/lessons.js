@@ -7,7 +7,7 @@
 //   steps: card(c) → the card to touch (its line) · on = what she hears on that card's page · blanks = which blanks it shows ·
 //          ideas = { blank: [words to tap] } · put "inside" | "after" = a step is added there · add = { say, want, ids } (the list to pick from)
 //   try:   glow(c) → what to touch
-//   btn = the bar's button (it goes to the beat's tab) · enter(c) → new text (Yanky "helps")
+//   far = what she hears on the other tab, over the bar's button (btn: it goes to the beat's tab) · enter(c) → new text (Yanky "helps")
 //
 // Voices: MRS. KERN — 74, dry, short sentences, in no hurry, never impressed. YANKY — the intern; he believes whatever an app tells him.
 // She teaches one idea a lesson and never uses a word she hasn't shown.
@@ -34,7 +34,9 @@ export function look(ast) {
         iff, choice: iff ? readChoice(iff.arms[0].cond, vars) : null, yes: iff ? said(iff.arms[0].body) : null, no: iff ? said(iff.els) : null };
 }
 const mentions = (e, vars) => !!e && (e.t === "id" ? vars.includes(e.name) : e.t === "bin" ? mentions(e.a, vars) || mentions(e.b, vars) : false);
-const fresh = s => !s || !s.trim() || s === "Hello";
+/** Words nobody has written yet (what a new step comes with). */
+export const UNSAID = ["Hello", "Press me", "My App", "…"];
+const fresh = s => !s || !s.trim() || UNSAID.includes(s);
 const clip = (s, n = 46) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trim() + "…" : s; };
 const quoted = s => "“" + clip(s) + "”";
 
@@ -95,22 +97,22 @@ export const LESSONS = [
     // ── 1 ── words, and a button that does something ────────────────────────────────────────────────────────────────────
     {
         id: "home", name: "A button that takes you home", short: "Words and a button", app: APP1, icon: "pin",
-        hello: ["An app is a pip. You plant it, you water it, you try not to talk about it too much.", "We'll make one. Three minutes. You'll need a thumb."],
+        hello: ["An app starts as a seed. A pip. You put it in, you water it, and one day it does something.", "We'll make one. Three minutes. You'll need a thumb."],
         need: c => !!c.text && !!c.button,
         beats: [
             tryIt({ id: "press", say: "This is an app. It has one button. Press it.", glow: () => "#pwStage .pa-btn", done: c => c.pressed > 0 }),
-            steps({ id: "inside", say: "Nothing happened. It doesn't know how to do anything yet. Look inside.", btn: "Look inside", done: c => c.nav.tab === "steps" }),
-            steps({ id: "words", say: "An app is a stack of cards. It reads them from the top, like a recipe. Tap the one that says Hello.", btn: "Look inside",
-                card: textCard, on: "What does it say to somebody who's lost? Pick one, or write your own.", blanks: ["a0"], ideas: { a0: ["Lost again?", "Where am I?", "Don't panic."] },
+            steps({ id: "inside", say: "", far: "Nothing happened. It doesn't know how to do anything yet.", btn: "Look inside", done: c => c.nav.tab === "steps" }),
+            steps({ id: "words", say: "Every card is one step. It reads them from the top, like a recipe. Tap the one that says Hello.", far: "It's all in the cards.", btn: "Look inside",
+                card: textCard, on: "What does it say to somebody who's lost? Pick one, or write your own. Then Save.", blanks: ["a0"], ideas: { a0: ["Lost again?", "Where am I?", "Don't panic."] },
                 done: c => !fresh(c.textSays) }),
             steps({ id: "label", say: c => react(c.textSays) + " Now the button. Tap its card.", card: btnCard, on: "What's on the button? Somebody lost has no time to read.", blanks: ["a0"],
-                ideas: { a0: ["Take me home", "Home, please", "IMAAA!"] }, done: c => !fresh(c.buttonSays) && c.buttonSays !== "Press me" }),
+                ideas: { a0: ["Take me home", "Home, please", "IMAAA!"] }, done: c => !fresh(c.buttonSays) }),
             steps({ id: "does", say: c => (c.sounds ? "A nice noise. You're still lost, but it's a nice noise. Tap the button's card and give it one more step." : react(c.buttonSays) + " It still does nothing. Tap it once more."),
-                card: btnCard, on: "A step inside the button happens when somebody presses it.", put: "inside", blanks: [],
+                card: btnCard, on: "What it says is fine. Now a step inside it: that's what happens when somebody presses.", put: "inside", blanks: ["a0"],
                 add: { say: "What should happen? “Show me the way” sounds right.", want: "ping", ids: ["ping", "radio", "sound"] }, done: c => c.pings }),
-            tryIt({ id: "works", say: "Now press it.", out: "Good. It will show the way to Ima's house. Go and try it.", glow: () => "#pwStage .pa-btn", done: c => c.did("map.ping") }),
-            steps({ id: "name", say: "Your Map shows the way home now. That was your button. Last thing: it needs a name. Tap the card on top.", btn: "Give it a name", card: c => c.ast.ln,
-                on: "A name, a picture, a color. Take your time. Mine took a year.", blanks: ["name", "glyph", "colour"], ideas: { name: ["Lost Again", "Take Me Home", "Find Lulu"] }, done: c => c.name !== "My App" }),
+            tryIt({ id: "works", say: "Now press it.", out: "See the new card inside the button? “Show the way to Ima's house.” Go and try it.", glow: () => "#pwStage .pa-btn", done: c => c.did("map.ping") }),
+            steps({ id: "name", say: "The card on top is the app itself. Tap it.", far: "Your Map shows the way home now. Your button did that. One thing is missing: a name.", btn: "Give it a name", card: c => c.ast.ln,
+                on: "A name, a picture, a color. Then Save. Take your time. Mine took a year.", blanks: ["name", "glyph", "colour"], ideas: { name: ["Lost Again", "Take Me Home", "Find Lulu"] }, done: c => !fresh(c.name) }),
         ],
         bye: c => `“${c.name}.” It's an app, it works, and it's on your phone. You made that.`,
         yanky: c => [["yanky", `It says ${quoted(c.textSays)} …How does it KNOW?`], ["yanky", "It's showing me the way to your mother's house. I'll go. Should I bring something?"], ["kern", "Sit down, Yanky."]],
@@ -121,16 +123,16 @@ export const LESSONS = [
         hello: ["Yanky pressed your button all morning. I asked the app how many times. It had no idea.", "It has no memory. We'll give it one. It only has to hold one number."],
         need: c => !!c.text && !!c.button,
         beats: [
-            steps({ id: "count", say: "First it has to count. Tap the button's card.", btn: "Look inside", card: btnCard, on: "Something more happens when it's pressed. Add a step.", put: "inside", blanks: [],
+            steps({ id: "count", say: "Tap the button's card. When it's pressed, one more thing should happen.", far: "How many times was it pressed? It has to count.", btn: "Look inside", card: btnCard, on: "One more step inside it.", put: "inside", blanks: ["a0"],
                 add: { say: "“Count one more.” That's the one.", want: "count", ids: ["count", "sound", "radio"] }, done: c => !!c.count }),
-            steps({ id: "show", say: "Two new cards. One counts. The one on top, Remember, is where the number lives. Now show it: tap your words.", card: textCard,
-                on: "Put the number in your words. “+ count” drops it in.", blanks: ["a0"], ideas: { a0: ["Lost {count} times.", "That's {count} times now.", "{count}. And counting."] }, done: c => c.shows }),
+            steps({ id: "show", say: "Two new cards. “Count” adds one. “Remember”, near the top, is the number itself. Now show it: tap the card with your words.", far: "It counts, but nobody can see it.", btn: "Look inside", card: textCard,
+                on: "Pick one. Where it says {count}, the number goes. In your own words, “+ count” puts it there.", blanks: ["a0"], ideas: { a0: ["Lost {count} times.", "That's {count} times now.", "{count}. And counting."] }, done: c => c.shows }),
             tryIt({ id: "three", out: "Good. Go and try it.", say: c => ["Press it three times.", "One. “1 times.” It's an app, not an English teacher.", "Two. Somebody should hold your hand."][Math.min(2, c.pressed)], glow: () => "#pwStage .pa-btn", done: c => c.pressed >= 3 }),
-            tryIt({ id: "forget", say: "It counts. Now close it and open it again: “Start again”, under the app.", glow: () => `[data-do="restart"]`, done: c => c.opened > 0 || !!c.kept }),
-            steps({ id: "keep", say: c => (c.nav.tab === "try" ? "Zero. An app that closes forgets everything, like a man you sent to the store. So it has to write the number down." : "It has to write the number down. Tap the button's card."),
-                btn: "Look inside", card: btnCard, on: "One more step: after it counts, it keeps.", put: "inside", blanks: [],
+            tryIt({ id: "forget", say: "It counts. Now close the app and open it again. That's “Start again”. It deletes nothing.", glow: () => `[data-do="restart"]`, done: c => c.opened > 0 || !!c.kept }),
+            steps({ id: "keep", say: "It has to write the number down every time. Tap the button's card.", far: "Zero. It only remembers while it's open, like a man you sent to the store. So it has to write the number down.",
+                btn: "Look inside", card: btnCard, on: "One more step: after it counts, it keeps.", put: "inside", blanks: ["a0"],
                 add: { say: "“Keep it for next time.”", want: "keep", ids: ["keep", "sound", "radio"] }, done: c => !!c.kept && c.brought }),
-            tryIt({ id: "still", out: "See “When it opens”, near the top? That's where it reads the number back. Try it.", say: c => (c.pressed ? "Now start it again." : "Press it a few times."),
+            tryIt({ id: "still", out: "“Keep” writes the number down. “When it opens”, near the top, brings it back. Try it.", say: c => (c.pressed ? "Now start it again." : "Press it a few times."),
                 glow: c => (c.pressed ? `[data-do="restart"]` : "#pwStage .pa-btn"), done: c => c.pressed > 0 && c.opened > 0 }),
         ],
         bye: () => "It still knows. It'll know tomorrow, too. That's the difference between your app and Yanky.",
@@ -142,25 +144,26 @@ export const LESSONS = [
         hello: ["Your app says the same thing to everybody. The first time and the fiftieth.", "I raised six children. You don't say the same thing the fiftieth time."],
         need: c => !!c.text && !!c.button && !!c.countCard,
         beats: [
-            steps({ id: "if", say: "We'll ask it a question. Tap your words: the question goes under them.", btn: "Look inside", card: textCard, on: "Add a step after it.", put: "after", blanks: [],
-                add: { say: "“If, otherwise.” It says one thing or the other, never both.", want: "ifelse", ids: ["ifelse", "text", "icon"] }, done: c => !!c.iff }),
-            steps({ id: "ask", say: "Tap the If card. It's waiting for a question.", card: c => c.iff && c.iff.ln, on: "This is the question. Is the count more than 3? Pick your own, or leave it. Then Save.", blanks: ["what", "op", "val"],
+            steps({ id: "if", say: "Tap the card with your words. The question goes under it.", far: "It needs a question to ask itself.", btn: "Look inside", card: textCard, on: "The words are fine. Add a step after it.", put: "after", blanks: ["a0"],
+                add: { say: "“If, otherwise.” It says one thing or the other, never both.", want: "ask", ids: ["ask", "text", "icon"] }, done: c => !!c.iff }),
+            steps({ id: "ask", say: "Tap the If card. It's waiting for a question.", card: c => c.iff && c.iff.ln, on: "This is the question. Is count more than 3? Pick another one, or leave it. Then Save.", blanks: ["what", "op", "val"],
                 done: c => !!c.choice && !c.choice.fresh }),
-            steps({ id: "yes", say: "If the answer is yes, what does it say? Tap the If card.", card: c => (c.yes ? c.yes.ln : c.iff && c.iff.ln), on: c => (c.yes ? "Lost again, and again, and again. What does it tell you?" : "Put some words inside the If."), put: c => (c.yes ? null : "inside"),
-                blanks: c => (c.yes ? ["a0"] : []), add: { say: "Text. Words are cheap.", want: "text", ids: ["text", "icon", "sound"] }, ideas: { a0: ["Buy a map.", "Again? Really?", "Stay there. I'm sending Ima."] },
+            steps({ id: "yes", say: "Under the If is what it says when the answer is yes. Tap that Text.", card: c => (c.yes ? c.yes.ln : c.iff && c.iff.ln), on: c => (c.yes ? "Lost again, and again, and again. What does it tell you?" : "Put some words inside the If."),
+                put: c => (c.yes ? null : "inside"), blanks: ["a0"], add: { say: "Text. Words are cheap.", want: "text", ids: ["text", "icon", "sound"] }, ideas: { a0: ["Buy a map.", "Again? Really?", "Stay there. I'm sending Ima."] },
                 done: c => !!c.yes && !fresh(c.words(c.yes)) }),
-            steps({ id: "no", say: c => react(c.words(c.yes)) + " And if the answer is no? Tap Otherwise.", card: c => (c.no ? c.no.ln : c.elseLn), on: c => (c.no ? "The first few times you can be nice." : "Words again. Inside the Otherwise."),
-                put: c => (c.no ? null : "inside"), blanks: c => (c.no ? ["a0"] : []), add: { say: "Text again.", want: "text", ids: ["text", "icon", "sound"] }, ideas: { a0: ["It happens.", "You're doing fine.", "Everybody gets lost once."] },
+            steps({ id: "no", say: c => react(c.words(c.yes)) + " And when the answer is no? The Text under Otherwise.", card: c => (c.no ? c.no.ln : c.elseLn), on: c => (c.no ? "The first few times you can be nice." : "Words again. Inside the Otherwise."),
+                put: c => (c.no ? null : "inside"), blanks: ["a0"], add: { say: "Text again.", want: "text", ids: ["text", "icon", "sound"] }, ideas: { a0: ["It happens.", "You're doing fine.", "Everybody gets lost once."] },
                 done: c => !!c.no && !fresh(c.words(c.no)) }),
             steps({ id: "oops", enter: c => c.src.replace(/^(\s*)([A-Za-z_]\w*) = \2 \+ /m, (x, sp, v) => { const w = typo(v); return `${sp}${w} = ${w} + `; }),
-                say: "Wait. Yanky wanted to help. He helped. See the red one? Red isn't angry, it only tells you where. Tap it.", btn: "Look inside",
+                broken: "Wait. Yanky wanted to help. He helped. Now it won't run at all. Red isn't angry: it knows where. Ask it.", say: "The red card. That's where Yanky was. Tap it.",
                 card: c => c.countCard && c.countCard.ln, on: c => `There is no “${(c.countCard && c.countCard.target.name) || "that"}”. He can't spell. Tap the right one and Save.`, blanks: ["which"], done: c => c.ok }),
-            tryIt({ id: "flip", out: "Mended. One wrong letter, and nothing worked. That happens to everybody, every day. Try it.",
+            tryIt({ id: "flip", out: "Mended. One wrong word and the whole app stopped. That happens to everybody, every day. Try it.",
                 say: c => (c.choice && c.choice.what.startsWith("fact:") ? "Press it. It looks outside before it answers you." : c.sees(c.words(c.yes)) && !c.pressed ? "It's had enough of you already. Press it once more." : "Press it until it changes its mind."),
                 glow: () => "#pwStage .pa-btn", done: c => c.pressed > 0 && (c.sees(c.words(c.yes)) || (!!c.choice && c.choice.what.startsWith("fact:")) || c.pressed >= 12) }),
         ],
         bye: () => "It looked, and it decided. That's all thinking is. Don't tell the engineers.",
         yanky: c => [["yanky", `${quoted(c.words(c.yes))} …It's upset with me. What did I do?`], ["kern", "It's an If, Yanky. It isn't upset."], ["yanky", "Tell it I'm sorry anyway."]],
+        after: "Now change something I didn't tell you to. Make the 3 a 1. Give the button a sound. Add a second one. Break it. You know where the red card is.",
     },
 ];
 export const lesson = id => LESSONS.find(l => l.id === id) || null;

@@ -83,8 +83,9 @@ function say(n, vars) {
     if (c && c.name === "map.clear") return ["Map", "do", "take the pin off"];
     if (keeps(n)) return ["Keep", "keep", keeps(n) + ", for next time"];
     if (brings(n)) return ["Bring back", "keep", brings(n) + ", from last time"];
-    const k = counts(n); if (k) return ["Count", "keep", k.by === 1 ? "one more " + k.name : k.name + " goes up by " + k.by];
+    const k = counts(n); if (k) return ["Count", "keep", k.name + " goes up by " + (k.by === 1 ? "one" : k.by)];
     if (n.t === "var" && isNum(n.init)) return ["Remember", "keep", n.name + ", starting at " + n.init.v];
+    if (n.t === "screen" && n.name === "main" && !n.params.length) return ["Screen", "part", "the first thing you see"];
     if (n.t === "if") { const r = readChoice(n.arms[0].cond, vars); if (r && r.fresh) return ["If", "flow", "…"]; if (r) return ["If", "flow", choiceText(r)]; }
     if (n.t === "ui" && (n.k === "text" || n.k === "button" || n.k === "title")) {
         const w = toWords(n.args[0], vars); if (w == null) return null;
@@ -140,6 +141,7 @@ const NEW = [
     { id: "count", group: DO, name: "Count one more", say: "A number the app remembers goes up by one", make: ["count", "0"], have: true, lines: ["$v = $v + 1"] },
     { id: "keep", group: DO, name: "Keep it for next time", say: "The number is still there when the app opens again", build: keepStep },
     { id: "ping", group: DO, name: "Show me the way", say: "Puts a place on your Map", lines: ['map.ping("home:ima")'] },
+    { id: "ask", les: true, group: "Make it think", name: "If, otherwise", say: "It asks something, then says one thing or the other", lines: ["if true then", '  text "…"', "else", '  text "…"', "end"] },
     { id: "radio", group: DO, name: "Turn on the radio", say: "Your station comes on", lines: () => [`radio.play(${q((PICKS.stations()[0] || { v: "auto" }).v)})`] },
 ];
 /** "Keep it for next time" is two lines: write the number down here, and read it back when the app opens. */

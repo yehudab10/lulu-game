@@ -46,7 +46,8 @@ module.exports = {
       // the wrong card
       await H.thumb(`#lpApp .pw-card.t-see:last-of-type, #lpApp [data-ln="8"]`);
       t.check("the wrong card: she says which one this is, and shows the right one", /That's the “Button” card/.test(await H.bar()), await H.bar()); await H.go();
-      t.check("…on its page", await t.L(`(document.querySelector('#lpApp input[data-k="a0"]') || {}).value`) === "Hello");
+      t.check("…on its page, an empty blank waiting for words", await t.L(`(document.querySelector('#lpApp input[data-k="a0"]') || {}).placeholder`) === "Your own words");
+      t.check("Save is in sight without scrolling, whatever the page holds", await t.L(`(() => { const e = document.querySelector('#lpApp [data-do="save"]'), r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; })()`));
       t.check("a blank has three ideas to tap, and no “look” or “Pip” in the way", await t.L(`document.querySelectorAll("#lpApp .as-idea").length`) === 3 && await t.L(`document.querySelectorAll("#lpApp [data-sty], #lpApp [data-mode], #lpApp [data-do=copy]").length`) === 0);
       t.check("the card's page fits the phone", await H.fits() === "ok", await H.fits());
       await H.type("a0", "   "); await H.save(); t.check("empty words don't count", await H.beat() === "home:words", await H.beat());
@@ -87,7 +88,7 @@ module.exports = {
       t.check("it goes on with the app she made", (await H.drafts()).length === 1 && await H.beat() === "remember:count");
       await H.go(); await H.glow(); await H.glow(); await H.glow();
       t.check("one step, and the app has a memory: a number that starts at 0", /var count = 0/.test(await H.src()) && await H.beat() === "remember:show", await H.beat());
-      if (await t.L(`!!document.querySelector("#asBar [data-as]")`)) await H.go(); if ((await H.nav()).card == null) await H.glow();
+      t.check("…and she is back at the cards, where the two new ones came in", (await H.nav()).card == null && await t.L(`document.querySelectorAll("#lpApp .pw-card.as-new").length`) === 2, await t.L(`document.querySelectorAll("#lpApp .pw-card.as-new").length`)); await H.glow();
       await H.type("a0", "Oy times"); await H.thumb(`#lpApp [data-put="a0:count"]`); t.check("“+ count” drops the number into her words", /\{count\}/.test(await t.L(`document.querySelector('#lpApp input[data-k="a0"]').value`)));
       await H.idea(0); t.check("…and her words show it", /text "Lost " \.\. count \.\. " times\."/.test(await H.src()) && await H.beat() === "remember:three", await H.src());
       await H.go(); for (let i = 0; i < 3; i++) await H.press();
@@ -103,13 +104,14 @@ module.exports = {
     await step("lesson 3", async () => {
       await H.thumb(`#lpApp [data-les="choose"]`); await H.go(); await H.go(); await H.glow(); await H.glow(); await H.glow();
       t.check("the If arrives with its question open", await H.beat() === "choose:ask" && /This is the question/.test(await H.bar()), await H.beat()); t.check("the question's page fits the phone", await H.fits() === "ok", await H.fits());
-      await H.save(); await H.glow(); await H.glow(); await H.glow(); await H.idea(0);
+      await H.save(); await H.glow(); await H.idea(0);
       t.check("yes → Buy a map", /if count > 3 then\n {4}text "Buy a map\."/.test(await H.src()) && await H.beat() === "choose:no", await H.beat());
-      await H.glow(); await H.glow(); await H.glow(); await H.idea(0);
+      await H.glow(); await H.idea(0);
       t.check("no → It happens. And then Yanky helped", await H.beat() === "choose:oops" && /Yanky wanted to help/.test(await H.bar()) && /cuont = cuont \+ 1/.test(await H.src()), await H.beat());
-      await H.thumb(`#lpApp [data-tab="try"]`); t.check("the app can't run, and says so in plain words", /It can't run yet/.test(await text("#lpApp")) && /Did you mean count\?/.test(await text("#lpApp")), await text("#lpApp")); await H.go();
-      await H.glow(); t.check("the red card: she sees the wrong word", /There is no “cuont”/.test(await H.bar()), await H.bar());
-      await H.save(); t.check("saving it as it is mends nothing, and nothing is lost", await H.beat() === "choose:oops"); await H.glow();
+      t.check("the app can't run, and says so in plain words", /It can't run yet/.test(await text("#lpApp")) && /Did you mean count\?/.test(await text("#lpApp")), await text("#lpApp"));
+      await H.glow(); t.check("“Show me where”: the card itself, and the wrong word", /There is no “cuont”/.test(await H.bar()), await H.bar());
+      await H.save(); t.check("saving it as it is mends nothing, and nothing is lost", await H.beat() === "choose:oops" && /The red card/.test(await H.bar()), await H.bar());
+      t.check("…and the red card IS red", /255, 218, 214/.test(await t.L(`getComputedStyle(document.querySelector("#lpApp .pw-card.bad")).backgroundColor`))); await H.glow();
       await H.thumb(`#lpApp [data-ch="which:0"]`); await H.save(); t.check("the right word: mended", await H.beat() === "choose:flip" && !/cuont/.test(await H.src()), await H.beat());
       await H.go(); const before = await text("#pwStage"); for (let i = 0; i < 6 && await H.beat() === "choose:flip"; i++) await H.press();
       t.check("she presses until it changes its mind", /It happens\./.test(before) && /Buy a map\./.test(await text("#pwStage")) && await H.beat() === "choose:bye", before + " → " + await text("#pwStage"));
