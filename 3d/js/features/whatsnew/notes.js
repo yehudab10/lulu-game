@@ -13,6 +13,7 @@
 // `where` (optional): a 📍 Map place id (ctx.pins) — the card offers "Show me" when that place is on the Map.
 // `adult: true`: only where THE 18+ SWITCH is on. `web: true`: never inside the iPhone app (a thing the app doesn't have yet —
 //   it is left out of the app's update notes too: scripts/ota-channel.js).
+// `her: true`: only on a device that draws the new Lulu (features/lulu/device.js): the others hear of it when they do.
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [

@@ -530,6 +530,7 @@ function dressHair(model) {
     }
     const has = hairs.some(h => h.name.startsWith("Hair_" + style));
     for (const h of hairs) h.visible = has ? h.name.startsWith("Hair_" + style) : h.name.startsWith("Hair_sheitel");
+    if (ctx.lulu && ctx.lulu.inCar && ctx.clothes) ctx.lulu.inCar.dress(model, ctx.clothes.encode(ctx.clothes.current()), has ? style : "sheitel", true);          // (in what she has on)
     if (s2.luluHair) {
         let mat = null;
         model.traverse(o => {

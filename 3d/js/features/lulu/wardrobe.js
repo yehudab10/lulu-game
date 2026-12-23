@@ -42,7 +42,7 @@ export function lookOf(o = {}, { hair = "sheitel", colors = null } = {}) {
     if (S.acc === "wrap") hide.top = [...(hide.top || []), "collar"];
     const J = P.acc && jobShape(P.acc) ? JOB[S.acc] : null, coat = !!S.outer && S.outer !== "cardigan";
     if (J) {
-        if (J.head) { S.head2 = J.head + (hair === "bouncy" ? "B" : ""); hide.hair = /cap|hat/.test(J.head) ? ["topshades", "tower"] : ["topshades"]; }          // (a hat: the tower of the Avigail goes up into it)
+        if (J.head) { S.head2 = J.head + (hair === "bouncy" ? "B" : hair === "avigail" && J.head === "headset" ? "A" : ""); hide.hair = /cap|hat/.test(J.head) ? ["topshades", "tower"] : ["topshades"]; }          // (a hat: the tower of the Avigail goes up into it)
         if (S.acc === "farmer") hide.top = [...(hide.top || []), "hem"], hide.acc = [["cable", "turtle", "lanes", "crewtop", "silk"].includes(S.top) || S.outer ? "slim" : "thick"];          // (her bib in the size of what is under it)
         if (S.acc === "mafia") hide.hair = ["topshades"];          // (they are on her nose)
         if (!coat && J.wears) { S.outer = null; hide.top = ["*"]; } if (!coat) hide.skirt = [...((hide.skirt && S.outer) || []), ...J.under];
