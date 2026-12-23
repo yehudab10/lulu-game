@@ -28,7 +28,8 @@ module.exports = {
     await t.page.keyboard.down("KeyW"); const cut = await t.until(`!${W}.shot && __lulu3d.ctx.foot.phase === "walk"`, "cut short", 2500); await t.page.keyboard.up("KeyW");
     t.check("a push on the stick ends the look at once", cut);
 
-    await go("qtrain", "timessq"); await there(); await g(`(${A}.left = {}, true)`);
+    await g(`(ctx.arrivals.debug.TUNE.gap = 0, true)`);          // (back within a minute and a half counts as not having left: not here)
+    await go("qtrain", "timessq"); await there();
     await t.until(`${W}.last && ${W}.last.id === "timessq" && ${W}.last.n === 2`, "back again", 15000);
     const again = await g(`${A}.last`);
     t.check("the second time: no camera, just her line", again && again.n === 2 && !again.shot && again.line !== "first", JSON.stringify(again));
