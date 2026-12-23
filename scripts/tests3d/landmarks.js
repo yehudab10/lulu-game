@@ -3,7 +3,7 @@
 // car without stopping it; a train on the world's clock; the same places a lap later; budgets on MEDIUM + LOW.
 module.exports = {
   name: "landmarks",
-  query: "&enable=landmarks,atmos",
+  query: "&enable=landmarks,atmos,party",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" } },
   async run(t) {
@@ -35,6 +35,11 @@ module.exports = {
     const cut = await G(`(() => { const L = ${LM}.debug.LIVE.get("river"), c = L.cut, w = ctx.world.highway, p = {}; let inn = 0, out = 0;
       for (let s = 7000; s < 8800; s += 4) { w.at(s, p); const x = p.x - c.x, z = p.z - c.z, a = x * c.fx + z * c.fz, l = x * -c.fz + z * c.fx; const hit = Math.abs(a) < 65 && Math.abs(l) < 640; if (hit) (s > 7788 && s < 7932 ? inn++ : out++); } return { inn, out }; })()`);
     t.check("the creek is cut under the bridge only", cut.inn > 25 && cut.out === 0, JSON.stringify(cut));
+
+    // online the road's plan (crossings, tolls, parades) keeps off them, on every lap
+    const plan = await G(`(() => { const R = ctx.party.worldPlan.road; let bad = [], n = 0; for (let k = -80; k < 240; k++) { const sl = R.slot(k); if (!sl) continue; n++; const x = ((sl.s % 16000) + 16000) % 16000;
+      if ((x > 6325 && x < 6640) || (x > 7755 && x < 7965) || (x > 2620 && x < 2700)) bad.push([sl.id, Math.round(x)]); } return { n, bad, yes: ${LM}.busy(6400, 6600), lap: ${LM}.busy(22400, 22600), no: ${LM}.busy(4000, 4200) }; })()`);
+    t.check("the shared road's plan puts nothing big in the tunnel, on the bridge or under the viaduct", plan.n > 20 && plan.bad.length === 0 && plan.yes && plan.lap && !plan.no, JSON.stringify(plan));
 
     // the tunnel is a room
     await go(6480, 1.75, 10); await t.frames(30);

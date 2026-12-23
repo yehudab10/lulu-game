@@ -203,5 +203,7 @@ ctx.landmarks = {
     marks: MARKS, depth,
     /** Is a road spot between a tunnel's / a bridge's walls? (no roadside there) */
     walled(s) { const x = lapS(s); return ON && BANDS.some(m => x > m.at - 4 && x < m.to + 4); },
+    /** Does a stretch of road touch the tunnel, the bridge or the viaduct (± 40 m)? Nothing big is planned there. */
+    busy(s0, s1) { return ON && [...BANDS, markOf("viaduct")].some(m => { const [, base] = gapTo(m, (s0 + s1) / 2); return s1 > base + m.at - 40 && s0 < base + m.to + 40; }); },
     debug: { S, LIVE, stream, trainAt, info: () => ({ live: [...LIVE.keys()], inTunnel: +S.inTunnel.toFixed(2), wall: S.wall, tris: Object.fromEntries([...LIVE].map(([k, L]) => { let n = 0; L.group.traverse(o => { if (o.geometry) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); }); return [k, n]; })) }) },
 };
