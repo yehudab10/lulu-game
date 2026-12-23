@@ -10,9 +10,11 @@
     "test:accounts": "node test-accounts.mjs",
     "test:wear": "node test-wear.mjs",
     "test:civic": "node test-civic.mjs",
+    "test:appsai": "node test-appsai.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {

@@ -30,6 +30,8 @@ import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (th
 import { createStocks, stockShopLinks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
 import { createNotes, HTML_HEAD as NOTES_HTML } from "./notes.mjs";           // 🕊️ a note in the Wall (roadmap 83, ci/kotel — the owner's own word 2026-12-21; WORLD.notes)
 import { createAds } from "./ads.mjs";               // 📺 players' ads in Times Square-ish (roadmap 85 B, ci/adspend; WORLD.ads)
+import { createAppsAi } from "./appsai.mjs";          // ✍️ "Describe it": a sentence → an app in Pip (roadmap 63 stage 4; WORLD.appsAi / appsAiAds / appsAiWebAds / appsAiSsv ship 0)
+import { createWriter } from "./appsai-model.mjs";
 import { createIdeas } from "./ideas.mjs";             // 📐 the Big Idea for everybody: laws + buildings, one row each (roadmap 88, ci/works; WORLD.ideas 0 until the coordinator deploys it on)
 import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
 import { createApps } from "./apps.mjs";              // 🌳 the Grove: apps players make (roadmap 63 stage 3; WORLD.apps / appsIos / appsPub ship 0)
@@ -458,7 +460,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
+        onDelete: (pid) => { (() => { try { this.appsAiReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); (() => { try { this.appsReg().releaseAll(pid); } catch (e) { /* the Grove never blocks a deletion */ } })(); this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.adsReg().releaseAll(pid); } catch (e) { /* the screens never block a deletion */ } })(); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); (() => { try { this.ideasReg().releaseAll(pid); } catch (e) { /* never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
         extra: (pid) => (W.WORLD.apps ? this.appsReg().extra(pid) : null), badgeOf: (pid) => (W.WORLD.apps ? this.appsReg().badgeOf(pid) : ""),
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
@@ -510,6 +512,12 @@ export class Board {
     if (!this.ideas) this.ideas = createIdeas(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
       mayorOf: (town) => (W.WORLD.civic ? this.civicReg().mayorOf(town) : ""), on: () => !!W.WORLD.ideas, mates: () => !!W.WORLD.ideaMates });
     return this.ideas;
+  }
+  appsAiReg() {
+    if (!this.appsAi) this.appsAi = createAppsAi(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid), madeOf: (pid) => this.accounts().madeOf(pid),
+      on: () => !!W.WORLD.appsAi, ads: () => !!W.WORLD.appsAiAds, webAds: () => !!W.WORLD.appsAiWebAds, ssv: () => !!W.WORLD.appsAiSsv,
+      writer: createWriter(() => (this.env && this.env.ANTHROPIC_API_KEY) || ""), wait: (p) => { if (this.state && this.state.waitUntil) this.state.waitUntil(p); } });      // (the key: a Worker secret the owner sets, never in here)
+    return this.appsAi;
   }
   appsReg() {
     if (!this.apps) { const A = this.accounts(); this.apps = createApps(doSql(this.sql), { sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), madeOf: (pid) => A.madeOf(pid), holderOf: (n) => A.holderOf(n),
@@ -678,6 +686,12 @@ export class Board {
       const r = await this.ideasReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
       return corsJson(r.body, r.status);
     }
+    // ✍️ /appsai/* — "Describe it" (appsai.mjs): a sentence and at most one app of 24 KB
+    if (path.startsWith("/appsai/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 80 * 1024);
+      const r = await this.appsAiReg().handle(path, method, body, this.clientIp(request), url.search);
+      return corsJson(r.body, r.status);
+    }
     // 🌳 /apps/* — the Grove (apps.mjs): an app is up to 24 KB of text, a letter up to 3 bytes
     if (path.startsWith("/apps/")) {
       const body = method === "GET" ? {} : await this.readBody(request, 80 * 1024);
@@ -833,7 +847,7 @@ export default {
       }
     }
 
-    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "ads" || parts[0] === "ideas" || parts[0] === "apps" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
+    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "ads" || parts[0] === "ideas" || parts[0] === "apps" || parts[0] === "appsai" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);
       return stub.fetch(request);
