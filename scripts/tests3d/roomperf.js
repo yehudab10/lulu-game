@@ -62,6 +62,8 @@ module.exports = {
     await t.frames(10);
     await quality(MAINQ);
     const first = {}, last = {}, memAt = {};
+    // (every shader the graphics card is asked to make — each is a wait at the door)
+    await t.L(`(() => { const P = WebGL2RenderingContext.prototype, o = P.linkProgram; window.__links = 0; P.linkProgram = function () { window.__links++; return o.apply(this, arguments); }; return true; })()`);
     for (let round = 1; round <= ROUNDS; round++) {
       const measure = round === 1 || round === ROUNDS;
       for (const room of ROOMS) {
@@ -70,7 +72,7 @@ module.exports = {
         if (round === ROUNDS) last[room] = pf;
         if (pf) console.log("roomperf", room, MAINQ, "visit", round, JSON.stringify(pf));
       }
-      memAt[round] = await mem();
+      memAt[round] = Object.assign(await mem(), { links: await t.L(`window.__links`) });
       console.log("roomperf memory after round", round, JSON.stringify(memAt[round]));
     }
     for (const room of ROOMS) {
@@ -85,6 +87,10 @@ module.exports = {
     //  load's; still bounded — a leak grows every round; ci/perf-nolag)
     const grew = steps.filter(d => d.g > 3 || d.x > 1), grewP = steps.filter(d => d.p > 1);
     t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow, programs ≤ 2)`, grew.length <= 1 && grewP.length <= 2);
+
+    // (core/kept.js holdShaders, ci/polish-engine: on main before it ~48 shaders were made again in EVERY round — the same ones, 0.15–0.6 s at each door)
+    const again = [3, 4, 5].map(r => memAt[r].links - memAt[r - 1].links);
+    t.check(`a room she has been in opens without making its shaders again (rounds 3–5: ${again.join(", ")} new)`, again.reduce((a, b) => a + b, 0) <= 6, JSON.stringify(memAt));
 
     const fb = await g(`ctx.lulu && ctx.lulu.npc ? ctx.lulu.npc.fallback : 0`);
     t.check(`no room's people fell back to the per-part figures after 20 visits (${fb})`, fb === 0);

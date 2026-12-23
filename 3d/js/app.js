@@ -26,6 +26,7 @@ import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
 import { installWarm, warmPass } from "./core/warm.js";
+import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, due as testDue, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -338,6 +339,7 @@ function present(dt, draw = true) {
             if (fog && k < 1) { fog.near = fn; fog.far = ff; }
         }
     }
+    holdShaders(renderer);              // (a compiled shader outlives the room it was made for — core/kept.js)
     // positional audio follows the camera that just rendered (silent behind a set, paused or skipping)
     A.spatial.update(dt, camera, ctx.car ? ctx.car.pos : null, !v && !ctx.paused && !ctx.skipping);
 }
