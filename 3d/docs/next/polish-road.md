@@ -21,15 +21,23 @@ Played 2026-12-23: the whole 16 km lap by day + night, phone sideways + upright,
 ## Step 2 — places on the highway (built): `features/landmarks/`, test `landmarks`. ARCHITECTURE › Places on the highway.
 ## Step 3 — what people say after court (built): `features/law/aftermath.js`, test `aftermath`.
 
-## The camera jump after an arrest (`qafriends`) — still not caught
-9 arrests in a row, green, 2026-12-23. Read: `openworld/ride.js › outCam` + `stopRide`, `core/camera.js › startBlend / applyBlend / snap`.
-By reading, the let-out glides, and so does a teleport under 70 m. Two places still CUT by design while a glide runs, and
-either could show as a 6–22 m step (suspects, not proven): (a) `applyBlend` ends the glide with a cut when a wall stands on the
-line (declared: `cam.cutFrame`), (b) `foot/index.js` ~508, getting in: `cam.snap()` when the door shot's line is blocked. To
-catch it: log `cam.cutFrame` + the caller of `snap` in the test's RIDELOG, then `QAF_ARRESTS=9` a few times.
+## HAND-OVER (2026-12-23, second session) — start here
+Built: steps 1–3 above (on main), then part 2: 22f00ce0 (with the coordinator) + 43601ce9 (the showrooms' ceiling + lens).
 
-## HAND-OVER (2026-12-23) — start here
-Built: steps 1–3 above. Pictures: `3d/docs/qa/polish-road-*-2026-12-23.jpg` (chase-before / -after = the lens in a pursuit).
+**Part 2, what was found**
+- **The flat picture (`sweeproad3`)** was the FREIGHT TRAIN at the crossing, 4 of 4 recorded events: it bumps her, spins her car to face back
+  down the road, the chase lens follows round to the tail: into a boxcar. Not a traffic car, so no camera knew it. `core/bigthings.js`, test
+  `lensbig` (6 checks red before). The same for the tunnel's walls.
+- **The camera jump (`qafriends`)**: 6 jumps of 12–14 m in 9 arrests on the old build, 0 on the new. All were at her getting INTO the friend's
+  car: a glide that met a wall was CUT to its end (and declared, so the watchdog said nothing), or there was no glide. Neither build jumped at the
+  let-out AFTER the arrest: if it shows there, it is still open. How it was traced: wrap `cam.snap` / `cam.blend` with a stack, log
+  `ctx.cam.rig` a frame.
+- **Wheels**: a borrowed ride tilted as one block: a bus's wheels 33 cm off the road on the brakes. `car.setRide`, test `wheelsroad`.
+- **Looked at, nothing to change**: the steering (calculated with `car.step`, never a real pad or phone: 0.4 of the stick for 0.4 s at 65 mph = 1.9 m
+  over, straight after; full stick 27°/s at 65, a 6.7 m circle at 20) · in / out of the car, sideways + upright · bus into a sedan (36 → 25 mph, no
+  heart), her into a truck (36 → 12, one heart) · rain + snow (65 → 0 in 18 m, dry 15).
+- **The dealers** (22f00ce0): MEDIUM Tushla 824 → 349, Mazelati 836 → 391; LOW 296 / 292. The target (300 / 200) is missed: the open road is 261 on
+  LOW by itself. What's left there is the road and her own car (`onedraw`, waiting for the owner).
 
 **Learnt the hard way**
 - Whoever takes the wheel in a "controls" hook works in WHEEL ANGLES and must set `ctl.fine = false`; a tug on the wheel goes in
@@ -39,15 +47,11 @@ Built: steps 1–3 above. Pictures: `3d/docs/qa/polish-road-*-2026-12-23.jpg` (c
 - `ctx.landmarks.busy(s0, s1)`: ask it before placing anything big on the lap by the clock.
 
 **Open, heaviest first**
-1. The car dealers' draws (the coordinator: a Tushla showroom at 968) — not looked at by this session.
-2. `sweeproad3`'s flat picture: rare, NOT solved. Seen 3 times in 6 long drives after the steering fix (once in the 4 with the last camera
-   code; main's one run was clean): the back of a truck / a van fills the picture, the lens at its usual 2.7 m, always looking back
-   DOWN the road. One way to it is fixed + checked (`roadfeel`: a truck knocked sideways right in front of the lens, `TV_CLOSE`), but the
-   last one came after that. The next time it fails, `qawatch` prints where her car and the vehicles near the lens stood: start there.
-3. The camera jump after an arrest (above).
+1. The lap by day + night, the emptiest three stretches (being driven; by the list of fixed places: 8 920–10 480, 12 300–13 680, 14 300–15 700).
+2. Parking on the new springs, by eye. The 6 cm dip as she drops into the seat: measured 0 once, my probe may have come too late.
+3. `qafriends` "beside the host (≤ 30 m)": 55 m once, 19 m on the re-run.
 4. Play a whole robbery → chase → cell → court → street by thumb; step 3 only did the end of it.
-5. Never played in this session: getting in / out, parking, stealing a car, the rides (bus, ice-cream truck) on the new springs,
-   a real phone, a real controller. The sound was never listened to (engine voices, the tunnel's echo): numbers only.
+5. Never played: stealing a car, a real phone, a real controller. The sound was never listened to (engine voices, the tunnel's echo): numbers only.
 6. Online the shared cars can't move over for her horn beyond a flinch.
 7. A quiet stretch left at 9 100–10 000; a lighthouse on the coast.
 
