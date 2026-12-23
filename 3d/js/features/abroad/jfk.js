@@ -41,7 +41,7 @@ export function statusLine(t = TK.nowS(), at = "") {
     const when = st.phase === "missed" ? `${f.no} left` : board > 0 ? `${f.no} boards in ${TK.mmss(board)}` : `${f.no} boarding now · departs in ${TK.mmss(st.left)}`;
     const what = st.phase === "missed" ? L.st.missed : st.standby && st.phase !== "boarded" ? fill(L.st.standby, { gate: f.gate }) : fill(L.st[st.phase] || "", { gate: f.gate });
     if (at && st.phase !== "missed" && !st.standby) {
-        if (at === "gate" && st.phase === "passport") return when;
+        if (at === "gate") return st.phase === "passport" ? when : `${when} · ${fill(L.st[st.phase] || "", { gate: f.gate })}`;
         if (at === "desk" && st.phase === "booked") return `${when} · check in here`;
         if (at === "pc" && st.phase === "passport") return `stamped · ${when} · ${f.gate}`;
         if (at === "pc" && st.phase === "security") return when;
@@ -131,6 +131,10 @@ function builder(rt, api) {
         gh.x = GATEWAY.scan.x; gh.z = GATEWAY.scan.z; gh.r = 1.6;
         const sh = rt.hots.find(h => h.id === "seats0"), en0 = sh && sh.enabled;
         if (sh) sh.enabled = r2 => (!en0 || en0(r2)) && !(gateReady() && Math.hypot(r2.lulu.obj.position.x - gh.x, r2.lulu.obj.position.z - gh.z) < 2.2);
+        // (…and while passport control is her next step, the officer's ✋ is the only one in front of the booth: the seats behind her
+        //  and the gate desk beside it won it from him, and she missed the plane sitting down)
+        const pcSpot = { x: P.x - 0.2, z: P.z + 1.2 };
+        for (const id of ["gateDesk", "seats0", "seats1"]) { const h = rt.hots.find(q => q.id === id), en = h && h.enabled; if (h) h.enabled = r2 => (!en || en(r2)) && !(stampNext() && Math.hypot(r2.lulu.obj.position.x - pcSpot.x, r2.lulu.obj.position.z - pcSpot.z) < 1.25); }
     }
     // the ticker: lines, boarding calls, a missed flight, standby
     d.tka = { called: 0, said: 0, looked: false };
@@ -277,6 +281,7 @@ async function stamp(rt, officer) {
 async function gateDesk(rt) {
     const st = TK.status(), g = SAY(L.gate);
     if (st.phase === "missed") { await rt.say(L.gate.who, fill(L.gateClosed, { no: st.f.no }).replace(/ — TKA.*$/, "…"), g); if (!rt.disposed) await missed(rt, rt.data.A && rt.data.A.gate, L.gate); return true; }
+    if (st.phase === "security" || st.phase === "checkin") { await rt.say(L.gate.who, L.gateFirst[st.phase], g); return true; }
     if (st.phase !== "passport") return false;
     const now = TK.groupNow(st.f);
     if (st.standby) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
@@ -300,6 +305,8 @@ async function gateDesk(rt) {
     if (!rt.disposed) board(rt);
     return true;
 }
+/** Is passport control what comes next? */
+function stampNext() { const st = TK.status(); return !!S.ticket && st.dir === "out" && st.phase === "security"; }
 /** Is she stamped, flying out of this gate (the podium's ✋ is hers)? */
 function gateReady() { const st = TK.status(); return !!S.ticket && st.dir === "out" && (st.phase === "passport" || st.phase === "missed"); }
 /** Through the podium, down the rope lane, through the door → the jet bridge (bridge.js) → the cabin. */
@@ -374,17 +381,25 @@ function tick(rt, dt) {
 function arriveHome(rt) {
     J.homeComing = false;
     const d = rt.data, C = d.crowd, a = rt.spot("arrivalsTalk") || { x: -2, z: -3.6 };
-    rt.lulu.obj.position.set(a.x, 0, a.z - 1.6); rt.lulu.obj.rotation.y = 0;
+    rt.lulu.obj.position.set(a.x, 0, a.z - 0.5); rt.lulu.obj.rotation.y = 0; d.enterSaid = true;      // ("An airport!" is for somebody who hasn't just flown twice)
+    for (const id of ["arrivals", "greeters"]) { const h = rt.hots.find(q => q.id === id), en = h && h.enabled; if (h) h.enabled = r => (!en || en(r)) && !d.imaHere; }
+    d.imaHere = true;
     try { api().debug.arrive(); } catch (e) { /* */ }
-    const ima = C.add({ id: "imaHome", look: "woman", x: a.x + 1.2, z: a.z + 0.4, ry: Math.PI + 0.4, top: "#AD1457", hair: "#3E2723", pose: { hold: true }, named: true });
+    // (Ima straight ahead of her with nobody in between, and the first look is at her: she stood among the taxi drivers' signs, behind two of them)
+    const home = { x: a.x + 0.95, z: a.z + 4.2 }, meet = { x: a.x + 0.55, z: a.z + 0.75 };
+    if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0;
+    const ima = C.add({ id: "imaHome", look: "woman", x: home.x, z: home.z, ry: Math.PI + 0.4, top: "#AD1457", hair: "#3E2723", pose: { hold: true }, named: true });
     const B = kit(rt);
-    B.sign([L.imaSign], a.x + 1.2, 2.05, a.z + 0.25, 1.3, 0.45, { bg: "#FFFFFF", fg: "#AD1457", font: 60, border: "#F48FB1" });
+    const sg = B.sign([L.imaSign], home.x, 2.05, home.z - 0.15, 1.3, 0.45, { ry: Math.PI, bg: "#FFFFFF", fg: "#AD1457", font: 60, border: "#F48FB1" });
     rt.wait(1.0).then(() => { if (!rt.disposed) rt.bubble("MAMELE!! OVER HERE!!", ima.anchor, 2.6); });
-    rt.hot({ id: "imaHome", x: a.x + 1.0, z: a.z + 1.2, r: 1.6, label: "👩 Ima — go home", action: async r => {
+    // …and she doesn't wait: she comes, sign and all
+    rt.wait(1.5).then(() => { if (!rt.disposed) C.walkTo(ima, meet.x, meet.z, 2.1).then(() => { ima.ry = Math.PI; }); });
+    const hot = rt.hot({ id: "imaHome", x: home.x, z: home.z - 0.8, r: 1.9, label: "👩 Ima — go home", action: async r => {
         ima.talkT = 99; ima.faceTo = r.lulu.obj.position; ima.hugT = 1.6;
         await r.say(L.imaPickup.who, pick(L.imaLines), SAY(L.imaPickup));
         goHome(r);
     } });
+    rt.every(0, 0, () => { if (hot) { hot.x = ima.x; hot.z = ima.z - 0.6; } if (sg && sg.position) sg.position.set(ima.x, 2.05, ima.z - 0.15); }, { gate: false, mine: true });
     rt.opts.exit = () => homeNow();
 }
 function goHome(rt) { rt.opts.exit = () => homeNow(); rt.leave(); }

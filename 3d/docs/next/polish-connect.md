@@ -165,7 +165,9 @@ item 10), her shop one after it. A row may say `none: true`: she hasn't got one.
 6. ✔ A face in the dialog box was the wall behind a person whom the room had made see-through (`core/portrait.js`: everybody's).
 **Seen by eye, both ways up:** My stuff, the homes page, the shop's page (sideways), the housewarming in a two- and a three-room house, the plate, Knish. **Only checked as data:** the other new chapters, the three who heard the news, the customer, Knish's quiet evenings, `cook`, "Show me the way" to a rented house on the street itself.
 **Tests:** new `mystuff`, `restday`; `guests` + `guestrules` grew. Results of the close set: at the end of this part.
-@@TESTS@@
+**The close set** (117 files, on the commit before the shots for each speaker and before the last merge of main): 114 green. Red: `hudaway` (red on clean main too: it pins a day, then finds no list) · `careers2` (the clerk's random form; green on the next
+run) · `phonestore2` "back out" (not mine: 1 of 5 runs on clean main fails the same way: the test's own presses answer "Stay a bit"; here 2 of 3). The other ~740 files `affected.js` names (`core/portrait.js` is everybody's) were not run: the nightly's.
+**Trap:** a merge with a conflict in `notes.js`, and the commit was in the same command: markers in a commit (never pushed). Merge, look, guard, then commit.
 
 ## HAND-OVER (for the next session)
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's

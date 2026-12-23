@@ -149,6 +149,7 @@ export const L = {
     // the gate
     gate: { who: "Gate agent", emoji: "🎫", color: "#283593" },
     gateCall: "Now boarding {no} — group {g}!",
+    gateFirst: { security: "You need the stamp first, motek. Officer Gluckstern, right there under PASSPORT CONTROL. Then me.", checkin: "Security first. Then the stamp. Then me. I'm not going anywhere. The plane is." },
     gateNotYet: "Group {group}. We're boarding group {now}. You'll know. Everyone will know.",
     early: { wait: "🪑 I'll wait", try: "🙋 \"I have a tight connection…\"",
         ok: ["…Fine. Go. Quickly. Don't look at group two.", "A tight connection. Sure. *scans it* Go before I change my mind."],
@@ -173,7 +174,7 @@ export const L = {
     windowLines: ["Clouds. Then more clouds. Then a cloud shaped like Bubbe.", "The wing is still there. Good. You check again. Still there.", "Somewhere down there is the whole ocean. Up here is a man clipping his nails."],
     meal: "Your meal: KOSHER — double-wrapped, triple-sealed, a hechsher on the hechsher. Inside: chicken. Probably.",
     mealLulu: ["It took four minutes to unwrap. Worth it. Mostly.", "The rugelach is the best thing on the plane. Including the pilot."],
-    mapLines: ["The little plane on the map has moved one pixel. Progress!", "The map says 'Time to destination: 9:47'. It said that an hour ago."],
+    mapLines: ["The little plane on the map has moved one pixel. Progress!", "I looked away for an hour. I looked back. The little plane is waiting for ME."],
     neighbour: ["Your neighbor shows you 240 photos of his grandson. Every one is the same photo.", "Your neighbor asks if you know his cousin in Lakewood. You do. Of course you do."],
     landingTLV: "Ladies and gentlemen, welcome to Ben Gurion! The local time is {time}. Please remain seated until… everyone is standing. Okay.",
     landingJFK: "Welcome to New York, where the local time is {time} and the line for a taxi is already forty minutes.",
@@ -225,7 +226,7 @@ export const GATEWAY = {
     lane: { x0: 25.35, x1: 27.4, z0: -4.75, z1: -6.05 },
     scan: { x: 25.0, z: -3.55 },                  // her ✋ at the podium: its near end, facing the agent (not wedged against the seats)
     walk: [[24.95, -5.4], [27.25, -5.4]],          // the podium → into the lane → the door
-    signs: [{ x: -3.0, z: 0.8, to: "security" }, { x: 15.6, z: -3.3, to: "gate" }],
+    signs: [{ x: -3.0, z: 0.8, to: "security", back: ["Check-in", "Exit · Taxis · Parking"] }, { x: 15.6, z: -3.3, to: "gate", back: ["Exit lane", "Baggage · Arrivals"] }],
     board: { x: 17.7, z: -5.15, ry: -1.25 },     // on a stand between the deli + the water bar, turned to the security exit
     lantern: { x: 26.4, y: 4.25, z: -3.2 },
     hang: 3.55,                                   // the hanging signs' middle (m): over every head, under the camera's top edge

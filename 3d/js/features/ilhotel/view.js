@@ -220,7 +220,7 @@ function finish(group, day, night, kind, cam, dusk = null) {
 }
 
 /** Tests: what's on screen through `cam` in room rt's scene — a grid of rays → the share of each `view` tag (walls / city /
- *  sea / beach / sky), "room" (anything of the room's own), "void" (nothing). */
+ *  sea / beach / sky / balcony), "room" (anything of the room's own), "void" (nothing). She is looked through: what's behind her counts. */
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
 export function viewMix(rt, cam, cols = 18, rows = 32) {
     const out = { walls: 0, city: 0, valley: 0, sea: 0, beach: 0, sky: 0, room: 0, void: 0 }, sc = rt.set.scene;
@@ -229,7 +229,7 @@ export function viewMix(rt, cam, cols = 18, rows = 32) {
         NDC.set((i + 0.5) / cols * 2 - 1, (j + 0.5) / rows * 2 - 1);
         RC.setFromCamera(NDC, cam);
         const hit = RC.intersectObjects(sc.children, true).find(h => {
-            for (let o = h.object; o; o = o.parent) if (!o.visible) return false;
+            for (let o = h.object; o; o = o.parent) if (!o.visible || o.userData.view === "her") return false;
             const mt = h.object.material;
             return !!mt && !(mt.transparent && mt.opacity < 0.5) && !h.object.isSprite;
         });

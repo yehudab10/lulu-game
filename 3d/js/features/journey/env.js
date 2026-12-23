@@ -11,7 +11,7 @@ import { registerScenery, ribbon, signTexture, facingRoad, worldMaterials, canva
 import { spawnPerson } from "../../core/people.js";
 import { pictures } from "../../core/kept.js";
 import { STOPS, N_STOPS, stopS, legStartS, GATE_BACK } from "./data.js";
-import { layoutMult, regionAt, boundaries } from "./state.js";
+import { layoutMult, regionAt, boundaries, onRoad } from "./state.js";
 
 // ── models (all lazy; scenery is warmed up in the background at boot) ─────
 const MODEL_FILES = {};
@@ -226,7 +226,7 @@ const TRAFFIC = { fall: [5, 3], pool: [5, 3], coast: [4, 3], dusk: [5, 3], deser
 export function envTick(dt) {
     if (!ctx.world || !ctx.car) return;
     // (in a town — features/town — the look stays the highway's, where she took the exit)
-    const s = ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : ctx.car.s;
+    const s = ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : onRoad(ctx.car.s);
     const p = paletteAt(s);
     applyPalette(p);
     env.key = p.key;

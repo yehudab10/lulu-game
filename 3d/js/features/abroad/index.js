@@ -230,6 +230,8 @@ on("boot", () => { try { if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.slow
 ctx.abroad = {
     get on() { return SWITCH.on; },
     get region() { return region.id; },
+    /** Is she in the air right now (the cabin is her room)? */
+    get flying() { return !!CB.room; },
     status: () => TK.status(), statusLine,
     get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
     passport: () => TK.passport(),

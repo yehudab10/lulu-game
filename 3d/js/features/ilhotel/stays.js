@@ -142,7 +142,9 @@ export function toStreet(P) {
         if (F && o) {
             F.pos.set(o.x, 0, o.z); if (F.vel) F.vel.set(0, 0, 0);
             if (F.lulu) { F.lulu.obj.position.set(o.x, 0, o.z); F.lulu.obj.rotation.y = o.h; }
-            F.h = F.camYaw = o.h; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = o.h;
+            // (the lens looks along the front, not out from the wall behind her: that was the back of her head and nothing else)
+            const look = o.h + (P.data && P.data.outLook != null ? P.data.outLook : 1.25);
+            F.h = o.h; F.camYaw = look; if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = look; if (ctx.cam.snap) ctx.cam.snap(); ctx.cam.free.yaw = look; }
         }
         OUT.at = o; OUT.t = (ctx.time || 0) + 6;
         emit("ilhotel:out", { place: P.id });

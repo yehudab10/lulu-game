@@ -328,9 +328,11 @@ function roadTo(s) {
     const p = hw.point(me + Math.sign(s - me) * Math.min(90, Math.abs(s - me)), 0, _rt);
     return p && Number.isFinite(p.x) ? p : null;
 }
+/** On the plane or in Israel: Ima's list waits at home ("Lake photo" was her goal on the beach of Tel Aviv). */
+function overseas() { if (ctx.region && ctx.region.abroad) return true; const A = ctx.abroad; return ctx.state === "interior" && !!(A && A.flying); }
 function chipTick() {
     const def = ctx.states[ctx.state];
-    if (!S.active || !def || !def.hud || (ctx.firstStart && ctx.firstStart("list"))) { clearChip(); return; }
+    if (!S.active || !def || !def.hud || overseas() || (ctx.firstStart && ctx.firstStart("list"))) { clearChip(); return; }
     const t = viaWayOut(target());
     const n = DAY.list.filter(isDone).length;
     // (a highway place from a town: its distance from the exit she took — hwS; a town target (home in Midwood) carries its own `far`)

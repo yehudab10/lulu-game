@@ -39,7 +39,13 @@ export function legProgress() {
 }
 
 /** Which leg's REGION a road position belongs to (scenery / sky), plus the Vegas night flip. */
+/** The places with streets of their own (the towns, Israel, Manhattan…) stand 400 km and more "down the road": that is no
+ *  highway, so the road's looks don't reach them. (Coming out of a hotel in Tel Aviv put her car's s there: past the last
+ *  stop = the Vegas strip = night at every hour, until she drove.) */
+export const FAR_S = 400000;
+export const onRoad = s => (s > FAR_S ? 0 : s);
 export function regionAt(s, mult = layoutMult()) {
+    s = onRoad(s);
     for (let i = 0; i < N_STOPS; i++) {
         if (s <= stopS(i, mult) + REGION_PAD) {
             if (i === 4) {
