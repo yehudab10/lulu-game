@@ -1631,7 +1631,10 @@ export class Room {
         const shot = this.useFrame(snap ? 0 : dt);
         if (shot || this.data.sitting || (this.useShot && this.useShot.t > 0)) this.shotF = ctx.frames;
         const who = this.active && this.active.who && this.byId[this.active.who];
-        const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
+        // (a THING she's being walked past — a turnstile, a door — isn't looked at: the lens turned round to it, and once she was
+        //  through it stood in front of her face, "forward" on the stick leading back out)
+        const thing = !who && this.active && !this.auto && Math.abs(wrapAngle(Math.atan2(this.active.x - L.x, this.active.z - L.z) - yawOf(this.lulu.obj))) < 1.75 ? this.active : null;
+        const at = this.focusAt || (who ? who.p.obj.position : thing);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
         const nw = !at && !this.entry && this.near && this.near.who && this.byId[this.near.who];      // (🚪 not while she walks in through the door: ENTRY)

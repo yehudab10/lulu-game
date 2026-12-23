@@ -68,9 +68,13 @@ function build(rt) {
     }
     // the line: rails, three turnstiles, the gate
     const cuts = [...G.turn, G.gate], edge = [[-X, G.booth.x - 1.2], [G.booth.x + 1.2, G.turn[0] - 0.55], [G.turn[2] + 0.55, G.gate - G.gateW / 2], [G.gate + G.gateW / 2, X]];
-    for (const [a, b] of edge) if (b - a > 0.1) { for (const y of [0.5, 1.02]) B.box(b - a, 0.06, 0.06, "#C9CDD0", (a + b) / 2, y, LZ); for (let x = a + 0.05; x <= b; x += 0.24) B.box(0.025, 1.0, 0.025, "#AEB4B9", x, 0.52, LZ); rt.cols.push({ id: "rail", x0: a, x1: b, z0: LZ - 0.05, z1: LZ + 0.05, on: true }); }
+    // (each piece its own mesh: in one with the pillars and stairs the whole line counted as a WALL, and the moment she had tapped in the
+    //  lens swung round in front of her face to get away from it: "forward" was the street again)
+    for (const [a, b] of edge) if (b - a > 0.1) { const R = kit(rt); for (const y of [0.5, 1.02]) R.box(b - a, 0.06, 0.06, "#C9CDD0", (a + b) / 2, y, LZ); for (let x = a + 0.05; x <= b; x += 0.24) R.box(0.025, 1.0, 0.025, "#AEB4B9", x, 0.52, LZ); R.bake(); rt.cols.push({ id: "rail", x0: a, x1: b, z0: LZ - 0.05, z1: LZ + 0.05, on: true }); }
     d.arms = G.turn.map((x, i) => {
-        for (const s of [-1, 1]) { B.box(0.2, 1.0, 1.15, "#C2C7CB", x + s * 0.5, 0.5, LZ); B.box(0.24, 0.05, 1.2, "#8E959A", x + s * 0.5, 1.02, LZ); rt.cols.push({ id: "ts", x0: x + s * 0.5 - 0.1, x1: x + s * 0.5 + 0.1, z0: LZ - 0.6, z1: LZ + 0.6, on: true }); }
+        const R = kit(rt);
+        for (const s of [-1, 1]) { R.box(0.2, 1.0, 1.15, "#C2C7CB", x + s * 0.5, 0.5, LZ); R.box(0.24, 0.05, 1.2, "#8E959A", x + s * 0.5, 1.02, LZ); rt.cols.push({ id: "ts", x0: x + s * 0.5 - 0.1, x1: x + s * 0.5 + 0.1, z0: LZ - 0.6, z1: LZ + 0.6, on: true }); }
+        R.bake();
         const broken = i === G.hop, lamp = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.14, 0.02, 0.24)), rt.own(new THREE.MeshBasicMaterial({ color: broken ? "#FF5252" : "#69F0AE" }))); lamp.position.set(x + 0.5, 1.055, LZ + 0.4); rt.add(lamp);
         if (broken) { B.sign(["OUT OF ORDER", "it's not you. it's it."], x, 0.72, LZ + 0.62, 0.78, 0.26, { bg: "#F9C623", fg: "#111111", font: 70 }); }
         const arm = new THREE.Group(), K = rt.own(new THREE.CylinderGeometry(0.022, 0.022, 0.72, 6)); K.translate(0, 0.36, 0);

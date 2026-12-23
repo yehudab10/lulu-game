@@ -231,7 +231,7 @@ function waysOf(s, v) {
         const i = trs.findIndex(tr => tr.cfg.local && tr.cfg.dir === dir); if (i < 0) return null;
         const tr = trs[i], ahead = after(tr, s), line = beyond(tr, ahead.length ? ahead[ahead.length - 1] : s);
         if (!ahead.length && !line) return null;
-        const names = ahead.map(q => q.name).concat(line ? [line.L.stops[line.L.stops.length - 1].name.split(" · ")[0]] : []);
+        const names = ahead.map(q => q.name).concat(line ? line.L.stops.map(o => o.name.split(" · ")[0]) : []);
         const standing = () => { const r = railAt(tr, railNow(), _r); return !!(r.on && r.dwell && Math.abs(r.z - s.zc) < 1); };
         const on = () => {
             if (ahead.length) { const N = begin(s, { tr, i, to: ahead[0] }); inside(N); return; }

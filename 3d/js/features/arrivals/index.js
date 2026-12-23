@@ -47,6 +47,14 @@ export function lineFor(P, n) {
 const free = () => ctx.state === "footRun" && ctx.foot && ctx.foot.active && ctx.foot.phase === "walk" && !ctx.dialogOpen && !ctx.transitioning;
 
 const _f = new THREE.Vector3(), _l = new THREE.Vector3(), ease = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
+/** An upright phone sees a third as far to each side: whoever stands in the picture sideways (Lulu, by the stairs) was cut off at the edge
+ *  or behind the walking stick. Turn the lens just enough that she's in it; a shot that isn't about her stays as it is. */
+function keepHer(cam, p) {
+    const tan = Math.tan(cam.fov * Math.PI / 360), half = Math.atan(tan * cam.aspect), wide = Math.atan(tan * 2.1);
+    const d = cam.getWorldDirection(_f), a0 = Math.atan2(d.x, d.z), a1 = Math.atan2(p.x - cam.position.x, p.z - cam.position.z), a = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), m = Math.abs(a);
+    const k = Math.min(1, Math.max(0, (wide - m) / (wide * 0.25))), turn = Math.max(0, m - half * 0.5) * k * Math.sign(a);
+    if (turn) cam.rotateOnWorldAxis(cam.up, turn);
+}
 /** The first look: the lens travels from[0] → from[1] while it looks from look[0] to look[1]; any move of hers ends it. */
 function look(P) {
     const S = P.shot, F = ctx.foot.debug && ctx.foot.debug.F, o = S.her ? { x: F.pos.x, z: F.pos.z } : P.at(ctx);
@@ -68,6 +76,7 @@ function look(P) {
             const k = ease(Math.min(1, t / S.secs)), cam = ctx.camera; if (!cam) return false;
             cam.position.copy(at(_f, S.from[0], S.from[1], k)); cam.lookAt(at(_l, S.look[0], S.look[1], ease(Math.min(1, Math.max(0, t - 0.5) / (S.secs - 1.2)))));
             const up = cam.aspect < 1 ? 12 : 0; if (cam.fov !== S.fov + up) { cam.fov = S.fov + up; cam.updateProjectionMatrix(); }
+            if (up) keepHer(cam, F.lulu.obj.position);
             return true;
         },
         abort() { A.shot = null; },
