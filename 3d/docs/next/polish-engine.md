@@ -12,6 +12,7 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **Coming back into Midwood** (`towntraffic.js › tuneLoops`: the lights + car spacing were worked out from scratch in one frame) | 0.16–0.4 s → 0.02–0.05 s the first time, 0 after; the same answer to the last digit (test `towntraffic`). Worst frame of a second entry 1,117 → 318 ms |
 | **An old tab can't wipe her progress** (`core/save.js › ownSave`) | a tab left open wrote its old 3D save over the new one when it was hidden or closed: career, houses, all of it. Now the newest tab owns the save, the older one stands still and says so (test `twotabs`) |
 | **An hour of play weighs less**: a town she left is let go | ~40–50 MB of dead town stayed in memory (230 → 184 MB on the highway after five trips; test `leakstown`) |
+| **The app is smaller**: it carries the pack, not the source as well (`copy-web.js › leftOut`; every source file is still checked) | the bundle 147 → 123 MB (the over-the-air limit is 150) |
 
 ## Decided
 * Tests load the source, players the pack; `?src=1` = the source for one player, `node scripts/pack.js --off` + land = for all.
@@ -24,6 +25,9 @@ Ten commits in a row on main (2026-12-22/23), each packed and stored as git stor
 * **How to look:** `git log --since='1 month' --format= --name-only -- 3d/play | sort -u | wc -l`, and the repo's size (`gh api repos/yehudab10/lulu-game --jq .size`, KB).
 * **If it gets out of hand** (say > 100 MB a month): build the pack where the site is published, not in the repo. A GitHub workflow runs `scripts/pack.js` and publishes the result to Pages; `3d/play/` leaves git. That changes how lulu.boats is published (a repo setting) and how the app's updates find their files (they are pinned to a commit), so it's the owner's word and a job of its own. A smaller step before that: names shortened in the pack (7 % less), or bigger landings.
 * **Chunks of older builds** stay for a day after a newer build took their place, at least 3 of them (`KEEP_H`, `KEEP`): a page opened before a landing can still ask for one. They cost room on the site, not in git's history.
+
+## Not explained
+`leakstown`, "the town she left is let go": red once on 2026-12-23 with every known holder fixed (the jam's lamp posts, the town's road chunk + tick, the shop van's posts, the new look's `jobT`, the last crash), then green in one full run and ten short ones. The test now names the holder when it fails (`scripts/lib/holders.js`, usable for any object that should be gone).
 
 ## Left, best first
 1. The nightly run's red list.
