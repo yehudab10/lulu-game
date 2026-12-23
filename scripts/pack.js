@@ -12,16 +12,24 @@
 // says so (cutHere), not "every 200 KB": a new or longer file changes its own chunk, the others keep their name and
 // stay in the player's cache. Comments + spaces go, names stay (a player's bug report still reads like the source).
 // A chunk's file name holds its content's hash, and the import map in index.html says which are today's: the page
-// and its chunks always belong together. The last KEEP builds' chunks stay for a page that was opened just before a landing.
+// and its chunks always belong together. The chunks of every build that was live in the last KEEP_H hours stay (at least KEEP builds): a page opened
+// before a landing may still ask for one (Safari before 17 knows no modulepreload: there a lazy chunk is fetched when it's needed).
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
 const ROOT = path.resolve(__dirname, ".."), JS = path.join(ROOT, "3d/js"), OUT = path.join(ROOT, "3d/play"), HTML = path.join(ROOT, "3d/index.html"), BUILD = path.join(OUT, "build.json");
-const KEEP = 4, MIN = 90e3, MAX = 420e3, ONE_IN = 9;
+const KEEP = 4, KEEP_H = 24, MIN = 90e3, MAX = 420e3, ONE_IN = 9;
 const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
 /** What the pack was made from: every source file, this script, the tools. */
 const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
 const readBuild = () => { try { return JSON.parse(fs.readFileSync(BUILD, "utf8")); } catch (e) { return null; } };
+/** The builds players have had, newest first: [{ at, files }] — main's list, not this branch's own tries (those were never live). */
+function liveBuilds() {
+  let b = null; try { b = JSON.parse(execFileSync("git", ["show", "origin/main:3d/play/build.json"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 << 20 })); } catch (e) { b = readBuild(); }
+  const list = ((b && b.builds) || []).map(x => Array.isArray(x) ? { at: Date.now(), files: x } : x);      // (the first day's list had no times)
+  // (its last day begins when a newer one took its place, not when it was made)
+  return list.filter((x, i) => (i < KEEP - 1 || Date.now() - list[i - 1].at < KEEP_H * 3600e3) && x.files.every(f => fs.existsSync(path.join(OUT, f))));
+}
 
 // the line in index.html: three.js' two entries are written by hand, the "./play/" ones by us
 const MAP_RE = /(<script type="importmap">)([\s\S]*?)(<\/script>)/;
@@ -36,7 +44,7 @@ function check() {
   if (!b) { console.error("pack: 3d/play/build.json is missing: run node scripts/pack.js"); return 1; }
   if (b.off) return 0;
   const files = mapped(), gone = files.filter(f => !fs.existsSync(path.join(OUT, f)));
-  if (b.key === sourceKey() && !gone.length && files.length && files.join() === b.builds[0].join()) return 0;
+  if (b.key === sourceKey() && !gone.length && files.length && files.join() === [].concat(b.builds[0].files || b.builds[0]).join()) return 0;
   console.error(gone.length ? `pack: index.html names chunks that aren't there: ${gone.slice(0, 3)}` : "pack: 3d/play/ is older than 3d/js: players would get yesterday's game. Run scripts/land.sh (or node scripts/pack.js) and commit 3d/play + 3d/index.html");
   return 1;
 }
@@ -84,7 +92,7 @@ async function build() {
     const { code } = await esbuild.transform(c.code, { loader: "js", format: "esm", target: "es2022", minifyWhitespace: true, minifySyntax: true, charset: "utf8", legalComments: "none", sourcefile: c.fileName });
     const n = c.fileName.replace(/\.js$/, ""), file = `${n}.${sha(code).slice(0, 10)}.js`; if (!fs.existsSync(path.join(OUT, file))) fs.writeFileSync(path.join(OUT, file), code); made.push([n, file]); raw += code.length; }));
   made.sort((a, b) => (pos.get(a[0] + ".js") ?? 999) - (pos.get(b[0] + ".js") ?? 999));
-  const old = readBuild(), files = made.map(m => m[1]), builds = [files, ...((old && old.builds) || []).filter(b => b.join() !== files.join())].slice(0, KEEP), live = new Set(builds.flat());
+  const files = made.map(m => m[1]), builds = [{ at: Date.now(), files }, ...liveBuilds().filter(b => b.files.join() !== files.join())], live = new Set(builds.flatMap(b => b.files));
   for (const f of fs.readdirSync(OUT)) if (f.endsWith(".js") && !live.has(f)) fs.unlinkSync(path.join(OUT, f));
   fs.writeFileSync(BUILD, JSON.stringify({ "//": "made by scripts/pack.js from 3d/js: never edit", key, builds }, null, 1) + "\n"); setMap(made);
   console.log(`pack: ${name.order.length} files → ${made.length} chunks, ${(raw / 1e6).toFixed(1)} MB, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
