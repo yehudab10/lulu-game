@@ -4,6 +4,7 @@
 //
 //  data.js every word + number · rules.js the rules (pure) · state.js her save · lot.js what stands on Route 9 · climb.js down + up the hatch ·
 //  mendy.js the two who sell · people.js + list.js + word.js the guest list: who's on it, the clipboard, what they all say · drilldata.js + drill.js the evening underground · kit.js the drawing board · room.js the inside · walls.js its shell · wings.js what she adds · scope.js / film.js / bowl.js to play
+//  💧 LIVING FOREVER: fdata.js words + rules · avenue.js the two doors · clinic.js the room, dressed twice · care.js what's done to her · still.js the face that holds still
 //  ctx.bunker = { on, own, plot, has(part), enter(), debug } · events bunker:bought / used / dug / moved / fixed / down / up / part…
 //  Only sinks. Hers alone (like her house): friends see her climb in. Nothing in Dina's mode; nobody sells on Shabbos / Yom Tov.
 // ─────────────────────────────────────────────────────────────────────────
@@ -17,6 +18,10 @@ import * as Room from "./room.js";
 import * as Word from "./word.js";
 import * as List from "./list.js";
 import * as Drill from "./drill.js";
+import * as Still from "./still.js";
+import * as Avenue from "./avenue.js";
+import * as Clinic from "./clinic.js";
+import * as FD from "./fdata.js";
 import * as K from "../coneypark/kit.js";
 import { ensureModels } from "../../models.js";
 
@@ -56,5 +61,7 @@ ctx.bunker = {
     /** The guest list: { on: [ids], names: [her eleven beds], signed } */
     get list() { return { on: LS.on.slice(), names: R.plates(LS), signed: LS.signed }; }, onList: id => live() && LS.on.includes(id),
     has: id => live() && !!SV.own && SV.parts.includes(id), enter,
-    debug: { SWITCH, SV, LS, S, F, R, Lot, Word, List, Drill, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
+    /** 💧 Living forever: is her face holding still · how old she is these days (0 = nobody asks) */
+    get still() { return Still.still(); }, get age() { return Still.alive() ? FD.ageNow(Still.FS) : 0; },
+    debug: { FD, Still, Avenue, Clinic, FS: Still.FS, SWITCH, SV, LS, S, F, R, Lot, Word, List, Drill, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
 };

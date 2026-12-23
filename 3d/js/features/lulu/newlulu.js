@@ -48,7 +48,8 @@ function level(p, d) {
 }
 const _c = new THREE.Vector3();
 export function tickDoll(p, dt) {
-    const d = p.doll; if (!d || !d.look) return; level(p, d); if (d.blank) { d.face(-1, -1); return; } d.t += dt; d.eye -= dt; if (d.eye < -0.16) d.eye = 1.7 + ((d.t * 7.3) % 1) * 3.6;
+    const d = p.doll; if (!d || !d.look) return; level(p, d); if (d.blank) { d.face(-1, -1); return; } if (p.still) { d.face(0, 8); return; }          // (features/bunker: a face that doesn't move)
+    d.t += dt; d.eye -= dt; if (d.eye < -0.16) d.eye = 1.7 + ((d.t * 7.3) % 1) * 3.6;
     const o = p.lastOpts || {}, laugh = o.cheer || o.dance || o.mood === "laugh"; let e = d.eye < 0 ? (d.eye > -0.035 || d.eye < -0.125 ? 1 : 2) : 0, m = o.wave || o.mood === "smile" ? 8 : o.mood === "oops" || o.cuffed ? 7 : 0;
     if (o.facepalm || o.mood === "sleep") e = 2; else if (laugh) { e = 3; m = 6; } if (o.air || o.mood === "wow") { e = 4; m = 3; }
     if (o.talk) { const k = Math.floor(d.t * 8.5); m = SAY[(k * 5 + (k >> 2)) % 12]; } d.face(e, m);
