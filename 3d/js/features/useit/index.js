@@ -150,8 +150,8 @@ const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-
 /** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 15 down to stroke something · 0 clear. */
 export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
 /** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
-function sitSpot(id) {
-    for (const fn of U.spots) { try { const r = fn(id); if (r) return r; } catch (e) { /* its own problem */ } }
+function sitSpot(id, who = null) {
+    for (const fn of U.spots) { try { const r = fn(id, who); if (r) return r; } catch (e) { /* its own problem */ } }
     const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
     if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
@@ -173,10 +173,10 @@ function sitSpot(id) {
 // resolver, which answers while THIS screen is inside a room (a friend sitting there is in the same room); outdoors ours
 // answers first, then the assigned one (null clears it).
 let roomSeat = null;
-function seatDispatch(id) {
+function seatDispatch(id, who = null) {
     const room = () => { if (!roomSeat) return null; try { return roomSeat(id) || null; } catch (e) { return null; } };
     if (ctx.state === "interior") return room();
-    return sitSpot(id) || room();          // (outdoors: ours, then whatever else was assigned)
+    return sitSpot(id, who) || room();          // (outdoors: ours, then whatever else was assigned)
 }
 function installSitSpot() {
     if (!ctx.mp) return;
@@ -289,7 +289,7 @@ ctx.useit = {
     get sitting() { return U.sitting; },
     /** Up she gets (the coach she sat waiting for is here). */
     getUp() { if (U.sitting) U.wantUp = true; },
-    /** A moving seat's place on this screen (the bus): fn(id) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
+    /** A moving seat's place on this screen (the bus): fn(id, who) — who: the group that player is drawn in (features/chopper: a seat that goes where she goes) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
     spot(fn) { U.spots.push(fn); },
     /** Open ground of ours inside a town block (Lakewood's half-court): fn(x, z) → true there. ctx.useit.onLot(x, z) is
      *  what features/unstuck, the free camera's walls (foot/jump.js) and the QA watchdog ask — "not inside the block". */

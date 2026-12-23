@@ -76,6 +76,12 @@ export const TALES = [
     e("bunkerCousin", "bunker:cousin", x => x.how === "bath", 2, "put {her} cousin Hershel in the only bathroom", {
         street: ["Your cousin Hershel lives in your BATHTUB? He told me himself. He's very happy. He says the acoustics."], ima: ["Hershel called. From the bath. He says people knock. He's never had so many visitors."] }, { saw: ["gold"], marks: { kind: 1 } }),
     e("bunkerNapkin", "bunker:sold", x => x.how === "on", 1, "honored a napkin", { shop: ["A man bought a bed in your hole on a NAPKIN and you let him in? Do you take napkins here too? No reason."] }, { saw: ["gold"], marks: { kind: 1, trusted: 1 } }),
+    // ── 🖼️ the art gallery on Broadway (features/gallery) ──
+    e("artBought", "gallery:bought", x => x.price >= 2000 && !["ext", "ficus", "bench"].includes(x.id), 2, "bought a painting from that place with the potato", {
+        ima: ["{n} coins for a PICTURE? Your cousin draws. She draws for FREE. She draws on the wall, but still.", "You bought art. Fine. It's nice to have something to dust."], street: ["Is it true what you paid for that picture? My husband paints. He paints garages. He'd do you a garage."],
+        food: ["You paid {n} for a painting? Here. A napkin. I spilled on it myself. For you, four."], money: ["Art. We have a column for that. It's called \"other.\""], bar: ["Somebody says you bought a picture upside down. No, YOU were fine. The picture."] }, { v: x => ({ n: Math.round(x.price).toLocaleString("en-US") }), not: ["nuGallery"] }),
+    e("artExt", "gallery:bought", x => x.id === "ext", 2, "bought a gallery's fire extinguisher as art", {
+        ima: ["A fire extinguisher. For three thousand. We have one. It's under the sink. It's ALSO red."], law: ["The gallery on Broadway has no fire extinguisher. They say it's in your living room. With a lamp on it."], street: ["You bought the fire extinguisher?! …I always liked that one."] }, { not: ["nuGallery"] }),
     // ── 😈 her terrible businesses (features/evil): what the street saw of them ──
     e("evilRaid", "evil:end", x => x.how === "raid", 3, "ran {name} until somebody came with a notebook", {
         street: ["That was YOU? I bought two! I gave one to my mother-in-law! …Is it bad that I'd buy a third?"], ima: ["A lady with a notebook was here. She asked what my daughter does. I said, she's in BUSINESS. She wrote it down.", "You had a shop, and you didn't tell me, and it was a CRIME. The shop I could have told Mrs. Glick about."],
@@ -132,6 +138,10 @@ export const TALES = [
         street: ["Somebody waved at the whole borough from the top of the Gantze Wheel. That was you?"], ima: ["From the top of that wheel you can see our roof. Did you see the gutter? Tell your father about the gutter."] }),
     e("skee", "coneypark:game", x => x.id === "skee" && x.place === 1, 1, "won the Great Herring Dash", {
         food: ["The herring champion! Your herring's name was on everybody's lips. Not literally."], bar: ["Won the Herring Dash, I hear. A fish carried you. No shame in it."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
+    e("chopper", "chopper:down", x => !x.round && x.how !== "pool", 2, "took a helicopter to go to the next town", {
+        ima: ["A helicopter. To LAKEWOOD. The bus goes to Lakewood, Lulu. The bus has a seat with your name on it."], travel: ["You took Hoch's helicopter? With Hoch? Were his eyes open? No. Don't tell me."], any: ["You flew to Lakewood? My cousin took the bus the same minute. They met at the pizza shop."] }),
+    e("chopperpool", "chopper:down", x => x.how === "pool", 2, "landed a helicopter in a wading pool", {
+        ima: ["In a wading pool, Lulu. There was a DUCK in it."], law: ["A helicopter in a wading pool. I looked for the form. There's a form for the duck."], any: ["Was that you, in the pool? With the helicopter? The duck is fine. People were asking."] }),
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
         street: ["The seagull took it right out of your hand! I have it on video. Slow motion."], food: ["I heard about the seagull. This one I'm wrapping double."], ima: ["A BIRD ate your lunch? Sit down. I made too much anyway."] }),
     s("coneySun", "coneySunsets", 1, "stayed for the sunset at Coney", { ima: ["Mrs. Fruchter saw you on the boardwalk at sunset, sitting quietly. She called to ask if you're sick."] }),

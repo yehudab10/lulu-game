@@ -22,6 +22,8 @@ export const GONE = {
     "lakewood:193:89": ["171 Carpool Ln", 11000], "lakewood:201:88": ["173 Carpool Ln", 9000], "lakewood:206:88": ["175 Carpool Ln", 9000], "lakewood:212:88": ["177 Carpool Ln", 9000],
     // 2026-12-22: the old movie theater on Avenue L (features/cinema): two houses, four front doors
     "midwood:-17:32": ["178 Avenue L", 14700], "midwood:-33:32": ["172 Avenue L", 7000], "midwood:-28:32": ["174 Avenue L", 7000], "midwood:-23:32": ["176 Avenue L", 7000],
+    // 2026-12-23: Hoch Air on E 34th St (features/chopper): two houses
+    "midwood:98:-9": ["140 E 34th St", 14400], "midwood:98:-22": ["136 E 34th St", 15050],
 };
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), fmt = n => Math.round(n).toLocaleString("en-US");
 const loanOf = id => { try { return (ctx.bank && ctx.bank.loanOn && ctx.bank.loanOn(id)) || null; } catch (e) { return null; } };
