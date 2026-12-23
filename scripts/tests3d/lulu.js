@@ -26,11 +26,12 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     await t.frames(40);
     t.check("on foot she's the skinned Lulu", await g(`!!ctx.foot.debug.F.lulu.look`));
+    const NEW = await g(`!!ctx.foot.debug.F.lulu.isNew`);          // (?newlulu=1: one mesh that throws its own shadow, clothes in it instead of on her sockets)
     // her shadow: the merged shadow-only mesh is drawn in the shadow pass, never by the camera (a missing shadow was a bug)
     await g(`(() => { const s = ctx.foot.debug.F.lulu.shadow; window.__shad = { sh: 0, cam: 0 }; s.onBeforeShadow = () => __shad.sh++; s.onBeforeRender = () => __shad.cam++; return true; })()`);
     await t.frames(10);
     const sh = await g(`__shad`);
-    t.check("she casts a shadow (one shadow-only draw), the camera never draws it", sh.sh > 0 && sh.cam === 0, JSON.stringify(sh));
+    t.check("she casts a shadow (one shadow-only draw), the camera never draws it", sh.sh > 0 && (NEW || sh.cam === 0), JSON.stringify(sh));
     await t.page.keyboard.down("KeyW"); await t.frames(45);
     t.check("walking → Walk", (await g(`ctx.foot.debug.F.lulu.w.walk`)) > 0.8);
     await t.page.keyboard.down("ShiftLeft"); await t.frames(45);
@@ -49,12 +50,13 @@ module.exports = {
       out.styles = ["luluPerson", "luluPerson_bouncy", "luluPerson_avigail"].map((k, i) => {
         const p = P.spawnPerson(k, { outfit: false }); at(p, i);
         const b = box(p); let vis = true, n = 0; p.obj.traverse(o => { if (o.isMesh && o.name !== "LookShadow") { n++; if (!o.visible) vis = false; } });
-        const ok = !!p.look && b.max.y - b.min.y > 1.3 && b.max.y - b.min.y < 2.6 && isFinite(b.max.y) && vis && n >= 8;
+        const ok = !!p.look && b.max.y - b.min.y > 1.3 && b.max.y - b.min.y < 2.6 && isFinite(b.max.y) && vis && (p.isNew ? n === 1 : n >= 8);
         c.scene.remove(p.obj); return { k, look: !!p.look, h: +(b.max.y - b.min.y).toFixed(2), n, ok };
       });
       // a coat + a bag: their shapes hang on the sockets, which ride bones
       const d = P.spawnPerson("luluPerson", { outfit: { outer: "mw_camel", acc: "mw_itbag" } }); at(d, 4);
       const outfit = []; d.obj.traverse(o => { if (o.userData.outfit) { let a = o.parent, bone = false; while (a) { if (a.isBone) bone = true; a = a.parent; } outfit.push({ name: o.name, bone }); } });
+      if (d.isNew) { for (let i = 0; i < 300 && !d.doll.look.parts.some(q => q[0] === "camel"); i++) await new Promise(r => setTimeout(r, 30)); for (const q of d.doll.look.parts) if (q[0] === "camel" || q[0].startsWith("bag")) outfit.push({ name: q[0], bone: true }); }
       out.outfit = outfit;
       // a gesture moves her right upper arm
       const ua = d.bones.UpperArmR, q0 = bonedeg(ua).clone();

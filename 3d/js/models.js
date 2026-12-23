@@ -186,11 +186,16 @@ function warmShaders(root) {
 /** Load models by key (cached). */
 export function ensureModels(keys) { return Promise.all(keys.map(loadOne)); }
 
+/** Something else the first picture can't do without (the new Lulu's picture + shapes): the start waits for it, never longer than 12 s, and goes on without it if it fails. */
+const WAITS = [];
+export const bootWait = p => WAITS.push(Promise.race([p.catch(e => console.error("[models] boot", e)), new Promise(r => setTimeout(r, 12000))]));
+
 /** Boot: load everything registered with preload: true. */
 export async function loadModels(onProgress) {
     const keys = [...PRELOAD];
     let done = 0;
     await Promise.all(keys.map(k => loadOne(k).then(() => { done++; if (onProgress) onProgress(done / keys.length); })));
+    if (WAITS.length) await Promise.all(WAITS);
     return models;
 }
 

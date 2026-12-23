@@ -9,7 +9,7 @@
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
 import { newLulu, still, tickDoll, preload as preloadNew, ready as newReady } from "./newlulu.js";
 import { ctx, on, hook } from "../../core/ctx.js";
-import { models, registerModels, modelClips, ensureModels } from "../../models.js";
+import { models, registerModels, modelClips, ensureModels, bootWait } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
 import { driverTick } from "./driver.js";
@@ -45,7 +45,7 @@ if (!OFF) {
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
     registerModels(pre, { preload: true });
-    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); preloadNew().catch(e => console.error("[lulu] new", e)); }
+    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style)); }          /* (or a scene that starts at once would be played by today's) */
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
         const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
