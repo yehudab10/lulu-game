@@ -94,7 +94,7 @@ export const RESALE = {
     fee: 30, spot: 0.4, more: 0.2, max: 0.9, ban: 7,
     opts: { ok: "‹ Okay, okay", cert: n => `🧾 Show him a resale certificate (Shmerel's) · ${n} 💰` },
     show: "*you slide Shmerel's certificate across the counter. It is still warm from the laminator.*",
-    ok: "…'Lulu's Fine Goods, Est. Tuesday.' Hm. Fine. A licence is a licence. What'll it be?",
+    ok: "…'Lulu's Fine Goods, Est. Tuesday.' Hm. Fine. A license is a license. What'll it be?",
     spotted: ["This certificate is for a shop called 'A SHOP'. The stamp is a BOTTLE CAP. Out. And don't come back for a week.", "Shmerel. SHMEREL made this. I can smell the pickles on it. Banned, young lady. A week."],
     banned: "Not you. Not after that certificate. Come back in a week — with a REAL shop.",
     broke: "Shmerel wants thirty for the paper. You don't have thirty.",
@@ -146,7 +146,7 @@ export const HEARING = {
     docket: "📋 NOW: a shopkeeper v. the People's Price Ceiling (nothing over 1½ × cost)",
     counsel: { name: "THE PEOPLE'S LAWYER", emoji: "📢", color: "#8E2B2B" },
     open: "Case 2B: a shopkeeper asks the court to strike down the People's Price Ceiling. Nothing in Midwood may cost more than one and a half times what it cost. All rise. At a fair price.",
-    people: ["Your honour, a kugel is a kugel. Why should one kugel cost more than another kugel? Because it's BETTER? That's how it starts.",
+    people: ["Your honor, a kugel is a kugel. Why should one kugel cost more than another kugel? Because it's BETTER? That's how it starts.",
         "The mayor asks the court to note: he once paid two dollars for a bagel. It changed him. He doesn't want that for anyone."],
     ask: "So. The People say one and a half times cost is plenty. Why should you charge more?",
     args: [
@@ -161,8 +161,8 @@ export const HEARING = {
     wait: d => `The court just said no. The clerk says try again in ${d} day${d === 1 ? "" : "s"}. "Judges forget. Eventually."`,
     /** 📋 the licence waiting list (shops2): Mr. Gelbfish's line in 📱 💬 Messages when a licence frees — never a pop-up */
     waitFrom: "MR. GELBFISH", waitThread: "gelbfish",
-    waitAdd: k => `Every ${k} licence in town is taken. I'll put you on the list — the minute one frees up, I'll text you. Don't call me. I'll call you. I mean text.`,
-    waitText: (k, town) => `A ${k} licence just freed up in ${town}. It's yours if you want it — come see me at any FOR LEASE door. Don't dawdle. Lists move.`,
+    waitAdd: k => `Every ${k} license in town is taken. I'll put you on the list — the minute one frees up, I'll text you. Don't call me. I'll call you. I mean text.`,
+    waitText: (k, town) => `A ${k} license just freed up in ${town}. It's yours if you want it — come see me at any FOR LEASE door. Don't dawdle. Lists move.`,
 };
 
 // ── 📋 ORDERS FROM THE WORLD (ci/shops2 stage 3; the owner 2026-11-29: "more potential to earn in different ways") ──────

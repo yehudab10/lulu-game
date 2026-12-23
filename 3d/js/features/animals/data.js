@@ -33,7 +33,7 @@ export const L = {
     lost: { top: "LOST", mid: "GOAT", a: "Answers to nothing.", b: "Ate the last poster.", by: "Yankel · Kugel Acres" },
     take: ["You're somebody's. I can tell by the rope.", "Okay. You're with me. Don't eat that.", "Hello. Do you have a home? You smell like you have a home."],
     taken: "Somebody's got him already.",
-    yankel: { ask: "🐐 Can I take a goat with me?", which: "Which one? They're all my favourite. Don't tell the others.",
+    yankel: { ask: "🐐 Can I take a goat with me?", which: "Which one? They're all my favorite. Don't tell the others.",
         give: ["{name}? Take him. For the day. If he eats something, it was already broken.", "{name} likes the car. {name} likes YOUR car. To eat, a little.", "Hold the rope. It doesn't help, but hold it."],
         back: "🐐 Here's {name} back", backSay: ["He's fatter. What did he eat? Don't tell me.", "Look at him. He's seen the city. Now he'll have opinions.", "{name}! Nu? They were nice to you?"],
         own: "🐐 I'll take my {name} with me", ownSay: "Your goat. Your problem. Mazel tov.", rest: "On Shabbos the goats rest. From what, I don't know." },

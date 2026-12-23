@@ -106,7 +106,7 @@ export const KVETCH = [
     { h: "Man on Rothschild pitches app to ficus tree", b: "Tree 'not ready to commit at this stage'." },
     { h: "Matkot players finish 4-hour rally", b: "Ball lost. Friendship: intact. Sunburn: severe." },
     { h: "Dog on Dizengoff passes 40,000 followers", b: "Owner still at 312. 'I'm happy for him.'" },
-    { h: "Scooter parked in the middle of the sidewalk", b: "Neighbours shocked, then remember it's every scooter." },
+    { h: "Scooter parked in the middle of the sidewalk", b: "Neighbors shocked, then remember it's every scooter." },
     { h: "Weather", b: "Sunny. Then sunnier. Then the sea breeze, then a sunset everyone films." },
     { h: "Café runs out of oat milk", b: "Rothschild in mourning until 11:15." },
 ];

@@ -19,7 +19,7 @@ import { bubble } from "./bubbles.js";
  *  after a sprawl (s) · grab: the dive's reach (m) · near: a dodge that ends further than this from him is just a miss. */
 export const LUNGE = { r: 2.5, wind: 0.32, dive: 0.42, v: 9.5, fall: 2.3, miss: 0.55, cool: 1.3, again: 6, grab: 1.15, near: 4 };
 const WIND_LINES = ["GOTCHA—", "Hold it right—", "C'mere—", "I got y—"];
-const FALL_LINES = ["OOF!", "My knee!!", "Who put the sidewalk THERE?!", "*face in the pavement* …I'm fine.", "Not again…"];
+const FALL_LINES = ["OOF!", "My knee!!", "Who put the sidewalk THERE?!", "*face in the sidewalk* …I'm fine.", "Not again…"];
 // one shared ring of stars (built on first use, re-parented onto whichever cop is down; never one per sprawl)
 let starRing = null;
 function stars() {

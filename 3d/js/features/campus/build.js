@@ -44,7 +44,7 @@ function atlas() {
       g.fillStyle = "#3a2f2a"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.font = font(800, 132); g.fillText("KUMQUAT", x + 300, y + 160);
       g.fillStyle = "#e8590c"; g.font = font(700, 74); g.fillText("P A R K", x + 306, y + 250);
       g.fillStyle = "#8a7f72"; g.font = font(600, 30); g.textAlign = "right"; g.fillText("visitors welcome · keynotes daily", x + w - 30, y + h - 26); }
-    panel("vis", "#fbf8f2", "#3a2f2a", [["KUMQUAT · VISITOR CENTRE & STORE", 64]], { logo: true, rule: "#ff8a3d" });
+    panel("vis", "#fbf8f2", "#3a2f2a", [["KUMQUAT · VISITOR CENTER & STORE", 64]], { logo: true, rule: "#ff8a3d" });
     panel("key", "#2b2f33", "#ffb27a", [["KEYNOTE HALL", 72], ["11 am · 3 pm · 7 pm", 38, 600]]);
     panel("sec", "#263238", "#ffffff", [["SECURITY", 70], ["← visitors   ·   badges →", 38, 600]]);
     panel("park", "#1565c0", "#ffffff", [["P  VISITOR PARKING", 58]]);

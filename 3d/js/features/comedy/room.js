@@ -68,7 +68,7 @@ function build(rt) {
     for (const c of COMICS) { const q = rt.person(c.id, c.key, { x: 0.3, z: ST.z, ry: Math.PI }, { name: c.name, y: ST.y + 0.04, collide: false, faceLulu: false, colors: c.colors }); q.p.obj.visible = false; }
     rt.person("mc", "npcMan", { x: -2.75, z: 3.35, ry: 2.6 }, { name: MC.name, collide: false, colors: MC.colors }); rt.person("perl", "npcWoman", { x: -4.0, z: -4.2, ry: 1.2 }, { name: PERL.name, collide: false, colors: { Top: "#FAFAFA", Bottom: "#212121", Hair: "#B23A2E" } });
     const B = rt.data.cm = { cap: new Caption(), H: crowd(rt, 9, "potato"), at: null, laugh: 0, clap: 0, seat: null, drank: false, stands: false, askT: BAR.after, cloth: HEADS.map((_, i) => ({ top: C3(["#1E88E5", "#43A047", "#D81B60", "#FB8C00", "#7E57C2", "#00ACC1", "#A1887F"][i % 7]), hair: C3(["#2A2226", "#5D4037", "#8D6E63", "#D8D2CC"][Math.floor(W.hash(i, 3) * 4)]), bot: C3(i % 2 ? "#3A4A66" : "#4A5560") })), me: null, others: new Map(), last: -1, sh: 0 }; R.rt = rt;
-    rt.hot({ id: "sit", x: SEATS[0][0], z: SEATS[0][1] - 0.7, r: 1.7, label: "💺 Sit down", enabled: r => !B.seat && !B.me, action: r => sit(r) }); rt.hot({ id: "mc", x: -2.6, z: 2.5, r: 1.2, who: "mc", label: "🎤 Shlomo, who runs it", action: r => goUp(r, true) });
+    rt.hot({ id: "sit", x: SEATS[0][0], z: SEATS[0][1] - 0.7, r: 1.7, label: "💺 Sit down", enabled: r => !B.seat && !B.me, action: r => sit(r) }); rt.hot({ id: "mc", x: -2.6, z: 2.5, r: 1.2, who: "mc", label: "🎤 Talk to Shlomo, who runs it", action: r => goUp(r, true) });
     rt.hot({ id: "sack", x: 3.4, z: 4.1, r: 1.1, label: "🥔 The potatoes", action: r => r.say("", "They've seen every show for thirty years. They have a favorite. They won't say who.", { emoji: "🥔" }) });
 }
 // ── the evening, every frame ──
@@ -99,7 +99,7 @@ async function perl(rt, seated = false) {
     try {
         const at = p.p.obj.position; const x = L0.x - 0.95, z = L0.z + 0.2; await new Promise(r => dissolve(() => { at.set(x, 0, z); p.p.obj.rotation.y = Math.atan2(L0.x - x, L0.z - z); r(); }));
         for (;;) {
-            const i = await rt.choose(PERL.name, n > BAR.min ? PERL.found : pick(PERL.ask), [`${n === 2 ? PERL.opts[0] : "Three seltzers"} · 💰${n * BAR.price}`, PERL.opts[1], PERL.opts[2]], o); if (rt.disposed) return false;
+            const i = await rt.choose(PERL.name, n > BAR.min ? PERL.found : pick(PERL.ask), [`${n === 2 ? PERL.opts[0] : "Three seltzers"} · ${n * BAR.price} 💰`, PERL.opts[1], PERL.opts[2]], o); if (rt.disposed) return false;
             if (i === 2) { rt.luluPose = { sit: true, duck: true }; if (Math.random() < Math.pow(BAR.hide, n - 1)) { await rt.say("", PERL.hid, { emoji: "🥤" }); B.drank = true; emit("comedy:hid", {}); return true; } n++; continue; }
             if (i === 1) { const j = await rt.choose(PERL.name, PERL.not, PERL.notOpts, o); if (j !== 0) { B.stands = true; await rt.say(PERL.name, PERL.out, o); return false; } }
             if (!rt.pay(n * BAR.price)) { B.stands = true; await rt.say(PERL.name, PERL.broke, o); return false; }

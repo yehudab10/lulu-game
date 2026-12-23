@@ -225,7 +225,7 @@ module.exports = {
         if (!shot && /library card/.test(await t.L(`document.body.innerText`))) { shot = true; await t.shot("licence-stop"); }
       }
       await t.until(`__lulu3d.state === "lawArrest" || __lulu3d.state === "lawJail"`, "booked (licence)", 30000);
-      t.check("…DRIVING WITH A SUSPENDED LICENCE on the sheet", await g(`(ctx.stateData.charges || []).includes("DRIVING WITH A SUSPENDED LICENCE")`), JSON.stringify(await g(`ctx.stateData.charges`)));
+      t.check("…DRIVING WITH A SUSPENDED LICENCE on the sheet", await g(`(ctx.stateData.charges || []).includes("DRIVING WITH A SUSPENDED LICENSE")`), JSON.stringify(await g(`ctx.stateData.charges`)));
       await backToWorld("a run (after the licence stop)");
       await day(23);
       t.check("3rd: the judge's line is the meetings, not the clink", /Room 4B/.test(await g(`ctx.buzz.courtOrder(["DRIVING UNDER THE INFLUENCE"])`)));
@@ -233,7 +233,7 @@ module.exports = {
       t.check("…court-ordered: the meeting's on the board", await g(`${B}.S.ordered === true`));
       // the licence comes back after 3 played days
       for (let d = 24; d <= 26; d++) { await day(d); await tick(); }
-      t.check("3 played days on: the licence is back", await g(`!${B}.S.licence && __sent(/Licence back/)`), JSON.stringify(await g(`${B}.S.licence`)));
+      t.check("3 played days on: the licence is back", await g(`!${B}.S.licence && __sent(/License back/)`), JSON.stringify(await g(`${B}.S.licence`)));
       await g(`(${HB}.msg.length = 0, ${B}.log.length = 0, true)`);
     });
 

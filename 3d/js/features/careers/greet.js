@@ -27,8 +27,8 @@ export const GREET = {
         off: ["Counsellor! Got a card? Asking for a cousin.", "That's the lawyer who got Pincus his bench back."],
     },
     judge: {
-        on: ["Your Honour! I'm parking legally. Look. Legally."],
-        off: ["Good evening, Your Honour.", "The judge! Everybody, act normal."],
+        on: ["Your Honor! I'm parking legally. Look. Legally."],
+        off: ["Good evening, Your Honor.", "The judge! Everybody, act normal."],
     },
     farmer: {
         off: ["Are those your cucumbers at the market? Crunchy!", "The farmer! Got any tomatoes? No? Next week?"],
@@ -44,7 +44,7 @@ export const GREET = {
         off: ["That's the lady who taught Mendy to wait his turn!", "Thank you for the sticker chart. It WORKS."],
     },
     bcba: {
-        off: ["Our behaviour lady! The sticker chart is still on the fridge."],
+        off: ["Our behavior lady! The sticker chart is still on the fridge."],
     },
     mafia: {
         off: ["I'm paid up! …Am I paid up?", "Nice tracksuit. Very… nice. Have a good day!"],

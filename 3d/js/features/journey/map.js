@@ -344,7 +344,7 @@ function launch(i) {
 function show() {
     const s2 = shared.get();
     const cur = (s2.storyStop || 0) % N_STOPS;
-    const card = H.showScreen(cardHtml(), [{ label: `◀ Back ${glyph("back")}`, cls: "alt", action: back }],
+    const card = H.showScreen(cardHtml(), [{ label: `‹ Back ${glyph("back")}`, cls: "alt", action: back }],
         { wide: true, cls: "jmapc", focus: "jmN" + (M.focus != null ? M.focus : cur), onBack: back });
     card.querySelectorAll(".jm-node").forEach(b => b.addEventListener("click", () => launch(+b.dataset.i)));
     updateInfo(true);

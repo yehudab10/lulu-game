@@ -138,7 +138,7 @@ export function neighbourSlip(at) {
     const line = piece === "which" ? fillText(best, pick(["They set the safe to the {fact}! She told the WHOLE mah-jongg table.", "…the {fact}. Everyone on the block knows. Everyone."]), "which")
         : slipLine(best, piece, false).replace(/\b(our|my|We're|We|I)\b/g, m => ({ our: "their", my: "her", "We're": "They're", We: "They", I: "she" }[m] || m));
     const said = fillText(best, pick(NEIGH), piece) + line;
-    learn(best, piece, `A neighbour: "${said}"`);
+    learn(best, piece, `A neighbor: "${said}"`);
     return said;
 }
 

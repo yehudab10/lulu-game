@@ -125,7 +125,7 @@ export const mine = () => Object.entries(S.shops).map(([id, s]) => Object.assign
 /** Other players' shops here: friends in a party (d.x.ps) + everyone's on the relay (stage 2). [{ id, town, kind, name, server?, z?, shelf? }] */
 export function others() {
     const out = friendShops().slice();
-    for (const [id, x] of SVR.SV.list) if (!S.shops[id] && !out.some(o => o.id === id)) out.push({ id, town: id.split(":")[1], kind: x.k, name: x.o || "A neighbour", shopName: x.n, server: true, z: x.z, t: x.t, op: x.op, at: x.at, c: x.c });
+    for (const [id, x] of SVR.SV.list) if (!S.shops[id] && !out.some(o => o.id === id)) out.push({ id, town: id.split(":")[1], kind: x.k, name: x.o || "A neighbor", shopName: x.n, server: true, z: x.z, t: x.t, op: x.op, at: x.at, c: x.c });
     return out;
 }
 export const owns = id => !!S.shops[id];
@@ -177,9 +177,9 @@ async function pickKind(f) {
     const town = f.town, all = Object.keys(KINDS), ids = all.filter(k => licencesLeft(town, k) > 0), full = all.filter(k => !ids.includes(k));
     // (a kind that's full: 📋 the waiting list — Mr. Gelbfish texts her in 📱 💬 Messages when one frees; never a pop-up)
     const W8 = waitList(town);
-    const rows = ids.map(k => `${KINDS[k].emoji} A ${KINDS[k].name} (${licencesLeft(town, k)} licence${licencesLeft(town, k) === 1 ? "" : "s"} left)`)
+    const rows = ids.map(k => `${KINDS[k].emoji} A ${KINDS[k].name} (${licencesLeft(town, k)} license${licencesLeft(town, k) === 1 ? "" : "s"} left)`)
         .concat(full.map(k => `📋 ${KINDS[k].emoji} ${KINDS[k].name}: all taken — ${W8[k] ? "you're on the list" : "join the waiting list"}`), ["✖ Never mind"]);
-    const i = await choose(LANDLORD.who, ids.length ? "And what will you sell? The licence office only allows a few of each kind." : "Every kind of shop is taken in this town right now. I keep a waiting list.", rows, o);
+    const i = await choose(LANDLORD.who, ids.length ? "And what will you sell? The license office only allows a few of each kind." : "Every kind of shop is taken in this town right now. I keep a waiting list.", rows, o);
     if (i >= 0 && i < ids.length) return ids[i];
     const k = full[i - ids.length];
     if (k) { if (!W8[k]) { W8[k] = Date.now(); saveSoon(); } await say(LANDLORD.who, HEARING.waitAdd(KINDS[k].name), o); }
@@ -246,7 +246,7 @@ async function serverClaim(f, kind) {
     const E = EDICT[f.town] || EDICT.lakewood;
     const line = c.why === "taken" ? `Oy. ${c.o || "Somebody"} JUST signed for this one. A minute ago. The ink's still wet.`
         : c.why === "edict" || c.why === "cap" ? E.refuse
-        : c.why === "licence" ? "The licence office says that kind is all taken in this town. Pick something else."
+        : c.why === "licence" ? "The license office says that kind is all taken in this town. Pick something else."
         : "The town's computer is thinking. Try again in a moment.";
     await say(LANDLORD.who, line, o);
     W.built = "";
@@ -558,7 +558,7 @@ function pinTick() {
     const rows = mine().map(sh => ({ id: "pshop:" + sh.id, town: sh.town, local: sh.id.split(":").slice(2).map(Number), cat: "mine", icon: (KINDS[sh.kind] || KINDS.kugel).emoji,
         name: sh.name, sub: `${sh.how === "lease" ? "your shop (leased)" : "your shop"}${sh.thumbs ? " · " + sh.thumbs + " 👍" : ""}`, group: sh.town }));
     for (const [id, x] of SVR.SV.list) if (!S.shops[id] && !x.z) rows.push({ id: "pshop:" + id, town: id.split(":")[1], local: id.split(":").slice(2).map(Number), cat: "shops",
-        icon: (KINDS[x.k] || KINDS.kugel).emoji, name: x.n || `${x.o || "A neighbour"}'s ${(KINDS[x.k] || KINDS.kugel).name}`, sub: `${x.t ? x.t + " 👍 · " : ""}${x.op === false ? "closed right now" : "open"}`, group: id.split(":")[1] });
+        icon: (KINDS[x.k] || KINDS.kugel).emoji, name: x.n || `${x.o || "A neighbor"}'s ${(KINDS[x.k] || KINDS.kugel).name}`, sub: `${x.t ? x.t + " 👍 · " : ""}${x.op === false ? "closed right now" : "open"}`, group: id.split(":")[1] });
     const key = rows.map(r => r.id + r.sub + r.name).join("|");
     if (key === PIN.key) return;
     PIN.key = key;

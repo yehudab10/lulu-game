@@ -255,7 +255,7 @@ function summaryTail(job, result, why) {
     stat("uwJobs");
     later(() => fixerText(pick(FIXER.doneText)));
     return { sub: "lost them", rows: [["The client's fee", `+${base}`], ["⏱ Time to spare", `+${tip}`], ["🌡️ Heat", `+${TUNE.heat.add.tail}`]], pay: base + tip,
-        whyText: "The grey sedan is somewhere behind a truck, crying.", quote: ["THE FIXER", "Smooth."], logLine: "LOSE THE TAIL · lost them", again: false };
+        whyText: "The gray sedan is somewhere behind a truck, crying.", quote: ["THE FIXER", "Smooth."], logLine: "LOSE THE TAIL · lost them", again: false };
 }
 
 const later = fn => gLater(6, fn);

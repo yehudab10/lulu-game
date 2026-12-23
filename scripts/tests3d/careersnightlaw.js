@@ -103,13 +103,13 @@ module.exports = {
     };
 
     await step("not a lawyer yet: Night Law is the law degree, open to her", async () => {
-      await useHot("registrar"); await pickOpt(/Enrol in a programme/);
+      await useHot("registrar"); await pickOpt(/Enroll in a program/);
       const o = await opts();
       t.check(`the catalogue has Night Law, the law degree (${JSON.stringify(o)})`, o.some(x => /Night Law \(J\.D\., Evenings\) · 300/.test(x)));
       const c0 = await coins();
       await pickOpt(/Night Law/);
       const o2 = await opts();
-      t.check(`no "lawyers only" line: the pitch says it's the degree, with Enrol · 300 (${(await dlgText()).slice(0, 70)} ${JSON.stringify(o2)})`, /The law degree/.test(await dlgText()) && o2.some(x => /Enrol · 300/.test(x)) && !/is for lawyers/.test(await dlgText()));
+      t.check(`no "lawyers only" line: the pitch says it's the degree, with Enrol · 300 (${(await dlgText()).slice(0, 70)} ${JSON.stringify(o2)})`, /The law degree/.test(await dlgText()) && o2.some(x => /Enroll · 300/.test(x)) && !/is for lawyers/.test(await dlgText()));
       await pickOpt(/Not now/);
       t.check("Not now charges nothing", await coins() === c0 && !await g(`${KO}.enrolled("nightLaw")`));
       await closeAll();
@@ -120,7 +120,7 @@ module.exports = {
       const r0 = await g(`({ rank: ctx.careers.rank("lawyer"), sp: ${D}.S().roles.lawyer.sp })`);
       t.check(`she's a lawyer from before the degree was asked for (${JSON.stringify(r0)}) — she practises; for her it's a way UP`, r0.rank === 1 && await g(`ctx.careers.has("lawyer")`));
       const c0 = await coins();
-      await useHot("registrar"); await pickOpt(/Enrol in a programme/); await pickOpt(/Night Law/); await pickOpt(/Enrol · 300/);
+      await useHot("registrar"); await pickOpt(/Enroll in a program/); await pickOpt(/Night Law/); await pickOpt(/Enroll · 300/);
       t.check(`−300 (${c0} → ${await coins()}), enrolled, the first class named (${(await dlgText()).slice(0, 80)})`, await coins() === c0 - 300 && await g(`${KO}.enrolled("nightLaw")`) && /Objecting, Loudly/.test(await dlgText()));
       await closeAll();
       await play("object", true);
@@ -140,7 +140,7 @@ module.exports = {
       // the top rank's connection: the degree stands in for it
       const top = await g(`(() => { const R2 = ${D}.R, rec = { rank: 4, sp: 999, rankAt: 0 }; const S0 = ${D}.S(); const had = S0.school.certs.nightLaw; const withIt = ${D}.addSp ? true : false; delete S0.school.certs.nightLaw; S0.roles.lawyer.rank = 4; S0.roles.lawyer.sp = 999; S0.roles.lawyer.rankAt = 0; const n1 = ${D}.addSp("lawyer", 1); S0.school.certs.nightLaw = had; const n2 = ${D}.addSp("lawyer", 1); return { without: n1, with: n2 }; })()`);
       t.check(`the top rank asks for a connection — the degree IS one (${JSON.stringify(top)})`, top.without == null && top.with === 5);
-      t.check("the Registrar has nothing more of it to sell her", !(await (async () => { await useHot("registrar"); const o1 = await opts(); if (!o1.some(x => /Enrol/.test(x))) { await pickOpt(/Not now/); return []; } await pickOpt(/Enrol in a programme/); const o2 = await opts(); await pickOpt(/Not now/); return o2; })()).some(x => /Night Law/.test(x)));
+      t.check("the Registrar has nothing more of it to sell her", !(await (async () => { await useHot("registrar"); const o1 = await opts(); if (!o1.some(x => /Enroll/.test(x))) { await pickOpt(/Not now/); return []; } await pickOpt(/Enroll in a program/); const o2 = await opts(); await pickOpt(/Not now/); return o2; })()).some(x => /Night Law/.test(x)));
       await closeAll();
     });
   },

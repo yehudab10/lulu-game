@@ -21,9 +21,9 @@ export const NIGHT = { from: 18.6, to: 5.6, dusk: 17.4 };
 /** The look of a hotel by its `style` (and every default a place without its own entry takes). */
 export const STYLE = {
     grand: { name: "The Grand", he: "המלון הגדול", stone: ["#E7D3B4", "#E0C9A6", "#EAD9BD", "#DCC3A0"], trim: "#F3E8D3", accent: "#1F3B6B", gold: "#C9A227",
-        floors: 6, roomName: "a room", suiteName: "the suite", lift: "the lift" },
+        floors: 6, roomName: "a room", suiteName: "the suite", lift: "the elevator" },
     tower: { name: "The Seafront", he: "מלון החוף", stone: ["#F7F7F2", "#F1F1EA", "#FBFBF7", "#ECECE4"], trim: "#FFFFFF", accent: "#0277BD", gold: "#4FC3F7",
-        floors: 14, roomName: "a sea-view room", suiteName: "the corner suite", lift: "the lift" },
+        floors: 14, roomName: "a sea-view room", suiteName: "the corner suite", lift: "the elevator" },
 };
 
 /** The places, by their id in a town's data. */
@@ -45,11 +45,11 @@ export const PLACES = {
                 "Checkout is at noon. Kings get until one. You are not a king. But I like you.",
             ],
             offer: "A room tonight? The window looks right at the walls of the Old City. At night they light up. You'll forget to sleep.",
-            back: room => `Room ${room}, welcome back. The lift is behind you. It's slow. It's historic.`,
+            back: room => `Room ${room}, welcome back. The elevator is behind you. It's slow. It's historic.`,
             key: (room, suite) => `${suite ? "The Royal-ish Suite" : `Room ${room}`}. Here is your key — a real brass key on a tassel. Please don't take it to America.`,
             poor: "Ah. The King Dovid is… a dear hotel. There's a hostel on HaNevi'im — clean, cheerful — and family never charges. Go to your Dodah!",
             shabbosNo: "It's Shabbos, motek — no money at the desk until it's out. A booked room just goes on. Sit, have a cookie, Shabbat shalom.",
-            shabbosBack: room => `Shabbat shalom! Room ${room} — the Shabbos lift is on, it stops on every floor. Every. Floor.`,
+            shabbosBack: room => `Shabbat shalom! Room ${room} — the Shabbos elevator is on, it stops on every floor. Every. Floor.`,
             late: "Late checkout? For you — three o'clock. Don't tell the man in 418, he asked rudely.",
             lateNo: "You already have late checkout. Any later and you'd be a tenant.",
             checkedOut: "Checked out! Come back — the walls will still be there. They've been there a while.",
@@ -112,15 +112,15 @@ export const PLACES = {
             arrive: ["White, glass, a breeze, sand on the floor. This lobby is on vacation.", "Everyone here is wearing flip-flops. Even the manager.", "It smells like sunscreen and coffee. I live here now."],
             desk: [
                 "Welcome to the Sababa Sands! Every room has a balcony. Every balcony has the sea. Every sea has… one guy doing push-ups.",
-                "Towels for the beach are by the lift. Please return them. Last year we lost four hundred. To the sea, we think.",
+                "Towels for the beach are by the elevator. Please return them. Last year we lost four hundred. To the sea, we think.",
                 "Checkout is at noon. Nobody in Tel Aviv is awake before noon, so: relax.",
             ],
             offer: "A room tonight? A balcony on the sea — the sun goes into the water right in front of you. Every evening. People clap.",
-            back: room => `Room ${room}, welcome back! The lift is behind you. It's fast. This isn't Jerusalem.`,
+            back: room => `Room ${room}, welcome back! The elevator is behind you. It's fast. This isn't Jerusalem.`,
             key: (room, suite) => `${suite ? "The Very Corner Suite" : `Room ${room}`}. Your key card — keep it away from your phone, it gets shy. Enjoy the sea!`,
             poor: "Ooh — not tonight, motek. There's a hostel right next door, Sandy Feet — cheap, cheerful, sand included.",
             shabbosNo: "Shabbat shalom! Desk's open — this is Tel Aviv.",
-            shabbosBack: room => `Shabbat shalom! Room ${room} — the regular lift and the Shabbos lift, take your pick.`,
+            shabbosBack: room => `Shabbat shalom! Room ${room} — the regular elevator and the Shabbos elevator, take your pick.`,
             late: "Late checkout? Three o'clock. Go swim, come back, shower. That's the Tel Aviv way.",
             lateNo: "You already have late checkout. Any later and you'd need a lifeguard license.",
             checkedOut: "Checked out! The sea isn't going anywhere. Come back.",
@@ -162,10 +162,10 @@ export const PLACES = {
 
 /** The lift between the lobby and her floor — the black card's words (abroad's travel card). */
 export const LIFT = {
-    up: { line: "🛗 Up to your floor", sub: "the lift · very historic · very slow" },
-    down: { line: "🛗 Down to the lobby", sub: "the lift" },
-    shabbosUp: { line: "🛗 The Shabbos lift", sub: "stopping at every floor: 1 · 2 · 3 · 4 · 5…" },
-    shabbosDown: { line: "🛗 The Shabbos lift", sub: "…5 · 4 · 3 · 2 · 1 · lobby. Worth it." },
+    up: { line: "🛗 Up to your floor", sub: "the elevator · very historic · very slow" },
+    down: { line: "🛗 Down to the lobby", sub: "the elevator" },
+    shabbosUp: { line: "🛗 The Shabbos elevator", sub: "stopping at every floor: 1 · 2 · 3 · 4 · 5…" },
+    shabbosDown: { line: "🛗 The Shabbos elevator", sub: "…5 · 4 · 3 · 2 · 1 · lobby. Worth it." },
     hold: 1.2, shabbosHold: 2.6,
 };
 
@@ -196,12 +196,12 @@ export const BUFFET = {
 
 /** The concierge's desk. */
 export const CONCIERGE = {
-    label: "🗺️ The concierge",
-    hello: "What can I do for you? I know everyone. Some of them owe me favours.",
+    label: "🗺️ Talk to the concierge",
+    hello: "What can I do for you? I know everyone. Some of them owe me favors.",
     opts: ["A tip for today", "Late checkout, nicely", "Just looking"],
     again: "One tip a day, motek — more and you'll spend the whole trip following my advice. Which, honestly, good.",
     guestOnly: "Late checkout is for guests. You'd need a room first — the desk is right there.",
-    generic: name => `Everyone asks me about ${name}. Go — I've put it on your map.`,
+    generic: name => `Everyone asks me about ${name}. Go — I've put it on your Map.`,
 };
 
 /** 📍 The 📱 Map's "what you get here" lines. */

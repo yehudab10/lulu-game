@@ -90,7 +90,7 @@ export const ACTS = [
 ];
 /** What the street says about the ones she has met (features/react's street lines): the train isn't the only place they go. */
 export const TOWNTALK = {
-    pigeon: "A pigeon with a badge just wrote down my licence plate. It said you'd vouch for me.", cholent: "A woman on the Q said somebody told her PEPPER. She's telling everybody.", shprintzy: "You're not Shprintzy? There's a lady by the station showing people a picture of you.",
+    pigeon: "A pigeon with a badge just wrote down my license plate. It said you'd vouch for me.", cholent: "A woman on the Q said somebody told her PEPPER. She's telling everybody.", shprintzy: "You're not Shprintzy? There's a lady by the station showing people a picture of you.",
     seltzer: "There was a knight in the dry cleaner's. In seltzer cans. He asked if you'd seen a dragon.", showtime: "My zaidy danced on the Q with some girl. All elbows, he says. He's eighty-four and he wants a pole at home.", owner: "A man in a gold suit held the door for me. He said it was HIS door.",
     detective: "Somebody solved the Sandwich Case. It was in the paper. Page nine, by the pickles.", bees: "Two bees came into the shop. Very polite. I think they were both called Shira.",
 };

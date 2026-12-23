@@ -109,7 +109,7 @@ module.exports = {
       const f = await g(`(() => { const f = ${SC}.front(); return f && { who: f.s.who, src: f.s.src }; })()`);
       t.check("🗣️ \"The mayor asked me to\" → Mayor Marxdani is in the paper (a whistle, by her)", await g(`${SC}.stories().some(s => s.who === "marxdani" && s.by === "lulu" && s.src === "whistle")`), JSON.stringify(f));
       const u = await g(`${SC}.under("mayor:midwood")`);
-      t.check(`🎩 under fire: "${u.slice(0, 60)}…"`, /favours|No favours/i.test(u));
+      t.check(`🎩 under fire: "${u.slice(0, 60)}…"`, /favors|No favors/i.test(u));
       const line = await g(`ctx.power.mayor("ribbon")`);
       t.check("🎩 the mayor's office says no to a favour — a person's line, nothing greyed", line === u, line);
       const deal = await g(`(ctx.power.deals.offers("mayor")[0] || {})`);

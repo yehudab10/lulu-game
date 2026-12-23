@@ -12,6 +12,7 @@ import { sfxMove, sfxSelect, duckDialog } from "../audio.js";
 import { ui } from "./uisfx.js";
 import { stage, mannerClass } from "./showit.js";
 import { icon, emojiIcon } from "./icons.js";
+import { coinChip } from "./labels.js";
 import { anyFace } from "../features/phone/faces.js";
 import { portrait } from "./portrait.js";
 
@@ -207,36 +208,6 @@ function drawEmojiHtml(html) {
         i = gt + 1;
     }
     return out;
-}
-const COIN = "💰";
-const NUM = "~?[\\d][\\d,.]*[kK]?";
-// "(💰12 fine, no strike)", "(costs 💰45)", "(~💰40)", "(💰 500 coins)" — a bracket around ONE coin amount (an optional <small>)
-const RX_PAREN = new RegExp(`(?:<small>\\s*)?\\(([^()<]*?)([+−-]?)(?:${COIN}\\s?(${NUM})|(${NUM})\\s?${COIN})([^()<]*?)\\)(?:\\s*</small>)?`, "u");
-// "Buy it — 1,200 💰", "Rugelach · 💰3", "Sell — +40 💰" at the end
-const RX_TAIL = new RegExp(`\\s*(?:[—–·:|-]\\s*|\\s)([+−-]?)(?:${COIN}\\s?(${NUM})|(${NUM})\\s?${COIN})\\s*((?:</small>|</b>)*)\\s*$`, "u");
-// "Order a seltzer · 2" (the hotel / plane bars: a bare number after a dot is a price)
-const RX_DOT = /\s+·\s+(\d[\d,]*)\s*$/u;
-const WORDS_GONE = /\b(costs?|coins?|for|of|price|pay)\b/giu;
-function chipHtml(orig, sign, n, words) {
-    const sub = String(words || "").replace(WORDS_GONE, "").replace(/^[\s,;:·—–-]+|[\s,;:·—–-]+$/g, "").replace(/\s{2,}/g, " ");
-    const plus = sign === "+";
-    return `<span class="dl-chip${plus ? " plus" : ""}"><span class="dl-amt" data-n="${ESC((plus ? "+" : "") + n)}">${icon("coin")}</span>` +
-        (sub ? `<span class="dl-sub" data-l="${ESC(sub.replace(/<[^>]*>/g, ""))}"></span>` : "") + `<span class="dl-vh">${orig}</span></span>`;
-}
-/** Pull ONE coin price out of a choice / line (HTML) → { rest, chip } (chip "" when there's none, or more than one). */
-function coinChip(html, dot) {
-    if (typeof html !== "string") return { rest: String(html == null ? "" : html), chip: "" };
-    const count = (html.match(/💰/gu) || []).length;
-    if (count === 1) {
-        let m = html.match(RX_PAREN);
-        if (m) return { rest: html.slice(0, m.index) + html.slice(m.index + m[0].length), chip: chipHtml(m[0], m[2], m[3] || m[4], `${m[1]} ${m[5]}`), at: m.index };
-        m = html.match(RX_TAIL);
-        if (m) return { rest: html.slice(0, m.index) + (m[4] || ""), chip: chipHtml(m[0].replace(/(<\/small>|<\/b>)+\s*$/, ""), m[1], m[2] || m[3], ""), at: m.index };
-    } else if (count === 0 && dot) {
-        const m = html.match(RX_DOT);
-        if (m && !/<[^>]*$/.test(html.slice(0, m.index))) return { rest: html.slice(0, m.index), chip: chipHtml(m[0], "", m[1], ""), at: m.index };
-    }
-    return { rest: html, chip: "" };
 }
 /** A choice's label (HTML, as the features pass it) → the button's inside: the words + the drawn icons, the chip at the end. */
 export function optionHtml(o) {

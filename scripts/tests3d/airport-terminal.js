@@ -204,7 +204,7 @@ async function solo(t) {
   await use(t, "deli", "Shmuley's deli");
   await talk(t, `__at.opts().some(o => /knish/.test(o))`, "the deli's menu", null, 20);
   const menu = await t.L(`__at.opts()`);
-  t.check("the menu has prices", menu.some(o => /knish · 💰8/.test(o)) && menu.some(o => /Pastrami.*💰14/.test(o)), menu.join(" | "));
+  t.check("the menu has prices", menu.some(o => /knish · 8 💰/.test(o)) && menu.some(o => /Pastrami.*14 💰/.test(o)), menu.join(" | "));
   await talk(t, idle, "buy a knish", /knish/, 40);
   t.check("a knish: −8 coins, +1 heart", (await g(`ctx.G.hearts`)) === 2 && (await g(`JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins`)) === w0 - 8, JSON.stringify(await g(`[ctx.G.hearts, JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins, ${R}.data.lastBuy]`)));
   await g(`(() => { const r = __at.room(); r.lulu.obj.position.set(16.2, 0, -2.6); r.yaw = 0; return true; })()`);

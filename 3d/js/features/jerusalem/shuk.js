@@ -41,7 +41,7 @@ export const SHUK = {
           hello: ["Rugelach! Chocolate! Still warm! Like my heart!", "Motek, taste. TASTE. You're too thin. Everyone's too thin."],
           buy: ["Eat in good health! Come back for the Shabbos box.", "I put in one extra. Don't tell my husband."], poor: ["Not enough? Take a crumb. Crumbs are on me."] },
         { id: "shuk_halva", good: "halva", board: 3, x: -50, s: -1, title: "🍯 Halva Kingdom", label: "🍯 THE HALVA KINGDOM", key: "npcMan", colors: { Top: "#B8860B", Bottom: "#212121", Hair: "#3E2723" },
-          hello: ["Halva! Forty flavours! Pistachio, coffee, chocolate, and one I can't explain!", "Taste from the knife, achoti — no charge for the knife."],
+          hello: ["Halva! Forty flavors! Pistachio, coffee, chocolate, and one I can't explain!", "Taste from the knife, achoti — no charge for the knife."],
           buy: ["With this halva you can talk anybody down. Trust me, I'm a halva man.", "Sweet like a deal. Go, bargain somewhere!"], poor: ["Short? I'll cut a thinner slice — no, I won't. Come back."] },
         { id: "shuk_spice", good: "zaatar", board: 2, x: -72, s: 1, title: "🌿 Spice Hill", label: "🌿 THE SPICE HILL", key: "npcWoman", colors: { Top: "#2E7D32", Bottom: "#5D4037", Hair: "#212121" },
           hello: ["Za'atar, sumac, cumin, hawaij — smell! Breathe! It's free to breathe!", "You want spice? You came to the right hill."],

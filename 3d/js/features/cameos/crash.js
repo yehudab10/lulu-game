@@ -470,22 +470,22 @@ async function reprieveScene(s, kind) {
         if (atFault) {
             amount = 40 + Math.floor(Math.random() * 71);
             report = `You: ${c.luluSpeed}mph · Them: ${c.otherSpeed}mph · ${c.otherAhead ? "you hit the car in FRONT" : "you swerved into them"}`;
-            line = pick([`Ran the numbers — this one's on YOU. Deductible's 💰${amount}, sorry kid.`, `Fault's yours, mathematically. 💰${amount} out of pocket, I'm afraid.`,
-                `You were doing ${c.luluSpeed}; they weren't. 💰${amount} deductible.`]);
+            line = pick([`Ran the numbers — this one's on YOU. Deductible's ${amount} 💰, sorry kid.`, `Fault's yours, mathematically. ${amount} 💰 out of pocket, I'm afraid.`,
+                `You were doing ${c.luluSpeed}; they weren't. ${amount} 💰 deductible.`]);
         } else {
             amount = 60 + Math.floor(Math.random() * 91);
             const p = Math.min(FRAUD.max, FRAUD.base + FRAUD.grow * Math.max(0, (INS.n | 0) - 1));
             flagged = already && (s.force.fraud !== undefined ? !!s.force.fraud : Math.random() < p);
             report = `Them: ${c.otherSpeed}mph · You: ${c.luluSpeed}mph · ${c.otherAhead ? "but they cut you off" : "they rear-ended YOU"}${c.oncoming ? ", oncoming" : ""}${already ? " · claim #" + ((INS.n | 0) + 1) + " today" : ""}`;
             if (flagged) { const back = (INS.paid | 0) + FRAUD.fee; amount = 0;
-                line = pick([`Not your fault — but the fraud desk flagged it. Two in a day. They want today's 💰${back} back. I TOLD you.`, `Flagged. The fraud desk called ME. Today's money goes back, plus their fee: 💰${back}.`]); s.clawback = back; }
-            else line = already ? pick([`Another one?! ...Fine. Pushed it through: 💰${amount}. The fraud desk is looking, kid.`, `Claim #${(INS.n | 0) + 1} today. Approved, 💰${amount}. Don't make me do another.`])
-                : pick([`Clear fault on THEM. Claim approved — 💰${amount}, enjoy.`, `Not your fault! Pushed it through: 💰${amount}. 📋`,
-                `They were in the wrong doing ${c.otherSpeed}. 💰${amount} for you.`]);
+                line = pick([`Not your fault — but the fraud desk flagged it. Two in a day. They want today's ${back} 💰 back. I TOLD you.`, `Flagged. The fraud desk called ME. Today's money goes back, plus their fee: ${back} 💰.`]); s.clawback = back; }
+            else line = already ? pick([`Another one?! ...Fine. Pushed it through: ${amount} 💰. The fraud desk is looking, kid.`, `Claim #${(INS.n | 0) + 1} today. Approved, ${amount} 💰. Don't make me do another.`])
+                : pick([`Clear fault on THEM. Claim approved — ${amount} 💰, enjoy.`, `Not your fault! Pushed it through: ${amount} 💰. 📋`,
+                `They were in the wrong doing ${c.otherSpeed}. ${amount} 💰 for you.`]);
         }
         sfx.sting();
         caption(`📋 ${report}`, "mint");
-        caption(atFault ? `⚖️ AT FAULT — 💰${amount} deductible` : amount ? `✅ NOT YOUR FAULT — 💰${amount} payout` : "🚩 FLAGGED — the fraud desk took today's claims back", atFault || flagged ? "" : "gold");
+        caption(atFault ? `⚖️ AT FAULT — ${amount} 💰 deductible` : amount ? `✅ NOT YOUR FAULT — ${amount} 💰 payout` : "🚩 FLAGGED — the fraud desk took today's claims back", atFault || flagged ? "" : "gold");
         // settle up the moment the verdict is read
         if (atFault) { const paid = charge(amount); H.toast(`📋 −${paid} deductible`, "red"); }
         else if (flagged) { const back = charge(s.clawback | 0); s.clawback = 0; INS.paid = 0; INS.n = (INS.n | 0) + 1; INS.day = dayKey(); saveSoon(); H.toast(`📋 −${back} the fraud desk`, "red"); }

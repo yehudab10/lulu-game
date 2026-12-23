@@ -24,9 +24,9 @@ export const TOWNS = {
         secretary: { name: "Mrs. Tziporah Gold", colors: { Top: "#7E57C2", Bottom: "#37474F", Hair: "#4E342E" } },
     },
     midwood: {
-        name: "Midwood Borough Hall", short: "borough hall",
-        title: "🏛️ MIDWOOD BOROUGH HALL", tagline: "Now serving: 37",
-        sign: ["MIDWOOD BOROUGH HALL", "est. whenever · now serving 37"],
+        name: "Midwood City Hall", short: "city hall",
+        title: "🏛️ MIDWOOD CITY HALL", tagline: "Now serving: 37",
+        sign: ["MIDWOOD CITY HALL", "est. whenever · now serving 37"],
         signBg: "#1B3A2B", signFg: ["#E8C766", "#F5F1E6"],
         tints: { Walls: "#C9B9A0", Trim: "#EDE6D8", Roof: "#3F6B4F", Accent: "#1B3A2B" },
         mayor: {
@@ -70,7 +70,7 @@ export const CLERKS = {
     permits: [
         "Permits! What would you like to do? Wait — don't tell me. You need a permit to ask.",
         "Form 14-C is for porches. 14-D is for porches that WANT to be decks.",
-        "Want to paint your door? Permit. Change the colour back? Second permit.",
+        "Want to paint your door? Permit. Change the color back? Second permit.",
         "We stamp. It's what we do. *stamp*",
     ],
     taxes: [
@@ -120,7 +120,7 @@ export const SECRETARY = [
     "The mayor is VERY busy. He's in there. Being busy.",
     "Do you have an appointment? Nobody does. Go on in.",
     "If he offers you a pen with his name on it, take it. He has nine thousand.",
-    "He's practising his ribbon cutting. Knock first.",
+    "He's practicing his ribbon cutting. Knock first.",
 ];
 export const OUT_CUTTING = "The mayor's out. Ribbon cutting. He'll be back when the ribbon's cut.";
 
@@ -165,7 +165,7 @@ export const RIBBONS = {
         { what: "the People's Empty Lot", speech: "Nothing here! And it belongs to EVERYONE. Nothing for all!" },
         { what: "the People's Bus Stop", speech: "A free bus stops here! Will stop here. In the Five-Year Plan." },
         { what: "the People's Bench", speech: "We removed the old bench so everyone gets this one. It arrives in the spring!" },
-        { what: "the People's Pothole", speech: "Year one of the plan: we honour the pothole. Year two: we discuss it." },
+        { what: "the People's Pothole", speech: "Year one of the plan: we honor the pothole. Year two: we discuss it." },
     ],
 };
 export const RIBBON_CROWD = ["👏", "Mazel tov!", "Speech!", "*polite clapping*", "Is there food?", "Is that it?"];
@@ -206,7 +206,7 @@ export const FEE_CAP = 10;
 export const FEES = {
     honk: { what: "🔊 Loud-honk surcharge", amount: 2, why: "We counted six honks in thirty seconds. That's a lot of honk." },
     hydrant: { what: "🚒 Parking near a hydrant (in spirit)", amount: 3, why: "There was no hydrant. But there COULD have been." },
-    porch: { what: "🪑 Porch-sitting licence", amount: 3, why: "You own a porch. Sitting on it requires a licence. You're welcome." },
+    porch: { what: "🪑 Porch-sitting license", amount: 3, why: "You own a porch. Sitting on it requires a license. You're welcome." },
     complaint: { what: "📣 Complaint filing fee", amount: 1, why: "Your complaint has been received. So has this fee." },
     inspection: { what: "📋 Inspection finding", amount: 3, why: "Inspector's note: see attached. (Nothing is attached.)" },
 };
@@ -231,14 +231,14 @@ export const TAX_WINDOW = {
     list: "📋 What are these for?",
     later: "‹ Not today",
     broke: "You can't cover even one bill right now. That's okay. The town will wait. The town is very patient. Mostly.",
-    done: ["*stamp* PAID. Look at you. A model citizen.", "*stamp stamp* Done! The stamp is my favourite part."],
+    done: ["*stamp* PAID. Look at you. A model citizen.", "*stamp stamp* Done! The stamp is my favorite part."],
 };
 /** ⚖️ Fighting the lien in Courtroom 2B (one hearing; won = the lien fee waived + the lien lifted; lost = pay the bills
  *  now — only as much as she has). */
 export const LIEN_COURT = {
     counsel: { name: "THE TOWN ATTORNEY", emoji: "📁", color: "#455A64" },
     open: "Case number 412: The Town versus Lulu. The matter of the mailbox-flag lien.",
-    town: ["Your honour, the defendant owes property tax. We have a spreadsheet. It has COLOURS.", "Your honour, the town needs this money. The mayor has ribbons to buy."],
+    town: ["Your honor, the defendant owes property tax. We have a spreadsheet. It has COLORS.", "Your honor, the town needs this money. The mayor has ribbons to buy."],
     judgeAsk: "Young lady. What do you have to say about this lien?",
     defence: [
         { label: "📬 \"A lien on my mailbox FLAG? Is that even a thing?\"", judge: "…I'll be honest. I had to look it up." },
@@ -274,7 +274,7 @@ export const PERMIT_LINES = {
     start: p => `${p.form}! In triplicate. Two questions. Pens are on a string. The string is short.`,
     questions: [
         { q: "Question 1: Is the thing taller than a goose?", a: ["🦢 Taller", "🦢 Shorter", "🦢 It IS a goose"] },
-        { q: "Question 2: Did your neighbour complain?", a: ["😇 Not yet", "😬 Loudly", "🤷 Which neighbour?"] },
+        { q: "Question 2: Did your neighbor complain?", a: ["😇 Not yet", "😬 Loudly", "🤷 Which neighbor?"] },
         { q: "Question 3: Will it be finished before Pesach?", a: ["✅ Yes", "🙏 Please", "😂 Which Pesach?"] },
     ],
     toStamp: windowName => `Lovely. Now take it to the ${windowName} window for a stamp. Then come back to me.`,
@@ -294,7 +294,7 @@ export const FINDINGS = [
     "This step is a quarter-inch taller than the other steps. I measured. Twice.",
     "Your welcome mat says WELCOME. Did you get a permit to be welcoming?",
     "The grass is TOO green. Suspiciously green.",
-    "Your house number is in a font the town doesn't recognise.",
+    "Your house number is in a font the town doesn't recognize.",
     "There's a squirrel living in your gutter. Does it pay rent? It should pay rent.",
 ];
 export const INSPECT_LINES = {
@@ -324,7 +324,7 @@ export const PROTESTS = [
     { id: "eruv", at: "cityhall", signs: ["THE ERUV WIRE IS CROOKED", "STRAIGHTEN IT!", "WE CAN SEE THE SAG"], chant: ["WHAT DO WE WANT?", "A STRAIGHT WIRE!", "WHEN DO WE WANT IT?", "BEFORE SHABBOS!"],
         about: "The eruv wire on the corner sags. Only a little. They've been here since Tuesday." },
     { id: "sauce", at: "pizza", signs: ["BRING BACK THE OLD SAUCE", "TOO SWEET!", "WE WANT TANGY"], chant: ["WHAT DO WE WANT?", "THE OLD SAUCE!", "WHEN DO WE WANT IT?", "BY DINNER!"],
-        about: "The pizza shop changed its sauce. It's sweeter now. The neighbourhood has FEELINGS about it." },
+        about: "The pizza shop changed its sauce. It's sweeter now. The neighborhood has FEELINGS about it." },
     { id: "parking", at: "cityhall", signs: ["ALTERNATE-SIDE = ALTERNATE SANITY", "PICK A SIDE!", "TUESDAYS ARE CHAOS"], chant: ["WHICH SIDE?", "THIS SIDE!", "WHICH DAY?", "NOBODY KNOWS!"],
         about: "Alternate-side parking. Nobody knows which side. Nobody knows which day. Everyone's angry at the sign." },
     { id: "kugel", at: "cityhall", signs: ["REPEAL THE KUGEL ORDINANCE", "HANDS OFF OUR HOMES", "KUGEL IS NOT A CRIME"], chant: ["WHAT DO WE WANT?", "OUR HOUSES!", "WHAT DO WE BRING?", "KUGEL!"],
@@ -408,12 +408,12 @@ export const EDICTS = [
     { id: "pothole", title: "The Five-Year Plan for one pothole", notice: "📜 EDICT 4: The Five-Year Plan for the pothole on Avenue L. Year 1: observing the pothole.",
         signs: ["FILL IT THIS YEAR", "IT'S ONE POTHOLE", "WE HAVE A SHOVEL"], chant: ["ONE POTHOLE!", "FIVE YEARS!", "ONE SHOVEL!", "FIVE MINUTES!"],
         about: "A Five-Year Plan for one pothole. Year one is 'looking at it'. Someone offered to fill it with a shovel. Not approved." },
-    { id: "kugel", title: "The People's Kugel Kitchen", notice: "📜 EDICT 5: All kugel will now be made in ONE People's Kugel Kitchen. One flavour. For fairness.",
-        signs: ["LET US PICK OUR KUGEL", "ONE FLAVOUR IS NOT A FLAVOUR", "HANDS OFF MY RECIPE"], chant: ["WHOSE KUGEL?", "OUR KUGEL!", "HOW MANY FLAVOURS?", "ALL OF THEM!"],
-        about: "He 'seized the means of kugel production'. Now there's one kitchen and one flavour. It's beige." },
+    { id: "kugel", title: "The People's Kugel Kitchen", notice: "📜 EDICT 5: All kugel will now be made in ONE People's Kugel Kitchen. One flavor. For fairness.",
+        signs: ["LET US PICK OUR KUGEL", "ONE FLAVOR IS NOT A FLAVOR", "HANDS OFF MY RECIPE"], chant: ["WHOSE KUGEL?", "OUR KUGEL!", "HOW MANY FLAVORS?", "ALL OF THEM!"],
+        about: "He 'seized the means of kugel production'. Now there's one kitchen and one flavor. It's beige." },
     { id: "avenue", title: "Avenue K-for-Kollective", notice: "📜 EDICT 6: Avenue K is renamed 'Avenue K-for-Kollective'. All maps are now wrong. Thank you.",
         signs: ["WE LIKED AVENUE K", "THE DELIVERY GUY IS LOST", "IT'S ONE LETTER"], chant: ["WHAT'S IT CALLED?", "AVENUE K!", "JUST K?", "JUST K!"],
-        about: "He renamed Avenue K to 'Avenue K-for-Kollective'. Every delivery in the neighbourhood went to the wrong place." },
+        about: "He renamed Avenue K to 'Avenue K-for-Kollective'. Every delivery in the neighborhood went to the wrong place." },
     { id: "bench", title: "The People's Bench", notice: "📜 EDICT 7: The old bench is removed so everyone can share the People's Bench. Arriving: spring (which spring: TBD).",
         signs: ["WHERE DO WE SIT", "GIVE US BACK THE OLD BENCH", "STANDING IS NOT A PLAN"], chant: ["WHERE DO WE SIT?", "NOWHERE!", "WHERE'S THE BENCH?", "SPRING!"],
         about: "He took away the old bench so everyone could share a new one. The new one hasn't come. The bubbes are standing. They're not happy." },
@@ -431,10 +431,10 @@ export const EDICTS = [
         about: "Nothing over 1½ × cost in a Midwood shop, says the Edict (features/playershops: Midwood's price ceiling — shops2). Strike it down in court and Midwood's shops charge what the town allows everywhere else." },
 ];
 export const MAYOR31 = {
-    complaint: { opt: "📜 The mayor's latest edict", reply: e => `About "${e.title}"? You and the whole neighbourhood. This window got four hundred today. Fine — yours goes to Courtroom 2B. The judge will hear you. Bring the neighbours.` },
+    complaint: { opt: "📜 The mayor's latest edict", reply: e => `About "${e.title}"? You and the whole neighborhood. This window got four hundred today. Fine — yours goes to Courtroom 2B. The judge will hear you. Bring the neighbors.` },
     struckNotice: e => `📜 STRUCK DOWN BY THE COURT: "${e.title}". (The mayor says he will appeal to the People. The People said no.)`,
     staff: ["*sighs* Another edict came down this morning. I'm out of stamps that say EDICT.", "Off the record? I miss Pickleman. He only cut ribbons."],
-    lulu: ["'The People's' everything. The People never asked.", "One cabbage. For the whole neighbourhood. That's the plan.", `${MIDWOOD_MAYOR.short}'s face is on every lamppost. Even the broken ones.`],
+    lulu: ["'The People's' everything. The People never asked.", "One cabbage. For the whole neighborhood. That's the plan.", `${MIDWOOD_MAYOR.short}'s face is on every lamppost. Even the broken ones.`],
 };
 /** Pickleman lost by 3 votes: a pickle stand outside Borough Hall, demanding a recount every single day. */
 export const PICKLEMAN = {
@@ -452,18 +452,18 @@ export const PICKLEMAN = {
 /** ⚖️ Courtroom 2B (Midwood): Lulu gets today's edict struck down. One hearing a real day; nothing pays. */
 export const EDICT_COURT = {
     counsel: { name: "THE PEOPLE'S LAWYER", emoji: "📢", color: "#8E2B2B" },
-    title: e => `THE NEIGHBOURS v. THE PEOPLE'S MAYOR — "${e.title}"`,
+    title: e => `THE NEIGHBORS v. THE PEOPLE'S MAYOR — "${e.title}"`,
     label: "⚖️ Challenge the mayor's edict",
-    docket: e => `📋 NOW: The Neighbours v. the People's Mayor — "${e.title}"`,
-    open: e => `Case 2B: the neighbourhood challenges the edict known as "${e.title}". All rise. Or sit. Equally.`,
-    people: ["Your honour, the edict is for EVERYONE. Everyone hates it equally. That's fairness.", "The mayor asks the court to note: he means well. He also meant well the last nine times."],
-    judgeAsk: "Young lady. You've brought half the neighbourhood with you. Why should this edict go?",
+    docket: e => `📋 NOW: The Neighbors v. the People's Mayor — "${e.title}"`,
+    open: e => `Case 2B: the neighborhood challenges the edict known as "${e.title}". All rise. Or sit. Equally.`,
+    people: ["Your honor, the edict is for EVERYONE. Everyone hates it equally. That's fairness.", "The mayor asks the court to note: he means well. He also meant well the last nine times."],
+    judgeAsk: "Young lady. You've brought half the neighborhood with you. Why should this edict go?",
     defence: [
         { label: "📏 \"It treats everyone the same — badly.\"", judge: "Equal misery is still misery. Noted." },
-        { label: "🗳️ \"Nobody asked the neighbours.\"", judge: "Did ANYONE ask the neighbours? …No hands. Interesting." },
+        { label: "🗳️ \"Nobody asked the neighbors.\"", judge: "Did ANYONE ask the neighbors? …No hands. Interesting." },
         { label: "🥒 \"Even Pickleman wouldn't do this.\"", judge: "That's a low bar. And yet. Here we are, under it." },
     ],
-    ruling: e => `The court strikes down "${e.title}". The neighbourhood may go home. Single file is NOT required.`,
+    ruling: e => `The court strikes down "${e.title}". The neighborhood may go home. Single file is NOT required.`,
     lulu: "We won! Small win. Still a win.",
     allStruck: "📋 2B — every edict is struck down this week. The mayor is drafting new ones. Rest while you can.",
 };
@@ -550,7 +550,7 @@ export const COMMENT_NIGHT = {
         gary: { name: "Gary", look: "man", colors: { Top: "#795548", Bottom: "#37474F", Hair: "#BDBDBD" }, lines: [
             ["They bought the house next to mine. And then — get this — they MOVED IN."],
             ["There are more shuls in this town than I have fingers. I counted. Twice."],
-            ["My neighbour's kids say 'good morning' to me EVERY morning. What are they planning?"],
+            ["My neighbor's kids say 'good morning' to me EVERY morning. What are they planning?"],
             ["They keep bringing food over. Kugel. Cholent. It's a strategy. I've gained eleven pounds."],
             ["They opened a bakery on Clifton. Now I have to drive past challah. Every. Friday."],
         ], sit: ["…fine. But the kugel thing is real.", "…the cholent WAS good."] },
@@ -569,7 +569,7 @@ export const COMMENT_NIGHT = {
     },
     // their own neighbours sit them down — a normal town with a couple of cranks, never two sides
     neighbours: {
-        linda: { name: "Linda (Gary's neighbour)", look: "woman", colors: { Top: "#26A69A", Bottom: "#37474F", Hair: "#8D6E63" }, seat: 0,
+        linda: { name: "Linda (Gary's neighbor)", look: "woman", colors: { Top: "#26A69A", Bottom: "#37474F", Hair: "#8D6E63" }, seat: 0,
             to: { gary: ["Gary. The Goldbergs shovelled your driveway all winter. Sit.", "Gary, you had three plates at their kiddush. Sit down.", "Gary. The 'plan' is they're nice to you. Sit."],
                 darlene: ["Darlene, your pie chart has a slice that just says 'vibes'."], ron: ["Ron, the water tower is owned by the water department. I work there."] } },
         tom: { name: "Tom from Pine St", look: "man", colors: { Top: "#3949AB", Bottom: "#263238", Hair: "#212121" }, seat: 1,
@@ -583,7 +583,7 @@ export const COMMENT_NIGHT = {
         opts: ["📏 Read out the pothole's dimensions", "🕳️ Yield my time to the pothole", "🍲 Ask Gary how the Goldbergs' cholent was", "👋 Never mind"],
         replies: [["Lulu", "Four feet by two. Eleven inches deep. It has its own ecosystem. I'd like it gone."], ["Lulu", "…"], ["Gary", "…it was very good cholent. Fine. FINE."], null],
         after: ["Pothole Phil", "Finally. Someone said it."], yield: "The room is silent. Out of respect. For the pothole.",
-        vote: ["All in favour of fixing the pothole?", "…Opposed?", "The motion is deferred. To next month. Again."], lulu: "Of course it is." },
+        vote: ["All in favor of fixing the pothole?", "…Opposed?", "The motion is deferred. To next month. Again."], lulu: "Of course it is." },
     lulu: { walkIn: "Public comment night. Somebody always brings a chart.", agendaRead: "ITEM 1: THE POTHOLE. There is no item 2." },
     agendaSpot: "📋 Tonight's agenda",
 };

@@ -188,7 +188,7 @@ on("boot", () => {
     if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "ELECTION FRAUD", name: "ELECTION FRAUD (CARTOON)", weight: 3,
         cop: ["Mr. Whiskers says he never signed. He's a cat. We believe him.", "The recount found you. You're under arrest."],
         lulu: ["Cats can vote! In spirit!", "Herschel counted ON HIS OWN."],
-        defense: "Your Honour, my client merely encouraged democracy. Enthusiastically. With money." });
+        defense: "Your Honor, my client merely encouraged democracy. Enthusiastically. With money." });
 });
 
 export const crookedDebug = { CR, crook, npcCheater, mendel, onBallot, onNpc, atCount, graft, officeOffer, officeRow, auditDay, leverCut };

@@ -70,7 +70,7 @@ function arrive() {
     const extra = payJob(pay, "earn:ride");
     emit("stat", { id: "earnRides", n: 1 });
     emit("earn:job", { kind: "ride", phase: "done", pay });
-    H.toast(`🙋 ${pick(OUT)} +${pay} 💰${extra}`, "gold", { key: "earn:rd", prio: 3 });
+    H.toast(`🙋 ${pick(OUT)} +${pay} ${extra} 💰`, "gold", { key: "earn:rd", prio: 3 });
 }
 hook("hud", dt => {
     const ok = live() && inTown();

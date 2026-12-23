@@ -139,9 +139,9 @@ export const CREW = [
     { name: "Pinchas the Accountant", colors: { Top: "#4A148C", Hat: "#1A237E" } },
 ];
 export const GETAWAY = {
-    call: ["Lululeh! Your favourite uncle. Listen — a little business opportunity.",
+    call: ["Lululeh! Your favorite uncle. Listen — a little business opportunity.",
         "The LUCKY 7 bingo hall owes the boys a 'refund'. Long story. Totally legit.",
-        "Just drive. Don't ask. You never ask — that's why you're my favourite."],
+        "Just drive. Don't ask. You never ask — that's why you're my favorite."],
     payphone: "Payphone! It's Uncle Moishe: \"Bingo hall, up the road. Bring the convertible. Don't tell your mother.\"",
     toHall: "Drive to the LUCKY 7 BINGO HALL",
     exit: [
@@ -281,8 +281,8 @@ export const STATIONS = [
         lines: [
             "You're listening to Kvetch 1450 — if you're not upset, you're not listening.",
             "Weather: hot. Bubbe says take a sweater anyway.",
-            "Sports: the Lakewood Kreplach lost 3–1. Coach says they 'played with heart, and no defence'.",
-            "Breaking: a local car alarm has been going off since 2019. Neighbours now find it soothing.",
+            "Sports: the Lakewood Kreplach lost 3–1. Coach says they 'played with heart, and no defense'.",
+            "Breaking: a local car alarm has been going off since 2019. Neighbors now find it soothing.",
         ],
         segments: [
             [["DR. FEH", "Caller, you're on the air."], ["CALLER", "My mother-in-law parks in MY spot."], ["DR. FEH", "Have you tried moving? Out of state?"]],
@@ -304,7 +304,7 @@ export const STATIONS = [
             "Who is Dovid Dov? We asked. He sent back a shrug emoji. From a blocked number.",
             "A caller says Dovid Dov is her dentist. Ma'am, that's the fourth dentist this week.",
             "We'd love to interview him. Nobody has his number. Somebody's sister probably does.",
-            "Unconfirmed rumour: Dovid Dov has a sister with a pink convertible. Wildly unconfirmed.",
+            "Unconfirmed rumor: Dovid Dov has a sister with a pink convertible. Wildly unconfirmed.",
             "If you ARE Dovid Dov: honk twice. …That could've been anyone. Never mind.",
         ] },
     { id: "country", name: "ROUTE 9 COUNTRY 99.9", emoji: "🤠", tag: "three chords and a minivan", dj: "Tex Teitelbaum",

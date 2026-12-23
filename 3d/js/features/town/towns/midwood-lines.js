@@ -102,7 +102,7 @@ export const LULU = {
     asp: ["Alternate side! Everybody move to the side that's ALSO full!", "They're all sitting in their cars. Waiting. Like a drive-in movie with no movie."],
     sweeper: ["The street sweeper! Run! RUN!", "That sweeper has more power than the mayor."],
     train: ["The Q! It stops! Everywhere! Forever!", "The B just flew past like it saw a meter maid.", "It's trains all the way down."],
-    underpass: ["The underpass: twelve metres of darkness and one pigeon who runs this neighbourhood.", "Something dripped on me. I'm choosing to believe it was water."],
+    underpass: ["The underpass: twelve meters of darkness and one pigeon who runs this neighborhood.", "Something dripped on me. I'm choosing to believe it was water."],
     pizza: ["Forty minutes for a slice. Motzei Shabbos rules.", "There's a line for the line."],
     bakery: ["The challah line has its own zip code.", "Out of rugelach. Out of babka. Out of patience."],
     pkwy: ["Ocean Parkway: six lanes, two malls, zero patience.", "Bubby's Buick has been in the left lane since 1994. It's a landmark now too."],
@@ -129,7 +129,7 @@ export const GOSSIP = {
     leave: ["Pink car took Ocean Pkwy south. Her spot is open!! (there was no spot)", "She left. Somebody grab where she was double-parked."],
     oneway: ["PINK CAR going the WRONG WAY down East 34th 😳", "Someone tell her East 15th goes NORTH. Someone. Anyone."],
     asp: ["ALTERNATE SIDE ALERT: the sweeper is on East 8th. MOVE YOUR CARS. (to where??)", "Sweeper's coming. Everybody into your cars and SIT."],
-    train: ["Q is running. B is a rumour.", "Next Q in 2 min (the sign is an optimist)"],
+    train: ["Q is running. B is a rumor.", "Next Q in 2 min (the sign is an optimist)"],
 };
 export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
     "Midwood?! Get me a babka from Avenue J. The GOOD place. Not the other place. You know.",
@@ -184,7 +184,7 @@ export const PEOPLE = {
     ] },
     commuter: { name: "Waiting for the Q", key: "npcWoman", colors: { Top: "#FCCC0A" }, lines: [
         "Next Q in 2 minutes. That was 11 minutes ago. The sign is an optimist.",
-        "The B? On a Sunday? Sweetheart, the B is a weekday rumour.",
+        "The B? On a Sunday? Sweetheart, the B is a weekday rumor.",
         "Delays because of a train ahead of us. Which is delayed by a train ahead of IT. Trains all the way down.",
     ] },
     student: { name: "Brooklyn Kollege student", key: "npcKid", colors: { Top: "#B71C1C" }, lines: [
@@ -200,7 +200,7 @@ export const PEOPLE = {
     mechanic: { name: "Coney Island Ave mechanic", key: "town_brooklyn", colors: { Top: "#455A64", Hat: "#1565C0" }, lines: [
         "If your car makes a noise, I already fixed it. Twice. Pay me for the second time.",
         "Pink? Bold. Brooklyn respects bold. Brooklyn also keys bold.",
-        "Lakewood cars come in here with grass in the tyres. GRASS.",
+        "Lakewood cars come in here with grass in the tires. GRASS.",
     ] },
 };
 export const LULU_REPLY = ["…Okay!", "Love that for you.", "I'm just passing through!", "Noted. Leaving now.", "That's so Brooklyn.", "Did you ever find parking?"];
@@ -215,7 +215,7 @@ export const DRIVER_YELLS = ["Watch it, PINKY!", "Out-of-towner!", "It's a ONE-W
 export const KVETCH_TITLE = "The Midwood Kvetch";
 export const KVETCH = [
     { h: "Man finds parking spot on Avenue J", b: "Spot turns out to be a bus stop. Man keeps it anyway." },
-    { h: "Alternate side suspended for a holiday", b: "Neighbourhood double-parks in celebration." },
+    { h: "Alternate side suspended for a holiday", b: "Neighborhood double-parks in celebration." },
     { h: "B train sighted on a Saturday", b: "Experts say it was a Q in an orange shirt." },
     { h: "Kings Hwy traffic hits 1 mph", b: "Pedestrians lap cars. Twice." },
     { h: "Ocean Pkwy bench turns 100", b: "Same Bubby sitting on it. 'I was here first.'" },

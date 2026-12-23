@@ -24,7 +24,7 @@ export const CAST = {
     ostrow: { name: "Captain Ostrow", icon: "🎖️", color: "#0D47A1", group: "law", town: "", at: "the captain's office", nature: ["strict", "proud"], rel: { pomerantz: "friend", mayor: "feud" } },
     trafficCop: { name: "The officer", icon: "👮", color: "#1A3A6B", group: "law", town: "", at: "the side of the road", nature: ["strict", "greedy"], rel: {} },
     // 🏛️ City Hall
-    mayor: { name: "The mayor", icon: "🎩", color: "#4E342E", group: "hall", town: "", at: "Midwood Borough Hall", nature: ["greedy", "proud"], rel: { teitelbaum: "friend", ostrow: "feud", lefkowitz: "friend" } },
+    mayor: { name: "The mayor", icon: "🎩", color: "#4E342E", group: "hall", town: "", at: "Midwood City Hall", nature: ["greedy", "proud"], rel: { teitelbaum: "friend", ostrow: "feud", lefkowitz: "friend" } },
     teitelbaum: { name: "Mr. Stempler", icon: "📝", color: "#6D4C41", group: "hall", town: "", at: "the Permits window", nature: ["strict", "nosy"], rel: { mayor: "friend", gold: "friend" }, hrs: { day: "the Permits window", eve: "home", night: "home" } },
     lefkowitz: { name: "Mendel Brick", icon: "🧑‍💼", color: "#1565C0", group: "hall", town: "", at: "Brick by Brick Realty", nature: ["greedy", "nosy"], rel: { mayor: "friend", grossman: "debt" } },
     // 🗞️ the street's own voice

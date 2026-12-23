@@ -182,7 +182,7 @@ export const GIFTS = {
             il_bomba: "BOMBA! From the real place! Lulu. LULU. I owe you one. A big one. You ever need a guy who saw NOTHING — I'm that guy.",
             "*": "For me? From Israel? …I'm in a SLING and you thought of me. I owe you one. Anything. I'll swear you were at my pool." },
         court: [
-            { who: "BAILIFF", p: "bailiff", text: "An alibi witness for the defence, your honor. He's… dripping." },
+            { who: "BAILIFF", p: "bailiff", text: "An alibi witness for the defense, your honor. He's… dripping." },
             { who: "HESHY", p: "heshy", text: "She was at my pool. ALL day. I have a floatie that proves it. Ask the floatie." },
             { who: "JUDGE", p: "judge", text: d => (d ? `…The court will not be asking the floatie. One count — ${d} — is reduced to a WARNING. The rest stands.` : "…The court will not be asking the floatie. But it is noted FAVORABLY.") }] },
     bubbe: {
@@ -251,7 +251,7 @@ export const L = {
     localYesh: ["\"Who's your mother? You look like a Bais Yaakov girl!\"", "\"Such a nice girl. Navy AND black. Very aidel.\"",
         "\"Simcha's? I can tell. Mrs. Rosenbaum measured that hem with her EYES.\""],
     localJapy: ["\"Okay, Avenue J! I see you!\"", "\"Is that the It Bag? It's the It Bag. Stop.\"", "\"Very Avenue J'adore. Very SO you.\""],
-    offYesh: ["\"…Brooklyn?\" *a long look at the shoes*", "\"Nice. Very… colourful.\""],
+    offYesh: ["\"…Brooklyn?\" *a long look at the shoes*", "\"Nice. Very… colorful.\""],
     offJapy: ["\"Lakewood? I can tell from the cardigan.\"", "\"Cute! Very… sensible.\""],
     dressed: ["\"Going to a simcha? You look beautiful, mamaleh.\"", "\"Look at YOU. Who's the lucky shadchan?\""],
     money: ["\"Is that Maison de Gelt? On Avenue J? In THIS economy?\"", "*a man drops his coffee* \"…Sorry. The coat.\""],
@@ -271,7 +271,7 @@ export const L = {
     keepFull: n => `Your kitchen holds ${n} bags already. Cook some first!`,
     noHome: "You need your OWN kitchen for these. (The realtor's on Main St / Avenue J.)",
     homeBuy: "Yours: 🍳 your own kitchen (groceries → 🍲 home cooked, the best food there is) ·",
-    salLine: "…The coat. The bag. You're not here to kick tyres. For you I don't start at the sticker — five under, before you open your mouth.",
+    salLine: "…The coat. The bag. You're not here to kick tires. For you I don't start at the sticker — five under, before you open your mouth.",
     salSay: "Like I said: dressed like that, I start under the sticker.",
     salWait: "his haggle opens 5 % under the sticker",
     salKnows: "saw you walk in dressed like money — opens under the sticker",
@@ -293,10 +293,10 @@ export const L = {
     food: ["Herring. Potato kugel. A tiny hot dog in a tiny blanket. You're Fed.", "Three plates. Nobody's counting. Tante Fraidy is counting."],
     foodFull: "One more tiny hot dog and you'll need a tiny blanket. You're full.",
     dance: ["Into the circle! Cousin Mendy grabs your hand, Yitzi steps on your foot. Joy.", "Round and round. Someone's uncle does the kazatsky. Someone's uncle should NOT do the kazatsky."],
-    solTip: (K, day, today) => `Who needs what? Your ${K.host.replace(/^Cousin/, "cousin")} — ${K.id === "vort" ? "the vort" : "the bar mitzvah"}, ${today ? "TODAY" : day} afternoon, three to six, the Avenue M Ballroom. Gold's on the door: dress like you mean it. Bring something from the bakery. I put the hall on your map.`,
+    solTip: (K, day, today) => `Who needs what? Your ${K.host.replace(/^Cousin/, "cousin")} — ${K.id === "vort" ? "the vort" : "the bar mitzvah"}, ${today ? "TODAY" : day} afternoon, three to six, the Avenue M Ballroom. Gold's on the door: dress like you mean it. Bring something from the bakery. I put the hall on your Map.`,
     // the needs layer
     needsRow: n => `📝 Your errands · ${n} to go`,
-    needsSub: "📍 pinned on the map",
+    needsSub: "📍 pinned on your Map",
     pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
 };
 
@@ -332,8 +332,8 @@ export const TOURJOB = {
     tee: "Wait, wait — take a shirt! We had twelve made. There are four of us. Murray ordered.",
     label: "🚩 THE LOST TOUR — LEAD THEM", tellLabel: n => `🚩 TELL THEM ABOUT ${String(n).toUpperCase()}`,
     chip: (i, n, name) => `Tour · stop ${i} of ${n} · ${name}`,
-    tip: (p, x) => `🚩 The tour tipped you +${p} 💰${x}`,
-    courierTip: (p, x) => `📦 "For your trouble." +${p} 💰${x}`,
+    tip: (p, x) => `🚩 The tour tipped you +${p} ${x} 💰`,
+    courierTip: (p, x) => `📦 "For your trouble." +${p} ${x} 💰`,
 };
 
 // ── 🎓 STAGE 3e: THE SEM YEAR ─────────────────────────────────────────────

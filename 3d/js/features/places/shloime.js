@@ -51,7 +51,7 @@ export const HEARINGS = [
         { do: "babyToBailiff" },
         ["bailiff", "*the baby has crawled over and fallen asleep on the bailiff's shoes* …Your honor. I can't move."],
         ["judge", "Then nobody moves. The court will WHISPER until she wakes up. 🤫"],
-        ["shloime", "*whispering* She does this. She picks a person. It's an honour, officer."],
+        ["shloime", "*whispering* She does this. She picks a person. It's an honor, officer."],
         ["malky", "*whispering* She picked the mailman once. We had to wait an hour."],
         ["lulu", "*whispering* This is the best show in Lakewood. And it's FREE."],
     ] },
@@ -113,7 +113,7 @@ export const BENCH_SHLOIME = [
     "*to the baby* Okay. If the judge asks — I'm 'organized'. Can you say 'organized'?",
     "Card one: 'Your honor.' Card two: 'Good morning.' Card three is a picture of her. They're ALL pictures of her.",
     "*bottle in one hand, index cards in the other* I've got this. I've totally got this. I don't got this.",
-    "She bit my lawyer. In her defence, he was asking for it.",
+    "She bit my lawyer. In her defense, he was asking for it.",
     "Malky's not a bad person. She's just… a lot. So am I. So is SHE. *points at the baby*",
 ];
 export const BENCH_DONE_TODAY = [
@@ -128,7 +128,7 @@ export const SHLOIME_AFTER = [
     "She said 'BAILIFF' again this morning. We're working on 'Abba'.",
     "Malky took her yesterday. I slept fourteen hours. I MISSED her.",
     "Mr. Fishbein passed his online exam! On the fourth try. He's a REAL lawyer now. God help us.",
-    "We walk past the courthouse every day. She waves at it. It's her favourite building.",
+    "We walk past the courthouse every day. She waves at it. It's her favorite building.",
 ];
 export const BABY_AFTER = ["LU-LU! 👋", "BAI-LIFF! 👮", "BA-BYE! 👋", "*waves from the stroller* 👋"];
 
@@ -153,7 +153,7 @@ export const ABBA_COURT = {
     opening: [
         "Your honor, I'm her FATHER. I changed her diapers. THIS is your hardened criminal? My Lulu-bear?",
         "Before we start — has the court EATEN? Ima sent kugel. There's enough for the jury.",
-        "Your honor, Exhibit A: her second-grade report card. 'A pleasure to have in class.' The defence rests. …No wait, I'll keep going.",
+        "Your honor, Exhibit A: her second-grade report card. 'A pleasure to have in class.' The defense rests. …No wait, I'll keep going.",
     ],
     afterProsecutor: [
         "Objection! To the prosecutor's TONE. As a FATHER.",

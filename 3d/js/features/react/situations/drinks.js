@@ -29,7 +29,7 @@ export const ROWS = [
     // ── …a played day later, Sol remembers ──
     { id: "solNext", chain: "drinks", thread: "sol", who: "sol", where: "room:bar", person: ["bartender"], adult: true, weight: 4,
       when: F => F.since("solCut") >= 1,
-      hook: F => (was(F, "water") ? "There she is. The one who LISTENS." : was(F, "barred") ? "Oh. You. Hi." : "Ah! My favourite customer. My favourite DEBTOR."),
+      hook: F => (was(F, "water") ? "There she is. The one who LISTENS." : was(F, "barred") ? "Oh. You. Hi." : "Ah! My favorite customer. My favorite DEBTOR."),
       ask: F => (was(F, "water") ? "Last night you listened. That's rare in here. Your stool's yours — first round's on me, whenever."
           : was(F, "barred") ? "Today it's seltzer for you. Tomorrow, we'll see. Unless you want to say something?"
           : "About last night's tab. It's on the wall. With a magnet."),

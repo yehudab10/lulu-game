@@ -91,5 +91,5 @@ export async function hostTalk(rt) {
 }
 /** The cage's 💳 line: her tier + what she's played. */
 export const rewardsLine = () => LINES.host2.card(tierName(), Math.round(S.bet).toLocaleString("en-US"));
-export const hostLabel = () => (HV.wave ? "🤵 Lenny wants a word" : `🤵 ${CAST.host.name}`);
+export const hostLabel = () => (HV.wave ? "🤵 Lenny wants a word" : `🤵 Talk to ${CAST.host.name}`);
 export const hostDebug = { HV, tierOf, tierName };

@@ -78,7 +78,7 @@ async function buyAt(c) {
     const who = VENDOR[c.kind], items = CARTS.filter(m => m.stand === c.kind), b = bell();
     if (isShut()) return say(who, "Packed up for Shabbos. Come back after — the knishes will still be round.", { emoji: "🛒" });
     const hi = lineFor({ mayor: ["Madam Mayor! On the house? No. Nothing's on the house. But I'll smile."], ceo: ["A CEO at my cart! You want the executive knish? Same knish. Costs more."], crook: ["Cash only. And I count it twice. In front of you."], any: [b.phase === "lunch" ? "Lunch rush! Quick, quick — what'll it be?" : "What'll it be, sweetheart?", "Hot and fresh, like the gossip.", "Best on Gelt Street. Also the only one on this corner."] });
-    const i = await choose(who, hi, [...items.map(m => `${m.label} · 💰${m.price}`), "Not now"], { emoji: "🛒" });
+    const i = await choose(who, hi, [...items.map(m => `${m.label} · ${m.price} 💰`), "Not now"], { emoji: "🛒" });
     const m = items[i];
     if (!m) return null;
     const r = buyExtra("food", "wallst:" + m.id, m.price);

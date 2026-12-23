@@ -159,7 +159,7 @@ async function business(rt, r, o) {
         if (ENDINGS[r.id] && await ENDINGS[r.id](rt, r, rec, o)) return true;
         if (sideDue(r.id, rec)) return chooseSide(rt, r, o, who);
         const side = sideOf(r.id, rec);
-        const rk = rankName(r.id, rec) + (side === "def" ? ", for the defence" : ""), nx = RANKS[rec.rank];
+        const rk = rankName(r.id, rec) + (side === "def" ? ", for the defense" : ""), nx = RANKS[rec.rank];
         const wait = R.reviewWait(rec, now());
         const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
         const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];

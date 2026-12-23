@@ -95,7 +95,7 @@ function addCases() {
                     { do: "gavel" },
                     ["judge", CL.judgeAsk],
                     { do: "luluToStand" },
-                    { choose: { who: "lulu", text: "Your defence:", options: CL.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
+                    { choose: { who: "lulu", text: "Your defense:", options: CL.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
                     { do: "verdict" },
                     { do: "gavel" },
                     ["bailiff", CL.fine],

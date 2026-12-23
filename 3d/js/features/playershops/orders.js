@@ -163,7 +163,7 @@ export function offers() {
         if (stallDay() && !(L.n.stall | 0)) {
             const mine = shops().find(s => s.town === tw);
             const bg2 = mine && bestGood([mine.kind]);
-            if (mine && bg2) out.push({ id: "stall:" + mine.id, type: "stall", emoji: "🧺", title: seasonIds().length && !(now().getDay() === 5) ? "The holiday market stall" : "The Friday stall", line: `${ORDERS.stall.pick} neighbours pre-ordered ${ORDERS.stall.n} ${GOODS[bg2.g].name} between them. They'll collect at your stall outside the shop.`, g: bg2.g, n: ORDERS.stall.n, town: tw, shop: mine.id, mins: 40 });
+            if (mine && bg2) out.push({ id: "stall:" + mine.id, type: "stall", emoji: "🧺", title: seasonIds().length && !(now().getDay() === 5) ? "The holiday market stall" : "The Friday stall", line: `${ORDERS.stall.pick} neighbors pre-ordered ${ORDERS.stall.n} ${GOODS[bg2.g].name} between them. They'll collect at your stall outside the shop.`, g: bg2.g, n: ORDERS.stall.n, town: tw, shop: mine.id, mins: 40 });
         }
     }
     return out;
@@ -355,7 +355,7 @@ const orderSpot = {
             const why = load();
             if (why === "car full") say("The car's full. Carry some boxes in first.");
             else if (why === "short") say(`Not enough ${GOODS[c.g].name} left in the shop. Somebody bought some. Real customers!`);
-            else if (!why) { act("place"); say(c.type === "stall" ? "Stall's up. Now we wait for the neighbours." : "Loaded! Don't brake hard."); }
+            else if (!why) { act("place"); say(c.type === "stall" ? "Stall's up. Now we wait for the neighbors." : "Loaded! Don't brake hard."); }
             return;
         }
         if (!carNear(t.x, t.z)) { say("Park the car closer first. Those trays are heavy."); return; }
@@ -371,7 +371,7 @@ function chipTick() {
     if (!c || !live()) { chip(O.chip, "ps:order", "📋", null); hideBeacon("ps:order"); return; }
     const t = target(), left = c.due - Date.now();
     const V = c.type === "catering" ? ORDERS.catering[c.venue] : null;
-    const where = !c.loaded ? "load it at your shop" : c.type === "stall" ? `${O.stall ? O.stall.left : 0} neighbours to go` : `→ ${V ? V.short : "their door"}`;
+    const where = !c.loaded ? "load it at your shop" : c.type === "stall" ? `${O.stall ? O.stall.left : 0} neighbors to go` : `→ ${V ? V.short : "their door"}`;
     const town = !t ? ` · drive to ${(c.loaded ? c.town : (shopFront(c) || {}).town || c.town) === "midwood" ? "Midwood" : "Lakewood"}` : "";
     chip(O.chip, "ps:order", c.emoji, `<b>${esc(c.title)}</b> · ${esc(where)}${town} · ${left > 0 ? "⏱️ " + mins(left) : "<b>late</b>"}`);
     if (t && t.what !== "stall") beacon("ps:order", t.x, t.z, "#8D6E63"); else hideBeacon("ps:order");

@@ -425,7 +425,7 @@ function showLoadCode(prefill = "") {
         [{ label: "📋 Paste from clipboard", id: "mbPaste", action: async () => {
             try { const t = await navigator.clipboard.readText(); if (t) { ta.value = t.trim(); } } catch (e) { metaToast("Long-press the box and paste the code there 🙂"); }
         } }, { label: `📥 Load this save ${glyph("confirm")}`, id: "mbDoLoad", cls: "pink", action: () => tryLoad(ta.value) },
-        { label: `⬅ Cancel ${glyph("back")}`, cls: "alt", action: back }],
+        { label: `‹ Cancel ${glyph("back")}`, cls: "alt", action: back }],
         { onBack: back, cls: "meta-book meta-code nopop", wide: true, focus: prefill ? "mbDoLoad" : 0 });
     const ta = wireCodeBox(card, "mbCodeIn");
 }

@@ -17,7 +17,7 @@ import { shoot } from "./shoot.js";
 import { S } from "./state.js";
 const WHO = "Getzel, who makes the pictures", pick = L => L[Math.floor(Math.random() * L.length)];
 const L = {
-    label: "📣 The man with the megaphone", first: "You haven't SEEN one yet? How can you be in it if you don't know how it ends? It ends fine. Go. Sit.",
+    label: "📣 Talk to the man with the megaphone", first: "You haven't SEEN one yet? How can you be in it if you don't know how it ends? It ends fine. Go. Sit.",
     open: { 1: f => `YOU. You've got a face! I need somebody to walk through "${f}". Just walk. People can't walk, you know. They think they can.`, 2: f => `That WALK! I got a letter about that walk. "${f}" needs somebody to SAY something. Four, five words. I wrote them myself, on a napkin.`, 3: f => `They're asking who you are. That's the worst thing that can happen to a poster: it hasn't got you on it. "${f}". Come down, bring your face.` },
     fame: f => `Wait. You're the RADIATOR! From the Schmaltz! Forget walking. In "${f}" you get a LINE.`, again: f => `You're on every wall I've got. You want a new poster for "${f}"? The old one has a mustache on it. Somebody drew it. It was me.`,
     pay: "Pay? Half a sandwich. It's MY sandwich. You want the half with the pickle?", opts: ["Come down and do it", "What does it pay?", "Not now"],

@@ -143,7 +143,7 @@ export const law = {
     /** alias (cameos uses this name) */
     addWanted(charges) { addWanted(Array.isArray(charges) ? charges : [charges]); L.lowKey = false; },
     /** Shake the heat (a disguise on foot, a long lay-low): ends the fugitive stretch + any chase. */
-    clearHeat(msg = "🥸 New look — nobody recognises you!", { lowKey = true } = {}) {
+    clearHeat(msg = "🥸 New look — nobody recognizes you!", { lowKey = true } = {}) {
         if (L.chase) endChase("disguise");
         if (L.fug) { clearLockup(); endFugitive(msg); }
         if (L.bolo) endBolo("cleared");

@@ -8,7 +8,7 @@ module.exports = {
   name: "talk",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore,realestate,route,bank,pets",
+  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore,realestate,route,bank,pets,farm",
   save2d: { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -114,6 +114,22 @@ module.exports = {
     await g(`(__f.bank.book.loans = {}, true)`);
     await says("a pet, by its name", `ctx.pets.adopt(ctx.pets.species()[0].id, { free: true })`, "street", /How's \S+\?/);
     await g(`(ctx.pets.debug.reset(), true)`);
+
+    // ── 🫶 a favor: the pizza man wants to hear about the farm's eggs; she goes, tells him, he feeds her ──
+    const pizza = async () => { await g(`(ctx.interiors.shopsPizza.enter({ exit: () => { L3.setState("footRun"); } }), true)`); await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready`, "in the pizza shop", 60000); await t.frames(10);
+      const x = await g(`(() => { const r = __interiors.room; return ctx.talk.debug.favor("shopsPizza", r.byId.server.name, { ask: true, force: true }); })()`); await g(`(__interiors.force.escape = false, ctx.dialogOpen = false, __interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); return x; };
+    const cf = await coins();
+    await g(`(ctx.connect.debug.reset(), ctx.perks && ctx.perks.clear("fed"), true)`);
+    const asked = await pizza();
+    t.check(`he asks: "${asked.slice(0, 50)}…"`, /eggs/.test(asked) && await g(`ctx.pins.shown(ctx.pins.get("hw:farm"))`));
+    t.check("…and only once", (await pizza()) === "");
+    t.check("📱 Map › it's on top, with where to go", await g(`(() => { const h = ctx.talk.heard()[0]; return h.pin === "hw:farm" && /pizza man/.test(h.name); })()`));
+    t.check("Ima's list knows: a promise is a promise", await g(`(() => { const it = ctx.day.ITEMS.silly.find(x => x.id === "favor"); return it.can() && it.pin === "hw:farm" && /Eggs/.test(it.short); })()`));
+    await t.L(`(__emit("farm:eggs", { n: 3, basket: 3 }), true)`);
+    t.check("eggs picked: now the Map leads back to him", await g(`(() => { const h = ctx.talk.heard()[0]; return /^Tell/.test(h.name) && /:pizza$/.test(h.pin); })()`));
+    const back = await pizza();
+    t.check(`he hears it: "${back.slice(0, 50)}…", and she eats first`, /YOURSELF/.test(back) && await g(`ctx.perks.has("fed")`) && (await coins()) === cf);
+    t.check("…it's over, and the block knows", (await pizza()) === "" && await g(`!!ctx.talk.has("favor") && !ctx.talk.carrying().length`));
 
     // ── never in Dina's mode ──
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = [ctx.talk.on, ctx.talk.tell("house"), ctx.talk.line("ima", { lead: true })]; ctx.G.mode = m; return !r[0] && !r[1] && !r[2]; })()`));

@@ -175,9 +175,9 @@ export function tick() {
 // ("Kugel Kid #37"). ⚙️ other players' names off / offline → a generated label stays, a username becomes "a neighbour".
 const GENERATED = /\s#\d+$/;
 function shownName(id, l) {
-    if (!l) return "a neighbour";
+    if (!l) return "a neighbor";
     const show = !(ctx.mp && ctx.mp.online === false) && !(ctx.accounts && ctx.accounts.hideNames);
-    if (!show) return GENERATED.test(l) ? l : "a neighbour";
+    if (!show) return GENERATED.test(l) ? l : "a neighbor";
     return ownerName(id, l);
 }
 // ── the source: other people's homes ──────────────────────────────────────

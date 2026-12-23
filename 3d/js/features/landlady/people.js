@@ -157,5 +157,7 @@ export const HANDYMAN = { name: "Moish Fix-It", cost: { drip: 45, fuse: 45, goat
 export const ASK = { self: "Do it myself", pay: n => `Call Moish Fix-It · ${n}`, leave: { drip: "Put a bucket under it", fuse: "Light a candle", goat: "The goat can stay", crib: "Use a drawer", paint: "Leave it white" } };
 /** She never came: they managed. */
 export const LAPSE = { job: ["I fixed it myself. With gum. Don't look at it.", "My brother-in-law came. It's worse. But it's quiet."], talk: ["Never mind about before. We worked it out. We yelled."] };
+/** Over their head as she walks up: they saw her. (What it's about is the first thing they say when she stops.) */
+export const HAIL = ["Lulu! Here! Over here!", "There you are! I've been waving at everybody.", "Lulu! One minute! It's one minute!", "You came! I told them she'd come.", "Psst! Lulu!", "Is that her? That's her. LULU!"];
 export const LEFT = "I found another place. It's not you. It's a little bit you. The key is under the mat.";
 export const SETTLED = "I told the realtor: stop calling me with other houses. I'm home.";

@@ -354,8 +354,8 @@ export const WARN_LINES = {
 export const BOLO_MSG = "📞 SOMEONE CALLED IT IN";
 export const LOOK_MSG = {
     car: "🔄 New wheels — they're looking for the other car!",
-    paint: "🎨 Fresh paint — nobody recognises you!",
-    disguise: "🥸 New look — nobody recognises you!",
+    paint: "🎨 Fresh paint — nobody recognizes you!",
+    disguise: "🥸 New look — nobody recognizes you!",
     outfit: "👗 New outfit — they're looking for a girl in the OTHER clothes!",     // (ci/purpose: a change of clothes, unseen)
     clear: "😎 The heat's off — keep it low-key.",
 };

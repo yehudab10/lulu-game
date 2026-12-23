@@ -42,7 +42,7 @@ module.exports = {
     for (let i = 0; i < 120 && await last() !== "caught"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); }
     t.check("🤫 in the line with the Bubbes: Rex + Officer Segal — STOWAWAY ATTEMPT on her file", await g(`ctx.law.warrants.some(c => /STOWAWAY/.test(c))`));
     t.check("…walked back to the hall's front", await g(`(() => { const r = ${R}, d = r.spot("door") || { x: -26, z: 0 }; return Math.hypot(r.lulu.obj.position.x - d.x, r.lulu.obj.position.z - d.z) < 4; })()`));
-    await g(`(ctx.abroad.debug.S.ticket = { leg: "out", test: 1 }, true)`);
+    await g(`(ctx.abroad.debug.S.ticket = { leg: "out", test: 1, out: { k: null, step: "open" } }, true)`);
     t.check("with a ticket of her own the line isn't hers to sneak", await g(`(h => !!h.enabled && !h.enabled(${R}))(${R}.hots.find(h => h.id === "stowLine"))`));
     await g(`(ctx.abroad.debug.S.ticket = null, true)`);
     await date("2026-11-28T11:00");

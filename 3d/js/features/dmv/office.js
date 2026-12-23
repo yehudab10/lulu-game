@@ -83,7 +83,7 @@ function build(rt) {
     B.col("counter", CT - 3.1, CT + 3.1, cz - 0.3, cz + 0.3);
     for (let k = 0; k < 3; k++) B.box(0.08, 1.6, 0.55, "#455A64", CT - 2.6 + k * 2.55, 1.85, cz);
     for (const x of [w1, w2]) { const gl = B.box(2.3, 1.1, 0.03, "#B3E5FC", x, 1.65, cz + 0.05); gl.material = rt.own(new THREE.MeshStandardMaterial({ color: "#B3E5FC", transparent: true, opacity: 0.32, roughness: 0.1 })); }
-    B.sign(["WINDOW 1", "licences · tests · photos"], w1, 2.45, cz + 0.08, 1.9, 0.4, { bg: blue, fg: ["#FFFFFF", "#FFE082"], font: 64 });
+    B.sign(["WINDOW 1", "licenses · tests · photos"], w1, 2.45, cz + 0.08, 1.9, 0.4, { bg: blue, fg: ["#FFFFFF", "#FFE082"], font: 64 });
     B.sign(["WINDOW 2"], w2, 2.45, cz + 0.08, 1.9, 0.4, { bg: blue, fg: "#FFFFFF", font: 64 });
     B.sign(["CLOSED"], w2, 1.45, cz + 0.08, 0.9, 0.42, { bg: "#FFF59D", fg: "#C62828", font: 64, border: "#C62828" });
     B.put("Plant", w2 + 0.4, bz + 0.45, 0, 0.4, 0.4);

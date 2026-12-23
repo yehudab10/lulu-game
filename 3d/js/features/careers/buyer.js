@@ -20,7 +20,7 @@ export const BUY = { room: "marketStore", hot: "manager", who: "Mr. Pinter", mul
 const LN = {
     ask: "A farmer! Show me. Our produce guy retired to Boca. What've you got?",
     sell: "🥒 Sell him your crates",
-    only: "Sunflowers? Motek, this is a supermarket, not a garden centre. The rest I'll take.",
+    only: "Sunflowers? Motek, this is a supermarket, not a garden center. The rest I'll take.",
     sold: (u, n) => `${u} crate${u === 1 ? "" : "s"}, ${n} 💰. Beautiful! The pickle aisle thanks you.`,
     some: (u, n) => `${u} crate${u === 1 ? "" : "s"} for ${n} 💰. Payroll's closed for the day. The rest next time.`,
     capped: "Payroll's closed for the day, motek. Come back tomorrow.",

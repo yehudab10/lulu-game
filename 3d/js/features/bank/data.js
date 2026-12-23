@@ -48,7 +48,7 @@ export const BANKS = {
 
 /** Everything she hears / reads. */
 export const LINES = {
-    hand: "🏦 The teller — your account",
+    hand: "🏦 Talk to the teller — your account",
     atmHand: "🏧 USE THE ATM",
     // the teller (no account yet)
     pitch: {
@@ -300,10 +300,10 @@ export const LOAN_COURT = {
     title: "THE BANK v. LULU — THE LATE PAYMENTS",
     counsel: { name: "THE BANK'S LAWYER", emoji: "👔", color: "#00695C" },
     open: "All rise. The bank's matter. It's a payment plan. Nobody's going anywhere. Sit.",
-    bank: ["Your Honour, the defendant owes us. We're not angry. We're disappointed. We're also a little angry.", "Your Honour, the bank would like its money. That's the whole case. We printed it in a nice font."],
+    bank: ["Your Honor, the defendant owes us. We're not angry. We're disappointed. We're also a little angry.", "Your Honor, the bank would like its money. That's the whole case. We printed it in a nice font."],
     judgeAsk: "Young lady. Can you pay a little at a time?",
     defence: [
-        { label: "\"Yes, Your Honour.\"", judge: "Good. Then that's what we'll do." },
+        { label: "\"Yes, Your Honor.\"", judge: "Good. Then that's what we'll do." },
         { label: "\"Define 'a little'.\"", judge: "A tenth. Of whatever you earn. Until you're caught up. That's 'a little'." },
         { label: "\"Can I pay in rugelach?\"", judge: "The court has rugelach. The court needs coins." },
     ],

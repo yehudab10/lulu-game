@@ -49,7 +49,7 @@ function finish(j) {
     const extra = payJob(pay, "earn:delivery");
     emit("stat", { id: "earnDeliveries", n: 1 });
     emit("earn:job", { kind: "delivery", phase: "done", pay });
-    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} 💰${extra}${m < 1 ? " · one of Feldman's small boxes" : ""}`, "gold", { key: "earn:dv", prio: 3 });
+    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} ${extra} ${m < 1 ? " · one of Feldman's small boxes" : ""} 💰`, "gold", { key: "earn:dv", prio: 3 });
 }
 hook("hud", dt => {
     const j = live() ? cur() : null;

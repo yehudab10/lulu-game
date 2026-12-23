@@ -186,7 +186,7 @@ export function puncture(dur = 22) {
     sfx.pop();
     rumble(0.9, 0.8, 420, true);
     G.shake = Math.max(G.shake || 0, 0.6);
-    H.banner(`<b>🛞 SPIKE STRIP!</b><small>tyres shredded — Paint &amp; Pray fixes them</small>`, 2200, { key: "streets:flat", prio: 2 });
+    H.banner(`<b>🛞 SPIKE STRIP!</b><small>tires shredded — Paint &amp; Pray fixes them</small>`, 2200, { key: "streets:flat", prio: 2 });
     luluSays(pick(T.SPIKED), true);
     emit("streets:spiked", {});
     stat("spiked", 1);
@@ -213,7 +213,7 @@ function updateFlat(dt) {
         const wx = car.pos.x + lx * f.side * 0.82 + fx * 1.25, wz = car.pos.z + lz * f.side * 0.82 + fz * 1.25;
         car.fx.emit(wx, 0.12, wz, -car.vx * 0.15 + (Math.random() - 0.5) * 2, 1.2 + Math.random(), -car.vz * 0.15 + (Math.random() - 0.5) * 2, 0.18, 0.35, [1, 0.75 + Math.random() * 0.2, 0.3]);
     }
-    if (f.t >= f.dur) repairTyres("🛞 Spare's on! Tyres are back.");
+    if (f.t >= f.dur) repairTyres("🛞 Spare's on! Tires are back.");
 }
 hook("controls", (ctl, dt) => {
     const f = HEAT.flat;

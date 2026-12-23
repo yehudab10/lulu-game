@@ -149,7 +149,7 @@ function buildStore(rt) {
     kumquatTree(S, 6.2, 4.0, 0.8); S.col("tree", 5.2, 7.2, 3.0, 5.0);
     // the logo wall + the name over the bar
     sign(rt, 4.6, 2.2, 0, 3.4, D / 2 - 0.07, Math.PI, (g, w, h) => { g.fillStyle = "#F7F8FA"; g.fillRect(0, 0, w, h); drawKumquat(g, w / 2, h * 0.4, h * 0.62); drawLines(g, "KUMQUAT PARK", w / 2, h * 0.86, h * 0.12, "#37474F", { weight: 600 }); });
-    sign(rt, 3.2, 1.1, -W / 2 + 0.08, 2.6, 0, Math.PI / 2, (g, w, h) => { g.fillStyle = "#fbf8f2"; g.fillRect(0, 0, w, h); drawLines(g, "VISITOR CENTRE", w / 2, h * 0.36, h * 0.22, INK); drawLines(g, "keynotes daily · the lawn is for looking", w / 2, h * 0.72, h * 0.11, "#e8590c"); });
+    sign(rt, 3.2, 1.1, -W / 2 + 0.08, 2.6, 0, Math.PI / 2, (g, w, h) => { g.fillStyle = "#fbf8f2"; g.fillRect(0, 0, w, h); drawLines(g, "VISITOR CENTER", w / 2, h * 0.36, h * 0.22, INK); drawLines(g, "keynotes daily · the lawn is for looking", w / 2, h * 0.72, h * 0.11, "#e8590c"); });
     // the APPS WALL (roadmap 63): the apps on Kumquat phones, read-only from features/apps — and HER OWN, featured, when
     // she has made one in the Workshop (only she sees hers: the Grove that shares apps is apps' stage 3)
     const apps = (() => { try { return ctx.apps && ctx.apps.list ? ctx.apps.list().slice(0, 5) : []; } catch (e) { return []; } })();
@@ -207,7 +207,7 @@ async function askMaven(rt) {
     return null;
 }
 defineInterior({
-    id: ROOMS.store, name: "Kumquat Visitor Centre", short: "the visitor centre", emoji: "🍊", title: "🍊 KUMQUAT · VISITOR CENTRE", tagline: "phones · cases · the park in miniature",
+    id: ROOMS.store, name: "Kumquat Visitor Center", short: "the visitor center", emoji: "🍊", title: "🍊 KUMQUAT · VISITOR CENTER", tagline: "phones · cases · the park in miniature",
     model: "campus_storekit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#eef2f5", ceil: STORE.H - 0.4,
     bounds: { x0: -STORE.W / 2 + 0.35, x1: STORE.W / 2 - 0.35, z0: -STORE.D / 2 + 0.4, z1: STORE.D / 2 - 0.35 },
     cam: { dist: 6.6, height: 3.9, yaw: Math.PI, lookY: 0.35 },
@@ -259,7 +259,7 @@ function buildAtrium(rt) {
     S.group("lift");
     S.box("#b0bec5", 6.2, 8.6, 0, 3.0, 5.6, 5.9); S.box("#90a4ae", 7.38, 7.42, 0, 2.6, 5.55, 5.6);
     S.box("#263238", 5.7, 5.95, 1.1, 1.5, 5.55, 5.65); S.col("lift", 6.1, 8.7, 5.5, 8);
-    sign(rt, 2.2, 0.4, 7.4, 3.3, 5.54, Math.PI, (g, w, h) => { g.fillStyle = "#263238"; g.fillRect(0, 0, w, h); drawLines(g, "LIFT · FLOORS 1–4 · STAFF", w / 2, h / 2, h * 0.42, "#ffd180"); });
+    sign(rt, 2.2, 0.4, 7.4, 3.3, 5.54, Math.PI, (g, w, h) => { g.fillStyle = "#263238"; g.fillRect(0, 0, w, h); drawLines(g, "ELEVATOR · FLOORS 1–4 · STAFF", w / 2, h / 2, h * 0.42, "#ffd180"); });
     // a banner overhead: next year's phone (a teaser — the real thing is under a cloth in the lab)
     sign(rt, 5, 1.4, 0, 6.3, 3.0, Math.PI, (g, w, h) => { g.fillStyle = "#2b2f33"; g.fillRect(0, 0, w, h); drawKumquat(g, h * 0.6, h / 2, h * 0.8); drawLines(g, "KUMQUAT 8", w * 0.58, h * 0.4, h * 0.3, "#ffb27a"); drawLines(g, "coming. not yet. soon. maybe.", w * 0.58, h * 0.72, h * 0.13, "#ffffff"); }, false);
     rt.pointLight("atrium", "#ffffff", 9, 22).position.set(0, H - 2, 0);
@@ -271,20 +271,20 @@ function buildAtrium(rt) {
     rt.every(9, 14, r2 => { const s = r2.byId.staff1; if (s && !r2.busy) r2.bubble(pick(["…no, the ORANGE orange. Not the other orange.", "Can we make it thinner? Can we make the MEETING thinner?", "I'm in the atrium. Yes, by the tree. Everyone's by the tree."]), s.p.obj, 2.6); });
     rt.every(12, 18, r2 => { const s = r2.byId.staff2; if (s && !r2.busy) r2.bubble(pick(["What if the phone… was a tree.", "Needs more kumquat.", "*sketches the tree for the 40th time*"]), s.p.obj, 2.4); });
     rt.hot({ id: "tova", x: -5.9, z: -2.0, r: 1.5, who: "tova", label: "👋 Talk to Tova", action: r2 => askTova(r2) });
-    rt.hot({ id: "lift", x: 7.4, z: 4.6, r: 1.4, label: "🛗 The lift", action: r2 => { tone(240, 0.12, "square", 0.05); return r2.say("", "The badge reader blinks red at you. Beep. Staff only — Tova has the visitor badges, and she has opinions.", { emoji: "🛗", color: "#455a64" }); } });
-    rt.hot({ id: "tree", x: 0, z: -3.6, r: 1.3, label: "🍊 The kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four storeys of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
+    rt.hot({ id: "lift", x: 7.4, z: 4.6, r: 1.4, label: "🛗 The elevator", action: r2 => { tone(240, 0.12, "square", 0.05); return r2.say("", "The badge reader blinks red at you. Beep. Staff only — Tova has the visitor badges, and she has opinions.", { emoji: "🛗", color: "#455a64" }); } });
+    rt.hot({ id: "tree", x: 0, z: -3.6, r: 1.3, label: "🍊 The kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four stories of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
 }
 async function askTova(rt) {
     const o = rt.byId.tova, S = { emoji: "👋", color: "#455a64", person: o }, sh = showAt(keyClock(), isShut());
     const i = await rt.choose(TOVA, pick(["Welcome to Kumquat! Visitor, delivery, or lost?", "Hi! Sign in? Just kidding. Mostly. What do you need?", "Good to see a face that isn't on a screen. How can I help?"]),
         ["🎤 The keynote", "💼 Working here", "🗺️ What's where", "Not now"], S);
     if (i === 0) return rt.say(TOVA, sh.on ? "It's on now — the dome by the plaza. Slip in at the back, nobody will notice. Everybody will notice." : `Next keynote ${inWords(sh.inSec)}, in the dome by the plaza.`, S);
-    if (i === 1) { const d = openDesk(rt); if (d) return d; return rt.say(TOVA, "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The lift needs a badge. So: soon.", S); }
+    if (i === 1) { const d = openDesk(rt); if (d) return d; return rt.say(TOVA, "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The elevator needs a badge. So: soon.", S); }
     if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The lab's on the left, behind the hedge. Don't go in the lab.", S);
     return null;
 }
 defineInterior({
-    id: ROOMS.atrium, name: "the Kumquat atrium", short: "the atrium", emoji: "🍊", title: "🍊 THE ATRIUM", tagline: "four storeys · one tree · a lot of meetings",
+    id: ROOMS.atrium, name: "the Kumquat atrium", short: "the atrium", emoji: "🍊", title: "🍊 THE ATRIUM", tagline: "four stories · one tree · a lot of meetings",
     model: "campus_atriumkit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#e8f4f8", ceil: 7.4,
     bounds: { x0: -ATR.W / 2 + 0.35, x1: ATR.W / 2 - 0.35, z0: -ATR.D / 2 + 0.4, z1: ATR.D / 2 - 0.35 },
     cam: { dist: 7, height: 4.2, lookY: 0.5 },
@@ -339,7 +339,7 @@ function buildCafe(rt) {
 }
 async function order(rt) {
     const o = rt.byId.shiri, S = { emoji: "🥗", color: ORANGE, person: o };
-    const i = await rt.choose(SHIRI, pick(["What'll it be?", "Hungry? Everyone here's hungry. It's the lawn.", "Bowl, brew or the juice? Be brave."]), [...MENU.map(m => `${m.label} · 💰${m.price}`), "Not now"], S);
+    const i = await rt.choose(SHIRI, pick(["What'll it be?", "Hungry? Everyone here's hungry. It's the lawn.", "Bowl, brew or the juice? Be brave."]), [...MENU.map(m => `${m.label} · ${m.price} 💰`), "Not now"], S);
     const m = MENU[i];
     if (!m) return null;
     const r = buyExtra("food", "campus:" + m.id, m.price);

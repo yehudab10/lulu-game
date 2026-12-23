@@ -33,7 +33,7 @@ export const LOT = {
 /** "The other sems" sharing the campus (parody names; their doors are shut — they're never open when she's there). */
 export const OTHERS = [
     { name: "NEVE NEXT DOOR", he: "נווה ליד", line: "Locked. A note: 'Neve Next Door — orientation, week nine. Please stop knocking, Tequila.'" },
-    { name: "MICHLELET MINI-FRIDGE", he: "מכללת מקרר קטן", line: "Shut. Through the glass: forty mini-fridges in a row. Somebody's labelled every yogurt." },
+    { name: "MICHLELET MINI-FRIDGE", he: "מכללת מקרר קטן", line: "Shut. Through the glass: forty mini-fridges in a row. Somebody's labeled every yogurt." },
     { name: "MACHON SNOOZE", he: "מכון נמנום", line: "'Machon Snooze — doors open 9:15 (9:30) (realistically 9:45).' Nobody's up yet." },
 ];
 
@@ -170,7 +170,7 @@ export const ROOM = {
     closet: ["The closet. It's the size of a closet's closet. I put in one sweater. The sweater is full.", "I opened the closet. Tzippy's suitcase fell on me. Tzippy said 'sorry' into the phone."],
     window: ["Jerusalem out my window. Stone, hills, a man on a roof fixing a solar tank. Home.", "The hills go pink at sunset. Even the laundry lines look pretty. Especially the laundry lines."],
     bunk: "My bunk! Bottom bunk. Bracha has the top. Bracha snores like a tram bell. (She says she doesn't.)",
-    sleep: ["Lights out. Tzippy whispers into her phone. Shira dreams in three colours.", "Bottom bunk, a sem blanket, three roommates. I'm asleep before Tzippy hangs up."],
+    sleep: ["Lights out. Tzippy whispers into her phone. Shira dreams in three colors.", "Bottom bunk, a sem blanket, three roommates. I'm asleep before Tzippy hangs up."],
     morning: ["Good morning, sem! Tzippy's already on the phone. It's 1 am in Teaneck.", "I slept! Shira's highlighting her alarm clock.", "Rested. Ready for class. Ready-ish."],
 };
 

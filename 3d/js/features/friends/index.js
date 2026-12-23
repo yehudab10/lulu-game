@@ -130,7 +130,7 @@ function overseas(f, rg) {
     const mine = ctx.region && ctx.region.abroad ? ctx.region.id : "us";
     if (!rg || rg === mine) return "";
     // (she's abroad and I'm home: the way there is JFK — pin it on my map)
-    if (mine === "us") { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "friends" }); } catch (e) { /* */ } return `${ST.labelOf(f)} is overseas — fly there (📍 JFK pinned on your map)`; }
+    if (mine === "us") { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "friends" }); } catch (e) { /* */ } return `${ST.labelOf(f)} is overseas — fly there (📍 JFK pinned on your Map)`; }
     return `${ST.labelOf(f)} is back in America — you can't teleport across the ocean. Fly home first.`;
 }
 /** ▶ Join a friend: knock "join"; on a yes, hop into their party right next to them. → a promise of a message */

@@ -159,7 +159,7 @@ export const GALLERY = {
     opts: { ok: "‹ Okay", cookie: "🍪 Offer him a cookie", ear: "👂 Put an ear to the door" },
     cookie: "*he takes the cookie. Looks both ways.* …The gallery. Back row. You didn't come in through me.",
     gallery: ["*from the gallery* …the clerk is reading tomorrow's list to an empty room. Very dramatically.", "*from the gallery* …the judge's chair is empty. Someone left a cup of tea and a crossword. 7 across: 'BAILIFF'."],
-    ear: ["*through the door* …\"…and THAT is why the goat stays, your honour.\" …What goat?!", "*through the door* …a mop. Someone is mopping. With feeling.", "*through the door* …\"Continued until tomorrow\" — the clerk practising, in four different voices."],
+    ear: ["*through the door* …\"…and THAT is why the goat stays, your honor.\" …What goat?!", "*through the door* …a mop. Someone is mopping. With feeling.", "*through the door* …\"Continued until tomorrow\" — the clerk practicing, in four different voices."],
     caught: "*the bailiff clears his throat* Miss. That's a DOOR, not a seashell.",
 };
 export async function lockedDoors(rt, c) {

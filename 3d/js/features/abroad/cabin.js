@@ -171,7 +171,7 @@ async function menu(rt) {
     if (d.t > CABIN.sleepAfter) { opts.push(L.sleepLabel); acts.push(sleep); }
     opts.push("🪟 Look out the window"); acts.push(r => { d.win = CABIN.window.look; return r.say("Lulu", pick(L.windowLines), { emoji: "🪟" }); });
     opts.push("🗺️ The seat-back map"); acts.push(r => r.say("Lulu", pick(L.mapLines), { emoji: "🗺️" }));
-    opts.push("💬 Your neighbour"); acts.push(r => r.say("Lulu", pick(L.neighbour), { emoji: "💬" }));
+    opts.push("💬 Your neighbor"); acts.push(r => r.say("Lulu", pick(L.neighbour), { emoji: "💬" }));
     if (d.cartHere && !d.ate) { opts.unshift("🍽️ The meal"); acts.unshift(meal); }
     const i = await rt.choose("✈️ " + d.f.no, `${d.f.from} → ${d.f.to}`, opts.concat(["‹ Just sit"]), { emoji: "✈️", color: "#1A237E" });
     if (rt.disposed || i < 0 || i >= acts.length) return;

@@ -44,7 +44,7 @@ export default {
         rowHeld: r => `🧑‍💼 The briefing (${r})`,
         pitch: "An advisor? You'd need to know people. You do? Then sit. The interview's three questions.",
         examRow: "🪑 Have the interview",
-        needConn: "Advisors come recommended, dear. Know somebody first: a favour owed, a letter, or a bit of standing in town.",
+        needConn: "Advisors come recommended, dear. Know somebody first: a favor owed, a letter, or a bit of standing in town.",
         warrant: "There's a warrant on your name. The mayor can't be seen with that. Sort it out first.",
         hired: "You're the mayor's Intern! Here's the red folder. Don't spill on it. The last intern spilled on it.",
         clockIn: "",

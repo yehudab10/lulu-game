@@ -111,7 +111,7 @@ function nbBoard(i, u, names) {
     g.fillStyle = "#5d4630"; for (const [x, y] of [[20, 20], [492, 20], [20, 142], [492, 142]]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#5a2a16";
     const title = free ? "Free pen" : u + "\u2019s pen";
-    if (free) { names = ["waiting for a neighbour"]; g.fillStyle = "#7a6a4c"; }
+    if (free) { names = ["waiting for a neighbor"]; g.fillStyle = "#7a6a4c"; }
     let px = 62; const font = p => `900 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
     g.font = font(px); while (g.measureText(title).width > 452 && px > 24) { px -= 3; g.font = font(px); }
     g.save(); g.translate(256, 64); g.rotate(-0.012); g.fillText(title, 0, 0); g.restore();
@@ -440,7 +440,7 @@ const SPOTS = [
     { r: 1.9, short: "BRUSH", pos() { return here() && L.brushT <= 0 ? W(BRUSH.x - 1.1, BRUSH.z) : null; }, label: () => "🪮 TAKE THE BRUSH", act: takeBrush },
     { r: 2.0, short: "EGGS", pos() { return here() && R.hens(S, today()).length ? W(NEST.stand.x, NEST.stand.z) : null; },
         label() { const n = R.waiting(S, today(), rest); return n ? `🥚 COLLECT ${n} EGG${n > 1 ? "S" : ""}` : "🥚 THE NESTS"; }, act: collectEggs },
-    { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 FARMER YANKEL — TALK", act: () => { talk(); } },
+    { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 TALK TO FARMER YANKEL", act: () => { talk(); } },
 ];
 on("boot", () => { if (farmSwitch() && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
 // 🎬 in her own pen the camera comes in: her, her hens and the coop in one close picture (foot's place framing)

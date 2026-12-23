@@ -7,6 +7,7 @@
 //      classic scripts / CommonJS (src/ fragments aren't valid JS alone — build.js --check covers game.js; vendor/ is
 //      third-party)
 //   3. every tracked .json parses
+//   6. American spelling in what a player reads (scripts/american.js; `--fix` rewrites it)
 //   5. the pack players load (3d/play/, scripts/pack.js) is made from this very 3d/js (scripts/land.sh builds it first)
 //   4. the iOS build's finishing step dry-runs to the end (scripts/ios-configure-test.sh)
 // Exit 1 with every problem listed (file:line).
@@ -97,6 +98,9 @@ let ios = "";
 
 // 5. an old pack = players get yesterday's game (scripts/land.sh's first look at your own changes comes before it's built)
 if (!process.env.LULU_PACK_LATER) { const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "pack.js"), "--check"], { encoding: "utf8" }); if (r.status !== 0) bad.push((r.stderr || "pack.js --check failed").trim()); }
+
+// 6. neighbor, not neighbour (3d/docs/words.md rule 12)
+{ const B = require("./american.js").all(false); if (B.length) bad.push(`British spelling in player text (node scripts/american.js --fix):\n    ${B.slice(0, 8).join("\n    ")}${B.length > 8 ? `\n    … ${B.length - 8} more` : ""}`); }
 
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {
