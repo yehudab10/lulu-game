@@ -12,11 +12,12 @@ import { ctx, hook } from "../../core/ctx.js";
 import { forgetTree } from "../../core/raytree.js";
 
 const OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("detail") === "0";
-export const TUNE = { on: !OFF, K: { low: 0.0034, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5 };
+export const TUNE = { on: !OFF, K: { low: 0.004, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5 };
 // (K: a piece goes when its size (m) is under K × its distance · FROM: nothing goes nearer than this · SLICE: ms a frame for sorting)
 const STEPS = [0.08, 0.12, 0.17, 0.24, 0.33, 0.45, 0.6, 0.8, 1.1];
 
-/** Its loose pieces, the biggest first. A piece's size = the side of a square as big as its widest face: a lamp post (6 × 0.12 m) is 0.85, a rail's bar 0.2. */
+/** Its loose pieces, the biggest first. A piece's size = the side of a square as big as its widest face: a lamp post (6 × 0.12 m) is 0.85.
+ *  A short thin one counts for less (three times its width): a window's bar 0.24, a rail's 0.1. */
 export function sortDetail(mesh) { const it = sortSteps(mesh); for (;;) { const r = it.next(); if (r.done) return r.value; } }
 function* sortSteps(mesh) {
     const g = mesh.geometry; if (mesh.userData.detail !== undefined) return mesh.userData.detail;
@@ -36,6 +37,8 @@ function* sortSteps(mesh) {
     }
     const root = i => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
     for (let t = 0; t < m; t += 3) { if (t % 12000 === 11997) yield; const a = root(id[I ? I[t] : t]), b = root(id[I ? I[t + 1] : t + 1]), c = root(id[I ? I[t + 2] : t + 2]); up[b] = a; up[root(c)] = a; }
+    // (userData.glue [[a corner, whose]…]: what belongs together though it doesn't touch — a person)
+    if (mesh.userData.glue) { const first = new Map(); for (const [v, k] of mesh.userData.glue) { const r = root(id[v]); if (first.has(k)) up[r] = root(first.get(k)); else first.set(k, r); } mesh.userData.glue = null; }
     // each piece's box → its size
     const at = new Map(), B = [];
     const of = new Int32Array(m / 3);
@@ -45,7 +48,7 @@ function* sortSteps(mesh) {
         const b = B[k]; of[t / 3] = k; b[6]++;
         for (let q = 0; q < 3; q++) { const i = (I ? I[t + q] : t + q) * 3; for (let a = 0; a < 3; a++) { const v = p[i + a]; if (v < b[a]) b[a] = v; if (v > b[3 + a]) b[3 + a] = v; } }
     }
-    const S = B.map(b => { const d = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].sort((x, y) => y - x); return Math.sqrt(d[0] * Math.max(d[1], 0.01)); });
+    const S = B.map(b => { const d = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].sort((x, y) => y - x); const s = Math.sqrt(d[0] * Math.max(d[1], 0.01)); return d[0] < 2 ? Math.min(s, d[1] * 3) : s; });
     // who throws a shadow anyone would miss: not what is thin and up on a wall (a window's bars, a rail), nor small and high up.
     // Those come first, the smallest first; then all that casts, the biggest first. So the camera leaves out small pieces at BOTH ends
     // of the list, and the sun draws the second part of it: one stretch each time.

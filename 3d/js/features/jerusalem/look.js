@@ -12,7 +12,7 @@
 import { ctx } from "../../core/ctx.js";
 import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
-import { Parts, mats, facing } from "./geo.js";
+import { Parts, mats, facing, sift } from "./geo.js";
 import { solid } from "./index.js";
 
 const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
@@ -158,7 +158,7 @@ function beyond(F, n) {
             //  5-sided balls — now fewer, rounder, darker, and on the ground)
             const ex = Math.max(-162 - bx, 0, bx - 172), ez = Math.max(-345 - bz, 0, bz - 262);
             if (Math.hypot(ex, ez) < 90) {
-                for (let y = 2.4; y < h - 1.2; y += 3) F.box(w + 0.1, 0.95, d + 0.1, bx, y, bz, "#7A6E5C");
+                for (let y = 2.4; y < h - 1.2; y += 3) sift(F.box(w + 0.1, 0.95, d + 0.1, bx, y, bz, "#7A6E5C"), (p, i, ny) => Math.abs(ny) < 0.5);      // (a 5 cm lip: no top, no underside)
                 F.box(w + 0.35, 0.45, d + 0.35, bx, h + 0.22, bz, "#EFE6D2");
                 n.windows = (n.windows || 0) + 1;
             }

@@ -72,8 +72,8 @@ function block(spec) {
         // the rounded corner: a half-round slab out of the corner + a curved solid parapet (Bauhaus's signature)
         if (half && f > 0) {
             const ccx = round * (w / 2 - cr), ccz = fz;
-            cyl("Trim", cr + 0.25, 0.18, ccx, yf + 0.09, ccz, 14, Math.PI, round > 0 ? 0 : Math.PI);
-            cyl("Walls", cr + 0.25, 0.95, ccx, yf + 0.6, ccz, 14, Math.PI, round > 0 ? 0 : Math.PI, true);
+            cyl("Trim", cr + 0.25, 0.18, ccx, yf + 0.09, ccz, 10, Math.PI, round > 0 ? 0 : Math.PI);
+            cyl("Walls", cr + 0.25, 0.95, ccx, yf + 0.6, ccz, 10, Math.PI, round > 0 ? 0 : Math.PI, true);
             box("Glass", cr * 1.6, 2.2, 0.08, ccx, yf + 1.3, fz - 0.02);                // (the french window behind it)
         }
         // the AC box on the side wall (every flat has one)
