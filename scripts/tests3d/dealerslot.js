@@ -63,7 +63,15 @@ module.exports = {
       await t.shot("espresso");
       await put("sal", 0, -7.4); await t.frames(8);
       t.check("✋ the engine", /REV/.test(await t.L(`(document.querySelector(".prompt") || {}).textContent || ""`)));
+      const lens = () => g(`(() => { const sp = ctx.dealers.debug.D.at, p = ctx.camera.position, c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = p.x - sp.x, dz = p.z - sp.z; return { x: +(dx * c - dz * s).toFixed(1), y: +p.y.toFixed(1), z: +(dx * s + dz * c).toFixed(1) }; })()`);
+      const inRoom = q => q.z < -3.2 && q.z > -14.9 && Math.abs(q.x) < 12.8 && q.y < 6;
+      let L = await lens(); t.check("in the showroom the lens is in there with her", inRoom(L), JSON.stringify(L));
       await t.shot("engine");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(20);
+      await put("sal", 0, -7.4); await t.frames(30); L = await lens(); t.check("…on an upright phone too", inRoom(L), JSON.stringify(L)); await t.shot("engine-up");
+      await put("sal", 7.2, -11.3); await t.frames(30); L = await lens(); t.check("…and at the espresso bar", inRoom(L), JSON.stringify(L)); await t.shot("espresso-up");
+      await put("ev", 3.6, -6.2); await t.frames(30); await t.shot("tushla-up");
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(10); await put("ev", 3.6, -6.2); await t.frames(20); await t.shot("tushla-in");
     });
 
     const goal = `ctx.dealers.debug.drive.T.goal`;

@@ -18,7 +18,7 @@ import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "../sh
 import { EV, EV_CARS, EV_IDS, LAP_M, ZEV, SUB } from "./data.js";
 import { EVSHOW } from "./models.js";
 import { showCarOf } from "./showcar.js";
-import { lotWalls, inLot, doors } from "./lot.js";
+import { lotWalls, inLot, doors, roomLens } from "./lot.js";
 import { schlep } from "./schlep.js";
 import { DS } from "./perks.js";
 import { openConfig, wrapKit, configDebug, CF } from "./config.js";
@@ -65,6 +65,7 @@ function nearSpot(max = 110) {
     return best;
 }
 const padWorld = (sp, k) => local(sp, EVSHOW.pads[k].x, EVSHOW.pads[k].z, {});
+roomLens(() => E.at, EVSHOW);
 function anchorsOf(obj) { const a = {}; obj.traverse(o => { if (o.name && o.name.startsWith("Anchor_")) a[o.name.slice(7).replace(/\d+$/, "")] = o; }); return a; }
 function drop() { for (const c of E.cars) c.show.dispose(); E.cars = []; E.at = null; }
 hook("hud", dt => {

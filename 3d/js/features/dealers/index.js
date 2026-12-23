@@ -33,7 +33,7 @@ import { openCard, cardTick, cardOpen, closeCard, cardSay } from "../shops/card.
 import { LUX, LUX_CARS, LUX_IDS, LAP_M, SAL, OPTIONS, BUILT_IN } from "./data.js";
 import { SHOW } from "./models.js";
 import { showCarOf } from "./showcar.js";
-import { lotWalls, inLot, inside, doors } from "./lot.js";
+import { lotWalls, inLot, inside, doors, roomLens } from "./lot.js";
 import { salTick, salReset, noteArrival, cameAs, salAt } from "./sal.js";
 import { startDrive, whyNot, driveDebug } from "./drive.js";
 import { tone } from "../parking/sfx.js";
@@ -97,6 +97,8 @@ function nearSpot(max = 120) {
     return best;
 }
 function padWorld(sp, k) { const p = SHOW.pads[k]; const w = local(sp, p.x, p.z, {}); return { x: w.x, z: w.z }; }
+
+roomLens(() => D.at, SHOW);
 
 // ── the cars on show + Sal: spawned near her, dropped far away (nothing loaded on the open road) ──
 function anchorsOf(obj) { const a = {}; obj.traverse(o => { if (o.name && o.name.startsWith("Anchor_")) a[o.name.slice(7).replace(/\d+$/, "")] = o; }); return a; }

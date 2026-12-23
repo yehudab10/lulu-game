@@ -3,6 +3,7 @@
 import { ctx } from "../../core/ctx.js";
 import { local } from "../world/places.js";
 import { notes } from "../parking/sfx.js";
+import { bigThing } from "../../core/bigthings.js";
 
 /** Colliders of showroom S (model-local): the four walls, a gap at S.door, + the furniture ([x, z, r], …). */
 export function lotWalls(spot, S, things) {
@@ -22,6 +23,20 @@ export function inLot(sp, p = me()) {
     if (!sp || !p) return null;
     const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = p.x - sp.x, dz = p.z - sp.z;
     return { x: dx * c - dz * s, z: dx * s + dz * c };
+}
+/** She's in the room: so is the lens. It stops short of the glass, the walls and the ceiling (it used to stand out on the
+ *  forecourt, looking in at her through the gold door frame). at() → the live showroom spot | null. */
+export function roomLens(at, S) {
+    const M = 0.45;
+    return bigThing(null, (p, dx, dy, dz, D) => {
+        const sp = at(), q = sp && inLot(sp, p);
+        if (!q || !inside(S, q) || p.y > S.h) return null;
+        const c = Math.cos(sp.rot), s = Math.sin(sp.rot), lx = dx * c - dz * s, lz = dx * s + dz * c;
+        let t = D;
+        const wall = (o, d, lo, hi) => { if (d > 1e-6) t = Math.min(t, (hi - o) / d); else if (d < -1e-6) t = Math.min(t, (lo - o) / d); };
+        wall(q.x, lx, -S.w / 2 + M, S.w / 2 - M); wall(q.z, lz, S.z0 - S.d + M, S.z0 - M); wall(p.y, dy, 0.2, S.h - 0.5);
+        return t < D ? Math.max(1, t) : null;
+    });
 }
 export const inside = (S, q) => !!q && Math.abs(q.x) < S.w / 2 && q.z < S.z0 && q.z > S.z0 - S.d;
 /** The doors: open while anybody in `who` (local points) is within 2.6 m; a soft chime the first time she comes in. */
