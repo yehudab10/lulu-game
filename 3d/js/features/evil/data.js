@@ -29,14 +29,17 @@ export const TUNE = {
     raid: { from: 30, p: 0.075, pow: 1.4 },       // the investigator's file → the chance a beat that he knocks; 100 = he knocks
     mob: { from: 40, p: 0.08, pow: 1.4 },         // the customers' patience → the chance a beat that they come all together
     offer: { from: 45, p: 0.03, share: 0.3, min: 150, max: 700, heat: 70 },       // somebody bigger wants to buy it
-    name: { heat: 0.3, fine: 0.3, shy: 0.16, offer: 0.5, other: 0.5, caught: 2, mob: 1, closed: 1, sold: 1, sorry: -2, fade: 5, max: 6 },      // her name stays: every next scheme's file grows faster. `shy`: fewer walk in, `offer`: nobody pays much for a shop with her name on it, `other`: one more scheme open at the same time. −1 per `fade` played days
-    raidBack: 0.55,       // what the court takes back at once: a share of what she already took out of the till (the customers get it)
-    fine: 320,            // …and what the case costs her in the end (law's own fine + a cell), for the long run's arithmetic only
+    // her name: how well known she is, in general and for THIS kind of business (each kind has its own). What it does to the next one: `heat` the file grows faster, `shy` fewer walk
+    // in, `offer` nobody pays much for a shop with her name on it, `other` one more scheme open at the same time. What each end adds [in general, for the kind]; giving it all
+    // back clears the kind and `sorry` in general. Having paid people back while it ran takes up to `paid` off that. It fades by itself: −1 per `fade` played days, per `fadeKind`.
+    name: { heat: 0.3, fine: 0.2, shy: 0.16, offer: 0.4, other: 0.7, ends: { raid: [0.6, 1.6], mob: [0.5, 1.6], closed: [0.25, 1], sold: [0.25, 1.2] }, sorry: 2, paid: 0.6, fade: 2, fadeKind: 3, max: 6 },
+    raidBack: 0.3,       // what the court takes back at once: a share of what she already took out of the till (the customers get it)
+    fine: 240,            // …and what the case costs her in the end (law's own fine + a cell), for the long run's arithmetic only
     sorry: 0.75,          // giving it all back: this share of everything it ever took (she can't find everybody)
-    visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
+    visit: { every: 6, refund: 14, calm: 9, blame: 6, quiet: -1.5, tells: 2, tellsAll: 4 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience; and to the file: whoever got the money back says nothing (`quiet`), whoever didn't goes over to the one with the notebook (`tells`; blamed or sold another: `tellsAll`; left standing there till the next one comes: `tells`)
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
     truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
-    start: { cure: 220, holes: 260, loans: 320, aunts: 280, geese: 300, cells: 300, balloons: 240, potatoes: 320, retreat: 300 },
+    start: { cure: 220, holes: 260, loans: 300, aunts: 280, geese: 300, cells: 300, balloons: 240, potatoes: 300, retreat: 300 },
 };
 
 /** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */

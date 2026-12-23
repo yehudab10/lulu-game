@@ -254,7 +254,8 @@ async function body(t) {
         const rows = [];
         for (let i = 0; i < 90; i++) {
           // (cruise control: keep her at ~90 km/h along the road, the way she's facing)
-          await g(`(() => { const c = ctx.car, n = ctx.world.road.nearest(c.pos.x, c.pos.z, c.s, {}); const h = ${dir > 0} ? n.h : n.h + Math.PI; const p = ctx.world.road.point(n.s, ${dir > 0 ? 1.75 : -1.75}, {}); c.place(p.x, p.z, h); c.s = n.s; c.vx = Math.sin(h) * 25; c.vz = Math.cos(h) * 25; c.vF = 25; return true; })()`);
+          // (an empty road: she's driven on rails here, and a slow van in her lane held her back to 337 m once. It's about the road, not the traffic)
+          await g(`(() => { ctx.traffic.clear(); const c = ctx.car, n = ctx.world.road.nearest(c.pos.x, c.pos.z, c.s, {}); const h = ${dir > 0} ? n.h : n.h + Math.PI; const p = ctx.world.road.point(n.s, ${dir > 0 ? 1.75 : -1.75}, {}); c.place(p.x, p.z, h); c.s = n.s; c.vx = Math.sin(h) * 25; c.vz = Math.cos(h) * 25; c.vF = 25; return true; })()`);
           await t.frames(6);
           const r = await g(`(() => { const c = ctx.car, w = ctx.world, k = Math.floor(c.s / 200); return { s: Math.round(c.s), st: L3.state, d: +c.d.toFixed(1), built: !!(w.chunks && (w.chunks.has ? w.chunks.has(k) : w.chunks[k])), y: +c.pos.y.toFixed(2) }; })()`);
           rows.push(r);

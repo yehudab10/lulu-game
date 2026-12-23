@@ -27,7 +27,7 @@ export function beat(r, name = 0) {
         r.till += out.took; r.gross += out.took; r.served += n;
         r.heat += G.heat * (r.turn ? T.turn.heat : 1) * (1 + T.name.heat * name) + (r.anger > 60 ? 0.4 : 0);
         r.anger += G.anger * (r.turn ? T.turn.anger : 1);
-        if (r.seenVisits < Math.floor(r.beats / T.visit.every)) { r.seenVisits++; out.visit = !r.visit; }
+        if (r.seenVisits < Math.floor(r.beats / T.visit.every)) { r.seenVisits++; out.visit = r.visit == null; if (!out.visit && r.visit !== "offer") r.heat += T.visit.tells; }
     } else { r.heat -= T.cool.heat; r.anger -= T.cool.anger; }
     r.heat = cl(r.heat, 0, 100); r.anger = cl(r.anger, 0, 100);
     if (roll("raid") < pRaid(r)) out.end = "raid";
@@ -37,12 +37,12 @@ export function beat(r, name = 0) {
 }
 /** An answer to somebody who came back: "refund" | "sorry" (free, soft words) | "blame" | "sell" (sells them another one). → coins it costs her (negative: brings) */
 export function answer(r, how) {
-    const V = T.visit;
+    const V = T.visit, file = n => { r.heat = cl(r.heat + n, 0, 100); }, mood = n => { r.anger = cl(r.anger + n, 0, 100); };
     r.visit = null;
-    if (how === "refund") { r.anger = cl(r.anger - V.calm, 0, 100); return V.refund; }
-    if (how === "blame") { r.anger = cl(r.anger + V.blame, 0, 100); return 0; }
-    if (how === "sell") { r.anger = cl(r.anger + V.blame + 2, 0, 100); r.heat = cl(r.heat + 2, 0, 100); return -Math.round(V.refund * 0.7); }
-    r.anger = cl(r.anger - 2, 0, 100); return 0;
+    if (how === "refund") { r.paid = (r.paid || 0) + 1; mood(-V.calm); file(V.quiet); return V.refund; }
+    if (how === "blame") { mood(V.blame); file(V.tellsAll); return 0; }
+    if (how === "sell") { mood(V.blame + 2); file(V.tellsAll); return -Math.round(V.refund * 0.7); }
+    mood(-2); file(V.tells); return 0;
 }
 /** A basket for the investigator. → { cost, ok } */
 export const giftCost = r => Math.round(T.gift.cost * Math.pow(T.gift.grow, r.gifts) / 5) * 5;
@@ -56,20 +56,31 @@ export function gift(r, roll) {
 export const backOf = r => Math.round(r.taken * T.raidBack);
 /** Giving it all back: the till first, then her own pocket. → coins out of her wallet */
 export const sorryCost = r => Math.max(0, Math.round(r.gross * T.sorry) - r.till);
-export const nameAfter = (name, how) => cl(name + (T.name[{ raid: "caught", mob: "mob", closed: "closed", sold: "sold", sorry: "sorry" }[how]] || 0), 0, T.name.max);
+// Her name: N = { name: in general, kinds: { id: for that kind } }. Another kind of business is another crowd; lying low helps; so does having paid people back.
+export const known = (N, id, others = 0) => cl(N.name, 0, T.name.max) + cl((N.kinds || {})[id] || 0, 0, T.name.max) + T.name.other * others;
+/** How many of those who came back got their money, 0…1 (nobody came: nobody to pay). */
+export const paidShare = r => (r.seenVisits ? cl((r.paid || 0) / r.seenVisits, 0, 1) : 0);
+export function nameAfter(N, id, how, paid = 0) {
+    if (!N.kinds) N.kinds = {};
+    if (how === "sorry") { N.name = cl(N.name - T.name.sorry, 0, T.name.max); N.kinds[id] = 0; return N; }
+    const [g, k] = T.name.ends[how] || [0, 0], f = 1 - T.name.paid * paid;
+    N.name = cl(N.name + g * f, 0, T.name.max); N.kinds[id] = cl((N.kinds[id] || 0) + k * f, 0, T.name.max); return N;
+}
+export function lieLow(N, days = 1) { N.name = Math.max(0, N.name - days / T.name.fade); for (const k in N.kinds || {}) N.kinds[k] = Math.max(0, N.kinds[k] - days / T.name.fadeKind); return N; }
 /** How it looks from the street, 0…4: worked out from the file, said by people, never shown as a number. */
 export const stage = v => (v < 12 ? 0 : v < 30 ? 1 : v < 52 ? 2 : v < 76 ? 3 : 4);
 
-/** THE LONG RUN: `runs` schemes one after the other, `gap` played days between them, by a policy.
- *  o: { greed, beats (closes after…; 0 = never), refund (share of visitors paid back), sells (takes the offer), turn, truth, gap, runs, careers, kind } → { mean, per, best, ends } */
+/** THE LONG RUN: `runs` schemes one after the other, by a policy.
+ *  o: { kinds (in turn), greed, beats (closes after…; 0 = never), wary (closes as soon as the notebook is this close: stage), refund (share of visitors paid back), sells (takes the offer),
+ *  turn, truth, others (more of hers open at the same time), gap (played days she lies low between two), runs, careers } → { mean (a career), per (a scheme), best, ends, bust (what a raid takes from her pocket, on average) } */
 export function simulate(o = {}) {
-    const P = Object.assign({ greed: 2, beats: 60, refund: 0.5, sells: true, turn: false, gap: 0.5, runs: 1, careers: 400, kind: "cure", truth: true }, o);
-    let total = 0, best = -1e9; const ends = {}, per = new Array(P.runs).fill(0);
+    const P = Object.assign({ greed: 2, beats: 60, wary: 9, refund: 0.5, sells: true, turn: false, gap: 0.5, runs: 1, careers: 400, kind: "cure", truth: true, others: 0 }, o), kinds = P.kinds || [P.kind];
+    let total = 0, best = -1e9, bust = 0, busts = 0; const ends = {};
     for (let c = 0; c < P.careers; c++) {
-        let name = 0;
+        const N = { name: 0, kinds: {} };
         for (let k = 0; k < P.runs; k++) {
-            const r = blank(P.kind, `sim|${c}|${k}|${P.greed}`); r.greed = P.greed;
-            let net = -T.start[P.kind], how = "";
+            const id = kinds[k % kinds.length], r = blank(id, `sim|${c}|${k}|${P.greed}`), name = known(N, id, P.others); r.greed = P.greed;
+            let net = -T.start[id], how = "";
             for (let b = 0; b < 4000 && !how; b++) {
                 if (!r.stock) r.stock = T.batch;
                 if (P.turn && !r.turn && r.served >= T.turn.from) { r.turn = 1; net -= T.turn.cost; }
@@ -79,12 +90,19 @@ export function simulate(o = {}) {
                 if (b % 10 === 9) { r.taken += r.till; net += r.till; r.till = 0; }
                 if (e.end) how = e.end;
                 else if (e.offer && P.sells) { how = "sold"; net += e.offer + r.till; }
-                else if (P.beats && b + 1 >= P.beats) { how = "closed"; net += r.till; }
+                else if ((P.beats && b + 1 >= P.beats) || stage(r.heat) >= P.wary || (P.wary < 9 && stage(r.anger) >= P.wary)) { how = "closed"; net += r.till; }
             }
-            if (how === "raid") net -= backOf(r) + T.fine * (1 + T.name.fine * name);
-            name = nameAfter(name, how); name = Math.max(0, name - P.gap / T.name.fade);
-            ends[how] = (ends[how] || 0) + 1; per[k] += net; total += net; best = Math.max(best, net);
+            if (how === "raid") { const x = backOf(r) + T.fine * (1 + T.name.fine * name); net -= x; bust += x; busts++; }
+            nameAfter(N, id, how, paidShare(r)); lieLow(N, P.gap);
+            ends[how] = (ends[how] || 0) + 1; total += net; best = Math.max(best, net);
         }
     }
-    return { mean: total / P.careers, per: per.map(x => x / P.careers), best, ends };
+    return { mean: total / P.careers, per: total / P.careers / P.runs, best, ends, bust: busts ? bust / busts : 0 };
 }
+/** THE THREE PLAYERS (the owner, 2026-12-23: jobs that lose on average "are too strict"): the careful one spreads the kinds, stops when the notebook comes close, pays people back and lies low; the
+ *  careless one goes back to the same two, a notch higher, and stays too long; the greedy one turns it to the end and never closes. */
+export const PLAYERS = {
+    careful: { kinds: Object.keys(T.start), greed: 2, beats: 60, wary: 3, refund: 0.9, sells: true, turn: true, gap: 1 },
+    careless: { kinds: ["cure", "holes"], greed: 3, beats: 45, refund: 0.3, sells: true, turn: false, gap: 0.5 },
+    greedy: { kinds: ["cure", "holes"], greed: 5, beats: 0, refund: 0, sells: false, turn: true, truth: false, gap: 0 },
+};

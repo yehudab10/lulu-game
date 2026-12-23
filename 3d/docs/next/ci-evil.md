@@ -19,8 +19,11 @@ The engine + five: the miracle cure, Fixler's Tires, Quick Shmear Loans, Tante's
 - Potholes are the town's business; pickle juice and 900 % are federal (WIRE FRAUD, fedprison's own list).
 - The power cut and candles of the brief: left out for now (features/tamper owns the dark street; a third thing for Kalman later). Pigeons + umbrellas are his second act.
 
-### Money (evilrules + money-benchmark)
-One careful scheme: +790 … +900 (bar 951). The best run of hundreds: ~1,900. Twelve in a row, however she plays: a loss. Never closing: always ends badly.
+### Money (evilrules + money-benchmark), as retuned for landing 2
+The owner, 2026-12-23: money jobs that lose on average "are too strict". Twelve schemes in a row, per scheme (`rules.js › PLAYERS`): CAREFUL (other kinds, closes when the notebook comes close, pays
+people back, lies low a day) +810 · CARELESS (the same two, dial at 3, stays 45 customers) +14 · GREEDY (dial at 5, never closes) −659. A bust costs 560–640 from her pocket and the till, never two
+careful schemes. Careless for much longer (27 in a row) slides to about −450 a scheme: her name. Three open at once: about 1.4 × one. Her own time in one scheme is an estimate, ~20 minutes, not measured.
+Lying low is counted in days she plays.
 
 ## Landing 2 (2026-12-23) — built, ON
 The Cozy Cell Company (paid by the head: tickets at the window) · Neutral Balloons (both sides of a hedge: the delivery) · All the Potatoes (the stack) · The Quiet Driveway

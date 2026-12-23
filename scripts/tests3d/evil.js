@@ -36,7 +36,7 @@ module.exports = Object.assign(base(), {
     const c3 = await coins(); await g(`(${D}.front.talk(${D}.front.F.people.find(p => p.key.startsWith("v:"))), 1)`); await t.frames(50); await t.shot("visitor"); await K.answer(/money back/); await K.over();
     t.check("his money back: 14 coins, and he's calmer", await coins() === c3 - 14 && (await K.run("cure")).anger === 21 && (await K.run("cure")).visit === null);
     await g(`(${D}.front.talk(${D}.front.F.people.find(p => p.key.startsWith("det:"))), 1)`); await K.answer(/Pickle juice/); await K.over(); const h1 = (await K.run("cure")).heat;
-    t.check("the truth disarms her… once", h1 === 33 && (await K.run("cure")).asks === 0);
+    t.check("the truth disarms her… once", h1 === 31.5 && (await K.run("cure")).asks === 0);
     await g(`(${D}.EV.force.roll = 0, ${D}.S.runs.cure.asks = 2, 1)`); await g(`(${D}.front.talk(${D}.front.F.people.find(p => p.key.startsWith("det:"))), 1)`); await K.answer(/fruit basket/); await K.over();
     t.check("a fruit basket can be evidence", (await K.run("cure")).heat > h1 && (await K.run("cure")).gifts === 1); await g(`(${D}.EV.force.roll = null, 1)`);
     // ── somebody who also pays her rent ──
