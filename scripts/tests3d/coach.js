@@ -92,7 +92,7 @@ module.exports = {
     }
     t.check("she leaves Midwood (on the coach)", left, JSON.stringify(w));
     t.check("…and is out on the highway", onHw, JSON.stringify(w));
-    if (onHw) { await rail(10); await t.frames(30); await t.shot("coach-highway-window"); await g(`(ctx.coach.debug.CO.ride.yaw = -0.62, true)`); await t.frames(4); await t.shot("coach-highway-ahead"); await g(`(ctx.coach.debug.CO.ride.yaw = 0, true)`); hwShot = true; }
+    if (onHw) { await rail(10); await t.frames(30); await t.shot("coach-highway-window"); hwShot = true; }
     void hwShot;
     { const c = await camIn(); t.check("on the highway the camera is still inside the coach", !!c && c.ok, JSON.stringify(c)); }
     t.check("…no coins picked up on the way", (await wallet()) === after, String(await wallet()));

@@ -464,7 +464,7 @@ hook("hud", dt => {
         // the car thief: she's out walking, far from her parked car
         if (!CT.ev && !SN.ev && onFoot() && !inTown()) {
             const c = stub();
-            if (c && distTo(c.x, c.z) > TT.far) { CT.awayT += dt; if (CT.awayT > CT.want) { CT.awayT = 0; CT.want = rand(TT.away[0], TT.away[1]) * 1.6; need(MODELS); if (!CT.tried && Math.random() < TT.chance) { CT.tried = true; carTheft(); } } }
+            if (c && distTo(c.x, c.z) > TT.far && distTo(c.x, c.z) < TT.near) { CT.awayT += dt; if (CT.awayT > CT.want) { CT.awayT = 0; CT.want = rand(TT.away[0], TT.away[1]) * 1.6; need(MODELS); if (!CT.tried && Math.random() < TT.chance) { CT.tried = true; carTheft(); } } }
             else CT.awayT = 0;
         }
     } catch (e) { console.error("[heist snatch]", e); }
