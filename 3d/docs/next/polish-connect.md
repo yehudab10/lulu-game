@@ -19,6 +19,12 @@
 5. Menus: one name per thing; the live game's pause menu without the old game in it.
 6. Rich play: does owning things stay interesting? (after 1–5)
 
+**Where it stands (2026-12-23):** 1, 2, 4 built; 3 has nine rows; plus Ima's list knows her life (`connect/list.js`), lines in a room
+wait till she is near (`whenNear`) and aren't talked over, a passer-by's bubble sits over their own head, the Wallet shows
+the coins on her, What's new says "9+", the old 2D game is out of a run's pause menu. Tests `talk`, `talkrules` green;
+the close set is running on 38d67d3e9 in a second copy (`git worktree`), then `scripts/land.sh`.
+**Next:** 6 (rich play), and playing the far places upright for the same "said from across the room" flaw.
+
 ## 3. Decided
 - No pop-up, no menu, no new phone row: a line is said by somebody standing there. A place somebody mentions goes on the Map.
 - A tale is only about what somebody could have SEEN: an unseen crime is never brought up.
