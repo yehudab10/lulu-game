@@ -12,6 +12,15 @@ export const BRAND = { maker: "Dreidel", model: "Latke 14", line: "It runs hot."
 /** The box: side by side from `wide` px (or from `both` when it lies on its side); "short" / "tall" windows (px) for what stands above the code on an upright phone. */
 export const BOX = { wide: 700, both: 600, short: 560, tall: 760 };
 
+/** The desktop's pictures (rules.js › walls says how many a computer brings): sky from top to bottom, the hills from back to front, the sun or the moon. */
+export const WALLS = [
+    { name: "The road home", sky: ["#39408F", "#8A4F9E", "#C65B9B", "#FFB26B"], hills: ["#5B3A78", "#3D2C5E", "#2B2450"], sun: "#FFE7B0" },
+    { name: "Morning in the Catskills", sky: ["#5FA8DC", "#8CC7EA", "#CBE7F2", "#FFF1D0"], hills: ["#6FAE74", "#4C8F5B", "#2F6B45"], sun: "#FFFFFF" },
+    { name: "The Shtrand at night", sky: ["#0E1738", "#1B2C5E", "#2C4A86", "#4E74A8"], hills: ["#1F3E66", "#16304F", "#C9B98A"], sun: "#F3F6FF" },
+    { name: "Erev Purim", sky: ["#14806F", "#2FB79A", "#F7C948", "#F97F51"], hills: ["#D9467A", "#A8326B", "#5B2A86"], sun: "#FFF7D6" },
+    { name: "Kugel, close up", sky: ["#6B3F12", "#A9691F", "#D99A3A", "#F6CF7A"], hills: ["#C98A32", "#9A6420", "#5E3A10"], sun: "#FFF0C2" },
+];
+
 /** WHERE COMPUTERS STAND. room: the interior's id · kind: "laptop" | "desk" (a computer for everybody) · x, z, ry: the middle of its table, and which way
  *  somebody sitting at it looks (0 = toward −z, the back wall; spot(rt): worked out from the room) · set: "own" = the room already has the table and the chair (at: the computer, seat, col: the chair's
  *  collider) · way: she walks round
@@ -30,5 +39,7 @@ export const PLACES = [
 export const L = {
     /** The phone's one row. */
     row: "Make and change apps", at: near => `At a computer now. The nearest is ${near}.`, home: "At a computer now. Yours is on the desk in your room.", lesson: near => `Your lesson waits at a computer: ${near}.`,
+    // (a laptop in her bag)
+    bag: "Open your laptop", inBag: "It's in your bag.", stand: "Not standing up. A bench, a chair or the car.", moving: "Pull over first.", busy: "Not right now.",
     here: "It's right here. Sit down at it.", door: "You're right outside. Go in.", map: "It's on your Map.", nomap: near => `The nearest is ${near}.`,
 };

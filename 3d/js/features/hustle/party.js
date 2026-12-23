@@ -13,6 +13,7 @@ import { ctx, hook, on } from "../../core/ctx.js";
 import { J } from "./jobs.js";
 import { M, spawnMarker, partyRoad, lawOn } from "./markers.js";
 import { JOBS } from "./data.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const CH = 200;
 const P = { done: new Set(), log: [] };
@@ -47,7 +48,7 @@ hook("update", (dt, _P, controlsOn) => {
         P.done.add(sl.key);
         const id = jobFor(sl, PL);
         P.log.push({ key: sl.key, job: id, s: Math.round(sl.s * 10) / 10, built: false });
-        if (sl.s - car.s < 300 || J.job || J.pending || M.marker || !roadOk() || (PL.world && ctx.engaged())) continue;   // busy / too late: not for me
+        if (holyNow() || sl.s - car.s < 300 || J.job || J.pending || M.marker || !roadOk() || (PL.world && ctx.engaged())) continue;   // busy / too late: not for me
         P.log[P.log.length - 1].built = true;
         spawnMarker(id, { s: sl.s }).catch(e => console.error("[hustle] party marker", e));
     }

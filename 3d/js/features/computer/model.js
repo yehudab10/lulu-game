@@ -5,6 +5,7 @@ import { Kit } from "../decor/props.js";
 import { roundRect } from "../interiors/fx.js";
 import { textPlane } from "../../core/sets.js";
 import { BRAND } from "./data.js";
+import { BY_ID } from "./rules.js";
 
 /** The mark: a top. (canvas: middle x, middle y, height) */
 export function drawTop(g, x, y, s, body = BRAND.gold) {
@@ -27,19 +28,23 @@ function screen(rt, w, h) {
     };
     return { m, light };
 }
-function laptop(rt) {
+/** m: its row in rules.js (To Go is thin and has nothing stuck on it yet; Extra Crispy is a size up). */
+export function laptop(rt, m = BY_ID.l14) {
+    const slim = m.where === "bag", k = m.big ? 1.14 : slim ? 0.92 : 1;
     const g = new THREE.Group(), lid = new THREE.Group(), base = new Kit(), top = new Kit(), S = screen(rt, 0.325, 0.2);
-    base.box(0.36, 0.016, 0.25, BRAND.body, 0, 0.008, 0).box(0.31, 0.003, 0.115, "#2B2D42", 0, 0.0175, -0.035).box(0.1, 0.002, 0.06, BRAND.dark, 0, 0.0172, 0.075);
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 11; i++) base.box(0.021, 0.003, 0.02, i === 0 || i === 10 ? "#8F9AE6" : "#E9EBFA", -0.137 + i * 0.0274, 0.02, -0.078 + r * 0.027);
-    top.box(0.36, 0.236, 0.01, BRAND.body, 0, 0.118, 0).box(0.34, 0.215, 0.002, "#1B1E36", 0, 0.12, 0.0055);
+    base.box(0.36, slim ? 0.01 : 0.016, 0.25, m.color, 0, 0.008, 0).box(0.31, 0.003, 0.115, "#2B2D42", 0, 0.0175, -0.035).box(0.1, 0.002, 0.06, m.dark, 0, 0.0172, 0.075);
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 11; i++) base.box(0.021, 0.003, 0.02, i === 0 || i === 10 ? m.dark : "#E9EBFA", -0.137 + i * 0.0274, 0.02, -0.078 + r * 0.027);
+    top.box(0.36, 0.236, 0.01, m.color, 0, 0.118, 0).box(0.34, 0.215, 0.002, "#1B1E36", 0, 0.12, 0.0055);
     // (on the back of the lid: the top, and what she stuck on it)
     top.box(0.008, 0.02, 0.003, BRAND.gold, 0, 0.158, -0.006).box(0.036, 0.034, 0.003, BRAND.gold, 0, 0.13, -0.006).box(0.026, 0.026, 0.003, BRAND.gold, 0, 0.113, -0.006, { rz: Math.PI / 4 });
-    top.cyl(0.022, 0.022, 0.003, "#FF5C8A", 0.12, 0.05, -0.006, { rx: Math.PI / 2 }).box(0.05, 0.03, 0.003, "#FFF59D", -0.115, 0.185, -0.006, { rz: 0.25 }).cyl(0.016, 0.016, 0.003, "#4FC3F7", -0.13, 0.055, -0.006, { rx: Math.PI / 2 });
+    if (m.id === "l14") top.cyl(0.022, 0.022, 0.003, "#FF5C8A", 0.12, 0.05, -0.006, { rx: Math.PI / 2 }).box(0.05, 0.03, 0.003, "#FFF59D", -0.115, 0.185, -0.006, { rz: 0.25 }).cyl(0.016, 0.016, 0.003, "#4FC3F7", -0.13, 0.055, -0.006, { rx: Math.PI / 2 });
     S.m.position.set(0, 0.12, 0.0075); lid.add(top.build("LaptopLid"), S.m); lid.position.set(0, 0.017, -0.12); lid.rotation.x = Math.PI / 2 - 0.02;
-    g.add(base.build("Laptop"), lid);
+    g.add(base.build("Laptop"), lid); g.scale.setScalar(k);
     return { g, light: S.light, lid, open: -0.32, shut: Math.PI / 2 - 0.02 };
 }
-function deskComputer(rt) {
+/** The one everybody may use (m null), or The Kugel: a bigger screen in a noodle-gold case. */
+export function deskComputer(rt, m = null) {
+    if (m) return kugel(rt, m);
     const g = new THREE.Group(), K = new Kit(), S = screen(rt, 0.43, 0.27);
     K.box(0.5, 0.36, 0.07, "#E7DFCB", 0, 0.3, -0.12).box(0.46, 0.3, 0.004, "#1B1E36", 0, 0.31, -0.083).box(0.32, 0.26, 0.16, "#D9CFB6", 0, 0.29, -0.22).box(0.1, 0.12, 0.08, "#CFC4A8", 0, 0.07, -0.16).box(0.28, 0.02, 0.2, "#D9CFB6", 0, 0.01, -0.14);
     K.box(0.03, 0.022, 0.004, BRAND.gold, 0, 0.142, -0.083);
@@ -47,6 +52,14 @@ function deskComputer(rt) {
     K.box(0.055, 0.025, 0.09, "#E7DFCB", 0.28, 0.012, 0.1); K.box(0.075, 0.03, 0.075, "#FFF59D", -0.31, 0.015, 0.02, { ry: 0.3 });          // (the mouse; a note stuck beside it)
     S.m.position.set(0, 0.31, -0.08); g.add(K.build("DeskComputer"), S.m);
     return { g, light: S.light, lid: null };
+}
+function kugel(rt, m) {
+    const g = new THREE.Group(), K = new Kit(), S = screen(rt, 0.52, 0.3);
+    K.box(0.58, 0.37, 0.035, m.color, 0, 0.31, -0.14).box(0.55, 0.33, 0.004, "#1B1E36", 0, 0.315, -0.121).box(0.05, 0.13, 0.04, m.dark, 0, 0.08, -0.16).box(0.24, 0.014, 0.17, m.dark, 0, 0.007, -0.12);
+    // (the machine itself, a pan of it beside the screen: a crust on top, a corner already cut)
+    K.box(0.15, 0.2, 0.26, "#F2D489", 0.4, 0.1, -0.08).box(0.154, 0.03, 0.264, m.dark, 0.4, 0.206, -0.08); for (let i = 0; i < 5; i++) K.box(0.1, 0.006, 0.004, m.dark, 0.4, 0.04 + i * 0.022, 0.052); K.box(0.02, 0.02, 0.004, "#66BB6A", 0.45, 0.165, 0.052);
+    K.box(0.42, 0.016, 0.14, m.color, -0.02, 0.008, 0.12); for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) K.box(0.026, 0.008, 0.025, i > 9 ? m.dark : "#FFF8E6", -0.185 + i * 0.03, 0.02, 0.077 + r * 0.029); K.box(0.05, 0.022, 0.08, m.dark, 0.26, 0.011, 0.12);
+    S.m.position.set(0, 0.315, -0.118); g.add(K.build("TheKugel"), S.m); return { g, light: S.light, lid: null };
 }
 /** A small table and a chair, as seen by somebody who sits looking toward −z. */
 function furniture(kind) {
@@ -58,10 +71,10 @@ function furniture(kind) {
     return K.build("ComputerDesk", { shadow: true });
 }
 /** Put place `P` in room `rt`: → { P, light(on), lid, … , seat, stand, col } (index.js makes it something she can sit down at). */
-export function build(rt, P) {
-    const C = P.kind === "laptop" ? laptop(rt) : deskComputer(rt); C.P = P;
-    if (P.set === "own") { C.g.position.set(...P.at); C.g.rotation.y = -0.12; rt.add(C.g); return Object.assign(C, { seat: { x: P.seat[0], y: 0, z: P.seat[1], ry: P.seat[2] }, stand: P.stand, col: P.col }); }
-    const all = new THREE.Group(), f = furniture(P.kind); C.g.position.set(-0.03, 0.76, -0.02); all.add(f, C.g);
+export function build(rt, P, m = null) {
+    const C = (m ? m.kind : P.kind) === "laptop" ? laptop(rt, m || undefined) : deskComputer(rt, m); C.P = P; C.m = m;
+    if (P.set === "own") { C.g.position.set(...P.at); C.g.rotation.y = C.lid ? -0.12 : 0; rt.add(C.g); return Object.assign(C, { seat: { x: P.seat[0], y: 0, z: P.seat[1], ry: P.seat[2] }, stand: P.stand, col: P.col }); }
+    const all = new THREE.Group(), f = furniture(m ? "laptop" : P.kind); C.g.position.set(-0.03, 0.76, -0.02); all.add(f, C.g);
     if (P.sign) { const s = textPlane(P.sign, { w: 1.1, h: 0.3, bg: "#FFFDE7", fg: "#5D4037", font: 44 }); rt.own(s.material, s.material.map); s.position.set(0, P.signY || 1.75, -0.33); all.add(s); }
     all.position.set(P.x, 0, P.z); all.rotation.y = P.ry || 0; rt.add(all); all.updateMatrixWorld(true);
     const at = (x, z) => { const s = Math.sin(P.ry || 0), c = Math.cos(P.ry || 0); return { x: P.x + x * c + z * s, z: P.z - x * s + z * c }; }, box = (id, x0, x1, z0, z1) => { const a = at(x0, z0), b = at(x1, z1); rt.cols.push({ id, x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), on: true }); };
