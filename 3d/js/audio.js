@@ -108,6 +108,39 @@ function buildScreech() {
     screech = { g, bp };
 }
 
+/** Every car has its own voice (ci/polish-road): pitch × (a bus growls low, a fast one sings), rasp = how bright it opens up
+ *  under the gas, ev = no engine at all — a motor's whine that climbs with the speed. Set when the car under her changes. */
+const VOICE = { pitch: 1, rasp: 1, ev: false };
+export function setEngineVoice(v = {}) { VOICE.pitch = v.pitch || 1; VOICE.rasp = v.rasp || 1; VOICE.ev = !!v.ev; }
+export const engineVoice = () => Object.assign({}, VOICE);
+/** The voice of a car from its handling: stats { top, acc, ev } + its weight (car.mass — a bus 5). */
+export function voiceFor(st = {}, mass = 1, borrowed = false) {
+    if (st.ev && !borrowed) return { pitch: 1, rasp: 1, ev: true };
+    if (mass > 1.6) return { pitch: Math.max(0.55, 0.95 - mass * 0.08), rasp: 0.7, ev: false };
+    return { pitch: 1 + ((st.top || 1) - 1) * 0.55, rasp: 1 + ((st.acc || 1) - 1) * 1.1, ev: false };
+}
+
+// a 6-speed box: up at UP[g], back down only GAP below it (it used to flick between two gears at the edge of each), and
+// a moment off the gas on every change — the shift you hear
+const UP = [0, 9, 17, 25, 34, 44, 60], GAP = 2.5, SHIFT_S = 0.16;
+export const newBox = () => ({ g: 1, shift: 0, rpm: 0.2, load: 0 });
+/** One step of the gearbox: speed (m/s), throttle 0..1 → B.g, B.rpm 0..1, B.load 0..1 (what the engine is pulling). */
+export function stepBox(B, v, throttle, dt) {
+    const was = B.g;
+    while (B.g < UP.length - 1 && v > UP[B.g]) B.g++;
+    while (B.g > 1 && v < UP[B.g - 1] - GAP) B.g--;
+    if (B.g !== was) B.shift = SHIFT_S;
+    B.shift = Math.max(0, B.shift - dt);
+    const lo = UP[B.g - 1], hi = UP[B.g];
+    const want = 0.18 + Math.max(0, Math.min(1.05, (v - lo) / (hi - lo))) * 0.62 + throttle * (v < 2 ? 0.45 : 0.1) + (B.shift > 0 ? -0.05 : 0);
+    B.rpm += (want - B.rpm) * Math.min(1, dt * 11);                              // (the revs take a moment: they fall and climb)
+    const load = B.shift > 0 ? 0.1 : throttle;
+    B.load += (load - B.load) * Math.min(1, dt * (load < B.load ? 14 : 8));
+    return B;
+}
+const BOX = newBox();
+let boxAt = 0;
+
 /**
  * Per-frame engine/ambience update.
  * speed m/s, throttle 0..1, slip 0..1 (tire squeal), rough 0..1 (off-road rumble)
@@ -115,21 +148,24 @@ function buildScreech() {
 export function updateEngine(speed, throttle, slip, rough, boosting, active) {
     if (!ctx) return;
     const t = ctx.currentTime;
-    const v = Math.abs(speed);
-    // Fake a 5-speed gearbox so the pitch climbs, drops on each shift, climbs again.
-    const gearTop = [0, 9, 17, 25, 34, 44, 60];
-    let g = 1;
-    while (g < gearTop.length - 1 && v > gearTop[g]) g++;
-    const lo = gearTop[g - 1], hi = gearTop[g];
-    const frac = Math.min(1, (v - lo) / (hi - lo));
-    const rpm = 0.18 + frac * 0.72 + throttle * 0.1;
-    const f = 38 + rpm * 120 + g * 6 + (boosting ? 18 : 0);
-    const vol = active ? 0.07 + throttle * 0.07 + Math.min(v / 40, 1) * 0.04 : 0;
-    engine.o1.frequency.setTargetAtTime(f, t, 0.05);
-    engine.o2.frequency.setTargetAtTime(f * 0.5, t, 0.05);
-    engine.o3.frequency.setTargetAtTime(f * 0.25, t, 0.05);
-    engine.lp.frequency.setTargetAtTime(500 + throttle * 1300 + rpm * 600, t, 0.08);
-    engine.out.gain.setTargetAtTime(vol, t, 0.08);
+    const v = Math.abs(speed), k = Math.min(v / 40, 1);
+    stepBox(BOX, v, throttle, Math.min(0.1, Math.max(0, t - boxAt))); boxAt = t;
+    const { rpm, load, g } = BOX;
+    let f, vol, open;
+    if (VOICE.ev) {      // a motor: next to nothing standing still, one clean climbing note, no gears
+        f = 60 + v * 13 + throttle * 14;
+        vol = active ? Math.min(1, v / 5) * (0.03 + throttle * 0.04 + k * 0.03) : 0;
+        open = 700 + v * 40;
+    } else {
+        f = (38 + rpm * 120 + g * 6 + (boosting ? 18 : 0)) * VOICE.pitch * (v < 0.6 && throttle < 0.05 ? 1 + 0.018 * Math.sin(t * 9) : 1);      // (idling: a little uneven)
+        vol = active ? 0.062 + load * 0.085 + k * 0.035 : 0;
+        open = 420 + (load * 1500 + rpm * 600) * VOICE.rasp;                     // (off the gas it closes up: you hear her lift)
+    }
+    engine.o1.frequency.setTargetAtTime(f, t, 0.03);
+    engine.o2.frequency.setTargetAtTime(VOICE.ev ? f * 1.5 : f * 0.5, t, 0.03);
+    engine.o3.frequency.setTargetAtTime(VOICE.ev ? f : f * 0.25, t, 0.03);
+    engine.lp.frequency.setTargetAtTime(open, t, 0.05);
+    engine.out.gain.setTargetAtTime(vol, t, 0.05);
     wind.g.gain.setTargetAtTime(active ? Math.min(0.16, (v / 45) ** 2 * 0.16) + rough * 0.12 : 0, t, 0.15);
     wind.bp.frequency.setTargetAtTime(rough > 0 ? 180 : 380 + v * 12, t, 0.2);
     screech.g.gain.setTargetAtTime(active ? Math.min(0.12, slip * 0.14) : 0, t, 0.05);

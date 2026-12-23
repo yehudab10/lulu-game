@@ -360,6 +360,27 @@ function setWindows(g) {
 // ── per-frame ─────────────────────────────────────────────────────────────
 const HEAD = [1, 0.93, 0.78], TAIL = [1, 0.12, 0.1];
 const WARM_HEAD = [1, 0.95, 0.86], WARM_LAMP = [1, 0.9, 0.76];   // warm WHITE light on the asphalt, not yellow paint
+const AMBER = [1, 0.5, 0.06];
+/** 🚘 Brake lamps + blinkers (traffic.js › dress says who): flares in the one mesh, by day too — that's when you need to
+ *  know the van in front is stopping. A blinker is the side's rear lamp + its headlight, amber. */
+function trafficLamps(cam, lights) {
+    const on = ctx.time % 0.72 < 0.4;
+    for (const c of ctx.traffic.cars) {
+        const sig = c.sig || 0, o = c.obj;
+        if (!(c.brk > 0.05) && !(sig && on)) continue;
+        if (!o.parent || !o.visible || (c.data && c.data.footStub)) continue;
+        const dx = o.position.x - cam.x, dz = o.position.z - cam.z;
+        if (dx * dx + dz * dz > 190 * 190) continue;
+        const L = lightPoints(models[(c.spec && c.spec.model) || c.kind]);
+        if (!L) continue;
+        const h = o.rotation.y;
+        if (c.brk > 0.05) for (const p of L.tail) { toWorld(p, o.position.x, o.position.z, h, V1); glows.add(V1.x, V1.y, V1.z, 0.42, 1, 0.1, 0.06, c.brk * (1.1 + lights * 0.5)); }
+        // (local +x is a car's left; sig + = its right, 2 = both: the hazards of a car that was hit)
+        if (sig && on) for (const list of [L.tail, L.head]) for (const p of list) if (sig === 2 || (sig > 0) === (p.x < 0)) {
+            toWorld(p, o.position.x, o.position.z, h, V1); glows.add(V1.x, V1.y + 0.02, V1.z, 0.42, AMBER[0], AMBER[1], AMBER[2], 1.5);
+        }
+    }
+}
 export function lightsTick(dt) {
     const car = ctx.car, cam = S.camPos;
     windowScanT -= dt;
@@ -398,6 +419,7 @@ export function lightsTick(dt) {
     }
 
     // traffic: head + tail flares, beams in front of oncoming cars
+    if (ctx.traffic) trafficLamps(cam, lights);
     if (lights > 0.01 && ctx.traffic) {
         let beams = 0;
         for (const c of ctx.traffic.cars) {

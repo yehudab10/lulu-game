@@ -34,6 +34,18 @@ export function specOfModel(key) {
     return null;
 }
 
+/** 🚘 How a driver behaves (ci/polish-road; the solo road's own cars — online the shared cars keep to the world's clock, but
+ *  they signal, brake and lean the same: `dress`). */
+export const DRIVER = {
+    signal: 0.75,         // s the blinker runs before a car moves over on its own (a honk: it goes at once, blinking)
+    lat: 2.1, latAcc: 3.2,// m/s across a lane at most, and how gently it starts / ends
+    slow: 11, slowT: 2.6, // she's crawling (under slow m/s) in front of somebody for slowT s: they honk…
+    honkGap: 7,           // …and again after this many seconds, until they're past
+    brakeAt: 1.6,         // m/s² of slowing that lights the brake lamps
+    near: 75,             // m from her: only these lean on their springs
+    lampsAt: 170,         // m from her: only these have brake lamps + blinkers
+    pitch: 0.0032, roll: 0.0042, k: 80, c: 8,
+};
 /** How far ahead in time a driver sees her coming over into its lane (s). */
 const SEES_S = 1;
 
@@ -86,6 +98,7 @@ export class Traffic {
 
     release(c) {
         this.scene.remove(c.obj);
+        if (c.lean) c.obj.rotation.x = c.obj.rotation.z = 0;
         if (c.onRemove) { try { c.onRemove(c); } catch (e) { console.error(e); } }
         (this.pool[c.kind] || (this.pool[c.kind] = [])).push({ obj: c.obj, kind: c.kind, wheels: c.wheels, heads: c.heads, spec: c.spec, lod: c.lod, shadow: c.shadow });
     }
@@ -149,6 +162,7 @@ export class Traffic {
             s, d, dTarget: d, dir, speed, want: speed, base: speed, hit: false, hitT: 0,
             vx: 0, vz: 0, spinV: 0, h: 0, x: 0, z: 0, passed: false, lon: null,
             honked: false, flash: 0, laneCooldown: 0, free: false,
+            latV: 0, sig: 0, sigT: 0, sigTo: null, brk: 0, vs: speed, hPrev: null, moved: 0, lean: null, behindT: 0,
             ai: opts.ai || null, data: opts.data || {}, onRemove: opts.onRemove || null,
             noNearMiss: !!opts.noNearMiss, immune: !!opts.immune, keep: !!opts.keep,
         });
@@ -168,7 +182,9 @@ export class Traffic {
         const p = this.road.point(c.s, c.d, this.tmp);
         const lane = (c.dTarget - c.d);
         // (≤ 12° off the road: slow — pulling round a stopped player — it was up to 50°, a skid; at speed it's ~3° either way)
-        const yawOff = THREE.MathUtils.clamp(Math.atan2(lane > 0 ? 1.2 : lane < 0 ? -1.2 : 0, Math.max(c.speed, 1)), -0.21, 0.21) * (Math.abs(lane) > 0.05 ? 1 : 0);
+        // (a car that eases across — c.latV — points where it's really going; the others' plain slide turns the nose a touch)
+        const yawOff = c.latV ? THREE.MathUtils.clamp(Math.atan2(c.latV * 1.15, Math.max(c.speed, 1)), -0.21, 0.21)
+            : c.ai ? THREE.MathUtils.clamp(Math.atan2(lane > 0 ? 1.2 : lane < 0 ? -1.2 : 0, Math.max(c.speed, 1)), -0.21, 0.21) * (Math.abs(lane) > 0.05 ? 1 : 0) : 0;
         c.x = p.x; c.z = p.z;
         // forward along travel; lane drift turns the nose a touch
         c.h = c.dir > 0 ? p.h - yawOff : p.h + Math.PI + yawOff;
@@ -288,9 +304,19 @@ export class Traffic {
                     if (c.laneCooldown <= 0 && gap < 22) {
                         const lanes = c.dir > 0 ? LANES_OURS : LANES_ONCOMING;
                         const other = lanes.find(l => Math.abs(l - c.dTarget) > 1);
-                        if (this.laneFree(c.s, other, c.dir, 16)) { c.dTarget = other; c.laneCooldown = 5; }
+                        // (the blinker first, then over — if the lane's still free by then)
+                        if (this.laneFree(c.s, other, c.dir, 16)) {
+                            if (c.sigTo !== other) { c.sigTo = other; c.sigT = DRIVER.signal; }
+                            else if ((c.sigT -= dt) <= 0) { c.dTarget = other; c.laneCooldown = 5; c.sigTo = null; }
+                        } else c.sigTo = null;
                     }
                 }
+                if (c.sigTo != null && (!ahead || gap >= 24)) c.sigTo = null;      // (the way cleared: it stays where it is)
+                // (stuck behind HER crawling along: they lean on the horn, like anybody would)
+                if (HER && gap < 32 && her.v < DRIVER.slow && c.speed < DRIVER.slow + 3) {
+                    c.behindT += dt;
+                    if (c.behindT > DRIVER.slowT) { c.behindT = DRIVER.slowT - DRIVER.honkGap * (0.8 + Math.random() * 0.5); events.push({ type: "behindHonk", car: c }); }
+                } else c.behindT = Math.max(0, Math.min(c.behindT, DRIVER.slowT) - dt);
                 if (ahead && gap < 9) target = 0;
                 // (a FAST car — a responding Hatzalah at 33+ m/s — can't stop from 26 m at the brakes' 14 m/s²: it needs ~39 m,
                 //  and rear-ended her as she slowed in its lane. No faster than it can still stop behind what's ahead, ≥ 9 m off,
@@ -308,7 +334,11 @@ export class Traffic {
                 c.speed = Math.max(0, c.speed);
                 c.want += (c.base - c.want) * Math.min(1, dt * 0.25); // honk boosts fade
                 const ds = c.dTarget - c.d;
-                c.d += Math.sign(ds) * Math.min(Math.abs(ds), 1.7 * dt);
+                // (over in an S: it starts across gently and straightens out gently — it used to slide sideways at one speed)
+                const wantLat = Math.sign(ds) * Math.min(DRIVER.lat, Math.sqrt(2 * DRIVER.latAcc * Math.abs(ds)) * 0.8 + 0.05);
+                const la = (wantLat * c.latV < 0 || Math.abs(wantLat) < Math.abs(c.latV) ? 2.6 : 1) * DRIVER.latAcc * dt;      // (straightening out is quicker: no swinging past the lane)
+                c.latV += Math.max(-la, Math.min(la, wantLat - c.latV));
+                if (Math.abs(ds) < 0.03 || ds * c.latV > 0 && Math.abs(c.latV * dt) >= Math.abs(ds)) { c.d = c.dTarget; c.latV = 0; } else c.d += c.latV * dt;
                 c.s += c.speed * c.dir * dt;
                 this.place(c, dt);
 
@@ -325,6 +355,8 @@ export class Traffic {
                     for (const m of c.heads) m.emissiveIntensity = 2 + c.flash * (Math.sin(time * 30) > 0 ? 10 : 2);
                 }
             }
+
+            this.dress(c, dt, player);
 
             // ── collision with Lulu ──
             const res = this.collide(c, player);
@@ -356,6 +388,37 @@ export class Traffic {
             }
         }
         return events;
+    }
+
+    /** What a car SHOWS of what its driver does, whoever drives it (the solo road, the shared conveyor, a town's loop, a
+     *  cruiser): brake lamps when it slows, a blinker before + while it moves over, both when it's been hit, and the body
+     *  rocking on its springs near her. The lamps are flares in atmos/lights.js' one mesh; nothing here costs a draw. */
+    dress(c, dt, player) {
+        if (!(dt > 0)) return;
+        const o = c.obj, dx = o.position.x - player.pos.x, dz = o.position.z - player.pos.z, d2 = dx * dx + dz * dz;
+        if (d2 > DRIVER.lampsAt * DRIVER.lampsAt) { c.brk = 0; c.sig = 0; c.hPrev = null; c.vs = c.speed; if (c.lean) { c.lean = null; o.rotation.x = o.rotation.z = 0; } return; }
+        const v = c.hit ? 0 : c.speed || 0, was = c.vs;
+        c.vs += (v - c.vs) * Math.min(1, dt * 7);
+        const acc = (c.vs - was) / dt;
+        c.moved = v > 1.5 ? 8 : Math.max(0, c.moved - dt);          // (parked long ago = dark; stopped at a light just now = lit)
+        const braking = !c.hit && (acc < -DRIVER.brakeAt || (v < 0.5 && c.moved > 0));
+        c.brk = braking ? Math.min(1, c.brk + dt * 10) : Math.max(0, c.brk - dt * 5);
+        const to = c.sigTo != null ? c.sigTo - c.d : c.dTarget - c.d;
+        c.sig = c.hit ? 2 : !c.free && Math.abs(to) > 0.9 && v > 1 ? Math.sign(to) * (c.dir || 1) : Math.abs(to) > 0.25 && !c.free ? c.sig : 0;
+        // the springs (near her only)
+        if (d2 > DRIVER.near * DRIVER.near || !o.visible) { if (c.lean) { c.lean = null; o.rotation.x = o.rotation.z = 0; } c.hPrev = null; return; }
+        const h = c.h, dh = c.hPrev == null || c.hit ? 0 : Math.atan2(Math.sin(h - c.hPrev), Math.cos(h - c.hPrev)) / dt;
+        c.hPrev = h;
+        const L = c.lean || (c.lean = { p: 0, r: 0, vp: 0, vr: 0, dh: 0 });
+        L.dh += (dh - L.dh) * Math.min(1, dt * 8);
+        const tp = Math.max(-0.03, Math.min(0.045, -acc * DRIVER.pitch)), tr = Math.max(-0.05, Math.min(0.05, v * L.dh * DRIVER.roll));
+        for (let left = Math.min(dt, 0.1); left > 1e-5; left -= 1 / 60) {
+            const s = Math.min(left, 1 / 60);
+            L.vp += ((tp - L.p) * DRIVER.k - L.vp * DRIVER.c) * s; L.p += L.vp * s;
+            L.vr += ((tr - L.r) * DRIVER.k - L.vr * DRIVER.c) * s; L.r += L.vr * s;
+        }
+        if (o.rotation.order !== "YXZ") o.rotation.order = "YXZ";
+        o.rotation.x = L.p; o.rotation.z = L.r;
     }
 
     collide(c, player) {
