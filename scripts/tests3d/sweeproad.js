@@ -111,6 +111,19 @@ async function crash(t) {
   await t.until(`window.__crashes.length > 0`, "the oncoming car reaches her", 20000);
   const over = await g(`window.__crashes.slice()`);
   t.check("crash: stopped on the wrong side, facing them, rolling back a little: not THEIR fault", over.length > 0 && over[0].fault === "lulu", JSON.stringify(over));
+  // ── 3c. …and a parked BUS she rams, heavy enough to throw her back, is no more at fault than the cruiser was ──
+  await g(`(ctx.traffic.clear(), ctx.G.hearts = 3, ctx.G.invT = 0, window.__crashes = [], (() => { const r = ctx.world.road, s = ctx.car.s + 40, p = r.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75;
+    ctx.car.vx = Math.sin(p.h) * 20; ctx.car.vz = Math.cos(p.h) * 20; ctx.traffic.add("roadevents_bus", s + 22, 1.75, 1, 0, { ai: (dt, c) => { c.speed = 0; } }); })(), true)`);
+  await t.until(`window.__crashes.length > 0`, "she reaches the bus", 20000);
+  const bus = await g(`window.__crashes.slice()`);
+  t.check("crash: ramming a parked bus is HER fault, although it throws her back", bus.length > 0 && bus[0].fault === "lulu", JSON.stringify(bus));
+  // ── 3d. …while one that has wandered over into HER lane is at fault, however fast she was ──
+  await g(`(ctx.traffic.clear(), ctx.G.hearts = 3, ctx.G.invT = 0, window.__crashes = [], (() => { const r = ctx.world.road, s = ctx.car.s + 40, p = r.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75;
+    ctx.car.vx = Math.sin(p.h) * 20; ctx.car.vz = Math.cos(p.h) * 20; ctx.traffic.add("sedan", s + 30, 1.75, -1, 14, { ai: (dt, c) => { c.s -= c.speed * dt; } }); })(), true)`);
+  await t.until(`window.__crashes.length > 0`, "they meet", 20000);
+  const cross = await g(`window.__crashes.slice()`);
+  t.check("crash: an oncoming car in HER lane is THEIR fault", cross.length > 0 && cross[0].fault === "them", JSON.stringify(cross));
+  await W.moved(t);      // (she was put on her spots by the test)
   await W.pause(t, false);
   await g(`(ctx.traffic.clear(), L3.setState("title"), true)`);
   await t.frames(4);
