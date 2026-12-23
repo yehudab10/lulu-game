@@ -415,9 +415,14 @@ for _n, _f in (("bag", _bag), ("kugel", _kugel), ("pearls", _pearls), ("wrap", _
 
 
 @shape
-def headband(m):          # padded velvet, high at the crown, thin behind the ears
+def headband(m): _headband(m)
+@shape
+def headbandB(m): _headband(m, 1.085)          # (over the big & bouncy)
+
+
+def _headband(m, big=1.0):          # padded velvet, high at the crown, thin behind the ears
     n = m.cols(20); path, r, k = [], [], 1.135; tl = .30
-    for a in np.linspace(-1.80, 1.80, n + 1): d = np.array([math.sin(a), math.cos(a) * math.cos(tl), math.cos(a) * math.sin(tl)]); f = max(0, math.cos(a * .87)) ** .7; k = 1.03 + .10 * S(1.80, 1.30, abs(a)); e = d / np.sqrt(((d / (HR * [k, 1.13, k])) ** 2).sum()); path.append(HC + e + d * .012 * f); r.append((.010 + .022 * f, .007 + .017 * f))
+    for a in np.linspace(-1.80, 1.80, n + 1): d = np.array([math.sin(a), math.cos(a) * math.cos(tl), math.cos(a) * math.sin(tl)]); f = max(0, math.cos(a * .87)) ** .7; k = 1.03 + .10 * S(1.80, 1.30, abs(a)); e = d / np.sqrt(((d / (HR * [k * big, 1.13 * big, k * big])) ** 2).sum()); path.append(HC + e + d * .012 * f); r.append((.010 + .022 * f, .007 + .017 * f))
     m.tube(path, [(a, b) for a, b in r], 9, "velour", ACC, on("Head"), front=(0, .3, 1) if 0 else (0, 1, .3), fuzz=.9, caps=True) if 0 else m.sheet(*_band(path, r, m.cols(9), HC), wrap=True, cell="velour", slot=ACC, fuzz=.9)
 
 
@@ -524,6 +529,37 @@ def sheitel(m):
     m.bit = "topshades"; topshades(m); m.bit = "all"
 
 
+def salon_hair(m, file, tris):
+    """Fabio's two styles as he makes them (today's rigs), on her new head: the same curls, with a third of the corners"""
+    import bpy
+    b = open(os.path.join(HERE, "..", "..", "assets", file), "rb").read(); l = struct.unpack("<I", b[12:16])[0]; J = json.loads(b[20:20 + l]); D = b[28 + l:]
+    def rd(i): a = J["accessors"][i]; v = J["bufferViews"][a["bufferView"]]; t = {5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]; n = 3 if a["type"] == "VEC3" else 1; assert not v.get("byteStride") or v["byteStride"] == 12; return np.frombuffer(D, t, a["count"] * n, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, n)
+    pr = next(p for me in J["meshes"] for p in me["primitives"] if J["materials"][p["material"]]["name"] == "Hair"); P = rd(pr["attributes"]["POSITION"]).astype(float); I = rd(pr["indices"]).reshape(-1, 3).astype(int); P = np.stack([P[:, 0] * 1.09, 1.594 + (P[:, 1] - 1.562) * 1.10, P[:, 2] * 1.11 + .006], 1)
+    me = bpy.data.meshes.new("h"); me.from_pydata([tuple(p) for p in P], [], [tuple(int(i) for i in t) for t in I]); o = bpy.data.objects.new("h", me); bpy.context.scene.collection.objects.link(o); w = o.modifiers.new("w", "WELD"); w.merge_threshold = .0004; d = o.modifiers.new("d", "DECIMATE"); d.ratio = min(1, tris / len(I)); dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg).to_mesh(); e.calc_loop_triangles(); V = np.array([v.co for v in e.vertices]); N = np.array([v.normal for v in e.vertices]); T = [tuple(t.vertices) for t in e.loop_triangles]; bpy.data.objects.remove(o)
+    at = {}
+    for t in T:
+        if np.linalg.norm(np.cross(V[t[1]] - V[t[0]], V[t[2]] - V[t[0]])) < 1e-10: continue
+        A = [math.atan2(V[v][0], V[v][2]) / PI for v in t]; back = max(A) - min(A) > 1          # (the picture's two ends meet behind her)
+        q = []
+        for v, a in zip(t, A):
+            a = a + 2 if back and a < 0 else a; key = (v, round(a, 4))
+            if key not in at: at[key] = m.corner(V[v], N[v], uv_at("hair", (a + 1) / 3, np.clip((1.88 - V[v][1]) / .80, 0, 1)), (1, 1, 1), (HAIR, CLOTH, .45, 0), head_w(V[v]))
+            q.append(at[key])
+        m.I.append(tuple(q)); m.B.append("hair")
+    n = m.cols(18); th = np.linspace(-PI, PI, n + 1); k = 1.045; top = HR[1] * k; R = m.rows(6); P = []          # (her own hair under it, close to the head)
+    for i in range(R + 1):
+        r = []
+        for a in th: f = (.125 - .175 * S(.28, .46, abs(a) / PI)) * 1.1; d = i / R * (math.acos(min(1, f / top)) * top if f >= 0 else top * PI / 2 - f); y = top * math.cos(d / top) if d < top * PI / 2 else top * PI / 2 - d; h = hr(max(min(HR[1] * .9999, y / k), -HR[1] * .55)); r.append(HC + [h[0] * k * math.sin(a), y, h[1] * k * math.cos(a)] if i else HC + [0, top, 0])
+        P.append(r)
+    m.sheet(P, lambda i, j: (j / n, .1 + .6 * i / R), on("Head"), "hair", HAIR, gloss=.45, wrap=True, cut=lambda i, j: "hair")
+
+
+@shape
+def bouncy(m): salon_hair(m, "lulu_rig_bouncy.glb", {1.0: 1900, .6: 800}.get(m.q, 380))
+@shape
+def avigail(m): salon_hair(m, "lulu_rig_avigail.glb", {1.0: 3000, .6: 1100}.get(m.q, 420))
+
+
 def topshades(m):          # pushed up into her hair, as she always has them
     k = m.cols(14); up, out = np.array([0, .60, -.80]), np.array([0, .80, .60])
     for sg in (1, -1):
@@ -534,7 +570,7 @@ def topshades(m):          # pushed up into her hair, as she always has them
 
 
 # ── out ──────────────────────────────────────────────────────────────────────────────────────────
-SLOT = {**{k: "top" for k in ("blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
+SLOT = {**{k: "top" for k in ("blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", "bouncy": "hair", "avigail": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
 STAND = {"head": "head", "hair": "sheitel", "top": "blouse", "skirt": "aline", "legs": "legs", "shoes": "flats"}          # (what shades a piece: herself in her own clothes)
 
 

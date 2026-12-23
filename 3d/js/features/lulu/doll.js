@@ -20,6 +20,13 @@ export function loadShape(s, l = 1) {
     return WAIT.get(f);
 }
 export const loadShapes = (l, level = 1) => Promise.all(l.map(s => loadShape(s, level)));
+/** A shape made on the device (a job's uniform): corners [{ p, n, c: linear colour, w: [[bone, weight]] }] + their numbers; the same at every level. */
+export function addShape(s, V, I, info = {}) {
+    const n = V.length, L = { n, bits: { all: [0, I.length] }, P: new Int16Array(n * 4), N: new Int8Array(n * 4), T: new Uint16Array(n * 2), C: new Uint8Array(n * 4), K: new Uint8Array(n * 4), J: new Uint8Array(n * 4), W: new Uint8Array(n * 4), I: Uint16Array.from(I) }, uv = [992 / 1024 * 65535, 288 / 1024 * 65535];
+    V.forEach((v, i) => { for (let e = 0; e < 3; e++) { L.P[i * 4 + e] = Math.round(v.p[e] / 2.5 * 32767); L.N[i * 4 + e] = Math.round(v.n[e] * 127); L.C[i * 4 + e] = Math.round(Math.sqrt(v.c[e]) * 255); } L.C[i * 4 + 3] = 255; L.K[i * 4 + 2] = 90; L.T.set(uv, i * 2); let left = 255; v.w.forEach(([b, k], e) => { const q = e === v.w.length - 1 ? left : Math.min(left, Math.round(k * 255)); L.J[i * 4 + e] = b; L.W[i * 4 + e] = q; left -= q; }); });
+    const x = { name: s, lods: [L, L] }; SHAPES.set(s, x); SHAPES.set(s + ".near", x); addShape.info[s] = info;
+}
+addShape.info = {};
 const levelOf = (s, l) => (l ? SHAPES.get(s).lods[l - 1] : SHAPES.get(s + ".near").lods[0]);
 let uses = 0;
 /** parts [[shape, hidden bits]] at a level → { geo, users } (shared) */
@@ -33,7 +40,7 @@ function madeUp(parts, lod) {
     }
     const P = new Float32Array(n * 3), N = new Int8Array(n * 4), T = new Uint16Array(n * 2), C = new Uint8Array(n * 4), K = new Uint8Array(n * 4), J = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I = new Uint16Array(i); let q = 0;
     for (const [L, from, idx, o] of runs) {
-        from.forEach((v, k) => { const d = o + k; for (let e = 0; e < 3; e++) P[d * 3 + e] = L.P[v * 4 + e] * 2 / 32767; T[d * 2] = L.T[v * 2]; T[d * 2 + 1] = L.T[v * 2 + 1]; for (let e = 0; e < 4; e++) { N[d * 4 + e] = L.N[v * 4 + e]; C[d * 4 + e] = L.C[v * 4 + e]; K[d * 4 + e] = L.K[v * 4 + e]; J[d * 4 + e] = L.J[v * 4 + e]; W[d * 4 + e] = L.W[v * 4 + e]; } });
+        from.forEach((v, k) => { const d = o + k; for (let e = 0; e < 3; e++) P[d * 3 + e] = L.P[v * 4 + e] * 2.5 / 32767; T[d * 2] = L.T[v * 2]; T[d * 2 + 1] = L.T[v * 2 + 1]; for (let e = 0; e < 4; e++) { N[d * 4 + e] = L.N[v * 4 + e]; C[d * 4 + e] = L.C[v * 4 + e]; K[d * 4 + e] = L.K[v * 4 + e]; J[d * 4 + e] = L.J[v * 4 + e]; W[d * 4 + e] = L.W[v * 4 + e]; } });
         I.set(idx, q); q += idx.length;
     }
     const geo = new THREE.BufferGeometry(), at = (k, a, s, z) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, z));
@@ -53,7 +60,7 @@ export function material(map, soft = false) {
 attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec2 luFace; varying vec4 vLu; varying vec3 vLf; varying vec2 vLo;`)
             .replace("#include <uv_vertex>", `#include <uv_vertex>
 { int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : 0.0);
-  vLo = k == 1 ? (vec2(${f(EYES[0], EYES[1])}) + (luTint.xy * vec2(${EYES[2]}.0, ${EYES[3]}.0) + vec2(luFace.x * ${EYES[2]}.0, 0.0)) / 1024.0) : k == 2 ? (vec2(${f(MOUTH[0], MOUTH[1])}) + (luTint.xy * vec2(${MOUTH[2]}.0, ${MOUTH[3]}.0) + vec2(luFace.y * ${MOUTH[2]}.0, 0.0)) / 1024.0) : vec2(${f(...NOTHING)}); }`);
+  vLo = luFace.x < -0.5 ? vec2(${f(...NOTHING)}) : k == 1 ? (vec2(${f(EYES[0], EYES[1])}) + (luTint.xy * vec2(${EYES[2]}.0, ${EYES[3]}.0) + vec2(luFace.x * ${EYES[2]}.0, 0.0)) / 1024.0) : k == 2 ? (vec2(${f(MOUTH[0], MOUTH[1])}) + (luTint.xy * vec2(${MOUTH[2]}.0, ${MOUTH[3]}.0) + vec2(luFace.y * ${MOUTH[2]}.0, 0.0)) / 1024.0) : vec2(${f(...NOTHING)}); }`);
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vLu; varying vec3 vLf; varying vec2 vLo;")
             .replace("#include <map_fragment>", `vec4 luT = texture2D(map, vMapUv), luO = texture2D(map, vLo); diffuseColor.rgb = mix(luT.rgb * mix(vec3(1.0), vLu.rgb, luT.a), luO.rgb, luO.a) * mix(vec3(0.46, 0.34, 0.40), vec3(1.0), vLu.a);`)
             .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.94, 0.24, vLf.x);")

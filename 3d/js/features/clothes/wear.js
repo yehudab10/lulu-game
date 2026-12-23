@@ -171,6 +171,7 @@ function limbsOf(obj) {
 export function dress(obj, outfit) {
     if (!obj) return obj;
     const o = clean(outfit === undefined ? S.wear : outfit);
+    if (obj.userData.dress) { const a = pieceById(o.acc); obj.userData.dress(o, a && ACC_SHAPES.has(a.shape) ? () => accParts(a) : null); obj.userData.outfitKey = encode(o); return obj; }          // (the new Lulu: features/lulu/newlulu.js)
     const col = colorsOf(o);
     obj.traverse(m => {
         if (!m.isMesh || m.userData.outfit) return;

@@ -161,7 +161,7 @@ def occlusion(m, base, rays=56, reach=.30, floor=.34):
 
 
 def write(path, name, lods, aos):
-    """[u32 the header's length] [json] then per level: position i16 x 3 (over 2 m) + pad, normal i8 x 4, uv u16 x 2, colour u8 x 4 (tint, light), kind u8 x 4 (slot, kind, gloss, fuzz), joints u8 x 4, weights u8 x 4; then its corners' numbers u16, bit by bit"""
+    """[u32 the header's length] [json] then per level: position i16 x 3 (over 2.5 m) + pad, normal i8 x 4, uv u16 x 2, colour u8 x 4 (tint, light), kind u8 x 4 (slot, kind, gloss, fuzz), joints u8 x 4, weights u8 x 4; then its corners' numbers u16, bit by bit"""
     head = {"name": name, "joints": JOINTS, "lods": []}; body = bytearray()
     for m, ao in zip(lods, aos):
         n = len(m.P); bits = list(dict.fromkeys(m.B)); idx = []; tab = {}
@@ -170,7 +170,7 @@ def write(path, name, lods, aos):
         for i, w in enumerate(m.W):
             for c, (b, k) in enumerate(w): J[i, c] = JI[b]; W[i, c] = k
         W = np.round(W * 255).astype(int); W[np.arange(n), W.argmax(1)] += 255 - W.sum(1); C = np.concatenate([np.array(m.C, float).reshape(n, 3), np.asarray(ao).reshape(n, 1)], 1); K = np.array([(a, b, round(g * 255), round(f * 255)) for a, b, g, f in m.K])
-        P = np.concatenate([np.array(m.P) / 2 * 32767, np.zeros((n, 1))], 1).round().astype("<i2"); N = np.concatenate([np.array(m.N) * 127, np.zeros((n, 1))], 1).round().astype("i1")
+        P = np.concatenate([np.array(m.P) / 2.5 * 32767, np.zeros((n, 1))], 1).round().astype("<i2"); N = np.concatenate([np.array(m.N) * 127, np.zeros((n, 1))], 1).round().astype("i1")
         while len(body) % 4: body.append(0)
         head["lods"].append({"at": len(body), "n": n, "i": len(idx), "bits": tab}); body += P.tobytes() + N.tobytes() + (np.clip(np.array(m.T), 0, 1) * 65535).round().astype("<u2").tobytes() + (np.clip(C, 0, 1) * 255).round().astype("u1").tobytes() + np.clip(K, 0, 255).astype("u1").tobytes() + J.tobytes() + W.astype("u1").tobytes() + np.array(idx, "<u2").tobytes()
     js = json.dumps(head, separators=(",", ":")).encode(); js += b" " * (-(4 + len(js)) % 4); open(path, "wb").write(struct.pack("<I", len(js)) + js + bytes(body)); return os.path.getsize(path)
