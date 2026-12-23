@@ -40,7 +40,7 @@ import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
+import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS } from "./jump.js";
 import { freeSkeleton } from "../lulu/person.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -2951,6 +2951,8 @@ ctx.foot = {
     addFrame(fn) { FRAMES.push(fn); },
     /** 🚓 ci/robbery: when the cop's hand is on her — fn(charges, chase) → a promise (see caught()) to play a scene first, or null. */
     onCaught(fn) { if (typeof fn === "function" && !CAUGHT.includes(fn)) CAUGHT.push(fn); },
+    /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */
+    addFloor(fn) { FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

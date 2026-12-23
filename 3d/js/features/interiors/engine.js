@@ -104,6 +104,13 @@ if (ctx.TEST) window.__interiors = { force, get room() { return cur; }, S };
 
 // ── DOM: fade curtain, title chip ────────────────────────────────────────
 css("interiors", `
+/* ✋ in a room sits where it sits on the street: under the RIGHT thumb (it used the driving column, beside the stick: one thumb had to walk AND press). USE has its own
+   corner, so LEAVE never slides into the place where USE was a moment ago. Shows and shoots keep their own keys at the bottom: there the column stands higher. */
+body.lulu-interior.touch:not(.arcade-play) #touchExtra { left: auto; right: max(18px, env(safe-area-inset-right)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 108px); flex-direction: column-reverse; align-items: flex-end; }
+body.lulu-interior.touch:not(.arcade-play) #tx_intTalk { position: absolute; right: 0; bottom: -108px; width: 96px; height: 96px; font-size: 40px; background: rgba(255, 193, 7, 0.92); color: #2b1b2e; }
+@media (max-aspect-ratio: 1/1) { body.lulu-interior.touch.bw-seat #touchExtra, body.lulu-interior.touch.bw-play #touchExtra, body.lulu-interior.touch.dentshoot #touchExtra { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 258px); } }
+@media (min-aspect-ratio: 1/1) { body.lulu-interior.touch:not(.arcade-play) #touchExtra { right: calc(max(18px, env(safe-area-inset-right)) + 108px); bottom: max(22px, env(safe-area-inset-bottom)); flex-direction: row-reverse; align-items: flex-end; } body.lulu-interior.touch:not(.arcade-play) #tx_intTalk { right: -108px; bottom: 0; }
+    body.lulu-interior.bw-play #tx_intUp, body.lulu-interior.dentshoot #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
 #intFade { position: fixed; inset: 0; background: #0d0710; opacity: 0; pointer-events: none; display: flex; align-items: center;
   justify-content: center; color: #fff; font: 700 30px var(--font); letter-spacing: .04em; }
 #intFade.on { pointer-events: auto; }

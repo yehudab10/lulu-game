@@ -47,7 +47,7 @@ for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]
     // ✋
     d.on = rt.hot({ id: "on", x: 1.8, z: DOORS[0], r: 3.2, enabled: () => d.here && !d.leave, label: LB.on + v.sign, action: () => board(rt) });
     rt.hot({ id: "down", x: 2.35, z: -2.6, r: 1.0, label: LB.down, enabled: () => !d.leave, action: () => { d.leave = true; v.leave = v.down; rt.leave(); } });
-    rt.hot({ id: "bench", x: q.x - 0.6, z: q.z, r: 0.85, label: LB.sit, enabled: () => !d.leave && !d.here, action: () => { d.sat = !d.sat; } });
+    rt.hot({ id: "bench", x: q.x - 0.6, z: q.z, r: 0.85, label: () => (d.sat ? "Stand up" : LB.sit), enabled: () => !d.leave && !d.here, action: () => { d.sat = !d.sat; } });
     rt.askLeave = async () => { d.leave = true; v.leave = v.down; rt.leave(); };
     d.win.tick(0); light(rt);
 }
