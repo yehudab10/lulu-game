@@ -98,13 +98,33 @@ green after the fixes (15708433c); `favors`, `talk`, `drivepast`, `talkrules`, `
 **How far each was played:** `carton` = asked + thanked only; flying the halva home was not. Three rooms' thanks were checked by data, not in the picture (hospital, Dent: my walker came late).
 The trip through Manhattan's tunnel itself and Lakewood by night: not played. The first TEN minutes: only the first one.
 
+## PART 6 (2026-12-23): minutes 2 to 10, an evening in Lakewood, bed
+**Played** upright: a new save by pad + thumb (first shift, bowling, the first drive to the lake, dinner, the phone, a chase, an arrest, a knock-out); then the evening
+(Lakewood's exit, a pizza shift, the pizza shop, the coach stop, 22:00 at home). Skipped by code: Midwood's highway from 3.9 to 11.2 km, and the walk between Midwood's places after the coach stop.
+**What stood in a new player's way, fixed:**
+- Upright, Ima's very first words were never on the screen: her door is off its side (`bubbles.js`: `edge`).
+- Every goal line said how far, never where. An arrow beside the distance (`hud.js › aimTick`, `at:`): Ima's list, shifts, careers' calls, rides, valet, lost things, Refael, the getaway car.
+  On the highway it follows the road. The light over a highway place on her list never showed either (`places.spots()` has no x / z).
+- The first shift could be up to ~1,000 m of zigzag in 190 s: not possible on foot. Doors come in walking order and fit the clock (`shifts.js › goodRound`).
+- At her own car the ✋ said SHOOT A HOOP. On foot, a goal out of town led half a mile to the ramp: her car first. "Find a car to borrow" beside her own.
+- Anybody walking past pulled the lens from 8 m to the top of her head (`crowd.js`: only somebody who stays there).
+- A neighbor's text opened a chat with nothing to press; the answer was another row (`addPin`'s `thread`). Its answers now say what she knows.
+- After dinner nothing was on the screen and nobody spoke: Ima sends her somewhere new (`day › AFTER_DINNER`, first six days, by day).
+- Shops: the one big button was Pocket it, buying was a tap on the small picture. Buy it is the big one.
+- ❚❚ lay on SKIP in every long scene. The coach stop: behind the shelter's wall, no word how long, still seated when it came. Bed was a joke beside the bed.
+- Words: "Talk to Last in line", an Erev-Shabbos shopper on a Wednesday, `"Psst` (a ✋ cut inside somebody's own words), "full this run".
+**Tests:** `firstten` (16 checks) + `evening` (11): on the code before (69cd393ca) every one red except "seen from the foot of the bed"; green now.
+The close set (95 files) is running on the branch; results go here.
+
 ## HAND-OVER (for the next session)
-**Left from part 5, best first**
-0. LAND: the hotfix 74a89c77 first, then the branch (close set: see the end of this file's PART 5 tests line). `land.sh` is refused in this session.
-1. The first ten minutes after the first: the first job, the first drive out of town, the first crash, what the phone says.
-2. The evening from Lakewood on: a shop there, the coach or the road back, bed at one. `carton` with a real flight.
-3. Tools: `zz_repl.js` + a stick walker (A* on `ctx.unstuck.normal`), a thumb over CDP, a highway driver. Not in the repo; the recipe: a test file that takes code over HTTP, the
-   page's `__pad.axes` written every step, `REPL_HOUR` shifting `Date` before boot.
+**Left, best first**
+1. `carton` with a real flight: still only asked + thanked.
+2. The coach ride itself and the road back at night (the stop was played, not the ride); an evening that ends in a house of her own (the bed there uses the same code, seen only in Ima's house).
+3. Seen, not fixed (road's): in a traffic stop the lens looks at Lulu's back past the cruiser, the officer talks off the picture. Leaving Pizza Shmizza the line stands between her and the lens.
+   Lulu sleeps with her eyes open (the model has no lids). East Midwood Lanes' window shows groceries (newlook).
+4. `playershops` orders have no distance on their line, so no arrow. Labels in CAPS on the street that name the thing.
+5. A page to play in: `scripts/tests3d/zz_repl.js` (kept out of git by `.git/info/exclude`): code over HTTP; A* over `ctx.unstuck.normal`; a driver over `plan.js › pathNodes` that brakes and
+   backs out; the exit by `ctx.town.debug.rampRoute`; `Date` shifted by an init script, then boot again; `testclock.js › TC.idleMs = 1e9` so the game waits while you think. State = `"interior"` before you trust `__interiors.room`.
 
 **Left from part 4 (1 = mostly done above)**
 1. The rest of the evening, by real walking and driving: the highway, Lakewood, a side job from start to end, the coach, the phone's Messages, night and bed. Four more flaws at least.
