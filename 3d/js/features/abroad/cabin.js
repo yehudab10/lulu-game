@@ -155,7 +155,7 @@ function build(rt) {
     rt.lulu.obj.position.set(mine.x, 0, 0.45); rt.lulu.obj.rotation.y = Math.PI;
     d.sit = { x: mine.x, z: mine.z, ry: -Math.PI / 2 };
     rt.luluPose = { sit: true };
-    rt.wait(0.8).then(() => { if (!rt.disposed) rt.bubble(L.cabinIn.replace("{seat}", st.seat || (biz ? "1A" : "6A")), rt.lulu.obj, 3); });
+    rt.wait(0.8).then(() => { if (!rt.disposed) rt.bubble((st.dir === "back" ? L.cabinHome : L.cabinIn).replace("{seat}", st.seat || (biz ? "1A" : "6A")), rt.lulu.obj, 3); });
     // ✋ one menu in her seat
     rt.hot({ id: "flight", x: mine.x, z: mine.z, r: 1.6, label: () => d.t > CABIN.sleepAfter ? `${L.sleepLabel} · ✈️ more` : "✈️ In flight", action: r => menu(r) });
     rt.askLeave = async () => { await rt.say("Lulu", "Get off? We're at thirty-six thousand feet. I checked the door. It's a no.", { emoji: "🚪" }); };

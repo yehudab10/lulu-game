@@ -30,8 +30,8 @@ async function render(key, colors, size, yaw, frame) {
     const rim = new THREE.DirectionalLight("#d6ecff", 1.3);
     rim.position.set(2.2, 2.4, -2.4);
     scene.add(keyL, keyL.target, rim);
-    const obj = cloneWithColors(models[key], colors);
-    if (String(key).startsWith("luluPerson") && !(colors && colors.Top) && ctx.clothes) { try { ctx.clothes.dress(obj); } catch (e) { /* plain */ } }
+    const now = ctx.lulu && ctx.lulu.still ? await ctx.lulu.still(key, colors) : null, obj = now || cloneWithColors(models[key], colors);
+    if (!now && String(key).startsWith("luluPerson") && !(colors && colors.Top) && ctx.clothes) { try { ctx.clothes.dress(obj); } catch (e) { /* plain */ } }
     scene.add(obj);
     obj.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(obj);
@@ -54,7 +54,7 @@ async function render(key, colors, size, yaw, frame) {
         r.setRenderTarget(prev);
         r.setClearColor(cc, ca);
         rt.dispose();
-        scene.remove(obj);
+        scene.remove(obj); if (now) now.userData.doll.free();
     }
     const c = document.createElement("canvas");
     c.width = c.height = S;

@@ -62,10 +62,12 @@ function* sortSteps(mesh) {
     for (let t = 0; t < m; t += 3) { const k = of[t / 3]; let w = start[k]; out[w++] = I ? I[t] : t; out[w++] = I ? I[t + 1] : t + 1; out[w++] = I ? I[t + 2] : t + 2; start[k] = w; }
     const cuts = STEPS.map(s => { let a = 0, z = mid; for (const k of head0) { if (S[k] >= s) break; a += B[k][6] * 3; } for (const k of tail) { if (S[k] < s) break; z += B[k][6] * 3; } return [a, z - a]; });
     const sun = [mid, cuts[SH][0] + cuts[SH][1] - mid];
-    if (gone.has(g)) return null;
-    g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g);
-    if (mesh.castShadow && sun[1] < m) { mesh.onBeforeShadow = () => { k0 = g.drawRange.start; k1 = g.drawRange.count; g.drawRange.start = sun[0]; g.drawRange.count = sun[1]; }; mesh.onAfterShadow = () => { g.drawRange.start = k0; g.drawRange.count = k1; }; }
-    return (mesh.userData.detail = { all: m, cuts, sun });
+    // (somebody gave it another list while it was being sorted — artblock/cut.js takes the new block's pieces out: that list stays, drawn whole)
+    if (gone.has(g) || (g.index ? g.index.array : null) !== I) return null;
+    const list = new THREE.BufferAttribute(out, 1);
+    g.setIndex(list); forgetTree(g);
+    if (mesh.castShadow && sun[1] < m) { mesh.onBeforeShadow = () => { k0 = g.drawRange.start; k1 = g.drawRange.count; if (g.index !== list) return; g.drawRange.start = sun[0]; g.drawRange.count = sun[1]; }; mesh.onAfterShadow = () => { g.drawRange.start = k0; g.drawRange.count = k1; }; }
+    return (mesh.userData.detail = { all: m, cuts, sun, list });
 }
 const SH = STEPS.indexOf(TUNE.SHADOW), gone = new WeakSet(), LIVE = new Set(), TODO = [];
 let k0 = 0, k1 = Infinity, job = null, turn = 0;
@@ -81,6 +83,7 @@ export function cutAt(mesh, d) {
     const D = mesh.userData.detail; if (!D) return;
     const least = d < TUNE.FROM ? 0 : d * (TUNE.K[ctx.gfx ? ctx.gfx.tier : "medium"] || TUNE.K.medium); let i = -1;
     while (i + 1 < STEPS.length && STEPS[i + 1] <= least) i++;
+    if (mesh.geometry.index !== D.list) i = -1;          // (the numbers are of the list sorted here: any other one is drawn whole, or whole walls were missing from afar on Avenue J)
     const R = mesh.geometry.drawRange; R.start = i < 0 ? 0 : D.cuts[i][0]; R.count = i < 0 ? Infinity : D.cuts[i][1];
 }
 const _b = new THREE.Box3();

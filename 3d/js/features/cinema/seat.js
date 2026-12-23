@@ -28,6 +28,7 @@ export function seatMode(rt, o) {
     const press = id => { const b = BTN[id]; b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120); S.pose = id; S.poseT = { clap: 0.8, laugh: 1.4, eat: 1.3, throw: 0.9, shush: 1.1, hat: 1.2, share: 0.9, take: 0.9 }[id] || 0; if (id === "clap") { S.clapT = 0; applause(0.8, 0.2); } if (id === "laugh") { S.laughT = 0; for (let i = 0; i < 4; i++) setTimeout(() => babble("ha", { f: 330 - i * 14, size: 1.2, d: 0.13 }, 0.2), i * 150); } if (id === "duck") S.duck = !S.duck; o.act(id, S); };
     rt.camFn = (r, dt, snap) => camera(r, dt, snap, S, o);
     return {
+        up: true,
         update(r, dt, P) {
             S.laughT += dt; S.clapT += dt; if (P.back) return o.leave(S) !== false; for (const id of ACTS) BTN[id].classList.toggle("no", !o.has(id)); const vis = ACTS.filter(o.has); bar.style.zoom = vis.length > 6 ? 6 / vis.length : ""; bar.style.opacity = o.busy && o.busy() ? 0 : ""; const hot = o.hot(); if (hot && hot !== S.wasHot) S.sel = Math.max(0, vis.indexOf(hot)); S.wasHot = hot;
             if (P.navRight || P.right) S.sel++; if (P.navLeft || P.left) S.sel += vis.length - 1; S.sel %= Math.max(1, vis.length); if (P.interact || P.confirm) press(vis[S.sel]); while (queue.length) { const q = queue.shift(); if (o.has(q)) press(q); } for (const id of ACTS) { BTN[id].classList.toggle("sel", input.device !== "touch" && vis[S.sel] === id); BTN[id].classList.toggle("call", hot === id); }

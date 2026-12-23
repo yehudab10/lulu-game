@@ -15,7 +15,7 @@
 // Stats: clothesBought. Dina's mode: never touched (no Lulu there).
 import { ctx, on } from "../../core/ctx.js";
 import { PIECES, SLOTS, SHOPS } from "./data.js";
-import { S, current, owns, wear, encode, decode, dress, addOwned, wearDebug } from "./wear.js";
+import { S, current, owns, wear, encode, decode, dress, seen, addOwned, wearDebug } from "./wear.js";
 import { enterShop, enterAs, addDoors, shopDebug } from "./shop.js";
 import { placeCloset, closetDebug } from "./closet.js";
 import { airDebug } from "./airdoor.js";
@@ -40,7 +40,7 @@ setInterval(publish, 2000);
 const outfitOf = p => decode(p && p.x && typeof p.x.ot === "string" ? p.x.ot : "");
 
 ctx.clothes = {
-    current, owns, wear, encode, decode, dress,
+    current, owns, wear, encode, decode, dress, seen,
     pieces: PIECES, slots: SLOTS, shops: SHOPS,
     enterShop, enterAs, outfitOf, placeCloset,
     /** 👜 a limited piece's world stock: { limited, total, left, online, n } — the ONE place the shelf asks */

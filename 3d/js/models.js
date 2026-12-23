@@ -231,6 +231,10 @@ function warmShaders(root) {
 /** Load models by key (cached). */
 export function ensureModels(keys) { return Promise.all(keys.map(loadOne)); }
 
+/** Something else the first picture of HER can't do without (the new Lulu's picture + shapes): a run waits for it, never longer than 12 s, and goes on without it if it fails. */
+const WAITS = [];
+export const bootWait = p => { const w = Promise.race([p.catch(e => console.error("[models] boot", e)), new Promise(r => setTimeout(r, 12000))]).then(() => { WAITS.splice(WAITS.indexOf(w), 1); }); WAITS.push(w); };
+
 /** Boot: load everything registered with preload: true — of it, first what the title's picture shows (THE FIRST START, above). */
 export async function loadModels(onProgress) {
     let onward = false; try { onward = /[?&](party|friend)=/.test(location.search) || !!sessionStorage.getItem("luluParty"); } catch (e) { /* no storage */ }
@@ -239,6 +243,7 @@ export async function loadModels(onProgress) {
     const keys = [...PRELOAD].filter(k => !START.later.includes(k));
     let done = 0;
     await Promise.all(keys.map(k => loadOne(k).then(() => { done++; if (onProgress) onProgress(done / keys.length); })));
+    if (WAITS.length && !START.on) await Promise.all(WAITS);          // (the title first: then startModels() waits)
     START.hold = START.on;          // (from here until her street is in, what the features ask for waits its turn)
     return models;
 }
@@ -249,7 +254,7 @@ export function titleUp() {
     addEventListener("click", other, true);          // (a controller's ✕ and Enter click the button too: hud.js)
 }
 /** May a run start? (the few models the title came up without: in) — else the promise to wait for. */
-export function startModels() { return START.on && START.later.some(k => !models[k]) ? Promise.all(START.later.map(k => ask(k).catch(() => null))) : null; }
+export function startModels() { return START.on && (WAITS.length || START.later.some(k => !models[k])) ? Promise.all([...START.later.map(k => ask(k).catch(() => null)), ...WAITS]) : null; }
 
 function prepare(root) {
     root.traverse(o => {

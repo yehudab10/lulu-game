@@ -20,6 +20,8 @@ css("broadway", `
 .bw-acts button svg { width: 66%; height: 66%; display: block; } .bw-acts button.down, .bw-acts button:active { transform: translateY(3px) scale(.94); box-shadow: 0 0 0 #2B1B2E; } .bw-acts button.sel { background: #FFD54F; } .bw-acts button.hit { background: #69F0AE; } .bw-acts button.no { display: none; }
 .bw-acts button.call { animation: bwCall .5s infinite alternate; background: #FF80AB; } @keyframes bwCall { to { transform: scale(1.12); } }
 @media (orientation: portrait) { .bw-acts button { width: 52px; height: 52px; } .bw-acts { flex-direction: row; right: auto; left: 50%; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); } body.bw-seat { --bw-up: 78px; } #bwCap { font-size: 19px; } }
+@media (orientation: landscape) { body.bw-seat #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
+@media (orientation: portrait) { body.bw-hint .bw-acts { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); } body.bw-hint.bw-seat { --bw-up: 126px; } }
 body.tv #bwCap { font-size: 32px; } body.tv #bwCap b { font-size: 20px; } body.tv .bw-acts button { width: 74px; height: 74px; } 
 body.bw-seat #hud .int-chip, body.bw-seat #stickZone { opacity: 0; } body.bw-dark #hud .hud-top { opacity: .28; transition: opacity .6s; }
 `);
@@ -72,6 +74,7 @@ export function seatMode(rt, o) {
     };
     rt.camFn = (r, dt, snap) => camera(r, dt, snap, S, o);
     return {
+        up: true,
         update(r, dt, P) {
             S.t += dt; S.clapT += dt; S.laughT += dt; const st = o.stage();
             if (P.back) return o.leave(S) !== false;

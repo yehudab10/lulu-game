@@ -60,6 +60,8 @@ module.exports = {
     t.check("no dark veil left over the picture", await t.L(`!window.__veil || +window.__veil.style.opacity === 0`));
 
     // ── the airport's one-line status doesn't say where she already is ──
+    const held = await t.L(`import("./js/features/abroad/tickets.js").then(TK => { const S = window.__abroad.debug.S, A = window.__abroad.debug, f = TK.onSale("out")[0]; A.passport(); TK.buy(f.k, "economy"); TK.advance("passport"); const late = f.dep - 5, a = TK.status(late).phase; TK.HOLD && (TK.HOLD.k = f.k); const b = TK.status(late).phase; TK.markMissed(late); TK.advance("boarded"); const c = TK.status(late).phase; S.ticket = null; return [a, b, c]; })`);
+    t.check("the gate closes on the late, never on a girl being scanned — and she's aboard", held[0] === "missed" && held[1] === "passport" && held[2] === "boarded", String(held));
     const lab = await t.L(`import("./js/features/abroad/jfk.js").then(m => { const S = window.__abroad.debug, TK = S.TK; S.passport(); const f = TK.onSale ? TK.onSale()[0] : null; if (f) TK.buy && TK.buy(f.k, "economy"); return m.statusLine(undefined, "gate"); })`).catch(e => "ERR " + e);
     t.check("the gate's label says a thing once", (String(lab).match(/Gate 18/g) || []).length <= 1 && !/^ERR/.test(lab), String(lab));
   },
