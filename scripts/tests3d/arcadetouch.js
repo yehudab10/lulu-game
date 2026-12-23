@@ -11,7 +11,7 @@ module.exports = {
   name: "arcadetouch",
   viewport: { width: 844, height: 390 },
   hasTouch: true,
-  query: "&enable=town,law,atmos,world,day,foot,homes,openworld,interiors,decor,clothes,pets,perks",
+  query: "&enable=town,law,atmos,world,foot,homes,openworld,interiors,decor,clothes,pets,perks",
   save2d: { totalCoins: 900, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); }

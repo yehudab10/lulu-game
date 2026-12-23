@@ -9,7 +9,7 @@
 module.exports = {
   name: "playgate",
   viewport: { width: 844, height: 390 },
-  query: "&enable=world,foot,day,town,decor,exits,community",
+  query: "&enable=world,foot,town,decor,exits,community",
   save2d: { totalCoins: 300, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { best: 1000, f: { meta: { tutorialDone: true } } },
   async run(t) {

@@ -63,14 +63,8 @@ export const SEATS_DEFAULT = 4;
 /** The boost only a home of hers makes (perks engine — perks/data.js › BOOSTS.homecooked). */
 export const COOK = { mins: 180, heals: 3, every: 60 };
 
-// ── 📅 STAGE 2a: THE WEEK ─────────────────────────────────────────────────
-/** The errand Ima names by weekday (0 = Sunday): ids of day's errands (market's "glattmahal", day's own "town", ours). */
-export const WEEK = {
-    byDay: { 0: "town", 4: "glattmahal", 5: "purposeFriday" },
-    friday: { id: "purposeFriday", flowers: "FLOWERS BY FRIDAY" },     // (storefronts' sign name: Avenue M, open Wed–Fri)
-};
 /** 📍 The needs layer on the 📱 Map (the phone store's 7 Pro and up — ctx.phonestore.can("needs")); glow: the Max's radar
- *  lights within this many m of a place on her list. */
+ *  lights within this many m of one of her errands. */
 export const NEEDS = { glow: 35 };
 
 // ── 🎉 STAGE 2b: A SIMCHA A REAL WEEK ─────────────────────────────────────
@@ -205,8 +199,6 @@ export const L = {
     pkgAsk: "Why are you looking at me like that. …Is that my mother's handwriting?",
     pkgYes: "📦 From your mother",
     pkgThanks: "A sweater. Rugelach — WHOLE. And a note: \"CALL YOUR MOTHER.\" Three exclamation marks. …Fine. I'm calling. Don't tell her I cried.",
-    listIsrael: "Bubbe says the Brooklyn halva is a lie — give Ima something from Israel (your shelf)",
-    listIsraelIma: "something REAL from Israel off that shelf of yours — your Bubbe won't stop about the halva",
     // only in Israel
     goodDoes: "🧳 goes in your suitcase — you can't get it at home",
     tagFull: "Suitcase full", tagNoCase: "No suitcase",
@@ -279,10 +271,6 @@ export const L = {
     carTrunk: (s, t) => `Seats ${s} · Trunk ${t} grocery bag${t === 1 ? "" : "s"}`,
     homeLine: "your own kitchen (cook → 🍲) · your stash · a hide-out · rent",
     // the week
-    fridayBoth: "Friday: a challah from Challah-Day Inn + flowers from Flowers by Friday (Avenue M)",
-    fridayBakery: "Friday: now a challah from Challah-Day Inn (by Lulu's block)",
-    fridayFlowers: "Friday: now flowers from Flowers by Friday (Avenue M) — they close at 1!",
-    fridayIma: "a challah from the bakery and flowers for the table — before everything closes, it's FRIDAY",
     // the simcha
     doorNo: ["\"Mamaleh. It's a SIMCHA. Go home and change — the clothes shop's two blocks. I'll save you a seat.\"",
         "\"In THAT? Your Bubbe is inside. Go. Change. Come back looking like a mentsch.\""],

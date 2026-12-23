@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "shops",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,day",
+  query: "&enable=town,law,atmos,world",
   save2d: { totalCoins: 2000, ownedSkins: ["pink"], selectedSkin: "pink", missiles: 0, pepperSpray: 0, shields: 0, distractedUnlocked: false },
   async run(t) {
     try { await this.body(t); } finally { W.dropRelayErrors(t); }
@@ -181,7 +181,7 @@ module.exports = {
       // the card
       t.check("✋ opens the car card", await look("purple"));
       await t.frames(4);
-      const W0 = await coins();       // (after: Ima's list may tick "say hi to Uncle Refael" as the card opens — once a day)
+      const W0 = await coins();
       t.check("…the real car stands on the lot while she looks", await g(`${D}.D.lifted && ${D}.D.lifted.k === "purple" && !!${D}.D.lifted.obj.parent`));
       t.check("…stats bars + flavour line", await t.L(`document.querySelectorAll("#screenCard .sp-bar").length === 4 && /Royalty/.test(document.querySelector("#screenCard .sp-head").textContent)`));
       t.check("…all 7 cars on the lot as tiles", await t.L(`document.querySelectorAll("#screenCard .dp-opt").length`) === 7);

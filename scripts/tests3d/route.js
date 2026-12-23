@@ -13,7 +13,7 @@ const path = require("path");
 module.exports = {
   name: "route",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,law,atmos,world,day,seasons,market,route,phone",
+  query: "&enable=town,law,atmos,world,seasons,market,route,phone",
   save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); }

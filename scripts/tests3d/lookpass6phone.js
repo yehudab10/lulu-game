@@ -1,5 +1,5 @@
 // 📱 LOOKPASS 6 · F — THE PHONE'S MESSAGES + MAP (ci/lookpass6-phoneapps, 2026-12-16).
-//   MESSAGES  the texts come first (Ima's list, then the conversations, on screen without scrolling), her status rows a
+//   MESSAGES  the texts come first (the conversations, on screen without scrolling), her status rows a
 //             shelf of small drawn tiles under them (not seven rows on top)
 //   MAP       the list starts with what matters (her house / her next stop / shops + town — never an EV charger first),
 //             every row's picture drawn, no emoji at the start of a row's line

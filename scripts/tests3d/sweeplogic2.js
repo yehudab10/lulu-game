@@ -152,7 +152,7 @@ module.exports = {
         return { ok: C.storefronts.enter(f), name: f.name }; })`);
       await t.until(`__lulu3d.state === "interior"`, "into the shop", 30000);
       const n = await g(`window.__st.length`);
-      t.check("Ima's list: walking into one of the town's shops counts for \"Pop into a shop on foot\"", r.ok && n >= 1, JSON.stringify(r) + " stats " + n);
+      t.check("walking into one of the town's shops counts as a walk inside", r.ok && n >= 1, JSON.stringify(r) + " stats " + n);
       await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
 

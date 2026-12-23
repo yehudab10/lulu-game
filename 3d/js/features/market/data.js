@@ -142,13 +142,10 @@ export const LINES = {
     thursday: ["Thursday night. Cholent's on. The whole town is here 'just for a minute.'"],
 };
 
-/** 📝 Ima's list: the Thursday-night shopping (once a day like every list item — features/day). Her three things are TODAY's
- *  three (from the date — the same for friends on one date); they glow on the shelves; pay at a till. */
+/** 🛒 Mrs. Fruchter's shopping (features/purpose: she asks on the street, a yes puts it here). Three things a day (from the date, the
+ *  same for friends on one date); they glow on the shelves; pay at a till. It costs, and nothing pays it back: a favor. */
 export const LIST = {
-    id: "glattmahal", icon: "🛒", short: "The shopping",
-    text: "Ima's shopping at Glatt Mahal (the supermarket in town)",
-    get ima() { return `do the ${new Date().getDay() === 4 ? "Thursday-night " : ""}shopping at Glatt Mahal, the list is on your phone, and NO extra Bamba`; },
-    // (any three cost MORE than the list item pays — features/day PAY.item 25 — so the shopping is a sink: golden rule 5)
+    ask: "shop", who: "Mrs. Fruchter", icon: "🛒",
     things: [
         { id: "challah", icon: "🍞", name: "Two challahs", price: 10 }, { id: "chicken", icon: "🍗", name: "A chicken (for Shabbos)", price: 16 },
         { id: "grape", icon: "🍇", name: "Grape juice (the big one)", price: 10 }, { id: "eggs", icon: "🥚", name: "Eggs (two dozen)", price: 9 },

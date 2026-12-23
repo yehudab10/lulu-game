@@ -88,8 +88,10 @@ function cars() {
     });
 }
 function errands() {
-    if (!ctx.day || !ctx.day.active) return [];
-    return (safe(() => ctx.day.list(), []) || []).slice(0, 30).map(e => ({ id: String(e.id), text: clean(e.text), done: !!e.done, progress: num(e.prog, 0), total: num(e.n, 1) }));
+    // (what she said yes to when somebody asked: the block's errands + the favors. Saved apps know the name; there is no list of jobs from Ima any more)
+    const row = (id, text, done) => ({ id: String(id), text: clean(text), done: !!done, progress: done ? 1 : 0, total: 1 });
+    return (safe(() => ctx.purpose.asks(), []) || []).map(a => row(a.id, a.text, false))
+        .concat((safe(() => ctx.talk.carrying(), []) || []).map(({ f, did }) => row(f.id, did ? `Tell ${f.by}` : f.name, did))).slice(0, 30);
 }
 function jobs() {
     const h = ctx.hustle; if (!h) return [];

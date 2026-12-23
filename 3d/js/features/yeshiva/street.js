@@ -5,7 +5,7 @@
 //    harder for a new car or a lampshade on her head; four at once earns the scrapbook badge; ✋ STARE BACK is a staring contest
 //    she wins by standing still. Never hostile.
 //  Mrs. Weiss (daytime, some days, until her lunch is delivered): hands Lulu Yossi's lunch for row nine (room.js › sleepAction
-//    emits "yeshiva:lunch" — Ima's list picks it up when it's on today's list; no coins from here).
+//    emits "yeshiva:lunch"; no coins from here).
 //  OTD guys (Sammy on the dorm bench, Yitzy at the back of the campus lot, Mo on his stool by the hall's corner): dusk / night, some evenings — funny, warm,
 //    sharp, they know everyone in the yeshiva by name and ask how So-and-so is doing. No cautionary tale, no contempt.
 import { ctx, on, emit, addActor, hook } from "../../core/ctx.js";
@@ -141,8 +141,6 @@ on("boot", () => {
         ctx.foot.addSpot({ pos: () => { const r = ST.contest ? null : nearStarerSafe(); return r ? { x: r.p.obj.position.x, z: r.p.obj.position.z } : null; }, r: 3.4, label: () => STARE.contest.offer, short: "STARE", act: () => contest() });
     }
     if (ctx.meta && ctx.meta.addBadge) ctx.meta.addBadge({ id: "lsd", icon: "👀", name: STARE.badge.name, desc: STARE.badge.desc, test: S => ((S.stats && S.stats.lsdPeak) || 0) >= 1 });
-    // Ima's list: the forgotten lunch (an errand — when today's list has it, delivering Yossi's lunch ticks it; the list pays its own small, capped reward)
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: "yeshivaLunch", short: "Yossi's lunch", icon: "🥪", ima: "take Yossi his lunch, row nine, his mother called me TWICE", text: "Take Yossi's forgotten lunch to the big yeshiva (row nine)", kind: "event", ev: "yeshiva:lunch" });
 });
 // ✋ STARE BACK is the lowest-priority ✋ there is: never near a door (the doors' ✋ must stay the doors'), only when she has been standing still
 const idle = { x: 0, z: 0, t: 0 };

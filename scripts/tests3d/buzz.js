@@ -16,7 +16,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "buzz",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,town,interiors,day,law,houseitems,cars,garage,phone,homes,perks,shops,community,underworld,buzz",
+  query: "&enable=world,foot,town,interiors,law,houseitems,cars,garage,phone,homes,perks,shops,community,underworld,buzz",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -49,7 +49,7 @@ module.exports = {
     await t.L(`import("./js/core/ctx.js").then(m => { window.__coin = []; m.on("coin", e => __coin.push(e)); window.__st = []; m.hook("controls", c => { if (window.__st) { __st.push(c.steer + (c.pull || 0)); if (__st.length > 400) __st.shift(); } }, -99); return true; })`);
 
     await step("switch", async () => {
-      t.check("ctx.buzz is up, on with &enable=buzz, ctx.adult on", await g(`!!ctx.buzz && ctx.buzz.on && ctx.adult && ctx.buzz.live()`));
+      t.check("ctx.buzz is up, on with &enable=buzz ctx.adult on", await g(`!!ctx.buzz && ctx.buzz.on && ctx.adult && ctx.buzz.live()`));
       t.check("the new boosts are on the perks engine", await g(`["tipsy", "nerve", "drunk", "hangover", "shvitz", "crash", "mellow", "hungry", "sleepy", "zoom", "dud"].every(k => ctx.perks.BOOSTS[k] && ctx.perks.BOOSTS[k].mins > 0)`));
       await g(`ctx.buzz.on(false)`);
       t.check("switch off: nothing to take", (await g(`ctx.buzz.take("drink").ok`)) === false && (await g(`ctx.buzz.take("shvitz").ok`)) === false);

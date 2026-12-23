@@ -18,7 +18,7 @@ module.exports = {
   name: "arrestfix",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=world,foot,day,town,decor,law,places,homes,cars,impound,phone,streets,roadevents" + (ONLINE ? `,multiplayer,openworld,party&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}` : ""),
+  query: "&enable=world,foot,town,decor,law,places,homes,cars,impound,phone,streets,roadevents" + (ONLINE ? `,multiplayer,openworld,party&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}` : ""),
   save2d: { totalCoins: 600, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" } },
   async run(t) {

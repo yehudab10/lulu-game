@@ -76,7 +76,7 @@ Object.defineProperty(ctx, "adult", {
 // heist —, the 🅿️ challenge, the Shabbos rush, a bad-guy encounter, or anything a feature adds), no NEW world event is
 // started or offered: robberies, snatchers, road-ragers / gang cars, the Fixer's / the chop shop's / a job's phone
 // offers, payphones, roadside cameos and drive-thrus, the town's street scenes and crimes, the Shabbos call. Background
-// things (Ima's list, bonuses) carry on but step out of the way on the HUD (hud.js › the objective line).
+// things (a chip, bonuses) carry on but step out of the way on the HUD (hud.js › the objective line).
 // A scheduler asks `ctx.engaged(except)` → the id of the activity she's in ("" = free); `except` = its OWN family, so
 // it can keep checking its own rules (heist passes "heist"). A feature with an activity of its own adds it once:
 // `addActivity(id, () => bool)`. Test: scripts/tests3d/oneact.js.

@@ -8,7 +8,7 @@ module.exports = {
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&abroad=1&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,interiors,family,shops,clothes,react,earn,airport,perks,phone,purpose",
+  query: "&abroad=1&enable=world,foot,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,interiors,family,shops,clothes,react,earn,airport,perks,phone,purpose",
   save2d: { totalCoins: 5000 },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

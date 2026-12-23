@@ -28,7 +28,6 @@ import "./town/index.js";        // 🏙️ towns you can turn into: Lakewood (a
 import "./community/index.js";   // 🚨 community: Chaverim / Shomrim / Hatzalah in town, the Bais Yaakov blend-in, 📞 calls
 import "./homes/index.js";       // 🏠 living towns (instanced crowds, porches, kids, dogs, e-bikes) + breaking into houses (knock / sneak in, shocked residents, household items, the call-in)
 import "./rides/index.js";       // 🚓🚑🍦 rides: every vehicle Lulu drives has its own handling, horn and trick (siren, pull-overs, patients, ice cream, bus stops)
-import "./day/index.js";         // 📝 a day in Lulu's life: Ima's list (an errand at a real place, a job, something silly) → home for dinner
 import "./earn/index.js";        // 💰 more ways to earn (ci/earn): one-time firsts — a first visit to a place, a first time doing a thing — a gold toast, capped per real day
 import "./moves/index.js";       // 🏁 moves & tricks: drift-boost tiers, rocket starts, slipstream, air tricks, bootlegger, PIT, dodge/slide/vault on foot, the style combo + 🏁 Moves page
 import "./roll/index.js";        // 🤸 a roll worth pressing: the roll button names what it'll do (DODGE a car / a cop's grab · TUMBLE out of a hard landing · HIDE · DUCK) + the roll chain

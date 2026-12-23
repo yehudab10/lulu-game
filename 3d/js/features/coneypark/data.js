@@ -29,7 +29,7 @@ export const L = {
     lift: [
         ["Mr. Blatt", "Wake me at the bottom."], ["Mr. Blatt", "Every click is a year off. I'm on my third life."], ["Mr. Blatt", "It says here coasters are safe. Page six."],
         ["Zissy (10)", "It's my fourteenth time today. I'm not even counting."], ["Zissy (10)", "That board wasn't loose yesterday!"], ["Zissy (10)", "You can see my school from here. It looks small. GOOD."],
-        ["Lulu", "It's only a hill. A hill that clicks."], ["Lulu", "Who left a sandwich up here?"], ["Lulu", "I can see Ima's list from here."],
+        ["Lulu", "It's only a hill. A hill that clicks."], ["Lulu", "Who left a sandwich up here?"], ["Lulu", "I can see Ima's kitchen from here."],
     ],
     top: [["Zissy (10)", "HANDS UP OR IT DOESN'T COUNT!"], ["Mr. Blatt", "Nu. Here we go. I'm on the crossword."], ["Lulu", "Oh. Oh no. Oh, it's so pretty. Oh NO."], ["Lulu", "I left the oven on. I want to go home. I—"]],
     drop: ["AAAAAAAH!", "IMAAAAA!", "OYYYYYYY!", "MY STOMACH'S STILL UP THERE!", "WHYYYYY!"],

@@ -8,7 +8,7 @@
 module.exports = {
   name: "walkin",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,world,foot,storefronts,interiors,phone,pins,law,cars,shops,garage,journey,atmos,day,homes,openworld,decor,clothes,pets,together,lanes,arcade,phonestore&phonestore=1",
+  query: "&enable=town,world,foot,storefronts,interiors,phone,pins,law,cars,shops,garage,journey,atmos,homes,openworld,decor,clothes,pets,together,lanes,arcade,phonestore&phonestore=1",
   save2d: { totalCoins: 1000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); }

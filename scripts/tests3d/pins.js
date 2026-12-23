@@ -10,7 +10,7 @@ module.exports = {
   name: "pins",
   viewport: { width: 412, height: 915 },
   hasTouch: true,
-  query: "&enable=town,law,world,day,unstuck",
+  query: "&enable=town,law,world,unstuck",
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

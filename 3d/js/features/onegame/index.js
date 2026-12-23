@@ -70,7 +70,7 @@ function goHome(opts = {}) {
     OG.homes++; saveSoon();
     emit("onegame:home", { via });
     const line = opts.line != null ? opts.line : pick(BACK[via] || BACK.any);
-    // (homeVia: why she's going home — "dinner" always means the FAMILY house, whatever ctx.home.startAt says; family: force it)
+    // (homeVia: why she's going home; family: Ima's house, whatever ctx.home.startAt says)
     const run = () => startRun({ mode: "cruise", home: true, homeLine: line, camBlend: opts.camBlend || 0, homeVia: via, family: !!opts.family });
     if (opts.camBlend) run(); else dissolve(run, { ms: 650 });
     return true;

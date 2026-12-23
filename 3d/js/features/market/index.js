@@ -6,7 +6,7 @@
 //   place.js   town data: `uses.market` + the face kind (only while THE SWITCH is on — off, the towns keep their old face)
 //   room.js    inside: aisles, carts + the cart joyride, samples, the sushi bar, the deli + its number, the line that never
 //              moves, the self-checkout, the end-cap special, the back room (📦 player shops' stock runs), the Friday rush
-//   list.js    📝 Ima's shopping (a features/day list item): today's three things glow on the shelves → the cart → the till
+//   list.js    🛒 Mrs. Fruchter's shopping (purpose's errand, when she said yes): three things glow on the shelves → the cart → the till
 //   data.js    every number, name and line (+ THE SWITCH)
 //  Buying: the shop kit (features/shops/kit.js — one buy card, special, rare, punch card, hours, keeper lines); food gives a
 //  ✨ boost (ctx.perks). Coins only go out (golden rule 5): the samples and the joyride pay nothing.
@@ -106,8 +106,6 @@ on("boot", () => {
     if (ctx.pins && ctx.pins.add) for (const t of Object.keys(TOWNS)) {
         try { ctx.pins.add({ id: `${t}:market`, town: t, spot: "market", cat: "shops", icon: LIST.icon, name: "Glatt Mahal", sub: `the supermarket · ${TOWNS[t].street}` }); } catch (e) { /* (the map without it) */ }
     }
-    // 📝 Ima's list: the Thursday-night shopping (once a day like every item; done when she pays at a till)
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, get ima() { return LIST.ima; }, can: () => !shutFor() });
 });
 
 ctx.market = {

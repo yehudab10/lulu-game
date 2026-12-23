@@ -164,21 +164,7 @@ body.phone-open #hud { opacity: 0; pointer-events: none; }
 .lp-mface { flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: flex-end; justify-content: center;
   background: color-mix(in srgb, var(--c, #F48FB1) 30%, #fff); }
 .lp-mface .lp-face { width: 112%; height: 112%; margin-bottom: -2px; } .lp-mface .lp-initial { font-size: 14px; align-self: center; }
-/* 📝 Ima's list: a checklist — drawn boxes, a tick when done, the next one lit */
-.lp-prog { flex: none; height: 10px; border-radius: 999px; background: rgba(43, 27, 46, .1); overflow: hidden; margin: 0 2px; }
-.lp-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff4f9a, #ffb02e); transition: width .3s; }
-.lp-check .lp-bub.lp-ci { align-self: stretch; max-width: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-left: none; border-radius: 16px;
-  font-size: 15px; box-shadow: 0 2px 0 rgba(43, 27, 46, .08); }
-.lp-box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2.5px solid #2b1b2e; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-style: normal; box-sizing: border-box; }
-.lp-ci.done .lp-box { background: #43c463; border-color: #2b1b2e; color: #fff; animation: lpTick .25s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes lpTick { from { transform: scale(.4); } to { transform: none; } }
-.lp-ci.done .lp-ci-tx { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
-.lp-ci.next { box-shadow: inset 0 0 0 2.5px #ff4f9a, 0 2px 0 rgba(43, 27, 46, .08); background: #fff4f8; }
-.lp-ci.next .lp-box { border-color: #ff4f9a; animation: lpNext 1.2s ease-in-out infinite; }
-@keyframes lpNext { 50% { transform: scale(1.1); } }
-.lp-ci-ic { flex: none; display: inline-flex; } .lp-ci-tx { flex: 1; min-width: 0; }
-.lp-check .lp-sign { align-self: center; border-left: none; text-align: center; background: #FFE1EE; }
-@media (prefers-reduced-motion: reduce) { .lp-msg, .lp-ci.done .lp-box, .lp-ci.next .lp-box { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lp-msg { animation: none; } }
 
 /* 📻 the radio: a little player */
 .lp-card.lp-now { flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 12px 14px; color: #fff;

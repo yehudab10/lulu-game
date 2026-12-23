@@ -1,10 +1,7 @@
 // features/purpose/needs.js — 📍 STAGE 2: HER ERRANDS ON THE 📱 MAP (with the phone store, roadmap 59 (a); agreed in
-// 3d/docs/next/ci-purpose.md › "With the phone store"). A better phone helps with the week: from the Kumquat 7 Pro
-// (ctx.phonestore.can("needs")) every open item of Ima's list that has a door in this town is a pin on the town Map (both
-// Maps: pins/map.js › TOWN_LAYERS) and a row says how many are left (MAP_NOTES); the Max's radar glow also lights near
-// one (ctx.phonestore.glowNear, when the phone store has it). Stage 2c: an errand she said yes to (errands.js) is a pin
-// too. A Mini: the list is words only, as before. No new icon,
-// no pop-up; nothing here pays.
+// 3d/docs/next/ci-purpose.md › "With the phone store"). From the Kumquat 7 Pro (ctx.phonestore.can("needs")) every errand she said yes
+// to (errands.js) with a door in this town is a pin on the town Map (both Maps: pins/map.js › TOWN_LAYERS) and a row says how many are
+// left (MAP_NOTES); the Max's radar glow also lights near one (ctx.phonestore.glowNear). No icon, no pop-up; nothing here pays.
 import { ctx, on } from "../../core/ctx.js";
 import { TOWN_LAYERS, MAP_NOTES } from "../pins/map.js";
 import { NEEDS, L } from "./data.js";
@@ -13,22 +10,8 @@ import { openAsks } from "./errands.js";
 /** The phone can pin them (7 Pro and up). */
 const phoneCan = () => { try { return !!(ctx.phonestore && ctx.phonestore.can && ctx.phonestore.can("needs")); } catch (e) { return false; } };
 
-/** Today's open list items with a door in the town she's in → [{ id, icon, text, x, z }] (world coords). */
+/** The errands she said yes to (errands.js) with a door in the town she's in → [{ id, icon, text, x, z }] (world coords). */
 export function openNeeds() {
-    const D = ctx.day, T = ctx.town;
-    if (!D || !D.list || !D.ITEMS || D.declined || !T || !T.active || !T.spot) return askNeeds();      // (her own yeses stay pinned)
-    const all = [].concat(D.ITEMS.errand || [], D.ITEMS.job || [], D.ITEMS.silly || []);
-    const out = [];
-    for (const r of D.list()) {
-        if (r.done) continue;
-        const it = all.find(x => x.id === r.id), place = it && it.place;
-        const sp = place && it.kind === "event" ? T.spot(place) : null;
-        if (sp && Number.isFinite(sp.x)) out.push({ id: r.id, icon: it.icon || "📝", text: it.text || "", x: sp.x, z: sp.z });
-    }
-    return out.concat(askNeeds());
-}
-/** 2c: the errands she said yes to (errands.js) with a door in this town → the same shape. */
-function askNeeds() {
     const T = ctx.town;
     if (!T || !T.active || !T.spot) return [];
     const out = [];

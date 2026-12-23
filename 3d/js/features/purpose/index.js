@@ -10,7 +10,6 @@
 //    kitchen.js  🍲 groceries (Glatt Mahal's end-cap) → ✋ Cook at the stove of a home she owns → Home cooked (perks engine);
 //                her hands or the trunk of her car parked by the store decide how many bags; a car's seats + trunk on its card
 //  Stage 2 — PEOPLE NEED THINGS (switch SWITCH.s2):
-//    week.js     📅 Ima's list names the weekday's errand (Thu: the big shop · Fri: challah + flowers · Sun: the dry cleaning)
 //    simcha.js   🎉 a family simcha one afternoon a real week at the Avenue M Ballroom (family's HALL_HOOKS): the first door
 //                that says no (not dressed for it), a gift from a shop in town, its own room (Fed from the smorgasbord)
 //    needs.js    📍 from the Kumquat 7 Pro her open errands are pins on the 📱 Map + a row; the Max's radar glows near one
@@ -32,7 +31,6 @@ import { SWITCH, STYLE_NAME, L, IL_WEAR } from "./data.js";
 import { PIECES } from "../clothes/data.js";
 import { LOOK, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } from "./look.js";
 import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js";
-import { initWeek, WEEK_DBG } from "./week.js";
 import { initNeeds, NEEDS_DBG } from "./needs.js";
 import { initSimcha, SIMCHA_DBG } from "./simcha.js";
 import { initErrands, openAsks, ERRANDS_DBG } from "./errands.js";
@@ -55,8 +53,7 @@ const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.
 /** Is stage `n` on for her right now? */
 export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
 
-// ── 📅 stage 2: the week (Ima's list by weekday) + 📍 her errands on the Map (a 7 Pro and up) ──
-initWeek(() => live(2));
+// ── 📅 stage 2: 📍 her errands on the Map (a 7 Pro and up) ──
 initNeeds(() => live(2));
 initSimcha(() => live(2));
 // ── 🙋 stage 2c: the block's people ask her for errands at real places (react rows; their own switch) ──
@@ -67,7 +64,7 @@ for (const p of IL_WEAR) if (!PIECES.some(x => x.id === p.id)) PIECES.push(p);
 initCase(() => live(3) && !!(ctx.abroad && ctx.abroad.on));
 // 3b: the things sold only there (a stall in the shuk, a kiosk in Tel Aviv) → into the suitcase
 initGoods(() => live(3) && !!(ctx.abroad && ctx.abroad.on), !!SWITCH.s3);
-// 3c: what's on her shelf is given by hand (Ima at home, Bubbe at the simcha) + Ima's list asks for it
+// 3c: what's on her shelf is given by hand (Ima at home, Bubbe at the simcha)
 initGifts(() => live(3) && live("3c"));
 // 3c part 2c: the spare packs → her own shop's IMPORTED stand (profit inside playershops' 450-a-day orders ledger)
 initImported(() => live(3) && live("3c") && ctx.enabled("playershops") && !!(ctx.G && ctx.G.mode !== "dina"));
@@ -167,6 +164,8 @@ ctx.purpose = {
     /** …and of the car the cops would describe: her car's skin / the shell she's in + its paint (Paint & Pray changes it). */
     carKey: () => { const sh = ctx.foot && ctx.foot.shellObj, pc = ctx.streets && ctx.streets.paint && ctx.streets.paint.color; return `${(ctx.car && ctx.car.skinKey) || "pink"}|${sh ? sh.uuid : "own"}|${pc ? pc.name : ""}`; },
     stage: n => live(n),
+    /** 🙋 The errands she said yes to and hasn't done: [{ id, icon, text, place }]. */
+    asks: openAsks,
     /** Did she say yes to this neighbor's errand, and is it still open? ("shop": the shelves at Glatt Mahal ask.) */
     askOpen: id => openAsks().some(a => a.id === id),
     look, dressed, townLook, lineFor, meals, trunkOf, seatsOf,
@@ -186,5 +185,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG, GIFTS: GIFTS_DBG, TOUR: TOURJOB_DBG, SEM: SEMYEAR_DBG, IMPORTED: IMPORTED_DBG },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG, GIFTS: GIFTS_DBG, TOUR: TOURJOB_DBG, SEM: SEMYEAR_DBG, IMPORTED: IMPORTED_DBG },
 };

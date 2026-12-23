@@ -5,21 +5,20 @@
 //   • a traffic stop with her nose to a shop: the lens isn't pushed in through her windshield
 module.exports = {
   name: "firstscreen", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
-  query: "&enable=world,town,foot,homes,earn,talk,phone,day,react,connect,useit,interiors,storefronts,decor,cinema,community,law,banter&firststart=1&randomCalls=0",
+  query: "&enable=world,town,foot,homes,earn,talk,phone,react,connect,useit,interiors,storefronts,decor,cinema,community,law,banter&firststart=1&randomCalls=0",
   save2d: null, save3d: { settings: { quality: "low" } },
   async run(t) {
     const g = t.game;
     const dev = await t.L(`import("./js/input.js").then(m => { const phone = matchMedia("(hover: none) and (pointer: coarse)").matches; return { phone, device: m.input.device, play: (document.querySelector("#play") || {}).textContent || "" }; })`);
     // (the test page has a controller plugged in: that one wins over the guess "touch", and its button is shown)
     t.check("the title: PLAY without a key to press on a phone", dev.phone && dev.device !== "keyboard" && !/Enter/.test(dev.play), JSON.stringify(dev));
-    await g(`(ctx.day.debug.DAY.day = -1, true)`); await t.click(/PLAY/);
+    await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.pos`, "on foot at home", 60000)) return;
     await t.frames(40);
-    const see = () => t.L(`({ still: __lulu3d.ctx.firstStart("still"), list: __lulu3d.ctx.firstStart("list"), prompt: __lulu3d.ctx.foot.debug.F.prompt && __lulu3d.ctx.foot.debug.F.prompt.label, hand: (document.getElementById("tx_foot_hand") || { classList: { contains() { return false; } } }).classList.contains("has"), chip: !!document.querySelector(".day-chip") })`);
+    const see = () => t.L(`({ still: __lulu3d.ctx.firstStart(), prompt: __lulu3d.ctx.foot.debug.F.prompt && __lulu3d.ctx.foot.debug.F.prompt.label, hand: (document.getElementById("tx_foot_hand") || { classList: { contains() { return false; } } }).classList.contains("has"), chip: !!document.querySelector(".day-chip") })`);
     const a = await see();
-    t.check("the first screen: no ✋ offered, no goal line", a.still && a.list && !a.prompt && !a.hand && !a.chip, JSON.stringify(a));
-    await t.until(`!__lulu3d.ctx.firstStart("list")`, "Ima's list", 20000); await t.frames(20);
-    t.check("…and the goal line once Ima has said it", await t.L(`!!document.querySelector(".day-chip")`));
+    t.check("the first screen: no ✋ offered, no goal line", a.still && !a.prompt && !a.hand && !a.chip, JSON.stringify(a));
+    await t.frames(420); t.check("…and none after her mother's first words either", !(await see()).chip);
     // her first corner: a missed stop sign isn't called in while she finds the pedals; two minutes later it is (the dice held at "seen")
     const D = await t.L(`import("./js/core/ctx.js").then(async m => { const C = __lulu3d.ctx, r = Math.random, chase = () => !!(C.community && C.community.debug && C.community.debug.CM && C.community.debug.CM.chase); const w0 = C.firstDrive();
       C.foot.debug.F.home.onOwnCar(); const w1 = C.firstDrive(); Math.random = () => 0; m.emit("town:stopSign", { street: "Test St" }); const a = chase(); const t0 = C.time; C.time = t0 + 130; const w2 = C.firstDrive(); m.emit("town:stopSign", { street: "Test St" }); const b = chase(); C.time = t0; Math.random = r; return { w0, w1, a, w2, b, dbg: !!(C.community && C.community.debug && C.community.debug.CM) }; })`);

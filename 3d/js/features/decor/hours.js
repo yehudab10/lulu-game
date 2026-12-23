@@ -5,7 +5,9 @@
 //   school    (– 15:15, school days)  Ima alone, the TV off, the house quiet
 //   afternoon                  as it always was: Ima at the stove, Dina and the TV
 //   dinner    (18:15 – 20:15)  🍲 the table is set, everybody sits, there's a chair for her: ✋ sit down — they talk about what she's
-//                              been up to (memory/talk.js), and a heart comes back (once a real day: it's food, not a clinic)
+//                              been up to (memory/talk.js), and a heart comes back (once a real day: it's food, not a clinic).
+//                              `decor:dinner { healed, first }` (first = the first time today) is what perks, purpose, buzz + connect hear;
+//                              Ima's last word can be somebody else's: ctx.houseHours.words
 //   evening   (– 22:15)        Dina's in bed, Abba "resting his eyes" on the couch, Ima with a glass of tea
 //   late                       the lamp's on over the table; Ima fell asleep waiting up
 //   rest      (Shabbos, Yom Tov)  no TV, nothing on the stove being stirred: Abba and Ima sit, Dina plays on the floor
@@ -37,6 +39,9 @@ export function partNow() {
 ctx.houseHours = { part: () => partNow().id, HH,
     /** Has she sat down to dinner today? */
     ate: () => S.ate === today(),
+    /** Ima's last word at the table, the first dinner of a day: fn() → a line | { line, then() } | "" (then: once she has said it).
+     *  The first in the list with something to say has the floor: a feature that worries about her (buzz) goes before one that sends her out (connect). */
+    words: [],
     /** Is Dina out on the porch steps? (She waves her off at the start; once Lulu has seen her at the table, or heard she's asleep, she isn't outside too.) */
     dinaOut: () => { const p = partNow().id; return p !== "late" && !(wentIn && (p === "dinner" || p === "evening" || p === "school")); } };
 let wentIn = false;
@@ -78,6 +83,18 @@ export const TABLE = [
     [["dina", "Lulu, when you move out, can I have your room?"], ["ima", "Nobody's moving out. Eat."], ["abba", "I'd like it for my trains."]],
 ];
 const AFTER = ["You ate like a person. I'm so happy.", "Put your plate in the sink. IN it. Not near it.", "Take some for later. Take some for your friends. Take the pot."];
+/** A day with no wreck, no police and no hospital in it, by dinner time. */
+const GOOD = ["Nobody called me about you today. No police, no tow truck. For me that's a holiday.", "You know what I heard about you today? Nothing. It was beautiful.", "A whole day and not one siren. I kept looking out the window. Nothing!"];
+let bad = "";
+const spoil = () => { bad = today(); };
+for (const ev of ["wreck", "law:arrest", "er:admit"]) on(ev, spoil);
+on("law:bust", e => { if (e && e.outcome !== "free") spoil(); });
+on("stat", e => { if (e && e.id === "camFlashes") spoil(); });
+/** quiet: nobody had anything to say about her day, and she wasn't hurt ("not one siren" right after the robber was a mother who had not listened). */
+function lastWord(quiet) {
+    for (const f of ctx.houseHours.words) { let w = null; try { w = f(); } catch (e) { console.error("[decor] last word", e); } if (w) return typeof w === "string" ? { line: w } : w; }
+    return quiet && bad !== today() && Math.random() < 0.5 ? { line: pick(GOOD) } : null;
+}
 const SECONDS = ["More? Of course more. Who asks 'more?' You just hold out the plate.", "She's having seconds. Write it down, somebody."];
 
 /** 🍲 the plates, the glasses, the big pot — into the room's own Kit (one draw). */
@@ -162,10 +179,15 @@ function dinner(rt, seat) {
                 if (about.length) for (const [w, l] of about) await say(w, l);
                 else for (const [w, l] of pick(TABLE)) await say(w, l);
                 let healed = false;
-                if (S.ate !== today()) { S.ate = today(); saveSoon(); }
+                const first = S.ate !== today();
+                if (first) { S.ate = today(); saveSoon(); }
                 if (S.day !== today() && ctx.G && ctx.G.hearts < ctx.G.maxHearts) { heal(1); healed = true; S.day = today(); saveSoon(); }
-                await say("ima", healed ? "There. NOW you have a color in your face." : pick(AFTER));
-                emit("stat", { id: "homeDinners", n: 1 }); emit("decor:dinner", { healed });
+                const w = first ? lastWord(!about.length && !healed) : null;
+                if (healed) await say("ima", "There. NOW you have a color in your face.");
+                if (w) await say("ima", w.line); else if (!healed) await say("ima", pick(AFTER));
+                if (first) emit("stat", { id: "homeDinners", n: 1 });
+                emit("decor:dinner", { healed, first });
+                if (w && w.then && !rt.disposed) w.then();
             }
             D.ate++;
         } finally {

@@ -1,5 +1,5 @@
 // 📏 HUD WORST CASE (ci/hud, 2026-11-26 — the owner's friend's Android, portrait, at night on the highway at 77 mph:
-// a friends' 2× coins window + Ima's list + a chase with stars + a robbery to foil + a timed kugel delivery with its
+// a friends' 2× coins window + an errand + a chase with stars + a robbery to foil + a timed kugel delivery with its
 // meters + BAIL + NITRO + the speedo + the phone's badge, all at once — "I think u can see the obvious issues").
 // hudfit's other half (hudfit.js measures the busy-but-normal HUD in town); this one forces EVERY chip that can exist at
 // once, at every phone size, and holds the play HUD to its layout contract (3d/ARCHITECTURE.md › UI › The play HUD's
@@ -80,10 +80,8 @@ async function worstCase(t) {
   const g = t.game;
   // 👥 a friends' 2× coins window (a passenger's bonus), 30 s
   await t.L(`import("./js/features/roadevents/passengers.js").then(m => { m.seat.t = 30; return true; })`);
-  // 📝 Ima's list with its longest line (it's date-seeded: pin the longest so this never passes by the calendar)
-  await g(`(() => { if (!ctx.day || !ctx.day.debug) return false; if (!ctx.day.active && ctx.day.debug.activate) ctx.day.debug.activate();
-    const all = []; (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.id && o.text) all.push(o); else Object.values(o).forEach(walk); } })(ctx.day.ITEMS);
-    all.sort((a, b) => (b.icon + b.text).length - (a.icon + a.text).length); const D = ctx.day.debug.DAY; D.list = [all[0].id, ...D.list.filter(i => i !== all[0].id).slice(0, 2)]; D.prog = {}; return true; })()`);
+  // 🛒 an errand's chip with a long line
+  await t.L(`import("./js/hud.js").then(H => { if (window.__long && window.__long.isConnected) return 1; const e = window.__long = document.createElement("div"); e.className = "day-chip"; e.innerHTML = "🛒 A shift<small>Mrs. Fruchter's shopping at Glatt Mahal (the supermarket in town)</small>"; H.hudSlot("left").appendChild(e); H.objective(e, { prio: H.OBJ.errand, id: "longline", icon: "🛒" }); return 1; })`);
   // 🦹 a robbery to foil (staged before the chase: a chase holds new robberies back), its getaway chip
   // (the getaway car drives off without traffic around it — the chip itself is what's measured: keep the real one up)
   await t.L(`Promise.all([import("./js/features/heist/common.js"), import("./js/core/ctx.js")]).then(([m, C]) => { const L = window.__lulu3d; if (!window.__hwRob) { window.__hwRob = true;
@@ -130,10 +128,10 @@ module.exports = {
       const phoneSize = /^[pl]\d/.test(name);
       await t.L(`import("./js/features/banter/bubbles.js").then(m => { ${phoneSize ? `m.showLulu("Amber lights. Somebody's getting a jump start.", 99)` : "m.hideLulu()"}; return true; })`);
       await t.frames(12);
-      const live = await g(`({ day: !!(ctx.day && ctx.day.active), rob: !!document.querySelector(".heist-chip.on"), job: !!ctx.hustle.job, chase: !!ctx.law.chasing, pass: ctx.roadevents.passengerTime > 0, state: L3.state })`);
+      const live = await g(`({ day: !!(window.__long && window.__long.isConnected), rob: !!document.querySelector(".heist-chip.on"), job: !!ctx.hustle.job, chase: !!ctx.law.chasing, pass: ctx.roadevents.passengerTime > 0, state: L3.state })`);
       const m = await measure(t);
       const where = `${name} (${w}×${h}${tv ? " TV" : ""}, ${d})`;
-      t.check(`${where}: the worst case is on (Ima's list, a robbery, a timed job, a chase, 2× coins)`, live.day && live.rob && live.job && live.chase && live.pass, JSON.stringify(live));
+      t.check(`${where}: the worst case is on (an errand, a robbery, a timed job, a chase, 2× coins)`, live.day && live.rob && live.job && live.chase && live.pass, JSON.stringify(live));
       await t.shot(`${BEFORE ? "before" : "after"}-${name}`);
       if (BEFORE) { console.log(`  ${where}: overlaps ${m.pairs.length} · in the clear window ${m.inWin.length} · full chips ${m.full.length} · cut ${m.cut.length}\n    ` + m.pairs.concat(m.inWin.map(x => "WIN " + x), m.cut.map(x => "CUT " + x)).join("\n    ")); continue; }
       t.check(`${where}: the ${d === "touch" ? "touch" : "no-touch"} layout`, d === "touch" ? m.touch : !m.touch);

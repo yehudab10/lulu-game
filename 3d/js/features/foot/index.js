@@ -2302,7 +2302,7 @@ function interact(P, dt = 1 / 60) {
     if (!F || F.handoff || ctx.state !== "footRun") return;     // (she just walked in)
     const reach = interactables();
     // (her very first start: how to walk comes first — "GO INSIDE" in the biggest button said the opposite of Ima. Pressed, it does what it always did)
-    const hush = !P.interact && !!ctx.firstStart && ctx.firstStart("still"), pr = hush ? null : reach;
+    const hush = !P.interact && !!ctx.firstStart && ctx.firstStart(), pr = hush ? null : reach;
     F.prompt = pr;
     F.nearT = (F.nearT || 0) - 1;
     if (F.nearT <= 0) { F.nearT = 8; F.near = (S.coach.perch || 0) < 3 ? nearLow() : ""; }
@@ -2492,7 +2492,7 @@ function handoffInterior(id, door) {
     H.prompt("");
     clearBubbles();
     const exit = () => { if (F) setState("footRun", { resume: "interior", door }); };
-    if (id !== "luluHome") emit("stat", { id: "footInteriors", n: 1 });       // (her own front door isn't "pop into a shop": Ima's list was ticked by it)
+    if (id !== "luluHome") emit("stat", { id: "footInteriors", n: 1 });       // (her own front door isn't "pop into a shop")
     try { reg.enter({ exit, door: id, from: "foot" }); }
     catch (err) { console.error("[foot] interior", id, err); exit(); }
     setTimeout(() => { wash.style.transition = "opacity .4s"; wash.style.opacity = "0"; }, 60);
