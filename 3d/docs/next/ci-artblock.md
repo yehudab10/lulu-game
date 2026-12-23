@@ -144,7 +144,7 @@ Found on the way: a shader was built for her file's stand-in material and for to
 2. **The salon's cape** (`cape.js`): laid over whatever she wears, her hands on it; the check in `newlulu` measures that nothing comes through. **The headset** lies on the big & bouncy AND on the 'Avigail' (`headsetA`), found by touching the hair (`uniforms.py › over_hair`).
 3. **The device check was rebuilt** (`device.js`), see "Which devices" below. What was wrong with the first one: it asked its note before the graphics level was known (always "high") · no answer, a failed one, or two pairs counted as "new" · it sat in the loading screen, where a phone is busiest, and the start waited for her files up to 12 s · a file of hers that didn't come could stop the whole start · a second window looked like a page that had died · Safari's clock makes steps of 1 ms, too coarse for one short picture.
 4. **Uniforms at the middle level:** nurse 1,819 → 1,551, judge 1,706 → 1,598, mayor 1,842 → 1,554, reporter 1,610 → 1,570, cop 1,536 → 1,488 + cap 574 → 510 (so 1,998 together: the only one still over 1,600, more would show). Near and far as they were.
-**Never done:** a real phone.
+**Pictures:** `3d/docs/qa/lulu-cars-salon.jpg` (friends' cars, the cape, the headset). **Never done:** a real phone.
 **How to look:** `scripts/lulu/game.js <case,…> <dir>`: `held` (all 24 things), `looks` (disguises, night, rain), `cars`, `garage`, `beach`, `salonall`, `dog`. The bare stage isn't enough: it missed the hotel's bed. Pictures by a test: `--shots`; an ON and an OFF run write the SAME file names, so give each its own worktree.
 
 ## SWITCHING HER ON (the plan; nothing of it happens before the owner's yes, which comes through the coordinator)

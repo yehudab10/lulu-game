@@ -45,6 +45,7 @@ function writeDown(p, look, face) {
     return out;
 }
 const shape = o => { const geo = new THREE.BufferGeometry(), f = (k, l) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(l), 3)); f("position", o.p); f("normal", o.n); f("color", o.c); geo.setIndex(o.i); geo.computeBoundingSphere(); return geo; };
+const NOT_HERE = new Set(["legs", "coffee", "pocketbook"]);          // (under the seat; or in a hand that is on the wheel)
 const NOTHING = shape({ p: [], n: [], c: [], i: [] });          // (a hair's color slot this outfit leaves out: the glasses pushed up in it)
 const shapes = parts => Object.fromEntries(Object.entries(parts).map(([s, o]) => [s, shape(o)]));
 const mesh = (name, s, geo, look) => { const m = new THREE.Mesh(geo, mat(NAMES[s], +s ? look.pal[s - 1] : "#ffffff")); m.castShadow = true; m.name = name + "_" + NAMES[s]; m.userData.slot = +s; return m; };
@@ -57,7 +58,7 @@ function sitter(hair) {
 /** what she has on in this look, sat, at a level: { body, hair } = { color slot: shape } each */
 function sat(p, l, level, only) {
     const d = p.doll, hair = HAIRS[l.hair], out = {}; if (d.level !== level) d.lod(level); p.obj.updateMatrixWorld(true); p.cloth(0.03); p.obj.updateMatrixWorld(true);
-    for (const part of only || ["body", "hair"]) { d.wear({ ...l, parts: l.parts.filter(([s]) => (part === "body" ? s !== hair && s !== "legs" : s === hair)) }); d.mesh.skeleton.update(); out[part] = shapes(writeDown(p, l, part === "body")); } return out;
+    for (const part of only || ["body", "hair"]) { d.wear({ ...l, parts: l.parts.filter(([s]) => (part === "body" ? s !== hair && !NOT_HERE.has(s) : s === hair)) }); d.mesh.skeleton.update(); out[part] = shapes(writeDown(p, l, part === "body")); } return out;
 }
 /** her at the wheel in her own clothes in the shapes of a level → { body, sheitel, bouncy, avigail } (made once; ~20 ms) */
 function piecesAt(level) {
