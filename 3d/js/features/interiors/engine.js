@@ -35,7 +35,7 @@ import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
 import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
-import { evenLamps, lampCame } from "./roomkit.js";
+import { evenLamps, lampCame, kitMore } from "./roomkit.js";
 export { sliced };
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
@@ -191,6 +191,7 @@ export function defineInterior(def) {
          *  street melts into the room — instead of a black screen. Safe to call again and again. → a promise */
         warm() {
             const hair = shared.get().luluHairStyle || "";
+            if (def.stageLights) kitMore(def.id, def.stageLights);      // (its shaders are its own)
             if (def._warm && def._warmHair === hair) return def._warm;
             def._warmHair = hair; def._warmed = null;
             const hairP = hair ? ensureModels(["luluPerson_" + hair]).catch(() => { /* not a registered style */ }) : Promise.resolve();

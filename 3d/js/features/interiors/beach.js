@@ -13,6 +13,8 @@ import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, S, GOLD, CONFETTI, force } from "./engine.js";
 import { canvasPlane, sfx, tone } from "./fx.js";
 import { dressBeach } from "./beach-set.js";
+import { buildSea, seaSpecs, seaLevel, SEA } from "./beach-sea.js";
+import { lowTier } from "./dress.js";
 
 const LIFEGUARD = pool([
     "No running on the boardwalk! ...Okay a little jog. Fine.",
@@ -91,17 +93,20 @@ const GUARD_S = { emoji: "🛟", color: "#E53935" }, ICE_S = { emoji: "🍦", co
 // ground: the boardwalk planks sit a touch above the sand; the wet sand slopes into the sea
 function ground(x, z) {
     if (z > 6.05) return 0.1;
-    if (z < -6.0) return -0.1 * Math.min(4, -6.0 - z);
+    if (z < SEA.from) return -SEA.slope * Math.min(4, SEA.from - z);
     return 0;
 }
 
 export default defineInterior({
     id: "beach", name: "Shtrand-by-the-Sea", short: "the beach", emoji: "🏖️",
     title: "🏖️ SHTRAND-BY-THE-SEA — BEACH", tagline: "Sun, sea, and Heshy",
-    model: "interiorsBeach", models: ["interiorsLifeguard", "interiorsIceCream", "heshyPerson", "npcKid", "npcWoman"],
+    // (daylight and a fog: no shader of the other rooms fits; asked for on her way here — node scripts/roomkit.js --check beach)
+    stageLights: { day: { sky: "#8ED3FF", fog: [45, 140] }, specs: [...seaSpecs, { t: "b", side: 0, tr: 1, inst: 2 }, { t: "b", side: 0, skin: 1 }, { t: "b", side: 0, tr: 1 }, { t: "s", side: 0 }, { t: "s", side: 2 },
+        { t: "s", side: 2, skin: 1 }, { t: "s", side: 0, vc: 1, color: 3, npc: 1 }, { t: "s", side: 0, maps: ["map"] }, { t: "s", side: 0, vc: 1, color: 3 }, { t: "s", side: 0, maps: ["map"], at: 1 }] },
+    model: "interiorsBeach", models: ["interiorsLifeguard", "interiorsIceCream", "heshyPerson", "npcKid", "npcWoman", "npcMan"],
     music: "../story-beach.mp3",
     light: "day", sky: "#8ED3FF", fog: [45, 140], outdoor: true,     // outdoor: it wears the world's sky + weather (atmos.dress)
-    bounds: { x0: -16.5, x1: 16.5, z0: -6.6, z1: 8.6 },
+    bounds: { x0: -16.5, x1: 16.5, z0: SEA.wade, z1: 8.6 },
     cam: { dist: 8.6, height: 5.6, clampX: 5 },
     ground,
     walkSpeed: 3.8,
@@ -116,25 +121,14 @@ export default defineInterior({
 
     build(rt) {
         const set = rt.set, d = rt.data;
+        // (she comes off the boardwalk facing the sea: she stood with her back to it, and an upright phone showed the arch's posts and its sign from behind)
+        rt.lulu.obj.position.set(-8.6, 0, 4.9); rt.lulu.obj.rotation.y = Math.PI * 0.96;
         set.sun.position.set(10, 22, -16);
         set.sun.intensity = 2.8;
         Object.assign(set.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 80 });
         set.sun.shadow.camera.updateProjectionMatrix();
-        // the sea: a big plane whose vertices roll as waves
-        const sea = rt.fx("sea");
-        const geo = rt.own(new THREE.PlaneGeometry(90, 70, 60, 30));
-        geo.rotateX(-Math.PI / 2);
-        d.seaBase = Float32Array.from(geo.attributes.position.array);
-        d.sea = new THREE.Mesh(geo, rt.own(new THREE.MeshStandardMaterial({ color: "#1EA7E8", roughness: 0.18, metalness: 0.15, transparent: true, opacity: 0.9 })));
-        d.sea.position.set(0, -0.14, sea.z - 35 + 1.5);
-        d.sea.receiveShadow = true;
-        rt.add(d.sea);
-        // the foam line that washes up and back (and the big wave every so often)
-        const foamGeo = rt.own(new THREE.PlaneGeometry(90, 1.6, 40, 1));
-        foamGeo.rotateX(-Math.PI / 2);
-        d.foam = new THREE.Mesh(foamGeo, rt.own(new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.6, depthWrite: false })));
-        d.foam.position.set(0, -0.02, -6.4);
-        rt.add(d.foam);
+        // the sea, the shore, what is far off: beach-sea.js
+        d.sea = buildSea(rt, lowTier());
         d.bigWave = 0;
 
         // kite (diamond + bows) on a long string held by a kid on the sand
@@ -192,12 +186,14 @@ export default defineInterior({
 
         // ── people ──
         const lg = rt.person("lifeguard", "interiorsLifeguard", "lifeguard", { name: "Lifeguard", collide: false, faceLulu: false,
-            post(p, dt, t, rt) {   // scan the horizon with binoculars now and then
-                const scan = (t * 0.25) % 2 < 1;
+            post(p, dt, t, rt) {   // over the sea with the binoculars, end to end; and down at her when she's at the foot of the ladder (he used to watch the boardwalk)
+                const L = rt.lulu.obj.position, o = p.obj, near = Math.hypot(L.x - o.position.x, L.z - o.position.z) < 4.2, scan = !near && (t * 0.12) % 1 < 0.6;
                 if (scan && p.limbs.Arm_R) p.limbs.Arm_R.rotateX(-2.3);
                 if (scan && p.limbs.Arm_L) p.limbs.Arm_L.rotateX(-2.3);
-                p.obj.rotation.y = rt.spot("lifeguard").ry + (scan ? Math.sin(t * 0.8) * 0.6 : 0);
+                const want = near ? Math.atan2(L.x - o.position.x, L.z - o.position.z) : Math.PI + Math.sin(t * 0.35) * 0.8;
+                let q = want - o.rotation.y; while (q > Math.PI) q -= Math.PI * 2; while (q < -Math.PI) q += Math.PI * 2; o.rotation.y += q * Math.min(1, dt * 3);
             } });
+        lg.p.obj.position.z = lg.home.z = -1.9;                                      // (at the rail over the sea: his mark was on the land side, now in front of the sign)
         rt.hold(lg.p, "Binoculars", { y: -0.47, z: 0.08 });
         const body = lg.p.limbs.Body;
         if (body) { const w = rt.prop("Whistle"); w.position.set(0, 1.12, 0.17); body.add(w); }
@@ -215,6 +211,14 @@ export default defineInterior({
         const cloth = [[0, -0.6], [0.24, -0.59], [0.36, -0.52], [0.4, -0.34], [0.36, -0.05], [0.29, 0.3], [0.27, 0.42], [0.22, 0.45], [0, 0.45]].map(([r, y]) => new THREE.Vector2(r, y));
         const rug = new THREE.Mesh(rt.own(new THREE.LatheGeometry(cloth, 20)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })));
         rug.name = "SunBlanket"; rug.scale.set(1.04, 1, 0.82); rug.position.set(0, 0.5, 0.02); rug.receiveShadow = true; sun.p.obj.add(rug);
+        // a boy who runs from every wave and after it again, his mother who has said "last time" four times, and a zaidy who came for the air
+        const run = rt.person("runner", "npcKid", { x: -1.6, z: -6.2, ry: 0 }, { colors: { Top: "#AB47BC", Bottom: "#1565C0", Hair: "#5D4037" }, faceLulu: false, collide: false });
+        run.post = (p, dt) => { const z = -6.55 + (seaLevel(-1.6, -7, rt.t) - SEA.level) * 14, o = p.obj, dz = z - o.position.z; o.position.z += Math.max(-2.6 * dt, Math.min(3.4 * dt, dz)); o.position.x = -1.6 + Math.sin(rt.t * 0.31) * 1.1; o.position.y = ground(0, o.position.z);
+            const go = Math.min(1, Math.abs(dz) * 3); run.pose.walk = go > 0.25 ? 3.2 * go : 0; const w = dz >= 0 ? 0 : Math.PI; let q = w - o.rotation.y; while (q > Math.PI) q -= Math.PI * 2; while (q < -Math.PI) q += Math.PI * 2; o.rotation.y += q * Math.min(1, dt * 9); };
+        rt.person("mother", "npcWoman", { x: -3.3, z: -4.9, ry: Math.PI * 0.8 }, { colors: { Top: "#26A69A", Bottom: "#37474F", Hair: "#6D4C41" }, faceLulu: false });
+        rt.person("zaidy", "npcMan", { x: 12.75, z: -3.12, ry: Math.PI }, { colors: { Top: "#FFFFFF", Bottom: "#263238", Hair: "#CFD8DC" }, pose: { sit: true }, faceLulu: false, collide: false });
+        rt.every(9, 16, rt => { if (!rt.disposed) rt.bubble(pick(["Last time! I MEAN it!", "Not past your ANKLES!", "You ate ten minutes ago!", "Five more minutes. FIVE."]), rt.byId.mother.p.obj, 2.2, { yOff: 2.0, size: 0.55 }); }, { first: rand(5, 9) });
+        rt.every(17, 29, rt => { if (!rt.disposed) rt.bubble(pick(["Ahh. AIR.", "In my day the ocean was bigger.", "I'm not sleeping. I'm checking my eyelids.", "Who needs to swim? I can see it from here."]), rt.byId.zaidy.p.obj, 2.4, { yOff: 1.6, size: 0.55 }); }, { first: rand(8, 14) });
         const hs = rt.spot("heshy");
         const heshy = rt.person("heshy", "heshyPerson", "heshy", { name: "Heshy", collide: false, faceLulu: false });
         heshy.p.obj.position.y = -0.95;
@@ -295,14 +299,11 @@ export default defineInterior({
 
     tick(rt, dt) {
         const d = rt.data, t = rt.t;
-        // waves
-        const pos = d.sea.geometry.attributes.position, a = pos.array, b = d.seaBase;
-        for (let i = 0; i < a.length; i += 3) a[i + 1] = b[i + 1] + Math.sin(b[i] * 0.35 + t * 1.3) * 0.08 + Math.sin(b[i + 2] * 0.5 - t * 1.7) * 0.1;
-        pos.needsUpdate = true;
+        // waves (and the big one, every so often)
         if (d.bigWave > 0) d.bigWave -= dt;
-        const surge = d.bigWave > 0 ? Math.sin((1 - d.bigWave / 2.4) * Math.PI) * 2.4 : 0;
-        d.foam.position.z = -6.4 + Math.sin(t * 0.9) * 0.6 + surge;
-        d.foam.material.opacity = 0.45 + 0.2 * Math.sin(t * 0.9 + 1);
+        const surge = d.bigWave > 0 ? Math.sin((1 - d.bigWave / 2.4) * Math.PI) : 0;
+        d.sea.tick(t, surge);
+        wade(rt, dt, surge);
         // kite + its string
         d.kite.position.set(d.kiteBase.x + Math.sin(t * 0.7) * 1.2, d.kiteBase.y + Math.sin(t * 1.1) * 0.5, d.kiteBase.z);
         d.kite.rotation.z = Math.sin(t * 0.9) * 0.35;
@@ -355,13 +356,24 @@ export default defineInterior({
                 rt.burst(new THREE.Vector3(d.heshyHome.x, 0, d.heshyHome.z), ["#FFFFFF", "#B3E5FC", "#4FC3F7"], 26, 3.5, 0.09);
                 rt.bubble("KERSPLASH!", hz, 1.4, { yOff: 2.0, size: 0.7, color: "#0277BD" });
             }
-        } else hz.position.y = d.heshyHome.y + Math.sin(t * 1.6) * 0.08;
+        } else hz.position.y = d.heshyHome.y + (seaLevel(d.heshyHome.x, d.heshyHome.z, t, surge) - SEA.level) * 0.9 + Math.sin(t * 1.6) * 0.03;
         if (d.heshyWave > 0) d.heshyWave -= dt;
         // castle towers grow in
         if (d.grow) { d.grow.t += dt; const s = Math.min(1, d.grow.t / 0.45); d.grow.c.scale.setScalar(0.01 + s * 0.99 * (1 + Math.sin(s * Math.PI) * 0.15)); if (s >= 1) d.grow = null; }
         for (const id of ["kid1", "kid2"]) { const q = rt.byId[id]; if (q.cheerT > 0) { q.cheerT -= dt; q.pose.cheer = q.cheerT > 0; } }
     },
 });
+
+const BRR = ["COLD! Cold cold cold!", "Ooh! ...Okay. Okay, it's nice.", "My shoes! ...They needed a wash.", "The Atlantic says hi."];
+/** Up to her ankles: rings of spray round her feet, a word about the temperature, once a visit. */
+function wade(rt, dt, surge) {
+    const d = rt.data, o = rt.lulu.obj, p = o.position, deep = seaLevel(p.x, p.z, rt.t, surge) - p.y; if (deep < 0.015) { d.wadeT = 0; return; }
+    const v = Math.hypot(rt.vel.x, rt.vel.z); d.wadeT = (d.wadeT || 0) - dt * (0.35 + v);
+    if (d.wadeT <= 0) {
+        d.wadeT = 0.9; if (v > 0.4) { rt.burst(new THREE.Vector3(p.x, p.y + deep + 0.03, p.z), ["#FFFFFF", "#D8F4FA"], 7, 1.3, 0.045); tone(rand(500, 760), 0.09, "sine", 0.03, 240); }
+        if (!d.brr) { d.brr = true; rt.bubble(pick(BRR), o, 2.2, { yOff: 2.1, size: 0.6 }); }
+    }
+}
 
 function flap(g, ph, amp) {
     const wl = g.getObjectByName("Wing_L") || g.children.find(c => /^Wing_L/.test(c.name));
