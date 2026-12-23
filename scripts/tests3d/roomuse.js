@@ -107,17 +107,16 @@ module.exports = {
         const u = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === "jukebox"); return { x: u.x, z: u.z }; })()`);
         await g(`(() => { const r = ${R}, o = r.lulu.obj; o.position.set(${u.x}, 0, ${u.z}); o.rotation.y = -Math.PI / 2; r.vel.set(0, 0, 0); ctx.usables.use(r, r.data.usables.find(x => x.id === "jukebox")); return true; })()`);
         await framing(); await t.frames(4);
+        // (measured in the page, once a frame: read from outside, the frame counter and the lens could be one step apart, and two steps of 0.44 m
+        //  counted as one of 0.7)
+        await t.L(`import("./js/core/ctx.js").then(m => { const W = window.__walkoff = { jump: 0, n: 0, prev: null, live: true }; m.hook("prerenderView", () => { const rt = window.__interiors.room; if (!W.live || !rt) return;
+          const p = rt.set.camera.position; if (W.prev) { W.jump = Math.max(W.jump, Math.hypot(p.x - W.prev[0], p.y - W.prev[1], p.z - W.prev[2])); W.n++; } W.prev = [p.x, p.y, p.z]; }); })`);
         await g(`(() => { const r = ${R}; r.lulu.obj.position.x += 1.0; return true; })()`);
-        let jump = 0, on = true, prev = null;
-        for (let i = 0; i < 14; i++) {
-          await t.frames(1);
-          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, f: L3.frames, on: !!(r.camShot && r.camShot.on) }; })()`);
-          if (process.env.ROOMUSE_DEBUG) console.log("walkoff", JSON.stringify(await g(`(() => { const r = ${R}, S = r.useShot, L = r.lulu.obj.position; return { S: S && { t: S.t, x: S.x, z: S.z }, L: [L.x, L.z], sit: !!r.data.sitting, act: !!r.active, foc: !!r.focusAt, dlg: !!ctx.dialogOpen }; })()`)));
-          // (per GAME frame: the page keeps running while the test reads, so two reads can be 2–4 frames apart on a busy
-          //  machine — a 0.25 m-a-frame glide read as a 1.3 m "snap")
-          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z) / Math.max(1, c.f - prev.f));
-          prev = c; if (i === 3) on = c.on;
-        }
+        await t.frames(4);
+        const on = await g(`!!(${R}.camShot && ${R}.camShot.on)`);
+        await t.frames(40);
+        const { jump, n: seen } = await t.L(`(window.__walkoff.live = false, window.__walkoff)`);
+        t.check("…measured frame by frame", seen >= 30, String(seen));
         t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);
       }
       // 🎵 the jukebox: a coin → a radio song becomes the alley's music; another player's pick = the same song here; the

@@ -222,7 +222,7 @@ module.exports = {
       // the 📱 › 🎟️: watch the draw
       t.check("📱 💬 Messages has the 🎟️ Lotto tickets row", await g(`ctx.phone.pins().includes("lottery")`));
       await g(`ctx.phone.openPhone("messages", { pin: "lottery" })`);
-      if (!await t.until(`!!document.querySelector(".lt-ph .lt-watch")`, "the 🎟️ view in the 📱", 10000)) { console.log("   the phone:", JSON.stringify(await g(`({ open: ctx.phone.isOpen, paused: ctx.paused, dlg: ctx.dialogOpen, cut: !!(ctx.cutscene && ctx.cutscene.active()), text: (document.querySelector(".ph-screen, #phone") || {}).textContent, check: ${D}.toCheck().length })`)).slice(0, 700)); return; }
+      if (!await t.until(`!!document.querySelector(".lt-ph .lt-watch")`, "the 🎟️ view in the 📱", 10000)) { console.log("   the phone:", JSON.stringify(await g(`({ open: ctx.phone.isOpen, paused: ctx.paused, dlg: ctx.dialogOpen, cut: !!(ctx.cutscene && ctx.cutscene.active()), text: [...document.querySelectorAll(".lp-appbody, .lp-appv")].map(e => e.className + ": " + e.textContent.slice(0, 160)), check: ${D}.toCheck().length })`)).slice(0, 700)); return; }
       await t.L(`document.querySelector(".lt-ph .lt-watch").click()`);
       await t.until(`!${"__lulu3d.ctx.lottery.debug"}.phone.PV.watch`, "the draw plays", 20000);
       await t.frames(20);
