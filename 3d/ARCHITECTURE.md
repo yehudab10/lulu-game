@@ -5971,6 +5971,11 @@ works only in a room that has one: she walks over (`way` = round the furniture),
   the event `gallery:step`. Charges are `data.js › CHARGES` through `ctx.law.addCharge / addWarrant`, stories `ctx.scandal.open({ who: "lulu" })`. Forced picks for tests: `Crook.CK.force` { pass, found, envelope, press,
   fraud, theft, hold }. What she got away with (passed off, swapped, a false claim paid) leaves one note through `ctx.computer?.evidence?.add` (`by: "gallery"`),
   and a court that punished one of our charges answers it.
+- **The crooked side's money: THREE PLAYERS** (`rules.js › PLAYERS`, the owner 2026-12-23: jobs that lose on average "are too strict"). What people remember fades (`cooled`: half in ~3 steps; the same artist's hand ~8),
+  so careful = other hands, a wait, the "stolen" piece at another address. A job, her minutes taken off: careful +570 forging / +410 insurance · careless −160 / +40 · greedy −670 / −680; a bust (~800) costs less than one good
+  copy pays (~1,390). Nebech pays the LOWER of what she paid and what it's worth, so a dear picture is never the better crime. `galleryrules` holds all of it: change a number and it says which player broke.
+  Before a risky sale he says so (`crook.js › wary`), Zlata gives the two tips, Lulu says when a claim is a bad idea (`theft.js › dare`).
+- **The nail** (`o.was = [key, x, y, z, ry]`, `own.js › left`): an INSURED piece that leaves its wall leaves the clean square; ✋ there → "it was stolen". It is the only way to claim for a piece that hangs at another address.
 - `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)

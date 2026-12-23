@@ -63,6 +63,9 @@ Nussbaum from Avenue L when he's surprised.
 ## Status / hand-over
 - 2026-12-23: steps 1 + 2 + 3 built, ON, tested (`gallery`, `gallery2`, `gallery3`, `galleryrules`; pictures `gallerylook`: `GA_SHOTS=1 GA_AT=room,view,slip,opening,tully,crook,home,carry,pent,shop,office,loft,street`,
   `GA_UPRIGHT=1`), looked at upright + sideways.
+- 2026-12-23, after the landing (94b75c32): the opening's guests stand in the middle of the room, not at the door · **the crooked side pays when it's played well** (the owner: money jobs that lose on average "are too
+  strict"): three players in `rules.js › PLAYERS`, held by `galleryrules` (careful clearly ahead, careless about even, greedy loses) · the nail an insured piece leaves, so a claim from another address can be played at all.
+  Buying + selling honestly stays a rich person's folly (0.864 at best); the critic's envelope stays a gamble at 0.99 less its 1,200 (it scales with the picture, so it may not average over 1).
 - Known, on purpose: no hotel suite and no mayor's office as places (both are corners of a bigger room: a `key(rt)` by where she stands would do it) · a friend sees her walls only while she is home · Ima's house no.
 - Ideas left: an artist who paints HER; a second hanging (new pieces: a row in `data.js › PIECES` + `PAINT` / `SOLID` + a place in `room.js`); the yacht's saloon the day `ci/yacht` calls `addPlace`; the
   jeweler's thieves could use `ctx.art.steal`.
