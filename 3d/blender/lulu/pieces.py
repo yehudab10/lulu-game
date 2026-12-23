@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from body import *
 OUT = os.path.normpath(os.path.join(HERE, "..", "..", "trial", "lulu")); SIDES = (("L", 1), ("R", -1)); GOLD, CREAM, WHITE, INK = "#f2c14e", "#f5ecd8", "#ffffff", "#2b2329"
 TORSO = [(1.377, .056, .053, -.006), (1.354, .090, .067, -.006), (1.324, .141, .083, -.005), (1.282, .176, .100, -.003), (1.208, .173, .117, .004), (1.128, .149, .130, .014), (1.044, .134, .115, .006), (.967, .138, .118, 0), (.902, .160, .137, 0), (.838, .183, .160, 0)]
-IN = TORSO[:6] + [(1.044, .137, .118, .006), (.985, .147, .126, .002), (.952, .138, .117, 0), (.925, .134, .113, 0)]          # tucked: a little blouse over the waistband, then in
+IN = TORSO[:6] + [(1.044, .137, .118, .006), (.985, .147, .126, .002), (.952, .138, .117, 0), (.925, .134, .113, 0), (.850, .140, .120, 0)]          # tucked: a little blouse over the waistband, then in, and a hand further down inside the skirt (it is pulled out of there when she bends: no gap at her back)
 SKIRT_A = [(.952, .144, .122, 0), (.925, .152, .130, 0), (.86, .182, .158, 0), (.75, .199, .178, 0), (.60, .218, .200, 0), (.44, .243, .224, 0), (.27, .272, .251, 0)]
 HC, HR = np.array([0, 1.594, .0066]), np.array([.209, .218, .2024])
 SHAPES = {}
@@ -17,7 +17,7 @@ def shape(f): SHAPES[f.__name__.rstrip("_")] = f; return f
 # ── tops ─────────────────────────────────────────────────────────────────────────────────────────
 def top_body(m, keys, cell, gloss=0, fuzz=0, rows=11, n=24, **k):
     """a top's body in bits: `bib` (seen in a coat's neck), `belly`, `back` (what a closed coat hides)"""
-    ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); c = m.cols(n); th = np.linspace(-PI, PI, c + 1)
+    ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1) if keys[-1][0] > .855 else np.append(np.linspace(keys[0][0], .925, m.rows(rows) + 1), .850); c = m.cols(n); th = np.linspace(-PI, PI, c + 1)
     m.ring(keys, n, cell, TOP, torso_w, ys=ys, th=th, gloss=gloss, fuzz=fuzz, cut=lambda i, j: "bib" if ys[i] > 1.255 else "back" if abs(th[j] + th[j + 1]) / 2 > 1.05 else "bib" if ys[i] > 1.13 else "belly", **k)
 
 
@@ -119,14 +119,28 @@ def turtle(m):          # fine ribs, close, a tall soft neck folded over
 
 
 # ── skirts ───────────────────────────────────────────────────────────────────────────────────────
+def inside(P, ys, w, rows):
+    """what closes a garment below, seen from under it: rows [(height, how far in from the cloth)], each lying along the cloth's own rows, place and weights both: it bends exactly where the cloth bends, so it can never come through it"""
+    ys = np.asarray(ys); out, W = [], {}
+    for y, off in rows:
+        i = int(np.clip(np.searchsorted(-ys, -y) - 1, 0, len(ys) - 2)); k = (ys[i] - y) / (ys[i] - ys[i + 1]); R = P[i] * (1 - k) + P[i + 1] * k; r = np.hypot(R[:, 0], R[:, 2]); f = np.maximum(0, 1 - off / np.maximum(r, 1e-6)); Q = np.stack([R[:, 0] * f, np.full(len(R), y), R[:, 2] * f], 1)
+        for q, a, b in zip(Q, P[i], P[i + 1]):
+            A, B = w(a), w(b); W[tuple(np.round(q, 7))] = {n: A.get(n, 0) * (1 - k) + B.get(n, 0) * k for n in {*A, *B}}
+        out.append(Q)
+    return out, lambda p: W[tuple(np.round(np.asarray(p, float), 7))]
+
+
 def skirt_body(m, keys, cell, n=28, rows=8, shape=None, gloss=0, fuzz=0, th=None, slot=SKIRT, bit="skirt", w=cloth_w, **k):
     """a skirt, and its closed inside: a hand above the hem, in its own cloth, the legs come through it (there is nothing to look up into)"""
     was = m.bit; m.bit = bit; ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); ys[np.abs(ys - .397).argmin()] = .397; P = m.ring(keys, n, cell, slot, w, ys=ys, shape=shape, gloss=gloss, fuzz=fuzz, th=th, cut=lambda i, j: bit if ys[i] < .40 else bit + "hip" if ys[i] > .90 else bit + "top", **k); hem = P[-1]; y1 = keys[-1][0]; c = np.array([0, 0, 0.])
-    U = [hem + (0, .0015, 0) + (hem - [0, y1, 0]) * -.012] + [np.stack([hem[:, 0] * f, np.full(len(hem), y1 + d), hem[:, 2] * f], 1) for f, d in ((.86, .060), (.48, .105), (.0, .115))]; m.sheet(U, lambda i, j: (abs(j / (len(hem) - 1) * 2 - 1), .95 - .1 * i), w, cell, slot, wrap=True, flip=False, tint="#a8a0a8", gloss=0, fuzz=0, kind=CLOTH); m.bit = was; return P
+    U, iw = inside(P, ys, w, ((y1, 0), (y1 + .060, .034), (y1 + .105, .115), (y1 + .115, 9))); m.sheet(U, lambda i, j: (abs(j / (len(hem) - 1) * 2 - 1), .95 - .1 * i), iw, cell, slot, wrap=True, flip=False, tint="#a8a0a8", gloss=0, fuzz=0, kind=CLOTH); m.bit = was; return P
+
+
+def hip_w(p): return {"Hips": 1}          # (a waistband goes with the skirt, not with her back)
 
 
 def waistband(m, y0=.976, y1=.936, r=(.147, .125), cell="crepe", slot=SKIRT, off=.004, bit="band", gloss=0, fuzz=0, tint="#ffffff"):
-    was = m.bit; m.bit = bit; m.ring([(y0, r[0] - .010, r[1] - .010, 0), (y0, r[0] + off, r[1] + off, 0), (y1, r[0] + off + .004, r[1] + off + .004, 0), (y1 - .001, r[0] - .004, r[1] - .004, 0)], 24, cell, slot, torso_w, ys=[y0 + .001, y0, y1, y1 - .001], v=(0, .2), gloss=gloss, fuzz=fuzz, tint=tint); m.bit = was
+    was = m.bit; m.bit = bit; m.ring([(y0, r[0] - .010, r[1] - .010, 0), (y0, r[0] + off, r[1] + off, 0), (y1, r[0] + off + .004, r[1] + off + .004, 0), (y1 - .001, r[0] - .004, r[1] - .004, 0)], 24, cell, slot, hip_w, ys=[y0 + .001, y0, y1, y1 - .001], v=(0, .2), gloss=gloss, fuzz=fuzz, tint=tint); m.bit = was
 
 
 def pleat_th(m, per): return np.array(sorted({round(s * PI * (i + d) / per, 6) for s in (1, -1) for i in range(per) for d in (0, .88)} | {-PI, PI})) if m.q > .7 else None
@@ -152,7 +166,7 @@ def tennis(m):          # knife pleats all the way round, two stripes above the 
 def navypleat(m):          # deeper box pleats, a stitched yoke over the hips, a buttoned band
     K = [(.950, .147, .126, 0), (.915, .157, .136, 0), (.84, .184, .161, 0), (.72, .204, .184, 0), (.55, .230, .211, 0), (.40, .256, .237, 0), (.262, .284, .263, 0)]; per = 7; th = np.array(sorted({round(s * PI * (i + d) / per, 6) for s in (1, -1) for i in range(per) for d in (0, .10, .5, .90)} | {-PI, PI})) if m.q > .7 else None
     bx = lambda a, y, t: (.030 * S(.14, .75, t)) * (S(.0, .12, min((abs(a) / PI * per) % 1, 1 - (abs(a) / PI * per) % 1)) - .55); skirt_body(m, K, "crepe", n=24, rows=7, th=th, shape=bx if m.q > .7 else None, tint=(lambda i, j: (.62,) * 3 if i > 1 and min(abs(th[j]) / PI * per % 1, 1 - abs(th[j]) / PI * per % 1) < .02 else (1, 1, 1)) if m.q > .7 else "#f0f0f0"); waistband(m)
-    if m.q > .7: m.bit = "band"; sh = Shell([(1.0, .151, .129, 0), (.9, .153, .131, 0)]); [m.button(sh, a, .956, .008, .004, NONE, GOLD, w=torso_w, kind=METAL) for a in (.16, .34)]; m.bit = "all"
+    if m.q > .7: m.bit = "band"; sh = Shell([(1.0, .151, .129, 0), (.9, .153, .131, 0)]); [m.button(sh, a, .956, .008, .004, NONE, GOLD, w=hip_w, kind=METAL) for a in (.16, .34)]; m.bit = "all"
 
 
 @shape
@@ -173,7 +187,7 @@ def straight(m):          # a column with a turned hem, a seam down the back, a 
 def couture(m):          # eight gores, sculpted at the hip, a trumpet hem, a gold belt with the house's clasp
     K = [(.956, .140, .119, 0), (.92, .150, .129, 0), (.85, .184, .158, 0), (.74, .200, .179, 0), (.60, .202, .184, 0), (.46, .214, .198, 0), (.36, .246, .229, 0), (.262, .298, .277, 0)]
     skirt_body(m, K, "silk", n=40, rows=11, gloss=.55, fuzz=.25, shape=lambda a, y, t: .026 * S(.55, 1, t) * (abs(math.cos(4 * a)) - .5) + .004 * abs(math.cos(4 * a))); waistband(m, .982, .944, r=(.142, .121), cell="leather", gloss=.6)
-    m.bit = "band"; m.ring([(.971, .148, .127, 0), (.970, .1505, .1295, 0), (.963, .1505, .1295, 0), (.962, .148, .127, 0)], 24, "shine", NONE, torso_w, ys=[.971, .970, .963, .962], tint=GOLD, kind=METAL); m.box((0, .963, .133), (.044, .034, .010), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "shine", NONE, torso_w, bevel=.004, tint=GOLD, kind=METAL); m.bit = "all"
+    m.bit = "band"; m.ring([(.971, .148, .127, 0), (.970, .1505, .1295, 0), (.963, .1505, .1295, 0), (.962, .148, .127, 0)], 24, "shine", NONE, hip_w, ys=[.971, .970, .963, .962], tint=GOLD, kind=METAL); m.box((0, .963, .133), (.044, .034, .010), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "shine", NONE, hip_w, bevel=.004, tint=GOLD, kind=METAL); m.bit = "all"
 
 
 # ── legs and shoes ───────────────────────────────────────────────────────────────────────────────
@@ -250,15 +264,21 @@ def loafers(m):          # velvet, a satin edge, a gold bar across, a small heel
 
 
 # ── coats ────────────────────────────────────────────────────────────────────────────────────────
-def ys_of(m, keys, rows, top, low=0): return [y for y in np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1) if low - 1e-9 <= y < top - .012]          # (what lies on a coat bends where the coat bends, or the coat comes through it)
+def coat_ys(m, keys, rows):          # (a row where the skirt under it begins: wardrobe.js › HIDES)
+    ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1)
+    if ys[-1] < .385: ys[1 + np.abs(ys[1:-1] - .397).argmin()] = .397
+    return ys
+
+
+def ys_of(m, keys, rows, top, low=0): return [y for y in coat_ys(m, keys, rows) if low - 1e-9 <= y < top - .012]          # (what lies on a coat bends where the coat bends, or the coat comes through it)
 
 
 def coat_body(m, keys, cell, open_=lambda y: 0, n=26, rows=13, gloss=0, fuzz=0, shape=None, slot=OUTER, lining="#54464e", hem=True, v=(0, 1)):
     """open_(y): half the gap in front (radians). Below: closed by its lining, like a skirt"""
-    ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); c = m.cols(n); K = curve(keys, ys); P = np.zeros((len(ys), c + 1, 3)); T = np.zeros((len(ys), c + 1))
+    ys = coat_ys(m, keys, rows); c = m.cols(n); K = curve(keys, ys); P = np.zeros((len(ys), c + 1, 3)); T = np.zeros((len(ys), c + 1))
     for i, y in enumerate(ys): a = open_(y); T[i] = np.linspace(a, 2 * PI - a, c + 1); g = np.array([shape(q, y, (ys[0] - y) / (ys[0] - ys[-1])) for q in T[i]]) if shape else 0; P[i] = np.stack([(K[i, 0] + g) * np.sin(T[i]), np.full(c + 1, y), K[i, 2] + (K[i, 1] + g) * np.cos(T[i])], 1)
     m.sheet(P, lambda i, j: (min(T[i, j], 2 * PI - T[i, j]) / PI, v[0] + (v[1] - v[0]) * i / (len(ys) - 1)), torso_w, cell, slot, gloss=gloss, fuzz=fuzz, wrap=open_(ys[-1]) < 1e-6 and open_(ys[0]) < 1e-6)
-    if hem: h = P[-1]; y1 = keys[-1][0]; U = [h * [.990, 1, .990] + [0, .002, 0]] + [np.stack([h[:, 0] * f, np.full(c + 1, y1 + d), h[:, 2] * f], 1) for f, d in ((.90, .040), (.70, .075))]; m.sheet(U, lambda i, j: (.5, .5), torso_w, "silk", NONE, tint=lining, gloss=.3)
+    if hem: y1 = keys[-1][0]; U, iw = inside(P, ys, torso_w, ((y1, 0), (y1 + .040, .022), (y1 + .075, .075))); m.sheet(U, lambda i, j: (.5, .5), iw, "silk", NONE, tint=lining, gloss=.3)
     return P
 
 
