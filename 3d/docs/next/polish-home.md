@@ -112,6 +112,10 @@ the leaf blower" was the first thing five houses of seven said. Her own porch's 
 
 **Decided:** `towhome` was the game (Lakewood's kerbs are full, the next 20 m were 115 m off): Tuvia double-parks beside a gap for one car, at the road's edge on Route 9.
 homes' "peds scatter" was the test (in 3 of 45 tries it dropped her car onto something solid). The NEW MOVE card: seen both ways, nothing lies over it.
+**Tests:** 47 of 51 files green on 7eb0ef0c; the four red ones, green on d3dc002c: `town` (a cop happened to be in sight; not touched here, seen once), `townlaps` (two screens could send
+the same person on two errands when a front was claimed just after the town was built: fixed in `avenue.js › wanted`), `homes` (a wrong new check). `jerusalem`: the tram keeps
+real time and the test waited 40 s of game time, which now pass sooner because the picture is lighter: waits longer.
+
 **For ci/newlook:** the corner houses' side walls in Lakewood are one blank wall up to 9 m high right at the sidewalk (Lake Dr, 14th St, County Line Rd): windows or a vine would do.
 
 ## Next
