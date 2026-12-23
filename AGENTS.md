@@ -164,6 +164,10 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 2. **Land with `scripts/land.sh "what changed"`** — it merges main, runs everything below and pushes, and stops at the
    first failure. (Three landings in one hour on 2026-12-05 pushed conflict markers to the live site because the
    guard's failure was hidden: **never pipe the guard** — `guard | tail` — **and never chain a push with `;`**.)
+   📦 **It also builds the pack** (`scripts/pack.js`, since 2026-12-23): players load `3d/play/` (~100 chunks made from `3d/js`),
+   not the source files. Never edit it; a push without it leaves players on yesterday's game, so the guard fails. Conflicts
+   in `3d/play/` or the import map line of `3d/index.html`: `node scripts/pack.js --settle`, then `node scripts/pack.js`.
+   `lulu.boats/3d/?src=1` = the source files (to compare); the way back for everybody: `node scripts/pack.js --off` + land.
    **Allowed for every agent session** (owner 2026-12-22): `.claude/settings.json` (tracked) lets `scripts/land.sh "…"` and
    the plain `git push origin HEAD:main` run without a prompt. Nothing else is in it — no force-push, no relay deploy, no app
    release; widening it is the owner's word. Run it as a command of its own. If a push is refused anyway, don't look for another way: push your `ci/<name>`

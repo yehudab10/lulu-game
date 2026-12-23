@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// 📦 THE PACK — what a player's browser downloads instead of ~1,430 script files (ci/polish-engine, 2026-12-23).
+//
+//   node scripts/pack.js            # build 3d/play/ + the import map line in 3d/index.html (scripts/land.sh does it for you)
+//   node scripts/pack.js --check    # exit 1 if the pack isn't what 3d/js makes (guard.js runs this)
+//   node scripts/pack.js --settle   # inside a merge: drop conflicts that are only in the pack's own files, then build again
+//   node scripts/pack.js --off      # no pack: players load 3d/js file by file (the way back; land it like anything else)
+//
+// 3d/js stays the source: edit it, test it (`?test` and `?src=1` load it file by file), never edit 3d/play/.
+// The same modules in the same order: the order the browser would run them in (depth first, as imported) is cut into
+// chunks, so a chunk only ever needs earlier ones. Import cycles stay inside one chunk. A cut is made after a file whose NAME
+// says so (cutHere), not "every 200 KB": a new or longer file changes its own chunk, the others keep their name and
+// stay in the player's cache. Comments + spaces go, names stay (a player's bug report still reads like the source).
+// A chunk's file name holds its content's hash, and the import map in index.html says which are today's: the page
+// and its chunks always belong together. The last KEEP builds' chunks stay for a page that was opened just before a landing.
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFileSync } = require("child_process");
+const ROOT = path.resolve(__dirname, ".."), JS = path.join(ROOT, "3d/js"), OUT = path.join(ROOT, "3d/play"), HTML = path.join(ROOT, "3d/index.html"), BUILD = path.join(OUT, "build.json");
+const KEEP = 4, MIN = 90e3, MAX = 420e3, ONE_IN = 9;
+const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
+const sha = s => crypto.createHash("sha256").update(s).digest("hex");
+const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
+/** What the pack was made from: every source file, this script, the tools. */
+const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
+const readBuild = () => { try { return JSON.parse(fs.readFileSync(BUILD, "utf8")); } catch (e) { return null; } };
+
+// the line in index.html: three.js' two entries are written by hand, the "./play/" ones by us
+const MAP_RE = /(<script type="importmap">)([\s\S]*?)(<\/script>)/;
+const setMap = chunks => { const html = fs.readFileSync(HTML, "utf8"), m = MAP_RE.exec(html), im = JSON.parse(m[2]).imports;
+  for (const k of Object.keys(im)) if (k.startsWith("./play/")) delete im[k];
+  for (const [name, file] of chunks) im[`./play/${name}.js`] = `./play/${file}`;
+  const next = html.replace(MAP_RE, (_, a, b, c) => `${a}\n${JSON.stringify({ imports: im })}\n    ${c}`); if (next !== html) fs.writeFileSync(HTML, next); };
+const mapped = () => Object.entries(JSON.parse(MAP_RE.exec(fs.readFileSync(HTML, "utf8"))[2]).imports).filter(([k]) => k.startsWith("./play/")).map(([, v]) => path.basename(v));
+
+function check() {
+  const b = readBuild();
+  if (!b) { console.error("pack: 3d/play/build.json is missing: run node scripts/pack.js"); return 1; }
+  if (b.off) return 0;
+  const files = mapped(), gone = files.filter(f => !fs.existsSync(path.join(OUT, f)));
+  if (b.key === sourceKey() && !gone.length && files.length && files.join() === b.builds[0].join()) return 0;
+  console.error(gone.length ? `pack: index.html names chunks that aren't there: ${gone.slice(0, 3)}` : "pack: 3d/play/ is older than 3d/js: players would get yesterday's game. Run scripts/land.sh (or node scripts/pack.js) and commit 3d/play + 3d/index.html");
+  return 1;
+}
+
+/** esbuild + rollup: from node_modules if they're there, else once into a folder of our own (never into the repo). */
+function tools() {
+  const dir = process.env.LULU_PACK_TOOLS || path.join(require("os").homedir(), ".cache/lulu-pack", Object.values(TOOLS).join("-"));
+  const load = () => { const r = require("module").createRequire(path.join(dir, "x.js")); return { esbuild: r("esbuild"), rollup: r("rollup") }; };
+  try { return load(); } catch (e) { /* first time on this machine */ }
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "package.json"), "{\"private\":true}");
+  execFileSync("npm", ["i", "--no-audit", "--no-fund", "--silent", ...Object.entries(TOOLS).map(([k, v]) => `${k}@${v}`)], { cwd: dir, stdio: "inherit" });
+  return load();
+}
+
+async function build() {
+  const t0 = Date.now(), { esbuild, rollup } = tools(), key = sourceKey(), rel = id => path.relative(JS, id).split(path.sep).join("/");
+  const name = new Map();        // module → its chunk
+  const bundle = await rollup.rollup({
+    input: { app: path.join(JS, "app.js") }, external: id => id === "three" || id.startsWith("three/"), treeshake: false, preserveEntrySignatures: "allow-extension",
+    onwarn: w => { if (!["CIRCULAR_DEPENDENCY", "EVAL"].includes(w.code)) console.warn("pack:", w.message); },
+    plugins: [{ name: "where-am-i", resolveImportMeta: (prop, { moduleId }) => prop === "url" ? `new URL("../js/${rel(moduleId)}", import.meta.url).href` : null }],
+  });
+  const cut = (_, { getModuleInfo }) => {
+    // the browser's own order: depth first, a module after everything it imports
+    const order = [], seen = new Set(), root = [...bundle.watchFiles].find(f => rel(f) === "app.js"), stack = [[root, 0]]; seen.add(root);
+    while (stack.length) { const top = stack[stack.length - 1], deps = getModuleInfo(top[0]).importedIds; if (top[1] < deps.length) { const d = deps[top[1]++]; if (!seen.has(d) && !getModuleInfo(d).isExternal) { seen.add(d); stack.push([d, 0]); } } else { order.push(top[0]); stack.pop(); } }
+    // a cycle can't be cut: where does the furthest import back into the list reach?
+    const at = new Map(order.map((id, i) => [id, i])), until = order.map((id, i) => Math.max(i, ...getModuleInfo(id).importedIds.map(d => at.get(d) ?? -1)));
+    const cutHere = id => parseInt(sha(rel(id)).slice(0, 8), 16) % ONE_IN === 0; let mine = [], size = 0, open = 0; const used = new Set();
+    order.forEach((id, i) => { mine.push(id); size += getModuleInfo(id).code.length; open = Math.max(open, until[i]);
+      if (open <= i && (i === order.length - 1 || (size > MIN && cutHere(id)) || size > MAX)) { let n = rel(mine[mine.length - 1]).replace(/^features\//, "").replace(/\.js$/, "").replace(/[^\w]+/g, "-"); if (used.has(n)) n += "-2"; used.add(n); for (const m of mine) name.set(m, n); mine = []; size = 0; } });
+    name.order = order;
+  };
+  const { output } = await bundle.generate({ format: "es", chunkFileNames: "[name].js", entryFileNames: "[name].js", minifyInternalExports: false, hoistTransitiveImports: false, generatedCode: { constBindings: true },
+    manualChunks: (id, api) => { if (!name.size) cut(id, api); return name.get(id); } });
+  await bundle.close();
+  // nothing may need a LATER chunk: that would change the order the game's files run in
+  const chunks = output.filter(o => o.type === "chunk"), pos = new Map(); [...new Set(name.order.map(m => name.get(m)))].forEach((n, i) => pos.set(n + ".js", i));
+  for (const c of chunks) for (const d of c.imports) if (pos.has(c.fileName) && pos.get(d) > pos.get(c.fileName)) throw new Error(`pack: ${c.fileName} needs ${d}, which runs after it`);
+  const ran = chunks.filter(c => pos.has(c.fileName)).sort((a, b) => pos.get(a.fileName) - pos.get(b.fileName)).flatMap(c => c.moduleIds), odd = name.order.findIndex((m, i) => m !== ran[i]);
+  if (odd >= 0 || ran.length !== name.order.length) throw new Error(`pack: ${rel(name.order[odd] || ran[ran.length - 1])} would run at another moment than in 3d/js`);
+  fs.mkdirSync(OUT, { recursive: true });
+  const made = []; let raw = 0;
+  await Promise.all(chunks.map(async c => {
+    const { code } = await esbuild.transform(c.code, { loader: "js", format: "esm", target: "es2022", minifyWhitespace: true, minifySyntax: true, charset: "utf8", legalComments: "none", sourcefile: c.fileName });
+    const n = c.fileName.replace(/\.js$/, ""), file = `${n}.${sha(code).slice(0, 10)}.js`; if (!fs.existsSync(path.join(OUT, file))) fs.writeFileSync(path.join(OUT, file), code); made.push([n, file]); raw += code.length; }));
+  made.sort((a, b) => (pos.get(a[0] + ".js") ?? 999) - (pos.get(b[0] + ".js") ?? 999));
+  const old = readBuild(), files = made.map(m => m[1]), builds = [files, ...((old && old.builds) || []).filter(b => b.join() !== files.join())].slice(0, KEEP), live = new Set(builds.flat());
+  for (const f of fs.readdirSync(OUT)) if (f.endsWith(".js") && !live.has(f)) fs.unlinkSync(path.join(OUT, f));
+  fs.writeFileSync(BUILD, JSON.stringify({ "//": "made by scripts/pack.js from 3d/js: never edit", key, builds }, null, 1) + "\n"); setMap(made);
+  console.log(`pack: ${name.order.length} files → ${made.length} chunks, ${(raw / 1e6).toFixed(1)} MB, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+}
+
+/** Two landings built the pack at once: theirs will do, it's built again right after the merge. */
+function settle() {
+  const git = (...a) => execFileSync("git", a, { cwd: ROOT }).toString().trim(), bad = git("diff", "--name-only", "--diff-filter=U").split("\n").filter(Boolean);
+  for (const f of bad) {
+    if (f.startsWith("3d/play/")) { try { git("checkout", "--theirs", "--", f); git("add", "--", f); } catch (e) { git("rm", "-q", "--cached", "--ignore-unmatch", "--", f); fs.rmSync(path.join(ROOT, f), { force: true }); } }
+    else if (f === "3d/index.html") { const p = path.join(ROOT, f), s = fs.readFileSync(p, "utf8").replace(/<<<<<<< [^\n]*\n([^\n]*\n)=======\n([^\n]*\n)>>>>>>> [^\n]*\n/g, (m, a, b) => a.startsWith("{\"imports\"") && b.startsWith("{\"imports\"") ? b : m); fs.writeFileSync(p, s); if (!/^<<<<<<< /m.test(s)) git("add", "--", f); }
+  }
+  const left = git("diff", "--name-only", "--diff-filter=U"); if (left) console.error("pack: conflicts that are yours to resolve:\n" + left); return left ? 1 : 0;
+}
+
+if (process.argv.includes("--check")) process.exit(check());
+else if (process.argv.includes("--settle")) process.exit(settle());
+else if (process.argv.includes("--off")) { setMap([]); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(BUILD, JSON.stringify({ off: true }) + "\n"); console.log("pack: off, players load 3d/js file by file"); }
+else build().catch(e => { console.error(e); process.exit(1); });
