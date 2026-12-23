@@ -4,7 +4,8 @@
 //              It fades: whole for half of ET.fade played days, then less and less, then gone.
 //   THE CASE   0 nobody cares → 1 "two men asked me which floor" → 2 the flower van down the block → 3 a letter with a morning in it → the raid
 //              Before the letter a computer with little in it makes them lose interest. After it they come, for however little there is.
-//   AFTERWARDS a box in Queens (hers comes back by itself while she plays, or one of the other ways)
+//   AFTERWARDS a box in Evidence, and NO CLOCK on it (the owner, 2026-12-23: "if there's actual ways for her to get it back then let that be the way"): it stays there till she gets it.
+//              The evidence room always works and costs nothing (raidrooms.js: the form, the stamp, the shelf); a lawyer, cookies for the clerk, or walking out with it are the others.
 // THE CLOCK is hers: P.t = seconds she has PLAYED (raid.js adds them; a night she sleeps counts as the night). Real days never count.
 export const DAY = 1800;                    // a played day: the game's own (core/daytime.js › DAY_S, 30 minutes)
 export const ET = {
@@ -13,8 +14,6 @@ export const ET = {
     step: 1,                                // days from one warning to the next
     come: 0.3, morning: [5, 12],            // the letter → at the earliest (days) · between these hours ("there was traffic")
     old: 4,                                 // days they keep coming to a door nobody opens; then the case is old
-    away: { base: 600, per: 90, max: 2400 },          // seconds of play her things are in the box: 10 minutes for nothing, 40 at the very most
-    late: 600,                              // a clerk who looked the wrong way: this much longer (still never past max from now)
     wipe: { keep: 0.5, bad: [0.25, 0.4, 0.55, 0.7], heavy: 2 },        // half of it goes; a file hides the more often the more she wipes, and weighs double
     getzel: { bad: 0.25, cut: 0.4 },        // he holds the box for a night: he may talk · else what they find weighs this much less
     decoy: { latke: 0.7, babka: 0.35, more: 2, cut: 0.6 },             // an old Latke fools them, a babka box with keys drawn on it, less often
@@ -28,21 +27,21 @@ export const BILLS = [
     { from: 17, id: "big", pct: 0.18, min: 200, max: 1500, hold: true, stay: 40 },
 ];
 export const FED_FROM = 24;                 // this big AND two notes a federal judge would read → Shlufy Pines, if it is there
-export const WAYS = { lawyer: 1.4, clerk: { p: 0.7, base: 90, per: 6 }, floor: 90 };          // the lawyer's own fee × · the clerk who looks away · Getzel's floor model
+export const WAYS = { lawyer: 1.4, clerk: { p: [0.7, 0.55, 0.4], base: 60, per: 5 }, floor: 90, grab: 0.75 };          // the lawyer's own fee × · the clerk who looks away: less likely each time it went wrong · Getzel's floor model · walking out with it unseen
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), str = (v, n) => String(v == null ? "" : v).replace(/[<>&"]/g, "").slice(0, n);
 /** Dice that don't change when she reloads: the n-th throw of this save. */
 export function dice(P) { let x = ((P.seed | 0) ^ Math.imul(P.n = (P.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, items: [], stage: 0, at: 0, last: -1e9, wiped: 0, held: "", decoy: "", box: null, floor: false, raids: 0, told: 0, word: "", asked: false, wait: 0, gigs: { at: -1e9, k: 0, plays: 0 } });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, items: [], stage: 0, at: 0, last: -1e9, wiped: 0, held: "", decoy: "", box: null, floor: false, raids: 0, told: 0, asks: 0, askAt: 0, word: "", asked: false, wait: 0, gigs: { at: -1e9, k: 0, plays: 0 } });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = s && typeof s === "object" && !Array.isArray(s) ? s : {};
     b.t = Math.max(0, num(o.t)); b.seed = num(o.seed, b.seed) | 0; b.n = Math.max(0, num(o.n) | 0); b.last = num(o.last, -1e9); b.at = clamp(num(o.at), 0, b.t); if (b.last > b.t) b.last = b.t;
     b.items = (Array.isArray(o.items) ? o.items : []).filter(i => i && typeof i === "object" && i.what).slice(-ET.max).map(i => ({ what: str(i.what, 60), w: clamp(num(i.w, 1), 0, 12), t: clamp(num(i.t), 0, b.t), fed: !!i.fed, by: str(i.by, 16), hid: !!i.hid }));
     b.stage = [0, 1, 2, 3].includes(o.stage) ? o.stage : 0; b.wiped = Math.max(0, num(o.wiped) | 0); b.held = o.held === "yes" || o.held === "told" ? o.held : ""; b.decoy = o.decoy === "latke" || o.decoy === "babka" ? o.decoy : "";
-    b.floor = !!o.floor; b.raids = Math.max(0, num(o.raids) | 0); b.told = o.told ? 1 : 0; b.wait = clamp(num(o.wait), 0, b.t + DAY); b.asked = !!o.asked; b.word = o.word === "ask" || o.word === "said" ? o.word : "";
-    if (o.box && typeof o.box === "object" && !Array.isArray(o.box)) b.box = { until: clamp(num(o.box.until), 0, b.t + ET.away.max), ids: (Array.isArray(o.box.ids) ? o.box.ids : []).filter(x => typeof x === "string").slice(0, 8), phone: o.box.phone !== false, size: clamp(num(o.box.size), 0, 200), long: clamp(num(o.box.long, ET.away.max), 60, ET.away.max), signed: !!o.box.signed };
+    b.floor = !!o.floor; b.raids = Math.max(0, num(o.raids) | 0); b.told = o.told ? 1 : 0; b.asks = Math.max(0, num(o.asks) | 0); b.askAt = clamp(num(o.askAt), 0, b.t); b.wait = clamp(num(o.wait), 0, b.t + DAY); b.asked = !!o.asked; b.word = o.word === "ask" || o.word === "said" ? o.word : "";
+    if (o.box && typeof o.box === "object" && !Array.isArray(o.box)) b.box = { ids: (Array.isArray(o.box.ids) ? o.box.ids : []).filter(x => typeof x === "string").slice(0, 8), phone: o.box.phone !== false, size: clamp(num(o.box.size), 0, 200), step: [0, 1, 2].includes(o.box.step) ? o.box.step : 0, tries: clamp(num(o.box.tries) | 0, 0, 99) };          // (a box from the day it had a clock: the clock is dropped)
     const g = o.gigs && typeof o.gigs === "object" ? o.gigs : {}; b.gigs = { at: Math.min(b.t, num(g.at, -1e9)), k: Math.max(0, num(g.k)), plays: Math.max(0, num(g.plays) | 0) };
     return b;
 }
@@ -97,17 +96,15 @@ export function find(P, o = {}, r = dice(P)) {
     if (P.held === "yes") { n *= 1 - ET.getzel.cut; took = false; } else if (P.held === "told") { n += 2; told = true; }
     if (took && P.decoy) { fooled = r < ET.decoy[P.decoy]; if (fooled) { n *= 1 - ET.decoy.cut; took = false; } else n += ET.decoy.more; }
     n *= 1 - ET.lawyer * clamp(num(o.lawyer), 0, 1); const bill = BILLS.slice().reverse().find(b => n >= b.from) || BILLS[0], fed = n >= FED_FROM && feds(P) >= 2;
-    return { size: n, took, fooled, told, bill, fed, away: Math.min(ET.away.max, ET.away.base + ET.away.per * n) };
+    return { size: n, took, fooled, told, bill, fed };
 }
 /** The fine on `total` (pocket + bank); off: 0…1 for coming quietly or a lawyer. */
 export function fine(bill, total, off = 0.25) { const t = Math.max(0, Math.floor(num(total))); if (!bill.pct) return 0; return Math.min(t, Math.round(clamp(Math.round(t * bill.pct), bill.min, bill.max) * (1 - clamp(num(off), 0, 0.9)))); }
-/** They carry it out: her things are in the box, the notes are theirs now. */
-export function take(P, f, ids) { P.box = { until: P.t + f.away, ids: f.took ? ids.slice() : [], phone: true, size: f.size, long: f.away, signed: false }; P.told = 0; P.items = []; P.last = P.t; P.raids++; shut(P); return P.box; }
+/** They carry it out: her things are in the box, the notes are theirs now. step: 0 no form yet · 1 it is filled in · 2 it is stamped. */
+export function take(P, f, ids) { P.box = { ids: f.took ? ids.slice() : [], phone: true, size: f.size, step: 0, tries: 0 }; P.told = 0; P.asks = 0; P.askAt = P.t; P.items = []; P.last = P.t; P.raids++; shut(P); return P.box; }
 
 // ── getting it back ──
-export const left = P => (P.box ? Math.max(0, P.box.until - P.t) : 0);
-export const due = P => !!P.box && P.t >= P.box.until;
 export function home(P) { P.box = null; P.floor = false; }
-/** The clerk who looks away. → { ok } (not ok: ten minutes more, never past the most) */
-export function clerk(P, r = dice(P)) { if (r < WAYS.clerk.p) return { ok: true }; P.box.until = Math.min(P.t + ET.away.max, P.box.until + ET.late); return { ok: false }; }
+/** The clerk who looks away. → { ok } (not ok: raidrooms.js › the sergeant, in the room) */
+export function clerk(P, r = dice(P)) { const p = WAYS.clerk.p, ok = r < p[Math.min(P.box.tries, p.length - 1)]; if (!ok) P.box.tries++; return { ok }; }
 export const clerkPrice = P => Math.round(WAYS.clerk.base + WAYS.clerk.per * (P.box ? P.box.size : 0));

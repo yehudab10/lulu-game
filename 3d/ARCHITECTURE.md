@@ -5926,11 +5926,11 @@ on("computer:raid", ({ stage, ... }) => { … });
   feature); under 6 altogether nobody is interested. The same `what` again weighs half as much again, not twice. `by`: your feature's id. `fed`: a federal judge would read it (two of those + a very big case = Shlufy Pines).
 - A note fades by itself in 10 played days (30 minutes of play each). `evidence.answered(by)` when a court has already punished it: yours weigh half. `evidence.size()` → how much there is now.
 - Give a note when it HAPPENED, once; never every second, never for something honest. It returns false (and nothing is kept) in Dina's mode or with the switch off.
-- The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "time" | "lawyer" | "clerk" | "signed" }` · `cold` (they lost
-  interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away, left }`, read only.
+- The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "signed" | "lawyer" | "clerk" | "grab" }` · `cold` (they lost
+  interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away }`, read only.
 
-**The raid** (part d; `raid.js` the clock, the sources, the ways back · `raidscene.js` the knock · `raidpage.js` "Before they come" · `raidrooms.js` the evidence room + the toaster's label). `evidence.js` is the whole story as pure
-functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy / find / take / clerk`; its dice are saved (`dice(P)`), a reload throws nothing again. `P.t` = seconds she has played. What is away is asked, never moved: `state.js › GONE.is(id)`
+**The raid** (part d; `raid.js` the clock, the sources, the ways back · `raidscene.js` the knock · `raidpage.js` "Before they come" · `raidrooms.js` the evidence room (`counter → form → stamps → shelf`, `cookies`, `grab`) + the toaster's label). `evidence.js` is the whole story as pure
+functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy / find / take / clerk`; the box has no clock, only `step` (0 no form · 1 filled in · 2 stamped) and `tries`; its dice are saved (`dice(P)`), a reload throws nothing again. `P.t` = seconds she has played. What is away is asked, never moved: `state.js › GONE.is(id)`
 (→ `onDesk()`, `carries()`, `modelAt`), `phonestore/state.js › HELD` (→ `model()` is the Mini, `can()` false; the save keeps hers), `phone/ui.js › HELD` (Apps, Camera, Radio not shown). `index.js › replace()` sets the desk in the room up again. The scene holds
 the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`: a close, still picture; wider on an upright phone); `carryOff()` is the one step that takes, fines and saves. Tests: `RT`, `P`, `tick` in `ctx.computer.debug.raid`, the hour through `BU.force.hour`.
 
