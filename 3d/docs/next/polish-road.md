@@ -48,7 +48,7 @@ Built: steps 1–3 above (on main), then part 2: 22f00ce0 (with the coordinator)
 
 **Open, heaviest first**
 1. The lap by day + night, the emptiest three stretches (being driven; by the list of fixed places: 8 920–10 480, 12 300–13 680, 14 300–15 700).
-2. Parking on the new springs, by eye. The 6 cm dip as she drops into the seat: measured 0 once, my probe may have come too late.
+2. (Parking + the 6 cm dip into the seat: looked at, both fine; the attendant's words no longer run off an upright phone.)
 3. `qafriends` "beside the host (≤ 30 m)": 55 m once, 19 m on the re-run.
 4. Play a whole robbery → chase → cell → court → street by thumb; step 3 only did the end of it.
 5. Never played: stealing a car, a real phone, a real controller. The sound was never listened to (engine voices, the tunnel's echo): numbers only.
