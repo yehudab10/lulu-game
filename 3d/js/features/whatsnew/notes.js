@@ -20,7 +20,7 @@ export const NOTES = [
     { id: "people-talk", date: "2026-12-23", kind: "big", emoji: "🗣️", title: "Everybody heard about you",
         text: "Ride the coaster, tell a joke on stage, catch a thief. Then buy a slice, or go home. The pizza man knows. Ima knew first." },
     { id: "word-of-mouth", date: "2026-12-23", kind: "small", emoji: "👂", title: "Say hi, find out",
-        text: "Say hi to people on the street. They'll send you places you've never been, and put them on your Map." },
+        text: "Say hi to people on the street. They'll send you places you've never been, and put them on your Map. Ima's list will too." },
     { id: "subway-people", date: "2026-12-23", kind: "small", emoji: "🐦", title: "You won't believe who got on",
         text: "Most trains, nobody. Some trains: a man whose pigeon checks tickets. Say hello, play along, or walk into the next car." },
     { id: "subway-far-stations", date: "2026-12-23", kind: "small", emoji: "🚉", title: "Three more stations",

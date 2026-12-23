@@ -8,7 +8,7 @@ module.exports = {
   name: "talk",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react",
+  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore",
   save2d: { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -77,6 +77,25 @@ module.exports = {
     t.check(`a robbery she stopped, at the precinct: "${String(id).slice(0, 50)}"`, /radiator/.test(id));
     t.check("…a small fine is waived, once", await g(`ctx.connect.waive("police", 80) === 80 && ctx.connect.waive("police", 80) === 0`));
     t.check("…and not again for the same news", await g(`!ctx.connect.debug.open(ctx.connect.ROWS.find(x => x.id === "deskHero"))`));
+
+    // ── 📝 Ima's list knows her life (list.js) ──
+    await g(`(${D}.reset(), true)`);
+    const listOn = d => g(`ctx.day.debug.date(${d})`);
+    const L1 = await listOn(20270113);
+    t.check("a new player's list sends her somewhere she's never been", L1.some(x => /^go:/.test(x)), L1.join());
+    t.check("…with a way there", await g(`(() => { const it = ctx.day.ITEMS.silly.find(x => ${JSON.stringify(L1)}.includes(x.id)); return !!(it && it.pin && ctx.pins.get(it.pin) && it.ima && it.text); })()`));
+    t.check("…and a side job, while she has no work of her own", L1.includes("job"), L1.join());
+    await g(`(ctx.careers.debug.hire("cop"), true)`);
+    const L2 = await listOn(20270114);
+    t.check("with a job of her own the list says: go to work", L2.includes("myShift") && !L2.includes("job"), L2.join());
+    await g(`(ctx.careers.debug.quit("cop"), true)`);
+    const L3 = await listOn(20270114);
+    t.check("…and not once she's quit", !L3.includes("myShift"), L3.join());
+    await g(`(ctx.day.debug.activate(), true)`);
+    const go = L3.find(x => /^go:/.test(x));
+    await g(`(__emit("talk:been:${go.slice(3)}", {}), true)`);
+    t.check(`she went (${go}): ticked, paid once like every item`, await g(`ctx.day.done("${go}")`));
+    await g(`(ctx.day.debug.date(null), true)`);
 
     // ── never in Dina's mode ──
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = [ctx.talk.on, ctx.talk.tell("house"), ctx.talk.line("ima", { lead: true })]; ctx.G.mode = m; return !r[0] && !r[1] && !r[2]; })()`));

@@ -22,6 +22,7 @@ import { TELL } from "../react/data.js";
 import { S as CS, C, debugLast, whenNear } from "./index.js";
 import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
 import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
+import { init as initList } from "./list.js";
 
 /** Tune here. */
 export const TUNE = {
@@ -178,6 +179,8 @@ on("boot", () => {
         });
     }, 0);
 });
+
+on("boot", () => { try { initList(); } catch (e) { console.error("[talk] list", e); } });
 
 // ── 🗺️ "You heard about": the last few, on the Map till she's been (a card, not an app: tap one → it leads her there) ──
 function heard() {

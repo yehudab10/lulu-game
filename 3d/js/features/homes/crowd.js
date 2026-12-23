@@ -143,7 +143,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     C.lights = new THREE.Points(pg, new THREE.PointsMaterial({ map: bt.glow, size: 1.5, color: "#FFD27A", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     C.lights.frustumCulled = false; C.lights.visible = false; C.group.add(C.lights);
     // bubble anchors
-    C.anchors = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Object3D(); C.group.add(o); return { obj: o, ped: null, t: 0 }; });
+    C.anchors = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Object3D(); o.userData.atHead = true; C.group.add(o); return { obj: o, ped: null, t: 0 }; });
     Object.assign(C, { on: true, def, T, homes, frame: 0, said: 0, honkT: 0, jingleT: 25 + RND() * 20, talk: null });
 
     const spawn = () => {
@@ -1072,10 +1072,10 @@ export const crowdTalkSpot = {
         // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
         let hi = null;
         try { hi = HOOKS.sayHi && p.type !== "mail" && !p.lines ? HOOKS.sayHi(p, C.def && C.def.id) : null; } catch (e) { hi = null; }
-        if (hi) { sayAt(p, hi, Math.max(3.0, hi.length / 17)); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
+        if (hi) { sayAt(p, hi, Math.max(3.0, hi.length / 17), "nice", true); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
         const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;
-        sayAt(p, pick(pool), 2.8);
+        sayAt(p, pick(pool), 2.8, "nice", true);      // (own: she pressed 💬 SAY HI — an answer is never rationed away)
         p.waveT = 1;
         emit("homes:talk", { type: p.type });
         emit("stat", { id: "homesChats", n: 1 });

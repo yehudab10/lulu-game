@@ -15,7 +15,7 @@ export const LEADS = [
     L("shift", 1, "Help wanted", "a shift pays by the hour", { midwood: "midwood:bakery", lakewood: "lakewood:pizza" }, c => c.stat("earnShifts") > 0,
         ["You look like you could use a job. Half the stores on the avenue have a HELP WANTED sign. Walk in!", "My niece worked one shift at the bakery and came home with money AND a cake."],
         { say: { food: ["I'm short a pair of hands today. See the sign by the door? That's not decoration."], ima: ["If you need money, the bakery needs hands. I'm not hinting. That's not a hint."] } }),
-    L("lanes", 1, "East Midwood Lanes", "bowling, and Sheldon has opinions", "midwood:lanes", c => c.stat("lanesGames") > 0,
+    L("lanes", 1, "East Midwood Lanes", "bowling, and Sheldon has opinions", "midwood:lanes", c => c.stat("lanesGames") > 0 || c.visits("lanes") > 0,
         ["You've never bowled at Sheldon's? The shoes are older than you are. Go!", "If you bowl a 200 at the Lanes they put you on the wall. My husband is on the wall. For something else."]),
     L("arcade", 1, "Dovid & Bubbe's arcade", "tickets, prizes, and Bubbe at the counter", "midwood:arcade", c => c.stat("arcadeTickets") > 0 || c.visits("arcade") > 0,
         ["The arcade on the avenue has a claw machine with my ring in it. Long story. Go win something."]),
@@ -37,7 +37,7 @@ export const LEADS = [
         ["Somebody bothering you? Go see Pincus at the gym. He's seventy-nine. He's NEVER been bothered."]),
     L("cityhall", 1, "Midwood Borough Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
         ["You need a paper? Any paper? Borough Hall. Bring a book. Bring two books and a sandwich."]),
-    L("bank", 1, "The bank", "an account, a card, and a pen on a chain", { midwood: "midwood:bank", lakewood: "lakewood:bank" }, c => c.stat("bankOpened") > 0, ["You carry it all in your POCKET? Open an account! They give you a pen. You can't take the pen."]),
+    L("bank", 1, "The bank", "an account, a card, and a pen on a chain", { midwood: "midwood:bank", lakewood: "lakewood:bank" }, c => c.stat("bankOpened") > 0 || c.visits("bank") > 0, ["You carry it all in your POCKET? Open an account! They give you a pen. You can't take the pen."]),
     L("ballroom", 1, "The Avenue M Ballroom", "one afternoon a week there's a family simcha", "family:hall", c => c.stat("purposeSimchas") > 0, ["There's a simcha at the Ballroom this week. Dress up! In that they'll hand you a tray."], { when: c => c.local() === "midwood" || c.town === "midwood" }),
     // ── tier 2: some money in her pocket ──
     L("manhattan", 2, "Manhattan", "over the bridge on the Q", "midwood:manhattanQ", c => c.been("manhattan"),
@@ -56,7 +56,7 @@ export const LEADS = [
     L("israel", 2, "A flight to Israel", "a passport from City Hall first, then JFK", "hw:jfk", c => c.been("israel") || c.stat("abroadStamps") > 0,
         ["You have an aunt in Jerusalem and you're standing HERE? Get a passport! Borough Hall, then the airport.", "My daughter's in Israel for the year. She says the falafel ruined her. In a good way."],
         { say: { ima: ["Ruchie asks when you're coming to Jerusalem. Every Friday. I say 'soon.' I've been saying 'soon' since you were nine."] } }),
-    L("clothes", 2, "New clothes", "people do look", { midwood: "midwood:clothes", lakewood: "lakewood:clothes" }, c => c.stat("clothesBought") > 0, ["Darling. The dress shop. I say it with love. The dress shop."]),
+    L("clothes", 2, "New clothes", "people do look", { midwood: "midwood:clothes", lakewood: "lakewood:clothes" }, c => c.stat("clothesBought") > 0 || c.visits("clothesShop") > 0, ["Darling. The dress shop. I say it with love. The dress shop."]),
     // ── tier 3: she's doing well: what money is for ──
     L("house", 3, "A house of her own", "the realtor has a board in the window", { midwood: "midwood:realty", lakewood: "lakewood:realty" }, c => !!c.local(),
         ["With your money, still at your mother's? Go see the realtor. He'll say 'cozy.' Cozy means small."], { say: { money: ["Have you thought about a house? I have. I've thought about you having a house. With us."] } }),
