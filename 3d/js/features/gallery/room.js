@@ -8,26 +8,23 @@ import { defineInterior } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { SHARED } from "../together/rooms.js";
 import { kit, shell, sign } from "../wallst/kit.js";
-import { ROOM, NAME, PIECE, PIECES, ARTISTS, POSTCARD, NU, GERSHON, L } from "./data.js";
+import { ROOM, NAME, PIECE, PIECES, ARTISTS, POSTCARD, NU, GERSHON, TULLY, L } from "./data.js";
 import { ArtSet, outer } from "./make.js";
 import { S, has, take, places, loose, artOn } from "./own.js";
 import { Shot, stepAside } from "./lens.js";
 import { choosePiece } from "./hang.js";
+import { slip } from "./slip.js";
+import { ask, mood, latest, sayNews, headline } from "./market.js";
+import { fromDesk, sellable } from "./sell.js";
+import * as Opening from "./opening.js";
 
 export const RM = { W: 20, D: 15, H: 4.4 };
 export const R = { rt: null, err: null, up: 1, force: {} };
 const fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor(Math.random() * a.length)], N_ = { emoji: NU.emoji, color: NU.color };
 kit("gallery_kit", RM.D); SHARED[ROOM] = () => "nu";
 
-css("gallery-room", `
-#artSlip { position: fixed; left: 50%; top: 15%; z-index: 41; width: min(330px, 76vw); transform: translate(-50%, -30px) rotate(-7deg) scaleY(.1); transform-origin: 50% 0; opacity: 0; pointer-events: none; background: #FFFDF6; border-radius: 4px; padding: 20px 18px 24px; text-align: center; box-shadow: 0 14px 34px rgba(30,20,40,.35), inset 0 -40px 50px -40px rgba(120,100,80,.25); transition: transform .45s cubic-bezier(.2,.9,.25,1.15), opacity .15s; }
-#artSlip.on { opacity: 1; transform: translate(-50%, 0) rotate(-2.5deg) scaleY(1); } #artSlip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(90,70,60,.22); }
-#artSlip b { display: block; font: italic 700 46px/1.05 Georgia, "Times New Roman", serif; color: #23305E; letter-spacing: .01em; } #artSlip small { display: block; font: italic 15px Georgia, serif; color: #8b8390; margin-bottom: 6px; } #artSlip.more b { color: #A3202E; }
-body.nu-room #roomVignette { opacity: .22 !important; }
-@media (max-height: 460px) { #artSlip { top: 5%; padding: 9px 14px 12px; width: 240px; } #artSlip b { font-size: 32px; } #artSlip small { margin-bottom: 1px; font-size: 13px; } } body.tv #artSlip b { font-size: 70px; } body.tv #artSlip { width: 500px; }
-`);
-const slip = document.createElement("div"); slip.id = "artSlip"; document.body.appendChild(slip);
-const showSlip = (n, word, more) => { slip.innerHTML = `<small>${word}</small><b>${fmt(n)}</b>`; slip.classList.toggle("more", !!more); slip.classList.add("on"); tone(1700, 0.03, "triangle", 0.05, 900); }, hideSlip = () => slip.classList.remove("on");
+css("gallery-room", `body.nu-room #roomVignette { opacity: .22 !important; }`);
+const showSlip = (n, word, more) => slip.show(n, word, more), hideSlip = () => slip.hide();
 
 // ── where everything is ──
 const PART = { x0: -3.6, x1: 3.6, z0: 0.9, z1: 1.25, h: 3.3 };
@@ -47,7 +44,7 @@ export function layout() {
     out.push({ id: "door", x: RM.W / 2, y: PIECE.door.h / 2 + 0.01, z: -RM.D / 2 + 1.5, ry: -Math.PI / 2 }); for (const [id, x, z, ry] of FLOOR) out.push({ id, x, y: 0, z, ry }); for (const [id, w, n, d, turn] of ISLE) { const [x, z, ry] = mids[w][n]; out.push({ id, x: x + Math.sin(ry) * d, y: 0, z: z + Math.cos(ry) * d, ry: ry + turn }); } return (LAY = out);
 }
 /** What it costs right now (the bench goes up when somebody sits on it). */
-export const priceOf = id => Math.round(PIECE[id].price * (id === "bench" && R.sat ? 1.1 : 1) * (R.nudge && R.nudge[id] ? R.nudge[id] : 1));
+export const priceOf = id => Math.round(ask(id) * (id === "bench" && R.sat ? 1.1 : 1) * (R.nudge && R.nudge[id] ? R.nudge[id] : 1) * (Opening.OP.rt && Opening.OP.by === PIECE[id].by ? 1.15 : 1));
 
 function* steps(rt) {
     const { W, D, H: h } = RM, K = shell(rt, { W, D, H: h, floor: ["#DAD7D1", "#D2CEC7"], wall: "#FFFFFF", side: "#FDFCFA", front: "#F4F2EE", strips: false, shine: false, tileM: 5, skirt: false }); R.rt = rt; document.body.classList.add("nu-room"); R.sat = 0; R.nudge = {}; const P = PART;
@@ -59,7 +56,7 @@ function* steps(rt) {
     // the desk: a slab with a man behind it, one book, one bell that is not for ringing, the postcards round the side
     K.group("desk"); const dx = 6.4, dz = -5.4; K.box("#FBFAF7", dx - 1.5, dx + 1.5, 0, 1.28, dz - 0.28, dz + 0.28); K.box("#ECE9E3", dx - 1.55, dx + 1.55, 1.28, 1.33, dz - 0.34, dz + 0.34); K.col("desk", dx - 1.55, dx + 1.55, dz - 0.34, dz + 0.34); K.box("#22222A", dx - 0.95, dx - 0.6, 1.33, 1.36, dz - 0.12, dz + 0.14); K.cyl("#C79A3A", dx + 0.35, dz - 0.05, 0.055, 0.075, 1.33, 1.38, 14); K.cyl("#22222A", dx + 1.1, dz - 0.05, 0.05, 0.05, 1.33, 1.5, 12); K.cyl("#7C9A55", dx + 1.1, dz - 0.05, 0.012, 0.012, 1.5, 1.86, 6);
     K.group("rack"); K.box("#2B2A30", dx - 2.12, dx - 2.08, 0, 1.5, dz - 0.02, dz + 0.02); K.box("#2B2A30", dx - 2.3, dx - 1.9, 0, 0.03, dz - 0.2, dz + 0.2); K.col("rack", dx - 2.35, dx - 1.85, dz - 0.22, dz + 0.22); K.bake(); yield "shell2";
-    const A = R.art = yield* ArtSet.make(layout().filter(i => i.id !== "none").map(i => Object.assign({ lamp: true, label: i.id !== "ext" && i.id !== "ficus" && i.id !== "label", sold: has(i.id), gone: has(i.id) }, i))); rt.set.add(A.group); rt.data.items = A.items; R.sold0 = new Set(PIECES.filter(p => has(p.id)).map(p => p.id));
+    const A = R.art = yield* ArtSet.make(layout().filter(i => i.id !== "kugel").map(i => Object.assign({ lamp: true, mood: mood(PIECE[i.id].by), label: i.id !== "ext" && i.id !== "ficus" && i.id !== "label", sold: has(i.id), gone: has(i.id) }, i))); rt.set.add(A.group); kugel(rt); A.items = A.items.concat(R.kug.items); rt.data.items = A.items; R.sold0 = new Set(PIECES.filter(p => has(p.id)).map(p => p.id));
     const cards = PIECES.filter(p => PIECE["pc_" + p.id]).slice(0, 12), C = R.cards = yield* ArtSet.make(cards.map((p, i) => ({ id: "pc_" + p.id, x: dx - 2.1 + ((i % 3) - 1) * 0.27, y: 1.42 - Math.floor(i / 3) * 0.25, z: dz - 0.035, ry: Math.PI })), { light: false }); rt.set.add(C.group);
     sign(rt, 2.4, 0.95, 0, 2.9, P.z0 - 0.012, Math.PI, (g, w, hh) => { g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, hh); g.fillStyle = "#1E1B22"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `300 ${hh * 0.72}px Georgia, serif`; g.fillText("nu.", w / 2, hh * 0.5); }, true, 256); yield "art";
     rt.cols.push(...layout().filter(i => PIECE[i.id].kind === "floor" && !has(i.id)).map(({ id, x, z, ry }) => { const p = PIECE[id], c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), hx = (p.w * c + (p.d || p.w) * s) / 2, hz = (p.w * s + (p.d || p.w) * c) / 2; return { id: "art" + id, x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, on: true }; }));
@@ -68,11 +65,20 @@ function* steps(rt) {
     // ✋
     const near = i => { const p = PIECE[i.id], nx = Math.sin(i.ry), nz = Math.cos(i.ry), d = p.kind === "wall" ? 1.05 : (p.d || p.w) / 2 + 0.75; return { x: i.x + nx * d, z: i.z + nz * d }; };
     for (const i of A.items) { if (i.id === "bench") continue; const q = near(i), p = PIECE[i.id]; rt.hot({ id: "p:" + i.id, x: q.x, z: q.z, r: p.kind === "wall" ? 1.0 : 1.15, label: () => (has(i.id) && R.sold0.has(i.id) ? "🔴 Somebody bought this one. Me." : i.id === "ext" ? "Look at the fire extinguisher" : i.id === "ficus" ? "Look at the plant" : `Look at ${p.title}`), action: r => view(r, i) }); }
-    const b = A.items.find(i => i.id === "bench"); rt.hot({ id: "p:bench", x: b.x, z: b.z - 0.85, r: 1.2, label: () => (has("bench") ? "🔴 My bench" : "Sit down on the bench"), action: r => bench(r, b) }); rt.hot({ id: "nu", who: "nu", x: dx, z: dz - 0.95, r: 1.25, label: "💬 Mr. Nu", action: desk }); rt.hot({ id: "cards", x: dx - 2.1, z: dz - 0.8, r: 0.85, label: `💌 Postcards · ${POSTCARD.price} 💰`, action: postcards }); rt.hot({ id: "gershon", who: "gershon", track: true, r: 1.1, label: "💬 The man in the scarf", action: r => r.say(GERSHON.name, pick(has("ext") ? L.gershonSold : L.gershon), { emoji: GERSHON.emoji, color: GERSHON.color, person: r.byId.gershon }) });
+    const b = A.items.find(i => i.id === "bench"); rt.hot({ id: "p:bench", x: b.x, z: b.z - 0.85, r: 1.2, label: () => (has("bench") ? "🔴 My bench" : "Sit down on the bench"), action: r => bench(r, b) }); rt.hot({ id: "nu", who: "nu", x: dx, z: dz - 0.95, r: 1.25, label: "💬 Mr. Nu", action: desk }); rt.hot({ id: "cards", x: dx - 2.1, z: dz - 0.8, r: 0.85, label: `💌 Postcards · ${POSTCARD.price} 💰`, action: postcards }); Opening.setup(rt, layout()); if (!S.kugel && !has("kugel") && Opening.OP.n == null && S.visits >= 1 && (R.force.tully || Math.random() < 0.6)) rt.wait(9).then(() => tully(rt)).catch(e => console.error("[gallery] tully", e)); rt.hot({ id: "gershon", who: "gershon", track: true, r: 1.1, label: "💬 The man in the scarf", action: r => r.say(GERSHON.name, pick(has("ext") ? L.gershonSold : L.gershon), { emoji: GERSHON.emoji, color: GERSHON.color, person: r.byId.gershon }) });
     rt.every(9, 16, r => { const g = r.byId.gershon; if (g && g.p.idleClip) g.p.idleClip("nod"); }); rt.every(22, 36, r => { if (!ctx.dialogOpen && !r.busy && r.t > 14) r.bubble(pick(["*shh*", "It's about grief.", "Is this the art or the wall?", "I don't get it. I LOVE it.", "She's looking at the plant.", "My nephew does this. With his lunch."]), pick(R.look).rec.p.obj, 2.4); }, { first: 18 });
     rt.wait(1.1).then(() => { if (rt.disposed) return; S.visits = (S.visits | 0) + 1; saveSoon(); const n = rt.byId.nu; if (n) rt.bubble(S.own.some(o => !PIECE[o.id].post) && Math.random() < 0.5 ? pick(L.again) : S.visits === 1 ? "Nu." : pick(L.hello), n.p.obj, 2.4); if (S.visits < 3) rt.wait(4).then(() => { if (!rt.disposed && !ctx.dialogOpen) rt.bubble(pick(L.lulu), rt.lulu.obj, 2.8); }); });
 }
 const build = rt => { try { for (const _ of steps(rt)) void _; } catch (e) { R.err = String(e && e.stack || e).slice(0, 600); throw e; } }; build.steps = steps;
+
+/** The kugel is a mesh of its own: it is the one that changes. */
+function kugel(rt) { if (R.kug) R.kug.dispose(); const it = layout().find(i => i.id === "kugel"), mine = has("kugel"); R.kug = new ArtSet([Object.assign({ lamp: true, label: true, sold: mine, gone: mine, eaten: !!S.kugel, mood: mood("nosh") }, it)], { pic: 0.82 }); rt.set.add(R.kug.group); }
+/** A man from Yonkers. */
+async function tully(rt) {
+    const ok = () => !rt.disposed && !has("kugel") && !S.kugel, idle = async () => { while (!rt.disposed && (rt.busy || ctx.dialogOpen)) await rt.wait(0.5); }; await idle(); if (!ok()) return; const it = layout().find(i => i.id === "kugel"), D = rt.spots.door, rec = rt.person("tully", "npcMan", { x: D.x, z: D.z + 0.3, ry: 0 }, { name: TULLY.name, collide: false, faceLulu: false, colors: { Top: "#C98A3A", Bottom: "#4E4A46", Hair: "#5B4636" } }), o = rec.p.obj, say = (l, s = 2.4) => rt.bubble(l, o, s, { hold: true });
+    const go = async (x, z) => { while (!rt.disposed) { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz), st = 1.5 / 30; if (d <= st * 1.5) break; o.position.x += dx / d * st; o.position.z += dz / d * st; o.rotation.y = Math.atan2(dx, dz); rec.pose.walk = 1.5; await rt.wait(0.001); } rec.pose.walk = 0; };
+    await go(-1.7, -3.6); await go(-1.5, -0.9); await go(it.x - 0.35, it.z - 0.55); if (rt.disposed) return; o.rotation.y = 0; await idle(); say(L.tully[0]); await rt.wait(2.5); await idle(); if (!ok()) return; rec.p.act("give"); await rt.wait(0.5); S.kugel = 1; saveSoon(); kugel(rt); const i = R.art.items.findIndex(q => q.id === "kugel"); if (i >= 0) R.art.items[i] = R.kug.items[0]; for (let k = 0; k < 4; k++) tone(240 - k * 14, 0.07, "square", 0.06, 120, k * 0.3); rec.p.act("eat"); await rt.wait(1.5); rec.p.act("eat"); await rt.wait(1.5); say(L.tully[2]); await rt.wait(2.2); const nu = rt.byId.nu; if (nu && !rt.disposed) { nu.p.obj.position.set(it.x + 1.9, 0, it.z - 1.1); nu.p.obj.rotation.y = Math.atan2(o.position.x - nu.p.obj.position.x, o.position.z - nu.p.obj.position.z); rt.data.nuBack = 12; rt.bubble(L.tullyNu[0], nu.p.obj, 2.4, { hold: true }); await rt.wait(2.8); if (rt.disposed) return; rt.bubble(L.tullyNu[1], nu.p.obj, 3, { hold: true }); } emit("gallery:tully", {}); await rt.wait(3); await go(-1.5, -2.6); await go(D.x, D.z); if (rt.disposed) return; o.removeFromParent(); const k = rt.people.indexOf(rec); if (k >= 0) rt.people.splice(k, 1); delete rt.byId.tully;
+}
 
 // ── looking at one ──
 async function view(rt, it) {
@@ -81,7 +87,7 @@ async function view(rt, it) {
     try {
         if (mine) { await rt.say(NU.name, pick(L.already), N_); return; }
         if (it.id === "ext") { await rt.say("Lulu", "Red. Heavy. It really holds the room.", { emoji: "💁‍♀️" }); await rt.say(NU.name, L.ext[0], N_); } if (it.id === "ficus") await rt.say(NU.name, L.ficus[0], N_);
-        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(odd ? p.title : `${p.title} · ${a.name}`, odd ? "You keep looking at it. It keeps being looked at." : p.text, [L.ask, L.nod, L.walk], { emoji: "🎨", color: "#22222A" });
+        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(odd ? p.title : `${p.title} · ${a.name}`, odd ? "You keep looking at it. It keeps being looked at." : it.id === "kugel" && S.kugel ? L.kugelNow : p.text, [L.ask, L.nod, L.walk], { emoji: "🎨", color: "#22222A" });
         if (i === 1) { S.nods = (S.nods | 0) + 1; saveSoon(); if (rt.lulu.idleClip) rt.lulu.idleClip("nod"); await rt.say("", pick(L.nods), { emoji: "🧣" }); return; } if (i !== 0) return; if (odd) { await rt.say(NU.name, L[it.id][1], N_); } await price(rt, it);
     } finally { hideSlip(); shot.end(); if (!rt.disposed) { o.visible = true; o.position.x = keep.x; o.position.z = keep.z; o.rotation.y = keep.ry; } }
 }
@@ -95,7 +101,7 @@ async function price(rt, it) {
     }
 }
 function buy(rt, it, n) {
-    const o = take(it.id, n); H.toast(`−${fmt(n)} 💰`, "red"); for (const [i, f] of [523, 659, 784].entries()) tone(f, 0.16, "triangle", 0.09, 0, i * 0.09); const g = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.03, 12, 8)), rt.own(new THREE.MeshStandardMaterial({ color: "#D8232F", roughness: 0.4 }))), p = PIECE[it.id], f = outer(it.id).w / 2, u = p.kind === "wall" ? f + 0.36 : p.w / 2 + 0.36; g.scale.z = 0.4; g.position.set(it.x + Math.cos(it.ry) * u + Math.sin(it.ry) * 0.012, p.kind === "wall" ? it.y - 0.24 : 0.72, it.z - Math.sin(it.ry) * u + Math.cos(it.ry) * 0.012); g.rotation.y = it.ry; rt.set.add(g); rt.burst(new THREE.Vector3(it.x + Math.sin(it.ry) * 0.5, 1.6, it.z + Math.cos(it.ry) * 0.5), ["#D8232F", "#FFFFFF", "#F2D34A"], 18, 2); return o;
+    const o = take(it.id, n, it.id === "kugel" && S.kugel ? { e: 1 } : {}); H.toast(`−${fmt(n)} 💰`, "red"); for (const [i, f] of [523, 659, 784].entries()) tone(f, 0.16, "triangle", 0.09, 0, i * 0.09); const g = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.03, 12, 8)), rt.own(new THREE.MeshStandardMaterial({ color: "#D8232F", roughness: 0.4 }))), p = PIECE[it.id], f = outer(it.id).w / 2, u = p.kind === "wall" ? f + 0.36 : p.w / 2 + 0.36; g.scale.z = 0.4; g.position.set(it.x + Math.cos(it.ry) * u + Math.sin(it.ry) * 0.012, p.kind === "wall" ? it.y - 0.24 : 0.72, it.z - Math.sin(it.ry) * u + Math.cos(it.ry) * 0.012); g.rotation.y = it.ry; rt.set.add(g); rt.burst(new THREE.Vector3(it.x + Math.sin(it.ry) * 0.5, 1.6, it.z + Math.cos(it.ry) * 0.5), ["#D8232F", "#FFFFFF", "#F2D34A"], 18, 2); return o;
 }
 // ── the bench ──
 async function bench(rt, b) {
@@ -104,17 +110,18 @@ async function bench(rt, b) {
 }
 // ── the desk ──
 async function desk(rt) {
-    const o = Object.assign({ person: rt.byId.nu }, N_), D = L.deskRows, i = await rt.choose(NU.name, L.desk, [D.cards(POSTCARD.price), D.about, D.name, D.crate, D.out], o); if (i === 0) return postcards(rt); if (i === 1) return rt.say(NU.name, pick(L.about), o); if (i === 2) { await rt.say(NU.name, L.pronounce[0], o); return rt.say(NU.name, L.pronounce[1], o); } if (i === 3) return rt.say(NU.name, !S.own.length ? L.crateNone : S.own.some(q => q.van) ? (places().length ? L.crateGone : L.noHome) : loose().length ? L.crateHome : "On your walls. You hung it. I'm told crooked.", o); if (i === 4) return rt.say(NU.name, pick(L.looking), o);
+    const o = Object.assign({ person: rt.byId.nu }, N_), D = L.deskRows, n = latest(null, 20), rows = [sellable().length ? [D.sell, () => fromDesk(rt)] : null, [D.cards(POSTCARD.price), () => postcards(rt)], [D.blech, () => rt.say(NU.name, n ? `"${headline(n)}" ${sayNews(n).split(": ").slice(1).join(": ")}` : L.deskNone, o)], S.own.length ? [D.crate, () => rt.say(NU.name, S.own.some(q => q.van) ? (places().length ? L.crateGone : L.noHome) : loose().length ? L.crateHome : "On your walls. You hung it. I'm told crooked.", o)] : [D.about, async () => { await rt.say(NU.name, pick(L.about), o); await rt.say(NU.name, L.pronounce[0], o); return rt.say(NU.name, L.pronounce[1], o); }], [D.out, () => rt.say(NU.name, pick(L.looking), o)]].filter(Boolean);
+    const i = await rt.choose(NU.name, L.desk, rows.map(r => r[0]), o); if (i >= 0 && rows[i] && !rt.disposed) return rows[i][1]();
 }
 async function postcards(rt) {
     const list = PIECES.filter(p => PIECE["pc_" + p.id]).map((p, i) => ({ u: -1 - i, id: "pc_" + p.id })), u = await choosePiece(rt, list, `Postcards · ${POSTCARD.price} coins each`), c = list.find(q => q.u === u); if (!c || rt.disposed) return; if (!wallet.spend(POSTCARD.price)) return rt.say(NU.name, "You are short. For a postcard. I've never seen that. Someone should paint it.", N_); take(c.id, POSTCARD.price); H.toast(`−${POSTCARD.price} 💰`, "red"); tone(988, 0.08, "square", 0.07); tone(1319, 0.16, "square", 0.07, 0, 0.07); return rt.say(NU.name, "One postcard. I'll have it wrapped. By two men.", N_);
 }
 
 function tick(rt, dt) {
-    if (R.rt !== rt) return; const me = rt.lulu.obj.position; try { if (R.art) R.art.tick(dt, me); } catch (e) { if (!R.err) R.err = String(e); } const nu = rt.byId.nu, A = rt.data.nuAt; if (nu && A && !ctx.dialogOpen && !rt.busy) { const o = nu.p.obj, dx = A.x - o.position.x, dz = A.z - o.position.z, d = Math.hypot(dx, dz); if (d > 0.1) { if ((rt.data.nuBack -= dt) < 0 && Math.hypot(me.x - o.position.x, me.z - o.position.z) > 3.2) { o.position.set(A.x, 0, A.z); o.rotation.y = A.ry; } } }
+    if (R.rt !== rt) return; const me = rt.lulu.obj.position; try { if (R.art) R.art.tick(dt, me); Opening.tick(rt, dt, !!rt.camFn); } catch (e) { if (!R.err) R.err = String(e); } const nu = rt.byId.nu, A = rt.data.nuAt; if (nu && A && !ctx.dialogOpen && !rt.busy) { const o = nu.p.obj, dx = A.x - o.position.x, dz = A.z - o.position.z, d = Math.hypot(dx, dz); if (d > 0.1) { if ((rt.data.nuBack -= dt) < 0 && Math.hypot(me.x - o.position.x, me.z - o.position.z) > 3.2) { o.position.set(A.x, 0, A.z); o.rotation.y = A.ry; } } }
     for (const v of R.look || []) { const o = v.rec.p.obj, [x, z] = v.path[v.i], dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d > 0.08) { const near = Math.hypot(me.x - o.position.x - dx / d * 0.7, me.z - o.position.z - dz / d * 0.7) < 0.6; v.rec.pose.walk = near ? 0 : 0.8; if (!near) { o.position.x += dx / d * 0.8 * dt; o.position.z += dz / d * 0.8 * dt; } v.rec.p.face(x, z, dt, 6); } else { v.rec.pose.walk = 0; v.rec.p.face(o.position.x + Math.sin(v.ry), o.position.z + Math.cos(v.ry), dt, 4); if ((v.t -= dt) < 0) { v.t = 11 + Math.random() * 9; v.i = (v.i + 1) % v.path.length; } } }
 }
 export const DEF = defineInterior({
     id: ROOM, name: NAME, short: "NU.", emoji: "🎨", title: "NU.", tagline: "please don't", model: "gallery_kit", models: ["npcMan", "npcWoman"], light: "indoor", ceil: RM.H, cam: { dist: 7, height: 4.6 }, sky: "#E9E6E0", walkSpeed: 3.2, build, tick,
-    dispose() { hideSlip(); document.body.classList.remove("nu-room"); if (R.art) R.art.dispose(); if (R.cards) R.cards.dispose(); R.art = R.cards = R.rt = R.look = null; }, needs: () => artOn(),
+    dispose() { hideSlip(); document.body.classList.remove("nu-room"); Opening.drop(); if (R.art) R.art.dispose(); if (R.kug) R.kug.dispose(); R.kug = null; if (R.cards) R.cards.dispose(); R.art = R.cards = R.rt = R.look = null; }, needs: () => artOn(),
 });

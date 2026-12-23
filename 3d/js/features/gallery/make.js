@@ -16,10 +16,10 @@ export const pictured = id => { const p = PIECE[id]; return !!p && (p.id === "la
 /** A piece's outside size on the wall (with its frame) — what has to fit. */
 export const outer = id => { const p = PIECE[id], f = FRAME_W[p.frame] || 0; return { w: p.w + f * 2, h: p.h + f * 2 }; };
 
-export function labelCard(id, px = 256) {
+export function labelCard(id, px = 256, stamp = "") {
     const p = PIECE[id], a = ARTISTS[p.by], c = document.createElement("canvas"); c.width = px; c.height = Math.round(px * 0.56); const g = c.getContext("2d"), w = c.width, h = c.height; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h); g.strokeStyle = "#E2DFD8"; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
     g.fillStyle = "#1E1B22"; g.textAlign = "left"; g.textBaseline = "alphabetic"; let s = h * 0.15; g.font = `600 ${s}px Georgia, serif`; g.fillText(a.name, w * 0.07, h * 0.24, w * 0.86); g.font = `${h * 0.095}px Georgia, serif`; g.fillStyle = "#77727C"; g.fillText(a.years, w * 0.07, h * 0.37, w * 0.86); g.fillStyle = "#1E1B22"; g.font = `italic ${s}px Georgia, serif`;
-    const words = p.title.split(" "), L = [""]; for (const x of words) { if (g.measureText(L[L.length - 1] + x).width > w * 0.84 && L[L.length - 1]) L.push(""); L[L.length - 1] += x + " "; } L.slice(0, 2).forEach((t, i) => g.fillText(t.trim(), w * 0.07, h * (0.58 + i * 0.17), w * 0.86)); g.fillStyle = "#9A95A0"; g.font = `${h * 0.085}px Georgia, serif`; g.fillText("Price on request. Request quietly.", w * 0.07, h * 0.91, w * 0.86); return c;
+    const words = p.title.split(" "), L = [""]; for (const x of words) { if (g.measureText(L[L.length - 1] + x).width > w * 0.84 && L[L.length - 1]) L.push(""); L[L.length - 1] += x + " "; } L.slice(0, 2).forEach((t, i) => g.fillText(t.trim(), w * 0.07, h * (0.58 + i * 0.17), w * 0.86)); g.fillStyle = "#9A95A0"; g.font = `${h * 0.085}px Georgia, serif`; g.fillText("Price on request. Request quietly.", w * 0.07, h * 0.91, w * 0.86); if (stamp) { g.save(); g.translate(w * 0.8, h * 0.27); g.rotate(-0.16); g.strokeStyle = g.fillStyle = stamp === "in" ? "#C2185B" : "#8A8590"; g.lineWidth = h * 0.022; g.strokeRect(-w * 0.13, -h * 0.12, w * 0.26, h * 0.24); g.font = `800 ${h * 0.17}px Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(stamp.toUpperCase(), 0, h * 0.01); g.restore(); } return c;
 }
 /** The work that is only a label. */
 function onlyLabel(px) {
@@ -54,7 +54,7 @@ export class ArtSet {
     static *make(items, o = {}) { const s = Object.create(ArtSet.prototype); s.group = new THREE.Group(); s.group.name = "Art"; s.own = []; s.moving = []; s.items = items; s.t = 0; yield* s.steps(o); return s; }
     *steps(o) {
         const [dens, max] = DENSITY[o.tier || tier()] || DENSITY.medium, cells = [], seen = new Set(), put = (key, fn) => { if (!seen.has(key)) { seen.add(key); cells.push({ key, c: fn() }); } };
-        for (const it of this.items) { const p = PIECE[it.id]; if (pictured(it.id) && !it.gone) { const q = PIECE[p.of || p.id], long = Math.max(p.post ? 0 : 128, p.post ? 110 : 0, Math.min(max, Math.max(q.w, q.h) * dens * (p.post ? 0.35 : 1))) | 0; put("p:" + it.id, () => (p.id === "label" ? onlyLabel(Math.max(256, long)) : picture(it.id, long))); yield "picture"; } if (it.label) put("l:" + it.id, () => labelCard(it.id, max > 300 ? 256 : 176)); }
+        for (const it of this.items) { const p = PIECE[it.id]; if (pictured(it.id) && !it.gone) { const q = PIECE[p.of || p.id], long = Math.max(p.post ? 0 : 128, p.post ? 110 : 0, Math.min(max, Math.max(q.w, q.h) * dens * (p.post ? 0.35 : 1))) | 0; put("p:" + it.id, () => (p.id === "label" ? onlyLabel(Math.max(256, long)) : picture(it.id, long))); yield "picture"; } if (it.label) put("l:" + it.id, () => labelCard(it.id, max > 300 ? 256 : 176, it.mood || "")); }
         const A = cells.length ? pack(cells) : null; yield "atlas"; const G = new Geo(), Q = new Quads(), S = new Quads(), LIT = [0.004, 0.01, 0.496, 0.99], DARK = [0.504, 0.01, 0.996, 0.99];
         for (const it of this.items) {
             const p = PIECE[it.id], M = new THREE.Matrix4().makeRotationY(it.ry || 0).setPosition(it.x, it.y || 0, it.z), up = M.clone(); if (it.flip && p.kind === "wall") M.multiply(new THREE.Matrix4().makeRotationZ(Math.PI));

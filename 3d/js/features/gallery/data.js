@@ -77,6 +77,7 @@ for (const p of PIECES.filter(p => p.kind === "wall" && !p.solid)) PIECE["pc_" +
 
 export const NU = { name: "Mr. Anatole Nu", real: "Anshel Nussbaum", emoji: "🧐", color: "#37474F" };
 export const GERSHON = { name: "Gershon (just looking)", emoji: "🧣", color: "#8D6E63" };
+export const PLOTZ = { name: "Leopold Plotz III", emoji: "🎩", color: "#5E35B1" }, BLECH = { name: "Hortensia Blech", emoji: "📝", color: "#7A1F2B" }, TULLY = { name: "A man", emoji: "🍌", color: "#8D6E63" };
 export const MOVERS = { a: "Motty", b: "Shmotty", emoji: "📦", color: "#5D7B3A" };
 
 export const L = {
@@ -88,7 +89,7 @@ export const L = {
     owned: ["A collector. I can always tell. Not from the shoes."],
     pronounce: ["It's pronounced \"new.\"", "No. It isn't."],
     // asking him: the desk
-    desk: "Nu?", deskRows: { cards: n => `Postcards · ${n} 💰 each`, about: "Who are these people?", name: "Is it \"new\" or \"noo\"?", crate: "Where's my art?", out: "Never mind" },
+    desk: "Nu?", deskRows: { sell: "I'm selling one", cards: n => `Postcards · ${n} 💰 each`, blech: "What does the critic say?", about: "Who are these people?", crate: "Where's my art?", out: "Never mind" },
     looking: ["Everybody is just looking. That's what we're selling.", "Of course. Looking is free until I notice."],
     about: ["Artists. They suffer, I invoice.", "They're the most important artists of their generation. I met one at a bus stop."],
     crateNone: "You haven't bought anything. I remember these things.",
@@ -117,5 +118,22 @@ export const L = {
     gershonSold: ["…Where is it.", "They sold it. They SOLD it. To someone who has a kitchen."],
     // Lulu, looking around
     lulu: ["It's so quiet I can hear my own socks.", "Do I whisper? I feel like I should be whispering.", "I have a wall. I have, like, six walls."],
+    // selling
+    sellLook: ["Ah. You want to part with it. Sit. No, not there.", "Let me look at it. *he looks at the ceiling* Yes.", "One doesn't sell art. One lets it go. For a number."], sellAsk: t => `${t}. That's what I can do.`, sellWhy: "Why so little?", sellBecause: ["That's what it's worth, less the walls, the light, the potato in the window, and me.", "I take a share. It's a small share. It's most of it."], sellDone: ["Done. It's better off. So are you, a little.", "Motty's outside. Motty is always outside."], sellUp: "…You did well. I hate this part.",
+    // Leopold Plotz III
+    plotzWant: t => `You have ${t}. I have everything else. You see my problem.`, plotzWhy: ["My wall is waiting.", "I don't want it. I want you not to have it.", "Cash. I have it folded."], plotzYes: ["Lovely. I'll put it with the others. I've never opened the others.", "Mine! I mean. A pleasure."], plotzNo: ["Then I'll wait. I'm very good at it. I waited for my grandfather.", "A shame. For both of us. Mostly for me."], plotzNone: ["You don't have anything I want. Yet. I'll be here.", "Leopold Plotz. The third. The first two had taste."],
+    // the critic
+    blechNone: ["Hortensia Blech. I review. I've reviewed your coat.", "I'm working. This is me working.", "Off the record? It's all walls."], deskNone: "She's quiet this week. It's the worst thing she does.",
+    // the kugel is only human
+    tully: ["Is anybody eating this?", "*he eats it*", "It's a little dry."], tullyNu: ["Sir. That was Perel Nosh.", "…It's worth more now."], kugelNow: "Banana, noodle, egg, nail. A man from Yonkers ate it. The artist says it is finally finished.",
+    ateUp: "*on the phone, breathing* You ATE it? That's… that's a collaboration. It's worth nearly double. Don't brush your teeth.", ateDown: "You ate it. So what you have now is a nail. I sell those. Four coins.",
+    // an opening
+    openLabel: "🚪 NU. — an opening tonight", speech: ["Thank you for coming. Thank you for standing there.", b => `Tonight: ${b}. I won't explain it. I tried once. We lost a man.`, "There is one olive. Please. Look at it first."], olive: "Take the olive", oliveAte: ["You eat the olive. The room goes quiet. Somebody starts to clap.", "That was the centerpiece. It's in the catalog. It WAS in the catalog."], oliveGone: "There's a toothpick on a plate. People are photographing it.",
+    crowd: ["*a cup of warm seltzer*", "I love what it's NOT saying.", "Who's the artist? Is it the coat rack?", "I came for the olive.", "I hear he only paints on Tuesdays.", "It's giving Paramus.", "Don't look now. Actually, look now.", "Is there a bathroom? He said there's a POSITION on bathrooms."],
 };
-/** What the snob says about each artist when she asks. */
+/** What the artists say, at their own opening. */
+export const ARTIST_SAYS = {
+    blunt: ["I counted the people here. Forty-one. That's not a comment.", "The orange cell? No. We're not doing the orange cell."], fishbein: ["That one's my husband. That one's also my husband.", "The fish never minded being painted. That's more than I can say for him."], plunk: ["Stand back. I had lunch.", "They still won't let me near a tureen. My lawyer says it's a compliment."], void: ["…", "I didn't make anything for tonight. It took me a year."],
+    zilch: ["Lovely to see you. Is that the wall or a person?", "I'm told it's very dark. I'm told that about everything."], tzimmes: ["People ask, when will you paint something else? And I say, have you SEEN a carrot?", "My husband's outside. In the car. Since 2009."], shmuel: ["I'm nobody. Here's my card.", "How did you know it was me? The card? It's the card."], gantz: ["You're too close. Go to New Jersey. Now look.", "It's a refrigerator. Everybody says dot."],
+    nosh: ["Did you eat? You look like you'd appreciate my work.", "The nail's the hard part. The nail has to believe in it."], kvass: ["Lose any socks? Take your time. I have photographs.", "They go somewhere. I've SEEN where."], hummel: ["Shh. …There. Did you hear? She's happy tonight.", "Yours at home makes a noise too. You should call it back."], stoop: ["Don't tell the hall I'm here. Any hall.", "That one's from a wedding. They're still standing. The couple."],
+};

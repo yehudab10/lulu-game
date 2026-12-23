@@ -68,7 +68,7 @@ export const LEADS = [
     L("gelt", 3, "Gelt Street", "stocks, a bell, and people running", "hw:manhattan", c => c.visits("wallstExchange") > 0, ["You have money in the BANK? Doing what, sleeping? Go to Gelt Street. There, your money can have a heart attack."],
         { say: { bar: ["A guy in here lost everything on Gelt Street and made it back by Thursday. He bought a round Wednesday. That was the mistake."] } }),
     L("nu", 3, "NU., the art gallery", "a potato in a window, on Broadway in the city", "midwood:manhattanQ", c => c.stat("artBought") > 0 || c.visits("nuGallery") > 0,
-        ["You have walls and nothing ON them? There's a gallery in the city, on Broadway. A potato in the window. My sister cried. She was hungry, but she cried."], { say: { money: ["Art. That's where people put money when they're tired of having it. Broadway, the white one. Don't sit on the bench."] }, hours: [10, 20] }),
+        ["Nothing on your WALLS? There's a gallery on Broadway, in the city. With a potato in the window. My sister cried."], { say: { money: ["Art. It's where people put money when they're tired of having it. Broadway. Don't sit on the bench."] }, hours: [10, 20] }),
     L("mazelati", 3, "Mazelati of Monsey", "cars that cost what a house costs", "hw:mazelati", c => c.been("mazelati"), ["You've outgrown that car. There's a man, Sal, in Monsey. Count your fingers after you shake his hand."]),
     L("idea", 3, "The big idea", "in your phone, under My stuff", null, c => c.been("idea"), ["Somebody should DO something around here. You have a phone. You have ideas. Write one down and see who yells."],
         { say: { hall: ["People come in here with ideas. Big ones. There's a place in your phone for that. PLEASE use it, not me."] } }),

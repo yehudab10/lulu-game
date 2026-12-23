@@ -4,7 +4,8 @@
 //
 //  data.js every word, price, artist · paint.js the pictures · solids.js the objects + frames · make.js a room's art in a few draws · own.js what she owns + the places
 //  walls.js where it fits (found by rays) · lens.js the camera square to a piece · hang.js carrying, hanging, the parcel, the movers · homes.js her places
-//  room.js the gallery · model.js the building · street.js its window
+//  rules.js what it's worth (pure) · market.js the news + 🔑 My stuff · sell.js Mr. Nu's card, Plotz, eating the kugel · visitors.js opinions · pals.js a friend's walls
+//  room.js the gallery · opening.js an evening there · slip.js the folded card · model.js the building · street.js its window
 //
 //  ctx.art = { on, addPlace(p), places(), owned(), at(key), worth(key?), mount(group, key), again(), enter(), debug }
 // ─────────────────────────────────────────────────────────────────────────
@@ -18,15 +19,20 @@ import * as Room from "./room.js";
 import { ArtSet } from "./make.js";
 import "./homes.js";
 import * as Street from "./street.js";
+import * as Market from "./market.js";
+import * as Sell from "./sell.js";
+import "./visitors.js";
+import * as Pals from "./pals.js";
+import * as Opening from "./opening.js";
 
 const F = { shut: null }, pick = a => a[Math.floor(Math.random() * a.length)];
-export const shut = () => { if (F.shut != null) return F.shut; if (holyNow()) return "holy"; const d = worldNow(), h = d.getHours() + d.getMinutes() / 60; return h < HOURS[0] || h >= HOURS[1] ? "late" : false; };
+export const shut = () => { if (F.shut != null) return F.shut; if (holyNow()) return "holy"; const d = worldNow(), h = d.getHours() + d.getMinutes() / 60; return h < HOURS[0] || (h >= HOURS[1] && !Opening.tonight()) ? "late" : false; };
 const spot = () => (Own.artOn() && ctx.town && ctx.town.active && ctx.town.spot ? ctx.town.spot(SPOT) : null);
 const door = () => { const s = spot(); if (!s) return null; const d = s.door || s, nx = s.nx || 0, nz = s.nz || 0; return { x: d.x, z: d.z, ux: s.ux != null ? s.ux : nz, uz: s.uz != null ? s.uz : -nx, nx, nz }; };
 export function enter(from = "foot") { const I = ctx.interiors[ROOM]; if (!I || !Own.artOn() || shut()) return false; if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(ROOM, null); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: ROOM, from }); return true; }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    const s = { r: 2.6, door: true, room: ROOM, short: "ENTER", pos: door, label: () => (shut() ? L.shut : L.door), act: () => { const w = shut(); if (w) { const o = ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu; if (o && ctx.foot.say) ctx.foot.say(o.obj, w === "holy" ? L.holySay : pick(L.shutSay), 3); return; } enter(); } };
+    const s = { r: 2.6, door: true, room: ROOM, short: "ENTER", pos: door, label: () => (shut() ? L.shut : Opening.tonight() ? L.openLabel : L.door), act: () => { const w = shut(); if (w) { const o = ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu; if (o && ctx.foot.say) ctx.foot.say(o.obj, w === "holy" ? L.holySay : pick(L.shutSay), 3); return; } enter(); } };
     Object.defineProperty(s, "walkIn", { get: () => (Own.artOn() && !shut() ? { id: ROOM } : null) }); ctx.foot.addSpot(s);
 });
 ctx.art = {
@@ -37,8 +43,8 @@ ctx.art = {
     at: key => ctx.art.owned().filter(o => o.place === key),
     worth: (key = null) => Own.S.own.filter(o => !o.gone && (!key || o.k === key)).reduce((n, o) => n + Own.worthOf(o), 0),
     /** Draw what hangs under `key` into any group (its own metres): → { refresh(), tick(dt, her), dispose() } */
-    mount(group, key) { let set = null; const api = { refresh() { if (set) set.dispose(); set = null; const l = Own.artOn() ? Own.at(key) : []; if (l.length) { set = new ArtSet(l.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, lamp: true }))); group.add(set.group); } }, tick(dt, her) { if (set) set.tick(dt, her); }, dispose() { if (set) set.dispose(); set = null; } }; api.refresh(); return api; },
+    mount(group, key) { let set = null; const api = { refresh() { if (set) set.dispose(); set = null; const l = Own.artOn() ? Own.at(key) : []; if (l.length) { set = new ArtSet(l.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, eaten: !!o.e, lamp: true }))); group.add(set.group); } }, tick(dt, her) { if (set) set.tick(dt, her); }, dispose() { if (set) set.dispose(); set = null; } }; api.refresh(); return api; },
     /** Who owns the room she's in changed: look again. */
     again: Hang.again, enter,
-    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
+    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
 };

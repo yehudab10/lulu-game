@@ -57,7 +57,7 @@ const P2 = () => !!(HG.place && HG.place.guest);
 export function draw() {
     const rt = HG.rt; if (HG.set) { HG.set.dispose(); HG.set = null; } if (!rt || rt.disposed || !HG.place) return; const list = shown();
     rt.hots = rt.hots.filter(h => !String(h.id).startsWith("art:")); rt.cols = rt.cols.filter(c => !String(c.id).startsWith("art:"));
-    if (list.length) { HG.set = new ArtSet(list.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, lamp: true, uid: o.u }))); rt.set.add(HG.set.group); }
+    if (list.length) { HG.set = new ArtSet(list.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, eaten: !!o.e, lamp: true, uid: o.u }))); rt.set.add(HG.set.group); }
     for (const o of list) {
         const p = PIECE[o.id], nx = Math.sin(o.ry), nz = Math.cos(o.ry), out = p.kind === "wall" ? 0.8 : foot(o.id, 0).hz + 0.6; if (p.kind === "floor") { const f = foot(o.id, o.ry); rt.cols.push({ id: "art:" + o.u, x0: o.x - f.hx, x1: o.x + f.hx, z0: o.z - f.hz, z1: o.z + f.hz, on: true }); }
         rt.hot({ id: "art:" + (o.u != null ? o.u : o.id), x: o.x + nx * out, z: o.z + nz * out, r: p.kind === "wall" ? 1.05 : 1.2, label: () => (P2(o) ? `Look at ${p.title}` : `Look at my ${p.post ? "postcard" : p.title}`), enabled: () => !HG.carry, action: r => touch(r, o) });
@@ -124,7 +124,7 @@ function place(rt) {
     function shift(a, b) { if (!a && !b) return; const B = rt.bounds; if (wall) { s.x += ux * a; s.z += uz * a; if (!c.p.low) s.y = clamp(s.y + b, outer(id).h / 2 + 0.02, 3.6); } else { s.x += base.ux * a - base.nx * b; s.z += base.uz * a - base.nz * b; } s.x = clamp(s.x, B.x0 - 0.7, B.x1 + 0.7); s.z = clamp(s.z, B.z0 - 0.7, B.z1 + 0.7); check(); }
     function check() { bad = wall ? fitWall(rt, id, s, others(c.o), avoid()) : fitFloor(rt, id, s, others(c.o), avoid()); if (!bad) ok = Object.assign({}, s); c.em.color.set(bad ? "#E5383B" : "#35C46A"); sayWhy(bad); }
     return rt.runMode({
-        orbit: false,
+        orbit: false, up: false,          // (no GET UP: the way back is on its own bar, "Not here")
         start() { document.body.classList.add("art-placing"); if (rt.bubbles) rt.bubbles.clear(); press = null; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); check(); },
         update(r, dt, P) {
             t += dt; words(!wall, true); if (Math.hypot(input.moveX, input.moveY) > 0.15 && !drag) { const v = 0.85 * dt * (input.boost ? 2 : 1); shift(input.moveX * v, -input.moveY * v); } c.g.position.set(s.x + base.nx * (wall ? 0.004 : 0), wall ? s.y : 0, s.z + base.nz * (wall ? 0.004 : 0)); c.g.rotation.y = s.ry; c.tip.rotation.z += ((wall && c.f ? Math.PI : 0) - c.tip.rotation.z) * Math.min(1, dt * 14); c.edge.visible = true; const a = press; press = null;
@@ -145,7 +145,7 @@ export const MORE = [];      // (later steps: fns(rt, o) → [{ label, act }] | 
 async function touch(rt, o) {
     const P = HG.place, p = PIECE[o.id], a = ARTISTS[p.by], floor = p.kind === "floor"; const L = rt.lulu.obj, was = { x: L.position.x, z: L.position.z, ry: L.rotation.y }, side = stepAside(rt, o, floor ? p.w : outer(o.id).w); if (!side && !floor) L.visible = false; if (rt.bubbles) rt.bubbles.clear(); const shot = new Shot(rt, () => o, { low: 0.45, side: 0.5 });
     const free = !P.guest && P.edit, rest = free ? loose() : [], rows = [["Leave it", null]]; if (free) { rows.unshift(["Take it down", "down"]); if (rest.length) rows.unshift(["Swap it", "swap"]); if (!floor) rows.unshift([o.f ? "Turn it right side up" : "Turn it upside down", "turn"]); rows.unshift([floor ? "Move it" : "Hang it somewhere else", "move"]); for (const f of MORE) try { for (const r of f(rt, o) || []) rows.splice(rows.length - 1, 0, [r.label, r.act]); } catch (e) { fail("more", e); } }
-    let i = -1; try { i = await rt.choose(p.title, `${a.name}, ${a.years}. ${p.text || a.life}`, rows.map(r => r[0]), VOICE); } finally { shot.end(); if (!rt.disposed) { L.visible = true; L.position.x = was.x; L.position.z = was.z; L.rotation.y = was.ry; } } const act = i >= 0 && rows[i] ? rows[i][1] : null; if (!act || rt.disposed) return;
+    let i = -1; try { i = await rt.choose(p.title, `${a.name}, ${a.years}. ${(o.e ? "There's a nail. There was more." : p.text) || a.life}`, rows.map(r => r[0]), VOICE); } finally { shot.end(); if (!rt.disposed) { L.visible = true; L.position.x = was.x; L.position.z = was.z; L.rotation.y = was.ry; } } const act = i >= 0 && rows[i] ? rows[i][1] : null; if (!act || rt.disposed) return;
     if (typeof act === "function") return act(rt, o); if (act === "down") { down(o); tone(330, 0.12, "triangle", 0.09, 180); draw(); rt.bubble("Off the wall. The wall looks shy now.", L, 2.4); } if (act === "turn") { o.f = o.f ? 0 : 1; hang(o, o.k, o); draw(); tone(520, 0.06, "triangle", 0.08, 700); rt.bubble(o.f ? pick(SAY.flip) : "Right side up. I think. There's a signature.", L, 2.6); } if (act === "move") carry(rt, o); if (act === "swap") { const n = rest.length === 1 ? rest[0] : byU(await choosePiece(rt, rest, "Which one goes here?")); if (n && !rt.disposed) swap(rt, o, n); }
 }
 /** Another piece in the same place, if it fits there; else she carries it to look for one. */
