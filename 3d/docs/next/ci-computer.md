@@ -54,6 +54,24 @@ has one on loan keeps it. A lesson begun on the phone goes on at the same line.
 Tests: `computer` (the room, sitting, the look, the places, the phone's row) · `computermake` (making, Describe it, lessons) · `computergrove` (sending in, Review) ·
 `computertouch` (a thumb, upright and sideways).
 
+## Part (b): better computers, decided
+
+**The store.** DREIDEL, on Kings Hwy in Midwood, across from Kumquat: a papered "coming soon" front. **Getzel** owns it, sells it and shouts it; he has never used one. He ASKS
+(a new one · sell him one · which one stands on her desk · nothing). A buy is two presses on the shops' own card, every coin through `garage/buy.js`.
+
+| | price | where | what she feels |
+|---|---|---|---|
+| Latke 14 | hers, free | her desk | everything there is, as it was: 12 apps, one open |
+| Latke 16 Extra Crispy | 600 | her desk | two apps open at once, room for 16, a bigger screen, new pictures for the desktop |
+| The Kugel (a desk machine) | 1,400 | her desk | four apps open, room for 24, the biggest screen, every picture; it fills the desk |
+| Latke To Go | 1,100 | her bag | open it on a bench, a chair, in the parked car; two apps open |
+
+- "Open at once" = tabs in the bar on top: a touch is back in the other app, at the card she was on. They are there again next time.
+- Her room for apps is the most any of hers gives, at every computer. Selling one never takes an app away: she can't start a new one until there is room.
+- Getzel buys back at 40 % of the price; the free one isn't for sale. No discount in the game reaches 60 %, so buying to sell always loses (test `computerrules`).
+- To Go is opened from the phone's row (Apps) or 🔑 My stuff; standing up it says what she needs: a seat. Friends outdoors see it on her lap (`x.lt`, on the update she already sends).
+- Not promised anywhere: a faster "Describe it". Later idea: a longer app on a better machine (`LIMITS.src` is the relay's file too).
+
 ## Hand-over (2026-12-23): part (a) is built
 
 **Read:** this file · ARCHITECTURE › Her computer · `features/apps/index.js` from `SEAT` down · `features/computer/screen.js`.
@@ -64,10 +82,8 @@ Tests: `computer` (the room, sitting, the look, the places, the phone's row) · 
 - A reviewer reaches an app that is already in the Grove through Review › "Look through the Grove" (the phone's "Open it in Review" is gone with Review).
 - A copy made on the phone ("Make my own copy") waits at the computer with "New" on it.
 
-**(b) better computers, where it plugs in.** `DESK_DRAFTS` (apps/data.js) is the room for her own apps: make it a function of the computer she owns, never under 12; `TUNE.draftsKept`
-(24) is what is read back from storage, raise it with it. `LIMITS.src` (apps/lang.js) is how long an app may be: the relay reads the SAME file, so a longer app is a
-relay deploy and a rule for the Grove. A laptop she carries = `open()` outside a room: `screen.js › canOpen` asks for the state "interior" only because a computer stands in one. Its look:
-`BRAND` + `model.js`; the drawn phone could wear the phone she owns (`phonestore/phonefx.js`).
+**(b) is built** (2026-12-23): the table above is what ships; a new model = a row in `rules.js › MODELS`, a look in `model.js`, a table in `store.js › STAND`. `TUNE.draftsKept` (48) must stay well over
+the biggest `room`: what is beyond it is not read back.
 **(d) the raid.** Take a place's computer away by not placing it (`index.js › place`, `placeOf`), and the phone by `phone/ui.js › canOpen`. Her drafts live in localStorage `lulu3dAppDrafts` /
 `lulu3dApps` / `lulu3dAppsGot`: never touch them, only what opens them; the public computers stay (that is her way to live without). Existing cases: `law`, `fedprison` › FEDERAL, `scandal`, `finance`.
 **(c) more to do on it.** The desktop is `apps/index.js › drawDesktop`: before a second kind of program comes, give features/computer a small registry (`ctx.computer.add({ id, tile, render, back })`) and let the

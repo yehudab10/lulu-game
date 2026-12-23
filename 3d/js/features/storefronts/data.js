@@ -230,6 +230,10 @@ export const PETSTORE = {
  *  says the same). With features/arcade on: its own sign, no paper, and its ✋ walks in (ctx.storefronts.claim). */
 export const ARCADE = { midwood: { list: "avem", x: 104, z: -74, r: 6.5, open: ["DOVID & BUBBE'S", "games · tickets · prizes"] } };
 
+/** The ONE papered COMING SOON front kept for DREIDEL, the computer store (features/computer, ci/computer): Kings Hwy, down the street from Kumquat —
+ *  the fill-cycle "soon" front of `list` nearest this town-local spot. With her computer on: its own sign, no paper, its ✋ walks in. */
+export const DREIDEL = { midwood: { list: "kh", x: -27, z: -178, r: 6.5, open: ["DREIDEL", "computers · we spin for you"] } };
+
 /** The ONE "offices upstairs" front kept for the corporate world (features/corporate, ci/corporate — roadmap 72): Midwood's
  *  FIRST `office` front in build order (the same door for everyone) becomes Gold Star ABA's street door; with ctx.corp off it
  *  stays "ACCOUNTANT · LAWYER · 2nd floor". */

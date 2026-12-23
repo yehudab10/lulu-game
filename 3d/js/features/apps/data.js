@@ -32,7 +32,7 @@ export const TUNE = {
     draftKey: "lulu3dAppDrafts",   // localStorage: the apps she is making (text; beside the save, like the above)
     gotKey: "lulu3dAppsGot",       // localStorage: the text of the Grove's apps on this phone (a new phone fetches them again by itself)
     groveCheckMs: 3600000, groveListMs: 600000,          // ask the relay about her apps this often at most · how long a list of the Grove is good for
-    draftsKept: 24,       // drafts read back at most (twice the dearest phone's own)
+    draftsKept: 48,       // drafts read back at most (twice what the biggest computer keeps)
 };
 
 /** The words a `text` / `button` may be styled with (anything else is ignored). */
