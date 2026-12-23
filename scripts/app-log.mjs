@@ -18,7 +18,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), arg 
 const dir = arg("--dir"); if (!dir || !fs.existsSync(dir)) { console.error("app-log: --dir <folder> is where the pages are"); process.exit(2); }
 const relay = (arg("--relay") || (/MP_URL_LIVE = "(wss:\/\/[a-z0-9.-]+)"/.exec(fs.readFileSync(path.join(ROOT, "3d/js/features/multiplayer/net.js"), "utf8")) || [])[1] || "").replace(/^ws/, "http").replace(/\/$/, "");
 const PAGES = 60, ROLES = { admin: "the admin", qa: "QA" }, SENTENCE = {
-    sent: "sent in", back: "taken back by its maker", yes: "approved", yesown: "approved by its maker (admin)", seeded: "reviewer from the start", no: "sent back", reported: "reported", hidden: "hidden after reports", pulled: "taken down", restored: "put back",
+    sent: "sent in", back: "taken back by its maker", yes: "approved", yesown: "approved by its maker (admin)", seeded: "reviewer from the start", no: "sent back", hidden: "hidden after reports", pulled: "taken down", restored: "put back",
     out: "taken out by its maker", gone: "removed for good", stopped: "maker stopped", unstopped: "maker allowed again", "staff+": "reviewer appointed", "staff-": "reviewer removed", paused: "new apps paused", open: "new apps open again",
 };
 const own = (o, k) => (typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null);
@@ -31,7 +31,7 @@ function line(e) {
     const S = own(SENTENCE, e.k), t = whole(e.t, 4e12); if (!S || t < 1.7e12) return null;
     const at = new Date(t).toISOString(), id = /^a[a-z0-9]{5,16}$/.test(String(e.id)) ? e.id : "", n = words(e.n, 24), u = user(e.u), by = user(e.by), why = own(REASONS, e.why) || (e.k === "seeded" ? own(ROLES, e.why) : null), c = whole(e.c, 1e6), v = whole(e.v, 1e6);
     let s = `- ${at.slice(0, 10)} ${at.slice(11, 16)} · **${S}**`;
-    if (c) s += ` (${c} so far)`; if (id) s += ` · ${n ? `"${n}" ` : ""}app \`${id}\`${v ? " version " + v : ""}`; if (u) s += ` · ${id ? "made by " : ""}${u}`; if (why) s += ` · ${why}`; if (by) s += ` · reviewer ${by}`;
+    if (c) s += ` (${c})`; if (id) s += ` · ${n ? `"${n}" ` : ""}app \`${id}\`${v ? " version " + v : ""}`; if (u) s += ` · ${id ? "made by " : ""}${u}`; if (why) s += ` · ${why}`; if (by) s += ` · reviewer ${by}`;
     return { month: at.slice(0, 7), text: s };
 }
 
@@ -45,7 +45,7 @@ for (let p = 0; p < PAGES; p++) {
     const era = String(j.era || "").replace(/[^a-z0-9]/g, "").slice(0, 24); if (!era || !Array.isArray(j.list)) { console.log("app-log: that isn't the log."); break; }
     if (cur.era && cur.era !== era) { console.log("app-log: the relay started a new book: from its first page."); cur = { era, after: 0 }; put(new Date().toISOString().slice(0, 7), "\n_The relay started a new book here._\n"); continue; }
     cur.era = era; let top = cur.after;
-    for (const e of j.list.slice(0, 500)) { const s = e && typeof e === "object" ? whole(e.s, Number.MAX_SAFE_INTEGER) : 0; if (!s || s <= top) { skipped++; continue; } top = s; const L = line(e); if (L) { put(L.month, L.text); n++; } else skipped++; }
+    for (const e of j.list.slice(0, 500)) { const s = e && typeof e === "object" ? whole(e.s, Number.MAX_SAFE_INTEGER) : 0; if (!s || s <= top) { skipped++; continue; } top = s; let L = null; try { L = line(e); } catch (x) { L = null; } if (L) { put(L.month, L.text); n++; } else skipped++; }
     if (top === cur.after) break; cur.after = top;
 }
 for (const [month, text] of out) { const f = path.join(dir, month + ".md"); fs.appendFileSync(f, (fs.existsSync(f) ? "" : `# The Grove, ${month}\n\nTimes are UTC.\n\n`) + text); }

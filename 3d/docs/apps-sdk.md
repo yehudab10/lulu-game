@@ -178,7 +178,7 @@ uses, and can change her mind any time with the i button.
 
 | Call | Gives back | What it is | Example |
 |---|---|---|---|
-| `day.errands()` | list of { id, text, done, progress, total } | Ima's list for today. | `for each e in day.errands() do` |
+| `day.errands()` | list of { id, text, done, progress, total } | The errands she has today: an empty list when there are none. | `for each e in day.errands() do` |
 | `day.jobs()` | list of { id, name, about, on } | The side jobs on offer and the one she's doing. | `for each j in day.jobs() do` |
 
 ### "Your record" (group `record`)
@@ -243,7 +243,7 @@ player, chat, the internet, links, files, photos, the microphone, real location 
 
 A phone keeps 4 / 10 / 20 apps (Kumquat 7 / 7 Pro / Ultra). The Kumquat Mini has no Apps.
 
-## The three apps on the phone, and seven examples
+## The three apps on the phone, and six examples
 
 All ten are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`. Only the first three are
 on a phone; the rest are examples (the Workshop will offer them as things to start from).
@@ -254,7 +254,6 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 | **Tickets & Points** (`k.record`) — on the phone | several reads, `list.where`, `list.sum` |
 | **Notes** (`k.notes`) — on the phone | a text box, a list, a second screen, `store` |
 | **Calculator** (`k.calc`) | `columns` as a keypad, functions |
-| **Ima's List Helper** (`k.errands`) | a read she is asked about, `progress`, what to show when she says no |
 | **Stopwatch** (`k.stopwatch`) | `every`, `time.now()`, buttons that change their word |
 | **Coach Times** (`k.coach`) | a countdown that redraws every second |
 | **My Cars** (`k.cars`) | a screen that takes a thing (`-> car(c)`) |

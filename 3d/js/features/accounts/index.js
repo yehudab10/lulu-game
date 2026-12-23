@@ -178,7 +178,8 @@ async function flushNames() {
     for (const [k] of batch) A.queue.delete(k);
     const r = await req("/acct/names", { q: batch.map(([, v]) => v) });
     if (r.st === 200 && r.j && Array.isArray(r.j.n)) {
-        batch.forEach(([k], i) => { const n = r.j.n[i]; A.names.set(k, { n: typeof n === "string" && !R.shape(n) ? n : null, at: now() }); });
+        const b = Array.isArray(r.j.b) ? r.j.b : [];          // (a badge the server gives with the name: she makes apps)
+        batch.forEach(([k], i) => { const n = r.j.n[i]; if (typeof n === "string" && !R.shape(n)) B.give(n, b[i] === "dev" ? "dev" : ""); A.names.set(k, { n: typeof n === "string" && !R.shape(n) ? n : null, at: now() }); });
         if (A.names.size > 400) for (const k of [...A.names.keys()].slice(0, 100)) A.names.delete(k);
         emit("accounts:names", {});
     } else for (const [k, v] of batch) A.queue.set(k, v);
@@ -227,7 +228,7 @@ ctx.accounts = {
     get fails() { return A.fails; },
     rules: R,
     // 🏅 name badges (badges.js): a username → "Name 🧪 QA"; a label → { name, badge }; a label → HTML with a pill
-    badgeOf: B.badgeOf, tagged: B.tagged, splitBadge: B.split, badgeHtml: B.html,
+    badgeOf: B.badgeOf, giveBadge: B.give, tagged: B.tagged, splitBadge: B.split, badgeHtml: B.html,
     hello, check, ideas, setName, nextChange, needsName, ticketFor, ghostName, report, deleteAccount, call, addHelloExtra,
     debug: () => ({ on: A.on, base: A.base || base(), view: A.view, tickets: A.tickets.size, names: [...A.names].map(([k, v]) => [k.split("|")[2].slice(0, 6), v.n]), S }),
 };

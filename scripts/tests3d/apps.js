@@ -51,7 +51,7 @@ module.exports = {
       await g(`(ctx.G.mode = "dina", true)`);
       t.check("Dina's mode gets nothing", !(await g(`${A}.live()`)));
       await g(`(ctx.G.mode = ${JSON.stringify(m0)}, true)`);
-      t.check("the source ships with the switch ON and the iPhone app included (the owner's call; `native` is the brake)", await t.L(`fetch("./js/features/apps/data.js").then(r => r.text()).then(s => /SWITCH = \\{ on: true, native: true \\}/.test(s))`));
+      t.check("the source ships with the switch ON and the iPhone app included (the owner's call; `native` is the brake)", await t.L(`fetch("./js/features/apps/data.js").then(r => r.text()).then(s => /SWITCH = \\{ on: true, native: true, grove: true \\}/.test(s))`));
     });
 
     // ── the folder ──
@@ -60,7 +60,7 @@ module.exports = {
       t.check("NO CLUTTER: a new Kumquat 7 has THREE apps (Pump Finder, Tickets & Points, Notes) and a place to spare", await count("#lpApp .pa-app") === 3 && (await g(`${A}.kept()`)).join() === "k.gas,k.record,k.notes" && /3 of 4/.test(await q("#lpApp .pa-sec") || ""), (await g(`${A}.kept()`)).join());
       t.check("…and nothing else but ONE row to make her own (the Workshop; test `appsbuild`): no list of more apps, no note, no empty shelf", await count("#lpApp [data-info]") === 0 && await count("#lpApp .lp-note") === 0 && await count("#lpApp .pa-sec") === 2 && await count(`#lpApp [data-draft="new"]`) === 1 && (await g(`${A}.list().length`)) === 3);
       await t.shot("folder");
-      t.check("(the test puts the seven examples on this phone's list, to use every screen part)", await g(`${D}.examples()`) === 10 && await openFolder() && await count("#lpApp [data-info]") === 7);
+      t.check("(the test puts the six examples on this phone's list, to use every screen part)", await g(`${D}.examples()`) === 9 && await openFolder() && await count("#lpApp [data-info]") === 6);
       t.check("every icon is a DRAWN one (no emoji on the tiles)", await t.L(`[...document.querySelectorAll("#lpApp .pa-tile")].every(e => e.querySelector("svg") && !/\\p{Extended_Pictographic}/u.test(e.textContent))`));
       t.check("it fits the phone (nothing sticks out sideways)", await fits() === "", await fits());
       await t.shot("folder-examples");

@@ -102,7 +102,7 @@ async function build() {
     o.push("");
     o.push(`A phone keeps ${D.SLOTS.slice(1).join(" / ")} apps (Kumquat 7 / 7 Pro / Ultra). The Kumquat Mini has no Apps.`);
     o.push("");
-    o.push("## The three apps on the phone, and seven examples");
+    o.push("## The three apps on the phone, and six examples");
     o.push("");
     o.push("All ten are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`. Only the first three are");
     o.push("on a phone; the rest are examples (the Workshop will offer them as things to start from).");

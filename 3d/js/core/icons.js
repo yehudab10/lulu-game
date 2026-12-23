@@ -297,7 +297,9 @@ function ensureCss() {
 }
 
 const cache = new Map();
-const resolve = name => D[name] ? name : D[ALIAS[name]] ? ALIAS[name] : "dot";
+// (own names only: "constructor" is a word every object answers to, and a player types these — features/apps)
+const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+const resolve = name => own(D, name) ? name : own(ALIAS, name) && own(D, ALIAS[name]) ? ALIAS[name] : "dot";
 /** An icon as an SVG string (cached per name + options). */
 export function icon(name, opts) {
     ensureCss();
@@ -332,7 +334,7 @@ export function iconUrl(name) {
     return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 /** Does the set have a drawing for this name (or alias)? */
-export const hasIcon = name => !!(D[name] || D[ALIAS[name]]);
+export const hasIcon = name => own(D, name) || (own(ALIAS, name) && own(D, ALIAS[name]));
 /** The icon name for an emoji (or null). */
 export const emojiIcon = e => EMOJI[e] || EMOJI[String(e).replace(/️/g, "")] || null;
 
