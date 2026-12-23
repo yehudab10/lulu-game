@@ -371,7 +371,7 @@ function attachedOut() {
     // take her where she is — core's field fence would yank the car 200+ m in a frame — so a soft cut puts her on the
     // exit's on-ramp, like leaving a stand-alone town
     const n = ctx.world.highway.nearest(P0.x, P0.z, S.exitS + S.att.cu, {});
-    if (!byT && Math.abs(n.d) > FAR_OUT) beginTrans("leave");
+    if (!byT && !S.above && Math.abs(n.d) > FAR_OUT) beginTrans("leave");
     else leaveTown("highway", { drove: true });
     return true;
 }
@@ -384,7 +384,7 @@ function attachedFootIn() {
 /** In an attached town: is a sample point (world) hidden from the camera by this town's own blocks? */
 const _ca = {}, _cb = {};
 function hiddenByTown(x, z) {
-    if (!S.att || !S.occ) return false;
+    if (!S.att || !S.occ || S.above) return false;
     const c = ctx.camera.position;
     localIn(S.att.at, c.x, c.z, _ca); localIn(S.att.at, x, z, _cb);
     return sightBlocked(_ca.x, _ca.z, _cb.x, _cb.z, S.occ);
@@ -411,7 +411,7 @@ function attachedAt(x, z, line = 4) {
         if (!en.ready) continue;
         localIn(en.at, x, z, p);
         onApproach(en.def, p, a);
-        if ((a.lat < 7 && a.along > line && a.along < a.len + 2) || inBox(en.box, p, -2)) return en;
+        if ((a.lat < 7 && a.along > line && a.along < a.len + 2) || inBox(en.box, p, S.above ? BOX_PAD - 2 : -2)) return en;          // (from the air: as soon as it is under her — the field she comes down in lies past the last trees)
     }
     return null;
 }
@@ -801,6 +801,9 @@ const GLOW_BLOOM = 0.8;
 const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700, door: 300 };
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
+// (seen from ABOVE — features/chopper: no block hides another from up there, so nothing is judged by street sight lines; each look
+//  has its own reach, and the haze has the rest)
+const MAX_D_UP = { flat: 300, solid: 620, glow: 440, lit: 620, glass: 130, far: 900, farglow: 900, door: 90 };
 const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 380 };
 const FRONTS_D = { high: 110, medium: 75 };
 const SAMPLES = [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
@@ -827,7 +830,7 @@ function samplesOf(m, T) {
 function frontsOf(m) { const h = ctx.gfx.tier === "high"; m.userData.reach = h ? 1e9 : FRONTS_D.medium; m.userData.thrift = h ? 1 : 3; return h || !!m.userData.detail; }
 const _sw = {};
 function cullClusters(T, outside = false) {
-    const MD = outside ? MAX_D_OUT : MAX_D;
+    const up = !!S.above, MD = up ? MAX_D_UP : outside ? MAX_D_OUT : MAX_D, uk = up && ctx.gfx && ctx.gfx.T ? ctx.gfx.T.draw : 1;          // (from above: only as far as this phone's haze lets one see)
     const cam = toLocal(ctx.camera.position.x, ctx.camera.position.z, {});
     let shown = 0;
     for (const m of T.clusters) {
@@ -838,8 +841,8 @@ function cullClusters(T, outside = false) {
         // (the house fronts' dressing — shutters, planters, porch chairs: features/town/housefronts.js — only near, and
         //  not on LOW: it gets the fronts' free color tints and the walks + driveways only)
         const look = m.userData.townLook;
-        let vis = look === "fronts" ? d <= (FRONTS_D[ctx.gfx && ctx.gfx.tier] || 0) && frontsOf(m) : d <= (MD[look] || 250);
-        if (vis && d > 24) {
+        let vis = look === "fronts" ? d <= (FRONTS_D[ctx.gfx && ctx.gfx.tier] || 0) && frontsOf(m) : d <= (MD[look] || 250) * (look === "far" || look === "farglow" ? 1 : uk);
+        if (vis && d > 24 && !up) {
             vis = false;
             for (const [px, pz] of samplesOf(m, T)) if (!sightBlocked(cam.x, cam.z, px, pz) && !(outside && S.att && hiddenByTown(toWorld(px, pz, _sw).x, _sw.z))) { vis = true; break; }
         }
@@ -1181,6 +1184,9 @@ ctx.town = {
     get built() { return S.active ? S.T || null : null; },
     /** Let another feature's own state play in town (any other state sends her back to the highway first). */
     allowState(name) { TOWN_OK.add(name); },
+    /** 🚁 She sees the towns from above (features/chopper): every block is drawn as far as its look reaches, and crossing a town's
+     *  edge anywhere, high over the fields, is no cut. Whoever turns it on turns it off again. */
+    above(on) { S.above = !!on; },
     /**
      * Build the attached town `id` at the interchange `exitS` AHEAD of a warp, in slices (~ms per call) — features/places
      * builds the nearest town while she sits in a cell / the ER (a set), so walking out into it is no long frame.
