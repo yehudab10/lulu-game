@@ -1,7 +1,7 @@
 // 💧 LIVING FOREVER (features/bunker, step 4), played: the two doors on Avenue M; the ice barrel with one press; the drip that is soup; the hat that is a radio; a whisper; the
 // jar: HER face really holds still, two played days, she talks without m, b and p, and it comes back; her birthday (the candles light up again); the brothers and their mother.
 module.exports = {
-  name: "bunkerforever", viewport: { width: 1280, height: 720 }, query: "&newlulu=1&enable=town,world,foot,interiors,storefronts,bunker,perks,react,ruckus",
+  name: "bunkerforever", viewport: process.env.BUNKER_UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&newlulu=1&enable=town,world,foot,interiors,storefronts,bunker,perks,react,ruckus",
   save2d: { totalCoins: 9000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" } },
   async run(t) {
     const g = t.game, D = "ctx.bunker.debug", R = "window.__interiors.room", FS = k => g(`${D}.FS.${k}`), coins = () => g(`L3.wallet.coins`), step = async (n, f) => { try { await f(); } catch (e) { t.check(`${n}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
