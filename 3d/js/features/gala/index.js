@@ -3,8 +3,9 @@
 //  to 200,000 and raises about 40. Mrs. Tischler (a clipboard, no sleep) sells it to her by the Avenue M Ballroom's kitchen door; they go in.
 //    data.js every word + number · rules.js pure (who's asked, who can't sit with whom, a quiet evening always exists, the bill) ·
 //    street.js Mrs. Tischler · hall.js the room · chart.js the seating chart · night.js the evening, act by act · fight.js · ice.js
+//    party.js 🎂 a birthday party for her car (party-data.js the words, life.js the car's file)
 //  Only sinks. Solo; nothing in Dina's mode, on Shabbos / Yom Tov. `?gala=0` off; tests: &enable=…gala.
-//  ctx.gala = { on, enter(), cur, last, debug } · events gala:open / fight / done { kind, a, b, cause, n, cost, pulled } → connect/tales.js
+//  ctx.gala = { on, enter(), cur, last, debug } · events gala:open / fight / done { kind, a, b, cause, n, cost, pulled } / car { key, name, end, age } → connect/tales.js
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -14,10 +15,13 @@ import { TENANTS } from "../realestate/data.js";
 import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L, T, MIMI } from "./data.js";
 import * as R from "./rules.js";
 import * as Night from "./night.js";
+import * as Party from "./party.js";
+import { life, nameOf, ageOf, fileOf, owned, facts } from "./life.js";
+import { PL, PROOM } from "./party-data.js";
 import { street } from "./street.js";
 
 const OFF = /[?&]gala=0/.test(location.search);
-export const S = store("gala", { v: 1, day: null, played: 0, n: 0, last: null, owed: 0, mem: {}, cur: null, wait: [], plates: 0 });
+export const S = store("gala", { v: 1, day: null, played: 0, n: 0, last: null, owed: 0, mem: {}, cur: null, wait: [], plates: 0, cars: {}, party: null });
 for (const [k, d] of [["mem", {}], ["wait", []]]) if (!S[k] || typeof S[k] !== "object") S[k] = d;
 export const LOG = [], F = { holy: null };
 export const note = (k, d) => { LOG.push(Object.assign({ k }, d)); if (LOG.length > 80) LOG.shift(); };
@@ -48,11 +52,17 @@ export function book(plan) {
     const E = R.evening(seed, { known: known(), mem: S.mem, news: news(), regrets: R.regretsFor(since, heat) }), M = Object.keys(CAST).filter(k => CAST[k].ice);
     S.cur = Object.assign({}, plan, { seed, dep, ids: E.ids, feuds: E.feuds, likes: E.likes, regrets: E.regrets, soon: since < T.soon, seat: E.ids.map(() => -1), ten: tenants(), melt: M[seed % M.length], greeted: false, started: false }); saveSoon(); note("book", { dep, plan }); emit("gala:book", { cause: plan.cause, dep }); return S.cur;
 }
+/** 🎂 The same for a car: { car, band, gift } → the party | null (an empty hand). */
+export function bookParty(p) { const dep = Math.round(Party.priceOf(p) * T.deposit); if (!wallet.spend(dep)) return null; H.toast(`−${fmt(dep)} 💰`, "red"); S.party = Object.assign({}, p, { dep, seed: (Math.random() * 1e9) | 0 }); saveSoon(); note("bookParty", { dep, p }); emit("gala:book", { car: p.car, dep }); return S.party; }
+export function partyDone(r) {
+    const c = fileOf(r.car); c.party = { n: ((c.party && c.party.n) | 0) + 1, day: S.played, end: r.end, gift: r.gift }; S.party = null; S.wait.push({ at: S.played + 1, car: true, ima: PL.ima2[r.end], pals: r.end === "left" ? [[PLANNER.short, PL.leftText]] : [] }); saveSoon();
+    try { if (ctx.react && ctx.react.did) ctx.react.did("gala:car", { wild: 1, kind: 1 }, ["gold"], "gala"); } catch (e) { /* no react */ } emit("stat", { id: "carParties", n: 1 }); emit("gala:car", { key: r.car, name: nameOf(r.car), end: r.end, age: r.age, gift: r.gift, cost: r.cost }); note("partyDone", r);
+}
 /** Into the hall. at: where she comes out again (a street door). */
 export function enter(at = null, from = "foot") {
-    const I = ctx.interiors && ctx.interiors[ROOM]; if (!I || !live() || !S.cur || holy()) return false; let door = null; if (at) try { const n = ctx.world.road.nearest(at.x, at.z, ctx.car.s, {}); door = { id: ROOM, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; } catch (e) { /* no road here */ }
-    if (S.cur.started) Object.assign(S.cur, { started: false });          // (the evening broke off — a reload: they're all standing in the lobby again)
-    if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(ROOM, door); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: ROOM, from }); return true;
+    const R0 = S.cur ? ROOM : PROOM, I = ctx.interiors && ctx.interiors[R0]; if (!I || !live() || !(S.cur || S.party) || holy()) return false; let door = null; if (at) try { const n = ctx.world.road.nearest(at.x, at.z, ctx.car.s, {}); door = { id: R0, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; } catch (e) { /* no road here */ }
+    if (S.cur && S.cur.started) Object.assign(S.cur, { started: false });          // (the evening broke off — a reload: they're all standing in the lobby again)
+    if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(R0, door); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: R0, from }); return true;
 }
 export function payBill(n, how) { const t = Math.min(wallet.coins, n); if (t > 0) { wallet.spend(t); H.toast(`−${fmt(t)} 💰`, "red"); } if (how === "sink") S.plates++; else S.owed = Math.max(0, (S.owed | 0) + (n - t)); saveSoon(); note("pay", { n, t, how }); return t; }
 
@@ -71,15 +81,16 @@ export function settle(r) {
 /** The next played day: the Shmooze, a guest or two, Ima. */
 function morning(w) {
     if (w.kind === "brawl") { try { if (ctx.power && ctx.power.scandal) ctx.power.scandal({ head: w.head, size: 1, src: "gala" }); } catch (e) { /* no paper */ } }
-    text("The Midwood Shmooze", "🗞️", `${w.head}. ${w.say}`, "#37474F"); for (const [n, m] of w.pals || []) text(n, "🥂", m); text("Ima", "🥘", w.ima, "#AD1457"); emit("gala:paper", { kind: w.kind });
+    if (!w.car) text("The Midwood Shmooze", "🗞️", `${w.head}. ${w.say}`, "#37474F"); for (const [n, m] of w.pals || []) text(n, "🥂", m); text("Ima", "🥘", w.ima, "#AD1457"); emit("gala:paper", { kind: w.kind });
 }
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
 export function newDay(d = today()) { if (S.day === d) return; if (S.day != null) S.played++; S.day = d; if (!holy()) { const due = S.wait.filter(w => w.at <= S.played); S.wait = S.wait.filter(w => w.at > S.played); for (const w of due.slice(-2)) morning(w); } saveSoon(); }
 on("run:start", () => { if (live()) newDay(); });
 if (typeof setInterval === "function") setInterval(() => { try { if (live() && ctx.G && (ctx.state === "footRun" || ctx.state === "playing")) newDay(); } catch (e) { /* */ } }, 15000);
 on("boot", () => { if (SWITCH.on && !OFF) street(); });
+life(S, () => S.played, live);
 
 ctx.gala = {
-    get on() { return live(); }, enter, book, get cur() { return S.cur; }, get last() { return S.last; },
-    debug: { CAST, S, LOG, F, R, Night, NG: Night.NG, SWITCH, who, known, settle, morning, newDay, L, PLANNER, CAUSES, pick, err: () => Night.NG.err, days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? today() : S.day) + 1); return S.played; } },
+    get on() { return live(); }, enter, book, get cur() { return S.cur; }, get party() { return S.party; }, bookParty, car: k => ({ age: ageOf(k), file: Object.assign({}, fileOf(k)) }), get last() { return S.last; },
+    debug: { Party, PG: Party.PG, facts, owned, CAST, S, LOG, F, R, Night, NG: Night.NG, SWITCH, who, known, settle, morning, newDay, L, PLANNER, CAUSES, pick, err: () => Night.NG.err || Party.PG.err, days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? today() : S.day) + 1); return S.played; } },
 };

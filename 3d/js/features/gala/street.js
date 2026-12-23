@@ -10,7 +10,10 @@ import { spawnPerson } from "../../core/people.js";
 import { wear } from "../broadway/onstage.js";
 import { PLANNER, CAUSES, HALLS, FOODS, BANDS, ICES, L, ROOM } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, book, enter, payBill } from "./index.js";
+import { S, live, holy, book, bookParty, enter, payBill } from "./index.js";
+import { PL, GIFTS } from "./party-data.js";
+import { owned, nameOf, fileOf } from "./life.js";
+import { priceOf } from "./party.js";
 import { NG } from "./night.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fmt = n => Math.round(n).toLocaleString("en-US");
@@ -33,8 +36,8 @@ export async function talk() {
     try {
         if (holy()) return void await tell(L.holy);
         if (S.owed > 0) { const n = S.owed, i = await ask(L.owed(fmt(n)), L.owedOpts(fmt(n))); if (i === 1) { await new Promise(r => dissolve(r)); payBill(0, "sink"); S.owed = 0; await tell(L.sink); } else if (i === 0) { if (wallet.coins < n) return void await tell(L.broke); S.owed = 0; payBill(n, "paid"); } else return; }
-        if (S.cur) { const i = await ask(L.ready, L.readyOpts); if (i === 0) go(); return; }
-        const i = await ask(L.pitch[S.n ? 1 : 0], L.pitchOpts); if (i !== 0 && i !== 1) return; if (i === 1) { await tell(L.cost); }
+        if (S.cur || S.party) { const i = await ask(L.ready, L.readyOpts); if (i === 0) go(); return; }
+        const i = await ask(L.pitch[S.n ? 1 : 0], [L.pitchOpts[0], fileOf().party ? PL.rowAgain : PL.row, L.pitchOpts[1], L.pitchOpts[2]]); if (i === 1) return void await carTalk(); if (i !== 0 && i !== 2) return; if (i === 2) { await tell(L.cost); }
         // what it's for: three at a time
         let k = S.n * 3 % CAUSES.length, c = null; for (let t = 0; t < 4 && !c; t++) { const three = [0, 1, 2].map(j => CAUSES[(k + j) % CAUSES.length]), j = await ask(L.cause, three.map(x => x.name).concat([L.causeMore])); if (j < 0) return; if (j < 3) c = three[j]; else k += 3; } if (!c) return;
         for (let t = 0; t < 4; t++) {
@@ -44,8 +47,13 @@ export async function talk() {
         }
     } finally { W.busy = false; }
 }
+/** 🎂 Which car, the band, the present; half now. */
+async function carTalk() {
+    const O = owned(); let car = O[0]; if (O.length > 1) { for (let k = 0; ;) { const L4 = O.slice(k, k + 4), more = O.length > 4, i = await ask(PL.ask, L4.map(nameOf).concat(more ? ["Another one"] : [], ["‹ Not today"])); if (i < 0 || i >= L4.length + (more ? 1 : 0)) return; if (i < L4.length) { car = L4[i]; break; } k = k + 4 >= O.length ? 0 : k + 4; } } else await tell(PL.ask.replace(" Which one?", "")); await tell(PL.askOther(nameOf(car))); await tell(PL.guests);
+    for (let t = 0; t < 4; t++) { const band = await one(L.band, BANDS); if (!band) return; const gift = await one(PL.gift, GIFTS); if (!gift) return; const p = { car, band: band.id, gift: gift.id }, n = priceOf(p), d = Math.round(n * 0.5), j = await ask(PL.sum(fmt(n), fmt(d)), L.sumOpts(fmt(d))); if (j === 1) continue; if (j !== 0) return; if (!bookParty(p)) { await tell(L.broke); continue; } await tell(PL.go); go(); return; }
+}
 function go() { const at = W.at; enter(at); }
-const spot = { r: 2.0, first: true, short: "PLAN", pos: () => (live() && W.at && !W.busy && her() ? W.at : null), label: () => (S.cur ? L.back : L.label), act() { talk().catch(e => { console.error("[gala] planner", e); W.busy = false; }); return true; } };
+const spot = { r: 2.0, first: true, short: "PLAN", pos: () => (live() && W.at && !W.busy && her() ? W.at : null), label: () => (S.cur || S.party ? L.back : L.label), act() { talk().catch(e => { console.error("[gala] planner", e); W.busy = false; }); return true; } };
 export function street() {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); let t = 0;
     hook("prerender", dt => {

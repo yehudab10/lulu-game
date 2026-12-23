@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "gala-about-you", date: "2026-12-23", kind: "big", emoji: "🥂", title: "A gala, about you", where: "gala:planner",
         text: "Mrs. Tischler on Avenue M will honor you, for a price. Seat twelve people who can't stand each other. Mind the cake." },
+    { id: "car-birthday", date: "2026-12-23", kind: "small", emoji: "🎂", title: "A birthday for your car", where: "gala:planner",
+        text: "400 guests, a band, a cake shaped like it. It blows out the candles with its horn. Big Mottel reads from its file. It blushes." },
     { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",
         text: "Two doors, a velvet tray, and a man who sighs before every price. Try the tiara. It's heavy. Everybody will see it. That's the point." },
     { id: "known-at-home", date: "2026-12-23", kind: "small", emoji: "📌", title: "Everybody saw your picture",

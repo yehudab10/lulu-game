@@ -37,3 +37,4 @@ Lulu's honor: a silly cause, a hall, food, a band, Lulu in ice. Half now; the re
 
 ## Log
 - 2026-12-23: landings 1 + 2 built together (planner, chart, carpet, dinner, Mimi, speech, auction, fight / almost / nothing, bill, paper, memory, tales, lead). LOW ≈ 157k triangles / 100 draws in the biggest hall, before that 225k.
+- 2026-12-23: landing 3 built: the car's birthday (`party.js`, `life.js`). LOW ≈ 170k triangles / 132 draws with 400 guests and three copies of the car.
