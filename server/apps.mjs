@@ -46,8 +46,12 @@ export const CONFIG = {
 };
 /** Who may review, before anybody appoints anybody: { name, role: "admin" | "qa", before: Date.UTC(…) }. The account that holds exactly this
  *  username AND was made and named before that moment is written into grove_staff once; the name is never looked at again (a rename, or
- *  somebody else taking the name later, changes nothing). EMPTY on purpose: the coordinator fills it in when sure whose accounts they are. */
-export const STAFF_SEED = [];
+ *  somebody else taking the name later, changes nothing). `any`: the spelling (capitals, underscores) doesn't matter: names that
+ *  read the same are ONE name on this server, so it is still one account. Filled in by the coordinator on 2026-12-23: the owner and his tester. */
+export const STAFF_SEED = [
+  { name: "Yehuda", role: "admin", before: Date.UTC(2026, 11, 23, 18, 57), any: 1 },          // (his word, 2026-12-23: whoever holds it NOW, in any spelling, is him)
+  { name: "Shloims", role: "qa", before: Date.UTC(2026, 11, 4) },
+];
 
 const PID_RE = /^[A-Z2-7]{16}$/, SEC_RE = /^[A-Za-z0-9_-]{32}$/, ID_RE = /^a[a-z0-9]{5,16}$/;
 async function sha(s) { const b = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
@@ -91,7 +95,7 @@ export function createApps(q, opts = {}) {
       seeded = clock();
       for (const s of seeds) {
         const k = "seed:" + s.role + ":" + String(s.name).toLowerCase(); if (!["admin", "qa"].includes(s.role) || !(s.before > 0) || meta(k)) continue;
-        const h = opts.holderOf ? opts.holderOf(s.name) : null; if (!h || h.name !== s.name || !(h.made < s.before) || !(h.named < s.before)) continue;
+        const h = opts.holderOf ? opts.holderOf(s.name) : null; if (!h || (h.name !== s.name && !s.any) || !(h.made < s.before) || !(h.named < s.before)) continue;
         q("INSERT OR REPLACE INTO grove_staff (pid, role, at) VALUES (?, ?, ?)", h.pid, s.role, clock()); set(k, 1); staff.set(h.pid, s.role); log("seeded", { u: h.name, why: s.role });          // (that's how the coordinator sees whom it found: /apps/log, a name and a role)
       }
     }

@@ -7,7 +7,7 @@ module.exports = {
   name: "hometown",
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor",
+  query: "&enable=world,foot,town,decor",
   save2d: { totalCoins: 300 },
   async run(t) {
     const g = t.game;
@@ -138,7 +138,7 @@ module.exports = {
       t.check("startAt: the day starts at THAT house's door (not the family porch)", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && Math.hypot(__lulu3d.ctx.foot.pos.x - ${other.x}, __lulu3d.ctx.foot.pos.z - ${other.z}) < 4`, "start at", 6000),
         await g(`JSON.stringify({ st: L3.state, pos: ctx.foot.pos && [+ctx.foot.pos.x.toFixed(1), +ctx.foot.pos.z.toFixed(1)], want: [${other.x.toFixed(1)}, ${other.z.toFixed(1)}] })`));
       t.check("…her car at a kerb nearby", await g(`(() => { const c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - ${other.x}, c.z - ${other.z}) < 45; })()`));
-      await g(`ctx.onegame.home({ via: "dinner" })`);
+      await g(`ctx.onegame.home({ family: true })`);
       await atPorch("dinner (always the FAMILY house)");
       await g(`(ctx.home.setStartAt(null), true)`);
     } else t.check("(a neighbour's house for startAt)", false);

@@ -10,15 +10,14 @@
 // robbery: robbery/rules.js › simulate). What this file adds is only HOW SHE PLAYS — the PACE table below: the minutes a
 // job takes her and the share of the hour she spends looking (benchmark assumptions, said in one place, not game data).
 // Players: LAZY (takes what she runs into, low pay, slow), DECENT (a steady hour, the middle of each band), EXCELLENT (the
-// best kind of job each time, top pay, the fastest). Hour 1 of a real day carries the day's one-offs (the first-job bonus,
-// Ima's list); hours 2+ ride the slopes. Real estate, the farm and the route's helper pay by the PLAYED / real day, not by
+// best kind of job each time, top pay, the fastest). Hour 1 of a real day carries the day's one-offs (the first-job
+// bonus); hours 2+ ride the slopes. Real estate, the farm and the route's helper pay by the PLAYED / real day, not by
 // her minutes: they are counted per played day and turned into an hour at --day-hours played hours a day (default 1).
 //
 // The knob (--keep / --floor): SLOPE (earn/data.js) is THE slope of the game; this run also moves careers' PAYROLL, which
 // carries the same two numbers. Safes (NOTICED), rent (RENT.step) and the farm keep their own curves and do not move.
 import { createRequire } from "module";
 import * as E from "../3d/js/features/earn/data.js";
-import { PAY as LIST } from "../3d/js/features/day/pay.js";
 import * as CD from "../3d/js/features/careers/data.js";
 import * as CR from "../3d/js/features/careers/rules.js";
 import { ROLES } from "../3d/js/features/careers/roles/index.js";
@@ -53,7 +52,6 @@ export const PACE = {
     earn: { shift: avgSecs / 60 + 1.5, delivery: E.DELIVERY.quick / 60 + 3, ride: E.TOWN_RIDE.quick / 60 + 0.6, lost: (E.LOST.every[0] + E.LOST.every[1]) / 120 + 1.5, crew: 1 },
     /** The floor test's fastest pace, task only (the same seconds as scripts/tests3d/earnlimits.js). */
     fastest: { shift: 90, delivery: 120, ride: 60, lost: 60, crew: 20 },
-    list: { lazy: 25, decent: 18, excellent: 12 },         // minutes Ima's list takes her (its job item is one of the jobs)
     career: { lazy: 6, decent: 4, excellent: 2 },          // minutes between shifts (the walk, the locker) on top of the shift
     shop: { standing: 6, special: 8, catering: 12, load: 5 },
     safe: { lazy: 15, decent: 10, excellent: 6, fastest: 2 },
@@ -61,9 +59,9 @@ export const PACE = {
     mailbox: 2, farm: 4,                                    // minutes a played day: the rent mailbox, the farm's eggs
 };
 const PLAYER = {
-    lazy: { pay: 0, slow: 2, idle: 0.35, kinds: ["ride", "lost", "crew", "shift"], good: false, roles: 1, q: "okay", catch: 0.25 },
-    decent: { pay: 0.5, slow: 1.4, idle: 0.15, kinds: ["shift", "delivery", "ride", "lost", "crew"], good: true, roles: 2, q: "okay", catch: 0.5 },
-    excellent: { pay: 1, slow: 1, idle: 0, kinds: ["shift", "delivery", "ride", "lost", "crew"], good: true, roles: CD.MAX_ROLES, q: "well", catch: 0.9 },
+    lazy: { pay: 0, slow: 2, idle: 0.35, kinds: ["ride", "lost", "crew", "shift"], roles: 1, q: "okay", catch: 0.25 },
+    decent: { pay: 0.5, slow: 1.4, idle: 0.15, kinds: ["shift", "delivery", "ride", "lost", "crew"], roles: 2, q: "okay", catch: 0.5 },
+    excellent: { pay: 1, slow: 1, idle: 0, kinds: ["shift", "delivery", "ride", "lost", "crew"], roles: CD.MAX_ROLES, q: "well", catch: 0.9 },
 };
 const WHO = ["lazy", "decent", "excellent"];
 const GRIND_H = 8;                                          // a grinder's day: this many played hours in one real day
@@ -92,7 +90,6 @@ export function earnDay(who, hours = 4) {
     let carry = 0, first = true;
     for (let h = 0; h < hours; h++) {
         let mins = 60 * (1 - P.idle) - carry, coins = 0;
-        if (h === 0) { mins -= PACE.list[who]; coins += 3 * LIST.item + LIST.home + (P.good ? LIST.good : 0); }
         while (mins > 0) {
             let best = null;
             for (const k of P.kinds) {
@@ -217,7 +214,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         const ED = {};
         for (const w of WHO) {
             ED[w] = earnDay(w, 4);
-            row("earn", "an hour of jobs · hour 1 (the first job 100 + Ima's list)", w, ED[w][0], 0, 60 * (1 - PLAYER[w].idle), "none (late = no pay)", "import");
+            row("earn", "an hour of jobs · hour 1 (the first job 100)", w, ED[w][0], 0, 60 * (1 - PLAYER[w].idle), "none (late = no pay)", "import");
             row("earn", "an hour of jobs · hour 2", w, ED[w][1], 0, 60 * (1 - PLAYER[w].idle), "none", "import");
             row("earn", "an hour of jobs · hour 4", w, ED[w][3], 0, 60 * (1 - PLAYER[w].idle), "none", "import");
         }

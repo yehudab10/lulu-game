@@ -4,7 +4,7 @@
 // (with --shots) · WORKS_RIDE=move,theme,size,speed,safety,seed
 const UP = !!process.env.WORKS_UP, TIME = process.env.WORKS_TIME || "noon";
 const lib = module.exports.lib = {
-  query: "&enable=works,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems",
+  query: "&enable=works,coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems",
   async there(t, spot = [-96, 84]) {
     const g = t.game; await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return false;
     await g(`(ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time(${JSON.stringify(TIME)}), ctx.coney.debug.C.force.shut = false, true)`);

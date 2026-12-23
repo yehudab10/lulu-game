@@ -6,7 +6,7 @@
 module.exports = {
   name: "apps",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,phone,places,foot,pins,fuel,cars,carcare,day,hustle,coach,cameras,cityhall,phonestore,apps&apps=1&appstier=1&phonestore=1",
+  query: "&enable=town,law,atmos,phone,places,foot,pins,fuel,cars,carcare,hustle,coach,cameras,cityhall,phonestore,apps&apps=1&appstier=1&phonestore=1",
   save2d: { totalCoins: 777, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" } },
   async run(t) {

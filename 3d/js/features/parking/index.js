@@ -232,7 +232,7 @@ body.tv .prompt .po-bar { width: 96px; height: 12px; }
 .day-chip.park-chip b { color: #FFD54F; } .day-chip.park-chip .pk-low { color: #FF5252; animation: phBlink .5s steps(2) infinite; }
 .day-chip.park-chip small { display: block; opacity: .85; }
 @media (max-width: 430px), (max-height: 430px) { .day-chip.park-chip small { display: none; } }
-body.park-on #slot-left .day-chip:not(.park-chip) { display: none; }      /* (📝 Ima's list steps aside while she parks) */`);
+body.park-on #slot-left .day-chip:not(.park-chip) { display: none; }      /* (other chips step aside while she parks) */`);
 addTouchButton({ id: "parkUnlock", emoji: "🔓", label: "UNLOCK", action: "interact", visible: () => !!S.offer && !unlocked() && wallet.coins >= UNLOCK_COST && ctx.state === "playing" });
 
 // ── a run ────────────────────────────────────────────────────────────────

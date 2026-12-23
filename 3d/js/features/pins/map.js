@@ -60,19 +60,12 @@ const keepLast = s => String(s).replace(/ (\S+)$/, "\u00a0$1");
 const dist = m => fmtDist(m).replace(" ", "\u00a0");
 const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">${drawn("sparkle", { size: 14 })}<span class="ic-vh">✨ </span>${esc(keepLast(g))}</small>` : ""; };
 // (lookpass6 F: a row's picture is DRAWN (its emoji kept as hidden text), a leading emoji is taken off its line; and the list
-//  starts with what matters — her own house, then where Ima's list sends her next, then shops + town, help + chargers last;
+//  starts with what matters — her own house, then shops + town, help + chargers last;
 //  the first row was an EV charger)
 const rowAv = e => { const n = e && emojiIcon(e); return n ? drawn(n, { size: 26 }) + `<span class="ic-vh">${e}</span>` : esc(e || ""); };
 const plainSub = s => String(s || "").replace(/^\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*/u, "");
 const CAT_RANK = { mine: 0, shops: 2, town: 2, help: 4 };
-function nextPlace() {
-    try {
-        const D = ctx.day, n = D && (D.next ? D.next() : (D.list() || []).find(x => !x.done));
-        const it = n && D.list().find(x => x.id === n.id);
-        return n ? { id: n.id, place: it && it.place } : null;
-    } catch (e) { return null; }
-}
-const rankOf = (p, nx) => (nx && (p.spot && nx.place && p.spot === nx.place || nx.place && p.id.endsWith(":" + nx.place)) ? 1 : CAT_RANK[p.cat] != null ? CAT_RANK[p.cat] : 3);
+const rankOf = p => (CAT_RANK[p.cat] != null ? CAT_RANK[p.cat] : 3);
 /** The list card (HTML). */
 export function html() {
     const cur = PN.get(PN.ctxCurrent());
@@ -85,9 +78,9 @@ export function html() {
             <button class="btn lp-mini" id="pinClear">✕ Clear</button></div>`;
     }
     out += `<div class="pin-filter">${CATS.map(([k, l]) => `<button class="btn lp-mini${F.cat === k ? " on" : ""}" data-pcat="${k}">${l}</button>`).join("")}</div>`;
-    const here = inTown(), me = myPos(), nx = nextPlace();
+    const here = inTown(), me = myPos();
     for (const g of groups) {
-        const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat)).map((p, i) => ({ p, i, r: rankOf(p, nx) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.p);
+        const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat)).map((p, i) => ({ p, i, r: rankOf(p) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.p);
         if (!ps.length) continue;
         const far = g.ahead < 0 ? "you're here" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${dist(g.ahead)} up the road` : "";
         out += `<div class="pin-grp">${g.icon} ${esc(g.name)} <span>${far}</span></div>`;

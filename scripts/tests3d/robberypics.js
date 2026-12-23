@@ -9,7 +9,7 @@ module.exports = {
   viewport: { width: 844, height: 390 },
   deviceScaleFactor: 2,
   fast: false,
-  query: "&enable=town,law,atmos,world,day,perks,seasons,react,underworld,homes,robbery",
+  query: "&enable=town,law,atmos,world,perks,seasons,react,underworld,homes,robbery",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

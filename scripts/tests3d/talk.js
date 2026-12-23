@@ -8,7 +8,7 @@ module.exports = {
   name: "talk",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore,realestate,route,bank,pets,farm",
+  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,careers,phonestore,realestate,route,bank,pets,farm",
   save2d: { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -78,25 +78,6 @@ module.exports = {
     t.check("…a small fine is waived, once", await g(`ctx.connect.waive("police", 80) === 80 && ctx.connect.waive("police", 80) === 0`));
     t.check("…and not again for the same news", await g(`!ctx.connect.debug.open(ctx.connect.ROWS.find(x => x.id === "deskHero"))`));
 
-    // ── 📝 Ima's list knows her life (list.js) ──
-    await g(`(${D}.reset(), true)`);
-    const listOn = d => g(`ctx.day.debug.date(${d})`);
-    const L1 = await listOn(20270113);
-    t.check("a new player's list sends her somewhere she's never been", L1.some(x => /^go:/.test(x)), L1.join());
-    t.check("…with a way there", await g(`(() => { const it = ctx.day.ITEMS.silly.find(x => ${JSON.stringify(L1)}.includes(x.id)); return !!(it && it.pin && ctx.pins.get(it.pin) && it.ima && it.text); })()`));
-    t.check("…and a side job, while she has no work of her own", L1.includes("job"), L1.join());
-    await g(`(ctx.careers.debug.hire("cop"), true)`);
-    const L2 = await listOn(20270114);
-    t.check("with a job of her own the list says: go to work", L2.includes("myShift") && !L2.includes("job"), L2.join());
-    await g(`(ctx.careers.debug.quit("cop"), true)`);
-    const L3 = await listOn(20270114);
-    t.check("…and not once she's quit", !L3.includes("myShift"), L3.join());
-    await g(`(ctx.day.debug.activate(), true)`);
-    const go = L3.find(x => /^go:/.test(x));
-    await g(`(__emit("talk:been:${go.slice(3)}", {}), true)`);
-    t.check(`she went (${go}): ticked, paid once like every item`, await g(`ctx.day.done("${go}")`));
-    await g(`(ctx.day.debug.date(null), true)`);
-
     // ── 🫱 the people who depend on her (standing.js): each of these made TRUE through the save it reads, then said ──
     await g(`(${D}.reset(), true)`);
     t.check("nobody depends on a new player", await g(`${D}.stand("street", { force: true }) === "" && ${D}.stand("money", { force: true }) === ""`));
@@ -124,7 +105,6 @@ module.exports = {
     t.check(`he asks: "${asked.slice(0, 50)}…"`, /eggs/.test(asked) && await g(`ctx.pins.shown(ctx.pins.get("hw:farm"))`));
     t.check("…and only once", (await pizza()) === "");
     t.check("📱 Map › it's on top, with where to go", await g(`(() => { const h = ctx.talk.heard()[0]; return h.pin === "hw:farm" && /pizza man/.test(h.name); })()`));
-    t.check("Ima's list knows: a promise is a promise", await g(`(() => { const it = ctx.day.ITEMS.silly.find(x => x.id === "favor"); return it.can() && it.pin === "hw:farm" && /Eggs/.test(it.short); })()`));
     await t.L(`(__emit("farm:eggs", { n: 3, basket: 3 }), true)`);
     t.check("eggs picked: now the Map leads back to him", await g(`(() => { const h = ctx.talk.heard()[0]; return /^Tell/.test(h.name) && /:pizza$/.test(h.pin); })()`));
     const back = await pizza();

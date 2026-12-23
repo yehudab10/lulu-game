@@ -3,7 +3,7 @@
 function make(UP) {
   const name = UP ? "workstowntouch" : "workstowntouchwide";
   return {
-    name, hasTouch: true, viewport: UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, query: "&enable=works,bigidea,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,homes,realestate", save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+    name, hasTouch: true, viewport: UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, query: "&enable=works,bigidea,coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems,homes,realestate", save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
     async run(t) {
       const g = t.game, D = `__lulu3d.ctx.works.debug`, LOT = "lakewood:lot2", S = `${D}.TP["${LOT}"].p.debug.S`, cdp = await t.page.context().newCDPSession(t.page), coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
       const finger = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], i) => ({ x: Math.round(x), y: Math.round(y), id: i + 1 })) }), poke = async (x, y) => { await finger("touchStart", [[x, y]]); await t.frames(2); await finger("touchEnd", []); await t.frames(3); };

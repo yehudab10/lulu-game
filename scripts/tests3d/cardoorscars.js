@@ -4,7 +4,7 @@
 // car takes its place — never two cars, never a blink. MEDIUM tier (cars.js runs on LOW, where it's still the hop).
 module.exports = {
   name: "cardoorscars",
-  query: "&enable=cars,town,foot,world,day,phone,shops,garage",
+  query: "&enable=cars,town,foot,world,phone,shops,garage",
   save2d: { totalCoins: 400, cruiseUnlocked: true, ownedSkins: ["pink", "purple"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

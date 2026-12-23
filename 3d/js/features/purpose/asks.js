@@ -4,7 +4,7 @@
 //   🛒 Mrs. Fruchter's car is at Tuvia's: her Thursday shop at Glatt Mahal (any till)
 //   🍫 Mrs. Birnbaum's daughter is coming for Shabbos: a chocolate babka from the bakery
 //   🎉 Ezzy wants to go to the cousin's simcha at the Avenue M Ballroom, and needs a grown-up to take him
-// Say yes and the place is pinned on the 📱 Map (a 7 Pro and up, like Ima's list); do it and a played day later they come
+// Say yes and the place is pinned on the 📱 Map (a 7 Pro and up); do it and a played day later they come
 // back with a thing (🍽️ Fed, a mark on how the block sees her); forget it and they say so, once. Never coins.
 //
 // PURE (no ctx, no DOM): the test imports this file in Node with react/rules.js and proves every end is reachable.

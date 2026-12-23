@@ -26,35 +26,6 @@ module.exports = {
     await pic("title-up");
     await t.click(/PLAY/);
     t.check("▶ PLAY → at home on foot", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "footRun", 20000));
-    await t.until(`!!document.querySelector("#objLine .day-chip")`, "the goal line", 20000);
-    await t.frames(20);
-    for (const shape of Object.keys(SIZES)) {
-      const [w, h] = SIZES[shape];
-      await t.page.setViewportSize({ width: w, height: h });
-      await t.frames(16);
-      const r = await t.L(`(() => {
-        const c = document.querySelector("#objLine .day-chip"); if (!c) return null;
-        const vis = n => { for (let e = n.parentElement; e && e !== c.parentElement; e = e.parentElement) if (e.classList.contains("ic-vh")) return false; return true; };
-        let shown = ""; const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (vis(n)) shown += n.textContent;
-        const b = c.getBoundingClientRect();
-        return { shown: shown.replace(/\\s+/g, " ").trim(), pips: c.querySelectorAll(".dc-pips i").length, pic: !!c.querySelector(".dc-next svg, .dc-next .ic"),
-          far: !!c.querySelector(".dc-far"), whole: b.left >= 0 && b.right <= innerWidth && b.top >= 0, emoji: /\\p{Extended_Pictographic}/u.test(shown) };
-      })()`);
-      t.check(`${shape}: the goal line shows — pips, not a bare count; a drawn picture for the next thing; the distance as a chip`, !!r && r.pips >= 2 && !/\d\/\d/.test(r.shown) && r.pic && r.far && !r.emoji, JSON.stringify(r));
-      t.check(`${shape}: …whole on the screen`, !!r && r.whole, JSON.stringify(r));
-      await pic(`line-${shape}`);
-    }
-    await t.page.setViewportSize({ width: 390, height: 844 });
-    await t.frames(10);
-    // the 📱 says the same "next"
-    const hud = await g(`ctx.day.next ? ctx.day.next() : null`);
-    const lineWords = await t.L(`(document.querySelector("#objLine .day-chip .dc-next b, #objLine .day-chip small") || {}).textContent || ""`);
-    await g(`(ctx.phone.openPhone("messages"), true)`);
-    await t.frames(14);
-    const row = await t.L(`(document.querySelector("#lpImaList small") || {}).textContent || ""`);
-    await pic("messages-up");
-    const nextText = hud && hud.text ? hud.text : "";
-    t.check("📱 Messages' 'Next' is the thing the goal line points at", !!nextText && row.includes(nextText), JSON.stringify({ hud, row, lineWords }));
     // 📱 Jobs during the first-drive lesson: plain words, no emoji blob
     await g(`(ctx.phone.closePhone(), true)`);
     await t.frames(4);

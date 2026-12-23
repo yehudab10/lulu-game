@@ -4,7 +4,6 @@
 //                            hands, Ima takes it and keeps holding it → for a real week Ima's dinner is a full Fed
 //   💜 Bubbe, at the simcha  the same hand-over at her chair → she tells the block (one react deed a real week), and it's
 //                            the week's gift (the cousin knows)
-//   📝 Ima's list            "give Ima something from Israel" is an errand while there's something on the shelf
 // A thing leaves the shelf once (caserules.take); nothing here pays a coin.
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
@@ -112,15 +111,12 @@ EVENT_HOOKS.push((court, info) => {
 on("purpose:gift", e => { if (e && e.to === "heshy") ensureModels(["heshyPerson"]).catch(() => { }); });
 on("boot", () => { if (G.heshy) ensureModels(["heshyPerson"]).catch(() => { }); });
 /** Ima's dinner while her week runs: a full Fed (perks' own short one came first; this one lasts). */
-on("day:home", () => {
-    if (!X.live() || !(Date.now() < G.ima)) return;
+on("decor:dinner", e => {
+    if (!(e && e.first) || !X.live() || !(Date.now() < G.ima)) return;
     try { if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { mins: GIFTS.ima.fedMins, from: GIFTS.ima.from }); } catch (e) { /* */ }
 });
-/** 📝 Ima's list: one more errand, only while her shelf has something and she's home (so nobody's list moves otherwise). */
-const LIST = { id: "purposeIsrael", kind: "event", ev: "purpose:gift", icon: "🎁", short: "From Israel", place: null, text: L.listIsrael, ima: L.listIsraelIma };
 export function initGifts(live) {
     X.live = live;
-    on("boot", () => { try { if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", Object.assign(LIST, { can: () => live() && !(ctx.region && ctx.region.abroad) && shelfIds().length > 0 })); } catch (e) { console.warn("[purpose] list", e); } });
 }
 export const giftsApi = { imaWeek: () => Date.now() < G.ima, given: () => G.n, alibi: () => alibiReady() };
-export const GIFTS_DBG = { G, X, LIST, handOver, weekNow, shelfIds, alibiReady, EVENT_HOOKS };
+export const GIFTS_DBG = { G, X, handOver, weekNow, shelfIds, alibiReady, EVENT_HOOKS };

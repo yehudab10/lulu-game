@@ -9,7 +9,7 @@ module.exports = {
   name: "talkrules",
   async run(t) {
     const imp = f => import(url.pathToFileURL(path.join(FEAT, f)).href);
-    const T = await imp("connect/tales.js"), L = await imp("connect/leads.js"), S = src();
+    const T = await imp("connect/tales.js"), L = await imp("connect/leads.js"), S = src() + (fs.readFileSync(path.join(FEAT, "connect", "talk.js"), "utf8").match(/emit\("[^"]+"/g) || []).join("\n");      // (of talk.js only what it EMITS)
     const cast = fs.readFileSync(path.join(FEAT, "react", "cast.js"), "utf8");
     const bad = (label, list) => t.check(label, !list.length, list.slice(0, 5).join(" | "));
     const ids = T.TALES.map(x => x.id);

@@ -10,7 +10,7 @@
 //   • a long line steps its type down a notch instead of growing the box
 // Pictures: DIALOGUI_QA=before|after → 3d/docs/qa/dialogui-<tag>-<where>-<side|up|tab|tv>-2026-12-05.png at 2× (the court
 // plea — the real trial —, the hotel front desk — the real desk —, and staged lines with the features' own words for a
-// shop purchase, Ima's list, the casino host and a door knock). DIALOGUI_WHERE=court,hotel,… limits them.
+// shop purchase, Ima at the door, the casino host and a door knock). DIALOGUI_WHERE=court,hotel,… limits them.
 const fs = require("fs"), path = require("path");
 const QA = process.env.DIALOGUI_QA || "";
 const DATE = "2026-12-05";
@@ -20,7 +20,7 @@ const PLEA = ["🤬 Blame Avigail", "💃 Dazzle the court", "🎤 OBJECT!", "�
 module.exports = {
   name: "dialogui",
   viewport: { width: 844, height: 390 },
-  query: "&enable=interiors,town,foot,law,places,usables,homes,day,airport,hotel,casino",
+  query: "&enable=interiors,town,foot,law,places,usables,homes,airport,hotel,casino",
   save2d: { totalCoins: 500 },
   fast: false,
   async run(t) {
@@ -130,7 +130,7 @@ module.exports = {
     // a shop purchase (the parking booth's unlock + a shop's "Buy it · N 💰" — the features' own words)
     await staged("shop", () => ask("Attendant Mordy", "Shabbos dress — Avenue J'adore. A one-time 120 💰 and it's yours.", ["💳 Buy it · 120 💰", "Take it off"], { emoji: "🛍️" }));
     await staged("knock", () => ask("🏠 The Cohens", "The lights are on. Somebody's frying schnitzel.", ["✊ Knock", "🔑 Try the door", "🔎 Snoop around the front", "🪟 Sneak in a window", "✖ Leave it"], { emoji: "🏠" }));
-    await staged("ima", async () => { const l = await g(`ctx.day && ctx.day.imaLine ? ctx.day.imaLine() : null`); await line("Ima", (l && (l.text || l)) || "Lululeh! Before you go — the list. Milk, the dry cleaning, and DON'T forget Bubbe's prescription.", { emoji: "👩" }); });
+    await staged("ima", async () => { await line("Ima", "Lululeh! Before you go. Milk, the dry cleaning, and DON'T forget Bubbe's prescription.", { emoji: "👩" }); });
     await staged("casino", () => ask("🤵 Lenny", "Ms. Bruck! Silver Shmear! The house would like to put you up — one night at the TKA, on us. A room with a runway view.", ["🛎️ Accept the stay", "Not now"]));
     // the hotel front desk — the real desk in the real lobby
     if (WHERE.includes("hotel")) {

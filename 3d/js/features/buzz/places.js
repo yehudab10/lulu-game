@@ -4,7 +4,7 @@
 //   ⚡ Shvitz on the makolet's shelf + 🍫 Bubbe's "special" brownies at Shmerel's van (the shops kit's EXTRA hook: the goods
 //      stand on the shelf / the tailgate with their price tag; shops:good → take)
 //   💊 "Zoom" from the Fixer only: a 📞 contact (a pack of 2, carried — 📱 💬 Messages › 💊 In her pocket to take one / get rid)
-//   👩 Ima at dinner (day:home): one line when she comes home with drinks in her / the morning after.
+//   👩 Ima at dinner (ctx.houseHours.words): her last word when she comes home with drinks in her / the morning after.
 import { ctx, on } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { buyExtra } from "../garage/buy.js";
@@ -122,9 +122,8 @@ on("boot", () => {
 });
 
 // ── 👩 Ima at dinner ──
-on("day:home", () => {
-    if (!live() || !ctx.phone || !ctx.phone.text) return;
-    const msg = has("drunk") || drinks() >= 3 ? LINES.imaDrunk : has("hangover") ? LINES.imaHung : "";
-    if (!msg) return;
-    try { ctx.phone.text({ from: "Ima", emoji: "👩", color: "#EC407A", msg, dur: 5 }); note("ima", { msg }); } catch (e) { /* no phone */ }
-});
+on("boot", () => { if (ctx.houseHours) ctx.houseHours.words.unshift(() => {
+    const msg = !live() ? "" : has("drunk") || drinks() >= 3 ? LINES.imaDrunk : has("hangover") ? LINES.imaHung : "";
+    if (msg) note("ima", { msg });
+    return msg;
+}); });

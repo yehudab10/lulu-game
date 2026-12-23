@@ -8,7 +8,7 @@ module.exports = {
   name: "landlady",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,day,places,realestate,homes,react,phone,farm,pets,houseitems,playershops,storefronts,careers,corporate",
+  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,places,realestate,homes,react,phone,farm,pets,houseitems,playershops,storefronts,careers,corporate",
   save2d: { totalCoins: 180000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

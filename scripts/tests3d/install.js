@@ -42,7 +42,7 @@ module.exports = {
   async run(t) {
     // ── 1. the harness page ──
     await t.frames(30);
-    t.check("the harness (?test without &enable=install, every other test file) never gets a worker", await t.game(`!ctx.install.info().registered`)
+    t.check("the harness (?test without &enable=install every other test file) never gets a worker", await t.game(`!ctx.install.info().registered`)
       && await t.L(`navigator.serviceWorker.getRegistrations().then(r => r.length === 0)`));
     t.check("sw.json's key matches every cache-first file (node scripts/sw-version.js)", (() => {
       try { execFileSync("node", [path.join(ROOT, "scripts", "sw-version.js"), "--check"], { stdio: "pipe" }); return true; } catch (e) { return false; }

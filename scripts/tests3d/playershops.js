@@ -6,7 +6,7 @@
 module.exports = {
   name: "playershops",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits",
+  query: "&enable=world,foot,town,decor,cityhall,places,parking,onegame,exits",
   save2d: { totalCoins: 50000 },
   async run(t) {
     const g = t.game;

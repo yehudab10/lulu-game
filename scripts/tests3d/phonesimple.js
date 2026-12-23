@@ -1,7 +1,7 @@
 // 📱 THE PHONE, SIMPLE (ci/phone, roadmap 81 — the owner 2026-12-21: "so much buttons … a cluttered ui of scrolling. I want
 // simplicity"). What must stay true so it can't re-clutter:
 //   • the home screen never scrolls — the smallest phone, upright and sideways
-//   • a RICH save's 💬 Messages shows ≤ 7 rows (Ima's list + what's new + ONE "Show all"); her things are in 🔑 My stuff
+//   • a RICH save's 💬 Messages shows ≤ 7 rows (what's new + ONE "Show all"); her things are in 🔑 My stuff
 //   • every list of more than 7 rows folds itself (first 5 + "Show all · N"), a tap opens the rest
 //   • ONE door: ctx.phone.add({ kind }) — notice → Messages · owned / tool → My stuff · person → 📞 Contacts; addPin = alias
 //   • ‹ Back / ☰ Menu ≥ 44 px; a TOUCH pass with real taps (the 📱 corner → My stuff → a row → ‹ Back → Back home)

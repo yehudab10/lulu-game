@@ -10,7 +10,7 @@ export const FIRSTS = {
     hustleFares: { pay: 50, text: "Your first taxi fare" },
     hustleDeliveries: { pay: 60, text: "Your first delivery" },
     hustleJobs: { pay: 50, text: "Your first side job" },
-    dayDone: { pay: 60, text: "Ima's whole list, for the first time" },
+    homeDinners: { pay: 60, text: "Your first dinner at Ima's table" },
     homesFavours: { pay: 50, text: "Your first favor for the neighbors" },
     lanesGames: { pay: 60, text: "Your first game of bowling" },
     parkingChallenges: { pay: 60, text: "Your first Parking Challenge" },
@@ -29,7 +29,6 @@ export const FIRSTS = {
     shopsOpened: { pay: 80, text: "Your own shop, open for business" },
     shopBakes: { pay: 60, text: "Your first batch from your own oven" },
     reBought: { pay: 80, text: "Your first home of your own" },
-    dayGood: { pay: 50, text: "Your first good day" },
     pets: { pay: 50, text: "Your first pet of a neighborhood animal" },
     footChats: { pay: 50, text: "Your first chat on the street" },
     footInteriors: { pay: 50, text: "Your first walk inside on foot" },      // (any door on foot — a shop, the hotel, the Kollege)

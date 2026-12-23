@@ -1,14 +1,12 @@
 // 🌅 THE FIRST TEN MINUTES (ci/polish-connect part 6): what a brand-new player hears, where she is sent, and whether she can tell where
 // that is. Upright, by thumb: a new save, ▶ PLAY, the first shift, the first drive, dinner. Every check here was red before its fix.
-const DAY = ["lookout", "job", "go:lanes"];
 module.exports = {
   name: "firstten", viewport: { width: 390, height: 844 }, hasTouch: true,
-  query: "&enable=world,town,foot,homes,earn,talk,discover,market,coney,cinema,phone,day,react,connect,useit,pins,lanes,interiors,storefronts,openworld,unstuck,manhattan&firststart=1&randomCalls=0",
+  query: "&enable=world,town,foot,homes,earn,talk,discover,market,coney,cinema,phone,react,connect,useit,pins,lanes,interiors,storefronts,openworld,unstuck,manhattan&firststart=1&randomCalls=0",
   save2d: null, save3d: { settings: { quality: "low" } },
   async run(t) {
     const g = t.game, step = async (n, fn) => { try { await fn(); } catch (e) { t.check(`${n}: no exception`, false, String(e && e.stack || e).slice(0, 300)); } };
     const seen = re => `[...document.querySelectorAll(".fbub")].some(e => { const r = e.getBoundingClientRect(); return ${re}.test(e.textContent) && !e.classList.contains("calm-off") && r.width > 20 && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight; })`;
-    await g(`(ctx.day.debug.DAY.day = -1, true)`);
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.pos`, "on foot at home", 60000)) return;
 
@@ -17,26 +15,20 @@ module.exports = {
       t.check("Ima's very first words are on the screen (her door is off its side, upright)", await t.L(seen("/car's all yours|QUIETLY/")), await t.L(`[...document.querySelectorAll(".fbub")].map(e => e.textContent.slice(0, 30) + " " + e.style.display).join(" / ")`));
     });
 
-    // (a fixed list, whatever the date: a lake photo, a job, a new place)
-    await g(`(() => { const D = ctx.day.debug.DAY; D.list = ${JSON.stringify(DAY)}; D.prog = {}; D.home = false; ctx.day.debug.S.active = true; return true; })()`);
-    // (no goal line before Ima has read her list out: world/depart.js › firstStart, ci/polish-home)
-    await t.until(`!(__lulu3d.ctx.firstStart && __lulu3d.ctx.firstStart("list"))`, "Ima has read out her list", 20000);
+    // (somewhere to go: a line with a place, as a shift or a call has it)
+    await t.L(`import("./js/hud.js").then(H => { const p = __lulu3d.ctx.foot.pos, at = window.__at = { x: p.x + 60, z: p.z - 80 }, e = document.createElement("div"); e.className = "day-chip"; e.innerHTML = "<small>🥖 Two challahs · 100 m</small>"; H.hudSlot("left").appendChild(e); H.objective(e, { prio: H.OBJ.errand, id: "aimtest", icon: "🥖", at: () => at }); window.__line = e; return 1; })`);
+    await t.until(`!__lulu3d.ctx.firstStart()`, "her first moment is over", 30000);
     const aim = () => t.L(`(() => { const e = document.querySelector("#objLine .obj-aim"); return e ? parseFloat(e.style.getPropertyValue("--aim")) : null; })()`);
     await step("which way", async () => {
       await t.frames(10);
-      const a = await aim(), q = await g(`(() => { const T = ctx.day.debug.target(), m = ctx.foot.pos, e = ctx.camera.matrixWorld.elements; const s = Math.atan2(-e[8], -e[10]) - Math.atan2(T.x - m.x, T.z - m.z); return Math.atan2(Math.sin(s), Math.cos(s)) * 180 / Math.PI; })()`);
+      const a = await aim(), q = await g(`(() => { const T = window.__at, m = ctx.foot.pos, e = ctx.camera.matrixWorld.elements; const s = Math.atan2(-e[8], -e[10]) - Math.atan2(T.x - m.x, T.z - m.z); return Math.atan2(Math.sin(s), Math.cos(s)) * 180 / Math.PI; })()`);
       t.check("the goal line has an arrow, and it points at the goal", a != null && Math.abs(((a - q + 540) % 360) - 180) < 12, `${a} vs ${q.toFixed(0)}`);
       await g(`(ctx.cam.free.recentre(ctx.cam.free.yaw != null ? ctx.cam.free.yaw + 1.6 : 1.6), true)`); await t.frames(45);
       const b = await aim();
       t.check("…and it turns with the picture", b != null && Math.abs(b - a) > 25, `${a} → ${b}`);
     });
 
-    await step("her car first", async () => {
-      await g(`(ctx.day.debug.DAY.prog = { job: 1, "go:lanes": 1 }, true)`); await t.frames(20);
-      const tx = await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`), S = await g(`(() => { const c = ctx.foot.parkedCar, a = ctx.day.debug.S.at; return c && a ? Math.hypot(c.x - a.x, c.z - a.z) : 99; })()`);
-      t.check("something out on the highway, she's on foot: her car first, not half a mile to the ramp", /your car/.test(tx) && S < 1, tx.slice(0, 90));
-    });
-
+    await t.L(`(window.__line.remove(), 1)`);
     await step("get in", async () => {
       // beside the driver's door, turned to the car (a little toward the garage too)
       const l = await t.L(`import("./js/features/useit/places.js").then(async m => { const C = __lulu3d.ctx, F = C.foot.debug.F, c = C.foot.parkedCar, h = m.placesDebug.STAND.clone(); (await import("./js/features/world/home.js")).home.house.localToWorld(h); F.pos.set(h.x, 0.05, h.z); F.lulu.obj.position.copy(F.pos); const a = Math.atan2(c.x - h.x, c.z - h.z); window.__face = a; F.lulu.obj.rotation.y = a - 0.42; return true; })`);
@@ -80,25 +72,5 @@ module.exports = {
       t.check("in a long scene ❚❚ stands under SKIP, not on it", !!r && r.w > 20 && r.h > 20 && !r.hit, JSON.stringify(r));
     });
 
-    await step("dinner", async () => {
-      await g(`(ctx.day.debug.DAY.prog = Object.fromEntries(${JSON.stringify(DAY)}.map(k => [k, 1])), ctx.day.debug.DAY.paid = [], true)`);
-      const P = await g(`ctx.places.home.park`);
-      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${P.x} + 2.2, 0.05, ${P.z} + 2.2); return true; })()`);
-      if (!await t.until(`__lulu3d.ctx.day.debug.DAY.home`, "home for dinner", 20000)) return;
-      const h = await t.L("new Date().getHours()"), late = h >= 21 || h < 6;
-      await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.pos`, "up from the table", 20000); await t.frames(50);
-      if (late) return t.check("(it is night here: she is let off)", !(await g(`ctx.pins.target()`)));
-      t.check("up from dinner Ima sends her somewhere she's never been…", await t.L(seen("/You ate\\? Good/")), await t.L(`[...document.querySelectorAll(".fbub")].map(e => e.className + e.textContent).join(" / ")`));
-      t.check("…and the way there is on the screen", !!(await g(`ctx.pins.target()`)));
-    });
-
-    await step("the lookout", async () => {
-      await g(`(L3.setState("title"), true)`); await t.frames(10);
-      await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000);
-      await g(`(() => { const s = ctx.places.at("lookout").filter(x => x > ctx.car.s + 500)[0] - 200, p = ctx.world.road.point(s, 1.75, {}); ctx.G.invT = 999; ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.world.prebuild(s); ctx.cam.snap(); const D = ctx.day.debug; D.DAY.list = ["lookout"]; D.DAY.prog = {}; D.DAY.home = false; D.S.active = true; return true; })()`);
-      t.check("the lake photo: the light stands over the lookout itself", await t.until(`(() => { const T = __lulu3d.ctx.day.debug.target(); return T && T.x != null && T.z != null && __lulu3d.ctx.day.debug.beacon(); })()`, "a light over it", 15000), JSON.stringify(await g(`ctx.day.debug.target()`)).slice(0, 160));
-      await t.frames(10);
-      t.check("…and the line's arrow follows the road there", Math.abs((await aim()) ?? 999) < 60, String(await aim()));
-    });
   },
 };

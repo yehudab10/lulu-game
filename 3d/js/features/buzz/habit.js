@@ -26,7 +26,7 @@ import { saveSoon, wallet } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { CEIL, HABIT, LICENCE, GOOD, HL, BOOSTS, SUBS, DUI, POSS, CHARGES } from "./data.js";
 import * as R from "./rules.js";
-import { S, BZ, live, now, today, has, give, clear, stageOf, TAKE, TICK, WO, note, pick, fill, sayLulu, auto } from "./index.js";
+import { S, BZ, live, now, today, has, give, clear, stageOf, TAKE, TICK, WO, note, fill, sayLulu, auto } from "./index.js";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 /** The boost that says "it's in her" for each substance. */
@@ -155,14 +155,12 @@ export function helpAll(kind) {
     return n;
 }
 // 👩 Ima at dinner: notices a habit; a sober night with her is help
-on("day:home", () => {
-    if (!live()) return;
-    if (has("drunk") || has("hangover") || (ctx.buzz && ctx.buzz.drinks && ctx.buzz.drinks() >= 3)) return;   // (places.js' line)
-    const h = habits(2);
-    const tonight = h.filter(id => S.rec[id].days[today()]);
-    if (tonight.length) { ima(HL.imaHabit[tonight[0]]); return; }
-    if (anyH() && helpAll("ima") > 0) ima(HL.imaHelp);
-});
+on("boot", () => { if (ctx.houseHours) ctx.houseHours.words.unshift(() => {
+    if (!live() || has("drunk") || has("hangover") || (ctx.buzz && ctx.buzz.drinks && ctx.buzz.drinks() >= 3)) return "";   // (places.js' line)
+    const tonight = habits(2).filter(id => S.rec[id].days[today()]);
+    if (tonight.length) return HL.imaHabit[tonight[0]];
+    return anyH() && helpAll("ima") > 0 ? HL.imaHelp : "";
+}); });
 // 🩺 the urgent-care desk (features/goodfor's check-up): the doctor asks; that's help
 // 🪑 City Hall's notice board: Room 4B, the weekly meeting
 on("interior:enter", e => {

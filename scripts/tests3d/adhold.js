@@ -70,17 +70,16 @@ module.exports = {
     catch (e) { t.check("copy-web.js stages www/", false, String(e.stdout || e.message).slice(-300)); return; }
     await t.page.addInitScript(fakeCapacitor);
     const origin = new URL(t.page.url()).origin;
-    await t.page.goto(`${origin}/www/3d/?test&enable=ads,world,foot,day`);
+    await t.page.goto(`${origin}/www/3d/?test&enable=ads,world,foot`);
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots the app bundle", 120000)) return;
     if (!await t.until(`window.__lulu3d.ctx.ads.ready`, "AdMob initializes", 60000)) return;
-    await g(`(() => { const A = ctx.ads.debug.ADMOB; A.minGapMs = 0; A.showWaitMs = 2500; A.maxAdMs = 12000; ctx.day.debug.date(20261120); return true; })()`);
+    await g(`(() => { const A = ctx.ads.debug.ADMOB; A.minGapMs = 0; A.showWaitMs = 2500; A.maxAdMs = 12000; return true; })()`);
     // a script that waits on GAME time (the way every cutscene / dialogue beat waits) — it must not tick behind an ad
     await t.L(`import("./js/features/cameos/common.js").then(m => { window.__w = 0; (async () => { for (;;) { await m.wait(0.25); window.__w++; } })(); return true; })`);
 
     // ── a run from home, driving: no ad while she drives ──
     await t.click(/PLAY/);   // the title is one big ▶ PLAY (features/onegame)
     if (!await t.until(`__lulu3d.state === "footRun"`, "home start", 5000)) return;
-    t.check("the day list is on", await g(`ctx.day.active`));
     await g(`ctx.foot.debug.getIn()`);
     await t.until(`["worldPullOut", "playing"].includes(__lulu3d.state)`, "in the car", 5000);
     await g(`L3.setState("playing")`);

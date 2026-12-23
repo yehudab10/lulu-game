@@ -17,7 +17,7 @@
 module.exports = {
   name: "arcade3",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,day,foot,homes,openworld,interiors,decor,clothes,pets,perks,careers,earn,phone,storefronts",
+  query: "&enable=town,law,atmos,world,foot,homes,openworld,interiors,decor,clothes,pets,perks,careers,earn,phone,storefronts",
   save2d: { totalCoins: 900, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     try { await this.body(t); }

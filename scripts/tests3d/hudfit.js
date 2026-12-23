@@ -1,7 +1,7 @@
 // 📏 HUD FIT (ci/hudfit, 2026-11-21): nothing important on the HUD sits on anything else, at the real screen sizes —
 // a phone held upright (390 × 844) and on its side (844 × 390), a small phone (375 × 667 and 667 × 375), a tablet (768 × 1024), each
 // with fingers AND with a controller (no touch layout), a laptop (1280 × 720, keyboard) and a TV at 720p / 1080p.
-// In Lakewood, driving and on foot, with the HUD at its busiest: a 5-digit score, 📝 Ima's list, the ON FOOT chip,
+// In Lakewood, driving and on foot, with the HUD at its busiest: a 5-digit score, an errand's chip, the ON FOOT chip,
 // a 💬 text card, the ⏭ SKIP pill (a cutscene), the town's "WELCOME TO …" banner, a ✋ prompt and the controller's bottom hint.
 // The cases the weekend QA sweep found (each a named check below, by element-rect intersection):
 //   1. phone landscape on foot: the WALK stick's base over the 📝 / ON FOOT chips
@@ -115,11 +115,8 @@ module.exports = {
     if (!await inTown(t, "lakewood")) return;
     await g(`(ctx.traffic.config.enabled = false, true)`);
     await t.frames(30);
-    const hasDay = await t.L(`!!document.querySelector("#slot-left .day-chip, #objLine .day-chip")`);
-    t.check("📝 Ima's list is on the HUD (the chip the layout has to make room for)", hasDay);
-    // the LONGEST errand line any item can show: today's list is date-seeded, so this used to pass or fail by the calendar
-    await g(`(() => { const all = []; (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (o.id && o.text) all.push(o); else Object.values(o).forEach(walk); } })(ctx.day.ITEMS);
-      all.sort((a, b) => (b.icon + b.text).length - (a.icon + a.text).length); const D = ctx.day.debug.DAY; D.list = [all[0].id, ...D.list.filter(i => i !== all[0].id).slice(0, 2)]; D.prog = {}; return true; })()`);
+    // an errand with a long line under it (the chip the layout has to make room for)
+    await t.L(`import("./js/hud.js").then(H => { if (window.__long && window.__long.isConnected) return 1; const e = window.__long = document.createElement("div"); e.className = "day-chip"; e.innerHTML = "🛒 A shift<small>Mrs. Fruchter's shopping at Glatt Mahal (the supermarket in town)</small>"; H.hudSlot("left").appendChild(e); H.objective(e, { prio: H.OBJ.errand, id: "longline", icon: "🛒" }); return 1; })`);
     await t.frames(20);
     const setSave = code => t.L(`import("./js/core/save.js").then(m => { ${code} })`);
     for (const [name, w, h, tv, d] of VIEWS) {
@@ -140,7 +137,7 @@ module.exports = {
         if (d === "touch" && foot) t.check(`${where}: the WALK stick is clear of the 📝 / ON FOOT chips`, clash(m, "stick", "left").length === 0, clash(m, "stick", "left").join(" | "));
         t.check(`${where}: ⏭ SKIP is clear of the road sign`, clash(m, "skip", "tripLabel").length === 0, clash(m, "skip", "tripLabel").join(" | "));
         if (!foot) t.check(`${where}: the bottom prompt + hint are clear of the speedo`, clash(m, "prompt", "speedo").length + clash(m, "padHint", "speedo").length === 0, clash(m, "prompt", "speedo").concat(clash(m, "padHint", "speedo")).join(" | "));
-        t.check(`${where}: Ima's list line (the longest errand) never wraps — the chip stays 2 lines`, await t.L(`(() => { const s = document.querySelector("#slot-left .day-chip small"); if (!s) return true; const cs = getComputedStyle(s); return s.getBoundingClientRect().height < parseFloat(cs.fontSize) * 1.7 && cs.whiteSpace === "nowrap"; })()`));
+        t.check(`${where}: a chip's long line never wraps — the chip stays 2 lines`, await t.L(`(() => { const s = document.querySelector("#slot-left .day-chip small"); if (!s) return true; const cs = getComputedStyle(s); return s.getBoundingClientRect().height < parseFloat(cs.fontSize) * 1.7 && cs.whiteSpace === "nowrap"; })()`));
         t.check(`${where}: the WELCOME banner is clear of the 📝 chip (+ the other chips)`, ["left", "right", "obj", "tripLabel", "pills"].every(x => !clash(m, "banner", x).length), ["left", "right", "obj", "tripLabel", "pills"].flatMap(x => clash(m, "banner", x)).join(" | "));
         // …and nothing else on anything else
         t.check(`${where}: no two HUD pieces on top of each other, all on screen`, !m.pairs.length && !m.off.length, m.pairs.map(p => p.txt).concat(m.off.map(o => "off-screen " + o)).join(" | "));

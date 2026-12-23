@@ -178,7 +178,7 @@ uses, and can change her mind any time with the i button.
 
 | Call | Gives back | What it is | Example |
 |---|---|---|---|
-| `day.errands()` | list of { id, text, done, progress, total } | The errands she has today: an empty list when there are none. | `for each e in day.errands() do` |
+| `day.errands()` | list of { id, text, done, progress, total } | The errands and favors she said yes to (none: an empty list). | `for each e in day.errands() do` |
 | `day.jobs()` | list of { id, name, about, on } | The side jobs on offer and the one she's doing. | `for each j in day.jobs() do` |
 
 ### "Your record" (group `record`)
