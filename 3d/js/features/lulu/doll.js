@@ -1,0 +1,77 @@
+// features/lulu/doll.js — THE NEW LULU, DRAWN: head, hair and everything she wears put together into ONE skinned mesh with one material and one picture, so she is one draw
+// (+ one in the shadow map) whatever she has on. Today's is eleven, a coat and a bag two or three more.
+//   • a SHAPE (3d/blender/lulu/pieces.py → trial/lulu/<shape>.bin) = her corners in three levels (near, middle, far), in bits; loaded the first time somebody wears it.
+//   • wear(look) picks the shapes and leaves out what a layer hides (nothing hidden is sent); the made-up geometry is shared by every Lulu dressed the same way, whatever the colours.
+//   • her colours and her face live in the material (one per Lulu, all on one shader): changing a colour or blinking costs nothing.
+import * as THREE from "three";
+export const DIR = "trial/lulu/", STRIDE = { P: 8, N: 4, T: 4, C: 4, K: 4, J: 4, W: 4 };
+const SHAPES = new Map(), WAIT = new Map(), GEO = new Map(), KEEP = 10;
+/** One shape's file → its levels: typed arrays + { bit: [from, how many corners' numbers] } */
+export function parseShape(buf) {
+    const l = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))), at = 4 + l;
+    return { name: h.name, lods: h.lods.map(d => { const n = d.n; let o = at + d.at; const take = (T, k) => { const a = new T(buf, o, n * k); o += a.byteLength; return a; }; const L = { n, bits: d.bits, P: take(Int16Array, 4), N: take(Int8Array, 4), T: take(Uint16Array, 2), C: take(Uint8Array, 4), K: take(Uint8Array, 4), J: take(Uint8Array, 4), W: take(Uint8Array, 4) }; L.I = new Uint16Array(buf, o, d.i); return L; }) };
+}
+export const has = s => SHAPES.has(s);
+export function loadShape(s) {
+    if (SHAPES.has(s)) return Promise.resolve(SHAPES.get(s));
+    if (!WAIT.has(s)) WAIT.set(s, fetch(DIR + s + ".bin").then(r => { if (!r.ok) throw new Error(s + " " + r.status); return r.arrayBuffer(); }).then(b => { const x = parseShape(b); SHAPES.set(s, x); return x; }).finally(() => WAIT.delete(s)));
+    return WAIT.get(s);
+}
+export const loadShapes = l => Promise.all(l.map(loadShape));
+let uses = 0;
+/** parts [[shape, hidden bits]] at a level → { geo, users } (shared) */
+function madeUp(parts, lod) {
+    const key = lod + "|" + parts.map(([s, h]) => s + (h.length ? "-" + h.join("-") : "")).join("+"); let g = GEO.get(key); if (g) { g.at = ++uses; return g; }
+    const runs = []; let n = 0, i = 0;
+    for (const [s, hide] of parts) {
+        const L = SHAPES.get(s).lods[lod], map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
+        for (const [b, [a, c]] of Object.entries(L.bits)) if (!hide.includes(b)) for (let k = a; k < a + c; k++) { const v = L.I[k]; if (map[v] < 0) { map[v] = n + from.length; from.push(v); } idx.push(map[v]); }
+        runs.push([L, from, idx, n]); n += from.length; i += idx.length;
+    }
+    const P = new Float32Array(n * 3), N = new Int8Array(n * 4), T = new Uint16Array(n * 2), C = new Uint8Array(n * 4), K = new Uint8Array(n * 4), J = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I = new Uint16Array(i); let q = 0;
+    for (const [L, from, idx, o] of runs) {
+        from.forEach((v, k) => { const d = o + k; for (let e = 0; e < 3; e++) P[d * 3 + e] = L.P[v * 4 + e] * 2 / 32767; T[d * 2] = L.T[v * 2]; T[d * 2 + 1] = L.T[v * 2 + 1]; for (let e = 0; e < 4; e++) { N[d * 4 + e] = L.N[v * 4 + e]; C[d * 4 + e] = L.C[v * 4 + e]; K[d * 4 + e] = L.K[v * 4 + e]; J[d * 4 + e] = L.J[v * 4 + e]; W[d * 4 + e] = L.W[v * 4 + e]; } });
+        I.set(idx, q); q += idx.length;
+    }
+    const geo = new THREE.BufferGeometry(), at = (k, a, s, z) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, z));
+    at("position", P, 3, false); at("normal", N, 4, true); at("uv", T, 2, true); at("luTint", C, 4, true); at("luKind", K, 4, false); at("skinIndex", J, 4, false); at("skinWeight", W, 4, true); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.3);
+    g = { key, geo, users: new Set(), at: ++uses }; GEO.set(key, g);
+    if (GEO.size > KEEP) for (const x of [...GEO.values()].filter(x => !x.users.size && x !== g).sort((a, b) => a.at - b.at).slice(0, GEO.size - KEEP)) { x.geo.dispose(); GEO.delete(x.key); }
+    return g;
+}
+// ── the one material ──
+const EYES = [0, 640, 200, 112], MOUTH = [0, 752, 96, 80], NOTHING = [1012, 696], f = (...v) => v.map(x => (x / 1024).toFixed(6)).join(", ");
+/** the lamp of every cloth: gloss = a tight light (silk, leather, patent), fuzz = a soft edge that catches it (velour, wool), metal = a little sky and floor of its own (rooms have no reflections) */
+export function material(map, soft = false) {
+    const m = soft ? new THREE.MeshLambertMaterial({ map }) : new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0 }); m.name = "Lulu"; const U = m.userData.U = { luPal: { value: Array.from({ length: 9 }, () => new THREE.Color(1, 1, 1)) }, luFace: { value: new THREE.Vector2(0, 0) } };
+    m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, U);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
+attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec2 luFace; varying vec4 vLu; varying vec3 vLf; varying vec2 vLo;`)
+            .replace("#include <uv_vertex>", `#include <uv_vertex>
+{ int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : 0.0);
+  vLo = k == 1 ? (vec2(${f(EYES[0], EYES[1])}) + (luTint.xy * vec2(${EYES[2]}.0, ${EYES[3]}.0) + vec2(luFace.x * ${EYES[2]}.0, 0.0)) / 1024.0) : k == 2 ? (vec2(${f(MOUTH[0], MOUTH[1])}) + (luTint.xy * vec2(${MOUTH[2]}.0, ${MOUTH[3]}.0) + vec2(luFace.y * ${MOUTH[2]}.0, 0.0)) / 1024.0) : vec2(${f(...NOTHING)}); }`);
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vLu; varying vec3 vLf; varying vec2 vLo;")
+            .replace("#include <map_fragment>", `vec4 luT = texture2D(map, vMapUv), luO = texture2D(map, vLo); diffuseColor.rgb = mix(luT.rgb * mix(vec3(1.0), vLu.rgb, luT.a), luO.rgb, luO.a) * mix(vec3(0.46, 0.34, 0.40), vec3(1.0), vLu.a);`)
+            .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.94, 0.24, vLf.x);")
+            .replace("#include <opaque_fragment>", `{ float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); vec3 d = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+  outgoingLight += d * vLf.y * (1.5 * pow(1.0 - nv, 2.4) - 0.16);
+  if (vLf.z > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normal); float y = r.y + 0.25 * r.x; outgoingLight += d * (1.5 * smoothstep(0.15, 0.75, y) - 0.45 * smoothstep(0.1, -0.35, y) + 0.5 * smoothstep(-0.45, -0.9, y)); } }
+#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => "lulu1" + (soft ? "s" : ""); return m;
+}
+/** One Lulu: mesh = the skinned mesh of base.glb's skeleton. */
+export class Doll {
+    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 0; this.g = null; this.look = null; this.n = 0; }
+    /** Dress her (lookOf's answer). Shapes still on their way: she keeps what she has on until they are here. → a promise when she's dressed */
+    wear(look) {
+        const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s)), go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
+        if (!need.length) { go(); return Promise.resolve(); } return loadShapes(need).then(go);
+    }
+    make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this); g.users.add(this); this.g = g; this.mesh.geometry = g.geo; }
+    lod(l) { if (l !== this.level) { this.level = l; if (this.look) this.make(); } }
+    face(eyes, mouth) { this.U.luFace.value.set(eyes, mouth); }
+    free() { this.n++; if (this.g) this.g.users.delete(this); this.g = null; this.mesh.material.dispose(); }
+}
+export const DEBUG = { SHAPES, GEO };

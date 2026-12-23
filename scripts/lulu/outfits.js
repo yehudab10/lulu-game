@@ -1,0 +1,7 @@
+// the outfits the pictures and the numbers are made with (ids: features/clothes/data.js)
+module.exports = {
+    own: {}, club: { top: "mw_sweater", skirt: "mw_tennis", shoes: "mw_sneakers", tights: "lk_tights", acc: "mw_headband" }, puffer: { top: "mw_turtle", skirt: "lk_black", shoes: "mw_sneakers", tights: "lk_tights", outer: "mw_puffer", acc: "mw_coffee" },
+    blush: { top: "mw_turtle", skirt: "mw_satin", shoes: "mw_flats", tights: "lk_tights", acc: "mw_itbag" }, camel: { top: "mw_turtle", skirt: "mw_satin", shoes: "jfk_slippers", tights: "lk_tights", outer: "mw_camel", acc: "mw_shades" },
+    vort: { top: "lk_blouse", skirt: "lk_navy", shoes: "lk_shoes", tights: "lk_tights", outer: "lk_cardigan", acc: "lk_pearls" }, robe: { top: "lk_blouse", skirt: "lk_navy", shoes: "jfk_slippers", tights: "lk_nude", outer: "lk_robe" },
+    gelt: { top: "jfk_silk", skirt: "jfk_midi", shoes: "jfk_slippers", tights: "jfk_tights", acc: "jfk_bag" }, trench: { top: "jfk_silk", skirt: "jfk_midi", shoes: "jfk_slippers", tights: "jfk_tights", outer: "jfk_trench", acc: "jfk_wrap" }, navycoat: { top: "lk_blouse", skirt: "lk_navy", shoes: "lk_shoes", tights: "lk_tights", outer: "lk_coat", acc: "lk_pocketbook" },
+};
