@@ -1,19 +1,20 @@
-// features/shabbos — a tiny WebAudio synth (own context, like hustle / banter):
+// features/shabbos — a tiny WebAudio synth (on the game's one AudioContext):
 // the last-seconds tick, the candle-lighting chime, a shop gate rattling down,
 // a startled yelp. Quiet while skipping or with Sound off.
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping || ctx.TEST) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
-        out.gain.value = 0.5;
-        out.connect(ac.destination);
+        out.gain.value = 0.7;
+        out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;

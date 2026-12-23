@@ -251,9 +251,9 @@ function actx() {
     if ((save3d.sound === false || ctx.skipping) || !A.audio.ready) return null;
     try {
         if (!ac) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            ac = new AC();
-            out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination);
+            const AC = A.sharedAudio();
+            ac = AC;
+            out = ac.createGain(); out.gain.value = 0.55; out.connect(A.sharedOut());
             const len = ac.sampleRate * 2;
             noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
             const d = noiseBuf.getChannelData(0);

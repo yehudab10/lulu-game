@@ -92,14 +92,16 @@ const ownTraffic = () => {
     const o = Object.assign({}, t); delete o.town_citybus; return o;
 };
 
+/** What its `uses` borrow: the landmarks + what stands with them. */
+const extraOf = def => [...new Set(Object.values(def.uses || {}).flatMap(u => [u.key, ...(u.with || []).filter(w => w.dims || w.sign || w.spot).map(w => w.key)]))];
 /** Load a town's models (lazily, as her car nears its exit). S.loaded / S.ready: the first town's (Lakewood's).
  *  Landmark models other features build (the town's `uses`) are optional — without them the use's fallback stands there. */
 function load(def = townFor(0)) {
     const id = def.id;
-    const extra = [...new Set(Object.values(def.uses || {}).flatMap(u => [u.key, ...(u.with || []).filter(w => w.dims || w.sign || w.spot).map(w => w.key)]))];
+    const extra = extraOf(def);
     if (!S.loads[id]) S.loads[id] = Promise.all([ensureModels(needsOf(def)), ...extra.map(k => ensureModels([k]).catch(() => null))])
         .then(() => { S.ok[id] = true; S.failed = false; if (def === townFor(0)) S.loaded = true; })
-        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; });
+        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; S.fails = (S.fails || 0) + 1; });
     if (def === townFor(0)) S.ready = S.loads[id];
     return S.loads[id];
 }
@@ -1149,7 +1151,7 @@ ctx.town = {
     /** Is this town's model set loaded? */
     loaded: id => !!S.ok[id || townFor(0).id],
     /** The model keys a town needs (its set + the landmarks it borrows): progress lines (onegame/playgate.js). */
-    needs: id => { const def = TOWNS[id] || townFor(0); return [...new Set(needsOf(def).concat(Object.values(def.uses || {}).map(u => u.key)))]; },
+    needs: id => { const def = TOWNS[id] || townFor(0); return [...new Set(needsOf(def).concat(extraOf(def)))]; },
     get transitioning() { return !!S.trans; },
     /** In a town that stands attached to the highway (she drove in off the interchange, or warped to one there). */
     get attached() { return !!(S.active && S.att); },
@@ -1231,6 +1233,8 @@ ctx.town = {
         if (!en.ready) advanceBuilds(ms, en);
         return en.ready;
     },
+    /** How far that build is: { ready, steps } | null (not begun). */
+    buildAt(id, exitS) { const def = TOWNS[id], en = def && entryOf(exitS, branchK(def, exitS)); return en ? { ready: en.ready, steps: en.steps } : null; },
     /** Where an attached town would stand at the interchange at exitS (world {x, z, rot}) — a pure function, nothing built. */
     placeOf(id, exitS) { const def = TOWNS[id], P = def && def.attach ? placeAt(def, exitS, branchK(def, exitS)) : null; return P ? Object.assign({}, P.at) : null; },
     /** A named spot from the build, in WORLD coords (pizza, hall, chair, yeshiva, a `uses` landmark…): {x, z, rot, ux, uz, nx, nz} | null. */
@@ -1268,6 +1272,8 @@ ctx.town = {
     },
     /** HOME (ci/hometown): `{ town: "midwood", exitS }` — Midwood's own interchange, the route's first exit, at a fixed metre. */
     get home() { const h = home(); return h ? Object.assign({}, h) : null; },
+    /** …and its id alone, known before there's a world (the boot asks for its models first: onegame/playgate.js). */
+    get homeId() { return routeAt(0).town.id; },
     /** A named spot of the town standing at exitS, in WORLD coords, whether or not it's built yet: an empty lot's spot
      *  (`luluHome`) is pure data (`built: false` until the town is up); any other spot once the town is built. */
     spotOf(id, name, exitS) {

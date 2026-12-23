@@ -8,7 +8,7 @@
 //     await ensureModels(["heshyPool", "heshy"]);  models.heshyPool …
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ctx } from "./core/ctx.js";
+import { ctx, on } from "./core/ctx.js";
 import { LOD_BASE } from "./lod.js";
 import { keep } from "./core/kept.js";
 import { onePaint } from "./core/onedraw.js";
@@ -16,13 +16,15 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const FILES = {};
 const PRELOAD = new Set();
+const LATER = new Map();         // (a preloaded model the title's picture doesn't show: key → () => is that so on this device?)
 
 // The core set — always loaded at boot.
 registerModels({
     lulu: "lulu_car", sedan: "sedan", cop: "cop_car", van: "van", truck: "truck",
     treeRound: "tree_round", treePine: "tree_pine", bush: "bush", house: "house",
-    luluPerson: "lulu_person", dinaPerson: "dina_person",
+    dinaPerson: "dina_person",
 }, { preload: true });
+registerModels({ luluPerson: "lulu_person" }, { preload: true, later: () => PRELOAD.has("luluRig") });      // (the title's Lulu is the animated one, features/lulu)
 // The recurring cast + townsfolk (lazy: await ensureModels([...]) before spawning).
 registerModels({
     npcWoman: "npc_woman", npcMan: "npc_man", npcKid: "npc_kid",
@@ -30,7 +32,7 @@ registerModels({
     copPerson: "cop_person", hillelPerson: "hillel_person",
 });
 // Used by the journey's first stop.
-registerModels({ bubbeHouse: "bubbe_house", bubbe: "bubbe" }, { preload: true });
+registerModels({ bubbeHouse: "bubbe_house", bubbe: "bubbe" }, { preload: true, later: true });
 
 // 🚗 ci/carlook — the fleet in the look test's improved car style, by GRAPHICS LEVEL (phones first: the owner, 2026-11-29).
 // ONE rule with her own car (ci/animate's `ctx.carBuild.pick(driven)` → "full" | "lite" | "base"; the same fallback here
@@ -108,10 +110,52 @@ const pending = new Map();
 const loader = new GLTFLoader();
 
 /** Map model keys → asset file names (without .glb). */
-export function registerModels(map, { preload = false } = {}) {
+export function registerModels(map, { preload = false, later = false } = {}) {
     for (const [k, f] of Object.entries(map)) {
         FILES[k] = f;
         if (preload) PRELOAD.add(k);
+        if (preload && later) LATER.set(k, typeof later === "function" ? later : () => true);
+    }
+}
+
+// 🚪 THE FIRST START ON A SLOW LINE (ci/polish-engine): one thing at a time, in the order she needs it.
+//   1. what the title's picture shows → the title comes up
+//   2. her street, whole (the town's houses + needAtHome: the people on it, her parked car) → ▶ PLAY waits for this
+//      (features/onegame/playgate.js), so she never sees a street with something missing
+//   3. the rest of the preloaded ones and everything the features asked for meanwhile: asked for only now, it used to share the line with 1 and 2
+// Held back only while she looks at the title: off it, or once she opens anything there but ▶ PLAY, everything goes at once.
+// (?test: all at once, as ever, unless it says &firststart=1. A party / friend link: 1 is everything: it doesn't stay on the title.)
+const START = { on: false, hold: false, held: new Map(), later: [], home: [], extra: [], settled: true, lost: 0, p: null };
+/** More models her street needs before ▶ PLAY starts her there: a feature's own people, props… (keys, or a function that gives them once the graphics level is known) */
+export function needAtHome(keys) { START.extra.push(keys); }
+/** { on, keys, got, settled, lost } — what ▶ PLAY waits for besides the town itself. */
+export function homeModels() { return { on: START.on, keys: START.home, got: START.home.filter(k => models[k]).length, settled: START.settled, lost: START.lost, held: START.held.size, later: START.later }; }
+/** Her street's models now, nothing else until they're in (keys: the town's; null = no home start: everything at once). Again after a lost connection. */
+export function loadHomeModels(keys) {
+    if (!START.on) return null;
+    const extra = START.extra.flatMap(k => (typeof k === "function" ? k() : k));
+    START.home = keys ? [...new Set([...extra, ...keys])].filter(k => FILES[k]) : [];
+    if (START.p && !START.settled) return START.p;
+    START.settled = false; START.lost = 0;
+    if (!keys) letGo();
+    const all = START.home.map(k => ask(k).catch(() => { START.lost++; }));
+    return (START.p = Promise.all(all).then(() => { START.settled = true; letGo(); ensureModels(START.later).catch(() => { /* asked for again when they're needed: startModels */ }); }));
+}
+/** Everything held back may go. */
+function letGo() { START.hold = false; for (const go of [...START.held.values()]) go(); }
+/** A model wanted NOW: loadOne, and if it was held back it goes at once. */
+function ask(key) { const p = loadOne(key), go = START.held.get(key); if (go) go(); return p; }
+on("state", e => { if (e.from === "title") letGo(); });
+
+// a hiccup on the line: two more tries before anybody hears of it (a file that isn't there: none)
+const RETRY = [700, 2500];
+const wait = ms => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); removeEventListener("online", done); r(); } addEventListener("online", done); });
+async function fetchModel(file) {
+    const url = `assets/${file}.glb`, early = window.__lulu3dFirst && window.__lulu3dFirst[url];      // (index.html asked for the title's while the scripts were unpacked)
+    if (early) { delete window.__lulu3dFirst[url]; const b = await early; if (b) { try { return await loader.parseAsync(b, "assets/"); } catch (e) { /* half a file: the usual way */ } } }
+    for (let n = 0; ; n++) {
+        try { return await loader.loadAsync(url); }
+        catch (e) { if (n >= RETRY.length || (e && e.response && e.response.status >= 400 && e.response.status < 500)) throw e; await wait(RETRY[n]); }
     }
 }
 
@@ -124,13 +168,14 @@ export function modelFiles() {
 
 function loadOne(key) {
     if (models[key]) return Promise.resolve(models[key]);
-    if (pending.has(key)) return pending.get(key);
+    if (pending.has(key)) { if (!START.hold && START.held.has(key)) START.held.get(key)(); return pending.get(key); }
     const look = lookOn(key) ? LOOK[key].look : null;
     const file = look || FILES[key];
     if (!file) return Promise.reject(new Error(`unknown model "${key}" (registerModels first)`));
     // (an improved build also loads TODAY's model: its stand-in far away + in the shadow pass — lod.js › LOD_BASE)
-    const base = look && FILES[key] ? loader.loadAsync(`assets/${FILES[key]}.glb`).then(g => prepare(g.scene), () => null) : Promise.resolve(null);
-    const p = Promise.all([loader.loadAsync(`assets/${file}.glb`), base]).then(([gltf, baseT]) => {
+    const go = () => Promise.all([fetchModel(file), look && FILES[key] ? fetchModel(FILES[key]).then(g => prepare(g.scene), () => null) : null]);
+    const held = START.hold && new Promise(r => START.held.set(key, () => { START.held.delete(key); r(); }));
+    const p = (held ? held.then(go) : go()).then(([gltf, baseT]) => {
         models[key] = prepare(gltf.scene);
         if (baseT) { models[key].traverse(o => { if (o.isMesh && o.geometry) LOD_BASE.set(o.geometry, baseT); }); BASE_T[key] = baseT; }
         if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
@@ -186,13 +231,25 @@ function warmShaders(root) {
 /** Load models by key (cached). */
 export function ensureModels(keys) { return Promise.all(keys.map(loadOne)); }
 
-/** Boot: load everything registered with preload: true. */
+/** Boot: load everything registered with preload: true — of it, first what the title's picture shows (THE FIRST START, above). */
 export async function loadModels(onProgress) {
-    const keys = [...PRELOAD];
+    let onward = false; try { onward = /[?&](party|friend)=/.test(location.search) || !!sessionStorage.getItem("luluParty"); } catch (e) { /* no storage */ }
+    START.on = !onward && (!ctx.TEST || /[?&]firststart=1\b/.test(location.search));
+    START.later = START.on ? [...PRELOAD].filter(k => LATER.has(k) && LATER.get(k)()) : [];
+    const keys = [...PRELOAD].filter(k => !START.later.includes(k));
     let done = 0;
     await Promise.all(keys.map(k => loadOne(k).then(() => { done++; if (onProgress) onProgress(done / keys.length); })));
+    START.hold = START.on;          // (from here until her street is in, what the features ask for waits its turn)
     return models;
 }
+/** The title is up. It goes on like this until her street is in — or she opens anything but ▶ PLAY: whatever that needs, it needs now. */
+export function titleUp() {
+    if (START.settled || !START.hold) return letGo();
+    const other = e => { if (START.hold && e.target && e.target.closest && e.target.closest("#play")) return; removeEventListener("click", other, true); if (START.hold) letGo(); };
+    addEventListener("click", other, true);          // (a controller's ✕ and Enter click the button too: hud.js)
+}
+/** May a run start? (the few models the title came up without: in) — else the promise to wait for. */
+export function startModels() { return START.on && START.later.some(k => !models[k]) ? Promise.all(START.later.map(k => ask(k).catch(() => null))) : null; }
 
 function prepare(root) {
     root.traverse(o => {

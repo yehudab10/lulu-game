@@ -6,6 +6,7 @@ import { parse } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import * as H from "../../hud.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 export const Q = new URLSearchParams(location.search);
 /** 2D pixels per 3D metre (Bubbe's house: 56,000 px in 2D ≈ 4,800 m in 3D). */
@@ -30,17 +31,17 @@ export function distStr(units2d, preferMiles = true) {
 }
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// ── sound: our own little synth (core's audio context isn't exported) ──────
+// ── sound: our own little synth (audio.js › sharedAudio) ──────
 let ac = null, out = null;
 function unlock() {
     try {
         if (!ac) {
-            const AC = window.AudioContext || window.webkitAudioContext;
+            const AC = sharedAudio();
             if (!AC) return;
-            ac = new AC();
+            ac = AC;
             out = ac.createGain();
             out.gain.value = 0.75;
-            out.connect(ac.destination);
+            out.connect(sharedOut());
         }
         if (ac.state === "suspended") ac.resume().catch(() => {});
     } catch (e) { /* no audio */ }

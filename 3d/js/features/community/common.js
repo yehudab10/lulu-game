@@ -8,6 +8,7 @@ import { models, registerModels, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { forTown, FLAVOR } from "./towns.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 export const OWN = ["community_chaverim", "community_shomrim", "community_hatzalah", "community_shomer", "community_volunteer",
     "community_emt", "community_bygirl", "community_menahel", "community_spare"];
@@ -195,10 +196,10 @@ let ac = null, out = null, noiseBuf = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping || ctx.TEST) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
-        out = ac.createGain(); out.gain.value = 0.45; out.connect(ac.destination);
+        ac = AC;
+        out = ac.createGain(); out.gain.value = 0.8; out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;
@@ -228,7 +229,7 @@ export const sfx = {
     shutter() { hiss(0.05, { vol: 0.06, f: 4000 }); tone(900, 0.03, { type: "square", vol: 0.02, at: 0.05 }); },
     tick(hi = false) { tone(hi ? 1320 : 880, 0.07, { type: "sine", vol: 0.07 }); },
     good() { tone(784, 0.12, { vol: 0.08 }); tone(1046, 0.18, { vol: 0.08, at: 0.1 }); },
-    bad() { tone(330, 0.2, { type: "sawtooth", vol: 0.05, slide: 220 }); },
+    bad() { tone(330, 0.2, { type: "sawtooth", vol: 0.1, slide: 220 }); },
     win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, { vol: 0.08, at: i * 0.09 })); },
     dial() { tone(440, 0.14, { vol: 0.05 }); tone(480, 0.14, { vol: 0.05, at: 0.2 }); },
 };
