@@ -254,8 +254,9 @@ function inView(x, z) {
 export function wanted(p) {
     const N = now(), A = p.av;
     if (N.holy) return false;
-    // (which way they go is settled while nobody can see them)
-    if (A.ways && !p.avOn) { const w = A.ways.find(x => x.ds.every(openNow)); if (w) { A.trip = w.trip; A.ds = w.ds; } }
+    // (which way they go is settled while nobody can see them: also of somebody who is out, but not in this picture. A front claimed a moment after
+    //  the town was built left them on the old way here, on the new one on a friend's screen, until they went home)
+    if (A.ways && (!p.avOn || !p.vis)) { const w = A.ways.find(x => x.ds.every(openNow)); if (w) { A.trip = w.trip; A.ds = w.ds; } }
     if (A.at) { const L = N.day === 5 && A.fri ? A.fri : N.day === 6 ? [] : A.at; return L.some(([a, b]) => between(N.h, a, b)) && A.ds.every(openNow); }
     return A.keep < N.share && A.ds.every(openNow);
 }
