@@ -13,8 +13,25 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **An old tab can't wipe her progress** (`core/save.js › ownSave`) | a tab left open wrote its old 3D save over the new one when it was hidden or closed: career, houses, all of it. Now the newest tab owns the save, the older one stands still and says so (test `twotabs`) |
 | **An hour of play weighs less**: a town she left is let go | ~40–50 MB of dead town stayed in memory (230 → 184 MB on the highway after five trips; test `leakstown`) |
 | **The app is smaller**: it carries the pack, not the source as well (`copy-web.js › leftOut`; every source file is still checked) | the bundle 147 → 123 MB (the over-the-air limit is 150) |
+| **▶ PLAY is there at once** (batch 3, table below): on the loading screen; a tap is kept until her street is ready | could be tapped after 38.5 → 2.3 s (slow 4G, CPU 4× slower, LOW; MEDIUM 42 → 2.3; the app 7.3 → 0.6) |
+| **Her street is whole when she walks out**: ▶ PLAY waited for the town's houses only; the crowd, Ima, the bus stop and her car's other builds came when they came | on a slow line up to 130 models still on the way at the start → none of hers |
+| **A dropped line is no dead end**: a lost file is asked for again; the title used to stop at "check your connection and refresh" | test `firststart` |
+
+### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
+| | ▶ PLAY can be tapped | title | in the game at home |
+|---|---|---|---|
+| slow 4G + CPU 4×, LOW | 38.5 → **2.3** | 38.5 → 36.5 | 45.6 → 44.8 |
+| slow 4G + CPU 4×, MEDIUM | 42.2 → **2.3** | 42.2 → 39.6 | 51.9 → 47.8 |
+| the app (files on the phone) + CPU 4×, LOW | 7.3 → **0.6** | 7.3 → 6.6 | 14.5 → 11.8 |
+| the app + CPU 4×, MEDIUM | 9.2 → **0.6** | 9.2 → 8.6 | 17.0 → 14.2 |
+
+"Before" presses ▶ PLAY the very moment the title is up: a person is slower. **The hand-over's "175 models, 14 s" was wrong**: the title waited for 19
+(0.93 MB, 4.7 s); the other 156 were already coming in behind it. What a first visit really waits for is the script: 27 of those 38 s.
 
 ## Decided
+* **The script is not cut in two** (title first, far places later). Counted: with every place outside Midwood + Lakewood held back (31 features) only
+  ~1 MB of the 5 could wait, ~5 s of 38, and each of them would have to cope with coming in late (events missed, order changed). Not worth
+  breaking the game for. If it's ever wanted: `features/farm`, `town/towns` and `purpose` pull most of it back in.
 * Tests load the source, players the pack; `?src=1` = the source for one player, `node scripts/pack.js --off` + land = for all.
 * Names are not shortened in the pack (it would save 7 % more): a tester's bug report must still read like the source.
 * ▶ PLAY's freeze (~2 s here) is the software graphics driver: not chased.
@@ -32,8 +49,7 @@ Ten commits in a row on main (2026-12-22/23), each packed and stored as git stor
 ## Hand-over (2026-12-23, 05:30 UTC): what's next, best first
 **State:** the first batch is live (main 8ba1d60a, landed by the coordinator; lulu.boats checked: 103 chunks, each the content its name says). On `ci/polish-engine`, not landed: the smaller app bundle, two tests made right (`roomperf`, `native`), this file. This session's permission check refused `scripts/land.sh`: a landing goes through the coordinator.
 1. **The nightly run on main (starts 08:23 UTC)**: its red list. It's the first over everything of Dec 22 + 23, the pack included. Known flakes, already fixed: `friendsui` + `accountsfriends` (a random name the filter refuses), `cameos` › story + skip (30 % ER). Known, old: `towntraffic` Midwood, a police car 1.98 m from the city bus (limit 2.0), 1 time in 2.
-2. **The title waits for 175 models (3.2 MB on the wire) and shows 8 (0.4 MB)** (`node scripts/smooth/titlemodels.js`): ~14 s of a slow 4G start. The trap: features read `models.x` at `emit("boot")` and at a run's start. Way in: record every key read between `loadModels` and the title (a Proxy round `models`), load those first, the rest behind the title; ▶ PLAY waits for the rest if she's quicker. The loading bar's shares are in `hud.js › LOAD_PACK`.
-3. The 5 MB of script: about half are places she isn't in yet. The title could open on the first chunks, the rest behind it (features register themselves at load: their order must stay).
+2. ~~The title's models~~ and 3. ~~the script in two halves~~: done / decided against, above.
 4. The rooms the measuring script can't open by itself (salon, subway hall / platform / track / car): they need their own way in. And the petstore keeps 2–3 MB after the second visit (`left` in the table).
 5. Not looked at yet: do friends see the same thing in the new places (subway, theater, cinema, Coney Island)? Is the sound mixed (levels side by side, clicks)? What does a dropped connection do in the middle of something? Draws while the game is paused (heat, battery).
 6. The rare camera jump after an arrest (`qafriends` with `QAF_ARRESTS=9`): not started.

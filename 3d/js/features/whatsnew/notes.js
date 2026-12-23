@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "play-at-once", date: "2026-12-23", kind: "small", emoji: "▶️", title: "PLAY is there right away",
+        text: "Tap PLAY the moment the game opens. While it loads, Lulu finds her keys. Then you're home, and the whole street is up." },
     { id: "people-talk", date: "2026-12-23", kind: "big", emoji: "🗣️", title: "Everybody heard about you",
         text: "Ride the coaster, tell a joke on stage, catch a thief. Then buy a slice, or go home. The pizza man knows. Ima knew first." },
     { id: "word-of-mouth", date: "2026-12-23", kind: "small", emoji: "👂", title: "Say hi, find out",
