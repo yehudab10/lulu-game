@@ -1,7 +1,12 @@
 // ✋ EVERY ✋ IN EVERY ROOM ANSWERS (ci/polish-away). Walks into each room ctx.interiors knows, and presses every ✋ in it the way a player does
 // (rt.use: the room is busy, then the action runs). A press that changes nothing a player could see or hear is a dead button.
-//   EVERYPRESS=casino,bar  only these rooms · EVERYPRESS_SHARD=1/3  a third of them (three side by side) · EVERYPRESS_LIST=1  print what each press did
-const ONLY = (process.env.EVERYPRESS || "").split(",").filter(Boolean), LIST = !!process.env.EVERYPRESS_LIST, [SH, OF] = (process.env.EVERYPRESS_SHARD || "1/1").split("/").map(Number);
+// By itself: the rooms away from home (~4 min). All ~80 rooms take ~10 min in three shards; run them when you touch the rooms' engine.
+//   EVERYPRESS=casino,bar  only these rooms (all = every room) · EVERYPRESS_SHARD=1/3  a third of them (three side by side) · EVERYPRESS_LIST=1  print what each press did
+const AWAY = "casino,hotelLobby,hotelPlane,terminal,tkaCabin,benGurion,ilLobby,dent,schmaltz,potatoCellar,arcade,wallstGrill,wallstExchange,bar";
+const ONLY = (process.env.EVERYPRESS || AWAY).split(",").filter(k => k && k !== "all"), LIST = !!process.env.EVERYPRESS_LIST, [SH, OF] = (process.env.EVERYPRESS_SHARD || "1/1").split("/").map(Number);
+// Not a room to walk into like this (a train that has to come, a scene of its own), or somebody who only stands there with business she
+// doesn't have in a test: a sentence to serve, a house on offer, a shop that's hers, a bunk in a named town.
+const SKIP = /^(salon|subwayCar|subwayPlatform|subwayTrack|fedprison)$/, NEEDS = /^(realestateHouse\.realtor|worksRoom\.owner|playershop\.counter|ilHostel\.ilHostDesk|hotelLobby\.use_lounger\d)$/;
 const fs = require("fs"), path = require("path");
 const ALL = fs.readdirSync(path.join(__dirname, "..", "..", "3d", "js", "features")).filter(f => !/\.js$|^bugreport$/.test(f)).join(",") + ",all";
 module.exports = {
@@ -13,7 +18,7 @@ module.exports = {
     const g = t.game, R = `window.__interiors.room`;
     await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.frames(8);
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), true)`);
-    const ids = (await g(`Object.keys(ctx.interiors).filter(k => ctx.interiors[k] && typeof ctx.interiors[k].enter === "function")`)).filter(k => !ONLY.length || ONLY.includes(k)).filter((k, i) => i % OF === SH - 1);
+    const ids = (await g(`Object.keys(ctx.interiors).filter(k => ctx.interiors[k] && typeof ctx.interiors[k].enter === "function")`)).filter(k => !SKIP.test(k) && (!ONLY.length || ONLY.includes(k))).filter((k, i) => i % OF === SH - 1);
     if (LIST) console.log("rooms: " + ids.join(" "));
     await t.L(`Promise.all([import("./js/core/save.js"), import("./js/core/dialog.js"), import("./js/hud.js")]).then(([s, d, h]) => { window.__ep = { s, d, h, n: 0, dom: 0 };
       new MutationObserver(l => { for (const m of l) { const e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (e && !e.closest("canvas") && !e.closest(".prompt") && !e.closest("#touch") && !e.closest(".int-hint")) window.__ep.dom++; } }).observe(document.body, { childList: true, subtree: true, characterData: true }); return true; })`);
@@ -58,7 +63,7 @@ module.exports = {
           if (E.s.wallet.coins !== b.coins) o.push("coins"); if (JSON.stringify(r.luluPose || null) !== b.pose) o.push("pose"); if (r.hots.length !== b.hots) o.push("hots"); if (Math.hypot(p.x - b.x, p.z - b.z) > 0.2) o.push("moved"); if (E.dom - b.dom > 0) o.push("dom" + (E.dom - b.dom)); return o; })()`);
         const real_ = d.filter(x => !/^dom/.test(x));
         if (LIST) console.log(`  ${real_.length ? " " : "☠"} ${id}.${h} "${r.slice(5)}": ${d.join(" ")}`);
-        if (!real_.length) dead.push(`${id}.${h} "${r.slice(5)}" [${d.join(" ")}]`);
+        if (!real_.length && !NEEDS.test(`${id}.${h}`)) dead.push(`${id}.${h} "${r.slice(5)}" [${d.join(" ")}]`);
         await calm();
       }
       if (LIST) console.log(`✓ ${id} (${seen.size})`);

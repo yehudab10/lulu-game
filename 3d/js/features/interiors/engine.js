@@ -147,6 +147,8 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
 addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => !!(cur && cur.ready && !cur.busy && !cur.leaving && !(cur.def.locked && cur.def.locked(cur))) });
+// (a mode she SITS in — a show, a film, the comedy club: `up: true` — is left with "back", and a finger had no "back" at all: she sat there till the end)
+addTouchButton({ id: "intUp", emoji: "🚪", label: "GET UP", action: "back", visible: () => !!(cur && cur.ready && cur.mode && cur.mode.up && !ctx.dialogOpen) });
 
 // ── registry + state ─────────────────────────────────────────────────────
 let cur = null;           // the Room Lulu is in
