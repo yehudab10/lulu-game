@@ -122,9 +122,11 @@ const BX = new THREE.Box3(), CLOCK_R = 0.25;
 /** Where a room's clock hangs: the middle of the back wall, or the next free piece of it. (It hung in front of whatever was in the
  *  middle: over half the menu of the plane's bar, on a window's post.) A free piece = flat wall behind the whole face and no
  *  sign / menu / poster / screen under it. → { point, n } | null (then the walls are full: no clock) */
-function clockWall(rt, cx, cz) {
-    const signs = [], y = 2.25, b = rt.bounds; let loose = null;
-    rt.set.scene.traverse(o => { if (o.isMesh && o.userData.keepClear) signs.push(BX.setFromObject(o).clone()); });
+function clockWall(rt, cx, cz, painted = false) {
+    const signs = [], y = 2.25, b = rt.bounds; let loose = null, big = 0;
+    // (painted: a whole wall drawn on one canvas — the Dent's — is a wall, not a sign. Only where nothing else is free: a movie screen is as big)
+    rt.set.scene.traverse(o => { if (!o.isMesh || !o.userData.keepClear) return; BX.setFromObject(o);
+        if (Math.max(BX.max.x - BX.min.x, BX.max.z - BX.min.z) * (BX.max.y - BX.min.y) > 12) { big++; if (painted) return; } signs.push(BX.clone()); });
     // (the back wall first, then the two side walls: dir = the way to the wall, along = the way along it)
     for (const [dx, dz] of [[0, -1], [-1, 0], [1, 0]]) {
         const wall = (a, yy) => { const w = cast(rt, O.set(cx + (dz ? a : 0), yy, cz + (dx ? a : 0)), D.set(dx, 0, dz), 14); return w && -(w.n.x * dx + w.n.z * dz) > 0.7 ? { point: w.point.clone(), n: w.n.clone(), at: w.point.x * dx + w.point.z * dz } : null; };
@@ -137,7 +139,7 @@ function clockWall(rt, cx, cz) {
             if (!loose && dz) loose = w;          // (nothing flat anywhere: a free spot on the back wall, as it always was)
         }
     }
-    return loose;
+    return loose || (big && !painted ? clockWall(rt, cx, cz, true) : null);
 }
 
 function autoLoops(rt) {
