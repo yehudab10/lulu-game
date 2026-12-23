@@ -33,7 +33,7 @@ module.exports = {
       // (a room picks its passers-by with a dice: the counts may differ by those — what a room always has may not)
       t.check(`${id}: the same room as made in one go (${b.mesh} meshes, ${b.lamps} lamps, ${b.cols} to walk round)`, Math.abs(a.mesh - b.mesh) <= Math.max(3, a.mesh * 0.04) && a.lamps === b.lamps && Math.abs(a.cols - b.cols) <= 2 && a.hots === b.hots && a.people === b.people, JSON.stringify({ a, b }));
       t.check(`${id}: she stands where she would have, the room on screen, "she's in" said once`, a.at === b.at && b.shown && b.warm && told === 1, JSON.stringify({ a: a.at, b: b.at, told }));
-      t.check(`${id}: the graphics card had its share before the first picture`, ["shaders", "shapes"].every(k => log[k] > 0), JSON.stringify(log));
+      t.check(`${id}: the graphics card had its share before the first picture`, ["shaders", "shapes"].every(k => log[k] > 0), JSON.stringify(Object.keys(log)));
       await t.until(`document.getElementById("softCut").style.display === "none"`, "the picture melts", 8000);
       await out();
     }
@@ -41,13 +41,13 @@ module.exports = {
     // ── halfway ──
     const id = have.includes("luluHome") ? "luluHome" : have[0];
     await g(`(window.__sl.ms = 0.01, true)`);          // (a step a frame: there is a halfway)
-    await warm(id); await go(id); await t.frames(3); const p0 = await busy();
-    await g(`(ctx.pause && ctx.pause(), true)`).catch(() => { }); await t.frames(3);
-    const p1 = await t.L(`!!__lulu3d.ctx.paused`);
-    if (p1) { const l0 = await t.L(`JSON.stringify(window.__interiors.room.log)`); await t.frames(5); t.check("☰ halfway: it waits", await t.L(`JSON.stringify(window.__interiors.room.log)`) === l0); await g(`(ctx.resume && ctx.resume(), true)`); }
-    await t.press("interact").catch(() => { }); await t.press("back").catch(() => { });
+    await warm(id); await go(id); await t.frames(3); const p0 = await busy(), steps = () => t.L(`Object.keys(window.__interiors.room.log).length`);
+    await t.tap(9); const p1 = await t.L(`!!__lulu3d.ctx.paused`), n1 = await steps(); await t.frames(6);
+    t.check("☰ halfway: the game stops, the room waits", p0.job && p1 && await steps() === n1 && (await busy()).job);
+    await t.tap(1); t.check("…and carries on after", !(await t.L(`!!__lulu3d.ctx.paused`)));
+    await t.tap(0); await t.tap(1);
     await inside(id);
-    t.check("✋ and ○ pressed while it's made: she's in, nothing asked", p0.job && !(await t.L(`!!__lulu3d.ctx.dialogOpen`)));
+    t.check("✋ and ○ pressed while it's made: she's in, nothing asked", !(await t.L(`!!__lulu3d.ctx.dialogOpen`)));
     await out();
 
     await warm(id); await go(id); await t.frames(6); const q0 = await busy();

@@ -188,7 +188,7 @@ function loop(now) {
     applyGfxPending();                  // (AUTO graphics: a new resolution / tier, right before this frame is drawn)
     step(dt, P);
     present(dt);
-    if (!ctx.TEST && !ctx.paused && !document.hidden) adaptQuality(interval, performance.now() - t0);
+    if (!ctx.TEST && !ctx.paused && !document.hidden && !(ctx.view && ctx.view.hold)) adaptQuality(interval, performance.now() - t0);
 }
 
 /** The start of every frame: count it, read the controls, the 🎵 key, the ⏭ pill. */
