@@ -18,13 +18,9 @@
 export const NOTES = [
     // ── 2026-12-23 ──
     { id: "dinners-at-seven", date: "2026-12-23", kind: "small", emoji: "🍲", title: "Dinner's at seven. Really.",
-        text: "Go home at seven and sit down with Ima, Abba and Dina. At eight Abba rests his eyes. At one in the morning… take off your shoes." },
-    { id: "streets-fill-up", date: "2026-12-23", kind: "small", emoji: "🏪", title: "Twenty-two shops opened",
-        text: "A barber with two chairs, a shop that's all barrels, and a lady whose sign says SIT DOWN YOU LOOK TIRED. So sit down." },
+        text: "Go home at seven and sit down with Ima, Abba and Dina. They've heard what you did. At one in the morning… take off your shoes." },
     { id: "avenue-hours", date: "2026-12-23", kind: "small", emoji: "🛍️", title: "Rush hour on the avenue",
-        text: "The shopping streets are full of people with somewhere to be: bags, bakery lines, school kids at a quarter past three. Try it at six." },
-    { id: "block-talks", date: "2026-12-23", kind: "small", emoji: "👂", title: "The whole block heard",
-        text: "Whatever you did, they're talking about it: on the street, at the door, at Ima's table. Walk by slowly and listen." },
+        text: "The shopping streets are full of people with somewhere to be, and 22 new shops to be there. Walk slowly: they're talking about you." },
     { id: "avenue-j-new", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Avenue J got painted",
         text: "Look in the shop windows, there's really something in there. The people have new faces too. The pizza line is as long as ever." },
     { id: "subway-people", date: "2026-12-23", kind: "small", emoji: "🐦", title: "You won't believe who got on",
