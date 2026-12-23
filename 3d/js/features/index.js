@@ -160,3 +160,4 @@ import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a ret
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
 import "./landlady/index.js";      // 🫱 her houses have people in them: a tenant's story a chapter at a time (fix the drip yourself, decide on the doorstep), and Mrs. Luxenbaum, who wants it all (visits, auctions on the lawn; it ends)
 import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)
+import "./connect/door.js";        // 🚪 somebody is at the door of her own home: who knows her, and why tonight (guests.js)

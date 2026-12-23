@@ -16,7 +16,7 @@ const PORTRAIT_TTL = 25;          // s: the same person's face is reused this lo
 const cache = new WeakMap();      // Person | Object3D → { cv, t }
 const pcam = new THREE.PerspectiveCamera(28, 1, 0.04, 60);
 const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _h = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3();
-const _vp = new THREE.Vector4(), _sc = new THREE.Vector4(), _box = new THREE.Box3();
+const _rc = new THREE.Color(), _vp = new THREE.Vector4(), _sc = new THREE.Vector4(), _box = new THREE.Box3();
 export const PS = { drawn: 0, cached: 0, none: 0, last: "" };
 
 // emoji that stand for a PERSON (a face, a person, a profession): only then may a nearby person be guessed
@@ -117,7 +117,10 @@ export function portrait(name, opts = {}) {
         // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
         const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
         if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
-        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
+        // (…and in a room with its lights down — a theater after the show, a cinema — the same)
+        const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
+        if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

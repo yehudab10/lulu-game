@@ -91,8 +91,19 @@ export function talkShot(dt, cop) {
     const open = !!(car.driver && car.driver.visible);
     if (st && !open && st.half == null) st.half = halfWidth(car);
     const L = open ? -0.35 : (st && st.half || 0.95) + 0.2, F = tall ? 4.5 : 3.7, mid = open ? cl * 0.5 + (tall ? 0.17 : 0.2) : cl - 0.3;
-    _a.set(car.pos.x + cs * L + sn * F, 1.72, car.pos.z - sn * L + cs * F);
     _b.set(car.pos.x + cs * mid - sn * 0.1, tall ? 0.98 : 1.05, car.pos.z - sn * mid - cs * 0.1);
+    const at = (l, f) => _a.set(car.pos.x + cs * l + sn * f, 1.72, car.pos.z - sn * l + cs * f);
+    // (in a town she stops with her nose to a house, a tree, a parked van: the lens was pushed in through her windshield, on his buttons.
+    //  Then from the first side that is free, looked for once: past his shoulder, from beside them, from behind her)
+    if (st && !st.side) {
+        let best = -1;
+        for (const [l, f] of [[L, F], [2.4, F], [3.1, F * 0.55], [2.6, -F], [L, -F]]) {
+            const D = at(l, f).distanceTo(_b), c = ctx.cam.clear ? ctx.cam.clear(_b, _a) : D, k = c >= D - 0.15 ? 1 : c / D;
+            if (k > best + 0.05) { best = k; st.side = [l, f]; }
+            if (best >= 1) break;
+        }
+    }
+    const [l1, f1] = st && st.side || [L, F]; at(l1, f1);
     ctx.cam.cinematic(_a, _b, dt, 2.4, 44);
 }
 

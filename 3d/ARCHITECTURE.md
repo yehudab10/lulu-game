@@ -454,6 +454,14 @@ The line carries one thing at a time: the scripts → what the title's picture s
     is told `interior:enter`. A heavy room: `build: sliced(function* (rt) { …; yield; … })` (engine.js exports `sliced`; without it the whole build is one
     step). `room.log` = ms a step. The tests' fast clock builds in one go (`?roomslices=1` slices there too, `=0` never). Numbers: `node scripts/perfdoor.js
     [room…]`, `--compare`. Test `roomslices`.
+  * **The shaders rooms share (`features/interiors/roomkit.js`, ci/polish-home).** A shader is written for a NUMBER of lamps, so rooms with 0–5 of them shared
+    next to nothing. Every room now has 8: the made-up ones are black, come last, have a reach of −1, and the pixel's sums end at the first of them
+    (`THREE.ShaderChunk.lights_fragment_begin`, patched there): no cost, the same picture byte for byte. A room that adds a lamp while she's inside goes through
+    `rt.pointLight()` (a made-up one makes room). `kitlist.js` = what the shaders many rooms use are made from: asked for a few seconds after the start, one every few
+    frames, linked beside the game, and drawn once unseen (a driver finishes a shader at its first draw) only when nobody would see a long frame: the title,
+    ❚❚, a conversation, she stands still. **New kinds of materials in rooms:** `RK_PART=1/3 node scripts/roomkit.js` (three parts), then `--write`; `--check [room…]`
+    says what a room still has to make itself. `?roomkit=0` = off. Test `roomkit`.
+  * `core/raytree.js › boxRay`: `mesh.raycast` for a small thing that BENDS (an animal): three.js bends every corner on the processor for each of the camera's rays.
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
     over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
@@ -477,8 +485,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
     - HIGH draws into the bloom's target: `app.js › compileForPicture` compiles for it (everything made ahead was made for the canvas, and
       again inside the first draw). A caller that sets its own render target first is left alone.
-    - Whoever copies the canvas right after a draw (a soft cut, a photo, a bug report, a speed camera) draws with **`ctx.drawPicture(scene, cam)`**,
-      a small one into its own viewport (a dialogue's face) with `ctx.drawCorner(scene, cam, px)`; never `renderer.render()` to the canvas:
+    - Whoever copies the canvas right after a draw uses **`ctx.repaint()`** (the picture as it is now: a soft cut, a photo, a bug report),
+      `ctx.drawPicture(scene, cam)` (another camera's: the speed camera), a small one into its own viewport (a dialogue's face) with `ctx.drawCorner(scene, cam, px)`; never `renderer.render()` to the canvas:
       it has no bloom, and on HIGH every shader in it is built a second time (the first door: 50 at once, 5 s here → 0.3 s).
     - A light that lives in the WORLD (lit or dark) is added on the event `"lights"` (`app.js › boot`, before any model loads: the headlight,
       the speed camera's flash), never later: the number of lights is in every shader's key, one more = all of them made again.
@@ -7359,6 +7367,12 @@ Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch 
 * **Money** (`books.js`, pure): `perBeat(r, { beats, painted, n, paid })`; `index.js › earn` runs on played time, never on Shabbos / Yom Tov. Coins come in at three places: the box, the scrap, what a ride they took down still fetched (`TUNE.fell` / `reported`, always under what it cost).
 * **With `features/bigidea`**: an idea `{ do: "build", what: coaster | spinner | slowride | wheel, where: "coney:extra", opts: { move, theme, size, speed, safety, permit } }` goes straight into `raise(idea, lot, { paid, mins })`. Mr. Fink's plans (`plot.js › plans`) are the way in until its screen opens at the lot.
 * **Party parity / golden rule 11**: with `WORLD.ideas` on, everybody has the same lots and rides (`workspals`: two pages, one relay). Off: friends see her sit in her seat; what stands on THEIR plot is their own. Nothing in Dina's mode.
+
+## Somebody's at the door (`features/connect/guests.js` + `door.js`, ci/polish-connect part 8)
+`whoComes(st, eve, c)` picks from `GUESTS` in order: `again` guests (work, tax) by a reason, story guests by the next chapter whose `when(c)` holds and
+`rest` evenings since the last. An evening = a real day she is in a home of her own (`S.eve`). `door.js`: `interior:enter` on `realestateHouse` (owner, no tenant)
+→ after the floaters three knocks + a voice from the door (`G.st = "knock"`; the room's own `door` ✋ is off meanwhile) → ✋ → the visitor walks in, look, `rt.choose`, reply + `fx`
+(hand-over of a thing, a perk, a meal of hers, the tax, a drawing, a tale). To add one: a row in `GUESTS`; `guestrules` checks it. Party parity: solo only (her own room, lines said to her).
 
 ## Landlady: the people in her houses (features/landlady, ci/polish-connect 2026-12-23, roadmap 92 › rich play)
 Played before it: five days as the landlady of six houses = six mailboxes and no word from anybody.

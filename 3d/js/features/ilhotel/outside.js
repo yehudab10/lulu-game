@@ -105,8 +105,17 @@ function grand(group, P, own) {
     for (let i = 0; i < 3; i++) A.box(10.4 - i * 0.5, 0.16, 1.0 - i * 0.25, cu, 0.08 + i * 0.16, PZ + 2.6 - i * 0.3 - 0.4, "#E3D3B4");
     A.box(10.4, 0.05, PZ + 1.8, cu, 0.03, PZ / 2 + 0.6, "#7A1F25");                                // the red runner
     // the doors (bronze + glass, a revolving drum) and the brass lamps either side
-    A.cyl(1.25, 1.25, 2.8, cu, 1.4, 0.2, "#8C6A2E", 18, { open: true });
-    W.box(2.2, 2.6, 0.08, cu, 1.3, -0.05, "#4A4038");
+    // (on the middle's own front: they stood at z 0, buried in the stone, and the grandest hotel in town had a blank wall for a door)
+    { const z = 1.64, lit = "#5A4A38";
+      A.box(4.5, 3.5, 0.1, cu, 1.98, z, "#6E5122"); A.arch(cu, z + 0.05, 0, 1.75, 3.7, 0.3, 0.26, S.trim, 11);
+      W.box(4.1, 0.62, 0.06, cu, 3.3, z + 0.05, lit);                                               // the light over the doors
+      for (const k of [-1.5, -0.5, 0.5, 1.5]) {
+          const u = cu + k * 1.02; W.box(0.86, 2.62, 0.06, u, 1.6, z + 0.05, lit);
+          A.box(0.86, 0.3, 0.05, u, 0.42, z + 0.07, "#8C6A2E"); A.box(0.05, 0.9, 0.09, u + (k < 0 ? 0.33 : -0.33), 1.45, z + 0.12, "#E8C766");
+      }
+      for (let k = -2; k <= 2; k++) A.box(0.12, 2.75, 0.12, cu + k * 1.02, 1.62, z + 0.07, "#8C6A2E");
+      A.box(4.3, 0.12, 0.14, cu, 2.97, z + 0.07, "#8C6A2E");
+      for (const s of [-1, 1]) if (MW / 2 > 4.4) putWin(cu + s * 3.6, 2.4, z, 1.1, 2.4, true); }
     for (const s of [-1, 1]) { A.box(0.12, 1.4, 0.12, cu + s * 4.0, 0.7, PZ + 2.5, "#3B3026"); W.sphere(0.24, cu + s * 4.0, 1.55, PZ + 2.5, "#FFE9B0", { seg: 10 }); }
     // the forecourt: pale slabs, two cypresses in stone planters, a doorman at his post
     A.box(14, 0.04, 6.5, cu, 0.02, PZ + 3.2, "#EFE6D4");

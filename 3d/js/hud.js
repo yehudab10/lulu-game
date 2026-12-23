@@ -372,7 +372,10 @@ function paintToast(t) {
         const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1] + m[2];
         const am = document.createElement("span"); am.className = "amt"; am.textContent = m[3];
         t.el.append(tx, am);
-    } else t.el.textContent = t.text;
+    } else {      // (one span: a toast is a flex row, so words around a drawn icon would each become a column of their own)
+        t.el.textContent = "";
+        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = t.text; t.el.append(tx);
+    }
     if (t.n > 1 && !t.summed) { const c = document.createElement("span"); c.className = "ct"; c.textContent = "×" + t.n; t.el.appendChild(c); }
 }
 

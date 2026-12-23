@@ -29,7 +29,7 @@ function snapshot() {
         const w = Math.max(2, Math.min(src.width, 1280)), h = Math.max(2, Math.round(src.height * w / Math.max(1, src.width)));
         if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
         const v = ctx.view;
-        ctx.drawPicture(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);      // (the drawing buffer is only readable right after a draw)
+        if (ctx.repaint) ctx.repaint(); else r.render(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);      // (the drawing buffer is only readable right after a draw)
         g2.drawImage(src, 0, 0, w, h);
         el.style.transition = "none";
         el.style.transform = "none";
@@ -69,7 +69,7 @@ export function freeze({ push = null } = {}) {
     if (push) {
         el.style.transformOrigin = `${push.x * 100}% ${push.y * 100}%`; el.style.transform = "scale(1)";
         void el.offsetWidth;
-        el.style.transition = "transform 1.2s cubic-bezier(.2,.6,.4,1)"; el.style.transform = "scale(1.07)";
+        el.style.transition = "transform 4s cubic-bezier(.1,.6,.35,1)"; el.style.transform = "scale(1.12)";      // (most of it in the first second, and never quite still: a first visit on a slow phone takes longer)
     }
     return held;
 }

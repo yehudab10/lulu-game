@@ -86,6 +86,11 @@ export const FOOT_INTRO_LINES = {
         "I'll just... leave that there.\nWalking now! 🚶‍♀️",
         "Parking is HARD, okay?!\nUgh. Find another.",
     ],
+    noCar: [
+        "No car. Two feet.\nBoth mine.",
+        "On foot today.\nMy shoes have opinions.",
+        "Okay, world.\nI'm walking.",
+    ],
     droveOff: [
         "Parked it. Stretching\nmy legs. 🚶‍♀️",
         "Bored of driving.\nLet's WALK a bit.",

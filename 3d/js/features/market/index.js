@@ -107,7 +107,7 @@ on("boot", () => {
         try { ctx.pins.add({ id: `${t}:market`, town: t, spot: "market", cat: "shops", icon: LIST.icon, name: "Glatt Mahal", sub: `the supermarket · ${TOWNS[t].street}` }); } catch (e) { /* (the map without it) */ }
     }
     // 📝 Ima's list: the Thursday-night shopping (once a day like every item; done when she pays at a till)
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, ima: LIST.ima, can: () => !shutFor() });
+    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, get ima() { return LIST.ima; }, can: () => !shutFor() });
 });
 
 ctx.market = {

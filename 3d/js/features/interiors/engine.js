@@ -35,6 +35,7 @@ import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
 import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
+import { evenLamps, lampCame } from "./roomkit.js";
 export { sliced };
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
@@ -177,7 +178,7 @@ let cur = null;           // the Room Lulu is in
 let prevStick2d = false;
 export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
-on("device", () => { if (cur) cur.hintShown = false; });       // (re-drawn for the new device by update() — or dropped on touch)
+on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
 on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
 
@@ -619,6 +620,7 @@ export class Room {
         else roll(() => def.build(this));
         yield "room";
         for (const fn of [frontWall, oneDraw, () => groundRoom(this, slow)]) { try { fn(this); } catch (e) { console.warn("[interiors] ground", def.id, e); } yield "floor"; }      // 🪑 what stands in it, darkens the floor (ground.js)
+        evenLamps(this);               // 💡 every room the same number of lamps → the same shaders (roomkit.js)
         if (slow) yield* askShaders(set);
         // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
         //  out with sharedLife: false)
@@ -799,7 +801,7 @@ export class Room {
         const q = save3d.settings.quality, pf = ctx.platform || {};
         const low = ctx.gfx ? ctx.gfx.tier === "low" : q === "low" || (q === "auto" && (pf.console || pf.tv));
         if (optional && low) return l;
-        this.set.add(l);
+        this.set.add(l); lampCame(this);
         this.lightsList.push(l);
         return l;
     }
@@ -1631,7 +1633,10 @@ export class Room {
         const shot = this.useFrame(snap ? 0 : dt);
         if (shot || this.data.sitting || (this.useShot && this.useShot.t > 0)) this.shotF = ctx.frames;
         const who = this.active && this.active.who && this.byId[this.active.who];
-        const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
+        // (a THING she's being walked past — a turnstile, a door — isn't looked at: the lens turned round to it, and once she was
+        //  through it stood in front of her face, "forward" on the stick leading back out)
+        const thing = !who && this.active && !this.auto && Math.abs(wrapAngle(Math.atan2(this.active.x - L.x, this.active.z - L.z) - yawOf(this.lulu.obj))) < 1.75 ? this.active : null;
+        const at = this.focusAt || (who ? who.p.obj.position : thing);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
         const nw = !at && !this.entry && this.near && this.near.who && this.byId[this.near.who];      // (🚪 not while she walks in through the door: ENTRY)

@@ -123,6 +123,23 @@ Read and left alone: jail + the prison (their ways out are the game), cards (Don
 Seen, not fixed: she walks through the people sitting on the red steps; the steps are dark at night (the real ones glow). Yankel's face is nearly black after dark.
 **A phone in my hand:** `scripts/looktest/finger.js` (`UP=1 CLOCK=21:30 PORT=7001 node …`, then POST a line of JS: `walk(x, z)`, `press(/re/)`, `btns()`, `shot("a")`): real touches on the real page, one page that stays open. Its first touch must land on the walking stick's ring.
 
+## Step 15: four evenings out, played to the end (session 6; a finger, upright + sideways)
+**The subway, street → Times Square-ish → home.** The hall at Avenue J said "TIMES SQ-ISH, last stop" and put her off at Broadway: every sign + ✋ names the NEXT stop, "then …" the rest. Tapping in swung the lens round to her face: **in any room, a ✋ on a THING kept
+the lens turning to it even when the scene walked her past it** (`interiors/engine.js › orbitCamera`, `thing`). The platform's roof was plain black from below (`platform.js › canopy`). At Broadway the market strip hid the direction signs. Upright, the first look at a place cut
+Lulu off (`arrivals › keepHer`).
+**The farm.** The handful (a coin, 22 s) and the brush were only timers: nothing in her hand → `farm/hold.js`: a paper cone she holds up, emptier as they eat; a brush; both gone when they're gone. Behind Yankel's stand the awning hid her (`bigThing`).
+**The theater.** The Phantom, watched + played in the lead to the bows: fork, tray and gown stuck out through the closing curtain (`stage.js › shut`); Bluma's face was black afterwards (`core/portrait.js`: a room with its lights down gets a lamp for the picture); the keyboard hint stayed for good when the
+player changed from keys to touch in the first 8 s (`engine.js › on("device")`).
+**The films.** The Hungry Games + Despicable Meir seen whole on a contact sheet (`CN_SHOTS=1 CN_SHEET=meir:4:999:7 SMOKE3D_ONLY=cinemalook`): Table Nineteen's card read backwards; else nothing.
+**A night abroad (Jerusalem, the King Dovid).** No front doors (buried in the stone); she came out INSIDE the wall; three clocks without faces, a fourth over the keys, an empty frame over the bed. **The hotel's hour was Israel's real hour, the street's the game's**: night at the desk, noon on the step → one hour
+(`stays.js › ilHour`; Shabbos + checkout stay on the real calendar). "Sleep till morning" left it night → `ctx.atmos.sleepTill(h)` moves her OWN sky on (also at the TKA); online the sky is everybody's, so only her room keeps its morning. "I'll leave it here. Nobody'll notice" with no car on the continent → her own lines (`FOOT_INTRO_LINES.noCar`).
+Tests: `subwayfinger`, `farmhold`, `ilhotelnight` (red before the fix for the way out).
+
+**NOT played:** dinner in a restaurant abroad (only the hotel's breakfast), the flight there and home again (step 13 did home, sideways), Tel Aviv's hotel and the hostels by finger (the same code: `ilhotel`), the Coney line's terminal, a caught fare, the hens' eggs, her own part in a FILM, hold'em. Nothing on a real phone.
+Seen, not fixed: the King Dovid throws no light on its steps at night (`town/spill.js` could); the ✋ at Avenue J's doors competes with "Kick the bumper" of a car parked there; "Side job · here!" stays on the HUD while she rides to Manhattan; ROLL / JUMP show on the stairs down to the train and do nothing;
+her skirt goes through a seated rider's knees; the Times Square red steps are still dark at night.
+**Tool:** `finger.js` has `put(x, z, h)`; its first touch only wakes the controls. A `put` during a place's first look (5 s) is undone.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
@@ -145,7 +162,7 @@ somebody who's out changes over when nobody can see it (`avenue.js › unseen`).
 - `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
 
 ## Hand-over (2026-12-23): a fresh session goes on from here
-**State:** steps 1–14 done; go on with step 14's "NOT played yet". (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
+**State:** steps 1–15 done; go on with step 15's "NOT played" + "Seen, not fixed". (Before: step 14's "NOT played yet".) (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**

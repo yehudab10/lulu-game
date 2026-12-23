@@ -1377,7 +1377,7 @@ ctx.town = {
             const w = ctx.world, towns = id === "both" ? INTERCHANGE.towns : [TOWNS[id || "lakewood"]];
             // (the nearest spot to `ahead` where the attached towns fit — either way — so a test isn't sent kilometres on)
             // (clear of the route's own exits too: two interchanges' signs → ramps can't overlap)
-            const gap = SPAN.b - SPAN.a + 100, free = a => exitClear(a, towns) && !X.exits.some(e => Math.abs(e.s - a) < gap);
+            const gap = SPAN.b - SPAN.a + 100, free = a => exitClear(a, towns) && !X.exits.some(e => Math.abs(e.s - a) < gap) && !(ctx.landmarks && ctx.landmarks.busy(a - 300, a + 520));      // (…and of the river, the tunnel, the viaduct: her ramp ended in Cholent Creek)
             let s0 = null;
             for (let k = 0; k < 120; k++) {
                 const a = ctx.car.s + ahead + k * 25, b = ctx.car.s + ahead - k * 25;

@@ -2,6 +2,7 @@
 // and a sign; the station, the tracks, Midwood and the trains are the living town, drawn first from the same spot (window.js, the whole
 // picture). The train that comes in is the train: it stops, its doors open, she gets on — ride.js takes it from there.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, pick } from "../../core/ctx.js";
 import { defineInterior } from "../interiors/engine.js";
 import { SHARED } from "../together/rooms.js";
@@ -27,7 +28,8 @@ function build(rt) {
     M(X1 - X0, (X0 + X1) / 2, "#A7A39A"); M(0.38, X0 + 0.22, "#F2C230", 0.012);
     const q = d.bench = { x: 3.75, z: 5.2 }; B.box(0.5, 0.07, 2.0, "#8D6E63", q.x, 0.46, q.z); B.box(0.07, 0.46, 2.0, "#7A5C50", q.x + 0.26, 0.76, q.z); for (const s of [-0.8, 0.8]) B.box(0.44, 0.44, 0.07, "#37474F", q.x, 0.22, q.z + s);
     B.bake();
-for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]) B.sign([v.stop, "→ " + v.sign], 2.75, 2.42, z, 1.7, 0.5, { bg: "#111111", fg: "#FFFFFF", font: 72, sizes: [1, 0.66], ry, emissive: 0.75 });
+    d.roof = canopy(rt);
+    for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]) B.sign([v.stop, "→ " + v.sign], 2.75, 2.42, z, 1.7, 0.5, { bg: "#111111", fg: "#FFFFFF", font: 72, sizes: [1, 0.66], ry, emissive: 0.75 });
     rt.cols.push({ id: "head", x0: 2.6, x1: X1, z0: -2.1, z1: 2.1, on: true }, { id: "bench", x0: q.x - 0.28, x1: X1, z0: q.z - 1.05, z1: q.z + 1.05, on: true });
     for (const z of [-15, -9, -3, 3, 9, 15]) rt.cols.push({ id: "post", x0: 2.95, x1: 3.15, z0: z - 0.1, z1: z + 0.1, on: true });
     // the open doors of her train: the light inside, two leaves aside
@@ -51,6 +53,19 @@ for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]
     rt.askLeave = async () => { d.leave = true; v.leave = v.down; rt.leave(); };
     d.win.tick(0); light(rt);
 }
+/** The canopy from below: boards, beams, the lamps. The town's own roof has no light on its underside at all: from the platform a third
+ *  of the picture was plain black. Same place, same size (assets_midwood.py › build_station), a finger lower. */
+function canopy(rt) {
+    const gs = [], put = (w, h, l, x, y, z, c) => { const g = new THREE.BoxGeometry(w, h, l), n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.translate(x, y, z); gs.push(g); };
+    for (let i = 0; i < 9; i++) put(0.4, 0.04, 46, 0.76 + i * 0.42, 2.74, 0, i % 2 ? "#D5D3C4" : "#E2E0D2");
+    put(3.8, 0.02, 46, 2.45, 2.77, 0, "#8F9184");                                                   // (the gaps between them)
+    for (let z = -21; z < 22; z += 6) put(3.7, 0.14, 0.12, 2.45, 2.67, z, "#3F6B55");
+    for (const x of [0.62, 3.05]) put(0.12, 0.16, 46, x, 2.68, 0, "#355C49");
+    const roof = new THREE.Mesh(rt.own(mergeGeometries(gs, false)), rt.own(new THREE.MeshBasicMaterial({ vertexColors: true }))); gs.forEach(g => g.dispose()); gs.length = 0;
+    for (const z of [-20, -12, -4, 4, 12, 20]) put(0.4, 0.07, 1.2, 1.85, 2.66, z, "#FFF6DC");
+    const lamps = new THREE.Mesh(rt.own(mergeGeometries(gs, false)), rt.own(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))); gs.forEach(g => g.dispose());
+    rt.add(roof); rt.add(lamps); return roof;
+}
 /** What shows through an open door: the lit car (drawn: the seats, a pole, the far window). */
 export function doorway() {
     const c = document.createElement("canvas"); c.width = 128; c.height = 200; const g = c.getContext("2d");
@@ -61,7 +76,8 @@ export function doorway() {
 function board(rt) { const d = rt.data, v = d.v; if (d.leave) return; d.leave = true; v.leave = v.on; rt.leave(); }
 /** She stands in the street's own light. */
 export function light(rt) { const L = ctx.lights, s = rt.set; s.hemi.color.copy(L.hemi.color); s.hemi.groundColor.copy(L.hemi.groundColor); s.hemi.intensity = L.hemi.intensity + 0.25; s.sun.color.copy(L.sun.color); s.sun.intensity = L.sun.intensity * 0.55; s.sun.position.set(-6, 16, 5);
-    s.fill.color.set("#FFE2B0"); s.fill.intensity = 1.5 * ((ctx.atmos && ctx.atmos.night) || 0); }        // (the platform's lamps, once it's dark)
+    const n = (ctx.atmos && ctx.atmos.night) || 0; s.fill.color.set("#FFE2B0"); s.fill.intensity = 1.5 * n;
+    if (rt.data.roof) rt.data.roof.material.color.setRGB(0.5 - 0.06 * n, 0.5 - 0.12 * n, 0.5 - 0.22 * n); }        // (the platform's lamps, once it's dark)
 
 function tick(rt, dt) {
     const d = rt.data, v = d.v; if (!v || !d.win) return;

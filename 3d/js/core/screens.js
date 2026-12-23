@@ -253,7 +253,7 @@ registerState("title", {
         ctx.car.showDriver(true);
         ctx.car.obj.visible = true;
         ctx.G.boosting = ctx.car.boosting = false;
-        if (input.padConnected && input.device === "keyboard") input.device = "gamepad";
+        if (input.padConnected && (input.device === "keyboard" || input.guessed)) input.device = "gamepad";
         showTitle();
         emit("title", {});
     },

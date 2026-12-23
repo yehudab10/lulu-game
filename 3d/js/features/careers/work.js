@@ -58,7 +58,7 @@ export function html() {
             .concat(id === "bt" && SWITCH.bcba && !s.roles.bcba && (s.school.enrolled.abaMs || s.school.certs.abaMs) ? [`<i class="lp-chip">📋 fieldwork ${Math.min(12, (s.n && s.n.btSessions) | 0)}/12</i>`] : [])
             .concat(st ? [`<i class="lp-chip">⚠️ ${st}/3</i>`] : []).concat(sus ? [`<i class="lp-chip">⏸️ ${sus} d</i>`] : []).join("");
         h += `<button class="btn lp-row lp-career" data-role="${id}" aria-label="${esc(rankName(id, rec))}, ${esc(r.name)}"><span class="lp-av" style="--c:${r.color}">${r.icon}</span>
-            <span class="lp-tx"><b>${esc(rankName(id, rec))} · ${esc(r.name)}</b><span class="lp-chips">${chips}</span></span><span class="lp-meta lp-go lp-goic" title="More">›</span></button>`;
+            <span class="lp-tx"><b>${esc(rankName(id, rec))}${rankName(id, rec) === r.name ? "" : ` · ${esc(r.name)}`}</b><span class="lp-chips">${chips}</span></span><span class="lp-meta lp-go lp-goic" title="More">›</span></button>`;
     }
     return h + schoolHtml();
 }

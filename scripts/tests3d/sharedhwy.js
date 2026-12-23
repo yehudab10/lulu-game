@@ -437,12 +437,13 @@ async function body(t, pages) {
   console.log(`   PERF shared highway: online ${a1.cars} cars / ${a1.calls} calls · offline ${a2.cars} cars / ${a2.calls} calls`);
   t.check("the shared traffic is no busier than a solo run's (≤ 16 cars in range)", a1.cars <= 16, JSON.stringify({ online: a1, offline: a2 }));
   // ── SHARED EVERYTHING D: a public room built from the world clock — the same people at the same spots for both ──
+  const WHO = `(() => { const r = window.__interiors && __interiors.room; return r && r.people ? r.people.map(q => q.id) : null; })()`;      // (red twice on 2026-12-23 with the first four the same: who else was there?)
   const ROOMQ = `(() => { const r = window.__interiors && __interiors.room; return r && r.people && r.people.length ? r.people.map(q => { const o = q.obj || (q.p && q.p.obj); return o ? [Math.round(o.position.x * 10), Math.round(o.position.z * 10)] : null; }) : null; })()`;
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = false; })), true)`);
   await A.until(`ctx.mp.worldSky.on()`, "A back online", 60000);
   await g(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`); await B.game(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`);
   const inA = await A.until(`!!${ROOMQ}`, "A: in the bar", 40000), inB = await B.until(`!!${ROOMQ}`, "B: in the bar", 40000);
   const pA = inA && await A.L(ROOMQ), pB = inB && await B.L(ROOMQ);
-  t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ a: pA && pA.slice(0, 4), b: pB && pB.slice(0, 4) }));
+  t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ who: await A.L(WHO), a: pA, whoB: await B.L(WHO), b: pB }));
   for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the bar", 30000); }
 }

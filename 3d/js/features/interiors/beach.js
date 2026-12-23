@@ -5,6 +5,7 @@
 // waves — and the CABANA: rest & heal (💰40 → full hearts for the next drive).
 // Lines from src/08e-foot-police-beach.js.
 import * as THREE from "three";
+import { dissolve } from "../../core/transition.js";
 import { ctx } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
@@ -207,6 +208,13 @@ export default defineInterior({
         const sun = rt.person("sunbather", "npcWoman", { x: sb.x, z: sb.z, ry: 0 }, { colors: { Top: "#FF7043", Bottom: "#FF7043", Hair: "#FFD54F" }, faceLulu: false, collide: false });
         sun.p.obj.rotation.set(-Math.PI / 2, sb.ry, 0, "YXZ");
         sun.p.obj.position.set(sb.x, 0.16, sb.z + 0.8);
+        // (…under a blanket from the waist down: the lounger's lens, and everybody who walks up the beach, comes from the side of her feet)
+        const cv = document.createElement("canvas"); cv.width = 8; cv.height = 64; const cx = cv.getContext("2d");
+        for (let k = 0; k < 8; k++) { cx.fillStyle = k % 2 ? "#FFF8E1" : "#00897B"; cx.fillRect(0, k * 8, 8, 8); }
+        const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
+        const cloth = [[0, -0.6], [0.24, -0.59], [0.36, -0.52], [0.4, -0.34], [0.36, -0.05], [0.29, 0.3], [0.27, 0.42], [0.22, 0.45], [0, 0.45]].map(([r, y]) => new THREE.Vector2(r, y));
+        const rug = new THREE.Mesh(rt.own(new THREE.LatheGeometry(cloth, 20)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })));
+        rug.name = "SunBlanket"; rug.scale.set(1.04, 1, 0.82); rug.position.set(0, 0.5, 0.02); rug.receiveShadow = true; sun.p.obj.add(rug);
         const hs = rt.spot("heshy");
         const heshy = rt.person("heshy", "heshyPerson", "heshy", { name: "Heshy", collide: false, faceLulu: false });
         heshy.p.obj.position.y = -0.95;
@@ -362,6 +370,7 @@ function flap(g, ph, amp) {
     if (wr) wr.rotation.y = Math.sin(ph) * amp;
 }
 
+const LIE = { y: 0.55, z: 0.62, tilt: 0.36 };      // (her feet end, over the lounger's; her back along its raised end)
 async function restHeal(rt) {
     const G = ctx.G;
     if (G.hearts >= G.maxHearts) {
@@ -374,21 +383,25 @@ async function restHeal(rt) {
         return;
     }
     if (!rt.pay(HEAL_FEE)) return;
-    // a lie-down in the sun on the lounger
-    const lo = rt.spot("lounge");
-    const L = rt.lulu.obj;
+    // a lie-down in the sun ON the lounger: the room's own step put her feet back on the sand and the lounger pushed her out beside it, under its
+    // curtain on an upright phone. Seen from beside her head, inside the curtains, never from her feet.
+    const lo = rt.spot("lounge"), L = rt.lulu.obj, back = L.position.clone(), ry = L.rotation.y, cam = rt.set.camera, fov = cam.fov;
     rt.lock = true;
-    const back = L.position.clone();
-    L.position.set(lo.x, 0.55, lo.z);
-    L.rotation.set(-Math.PI / 2 + 0.55, lo.ry, 0, "YXZ");
-    rt.focusAt = L.position.clone();
+    dissolve(() => {
+        rt.updateLulu = function (dt) { L.position.set(lo.x, LIE.y, lo.z + LIE.z); L.rotation.set(-Math.PI / 2 + LIE.tilt, 0, 0, "YXZ"); this.vel.set(0, 0, 0); this.lulu.update(dt, {}); };
+        rt.clearFades();
+        rt.camFn = () => { const up = cam.aspect < 1, f = up ? 74 : 50; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } cam.position.set(lo.x + 1.0, 1.95, lo.z - 0.2); cam.lookAt(lo.x - 0.1, up ? 0.45 : 0.5, lo.z - (up ? 0.66 : 0.35)); cam.updateMatrixWorld(); return true; };
+        rt.updateLulu(0); rt.updateCamera(0, true);
+    }, { ms: 600 });
     heal(G.maxHearts - G.hearts);
     H.toast("❤ rested — hearts refilled!", "pink");
     sfx.coin();
     rt.burst(new THREE.Vector3(lo.x, 1.2, lo.z), ["#FF80AB", "#FFFFFF", "#FF4081"], 16, 1.8, 0.06);
     await rt.say("Cabana", "Ahhh. Sun, sea, and full hearts. Drive safe now!", CABANA_S);
-    L.rotation.set(0, lo.ry + Math.PI, 0, "XYZ");
-    L.position.copy(back);
-    rt.focusAt = null;
+    if (rt.disposed) return;
+    dissolve(() => {
+        delete rt.updateLulu; rt.camFn = null; cam.fov = fov; cam.updateProjectionMatrix();
+        L.rotation.set(0, ry, 0, "XYZ"); L.position.copy(back); rt.updateCamera(0, true);
+    }, { ms: 600 });
     rt.lock = false;
 }

@@ -24,7 +24,7 @@ jobs:
     # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.56.1 can't
     # install Chromium on. Bump this together with the Playwright version.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45   # (11-14 normally; on 2026-12-23 the browser download alone took 11 and a green run was cut off)
     steps:
       - uses: actions/checkout@v4
 

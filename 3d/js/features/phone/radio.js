@@ -52,6 +52,7 @@ body.lp-incar #radioBtn { display: inline-flex; }
 #radioBtn .rb-nm { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 10px var(--font, sans-serif);
   color: #fff; background: rgba(20, 8, 26, .55); padding: 1px 6px; border-radius: 999px; pointer-events: none; }
 body.hud-clean #radioBtn .rb-nm { display: none; }
+@media (max-width: 480px) and (orientation: portrait) { #radioBtn .rb-nm { display: none; } }      /* (the goal line runs through it there; a tap says the station's name anyway) */
 `);
 // (tests: ctx.phone.radioNext)
 if (ctx.phone) ctx.phone.radioNext = next;

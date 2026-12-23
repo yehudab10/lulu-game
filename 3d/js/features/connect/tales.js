@@ -57,6 +57,15 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    // ── 🚪 at her own door (guests.js) ──
+    e("guestPlate", "guests:tale", x => x.id === "guestPlate", 1, "brought the neighbor's plate back", {
+        street: ["You gave Mrs. Fefferkorn her plate back? CLEAN? She held it up on the stoop. For everyone."], ima: ["Mrs. Fefferkorn called me about a plate. Eleven minutes. I raised you right. That's what she said. I wrote it down."],
+        food: ["You're the one who returns plates! I have four trays out in this neighborhood. FOUR. Could you talk to people?"] }, { marks: { kind: 1, trusted: 1 }, saw: ["rubin"] }),
+    e("guestNoPlate", "guests:tale", x => x.id === "guestNoPlate", 1, "kept the neighbor's plate", {
+        street: ["I'd invite you in for cake, but I hear plates go in and they don't come out."], food: ["For you, a paper plate. It's nothing personal. I heard about the blue flowers."], ima: ["What did you do with that woman's PLATE, Lulu? Her mother is ninety-one."] }, { marks: { crooked: 1 }, saw: ["rubin"] }),
+    e("guestCrayon", "guests:done", x => x.id === "fayge" && x.i === 0, 1, "let her niece draw on the wall", {
+        ima: ["Chani drew you on a WALL? When you were two you drew your father on the car. He drove it like that for a year."] }),
+
     e("favor", "connect:favor", x => x.st === "over", 1, "{n}", {}, { v: x => ({ n: x.did }), marks: { kind: 1 }, saw: ["rubin"] }),
 
     // ── 🎡 Coney Island ──

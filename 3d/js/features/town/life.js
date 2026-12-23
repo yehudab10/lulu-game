@@ -580,7 +580,7 @@ function ranStop(stop) {
     emit("stat", { id: "townStopSigns", n: 1 });
     if (LIFE.stopsRun === 1 || Math.random() < 0.3) luluSay("stopSign");
     gossip("stopSign");
-    if (patrolSees()) petty("RUNNING A STOP SIGN", "🚨 YOU RAN THE STOP — AND THE PATROL SAW!");
+    if (patrolSees() && !(ctx.firstDrive && ctx.firstDrive())) petty("RUNNING A STOP SIGN", "🚨 YOU RAN THE STOP — AND THE PATROL SAW!");
 }
 
 // ── one-way streets: the wrong way (delivery bikes do it; when SHE does it, the block notices) ──

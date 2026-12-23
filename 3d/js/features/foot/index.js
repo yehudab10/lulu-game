@@ -314,6 +314,8 @@ function start(reason = "carWreck", opts = {}) {
 const CHOSE_FOOT = ["parked", "copWalk", "droveOff", "jailbreak", "discharged", "home", "knockout"];
 function introPool(reason, opts) {
     if (reason === "home") return [""];
+    // (no car at all — she wakes up abroad, walks out of a station: "I'll leave it here. Nobody'll notice" in the middle of Jerusalem)
+    if (reason === "droveOff" && opts.noCar) return L.FOOT_INTRO_LINES.noCar;
     if (reason === "knockout") return L.FOOT_INTRO_LINES.knockout;
     if (reason === "parked") return opts.crash ? L.FOOT_INTRO_LINES.parkingCrash : L.FOOT_INTRO_LINES.droveOff;
     if (reason === "copWalk") return L.FOOT_INTRO_LINES.copWalk;
@@ -2133,6 +2135,19 @@ function quietSpot() {
 }
 /** Places that frame their own shot (see footCamera › FRAMES). */
 const FRAMES = [];
+/** Any door of the game: its room is fetched while she walks up to it (twice a second, from 24 m), so the street melts into it instead of going
+ *  black. Seventeen doors had nobody asking (all of Gelt Street's, the theater's, The Dent, the Potato Cellar). A spot says which room it opens by its
+ *  walkIn, or, with no walking straight in, by `room: id`. */
+function warmAhead() {
+    if (!F.pos || F.phase !== "walk" || F.t < 2 || ctx.frames % 30) return;      // (not while the start's camera is still gliding in)
+    for (const sp of spotList) {
+        let id = sp.room || null;
+        try { const w = id ? null : sp.walkIn; if (w) id = typeof w.id === "function" ? w.id() : w.id; } catch (e) { continue; }
+        const reg = id && ctx.interiors && ctx.interiors[id]; if (!reg || !reg.warm) continue;
+        let at = null; try { at = sp.pos ? sp.pos() : sp; } catch (e) { continue; }
+        if (at && Math.hypot(at.x - F.pos.x, at.z - F.pos.z) < 24) reg.warm();
+    }
+}
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
     if (F.hush) return quietSpot();        // (ci/kotel: only a quiet place's OWN spots — `quiet: true` — come through)
@@ -2281,17 +2296,20 @@ on("foot:dodge", () => coachDid("dodge"));
 on("moves:move", ({ id }) => { if (id === "roll" || id === "slide" || id === "vault") coachDid("roll"); });
 
 function interact(P, dt = 1 / 60) {
+    warmAhead();
     walkIn(dt);
     if (!F || F.handoff || ctx.state !== "footRun") return;     // (she just walked in)
-    const pr = interactables();
+    const reach = interactables();
+    // (her very first start: how to walk comes first — "GO INSIDE" in the biggest button said the opposite of Ima. Pressed, it does what it always did)
+    const hush = !P.interact && !!ctx.firstStart && ctx.firstStart("still"), pr = hush ? null : reach;
     F.prompt = pr;
     F.nearT = (F.nearT || 0) - 1;
     if (F.nearT <= 0) { F.nearT = 8; F.near = (S.coach.perch || 0) < 3 ? nearLow() : ""; }
     // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
-    const ahead = pr ? null : doorAhead();
+    const ahead = pr || hush ? null : doorAhead();
     F.coachBtn = null;
-    const coach = pr || ahead ? "" : coachHint();
+    const coach = pr || ahead || hush ? "" : coachHint();
     if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
     else if (F.coached) { F.coached = false; coachOff("tap"); }
     H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `${glyph("interact")} ${ahead.label}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
@@ -3033,7 +3051,7 @@ ctx.foot = {
         get F() { return F; }, swapLulu: () => F && swapLulu(),
         spawnParked: o => F && spawnParked(o), spawnPed: o => F && spawnPed(o), spawnAnimal: o => F && spawnAnimal(o),
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
-        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
+        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), spots: () => spotList, nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
         /** Would the walking camera's lens at (x, z) be inside something solid (a town block front, the family house)? — tests. */
         camSolid: (x, z) => clipCam.solidAt(x, z),
