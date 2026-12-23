@@ -96,7 +96,7 @@ async function dares(k) {
   await warn(Hp, "HONKING AT A SHUL"); await warn(A, "HONKING AT A SHUL");
   const fourth = await Hp.until(`${PZ}.debug.S.dare >= 4`, "host: the 4th DOUBLE DARE", 30000), fourthG = await A.until(`${PZ}.debug.S.dare >= 4`, "guest: the 4th DOUBLE DARE", 30000); await all(p => p.frames(20));
   t.check(`…past 3 a real day the pot shrinks a little (the 4th: 20 of the usual 25 — never nothing; +${(await coins(Hp)) - h0})`, fourth && (await coins(Hp)) - h0 === 20);
-  t.check(`…and her friend is paid the same thinner share (+${(await coins(A)) - g0})`, fourthG && (await coins(A)) - g0 === 12);
+  t.check(`…and her friend is paid the same thinner share (+${(await coins(A)) - g0})`, fourthG && (await coins(A)) - g0 === 20);
   // the same thing twice in a row is ONE dare (the warning, then the chase for it): nothing more
   await calm(); await all(p => p.frames(10));
   h0 = await coins(Hp); const n0 = await g(`${PZ}.debug.S.dare`);

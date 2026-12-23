@@ -67,7 +67,7 @@ charge on file once a job, sent every federal charge to the camp whatever the ve
 | her pen of hens, a day (4 minutes) | 16 | 56 |
 | tipping the paper, for the half hour (landing a) | 70 | 477 |
 | a neighbor's favor (~2 min) | 15 | 31 |
-| the stage: open mic / the radiator / the lead, a go | 12 / 12 / 31 | 18 / 17 / 31 |
+| the stage: open mic / the radiator / the lead, a go | 12 / 12 / 31 | 17 / 17 / 31 |
 | the Dent's popcorn shift · Uncle Refael's car · a JFK taxi run | 18 · 20 · 40 | 27 · 32 · 60 |
 | the lost tour in Jerusalem · a dare with a friend | 42 · 15 | 75 · 25 |
 | City Hall's paving story (once a town) | 6–10 a step, 15 a day | 45–60 a step, 120 a day |
