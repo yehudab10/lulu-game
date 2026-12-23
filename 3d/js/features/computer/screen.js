@@ -33,7 +33,7 @@ export function open(arg = null, onClose = null) {
     D().sit({ body: win, on: () => CS.open && !!win(), both: () => { const e = win(); return !!e && (e.clientWidth >= BOX.wide || (e.clientWidth >= BOX.both && e.clientWidth > e.clientHeight)); }, restage });
     draw(false); ui("open");
     // (turned from upright to sideways: the page is laid out again, keeping what she typed)
-    CS.w = win().clientWidth; if (typeof ResizeObserver !== "undefined") { CS.ro = new ResizeObserver(() => { const e = win(); if (!CS.open || !e || Math.abs(e.clientWidth - CS.w) < 40) return; CS.w = e.clientWidth; const f = document.activeElement; if (f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && e.contains(f)) f.blur(); draw(true); }); CS.ro.observe(win()); }
+    CS.w = win().clientWidth; if (typeof ResizeObserver !== "undefined") { CS.ro = new ResizeObserver(() => { const e = win(); if (!CS.open || !e || Math.abs(e.clientWidth - CS.w) < 40) return; CS.w = e.clientWidth; const was = typed(e); draw(true); for (const [k, v] of was) { const x = e.querySelector(k); if (x) x.value = v; } }); CS.ro.observe(win()); }
     CS.openMs = performance.now() - t0; emit("computer:open", {}); return true;
 }
 /** how: "close" (she gets up) | "pause" (Start: the pause menu) */
@@ -45,6 +45,8 @@ export function close(how = "close") {
     const f = CS.onClose; CS.onClose = null; if (f) try { f(how); } catch (e) { console.error("[computer] close", e); }
     emit("computer:close", { how }); return true;
 }
+/** What stands in every text box of the page (a half-typed word survives the phone being turned round). */
+const typed = e => [...e.querySelectorAll("textarea[id], input[id], input[data-k]")].filter(x => !x.closest(".lc-view")).map(x => [x.id ? "#" + x.id : `input[data-k="${x.dataset.k}"]`, x.value]);
 /** What she is typing goes into the app before the page goes away (the text boxes write on "change"). */
 function flush() { const f = document.activeElement, e = win(); if (f && e && e.contains(f) && f.blur) f.blur(); }
 export function back() { if (!CS.open) return; flush(); let done = false; try { done = D().back(api) === true; } catch (e) { console.error("[computer] back", e); } if (!done) close(); }

@@ -14,11 +14,12 @@ export const BOX = { wide: 700, both: 600, short: 560, tall: 760 };
 
 /** WHERE COMPUTERS STAND. room: the interior's id · kind: "laptop" | "desk" (a computer for everybody) · x, z, ry: the middle of its table, and which way
  *  somebody sitting at it looks (0 = toward −z, the back wall; spot(rt): worked out from the room) · set: "own" = the room already has the table and the chair (at: the computer, seat, col: the chair's
- *  collider) · pin: its place on her Map (fn: worked out) · near: how the phone's row says it · il: in Israel · when(rt): not in every such room */
+ *  collider) · way: she walks round
+ *  the furniture by these · pin: its place on her Map (fn: worked out) · near: how the phone's row says it · il: in Israel · when(rt): not in every such room */
 export const PLACES = [
     { id: "home", room: "luluHome", kind: "laptop", set: "own", at: [6.55, 0.762, -2.45], seat: [6.7, -1.92, Math.PI], col: "deskChair", stand: [6.1, -1.75], pin: "home:ima", near: "on the desk in your room", label: "Sit down at your laptop" },
     { id: "mine", spot: rt => ({ x: rt.data.V.bx - 1.2, z: 2.5, ry: Math.PI }), room: "realestateHouse", kind: "laptop", pin: "mine:", near: "in your own place", label: "Sit down at your laptop" },
-    { id: "green", x: -2.15, z: 4.3, ry: Math.PI, room: "appsGreenhouse", kind: "desk", pin: "hw:campus", near: "in the greenhouse at Kumquat Park", label: "Sit down at the classroom's computer" },
+    { id: "green", way: [[-2.4, 0.7]], x: -2.15, z: 4.3, ry: Math.PI, room: "appsGreenhouse", kind: "desk", pin: "hw:campus", near: "in the greenhouse at Kumquat Park", label: "Sit down at the classroom's computer" },
     { id: "hall", x: 5.2, z: 2.5, ry: Math.PI, room: "cityhall", kind: "desk", pin: ["midwood:cityhall", "lakewood:cityhall"], near: "at City Hall", label: "Sit down at the public computer", sign: ["PUBLIC COMPUTER", "30 MINUTES. MR. PLOTKIN, THIS MEANS YOU."] },
     { id: "kollege", x: -0.15, z: -5.65, ry: 0, room: "kollege", kind: "desk", pin: "midwood:college", near: "at the Kollege", label: "Sit down at the computer" },
     { id: "tka", x: 9, z: 9.65, ry: Math.PI, room: "hotelLobby", kind: "desk", pin: "jfk:hotel", near: "at the TKA Hotel by JFK", label: "Sit down at the guests' computer" },
@@ -29,5 +30,5 @@ export const PLACES = [
 export const L = {
     /** The phone's one row. */
     row: "Make and change apps", at: near => `At a computer now. The nearest is ${near}.`, home: "At a computer now. Yours is on the desk in your room.", lesson: near => `Your lesson waits at a computer: ${near}.`,
-    here: "It's right here. Sit down at it.", map: "It's on your Map.", nomap: near => `The nearest is ${near}.`,
+    here: "It's right here. Sit down at it.", door: "You're right outside. Go in.", map: "It's on your Map.", nomap: near => `The nearest is ${near}.`,
 };

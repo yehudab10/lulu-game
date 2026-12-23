@@ -38,7 +38,7 @@ body.dev-touch .lc-b { min-height: 40px; }
 /* the strip under the screen */
 .lc-deck { flex: none; display: flex; align-items: center; gap: 10px; height: 26px; margin: 0 -8px; padding: 0 20px; border-radius: 4px 4px 18px 18px; background: linear-gradient(180deg, ${BRAND.dark}, ${BRAND.body} 30%, ${BRAND.dark}); color: rgba(255, 255, 255, .8); font-size: 12px; font-weight: 700; letter-spacing: .08em; box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
 .lc-deck > span { flex: 1; text-align: center; } .lc-deck .lc-b { display: none; }
-.lc-toast { position: absolute; left: 50%; top: 54px; transform: translate(-50%, -8px); max-width: 86%; padding: 8px 18px; border-radius: 999px; background: rgba(26, 16, 32, .93); color: #fff; font-weight: 700; font-size: 14.5px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 5; }
+.lc-toast { position: absolute; left: 50%; top: 4px; transform: translate(-50%, -8px); max-width: 86%; padding: 8px 18px; border-radius: 999px; background: rgba(26, 16, 32, .93); color: #fff; font-weight: 700; font-size: 14.5px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 5; }
 .lc-toast.on { opacity: 1; transform: translate(-50%, 0); }
 /* the lid has just opened: the top spins once, then it's gone (it never waits for anything) */
 .lc-spin { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; background: #2F3670; pointer-events: none; animation: lcGone .75s ease forwards; font-weight: 800; letter-spacing: .1em; }
@@ -51,7 +51,7 @@ body.dev-touch .lc-b { min-height: 40px; }
 @media (max-aspect-ratio: 1/1) {
   body .card.lcomp { height: 100%; } .lc-lid { padding: 6px 6px 4px; border-radius: 20px 20px 4px 4px; } .lc-scr { border-radius: 15px 15px 8px 8px; }
   .lc-bar { height: 38px; } .lc-bar .lc-b { display: none; } .lc-body { padding: 12px 12px 14px; }
-  .lc-deck { height: 54px; margin: 0; padding: 0 10px; } .lc-deck .lc-b { display: inline-flex; min-height: 44px; min-width: 92px; font-size: 15px; background: rgba(255, 255, 255, .2); }
+  .lc-deck { height: 54px; margin: 0; padding: 0 10px; } body .lc-deck .lc-b { display: inline-flex; min-height: 44px; min-width: 92px; font-size: 15px; background: rgba(255, 255, 255, .2); }
   .lc-gos { grid-template-columns: 1fr 1fr; gap: 10px; } .lphone .btn.lc-go { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 124px; padding: 12px; }
   .lc-go > span:not(.pa-tile) { width: 100%; } .pa-grid.lc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -63,5 +63,5 @@ body.dev-touch .lc-b { min-height: 40px; }
   .pa.lc-home { gap: 9px; }
 }
 body.tv .card.lcomp { width: min(1720px, 100%); height: min(960px, 92vh); } body.tv .lc-bar { height: 60px; font-size: 20px; } body.tv .lc-bar > b { font-size: 24px; } body.tv .lc-bar .lc-time { font-size: 20px; } body.tv .lc-b { font-size: 19px; min-height: 46px; } body.tv .lc-b .glyph { height: 26px; min-width: 26px; font-size: 14px; }
-body.tv .lc-go b { font-size: 24px; } body.tv .lc-go small { font-size: 18px; } body.tv .lphone .btn.lc-go { min-height: 112px; } body.tv .lc-body > .pa:not(.lc-make):not(.lc-home) { max-width: 960px; } body.tv .pa.lc-home { max-width: 1500px; } body.tv .lc-home .pa-app small { font-size: 18px; } body.tv .lc-toast { font-size: 20px; top: 74px; } body.tv .pa-grid.lc-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+body.tv .lc-go b { font-size: 24px; } body.tv .lc-go small { font-size: 18px; } body.tv .lphone .btn.lc-go { min-height: 112px; } body.tv .lc-body > .pa:not(.lc-make):not(.lc-home) { max-width: 960px; } body.tv .pa.lc-home { max-width: 1500px; } body.tv .lc-home .pa-app small { font-size: 18px; } body.tv .lc-toast { font-size: 20px; top: 8px; } body.tv .pa-grid.lc-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 `);

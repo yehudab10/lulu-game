@@ -59,12 +59,20 @@ function sat(C) {
     rt.timers.push({ once: true, t: 0.5, gate: false, fn: go });
 }
 function dark(C) { C.arg = null; C.light(false); if (C.lid) tween(C.lid, { "rotation.x": C.shut }, { dur: 0.35, ease: "inOut", key: "lid" }); }
-function up(C, how) { if (C.rt.disposed) return; dark(C); if (C.u && C.rt.data.sitting === C.u) standUp(C.rt); }
+function up(C, how) { if (C.rt.disposed) return; dark(C); if (C.u && C.rt.data.sitting === C.u) { standUp(C.rt, { stay: true }); const o = C.rt.lulu.obj; o.position.x = C.u.x; o.position.z = C.u.z; o.rotation.y = Math.atan2(C.seat.x - C.u.x, C.seat.z - C.u.z); } }          // (beside the chair at once: the screen was in front of it)
 
 /** Open the computer of the room she is in, on something. From anywhere else: false (the phone's row shows the way). */
 function open(arg = null) {
     if (!live()) return false; if (CS.open) return false; const C = here(); if (!C || !canOpen() || C.rt.leaving) return false;
-    C.arg = arg; if (C.u) { if (C.rt.data.sitting !== C.u) ctx.usables.use(C.rt, C.u); else sat(C); } else sat(C); return true;
+    if (!C.u || C.rt.data.sitting === C.u) { C.arg = arg; sat(C); return true; }
+    walk(C).then(ok => { if (ok) { C.arg = arg; ctx.usables.use(C.rt, C.u); } }); return true;
+}
+/** She walks over to it first when she stands somewhere else in the room (P.way: round the furniture). → is she there, and free? */
+async function walk(C) {
+    const rt = C.rt, o = rt.lulu.obj.position, far = (x, z) => Math.hypot(o.x - x, o.z - z), ok = () => !rt.disposed && !rt.leaving && !ctx.dialogOpen && !CS.open && !rt.data.sitting;
+    if (rt.auto || C.walking) return false; C.walking = true;
+    try { if (far(C.u.x, C.u.z) > 1.4) for (const [x, z] of (C.P.way || []).concat([[C.u.x, C.u.z]])) { if (far(x, z) > 0.4) await rt.walkTo(x, z, 2.5); if (!ok()) return false; } } finally { C.walking = false; }
+    return ok();
 }
 on("interior:enter", () => { const rt = current(); if (rt && live()) try { place(rt); } catch (e) { console.error("[computer] place", e); } });
 // (whatever takes her out of the room takes the screen with it: a deportation, a skip, the title)
@@ -76,7 +84,7 @@ ctx.computer = {
     /** The phone's one row: making is at a computer now, and where the nearest is. o: { lesson: she is in the middle of one } */
     row: (o = {}) => `<button class="btn lp-row pa-row" data-wide="1" data-way="1" id="pcWay"><span class="pa-tile" style="--c:${colourOf("#6C7BD9")}">${TOP}</span><span class="lp-tx"><b>${L.row}</b><small>${esc(here() ? L.here : words(o))}</small></span></button>`,
     /** She touched it: the nearest goes on her Map. → what to tell her */
-    go() { if (here()) return L.here; const n = nearest(); return n.pin && ctx.pins && ctx.pins.ping && ctx.pins.ping(n.pin, { from: ID }) ? L.map : L.nomap(n.near); },
+    go() { if (here()) return L.here; const n = nearest(); if (n.pin && ctx.pins && ctx.pins.arrivedAt && ctx.pins.arrivedAt(n.pin)) return L.door; return n.pin && ctx.pins && ctx.pins.ping && ctx.pins.ping(n.pin, { from: ID }) ? L.map : L.nomap(n.near); },
     debug: { CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 // the lessons follow (appschool/data.js › PLACE)
