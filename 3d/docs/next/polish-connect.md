@@ -72,8 +72,38 @@ one bakery at 5 and 1 · "once a run" (nobody knows what a run is) · the Map's 
 following her down the avenue. That is six, not ten: the owner's "worst ten" is still open.
 **Looked wrong, isn't:** no dinner at seven, because `decor/hours.js` is off in a `?test` page (add `&househours=1`); same for anything a feature switches off in tests.
 
+## PART 5 (2026-12-23): the favors to their end, an evening, the first minute
+**🚨 LIVE BUG FOUND + FIXED, NOT LANDED (74a89c77, one commit on main 164f6f8b):** driving PAST Manhattan's tunnel mouths on the highway (5,030 m up, ~10,900 m
+down) put her on Manhattan's river: `manhattan/swap.js` asked how far along the road she was, not whether she was in the tube. So Midwood to JFK, the new
+places, Lakewood. The rescue refused as well ("too far") and ❚❚ › I'm stuck did nothing. Test `drivepast`: red on clean main (f2a51933), green with the fix.
+**The fourteen favors, played by stick from asked to thanked.** What stood in the way:
+- `eggs` (a new player's likely first) could not be done: the only eggs were her own hens', a chick for 40 coins + three real days. Now three lie in the coop's
+  nest boxes while he waits (`farm/live.js › pickErrand`); his, not hers to sell.
+- `planes`, `door`: "one small fine" up to 60; the smallest there is costs 90. `sign` (and Dr. Gross in landlady): nothing at the hospital asked the waiver; the ER's bill does now.
+- `sister`: half the cars on the Q are empty (149 of 300); while she's asked there is somebody. `dovid`: 4 visits in 10; while asked, he's there.
+- `door` counted only on the first visit ever. `lunch` thanked her for a bowl when she had bought a juice. `carton`: any goods counted, now halva.
+- Nothing told her it had counted: she says so ("I have to tell the pizza man"). Once in the town, the Map leads to the thing itself (`near`), at JFK to the hotel's door + the plane.
+- Coney: both pins stood short of their ✋, Frieda shut before nine without a word. The platform: a train every 134 s and no idea when; Lulu reads the sign.
+- The edge arrow was an equal-sided triangle: the same picture every third of a turn, so "behind you" read "ahead". It's a dart.
+- Somebody who speaks behind the lens (Sheldon): the lens comes round to them (`connect/index.js › glance`).
+**The evening** (640 coins, 18:36 on; upright by thumb, highway by pad). Fixed: GO INSIDE on the very first screen did nothing when pressed (a door a few steps
+ahead is named, not in reach: now the press walks her there, every door in the game) · Ima: "Home for dinner!" to somebody getting up from dinner · Dina at the table and on the porch ·
+"No car? No problem." beside her car · "Go out the front door" asked "Heading out?" · a shift's pay cut off its toast · "125 🪙 175" · black portraits after dark, Dina's without a
+face · "THE GROSSES" (KNOCK AT…) · "Lake photo 73 mi back" on the boardwalk · "Next stop: the ocean" on the way home from it.
+**The first minute:** Ima's first words lost their turn to a passer-by's "The Q! It stops!", and her list was cut off by her own nudge. Heard now, in order (0.9 s, 5.4 s), nobody
+else speaks for 16 s, and Dina has one line before the first drive.
+**How far each was played:** `carton` = asked + thanked only; flying the halva home was not. Three rooms' thanks were checked by data, not in the picture (hospital, Dent: my walker came late).
+The trip through Manhattan's tunnel itself and Lakewood by night: not played. The first TEN minutes: only the first one.
+
 ## HAND-OVER (for the next session)
-**Left from part 4, best first**
+**Left from part 5, best first**
+0. LAND: the hotfix 74a89c77 first, then the branch (close set: see the end of this file's PART 5 tests line). `land.sh` is refused in this session.
+1. The first ten minutes after the first: the first job, the first drive out of town, the first crash, what the phone says.
+2. The evening from Lakewood on: a shop there, the coach or the road back, bed at one. `carton` with a real flight.
+3. Tools: `zz_repl.js` + a stick walker (A* on `ctx.unstuck.normal`), a thumb over CDP, a highway driver. Not in the repo; the recipe: a test file that takes code over HTTP, the
+   page's `__pad.axes` written every step, `REPL_HOUR` shifting `Date` before boot.
+
+**Left from part 4 (1 = mostly done above)**
 1. The rest of the evening, by real walking and driving: the highway, Lakewood, a side job from start to end, the coach, the phone's Messages, night and bed. Four more flaws at least.
 2. The new favors played to their end in the game (their data and rules are tested; only the eggs one is played by a test). First `door` and `lab`: the longest ways.
 3. Labels in CAPS on the street ("THE IMPOUND LOT", "THE MAILBOX") still name the thing.
