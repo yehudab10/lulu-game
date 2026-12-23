@@ -220,7 +220,7 @@ export async function evade(rt, how, i = 0) {
     if (how === "hop") {
         const x = G.turn[G.hop], z0 = LZback() + 0.8, z1 = LZback() - 1.0; d.walking = true; await rt.walkTo(x, z0, 1); d.walking = false;
         const c = d.arms[G.hop].col; c.on = false; noise(0.08, 0.12, 500);
-        await rt.runMode({ t: 0, update(r, dt) { this.t += dt; const u = Math.min(1, this.t / 0.75), e = u * u * (3 - 2 * u); o.position.z = z0 + (z1 - z0) * e; o.position.y = Math.sin(Math.PI * u) * 1.02; o.rotation.y = Math.PI; o.rotation.x = Math.sin(Math.PI * u) * 0.35; look(r); return u >= 1; }, stop() { o.position.y = 0; o.rotation.x = 0; } });
+        await rt.runMode({ t: 0, orbit: true, update(r, dt) { this.t += dt; const u = Math.min(1, this.t / 0.75), e = u * u * (3 - 2 * u); o.position.z = z0 + (z1 - z0) * e; o.position.y = Math.sin(Math.PI * u) * 1.02; o.rotation.y = Math.PI; o.rotation.x = Math.sin(Math.PI * u) * 0.35; look(r); return u >= 1; }, stop() { o.position.y = 0; o.rotation.x = 0; } });
         c.on = true; noise(0.06, 0.14, 240);
     } else if (how === "squeeze") { const a = d.arms[i]; a.col.on = false; a.to = a.a + (Math.PI * 2) / 3; await through(rt, a.x); a.col.on = true; }
     else { d.gateCol.on = false; d.hold = 2.5; await through(rt, G.gate); d.gateCol.on = true; }
@@ -248,7 +248,7 @@ async function caught(rt) {
     tone(1500, 0.18, "square", 0.05); tone(1500, 0.3, "square", 0.05, 0, 0.24);
     if (c.kind === "plain") rt.bubble(T.plain, L, 2.6);
     // (he comes over: a few steps, never a hand on her)
-    await rt.runMode({ t: 0, update(r, dt) { this.t += dt; const o = q.p.obj, dx = L.position.x - o.position.x, dz = L.position.z - o.position.z, m = Math.hypot(dx, dz); if (m > 1.35) { const k = Math.min(m - 1.3, 3.1 * dt) / m; o.position.x += dx * k; o.position.z += dz * k; o.position.y = 0; q.p.face(L.position.x, L.position.z, dt, 9); q.post = (p, t2) => p.update(t2, { walk: 3 }); } else q.post = null; const y = Math.atan2(o.position.x - L.position.x, o.position.z - L.position.z); L.rotation.y += wrap(y - L.rotation.y) * Math.min(1, dt * 6); return m <= 1.4 || this.t > 3; }, stop() { q.post = null; } });
+    await rt.runMode({ t: 0, orbit: true, update(r, dt) { this.t += dt; const o = q.p.obj, dx = L.position.x - o.position.x, dz = L.position.z - o.position.z, m = Math.hypot(dx, dz); if (m > 1.35) { const k = Math.min(m - 1.3, 3.1 * dt) / m; o.position.x += dx * k; o.position.z += dz * k; o.position.y = 0; q.p.face(L.position.x, L.position.z, dt, 9); q.post = (p, t2) => p.update(t2, { walk: 3 }); } else q.post = null; const y = Math.atan2(o.position.x - L.position.x, o.position.z - L.position.z); L.rotation.y += wrap(y - L.rotation.y) * Math.min(1, dt * 6); return m <= 1.4 || this.t > 3; }, stop() { q.post = null; } });
     if (rt.disposed) return;
     const opts = T.copOpts.map(s => s.replace("{n}", F.ticket)); if (coins() < F.ticket) opts[0] = null;
     const ids = [0, 1, 2, 3].filter(k => opts[k]); const i = ids[await rt.choose(OFFICER.name, T.cop, ids.map(k => opts[k]), who)];

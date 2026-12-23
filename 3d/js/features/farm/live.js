@@ -543,7 +543,7 @@ export function tick(dt, nearSpot) {
     }
     if (L.brushT > 0) L.brushT -= dt;
     { const f = footF(), out = Math.abs(me.x) > 62 || me.z < -48 || me.z > 39; if (out && L.brushT > 0) L.brushT = 0;       // (the brush stays at the farm)
-      hold(dt, foot && f && f.lulu && !out && ctx.state === "footRun" ? (L.brushT > 0 ? "brush" : L.feedT > 0 ? "feed" : null) : null, f && f.lulu, L.feedT / ZOO.feedSecs, !L.busy && f && f.phase === "walk"); }
+      hold(dt, foot && f && f.lulu && !out && ctx.state === "footRun" ? (L.brushT > 0 ? "brush" : L.feedT > 0 ? "feed" : S.basket > 0 && L.onGrounds && !L.busy ? "eggs" : null) : null, f && f.lulu, L.feedT / ZOO.feedSecs, !L.busy && f && f.phase === "walk"); }
     // on the grounds: her pen goes out to the players near her, once
     const inside = Math.abs(me.x) < 60 && me.z > -46 && me.z < 37;
     if (inside && !L.onGrounds) { askRelay(); L.penDue = true; if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }

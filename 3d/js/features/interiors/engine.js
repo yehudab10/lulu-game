@@ -1306,8 +1306,9 @@ export class Room {
         p.z = clamp(p.z, B.z0, B.z1);
     }
 
-    /** The free on-foot camera in this room right now (not a mini-game, not a fixed-camera room)? */
-    orbitOn() { return !(this.def.cam && this.def.cam.fixed) && !this.mode && !!(ctx.cam && ctx.cam.orbit && ctx.cam.free); }
+    /** The free on-foot camera in this room right now (not a mini-game, not a fixed-camera room)? A mode that says `orbit: true` keeps it
+     *  (a hop over a turnstile: the lens left for the room's old fixed place, above the ceiling, and the picture was blank for a second). */
+    orbitOn() { return !(this.def.cam && this.def.cam.fixed) && (!this.mode || !!this.mode.orbit) && !!(ctx.cam && ctx.cam.orbit && ctx.cam.free); }
     /** How far the camera may sit from `tgt` along (dx, dy, dz): inside the room's box + under its ceiling. */
     camClip(tgt, dx, dy, dz, D) {
         const B = this.bounds, C = this.def.cam || {}, w = C.wall != null ? C.wall : ORBIT.wall;
@@ -1652,7 +1653,7 @@ export class Room {
         if (!auto && !shot && !at2 && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
         else if (this.wallE) this.wallE.on = false;
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
-        const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
+        const ceilY = (this.mode && this.mode.orbit ? 0 : this.lulu.obj.position.y) + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
         // (upright, the orbit stands 1.3× farther back; in a room that made her a sixth of the picture — a little less: ci/camfix)
         if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot && !at2) dist *= ROOMY.port;      // (not at someone: the over-the-shoulder framing keeps its own)
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: (this.def.fov || ORBIT.fov) + (ROOMY.on ? this.widen || 0 : 0), auto,
