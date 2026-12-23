@@ -31,16 +31,17 @@ function farIndex(p, least = 0.020) {
 /** Collects placed pieces → one geometry; each piece can be shown near, far or not at all (its slice of the index). */
 export class Pile {
     constructor() { this.items = []; this.n = 0; this.i = 0; }
-    /** far: "thin" = the same corners, fewer triangles · a piece = its own far model · null = always whole. at: { x, z, d } where + how near it's whole. */
-    add(piece, matrix, { tints = null, room = null, cell = null, far = null, d = 30 } = {}) {
-        const it = { piece, m: matrix.clone(), tints, room, cell, at: this.n, x: matrix.elements[12], z: matrix.elements[14], d, state: 1, far: null, farAt: 0 }; this.items.push(it); this.n += piece.n; let most = piece.I.length;
+    /** see: 128 = thins out right at the lens (a kerb car, a mailbox), 255 = and between the lens and her (a lamp post): what core/seethrough.js does for the town's own.
+     *  far: "thin" = the same corners, fewer triangles · a piece = its own far model · null = always whole. at: { x, z, d } where + how near it's whole. */
+    add(piece, matrix, { tints = null, room = null, cell = null, far = null, d = 30, see = 0 } = {}) {
+        const it = { piece, m: matrix.clone(), tints, room, cell, at: this.n, x: matrix.elements[12], z: matrix.elements[14], d, state: 1, far: null, farAt: 0, see }; this.items.push(it); this.n += piece.n; let most = piece.I.length;
         if (far === "thin") it.far = farIndex(piece); else if (far) { it.farPiece = far; it.farAt = this.n; it.far = far.I; this.n += far.n; most = Math.max(most, far.I.length); } this.i += most; return it;
     }
     write(it, p, at) {
         const { P, N, T, C, K } = this.arr, { m, tints, room, cell } = it; place(p, m, P, N, at); const tint = SLOTS.map(s => (s && tints && tints[s] ? _c.set(tints[s]).getHex(THREE.SRGBColorSpace) : -1));
         for (let i = 0; i < p.n; i++) {
             const o = at + i, k = p.K[i * 4], s = p.K[i * 4 + 1], t = tint[s] >= 0 ? tint[s] : -1; let u = p.T[i * 2], v = p.T[i * 2 + 1];
-            for (let q = 0; q < 4; q++) { C[o * 4 + q] = p.C[i * 4 + q]; K[o * 4 + q] = p.K[i * 4 + q]; } if (k === 6) K[o * 4 + 3] = Math.min(255, Math.max(0, (p.P[i * 3 + 1] - 2.6) * 110));
+            for (let q = 0; q < 4; q++) { C[o * 4 + q] = p.C[i * 4 + q]; K[o * 4 + q] = p.K[i * 4 + q]; } if (k !== 6) K[o * 4 + 3] = it.see; else K[o * 4 + 3] = Math.min(255, Math.max(0, (p.P[i * 3 + 1] - 2.6) * 110));
             if (t >= 0) { C[o * 4] = t >> 16; C[o * 4 + 1] = (t >> 8) & 255; C[o * 4 + 2] = t & 255; } if (k === 2 && room) { C[o * 4] = room[0] * 16; C[o * 4 + 1] = room[1] * 16; } if (k === 5 && cell) { u = cell.u + u * cell.w; v = cell.v + v * cell.h; } T[o * 2] = u; T[o * 2 + 1] = v;
         }
     }
@@ -105,9 +106,9 @@ export function* buildSteps(T, plan, kit, { small = false } = {}) {
     const I = new THREE.Matrix4(); for (const n of ["road", "walkW", "walkE"]) S.add(K(n), I); for (let i = 0; i < 7; i++) { S.add(K("kerb"), at(-70.9 + i * 10.04, 239.30, 0).clone().scale(new THREE.Vector3(1.004, 1, 1))); N.add(K("kerb"), at(-0.6 - i * 10.04, 250.70, Math.PI).clone().scale(new THREE.Vector3(1.004, 1, 1))); }
     // (the slivers between the buildings: pavement + a brick infill, never a strip of lawn)
     for (const south of [true, false]) { const e = fronts.filter(F => F.south === south).map(F => [F.f.x - 5.1, F.f.x + 5.1]); if (south && plan.pizza) e.push([plan.pizza.x - 6.1, plan.pizza.x + 6.1]); e.sort((a, b) => a[0] - b[0]); for (let i = 1; i < e.length; i++) { const a = e[i - 1][1], w = e[i][0] - a; if (w > 0.02 && w < 1.5) (south ? S : N).add(K("gap"), at(south ? a : a + w, south ? BLOCK.south : BLOCK.north, south ? 0 : Math.PI).clone().scale(new THREE.Vector3(w, 1, 1))); } }
-    for (const l of plan.lamps) (l.z < BLOCK.z ? S : N).add(K("lamp"), at(l.x, l.z, l.rot)); yield;
-    for (const c of plan.cars) { const pc = c.pc, it = S.add(K("car_" + pc.shape), at(pc.x, pc.z, pc.rot), { tints: { Paint: pc.paint }, far: K("car_" + pc.shape + "_far"), d: 20 }); out.cars.push({ pc, it, pile: S, key: "" }); } yield;
-    for (const [n, x, z, rot, r] of PROPS) { const pile = /^tree/.test(n) ? L : z < BLOCK.z ? S : N; pile.add(K(n), at(x, z, rot), /^tree/.test(n) ? { far: K("tree_far"), d: 32, tints: null } : { far: "thin", d: 26 }); out.shade.push([x, z, r]); } yield;
+    for (const l of plan.lamps) (l.z < BLOCK.z ? S : N).add(K("lamp"), at(l.x, l.z, l.rot), { see: 255 }); yield;
+    for (const c of plan.cars) { const pc = c.pc, it = S.add(K("car_" + pc.shape), at(pc.x, pc.z, pc.rot), { tints: { Paint: pc.paint }, far: K("car_" + pc.shape + "_far"), d: 20, see: 128 }); out.cars.push({ pc, it, pile: S, key: "" }); } yield;
+    for (const [n, x, z, rot, r] of PROPS) { const pile = /^tree/.test(n) ? L : z < BLOCK.z ? S : N; pile.add(K(n), at(x, z, rot), /^tree/.test(n) ? { far: K("tree_far"), d: 32, tints: null } : { far: "thin", d: 26, see: 128 }); out.shade.push([x, z, r]); } yield;
     for (const pile of [S, N, L]) { yield* pile.build(); out.piles.push(pile); }
     // the shadow the rows throw: plain boxes (the buildings, the awnings, the cornices, the cars, the trees)
     const boxes = [], B = (w, h, d, x, y, z, m) => { const b = new THREE.BoxGeometry(w, h, d); b.translate(x, y, z); b.applyMatrix4(m); boxes.push(b); };

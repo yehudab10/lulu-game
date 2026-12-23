@@ -2,7 +2,7 @@
 // planks + one of rails, the two trains two more; where a train is comes from the clock (track.js), so it's the same on
 // every screen and a friend can sit down next to her. She walks up, talks to Izzy, sits, the bar comes down.
 import * as THREE from "three";
-import { ctx, pick } from "../../core/ctx.js";
+import { ctx, pick, emit } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import { input, rumble } from "../../input.js";
 import { spawnPerson } from "../../core/people.js";
@@ -290,7 +290,7 @@ function step(R, dt, P, me, F) {
         if (P.back && !riding && _t.in > RIDE.bars && !R.out) { finish(R, me, F); return false; }          // (till the bar comes down she can still get up)
         if (_t.in <= RIDE.bars && K.HER.at === "boarding") K.busy("coaster");
         if (riding) R.out = true;
-        if ((R.out && !riding) || Math.abs(_t.trip - R.trip) > 3) { R.phase = "off"; finish(R, me, F); return false; }
+        if ((R.out && !riding) || Math.abs(_t.trip - R.trip) > 3) { R.phase = "off"; finish(R, me, F); emit("coneypark:ride", { id: "krechtzer" }); return false; }
         const s = sAt(_t.t); R.s = s; seatWorld(s, R.seat, _sp, _sq);
         // she steps across and down into her seat, then she and the train are one
         const k = K.ease(R.t / 0.9);

@@ -57,7 +57,9 @@ vec3 abRoom(vec2 uvm, vec3 V, vec3 N, float room, float goods, out float inside)
     inside = 1.0; return c;
 }`)
             .replace("#include <map_fragment>", `
-${leaf ? `{ vec3 ax = abHer - cameraPosition; float L = length(ax); ax /= max(L, 0.01); vec3 d = vAw - cameraPosition; float t = clamp(dot(d, ax), 0.0, L); float o = length(d - ax * t); float k = min(smoothstep(0.7, 1.9, o), smoothstep(1.6, 3.4, length(d))); if (k < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; }` : ""}
+${leaf ? `{ vec3 ax = abHer - cameraPosition; float L = length(ax); ax /= max(L, 0.01); vec3 d = vAw - cameraPosition; float t = clamp(dot(d, ax), 0.0, L); float o = length(d - ax * t); float k = min(smoothstep(0.7, 1.9, o), smoothstep(1.6, 3.4, length(d))); if (k < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; }` : `if (vAk.w > 100.0 && abs(vAk.x - 6.0) > 0.5) {          /* (right at the lens, or a post between the lens and her: core/seethrough.js) */
+    vec3 d = vAw - cameraPosition; float k = smoothstep(1.3, 2.6, length(d)); if (vAk.w > 200.0) { vec3 ax = abHer - cameraPosition; float L = length(ax); ax /= max(L, 0.01); float t = dot(d, ax); if (t > 0.0 && t < L - 0.35) k = min(k, smoothstep(0.6, 1.15, length(d - ax * t))); }
+    if (k < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; }`}
 float abK = floor(vAk.x + 0.5); abGlow = vec3(0.0);
 vec3 abV = normalize(vAw - cameraPosition), abN = normalize(vAn); float abF = 0.05 + 0.55 * pow(1.0 - clamp(-dot(abV, abN), 0.0, 1.0), 3.0);
 vec4 abT = abK == 5.0 ? texture2D(abSigns, vMapUv) : (abK == 2.0 || abK == 4.0) ? vec4(1.0) : texture2D(map, vMapUv);
@@ -83,6 +85,6 @@ if (abK != 2.0) abGlow += diffuseColor.rgb * vec3(0.30, 0.26, 0.24) * (0.75 - 0.
 abGlow += diffuseColor.rgb * vec3(1.0, 0.70, 0.40) * (vAk.z / 255.0) * abNight * 1.5 + (abK == 5.0 ? abT.rgb * abNight * 0.42 : vec3(0.0));`)
             .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += abGlow;");
     };
-    m.customProgramCacheKey = () => leaf ? "artblock3leaf" : "artblock3";
+    m.customProgramCacheKey = () => leaf ? "artblock4leaf" : "artblock4";
     return m;
 }

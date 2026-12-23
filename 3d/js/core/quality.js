@@ -37,6 +37,7 @@ export const gfx = {
     reason: "",
     demoted: null,          // AUTO stepped down from this tier this session
     capped30: false,
+    still: 0,               // until when (performance.now) a feature is timing frames and needs the same pixels (features/artblock/device.js: seconds)
     bloom: false,           // HIGH's bloom is running (core/post.js; needs half-float render targets)
     info() { return { setting: this.setting, tier: this.tier, pixelRatio: +this.pixelRatio.toFixed(2), prCap: this.prCap, gpu: this.gpu, reason: this.reason, bloom: !!this.bloom, demoted: this.demoted, capped30: this.capped30, fps: +A.fps.toFixed(1) }; },
 };
@@ -97,7 +98,7 @@ const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9,
  * Returns "res" when the pixel ratio changed, "tier" when AUTO stepped down a tier, else null.
  */
 export function adaptFrame(intervalMs, workMs) {
-    if (gfx.setting !== "auto" || HOLD) return null;
+    if (gfx.setting !== "auto" || HOLD || gfx.still > performance.now()) return null;
     // the title is a still picture: shown at the full pixel ratio (ci/icons, 2026-12-05) — AUTO doesn't trade its
     // sharpness for frames there, and back from a run it climbs straight to the cap; play picks up from there as usual
     if (ctx.state === "title") {

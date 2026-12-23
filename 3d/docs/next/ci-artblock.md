@@ -33,11 +33,42 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 ---
 
-# HAND-OVER (2026-12-22): built, landed, OFF. It waits for the owner
+# ROLLING OUT (2026-12-23, `ci/newlook`)
+**The owner's word.** On the pictures, 2026-12-22: "Seems like a good improvement! Go ahead". Asked which Lulu and whether to roll it out to all players, 2026-12-23: "I can't check the fps rn- I guess do what u think is best." (read in his own message, in the coordinator's session). Decided by the coordinator: roll out step by step; nobody has timed it on a phone, so the phone does.
+
+| step | state |
+|---|---|
+| 1. each device times itself | landed `e983194a`, OFF |
+| 2. street things solid | landed `d0363e7c` |
+| 3. the block live on MEDIUM + HIGH (LOW keeps today's) | landing |
+| 4. the new people in the towns | |
+| 5. the new Lulu (when she can wear everything) | |
+
+**Step 1, decided:** the numbers and why are at the top of `check.js`. Not a GPU timer (iPhones have none) and no hidden extra renders (a missed frame each): her own frames, as she plays. A device that never gets the same view on both within three rounds keeps NEW, and looks again next time. It has only been tested with made-up frame times + a made-up clock in the real page; no real phone has run it yet.
+
+
+**Step 3, the numbers** (2026-12-23, after `ci/smooth`'s packed sheets + one-draw street props; noon, 844 × 390, software drawing; draws + triangles = the median difference of the pairs):
+| level | camera | draws NEW − TODAY | triangles | time, median of the pair ratios |
+|---|---|---|---|---|
+| MEDIUM | street (8 pairs) | 167 → 162 (one pair) | 229k → 206k (one pair) | × 0.87 (0.72–1.04) |
+| MEDIUM | wide (9 pairs, beside a second run) | − 2 | − 14k | × 0.92 (0.81–1.04) |
+| HIGH | wide (9 pairs, beside a second run) | − 3 | − 21k | × 0.86 (0.76–0.95) |
+| MEDIUM, nobody of the crowd out | street / across (1 pair) | 158 → 158 / 169 → 156 | 167k → 166k / 181k → 177k | 1 pair says nothing |
+
+**Memory is still NOT "no worse"** (`memory.js`, on the card, NEW − TODAY): LOW + 2.4 MB textures, + 3.9 vertices · MEDIUM + 8.4, + 4.9 · HIGH + 9.5, + 4.9. What pays for it: the town's own sheet, packed the day before on every chip that reads ASTC / BC7 (− 16 MB, for everybody, new look or not; this machine's chip doesn't, so the totals here show it unpacked). So a phone holds less than it did two days ago, but more than it would with today's street.
+**LOW keeps today's street**, for that reason: an old phone is where memory runs out. (Its empty street also had 18 % more triangles in `ci/artblock`'s table; not measured again.)
+
+**Decided in step 3:** no note on the title beyond one small what's-new · the look first shows once the block has been out of the picture, so somebody who stands still sees today's until she turns away · `?artblock=1` keeps the panel, for the owner · her friends may see the other look on their own phone: only drawing differs, nothing is sent (a trunk is solid only for whoever sees it).
+**Found on the way, fixed:** a dog's lead (and anything a walker carries) ran off to the far end of town: the hand was given in the block's own coordinates. A kid on a scooter walked on it. Passers-by and kerb cars right at the lens filled the screen (today's step aside). A policeman or a raccoon standing on the block would have become a plain man. The self-check only timed her in the car (on foot the game's state is `footRun`).
+**Pictures:** `3d/docs/qa/artblock-live.jpg` (somebody else's sign, Shabbos, Chanukah, snow, rain, Friday before candles). **Tests:** 30 files on this machine (`runlocal`), all green but `smoothleak` once: it swings by ± 50 shapes on main without any of this too, and runs on LOW, where the block isn't loaded; green when run again.
+
+---
+
+# HAND-OVER (2026-12-22, `ci/artblock`): built, landed, OFF. It waited for the owner
 **Waiting for two answers:** which Lulu (`3d/docs/qa/artblock-lulu.jpg`; today's is the default), and whether NEW runs as well as TODAY on his own phone (`lulu.boats/3d/?artblock=1`, the panel's fps). Nobody switches it on (`SWITCH.on`) without his word.
 **When he says yes:** the roll-out table below, step 1 first; colliders before steps 2–5; `features/town`'s own sheet packed (16 MB back for everybody) before step 2. Going live also means moving `3d/trial/artblock/` where the app's bundle takes it.
 **When he says no to something:** looks = `3d/blender/artblock/paint*.py`, `store.py`, `street.py`, `people.py`; colours + shop rooms = `data.js`; clouds, the line, Lulu = `clouds.js`, `crowd.js › WAITS`, `lulu.js`.
-**Building the files again:** `python3 3d/blender/assets_artblock.py --only people` (or `pics,atlas,kit,people,moves`; needs `pip install bpy`). A new entry in `people.py › PARTS` needs `people,moves` BOTH (the list of parts travels in `moves.bin`; forget it and the part never shows). `moves` needs the CC0 clips again: `CREDITS.md`, `ARTBLOCK_CLIPS`, `ARTBLOCK_SKEL`.
+**Building the files again:** a new garment: `--only bodies` (2026-12-23: no clips needed). Else `python3 3d/blender/assets_artblock.py --only people` (or `pics,atlas,kit,people,moves`; needs `pip install bpy`). A new entry in `people.py › PARTS` needs `people,moves` BOTH (the list of parts travels in `moves.bin`; forget it and the part never shows). `moves` needs the CC0 clips again: `CREDITS.md`, `ARTBLOCK_CLIPS`, `ARTBLOCK_SKEL`.
 **Looking + measuring** (`NODE_PATH=/opt/node-tools/node_modules`): `scripts/artblock/` `before.js` (fixed cameras), `line.js`, `lulu.js` (`ONLY=hers|new`), `stage.js` (moves), `speed.js`, `memory.js`, `leak.js`, `play.js`. One at a time for `speed.js`: anything else running spoils it.
 **Traps:** weights must sum to 255 · a feature's "talking" is lips only unless it is to HER · 26 bodies, 7 kept (`KEEP`) · a hook that throws in `crowd.js` takes Lulu and the clouds down with it · pictures with 16 extra walkers are a packed street, not a normal one.
 

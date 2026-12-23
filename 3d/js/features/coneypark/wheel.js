@@ -2,7 +2,7 @@
 // seconds and moves on for three, by the clock (so two friends who step in together sit across from each other on both
 // screens and talk). She stays on as long as she likes.
 import * as THREE from "three";
-import { ctx, pick } from "../../core/ctx.js";
+import { ctx, pick, emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
 import { spawnPerson } from "../../core/people.js";
 import { choose, say as dlgSay } from "../../core/dialog.js";
@@ -93,7 +93,7 @@ function step(R, dt, P, me, F) {
     if (R.t < 1.6 && !R.hur) { R.hur = true; K.hurry("wheel", still(now) - 1.8); }
     if (P.back && R.t > 1) { R.want = !R.want; K.say(me.obj, R.want ? "I'll get off at the bottom." : "One more look.", 2); }
     if (R.want && low(now) !== R.id >> 2) K.hurry("wheel", dt * 7);                       // (alone, Pessel brings it round; with others aboard it takes the time it takes)
-    if (R.want && low(now) === R.id >> 2 && still(now) > 0.4 && R.t > 3) { finish(R, me, F); return false; }
+    if (R.want && low(now) === R.id >> 2 && still(now) > 0.4 && R.t > 3) { finish(R, me, F); emit("coneypark:ride", { id: "wheel" }); return false; }
     if ((R.sayT -= dt) <= 0) { R.sayT = 22; const y = _p.y; if (y > 12) K.say(me.obj, pick(L.up), 3.2); else R.sayT = 4; }
     if (now % STEP < STAY !== R.st) { R.st = now % STEP < STAY; if (R.t > 1) K.tone(R.st ? 150 : 120, 0.35, "sine", 0.05, R.st ? 110 : 160); }
     K.how({ touch: "Drag to look · tap VIEW or GET DOWN", pad: "Right stick: look · {camera} view · {back} get down", keys: "Drag: look · C: view · Backspace: get down" });
