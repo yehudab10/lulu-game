@@ -261,16 +261,10 @@ function unseen(p, T) {
 export function wanted(p) {
     const N = now(), A = p.av;
     if (N.holy) return false;
-<<<<<<< HEAD
-    // (which way they go is settled while nobody can see them: also of somebody who is out, but not in this picture. A front claimed a moment after
-    //  the town was built left them on the old way here, on the new one on a friend's screen, until they went home)
-    if (A.ways && (!p.avOn || !p.vis)) { const w = A.ways.find(x => x.ds.every(openNow)); if (w) { A.trip = w.trip; A.ds = w.ds; } }
-=======
     // (which way they go is settled while nobody can see them)
     // (…also of somebody who's out already: a shop opened or shut since she set off. Two friends who came into town at different times
     //  kept her on two different ways for good: `townlaps`)
     if (A.ways) { const w = A.ways.find(x => x.ds.every(openNow)); if (w && w.trip !== A.trip && (!p.avOn || unseen(p, w.trip))) { A.trip = w.trip; A.ds = w.ds; } }
->>>>>>> origin/main
     if (A.at) { const L = N.day === 5 && A.fri ? A.fri : N.day === 6 ? [] : A.at; return L.some(([a, b]) => between(N.h, a, b)) && A.ds.every(openNow); }
     return A.keep < N.share && A.ds.every(openNow);
 }
