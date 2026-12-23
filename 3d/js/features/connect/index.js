@@ -91,6 +91,7 @@ export const C = {
     wearing: id => { try { const o = ctx.clothes && ctx.clothes.current(); return !!o && Object.values(o).includes(id); } catch (e) { return false; } },
     local: () => { try { return ctx.perks && ctx.perks.localTown ? ctx.perks.localTown() : ""; } catch (e) { return ""; } },
     get town() { return ctx.town && ctx.town.active ? ctx.town.id : ""; },
+    wanted: () => { try { return (ctx.law.warrants || []).length > 0; } catch (e) { return false; } },
     loss: () => (S.loss.d === dayKey() ? S.loss.n | 0 : 0),
     bet: () => { const f = save3d.f.casino; return (f && f.bet) | 0; },
     lanesBest: () => { try { return (ctx.lanes && ctx.lanes.best) | 0; } catch (e) { return 0; } },

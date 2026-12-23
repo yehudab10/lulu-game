@@ -13,6 +13,7 @@ import { BRAND, BOX, WALLS } from "./data.js";
 import { SV, R } from "./state.js";
 import { saveSoon } from "../../core/save.js";
 import * as UI from "../apps/ui.js";
+import { HOST } from "./programs.js";
 import "./style.js";
 
 export const CS = { open: false, arg: null, onClose: null, toastT: 0, w: 0, ro: null, openMs: 0 };
@@ -36,7 +37,7 @@ export function open(arg = null, onClose = null, m = null, bag = false) {
         `<div class="lc-spin">${TOP}<span>${BRAND.maker.toUpperCase()}</span></div></div></div><div class="lc-deck">${b("back", "‹ Back")}<span>${BRAND.maker.toUpperCase()}</span>${b("close", "Close")}</div>`, [], { onBack: back, onPause: () => close("pause"), onTab: tab, cls: "lcomp" + (m && m.big ? " big" + m.big : "") }); if (m) { card.style.setProperty("--lcb", m.color); card.style.setProperty("--lcd", m.dark); }
     card.addEventListener("click", CS.click = e => { const T = e.target.closest && e.target.closest("[data-lctab]"); if (T) { flush(); ui("pick"); return e.target.closest(".lc-x") ? D().closeTab(T.dataset.lctab) : D().toTab(T.dataset.lctab); }
         const x = e.target.closest && e.target.closest("[data-lc]"); if (!x) return; if (x.dataset.lc === "paint") { SV.wall = (SV.wall + 1) % R.walls(SV.own); saveSoon(); ui("tick"); paper(win()); api.toast(WALLS[SV.wall].name); return; } if (x.dataset.lc === "back") { ui("back"); back(); } else close(); });
-    D().sit({ body: win, on: () => CS.open && !!win(), both: () => { const e = win(); return !!e && (e.clientWidth >= BOX.wide || (e.clientWidth >= BOX.both && e.clientWidth > e.clientHeight)); }, restage, tabs: () => (m ? m.tabs : 1), had: () => SV.tabs, kept: ids => { SV.tabs = ids.slice(-4); saveSoon(); } });
+    D().sit({ progs: HOST, body: win, on: () => CS.open && !!win(), both: () => { const e = win(); return !!e && (e.clientWidth >= BOX.wide || (e.clientWidth >= BOX.both && e.clientWidth > e.clientHeight)); }, restage, tabs: () => (m ? m.tabs : 1), had: () => SV.tabs, kept: ids => { SV.tabs = ids.slice(-4); saveSoon(); } });
     draw(false); ui("open");
     // (turned from upright to sideways: the page is laid out again, keeping what she typed)
     CS.w = win().clientWidth; if (typeof ResizeObserver !== "undefined") { CS.ro = new ResizeObserver(() => { const e = win(); if (!CS.open || !e || Math.abs(e.clientWidth - CS.w) < 40) return; CS.w = e.clientWidth; const was = typed(e); draw(true); for (const [k, v] of was) { const x = e.querySelector(k); if (x) x.value = v; } }); CS.ro.observe(win()); }
@@ -44,7 +45,7 @@ export function open(arg = null, onClose = null, m = null, bag = false) {
 }
 /** how: "close" (she gets up) | "pause" (Start: the pause menu) */
 export function close(how = "close") {
-    if (!CS.open) return false; flush(); CS.open = false; if (CS.ro) { CS.ro.disconnect(); CS.ro = null; }
+    if (!CS.open) return false; flush(); CS.open = false; HOST.stop(); if (CS.ro) { CS.ro.disconnect(); CS.ro = null; }
     if (D()) D().up(); document.body.classList.remove("computer-open"); const card = H.screenCard(); if (card && CS.click) card.removeEventListener("click", CS.click);
     if (how === "gone") { CS.onClose = null; if (ctx.paused && card && card.classList.contains("lcomp")) resume(); emit("computer:close", { how }); return true; }          // (she was taken out of the room: nothing stays paused)
     ui("close"); if (how === "pause") showPauseMenu(); else resume();

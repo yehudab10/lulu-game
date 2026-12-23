@@ -122,7 +122,7 @@ function charges() {
     return { n: Math.max(n, lv), list: Array.isArray(list) ? list : [] };
 }
 export function wantedFee() { const c = charges(); return c.n > 0 ? 50 + c.n * 40 : 0; }
-function clearCharges() {
+export function clearCharges() {
     shared.update(s => { s.wanted = []; });
     if (ctx.law) {
         if (typeof ctx.law.clearWanted === "function") { try { ctx.law.clearWanted(); } catch (e) { console.error(e); } }

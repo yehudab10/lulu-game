@@ -13,12 +13,13 @@
 //  ctx.talk = { line(kind, o) → text | "" (another place may ask) · has(id, days) · been(place) · tell(id, v) · heard() · on · debug }
 //  Events: talk:tale {id} (it happened) · talk:said {id, kind, where} · talk:lead {id, kind, where}.
 // ─────────────────────────────────────────────────────────────────────────
-import { ctx, on, emit, css } from "../../core/ctx.js";
+import * as THREE from "three";
+import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
-import { HOOKS as CROWD } from "../homes/crowd.js";
+import { HOOKS as CROWD, C as STREET, crowdSay } from "../homes/crowd.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { TELL } from "../react/data.js";
 import { holyNow } from "../storefronts/hours.js";
@@ -39,10 +40,11 @@ export const TUNE = {
     roomGap: 75,           // s between two rooms' lines
     roomTale: 0.85, roomLead: 0.4,
     hiTale: 0.65, hiLead: 0.45, hiLeadNew: 0.9, hiNew: 4,      // 💬 SAY HI; her first few hellos nearly always lead somewhere
-    standGap: 150, standAgain: 6 * 3600000, hiStand: 0.5, roomStand: 0.35,      // s between two · ms before the same one · how often (standing.js)
+    standGap: 150, standAgain: 6 * 3600000, hiStand: 0.5, hiUrgent: 0.6, roomStand: 0.35,      // s between two · ms before the same one · how often (standing.js)
     leadGap: 100,          // s between two leads
     again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
     sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
+    call: { first: 75, gap: 110, leads: 5, near: 2.2, far: 12, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · from the car: how far, and only this slow, m/s)
     card: 2,               // "You heard about": at most this many on the Map
     tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
@@ -110,7 +112,7 @@ function tale(kind, o = {}) {
 function lead(kind, o = {}) {
     if (!o.force && ctx.time - K.leadAt < TUNE.leadGap) return "";
     const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
-    const p = pickLead({ kind, c: LC, tier: tierNow(), told: S.told, now: now(), again: TUNE.again, town, here: o.here || "" });
+    const p = pickLead({ kind, c: LC, tier: tierNow(), told: S.told, now: now(), again: TUNE.again, town, here: o.here || "", hour: (ctx.daytime && ctx.daytime.hourNow && ctx.daytime.hourNow()) ?? null });
     if (!p) return "";
     K.leadAt = ctx.time;
     const id = p.lead.id, pin = pinOf(p.lead, town), n = Object.keys(S.told).length;
@@ -119,10 +121,10 @@ function lead(kind, o = {}) {
     note("lead", { id, kind, text: p.text, where: o.where || "" }); emit("talk:lead", { id, kind, where: o.where || "" });
     return p.text + (put && n < 2 ? " I put it on your Map." : "");
 }
-/** Somebody who depends on her (a tenant, a customer, an employee…). → text | "" */
+/** Somebody who depends on her (a tenant, a customer, an employee…). → text | ""   o.urgent: only what's on everybody's mind (she's WANTED) */
 function stand(kind, o = {}) {
-    if (!o.force && ctx.time - K.standAt < TUNE.standGap) return "";
-    const p = pickStanding({ kind, c: LC, told: S.stand, now: now(), gap: o.force ? 0 : TUNE.standAgain });
+    if (!o.force && !o.urgent && ctx.time - K.standAt < TUNE.standGap) return "";
+    const p = pickStanding({ kind, urgent: !!o.urgent, c: LC, told: S.stand, now: now(), gap: o.force ? 0 : TUNE.standAgain });
     if (!p) return "";
     K.standAt = ctx.time; S.stand[p.id] = { at: now(), n: p.n + 1 }; saveSoon();
     note("stand", { id: p.id, kind, text: p.text, where: o.where || "" }); emit("talk:said", { id: "stand:" + p.id, kind, where: o.where || "" });
@@ -151,7 +153,7 @@ function favor(room, name, o = {}) {
 function sendOut() {
     const town = ctx.town && ctx.town.active ? ctx.town.id : "", h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 19;
     if (!live() || !town || C.stat("homeDinners") > TUNE.sendDinners || h > 21 || holyNow()) return "";
-    const L = LEADS.filter(l => SEND[l.id] && l.tier <= tierNow() && !S.sent.includes(l.id) && !l.done(LC) && (!l.when || l.when(LC)) && String(pinOf(l, town)).startsWith(town + ":") && ctx.pins && ctx.pins.get(pinOf(l, town)));
+    const L = LEADS.filter(l => SEND[l.id] && !(h != null && l.hours && (h < l.hours[0] || h >= l.hours[1] - 0.5)) && l.tier <= tierNow() && !S.sent.includes(l.id) && !l.done(LC) && (!l.when || l.when(LC)) && String(pinOf(l, town)).startsWith(town + ":") && ctx.pins && ctx.pins.get(pinOf(l, town)));
     const l = L[0];
     if (!l) return "";
     return { line: `You ate? Good. Now ${SEND[l.id]}!`, then() {
@@ -161,7 +163,9 @@ function sendOut() {
         note("lead", { id: l.id, kind: "ima", text: SEND[l.id], where: "dinner" }); emit("talk:lead", { id: l.id, kind: "ima", where: "dinner" });
     } };
 }
-on("boot", () => { if (ctx.houseHours) ctx.houseHours.words.push(sendOut); });
+/** …but not out bowling with her picture on the precinct's board, or the bank on the phone. */
+const worry = () => (live() && !holyNow() ? stand("ima", { where: "dinner", urgent: true }) : "");
+on("boot", () => { if (ctx.houseHours) ctx.houseHours.words.push(worry, sendOut); });
 const onMap = pin => { try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); return true; } } catch (e) { console.warn("[talk] pin", pin, e); } return false; };
 // (the moment itself, wherever it is; done before anybody asked = nobody asks)
 for (const f of FAVORS) on(f.on, e => {
@@ -216,7 +220,8 @@ on("boot", () => setTimeout(() => {
     CROWD.sayHi = (p, town) => {
         if (live() && p.look !== "kid" && (town === "midwood" || town === "lakewood")) {
             const first = S.hi < TUNE.hiNew;
-            let t = roll(TUNE.hiTale) ? tale("street", { where: "hi" }) : "";
+            let t = roll(TUNE.hiUrgent) ? stand("street", { where: "hi", urgent: true }) : "";
+            if (!t) t = roll(TUNE.hiTale) ? tale("street", { where: "hi" }) : "";
             if (!t && roll(TUNE.hiStand)) t = stand("street", { where: "hi" });
             if (!t && roll(first ? TUNE.hiLeadNew : TUNE.hiLead)) t = lead("street", { where: "hi", force: first });
             if (t) { S.hi++; saveSoon(); const d = secs(t); p.chatT = Math.max(p.chatT || 0, d); p.lookAtT = Math.max(p.lookAtT || 0, d); return t; }
@@ -225,6 +230,43 @@ on("boot", () => setTimeout(() => {
     };
 }, 60));
 
+// 1b · 📣 …and she needn't ask: a new player who says hi to nobody walked Midwood for seven minutes and nobody wanted her to go anywhere
+//      (polish-connect part 11). Somebody she can SEE stops, waves and calls it across the sidewalk; the place goes on her Map as ever.
+//      Only while she has nothing on: no light on the Map, no goal line, no chase; never on Shabbos, never a child. At night too: who starts to
+//      play at nine in the evening has a dark street for twelve minutes, and most places she's sent to never close (leads.js › hours: the others).
+const _v = new THREE.Vector3();
+/** Somebody in the picture who could call out to her now (or null). */
+function caller() {
+    const T = TUNE.call, car = ctx.state === "playing", f = car ? ctx.car && ctx.car.pos : ctx.foot && ctx.foot.pos;
+    if (!f || !ctx.camera) return null;
+    let best = null, bd = car ? T.car : T.far;
+    for (const p of STREET.peds) {
+        if (!p.out || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0) continue;
+        const d = Math.hypot(p.x - f.x, p.z - f.z);
+        if (d < T.near || d >= bd) continue;
+        _v.set(p.x, 1.6, p.z).project(ctx.camera);
+        if (_v.z < 1 && Math.abs(_v.x) < 0.8 && Math.abs(_v.y) < 0.85) { best = p; bd = d; }
+    }
+    return best;
+}
+function callOut() {
+    const T = TUNE.call, town = ctx.town && ctx.town.active ? ctx.town.id : "", F = ctx.foot;
+    // (on foot, or at the wheel when she's nearly standing: a stop sign, a queue)
+    const car = ctx.state === "playing" && ctx.car && Math.abs(ctx.car.speed) < T.slow, me = car ? ctx.car.pos : F && F.active && F.pos;
+    if (!live() || !(town === "midwood" || town === "lakewood") || !(car || ctx.state === "footRun") || !me || ctx.dialogOpen || ctx.paused) return "";
+    if (K.callAt0 == null) K.callAt0 = ctx.time;
+    if (Object.keys(S.told).length >= T.leads || holyNow() || ctx.time - Math.max(K.leadAt, K.callAt0) < (S.hi || Object.keys(S.told).length ? T.gap : T.first)) return "";
+    if ((ctx.pins && ctx.pins.target && ctx.pins.target()) || H.objectives().main.length || carried(S.favors).length) return "";
+    const p = caller(); if (!p) return "";
+    const t = lead("street", { where: "call", force: true }); if (!t) return "";
+    const say = "Lulu! " + t, d = secs(say) + 1;
+    p.chatT = Math.max(p.chatT || 0, d); p.lookAt = { x: me.x, z: me.z }; p.lookAtT = d; p.waveT = 1.8; p.waved = ctx.time;
+    crowdSay(p, say, d, "nice", true);
+    return say;
+}
+let callT = 0;
+hook("hud", dt => { if ((callT += dt) < 0.5) return; callT = 0; try { callOut(); } catch (e) { console.warn("[talk] call", e); } });
+
 // 2 · the person of the room she walks into: [who (first one found), kind, the room's place on the Map]
 export const VOICES = {
     shopsPizza: [["server"], "food", "pizza"], shopsBakery: [["server"], "food", "bakery"], campusCafe: [["shiri", "tova", "staff1"], "food"],
@@ -232,7 +274,7 @@ export const VOICES = {
     police: [["deskcop"], "law"], bank: [["teller"], "money", "bank"], wallstBroker: [["broker"], "money"], realty: [["realtor"], "money", "realty"],
     cityhall: [["secretary"], "hall", "cityhall"], dmv: [["clerk"], "hall"], courthouse: [["clerk"], "hall"],
     clothesShop: [["clerk"], "shop", "clothes"], lanes: [["sheldon"], "shop", "lanes"], arcade: [["bubbe", "dovid"], "shop", "arcade"], storefront: [["owner"], "shop"],
-    marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dent: [["zelig"], "shop", "dent"],
+    marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dreidelStore: [["getzel"], "shop"], dent: [["zelig"], "shop", "dent"],
     hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["recep"], "desk"],
     ruckusgym: [["pincus"], "street"], ilLobby: [["desk"], "travel"], semMain: [["menaheles"], "travel"], luluHome: [["ima"], "ima"],
 };
@@ -262,7 +304,7 @@ function speak(rt, V, t0, ima, force) {
     const room = rt.def.id, o = { room, here: V[2] ? `${ctx.town && ctx.town.active ? ctx.town.id : "midwood"}:${V[2]}` : "", where: room };
     const g = !back && carried(S.favors).find(({ f, did }) => !did && f.room === room && f.greet && K.greet !== f.id && (stageOf(f) || {}).back);      // (she walks in with it)
     if (g) K.greet = g.f.id;
-    const t = back || (g ? g.f.greet : "") || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
+    const t = back || (g ? g.f.greet : "") || stand(V[1], { where: room, urgent: true }) || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
     if (!t) return "";
     K.roomAt = ctx.time;
     try { rt.bubble(t, who.p.obj, secs(t), { hold: true }); } catch (x) { console.warn("[talk] bubble", x); }
@@ -320,6 +362,8 @@ MAP_EXTRAS.unshift({
 
 ctx.talk = {
     get on() { return live(); },
+    /** Her first few hellos ever: whoever she says hi to has somewhere to send her. */
+    get fresh() { return S.hi < TUNE.hiNew; },
     line, tell, heard,
     /** What she's doing for somebody → [{ f, did }] (favors.js). */
     carrying: () => (live() ? carried(S.favors) : []),
@@ -336,6 +380,6 @@ ctx.talk = {
     },
     /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
     waiting: kind => live() && !!tale(kind, { peek: true }),
-    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
+    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, callOut, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
         reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, favors: {}, sent: [], hi: 0, rich: 0 }); K.favorAt = K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };

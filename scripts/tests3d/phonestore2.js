@@ -143,7 +143,11 @@ module.exports = {
     const inside = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "phonestore"`, "inside Kumquat", 60000);
     const leave = async () => {
       await g(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`);
-      for (let i = 0; i < 20 && await st() !== "footRun"; i++) await t.tap(0);
+      // (✕ only for a line that waits, and "Leave" by its own words: blind presses at the door walked her back in, or answered "Stay a bit")
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) {
+        const d = await t.L(`(() => { if (!__lulu3d.ctx.dialogOpen) return ""; const o = [...document.querySelectorAll("#dialog .opt")].filter(b => b.offsetParent); if (!o.length) return "line"; const b = o.find(b => /Leave/.test(b.textContent)); if (b) b.click(); return "asked"; })()`);
+        if (d === "line") await t.tap(0); else await t.frames(3);
+      }
       return t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
     };
     // (the controller's focus: the dialog's option first, then the open card — in THAT order, not the page's)
@@ -271,6 +275,7 @@ module.exports = {
       const trace = [];
       for (let i = 0; i < 6; i++) { const f = await foc(); trace.push(f.slice(0, 24)); if (/new phone/.test(f)) break; await t.tap(13); }
       t.check("#21 the D-pad reaches 'A new phone'", /new phone/.test(trace[trace.length - 1]), JSON.stringify(trace));
+      await t.frames(8);      // (a press in the first 0.22 s of a question doesn't answer it, on purpose: dialog.js › fresh)
       await t.tap(0);
       const card = await t.until(`!!document.querySelector(".shops-card .dp-opt")`, "#21 the phones card", 6000);
       t.check("#21 ✕ on 'A new phone' → the phones card", card);

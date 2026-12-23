@@ -13,6 +13,7 @@ import { ONEGAME } from "../onegame/switches.js";
 import * as A from "../../audio.js";
 import { save3d } from "../../core/save.js";
 import * as PINS from "../pins/map.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const inCarNow = () => ctx.state === "playing" && !(ctx.foot && ctx.foot.active);
 const miles = m => `${(Math.max(0, m) / 1609).toFixed(1)} mi`;
@@ -109,6 +110,7 @@ function jobsBlock() {
     if (h.job) return null;
     if (partyOn() ? !(ctx.party.inWorld && ctx.party.activity && /^(trip|roam)$/.test(ctx.party.activity.k)) : G.mode !== "cruise") return "Side jobs only work when you're out driving around.";
     if (partyOn() && ctx.town && ctx.town.active) return "Get back on the highway first 🛣️";
+    if (holyNow()) return `Dvorah's machine: “Good ${(ctx.seasons.day() || {}).shabbos ? "Shabbos" : "Yom Tov"}! Dispatch is closed. So is my phone. So are you.”`;
     if (!inCarNow()) return "Dvorah at dispatch: “No car, no fares, Lulu.” 🚗";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return "Lose the cops first 🚓";
     if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return "Dvorah at dispatch: “Take her for one drive first, hon. THEN I'll have fares for you.”";

@@ -43,6 +43,7 @@ ctx.clothes = {
     current, owns, wear, encode, decode, dress, seen,
     pieces: PIECES, slots: SLOTS, shops: SHOPS,
     enterShop, enterAs, outfitOf, placeCloset,
+    tellFriends: publish,          // (features/jewels: a ring goes on, friends hear of it now, not in two seconds)
     /** 👜 a limited piece's world stock: { limited, total, left, online, n } — the ONE place the shelf asks */
     stockOf, refreshStock, restore,
     /** Which shop the room is dressed as right now (a town id / "jfk") — friends in the same one share it. */
