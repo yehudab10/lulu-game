@@ -43,7 +43,7 @@ import { add as addProgram } from "./programs.js";
 import { P as RP, RT as RAIDRT, evidence, why, raidInfo, raidDebug } from "./raid.js";
 import { RW } from "./raidwords.js";
 import "./raidpage.js";
-import "./raidrooms.js";
+import { roomsDebug } from "./raidrooms.js";
 import { gigsDebug } from "./gigs.js";
 import { wire as wireBooks, booksDebug } from "./books.js";
 
@@ -123,7 +123,7 @@ ctx.computer = {
     /** Another program for the desktop (programs.js): { id, show(), tile(), render(el, api), back?(), stop?() } */
     add: addProgram,
     owned: () => SV.own.slice(), model: () => onDesk(), carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
-    debug: { raid: raidDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
+    debug: { raid: raidDebug, rooms: roomsDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 wireLap(live);
 // 🔑 My stuff: the laptop in her bag (a phone without Apps has this way in)

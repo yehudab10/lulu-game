@@ -95,7 +95,7 @@ place, each able to go wrong: **wipe it** at the desk (evidence halves; one in f
 **4. The scene.** The bureau's knock + Agent Brack with a crate: they carry the computer off the desk and hold out a bag for the phone. She can always say "come in", "my lawyer", or close the door (then it is law's own chase, as
 ever). After it the desk is empty with a label on it (`P.taken`), and the store's own "come quietly" answers the case: fine / hold / fedprison by what was in it.
 
-**5. After it: living without.** `S.raid = { until (PLAYED time, 40 minutes at most), box }`. The computer: `index.js › place()` puts an empty desk + a note; To Go is in the box too; public computers work as always (her apps are on
+**5. After it: living without.** (The clock in this section is out: see "decided".) `S.raid = { until (PLAYED time, 40 minutes at most), box }`. The computer: `index.js › place()` puts an empty desk + a note; To Go is in the box too; public computers work as always (her apps are on
 them), so making never stops for real. **The phone**: Apps, Radio, Camera, the Remote are "in a box in Queens"; MAP, HELP, CONTACTS, MESSAGES, "I'm stuck" and the pause menu ALWAYS work (Mrs. Kern's old one from the drawer: `phone/ui.js ›
 visibleApps` filters, `canOpen` doesn't change). **Four ways back, none of them waiting in front of a screen:** it runs out by itself while she plays · her lawyer brings it (coins) · the evidence room at the precinct: sign for it when the case is closed, or the
 clerk who looks away (coins, may go wrong: +10 minutes) · Getzel sells another (the case doesn't care).
@@ -132,9 +132,9 @@ the biggest `room`: what is beyond it is not read back.
 - The raid shares only the van, the two agents and the calendar with the Bureau (`bureau.js › SHARE`), not its case.
 - The clock is a PLAYED day of 30 minutes (the game's own day); a night she sleeps counts as the night. No bank hold: that one runs on real time.
 - Before the letter, little enough in the computer ends the case. After it they come anyway, for however little there is; nobody home for four days ends it too.
-- The time away grows with the size: 10 minutes for nothing, 40 at the very most. The clerk who is caught adds 10, never past 40 from now.
+- **NO CLOCK on what they took** (the owner, 2026-12-23: "if there's actual ways for her to get it back then let that be the way"). It stays until she gets it. The evidence room is the way that must always work: free, played, never shut, and it remembers the form. What goes wrong elsewhere is something in the room (the sergeant, a chase), never minutes. (Section 5 of the plan above, "It runs out by itself", is out.)
 - Shutting the door is a foot chase outside (law's own arrest) and one more note; they come again a day later.
 - Everybody can make a decoy (a babka box) or rent Getzel's floor model (90), so nobody needs a second computer.
-- The odd jobs are only on a computer of her own. Played perfectly, one a day, they pay about 4 coins each; anything else loses.
+- The odd jobs are only on a computer of her own, and **played well they pay** (the owner, 2026-12-23: jobs that "lose on average are too strict"): about 21 coins a minute at 0.88, a perfect hour under 1,000, four perfect hours under the bar an hour; half-hearted, greedy, idle or hammering = a loss (`computerraidrules`: robots). The evidence is the price.
 
 **Not tested in (d):** a real phone, the scene on a real TV, a home of her own with three rooms (Ima's and a two-room one were looked at; only Ima's is in a test).

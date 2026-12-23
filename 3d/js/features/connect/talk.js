@@ -91,7 +91,7 @@ for (const t of TALES) {
 }
 on("stat", e => { if (e && BY_STAT[e.id] && (e.n == null ? 1 : e.n) > 0) for (const t of BY_STAT[e.id]) took(t, e); });
 // (how far she's been: places without a counter of their own)
-const BEEN = { "coney:built": "coney", "manhattan:built": "manhattan", "bigidea:start": "idea" };
+const BEEN = { "coney:built": "coney", "manhattan:built": "manhattan", "bigidea:start": "idea", "bunker:met": "bunker" };
 for (const ev in BEEN) on(ev, () => { if (live() && !S.been[BEEN[ev]]) { S.been[BEEN[ev]] = 1; saveSoon(); } });
 on("abroad:landed", e => { if (live() && e && e.dir !== "back") { S.been.israel = 1; saveSoon(); } });
 on("dealers:haggle", () => { if (live()) S.been.mazelati = 1; });

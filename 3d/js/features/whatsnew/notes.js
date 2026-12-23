@@ -18,14 +18,16 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
-    { id: "crate-morning", date: "2026-12-23", kind: "small", emoji: "📦", title: "Your computer remembers",
-        text: "If a flower van that also sells pipes parks on your block, maybe tidy up your laptop. And watch the toaster. It has a cord." },
     { id: "laptop-books", date: "2026-12-23", kind: "small", emoji: "📈", title: "Your laptop means business",
         text: "Books, mail and Gelt Street on the big screen. Put a finger on the line and it tells you when you should have sold." },
+    { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
+        text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
         text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
     { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",
         text: "Two doors, a velvet tray, and a man who sighs before every price. Try the tiara. It's heavy. Everybody will see it. That's the point." },
+    { id: "crate-morning", date: "2026-12-23", kind: "small", emoji: "📦", title: "Your computer remembers",
+        text: "If a flower van that also sells pipes parks on your block, maybe tidy up your laptop. And watch the toaster. It has a cord." },
     { id: "known-at-home", date: "2026-12-23", kind: "small", emoji: "📌", title: "Everybody saw your picture",
         text: "Wanted? Ima heard, the pizza man heard, and Officer Knish brings the paper to your door. Offer him soup. He has a cold." },
     { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",

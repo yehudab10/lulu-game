@@ -129,7 +129,7 @@ body.lulu-interior .foot-chip, body.lulu-interior .foot-goal { display: none; } 
 body.tv #footHot { width: min(760px, 70vw); } body.tv #footHot .ttl { font-size: 28px; } body.tv .foot-chip { font-size: 22px; }
 @media (max-aspect-ratio: 1/1) { body.onfoot.touch .hud-slot.bottom { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 170px);
     left: max(12px, env(safe-area-inset-left)); right: calc(max(18px, env(safe-area-inset-right)) + 104px); transform: none; }
-  body.onfoot.touch .hud-slot.bottom .prompt { white-space: normal; text-align: center; } }
+  body.onfoot.touch .hud-slot.bottom .prompt { white-space: normal; text-align: center; max-width: 100%; box-sizing: border-box; } }
 /* (ci/hudfit: the prompt sits just above the WALK stick — hud.js lifts it off the stick / ✋ if it must — and the chips
    start where they do when driving; the old +196 px left-slot drop + a prompt at +236 px left the WELCOME banner no room) */
 `);
@@ -801,7 +801,8 @@ function resume(data) {
     }
     const stepOut = F.stepOut && kind === "interior"; F.stepOut = false;
     // (ci/doors: out of a door she pressed ✋ at — back where she stood, facing out; the road coords are only the fallback)
-    if (!stepOut && kind === "interior" && data.door && F.walkInAt && F.walkInAt.hand) {
+    //  (…also when the room gave no road door: out of the cinema she stood with her nose to its wall, the lens behind her)
+    if (!stepOut && kind === "interior" && F.walkInAt && F.walkInAt.hand) {
         const W0 = F.walkInAt;
         if (W0.town === (ctx.town && ctx.town.active ? ctx.town.id : null) && Math.hypot(W0.x - F.pos.x, W0.z - F.pos.z) < 12) {
             F.pos.set(W0.x, 0.05, W0.z); F.lulu.obj.rotation.y = Math.atan2(W0.nx, W0.nz);
