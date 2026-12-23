@@ -12,6 +12,7 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **Coming back into Midwood** (`towntraffic.js › tuneLoops`: the lights + car spacing were worked out from scratch in one frame) | 0.16–0.4 s → 0.02–0.05 s the first time, 0 after; the same answer to the last digit (test `towntraffic`). Worst frame of a second entry 1,117 → 318 ms |
 | **An old tab can't wipe her progress** (`core/save.js › ownSave`) | a tab left open wrote its old 3D save over the new one when it was hidden or closed: career, houses, all of it. Now the newest tab owns the save, the older one stands still and says so (test `twotabs`) |
 | **An hour of play weighs less**: a town she left is let go | ~40–50 MB of dead town stayed in memory (230 → 184 MB on the highway after five trips; test `leakstown`) |
+| **The app is smaller**: it carries the pack, not the source as well (`copy-web.js › leftOut`; every source file is still checked) | the bundle 147 → 123 MB (the over-the-air limit is 150) |
 
 ## Decided
 * Tests load the source, players the pack; `?src=1` = the source for one player, `node scripts/pack.js --off` + land = for all.
@@ -25,13 +26,17 @@ Ten commits in a row on main (2026-12-22/23), each packed and stored as git stor
 * **If it gets out of hand** (say > 100 MB a month): build the pack where the site is published, not in the repo. A GitHub workflow runs `scripts/pack.js` and publishes the result to Pages; `3d/play/` leaves git. That changes how lulu.boats is published (a repo setting) and how the app's updates find their files (they are pinned to a commit), so it's the owner's word and a job of its own. A smaller step before that: names shortened in the pack (7 % less), or bigger landings.
 * **Chunks of older builds** stay for a day after a newer build took their place, at least 3 of them (`KEEP_H`, `KEEP`): a page opened before a landing can still ask for one. They cost room on the site, not in git's history.
 
-## Left, best first
-1. The nightly run's red list.
-2. The rooms the script can't open by itself (salon, pet show, most of the subway): "didn't open" in the table; they need their own way in.
-3. The 5.1 MB of script: about half are places she isn't in yet. The title could open on the first ~40 chunks with the rest arriving behind it (features register themselves at load: the order must stay).
-4. 3.3 MB of models before the title (183 files): which does the title really show?
-5. Friends: does everybody see the same thing in the new places (subway, theater, cinema, Coney Island)? Sound: levels side by side.
-6. The rare camera jump after an arrest (test `qafriends` with `QAF_ARRESTS=9`).
+## Not explained
+`leakstown`, "the town she left is let go": red once on 2026-12-23 with every known holder fixed (the jam's lamp posts, the town's road chunk + tick, the shop van's posts, the new look's `jobT`, the last crash), then green in one full run and ten short ones. The test now names the holder when it fails (`scripts/lib/holders.js`, usable for any object that should be gone).
+
+## Hand-over (2026-12-23, 05:30 UTC): what's next, best first
+**State:** the first batch is live (main 8ba1d60a, landed by the coordinator; lulu.boats checked: 103 chunks, each the content its name says). On `ci/polish-engine`, not landed: the smaller app bundle, two tests made right (`roomperf`, `native`), this file. This session's permission check refused `scripts/land.sh`: a landing goes through the coordinator.
+1. **The nightly run on main (starts 08:23 UTC)**: its red list. It's the first over everything of Dec 22 + 23, the pack included. Known flakes, already fixed: `friendsui` + `accountsfriends` (a random name the filter refuses), `cameos` › story + skip (30 % ER). Known, old: `towntraffic` Midwood, a police car 1.98 m from the city bus (limit 2.0), 1 time in 2.
+2. **The title waits for 175 models (3.2 MB on the wire) and shows 8 (0.4 MB)** (`node scripts/smooth/titlemodels.js`): ~14 s of a slow 4G start. The trap: features read `models.x` at `emit("boot")` and at a run's start. Way in: record every key read between `loadModels` and the title (a Proxy round `models`), load those first, the rest behind the title; ▶ PLAY waits for the rest if she's quicker. The loading bar's shares are in `hud.js › LOAD_PACK`.
+3. The 5 MB of script: about half are places she isn't in yet. The title could open on the first chunks, the rest behind it (features register themselves at load: their order must stay).
+4. The rooms the measuring script can't open by itself (salon, subway hall / platform / track / car): they need their own way in. And the petstore keeps 2–3 MB after the second visit (`left` in the table).
+5. Not looked at yet: do friends see the same thing in the new places (subway, theater, cinema, Coney Island)? Is the sound mixed (levels side by side, clicks)? What does a dropped connection do in the middle of something? Draws while the game is paused (heat, battery).
+6. The rare camera jump after an arrest (`qafriends` with `QAF_ARRESTS=9`): not started.
 
 ## Every place, what it costs (`node scripts/perfplaces.js`, 2026-12-23)
 The heaviest look of each place (a town: every street both ways; a room: four directions), shadow pass included. `again` = the longest frame of the second visit, `left` = MB on the card after the second visit against the first (0 = nothing piles up). LOW + MEDIUM were measured before the shader and Midwood fixes above, HIGH after them: compare `again` within one level only.

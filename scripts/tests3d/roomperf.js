@@ -39,7 +39,7 @@ module.exports = {
       return t.L(`(() => { const P = window.__rp; window.__rp = null; return P; })()`);
     };
     // (progs: every compiled shader · used: those something in the game needs right now. core/kept.js keeps the rest for the next visit, ≤ idleMax)
-    const mem = () => t.L(`import("./js/core/kept.js").then(({ SHADERS }) => { const r = __lulu3d.renderer, P = r.info.programs; return { geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: P.length, used: P.length - SHADERS.idle, idle: SHADERS.idle, idleMax: SHADERS.idleMax,
+    const mem = () => t.L(`import("./js/core/kept.js").then(({ SHADERS }) => { const r = __lulu3d.renderer, P = r.info.programs; return { links: window.__links, geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: P.length, used: P.length - SHADERS.idle, idle: SHADERS.idle, idleMax: SHADERS.idleMax,
       odd: P.filter(p => /[0-9a-f]{8}-[0-9a-f]{4}-/i.test(p.cacheKey)).length }; })`);
     const pose = ([x, z, ry]) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
@@ -74,7 +74,7 @@ module.exports = {
         if (round === ROUNDS) last[room] = pf;
         if (pf) console.log("roomperf", room, MAINQ, "visit", round, JSON.stringify(pf));
       }
-      memAt[round] = Object.assign(await mem(), { links: await t.L(`window.__links`) });
+      memAt[round] = await mem();
       console.log("roomperf memory after round", round, JSON.stringify(memAt[round]));
     }
     for (const room of ROOMS) {

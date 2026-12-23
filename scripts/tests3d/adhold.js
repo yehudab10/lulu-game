@@ -66,7 +66,7 @@ module.exports = {
     const realUntil = async (expr, ms) => { try { await t.page.waitForFunction(expr, null, { timeout: ms, polling: 50 }); return true; } catch (e) { return false; } };
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    try { execFileSync(process.execPath, [path.join(ROOT, "scripts", "copy-web.js")], { cwd: ROOT, encoding: "utf8" }); }
+    try { execFileSync(process.execPath, [path.join(ROOT, "scripts", "copy-web.js"), "--with-source"], { cwd: ROOT, encoding: "utf8" }); }
     catch (e) { t.check("copy-web.js stages www/", false, String(e.stdout || e.message).slice(-300)); return; }
     await t.page.addInitScript(fakeCapacitor);
     const origin = new URL(t.page.url()).origin;

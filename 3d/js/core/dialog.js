@@ -395,7 +395,10 @@ export function choose(name, text, options, opts = {}) {
         // (sideways: two columns — 2×2 for four, 2 + 1 for three; a long list scrolls under a fade)
         $opts.classList.toggle("dl-grid", options.length >= 3);
         $opts.classList.toggle("dl-odd", options.length >= 3 && options.length % 2 === 1);
+        const out = cancelIndex(options);
         options.forEach((o, i) => {
+            // (one way back, one mark: the choice ○ / B takes is "‹ …" whoever wrote it — half of them said ✖)
+            if (i === out) o = String(o).replace(/^(<[^>]*>)?\s*(✖\uFE0F?|✕|❌|🔙|←)\s*/u, "$1‹ ");
             const b = document.createElement("button");
             b.className = "opt";
             b.dataset.label = String(o).replace(/<[^>]*>/g, "");
