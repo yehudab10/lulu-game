@@ -2725,7 +2725,9 @@ function clearChips() {
 let chipText = "", goalEl = null;
 /** Her goal on foot ("Find a car to borrow") on the objective line, while she's walking and nothing more pressing is on. */
 function goalChip() {
-    const want = F.goal && F.phase === "walk" && !F.chase && !F.handoff;
+    // (with her own car standing right there nobody needs to "borrow" one: out on bail beside the pink car, it told her to — ci/polish-connect)
+    const mine = F.car && F.car.key === "lulu" && F.car.drivable && F.car.stub && Math.hypot(F.car.stub.x - F.pos.x, F.car.stub.z - F.pos.z) < 400;
+    const want = F.goal && !mine && F.phase === "walk" && !F.chase && !F.handoff;
     if (want && !goalEl) {
         goalEl = document.createElement("div"); goalEl.className = "foot-goal";
         goalEl.innerHTML = `${icon("car", { size: 18 })} ${F.goal}`;

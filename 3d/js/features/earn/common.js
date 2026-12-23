@@ -4,6 +4,7 @@ import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { addCoins } from "../../core/driving.js";
+import { beaconAt } from "../openworld/marks.js";
 import { FIRST_JOB, thin } from "./data.js";
 
 export const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
@@ -25,12 +26,14 @@ export const dist = m => (m > 300 ? `${(m / 1609).toFixed(1)} mi` : m > 25 ? `${
  *  14 › More never makes less; golden rule 5 by economics: the floor pays no better than an honest hour). */
 export { THIN, thin, slope, SLOPE } from "./data.js";
 
+/** The light over each job's goal: its chip's arrow points at it. */
+const LIGHT = { delivery: "earn:dv", ride: "earn:rd", valet: "earn:va", lost: "earn:lf", refael: "parking:rf" };
 /** One objective chip: c = { el, text } kept by the caller. html null → removed. */
 export function chip(c, id, emoji, html) {
     const def = ctx.states[ctx.state];
     if (html == null || !def || !def.hud) { if (c.el) { c.el.remove(); c.el = null; c.text = ""; } return; }
     if (!c.el) { c.el = document.createElement("div"); c.el.className = "earn-chip day-chip"; H.hudSlot("left").appendChild(c.el); c.text = "";
-        H.objective(c.el, { prio: H.OBJ.errand, id, icon: emoji, badge: false }); }
+        H.objective(c.el, { prio: H.OBJ.errand, id, icon: emoji, badge: false, at: LIGHT[id] ? () => beaconAt(LIGHT[id]) : null }); }
     if (html !== c.text) { c.text = html; c.el.innerHTML = html; }
 }
 /** A family's name in the plural: the Goldbergs, the Grosses, the Katzes. */

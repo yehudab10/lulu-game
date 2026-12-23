@@ -335,6 +335,7 @@ function step(dt, P) {
     }
     if (cur && cur.hud) updateHud(dt);
     H.notifyTick(dt);
+    if (cur && cur.hud && ctx.state !== "interior") H.aimTick(ctx.camera, ctx.foot && ctx.foot.pos || ctx.car && ctx.car.pos);
 }
 
 /** The sun's shadow box follows Lulu, snapped to whole shadow-map texels (no shimmering edges as she drives). */

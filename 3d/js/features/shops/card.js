@@ -29,6 +29,11 @@ css("shops-card", `
 .shops-card .dp-opt i { font-size: 24px; }
 .shops-card .dp-desc { margin: 6px 2px 2px; }
 .card.decor-card.shops-card .menu { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+/* (a shop's card: BUY IT across, the rest side by side under it; on its side, all in one row — three full-width buttons ran off the bottom) */
+.card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn { flex: 1 1 40%; min-width: 0; width: auto; max-width: none; margin: 0; }
+.card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex-basis: 100%; }
+@media (min-width: 561px) { .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) { flex-wrap: nowrap; }
+  .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn, .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex: 1 1 0; } }
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }
 .sp-head:empty { display: none; }
 .sp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
@@ -285,6 +290,12 @@ export function openCard(spec) {
     // (a tile she can TRY first — a horn, a snack's boost…: one 🎧 Try button, shown while such a tile is focused)
     if (spec.tiles.some(t => t.try) && !(spec.buttons || []).some(b => b.id === "try")) {
         spec.buttons = [{ id: "try", label: id => (tileOf(id) && tileOf(id).tryLabel) || "🎧 Try it", visible: id => !!(tileOf(id) && tileOf(id).try), action: id => { const t = tileOf(id); if (t && t.try) t.try(); } }, ...(spec.buttons || [])];
+    }
+    // (ci/polish-connect: where 🤏 Pocket it is on the card it was the ONE big button, and buying was a tap on the small picture: a new
+    //  player's first slice was a theft. BUY IT is the big one there)
+    if ((spec.buttons || []).some(b => b.id === "lift") && !spec.buttons.some(b => b.id === "buy")) {
+        const buys = id => { const t = tileOf(id); return !!(t && t.buy && stateOf(t) === "buy"); };
+        spec.buttons = [{ id: "buy", cls: "pink", visible: buys, label: id => (buys(id) ? `Buy it · ${pr(tileOf(id)) ? fmt(pr(tileOf(id))) + " 💰" : "free"}` : "Buy it"), action: id => { if (buys(id)) C.confirm = id; press(id); } }, ...spec.buttons];
     }
     const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${tilePic(t)}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>

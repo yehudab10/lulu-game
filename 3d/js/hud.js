@@ -695,6 +695,7 @@ export function objective(e, opts = {}) {
     if (!o) { o = { el: e, seq: OB.seq++, badge: null }; OB.list.push(o); }
     o.prio = opts.prio != null ? opts.prio : OBJ.mission;
     o.icon = opts.icon || "";
+    o.at = typeof opts.at === "function" ? opts.at : null;      // (→ { x, z }: which way it is, as a small arrow beside the distance — aimTick)
     o.short = opts.badge !== undefined ? opts.badge : null;
     o.home = opts.home ? hudSlot(opts.home) : e.parentElement && e.parentElement !== OB.main ? e.parentElement : o.home || hudSlot("center");
     e.dataset.obj = opts.id || String(e.className || "chip").split(" ")[0];
@@ -846,6 +847,21 @@ function distChips(root) {
         const sep = document.createElement("span"); sep.className = "ic-vh"; sep.textContent = m[1];
         const d = document.createElement("span"); d.className = "obj-dist"; d.textContent = m[2];
         rest.parentNode.insertBefore(sep, rest); rest.parentNode.insertBefore(d, rest); rest.remove();
+    }
+}
+/** ➤ WHICH WAY (ci/polish-connect): "the Grosses' door · 87 m" said how far and never where, on a clock. A line registered with `at`
+ *  turns a small arrow beside its distance: up = the way the lens looks. Every game step (app.js); written only when it turns. */
+export function aimTick(cam, me) {
+    if (!OB.main || !cam || !me) return;
+    const e = cam.matrixWorld.elements, yaw = Math.atan2(-e[8], -e[10]);
+    for (const o of OB.list) {
+        if (!o.at || o.el.parentElement !== OB.main) continue;
+        let q = null; try { q = o.at(); } catch (err) { q = null; }
+        const dx = q ? q.x - me.x : 0, dz = q ? q.z - me.z : 0, on = !!q && Math.hypot(dx, dz) > 6;
+        if (on !== !!o.aim) { o.aim = on; o.deg = null; o.el.classList.toggle("obj-aim", on); }
+        if (!on) continue;
+        const a = yaw - Math.atan2(dx, dz), deg = Math.round(Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI / 5) * 5;
+        if (deg !== o.deg) { o.deg = deg; o.el.style.setProperty("--aim", deg + "deg"); }
     }
 }
 /** Place the objectives: the top one(s) full, the rest folded to badges; on a phone, the line under the top band. */
@@ -1248,6 +1264,7 @@ export function hudSlot(name) {
  *  see it); a tail with a number, a picture or markup (a price, a lock, a name) stays on screen. ci/artpass */
 export function promptWords(html) {
     const m = /^([\s\S]*?\S) — ([^<>\d]*)$/.exec(String(html));
+    if (m && (m[1].match(/[“”"]/g) || []).length % 2) return html;      // (somebody's own words stay whole: the watch man's ✋ read just "Psst)
     if (!m || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}💰🔒]/u.test(m[2]) || m[2].length > 60) return html;
     return `${m[1]}<span class="ic-vh"> — ${m[2]}</span>`;
 }

@@ -9,11 +9,13 @@
 //     🚓 the hide-out   → walked in with the cops after her and none right behind (HIDE_CLOSE): they give up (ctx.law.clearHeat)
 //   Ima's house (luluHome): 😴 a nap in her old bed (a short Rested) · Ima's dinner (day:home) → a short Fed. No stash.
 //   ctx.perks.room(rt, { bed, stash }) puts the bed + stash ✋ in any room (ci/hotel) · ctx.perks.hideout() cools the cops.
+import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { CUR as RE_CUR } from "../realestate/house.js";
 import { HOUSE_SPOTS } from "../decor/house.js";
+import { dissolve } from "../../core/transition.js";
 import { S, give, once, log } from "./index.js";
 import { L, WEAK, STASH_MAX, HIDE_CLOSE } from "./data.js";
 
@@ -22,11 +24,65 @@ const say = (rt, text, emoji = "🏠") => rt.say("Lulu", text, { emoji });
 const note = (ev, d = {}) => { log.push(Object.assign({ ev, t: Date.now() }, d)); if (log.length > 60) log.shift(); };
 
 // ── the bed ──
-async function sleep(rt, { weak = false, from = "home" } = {}) {
-    const key = weak ? "imaBed" : "bed";
-    if (!once(key, true)) { await say(rt, L.bedAgain, "😴"); return false; }
-    await say(rt, pick(weak ? L.imaBed : L.bed), "😴");
+/** Is it bedtime on her clock? */
+const night = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
+/** 🛌 She really lies down (ci/polish-connect: "sleep" was a joke said standing beside the bed): bed = { x, foot: z of its foot end, top: m }, its
+ *  head toward −z (Ima's house, her own homes). Her own frame step while she sleeps; the light goes low; then she's on her feet again. */
+const ZZZ = 3.4;
+/** Her blanket, up to her chest: shoes, legs and skirt are all under it, from wherever one looks. (made for the nap, gone after it) */
+function blanket(bed) {
+    const NX = 18, NZ = 16, W = 0.56, L0 = 0.14, L1 = -0.93, pos = [], idx = [], ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+        const v = j / NZ, u = i / NX * 2 - 1, z = L0 + (L1 - L0) * v, side = 1 - Math.pow(Math.abs(u), 3.2), h = (0.33 - 0.13 * ease((v - 0.45) / 0.55)) * ease(v / 0.12);
+        pos.push(u * W, 0.015 + h * side + Math.sin(i * 1.3 + j * 0.9) * 0.006 * side, z);
+        if (i < NX && j < NZ) { const a = j * (NX + 1) + i, b = a + NX + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#E79AB4", roughness: 0.95, side: THREE.DoubleSide })); m.name = "PerksBlanket"; m.castShadow = m.receiveShadow = true;
+    m.position.set(bed.x, bed.top, bed.foot);
+    return m;
+}
+async function lieDown(rt, bed) {
+    const o = rt.lulu.obj, back = { x: o.position.x, z: o.position.z, ry: o.rotation.y }, set = rt.set, key = set.keyLevel;
+    const dim = [set.hemi, set.sun, set.fill].filter(l => l && l.isLight).map(l => [l, l.intensity]), low = on => { set.keyLevel = on ? key * 0.3 : key; for (const [l, v] of dim) l.intensity = on ? v * 0.45 : v; };
+    const quilt = blanket(bed);
+    rt.busy = true;
+    dissolve(() => {
+        rt.add(quilt);
+        rt.updateLulu = function (dt) { o.rotation.set(-Math.PI / 2, 0, 0); o.position.set(bed.x, bed.top, bed.foot); this.vel.set(0, 0, 0); this.lulu.update(dt, {}); };
+        // (from the foot of the bed, a little to the side: her face on the pillow. The room's own lens stood behind her head and saw two shoes)
+        rt.updateCamera = () => { const c = set.camera; c.position.set(bed.x + 0.85, 2.2, bed.foot + 1.7); c.lookAt(bed.x + 0.1, bed.top, bed.foot - 0.95); c.updateMatrixWorld(); };
+        rt.updateLulu(0); low(true); rt.updateCamera(0);
+    }, { ms: 700 });
+    await rt.wait(0.9);
+    if (!rt.disposed) { const z = new THREE.Object3D(); z.position.set(bed.x - 0.5, bed.top + 0.75, bed.foot - 1.75); rt.add(z); rt.bubble("Zzz…", z, ZZZ - 0.9); }
+    await rt.wait(ZZZ);
     if (rt.disposed) return false;
+    dissolve(() => {
+        quilt.removeFromParent(); quilt.geometry.dispose(); quilt.material.dispose();
+        delete rt.updateLulu; delete rt.updateCamera;
+        o.rotation.set(0, back.ry, 0); o.position.set(back.x, 0, back.z);
+        low(false);
+        rt.updateCamera(0, true);
+    }, { ms: 700 });
+    rt.busy = false;
+    await rt.wait(0.8);
+    return !rt.disposed;
+}
+async function sleep(rt, { weak = false, from = "home", bed = null } = {}) {
+    const key = weak ? "imaBed" : "bed", fresh = once(key, true), late = night();
+    if (!bed) {                                                        // (a bed we don't know the shape of: the line, as ever)
+        if (!fresh) { await say(rt, L.bedAgain, "😴"); return false; }
+        await say(rt, pick(weak ? L.imaBed : L.bed), "😴");
+        if (rt.disposed) return false;
+    } else {
+        rt.bubble(pick(late ? L.goodnight : weak ? L.imaBed : L.bed), rt.lulu.obj, 2.4);
+        rt.busy = true;
+        await rt.wait(1.8);
+        if (rt.disposed || !await lieDown(rt, bed)) return false;
+        rt.bubble(fresh ? pick(late ? L.upNight : L.up) : L.bedAgain, rt.lulu.obj, 3);
+        if (!fresh) return false;
+    }
     once(key);
     give("rested", { mins: weak ? WEAK.rested : undefined, from });
     note("sleep", { weak, from });
@@ -123,7 +179,7 @@ function ownHome(rt) {
     const V = rt.data && rt.data.V;
     if (!V || !V.owner || V.tenant || RE_CUR.mode !== "owner") return;
     // 🛏️ the bed — sleep (its own ✋ at the bed's side: the ✋ in front of it stays decor's "change the bed")
-    rt.hot({ id: "perks:bed", x: V.bx - 2.7, z: -0.9, r: 1.0, label: () => (once("bed", true) ? "😴 Sleep (rested)" : "🛏️ Lie down"), action: r => sleep(r) });
+    rt.hot({ id: "perks:bed", x: V.bx - 2.7, z: -0.9, r: 1.0, label: () => (night() ? "😴 Go to bed" : "😴 Take a nap"), action: r => sleep(r, { bed: { x: V.bx - 1.7, foot: -0.95, top: 0.62 } }) });
     // 🧊 the fridge → a real meal
     wrap(rt, "fridge", () => (once("meal", true) ? "🧊 The fridge — eat (🍽️ fed)" : "🧊 The fridge"), (r, old) => (once("meal", true) ? eat(r) : old(r)));
     // 📦 the boxes → the stash
@@ -139,7 +195,7 @@ function ownHome(rt) {
 function imaHouse(rt) {
     const b = HOUSE_SPOTS && HOUSE_SPOTS.bed;
     if (!b) return;
-    rt.hot({ id: "perks:imaBed", x: b.x, z: b.z - 0.4, r: 1.2, label: () => (once("imaBed", true) ? "😴 Nap in your old bed" : "🛏️ Look at your old bed"), action: r => sleep(r, { weak: true, from: "Ima's" }) });
+    rt.hot({ id: "perks:imaBed", x: b.x, z: b.z - 0.4, r: 1.2, label: () => (night() ? "😴 Go to bed" : "😴 Nap in your old bed"), action: r => sleep(r, { weak: true, from: "Ima's", bed: { x: b.x, foot: -0.95, top: 0.62 } }) });
 }
 on("interior:enter", e => {
     const id = e && e.id, rt = current();

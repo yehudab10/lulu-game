@@ -110,9 +110,11 @@ const pending = new Map();
 const loader = new GLTFLoader();
 
 /** Map model keys → asset file names (without .glb). */
-export function registerModels(map, { preload = false, later = false } = {}) {
+/** dress(root): the last word on a model before its shaders are compiled · cold: don't compile them ahead (it's here, but probably never drawn) */
+const DRESS = new Map(), COLD = new Set();
+export function registerModels(map, { preload = false, later = false, dress = null, cold = false } = {}) {
     for (const [k, f] of Object.entries(map)) {
-        FILES[k] = f;
+        FILES[k] = f; if (dress) DRESS.set(k, dress); if (cold) COLD.add(k);
         if (preload) PRELOAD.add(k);
         if (preload && later) LATER.set(k, typeof later === "function" ? later : () => true);
     }
@@ -181,7 +183,7 @@ function loadOne(key) {
         if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
-        warmShaders(models[key]);
+        if (DRESS.has(key)) DRESS.get(key)(models[key]); if (!COLD.has(key)) warmShaders(models[key]);
         return models[key];
     }, e => {
         // (a failed download — offline, a dropped connection — is forgotten, so the next ensureModels tries again

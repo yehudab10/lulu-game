@@ -146,7 +146,7 @@ export function hasLine(gd) {
         return `you have ${countOf(gd.id)}`;
     }
     const g = gd.def;
-    if (g.heal) return full() ? "you're full this run" : ctx.G && ctx.G.hearts != null ? `hearts ${ctx.G.hearts}/${ctx.G.maxHearts || 3}` : "";
+    if (g.heal) return full() ? "you're full for now" : ctx.G && ctx.G.hearts != null ? `hearts ${ctx.G.hearts}/${ctx.G.maxHearts || 3}` : "";
     if (g.perk && ctx.perks && ctx.perks.list) { const b = ctx.perks.list().find(x => x.id === g.perk); if (b) return `${b.emoji} on now — ${Math.ceil(b.left / 60)} min left (this tops it up)`; }
     if (g.missiles) return `you have ${countOf("missile")} missiles`;
     return "";

@@ -646,6 +646,8 @@ function autoTick() {
 css("unstuck", `
 #unstuckPause { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 45; display: none; }
 #unstuckPause.on { display: flex; }
+/* (⏭ SKIP has the corner in a scene: this one goes under it. It lay right on top of SKIP at every long traffic stop) */
+body:has(#skipBtn.show:not(.lower)) #unstuckPause { top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
 body.unstuck-paused #screen { z-index: 60; }
 .unstuck-card p { margin: 6px 0 12px; line-height: 1.4; }
 `);

@@ -144,7 +144,7 @@ export const PEOPLE = {
         "You're single? My grandson is a doctor. Well. He's studying. Well. He's thinking about it.",
         "Drive safe, mamele. Call your mother. She worries. I can tell. All mothers worry.",
     ] },
-    teen: { name: "Teen on a phone", key: "npcWoman", colors: { Top: "#26C6DA", Bottom: "#212121", Hair: "#6D4C41" }, lines: [
+    teen: { name: "The teen on a phone", key: "npcWoman", colors: { Top: "#26C6DA", Bottom: "#212121", Hair: "#6D4C41" }, lines: [
         "Sorry, I'm live. Say hi to my eleven followers.",
         "This rest stop has, like, zero bars. I'm literally in the wilderness.",
         "Omg your car is SO aesthetic. Can I post it? Already did.",

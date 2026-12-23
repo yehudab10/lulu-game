@@ -65,6 +65,8 @@ export function speaker(name, opts = {}, scene, cam) {
         if (L) { best.obj.getWorldPosition(_v); if (Math.hypot(L.x - _v.x, L.z - _v.z) > 4.5) best = null; }
         else if (bs > 12) best = null;
     }
+    // (behind the wheel she's part of her car, not a person: her own face all the same, not the stand-in drawing)
+    if (!best && want === "lulu" && !ctx.view && !(ctx.foot && ctx.foot.active) && ctx.banter && ctx.banter.driverFace) return ctx.banter.driverFace();
     return best;
 }
 
