@@ -1443,7 +1443,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feature | in a party | how / why |
 |---|---|---|
 | comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
-| gallery | **on** | The gallery is one shared room (`SHARED`): the same pieces for everybody, friends see each other walk, 0 messages. What she owns and where it hangs is hers (a friend's visit shows it from step 2: `guest` in the contract). Hers alone: the price card, the parcel. |
+| gallery | **on** | The gallery is one shared room (`SHARED`): the same pieces for everybody, friends see each other walk, 0 messages. What hangs in her room rides in her own update while she's home (`d.x.ga`, ~20 bytes a piece): a friend who visits sees it. An opening is the same evening for everybody (the world's clock). Hers alone: the price card, the parcel. |
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
@@ -5933,6 +5933,11 @@ works only in a room that has one: she walks over (`way` = round the furniture),
   fits. The art itself is added with `rt.set.add`, so the camera's rays never see it.
 - **Carrying** (`hang.js`) borrows the room: `rt.findNear` / `rt.askLeave` / `rt.asking` are replaced on that Room while she holds a piece and put back by `drop()`. `lens.js › Shot` takes `rt.camFn` for a square look
   at a piece in the part of the screen the words leave free; people in the way aren't drawn meanwhile.
+- **What it's worth** (`rules.js`, pure; `market.js` its state): a STEP every `TUNE.stepMin` minutes of play (never while she's away), a news row `{ f }` about one artist: `S.F[artist] × f` = what NU. asks,
+  `o.v × f` = worth ÷ paid of every piece of hers by that artist. The news doesn't look at the price and averages 0.98, every buyer pays ≤ 1 × worth: no plan has a positive average. A new row must keep `mean()` < 1.
+- **An evening there** (`opening.js`): `tonight()` = the evening's number or null, from the world's clock (`DAY_S`), so everybody's is the same; `OP.force` for tests (0 = none, n = that evening).
+- **A friend's walls** (`pals.js`): `ga` = `[place key, "<n base 36>,<x>,<y>,<z> cm,<ry/100>,<flags>", …]` in the party extras; `IDS` is append-only (the number is what travels). It fills in `guest()` for the built-in
+  places; another feature's place gives its own `guest(rt)` → `{ key, pieces }` (`ctx.art.debug.Pals.unpack`).
 - `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)

@@ -53,11 +53,20 @@ Nussbaum from Avenue L when he's surprised.
 - What she sees never costs a pop-up: the critic is in the Shmooze, a letter is a letter, people say it.
 
 ## Steps (each landed finished and ON)
-1. The gallery, the pieces, buying, the two movers, hanging in every kind of place she has today (houses in both towns, the
+1. ✅ The gallery, the pieces, buying, the two movers, hanging in every kind of place she has today (houses in both towns, the
    four residences, her shops, her office). The bench. The contract.
-2. Fashion: the critic, openings, selling (his cut, the rival collector), the banana kugel gets eaten, visitors at home have
+2. ✅ Fashion: the critic, openings, selling (his cut, the rival collector), the banana kugel gets eaten, visitors at home have
    opinions, friends who visit see it.
 3. The crooked side: the forger, the fake in the van, the theft, the insurance man who really looks.
 
 ## Status
-Started 2026-12-23. Nothing landed yet.
+- 2026-12-23: steps 1 + 2 built, ON, tested (`gallery`, `gallery2`, `galleryrules`, `gallerylook`), pictures looked at upright + sideways.
+- Step 3 next (design below). Not done, on purpose: the hotel suite and the mayor's office as places (both are corners of a bigger room: `key(rt)` by where she stands would do it).
+
+## Step 3 — the crooked side (design)
+- **Zlata**, who waters the ficus and mops at NU., paints better than the originals. She'll copy anything for a price. A copy looks the same (she fixes the elbows).
+- **Selling a copy as real** (Mr. Nu may look; Plotz never does) · **swapping one in**: hers on the gallery's wall, the real one out in the van. Things without papers fetch at most a few thousand from anybody:
+  a careful one may pay a little, farming loses (`rules.js`, the sim).
+- **A theft from her wall**: a clean square and a nail. The precinct, Nebech Mutual's adjuster who really looks, Plotz, or Zlata; and in the end it always turns up.
+- **The critic takes envelopes.** So does the paper find out.
+- Charges through `ctx.law`, stories through `ctx.scandal`, her record through `ctx.rob`.
