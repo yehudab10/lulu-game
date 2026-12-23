@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "gesheft-more", date: "2026-12-23", kind: "small", emoji: "🎈", title: "Mr. Gesheft has more ideas", where: "midwood:gesheft",
+        text: "Water balloons for both sides of a hedge. Every potato in town. A very comfortable jail. Ask him what else he's got." },
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
         text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
     { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",

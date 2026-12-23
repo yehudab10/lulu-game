@@ -24,7 +24,7 @@ export async function tickets(rt) {
     const st = { t: 0, n: 0, next: 0.4, law: 0, good: 0, bad: 0, of: 0, over: 0, cool: 0, quit: false }, walkers = [], geos = [];
     const sign = canvasPlane(rt.set, 2.5, 0.72, (q, w, h) => { const l = order[st.law % 4]; q.fillStyle = "#263238"; q.fillRect(0, 0, w, h); q.strokeStyle = "#FFE082"; q.lineWidth = 8; q.strokeRect(8, 8, w - 16, h - 16); q.fillStyle = "#FFE082"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = `600 ${h * 0.17}px Fredoka, Arial`; q.fillText("THE LAW, AS OF NOW", w / 2, h * 0.23); q.fillStyle = "#FFFFFF"; q.font = `700 ${h * 0.42}px Fredoka, Arial`; q.fillText(l.law, w / 2, h * 0.63, w * 0.9); }, { px: 512 }); sign.mesh.position.set(0, 2.42, -2.75); g.add(sign.mesh);
     const from = new THREE.Vector3(), look = new THREE.Vector3();
-    rt.camFn = (r, dt) => { const tall = innerWidth < innerHeight, k = 1 - Math.exp(-dt * 5), fov = tall ? 70 : 46; from.set(0, 1.75, tall ? 2.3 : 2.2); look.set(0, tall ? 1.35 : 1.42, -2.4); cam.position.lerp(from, k); r.camLook.lerp(look, k); cam.lookAt(r.camLook); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); return true; };
+    rt.camFn = (r, dt) => { const tall = innerWidth < innerHeight, k = 1 - Math.exp(-dt * 5), fov = tall ? 70 : 46; from.set(0, 1.75, tall ? 2.3 : 2.2); look.set(0, tall ? 1.2 : 1.22, -2.4); cam.position.lerp(from, k); r.camLook.lerp(look, k); cam.lookAt(r.camLook); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); return true; };
     if (ctx.G) ctx.G.hint = HINT;
     const add = () => {
         const id = Math.random() < 0.52 ? order[st.law % 4].id : pick(LAWS.concat({ id: "" })).id, p = spawnPerson(st.n % 2 ? "npcWoman" : "npcMan", { colors: { Top: pick(COL), Bottom: "#37474F" } }), dir = st.n % 3 === 2 ? -1 : 1;
@@ -36,7 +36,7 @@ export async function tickets(rt) {
     await rt.runMode({
         up: "ENOUGH", tap: true, prompt: () => (st.over ? "" : "Stamp"),
         update(r, dt, P) {
-            st.t += dt; st.cool -= dt; L.position.set(-0.95, 0, -0.55); L.rotation.y = Math.PI - 0.5;
+            st.t += dt; st.cool -= dt; L.position.set(-1.75, 0, -0.35); L.rotation.y = Math.PI - 0.75;
             if (!st.over && st.n < N && (st.next -= dt) <= 0) { if (st.n === 4 || st.n === 8) { if (!st.sw || st.sw !== st.n) { st.sw = st.n; st.law++; sign.redraw(); st.next = 1.5; tone(523, 0.1, "square", 0.07); tone(392, 0.2, "square", 0.07, 0, 0.12); r.bubble(pick(TICKET.change), L, 2, { hold: true }); return false; } } add(); }
             for (const w of walkers) {
                 w.t += dt; if (w.st === "walk") { w.x += w.dir * SPEED * dt; if (!w.seen && w.x * w.dir > ZONE + 0.2) { w.seen = true; if (w.id === order[st.law % 4].id) { st.of++; if (Math.random() < 0.5) r.bubble(pick(TICKET.missed), L, 1.6); } } if (w.x * w.dir > 4.1) { w.st = "gone"; w.p.obj.visible = false; } }

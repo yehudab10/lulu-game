@@ -49,7 +49,7 @@ export function start() {
             const mx = B.force.stick ? B.force.stick(sc, k) : input.moveX || 0; sc.stun -= dt; const go = !sc.over && sc.wait <= 0;
             if (go) { sc.l = Math.max(-TUNE_.side, Math.min(TUNE_.side, sc.l + mx * k * TUNE_.lean * dt)); sc.s += d * TUNE_.speed * (sc.stun > 0 ? 0.35 : 1) * dt; if ((sc.next -= dt) <= 0) { sc.next = TUNE_.every * (0.75 + Math.random() * 0.5); lob(); } }
             else sc.wait -= dt;
-            if (go && (sc.leg ? sc.s <= 0.4 : sc.s >= p.len - 0.4)) { if (sc.leg) { sc.over = 0.001; herSay(pick(RUN.done), 3); held.visible = false; tone(523, 0.12, "triangle", 0.1); tone(784, 0.25, "triangle", 0.1, 0, 0.12); } else { sc.leg = 1; sc.wait = 0.9; ctx.foot.say(ctx.foot.obj, pick(RUN.half), 2.4, { own: true }); tone(523, 0.12, "triangle", 0.1); } }
+            if (go && (sc.leg ? sc.s <= 0.4 : sc.s >= p.len - 0.4)) { if (sc.leg) { sc.over = 0.001; herSay(pick(RUN.done), 3); held.visible = false; tone(523, 0.12, "triangle", 0.1); tone(784, 0.25, "triangle", 0.1, 0, 0.12); } else { sc.leg = 1; sc.wait = 1.3; ctx.foot.say(ctx.foot.obj, pick(RUN.half), 2.4, { own: true }); tone(523, 0.12, "triangle", 0.1); } }
             const q = at(p, sc.s, sc.l); F.pos.x = q.x; F.pos.z = q.z; F.vel.set(0, 0, 0); const yaw = Math.atan2(fx, fz); if (F.lulu) { F.lulu.obj.position.set(q.x, 0.03, q.z); F.lulu.obj.rotation.y = yaw; F.lulu.update(dt, { walk: go ? TUNE_.speed : 0 }); }
             held.position.set(q.x + fx * 0.42, 0.98 + (go ? Math.abs(Math.sin(sc.t * 6)) * 0.02 : 0), q.z + fz * 0.42); held.rotation.y = yaw;
             for (const a of sc.air) { a.k += dt / TUNE_.flight; const e = Math.min(1, a.k); a.o.position.set(a.x0 + (a.x - a.x0) * e, 1.5 + (0.2 - 1.5) * e + Math.sin(e * Math.PI) * 2.3, a.z0 + (a.z - a.z0) * e); a.o.scale.set(1, 1.15 + Math.sin(a.k * 30) * 0.08, 1); a.sh.scale.setScalar(0.35 + 0.8 * e); if (e >= 1) { a.done = true; a.o.removeFromParent(); a.sh.removeFromParent(); burst(a.x, a.z); tone(700, 0.12, "sawtooth", 0.06, 160); tone(210, 0.18, "sine", 0.1, 90); if (!sc.over && Math.hypot(a.x - q.x, a.z - q.z) < TUNE_.hit) { sc.wet++; sc.stun = 0.7; if (lulu && lulu.act) lulu.act("flinch"); ctx.foot.say(ctx.foot.obj, pick(RUN.hit), 1.8, { own: true }); setTimeout(() => { if (B.sc === sc && lulu && lulu.act) lulu.act("thanks", 90); }, 700); } } }
@@ -60,7 +60,8 @@ export function start() {
             return true;
         },
         // (behind her shoulder, high enough to see where the shadows are)
-        camera(dt) { const tall = ctx.camera.aspect < 1, d = sc.leg ? -1 : 1, b = tall ? 5.0 : 4.3, q = at(p, sc.s, sc.l * 0.5); up.set(q.x - p.ux * d * b, tall ? 3.6 : 3.0, q.z - p.uz * d * b); aim.set(q.x + p.ux * d * 1.9, 0.55, q.z + p.uz * d * 1.9); ctx.cam.cinematic(up, aim, dt, 3.4, tall ? 58 : 52, { see: aim }); return true; },
+        //  (…and when she turns back it goes round her, on the street's side, never through her)
+        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 5.0 : 4.3, q = at(p, sc.s, sc.l * 0.5); sc.ang = (sc.ang || 0) + ((sc.leg ? Math.PI : 0) - (sc.ang || 0)) * Math.min(1, dt * 3.2); const c = Math.cos(sc.ang), s = Math.sin(sc.ang), dx = p.ux * c - p.nx * s, dz = p.uz * c - p.nz * s; up.set(q.x - dx * b, tall ? 3.6 : 3.0, q.z - dz * b); aim.set(q.x + dx * 1.9, 0.55, q.z + dz * 1.9); ctx.cam.cinematic(up, aim, dt, sc.wait > -0.8 && sc.leg ? 9 : 3.4, tall ? 58 : 52, { see: aim }); return true; },
         abort() { close("abort"); },
     });
     function lob() {

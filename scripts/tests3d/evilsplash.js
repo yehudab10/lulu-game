@@ -9,7 +9,7 @@ module.exports = Object.assign(base({ viewport: { width: 390, height: 844 } }), 
     t.check("two houses in one row, on her Map", await g(`(q => !!q && q.len >= 11 && q.len <= 21)(${B}.route()) && !!ctx.pins.get("midwood:evil_task")`)); await go(); t.check("Mrs. Kvatch on one side, Mr. Plotzker on the other", await g(`${B}.B.set.who.length === 2 && !!${B}.spot.pos()`)); await t.shot("wait");
     // she who looks at the shadows stays (nearly) dry
     await g(`(${B}.B.force.stick = (s, k) => { const a = s.air.filter(a => Math.abs(a.s - s.s) < 2.4).sort((p, q) => q.k - p.k)[0]; if (!a) return -s.l * k; const d = s.l - a.l; return Math.abs(d) > 0.75 ? 0 : (a.l > 0.35 ? -1 : a.l < -0.35 ? 1 : d >= 0 ? 1 : -1) * k; }, 1)`);
-    t.check("off she goes", await g(`${B}.start()`)); await t.until(`(${W}.B.sc || { air: [] }).air.some(a => a.k > 0.45)`, "one in the air", 20000); await t.shot("run"); await t.until(`(${W}.B.sc || {}).leg === 1`, "the first house", 40000); await t.frames(50); await t.shot("back");
+    t.check("off she goes", await g(`${B}.start()`)); await t.until(`(${W}.B.sc || { air: [] }).air.some(a => a.k > 0.45)`, "one in the air", 20000); await t.shot("run"); await t.until(`(${W}.B.sc || {}).leg === 1`, "the first house", 40000); await t.frames(20); await t.shot("turn"); await t.frames(50); await t.shot("back");
     await t.until(`!${W}.B.sc`, "both houses", 40000); const r = await K.run("balloons"), wet = await g(`${D}.EV.log.filter(l => l.ev === "splash").pop().wet`);
     t.check(`both crates delivered, ${wet} on her (${r.stock} to sell)`, wet <= 3 && r.stock === 14 + 3 - wet && await g(`!${D}.S.task && ctx.foot.phase === "walk"`));
     // …and whoever doesn't
