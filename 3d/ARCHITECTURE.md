@@ -7038,6 +7038,12 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
 * **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
   her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
 * **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
+* **The self-check** (`check.js` = the decision, no imports; `device.js` = this device's frames, note, storage). With the switch on (or `?artblock=check`) a device sees TODAY
+  first: it times its own frames on the block (windows of 30, the 2 longest dropped, the median window; only like with like: foot / car, along / across, day / night, resolution), then NEW.
+  ≥ 12 % **and** ≥ 1.5 ms longer = TODAY is timed once more (heat); still quicker → today's look, noted in `localStorage.luluLook` per graphics level + `LOOK` (raise it when the look
+  changes: everybody looks again) and the files are let go / never fetched again. The look changes only while the block's box is out of the picture (`seen()`), first time too. The card
+  gives up while NEW stands, the page dies twice with it up (`wake()`), ≤ 2 GB (where the browser says) → today's look. While NEW is timed `gfx.still` keeps AUTO from lowering the
+  resolution (≤ 8 s, never under ~33 fps). `?artblock=1 / 0` force it: not timed, not noted. An error in the hook → today's look for the visit. Test `artblockcheck`.
 * Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
