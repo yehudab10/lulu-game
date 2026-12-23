@@ -31,7 +31,7 @@ export const gone = () => { FR.guest = null; FR.inst = null; };
 export const pulled = () => { if (FR.guest) try { ctx.party.broadcast("gap", FR.guest.uid); } catch (e) { /* not connected */ } };
 let onPull = null; export const heard = fn => { onPull = fn; };
 export function friendsIn() { try { return ctx.together && ctx.together.mates ? ctx.together.mates() : []; } catch (e) { return []; } }
-export const inGroup = party;
+export const inGroup = () => party() || !!FR.look;          // (look: pictures)
 export function wire(room) {
     try { if (ctx.together && ctx.together.addShared) ctx.together.addShared(room, () => (FR.inst == null ? null : String(FR.inst))); } catch (e) { console.warn("[gala] shared", e); }
     on("party:bc", ({ p, k, a }) => { if (k === "gap" && p && Array.isArray(a) && party() && a[0] === ctx.party.uid && others().includes(p.uid) && onPull) onPull(nameOf(p.uid)); });
