@@ -202,7 +202,7 @@ export function createAccounts(q, opts = {}) {
   // ── auth ──
   /** → { pid, sech, row } (row null: no account yet) | null (bad / someone else's secret) */
   async function who(body) {
-    if (!body || !PID_RE.test(body.pid) || !SEC_RE.test(body.sec)) return null;
+    if (!body || typeof body.pid !== "string" || typeof body.sec !== "string" || !PID_RE.test(body.pid) || !SEC_RE.test(body.sec)) return null;
     const h = await sha(body.sec);
     const row = acct(body.pid);
     if (row) return row.sech === h ? { pid: body.pid, sech: h, row } : null;

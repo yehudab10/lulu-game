@@ -1,4 +1,4 @@
-// features/apps/starter.js — 📲 the THREE apps on a Kumquat + SEVEN examples that are NOT on the phone (roadmap 63,
+// features/apps/starter.js — 📲 the THREE apps on a Kumquat + SIX examples that are NOT on the phone (roadmap 63,
 // stage 1). Each one is a short text in Pip (lang.js) — the SAME kind of text a player's app will be — so they are the
 // proof that the box is big enough, the things the Workshop will start from (stage 2), and the examples in
 // 3d/docs/apps-sdk.md. No imports: node tests run them.

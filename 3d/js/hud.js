@@ -1144,7 +1144,9 @@ function move(dx, dy) {
     for (const b of list) {
         if (b === cur) continue;
         const r = b.getBoundingClientRect();
-        const x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy;
+        // (data-wide: a row as wide as the page counts from the point nearest to her, not from its middle: above a grid of
+        //  small tiles it was "too far to the side" and a pad jumped right over it — the phone's Apps, features/apps)
+        const x = b.dataset.wide ? Math.max(r.left, Math.min(r.right, cx)) - cx : r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy;
         const along = x * dx + y * dy;               // distance in the pressed direction
         if (along <= 4) continue;
         const across = Math.abs(x * dy - y * dx);    // sideways offset

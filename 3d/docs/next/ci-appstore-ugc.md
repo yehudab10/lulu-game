@@ -66,6 +66,13 @@ accounts (roadmap 22). It does not touch the phone store's files.
 > page is up. It never sends by itself. `draftId` is a draft's id from `ctx.apps.drafts()`, which also says how each one stands:
 > `{ id, name, ok, grove }`, `grove` = `null` | `"wait"` | `"live"` | `"fix"` | `"down"`. Event `apps:sent { id }` once one is really in.
 
+> **STAGE 3 AS BUILT, AND WHAT IS LEFT (2026-12-23).** Built: the server, the pulled log, Send, the Grove, Review, reports, hiding a maker, the
+> pulled list, the standing (Tinkerer / Developer / Senior Developer, counted by the relay) and the DEV badge. Differences from the plan: no age gate
+> for a maker (golden rule 14; new accounts share a smaller part of the queue instead), no 18+ mark (the switch is gone), the log is lines on a branch.
+> Left: the standing is counted but shown only as the badge; no letter at 10 / 100 / 1,000 keeps, no trophies, no App of the week, no catalogue page on
+> lulu.boats (Apple 4.7.4 asks for an index with links: `/apps/list` has everything such a page needs).
+> By hand: `APPS=1 ACCT_FAST=1 APPS_STAFF='{"SomeName":"admin"}' APPS_CFG='{"ageMs":0}' node server/local-relay.js`, then a page with `&mpurl=ws://…`.
+
 ## 1. The plan in 15 lines
 
 1. Her phone gets ONE new icon, **Apps**. Inside: the apps she has, **the Grove** (where players' apps are found),

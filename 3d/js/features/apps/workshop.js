@@ -1,7 +1,7 @@
 // features/apps/workshop.js — 📲 THE WORKSHOP: where she makes an app of her own (roadmap 63 stage 2; no server).
 //
 // A DRAFT is Pip text she owns: it lives on her phone, uses none of her places, runs in the same box as every app
-// (lang.js) and reaches nobody else (the Grove is stage 3). Four tabs over one text:
+// (lang.js) and reaches nobody else until she sends it to the Grove (grove.js). Four tabs over one text:
 //   Try    the app, running, right there          Steps   the same app as cards (steps.js — the model)
 //   Pip    the text itself                         Book    every word Pip knows, with an example to copy
 // Start from nothing, from one of Kumquat's examples, or from an app on her phone ("Make my own copy").
@@ -15,6 +15,7 @@ import * as UI from "./ui.js";
 import { SDK_ROWS, PERMS, LANG_DOCS, PART_DOCS, CORE_DOCS } from "./sdktable.js";
 import { DRAFTS, TUNE, TILE_COLOURS, KUMQUAT } from "./data.js";
 import { ALL } from "./starter.js";
+import * as AI from "./describe.js";          // ✍️ "Describe it" (stage 4): one row on the new page, "Change it" on Try
 
 const esc = UI.esc;
 const safe = (fn, d) => { try { const v = fn(); return v === undefined ? d : v; } catch (e) { return d; } };
@@ -77,11 +78,11 @@ function load() {
     const j = safe(() => JSON.parse(localStorage.getItem(TUNE.draftKey) || "null"), null);
     if (j && typeof j === "object" && Array.isArray(j.list)) {
         D.n = Math.max(1, Math.min(999999, j.n | 0));
-        for (const d of j.list.slice(0, TUNE.draftsKept)) if (d && typeof d.src === "string" && d.src.length <= LIMITS.src * 2 && /^my\.\d{1,6}$/.test(d.id) && !D.list.some(x => x.id === d.id)) D.list.push({ id: d.id, src: d.src, at: +d.at || 0 });
+        for (const d of j.list.slice(0, TUNE.draftsKept)) if (d && typeof d.src === "string" && d.src.length <= LIMITS.src * 2 && /^my\.\d{1,6}$/.test(d.id) && !D.list.some(x => x.id === d.id)) D.list.push(Object.assign({ id: d.id, src: d.src, at: +d.at || 0 }, /^a[a-z0-9]{5,16}$/.test(d.g) ? { g: d.g, gs: String(d.gs || "") } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}));          // (g: this draft's app in the Grove · gs: a mark of the text that was sent)
     }
     for (const d of D.list) sync(d);
 }
-function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => ({ id: d.id, src: d.src, at: d.at })) })); return true; }, false); }
+function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {})) })); return true; }, false); }
 const cap = () => DRAFTS[H.tier()] || 0;
 const byId = id => D.list.find(d => d.id === id) || null;
 const cur = () => byId(H.NAV.id);
@@ -101,6 +102,8 @@ function create(src, tab) {
     open(d.id, tab);
     return d;
 }
+/** One that was written for her (describe.js): kept even when the phone filled up meanwhile. ai: 1 stays on it — the reviewers are told. */
+function add(src, o = {}) { load(); const d = Object.assign({ id: "my." + D.n++, src: String(src), at: Date.now() }, o); D.list.push(d); sync(d); write(); return d; }
 function destroy(id) {
     const i = D.list.findIndex(d => d.id === id); if (i < 0) return false;
     if (H.RUN.app && H.RUN.app.id === id) H.stopApp();
@@ -111,7 +114,7 @@ function destroy(id) {
 function open(id, tab) {
     load(); const d = byId(id); if (!d) return false;
     const N = H.NAV; N.page = "make"; N.id = id; N.tab = tab || (d.ok ? "try" : "steps"); N.card = null; N.add = null; N.pick = null; N.peek = false; N.ask = false;
-    W.form = null; W.sure = ""; W.pipErr = null;
+    W.form = null; W.sure = ""; W.pipErr = null; if (d.fresh) { d.fresh = false; write(); }
     return true;
 }
 function model(d) {
@@ -135,7 +138,8 @@ function tryHtml(d) {
         return h + btn("Back to the app", "unpeek", "b-primary");
     }
     if (!d.ok) return `<div class="lp-card pa-err"><b>It can't run yet</b><small>${esc(lineOf(d.error))}</small></div>` + btn("Show me where", "fix", "b-primary") + `<p class="lp-note">Half-built is fine. Fix this one thing and Try runs it.</p>`;
-    return `<div class="pw-stage" id="pwStage"></div><div class="pw-foot">${btn("Start again", "restart", "b-quiet b-small")}${btn("Variables", "peek", "b-quiet b-small")}</div>`;
+    return `<div class="pw-stage" id="pwStage"></div><div class="pw-foot">${btn("Start again", "restart", "b-quiet b-small")}${btn("Variables", "peek", "b-quiet b-small")}${AI.live() ? btn("Change it", "say", "b-primary b-small") : ""}</div>` +
+        (W.undo && W.undo.id === d.id ? btn("Put it back the way it was", "undo", "b-quiet b-small") : "") + H.grove.strip(d);
 }
 
 // — Steps —
@@ -235,6 +239,16 @@ function after(d, r, then) {
     setSrc(d, r.src, false); W.form = null; W.sure = "";
     then(r); return true;
 }
+// typing: the game's keys must not hear it; Enter / Esc leaves a blank; Tab in the text is two spaces
+export function typing(box) {
+    for (const ev of ["keydown", "keyup", "keypress"]) box.addEventListener(ev, e => {
+        const inp = e.target && e.target.closest && e.target.closest("input.pa-in, textarea.pw-code"); if (!inp || inp.closest("#pwStage")) return;
+        e.stopPropagation();
+        if (ev !== "keydown") return;
+        if (e.key === "Escape" || (e.key === "Enter" && inp.tagName === "INPUT")) { e.preventDefault(); inp.blur(); }
+        else if (e.key === "Tab" && inp.tagName === "TEXTAREA") { e.preventDefault(); const a = inp.selectionStart, b = inp.selectionEnd; inp.value = inp.value.slice(0, a) + "  " + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a + 2; }
+    });
+}
 function drawMake(el, d) {
     const N = H.NAV, tab = N.tab, box = document.createElement("div");
     box.className = "pa pw"; box.style.setProperty("--pc", UI.colourOf(d.colour, d.id));
@@ -272,7 +286,10 @@ function drawMake(el, d) {
         const what = x.dataset.do;
         if (what !== "remove" && what !== "del") W.sure = "";
         switch (what) {
+            case "grove": H.grove.openSend(d.id); return go({ top: true });
             case "restart": H.stopApp(); return go({ top: true });
+            case "say": AI.open(d); return go({ top: true });
+            case "undo": { const u = W.undo; W.undo = null; if (u && u.id === d.id) setSrc(d, u.src, false); return go({ top: true }); }
             case "peek": N.peek = true; return go({ top: true });
             case "unpeek": N.peek = false; return go({ top: true });
             case "fix": case "topip": {
@@ -300,14 +317,7 @@ function drawMake(el, d) {
                 destroy(d.id); H.toast("Deleted."); return H.goHome("new");
         }
     });
-    // typing: the game's keys must not hear it; Enter / Esc leaves a blank; Tab in the text is two spaces
-    for (const ev of ["keydown", "keyup", "keypress"]) box.addEventListener(ev, e => {
-        const inp = e.target && e.target.closest && e.target.closest("input.pa-in, textarea.pw-code"); if (!inp || inp.closest("#pwStage")) return;
-        e.stopPropagation();
-        if (ev !== "keydown") return;
-        if (e.key === "Escape" || (e.key === "Enter" && inp.tagName === "INPUT")) { e.preventDefault(); inp.blur(); }
-        else if (e.key === "Tab" && inp.tagName === "TEXTAREA") { e.preventDefault(); const a = inp.selectionStart, b = inp.selectionEnd; inp.value = inp.value.slice(0, a) + "  " + inp.value.slice(b); inp.selectionStart = inp.selectionEnd = a + 2; }
-    });
+    typing(box);
     box.addEventListener("change", e => { const code = e.target && e.target.id === "pwCode" ? e.target : null; if (code && code.value !== d.src && cur() === d) setSrc(d, code.value, false); });
 }
 function drawNew(el) {
@@ -316,13 +326,15 @@ function drawNew(el) {
     let h = `<div class="pa" style="--pc:#7A6FD6"><p class="pa-sec">Make an app · ${n} of ${c}</p>`;
     if (full) h += `<p class="lp-note">Your phone keeps ${c} apps of your own. Delete one to start another. A bigger ${esc(KUMQUAT)} keeps more.</p>`;
     else {
-        h += `<p class="pa-t s-dim">Start from one that works and change it. Nobody else sees what you make here.</p>`;
+        h += `<p class="pa-t s-dim">Start from one that works and change it. ${H.grove.can() ? "Nobody else sees it until you send it to the Grove." : "Nobody else sees what you make here."}</p>`;
+        h += AI.rowHtml();
         h += `<button class="btn lp-row pa-row" data-new="blank">${UI.tile("sparkle", "#7A6FD6", "blank")}<span class="lp-tx"><b>Start from nothing</b><small>One screen, one button</small></span></button>`;
         h += ALL.map((a, i) => { const r = H.REG.get(a.id) || safe(() => { const c2 = compile(a.src, H.SDK); return { name: c2.ast.name, glyph: c2.ast.icon ? c2.ast.icon.glyph : "", colour: c2.ast.icon ? c2.ast.icon.colour : "" }; }, { name: a.id }); return `<button class="btn lp-row pa-row" data-new="${i}">${UI.tile(r.glyph, r.colour, a.id)}<span class="lp-tx"><b>${esc(r.name)}</b><small>${esc(a.blurb)}</small></span></button>`; }).join("");
     }
     el.innerHTML = h + `</div>`;
     el.firstChild.addEventListener("click", e => {
         const x = e.target.closest("[data-new]"); if (!x) return;
+        if (x.dataset.new === "say") { AI.open(null); return go({ top: true }); }
         const src = x.dataset.new === "blank" ? ST.BLANK : ST.remix(ALL[+x.dataset.new].src, H.SDK, D.list.map(y => y.name));
         if (!create(src, "try")) H.toast(`Your phone keeps ${cap()} apps of your own.`);
         go({ top: true });
@@ -331,6 +343,8 @@ function drawNew(el) {
 /** The folder asks: draw the Workshop's page (false = not mine: go home). */
 function draw(el) {
     load();
+    AI.wake();
+    if (H.NAV.page === "say") { if (!AI.live() && !AI.AI.job) H.NAV.page = "new"; else { AI.draw(el); return true; } }
     if (H.NAV.page === "new") { drawNew(el); return true; }
     const d = cur(); if (!d) return false;
     drawMake(el, d); return true;
@@ -338,6 +352,7 @@ function draw(el) {
 /** ○ / ‹ inside the Workshop. → true (handled) */
 function back() {
     const N = H.NAV;
+    if (N.page === "say") return AI.back();
     if (N.page === "new") { H.goHome("new"); return true; }
     const d = cur(); if (!d) { H.goHome(); return true; }
     if (N.pick) { const k = N.pick; N.pick = null; go({ top: true }, `[data-pick="${k}"]`); return true; }
@@ -350,22 +365,25 @@ function back() {
 }
 /** The folder's front page: her own apps (and the way in). */
 function homeHtml() {
-    load();
-    const c = cap(); if (!c && !D.list.length) return "";
-    const cell = d => `<button class="btn pa-app" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.ok ? "" : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`;
-    if (!D.list.length) return `<p class="pa-sec">Made by you</p><button class="btn lp-row pa-row" data-draft="new">${UI.tile("sparkle", "#7A6FD6", "new")}<span class="lp-tx"><b>Make your own app</b><small>Start from one that works and change it</small></span></button>`;
-    return `<p class="pa-sec">Made by you · ${D.list.length} of ${c}</p><div class="pa-grid">${D.list.map(cell).join("")}${D.list.length < c ? `<button class="btn pa-app" data-draft="new"><span class="pw-plus">+</span><small>New</small></button>` : ""}</div>` +
+    load(); AI.wake();
+    const c = cap(), busy = AI.cellHtml(); if (!c && !D.list.length) return "";
+    const cell = d => `<button class="btn pa-app" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.fresh ? `<i class="pw-new">New</i>` : d.ok ? H.grove.mark(d) : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`;
+    if (!D.list.length && !busy) return `<p class="pa-sec">Made by you</p><button class="btn lp-row pa-row" data-wide="1" data-draft="new">${UI.tile("sparkle", "#7A6FD6", "new")}<span class="lp-tx"><b>Make your own app</b><small>Start from one that works and change it</small></span></button>`;
+    return `<p class="pa-sec">Made by you · ${D.list.length} of ${c}</p><div class="pa-grid">${D.list.map(cell).join("")}${busy}${D.list.length < c ? `<button class="btn pa-app" data-draft="new"><span class="pw-plus">+</span><small>New</small></button>` : ""}</div>` +
         (D.list.length >= c ? `<p class="lp-note" id="pwFull">Your phone keeps ${c} apps of your own. Delete one to make another${c < DRAFTS[DRAFTS.length - 1] ? `; a bigger ${esc(KUMQUAT)} keeps more` : ""}.</p>` : "");
 }
 
 export function init(hands) {
     H = hands;
-    return {
-        draw, back, homeHtml, open, create, destroy, load,
+    const WS = {
+        draw, back, homeHtml, open, create, destroy, load, write,
+        /** Her draft at a line of its text: that card in Steps (or the text itself when Steps can't read it). */
+        atLine(d, ln) { open(d.id, "steps"); const m = model(d); if (!m.ok) { H.NAV.tab = "pip"; return; } let c = null; for (const y of m.cards) if (y.ln <= ln && (!c || y.ln >= c.ln)) c = y; if (c && ln > 0) H.NAV.card = c.ln; },
         /** A copy of app `id` to change (→ its page), or null when her phone is full of her own. */
         remix(id) { load(); const a = H.REG.get(id); if (!a) return null; return create(ST.remix(a.src, H.SDK, D.list.map(y => y.name)), "try"); },
         newPage() { load(); const N = H.NAV; N.page = "new"; N.ask = false; },
-        list: () => { load(); return D.list.map(d => ({ id: d.id, name: d.name, ok: d.ok })); },
-        cap, byId: id => { load(); return byId(id); }, setSrc, model, W, D,
+        list: () => { load(); return D.list.map(d => ({ id: d.id, name: d.name, ok: d.ok, ai: d.ai ? 1 : 0, grove: H.grove.state(d) })); },
+        cap, byId: id => { load(); return byId(id); }, setSrc, model, W, D, add, room: () => { load(); return D.list.length < cap(); },
     };
+    AI.init(H, WS); return WS;
 }

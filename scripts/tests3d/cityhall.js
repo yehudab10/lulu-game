@@ -61,7 +61,8 @@ module.exports = {
     };
     const onScreen = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.offsetParent === null) return "absent"; const r = e.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; })()`);
     const seg = async (label, kinds) => { const r = await W.report(t); W.log(r); W.check(t, label, r, kinds); await W.reset(t); return r; };
-    const tapThrough = async n => { for (let i = 0; i < n; i++) await t.tap(0); };
+    // (with every feature on, a talk here can end in the Big Idea's screen: pressing on in it must never start one, and it's shut again before the next spot)
+    const tapThrough = async n => { for (let i = 0; i < n; i++) await t.tap(0); await t.frames(2); await t.L(`(() => { for (let k = 0; k < 4; k++) { const b = document.querySelector("#biClose") || document.querySelector("#biBack"); if (!b) break; b.click(); } return true; })()`); };
     const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
     /** Answer the open dialogue: the option matching re (else tap through lines) until \`done\` (page code) is true. */
     async function answer(re, done = null, max = 200) {

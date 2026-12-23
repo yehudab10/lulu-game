@@ -305,6 +305,30 @@ export function showRewarded(onReward) {
     return true;
 }
 
+// ── an ad for more "Describe it" builds (features/apps/describe.js; ci/appdescribe) ──────────────────────────────────
+// The SAME rewarded unit, shown only by her own tap, once a tap, at a calm moment. It pays NO COINS: the +50 lives in the two buttons that
+// offer coins, not in showRewarded; what this one is worth is the relay's business. Closed early = nothing.
+/** "ready" · "none" (no ad here) · "busy" (she's driving, chased, in the middle of something) */
+export function buildAdState() {
+    if (!modeOK() || !S.rewardedReady || S.hold) return "none";
+    if (ctx.skipping || (ctx.cutscene && ctx.cutscene.active && ctx.cutscene.active()) || (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0))) return "busy";
+    if (ctx.hustle && ctx.hustle.job) return "busy";
+    const onFoot = ctx.state === "footRun" && ctx.foot && ctx.foot.phase === "walk", parked = ctx.state === "playing" && Math.abs((ctx.car && ctx.car.speed) || 0) < 1, inside = ctx.state === "interior" || ctx.state === "home";
+    return onFoot || parked || inside ? "ready" : "busy";
+}
+/** Show it. ticket: the relay's one-time word; ssv: Google is asked to carry it to the relay itself. → "watched" | "early" | "none" */
+export async function watchForBuild(ticket, ssv) {
+    if (buildAdState() !== "ready") return "none";
+    const ad = AdMob();
+    if (ssv) { S.rewardedReady = false; note("prep:build"); try { await Promise.resolve(ad.prepareRewardVideoAd({ adId: ADMOB.rewardedId, isTesting: ADMOB.isTesting, ssv: { customData: ticket } })); S.rewardedReady = true; } catch (e) { prepRewarded(); return "none"; } if (buildAdState() !== "ready") return "none"; }
+    return new Promise(done => {
+        let got = false, shown = false, over = false;
+        const end = how => { if (over) return; over = true; off(); S.rewardCb = null; note("build:" + how); done(how); };
+        const off = on("ads:hold", e => { if (!e || e.kind !== "rewarded" || e.on) return; shown = e.how === "dismissed" || e.how === "timeout"; setTimeout(() => end(got ? "watched" : shown ? "early" : "none"), got ? 0 : 900); });          // (the "she earned it" may come a moment after the "closed")
+        if (!showRewarded(() => { got = true; })) end("none");
+    });
+}
+
 // ── the game-over card's 📺 button ───────────────────────────────────────
 function addRewardButton() {
     if (!rewardedAvailable() || !H.screenOpen()) return;
@@ -349,7 +373,7 @@ ctx.ads = {
     get ready() { return S.ready; },
     get att() { return S.att; },
     get rewardedReady() { return S.rewardedReady; },
-    rewardedAvailable, showRewarded,
+    rewardedAvailable, showRewarded, buildAdState, watchForBuild,
     /** An ad is on screen (the game is holding). */
     get holding() { return !!S.hold; },
     calmNow,

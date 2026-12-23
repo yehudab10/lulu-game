@@ -112,7 +112,7 @@ export function open(o = {}) {
     fresh({ where: o.where, how: o.how || (mayor ? "order" : undefined) });
     if (o.idea && !I.check(o.idea)) { V.idea = I.clean(o.idea); V.fixed = I.WHERE[V.idea.where].town; }
     for (const k of ["do", "what"]) if (o[k]) V.idea = I.put(V.idea, k, o[k], Object.assign(o0(), { town }));
-    return paint("biGo");
+    return paint("biW_do");          // (a word, never "do it": one press too many at the end of a talk used to start an idea and pay for it)
 }
 export function close() {
     if (!V.open) return;
@@ -255,7 +255,7 @@ function rivalPage(r) {
     const html = `<div class="bi"><p class="bi-ask">${esc(OTHERS.rivalAsk)}</p><div class="bi-grid bi-what">${L.map((i, k) => `<button class="bi-c" id="biR_${k}" data-k="${k}" style="--i:${k}">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 32)}<span><b>${esc(["camp", "shop", "ride", "work"].includes(I.WHAT[i.what].kind) ? I.WHAT[i.what].card : cap(I.gist(i)))}</b><small>${esc(cap(I.WHERE[i.where].say))}, ${fmt(I.price(i, E.worldOf(i)).hers)} coins</small></span></button>`).join("")}</div>
       <div class="bi-go"><button class="btn alt" id="biBack">${icon("back", { size: 20 })}${UI.back}</button></div></div>`;
     const card = H.showScreen(html, [], { onBack: back, focus: "biR_0", cls: "bi-card icons", onPause: close });
-    card.querySelectorAll(".bi-c").forEach(b => b.addEventListener("click", () => { V.idea = L[+b.dataset.k]; V.fixed = I.WHERE[V.idea.where].town; V.spot = V.idea.where; V.lead = ""; V.slot = ""; V.reply = null; V.seed = V.idea.seed; ui("pick"); paint("biGo"); }));
+    card.querySelectorAll(".bi-c").forEach(b => b.addEventListener("click", () => { V.idea = L[+b.dataset.k]; V.fixed = I.WHERE[V.idea.where].town; V.spot = V.idea.where; V.lead = ""; V.slot = ""; V.reply = null; V.seed = V.idea.seed; ui("pick"); paint("biW_do"); }));
     card.querySelector("#biBack").addEventListener("click", back); H.refreshFocus(true); return true;
 }
 /** Somebody else's idea: who wants it, who's against it with her, back it or fight it. */

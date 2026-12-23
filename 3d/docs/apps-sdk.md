@@ -243,7 +243,7 @@ player, chat, the internet, links, files, photos, the microphone, real location 
 
 A phone keeps 4 / 10 / 20 apps (Kumquat 7 / 7 Pro / Ultra). The Kumquat Mini has no Apps.
 
-## The three apps on the phone, and seven examples
+## The three apps on the phone, and six examples
 
 All ten are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`. Only the first three are
 on a phone; the rest are examples (the Workshop will offer them as things to start from).

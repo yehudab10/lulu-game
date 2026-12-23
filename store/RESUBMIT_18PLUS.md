@@ -137,6 +137,32 @@ UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
 ```
 
+### The Grove (apps that players make for each other): swap these lines in on the day it is switched on
+
+Built 2026-12-23 (roadmap 63 stage 3), switched off on the server until the coordinator turns it on. The note above is true while it is
+off. **Once it is on, make these changes in the note above, which is what gets pasted** (it is then 3,985 of Apple's 4,000
+characters). It is content that users make, the kind of thing App Review asks about (guidelines 1.2, 1.2.1 and 4.7):
+
+- Replace: `- APPS WORKSHOP: mini-apps in a toy language on the in-game phone; no network/device access; not shared.`
+  With: `- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write as plain text in a toy language (source viewable; no network/device access, coins or links). Word filter, then our reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone.`
+- Replace: `comic effects and a cost: hospital; driving tipsy: a traffic stop, court.`
+  With: `comic effects and a cost: hospital, a traffic stop, court.`
+- Take out: `Also: jobs, shops, homes, a bank (coins), pets, a farm.`
+- Replace: `do jobs together, share a wanted level and a cell, pay each other's bail.`
+  With: `do jobs together and share a cell.`
+- Replace: `FARM PENS: a player's animals (names from a list) stay while she's away.`
+  With: `FARM PENS: animals named from a list.`
+- Take out: `Stick = walk; hand button = interact.`
+- Take out: `Casino players share one roulette wheel.`
+
+**App Privacy**, the row *User Content → Other User Content*, add: "the small apps a player writes and sends in for other players, which
+of those apps she keeps, and a report she makes about one".
+
+**Description**, the "FRIENDS" block, add: "The little apps players make are read by a reviewer before anyone else gets them."
+
+If Apple ever objects: `WORLD.appsIos` to 0 on the server takes the Grove out of the iPhone app within the hour, with no release. The
+website keeps it.
+
 > The last paragraph ("UPDATES") says what the owner decided on 2026-12-13: the app keeps updating itself,
 > and the rating, the store page and these notes are kept true to the game. It is honest only if this file
 > really is kept current — and Apple reads the notes only when you submit. So when something of a new KIND
@@ -192,3 +218,20 @@ the farm added on 2026-12-13 (`features/pets`, `features/pets/store`, `features/
 (`3d/js/core/ctx.js`), `features/casino`, `features/lottery`, `features/buzz`, `features/power/plaques.js`,
 `features/playershops`, `features/apps`, `features/bank`, `features/native/ads.js`, and the server's
 `/plaques/config` and `/shops/config` (both answer, so plaques and player shops are live for everyone).
+
+---
+
+## ✍️ "Describe it" (apps written from a sentence): what to change ON THE DAY IT IS SWITCHED ON (`WORLD.appsAi`, not before)
+
+It is off until the owner has connected the server to his Anthropic account. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
+4,000, so its PET NAMES line has to give room; count again):
+
+1. **Notes for review**, instead of the line that begins "- PET NAMES":
+   `- PET NAMES: same filter. APP WRITER: after a notice, a typed wish goes to Anthropic's Claude; it writes a mini-app.`
+   (15 characters more: it fits once the Grove's changes above are in, 3,985 + 15 = 4,000. Before them, take a few words out of another line.)
+2. **App Privacy**: Other User Content also covers "the sentence a player types to have an in-game app written": purpose *App Functionality*,
+   **not linked** to the user (no name, number or device is sent with it), **not used for tracking**. It is shared with a third party (Anthropic).
+3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the game shows a screen before the first use that names Anthropic's
+   Claude, with "OK" and "Not now". Nothing is sent before OK.
+4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
+5. **Ads**: the same rewarded ad as now, by her own tap, gives five more tries and never coins (`WORLD.appsAiAds`).
