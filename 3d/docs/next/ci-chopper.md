@@ -48,7 +48,7 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 **Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. And the helicopter itself, once it's hers (18,000).
 
 ## Left, in this order
-1. Steps 2 + 3: `runlocal --close` on their sha, then send it. Looked at: pink, gold, the sheet over the bubble. Not looked at yet: the block, the officer and the gold upright.
+1. Steps 2 + 3: `runlocal --close` on their sha, then send it. Looked at: pink, gold, the sheet over the bubble. All of it upright too (`CH_UP=1`).
 2. **Pads**: JFK's private stand, Manhattan's edge (its own far origin: a cloud as the seam, `ctx.town.prebuildFar`), `addPad` for ci/yacht. Said in the contract, not built.
 
 ## What to know

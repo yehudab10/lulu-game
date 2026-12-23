@@ -1,7 +1,7 @@
 // 🏘️ What the helicopter does to the block (features/chopper/block.js + roof.js): Mr. Blech's papers blow about and she picks them up, the line, two
 // alarms, Mrs. Feldheim's petition and its ends, City Hall when nobody settles it; the wedding hall's roof, Officer Blum, the laminated permit.
 module.exports = {
-  name: "chopperblock", viewport: { width: 844, height: 390 }, query: "&enable=chopper,foot,town,world,atmos,law,life,cityhall&randomCalls=0",
+  name: "chopperblock", viewport: process.env.CH_UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, query: "&enable=chopper,foot,town,world,atmos,law,life,cityhall&randomCalls=0",
   save2d: { totalCoins: 6000 }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, D = `ctx.chopper.debug`, R = `__lulu3d.ctx.chopper.debug.R.on`, coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);

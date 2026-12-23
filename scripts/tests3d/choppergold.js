@@ -1,7 +1,7 @@
 // ✨ Gold everything (features/chopper/gold.js, roadmap 102): Big Mottel plates her car at his shop — it shows on every copy of it, it is heavier, a cop looks
 // twice, knocks scratch it, he polishes it; his brother's toilet stands in her own living room and knows her name; the phone's case. Coins only go out.
 module.exports = {
-  name: "choppergold", viewport: { width: 844, height: 390 }, query: "&enable=chopper,carcare,cars,storefronts,town,foot,realestate,interiors,decor,atmos,law,phonestore",
+  name: "choppergold", viewport: process.env.CH_UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, query: "&enable=chopper,carcare,cars,storefronts,town,foot,realestate,interiors,decor,atmos,law,phonestore",
   save2d: { totalCoins: 90000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, D = `ctx.carcare.debug`, coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), cond = () => g(`Object.assign({}, ctx.carcare.cond("pink"))`), tick = () => g(`(${D}.S.t = 99, true)`).then(() => t.frames(3));
