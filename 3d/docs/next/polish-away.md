@@ -175,8 +175,8 @@ tables with a finger. Test `dinner`. People talk about it (`connect/tales.js ›
 **The kerb (`abroad` 1 red in 3).** The sherut can't leave by itself: a ✋ that came as the last letter landed answered with the FIRST row (Jerusalem). A player who taps to hurry the words does that too → `core/dialog.js › fresh`: for 0.22 s after the words
 finish by themselves a press isn't an answer (tapping a row still is; a press that finishes the words itself works as before). The test also stopped pressing while the rows are still coming.
 **Business class** had never been looked at: the wall in front of her hid her dinner and half her face (`cabin.js`: a low wall, the screen comes up for the map). The meal upright has her whole head. Test `bizcabin`.
-**NOT played:** a missed flight, the suite's balcony, a bunk at Yalla Yalla, Ruchie's couch by finger, the whole flight home in one go; a friend at the dinner table (`mate` is written, never seen with two pages); the other five dishes (only chicken + kebabs were on the table);
-the restaurant's front by night; economy's meal upright (same lens as business, seen there).
+**NOT played:** a missed flight, the suite's balcony, a bunk at Yalla Yalla, Ruchie's couch by finger, the whole flight home in one go; a friend at the dinner table (`mate` is written, never seen with two pages); the other five dishes (seen on the table; only chicken + kebabs were eaten);
+economy's meal upright (same lens as business, seen there).
 Seen, not fixed: in Tel Aviv there's still only the bar + the kiosk; 🍽️ is drawn as a slice of pizza on the ✋.
 
 ## Job 3: the car whose place isn't a number
