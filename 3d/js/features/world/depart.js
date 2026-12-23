@@ -129,7 +129,7 @@ function marker() {
 /** Dina, from the step, before Lulu's first drive ever. */
 const DINA_FIRST = ["If you crash it, can I have your room?", "Drive slow. I'm in your will. I checked.", "I told everybody you know how to drive. Don't make me a liar."];
 // (while Ima sends her off for the first time, nobody else on the street has the floor)
-on("boot", () => { if (ctx.foot && ctx.foot.hushSay) ctx.foot.hushSay(a => D.live && D.first && D.t < 16.5 && ctx.state === "footRun" && !D.left && a !== (home.people.ima || {}).obj && a !== (home.people.dina || {}).obj); });
+on("boot", () => { if (ctx.foot && ctx.foot.hushSay) ctx.foot.hushSay((a, own) => !own && D.live && D.first && D.t < 16.5 && ctx.state === "footRun" && !D.left && a !== (home.people.ima || {}).obj && a !== (home.people.dina || {}).obj); });
 function imaSay(text, dur = 3.2) {
     const ima = home.people.ima;
     if (!text || !ima || !ima.obj.visible) return false;
