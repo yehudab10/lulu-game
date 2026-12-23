@@ -72,7 +72,7 @@ One view of a busy pavement, noon, MEDIUM, 844 × 390, one frame each way, shado
 | Coney, Surf Ave | 154 → 152 | 356k → 318k |
 | Manhattan, Broadway | 121 → 118 | 264k → 236k |
 
-Not measured: time (pairs), memory (38 bodies hold ~4.2 MB of vertices whoever is about; the block's 26 held ~2.8), HIGH, LOW, night, rain.
+Not measured: time (pairs), the card's memory in the running game (worked out: room for 38 bodies = 3.0 MB of vertices + index, whoever is about: 14 big places, 27 small; the block's 26 equal ones took 2.7), HIGH, LOW, night, rain.
 **Decided:** plain townspeople only (`crowd.js › PLAIN`, `HAS`); new parts: dark glasses, a badge · LOW keeps today's people (it has the room for them in the numbers above, nobody has looked at it) · an e-bike rider keeps today's body (the seat, the pedals) · a hand that goes up lets go of its shopping bag · the self-check for the people waits while the block's own is running.
 **Seen, not done:** a bubbe's portrait in the dialogue box is framed a little low (`core/portrait.js` frames today's head) · today's and new figures stand side by side wherever a named character or a uniform is about · people still turn by swinging round.
 

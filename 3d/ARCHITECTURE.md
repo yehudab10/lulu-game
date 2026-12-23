@@ -7036,7 +7036,7 @@ The new look of one block, and the people on it. `index.js` = the switch (`SWITC
   small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
   A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
   26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
-* **The people are the TOWN's** (`town.js`, 2026-12-23): one `Folk` per town (Midwood, Lakewood, Coney, Manhattan; 38 bodies, 44 on HIGH), hung in the town's frame, for the crowd within
+* **The people are the TOWN's** (`town.js`, 2026-12-23): one `Folk` per town (Midwood, Lakewood, Coney, Manhattan; 38 bodies: `people.js › NEAR / FAR`, 14 big places in the shared buffer + 27 small, under 65,536 corners; a richer outfit → raise them), hung in the town's frame, for the crowd within
   ~34 m + the townsfolk spawned one by one; the block's people are the same ones (`PF.block` = there they stand with the block, 5.5 cm up). Rooms, trains, Israel's towns: today's figures. `SWITCH.people` = its levels.
   Nobody changes bodies where she can see it (`may`: off the screen, or > 26 m off). The near figures throw a real shadow (`Folk.casts`: one more draw in the shadow pass).
   A clip for what a clip knows; what a feature does with somebody's limbs (a gesture `act()`, a hand held out, a job's loop, an arm it turns itself, a book, a rake) is read off the old

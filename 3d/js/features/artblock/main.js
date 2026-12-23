@@ -99,7 +99,7 @@ function frame(dt) {
     follow(AB.built); shade(AB.built); if ((AB.lodT = (AB.lodT || 0) + 1) % 8 === 1) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); for (const p of AB.built.piles) p.lod(MID.x, MID.z); } if ((AB.hourT = (AB.hourT || 0) - (dt || 0)) <= 0) { AB.hourT = 2; for (const r of AB.built.rollers) r.shut = closedNow(r.F); } rollShutters(AB.built, F => AB.built.rollers.find(r => r.F === F).shut, dt || 0.016);
 }
 /** (whatever goes wrong here, she keeps her street: today's look, for the rest of this visit) */
-hook("prerender", dt => { if (AB.fault) return; try { frame(dt); const T = ctx.town && ctx.town.built; if (T && !casting) installCaster(); townFrame(T, AB.now || (player ? peopleWanted() : PF.on), Math.min(0.1, dt || 0.016)); if (player) checkFrame(AB, flip, true, PF); } catch (e) { console.error("[artblock]", e); if (player) { AB.fault = e; try { stop(); townStop(); } catch (q) { console.error("[artblock] stop", q); } } } });
+hook("prerender", dt => { if (AB.fault) return; try { frame(dt); const T = ctx.town && ctx.town.built; if (T && !casting) installCaster(); townFrame(T, AB.now || (player ? peopleWanted() : true), Math.min(0.1, dt || 0.016)); if (player) checkFrame(AB, flip, true, PF); } catch (e) { console.error("[artblock]", e); if (player) { AB.fault = e; try { stop(); townStop(); } catch (q) { console.error("[artblock] stop", q); } } } });
 if (player) hook("prerenderView", () => { if (!AB.fault) checkFrame(AB, flip, false, PF); });          // (a room has its own picture: the block isn't in it)
 dropped(() => { PF.on = false; if (AB.ready) { flip(false); stop(); } townStop(); });
 on("town:leave", () => { if (AB.T) stop(); townStop(); });

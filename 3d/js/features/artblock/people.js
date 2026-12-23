@@ -51,15 +51,18 @@ function table(node) {      // the mesh's plain arrays + its triangles by part
     const I = g.index.array, by = new Map(); for (let t = 0; t < I.length; t += 3) { const p = K[I[t] * 4 + 2]; let l = by.get(p); if (!l) by.set(p, l = []); l.push(I[t], I[t + 1], I[t + 2]); }
     return { P, N, T, C, K, B, W, by };
 }
+/** A place in the shared buffer: corners, index entries (the richest outfits today: 2,098 / 9,414 near, 1,256 / 5,190 far) · most: near figures at once. All of them stay under 65,536 corners. */
+const NEAR = { n: 2150, i: 9600, most: 14 }, FAR = { n: 1290, i: 5400 };
 export class Folk {
     constructor({ near, far, moves, map }, max = 26, U = { night: { value: 0 } }) {
-        this.M = moves; this.max = max; this.near = table(near); this.far = table(far); this.VN = 2300; this.IN = 2900 * 3; this.builds = {}; this.people = [];
-        const V = max * this.VN, g = this.geo = new THREE.BufferGeometry(), at = (n, C, s, z) => { const a = new THREE.BufferAttribute(new C(V * s), s, z); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+        this.M = moves; this.max = max; this.near = table(near); this.far = table(far); this.near0 = Math.min(NEAR.most, Math.ceil(max * 0.37)); const small = Math.max(1, max - Math.floor(this.near0 * 0.8)); this.builds = {}; this.people = [];
+        let V = 0; this.rooms = []; const room = (n, v) => { for (let i = 0; i < n; i++) { this.rooms.push({ base: V, n: v, used: false }); V += v; } }; room(this.near0, NEAR.n); room(small, FAR.n);          // (places in the shared buffer: some big enough for the near figure, the rest for the far one)
+        const g = this.geo = new THREE.BufferGeometry(), at = (n, C, s, z) => { const a = new THREE.BufferAttribute(new C(V * s), s, z); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
         this.A = { position: at("position", Float32Array, 3, false), normal: at("normal", Int8Array, 4, true), uv: at("uv", Float32Array, 2, false), acol: at("acol", Uint8Array, 4, true), aks: at("aks", Uint8Array, 4, false), abone: at("abone", Uint8Array, 4, false), awt: at("awt", Uint8Array, 4, true) };
-        g.setIndex(new THREE.BufferAttribute(new (V > 65535 ? Uint32Array : Uint16Array)(max * this.IN), 1)); g.index.setUsage(THREE.DynamicDrawUsage); g.setDrawRange(0, 0);
+        g.setIndex(new THREE.BufferAttribute(new (V > 65535 ? Uint32Array : Uint16Array)(this.near0 * NEAR.i + small * FAR.i), 1)); g.index.setUsage(THREE.DynamicDrawUsage); g.setDrawRange(0, 0);
         this.rows = new Float32Array(WIDE * max * 4); const t = this.tex = new THREE.DataTexture(this.rows, WIDE, max, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false;
         this.mat = folkMaterial(map, U); this.mat.userData.row.value = t; this.mesh = new THREE.Mesh(g, this.mat); this.mesh.name = "artblock:folk"; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.receiveShadow = true;
-        this.slots = Array.from({ length: max }, (_, i) => ({ i, key: "", n: 0, idx: null, used: false })); this.dirty = true;
+        this.slots = Array.from({ length: max }, (_, i) => ({ i, key: "", n: 0, idx: null, used: false, v: null })); this.dirty = true;
     }
     /** The near figures throw the sun's shadow (one more draw in the shadow pass): main.js calls shadow(true / false) round it. */
     casts(on) { this.cast = on; if (!on || this.mesh.customDepthMaterial) return; const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = sh => { sh.uniforms.abRows = this.mat.userData.row; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + BONES_GLSL).replace("#include <begin_vertex>", BONES_MAT + POS_GLSL); }; d.customProgramCacheKey = () => "artfolkdepth1"; this.mesh.customDepthMaterial = d; }
@@ -67,14 +70,16 @@ export class Folk {
     build(name) { return this.builds[name] || (this.builds[name] = makeBuild(this.M, BUILDS[name] || {})); }
     get free() { let n = 0; for (const s of this.slots) if (!s.used) n++; return n; }
     spawn(o) { const s = this.slots.find(q => !q.used); if (!s) return null; s.used = true; const p = new Someone(this, s, o); this.people.push(p); this.dirty = true; return p; }
-    drop(p) { if (!p.slot) return; p.slot.used = false; p.slot = null; this.people.splice(this.people.indexOf(p), 1); this.dirty = true; }
+    drop(p) { if (!p.slot) return; p.slot.used = false; if (p.slot.v) { p.slot.v.used = false; p.slot.v = null; } p.slot.key = ""; p.slot = null; this.people.splice(this.people.indexOf(p), 1); this.dirty = true; }
     /** Copy a person's triangles into their slot (only when they're new, or change clothes / figure). */
     fill(p, far) {
-        const S = p.slot, key = (far ? "f" : "n") + p.mask.join(","); if (S.key === key) return; S.key = key; const G = far ? this.far : this.near, A = this.A, base = S.i * this.VN, map = new Map(), idx = [];
+        const S = p.slot; if (!far && !(S.v && S.v.n === NEAR.n) && !this.rooms.some(q => !q.used && q.n === NEAR.n)) far = true;          // (every big place taken: the far figure, close up, rather than nobody)
+        const key = (far ? "f" : "n") + p.mask.join(","); if (S.key === key) return; S.key = key; const want = far ? FAR.n : NEAR.n; if (!S.v || S.v.n !== want) { const v = this.rooms.find(q => !q.used && q.n === want) || S.v || this.rooms.find(q => !q.used); if (v !== S.v) { if (S.v) S.v.used = false; v.used = true; S.v = v; } }
+        const G = far ? this.far : this.near, A = this.A, base = S.v.base, VN = S.v.n, map = new Map(), idx = [];
         for (const part of p.mask) for (const v of G.by.get(part) || []) {
             let k = map.get(v);
             if (k === undefined) {
-                k = map.size; if (k >= this.VN) { console.warn("[artblock] a person too rich for the slot"); break; } map.set(v, k); const o = base + k;
+                k = map.size; if (k >= VN) { console.warn("[artblock] a person too rich for the slot"); break; } map.set(v, k); const o = base + k;
                 for (let q = 0; q < 3; q++) A.position.array[o * 3 + q] = G.P[v * 3 + q]; A.uv.array[o * 2] = G.T[v * 2]; A.uv.array[o * 2 + 1] = G.T[v * 2 + 1];
                 for (let q = 0; q < 4; q++) { A.normal.array[o * 4 + q] = G.N[v * 4 + q]; A.acol.array[o * 4 + q] = G.C[v * 4 + q]; A.aks.array[o * 4 + q] = G.K[v * 4 + q]; A.abone.array[o * 4 + q] = q === 3 ? S.i : G.B[v * 4 + q]; A.awt.array[o * 4 + q] = G.W[v * 4 + q]; }
             }
@@ -83,7 +88,7 @@ export class Folk {
         S.idx = idx; S.n = map.size; for (const a of Object.values(A)) { a.addUpdateRange(base * a.itemSize, map.size * a.itemSize); a.needsUpdate = true; } this.dirty = true;
     }
     end() {
-        const vis = this.people.filter(p => p.visible).sort((a, b) => (a.slot.key[0] === "n" ? 0 : 1) - (b.slot.key[0] === "n" ? 0 : 1)); let key = ""; for (const p of vis) key += p.slot.i + p.slot.key + ";";
+        const vis = this.people.filter(p => p.visible).sort((a, b) => (a.slot.key[0] === "n" ? 0 : 1) - (b.slot.key[0] === "n" ? 0 : 1)); let key = ""; for (const p of vis) key += p.slot.i + "@" + (p.slot.v ? p.slot.v.base : 0) + p.slot.key + ";";
         if (key !== this.key) { this.key = key; let n = 0; this.nearN = 0; const I = this.geo.index; for (const p of vis) { I.array.set(p.slot.idx, n); n += p.slot.idx.length; if (p.slot.key[0] === "n") this.nearN = n; } I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true; this.geo.setDrawRange(0, n); this.allN = n; this.tris = n / 3; }
         this.mesh.visible = vis.length > 0; this.tex.needsUpdate = true;
     }

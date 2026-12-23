@@ -17,7 +17,7 @@ import { LOOK } from "./check.js";
 
 export const TOWNS = new Set(["midwood", "lakewood", "coney", "manhattan"]);
 /** near: how far from the lens somebody gets a new body (m; the crowd's own full figures end at 30) · quiet: past this a change on the screen is a few pixels */
-export const REACH = { near: 34, off: 40, quiet: 26, max: { low: 18, medium: 38, high: 44 } };
+export const REACH = { near: 34, off: 40, quiet: 26, max: { low: 18, medium: 38, high: 38 } };
 export const PF = { on: false, force: 0, T: null, folk: null, load: null, group: null, crowd: null, locals: null, lulu: null, block: null, get ready() { return !!this.folk; } };
 const base = new URL("../../../assets/artblock/", import.meta.url).href;
 
