@@ -1,0 +1,51 @@
+// features/bigshot/fry-data.js — 🍟 A WHOLE RESTAURANT FOR ONE FRENCH FRY (landing 2): the words and the prices. The pizza shop in each town
+// (features/shops › rooms.js) empties for her; everybody watches through the window. A sink: nothing here pays, nothing heals. {s} = the man behind
+// the counter. Dairy kitchen: no meat on this menu, not even in a joke.
+export const FRY = {
+    price: 900, deal: 700, again: 1.25,          // the whole place · after haggling · × for every evening before this one (he knows she pays)
+    slices: 90, five: 50, line: 120, wait: 7,    // slices to go for whoever has to leave · the man's five minutes · pizza for the whole window · s in the line
+};
+export const L = {
+    end: "Get in line",
+    line: "You're behind me. I'm behind him. He's behind on everything. Forty minutes.",
+    lineRows: ["I'll wait", "Do you know who I am?", "‹ Never mind"],
+    waited: ["…Thirty-nine.", "He's buying for ELEVEN. He's asking each one on the phone.", "I'm in front! …He's closing for ten minutes. For HIS supper."],
+    who: ["No.", "Should I?", "…Are you Rivky's sister?", "I know who I am, and I'm next."],
+    knows: "I know who you are. You parked across my door in March. What do you want?",
+    whole: ["How much for the whole place?", "I'm buying this place", "‹ Nothing. I'll get in line"],
+    mother: "Buy it? From WHO? It's my MOTHER'S. Go upstairs, ask her. One man asked her, in 1994. He's a very good dishwasher.",
+    price: n => `The whole place? The tables, the oven, ME? *does it on a napkin* ${n}. And you tell them yourself.`,
+    priceRows: (n, d) => [`Done · ${n} 💰`, `${d}`, "‹ I'll get in line"],
+    haggle: d => `For ${d} they still get to WATCH. Through the window. I'm not a monster.`,
+    haggleRows: d => [`Let them watch · ${d} 💰`, "‹ I'll get in line"],
+    broke: "This says you have less than that. The end of the line is there. It's a nice line.",
+    tell: "Nu. They're looking at you. Say something.",
+    tellRows: n => ["Everybody out. Please.", `Slices to go for everybody · ${n} 💰`],
+    berish: "Berish?",
+    berishSays: "*clears his throat* Ladies. Gentlemen. There's a very nice sidewalk.",
+    out: { rude: ["I was NEXT. I've been next since Purim.", "She said please. I'm still insulted. But she said please.", "I'm not leaving. I'm standing closer to the DOOR."],
+        nice: ["Slices! She's paying! I take back my face.", "I was only here for the slice. Goodbye. Mazel tov.", "Two for me. One is for my husband. He isn't here. Two for me."],
+        quiet: ["*looks up at Berish. keeps looking up.* Good evening.", "I love the sidewalk. I was JUST saying.", "Is he a door? He's a door. I'm using the other door."] },
+    man: "I'm on my BREAK. Five minutes. I'm always five minutes.",
+    manRows: n => ["Fine. You stay. No talking", `Fifty for your five minutes · ${n} 💰`, "Then come sit with me"],
+    manSays: { stay: "Me? I'm not even here. *chews, very loudly*", go: "FIFTY? For five minutes? Lady, I have eleven more minutes in the car.", sit: "At the FANCY table? *wipes his hands on his other hands* I'm Moish. I drive." },
+    chef: "Chef Anshel", chefHi: "Good evening. I am Chef Anshel. I trained in Paris. …Paris, New Jersey. Tonight, for you alone: a salmon in nine sauces.",
+    chefRows: ["One french fry, please", "What else is there?"],
+    chefMore: "A mushroom that has never met another mushroom. A soup I sing to. A potato, forty ways.",
+    chefMoreRows: ["One potato. ONE way. One fry", "Surprise me. With a fry"],
+    insulted: ["One. Fry. *holds up one finger. looks at it. puts it away.*", "We're out of fries! We're ALWAYS out of fries! …I will find you a potato."],
+    pass: ["What did she order?", "A FRY!", "ONE?!", "She rented it for a FRY?", "Is it a big fry?", "I've bought a CAR for less than that fry!"],
+    serve: "Dinner… is served.", lift: "Lift the lid", bite: ["Take a bite", "Finish it"],
+    ooh: ["Ohhh.", "She's CHEWING it.", "Look how she holds it!", "Fifty chews. I'm counting. My wife is counting too."],
+    herBite: ["It's… a fry.", "It tastes like I'm alone. It's very quiet. …Can everybody SEE me?"],
+    moish: "You going to finish that?",
+    nu: "Nu?", nuRows: ["It's perfect", "It's a little cold", "I'm full. Wrap it up"],
+    nuSays: { perfect: "*sits down on the floor* Eleven years. Eleven years nobody said it. It was a FRY.", cold: "COLD. *takes off his hat, gives it to {s}* I'm going back to Paris. The turnpike should be clear.", wrap: "*brings a box. inside it, a smaller box. inside that: half a fry.* It keeps for a week. Like my anger." },
+    nuShop: { cold: "He quits every Tuesday. It's when we get the potatoes." },
+    leave: "They're still out there. Eleven of them now. One brought a chair.",
+    leaveRows: n => [`Pizza for the whole window · ${n} 💰`, "Wave at them. Like a queen", "Is there a back door?"],
+    leaveSays: { pizza: "FOR EVERYBODY! She says for EVERYBODY! …Now I have to make eleven pies. Now I'M behind.", wave: "You waved. Somebody waved back. Somebody else did something that wasn't waving.", back: "Through the kitchen, past the flour, mind the uncle." },
+    cheer: ["LONG LIVE THE FRY!", "She's a good girl! I always said it! Since just now!", "Extra cheese! She said extra cheese! …I'm saying she said it."], boo: ["My feet are COLD!", "How was it? HOW WAS THE FRY?", "I could see it from here. It was a small one."],
+    after: ["You're the FRY!", "Are we all staying? Nobody's renting? Okay. I'm sitting DOWN.", "My cousin in Lakewood called. She knows about the fry."],
+    back: "And… OPEN! Next! …You. No. Not you. You had yours.",
+};
