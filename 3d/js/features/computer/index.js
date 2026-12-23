@@ -11,13 +11,16 @@
 //   places.js  which room has one, the nearest one
 //   rules.js   PART (b): the computers she can own (what each does better, the money; pure)  state.js  hers: buy · sell · which one is on the desk
 //   store.js   DREIDEL on Kings Hwy: the front, the room, Getzel who sells them            lap.js  the one in her bag: a bench, a chair, the parked car; friends see it
+//   PART (d)   evidence.js (what it remembers + the case; pure) · raid.js (the world's side) · raidscene.js (the knock) · raidpage.js (Before they come) · raidrooms.js (the
+//              evidence room, the toaster's label) · raidwords.js (every line) · gigrules.js + gigs.js (Odd jobs) · programs.js (what else is on the desktop)
 //   screen.js  the wide screen: a menu card like the phone (finger, mouse, keys, pad), the game paused behind it;  style.js  its look
 //
 //  Nobody is shut out: every player has the laptop from the first minute, and there is a computer for everybody in the greenhouse, both City Halls, the Kollege,
 //  the hotel by JFK and the hotels in Israel. Never a coin. Not in Dina's mode (features/apps isn't there). Closed = nothing runs.
 //  ctx.computer = { on, open(arg) (at the computer of the room she is in: she sits down first) → bool, close(), isOpen, owned(), model(), carries(), buy(id), sell(id), room(), row(o) → html, go() → a line, here(), debug }
 //      arg: { school } a lesson · { send: draft id } · { make: draft id }
-//  events  computer:sit { place } · computer:open · computer:close { how } · computer:buy { id, price } · computer:sell { id, n }
+//      evidence.add({ what, weight, by, fed }) · raid (read only) · add(program)
+//  events  computer:raid { stage } · computer:sit { place } · computer:open · computer:close { how } · computer:buy { id, price } · computer:sell { id, n }
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
 import { tween } from "../../core/tween.js";
@@ -32,9 +35,15 @@ import { SWITCH, ID, PLACES, L } from "./data.js";
 import { build } from "./model.js";
 import { placeOf, nearest, words, around } from "./places.js";
 import { CS, open as openScreen, close, back, canOpen, api, TOP } from "./screen.js";
-import { SV, R, buy, sell, putOnDesk, carries, modelAt } from "./state.js";
+import { SV, R, GONE, onDesk, buy, sell, putOnDesk, carries, modelAt } from "./state.js";
 import { bagWhy, openBag, lapDebug, wire as wireLap } from "./lap.js";
 import { storeDebug, STORE } from "./store.js";
+import { add as addProgram } from "./programs.js";
+import { P as RP, RT as RAIDRT, evidence, why, raidInfo, raidDebug } from "./raid.js";
+import { RW } from "./raidwords.js";
+import "./raidpage.js";
+import "./raidrooms.js";
+import { gigsDebug } from "./gigs.js";
 
 const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.apps && ctx.apps.on && !ctx.apps.held && !(ctx.G && ctx.G.mode === "dina");
 // her own home (features/realestate): hers to live in, not a viewing, a visit or a tenant's
@@ -47,13 +56,24 @@ const here = () => { const rt = current(); return rt && !rt.disposed && rt.data.
 
 // ── one in a room ────────────────────────────────────────────────────────────────────────────────────────────────────
 function place(rt) {
-    const P0 = placeOf(rt); if (!P0 || rt.data.computer) return;
-    const P = Object.assign({}, P0, typeof P0.spot === "function" ? P0.spot(rt) : {}); if (P.set !== "own" && !Number.isFinite(P.x)) return; const C = build(rt, P, modelAt(P.id)); rt.data.computer = C; C.rt = rt; C.arg = null;
+    const P0 = placeOf(rt); if (!P0 || rt.data.computer || rt.data.desk) return;
+    const P = Object.assign({}, P0, typeof P0.spot === "function" ? P0.spot(rt) : {}); if (P.set !== "own" && !Number.isFinite(P.x)) return;
+    const own = P.id === "home" || P.id === "mine", m = own && RP.decoy === "latke" ? R.BY_ID.l14 : modelAt(P.id), empty = own && !m ? (why() === "getzel" ? RW.held.toUpperCase().split(" AT ").map((x, i) => (i ? "AT " + x : x)) : ["PROPERTY OF", "THE BUREAU"]) : null;
+    const C = build(rt, P, m, { empty, babka: own && RP.decoy === "babka" }); if (own) rt.data.desk = C; C.rt = rt; C.arg = null;
+    // (📦 the raid: there is nothing on her desk but a label)
+    if (empty) { C.hot = rt.hot({ id: "computer", x: C.stand[0], z: C.stand[1], r: 1.05, label: "🏷️ Read the label", action: async r => { if (why() !== "getzel") await r.say("Label", RW.note, { emoji: "🏷️", color: "#546E7A", noPerson: true }); const t = why() === "getzel" ? RW.noteGetzel : RW.noteLulu[(C.reads = (C.reads | 0) + 1) % RW.noteLulu.length]; if (!r.disposed) await r.say("Lulu", t, { person: r.lulu }); } }); return; }
+    rt.data.computer = C;
     const act = { id: "computer", x: C.stand[0], z: C.stand[1], r: 1.05, label: s => (s ? "🧍 Stand up" : "💻 " + (C.m && C.m.id !== "l14" ? `Sit down at ${C.m.kind === "desk" ? C.m.name : "your " + C.m.name}` : P.label)) };
     if (ctx.enabled("usables") && ctx.usables) C.u = ctx.usables.attach(rt, Object.assign({ kind: "sit", what: "computer", obj: C.g, seat: C.seat, col: C.col, onUse: (r, u, next) => { if (next) sat(C); } }, act));
     if (C.u) C.u.used = 1;          // (no "…ahh. Comfy." over the screen that is about to open)
     if (!C.u) rt.hot({ id: "use_computer", x: act.x, z: act.z, r: act.r, label: act.label(0), action: () => sat(C) });
 }
+/** What stands on her desk has changed while she is in the room (the raid, a decoy, the box is back): set it up again. */
+function replace() {
+    const rt = current(), C = rt && !rt.disposed && rt.data.desk; if (!C || CS.open) return; if (C.u && rt.data.sitting === C.u) standUp(rt, { stay: true });
+    for (const o of [C.all || C.g]) o.removeFromParent(); rt.cols = rt.cols.filter(c => C.P.set === "own" || (c.id !== "computer" && c.id !== "computerChair")); if (C.u) { rt.hots = rt.hots.filter(h => h !== C.u.hot); rt.data.usables = (rt.data.usables || []).filter(u => u !== C.u); } if (C.hot) rt.hots = rt.hots.filter(h => h !== C.hot); rt.data.computer = rt.data.desk = null; place(rt);
+}
+RAIDRT.place = replace; for (const p of PLACES) if (p.id === "home" || p.id === "mine") { const w = p.open; p.open = () => !!onDesk() && (!w || w()); }
 /** She is on the chair: the lid opens, the screen lights, the wide screen comes up. */
 function sat(C) {
     const rt = C.rt; emit("computer:sit", { place: C.P.id }); C.light(true); if (C.lid) tween(C.lid, { "rotation.x": C.open }, { dur: 0.42, ease: "out", key: "lid" });
@@ -96,8 +116,12 @@ ctx.computer = {
         const n = nearest(); if (n.pin && ctx.pins && ctx.pins.arrivedAt && ctx.pins.arrivedAt(n.pin)) return L.door; return n.pin && ctx.pins && ctx.pins.ping && ctx.pins.ping(n.pin, { from: ID }) ? L.map : L.nomap(n.near); },
     /** How many apps of her own fit (the most any computer of hers gives). */
     room: () => (live() ? R.room(SV.own) : 0),
-    owned: () => SV.own.slice(), model: () => R.BY_ID[SV.desk], carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
-    debug: { SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
+    /** 📦 THE RAID (part d): what her computer remembers, for any feature: evidence.add({ what, weight, by, fed }) → bool · answered(by) · size(). ARCHITECTURE › Her computer. */
+    evidence, get raid() { return raidInfo(); },
+    /** Another program for the desktop (programs.js): { id, show(), tile(), render(el, api), back?(), stop?() } */
+    add: addProgram,
+    owned: () => SV.own.slice(), model: () => onDesk(), carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
+    debug: { raid: raidDebug, gigs: gigsDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 wireLap(live);
 // 🔑 My stuff: the laptop in her bag (a phone without Apps has this way in)
