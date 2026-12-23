@@ -2,6 +2,7 @@
 //   • every other test file loads 3d/js file by file (its own imports must be the game's modules): only this one runs what's live
 //   • the page (no ?test) asks for the chunks, three.js and the two small starters, nothing else from 3d/js; every chunk arrives
 //   • title → ▶ PLAY → on foot at home → a room → out → into Lakewood: no error on the way
+//   • on MEDIUM: Avenue J's new look (features/artblock) comes in lazily and finds its files from its own place
 //   • ?src=1 is the way round it. (The ORDER the files run in is checked when it's built: pack.js refuses another one.)
 const path = require("path"), { spawnSync } = require("child_process");
 const PACK = path.join(__dirname, "..", "pack.js");
@@ -10,7 +11,7 @@ module.exports = { name: "pack", async run(t) {
   if (spawnSync(process.execPath, [PACK, "--check"]).status !== 0) { const r = spawnSync(process.execPath, [PACK], { encoding: "utf8" }); if (!t.check("the pack builds from 3d/js", r.status === 0, (r.stderr || r.stdout || "").slice(-400))) return; }
   const base = new URL(t.page.url()).origin, browser = t.page.context().browser(), errors = [], js = [], lost = [];
   const c = await browser.newContext({ viewport: { width: 640, height: 296 } });
-  await c.addInitScript(() => { if (!localStorage.getItem("lulu3dSave")) localStorage.setItem("lulu3dSave", JSON.stringify({ best: 1000, settings: { quality: "low" }, f: { meta: { tutorialDone: true } } })); });
+  await c.addInitScript(() => { if (!localStorage.getItem("lulu3dSave")) localStorage.setItem("lulu3dSave", JSON.stringify({ best: 1000, settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } })); });
   await c.route(/fonts\.(googleapis|gstatic)\.com|workers\.dev/, r => r.abort()); await c.routeWebSocket(/workers\.dev/, w => w.close());
   const p = await c.newPage();
   p.on("pageerror", e => errors.push(String(e && e.stack || e).slice(0, 240)));
@@ -35,6 +36,8 @@ module.exports = { name: "pack", async run(t) {
     await p.evaluate(() => { const c = __lulu3d.ctx; if (c.town.active) c.town.leave("reset"); c.town.enter({ town: "lakewood", speed: 0 }); });
     await until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood" && !__lulu3d.ctx.town.transitioning`, "…and a town");
     const f0 = await p.evaluate(() => __lulu3d.frames); await until(`__lulu3d.frames > ${f0 + 20}`, "…and it runs on");
+    const art = await p.evaluate(() => performance.getEntriesByType("resource").map(r => r.name).filter(u => /artblock/.test(u)).map(u => new URL(u).pathname));
+    t.check("the new look's files are asked for where they are", art.every(u => u.startsWith("/3d/assets/artblock/") || u.startsWith("/3d/play/")), art.filter(u => !u.startsWith("/3d/assets/artblock/")).slice(0, 3).join() || `${art.length} files`);
     t.check("no error on the way", !errors.length, errors.slice(0, 3).join(" | "));
     t.check("every file arrived", !lost.length, lost.slice(0, 3).join());
     const q = await c.newPage(), src = []; q.on("request", r => { if (/\/3d\/(js|play)\//.test(r.url())) src.push(new URL(r.url()).pathname); });
