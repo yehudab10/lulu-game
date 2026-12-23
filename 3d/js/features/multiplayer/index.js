@@ -564,8 +564,7 @@ addMenuItem("title", {
 addMenuItem("title", { id: "mp2d", order: 98, group: "more", short: "2D friends", label: "🕹️ Classic 2D friends",
     sub: "Play with friends on the old 2D game", visible: () => N.allowed() && !!ctx.party, action: () => U.openSharedRoad("title") });
 addMenuItem("pause", { id: "sharedroad", order: 40, label: "🕹️ Classic 2D friends",
-    // (ci/polish-connect: the old game isn't part of a run in this one: only while she's in its room; its door is ⚙️ More)
-    visible: () => MP.connected && MP.roomKind !== "place" && N.allowed() && !(ctx.party && ctx.party.active), action: () => U.openSharedRoad("pause") });
+    visible: () => N.allowed() && !(ctx.party && ctx.party.active), action: () => U.openSharedRoad("pause") });
 addMenuItem("titleInfo", { id: "mpCrew", visible: () => MP.connected, label: () => U.titleCrewHtml() });
 addMenuItem("titleInfo", { id: "mpBoard", visible: () => !!(N.allowed() && N.scoresList() && N.scoresList().length), label: () => U.titleBoardHtml() });
 addTouchButton({ id: "mpEmote", emoji: "😀", label: "EMOTE", action: "mpEmote", visible: () => !partyWheel() && MP.connected && me.social && me.inWorld });

@@ -16,15 +16,16 @@
 2. **WORD OF MOUTH** (big, same engine): people tell her about what she's never tried; the place goes on her Map.
 3. **Comebacks with teeth**: prices, doors, favours that follow a tale (rows in `connect/data.js`).
 4. Gossip gets its witnesses and words (react's `SAW` / `TELL`).
-5. Menus: one name per thing; the live game's pause menu without the old game in it.
+5. Menus: one name per thing. (Tried + put back: hiding "Classic 2D friends" in the pause menu. It is the only way into a friend's room without leaving the run; test `multiplayer`.)
 6. Rich play: does owning things stay interesting? (after 1–5)
 
 **Where it stands (2026-12-23):** 1, 2, 4 built; 3 has nine rows; plus Ima's list knows her life (`connect/list.js`), lines in a room
 wait till she is near (`whenNear`) and aren't talked over, a passer-by's bubble sits over their own head, the Wallet shows
-the coins on her, What's new says "9+", the old 2D game is out of a run's pause menu. Tests `talk`, `talkrules` green;
+the coins on her, What's new says "9+". Tests `talk`, `talkrules` green;
 the close set is running on 38d67d3e9 in a second copy (`git worktree`), then `scripts/land.sh`.
 Since then (after 38d67d3e9, connect only): `standing.js`, the people who depend on her; `talk` + `talkrules` green on it.
-**Before landing:** the close set's reds read one by one, then `talk,talkrules,connected,react,day` once more on the final head.
+**The close set on 38d67d3e9: 69 of 72 green.** `multiplayer` = mine, fixed (above). `careersmafia` (back out of the shop) and
+`careers2` (a fifth answer on the clerk's random form; the check wants four) pass alone on this branch AND on main.
 **Not checked yet:** the lines in every far room by eye (seen: pizza shop, home, the street; upright + sideways); the KVETCH
 caller by ear; `shares`, `star`, `theBoss`, `storeOwner` in standing.js are read from the code, not played.
 **Next:** 6 (more rich play), and playing the far places upright for the same "said from across the room" flaw.
