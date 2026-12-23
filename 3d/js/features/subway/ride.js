@@ -22,8 +22,10 @@ import { SWITCH, CAR as C, RIDE, SAY, LABEL, FARE, FSAY, FLABEL } from "./data.j
 import { S as S3, holy, coins } from "./fare.js";
 import { HERE } from "./station.js";
 import { UP } from "./platform.js";
-import { shell, crowd, lens, hold } from "./car.js";
+import { shell, crowd, cards, lens, hold } from "./car.js";
 import { liveWindow } from "./window.js";
+import { stage, rideStarts } from "./acts.js";
+import { NEXTCAR } from "./acts-data.js";
 
 export { S3 };
 export const enabled = () => SWITCH.on && !!(ctx.enabled && ctx.enabled("useit")) && !(ctx.dina && ctx.dina.active);
@@ -31,7 +33,7 @@ const ST = () => ctx.useit && ctx.useit.debug && ctx.useit.debug.station;
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const chased = () => !!((ctx.law && ctx.law.chasing) || (ctx.foot && ctx.foot.chasing));
 const winter = () => { const m = (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth(); return m >= 10 || m <= 2; };
-const STEP = { lost: null, paid: false };
+export const STEP = { lost: null, paid: false };
 /** The ride now: { tr, i, from, to, ahead, key } | null. */
 export const RIDING = { now: null, rt: null, err: null, last: null };
 const _r = {};
@@ -45,9 +47,10 @@ const beyond = (tr, s) => (ST().nextStop(tr, s) ? null : LINES.find(l => l.L.on(
 /** A ride about to begin: on train q.tr (the i-th) at station `from`. */
 function begin(from, q) {
     const tr = q.tr, ahead = after(tr, from), R = tr.prof || (tr.prof = railProfile(tr)), F = footF();
-    const N = RIDING.now = { tr, i: q.i, from, to: q.to || ahead[0], ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
+    const N = RIDING.now = { tr, i: q.i, from, first: from, car: 0, to: q.to || ahead[0], ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
     ST().ST.riding = { from: from.i, to: N.to.i, tr, ahead };
     emit("useit:train", { from: from.name, to: N.to.name });
+    rideStarts();
     if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
     return N;
 }
@@ -93,7 +96,7 @@ function done() { const S = ST(); if (S) S.ST.riding = null; RIDING.now = null; 
 // (from one room straight into the next: the state between them — a room can't open while the one before it is still the state)
 registerState("subwayStep", { hud: true, touch: false, pausable: false, world: false, driving: false, update() { if (STEP.lost && ctx.stateT > 0.5) { STEP.lost(); } } });
 /** Into room `id` from the street or from another room of ours. `lost`: it couldn't be opened → back to the street. */
-function enter(id, opts, lost) {
+export function enter(id, opts, lost) {
     const F = footF(); if (!F) return false;
     F.lulu.obj.visible = false; F.script = null; F.phase = "walk"; F.handoff = "interior";
     H.prompt("");
@@ -120,6 +123,7 @@ function street(s, line) {
 /** Off the train: out of the doors of the station it stands in. */
 function out(N) {
     if (RIDING.now !== N) return;
+    if (N.hop) { N.hop = false; inside(N); return; }           // (into the next car)
     const { to } = N;
     done(); RIDING.last = to.name;
     street(to, Math.random() < 0.7 ? pick(SAY.off) : null);
@@ -130,22 +134,25 @@ function out(N) {
 function build(rt) {
     rt.root.visible = false;
     const d = rt.data, N = rt.opts.ride, tr = N.tr, flip = tr.cfg.dir < 0, S = ST();
-    const hour = hourNow ? hourNow() : 12, dark = ((ctx.atmos && ctx.atmos.night) || 0) > 0.5, names = [N.from, ...N.ahead].map(s => s.name), end = beyond(tr, N.ahead[N.ahead.length - 1]);
+    const hour = hourNow ? hourNow() : 12, dark = ((ctx.atmos && ctx.atmos.night) || 0) > 0.5, names = [N.first, ...N.ahead].map(s => s.name), end = beyond(tr, N.ahead[N.ahead.length - 1]);
     if (end) names.push(end.L.stops[end.L.stops.length - 1].name.split(" · ")[0]);
     Object.assign(d, { t: 0, v: 0, up: false, stay: false, said: 0, leaving: 0, N, names });
-    d.car = shell(rt, { strip: names, ads: SAY.ads, dark });
-    d.riders = crowd(rt, { seed: N.key, hour, cold: winter() });
+    d.car = shell(rt, { strip: names, ads: cards(N.key, SAY.ads), dark });
+    const key = N.key + (N.car ? "c" + N.car : ""), G = d.stage = stage(rt, d, { key, hour, holy: holy(), u: () => d.u || 0, next: () => { N.car++; N.hop = true; rt.leave(); } });
+    d.riders = crowd(rt, { seed: key, hour, cold: winter(), clear: G.clear, fill: G.act && G.act.fill });
+    if (G.build) G.build(); G.stand = () => stand(rt, true); G.sit = () => sit(rt);
     d.talker = d.riders[0] && d.riders[0].p.obj;
     d.seat = { x: C.W - 0.36, z: C.seats[0], ry: -Math.PI / 2 };
     rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
     rt.bounds = { x0: -C.W + 0.68, x1: C.W - 0.68, z0: -C.LEN + 0.5, z1: C.LEN - 0.5 };
+    if (N.car) { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(0, 0, C.LEN - 1.5); rt.lulu.obj.rotation.y = Math.PI; d.said = 1; rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => rt.bubble(pick(NEXTCAR.say), rt.lulu.obj, 2.4) }); }
     const base = new THREE.Matrix4().makeRotationY(flip ? Math.PI : 0).setPosition(0, C.floor, C.at * (flip ? -1 : 1));
     d.win = liveWindow(rt, { place: m => { tr.obj.updateWorldMatrix(true, false); return m.multiplyMatrices(tr.obj.matrixWorld, base); }, hide: tr.obj, open: () => d.car.open });
     const offer = () => { const k = N.ahead.indexOf(N.to); return !d.leaving && d.u > RIDE.stayFrom && k >= 0 && k < N.ahead.length - 1 ? N.ahead[k + 1] : null; };
     d.offer = offer;
     // (past the last station in town the line's own "stay on" has the ✋: features/qtrain)
     const line = () => N.to === N.ahead[N.ahead.length - 1] && !!beyond(tr, N.to) && !chased();
-    d.hot = rt.hot({ id: "seat", x: d.seat.x, z: d.seat.z, r: 1.3, enabled: () => !d.leaving && !line(),
+    d.hot = rt.hot({ id: "seat", x: d.seat.x, z: d.seat.z, r: 1.3, enabled: () => !d.leaving && !line() && !(d.stage.open() && !d.up),
         label: () => { const n = offer(); return n ? (d.stay ? LABEL.off + N.to.name : LABEL.stay + n.name) : d.up ? LABEL.sit : LABEL.stand; },
         action: () => { if (offer()) d.stay = !d.stay; else if (d.up) sit(rt); else stand(rt); } });
     rt.hintHtml = () => `${glyph("move")} walk · ${glyph("interact")} use · ${glyph("camera")} outside`;
@@ -156,7 +163,7 @@ function build(rt) {
     if (S3.outside) d.win.outside(true);
 }
 function sit(rt) { const d = rt.data; d.up = false; rt.luluPose = { sit: true }; }
-function stand(rt) { const d = rt.data; d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(C.W - 0.75, 0, d.seat.z); if (Math.random() < 0.5) rt.bubble(pick(SAY.stand), rt.lulu.obj, 2.4); }
+function stand(rt, quiet = false) { const d = rt.data; d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(C.W - 0.75, 0, d.seat.z); if (!quiet && Math.random() < 0.5) rt.bubble(pick(SAY.stand), rt.lulu.obj, 2.4); }
 
 function tick(rt, dt) {
     const d = rt.data, N = d.N;
@@ -183,10 +190,14 @@ function tick(rt, dt) {
         if (taken(d.seat.z) && Math.random() < 0.6) { const f = C.seats.find(z => !taken(z)); if (f != null) d.seat.z = f; }
     }
     { const P = d.offer() && d.up ? rt.lulu.obj.position : d.seat; d.hot.x = P.x; d.hot.z = P.z; }
-    if (!d.said && d.u > 0.18 && !ctx.dialogOpen) { d.said = 1; rt.bubble(pick(SAY.ride), rt.lulu.obj, 2.8); }
-    if (d.said === 1 && d.u > 0.62 && d.talker && !ctx.dialogOpen) { d.said = 2; rt.bubble(rt.seeded("say", () => pick(SAY.rider)).replace("{to}", title(N.to.name)), d.talker, 3); }
+    if (!d.win.out) d.stage.tick(dt); const act = d.stage.act;
+    if (!d.said && d.u > 0.18 && !act && !ctx.dialogOpen) { d.said = 1; rt.bubble(pick(SAY.ride), rt.lulu.obj, 2.8); }
+    if (d.said === 1 && !act && d.u > 0.62 && d.talker && !ctx.dialogOpen) { d.said = 2; rt.bubble(rt.seeded("say", () => pick(SAY.rider)).replace("{to}", title(N.to.name)), d.talker, 3); }
     // there: she stays on (the train goes on to the stop after), or the doors open and she's out
     const there = !r.on || (r.dwell && Math.abs(r.z - N.to.zc) < 1);
+    // (in the middle of a word at her stop: the doors wait as long as the train does, then it's the next one)
+    if (there && r.on && !d.leaving && (d.stage.busy || ctx.dialogOpen)) { d.held = true; return; }
+    if (!there && d.held && !d.leaving) { d.held = false; const n = N.ahead[N.ahead.indexOf(N.to) + 1]; if (n) { N.from = N.to; N.to = n; d.stay = false; ST().ST.riding.to = n.i; emit("useit:train", { from: N.from.name, to: n.name }); rt.bubble(pick(SAY.missed), rt.lulu.obj, 2.6); return; } d.leaving = 0.001; rt.leave(); return; }
     if (there && !d.leaving) {
         const n = r.on && d.stay && d.offer();
         if (n) { N.from = N.to; N.to = n; d.stay = false; d.said = 0; ST().ST.riding.to = n.i; emit("useit:train", { from: N.from.name, to: n.name }); return; }
@@ -210,7 +221,7 @@ defineInterior({
         hold(rt.lulu, d.holdK); },
     dispose(rt) { const d = (rt && rt.data) || (RIDING.rt && RIDING.rt.data); if (d && d.win) d.win.dispose(); RIDING.rt = null; },
 });
-SHARED.subwayCar = () => (RIDING.now ? RIDING.now.key : null);
+SHARED.subwayCar = () => (RIDING.now ? RIDING.now.key + (RIDING.now.car ? "c" + RIDING.now.car : "") : null);
 
 // ── 🚉 going in: the hall, the platform, the train ──
 /** The two ways out of station s: each a train's direction, what's down that way, and how she gets there. */
@@ -232,7 +243,7 @@ function waysOf(s, v) {
     });
 }
 /** Where a room of the station lets her out: where she asked to go (up, down, on the train), or the street. */
-function leaveTo(v, s) { const go = v && v.leave; if (v) v.leave = null; if (go) go(); else street(s); }
+export function leaveTo(v, s, out = () => street(s)) { const go = v && v.leave; if (v) v.leave = null; if (go) go(); else out(); }
 export function hall(s, inside = false) {
     const F = footF(); if (!F) return false;
     const v = HERE.v = { stop: s.name, line: "midwood", leave: null, back: inside };
@@ -273,6 +284,7 @@ on("boot", () => {
     if (b) paintButton(b, S3.outside);
     for (const l of LINES) on(l.L.event, e => {
         if (!e || e.phase !== "on" || !enabled()) return;
+        rideStarts();
         if (RIDING.now) done(); else if (!STEP.paid) payOnTheRun(l.Q.from === "home" ? l.L.ride.stop : l.L.id);
         STEP.paid = false;
     });

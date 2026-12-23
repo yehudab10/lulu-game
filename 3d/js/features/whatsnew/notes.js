@@ -16,6 +16,11 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-23 ──
+    { id: "subway-people", date: "2026-12-23", kind: "small", emoji: "🐦", title: "You won't believe who got on",
+        text: "Most trains, nobody. Some trains: a man whose pigeon checks tickets. Say hello, play along, or walk into the next car." },
+    { id: "subway-far-stations", date: "2026-12-23", kind: "small", emoji: "🚉", title: "Three more stations",
+        text: "Go down the stairs on Broadway, or into Coney Island's glass terminal. Each one looks like its place. The gull has no ticket." },
     // ── 2026-12-22 ──
     { id: "dent-star", date: "2026-12-22", kind: "small", emoji: "🎥", title: "They need you in the picture",
         text: "The Dent's films are shot in its basement. Walk through one, say a line, end up on the poster. Or sell the popcorn. He needs a hand." },

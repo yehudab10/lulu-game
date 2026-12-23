@@ -6996,8 +6996,18 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Room → room** (hall → platform → car): the exit callback opens the next room through the state `subwayStep`; `finishLeave()` goes to the
   title only when no room was opened; a `dissolve` inside a `dissolve` is the same cut.
 - **The hall** (`station.js`): `HERE.v` = this visit `{ stop, line, ways: [left, right], board(), next(), leave }`; a way =
-  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION = a row in `data.js › LOOKS` + `AGENTS` and a visit from its feature. Regulars, the
+  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION past Midwood = a row in `LOOKS` + `AGENTS` under the stop's `name` (any line made with `makeLine`); its look = `dress: id` → `dress.js › DRESS[id]`, `FLOORS`, `PICS`. Regulars, the
   agent's shift and the watchers' sweeps are functions of the clock: the same for friends. `sees(d, w, x, z)` = the one test of a look.
+- **The stations past Midwood** (`far.js`): `farAt(stop id, dir, t)` = the train there, a pure function of the world's clock (rolls in, stands, goes; the
+  two ways half a turn apart). `qtrain/engine.js` asks `ctx.subway.far` (`has / standing / key / enter`) for the ✋ on the street; without it (`?subway=0`) a
+  train is always waiting, as before. The platform (`track.js › subwayTrack`) is a built room, the train Midwood's model in three draws; backdrops, flags and
+  glass take no camera ray (`raycast` off), or the lens is pushed down. `under: true` = the street is up the front stairs and the trains down the back ones.
+- **A scene in the car** (`acts.js › stage(rt, d, { key, hour, holy, u, next })`, called by both ride engines before the riders go in): `castOf(key …)` is pure and
+  seeded by the departure (+ `c<n>` for the n-th car she walked to), so friends in the car get the same person; what she answers is hers alone.
+  `W.clear` keeps the aisle in front of the lens free, `d.focus { x, z, k }` leans the lens (`car.js › lens`), `W.busy` holds the ride's end: in town
+  the doors wait as long as the real train does, then she rides on to the next stop (`d.held`). ONE MORE PERSON = a row in `acts-data.js` + a
+  `PROPS[id]` that dresses them and returns their move (runs after the pose). Nobody on → `moments.js` fills the same shape.
+- **The next car** is the same room again with another seed: `N.hop` / `Q.hop` carry the ride's own time over.
 - **The fare's rules** (`fare.js`, no three.js): `heat(line)`, `officer(line, r1, r2)`, `ticket(where, paid)`. Coins only ever leave.
 - **Party parity / golden rule 11:** car, hall and platform are public rooms: friends and strangers in the same one are seen; 0 new messages.
 

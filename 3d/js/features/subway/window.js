@@ -10,8 +10,10 @@ import { updateActors } from "../../core/driving.js";
 import { updateLods } from "../../lod.js";
 import { gfx } from "../../core/quality.js";
 import { gfxFrame } from "../../core/gfx.js";
+import { toLocal } from "../town/plan.js";
 import { CAR as C, OUTSIDE } from "./data.js";
 
+const _c = {};
 const NOBODY = { pos: new THREE.Vector3(1e7, 0, 1e7), h: 0, vx: 0, vz: 0, speed: 0, applyImpulse() {} };      // (the traffic's "her car": far away)
 const FULL = new THREE.PerspectiveCamera();
 export function liveWindow(rt, { place, hide = null, open = () => 0, full = false }) {
@@ -44,7 +46,7 @@ export function liveWindow(rt, { place, hide = null, open = () => 0, full = fals
         // (it hangs a touch behind the train's own start + stop, like someone filming it)
         const e = fresh ? 1 : 1 - Math.exp(-dt * OUTSIDE.ease * 4);
         at.lerp(a, e); look.lerp(b, e); fresh = false;
-        cam.position.copy(at); cam.lookAt(look); setFov(tall ? 62 : 50);
+        cam.position.copy(at); cam.lookAt(look); setFov(tall ? OUTSIDE.fovTall : OUTSIDE.fov);
     }
     const setFov = f => { if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } };
     /** What the world's own frame does before it's drawn (app.js › present), for this camera. */
@@ -62,7 +64,7 @@ export function liveWindow(rt, { place, hide = null, open = () => 0, full = fals
         rc.updateMatrixWorld(true); place(M);
         I.multiplyMatrices(M, rc.matrixWorld); I.decompose(P, Q, S);
         cam.position.copy(P); cam.quaternion.copy(Q); setFov(rc.fov);
-        before(dt); W.rect = full ? [0, 0, 1, 1] : windows(rc);
+        before(dt); sortTown(); W.rect = full ? [0, 0, 1, 1] : windows(rc);
     };
     /** The part of the picture where a window (or an open door) is: [x0, y0, x1, y1] in 0…1 from the bottom left | null. */
     function windows(rc) {
@@ -123,15 +125,32 @@ export function liveWindow(rt, { place, hide = null, open = () => 0, full = fals
     // (LOW's nearer fog, as app.js pulls it in for one draw: here it's put back before anything reads it again)
     let pulled = null;
     const unfog = () => { if (pulled && ctx.scene.fog) { ctx.scene.fog.near = pulled[0]; ctx.scene.fog.far = pulled[1]; } pulled = null; };
-    const flying = { scene: ctx.scene, camera: cam, frame: dt => { unfog(); before(dt); const fog = ctx.scene.fog, k = gfx.T.draw; if (fog && k < 1) { pulled = [fog.near, fog.far]; fog.near *= k; fog.far *= k; } } };
+    const flying = { scene: ctx.scene, camera: cam, frame: dt => { unfog(); before(dt); sortTown(); const fog = ctx.scene.fog, k = gfx.T.draw; if (fog && k < 1) { pulled = [fog.near, fog.far]; fog.near *= k; fog.far *= k; } } };
+    // (from outside nobody in the car is in the picture: they hold still till she looks in again)
+    let resting = null;
+    const rest = on => { if (on && !resting) { resting = rt.people; rt.people = []; } else if (!on && resting) { rt.people = resting.concat(rt.people); resting = null; } };
+    // The town's merged pieces all stand at the origin, so nothing sorts them: the blocks behind the train were coloured first and then
+    // painted over. From outside: the train first, then the town from near to far, the ground last — the same picture, less of it drawn twice.
+    const ordered = new Map(); let orderN = 0, under = null;
+    const put = (m, k) => { if (!ordered.has(m)) { if ([].concat(m.material).some(x => x && x.transparent)) return; ordered.set(m, m.renderOrder); } if (ordered.get(m) === 0) m.renderOrder = k; };
+    function sortTown() {
+        const T = ctx.town && ctx.town.debug && ctx.town.debug.S.T; if (!T || (orderN++ % 12)) return;
+        if (hide) hide.traverse(o => { if (o.isMesh) put(o, -0.9); });
+        const c = toLocal(cam.position.x, cam.position.z, _c);
+        for (const m of T.clusters) { const q = m.userData.cell; if (q && m.visible) put(m, Math.min(0.8, Math.hypot(Math.max(q.x0, Math.min(q.x1, c.x)) - c.x, Math.max(q.z0, Math.min(q.z1, c.z)) - c.z) / 1000)); }
+        for (const m of T.ground || []) put(m, 0.9);
+        // (the country under the town, 1.8 km of it, was a quarter of the frame and nearly all of it hidden: last, a hair lower)
+        const g = ctx.world.ground, gm = g && g.material; if (gm && !ordered.has(g)) { put(g, 0.95); under = [gm, gm.polygonOffset, gm.polygonOffsetFactor, gm.polygonOffsetUnits]; gm.polygonOffset = true; gm.polygonOffsetFactor = 1; gm.polygonOffsetUnits = 2; }
+    }
+    const unsort = () => { for (const [m, k] of ordered) m.renderOrder = k; ordered.clear(); orderN = 0; if (under) { const [m, a, b, c] = under; m.polygonOffset = a; m.polygonOffsetFactor = b; m.polygonOffsetUnits = c; under = null; } };
     W.outside = on => {
         if (W.dead || on === W.out) return;
-        unfog(); W.out = on; fresh = true;
+        unfog(); W.out = on; fresh = true; rest(on);
         if (on) { place(M); flyBeside(0); ctx.view = flying; } else ctx.view = set.view;
     };
     W.dispose = () => {
         if (W.dead) return;
-        unfog(); W.dead = true; if (ctx.streetView === W) ctx.streetView = null;
+        unfog(); rest(false); unsort(); W.dead = true; if (ctx.streetView === W) ctx.streetView = null;
         if (ctx.view === flying) ctx.view = null;
         room.onBeforeRender = room.onAfterRender = () => {}; set.view.frame = was.frame;
         ctx.renderer.autoClear = ctx.renderer.autoClearColor = true; cam.fov = was.fov; cam.updateProjectionMatrix();

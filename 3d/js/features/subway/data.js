@@ -22,8 +22,9 @@ export const CAR = {
 /** How full it is: riders by the hour (New York's), [seated, standing]; a phone on LOW gets `low` at most. */
 export const CROWD = { night: [2, 0], day: [6, 1], rush: [8, 4], low: 5, rushHours: [[7, 9.5], [16.5, 19]], nightHours: [22.5, 5.5] };
 
-/** The outside view: where the camera flies beside the train (m from the car, on the platforms' side), as she rides. */
-export const OUTSIDE = { side: 12.5, up: 3.6, ahead: 7, look: 1.6, tall: 1.45, ease: 2.2 };
+/** The outside view: where the camera flies beside the train (m from the car, on the platforms' side), as she rides. (A longer lens from
+ *  further off was tried for speed: it stands higher, sees further and costs 14 % more.) */
+export const OUTSIDE = { side: 12.5, up: 3.6, ahead: 7, look: 1.6, tall: 1.45, ease: 2.2, fov: 50, fovTall: 62 };
 
 export const RIDE = { doors: 0.85, stayFrom: 0.55, warm: 60 };
 
@@ -33,6 +34,7 @@ export const SAY = {
     ride: ["Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q.", "Look at all those roofs. Somebody left a chair on one.", "Hello, whole neighborhood. I can see your laundry."],
     stand: ["I'll stand. I've sat enough today. I sat ONCE.", "Holding on. Not holding on. Holding on."],
     off: ["My stop! Excuse me. EXCUSE me.", "That was fast. For the Q.", "Out the doors, down the stairs, back on the street."],
+    missed: ["That was my stop. It's fine. It was worth it.", "Oh! We're moving! Next one, then."],
     rider: ["Next stop, {to}. If we're lucky.", "I get off at {to}. I always say that.", "Is this seat taken? It is. By my bag.", "They said express. They say a lot of things.", "You see my roof? I need a new roof."],
     ads: [
         { lines: ["SOMEBODY'S IN YOUR SEAT", "sit next to them. it's a bench."], bg: "#FDD835", fg: "#1B1B1B" },
@@ -69,13 +71,22 @@ export const LOOKS = {
     "AVENUE J": { tile: "#E9E4D4", trim: "#2F6B4F", wall: "#F3EEDF", name: ["#2F6B4F", "#FFF8E1"], floor: "#8E8A80" },
     "AVENUE M": { tile: "#E6E9EC", trim: "#2D5E9E", wall: "#F1F3F4", name: ["#2D5E9E", "#FFFFFF"], floor: "#878C90" },
     "KINGS HWY": { tile: "#EFE3D0", trim: "#A3472A", wall: "#F6EDDC", name: ["#A3472A", "#FFF3D6"], floor: "#8F867A" },
+    // …and the ones past Midwood (far.js; what stands in them: dress.js). under: the street is UP the stairs, the trains are down
+    "BROADWAY · GELT ST": { under: true, dress: "gelt", tile: "#EFE9D8", trim: "#1F6B4F", wall: "#D9CFB6", name: ["#17513C", "#F3D27A"], floor: "#7E796E", ceil: "#8F8872", iron: "#1F6B4F", street: "BROADWAY · GELT ST" },
+    "TIMES SQ-ISH": { under: true, dress: "lights", tile: "#F4F6F8", trim: "#7B1FA2", wall: "#2A2140", name: ["#111111", "#FFEB3B"], floor: "#3B3947", ceil: "#1B1730", street: "TIMES SQUARE-ISH" },
+    "CONEY ISLAND": { dress: "shore", tile: "#BFE6EE", trim: "#E4572E", wall: "#F7F3E6", name: ["#0D47A1", "#FFFFFF"], floor: "#B9AE97", ceil: "#CFE9F2", street: "SURF AVE · THE OCEAN" },
 };
 /** Who sits in the booth at which stop. */
 export const AGENTS = {
     "AVENUE J": { name: "Mrs. Tokenberg", key: "npcWoman", hair: "#8D6E63", top: "#1F3A5F" },
     "AVENUE M": { name: "Mr. Farbstein", key: "npcMan", hair: "#90A4AE", top: "#1F3A5F" },
     "KINGS HWY": { name: "Mrs. Changeman", key: "npcWoman", hair: "#212121", top: "#1F3A5F" },
+    "BROADWAY · GELT ST": { name: "Mr. Nickelbaum", key: "npcMan", hair: "#ECEFF1", top: "#1B3B2F", hello: "Buying, selling, or riding? Riding is two coins. It was two coins yesterday. THAT'S a stable market." },
+    "TIMES SQ-ISH": { name: "Miss Marquee", key: "npcWoman", hair: "#C62828", top: "#6A1B9A", hello: "Welcome, welcome! Tonight only: a train! Also tomorrow. What can I do for you, star?" },
+    "CONEY ISLAND": { name: "Captain Tokens", key: "npcMan", hair: "#90A4AE", top: "#0277BD", hello: "Ahoy! You're standing at the end of the line. Or the beginning. Depends which way you're facing." },
 };
+/** 🛤️ THE TRAINS AT THE STATIONS PAST MIDWOOD (far.js): one each way every `every` s — it rolls in, stands, goes. On the world's clock. */
+export const FAR = { every: 40, come: 4.5, stand: 17, go: 4.5, run: 95 };
 export const OFFICER = { name: "Officer Blintz", top: "#1A237E" };
 export const FSAY = {
     tap: ["Beep. I'm a law-abiding beep.", "Two coins! In my day it was one coin. My day was Tuesday."],
@@ -103,6 +114,9 @@ export const FSAY = {
     caughtUp: "*puff* …You ran. To a platform. With no train on it.",
     which: "{board}", noTrain: "Next one? Look at the board. The board knows more than me.",
     chased: "With THEM right behind me? A station has one door. Lose them first.",
+    into: "Into the station", which2: "Which way?",
+    down: { now: "It's down there NOW, sweetheart. Run! Don't run. Walk fast.", next: "{to}, in {n} seconds. Down the stairs, stand behind the yellow." },
+    waitFar: { gelt: ["Everybody down here is looking at a number. Mine's the train.", "Warm wind. That's the train. Or the train's cousin."], lights: ["Even the tunnel has better lighting than my room.", "Somebody's humming the show. Everybody's humming the show."], shore: ["I can hear the ocean from the PLATFORM.", "There's sand up here. How is there sand up here?"] },
     wait: ["Any minute now. They always say any minute.", "I lean out, I look. I lean back. Nothing. It's a system."],
 };
-export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", down: "Down the stairs", on: "GET ON → ", sit: "Sit and wait" };
+export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", under: "Down to the trains → ", down: "Down the stairs", above: "Up the stairs", on: "GET ON → ", sit: "Sit and wait" };
