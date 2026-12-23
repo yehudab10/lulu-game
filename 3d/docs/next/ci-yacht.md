@@ -39,7 +39,7 @@ after-party. 4: the petition + the Shmooze, Heshy, the anchor thieves, Sergeant 
 twice as high (the red steps too) · `coney/shore.js` no wave while she's aboard · `highlife` `addKeep` + `settle` · `connect/tales.js` 8 tales · `heist/bank.js` the room's id.
 
 ## Left / ideas
-- The gallery (96): `ctx.art.addPlace` is called with `yacht:saloon` if `ctx.art` is there when the game boots; try it once both are on main.
+- The gallery (96): tried against `ci/gallery` in a local merge (test `yachtart`: its parcel, the wall by the arch, the sale → storage; our three pictures come down while she has art to hang). Nothing left to do when both are on main.
 - Strangers don't see her ship, only the one for sale (a field on the public update would do it).
 - The helicopter (102): there's an H on the two longer ships at u 46, y 8 (a lawn chair stands on it). `features/chopper` may land there.
 - Not measured on a real phone. The ship adds ≤ 22 draws / ~30k triangles to the boardwalk's view (the longest one, everything in it).

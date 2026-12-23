@@ -108,11 +108,11 @@ function tick(rt, dt) {
     const d = rt.data; d.t += dt; const a = Math.sin(d.t * 0.75) * 0.05, y = Math.sin(d.t * 0.42) * 0.012;
     d.lamps.forEach((g, i) => { g.rotation.z = a * (0.8 + i * 0.15); g.rotation.x = Math.sin(d.t * 0.6 + i) * 0.03; });
     d.views.forEach((m, i) => { m.material.map.offset.y = y; m.material.map.offset.x = Math.sin(d.t * 0.2) * 0.003 * (i ? 1 : -1); });          // (the horizon goes up and down a little)
-    const hung = artHere(rt); if (d.pics && hung !== d.hung) { d.hung = hung; for (const p of d.pics) for (const m of p.meshes) m.visible = !hung; }
+    if ((d.artT = (d.artT || 0) - dt) < 0) { d.artT = 0.3; d.art = artHere(rt); } const hung = !!d.art; if (d.pics && (hung || d.hung)) { d.hung = hung; for (const p of d.pics) for (const m of p.meshes) m.visible = !hung; }          // (every tick while they're down: the lens's fading puts back what it thinks it hid)
     for (const h of HERE.hooks) if (h.tick) { try { h.tick(rt, dt); } catch (e) { console.error("[yacht] room tick", e); h.tick = null; } }
 }
-/** Did she hang something of her own in here? (then ours make room) */
-function artHere(rt) { try { return !!(rt.data.own && ctx.art && ctx.art.at && ctx.art.at("yacht:saloon").length); } catch (e) { return false; } }
+/** Has she art in here, on a wall or still in its parcel? (then ours make room: theirs are the best walls) */
+function artHere(rt) { try { return !!(rt.data.own && ctx.art && ctx.art.on && ctx.art.owned && ctx.art.owned().some(o => !o.place || o.place === "yacht:saloon")); } catch (e) { return false; } }
 
 defineInterior({
     id: ROOM, get name() { const w = B.who; return w && w.kind !== "broker" && w.name ? `The ${w.name}`.replace(/^The The /i, "The ") : "The yacht"; }, short: "the yacht", emoji: "🛥️",
