@@ -1033,7 +1033,9 @@ export function flash() {
     el.flash.style.opacity = "0";
 }
 
+const LOAD_PACK = 0.6;          // (the scripts' share of the road, driven by index.html as they arrive: 5 of the 8 MB before the title)
 export function setLoading(frac, text) {
+    if (window.__lulu3dPack) { window.__lulu3dBar = true; frac = LOAD_PACK + (1 - LOAD_PACK) * frac; }
     el.loadFill.style.width = (frac * 100).toFixed(0) + "%";
     el.loading.style.setProperty("--ld-p", `calc(29px + (100% - 58px) * ${Math.max(0, Math.min(1, frac)).toFixed(3)})`);   // (her car drives the road)
     if (text) el.loadText.textContent = text;

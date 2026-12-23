@@ -102,7 +102,7 @@ function frame(dt) {
 hook("prerender", dt => { if (AB.fault) return; try { frame(dt); const T = ctx.town && ctx.town.built; if (T && !casting) installCaster(); townFrame(T, AB.now || (player ? peopleWanted() : true), Math.min(0.1, dt || 0.016)); if (player) checkFrame(AB, flip, true, PF); } catch (e) { console.error("[artblock]", e); if (player) { AB.fault = e; try { stop(); townStop(); } catch (q) { console.error("[artblock] stop", q); } } } });
 if (player) hook("prerenderView", () => { if (!AB.fault) checkFrame(AB, flip, false, PF); });          // (a room has its own picture: the block isn't in it)
 dropped(() => { PF.on = false; if (AB.ready) { flip(false); stop(); } townStop(); });
-on("town:leave", () => { if (AB.T) stop(); townStop(); });
+on("town:leave", () => { if (AB.T) stop(); AB.job = AB.jobT = null; townStop(); });          // (…jobT too: it kept every Midwood she left, ~40 MB)
 /** The owner's link: ▶ PLAY puts her on foot on the block (from her porch, two streets away, in the same town), her car at the empty north kerb. */
 export function toBlock() {
     const F = ctx.foot, b = AB.built; if (!b || !F || !F.active || F.phase !== "walk" || !ctx.town || !ctx.town.active) return false; const w = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(b.group.matrixWorld), at = w(-50, 237.6), ahead = w(-40, 238.4), c = w(-34, 249.0), c2 = w(-24, 249.0);
