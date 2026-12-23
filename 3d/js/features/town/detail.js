@@ -17,7 +17,7 @@ import { ctx, hook } from "../../core/ctx.js";
 import { forgetTree } from "../../core/raytree.js";
 
 const OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("detail") === "0";
-export const TUNE = { on: !OFF, K: { low: 0.004, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5, CELL: 14, GAP: 40, FAR: { low: 70, medium: 100, high: 170 }, DOT: 0.22, MULTI: true };
+export const TUNE = { on: !OFF, K: { low: 0.004, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5, CELL: 14, GAP: 40, FAR: { low: 70, medium: 100, high: 170 }, DOT: 0.22, MULTI: true, SUNALL: false, EDGE: 0.4 };
 // (K: a piece goes when its size (m) is under K × its distance · FROM: nothing goes nearer than this · SLICE: ms a frame for sorting
 //  GAP: two stretches with fewer triangles than this between them are drawn as one · FAR: from here on a cell is drawn from its FAR list:
 //  the same corners, but those of one piece closer together than DOT m are one — a round tree, a car's wheel arch; a piece keeps its outline)
@@ -31,7 +31,10 @@ function* sortSteps(mesh) {
     const g = mesh.geometry; if (mesh.userData.detail !== undefined) return mesh.userData.detail;
     mesh.userData.detail = null;
     if (g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity || !g.attributes.position || mesh.isInstancedMesh) return null;
-    const P = g.attributes.position, p = P.array, n = P.count, st = P.isInterleavedBufferAttribute ? 0 : 3; if (!st) return null;
+    // (a copy, with every lifted piece where it stands: a kerb car near her has all its corners on one point (kit.js › hideTagged). Sorted like that it was a
+    //  speck in the wrong place, and back at its kerb it was missing from far off and threw no shadow)
+    const P = g.attributes.position, p = P.array.slice(), n = P.count, st = P.isInterleavedBufferAttribute ? 0 : 3; if (!st) return null;
+    if (mesh.userData.lifted) for (const q of mesh.userData.lifted) p.set(q.saved, q.start * 3);
     const I = g.index ? g.index.array : null, m = I ? I.length : n; if (m < 900) return null;
     // the corners that are in one place are one corner
     const size = 1 << Math.ceil(Math.log2(n * 2)), head = new Int32Array(size).fill(-1), up = new Int32Array(n), id = new Int32Array(n);
@@ -125,10 +128,10 @@ export function watch(...meshes) {
 
 // ── which stretches ──
 const _m = new THREE.Matrix4(), _i = new THREE.Matrix4(), _c = new THREE.Vector3(), PL = new Float64Array(24);
-/** The six sides of what a camera sees, in the mesh's own metres. */
+/** The six sides of what a camera sees, in the mesh's own metres, EDGE m wider all round (a shadow's soft rim reaches past what throws it). */
 function sides(mesh, cam) {
     const e = _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(mesh.matrixWorld).elements;
-    for (let s = 0; s < 6; s++) { const a = s >> 1, q = s & 1 ? -1 : 1; for (let k = 0; k < 4; k++) PL[s * 4 + k] = e[k * 4 + 3] + q * e[k * 4 + a]; }
+    for (let s = 0; s < 6; s++) { const a = s >> 1, q = s & 1 ? -1 : 1; for (let k = 0; k < 4; k++) PL[s * 4 + k] = e[k * 4 + 3] + q * e[k * 4 + a]; PL[s * 4 + 3] += TUNE.EDGE * Math.hypot(PL[s * 4], PL[s * 4 + 1], PL[s * 4 + 2]); }
 }
 function inside(b, o, L = PL) {
     for (let s = 0; s < 24; s += 4) { const x = L[s], y = L[s + 1], z = L[s + 2]; if (x * b[x > 0 ? o + 3 : o] + y * b[y > 0 ? o + 4 : o + 1] + z * b[z > 0 ? o + 5 : o + 2] + L[s + 3] < 0) return false; }
@@ -169,7 +172,7 @@ function sunRanges(mesh, D, cam, eye) {
         if (fall) { const t = (b[q + 4] + 1) * fall, x = _d.x * t, z = _d.z * t;
             SB[0] = b[q] + Math.min(0, x); SB[3] = b[q + 3] + Math.max(0, x); SB[1] = Math.min(b[q + 1], -1); SB[4] = b[q + 4]; SB[2] = b[q + 2] + Math.min(0, z); SB[5] = b[q + 5] + Math.max(0, z);
             if (!inside(SB, 0, PE)) continue; }
-        add(D.num[o + 1], D.num[o + 2]);
+        if (TUNE.SUNALL) add(D.num[o], D.num[o + 3]); else add(D.num[o + 1], D.num[o + 2]);      // (SUNALL: a test compares pixel by pixel, small casters and all)
     }
     return rn;
 }

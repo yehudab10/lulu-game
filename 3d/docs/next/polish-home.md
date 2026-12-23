@@ -103,6 +103,8 @@ What is still over 120k in three of the six is people right next to her (a whole
 * Everywhere that uses `town/detail.js` got it too: Tel Aviv's street 190–206 → 95k, Jerusalem's → 66k.
 * `core/thin.js`: her car's far copy 14.9 → 6.1k, a far police car 1,548 → 936, Lulu's shadow 6.7 → 3.1k. `core/instcull.js`: the sun's pass draws only the copies in its box.
 * The first version left out whole houses (two lists in one index joined the wrong way round): seen in a picture, not in a number. `blocksight` would catch it now.
+* A kerb car near her is lifted out of its block (all its corners on one point). A block sorted at that moment filed it as a speck: back at its kerb it was missing from
+  far off and threw no shadow. Came and went; found because `blocksight` asks for 0 different pixels, not "a few". The sort now reads where lifted things stand.
 * 0.03 ms a frame here; a town's 190 blocks take ~0.6 s of sorting in all, 1.5 ms a frame, the nearest first. Not measured: a real phone.
 
 **The houses inside** (all seven kinds, sideways + upright): the wall she comes in through was nothing at all, a beige backdrop as soon as she turned round: now a wall with the

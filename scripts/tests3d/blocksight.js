@@ -21,9 +21,19 @@ module.exports = {
     t.check(`a ball of ${own.ball[0]} triangles is one of ${own.ball[1]}, the same size`, own.ball[1] < own.ball[0] / 3 && own.ball[1] > 40 && own.size[0].every((v, i) => Math.abs(v - own.size[1][i]) < 0.25), JSON.stringify(own));
     t.check("corners that hang on two bones stay two", own.bones === 2, String(own.bones));
 
+    // ── a kerb car near her is lifted out of its block (its corners on one point) while the block is put in order: back at its kerb, it's drawn ──
+    const kerb = await t.L(`Promise.all([import("three"), import("./js/features/town/detail.js"), import("./js/features/town/kit.js")]).then(([T, D, K]) => {
+      const P = []; const box = (w, h, d, x, y, z) => { const g = new T.BoxGeometry(w, h, d, 3, 3, 3).toNonIndexed().translate(x, y, z), at = P.length / 3; P.push(...g.attributes.position.array); return { at, n: g.attributes.position.count }; };
+      box(20, 12, 12, 0, 6, 0); const car = box(2, 1.5, 4.5, 40, 0.8, 0); box(20, 12, 12, 80, 6, 0); box(1, 1, 1, 41, 0.5, 9);
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial()), tag = { parts: [{ mesh: m, start: car.at, count: car.n }] };
+      K.hideTagged(tag, true); D.sortDetail(m); K.hideTagged(tag, false); const I = g.index.array, d = m.userData.detail, W = d.num.length / d.n, got = {};
+      for (const far of [10, 90, "sun"]) { const R = D.rangesAt(m, far); let n = 0; for (let q = 0; q < R.length; q += 2) for (let k = R[q]; k < R[q + 1]; k++) if (I[k] >= car.at && I[k] < car.at + car.n) n++; got[far] = n; }
+      let inBox = false; for (let k = 0; k < d.n; k++) { const b = d.box.subarray(k * 6, k * 6 + 6); if (b[0] <= 39.01 && b[3] >= 40.99 && b[2] <= -2.24 && b[5] >= 2.24) inBox = true; } g.dispose(); return { want: car.n, got, inBox }; })`);
+    t.check("a kerb car that was lifted while its block was put in order is back in every list, in the right place", kerb.inBox && Object.values(kerb.got).every(n => n === kerb.want), JSON.stringify(kerb));
+
     await t.L(`Promise.all([import("./js/features/town/detail.js"), import("three")]).then(([D, T]) => { window.D = D; const C = __lulu3d.ctx, r = C.renderer, gl = r.getContext(), U = D.TUNE, K = U.K, FAR = U.FAR, none = v => ({ low: v, medium: v, high: v });
       const by = {}, o = r.renderBufferDirect; r.renderBufferDirect = function (cam, s, q, m, ob, gr) { const n0 = r.info.render.triangles; o.call(r, cam, s, q, m, ob, gr); if (ob.userData.townLook) by.t = (by.t || 0) + r.info.render.triangles - n0; };
-      const shot = (on, k, far, multi = true) => { Object.assign(U, { on, K: k ? K : none(1e-9), FAR: far ? FAR : none(1e9), MULTI: multi }); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4); by.t = 0; r.render(C.scene, C.camera); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); Object.assign(U, { on: true, K, FAR, MULTI: true }); return { a, tris: by.t, all: r.info.render.triangles }; };
+      const shot = (on, k, far, multi = true) => { Object.assign(U, { on, K: k ? K : none(1e-9), FAR: far ? FAR : none(1e9), MULTI: multi, SUNALL: !k }); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4); by.t = 0; r.render(C.scene, C.camera); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); Object.assign(U, { on: true, K, FAR, MULTI: true, SUNALL: false }); return { a, tris: by.t, all: r.info.render.triangles }; };
       const diff = (x, y) => { let n = 0; for (let i = 0; i < x.a.length; i += 4) if (Math.max(Math.abs(x.a[i] - y.a[i]), Math.abs(x.a[i + 1] - y.a[i + 1]), Math.abs(x.a[i + 2] - y.a[i + 2])) > 8) n++; return n; };
       window.__sight = () => { shot(false, 0, 0); const whole = shot(false, 0, 0), again = shot(false, 0, 0), cells = shot(true, 0, 0), all = shot(true, 1, 1), old = shot(true, 1, 1, false); return { px: whole.a.length / 4, noise: diff(whole, again), cells: diff(whole, cells), all: diff(whole, all), old: diff(whole, old), tris: [whole.tris, cells.tris, all.tris, old.tris], pic: all.all }; };
       window.__rays = () => { const M = [...D.debug.LIVE].filter(m => m.visible && m.userData.detail && m.userData.townLook === "solid"), rc = new T.Raycaster(), p = C.camera.position, out = []; for (let i = 0; i < 24; i++) { rc.set(p, new T.Vector3(Math.sin(i / 24 * 6.283), 0.02, Math.cos(i / 24 * 6.283)).normalize()); const h = rc.intersectObjects(M, false)[0]; out.push(h ? +h.distance.toFixed(3) : 0); } return out; };
@@ -41,7 +51,7 @@ module.exports = {
       let whole = 0, now = 0;
       for (const dir of [0, 1]) {
         await g(`(ctx.foot.debug.F.lulu.obj.rotation.y = ctx.cam.free.yaw = window.__h + ${dir} * Math.PI, 1)`); await t.frames(24); const p = await g(`__sight()`), s = JSON.stringify(p); whole += p.tris[0] / 2; now += p.tris[2] / 2;
-        t.check(`${town}, way ${dir + 1}: only the cells in view (and in the sun's box): the same picture`, p.noise === 0 && p.cells <= 2, s);
+        t.check(`${town}, way ${dir + 1}: only the cells in view (and in the sun's box): the same picture, to the pixel`, p.noise === 0 && p.cells === 0, s);
         t.check(`${town}, way ${dir + 1}: without what's too small to see, lighter far off: ${p.all} specks of ${p.px}`, p.all < p.px * 0.0006 && p.old < p.px * 0.0006, s);
         t.check(`${town}, way ${dir + 1}: a card without multi-draw sends less than the whole too`, p.tris[3] <= p.tris[0] * 0.95 && p.tris[2] <= p.tris[3], s);
         t.check(`${town}, way ${dir + 1}: the whole picture is ${Math.round(p.pic / 1000)}k triangles (its goal: 120k; people come and go)`, p.pic < 160000, s);
