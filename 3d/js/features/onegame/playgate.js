@@ -29,35 +29,46 @@ const STALL_MS = 60000;            // no progress for this long while waiting �
 /** The home town's id (where her house is), or null when home isn't in a town. */
 function homeTown() { const h = ctx.town && ctx.town.home; return h && h.town ? h.town : null; }
 
+/** Her mornings start at a house of her own in ANOTHER town (ctx.home.startAt) → { id, exitS } | null. Only the home town was ever waited for:
+ *  Lakewood isn't in when ▶ PLAY is pressed on a fresh start, so world/depart.js quietly put her on Ima's porch in Midwood, every day
+ *  (ci/polish-connect part 11). */
+function awayTown() {
+    const T = ctx.town, a = ctx.home && ctx.home.startAt, def = a && a.door && T && T.towns && T.towns[a.town];
+    if (!def || !def.attach || a.town === homeTown() || !T.exitOf || (ctx.region && ctx.region.abroad)) return null;      // (overseas she starts where she sleeps)
+    const exitS = T.exitOf(a.town, 0);
+    return exitS == null ? null : { id: a.town, exitS };
+}
 /** Would ▶ PLAY start her at home right now? (world/depart.js wantsDeparture + enterHomeTown's needs) */
 export function homeStartReady() {
     if (!ctx.enabled("world") || (ctx.party && ctx.party.active)) return true;        // (no home start applies: go)
+    const A = awayTown();
+    if (A) return ctx.town.loaded(A.id) && streetIn() && streetUp(A.id, A.exitS);
     if (!home.ready) return false;
     if (home.site !== "town") return true;
     return !!(ctx.town && ctx.town.loaded && ctx.town.loaded(home.town)) && streetIn() && streetUp();
 }
 /** …and standing? Built all in one go when she starts, it's a freeze of seconds on a phone; so while she waits it goes up a slice a
  *  frame (tick), the title alive behind the percentage. (never there after a good while: the start builds it, as it always could) */
-function streetUp() {
-    if (!homeModels().on || !ctx.town.buildAt || home.exitS == null) return true;
-    const b = ctx.town.buildAt(home.town, home.exitS), now = performance.now();
+function streetUp(town = home.town, exitS = home.exitS) {
+    if (!homeModels().on || !ctx.town.buildAt || exitS == null) return true;
+    const b = ctx.town.buildAt(town, exitS), now = performance.now();
     if (b && b.ready) return true;
     if (!PG.inAt) PG.inAt = now;
     return now - PG.inAt > UP_MS;
 }
 /** Everything else of her street in? (what got lost on the way twice over doesn't hold her up for ever: its own feature asks again) */
 function streetIn() { const h = homeModels(); return !h.on || h.settled; }
-ctx.homeModelKeys = () => { const id = ctx.enabled("world") && ctx.town && ctx.enabled("town") ? ctx.town.homeId : null; return id && ctx.town.needs ? ctx.town.needs(id) : null; };
+ctx.homeModelKeys = () => { const A = ctx.enabled("world") && ctx.town && ctx.enabled("town") ? awayTown() : null, id = A ? A.id : ctx.enabled("world") && ctx.town && ctx.enabled("town") ? ctx.town.homeId : null; return id && ctx.town.needs ? ctx.town.needs(id) : null; };
 /** Does a home start apply at all? (no town engine in this page → the street home builds on its own) */
 function gateApplies() { return ctx.enabled("world") && !(ctx.party && ctx.party.active) && !!ctx.town && ctx.enabled("town") && !!homeTown(); }
 
 /** 0–100: the home town's models that are in (≤ 90), then the street being built (100 when ready). */
 function progress() {
-    const id = homeTown(), T = ctx.town;
+    const A = awayTown(), id = A ? A.id : homeTown(), at = A ? A.exitS : home.exitS, T = ctx.town;
     const h = homeModels(), needs = h.on && h.keys.length ? h.keys : id && T && T.needs ? T.needs(id) : [];
     const got = needs.filter(k => models[k]).length;
     const m = needs.length ? got / needs.length : 1;
-    const b = m >= 1 && h.on && T.buildAt && home.exitS != null ? T.buildAt(id, home.exitS) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
+    const b = m >= 1 && h.on && T.buildAt && at != null ? T.buildAt(id, at) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
     return homeStartReady() ? 100 : Math.min(99, Math.round(h.on ? m * 80 + up * 19 : m * 90 + (m >= 1 ? 5 : 0)));
 }
 /** The home town's models gave up since she pressed ▶ PLAY (the title goes on asking by itself; she hears that it isn't working). */
@@ -82,7 +93,9 @@ function tick() {
     if (ctx.state !== "title") { stop(); return; }
     PG.raf = requestAnimationFrame(tick);
     const now = performance.now(), dt = now - PG.at; PG.at = now;
-    if (homeModels().on && home.site === "town" && home.exitS != null && ctx.town.loaded(home.town)) ctx.town.prebuild(home.town, home.exitS, Math.max(14, Math.min(100, dt)));      // (about half of every frame)
+    const A = awayTown();
+    if (A) { if (homeModels().on && ctx.town.loaded(A.id)) ctx.town.prebuild(A.id, A.exitS, Math.max(14, Math.min(100, dt))); }
+    else if (homeModels().on && home.site === "town" && home.exitS != null && ctx.town.loaded(home.town)) ctx.town.prebuild(home.town, home.exitS, Math.max(14, Math.min(100, dt)));      // (about half of every frame)
     if (homeStartReady() && !naming()) { const go = PG.start; stop(); if (go) go(); return; }
     if (naming()) PG.lastMove = now;          // (she's picking her name: that's no lost connection)
     PG.pct = progress();
@@ -100,7 +113,8 @@ ctx.playGate = start => {
     if (PG.waiting) { stop("Stopped. Tap ▶ PLAY when you're ready."); return; }          // (a second tap: stop waiting)
     if (NOGATE || !gateApplies() || (homeStartReady() && !naming())) { start(); return; }
     // (a retry after a failed download: ask the town again — its last load gave up)
-    if (PG.failed || failed()) { PG.failed = false; PG.fails = fails(); const id = homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
+    if (PG.failed || failed()) { PG.failed = false; PG.fails = fails(); const A = awayTown(), id = A ? A.id : homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
+    { const A = awayTown(); if (A && !ctx.town.loaded(A.id)) ctx.town.load(A.id); }      // (nobody else asks for it before she's on the road)
     PG.waiting = true; PG.start = start; PG.lastPct = -1; PG.lastMove = performance.now();
     document.body.classList.add("play-wait");
     tick();
