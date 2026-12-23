@@ -221,7 +221,7 @@ module.exports = {
       t.check("launcher: a loop stops after 3 rounds and shows a note instead", replaced === 3 && noted, `replaced ${replaced}×, note ${noted}`);
     }
 
-    await t.page.goto(`${origin}/www${nativeEntry}?test&enable=ads`);
+    await t.page.goto(`${origin}/www${nativeEntry}?test&pack=1&enable=ads`);
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "app bundle: native entry boots to the title", 120000)) return;
     t.check("app bundle: native on (Capacitor + AdMob + Haptics)", await g(`ctx.native.active && ctx.ads.native && ctx.haptics.native`));
     t.check("app bundle: the shared save carried over (same origin, new path)",
@@ -333,7 +333,7 @@ module.exports = {
       put("launch.json", Object.assign(manifestOf("www-ota-launch", origin), { notes: [
         { title: "🛝 A slide in the park", text: "Climb up and slide down.", id: "t-ota-slide", date: "2026-01-02", kind: "small", emoji: "🛝", t: "A slide in the park" },
         { title: "no id (an old channel's note)", text: "ignored by the list" }] }));
-      const open = (q, label) => t.page.goto(`${origin}/www/3d/?test&otaManifest=${q}`).then(() => t.until(`window.__lulu3d && __lulu3d.state === "title"`, label, 120000));
+      const open = (q, label) => t.page.goto(`${origin}/www/3d/?test&pack=1&otaManifest=${q}`).then(() => t.until(`window.__lulu3d && __lulu3d.state === "title"`, label, 120000));
       const otaLog = () => t.L(`window.__otaLog || []`);
       const fake = () => t.L(`JSON.parse(localStorage.getItem("__fakeCapgo"))`);
 
@@ -421,7 +421,7 @@ module.exports = {
         await g(`ctx.whatsnew.debug.incoming.map(n => n.id).join() === "t-ota-slide" && ctx.whatsnew.debug.history().some(n => n.id === "t-ota-slide") && ctx.whatsnew.unseen().includes("t-ota-slide")`),
         await g(`JSON.stringify(ctx.whatsnew.debug.incoming)`));
       t.check("ota: …still the old copy (nothing switched under the title)", await t.L(`window.__otaMarker !== "launch"`));
-      await t.page.goto(`${origin}/www/3d/?test&otaManifest=/www-ota-test/launch.json`);
+      await t.page.goto(`${origin}/www/3d/?test&pack=1&otaManifest=/www-ota-test/launch.json`);
       const launched = await t.until(`location.pathname.startsWith("/www-ota-launch/") && window.__otaMarker === "launch" && window.__lulu3d && __lulu3d.state === "title"`,
         "ota: the next launch opens ON the copy that was ready (before the title)", 180000);
       if (!launched) t.check("ota: (why the launch switch didn't happen)", false, await g(`ctx.native.ota.debug.state.log.slice(-6).join(" | ")`) + " · " + await t.L(`location.pathname`));
@@ -442,7 +442,7 @@ module.exports = {
       // the app never shows a silent screen: a copy whose game code doesn't load → after a while a plain panel
       // (what failed, which copy) with "Use the built-in copy" → back to the bundled game, that copy never retried
       await t.L(`(() => { const st = JSON.parse(localStorage.getItem("__fakeCapgo")); st.bundles.dead = { version: "test-dead", status: "success", dir: "/www-ota-bad/" }; st.current = "dead"; localStorage.setItem("__fakeCapgo", JSON.stringify(st)); })()`);
-      await t.page.goto(`${origin}/www-ota-bad/3d/?test&stuck=3000`);
+      await t.page.goto(`${origin}/www-ota-bad/3d/?test&pack=1&stuck=3000`);
       const panel = await t.until(`!!document.getElementById("nativeStuck") && /test-dead/.test(document.getElementById("nsVer").textContent)`, "stuck: the panel appears", 60000);
       if (panel) {
         t.check("stuck: it says the game didn't start + which copy", await t.L(`/didn't start/.test(document.getElementById("nativeStuck").textContent) && /downloaded/.test(document.getElementById("nsVer").textContent)`));
