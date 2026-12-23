@@ -15,15 +15,16 @@ export function cast(rt, o, dir, far, list = null) {
     for (const x of list || rt.rayList(o, far)) { if (!shown(x)) continue; const T = x.isMesh && x.raycast === MESH && x.material && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh ? rayTree(x.geometry, x.material) : null; if (!T) { x.raycast(RC, hits); continue; } _s.copy(x.geometry.boundingSphere).applyMatrix4(x.matrixWorld); if (RC.ray.distanceSqToPoint(_s.center) <= _s.radius * _s.radius * 1.0001 + 1e-9) treeHits(x, T, RC, hits); }
     return hits.sort(byD);
 }
-const solidHit = h => { const m = h.object.material; return m && !Array.isArray(m) ? m : null; }, glassy = h => { const m = solidHit(h); return !!m && m.transparent && (m.opacity < 0.95 || m.isMeshBasicMaterial); };
+const solidHit = h => { const m = h.object.material; return m && !Array.isArray(m) ? m : null; }, glassy = h => { const m = solidHit(h); return !!m && (m.isMeshBasicMaterial || (m.transparent && m.opacity < 0.95)); };      // (a pane, or a picture that glows by itself: a view, a screen)
 /** The room's own wall clock (features/alive hangs one: the camera's rays don't know it). */
 const clocks = rt => rt.set.scene.children.filter(o => o.visible && /clock/i.test(o.name) && o.name !== "ClockOfTheSet").map(o => o.position);
 const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
-/** The upright surface a ray from o along dir meets → { x, y, z, ry, glass } (ry = the way it faces) | null. */
-export function wallFrom(rt, o, dir, far = 7) {
-    const list = rt.rayList(o, far), hit = d => { return cast(rt, o, d, far, list)[0] || null; }; const h = hit(dir); if (!h) return null; _a.copy(h.point); const g = glassy(h);
-    _d.set(dir.x - dir.z * 0.02, dir.y, dir.z + dir.x * 0.02).normalize(); const h2 = hit(_d); if (!h2) return null; _b.copy(h2.point); _d.set(dir.x, dir.y - 0.02, dir.z).normalize(); const h3 = hit(_d); if (!h3) return null; _c.copy(h3.point);
-    const n = _b.sub(_a).cross(_c.sub(_a)).normalize(); if (n.dot(dir) > 0) n.negate(); if (Math.abs(n.y) > 0.12 || !Number.isFinite(n.x)) return null; let ry = Math.atan2(n.x, n.z); const q = Math.round(ry / (Math.PI / 2)) * Math.PI / 2; if (Math.abs(ry - q) < 0.02) ry = q; return { x: h.point.x, y: h.point.y, z: h.point.z, ry, glass: g };
+/** The upright surfaces a ray from o along dir meets, nearest first (a chair in front of a wall: the chair, then the wall) → [{ x, y, z, ry, glass }] (ry = the way it faces). */
+export function wallsFrom(rt, o, dir, far = 7, most = 3) {
+    const list = rt.rayList(o, far + 0.2), out = []; let last = -1; for (const h of cast(rt, o, dir, far, list)) {
+        if (h.distance - last < 0.12) continue; last = h.distance; _a.copy(h.point); const probe = (dx, dy, dz, to) => { _o.set(_a.x - dir.x * 0.05 + dx, _a.y + dy, _a.z - dir.z * 0.05 + dz); const q = cast(rt, _o, dir, 0.14, list)[0]; return q ? to.copy(q.point) : null; }; if (!probe(-dir.z * 0.04, 0, dir.x * 0.04, _b) || !probe(0, 0.04, 0, _c)) continue;
+        const n = _b.clone().sub(_a).cross(_c.clone().sub(_a)).normalize(); if (n.dot(dir) > 0) n.negate(); if (Math.abs(n.y) > 0.12 || !Number.isFinite(n.x)) continue; let ry = Math.atan2(n.x, n.z); const q = Math.round(ry / (Math.PI / 2)) * Math.PI / 2; if (Math.abs(ry - q) < 0.03) ry = q; out.push({ x: _a.x, y: _a.y, z: _a.z, ry, glass: glassy(h) }); if (out.length >= most) break;
+    } return out;
 }
 /** Room for `id` with its middle at spot s on that wall? → "" | a key of WHY. others: the pieces already there. */
 export function fitWall(rt, id, s, others = [], avoid = []) {

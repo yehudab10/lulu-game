@@ -4,7 +4,7 @@
 //
 //  data.js every word, price, artist · paint.js the pictures · solids.js the objects + frames · make.js a room's art in a few draws · own.js what she owns + the places
 //  walls.js where it fits (found by rays) · lens.js the camera square to a piece · hang.js carrying, hanging, the parcel, the movers · homes.js her places
-//  room.js the gallery · model.js the building
+//  room.js the gallery · model.js the building · street.js its window
 //
 //  ctx.art = { on, addPlace(p), places(), owned(), at(key), worth(key?), mount(group, key), again(), enter(), debug }
 // ─────────────────────────────────────────────────────────────────────────
@@ -17,6 +17,7 @@ import * as Walls from "./walls.js";
 import * as Room from "./room.js";
 import { ArtSet } from "./make.js";
 import "./homes.js";
+import * as Street from "./street.js";
 
 const F = { shut: null }, pick = a => a[Math.floor(Math.random() * a.length)];
 export const shut = () => { if (F.shut != null) return F.shut; if (holyNow()) return "holy"; const d = worldNow(), h = d.getHours() + d.getMinutes() / 60; return h < HOURS[0] || h >= HOURS[1] ? "late" : false; };
@@ -39,5 +40,5 @@ ctx.art = {
     mount(group, key) { let set = null; const api = { refresh() { if (set) set.dispose(); set = null; const l = Own.artOn() ? Own.at(key) : []; if (l.length) { set = new ArtSet(l.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, lamp: true }))); group.add(set.group); } }, tick(dt, her) { if (set) set.tick(dt, her); }, dispose() { if (set) set.dispose(); set = null; } }; api.refresh(); return api; },
     /** Who owns the room she's in changed: look again. */
     again: Hang.again, enter,
-    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err },
+    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
 };

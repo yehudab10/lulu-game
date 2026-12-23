@@ -88,14 +88,14 @@ export const L = {
     owned: ["A collector. I can always tell. Not from the shoes."],
     pronounce: ["It's pronounced \"new.\"", "No. It isn't."],
     // asking him: the desk
-    desk: "Nu?", deskRows: { cards: n => `Postcards · ${n} 💰 each`, about: "Who are these people?", name: "Is it \"new\" or \"noo\"?", crate: "Where's my art?", out: "Just looking" },
+    desk: "Nu?", deskRows: { cards: n => `Postcards · ${n} 💰 each`, about: "Who are these people?", name: "Is it \"new\" or \"noo\"?", crate: "Where's my art?", out: "Never mind" },
     looking: ["Everybody is just looking. That's what we're selling.", "Of course. Looking is free until I notice."],
     about: ["Artists. They suffer, I invoice.", "They're the most important artists of their generation. I met one at a bus stop."],
     crateNone: "You haven't bought anything. I remember these things.",
     crateGone: "Motty and Shmotty have it. They'll find you at home. They always find people.",
     crateHome: "It's with you. By the door, leaning. Where you left it.",
     // at a piece
-    ask: "Ask what it costs", nod: "Nod slowly", walk: "Walk on",
+    ask: "Ask what it costs", nod: "Nod slowly", walk: "Just looking",
     nods: ["You nod. Across the room, a man in a scarf nods too.", "You nod. You feel taller.", "You nod. Mr. Nu writes something down.", "You nod. Somebody behind you says \"exactly.\""],
     // the price is never said aloud: he writes it
     price: ["One doesn't say it. One writes it.", "I'll put it on paper. The walls have taste.", "If I say it out loud it goes up."],

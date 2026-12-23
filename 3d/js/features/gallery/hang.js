@@ -11,7 +11,7 @@ import { PIECE, ARTISTS, MOVERS } from "./data.js";
 import { S, at, byU, loose, hang, down, placeOf, worthOf, artOn } from "./own.js";
 import { ArtSet, outer, thumb } from "./make.js";
 import { Geo } from "./solids.js";
-import { WHY, wallFrom, fitWall, nearWall, fitFloor, nearFloor, foot, byDoor, cast } from "./walls.js";
+import { WHY, wallsFrom, fitWall, nearWall, fitFloor, nearFloor, foot, byDoor, cast } from "./walls.js";
 import { Shot, stepAside } from "./lens.js";
 
 export const HG = { rt: null, place: null, set: null, crate: null, carry: null, movers: null, err: null, open: null };
@@ -102,11 +102,11 @@ export function drop(said = false) {
     const c = HG.carry; if (!c) return; HG.carry = null; const rt = c.rt; delete rt.findNear; delete rt.askLeave; rt.asking = false; c.g.removeFromParent(); c.set.dispose(); c.em.dispose(); for (const q of c.eg) q.dispose(); document.body.classList.remove("art-carry", "art-placing"); words(false, false); sayWhy(""); if (!rt.disposed) { if (said) tone(300, 0.1, "triangle", 0.07, 220); draw(); }
 }
 /** Where would it go right now? The wall (the floor) in the middle of the picture. */
-function aim(dt) {
+export function aim(dt) {
     const c = HG.carry, rt = c && c.rt; if (!c || c.placing || rt.disposed) return; const L = rt.lulu.obj.position, cam = rt.set.camera; if ((c.tick -= dt) <= 0) {
         c.tick = 0.09; let spot = null, w = "none"; cam.getWorldDirection(_dir);
         if (c.p.kind === "wall") {
-            const flat = Math.hypot(_dir.x, _dir.z) || 1; _dir.set(_dir.x / flat, 0, _dir.z / flat); _o.set(L.x, L.y + 1.5, L.z); const hit = wallFrom(rt, _o, _dir, 6.5); if (hit) { const h = outer(c.o.id).h, y = c.p.low ? h / 2 + 0.02 : Math.max(h / 2 + 0.35, 1.55), q = { x: hit.x, y, z: hit.z, ry: hit.ry, glass: hit.glass }; w = fitWall(rt, c.o.id, q, others(c.o), avoid()); spot = w ? nearWall(rt, c.o.id, q, others(c.o), avoid()) : q; if (!spot) c.ghost = q; }
+            const flat = Math.hypot(_dir.x, _dir.z) || 1; _dir.set(_dir.x / flat, 0, _dir.z / flat); _o.set(L.x, L.y + 1.5, L.z); const h = outer(c.o.id).h, y = c.p.low ? h / 2 + 0.02 : Math.max(h / 2 + 0.35, 1.55), qs = wallsFrom(rt, _o, _dir, 6.5).map(q => Object.assign(q, { y })), ot = others(c.o), av = avoid(); for (const q of qs) { const k = fitWall(rt, c.o.id, q, ot, av); if (w === "none" || w === "wall") w = k; if (!k) { spot = q; break; } } if (!spot) for (const q of qs) if (!q.glass && (spot = nearWall(rt, c.o.id, q, ot, av))) break;
         } else { const flat = Math.hypot(_dir.x, _dir.z) || 1, r = foot(c.o.id, 0), d = Math.max(r.hx, r.hz) + 0.75, q = { x: L.x + _dir.x / flat * d, y: 0, z: L.z + _dir.z / flat * d, ry: Math.round((Math.atan2(-_dir.x, -_dir.z)) / (Math.PI / 4)) * Math.PI / 4 }; w = fitFloor(rt, c.o.id, q, others(c.o), avoid()); spot = w ? nearFloor(rt, c.o.id, q, others(c.o), avoid()) : q; c.ghost = q; }
         c.spot = spot; c.why = spot ? "" : w || "none"; }
     const s = c.spot, g = c.g, k = Math.min(1, dt * 14); c.tip.rotation.z = c.p.kind === "wall" && c.f ? Math.PI : 0; if (s) { const nx = Math.sin(s.ry), nz = Math.cos(s.ry), tx = s.x + nx * 0.004, tz = s.z + nz * 0.004; if (!c.on || Math.hypot(g.position.x - tx, g.position.z - tz) > 1.6) g.position.set(tx, s.y, tz); else g.position.lerp(_o.set(tx, s.y, tz), k); g.rotation.y = s.ry; g.scale.setScalar(1); c.on = true; c.edge.visible = true; c.em.color.set("#35C46A"); }
@@ -125,7 +125,7 @@ function place(rt) {
     function check() { bad = wall ? fitWall(rt, id, s, others(c.o), avoid()) : fitFloor(rt, id, s, others(c.o), avoid()); if (!bad) ok = Object.assign({}, s); c.em.color.set(bad ? "#E5383B" : "#35C46A"); sayWhy(bad); }
     return rt.runMode({
         orbit: false,
-        start() { document.body.classList.add("art-placing"); press = null; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); check(); },
+        start() { document.body.classList.add("art-placing"); if (rt.bubbles) rt.bubbles.clear(); press = null; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); check(); },
         update(r, dt, P) {
             t += dt; words(!wall, true); if (Math.hypot(input.moveX, input.moveY) > 0.15 && !drag) { const v = 0.85 * dt * (input.boost ? 2 : 1); shift(input.moveX * v, -input.moveY * v); } c.g.position.set(s.x + base.nx * (wall ? 0.004 : 0), wall ? s.y : 0, s.z + base.nz * (wall ? 0.004 : 0)); c.g.rotation.y = s.ry; c.tip.rotation.z += ((wall && c.f ? Math.PI : 0) - c.tip.rotation.z) * Math.min(1, dt * 14); c.edge.visible = true; const a = press; press = null;
             if (a === "turn" || P.tabNext) { if (wall) { if (c.p.id !== "ext" && c.p.id !== "kugel") c.f = c.f ? 0 : 1; } else { s.ry += Math.PI / 4; check(); } tone(520, 0.06, "triangle", 0.08, 700); }
@@ -143,7 +143,7 @@ function nail(rt, s) {
 // ── a piece that hangs ──
 export const MORE = [];      // (later steps: fns(rt, o) → [{ label, act }] | null — sell it, its papers…)
 async function touch(rt, o) {
-    const P = HG.place, p = PIECE[o.id], a = ARTISTS[p.by], floor = p.kind === "floor"; const L = rt.lulu.obj, was = { x: L.position.x, z: L.position.z, ry: L.rotation.y }, side = stepAside(rt, o, floor ? p.w : outer(o.id).w); if (!side && !floor) L.visible = false; const shot = new Shot(rt, () => o, { low: 0.45, side: 0.5 });
+    const P = HG.place, p = PIECE[o.id], a = ARTISTS[p.by], floor = p.kind === "floor"; const L = rt.lulu.obj, was = { x: L.position.x, z: L.position.z, ry: L.rotation.y }, side = stepAside(rt, o, floor ? p.w : outer(o.id).w); if (!side && !floor) L.visible = false; if (rt.bubbles) rt.bubbles.clear(); const shot = new Shot(rt, () => o, { low: 0.45, side: 0.5 });
     const free = !P.guest && P.edit, rest = free ? loose() : [], rows = [["Leave it", null]]; if (free) { rows.unshift(["Take it down", "down"]); if (rest.length) rows.unshift(["Swap it", "swap"]); if (!floor) rows.unshift([o.f ? "Turn it right side up" : "Turn it upside down", "turn"]); rows.unshift([floor ? "Move it" : "Hang it somewhere else", "move"]); for (const f of MORE) try { for (const r of f(rt, o) || []) rows.splice(rows.length - 1, 0, [r.label, r.act]); } catch (e) { fail("more", e); } }
     let i = -1; try { i = await rt.choose(p.title, `${a.name}, ${a.years}. ${p.text || a.life}`, rows.map(r => r[0]), VOICE); } finally { shot.end(); if (!rt.disposed) { L.visible = true; L.position.x = was.x; L.position.z = was.z; L.rotation.y = was.ry; } } const act = i >= 0 && rows[i] ? rows[i][1] : null; if (!act || rt.disposed) return;
     if (typeof act === "function") return act(rt, o); if (act === "down") { down(o); tone(330, 0.12, "triangle", 0.09, 180); draw(); rt.bubble("Off the wall. The wall looks shy now.", L, 2.4); } if (act === "turn") { o.f = o.f ? 0 : 1; hang(o, o.k, o); draw(); tone(520, 0.06, "triangle", 0.08, 700); rt.bubble(o.f ? pick(SAY.flip) : "Right side up. I think. There's a signature.", L, 2.6); } if (act === "move") carry(rt, o); if (act === "swap") { const n = rest.length === 1 ? rest[0] : byU(await choosePiece(rt, rest, "Which one goes here?")); if (n && !rt.disposed) swap(rt, o, n); }

@@ -18,5 +18,5 @@ function build() {
 }
 if (!models[KEY]) models[KEY] = build();
 /** The gap it stands in (town/build.js › clearings), and the building. Off = the towers stay. */
-export const nuClearing = o => (SWITCH.on ? [Object.assign({ w: DIMS.w + 0.6, d: 17, use: "gallery", spot: SPOT }, o)] : []);
+export const nuClearing = o => (SWITCH.on ? [Object.assign({ w: 16.6, d: 17, use: "gallery", spot: SPOT }, o)] : []);
 export const nuUse = () => ({ key: KEY, fallback: null, dims: DIMS, spot: SPOT, walls: [17.6, 11.4], sign: ["nu."], signSize: [0.7, 0.34, 40], signW: 128, signBg: "#F5F3EF", signFg: ["#22222A"] });

@@ -63,7 +63,7 @@ export default {
     },
     clearings: [          // (features/works/lots.js: two empty lots an idea can be built on; the towers in the gap are left out)
         { block: "1,2", face: "w", w: 22, d: 19, spot: "worksLot1" }, { block: "1,2", face: "s", u: -14, w: 22, d: 19, spot: "worksLot2" },
-        ...nuClearing({ block: "0,2", face: "e", u: 12 }),       // (features/gallery: NU. stands in its gap)
+        ...nuClearing({ block: "0,2", face: "e", u: 29.5 }),       // (features/gallery: NU. stands in its gap)
     ],
     faceKinds: {
         towers: { fill: TOWERS, gap: 0.4 },
@@ -126,7 +126,7 @@ export default {
     speedLimitMph: 25, speedingMph: 46,
     parkRate: 0.5,
     // (🪧 where she dances for the hat, left of the Schmaltz's doors — broadway/street.js: nobody parks between her and whoever looks)
-    noPark: TSQ.on ? [{ x: -75, z: 275, r: 11 }] : [],
+    noPark: (TSQ.on ? [{ x: -75, z: 275, r: 11 }] : []).concat(nuClearing({}).length ? [{ x: -86, z: 161, r: 8 }] : []),      // (🖼️ …nor in front of the potato)
     parked: [{ key: "town_mw_sedan_lod", w: 1, paints: ["#F2C230", "#26282D", "#F2C230", "#B0BEC5", "#1E3A5F", "#F5F5F5"] }],
     models: [
         "town_mw_store", "town_mw_sedan_lod", "town_minivan", "town_minivan_lod", "town_lamp", "town_stop", "town_welcome",
