@@ -3,7 +3,7 @@
 // A first visit held the street's picture at the door for as long as the graphics card took over the room's ~15 shaders: 1.4–4.4 s here
 // (scripts/perfdoor.js), and a room's shaders were hers alone. Two reasons, two cures:
 //   • a shader is written for a NUMBER of lamps, and rooms have 0–8: the same wall paint was made again for each number. Now every room
-//     has at least LAMPS of them; the ones made up are black, and a black lamp is skipped for every pixel (below). Same picture.
+//     has at least LAMPS of them; the ones made up are black, and no pixel is asked about them (below). Same picture.
 //   • so what one room needs, the next one has. The ones many rooms share (kitlist.js: found by walking through all of them,
 //     scripts/roomkit.js) are asked for while she is out and about, one every few frames; the browser links them beside the game, and each is drawn once, unseen, in a quiet moment.
 // Nothing here is ever drawn. ?roomkit=0 = off (both). Test: scripts/tests3d/roomkit.js.
@@ -18,12 +18,20 @@ import { KITLIST } from "./kitlist.js";
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomkit");
 export const KIT = { on: Q !== "0", lamps: 8, after: 4, every: 5, at: 0, made: 0, linked: 0, ms: 0, done: false };
 
-// (three.js works a lamp out for every pixel, black or past its reach: it knows — `visible` — and nobody asked)
+// (three.js writes the lamp's sums out once for every lamp there is, black or not: 8 black ones cost 20 % of a room's picture here. Without
+//  lamp shadows — the game has none — they are written out one inside the other, so that the first made-up one ends it: those come last, and
+//  their reach is −1. A real loop was as good for the black ones and 40 % slower for the bar's eight real ones.)
+const DEEP = 16;
 if (KIT.on) {
-    const C = THREE.ShaderChunk, a = C.lights_fragment_begin, i = a.indexOf("getPointLightInfo( pointLight"), j = a.indexOf("RE_Direct(", i);
-    if (i > 0 && j > 0) C.lights_fragment_begin = a.slice(0, i) + "directLight.visible = false; if ( pointLight.color != vec3( 0.0 ) ) " + a.slice(i, j) + "if ( directLight.visible ) " + a.slice(j);
+    const C = THREE.ShaderChunk, a = C.lights_fragment_begin, IF = "#if ( NUM_POINT_LIGHTS > 0 )", i = a.indexOf(IF);
+    let open = "", shut = "";
+    for (let k = 0; k < DEEP; k++) {
+        open += `#if NUM_POINT_LIGHTS > ${k}\n if ( pointLights[ ${k} ].distance >= 0.0 ) { getPointLightInfo( pointLights[ ${k} ], geometryPosition, directLight ); RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n#endif\n`;
+        shut += `#if NUM_POINT_LIGHTS > ${DEEP - 1 - k}\n }\n#endif\n`;
+    }
+    if (i > 0) C.lights_fragment_begin = a.slice(0, i) + `#if ( NUM_POINT_LIGHTS > 0 ) && ( NUM_POINT_LIGHTS <= ${DEEP} ) && defined( RE_Direct ) && !( NUM_POINT_LIGHT_SHADOWS > 0 )\n${open}${shut}#elif ( NUM_POINT_LIGHTS > 0 )` + a.slice(i + IF.length);
 }
-const black = () => { const l = new THREE.PointLight("#000000", 0, 1, 2); l.name = "LampPad"; l.position.set(0, -50, 0); return l; };
+const black = () => { const l = new THREE.PointLight("#000000", 0, -1, 2); l.name = "LampPad"; l.position.set(0, -50, 0); return l; };
 function pad(scene) {
     let n = 0; scene.traverseVisible(o => { if (o.isPointLight) n++; });
     const P = []; for (; n < KIT.lamps; n++) { const l = black(); P.push(l); scene.add(l); }
@@ -31,8 +39,8 @@ function pad(scene) {
 }
 /** The room is built: up to LAMPS lamps. */
 export function evenLamps(rt) { if (KIT.on && rt.set) rt.lampPads = pad(rt.set.scene); }
-/** One more came while she's inside: a black one makes room for it. */
-export function lampCame(rt) { const l = rt.lampPads && rt.lampPads.pop(); if (l) l.removeFromParent(); }
+/** One more came while she's inside: a made-up one makes room for it, the others go behind it. */
+export function lampCame(rt) { const P = rt.lampPads, l = P && P.pop(); if (!l) return; l.removeFromParent(); for (const q of P) rt.set.scene.add(q); }
 
 // ── the kit ──
 // one entry = what a shader is made from: the kind of material, which pictures it has, how the shape is drawn
