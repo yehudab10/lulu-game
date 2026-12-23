@@ -71,7 +71,8 @@ export function musing() {
     const own = Math.random() < 0.5 ? line("lulu") : null;
     if (own) return own;
     const h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 12;
-    const L = STROLL.any.concat(h >= 5 && h < 9 ? STROLL.morning : h >= 18 && h < 21.5 ? STROLL.evening : h >= 21.5 || h < 5 ? STROLL.night : []).filter(l => !said.includes(l));
+    const city = ctx.town && ctx.town.active && ctx.town.id === "manhattan", late = h >= 21.5 || h < 5, home = !(ctx.region && ctx.region.abroad);
+    const L = city ? STROLL.any.concat(STROLL.city, late ? STROLL.cityNight : []).filter(l => !said.includes(l)) : !home && late ? STROLL.any.filter(l => !said.includes(l)) : STROLL.any.concat(h >= 5 && h < 9 ? STROLL.morning : h >= 18 && h < 21.5 ? STROLL.evening : h >= 21.5 || h < 5 ? STROLL.night : []).filter(l => !said.includes(l));
     const l = pick(L.length ? L : STROLL.any); said.push(l); if (said.length > 24) said.shift();
     return l;
 }

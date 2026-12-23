@@ -33,6 +33,7 @@ import { Layout, FURNISH, frameOf, rectOf, spread, LANE } from "./layout.js";
 import { whoOf, TRADES, TRADE_BUSY, TEEN_LINES } from "./who.js";
 import { dressWho } from "./dress.js";
 import { windowView } from "../interiors/dress.js";
+import { houseFront } from "../interiors/frontwall.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
 import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf, SWAP_SIZE } from "./types.js";
@@ -254,7 +255,7 @@ function build(rt) {
     const view = () => {
         if (viewMat) return viewMat;
         const c = document.createElement("canvas"); c.width = 256; c.height = 266;
-        windowView(c.getContext("2d"), c.width, c.height, hour, { blinds: false, frame: "rgba(0,0,0,0)" });      // (the kit window has its own frame + bars)
+        windowView(c.getContext("2d"), c.width, c.height, hour, { blinds: false, frame: "rgba(0,0,0,0)", suburb: home.town === "lakewood" });      // (the kit window has its own frame + bars)
         const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
         return (viewMat = rt.own(new THREE.MeshBasicMaterial({ map: tex, color: "#EDEDED", toneMapped: false })));
     };
@@ -268,6 +269,9 @@ function build(rt) {
             V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j, high: wy - sy * 0.6 > 1.4 });
         });
     }
+    // the wall she came in through: seen from inside only (it was the bare backdrop: a beige sheet as soon as she turned round)
+    houseFront(rt, { rooms: rooms.map((r, i) => Object.assign({ color: wallM[i % 2].color }, r)), doorX, z: D / 2 - 0.07, h: WALL, seed, low: !!home.basement, pane: (x, y, sx, sy) => {
+        const m = new THREE.Matrix4().makeRotationY(Math.PI); m.scale(new THREE.Vector3(sx, sy, 1)); m.setPosition(x, y, D / 2 - 0.105); panes.push(m); } });
     if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
     // ── furniture (+ colliders: tall pieces block a resident's view; low ones only hide her while she crouches) ──
     // (nothing solid in a doorway / the strip inside the front door — interiors/clear.js; the owner: "a tv blocks some
@@ -407,13 +411,13 @@ function build(rt) {
         const at = where[id];
         if (!at) continue;
         const it = ITEMS[id], obj = itemProp(it.prop);
-        obj.position.set(at.x + (id === "seltzer" ? 0.4 : id === "chicken" && !surf.toybox ? 0.5 : 0), (at.y || 0) + 0.04, at.z + 0.05);
+        obj.position.set(at.x + (id === "blower" ? (at.x < doorX ? -0.55 : 0.55) : id === "seltzer" ? 0.4 : id === "chicken" && !surf.toybox ? 0.5 : 0), (at.y || 0) + 0.04, at.z + 0.05);
         obj.rotation.x = id === "blower" ? 0 : -Math.PI / 2;
         if (id === "kugel" || id === "blower") obj.rotation.x = 0;
         if (id === "kugel") obj.position.y += 0.02;
         rt.add(obj);
         V.items[id] = { id, obj, home: obj.position.clone(), rot: obj.rotation.clone(), taken: false, used: false };
-        rt.hot({ id: "grab_" + id, x: obj.position.x, z: at.z + 0.5, r: 1.35, label: `${it.emoji} Grab the ${it.name}`, enabled: () => !V.items[id].taken, action: r2 => grab(r2, id) });
+        rt.hot({ id: "grab_" + id, x: obj.position.x, z: at.z + 0.5, r: id === "blower" ? 0.75 : 1.35, label: `${it.emoji} Grab the ${it.name}`, enabled: () => !V.items[id].taken, action: r2 => grab(r2, id) });      // (the blower hangs by the door: "Grab the leaf blower" was the first thing every house said)
     }
     // ── other features' pickups (features/houseitems): two a house, picked by the house's seed, on a free surface ──
     const SURF = { counter: surf.counter || surf.table, table: surf.table || surf.ktable, couch: surf.couch || surf.bunk, shelf: surf.souvenir || surf.dsouvenir || surf.coat,

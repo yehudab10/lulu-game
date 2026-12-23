@@ -420,6 +420,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   atmos' keyframes have a real golden hour (0.41–0.445, a low deep-amber sun) and a BLUE HOUR after sunset (0.535) and
   before dawn (0.875) — pictures `3d/docs/qa/dusk-avenue-m-*`.
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
+* **Lighter copies** (`core/thin.js › thin(geometry, size, { by })`, ci/polish-home): corners closer than `size` become one, colours and edges stay, no cracks.
+  In use where a shape is only ever small: a car's far copy (`lodFar`), shadow proxies (her own car's was 18,000 triangles), Lulu's shadow (`by: "bone"`).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
   only inside `renderer.shadowMap.render` (`installShadowProxies`, app.js); the baked parts stop casting on their own.
@@ -455,7 +457,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
     over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
-    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. `?instcull=0`.
+    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. The copies in the sun's box
+    come first, and the sun's pass draws only those. `?instcull=0`.
     Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
@@ -7126,6 +7129,26 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Spill:** `Patches` (front / disc / strip) → ONE additive mesh with its fade in the vertex colours, `mesh.userData.night(n)` once a frame, hidden by day. Towns abroad + Coney get their lit shop windows from the town engine (`T.litFronts` → `T.spill`); at home `features/storefronts` lays its own. Used by the shuk, Ben Yehuda, Rothschild, the Tel Aviv beach + bar, JFK's grounds.
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
+
+## Of a town's block, only what is in the picture (`features/town/detail.js`, `ci/polish-away` + `ci/polish-home`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh of 60 × 80 m: with one corner of it in the picture (or in the
+sun's box) the card got all of it, and a rail's bars 150 m away cost as much as at her feet. `watch(mesh)` puts a mesh's loose pieces in order ONCE, a few
+ms a frame, the nearest mesh first: by cells of 14 m, in a cell [on walls, smallest first | casts a shadow, biggest first]. At every draw (three's
+`onBeforeRender` / `onBeforeShadow`) it picks the stretches: the cells that touch the camera's view, without what is too small from there; for the sun the
+cells in its box whose shadow can fall into the picture, their second half only. Several stretches are ONE draw (`WEBGL_multi_draw`, swapped in under three's own
+`drawElements`; without it: from the first stretch to the last). From `TUNE.FAR` m on a cell comes from its FAR list: the same corners, those of one piece
+within 22 cm joined, its outline kept (behind the real list in the same index: `geometry.userData.real` = where the real one ends; rays stop there).
+Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25 → ~4k, 0.03 ms a frame, the same picture but for specks (test `blocksight`, pixel by pixel).
+- The house fronts' dressing (`housefronts.js`: shutters, flower boxes, awnings, and since 2026-12-23 hedges, mailboxes, toys, hoops) is drawn on MEDIUM too, up to 75 m
+  (`userData.reach`, `userData.thrift`: its small things go sooner). `frontGround(key)` = the walk to every front door + the driveway to every garage, on every tier.
+- Snow (`facade.js › SNOW_FRAG`, `carshape.js`): what looks up turns white with `ctx.atmos.snowCover`: roofs, crowns of trees, hedges, kerb cars; every tier.
+- Whoever gives such a mesh another index calls `reindexed(mesh, theOldOne)` (artblock/cut.js), and reads the old one only up to `geometry.userData.real`.
+- Whoever lifts a piece out by moving its corners does it through `kit.js › hideTagged` (it notes the piece on the mesh: `userData.lifted`), or the sort files it in the wrong place.
+- Any big merged mesh that stands still can ask for it: `watch(mesh)` right after it's built (its own `onBeforeRender` would be replaced). Never one whose vertices are moved by a shader.
+## A way out for a finger, raised ground, low ceilings (`ci/polish-away`)
+- **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
+- **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.
+- `ctx.foot.addFloor((x, z) => metres)`: raised ground she walks up onto (the red steps: `timessq/steps.js › heightAt`). `ctx.foot.addLid((x, z) => metres)`: a low ceiling outdoors the lens stays under (the farm's hayloft). 0 = nothing there. Both are world coordinates, asked every frame: keep them to a few sums.
 
 ## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
 A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,

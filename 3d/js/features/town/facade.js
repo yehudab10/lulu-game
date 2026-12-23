@@ -26,7 +26,7 @@ const OFF = typeof location !== "undefined" && /[?&]facade=0\b/.test(location.se
 export const FC = { SIDING: 1, BRICK: 2, STUCCO: 3, LIMESTONE: 4, ROOF: 5, CONCRETE: 6, AWNING: 7, DECK: 8, GARAGE: 9, SHOPWALL: 12 };
 // (10 / 11 are packed: a dark house's window / a door merged into its model — the attribute's x carries their u)
 /** Uniforms shared by every patched material: on (0 on LOW), the texture. */
-export const FAC = { on: { value: OFF ? 0 : 1 }, tex: { value: null } };
+export const FAC = { on: { value: OFF ? 0 : 1 }, tex: { value: null }, snow: { value: 0 } };
 /** Bake the attributes into a town being built now? (not on LOW, not with ?facade=0) */
 export const facadeBake = () => !OFF && !(ctx.gfx && ctx.gfx.tier === "low");
 /** Called every frame by the town: LOW turns the detail off (the attributes stay, unread). */
@@ -232,7 +232,14 @@ const SOLID_VERT = `
         vFacW = (modelMatrix * fw).xyz;
         vFacN = mat3(modelMatrix) * fn;
     }`;
-const SOLID_FRAG_PARS = "uniform float uFacOn;\nuniform sampler2D uFacTex;\nvarying vec3 vFac;\nvarying vec3 vFacW;\nvarying vec3 vFacN;\n" + COMMON + HASH;
+/** ❄️ Snow lies on what looks up: roofs, awnings, hedges, crowns of trees, the parked cars (carshape.js); a thin, trodden layer on what lies on the
+ *  ground (ci/polish-home; the same hand as artblock/material.js). On every tier. uSnow = ctx.atmos.snowCover. */
+const SNOW_FRAG = `
+    if (uSnow > 0.01) {
+        float lie = smoothstep(0.35, 0.72, vFacN.y) * uSnow * (vFacW.y < 0.12 ? 0.4 : 0.94);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.90, 0.97), lie);
+    }`;
+const SOLID_FRAG_PARS = "uniform float uFacOn;\nuniform float uSnow;\nuniform sampler2D uFacTex;\nvarying vec3 vFac;\nvarying vec3 vFacW;\nvarying vec3 vFacN;\n" + COMMON + HASH;
 const SOLID_FRAG = `
     if (uFacOn > 0.5 && vFac.x > 9.5 && vFac.x < 10.5) {
         // 10 · a window of a house nobody's home in (merged solid — no glow): x = 10 + u, y = w cm + v, z = h cm (+ 1000: a shop's) + seed / 16
@@ -399,9 +406,9 @@ export function patchLook(m, look) {
         if (prev) prev.call(this, sh, r);
         sh.uniforms.uFacOn = FAC.on;
         if (look === "solid") {
-            sh.uniforms.uFacTex = { value: tex };
+            sh.uniforms.uFacTex = { value: tex }; sh.uniforms.uSnow = FAC.snow;
             sh.vertexShader = SOLID_VERT_PARS + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + SOLID_VERT);
-            sh.fragmentShader = SOLID_FRAG_PARS + WIN_FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + SOLID_FRAG);
+            sh.fragmentShader = SOLID_FRAG_PARS + WIN_FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + SOLID_FRAG + SNOW_FRAG);
         } else {
             sh.vertexShader = GLOW_VERT_PARS + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n    vWin = win;");
             sh.fragmentShader = GLOW_FRAG_PARS + WIN_FN + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + GLOW_FRAG)

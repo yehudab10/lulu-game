@@ -92,8 +92,9 @@ export function buildRig(skin) {
     return g;
 }
 
-/** Where the truck parks: in front of the car, facing the car's way. */
-function park(r, P) { const h = P.h; return { x: P.x + Math.sin(h) * TOW.gap, z: P.z + Math.cos(h) * TOW.gap, h }; }
+/** Where the truck parks: in front of the car, facing the car's way; double-parked (dbl) in the street, a lane over from it. */
+export function truckAt(P, dbl) { const h = P.h, s = Math.sin(h), c = Math.cos(h), o = dbl ? TOW.dbl : 0; return { x: P.x + s * TOW.gap + c * o, z: P.z + c * TOW.gap - s * o, h }; }
+function park(r, P) { return truckAt(P, r.data && r.data.dbl); }
 /** Where Tuvia stands to work: by the car's nose, on its right. */
 function spot(r, P) { const h = P.h; return { x: P.x + Math.sin(h) * 1.7 + Math.cos(h) * 1.55, z: P.z + Math.cos(h) * 1.7 - Math.sin(h) * 1.55 }; }
 
