@@ -293,6 +293,12 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    feature's `data.js`, sized against what an honest hour of play earns), what is on offer is limited by the world (a
    budget that runs dry, a contractor who stops calling) and said by a person; never from another player's wallet;
    a test simulates a long run of takes and shows the expected value is not a free income.
+   **PLAYED WELL, IT PAYS (owner, 2026-12-23: "maybe some money jobs that currently don't make much or lose on average are too strict- they
+   should maybe be better"; ci/paywell):** the bar is no longer "one careful job > 0 and under an honest hour, farming < 0" but THREE PLAYERS
+   (`features/robbery/players.js`): a CAREFUL crook (looks it over, changes her clothes, works two towns, lies low, takes a lawyer) is
+   clearly ahead of the honest coins of the minutes it costs her, once and over a long run; a CARELESS one about even or behind; a
+   RECKLESS one (back to back) loses. The difference is what the player DOES, said by people, never a hidden number. A bust hurts, it
+   doesn't take several jobs' worth. The best mixed player may not rise by more than a third. `moneybench` holds every crooked line to it.
 6. **Party mode** (🎉 multiplayer): everything a solo drive has should work in a
    party except Story mode (`journey`) and Dina's mode (`dina`). Personal things
    (your cops, your scenes) must never desync shared traffic or freeze friends;
@@ -488,6 +494,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
   number imported from the features' own data / rules / sims. `--keep 0.7 [--floor 0.02]` prints SLOPE's before → after
   side by side. Quote it (not a hand sum) when you tune money; its rules test is `moneybench` (lazy ≤ earn's decent hour,
   more never makes less, every floor ≤ that hour).
+  It also prints THE THREE PLAYERS for every crooked job, every side job's pay for its minutes, and the best mixed player with /
+  without a crook's week (ci/paywell): a new way to earn = a new row (its numbers in a pure module).
 - Minimum before pushing a 3D change: `core,platform,skip,ux` + the test files of
   every feature you touched. Some tests are timing-sensitive on slow runners —
   if one fails, re-run it once before assuming you broke it, and check whether it
@@ -550,6 +558,7 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/paywell` | 💰 THE JOBS THAT WERE TOO STRICT (owner 2026-12-23) — (a) the crooked ones: the three players (careful / careless / reckless), robbery, the bank job, small crimes, scandal, graft, the prison's schemes, Kumquat's leak + the table complete; (b) the thin honest ones (route, cart, a lazy shop, farm, foiling, favors, stage, side jobs). Hand-over: `3d/docs/next/ci-paywell.md`. | (a) ready to land 2026-12-23 · (b) next |
 | `ci/evil` | 😈 REALLY EVIL WAYS TO MAKE MONEY (roadmap 98, owner 2026-12-23) — `features/evil/` (`ctx.evil`): Mr. Gesheft by a dead shop in Midwood, the engine (dial, till, customers who come back, investigators, five ends), the miracle cure, Fixler's Tires, Quick Shmear Loans, Tante's Leggings, Shoes for Geese. Touches one block each in `connect/tales.js`, `connect/leads.js`, `scripts/money-benchmark.mjs`. Plan + hand-over `3d/docs/next/ci-evil.md`. | 2026-12-23: **landing 1 built + tested, switch ON**, waits for the coordinator. Next: the jail's contract, the balloons, the potatoes, the retreat. |
 | `ci/jewels` | 💎 THE DIAMOND JEWELER ON GELT STREET (roadmap 97) — `features/jewels/`, `ctx.jewels`; small marked hooks in `lulu/doll.js` (MAKERS, two material kinds), `lulu/wardrobe.js`, `clothes/wear.js` (EXTRA), `clothes/closet.js`. Plan + hand-over `3d/docs/next/ci-jewels.md`. Started 2026-12-23. | 2026-12-23: landing 1 being tested (the shop, 31 pieces on her, the mirror, the box). Next: people notice + the money, then thieves + the crooked side. |
 | `ci/appschool` | 🌱 LEARNING TO MAKE APPS (roadmap 82) — a greenhouse at Kumquat Park, Mrs. Kern, lessons that run in the real Workshop: `features/appschool/` + small marked hooks in `apps/steps.js`, `apps/workshop.js`, `apps/index.js`, `campus/`. Plan `3d/docs/next/ci-appschool.md`. | 2026-12-23: **step 1 built, ON**: the greenhouse, lessons 1–3, the loan phone; waits for the coordinator's review + landing. Next, step 2: the Kollege's road, lessons 4–7, a shopkeeper who uses her app. |
