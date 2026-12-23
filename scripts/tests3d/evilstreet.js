@@ -10,6 +10,7 @@ module.exports = Object.assign(base(), {
     t.check("…and a smooth piece of road, on her Map", await g(`${D}.S.task.id === "holes" && !!ctx.pins.get("midwood:evil_task")`));
     await go(`(p => ({ x: p.x + p.cx * 2 - p.dx, z: p.z + p.cz * 2 - p.dz }))(${H}.place())`); await t.shot("chalk"); t.check("a chalk X on the road, ✋ DIG", await g(`!!${H}.G.mark && !!${H}.spot.pos() && ${H}.spot.label() === "🕳️ DIG HERE"`));
     t.check("she digs", await g(`${H}.spot.act()`)); await t.frames(20);
+    await t.stick(0.9, 0); await t.until(`!__lulu3d.ctx.evil.debug.scenes.holes.G.sc`, "off she goes", 8000); await t.stick(0, 0); await t.frames(6); t.check("a push of the stick and she walks off; the X is still there", await g(`!!${D}.S.task && ctx.foot.phase === "walk"`)); await go(`(p => ({ x: p.x + p.cx * 1.6, z: p.z + p.cz * 1.6 }))(${H}.place())`); await g(`${H}.spot.act()`); await t.frames(20);
     for (let i = 0; i < 4; i++) { await g(`(${H}.G.sc.car = 9, 1)`); await t.tap(0); await t.frames(16); }
     t.check("four presses, four shovelfuls", await g(`${H}.G.sc.n`) === 4); await t.shot("dig");
     await g(`(${H}.G.sc.car = 0, 1)`); await t.until(`__lulu3d.ctx.evil.debug.scenes.holes.G.sc.lit`, "headlights", 10000); await t.frames(14); await t.shot("lights");

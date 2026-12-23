@@ -1,10 +1,10 @@
 // features/evil/data.js — 😈 the switch, the numbers, the court's lines (roadmap 98, ci/evil). PURE: Node imports it too.
-// The owner, 2026-12-23: "more ways to make money really evil-y". A SCHEME is a business for a cartoon villain. The words of each are in cure.js / holes.js / loans.js.
+// The owner, 2026-12-23: "more ways to make money really evil-y". A SCHEME is a business for a cartoon villain. The words of each are in its own file (cure.js …).
 // LINES THAT HOLD: victims are invented grown-ups who come back and answer; no child, no animal, nobody's real wallet; nothing holy; no real how-to
 // (it is pickle juice, a shovel and a couch); no blood, no weapon. The joke is on the villain and on the small print, never on whoever fell for it.
 
 /** THE SWITCH: `on` the whole thing (`?evil=0` off for a page) · one per scheme. */
-export const SWITCH = { on: true, cure: true, holes: true, loans: true };
+export const SWITCH = { on: true, cure: true, holes: true, loans: true, aunts: true, geese: true };
 export const ID = "evil";
 export const TOWN = "midwood";
 
@@ -36,11 +36,11 @@ export const TUNE = {
     visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
     truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
-    start: { cure: 220, holes: 260, loans: 320 },
+    start: { cure: 220, holes: 260, loans: 320, aunts: 280, geese: 380 },
 };
 
 /** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */
-export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)" };
+export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)", aunts: "WIRE FRAUD (A TRIANGLE OF AUNTS)", geese: "CHARITY FRAUD (ONE GOOSE)" };
 export const COURT = [
     { key: CHARGE.cure, weight: 3,
         cop: ["The bottle said it cures EVERYTHING, your honor. The small print said: except what you have.", "We tested it. It's a pickle's bathwater."],
@@ -60,4 +60,16 @@ export const COURT = [
         arg: "the interest was disclosed, your honor, in a color called 'white'.",
         prosecutor: ["He borrowed forty coins for a birthday cake. He now owes a house. He doesn't HAVE a house."],
         judge: ["The court read the contract. The court owes the defendant six coins for reading it. Proceed."] },
+    { key: CHARGE.aunts, weight: 3,
+        cop: ["We followed the leggings, your honor. From aunt to aunt to aunt. We ended up back at the first aunt.", "My own wife is on level nine, your honor. I found out in the file."],
+        lulu: ["It's not a triangle! It's a family tree! With FEES!", "Everybody got a certificate!"],
+        arg: "there is no law against aunts, your honor, and the court is welcome to try and pass one.",
+        prosecutor: ["The defendant sold four hundred pairs of leggings. Nobody, your honor, has seen a LEG.", "Exhibit A is a chart. If the court would please not say what shape it is until I've finished."],
+        judge: ["The court's aunt is in the gallery. The court's aunt is SELLING in the gallery. Sit down, Bashi. Proceed."] },
+    { key: CHARGE.geese, weight: 2,
+        cop: ["We found one goose and four chandeliers, your honor.", "I asked the goose where the money went. She pointed. With her whole neck."],
+        lulu: ["She HAS shoes! She doesn't LIKE shoes!", "The fountain is a water source! For GEESE!"],
+        arg: "my client raised awareness, your honor. Look around. Everybody here is now aware.",
+        prosecutor: ["Four percent went to shoes. The shoes went to the pond. The rest went to a chair. It massages.", "The prosecution calls the goose. …The prosecution asks for a towel."],
+        judge: ["Is that goose in my chair? Somebody get… no, leave her. She was here first. Proceed."] },
 ];

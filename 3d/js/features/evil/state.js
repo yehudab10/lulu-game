@@ -6,12 +6,14 @@ import { ID, SWITCH, TOWN } from "./data.js";
 import { CURE } from "./cure.js";
 import { HOLES } from "./holes.js";
 import { LOANS } from "./loans.js";
+import { AUNTS } from "./aunts.js";
+import { GEESE } from "./geese.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("evil");
 if (Q === "0" || Q === "off") SWITCH.on = false;
 
-export const SCHEMES = { cure: CURE, holes: HOLES, loans: LOANS };
-export const ORDER = ["cure", "holes", "loans"];
+export const SCHEMES = { cure: CURE, holes: HOLES, loans: LOANS, aunts: AUNTS, geese: GEESE };
+export const ORDER = ["cure", "holes", "loans", "aunts", "geese"];
 /** runs: the open ones by id · after: what stands where one used to be { front, how, day } · name: how well known she is for this · task: what she's out doing
  *  (a hole, a couch) · done: how each one ended, newest last. */
 export const S = store(ID, { runs: {}, after: {}, name: 0, day: null, played: 0, task: null, met: 0, done: [], holes: [], n: 0 });

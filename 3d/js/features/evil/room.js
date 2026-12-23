@@ -16,6 +16,8 @@ import { HER } from "./gesheft.js";
 import { SCHEMES, S, live, save, fmt, fill, pick, hour, night } from "./state.js";
 import "./engine.js";
 import { CLAIMS, INKS, drawLabel, paintMode, pack } from "./label.js";
+import { party } from "./party.js";
+import { gertrude, photo, drawPoster } from "./photo.js";
 
 const DOOR = { x: 0, z: -3.1 }, W = 8.4, D = 6.6, HT = 3.1;
 export const ROOM = "evilroom", CUR = { id: "cure" };
@@ -43,11 +45,25 @@ const DRESS = {
         // (what came in this week: one couch at least, standing on end when there are more)
         const c = ["#8D6E3C", "#7E3F5B", "#3F6E8C"]; for (let i = 0; i < Math.min(3, 1 + Math.floor(g / 2)); i++) { Dz.cluster("couch" + i); const x = 2.72 + (i === 2 ? 0.1 : 0), z = 1.2, y = i * 0.78; Dz.block(1.35, 0.3, 0.66, c[i], x, y + 0.12, z); Dz.block(1.35, 0.48, 0.17, shade(c[i], -0.04), x, y + 0.4, z + 0.26); for (const s of [-1, 1]) Dz.block(0.17, 0.46, 0.68, shade(c[i], -0.03), x + s * 0.65, y + 0.12, z); for (const s of [-0.32, 0.32]) Dz.block(0.58, 0.1, 0.5, shade(c[i], 0.05), x + s, y + 0.42, z - 0.04); } Dz.col(1.95, 3.5, 0.75, 1.65);
     },
+    aunts(Dz, r, g) {
+        const C = ["#EC407A", "#26C6DA", "#FFCA28", "#AB47BC", "#66BB6A", "#FF7043"], full = Math.min(1, r.stock / TUNE.batch);
+        for (const [x0, x1] of [[-3.7, -1.35], [1.35, 3.7]]) { Dz.cluster("shelf" + x0); Dz.block(x1 - x0, 2.35, 0.06, "#6E4A57", (x0 + x1) / 2, 0, 3.22); for (const y of [0.5, 1.05, 1.6, 2.1]) { Dz.box(x1 - x0, 0.05, 0.44, "#8A5A6B", (x0 + x1) / 2, y - 0.03, 3.0); for (let i = 0; i < 6; i++) { if ((i * 5 + y * 10) % 6 > full * 6 + 0.5) continue; const n = 2 + (i + Math.round(y * 3)) % 3; for (let j = 0; j < n; j++) Dz.block(0.31, 0.055, 0.3, C[(i + j + Math.round(y * 5)) % 6], x0 + 0.22 + i * 0.38, y + j * 0.057, 2.98); } } }
+        // (the starter boxes, stacked the way the company is)
+        Dz.cluster("boxes"); const n = Math.min(4, 1 + g); for (let row = 0; row < n; row++) for (let i = 0; i < n - row; i++) { const x = 2.75 + (i - (n - row - 1) / 2) * 0.42; Dz.block(0.4, 0.34, 0.4, (row + i) % 2 ? "#F8BBD0" : "#F48FB1", x, row * 0.345, 1.35); Dz.box(0.41, 0.05, 0.1, "#C2185B", x, row * 0.345 + 0.2, 1.35); } Dz.col(1.9, 3.6, 1.05, 1.65);
+    },
+    /** Marble, chandeliers, a fountain, and in a glass case, under a lamp, one shoe. */
+    geese(Dz, r, g) {
+        for (const x of [-3.55, -1.5, 1.5, 3.55]) { Dz.cluster("col" + x); Dz.cyl(0.2, 2.7, "#ECEFF1", x, 1.35, 2.95, { seg: 14 }); Dz.block(0.52, 0.14, 0.52, "#CFD8DC", x, 0, 2.95); Dz.block(0.52, 0.14, 0.52, "#CFD8DC", x, 2.66, 2.95); }
+        Dz.cluster("case"); Dz.block(0.62, 0.95, 0.5, "#37474F", -2.55, 0, 2.7); Dz.box(0.26, 0.05, 0.1, "#C62828", -2.55, 1.02, 2.68); Dz.box(0.12, 0.09, 0.1, "#C62828", -2.62, 1.08, 2.68); Dz.glass(0.56, 0.42, 0.44, -2.55, 1.17, 2.7); Dz.col(-2.95, -2.15, 2.3, 3.2);
+        Dz.cluster("fountain"); Dz.cyl(0.62, 0.36, "#ECEFF1", 2.75, 0.18, 1.6, { seg: 22 }); Dz.cyl(0.54, 0.02, "#81D4FA", 2.75, 0.365, 1.6, { seg: 22 }); Dz.cyl(0.09, 0.7, "#CFD8DC", 2.75, 0.7, 1.6, { seg: 12 }); Dz.cyl(0.32, 0.1, "#ECEFF1", 2.75, 1.05, 1.6, { seg: 16 }); Dz.sph(0.14, "#FFD54F", 2.75, 1.24, 1.6, { sx: 1.4 }); Dz.cyl(0.035, 0.26, "#FFD54F", 2.64, 1.42, 1.6, { seg: 8 }); Dz.sph(0.065, "#FFD54F", 2.64, 1.58, 1.6); Dz.col(2.05, 3.45, 0.95, 2.25);
+        const n = Math.max(1, g - 1); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 1.7; Dz.cluster("lamp" + i, { wall: true, cast: false }); Dz.cyl(0.015, 0.4, "#FFD54F", x, 2.86, 0.1, { seg: 5 }); Dz.cyl(0.36, 0.04, "#FFD54F", x, 2.64, 0.1, { seg: 16 }); for (let j = 0; j < 6; j++) Dz.glowBall(0.05, x + Math.cos(j * 1.05) * 0.32, 2.72, 0.1 + Math.sin(j * 1.05) * 0.32); }
+        Dz.cluster("shoes"); for (const [x, z, a] of [[1.75, -0.2, 0.4], [1.2, -2.0, 2.1], [2.6, -1.4, 1.2]]) { Dz.box(0.2, 0.05, 0.09, "#C62828", x, 0.03, z, { ry: a }); Dz.box(0.09, 0.09, 0.09, "#E53935", x - 0.05 * Math.cos(a), 0.09, z + 0.05 * Math.sin(a), { ry: a }); }
+    },
 };
 /** Lines of print that get smaller and smaller until nobody can read them: the terms and conditions, framed. */
 function terms(g, w, h, X) {
     g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, w, h); g.fillStyle = "#212121"; g.textAlign = "center"; g.textBaseline = "middle";
-    const L = { cure: ["IT WORKS*", "*for us", "side effects may include effects", "do not read this line while standing", "if humming continues, continue humming", "the pickle's name is Morris and he has rights", "you are now a member"], holes: ["GUARANTEED*", "*to happen again", "one tire per hole. one hole per tire", "the road is an act of nature. so is Kalman", "we were nowhere near it at 2 a.m.", "nobody asked where we were at 2 a.m.", "you are now a member"], loans: ["0%*", "*0 is a number, and so is 900", "a payment is late if it is not early", "the couch is a feeling, and we hold feelings", "page eight does not exist. do not look at page eight", "by standing here you are leaning on our wall. 3 coins", "you are now a member"] }[X.id];
+    const L = { cure: ["IT WORKS*", "*for us", "side effects may include effects", "do not read this line while standing", "if humming continues, continue humming", "the pickle's name is Morris and he has rights", "you are now a member"], holes: ["GUARANTEED*", "*to happen again", "one tire per hole. one hole per tire", "the road is an act of nature. so is Kalman", "we were nowhere near it at 2 a.m.", "nobody asked where we were at 2 a.m.", "you are now a member"], loans: ["0%*", "*0 is a number, and so is 900", "a payment is late if it is not early", "the couch is a feeling, and we hold feelings", "page eight does not exist. do not look at page eight", "by standing here you are leaning on our wall. 3 coins", "you are now a member"], aunts: ["IT'S NOT A TRIANGLE*", "*it has three sides", "income may vary between none and less", "an uncle is legally an aunt", "leggings are not clothing. do not wear them", "if you are reading this you have joined", "so has your sister"], geese: ["100%*", "*of what's left", "a goose may be shown larger than she is", "feet are real. sadness is an artist's idea", "the goose has read none of this", "the goose has eaten a copy of this", "you are now a friend of feet"] }[X.id];
     let y = h * 0.13, s = h * 0.13; for (const l of L) { let k = s; do g.font = `700 ${k}px Fredoka, Arial, sans-serif`; while (g.measureText(l).width > w * 0.9 && --k > 3); g.fillText(l, w / 2, y); y += s * 0.75 + h * 0.055; s *= 0.68; }
 }
 function dialFace(g, w, h) {
@@ -90,6 +106,8 @@ function build(rt) {
     rt.set.hemi.intensity = 1.05; rt.pointLight("evil", "#FFE9C8", 5, 9).position.set(0.4, 2.7, 0.2);
     // the easel, where there are labels to paint
     if (id === "cure") easel(rt, r);
+    if (id === "aunts") chart(rt, r);
+    if (id === "geese") { d.goose = gertrude(rt); const po = d.poster = canvasPlane(rt.set, 1.35, 1.15, (g, w, h) => drawPoster(g, w, h, d.r.shot == null ? 1 : d.r.shot), { px: 512 }); po.mesh.position.set(-2.55, 1.98, D / 2 - 0.05); po.mesh.rotation.y = Math.PI; rt.add(po.mesh); }
     // who's here
     rt.person("boss", X.who.key, { x: 0, z: 2.2, ry: Math.PI }, { name: X.who.name, colors: X.who.colors });
     if (r.stock > 0) { const v = X.visitors[(r.beats + 2) % X.visitors.length]; rt.person("cust", v.key, { x: -0.75, z: 0.35, ry: 0.15 }, { name: "a customer", colors: v.colors, faceLulu: false }); }
@@ -105,9 +123,21 @@ function build(rt) {
     rt.hot({ id: "evilDial", x: W / 2 - 0.7, z: DIAL.z - 0.8, r: 0.95, label: () => `Turn the dial · ${WORDS[d.r.greed % 5].toLowerCase()}`, action: q => turnDial(q, id) });
     rt.hot({ id: "evilHorn", x: -3.0, z: -1.5, r: 0.9, label: "Play the company song", action: q => song(q, X) });
     rt.hot({ id: "evilTerms", x: -3.6, z: 0.25, r: 0.75, label: "Read the terms", action: q => { q.bubble(pick(["\"You are now a member.\" Of WHAT?", "It gets smaller. And smaller. The last line's just a dot. The dot costs three coins.", "I wrote this. I can't read it. That's how you know it's legal."]), q.lulu.obj, 3.4); } });
-    if (id !== "cure") rt.hot({ id: "evilWork", x: 2.7, z: 0.35, r: 0.85, label: X.work.label, action: q => goWork(q, id, tell) });
+    if (id === "aunts" || id === "geese") rt.hot({ id: "evilWork", x: id === "aunts" ? -2.2 : 1.3, z: id === "aunts" ? 0.4 : -0.9, r: 0.95, label: X.work.label, action: q => indoors(q, id, tell) });
+    else if (id !== "cure") rt.hot({ id: "evilWork", x: 2.7, z: 0.35, r: 0.85, label: X.work.label, action: q => goWork(q, id, tell) });
 }
 
+// ── 🔺 the chart: who is under whom. It grows with every aunt, and it is not a triangle ──
+function chart(rt, r) {
+    const n = Math.min(6, 2 + Math.floor(Math.log2(1 + r.served / 4))), p = canvasPlane(rt.set, 1.5, 1.35, (g, w, h) => { g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, w, h); g.strokeStyle = "#C2185B"; g.lineWidth = 3; const at = (i, j) => [w / 2 + (j - i / 2) * w * 0.145, h * (0.2 + i * 0.125)]; for (let i = 0; i < n - 1; i++) for (let j = 0; j <= i; j++) { const [x, y] = at(i, j); for (const q of [0, 1]) { const [a, b] = at(i + 1, j + q); g.beginPath(); g.moveTo(x, y); g.lineTo(a, b); g.stroke(); } } for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { const [x, y] = at(i, j); g.fillStyle = i ? ["#F48FB1", "#CE93D8", "#90CAF9"][(i + j) % 3] : "#FFD54F"; g.beginPath(); g.arc(x, y, w * (i ? 0.04 : 0.058), 0, 7); g.fill(); } g.fillStyle = "#880E4F"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${h * 0.075}px Fredoka, Arial`; g.fillText("OUR FAMILY (NOT A TRIANGLE)", w / 2, h * 0.075, w * 0.92); }, { px: 512 });
+    p.mesh.position.set(-W / 2 + 0.07, 1.75, 1.85); p.mesh.rotation.y = Math.PI / 2; rt.add(p.mesh);
+}
+/** The work that's done right here: the party, the picture. */
+async function indoors(rt, id, tell) {
+    const X = SCHEMES[id], r = rt.data.r, got = id === "aunts" ? await party(rt) : await photo(rt); if (rt.disposed || !got) return;
+    const k = id === "aunts" ? got.hits / 8 : got.good / 3; ctx.evil.debug.worked(id, Math.round(k * 7) - 4); if (id === "geese") { r.shot = got.good; save(); rt.data.poster.redraw(); }
+    return tell(rt, k > 0.4 ? pick(X.work.done) : id === "aunts" ? "Three of them left with their coats and one left with mine. Still. We've got a list now." : "She looks… rested. We'll write the sad part underneath.");
+}
 // ── 🖌️ the easel ──
 function easel(rt, r) {
     const g = new THREE.Group(), P = 1.26, Q = 0.84, mat = c => rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })), wood = mat("#8D6239"), leg = (x, rz, rx = 0) => { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.055, 2.0, 0.055)), wood); m.position.set(x, 0.98, rx ? -0.3 : -0.05); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); };
@@ -197,7 +227,7 @@ export const DEF = defineInterior({
         const X = SCHEMES[CUR.id]; DEF.name = DEF.short = X.name; DEF.title = `${X.emoji} ${X.name.toUpperCase()}`; build(rt);
     },
     tick(rt, dt) {
-        const d = rt.data; if (d.turn) d.turn(dt);
+        const d = rt.data; if (d.turn) d.turn(dt); if (d.goose) d.goose.tick(dt);
         const c = rt.byId.cust; if (c && d.r) c.p.obj.visible = !rt.mode && d.r.stock > 0;
         if (d.r && !S.runs[d.evil] && !rt.busy && !rt.leaving && !ctx.dialogOpen && !d.over) { d.over = true; rt.leave(); }      // (it ended while she was in here)
     },

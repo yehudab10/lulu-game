@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { glyph } from "../../input.js";
+import { input, glyph } from "../../input.js";
 import { models, cloneWithColors } from "../../models.js";
 import { Kit, disposeObj } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
@@ -74,7 +74,8 @@ export function start() {
             const s = Math.min(1, sc.n / NEED), e = dt * 7; hole.scale.x += (0.25 + 0.75 * s - hole.scale.x) * Math.min(1, e) * (sc.n ? 1 : 0); hole.scale.y = 1; hole.scale.z = hole.scale.x; pile.scale.setScalar(Math.max(0.001, pile.scale.x + ((sc.n ? 0.35 + s * 1.05 : 0) - pile.scale.x) * Math.min(1, e)));
             const w = Math.sin((1 - sc.dig) * Math.PI) * (sc.dig > 0 ? 1 : 0); sh.visible = sc.innocent <= 0; sh.position.set(p.x + p.cx * (0.32 + w * 0.12), 0.05 + w * 0.42, p.z + p.cz * (0.32 + w * 0.12)); sh.rotation.set(0, yaw, 0); sh.rotateX(-0.42 + w * 0.75);
             H.prompt(sc.over ? "" : lit ? "Headlights! Look innocent" : `${glyph("interact")} Dig`);
-            if (P.back && !sc.over) { quit("left"); return false; }
+            // (walking off is walking off: the stick, on anything she plays on)
+            sc.off = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.6 ? (sc.off || 0) + dt : 0; if (sc.off > 0.35 && !sc.over) { quit("left"); return false; }
             return true;
         },
         // (from along the curb, low: the hole in front, her behind it, and the headlights coming up the road)

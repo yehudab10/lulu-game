@@ -298,7 +298,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
         }
         // 😈 evil's schemes (roadmap 98): one, dial at 2, the second act bought, closed after a played hour of customers — against twelve in a row
-        for (const kind of ["cure", "holes", "loans"]) {
+        for (const kind of ["cure", "holes", "loans", "aunts", "geese"]) {
             const P = { kind, greed: 2, beats: 75, turn: true }, one = EVR.simulate(P), farm = EVR.simulate(Object.assign({ runs: 12, careers: 80 }, P));
             row("evil", `${kind}: one scheme closed after 75 customers, its EV — twelve in a row: ${Math.round(farm.mean)}`, "crooked", one.mean / 1.25, 0, 60, "the investigator, the customers; the till gone + a share of the take back + a case", "sim:evil/rules.simulate");
             crooked.push({ group: "evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });

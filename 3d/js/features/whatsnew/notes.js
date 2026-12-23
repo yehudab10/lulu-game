@@ -19,7 +19,7 @@
 export const NOTES = [
     // ── 2026-12-23 ──
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
-        text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, a couch with a man on it. Oh dear." },
+        text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
     { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",
         text: "Getzel's on Kings Hwy: four apps open at once, or a laptop for your bag. Open it on a bench. He's never used one." },
     { id: "her-laptop", date: "2026-12-23", kind: "small", emoji: "💻", title: "The laptop in your room works", where: "home:ima",

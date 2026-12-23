@@ -17,6 +17,7 @@ import { TENANTS } from "../realestate/data.js";
 import { GESHEFT, HER } from "./gesheft.js";
 import { SCHEMES, ORDER, S, live, inTown, onFoot, herPos, holy, herSay, fill, fmt, pick, roll, running, save, log, nameFor } from "./state.js";
 import { drawLabel } from "./label.js";
+import { drawPoster } from "./photo.js";
 import "./engine.js";
 
 export const F = { group: null, key: "", town: "", claimed: [], cols: [], people: [], busy: false, t: 0, finale: null, holes: null, holesKey: "", march: [], fail: "" };
@@ -82,6 +83,18 @@ const OUT = {
         if (g > 3) { k.box(0.5, 0.42, 0.32, "#6D4C41", -2.15, 0.65 + 0.0, 0.62); k.ball(0.16, "#FFD54F", -2.15, 0.98, 0.62); }
         const T = board(0.4, 0.26, 200, (q, w, h) => { q.fillStyle = "#FFF59D"; q.fillRect(0, 0, w, h); q.fillStyle = "#B71C1C"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = `700 ${h * 0.42}px Fredoka, Arial`; q.fillText(["", "WARM", "90", "900", "YOURS?", "SAT ON"][g], w / 2, h * 0.52, w * 0.9); });
         T.position.set(2.15, 0.62, 0.93); G.add(T);
+    },
+    /** A rail of leggings, longer every notch, and the starter boxes: a lot of boxes. In a shape. */
+    aunts(k, g) {
+        const C = ["#EC407A", "#26C6DA", "#FFCA28", "#AB47BC", "#66BB6A", "#FF7043"], w = 1.0 + g * 0.2, x0 = 2.0; for (const s of [-1, 1]) k.cyl(0.025, 0.025, 1.45, "#90A4AE", x0 + s * w / 2, 0.73, 0.55); k.box(w, 0.035, 0.035, "#B0BEC5", x0, 1.45, 0.55);
+        const n = 3 + g; for (let i = 0; i < n; i++) { const x = x0 - w / 2 + 0.12 + i * (w - 0.24) / (n - 1); for (const s of [-1, 1]) k.box(0.075, 0.72, 0.05, C[i % 6], x + s * 0.045, 1.0, 0.55, { rz: s * 0.03 }); k.box(0.17, 0.12, 0.055, C[i % 6], x, 1.37, 0.55); }
+        for (let row = 0; row < g; row++) for (let i = 0; i < g - row; i++) k.box(0.36, 0.28, 0.32, (row + i) % 2 ? "#F8BBD0" : "#F48FB1", -1.95 + (i - (g - row - 1) / 2) * 0.38, 0.15 + row * 0.29, 0.5);
+    },
+    /** The poster on an easel, a box for the coins that gets bigger, and at the end a fountain. */
+    geese(k, g, G, r) {
+        for (const s of [-1, 1]) k.box(0.05, 1.7, 0.05, "#5D4037", 1.95 + s * 0.45, 0.85, 0.52, { rz: s * -0.06 }); const h = 0.86 + g * 0.07, L = board(h * 1.12, h, 384, (q, a, b) => drawPoster(q, a, b, r.shot == null ? 1 : r.shot)); L.position.set(1.95, 1.05, 0.6); G.add(L);
+        const b = 0.26 + g * 0.09; k.box(b, b * 1.3, b, "#00838F", -1.5, b * 0.65 + 0.02, 0.6); k.box(b * 0.6, 0.02, 0.05, "#102027", -1.5, b * 1.3 + 0.03, 0.6); k.ball(b * 0.2, "#EF5350", -1.5, b * 0.75, 0.6 + b / 2, { sz: 0.25 });
+        if (g > 2) { k.cyl(0.62, 0.68, 0.3, "#ECEFF1", -2.5, 0.15, 0.7, {}, 22); k.cyl(0.54, 0.54, 0.02, "#81D4FA", -2.5, 0.31, 0.7, {}, 22); k.cyl(0.07, 0.11, 0.5, "#ECEFF1", -2.5, 0.5, 0.7, {}, 12); k.cyl(0.3, 0.12, 0.09, "#ECEFF1", -2.5, 0.78, 0.7, {}, 16); if (g > 3) { k.ball(0.13, "#FFD54F", -2.5, 0.96, 0.7, { sx: 1.5 }); k.cyl(0.03, 0.04, 0.24, "#FFD54F", -2.36, 1.12, 0.7); k.ball(0.06, "#FFD54F", -2.36, 1.26, 0.7); } }
     },
 };
 function build() {
@@ -206,11 +219,13 @@ async function gesheft(c) {
     const left = ORDER.filter(id => SWITCH[id] !== false && !S.runs[id]);
     if (!left.length) return tell(c, GESHEFT.none);
     await tell(c, running().length ? GESHEFT.running : S.name >= 2 ? GESHEFT.known : S.met ? GESHEFT.again : GESHEFT.hello);
-    const first = !S.met; S.met = 1; save();
+    const first = !S.met; S.met = 1; save(); let page = 0;
     for (; ;) {
-        const i = await ask(c, "So. Which one?", left.map(id => `${SCHEMES[id].emoji} ${SCHEMES[id].name}`).concat("‹ I'm a good person"));
-        if (i < 0 || i >= left.length) return;
-        const id = left[i], X = SCHEMES[id], n = TUNE.start[id];
+        // (three at a time: a thumb's worth)
+        const many = left.length > 3, now = many ? [0, 1, 2].map(k => left[(page * 3 + k) % left.length]) : left, i = await ask(c, "So. Which one?", now.map(id => `${SCHEMES[id].emoji} ${SCHEMES[id].name}`).concat(many ? ["What else have you got?"] : [], "‹ I'm a good person"));
+        if (many && i === 3) { page++; continue; }
+        if (i < 0 || i >= now.length) return;
+        const id = now[i], X = SCHEMES[id], n = TUNE.start[id];
         await tell(c, X.pitch);
         const j = await ask(c, `${n} coins for the key, and you never met me.`, [`Give me the key · ${n} 💰`, "‹ Tell me another one"]);
         if (j !== 0) continue;
@@ -228,7 +243,7 @@ async function gesheft(c) {
 async function visitor(id, v, c) {
     const r = S.runs[id], X = SCHEMES[id], n = TUNE.visit.refund; if (!r) return;
     await tell(c, v.open);
-    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine" }[id], { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan" }[id], "‹ One second"]);
+    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine", aunts: "You didn't believe hard enough", geese: "You didn't care enough" }[id], { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan", aunts: "What you need is my seminar", geese: "What you need is a plaque" }[id], "‹ One second"]);
     if (i < 0 || i > 3) return;
     const how = keys[i];
     if (how === "refund" && !wallet.spend(n)) { await tell(c, "With WHAT? Your pocket's as empty as the bottle. …Now I feel bad for YOU. That's the worst part."); return; }
@@ -262,6 +277,8 @@ async function offer(id, c) {
 const CARRY = {
     cure: [["#7A5B3A", 0.55, 0.7], ["#8BA83A", 0.35, 0.5], ["#1F4D26", 1.2, 0.3], ["#B98B5A", 0.56, 0.32], ["#C9A646", 0.5, 0.5]],
     holes: [["#263238", 0.6, 0.25], ["#C2410C", 1.2, 0.3], ["#263238", 0.6, 0.25], ["#5A5048", 0.9, 0.5], ["#FF6D00", 0.3, 0.5]],
+    aunts: [["#F48FB1", 0.4, 0.3], ["#880E4F", 1.2, 0.3], ["#F8BBD0", 0.4, 0.3], ["#EC407A", 0.9, 0.5], ["#B0BEC5", 0.45, 0.8]],
+    geese: [["#ECEFF1", 0.7, 0.6], ["#004D5A", 1.2, 0.3], ["#FFD54F", 0.4, 0.5], ["#ECEFF1", 1.0, 0.25], ["#00838F", 0.5, 0.6]],
     loans: [["#8D6E3C", 1.2, 0.5], ["#5B1A1A", 1.2, 0.3], ["#90A4AE", 0.5, 0.5], ["#5D4A3A", 0.9, 0.6], ["#FFE082", 0.35, 0.6]],
 };
 /** They carry the shop home, piece by piece: out of the door, along the avenue, one behind the other. */
@@ -305,7 +322,7 @@ export async function finale(id, how) {
 }
 
 // ── the tick ──
-const keyNow = () => (inTown() && SF() && list().length ? `${Math.round(PL.ORIGIN.x)}|` + ORDER.map(id => { const r = S.runs[id], a = S.after[id]; return r ? `${id}${r.front}${r.greed}${r.turn}${r.label ? r.label.n : 0}` : a ? `${id}${a.front}${a.how}` : ""; }).join("|") : "");
+const keyNow = () => (inTown() && SF() && list().length ? `${Math.round(PL.ORIGIN.x)}|` + ORDER.map(id => { const r = S.runs[id], a = S.after[id]; return r ? `${id}${r.front}${r.greed}${r.turn}${r.label ? r.label.n : 0}${r.shot == null ? "" : "p" + r.shot}` : a ? `${id}${a.front}${a.how}` : ""; }).join("|") : "");
 function pins() {
     if (!ctx.pins || !ctx.pins.add || !inTown()) return;
     const put = (id, f, icon, name, sub, on_) => { if (!on_ || !f || !f.door) { try { ctx.pins.remove(id); } catch (e) { /* */ } return; } const l = toLocal(f.door.x, f.door.z, {}); ctx.pins.add({ id, town: TOWN, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon, name, sub }); };
