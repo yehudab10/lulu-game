@@ -26,8 +26,10 @@ ctx.lulu = LULU;
 /** THE NEW LULU (doll.js, newlulu.js, wardrobe.js). OFF: her face is the game's face, the owner looks first. PLAYERS = the switch: true = every device that isn't slowed down by her (device.js times her
  *  once, under the loading screen). ?newlulu=1 = on without asking the device (looking, tests) · ?newlulu=0 = today's · ?newlulu=auto = as PLAYERS would have it. How to switch her on: 3d/docs/next/ci-artblock.md › SWITCHING HER ON. */
 const PLAYERS = false, ASK = Q.get("newlulu"), AUTO = ASK === "auto" || (PLAYERS && ASK !== "0" && ASK !== "1");
+let SETTLED = false;          // (this device has said "new" before: today's rigs aren't even fetched)
 const tierNow = () => (ctx.gfx && ctx.gfx.tier) || "medium";
-export const NEW = { on: ASK === "1" || (AUTO && !OFF && firstLook(tierNow()) !== "today"), asked: AUTO };
+function firstOf() { const k = firstLook(tierNow()); SETTLED = k === "new"; return k !== "today"; }
+export const NEW = { on: ASK === "1" || (AUTO && !OFF && firstOf()), asked: AUTO };
 const NEWFILES = { luluBase: "../trial/lulu/base" };          /* (her skeleton + clips; what she looks like: doll.js. Not in assets/: the app would carry it unseen. Going live = move the folder, + doll.js › DIR) */
 
 // person key → the skinned model (its model key)
@@ -47,11 +49,11 @@ if (!OFF) {
     const mine = RIGS["luluPerson_" + style];
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
-    registerModels(pre, { preload: true });
+    if (!SETTLED) registerModels(pre, { preload: true });
     registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style).then(AUTO ? decide : null)); }          /* (or a scene that starts at once would be played by today's) */
     /** (AUTO) her files are here: this device's word on her, before the first Lulu is made */
     async function decide() {
-        await ensureModels(["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
+        await ensureModels(SETTLED ? ["luluBase"] : ["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
         if (settle(tierNow(), make) === "today") { NEW.on = false; SEATED.car = null; LULU.look = "today"; } else { LULU.look = "new"; standing(); }
     }
     LULU.her = HER;

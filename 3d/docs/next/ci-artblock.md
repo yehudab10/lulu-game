@@ -120,15 +120,41 @@ After the coordinator's notes (2026-12-23): the shapes' files are deflated (`unp
 | LOW | with six friends | 153 → 79.6 | 130.2k → 89.8k | × 0.94 |
 Memory on the card, seven Lulus: shapes 1,441 KB → 660 (MEDIUM), 501 (LOW); her picture, packed, + 1.33 MB (MEDIUM), + 0.33 (LOW). So MEDIUM + 0.55 MB, LOW − 0.6 MB. Not faster HERE: this machine pays for pixels, a phone pays for draws; not measured on a phone.
 
-**Left, in this order:**
-1. The owner's answer on the sheet (through the coordinator).
-2. Friends' cars, the garage's show car and the party podium still have the little baked driver (today's face). `CarVisual` (`party/remote.js`) is baked into ONE mesh by `ghosts.js › bakedRide`, which skips skinned meshes and textures, so `driver.js` can't be used there. The way: once, take the Doll's far shapes in the driving pose, skin them on the CPU, split them by slot into plain meshes called as today's (`Shirt`, `Skin`, `Hair`, `Eye`…) and put them into the `Driver` / `Hair_*` nodes of the car's template: hair colours, skins and the baking then work as they do.
-3. Not looked at: the hospital + wedding cutscenes, jail, the bed, a stroller / lead / tray in her hands in the game, a disguise, night and rain, Dina's scenes, the foils on her head in the salon (placed for today's head), hats on `Anchor_head` in the car.
-4. Going live: move `3d/trial/lulu/` into `3d/assets/`, `doll.js › DIR`, `NEW.on`; the old rigs (`RIGS`) are still loaded beside her: load only `luluBase` then; drop `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js`; FEATURES.md, ARCHITECTURE, a what's-new note.
-**Found by the way, not hers:** the closet's card stands in front of her on a phone, sideways and upright: you can't see what you put on (the same with today's Lulu; `clothes/closet.js`, whose lens should step aside as the salon's does). In the ordinary game nobody sits at Ima's kitchen table: its chairs are tucked in.
-**Uniforms, not good enough yet:** in a full run the raised thigh pushes the skirt in front of a jacket's hem (near, the nurse: a thin dark line) · the headset's cups sink into the big & bouncy · black cloth shows little of its folds · nurse, judge, mayor, reporter and the cop with the cap are over 1,600 triangles at the middle level.
+**Third session (2026-12-23, evening): everywhere else, the scenes, the switch.**
+- **Every copy of her car** (`lulu/little.js`): friends' cars (the party's and the ones the shared road bakes into one mesh), the garage's show car, the party lobby, grid and podium, the jail's kerb. The real one is sat at the wheel once, on the device, and written down as plain meshes with the old names (`Skin`, `Shirt`, `Hair`…), eyes and mouth as a fine net of colored corners; `car.js › models.lulu` hands out a copy of the template with her in it (`SEATED`), so nobody else had to change. She wears her own clothes there, whatever a friend has on, as today's does.
+- **Any hairdo at once:** the factory waited for today's rig of a hairdo and showed the old STIFF Lulu meanwhile, new or not (the salon's preview, the hospital after it). The new one needs no rig. `spawnPerson(key, { exact: true })` = this hairdo even if she wears another (the salon).
+- **The salon's foils** lie on her hair, round the back.
+- **Small faults:** the first-aid bag has a heart; a skirt lies closer under a jacket (`doll.js`, `tuck`), so no thigh pushes it out in a run. The five uniforms over the triangle target were left: it isn't free.
+- **Seen, new Lulu, nothing wrong:** arrest, booking, cell, picking the lock, jailbreak, serving time, court · the prison camp's cell, mess, yard, talk · hospital bed, wheelchair, busted in the gown · the wedding to the bouquet · both disguises, the jumpsuit · night, rain, both · Dina's picker · the lobby · ostriches, a crash, knocked down.
+- **Decided:** in the films she stars in she stays the five-limb figure (`cinema/star.js`, `plain`): so is the whole cast, their costumes are sewn onto those limbs. The poster is the new one. · A stroller is never in Lulu's hands in the game (Fayge pushes it).
+
+**Left:** the owner's answer. Then "SWITCHING HER ON" below.
+**Found by the way, not hers:** the closet's card stood in front of her on a phone: mended for today's Lulu too (`clothes/stage.js › besideCard`). In the ordinary game nobody sits at Ima's kitchen table: its chairs are tucked in.
+**Uniforms, not good enough yet:** in a full run the raised thigh pushes the skirt in front of a jacket's hem (near, the nurse: a thin dark line; mended) · the headset's cups sink into the big & bouncy · black cloth shows little of its folds · nurse, judge, mayor, reporter and the cop with the cap are over 1,600 triangles at the middle level.
 **Tests** (this machine, 2026-12-23, before main was merged in): switch OFF, 14 files green: `core platform banter play clothes clothesjfk lulu luluskeleton newlulu lulucarry luluperf cameos artblockcloth multiplayer` (`luluperf` was red once with three jobs on the machine, + 18.6 %, and green alone, − 2.6 %). Switch ON: `banter clothes clothesjfk law lulu luluskeleton lulucarry luluperf multiplayer newlulu cameos` green; `play` looked for the little driver's posable arms, taught to know either. After the merge: OFF `core platform play lulu luluskeleton newlulu firststart` green, ON `core play newlulu lulu clothes cameos skip firststart` green. NOT run: the rest of what `affected.js` names (all 793: `models.js` is everybody's).
 **To see her:** `lulu.boats/3d/?newlulu=1` once this is on main; from the branch: `npm run serve`.
+
+## SWITCHING HER ON (the plan; nothing of it happens before the owner's yes, which comes through the coordinator)
+**The switch:** `3d/js/features/lulu/index.js › PLAYERS = true`. `?newlulu=auto` = exactly what players would get, today · `?newlulu=1` = her, without asking the device · `?newlulu=0` = today's Lulu, for anybody, after the switch too.
+**Which devices: all of them, LOW too** (she's a few draws and a smaller download everywhere, and on LOW she holds less memory: the tables above), each with its own say:
+- **Every device times her once** (`lulu/device.js`), under the loading screen, before anybody sees her: seven of today's and seven of the new one drawn by turns into a small hidden picture, 3 to 7 pairs. Not as Avenue J does it (a stretch of today's look, then a stretch of the new one): a street may change while nobody looks, a face that changes from day to day would be seen.
+- **Slow = at least 1.3 × today's time AND at least 1.5 ms a frame longer, for all seven together** (the median of the pairs, so a hitch proves nothing). Then that device keeps today's Lulu, everywhere, and is asked again only when `LOOK` in `device.js` goes up.
+- **A page that died twice while she stood, or a card that gave up** = today's Lulu. Kept in the device's own storage (`luluHer`), one answer per graphics level, never in the save: a save travels to other devices.
+- Not measured on a real phone by anybody. Tested here with made-up times and the real timing on this machine's software drawing.
+**A player with an old save** sees the same Lulu they dressed: outfit, hairdo, hair color, saved looks, job uniforms, prison clothes and friends' outfits are the same ids, only drawn anew. Nothing in the save changes, so today's Lulu comes back whole if the switch goes off. A friend with an older copy of the game, or a slow phone, sees everybody as today's Lulu: only drawing differs, nothing is sent.
+**The steps, in this order (one landing):**
+1. `git mv 3d/trial/lulu 3d/assets/lulu`; `doll.js › DIR = "assets/lulu/"`; `index.js › NEWFILES = { luluBase: "lulu/base" }`; the builders' output path in `3d/blender/lulu/pieces.py`, `lulupaint.py`; the paths in `scripts/lulu/stage.js`. (`copy-web.js` then takes her into the app: + 2.8 MB of files, of which an outfit fetches ~200 KB.)
+2. `PLAYERS = true`.
+3. The note below into `whatsnew/notes.js`, with that day's date.
+4. FEATURES.md (`lulu`, `clothes`), ARCHITECTURE; `scripts/land.sh`.
+5. The tests as below with `SMOKE3D_QUERY="&newlulu=auto"`, and `whatsnew`, `native`.
+**Today's rig stays in the repo** while devices may choose it. A new device fetches it once beside her (257 KB, for the timing; most have it in their cache); one that has settled on "new" doesn't fetch it any more. Remove `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js` in a landing of their own.
+**The way back:** `PLAYERS = false` + land; for one player `?newlulu=0`.
+**The note, ready (NOT in notes.js):**
+```js
+{ id: "lulu-new-look", date: "<that day>", kind: "big", emoji: "💁‍♀️", title: "Lulu got dressed",
+    text: "Same Lulu, better mirror. Her sweater is knitted, her satin shines, and every coat in your closet hangs like a coat. Go look." },
+```
 
 ## The brief for the new Lulu and her clothes (hand-over, 2026-12-23, night; for a fresh session)
 **The owner, 2026-12-23, on her first sheet:** "Shouldn't her clothes be upgraded as well graphically? (Performance as well?)" The coordinator made that the brief for step 5:
