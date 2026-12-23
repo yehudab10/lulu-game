@@ -478,6 +478,8 @@ function chipTick() {
 // ── wiring ──
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) CM.spotRm = ctx.foot.addSpot(mailSpot);
+});
+on("lights", () => {
     CM.light = new THREE.PointLight("#ffffff", 0, 14, 1.6);
     ctx.scene.add(CM.light);
 });

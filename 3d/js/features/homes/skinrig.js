@@ -14,6 +14,7 @@
 // Same API as rig.js's Rig (begin / add / end / dispose / group / tris) + posePerson(i, root, angles) → the right
 // arm's frame (for a held prop, as Rig.pose's matrix was). MEDIUM + HIGH only — LOW keeps the old Rig exactly.
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { cullCopies } from "../../core/instcull.js";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };

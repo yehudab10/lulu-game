@@ -3,7 +3,7 @@
 //   has no shader of its own · what is asked for ahead is finished before its first draw · the picture stands while they're built and the game
 //   goes on, never longer than asked · a shader that doesn't build is an error on a player's page too (no driver's log there: &shaderlog=0).
 module.exports = {
-  name: "shaders", query: "&enable=all,bloom&shaderlog=0&mpurl=ws://127.0.0.1:9", viewport: { width: 400, height: 220 },
+  name: "shaders", query: "&enable=all,bloom,farm&farm=1&shaderlog=0&mpurl=ws://127.0.0.1:9", viewport: { width: 400, height: 220 },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     await t.frames(20);
@@ -18,6 +18,10 @@ module.exports = {
       return { out, n: L3.renderer.info.programs.length };
     })()`);
     t.check("no shader is built twice: for the canvas and for the bloom's target, without the lamps and with them", twins.out.length === 0, `${twins.n} programs${twins.out.length ? ", twice: " + twins.out.slice(0, 4).join(" | ") : ""}`);
+    // (each probe answers "no" to anything that goes wrong, and everybody is then drawn in up to 17 parts, today's old way: +120 draws on a street, and
+    //  no other test said a word)
+    const folk = await t.game(`import("./js/features/homes/skinrig.js").then(S => { let skin = 0, parts = 0; ctx.scene.traverse(o => { if (o.name === "NpcSkin") skin++; if (o.isMesh && /^(Dina|Bubbe|Town)\\w*Person/.test(o.parent && o.parent.parent ? o.parent.parent.name : "") && /^(Arm|Leg|Body)/.test(o.parent.name)) parts++; }); return { crowd: S.skinWorks(L3.renderer, ctx.camera), skin, parts }; })`);
+    t.check("people are drawn in one piece: the crowd's shader and theirs both build in the world's light", folk.crowd === true && folk.skin > 0 && folk.parts === 0, JSON.stringify(folk));
     t.check("what only casts a shadow has no shader of its own", await t.game(`L3.renderer.info.programs.every(p => !/^Shadow(Proxy|Batch)$/.test(p.name))`));
 
     // a new material, off to the side: asked for in one frame, finished in a later one, before anybody has drawn it

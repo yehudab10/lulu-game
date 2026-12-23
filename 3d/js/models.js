@@ -226,14 +226,8 @@ export function safeCompileAsync(r) {
 function warmShaders(root) {
     const r = ctx.renderer;
     if (!r || !r.compile || !ctx.scene || !ctx.camera) return;
-    if (EARLY) { EARLY.push(root); return; }
     try { r.compile(root, ctx.camera, ctx.scene); } catch (e) { /* best effort */ }          // (the browser builds in the background; core/warm.js finishes them)
 }
-// (while the game loads, the world has no headlights and no lamps yet — features/atmos brings them at boot — and a shader made for fewer
-//  lights is never drawn with: those models wait for warmLoaded(), app.js › boot)
-let EARLY = [];
-/** The world has its lights: the shaders of every model that came in before. */
-export function warmLoaded() { const L = EARLY || []; EARLY = null; for (const root of L) warmShaders(root); }
 
 /** Load models by key (cached). */
 export function ensureModels(keys) { return Promise.all(keys.map(loadOne)); }

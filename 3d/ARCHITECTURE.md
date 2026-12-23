@@ -474,7 +474,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
     - HIGH draws into the bloom's target: `app.js › compileForPicture` compiles for it (everything made ahead was made for the canvas, and
       again inside the first draw). A caller that sets its own render target first is left alone.
-    - The world gets its lamp + headlight lights at boot (`features/atmos`): models that came in before wait for `warmLoaded()`.
+    - A light that lives in the WORLD (lit or dark) is added on the event `"lights"` (`app.js › boot`, before any model loads: the headlight,
+      the speed camera's flash), never later: the number of lights is in every shader's key, one more = all of them made again.
     - A material that only casts (`userData.shadowOnly`) has none; the shadow map's own depth shaders are asked for at boot (`warmShadows`).
     - A "does it build here?" probe compiles in the world's light (`skinWorks`, `npcWorks`): it IS the shader the crowd uses then.
     - **First use, ahead of time** (`finish`): three asks the driver for a program's uniforms the first time it draws with it, and each such

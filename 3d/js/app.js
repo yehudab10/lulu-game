@@ -6,7 +6,7 @@ import "./core/anim.js";              // (ctx.anim: one-line prop animation on t
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet, tab } from "./core/save.js";
-import { loadModels, loadHomeModels, titleUp, safeCompileAsync, warmLoaded } from "./models.js";
+import { loadModels, loadHomeModels, titleUp, safeCompileAsync } from "./models.js";
 import { World } from "./world.js";
 import { PlayerCar, SKINS } from "./car.js";
 import { Traffic } from "./traffic.js";
@@ -147,6 +147,7 @@ setChromeHandler(def => {
 // ── boot ────────────────────────────────────────────────────────────────
 async function boot() {
     applySettings();
+    emit("lights", ctx);        // (every lamp the world will ever have goes in NOW, dark: a shader is made for a NUMBER of lights, so one that joins later has them all made again)
     H.setLoading(0.05, "Loading Lulu's car…");
     for (let n = 0; ; n++) {
         try { await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighborhood…" : "Paving the road…")); break; }
@@ -171,7 +172,6 @@ async function boot() {
     emit("boot", ctx);          // features finish their setup here (they can see world/car/traffic now)
     resetRun();
     warmPass(renderer);                 // (every shader of the world as it stands: asked for now, built while the title comes up)
-    warmLoaded();                       // (…and of the models that came in before the world had its lights)
     warmShadows(renderer);
     await shadersIn(renderer, 2500);    // (her car on the loading screen drives on meanwhile, ▶ PLAY can be tapped: the title's first picture then has nothing to wait for)
     H.setLoading(1, "Ready!");

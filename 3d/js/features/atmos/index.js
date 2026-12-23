@@ -28,7 +28,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { autoDrive } from "../../core/driving.js";
 import { S, quality, QMUL, worldVisible, say, said, smooth, clamp } from "./common.js";
 import { skyTick, skyVisuals, skyHide, skyRestore, skyInfo, TIMES, phaseName } from "./sky.js";
-import { lightsBoot, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } from "./lights.js";
+import { lightsBoot, lightsFirst, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } from "./lights.js";
 import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
 import * as sfx from "./sfx.js";
@@ -183,6 +183,7 @@ driver.onBeforeRender = () => { if (lastT !== ctx.time && lastT >= 0) tick(Math.
 let autoSpeed = 0;
 hook("controls", (ctl, dt) => { if (autoSpeed > 0 && ctx.TEST) Object.assign(ctl, autoDrive(dt, 1.75, autoSpeed)); }, -100);
 
+on("lights", lightsFirst);
 on("boot", () => {
     if (!ctx.enabled("atmos")) return;
     lightsBoot();
