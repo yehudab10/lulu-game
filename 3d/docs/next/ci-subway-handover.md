@@ -26,3 +26,7 @@ on LOW, 134 → 94 on MEDIUM, the same picture (0.01–0.06 % of its points diff
 - Tests: `scripts/lib/subway.js` (`gap`, `train`, `at(u)`, `far`, `farTrain`, `answer(rx)`); knobs: `station.debug.DBG` (`cop`, who looks),
   `acts.DBG.act` (who's on: an id, null = nobody), `acts.DBGM.m` (which small thing), `things.all` (busker + stick whatever the hour).
 - Riders never sit or stand between the seated lens and her (`car.js › SEATS / STANDS`): a coat filled the whole picture before.
+
+## 2026-12-23 (the coordinator)
+Merged onto main and landed. New: **the lens steps aside** (`car.js › aside`): walking past somebody who stands put a coat over her; now the lens crosses the aisle to look past them (test `subwaylens`: she's tried in six places behind one person).
+`subwayleaks` (slow clock) can miss its train when the machine is loaded: alone it passes. The first builder's own version of this fix stayed in its container; it isn't needed.

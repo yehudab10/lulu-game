@@ -153,6 +153,20 @@ export function crowd(rt, { seed, hour = 12, cold = false, scale = 1, clear = nu
 
 // ── the lens: sitting, across the aisle on her with the window behind her; standing, down the car behind her. The look stick / a drag turns it ──
 const V = new THREE.Vector3(), A = new THREE.Vector3();
+/** Somebody stands between the lens (v) and her (p): where the lens stands instead, across the aisle, to see past them. → x  (test `subwaylens`) */
+function aside(rt, d, v, p) {
+    let worst = SEE, w = null, wt = 0;
+    for (const q of rt.people) {
+        const o = q.p && q.p.obj; if (!o || !o.visible || (q.pose && q.pose.sit)) continue;
+        const t = (v.z - o.position.z) / (v.z - p.z); if (!(t > -0.15 && t < 0.8)) continue;          // (behind the lens, or right beside her)
+        const off = Math.abs(v.x + (p.x - v.x) * t - o.position.x); if (off < worst) { worst = off; w = o.position; wt = Math.max(0, t); }
+    }
+    if (!w) { d.side = 0; return v.x; }
+    const past = s => Math.max(-0.84, Math.min(0.84, (w.x + s * SEE - p.x * wt) / (1 - wt))), room = s => (past(s) * (1 - wt) + p.x * wt - w.x) * s;          // (s: which side of them the line of sight goes by)
+    if (!d.side || room(d.side) < SEE * 0.7) d.side = Math.abs(room(1) - room(-1)) > 0.05 ? (room(1) > room(-1) ? 1 : -1) : (past(1) + past(-1) > 2 * v.x ? -1 : 1);
+    return past(d.side);
+}
+const SEE = 0.62;          // (half a person + a coat + a little air)
 export function lens(rt, d, dt, snap) {
     const cam = rt.set.camera, P = rt.lulu.obj.position, tall = cam.aspect < 1, AT = d.at || (d.at = new THREE.Vector3()), sway = Math.sin(d.t * 2.3) * 0.012 * d.v;
     const L = d.lookAt || (d.lookAt = { x: 0, y: 0, idle: 0 }), lx = input.lookX || 0, ly = input.lookY || 0;
@@ -166,6 +180,7 @@ export function lens(rt, d, dt, snap) {
     } else {
         V.set(Math.max(-0.95, Math.min(0.95, P.x * 0.5 - L.x * 0.7)), 1.8 + sway, Math.max(-LEN + 0.35, Math.min(LEN - 0.35, P.z + (tall ? 2.9 : 2.6))));
         A.set(P.x * 0.6 + L.x * 2.6, 1.12 - L.y * 0.6, P.z - 2.0 + Math.abs(L.x) * 1.6);
+        V.x = aside(rt, d, V, P);
     }
     // (somebody's talking to her: the lens steps back and takes them both in)
     { const f = d.focus, G = d.foc || (d.foc = { k: 0, x: 0, z: 0 }); if (f) { G.x = f.x; G.z = f.z; } G.k += ((f ? f.k : 0) - G.k) * (1 - Math.exp(-dt * 2.6)); if (snap) G.k = f ? f.k : 0;
