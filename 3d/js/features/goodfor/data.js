@@ -99,9 +99,9 @@ export const LINES = [
 /** carcare's pins, by their sub line (features/carcare › addPin: sub = its data's L.pin[kind]). */
 const K = CL.pin || {};
 export const CARCARE = {
-    [K.wash]: "A clean car → cops look a little later (dirty = ~10% sooner)",
+    [K.wash]: "In a clean car cops notice you a little later",
     [K.body]: "Dents out (a lost heart leaves one)",
     [K.tires]: "Sport = dry grip · Rain = wet grip",
-    [K.muffler]: "QUIET → spotted later at night · LOUD → heard farther",
+    [K.muffler]: "A quiet one is spotted later at night. A loud one is heard farther",
     [K.gossip]: "One true thing about today, free, every hour",
 };
