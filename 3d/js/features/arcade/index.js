@@ -621,7 +621,7 @@ V.tick = (rt, dt) => {
     // (an end card up: the room's speech bubbles keep out from behind it — they'd collide and neither would read)
     if (rt.bubbles) { const up = endUp(); for (const b of rt.bubbles.list) b.sp.visible = !up; }
     // 💳 her card, always where she can see it (the room's chip): credits + tickets
-    if (!rt.mode && !A.cam) hint(rt, `💳 ${fmt(S.credits)} credits · 🎟️ ${fmt(S.tickets)} tickets`);
+    if (!rt.mode && !A.cam) hint(rt, `<span style="white-space:nowrap">💳 ${fmt(S.credits)} credits</span> <span style="white-space:nowrap">🎟️ ${fmt(S.tickets)} tickets</span>`);
     // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
     if (NET.mine) { const m = V.cabs[NET.mine.cab]; if (m && m.game && m.game.who === "me") NET.mine.score = m.game.score | 0; }
     try { liveTick(); } catch (e) { console.error("[arcade] live", e); }

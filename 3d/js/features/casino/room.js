@@ -215,6 +215,17 @@ function drawCrapsFelt(g, w, h) {
     g.fillStyle = "#FFE082"; g.font = "700 28px Fredoka, Arial, sans-serif"; g.fillText("RESORTS WHIRLED · SHLOIMY'S TABLE", w / 2, h * 0.92);
 }
 
+/** The ceiling between its lights: wine-red coffers in gilded frames (it was black: over a third of an upright phone's picture). Its own light. */
+function coffers(rt) {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+    g.fillStyle = "#4a2030"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#2c1222"; g.fillRect(9, 9, 110, 110);
+    const q = g.createRadialGradient(64, 64, 6, 64, 64, 74); q.addColorStop(0, "#5a2438"); q.addColorStop(1, "#351627"); g.fillStyle = q; g.fillRect(16, 16, 96, 96);
+    g.strokeStyle = "#a97f32"; g.lineWidth = 2.5; g.strokeRect(14.5, 14.5, 99, 99); g.strokeStyle = "#7a5a26"; g.lineWidth = 1.5; g.strokeRect(23, 23, 82, 82);
+    g.fillStyle = "#b98d3c"; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 4 : 11; g[k ? "lineTo" : "moveTo"](64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill();
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.round(W / 2.4), Math.round((ZFRONT - ZBACK) / 2.4)); t.anisotropy = 4;
+    return rt.own(new THREE.MeshBasicMaterial({ map: t }));
+}
+
 function build(rt) {
     V.rt = rt;
     rt.lulu.obj.rotation.y = Math.PI;
@@ -230,6 +241,7 @@ function build(rt) {
     K.box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", -(W / 2 + 1.6) / 2, CEIL / 2, ZFRONT).box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", (W / 2 + 1.6) / 2, CEIL / 2, ZFRONT);
     K.box(3.2, CEIL - 2.8, 0.2, "#2A1840", 0, (CEIL + 2.8) / 2, ZFRONT);
     K.box(W, 0.1, ZFRONT - ZBACK, "#160C22", 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
+    { const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, ZFRONT - ZBACK)), coffers(rt)); m.rotation.x = Math.PI / 2; m.position.set(0, CEIL - 0.002, (ZFRONT + ZBACK) / 2); m.name = "casino_ceiling"; rt.add(m); }
     for (const s of [-1, 1]) K.box(0.06, 0.08, ZFRONT - ZBACK - 0.6, "#E0B23A", s * (W / 2 - 0.13), 1.0, (ZFRONT + ZBACK) / 2, { metal: 0.6, rough: 0.35 });
     for (let x = -7.5; x <= 7.5; x += 5) for (let z = 5; z > ZBACK + 1; z -= 4.5) K.box(2.2, 0.03, 1.4, "#FFE9B0", x, CEIL - 0.01, z, { e: true });
     // (ci/artpass2) wall sconces down both long walls + the back: warm lit shades on a gold bracket — the walls aren't a void
