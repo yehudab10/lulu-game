@@ -6,6 +6,7 @@
 //   watch(mesh…)      from the moment it's built: sorted a few ms at a time while nothing else is going on, then at every draw
 //                     only the cells that touch the camera's view, without the pieces too small to see from there. Forgotten by itself
 //                     when its geometry is disposed.
+//   mesh.userData.reach (m): no cell farther than this · mesh.userData.thrift: its small things go sooner (× K, from 14 m on).
 //   The sun's shadow pass draws the cells inside its box whose shadow falls into the picture, and of them what throws a shadow one would
 //   miss (SHADOW m and more).
 // Nothing is made twice, nothing is remade, nothing is sent again; one draw a mesh as before (WEBGL_multi_draw: several stretches of a list in one
@@ -142,14 +143,16 @@ function add(a, z) {
     R[rn * 2] = a; R[rn * 2 + 1] = z; rn++;
 }
 let farFrom = 100;
-const stepAt = d => { let i = -1; const least = d < TUNE.FROM ? 0 : d * (TUNE.K[ctx.gfx ? ctx.gfx.tier : "medium"] || TUNE.K.medium); while (i + 1 < STEPS.length && STEPS[i + 1] <= least) i++; return i; };
+const stepAt = (d, thrift = 1, from = TUNE.FROM) => { let i = -1; const least = d < from ? 0 : d * thrift * (TUNE.K[ctx.gfx ? ctx.gfx.tier : "medium"] || TUNE.K.medium); while (i + 1 < STEPS.length && STEPS[i + 1] <= least) i++; return i; };
 function addCell(D, o, i, d) { if (d >= farFrom && D.num[o + F] >= 0 && multi) add(D.num[o + F], D.num[o + F + 1 + Math.max(0, i)]); else if (i < 0) add(D.num[o], D.num[o + 3]); else add(D.num[o + 4 + i * 2], D.num[o + 5 + i * 2]); }
 function viewRanges(mesh, D, cam) {
     rn = 0; farFrom = TUNE.FAR[ctx.gfx ? ctx.gfx.tier : "medium"] || 100; sides(mesh, cam); const eye = cam.isPerspectiveCamera ? _c.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_i.copy(mesh.matrixWorld).invert()) : null, b = D.box;
+    const { reach = 1e9, thrift = 1 } = mesh.userData;
     for (let k = 0, o = 0, q = 0; k < D.n; k++, o += W, q += 6) {
         if (!inside(b, q)) continue;
         const d = eye ? Math.hypot(Math.max(b[q] - eye.x, 0, eye.x - b[q + 3]), Math.max(b[q + 1] - eye.y, 0, eye.y - b[q + 4]), Math.max(b[q + 2] - eye.z, 0, eye.z - b[q + 5])) : 0;
-        addCell(D, o, stepAt(d), d);
+        if (d > reach) continue;
+        addCell(D, o, thrift === 1 ? stepAt(d) : stepAt(d, thrift, 14), d);
     }
     return rn;
 }

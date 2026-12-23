@@ -14,7 +14,7 @@
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
 import { FRONTS } from "./fronts.js";
 import { Patches } from "./spill.js";
-import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
+import { frontTints, dressFront, frontGround, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
 import { cullCopies } from "../../core/instcull.js";
 import { ctx } from "../../core/ctx.js";
@@ -1058,13 +1058,20 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         const dark = R() < 0.32; if (cut) continue;          // (the dice are thrown all the same)
         // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
-        //    "fronts" clusters, drawn on HIGH only and near: index.js › cullClusters)
+        //    "fronts" clusters, drawn on MEDIUM + HIGH and near: index.js › cullClusters)
         const fk = FRONT_KEYS.includes(k);
         place(k, sx, sz, fr.rot, fk ? Object.assign({}, tints, frontTints(k, sx, sz)) : tints, B.def.stone ? { dark, fkey: "stone:" + k } : { dark });     // (stone: facade.js draws limestone courses)
         // (a town's upper floors over a low model — ci/jerusalem2 `def.upper[key] = { key, y }`: Yaffo's shops get two storeys of
         //  stone flats with balconies + solar heaters on top)
         const up = B.def.upper && B.def.upper[k];
         if (up) place(up.key, sx, sz, fr.rot, (B.def.tintsFor && B.def.tintsFor(up.key, R, it)) || null, { dark: R() < 0.32, y: up.y, fkey: (B.def.stone ? "stone:" : "") + up.key });
+        if (fk && !B.def.paveToFronts) {      // (a walk to every front door, a driveway to every garage)
+            const c = Math.cos(fr.rot), s = Math.sin(fr.rot), z1 = back + FRONT - WALK + 0.12, at = (x, z) => [sx + x * c + z * s, sz - x * s + z * c];
+            for (const [x, w, z0, color] of frontGround(k)) {
+                if (!color) { B.walks.push({ pts: [at(x - w / 2, z0), at(x + w / 2, z0), at(x + w / 2, z1), at(x - w / 2, z1)], y: 0.045, color: null }); continue; }
+                const dg = new THREE.PlaneGeometry(w, z1 - z0); dg.rotateX(-Math.PI / 2); dg.translate(x, 0.04, (z0 + z1) / 2); dg.applyMatrix4(mtx(sx, sz, fr.rot)); addColored(merge, dg, color, sx, sz, "flat");
+            }
+        }
         if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")

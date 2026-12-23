@@ -39,7 +39,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, streetCoords, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
-import { facadeTier } from "./facade.js";
+import { facadeTier, FAC } from "./facade.js";
 import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
@@ -759,7 +759,7 @@ function tick(dt) {
     // (ci/lookpass item 8: with HIGH's bloom on, 1.7 put the lit shop glass far past white — it bloomed into a white slab
     //  and the sign over it couldn't be read. Under the bloom the glass stays just under white: lit, warm, readable.)
     T.mats.glow.emissiveIntensity = n * (ctx.gfx && ctx.gfx.bloom ? GLOW_BLOOM : 1.7);
-    facadeTier(ctx.gfx && ctx.gfx.tier);          // (🏠 ci/facades: the walls' + windows' detail is off on LOW)
+    facadeTier(ctx.gfx && ctx.gfx.tier); FAC.snow.value = (ctx.atmos && ctx.atmos.snowCover) || 0;          // (🏠 ci/facades: the walls' + windows' detail is off on LOW)
     T.mats.lit.emissiveIntensity = 0.2 + n * 3.6;
     T.halos.visible = T.pools.visible = n > 0.04;
     T.halos.material.opacity = Math.min(1, n * 1.3);
@@ -802,7 +802,7 @@ const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
 const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 380 };
-const FRONTS_D = 110;
+const FRONTS_D = { high: 110, medium: 75 };
 const SAMPLES = [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
 /** A cluster's sample points (local): its cell's corners / edges / centre, PLUS every street point inside it (the kerbs,
  *  the parking lanes, the centre line, every 10 m) — what a cluster shows lines the streets, and a cell's own 9 points can
@@ -823,6 +823,8 @@ function samplesOf(m, T) {
     }
     return (m.userData.samples = out);
 }
+/** The fronts' dressing on MEDIUM: cell by cell (detail.js), up to 75 m, the small things of it only near. */
+function frontsOf(m) { const h = ctx.gfx.tier === "high"; m.userData.reach = h ? 1e9 : FRONTS_D.medium; m.userData.thrift = h ? 1 : 3; return h || !!m.userData.detail; }
 const _sw = {};
 function cullClusters(T, outside = false) {
     const MD = outside ? MAX_D_OUT : MAX_D;
@@ -833,10 +835,10 @@ function cullClusters(T, outside = false) {
         if (!c) continue;
         const nx = Math.max(c.x0, Math.min(c.x1, cam.x)), nz = Math.max(c.z0, Math.min(c.z1, cam.z));
         const d = Math.hypot(nx - cam.x, nz - cam.z);
-        // (the house fronts' dressing — shutters, planters, porch chairs: features/town/housefronts.js — only on HIGH and
-        //  only near: the phone tiers keep their triangle budget, and get the fronts' free colour tints only)
+        // (the house fronts' dressing — shutters, planters, porch chairs: features/town/housefronts.js — only near, and
+        //  not on LOW: it gets the fronts' free color tints and the walks + driveways only)
         const look = m.userData.townLook;
-        let vis = look === "fronts" ? !!(ctx.gfx && ctx.gfx.tier === "high") && d <= FRONTS_D : d <= (MD[look] || 250);
+        let vis = look === "fronts" ? d <= (FRONTS_D[ctx.gfx && ctx.gfx.tier] || 0) && frontsOf(m) : d <= (MD[look] || 250);
         if (vis && d > 24) {
             vis = false;
             for (const [px, pz] of samplesOf(m, T)) if (!sightBlocked(cam.x, cam.z, px, pz) && !(outside && S.att && hiddenByTown(toWorld(px, pz, _sw).x, _sw.z))) { vis = true; break; }
