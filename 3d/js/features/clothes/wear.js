@@ -19,7 +19,7 @@ if (!Array.isArray(S.saved)) S.saved = [];
 
 const SLOT_IDS = SLOTS.map(s => s.id);
 /** 💎 her jewelry (features/jewels): it isn't clothes, but it's part of how she looks, so it rides along as one more field of an outfit: `jw`, a short code. clean(code) → a code or ""; mine() → what she wears today */
-export const EXTRA = { clean: null, mine: null };
+export const EXTRA = { clean: null, mine: null, hang: null };          // (hang(obj, code): on today's Lulu it is a small mesh of its own; the new one has it in her own)
 /** A clean outfit: { slot: pieceId } — only known pieces in their own slot (+ jw, above). */
 export function clean(o) {
     const out = {};
@@ -210,6 +210,7 @@ export function dress(obj, outfit) {
         if (a && a.armL.length) add(L.Arm_L, "l|" + acc.id, () => accParts(acc).armL);
     }
     obj.userData.outfitKey = encode(o);
+    if (EXTRA.hang) EXTRA.hang(obj, o.jw || "");
     return obj;
 }
 

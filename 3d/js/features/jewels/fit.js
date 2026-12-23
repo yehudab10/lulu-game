@@ -79,12 +79,12 @@ export class Body {
     }
     /** On a finger: the back of it, facing away from her palm. `k` = which (0 pointing … 3 little), `d` = how far down it (0…1) */
     finger(left, k = 2, d = 0.16) {
-        const sg = left ? 1 : -1, z = 0.004 + 0.0315 - 0.0205 * k, y = 0.8645 - 0.084 - [0.058, 0.066, 0.062, 0.048][k] * d, b = this.b[left ? "handL" : "handR"], w = this.only(left ? this.bones.foreL : this.bones.foreR), c = [sg * 0.2185, y, z], t = b.cast([sg * 0.205, y, z], [sg, 0, 0], false, 0.09);
+        const sg = left ? 1 : -1, z = 0.004 + 0.0315 - 0.0205 * k; let y = 0.8645 - 0.084 - [0.058, 0.066, 0.062, 0.048][k] * d; const b = this.b[left ? "handL" : "handR"], w = this.only(left ? this.bones.foreL : this.bones.foreR), c = [sg * 0.2185, 0, z], go = () => b.cast([sg * 0.205, y, z], [sg, 0, 0], false, 0.09); let t = go(); while (!t && y < 0.85) { y += 0.008; t = go(); }          /* (a hand without fingers ends sooner) */
         const x = t ? sg * 0.205 + sg * t.r : c[0] + sg * 0.0125, o = [x, y, z], out = [sg, 0, 0]; return { o, x: norm(cross([0, 1, 0], out)), y: [0, 1, 0], z: out, ...w, axis: [x - sg * 0.0122, y, z], sg, fine: !!t && Math.abs(x) < 0.2365 };
     }
     /** Where an earring hangs from: on her face's edge, before the hair that covers her ears; clear of it over its whole length `h` (and half its width `w`) */
     ear(left, h = 0.03, w = 0.01, up = 0.002) {
-        const sg = left ? 1 : -1, [a, y, turn] = { sheitel: [0.86, 1.516, 0.42], bouncy: [0.88, 1.500, 0.42], avigail: [1.30, 1.522, 0.85] }[this.hair] || [0.9, 1.51, 0.45], dir = [sg * Math.sin(a), 0, Math.cos(a)], face = [sg * Math.sin(turn), 0, Math.cos(turn)], w1 = this.only(this.bones.head); let r = 0;
+        const sg = left ? 1 : -1, [a, y, turn] = { sheitel: [0.99, 1.512, 0.45], bouncy: [0.98, 1.500, 0.45], avigail: [1.30, 1.522, 0.85] }[this.hair] || [0.9, 1.51, 0.45], dir = [sg * Math.sin(a), 0, Math.cos(a)], face = [sg * Math.sin(turn), 0, Math.cos(turn)], w1 = this.only(this.bones.head); let r = 0;
         for (const q of [0, 0.25, 0.5, 0.75, 1]) for (const da of [-w / 0.2, 0, w / 0.2]) { const d = [sg * Math.sin(a + da), 0, Math.cos(a + da)], t = this.b.head.cast([HC[0], y - h * q, HC[2]], d, false, 0.4); if (t) r = Math.max(r, t.r * (1 - Math.abs(da) * 0.0)); }
         if (!r) r = 0.2; r += up; const x = norm(cross([0, 1, 0], face)); return { o: [HC[0] + dir[0] * r, y, HC[2] + dir[2] * r], x, y: [0, 1, 0], z: face, ...w1, out: dir };
     }
