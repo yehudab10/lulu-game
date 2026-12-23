@@ -11,7 +11,7 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { TENANTS } from "../realestate/data.js";
-import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L, T } from "./data.js";
+import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L, T, MIMI } from "./data.js";
 import * as R from "./rules.js";
 import * as Night from "./night.js";
 import { street } from "./street.js";
@@ -66,7 +66,7 @@ export function settle(r) {
     const healed = Object.keys(r.mem).find(k => r.mem[k] < 0), made = Object.keys(r.mem).find(k => r.mem[k] > 0); S.n++; S.last = { day: S.played, kind: r.kind, cause: p.cause, n: r.n, cost: r.cost, a: sh(r.a), b: sh(r.b) };
     S.wait.push({ at: S.played + 1, head: fill(Pp.head, v), say: fill(Pp.say, { A: sh(r.a).replace(/^the /, "The "), B: sh(r.b), c: c.name, n: r.n }), kind: r.kind, pals: [healed && [who(healed.split("|")[0]).name, TEXT.healed.a], made && [who(made.split("|")[1]).name, TEXT.made.b]].filter(Boolean), ima: TEXT.ima[r.kind === "left" ? "left" : /spat|brawl/.test(r.kind) ? "fight" : "boring"] }); S.cur = null; saveSoon();
     try { if (ctx.react && ctx.react.did) ctx.react.did("gala:" + r.kind, { brawl: { wild: 2, feared: 1 }, spat: { wild: 1 }, brink: { kind: 1, trusted: 1 }, boring: { trusted: 1 }, fine: { trusted: 1 }, left: { trusted: -1 } }[r.kind] || {}, ["gold"], "gala"); } catch (e) { /* no react */ }
-    emit("stat", { id: "galas", n: 1 }); emit("gala:done", { kind: r.kind, a: sh(r.a), b: sh(r.b), cause: c.short, n: r.n, cost: r.cost, pulled: r.pulled | 0, hers: !!r.hers, melt: r.melt ? who(p.melt).name : "" }); note("done", r);
+    emit("stat", { id: "galas", n: 1 }); if (r.coat === "more") S.wait[S.wait.length - 1].pals.push([MIMI.short, MIMI.note]); saveSoon(); emit("gala:done", { bought: r.bought | 0, kind: r.kind, a: sh(r.a), b: sh(r.b), cause: c.short, n: r.n, cost: r.cost, pulled: r.pulled | 0, hers: !!r.hers, melt: r.melt ? who(p.melt).name : "" }); note("done", r);
 }
 /** The next played day: the Shmooze, a guest or two, Ima. */
 function morning(w) {

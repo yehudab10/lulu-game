@@ -32,4 +32,8 @@ Lulu's honor: a silly cause, a hall, food, a band, Lulu in ice. Half now; the re
 - No waiting for a date: "It was ready before you said yes." What limits her is people: too soon after the last one, more send regrets.
 - What she can't pay: the ballroom's sink (400 plates) or it's owed, and Mrs. Tischler says so before the next one.
 
+- Three halls, no penthouse: the room would have been the same room with another name on it. The yacht may offer its deck later (a `HALLS` row).
+- The auction is hers to run (the hammer), not to watch. Its odds keep the evening at about 40 coins for the cause.
+
 ## Log
+- 2026-12-23: landings 1 + 2 built together (planner, chart, carpet, dinner, Mimi, speech, auction, fight / almost / nothing, bill, paper, memory, tales, lead). LOW ≈ 157k triangles / 100 draws in the biggest hall, before that 225k.

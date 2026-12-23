@@ -43,10 +43,10 @@ export const ICES = [
 export const T = {
     deposit: 0.5,                 // half when she shakes on it, the rest at the end
     over: [0.18, 0.3],            // "always more than she thought"
-    raise: [22, 47], pledge: 6,   // what comes in for the cause (every speech pick about the cause: a little more)
+    raise: [12, 26], pledge: 4,   // what comes in for the cause (every speech pick about the cause: a little more)
     soon: 3,                      // played days: sooner than this, people are tired of her
     dmg: { spat: 0.02, brawl: 0.07 }, dmgMin: { spat: 40, brawl: 140 },
-    plates: 400,
+    plates: 400, blooms: 0.012, bloomsMin: 6,          // (each table's flowers that walked out: a share of what she agreed to, at least this)
 };
 /** Lines that turn up on the bill (each a share of what she agreed to; drawn until it's enough). */
 export const EXTRAS = ["The chairs. You thought the chairs were in it?", "Napkins, folded into swans", "Napkins, unfolded", "A man who holds the door", "The door", "Ice, for the ice", "Parking, for the band's hats", "Cutting the cake", "Lights: on", "Lights: off", "Smiling, all staff, per hour", "A second man for the door", "The carpet: rolling it out", "The carpet: rolling it back"];
@@ -149,6 +149,7 @@ export const L = {
     allGood: "Not one of them will fight. Do you know how rare that is? It's going to be so dull.",
     // the carpet
     photo: ["Over here! Chin! Other chin!", "Big smile! Smaller! That's the one!", "Who are you? WHO? Beautiful, move along!"],
+    shine: ["That sparkle! Hold it up! Now you! Now the sparkle!", "I can't see! It's the DIAMONDS! Somebody turn her down!"],
     greet: "They're looking at you. Say something.", greetOpts: ["You came!", "Who let you in?", "I forgot your name"],
     greetSay: { warm: ["I came! For the chicken. But also.", "She's glad I'm here. Write that down."], rude: ["HA! …Was that a joke? It was a joke.", "I got a stamped invitation, thank you!"], who: ["We've known each other for eleven years.", "It's on the CARD. It's on my JACKET."] },
     regrets: "And these couldn't make it. They wrote.", soon: "A lot of empty chairs. It's the second party in a week, dear. They have to wash the suit.",
@@ -198,4 +199,29 @@ export const TEXT = {
     made: { a: "I'm not saying it was your fault. I'm saying it was your chair.", b: "Tell your friend I still have cake in my ear. Tell them I'm KEEPING it." },
     healed: { a: "We went for coffee, after. He paid. Something's wrong with him. I liked it.", b: "Fine. We're talking. Don't make a thing of it." },
     ima: { boring: "It was a very nice evening. I'm proud. I fell asleep twice.", fight: "I have two trays left and somebody's tooth-colored button. Call me.", left: "You LEFT? I was in the middle of a sentence to your landlord!" },
+};
+
+// ── 🔨 the auction: three things nobody wants, and she has the hammer ──
+export const LOTS = [
+    { id: "lunch", name: "Lunch with Lulu", say: "Lunch with LULU! She picks, you pay, you listen!", got: "I have to eat with her? Can I send somebody?" },
+    { id: "portrait", name: "A portrait of Lulu", say: "Lulu, in oil! By a man who never saw her!", got: "It's for the hall. No. For the closet. No. For my brother." },
+    { id: "lamp", name: "A lamp. It knows things", say: "A lamp! It was at somebody's party! It won't say whose!", got: "Does it come without the lamp?" },
+    { id: "air", name: "Air from the Catskills", say: "One jar! Of AIR! From the Catskills! From BEFORE!", got: "I opened it. …I think I opened it." },
+    { id: "club", name: "One golf club, left", say: "A golf club! For the left! The right one's in a lake!", got: "I don't golf. I just like to be holding something." },
+    { id: "chair", name: "The chair he's sitting on", say: "The chair! That chair! Sir, stand up. Sir!", got: "So now it's MY chair. So why am I standing?" },
+];
+export const BID = {
+    go: "You do it. My voice is at the cleaner's. Bang when it's enough. Don't wait too long. They remember who they are.",
+    up: ["{n}!", "{n}. It's for charity. Is it for charity?", "{n}, and I don't even like it!", "All right, all right. {n}."], quiet: ["…", "*looks at the ceiling*", "*looks at his shoes*", "Is it hot in here?"],
+    off: ["I wasn't bidding! I was scratching!", "That was a WAVE. I know her.", "My arm fell asleep. Upward."], stare: ["Fine! {n}! Stop LOOKING at me!", "She's looking at me. {n}. Make it stop.", "{n}! I have a family!"], stared: ["*is under the table*", "You looked at me already!"],
+    hers: ["{n}! From… you?", "The lady with the hammer bids {n}!"], none: "Nobody. Not even the man who brought it.", mine: "You bought it. From yourself. It's in the van. It's yours. It was yours.",
+    buttons: { stare: "Stare", sold: "SOLD!", me: "Bid" },
+};
+// ── 🌷 the lady with the coat ──
+export const MIMI = {
+    name: "Mimi. She knows somebody", short: "Mimi", key: "npcWoman", colors: { Top: "#8D6E63", Bottom: "#5D4037", Hair: "#BDBDBD" }, label: "🌷 About your coat…",
+    hum: ["*hums, looking at nothing*", "Such lovely flowers. Were. Such lovely flowers WERE.", "What? It's a very full coat."],
+    ask: n => (n > 1 ? "What coat? THIS coat? It always rustles. It's from a rustling family." : "These? They were lonely. I'm giving them a ride."), rows: ["Put them back", "Take one more, it suits you", "What flowers? I see nothing"],
+    back: "Fine. FINE. A person can't even be a garden any more.", more: "One MORE? …You're the first hostess who ever understood me. I had one who called the POLICE. Over a fern.", blind: "Good girl. You didn't see me. I was never here. I'll see you at the next one.",
+    bill: n => `Flowers, ${n} ${n === 1 ? "table" : "tables"} (they left in a coat)`, note: "The flowers are doing very well in my kitchen. They ask about you. M.",
 };

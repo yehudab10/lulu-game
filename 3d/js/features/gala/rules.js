@@ -1,6 +1,6 @@
 // features/gala/rules.js — 🥂 the gala, pure (Node imports it: scripts/tests3d/galarules.js): who is asked, who can't sit with whom
 // tonight, whether a quiet evening exists (it always does), what a seating comes to, what it costs, how it ends, what's remembered.
-import { CAST, FEUDS, LIKES, TABLES, T, EXTRAS, DAMAGE, HALLS, FOODS, BANDS, ICES } from "./data.js";
+import { CAST, FEUDS, LIKES, TABLES, T, EXTRAS, DAMAGE, HALLS, FOODS, BANDS, ICES, LOTS, MIMI } from "./data.js";
 
 export const SEATS = 3, N = TABLES.length * SEATS;
 /** A small seeded dice (the same night after a reload). */
@@ -72,13 +72,29 @@ export const parts = p => [by(HALLS, p.hall), by(FOODS, p.food), by(BANDS, p.ban
 export const quote = p => parts(p).reduce((n, o) => n + o.n, 0);
 export const deposit = p => Math.round(quote(p) * T.deposit);
 /** The bill at the end. → { rows: [[words, n]], due (after the deposit), total } */
-export function bill(p, kind, seed) {
+export function bill(p, kind, seed, blooms = 0) {
     const rnd = dice(seed ^ 0x5bd1), q = quote(p), over = T.over[0] + rnd() * (T.over[1] - T.over[0]), rows = [["What we said", q - deposit(p)]], pool = EXTRAS.slice(); let left = Math.round(q * over); const n = 4;
     for (let i = 0; i < n; i++) { const w = pool.splice(Math.floor(rnd() * pool.length), 1)[0], c = i === n - 1 ? left : Math.round(left * (0.25 + rnd() * 0.3)); left -= c; rows.push([w, c]); }
     if (T.dmg[kind]) { const D = DAMAGE[kind], tot = Math.max(T.dmgMin[kind], Math.round(q * T.dmg[kind])); D.forEach((w, i) => rows.push([w, i === D.length - 1 ? tot - Math.floor(tot / D.length) * (D.length - 1) : Math.floor(tot / D.length)])); }
+    if (blooms > 0) rows.push([MIMI.bill(blooms), Math.max(T.bloomsMin, Math.round(q * T.blooms)) * blooms]);
     const due = rows.reduce((s, r) => s + r[1], 0); return { rows, due, total: due + deposit(p) };
 }
 /** What comes in. About forty. */
 export const raised = (seed, speech = {}, more = 0) => Math.round(T.raise[0] + dice(seed ^ 0x77)() * (T.raise[1] - T.raise[0])) + (speech.cause | 0) * T.pledge + (more | 0);
 /** How many wrote to say no: people get tired of her, and of what the paper says about her. */
 export const regretsFor = (since, heat = 0) => Math.min(5, 1 + (since < T.soon ? 3 - Math.max(0, since - 1) : 0) + Math.round(Math.min(1, heat) * 2));
+
+// ── 🔨 the auction ──
+/** Tonight's three. */
+export const lots = seed => { const r = dice(seed ^ 0x1a7), L = LOTS.slice(), o = []; while (o.length < 3) o.push(L.splice(Math.floor(r() * L.length), 1)[0]); return o; };
+/** One lot, beat by beat (a beat ≈ a second): somebody bids a little more, less and less likely; two quiet beats and he remembers who he is.
+ *  st: { bid, mine, n, quiet, stares } · → "up" | "quiet" | "off" */
+export const newLot = () => ({ bid: 0, mine: false, n: 0, quiet: 0, stares: 0, top: 0 });
+export function beat(st, r) {
+    if (r() < Math.max(0.12, 0.85 - 0.13 * st.n)) { st.bid += 1 + Math.floor(r() * 3); st.n++; st.quiet = 0; st.mine = false; st.top = Math.max(st.top, st.bid); return "up"; }
+    st.quiet++; if (st.quiet >= 3 && !st.mine && st.bid > 0) { st.bid = Math.floor(st.bid / 2); st.quiet = 0; st.n++; return "off"; } return "quiet";
+}
+/** She looks at somebody till he bids. The third one is under the table. */
+export function stare(st, r) { st.stares++; if (st.stares > 2) return false; st.bid += 2 + Math.floor(r() * 3); st.mine = false; st.quiet = 0; st.top = Math.max(st.top, st.bid); return true; }
+/** …or she bids herself, and pays it if nobody goes over. */
+export function herBid(st) { st.bid += 5; st.mine = true; st.quiet = 0; st.top = Math.max(st.top, st.bid); return st.bid; }

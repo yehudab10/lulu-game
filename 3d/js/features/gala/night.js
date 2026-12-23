@@ -13,12 +13,14 @@ import { thinSkin } from "../homes/skinrig.js";
 import { applause, crowdLaugh, babble, SFX } from "../broadway/sound.js";
 import { snd } from "../ruckus/sound.js";
 
-import { ROOM, L, PLANNER, CAUSES, SPEECH, ROOMSAYS, HALLS, BANDS, ICES, TABLES } from "./data.js";
+import { ROOM, L, PLANNER, CAUSES, SPEECH, ROOMSAYS, HALLS, BANDS, ICES, TABLES, BID } from "./data.js";
 import * as R from "./rules.js";
 import { RM, BOX, AT, STAGE, MIC, ICE, buildHall, crowdTick, seatAt, low } from "./hall.js";
 import { chart, closeChart } from "./chart.js";
 import { makeIce } from "./ice.js";
 import { fight } from "./fight.js";
+import { auction, hideBid } from "./auction.js";
+import { mimi } from "./mimi.js";
 import { S, who, settle, payBill, note } from "./index.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], C = CAUSES.reduce((o, c) => (o[c.id] = c, o), {});
@@ -72,7 +74,7 @@ function wayTo(at, from = [0, -5.4]) { const s = Math.sign(at.x), lane = Math.ab
 function chairs(B) { B.chair = new Map(); const n = TABLES.map(() => 0); B.p.ids.forEach((id, i) => { const t = B.p.seat[i]; if (t >= 0) B.chair.set(id, n[t]++); }); }
 
 function tick(rt, dt) {
-    const B = rt.data.ga; if (!B) return; const show = /carpet|speech|verdict|bill/.test(B.phase) && !(B.fight && B.fight.D && B.fight.D.ph === "cloud"); if (show !== B.showOn) { B.showOn = show; document.body.classList.toggle("ga-show", show); } B.t += dt; const M = B.mood, cam = rt.set.camera.position; M.clap = Math.max(0, M.clap - dt * 0.55); M.laugh = Math.max(0, M.laugh - dt * 0.6); crowdTick(B.Q, M, B.t, cam); lighter(rt, B, cam);
+    const B = rt.data.ga; if (!B) return; const show = /carpet|speech|auction|verdict|bill/.test(B.phase) && !(B.fight && B.fight.D && B.fight.D.ph === "cloud"); if (show !== B.showOn) { B.showOn = show; document.body.classList.toggle("ga-show", show); } B.t += dt; const M = B.mood, cam = rt.set.camera.position; M.clap = Math.max(0, M.clap - dt * 0.55); M.laugh = Math.max(0, M.laugh - dt * 0.6); crowdTick(B.Q, M, B.t, cam); lighter(rt, B, cam);
     for (let i = B.move.length - 1; i >= 0; i--) {
         const m = B.move[i], o = m.q.p.obj, w = m.path[0]; if (!w) { B.move.splice(i, 1); if (m.then) m.then(); continue; } const dx = w[0] - o.position.x, dz = w[1] - o.position.z, d = Math.hypot(dx, dz), s = m.speed * dt * (NG.fast ? 6 : 1);
         o.position.y = 0; if (d <= Math.max(0.05, s)) { o.position.x = w[0]; o.position.z = w[1]; m.path.shift(); m.q.p.update(dt, { walk: m.speed }); continue; } o.position.x += dx / d * s; o.position.z += dz / d * s; m.q.p.face(w[0], w[1], dt, 9); m.q.p.update(dt, { walk: m.speed });
@@ -81,6 +83,7 @@ function tick(rt, dt) {
     if (B.ice) { if (B.phase !== "chart" && B.melt < 1) B.melt = Math.min(1, B.melt + dt / B.meltIn); B.ice.set(B.melt || 0); B.ice.tick(dt); }
     if (B.music) band(B, dt);
     if (B.fight && B.fight.tick) B.fight.tick(dt);
+    if (B.mimi) B.mimi.tick(dt); else if (B.phase === "dinner" && !NG.force.noMimi) { try { B.mimi = mimi(rt, { send: (q, path, v, then) => send(B, q, path, v, then), flowers: B.Q.flowers, blooms: B.Q.blooms, phase: () => B.phase }); rt.timers.push({ once: true, t: 5, gate: false, fn: () => { if (!rt.disposed && B.mimi) B.mimi.start(); } }); } catch (e) { B.mimi = { tick() { }, took: [], stop() { } }; fail("mimi", e); } }
 }
 /** The band: six songs, five of them the same one, faster. */
 const TUNE = [0, 4, 7, 4, 5, 9, 7, 5, 4, 7, 5, 4, 2, 5, 4, 0], BASS = [0, 0, 5, 0, 7, 5, 0, 0];
@@ -128,6 +131,8 @@ async function carpet(rt, B) {
     let done = false; const mode = rt.runMode({ up: "SIT THEM DOWN", update(r, dt, Pr) { if (Pr.back && !ctx.dialogOpen) B.skip = true; return done; } });
     await new Promise(r => dissolve(() => { const o = rt.lulu.obj; o.position.set(1.95, 0, -7.0); o.rotation.y = -2.3; rt.faceTo = null; const pl = rt.byId.planner.p.obj; pl.position.set(-5.2, 0, -5.0); pl.rotation.y = 1.9; rt.byId.photo.p.obj.position.set(-1.75, 0, -10.2); B.music = 1; shot(rt, [-3.9, 1.6, -6.0], [1.3, 1.02, -7.95], 44, true); r(); })); const face = B.guests; await w(0.9);
     const ph = rt.byId.photo.p, flash = () => { if (B.skip) return; SFX.pop(); ph.act("show"); rt.burst(new THREE.Vector3(-1.55, 1.6, -9.9), ["#FFFFFF", "#FFF9C4"], 8, 1.4, 0.05); B.flash = 1; }; const greetAt = [2, 7];
+    // (what she has on: features/jewels)
+    let shine = 0; try { shine = ctx.jewels && ctx.jewels.on ? ctx.jewels.worth() : 0; } catch (e) { /* nothing on */ } if (shine > 0 && !B.skip) { flash(); rt.bubble(shine > 5000 ? L.shine[1] : L.shine[0], ph.obj, 2.4, { hold: true }); rt.lulu.act("show"); await w(2.2); }
     for (let i = 0; i < p.ids.length; i++) {
         const q = face.get(p.ids[i]), W = q.who; if (rt.disposed) return; q.p.obj.position.set(0, 0, -12.7); q.p.obj.rotation.set(0, 0, 0); B.posing = (B.posing || []).filter(x => x !== q); let there; const arr = new Promise(r => { there = r; }); send(B, q, [[0.35, -10.2], [1.0, -8.6]], 1.75, () => there()); if (B.skip) { B.move = B.move.filter(m => m.q !== q); there(); } await Promise.race([arr, w(3)]);
         if (!B.skip) { B.poseAt = [-3.2, -6.4]; B.posing = [q]; flash(); if (i % 3 === 1) rt.bubble(pick(L.photo), ph.obj, 1.6); q.p.act(pick(["wave", "bow", "thanks"])); const line = Array.isArray(W.hi) ? pick(W.hi) : W.hi; await w(0.35); q.gaTalk = true; rt.bubble(line, q.p.obj, 2.7, { hold: true }); babble(line, { f: 190 + (i * 37) % 160, size: 1 }, 1.8); await w(2.3); q.gaTalk = false; }
@@ -172,7 +177,12 @@ async function speech(rt, B) {
         const j = J(B), hot = tag === "them" && j.bad.find(f => !(who(f.a).fam || who(f.b).fam)), t = hot ? hot.t : (i * 2 + p.ids.length + n) % 4; look(rt, t); const Q = p.ids.filter((_, s) => p.seat[s] === t).map(id => B.guests.get(id)), q = hot ? B.guests.get(hot.a) : pick(Q);
         if (tag === "them") { applause(2, 0.3); B.mood.clap = 1; } else if (tag === "me") { SFX.wah && i === 2 && SFX.wah(); if (i !== 2) crowdLaugh(1.2, 0.3); B.mood.laugh = 0.7; } else SFX.squeak(); rt.bubble(pick(ROOMSAYS[tag]), q.p.obj, 2.4, { hold: true }); q.p.act(tag === "them" ? "thanks" : tag === "me" ? "sigh" : "shrug"); await w(2.4); if (i < 2) shot(rt, [MIC.x + (i ? -1.5 : 1.1), 1.9, 6.9], [MIC.x + 0.1, up() ? 1.3 : 1.18, MIC.z], 40);
     }
-    if (rt.disposed) return; await rt.say(PLANNER.name, L.booed, { emoji: "☕", noPerson: true }); if (rt.disposed) return; rt.lock = false; o.position.set(-0.1, 0, STAGE.z - 1.2); o.rotation.y = Math.PI; B.mood.hush = 0; await verdict(rt, B);
+    if (rt.disposed) return; await rt.say(PLANNER.name, L.booed, { emoji: "☕", noPerson: true }); if (rt.disposed) return; await hammer(rt, B); if (rt.disposed) return; rt.lock = false; o.position.set(-0.1, 0, STAGE.z - 1.2); o.rotation.y = Math.PI; B.mood.hush = 0; await verdict(rt, B);
+}
+/** 🔨 Over her shoulder: the lectern, the thing on its stand, the whole room with its hands in its lap. */
+async function hammer(rt, B) {
+    const pl = rt.byId.planner, w = waiter(rt, B), o = rt.lulu.obj; if (!NG.fast) await rt.say(PLANNER.name, BID.go, Object.assign({ person: pl }, P)); if (rt.disposed) return; B.phase = "auction"; await new Promise(r => dissolve(() => { o.position.set(MIC.x, STAGE.y + BOX, MIC.z); o.rotation.y = Math.PI; pl.p.obj.position.set(-0.2, 0, 7.6); pl.p.obj.rotation.y = 0; shot(rt, up() ? [MIC.x + 0.1, 2.9, 11.65] : [MIC.x - 0.55, 2.7, 12.75], up() ? [MIC.x + 1.5, 0.95, 4] : [MIC.x + 1.25, 0.9, 4], 46, true); r(); })); document.body.classList.add("ga-show"); B.mood.hush = 1;
+    const A = B.bids = await auction(rt, { seed: B.p.seed, bidders: () => [...B.guests.values()].filter(q => !q.stunt && B.p.seat[B.p.ids.indexOf(q.gid)] >= 2), hammer: () => rt.lulu.act("place"), fast: NG.fast, waiter: w }); note("auction", A); emit("gala:auction", { sum: A.sum, hers: A.hers });
 }
 function look(rt, t) { const [x, z] = AT[t], s = Math.sign(x); const k = up() ? 1.3 : 1; shot(rt, [x - s * 3.4 * k, 2.15 * (up() ? 1.12 : 1), z - 2.5 * k], [x, up() ? 0.95 : 0.82, z], 42); }
 
@@ -196,13 +206,13 @@ async function verdict(rt, B) {
 // ── 🧾 the little more ──
 async function theBill(rt, B, rnd) {
     const p = B.p, V = B.res.V, c = cause(p.cause), pl = rt.byId.planner, o = rt.lulu.obj, w = waiter(rt, B); B.phase = "bill"; rt.busy = true; await new Promise(r => dissolve(() => { o.position.set(0.1, 0, -4.2); o.rotation.y = 0.4; pl.p.obj.position.set(1.15, 0, -3.3); pl.p.obj.rotation.y = -2.2; const m = rt.byId.causeman.p.obj; m.position.set(-1.1, 0, -2.9); m.rotation.y = 2.5; shot(rt, null); try { ctx.cam.free.recentre(0.4); } catch (e) { /* */ } r(); }));
-    const n = R.raised(p.seed, B.speech), bill = R.bill(p, V.kind, p.seed); B.bill = bill; const say = (t, x = {}) => rt.say(PLANNER.name, t, Object.assign({ person: pl }, P, x));
+    const gone = B.mimi ? B.mimi.took.length : 0, n = R.raised(p.seed, B.speech, B.bids ? B.bids.sum : 0), bill = R.bill(p, V.kind, p.seed, gone); B.bill = bill; const say = (t, x = {}) => rt.say(PLANNER.name, t, Object.assign({ person: pl }, P, x));
     await say(L.bill); if (rt.disposed) return; let i = NG.fast ? 0 : await rt.choose(PLANNER.name, `${bill.due.toLocaleString("en-US")} coins.`, L.billOpts(bill.due.toLocaleString("en-US")), Object.assign({ person: pl }, P)); if (rt.disposed) return;
     if (i === 1) { for (let k = 0; k < bill.rows.length; k += 3) { await say(bill.rows.slice(k, k + 3).map(r => `${r[0]}: ${r[1].toLocaleString("en-US")}`).join(" · ")); if (rt.disposed) return; } }
     const short = bill.due - Math.min(wallet.coins, bill.due); let how = "paid"; if (short > 0) { const t = L.billShort, k = NG.fast ? 0 : await rt.choose(PLANNER.name, fill(t[0], { h: (bill.due - short).toLocaleString("en-US"), n: short.toLocaleString("en-US") }), t[1], Object.assign({ person: pl }, P)); if (rt.disposed) return; how = k === 1 ? "sink" : "owed"; }
     payBill(bill.due, how); B.settled = true; if (how === "sink") { await new Promise(r => dissolve(r)); snd("splat"); await say(L.sink, { emoji: "🍽️" }); } if (rt.disposed) return;
     await say(fill(L.raised(n, c.short), {})); if (rt.disposed) return; await rt.say(c.man, fill(c.thanks, { n }), { emoji: "🙏".length ? "💚" : "", person: rt.byId.causeman }); if (rt.disposed) return; B.mood.clap = 1; applause(2.5, 0.3);
-    const mem = R.remember(V, B.res.inIt, B.res.pulled, rnd); settle({ kind: V.kind, a: V.spark && V.spark.a, b: V.spark && V.spark.b, n, cost: bill.total, mem, pulled: B.res.pulled, hers: B.res.hers, melt: B.melt >= 0.7 }); if (!rt.disposed) await say(L.done); if (rt.disposed) return; B.phase = "after"; rt.busy = false; shot(rt, null); await w(0.1); home(rt, B);
+    const mem = R.remember(V, B.res.inIt, B.res.pulled, rnd); settle({ kind: V.kind, a: V.spark && V.spark.a, b: V.spark && V.spark.b, n, cost: bill.total, mem, pulled: B.res.pulled, hers: B.res.hers, melt: B.melt >= 0.7, bought: B.bids ? B.bids.hers : 0, mimi: gone, coat: B.mimi && B.mimi.answer }); if (!rt.disposed) await say(L.done); if (rt.disposed) return; B.phase = "after"; rt.busy = false; shot(rt, null); await w(0.1); home(rt, B);
 }
 /** They go home, by twos and threes, with swans. */
 function home(rt, B) { let i = 0; for (const q of B.guests.values()) { if (q.stunt) continue; const k = i++; rt.timers.push({ once: true, t: 3 + k * 1.5, gate: false, fn: () => { if (rt.disposed || q.stunt) return; if (k % 3 === 0) rt.bubble(pick(["Lovely. Where's my coat?", "I took a swan. I took two.", "Same time next year? No? Good."]), q.p.obj, 2.2); send(B, q, wayTo({ x: q.p.obj.position.x, z: q.p.obj.position.z }).reverse().concat([[0, -13.2]]), 1.6, () => { q.p.obj.visible = false; }); } }); } }
@@ -211,6 +221,6 @@ defineInterior({
     id: ROOM, name: "The Gala", short: "the gala", emoji: "🥂", title: "🥂 AN EVENING FOR LULU", tagline: "in honor of Lulu, by Lulu", needs: () => !!S.cur,
     model: "gala_kit", models: ["npcMan", "npcWoman", "imaPerson", "avigailPerson", "luluPerson"], music: "../story-relax.mp3", light: "indoor", sky: "#1A1016", ceil: RM.H - 0.3, cam: { dist: 5.4, height: 2.7 },
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
-    dispose(rt) { closeChart(); document.body.classList.remove("ga-show"); const B = rt.data.ga; NG.rt = null; if (!B) return; try { unthin(rt); } catch (e) { /* gone */ } try { if (B.fight && B.fight.stopFight) B.fight.stopFight(); } catch (e) { /* gone */ } for (const k of ["man", "woman"]) if (B.Q && B.Q.H[k] && B.Q.H[k].dispose) B.Q.H[k].dispose(); if (B.ice) B.ice.dispose(); rt.data.ga = null; if (B.phase !== "chart" && B.phase !== "charting" && !B.settled) { const b = R.bill(B.p, "left", B.p.seed); payBill(b.due, "left"); settle({ kind: "left", n: R.raised(B.p.seed, B.speech), cost: b.total, mem: {} }); } },
+    dispose(rt) { closeChart(); hideBid(); document.body.classList.remove("ga-show"); const B = rt.data.ga; NG.rt = null; if (!B) return; try { if (B.mimi) B.mimi.stop(); unthin(rt); } catch (e) { /* gone */ } try { if (B.fight && B.fight.stopFight) B.fight.stopFight(); } catch (e) { /* gone */ } for (const k of ["man", "woman"]) if (B.Q && B.Q.H[k] && B.Q.H[k].dispose) B.Q.H[k].dispose(); if (B.ice) B.ice.dispose(); rt.data.ga = null; if (B.phase !== "chart" && B.phase !== "charting" && !B.settled) { const b = R.bill(B.p, "left", B.p.seed); payBill(b.due, "left"); settle({ kind: "left", n: R.raised(B.p.seed, B.speech), cost: b.total, mem: {} }); } },
 });
 export { begin, speech, carpet, J };
