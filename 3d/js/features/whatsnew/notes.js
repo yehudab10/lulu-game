@@ -20,6 +20,10 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "karatnik", date: "2026-12-23", kind: "big", emoji: "💎", title: "A jeweler on Gelt Street",
         text: "Two doors, a velvet tray, and a man who sighs before every price. Try the tiara. It's heavy. Everybody will see it. That's the point." },
+    { id: "known-at-home", date: "2026-12-23", kind: "small", emoji: "📌", title: "Everybody saw your picture",
+        text: "Wanted? Ima heard, the pizza man heard, and Officer Knish brings the paper to your door. Offer him soup. He has a cold." },
+    { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",
+        text: "Getzel's on Kings Hwy: four apps open at once, or a laptop for your bag. Open it on a bench. He's never used one." },
     { id: "her-laptop", date: "2026-12-23", kind: "small", emoji: "💻", title: "The laptop in your room works", where: "home:ima",
         text: "Sit down at your desk and open it. Apps are made there now, with a phone beside the code to try them. It runs hot." },
     { id: "dinner-at-seven", date: "2026-12-23", kind: "small", emoji: "🍲", title: "Dinner's really at seven",

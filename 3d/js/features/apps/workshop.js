@@ -93,8 +93,8 @@ function load() {
     for (const d of D.list) sync(d);
 }
 function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) })); return true; }, false); }
-/** Room for her own apps: a computer keeps the same number for everybody (never fewer than her phone did); without computers it is the phone's. */
-const cap = () => (H.moved() ? Math.max(DESK_DRAFTS, DRAFTS[H.tier()] || 0) : DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0));
+/** Room for her own apps: at least the same for everybody (never fewer than her phone did), more with a better computer; without computers it is the phone's. */
+const cap = () => (H.moved() ? Math.max(DESK_DRAFTS, H.room(), DRAFTS[H.tier()] || 0) : DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0));
 /** What she hears when there is no room for one more. */
 const full = () => (H.moved() ? `There is room for ${cap()} apps of your own. Delete one to start another.` : `Your phone keeps ${cap()} apps of your own.`);
 /** Her own apps that use one of those places (an app made in a lesson — `les` — uses none: a full phone never stops a lesson). */
@@ -130,7 +130,7 @@ function destroy(id) {
 function open(id, tab) {
     load(); const d = byId(id); if (!d || H.away()) return false;
     const N = H.NAV; N.page = "make"; N.id = id; N.tab = tab || (d.ok ? "try" : "steps"); N.card = null; N.add = null; N.pick = null; N.peek = false; N.ask = false;
-    W.form = null; W.sure = ""; W.pipErr = null; if (d.fresh) { d.fresh = false; write(); }
+    W.form = null; W.sure = ""; W.pipErr = null; if (d.fresh) { d.fresh = false; write(); } H.opened(id);
     return true;
 }
 function model(d) {

@@ -220,7 +220,7 @@ export function init(H) {
         row: () => { const L = N.news(), a = L[0]; if (!a) return null; const t = LINE(a); return { icon: "🌳", color: LEAF, title: L.length > 1 ? `The Grove: ${L.length} letters` : t[0], sub: t[1], badge: "!" }; },
         render: (el, api) => {
             const L = N.news(); el.innerHTML = `<div class="pa" style="--pc:${LEAF}">${L.map(a => { const t = LINE(a), d = WS.D.list.find(x => x.g === a.id); return `<div class="pg-card">${UI.tile(a.g, a.c, a.id, "lg")}<span><b>${esc(t[0])}</b><p>${esc(t[1])}${a.last && a.last.st === "no" && a.last.v > a.v && a.last.note ? ` "${esc(a.last.note)}"` : ""}</p></span></div>${d && !H.moved() ? `<button class="btn pa-btn b-primary" data-d="${esc(d.id)}">Open it</button>` : ""}`; }).join("")}${H.moved() && L.some(a => WS.D.list.some(x => x.g === a.id)) ? H.wayRow() : ""}</div>`;
-            el.firstChild.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (e.target.closest("[data-way]")) return api.toast(H.way()); if (b) api.open(H.ID, { send: b.dataset.d }); }); N.mine(true, true);
+            el.firstChild.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (e.target.closest("[data-way]")) { const s = H.way(); if (s) api.toast(s); return; } if (b) api.open(H.ID, { send: b.dataset.d }); }); N.mine(true, true);
         } });
 
     return {
