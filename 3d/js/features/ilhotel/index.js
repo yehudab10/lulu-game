@@ -20,6 +20,7 @@
 //          ilhotel:hostel · ilhotel:couch · ilhotel:lift {up, shabbos} · ilhotel:view · ilhotel:tip · ilhotel:wake · ilhotel:out
 //  Stats: ilhotelStays · ilhotelNights
 // ─────────────────────────────────────────────────────────────────────────
+import { bigThing } from "../../core/bigthings.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -33,6 +34,8 @@ import { RM, roomViewMix, lookOut, stopLook } from "./rooms.js";
 import * as VIEW from "./view.js";
 import { PLACES } from "./data.js";
 
+/** How far out of its door she stands when she comes out: the King Dovid's front + portico stand 6 m into the street (she came out INSIDE the stone). */
+const OUT = P => (P.kind !== "hotel" ? 1.4 : P.style === "grand" ? 7.6 : 1.8);
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 export const OPEN = { on: Q.get("ilhotel") !== "0" };
 const W = { group: null, town: null, places: [], wins: [], tris: 0, near: null, waking: null, wakes: 0, last: "" };
@@ -58,7 +61,7 @@ function build(def) {
         // the door in the world: where it is, which way is out, where she stands when she comes back out
         const w = toWorld(d.x, d.z, {}), h = (d.ry || 0) + PL.ROT, nx = Math.sin(h), nz = Math.cos(h);
         P.world = { x: w.x, z: w.z, nx, nz, ux: nz, uz: -nx };
-        P.out = { x: w.x + nx * (P.kind === "hotel" ? 1.8 : 1.4), z: w.z + nz * (P.kind === "hotel" ? 1.8 : 1.4), h };
+        P.out = { x: w.x + nx * OUT(P), z: w.z + nz * OUT(P), h };
     }
     ctx.scene.add(g);
     g.updateMatrixWorld(true);
@@ -193,3 +196,10 @@ ctx.ilhotel = {
 // (the TKA's suite: the King Dovid's doorman hears about it — features/connect)
 on("hotel:checkin", e => { if (e && e.suite) { ST.SAVE.tka = (ST.SAVE.tka | 0) + 1; saveSoon(); } });
 if (ctx.TEST) window.__ilhotel = ctx.ilhotel;
+
+// (the King Dovid's middle stands 1.7 m out of the row and takes no lens: she came out of the door and the picture was the inside of the wall)
+bigThing(() => {
+    if (!ctx.town || !ctx.town.active || !W.group) return null;
+    const P = W.places.find(p => p.style === "grand" && p.out && p.world); if (!P) return null;
+    const h = P.out.h; return [{ x: P.world.x - Math.sin(h) * 1.6, z: P.world.z - Math.cos(h) * 1.6, h: h + Math.PI / 2, len: 13, half: 3.1, top: 13 }];
+});
