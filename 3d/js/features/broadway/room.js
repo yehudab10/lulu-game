@@ -102,13 +102,13 @@ async function sit(rt) {
     // along the row: excuse me, excuse me
     slideTo(B, L0);
     B.cols = rt.cols.map(c => c.on); for (const c of rt.cols) if (/^(seats|box|rail)/.test(c.id)) c.on = false; B.seated = true; if (B.mark) B.mark.visible = false; emit("broadway:seat", { seat }); const o0 = state(), n0 = o0.P.n; let why = "up", seenT = 0, hinted = 0, left = false;
-    if (S.hint !== 1) { S.hint = 1; saveSoon(); const h = hintText(); if (h) { ctx.G.hint = h; hinted = 9; } }
+    if (S.hint !== 1) { S.hint = 1; saveSoon(); const h = hintText(); if (h) { ctx.G.hint = h; hinted = 9; document.body.classList.add("bw-hint"); } }
     if (o0.t < -4 && !o0.on) { B.cap.say(L.usher, L.phones, 4.2); if (B.mishap && o0.t < -11) setTimeout(() => { if (B.seated && !rt.disposed && state().t < -2) B.cap.say(L.usher, NOTE[B.mishap], 4.6); }, 4600); }
     await rt.runMode(seatMode(rt, { seat, cap: B.cap, now: state, stage: () => B.st, candies: () => S.candy > 0, canStand: () => { const o = state(); return o.t > o.len - 26 || calling(B, o); }, called: () => calling(B, state()), up: () => B.up && B.up.on,
         act: (id, s) => behave(rt, id, s), leave: () => { why = "up"; left = true; return true; },
-        tick: (dt, s) => { const o = state(); if (hinted > 0 && (hinted -= dt) <= 0) ctx.G.hint = ""; document.body.classList.toggle("bw-dark", o.on); if (o.on && o.P.n === n0) seenT += dt; if (B.throwOut) { why = "out"; return true; } if (o.P.n !== n0 || o.t > o.len + 22) { why = "end"; return true; } return false; },
+        tick: (dt, s) => { const o = state(); if (hinted > 0 && (hinted -= dt) <= 0) { ctx.G.hint = ""; document.body.classList.remove("bw-hint"); } document.body.classList.toggle("bw-dark", o.on); if (o.on && o.P.n === n0) seenT += dt; if (B.throwOut) { why = "out"; return true; } if (o.P.n !== n0 || o.t > o.len + 22) { why = "end"; return true; } return false; },
     }));
-    if (hinted) ctx.G.hint = ""; B.seated = false; rt.cols.forEach((c, i) => { if (/^(seats|box|rail)/.test(c.id)) c.on = B.cols[i]; }); const a = seat.aisle, o = state();
+    if (hinted) ctx.G.hint = ""; document.body.classList.remove("bw-hint"); B.seated = false; rt.cols.forEach((c, i) => { if (/^(seats|box|rail)/.test(c.id)) c.on = B.cols[i]; }); const a = seat.aisle, o = state();
     if (seenT > 100) { const id = o0.P.show, s = S.seen[id] || (S.seen[id] = { n: 0, last: -1 }); if (s.last !== n0) { s.n++; s.last = n0; S.nights++; saveSoon(); emit("broadway:seen", { show: id, n: s.n, P: n0 }); emit("stat", { id: "showsSeen", n: 1 }); } }
     if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(a.x > 0 ? H.aisle : -H.aisle, floorAt(0, a.z), a.z); res(); }); }); else L0.position.set(a.x, floorAt(0, a.z), a.z); L0.rotation.y = Math.PI; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.PI;
     if (why === "out") { B.throwOut = false; S.out++; S.tix = null; B.seat = null; saveSoon(); await rt.say(L.usher, L.out, { emoji: "🔦", person: rt.byId.fein }); L0.position.set(0, 0, H.z0 + 2.4); L0.rotation.y = Math.PI; } else if (left && o.on) rt.bubble(L.leaveMid, rt.byId.fein.p.obj, 3);

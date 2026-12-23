@@ -161,17 +161,15 @@ function backness(o) {
     const b = g.boundingBox, e = o.matrixWorld.elements, hy = Math.abs(e[1]) * (b.max.x - b.min.x) + Math.abs(e[5]) * (b.max.y - b.min.y) + Math.abs(e[9]) * (b.max.z - b.min.z);
     return hy < 0.2 ? 3 : o.userData.wallLike === true || hy >= 2.2 ? 2 : 1;
 }
-/** The room rt has just been built: shade it. behind: nobody sees it yet and its shaders are made next (slices.js): its materials
- *  are patched here and now — one set of shaders to make, not two. */
-export function groundRoom(rt, behind = false) {
-    if (!GROUND.on || !rt.set || !rt.root || rt.def.outdoor || rt.def.ground0 === false) return null;
+/** Look the room over from rt.bounds: the box the picture covers, the meshes that are read, the materials not shaded yet. */
+function survey(rt) {
     const bd = rt.bounds, pad = PAD;
     const box = { x: bd.x0 - pad, z: bd.z0 - pad, w: bd.x1 - bd.x0 + pad * 2, d: bd.z1 - bd.z0 + pad * 2 };
     const cell = Math.max(0.07, Math.max(box.w, box.d) / GROUND.px), w = Math.ceil(box.w / cell), h = Math.ceil(box.d / cell);
     const skip = new Set([rt.lulu && rt.lulu.obj, ...(rt.people || []).map(q => q.p && q.p.obj)].filter(Boolean));
     const meshes = []; todo = new Map();
     const walk = o => {
-        if (!o.visible || skip.has(o) || o.isSprite || o.isSkinnedMesh || o.userData.person || o.userData.personKey) return;
+        if (!o.visible || skip.has(o) || o.isSprite || o.isSkinnedMesh || o.userData.person || o.userData.personKey || o.userData.moves) return;      // (moves: a cart on its rounds left its shadow behind)
         if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material && o.geometry && o.geometry.attributes.position) {
             const ms = Array.isArray(o.material) ? o.material : [o.material];
             for (const m of ms) if (patchable(m) && !todo.has(m)) todo.set(m, o);
@@ -186,10 +184,36 @@ export function groundRoom(rt, behind = false) {
     };
     rt.set.scene.updateMatrixWorld();
     walk(rt.set.scene);
+    return { box, cell, w, h, meshes };
+}
+/** 🚪 A room in several parts (the TKA Hotel: the lobby, the tubes, the guest wing, her room, the pool — 40 m apart in one set):
+ *  the picture is of the part she's in. Outside it every floor read the picture's EDGE, which is a wall's foot: her hotel room
+ *  stood on a black floor. Her walls (rt.bounds) are somewhere else now → the picture is taken again, there. */
+function moved(rt) {
+    const b = rt.bounds, B = at;
+    if (!b || !B || b === B.b) return false;
+    B.b = b;
+    const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2;
+    return x < B.x || x > B.x + B.w || z < B.z || z > B.z + B.d || b.x1 - b.x0 > B.w + 1 || b.z1 - b.z0 > B.d + 1;
+}
+let at = null, ease = 1;
+function again(rt) {
+    const v = survey(rt), box = v.box;
+    ease = 0; U.uGrK.value.x = 0;
+    U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d); at = Object.assign({ b: rt.bounds }, box);
+    job = bake(rt, v.meshes, box, v.w, v.h, v.cell);
+    if (todo.size) prep = prepare(rt, [...todo]);
+    todo = null;
+}
+/** The room rt has just been built: shade it. behind: nobody sees it yet and its shaders are made next (slices.js): its materials
+ *  are patched here and now — one set of shaders to make, not two. */
+export function groundRoom(rt, behind = false) {
+    if (!GROUND.on || !rt.set || !rt.root || rt.def.outdoor || rt.def.ground0 === false) return null;
+    const { box, cell, w, h, meshes } = survey(rt);
     if (tex) { tex.dispose(); tex = null; }
-    owner = rt; k = 0;
+    owner = rt; k = 0; ease = 1;
     U.uGrT.value = null;
-    U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d);
+    U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d); at = Object.assign({ b: rt.bounds }, box);
     U.uGrK.value.set(0, 0.42 / GROUND.rise, 0, 0); U.uGrC.value = 1;
     rt.groundInfo = null;
     white = rt.def.white0 != null ? rt.def.white0 : GROUND.white;
@@ -209,7 +233,7 @@ function* bake(rt, meshes, box, w, h, cell) {
     for (let i = 0; i < px.length; i++) px[i] = Math.min(255, 255 * (0.5 * tight[i] + 0.62 * wide[i]));
     tex = new THREE.DataTexture(px, w, h, THREE.RedFormat);
     tex.unpackAlignment = 1; tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
-    U.uGrT.value = tex;
+    const was = U.uGrT.value; U.uGrT.value = tex; if (was && was !== tex) was.dispose();
     rt.groundInfo = { w, h, cell: +cell.toFixed(3), meshes: meshes.length, px };
 }
 /** 🚪 NOT IN THE DOOR'S FRAME. A shaded material is another shader, and the frame a room first shows waits for every shader it
@@ -261,12 +285,14 @@ let prep = null, todo = null, white = 0;
 /** Each frame she's in the room: ≤ 2 ms of the picture until it's done, a step of the materials, then all of it eases in
  *  together (~0.4 s). Nothing after that. */
 export function groundTick(rt, dt) {
-    if (rt !== owner || k >= 1) return;
+    if (rt !== owner) return;
+    if (k >= 1 && ease >= 1) { if (!moved(rt)) return; again(rt); }
     if (prep && prep.next().done) prep = null;
     if (job) { const t0 = now(); do { if (job.next().done) { job = null; break; } } while (now() - t0 < 2); }
     if (job || prep) return;
+    if (k >= 1) { ease = Math.min(1, ease + dt / 0.3); U.uGrK.value.x = GROUND.dark * ease; return; }      // (another part of the same room)
     k = Math.min(1, k + dt / 0.4);
     const e = k * k * (3 - 2 * k);
     U.uGrK.value.x = GROUND.dark * e; U.uGrK.value.z = white * e; U.uGrC.value = 1 + (GROUND.colour - 1) * e;
 }
-export function ungroundRoom(rt) { if (rt !== owner) return; owner = null; job = null; if (prep) { prep.return(); prep = null; } if (tex) { tex.dispose(); tex = null; } U.uGrT.value = null; U.uGrK.value.set(0, 1, 0, 0); U.uGrC.value = 1; }
+export function ungroundRoom(rt) { if (rt !== owner) return; owner = null; at = null; ease = 1; job = null; if (prep) { prep.return(); prep = null; } if (tex) { tex.dispose(); tex = null; } U.uGrT.value = null; U.uGrK.value.set(0, 1, 0, 0); U.uGrC.value = 1; }
