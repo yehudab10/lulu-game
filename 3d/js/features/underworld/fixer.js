@@ -12,6 +12,7 @@
 import { ctx } from "../../core/ctx.js";
 import { addScore } from "../../core/driving.js";
 import * as H from "../../hud.js";
+import { holyNow } from "../storefronts/hours.js";
 import { SPAWN, TUNE, JOB_DEFS, PAY, PACKAGES, FIXER } from "./data.js";
 import { UW, live, chance, rand, pick, need, models, cloneWithColors, person, pt, carDist, lulu, bubble, toast, log, stat, earn,
     chasing, inTown, onFoot, calm, mode, drop, later as gLater } from "./common.js";
@@ -36,7 +37,7 @@ export function fixerTick(dt) {
     if (UW.fixT > 0 || UW.runT < SPAWN.fixer.first) return;
     UW.fixT = rand(SPAWN.fixer.every[0], SPAWN.fixer.every[1]);
     const h = ctx.hustle;
-    if (blocked() || !h || h.job || (h.marker && !h.marker.done) || (ctx.phone && ctx.phone.busy && ctx.phone.busy()) || ctx.engaged()) return;
+    if (blocked() || holyNow() || !h || h.job || (h.marker && !h.marker.done) || (ctx.phone && ctx.phone.busy && ctx.phone.busy()) || ctx.engaged()) return;
     if (!chance(SPAWN.fixer.chance)) return;
     offer();
 }

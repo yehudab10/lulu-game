@@ -9,6 +9,7 @@ import { add, HORN_KINDS, S } from "./registry.js";
 import { setSiren, nudgeAhead } from "./siren.js";
 import { pick, rand, luluSays, bubble, toast, stat, hornGlyph, trickWords, partyOn } from "./common.js";
 import { saveSoon } from "../../core/save.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as T from "./lines.js";
 import "./ambulance.js";
 import "./icecream.js";
@@ -163,7 +164,10 @@ add({
         TAXI.ready = ctx.state === "playing";
         return TAXI;
     },
-    use() { if (ctx.hustle) ctx.hustle.start("cab", { via: "taxi" }); },
+    use() {
+        if (holyNow()) { luluSays("Dispatch isn't answering. Of course. It's a day off, even for the meter."); return; }
+        if (ctx.hustle) ctx.hustle.start("cab", { via: "taxi" });
+    },
     traffic: {
         kind: "rides_taxi", mix: 0.05, models: ["rides_taxi"],
         spec: { len: 4.4, halfW: 0.9, circles: [1.3, -1.3], r: 0.95, mass: 1.2, model: "rides_taxi", paint: false },
