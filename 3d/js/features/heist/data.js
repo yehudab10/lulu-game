@@ -102,6 +102,7 @@ export const TUNE = {
     theft: {
         away: [9, 14],       // s she's > far m from her parked car before a thief tries it
         far: 24,
+        near: 90,            // …and no farther: "run back, quick!" came up miles away, on the coach
         warn: 3.4,           // s to get back within saveR
         saveR: 8,
         drive: 8.6,          // m/s when the car goes (he can't work the clutch: it lurches + stalls)

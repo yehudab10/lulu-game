@@ -39,7 +39,7 @@ export function coinPose(c, time, base, phase, out) {
         const a = (time - c._tk) / POP;
         if (a >= 1 || a < 0) k = 0;
         else { k *= (1 + 0.55 * a) * (1 - a * a * a); y += a * 0.9; yaw += a * 9; }
-    } else if (c._tk != null) c._tk = null;
+    } else { if (c._tk != null) c._tk = null; if (c.under > time) k = 0; }      // (under: something big stands on it just now — features/coach: they spun through the floor of the aisle)
     out.y = y; out.yaw = yaw; out.k = k;
     return out;
 }

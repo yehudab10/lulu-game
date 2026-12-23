@@ -30,18 +30,19 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import { dissolve } from "../../core/transition.js";
 import { spawnPerson } from "../../core/people.js";
 import { models, ensureModels, needAtHome } from "../../models.js";
-import { input } from "../../input.js";
+import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { LAP } from "../../world.js";
 import { gfx } from "../../core/quality.js";
 import { freeTree } from "../../core/kept.js";
 import { railNow } from "../town/rail.js";
-import { TAPER0 } from "../town/exit.js";
 import { buyExtra } from "../garage/buy.js";
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
-import { build, poseAt, stopAt, stopLocalOf, lastStretch, pathDebug } from "./path.js";
+import { build, poseAt, stopAt, stopLocalOf, pathDebug } from "./path.js";
 import { buildCoach, buildInside, DIM } from "./model.js";
-import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN, LINK } from "./data.js";
+import { HUSH } from "../foot/bubbles.js";
+import { Lens, playbill, lampPerson, lampLulu, lampFrame } from "./cabin.js";
+import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN, LINK, SHOTS, SCENE } from "./data.js";
 
 needAtHome(["rides_busstop"]);       // (the coach stop near her house: there when she walks out, on a slow line too)
 
@@ -61,7 +62,7 @@ const now = () => railNow();
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const note = (ev, d = {}) => { CO.log.push(Object.assign({ ev, t: +now().toFixed(1) }, d)); if (CO.log.length > 60) CO.log.shift(); };
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
-const say = (obj, text, sec = 2.8) => { try { if (obj && ctx.foot && ctx.foot.say) ctx.foot.say(obj, text, sec); } catch (e) { /* no bubbles here */ } };
+const say = (obj, text, sec = 2.8, opts) => { try { if (obj && ctx.foot && ctx.foot.say) ctx.foot.say(obj, text, sec, opts); } catch (e) { /* no bubbles here */ } };
 
 // ── service: Shabbos, Yom Tov, Friday afternoon ──
 /** "ok" | "shabbos" | "yomtov" | "friday" (past the last Friday coach). */
@@ -117,6 +118,8 @@ function instFor(from, exitA, n) {
 function want() {
     const keep = new Set(), add = I => { if (!I) return; keep.add(I.key); if (!CO.inst.has(I.key)) CO.inst.set(I.key, I); };
     if (CO.ride && CO.ride.I) add(CO.ride.I);
+    // (the coach she just got off stands there with its doors open, and is gone only once nobody looks: after a nap it's on a clock of its own)
+    if (CO.was) { if (ctx.time < CO.was.t + TIMES.arrDwell || seen(CO.was.I)) add(CO.was.I); else CO.was = null; }
     const T = CO.town, t = now();
     if (T && live() && service() === "ok" && CO.stop) {
         const nx = next(T, t);
@@ -148,7 +151,17 @@ function seen(I) {
     return (dx * _cf.x + dz * _cf.z) / d > 0.35;
 }
 /** Seconds since departure, on this coach (her own nap offset on hers). */
-const tauOf = I => now() - I.dep + (I.off || 0);
+const tauOf = I => frameNow() - I.dep + (I.off || 0);
+/** The clock, read once a frame: the coach, she in her seat and the lens all move by the same amount. */
+let fN = -1, fT = 0;
+function frameNow() { if (fN !== ctx.frames) { fN = ctx.frames; fT = now(); } return fT; }
+/** She's where her seat is NOW (the ride's step runs before the coach moves on: at 60 mph she sat a row further back). */
+function sitHer() {
+    const R = CO.ride, F = footF();
+    if (!R || !F || !R.I.mesh || (R.phase !== "wait" && R.phase !== "ride")) return;
+    seatWorld(R.I, R.k, _seat);
+    F.lulu.obj.position.set(_seat.x, DIM.floor + 0.02, _seat.z); F.lulu.obj.rotation.y = _seat.h;
+}
 function placeAll() { for (const I of CO.inst.values()) placeOne(I); }
 function placeOne(I) {
     {
@@ -277,7 +290,7 @@ function paint(force = false) {
 }
 
 on("town:enter", e => { CO.town = e.town; CO.exitS = e.exitS; buildStop(); });
-on("town:leave", () => { CO.town = null; dropStop(); if (!CO.ride) for (const I of CO.inst.values()) meshPut(I.mesh), I.mesh = null; if (!CO.ride) CO.inst.clear(); });
+on("town:leave", () => { CO.town = null; dropStop(); if (!CO.ride) for (const I of CO.inst.values()) meshPut(I.mesh), I.mesh = null; if (!CO.ride) { CO.inst.clear(); CO.was = null; } });
 on("run:start", () => { if (CO.ride) endRide(null, "reset"); });
 
 hook("prerender", dt => {
@@ -286,7 +299,7 @@ hook("prerender", dt => {
     if (CO.stop && !live() && !CO.ride) dropStop();
     if ((CO.wantT -= dt) <= 0) { CO.wantT = 0.25; try { want(); } catch (e) { console.error("[coach] want", e); } }
     placeAll();
-    if (CO.ride) nudgeTraffic();
+    if (CO.ride) { sitHer(); nudgeTraffic(); overCoins(); }
     if (CO.props && ctx.time - CO.lastT > 0.5) { CO.lastT = ctx.time; paint(); }
 });
 // (useit's benches: the shelter's seat; a seat on a coach on friends' screens)
@@ -315,6 +328,14 @@ function nudgeTraffic() {
         const ds = c.s - s0;
         if (ds > -2 && ds < 60 && (c.speed || 0) < v + 2) { c.speed = Math.max(c.speed || 0, v + 2); c.want = Math.max(c.want || 0, v + 4); }
     }
+}
+
+/** The road's coins right under the coach aren't drawn while it stands on them. */
+function overCoins() {
+    const R = CO.ride, W = ctx.world;
+    if (R.phase !== "ride" || !W || !W.chunks || (ctx.town && ctx.town.active)) return;
+    const s0 = ctx.car.s;
+    for (const c of W.chunks.values()) { if (!c.coins || c.s0 > s0 + 12 || c.s1 < s0 - 12) continue; for (const q of c.coins) if (Math.abs(q.s - s0) < 7.5 && Math.abs(q.d - 5.25) < 1.8) q.under = W.time + 0.25; }
 }
 
 // ── ✋ BOARD at the door ──
@@ -371,10 +392,10 @@ export function board(n = null) {
     // (the town ahead loads its models now: on foot nothing else asks for them — driving, the interchange does from 1.5 km)
     try { if (ctx.town.load) Promise.resolve(ctx.town.load(I.to)).catch(() => {}); } catch (e) { /* */ }
     const k = seatIdx();
-    CO.ride = { I, k, phase: "in", t: 0, offT: 0, said: 0, paid: false, free: false, snack: false, nap: false, napT: 0, yaw: 0, pitch: 0, cast: [], wanted: !!(ctx.law && ctx.law.wanted > 0) };
+    CO.ride = { I, k, phase: "in", t: 0, offT: 0, said: 0, paid: false, free: false, snack: false, nap: false, napT: 0, cast: [], lamps: [], lens: new Lens(SEATS[k]), scene: null, sceneAt: SCENE.first, played: 0, bill: null, wanted: !!(ctx.law && ctx.law.wanted > 0) };
     let greet = "";
     try { greet = !CO.ride.wanted && ctx.connect && ctx.connect.greet ? ctx.connect.greet("coach") : ""; } catch (e) { /* */ }
-    say(drv || Lp.obj, CO.ride.wanted ? L.wanted : greet || pick(L.board), greet ? 4.2 : 3.0);
+    say(drv || Lp.obj, CO.ride.wanted ? L.wanted : greet || pick(L.board), greet ? 4.2 : 3.0, drv ? { own: true, y: 1.5 } : { own: true });
     emit("coach:board", { from: I.from, to: I.to, n });
     note("board", { from: I.from, to: I.to, n, dep: I.dep });
     ctx.foot.script({ hand: true, noPickups: true, get footY() { return CO.ride && (CO.ride.phase === "wait" || CO.ride.phase === "ride") ? DIM.floor : 0; }, update: (dt, P) => rideTick(dt, P), camera: () => rideCam(), abort: why => endRide(null, why || "abort") });
@@ -383,6 +404,7 @@ export function board(n = null) {
 function driverObj(I) { return CO.ride && CO.ride.drv ? CO.ride.drv.obj : null; }
 
 // ── the ride ──
+HUSH.push((anchor, own) => !!CO.ride && !own);      // (on board only who is on board: her street thoughts came up over the scenes)
 const _p = {}, _seat = {};
 function rideTick(dt, P = {}) {
     const R = CO.ride, F = footF();
@@ -397,7 +419,7 @@ function rideTick(dt, P = {}) {
         const b = CO.stop ? CO.stop.board : { x: o.position.x, z: o.position.z };
         o.position.x += (b.x - o.position.x) * Math.min(1, dt * 5); o.position.z += (b.z - o.position.z) * Math.min(1, dt * 5);
         Lp.update(dt, { walk: 1.3 });
-        if (R.t > 0.8) { R.phase = "wait"; o.visible = false; seatPose(R); if (ctx.earn && ctx.earn.first) ctx.earn.first("coach", "Your first ride on the Mazel Trails"); }
+        if (R.t > 0.8) { R.phase = "wait"; R.waitT = 0; lampLulu(R, o, true); R.lens.go("driver"); seatPose(R); if (ctx.earn && ctx.earn.first) ctx.earn.first("coach", "Your first ride on the Mazel Trails"); }
         F.pos.set(o.position.x, 0, o.position.z);
         return true;
     }
@@ -406,31 +428,37 @@ function rideTick(dt, P = {}) {
         if (R.phase === "wait" && tau >= 0) {
             if (!pay(R)) { putOff(R, "fare"); return true; }
             R.phase = "ride"; R.rideT = 0;
-            say(R.drv && R.drv.obj, pick(L.depart).replace("{to}", TOWN_NAME[I.to]), 3.4);
+            say(R.drv && R.drv.obj, pick(L.depart).replace("{to}", TOWN_NAME[I.to]), 3.8, { own: true, y: 1.5 });
             emit("coach:depart", { from: I.from, to: I.to });
             note("depart", { from: I.from, to: I.to });
         }
         if (R.phase === "wait") {
-            prompt(R, "✋ Get off");
+            R.waitT += dt; if (R.waitT > SHOTS.greet && !R.lens.hold) R.lens.go("her");
+            prompt(R, "Get off");
             if (P.interact) { putOff(R, "off"); return true; }
         } else {
-            R.rideT += dt;
+            R.rideT += dt; direct(R, dt);
+            if (R.dozeT != null && (R.dozeT += dt) > RIDE.doze) napCut(R);
             holdForTown(R, dt);
+            const napOk = !R.nap && R.rideT > RIDE.napAfter && !(ctx.town && ctx.town.active) && tauOf(I) < napTo(I.P) - 12;
             // (😴 once she's out of town — the town she left is handed back first — and while there's a stretch left to skip)
-            if (!R.nap && R.rideT > RIDE.napAfter && !(ctx.town && ctx.town.active) && tauOf(I) < lastStretch(I.P, RIDE.lastM) - 2) {
-                prompt(R, `✋ ${L.napHot}`);
+            if (napOk) {
+                prompt(R, L.napHot(TOWN_NAME[I.to], Math.max(1, Math.round((I.P.dur - tauOf(I)) / 60))));
                 if (P.interact) nap(R);
-            } else if (!R.snack && R.rideT > 5 && R.rideT < RIDE.napAfter) {
-                prompt(R, `✋ ${L.snackHot(SNACK.price)}`);
+            } else if (!R.snack && R.rideT > 5 && !R.nap) {
+                prompt(R, L.snackHot(SNACK.price));
                 if (P.interact) snack(R);
             } else prompt(R, "");
-            chatter(R);
             if (tauOf(I) >= I.P.dur) { arrive(R); return true; }
         }
         placeOne(I);
         seatWorld(I, R.k, _seat);
         F.pos.set(_seat.x, 0, _seat.z);
-        o.position.set(_seat.x, DIM.floor, _seat.z); o.rotation.y = _seat.h;
+        o.position.set(_seat.x, DIM.floor + 0.02, _seat.z); o.rotation.y = _seat.h; o.visible = true;
+        const deep = R.dozeT != null ? Math.min(1, R.dozeT / 1.4) : 0, hd = Lp.limbs && Lp.limbs.Head;
+        Lp.update(dt, { sit: true, talk: !!(R.scene && R.scene.who === "lulu") });
+        if (deep && hd) hd.rotateX(0.42 * deep);      // (her chin goes down)
+        lampFrame(R);
         return true;
     }
     if (R.phase === "off") {
@@ -444,7 +472,7 @@ function rideTick(dt, P = {}) {
     }
     return false;
 }
-function prompt(R, text) { if (R.prompt !== text) { R.prompt = text; H.prompt(text); } }
+function prompt(R, text) { if (R.prompt !== text) { R.prompt = text; H.prompt(text ? `${glyph("interact")} ${text}` : ""); } }
 function seatPose(R) {
     const id = SEAT_COACH + (((R.I.n % 8) + 8) % 8) * 4 + R.k;
     try { ctx.foot.pose(11, { prop: id }); } catch (e) { /* no pose sync */ }
@@ -496,7 +524,7 @@ function arrive(R) {
     o.position.set(door.x, 0, door.z);
     R.offTo = sp ? { x: sp.off.x, z: sp.off.z } : { x: door.x, z: door.z };
     R.faceH = sp ? sp.hIn : null;
-    say(R.drv && R.drv.obj, pick(L.wake), 2.8);
+    say(R.drv && R.drv.obj, L.wake[I.to], 2.8, { own: true });
     emit("coach:arrive", { town: I.to, from: I.from });
     note("arrive", { town: I.to, held: +(R.held || 0).toFixed(1) });
     if (I.to === "midwood" && new Date().getHours() >= LINK.lateHour && ctx.connect && ctx.connect.did) ctx.connect.did("lateCoach");
@@ -504,9 +532,12 @@ function arrive(R) {
 function endRide(o, why) {
     const R = CO.ride;
     if (!R) return;
-    CO.ride = null;
+    CO.ride = null; CO.was = why === "arrived" && R.I ? { I: R.I, t: ctx.time } : null;
     H.prompt("");
     try { ctx.foot.pose(0); } catch (e) { /* */ }
+    lampLulu(R, null, false);
+    for (const m of R.lamps) m.dispose();
+    if (R.I && R.I.mesh) for (const c of R.I.mesh.obj.children) if (c.name === "CoachGlass") c.visible = true;
     for (const p of R.cast) p.obj.removeFromParent();
     if (R.inside) R.inside.removeFromParent();
     const F = footF();
@@ -525,20 +556,44 @@ function dress(R) {
     const keys = ["npcMan", "npcWoman"];
     const go = () => {
         if (CO.ride !== R) return;
-        const mk = (c, x, z, role) => { try { const p = spawnPerson(c.key, { colors: c.colors, role }); p.obj.position.set(x, DIM.floor + 0.02, z); p.obj.rotation.y = 0; m.add(p.obj); R.cast.push(p); return p; } catch (e) { return null; } };
+        const mk = (c, x, z, role) => { try { const p = spawnPerson(c.key, { colors: c.colors, role }); p.obj.position.set(x, DIM.floor + 0.02, z); p.obj.rotation.y = 0; m.add(p.obj); lampPerson(R, p.obj); R.cast.push(p); return p; } catch (e) { return null; } };
         R.drv = mk(DRIVER, 0.75, DIM.L / 2 - 1.55, "seat");
         for (const c of (lite ? CAST.slice(0, 2) : CAST)) { const p = mk(c, c.x, c.z, c.idle); if (p) p.who = c.who; }
     };
     if (keys.every(k => models[k])) go(); else ensureModels(keys).then(go).catch(() => {});
 }
-hook("prerender", dt => { const R = CO.ride; if (!R) return; for (const p of R.cast) { try { p.update(dt, { sit: true }); } catch (e) { /* */ } } }, -5);
-function chatter(R) {
-    if (R.rideT < 9 || R.nap) return;
-    const k = Math.floor((R.rideT - 9) / 14);
-    if (k < R.said || k >= L.ride.length + 2) return;
-    R.said = k + 1;
-    const who = R.cast.find(p => p.who === (k % 3 === 0 ? "phone" : k % 3 === 1 ? "shidduch" : "snack")) || R.drv;
-    say(who && who.obj, k === 2 && gossip() ? L.gossip(gossip()) : L.ride[k % L.ride.length], 3.6);
+hook("prerender", dt => { const R = CO.ride; if (!R) return; for (const p of R.cast) { try { p.update(dt, { sit: true, talk: !!(R.scene && R.scene.obj === p.obj) }); } catch (e) { /* */ } } }, -5);
+/** Who says it: a passenger, Shimon, or Lulu → their Object3D (LOW has fewer passengers: the snack lady says it). */
+function voice(R, who) {
+    if (who === "lulu") { const F = footF(); return F && F.lulu.obj; }
+    const p = who === "driver" ? R.drv : R.cast.find(q => q.who === who) || R.cast.find(q => q.who === "snack") || R.drv;
+    return p && p.obj;
+}
+/** The ride's picture and its little scenes, one line after the other; between them her at the window, the view, once the coach from outside. */
+function direct(R, dt) {
+    const Z = R.lens, t = R.rideT, look = Z.hold > 0;
+    if (R.scene) {
+        const q = R.scene;
+        if ((q.left -= dt) > 0) return;
+        const ln = q.lines[q.i++];
+        if (!ln) { R.scene = null; R.sceneAt = t + SCENE.gap; Z.go("her"); return; }
+        q.who = ln[0]; q.obj = voice(R, ln[0]); q.left = Math.max(SCENE.min, ln[1].length / SCENE.per) + 0.35;
+        say(q.obj, ln[1], q.left, { own: true, y: 1.5 });      // (own: a scene is one talk: its second line was rationed away)
+        if (!look && q.obj) Z.go(q.who === "lulu" ? "her" : q.who === "driver" ? "driver" : "who", q.who === "lulu" || q.who === "driver" ? null : R.cast.find(p => p.obj === q.obj));
+        return;
+    }
+    if (R.nap && R.dozeT == null && !R.woke && tauOf(R.I) > R.I.P.tT - RIDE.wake + 1) { R.woke = true; R.scene = { lines: [["driver", L.ramp[R.I.to]], ["lulu", "I wasn't asleep. I was resting my whole head."]], i: 0, left: 0, who: "" }; return; }
+    // (the last streets: over Shimon's shoulder, the town coming up in the windscreen)
+    if (tauOf(R.I) > R.I.P.tTown - 1.5) { if (!look) Z.go("driver"); return; }
+    if (R.nap || !R.dressed) { if (!look) Z.go("her"); return; }
+    if (t < SHOTS.depart) { Z.go("driver"); return; }
+    if (!R.bill) { const g = gossip(), w = g ? L.gossip(g) : ctx.talk && ctx.talk.line ? ctx.talk.line("street", { where: "coach" }) : ""; R.bill = playbill(R.I.n, w ? ["snack", w] : null, R.cast.map(p => p.who).filter(Boolean)); }
+    if (t > R.sceneAt && R.played < R.bill.length) { R.scene = { lines: R.bill[R.played++], i: 0, left: 0, who: "" }; return; }
+    if (look) return;
+    // (out on the highway: once the whole coach, from the other lanes, its lamps lit)
+    if (!R.seenRoad && !(ctx.town && ctx.town.active) && tauOf(R.I) > R.I.P.tHw0 + 4) { R.seenRoad = true; R.sceneAt = Math.max(R.sceneAt, t + SHOTS.road + 2); Z.go("road"); return; }
+    if (Z.name === "road" ? Z.t > SHOTS.road : Z.name === "window" ? Z.t > SHOTS.window : Z.name !== "her") Z.go("her");
+    else if (Z.name === "her" && Z.t > SHOTS.her) Z.go("window");
 }
 /** A real lead: the family name of a safe house homes/safes-street.js would name (if that feature says one). */
 function gossip() {
@@ -551,14 +606,22 @@ function snack(R) {
     if (!r.ok) { say(sl && sl.obj, L.snackPoor, 2.8); return; }
     CS.spent += SNACK.price; saveSoon();
     if (sl && sl.act) try { sl.act("give"); } catch (e) { /* */ }
-    say(sl && sl.obj, pick(L.snack), 3);
+    say(sl && sl.obj, pick(L.snack), 3, { own: true, y: 1.5 }); if (sl && !R.scene) { R.lens.go("who", sl); R.sceneAt = Math.max(R.sceneAt, R.rideT + 5); }
     if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { from: "the snack lady" });
     emit("coach:snack", {});
 }
-/** 😴 a nap: a soft cut to the last stretch (her own clock offset on this coach), 😴 rested once a real day. */
+/** When the nap ends: on the ramp, just before the stop sign, so she wakes up arriving. */
+const napTo = P => P.tT - RIDE.wake;
+/** 😴 a nap: she's seen dozing off, then a soft cut to the ramp (her own clock offset on this coach), 😴 rested once a real day. */
 function nap(R) {
-    R.nap = true;
-    const I = R.I, to = lastStretch(I.P, RIDE.lastM);
+    R.nap = true; R.dozeT = 0; R.scene = null;
+    R.lens.hold = 0; R.lens.go("her");
+    const F = footF(); say(F && F.lulu.obj, L.nap, RIDE.doze, { own: true, y: 1.5 });
+    emit("coach:nap", {});
+}
+function napCut(R) {
+    R.dozeT = null;
+    const I = R.I, to = napTo(I.P);
     const go = () => {
         const cur = tauOf(I);
         if (to > cur) I.off += to - cur;
@@ -567,36 +630,30 @@ function nap(R) {
         const F = footF(), H0 = ctx.world && ctx.world.highway;
         if (F && H0) {
             seatWorld(I, R.k, _seat);
-            const n = H0.nearest(_seat.x, _seat.z, I.exitB + TAPER0 - RIDE.lastM, {});
+            const n = H0.nearest(_seat.x, _seat.z, I.exitB, {});
             F.pos.set(_seat.x, 0, _seat.z); F.s = n.s; F.d = n.d; ctx.car.s = n.s; ctx.car.d = n.d; ctx.car.pos.set(_seat.x, 0, _seat.z);
         }
         if (ctx.world && ctx.world.prebuild) try { ctx.world.prebuild(ctx.car.s); } catch (e) { /* */ }
     };
     if (dissolve && !ctx.skipping) dissolve(go, { ms: 700 }); else go();
     if (CS.napDay !== dayKey()) { CS.napDay = dayKey(); saveSoon(); if (ctx.perks && ctx.perks.give) ctx.perks.give("rested", { mins: NAP.mins, from: NAME }); }
-    emit("coach:nap", {});
     note("nap", { to: +to.toFixed(1) });
 }
 
-// ── the seated camera: at her eye, out of the window; the look-around (right stick / a drag) ──
-const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
+// ── the lens on board (cabin.js) + the look-around (right stick / a drag) ──
 const drag = { on: false, x: 0, y: 0, dx: 0, dy: 0 };
+let camAt = -1;
 function rideCam() {
     const R = CO.ride;
     if (!R || (R.phase !== "wait" && R.phase !== "ride") || !R.I.mesh) return false;
-    placeOne(R.I);
-    const m = R.I.mesh.obj, s = SEATS[R.k], cam = ctx.camera;
+    placeOne(R.I); sitHer();
+    const m = R.I.mesh.obj, dt = camAt < 0 ? 0 : Math.min(0.1, Math.max(0, ctx.time - camAt)); camAt = ctx.time;
     m.updateMatrixWorld();
-    const lx = (input.lookX || 0) + drag.dx, ly = (input.lookY || 0) + drag.dy;
+    const look = { x: (input.lookX || 0) + drag.dx, y: (input.lookY || 0) + drag.dy };
     drag.dx *= 0.5; drag.dy *= 0.5;
-    R.yaw = Math.max(-RIDE.look.yaw, Math.min(RIDE.look.yaw * 1.6, R.yaw + lx * 0.045));
-    R.pitch = Math.max(-RIDE.look.pitch, Math.min(RIDE.look.pitch, R.pitch - ly * 0.03));
-    // (default: out of the window beside her, a little ahead; she leans toward it)
-    const side = s.x < 0 ? -1 : 1, base = RIDE.look.base + R.yaw, inward = s.x < 0 ? 0.12 : -0.12;
-    _eye.set(s.x + inward, RIDE.seat.eye, s.z - 0.12).applyMatrix4(m.matrixWorld);
-    _at.set(s.x + inward + side * Math.sin(base) * 6, RIDE.seat.eye - 0.45 + Math.sin(R.pitch) * 6, s.z - 0.12 + Math.cos(base) * 6).applyMatrix4(m.matrixWorld);
-    cam.position.copy(_eye);
-    cam.lookAt(_at);
+    const S = R.lens.frame(dt, m, ctx.camera, look);
+    // (from inside the panes are clear, from outside they're dark glass)
+    for (const c of m.children) if (c.name === "CoachGlass") c.visible = !!S.out;
     return true;
 }
 on("boot", () => {
@@ -616,7 +673,7 @@ function pins() {
     for (const town of ["midwood", "lakewood"]) {
         const sp = stopLocal(town);
         if (!sp) continue;
-        ctx.pins.add({ id: `${town}:coach`, town, local: sp, cat: "town", icon: PIN.icon, name: PIN.name, sub: L.boardHot(TOWN_NAME[TO[town]], FARE.price).replace(/^🚌 BOARD — /, ""),
+        ctx.pins.add({ id: `${town}:coach`, town, local: sp, cat: "town", icon: PIN.icon, name: PIN.name, sub: L.boardHot(TOWN_NAME[TO[town]], FARE.price).replace(/^🚌 /, ""),
             good: () => PIN.good(TOWN_NAME[TO[town]]) });
     }
 }

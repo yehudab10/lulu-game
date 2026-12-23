@@ -79,6 +79,7 @@ export async function goOn(rt, o) {
         B.role = { who: P.who, real: !!o.real, rung: o.rung, play, tick: dt => shadow(rt, P.who, play, dt) };
         B.role.t0 = 0; const cam = { s: 0 }; rt.camFn = (r, dt, snap) => camera(r, dt, snap, cam);
         await rt.runMode({
+            up: "WALK OFF",
             update(r, dt, Pr) {
                 const t = state();
                 if (hook) { hookT += dt; const st = B.st; hook.position.set(B.role.x + 0.35 + Math.max(0, 1 - hookT / 0.9) * 7 + 0, -0.4 + 1.15, B.role.z - 0.35); if (hookT > 0.9) { B.role.pull = (hookT - 0.9) * 5.2; hook.position.x = B.role.x + 0.35; } if (st) B.laughT = 1; if (!o.real) force.t.t += dt * 0.2; if (hookT > 2.7) { end = "hook"; return true; } return false; }

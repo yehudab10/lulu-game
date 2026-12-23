@@ -182,7 +182,7 @@ function fareSpots(rt) {
     for (let i = 0; i < 2; i++) rt.hot({ id: "tap" + i, x: G.turn[i], z: stand, r: 0.75, enabled: () => !d.in && !d.act, label: () => (behind(d, i) ? LB.squeeze : `${LB.tap} · ${F.price}`), action: () => (behind(d, i) ? evade(rt, "squeeze", i) : tap(rt, i)) });
     rt.hot({ id: "hop", x: G.turn[G.hop], z: stand, r: 0.75, enabled: () => !d.in && !d.act, label: LB.hop, action: () => evade(rt, "hop", G.hop) });
     rt.hot({ id: "gate", x: G.gate, z: stand, r: 0.95, enabled: () => !d.in && !d.act && d.gateOpen > 0.35, label: LB.gate, action: () => evade(rt, "gate") });
-    const q = G.bench; rt.hot({ id: "sit", x: q.x - 0.55, z: q.z + 0.5, r: 0.9, label: LB.sit, enabled: () => !d.act && !(d.cop && d.cop.kind === "plain" && false), action: () => { d.seat = !d.seat; } });
+    const q = G.bench; rt.hot({ id: "sit", x: q.x - 0.55, z: q.z + 0.5, r: 0.9, label: () => (d.seat ? "Stand up" : LB.sit), enabled: () => !d.act && !(d.cop && d.cop.kind === "plain" && false), action: () => { d.seat = !d.seat; } });
 }
 /** Is a regular going through turnstile i right now? (close behind him is a way in) */
 const behind = (d, i) => (d.regs || []).some(r => r.turn === i && r.q.p.obj.visible && r.q.p.obj.position.z < LZback() + 1.6 && r.q.p.obj.position.z > LZback() - 0.9);

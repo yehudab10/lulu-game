@@ -232,7 +232,7 @@ async function drop(rt, d, D, sp, info) {
     const o = rt.lulu.obj;
     if (S.where !== "hand") return;
     const n = S.items.length, cap = S.cap, biz = cap > R.CASE_SIZE.economy;
-    await rt.say(sp.who, info.dir === "out" ? (biz ? L.caseOutBiz : L.caseOut) : n === 0 ? L.caseBackEmpty : n >= cap ? L.caseBackFull : L.caseBack(n, cap), sp);
+    await rt.say(sp.who, info.dir === "out" ? (biz ? L.caseOutBiz : L.caseOut) : n === 0 ? (ctx.trade && ctx.trade.carrying ? L.caseBackTrade : L.caseBackEmpty) : n >= cap ? L.caseBackFull : L.caseBack(n, cap), sp);
     // (the record moves first: a reload mid-scene never leaves two suitcases)
     R.move(S, "hold"); changed("checked in");
     if (rt.disposed || d.gone) return;

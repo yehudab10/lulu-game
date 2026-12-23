@@ -194,10 +194,11 @@ export const cam = {
     },
     /** The FREE third-person camera (on foot): it orbits obj at the player's yaw / pitch and stays where they leave it.
      *  opts: dist (m), look (pivot height over her feet), fov, y (her height to frame — default obj.position.y),
+     *  feet (the ground she stands on: the lens never goes lower than 0.4 m over it),
      *  auto { yaw, k } (ease toward that yaw while the look is left alone — foot: down the road / the street),
      *  clip(tgt, dx, dy, dz, D) → the farthest the camera may sit from the pivot along that direction (walls), or
      *  { d, noLift } (noLift: don't rise over her head when that close — she's under a tree). */
-    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null, up = 0, maxY = Infinity, aim = "mid" } = {}, dt = 1 / 60) {
+    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null, up = 0, maxY = Infinity, aim = "mid", feet = 0 } = {}, dt = 1 / 60) {
         // (opts.camera: a room's own camera — features/interiors, ci/doors: the SAME rig + look indoors; no world glide)
         const camera = own || ctx.camera;
         // the rig wasn't running last frame (a cutscene's shot, a script's camera): its follow point jumps to her at
@@ -244,7 +245,8 @@ export const cam = {
         else FREE.swing = 0;
         const yawP = FREE.yaw + FREE.swing, fx = Math.sin(yawP), fz = Math.cos(yawP);
         let D = D0;
-        if (FREE.tgt.y + sp * D < 0.4) D = Math.max(1.6, (FREE.tgt.y - 0.4) / -sp);      // looking up: slide in along the ground
+        // (feet: how high she stands. On the red steps, on a car's roof, the lens went by the street: a whole metre under her feet)
+        if (FREE.tgt.y + sp * D < feet + 0.4) D = Math.max(1.6, (FREE.tgt.y - feet - 0.4) / -sp);      // looking up: slide in along the ground
         // a wall / a house between her and the camera (opts.clip — foot's: the same colliders she bumps into): the camera
         // comes in to this side of it at once, and eases back out once it's clear (no popping in and out at a corner)
         if (clip) {
