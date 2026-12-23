@@ -58,7 +58,10 @@ const TXT_STATS = { shown: 0, batched: 0, held: 0, inboxOnly: 0 };
 const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const herLine = () => { try { return !!(ctx.banter && ctx.banter.line); } catch (e) { return false; } };
 const cardUp = () => !!(CARD.el && CARD.el.isConnected && !CARD.el.classList.contains("out") && !/jphOut/.test(CARD.el.style.animation || ""));
+/** Her card shows the emoji by itself ("👴 Mr. Adler"): a sender written with one ("👴 Mr. Adler") would get it twice. */
+const EMOJI0 = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*)+\s+/u;
 phone.text = function text(opts = {}) {
+    if (opts.emoji && EMOJI0.test(String(opts.from || ""))) opts = Object.assign({}, opts, { from: String(opts.from).replace(EMOJI0, "") });
     const m = post(opts);
     // (opts.react: a line that answers something she JUST did — Ima when she walks off the road — shows its card, isn't
     //  kept, and never while she's in an activity)

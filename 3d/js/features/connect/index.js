@@ -21,6 +21,7 @@
 //  ROWS / PEOPLE (add a row: ctx.connect.add(row)) · debug.
 //  Events: connect:fire {id, who, where} · connect:use {id, kind, where, n}.
 // ─────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
@@ -199,13 +200,22 @@ function personIn(rt, ids) {
     for (const id of ids || []) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; }
     return null;
 }
+/** Is their face in the picture? (Sheldon said it behind the lens, from the shoe counter: to nobody.) */
+const FACE = new THREE.Vector3();
+function seen(rt, who) {
+    const cam = rt.set && rt.set.camera; if (!cam) return true;
+    try { who.p.obj.getWorldPosition(FACE); FACE.y += 1.45; cam.updateMatrixWorld(); FACE.project(cam); } catch (e) { return true; }
+    return FACE.z < 1 && Math.abs(FACE.x) < 0.98 && FACE.y < 0.98 && FACE.y > -1;
+}
 /** Once she's close enough to SEE them say it (the far end of a shop is off an upright phone's screen, and a speck on one
- *  held sideways): fn() when she is within `r` m of `who` with nothing else going on; never, if she leaves first. */
-export function whenNear(rt, who, fn, r = TUNE.sayNear) {
+ *  held sideways): fn() when she is within `r` m of `who` with nothing else going on and their face in the picture
+ *  (or after TUNE.saySeen s beside them all the same); never, if she leaves first. */
+export function whenNear(rt, who, fn, r = TUNE.sayNear, unseen = 0) {
     const o = who.p.obj.position, l = rt.lulu && rt.lulu.obj && rt.lulu.obj.position;
     const ok = () => (!l || Math.hypot(l.x - o.x, l.z - o.z) <= r && !rt.active && !ctx.dialogOpen) && !(rt.lineUp && rt.lineUp.at === who.p.obj && rt.t < rt.lineUp.till - 0.4);      // (…and they finish the sentence they are on)
-    if (ok()) { fn(); return; }
-    rt.wait(0.3).then(() => { if (!rt.disposed && current() === rt) whenNear(rt, who, fn, r); });
+    const near = ok(), see = near && (unseen >= TUNE.saySeen || seen(rt, who));
+    if (see) { fn(); return; }
+    rt.wait(0.3).then(() => { if (!rt.disposed && current() === rt) whenNear(rt, who, fn, r, near ? unseen + 0.3 : 0); });
 }
 export function arrive(rt) {
     if (!rt || !rt.def || dina() || party()) return null;

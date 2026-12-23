@@ -49,6 +49,7 @@ export const TUNE = {
     tick: 3,               // s between checks for a text row
     sayAfter: 1.2,         // s after she walks into a room before the person speaks (the room's title card goes first)
     sayNear: 4.2,          // m: …once she is this close to them (index.js › whenNear)
+    saySeen: 6,            // s: …and their face is in the picture; this long beside them out of it → they say it anyway
     sayFor: 4.6,           // s the line stays up
     broke: 15,             // coins or less = broke (Ima)
     bigLoss: 300,          // coins lost at the casino in one real day → Lenny's sympathy plate

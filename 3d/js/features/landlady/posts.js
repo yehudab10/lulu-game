@@ -18,6 +18,14 @@ export const OWNS = {
     fame: () => { try { return ctx.broadway.on && ctx.broadway.fame() >= 25; } catch (e) { return false; } },
 };
 
+/** In front of her company's street door; a company without one (Kumquat Park, a stock of her own): he came to look for her at Ima's. */
+const office = () => {
+    if (!ctx.town || ctx.town.id !== "midwood") return null;
+    let f = null; try { const j = ctx.corp.job(); f = ctx.corp.officeDoor(j ? j.co : "aba"); } catch (e) { /* no office yet */ }
+    return f && f.nx != null ? f : ima();
+};
+const ima = () => spot("luluHome") || spot("home");
+
 export const POSTS = {
     pinny: { short: "Pinny", has: OWNS.shop, at: shopRec, look: { emoji: "🧑", key: "npcMan", colors: { Top: "#FFB300", Bottom: "#37474F" } }, last: "I put up a sign: EMPLOYEE OF THE MONTH. It's me. There's only me.", story: [
         { id: "broom", sms: "Hello, this is Pinny. I'm nineteen and I'm in front of your store with my own broom.", porch: "I swept. Nobody asked me. I also swept the store next door. Then I swept it back.",
@@ -57,7 +65,7 @@ export const POSTS = {
                 ["My landlady advisor", { needs: "house", mood: 2, say: "Advisor! Then I advise: call your tenants more. And eat something.", react: { trusted: 1 }, tale: "zilber" }],
                 ["A better chair · 60", { cost: 60, mood: 2, say: "It ROLLS! I can know everything on TWO floors!", react: { kind: 1 }, tale: "zilber" }]] },
     ] },
-    shaya: { short: "Shaya", has: OWNS.company, at: () => { try { const f = ctx.corp.officeDoor(ctx.corp.job() ? ctx.corp.job().co : "aba"); return f && f.door ? Object.assign({}, f, f.door) : spot("cityhall"); } catch (e) { return spot("cityhall"); } }, look: { emoji: "🧑‍💼", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#455A64" } }, last: "They gave me a window. It looks at a wall. It's a good wall.", story: [
+    shaya: { short: "Shaya", has: OWNS.company, at: office, look: { emoji: "🧑‍💼", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#455A64" } }, last: "They gave me a window. It looks at a wall. It's a good wall.", story: [
         { id: "four", sms: "It's Shaya from accounting. We're four coins over. I haven't slept.", porch: "Four coins. We didn't make them. We didn't take them. They're just… ours. I'm frightened.",
             q: "I checked nine years. I called my mother. What do we do with four coins?", a: [
                 ["Buy yourself a coffee", { mood: 1, say: "But then we're ZERO over. …Zero. It's beautiful. Extra sugar?" }],
@@ -90,7 +98,7 @@ export const POSTS = {
                 ["In the lobby. I'm honored", { mood: 2, say: "By Tuesday it'll have little roots. You're GROWING, Madam Mayor.", react: { kind: 2 }, tale: "potatolulu" }],
                 ["Make it into kugel", { mood: 2, say: "A mayor who feeds the people WITH HERSELF. …That came out wrong. The kugel came out perfect.", react: { wild: 1, kind: 1 }, tale: "potatolulu" }]] },
     ] },
-    perel: { short: "Perel", out: 6.4, has: OWNS.fame, at: () => (ctx.town && ctx.town.id === "midwood" ? spot("luluHome") || spot("home") : null), look: { emoji: "👩", key: "npcWoman", colors: { Top: "#EC407A", Hair: "#6D4C41" } }, last: "The club has a new rule. Rule one: let her eat.", story: [
+    perel: { short: "Perel", out: 6.4, has: OWNS.fame, at: () => (ctx.town && ctx.town.id === "midwood" ? ima() : null), look: { emoji: "👩", key: "npcWoman", colors: { Top: "#EC407A", Hair: "#6D4C41" } }, last: "The club has a new rule. Rule one: let her eat.", story: [
         { id: "club", sms: "Hi! You don't know me! I'm the president of your fan club! I'm in front of your Ima's house!", porch: "We have one member! It's me! But I come to every meeting!",
             q: "We'd like you to say something. To all of us. I'll stand further away so it feels bigger.", a: [
                 ["Thank you for coming!", { mood: 2, say: "She said THANK YOU! I'm writing it in the minutes! I wrote it already! I wrote it before you came!", react: { kind: 1 } }],

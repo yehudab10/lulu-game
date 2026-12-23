@@ -8,7 +8,7 @@ module.exports = {
   name: "landlady",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,day,places,realestate,homes,react,phone,farm,pets,houseitems,playershops,storefronts",
+  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,day,places,realestate,homes,react,phone,farm,pets,houseitems,playershops,storefronts,careers,corporate",
   save2d: { totalCoins: 180000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -33,7 +33,12 @@ module.exports = {
     await near(3.6);
     t.check("he stands in front of the house", await t.until(`(__lulu3d.ctx.landlady.debug.W.p || []).length === 1`, "he stands there", 20000));
     t.check("✋ is him", /SHMEREL/.test(await g(`${D}.spot.pos() ? ${D}.spot.label() : ""`)));
-    await g(`(${D}.talk(), 1)`); await t.frames(30); await t.shot("door"); await t.click(/Show me/);
+    t.check("his text says his name once, not his emoji twice", await g(`ctx.phone.inbox.msgs.some(m => /^Shmerel/.test(m.from))`), JSON.stringify(await g(`ctx.phone.inbox.msgs.slice(-2).map(m => m.from)`)));
+    // (both of them in the picture while they talk: Lulu's back used to hide whoever it was)
+    const faces = () => g(`(() => { const at = o => { const e = ctx.camera.matrixWorldInverse.elements, q = ctx.camera.projectionMatrix.elements, x = o.x, y = o.y + 1.4, z = o.z, X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; return [q[0] * X / -Z, q[5] * Y / -Z]; }; ctx.camera.updateMatrixWorld(); return [at(ctx.foot.pos), at(${D}.W.p[0].p.obj.position)]; })()`);
+    await g(`(${D}.talk(), 1)`); await t.frames(45); const F = await faces();
+    t.check("both faces are in the picture, side by side", F.every(([x, y]) => Math.abs(x) < 0.95 && Math.abs(y) < 0.95) && Math.abs(F[0][0] - F[1][0]) > 0.3, JSON.stringify(F.map(f => f.map(v => +v.toFixed(2)))));
+    await t.shot("door"); await t.click(/Show me/);
     t.check("“Show me” → in his house", await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "realestateHouse"`, "inside", 40000));
     const hot = async id => { await g(`(() => { const r = __interiors.room, h = r.hots.find(x => x.id === "${id}"); r.lulu.obj.position.x = h.x; r.lulu.obj.position.z = h.z; return 1; })()`); await t.frames(3);
       const l = await g(`(() => { const r = __interiors.room, h = r.hots.find(x => x.id === "${id}"); if (h.enabled && !h.enabled()) return ""; const l = typeof h.label === "function" ? h.label() : h.label; h.action(r, h); return l; })()`); await t.frames(8); return l; };
@@ -114,6 +119,10 @@ module.exports = {
     await t.until(`(__lulu3d.ctx.landlady.debug.W.p || []).length === 1`, "Pinny", 20000);
     await g(`(${D}.talk(), 1)`); await answer(/room in my house/);
     t.check("…he needs a room, and she has a house", await g(`!ctx.landlady.open && ${D}.S.posts["@pinny"].ch === 4 && !!ctx.talk.has("landladyTenant")`)); await t.shot("pinny");
+    // ── a company: Shaya waits in front of the office, not at City Hall ──
+    await g(`(() => { const c = ctx.careers.debug; if (!ctx.careers.has("corp")) c.hire("corp"); c.S().roles.corp.rank = 5; ctx.corp.debug.SAVE.job = "aba"; return 1; })()`);
+    await t.until(`!!__lulu3d.ctx.corp.officeDoor("aba")`, "the office is on the avenue", 20000);
+    t.check("a company of hers: Shaya, in front of its own door, facing the street", await g(`(() => { ${D}.posts(); const r = ${D}.postRec("@shaya"), d = ctx.corp.officeDoor("aba"); return !!r && Math.hypot(r.ap.x - d.x, r.ap.z - d.z) < 0.1 && Math.abs(Math.hypot(r.nx, r.nz) - 1) < 0.01; })()`));
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = ctx.landlady.on; ctx.G.mode = m; return !r; })()`));
   },
 };
