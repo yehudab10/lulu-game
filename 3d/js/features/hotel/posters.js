@@ -57,18 +57,19 @@ function sheet(g, w, h) {
         g.save(); g.translate(66, 62); g.rotate(-0.32); g.fillStyle = "#FFFDF6"; g.beginPath(); g.ellipse(0, 0, 40, 7, 0, 0, 7); g.fill(); poly(g, "#FFFDF6", -4, 0, -24, 25, -12, 25, 14, 0); poly(g, "#C62828", -38, -2, -46, -20, -35, -20, -24, -3); g.restore();
         g.fillStyle = "#FBF4E2"; g.fillRect(0, 312, 256, 64); g.fillStyle = "#C62828"; g.fillRect(0, 308, 256, 5);
         g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#2B1B2E"; g.font = "700 27px Fredoka, Arial, sans-serif"; g.fillText(a.name, 128, 335, 236); g.font = "600 14.5px Fredoka, Arial, sans-serif"; g.fillStyle = "#7A3B2E"; g.fillText(a.line, 128, 360, 240);
+        // (its brass frame, drawn: a box each was 144 triangles of the lobby's budget)
+        g.strokeStyle = "#8A6A2E"; g.lineWidth = 16; g.strokeRect(0, 0, 256, 376); g.strokeStyle = "#D9B65E"; g.lineWidth = 11; g.strokeRect(0, 0, 256, 376);
         g.restore();
     });
 }
-/** places: [x, z, ry] of each poster on a wall · K: the lobby's kit (the frames). */
-export function posters(rt, K, places, y = 2.15) {
+/** places: [x, z, ry] of each poster on a wall; y: their middle's height. */
+export function posters(rt, places, y = 2.15) {
     const pl = canvasPlane(rt.set, 1, 1, () => { }, { px: 8, lit: true }), list = [];
     pl.canvas.width = 1536; pl.canvas.height = 376; sheet(pl.g, 1536, 376); pl.mesh.material.map.needsUpdate = true;
     places.forEach(([x, z, ry], n) => {
         const i = n % ART.length, g = new THREE.PlaneGeometry(PW, PH), uv = g.attributes.uv, nx = Math.sin(ry), nz = Math.cos(ry);
         for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / ART.length);
         g.rotateY(ry); g.translate(x + nx * 0.05, y, z + nz * 0.05); list.push(g);
-        K.box(PW + 0.14, PH + 0.14, 0.05, "#C9A86A", x + nx * 0.02, y, z + nz * 0.02, { ry, metal: 0.6, rough: 0.35 });
     });
     pl.mesh.geometry = rt.own(mergeGeometries(list, false)); for (const g of list) g.dispose();
     pl.mesh.name = "hotel_posters"; rt.add(pl.mesh);

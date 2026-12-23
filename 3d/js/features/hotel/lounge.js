@@ -319,29 +319,29 @@ function build(rt) {
         const a = -0.5 + k * 0.25, x = DESKP.x - Math.sin(a) * 2.5, z = DESKP.z - Math.cos(a) * 0.6 + 0.6, sx = Math.sin(a), cz = Math.cos(a);
         K.box(1.3, 1.1, 0.7, "#FAFAFA", x, 0.55, z, { ry: a });
         // (the red band goes round the counter's own front, piece by piece — one straight bar stuck out a metre past both ends, in the air)
-        K.box(1.31, 0.12, 0.05, "#C62828", x - sx * 0.365, 0.95, z - cz * 0.365, { ry: a }).box(1.31, 0.05, 0.05, "#C9A86A", x - sx * 0.365, 0.1, z - cz * 0.365, { ry: a, metal: 0.6, rough: 0.35 });
+        K.box(1.31, 0.12, 0.05, "#C62828", x - sx * 0.365, 0.95, z - cz * 0.365, { ry: a });
     }
     // on it: the bell, the guest book, a lamp
-    K.sph(0.07, "#C9A86A", DESKP.x - 0.75, 1.13, DESKP.z - 0.12, { metal: 0.6, rough: 0.35 }).cyl(0.09, 0.1, 0.03, "#4E342E", DESKP.x - 0.75, 1.115, DESKP.z - 0.12, { seg: 12 });
+    K.cyl(0.03, 0.09, 0.09, "#C9A86A", DESKP.x - 0.75, 1.145, DESKP.z - 0.12, { seg: 8, metal: 0.6, rough: 0.35 });
     K.box(0.42, 0.04, 0.3, "#8E1212", DESKP.x + 0.55, 1.12, DESKP.z - 0.05, { ry: 0.2 }).box(0.38, 0.03, 0.27, "#FFF8E1", DESKP.x + 0.55, 1.15, DESKP.z - 0.05, { ry: 0.2 });
-    K.cyl(0.03, 0.09, 0.3, "#C9A86A", DESKP.x + 1.3, 1.25, DESKP.z + 0.05, { seg: 10, metal: 0.6, rough: 0.35 }).cyl(0.1, 0.19, 0.2, "#FFE6B0", DESKP.x + 1.3, 1.48, DESKP.z + 0.05, { seg: 12, emissive: true });
+    K.cyl(0.03, 0.09, 0.3, "#C9A86A", DESKP.x + 1.3, 1.25, DESKP.z + 0.05, { seg: 6, metal: 0.6, rough: 0.35 }).cyl(0.1, 0.19, 0.2, "#FFE6B0", DESKP.x + 1.3, 1.48, DESKP.z + 0.05, { seg: 8, emissive: true });
     // the key wall: a walnut cabinet that STANDS there (the pigeonholes hung in the air behind Doris), its cupboards, the holes with
     // a key or a letter in them, the three clocks on its top board, the sign over it
     {
         const z = DESKP.z + 2.36, x0 = DESKP.x, F = z - 0.2;
         K.box(4.3, 3.45, 0.16, "#5D4037", x0, 1.725, z + 0.06).box(4.3, 1.15, 0.42, "#4E342E", x0, 0.575, z - 0.06).box(4.4, 0.06, 0.5, "#8D6E63", x0, 1.18, z - 0.07).box(4.4, 0.08, 0.3, "#8D6E63", x0, 3.47, z);
-        for (let i = 0; i < 5; i++) K.box(0.78, 0.9, 0.03, "#5D4037", x0 - 1.7 + i * 0.85, 0.58, z - 0.28).cyl(0.025, 0.025, 0.05, "#C9A86A", x0 - 1.42 + i * 0.85, 0.62, z - 0.31, { seg: 8, metal: 0.6, rough: 0.35 });
+        for (let i = 0; i < 5; i++) K.box(0.78, 0.9, 0.03, "#5D4037", x0 - 1.7 + i * 0.85, 0.58, z - 0.28).box(0.05, 0.05, 0.03, "#C9A86A", x0 - 1.42 + i * 0.85, 0.62, z - 0.31, { metal: 0.6, rough: 0.35 });
         K.box(3.78, 1.2, 0.03, "#2E1B16", x0, 1.96, F + 0.15);
         for (let i = 0; i <= 8; i++) K.box(0.05, 1.24, 0.24, "#8D6E63", x0 - 1.88 + i * 0.47, 1.96, F + 0.05);
         for (let j = 0; j <= 3; j++) K.box(3.82, 0.05, 0.24, "#8D6E63", x0, 1.36 + j * 0.4, F + 0.05);
         for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) {
             const x = x0 - 1.645 + i * 0.47, y = 1.39 + j * 0.4, n = (i * 5 + j * 3) % 4;
             if (n === 0) K.box(0.24, 0.15, 0.02, "#FFF8E1", x, y + 0.09, F + 0.06, { ry: 0.2 });
-            else if (n < 3) K.box(0.05, 0.13, 0.02, "#C9A86A", x, y + 0.2, F + 0.03, { metal: 0.6, rough: 0.35 }).box(0.11, 0.15, 0.03, "#C62828", x, y + 0.09, F + 0.03);
+            else if (n < 3) K.box(0.1, 0.2, 0.03, "#C62828", x, y + 0.12, F + 0.03);
         }
         for (const [i, c] of [[-1, "#FFB300"], [0, "#FAFAFA"], [1, "#FFB300"]]) {      // (upright now: they lay flat, three gold saucers)
             const cx = x0 + i * 1.2, cy = 3.03;
-            K.cyl(0.3, 0.3, 0.05, c, cx, cy, F + 0.12, { seg: 20, rx: Math.PI / 2 }).cyl(0.25, 0.25, 0.02, i ? "#FFFDF5" : "#F3EFE7", cx, cy, F + 0.085, { seg: 20, rx: Math.PI / 2 });
+            K.cyl(0.3, 0.3, 0.05, c, cx, cy, F + 0.12, { seg: 14, rx: Math.PI / 2 }).cyl(0.25, 0.25, 0.02, i ? "#FFFDF5" : "#F3EFE7", cx, cy, F + 0.085, { seg: 14, rx: Math.PI / 2 });
             K.box(0.03, 0.17, 0.012, "#2E1B16", cx, cy + 0.07, F + 0.07).box(0.13, 0.03, 0.012, "#2E1B16", cx - 0.05 * (i + 0.5), cy, F + 0.07);
         }
     }
@@ -369,9 +369,9 @@ function build(rt) {
     col("sill", -W, W, ZB, ZB + 0.8);
     windowView(rt);
     // a few white planters + low tables round the lobby (the period look)
-    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-10.6, -1.4], [10.6, -1.4]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-10.6, -1.4], [10.6, -1.4]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z, { seg: 10 }).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
     // TKA's posters on the long bare walls by the doors
-    const PI = Math.PI; posters(rt, K, [[-3.2, ZF, PI], [-5.4, ZF, PI], [-10.2, ZF, PI], [-12.4, ZF, PI], [3.2, ZF, PI], [5.4, ZF, PI], [11.4, ZF, PI], [13.4, ZF, PI], [-W / 2 + 0.15, 8.2, PI / 2], [W / 2 - 0.15, 8.2, -PI / 2], [DESKP.x - 1.1, DESKP.z + 2.5, 0], [DESKP.x + 1.1, DESKP.z + 2.5, 0]]);      // (…and the back of the key wall)
+    const PI = Math.PI; posters(rt, [[-3.2, ZF, PI], [-5.4, ZF, PI], [-10.2, ZF, PI], [-12.4, ZF, PI], [3.2, ZF, PI], [5.4, ZF, PI], [11.4, ZF, PI], [13.4, ZF, PI], [-W / 2 + 0.15, 8.2, PI / 2], [W / 2 - 0.15, 8.2, -PI / 2], [DESKP.x - 1.1, DESKP.z + 2.5, 0], [DESKP.x + 1.1, DESKP.z + 2.5, 0]]);      // (…and the back of the key wall)
     buildRoom(rt, K, col);
     D.goRoom = goRoom;
     buildPool(rt, K, col);
