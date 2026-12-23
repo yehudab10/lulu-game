@@ -272,6 +272,7 @@ function build(rt) {
     // the wall she came in through: seen from inside only (it was the bare backdrop: a beige sheet as soon as she turned round)
     houseFront(rt, { rooms: rooms.map((r, i) => Object.assign({ color: wallM[i % 2].color }, r)), doorX, z: D / 2 - 0.07, h: WALL, seed, low: !!home.basement, pane: (x, y, sx, sy) => {
         const m = new THREE.Matrix4().makeRotationY(Math.PI); m.scale(new THREE.Vector3(sx, sy, 1)); m.setPosition(x, y, D / 2 - 0.105); panes.push(m); } });
+    { const m = new THREE.Matrix4().makeRotationY(Math.PI); m.scale(new THREE.Vector3(2.4, 2.3, 1)); m.setPosition(doorX, 1.38, D / 2 + 0.75); panes.push(m); }      // (the street through the front door, when it stands open)
     if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
     // ── furniture (+ colliders: tall pieces block a resident's view; low ones only hide her while she crouches) ──
     // (nothing solid in a doorway / the strip inside the front door — interiors/clear.js; the owner: "a tv blocks some

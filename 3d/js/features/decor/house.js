@@ -20,7 +20,8 @@ import { buildOption, disposeObj, wallTex, couchCover, Kit, animate } from "./pr
 import { dissolve } from "../../core/transition.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
 import { houseUsables } from "../homes/usables-house.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, windowView } from "../interiors/dress.js";
+import { houseFront } from "../interiors/frontwall.js";
 import { dressHouse, fridgeArt } from "./house-set.js";
 import { partNow, setTable, people, hello, tagline } from "./hours.js";
 
@@ -55,6 +56,23 @@ const DEF = defineInterior({
 });
 export const HOUSE_ID = DEF.id;
 
+/** The wall she comes in through, seen from inside (the landing that gave every house one had left out her own: a beige sheet, whichever
+ *  way she turned from the sofa). Her room's is a shade of its wallpaper. */
+function frontInside(rt, kitchen, living) {
+    let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* noon */ }
+    const cv = document.createElement("canvas"); cv.width = 192; cv.height = 200;
+    windowView(cv.getContext("2d"), 192, 200, hour, { blinds: false });
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
+    const geo = rt.own(new THREE.PlaneGeometry(1.2, 1.25)), at = [];
+    houseFront(rt, {
+        rooms: [["kitchen", KCX, kitchen], ["living", LCX, living], ["bed", RCX, "#F6DDE4"]].map(([type, cx, color]) => ({ type, cx, x0: cx - W / 2 + 0.07, x1: cx + W / 2 - 0.07, color })),
+        doorX: DOOR_X, z: D / 2 - 0.07, h: WALL, seed: 1,
+        pane: (x, y, sx, sy) => { const m = new THREE.Matrix4().makeRotationY(Math.PI); m.scale(new THREE.Vector3(sx, sy, 1)); m.setPosition(x, y, D / 2 - 0.105); at.push(m); },
+    });
+    { const m = new THREE.Matrix4().makeRotationY(Math.PI); m.scale(new THREE.Vector3(2.4, 2.3, 1)); m.setPosition(DOOR_X, 1.38, D / 2 + 0.75); at.push(m); }      // (…and the street through the door that stands open)
+    const im = new THREE.InstancedMesh(geo, rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), at.length);
+    im.name = "WindowView"; at.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); im.raycast = () => {}; rt.add(im);
+}
 function kit(name) {
     const src = models.homesKit && findNodes(models.homesKit, "Kit_" + name)[0];
     if (!src) return new THREE.Group();
@@ -120,6 +138,7 @@ function* build(rt) {
     // (the windows — the kitchen's over the sink, the living room's with its drapes — are painted with the hour's sky by
     //  house-set.js; the plain shell boxes bake into a few meshes: the back + floor as one wall, each partition run as one)
     bakeBoxes(rt, shell, true);
+    frontInside(rt, kitchenWall.color, livingWall.color);
     for (const pr of parts) { const m = bakeBoxes(rt, pr, false); if (m) m.userData.fadeOk = true; }       // (≤ 3 m runs: the camera may fade each)
 
     yield "bake";
