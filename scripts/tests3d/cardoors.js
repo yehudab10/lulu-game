@@ -27,7 +27,7 @@ module.exports = {
     t.check("ctx.carDoors is there", await g(`!!ctx.carDoors && typeof ctx.carDoors.swing === "function"`));
     // a log of her foot code (what other players receive) + the seated events
     await t.L(`import("./js/core/ctx.js").then(m => { const W = window.__cd = { codes: new Set(), seated: [], getin: [] };
-      m.hook("hud", () => { if (m.ctx.foot && m.ctx.foot.active) W.codes.add(m.ctx.foot.animCode); });
+      m.hook("hud", () => { if (m.ctx.foot && m.ctx.foot.active) W.codes.add(m.ctx.foot.animCode); const F = m.ctx.foot && m.ctx.foot.debug.F; if (F && F.phase === "walk" && W.walkT == null) W.walkT = +F.t.toFixed(2); });
       m.on("foot:seated", e => W.seated.push(e)); m.on("foot:getin", e => W.getin.push(e)); })`);
     const park = async (d = 8.0) => {
       await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 40, p = r.point(s, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = 0; ctx.cam.snap(); return true; })()`);
@@ -38,7 +38,7 @@ module.exports = {
 
     // ── OUT ──
     await park(8.0);
-    await g(`(window.__cd.codes.clear(), ctx.foot.start("droveOff"), true)`);
+    await g(`(window.__cd.codes.clear(), window.__cd.walkT = null, ctx.foot.start("droveOff"), true)`);
     const out0 = await g(`(() => { const F = ctx.foot.debug.F; return { door: !!F.getout, side: F.getout ? F.getout.side : 0 }; })()`);
     t.check("OUT: she gets out through a door", out0.door, JSON.stringify(out0));
     t.check("OUT: the driver's side (nothing coming)", out0.side === 1, String(out0.side));
@@ -47,8 +47,8 @@ module.exports = {
     t.check("OUT: the door swings open", await g(`ctx.carDoors.angle(ctx.foot.debug.F.car.stub.obj, 1) > 0.5`), String(await g(`ctx.carDoors.angle(ctx.foot.debug.F.car.stub.obj, 1)`)));
     await t.shot("out-open");
     await t.until(`__lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "she's walking", 6000);
-    const walkAt = await g(`+ctx.foot.debug.F.t.toFixed(2)`);
-    t.check("OUT: walking as fast as before (≤ 0.75 s)", walkAt <= 0.75, String(walkAt));
+    const walkAt = await g(`window.__cd.walkT`);      // (the step she began to walk: asked for afterwards, a busy machine had played three more)
+    t.check("OUT: walking as fast as before (≤ 0.75 s)", walkAt > 0 && walkAt <= 0.75, String(walkAt));
     const stand = await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub, dx = F.pos.x - c.x, dz = F.pos.z - c.z, lx = dx * Math.cos(c.h) - dz * Math.sin(c.h);
       return { d: +Math.hypot(dx, dz).toFixed(2), lx: +lx.toFixed(2), why: ctx.unstuck.normal(F.pos.x, F.pos.z, "foot", { ignore: c }) }; })()`);
     t.check("OUT: she stands beside the car on the driver's side, on clear ground", stand.lx > 1.0 && stand.d < 2.2 && !stand.why, JSON.stringify(stand));

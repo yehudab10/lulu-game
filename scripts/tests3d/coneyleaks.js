@@ -3,7 +3,7 @@
 // Her own figure used to leave its bone textures behind at every start on foot; since that was fixed (one skeleton for Lulu) two
 // starts in Midwood leave nothing, and neither may a trip.
 // (fast: false — the fast clock shrinks + restores the canvas between draws.)
-const probe = require("../lib/leakprobe.js"), { LEAK, cruise } = require("../lib/leaktrips.js");
+const probe = require("../lib/leakprobe.js"), { LEAK, cruise, kitDone } = require("../lib/leaktrips.js");
 const TRIPS = +(process.env.CONEYLEAKS_TRIPS || 3);
 module.exports = Object.assign({ name: "coneyleaks", async run(t) {
   const g = t.game, P = await probe(t);
@@ -16,7 +16,7 @@ module.exports = Object.assign({ name: "coneyleaks", async run(t) {
     if (!await t.until(`window.__go === true && __lulu3d.ctx.town.id === "midwood"`, "home " + i, 120000)) return false;
     await t.frames(30); return true;
   };
-  if (!await trip(1)) return;
+  if (!await trip(1) || !await kitDone(t)) return;
   const a = await P.snap(); console.log("   trip 1: " + P.line(a));
   for (let i = 0; i < 2; i++) { await g(`(() => { const p = ctx.foot.pos, at = { x: p.x, z: p.z }; ctx.foot.end("test"); ctx.foot.start("droveOff", { noCar: true, noIntro: true, at, face: 0 }); return true; })()`); await t.frames(30); }
   const b = await P.snap(), control = b.tex.held - a.tex.held; console.log(`   two starts on foot in Midwood: +${control} textures left behind`);

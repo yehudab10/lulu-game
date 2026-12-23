@@ -41,6 +41,7 @@ import * as LAB from "../3d/js/features/campus/labrules.js";
 import * as HR from "../3d/js/features/heist/rules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
+import * as EVR from "../3d/js/features/evil/rules.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 
 const require = createRequire(import.meta.url);
@@ -295,6 +296,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             let tot = 0; const N = 2000, r = ROB.rng(81);
             for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
             crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
+        }
+        // 😈 evil's schemes (roadmap 98): one, dial at 2, the second act bought, closed after a played hour of customers — against twelve in a row
+        for (const kind of ["cure", "holes", "loans", "aunts", "geese"]) {
+            const P = { kind, greed: 2, beats: 75, turn: true }, one = EVR.simulate(P), farm = EVR.simulate(Object.assign({ runs: 12, careers: 80 }, P));
+            row("evil", `${kind}: one scheme closed after 75 customers, its EV — twelve in a row: ${Math.round(farm.mean)}`, "crooked", one.mean / 1.25, 0, 60, "the investigator, the customers; the till gone + a share of the take back + a case", "sim:evil/rules.simulate");
+            crooked.push({ group: "evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each EV against the road she'd take without it, per hour of
         //  the time it takes — Sal's books a Velvel visit (~10 min a wash of 1,000 hot), Marty's tip a 2,000 buy held over the news

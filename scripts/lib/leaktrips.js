@@ -50,4 +50,7 @@ async function streets(t, from, n) {
   return names.length;
 }
 const leaveTown = async t => { await t.game(`(ctx.town.leave("reset"), true)`); await t.frames(20); await playing(t); };
-module.exports = { LEAK, wheel, cruise, drive, enterTown, streets, leaveTown };
+/** The rooms' shaders are made ready bit by bit in the background for the first minutes (interiors/roomkit.js), and counted as somebody's leak
+ *  while they were: let that finish before the first count. */
+const kitDone = async t => { await t.L(`import("./js/features/interiors/roomkit.js").then(m => { m.KIT.now = true; window.__kit = m.KIT; })`); return t.until(`__kit.done || !__kit.on`, "the rooms' shaders are ready", 240000); };
+module.exports = { kitDone, LEAK, wheel, cruise, drive, enterTown, streets, leaveTown };
