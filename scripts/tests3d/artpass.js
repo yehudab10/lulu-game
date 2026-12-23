@@ -44,6 +44,8 @@ module.exports = {
     await shot("home-coach-side");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // ── 5. (landing 2) the objective line: one line, the distance a small chip; emoji in bubbles + toasts drawn or hidden ──
+    // (a new player has nothing on it any more — Ima's list is gone, test nolist —, so she looks a place up on the Map)
+    await g(`(ctx.pins.ping("midwood:bank"), true)`);
     await t.frames(10);
     const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist, .dc-far");     /* (Ima's list draws its own distance chip — lookpass6 D) */ const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
       return { dist: d ? d.textContent : null, vis: window.__vis(m), h: r ? Math.round(r.height) : 0 }; })()`);
@@ -53,13 +55,14 @@ module.exports = {
     const minFont = await t.L(`(() => { const m = document.querySelector("#objLine .obj-main"); if (!m) return null; let mn = 99; for (const d of m.querySelectorAll("*")) { if (!d.childNodes.length || ![...d.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue; if (d.closest(".ic-vh, .vh")) continue; const r = d.getBoundingClientRect(); if (!r.height) continue; mn = Math.min(mn, parseFloat(getComputedStyle(d).fontSize) * (r.height / (d.offsetHeight || r.height))); } return +mn.toFixed(1); })()`);
     t.check(`…its smallest words are ≥ 11 px (${minFont})`, minFont != null && minFont >= 11);
     const raw = /\p{Extended_Pictographic}/u;
-    const bub = await t.L(`(() => { ctx = __lulu3d.ctx; ctx.foot.bubble(ctx.foot.obj, "Circling is fun. ⭕ Wheee 🌀", 3); const e = [...document.querySelectorAll("#footBubbles .fbub")].pop(); return e ? { vis: window.__vis(e), all: e.textContent, icons: e.querySelectorAll(".ie svg, .ie-x").length } : null; })()`);
+    const bub = await t.L(`(() => { ctx = __lulu3d.ctx; ctx.foot.bubble(ctx.foot.obj, "Circling is fun. ⭕ Wheee 🌀", 3); const e = [...document.querySelectorAll("#footBubbles .fbub")].find(b => /Circling/.test(b.textContent)); return e ? { vis: window.__vis(e), all: e.textContent, icons: e.querySelectorAll(".ie svg, .ie-x").length } : null; })()`);
     t.check(`a speech bubble shows no raw emoji (${bub && JSON.stringify(bub.vis)})`, !!bub && !raw.test(bub.vis) && /⭕/.test(bub.all) && bub.icons > 0);
     await g(`(ctx.hud ? true : true)`);
     await t.L(`import("./js/hud.js").then(H => { H.toast("🛍 ♥ Round pink rug −45", "", { prio: 3 }); return 1; })`);
     await t.frames(4);
     const to = await t.L(`(() => { const e = [...document.querySelectorAll("#toasts .toast")].find(e => /pink rug/.test(e.textContent)); return e ? window.__vis(e) : null; })()`);
     t.check(`a toast shows no raw emoji (${JSON.stringify(to)})`, to != null && !raw.test(to) && /Round pink rug/.test(to));
+    await g(`(ctx.pins.clear(), true)`);
     // walk a moment (the real WALK pad's stick), then at the car: the ✋ button gets the thumb
     await t.stick(0, -1); await t.frames(70); await t.stick(0, 0); await t.frames(4);
     await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.set(c.x + Math.cos(c.h) * 2.0, 0.05, c.z - Math.sin(c.h) * 2.0); return true; })()`);

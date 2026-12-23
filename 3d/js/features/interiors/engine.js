@@ -1225,7 +1225,8 @@ export class Room {
             //  standing at one and facing it, the prompt was the other; ci/sweep-phone)
             // (…and a PERSON a little over a thing: the mom behind the seltzer bottle on her counter — facing both, the
             //  prompt was the bottle; stepping right up to the bottle still picks the bottle)
-            const score = d - facing * 1.0 - (h.who ? 0.3 : 0);
+            // (h.pull: a thing with one small spot of its own that somebody may stand on all day; a person can be spoken to from any side)
+            const score = d - facing * 1.0 - (h.who ? 0.3 : 0) - (h.pull || 0);
             if (score < bs) { bs = score; best = h; }
         }
         return best;

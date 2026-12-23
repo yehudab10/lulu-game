@@ -363,7 +363,7 @@ export function build(rt, V, api) {
     const pl = PLACES[where];
     const seen = sf && S.h[home.key] && S.h[home.key].seen;
     const peek = freeSpot(rt, P0.x, P0.z);
-    rt.hot({ id: "safe_peek", x: peek.x, z: peek.z, r: 1.05, label: () => st.obj ? safeLabel(st) : preLabel(st, pl),
+    rt.hot({ id: "safe_peek", x: peek.x, z: peek.z, r: 1.05, pull: 0.6, label: () => st.obj ? safeLabel(st) : preLabel(st, pl),
         action: r2 => st.obj ? openDial(r2, st) : doPeek(r2, st) });
     if (sf && seen && kind === "cabinet" && V.cabinet) {
         // (she found it before: the right drawer stands open, the cash box in it)

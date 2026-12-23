@@ -20,6 +20,7 @@ const PHONE = { width: 390, height: 844 };
 
 module.exports = {
   name: "bankjob",
+  fast: "real",      // (two friends on the relay: the invitation, the leave and the seats travel in real time, and the thinned clock had run past them)
   viewport: PHONE,
   hasTouch: true,
   query: Q0,
@@ -175,6 +176,8 @@ async function body(t, guests) {
     t.check("the friend left: she's out of it at once", await A.game(`!ctx.heist.debug.crew.C.mine`));
     const offH = await Hp.until(`!ctx.heist.debug.crew.C.mine`, "host: the job's off when her only friend leaves", 30000);
     t.check("…and on the host's screen the job's off (a quiet line, no pop-up)", offH && /off/.test(await g(CHIP)), await g(CHIP));
+    await t.frames(45); const still = await g(CHIP);
+    t.check("…and it stands long enough to be read (a second and a half on)", /off/.test(still), still);
     t.check("leaving cost nobody anything", (await A.game(`L3.wallet.coins`)) === c0.a + da);
   } else t.check("a second bank job can be offered (the cooldown bypassed for the test)", false, why2);
 
