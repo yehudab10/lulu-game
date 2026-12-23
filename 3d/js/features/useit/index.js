@@ -287,6 +287,8 @@ on("run:start", () => { U.sitting = null; });
 ctx.useit = {
     seats(fn) { U.providers.push(fn); return () => { const i = U.providers.indexOf(fn); if (i >= 0) U.providers.splice(i, 1); }; },
     get sitting() { return U.sitting; },
+    /** Up she gets (the coach she sat waiting for is here). */
+    getUp() { if (U.sitting) U.wantUp = true; },
     /** A moving seat's place on this screen (the bus): fn(id) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
     spot(fn) { U.spots.push(fn); },
     /** Open ground of ours inside a town block (Lakewood's half-court): fn(x, z) → true there. ctx.useit.onLot(x, z) is
