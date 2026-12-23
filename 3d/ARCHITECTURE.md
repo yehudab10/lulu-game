@@ -7281,7 +7281,7 @@ first]: the camera takes a stretch out of the middle, the shadow pass (three's `
 * **At sea**: `sea.js` is the whole trip without a picture (Node sails it): `begin(tier)`, `step(K, dt, stick, more walls)` → events, `pilot(K)`, `calm(M, K, dt)`. `sail.js` is a `ctx.foot.script`: F.pos stays at the wheel's berth place, the ship's group and her figure move, `B.away` turns the decks off. What's out there is built on the first trip of a visit.
 * **A seat on something high** (useit): `floor` = how high she stands before and after.
 * **THE BILLS take anybody's thing**: `ctx.highlife.addKeep({ id, owns, lines, rows, billed, behind(weeks), paid })`, `ctx.highlife.settle(n)`.
-* **Party parity / golden rule 11:** the ship for sale is the same for everybody; people on the decks are seen at their height; the horn, the trip and her own ship are hers so far (friends: step 4 of the plan). No server change, no new message. Shabbos: no trips, no business, the decks are open.
+* **Party parity / golden rule 11:** the ship for sale is the same for everybody; people on the decks are seen at their height; in a 🎉 group a friend without a ship sees hers (`ya` = [size, name] on the group's own update, the name checked again; while she sails + [x, z, heading, speed, gate], at the update's own rate) and whoever is on its deck comes along on the couch by the wheel (seats 1310–1314, `abs`; 1319 = the wheel). Strangers see the ship for sale and people on it at their height. Her petition, neighbor, stowaway: her own story. No server change, no new message. Shabbos: no trips, no business, the decks are open.
 
 ## One block of Avenue J (`features/artblock/`, roadmap 91 — ON for MEDIUM + HIGH since 2026-12-23; `?artblock=0 / 1 / check`)
 

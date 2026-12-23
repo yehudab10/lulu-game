@@ -585,7 +585,7 @@ function step(rc, p, dt, road, cam) {
     st.lastX = tmpP.x; st.lastZ = tmpP.z; st.lastAt = clock();
     const fx = Math.sin(tmpP.h), fz = Math.cos(tmpP.h), rx = -Math.cos(tmpP.h), rz = Math.sin(tmpP.h);
     rc.vx = fx * o.vs + rx * o.vd; rc.vz = fz * o.vs + rz * o.vd;
-    rc.v.root.position.set(tmpP.x, Math.max(0, o.y), tmpP.z);
+    rc.v.root.position.set(tmpP.x, rc.foot && rc.footY > 0 ? 0 : Math.max(0, o.y), tmpP.z);          // (on foot her height is her feet's — animateWalker puts her there: with this one too she stood twice as high, on the red steps and on a ship's deck)
     rc.v.root.rotation.y = h;
     const accel = dt > 0 ? (o.vs - prevSpeed) / dt : 0;
     const honk = !!(o.f & 4);

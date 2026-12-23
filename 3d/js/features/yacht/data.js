@@ -4,7 +4,8 @@ export const SWITCH = { on: true };
 
 /** Where it lies, in Coney Island's own metres: the stern's middle. The bow points down the beach (+x), +z is the open sea. */
 export const BERTH = { x: -48, z: 172 };
-export const NEIGHBOR_AT = { x: -44, z: 236 };
+/** …and the neighbor's, by the size of hers: his bow always sticks out past it, from wherever you look. */
+export const NEIGHBOR_AT = [{ x: -18, z: 218 }, { x: 0, z: 232 }, { x: -44, z: 250 }];
 export const KNOTKIN_AT = { x: -56.5, z: 122 };
 
 /** What each ship costs, and what it eats (a played week of 7 nights, on Mr. Zeitlin's statement). */
@@ -122,4 +123,66 @@ export const SEA_SAY = {
     done: { clean: ["Not one scratch. I don't know what to do with my face.", "Nobody screamed. I'll write to my mother."], some: n => `A scratch. ${n === 1 ? "One" : n} of them. In the business we call that 'character', and the paint shop calls it a boat payment.`, lots: ["We hit most of it. What we didn't hit, waved.", "The good news is, the anchor is fine."] },
     bill: n => `The paint comes to ${n.toLocaleString("en-US")}. It goes on the bill.`,
     how: { touch: "Stick: steer · up is faster · drag to look", pad: "Left stick: steer, up is faster · {honk} horn · {camera} view · {back} take her in", keys: "Arrows: steer, up is faster · H: horn · C: view · Backspace: take her in" },
+};
+/** 🚢 The neighbor, who has a longer one (his name is Yiddish for exactly that). */
+export const NB = {
+    name: "Mr. Langer", emoji: "🔭", color: "#22314A", ship: ["LANGER", "LANGER STILL", "LANGER THAN THAT"], more: 9, broom: 40,
+    who: { key: "npcMan", colors: { Top: "#22314A", Bottom: "#F3EEE2", Hair: "#5D4037" } },
+    arrive: ["A letter, in very expensive paper: \"I see you've bought a boat. How nice. I've anchored next to you. Nine feet longer. You can't miss me. Warmly, Langer.\"",
+        "\"I see you've gone up a size. Good for you. So did I. Nine feet. It's always nine feet. Warmly, Langer.\"", "\"There isn't a longer one, Knotkin tells me. He's right. So I nailed a flagpole on the front. Nine feet. Warmly, Langer.\""],
+    label: "🔭 SHOUT TO MR. LANGER",
+    calls: ["AHOY! NICE LITTLE BOAT!", "I'M NOT LOOKING! I'M ENJOYING THE VIEW! YOU'RE IN IT!", "IS THAT A POOL OR DID SOMEBODY SPILL?", "I CAN SEE YOUR LUNCH! IT LOOKS GOOD!", "NINE FEET! IT'S NOTHING! IT'S JUST NINE FEET!"],
+    hello: [["AHOY, NEIGHBOR! Lovely little thing. Is it the TENDER? Where's the big one?", "You're wondering how long mine is. You weren't? You are now."],
+        ["Oh, you got a LONGER one! I noticed. I noticed from Tuesday. Then I went to see Knotkin.", "Two hundred windows! I counted. I have two hundred and nine."], ["That's the longest there is? It is not. Look at the front of mine. It's a flagpole. LEGALLY it's a ship.", "I don't sleep much. I lie there and I think: nine feet."]],
+    rows: { how: "How long IS yours?", why: "Why do you keep looking over?", wave: "Wave. Nicely.", broom: n => `Nail a broom on MY bow · ${n} coins`, tea: "Come over. There's kugel.", no: "Go back to my pool" },
+    how: ["Nine feet longer. I had it measured. I had YOURS measured. The man was very discreet. He wore a wetsuit.", "Longer. My whole life, longer. It's on the mailbox."],
+    why: ["I'm NOT looking over. …You had soup yesterday. Six people. They were laughing about something. What was it?", "It's quiet here. A hundred and ten rooms. You know how many people are on it? Me. And a man who polishes. He goes home at five."],
+    wave: ["He waves back with both arms. He keeps waving. He's still waving.", "He waves. He checks if anybody else saw him get waved at."],
+    broomSay: ["Captain Fishbein nails it on himself. You're a foot longer. Across the water, something is being unscrewed from a wall.", "Two brooms, end to end. It's a very clean ship.", "A third broom. A gull lands on it. It comes off. The gull keeps it."],
+    broomBack: ["I SAW THAT! I HAVE A MOP!", "TWO BROOMS! I HAVE A CURTAIN ROD!", "…This is stupid, isn't it. I had a very good curtain rod."],
+    tea: ["He's over in four minutes. He brought a cake. He brought his own chair, in case.", "It's nice. It's SMALL, but it's nice. Who are all these people? They're the CREW? You KNOW them?",
+        "Everybody thinks I want the longest one. I wanted somebody to come and look at it.", "You see that fellow in the little sailboat? He waved to me once, in March. I think about it.", "Is there more of the kugel. …Can I hold the towel."],
+    gone: "\"I sold it. All nine feet. The day I sold it I slept until noon. If you look past your anchor you'll see me. I'm the second sailboat. You can't miss me. Actually, you can. It's WONDERFUL. Langer.\"",
+    out: ["AHOY! It's me! Look how SMALL!", "My whole boat fits in your pool! I measured!", "He's teaching me not to wave. I'm terrible at it."],
+    sold: "\"You SOLD it? Now what am I supposed to be longer than? I've had the flagpole put in storage. Langer.\"",
+    longer: "There's one behind the curtain. I don't show it to people. I'm showing it to you.", longest: "There isn't a longer one. I looked. There's only a longer dock bill.",
+    longerRow: p => `Trade up · ${p.toLocaleString("en-US")} coins`, broke: "For the one behind the curtain you need more than that. I'll close the curtain.",
+};
+/** 🍲 The family comes for dinner. */
+export const FAM = {
+    label: "🍲 HAVE THE FAMILY OVER", tab: "The yacht · dinner for the family", cost: 90, again: "They just got off the Q home. Ima's still telling the train about it.",
+    who: { ima: ["Ima", "imaPerson", "👩"], abba: ["Abba", "lawAbba", "👨"], dina: ["Dina", "dinaPerson", "👧"] },
+    seats: { ima: 1, abba: 2, dina: 6 },
+    beats: [["", "They come over the plank one at a time. Ima has a cooler. Abba has a cooler. Dina has a life jacket, on top of a life jacket."],
+        ["ima", "It's very nice. It's very BIG. Who dusts it?"], ["dina", "There's a pool! It's MY size! Why is it my size?"], ["abba", "What does it get to the gallon? …Don't tell me. I'm eating."],
+        ["?", "Ima opens the cooler. It's an entire dinner. You have a kitchen with two people in it.", ["Ima, there's a COOK.", "I'm starving. Give."]],
+        ["ima0", "I'm sure she's lovely. I brought her a plate too. She looks thin."], ["ima1", "THAT'S my girl. Sit. Everybody hold your soup, it's going to the left."],
+        ["abba", "In my day we had a boat. It was a door. We were very happy with it."], ["dina", "Are we moving? Is it supposed to do that? Is it doing it on PURPOSE?"],
+        ["?", "Everybody looks at you. The lamp swings. \"So,\" says Ima. \"Is this… for us? Or is it for him, with the binoculars?\"", ["It's for us.", "…A little for him."]],
+        ["ima2", "Then it's exactly the right size. Eat."], ["ima3", "I know. I saw. When you were four you had the tallest block tower on the street. You also looked over the fence. Eat."],
+        ["", "Dina is asleep in two life jackets. Abba is polishing something that was already polished. Ima wraps the leftovers. There are more leftovers than there was dinner."]],
+    after: ["That was… nice. The ship's only the right size when they're on it.", "She left eleven containers. They're labeled. By DAY."],
+};
+/** 😬 What comes of it. */
+export const TR = {
+    raya: { name: "Mrs. Glazer", key: "npcWoman", emoji: "📝", color: "#C62828", colors: { Top: "#C62828", Bottom: "#263238", Hair: "#BDBDBD" }, at: { x: -27, z: 80.6 }, label: "📝 THE LADY WITH THE CLIPBOARD" },
+    pet: { steps: [18, 60, 140], bench: 600, trip: 250, tripTab: "The yacht · an hour at sea for the whole petition", dirt: "a yacht in front of the ocean", head: n => `WHO TOOK THE OCEAN? ${n} SIGN, ONE FLOATS`,
+        hello: [n => `Sign here. "GIVE US BACK THE OCEAN." ${n} names. It's about that boat, whoever's it is. …Why are you looking at me like that?`, n => `${n} signatures! Two of them are seagulls. We let them. They're affected.`],
+        rows: { sign: "Sign it", benches: n => `Buy the boardwalk taller benches · ${n} coins`, trip: "Invite everybody on it out to sea", no: "It's a very nice boat, though" },
+        signed: "Thank you, sweetheart. …Lulu. L-U… YOU'RE the boat!", benches: "Four-foot legs! We can see right over it! My feet haven't touched the ground since lunch. The petition is resolved.",
+        tripSay: ["The WHOLE petition? On the BOAT?", "Two hundred people, forty towels, one pool. Mrs. Glazer blew the horn herself. Twice.", "It's a lovely ocean, from in front of it. I'm tearing this up. …I'm keeping the clipboard."],
+        no: ["Nice! I'm sure it's nice! I'm sure there's a beautiful view from it! Of US!", "My late husband had a kite. A KITE. He never once parked it in front of anybody."],
+        over: "The ocean is back. I looked at it for an hour. It's bigger than I remembered. We're putting the clipboard away. — Mrs. Glazer" },
+    stow: { name: "Heshy", key: "npcMan", emoji: "🛟", color: "#EF6C00", colors: { Top: "#F9A825", Bottom: "#5D4037", Hair: "#8D6E63" }, label: "🛟 WHO'S THAT?!", labelCrew: "🛟 TALK TO HESHY",
+        hello: ["Shh. I live here. Since Tuesday.", "I came to look at the pool. It took one minute. Then I found the couch behind the couch. Did you know there's a room with only pillows? You didn't, right?"], ask: "You have forty-one rooms. I counted, at night. I'm using a corner of one.",
+        rows: ["Can you fold towels?", "Off. The plank is that way.", "Let me think about it"], hired: "Can I fold TOWELS? Motty can teach me the swan. I'll sleep standing up, so it's not living here. It's a night shift.",
+        out: "Fair. Fair! It was a beautiful Tuesday. I left you a list of the lightbulbs that are out.", stay: "Take your time. I'm not going anywhere. That's the whole idea.", crew: ["I made a swan! It looks like a towel.", "Motty says I'm a natural. Motty says it slowly, but he says it.", "There's a room on the third floor that's just a hallway with a door at both ends. I dust it."] },
+    thief: { name: "The man in the rowboat", label: "⚓ HEY! THAT'S MY ANCHOR!", row: "Row, Shimmy, ROW! …Why aren't we moving?", lulu: "Is that… is that my ANCHOR?!", cost: 900, ask: "Two men, one rowboat, and your anchor. The rowboat is three inches out of the water. Now two.",
+        rows: ["Blow the horn", "Wait", "Throw them a life ring"], horn: "AAAH! TAKE IT! TAKE THE ANCHOR! It's not even ANCHORED to anything!", wait: "You wait. One inch. No inches. They keep rowing, very politely, all the way to the bottom of three feet of water, and walk home.",
+        help: "You're a mensch. We'll bring it back. We'll bring it back WASHED. Shimmy, say thank you to the lady." },
+    launch: { name: "Sergeant Wasser", key: "npcWoman", emoji: "🚨", color: "#1565C0", colors: { Top: "#0D47A1", Bottom: "#0D1B3E", Hair: "#212121" }, fine: [220, 520, 1100],
+        hello: ["Harbor Unit. Do you know how many stairs that is? I'm a BOAT cop. I don't do stairs."], charge: n => `I have a pier, a horn and nine hundred car alarms on this pad. It comes to ${n.toLocaleString("en-US")}.`,
+        rows: { pay: n => `Pay it · ${n.toLocaleString("en-US")} coins`, talk: "It's my first ship!", tour: "Would you like to see the pool?" }, paid: "Thank you. Keep it slow by the beach. Two miles an hour. You can WALK that. Walk it.",
+        talked: "Your first. …My first was a kayak. I hit a wedding. Go on. Don't make me climb this again.", notTalked: n => `That's what the man with the last one said. ${n.toLocaleString("en-US")}. The extra is for the stairs.`,
+        tour: ["…I have two minutes.", "That's the POOL? The ANCHOR'S bigger than the — oh, that's wonderful. Is somebody warming those towels?", "I didn't see anything. There's no box on this form for 'delighted'."], tourAgain: "I've seen the pool. It's still small. Sign here." },
 };

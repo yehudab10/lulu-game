@@ -9,17 +9,16 @@ import * as H from "../../hud.js";
 import { css } from "../../core/ctx.js";
 import { input, addTouchButton, rumble } from "../../input.js";
 import { dissolve } from "../../core/transition.js";
-import { Parts, person as figure, tile, nightK } from "../coney/kit.js";
+import { Parts, person as figure, tile } from "../coney/kit.js";
 import { how, calm as calmScreen } from "../coneypark/kit.js";
 import { ORIGIN } from "../coney/layout.js";
 import { BERTH, WHO, L, TRIAL, SEA_SAY as T } from "./data.js";
 import { SHIPS, HELM, Y, halfAt } from "./decks.js";
 import * as SEA from "./sea.js";
 import { B, addPiece, action, put, refresh, WX, WZ } from "./berth.js";
-import { S, shut, next, pick, note, mine } from "./index.js";
+import { S, shut, next, pick, note } from "./index.js";
 import { PP, luluSays } from "./people.js";
 import { BK } from "./broker.js";
-import { shipMats, lights } from "./hull.js";
 import * as SND from "./sound.js";
 
 export const SL = { on: false, K: null, M: null, g: null, view: 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, log: [], auto: false, others: [], force: {}, phase: "" };
@@ -188,4 +187,4 @@ function camera(dt, me) {
 }
 Object.defineProperty(ctx.yacht, "sailing", { get: () => SL.on, configurable: true });
 Object.assign(ctx.yacht.debug, { SL, SEA, cast, horn });
-export { shipMats, lights, figure, nightK, mine };
+export { build as buildSea, place, wake, floaters };

@@ -30,5 +30,21 @@ same place on both screens, whoever's ship each of them sees.
 - `ctx.yacht.artSpots()` → `[{ id, room, x, y, z, ry, w, h, name }]`: the walls below that can hold a picture (ci/gallery, roadmap 96).
 - Events: `yacht:bought` · `yacht:sold` · `yacht:aboard` · `yacht:trip` · `yacht:horn` · `yacht:hit` · `yacht:towed` · `yacht:dinner` · `yacht:blocked`.
 
-## Done
-- 2026-12-23: steps 1 + 2 (the ship, the broker, the decks, the room, THE BILLS; the wheel, the round, the horn). ON.
+## Done (2026-12-23, all four steps built, ON)
+1 + 2: the ship, Knotkin, the decks, the room, THE BILLS; the wheel, the round, the horn. 3: Mr. Langer, trading up, the family's dinner, the
+after-party. 4: the petition + the Shmooze, Heshy, the anchor thieves, Sergeant Wasser, a friend's ship and coming along, eight tales.
+
+## Changed outside `features/yacht/` (all small, additive)
+`useit` a seat's `floor` · `foot` / `party` / `multiplayer` her feet's height up to 12 m (was 4) · `party/remote.js`: a friend on raised ground stood
+twice as high (the red steps too) · `coney/shore.js` no wave while she's aboard · `highlife` `addKeep` + `settle` · `connect/tales.js` 8 tales · `heist/bank.js` the room's id.
+
+## Left / ideas
+- The gallery (96): `ctx.art.addPlace` is called with `yacht:saloon` if `ctx.art` is there when the game boots; try it once both are on main.
+- Strangers don't see her ship, only the one for sale (a field on the public update would do it).
+- The helicopter (102): there's an H on the two longer ships at u 46, y 8 (a lawn chair stands on it). `features/chopper` may land there.
+- Not measured on a real phone. The ship adds ≤ 22 draws / ~30k triangles to the boardwalk's view (the longest one, everything in it).
+- `coneyleaks` › "materials stay flat" is red with `?yacht=0` too (`interiors/roomkit.js › twin`): not from here.
+
+## Good to know
+`node scripts/smoke3d.js` with SMOKE3D_ONLY=yachtlook --shots, YL_OWN=1–3, YL_UPRIGHT=1 = every picture in 20 s.
+In the console: `ctx.yacht.debug.put(u, v, y, h)`, `.cast()`, `.SL.auto = true` (the captain steers), `.tr()`, `.arrive()`.

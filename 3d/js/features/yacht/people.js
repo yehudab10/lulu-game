@@ -7,6 +7,7 @@ import { spawnPerson } from "../../core/people.js";
 import { ensureModels } from "../../models.js";
 import { say, choose } from "../../core/dialog.js";
 import { Parts, Boards } from "../coney/kit.js";
+import { freeTree } from "../../core/kept.js";
 import { ORIGIN } from "../coney/layout.js";
 import { BERTH, KNOTKIN_AT, WHO, SIGN, L, DUCK, TRIAL, KEEP } from "./data.js";
 import { Y, POOL, HELM, DOOR } from "./decks.js";
@@ -21,6 +22,8 @@ export const PP = { list: {}, talk: 6, busy: false };
 const lulu = () => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; return F && F.lulu; };
 export const luluSays = (t, s = 2.8) => { const p = lulu(); if (p && ctx.foot.say) ctx.foot.say(p.obj, t, s, { own: true }); };
 
+/** Somebody who isn't here any more: his own colours and shapes go with him (what's shared stays: core/kept.js). */
+export function gone(p) { if (!p) return; const o = p.obj; o.removeFromParent(); if (p.dispose) p.dispose(); freeTree(o); }
 /** A person who stands at a place and does something with his hands. at: { x, y, z, h } in `parent`'s metres. dress(P): what he has on / holds. */
 function stand(parent, id, at, M, dress = null) {
     const W = WHO[id], O = { id, at, home: Object.assign({}, at), t: Math.random() * 9, p: null, gone: false };
@@ -28,7 +31,7 @@ function stand(parent, id, at, M, dress = null) {
         if (O.gone) return; const p = O.p = spawnPerson(W.key, { colors: W.colors, role: "clerk" }); p.obj.position.set(at.x, at.y, at.z); p.obj.rotation.y = at.h; p.obj.name = "yacht_" + id; parent.add(p.obj);
         if (dress) { const P = new Parts(); dress(P); O.extra = P.build(p.obj, M); for (const m of O.extra) m.castShadow = false; }
     }).catch(e => console.warn("[yacht]", id, e));
-    O.free = () => { O.gone = true; if (O.extra) for (const m of O.extra) m.geometry.dispose(); if (O.p) { O.p.obj.removeFromParent(); if (O.p.dispose) O.p.dispose(); } O.p = null; };
+    O.free = () => { O.gone = true; if (O.extra) for (const m of O.extra) { m.removeFromParent(); m.geometry.dispose(); } gone(O.p); O.p = null; };
     return O;
 }
 const _w = new THREE.Vector3();
