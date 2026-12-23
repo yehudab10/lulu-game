@@ -108,7 +108,7 @@ export const L = {
     standbyWon: "STANDBY: LULU? …Lulu! There's a seat. Middle. Next to a man eating a whole salami.",
     statusNone: "No ticket yet",
     // (📱 the pinned row's line + the ticket row inside it, when there's no ticket: say what to do, in words — ci/lookpass)
-    rowNone: "No ticket yet · tap to book",
+    rowNone: "The sea, the shuk, and no homework.", rowHome: "Pick your flight home.",
     pickNone: "Pick a flight below, or book at the TKA counter at JFK",
     passFirst: "A passport first (City Hall), then pick a flight",
     // the ✋ / 📱 status line

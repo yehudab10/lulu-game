@@ -37,7 +37,7 @@ on("boot", () => {
     if (!ctx.phone || !ctx.phone.add) return;
     ctx.phone.add({
         kind: "owned", id: "bigidea", order: 58, visible: () => E.live(),
-        row: () => { const n = E.needsHer() + MT.allWaiting(), g = E.going().length; return { icon: "💡", color: "#2F6FB5", title: UI.row, sub: n ? `${n} ${n === 1 ? "person has" : "people have"} something to say` : g ? `${g} going` : UI.rowSub, badge: n || "" }; },
+        row: () => { const n = E.needsHer() + MT.allWaiting(), g = E.going().length; return { icon: "💡", color: "#2F6FB5", title: UI.row, sub: n ? `${n} ${n === 1 ? "person has" : "people have"} something to say` : g ? `${g} going` : UI.rowSub, badge: n || "", none: !n && !g }; },
         render: (el, api) => SC.phonePage(el, api),
     });
 });

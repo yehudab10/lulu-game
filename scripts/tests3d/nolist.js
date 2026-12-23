@@ -6,7 +6,7 @@ module.exports = {
   save2d: null, save3d: { settings: { quality: "low" } },
   async run(t) {
     const g = t.game, clean = () => t.L(`(() => { const c = __lulu3d.ctx, txt = document.body.innerText || ""; return { chip: !!document.querySelector(".day-chip:not(.park-chip)"), beam: !!(c.scene.getObjectByName("DayBeacon") || {}).visible, active: c.day.active, list: c.day.list().length, line: c.day.imaLine(true), next: c.day.next(), words: /Ima.s list|Not today, Ima/i.test(txt) }; })()`);
-    const ok = r => !r.chip && !r.beam && !r.active && !r.list && !r.line && !r.next && !r.words;
+    const ok = r => !r.chip && !r.beam && !r.active && !r.list && (!r.line || /^Good (Shabbos|Yom Tov)/.test(r.line)) && !r.next && !r.words;
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "at her door", 90000)) return;
     const said = new Set(); for (let k = 0; k < 14; k++) { await t.frames(45); { const x = await t.L(`((__lulu3d.ctx.places.home.depart() || {}).line) || ""`); if (x) said.add(x); } if (k === 4) await t.shot("door"); }

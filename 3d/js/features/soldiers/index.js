@@ -73,7 +73,7 @@ function person(o) {
     const w = !!o.w;
     const e = Object.assign({
         id: "s" + V.ents.length, kind: "patrol", x: 0, y: 0, z: 0, h: 0, s: 1, phase: Math.random() * 6, t: Math.random() * 10, seed: Math.random() * 6,
-        state: "route", walkV: 0, faceTo: null, faceT: 0, talkT: 0, pointT: 0, waveT: 0, stopT: 0, shakeT: 0, kickT: 0, sayT: 0, li: 0, met: false, anchor: null,
+        state: "route", walkV: 0, faceTo: null, faceT: 0, talkT: 0, pointT: 0, waveT: 0, stopT: 0, shakeT: 0, kickT: 0, sayT: 0, li: Math.floor(Date.now() / 86400000), met: false, anchor: null,
         w, name: (w ? NAMES.w : NAMES.m)[nameK++ % 8], quiet: false, sit: false, hand: null,
     }, o);
     if (!e.cols) e.cols = { top: col(LOOK.top), bot: col(LOOK.bot), hair: col(LOOK.hair[Math.floor(Math.random() * LOOK.hair.length)]) };

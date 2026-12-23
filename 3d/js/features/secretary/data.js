@@ -70,6 +70,7 @@ export const LINES = {
     shabbos: "\"Shabbos. Nobody's here. Not even me, and I'm always here.\"",
     // her own
     row: "🗂️ Your secretary",
+    rowNew: "A secretary",
     rowNone: "Hire someone to keep your calendar",
     agency: "The Kvetch Temp Agency sends three this week:",
     hire: c => `Hire ${c.name} · ${c.wage} a day`,

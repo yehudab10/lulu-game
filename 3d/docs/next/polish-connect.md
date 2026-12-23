@@ -153,10 +153,28 @@ a whole shift (three calls), Glatt Mahal's street, her own house in the evening.
 **Tests:** `guests` (14 checks) + `guestrules` (node) are new. Close set on da087d9a, 86 files: 83 green. Red: `cityhall2` (mine: the next day's bill took the place of the stern letter and the lien; they have their own `about` now) ·
 `careersworld` (mine: a call that ends after its shift) · `earnshared` "B earned nothing" (green on the next run here and once on clean main 9b9e73ff; not explained). The first two fixed and green; `talk` (not in the close set; mine: Ima could name a place with no pin) fixed and green. The other 745 files `affected.js` names (hud.js is everybody's) were not run: the nightly's.
 
+## PART 9 (2026-12-23): 📱 My stuff, and a player of three weeks
+**My stuff.** Her homes have one row right under the Wallet (somebody waits at the door, coins or a bill in the mailbox, the bank; inside: Go there now / Show me the way / Start my days here: part 8's
+item 10), her shop one after it. A row may say `none: true`: she hasn't got one. It stands below under "Not yours yet", as an invitation (stocks, a ticket, a secretary, the big idea, a machine, going public, the arcade).
+**Played:** mornings, evenings, a Shabbos and the phone of a save with two houses, a shop, a nurse's job and three arrests (built by code), Midwood only; days = `Date` shifted, 11 starts. What it forgot, repeated or got wrong:
+1. ✔ **On Shabbos morning Ima sent her to work.** "Do a little job, gelt doesn't grow on trees", three shifts in shut shops, photos for the paper. Now no list and she says so, no shifts, no photos (`restday`). NOT looked at: 💼 side jobs in the car (`hustle`), the depot, rides.
+2. ✔ **Every day began with the same sentences.** The town's counter of what Lulu has said (`town/life.js`), its group chat, the people with a few lines (town, rest areas, yeshiva, soldiers, Mrs. Adler) and her thoughts walking alone started at line 1 at every start. Kept now, or begun by the day; five thoughts became twenty, and some are about her own life (`MINE`).
+3. ✔ **After about two weeks nobody came to her door again** (eleven chapters, all told). Now: reasons that come back (Knish with her shoelaces, Knish after five quiet evenings, a customer about the empty shelves, somebody who heard the town's biggest news), five new chapters, and THE HOUSEWARMING she can feel coming; the plate stays on the wall.
+4. ✔ Her mornings at her own door were silent: a word about last night, else about the day (`MORNING`).
+5. ✔ Ima's fun thing: a pool of four, by a hash ("pet a dog" three days running); her "new place" every third day was always the same one (day % 3, every 3 days). Nine things, the whole pool goes round first.
+6. ✔ A face in the dialog box was the wall behind a person whom the room had made see-through (`core/portrait.js`: everybody's).
+**Seen by eye, both ways up:** My stuff, the homes page, the shop's page (sideways), the housewarming in a two- and a three-room house, the plate, Knish. **Only checked as data:** the other new chapters, the three who heard the news, the customer, Knish's quiet evenings, `cook`, "Show me the way" to a rented house on the street itself.
+**Tests:** new `mystuff`, `restday`; `guests` + `guestrules` grew. Results of the close set: at the end of this part.
+**The close set** (117 files, on the commit before the shots for each speaker and before the last merge of main): 114 green. Red: `hudaway` (red on clean main too: it pins a day, then finds no list) · `careers2` (the clerk's random form; green on the next
+run) · `phonestore2` "back out" (not mine: 1 of 5 runs on clean main fails the same way: the test's own presses answer "Stay a bit"; here 2 of 3). The other ~740 files `affected.js` names (`core/portrait.js` is everybody's) were not run: the nightly's.
+**Trap:** a merge with a conflict in `notes.js`, and the commit was in the same command: markers in a commit (never pushed). Merge, look, guard, then commit.
+
 ## HAND-OVER (for the next session)
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
 calls work already, a shop's customer, a passenger, a won case would be a row each (`GUESTS`) · nothing yet follows from Mrs. Fefferkorn's `warm` except her own words.
-**The play page is gone with each container** (it isn't in git). Rebuild it from item 4 below; worth having: `day("2026-11-17T19:30")` = an init script that shifts `Date` + the same date in `shabbosDate` / `seasonDate`, and a save put in by an init script
+**Part 9's own leftovers:** a player with a second business, a Lakewood home, a warrant, a pet, a car loan: not played · the rest of Shabbos (side jobs in the car) · neighbors on the street don't know they were at her housewarming except by the tale ·
+friends' visits (`together`) still know none of these people · upright, the first picture of the housewarming cuts people off until the lens has looked round.
+**The play page is gone with each container** (it isn't in git; name every feature in `&enable=`, also the ones that aren't a folder: `talk`, `landlady`, `safes`… = every `ctx.enabled("…")` in 3d/js). Rebuild it from item 4 below; worth having: `day("2026-11-17T19:30")` = an init script that shifts `Date` + the same date in `shabbosDate` / `seasonDate`, and a save put in by an init script
 (the game saves over localStorage on its way out).
 **Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
 

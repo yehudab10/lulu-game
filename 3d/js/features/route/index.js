@@ -513,7 +513,7 @@ export function renderPin(el) {
 function addPin() {
     if (!ctx.phone || !ctx.phone.addPin) return;
     ctx.phone.addPin({ id: "route", order: 67, visible: () => live() && (S.machines.length > 0 || S.loose.length > 0 || !!S.metMottel),
-        row: () => { const n = S.machines.length, k = needs(); return { icon: "🥤", color: "#C62828", title: "My route", sub: n ? `${n} machine${n === 1 ? "" : "s"}${k ? ` · ${k} need${k === 1 ? "s" : ""} you` : " · all selling"}` : "Mottel's machines", badge: 0 }; },
+        row: () => { const n = S.machines.length, k = needs(); return { icon: "🥤", color: "#C62828", title: n || S.loose.length ? "My route" : "A vending machine", sub: n ? `${n} machine${n === 1 ? "" : "s"}${k ? ` · ${k} need${k === 1 ? "s" : ""} you` : " · all selling"}` : S.loose.length ? `${S.loose.length} on Mottel's truck. Find ${S.loose.length === 1 ? "it" : "them"} a corner.` : "Buy one from Mottel. It sells while you're out.", badge: 0, none: !n && !S.loose.length }; },
         render: renderPin });
 }
 

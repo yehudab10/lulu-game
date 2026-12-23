@@ -58,6 +58,14 @@ export const TALES = [
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
     // ── 🚪 at her own door (guests.js) ──
+    e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
+        street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],
+        food: ["We made the cake for your party. Six people came in to tell me it was a secret. In a line."], law: ["Knish came back from your party with frosting on his badge. He says it's evidence."],
+        shop: ["They were in here a week, whispering about balloons. I said, she'll never guess. You never guessed!"] }),
+    e("guestClean", "guests:tale", x => x.id === "guestClean", 1, "stayed out of trouble a whole week", {
+        law: ["A week without you. We got so much done. It was awful."], ima: ["Officer Knish told me you're CLEAN. I said, she was always clean. It's her driving that's dirty."], street: ["I heard the police came to your house to say NOTHING happened. My husband wants that too."] }),
+    e("guestStore", "guests:tale", x => x.id === "guestStore", 1, "filled {her} shelves because {she} said {she} would", {
+        street: ["Mrs. Shtark says your store keeps its word. Mrs. Shtark doesn't say that about her own SON."], food: ["I hear your shelves are full. Good for you. Not TOO full. I also sell things."], shop: ["You promised a customer, and then you did it? You're making the rest of us look bad."] }),
     e("guestPlate", "guests:tale", x => x.id === "guestPlate", 1, "brought the neighbor's plate back", {
         street: ["You gave Mrs. Fefferkorn her plate back? CLEAN? She held it up on the stoop. For everyone."], ima: ["Mrs. Fefferkorn called me about a plate. Eleven minutes. I raised you right. That's what she said. I wrote it down."],
         food: ["You're the one who returns plates! I have four trays out in this neighborhood. FOUR. Could you talk to people?"] }, { marks: { kind: 1, trusted: 1 }, saw: ["rubin"] }),
