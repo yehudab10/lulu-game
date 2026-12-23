@@ -33,6 +33,8 @@ export const LEADS = [
     L("farm", 1, "Kugel Acres", "goats, eggs, and a goose with a grudge", "hw:farm", c => c.stat("farmVisits") > 0,
         ["Off the highway there's a farm. The goats will eat your sleeve. My kids still talk about it. So does my sleeve."],
         { say: { food: ["My eggs come from the farm off the highway, Kugel Acres. You could pick your own. You could bring ME some."] } }),
+    L("greenhouse", 1, "The Greenhouse", "at Kumquat Park: Mrs. Kern teaches you to make an app", "hw:campus", c => c.stat("metKern") > 0,
+        ["You're always on that phone. MAKE something on it! There's a Mrs. Kern in a greenhouse at Kumquat Park. She taught my husband. My HUSBAND.", "My neighbor's boy made an app. It says when the kugel's done. He learned it from a lady in a greenhouse, off the highway."]),
     L("gym", 1, "Pincus's Gym", "a ring, a rope, and Pincus yelling", "midwood:ruckusgym", c => c.stat("ringWins") > 0 || c.visits("ruckusgym") > 0,
         ["Somebody bothering you? Go see Pincus at the gym. He's seventy-nine. He's NEVER been bothered."]),
     L("cityhall", 1, "City Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,

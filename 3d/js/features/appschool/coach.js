@@ -23,7 +23,7 @@ css("appschool", `
 @keyframes asNod { 40% { transform: translateY(3px) rotate(-4deg); } } @keyframes asIn { from { opacity: 0; transform: translateY(5px); } }
 .lphone .btn.as-go { flex: none; width: auto; max-width: 44%; min-height: 46px; padding: 6px 14px; border-radius: 15px; font-size: 15px; background: #FF8A3D; color: #fff; box-shadow: 0 3px 0 #C75C16; }
 .as-bar.long { flex-wrap: wrap; } .as-bar.long p { flex: 1 1 60%; } .lphone .as-bar.long .btn.as-go { width: 100%; max-width: none; min-height: 48px; }
-.pa.as-on .pw-card > i, .pa.as-on .pa-err small, .pa.as-on .pw-hint, .pa.as-on .pa-sec { font-size: 13px; } .pa.as-on .lp-row small { font-size: 13px; } .pa.as-on .lphone .btn.pw-card { font-size: 14px; }
+.pa.as-on .pw-card > i, .pa.as-on .pa-err small, .pa.as-on .pw-hint, .pa.as-on .pa-sec { font-size: 13px; } .lphone .as-on .lp-row small, .lphone .lp-row[data-as-door] small, .lphone .lp-row[data-as-map] small { font-size: 13px; } .lphone .lp-row[data-as-map] small { -webkit-line-clamp: 3; } .pa.as-on .lphone .btn.pw-card { font-size: 14px; }
 .lphone .btn.as-go.focus { transform: none; box-shadow: 0 0 0 3px #fff; }
 .as-ideas { margin: -2px 0 2px; }
 .lphone .btn.pa-chip.as-idea { background: #E4F2DC; box-shadow: 0 3px 0 rgba(47, 93, 58, .22); }
@@ -222,7 +222,7 @@ function finish(d) {
     S.done[L.id] = today(); S.apps[L.id] = d.id; S.at = null; R.les = null; saveSoon();
     R.fin = { les: L.id, first, app: d.name, glyph: d.glyph, colour: d.colour, lines: L.yanky(c) };
     if (first) emit("stat", { id: "appLessons", n: 1 });
-    A.stopApp();
+    A.stopApp(); A.NAV.page = "home";
     emit("appschool:done", { les: L.id, first, app: d.name });
     if (COACH.room && COACH.room(R.fin)) return;          // (in the greenhouse: the phone goes down and Yanky tries it for real)
     A.NAV.page = "school"; go({ top: true });
@@ -237,7 +237,7 @@ function doorRow() {
 }
 const sayRow = (who, text) => `<div class="as-say ${who}"><span class="as-mug">${who === "kern" ? kern("brow") : yanky()}</span><p>${esc(text)}</p></div>`;
 function drawPage(el) {
-    WS.load(); const a = at(), n = next(), F = R.fin; let h = `<div class="pa" style="--pc:#2F7D4A">`;
+    WS.load(); const a = at(), n = next(), F = R.fin; let h = `<div class="pa as-on" style="--pc:#2F7D4A">`;
     if (F) {
         h += `<div class="as-hero">${pot(2)}<b>${esc(F.app)}</b></div>` + F.lines.map(([w, t]) => sayRow(w, t)).join("");
         if (n) h += `<button class="btn pa-btn b-primary" data-les="${n.id}">Next: ${esc(n.name)}</button>`;

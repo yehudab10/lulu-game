@@ -168,7 +168,7 @@ function buildStore(rt) {
         });
         if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
-    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : ctx.appschool && ctx.appschool.on ? "Apps on Kumquat phones. There's a space at the end: YOURS HERE. Under it, in pencil: \"ask Mrs. Kern, in the greenhouse\"." : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
     // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
     sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
         g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);
@@ -280,7 +280,7 @@ async function askTova(rt) {
         ["🎤 The keynote", "💼 Working here", "🗺️ What's where", "Not now"], S);
     if (i === 0) return rt.say(TOVA, sh.on ? "It's on now — the dome by the plaza. Slip in at the back, nobody will notice. Everybody will notice." : `Next keynote ${inWords(sh.inSec)}, in the dome by the plaza.`, S);
     if (i === 1) { const d = openDesk(rt); if (d) return d; return rt.say(TOVA, "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The elevator needs a badge. So: soon.", S); }
-    if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The lab's on the left, behind the hedge. Don't go in the lab.", S);
+    if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The greenhouse on the plaza is Mrs. Kern: she teaches people to make apps. The lab's on the left, behind the hedge. Don't go in the lab.", S);
     return null;
 }
 defineInterior({

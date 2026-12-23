@@ -154,6 +154,9 @@ export const TALES = [
     s("grad", "kollegeGraduated", 3, "graduated", {
         street: ["Mazel tov, the graduate! What did you study? Don't explain it. Just mazel tov."], ima: ["The diploma is on the wall. The wall is in the living room. People walk in and it's the first thing."],
         food: ["A graduate! Now you can read the menu to my father-in-law."], hall: ["Congratulations on the degree. You'll still need the form."] }, { marks: { trusted: 1 }, saw: ["ima", "rubin"], not: ["kollege"] }),
+    e("madeApp", "appschool:done", x => x.first && x.les === "home", 2, "made an app", {
+        street: ["You made an APP? My phone won't even open the flashlight. Make me a flashlight."], ima: ["Mrs. Kern called. She says your button works. She never calls. I'm putting it on the fridge. How do I put it on the fridge?"],
+        food: ["I hear you make apps now. Make one that tells people the pie is hot. They never believe me."], money: ["An app. My nephew has an app. He also has a second mortgage. Yours sounds better."], shop: ["You're the one with the app! Does it know where MY home is?"] }, { marks: { trusted: 1 }, saw: ["ima", "rubin"], not: ["appsGreenhouse"] }),
     e("semGrad", "purpose:graduated", () => true, 3, "finished {her} year in Jerusalem", { street: ["A whole YEAR in Jerusalem! Say something in Hebrew. …That's 'falafel.' Good enough."], ima: ["A year away and she comes back thinner. I'm fixing it. Sit."] }, { marks: { trusted: 1 }, saw: ["ima", "ruchie"] }),
     e("byline", "careers:news", () => true, 1, "wrote a story in the Shmooze", { street: ["I read your story in the Shmooze! You spelled my cousin's name wrong. She's thrilled."], hall: ["You write for the Shmooze. I have no comment. That's not a comment."] }, { saw: ["kvetchman"] }),
     e("election", "careers:election", x => x.phase === "shown" && x.won, 3, "won the election", {

@@ -113,7 +113,7 @@ module.exports = {
       await type(`#lpApp input[data-k="a0"]`, `"Pressed " .. cuont`);
       await clickText(/^Save$/);
       const cs = await cards();
-      t.check("a blank that PARSES but isn't right yet IS kept (half-built is normal): the card is flagged, with the reason and a guess", await count("#lpApp .pw-card.bad") === 1 && /Pip doesn't know `cuont` yet.*Did you mean count\?/.test(await q("#lpApp .pa-err") || ""), `${cs.join(" | ")} :: ${await q("#lpApp .pa-err")}`);
+      t.check("a blank that PARSES but isn't right yet IS kept (half-built is normal): the card is flagged, with the reason and a guess", await count("#lpApp .pw-card.bad") === 1 && /Pip doesn't know `cuont`.*Did you mean count\?/.test(await q("#lpApp .pa-err") || ""), `${cs.join(" | ")} :: ${await q("#lpApp .pa-err")}`);
       await tab("try");
       t.check("Try says it can't run yet and why, with the line", /It can't run yet/.test(await q("#lpApp .pa-err") || "") && /Line \d+: Pip doesn't know `cuont`/.test(await q("#lpApp .pa-err") || "") && await count("#paItems") === 0);
       t.check("…and her app's tile on the front page would carry a !", (await g(`${A}.drafts()`))[0].ok === false);

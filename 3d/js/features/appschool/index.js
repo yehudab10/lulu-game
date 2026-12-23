@@ -46,6 +46,8 @@ if (SWITCH.on && ctx.enabled(ID) && ctx.apps) {
 }
 
 
+on("boot", () => { if (live()) try { if (ctx.meta && ctx.meta.addBadge) ctx.meta.addBadge({ id: "greenThumb", icon: "🌱", name: "Green thumb", desc: "Grow an app from every one of Mrs. Kern's lessons", prog: s => [Math.min(LESSONS.length, (s.stats && s.stats.appLessons) || 0), LESSONS.length] }); } catch (e) { /* */ } });
+
 ctx.appschool = {
     get on() { return live(); },
     met: () => !!S.met, done: id => !!S.done[id], loan: () => !!S.loan,

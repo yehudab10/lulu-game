@@ -82,6 +82,7 @@ export const L = {
         "Welcome to Kumquat Park! Badges to the right, visitors to the left, kumquats in the middle.",
         "Morning! The keynote hall's the dome. Don't touch the dome. People touch the dome.",
         "Visitor? Left. Employee? Badge. Lost? Also left.",
+        "The greenhouse? Straight ahead. That's Mrs. Kern. She teaches people to make apps. Wipe your feet.",
     ],
     guardShut: [
         "We're closed today. Shabbos. Even the phones are resting. Come back after.",
