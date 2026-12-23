@@ -44,7 +44,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !platform.console,
 ctx.renderer = renderer;
 // the renderer's own render, before anything wraps it: helper passes (bloom, the reflection map) use it so
 // whatever counts renderer.render calls (tests, the perf harness) sees only the game's scene renders
-installCull(renderer, () => ctx.scene);      // (of a thing drawn many times only the copies in the picture — core/instcull.js)
+installCull(renderer, () => ctx.scene, () => ctx.lights && ctx.lights.sun);      // (of a thing drawn many times only the copies in the picture — core/instcull.js)
 const rawRender = renderer.render;
 ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

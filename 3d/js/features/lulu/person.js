@@ -796,7 +796,7 @@ function shadowCaster(template, obj) {
             if (m.geometry.index) x.setIndex(m.geometry.index);
             return x;
         });
-        try { const all = mergeGeometries(gs, false); g = all && thin(all, 0.032, { by: "bone" }); if (all) all.dispose(); } catch (e) { g = null; }      // (a dot of the shadow map is 0.045 m at best: 6,700 triangles → 2,000)
+        try { const all = mergeGeometries(gs, false); g = all && thin(all, 0.045, { by: "bone" }); if (all) all.dispose(); } catch (e) { g = null; }      // (a dot of the shadow map is 0.045 m at best: 6,700 triangles → 2,000)
         SHADOW_GEO.set(template, g || false);
     }
     if (!g) { for (const m of parts) m.castShadow = true; return null; }      // (couldn't merge: each part casts, as before)

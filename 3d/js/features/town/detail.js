@@ -6,7 +6,8 @@
 //   watch(mesh…)      from the moment it's built: sorted a few ms at a time while nothing else is going on, then at every draw
 //                     only the cells that touch the camera's view, without the pieces too small to see from there. Forgotten by itself
 //                     when its geometry is disposed.
-//   The sun's shadow pass draws the cells inside its box, and of them what throws a shadow one would miss (SHADOW m and more).
+//   The sun's shadow pass draws the cells inside its box whose shadow falls into the picture, and of them what throws a shadow one would
+//   miss (SHADOW m and more).
 // Nothing is made twice, nothing is remade, nothing is sent again; one draw a mesh as before (WEBGL_multi_draw: several stretches of a list in one
 // call. A device without it draws from the first of them to the last). Whoever else looks at the mesh (a ray) sees all of it.
 // OFF for one page: ?detail=0. In use: the towns' blocks (build.js), the code-built places (jerusalem/geo.js › Parts.build).
@@ -91,7 +92,7 @@ function* sortSteps(mesh) {
     g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g);
     const D = (mesh.userData.detail = { all: m, sun, n: N, num, box });
     mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on) draw(r, mesh, g, viewRanges(mesh, D, cam)); };
-    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on) draw(r, mesh, g, sunRanges(mesh, D, sunCam)); };
+    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on) draw(r, mesh, g, sunRanges(mesh, D, sunCam, cam)); };
     mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = null; g.drawRange.start = 0; g.drawRange.count = m; };
     g.drawRange.count = m;
     return D;
@@ -128,8 +129,8 @@ function sides(mesh, cam) {
     const e = _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(mesh.matrixWorld).elements;
     for (let s = 0; s < 6; s++) { const a = s >> 1, q = s & 1 ? -1 : 1; for (let k = 0; k < 4; k++) PL[s * 4 + k] = e[k * 4 + 3] + q * e[k * 4 + a]; }
 }
-function inside(b, o) {
-    for (let s = 0; s < 24; s += 4) { const x = PL[s], y = PL[s + 1], z = PL[s + 2]; if (x * b[x > 0 ? o + 3 : o] + y * b[y > 0 ? o + 4 : o + 1] + z * b[z > 0 ? o + 5 : o + 2] + PL[s + 3] < 0) return false; }
+function inside(b, o, L = PL) {
+    for (let s = 0; s < 24; s += 4) { const x = L[s], y = L[s + 1], z = L[s + 2]; if (x * b[x > 0 ? o + 3 : o] + y * b[y > 0 ? o + 4 : o + 1] + z * b[z > 0 ? o + 5 : o + 2] + L[s + 3] < 0) return false; }
     return true;
 }
 let R = new Int32Array(256), rn = 0;
@@ -152,9 +153,21 @@ function viewRanges(mesh, D, cam) {
     }
     return rn;
 }
-function sunRanges(mesh, D, cam) {
-    rn = 0; if (cam) sides(mesh, cam);
-    for (let k = 0, o = 0; k < D.n; k++, o += W) if (!cam || inside(D.box, k * 6)) add(D.num[o + 1], D.num[o + 2]);
+const PE = new Float64Array(24), SB = new Float64Array(6), _d = new THREE.Vector3();
+function sunRanges(mesh, D, cam, eye) {
+    rn = 0; let fall = 0;
+    if (cam) {
+        // (where a cell's shadow can lie: its box, pulled down along the light to a metre under the ground)
+        if (eye) { sides(mesh, eye); PE.set(PL); const e = _i.copy(mesh.matrixWorld).invert().multiply(cam.matrixWorld).elements; _d.set(-e[8], -e[9], -e[10]); fall = _d.y < -0.05 ? -1 / _d.y : 0; }
+        sides(mesh, cam);
+    }
+    for (let k = 0, o = 0, q = 0; k < D.n; k++, o += W, q += 6) {
+        const b = D.box; if (cam && !inside(b, q)) continue;
+        if (fall) { const t = (b[q + 4] + 1) * fall, x = _d.x * t, z = _d.z * t;
+            SB[0] = b[q] + Math.min(0, x); SB[3] = b[q + 3] + Math.max(0, x); SB[1] = Math.min(b[q + 1], -1); SB[4] = b[q + 4]; SB[2] = b[q + 2] + Math.min(0, z); SB[5] = b[q + 5] + Math.max(0, z);
+            if (!inside(SB, 0, PE)) continue; }
+        add(D.num[o + 1], D.num[o + 2]);
+    }
     return rn;
 }
 /** What would be drawn of a mesh, as [from, to, from, to…] in its list: from `d` metres away (all of its cells), or by "sun". (For tests.) */
@@ -183,8 +196,14 @@ function patch(gl) {
     gl.drawElements = function (mode, count, type, at) { if (PEND) x.multiDrawElementsWEBGL(mode, cnt, 0, type, off, 0, PEND); else one.call(gl, mode, count, type, at); };
     return x;
 }
+/** The next one to put in order: the nearest to the lens. */
+function nearest() {
+    let best = -1, d0 = Infinity; const eye = ctx.camera && ctx.camera.position;
+    for (let i = 0; i < TODO.length; i++) { const m = TODO[i], g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const d = eye ? _c.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(eye) - g.boundingSphere.radius : i; if (d < d0) { d0 = d; best = i; } }
+    if (best < 0) return TODO.shift(); const m = TODO[best]; TODO[best] = TODO[TODO.length - 1]; TODO.pop(); return m;
+}
 hook("tick", () => {
     if (!job && !TODO.length) return;
-    const t0 = performance.now(); do { if (!job) { const m = TODO.shift(); if (!m) break; if (!LIVE.has(m)) continue; job = sortSteps(m); } if (job.next().done) job = null; } while (performance.now() - t0 < TUNE.SLICE);
+    const t0 = performance.now(); do { if (!job) { const m = nearest(); if (!m) break; if (!LIVE.has(m)) continue; job = sortSteps(m); } if (job.next().done) job = null; } while (performance.now() - t0 < TUNE.SLICE);
 });
 export const debug = { LIVE, TODO, STEPS, get busy() { return !!job || TODO.length > 0; } };
