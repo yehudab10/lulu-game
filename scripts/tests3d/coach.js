@@ -94,6 +94,7 @@ module.exports = {
     t.check("…and is out on the highway", onHw, JSON.stringify(w));
     if (onHw) { await rail(10); await t.frames(30); await t.shot("coach-highway-window"); hwShot = true; }
     void hwShot;
+    await t.until(`(__lulu3d.ctx.coach.debug.CO.ride || { lens: {} }).lens.name !== "road"`, "the one look at the coach from outside is over", 15000); await t.frames(20);
     { const c = await camIn(); t.check("on the highway the camera is still inside the coach", !!c && c.ok, JSON.stringify(c)); }
     t.check("…no coins picked up on the way", (await wallet()) === after, String(await wallet()));
     // walk the clock down the highway to the exit (the real thing, in steps)
