@@ -21,6 +21,8 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **A phone that leaves its Wi-Fi keeps its friends** (batch 4, `core/line.js`) | a silent line: 65 s in the shared world, for ever in a group → 4 s when the phone says so, ~9 s when it doesn't |
 | **The camera on foot doesn't pop or rock beside a house** (batch 4, `core/camera.js`, test `glidewall`) | a wall coming between: 2–3.6 m nearer in ONE frame → at most ~1 m, begun a third of a second before; on her own lot it rocked every five frames and ended in her hair → it stands still in the clear; a glide with a wall on its way jumped halfway → cuts at once |
 | **New cars don't pop into their shine** (batch 4, `core/gfx.js › shine`, test `newpaint`) | every car stood dull for up to 1.5 s, then popped, its shader compiled twice; her own pink car was red when a game began → right in its first picture |
+| **A van stops for her round a corner too** (batch 4, `openworld/towntraffic.js › laneAhead`, test `towntraffic2`) | the claim looked straight ahead of the van's nose; at a corner each screen held it by itself (1.3 m apart, not hers to take). No claim was ever lost on the way: none was made |
+| `camsteady`'s now-and-then red ("camera jump 0.93", Forest Ave) | not the camera: a bus in her lane shoved the car the test drives on rails; the test clears it by its bodywork now. Shown by planting a bus (the same red on main), not caught in the red run itself |
 
 ### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
 | | ▶ PLAY can be tapped | title | in the game at home |
