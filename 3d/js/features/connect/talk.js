@@ -13,12 +13,13 @@
 //  ctx.talk = { line(kind, o) → text | "" (another place may ask) · has(id, days) · been(place) · tell(id, v) · heard() · on · debug }
 //  Events: talk:tale {id} (it happened) · talk:said {id, kind, where} · talk:lead {id, kind, where}.
 // ─────────────────────────────────────────────────────────────────────────
-import { ctx, on, emit, css } from "../../core/ctx.js";
+import * as THREE from "three";
+import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
-import { HOOKS as CROWD } from "../homes/crowd.js";
+import { HOOKS as CROWD, C as STREET, crowdSay } from "../homes/crowd.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { TELL } from "../react/data.js";
 import { holyNow } from "../storefronts/hours.js";
@@ -43,6 +44,7 @@ export const TUNE = {
     leadGap: 100,          // s between two leads
     again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
     sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
+    call: { first: 75, gap: 110, leads: 5, near: 2.6, far: 9, late: 22, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · not after this hour · from the car: how far, and only this slow, m/s)
     card: 2,               // "You heard about": at most this many on the Map
     tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
@@ -225,6 +227,43 @@ on("boot", () => setTimeout(() => {
     };
 }, 60));
 
+// 1b · 📣 …and she needn't ask: a new player who says hi to nobody walked Midwood for seven minutes and nobody wanted her to go anywhere
+//      (polish-connect part 11). Somebody she can SEE stops, waves and calls it across the sidewalk; the place goes on her Map as ever.
+//      Only while she has nothing on: no light on the Map, no goal line, no chase; never on Shabbos, never late, never a child.
+const _v = new THREE.Vector3();
+/** Somebody in the picture who could call out to her now (or null). */
+function caller() {
+    const T = TUNE.call, car = ctx.state === "playing", f = car ? ctx.car && ctx.car.pos : ctx.foot && ctx.foot.pos;
+    if (!f || !ctx.camera) return null;
+    let best = null, bd = car ? T.car : T.far;
+    for (const p of STREET.peds) {
+        if (!p.out || !p.vis || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0 || p.type === "talk") continue;
+        const d = Math.hypot(p.x - f.x, p.z - f.z);
+        if (d < T.near || d >= bd) continue;
+        _v.set(p.x, 1.6, p.z).project(ctx.camera);
+        if (_v.z < 1 && Math.abs(_v.x) < 0.7 && Math.abs(_v.y) < 0.8) { best = p; bd = d; }
+    }
+    return best;
+}
+function callOut() {
+    const T = TUNE.call, town = ctx.town && ctx.town.active ? ctx.town.id : "", F = ctx.foot;
+    // (on foot, or at the wheel when she's nearly standing: a stop sign, a queue)
+    const car = ctx.state === "playing" && ctx.car && Math.abs(ctx.car.speed) < T.slow, me = car ? ctx.car.pos : F && F.active && F.pos;
+    if (!live() || !(town === "midwood" || town === "lakewood") || !(car || ctx.state === "footRun") || !me || ctx.dialogOpen || ctx.paused) return "";
+    if (K.callAt0 == null) K.callAt0 = ctx.time;
+    if (Object.keys(S.told).length >= T.leads || holyNow() || ctx.time - Math.max(K.leadAt, K.callAt0) < (S.hi || Object.keys(S.told).length ? T.gap : T.first)) return "";
+    const h = (ctx.daytime && ctx.daytime.hourNow && ctx.daytime.hourNow()) ?? 12;
+    if (h >= T.late || h < 7 || (ctx.pins && ctx.pins.target && ctx.pins.target()) || H.objectives().main.length || carried(S.favors).length) return "";
+    const p = caller(); if (!p) return "";
+    const t = lead("street", { where: "call", force: true }); if (!t) return "";
+    const say = "Lulu! " + t, d = secs(say) + 1;
+    p.chatT = Math.max(p.chatT || 0, d); p.lookAt = { x: me.x, z: me.z }; p.lookAtT = d; p.waveT = 1.8; p.waved = ctx.time;
+    crowdSay(p, say, d, "nice", true);
+    return say;
+}
+let callT = 0;
+hook("hud", dt => { if ((callT += dt) < 0.5) return; callT = 0; try { callOut(); } catch (e) { console.warn("[talk] call", e); } });
+
 // 2 · the person of the room she walks into: [who (first one found), kind, the room's place on the Map]
 export const VOICES = {
     shopsPizza: [["server"], "food", "pizza"], shopsBakery: [["server"], "food", "bakery"], campusCafe: [["shiri", "tova", "staff1"], "food"],
@@ -336,6 +375,6 @@ ctx.talk = {
     },
     /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
     waiting: kind => live() && !!tale(kind, { peek: true }),
-    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
+    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, callOut, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
         reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, favors: {}, sent: [], hi: 0, rich: 0 }); K.favorAt = K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };

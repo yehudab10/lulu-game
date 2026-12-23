@@ -12,6 +12,7 @@ import { addUse, facing, useAt, U, cue } from "./index.js";
 const say = (o, text, dur = 2.6) => { if (o && ctx.foot.say) ctx.foot.say(o, text, dur); };
 const first = (id, text) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id, text); };
 const at = (sp, mx, mz) => { const c = Math.cos(sp.rot), s = Math.sin(sp.rot); return { x: sp.x + mx * c + mz * s, z: sp.z - mx * s + mz * c }; };
+const HOME = store("worldHome");      // (features/world/depart.js counts her drives)
 const lookouts = () => (ctx.places && ctx.places.live ? ctx.places.live("lookout") : []);
 
 // ── 🔭 the Lookout ─────────────────────────────────────────────────────
@@ -76,7 +77,8 @@ function hoopSpot() {
     // (…the hoop only when she's squarely turned to it: "whichever she's turned towards more" was a coin toss at the car's door, and a new
     //  player's first ✋ at her own car shot a basket — ci/polish-connect)
     const pc = ctx.foot.parkedCar;
-    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && (toward(_h.x, _h.z) < 0.9 || toward(pc.x, pc.z) + 0.15 > toward(_h.x, _h.z))) return null;
+    // (…and never before her first drive: a new player who walked to her car, as she's told to, was handed a basketball — ci/polish-connect)
+    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < (+HOME.drives > 0 ? 3.6 : 9) && (!(+HOME.drives > 0) || toward(_h.x, _h.z) < 0.9 || toward(pc.x, pc.z) + 0.15 > toward(_h.x, _h.z))) return null;
     if (!facing(_h.x, _h.z, 0.3)) return null;
     return { x: _s.x, z: _s.z, px: _h.x, pz: _h.z, hy: _h.y };
 }

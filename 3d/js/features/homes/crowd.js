@@ -1044,10 +1044,16 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // a wave as she passes
     if (d < 5.5 && ctx.time - p.waved > 30 && RND() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
-        // ("Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is — it was said on a Tuesday)
-        if (RND() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
+        if (RND() < 0.45) sayAt(p, pick(waveWords()), 1.8, "nice");
         emit("homes:wave", { id: p.id });
     }
+}
+/** What a passer-by calls out today. "Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is (it was
+ *  said on a Tuesday); "Gut voch!" only once it's out: Motzei Shabbos (it was said on a Wednesday). */
+export function waveWords() {
+    const jd = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null, out = !!(jd && jd.wd === 0 && jd.evening);
+    const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : jd ? jd.wd : new Date().getDay(), sh = !out && (dw === 5 || dw === 6);
+    return PED.wave.filter(w => /Shabbos/.test(w) ? sh : out || !/voch/.test(w));
 }
 /** 💬 Two people on the pavement talk: one line, then the other's answer — about her now and then (memory/talk.js), else about
  *  nothing much. She hears it when she walks by. */

@@ -169,7 +169,7 @@ export const PEOPLE = {
         "Where do you PARK here? Oh. You don't. You just… live in the car.",
         "I wear a jacket to visit Avenue J now. It's 'the city'.",
     ] },
-    pizza: { name: "Motzei Shabbos pizza line", key: "npcMan", colors: { Top: "#3949AB", Bottom: "#263238", Hair: "#3E2723" }, lines: [
+    pizza: { name: "The man in the pizza line", key: "npcMan", colors: { Top: "#3949AB", Bottom: "#263238", Hair: "#3E2723" }, lines: [
         "Forty minutes. Worth it. Don't tell my cardiologist.",
         "They have pizza in Lakewood too. It's called 'driving back to Brooklyn'.",
         "Is this the line for the pizza or the line for the line?",
