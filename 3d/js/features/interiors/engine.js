@@ -146,9 +146,24 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
 addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
-addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => !!(cur && cur.ready && !cur.busy && !cur.leaving && !(cur.def.locked && cur.def.locked(cur))) });
+addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => canLeave(cur) });
+// (B always answered while a ✋ ran on by itself — a shift at a window, a class, a seminar — but the button went the moment the room was busy: a finger was
+//  held there till the end. It comes back once nobody is talking to her for a second; not for the blink between two lines)
+let heldT = 0;
+function canLeave(r) {
+    if (!r || !r.ready || r.leaving || r.asking || (r.def.locked && r.def.locked(r))) { heldT = 0; return false; }
+    if (!r.busy) { heldT = 0; return true; }
+    if (r.mode || ctx.dialogOpen) { heldT = 0; return false; }
+    const n = performance.now(); if (!heldT) heldT = n;
+    return n - heldT > 1000;
+}
 // (a mode she SITS in — a show, a film, the comedy club: `up: true` — is left with "back", and a finger had no "back" at all: she sat there till the end)
-addTouchButton({ id: "intUp", emoji: "🚪", label: "GET UP", action: "back", visible: () => !!(cur && cur.ready && cur.mode && cur.mode.up && !ctx.dialogOpen) });
+// `up`: true = GET UP, or the words for the button ("WALK OFF"). EVERY mode that reads P.back says it (test `waysout` reads the source).
+const upBtn = addTouchButton({ id: "intUp", emoji: "🚪", label: "GET UP", action: "back", visible: () => {
+    const up = !!(cur && cur.ready && cur.mode && !ctx.dialogOpen) && cur.mode.up; if (!up) return false;
+    const w = up === true ? "GET UP" : up, l = upBtn && upBtn.querySelector("small"); if (l && l.textContent !== w) l.textContent = w;
+    return true;
+} });
 
 // ── registry + state ─────────────────────────────────────────────────────
 let cur = null;           // the Room Lulu is in

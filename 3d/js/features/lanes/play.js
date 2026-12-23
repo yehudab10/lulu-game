@@ -226,6 +226,7 @@ export function atLane(rt) {
     G.cam = true;
     bindSwipe(rt);
     return rt.runMode({
+        up: "STEP AWAY",
         start() { },
         update(r, dt, P) {
             const g = G.game;
