@@ -40,8 +40,10 @@ Built: steps 1–3 above. Pictures: `3d/docs/qa/polish-road-*-2026-12-23.jpg` (c
 
 **Open, heaviest first**
 1. The car dealers' draws (the coordinator: a Tushla showroom at 968) — not looked at by this session.
-2. `sweeproad3`'s flat picture: one dark frame at s ≈ 14.6–15 km, the lens hard against a dark pane, looking back down the road
-   (after a crash?). Not explained. The highway has no wall clip for the driving lens (`cam.carClip` is null there).
+2. `sweeproad3`'s flat picture: rare, NOT solved. Seen 3 times in 6 long drives after the steering fix (once in the 4 with the last camera
+   code; main's one run was clean): the back of a truck / a van fills the picture, the lens at its usual 2.7 m, always looking back
+   DOWN the road. One way to it is fixed + checked (`roadfeel`: a truck knocked sideways right in front of the lens, `TV_CLOSE`), but the
+   last one came after that. The next time it fails, `qawatch` prints where her car and the vehicles near the lens stood: start there.
 3. The camera jump after an arrest (above).
 4. Play a whole robbery → chase → cell → court → street by thumb; step 3 only did the end of it.
 5. Never played in this session: getting in / out, parking, stealing a car, the rides (bus, ice-cream truck) on the new springs,

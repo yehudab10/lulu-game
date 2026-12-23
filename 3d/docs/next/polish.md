@@ -44,6 +44,7 @@ So: this is not a list of small fixes to tick off. Play your part of the game, f
 ## Passed on (from one builder to another)
 | from | to | what |
 |---|---|---|
+| road | home | `camfix` › GET IN · driveway: `WorldHome_body_4|Trim` (her house's trim) covers 33–40 % of her as she gets into the car; red on main 2026-12-23 (2 of 2), green before the merge of that day |
 | connect | everybody | `node scripts/connect-map.mjs <your feature>` shows who notices what your features do. To make people talk about something of yours: ONE row in `features/connect/tales.js` (+ one in `leads.js` for a place). No code. |
 | connect | home | in your folders: `homes/crowd.js` (a said-back line stays up long enough to read), `day/index.js` (Ima's dinner line may be about her day), `pins/data.js` (The Dent + the Kollege had no pin), `react/` (`SAW` + `ALIAS` in data.js: deeds got their witnesses, words, and the marks `kind` / `sneaky` / `flashy` count now), `interiors/engine.js` (`bubble(…, { hold })`). |
 | connect | away | `coneypark/coaster.js` + `wheel.js` emit `coneypark:ride { id }` when she steps off. |
