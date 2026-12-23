@@ -28,6 +28,7 @@ Triangles, MEDIUM, noon, every feature on, 844 × 390 (`scripts/smooth/draws.js 
 
 ## Step 3: JFK's grounds
 `airport/grounds.js` (forecourt, zebra, the Lost Suitcase, flags, waiting travellers, carts, the clipped JFK, flower beds, the night's light), the casino's back + sides dressed.
+Budget: `airport` allows 120k triangles + her car on the kerb; the first version was 13k over. Now 136.9k of 137.5k: small things in blocks, only within 65 m. There is NO room left at JFK: something new there has to replace something.
 
 ## Step 4: the crowd
 Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: 31 of 393 on one exact spot at the end of Gordon St, now 0).

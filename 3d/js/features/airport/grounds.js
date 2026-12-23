@@ -21,8 +21,8 @@ export const SOLID = [[CASE.f - 1.9, CASE.r, 1.5, "statue"], [CASE.f, CASE.r, 1.
     ...POLES.map(f => [f, 181.8, 0.3, "pole"]), ...BENCHES.map(([f, r]) => [f, r, 0.8, "bench"]), ...CORRALS.flatMap(([f, r]) => [-2, 0, 2].map(d => [f + d, r, 0.8, "rail"])),
     ...[-16, -10, -4, 4, 10, 16].map(d => [d, 92, 1.4, "hedge"])];
 
-/** A flower / a tuft: eight faces. */
-function bloom(P, r, x, y, z, hex) { const g = new THREE.OctahedronGeometry(r * 1.12, 0); g.rotateY(x * 3 + z); g.translate(x, y, z); P.add(g, hex); }
+/** A flower / a tuft: a round top (what is under it is in the soil). */
+function bloom(P, r, x, y, z, hex) { const g = new THREE.SphereGeometry(r * 1.1, 6, 2, x * 3 + z, Math.PI * 2, 0, Math.PI * 0.52); g.translate(x, y - r * 0.35, z); P.add(g, hex); }
 /** Letters as clipped hedges, read from the highway's side (looking toward +r, right is −f). */
 const GLYPH = { J: ["..##", "...#", "...#", "#..#", ".##."], F: ["####", "#...", "###.", "#...", "#..."], K: ["#..#", "#.#.", "##..", "#.#.", "#..#"] };
 function topiary(P, Sm) {
@@ -34,18 +34,18 @@ function topiary(P, Sm) {
     P.box(36, 0.35, 5, 0, 0.17, 92, "#6D4C41");
     for (let i = 0; i < 34; i++) for (const s of [-1, 1]) bloom(Sm, 0.34, -17 + i * 1.03, 0.45, 92 + s * (1.75 + (i % 2) * 0.35), ["#E53935", "#FDD835", "#FFFFFF", "#EC407A"][(i + (s > 0 ? 2 : 0)) % 4]);
 }
-function suitcase(P, G) {
+function suitcase(P, G, Sm) {
     const { f, r } = CASE;
-    P.cyl(4.6, 4.8, 0.45, f, 0.22, r, "#CFC8BA", 24); P.cyl(3.9, 4.0, 0.3, f, 0.58, r, "#E3DDD0", 24);
+    P.cyl(4.6, 4.8, 0.45, f, 0.22, r, "#CFC8BA", 16); P.cyl(3.9, 4.0, 0.3, f, 0.58, r, "#E3DDD0", 16);
     P.box(5.4, 3.7, 1.7, f, 2.75, r, "#B5533C"); P.box(5.5, 0.22, 1.8, f, 2.75, r, "#7E3326");
     for (const s of [-1, 1]) { P.box(0.42, 3.8, 1.82, f + s * 1.55, 2.75, r, "#7E3326"); P.box(0.6, 0.5, 0.12, f + s * 1.55, 3.05, r - 0.94, "#E6C15A"); P.box(0.6, 0.5, 0.12, f + s * 1.55, 3.05, r + 0.94, "#E6C15A");
         for (const t of [-1, 1]) for (const y of [1.0, 4.5]) P.box(0.55, 0.55, 1.86, f + s * 2.48, y, r, "#E6C15A"); }
     P.box(0.2, 0.75, 0.3, f - 0.75, 4.95, r, "#4E342E"); P.box(0.2, 0.75, 0.3, f + 0.75, 4.95, r, "#4E342E"); P.box(1.7, 0.24, 0.34, f, 5.35, r, "#4E342E");
     // stickers from everywhere it has been + the tag nobody reads
     const ST = ["#1E88E5", "#FDD835", "#43A047", "#FFFFFF", "#EC407A", "#FF7043"];
-    for (const z of [-0.88, 0.88]) for (let i = 0; i < 6; i++) P.cyl(0.36, 0.36, 0.05, f - 0.9 + (i % 3) * 0.9, i < 3 ? 3.75 : 1.75, r + z, ST[(i + (z > 0 ? 2 : 0)) % 6], 10, { rx: Math.PI / 2 });
+    for (const z of [-0.88, 0.88]) for (let i = 0; i < 6; i++) Sm.cyl(0.36, 0.36, 0.05, f - 0.9 + (i % 3) * 0.9, i < 3 ? 3.75 : 1.75, r + z, ST[(i + (z > 0 ? 2 : 0)) % 6], 7, { rx: Math.PI / 2 });
     P.box(0.05, 0.9, 0.05, f - 0.75, 4.4, r - 1.0, "#ECEFF1", { rz: 0.3 }); P.box(0.85, 0.5, 0.06, f - 0.5, 3.95, r - 1.02, "#FFF8E1", { rz: -0.2 });
-    for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10; bloom(P, 0.3, f + Math.cos(a) * 4.25, 0.62, r + Math.sin(a) * 4.25, ["#FDD835", "#E53935", "#FFFFFF"][i % 3]); }
+    for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10; bloom(Sm, 0.3, f + Math.cos(a) * 4.25, 0.62, r + Math.sin(a) * 4.25, ["#FDD835", "#E53935", "#FFFFFF"][i % 3]); }
     G.disc(f, r, 7.5, { k: 0.95 });
 }
 function bag(P, f, r, k, ry = 0) { const c = ["#E53935", "#1E88E5", "#43A047", "#8E24AA", "#FB8C00", "#37474F"][k % 6]; P.box(0.46, 0.68, 0.28, f, 0.42, r, c, { ry }); P.box(0.3, 0.36, 0.04, f, 0.93, r, "#90A4AE", { ry }); }
@@ -81,17 +81,17 @@ export function buildGrounds(F, parent) {
     for (let f = -100; f <= 100; f += 20) if (f + 6 > Z.f0 && f + 6 < Z.f1) tile(P, 2.2, 0.056, 2.2, f + 6, 0.041, 172.5, "#6B5B45");
     // the zebra over the kerb road (three lanes)
     for (let r = LY.KERB_R - LY.ROAD_W + 0.7; r < LY.KERB_R + LY.ROAD_W - 0.3; r += 1.15) tile(P, 4.4, 0.02, 0.6, X, 0.075, r, "#F5F5F5");
-    suitcase(P, L);
+    suitcase(P, L, Sm);
     topiary(P, Sm);
     // the airlines' flags (their own made-up colours), caught in a breeze
     // (two odd colours each: no country anywhere has them)
     const FLAG = [["#00838F", "#FF8A65"], ["#6A1B9A", "#FFB74D"], ["#AD1457", "#80DEEA"], ["#37474F", "#FFD54F"], ["#5D4037", "#F8BBD0"], ["#558B2F", "#E1BEE7"], ["#EF6C00", "#4DD0E1"]];
     POLES.forEach((f, i) => {
-        P.cyl(0.07, 0.11, 9.5, f, 4.75, 181.8, "#ECEFF1", 7); P.sphere(0.17, f, 9.6, 181.8, "#E6C15A", { seg: 6 });
+        P.cyl(0.07, 0.11, 9.5, f, 4.75, 181.8, "#ECEFF1", 5); P.sphere(0.17, f, 9.6, 181.8, "#E6C15A", { seg: 6 });
         for (let k = 0; k < 3; k++) { P.box(0.82, 0.62, 0.05, f + 0.45 + k * 0.77, 8.95 - k * 0.05, 181.8 + Math.sin(k * 1.4 + i) * 0.13, FLAG[i][0], { ry: Math.cos(k * 1.4 + i) * 0.35 }); P.box(0.82, 0.62, 0.05, f + 0.45 + k * 0.77, 8.33 - k * 0.05, 181.8 + Math.sin(k * 1.4 + i) * 0.13, FLAG[i][1], { ry: Math.cos(k * 1.4 + i) * 0.35 }); }
     });
     // flower beds along the kerb road (low: a wheel over one is only bad manners)
-    for (const [a, b] of [[-116, -38], [38, 116]]) { P.box(b - a, 0.22, 1.3, (a + b) / 2, 0.11, 182.4, "#5D4A36"); for (let f = a + 0.5, i = 0; f < b; f += 0.95, i++) bloom(Sm, 0.36, f, 0.3, 182.1 + (i % 3) * 0.3, ["#4C8A3E", "#EC407A", "#4C8A3E", "#FDD835", "#4C8A3E", "#FFFFFF"][i % 6]); }
+    for (const [a, b] of [[-116, -38], [38, 116]]) { P.box(b - a, 0.22, 1.3, (a + b) / 2, 0.11, 182.4, "#5D4A36"); for (let f = a + 0.5, i = 0; f < b; f += 1.5, i++) bloom(Sm, 0.52, f, 0.3, 182.1 + (i % 3) * 0.3, ["#4C8A3E", "#EC407A", "#4C8A3E", "#FDD835", "#4C8A3E", "#FFFFFF"][i % 6]); }
     // ── people with somewhere to be, later ──
     BENCHES.forEach(([f, r, h], i) => { bench(Sm, f, r, h); const c = Math.cos(h), s = Math.sin(h); for (const k of i % 2 ? [-0.55, 0.5] : [0.3]) person(Sm, f + c * k, r - s * k, h, { sit: true, y: 0.02, seed: 2100 + i * 7 + (k > 0 ? 1 : 0), skirt: (i + (k > 0 ? 1 : 0)) % 2 === 0 }); bag(Sm, f + c * 1.5, r - s * 1.5, i, h); bag(Sm, f + c * 1.45 + s * 0.6, r - s * 1.45 + c * 0.6, i + 2, h + 0.4); });
     // (a family being photographed with the suitcase: everybody is)
