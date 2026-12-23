@@ -11,8 +11,11 @@ first, and where it stands:
 | 4 | **Dead ends + sameness**: 37 fronts said COMING SOON; every one-joke shop had the same gift boxes inside, a barber too | COMING SOON 37 → 15 | ✅ 22 shops; every one-joke shop has its own thing (`room-wares.js`) |
 | 5 | **Every room's camera** swept ~9,000 triangles with up to 73 rays every few frames | `fadeOccluders` × 60 in a house: 182 / 150 ms → **11 / 15 ms**, the same 189 hits of 189 | ✅ `core/raytree.js` |
 | 6 | **The first minute**: on her own porch 4 of 6 directions looked down at the siding; the hedge filled the bottom of an upright phone; "Pop into a shop" ticked by her own door; "say hi to 2 people" never counted anybody in a town; "A car. Any car. Please." next to her car | pictures | ✅ |
-| 7 | What walking into a house costs: one frame of ~320 ms on this machine (the room built in one go: `loadNow` › `build`), then the ground's shadows (`ground.js` › `prepare`, 125) | CPU profile | next |
+| 7 | Walking into any room was one frame: 230–880 ms at a first visit, 60–300 at a second | landing 2 below | ✅ `interiors/slices.js` + a lighter dresser + instanced rays |
 | 8 | Lakewood on foot: played only by the numbers so far | | next |
+| 9 | **Half of the street's triangles were outside the picture** (crowds, meters, pigeons, the City Hall protest: an InstancedMesh is drawn whole) | Avenue J 17:30: 106–117k of ~225k | ✅ `core/instcull.js` |
+| 10 | A few seconds after she came to town the whole crowd was thrown away and made again (every claim change did that): a hitch, everybody somewhere else | counted by ci/newlook | ✅ `crowd.js › crowdHomesNow`, test `avenue` |
+| 11 | 34 doors "2nd floor" with one line between them | | ✅ `storefronts/bell.js` |
 
 (A correction to the first version of this file: my first online counts were taken at 3 am of the shared sky, which is why they were all zeros. The
 numbers above are with the relay's clock set to 5:20 pm, before and after on the same spots.)
@@ -49,21 +52,58 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
 - `features/connect/talk.js` (ci/polish-connect) landed the same idea the same day under the same name, `ctx.talk`. Both stay: theirs speaks to her
   face and goes first, mine became `ctx.blocktalk` (overheard, children, doors, the dinner table, herself). `ctx.talk.waiting(kind)` is new.
 
+## Landing 2 (2026-12-23): doors without a hitch, streets at half the weight
+**Walking into a room** (this machine, no graphics chip, two runs side by side; `node scripts/perfdoor.js`, `--compare`): the longest frame, first visit → second visit.
+
+| room | before | after |
+|---|--:|--:|
+| Ima's house | 896 · 275 | 78–93 · 64–121 |
+| the bar | 758 · 150 | 99 · 90 |
+| the precinct | 700 · 179 | 110 · 84–101 |
+| a house | 252 · 152 | 104 · 74 |
+| the school | 885 · 173 | 103 · 112 |
+| the hospital | 636 · 140 | 73 · 77 |
+| the yeshiva | – · ~345 of build alone | 89 · 78 |
+
+What is left of it is the ✋'s own frame: the street drawn once more for the held picture and read back (60–100 ms HERE, where reading back waits for a software
+renderer; a phone's chip does that in its stride: not measured). The room is on screen about as soon as before at a second visit, ~20 % later at a
+first one on this machine (shaders compile beside the game instead of in its way). Where the time went, and what helps every visit on every device:
+* **the dresser's sheet** (`interiors/dress.js`): each painted picture was read back from the 2048² sheet for its edges, so the browser copied all 16 MB, 10–40 times a room. Edges are smeared once at the end. Ima's house 134 → 58 ms, the precinct 95 → 33.
+* **the dresser's shapes**: each little box was a geometry of its own first; now written straight into the merged arrays (bit for bit the same).
+* **the camera's rays at things drawn many times** (the yeshiva's 101 hats): 300 → ~30 ms at the door, and the same saving every few frames inside (`core/raytree.js › instHits`).
+* the ground's shading patches the materials before their shaders are made, not after: one set of shaders, not two.
+12 heavy rooms build in steps (`sliced`); any other room's own build is one step (≤ 35 ms here). Next heaviest: the hotel lobby 37, casino 35, arcade 32, `ilRoom` 30.
+
+**Avenue J + three more rows at half past five, both ways, 844×390** (`node scripts/smooth/who.js low 17.5`, exact, shadow pass included):
+
+| | before | after |
+|---|--:|--:|
+| LOW | 231 209 223 237 207 217 265 218k | 108 95 108 114 123 109 143 90k |
+| LOW, draws | 184 134 142 184 172 141 225 141 | 161 111 117 148 150 117 195 96 |
+| MEDIUM (six of them, ci/newlook merged in, its people not timed in) | ~180–240k (landing 1's numbers) | 156 146 148 162 197 173k |
+
+* `core/instcull.js`: the same picture byte for byte (test `instcull` compares them), −44k a frame on average on MEDIUM.
+* LOW's crowd is on the skinned rig now (one draw a look, not five; knees and elbows) with a thinned figure from 6 m (970–1,320 triangles, whole 4.7–5.8k). MEDIUM's thinned figure is a third lighter and starts at 7 m. Side by side at 2×: nobody can tell at 3–5 m.
+* The far figure 161 → 93 triangles (its lids were inside the skirt and under the coat), so no second one past 40 m was needed.
+* The protest at City Hall: today's figures whole, thinned from 12 m, the far figure from 50.
+
 ## Next
-For whoever takes over (landing 1 is on main; a new session, same branch name restarted from main):
-1. **The one long frame walking into a house** (row 7): ~320 ms on this machine. `loadNow` › `build` in `interiors/engine.js`, and `ground.js` › `prepare`.
-   Build the room in slices behind the door's dissolve; `roomperf` has the numbers per room.
-2. **Lakewood on foot at every hour**: measured and tested like Midwood, but looked at by eye much less.
-3. The NEW MOVE card sits over the ROLL! float (upright + sideways).
-4. The 23 "Accountant · Lawyer" and 12 "Dentist upstairs" doors: a bell with somebody answering, at least.
-5. The distant crowd figure is 161 triangles, ~100 of them on the avenue at rush hour (16k): a lighter one past 40 m would pay for itself.
-6. LOW draws whole bodies near her (3.7k–5k triangles each): it has no thinned figure in between.
+1. **MEDIUM is not under 120k yet.** What's in the 150–195k (measured): the town's own shapes 54–95k, **the shadow pass 27–48k**, the crowd 14–33k, Lulu 13k (half of it her shadow). In this order:
+   a. *The town's shadow*: 5–6 chunks of 60 × 80 m are cast whole into a box of ± 38 m. Give each "solid" chunk a shadow-only index (same vertices) with the pieces inside the box, rebuilt every ~6 m she walks (`town/kit.js › buildSteps` knows each piece's range while it merges). Guess: −10 to −20k. Same picture.
+   b. *Her shadow* (`lulu/person.js › shadowCaster`, "LookShadow", 6.7k): a thinned copy; a shadow pixel is 7 cm on MEDIUM. −5k everywhere outdoors. Ask the new-Lulu session first.
+   c. *Chunks past ~160 m* (up to 24k in the longest view): a second index on the same vertices with corners snapped to 0.35 m (≈ 2 px there).
+   Not worth it: hiding what's behind buildings (3–10k: the chunks are too wide), dropping small pieces far off (~9k and you'd see it).
+2. **Lakewood on foot at every hour, by eye**, upright and sideways: NOT done in this session.
+3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
+4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
+5. The way OUT of a room is still one dissolve frame (not measured).
 
 Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (Tuvia's car stops 114.5 m from her: the door scene never plays),
 `artblockpeople` (the new people are off since 96a539f9), `alive` (subwayOld's props; page errors "reading 'stop'" / "reading 'tr'"; on this branch once also
 "pets/rig: unknown animal chicken", not looked into).
 
 ## Sync log
+- 2026-12-23 — landing 2: rooms in slices, the culler, LOW's people, the bell, the crowd that started over, the NEW MOVE card after the move's word, American spelling (~100 lines in home's folders). `ctx.homes.refresh()` no longer rebuilds the crowd: a test that wants a new one calls `ctx.homes.debug.startCrowd()`.
 - 2026-12-23 — landing 1. Joined with polish-connect's `ctx.talk`; found by the tests on the way: a new way was looked at from the old one (people stepped
   out of nothing), ten at night was over the triangle budget, a person without a row threw in the crowd's tick.
 - 2026-12-23 — survey, plan; rows 1–6 built and tested.
