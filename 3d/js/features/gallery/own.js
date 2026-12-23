@@ -3,6 +3,7 @@
 // x, y, z, ry, f: upside down }. A place = { id, room, key(rt), list(), edit?(rt), crate?(rt), avoid?(rt), guest?(rt) }.
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
+import { holyNow } from "../storefronts/hours.js";
 import { PIECE, SWITCH } from "./data.js";
 
 export const S = store("gallery", { own: [], n: 0, visits: 0, nods: 0, sat: 0, met: 0, hung: 0 });
@@ -29,8 +30,9 @@ export function places() { const out = []; for (const p of PLACES) if (p.list) t
 export const real = o => !o.fake && !o.hot;
 export const byU = u => S.own.find(o => o.u === u) || null;
 export const at = key => S.own.filter(o => o.k === key && !o.gone);
-/** Hers, and on nobody's wall. */
-export const loose = () => S.own.filter(o => !o.k && !o.gone);
+/** Hers, and on nobody's wall. (On Shabbos / Yom Tov the movers rest: what is still on its way stays on its way.) */
+export const HOLY = { force: null }, holy = () => (HOLY.force != null ? HOLY.force : holyNow());
+export const loose = () => S.own.filter(o => !o.k && !o.gone && !(o.van && holy()));
 export const has = id => S.own.some(o => o.id === id && real(o));
 export const worthOf = o => (PIECE[o.id].post || !real(o) ? 0 : Math.round(o.paid * (o.v || 1)));
 export function take(id, paid, more = {}) { const o = Object.assign({ u: ++S.n, id, paid, v: 1, k: null, van: 1, f: PIECE[id].kind === "wall" ? 1 : 0 }, more); S.own.push(o); saveSoon(); emit("gallery:bought", { id, price: paid, uid: o.u }); emit("stat", { id: "artBought", n: 1 }); return o; }

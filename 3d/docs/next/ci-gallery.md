@@ -20,7 +20,8 @@ ctx.art && ctx.art.addPlace({
                                                    //   save; null = not hers at this moment: nothing hangs, nothing is offered
   list: () => (ownsIt() ? [{ key: "yacht:saloon", name: "the yacht" }] : []),   // every place of yours that is hers TODAY.
                                                    //   Art hanging under a key that is not listed any more goes to STORAGE by
-                                                   //   itself and stays hers (sold, repossessed, towed: nothing is ever lost)
+                                                   //   itself and stays hers (sold, repossessed, towed: nothing is ever lost).
+                                                   //   A key starts with your id and a colon ("yacht:…"): that is how the gallery knows whose it is
   // all optional:
   crate: rt => ({ x, z, ry }),                     // where the movers put it down (else: a free spot by the door)
   avoid: rt => [{ x0, x1, z0, z1 }],               // where nothing may stand / hang (a wheel, a hatch)
@@ -32,7 +33,7 @@ ctx.art && ctx.art.addPlace({
 - **Not an interior** (a deck in the open world): `ctx.art.mount(group, key)` draws what hangs under `key` into your group, in
   your group's own metres, and returns `{ refresh(), dispose() }`. Hanging there by hand needs a room; tell this session if you want it.
 - Events: `gallery:bought { id, price }` · `gallery:hung { uid, id, key }` · `gallery:down` · `gallery:sold` · `gallery:stolen` · `gallery:storage { key, n }`.
-- A theft story of yours: `ctx.art.steal(key, { by })` → the piece that is gone, or null (it opens the gallery's own story, with a way back).
+- A theft story of yours: `ctx.art.steal(key, { by })` → `{ uid, id }` of the piece that is gone, or null (it opens the gallery's own story: a clean square, the calls, a way back).
 
 ## What stands where
 Broadway, west side, between Pine and Canal St (block `0,2` east face, a `clearings` gap with `use: "gallery"`): a white box

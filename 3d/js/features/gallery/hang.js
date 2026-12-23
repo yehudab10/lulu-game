@@ -8,7 +8,7 @@ import * as H from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
 import { current } from "../interiors/engine.js";
 import { PIECE, ARTISTS, MOVERS } from "./data.js";
-import { S, at, byU, loose, hang, down, placeOf, worthOf, artOn } from "./own.js";
+import { S, at, byU, loose, holy, hang, down, placeOf, worthOf, artOn } from "./own.js";
 import { ArtSet, outer, thumb } from "./make.js";
 import { Geo } from "./solids.js";
 import { WHY, wallsFrom, fitWall, nearWall, fitFloor, nearFloor, foot, byDoor, cast } from "./walls.js";
@@ -155,7 +155,7 @@ export function swap(rt, o, n) {
 
 // ── Motty and Shmotty ──
 function movers(rt) {
-    const list = S.own.filter(o => o.van); if (!list.length || !HG.place || !HG.place.edit || HG.place.guest) return; for (const o of list) o.van = 0; const q = (HG.crate && HG.crate.at) || byDoor(rt), nx = Math.sin(q.ry), nz = Math.cos(q.ry), D = rt.spots.door || q; const M = HG.movers = { t: 0, i: 0, next: 1.1, out: 0, ps: [] };
+    const list = S.own.filter(o => o.van); if (!list.length || !HG.place || !HG.place.edit || HG.place.guest || holy()) return; for (const o of list) o.van = 0; const q = (HG.crate && HG.crate.at) || byDoor(rt), nx = Math.sin(q.ry), nz = Math.cos(q.ry), D = rt.spots.door || q; const M = HG.movers = { t: 0, i: 0, next: 1.1, out: 0, ps: [] };
     for (const [id, s] of [["a", -1], ["b", 1]]) { const pt = new THREE.Vector3(q.x + nx * 0.5 + nz * s * 0.75, 0, q.z + nz * 0.5 - nx * s * 0.75); rt.collide(pt, 0.35); const rec = rt.person("artMover" + id, "npcMan", { x: pt.x, z: pt.z, ry: Math.atan2(q.x - pt.x, q.z - pt.z) }, { name: MOVERS[id], collide: false, colors: { Top: "#5D7B3A", Bottom: "#3E4A2C", Hair: id === "a" ? "#4A2F22" : "#B98A54" }, scale: id === "a" ? 1.05 : 0.96, faceLulu: true }); M.ps.push(rec); }
     M.D = { x: D.x, z: D.z }; emit("gallery:delivered", { n: list.length });
 }

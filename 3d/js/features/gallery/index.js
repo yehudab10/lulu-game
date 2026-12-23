@@ -5,7 +5,7 @@
 //  data.js every word, price, artist · paint.js the pictures · solids.js the objects + frames · make.js a room's art in a few draws · own.js what she owns + the places
 //  walls.js where it fits (found by rays) · lens.js the camera square to a piece · hang.js carrying, hanging, the parcel, the movers · homes.js her places
 //  rules.js what it's worth (pure) · market.js the news + 🔑 My stuff · sell.js Mr. Nu's card, Plotz, eating the kugel · visitors.js opinions · pals.js a friend's walls
-//  room.js the gallery · opening.js an evening there · slip.js the folded card · crook.js Zlata's copies, the swap, the envelope · theft.js the clean square, Nebech Mutual · model.js the building · street.js its window
+//  room.js the gallery · opening.js an evening there · slip.js the folded card · crook.js Zlata's copies, the swap, the envelope · theft.js the clean square, Nebech Mutual · hum.js the one that hums · model.js the building · street.js its window
 //
 //  ctx.art = { on, addPlace(p), places(), owned(), at(key), worth(key?), mount(group, key), again(), enter(), debug }
 // ─────────────────────────────────────────────────────────────────────────
@@ -22,6 +22,7 @@ import * as Street from "./street.js";
 import * as Market from "./market.js";
 import * as Sell from "./sell.js";
 import "./visitors.js";
+import { HUM } from "./hum.js";
 import * as Pals from "./pals.js";
 import * as Opening from "./opening.js";
 import * as Crook from "./crook.js";
@@ -50,5 +51,5 @@ ctx.art = {
     again: Hang.again, enter,
     /** Somebody takes a piece of hers off that place's wall (another feature's story): → { uid, id } | null. It opens ours: a clean square, the calls, and a way back. */
     steal(key, o = {}) { const q = Theft.steal(key, o.by === "plotz" ? "plotz" : "van"); return q ? { uid: q.u, id: q.id } : null; },
-    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, Crook, Theft, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
+    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, Crook, Theft, HUM, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
 };

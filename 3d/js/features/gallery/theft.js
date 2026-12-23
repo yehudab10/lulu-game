@@ -7,7 +7,7 @@ import { wallet, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { PIECE, PLOTZ, ADJ, C } from "./data.js";
-import { S, at, byU, lose, real, worthOf } from "./own.js";
+import { S, at, byU, lose, real, worthOf, holy } from "./own.js";
 import { draw, HG, MORE, DRAWN } from "./hang.js";
 import { outer } from "./make.js";
 import { toNu } from "./sell.js";
@@ -30,7 +30,7 @@ DRAWN.push((rt, P) => {
         const p = PIECE[o.id], wall = p.kind === "wall", s = wall ? outer(o.id) : { w: p.w, h: p.d || p.w }, nx = Math.sin(o.ry), nz = Math.cos(o.ry), add = (g, m, d, y) => { const q = new THREE.Mesh(g, m); q.position.set(o.x + nx * d, y, o.z + nz * d); q.rotation.set(wall ? 0 : -Math.PI / 2, wall ? o.ry : 0, wall ? 0 : o.ry); q.renderOrder = 1; rt.set.add(q); Q.ms.push(q); return q; }; add(new THREE.PlaneGeometry(s.w, s.h), new THREE.MeshBasicMaterial({ color: "#FFFDF5", transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), wall ? 0.004 : 0, wall ? o.y : 0.008); if (wall) { const n = add(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 8), new THREE.MeshStandardMaterial({ color: "#8E979C", roughness: 0.35, metalness: 0.4 }), 0.025, o.y + s.h * 0.36); n.rotation.set(Math.PI / 2, 0, 0); n.rotation.order = "YXZ"; n.rotation.y = o.ry; } rt.hot({ id: "art:gone" + o.u, x: o.x + nx * 0.8, z: o.z + nz * 0.8, r: 1.1, label: C.square, enabled: () => !HG.carry, action: r => square(r, o) });
     } if (L.length && Q.said !== rt) { Q.said = rt; rt.wait(1.6).then(() => { if (!rt.disposed) rt.bubble(pick(C.gone), rt.lulu.obj, 3.4, { hold: true }); }); }
 });
-async function square(rt, o) { const n = Math.round(o.paid * I.pays), ins = o.ins > S.steps, rows = [[C.police, async () => { if (o.gone.police) return rt.say("Lulu", C.policeAgain, LU); o.gone.police = 1; o.gone.back = Math.min(o.gone.back, (S.steps | 0) + 4); saveSoon(); return rt.say("Lulu", C.policeSay, LU); }], ins ? [C.claim, async () => { const i = await rt.choose("Lulu", C.sure(fmt(n)), [C.claim, C.never], LU); if (i === 0) return adjuster(rt, o, false); }] : null, [C.leave, null]].filter(Boolean), i = await rt.choose(C.square, C.what, rows.map(r => r[0]), LU); if (rows[i] && rows[i][1] && !rt.disposed) return rows[i][1](); }
+async function square(rt, o) { if (holy()) return rt.say("Lulu", `${C.what} ${C.shabbos}`, LU); const n = Math.round(o.paid * I.pays), ins = o.ins > S.steps, rows = [[C.police, async () => { if (o.gone.police) return rt.say("Lulu", C.policeAgain, LU); o.gone.police = 1; o.gone.back = Math.min(o.gone.back, (S.steps | 0) + 4); saveSoon(); return rt.say("Lulu", C.policeSay, LU); }], ins ? [C.claim, async () => { const i = await rt.choose("Lulu", C.sure(fmt(n)), [C.claim, C.never], LU); if (i === 0) return adjuster(rt, o, false); }] : null, [C.leave, null]].filter(Boolean), i = await rt.choose(C.square, C.what, rows.map(r => r[0]), LU); if (rows[i] && rows[i][1] && !rt.disposed) return rows[i][1](); }
 
 // ── Nebech Mutual ──
 /** He comes, he measures, he asks. fraud: the piece is hers and somewhere. */
@@ -41,6 +41,7 @@ export async function adjuster(rt, o, fraud) {
 export const premium = o => Math.max(20, R.round(o.paid * I.share));
 MORE.push((rt, o) => (PIECE[o.id].post ? null : [{ label: C.call, act: () => call(rt, o) }]));
 async function call(rt, o) {
+    if (holy()) return rt.say("Lulu", C.shabbos, LU);
     const ins = o.ins > S.steps, n = premium(o), rows = [[C.callNu, () => toNu(rt, o)]]; if (real(o) && o.paid >= 500) rows.push(ins ? [C.callStolen, () => adjuster(rt, o, true)] : [C.callIns(fmt(n)), () => { if (!wallet.spend(n)) return rt.say("Lulu", "I can't afford to be careful.", LU); H.toast(`−${fmt(n)} 💰`, "red"); o.ins = (S.steps | 0) + I.steps; saveSoon(); return rt.say(ADJ.name, C.insured, { emoji: ADJ.emoji, color: ADJ.color }); }]); rows.push([C.never, null]); const i = await rt.choose("Lulu", C.callWho, rows.map(r => r[0]), LU); if (rows[i] && rows[i][1] && !rt.disposed) return rows[i][1]();
 }
 /** Mr. Plotz, and a wall of his that looks familiar. → true when it was about that. */
