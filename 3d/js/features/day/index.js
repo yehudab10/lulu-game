@@ -114,6 +114,10 @@ const declined = () => DAY.no === DAY.day && DAY.day !== -1;
 const isDone = id => (DAY.prog[id] || 0) >= ((byId(id) || {}).n || 1);
 const complete = () => DAY.list.length > 0 && DAY.list.every(isDone);
 
+const partOf = () => { try { return ctx.houseHours.part(); } catch (e) { return ""; } };
+const q_ate = () => { try { return ctx.houseHours.ate(); } catch (e) { return false; } };
+/** What "home" is for, by the hour. */
+const HOMEWARD = () => (/evening|late/.test(partOf()) || (partOf() === "dinner" && q_ate()) ? "🏠 Home to bed" : "🏠 Home for dinner!");
 /** Ima's line at the door for today's list. */
 function imaLine() {
     ensureToday();
@@ -121,8 +125,10 @@ function imaLine() {
     if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
     if (!todo.length) return "Everything's done? Then come HOME for dinner! 🍲";
-    const parts = todo.map(it => it.ima);
-    return `Lulu! Today: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " — and " : ""}${parts[parts.length - 1]}. Home for dinner! 💕`;
+    const parts = todo.map(it => it.ima), pt = partOf();
+    // (by the hour: "Home for dinner!" at a quarter past seven, to somebody getting up from the table, was a mother who had not looked)
+    const end = pt === "dinner" ? (q_ate() ? "And not too late!" : "But eat first! It's on the table!") : pt === "evening" || pt === "late" ? "And not too late! I'm sleeping with one eye." : "Home for dinner!";
+    return `Lulu! ${/dinner|evening|late/.test(pt) ? "What's left" : "Today"}: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " — and " : ""}${parts[parts.length - 1]}. ${end} 💕`;
 }
 
 // ── on / off ─────────────────────────────────────────────────────────────
@@ -218,12 +224,12 @@ function target() {
         const HM = ctx.home, T = ctx.town;
         if (HM && HM.site === "town") {
             const name = (T && T.towns && T.towns[HM.town] && T.towns[HM.town].name) || "home";
-            if (T && T.active && T.id === HM.town) return { kind: "home", x: P.x, z: P.z, far: Math.hypot(P.x - ctx.car.pos.x, P.z - ctx.car.pos.z), label: "🏠 Home for dinner!" };
-            if (T && T.active) return { kind: "home", label: `🏠 Home for dinner! · back to the highway → ${name}` };
+            if (T && T.active && T.id === HM.town) return { kind: "home", x: P.x, z: P.z, far: Math.hypot(P.x - ctx.car.pos.x, P.z - ctx.car.pos.z), label: HOMEWARD() };
+            if (T && T.active) return { kind: "home", label: `${HOMEWARD()} · back to the highway → ${name}` };
             const ex = T && T.home;
-            return { kind: "home", s: ex ? ex.exitS : null, label: `🏠 Home for dinner! · the ${name} exit` };
+            return { kind: "home", s: ex ? ex.exitS : null, label: `${HOMEWARD()} · the ${name} exit` };
         }
-        return { kind: "home", s: P.s, x: P.x, z: P.z, label: "🏠 Home for dinner!" };
+        return { kind: "home", s: P.s, x: P.x, z: P.z, label: HOMEWARD() };
     }
     // (in town with "a side job" still to do: the nearest 🕐 HELP WANTED board — ci/earn's shifts are a job, and they're right here)
     const job = todo.find(it => it.kind === "job"), T0 = ctx.town;

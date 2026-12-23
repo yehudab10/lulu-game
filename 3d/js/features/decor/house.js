@@ -321,10 +321,8 @@ function show(slot, optId) {
     V.objs[slot] = cache[o.id];
     if (slot === "lamp") V.lampMode = o.id;
 }
-async function frontDoor(rt) {
-    const i = await rt.choose("🚪 Front door", "Heading out?", ["🚪 Head outside", "💬 Stay in"], { emoji: "🏠" });
-    if (i === 0) rt.leave();
-}
+/** (the ✋ says "Go out the front door": it does; it used to ask "Heading out?" first) */
+function frontDoor(rt) { rt.leave(); }
 async function talkIma(rt) {
     const V = rt.data.V;
     const extra = ctx.moveout && ctx.moveout.imaLines ? ctx.moveout.imaLines() : [];
