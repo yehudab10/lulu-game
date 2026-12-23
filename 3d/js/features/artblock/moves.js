@@ -87,12 +87,12 @@ export function cloth(B, P, dt, HIPY = 0.84, KNEEY = 0.45, HEMY = 0.275) {
     C[4] = w1 > C[4] ? w1 : C[4] + (w1 - C[4]) * ease; C[5] = w2 > C[5] ? w2 : C[5] + (w2 - C[5]) * ease; C[6] += (m1 - C[6]) * (P.C0 ? 0.5 : 1); C[7] += (m2 - C[7]) * (P.C0 ? 0.5 : 1); P.C0 = true;          // (a leg pushes at once; let go, the cloth falls back)
     // each leg asks for the turn that keeps it behind the cloth; the skirt is a tube: the farther out to the side, the less room in front and behind
     const room = (x, m, w, r, t) => r * fz * Math.sqrt(Math.max(0.02, 1 - Math.min(1, (Math.abs(x - m) + 0.022 * fz) / w) ** 2)) - t * fz; let tF = -9, tB = 9, any = 9;
-    for (const o of [0, 6]) { const a = Math.atan2(_k[o + 2], -_k[o + 1]), q = room(_k[o], C[6], C[4] * 0.212, RAD, 0.074), lift = 1 - 0.66 * st(0.5, 1.2, a); any = Math.min(any, a); tF = Math.max(tF, a - Math.atan(q * lift * (0.35 + 0.65 * up) / U)); tB = Math.min(tB, a + Math.atan(q * (0.35 + 0.65 * up) / U)); }
+    for (const o of [0, 6]) { const a = Math.atan2(_k[o + 2], -_k[o + 1]), q = room(_k[o], C[6], C[4] * 0.212, RAD, 0.10), lift = 1 - 0.66 * st(0.5, 1.2, a); any = Math.min(any, a); tF = Math.max(tF, a - Math.atan(q * lift * (0.35 + 0.65 * up) / U)); tB = Math.min(tB, a + Math.atan(q * (0.35 + 0.65 * up) / U)); }
     tF = tF > 0 ? tF : Math.min(0, any + 0.12); if (tB > 0) tB = any > 0 ? any * (0.55 + 0.51 * st(0.5, 1.2, any)) : 0;
     const sitF = (1 - 0.30 * st(0.4, 1.3, tF)) * (0.62 + 0.38 * up), sitB = (1 - 0.46 * st(0.5, 1.3, tB)) * (0.62 + 0.38 * up);
     C[0] = tF > C[0] ? tF : C[0] + (tF - C[0]) * ease; C[1] = tB < C[1] ? tB : C[1] + (tB - C[1]) * ease;
     let pF = g, pB = g; if (up < 1) for (const o of [0, 6]) { const a = Math.atan2(_k[o + 5] - _k[o + 2], _k[o + 1] - _k[o + 4]); pF = o ? Math.max(pF, g * up + a * (1 - up)) : g * up + a * (1 - up); pB = o ? Math.min(pB, g * up + a * (1 - up)) : pF; }
-    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR * sitF, 0.064), qb = room(_k[o], C[7], C[5] * 0.232, HEMR * sitB, 0.064); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + qb - U * Math.sin(C[1])) / D, -1, 1))); }
+    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR * sitF, 0.088), qb = room(_k[o], C[7], C[5] * 0.232, HEMR * sitB, 0.088); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + qb - U * Math.sin(C[1])) / D, -1, 1))); }
     pF = Math.min(pF, 1.1); pB = Math.max(pB, -1.15); C[2] = pF > C[2] ? pF : C[2] + (pF - C[2]) * ease; C[3] = pB < C[3] ? pB : C[3] + (pB - C[3]) * ease;
     const put = (n, th, sx, sy, sz, by, ox, oy, oz, lean) => {          // person's frame = hips + pelvis turn · (o + turn(th) · scale · (v − (0, by, 0)))
         const c = Math.cos(th), s = Math.sin(th), o = n * 12, col = (x, y, z, k) => { rot(_cq, 0, x, y, z, _kv, 0); X[o + k] = _kv[0]; X[o + 4 + k] = _kv[1]; X[o + 8 + k] = _kv[2]; };
@@ -108,6 +108,17 @@ export function cloth(B, P, dt, HIPY = 0.84, KNEEY = 0.45, HEMY = 0.275) {
     }
 }
 /** where a handle sits in the left hand, from the wrist (people.py › GRIP) */ const GRIP = [0.0523, -0.067, 0];
+/** bone b's turn → (x, y, z, w) by k */
+function mix(Q, b, x, y, z, w, k) { const e = b * 4, s = Q[e] * x + Q[e + 1] * y + Q[e + 2] * z + Q[e + 3] * w < 0 ? -k : k, a = 1 - k; const p = Q[e] * a + x * s, q = Q[e + 1] * a + y * s, r = Q[e + 2] * a + z * s, t = Q[e + 3] * a + w * s, l = 1 / (Math.hypot(p, q, r, t) || 1); Q[e] = p * l; Q[e + 1] = q * l; Q[e + 2] = r * l; Q[e + 3] = t * l; }
+/** Somebody in a skirt. down (0..1: a fall, getting up): knees together, both legs the same way, and lying they go out along the body, not up. Always: a heel isn't thrown higher behind her than the cloth can go. */
+function modest(Q, down) {
+    if (down > 0.01) {
+        const p = I.pelvis * 4, up = 1 - 2 * (Q[p] ** 2 + Q[p + 2] ** 2), lie = 1 - Math.max(0, Math.min(1, (up - 0.2) / 0.6));
+        for (const n of ["thigh", "calf", "foot", "toe"]) { const a = I[n + "L"], b = I[n + "R"], e = a * 4, f = b * 4, s = Q[e] * Q[f] + Q[e + 1] * Q[f + 1] + Q[e + 2] * Q[f + 2] + Q[e + 3] * Q[f + 3] < 0 ? -1 : 1, m = [0, 1, 2, 3].map(k => Q[e + k] + s * Q[f + k]), l = 1 / (Math.hypot(...m) || 1); for (const q of [a, b]) mix(Q, q, m[0] * l, m[1] * l, m[2] * l, m[3] * l, down); }
+        for (const s of ["L", "R"]) { mix(Q, I["thigh" + s], Q[p], Q[p + 1], Q[p + 2], Q[p + 3], 0.72 * lie * down); const t = I["thigh" + s] * 4; for (const n of ["calf", "foot", "toe"]) mix(Q, I[n + s], Q[t], Q[t + 1], Q[t + 2], Q[t + 3], (n === "calf" ? 0.75 : 0.5) * lie * down); }
+    }
+    for (const s of ["L", "R"]) { const c = I["calf" + s], e = c * 4, dy = -(1 - 2 * (Q[e] ** 2 + Q[e + 2] ** 2)), dz = -2 * (Q[e + 1] * Q[e + 2] + Q[e] * Q[e + 3]), a = Math.atan2(dz, -dy); if (a < -0.62) { const t = (a + 0.62) * 0.66, h = Math.sin(t / 2), w = Math.cos(t / 2); for (const n of ["calf", "foot", "toe"]) turn(Q, I[n + s], h, 0, 0, w); } }
+}
 const slerpW = x => x * x * (3 - 2 * x);
 
 export class Pose {
@@ -153,8 +164,10 @@ export class Pose {
         if (this.laugh > 0.01) { const a = this.laugh * (0.10 * Math.sin(this.time * 17) - 0.10), s = Math.sin(a / 2), w = Math.cos(a / 2); for (let b = I.spine2; b < I.thighL; b++) turn(Q, b, s, 0, 0, w); }
         const ly = this.look, lx = this.lookY; if (Math.abs(ly) > 0.01 || Math.abs(lx) > 0.01) { for (const [b, k] of [[I.chest, 0.12], [I.neck, 0.35], [I.head, 0.75]]) turn(Q, b, 0, Math.sin(ly * k / 2), 0, Math.cos(ly * k / 2)); turn(Q, I.head, Math.sin(lx * 0.4) * Math.cos(ly), 0, -Math.sin(lx * 0.4) * Math.sin(ly), Math.cos(lx * 0.4)); }
         const A = this.angles; if (A && A.w > 0) limbs(Q, A);
+        if (this.skirt) modest(Q, 1 - Math.min(1, g)); const lv = L[L.length - 1]; if (lv && lv.c.name === "walkPush") for (const [b, k] of [[I.neck, 0.6], [I.head, 1]]) mix(Q, b, 0.09, 0, 0, 0.996, k * slerpW(lv.w));          // (the clip leans back from a heavy thing and looks at the sky: eyes on who's in the stroller)
         fk(M, B, Q, this.J, _p[0] * B.legK, B.hipY + _p[1] * B.legK, _p[2] * B.legK);
         if (g > 0.01) { const low = soles(B, Q, this.J) * g; for (let b = 0; b < NB; b++) this.J[b * 3 + 1] -= low; }
+        else if (this.skirt) { const low = soles(B, Q, this.J); if (low < 0) for (let b = 0; b < NB; b++) this.J[b * 3 + 1] -= low; }
         if (this.hands) { for (const s of ["L", "R"]) if (this.hands[s]) armTo(M, B, Q, this.J, s, this.hands[s], this.hands.w == null ? 1 : this.hands.w); }
         this.hang(B); return this;
     }
