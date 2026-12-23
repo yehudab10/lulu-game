@@ -122,7 +122,7 @@ async function body(t, pages) {
   await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
   await g(`(window.__trainT0 = ctx.worldClock.now() + 9000, true)`);
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
-  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", trainUp && queued, JSON.stringify(await g(`({ built: ${trainUp}, stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
+  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", trainUp && queued, JSON.stringify(await g(`({ built: ${trainUp}, her: [ctx.state, +ctx.car.s.toFixed(1), +ctx.car.d.toFixed(2), +ctx.car.h.toFixed(2)], players: ctx.party._debug.traffic.block.map(b => [Math.round(b.s - ctx.car.s), b.d ?? [b.d0, b.d1]]), stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it
   await g(`(ctx.roadevents.spawn("toll", { s: ctx.car.s + 420, open: [1] }), true)`);
   // (any narrowing on her screen counts — a work zone of her own may be out there too)

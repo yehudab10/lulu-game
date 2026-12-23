@@ -192,3 +192,5 @@ The heaviest look of each place (a town: every street both ways; a room: four di
 | subwayPlatform | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
 | subwayTrack | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
 | subwayCar | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
+
+- **Open: `sharedhwy` C2 red once in about six** (2026-12-23, 68f57e5a8; green on 0e409bf2c and on plain main): shared cars queued 9 m behind her in BOTH lanes for two minutes, so none reached the train's gates. By the code that means she stood between the lanes (≤ 2.3 m from both), where blocking both is right; what put her there isn't known. The check prints where she and the others stand now (`her`, `players`).
