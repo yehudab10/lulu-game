@@ -8,7 +8,7 @@ module.exports = {
     const D = await I("decks"), A = await I("data"), R = await I("rules"), W = await I("sea");
     for (const S of D.SHIPS) {
       const Rg = D.regionsOf(S); let u = -11, v = 0, y = 0.08, bad = "";
-      const path1 = [[0, 0], [1.6, -5.2], [7, -5.2], [14, -3.5], [14.6, 3.85], [21, 3.85], [21, -3.85], [27.5, -3.85], [31, 0], [27.4, -3.85], [21, -3.85], [21, 3.85], [14.6, 3.85], [16, 5.7], [S.L - 14, 5.7], [S.L - 10, 0]];
+      const path1 = [[0, 0], [1.6, -5.2], [7, -5.2], [14, -3.5], [14.6, 3.85], [21, 3.85], [21, -3.85], [27.5, -3.85], [31, 0], [32.8, 2.35], [38, 2.35], [46, 0], [50.5, -2.5], [46, 0], [38, 2.35], [32.8, 2.35], [31, 0], [27.4, -3.85], [21, -3.85], [21, 3.85], [14.6, 3.85], [16, 5.7], [S.L - 14, 5.7], [S.L - 10, 0]];
       for (const [a, b] of path1) for (let i = 0; i < 9000 && Math.hypot(a - u, b - v) > 0.12; i++) { const l = Math.hypot(a - u, b - v), q = D.walk(Rg, u, v, u + (a - u) / l * 0.09, v + (b - v) / l * 0.09, y); if (Math.hypot(q.u - u, q.v - v) < 1e-7) { bad = `stuck at ${u.toFixed(1)}, ${v.toFixed(1)} → ${a}, ${b}`; break; } u = q.u; v = q.v; const n = D.floorAt(Rg, u, v, y); if (n == null || Math.abs(n - y) > 0.5) { bad = `a drop at ${u.toFixed(1)}, ${v.toFixed(1)}`; break; } y = n; }
       t.check(`${S.name}: from the pier to the top and to the bow on foot`, !bad, bad);
       let out = 0, seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
