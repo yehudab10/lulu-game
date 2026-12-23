@@ -34,10 +34,8 @@ function sheet(x, z0, z1, nx, nz, pow) {
     g.computeBoundingSphere(); g.boundingSphere.radius += 1; return g;
 }
 
-export function buildSea(rt, low) {
-    const U = { uT: { value: 0 }, uSurge: { value: 0 } };
-    // ── the water ──
-    const wm = rt.own(new THREE.MeshStandardMaterial({ color: "#1b9bd8", roughness: 0.16, metalness: 0.05, transparent: true }));
+function waterMaterial(U) {
+    const wm = new THREE.MeshStandardMaterial({ color: "#1b9bd8", roughness: 0.16, metalness: 0.05, transparent: true });
     wm.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, U);
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSea; varying float vDep;" + COMMON)
@@ -65,12 +63,10 @@ diffuseColor.a = smoothstep(-0.004, 0.012, sd) * mix(mix(0.42, 0.95, smoothstep(
   normal = normalize((viewMatrix * vec4(normalize(vec3(-g.x, 1.0, -g.y)), 0.0)).xyz); }`);
     };
     wm.customProgramCacheKey = () => "shtrandSea2";
-    const water = new THREE.Mesh(rt.own(sheet(170, -190, -4.4, low ? 30 : 56, low ? 34 : 60, 3.4)), wm);
-    water.name = "ShtrandSea"; water.receiveShadow = true; water.renderOrder = 1; water.raycast = () => { }; rt.add(water);
-
-    // ── the shore ──
-    rt.root.traverse(o => { if (o.isMesh && o.material && /^BchWetSand/.test(o.material.name || "")) o.visible = false; });      // (the set's own wet strip: a hard edge down the whole beach)
-    const sm = rt.own(new THREE.MeshStandardMaterial({ color: "#F7DFA6", roughness: 0.95, transparent: true }));
+    return wm;
+}
+function shoreMaterial(U) {
+    const sm = new THREE.MeshStandardMaterial({ color: "#F7DFA6", roughness: 0.95, transparent: true });
     sm.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, U);
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSea;").replace("#include <begin_vertex>", "vec3 transformed = position; vSea = position.xz;");
@@ -83,6 +79,18 @@ diffuseColor.a = smoothstep(4.5, 5.2, -vSea.y);`)
             .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(mix(0.95, 0.6, damp), 0.12, wash);");
     };
     sm.customProgramCacheKey = () => "shtrandShore2";
+    return sm;
+}
+/** Both, on nothing: asked for on her way to the door (interiors/roomkit.js › kitMore). */
+export const seaSpecs = [waterMaterial, shoreMaterial].map(f => () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), f({ uT: { value: 0 }, uSurge: { value: 0 } })); m.receiveShadow = true; m.frustumCulled = false; return m; });
+
+export function buildSea(rt, low) {
+    const U = { uT: { value: 0 }, uSurge: { value: 0 } }, wm = rt.own(waterMaterial(U)), sm = rt.own(shoreMaterial(U));
+    const water = new THREE.Mesh(rt.own(sheet(170, -190, -4.4, low ? 30 : 56, low ? 34 : 60, 3.4)), wm);
+    water.name = "ShtrandSea"; water.receiveShadow = true; water.renderOrder = 1; water.raycast = () => { }; rt.add(water);
+
+    // ── the shore ──
+    rt.root.traverse(o => { if (o.isMesh && o.material && /^BchWetSand/.test(o.material.name || "")) o.visible = false; });      // (the set's own wet strip: a hard edge down the whole beach)
     const sg = rt.own(new THREE.PlaneGeometry(260, 24, 1, 24)); sg.rotateX(-Math.PI / 2); sg.translate(0, 0, -16.5);
     { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, sandAt(p.getZ(i)) + 0.008); }
     const shore = new THREE.Mesh(sg, sm); shore.name = "ShtrandShore"; shore.receiveShadow = true; shore.raycast = () => { }; rt.add(shore);

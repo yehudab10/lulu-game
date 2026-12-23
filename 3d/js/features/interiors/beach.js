@@ -13,7 +13,7 @@ import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, S, GOLD, CONFETTI, force } from "./engine.js";
 import { canvasPlane, sfx, tone } from "./fx.js";
 import { dressBeach } from "./beach-set.js";
-import { buildSea, seaLevel, SEA } from "./beach-sea.js";
+import { buildSea, seaSpecs, seaLevel, SEA } from "./beach-sea.js";
 import { lowTier } from "./dress.js";
 
 const LIFEGUARD = pool([
@@ -100,6 +100,9 @@ function ground(x, z) {
 export default defineInterior({
     id: "beach", name: "Shtrand-by-the-Sea", short: "the beach", emoji: "🏖️",
     title: "🏖️ SHTRAND-BY-THE-SEA — BEACH", tagline: "Sun, sea, and Heshy",
+    // (daylight and a fog: no shader of the other rooms fits; asked for on her way here — node scripts/roomkit.js --check beach)
+    stageLights: { day: { sky: "#8ED3FF", fog: [45, 140] }, specs: [...seaSpecs, { t: "b", side: 0, tr: 1, inst: 2 }, { t: "b", side: 0, skin: 1 }, { t: "b", side: 0, tr: 1 }, { t: "s", side: 0 }, { t: "s", side: 2 },
+        { t: "s", side: 2, skin: 1 }, { t: "s", side: 0, vc: 1, color: 3, npc: 1 }, { t: "s", side: 0, maps: ["map"] }, { t: "s", side: 0, vc: 1, color: 3 }, { t: "s", side: 0, maps: ["map"], at: 1 }] },
     model: "interiorsBeach", models: ["interiorsLifeguard", "interiorsIceCream", "heshyPerson", "npcKid", "npcWoman", "npcMan"],
     music: "../story-beach.mp3",
     light: "day", sky: "#8ED3FF", fog: [45, 140], outdoor: true,     // outdoor: it wears the world's sky + weather (atmos.dress)

@@ -96,18 +96,19 @@ export function twin(s) {
     o.receiveShadow = true; o.frustumCulled = false;
     return o;
 }
-let set = null, t0 = null, LIST = KITLIST, spots = 0;
+let set = null, t0 = null, LIST = KITLIST, spots = 0, day = null;
 const list = [], MORE = [], ASKED = new Set();
 export function kitSet() {
+    if (!set && day) { set = makeSet({ light: "day", sky: day.sky, fog: day.fog, room: false }); set.scene.userData.warm = false; }
     if (!set) { set = makeSet({ light: "indoor", room: true }); set.scene.userData.warm = false; pad(set.scene); for (let k = 0; k < spots; k++) set.scene.add(new THREE.SpotLight("#000000", 0, 1)); }
     return set;
 }
 const NONE = [];
-/** A room with stage lights of its own (Schmaltz: two spots) has shaders of its own: asked for on the way there, when its `warm` is called. */
-export function kitMore(name, lights, specs) { if (!KIT.on || ASKED.has(name)) return; ASKED.add(name); MORE.push({ spots: lights, specs }); KIT.done = false; }
+/** A room with lights of its own (Schmaltz: two spots; the beach: `day` { sky, fog }, out in the open) has shaders of its own: asked for on the way there, when its `warm` is called. */
+export function kitMore(name, { spots: n = 0, day: open = null, specs }) { if (!KIT.on || ASKED.has(name)) return; ASKED.add(name); MORE.push({ spots: n, day: open, specs }); KIT.done = false; }
 /** Ask for one. → its mesh */
 export function ask(s) {
-    const S = kitSet(), r = ctx.renderer, o = twin(s), was = r.getRenderTarget(), root = { traverse(cb) { cb(o); }, traverseVisible() { } };
+    const S = kitSet(), r = ctx.renderer, o = typeof s === "function" ? s() : twin(s), was = r.getRenderTarget(), root = { traverse(cb) { cb(o); }, traverseVisible() { } };
     r.setRenderTarget(ctx.drawTarget ? ctx.drawTarget() : null);
     try { r.compile(root, S.camera, S.scene); } finally { r.setRenderTarget(was); }
     list.push(o); KIT.made++;
@@ -147,7 +148,7 @@ function kitTick() {
     }
     for (const o of list) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
     list.length = 0; if (set) set.dispose(); set = null;
-    const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; KIT.at = KIT.linked = 0; } else { LIST = NONE; KIT.done = true; }
+    const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; day = M.day; KIT.at = KIT.linked = 0; } else { LIST = NONE; KIT.done = true; }
 }
 hook("prerender", kitTick);
 hook("prerenderView", kitTick);
