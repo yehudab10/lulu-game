@@ -100,8 +100,7 @@ export function crowdSeed(n) {
 }
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
-    const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
-    SKIN.on = townSkinWanted() && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
+    SKIN.on = townSkinWanted() && skinWorks(ctx.renderer, ctx.camera);      // (LOW too, ci/polish-home: one draw a look, not five, knees + elbows, and a thinned figure from C.farAt on)
     return SKIN.on;
 }
 export function startCrowd(T, def, homes, opts = {}) {
@@ -116,7 +115,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     const skin = skinOn(q);
     for (const [k, key] of Object.entries(LOOKS)) if (models[key]) {
         let r = null;
-        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k, far: true }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
+        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k, far: true, low: (ctx.gfx ? ctx.gfx.tier : q) === "low" }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
         C.rigs[k] = r || new Rig(models[key], PERSON, Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k });
         C.group.add(C.rigs[k].group);
     }
@@ -134,7 +133,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     //  AV.near is how many are whole there — more than were ever near her on a street before the avenue had people)
     const tier = ctx.gfx ? ctx.gfx.tier : q;
     // (the thinned figure sooner than skinrig's 15 m where every triangle counts: at 2× a phone's size nobody can tell it from the whole one at 5 m)
-    C.farAt = tier === "high" ? SKIN_FAR.at : 8.5;
+    C.farAt = tier === "high" ? SKIN_FAR.at : tier === "low" ? 6 : 8.5;
     C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && AV.near[tier]) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();

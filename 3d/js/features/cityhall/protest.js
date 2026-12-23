@@ -16,7 +16,8 @@ import * as THREE from "three";
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
-import { Rig, crowdMaterial } from "../homes/rig.js";
+import { Rig, LodCrowd, crowdMaterial } from "../homes/rig.js";
+import { SkinRig, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
 import * as H from "../../hud.js";
 import { ID, PROTESTS, PROTEST_HONK, PROTEST_HOURS, PROTEST_LINES as PL, PROTEST_TUNE as K } from "./data.js";
 import { S, saveSoon, inTown, townId, stat, hour, force } from "./state.js";
@@ -125,9 +126,14 @@ function build(W) {
     ctx.scene.add(W.group);
     for (const [k, key] of Object.entries(LOOKS)) {
         if (!models[key]) continue;
-        W.rigs[k] = new Rig(models[key], PERSON, K.marchers, { name: "protest-" + k });
+        // (the town's own figures, whole up close, thinned from 12 m on, a few triangles from the far end of the avenue: they were 9 whole
+        //  people of ~5,000 triangles, drawn from anywhere in town — ci/polish-home)
+        let r = null;
+        if (townSkinWanted() && skinnable(models[key]) && skinWorks(ctx.renderer, ctx.camera)) try { r = new SkinRig(models[key], K.marchers, { name: "protest-" + k, far: true, low: !!ctx.gfx && ctx.gfx.tier === "low" }); } catch (e) { r = null; }
+        W.rigs[k] = r || new Rig(models[key], PERSON, K.marchers, { name: "protest-" + k });
         W.group.add(W.rigs[k].group);
     }
+    W.lod = new LodCrowd(K.marchers); W.group.add(W.lod.im);
     // the signs: one InstancedMesh per slogan (its own canvas) + one for the sticks
     const board = new THREE.BoxGeometry(0.9, 0.6, 0.03);
     W.ownGeo = [board];
@@ -160,6 +166,7 @@ export function protestStop() {
     PR.on = null;
     if (W.rm) W.rm();
     for (const r of Object.values(W.rigs)) r.dispose();
+    if (W.lod) W.lod.dispose();
     for (const im of W.signs) { if (im.parent) im.parent.remove(im); im.dispose(); }
     if (W.sticks) { if (W.sticks.parent) W.sticks.parent.remove(W.sticks); W.sticks.dispose(); }
     for (const g of W.ownGeo || []) g.dispose();
@@ -182,6 +189,8 @@ function loopAt(W, f) {
 }
 function draw(W, dt) {
     for (const r of Object.values(W.rigs)) r.begin();
+    W.lod.begin();
+    const cam = ctx.camera.position;
     const signN = W.signs.map(() => 0);
     let sn = 0;
     const speed = loopSpeed(W);
@@ -198,14 +207,19 @@ function draw(W, dt) {
         _m.compose(_v.set(P.x, bob + (cheer ? Math.abs(Math.sin(W.t * 9)) * 0.12 : 0), P.z), q3(0, P.rot, 0), _s);
         const rig = W.rigs[m.look];
         if (!rig) continue;
-        const i = rig.add(m, m.colors);
+        // (2 m either way before a figure changes: nobody flips at a line)
+        const far = Math.hypot(P.x - cam.x, P.z - cam.z), dot = m.dot = far > (m.dot ? 48 : 52), thin = m.thin = far > (m.thin ? 10 : 14), s = Math.sin(ph), sw = 0.45;
+        const i = dot ? W.lod.add(m, m.colors, _m) : rig.add(m, m.colors, thin);
         if (i < 0) continue;
-        const s = Math.sin(ph), sw = 0.45;
+        if (dot) { /* placed */ }
+        else if (rig.skinned) { const c = Math.cos(ph); rig.posePerson(i, _m, { armL: -2.5 + (cheer ? Math.sin(W.t * 12) * 0.3 : 0), armLz: 0.1, armR: cheer ? -2.6 : s * sw * 0.8, armRz: -0.12, legL: s * sw, legR: -s * sw, kneeL: 0.04 + 0.6 * Math.max(0, -c), kneeR: 0.04 + 0.6 * Math.max(0, c), elbowL: 0.12, elbowR: 0.3 }); }
+        else {
         rig.pose(i, "Body", _m, null, _dp.set(0, 0, 0));
         rig.pose(i, "Arm_L", _m, q3(-2.5 + (cheer ? Math.sin(W.t * 12) * 0.3 : 0), 0, 0.1));
         rig.pose(i, "Arm_R", _m, q3(cheer ? -2.6 : s * sw * 0.8, 0, -0.12));
         rig.pose(i, "Leg_L", _m, q3(s * sw, 0, 0)); rig.pose(i, "Leg_R", _m, q3(-s * sw, 0, 0));
         if (rig.parts._rest) rig.pose(i, "_rest", _m);
+        }
         // the sign above the left hand, facing the street
         const fx = Math.sin(P.rot), fz = Math.cos(P.rot), lx = Math.cos(P.rot), lz = -Math.sin(P.rot);
         const hx = P.x + lx * 0.28 + fx * 0.12, hz = P.z + lz * 0.28 + fz * 0.12;
@@ -217,6 +231,7 @@ function draw(W, dt) {
         W.sticks.setMatrixAt(sn++, _m);
     }
     for (const r of Object.values(W.rigs)) r.end();
+    W.lod.end();
     W.signs.forEach((im, k) => { im.count = signN[k]; im.instanceMatrix.needsUpdate = true; });
     W.sticks.count = sn; W.sticks.instanceMatrix.needsUpdate = true;
 }

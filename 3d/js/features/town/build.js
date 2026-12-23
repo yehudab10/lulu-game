@@ -15,6 +15,7 @@
 import { FRONTS } from "./fronts.js";
 import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
+import { cullCopies } from "../../core/instcull.js";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
 import { models, findNodes, staticOf } from "../../models.js";
@@ -653,7 +654,7 @@ export function* buildTownSteps(def) {
 
     // coins: one instanced mesh (world space)
     // (the road's coin — core/coin.js: a struck face, a milled edge, a glint; the geometry is shared, never disposed here)
-    T.coinMesh = new THREE.InstancedMesh(coinGeometry(), worldMaterials().coin, Math.max(1, T.coins.length));
+    T.coinMesh = cullCopies(new THREE.InstancedMesh(coinGeometry(), worldMaterials().coin, Math.max(1, T.coins.length)), { pad: 0.3 });
     T.coinMesh.castShadow = true;
     T.coinMesh.frustumCulled = false;
     own.push(T.coinMesh);

@@ -26,6 +26,7 @@ import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
 import { installWarm, warmPass } from "./core/warm.js";
+import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, due as testDue, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
@@ -43,6 +44,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !platform.console,
 ctx.renderer = renderer;
 // the renderer's own render, before anything wraps it: helper passes (bloom, the reflection map) use it so
 // whatever counts renderer.render calls (tests, the perf harness) sees only the game's scene renders
+installCull(renderer, () => ctx.scene);      // (of a thing drawn many times only the copies in the picture — core/instcull.js)
 const rawRender = renderer.render;
 ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

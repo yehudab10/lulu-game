@@ -7,6 +7,7 @@
 // material's shader swaps in that instance's iTop / iBot / iHair colour. Each frame the crowd fills the rigs
 // with only the instances that are drawn (begin → add… → end), so a far / hidden ped costs nothing on the GPU.
 import * as THREE from "three";
+import { cullCopies } from "../../core/instcull.js";
 
 const SLOT = { Top: 1, Bottom: 2, Hair: 3, Fur: 1, Fur2: 2, Paint: 1, Canopy: 1, ScooterDeck: 1, BucketRed: 1, Balloon: 1, DeliveryGreen: 1 };
 let MAT = null;
@@ -140,7 +141,7 @@ export class Rig {
             im.frustumCulled = false;
             im.castShadow = false; im.receiveShadow = true;
             im.count = 0;
-            im.name = name + ":" + p;
+            im.name = name + ":" + p; cullCopies(im, { pad: 0.5 });
             this.group.add(im);
             const node = nodes[p];
             const parentM = node ? rootInv.clone().multiply(node.parent.matrixWorld) : new THREE.Matrix4();
@@ -245,16 +246,18 @@ function drapePlan(nodes, lists) {
     return meshes.size ? { meshes, hipY: hip.y, hipZ: hip.z, thigh: legLen * 0.5, legLen, knee, kneeRel: -legLen * 0.5 } : null;
 }
 
-/** The far-LOD figure: ~70 triangles, coloured by the same slots (legs/skirt = Bottom, torso = Top, hair). */
+/** The far-LOD figure: 93 triangles (161 until ci/polish-home: the lids nobody can see are gone — inside the skirt, under the
+ *  coat — and the head has as many sides as it has pixels), coloured by the same slots (legs/skirt = Bottom, torso = Top, hair). */
 export function lodGeometry() {
     const parts = [];
     const add = (g, slot, color, y) => { g.translate(0, y, 0); const n = g.attributes.position.count; const c = new THREE.Color(color), C = new Float32Array(n * 3), S = new Float32Array(n).fill(slot);
         for (let i = 0; i < n; i++) { C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
         g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setAttribute("slot", new THREE.BufferAttribute(S, 1)); g.deleteAttribute("uv"); parts.push(g.index ? g.toNonIndexed() : g); };
-    add(new THREE.CylinderGeometry(0.17, 0.24, 0.8, 7, 1), 2, "#333", 0.4);
-    add(new THREE.CylinderGeometry(0.2, 0.17, 0.55, 7, 1), 1, "#888", 1.07);
-    add(new THREE.SphereGeometry(0.19, 7, 5), 0, "#FFD2B0", 1.55);
-    add(new THREE.SphereGeometry(0.2, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), 3, "#333", 1.58);
+    add(new THREE.CylinderGeometry(0.17, 0.24, 0.8, 7, 1, true), 2, "#333", 0.4);
+    add(new THREE.CylinderGeometry(0.2, 0.17, 0.55, 7, 1, true), 1, "#888", 1.07);
+    { const g = new THREE.CircleGeometry(0.2, 7); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); add(g, 1, "#888", 1.345); }      // (the shoulders, from above)
+    add(new THREE.SphereGeometry(0.19, 6, 4), 0, "#FFD2B0", 1.55);
+    add(new THREE.SphereGeometry(0.205, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), 3, "#333", 1.58);
     // merge (non-indexed)
     let n = 0; for (const g of parts) n += g.attributes.position.count;
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n);
@@ -277,7 +280,7 @@ export class LodCrowd {
         this.im = new THREE.InstancedMesh(this.geo, crowdMaterial(), max);
         this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         this.im.frustumCulled = false; this.im.castShadow = false; this.im.receiveShadow = false;
-        this.im.name = "HomesCrowdLOD";
+        this.im.name = "HomesCrowdLOD"; cullCopies(this.im);
         this.owners = new Array(max).fill(null);
         this.n = 0; this.dirty = false;
     }

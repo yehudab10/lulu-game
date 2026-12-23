@@ -5,6 +5,7 @@
 // shader), ≤ 72 birds drawn — only the flocks within 75 m are simulated. The perches are hashed from the town's build
 // (ctx.town.homes / spots / plan): the same pigeons on the same roofs for friends in a party; the scatter is local.
 import * as THREE from "three";
+import { cullCopies } from "../../core/instcull.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { L, hash01, strHash, rand, clamp, stats, soundsOn, homeWorld, countSound } from "./common.js";
 import { play } from "./sounds.js";
@@ -105,7 +106,7 @@ function ensureMesh() {
     mat.customProgramCacheKey = () => "lifePigeon2";
     PG.mesh = new THREE.InstancedMesh(g, mat, MAX);
     PG.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    PG.mesh.frustumCulled = false; PG.mesh.castShadow = false;
+    cullCopies(PG.mesh, { pad: 0.3 }); PG.mesh.frustumCulled = false; PG.mesh.castShadow = false;
     PG.mesh.count = 0; PG.mesh.visible = false; PG.mesh.name = "lifePigeons";
     PG.mesh.setColorAt(0, GREYS[0]);
     ctx.scene.add(PG.mesh);
