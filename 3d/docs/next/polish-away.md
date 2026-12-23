@@ -31,3 +31,6 @@ Triangles, MEDIUM, noon, every feature on, 844 × 390 (`scripts/smooth/draws.js 
 
 ## Step 4: the crowd
 Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: a dozen on one spot).
+
+## Step 5: the people in rooms
+Terminal 4½, the hotel lounge, the plane, Ben Gurion, the Stock Exchange floor and the campus hall fill up with homes' far figure (70 triangles, no arms, no face) five metres from her. `lodGeometry(fine)` is a 400-triangle one with arms, hands, eyes and shoes for rooms (LOW keeps the old). Terminal: 129k → 133k triangles. The greeters' signs no longer read backwards from behind.

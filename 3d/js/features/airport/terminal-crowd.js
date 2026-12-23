@@ -58,7 +58,7 @@ export class Crowd {
             this.rigs[k] = new Rig(models[key], PERSON, MAX[k], { name: "term-" + k });
             this.group.add(this.rigs[k].group);
         }
-        this.lod = new LodCrowd(90);
+        this.lod = new LodCrowd(90, { fine: true });
         this.group.add(this.lod.im);
         // the dog (law's K9, baked into a little rig of its own: ~7 draw calls)
         this.dogRig = models.lawK9 ? new Rig(models.lawK9, DOGP, 1, { name: "term-dog" }) : null;

@@ -428,7 +428,7 @@ function buildHall(rt) {
     rt.data.rigs = {};
     for (const [k, key] of [["man", "npcMan"], ["woman", "npcWoman"]]) if (models[key]) { const R = new Rig(models[key], ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"], SEATS.length, { name: "hall-" + k }); rt.add(R.group); rt.data.rigs[k] = R; }
     // (the rows nearer the stage are far from her camera: the 70-triangle crowd figure, one draw — HALL.near rows get the rig)
-    rt.data.lod = new LodCrowd(SEATS.length); rt.add(rt.data.lod.im);
+    rt.data.lod = new LodCrowd(SEATS.length, { fine: true }); rt.add(rt.data.lod.im);
     rt.data.crowd = SEATS.map((s, i) => ({ s, i, look: (i * 7) % 3 ? "man" : "woman", fill: ((i * 2654435761) >>> 0) / 4294967296,
         colors: { top: new THREE.Color(["#f4f1ea", "#37474f", ORANGE, "#5c6bc0", "#26a69a", "#8d6e63", "#ef5350"][i % 7]), bot: new THREE.Color("#263238"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63"][i % 3]) } }));
     rt.data.ooh = 0;
