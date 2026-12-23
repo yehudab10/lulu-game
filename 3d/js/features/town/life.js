@@ -159,7 +159,7 @@ export function stopLife() {
     for (const g of LIFE.geese) if (g.obj.parent) g.obj.parent.remove(g.obj);
     for (const b of LIFE.bikes) { if (b.lod) b.lod.dispose(); if (b.shadow) b.shadow.dispose(); if (b.obj.parent) b.obj.parent.remove(b.obj); }
     LIFE.people.length = 0; LIFE.geese.length = 0; LIFE.bikes.length = 0;
-    LIFE.on = false; LIFE.T = null; LIFE.talk = null;
+    LIFE.on = false; LIFE.T = null; LIFE.talk = null; LIFE.jamAnchors = [];      // (…they hang on the town's root: one kept the whole town in memory, ~40 MB)
 }
 
 // ── on foot: talk to people ──────────────────────────────────────────────

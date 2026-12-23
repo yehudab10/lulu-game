@@ -14,7 +14,9 @@ function webglOK() {
 function start() {
     // ?failload = test hook: as when a hiccup / a new version loses one of the game's files
     const lost = /[?&]failload\b/.test(location.search);
-    (lost ? Promise.reject(new Error("failload (test): a file that never arrived")) : import("./app.js")).catch(e => {
+    // 📦 the same game in ~100 chunks instead of ~1,430 files (scripts/pack.js; index.html says when: never in a test, ?src=1 = the files)
+    const game = () => window.__lulu3dPack ? import("../play/app.js") : import("./app.js");
+    (lost ? Promise.reject(new Error("failload (test): a file that never arrived")) : game()).catch(e => {
         console.error("Lulu3D failed to load", e);
         // the browser is fine — the files didn't all arrive: one quiet reload, then a "Try again" card (index.html)
         if (window.__lulu3dLoadFailed) window.__lulu3dLoadFailed();

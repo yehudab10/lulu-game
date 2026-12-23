@@ -120,10 +120,11 @@ async function once(browser, base, prof, ctxHolder, warm) {
   // a player looks at the title a moment (the time the game already uses behind it) — 4 s, then ▶ PLAY
   // (PERFSTART_EXPERIMENT=models: load the models the home start fetches, behind the title, first — the upper bound of a preload)
   // the home is ready (▶ PLAY would start her at home, not on a plain drive): from navigation
-  await page.evaluate(() => import("./js/features/world/home.js").then(m => { window.__wh = m.home; }));
+  // (players load the pack: importing the source file here would be a second copy of the module, never "ready")
+  if (!await page.evaluate(() => !!window.__lulu3dPack)) await page.evaluate(() => import("./js/features/world/home.js").then(m => { window.__wh = m.home; }));
   // PERFSTART_EARLY=<s>: press ▶ PLAY that many seconds after the title is up (don't wait for home) — must still be the home start
   const EARLY = process.env.PERFSTART_EARLY != null ? +process.env.PERFSTART_EARLY : null;
-  const homeReadyAt = EARLY != null ? -2 : await page.waitForFunction(() => { const h = window.__wh, T = window.__lulu3d.ctx.town, S = T && T.debug && T.debug.S;
+  const homeReadyAt = EARLY != null ? -2 : await page.waitForFunction(() => { const T = window.__lulu3d.ctx.town, h = window.__lulu3dPack ? { ready: !!(T && T.standing && T.standing.some(b => b.ready)) } : window.__wh, S = T && T.debug && T.debug.S;
     return h && h.ready && (h.site !== "town" || !!(S && S.ok && S.ok[h.town && (h.town.id || h.town)])) ? performance.now() : 0; },
     null, { timeout: 600000, polling: 250 }).then(h => h.jsonValue()).catch(() => -1);
   if (process.env.PERFSTART_TRACE) console.log(`      home ready at ${Math.round(homeReadyAt)} ms (title ${Math.round(title.interactive)})`);
