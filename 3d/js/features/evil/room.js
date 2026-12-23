@@ -96,6 +96,11 @@ function dialFace(g, w, h) {
     ["#7CB342", "#FDD835", "#FB8C00", "#E53935", "#6A1B9A"].forEach((col, i) => { const a = -Math.PI / 2 + angle(i + 1); g.strokeStyle = col; g.lineWidth = c * 0.16; g.beginPath(); g.arc(c, c, c * 0.78, a - 0.27, a + 0.27); g.stroke(); g.save(); g.translate(c + Math.cos(a) * c * 0.54, c + Math.sin(a) * c * 0.54); g.rotate(angle(i + 1)); g.fillStyle = "#3E2A14"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${c * 0.24}px Fredoka, Arial`; g.fillText(String(i + 1), 0, 0); g.restore(); });
     g.fillStyle = "#3E2A14"; g.textAlign = "center"; g.font = `800 ${c * 0.22}px Fredoka, Arial`; g.fillText("GREED", c, c * 1.45);
 }
+/** What the shop is full of (or isn't): its own few meshes, so they can be set out again the moment her hands have made something. */
+function restock(rt) {
+    const d = rt.data, was = d.wares; if (was) { for (const m of was.meshes) { m.removeFromParent(); const i = rt.built.indexOf(m); if (i >= 0) rt.built.splice(i, 1); } for (const c of was.cols) { const i = rt.cols.indexOf(c); if (i >= 0) rt.cols.splice(i, 1); } }
+    const Ds = dresser(rt), n = (rt.built || []).length, c = rt.cols.length; DRESS[d.evil](Ds, d.r, d.r.greed, SCHEMES[d.evil].pal[2]); Ds.finish(); d.wares = { meshes: rt.built.slice(n), cols: rt.cols.slice(c) };
+}
 function build(rt) {
     const id = CUR.id, X = SCHEMES[id], r = S.runs[id] || R.blank(id, "x"), [wall, wood, acc] = X.pal, Dz = dresser(rt), d = rt.data;
     d.evil = id; d.r = r;
@@ -108,7 +113,7 @@ function build(rt) {
     Dz.box(W, 0.16, 0.08, acc, 0, HT - 0.1, D / 2 - 0.04); col("back", -W, W, D / 2 - 0.1, D / 2 + 1); col("f1", -W, -0.8, -D / 2 - 1, -D / 2 + 0.12); col("f2", 0.8, W, -D / 2 - 1, -D / 2 + 0.12);
     const a = shade(wood, 0.16), b = shade(wood, 0.1); Dz.floor(-W / 2, W / 2, -D / 2, D / 2, 1.4, (g, p) => { for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(0, i * p / 7, p, p / 7); g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(0, i * p / 7, p, 1.5); g.fillRect(((i * 83) % 7) * p / 7, i * p / 7, 2, p / 7); } });
     col("shelves", -3.8, -1.25, 2.65, 3.4); col("shelves2", 1.25, 3.8, 2.65, 3.4);
-    DRESS[id](Dz, r, r.greed, acc);
+    restock(rt);
     // the counter, the till on it, a bell
     Dz.cluster("counter"); Dz.block(2.5, 1.0, 0.56, shade(wood, -0.03), 0, 0, 1.35); Dz.block(2.66, 0.06, 0.7, shade(acc, 0.28), 0, 1.0, 1.35); for (const x of [-0.8, 0, 0.8]) Dz.box(0.7, 0.72, 0.03, shade(wood, 0.05), x, 0.5, 1.055); col("counter", -1.35, 1.35, 1.0, 1.72);
     Dz.block(0.5, 0.2, 0.4, "#B08D2E", 0.82, 1.06, 1.36); Dz.box(0.44, 0.3, 0.12, "#C9A646", 0.82, 1.38, 1.46, { rx: -0.25 }); for (let i = 0; i < 9; i++) Dz.cyl(0.024, 0.03, "#FFF8E1", 0.68 + (i % 3) * 0.14, 1.3 + Math.floor(i / 3) * 0.07, 1.37 + Math.floor(i / 3) * 0.02, { seg: 8, rx: Math.PI / 2 }); Dz.cyl(0.055, 0.045, "#D4AF37", -0.9, 1.085, 1.2, { seg: 12 }); Dz.sph(0.02, "#D4AF37", -0.9, 1.12, 1.2);
@@ -167,7 +172,7 @@ const INDOORS = {
 };
 async function indoors(rt, id, tell) {
     const X = SCHEMES[id], r = rt.data.r, got = await INDOORS[id][2](rt); if (rt.disposed || !got) return;
-    const k = Math.max(0, Math.min(1, INDOORS[id][3](got))); ctx.evil.debug.worked(id, Math.round(k * 7) - 4); if (id === "geese") { r.shot = got.good; save(); rt.data.poster.redraw(); }
+    const k = Math.max(0, Math.min(1, INDOORS[id][3](got))); ctx.evil.debug.worked(id, Math.round(k * 7) - 4); restock(rt); if (id === "geese") { r.shot = got.good; save(); rt.data.poster.redraw(); }
     return tell(rt, k > 0.4 ? pick(X.work.done) : INDOORS[id][4]);
 }
 // ── 🖌️ the easel ──
@@ -192,7 +197,7 @@ async function paint(rt) {
     if (!got) { E.redraw(was || null, null); return; }
     L.m = pack(got.dots); r.label = L; E.redraw(L, null); ctx.evil.debug.worked("cure", got.done > 0.7 && got.neat > 0.5 ? 2 : got.done < 0.4 ? -3 : 0);
     tone(660, 0.1, "triangle", 0.1); tone(990, 0.2, "triangle", 0.1, 0, 0.1); rt.burst({ x: -2.5, y: 1.6, z: 0.8 }, [INKS[L.ink], "#FFF6D8", "#8BC34A"], 22, 2.4, 0.06);
-    rt.data.fill = true; await rt.say(W_.name, got.done < 0.4 ? "It says… something. People like a mystery." : pick(X.work.done), { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
+    restock(rt); await rt.say(W_.name, got.done < 0.4 ? "It says… something. People like a mystery." : pick(X.work.done), { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
 }
 /** The shovel, the couch: outside. She's told where, and it's on her Map. */
 async function goWork(rt, id, tell) {
