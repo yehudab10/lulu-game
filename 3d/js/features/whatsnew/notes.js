@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "lulu-new-look", date: "2026-12-23", kind: "big", her: true, emoji: "💁‍♀️", title: "Lulu got dressed",
+        text: "Same Lulu, better mirror. Her sweater is knitted, her satin shines, and every coat in your closet hangs like a coat. Go look." },
     { id: "whole-street", date: "2026-12-23", kind: "small", emoji: "🎈", title: "Your door gets busier",
         text: "Weeks in your own place? Now Officer Knish drops by, so do people with questions. And next door is whispering about balloons." },
     { id: "my-stuff-home", date: "2026-12-23", kind: "small", emoji: "🔑", title: "Your house is in your phone",
@@ -87,7 +89,7 @@ export const NOTES = [
     { id: "people-talk", date: "2026-12-23", kind: "big", emoji: "🗣️", title: "Everybody heard about you",
         text: "Ride the coaster, tell a joke on stage, catch a thief. Then buy a slice, or go home. The pizza man knows. Ima knew first." },
     { id: "word-of-mouth", date: "2026-12-23", kind: "small", emoji: "👂", title: "Say hi, find out",
-        text: "Say hi to people on the street. They'll send you places you've never been, and put them on your Map. Ima's list will too." },
+        text: "Say hi to people on the street. They'll send you places you've never been, and put them on your Map." },
     { id: "quicker-off", date: "2026-12-23", kind: "small", emoji: "⏱️", title: "Quicker off the line",
       text: "The game starts sooner, and doors you know open without a hiccup. Lulu's still late." },
     { id: "avenue-j-new", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Avenue J got painted",
@@ -534,7 +536,7 @@ export const NOTES = [
         text: "A Kumquat 7 or better can mess with the city's boxes from your phone's Map. Tap in the green before Gary from City Hall IT finds you." },
     // ── 2026-12-07 ──
     { id: "purpose-simcha", date: "2026-12-07", kind: "small", emoji: "🎉", title: "A simcha every week", where: "family:hall",
-        text: "A cousin's simcha every week at the Avenue M Ballroom: dress up (Mr. Gold is on the door) and bring a babka. Ima's list knows the weekday." },
+        text: "A cousin's simcha every week at the Avenue M Ballroom: dress up (Mr. Gold is on the door) and bring a babka." },
     { id: "purpose-home-cooked", date: "2026-12-07", kind: "small", emoji: "🍳", title: "Cook at home, dress the part",
         text: "Buy groceries at Glatt Mahal, cook at your own home, get hearts back. People notice your outfit, and new clothes can shake the cops." },
     { id: "phonestore", date: "2026-12-07", kind: "small", emoji: "📱", title: "Kumquat is open", where: "phonestore:kumquat",
@@ -572,8 +574,6 @@ export const NOTES = [
         text: "Take Moti's walking tour, haggle for Dodah Ruchie in the shuk, beat Zvika at shesh-besh, clap with the busker, post a card home." },
     { id: "jet-bridge", date: "2026-12-06", kind: "small", emoji: "🛫", title: "Walk the jet bridge", where: "hw:jfk",
         text: "At JFK the signs and the board light up your gate. Scan your pass and walk down the jet bridge to your plane." },
-    { id: "put-it-away", date: "2026-12-06", kind: "small", emoji: "🫳", title: "Put Ima's list away",
-        text: "Not in the mood? Tap the line at the top and it hops into your phone. Or tell Ima \"not today\" — she won't mind." },
     { id: "auto-button", date: "2026-12-06", kind: "small", emoji: "⚡", title: "AUTO, where NITRO was",
         text: "In a Tushla the nitro button is AUTO now. One tap and the car drives itself, tap again to take over. Subscribe right from the pause menu." },
     { id: "power", date: "2026-12-06", kind: "small", emoji: "🎩", title: "Be somebody in town",

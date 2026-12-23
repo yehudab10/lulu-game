@@ -1,11 +1,11 @@
 """EVERY SHAPE LULU WEARS, one function each (metres, her rest pose), and the body under it. Which piece of the shops has which shape: features/lulu/wardrobe.js.
-    python3 3d/blender/lulu/pieces.py [--only cable,puffer]      -> 3d/trial/lulu/<shape>.bin (two levels: middle, far) + <shape>.near.bin (close up: the closet, a mirror, a face to talk to) + base.glb (her skeleton and clips)
+    python3 3d/blender/lulu/pieces.py [--only cable,puffer]      -> 3d/assets/lulu/<shape>.bin (two levels: middle, far) + <shape>.near.bin (close up: the closet, a mirror, a face to talk to) + base.glb (her skeleton and clips)
 Needs: numpy, Pillow, bpy (its ray caster, for the soft shade between things)."""
 import math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from body import *
-OUT = os.path.normpath(os.path.join(HERE, "..", "..", "trial", "lulu")); SIDES = (("L", 1), ("R", -1)); GOLD, CREAM, WHITE, INK = "#f2c14e", "#f5ecd8", "#ffffff", "#2b2329"
+OUT = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "lulu")); SIDES = (("L", 1), ("R", -1)); GOLD, CREAM, WHITE, INK = "#f2c14e", "#f5ecd8", "#ffffff", "#2b2329"
 TORSO = [(1.377, .056, .053, -.006), (1.354, .090, .067, -.006), (1.324, .141, .083, -.005), (1.282, .176, .100, -.003), (1.208, .173, .117, .004), (1.128, .149, .130, .014), (1.044, .134, .115, .006), (.967, .138, .118, 0), (.902, .160, .137, 0), (.838, .183, .160, 0)]
 IN = TORSO[:6] + [(1.044, .137, .118, .006), (.985, .147, .126, .002), (.952, .138, .117, 0), (.925, .134, .113, 0), (.850, .140, .120, 0)]          # tucked: a little blouse over the waistband, then in, and a hand further down inside the skirt (it is pulled out of there when she bends: no gap at her back)
 SKIRT_A = [(.952, .144, .122, 0), (.925, .152, .130, 0), (.86, .182, .158, 0), (.75, .199, .178, 0), (.60, .218, .200, 0), (.44, .243, .224, 0), (.27, .272, .251, 0)]
