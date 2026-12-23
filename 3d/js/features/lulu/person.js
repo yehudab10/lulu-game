@@ -281,6 +281,7 @@ export class LookPerson extends Person {
                      H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.06 * k).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k)); }
         }
         this.carry(dt, sp, opts);
+        if (this.obj.userData.heavy && this.bones.Head) { const w = Math.sin(this.t * 1.15); turnBone(this.bones.Head, 0.05, 0.15 + w * 0.05); turnBone(this.bones.Spine, 0, 0.045 + w * 0.02); }          // (a tiara too heavy for her head: features/jewels)
         this.blendPose(dt, opts);
         this.gesture();
         if (this.hand !== null) this.reachOut();

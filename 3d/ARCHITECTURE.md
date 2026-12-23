@@ -1441,6 +1441,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
 | comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
@@ -7016,6 +7017,26 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   morning east into the money, after the close west back out) drawn on `kit.crowd` (skinned + thin far figure past 22 m);
   the lunch line at the knish cart; vendors are Persons (packed away at night / Shabbos); a passer-by within 5 m greets
   who she is (`who.js › GREET`, one bubble every 25 s at most). `manhattan:gone` drops it all.
+
+## The jeweler, and jewelry on Lulu (`features/jewels/`, roadmap 97, `ci/jewels`)
+
+Plan + hand-over: `3d/docs/next/ci-jewels.md`.
+
+* **One field, not a second wardrobe.** What she wears is a short code — a letter for the place (n neck · e ears · h hair · p pin · b right wrist · w watch ·
+  r ring), a number for the piece: `n3e2r2`. `clothes/wear.js › EXTRA` { clean, mine, hang } makes it `outfit.jw`: `current()` carries it, `encode()` writes it
+  as a 7th comma field (≤ 160 letters in all, or it stays home), `decode()` reads it, `wear()` never stores it (her box does: `store("jewels")`).
+* **Laid on by measuring.** `lulu/doll.js › MAKERS` — a shape whose name has a prefix (`jw:`) is asked for while the outfit is put together: `make(name, parts,
+  level, levelOf)`. `worn.js › measure` sorts the triangles of what she has on into buckets (neck, wrists, hands, head), `fit.js › Body` casts rays:
+  `rope` (a tight string round her neck: it bridges hollows), `pendant`, `chest`, `wrist` (over a slim cuff, under a wide one), `finger`, `ear`, `band`, `hairSpot` →
+  frames with the bones of the very triangle they lie on. A new top or coat needs nothing here; `jewelsworn` checks every one.
+* **The material** has two more kinds beside METAL: 5 GEM (each facet throws back a hashed piece of the room: they flash as she or the lens moves), 6 PEARL.
+* **Levels:** near ≤ 12 k triangles (the three-row necklace; only within ~2 m), middle ≤ 1.75 k, far ≤ 420. Made in ~3 ms the first time that set meets that outfit.
+* **Today's Lulu** (`hang`): the same pieces over her rest pose, one SkinnedMesh on her skeleton. The five-limb rig (`?look=0`, `plain: true`) wears none.
+* **By themselves:** `show.js` lays the same shapes on a velvet neck / roll / cone (`standOf`) and draws their pictures (`picture(id)`), all with `stuff()`, the doll's material.
+* **The room** is on Gelt Street's kit (`ROOMS.jewels`, one shared copy); its modes own the camera through `rt.camFn`. More business at the counter:
+  `addBusiness({ id, order, label, when, run })`; `addRoomHook(fn)` after the build. The shopfront goes up on `wallst:street { built }`.
+* **Friends:** her pieces show on foot, in shared rooms and at the wheel (`little.js` writes them down with her clothes). 0 messages. The tray and the mirror are hers alone.
+* Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try`.
 
 ## Scandals (`features/scandal/`, roadmap 67, `ci/scandal`)
 

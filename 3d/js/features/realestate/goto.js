@@ -132,6 +132,7 @@ function land(id, town, opts = {}) {
         at: ap, face, noIntro: true, drivable: tc.car, noCar: !tc.car, line: "", camBlend: 0,
         home: { hazards: false, quiet: () => !!ctx.foot.pos && Math.hypot(ctx.foot.pos.x - ap.x, ctx.foot.pos.z - ap.z) < 40, driveState: "playing" },
     });
+    if (ok && ctx.foot.faceClear) ctx.foot.faceClear(ap, face);
     if (ok && ctx.cam && ctx.cam.snap) ctx.cam.snap();
     GO.n++;
     emit("realestate:goto", { id, town, ok: !!ok });
