@@ -46,6 +46,8 @@ export function rowOf(f) {
     return st.shop ? SHOPS[st.shop] || null : st.named ? NAMED[st.named] || null : null;
 }
 /** A front's live state: open | closed | soon | lease | use | office | dentist | gone | claimed. */
+/** How many fronts features have taken: changes when stateOf's answer for one may have (homes/avenue.js keeps its answers by it). */
+export const claimCount = () => F.claims.size;
 export function stateOf(f, date) {
     const st = f && f.st;
     if (!st) return "use";

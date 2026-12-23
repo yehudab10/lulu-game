@@ -102,8 +102,9 @@ MEDIUM (goal 300k): Rothschild 275k / 251k, Strauss 254k / 263k. LOW (goal 150k)
 Totals swing by about 20k with who walks by; other streets and a real phone not measured. Step 12 adds a few boxes to the beach bar only.
 
 ## Job 4: `townlaps`
-The game, not the test: an avenue walker picks her way by which shops are open, but only while she isn't out. A friend who came into town before a shop opened or shut kept her on the old way for good. `homes/avenue.js › wanted` now settles it again
-whenever nobody can see the change. (It is not red every time: it depends on a shop's hour falling between the two arrivals. The session before this one had it red 2 of 2 on plain main, mostly `errand` walkers, which are the ones with ways; one run of the old code here was green, 786 of 786.)
+The game, not the test. An avenue walker picks her way by which fronts have business. Features take empty fronts (the newsroom, the gym…) just after a town stands; a screen that asked a moment too early kept "for lease" for a quarter of a
+game hour, and people already out never changed their way at all: 6–30 of 786 walked somewhere else than on the friend's screen (6 s later still). Now the answer is asked again when a front is taken (`storefronts › claimCount`) and
+somebody who's out changes over when nobody can see it (`avenue.js › unseen`). The test gives the friend who has only just arrived ≤ 10 s, then all 786 must agree.
 
 ## Found on the way
 - A traffic car without a position (NaN) stayed for good and threw her off the map from anywhere, on foot (`traffic.js`, `foot/index.js › trafficStep`). Fixed + a check in

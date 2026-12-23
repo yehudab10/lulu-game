@@ -20,7 +20,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { PL, toLocal, toWorld, segmentBlocked } from "../town/plan.js";
 import { holyNow, openAt, worldNow } from "../storefronts/hours.js";
-import { rowOf, stateOf } from "../storefronts/index.js";
+import { rowOf, stateOf, claimCount } from "../storefronts/index.js";
 
 export const AV = {
     every: 4.6,              // metres of shopfront per person (at the busiest hour, on MEDIUM / HIGH)
@@ -109,7 +109,9 @@ function row(L) {
         //  screen), not by who has taken a front since: an empty one just has nobody going to it, openNow)
         doors: L.filter(s => ["open", "use", "office", "dentist", "lease"].includes(st(s.f))).map(s => ({ a: s.la - s0.a, n: s.ln - s.n - m, f: s.f, food: FOOD.test(s.f.name || "") })) };
 }
-function liveState(d) { const k = NOW.h * 4 | 0; if (d.sk !== k || d.st == null) { d.sk = k; d.st = stateOf(d.f); } return d.st; }
+// (…kept for a quarter of an hour, or until a front is taken: whoever asked a moment before the newsroom moved in sent her people another way
+//  than her friend's: `townlaps`)
+function liveState(d) { const k = (NOW.h * 4 | 0) + claimCount() * 1000; if (d.sk !== k || d.st == null) { d.sk = k; d.st = stateOf(d.f); } return d.st; }
 const EMPTY = new Set(["lease", "soon", "gone"]);
 /** Is there business at that door right now? */
 function openNow(d) {
