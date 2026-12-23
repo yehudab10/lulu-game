@@ -75,13 +75,16 @@ const PLAIN = /^(npc(man|woman|kid)|town\w*|homes(mail|delivery)|cameos(delivery
 const HAS = new Set(["Skin", "Hair", "Top", "Bottom", "Shoes", "Eye", "EyeShine", "Mouth", "Cheek", "Tights", "Tie", "HatBand", "Hat", "Kippah", "Beard", "Glasses", "Vest", "Scarf", "Shades", "Badge", "Apron", "Gold", "White"]);
 const matsOf = tpl => { const m = {}; tpl.traverse(o => { if (o.isMesh) for (const q of [].concat(o.material)) m[q.name.replace(/\.\d+$/, "")] = q; }); return m; };
 export function fits(key, tpl) { if (!PLAIN.test(String(key || "").replace(/_/g, "").toLowerCase())) return false; const m = matsOf(tpl); return !!(m.Skin && m.Hair && m.Top && m.Eye) && Object.keys(m).every(n => HAS.has(n)); }
+/** (the loader makes one paint of two that are the same colour: this one's black cap has the name of his black hair) */
+const LOST = { town_mw_driver: { Hat: "Hair" } };
 const READ = new Map();
 /** A person model → { kind, wear, cells, colors, build } from its materials' names + colours. */
-export function readModel(tpl, kid = false) {
+export function readModel(tpl, kid = false, key = "") {
     const M = READ.get(tpl) || [], n = +kid; let r = M[n]; if (r) return r; READ.set(tpl, M);
-    const m = matsOf(tpl), has = n => !!m[n], col = (n, d) => (m[n] ? "#" + m[n].color.getHexString() : d), woman = has("Tights");
+    const m = matsOf(tpl); for (const [k, as] of Object.entries(LOST[key] || {})) if (!m[k]) m[k] = m[as]; const has = n => !!m[n], col = (n, d) => (m[n] ? "#" + m[n].color.getHexString() : d), woman = has("Tights");
     const wear = woman ? ["torsoW", "skirt", has("Scarf") ? "snood" : "hairLong"] : ["torsoM", "trousers", "hairShort"]; let acc = "#2b3f74", torso = woman ? 3 : has("Tie") || has("HatBand") ? 1 : has("Vest") ? 2 : 0;
-    if (has("Scarf")) acc = col("Scarf"); if (has("HatBand")) { wear.push("blackHat"); if (m.Top && m.Top.color.getHSL({}).l < 0.3) wear.push("tails"); acc = "#26242b"; }          // (the long coat goes with a dark jacket: in a white shirt he looked like a doctor) else if (has("Hat")) { wear.push("cap"); acc = col("Hat"); } else if (has("Kippah")) { wear.push("kippah"); acc = col("Kippah"); }
+    // (tails: the long coat goes with a dark jacket; over a white shirt he looked like a doctor)
+    if (has("Scarf")) acc = col("Scarf"); if (has("HatBand")) { wear.push("blackHat"); if (m.Top && m.Top.color.getHSL({}).l < 0.3) wear.push("tails"); acc = "#26242b"; } else if (has("Hat")) { wear.push("cap"); acc = col("Hat"); } else if (has("Kippah")) { wear.push("kippah"); acc = col("Kippah"); }
     if (has("Beard")) wear.push("beard"); if (has("Glasses")) wear.push("glasses"); if (has("Shades")) wear.push(woman ? "shades" : "sunglasses"); if (has("Badge")) wear.push("badge"); if (has("Apron")) wear.push("apron");
     r = { wear, cells: { torso, skirt: 0, shoe: 1, hat: 0 }, build: kid ? "kid" : woman ? (has("Glasses") ? "bubbe" : "woman") : "man", colors: { skin: col("Skin", "#f3c6a2"), hair: col("Hair", "#4a2f22"), top: col("Top", "#5f8f6f"), bottom: col("Bottom", "#3c4356"), acc } };
     return (M[n] = r);
@@ -100,7 +103,7 @@ export function takeFolk(folk, inside, frame) {
         frame(dt) {
             if (on) for (const p of NPC.live) {
                 if (mine.has(p) || !p.obj.parent || !p.obj.visible || rootOf(p.obj) !== ctx.scene) continue; p.obj.getWorldPosition(v); if (!inside(v.x, v.z) || !p.bake || !plain(p) || !p.obj.children[0].layers.mask) continue;          // (mask 0: right at the lens, left out of this frame's picture — core/lensfolk.js puts the mask back; not a moment to take note of it)
-                const t = tpl(p.bake); if (!t || !fits(p.obj.userData.personKey, t)) continue; const R = readModel(t, childFigure(p)), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !(woman && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "text")) wait = "menu";
+                const t = tpl(p.bake); if (!t || !fits(p.obj.userData.personKey, t)) continue; const R = readModel(t, childFigure(p), p.obj.userData.personKey), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !(woman && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "text")) wait = "menu";
                 const s = folk.spawn({ wear: HOLDS[wait] ? [...R.wear, HOLDS[wait]] : R.wear, cells: Object.assign({}, R.cells, seed > 0.5 && R.cells.torso === 0 ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }) }); if (!s) break;
                 const m = { s, was: p.update, mask: p.obj.children[0].layers.mask, o: {}, at: null, wait, idle: { phone: "phone", chat: "idleB" }[wait] || "idleA" }; mine.set(p, m); p.obj.children[0].layers.mask = 0; s.pose.play(m.idle); s.pose.on[0].t = seed * 3;
                 p.update = function (d, o = {}) { m.o = o; return m.was.call(this, d, o); };
