@@ -30,6 +30,8 @@ export function seen(AB) {
     const T = AB.T, c = ctx.camera; if (!T || !T.root.visible) return false; M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).multiply(AB.group.matrixWorld); F.setFromProjectionMatrix(M);
     V.copy(c.position).applyMatrix4(AB.built.frame); return DV.box.containsPoint(V) || F.intersectsBox(DV.box);
 }
+/** A moment that counts: in the car or on foot, nothing on top. */
+const calm = () => /^(playing|footRun)$/.test(ctx.state) && !ctx.paused && !ctx.dialogOpen && !ctx.hold && !ctx.skipping && !document.hidden;
 /** What she's looking at, and how: only frames with the same key are compared. */
 export function keyOf(AB) { ctx.camera.getWorldDirection(D).transformDirection(AB.built.frame); return `${ctx.foot && ctx.foot.active ? "foot" : "car"}|${Math.abs(D.x) > 0.7 ? "along" : "across"}|${ctx.atmos && ctx.atmos.night > 0.5 ? "night" : "day"}|${Math.round(gfx.pixelRatio * 5) / 5}`; }
 
@@ -38,7 +40,7 @@ export function checkFrame(AB, flip, world) {
     const t = performance.now(), ms = t - DV.last; DV.last = t; if (!AB.ready || !AB.built) return;
     if (!DV.check || DV.tier !== gfx.tier) { DV.tier = gfx.tier; DV.check = new Check(); DV.check.shown = AB.on; const k = DV.note.tiers[gfx.tier]; if (known(DV.note, gfx.tier)) DV.check.result = k || { look: "today" }; DV.saved = !!DV.check.result; }
     const C = DV.check, s = world && seen(AB); let key = "", ok = false;
-    if (s && !C.result) { V.copy(ctx.camera.position).applyMatrix4(AB.built.frame); ok = ctx.state === "playing" && !ctx.paused && !ctx.dialogOpen && !ctx.hold && !ctx.skipping && !document.hidden && !AB.job && V.x > BLOCK.x0 - 12 && V.x < BLOCK.x1 + 12 && Math.abs(V.z - BLOCK.z) < 26; key = keyOf(AB); }
+    if (s && !C.result) { V.copy(ctx.camera.position).applyMatrix4(AB.built.frame); ok = calm() && !AB.job && V.x > BLOCK.x0 - 12 && V.x < BLOCK.x1 + 12 && Math.abs(V.z - BLOCK.z) < 26; key = keyOf(AB); }
     // (while NEW is being timed, AUTO must not make it look quick by dropping the resolution: seconds only, and never on a frame rate that needs the help)
     if (ok && C.phase === "new" && C.shown && DV.held < 8000 && ms < 30) { DV.held += ms; gfx.still = t + 250; }
     C.step(t, ms, { key, seen: s, ok });
