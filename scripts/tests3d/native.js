@@ -55,7 +55,8 @@ function fakeCapacitor() {
     list: async () => ({ bundles: Object.entries(st.bundles).map(([id, b]) => ({ id, version: b.version, status: b.status })) }),
     notifyAppReady: async () => { ulog.push("ready"); if (window.__otaMarker === "next") {
         // Observe the normal Play gate without mutating the save by starting a run.
-        const { ctx } = await import(location.origin + dirOf(st.current) + "3d/js/core/ctx.js");
+        while (!window.__lulu3d) await new Promise(r => setTimeout(r, 20));          // (the running game's own ctx: the app plays the pack, an import would be a second copy)
+        const { ctx } = window.__lulu3d;
         ctx.playGate = () => { window.__continued = (window.__continued || 0) + 1; };
       } if (st.current !== "builtin") { st.bundles[st.current].status = "success"; st.fallback = st.current; saveSt(); } return { bundle: cur() }; },
     addListener: async (event, fn) => { window.__progress = fn; return { remove() { delete window.__progress; } }; },
@@ -169,6 +170,10 @@ module.exports = {
     // a coin balance written by "the old app" (the classic 2D game at the same origin)
     await t.L(`(() => { const s = JSON.parse(localStorage.getItem("luluSaveV2") || "{}"); s.totalCoins = 4321; s.ownedSkins = ["pink", "blue"]; localStorage.setItem("luluSaveV2", JSON.stringify(s)); })()`);
 
+    // (every model the game registers, from the source page: the app's bundle has no source files to ask)
+    const MODELS = await t.L(`import("./js/models.js").then(m => Object.values(m.modelFiles()))`);
+    t.check("web: the game registers its models", MODELS.length > 300, String(MODELS.length));
+
     // ── 2. the staged app bundle (www/) with a fake Capacitor ─────────────
     let staged = "";
     try { staged = execFileSync(process.execPath, [path.join(ROOT, "scripts", "copy-web.js")], { cwd: ROOT, encoding: "utf8" }); }
@@ -229,13 +234,14 @@ module.exports = {
 
     // everything the game can load is in the bundle (lazy models too), plus the Classic 2D page + music
     const missing = await t.L(`(async () => {
-      const m = await import(new URL("js/models.js", location.href).href);
-      const urls = Object.values(m.modelFiles()).concat(["../classic.html", "../game.js", "../style.css", "../luludriving.mp3", "../story-beach.mp3", "../dina.mp3", "../"]);
+      const urls = ${JSON.stringify(MODELS)}.concat(["../classic.html", "../game.js", "../style.css", "../luludriving.mp3", "../story-beach.mp3", "../dina.mp3", "../"]);
       const out = [];
       for (const u of urls) { const r = await fetch(u); if (!r.ok) out.push(r.status + " " + u); else await r.arrayBuffer(); }   // GET + read it all (a HEAD the test server answers with a body counts as a failed request)
       return out;
     })()`);
     t.check("app bundle: every registered model, the music and Classic 2D are in www/", missing.length === 0, missing.slice(0, 5).join(" | "));
+    t.check("app bundle: it plays the pack, and carries no other source than the starter and the notes", await t.L(`window.__lulu3dPack === true`)
+      && fs.readdirSync(path.join(ROOT, "www", "3d", "js"), { recursive: true }).filter(f => String(f).endsWith(".js")).length === 2);
     t.check("app bundle: everything the page loaded came from www/", await t.L(`performance.getEntriesByType("resource").filter(e => e.name.startsWith(location.origin) && !new URL(e.name).pathname.startsWith("/www/")).length === 0`));
 
     // ATT → AdMob.initialize (after the ~1.2 s launch delay)
