@@ -220,9 +220,11 @@ module.exports = {
       await g(`(${D}.CL.T.now = Date.UTC(2026, 11, 5, 3, 0), true)`);           // (10 PM: drawn)
       t.check("…after 9 PM it's ready to check", await g(`${D}.toCheck().length === 1`));
       // the 📱 › 🎟️: watch the draw
+      const row = await t.L(`import("./js/features/phone/inbox.js").then(m => (m.pinsOf("owned").find(([d]) => d.id === "lottery") || [])[1] || null)`);
+      t.check("…and 📱 says so: a ticket to check", !!row && /1 ticket to check/.test(row.sub) && row.badge === 1, JSON.stringify(row));
       t.check("📱 💬 Messages has the 🎟️ Lotto tickets row", await g(`ctx.phone.pins().includes("lottery")`));
       await g(`ctx.phone.openPhone("messages", { pin: "lottery" })`);
-      if (!await t.until(`!!document.querySelector(".lt-ph .lt-watch")`, "the 🎟️ view in the 📱", 10000)) { console.log("   the phone:", JSON.stringify(await g(`({ open: ctx.phone.isOpen, paused: ctx.paused, dlg: ctx.dialogOpen, cut: !!(ctx.cutscene && ctx.cutscene.active()), text: [...document.querySelectorAll(".lp-appbody, .lp-appv")].map(e => e.className + ": " + e.textContent.slice(0, 160)), check: ${D}.toCheck().length })`)).slice(0, 700)); return; }
+      if (!await t.until(`!!document.querySelector(".lt-ph .lt-watch")`, "the 🎟️ view in the 📱", 10000)) { console.log("   the phone:", JSON.stringify(await g(`({ open: ctx.phone.isOpen, paused: ctx.paused, dlg: ctx.dialogOpen, cut: !!(ctx.cutscene && ctx.cutscene.active()), text: [(document.getElementById("lpBody") || {}).innerHTML].map(h => String(h).slice(0, 500)), check: ${D}.toCheck().length })`)).slice(0, 700)); return; }
       await t.L(`document.querySelector(".lt-ph .lt-watch").click()`);
       await t.until(`!${"__lulu3d.ctx.lottery.debug"}.phone.PV.watch`, "the draw plays", 20000);
       await t.frames(20);
