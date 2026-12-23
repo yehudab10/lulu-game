@@ -26,7 +26,7 @@ export const PEOPLE = {
     ] },
     1: { short: "Mrs. Feigenbaum", story: [
         { id: "fuse", job: "fuse", sms: "Darling, the lights went. I only had on the urn, the other urn, the oven, the plata and a small heater. And the big heater.", porch: "Come in, come in. Mind the dark.",
-            in: "It's very romantic in here. I'm seventy-eight. I don't need romantic. I need the oven.", done: "Let there be OVEN. Sit, it needs forty minutes.", bucket: "Candles? At my age? Fine. I'll cook by smell." },
+            in: "It's very romantic in here. I'm seventy-eight. I don't need romantic. I need the oven.", done: "OVEN! The oven is ON! Sit, it needs forty minutes.", bucket: "Candles? At my age? Fine. I'll cook by smell." },
         { id: "wall", sms: "Darling, a question about a wall. Is it an important wall?", porch: "I moved the kitchen a little. To the left. Into the bathroom.",
             q: "The wall is in the way of my table. The table seats twenty. May I?", a: [
                 ["Take down the wall · 150", { cost: 150, mood: 2, say: "She said YES! Moish, bring the big hammer! …He's been standing here since Monday.", react: { kind: 1 } }],

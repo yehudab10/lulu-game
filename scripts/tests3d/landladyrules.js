@@ -12,12 +12,17 @@ module.exports = {
 
     // ── the data ──
     t.check("every tenant the realtor can find has a story, and every story a tenant", D.TENANTS.every((x, i) => P.PEOPLE[i]) && Object.keys(P.PEOPLE).every(k => D.TENANTS[k]));
-    const all = Object.entries(P.PEOPLE).flatMap(([w, p]) => p.story.map(c => ({ w, c })));
+    const Q = {}; { const src = require("fs").readFileSync(path.join(dir, "landlady/posts.js"), "utf8").replace(/^import .*$/m, "const ctx = {};").replace(/export /g, ""); Object.assign(Q, new Function(src + "; return POSTS;")()); }      // (posts.js reads the live game: its words are checked without it)
+    t.check("a shop, a machine, a company, the mayor's chair and fame each bring somebody", Object.keys(Q).length === 5 && Object.values(Q).every(p => p.has && p.at && p.look && p.last && p.story.length >= 3));
+    const tales = require("fs").readFileSync(path.join(dir, "connect/tales.js"), "utf8");
+    const all = Object.entries(Object.assign({}, P.PEOPLE, Q)).flatMap(([w, p]) => p.story.map(c => ({ w, c })));
     const bad = all.filter(({ c }) => !(c.id && c.sms && c.porch && (c.job ? JOBS.includes(c.job) && c.in && c.done && c.bucket : c.q && c.a.length && c.a.every(([l, x]) => l && x.say && l.length <= 34))));
     t.check(`${all.length} chapters: each has its text, its door, and its end`, !bad.length, bad.map(x => x.w + ":" + x.c.id).join());
     const long = all.flatMap(({ w, c }) => [c.sms, c.porch, c.in, c.done, c.bucket, c.q].concat((c.a || []).map(a => a[1].say)).filter(l => l && l.length > 170).map(l => w + ":" + l.slice(0, 30)));
     t.check("no line is a speech (≤ 170 characters)", !long.length, long.join(" | "));
     t.check("somebody can always say no: every choice has a free answer", all.every(({ c }) => !c.a || c.a.some(([, x]) => !x.cost)) && Object.values(V.MOVES).every(m => m.a.some(([, x]) => !x.cost)));
+    const told = all.flatMap(({ c }) => (c.a || []).map(([, x]) => x.tale)).filter(Boolean).filter(k => !new RegExp(`\\b${k}: "`).test(tales));
+    t.check("every tale they leave behind has its words in connect/tales.js", !told.length, told.join());
     t.check("the handyman has a price for every job", JOBS.every(j => P.HANDYMAN.cost[j] > 0 && P.ASK.leave[j]));
 
     // ── a landlady of ten, 120 played days ──

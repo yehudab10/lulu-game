@@ -8,7 +8,7 @@ module.exports = {
   name: "landlady",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,day,places,realestate,homes,react,phone,farm,pets,houseitems",
+  query: "&enable=landlady,connect,talk,discover,interiors,town,foot,world,day,places,realestate,homes,react,phone,farm,pets,houseitems,playershops,storefronts",
   save2d: { totalCoins: 180000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -105,6 +105,15 @@ module.exports = {
     await g(`(ctx.realestate.tenantOut(__id2), ${D}.close(), ${D}.S.rival.warm = 9, ${D}.openRival(), 1)`); await near(3.6);
     await t.until(`(__lulu3d.ctx.landlady.debug.W.p || []).length === 1`, "tired", 20000); await g(`(${D}.talk(), 1)`); await answer(/Welcome home/);
     t.check("it ends: she rents from Lulu, and her signs are gone", await g(`ctx.landlady.peace === "tenant" && Object.values(ctx.realestate.debug.S.rent).some(r => r.tenant === 9) && ctx.realestate.ownerOf("${b.id}") === null`) && await t.until(`!__lulu3d.ctx.landlady.debug.W.sign`, "no signs", 8000));
+    // ── 🧾 not only tenants (posts.js): a shop brings Pinny, and he leans on what else she owns ──
+    t.check("no shop, no Pinny", await g(`!Object.keys(${D}.posts()).length`));
+    await g(`(() => { const P = ctx.playershops.debug, f = P.fronts().find(x => x.town === "midwood"); P.open(f, "kugel", { how: "buy", price: 18000 }); const S = ${D}.S; S.open = null; ${D}.posts(); for (const k in S.homes) S.homes[k].next = 1e6; S.posts["@pinny"].next = 0; S.posts["@pinny"].ch = 3; return 1; })()`);
+    await day(1);
+    t.check("a shop of her own: the next day somebody with a broom", await g(`(ctx.landlady.open || {}).home === "@pinny"`), JSON.stringify(await g(`ctx.landlady.open`)));
+    await g(`(() => { const r = ${D}.postRec("@pinny"), f = ctx.foot.pos; f.set(r.ap.x + r.nx * 2.2, 0.05, r.ap.z + r.nz * 2.2); ctx.foot.obj.position.copy(f); return 1; })()`);
+    await t.until(`(__lulu3d.ctx.landlady.debug.W.p || []).length === 1`, "Pinny", 20000);
+    await g(`(${D}.talk(), 1)`); await answer(/room in my house/);
+    t.check("…he needs a room, and she has a house", await g(`!ctx.landlady.open && ${D}.S.posts["@pinny"].ch === 4 && !!ctx.talk.has("landladyTenant")`)); await t.shot("pinny");
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = ctx.landlady.on; ctx.G.mode = m; return !r; })()`));
   },
 };

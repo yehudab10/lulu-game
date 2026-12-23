@@ -21,12 +21,13 @@ import { TENANTS } from "../realestate/data.js";
 import { PEOPLE, BLIMA, HANDYMAN, ASK, LAPSE, LEFT, SETTLED } from "./people.js";
 import { HER, MOVES, AUCTION, LAPSED, RUMOR } from "./rival.js";
 import { TUNE, blankHome, settle, pickNext, rivalMove, rivalLimit, rivalBid, overpaid, h01 } from "./rules.js";
+import { POSTS, OWNS } from "./posts.js";
 import { setupJob, PAINT } from "./jobs.js";
 import { afterFloaters } from "../connect/talk.js";
 
 const OFF = /[?&]landlady=0/.test(location.search);
-const S = store("landlady", { day: null, played: 0, homes: {}, open: null, last: "", since: null, rival: null, know: {}, story: {}, count: {} });
-for (const k of ["homes", "know", "story", "count"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
+const S = store("landlady", { day: null, played: 0, homes: {}, open: null, last: "", since: null, rival: null, know: {}, story: {}, count: {}, posts: {} });
+for (const k of ["posts", "homes", "know", "story", "count"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
 const blankRival = () => ({ n: 0, next: 0, warm: 0, lost: 0, won: 0, last: "", houses: [], done: "" });
 if (!S.rival || typeof S.rival !== "object" || !Array.isArray(S.rival.houses)) S.rival = blankRival();
 
@@ -38,10 +39,13 @@ const holy = () => { try { const d = ctx.seasons && ctx.seasons.day && ctx.seaso
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const fill = (t, v = {}) => String(t || "").replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const who = id => (S.homes[id] ? S.homes[id].who : null);
-const story = w => (PEOPLE[w] ? PEOPLE[w].story : []);
-const chapterOf = id => { const h = S.homes[id]; return h ? story(h.who)[h.ch] || null : null; };
-const nameOf = w => (PEOPLE[w] ? PEOPLE[w].short : TENANTS[w] ? TENANTS[w].name : "Your tenant");
+// (somebody at a place of hers that isn't a home: "@" + their name in posts.js; the same record, the same rules)
+const at_ = id => (String(id)[0] === "@" ? S.posts[id] : S.homes[id]) || null;
+const who = id => (at_(id) ? at_(id).who : null);
+const story = w => (PEOPLE[w] || POSTS[w] || { story: [] }).story;
+const chapterOf = id => { const h = at_(id); return h ? story(h.who)[h.ch] || null : null; };
+const lookOf = w => (POSTS[w] ? POSTS[w].look : TENANTS[w]);
+const nameOf = w => (PEOPLE[w] || POSTS[w] ? (PEOPLE[w] || POSTS[w]).short : TENANTS[w] ? TENANTS[w].name : "Your tenant");
 const mine = () => RE().owned().filter(h => !h.seized && !h.lost);
 const addr = id => { const h = mine().find(x => x.id === id); return h ? h.address : ""; };
 const count = (k, n = 1) => { S.count[k] = (S.count[k] | 0) + n; };
@@ -50,7 +54,7 @@ const count = (k, n = 1) => { S.count[k] = (S.count[k] | 0) + n; };
 function text(name, emoji, msg, color = "#8D6E63") {
     try { if (msg && ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${emoji} ${name}`, emoji, color, msg, thread: "landlady:" + name, title: name, need: true, dur: 4.6 }); } catch (e) { console.warn("[landlady] text", e); }
 }
-const tText = (w, msg) => { const T = TENANTS[w]; if (T) text(nameOf(w), T.emoji, msg); };
+const tText = (w, msg) => { const T = lookOf(w); if (T) text(nameOf(w), T.emoji, msg); };
 
 // ── who lives where (realestate is the truth; this remembers how far their story is) ──
 function sync() {
@@ -69,6 +73,23 @@ function sync() {
         const w = r.tenant % TENANTS.length, was = S.story[w];
         S.homes[h.id] = Object.assign(blankHome(w, S.played), was ? { ch: was.ch, mood: Math.max(1, was.mood), paint: "" } : {});
     }
+}
+/** The shop's, the machines', the company's, the mayor's, the stage's: somebody turns up once she has it, and stays away while she hasn't. */
+function posts() {
+    const L = {};
+    for (const w in POSTS) {
+        const id = "@" + w; let has = false; try { has = POSTS[w].has(); } catch (e) { /* that feature is off */ }
+        if (has && !S.posts[id]) S.posts[id] = blankHome(w, S.played);
+        if (has) L[id] = S.posts[id];
+    }
+    return L;
+}
+/** Where the open business stands, as a house's record is laid out (ap · n toward the street · u along it) | null: not in this town. */
+function postRec(id) {
+    let q = null; try { q = POSTS[who(id)].at(); } catch (e) { /* not built */ }
+    if (!q || q.nx == null) return null;
+    const ux = q.ux != null ? q.ux : -q.nz, uz = q.uz != null ? q.uz : q.nx, p = q.ap || q;
+    return { id, ap: { x: p.x, z: p.z }, lot: { x: p.x, z: p.z }, sign: { x: p.x + ux, z: p.z + uz }, ux, uz, nx: q.nx, nz: q.nz, out: POSTS[who(id)].out || (q.ap ? 0.5 : 1.7) };
 }
 function holdings() {
     let n = mine().length;
@@ -95,10 +116,10 @@ function newDay() {
 function next() {
     if (S.open || holy()) return null;
     sync();
-    const p = pickNext({ day: S.played, homes: S.homes, chapters: w => story(w).length, rival: { on: rivalOn() && S.since != null, next: S.rival.next }, last: S.last });
+    const p = pickNext({ day: S.played, homes: Object.assign({}, S.homes, posts()), chapters: w => story(w).length, rival: { on: rivalOn() && S.since != null, next: S.rival.next }, last: S.last });
     if (!p) return null;
     if (p.kind === "tenant") {
-        const c = chapterOf(p.home), h = S.homes[p.home];
+        const c = chapterOf(p.home), h = at_(p.home);
         S.open = { kind: "tenant", home: p.home, id: c.id, at: S.played };
         tText(h.who, c.sms);
     } else if (!openRival()) { S.rival.next = S.played + 1; return null; }
@@ -137,7 +158,7 @@ function close() { S.open = null; W.idle = 0; dropPerson(); saveSoon(); }
 function lapse() {
     const o = S.open; if (!o) return;
     if (o.kind === "tenant") {
-        const h = S.homes[o.home], c = chapterOf(o.home); S.open = null;
+        const h = at_(o.home), c = chapterOf(o.home); S.open = null;
         if (h && c) { tText(h.who, pick(c.job ? LAPSE.job : LAPSE.talk)); after(o.home, -1, true); }
     } else {
         S.open = null;
@@ -150,10 +171,12 @@ function lapse() {
 }
 /** A chapter is over: the mood, what follows. */
 function after(id, d, quiet) {
-    const h = S.homes[id]; if (!h) return "";
+    const h = at_(id); if (!h) return "";
+    const post = POSTS[h.who];
+    if (post) h.mood = Math.max(h.mood, 1 + (d < 0 ? 1 : 0));      // (they don't move out of a place that isn't theirs)
     const r = settle(h, story(h.who).length, d, S.played);
     if (r === "left") leave(id);
-    else if (r === "settled") { S.story[h.who] = Object.assign({}, h); if (!quiet) tText(h.who, SETTLED); count("settled"); emit("landlady:done", { id: "settled", name: nameOf(h.who) }); }
+    else if (r === "settled") { S.story[h.who] = Object.assign({}, h); if (!quiet) tText(h.who, post ? post.last : SETTLED); count("settled"); emit("landlady:done", { id: "settled", name: nameOf(h.who) }); }
     return r;
 }
 function leave(id, told) {
@@ -192,7 +215,7 @@ function moveTenant(from, to) {
     RE().tenantOut(from); RE().findTenant(to, w);
     delete S.homes[from]; S.homes[to] = h;
 }
-const NEEDS = { bigger: o => !!emptyHome(o.home), empty: () => !!emptyHome() };
+const NEEDS = Object.assign({}, OWNS, { bigger: o => !!emptyHome(o.home), empty: () => !!emptyHome() });
 
 /** Ask, hear the answer, pay for it, live with it. o: the open business; sayer(line), chooser(q, labels) → i. → true when it's settled */
 async function decide(o, C, sayer, chooser, v = {}) {
@@ -202,7 +225,7 @@ async function decide(o, C, sayer, chooser, v = {}) {
     const [, x] = opts[i];
     if (x.cost && !wallet.spend(x.cost)) { await sayer("Your pocket says no. It's all right. Come back when it says yes."); return false; }
     if (x.cost) H.toast(`−${x.cost} 💰`, "red");
-    const h = S.homes[o.home];
+    const h = at_(o.home);
     const lost = (x.test != null && h && h.mood < x.test) || (x.chance != null && h01(`${o.id}|${o.at}|${i}`) >= x.chance);
     await sayer(fill(lost ? x.fail : x.say, v));
     if (x.know) S.know[x.know] = 1;
@@ -211,7 +234,7 @@ async function decide(o, C, sayer, chooser, v = {}) {
     react(o.id, x);
     if (x.tale) emit("landlady:done", { id: "tale:" + x.tale, name: h ? nameOf(h.who) : "" });
     S.open = null;
-    if (o.kind === "tenant") after(S.homes[o.home] ? o.home : Object.keys(S.homes).find(k => S.homes[k] === h) || o.home, x.mood || 0);
+    if (o.kind === "tenant") after(at_(o.home) ? o.home : Object.keys(S.homes).find(k => S.homes[k] === h) || o.home, x.mood || 0);
     else {
         if (h && x.mood) h.mood = Math.min(TUNE.moodMax, h.mood + x.mood);
         if (o.id === "poach" && lost) leave(o.home);
@@ -223,10 +246,10 @@ async function decide(o, C, sayer, chooser, v = {}) {
 
 // ── on the street: whoever it is stands in front of that house and waves ──
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.pos) || null;
-const recOf = o => (o && ctx.town && ctx.town.active && String(o.home).startsWith(ctx.town.id + ":") ? RE().home(o.home) : null);
+const recOf = o => (o && String(o.home)[0] === "@" ? postRec(o.home) : o && ctx.town && ctx.town.active && String(o.home).startsWith(ctx.town.id + ":") ? RE().home(o.home) : null);
 function castOf(o) {
     if (o.kind === "rival") return o.id === "auction" ? [{ name: AUCTION.who, key: "npcWoman", colors: { Top: "#B71C1C", Bottom: "#263238", Hair: "#5D4037" }, hi: AUCTION.hi }, Object.assign({ hi: "" }, HER)] : [Object.assign({ hi: MOVES[o.id].hi }, HER)];
-    const T = TENANTS[who(o.home)], c = chapterOf(o.home);
+    const T = lookOf(who(o.home)), c = chapterOf(o.home);
     return T && c ? [{ name: nameOf(who(o.home)), emoji: T.emoji, key: T.key, colors: T.colors, hi: c.porch }] : [];
 }
 function dropPerson() { if (W.p) for (const c of W.p) c.p.obj.removeFromParent(); W.p = null; W.key = ""; W.at = null; }
@@ -242,7 +265,7 @@ function stand() {
         const p = spawnPerson(c.key, { colors: c.colors });
         // (on the sidewalk at the end of the front walk: the one place no yard's tree or hedge can stand in front of; the door's own
         //  ✋ is a step further in)
-        const side = (r.sign.x - r.lot.x) * r.ux + (r.sign.z - r.lot.z) * r.uz >= 0 ? 1 : -1, s = side * (i ? -0.95 : 0.4), x = r.ap.x + r.ux * s + r.nx * 2.3, z = r.ap.z + r.uz * s + r.nz * 2.3;
+        const side = (r.sign.x - r.lot.x) * r.ux + (r.sign.z - r.lot.z) * r.uz >= 0 ? 1 : -1, s = side * (i ? -0.95 : 0.4), x = r.ap.x + r.ux * s + r.nx * (r.out || 2.3), z = r.ap.z + r.uz * s + r.nz * (r.out || 2.3);
         p.obj.position.set(x, 0.02, z); p.obj.rotation.y = Math.atan2(r.nx, r.nz);
         p.obj.traverse(m => { if (m.isMesh) m.castShadow = false; });
         ctx.scene.add(p.obj);
@@ -289,11 +312,11 @@ async function talk() {
     const o = S.open, at = W.at; if (!o || !at) return;
     if (o.kind === "rival" && o.id === "auction") return hold(at, sc => auction(o, sc));
     if (o.kind === "rival") return hold(at, async () => {
-        const M = MOVES[o.id], op = { emoji: HER.emoji, color: HER.color }, v = { address: addr(o.home), n: o.id === "offer" ? fmt(offerFor(o.home)) : "" };
+        const M = MOVES[o.id], op = { emoji: HER.emoji, color: HER.color, person: at.p }, v = { address: addr(o.home), n: o.id === "offer" ? fmt(offerFor(o.home)) : "" };
         await say(HER.name, fill(M.open, v), op);
         await decide(o, M, l => say(HER.name, l, op), (q, a) => choose(HER.name, q, a, op), v);
     });
-    const c = chapterOf(o.home), w = who(o.home), T = TENANTS[w], op = { emoji: T.emoji };
+    const c = chapterOf(o.home), w = who(o.home), T = lookOf(w), op = { emoji: T ? T.emoji : "", person: at.p };
     if (!c) return;
     let into = false;
     await hold(at, async () => {
@@ -313,7 +336,7 @@ const spot = {
 // ── 🔨 the auction ──
 async function auction(o, sc) {
     const r = RE().home(o.home), value = o.value || RE().valueOf(o.home) || 0, limit = rivalLimit(value, `${o.home}|${o.at}`);
-    const op = { emoji: "🔨", color: "#B71C1C" }, hers = { emoji: HER.emoji, color: HER.color }, v = { address: o.address || (r && r.address) || "", value: fmt(value) };
+    const [A0, B0] = W.p || [], op = { emoji: "🔨", color: "#B71C1C", person: A0 && A0.p }, hers = { emoji: HER.emoji, color: HER.color, person: B0 && B0.p }, v = { address: o.address || (r && r.address) || "", value: fmt(value) };
     const rnd = n => Math.round(n / 10) * 10;
     let bid = rnd(value * TUNE.from), top = "";       // top: who holds the last bid
     await say(AUCTION.who, fill(AUCTION.open, Object.assign({ from: fmt(bid) }, v)), op);
@@ -450,5 +473,5 @@ ctx.landlady = {
     settled(id) { const h = S.homes[id]; return !!h && live() && h.ch >= story(h.who).length && h.mood >= 3; },
     /** What the auction / Mrs. Luxenbaum has come to: "" | "tenant" | "friend". */
     get peace() { return S.rival.done; },
-    debug: { S, W, TUNE, PEOPLE, MOVES, next, newDay, sync, lapse, talk, openRival, close, spot, holdings, rivalOn, auctionHouse, reset() { Object.assign(S, { day: null, played: 0, homes: {}, open: null, last: "", since: null, rival: blankRival(), know: {}, story: {}, count: {}, again: 0 }); dropPerson(); W.signKey = "x"; saveSoon(); } },
+    debug: { S, W, TUNE, PEOPLE, POSTS, MOVES, posts, postRec, next, newDay, sync, lapse, talk, openRival, close, spot, holdings, rivalOn, auctionHouse, reset() { Object.assign(S, { day: null, played: 0, homes: {}, open: null, last: "", since: null, rival: blankRival(), know: {}, story: {}, count: {}, posts: {}, again: 0 }); dropPerson(); W.signKey = "x"; saveSoon(); } },
 };

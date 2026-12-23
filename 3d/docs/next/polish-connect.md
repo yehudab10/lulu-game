@@ -17,7 +17,7 @@
 3. **Comebacks with teeth**: prices, doors, favours that follow a tale (rows in `connect/data.js`).
 4. Gossip gets its witnesses and words (react's `SAW` / `TELL`).
 5. Menus: one name per thing. (Tried + put back: hiding "Classic 2D friends" in the pause menu. It is the only way into a friend's room without leaving the run; test `multiplayer`.)
-6. Rich play: does owning things stay interesting? (after 1–5)
+6. Rich play: does owning things stay interesting? (done: Part 2 below)
 
 **Where it stands (2026-12-23):** 1, 2, 4 built; 3 has nine rows; plus Ima's list knows her life (`connect/list.js`), lines in a room
 wait till she is near (`whenNear`) and aren't talked over, a passer-by's bubble sits over their own head, the Wallet shows
@@ -28,35 +28,40 @@ Since then (after 38d67d3e9, connect only): `standing.js`, the people who depend
 `careers2` (a fifth answer on the clerk's random form; the check wants four) pass alone on this branch AND on main.
 **Part 1 is READY, not on main** (`scripts/land.sh` refused by the session's permission check; the coordinator has 33983cc21).
 **Seen by eye, upright, line readable over the right head:** pizza, bakery, home, clothes shop, bar, precinct, City Hall, the street.
-**Known flaw, not fixed:** on a FIRST visit "First time here +25" (earn) lies over the line for a second or two, worst in City Hall.
+**Known flaw (fixed in part 2):** on a FIRST visit "First time here +25" (earn) lies over the line for a second or two, worst in City Hall.
 Fix: let `talk.js › speak` wait until that floater is gone. **Not judged:** the bank + the Lanes (the test teleport stood her in the wrong spot),
 every other room in `talk.js › VOICES`; all of them sideways except pizza + home; `shares`, `star`, `theBoss`, `storeOwner` in play.
 **Next:** 6 (more rich play), and playing the far places upright for the same "said from across the room" flaw.
 
-## HAND-OVER (2026-12-23, for the next session)
-Part 1 = 33983cc21: the coordinator lands it (don't rebase or rewrite it). Start from the newest `main` once it is there.
+## PART 2 (2026-12-23): rich play, played
+**What a rich save was like:** six rented homes, a shop, machines, five played days: nobody said a word, nothing happened, six mailboxes
+moved. A tenant was one line at a mailbox; you could rent to the same person twice; his house had Lulu's mattress and "LULU'S PLACE" on the wall.
+**Now** (`features/landlady/`, ARCHITECTURE › Landlady): one thing a played day, never two waiting. Ten tenants with stories and five jobs done by
+hand · Mrs. Luxenbaum, the rival, with an auction on the lawn, and an end · five people who come with a shop, a machine, a company, the mayor's
+chair, fame, whose answers lean on what ELSE she owns. 54 chapters, one new tale row each kind in connect. Only sinks.
+**Also fixed:** the line waits for "First time here +25" (`talk.js › afterFloaters`; the landlady's rooms use it too) · a tenant's house is furnished
+as theirs · no two homes with the same tenant · a tenant was away ten days in a row (the hash) · three rooms in `VOICES` had wrong person ids
+(all others checked in the running game).
 
-**How it works, in one minute** (all in `features/connect/`): `tales.js` what she did (event / counter → lines per kind of person) ·
-`leads.js` places she's never been · `standing.js` people who depend on her · `list.js` Ima's list · `talk.js` the engine, all the
-timing numbers in `TUNE`, who speaks in which room in `VOICES` · `data.js` rows with a consequence (`c.tale(id)`). Nothing pays coins.
-Tests: `talkrules` (node, seconds), `talk` (~2 min), then `connected,react,day,homes,multiplayer`.
+## HAND-OVER (for the next session)
+Start from the newest `main`. **How it works:** connect = `tales.js` what she did · `leads.js` where she's never been · `standing.js` who depends on
+her · `list.js` Ima's list · `talk.js` the engine (`TUNE`, `VOICES`) · `data.js` rows with a consequence. Landlady = `people.js` / `posts.js` / `rival.js`
+the words, `rules.js` the numbers, `jobs.js` the hands-on, `index.js` the engine. Nothing pays coins.
+Tests: `talkrules`, `landladyrules` (node, seconds), `landlady` (30 s), `talk` (~2 min), then `connected,react,day,homes,realestate*`.
+**A page to play in:** a test file that keeps the page open and takes code over HTTP beats ten test runs (a local `scripts/tests3d/zz_repl.js`:
+a POST body = an async function with `t`, `g`; `ctx.realestate.debug.CLOCK.offset++` = the next day).
 
 **Left, best first**
-1. "First time here +25" lies over the line on a first visit (City Hall worst): let `speak` wait for the floater to go.
-2. Every other room by eye, upright AND sideways: the bank + the Lanes first, then all of `VOICES`. Walk her in, don't teleport her
-   (a teleport 2 m in front of the teller / Sheldon lands in the queue / inside a thing). Check the person ids in `VOICES` really
-   exist: `corpOffice` (`frontdesk`, `reception`) is a guess; its staff ids come from `corporate/staff.js`.
-3. `storeOwner`, `theBoss`, `shares`, `star` in standing.js: read from the code, never seen said. Set each up the way the `talk` test does
-   for tenant / machine / loan / pet. The KVETCH 1450 caller: never heard.
-4. **Rich play** (the question still open): lines are not enough. Ideas, none started: a tenant's dripping faucet she can really
-   go and fix; her shop, her machines and her office using each other; a big buy that opens a door somewhere else.
-5. **More to join up** (`scripts/connect-map.mjs --dead`): airport, hotel, campus, trade, farm, soldiers, the subway's characters have few or no
-   tales with a consequence. A headline: scandal / the Shmooze's front page doesn't know the tales yet.
-6. Friends: like connect, the talk is off in a party (`live()`); a friend's news brought up by a passer-by would be worth it.
+1. **One name per thing, one way back, across all menus** (c): not started. Walk every screen of the phone, the title, the pause menu.
+2. The rooms of `VOICES` by eye, upright and sideways: the bank and the Lanes first. The ids are right now, the pictures weren't judged.
+3. The `posts.js` people were seen standing at a shop, the precinct, City Hall and Ima's; not in Lakewood, not with a real mayor / CEO save.
+4. After Mrs. Luxenbaum has made peace a rich save has tenants' stories only: a second rival who learns from the first, or her nephew.
+5. More to join up (`scripts/connect-map.mjs --dead`): airport, hotel, campus, trade, farm, soldiers. The Shmooze's front page doesn't know the tales.
+6. Friends: connect's talk and the landlady are off in a party.
 
-**Traps met:** hiding the pause menu's "Classic 2D friends" breaks joining a friend's room mid-run · never chain commit / push after a
-merge with `;` (d6c7be83b has conflict markers in notes.js, fixed in 7130d566c) · a bubble anchor already at head height needs
-`userData.atHead` · `careers2` is red when the clerk's random form has a fifth answer (test wants four; also on main).
+**Traps met:** hiding the pause menu's "Classic 2D friends" breaks joining a friend's room mid-run · never chain commit / push after a merge with
+`;` · a bubble anchor already at head height needs `userData.atHead` · a dialogue choice types itself out first: a test's first click only finishes the
+typing · `makeAnimal("goat")` needs the farm's species (`farm/species.js`) · a room's key light is `rt.set.keyLevel`, set again every frame.
 
 ## 3. Decided
 - No pop-up, no menu, no new phone row: a line is said by somebody standing there. A place somebody mentions goes on the Map.

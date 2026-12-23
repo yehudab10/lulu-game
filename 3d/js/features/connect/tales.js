@@ -38,7 +38,10 @@ const e = (id, on, iff, big, what, say, o = {}) => Object.assign({ id, on, if: i
 
 /** What a tenant's story leaves behind (features/landlady: landlady:done { id: "tale:<key>" }). */
 const TENANT = { earplugs: "bought a whole block earplugs", bochurim: "gave eleven bochurim somewhere to sleep", engaged: "got a tenant engaged on {her} own doorstep", namesake: "almost got a tenant's baby named Lulu",
-    lollipop: "stood with the children in the lollipop strike", busstop: "put up a bus stop with no bus, and people are waiting", scales: "got a grown man into piano lessons", recital: "stole the show at a piano recital", heads: "put forty heads in a window", nuchem: "got Cousin Nuchem off the couch" };
+    lollipop: "stood with the children in the lollipop strike", busstop: "put up a bus stop with no bus, and people are waiting", scales: "got a grown man into piano lessons", recital: "stole the show at a piano recital", heads: "put forty heads in a window", nuchem: "got Cousin Nuchem off the couch",
+    softsection: "opened a store with a soft section", kugelmachine: "put hot kugel in a vending machine", pinnyroom: "gave Pinny with the broom a place to sleep", e4: "sent a sad nurse a note through a snack machine", zilber: "stood up for Mrs. Zilber's chair",
+    fourcoins: "framed four coins nobody could explain", meeting: "ended a meeting that started on Tuesday", gerald: "saved a pothole named Gerald", line: "listened to a whole line of people at City Hall", potatolulu: "got a statue of {herself} made of potatoes",
+    fanclub: "found out {she} had a fan club", gutter: "sent {her} own fan club bowling", jackets: "put {her} own face on nine pink jackets" };
 const FIXED = { drip: "faucet", fuse: "lights", goat: "goat", crib: "crib", paint: "walls" };
 export const TALES = [
     // ── 🫱 her houses and the people in them (features/landlady) ──
