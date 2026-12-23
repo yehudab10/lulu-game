@@ -153,7 +153,7 @@ console.log("▶ …over HTTP, on the local relay");
     try {
       for (let k = 0; k < 60; k++) { try { if ((await fetch(BASE + "/health")).ok) break; } catch (e) { /* not yet */ } await sleep(150); }
       const c = await get("/appsai/config"); if (on === "0") { check("off: config says so, the rest is refused", c.j.off === 1 && (await post("/appsai/build", {})).st === 503); continue; }
-      check("on: config", c.j.free === 20 && c.j.perAd === 5 && !c.j.off && c.j.ads.app === 0, c.j);
+      check("on: config", c.j.free === 20 && c.j.perAd === 5 && !c.j.off && c.j.ads.app === WORLD.appsAiAds, c.j);
       const X = { pid: rnd(16, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), sec: rnd(32, "abcdefghijklmnopqrstuvwxyz0123456789-_") }; await post("/acct/hello", X); check("no username yet: not hers to use", (await post("/appsai/hello", X)).st === 403); await post("/acct/name", { ...X, name: "Zz" + rnd(8, "bcdfghjkmnpqrstvwz") });
       const b = await post("/appsai/build", { ...X, wish: "a tap counter" }), r = await post("/appsai/job", { ...X, job: b.j.job }); check("a new player builds at once, 20 on her first day", r.j.st === "done" && r.j.left === 19, [b, r]);
       check("the Grove's own addresses still answer", (await get("/apps/config")).st === 200);

@@ -66,6 +66,9 @@ const keep = () => safe(() => JSON.parse(localStorage.getItem(KEY) || "{}"), {})
 const save = o => safe(() => localStorage.setItem(KEY, JSON.stringify(Object.assign(keep(), o))));
 /** The classroom's phone on loan (features/appschool) runs what she makes by hand, nothing else. */
 const lent = () => !!(H && H.loaned && H.loaned());
+/** What she reads before her first one. The owner (2026-12-23) wants no company's name in the game: it stands in privacy.html. The iPhone app
+ *  keeps it, in one short sentence: Apple's rule 5.1.2(i) (say WHICH third party's AI gets what she types, and ask first). */
+export const noticeLine = iphone => "What you type goes to a computer far away, and it writes the app. It doesn't know your name." + (iphone ? " The computer is Anthropic's Claude." : "");
 /** Is there a "Describe it" on this phone right now? (unknown = no) */
 export const live = () => !!(DESCRIBE.on && !lent() && AI.cfg && base() && me());
 /** Ask the relay, once in a while: the folder calls it each time it is drawn. */
@@ -172,7 +175,7 @@ function pageHtml() {
     }
     if (M.named === false) return `<p class="pa-sec">Describe it</p><p class="pa-t">Pick a username first. Then come back and say what app you want.</p>` + btn("Back to Apps", "home", "b-primary");
     if (!keep().ok) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the phone writes it</b><small>You get an app you can run and change</small></span></div>` +
-        `<p class="pa-t">What you type here is sent to Anthropic's Claude, a computer program that writes the app. Your name isn't sent with it.</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
+        `<p class="pa-t">${noticeLine(inApp())}</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
     const from = d ? "Change " + d.name : "Describe your app"; let h = `<p class="pa-sec">${esc(from)}</p>` + (d && left !== 0 ? `<p class="pa-t s-dim">It stays the same app, with your change in it.</p>` : "");
     if (AI.note) h += `<div class="lp-card" id="paSaid"><b>${esc(AI.note)}</b></div>`;
     if (left === 0) {
