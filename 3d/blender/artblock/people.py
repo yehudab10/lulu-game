@@ -29,7 +29,7 @@ class Body(Mesh):
         for q in w:
             it = sorted(q.items(), key=lambda t: -t[1])[:3]; tot = sum(v for _, v in it) or 1; it += [("pelvis", 0)] * (4 - len(it)); s.JJ.append([B[k] for k, _ in it]); s.W.append([v / tot for _, v in it])
             s.X.append((s.part, SHIFT.get(cell, 0)))
-    def loft(s, rings, n, cell, slot, wf, a0=0.0, a1=1.0, caps="", kind=0, tint="#ffffff", vr=(0, 1), ur=(0, 1), sk=0):
+    def loft(s, rings, n, cell, slot, wf, a0=0.0, a1=1.0, caps="", kind=0, tint="#ffffff", vr=(0, 1), ur=(0, 1), sk=0, vs=None):
         """rings: (centre, U radius vec, V radius vec) in order; the seam at the back (angle 0 = -V); u = 0.5 is the front (+V); wf(p, i, j) -> {bone: w}"""
         n = s.sides(n) if a1 - a0 > .99 else max(3, int(round(n * max(s.q, .6)))); R = len(rings); P = np.zeros((R, n + 1, 3))
         for i, (c, U, V) in enumerate(rings):
@@ -47,7 +47,7 @@ class Body(Mesh):
         ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1) + 1e-6)]); ln /= ln[-1]
         pts, uv, nn, ww = [], [], [], []
         for i in range(R):
-            for j in range(n + 1): pts.append(P[i, j]); uv.append((ur[0] + (ur[1] - ur[0]) * j / n, vr[0] + (vr[1] - vr[0]) * ln[i])); nn.append(N[i, j]); ww.append(wf(P[i, j], i, j))
+            for j in range(n + 1): pts.append(P[i, j]); uv.append((ur[0] + (ur[1] - ur[0]) * j / n, vs[i] if vs else vr[0] + (vr[1] - vr[0]) * ln[i])); nn.append(N[i, j]); ww.append(wf(P[i, j], i, j))
         tr = []
         for i in range(R - 1):
             for j in range(n):
@@ -175,16 +175,17 @@ def lathe(m, prof, n, cell, slot, bone="head", c=(0, 0, 0), tilt=0.0, **k):
 def hats(m):
     t = HC + [0, .125, -.012]
     m.part = PT["kippah"]; lathe(m, [(1e-4, .050, 1), (.05, .046, 1), (.092, .026, 1), (.116, -.010, 1), (.110, -.012, 1)], 12, "plain", ACC, c=HC + [0, .162, -.038], tilt=-.32)
-    m.part = PT["blackHat"]; lathe(m, [(1e-4, .148, 1.1), (.07, .140, 1.15), (.110, .156, 1.18), (.130, .146, 1.16), (.140, .080, 1.14), (.146, .012, 1.12), (.200, .000, 1.10), (.262, .012, 1.08), (.262, .004, 1.08), (.150, -.012, 1.12), (.10, -.012, 1.1)], 16, "hat", ACC, c=t, tilt=-.06)
-    m.part = PT["cap"]; lathe(m, [(1e-4, .108, 1), (.10, .092, 1), (.172, .045, 1), (.200, -.020, 1), (.196, -.024, 1)], 14, "plain", ACC, c=HC + [0, .095, -.004], tilt=-.08)
+    m.part = PT["blackHat"]; lathe(m, [(1e-4, .148, 1.1), (.07, .140, 1.15), (.110, .156, 1.18), (.130, .146, 1.16), (.140, .080, 1.14), (.146, .012, 1.12), (.200, .000, 1.10), (.262, .012, 1.08), (.262, .004, 1.08), (.150, -.012, 1.12), (.10, -.012, 1.1)], 18, "hat", ACC, c=t, tilt=-.06)
+    # (every hat stands clear of the hair it is worn over - hairShort is 1.055 x the skull, a bob or long hair 1.10 - or the hair comes out through the crown; and as many sides as that hair, or the far figure's corners do)
+    m.part = PT["cap"]; lathe(m, [(1e-4, .236, 1), (.016, .233, 1), (.020, .225, 1), (.052, .221, 1), (.092, .209, 1), (.132, .186, 1), (.166, .152, 1), (.192, .106, 1), (.206, .056, 1), (.200, .050, 1)], 18, "plain", ACC, c=HC + [0, 0, -.004], tilt=-.15)
     P, U, N = [], [], []
-    for i in range(3):
-        for j in range(7): a = math.pi * (.5 + (j / 6 - .5) * .72); r = [.175, .235, .290][i]; P.append(HC + [math.cos(a) * r * (1 if i == 0 else .80), .088 - .012 * i - .02 * abs(math.cos(a)), math.sin(a) * r]); U.append((j / 6, i / 2)); N.append((0, 1, .15))
+    for i in range(4):          # (the peak grows out of the crown, bends down at its sides and a little at its tip)
+        for j in range(9): q = j / 4 - 1; th = q * 1.02; e = .184 + [0, .050, .088, .114][i] * math.cos(th * 1.22) ** .7; P.append(HC + [math.sin(th) * e * .99, .090 - .034 * q * q * (1 - .15 * i) - [0, .004, .014, .027][i], math.cos(th) * e - .004]); U.append((j / 8, i / 3)); N.append((.35 * math.sin(th), .9, .25 + .1 * i))
     tr = []
-    for i in range(2):
-        for j in range(6): a = i * 7 + j; tr += [(a, a + 7, a + 8), (a, a + 8, a + 1), (a, a + 8, a + 7), (a, a + 1, a + 8)]
-    pa = np.array(P); m.put(P, U, N, [{"head": 1}] * 21, tr, "plain", ACC)
-    m.part = PT["ladyHat"]; lathe(m, [(1e-4, .135, 1), (.10, .124, 1), (.165, .080, 1), (.186, .010, 1), (.225, -.012, 1), (.285, -.045, 1), (.285, -.052, 1), (.19, -.014, 1)], 16, "hat", ACC, c=t + [0, -.03, 0], tilt=-.10)
+    for i in range(3):
+        for j in range(8): a = i * 9 + j; tr += [(a, a + 9, a + 10), (a, a + 10, a + 1), (a, a + 10, a + 9), (a, a + 1, a + 10)]
+    m.put(P, U, N, [{"head": 1}] * len(P), tr, "plain", ACC)
+    m.part = PT["ladyHat"]; lathe(m, [(1e-4, .142, 1), (.070, .138, 1), (.130, .118, 1), (.178, .082, 1), (.204, .040, 1), (.212, .002, 1), (.212, .002, 1), (.250, -.014, 1), (.300, -.046, 1), (.300, -.053, 1), (.20, -.012, 1)], 20, "hat", ACC, c=t + [0, -.03, 0], tilt=-.10, vs=[0, .10, .25, .45, .60, .93, .08, .25, .45, .50, .55])
     m.part = PT["helmet"]; lathe(m, [(1e-4, .12, 1.12), (.12, .10, 1.12), (.195, .03, 1.1), (.212, -.05, 1.08), (.204, -.056, 1.08)], 14, "plain", ACC, c=HC + [0, .10, -.012], tilt=-.10)
 def beard(m):
     m.part = PT["beard"]; n, rows, pts, uv, nn = 14, 4, [], [], []
