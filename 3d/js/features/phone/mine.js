@@ -23,10 +23,12 @@ const rows = () => {
     const own = pinsOf("owned"), tools = pinsOf("tool");
     const rank = ([p, r]) => { const i = FIRST.indexOf(p.id); return i >= 0 ? i : r.badge ? 50 : 100; };
     own.sort((a, b) => rank(a) - rank(b));
-    return own.concat(tools);
+    return own.filter(([, r]) => !r.none).concat(tools);
 };
+/** What she could have and hasn't (row().none): below what is hers, never among it. */
+const notYet = () => pinsOf("owned").filter(([, r]) => r.none);
 /** Ids of the rows showing in My stuff now (tests). */
-export const mineIds = () => rows().map(([p]) => p.id).concat(houseNote() ? ["house"] : []);
+export const mineIds = () => rows().map(([p]) => p.id).concat(houseNote() ? ["house"] : [], notYet().map(([p]) => p.id));
 
 // (openPhone("messages", { pin: <a thing she owns> }) — the old way in — opens it here)
 // (a person — 🤝 Who knows you — opens as their contact in 📞 Contacts)
@@ -40,7 +42,7 @@ PH.route = (app, pin) => {
 
 addApp({
     id: "mine", icon: "🔑", name: "My stuff", order: 21, color: "#5C6BC0", color2: "#283593",
-    visible: () => rows().length > 0 || !!houseNote(),
+    visible: () => rows().length > 0 || notYet().length > 0 || !!houseNote(),
     badge: () => rows().filter(([, r]) => r.badge).length || null,
     render(el, api, arg) {
         if (arg && arg.pin) { V.pin = arg.pin; V.house = false; PH.arg = null; }
@@ -56,7 +58,7 @@ addApp({
         const hn = houseNote();
         if (V.house && hn) {
             const { s } = hn;
-            el.innerHTML = `<div class="lp-chat-h"><span class="lp-av" style="--c:#8E24AA">🏠</span><b>My house · ${s.bought.length} things</b></div>
+            el.innerHTML = `<div class="lp-chat-h"><span class="lp-av" style="--c:#8E24AA">🏠</span><b>Things for my house (${s.bought.length})</b></div>
                 <div class="lp-chat">${s.sets.map(x => `<div class="lp-bub" style="--c:${x.done ? "#43A047" : "#8E24AA"}">${x.icon} <b>${esc(x.name)}</b> ${x.done ? "✅ complete" : x.have + "/" + x.need}${!x.done && x.missing.length && x.need - x.have <= 1 ? `<small>nearly! just ${esc(x.missing.join(", "))}</small>` : ""}</div>`).join("")}
                 <div class="lp-bub" style="--c:#8E24AA">${s.bought.map(b => `${b.icon} ${esc(b.name)}`).join(" · ")}</div>
                 ${hn.own ? "" : `<div class="lp-bub" style="--c:#8E24AA">📦 Packed in boxes in your room at Ima's — they go up in your first home of your own.</div>`}</div>`;
@@ -64,11 +66,12 @@ addApp({
         }
         V.house = false;
         const house = hn ? `<button class="btn lp-row lp-thr lp-own" id="lpHouse">${tileAv("🏠", "#8E24AA")}
-            <span class="lp-tx"><b>My house</b><small class="lp-one">${hn.s.bought.length} things · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
-        const list = rows().map(([p, r]) => `<button class="btn lp-row lp-thr lp-own${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
-            ${tileAv(r.icon, r.color || "#78909C")}<span class="lp-tx"><b>${esc(String(r.title || p.id))}</b><small class="lp-one">${esc(r.sub || "")}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`);
-        if (house) list.splice(Math.min(list.length, 3), 0, house);
-        el.innerHTML = list.length ? `<div class="lp-mine">${list.join("")}</div>` : `<p class="lp-empty">Nothing yet.<br><small>What you buy and run shows up here.</small></p>`;
+            <span class="lp-tx"><b>Things for my house</b><small class="lp-one">${hn.s.bought.length} things · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
+        const line = ([p, r]) => `<button class="btn lp-row lp-thr lp-own${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
+            ${tileAv(r.icon, r.color || "#78909C")}<span class="lp-tx"><b>${esc(String(r.title || p.id))}</b><small class="lp-one">${esc(r.sub || "")}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`;
+        const hers = rows(), list = hers.map(line), more = notYet();
+        if (house) list.splice(hers.filter(([p, r]) => FIRST.includes(p.id) || r.badge).length, 0, house);
+        el.innerHTML = list.length || more.length ? `<div class="lp-mine">${list.join("")}</div>${more.length ? `<div class="lp-sec">Not yours yet</div><div class="lp-mine lp-notyet">${more.map(line).join("")}</div>` : ""}` : `<p class="lp-empty">Nothing yet.<br><small>What you buy and run shows up here.</small></p>`;
         const h = el.querySelector("#lpHouse"); if (h) h.addEventListener("click", () => { V.house = true; api.refresh({ top: true }); });
         el.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => {
             const p = pinById(b.dataset.pin);

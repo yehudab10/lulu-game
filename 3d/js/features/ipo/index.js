@@ -181,7 +181,7 @@ on("boot", () => {
     desks(); shopHook();
     try {
         if (ctx.phone && ctx.phone.addPin) ctx.phone.addPin({ id: "ipo", order: 62, visible: () => live() && N.NV.on,
-            row: () => { const m = N.NV.mine || {}, L = m.listing; return { icon: "🔔", color: "#1B5E20", title: LINES.pin, sub: L && L.t && L.state !== "delisted" ? `${L.t} · ${L.price}` : m.due > 0 ? `${m.due} coins waiting` : `${(N.NV.board || []).length} players' shops`, badge: m.due > 0 ? 1 : 0 }; },
+            row: () => { const m = N.NV.mine || {}, L = m.listing; return { icon: "🔔", color: "#1B5E20", title: LINES.pin, sub: L && L.t && L.state !== "delisted" ? `${L.t} · ${L.price}` : m.due > 0 ? `${m.due} coins waiting` : `${(N.NV.board || []).length} players' shops`, badge: m.due > 0 ? 1 : 0, none: !(m.due > 0 || (L && L.t && L.state !== "delisted")) }; },
             render: el => { render(el); poll().then(() => { if (el.isConnected) render(el); }); } });
     } catch (e) { console.warn("[ipo] phone", e); }
     if (!live()) return;

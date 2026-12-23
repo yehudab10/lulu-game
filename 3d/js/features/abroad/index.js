@@ -180,7 +180,7 @@ function intercity(to) {
     transit(() => arrive(() => d.go()).then(ok => { if (!ok) startAbroad(); }), `🚐 → ${d.emoji || ""} ${d.name}`, sub, 1.6);
     return true;
 }
-const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: region.abroad ? "TKA · flights home" : "TKA · flights to Tel Aviv", sub: S.ticket ? statusLine() : L.rowNone });
+const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: region.abroad ? "TKA · flights home" : S.ticket ? "TKA · flights to Tel Aviv" : "A trip to Tel Aviv", sub: S.ticket ? statusLine() : region.abroad ? L.rowHome : L.rowNone, none: !S.ticket && !region.abroad });
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;

@@ -6,6 +6,8 @@
 //     kind "owned"  — a thing she owns or runs and manages from afar (her wallet, shares, route, shop, pets…) → 🔑 My stuff
 //     kind "tool"   — a small setting-like tool (🫳 On my screen) → the bottom of 🔑 My stuff
 //     kind "person" — someone she can call → 📞 Contacts
+//     row().none — "owned", but she hasn't got one yet (a share, a ticket, a secretary…): it stands under "Not yours yet", below
+//                  what IS hers, worded as an invitation (ci/polish-connect part 9). Leave the row out only if there's another way in.
 //   ctx.phone.text({ …, need: true }) is still how a PERSON texts her (a thread in Messages).
 // A NEW icon on the home screen, or a new top-level row, needs the coordinator (AGENTS.md › golden rule 13's phone line).
 //
@@ -27,6 +29,6 @@ export const EMPTY = {
 export const HOME_OFF = new Set(["radio"]);
 /** 🔑 My stuff leads with her MONEY (the coordinator, 2026-12-21: money matters ≤ 2 taps from the home screen, no
  *  scrolling — tested in phonesimple), in this order; then whatever needs her (a badge); then the rest. */
-export const FIRST = ["bank", "stocks", "route", "ipo"];
+export const FIRST = ["bank", "homes", "myshops", "stocks", "route", "ipo"];
 export const kindOf = def => def.kind || KIND[def.id] || "owned";
 export const emptyRow = (def, r) => { const f = EMPTY[def.id]; try { return !!(f && f(r)); } catch (e) { return false; } };

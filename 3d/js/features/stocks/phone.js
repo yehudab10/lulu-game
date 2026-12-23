@@ -97,8 +97,8 @@ on("boot", () => {
         ctx.phone.addPin({ id: "stocks", order: 66, visible,
             row: () => {
                 const s = summary();
-                const sub = !s ? "Mendy Gelbart · your broker, not your adviser" : s.n ? `${s.n} holding${s.n === 1 ? "" : "s"} · ${pct(s.ch)}${s.practice ? " · practice" : ""}` : `${s.practice ? "practice account" : "account open"} · nothing bought yet`;
-                return { icon: "📈", color: "#1B5E20", title: "Stocks", sub, badge: 0 };
+                const sub = !s ? "" : s.n ? `${s.n} holding${s.n === 1 ? "" : "s"} · ${pct(s.ch)}${s.practice ? " · practice" : ""}` : `${s.practice ? "practice account" : "account open"} · nothing bought yet`;
+                return { icon: "📈", color: "#1B5E20", title: s ? "Stocks" : "A piece of a company", sub: s ? sub : "Buy a share. Mendy Gelbart explains it.", badge: 0, none: !s };
             },
             render });
     } catch (e) { console.warn("[stocks] phone", e); }
