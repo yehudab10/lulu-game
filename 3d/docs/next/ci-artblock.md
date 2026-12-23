@@ -148,7 +148,7 @@ Memory on the card, seven Lulus: shapes 1,441 KB → 660 (MEDIUM), 501 (LOW); he
 3. The note below into `whatsnew/notes.js`, with that day's date.
 4. FEATURES.md (`lulu`, `clothes`), ARCHITECTURE; `scripts/land.sh`.
 5. The tests as below with `SMOKE3D_QUERY="&newlulu=auto"`, and `whatsnew`, `native`.
-**Today's rig stays in the repo** while devices may choose it. A new device fetches it once beside her (257 KB, for the timing; most have it in their cache); one that has settled on "new" doesn't fetch it any more. Remove `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js` in a landing of their own.
+**Today's rig stays in the repo** while devices may choose it. It is fetched beside her every time (257 KB, mostly from the cache): for the timing, and because somebody makes a Lulu before her files are here, who would otherwise be the old stiff one (tried, taken out again). Remove `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js` in a landing of their own.
 **The way back:** `PLAYERS = false` + land; for one player `?newlulu=0`.
 **The note, ready (NOT in notes.js):**
 ```js

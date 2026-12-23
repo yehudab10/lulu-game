@@ -24,7 +24,7 @@ registerModels({
     treeRound: "tree_round", treePine: "tree_pine", bush: "bush", house: "house",
     dinaPerson: "dina_person",
 }, { preload: true });
-registerModels({ luluPerson: "lulu_person" }, { preload: true, later: () => PRELOAD.has("luluRig") || PRELOAD.has("luluBase") });      // (the title's Lulu is the animated one, features/lulu)
+registerModels({ luluPerson: "lulu_person" }, { preload: true, later: () => PRELOAD.has("luluRig") });      // (the title's Lulu is the animated one, features/lulu)
 // The recurring cast + townsfolk (lazy: await ensureModels([...]) before spawning).
 registerModels({
     npcWoman: "npc_woman", npcMan: "npc_man", npcKid: "npc_kid",
