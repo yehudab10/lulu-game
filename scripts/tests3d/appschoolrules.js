@@ -46,6 +46,8 @@ module.exports = {
     t.check("every line in the bar can be read at a glance (150 letters at most)", !long.length, long.map(x => x[0] + " " + x[1].length).join(", "));
     t.check("three lessons, each with its own first app that runs and has what the lesson needs", LS.LESSONS.length === 3 && LS.LESSONS.every(l => L.compile(l.app, sdk).ok && l.need(c(l.app))));
     t.check("a lesson's own app hasn't done any of its beats yet (nothing passes by itself)", LS.LESSONS.every(l => { const x = Object.assign(c(l.app), { nav: { tab: "try" }, pressed: 0, opened: 0, sees: () => false, did: () => false, ok: true, src: l.app }); return l.beats.filter(b => b.id !== "oops").every(b => !b.done(x)); }));
+    const fs = require("fs"), code = f => fs.readFileSync(path.join(base, "appschool", f), "utf8").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+    t.check("where apps are made is said in one spot (data.js › PLACE): no lesson names the phone itself", !/your phone/i.test(code("lessons.js") + code("coach.js") + code("room.js").replace(/needsPhone/g, "")) && /has|on your phone/.test(LS.LESSONS[0].bye({ name: "X" })));
     const oops = LS.LESSONS[2].beats.find(b => b.enter), broke = oops.enter({ src: LS.APP3 }), bc = L.compile(broke, sdk);
     t.check("what Yanky types is one word wrong, and Pip says which one she meant", !bc.ok && /cuont/.test(bc.error.message) && /Did you mean count\?/.test(bc.error.message) && !/write {2}var/.test(bc.error.message), bc.error && bc.error.message);
     const uses = new Set(LS.LESSONS.flatMap(l => L.compile(l.app, sdk).uses));

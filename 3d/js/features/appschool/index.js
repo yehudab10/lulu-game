@@ -20,7 +20,7 @@
 import { ctx, on } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { STATIONS } from "../hustle/data.js";
-import { SWITCH, ID, SAVE } from "./data.js";
+import { SWITCH, ID, SAVE, PLACE } from "./data.js";
 import { plug, PICKS } from "./friendly.js";
 import { LESSONS, lesson } from "./lessons.js";
 import { wire, start, next, coachDebug } from "./coach.js";
@@ -54,6 +54,6 @@ ctx.appschool = {
     lessons: () => LESSONS.map(l => ({ id: l.id, name: l.name, done: !!S.done[l.id] })),
     next: () => { const n = next(); return n ? n.id : null; },
     /** Start (or go on with) a lesson on her phone: the phone opens on it. → bool */
-    start: id => !!(live() && lesson(id) && ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone("apps", { school: id })),
+    start: id => !!(live() && lesson(id) && PLACE.open(ctx, { school: id })),
     debug: { S, SWITCH, LESSONS, start, coach: coachDebug, PICKS, saveSoon, room: roomDebug },
 };

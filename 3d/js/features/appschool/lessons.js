@@ -11,6 +11,7 @@
 //
 // Voices: MRS. KERN — 74, dry, short sentences, in no hurry, never impressed. YANKY — the intern; he believes whatever an app tells him.
 // She teaches one idea a lesson and never uses a word she hasn't shown.
+import { PLACE } from "./data.js";
 import { counts, keeps, brings, readChoice, toWords } from "./friendly.js";
 
 export const KERN = "Mrs. Kern", YANKY = "Yanky the intern";
@@ -114,7 +115,7 @@ export const LESSONS = [
             steps({ id: "name", say: "The card on top is the app itself. Tap it.", far: "Your Map shows the way home now. Your button did that. One thing is missing: a name.", btn: "Give it a name", card: c => c.ast.ln,
                 on: "A name, a picture, a color. Then Save. Take your time. Mine took a year.", blanks: ["name", "glyph", "colour"], ideas: { name: ["Lost Again", "Take Me Home", "Find Lulu"] }, done: c => !fresh(c.name) }),
         ],
-        bye: c => `“${c.name}.” It's an app, it works, and it's on your phone. You made that.`,
+        bye: c => `“${c.name}.” It's an app, it works, and it's ${PLACE.have}. You made that.`,
         yanky: c => [["yanky", `It says ${quoted(c.textSays)} …How does it KNOW?`], ["yanky", "It's showing me the way to your mother's house. I'll go. Should I bring something?"], ["kern", "Sit down, Yanky."]],
     },
     // ── 2 ── it remembers ───────────────────────────────────────────────────────────────────────────────────────────────

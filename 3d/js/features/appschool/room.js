@@ -16,7 +16,7 @@ import { GREEN } from "../campus/data.js";
 import { isShut } from "../campus/life.js";
 import { SHARED } from "../together/rooms.js";
 import { COACH } from "../apps/workshop.js";
-import { ROOM, L } from "./data.js";
+import { ROOM, L, PLACE } from "./data.js";
 import { LESSONS, lesson, KERN, YANKY } from "./lessons.js";
 import { next, coachDebug } from "./coach.js";
 
@@ -160,7 +160,7 @@ async function talk(rt) {
 /** The phone comes up the moment the talk is over (it can't open while somebody is speaking). */
 function openSoon(rt, id) {
     let n = 0; rt.data.opening = true;          // (…and doesn't start the talk again)
-    const go = () => { if (rt.disposed || current() !== rt || n++ > 80) { rt.data.opening = false; return; } if (!(ctx.phone && ctx.phone.openPhone("apps", { school: { id, spoken: true } }))) setTimeout(go, 60); else rt.data.opening = false; };
+    const go = () => { if (rt.disposed || current() !== rt || n++ > 80) { rt.data.opening = false; return; } if (!PLACE.open(ctx, { school: { id, spoken: true } })) setTimeout(go, 60); else rt.data.opening = false; };
     setTimeout(go, 380);          // (the press that ended the talk must not land on the phone)
 }
 
@@ -171,7 +171,7 @@ function done(fin) {
     const y = rt.byId.yanky, Lu = rt.lulu.obj.position; rt.data.trying = true;
     const side = Lu.x > 0.4 ? -1 : 1; y.p.obj.position.set(Lu.x + side * 1.15, 0, Math.min(Lu.z + 0.25, 0.95)); y.p.obj.rotation.y = Math.atan2(Lu.x - y.p.obj.position.x, Lu.z - y.p.obj.position.z);
     if (rt.data.can) rt.data.can.visible = false;
-    ctx.phone.closePhone();
+    PLACE.close(ctx);
     let n = 0; const go = () => { if (rt.disposed) return; if (ctx.paused || ctx.dialogOpen) { if (n++ < 60) setTimeout(go, 60); return; } tried(rt, fin).catch(e => console.error("[appschool] tried", e)).then(() => { rt.data.trying = false; rt.data.goY = rt.data.homeY; if (rt.data.can) rt.data.can.visible = true; }); };
     setTimeout(go, 60);
     return true;

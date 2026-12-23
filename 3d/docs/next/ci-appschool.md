@@ -68,3 +68,31 @@ erasing). What neither of them could do afterwards, and step 2 should teach: tak
 
 Good to know: a lesson's text is data (`lessons.js`), ≤ 150 letters a line; add a beat by saying what the app HAS when it's done. The page goes back to
 the cards by itself when the step she was asked for is in. `scripts/lib/appschool.js` is a thumb that refuses to touch what is covered.
+
+## Step 2, designed (not built)
+
+**Lesson 4, a list — "Bored?"** Her own list of things to do ("Go see the goats", "Bowl a strike", "Call Ima. Really."); a button picks one.
+`var ideas = [...]` · `said = ideas[math.random(#ideas)]` · `{said}` in the words. `friendly.js` needs: a list card with one blank a line + "one
+more", a "Pick one from a list" step. New idea: one thing that holds many.
+
+**Lesson 5, asking the game — "Thirsty"** `Tank: {fuel} of 100`, a button that shows the way to the nearest pump her car can use, "Drink something!"
+under 25. Needs two reads in `apps/sdktable.js` + `sdk.js` (`cars.fuel` a number, `world.pump` the nearest one that fits) and slots for facts among her words
+(`{time}`, `{weather}`, `{fuel}`), the same way `FACTS` works for a choice. The Grove's server reads the same table: a new row is a relay deploy (tell the coordinator).
+
+**Lesson 6, a game — "Catch the Kugel"** nine buttons (`columns 3` + a count), it moves every second (`every`), a point for a hit, the best kept. She starts from a
+board where nothing moves. On the canvas instead, if Pip has one by then.
+
+**Lesson 7, make it nice, give it away** picture, color, looks; the Pip tab appears for the first time: "the same thing, written down", change one word there.
+Then `ctx.apps`' publish button when the Grove is on (it doesn't exist here yet: ask the Grove's session for the name), else Yanky keeps it on his phone.
+
+**What both readers couldn't do** belongs in 4–7 as small moments: take a step out, move one up, a second button, back to zero.
+
+**The Kollege** (`careers/kollege/index.js › registrar`): one row, "Making apps · free", no tuition, not in `PROGRAMMES` (that costs coins and leads to a job). The
+Registrar: "Mrs. Kern doesn't travel. The phone travels." → `S.met = 1`, the loan if she needs one, `ctx.appschool.start(next)`. After lesson 3 a certificate on the wall there.
+
+**Somebody who wants an app** one shopkeeper (the pizza man fits: he already asks for eggs, `connect/favors.js`): "make me one that counts slices" — any app of hers with a
+counter does (`lessons.js › look().count`); from then on a phone stands on his counter with her app's name, and he complains about what it says. Thanks, not coins.
+
+**The computer (roadmap 93, decided 2026-12-23):** apps will be made at a computer, tested and used on the phone. The lessons are ready to move: `data.js › PLACE` holds
+the words that name the place, how it opens and closes, and the class of the box; the pages measure the box they are in (`PLACE.low`), never the screen.
+**"Describe it"** (`ci/appdescribe`): the lessons go on teaching by hand; the last one may mention it once it's on.

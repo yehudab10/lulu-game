@@ -9,6 +9,7 @@ import { icon } from "../../core/icons.js";
 import { ui as uiSound } from "../../core/uisfx.js";
 import { COACH } from "../apps/workshop.js";
 import { esc } from "../apps/ui.js";
+import { PLACE } from "./data.js";
 import { PALETTE } from "../apps/steps.js";
 import { LESSONS, UNSAID, lesson, look, KERN, YANKY } from "./lessons.js";
 import { kern, yanky, pot } from "./faces.js";
@@ -22,19 +23,19 @@ css("appschool", `
 .as-eyes { transform-box: fill-box; transform-origin: center; animation: asBlink 4.6s infinite; } @keyframes asBlink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
 .as-bar.new .as-mug { animation: asNod .5s ease; } .as-bar.new p { animation: asIn .28s ease; }
 @keyframes asNod { 40% { transform: translateY(3px) rotate(-4deg); } } @keyframes asIn { from { opacity: 0; transform: translateY(5px); } }
-.lphone .btn.as-go { flex: none; width: auto; max-width: 44%; min-height: 46px; padding: 6px 14px; border-radius: 15px; font-size: 15px; background: #FF8A3D; color: #fff; box-shadow: 0 3px 0 #C75C16; }
-.as-bar.long { flex-wrap: wrap; } .as-bar.long p { flex: 1 1 60%; } .lphone .as-bar.long .btn.as-go { width: 100%; max-width: none; min-height: 48px; }
-.pa.as-on .pw-card > i, .pa.as-on .pa-err small, .pa.as-on .pw-hint, .pa.as-on .pa-sec { font-size: 13px; } .lphone .as-on .lp-row small, .lphone .lp-row[data-as-door] small, .lphone .lp-row[data-as-map] small { font-size: 13px; } .lphone .lp-row[data-as-map] small { -webkit-line-clamp: 3; } .pa.as-on .lphone .btn.pw-card { font-size: 14px; }
+${PLACE.skin} .btn.as-go { flex: none; width: auto; max-width: 44%; min-height: 46px; padding: 6px 14px; border-radius: 15px; font-size: 15px; background: #FF8A3D; color: #fff; box-shadow: 0 3px 0 #C75C16; }
+.as-bar.long { flex-wrap: wrap; } .as-bar.long p { flex: 1 1 60%; } ${PLACE.skin} .as-bar.long .btn.as-go { width: 100%; max-width: none; min-height: 48px; }
+.pa.as-on .pw-card > i, .pa.as-on .pa-err small, .pa.as-on .pw-hint, .pa.as-on .pa-sec { font-size: 13px; } ${PLACE.skin} .as-on .lp-row small, ${PLACE.skin} .lp-row[data-as-door] small, ${PLACE.skin} .lp-row[data-as-map] small { font-size: 13px; } ${PLACE.skin} .lp-row[data-as-map] small { -webkit-line-clamp: 3; } .pa.as-on ${PLACE.skin} .btn.pw-card { font-size: 14px; }
 .pa.as-on .pw-tabs { box-shadow: 0 -14px 0 #FFF8EE; } .pa.as-on .pa-more { display: none; }
-.lphone .pa.as-on .btn.pw-card.bad { background: #FFDAD6; } .pa.as-on .pw-card.bad > i { background: #E5484D; } .lphone .pa.as-on .pa-err { background: #FFDAD6; box-shadow: inset 5px 0 0 #E5484D; }
-.lphone .pa.as-on .btn.pw-card.as-new { animation: asNew 1.1s ease; } @keyframes asNew { 0% { transform: scale(.7); opacity: 0; } 35% { transform: scale(1.04); opacity: 1; background: #CFE7C4; } 70% { background: #CFE7C4; } }
+${PLACE.skin} .pa.as-on .btn.pw-card.bad { background: #FFDAD6; } .pa.as-on .pw-card.bad > i { background: #E5484D; } ${PLACE.skin} .pa.as-on .pa-err { background: #FFDAD6; box-shadow: inset 5px 0 0 #E5484D; }
+${PLACE.skin} .pa.as-on .btn.pw-card.as-new { animation: asNew 1.1s ease; } @keyframes asNew { 0% { transform: scale(.7); opacity: 0; } 35% { transform: scale(1.04); opacity: 1; background: #CFE7C4; } 70% { background: #CFE7C4; } }
 .pa.as-on.as-fill [data-do="save"] { position: sticky; bottom: calc(var(--asbar, 70px) - 1px); z-index: 3; }
-.lphone .btn.as-go.focus { transform: none; box-shadow: 0 0 0 3px #fff; }
+${PLACE.skin} .btn.as-go.focus { transform: none; box-shadow: 0 0 0 3px #fff; }
 .as-ideas { margin: -2px 0 2px; }
-.lphone .btn.pa-chip.as-idea { background: #E4F2DC; box-shadow: 0 3px 0 rgba(47, 93, 58, .22); }
-.lphone .btn.as-glow.focus { box-shadow: 0 2px 0 rgba(43, 27, 46, .1); }
+${PLACE.skin} .btn.pa-chip.as-idea { background: #E4F2DC; box-shadow: 0 3px 0 rgba(47, 93, 58, .22); }
+${PLACE.skin} .btn.as-glow.focus { box-shadow: 0 2px 0 rgba(43, 27, 46, .1); }
 .as-glow { position: relative; outline: 3px solid rgba(255, 138, 61, .9); outline-offset: 2px; animation: asGlow 1.5s ease-in-out infinite; }
-.lphone .pa.as-on .btn.pw-card.as-new.as-glow { animation: asNew 1.1s ease, asGlow 1.5s 1.1s ease-in-out infinite; }
+${PLACE.skin} .pa.as-on .btn.pw-card.as-new.as-glow { animation: asNew 1.1s ease, asGlow 1.5s 1.1s ease-in-out infinite; }
 @keyframes asGlow { 0%, 100% { outline: 3px solid rgba(255, 138, 61, .6); outline-offset: 1px; } 50% { outline: 3px solid rgba(255, 138, 61, 1); outline-offset: 3px; } }
 .as-pot { width: 40px; height: 40px; flex: none; }
 .as-note { font-size: 13px; }
@@ -44,8 +45,9 @@ css("appschool", `
 .as-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; flex: none; } .as-hero .as-pot { width: 92px; height: 92px; animation: asGrow .7s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 90%; }
 @keyframes asGrow { from { transform: scale(.4, .1); } }
 .as-hero b { font-size: 19px; }
-@media (max-height: 520px) { .as-bar, .as-bar.long { padding: 4px 6px; flex-wrap: nowrap; } .lphone .as-bar.long .btn.as-go { width: auto; min-height: 38px; } .pa.as-on.as-card > .pa-sec, .pa.as-on.as-card > .pw-tabs, .pa.as-on.as-card > .pw-lab { display: none; } .pa.as-on.as-card { gap: 5px; } .as-mug { width: 34px; height: 34px; } .as-bar p { font-size: 13.5px; line-height: 1.22; } .lphone .btn.as-go { min-height: 38px; } .as-hero .as-pot { width: 60px; height: 60px; } }
-body.tv .as-bar p, body.tv .as-say p { font-size: 20px; } body.tv .as-mug { width: 64px; height: 64px; } body.tv .lphone .btn.as-go { font-size: 21px; min-height: 60px; }
+/* (a short box: the phone held sideways) */
+.as-low .as-bar, .as-low .as-bar.long { padding: 4px 6px; flex-wrap: nowrap; } ${PLACE.skin} .as-low .as-bar.long .btn.as-go { width: auto; min-height: 38px; } .pa.as-on.as-low.as-card > .pa-sec, .pa.as-on.as-low.as-card > .pw-tabs, .pa.as-on.as-low.as-card > .pw-lab { display: none; } .pa.as-on.as-low.as-card { gap: 5px; } .as-low .as-mug { width: 34px; height: 34px; } .as-low .as-bar p { font-size: 13.5px; line-height: 1.22; } ${PLACE.skin} .as-low .btn.as-go { min-height: 38px; } .as-low .as-hero .as-pot { width: 60px; height: 60px; }
+body.tv .as-bar p, body.tv .as-say p { font-size: 20px; } body.tv .as-mug { width: 64px; height: 64px; } body.tv ${PLACE.skin} .btn.as-go { font-size: 21px; min-height: 60px; }
 `);
 
 const R = { les: null, i: 0, pressed: 0, opened: 0, acted: 0, said: "", fin: null, made: 0, closed: "", hello: "" };
@@ -53,6 +55,9 @@ let S = null, WS = null, A = null;          // her save · the Workshop · ctx.a
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const go = o => { const P = A && A.api(); if (P) P.refresh(o); };
 const toast = t => { const P = A && A.api(); if (P) P.toast(t); };
+/** The box the lesson is drawn in: whatever scrolls round it. */
+const scroller = e => { for (let p = e && e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === "auto" || o === "scroll") return p; } return null; };
+const fit = box => { const sc = scroller(box); box.classList.toggle("as-low", !!sc && sc.clientHeight < PLACE.low); };
 const val = (x, c) => (typeof x === "function" ? x(c) : x);
 
 // ── where she is ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -132,7 +137,7 @@ Object.assign(COACH, {
     },
     steps(list) { const b = R.les.beats[R.i], ids = (b && b.add && b.add.ids) || ["text", "sound", "count"]; return ids.map(id => list.find(p => p.id === id) || PALETTE.find(p => p.id === id)).filter(Boolean); },
     drawn(box) {
-        box.classList.add("as-on"); box.classList.toggle("as-card", A.NAV.card != null && !A.NAV.add && !A.NAV.pick);
+        box.classList.add("as-on"); fit(box); box.classList.toggle("as-card", A.NAV.card != null && !A.NAV.add && !A.NAV.pick);
         refreshBar(); const b = V && V.b, c = V && V.c, bar = box.querySelector("#asBar"); glow(box);          // (an app that has just opened may have answered already)
         box.classList.toggle("as-fill", !!(V && V.scope === "card" && b && !val(b.put, c) && (val(b.blanks, c) || []).length !== 3 || (V && V.b && V.b.id === "ask"))); if (bar) requestAnimationFrame(() => box.style.setProperty("--asbar", bar.offsetHeight + "px"));
         // what is new since she last saw the cards comes in with a little hop
@@ -188,7 +193,7 @@ function light(box, e) {
 }
 function show_(box, e) {
     requestAnimationFrame(() => {
-        const sc = e.closest(".lp-appbody"), bar = box.querySelector("#asBar"); if (!sc) return;
+        const sc = scroller(e), bar = box.querySelector("#asBar"); if (!sc) return;
         const r = e.getBoundingClientRect(), top = sc.getBoundingClientRect().top + 48, bottom = (bar ? bar.getBoundingClientRect().top : sc.getBoundingClientRect().bottom) - 16;
         if (r.bottom > bottom) sc.scrollTop += Math.min(r.bottom - bottom, r.top - top); else if (r.top < top) sc.scrollTop -= top - r.top;
     });
@@ -227,7 +232,7 @@ export function start(id, { again = false, spoken = false } = {}) {
     return show(d.id);
 }
 function fresh(L) {
-    if (WS.D.list.length >= 22) { toast("Your phone is full of apps. Delete one first."); return null; }
+    if (WS.D.list.length >= 22) { toast(PLACE.full); return null; }
     let src = L.app; const names = WS.D.list.map(x => x.name), nm = /app "([^"]+)"/.exec(src)[1];
     if (L.app && nm !== "My App" && names.includes(nm)) for (let i = 2; i < 40; i++) if (!names.includes(nm + " " + i)) { src = src.replace(`app "${nm}"`, `app "${nm} ${i}"`); break; }
     return WS.create(src, "try", L.id);
@@ -268,7 +273,7 @@ function drawPage(el) {
             return `<button class="btn lp-row pa-row" data-les="${l.id}">${pot(here ? 1 : done ? 2 : 0)}<span class="lp-tx"><b>${i + 1}. ${esc(l.name)}</b><small>${here ? "Go on where you were" : done ? "Done. Tap to do it again." : esc(l.short)}</small></span></button>`; }).join("");
         if (a) h += `<button class="btn pa-btn b-quiet b-small" data-stop="1">Stop this lesson, keep the app</button>`;
     }
-    el.innerHTML = h + `</div>`;
+    el.innerHTML = h + `</div>`; fit(el.firstChild);
     el.firstChild.addEventListener("click", e => {
         const x = e.target.closest("[data-les]"), m = e.target.closest("[data-mine]");
         if (x) { const id = x.dataset.les; start(id, { again: !!S.done[id] && !(S.at && S.at.les === id) }); go({ top: true }); }
