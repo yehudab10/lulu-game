@@ -113,7 +113,7 @@ function writeNow() { clearTimeout(writeT); writeT = 0; if (DATA) safe(() => loc
 function persist() {
     const ms = RUN.ms; if (!ms || !ms.dirty || !RUN.app) return;
     ms.dirty = false;
-    const d = data(), j = ms.json();
+    const d = data(), j = safe(() => ms.json(), {});
     if (Object.keys(j).length) d[RUN.app.id] = j; else delete d[RUN.app.id];
     const ids = Object.keys(d); for (let i = 0; ids.length - i > TUNE.dataApps; i++) delete d[ids[i]];
     if (!writeT) writeT = setTimeout(writeNow, 400);

@@ -5675,6 +5675,10 @@ a ticking screen, a pad, a bad app, the SDK live, THE COIN PROOF, phone-shaped s
     it changed since by `d.gs`. `state(d)` → null · wait · live · fix · down.
   - `review.js`: drawn when the relay says she reviews. It decides nothing: the relay checks every call by account. Try runs the app
     with the `act` rows swapped for ones that only write down what they would do.
+  - **A second outside review (2026-12-23) broke it again before it opened**, and each hole has its check in `server/test-apps.mjs`: a picture
+    named "constructor" took down every list it was in (`core/icons.js` looks up own names only); text searches (`string.has / find / replace
+    / split`) are now charged by their two lengths (`Runtime.scan`), and a handler slower than `LIMITS.slowMs` in real time is an overrun too;
+    every pattern in the filter must be linear in the text (it runs on the relay, over a stranger's text); Review shows removed lines.
   - **Never trust what comes back**: every word a player wrote goes through `UI.esc`; an icon is a name from the drawn set, a colour a
     plain #hex. A row in here must not use `data-app`: the phone's own frame has it, and a `closest()` finds that one.
   - `data-wide` on a row as wide as the page (`hud.js › move`): a controller counts from its nearest point, so a list row above a grid

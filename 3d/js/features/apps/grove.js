@@ -39,7 +39,7 @@ css("appsgr", `
 .pg-rules { margin: 0; padding: 10px 12px 10px 30px; border-radius: 15px; background: rgba(255, 255, 255, .7); font-size: 13.5px; font-weight: 600; line-height: 1.35; flex: none; } .pg-rules li + li { margin-top: 5px; }
 .lphone .btn.pa-btn.pg-go { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 3px 0 #27663A, 0 -10px 14px 6px #FFF8EE; }          /* (Send stays in reach while the page scrolls under it) */
 .pg-mark { position: absolute; top: 2px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: #FFE08A; display: flex; align-items: center; justify-content: center; } .pg-mark .ic { width: 14px; height: 14px; }
-.pg-src { max-height: none; } .pg-src > span { display: block; } .pg-src > .new { background: #D9F2DD; border-radius: 4px; } .pg-src > .at { outline: 2px solid #E5484D; border-radius: 4px; }
+.pg-src { max-height: none; } .pg-src > span { display: block; } .pg-src > .new { background: #D9F2DD; border-radius: 4px; } .pg-src > .old { background: #F9DAD5; border-radius: 4px; text-decoration: line-through; opacity: .75; } .pg-src > .at { outline: 2px solid #E5484D; border-radius: 4px; }
 .pg-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 9px; background: #D9F2DD; color: #1E6B36; }
 @media (max-height: 520px) { .pg-steps > span > i { width: 34px; height: 34px; } .pg-steps > span > i .ic { width: 21px; height: 21px; } .pg-steps > span + span::before { top: 15px; } .pg-card { padding: 8px 10px; } }
 @media (prefers-reduced-motion: reduce) { .pg-steps > .now > i { animation: none; } }

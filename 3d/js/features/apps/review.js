@@ -2,7 +2,7 @@
 //
 // Only drawn when the RELAY said she is a reviewer (grovenet.js › role); drawing it for somebody else would get her nothing: the relay
 // checks every call by account. One app, three tabs: Try (it runs in the same box as every app; what it would DO is written down, not
-// done) · Text (all of it; what is new since the last version is green; tap a line to point at it) · Decide.
+// done) · Text (all of it; what is new since the last version is green, what went is red; tap a line to point at it) · Decide.
 import { compile, Runtime, MemStore, LIMITS } from "./lang.js";
 import { REASONS, REPORTS, NOTE_MAX } from "./groverules.js";
 import { PERMS } from "./sdktable.js";
@@ -31,6 +31,15 @@ export function init(H) {
         const sdk = new Map(H.SDK); for (const [k, r] of sdk) if (r.act) sdk.set(k, Object.assign({}, r, { fn: (rt, x) => { V.did.unshift(k + (x == null ? "" : " " + String(x)).slice(0, 60)); V.did.length = Math.min(V.did.length, 6); return true; } }));
         const e = H.entry({ id: "rv." + V.a.id, v: V.a.v, src: V.a.src, blurb: "" }, c, V.a.o); H.stopApp();
         RUN.app = e; RUN.ms = null; RUN.rt = new Runtime(c.ast, { sdk, allow: () => V.see, store: new MemStore(null, LIMITS.store) }); RUN.view = null; RUN.key = ""; RUN.last = 0; RUN.rt.open(); H.tick(); return "";
+    }
+    /** The new text against the old one: [[" " | "+" | "-", line, its number]]. What went is shown too: taking a line out changes an app as much as putting one in. */
+    function diff(old, src) {
+        const B = src.replace(/\n$/, "").split("\n"); if (!old) return B.map((l, i) => [" ", l, i + 1]); const A = old.replace(/\n$/, "").split("\n"); let s = 0, e = 0;
+        while (s < A.length && s < B.length && A[s] === B[s]) s++; while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+        const a = A.slice(s, A.length - e), b = B.slice(s, B.length - e), out = B.slice(0, s).map((l, i) => [" ", l, i + 1]), n = a.length, m = b.length;
+        if (n * m > 4e6) { for (const l of a) out.push(["-", l, 0]); b.forEach((l, i) => out.push(["+", l, s + i + 1])); }
+        else { const W = m + 1, T = new Uint16Array((n + 1) * W); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i * W + j] = a[i] === b[j] ? T[(i + 1) * W + j + 1] + 1 : Math.max(T[(i + 1) * W + j], T[i * W + j + 1]); let i = 0, j = 0; while (i < n || j < m) { if (i < n && j < m && a[i] === b[j]) { out.push([" ", b[j], s + j + 1]); i++; j++; } else if (i < n && (j >= m || T[(i + 1) * W + j] >= T[i * W + j + 1])) out.push(["-", a[i++], 0]); else { out.push(["+", b[j], s + j + 1]); j++; } } }
+        return out.concat(B.slice(B.length - e).map((l, i) => [" ", l, B.length - e + i + 1]));
     }
     const said = o => Object.keys(o || {}).filter(k => REPORTS[k]).map(k => `${REPORTS[k]}: ${o[k] | 0}`).join(". ");
 
@@ -70,7 +79,7 @@ export function init(H) {
         const a = V.a, boss = N.role() === "admin"; if (!a) { el.innerHTML = `<div class="pa" style="--pc:${VIO}"><p class="pa-t s-dim s-center">${esc(V.err || "Getting it…")}</p></div>`; return; }
         const box = document.createElement("div"); box.className = "pa pw"; box.style.setProperty("--pc", VIO); let h = "", bad = "";
         if (V.tab === "try") { h = `<div class="pw-stage" id="pwStage"></div><div class="pw-foot">${btn("Start again", "restart", "b-quiet b-small")}${btn(V.see ? "It sees her things" : "It can't see her things", "see", "b-quiet b-small")}</div>` + (V.did.length ? `<p class="lp-note">It would: ${esc(V.did.join(", "))}</p>` : ""); }
-        else if (V.tab === "text") { const old = a.was ? new Set(a.was.split("\n")) : null; h = `<pre class="pw-eg pg-src">${a.src.replace(/\n$/, "").split("\n").map((l, i) => `<span data-ln="${i + 1}" class="${old && !old.has(l) ? "new" : ""}${V.ln === i + 1 ? " at" : ""}">${esc(l) || " "}</span>`).join("")}</pre>`; }
+        else if (V.tab === "text") { const R = diff(a.was, a.src), add = R.filter(r => r[0] === "+").length, cut = R.filter(r => r[0] === "-").length; h = (a.was ? `<p class="lp-note">${add} new, ${cut} taken out since the version that's out.</p>` : "") + `<pre class="pw-eg pg-src">${R.map(([k, l, n]) => (k === "-" ? `<span class="old">${esc(l) || " "}</span>` : `<span data-ln="${n}" class="${k === "+" ? "new" : ""}${V.ln === n ? " at" : ""}">${esc(l) || " "}</span>`)).join("")}</pre>`; }
         else h = decideHtml(a, boss);
         box.innerHTML = h + `<div class="pw-tabs">${[["try", "Try"], ["text", "Text"], ["decide", "Decide"]].map(([id, n]) => `<button class="btn pw-tab${V.tab === id ? " on" : ""}" data-tab="${id}">${n}</button>`).join("")}</div>`; el.appendChild(box); H.typing(box);
         if (V.tab === "try") { const st = box.querySelector("#pwStage"); if (!RUN.rt || !RUN.app || RUN.app.id !== "rv." + a.id) bad = start(); if (bad) st.innerHTML = `<p class="pa-t s-bad">${esc(bad)}</p>`; else H.drawApp(st); }
@@ -85,7 +94,7 @@ export function init(H) {
             if (w === "gone") return act("gone", { id, why: V.why || "other" }, "Gone.", openQueue); if (w === "stop") return act("stop", { name: a.o, on: 1, why: V.why || "other" }, "Stopped.", openQueue);
         });
     }
-    return { V, open, openQueue, trying: () => NAV.page === "rev" && V.tab === "try", toDecide() { V.tab = "decide"; H.stopApp(); go({ top: true }); },
+    return { V, diff, open, openQueue, trying: () => NAV.page === "rev" && V.tab === "try", toDecide() { V.tab = "decide"; H.stopApp(); go({ top: true }); },
         draw(el) { if (!N.role()) return false; if (NAV.page === "review") { drawQueue(el); return true; } if (NAV.page === "rev") { drawOne(el); return true; } return false; },
         back() { if (NAV.page === "review") { if (V.desk) { V.desk = false; go({ top: true }); return true; } H.goHome(); return true; } if (NAV.page === "rev") { if (V.tab === "try" && RUN.rt && RUN.rt.back()) { H.show(); return true; } H.stopApp(); openQueue(); return true; } return false; } };
 }
