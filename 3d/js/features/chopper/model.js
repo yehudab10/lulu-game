@@ -79,7 +79,7 @@ export function buildHeli(o = {}) {
         /** How fast the blades turn, 0 (standing) … 1 (a disc). */
         setSpin(k) { sp = Math.max(0, Math.min(1, k)); dm.opacity = Math.max(0, (sp - 0.35) / 0.65); blur.visible = dm.opacity > 0.01; blades.visible = sp < 0.8; },
         spin(dt) { rotor.rotation.y += dt * (sp * sp * 34 + sp * 5); blur.rotation.y -= dt * sp * 3.1; tail.rotation.x += dt * sp * 42; },
-        paint(color, gold = false) { pm.color.set(color || PAINT); pm.metalness = gold ? 0.85 : 0.04; pm.roughness = gold ? 0.24 : 0.42; },
+        paint(color, gold = false) { pm.color.set(color || PAINT); pm.metalness = gold ? 0.85 : 0.04; pm.roughness = gold ? 0.24 : 0.42; pm.emissive.set(gold ? "#6A4300" : "#000000"); pm.emissiveIntensity = gold ? 0.5 : 1; },
         dispose() { obj.removeFromParent(); obj.traverse(m => { if (m.geometry) m.geometry.dispose(); }); pm.dispose(); dm.dispose(); glass.material.dispose(); } };
     if (o.paint || o.gold) H.paint(o.paint, o.gold);
     return H;

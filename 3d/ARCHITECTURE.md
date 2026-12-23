@@ -7179,6 +7179,8 @@ models), `node scripts/chopper/look.js <dir> town road land … [up] [night] [lo
 * **The roof it may not land on** (`place.js › HALLS`, `roof.js`): the town's wedding hall, `kind: "ledge"`; down the ladder is a dissolve to `ladder`, Officer Blum at `front`. A permit passes 0.7 × 0.8ⁿ. The helicopter + Hoch stay up there 90 s.
 * **Together**: a booking sends one `chopper` event { t: town, id }; for 26 s the ✋ by the desk is "go along with her". The guest flies her own copy of the trip and `follow()`s the other's copy; seats 3670–3699 = the stool. If the other is lost, the trip goes on by itself.
 * **Hers** (`own.js`): bought, fuel instead of the fare, the hangar once a played day. `ctx.life.alarmAt(x, z, h)` = a parked car's alarm set off by somebody else's wind.
+* **Gold** (`gold.js`): `cond(k).gold / .rub` in car care's record of the car; `gild(bodyMats, rub)` sets the paint's base before `paintLook`; `weigh()` its drive, `GOLD.look` the cops, `heist/snatch.js` the thief. Friends: `d.cc` has a third number (1–4 = plated, how
+  rubbed), sent only for a gold car; an old client shows that car clean and pink. The toilet: `house(rt, at)` called by `realestate/house.js › build`. (Found on the way: `ctx.carcare.look` was both a function and a number, so nobody ever saw a friend's dirt or dents: the function is `shown(k)` now.)
 * Events `chopper:board` `chopper:up` `chopper:wind` {x, z, r} `chopper:down` {at, how, round} `chopper:shoe` `chopper:shoed` `chopper:petition` {how} `chopper:permit` {ok} `chopper:fine` {n} `chopper:bought` `chopper:lost`. Solo and party alike; never in Dina's mode; closed Shabbos / Yom Tov; US only (its towns are).
 
 ## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)

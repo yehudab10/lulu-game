@@ -43,6 +43,7 @@ export const CASES = [
     { id: "sunny", name: "Sunny", hex: "#FFCA28", price: 15 },
     { id: "kumquat", name: "Kumquat Orange", hex: "#FF8A3D", price: 25 },
     { id: "glitter", name: "Glitter", hex: "#E1BEE7", price: 40, glitter: true },
+    { id: "gold", name: "Solid Gold", hex: "#EDBB3C", price: 2400 },          // (ci/chopper: it is heavy. That is what it does)
 ];
 export const CASE_BY_ID = Object.fromEntries(CASES.map(c => [c.id, c]));
 

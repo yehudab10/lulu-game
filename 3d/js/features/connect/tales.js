@@ -97,6 +97,10 @@ export const TALES = [
         food: ["The herring champion! Your herring's name was on everybody's lips. Not literally."], bar: ["Won the Herring Dash, I hear. A fish carried you. No shame in it."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
     e("chopper", "chopper:down", x => !x.round && x.how !== "pool", 2, "took a helicopter to go to the next town", {
         ima: ["A helicopter. To LAKEWOOD. The bus goes to Lakewood, Lulu. The bus has a seat with your name on it."], travel: ["You took Hoch's helicopter? With Hoch? Were his eyes open? No. Don't tell me."], any: ["You flew to Lakewood? My cousin took the bus the same minute. They met at the pizza shop."] }),
+    e("goldcar", "gold:plated", () => true, 2, "had {her} car dipped in gold", {
+        ima: ["GOLD, Lulu? The car? Your father drives a car with a coat hanger in it."], law: ["The gold one is yours? Good. I wanted to know who I'll be looking for when it's gone."], money: ["Gold holds its value. Gold on a car holds the car back."], any: ["That was YOUR car? I fixed my hair in it at the light."] }),
+    e("goldtoilet", "gold:toilet", () => true, 1, "bought a gold toilet", {
+        ima: ["Mrs. Glick says there was a truck, and a toilet, and it said good evening to her."] }),
     e("chopperpool", "chopper:down", x => x.how === "pool", 2, "landed a helicopter in a wading pool", {
         ima: ["In a wading pool, Lulu. There was a DUCK in it."], law: ["A helicopter in a wading pool. I looked for the form. There's a form for the duck."], any: ["Was that you, in the pool? With the helicopter? The duck is fine. People were asking."] }),
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {

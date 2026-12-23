@@ -265,7 +265,7 @@ export class CarVisual {
     setLook(ev, cc) {
         const ok = v => typeof v === "string" && /^[a-z0-9_]{1,16}$/.test(v);
         const E = Array.isArray(ev) && ev.length === 3 && ev.every(ok) ? ev : null;
-        const C = Array.isArray(cc) && cc.length === 2 ? [Math.max(0, Math.min(10, cc[0] | 0)), Math.max(0, Math.min(3, cc[1] | 0))] : null;
+        const C = Array.isArray(cc) && (cc.length === 2 || cc.length === 3) ? [Math.max(0, Math.min(10, cc[0] | 0)), Math.max(0, Math.min(3, cc[1] | 0)), Math.max(0, Math.min(4, cc[2] | 0))] : null;
         const key = this.skin + "|" + (E ? E.join(".") : "") + "|" + (C ? C.join(".") : "");
         if (key === this.lookKey) return;
         if (this.lookKey != null) { const sk = this.skin; if (this.model) this.tilt.remove(this.model); this.model = null; this.skin = null; this.setSkin(sk); if (this.hairColor) this.setHair(this.hairColor, true); }
@@ -279,7 +279,7 @@ export class CarVisual {
                 else KITS[sk.kit](this.model, anchors, sk);
             } catch (e) { console.warn("[party] kit", sk.kit, e); }
         }
-        if (C && (C[0] || C[1]) && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(this.model, C[0], C[1]);
+        if (C && (C[0] || C[1] || C[2]) && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(this.model, C[0], C[1], C[2]);
     }
     /** Her salon hairdo (styleOk ids; null = the default sheitel). Cheap to call every frame: it rebuilds only when the
      *  style changes or its hair piece finishes loading. */

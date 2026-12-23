@@ -6,6 +6,8 @@ export const SWITCH = { on: Q !== "0" };
 export const PRICE = { far: 260, round: 180, hall: 320 };          // (the coach is 12. That is the joke, and Hoch says it himself)
 /** Hers (own.js): the price, the fuel a trip, the hangar a PLAYED day, unpaid days until it is taken back. */
 export const OWN = { price: 64000, fuel: { far: 60, round: 40, hall: 60 }, hangar: 320, lapse: 2, after: 2, color: "#EC407A" };
+/** Gold (gold.js): a car plated and polished, what it does to the drive, how a cop and a thief see it; the toilet; the phone's case is a row of phonestore/data.js. */
+export const GOLD = { hex: "#EDBB3C", plate: 12000, polish: 150, toilet: 5000, top: 0.9, grip: 0.95, fade: 0.26, look: 1.3, thief: 0.6 };
 export const HOCH = { key: "npcMan", name: "Captain Hoch", colors: { Shirt: "#F5F5F5", Pants: "#1A237E" } };
 export const CREW = { key: "npcMan", name: "Shimmy, ground crew", colors: { Shirt: "#FF7043", Pants: "#37474F" } };
 export const PLACES = { midwood: "Midwood", lakewood: "Lakewood" };
@@ -43,6 +45,12 @@ export const L = {
     own: { ask: "Would you sell it?", pitch: n => `Sell it? To YOU? …${n.toLocaleString("en-US")} coins and I never have to look at it again. I'd still fly it. Somebody has to not look.`, yes: n => `Buy it · ${n.toLocaleString("en-US")} coins`, bought: "It's yours. I feel lighter. I feel… no. I still have to go up in it, don't I.", broke: "With that you could buy a chair. A low one. I recommend it.", have: "It's already yours. You want to buy it AGAIN? I'm not proud, I'll take it.",
         row: n => `In the hangar at Hoch Air · ${n} coins a played day`, rowOwes: "The hangar hasn't been paid", owes: n => `The hangar wants ${n} coins and they've stopped saying please. One more day and they take the blades.`, gone: "They came for it. They took it down the stairs in PIECES. I held the door. I'm sorry. I'm a little bit not sorry." },
     guest: { hot: n => `Go along with ${n}`, sit: ["The stool's free. It's a stool. It folds. Try not to be there when it folds.", "Two of you! Good. Two can not-tell-me what's down there."], bye: ["That was so LOUD. Do it again!", "My hair is a different hair."] },
+    gold: {
+        plate: "Gold plate", plateDesc: "The whole car, in the big bath. It'll be heavier. It'll be SO much heavier.", polish: "Polish the gold", polishDesc: "The old color's peeking out. Embarrassing for everybody.", shiny: "Any shinier and planes would land on it.",
+        dipped: ["🔧 Eleven men lifted it out. Two of them asked it to marry them.", "🔧 Done! Don't park it by a bank. They'll want it back."], polished: ["🔧 There. Now I need a haircut. I saw myself in the door."], worn: "Lulu. I saw your car go by. I could see the OLD car. Bring it in before people talk.",
+        toilet: "Gold toilet", toiletDesc: "My brother makes them. It talks. Don't ask me why. He's lonely.", coming: ["🔧 It's at your house by now. It didn't fit through the bathroom door. My brother measured AFTER."], hot: "Lift the lid",
+        talk: { morning: ["Good morning, {n}. You look rested. One of us should.", "{n}! I've been awake since five."], day: ["{n}. In the middle of the day? How grand.", "Welcome back, {n}. I told the couch about you."], evening: ["Good evening, {n}. I've been polished and I have opinions.", "{n}. Sit. Or don't. I'm mostly for show."], late: ["{n}, it is VERY late. Even gold needs sleep."], poor: ["{n}. You have almost nothing left, and you have ME. I respect that."], flew: ["I heard you took the helicopter, {n}. I arrived by truck. In a blanket."] },
+    },
     hallLine: "🚁 Disturbing the soup of E 34th St (petition, 41 names, one dog)", heads: ["HELICOPTER STIRS SOUP ON E 34TH", "41 NAMES AGAINST ONE HELICOPTER. DOG SIGNS TWICE"],
     hall: {
         where: { midwood: "the roof of the Avenue M Ballroom", lakewood: "the roof of the Simcha Palace" }, offer: (w, n) => `Put me down on ${w} · ${n} coins`, warn: ["On a ROOF? With no letter on it? That's not allowed. I LIKE things that aren't allowed on the ground.", "There's a wedding under it. If we go through, we're a gift."],
