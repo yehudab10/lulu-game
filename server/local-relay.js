@@ -323,7 +323,7 @@ function acctReg() {
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
       extra: (pid) => (appsNow ? appsNow.extra(pid) : null), badgeOf: (pid) => (appsNow ? appsNow.badgeOf(pid) : ""),
-      onDelete: (pid) => { if (appsNow) appsNow.releaseAll(pid); if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
+      onDelete: (pid) => { if (appsAiNow) appsAiNow.releaseAll(pid); if (appsNow) appsNow.releaseAll(pid); if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -496,6 +496,30 @@ function appsReg() {
   return appsP;
 }
 appsReg().catch(() => {});          // (there from the start: the hello and the names ask it)
+// --- ✍️ "Describe it" (appsai.mjs — the SAME code the worker runs, on node:sqlite) --------------------------------------------------
+// Dev / test only: APPSAI=1 switches it on (APPSAI_ADS / _WEBADS / _SSV = 1 its smaller ones); NOTHING HERE ASKS A REAL MODEL: APPSAI_FAKE names a
+// module whose write(messages, { signal, set }) answers in its place (server/appsai-fake.mjs); APPSAI_CFG the numbers; POST /appsai/_clock {offset}.
+let appsAiP = null, appsAiNow = null, relayIdP = null;
+function appsAiReg() {
+  if (!appsAiP) appsAiP = acctReg().then((A) => Promise.all([import("./appsai.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:"); if (!q || !A) return null;
+    const fake = process.env.APPSAI_FAKE ? await import(require("url").pathToFileURL(process.env.APPSAI_FAKE).href) : null, flag = (e, k) => () => (process.env[e] != null ? process.env[e] === "1" : !!w.WORLD[k]);
+    return appsAiNow = m.createAppsAi(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), madeOf: (pid) => A.madeOf(pid),
+      on: flag("APPSAI", "appsAi"), ads: flag("APPSAI_ADS", "appsAiAds"), webAds: flag("APPSAI_WEBADS", "appsAiWebAds"), ssv: flag("APPSAI_SSV", "appsAiSsv"),
+      writer: { keyed: () => !!fake, write: (...x) => fake.write(...x) }, config: Object.assign(process.env.ACCT_FAST === "1" ? { gapMs: 0 } : {}, JSON.parse(process.env.APPSAI_CFG || "{}")) });
+  }));
+  return appsAiP;
+}
+function handleAppsAi(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj);
+  const run = (body) => {
+    if (pathname === "/appsai/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true }); return; }
+    appsAiReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req), new URL(req.url, "http://x").search) : { status: 404, body: { error: "not here" } })).then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = ""; req.on("data", (c) => { raw += c; if (raw.length > 80 * 1024) req.destroy(); }); req.on("end", () => { let body = null; try { body = JSON.parse(raw || "{}"); } catch (e) { done(400, { error: "bad json" }); return; } run(body); });
+}
 function handleApps(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   const done = (st, obj) => sendBoard(res, st, obj), qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
@@ -673,6 +697,11 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/ads/")) { handleAds(req, res, pathname); return; }
   if (pathname.startsWith("/ideas/")) { handleIdeas(req, res, pathname); return; }
+  if (pathname === "/.well-known/openid-configuration" || pathname === "/.well-known/jwks.json") {          // 🪪 (relay-id.mjs, with a key pair of this process's own)
+    relayIdP = relayIdP || Promise.all([import("./relay-id.mjs"), import("./accounts.mjs")]).then(async ([m, a]) => ({ m, id: m.createRelayId(await a.nodeSql(":memory:")) }));
+    relayIdP.then(async ({ m, id }) => sendBoard(res, 200, pathname === m.PATHS.card ? m.card() : await id.keys())).catch(() => sendBoard(res, 500, { error: "no identity" })); return;
+  }
+  if (pathname.startsWith("/appsai/")) { handleAppsAi(req, res, pathname); return; }
   if (pathname.startsWith("/apps/")) { handleApps(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }

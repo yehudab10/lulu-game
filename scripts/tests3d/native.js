@@ -292,6 +292,17 @@ module.exports = {
     await t.frames(6);
     t.check("game over #2: interstitial", (await log()).filter(x => x === "admob:showInterstitial").length === 1);
 
+    // ✍️ an ad for more "Describe it" builds (ci/appdescribe): parked and calm she may watch one; it says "watched", and not one coin moves
+    {
+      await t.until(`!window.__lulu3d.ctx.ads.holding`, "the interstitial is gone", 20000);
+      await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "app: drives again");
+      const coins = () => t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`), c0 = await coins();
+      await t.until(`window.__lulu3d.ctx.ads.rewardedReady`, "a rewarded ad is loaded", 20000);
+      const dr = await g(`(ctx.car.vz = 25, [ctx.ads.buildAdState(), ctx.state, ctx.car.speed, ctx.foot && ctx.foot.phase, ctx.ads.rewardedReady, !!ctx.ads.holding, !!(ctx.party && ctx.party.active)].join())`); t.check("build ad: never while driving", /^busy/.test(dr), dr);
+      const r = await t.L(`(async () => { const A = window.__lulu3d.ctx; A.car.vx = A.car.vz = 0; const st = A.ads.buildAdState(), n = A.ads.debug.S.rewards; const how = await A.ads.watchForBuild("t"); return { st, how, n, n2: A.ads.debug.S.rewards }; })()`);
+      t.check("build ad: parked = ready; watched to the end = \"watched\", no coin, no coin reward counted", r.st === "ready" && r.how === "watched" && r.n === r.n2 && await coins() === c0, JSON.stringify(r));
+    }
+
     // a 🎉 party: never any ads (party.active stubbed on just for the game-over moment)
     const nShow = (await log()).filter(x => /show/.test(x)).length;
     for (let i = 0; i < 2; i++) {

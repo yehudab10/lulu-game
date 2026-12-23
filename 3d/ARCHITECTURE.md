@@ -5717,6 +5717,19 @@ a ticking screen, a pad, a bad app, the SDK live, THE COIN PROOF, phone-shaped s
     of small tiles isn't jumped over.
   - The badge: `accounts/badges.js › give(name, "dev")`, from `/acct/names` (`b`) and the hello (`grove.d`): the server's word, never a spelling.
 
+### Describe it (`describe.js`, stage 4, `ci/appdescribe`)
+
+She types a sentence; the relay (`server/appsai.mjs`) has a model write the app in Pip; it lands as an ordinary draft (`WS.add(src, { ai: 1 })`), running.
+"Change it" on Try sends the draft along; `W.undo` puts the old text back. The page is `NAV.page "say"`; `live()` is false (no row, no button) until
+`GET /appsai/config` answered without `off`. One build at a time: `AI.job` goes on with the phone put away and over a reload (`localStorage
+lulu3dAppSay`: that she read the notice + the id of the build; never her sentence); a finished one waits as a tile marked New (`d.fresh`).
+**`d.ai`** stays on a draft (`drafts()` → `ai: 1`): whoever sends it to the reviewers passes it on. If she changed the draft by hand while it was
+being written, hers stays and the answer becomes a new one beside it.
+**Trust:** what comes back passed `groverules.js › inspect` and `tryout.js › tryOut` on the relay, and runs in the same box as any app.
+**An ad for more** (`ctx.ads.buildAdState()` / `watchForBuild(ticket, ssv)` in the app, `webads.js` on the website): her own tap, a calm moment, only
+when today's builds are gone. It never pays coins: the +50 lives in the two buttons that offer coins, not in `showRewarded`.
+Party parity: her own phone, nothing to share (golden rule 11: an app's screen is her own result). Dina's mode: none.
+
 ## Purpose (`features/purpose/`, `ci/purpose`)
 The glue that makes places need each other (the owner 2026-12-07; plan + audit + decisions: `3d/docs/next/ci-purpose.md`).
 Owns no place: everything is added to other features' rooms / cards / rows from outside, labelled, behind `data.js › SWITCH`

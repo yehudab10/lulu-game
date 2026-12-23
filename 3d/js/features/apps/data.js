@@ -8,6 +8,10 @@
 //   grove   other players' apps + sending hers in (stage 3). ON here; what decides is the relay (server/world.mjs › WORLD.apps, appsIos,
 //           appsPub, all 0 until the coordinator turns them on): without its yes nothing of the Grove shows anywhere.
 export const SWITCH = { on: true, native: true, grove: true };
+/** ✍️ "Describe it" (stage 4, describe.js): she says what app she wants, the relay has it written. on: the game's own switch (the relay has
+ *  its own, world.mjs › WORLD.appsAi: with that off nothing of this shows). web: Google's ads for browser games (webads.js) — off until the
+ *  owner has an approved AdSense account; client: its public id ("ca-pub-…"). Nothing is ever loaded from an ad server while it is off. */
+export const DESCRIBE = { on: true, web: { on: false, client: "" } };
 export const ID = "apps";
 
 /** How many apps a Kumquat keeps, by its tier (features/phonestore › PHONES): Mini 0 (no Apps at all) · 7 · 7 Pro · Ultra. */
