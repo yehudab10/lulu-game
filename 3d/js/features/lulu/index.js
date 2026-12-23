@@ -12,6 +12,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels, bootWait } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
+import { first as firstLook, settle, standing, HER } from "./device.js";
 import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
@@ -22,9 +23,11 @@ const OFF = Q.get("look") === "0";
 /** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
 export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0, cap: null };
 ctx.lulu = LULU;
-/** THE NEW LULU (3d/blender/artblock/luluskin.py): the new people's body on her own skeleton, so everything that knows her skinned self knows this one. OFF: her face is the game's face,
- *  the owner looks first. ?newlulu=1 = on (looking, tests). What still stands between her and "on": 3d/docs/next/ci-artblock.md › Step 5. */
-export const NEW = { on: typeof location !== "undefined" && new URLSearchParams(location.search).get("newlulu") === "1" };
+/** THE NEW LULU (doll.js, newlulu.js, wardrobe.js). OFF: her face is the game's face, the owner looks first. PLAYERS = the switch: true = every device that isn't slowed down by her (device.js times her
+ *  once, under the loading screen). ?newlulu=1 = on without asking the device (looking, tests) · ?newlulu=0 = today's · ?newlulu=auto = as PLAYERS would have it. How to switch her on: 3d/docs/next/ci-artblock.md › SWITCHING HER ON. */
+const PLAYERS = false, ASK = Q.get("newlulu"), AUTO = ASK === "auto" || (PLAYERS && ASK !== "0" && ASK !== "1");
+const tierNow = () => (ctx.gfx && ctx.gfx.tier) || "medium";
+export const NEW = { on: ASK === "1" || (AUTO && !OFF && firstLook(tierNow()) !== "today"), asked: AUTO };
 const NEWFILES = { luluBase: "../trial/lulu/base" };          /* (her skeleton + clips; what she looks like: doll.js. Not in assets/: the app would carry it unseen. Going live = move the folder, + doll.js › DIR) */
 
 // person key → the skinned model (its model key)
@@ -45,24 +48,30 @@ if (!OFF) {
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
     registerModels(pre, { preload: true });
-    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style)); }          /* (or a scene that starts at once would be played by today's) */
+    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style).then(AUTO ? decide : null)); }          /* (or a scene that starts at once would be played by today's) */
+    /** (AUTO) her files are here: this device's word on her, before the first Lulu is made */
+    async function decide() {
+        await ensureModels(["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
+        if (settle(tierNow(), make) === "today") { NEW.on = false; SEATED.car = null; LULU.look = "today"; } else { LULU.look = "new"; standing(); }
+    }
+    LULU.her = HER;
     if (NEW.on) {          // (…and in every copy of her car: friends', the garage's, the party's)
         SEATED.car = carWithHer; on("boot", () => setTimeout(warmLittle, 4000));
-        for (const [k, h] of [["cameos_hairBouncy", "bouncy"], ["cameos_hairAvigail", "avigail"]]) { let was = models[k]; Object.defineProperty(models, k, { configurable: true, enumerable: true, get: () => (was && hairForCar(h)) || was, set(v) { was = v; } }); }
+        for (const [k, h] of [["cameos_hairBouncy", "bouncy"], ["cameos_hairAvigail", "avigail"]]) { let was = models[k]; Object.defineProperty(models, k, { configurable: true, enumerable: true, get: () => (NEW.on && was && hairForCar(h)) || was, set(v) { was = v; } }); }
     }
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
         const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
-        let rk = RIGS[key];
+        let rk = RIGS[key]; const nu = NEW.on && models.luluBase && newReady();          // (the new one wears any hairdo on one skeleton: she never waits for today's rig of it, nor falls back to the stiff Lulu while that downloads)
         // her own Lulu asked for as the plain one: features ask for "luluPerson_<style>" only once today's model for that
         // style has loaded — the skinned one for her saved style is what she should be
-        if (hers && key === "luluPerson") {
+        if (hers && key === "luluPerson" && !opts.exact) {          // (exact: this hairdo and no other: the salon trying them on)
             const st = (() => { try { return shared.get().luluHairStyle || "sheitel"; } catch (e) { return "sheitel"; } })();
             const mine = RIGS["luluPerson_" + st];
-            if (mine && models[mine]) rk = mine;
+            if (mine && (nu || models[mine])) rk = mine;
         }
         if (!rk) return key.startsWith("luluPerson") ? null : npcFactory(key, models[key], opts);   // (another hairstyle: today's Lulu · a townsperson: npc.js)
-        if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
+        if (!nu && !models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
         for (const p of LIVE) if (!p.obj.parent || inDeadScene(p.obj)) LIVE.delete(p);
         const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
         if (!hers) {
@@ -70,7 +79,7 @@ if (!OFF) {
             for (const p of LIVE) if (!p.hers) others++;
             if (others >= cap - 1) { LULU.fallback++; return null; }
         }
-        const p = NEW.on && models.luluBase && newReady() ? newLulu(models.luluBase, modelClips("luluBase"), Object.keys(RIGS).find(k => RIGS[k] === rk), opts, dresser) : lookPerson(models[rk], modelClips(rk), opts, dresser);
+        const p = nu ? newLulu(models.luluBase, modelClips("luluBase"), Object.keys(RIGS).find(k => RIGS[k] === rk), opts, dresser) : lookPerson(models[rk], modelClips(rk), opts, dresser);
         p.hers = hers;
         p.onUpdate = q => LIVE.add(q);                          // (back in the live set whenever it's updated again)
         LIVE.add(p);

@@ -3009,7 +3009,7 @@ ctx.foot = {
     /** A speech bubble over anyone while she's on foot (foot's own bubbles — banter's only show while driving). */
     bubble: (anchor, text, secs = 2.4, opts = {}) => bubble(anchor, text, secs, opts),
     debug: {
-        get F() { return F; },
+        get F() { return F; }, swapLulu: () => F && swapLulu(),
         spawnParked: o => F && spawnParked(o), spawnPed: o => F && spawnPed(o), spawnAnimal: o => F && spawnAnimal(o),
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
         interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
