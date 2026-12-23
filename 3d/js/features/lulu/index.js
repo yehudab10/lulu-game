@@ -7,7 +7,7 @@
 //   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 7 ·
 //     HIGH 64 at once — LOW 7 since the measurement below (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
-import { newLulu, tickDoll, preload as preloadNew, ready as newReady } from "./newlulu.js";
+import { newLulu, still, tickDoll, preload as preloadNew, ready as newReady } from "./newlulu.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
@@ -84,7 +84,7 @@ if (!OFF) {
         npcHandOff();
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
-            try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
+            try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
     };
     hook("prerender", handOffAll);
@@ -92,6 +92,8 @@ if (!OFF) {
     hook("prerenderView", handOffAll);
 }
 LULU.npc = NPC;
+/** the new Lulu standing still, for a picture of her (features/meta/portraits.js) → the model, dressed, close-up level; null = today's */
+LULU.still = async (key, colors) => { if (!NEW.on || !LULU.live || !String(key).startsWith("luluPerson")) return null; await ensureModels(["luluBase"]); await preloadNew(); return still(models.luluBase, modelClips("luluBase"), key, colors); };
 LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
 /** The look panel's 🚶‍♀️ toggle (features/looktest): new spawns are skinned or today's from now on. */
 export function setLuluLive(on) { LULU.live = !!on && !OFF; }

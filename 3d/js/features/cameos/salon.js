@@ -324,7 +324,8 @@ export const hasFootModel = style => !!models["luluPerson_" + style];
 function makeLulu(style, color) {
     const key = style === "sheitel" ? "luluPerson" : "luluPerson_" + style;
     const p = spawnPerson(models[key] ? key : "luluPerson");
-    p.hairMats = [];
+    p.hairMats = p.doll ? [p.doll.paint("Hair")] : [];          // (the new Lulu: one mesh, her colours are a palette)
+    if (p.doll) p.hairMats[0].color.set(color);
     p.obj.traverse(o => { if (o.isMesh && o.material.name === "Hair") { o.material = o.material.clone(); o.material.color.set(color); p.hairMats.push(o.material); } });
     p.setColor = c => { for (const m of p.hairMats) m.color.set(c); };
     return p;

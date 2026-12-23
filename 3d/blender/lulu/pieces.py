@@ -109,7 +109,7 @@ def cable(m):          # thick wool: a crew neck, cables down the front and the 
         m.bit = "all"
 
 
-SLIM = TORSO[:6] + [(1.044, .137, .118, .006), (.967, .142, .122, 0), (.902, .164, .141, 0), (.845, .184, .161, 0)]
+SLIM = TORSO[:6] + [(1.044, .138, .119, .006), (.967, .150, .130, 0), (.902, .174, .151, 0), (.838, .198, .175, 0)]
 
 
 @shape
@@ -121,7 +121,7 @@ def turtle(m):          # fine ribs, close, a tall soft neck folded over
 # ── skirts ───────────────────────────────────────────────────────────────────────────────────────
 def skirt_body(m, keys, cell, n=28, rows=8, shape=None, gloss=0, fuzz=0, th=None, slot=SKIRT, bit="skirt", w=cloth_w, **k):
     """a skirt, and its closed inside: a hand above the hem, in its own cloth, the legs come through it (there is nothing to look up into)"""
-    was = m.bit; m.bit = bit; ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); P = m.ring(keys, n, cell, slot, w, ys=ys, shape=shape, gloss=gloss, fuzz=fuzz, th=th, **k); hem = P[-1]; y1 = keys[-1][0]; c = np.array([0, 0, 0.])
+    was = m.bit; m.bit = bit; ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); ys[np.abs(ys - .397).argmin()] = .397; P = m.ring(keys, n, cell, slot, w, ys=ys, shape=shape, gloss=gloss, fuzz=fuzz, th=th, cut=lambda i, j: bit if ys[i] < .40 else bit + "hip" if ys[i] > .90 else bit + "top", **k); hem = P[-1]; y1 = keys[-1][0]; c = np.array([0, 0, 0.])
     U = [hem + (0, .0015, 0) + (hem - [0, y1, 0]) * -.012] + [np.stack([hem[:, 0] * f, np.full(len(hem), y1 + d), hem[:, 2] * f], 1) for f, d in ((.86, .060), (.48, .105), (.0, .115))]; m.sheet(U, lambda i, j: (abs(j / (len(hem) - 1) * 2 - 1), .95 - .1 * i), w, cell, slot, wrap=True, flip=False, tint="#a8a0a8", gloss=0, fuzz=0, kind=CLOTH); m.bit = was; return P
 
 
@@ -180,7 +180,7 @@ def couture(m):          # eight gores, sculpted at the hip, a trumpet hem, a go
 @shape
 def legs(m):
     for s, sg in SIDES:
-        x = sg * .095; K = [(.50, .058, .062, .006), (.42, .055, .060, .004), (.34, .055, .063, -.004), (.27, .053, .062, -.006), (.17, .042, .049, -.006), (.10, .036, .041, -.008), (.055, .037, .044, -.004)]; m.ring(K, 11, "tights", TIGHTS, leg_w(s), rows=6, x0=x, gloss=.25, fuzz=.35, half=False)
+        x = sg * .095; K = [(.475, .034, .038, .006), (.435, .049, .053, .004), (.405, .055, .060, .003), (.34, .055, .063, -.004), (.27, .053, .062, -.006), (.17, .042, .049, -.006), (.10, .036, .041, -.008), (.055, .037, .044, -.004)]; m.ring(K, 11, "tights", TIGHTS, leg_w(s), rows=6, x0=x, gloss=.25, fuzz=.35, half=False)
 
 
 def foot(m, s, sg, hide=False):          # her foot in its stocking, seen in a low shoe
@@ -250,6 +250,9 @@ def loafers(m):          # velvet, a satin edge, a gold bar across, a small heel
 
 
 # ── coats ────────────────────────────────────────────────────────────────────────────────────────
+def ys_of(m, keys, rows, top, low=0): return [y for y in np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1) if low - 1e-9 <= y < top - .012]          # (what lies on a coat bends where the coat bends, or the coat comes through it)
+
+
 def coat_body(m, keys, cell, open_=lambda y: 0, n=26, rows=13, gloss=0, fuzz=0, shape=None, slot=OUTER, lining="#54464e", hem=True, v=(0, 1)):
     """open_(y): half the gap in front (radians). Below: closed by its lining, like a skirt"""
     ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1); c = m.cols(n); K = curve(keys, ys); P = np.zeros((len(ys), c + 1, 3)); T = np.zeros((len(ys), c + 1))
@@ -281,14 +284,14 @@ def flap(m, sh, th, y, wd, ht, off, cell, slot=OUTER, w=None, tilt=0.0, **k):   
 def belt(m, keys, y, h, off, cell, slot=OUTER, n=24, **k): K = [(yy, *(curve(keys, yy) + [o, o, 0])) for yy, o in ((y + h / 2, -.004), (y + h / 2 - .001, off), (y, off + .002), (y - h / 2 + .001, off), (y - h / 2, -.004))]; m.ring(K, n, cell, slot, torso_w, ys=[q[0] for q in K], v=(.1, .3), **k)
 
 
-COAT = [(1.372, .070, .066, -.006), (1.350, .112, .086, -.006), (1.318, .164, .104, -.005), (1.278, .192, .120, -.002), (1.205, .194, .138, .004), (1.125, .180, .152, .010), (1.044, .171, .146, .006), (.985, .172, .147, .002), (.90, .196, .172, 0), (.80, .214, .192, 0), (.65, .238, .218, 0), (.50, .262, .242, 0), (.375, .286, .265, 0)]
+COAT = [(1.372, .070, .066, -.006), (1.350, .112, .086, -.006), (1.318, .164, .104, -.005), (1.278, .192, .120, -.002), (1.205, .194, .138, .004), (1.125, .180, .152, .010), (1.044, .171, .146, .006), (.985, .172, .147, .002), (.90, .196, .172, 0), (.80, .214, .192, 0), (.65, .238, .218, 0), (.50, .266, .246, 0), (.365, .296, .275, 0)]
 vee = lambda y0, y1, w, base=0.0: (lambda y: base + w * S(y1, y0, y) ** .9)
 
 
 @shape
 def camel(m):          # the long wrap coat: wide lapels, a tied belt, deep cuffs
     op = vee(1.36, 1.10, .62); f = lambda a, y, t: .012 * S(.45, 1, t) * math.cos(6 * a); coat_body(m, COAT, "wool", op, fuzz=.55, shape=f); sh = Shell(COAT); lapels(m, sh, op, 1.355, 1.085, wide=.105, fuzz=.55, collar_w=.092)
-    m.sheet([[sh.at(a, y, o) for a, o in ((.0, .001), (.20, .006), (.24, .006), (.25, -.004))] for y in np.linspace(1.085, .378, m.rows(8) + 1)], lambda i, j: (j / 3, i / m.rows(8)), torso_w, "wool", OUTER, fuzz=.55); sleeves(m, "wool", OUTER, grow=.015, fuzz=.55, n=14); cuffs(m, "wool", OUTER, r=.064, y=(.950, .858), bulge=.004, button=False, fuzz=.55, bit="all", n=14); belt(m, COAT, 1.000, .046, .009, "wool", fuzz=.4, tint="#cfc2b0")
+    m.sheet([[sh.at(a, y, o) for a, o in ((.0, .001), (.20, .006), (.24, .006), (.25, -.004))] for y in [1.085] + ys_of(m, COAT, 13, 1.085)], lambda i, j: (j / 3, i / 12), torso_w, "wool", OUTER, fuzz=.55); sleeves(m, "wool", OUTER, grow=.015, fuzz=.55, n=14); cuffs(m, "wool", OUTER, r=.064, y=(.950, .858), bulge=.004, button=False, fuzz=.55, bit="all", n=14); belt(m, COAT, 1.000, .046, .009, "wool", fuzz=.4, tint="#cfc2b0")
     c = sh.at(.10, 1.000, .014); m.box(c, (.036, .052, .022), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "wool", OUTER, torso_w, bevel=.010, fuzz=.4, tint="#cfc2b0")
     for a, y1, d in ((.13, .70, .016), (.02, .76, .021)): P = [sh.at(a + .05 * t, 1.0 + (y1 - 1.0) * t, d) for t in (0, .25, .5, .75, 1)]; m.tube(P, [(.020, .0045)] * 5, 8, "wool", OUTER, torso_w, caps=True, fuzz=.4, tint="#cfc2b0")
     if m.q > .5: [flap(m, sh, sg * .80, .865, .115, .040, .008, "wool", fuzz=.5) for sg in (1, -1)]
@@ -297,7 +300,7 @@ def camel(m):          # the long wrap coat: wide lapels, a tied belt, deep cuff
 @shape
 def wool(m):          # the navy one that lasts twenty years: a round collar, big horn buttons, flap pockets, a half belt behind
     op = vee(1.365, 1.27, .34); K = COAT; sh = Shell(K); coat_body(m, K, "wool", op, fuzz=.35, shape=lambda a, y, t: .008 * S(.5, 1, t) * math.cos(6 * a)); collar(m, sh, "wide", "wool", OUTER, off=.010, bit="all", fuzz=.35, size=1.15, top=1.368); sleeves(m, "wool", OUTER, grow=.014, fuzz=.35, n=14); cuffs(m, "wool", OUTER, r=.061, y=(.925, .858), bulge=.004, button=False, fuzz=.35, bit="all", n=14)
-    m.sheet([[sh.at(a, y, o) for a, o in ((-.17, -.004), (-.16, .005), (.0, .006), (.16, .005), (.17, -.004))] for y in np.linspace(1.275, .378, m.rows(8) + 1)], lambda i, j: (j / 4, i / m.rows(8)), torso_w, "wool", OUTER, fuzz=.35)
+    m.sheet([[sh.at(a, y, o) for a, o in ((-.17, -.004), (-.16, .005), (.0, .006), (.16, .005), (.17, -.004))] for y in [1.275] + ys_of(m, COAT, 13, 1.275)], lambda i, j: (j / 4, i / 14), torso_w, "wool", OUTER, fuzz=.35)
     for y in (1.235, 1.135, 1.035, .925, .810, .695): m.button(sh, .06, y, .0135, .008, NONE, "#6b4a35", gloss=.6)
     if m.q > .5:
         for sg in (1, -1): flap(m, sh, sg * .78, .870, .115, .046, .009, "wool", fuzz=.35)
@@ -307,7 +310,7 @@ def wool(m):          # the navy one that lasts twenty years: a round collar, bi
 @shape
 def trench(m):          # double-breasted, ten gold buttons, a storm flap, straps on the shoulders and the cuffs, a buckled belt, a silk check inside the collar
     op = vee(1.36, 1.16, .50); K = COAT; sh = Shell(K); coat_body(m, K, "crepe", op, gloss=.22, lining="#8e1b3a", rows=14, n=28, shape=lambda a, y, t: .014 * S(.45, 1, t) * math.cos(7 * a)); lapels(m, sh, op, 1.358, 1.145, wide=.095, cell="crepe", gloss=.22, collar_w=.098); sleeves(m, "crepe", OUTER, grow=.015, gloss=.22, n=14)
-    m.sheet([[sh.at(a, y, o if y < 1.129 else -.005) for a, o in ((-.43, -.004), (-.42, .005), (-.35, .005), (-.34, -.004))] for y in np.concatenate([[1.135, 1.125], np.linspace(1.10, .378, m.rows(9))])], lambda i, j: (.2 + .05 * j, i / (m.rows(9) + 2)), torso_w, "crepe", OUTER, gloss=.22)          # (the edge that laps over)
+    m.sheet([[sh.at(a, y, o if y < 1.129 else -.005) for a, o in ((-.43, -.004), (-.42, .005), (-.35, .005), (-.34, -.004))] for y in [1.135, 1.125] + ys_of(m, COAT, 14, 1.115)], lambda i, j: (.2 + .05 * j, i / 16), torso_w, "crepe", OUTER, gloss=.22)          # (the edge that laps over)
     for y in (1.105, 1.055, .925, .850, .775): [m.button(sh, a, y, .0115, .008, NONE, GOLD, kind=METAL) for a in (-.27, .27)]
     belt(m, K, .992, .040, .014, "crepe", gloss=.22, tint="#e9dfcf"); c = np.array(sh.at(0, .992, .018))
     for x, y, a, b in ((0, .021, .052, .007), (0, -.021, .052, .007), (-.025, 0, .007, .048), (.025, 0, .007, .048), (0, 0, .006, .040)): m.box(c + [x, y, .002], (a, b, .007), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "shine", NONE, torso_w, bevel=.002, tint=GOLD, kind=METAL)
@@ -362,7 +365,7 @@ def robe(m):          # floor-length velour: folds from the yoke, satin bands do
     f = lambda a, y, t: .017 * S(.25, 1, t) * math.cos(9 * a); sh = Shell(ROBE); skirt = lambda p: torso_w(p); P = m.ring(ROBE, 36, "velour", OUTER, skirt, rows=16, shape=f, fuzz=1.0, gloss=.10); h = P[-1]; U = [h * [.988, 1, .988] + [0, .002, 0]] + [np.stack([h[:, 0] * k, np.full(len(h), .105 + d), h[:, 2] * k], 1) for k, d in ((.88, .045), (.5, .085), (0, .09))]; m.sheet(U, lambda i, j: (.5, .5), cloth_w, "silk", OUTER, wrap=True, tint="#a08a96")
     wide = [(-.056, .018, .018), (-.044, .050, .048), (-.012, .072, .070), (.04, .078, .076), (.14, .070, .072), (.26, .070, .074), (.36, .078, .084), (.395, .082, .088)]; sleeves(m, "velour", OUTER, prof=wide, fuzz=1.0, gloss=.10, n=14); lite = "#e8cd9c"
     for s, sg in SIDES: m.tube([(sg * .221, y, .004) for y in (.918, .914, .884, .868, .872)], [(.074, .080), (.086, .092), (.090, .096), (.088, .094), (.060, .064)], 14, "silk", NONE, arm_w(s), half=True, v=(.6, .9), gloss=.6, tint=lite)
-    necktube(m, [(1.418, .064, .062, -.003), (1.424, .074, .072, -.003), (1.40, .080, .077, -.004), (1.372, .088, .080, -.005), (1.350, .110, .086, -.006)], "silk", NONE, bit="all", gloss=.6, tint=lite, v=(.3, .5)); ys = np.linspace(1.36, .110, m.rows(14) + 1)
+    necktube(m, [(1.418, .064, .062, -.003), (1.424, .074, .072, -.003), (1.40, .080, .077, -.004), (1.372, .088, .080, -.005), (1.350, .110, .086, -.006)], "silk", NONE, bit="all", gloss=.6, tint=lite, v=(.3, .5)); ys = [1.36] + ys_of(m, ROBE, 16, 1.36)
     for sg in (1, -1): m.sheet([[sh.at(sg * a, y, f(0, y, (1.372 - y) / 1.267) + o) for a, o in ((.007 / .16, .005), (.012 / .16, .011), (.052 / .16 * (1 + .25 * S(1, .1, y)), .011), (.056 / .16 * (1 + .25 * S(1, .1, y)), -.004))] for y in ys], lambda i, j: (.2 + .1 * j, i / len(ys)), torso_w, "silk", NONE, flip=sg < 0, gloss=.6, tint=lite)
     m.sheet([[sh.at(a, y, f(0, y, (1.372 - y) / 1.267) + .0095) for a in (-.045, .045)] for y in ys], lambda i, j: (.5, .5), torso_w, "shine", NONE, tint=GOLD, kind=METAL); m.ball(sh.at(0, 1.318, .018), (.009, .016, .006), 7, 4, "shine", NONE, torso_w, tint=GOLD, kind=METAL)
 
@@ -410,7 +413,59 @@ def _wrap(m, over):          # the cashmere travel wrap: twice round, one long e
     end(.42, 1.330, .84, .075, .030); end(PI - .35, 1.330, .92, .075, .026)
 
 
-for _n, _f in (("bag", _bag), ("kugel", _kugel), ("pearls", _pearls), ("wrap", _wrap)):
+def _belly(m, over):          # the money belt: a flat pouch on a webbing belt, worn in front
+    K = OVER if over else [(y, a + .004, b + .004, c) for y, a, b, c in JUMPER]; sh = Shell(K); belt(m, K, .945, .026, .008, "rib", slot=ACC, tint="#b8aca4"); w = torso_w; a = -.42; o = np.array(sh.at(a, .935, .026)); Z = np.array([math.sin(a), 0, math.cos(a)]); Y = np.array([0, 1., 0]); X = np.cross(Y, Z); m.box(o, (.170, .095, .042), (X, Y, Z), "leather", ACC, w, bevel=.018, gloss=.3)
+    m.box(o + Y * .022 + Z * .021, (.130, .006, .005), (X, Y, Z), "shine", NONE, w, bevel=.002, kind=METAL, tint="#aeb4bd"); m.box(o + Y * -.018 + Z * .020, (.120, .045, .008), (X, Y, Z), "leather", ACC, w, bevel=.004, tint="#e8ded8", gloss=.3); m.box(o + X * .068 + Y * .010 + Z * .024, (.006, .024, .006), (X, Y, Z), "shine", NONE, w, bevel=.002, kind=METAL, tint="#aeb4bd")
+
+
+def _zipbag(m, over):          # three zips and a clasp: a rounded crossbody that says no
+    sh = Shell(OVER if over else JUMPER); strap(m, sh, None, wd=.011, tint="#d8d8d8"); o = np.array(sh.at(-1.02, .915, .038)); w = lambda p: {"Hips": .8, "Spine": .2}; Y = np.array([0, 1., 0]); Z = np.array([-math.sin(1.02), 0, math.cos(1.02)]); X = np.cross(Y, Z); m.box(o, (.180, .140, .056), (X, Y, Z), "rib", ACC, w, bevel=.024, uvs=(.1, .1, .5, .4)); m.box(o + Y * -.022 + Z * .026, (.150, .070, .018), (X, Y, Z), "rib", ACC, w, bevel=.008, tint="#dcdcdc", uvs=(.1, .1, .4, .3))
+    for y, z, l in ((.044, .029, .150), (.018, .029, .150), (-.004, .036, .130)): m.box(o + Y * y + Z * z, (l, .0065, .004), (X, Y, Z), "shine", NONE, w, bevel=.0015, kind=METAL, tint="#c3cad2"); m.box(o + X * (l / 2 - .008) + Y * (y - .010) + Z * (z + .001), (.006, .018, .004), (X, Y, Z), "shine", NONE, w, bevel=.0015, kind=METAL, tint="#c3cad2")
+
+
+def _backpack(m, over):          # the claw-machine backpack: a clear dome with prizes in it, a little claw on the zip, two straps over her shoulders
+    sh = Shell(OVER if over else JUMPER); w = lambda p: band(p[1], [(1.28, "Chest"), (1.12, "Chest"), (.98, "Spine")]); o = np.array(sh.at(PI, 1.115, .070)); X, Y, Z = np.array([-1., 0, 0]), np.array([0, 1., 0]), np.array([0, 0, -1.]); m.box(o, (.230, .280, .110), (X, Y, Z), "plain", ACC, w, bevel=.040, gloss=.5); m.box(o + Y * .028 + Z * .052, (.170, .150, .022), (X, Y, Z), "plain", NONE, w, bevel=.018, tint="#5b3a8e", gloss=.9); m.box(o + Y * -.098 + Z * .050, (.180, .056, .026), (X, Y, Z), "plain", NONE, w, bevel=.012, tint="#ff4f9a", gloss=.4)
+    if m.q > .5:
+        for x, y, r, c in ((-.050, -.022, .024, "#ffd23f"), (.004, -.026, .026, "#ff7a59"), (.052, -.020, .023, "#7be0a6"), (-.024, .006, .020, "#f5f0ff")): m.ball(o + X * x + Y * y + Z * .066, (r, r, r * .6), 8, 5, "plain", NONE, w, tint=c, gloss=.6)
+        m.tube([o + Y * y + Z * .070 for y in (.095, .062)], [(.004, .004)] * 2, 5, "shine", NONE, w, kind=METAL, tint="#dfe5ec"); [m.tube([o + X * x + Y * y + Z * .070 for x, y in ((0, .064), (e * .020, .050), (e * .016, .030))], [(.0045, .0045)] * 3, 5, "shine", NONE, w, kind=METAL, tint="#dfe5ec") for e in (-1, 1)]
+    for sg in (1, -1):
+        A = [(sg * 2.55, 1.255), (sg * 2.20, 1.322), (sg * 1.45, 1.335), (sg * .86, 1.290), (sg * .74, 1.20), (sg * .95, 1.10), (sg * 1.45, 1.03), (sg * 2.1, 1.00), (sg * 2.6, 1.00)]; P = curve([(i, *sh.at(a, y, .008)) for i, (a, y) in enumerate(A)], np.linspace(0, 8, 17 if m.q > .7 else 9)); T = np.gradient(P, axis=0); R = []
+        for p, t in zip(P, T): n = np.array([p[0], 0, p[2]]) if p[1] < 1.31 else np.array([p[0] * .4, 1, p[2] * .4]); n = n / np.linalg.norm(n); l = np.cross(n, t / np.linalg.norm(t)); R.append([p + l * e * .015 + n * d for e, d in ((-1.1, -.005), (-1, .004), (1, .004), (1.1, -.005))])
+        m.sheet(R, lambda i, j: (.3, .3), torso_w, "plain", ACC, tint="#d0d8e4", flip=sg < 0)
+
+
+@shape
+def pocketbook(m):          # the big one, in the crook of her hand: soft leather, two handles, a clasp: it hangs straight whatever her arm does
+    w = on("HangL"); o = np.array([.236, .640, .004]); X, Y, Z = np.array([0, 0, -1.]), np.array([0, 1., 0]), np.array([1., 0, 0]); th = np.linspace(-PI, PI, m.cols(20) + 1); sq = lambda a: math.copysign(abs(a) ** .6, a); pr = [(.085, .112, .010), (.075, .118, .026), (.02, .134, .048), (-.06, .146, .056), (-.105, .142, .054), (-.118, .128, .046)]; Q = [(y, *curve(pr, y)) for y in np.linspace(.085, -.118, m.rows(8) + 1)]
+    P = [[o + X * a * sq(math.sin(t)) + Z * b * sq(math.cos(t)) + Y * y for t in th] for y, a, b in Q]; m.sheet(P, lambda i, j: (abs(th[j]) / PI, i / (len(P) - 1)), w, "leather", ACC, gloss=.4, wrap=True); m.sheet([P[-1], [o + Y * -.118] * len(th)], lambda i, j: (.5, .5), w, "leather", ACC, tint="#8a7a7a", wrap=True); m.box(o + Y * .072 + Z * .030, (.040, .026, .010), (X, Y, Z), "shine", NONE, w, bevel=.004, tint=GOLD, kind=METAL)
+    for z in (.020, -.020): m.tube([o + X * x + Y * y + Z * z * k for x, y, k in ((-.064, .060, 1.1), (-.062, .100, 1), (-.044, .150, .6), (0, .176, .3), (.044, .150, .6), (.062, .100, 1), (.064, .060, 1.1))], [(.0065, .0065)] * 7, 6, "leather", ACC, w, front=(1, 0, 0), tint="#d8ccc4", gloss=.4)
+
+
+@shape
+def crown(m):          # cardboard, gold foil, felt jewels: the Purim one
+    c = HC + [0, .150, -.012]; t = -.10; n = m.cols(28); th = np.linspace(-PI, PI, n + 1); r = lambda y: .222 + .10 * y; up = lambda j: .062 + .058 * abs(math.cos(th[j] * 3.5)); pt = lambda a, y, d=0: c + [(r(y) + d) * math.sin(a), y * math.cos(t) - (r(y) + d) * math.cos(a) * math.sin(t) * -1 * -1, (r(y) + d) * math.cos(a)]
+    m.sheet([[pt(a, y if i < 2 else up(j)) for j, a in enumerate(th)] for i, y in enumerate((-.004 if 0 else .0, .030, None))][::-1], lambda i, j: (.5, .2 + .3 * i), on("Head"), "shine", ACC, kind=METAL, two=True, wrap=True); K = 7
+    for i in range(K): a = 2 * PI * i / K; m.ball(pt(a, .030, .004), (.013, .015, .008), 7, 4, "plain", NONE, on("Head"), tint=("#d7263d", "#2e86de", "#2fa866")[i % 3], gloss=.9)
+
+
+@shape
+def lanes(m):          # the bowling shirt: cream panels, a wide collar, her name on the pocket (spelled wrong)
+    top_body(m, SLIM, "bowling"); sh = Shell(SLIM); sleeves(m, "cotton", n=13, grow=.004); cuffs(m, r=.050, y=(.905, .862), slot=NONE, tint=CREAM); collar(m, sh, "wide", slot=NONE, tint=CREAM, size=.92); placket(m, sh, 1.33, .86, buttons=6, btn="#ffffff"); ribhem(m, .866, .838, SLIM, cell="cotton")
+    if m.q > .5: m.bit = "belly"; P = [[(a, y, 0) for a in (.36, .50, .66, .80)] for y in (1.205, 1.165)]; m.on_surface(sh, P, .005, "label", NONE, uv=lambda i, j: (j / 3, i * .5)); m.bit = "back"; m.on_surface(sh, [[(PI + e, y, 0) for e in np.linspace(-.85, .85, 7)] for y in (1.21, 1.16, 1.11, 1.06)], .005, "label", NONE, uv=lambda i, j: (j / 6, .5 + .5 * i / 3)); m.bit = "all"
+
+
+@shape
+def crewtop(m):          # the D & B crew's: raglan sleeves in the other colour, neon letters
+    top_body(m, SLIM, "cotton"); sh = Shell(SLIM); sleeves(m, "cotton", slot=NONE, n=13, grow=.003, tint="#ff4fa0") if 0 else sleeves(m, "cotton", n=13, grow=.003); cuffs(m, "rib", r=.048, y=(.900, .860), button=False, slot=NONE, tint="#ff4f9a"); ribhem(m, .870, .838, SLIM); necktube(m, [(1.386, .057, .055, -.005), (1.386, .066, .063, -.005), (1.366, .080, .070, -.006), (1.346, .096, .074, -.006)], "rib", NONE, tint="#ff4f9a", v=(0, .15))
+    m.bit = "belly"; m.on_surface(sh, [[(a, y, 0) for a in np.linspace(-.62, .62, 7)] for y in (1.225, 1.17, 1.12, 1.07)], .0045, "neon", NONE, uv=lambda i, j: (j / 6, i / 3), gloss=.3); m.bit = "all"
+
+
+@shape
+def lightup(m):          # the sneakers whose soles flash pink
+    sneakers(m); m.K = [(a, 4, .0, .0) if a == NONE and b == CLOTH and abs(m.P[i][1] - .018) < .0195 and m.T[i][0] * 1024 > 958 and m.T[i][1] * 1024 > 318 else (a, b, g, f) for i, (a, b, g, f) in enumerate(m.K)]; m.C = [(1.0, .36, .66) if k[1] == 4 else c for k, c in zip(m.K, m.C)]
+
+
+for _n, _f in (("money", _belly), ("zipbag", _zipbag), ("backpack", _backpack), ("bag", _bag), ("kugel", _kugel), ("pearls", _pearls), ("wrap", _wrap)):
     SHAPES[_n] = (lambda f: lambda m: f(m, False))(_f); SHAPES[_n + "C"] = (lambda f: lambda m: f(m, True))(_f)
 
 
@@ -570,7 +625,7 @@ def topshades(m):          # pushed up into her hair, as she always has them
 
 
 # ── out ──────────────────────────────────────────────────────────────────────────────────────────
-SLOT = {**{k: "top" for k in ("blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", "bouncy": "hair", "avigail": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
+SLOT = {**{k: "top" for k in ("lanes", "crewtop", "blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("lightup", "flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", "bouncy": "hair", "avigail": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
 STAND = {"head": "head", "hair": "sheitel", "top": "blouse", "skirt": "aline", "legs": "legs", "shoes": "flats"}          # (what shades a piece: herself in her own clothes)
 
 

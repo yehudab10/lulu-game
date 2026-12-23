@@ -59,14 +59,14 @@ export function material(map, soft = false) {
         sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec2 luFace; varying vec4 vLu; varying vec3 vLf; varying vec2 vLo;`)
             .replace("#include <uv_vertex>", `#include <uv_vertex>
-{ int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : 0.0);
+{ int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : k == 4 ? 2.0 : 0.0);
   vLo = luFace.x < -0.5 ? vec2(${f(...NOTHING)}) : k == 1 ? (vec2(${f(EYES[0], EYES[1])}) + (luTint.xy * vec2(${EYES[2]}.0, ${EYES[3]}.0) + vec2(luFace.x * ${EYES[2]}.0, 0.0)) / 1024.0) : k == 2 ? (vec2(${f(MOUTH[0], MOUTH[1])}) + (luTint.xy * vec2(${MOUTH[2]}.0, ${MOUTH[3]}.0) + vec2(luFace.y * ${MOUTH[2]}.0, 0.0)) / 1024.0) : vec2(${f(...NOTHING)}); }`);
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vLu; varying vec3 vLf; varying vec2 vLo;")
             .replace("#include <map_fragment>", `vec4 luT = texture2D(map, vMapUv), luO = texture2D(map, vLo); diffuseColor.rgb = mix(luT.rgb * mix(vec3(1.0), vLu.rgb, luT.a), luO.rgb, luO.a) * mix(vec3(0.46, 0.34, 0.40), vec3(1.0), vLu.a);`)
             .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.94, 0.24, vLf.x);")
             .replace("#include <opaque_fragment>", `{ float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); vec3 d = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
   outgoingLight += d * vLf.y * (1.5 * pow(1.0 - nv, 2.4) - 0.16);
-  if (vLf.z > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normal); float y = r.y + 0.25 * r.x; outgoingLight += d * (1.5 * smoothstep(0.15, 0.75, y) - 0.45 * smoothstep(0.1, -0.35, y) + 0.5 * smoothstep(-0.45, -0.9, y)); } }
+  if (vLf.z > 1.5) outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.95); else if (vLf.z > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normal); float y = r.y + 0.25 * r.x; outgoingLight += d * (1.5 * smoothstep(0.15, 0.75, y) - 0.45 * smoothstep(0.1, -0.35, y) + 0.5 * smoothstep(-0.45, -0.9, y)); } }
 #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => "lulu1" + (soft ? "s" : ""); return m;

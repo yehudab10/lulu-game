@@ -14,17 +14,23 @@ export const preload = () => { picture(); return loadShapes(lookOf({}).parts.map
 export const ready = () => lookOf({}).parts.every(p => has(p[0]));
 /** key "luluPerson_bouncy" → "bouncy" */
 export const hairOf = key => { const h = String(key).split("_")[1] || "sheitel"; return HAIRS[h] ? h : "sheitel"; };
-const NOPE = new THREE.Color();
+const NOPE = new THREE.Color(), AT = { Skin: 1, Hair: 2, Top: 3, Bottom: 4, Tights: 5, Shoes: 6 };
 export function newLulu(template, clips, key, opts, dresser) {
-    const { colors = null, scale = 1, outfit } = opts, soft = !!(ctx.gfx && ctx.gfx.tier === "low"), p = lookPerson(template, clips, { scale, outfit: false, doll: true }), obj = p.obj, mesh = obj.getObjectByProperty("isSkinnedMesh", true), d = new Doll(mesh, picture(), soft), hair = hairOf(key);
+    const { scale = 1, outfit } = opts, colors = opts.colors ? { ...opts.colors } : {}, soft = !!(ctx.gfx && ctx.gfx.tier === "low"), p = lookPerson(template, clips, { scale, outfit: false, doll: true }), obj = p.obj, mesh = obj.getObjectByProperty("isSkinnedMesh", true), d = new Doll(mesh, picture(), soft), hair = hairOf(key);
     mesh.receiveShadow = !soft; mesh.castShadow = true; mesh.frustumCulled = false; p.shadow = mesh; p.isNew = true; p.doll = obj.userData.doll = d; p.cloth = clothOf(obj); p.hair = hair;
-    if (colors && colors.Eye && colors.Eye === colors.Skin) d.blank = true;          // (a shop window's dummy has no face)
+    if (colors.Eye && colors.Eye === colors.Skin) d.blank = true;          // (a shop window's dummy has no face)
     obj.userData.dress = (o, extra) => { const l = lookOf(o, { hair, colors }); if (extra) uniform(l, extra, o); obj.userData.hem = l.hem; d.wear(l).catch(e => console.error("[lulu] dress", e)); };
-    if (dresser && outfit !== false && !(colors && colors.Top)) dresser(obj, outfit); else obj.userData.dress({});
+    if (dresser && outfit !== false && !colors.Top) dresser(obj, outfit); else obj.userData.dress({});
     // (a feature that looks for her hair's material to change its colour — the salon, a friend's look — gets the colour itself)
-    d.paint = name => ({ name, color: d.U.luPal.value[{ Skin: 1, Hair: 2, Top: 3, Bottom: 4, Tights: 5, Shoes: 6 }[name]] || NOPE });
+    d.paint = name => { const c = d.U.luPal.value[AT[name]] || NOPE; return { name, color: { set(v) { if (v == null) delete colors[name]; else colors[name] = "#" + c.set(v).getHexString(); const l = d.look; if (l && AT[name]) { const q = lookOf({}, { hair, colors }).pal[AT[name] - 1]; if (name === "Hair" || name === "Skin") l.pal[AT[name] - 1] = q; c.set(name === "Hair" || name === "Skin" ? q : colors[name] || l.pal[AT[name] - 1]); } return this; }, getHexString: () => c.getHexString() } }; };
     d.eye = 1.2 + Math.random() * 3; d.t = Math.random() * 9; return p;
 }
+/** → her model for a picture: close-up shapes, standing easily, the skirt hung */
+export async function still(template, clips, key, colors) {
+    const p = newLulu(template, clips, key, { colors }, colors && colors.Top ? null : ctx.clothes ? ctx.clothes.dress : null), d = p.doll; await loadShapes((d.look || lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: p.hair, colors })).parts.map(q => q[0]).filter(q => !q.startsWith("job:")), 0);
+    await new Promise(r => setTimeout(r, 0)); d.lod(0); d.face(0, 8); p.obj.updateMatrixWorld(true); p.cloth(0.03); await pictureReady(); return p.obj;
+}
+const pictureReady = () => new Promise(r => { const f = n => (picture().image && picture().image.width) || n > 200 ? r() : setTimeout(f, 20, n + 1); f(0); });
 // ── every frame, before she is drawn ──
 const _p = new THREE.Vector3(), SAY = [1, 0, 5, 3, 1, 5, 0, 3, 1, 4, 5, 2];
 /** how big she is in the picture → which of the three levels (a level is left only when she's a tenth past its line, so it never flickers) */

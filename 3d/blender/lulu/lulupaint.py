@@ -15,7 +15,7 @@ CELL = {
     "hair": (0, 384, 512, 160), "head": (512, 384, 512, 256), "skin": (0, 544, 128, 96), "sneaker": (128, 544, 192, 96), "shoe": (320, 544, 192, 96),
     "eyes": (0, 640, 200, 112), "mouth": (0, 752, 96, 80),
     "bowling": (0, 832, 192, 192), "crew": (192, 832, 192, 192), "shawl": (384, 832, 192, 192), "crepe": (576, 832, 192, 192), "cashmere": (768, 832, 192, 192),
-    "none": (1002, 642, 20, 108),
+    "none": (1002, 642, 20, 108), "label": (960, 832, 64, 96), "neon": (960, 928, 64, 96),
 }
 EYES, MOUTHS = 5, 10
 
@@ -219,6 +219,16 @@ def bowling(w, h):          # the lane shirt: cream panels down the front, a nam
 def crew(w, h): return cotton(w, h)
 
 
+def letters(w, h, rows, ss=8):          # words, drawn big and shrunk: [(text, middle y, size, colour)]
+    from PIL import ImageFont
+    im = Image.new("RGB", (w * ss, h * ss), rows[0]); d = ImageDraw.Draw(im); font = lambda z: next((ImageFont.truetype(p, int(z * ss)) for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf") if os.path.exists(p)), None) or ImageFont.load_default(int(z * ss))
+    for t, y, z, c in rows[1:]: d.text((w * ss / 2, y * ss), t, font=font(z), fill=c, anchor="mm")
+    return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(float) / 255, np.zeros((h, w))
+def label(w, h):          # the LANES shirt: her name on the pocket (Sheldon spelled it wrong), the alley on the back
+    a = letters(w, h // 2, ["#f7ecd0", ("Lulo", h / 4, 24, "#a3162a")]); b = letters(w, h // 2, ["#c8262f", ("LANES", h / 5.2, 17, "#f7ecd0"), ("EAST MIDWOOD", h / 2.7, 6.0, "#ffd76a")]); return np.concatenate([a[0], b[0]]), np.zeros((h, w))
+def neon(w, h): return letters(w, h, ["#311b92", ("D & B", h * .34, 22, "#6fe3ff"), ("CREW", h * .68, 20, "#ff6bb0")])
+
+
 def shawl(w, h):          # a woven border: the travel wrap, the trench's lining
     rgb, al = cashmere(w, h); X, Y = grid(w, h); a = sm(6, 4, np.abs((X % 48) - 24)) * .8 + sm(6, 4, np.abs((Y % 48) - 24)) * .8; b = sm(1.6, .8, np.abs((X % 48) - 6)) + sm(1.6, .8, np.abs((Y % 48) - 6)); q = np.clip(b, 0, 1)[..., None] * .8; rgb = rgb * (1 - .16 * np.clip(a, 0, 1.4))[..., None]; return rgb * (1 - q) + np.array([.96, .86, .62]) * q, al * (1 - q[..., 0])
 
@@ -226,7 +236,7 @@ def shawl(w, h):          # a woven border: the travel wrap, the trench's lining
 def sheet():
     A = np.zeros((S, S, 4)); A[..., :3] = .5
     def put(name, k, rgb, al): x, y, w, h = CELL[name]; x += k * w; A[y:y + h, x:x + w, :3] = np.clip(rgb, 0, 1); A[y:y + h, x:x + w, 3] = np.clip(al, 0, 1)
-    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, crew=crew, shawl=shawl, crepe=crepe, cashmere=cashmere).items(): put(n, 0, *f(*CELL[n][2:]))
+    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, crew=crew, shawl=shawl, crepe=crepe, cashmere=cashmere, label=label, neon=neon).items(): put(n, 0, *f(*CELL[n][2:]))
     for k in range(EYES): put("eyes", k, *eyes(k))
     for k in range(MOUTHS): put("mouth", k, *mouth(k))
     return (A * 255 + .5).astype(np.uint8)
