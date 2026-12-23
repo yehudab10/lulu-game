@@ -253,8 +253,8 @@ module.exports = {
       // 🔑 a test drive from the screen: seated in it; when the time's up, an "over-the-air update" makes it her car again
       t.check("🔑 test drive from the screen (the Tushla Shh)", await g(`${C}.testDrive("tushla_shh")`));
       await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.car.skinKey === "tushla_shh"`, "seated in the test car", 8000);
-      await g(`(${C}.CF.td.t = 999, true)`); await t.frames(6);
-      t.check("…time's up: it's her own car again (no ownership changed)", await g(`ctx.car.skinKey === "tushla_oy" && !${C}.CF.td`) && !(await save()).ownedSkins.includes("tushla_shh"));
+      await g(`ctx.dealers.debug.drive.endDrive("there")`); await t.until(`__lulu3d.ctx.car.skinKey === "tushla_oy"`, "back from the test drive", 8000); await t.frames(6);
+      t.check("…the drive's over: it's her own car again (no ownership changed)", await g(`ctx.car.skinKey === "tushla_oy" && !ctx.dealers.debug.drive.T.on`) && !(await save()).ownedSkins.includes("tushla_shh"));
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "back on foot", 8000);
       await g(`(ctx.screens && ctx.screens.closeCard ? ctx.screens.closeCard() : 0, true)`);
     });
@@ -279,6 +279,8 @@ module.exports = {
     });
     await step("selfdrive", async () => {
       await W.pause(t, false); await playing(); await W.pause(t, true); await W.moved(t);
+      // (after the test drive her car stands on the forecourt, where the button means "stop at Tushla": out onto the road first)
+      await g(`(() => { const s = 16940, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`); await t.frames(4); await W.moved(t);
       t.check("back in the car", await g(`L3.state === "playing" && !ctx.foot.active`));
       // ⚡ no nitro in an electric car: no bar — and the nitro control is the ⚡ AUTO button (the owner, 2026-12-06: self-driving
       // "should be more accessible and maybe be in place of the boost button instead of digging around in settings menu")

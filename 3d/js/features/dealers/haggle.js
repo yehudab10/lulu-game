@@ -17,6 +17,7 @@ import { buyCar, buyExtra, owns, canPay } from "../garage/buy.js";
 import { carsLive } from "./deliver.js";
 import { SAL, HAGGLE, OPTIONS, NONSENSE, LUX_CARS } from "./data.js";
 import { DS } from "./perks.js";
+import { cleanOnce } from "./drive.js";
 // (his menu has room for two: a drink's "say what you really think" first, then a kind word, then the bold ones — ci/freedom
 //  offers rank + leaning on him to anyone, so they would crowd out the rest)
 const PREFER = ["truth", "kind", "rank", "threaten"];
@@ -34,7 +35,7 @@ export async function haggle(id) {
     if (!sk || !shop) return { ok: false, why: "unknown" };
     if (owns("car", id)) { await sal("That one's already yours, my friend. I remember. I cried."); return { ok: false, why: "owned" }; }
     const sticker = shop.price, floor = Math.round(sticker * HAGGLE.floor);
-    const H = { offer: sticker, patience: HAGGLE.patience, countered: false, manager: false, lost: false, log: [] };
+    const H = { offer: sticker, patience: HAGGLE.patience + (cleanOnce(id) ? 1 : 0), countered: false, manager: false, lost: false, log: [] };
     DS.last = H;
     emit("dealers:haggle", { id, phase: "start", sticker });
     // (features/connect: word of a big win reached him — he opens under the sticker, as he texted)

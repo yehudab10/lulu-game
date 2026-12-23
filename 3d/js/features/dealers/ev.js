@@ -17,6 +17,8 @@ import { addPlace, local } from "../world/places.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "../shops/card.js";
 import { EV, EV_CARS, EV_IDS, LAP_M, ZEV, SUB } from "./data.js";
 import { EVSHOW } from "./models.js";
+import { showCarOf } from "./showcar.js";
+import { lotWalls, inLot, doors, roomLens } from "./lot.js";
 import { schlep } from "./schlep.js";
 import { DS } from "./perks.js";
 import { openConfig, wrapKit, configDebug, CF } from "./config.js";
@@ -42,12 +44,9 @@ const live = sp => sp && sp.obj && sp.chunk && !dead.has(sp.chunk);
 paved.push((s, d) => (d < -8.8 && d > -44 && Math.abs(lapS(s) - LAP_M) < 18 ? 2 : 0));
 on("boot", () => { const w = ctx.world; if (w && w.reserve) for (const s of EV_AT) w.reserve(s - 30, s + 30, -1, 7.5, 46); });
 function walls(spot) {
-    const out = [], c = (x, z, r) => { const p = local(spot, x, z, {}); out.push({ x: p.x, z: p.z, r }); };
-    const W = EVSHOW.w, zf = EVSHOW.z0, zb = zf - EVSHOW.d;
-    for (let x = -W / 2 + 0.9; x <= W / 2 - 0.9 + 1e-6; x += 1.4) { if (Math.abs(x) > 1.6) c(x, zf - 0.9, 1.0); c(x, zb + 0.9, 1.0); }
-    for (let z = zb + 0.9; z <= zf - 0.9 + 1e-6; z += 1.4) { c(-W / 2 + 0.9, z, 1.0); c(W / 2 - 0.9, z, 1.0); }
-    c(EVSHOW.tablet.x, EVSHOW.tablet.z, 0.4);
-    return out;
+    const S = EVSHOW, C = S.chassis, G = S.bags, T = [[S.tablet.x, S.tablet.z, 0.4], [S.robot.x, S.robot.z, 0.75], [9.3, -5.4, 0.8], [-10.1, -4.4, 0.45], [G.x - 1.1, G.z, 0.6], [G.x + 0.6, G.z - 0.8, 0.6], [G.x + 1.1, G.z + 0.9, 0.55]];
+    for (const x of [-1.6, 0, 1.6]) T.push([C.x + x, C.z, 1.05]);
+    return lotWalls(spot, S, T);
 }
 addPlace({
     id: "tushla", kind: "dealer", name: EV.full, icon: EV.emoji, verb: "stop at Tushla",
@@ -66,8 +65,9 @@ function nearSpot(max = 110) {
     return best;
 }
 const padWorld = (sp, k) => local(sp, EVSHOW.pads[k].x, EVSHOW.pads[k].z, {});
+roomLens(() => E.at, EVSHOW);
 function anchorsOf(obj) { const a = {}; obj.traverse(o => { if (o.name && o.name.startsWith("Anchor_")) a[o.name.slice(7).replace(/\d+$/, "")] = o; }); return a; }
-function drop() { for (const c of E.cars) c.obj.removeFromParent(); E.cars = []; E.at = null; }
+function drop() { for (const c of E.cars) c.show.dispose(); E.cars = []; E.at = null; }
 hook("hud", dt => {
     const sp = nearSpot(150);
     if (!sp || !models.lulu) { if (E.at) drop(); return; }
@@ -78,12 +78,16 @@ hook("hud", dt => {
             for (const n of findNodes(o, "Driver")) n.visible = false;
             for (const n of findNodes(o, "Hair_")) n.visible = false;
             KITS.tushla(o, anchorsOf(o), sk);
-            const p = padWorld(sp, k);
-            o.position.set(p.x, 0.1, p.z); o.rotation.y = sp.rot + Math.PI;     // (nose to the glass: the tidy row)
-            ctx.scene.add(o);
-            E.cars.push({ id, obj: o });
+            const p = padWorld(sp, k), show = showCarOf(o), obj = show.obj;
+            obj.position.set(p.x, 0.1, p.z); obj.rotation.y = sp.rot + Math.PI;     // (nose to the glass: the tidy row)
+            ctx.scene.add(obj);
+            E.cars.push({ id, obj, show });
         });
     }
+    // the doors; the robot arm: over to the chassis with the wheel, down, up, back, for ever
+    doors(E, sp, EVSHOW, [inLot(sp)], dt);
+    if (E.armOf !== sp) { E.armOf = sp; E.arm = null; sp.obj.traverse(o => { if (o.name === "Arm") E.arm = o; }); }
+    if (E.arm) { const u = (ctx.time * 0.16) % 1, e = x => x * x * (3 - 2 * x), k = u < 0.3 ? e(u / 0.3) : u < 0.5 ? 1 : u < 0.8 ? 1 - e((u - 0.5) / 0.3) : 0; E.arm.rotation.y = 0.2 + k * 1.42; E.arm.rotation.x = u > 0.3 && u < 0.5 ? Math.sin((u - 0.3) / 0.2 * Math.PI) * 0.12 : 0; }
     // the founder posts too much (only while she's here, on foot)
     if (ctx.foot && ctx.foot.active && (E.postT -= dt) <= 0) { E.postT = 35 + Math.random() * 30; H.toast(`📱 ${ZEV.name}: “${pick(ZEV.posts)}”`, "", { key: "zev" }); }
 });
