@@ -57,7 +57,9 @@ export function addApp(def) {
     if (PH.open && !PH.app) renderHome();
     return app;
 }
-const shown = a => { try { return !a.visible || !!a.visible(); } catch (e) { return false; } };
+/** Apps that are not on the phone in her hand right now (features/computer/raid.js: hers is in a box). Never the Map, Messages, Contacts or anything that helps her. */
+export const HELD = { is: () => false };
+const shown = a => { try { if (HELD.is(a.id)) return false; return !a.visible || !!a.visible(); } catch (e) { return false; } };
 // (an app with home: false is not on the home screen — another app opens it: 📍 Nearby from 👯 Friends, 🎨 from 💼 Jobs)
 export const visibleApps = () => APPS.filter(a => a.home !== false && !HOME_OFF.has(a.id) && shown(a));
 function badgeOf(a) {

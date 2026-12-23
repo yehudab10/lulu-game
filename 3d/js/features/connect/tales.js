@@ -295,6 +295,12 @@ export const TALES = [
     s("cooked", "homeCooked", 1, "cooked a real supper", { ima: ["You COOKED? And nobody called the fire department? I'm so proud I could sit down."], street: ["What were you cooking? I smelled it from my porch. I stood there. For a while."] }),
     e("dayHome", "decor:dinner", x => !!x.first, 1, "sat down to dinner with {her} family", { street: ["Your mother told me: you came home for DINNER. Sat down. Ate. My son eats over the sink."], food: ["Your mother was in. She says you had supper at home last night. She said it to everybody on the line."] }, { saw: ["ima", "rubin"], marks: {} }),
     s("simcha", "purposeSimchas", 1, "danced at the family simcha", { street: ["You danced at the simcha! They had to move a TABLE!"], ima: ["Everybody asked who's the girl who danced. I said, that's mine. I took credit for the feet."] }, { saw: ["gold"], marks: {} }),
+    // ── 📦 the raid (features/computer/raid.js) ──
+    e("raided", "computer:raid", x => x.stage === "taken", 3, "had the Bureau carry {her} computer out of the house", {
+        street: ["They took your computer in a CRATE? I saw the crate. I said to my husband, that's a good crate.", "Two agents, one toaster. The whole block is hiding its blenders."], shop: ["I heard they labeled a toaster. I put mine in the closet. Just until it's over."],
+        food: ["They came to you at breakfast? With a crate? And your mother gave them SOUP? That's a woman."], bar: ["Quiet week for you, huh. No computer. Read a book. We have one. It's holding up the table."],
+        law: ["The Bureau, huh. They labeled our coffee machine once. We never got over it."], money: ["We saw nothing on your account about a computer. Officially. Unofficially: a TOASTER?"] }, { saw: ["ima"], not: ["luluHome"] }),
+    e("raidDoor", "computer:raid", x => x.stage === "door", 2, "shut the door on two agents and a crate", { street: ["You shut the door on them? On their FACE? They stood there with the crate for ten minutes. I brought out chairs."], bar: ["You closed the door on the Bureau. Sit. No, that stool. That's the good stool."] }, { not: ["luluHome"] }),
     s("shabbos", "shabbosMade", 2, "made it home before candle-lighting", { ima: ["You came home on TIME for Shabbos. I looked at the clock. I looked at you. I looked at the clock."] }),
 ];
 

@@ -5,6 +5,11 @@ export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 export const ID = "computer";
+/** THE RAID and the odd jobs (part d): their own switch, `?raid=0` / `?raid=1` (asked: the page said so itself). */
+const QR = (Q.match(/[?&]raid=([^&]*)/) || [])[1];
+export const RAID = { on: true, asked: QR };
+if (QR === "1" || QR === "on") RAID.on = true;
+if (QR === "0" || QR === "off") RAID.on = false;
 
 /** A made-up maker: DREIDEL. Its mark is a little top without letters. The laptop is the Latke 14 (it runs hot). */
 export const BRAND = { maker: "Dreidel", model: "Latke 14", line: "It runs hot.", body: "#6C7BD9", dark: "#4553A8", gold: "#FFC62B" };
