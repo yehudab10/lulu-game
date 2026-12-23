@@ -7,6 +7,7 @@
 //   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 7 ·
 //     HIGH 64 at once — LOW 7 since the measurement below (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
+import { clothOf } from "./cloth.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
@@ -20,6 +21,10 @@ const OFF = Q.get("look") === "0";
 /** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
 export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0, cap: null };
 ctx.lulu = LULU;
+/** THE NEW LULU (3d/blender/artblock/luluskin.py): the new people's body on her own skeleton, so everything that knows her skinned self knows this one. OFF: her face is the game's face,
+ *  the owner looks first. ?newlulu=1 = on (looking, tests). What still stands between her and "on": 3d/docs/next/ci-artblock.md › Step 5. */
+export const NEW = { on: typeof location !== "undefined" && new URLSearchParams(location.search).get("newlulu") === "1" };
+const NEWRIG = { luluRig: "luluNew", luluRigBouncy: "luluNewBouncy", luluRigAvigail: "luluNewAvigail" }, NEWFILES = { luluNew: "../trial/lulu/lulu_new", luluNewBouncy: "../trial/lulu/lulu_new_bouncy", luluNewAvigail: "../trial/lulu/lulu_new_avigail" }          /* (not in assets/: the app would carry them unseen. Going live = move them, + the picture's path in luluskin.py) */;
 
 // person key → the skinned model (its model key)
 const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" };
@@ -39,7 +44,7 @@ if (!OFF) {
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
     registerModels(pre, { preload: true });
-    registerModels(FILES);
+    registerModels(FILES); if (NEW.on) registerModels(NEWFILES, { preload: true });
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
         const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
@@ -60,7 +65,8 @@ if (!OFF) {
             for (const p of LIVE) if (!p.hers) others++;
             if (others >= cap - 1) { LULU.fallback++; return null; }
         }
-        const p = lookPerson(models[rk], modelClips(rk), opts, dresser);
+        const nk = NEW.on && models[NEWRIG[rk]] ? NEWRIG[rk] : rk, p = lookPerson(models[nk], modelClips(rk), opts, dresser);          // (her clips are today's: the same bones)
+        p.isNew = nk !== rk; if (p.isNew) p.cloth = clothOf(p.obj);
         p.hers = hers;
         p.onUpdate = q => LIVE.add(q);                          // (back in the live set whenever it's updated again)
         LIVE.add(p);
@@ -79,7 +85,7 @@ if (!OFF) {
         npcHandOff();
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
-            try { p.handOff(); } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
+            try { p.handOff(); if (p.cloth) { const t = performance.now(); p.cloth((t - (p.clothT || t)) / 1000); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
     };
     hook("prerender", handOffAll);

@@ -68,9 +68,12 @@ export function reach(M, B, name) {
 /** THE CLOTH: six bones no clip knows (24 – 29: a skirt's or a coat's front, above and below the knee · its back, the same · what hangs from the left hand · from the right).
  *  The front goes where the FOREMOST leg pushes it, the back where the rearmost does, both as wide as the knees are; below the knee it hangs straight down unless a shin is in the way.
  *  So no knee ever comes through, a stride opens the skirt like a bell, and somebody who sits has it over her knees and down. X: 6 × a 3 × 4 matrix (the bind → the person's own frame). */
-const HIPY = 0.84, KNEEY = 0.45, UPL = HIPY - KNEEY, LOL = KNEEY - 0.275, RAD = 0.19, HEMR = 0.222, _kv = new Float32Array(3), _k = new Float32Array(12), _aq = new Float32Array(4), _cq = new Float32Array(4);
+export const BONE_NAMES = ["pelvis", "spine1", "spine2", "chest", "neck", "head", "clavL", "armL", "foreL", "handL", "fingL", "clavR", "armR", "foreR", "handR", "fingR", "thighL", "calfL", "footL", "toeL", "thighR", "calfR", "footR", "toeR"];
+const RAD = 0.19, HEMR = 0.222, _kv = new Float32Array(3), _k = new Float32Array(12), _aq = new Float32Array(4), _cq = new Float32Array(4);
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), st = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-function cloth(B, P, dt) {
+/** Also for Lulu's own skeleton (features/lulu/cloth.js): hip, knee, hem = how high the cloth was drawn; no P.M = no bags. */
+export function cloth(B, P, dt, HIPY = 0.84, KNEEY = 0.45, HEMY = 0.275) {
+    if (I.pelvis === undefined) BONE_NAMES.forEach((n, i) => (I[n] = i)); const UPL = HIPY - KNEEY, LOL = KNEEY - HEMY;
     const { Q, J, X } = P, hx = (J[I.thighL * 3] + J[I.thighR * 3]) / 2, hy = (J[I.thighL * 3 + 1] + J[I.thighR * 3 + 1]) / 2, hz = (J[I.thighL * 3 + 2] + J[I.thighR * 3 + 2]) / 2, e = I.pelvis * 4; _aq[0] = -Q[e]; _aq[1] = -Q[e + 1]; _aq[2] = -Q[e + 2]; _aq[3] = Q[e + 3];
     const fw = B.sc[I.pelvis * 3], fz = B.sc[I.pelvis * 3 + 2], lg = B.legK, U = UPL * lg, D = LOL * lg; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     // which way is forward for the cloth: the way the legs go, not the hips' own swivel (a walk swings them 15° to and fro, and the skirt would go sideways)
@@ -98,7 +101,7 @@ function cloth(B, P, dt) {
     const l1 = C[6] / UPL, l2 = (C[7] - C[6]) / LOL; put(0, C[0], C[4], lg, fz * sitF, HIPY, 0, 0, 0, l1); put(2, C[1], C[4], lg, fz * sitB, HIPY, 0, 0, 0, l1);
     put(1, C[2], C[5], lg, fz * sitF, KNEEY, C[6], -Math.cos(C[0]) * U, Math.sin(C[0]) * U, l2); put(3, C[3], C[5], lg, fz * sitB, KNEEY, C[6], -Math.cos(C[1]) * U, Math.sin(C[1]) * U, l2);
     // a bag: straight down from the hand whatever the arm does, swinging a little with it
-    for (let s = 0; s < 2; s++) {
+    if (P.M) for (let s = 0; s < 2; s++) {
         const h = s ? I.handR : I.handL, f = s ? I.foreR : I.foreL, o = (4 + s) * 12, k = B.sc[h * 3], sg = s ? -1 : 1; rot(Q, h * 4, GRIP[0] * sg * k, GRIP[1] * k, GRIP[2] * k, _kv, 0); const gx = J[h * 3] + _kv[0], gy = J[h * 3 + 1] + _kv[1], gz = J[h * 3 + 2] + _kv[2];
         const a = cl((J[h * 3 + 2] - J[f * 3 + 2]) * 0.5, -0.16, 0.16), c = Math.cos(a), n = Math.sin(a), bx = (P.M.joints[h][0] + GRIP[0] * sg), by = P.M.joints[h][1] + GRIP[1], bz = P.M.joints[h][2] + GRIP[2];
         X[o] = k; X[o + 1] = X[o + 2] = X[o + 4] = X[o + 8] = 0; X[o + 5] = c * k; X[o + 6] = n * k; X[o + 9] = -n * k; X[o + 10] = c * k; X[o + 3] = gx - k * bx; X[o + 7] = gy - (c * by + n * bz) * k; X[o + 11] = gz - (-n * by + c * bz) * k;
