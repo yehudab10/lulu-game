@@ -1,0 +1,231 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/connect/talk.js — 🗣️ THE TALK OF THE TOWN (ci/polish-connect, roadmap 92; the owner 2026-12-23: "Connecting everything
+//  together"). Two halves on one engine, both said by somebody standing there (no pop-up, no menu, nothing to open):
+//   • TALES (tales.js): what she did in one place is brought up in another: the pizza man about the coaster, the teller about
+//     the robbery she stopped, Ima about everything. Once per kind of person; news needs a moment to travel; it goes stale.
+//   • LEADS (leads.js): word of mouth. Somebody mentions a place she has never been → it goes on her 🗺️ Map (ctx.pins.discover),
+//     and the Map keeps the last few under "You heard about" until she's been.
+//  Where: 💬 SAY HI on the street · the person of the room she walks into (after connect's own rows) · Ima at home + at dinner ·
+//  a passer-by now and then (react's street line, its pace) · a caller on KVETCH 1450 · react's gossip (a deed with words).
+//  A tale costs nothing and pays nothing. Solo saves only; nothing in Dina's mode; `?talk=0` off; tests: &enable=…talk.
+//
+//  ctx.talk = { line(kind, o) → text | "" (another place may ask) · has(id, days) · been(place) · tell(id, v) · heard() · on · debug }
+//  Events: talk:tale {id} (it happened) · talk:said {id, kind, where} · talk:lead {id, kind, where}.
+// ─────────────────────────────────────────────────────────────────────────
+import { ctx, on, emit, css } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
+import { icon } from "../../core/icons.js";
+import { current } from "../interiors/engine.js";
+import { HOOKS as CROWD } from "../homes/crowd.js";
+import { MAP_EXTRAS } from "../phone/apps.js";
+import { TELL } from "../react/data.js";
+import { S as CS, C, debugLast, whenNear } from "./index.js";
+import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
+import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
+import { init as initList } from "./list.js";
+import { pickStanding } from "./standing.js";
+
+/** Tune here. */
+export const TUNE = {
+    keep: 30,              // tales remembered (the oldest go)
+    minAge: 40,            // s before anybody has heard
+    roomAfter: 2.4,        // s after she walks in, and only once she is near them (connect's own line goes at 1.2 and wins)
+    roomGap: 75,           // s between two rooms' lines
+    roomTale: 0.85, roomLead: 0.4,
+    hiTale: 0.65, hiLead: 0.45, hiLeadNew: 0.9, hiNew: 4,      // 💬 SAY HI; her first few hellos nearly always lead somewhere
+    standGap: 150, standAgain: 6 * 3600000, hiStand: 0.5, roomStand: 0.35,      // s between two · ms before the same one · how often (standing.js)
+    leadGap: 100,          // s between two leads
+    again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
+    card: 2,               // "You heard about": at most this many on the Map
+    tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
+    sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
+};
+const OFF = /[?&]talk=0/.test(location.search);
+if (!CS.talk || typeof CS.talk !== "object") CS.talk = {};
+const S = CS.talk;
+for (const [k, v] of Object.entries({ tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 })) if (S[k] == null || typeof S[k] !== typeof v || Array.isArray(v) !== Array.isArray(S[k])) S[k] = v;
+S.tales = S.tales.filter(r => r && byId(r.id));
+
+const K = { roomAt: -1e9, leadAt: -1e9, standAt: -1e9, last: null, log: [] };
+const now = () => Date.now();
+const live = () => !OFF && ctx.enabled("talk") && !(ctx.G && ctx.G.mode === "dina") && !/^dina/.test(ctx.state || "") && !(ctx.party && ctx.party.active);
+const roll = p => Math.random() < p;
+export const secs = t => Math.max(TUNE.sayMin, String(t).length / TUNE.sayPer);
+const note = (ev, d) => { K.last = Object.assign({ ev, t: ctx.time }, d); K.log.push(K.last); if (K.log.length > 60) K.log.shift(); };
+
+// ── it happened ──────────────────────────────────────────────────────────
+const words = (t, v) => { const w = Object.assign({ n: "a lot", name: "somebody small" }, v); TELL.kinds["tale:" + t.id] = fill(t.what, w, false); };
+for (const t of TALES) { const r = S.tales.find(x => x.id === t.id); words(t, r && r.v); }
+function tell(id, v = {}) {
+    const t = byId(id);
+    if (!t || !live()) return null;
+    let r = S.tales.find(x => x.id === id);
+    const news = !r || !fresh(r, now());
+    if (r) S.tales.splice(S.tales.indexOf(r), 1); else r = { id, said: [] };
+    if (news) r.said = [];
+    const rt = current();
+    Object.assign(r, { at: now(), t: ctx.time, v, room: rt && rt.def ? rt.def.id : "" });
+    S.tales.push(r);
+    while (S.tales.length > TUNE.keep) S.tales.shift();
+    words(t, v);
+    // (the gossip: one deed per fresh story, with the people who saw it — never one per repeat)
+    if (news && t.marks && t.saw && ctx.react && ctx.react.did) { try { ctx.react.did("tale:" + id, t.marks, t.saw); } catch (e) { console.warn("[talk] deed", id, e); } }
+    saveSoon();
+    note("tale", { id }); emit("talk:tale", { id });
+    return r;
+}
+const took = (t, e) => { try { if (!t.if || t.if(e || {})) tell(t.id, t.v ? t.v(e || {}) : {}); } catch (x) { console.warn("[talk] tale", t.id, x); } };
+const BY_STAT = {};
+for (const t of TALES) {
+    if (t.stat) (BY_STAT[t.stat] = BY_STAT[t.stat] || []).push(t);
+    for (const ev of [].concat(t.on || [])) on(ev, e => took(t, e));
+}
+on("stat", e => { if (e && BY_STAT[e.id] && (e.n == null ? 1 : e.n) > 0) for (const t of BY_STAT[e.id]) took(t, e); });
+// (how far she's been: places without a counter of their own)
+const BEEN = { "coney:built": "coney", "manhattan:built": "manhattan", "bigidea:start": "idea" };
+for (const ev in BEEN) on(ev, () => { if (live() && !S.been[BEEN[ev]]) { S.been[BEEN[ev]] = 1; saveSoon(); } });
+on("abroad:landed", e => { if (live() && e && e.dir !== "back") { S.been.israel = 1; saveSoon(); } });
+on("dealers:haggle", () => { if (live()) S.been.mazelati = 1; });
+
+// ── somebody says it ─────────────────────────────────────────────────────
+const LC = Object.create(C, { been: { value: p => !!S.been[p] } });
+function tierNow() { const n = C.coins(); if (n > S.rich) S.rich = n; const m = Math.max(n, S.rich * 0.5); return m >= TUNE.tier3 ? 3 : m >= TUNE.tier2 ? 2 : 1; }
+/** A tale for this kind of person, marked as said. → text | "" */
+function tale(kind, o = {}) {
+    // (minAge is play time: a reload doesn't make old news new)
+    const L = S.tales.filter(r => r.t == null || r.t > ctx.time || ctx.time - r.t >= (o.minAge != null ? o.minAge : TUNE.minAge));
+    const p = pickTale(L, { kind, room: o.room || "", now: now(), min: o.min || 0 });
+    if (!p) return "";
+    if (!o.peek) { p.rec.said.push(p.key); saveSoon(); note("said", { id: p.rec.id, kind, text: p.text, where: o.where || o.room || "" }); emit("talk:said", { id: p.rec.id, kind, where: o.where || o.room || "" }); }
+    return p.text;
+}
+/** A lead for this kind of person: the place goes on her Map. → text | "" */
+function lead(kind, o = {}) {
+    if (!o.force && ctx.time - K.leadAt < TUNE.leadGap) return "";
+    const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
+    const p = pickLead({ kind, c: LC, tier: tierNow(), told: S.told, now: now(), again: TUNE.again, town, here: o.here || "" });
+    if (!p) return "";
+    K.leadAt = ctx.time;
+    const id = p.lead.id, pin = pinOf(p.lead, town), n = Object.keys(S.told).length;
+    let onMap = false;
+    try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); onMap = true; } } catch (e) { console.warn("[talk] pin", pin, e); }
+    S.told[id] = { at: now(), n: p.n + 1 }; saveSoon();
+    note("lead", { id, kind, text: p.text, where: o.where || "" }); emit("talk:lead", { id, kind, where: o.where || "" });
+    return p.text + (onMap && n < 2 ? " I put it on your Map." : "");
+}
+/** Somebody who depends on her (a tenant, a customer, an employee…). → text | "" */
+function stand(kind, o = {}) {
+    if (!o.force && ctx.time - K.standAt < TUNE.standGap) return "";
+    const p = pickStanding({ kind, c: LC, told: S.stand, now: now(), gap: o.force ? 0 : TUNE.standAgain });
+    if (!p) return "";
+    K.standAt = ctx.time; S.stand[p.id] = { at: now(), n: p.n + 1 }; saveSoon();
+    note("stand", { id: p.id, kind, text: p.text, where: o.where || "" }); emit("talk:said", { id: "stand:" + p.id, kind, where: o.where || "" });
+    return p.text;
+}
+/** What somebody of `kind` has to say to her right now: a tale first, else (o.lead) a lead. */
+function line(kind, o = {}) { return live() ? tale(kind, o) || (o.lead ? lead(kind, o) : "") : ""; }
+
+// 1 · 💬 SAY HI on the street (homes' crowd): over the lines other features chained there, never a child's mouth
+on("boot", () => setTimeout(() => {
+    const prev = CROWD.sayHi;
+    CROWD.sayHi = (p, town) => {
+        if (live() && p.look !== "kid" && (town === "midwood" || town === "lakewood")) {
+            const first = S.hi < TUNE.hiNew;
+            let t = roll(TUNE.hiTale) ? tale("street", { where: "hi" }) : "";
+            if (!t && roll(TUNE.hiStand)) t = stand("street", { where: "hi" });
+            if (!t && roll(first ? TUNE.hiLeadNew : TUNE.hiLead)) t = lead("street", { where: "hi", force: first });
+            if (t) { S.hi++; saveSoon(); const d = secs(t); p.chatT = Math.max(p.chatT || 0, d); p.lookAtT = Math.max(p.lookAtT || 0, d); return t; }
+        }
+        return prev ? prev(p, town) : null;
+    };
+}, 60));
+
+// 2 · the person of the room she walks into: [who (first one found), kind, the room's place on the Map]
+export const VOICES = {
+    shopsPizza: [["server"], "food", "pizza"], shopsBakery: [["server"], "food", "bakery"], campusCafe: [["tova", "staff1"], "food"],
+    bar: [["bartender"], "bar"], hotelLobby: [["sid"], "bar"], hotelPlane: [["lou"], "bar"], potatoCellar: [["mc"], "bar"], wallstGrill: [["barkeep"], "bar"],
+    police: [["deskcop"], "law"], bank: [["teller"], "money", "bank"], wallstBroker: [["broker"], "money"], realty: [["realtor"], "money", "realty"],
+    cityhall: [["secretary"], "hall", "cityhall"], dmv: [["clerk"], "hall"], courthouse: [["clerk"], "hall"],
+    clothesShop: [["clerk"], "shop", "clothes"], lanes: [["sheldon"], "shop", "lanes"], arcade: [["bubbe", "dovid"], "shop", "arcade"], storefront: [["owner"], "shop"],
+    marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dent: [["zelig"], "shop", "dent"],
+    hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["frontdesk", "reception"], "desk"],
+    ruckusgym: [["pincus"], "street"], ilLobby: [["desk"], "travel"], semMain: [["menaheles"], "travel"], luluHome: [["ima"], "ima"],
+};
+on("interior:enter", e => {
+    const rt = current(), V = e && VOICES[e.id];
+    if (!V || !rt || !rt.def || rt.def.id !== e.id || !live()) return;
+    const t0 = now(), ima = V[1] === "ima";
+    try { rt.wait(TUNE.roomAfter).then(() => { const who = !rt.disposed && current() === rt && voiceIn(rt, V); if (who) whenNear(rt, who, () => speak(rt, V, t0, ima)); }); } catch (x) { /* a room without a clock */ }
+});
+function voiceIn(rt, V) { for (const id of V[0]) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; } return null; }
+function speak(rt, V, t0, ima, force) {
+    const L = debugLast();
+    if (!force && ((L && L.at >= t0) || (!ima && ctx.time - K.roomAt < TUNE.roomGap))) return "";       // (one person's one remark: connect's row had something better)
+    const who = voiceIn(rt, V);
+    if (!who) return "";
+    const room = rt.def.id, o = { room, here: V[2] ? `${ctx.town && ctx.town.active ? ctx.town.id : "midwood"}:${V[2]}` : "", where: room };
+    const t = (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
+    if (!t) return "";
+    K.roomAt = ctx.time;
+    try { rt.bubble(t, who.p.obj, secs(t), { hold: true }); } catch (x) { console.warn("[talk] bubble", x); }
+    return t;
+}
+
+// 3 · a passer-by, at react's own pace; and a caller on KVETCH 1450
+on("boot", () => {
+    try {
+        let hold = "";
+        if (ctx.react && ctx.react.addLine) ctx.react.addLine({
+            get line() { const t = tale("street", { where: "street" }) || hold; hold = ""; return t; },
+            when() { if (!live()) return false; hold = tale("street", { where: "street", peek: true }); return !!hold; } });
+    } catch (e) { console.warn("[talk] street", e); }
+    setTimeout(() => {
+        const R = ctx.hustle && ctx.hustle.radio;
+        if (R && R.topical) R.topical(st => {
+            const id = (st && st.id) || st;
+            if (!live() || !/kvetch/i.test(String(id)) || !roll(0.5)) return null;
+            const r = S.tales.filter(x => fresh(x, now()) && byId(x.id).big >= 2 && !(x.said || []).includes("radio")).pop();
+            if (!r) return null;
+            r.said.push("radio"); saveSoon(); note("radio", { id: r.id });
+            return `KVETCH 1450, you're on the air. “I want to talk about the girl who ${fill(byId(r.id).what, r.v, false)}.” Ma'am, everybody wants to talk about her.`;
+        });
+    }, 0);
+});
+
+on("boot", () => { try { initList(); } catch (e) { console.error("[talk] list", e); } });
+
+// ── 🗺️ "You heard about": the last few, on the Map till she's been (a card, not an app: tap one → it leads her there) ──
+function heard() {
+    if (!live()) return [];
+    const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
+    return Object.entries(S.told).map(([id, t]) => ({ l: leadById(id), at: t.at })).filter(x => { try { return x.l && !x.l.done(LC); } catch (e) { return false; } })
+        .sort((a, b) => b.at - a.at).slice(0, TUNE.card).map(x => ({ id: x.l.id, name: x.l.name, hint: x.l.hint, pin: pinOf(x.l, town) }));
+}
+css("talk", `
+.tk-head { display: flex; align-items: center; gap: 6px; }
+`);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+MAP_EXTRAS.unshift({
+    id: "talk",
+    html() {
+        const L = heard();
+        if (!L.length) return "";
+        return `<div class="lp-note tk-head"><b>You heard about</b></div>` + L.map(x => {
+            const can = x.pin && ctx.pins && ctx.pins.get(x.pin), p = can || {};
+            return `<${can ? "button" : "div"} class="btn lp-row tk-row" ${can ? `data-tk="${esc(x.pin)}"` : ""}><span class="lp-av">${esc(p.icon || "💡")}</span><span class="lp-tx"><b>${esc(x.name)}</b><small>${esc(x.hint)}</small></span>${can ? `<span class="lp-meta">${icon("pin")}</span>` : ""}</${can ? "button" : "div"}>`;
+        }).join("");
+    },
+    bind(el, api) {
+        el.querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => { try { ctx.pins.ping(b.dataset.tk, { from: "talk" }); } catch (e) { /* no pins */ } if (api && api.close) api.close(); }));
+    },
+});
+
+ctx.talk = {
+    get on() { return live(); },
+    line, tell, heard,
+    /** Is this news (the tale `id`, within `days`)? → its record | null */
+    has(id, days = 5) { const r = S.tales.find(x => x.id === id); return r && now() - r.at < days * 86400000 ? r : null; },
+    been: p => !!S.been[p],
+    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
+        reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 }); K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
+};

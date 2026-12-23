@@ -32,6 +32,8 @@ function townPlaces(town) {
     add("bank", "town", BANK[town] ? BANK[town].emoji : "🏦", nm(BANK[town]), "the bank");
     add("cityhall", "town", "🏛️", nm(HALL[town]), "permits · taxes · complaints");
     if (SHUL[town]) add("shul", "town", "🕍", SHUL[town].name.replace(/^the /, "The "), "the shul", SHUL[town].spot);
+    // (ci/polish-connect: two places people talk about that no map had)
+    if (town === "midwood") { add("dent", "town", "🎬", "The Dent", "the movies · Avenue L"); add("college", "town", "🎓", "Brooklyn Kollege", "classes · a degree for a better job"); }
     add("precinct", "help", "🚓", nm(CIVIC[town] && CIVIC[town].precinct).replace(/^the /, "The "), "police · the impound lot");
     add("court", "help", "⚖️", nm(CIVIC[town] && CIVIC[town].court), "the courthouse");
     add("hospital", "help", "🏥", nm(CIVIC[town] && CIVIC[town].hospital), "urgent care");
