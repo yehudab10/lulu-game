@@ -107,6 +107,7 @@ export const LINE = {
     beepKeys: ["BEEP!", "Keys. In the tray, please. All of them. Even the mystery one."],
     beepKugel: ["BEEP BEEP!", "…Anything ELSE in the bag, ma'am?"],
     luluKugel: "…a kugel. Ima packed it. 'For the flight.' (There is no flight.)",
+    luluKugelFly: "…a kugel. Ima packed it. 'For the flight.' It's a ten-hour flight and a six-hour kugel.",
     dogKugel: "Rex has found the kugel. Eleven years on the job — he has never found anything that ISN'T kugel.",
     beepChutzpah: ["BEEP!", "CHUTZPAH DETECTED"],
     guardChutzpah: "Never seen it go off for THAT before. Impressive, honestly.",

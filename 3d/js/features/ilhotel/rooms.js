@@ -17,6 +17,7 @@ import { wallet } from "../../core/save.js";
 import { kit as abroadKit } from "../abroad/kit.js";
 import { signTex } from "./outside.js";
 import { buildView, viewMix } from "./view.js";
+import { buildBalcony } from "./balcony.js";
 import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
 import * as ST from "./stays.js";
 
@@ -355,9 +356,31 @@ async function buffet(rt, P) {
     ST.feed(P, "breakfast");
     rt.burst({ x: BUF.x - 0.6, y: 1.2, z: BUF.z }, ["#8BC34A", "#E53935", "#FFB300", "#FFFFFF"], 16, 1.8, 0.05);
     rt.busy = false;
+    plateUp(rt, open);
     rt.bubble(open ? pick(BUFFET.open) : BUFFET.closed, rt.lulu.obj, 3.4);
 }
-function crowdTick(rt, dt) { const d = rt.data; if (d.crowd) { d.crowd.update(dt, rt.set.camera); if (!rt.auto) d.crowd.push(rt.lulu.obj.position, 0.32); } if (d.view) viewTick(rt, dt); }
+/** 🍽️ What she took: a plate in front of her, piled up, and it goes down as she eats (open = the forty salads; else a rugelach or two). */
+function plateUp(rt, open) {
+    const d = rt.data, g = new THREE.Group(), add = (geo, c, x, y, z, sy = 1) => { const o = new THREE.Mesh(rt.own(geo), rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }))); o.position.set(x, y, z); o.scale.y = sy; g.add(o); return o; };
+    if (d.plate) d.plate.g.removeFromParent();
+    add(new THREE.CylinderGeometry(0.2, 0.14, 0.03, 20), "#FFFFFF", 0, 0, 0);
+    const heap = open ? [["#8BC34A", -0.08, 0.05, 0.05, 0.075], ["#E53935", 0.08, 0.05, 0.05, 0.065], ["#FFF3E0", 0.0, 0.05, -0.08, 0.07], ["#7CB342", 0.09, 0.05, -0.06, 0.05], ["#8E24AA", -0.1, 0.05, -0.05, 0.05], ["#FFD54F", 0.0, 0.12, 0.0, 0.06], ["#C0CA33", 0.03, 0.17, 0.02, 0.045], ["#D84315", -0.01, 0.21, 0.0, 0.032]]
+        : [["#8D5524", -0.05, 0.04, 0.02, 0.045], ["#8D5524", 0.06, 0.04, -0.02, 0.045]];
+    const bits = heap.map(([c, x, y, z, rr]) => add(new THREE.SphereGeometry(rr, 9, 7), c, x, y, z, 0.8));
+    g.name = "ILPlate"; rt.add(g);
+    d.plate = { g, bits, t: 0, hand: { x: 0, y: 0, z: 0, w: 0, lean: 0 } };
+}
+const PLATE = 9;       // seconds from the first bite to an empty plate
+function plateTick(rt, dt) {
+    const p = rt.data.plate; if (!p) return;
+    p.t += dt; const L = rt.lulu, o = L.obj, h = o.rotation.y, s = Math.sin(h), c = Math.cos(h), k = Math.min(1, p.t * 4);
+    p.hand.w = k; p.hand.x = o.position.x + s * 0.36 - c * 0.2; p.hand.z = o.position.z + c * 0.36 + s * 0.2; p.hand.y = o.position.y + 1.0;
+    if ("hand" in L && (L.hand == null || L.hand === p.hand)) L.hand = p.hand;
+    p.g.position.set(o.position.x + s * 0.44 - c * 0.1, o.position.y + 1.04, o.position.z + c * 0.44 + s * 0.1); p.g.rotation.y = h; p.g.scale.setScalar(k);
+    p.bits.forEach((b, i) => { b.visible = (p.bits.length - i) / p.bits.length > (p.t - 1.5) / PLATE; });
+    if (p.t > PLATE + 1.5) { if (L.hand === p.hand) L.hand = null; p.g.removeFromParent(); rt.data.plate = null; }
+}
+function crowdTick(rt, dt) { const d = rt.data; plateTick(rt, dt); if (d.crowd) { d.crowd.update(dt, rt.set.camera); if (!rt.auto) d.crowd.push(rt.lulu.obj.position, 0.32); } if (d.view) viewTick(rt, dt); }
 function crowdDispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); if (RM.room === rt) RM.room = null; }
 
 // ═══════════════════════ HER ROOM ═══════════════════════
@@ -487,6 +510,7 @@ function roomBuild(rt) {
     d.view = buildView(rt, P.view === "sea" ? "sea" : "walls", Z0 - 0.12);
     rt.add(d.view.group);
     d.view.cam.pos.x += wx; d.view.cam.at.x += wx; if (d.view.cam.atUp && d.view.cam.atUp !== d.view.cam.at) d.view.cam.atUp.x += wx;   // (the window is right of centre)
+    if (P.view === "sea") d.balcony = buildBalcony(rt, wx, Z0 - 0.12);
     viewTick(rt, 0, true);
     // where she starts: mid-room facing THE window (the camera behind her, inside the room) — or by the bed, in the morning
     const wake = !!rt.opts.wake;
@@ -513,24 +537,33 @@ function viewTick(rt, dt, snap = false) {
     if (snap || d.nightT <= 0) { d.nightT = 2; v.setPhase(d.morning ? "day" : ST.isNight() ? "night" : ST.isDusk() ? "dusk" : "day"); }
 }
 /** 🪟 The window shot: the lens AT the glass, looking out (any button / 6 s → back). */
-const LOOK = { secs: 6 };
+const LOOK = { secs: 6, out: 14 };      // (out: on the balcony, till she's had enough of the sea)
 function lookOut(rt, P) {
     const d = rt.data;
     if (d.looking) return;
-    d.looking = true; d.lookT = LOOK.secs;
+    const B = d.balcony, o = rt.lulu.obj;
+    d.looking = true; d.lookT = B ? LOOK.out : LOOK.secs;
+    if (B) { d.inside = { x: o.position.x, z: o.position.z, ry: o.rotation.y }; }
     const cam = rt.set.camera, v = d.view;
     d.camWas = rt.updateCamera;
     rt.updateCamera = (dt, snap) => {
         d.lookT -= dt || 0;
         const up = cam.aspect < 1;
+        if (B) {
+            // (she stands at the rail, the lens a step behind her shoulder)
+            const L = B.lens(cam.aspect); o.position.set(B.stand.x, 0, B.stand.z); o.rotation.y = Math.PI + 0.55; B.shade(v.phase); rt.vel.set(0, 0, 0);
+            cam.position.set(...L.pos); cam.lookAt(...L.at); if (cam.fov !== L.fov) { cam.fov = L.fov; cam.updateProjectionMatrix(); }
+            if (d.lookT <= 0 && !RM.hold) stopLook(rt);
+            return;
+        }
         cam.position.copy(v.cam.pos); cam.lookAt(up && v.cam.atUp ? v.cam.atUp : v.cam.at);   // (a phone held upright: a touch lower — less sky)
         const fov = up ? 58 : 52; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
         if (d.lookT <= 0 && !RM.hold) stopLook(rt);
     };
-    rt.lulu.obj.visible = false; rt.busy = true;
+    rt.lulu.obj.visible = !!B; rt.busy = true;
     rt.updateCamera(0, true);
     const night = ST.isNight() && !d.morning;
-    rt.bubble(P.view === "sea" ? pick(LULU.sea) : pick(night ? LULU.windowNight : LULU.window), rt.lulu.obj, 3.2);
+    rt.bubble(P.view === "sea" ? pick(night ? LULU.seaNight : v.phase === "dusk" ? LULU.seaDusk : LULU.sea) : pick(night ? LULU.windowNight : LULU.window), rt.lulu.obj, 3.2);
     emit("ilhotel:view", { place: P.id, view: P.view, night });
     note("view", { view: P.view, night });
 }
@@ -540,6 +573,7 @@ function stopLook(rt) {
     d.looking = false;
     rt.updateCamera = d.camWas || rt.updateCamera;
     const cam = rt.set.camera; if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); }
+    if (d.inside) { rt.lulu.obj.position.set(d.inside.x, 0, d.inside.z); rt.lulu.obj.rotation.y = d.inside.ry; d.inside = null; }
     rt.lulu.obj.visible = true; rt.busy = false;
     rt.updateCamera(0, true);
 }

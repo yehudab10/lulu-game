@@ -41,7 +41,7 @@ export function statusLine(t = TK.nowS(), at = "") {
     const when = st.phase === "missed" ? `${f.no} left` : board > 0 ? `${f.no} boards in ${TK.mmss(board)}` : `${f.no} boarding now · departs in ${TK.mmss(st.left)}`;
     const what = st.phase === "missed" ? L.st.missed : st.standby && st.phase !== "boarded" ? fill(L.st.standby, { gate: f.gate }) : fill(L.st[st.phase] || "", { gate: f.gate });
     if (at && st.phase !== "missed" && !st.standby) {
-        if (at === "gate" && st.phase === "passport") return when;
+        if (at === "gate") return st.phase === "passport" ? when : `${when} · ${fill(L.st[st.phase] || "", { gate: f.gate })}`;
         if (at === "desk" && st.phase === "booked") return `${when} · check in here`;
         if (at === "pc" && st.phase === "passport") return `stamped · ${when} · ${f.gate}`;
         if (at === "pc" && st.phase === "security") return when;
@@ -131,6 +131,10 @@ function builder(rt, api) {
         gh.x = GATEWAY.scan.x; gh.z = GATEWAY.scan.z; gh.r = 1.6;
         const sh = rt.hots.find(h => h.id === "seats0"), en0 = sh && sh.enabled;
         if (sh) sh.enabled = r2 => (!en0 || en0(r2)) && !(gateReady() && Math.hypot(r2.lulu.obj.position.x - gh.x, r2.lulu.obj.position.z - gh.z) < 2.2);
+        // (…and while passport control is her next step, the officer's ✋ is the only one in front of the booth: the seats behind her
+        //  and the gate desk beside it won it from him, and she missed the plane sitting down)
+        const pcSpot = { x: P.x - 0.2, z: P.z + 1.2 };
+        for (const id of ["gateDesk", "seats0", "seats1"]) { const h = rt.hots.find(q => q.id === id), en = h && h.enabled; if (h) h.enabled = r2 => (!en || en(r2)) && !(stampNext() && Math.hypot(r2.lulu.obj.position.x - pcSpot.x, r2.lulu.obj.position.z - pcSpot.z) < 1.25); }
     }
     // the ticker: lines, boarding calls, a missed flight, standby
     d.tka = { called: 0, said: 0, looked: false };
@@ -277,6 +281,7 @@ async function stamp(rt, officer) {
 async function gateDesk(rt) {
     const st = TK.status(), g = SAY(L.gate);
     if (st.phase === "missed") { await rt.say(L.gate.who, fill(L.gateClosed, { no: st.f.no }).replace(/ — TKA.*$/, "…"), g); if (!rt.disposed) await missed(rt, rt.data.A && rt.data.A.gate, L.gate); return true; }
+    if (st.phase === "security" || st.phase === "checkin") { await rt.say(L.gate.who, L.gateFirst[st.phase], g); return true; }
     if (st.phase !== "passport") return false;
     const now = TK.groupNow(st.f);
     if (st.standby) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
@@ -300,6 +305,8 @@ async function gateDesk(rt) {
     if (!rt.disposed) board(rt);
     return true;
 }
+/** Is passport control what comes next? */
+function stampNext() { const st = TK.status(); return !!S.ticket && st.dir === "out" && st.phase === "security"; }
 /** Is she stamped, flying out of this gate (the podium's ✋ is hers)? */
 function gateReady() { const st = TK.status(); return !!S.ticket && st.dir === "out" && (st.phase === "passport" || st.phase === "missed"); }
 /** Through the podium, down the rope lane, through the door → the jet bridge (bridge.js) → the cabin. */

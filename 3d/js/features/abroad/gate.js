@@ -56,6 +56,9 @@ export function dressGate(rt, B) {
         cp.mesh.position.set(sg.x, GW.hang, sg.z); cp.mesh.rotation.y = sideRot; rt.add(cp.mesh);
         B.box(0.06, h + 0.08, w + 0.08, "#263238", sg.x + 0.05, GW.hang, sg.z);       // (its frame, behind it)
         hangRods(sg.x + 0.05, sg.z, w);
+        // (…and its back: what's behind her when she looks round. It was a black slab across the top of the picture)
+        const bk = canvasPlane(set, w, h, (g, W, H) => drawBack(g, W, H, sg.back), { px: 512 });
+        bk.mesh.position.set(sg.x + 0.09, GW.hang, sg.z); bk.mesh.rotation.y = -sideRot; rt.add(bk.mesh);
         return cp;
     });
     // ── TKA's departures board (where she comes out of security: on a stand, at eye level, turned toward her) ──
@@ -65,6 +68,8 @@ export function dressGate(rt, B) {
         G.board.mesh.position.set(b.x + fx * 0.07, y, b.z + fz * 0.07); G.board.mesh.rotation.y = b.ry; rt.add(G.board.mesh);
         B.box(w + 0.12, h + 0.12, 0.12, "#11161C", b.x, y, b.z, b.ry);
         for (const s of [-1, 1]) B.box(0.1, y - h / 2, 0.1, "#37474F", b.x + Math.cos(b.ry) * s * (w / 2 - 0.25), (y - h / 2) / 2, b.z - Math.sin(b.ry) * s * (w / 2 - 0.25));
+        const bk = canvasPlane(set, w, h, (g, W, H) => { g.fillStyle = NAVY; g.fillRect(0, 0, W, H); plane(g, W / 2, H * 0.36, 150, GOLD); drawLines(g, "TKA", W / 2, H * 0.68, 84, "#FFFFFF"); drawLines(g, "TRANS KUGEL AIRLINES", W / 2, H * 0.87, 30, GOLD); }, { px: 512 });
+        bk.mesh.position.set(b.x - fx * 0.07, y, b.z - fz * 0.07); bk.mesh.rotation.y = b.ry + Math.PI; rt.add(bk.mesh);
         B.col("tkaBoard", b.x - 0.5, b.x + 0.5, b.z - 0.5, b.z + 0.5);
     }
     // ── the gate: the podium's lit front, her board over the hall's, the "18" lantern, the lane, the door ──
@@ -146,6 +151,12 @@ function drawSign(g, W, H, to, lit) {
     g.fillStyle = lit ? YEL : "#2E353E"; roundRect(g, cx, cy, cw, 112, 18); g.fill();
     if (!lit) { g.strokeStyle = "#596370"; g.lineWidth = 4; roundRect(g, cx + 2, cy + 2, cw - 4, 108, 16); g.stroke(); }
     drawLines(g, "18", cx + cw / 2, cy + 58, 78, lit ? INK : "#8A95A3");
+}
+function drawBack(g, W, H, lines) {
+    g.fillStyle = INK; g.fillRect(0, 0, W, H);
+    g.fillStyle = YEL; g.fillRect(0, 0, W, 5); g.fillRect(0, H - 5, W, 5);
+    arrowUp(g, 48, H / 2, H * 0.58, YEL);
+    textL(g, lines[0], 96, H * 0.33, 42, YEL, 700); textL(g, lines[1], 96, H * 0.72, 34, "#FFFFFF");
 }
 function boardRows(t) {
     const st = mine(), rows = [];

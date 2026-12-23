@@ -140,6 +140,19 @@ Seen, not fixed: the King Dovid throws no light on its steps at night (`town/spi
 her skirt goes through a seated rider's knees; the Times Square red steps are still dark at night.
 **Tool:** `finger.js` has `put(x, z, h)`; its first touch only wakes the controls. A `put` during a place's first look (5 s) is undone.
 
+## Step 16: the flight there, Tel Aviv's beds, and what nobody had played (session 7; a finger, upright + sideways)
+**The list, most visible first** (✓ = fixed below):
+1. In the plane she was the back of a head behind a row of seats for the whole flight; when the meal came the attendant's hair filled half the picture for the rest of it; the tray was never seen; the seat-back map was on the side the man in front leans on.
+2. Israel at night at every hour: coming out of the hotel in Tel Aviv (or any room abroad) put her "on the highway" at km 603 = past the last stop = the Vegas strip, always dark.
+3. Passport control at JFK: standing right at the officer, the ✋ says "Sit down" or the gate desk; the gate desk then jokes about the pilot instead of saying "passport first". A player can miss the flight here.
+4. The Sababa Sands has no front door: a flat blue wall. Both beds in Tel Aviv put her out with the lens in the wall: the back of her head fills the phone.
+5. "Step out on the balcony" is a flat painting: no balcony, no Lulu.
+6. The breakfast buffet: she talks about a mountain on her plate; there is no plate.
+7. The terminal's hanging signs are black slabs from behind, and that's the side she sees after security.
+8. "There is no flight" (Lulu, at security, with a ticket in her hand). "Good morning, Jerusalem!" in Tel Aviv. Shiri at the desk is a man.
+9. "Lake photo" + "Side job" as her goals in Israel.
+10. The hostel's clock hangs over its window; Terminal 4½'s long side is a flat blue-gray nothing.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
