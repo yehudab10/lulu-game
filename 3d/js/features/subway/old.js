@@ -57,7 +57,8 @@ function build(rt) {
     rt.hot({ id: "switch", x: X - 0.7, z: 1.6, r: 1.1, label: T.lamps, action: () => { d.bright = d.bright ? 0 : 1; S.oldLamps = d.bright; saveSoon(); tone(90, 0.12, "square", 0.25, 50); noise(0.08, 0.2, 400); rt.bubble(T.lampsSay[d.bright ? 0 : 1], rt.lulu.obj, 2.8); } });
     rt.hot({ id: "book", x: 3.7, z: -5.5, r: 1.0, label: T.book, action: () => { rt.bubble(T.bookSay[S.oldBook ? 1 : 0], rt.lulu.obj, 3.6); S.oldBook = 1; saveSoon(); noise(0.2, 0.05, 2600); } });
     rt.hot({ id: "car", x: -2.6, z: SEAT.z, r: 1.7, label: () => (d.sat ? T.up : T.car), action: () => { d.sat = !d.sat; rt.luluPose = d.sat ? { sit: true } : null; if (d.sat) rt.bubble(pick(T.carSay), rt.lulu.obj, 3.8); else rt.lulu.obj.position.set(-2.6, 0, SEAT.z); } });
-    if (!S.old) { S.old = 1; saveSoon(); if (ctx.earn && ctx.earn.first) ctx.earn.first("subwayOld", "You found the first station"); emit("subway:old", {}); }
+    if (!S.old) { S.old = 1; saveSoon(); if (ctx.earn && ctx.earn.first) ctx.earn.first("subwayOld", "You found the first station"); }
+    emit("subway:old", {});       // (every visit: somebody may have asked her to go again)
     lamps(rt);
 }
 const _c = new THREE.Color();

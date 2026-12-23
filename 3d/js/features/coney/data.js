@@ -55,7 +55,7 @@ export const SEA_SAY = {
 
 /** 🌭 BUN INTENDED (stand.js): glatt kosher hot dogs on the boards. A sink: coins only go in. */
 export const STAND = {
-    name: "BUN INTENDED", sub: "glatt kosher franks · since a while ago", owner: "Frieda", open: [9, 23],
+    name: "BUN INTENDED", sub: "glatt kosher franks · since a while ago", owner: "Frieda", open: [9, 23], early: "A note: \"Back at nine. So are the gulls.\"",
     menu: {
         frank: { name: "A frank with everything", price: 7, boost: "fed", mins: 25, bites: 4, gull: true },
         knish: { name: "A square knish", price: 5, boost: "fed", mins: 15, bites: 4, gull: true },

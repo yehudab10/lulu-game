@@ -117,6 +117,7 @@ export const FSAY = {
     into: "Into the station", which2: "Which way?",
     down: { now: "It's down there NOW, sweetheart. Run! Don't run. Walk fast.", next: "{to}, in {n} seconds. Down the stairs, stand behind the yellow." },
     waitFar: { gelt: ["Everybody down here is looking at a number. Mine's the train.", "Warm wind. That's the train. Or the train's cousin."], lights: ["Even the tunnel has better lighting than my room.", "Somebody's humming the show. Everybody's humming the show."], shore: ["I can hear the ocean from the PLATFORM.", "There's sand up here. How is there sand up here?"] },
+    eta: { soon: "The sign says {n} seconds.", long: "The sign says two minutes. I could sit." },
     wait: ["Any minute now. They always say any minute.", "I lean out, I look. I lean back. Nothing. It's a system."],
 };
-export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", under: "Down to the trains → ", down: "Down the stairs", above: "Up the stairs", on: "GET ON → ", sit: "Sit and wait" };
+export const FLABEL = { enter: "🚇 GO INTO THE STATION", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", under: "Down to the trains → ", down: "Down the stairs", above: "Up the stairs", on: "GET ON → ", sit: "Sit and wait" };

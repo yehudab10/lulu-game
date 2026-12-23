@@ -138,7 +138,7 @@ function update(dt, t, kit) {
     K.who.update(dt, { walk: mv ? 1 : 0, talk: K.busy && ctx.dialogOpen });
 }
 ctx.coney.addAttraction({ id: "hotdogs", plot: "hotdogs", models: ["npcWoman"], build, update,
-    actions: [{ id: "order", x: 0, z: 4.9, r: 3.4, label: () => (FOOD.robbed && !FOOD.kind ? "🌭 TELL FRIEDA ABOUT THE GULL" : "🌭 ORDER FROM FRIEDA"), can: () => openNow() && !K.busy, act: kit => { order(kit).catch(e => console.error("[coney] order", e)); } }],
+    actions: [{ id: "order", x: 0, z: 4.9, r: 3.4, label: () => (!openNow() ? "🌭 KNOCK ON THE SHUTTER" : FOOD.robbed && !FOOD.kind ? "🌭 TELL FRIEDA ABOUT THE GULL" : "🌭 ORDER FROM FRIEDA"), can: () => !shut() && !K.busy, act: kit => { if (!openNow()) { tone(120, 0.1, "square", 0.12, 70); const o = ctx.foot && ctx.foot.obj; if (o) ctx.foot.say(o, STAND.early, 3, { own: true }); return; } order(kit).catch(e => console.error("[coney] order", e)); } }],
     dispose() { if (K.who && K.who.dispose) K.who.dispose(); Object.assign(K, { M: null, B: null, who: null, shutter: null, busy: false, kit: null, cook: 0 }); } });
 addPiece("food", () => ({ tick(dt, t, p) { eatTick(dt, p); }, dispose: drop }));
 Object.assign(ctx.coney.debug, { food: FOOD, stand: K, give, order });

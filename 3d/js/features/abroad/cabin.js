@@ -99,7 +99,7 @@ function build(rt) {
         for (const g of lg) g.dispose();
         rt.add(lm);
     }
-    B.sign(["TKA", "TRANS KUGEL AIRLINES"], X0 + 0.09, 1.7, 0.2, 1.4, 0.5, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], ry: Math.PI / 2, font: 80 });
+    B.sign(["TKA", "TRANS KUGEL AIRLINES"], X0 + 0.09, 1.38, AISLE, 1.4, 0.5, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], ry: Math.PI / 2, font: 80 });
     // seats: rows of three on the window side (the aisle in front); business: two wide seats up front
     d.seats = [];
     const myRow = biz ? 1 : Math.max(CABIN.economyRow[0], Math.min(CABIN.economyRow[1], parseInt(st.seat || "6", 10) || 6));

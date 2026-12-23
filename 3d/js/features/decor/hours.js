@@ -12,7 +12,7 @@
 // The room is built for the hour she walks in at; it doesn't rearrange itself around her. ?househours=0: the afternoon, always
 // (and in ?test unless househours=1 / enable=all: the older tests know the house at that hour).
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, emit, on } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
 
@@ -34,7 +34,14 @@ export function partNow() {
 }
 
 /** (features/world: the porch keeps the same hours) */
-ctx.houseHours = { part: () => partNow().id, HH };
+ctx.houseHours = { part: () => partNow().id, HH,
+    /** Has she sat down to dinner today? */
+    ate: () => S.ate === today(),
+    /** Is Dina out on the porch steps? (She waves her off at the start; once Lulu has seen her at the table, or heard she's asleep, she isn't outside too.) */
+    dinaOut: () => { const p = partNow().id; return p !== "late" && !(wentIn && (p === "dinner" || p === "evening" || p === "school")); } };
+let wentIn = false;
+on("run:start", () => { wentIn = false; });
+on("interior:enter", e => { if (e && e.id === "luluHome") wentIn = true; });
 
 /** Seats round the kitchen table T (house.js: the chairs' places). */
 const seats = T => ({ stove: { x: T.x + 0.85, z: T.z, ry: -Math.PI / 2 }, back: { x: T.x, z: T.z - 0.85, ry: 0 }, wall: { x: T.x - 0.85, z: T.z, ry: Math.PI / 2 }, front: { x: T.x, z: T.z + 0.85, ry: Math.PI } });
@@ -155,6 +162,7 @@ function dinner(rt, seat) {
                 if (about.length) for (const [w, l] of about) await say(w, l);
                 else for (const [w, l] of pick(TABLE)) await say(w, l);
                 let healed = false;
+                if (S.ate !== today()) { S.ate = today(); saveSoon(); }
                 if (S.day !== today() && ctx.G && ctx.G.hearts < ctx.G.maxHearts) { heal(1); healed = true; S.day = today(); saveSoon(); }
                 await say("ima", healed ? "There. NOW you have a color in your face." : pick(AFTER));
                 emit("stat", { id: "homeDinners", n: 1 }); emit("decor:dinner", { healed });

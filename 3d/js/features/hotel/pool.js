@@ -14,6 +14,7 @@ import { pick, pool as linePool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
 import { POOL_LINES, ATTENDANT, ic } from "./data.js";
 import { npc } from "./lounge.js";
+import { watch } from "./view.js";
 import { GESTURES } from "../../core/people.js";
 
 // 🏊 a slow breaststroke-ish paddle for her arms while she's in the water (a gesture on core/people.js' table; looped by poolTick)
@@ -178,7 +179,7 @@ export function poolHots(rt, back) {
     const D = rt.data, U = ctx.usables, towelLine = linePool(POOL_LINES.towel);
     rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: ic("down", "Ride down to the rooms"), action: r => leavePool(r, back) });
     rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: ic("hand", "Get a towel"), action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
-    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: ic("plane", "Watch the runway"), action: r => { if (r.data.watch) return; if (r.data.watchFn && r.data.watchFn(r)) r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
+    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: () => ic("plane", rt.data.watch ? "Step back from the rail" : "Watch the runway"), action: r => { if (r.data.watch) { watch(r, false); return; } if (r.data.watchFn && r.data.watchFn(r)) r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
     const B0 = rt.bounds; rt.bounds = { x0: DECK.x0 + 0.4, x1: DECK.x1 - 0.4, z0: DECK.z0 + 0.45, z1: DECK.z1 - 0.45 };      // (see room.js: the deck's own walls while its ✋ are placed)
     if (U && U.attach) for (const L of LOUNGERS) {
         if (L.i === 3) continue;            // (the sunbather's)

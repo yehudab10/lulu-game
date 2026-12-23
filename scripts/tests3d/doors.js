@@ -197,7 +197,7 @@ module.exports = {
           F.lulu.obj.rotation.y = Math.atan2(a.nx, a.nz);
           const away = ctx.foot.debug.doorAhead();
           Object.assign(F, keep);
-          return { pr: pr ? pr.label : "", at: at || "", away: away || "" }; })()`);
+          return { pr: pr ? pr.label : "", at: (at && at.label) || "", away: (away && away.label) || "" }; })()`);
         t.check(`${id} ${d.name}: walking at it from 5.5 m, the prompt names a door (${a2.pr || a2.at || "nothing"}), facing away it doesn't`, !!(a2.pr || a2.at) && !(a2.pr && /dance/.test(a2.pr)) && !a2.away, JSON.stringify(a2));
       }
       // her family house (Midwood): the free camera stops at its walls (her lot is an open lot with no block outline — the

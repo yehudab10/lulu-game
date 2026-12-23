@@ -714,7 +714,7 @@ export function peopleTick(dt, mood = null) {
     const { dina, lulu, pinsky } = home.people, t = ctx.time;
     const arriving = home.phase === "arriving";
     // (🕖 in the middle of the night she's in bed — her room's door is inside; the title keeps its picture)
-    if (dina && ctx.state !== "title") dina.obj.visible = arriving || !(ctx.houseHours && ctx.houseHours.part() === "late"); else if (dina) dina.obj.visible = true;
+    if (dina && ctx.state !== "title") dina.obj.visible = arriving || !(ctx.houseHours && !ctx.houseHours.dinaOut()); else if (dina) dina.obj.visible = true;
     if (dina) {
         if (mood === "bye" || mood === "go") dina.update(dt, { sit: false, wave: true, cheer: mood === "go" });
         else if (arriving && home.ride && home.ride.m > home.ride.path.length * 0.5) dina.update(dt, { cheer: true });

@@ -32,13 +32,20 @@ const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.
 export const tripOn = () => SWITCH.on && !dina() && !(ctx.party && ctx.party.active && !ctx.openworld);
 
 /** The one status line for the ✋ and the 📱: "boards in 6:40 · Gate 18 · you still have to clear security" */
-export function statusLine(t = TK.nowS()) {
+/** `at`: the spot this line hangs on ("gate" | "desk" | "pc") — it doesn't tell her where she already is ("Gate 18 · … · Gate 18 · go to Gate 18"). */
+export function statusLine(t = TK.nowS(), at = "") {
     const st = TK.status(t);
     if (st.phase === "none") return L.statusNone;
     if (st.phase === "open") return `Return paid · ${L.st.open}`;
     const f = st.f, board = f.dep - SKED.boardOpen - t;
     const when = st.phase === "missed" ? `${f.no} left` : board > 0 ? `${f.no} boards in ${TK.mmss(board)}` : `${f.no} boarding now · departs in ${TK.mmss(st.left)}`;
     const what = st.phase === "missed" ? L.st.missed : st.standby && st.phase !== "boarded" ? fill(L.st.standby, { gate: f.gate }) : fill(L.st[st.phase] || "", { gate: f.gate });
+    if (at && st.phase !== "missed" && !st.standby) {
+        if (at === "gate" && st.phase === "passport") return when;
+        if (at === "desk" && st.phase === "booked") return `${when} · check in here`;
+        if (at === "pc" && st.phase === "passport") return `stamped · ${when} · ${f.gate}`;
+        if (at === "pc" && st.phase === "security") return when;
+    }
     return `${when} · ${f.gate} · ${what}`;
 }
 
@@ -110,14 +117,14 @@ function builder(rt, api) {
     B.bake();
 
     // ── hotspots ──
-    rt.hot({ id: "tka", x: I.x + 0.2, z: I.z + 1.0, r: 1.4, label: () => `🎫 TKA · ${statusLine()}`, action: r => desk(r, agent) });
-    rt.hot({ id: "tkaPassport", x: P.x - 0.2, z: P.z + 1.2, r: 1.2, label: () => `🛂 Passport control${S.ticket ? " · " + statusLine() : ""}`, action: r => booth(r, officer) });
+    rt.hot({ id: "tka", x: I.x + 0.2, z: I.z + 1.0, r: 1.4, label: () => `🎫 TKA · ${statusLine(undefined, "desk")}`, action: r => desk(r, agent) });
+    rt.hot({ id: "tkaPassport", x: P.x - 0.2, z: P.z + 1.2, r: 1.2, label: () => `🛂 Passport control${S.ticket ? " · " + statusLine(undefined, "pc") : ""}`, action: r => booth(r, officer) });
     rt.hot({ id: "tkaLounge", x: Lg.x, z: Lg.z - 0.9, r: 1.2, label: "🛋️ Go in the Kugel Lounge", action: r => lounge(r) });
     // the gate desk: boarding (the hall's own desk gag when there's nothing to board)
     const gh = rt.hots.find(h => h.id === "gateDesk");
     if (gh) {
         const orig = gh.action, origLabel = gh.label;
-        gh.label = () => (S.ticket && TK.status().f && TK.status().dir === "out" ? `🎫 Gate 18 · ${statusLine()}` : (typeof origLabel === "function" ? origLabel(rt) : origLabel));
+        gh.label = () => (S.ticket && TK.status().f && TK.status().dir === "out" ? `🎫 Gate 18 · ${statusLine(undefined, "gate")}` : (typeof origLabel === "function" ? origLabel(rt) : origLabel));
         gh.action = async r => { if (S.ticket && S.ticket.leg === "out" && await gateDesk(r)) return; return orig(r, gh); };
         // (her gate's ✋ is the podium's near end, facing the agent — it was wedged between the desk and the seats, the camera
         //  in her hair; the gate seats' "Sit down" a step away stands aside while she's flying from here)

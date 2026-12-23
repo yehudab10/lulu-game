@@ -99,7 +99,7 @@ async function perl(rt, seated = false) {
     try {
         const at = p.p.obj.position; const x = L0.x - 0.95, z = L0.z + 0.2; await new Promise(r => dissolve(() => { at.set(x, 0, z); p.p.obj.rotation.y = Math.atan2(L0.x - x, L0.z - z); r(); }));
         for (;;) {
-            const i = await rt.choose(PERL.name, n > BAR.min ? PERL.found : pick(PERL.ask), [`${n === 2 ? PERL.opts[0] : "Three seltzers"} · ${n * BAR.price} 💰`, PERL.opts[1], PERL.opts[2]], o); if (rt.disposed) return false;
+            const i = await rt.choose(PERL.name, n > BAR.min ? PERL.found : PERL.ask[seated ? 1 : 0], [`${n === 2 ? PERL.opts[0] : "Three seltzers"} · ${n * BAR.price} 💰`, PERL.opts[1], PERL.opts[2]], o); if (rt.disposed) return false;
             if (i === 2) { rt.luluPose = { sit: true, duck: true }; if (Math.random() < Math.pow(BAR.hide, n - 1)) { await rt.say("", PERL.hid, { emoji: "🥤" }); B.drank = true; emit("comedy:hid", {}); return true; } n++; continue; }
             if (i === 1) { const j = await rt.choose(PERL.name, PERL.not, PERL.notOpts, o); if (j !== 0) { B.stands = true; await rt.say(PERL.name, PERL.out, o); return false; } }
             if (!rt.pay(n * BAR.price)) { B.stands = true; await rt.say(PERL.name, PERL.broke, o); return false; }
@@ -114,8 +114,9 @@ function lens(rt, dt, snap, B) {
     B.lx = (B.lx || 0) + (((input.lookX || 0) * 0.8 - (B.lx || 0)) * Math.min(1, dt * 5)); _l.x -= B.lx * 1.8; const f = up ? 52 : 38; if (Math.abs(c.fov - f) > 0.05) { c.fov = f; c.updateProjectionMatrix(); } if (snap || B.camFor !== (me || s)) { B.camFor = me || s; c.position.copy(_e); (B.look || (B.look = new THREE.Vector3())).copy(_l); } const k = 1 - Math.exp(-dt * 4); c.position.lerp(_e, k); B.look.lerp(_l, k); c.lookAt(B.look); return true;
 }
 const colsOff = rt => { const l = rt.cols.filter(c => c.on && /^[thb]/.test(c.id) && c.id !== "back"); for (const c of l) c.on = false; return () => { for (const c of l) c.on = true; }; };
+// (no "is the room busy?" here or in goUp: the ✋ itself makes it busy before it calls us — the chair and the stage had never answered a press)
 async function sit(rt) {
-    const B = rt.data.cm, o = rt.lulu.obj; if (B.seat || rt.busy) return; const free = SEATS.find(s => !mates().some(m => Math.hypot(m.x - s[0], m.z - s[1]) < 0.7)) || SEATS[0], back = colsOff(rt); rt.busy = true; let up = false;
+    const B = rt.data.cm, o = rt.lulu.obj; if (B.seat) return; const free = SEATS.find(s => !mates().some(m => Math.hypot(m.x - s[0], m.z - s[1]) < 0.7)) || SEATS[0], back = colsOff(rt); rt.busy = true; let up = false;
     try {
         await new Promise(r => dissolve(() => { B.seat = free; o.position.set(free[0], 0.02, free[1]); o.rotation.y = 0; rt.luluPose = { sit: true }; rt.camFn = (r2, dt, snap) => lens(r2, dt, snap, B); r(); }));
         if (!B.drank) { B.stands = false; await rt.wait(3.2); if (rt.disposed || !(await perl(rt, true))) return; } rt.luluPose = { sit: true };
@@ -133,7 +134,7 @@ function shout(rt, B, n) { const o = B.at, c = COMICS.find(q => q.id === o.on); 
 
 // ── 🎤 her five minutes ──
 async function goUp(rt, how) {
-    const B = rt.data.cm, P = { emoji: "🎤", person: rt.byId.mc }; if (B.me || rt.busy) return; if (B.guest) return rt.say(MC.name, MC.up, P);
+    const B = rt.data.cm, P = { emoji: "🎤", person: rt.byId.mc }; if (B.me) return; if (B.guest) return rt.say(MC.name, MC.up, P);
     if (how) { const i = await rt.choose(MC.name, how === "asked" ? MC.strike[0] : MC.talk, how === "asked" ? MC.strike[1] : ["Put me on", "I'd rather sit"], P); if (i !== 0 || rt.disposed) return; } return perform(rt);
 }
 export async function perform(rt, quiet = false) {
