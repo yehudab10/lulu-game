@@ -18,7 +18,7 @@ import * as R from "./rules.js";
 import { NOTES } from "./box.js";
 import { solid } from "./mirror.js";
 const fmt = n => Math.round(n).toLocaleString("en-US"), fill = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m)), ln = (l, o = {}) => fill(pick(l), o);
-if (S.days == null) S.days = 0; if (!S.passed) S.passed = 0;
+if (S.days == null) S.days = 0; if (!S.late) S.late = 0;
 /** a letter in her Messages (he writes by hand; it takes him a day) */
 export const letter = text => { try { if (ctx.phone && ctx.phone.inbox) ctx.phone.inbox.post({ thread: "karatnik", from: WHO.k, msg: text, emoji: "💎", color: FACE.k.color }); } catch (e) { console.warn("[jewels] letter", e); } };
 
@@ -37,7 +37,7 @@ export function newDay(d = today(), rnd = Math.random) {
 let dayT = 0; hook("hud", dt => { if ((dayT += dt || 0) < 2) return; dayT = 0; if (live() && (ctx.state === "footRun" || ctx.state === "playing") && !ctx.paused) { newDay(); tellLoose(); } });
 /** a clasp gone loose: she notices it herself, once */
 function tellLoose() { if (ctx.state !== "footRun" || ctx.dialogOpen || !ctx.foot || ctx.foot.phase !== "walk" || !ctx.foot.say) return; for (const [id, o] of Object.entries(S.own)) if (o.tell && !o.at) { delete o.tell; saveSoon(); ctx.foot.say(ctx.foot.obj, fill(pick(B.loose), { p: pieceOf(id).name }), 3.2); return; } }
-NOTES.push(id => { const o = S.own[id], l = []; if (!o) return ""; if (o.eng) l.push(`It says "${o.eng}".`); if (o.loose) l.push("The clasp is loose."); if (o.ins) l.push(`Insured for ${Math.max(0, o.ins - S.days)} more days.`); if (o.at === "held") l.push(`Mr. Karatnik has it until she pays ${fmt(R.owedOn(pieceOf(id).price))}.`); if (o.at === "gone") l.push("Somebody took it."); if (o.known === "glass") l.push("It's glass. Good glass."); if (o.hot) l.push("It has a history."); return l.join(" "); });
+NOTES.push(id => { const o = S.own[id], l = []; if (!o) return ""; if (o.eng) l.push(`It says "${o.eng}".`); if (o.loose) l.push("The clasp is loose."); if (o.ins) l.push(`Insured for ${Math.max(0, o.ins - S.days)} more days.`); if (o.at === "held") l.push(`Mr. Karatnik has it until she pays ${fmt(R.owedOn(pieceOf(id).price))}.`); if (o.at === "gone") l.push("Somebody took it."); if (o.known === "glass") l.push("It's glass. Good glass."); if (o.hot) l.push(S.days - (o.got | 0) < R.N.hot.cool ? "Somebody is still looking for it." : "It has a history."); return l.join(" "); });
 
 // ── her pieces on the little tray: pick one ──
 const SZ = { n: 0.28, e: 0.12, h: 0.20, p: 0.11, b: 0.14, w: 0.14, r: 0.14 };
@@ -55,7 +55,7 @@ export const LOOK = [], DAY = []; const louped = async (rt, id, what) => { for (
 
 export const act = {
     async sell(rt) {
-        const id = await mine(rt, box(), "Sell this one", i => fill(B.sell.word, { n: fmt(P(i).price) })); if (!id) return; sigh(rt); const seen = await louped(rt, id, "sell"); if (seen === "stop") return; const o = rec(id); if (!o) return; const n = R.sellFor(P(id).price, { loose: !!o.loose, hot: !!o.hot, glass: o.known === "glass" }), k = await ask(rt, `${ln(o.hot ? B.sell.hot : o.known === "glass" ? B.sell.glass : B.sell.offer, { n: fmt(n) })}`, [`Sell it · ${fmt(n)} 💰`, "‹ I'll keep it"]); if (k !== 0) return say(rt, pick(B.sell.kept)); lose(id, "sold"); wallet.add(n); sfx.coin(); emit("jewels:sold", { id, n }); return say(rt, ln(B.sell.done));
+        const id = await mine(rt, box(), "Sell this one", i => (rec(i).paid > 0 ? fill(B.sell.word, { n: fmt(P(i).price) }) : B.sell.other)); if (!id) return; sigh(rt); const seen = await louped(rt, id, "sell"); if (seen === "stop") return; const o = rec(id); if (!o) return; const n = o.hot ? R.hotFor(P(id).price, S.days - (o.got | 0)) : R.sellFor(P(id).price, { loose: !!o.loose, glass: o.known === "glass" }), k = await ask(rt, `${ln(o.hot ? B.sell.hot : o.known === "glass" ? B.sell.glass : B.sell.offer, { n: fmt(n) })}`, [`Sell it · ${fmt(n)} 💰`, "‹ I'll keep it"]); if (k !== 0) return say(rt, pick(B.sell.kept)); lose(id, "sold"); wallet.add(n); sfx.coin(); emit("jewels:sold", { id, n }); return say(rt, ln(B.sell.done));
     },
     async loan(rt) {
         const id = await mine(rt, box().filter(i => rec(i).known !== "glass"), "Leave this one", i => fill(B.loan.word, { n: fmt(R.loanOf(P(i).price)), back: fmt(R.owedOn(P(i).price)), d: R.N.loan.days })); if (!id) return; sigh(rt); if (await louped(rt, id, "loan") === "stop" || !rec(id)) return; const n = R.loanOf(P(id).price), k = await ask(rt, ln(B.loan.offer, { n: fmt(n), back: fmt(R.owedOn(P(id).price)), d: R.N.loan.days }), [`Take the ${fmt(n)} coins`, "‹ No, thank you"]); if (k !== 0) return say(rt, pick(B.loan.no)); takeOff(placeOf(id), "loan"); Object.assign(rec(id), { at: "held", since: S.days, warned: 0 }); saveSoon(); wallet.add(n); sfx.coin(); emit("jewels:loan", { id, n }); return say(rt, ln(B.loan.done));
