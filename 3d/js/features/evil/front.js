@@ -84,6 +84,28 @@ const OUT = {
         const T = board(0.4, 0.26, 200, (q, w, h) => { q.fillStyle = "#FFF59D"; q.fillRect(0, 0, w, h); q.fillStyle = "#B71C1C"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = `700 ${h * 0.42}px Fredoka, Arial`; q.fillText(["", "WARM", "90", "900", "YOURS?", "SAT ON"][g], w / 2, h * 0.52, w * 0.9); });
         T.position.set(2.15, 0.62, 0.93); G.add(T);
     },
+    /** A bed on the sidewalk, very nicely made, and more bars round it every notch. */
+    cells(k, g) {
+        const x = 2.1, z = 0.62; k.box(1.5, 0.1, 0.72, "#8D6E63", x, 0.28, z); for (const a of [-0.68, 0.68]) k.box(0.06, 0.62, 0.72, "#6D4C41", x + a, 0.31, z); k.box(1.32, 0.16, 0.66, "#ECEFF1", x, 0.41, z); k.box(0.85, 0.05, 0.68, "#90CAF9", x + 0.22, 0.5, z); k.ball(0.2, "#FFFFFF", x - 0.46, 0.55, z, { sx: 1.2, sy: 0.5, sz: 1.3 }); k.ball(0.035, "#69F0AE", x - 0.46, 0.67, z);
+        const n = g * 3; for (let i = 0; i < n; i++) k.cyl(0.018, 0.018, 1.55, "#546E7A", x - 0.82 + i * 1.64 / Math.max(1, n - 1), 0.78, z + 0.46); for (const y of [0.12, 1.55]) k.box(1.7, 0.05, 0.05, "#455A64", x, y, z + 0.46); if (g > 2) { k.box(0.16, 0.2, 0.07, "#FFD54F", x + 0.5, 0.85, z + 0.5); k.torus(0.055, 0.016, "#B0BEC5", x + 0.5, 0.98, z + 0.5); }
+        for (let i = 0; i < Math.min(3, g - 1); i++) { k.cyl(0.03, 0.03, 1.05, "#B0A48C", -1.4 - i * 0.7, 0.52, 0.8); k.ball(0.06, "#FFD54F", -1.4 - i * 0.7, 1.08, 0.8); if (i) k.box(0.7, 0.05, 0.05, "#B71C1C", -1.05 - i * 0.7, 0.92, 0.8, { rz: 0.05 }); }
+    },
+    /** Two crates, two buckets, a hose between them. It grows on both sides at once. That's neutral. */
+    balloons(k, g) {
+        const C = ["#EF5350", "#42A5F5", "#FFCA28", "#66BB6A", "#AB47BC"]; for (const s of [-1, 1]) { const x = s * 2.0; k.box(0.9, 0.42, 0.56, "#B98B5A", x, 0.21, 0.58); const n = 3 + g * 2; for (let i = 0; i < n; i++) k.ball(0.13 + g * 0.012, C[(i + (s > 0 ? 2 : 0)) % 5], x - 0.3 + (i % 4) * 0.2, 0.48 + Math.floor(i / 4) * 0.19, 0.5 + (i % 2) * 0.17, { sy: 1.12 }, 10); k.box(0.5, 0.2, 0.03, s > 0 ? "#C62828" : "#2E7D32", x, 0.2, 0.875); }
+        if (g > 3) for (const s of [-1, 1]) { k.ball(0.34 + (g - 4) * 0.12, C[s > 0 ? 0 : 1], s * 2.75, 0.42 + (g - 4) * 0.12, 0.7, { sy: 1.1 }, 16); }
+    },
+    /** One potato on a velvet cushion, and behind it the rest of them. */
+    potatoes(k, g) {
+        k.cyl(0.24, 0.28, 0.8, "#4E342E", 1.75, 0.4, 0.7, {}, 16); k.ball(0.25, "#880E4F", 1.75, 0.83, 0.7, { sy: 0.32 }, 14); k.ball(0.13, "#C49A6C", 1.75, 0.97, 0.7, { sx: 1.35, sy: 0.9 }, 12); for (const [a, b] of [[0.06, 0.03], [-0.08, 0.05], [0.0, -0.02]]) k.ball(0.014, "#6D4C41", 1.75 + a, 0.98 + b, 0.82);
+        if (g > 1) k.cyl(0.29, 0.29, 0.5, "#E1F5FE", 1.75, 1.07, 0.7, { m: "glass" }, 18); const n = 2 + g * 2; for (let i = 0; i < n; i++) { const row = i < 4 ? 0 : i < 8 ? 1 : 2, j = i - row * 4; k.ball(0.3, i % 2 ? "#C8A46A" : "#BC9659", -1.45 - j * 0.5 - (row % 2) * 0.22, 0.2 + row * 0.34, 0.55, { sx: 0.9, sy: 0.72, sz: 0.85 }, 10); }
+    },
+    /** Pillows, a candle, and a bowl of keys that fills up. */
+    retreat(k, g) {
+        for (let i = 0; i < 1 + g; i++) k.cyl(0.33 - i * 0.015, 0.36 - i * 0.015, 0.14, ["#AED581", "#FFCC80", "#90CAF9", "#CE93D8", "#80CBC4", "#F48FB1"][i % 6], 1.95, 0.08 + i * 0.145, 0.62, {}, 18); k.cyl(0.05, 0.05, 0.22, "#FFF8E1", 1.95, 0.27 + (1 + g) * 0.145, 0.62, {}, 10); k.ball(0.035, "#FFB300", 1.95, 0.42 + (1 + g) * 0.145, 0.62, { m: "glow", sy: 1.6 });
+        k.box(0.7, 0.55, 0.45, "#8D6E63", -1.75, 0.28, 0.6); k.cyl(0.3, 0.17, 0.17, "#6D4C41", -1.75, 0.64, 0.6, {}, 18); for (let i = 0; i < g * 5; i++) { const a = i * 2.4, r = 0.05 + (i % 4) * 0.055; k.torus(0.035, 0.01, "#FFD54F", -1.75 + Math.cos(a) * r, 0.74 + Math.floor(i / 8) * 0.03, 0.6 + Math.sin(a) * r, { rx: 1.4, ry: a }, Math.PI * 2, 8); k.box(0.02, 0.01, 0.08, "#CFD8DC", -1.75 + Math.cos(a) * (r + 0.05), 0.75 + Math.floor(i / 8) * 0.03, 0.6 + Math.sin(a) * (r + 0.05), { ry: -a }); }
+        for (let i = 0; i < Math.min(3, g); i++) { k.cyl(0.13, 0.1, 0.22, "#A1887F", -2.5 - i * 0.35, 0.11, 0.6, {}, 10); for (let j = 0; j < 5; j++) k.box(0.03, 0.42, 0.05, "#7CB342", -2.5 - i * 0.35 + Math.cos(j * 1.26) * 0.08, 0.38, 0.6 + Math.sin(j * 1.26) * 0.08, { rz: Math.cos(j * 1.26) * -0.35, rx: Math.sin(j * 1.26) * 0.35 }); }
+    },
     /** A rail of leggings, longer every notch, and the starter boxes: a lot of boxes. In a shape. */
     aunts(k, g) {
         const C = ["#EC407A", "#26C6DA", "#FFCA28", "#AB47BC", "#66BB6A", "#FF7043"], w = 1.0 + g * 0.2, x0 = 2.0; for (const s of [-1, 1]) k.cyl(0.025, 0.025, 1.45, "#90A4AE", x0 + s * w / 2, 0.73, 0.55); k.box(w, 0.035, 0.035, "#B0BEC5", x0, 1.45, 0.55);
@@ -243,7 +265,7 @@ async function gesheft(c) {
 async function visitor(id, v, c) {
     const r = S.runs[id], X = SCHEMES[id], n = TUNE.visit.refund; if (!r) return;
     await tell(c, v.open);
-    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine", aunts: "You didn't believe hard enough", geese: "You didn't care enough" }[id], { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan", aunts: "What you need is my seminar", geese: "What you need is a plaque" }[id], "‹ One second"]);
+    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine", aunts: "You didn't believe hard enough", geese: "You didn't care enough", cells: "You were walking like you did it", balloons: "You should have ducked", potatoes: "You should have bought in the spring", retreat: "You're holding on too tight" }[id], { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan", aunts: "What you need is my seminar", geese: "What you need is a plaque", cells: "What you need is a loyalty card", balloons: "What you need is a bigger one", potatoes: "What you need is a subscription", retreat: "What you need is a second retreat" }[id], "‹ One second"]);
     if (i < 0 || i > 3) return;
     const how = keys[i];
     if (how === "refund" && !wallet.spend(n)) { await tell(c, "With WHAT? Your pocket's as empty as the bottle. …Now I feel bad for YOU. That's the worst part."); return; }
@@ -277,6 +299,10 @@ async function offer(id, c) {
 const CARRY = {
     cure: [["#7A5B3A", 0.55, 0.7], ["#8BA83A", 0.35, 0.5], ["#1F4D26", 1.2, 0.3], ["#B98B5A", 0.56, 0.32], ["#C9A646", 0.5, 0.5]],
     holes: [["#263238", 0.6, 0.25], ["#C2410C", 1.2, 0.3], ["#263238", 0.6, 0.25], ["#5A5048", 0.9, 0.5], ["#FF6D00", 0.3, 0.5]],
+    cells: [["#CFD8DC", 1.2, 0.4], ["#263238", 1.2, 0.3], ["#78909C", 0.8, 0.9], ["#FFFFFF", 0.6, 0.25], ["#78909C", 0.8, 0.9]],
+    balloons: [["#EF5350", 0.45, 0.5], ["#01579B", 1.2, 0.3], ["#42A5F5", 0.45, 0.5], ["#B98B5A", 0.7, 0.35], ["#FFCA28", 0.45, 0.5]],
+    potatoes: [["#C8A46A", 0.8, 0.4], ["#4E342E", 1.2, 0.3], ["#BC9659", 0.8, 0.4], ["#D3B27C", 0.8, 0.4], ["#90A4AE", 0.5, 0.5]],
+    retreat: [["#AED581", 0.7, 0.2], ["#4B5D3A", 1.2, 0.3], ["#FFCC80", 0.7, 0.2], ["#8D6E63", 0.5, 0.4], ["#CE93D8", 0.7, 0.2]],
     aunts: [["#F48FB1", 0.4, 0.3], ["#880E4F", 1.2, 0.3], ["#F8BBD0", 0.4, 0.3], ["#EC407A", 0.9, 0.5], ["#B0BEC5", 0.45, 0.8]],
     geese: [["#ECEFF1", 0.7, 0.6], ["#004D5A", 1.2, 0.3], ["#FFD54F", 0.4, 0.5], ["#ECEFF1", 1.0, 0.25], ["#00838F", 0.5, 0.6]],
     loans: [["#8D6E3C", 1.2, 0.5], ["#5B1A1A", 1.2, 0.3], ["#90A4AE", 0.5, 0.5], ["#5D4A3A", 0.9, 0.6], ["#FFE082", 0.35, 0.6]],

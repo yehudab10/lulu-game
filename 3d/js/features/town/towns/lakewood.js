@@ -34,6 +34,8 @@ export default {
     clearings: [          // (features/works/lots.js: empty lots an idea can be built on)
         { block: "2,1", face: "s", w: 22, d: 19, spot: "worksLot1" }, { block: "1,2", face: "n", w: 22, d: 19, spot: "worksLot2" },
     ],
+    // (features/bunker: Lower Lakewood, a glade in the pines on Route 9's right side, driving in. x z = its middle, nx nz = toward the street)
+    glades: [{ x0: 7, x1: 32, z0: -71.5, z1: -44.5, x: 19.6, z: -58, nx: -1, nz: 0, spot: "bunkerLot" }],
     blockDefault: "homes",
     blocks: {
         "1,0": { faces: { s: "townhouses", w: "townhouses" } },

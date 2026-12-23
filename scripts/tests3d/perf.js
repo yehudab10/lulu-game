@@ -402,7 +402,7 @@ module.exports = {
         const base = t.page.url().split("/3d/")[0];
         await guest.goto(`${base}/3d/?test${Q}&party=${code}`);
         const gUntil = async (code, ms = 120000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await guest.evaluate(`(() => { try { const ctx = window.__lulu3d && __lulu3d.ctx; return !!(${code}); } catch (e) { return false; } })()`).catch(() => false)) return true; await sleep(200); } return false; };
-        if (!t.check("the friend joins from the link", await gUntil(`ctx.state === "partyLobby" && ctx.party.connected`))) return;
+        if (!t.check("the friend joins from the link", await gUntil(`ctx.state === "partyLobby" && ctx.party.connected`, 360000))) return;      // (a second page on HIGH beside a first one that needs 0.8 s a frame: two minutes were not enough to load the game on GitHub's machine)
         await t.until(`__lulu3d.ctx.party.players.length === 2`, "two in the lobby", 60000);
         await t.L(`document.getElementById("pt_act_roam") && document.getElementById("pt_act_roam").click()`);
         await sleep(300);
