@@ -13,7 +13,8 @@ import { FLY, LAND, WASH, HOCH, L } from "./data.js";
 import { HELI, STAIRS } from "./model.js";
 import { smooth } from "./path.js";
 import { chop } from "./sound.js";
-import { show } from "./show.js";
+import { show, mine, STOOL } from "./show.js";
+mine.trip = () => R.on;
 
 export const R = { on: null };                            // the trip she is on, or null
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ"), _o = {};
@@ -41,7 +42,9 @@ function legsOf(o) {
     if (S.kind === "roof") for (const p of STAIRS) out.push(S.w(p[0], p[1], p[2]));
     return out;
 }
-const doorOf = (r, side, out) => out.set(side * 1.95, 0, HELI.seatZ).applyMatrix4(r.heli.obj.matrixWorld);
+/** Where she sits in it: at the stick, or (going along with a friend) on the folding stool. */
+const seatOf = (r, s, out) => (s > 0 && r.guest ? out.set(STOOL.x, HELI.floor + 0.04 + STOOL.y, STOOL.z) : out.set(s * HELI.seatX, HELI.floor + 0.04, HELI.seatZ - 0.12));
+const doorOf = (r, side, out) => out.set(side * 1.95, 0, side > 0 && r.guest ? -0.5 : HELI.seatZ).applyMatrix4(r.heli.obj.matrixWorld);
 
 // ── one frame ──
 function step(r, dt, P) {
@@ -51,7 +54,7 @@ function step(r, dt, P) {
     r.heli.pine.visible = r.view !== 2; r.heli.pine.rotation.set(-r.tiltX * 0.8 + Math.sin(r.t * 2.6) * 0.05, 0, -r.lean * 0.9 + Math.sin(r.t * 1.9) * 0.07);
     if (r.phase === "walk" || r.phase === "out") { F.pos.set(o.position.x, 0, o.position.z); r.footY = o.position.y; }
     else anchor(r);
-    r.heli.spin(dt); shade(r); show(r.phase === "walk" || r.phase === "board" || r.phase === "out" ? null : r.heli.obj.position.y); return true;
+    r.heli.spin(dt); shade(r); show(r.phase === "walk" || r.phase === "board" || r.phase === "out" ? null : r.heli.obj.position.y, !!r.guest); return true;
 }
 /** Her place on the ground while she is up there: under her — but never on a lane of the highway, or the traffic would brake for a shadow. */
 function anchor(r) {
@@ -62,11 +65,11 @@ function anchor(r) {
 /** Both of them on their seats, leaning with it. */
 function seat(r, dt) {
     const T = r.heli.tilt; r.heli.obj.updateMatrixWorld(true); T.getWorldQuaternion(_q);
-    for (const [p, s] of [[r.me, 1], [r.hoch, -1]]) { _v.set(s * HELI.seatX, HELI.floor + 0.04, HELI.seatZ - 0.12).applyMatrix4(T.matrixWorld); p.obj.position.copy(_v); p.obj.quaternion.copy(_q); p.obj.visible = !(s > 0 && r.view === 2 && (r.phase === "fly" || r.phase === "land")); }
+    for (const [p, s] of [[r.me, 1], [r.hoch, -1]]) { seatOf(r, s, _v).applyMatrix4(T.matrixWorld); p.obj.position.copy(_v); p.obj.quaternion.copy(_q); p.obj.visible = !(s > 0 && r.view === 2 && (r.phase === "fly" || r.phase === "land")); }
     const talk = r.talkT > 0; r.talkT = Math.max(0, (r.talkT || 0) - dt);
     r.me.update(dt, { sit: true, idle: false }); r.hoch.update(dt, { sit: true, talk, idle: false });
     const L1 = r.me.limbs, H1 = r.hoch.limbs; if (r.phase === "fly" || r.phase === "land" || r.phase === "lift") {
-        if (L1 && L1.Arm_R) L1.Arm_R.rotation.set(-0.95 + r.vy * 0.012, 0, 0.12 - r.vx * 0.012);          // (her hand is on the stick, and it goes where the stick goes)
+        if (L1 && L1.Arm_R && !r.guest) L1.Arm_R.rotation.set(-0.95 + r.vy * 0.012, 0, 0.12 - r.vx * 0.012);          // (her hand is on the stick, and it goes where the stick goes)
         if (H1 && r.held > 0) { if (H1.Arm_L) H1.Arm_L.rotation.set(-2.9, 0, 0.25); if (H1.Arm_R) H1.Arm_R.rotation.set(-2.9, 0, -0.25); } else if (H1 && H1.Arm_L) { H1.Arm_L.rotation.set(-2.05, 0, -0.62); H1.Arm_R.rotation.set(-2.05, 0, 0.62); }      // (both hands over his eyes; or on the ceiling)
         if (H1 && H1.Head) H1.Head.rotation.x = 0.32;
     }
@@ -96,8 +99,8 @@ const PH = {
     /** Up on the step and in: seen from the front, level. */
     board(r, dt) {
         const u = smooth(r.t / 1.15), T = r.heli.tilt; T.updateMatrixWorld(true);
-        for (const [p, s, from] of [[r.me, 1, r.b1], [r.hoch, -1, r.b2]]) { _v.set(s * HELI.seatX, HELI.floor + 0.04, HELI.seatZ - 0.12).applyMatrix4(T.matrixWorld); p.obj.position.lerpVectors(from, _v, u); p.obj.position.y += Math.sin(u * Math.PI) * 0.35; p.obj.rotation.set(0, wrap(r.h + (1 - u) * s * -Math.PI / 2), 0); p.update(dt, { sit: u > 0.55, walk: u < 0.5 ? 1.6 : 0 }); }
-        once(r, "step", () => tone(300, 0.06, "triangle", 0.06)); if (r.t >= 1.2) { once(r, "seat", () => hoch(r, pick(L.seat), 3.4)); if (ctx.cutscene) ctx.cutscene.end(r.scene); go(r, "spool"); }
+        for (const [p, s, from] of [[r.me, 1, r.b1], [r.hoch, -1, r.b2]]) { seatOf(r, s, _v).applyMatrix4(T.matrixWorld); p.obj.position.lerpVectors(from, _v, u); p.obj.position.y += Math.sin(u * Math.PI) * 0.35; p.obj.rotation.set(0, wrap(r.h + (1 - u) * s * -Math.PI / 2), 0); p.update(dt, { sit: u > 0.55, walk: u < 0.5 ? 1.6 : 0 }); }
+        once(r, "step", () => tone(300, 0.06, "triangle", 0.06)); if (r.t >= 1.2) { once(r, "seat", () => hoch(r, pick(r.guest ? L.guest.sit : L.seat), 3.4)); if (ctx.cutscene) ctx.cutscene.end(r.scene); go(r, "spool"); }
     },
     spool(r, dt) {
         const k = smooth(r.t / FLY.spool); r.heli.setSpin(k); chop(k * 0.8, k); wash(r, dt, k); seat(r, dt); r.heli.tilt.position.y = Math.sin(r.t * 31) * 0.012 * k;
@@ -108,14 +111,14 @@ const PH = {
     lift(r, dt) {
         const u = smooth(r.t / FLY.liftT), p = r.heli.obj.position; p.set(r.from.pad.x, r.from.pad.y + FLY.lift * u, r.from.pad.z); r.h = r.h0 + wrap(r.h1 - r.h0) * smooth((r.t - 0.9) / (FLY.liftT - 0.9)); lean(r, dt, 0, 0, Math.sin(r.t * 1.7) * 0.035); fly(r, dt); wash(r, dt, 1 - u * 0.7);
         if (r.t > 1.3) once(r, "lift", () => hoch(r, pick(L.lift), 3.8)); if (ctx.town && ctx.town.above && r.t > 0.4) ctx.town.above(true);
-        if (r.t >= FLY.liftT) { r.s = 0; r.ft = 0; go(r, "fly"); how(r, L.howFly); }
+        if (r.t >= FLY.liftT) { r.s = 0; r.ft = 0; go(r, "fly"); if (!r.guest) how(r, L.howFly); }
     },
     fly(r, dt, P) {
         // (the town ahead has to stand before she comes over it: she waits in the air — a wide breath, not a stop)
         const A = r.path, left = A.len - r.s; if (!r.round) hold(r, left);
-        r.ft += dt * (r.wait ? 0.25 : 1); r.s = A.sAt(r.ft); const q = A.at(r.s, _o), lim = smooth(Math.min(r.s, A.len - r.s) / 380) * (r.round ? 0.5 : 1);
+        r.ft += dt * (r.wait ? 0.25 : 1) * (r.guest ? follow(r, dt) : 1); r.s = A.sAt(r.ft); const q = A.at(r.s, _o), lim = smooth(Math.min(r.s, A.len - r.s) / 380) * (r.round ? 0.5 : 1);
         // her hand
-        const mx = ctx.dialogOpen ? 0 : clamp(input.moveX || 0, -1, 1), my = ctx.dialogOpen ? 0 : clamp(input.moveY || 0, -1, 1), g = r.held > 0 ? 1.25 : 1;
+        const mx = ctx.dialogOpen || r.guest ? 0 : clamp(input.moveX || 0, -1, 1), my = ctx.dialogOpen || r.guest ? 0 : clamp(input.moveY || 0, -1, 1), g = r.held > 0 ? 1.25 : 1;
         r.vx += (mx * FLY.stick * g - r.vx) * Math.min(1, dt * 2.2); r.vy += (my * FLY.stickY - r.vy) * Math.min(1, dt * 2.2);
         beats(r, dt, q);
         r.sx = clamp(r.sx + (r.vx + (r.gust || 0)) * dt, -FLY.side, FLY.side); r.sy = clamp(r.sy + r.vy * dt, -FLY.vert, FLY.vert);
@@ -124,14 +127,14 @@ const PH = {
         r.h = q.h; const rx = -Math.cos(q.h), rz = Math.sin(q.h), off = r.sx * lim; r.heli.obj.position.set(q.x + rx * off, Math.max(y, r.to.pad.y + 6), q.z + rz * off);
         lean(r, dt, clamp(0.05 + (A.vAt(r.s) / FLY.v) * 0.12, 0, 0.2), 0, q.bank + r.vx * 0.017 + r.roll + (r.hopT > 0 ? Math.sin(r.hopT * 9) * 0.16 : 0)); fly(r, dt); wash(r, dt, 0);
         // 😌 the long way made short
-        const can = !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
+        const can = !r.guest && !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
         if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working)
         if (can && P.interact) nap(r);
-        if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); how(r, r.to.kind === "ledge" ? L.howRoof : L.how); hoch(r, pick(r.to.kind === "ledge" ? L.hall.land : L.land[r.to.town] || L.land.midwood), 4); }
+        if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); if (!r.guest) how(r, r.to.kind === "ledge" ? L.howRoof : L.how); hoch(r, pick(r.to.kind === "ledge" ? L.hall.land : L.land[r.to.town] || L.land.midwood), 4); }
     },
     /** Straight above the letter: she holds it there while it sinks. */
     land(r, dt) {
-        const u = clamp(r.t / LAND.t, 0, 1), mx = clamp(input.moveX || 0, -1, 1), my = clamp(input.moveY || 0, -1, 1), a = r.a0 + r.t * 0.55, k = LAND.wind * (0.5 + u);
+        const u = clamp(r.t / LAND.t, 0, 1), mx = r.guest ? 0 : clamp(input.moveX || 0, -1, 1), my = r.guest ? 0 : clamp(input.moveY || 0, -1, 1), a = r.a0 + r.t * 0.55, k = r.guest ? 0 : LAND.wind * (0.5 + u);
         // (up on the stick is away from the lens, whichever way it looks)
         const yaw = r.lensYaw == null ? r.h : r.lensYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), ax = (fx * my - fz * mx) * LAND.push + Math.sin(a) * k, az = (fz * my + fx * mx) * LAND.push + Math.cos(a * 1.3) * k;
         r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
@@ -161,6 +164,11 @@ function shade(r) {
 }
 function wash(r, dt, k) { const p = r.heli.obj.position, S = r.phase === "land" || r.phase === "down" ? r.to : r.from, g = S.kind === "field" ? 0 : S.pad.y; if (r.wash) r.wash.tick(dt, ctx.time, p.x, p.z, g, p.y - g < WASH.high ? k * clamp(1.25 - (p.y - g) / WASH.high, 0, 1) : 0); }
 
+/** Along with a friend: it goes where hers goes (her copy, as this screen sees it), and carries on by itself if she is lost on the way. → how fast time runs */
+function follow(r, dt) {
+    const l = mine.lead; if (!l || ctx.time - l.at > 2) { r.sx *= 1 - Math.min(1, dt * 0.5); return 1; } const s = r.path.near(l.x, l.z, r.s), q = r.path.at(r.s, _o), rx = -Math.cos(q.h), rz = Math.sin(q.h), off = clamp((l.x - q.x) * rx + (l.z - q.z) * rz, -FLY.side, FLY.side);
+    r.sx += (off - r.sx) * Math.min(1, dt * 1.2); return clamp(1 + (s - r.s) / 90, 0.5, 1.8);
+}
 /** The town she is going to must stand before she gets there (and the one she left be let go): build it in slices, slow down if it isn't ready. */
 function hold(r, left) {
     r.wait = false; const T = ctx.town, id = r.to.town; if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
@@ -209,7 +217,7 @@ function nap(r) {
 function aim(r, u) { if (!r.ring) { r.ring = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.85, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.85, depthWrite: false })); r.ring.renderOrder = 5; ctx.scene.add(r.ring); } const p = r.heli.obj.position, d = Math.hypot(r.lx, r.lz); r.ring.position.set(p.x, r.pt.y + 0.14, p.z); r.ring.scale.setScalar(1.35 - u * 0.35); r.ring.material.color.set(d < LAND.near ? "#69F0AE" : "#FFFFFF"); r.ring.material.opacity = 0.85 * (1 - u * u * u); }
 function unring(r) { if (r.ring) { r.ring.removeFromParent(); r.ring.geometry.dispose(); r.ring.material.dispose(); r.ring = null; } }
 function touch(r) {
-    const d = Math.hypot(r.lx, r.lz); unring(r); H.prompt(""); r.how = r.to.kind === "ledge" ? "roof" : d < LAND.near ? "perfect" : r.to.kind === "roof" && d > LAND.sheet ? "laundry" : "beside"; if (r.how === "laundry") sheet(r);
+    const d = Math.hypot(r.lx, r.lz); unring(r); H.prompt(""); r.how = r.guest ? "guest" : r.to.kind === "ledge" ? "roof" : d < LAND.near ? "perfect" : r.to.kind === "roof" && d > LAND.sheet ? "laundry" : "beside"; if (r.how === "laundry") sheet(r);
     const pool = r.to.pool && r.to.pool(); if (pool && Math.hypot(pool.x - r.heli.obj.position.x, pool.z - r.heli.obj.position.z) < 3.2) { r.how = "pool"; r.heli.obj.position.set(pool.x, r.pt.y + 0.16, pool.z); sfx.splash(); noise(0.7, 0.2, 700); }
     noise(0.18, 0.16, r.how === "perfect" ? 200 : 120); rumble(r.how === "perfect" ? 0.2 : 0.7, 0.4, r.how === "perfect" ? 160 : 420); if (r.how === "perfect") sfx.fanfare(); r.view = 0; r.viewT = 0; r.snap = false; go(r, "down");
 }

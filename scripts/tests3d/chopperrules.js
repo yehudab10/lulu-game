@@ -3,7 +3,7 @@
 module.exports = {
   name: "chopperrules", query: "&enable=chopper",
   async run(t) {
-    const src = await t.L(`Promise.all(["index", "fly", "path", "data", "place", "model", "wash", "sound", "show"].map(f => fetch("./js/features/chopper/" + f + ".js").then(r => r.text()))).then(a => a.join("\\n"))`);
+    const src = await t.L(`Promise.all(["index", "fly", "path", "data", "place", "model", "wash", "sound", "show", "own", "block", "roof"].map(f => fetch("./js/features/chopper/" + f + ".js").then(r => r.text()))).then(a => a.join("\\n"))`);
     t.check("golden rule 5: nothing here can add a coin", !/wallet\.add\(|addCoins\(|\.star\(/.test(src));
     const W = await t.L(`import("./js/features/chopper/data.js").then(D => { const out = []; const walk = (v, k) => { if (typeof v === "string") { if (!/^(how|howFly|howHold|where|eyes|shut|shabbos)/.test(k)) out.push(v); } else if (Array.isArray(v)) v.forEach(x => walk(x, k)); else if (v && typeof v === "object") for (const q in v) walk(v[q], k || q); }; for (const k in D.L) walk(D.L[k], k); return out; })`);
     const long = W.filter(s => s.length > 120); t.check(`${W.length} lines, none too long for a bubble`, W.length > 60 && !long.length, long); t.check("no model's name, nothing holy in a joke", !W.some(s => /baruch|siddur|torah|tefil|sheitel|sukkah/i.test(s)), W.filter(s => /baruch|siddur|torah|tefil|sheitel|sukkah/i.test(s)));
@@ -14,6 +14,8 @@ module.exports = {
       return { there: one(M.between(H, A, B, F), A, B), home: one(M.between(H, B, A, F), B, A), town }; })`);
     for (const k of ["there", "home"]) { const p = P[k]; t.check(`${k}: ${Math.round(p.len)} m in ${Math.round(p.dur)} s, at most ${Math.round(p.vmax)} m/s, ${p.low.toFixed(0)}–${p.high.toFixed(0)} m up, it ends over the pad`, p.dur > 110 && p.dur < 180 && p.vmax < 75 && p.low > 40 && p.high < 70 && p.miss < 0.5 && p.back < 0.5, p); t.check(`${k}: no jerk in it (turns ${p.turn.toFixed(2)} rad/s, climbs ${p.climb.toFixed(1)} m/s)`, p.turn < 1.2 && p.climb < 16, p); }
     P.town.forEach((p, i) => t.check(`once around ${["Midwood", "Lakewood"][i]}: ${Math.round(p.dur)} s, home on its own pad`, p.dur > 40 && p.dur < 100 && p.miss < 0.5 && p.turn < 1.4, p));
+    const O = await t.L(`Promise.all([import("./js/features/chopper/own.js"), import("./js/core/save.js"), import("./js/features/chopper/data.js")]).then(([W, V, D]) => { const w = V.wallet, S = { spent: 0 }, o = {}; o.no = W.buy(S) && !S.mine; w.add(D.OWN.price + 700); const c = w.coins; W.buy(S); o.paid = c - w.coins; o.mine = S.mine; o.fuel = W.cost(S, "far"); S.day = 10; const k = w.coins; o.d1 = W.day(S, 11); o.hangar = k - w.coins; o.again = W.day(S, 11); w.spend(w.coins); o.d2 = W.day(S, 12); o.d3 = W.day(S, 13); o.left = S.mine; o.back = w.coins; return o; })`);
+    t.check("hers: 64,000 once, fuel instead of the fare, the hangar once a played day, two days owing and it's gone; nothing comes back", O.no && O.paid === 64000 && O.mine === 1 && O.fuel === 60 && O.d1 === "paid" && O.hangar === 320 && O.again === "" && O.d2 === "owes" && O.d3 === "gone" && O.left === 0 && O.back === 0, O);
     const M = await t.L(`Promise.all([import("./js/features/chopper/path.js"), import("./js/features/chopper/place.js")]).then(([a, P]) => { const r = P.SITES.midwood; return { off: P.chopperClearing({ u: 1 }).length, h: Math.hypot(P.inTown("midwood", 0, 5).x - r.x, P.inTown("midwood", 0, 5).z - r.z) }; })`); t.check("the lot is town data", M.off === 1 && Math.abs(M.h - 5) < 1e-6);
   },
 };

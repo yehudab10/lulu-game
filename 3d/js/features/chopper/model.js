@@ -55,6 +55,7 @@ export function buildHeli(o = {}) {
         b.box(0.5, 0.05, 0.36, STEEL, s * 1.3, 0.46, 0.5); b.beam([s * 1.1, 0.62, 0.5], [s * 1.44, 0.46, 0.5], 0.05, STEEL);                                    // the step
         b.cyl(0.13, 0.13, 0.34, DARK, s * 0.66, 2.62, -1.72, { rx: Math.PI / 2 }, 10);                                        // exhausts
     }
+    b.cyl(0.24, 0.24, 0.06, "#66BB6A", 0, HELI.floor + 0.42, -0.2, {}, 14); for (const s of [-1, 1]) { b.beam([s * 0.2, HELI.floor, -0.36], [-s * 0.16, HELI.floor + 0.4, -0.04], 0.04, STEEL); b.beam([s * 0.2, HELI.floor, -0.04], [-s * 0.16, HELI.floor + 0.4, -0.36], 0.04, STEEL); }          // the folding stool in back
     // the dash with its dials, the pilot's stick + hers, a pine tree that smells of pickles
     b.box(1.5, 0.42, 0.3, DARK, 0, HELI.floor + 0.34, 1.62, { rx: -0.35 }); for (let i = 0; i < 5; i++) b.cyl(0.1, 0.1, 0.03, i === 2 ? "#FFF6DC" : "#E8EEF2", -0.52 + i * 0.26, HELI.floor + 0.5, 1.5, { rx: Math.PI / 2 - 0.35 }, 12);
     for (const x of [-0.52, 0.52]) { b.beam([x, HELI.floor, 1.2], [x, HELI.floor + 0.62, 1.05], 0.05, DARK); b.ball(0.075, x > 0 ? "#FFD54F" : "#B71C1C", x, HELI.floor + 0.66, 1.04, {}, 8); }
