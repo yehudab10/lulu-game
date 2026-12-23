@@ -52,7 +52,7 @@ export function init(H) {
     const V = { by: "new", q: "", p: 0, rows: null, more: false, busy: false, off: false, sure: "", note: null, sending: false, pick: false, live: true };
     const go = (o, sel) => { const a = H.api(); if (!a) return; a.refresh(o); if (sel) a.focus(sel); };
     /** Something came back from the relay: draw it, unless she is in the middle of typing. */
-    const soft = page => { if (NAV.page !== page || !H.onScreen()) return; const e = document.activeElement; if (e && e.closest && e.closest("#lpApp input, #lpApp textarea")) return; go(); };
+    const soft = page => { if (NAV.page !== page || !H.onScreen()) return; const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && V.el && V.el.contains(e)) return; go(); };
 
     // ── the Grove's apps on this phone ──
     let GOT = null;
@@ -151,7 +151,7 @@ export function init(H) {
     const stale = () => N.stale();
     async function send(d) {
         const I = inspect(d.src, undefined); if (!I.ok) { V.note = I; return go({ top: true }); }
-        V.sending = true; V.note = null; go(undefined, `[data-do="send"]`); const a = mineOf(d), r = await N.post("submit", Object.assign({ src: d.src, rules: 1 }, a ? { id: a.id } : {})); V.sending = false;
+        V.sending = true; V.note = null; go(undefined, `[data-do="send"]`); const a = mineOf(d), r = await N.post("submit", Object.assign({ src: d.src, rules: 1 }, d.ai ? { ai: 1 } : {}, a ? { id: a.id } : {})); V.sending = false;
         if (!r.ok) { V.note = r; if (r.why === "offline" || r.why === "rate") V.note = { why: "offline" }; } else { d.g = r.id; d.gs = hash(I.app.src); WS.write(); await N.mine(true); H.toast(r.ahead > 0 ? `Sent! ${r.ahead} ahead of it.` : "Sent!"); emit("apps:sent", { id: d.id }); }
         if (NAV.page === "send" && H.onScreen()) go({ top: true }); return r;
     }
@@ -225,8 +225,8 @@ export function init(H) {
     return {
         check, ensure, isDown, state, strip, mark, openSend, openGrove, openApp, missing, infoHtml, info, homeHtml, lost, fetchBack, can, V, N, G, got, hash, send, stale,
         /** → true when the page is one of mine and it's drawn */
-        draw(el) {
-            if (NAV.page === "send") { WS.load(); const d = WS.byId(NAV.id); if (!d || !N.ready()) return false; drawSend(el, d); return true; }
+        draw(el) {          // (into whatever box it is given: the phone today, a wider screen some day)
+            V.el = el; if (NAV.page === "send") { WS.load(); const d = WS.byId(NAV.id); if (!d || !N.ready()) return false; drawSend(el, d); return true; }
             if (NAV.page === "grove") { if (!N.ready()) return false; if (!V.rows && !V.busy && !V.off) load(true); drawGrove(el); return true; }
             if (NAV.page === "src" || NAV.page === "wrong") { const a = REG.get(NAV.id); if (!a || !a.grove) return false; (NAV.page === "src" ? drawSrc : drawWrong)(el, a); return true; }
             return false;

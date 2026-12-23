@@ -77,11 +77,11 @@ function load() {
     const j = safe(() => JSON.parse(localStorage.getItem(TUNE.draftKey) || "null"), null);
     if (j && typeof j === "object" && Array.isArray(j.list)) {
         D.n = Math.max(1, Math.min(999999, j.n | 0));
-        for (const d of j.list.slice(0, TUNE.draftsKept)) if (d && typeof d.src === "string" && d.src.length <= LIMITS.src * 2 && /^my\.\d{1,6}$/.test(d.id) && !D.list.some(x => x.id === d.id)) D.list.push(Object.assign({ id: d.id, src: d.src, at: +d.at || 0 }, /^a[a-z0-9]{5,16}$/.test(d.g) ? { g: d.g, gs: String(d.gs || "") } : {}));          // (g: this draft's app in the Grove · gs: a mark of the text that was sent)
+        for (const d of j.list.slice(0, TUNE.draftsKept)) if (d && typeof d.src === "string" && d.src.length <= LIMITS.src * 2 && /^my\.\d{1,6}$/.test(d.id) && !D.list.some(x => x.id === d.id)) D.list.push(Object.assign({ id: d.id, src: d.src, at: +d.at || 0 }, /^a[a-z0-9]{5,16}$/.test(d.g) ? { g: d.g, gs: String(d.gs || "") } : {}, d.ai ? { ai: 1 } : {}));          // (g: this draft's app in the Grove · gs: a mark of the text that was sent)
     }
     for (const d of D.list) sync(d);
 }
-function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => (d.g ? { id: d.id, src: d.src, at: d.at, g: d.g, gs: d.gs } : { id: d.id, src: d.src, at: d.at })) })); return true; }, false); }
+function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {})) })); return true; }, false); }
 const cap = () => DRAFTS[H.tier()] || 0;
 const byId = id => D.list.find(d => d.id === id) || null;
 const cur = () => byId(H.NAV.id);

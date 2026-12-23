@@ -114,7 +114,7 @@ export function createApps(q, opts = {}) {
   // ── rows → what a phone gets ──
   const get = (id) => (ID_RE.test(String(id)) ? q("SELECT * FROM grove_apps WHERE id = ?", String(id))[0] : null) || null;
   const ver = (id, v) => q("SELECT * FROM grove_vers WHERE id = ? AND v = ?", id, v)[0] || null;
-  const face = (m) => ({ n: m.name, g: m.glyph, c: m.colour, a: m.about, s: m.perms, t: m.tier || 0 });
+  const face = (m) => ({ n: m.name, g: m.glyph, c: m.colour, a: m.about, s: m.perms, t: m.tier || 0, ...(m.ai ? { ai: 1 } : {}) });
   /** An app in the Grove, for everybody: its maker's username and her maker's number (so a phone can hide her); never an account id. */
   const card = (r) => Object.assign({ id: r.id, v: r.v, o: nameOf(r.owner), m: makerNo(r.owner), r: ranks().get(r.owner) || 0, k: r.keeps, at: r.at }, face(J(r.meta, {})));
   const news = (r, now) => q("UPDATE grove_apps SET news = ? WHERE id = ?", now, r.id);
@@ -237,7 +237,7 @@ export function createApps(q, opts = {}) {
       let id = ""; do id = "a" + (now % 2176782336).toString(36) + Math.floor(rand() * 46656).toString(36).padStart(3, "0"); while (q("SELECT 1 AS k FROM grove_apps WHERE id = ?", id).length);
       q("INSERT INTO grove_apps (id, owner, st, made) VALUES (?, ?, 'new', ?)", id, pid, now); r = get(id);
     }
-    const { src, ...m } = I.app, v = r.top + 1;
+    const { src, ...m } = I.app, v = r.top + 1; if (body.ai) m.ai = 1;          // (ai: this draft was written from a sentence, "Describe it": a reviewer is told)
     if (waits) q("DELETE FROM grove_vers WHERE id = ? AND v = ?", r.id, r.top);          // (a newer one takes the waiting one's place; what a reviewer has open is then "gone")
     q("INSERT INTO grove_vers (id, v, st, nkey, meta, src, notes, at) VALUES (?, ?, 'wait', ?, ?, ?, ?, ?)", r.id, v, key, JSON.stringify(m), src, JSON.stringify(I.notes), waits ? old.at : now);
     q("UPDATE grove_apps SET top = ? WHERE id = ?", v, r.id); trim(get(r.id)); touched();
