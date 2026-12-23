@@ -111,10 +111,11 @@ module.exports = {
         //  counted as one of 0.7)
         await t.L(`import("./js/core/ctx.js").then(m => { const W = window.__walkoff = { jump: 0, n: 0, prev: null, live: true }; m.hook("prerenderView", () => { const rt = window.__interiors.room; if (!W.live || !rt) return;
           const p = rt.set.camera.position; if (W.prev) { W.jump = Math.max(W.jump, Math.hypot(p.x - W.prev[0], p.y - W.prev[1], p.z - W.prev[2])); W.n++; } W.prev = [p.x, p.y, p.z]; }); })`);
-        await g(`(() => { const r = ${R}; r.lulu.obj.position.x += 1.0; return true; })()`);
-        await t.frames(4);
-        const on = await g(`!!(${R}.camShot && ${R}.camShot.on)`);
-        await t.frames(40);
+        // (she WALKS off, down the stick: put a whole metre aside in one frame, as this did, the lens followed that metre)
+        await t.stick(0, 1);
+        const gone = await t.until(`(r => !(r.camShot && r.camShot.on))(window.__interiors.room)`, "the shot lets go as she walks", 4000);
+        const on = !gone;
+        await t.frames(30); await t.stick(0, 0); await t.frames(10);
         const { jump, n: seen } = await t.L(`(window.__walkoff.live = false, window.__walkoff)`);
         t.check("…measured frame by frame", seen >= 30, String(seen));
         t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);
