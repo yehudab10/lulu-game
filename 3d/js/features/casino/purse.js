@@ -54,7 +54,7 @@ export function take(n, game = "slots") {
     if (!wallet.spend(n)) return false;
     S.seq++; S.net -= n; S.bet += n;
     if (n > S.big) S.big = n;
-    V.lost += n;
+    V.lost += n; V.played = true;
     saveNow(); writeLedger();
     emit("stat", { id: "casinoBets", n: 1 });
     return true;
@@ -94,8 +94,10 @@ export function collect(r) {
 }
 
 // ── the visit (walked in → walked out) ──
-export const V = { inside: false, walkIn: 0, lost: 0, warned: false };
-export function visitStart() { V.inside = true; V.walkIn = wallet.coins; V.lost = 0; V.warned = false; S.visits++; saveNow(); }
+export const V = { inside: false, walkIn: 0, net0: 0, played: false, lost: 0, warned: false };
+export function visitStart() { V.inside = true; V.walkIn = wallet.coins; V.net0 = S.net; V.played = false; V.lost = 0; V.warned = false; S.visits++; saveNow(); }
+/** What the games made her (+) or cost her (−) since she walked in; null = she hasn't bet yet. */
+export const tonight = () => (V.played ? Math.round(S.net - V.net0) : null);
 export function visitEnd() { V.inside = false; }
 /** The joke notice is due (once a visit): she's lost over 80 % of what she walked in with. → true the once. */
 export function warnDue() {

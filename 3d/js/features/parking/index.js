@@ -1090,6 +1090,8 @@ function boardTick(dt) {
 }
 function say(c, text, secs = 2.6) {
     if (!c || !c.person || !text) return;
+    // (the shared bubble keeps itself on the screen, clear of the HUD: the old sprite ran off an upright phone, under the speedometer)
+    if (ctx.enabled("banter") && ctx.banter && ctx.banter.bubble && ctx.banter.bubble(text, c.person.obj, { dur: secs, y: 2.45, own: true })) { removeBubble(); return; }
     showBubble(c.person.obj, text, 2.45, secs, true);
 }
 
