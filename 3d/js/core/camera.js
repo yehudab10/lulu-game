@@ -39,7 +39,7 @@ const st = { mode: save3d.cam || 0, shift: 0, shiftOn: false, yaw: 0, lookYaw: 0
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
-const bl = { on: false, fresh: false, arc: 0, ab: null, sg: 0, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3(), fo0: new THREE.Vector3() };
+const bl = { clip: 1e9, on: false, fresh: false, arc: 0, ab: null, sg: 0, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3(), fo0: new THREE.Vector3() };
 const ease = k => k * k * (3 - 2 * k);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -375,6 +375,9 @@ function applyBlend(dt) {
         if (camera.position.distanceTo(bl.pos) > BLEND_MAX) { bl.on = false; return; }      // a teleport: cut
         // (round her the short way if that's clear of walls — checked once, against where the rig stands now —, else the
         //  long way, else the straight chord)
+        // (no focus given and a wall on the straight way: round her then — ci/polish-road)
+        bl.clip = 1e9;
+        if (!bl.focus && chordBlocked(camera.position)) bl.focus = whoNow;
         const fo = bl.focus ? (typeof bl.focus === "function" ? bl.focus() : bl.focus) : null;
         bl.arc = 0;
         if (fo) { bl.fo0.copy(fo); rigBearing(camera, fo); for (const w of [1, -1]) { bl.sg = 0; if (arcClear(fo, camera.position, w)) { bl.arc = w; break; } } }
@@ -398,8 +401,14 @@ function applyBlend(dt) {
         if (D > 0.6) {
             let r = null;
             try { r = SEEF.clip(SEEF.piv, _v.x / D, _v.y / D, _v.z / D, D); } catch (err) { r = null; }
-            const lim = r == null ? D : typeof r === "number" ? r : r.d;
-            if (lim < D - 0.3) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
+            const lim = r == null ? D : typeof r === "number" ? r : r.d != null ? r.d : D;
+            // (ci/polish-road: held in on her side of the wall and let out again as it clears, the glide goes on. It used to CUT to
+            //  the rig, 6–22 m in one frame: her let out of a friend's car as he's arrested. Only a wall right at her, or one far
+            //  off from a picture that never was of her, still cuts)
+            if (lim < D - 0.3 && (lim < 1.3 || D - lim > 9)) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
+            const want = lim < D - 0.3 ? lim : D;
+            bl.clip = want < bl.clip ? want : Math.min(want, bl.clip + dt * 12);
+            if (bl.clip < D) camera.position.copy(SEEF.piv).addScaledVector(_v, bl.clip / D);
         }
     }
     if (bl.focus) {
@@ -469,6 +478,20 @@ function arcClear(fo, to, way) {
         if (lim < D - 0.3) return false;
     }
     return true;
+}
+const whoNow = () => SEEF.who;
+/** A wall on the straight way from the old picture to `to`, as seen from her? */
+function chordBlocked(to) {
+    if (SEEF.f !== ctx.frames || !SEEF.clip) return false;
+    for (const e of [0.2, 0.4, 0.6, 0.8]) {
+        _v.lerpVectors(bl.pos, to, e).sub(SEEF.piv);
+        const D = _v.length();
+        if (D < 0.6) return true;          // (straight through her)
+        let r = null;
+        try { r = SEEF.clip(SEEF.piv, _v.x / D, _v.y / D, _v.z / D, D); } catch (err) { r = null; }
+        if ((r == null ? D : typeof r === "number" ? r : r.d != null ? r.d : D) < D - 0.3) return true;
+    }
+    return false;
 }
 /** The last frame the camera CUT on its own (a glide stopped at a wall) — tests: a declared cut, not a glitch. */
 const CUT = { f: -9 };
