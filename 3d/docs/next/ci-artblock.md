@@ -110,6 +110,7 @@ Not better: the download (+ 50 to + 225 KB for one outfit; today's clothes are d
 3. Tests that look for today's eleven meshes under `SMOKE3D_QUERY="&newlulu=1"`: `lulu` (5 checks), `luluskeleton` (1). `newlulu` is hers.
 4. Numbers in the running game (LOW, MEDIUM, alternated pairs), memory (`scripts/artblock/memory.js`), the packed picture on a chip that has the format: none of it measured. A lighter download: the `.bin` files are not squeezed (a server that zips them would halve them).
 5. Going live: move `3d/trial/lulu/` into `3d/assets/`, `doll.js › DIR`, `NEW.on`; drop `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js`; FEATURES.md, ARCHITECTURE, a what's-new note.
+**Tests** (this machine, 2026-12-23): with the switch on: `clothes`, `clothesjfk`, `lulucarry`, `newlulu` green, `lulu` + `luluskeleton` red as in 3. With it off: `clothes`, `lulu`, `luluskeleton`, `lulucarry`, `artblockcloth` green; `artblockpeople` swings ("they change behind her back": red on `2d104f3` too, before any of this, green on this branch when run again). NOT run: everything else `affected.js` names; the branch isn't merged with today's main.
 **To see her:** `lulu.boats/3d/?newlulu=1` once this is on main; from the branch: `npm run serve`.
 
 ## The brief for the new Lulu and her clothes (hand-over, 2026-12-23, night; for a fresh session)
