@@ -184,7 +184,7 @@ function buildExchange(rt) {
     // the traders (instanced): up to every one of them at the open
     // (near her camera: the full figure; past EX.far the thin far figure; past EX.lod homes' 70-triangle crowd figure — one draw)
     rt.data.rigs = crowd(rt, TRADERS.length + EXTRAS.length, "wallst-floor");
-    rt.data.lod = new LodCrowd(TRADERS.length); rt.add(rt.data.lod.im);
+    rt.data.lod = new LodCrowd(TRADERS.length, { fine: true }); rt.add(rt.data.lod.im);
     rt.data.cols = TRADERS.map(t => ({ top: new THREE.Color(JACKETS[BOOTHS[t.b].c]), bot: new THREE.Color(t.i % 2 ? "#263238" : "#37474f"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63", "#bdbdbd"][t.i % 4]) }));
     rt.data.shout = 0; rt.data.swing = 0; rt.data.lastRing = null; rt.data.tapeX = 0;
     // ✋ what's here

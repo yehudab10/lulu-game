@@ -174,6 +174,7 @@ ctx.campus = {
     at(max = 260) { const sp = nearSpot(max); return sp ? { s: sp.s, x: sp.x, z: sp.z, rot: sp.rot, toWorld: (x, z) => local(sp, x, z, {}), toLocal: (x, z) => toLocal(sp, x, z, {}) } : null; },
     /** Is this world point on the park's grounds? */
     inside: (x, z) => !!inPark(x, z),
+    inPark: () => !!(ctx.foot && ctx.foot.pos && inPark(ctx.foot.pos.x, ctx.foot.pos.z)),
     plots,
     /** Is the park open now (the world's hour; Shabbos / Yom Tov shut)? */
     open: () => campusOn() && parkOpen(),

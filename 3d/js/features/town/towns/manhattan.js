@@ -109,6 +109,8 @@ export default {
     ],
     skylineH: { min: 30, max: 110 },
     skylineWalls: STONE.concat(GLASS, BRICK, ["#9EA7AD", "#B0B6BA"]),
+    /** The sign for where she comes up: the square, up north, has its own. */
+    welcomeAt: (x, z) => (z > 205 ? ["TIMES SQUARE-ISH", "look up · keep walking"] : null),
     welcome: { street: "West St", along: ZB - 2, d: -12, rot: Math.PI / 2, lines: L.SIGNS.welcome },
     signs: [],
     coins: [],

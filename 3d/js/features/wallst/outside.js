@@ -126,6 +126,7 @@ hook("hud", dt => {
     if (!OUT.S) return;
     try { tick(dt || 1 / 60); } catch (e) { if (!OUT.err) { OUT.err = String((e && e.stack) || e).slice(0, 400); console.error("[wallst] street tick", e); } }
 });
+const _look = new THREE.Vector3(), SEEN = 170;
 function tick(dt) {
     const b = bell(), t = (ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock) ? ctx.worldClock.now() / 1000 : (ctx.time || 0);
     // the windows glow at night (warm; on Shabbos only a little)
@@ -147,10 +148,13 @@ function tick(dt) {
     if (R && R.sets) {
         for (const X of Object.values(R.sets)) X.begin();
         const cam = ctx.camera && ctx.camera.position, O = M() && M().origin ? M().origin : { x: 0, z: 0 };
+        if (cam) ctx.camera.getWorldDirection(_look);
         for (const w of OUT.ws) {
             const p = walkerAt(w, t, b); if (!p) continue;
             const X = R.sets[w.look] || R.sets.man; if (!X) continue;
-            const far = cam ? Math.hypot(cam.x - (O.x + p.x), cam.z - (O.z + p.z)) > 22 : true;
+            const dx = O.x + p.x - (cam ? cam.x : 0), dz = O.z + p.z - (cam ? cam.z : 0), dd = Math.hypot(dx, dz), far = cam ? dd > 22 : true;
+            // (nobody she can't see: they walked on in full, 118,000 triangles a frame, behind her back up in Times Square-ish)
+            if (cam && (dd > SEEN || (dd > 10 && dx * _look.x + dz * _look.z < dd * 0.1))) continue;
             standPose(X, w, w.cols, p.x, p.z, p.ry, 0, t * w.speed + w.i, p.walk, far);
         }
         // the lunch line: a few waiting at the knish cart — along the kerb, so the walk stays free

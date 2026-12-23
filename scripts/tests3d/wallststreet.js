@@ -53,8 +53,17 @@ module.exports = {
       t.check("Shabbos: nobody on Gelt Street's crowd", await at(10.5) === 0);
       await g(`(${W}.MKT.force.shut = false, true)`);
       await t.frames(20);
-      const drawn = await g(`(() => { const R = ${O}.rigs && ${O}.rigs.sets; return R ? Object.values(R).reduce((a, X) => a + (X.n || 0) + (X.nMid || 0), 0) : -1; })()`);
-      t.check("…and they're drawn (the skinned crowd + its thin far figure)", drawn >= 30, String(drawn));
+      // (ci/polish-away: only who can be SEEN is drawn. So: from the street's west end nearly everybody, and never fewer than
+      //  the walkers standing inside the picture; from up in Times Square-ish, 300 m off, nobody)
+      const seen = async (x, z, h) => { await g(`(() => { const p = ctx.manhattan.toWorld(${x}, ${z}); ctx.car.place(p.x, p.z, ${h}); ctx.car.vx = ctx.car.vz = 0; ctx.cam.snap(); return true; })()`); await t.frames(20);
+        return t.L(`import("three").then(THREE => { const ctx = __lulu3d.ctx, W = ctx.wallst.debug, R = W.out.OUT.rigs.sets, b = ctx.wallst.bell(10.5), t = (ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock) ? ctx.worldClock.now() / 1000 : ctx.time;
+          const v = new THREE.Vector3(); let inView = 0; for (const w of W.STREET.walkers()) { const p = W.walkerAt(w, t, b); if (!p) continue; const q = ctx.manhattan.toWorld(p.x, p.z); v.set(q.x, 1, q.z); if (v.distanceTo(ctx.camera.position) > 160) continue; v.project(ctx.camera); if (Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1) inView++; }
+          return { drawn: Object.values(R).reduce((a, X) => a + (X.n || 0) + (X.nMid || 0), 0), inView }; })`); };
+      const X = await g(`(() => { const x = ${W}.STREET.walkers().map(w => ${W}.walkerAt(w, 1000, ctx.wallst.bell(10.5))).filter(Boolean); return { x0: Math.min(...x.map(p => p.x)), z: x.reduce((a, p) => a + p.z, 0) / x.length }; })()`);
+      const on = await seen(X.x0 - 6, X.z, Math.PI / 2), up = await seen(-78, 300, 0);
+      t.check("…and they're drawn: from the street's end, everybody in the picture", on.inView >= 15 && on.drawn >= on.inView, JSON.stringify({ on, X }));
+      t.check("…and not behind her back: none from Times Square-ish", up.drawn === 0, JSON.stringify(up));
+      await seen(66, -100, Math.PI / 2);
       const pass = await g(`(() => { const r = ctx.renderer; r.info.autoReset = false; r.info.reset(); r.render(ctx.scene, ctx.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`);
       t.check(`Gelt St × Broke St: the look budget (≤ 420 draws, ≤ 900 k triangles)`, pass.calls <= 420 && pass.tris <= 900000, JSON.stringify(pass));
       console.log("  LOOK", JSON.stringify(pass));

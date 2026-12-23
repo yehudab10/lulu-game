@@ -39,6 +39,7 @@ import * as L from "./lines.js";
 import { AIR, PLANNING, findSpot, searchSteps, geometry, inLand, fits, frameAt, zones } from "./plan.js";
 import { buildSteps, BUILD_MODELS, lookMats, setLow } from "./build.js";
 import { makePlanes, PLANES } from "./planes.js";
+import { buildGrounds } from "./grounds.js";
 import { makeVehicles, doorSpot, makeJoke, nearFence, luluSays, sayOver, VEH, JOKE, KERB_HIT, KERB } from "./life.js";
 import { makeSecurity, TUNE as SEC } from "./security.js";
 import { makeBorrow, BORROW, SEE } from "./borrow.js";
@@ -161,6 +162,7 @@ function unbuild() {
     try { borrow.reset(); } catch (e) { console.error("[airport] borrow", e); }
     if (S.planes) { S.planes.dispose(); S.planes = null; }
     if (S.veh) { S.veh.dispose(); S.veh = null; }
+    if (S.grounds) { S.grounds.dispose(); S.grounds = null; }
     if (S.group) {
         if (S.group.parent) S.group.parent.remove(S.group);
         for (const g of (S.out && S.out.geos) || []) g.dispose();
@@ -188,6 +190,7 @@ function advance(budget) {
         if (r.done) {
             S.gen = null; S.ready = true;
             S.planes = makePlanes(S.G, ctx.scene);
+            try { S.grounds = buildGrounds(S.G.F, S.group); } catch (e) { console.error("[airport] grounds", e); }
             S.veh = makeVehicles(S.G, ctx.scene);
             addDynColliders();
             emit("airport:built", { ms: S.ms, steps: S.steps, worst: S.worst });
@@ -223,6 +226,7 @@ function tick(dt) {
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0, M = lookMats();
     M.glow.emissiveIntensity = night * 1.6;
     M.lit.emissiveIntensity = 0.25 + night * 3.2;
+    if (S.grounds) S.grounds.tick(night);
     if (S.planes) { try { S.planes.update(dt, cam); S.planes.group.visible = !town; } catch (e) { console.error("[airport] planes", e); } }
     const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || car.pos;
     const inside = !town && inLand(G, p.x, p.z, 4);
