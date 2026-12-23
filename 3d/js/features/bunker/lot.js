@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { say, choose } from "../../core/dialog.js";
 import * as K from "../coneypark/kit.js";
 import { Bag, Sheet, words, tin, TAU, STEEL, DARK, MINT, CREAM, PINK, BULB, RING, ring, lid, hinge, scopeTop, clamp } from "./kit.js";
 import { SV, live, rest } from "./state.js";
@@ -123,6 +124,7 @@ function tick(dt) {
         const dx = hx - e.o.position.x, dz = hz - e.o.position.z, d = Math.hypot(dx, dz), want = d < 26 ? Math.atan2(dx, dz) : Math.sin(t * 0.25 + e.n * 2) * 1.5; let q = want - e.a; q = Math.atan2(Math.sin(q), Math.cos(q)); e.a += q * Math.min(1, dt * 2.2); e.o.rotation.y = e.a;
         const shy = d < 1.9 && e.n !== herPlot() ? 1 : 0; e.duck += (shy - e.duck) * Math.min(1, dt * (shy ? 9 : 1.4)); e.o.position.y = 0.1 - e.duck * 1.12;
     }
+    for (const f of LIVE) f(dt, hx, hz);
     for (const id in S.folk) {
         const f = S.folk[id], d = Math.hypot(hx - f.home.x, hz - f.home.z), on_ = d < 45; f.obj.visible = on_; if (!on_) continue; if (d < 9) f.face(hx, hz, dt, 4);
         const talk = S.talking === id; f.update(dt, { talk: talk && ctx.dialogOpen, wave: id === "mendy" && !talk && d < 11 && d > 3.4 && Math.sin(t * 0.9) > 0.2 });
@@ -131,3 +133,20 @@ function tick(dt) {
 }
 hook("tick", dt => { if (!ctx.paused) try { tick(dt || 0.016); } catch (e) { S.err = String(e && e.stack || e); console.warn("[bunker] lot", e); } });
 on("town:leave", drop); on("run:start", drop);
+
+// ── two people talking on the lot ──
+/** Both of them in the picture, from the side with the street behind. fn({ p, say, choose }). */
+export async function scene(id, person, home, fn) {
+    if (!person || S.talking || !ctx.foot.script) return; S.talking = id; let over = false, cam = null; if (ctx.foot.clearSay) try { ctx.foot.clearSay(person.obj); } catch (e) { /* nothing up */ } const him = world(home.x, 0, home.z), her = ctx.foot.pos.clone(); if (ctx.cam.blend) ctx.cam.blend(0.6);
+    const ok = ctx.foot.script({
+        update(dt, P, F) { F.lulu.face(him.x, him.z, dt, 8); F.lulu.update(dt, { walk: 0 }); return !over && !!S.group; },
+        camera(dt) {
+            if (!cam) { const tall = ctx.camera.aspect < 1, mx = (him.x + her.x) / 2, mz = (him.z + her.z) / 2, l = Math.hypot(her.x - him.x, her.z - him.z) || 1, px = (her.x - him.x) / l, pz = (her.z - him.z) / l, st = world(0, 0, 40), k = Math.sign(-pz * (st.x - mx) + px * (st.z - mz)) || 1, D = (tall ? 4.6 : 3.4) + l * 0.35; cam = { from: new THREE.Vector3(mx - pz * k * D + px * D * 0.42, tall ? 2.0 : 1.75, mz + px * k * D + pz * D * 0.42), look: new THREE.Vector3(mx, tall ? 0.75 : 1.02, mz) }; }
+            ctx.cam.cinematic(cam.from, cam.look, dt, 4, ctx.camera.aspect < 1 ? 52 : 44, { see: new THREE.Vector3(him.x, 1.2, him.z), cast: [him, her] }); return true;
+        },
+        abort() { over = true; },
+    });
+    try { if (ok) return await fn({ p: person, say, choose }); } catch (e) { console.error("[bunker] talk", e); } finally { over = true; S.talking = false; }
+}
+/** Others who stand on it (word.js): fn(dt, her x, her z) in the lot's metres, every frame she's near. */
+export const LIVE = [];

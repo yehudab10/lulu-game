@@ -26,5 +26,9 @@ been able to say what IT is ("If I knew, would I sell hatches? I'd sell IT."). N
 - **Her bunker is her own copy** (like her house): friends see her walk up and climb in, not the inside.
 - **One bathroom.** It is never for sale. Mendy: "It's a design choice."
 
+## Status
+- 2026-12-23: steps 1 + 2 built, played by tests, looked at upright + sideways; waiting to be landed by the coordinator.
+- Look at any corner: `BUNKER_IN=show|new|used BUNKER_LOOK="x,z,heading;…" BUNKER_JS="…" SMOKE3D_ONLY=bunkerlook node scripts/smoke3d.js --shots` (its header).
+
 ## Left
-Everything (started 2026-12-23).
+Steps 3 and 4. For step 3 the pieces are there: `LS.on` = who comes, `R.plates` = whose bed, Hershel in the bathroom (`LS.did.hershel === "bath"`), `SCOPE` act `blow` = the leaf blower.

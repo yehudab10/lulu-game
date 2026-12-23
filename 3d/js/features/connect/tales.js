@@ -69,6 +69,14 @@ export const TALES = [
     e("bunkerFull", "bunker:dug", x => !!x.all, 3, "has a bowling lane under Lakewood", {
         street: ["A bowling lane. UNDERGROUND. My floor went 'boom' and my husband said, that's Lulu, she's got a spare."], shop: ["You have a cinema in a hole and I have a window that doesn't close. No, no. I'm happy for you."], ima: ["Five rooms down there and you can't come up here for supper? The ladder goes both ways, Lulu."] }, { saw: ["gold", "rubin"], marks: { wild: 1 } }),
 
+    e("bunkerList", "bunker:list", x => x.first && x.n > 0, 2, "made a list of who gets saved", {
+        street: ["There's a list, and eleven people on it. I'm not on it. My wife is asking me why. MY wife isn't on it either."], shop: ["I saw the list. Everybody saw the list. It's a very small list, isn't it?"], money: ["Eleven beds. That's a supply problem. I'd have charged."], law: ["We got a call about a list. We came, we looked, we weren't on it. Case closed. Coldly."] }, { saw: ["gold", "rubin"], marks: { wild: 1 } }),
+    e("bunkerAlone", "bunker:list", x => x.first && !x.n, 3, "has eleven beds and put only {herself} on the list", {
+        street: ["Eleven beds and she wrote down ONE name. Hers. I heard it's a very neat list."], ima: ["Eleven beds. One name. I read it twice. I thought maybe it was a PAGE two."] }, { saw: ["gold", "rubin"], marks: { cold: 2 } }),
+    e("bunkerCousin", "bunker:cousin", x => x.how === "bath", 2, "put {her} cousin Hershel in the only bathroom", {
+        street: ["Your cousin Hershel lives in your BATHTUB? He told me himself. He's very happy. He says the acoustics."], ima: ["Hershel called. From the bath. He says people knock. He's never had so many visitors."] }, { saw: ["gold"], marks: { kind: 1 } }),
+    e("bunkerNapkin", "bunker:sold", x => x.how === "on", 1, "honored a napkin", { shop: ["A man bought a bed in your hole on a NAPKIN and you let him in? Do you take napkins here too? No reason."] }, { saw: ["gold"], marks: { kind: 1, trusted: 1 } }),
+
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],

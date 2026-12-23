@@ -1,28 +1,15 @@
 // features/bunker/mendy.js — 🛖 Mendy Unterman, who believes every word, and his brother-in-law Zalmen, who doesn't. He ASKS what she needs (golden rule 13).
-import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import * as K from "../coneypark/kit.js";
-import { S, world, herPlot } from "./lot.js";
+import { S, world, herPlot, scene as shot } from "./lot.js";
 import { SV, R, pay, wallet, fmt, fill, pick, rest, saveSoon } from "./state.js";
 import { L, MENDY, ZALMEN, PRICE, PART, PARTS } from "./data.js";
 
 const said = {};
 /** The next line of a list, never the same one twice running. */
 const next = k => { const a = L[k]; said[k] = ((said[k] ?? Math.floor(Math.random() * a.length) - 1) + 1) % a.length; return a[said[k]]; };
-/** Both of them in the picture, from the side with the street behind. */
-async function scene(id, fn) {
-    const f = S.folk[id]; if (!f || S.talking || !ctx.foot.script) return; S.talking = id; let over = false, cam = null; if (ctx.foot.clearSay) try { ctx.foot.clearSay(f.obj); } catch (e) { /* nothing up */ } const him = world(f.home.x, 0, f.home.z), her = ctx.foot.pos.clone(); if (ctx.cam.blend) ctx.cam.blend(0.6);
-    const ok = ctx.foot.script({
-        update(dt, P, F) { F.lulu.face(him.x, him.z, dt, 8); F.lulu.update(dt, { walk: 0 }); return !over && !!S.group; },
-        camera(dt) {
-            if (!cam) { const tall = ctx.camera.aspect < 1, mx = (him.x + her.x) / 2, mz = (him.z + her.z) / 2, l = Math.hypot(her.x - him.x, her.z - him.z) || 1, px = (her.x - him.x) / l, pz = (her.z - him.z) / l, st = world(0, 0, 40), k = Math.sign(-pz * (st.x - mx) + px * (st.z - mz)) || 1, D = (tall ? 4.6 : 3.4) + l * 0.35; cam = { from: new THREE.Vector3(mx - pz * k * D + px * D * 0.42, tall ? 2.0 : 1.75, mz + px * k * D + pz * D * 0.42), look: new THREE.Vector3(mx, tall ? 0.75 : 1.02, mz) }; }
-            ctx.cam.cinematic(cam.from, cam.look, dt, 4, ctx.camera.aspect < 1 ? 52 : 44, { see: new THREE.Vector3(him.x, 1.2, him.z), cast: [him, her] }); return true;
-        },
-        abort() { over = true; },
-    });
-    try { if (ok) return await fn(f); } catch (e) { console.error("[bunker] talk", e); } finally { over = true; S.talking = false; }
-}
+const scene = (id, fn) => { const f = S.folk[id]; return f ? shot(id, f, f.home, () => fn(f)) : Promise.resolve(); };
 const op = (d, f) => ({ emoji: d.emoji, color: d.color, person: f });
 /** What the talk ends in, once she can move again: go(what). */
 let go = () => { };

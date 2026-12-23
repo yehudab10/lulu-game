@@ -13,7 +13,8 @@ import * as Wing from "./wings.js";
 import * as Scope from "./scope.js";
 import { LEN } from "./film.js";
 import { setup as bowling } from "./bowl.js";
-import { SV, R, live, pick, pay, fmt, fill, saveSoon } from "./state.js";
+import { hang } from "./list.js";
+import { SV, LS, R, live, pick, pay, fmt, fill, saveSoon } from "./state.js";
 import { ROOM, L, MENDY, PFEFFER, PRICE, FILMED, PARTS } from "./data.js";
 
 const { W, D, HALL } = Wall, P2 = Math.PI / 2;
@@ -73,6 +74,7 @@ function* build(rt) {
     for (const p of PARTS) if (has(p.id)) { const f = Wing[p.id](rt, C); if (typeof f === "function") X.ticks.push(f); yield p.id; }
     const dark = !show && !SV.bulb; rt.pointLight("table", "#FFDFA8", dark ? 1.4 : 9, 9.5).position.set(TABLE.x, 2.35, TABLE.z); X.hall = rt.pointLight("hall", "#FFE7BD", 4.5, 6); X.hall.position.set(0, 2.1, -7.8); const sky_ = rt.pointLight("sky", "#CFEFFF", 5, 4.5, 1.5, true); sky_.position.set(0, 3.2, HALL.z0 + 0.8); if (dark) { X.lamp.visible = false; rt.set.keyLevel *= 0.5; }
     if (!show && SV.drip) { const b = new Bag(); b.cyl(0.2, 0.15, 0.3, "#5F8A9C", 1.7, 0.15, 2.4, {}, 14); b.torus(0.2, 0.015, "#8FA39A", 1.7, 0.3, 2.4, { rx: P2 }, TAU, 14); b.cyl(0.18, 0.18, 0.01, "#9FD3E6", 1.7, 0.22, 2.4, {}, 14); put(rt, b, "BunkerBucket"); const d = new Bag(); d.ball(0.035, "#BFE9F5", 0, 0, 0, { sy: 1.6 }, 7); X.drop = put(rt, d, "BunkerDrop", "other", false); X.dropT = 0; }
+    X.occupied = vacant(false); if (!show) hang(rt, sheet, plate);
     rt.add(sheet.mesh(0.1)); sheet.m.userData.fadeOk = false; rt.own(sheet.m.geometry, sheet.m.material, sheet.tex); yield "paper";
     // (in a small room off the big one the lens stays in there with her: through the arch it saw a wall with half of her in it)
     const own = [has("cellar") && Wall.CELLAR, has("cinema") && Wall.CINE].filter(Boolean).map(q => ({ x0: q.x0 + 0.45, x1: q.x1 - 0.45, z0: q.z0 + 0.45, z1: q.z1 - 0.45, q })), clip = rt.camClip; rt.camClip = function (t, ...a) { const Z = own.find(o => t.x > o.q.x0 + 0.5 && t.z > o.q.z0 && t.z < o.q.z1); if (!Z) return clip.call(this, t, ...a); const was = this.bounds; this.bounds = Z; try { return clip.call(this, t, ...a); } finally { this.bounds = was; } };
@@ -83,12 +85,12 @@ function* build(rt) {
 function hots(rt, show, has) {
     const X = rt.data;
     rt.hot({ id: "bk_view", x: X.view.wx + 0.5, z: KIT.z + 0.75, r: 1.0, label: "🪟 Turn the crank", action: async () => { const V = X.view; rt.lulu.act("wheel", 1.1); V.spin = 1; for (let i = 0; i < 6; i++) rt.wait(i * 0.13).then(() => tone(520 + (i % 2) * 90, 0.04, "square", 0.04, 400)); await rt.wait(0.8); if (rt.disposed) return; V.n = (V.n + 1) % VIEWS.length; X.sheet.redraw("view", VIEWS[V.n].draw); await rt.wait(0.3); if (!rt.disposed) rt.bubble(VIEWS[V.n].say, rt.lulu.obj, 3); } });
-    rt.hot({ id: "bk_bath", x: BATH.x, z: -D + 0.85, r: 1.0, label: () => (X.bath.busy ? "🚪 Occupied" : "🚪 The bathroom"), action: () => bathroom(rt) });
-    const b = bed(0); rt.hot({ id: "bk_bed", x: b.x, z: D - 1.45, r: 1.0, label: "🛏️ Your bed", enabled: () => !show, action: () => lieDown(rt) });
+    rt.hot({ id: "bk_bath", x: BATH.x, z: -D + 0.85, r: 1.0, label: () => (X.bath.busy ? "🚪 Knock. It's occupied" : "🚪 Use the one bathroom"), action: () => bathroom(rt) });
+    const b = bed(0); rt.hot({ id: "bk_bed", x: b.x, z: D - 1.45, r: 1.0, label: "🛏️ Lie down on bed number one", enabled: () => !show, action: () => lieDown(rt) });
 }
 /** One bathroom, for eleven. In she goes. */
 async function bathroom(rt) {
-    const B = rt.data.bath, o = rt.lulu.obj; if (B.busy) return; B.busy = true; rt.lock = true; try { await rt.walkTo(BATH.x, -D + 0.95, 2); if (rt.disposed) return; rt.lulu.act("open"); tone(180, 0.2, "triangle", 0.05, 240); B.want = 1; await rt.wait(0.5); await rt.walkTo(BATH.x, -D + 0.5, 1); if (rt.disposed) return; o.visible = false; B.want = 0; await rt.wait(0.45); if (rt.disposed) return; noise(0.05, 0.15, 500); rt.data.sheet.redraw("bath", vacant(false)); await rt.wait(1.3); if (rt.disposed) return; noise(1.3, 0.13, 900); tone(260, 1.1, "sine", 0.05, 60); await rt.wait(1.5); if (rt.disposed) return; rt.data.sheet.redraw("bath", vacant(true)); B.want = 1; await rt.wait(0.35); if (rt.disposed) return; o.visible = true; o.rotation.y = 0; await rt.walkTo(BATH.x - 0.3, -D + 1.6, 2); B.want = 0; if (!rt.disposed) rt.bubble(rt.data.show ? "It's the show one. …It worked, though." : pick(["One bathroom. ELEVEN beds. I did the math in there.", "The mirror says HELLO, SURVIVOR. In lipstick. Mendy wears lipstick?"]), rt.lulu.obj, 3); } finally { o.visible = true; B.busy = false; rt.lock = false; }
+    const B = rt.data.bath, o = rt.lulu.obj; if (B.busy) return void rt.bubble(LS.did.hershel === "bath" ? "\"Occupied! …It's Hershel.\"" : "Occupied.", B.door, 2.4); B.busy = true; rt.lock = true; try { await rt.walkTo(BATH.x, -D + 0.95, 2); if (rt.disposed) return; rt.lulu.act("open"); tone(180, 0.2, "triangle", 0.05, 240); B.want = 1; await rt.wait(0.5); await rt.walkTo(BATH.x, -D + 0.5, 1); if (rt.disposed) return; o.visible = false; B.want = 0; await rt.wait(0.45); if (rt.disposed) return; noise(0.05, 0.15, 500); rt.data.sheet.redraw("bath", vacant(false)); await rt.wait(1.3); if (rt.disposed) return; noise(1.3, 0.13, 900); tone(260, 1.1, "sine", 0.05, 60); await rt.wait(1.5); if (rt.disposed) return; rt.data.sheet.redraw("bath", vacant(true)); B.want = 1; await rt.wait(0.35); if (rt.disposed) return; o.visible = true; o.rotation.y = 0; await rt.walkTo(BATH.x - 0.3, -D + 1.6, 2); B.want = 0; if (!rt.disposed) rt.bubble(rt.data.show ? "It's the show one. …It worked, though." : pick(["One bathroom. ELEVEN beds. I did the math in there.", "The mirror says HELLO, SURVIVOR. In lipstick. Mendy wears lipstick?"]), rt.lulu.obj, 3); } finally { o.visible = true; B.busy = false; rt.lock = false; }
 }
 /** Down on bed number one for a minute. (Rested, once a real day: the perks' own rule) */
 async function lieDown(rt) {

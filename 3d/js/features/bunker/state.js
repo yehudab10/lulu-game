@@ -9,6 +9,9 @@ import * as R from "./rules.js";
 export { R, wallet };
 export const SV = store("bunker", R.blank());
 R.clean(SV);
+/** The guest list (step 2). */
+export const LS = store("bunkerList", R.blankList());
+Object.assign(LS, R.cleanList(LS));
 export const live = () => SWITCH.on && !(ctx.G && ctx.G.mode === "dina") && !/^dina/.test(ctx.state || "");
 export const F = { holy: null };
 /** Shabbos / Yom Tov: nobody sells. */
