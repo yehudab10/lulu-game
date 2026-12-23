@@ -110,14 +110,14 @@ async function open(rt, v, D) {
     let kid = null, me = null;
     try {
         tone(220, 0.2, "sawtooth", 0.03, 140);
-        await Promise.resolve(rt.walkTo(D.x, D.z - 2.5, 2));
+        await Promise.resolve(rt.walkTo(D.x - 1.35, D.z - 1.25, 2));
         if (gone(rt)) return;
         me = rt.person("guest", g.key, { x: D.x, z: D.z - 0.15, ry: Math.PI }, { name, colors: g.colors || null, collide: false });
         if (g.with === "chani") kid = rt.person("guestKid", "homesBaby", { x: D.x + 0.5, z: D.z - 0.1, ry: Math.PI }, { name: "Chani", collide: false, faceLulu: false });
         const op = { emoji: g.emoji, person: me };
-        await Promise.all([walk(rt, me, D.x, D.z - 1.15), kid && walk(rt, kid, D.x + 0.75, D.z - 1.5)]);
+        await Promise.all([walk(rt, me, D.x + 0.05, D.z - 1.25), kid && walk(rt, kid, D.x + 0.5, D.z - 1.75)]);
         if (gone(rt)) return;
-        rt.lulu.obj.rotation.y = 0;
+        rt.lulu.obj.rotation.y = Math.PI / 2;      // (side by side along the front of the room: nothing of the house stands between them and the lens, either way up)
         await rt.say(name, word(v.ch.look, c), op);
         if (gone(rt)) return;
         const opts = v.ch.opts.filter(o => !o.if || q(() => o.if(c), false));
