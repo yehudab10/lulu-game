@@ -202,7 +202,7 @@ ctx.party = {
         place(s, d = 1.75, speed = 0) { if (lightRoam() && ctx.town && ctx.town.active) ctx.town.leave("highway"); placeCar(s, d, speed); return true; },   // (🌍 on her own run she may start in her home town)
         stageCars: () => STG.carCount(),
         claims: () => [...T.PT.claims].map(([k, c]) => ({ key: k, T0: c.T0, L: c.L, dS: c.dS, by: c.by, mine: c.mine, hail: c.hail, dead: T.PT.dead.has(k) })),
-        claimCool: () => { CLAIM.cool = 0; return true; },
+        claimCool: (s = 0) => { CLAIM.cool = s; return true; },
         /** the ✋ FLAG IT DOWN candidate right now (tests) */
         flag: () => { const fp = ctx.foot && ctx.foot.pos, f = fp ? flagCandidate(fp) : null; return f ? { key: f.c.data.party, lon: +f.lon.toFixed(1), lat: +f.lat.toFixed(1) } : null; },
         /** what this screen draws for friend uid beyond their car: { parked, cops, tag } */
@@ -1762,7 +1762,7 @@ function claimShared(c, opts = {}) {
     const key = c.data.party, h = claimHandler(key), pl = h.plan(c, opts);
     if (opts.dS != null) pl.dS = opts.dS;
     pl.L = Math.round(pl.L * 10) / 10; pl.dS = Math.round(pl.dS * 10) / 10;     // (what friends get: the same stop to the cm)
-    const T0 = Math.round(claimClock()), hail = opts.hail ? 1 : 0;
+    const T0 = Math.round(opts.T0 || claimClock()), hail = opts.hail ? 1 : 0;
     if (!h.add(key, T0, pl.L, pl.dS, N.uid || "me", true, !!hail)) return false;
     const L10 = Math.round(pl.L * 10), d10 = Math.round(pl.dS * 10);
     if (worldClaims()) {
@@ -1811,7 +1811,10 @@ function claimStepTick(fp) {
     for (const c of ctx.traffic.cars) {
         const D = c.data;
         const mine = !!(D && D.partyLane && D.partyLocal && !D.laneStop);       // a car only I have (Shmuel's target): a plain stop
-        if (!D || (typeof D.party !== "string" && !mine) || c.hit || c.speed < 3) continue;
+        // (standing already, held behind her on her own screen before a claim could be made — another one had just stopped, a slow phone —:
+        //  still hers. It was passed over for good, so it waited for her and she couldn't take it; ci/polish-engine)
+        const held = !!(D && D.loop && D.lag > 0 && c.speed < 3 && canClaim(c));
+        if (!D || (typeof D.party !== "string" && !mine) || c.hit || (c.speed < 3 && !held)) continue;
         const dx = fp.x - c.x, dz = fp.z - c.z;
         if (Math.abs(dx) > 60 || Math.abs(dz) > 60) continue;
         const fx = Math.sin(c.h), fz = Math.cos(c.h), need = c.speed * c.speed / 18 + 6, far = D.owTown ? 30 : 46;
@@ -1821,10 +1824,19 @@ function claimStepTick(fp) {
         // (a town loop car: even inside its easy stopping distance it brakes hard rather than drive through her — the
         //  others see it stop at her figure instead of passing through it; the highway's keep the easy-stop rule)
         const nearOk = D.owTown && lon > 2.5;
+        if (held) {
+            if (Math.abs(lat) >= 1.7 || lon <= 2.5 || lon > 12) continue;      // (further off it waits behind another car)
+            // (from its own clock, and hardly a step more: it stays where it stands, on every screen, not a wait's worth of road further on)
+            if (claimShared(c, { L: 0.5, dS: 0, how: "step", T0: D.at })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); }
+            return;
+        }
         if (Math.abs(lat) >= 1.7 || (lon <= need && !nearOk) || lon >= far) continue;
-        if (lon <= need) { if (canClaim(c) && claimShared(c, { L: Math.max(2.5, lon - 3), how: "step" })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); } return; }
+        // (from the moment it was last drawn: that's where `lon` is measured. From "now" a slow phone's half-second frame put the stop
+        //  3.6 m further on, on every friend's screen past her)
+        const from = D.loop ? D.at : 0;
+        if (lon <= need) { if (canClaim(c) && claimShared(c, { L: Math.max(2.5, lon - 3), how: "step", T0: from })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); } return; }
         if (mine) { laneStop(c, lon - 6); claimFeedback(c, "step"); return; }
-        if (canClaim(c) && claimShared(c, { L: lon - 6, how: "step" })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); }
+        if (canClaim(c) && claimShared(c, { L: lon - 6, how: "step", T0: from })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); }
         return;
     }
 }
