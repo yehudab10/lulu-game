@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "553925110926c971",
+ "key": "f1c993c1696412d4",
  "builds": [
   {
-   "at": 1798022056655,
+   "at": 1798023507275,
    "files": [
     "core-kept.9d1c70c6f8.js",
     "spatial.fa2a650389.js",
@@ -65,7 +65,7 @@
     "cityhall-story.d52e6fbaa1.js",
     "cars-index.d3d2c51afa.js",
     "yeshiva-index.a43f7742c1.js",
-    "useit-lake.79e782179a.js",
+    "useit-lake.bdbb218d6d.js",
     "landmarks-data.3fd09f0534.js",
     "connect-data.5bb2fa6474.js",
     "abroad-region.50356756e5.js",
@@ -108,11 +108,11 @@
     "bugreport-index.2da245feed.js",
     "connect-tales.a5315dd0d2.js",
     "app.1d54a737a8.js",
+    "net.b9c6a3e364.js",
     "phone.225d9e633c.js",
-    "main.881af7f38e.js",
-    "rooms.908cefc89d.js",
     "names.e4d6ab168e.js",
-    "net.b9c6a3e364.js"
+    "rooms.908cefc89d.js",
+    "main.881af7f38e.js"
    ]
   },
   {
