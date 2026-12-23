@@ -34,20 +34,40 @@ export const newAsk = (F, f) => clamp((F || 1) * f, TUNE.ask), newV = (v, f) => 
 /** The crooked side. `cap`: nobody pays more than this for a thing without papers (a copy, a stolen one), whatever it would be worth: that is what keeps it pocket money. */
 export const CROOK = {
     copy: { share: 0.06, min: 150 },
-    pass: { share: 0.49, cap: 1500, p0: 0.25, dp: 0.2, life: 0.04, cool: 6, max: 0.9, fine: 900, back: 1.6 },      // p: he looks closely. Each one passed lately: +dp (a sixth step forgets one), each one ever: +life
+    // He looks closely with chance p0; + dp for every one passed that people still talk about (half forgotten in ~3 steps), + same for one by the SAME hand (~8 steps): spread them, lie low
+    pass: { share: 0.49, cap: 1500, p0: 0.2, dp: 0.15, same: 0.16, tau: 4, tauSame: 12, max: 0.9, fine: 500, warm: 0.42 },
     swap: { hold: 3.4, hung: 0.12, hidden: 0.06, forget: 16 },
     envelope: { n: 1200, p: 0.4, up: 1.25, down: 0.6 },
     theft: { p: 0.035, gap: 25, least: 2000, back: [4, 12], ransom: 0.15 },
-    ins: { share: 0.05, steps: 40, pays: 0.8, here: 0.8, away: 0.35, again: 0.15, fine: 0.1 },
+    // They pay the LOWER of what she paid and what it's worth today: a claim is never worth more than the piece, so a dear one isn't a better one. What pays is the piece she still has.
+    ins: { share: 0.05, steps: 40, pays: 1, here: 0.5, away: 0.16, again: 0.12, tau: 4, fine: 0.1, fineMax: 400 },
 };
 export const copyPrice = price => Math.max(CROOK.copy.min, round(price * CROOK.copy.share));
 export const noPapers = (price, u) => Math.floor(Math.min(price * CROOK.pass.share, CROOK.pass.cap) * (0.85 + 0.15 * u));
-/** The chance somebody looks closely now. lately: passed and not yet forgotten · ever: passed in all. */
-export const passP = (lately, ever) => Math.min(CROOK.pass.max, CROOK.pass.p0 + CROOK.pass.dp * lately + CROOK.pass.life * ever);
-export const cooled = (lately, steps) => Math.max(0, lately - Math.floor(steps / CROOK.pass.cool));
+/** What people still remember of `m` after `steps`: it fades, it never stops at a wall. */
+export const cooled = (m, steps, tau = CROOK.pass.tau) => { const v = (m || 0) * Math.exp(-Math.max(0, steps) / tau); return v < 0.02 ? 0 : v; };
+/** The chance somebody looks closely now. lately: passed and still talked about · same: of those, by this very hand. */
+export const passP = (lately, same) => Math.min(CROOK.pass.max, CROOK.pass.p0 + CROOK.pass.dp * lately + CROOK.pass.same * same);
+/** The chance Mr. Fingerhut finds it. claims: earlier false ones, as far as the office remembers them. */
 export const fraudP = (away, claims) => Math.min(0.95, (away ? CROOK.ins.away : CROOK.ins.here) + CROOK.ins.again * claims);
-/** `n` copies made and passed, `wait` steps between two → her coins after it. */
-export function forge(n, wait, R, price = 3200) { let c = 0, late = 0, ever = 0; for (let i = 0; i < n; i++) { c -= copyPrice(price); if (R() < passP(late, ever)) c -= CROOK.pass.fine; else c += noPapers(price, R()); late++; ever++; late = cooled(late, wait); } return c; }
+export const claimPays = (paid, worth) => Math.round(Math.min(paid, worth) * CROOK.ins.pays), fraudFine = paid => Math.min(CROOK.ins.fineMax, Math.round(paid * CROOK.ins.fine));
+/** THE THREE PLAYERS (the owner, 2026-12-23: money jobs that lose on average "are too strict"). The careful one spreads the hands, waits till nobody talks about the last one, and keeps the "stolen" piece at
+ *  another address; the careless one is a little too soon and a little too lazy; the greedy one does it again at once. wait: steps between two jobs · hands: how many artists in turn · home: how often the
+ *  "stolen" piece is in the very room. HONEST: what the minutes of one job earn her in honest work; COURT: what the charge costs her on top. */
+export const PLAYERS = { careful: { wait: 6, hands: 6, home: 0 }, careless: { wait: 2, hands: 3, home: 0.2 }, greedy: { wait: 0.5, hands: 1, home: 1 } }, HONEST = 130, COURT = 120;
+/** `n` copies made and passed, played like `P` → coins a job, her minutes already taken off. */
+export function forge(n, P, R, price = 3100) {
+    let c = 0, late = 0; const by = {}; for (let i = 0; i < n; i++) { const a = i % P.hands; c -= copyPrice(price) + HONEST; if (R() < passP(late, by[a] || 0)) c -= CROOK.pass.fine + COURT; else c += noPapers(price, R()); late++; by[a] = (by[a] || 0) + 1; late = cooled(late, P.wait); for (const k in by) by[k] = cooled(by[k], P.wait, CROOK.pass.tauSame); } return c / n;
+}
+/** `n` claims: a piece bought, insured, hung somewhere, "stolen"; paid, she sells the real one without papers a while later and buys the next. Found out, she still has it: she insures it again and waits.
+ *  What she's left with at the end she sells honestly. → coins a claim, her minutes already taken off. */
+export function claimRun(n, P, R, price = 3100) {
+    let c = 0, claims = 0, late = 0, has = false; const by = {}, wait = () => { late = cooled(late, P.wait); claims = cooled(claims, P.wait, CROOK.ins.tau); for (const k in by) by[k] = cooled(by[k], P.wait, CROOK.pass.tauSame); };
+    for (let i = 0; i < n; i++) {
+        const a = i % P.hands; if (!has) { c -= price; has = true; } c -= price * CROOK.ins.share + HONEST * 1.2; const caught = R() < fraudP(R() >= P.home, claims); claims++; if (caught) c -= fraudFine(price) + COURT;
+        else { c += claimPays(price, price); has = false; wait(); if (R() < passP(late, by[a] || 0)) c -= CROOK.pass.fine + COURT; else c += noPapers(price, R()); late++; by[a] = (by[a] || 0) + 1; } wait();
+    } if (has) c += price * 0.76; return c / n;
+}
 const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 export const round = n => { const k = n >= 10000 ? 100 : n >= 1000 ? 50 : 5; return Math.max(1, Math.round(n / k) * k); };
 /** The snob's offer for a piece worth `worth`, at this step. */

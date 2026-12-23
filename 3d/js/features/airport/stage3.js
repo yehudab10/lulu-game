@@ -27,6 +27,7 @@ import { glyph, input } from "../../input.js";
 import { PAY, TUNE, TAXI, TAXI_DEF, HINT, DOVID } from "./stage3-data.js";
 import { createTaxi, TAXI_ID, fareById } from "./stage3-taxi.js";
 import { hallBuilder, HALL } from "./stage3-hall.js";
+import { holyNow } from "../storefronts/hours.js";
 
 // ── the ledger: what paid out today (the device's local date) ───────────────
 const SV = store("airport3", { day: "", taxi: 0, bag: 0, dovid: 0, runs: 0, bags: 0, met: 0 });
@@ -85,6 +86,7 @@ export function kerbPickup() {
 /** "" = yes, else why not (the 💼 Jobs app lists it only when ""). */
 export function taxiWhy() {
     if (!ctx.hustle || !ctx.hustle.register) return "off";
+    if (holyNow()) return "holy";                          // (Shabbos / Yom Tov: nobody at ARRIVALS asks her to drive)
     if (partyOn()) return "party";                         // (stage 1 is off in a party for now; the run would be personal)
     if (!ctx.G || ctx.G.mode !== "cruise" || ctx.G.tutorial) return "mode";
     if (!atAirport()) return "away";                       // ONLY from the airport

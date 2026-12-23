@@ -26,6 +26,8 @@ import { on } from "../../core/ctx.js";
 
 const tmp = {};
 const P = TUNE.pickpocket;
+/** 💎 (features/jewels/thieves.js) what she's wearing is worth more than her pocket: he may go for a piece of it instead */
+const JW = () => (ctx.jewels && ctx.jewels.on && ctx.jewels.thief) || null;
 const footPos = () => (ctx.foot && ctx.foot.pos) || null;
 
 /** A pickpocket now (Lulu must be walking). → Promise<encounter | null> */
@@ -118,7 +120,7 @@ export function pickTick(dt, E) {
         case "run": {
             E.runT += dt;
             // (he stops to count the coins while she's on the phone to the Shomrim)
-            const sp = (E.runT > P.tiredAfter ? P.tired : P.run) * (ctx.dialogOpen ? 0.25 : 1);
+            const sp = (E.runT > P.tiredAfter ? P.tired : P.run) * (ctx.dialogOpen ? 0.25 : 1) * (E.jewel && E.jewel.heavy ? 0.66 : 1);          // (four pounds of tiara)
             // down the street, away from her (road coords: the highway, or the town street he's on)
             road.nearest(E.x, E.z, E.s, tmp);
             E.s = tmp.s + E.dir * sp * dt;
@@ -164,14 +166,16 @@ function bump(E) {
     E.phase = "run"; E.pt = 0;
     closeRow(E);
     const want = Math.max(P.min, Math.round(coins() * P.frac));
-    E.stolen = takeCoins(want, "pickpocket");
+    E.jewel = JW() ? JW().lift(E) : null;          // (a piece she's wearing, instead of her coins: { id, name, heavy })
+    E.stolen = E.jewel ? 0 : takeCoins(want, "pickpocket");
     const F = footPos();
     ctx.world.road.nearest(E.x, E.z, E.s, tmp);
     const fs = ctx.world.road.nearest(F.x, F.z, E.s, {}).s;
     E.s = tmp.s;
     E.dir = Math.sign(tmp.s - fs) || 1;
     bubble(!E.rival.fresh ? pick(PICK.again) : pick(PICK.bump), E.p.obj, { own: true, cls: "kid", y: 1.9 });
-    if (E.stolen > 0) {
+    if (E.jewel) { toast(JW().title(E, "stole"), "red", "uw:pick"); const cry = JW().hers(E); later(0.9, () => lulu(cry, true)); }
+    else if (E.stolen > 0) {
         toast(fill(PICK.stole, { n: E.stolen }), "red", "uw:pick");
         later(0.9, () => lulu(pick(PICK.lulu), true));
         // (no banner: the row under her thumbs says what she can do — the chase, 📞 Shomrim, 📣 stop thief)
@@ -188,6 +192,7 @@ export function tackle(E = UW.enc, by = "lulu") {
     if (!E || E.kind !== "pickpocket" || E.phase !== "run") return false;
     E.phase = by === "shomrim" ? "held" : "tackled"; E.pt = 0;
     closeRow(E);
+    if (E.jewel && JW()) { JW().back(E.jewel.id, by); E.jewel = null; }
     if (by === "shomrim" && E.stolen > 0) { E.back = { n: E.stolen, t: 0 }; E.returned = 0; }
     else {
         const back = refund(E.stolen + (by === "lulu" && E.stolen > 0 ? TUNE.reward.tackle : 0), "pickpocket");
@@ -225,7 +230,7 @@ function tellTick(E, dt, dist) {
     // a grown-up nearby warns her — or she notices herself
     let who = null;
     try { const F = footPos(); who = F && ctx.homes && ctx.homes.pedNear ? ctx.homes.pedNear(F.x, F.z, 18, q => q.look !== "kid" && !/dog|scooter|stroller|bike/.test(q.type || "")) : null; } catch (e) { who = null; }
-    if (who) { try { who.face(E.x, E.z, 3); who.say(pick(PICK.warn), 3, "nice"); } catch (e) { /* */ } }
+    if (who) { try { who.face(E.x, E.z, 3); who.say((JW() && JW().warn(E)) || pick(PICK.warn), 3, "nice"); } catch (e) { /* */ } }
     if (!E.pass) later(who ? 1.4 : 0.2, () => { if (UW.enc === E && E.phase === "approach") lulu(pick(PICK.notice), true); });
     log("tell", { by: who ? "neighbour" : "lulu" });
     second(E);
@@ -270,7 +275,7 @@ function noteName(d, how) {
 /** × the chance a pickpocket comes for her: e^(−name / k), × more when her pocket's fat (more than `flash`). */
 export function waryMult() {
     const W = SPAWN.wary, c = coins();
-    return Math.exp(-streetName() / W.k) * (c > W.flash ? 1 + (c - W.flash) / W.flash : 1);
+    return Math.exp(-streetName() / W.k) * (c > W.flash ? 1 + (c - W.flash) / W.flash : 1) * (JW() ? JW().tempt() : 1);
 }
 /** The scheduler skipped her (the word's out): the first time, a passer SAYS so. → true if one comes to say it */
 export function passWord() {
@@ -313,7 +318,7 @@ function showReach(E) {
     const pr = propAnswer(true);
     if (pr) b.push({ id: "prop", icon: pr.icon, word: pr.word, glyph: "item", act: useProp });
     b.push({ id: "call", icon: "📞", word: PICK.call, cls: "call", act: () => callNow(E) });
-    showRow({ title: PICK.reachTitle, frac: () => (E.phase === "reach" ? 1 - E.wt / P.window : 0), buttons: b });
+    showRow({ title: (JW() && JW().title(E, "reach")) || PICK.reachTitle, frac: () => (E.phase === "reach" ? 1 - E.wt / P.window : 0), buttons: b });
     E.row = true;
 }
 function showRan(E, dist) {
@@ -323,7 +328,7 @@ function showRan(E, dist) {
     const pr = dist < 3.2 ? propAnswer() : null;
     if (pr) b.push({ id: "prop", icon: pr.icon, word: pr.word, glyph: "item", act: useProp });
     if (!b.length) { closeRow(E); return; }
-    showRow({ title: E.shomer ? PICK.comingTitle : fill(PICK.ranTitle, { n: E.stolen }), buttons: b });
+    showRow({ title: E.shomer ? PICK.comingTitle : E.jewel && JW() ? JW().title(E, "ran") : fill(PICK.ranTitle, { n: E.stolen }), buttons: b });
     E.row = true;
 }
 function closeRow(E) {

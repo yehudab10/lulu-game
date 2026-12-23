@@ -248,6 +248,7 @@ async function gesheft(c) {
         if (many && i === 3) { page++; continue; }
         if (i < 0 || i >= now.length) return;
         const id = now[i], X = SCHEMES[id], n = TUNE.start[id];
+        if (((S.kinds || {})[id] || 0) >= 1) await tell(c, fill(GESHEFT.hot, { name: X.name }));      // (the town's memory, said by the one man who keeps count)
         await tell(c, X.pitch);
         const j = await ask(c, `${n} coins for the key, and you never met me.`, [`Give me the key · ${n} 💰`, "‹ Tell me another one"]);
         if (j !== 0) continue;
@@ -255,7 +256,7 @@ async function gesheft(c) {
         if (why === "coins") { await tell(c, fill(GESHEFT.poor, { n, have: fmt(wallet.coins) })); return; }
         if (why) return;
         H.toast(`−${n} 💰`, "red"); tone(520, 0.1, "triangle", 0.1); tone(330, 0.3, "triangle", 0.1, 0, 0.12);
-        if (first) await tell(c, GESHEFT.warn);
+        if (first) { await tell(c, GESHEFT.warn); await tell(c, GESHEFT.warn2); }
         await tell(c, GESHEFT.done);
         F.key = ""; F.t = 0; herSay(pick(HER.open), 3);
         return;

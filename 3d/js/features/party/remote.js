@@ -585,7 +585,7 @@ function step(rc, p, dt, road, cam) {
     st.lastX = tmpP.x; st.lastZ = tmpP.z; st.lastAt = clock();
     const fx = Math.sin(tmpP.h), fz = Math.cos(tmpP.h), rx = -Math.cos(tmpP.h), rz = Math.sin(tmpP.h);
     rc.vx = fx * o.vs + rx * o.vd; rc.vz = fz * o.vs + rz * o.vd;
-    rc.v.root.position.set(tmpP.x, Math.max(0, o.y), tmpP.z);
+    rc.v.root.position.set(tmpP.x, rc.foot && rc.footY > 0 ? 0 : Math.max(0, o.y), tmpP.z);          // (on foot her height is her feet's — animateWalker puts her there: with this one too she stood twice as high, on the red steps and on a ship's deck)
     rc.v.root.rotation.y = h;
     const accel = dt > 0 ? (o.vs - prevSpeed) / dt : 0;
     const honk = !!(o.f & 4);
@@ -640,7 +640,7 @@ function setForm(rc, p) {
           if (ha && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(rc.walker, ha, hi ? idOk(hi[0]) : null); }
         rc.anim = Math.max(0, Math.min(16, f[0] | 0));
         rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
-        rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
+        rc.footY = Math.max(0, Math.min(12, (f[2] | 0) / 10));
     }
     if (foot !== rc.foot) {
         // 🚪 her door on this screen (ci/cardoors): out of the car (foot code 8) → her car stands a moment, its door

@@ -185,6 +185,7 @@ function pay(what = "tax") {
     }
     if (what === "loan") {
         const b = behind(); if (!b || (wallet.coins + (q(() => ctx.bank.balance, 0) | 0)) < b.n) return false;
+        if (wallet.coins >= b.n) q(() => ctx.bank.deposit(b.n));      // (into his hand: out of her pocket, not quietly off her account)
         const n = q(() => ctx.bank.payDue(), 0) | 0; if (n) H.toast(`🏦 Paid the bank −${n} 💰`, "", { key: "guests:loan", prio: 3 }); return n > 0;
     }
     const T = TAX(), qt = q(() => T.quote());
@@ -289,6 +290,9 @@ function hangPlate(rt) {
     } });
 }
 
+// (her second car: gone in the night, or back. The bank wrote about it; she stands right where it stood)
+on("bank:loan", e => { if (e && (e.phase === "repo" || e.phase === "repoBack")) { S.car = e.phase === "repo" ? "towed" : "back"; saveSoon(); } });
+
 // ── the morning after, at her own door: one line to herself, about last night if there was one ──
 on("world:homeStart", e => {
     if (!e || e.via !== "startAt" || !live() || S.morning === dayKey()) return;
@@ -297,7 +301,8 @@ on("world:homeStart", e => {
         if (ctx.time - t0 > 25 || ctx.state !== "footRun" || !ctx.foot || !ctx.foot.obj) return;
         if (ctx.time - t0 < 2.2 || ctx.dialogOpen || ctx.paused) return void setTimeout(go, 300);
         const last = S.last && S.last.day !== dayKey() && !S.last.used && MORNING[S.last.id], d = new Date();
-        const text = last || MORNING.days[(Math.floor(d.getTime() / 86400000)) % MORNING.days.length];
+        const car = S.car && MORNING.car[S.car]; S.car = "";
+        const text = car || last || MORNING.days[(Math.floor(d.getTime() / 86400000)) % MORNING.days.length];
         S.morning = dayKey(); if (S.last) S.last.used = 1; saveSoon(); note("morning", { g: { id: S.last ? S.last.id : "" } });
         ctx.foot.say(ctx.foot.obj, text, Math.max(3, text.length / 16), { own: true });
     };

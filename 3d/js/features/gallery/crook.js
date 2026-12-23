@@ -14,7 +14,7 @@ import { ask, step as marketStep, MK } from "./market.js";
 import * as R from "./rules.js";
 
 const K = R.CROOK, fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor(Math.random() * a.length)];
-for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0]]) if (S[k] === undefined) S[k] = d;
+for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0], ["claimAt", 0]]) if (S[k] === undefined) S[k] = d; if (!S.pass.by) S.pass.by = {};
 export const CK = { force: {}, sw: null };
 const roll = k => (CK.force[k] != null ? CK.force[k] : Math.random());
 on("boot", () => { try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(Object.assign({ name: c.key }, c)); } catch (e) { console.warn("[gallery] charges", e); } });
@@ -23,9 +23,15 @@ export function wanted(i, head = null) { try { if (ctx.law && ctx.law.addWarrant
 export const pay = n => { const k = Math.min(wallet.coins, Math.round(n)); if (k > 0) { wallet.spend(k); H.toast(`−${fmt(k)} 💰`, "red"); } return k; };
 
 // ── passing one off ──
-const late = () => R.cooled(S.pass.late, (S.steps | 0) - (S.pass.at | 0));
+/** Her clock in steps, with the part of the one that's running. */
+export const now = () => (S.steps | 0) + Math.min(0.99, (S.acc || 0) / (R.TUNE.stepMin * 60));
+const late = () => R.cooled(S.pass.late, now() - (S.pass.at || 0)), same = by => { const q = S.pass.by[by]; return q ? R.cooled(q[0], now() - q[1], K.pass.tauSame) : 0; };
+/** How likely somebody looks closely at this one today. */
+export const risk = o => R.passP(late(), same(PIECE[o.id].by));
+/** What he says before a number is on the table, when he has seen too many of hers lately (she can still walk). → a line | null */
+export const wary = o => (risk(o) < K.pass.warm ? null : same(PIECE[o.id].by) > 0.6 ? C.warySame(ARTISTS[PIECE[o.id].by].name) : pick(C.wary));
 export async function passed(rt, o, who, name = NU.name) {
-    const p = R.passP(late(), S.pass.ever), plotz = name === PLOTZ.name; await rt.say(name, `${pick(C.looks)} ${C.noPapers}`, who); S.pass.late = late() + 1; S.pass.ever++; S.pass.at = S.steps | 0; saveSoon();
+    const by = PIECE[o.id].by, p = risk(o), plotz = name === PLOTZ.name; await rt.say(name, `${pick(C.looks)} ${C.noPapers}`, who); S.pass.by[by] = [same(by) + 1, now()]; S.pass.late = late() + 1; S.pass.ever++; S.pass.at = now(); saveSoon();
     if (roll("pass") >= p) { await rt.say(name, pick(C.fine), who); emit("gallery:passed", { id: o.id }); return true; }
     lose(o); pay(K.pass.fine); wanted(0, C.headForge); if (HG.place) draw(); await rt.say(name, plotz ? C.caughtPlotz : C.caughtNu, who); return false;
 }
@@ -36,7 +42,7 @@ export function zlata(rt) { rt.person("zlata", "npcWoman", { x: -7.7, z: -5.5, r
 async function talk(rt) {
     const w = Object.assign({ person: rt.byId.zlata }, Z), say = l => rt.say(ZLATA.short, l, w); if (S.order && S.order.visit !== S.visits) { const id = S.order.id; S.order = null; take(id, R.copyPrice(PIECE[id].price), { fake: 1, van: 0, f: 0 }); await say(C.ready(PIECE[id].title)); await rt.say("Lulu", C.lulu, { emoji: "💁‍♀️" }); return say(C.better); } if (S.order) return say(C.wet);
     if (!S.zlata) { await say(pick(C.hello)); const i = await rt.choose(ZLATA.short, "Nu?", [C.spot, C.nothing], w); if (i !== 0) return; S.zlata = 1; saveSoon(); await say(C.spotSay[0]); await say(C.spotSay[1]); }
-    const i = await rt.choose(ZLATA.short, S.pass.ever ? C.soldCopy : C.ask, [C.copy, "Never mind"], w); if (i !== 0 || rt.disposed) return; const list = PIECES.filter(p => p.by !== "house" && p.id !== "bench").map((p, k) => ({ u: -1 - k, id: p.id })), u = await choosePiece(rt, list, C.which), q = list.find(x => x.u === u); if (!q || rt.disposed) return; const n = R.copyPrice(PIECE[q.id].price), j = await rt.choose(ZLATA.short, C.price(PIECE[q.id].title, fmt(n)), [`Pay her · ${fmt(n)} 💰`, "Never mind"], w); if (j !== 0) return; if (!wallet.spend(n)) return say("You don't have it. I mop floors and I have it."); H.toast(`−${fmt(n)} 💰`, "red"); S.order = { id: q.id, visit: S.visits }; saveSoon(); return say(C.ordered);
+    if (S.pass.ever && !rt.disposed) await say(late() > 0.45 ? C.tipWait : pick(C.tip)); const i = await rt.choose(ZLATA.short, S.pass.ever ? C.soldCopy : C.ask, [C.copy, "Never mind"], w); if (i !== 0 || rt.disposed) return; const list = PIECES.filter(p => p.by !== "house" && p.id !== "bench").map((p, k) => ({ u: -1 - k, id: p.id })), u = await choosePiece(rt, list, C.which), q = list.find(x => x.u === u); if (!q || rt.disposed) return; const n = R.copyPrice(PIECE[q.id].price), j = await rt.choose(ZLATA.short, C.price(PIECE[q.id].title, fmt(n)), [`Pay her · ${fmt(n)} 💰`, "Never mind"], w); if (j !== 0) return; if (!wallet.spend(n)) return say("You don't have it. I mop floors and I have it."); H.toast(`−${fmt(n)} 💰`, "red"); S.order = { id: q.id, visit: S.visits }; saveSoon(); return say(C.ordered);
 }
 
 // ── the swap: hold on while he reads ──

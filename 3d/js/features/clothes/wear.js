@@ -260,7 +260,7 @@ export function wear(outfit, why = "closet") {
     S.changes = (S.changes | 0) + 1;
     saveSoon();
     redressMine();
-    emit("clothes:changed", { outfit: Object.assign({}, o), why });
+    emit("clothes:changed", { outfit: current(), why });          // (o + her jewelry: what she looks like now, the way current() says it)
     return o;
 }
 /** She owns it now (buying: features/garage/buy.js calls this through its `give`). */

@@ -34,7 +34,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, css, addActor } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
-import { models, ensureModels, registerModels } from "../../models.js";
+import { models, ensureModels, registerModels, oldestAsk } from "../../models.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, streetCoords, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
@@ -66,7 +66,7 @@ const OWN = new Set(Object.values(TOWNS).flatMap(needsOf).concat(NEEDS).filter(k
 registerModels(Object.fromEntries([...OWN].map(k => [k, k])));
 
 // ── state ────────────────────────────────────────────────────────────────
-const S = { active: false, def: null, lastDef: null, T: null, at: null, att: null, built: [], road: null, chunk: null, exitS: 0, trans: null, ready: null, loaded: false, loads: {}, ok: {},
+const S = { active: false, def: null, lastDef: null, T: null, at: null, att: null, built: [], road: null, chunk: null, exitS: 0, trans: null, ready: null, loaded: false, loads: {}, lost: {}, ok: {},
     savedTraffic: true, readLive: 0, savedTrip: null, savedPullOver: undefined, timers: [], visits: 0, bubbe: new Set(), footYaw: null, tendT: 0, haz: [] };
 const TOWN_OK = new Set(["playing", "wrecked", "footRun", "lawBust", "lawStop", "playPhoto", "hustleResult"]);   // (lawStop: her cop car pulling someone over)
 // highway content that has no business in a town (its random parts read the highway's s)
@@ -99,9 +99,11 @@ const extraOf = def => [...new Set(Object.values(def.uses || {}).flatMap(u => [u
 function load(def = townFor(0)) {
     const id = def.id;
     const extra = extraOf(def);
+    // (began: this try is as old as the oldest file it waits for: one already in the air may be about to fail, whoever asks now)
+    const began = S.loads[id] ? 0 : Math.min(performance.now(), oldestAsk(needsOf(def)));
     if (!S.loads[id]) S.loads[id] = Promise.all([ensureModels(needsOf(def)), ...extra.map(k => ensureModels([k]).catch(() => null))])
         .then(() => { S.ok[id] = true; S.failed = false; if (def === townFor(0)) S.loaded = true; })
-        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; S.fails = (S.fails || 0) + 1; });
+        .catch(e => { console.warn("[town] models", id, e); S.loads[id] = null; S.failed = true; S.fails = (S.fails || 0) + 1; S.lost[id] = { n: (S.lost[id] ? S.lost[id].n : 0) + 1, began }; });
     if (def === townFor(0)) S.ready = S.loads[id];
     return S.loads[id];
 }
@@ -1153,6 +1155,8 @@ ctx.town = {
     /** Back to the highway now. why: "highway" (default) | "quiet" | "reset" | "warp" (nothing placed: you put her down next). */
     leave(why = "highway") { return why === "quiet" && S.active ? dissolve(() => leaveTown(why)) : leaveTown(why); },
     load: id => load(id ? TOWNS[id] : townFor(0)),
+    /** How often this town's models didn't come, and when the try that last failed began: { n, began } (performance.now()). */
+    lost: id => S.lost[id] || { n: 0, began: 0 },
     /** Is this town's model set loaded? */
     loaded: id => !!S.ok[id || townFor(0).id],
     /** The model keys a town needs (its set + the landmarks it borrows): progress lines (onegame/playgate.js). */
