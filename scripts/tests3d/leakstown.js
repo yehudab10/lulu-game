@@ -25,4 +25,8 @@ module.exports = Object.assign({ name: "leakstown", async run(t) {
   const b = await P.snap(); console.log(`   Midwood, + ${MIN} min: ` + P.line(b));
   probe.judge(t, b, "Midwood");
   probe.flat(t, a, b, "round Midwood");
+  // the town itself, once she's out: nobody holds it (ci/polish-engine: a jam's lamp posts and the town's own road chunk kept all of Midwood, ~40 MB)
+  await t.game(`(window.__was = new WeakRef(ctx.town.debug.S.T.root), ctx.foot.active && ctx.foot.end("car"), ctx.town.leave("reset"), true)`);
+  await t.until(`!__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "out of Midwood", 30000); await t.frames(30); await P.snap(); await t.frames(5); await P.snap();
+  t.check("the town she left is let go", await t.L(`!window.__was.deref()`));
 } }, LEAK);

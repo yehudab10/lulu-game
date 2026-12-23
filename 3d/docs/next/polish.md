@@ -44,3 +44,6 @@ So: this is not a list of small fixes to tick off. Play your part of the game, f
 ## Passed on (from one builder to another)
 | from | to | what |
 |---|---|---|
+| engine | road | The car dealers are the heaviest places in the whole game: Tushla 968 draws, 460k triangles, Mazelati 831 (MEDIUM; the open road is ~440, 280k). Table: `polish-engine.md` |
+| engine | away | Tel Aviv sends 954k triangles, Jerusalem 744k (MEDIUM), other towns 300–450k. Rooms: the TKA lobby's first frame is the longest (1.2 s here), Glatt Mahal draws the most (251–342) |
+| engine | all | `node scripts/perfplaces.js <your place>` measures one place; `--compare before.json after.json`. What you build for a visit must not hang on to the town: `LIFE.jamAnchors` kept all of Midwood in memory |
