@@ -1,6 +1,6 @@
 """Lulu's own sheet (1024 x 1024): every cloth she can wear, her face, her hair. Each cloth is drawn as a HEIGHT (stitches, folds, quilting) and lit once from
 above, so it reads as knit or pleats without a normal map. RGB = the painting, ALPHA = how much it takes the piece's own colour (the eyes and
-the mouth: how much they cover the skin).   python3 3d/blender/lulu/lulupaint.py   -> 3d/trial/lulu/lulu.webp   (--png out.png: to look at)"""
+the mouth: how much they cover the skin).   python3 3d/blender/lulu/lulupaint.py   -> 3d/assets/lulu/lulu.webp   (--png out.png: to look at)"""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -252,5 +252,5 @@ def sheet():
 
 
 if __name__ == "__main__":
-    im = Image.fromarray(sheet(), "RGBA"); out = os.path.normpath(os.path.join(HERE, "..", "..", "trial", "lulu", "lulu.webp")); im.save(out, "WEBP", quality=88, alpha_quality=90, method=6, exact=True); print("wrote", out, os.path.getsize(out) // 1024, "KB")
+    im = Image.fromarray(sheet(), "RGBA"); out = os.path.normpath(os.path.join(HERE, "..", "..", "assets", "lulu", "lulu.webp")); im.save(out, "WEBP", quality=88, alpha_quality=90, method=6, exact=True); print("wrote", out, os.path.getsize(out) // 1024, "KB")
     if "--png" in sys.argv: im.convert("RGB").save(sys.argv[sys.argv.index("--png") + 1])

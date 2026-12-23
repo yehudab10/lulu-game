@@ -35,6 +35,11 @@ import { icon } from "../../core/icons.js";
 import { PAY } from "./pay.js";
 import "./together.js";            // 👯 Ima's list with friends (a 👯 › Missions invitation)
 
+/** THE LIST IS GONE FOR PLAYERS (the owner, 2026-12-23: "remove the imas list task, seems unnecessary and not sure it's what I want
+ *  new players to see right away"): no line, no light column, no errands at the door, no row in the phone, no invitation. Only the old
+ *  tests still have it, until its code goes too (`?daylist=0` = a test page as players have it). */
+export const LIST_ON = !!ctx.TEST && new URLSearchParams(location.search).get("daylist") !== "0";
+
 const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0, no: -1 });      // no: the day she said "not today"
 export { PAY };                                                 // (./pay.js — pure, so Node can read it: scripts/money-benchmark.mjs)
 // 🌟 A GOOD DAY (ci/earn): home for dinner on a day with no wreck, no arrest, no ticket, no ER and no speed-camera
@@ -136,7 +141,7 @@ function imaLine(also) {
 // ── on / off ─────────────────────────────────────────────────────────────
 function allowed() {
     const G = ctx.G;
-    return ctx.enabled("day") && G && ((!(ctx.party && ctx.party.active) && G.mode === "cruise") || !!S.group);
+    return LIST_ON && ctx.enabled("day") && G && ((!(ctx.party && ctx.party.active) && G.mode === "cruise") || !!S.group);
 }
 on("world:homeStart", ({ mode, friday }) => {
     // (a real Friday afternoon: Ima asks for the Erev Shabbos Rush instead — the list waits until she walks off / made it)
@@ -178,7 +183,7 @@ const EVS = new Set();
 function listenEv(ev) { if (EVS.has(ev)) return; EVS.add(ev); on(ev, () => { for (const id of DAY.list) { const it = byId(id); if (it && it.kind === "event" && it.ev === ev) bump(id); } }); }
 for (const x of ALL) if (x.kind === "event") listenEv(x.ev);
 // 🌟 what spoils a good day (only in her own game — never Dina's mode)
-function spoil(why) { if (ctx.G && ctx.G.mode === "dina") return; ensureToday(); if (!DAY.bad) { DAY.bad = why; saveSoon(); } }
+function spoil(why) { if (!LIST_ON || ctx.G && ctx.G.mode === "dina") return; ensureToday(); if (!DAY.bad) { DAY.bad = why; saveSoon(); } }
 on("wreck", () => spoil("wreck"));
 on("law:arrest", () => spoil("arrest"));
 on("law:bust", e => { if (e && e.outcome !== "free") spoil("ticket"); });
@@ -433,6 +438,7 @@ hook("hud", dt => {
 
 // ── 🙅 "not today" (ci/hudaway): from 📱 Ima's list, or to Ima herself at the door (a ✋ beside her while she hands it out) ──
 function decline(opts = {}) {
+    if (!LIST_ON) return false;
     ensureToday();
     if (DAY.home || declined() || S.group) return false;      // (a list shared with friends: theirs too — no)
     DAY.no = DAY.day; saveSoon();
@@ -444,6 +450,7 @@ function decline(opts = {}) {
     return true;
 }
 function undecline() {
+    if (!LIST_ON) return false;
     ensureToday();
     if (!declined()) return false;
     DAY.no = -1; saveSoon();
@@ -469,7 +476,7 @@ on("boot", () => {
 ctx.day = {
     get active() { return S.active; },
     get today() { ensureToday(); return DAY.day; },
-    list: () => { ensureToday(); return DAY.list.map(id => ({ id, done: isDone(id), prog: DAY.prog[id] || 0, n: (byId(id) || {}).n || 1, text: (byId(id) || {}).text, icon: (byId(id) || {}).icon })); },
+    list: () => { if (!LIST_ON) return []; ensureToday(); return DAY.list.map(id => ({ id, done: isDone(id), prog: DAY.prog[id] || 0, n: (byId(id) || {}).n || 1, text: (byId(id) || {}).text, icon: (byId(id) || {}).icon })); },
     done: id => isDone(id),
     /** The item the HUD's goal line is pointing her to now (the 📱 list's "Next" says the same) — null when none. */
     next: () => { try { const t = target(); return t && t.it ? { id: t.it.id, icon: t.it.icon, text: t.it.text } : null; } catch (e) { return null; } },
@@ -480,7 +487,7 @@ ctx.day = {
     decline: opts => decline(opts),
     /** Changed her mind (📱): today's list is back. */
     undecline: () => undecline(),
-    get declined() { ensureToday(); return declined(); },
+    get declined() { if (!LIST_ON) return false; ensureToday(); return declined(); },
     PAY, ITEMS,
     /** Another feature adds a list item (group "errand" | "job" | "silly"; kind "event" = done when `ev` fires —
      *  features/shops: "say hi to Uncle Refael", "pick up pepper spray at the makolet"). Same rules: once a day. */
