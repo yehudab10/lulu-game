@@ -140,6 +140,35 @@ Seen, not fixed: the King Dovid throws no light on its steps at night (`town/spi
 her skirt goes through a seated rider's knees; the Times Square red steps are still dark at night.
 **Tool:** `finger.js` has `put(x, z, h)`; its first touch only wakes the controls. A `put` during a place's first look (5 s) is undone.
 
+## Step 16: the flight there, Tel Aviv's beds, and what nobody had played (session 7; a finger, upright + sideways)
+**The list, most visible first** (✓ = fixed below):
+1. In the plane she was the back of a head behind a row of seats for the whole flight; when the meal came the attendant's hair filled half the picture for the rest of it; the tray was never seen; the seat-back map was on the side the man in front leans on.
+2. Israel at night at every hour: coming out of the hotel in Tel Aviv (or any room abroad) put her "on the highway" at km 603 = past the last stop = the Vegas strip, always dark.
+3. Passport control at JFK: standing right at the officer, the ✋ says "Sit down" or the gate desk; the gate desk then jokes about the pilot instead of saying "passport first". A player can miss the flight here.
+4. The Sababa Sands has no front door: a flat blue wall. Both beds in Tel Aviv put her out with the lens in the wall: the back of her head fills the phone.
+5. "Step out on the balcony" is a flat painting: no balcony, no Lulu.
+6. The breakfast buffet: she talks about a mountain on her plate; there is no plate.
+7. The terminal's hanging signs are black slabs from behind, and that's the side she sees after security.
+8. "There is no flight" (Lulu, at security, with a ticket in her hand). "Good morning, Jerusalem!" in Tel Aviv. Shiri at the desk is a man.
+9. "Lake photo" + "Side job" as her goals in Israel.
+10. Coming home: Ima stood behind the taxi drivers' signs; hers couldn't be read, and the ✋ was "Watch the arrivals door". Lulu said "An airport!" as if it were her first.
+11. Coney's terminal: over the turnstile, and again when the officer comes, the picture was one blank gray for a second (the lens above the ceiling).
+12. Ben Gurion's first look, phone upright: a fountain and a palm; "passport control first", and it wasn't in the picture.
+13. Eggs: nothing in her hand on the way to Yankel. Her own name in a film, phone upright: cut off on the left.
+14. (left) The hostel's clock hangs over its window; Terminal 4½'s long side is a flat blue-gray nothing.
+Pictures: `3d/docs/qa/polish-away-flight-before-after.jpg`, `polish-away-sands-before-after.jpg`.
+
+**Fixed (where):** 1 `cabin.js › LENS` + `meal` + the attendant's place. 2 `journey/state.js › onRoad`: a car number past 400 km is no highway. 3 `jfk.js › stampNext`, `data.js › gateFirst`. 4 `ilhotel/outside.js › lobbyFront`, `stays.js › toStreet` (the lens looks along the
+front). 5 `ilhotel/balcony.js`. 6 `rooms.js › plateUp`. 7 `gate.js › drawBack` (+ the back of the subway's board). 8 lines; the desk is Shai now. 9 `day/index.js › overseas`. 10 `jfk.js › arriveHome`. 11 a room mode may say `orbit: true` (`engine.js › orbitOn`): the walking lens
+stays; **a mode with no lens of its own in a room with a ceiling needs it** (hop + the officer have it; the others weren't looked at for this). 12 `bengurion.js`. 13 `farm/hold.js › "eggs"`, `films/parts.js › nameCard`.
+`ilhotel`'s balcony check: sea ≥ 35 % and more sea than sky as before; `viewMix` looks through her now and counts the balcony by itself (≤ 35 %), "room" is the room's own walls.
+Test `awaytrip` (13 checks red on f4e178fad).
+**Played and left alone:** check-in's line, security, the jet bridge, the hostel's bunk, the hens' nests + selling, her three shoots at the Dent + the premiere, a ticket at Coney, the TKA's morning. **Somebody at home notices:** yes, `connect/tales.js › israel` (Ima, the street, the shops, food), read only.
+**There is no restaurant to sit down in abroad** (bar, kiosk, café table with a limonana, sabich, the shuk, the hotels' buffet): a dinner at a table (a waiter, small salads, a bill) is the biggest thing missing in both cities.
+**NOT played:** the flight home sideways AND upright in one go (its ends were entered by a shortcut; the cabin is the same room), business class with the new lens, a missed flight, the suite's balcony, a bunk at Yalla Yalla, Ruchie's couch by finger, hold'em. Nothing on a real phone.
+Seen, not fixed: people walk through the counter at TKA's island; bubbles pile up in the security line on an upright phone; coming home by the Q at Avenue J at night a black wall fills the left third; in Ben Gurion's line something black stands at the lens's lower left; "Zayde in a fedora" has no fedora;
+at the TKA she can stand in the edge of her bed.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).

@@ -573,7 +573,7 @@ async function scanner(rt, chutzpah) {
     if (!rt.used.kugel) {
         await step(D.LINE.beepKugel);
         if (rt.disposed) return;
-        await say(rt, "Lulu", D.LINE.luluKugel, S_LULU);
+        await say(rt, "Lulu", ctx.abroad && ctx.abroad.on && ctx.abroad.ticket ? D.LINE.luluKugelFly : D.LINE.luluKugel, S_LULU);
         const D2 = d.dog; D2.hop = 2.2; D2.sniff = 3;
         D2.target = { x: so.x - 0.2, z: so.z + 0.6, speed: 4 };
         tone(880, 0.08, "triangle", 0.1, 1100); tone(990, 0.08, "triangle", 0.1, 1300, 0.12);

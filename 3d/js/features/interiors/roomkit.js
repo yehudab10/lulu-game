@@ -102,8 +102,9 @@ export function kitSet() {
     if (!set) { set = makeSet({ light: "indoor", room: true }); set.scene.userData.warm = false; pad(set.scene); for (let k = 0; k < spots; k++) set.scene.add(new THREE.SpotLight("#000000", 0, 1)); }
     return set;
 }
+const NONE = [];
 /** A room with stage lights of its own (Schmaltz: two spots) has shaders of its own: asked for on the way there, when its `warm` is called. */
-export function kitMore(name, lights, specs) { if (!KIT.on || ASKED.has(name)) return; ASKED.add(name); MORE.push({ spots: lights, specs }); if (KIT.done) KIT.done = false; }
+export function kitMore(name, lights, specs) { if (!KIT.on || ASKED.has(name)) return; ASKED.add(name); MORE.push({ spots: lights, specs }); KIT.done = false; }
 /** Ask for one. → its mesh */
 export function ask(s) {
     const S = kitSet(), r = ctx.renderer, o = twin(s), was = r.getRenderTarget(), root = { traverse(cb) { cb(o); }, traverseVisible() { } };
@@ -146,8 +147,7 @@ function kitTick() {
     }
     for (const o of list) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
     list.length = 0; if (set) set.dispose(); set = null;
-    const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; } else { LIST = []; spots = 0; KIT.done = true; }
-    KIT.at = KIT.linked = 0;
+    const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; KIT.at = KIT.linked = 0; } else { LIST = NONE; KIT.done = true; }
 }
 hook("prerender", kitTick);
 hook("prerenderView", kitTick);

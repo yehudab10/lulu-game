@@ -461,7 +461,9 @@ export function* buildTownSteps(def) {
             atlas.quad(oneWayUV()[st.oneway > 0 ? 1 : 0], x + Math.sin(yaw) * 0.03, y, z + Math.cos(yaw) * 0.03, yaw, 1.05, 0.33);
             atlas.quad(oneWayUV()[st.oneway > 0 ? 0 : 1], x - Math.sin(yaw) * 0.03, y, z - Math.cos(yaw) * 0.03, yaw + Math.PI, 1.05, 0.33);
         }
-        const lx = n.x - Bs.ux * (A.outer + 2) / sn - A.ux * (Bs.outer + 2) / sn, lz = n.z - Bs.uz * (A.outer + 2) / sn - A.uz * (Bs.outer + 2) / sn;
+        let lx = n.x - Bs.ux * (A.outer + 2) / sn - A.ux * (Bs.outer + 2) / sn, lz = n.z - Bs.uz * (A.outer + 2) / sn - A.uz * (Bs.outer + 2) / sn;
+        // (a corner building's door right there: a few steps along, away from the crossing)
+        for (let k = 0; k < 3 && (T.entries || []).some(e => Math.hypot(e.x - lx, e.z - lz) < 3); k++) { lx -= A.ux * 1.6; lz -= A.uz * 1.6; }
         lampAt(lx, lz, Math.atan2(n.x - lx, n.z - lz));
         yield "street furniture@383";
     }

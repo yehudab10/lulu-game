@@ -137,6 +137,45 @@ function grand(group, P, own) {
     return finish(group, A, W, 0, cols, F);
 }
 
+/** The tower's street floor: the lobby seen through its glass (one drawn picture: the desk, the palms, the lamps, people), white frames, two sliding
+ *  doors with a name over them, light under the canopy. It was one flat blue wall, and the ✋ on it said GO INTO THE SABABA SANDS. */
+function lobbyFront(group, own, A, W, P, S, w, cu) {
+    const z = -0.56, H = 4.2, c = document.createElement("canvas"); c.width = 2048; c.height = 304;
+    const g = c.getContext("2d"), X = 2048, Y = 304, fl = 236;
+    let gr = g.createLinearGradient(0, 0, 0, fl); gr.addColorStop(0, "#F3E3C4"); gr.addColorStop(1, "#D9C7A6"); g.fillStyle = gr; g.fillRect(0, 0, X, fl);
+    gr = g.createLinearGradient(0, fl, 0, Y); gr.addColorStop(0, "#A9B7BC"); gr.addColorStop(1, "#D5DEDF"); g.fillStyle = gr; g.fillRect(0, fl, X, Y - fl);
+    for (let i = 0; i < 13; i++) { const x = 80 + i * 158; g.fillStyle = "#FFF6DC"; g.beginPath(); g.arc(x, 44, 15, 0, 7); g.fill(); g.fillStyle = "#8D7B5E"; g.fillRect(x - 1.5, 0, 3, 30); g.fillStyle = "rgba(255,240,200,.35)"; g.beginPath(); g.ellipse(x, fl + 22, 52, 8, 0, 0, 7); g.fill(); }
+    const pic = (x, c1, c2) => { g.fillStyle = "#fff"; g.fillRect(x, 78, 120, 78); g.fillStyle = c1; g.fillRect(x + 7, 85, 106, 40); g.fillStyle = c2; g.fillRect(x + 7, 121, 106, 28); };
+    pic(150, "#8FD0EE", "#2E86B7"); pic(1330, "#FFB26B", "#3C6FA0"); pic(1750, "#BFE3F0", "#E8CF93");
+    const palm = x => { g.fillStyle = "#B58A5A"; g.fillRect(x - 17, fl - 26, 34, 40); g.strokeStyle = "#6D4C41"; g.lineWidth = 7; g.beginPath(); g.moveTo(x, fl - 26); g.lineTo(x + 3, fl - 96); g.stroke(); g.strokeStyle = "#3E8E41"; g.lineWidth = 9; for (let k = 0; k < 7; k++) { const a = Math.PI + k / 6 * Math.PI; g.beginPath(); g.moveTo(x + 3, fl - 96); g.quadraticCurveTo(x + 3 + Math.cos(a) * 30, fl - 118 + Math.sin(a) * 20, x + 3 + Math.cos(a) * 58, fl - 82 + Math.sin(a) * 22); g.stroke(); } };
+    for (const x of [90, 560, 830, 1230, 1560, 1960]) palm(x);
+    g.fillStyle = S.accent; g.fillRect(600, fl - 52, 200, 58); g.fillStyle = "#fff"; g.fillRect(592, fl - 60, 216, 12);              // the desk
+    g.fillStyle = "#5FA8C4"; g.fillRect(330, fl - 26, 150, 34); g.fillRect(330, fl - 56, 22, 60); g.fillStyle = "#FF8A65"; g.fillRect(1650, fl - 26, 150, 34); g.fillRect(1778, fl - 56, 22, 60);   // sofas
+    const man = (x, top, bot, hair, k = 1) => { g.fillStyle = bot; g.fillRect(x - 13 * k, fl - 44 * k + 14, 26 * k, 46 * k); g.fillStyle = top; g.beginPath(); g.ellipse(x, fl - 58 * k + 14, 19 * k, 28 * k, 0, 0, 7); g.fill(); g.fillStyle = "#F0C8A0"; g.beginPath(); g.arc(x, fl - 100 * k + 14, 16 * k, 0, 7); g.fill(); g.fillStyle = hair; g.beginPath(); g.arc(x, fl - 105 * k + 14, 17 * k, Math.PI, 0); g.fill(); };
+    man(700, "#0277BD", "#37474F", "#4E342E", 0.92); man(480, "#EF6C00", "#5D4037", "#212121"); man(1300, "#8E24AA", "#263238", "#6D4C41"); man(1360, "#00897B", "#37474F", "#212121", 1.04); man(1880, "#E53935", "#1A237E", "#C9A46A");
+    // the glass over it: a cool tint and two slanted reflections
+    g.fillStyle = "rgba(120,170,190,.20)"; g.fillRect(0, 0, X, Y); g.fillStyle = "rgba(255,255,255,.13)"; for (const x of [240, 1020, 1690]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 110, 0); g.lineTo(x - 50, Y); g.lineTo(x - 160, Y); g.fill(); }
+    const tex = own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, H)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.32 })));
+    m.position.set(cu, H / 2 + 0.05, z); m.name = "ILLobbyFront"; group.add(m);
+    // the frames (not across the doors), a low sill, the doors: two glass leaves in white, long handles, a threshold, a mat
+    const n = Math.round(w / 2.4); for (let i = 0; i <= n; i++) { const u = cu - w / 2 + i * w / n; if (Math.abs(u - cu) > 1.9) A.box(0.1, H, 0.12, u, H / 2, z + 0.06, S.trim); }
+    for (const s of [-1, 1]) { const x0 = 1.75, L = w / 2 - x0; A.box(L, 0.28, 0.16, cu + s * (x0 + L / 2), 0.14, z + 0.08, "#C9CFCB"); A.box(L, 0.08, 0.12, cu + s * (x0 + L / 2), 3.0, z + 0.06, S.trim); }
+    for (const s of [-1, 1]) {
+        A.box(0.24, 3.3, 0.34, cu + s * 1.75, 1.65, z + 0.16, S.accent);
+        const u = cu + s * 0.8; A.box(0.09, 2.8, 0.1, u - 0.74, 1.42, z + 0.16, "#FFFFFF"); A.box(0.09, 2.8, 0.1, u + 0.74, 1.42, z + 0.16, "#FFFFFF"); A.box(1.57, 0.12, 0.1, u, 2.8, z + 0.16, "#FFFFFF"); A.box(1.57, 0.2, 0.1, u, 0.12, z + 0.16, "#FFFFFF");
+        A.box(0.05, 1.1, 0.08, cu + s * 0.2, 1.3, z + 0.25, S.gold);
+        // a planter with a round bush either side of the way in, a ball lamp on each
+        A.box(1.0, 0.6, 1.0, cu + s * 2.9, 0.3, 1.0, "#FFFFFF"); A.sphere(0.62, cu + s * 2.9, 1.0, 1.0, "#4E8A3A", { seg: 9 });
+        W.sphere(0.2, cu + s * 2.2, 2.7, z + 0.34, "#FFE9B0", { seg: 9 });
+    }
+    A.box(3.3, 0.03, 1.9, cu, 0.035, z + 1.3, S.accent); A.box(3.9, 0.05, 0.5, cu, 0.03, z + 0.3, "#CFD8DC");
+    signMesh(group, own, [P.name.toUpperCase()], 3.9, 0.62, cu, 3.55, z + 0.36, { bg: S.accent, fg: ["#FFFFFF"], font: 120 });
+    // (white undersides: the grass's green bounce painted the canopy + the first balcony olive from below)
+    const sm = own(new THREE.MeshStandardMaterial({ color: "#FFFFFF", emissive: "#D8D2C4", emissiveIntensity: 0.55, roughness: 0.9 }));
+    for (const [sw, sd, y, zz] of [[w + 5.9, 4.1, 4.465, 2.0], [w + 2.1, 1.75, 7.48, 0.92]]) { const q = new THREE.Mesh(own(new THREE.PlaneGeometry(sw, sd)), sm); q.rotation.x = Math.PI / 2; q.position.set(cu, y, zz); group.add(q); }
+    for (let i = -2; i <= 2; i++) W.box(0.9, 0.05, 0.4, cu + i * w / 5.5, 4.45, 1.6, "#FFF3D0");                                    // the lights under the canopy
+}
 // ── 🏙️ the white seafront tower (style "tower", e.g. Tel Aviv): a slab with balconies on every floor, a glass lobby ──
 function tower(group, P, own) {
     const S = STYLE.tower, F = frameOf(P.data.door, P.data.lot), A = new Parts(), W = new Parts(), cols = [];
@@ -145,6 +184,7 @@ function tower(group, P, own) {
     A.box(Wd, H - 4.5, D, cu, 4.5 + (H - 4.5) / 2, -D / 2, S.stone[0]);
     W.box(Wd - 1.2, 4.3, D - 1.2, cu, 2.15, -D / 2, "#8FB8CC");                              // the glass lobby under it
     for (const s of [-1, 1]) A.box(1.0, 4.5, 1.0, cu + s * (Wd / 2 - 0.5), 2.25, -0.5, S.trim);
+    lobbyFront(group, own, A, W, P, S, Wd - 2.0, cu);
     for (let f = 1; f < fl; f++) {
         const y = 4.5 + f * FH;
         A.box(Wd + 0.2, 0.22, 1.8, cu, y - 0.1, 0.9, S.trim);                                     // the balcony slab

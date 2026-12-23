@@ -104,7 +104,8 @@ function build(rt) {
     d.map = canvasPlane(rt.set, 1.7, 1.3, drawMap, { px: 512 }).mesh; rt.add(d.map); d.map.position.set(X - 0.065, 1.55, 0.7); d.map.rotation.y = -Math.PI / 2;
     B.box(0.04, 1.42, 1.82, "#37474F", X - 0.03, 1.55, 0.7);
     // the board over the line: the real trains
-    { const c = document.createElement("canvas"); c.width = 640; c.height = 200; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 0.82)), rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }))); m.position.set(3.35, 2.55, LZ + 0.02); rt.add(m); B.box(2.7, 0.92, 0.1, "#26333C", 3.35, 2.55, LZ - 0.05); d.board = { c, tx, last: "" }; }
+    { const c = document.createElement("canvas"); c.width = 640; c.height = 200; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 0.82)), rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }))); m.position.set(3.35, 2.55, LZ + 0.02); rt.add(m); { const k = new THREE.Mesh(m.geometry, m.material); k.position.set(3.35, 2.55, LZ - 0.12); k.rotation.y = Math.PI; rt.add(k); }   // (both sides: it was a black slab to whoever was already through)
+      B.box(2.7, 0.92, 0.1, "#26333C", 3.35, 2.55, LZ - 0.05); d.board = { c, tx, last: "" }; }
     for (const s of [-1.8, 1.8]) { const m = new THREE.Mesh(d.tubeG || (d.tubeG = rt.own(new THREE.BoxGeometry(0.2, 0.05, 8))), d.tubeM || (d.tubeM = rt.own(new THREE.MeshBasicMaterial({ color: "#FFF8E6" })))); m.position.set(s, H - 0.06, 0.3); rt.add(m); }
     B.box(X * 2, 0.1, Z * 2 + 3, look.ceil || "#E4E0D6", 0, H + 0.05, -1.5);
     d.dress = look.dress && DRESS[look.dress] ? DRESS[look.dress](rt, B, look, { free, column }) : null;      // (what makes it this station: dress.js)
@@ -220,7 +221,7 @@ export async function evade(rt, how, i = 0) {
     if (how === "hop") {
         const x = G.turn[G.hop], z0 = LZback() + 0.8, z1 = LZback() - 1.0; d.walking = true; await rt.walkTo(x, z0, 1); d.walking = false;
         const c = d.arms[G.hop].col; c.on = false; noise(0.08, 0.12, 500);
-        await rt.runMode({ t: 0, update(r, dt) { this.t += dt; const u = Math.min(1, this.t / 0.75), e = u * u * (3 - 2 * u); o.position.z = z0 + (z1 - z0) * e; o.position.y = Math.sin(Math.PI * u) * 1.02; o.rotation.y = Math.PI; o.rotation.x = Math.sin(Math.PI * u) * 0.35; look(r); return u >= 1; }, stop() { o.position.y = 0; o.rotation.x = 0; } });
+        await rt.runMode({ t: 0, orbit: true, update(r, dt) { this.t += dt; const u = Math.min(1, this.t / 0.75), e = u * u * (3 - 2 * u); o.position.z = z0 + (z1 - z0) * e; o.position.y = Math.sin(Math.PI * u) * 1.02; o.rotation.y = Math.PI; o.rotation.x = Math.sin(Math.PI * u) * 0.35; look(r); return u >= 1; }, stop() { o.position.y = 0; o.rotation.x = 0; } });
         c.on = true; noise(0.06, 0.14, 240);
     } else if (how === "squeeze") { const a = d.arms[i]; a.col.on = false; a.to = a.a + (Math.PI * 2) / 3; await through(rt, a.x); a.col.on = true; }
     else { d.gateCol.on = false; d.hold = 2.5; await through(rt, G.gate); d.gateCol.on = true; }
@@ -248,7 +249,7 @@ async function caught(rt) {
     tone(1500, 0.18, "square", 0.05); tone(1500, 0.3, "square", 0.05, 0, 0.24);
     if (c.kind === "plain") rt.bubble(T.plain, L, 2.6);
     // (he comes over: a few steps, never a hand on her)
-    await rt.runMode({ t: 0, update(r, dt) { this.t += dt; const o = q.p.obj, dx = L.position.x - o.position.x, dz = L.position.z - o.position.z, m = Math.hypot(dx, dz); if (m > 1.35) { const k = Math.min(m - 1.3, 3.1 * dt) / m; o.position.x += dx * k; o.position.z += dz * k; o.position.y = 0; q.p.face(L.position.x, L.position.z, dt, 9); q.post = (p, t2) => p.update(t2, { walk: 3 }); } else q.post = null; const y = Math.atan2(o.position.x - L.position.x, o.position.z - L.position.z); L.rotation.y += wrap(y - L.rotation.y) * Math.min(1, dt * 6); return m <= 1.4 || this.t > 3; }, stop() { q.post = null; } });
+    await rt.runMode({ t: 0, orbit: true, update(r, dt) { this.t += dt; const o = q.p.obj, dx = L.position.x - o.position.x, dz = L.position.z - o.position.z, m = Math.hypot(dx, dz); if (m > 1.35) { const k = Math.min(m - 1.3, 3.1 * dt) / m; o.position.x += dx * k; o.position.z += dz * k; o.position.y = 0; q.p.face(L.position.x, L.position.z, dt, 9); q.post = (p, t2) => p.update(t2, { walk: 3 }); } else q.post = null; const y = Math.atan2(o.position.x - L.position.x, o.position.z - L.position.z); L.rotation.y += wrap(y - L.rotation.y) * Math.min(1, dt * 6); return m <= 1.4 || this.t > 3; }, stop() { q.post = null; } });
     if (rt.disposed) return;
     const opts = T.copOpts.map(s => s.replace("{n}", F.ticket)); if (coins() < F.ticket) opts[0] = null;
     const ids = [0, 1, 2, 3].filter(k => opts[k]); const i = ids[await rt.choose(OFFICER.name, T.cop, ids.map(k => opts[k]), who)];
