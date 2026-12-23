@@ -71,10 +71,12 @@ function unstage(rt) {
     if (BS.rec && rt && rt.people) { const i = rt.people.indexOf(BS.rec); if (i >= 0) rt.people.splice(i, 1); delete rt.byId.bed4; BS.rec.p.obj.removeFromParent(); }
     BS.rec = null; BS.chart = null; BS.pat = null;
 }
-on("interior:enter", e => {
-    if (!e || e.id !== "hospital") return;
+on("interior:enter", e => { if (e && e.id === "hospital") callIn(); });
+// (she clocks in at the desk and bed four is her first call: he is brought in now, not after she has gone out and come back)
+on("careers:shift", e => { if (e && e.on && e.role === "nurse") callIn(); });
+function callIn() {
     const rt = current(), cc = curCall();
-    if (!rt || !rt.person || !cc) return;
+    if (!rt || (rt.id || (rt.def && rt.def.id)) !== "hospital" || !rt.person || !cc || BS.rec) return;
     const pat = patientOf(cc.c);
     try { stage(rt, pat); } catch (er) { console.error("[careers] bedside", er); return; }
     BS.hot = rt.hot({ id: "bed4", x: BED.stand.x, z: BED.stand.z, r: 1.6, who: "bed4", label: () => `🛏️ Bed four · ${pat.name}`,
@@ -91,7 +93,7 @@ on("interior:enter", e => {
             if (sh && sh.back) H.toast(`🩺 That's all the calls. Clock out at the reception.`, "", { key: "careers:radio" });
             else if (sh) H.toast(nurse().radio[sh.i % nurse().radio.length], "", { key: "careers:radio" });
         } });
-});
+}
 on("interior:exit", () => { BS.rec = null; BS.chart = null; BS.pat = null; hideSheet(); hideRing(); });
 
 // ── the play ──

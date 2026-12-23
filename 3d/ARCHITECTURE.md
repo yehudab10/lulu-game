@@ -7335,6 +7335,12 @@ Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch 
 * **With `features/bigidea`**: an idea `{ do: "build", what: coaster | spinner | slowride | wheel, where: "coney:extra", opts: { move, theme, size, speed, safety, permit } }` goes straight into `raise(idea, lot, { paid, mins })`. Mr. Fink's plans (`plot.js › plans`) are the way in until its screen opens at the lot.
 * **Party parity / golden rule 11**: with `WORLD.ideas` on, everybody has the same lots and rides (`workspals`: two pages, one relay). Off: friends see her sit in her seat; what stands on THEIR plot is their own. Nothing in Dina's mode.
 
+## Somebody's at the door (`features/connect/guests.js` + `door.js`, ci/polish-connect part 8)
+`whoComes(st, eve, c)` picks from `GUESTS` in order: `again` guests (work, tax) by a reason, story guests by the next chapter whose `when(c)` holds and
+`rest` evenings since the last. An evening = a real day she is in a home of her own (`S.eve`). `door.js`: `interior:enter` on `realestateHouse` (owner, no tenant)
+→ after the floaters three knocks + a voice from the door (`G.st = "knock"`; the room's own `door` ✋ is off meanwhile) → ✋ → the visitor walks in, look, `rt.choose`, reply + `fx`
+(hand-over of a thing, a perk, a meal of hers, the tax, a drawing, a tale). To add one: a row in `GUESTS`; `guestrules` checks it. Party parity: solo only (her own room, lines said to her).
+
 ## Landlady: the people in her houses (features/landlady, ci/polish-connect 2026-12-23, roadmap 92 › rich play)
 Played before it: five days as the landlady of six houses = six mailboxes and no word from anybody.
 * **One thing a played day, never two waiting** (`rules.js › pickNext`, pure). `newDay` runs on realestate's day; time in here is `S.played`, days she played. She settles it early and plays on (`TUNE.again`)? One more that day. Nothing new on Shabbos / Yom Tov.

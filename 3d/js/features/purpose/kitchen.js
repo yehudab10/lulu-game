@@ -72,6 +72,13 @@ export function served(from = "a friend") {
     note("served", { from });
     return true;
 }
+/** Somebody eats at her table: one of her meals. → true when there was one */
+export function host() {
+    if (meals() < 1) return false;
+    K.servings--; K.bags = Math.ceil(K.servings / GROCERIES.servings); K.hosted = (K.hosted | 0) + 1;
+    saveSoon(); note("host", { left: K.servings });
+    return true;
+}
 /** The stove's ✋ in her own home (the room `rt`, its kitchen spot). */
 export function stoveHot(rt, x, z) {
     rt.hot({ id: "purpose:stove", x, z, r: 0.9,
@@ -115,4 +122,4 @@ hook("hud", dt => {
     note("heal", { n: b.n });
 });
 
-export const KITCHEN = { K, log, meals, canCarry, addBag, cook, served, full, trunkOf, seatsOf, stoveHot };
+export const KITCHEN = { K, log, meals, canCarry, addBag, cook, served, host, full, trunkOf, seatsOf, stoveHot };

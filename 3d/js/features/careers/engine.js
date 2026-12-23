@@ -236,7 +236,8 @@ export function startShift(id, seed = null) {
     K.tgt = null; K.away = false;
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
-    if (!r.quietIn) H.toast(`${r.icon} ${(ledger().by[id] | 0) >= PER_ROLE_DAY ? L.slow : sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (a third shift: the boss says it pays half — ci/limits)      // (quietIn: the day opens on a drawn sheet — its person says it)
+    const first = sh.calls[0] && (r.calls || []).find(c => c.id === sh.calls[0].id);
+    if (!r.quietIn) H.toast(`${r.icon} ${(ledger().by[id] | 0) >= PER_ROLE_DAY ? L.slow : (first && first.at === "home" && r.L.clockInHome) || sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (a third shift: the boss says it pays half — ci/limits)      // (quietIn: the day opens on a drawn sheet — its person says it)
     internalAffairs(id, sd);
     return true;
 }
@@ -287,6 +288,7 @@ export function target() {
     K.tgt = t ? Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, t) : null;
     return K.tgt;
 }
+const atHome = r => { const R0 = typeof window !== "undefined" && window.__interiors && window.__interiors.room; return !!(R0 && r.home && r.home.room === (R0.id || (R0.def && R0.def.id))); };
 const homeSpot = r => { if (!inTown()) return null; if (r.home.at) { try { return r.home.at(); } catch (e) { return null; } } return ctx.town.spot ? ctx.town.spot(r.home.spot) : null; };
 /** The town's shop doors as call targets (a role with `doors: "shops"`): open or closed one-joke shops — never a claimed,
  *  leased or kept front — the spot to stand 1.6 m out on the pavement, the shopkeeper's first name for the lines. */
@@ -442,22 +444,24 @@ export async function runCall() {
     } finally { K.busy = false; }
 }
 /** An indoor shift's call is done (no radio, no beacon: the runner says what's next). */
+const whose = (role, c, tgt) => { const d = callById(ROLES[role], c && c.id); return { id: c ? c.id : "", name: d ? d.name : "", place: (tgt && tgt.label) || "" }; };      // (what it was and at whose door: they may come and say how it went, connect/door.js)
 export function pushResult(q) {
     const sh = S().shift;
     if (!sh) return;
+    const w = whose(sh.role, sh.calls[sh.i], null);
     sh.res.push(q); sh.i++; sh.leg = 0;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
     log("call", { role: sh.role, q });
-    emit("careers:call", { role: sh.role, q, n: sh.res.length });
+    emit("careers:call", { role: sh.role, q, n: sh.res.length, what: w });
 }
 function finishCall(sh, q) {
-    const c = sh.calls[sh.i];
+    const c = sh.calls[sh.i], w = whose(sh.role, c, K.tgt);
     sh.res.push(q); sh.i++; sh.leg = 0; sh.q0 = null; K.tgt = null;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
     log("call", { role: sh.role, q });
-    emit("careers:call", { role: sh.role, q, n: sh.res.length, door: K.lastDoor || null, pick: c ? c.pick : 0 });
+    emit("careers:call", { role: sh.role, q, n: sh.res.length, door: K.lastDoor || null, pick: c ? c.pick : 0, what: w });
     K.lastDoor = null;
     const r = ROLES[sh.role];
     if (!sh.back && r.radio && !K.quiet) H.toast(r.radio[sh.i % r.radio.length], "", { key: "careers:radio" });
@@ -492,15 +496,17 @@ function envelope(sh, r, c) {
 
 // ── the chip (one objective line) + the beacon + arriving ──
 const fmtT = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
-function chipTick(sh) {
+/** (`inside`: she's in a room, where the clock waits and nothing outdoors can be pointed at) */
+function chipTick(sh, inside = false) {
     const def = ctx.states[ctx.state];
     if (!def || !def.hud) { clearChip(); return; }
-    const r = ROLES[sh.role], t = aim(), p = herPos(), cd = callDef(sh);
+    const r = ROLES[sh.role], t = aim(), p = inside ? null : herPos(), cd = callDef(sh);
+    const here = inside && atHome(r) && (sh.back || (cd && cd.at === "home"));
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
     const what = sh.back ? "Clock out" : cd ? `${cd.emoji} ${sh.leg === 1 && cd.then ? "Walk him home" : cd.name}` : "";
-    const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> · ${fmtT(sh.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
+    const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> · ${fmtT(sh.t)}<small>${here ? (sh.back ? "at the desk" : "right here") : inside ? "outside" : t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!K.chip) { K.chip = document.createElement("div"); K.chip.className = "earn-chip day-chip careers-chip"; H.hudSlot("left").appendChild(K.chip); K.chipText = "";
-        H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok", at: () => beaconAt("careers:call") }); }
+        H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok", at: () => (ctx.state === "interior" ? null : beaconAt("careers:call")) }); }
     if (txt !== K.chipText) { K.chipText = txt; K.chip.innerHTML = txt; }
 }
 function clearChip() { if (K.chip) { K.chip.remove(); K.chip = null; K.chipText = ""; } }
@@ -513,11 +519,13 @@ hook("hud", dt => {
     if (!roleLive(sh.role) || !s.roles[sh.role]) { endShift(null); return; }
     // (an indoor shift lives inside its room's runner: one found outside it — a reload — ends, paid for what was done)
     if (ROLES[sh.role].indoor) { if (!K.indoor) endShift(sh.back ? "done" : "walked"); return; }
+    if (now() - (sh.at || 0) > 12 * 3600000 && !K.busy) return void endShift(sh.back ? "done" : "walked");      // (she left the game in the middle of it: yesterday's shift isn't waiting for her tonight)
     const st = ctx.state, playing = st === "footRun" || st === "playing";
     if (st === "title") { clearChip(); return; }                 // (between runs: the shift waits in the save)
     if (abroad()) return void endShift("abroad");
     if (shabbosNow()) return void endShift("shabbos");
-    if (!playing) { clearChip(); return; }                        // (inside a building, a cutscene: the clock waits)
+    if (st === "interior") { chipTick(sh, true); return; }          // (a room: the clock waits, but what she's on stays on the screen: Ima's list said "go bowling" in the middle of her shift)
+    if (!playing) { clearChip(); return; }                        // (a cutscene: the clock waits)
     if (chasing()) {
         if (ROLES[sh.role].outlaw) { if (!K.quiet && ROLES[sh.role].L.caught) H.toast(`${ROLES[sh.role].icon} ${ROLES[sh.role].L.caught}`, "", { key: "careers", prio: 3 }); endShift("chase"); return; }
         strike(sh.role, STRIKES.seen, "seen"); if (S().shift) endShift("chase"); return;

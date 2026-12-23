@@ -133,7 +133,31 @@ in rooms and in the plane · every long ✋ takes a second line upright (`style3
 The canopy's post stood before her face, a wide screen was too far away, her line about the empty house came up over her asleep. Test `ownbed`.
 **Tests:** close set on d80ec93ec, 111 files: 110 green; `talkrules` red (favors.js had grown an import: fixed, green). After that three small coach fixes (day, LOW) + a merge of main: `coachride`, `coach`, `halva`, `ownbed`, `stoplook`, `talkrules`, `favors`, `talk`, `perks`, `whatsnew`, `core`, `pack`, `evening`, `firstten` green again on d746d5438 (`coach` was a race in its own new wait: fixed, 3 of 3).
 
+## PART 8 (2026-12-23): a player who has had the game for a week
+**Played** (upright by pad + thumb, some of it sideways): a nurse with 1,970 coins and a rowhouse of her own (5,050), one start a day from Monday 9 to Wednesday 18 November, the phone's rows,
+a whole shift (three calls), Glatt Mahal's street, her own house in the evening. Built by code, not lived: the hire, the house, the days before. Places entered by code.
+**The list, most visible first** (✔ = fixed here)
+1. ✔ **She has a home and nobody ever comes.** A week of hints to buy one, then an empty room with ✋ on furniture. Now one visitor an evening (`connect/guests.js`, `door.js`; FEATURES › connect): eight people, eleven story chapters, two reasons that come back.
+2. ✔ Yesterday's work was over the moment it was paid. The family of the last call comes to her door, glad or not.
+3. ✔ Clocking in as a nurse: "House calls first", the first call was bed four in that same room, and it was empty until she had gone out and come back in. He is there now, and the desk says so.
+4. ✔ On shift, inside, her screen said what is next on Ima's list. The shift's own line stays up in rooms.
+5. ✔ 📱 Messages: eight unread letters from City Hall, seven of them the same tax. One matter is one message now (`inbox.post({ about })`), with the total; it goes when the tax is paid (`inbox.forget`).
+6. ✔ Ima's list: "What's left: , go to work" (Yossi's lunch had no words) · "the Thursday-night shopping" on a Tuesday · "go bowling" every day of the week (one of three now, by the day).
+7. ✔ A shift's pay broke into two columns (`hud.js › paintToast`: every toast with a drawn icon in the middle) · "Nurse · Nurse" · "First time here" in the house she bought · a shift left on Monday still ran on Tuesday.
+8. ✔ "The Q! It stops! Everywhere! Forever!" on four evenings of seven: three train lines, eight now.
+9. My stuff has rows for things she doesn't have ("No ticket yet", a broker, "Do something nobody's done before"), and her house isn't in it (it is on the Map). Not touched: they're the only doors to those features. **A call for the coordinator** (golden rule 13b).
+10. She buys a house and her days still start on Ima's porch until she finds "Start my days here" inside. The visitors could say it.
+11. The first second outside her rowhouse the lens stands right behind her head (picture; seen once, not looked into).
+12. Not looked at: Shabbos in her own house (nobody knocks, on purpose), a week with a car loan, with a warrant, with a pet, a Lakewood home; a controller only through its buttons.
+**Seen by eye:** Mrs. Klein, Ima 1, Fayge 1 + the drawing, the tax man, Dina (sideways), Mrs. Fefferkorn 1. **Not seen, only checked as data:** every second chapter, Faigy, the bad call, the feathers upright, a three-room house.
+**Tests:** `guests` (14 checks) + `guestrules` (node) are new. Close set on da087d9a, 86 files: 83 green. Red: `cityhall2` (mine: the next day's bill took the place of the stern letter and the lien; they have their own `about` now) ·
+`careersworld` (mine: a call that ends after its shift) · `earnshared` "B earned nothing" (green on the next run here and once on clean main 9b9e73ff; not explained). The first two fixed and green; `talk` (not in the close set; mine: Ima could name a place with no pin) fixed and green. The other 745 files `affected.js` names (hud.js is everybody's) were not run: the nightly's.
+
 ## HAND-OVER (for the next session)
+**Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
+calls work already, a shop's customer, a passenger, a won case would be a row each (`GUESTS`) · nothing yet follows from Mrs. Fefferkorn's `warm` except her own words.
+**The play page is gone with each container** (it isn't in git). Rebuild it from item 4 below; worth having: `day("2026-11-17T19:30")` = an init script that shifts `Date` + the same date in `shabbosDate` / `seasonDate`, and a save put in by an init script
+(the game saves over localStorage on its way out).
 **Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
 
 **Left, best first**
