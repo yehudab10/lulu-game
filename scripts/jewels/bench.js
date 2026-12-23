@@ -23,7 +23,7 @@ window.go = async (rows, S) => {
     (q.look || ["face", "body"]).forEach((c, x) => {
       let [yaw, up, y0, s] = CAMS[c] || CAMS.face, at = new THREE.Vector3(p.obj.position.x, y0, p.obj.position.z); if (c === "face" || c === "face2" || c === "head" || c === "ear" || c === "top") { const h = p.bones.Head; if (h) { const v = new THREE.Vector3().setFromMatrixPosition(h.matrixWorld); at.x = v.x; at.z = v.z; at.y = v.y + (y0 - 1.41); } }
       if (c === "handL" || c === "handR") { const lf = c === "handL", v = p.palm(new THREE.Vector3(), lf); at.copy(v); yaw = lf ? 1.35 : -1.35; up = 0.1; s = 0.3; }
-      if (q.cam) { [yaw, up, , s] = q.cam; }
+      if (q.cam) { const m = q.cam; yaw = m[0]; up = m[1]; s = m[3]; if (m[2]) at.set(p.obj.position.x + (m[4] || 0), m[2], p.obj.position.z + (m[5] || 0)); }
       const d = s / 2 / Math.tan(13 * Math.PI / 180), cu = Math.cos(up); cam.aspect = 1; cam.updateProjectionMatrix(); cam.position.set(at.x + Math.sin(yaw) * d * cu, at.y + Math.sin(up) * d, at.z + Math.cos(yaw) * d * cu); cam.lookAt(at); cam.updateMatrixWorld(); sun.target.position.copy(at); sun.position.set(at.x + Math.sin(yaw + 0.7) * 5, 7, at.z + Math.cos(yaw + 0.7) * 5);
       const X = x * S, Y = (rows.length - 1 - y) * S; r.setViewport(X, Y, S - 2, S - 2); r.setScissor(X, Y, S - 2, S - 2); r.clear(); r.render(sc, cam);
     }); sc.remove(p.obj);
