@@ -188,7 +188,7 @@ export function jolt(power = 1) {
 export function talk(sec = 1.2) { A.talk = Math.max(A.talk, sec); }
 /** Groove a bit harder for a while (combos, nitro, coin streaks). */
 export function vibe(v = 1) { A.vibe = Math.max(A.vibe, v); }
-export function rigInfo() { return R; }
+export function rigInfo() { return R; }          // (R.mood: her gestures + talking, for the new Lulu at the wheel: features/lulu/driver.js)
 
 // ── per frame ───────────────────────────────────────────────────────────────
 const _e = new THREE.Euler(0, 0, 0, "YXZ"), _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qs = new THREE.Quaternion();
@@ -268,6 +268,7 @@ function armOverlay(side, g, out) {
     return out;
 }
 
+R.mood = A;
 let lastFrame = -1;
 /**
  * One frame of animation. mode: "drive" (driving states) | "title" (attract mode).

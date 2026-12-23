@@ -92,7 +92,7 @@ export function cloth(B, P, dt, HIPY = 0.84, KNEEY = 0.45, HEMY = 0.275) {
     const sitF = (1 - 0.30 * st(0.4, 1.3, tF)) * (0.62 + 0.38 * up), sitB = (1 - 0.46 * st(0.5, 1.3, tB)) * (0.62 + 0.38 * up);
     C[0] = tF > C[0] ? tF : C[0] + (tF - C[0]) * ease; C[1] = tB < C[1] ? tB : C[1] + (tB - C[1]) * ease;
     let pF = g, pB = g; if (up < 1) for (const o of [0, 6]) { const a = Math.atan2(_k[o + 5] - _k[o + 2], _k[o + 1] - _k[o + 4]); pF = o ? Math.max(pF, g * up + a * (1 - up)) : g * up + a * (1 - up); pB = o ? Math.min(pB, g * up + a * (1 - up)) : pF; }
-    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR * sitF, 0.088), qb = room(_k[o], C[7], C[5] * 0.232, HEMR * sitB, 0.088); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + qb - U * Math.sin(C[1])) / D, -1, 1))); }
+    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR * sitF, 0.088 + (P.pad || 0)), qb = room(_k[o], C[7], C[5] * 0.232, HEMR * sitB, 0.088 + (P.pad || 0)); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + qb - U * Math.sin(C[1])) / D, -1, 1))); }
     pF = Math.min(pF, 1.1); pB = Math.max(pB, -1.15); C[2] = pF > C[2] ? pF : C[2] + (pF - C[2]) * ease; C[3] = pB < C[3] ? pB : C[3] + (pB - C[3]) * ease;
     const put = (n, th, sx, sy, sz, by, ox, oy, oz, lean) => {          // person's frame = hips + pelvis turn · (o + turn(th) · scale · (v − (0, by, 0)))
         const c = Math.cos(th), s = Math.sin(th), o = n * 12, col = (x, y, z, k) => { rot(_cq, 0, x, y, z, _kv, 0); X[o + k] = _kv[0]; X[o + 4 + k] = _kv[1]; X[o + 8 + k] = _kv[2]; };

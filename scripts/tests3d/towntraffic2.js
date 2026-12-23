@@ -49,14 +49,32 @@ async function body(t, pages) {
   if (!await into(B, "B", "midwood")) return;
   // both on foot, A a few metres from where B will stand (so A draws B)
   for (const P of [A, B]) { await P.game(`(ctx.foot.start("droveOff"), true)`); await P.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, `${P.label || "A"}: on foot, walking`, 30000); }
+  await stepIn(t, A, B, false);
+  // …and round a corner: she's in the van's way along its lane, not straight ahead of its nose. (Until 2026-12-23 only the
+  // hold stopped it there — on each screen by itself — and nobody claimed it: the check below came and went with where the
+  // first van happened to be.)
+  await B.game(`(() => { const F = ctx.foot.debug.F; F.pos.x += 40; F.pos.z += 40; F.lulu.obj.position.copy(F.pos); ctx.party._debug.claimCool(); return true; })()`);
+  await B.frames(20);
+  await B.game(`ctx.party._debug.claimCool()`);
+  await stepIn(t, A, B, true);
+}
+/** B steps out in front of a driving loop minivan: on a straight, or just round its next corner. */
+async function stepIn(t, A, B, corner) {
+  const g = t.game, at = corner ? "round a corner: " : "";
   // B picks a loop minivan that's driving, and steps into its lane 6 m ahead of it (along its loop)
-  const tgt = await B.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx;
+  let tgt = null;
+  for (let q = 0; q < 900 && !tgt; q++) {
+    if (q) await B.frames(2);
+    tgt = await B.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx;
       for (const [key, car] of M.TT.cars) { if (car.kind !== "town_van" || car.speed < 5 || M.TT.claims.has(key)) continue;
         const L = car.data.loop, T = M.TT.clock ? M.TT.clock() : 0, u = M.loopAt(L, car.data.phase, car.data.v, T / 1000, {}).u;
-        const p = M.loopPoint(L, u + 14, {}), w = c.town.plan.world(p.x, p.z, {});
+        const p = M.loopPoint(L, u + 14, {}), h0 = M.loopPoint(L, u + 4, {}).h, turn = Math.abs(Math.atan2(Math.sin(p.h - h0), Math.cos(p.h - h0)));
+        if (${corner ? "turn < 1.2" : "turn > 0.2"}) continue;
+        const w = c.town.plan.world(p.x, p.z, {});
         return { key, x: w.x, z: w.z }; }
       return null; })`);
-  if (!t.check("B: a loop minivan driving in Midwood", !!tgt, JSON.stringify(tgt))) return;
+  }
+  if (!t.check(at + "B: a loop minivan driving in Midwood", !!tgt, JSON.stringify(tgt))) return;
   // A stands on the kerb nearby, looking on
   await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${tgt.x} + 6, 0.05, ${tgt.z} + 6); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap && ctx.cam.snap(); return true; })()`);
   // B steps in once it's ≤ 10 m off: the van covers 7 m/s and a poll round trip on a loaded machine (CI) is up to ~0.3 s = 2 m, so a 7 m trigger could
@@ -68,7 +86,7 @@ async function body(t, pages) {
         const F = c.foot.debug.F; F.pos.set(${tgt.x}, 0.05, ${tgt.z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); return true; })`);
     if (!ok) await B.frames(1);
   }
-  if (!t.check("B steps into its lane ~6 m in front of it", ok)) return;
+  if (!t.check(at + "B steps into its lane ~6 m in front of it", ok)) return;
   // watch both screens for ~3 s: the van (by its key) and B's figure (B's own pos on B; A's drawn copy of B on A)
   let minB = 1e9, minA = 1e9, claimedA = false;
   // (≥ 18 samples ≈ 3 s, and on until A has heard the claim — up to ~10 s: the claim crosses the relay, slower on a loaded machine)
@@ -83,8 +101,8 @@ async function body(t, pages) {
     if (a.d >= 0) minA = Math.min(minA, a.d);
     claimedA = claimedA || a.cl;
   }
-  await t.shot("towntraffic2-a-sees-stop");
-  t.check(`on B's own screen the van stops before her (closest ${minB.toFixed(1)} m)`, minB > 1.6, String(minB));
-  t.check("…the stop reaches A's screen (the same claim)", claimedA);
-  t.check(`…and on A's screen it never drives through where B stands (closest ${minA.toFixed(1)} m)`, minA > 1.4 && minA < 1e8, String(minA));
+  await t.shot("towntraffic2-a-sees-stop" + (corner ? "-corner" : ""));
+  t.check(`${at}on B's own screen the van stops before her (closest ${minB.toFixed(1)} m)`, minB > 1.6, String(minB));
+  t.check(at + "…the stop reaches A's screen (the same claim)", claimedA);
+  t.check(`${at}…and on A's screen it never drives through where B stands (closest ${minA.toFixed(1)} m)`, minA > 1.4 && minA < 1e8, String(minA));
 }

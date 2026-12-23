@@ -110,6 +110,7 @@ function makeArm(group, shirt, skin) {
     };
 }
 function poseArm(arm, S, E, H, { open = false, peace = false } = {}) {
+    if (arm.only) return;
     setLimb(arm.upper, S, E, 0.046);
     setLimb(arm.lower, E, H, 0.042);
     arm.shoulder.position.copy(S); arm.shoulder.scale.setScalar(0.05);
@@ -182,6 +183,7 @@ export function setPose(kind, id) {
     if (id === "drive") return;
     const mask = id === "hands" ? ["L", "R"] : ["L"];
     let shirt = null, skin = null;
+    if (car.driver.getObjectByName("LuluDriver")) { for (const side of mask) P.arms[side] = { only: true, E: new THREE.Vector3(), H: new THREE.Vector3() }; updatePose(0); return; }          // (the new Lulu lifts her own arms: features/lulu/driver.js asks carHands())
     car.driver.traverse(o => {
         if (!o.isMesh) return;
         const n = o.material && o.material.name;
@@ -238,6 +240,8 @@ export function clearPose() {
     }
     P = null;
 }
+/** Where her lifted hands are in a car's photo pose, in the car's frame: { id, L?, R? } | null */
+export function carHands() { return P && P.kind === "car" ? { id: P.id, L: P.arms.L && P.arms.L.H, R: P.arms.R && P.arms.R.H } : null; }
 export function currentPose() { return P ? P.id : null; }
 /** Tests: which driver meshes had arm pieces hidden, and how many indices went. */
 export function poseDebug() {

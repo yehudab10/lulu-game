@@ -181,7 +181,7 @@ export function buildTubes(rt, K, col) {
     if (D.crowd && rt.data.npc) D.passer = rt.data.npc(rt, { id: "tubeWalker", zone: "tube", look: "woman", x: tr.x + 0.55, z: tr.z0 + 1, ry: 0, top: "#C62828", bot: "#C62828", hair: "#F9A825", bag: "#5D4037" });
 }
 function wingSigns(g, w, h, D) {
-    g.clearRect(0, 0, w, h);
+    g.fillStyle = "#DDD3C2"; g.fillRect(0, 0, w, h);      // (the wall's own cream: the plane is opaque — cleared, it was a black bar over the doors)
     const st = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null, mine = st ? String(st.room) : "342";
     const nums = ["340", mine === "340" ? "341" : mine, "344"], px = w / 8.4;
     TUBE.wing.doors.forEach((x, i) => {

@@ -171,6 +171,7 @@ function limbsOf(obj) {
 export function dress(obj, outfit) {
     if (!obj) return obj;
     const o = clean(outfit === undefined ? S.wear : outfit);
+    if (obj.userData.dress) { const a = pieceById(o.acc); obj.userData.dress(o, a && ACC_SHAPES.has(a.shape) ? () => accParts(a) : null); obj.userData.outfitKey = encode(o); return obj; }          // (the new Lulu: features/lulu/newlulu.js)
     const col = colorsOf(o);
     obj.traverse(m => {
         if (!m.isMesh || m.userData.outfit) return;
@@ -262,6 +263,14 @@ export function addOwned(id) {
     S.owned.push(id);
     saveSoon();
     return true;
+}
+
+/** What she's seen in, whichever Lulu she is (today's: named materials + hung shapes · the new one: a palette + the shapes in her one mesh): { top: the colour of her sleeves, extras: how many
+ *  shapes a coat and an extra add, bone: they follow her bones } */
+export function seen(obj) {
+    const d = obj.userData.doll, out = { top: null, extras: 0, bone: true };
+    if (d) { if (!d.look) return out; const s = d.look.parts.map(p => p[0]), P = d.U.luPal.value, a = obj.userData.outfitKey ? decode(obj.userData.outfitKey) : {}; out.top = "#" + P[a.outer ? 7 : 3].getHexString(); out.extras = (a.outer ? 1 : 0) + (a.acc ? 1 : 0); out.shapes = s; return out; }
+    obj.traverse(o => { if (o.userData && o.userData.outfit) { out.extras++; let b = o.parent; while (b && !b.isBone) b = b.parent; if (!b) out.bone = false; } if (o.isMesh && o.material && (o.userData.clBase || o.material).name === "Top" && !out.top) out.top = "#" + o.material.color.getHexString(); }); return out;
 }
 
 /** Tests / the shop: the colours an outfit gives (for checks), the geometry cache size. */

@@ -84,6 +84,9 @@ export function buy(k, cls = "economy", t = nowS()) {
     emit("abroad:ticket", { phase: "bought", k, cls, price });
     return { ok: true, price, f };
 }
+/** The agent is scanning her: nobody shuts the door on a girl at the podium. (The clock ran on while she read "Welcome aboard": she
+ *  walked onto the plane with "the doors are closed" over her head and a text that she'd missed it.) k = that flight, till she's on. */
+export const HOLD = { k: null };
 /** The status of her current leg at time t: { phase, f, left (s to departure), closesIn, line } — phase one of
  *  none · open (back leg not picked) · booked · checkin · security · passport · boarded · standby · missed */
 export function status(t = nowS()) {
@@ -94,7 +97,7 @@ export function status(t = nowS()) {
     const f = flight(L.k, tk.leg), left = f.dep - t;
     let phase = L.step;
     if (L.missedK === L.k) phase = "missed";
-    else if (L.step !== "boarded" && (left < SKED.gateClose || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
+    else if (L.step !== "boarded" && HOLD.k !== L.k && (left < SKED.gateClose || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
     return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat };
 }
 /** Mark the current leg's flight as missed (once — tick() does it when the clock passes the closing time). */
@@ -141,7 +144,7 @@ export function pickBack(k = null, t = nowS()) {
 export function advance(step, extra = {}) {
     const tk = S.ticket, L = tk && tk[tk.leg];
     if (!L) return false;
-    Object.assign(L, extra, { step });
+    Object.assign(L, extra, { step }); if (step === "boarded") { HOLD.k = null; delete L.missedK; }
     saveSoon();
     emit("abroad:step", { step, dir: tk.leg });
     return true;

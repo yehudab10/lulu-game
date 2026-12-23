@@ -225,11 +225,14 @@ export function roomTick(rt, dt) {
     if (D.svc && D.svc.g.visible && D.manny) {
         const C = D.svc, m = D.manny.p.obj;
         if (D.svcRoll < 1) {
+            // (she stands where it parks — at the bed, just up: the other side of the rug, not through her)
+            if (!D.svcRoll) { const L = rt.lulu.obj.position; D.svcTo = Math.hypot(L.x - CART_TO.x, L.z - CART_TO.z) < 1.0 ? { x: Math.max(CART_TO.x, L.x + 1.05), z: L.z + 0.25 } : CART_TO; }
+            const CART_AT = D.svcTo || CART_TO;
             D.svcRoll = Math.min(1, D.svcRoll + dt / 2.6);
             const k = D.svcRoll * D.svcRoll * (3 - 2 * D.svcRoll);
-            const x = RDOOR.x + (CART_TO.x - RDOOR.x) * k, z = RDOOR.z - 0.9 + (CART_TO.z - RDOOR.z + 0.9) * k;
-            C.g.position.set(x, 0, z); C.g.rotation.y = Math.atan2(CART_TO.x - RDOOR.x, CART_TO.z - RDOOR.z);
-            m.position.set(x + (RDOOR.x - CART_TO.x) * 0.25, 0, z + 0.85); m.rotation.y = C.g.rotation.y;
+            const x = RDOOR.x + (CART_AT.x - RDOOR.x) * k, z = RDOOR.z - 0.9 + (CART_AT.z - RDOOR.z + 0.9) * k;
+            C.g.position.set(x, 0, z); C.g.rotation.y = Math.atan2(CART_AT.x - RDOOR.x, CART_AT.z - RDOOR.z);
+            m.position.set(x + (RDOOR.x - CART_AT.x) * 0.25, 0, z + 0.85); m.rotation.y = C.g.rotation.y;
             if (D.svcRoll >= 1) { rt.useShot = { u: { obj: C.g }, t: 6.5 }; C.dome.visible = false; tone(880, 0.1, "sine", 0.05, 1320); rt.burst({ x: C.g.position.x, y: 1.0, z: C.g.position.z }, ["#FFFFFF", "#FFF8E1"], 8, 0.8, 0.03); }
         } else if (D.svcBites < 4) {
             D.svcEat = (D.svcEat || 0) - dt;
@@ -257,7 +260,8 @@ export function roomTick(rt, dt) {
     if (onBed && !rt.data.seatGlide) {
         lo.rotation.order = "YXZ";
         D.lieK = Math.min(1, (D.lieK || 0) + dt * 3);
-        lo.rotation.x = -Math.PI / 2 * D.lieK; lo.position.y = 0.55 + 0.2 * D.lieK;
+        lo.rotation.x = -Math.PI / 2 * D.lieK; lo.position.y = 0.55 + 0.33 * D.lieK;
+        if (D.lieK > 0.3 && rt.luluPose && rt.luluPose.sit) rt.luluPose = Object.assign({}, rt.luluPose, { sit: false });          // (…and her legs straighten: tipped back still seated, her knees stood up in the air and the lens at the bed's foot looked into her hem)
     } else if (D.lieK) { D.lieK = 0; lo.rotation.x = 0; lo.position.y = 0; }
     // (the camera: the engine's seat shot frames her from in front of the seat — for the bed, from its foot, along her —
     //  tipped a little more downward so the mattress + her are in frame, not the ceiling)
@@ -287,7 +291,7 @@ export function bedCam(rt, on) {
 
 async function roomService(rt) {
     const D = rt.data, s = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null;
-    if (!s) return;
+    if (!s) return rt.say(BELLHOP.name, "Room service! And you are the guest in… this room is EMPTY, miss. Who is this?", { emoji: "📞" });      // (she got in without a key: the phone was dead)
     // (ci/hotel2: the shops' goods, brought up at a mark-up — concierge.js; the kitchen's dishes are the stay's free ones)
     const C = ctx.hotel && ctx.hotel.debug && ctx.hotel.debug.conc;
     const shops = C ? ["From the shops in town <small>pepper spray · the shield · coffee · snacks — +50%, on a tray</small>"] : [];

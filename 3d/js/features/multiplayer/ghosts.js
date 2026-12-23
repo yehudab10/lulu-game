@@ -60,7 +60,8 @@ function bakedRide(src, key) {
             if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !shownIn(o, src) || !o.geometry || !o.geometry.attributes.position) return;
             const m = o.material;
             if (!m || Array.isArray(m) || m.map || !m.color || /Glass|Taillight/i.test(m.name || "") || m.transparent) return;
-            list.push(bakeGeometry(o.geometry, _mm.multiplyMatrices(_inv, o.matrixWorld), _cc.copy(m.color)));
+            const b = bakeGeometry(o.geometry, _mm.multiplyMatrices(_inv, o.matrixWorld), _cc.copy(m.color)); list.push(b);
+            if (m.userData.little) { const a = b.attributes.color.array, q = o.geometry.attributes.color.array; for (let i = 0; i < a.length; i++) a[i] *= q[i]; }          // (the new Lulu at the wheel: lulu/little.js)
         });
         geo = list.length ? mergeGeometries(list, false) : null;
         for (const g of list) g.dispose();
@@ -500,3 +501,4 @@ function updateSelf(dt, show) {
     const b = MP.myBurst;
     drawBurst(self.obj, self, show && b ? b.emoji : null, b ? b.t : 0, 2.9, 1.5);
 }
+export const ghostMake = p => buildGhost(p);          // (tests + pictures: one friend as she would be drawn)

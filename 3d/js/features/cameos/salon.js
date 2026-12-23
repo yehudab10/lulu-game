@@ -323,8 +323,9 @@ export const hasFootModel = style => !!models["luluPerson_" + style];
 
 function makeLulu(style, color) {
     const key = style === "sheitel" ? "luluPerson" : "luluPerson_" + style;
-    const p = spawnPerson(models[key] ? key : "luluPerson");
-    p.hairMats = [];
+    const p = spawnPerson(models[key] ? key : "luluPerson", { exact: true });
+    p.hairMats = p.doll ? [p.doll.paint("Hair")] : [];          // (the new Lulu: one mesh, her colours are a palette)
+    if (p.doll) p.hairMats[0].color.set(color);
     p.obj.traverse(o => { if (o.isMesh && o.material.name === "Hair") { o.material = o.material.clone(); o.material.color.set(color); p.hairMats.push(o.material); } });
     p.setColor = c => { for (const m of p.hairMats) m.color.set(c); };
     return p;
@@ -513,10 +514,11 @@ async function runSalon(S) {
 
 function addFoils(S, lulu) {
     const head = lulu.limbs.Body || lulu.obj;
+    const R = lulu.doll ? { bouncy: 0.37, avigail: 0.26 }[S.style] || 0.25 : 0.2;          // (the new Lulu: on her hair, round the back from ear to ear)
     for (let i = 0; i < 9; i++) {
-        const a = i / 9 * Math.PI * 2;
+        const a = lulu.doll ? (150 + i / 8 * 240) / 180 * Math.PI : i / 9 * Math.PI * 2;
         const f = prop("cameos_salonProps", "Foil");
-        f.position.set(Math.cos(a) * 0.2, 1.62 + Math.sin(a * 2) * 0.04, Math.sin(a) * 0.2 - 0.02);
+        f.position.set(Math.cos(a) * R, 1.62 + Math.sin(a * 2) * 0.04 + (lulu.doll ? 0.04 + (i % 2) * 0.07 : 0), Math.sin(a) * R - 0.02);
         f.rotation.set(0.3, -a, 0);
         head.add(f);
         S.foils.push(f);

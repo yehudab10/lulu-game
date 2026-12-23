@@ -21,6 +21,7 @@ import { buildRoom, roomHots, roomTick, goRoom, wakeUp, bedCam } from "./room.js
 import { buildPool, poolHots, poolTick, goPool, poolGround } from "./pool.js";
 import { buildTubes, tubeGround, tubeTick, enterTube, wingHots, tubeOff } from "./tubes.js";
 import { buildField, viewTick, watch, watchTick, viewZone } from "./view.js";
+import { posters } from "./posters.js";
 import { buildMezz, mezzGround, mezzHots } from "./mezz.js";
 import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, SHOOT, TOURISTS, CREW, CAST, MEZZ, CONCIERGE, ic } from "./data.js";
 
@@ -68,7 +69,7 @@ function kit(rt) {
     const api = {
         box(w, h, d, color, x, y, z, o = {}) { const g = new THREE.BoxGeometry(w, h, d); if (o.rx) g.rotateX(o.rx); if (o.ry) g.rotateY(o.ry); g.translate(x, y, z); put(g, color, o); return api; },
         sph(r, color, x, y, z, o = {}) { const g = new THREE.SphereGeometry(r, 12, 8); g.translate(x, y, z); put(g, color, o); return api; },
-        cyl(rt0, rb, h, color, x, y, z, o = {}) { const g = new THREE.CylinderGeometry(rt0, rb, h, o.seg || 16); g.translate(x, y, z); put(g, color, o); return api; },
+        cyl(rt0, rb, h, color, x, y, z, o = {}) { const g = new THREE.CylinderGeometry(rt0, rb, h, o.seg || 16); if (o.rx) g.rotateX(o.rx); g.translate(x, y, z); put(g, color, o); return api; },
         finish() {
             for (const { color, o, list } of groups.values()) {
                 const merged = mergeGeometries(list, false);
@@ -314,10 +315,36 @@ function build(rt) {
     const top = BOARD.y + BOARD.h / 2 + 0.2;
     K.box(BOARD.w + 0.4, BOARD.h + 0.4, 0.2, "#2B2D31", BOARD.x, BOARD.y, BOARD.z).box(0.06, CEIL - top + 0.4, 0.06, "#B0BEC5", BOARD.x - BOARD.w / 2 + 0.6, (CEIL + 0.4 + top) / 2, BOARD.z, { metal: 0.7, rough: 0.3 }).box(0.06, CEIL - top + 0.4, 0.06, "#B0BEC5", BOARD.x + BOARD.w / 2 - 0.6, (CEIL + 0.4 + top) / 2, BOARD.z, { metal: 0.7, rough: 0.3 });
     // the front desk (right): a long curved white counter, a red band, the pigeonholes + the clocks behind
-    for (let k = 0; k < 5; k++) { const a = -0.5 + k * 0.25; K.box(1.3, 1.1, 0.7, "#FAFAFA", DESKP.x - Math.sin(a) * 2.5, 0.55, DESKP.z - Math.cos(a) * 0.6 + 0.6, { ry: a }); }
-    K.box(5.6, 0.12, 0.08, "#C62828", DESKP.x, 0.95, DESKP.z - 0.42);
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) K.box(0.36, 0.3, 0.2, "#8D6E63", DESKP.x - 1.6 + i * 0.45, 1.6 + j * 0.36, DESKP.z + 2.2);
-    for (const [i, c] of [[-1, "#FFB300"], [0, "#FAFAFA"], [1, "#FFB300"]]) K.cyl(0.32, 0.32, 0.05, c, DESKP.x + i * 1.2, 3.0, DESKP.z + 2.28, { seg: 18 });
+    for (let k = 0; k < 5; k++) {
+        const a = -0.5 + k * 0.25, x = DESKP.x - Math.sin(a) * 2.5, z = DESKP.z - Math.cos(a) * 0.6 + 0.6, sx = Math.sin(a), cz = Math.cos(a);
+        K.box(1.3, 1.1, 0.7, "#FAFAFA", x, 0.55, z, { ry: a });
+        // (the red band goes round the counter's own front, piece by piece — one straight bar stuck out a metre past both ends, in the air)
+        K.box(1.31, 0.12, 0.05, "#C62828", x - sx * 0.365, 0.95, z - cz * 0.365, { ry: a });
+    }
+    // on it: the bell, the guest book, a lamp
+    K.cyl(0.03, 0.09, 0.09, "#C9A86A", DESKP.x - 0.75, 1.145, DESKP.z - 0.12, { seg: 8, metal: 0.6, rough: 0.35 });
+    K.box(0.42, 0.04, 0.3, "#8E1212", DESKP.x + 0.55, 1.12, DESKP.z - 0.05, { ry: 0.2 }).box(0.38, 0.03, 0.27, "#FFF8E1", DESKP.x + 0.55, 1.15, DESKP.z - 0.05, { ry: 0.2 });
+    K.cyl(0.03, 0.09, 0.3, "#C9A86A", DESKP.x + 1.3, 1.25, DESKP.z + 0.05, { seg: 6, metal: 0.6, rough: 0.35 }).cyl(0.1, 0.19, 0.2, "#FFE6B0", DESKP.x + 1.3, 1.48, DESKP.z + 0.05, { seg: 8, emissive: true });
+    // the key wall: a walnut cabinet that STANDS there (the pigeonholes hung in the air behind Doris), its cupboards, the holes with
+    // a key or a letter in them, the three clocks on its top board, the sign over it
+    {
+        const z = DESKP.z + 2.36, x0 = DESKP.x, F = z - 0.2;
+        K.box(4.3, 3.45, 0.16, "#5D4037", x0, 1.725, z + 0.06).box(4.3, 1.15, 0.42, "#4E342E", x0, 0.575, z - 0.06).box(4.4, 0.06, 0.5, "#8D6E63", x0, 1.18, z - 0.07).box(4.4, 0.08, 0.3, "#8D6E63", x0, 3.47, z);
+        for (let i = 0; i < 5; i++) K.box(0.78, 0.9, 0.03, "#5D4037", x0 - 1.7 + i * 0.85, 0.58, z - 0.28).box(0.05, 0.05, 0.03, "#C9A86A", x0 - 1.42 + i * 0.85, 0.62, z - 0.31, { metal: 0.6, rough: 0.35 });
+        K.box(3.78, 1.2, 0.03, "#2E1B16", x0, 1.96, F + 0.15);
+        for (let i = 0; i <= 8; i++) K.box(0.05, 1.24, 0.24, "#8D6E63", x0 - 1.88 + i * 0.47, 1.96, F + 0.05);
+        for (let j = 0; j <= 3; j++) K.box(3.82, 0.05, 0.24, "#8D6E63", x0, 1.36 + j * 0.4, F + 0.05);
+        for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) {
+            const x = x0 - 1.645 + i * 0.47, y = 1.39 + j * 0.4, n = (i * 5 + j * 3) % 4;
+            if (n === 0) K.box(0.24, 0.15, 0.02, "#FFF8E1", x, y + 0.09, F + 0.06, { ry: 0.2 });
+            else if (n < 3) K.box(0.1, 0.2, 0.03, "#C62828", x, y + 0.12, F + 0.03);
+        }
+        for (const [i, c] of [[-1, "#FFB300"], [0, "#FAFAFA"], [1, "#FFB300"]]) {      // (upright now: they lay flat, three gold saucers)
+            const cx = x0 + i * 1.2, cy = 3.03;
+            K.cyl(0.3, 0.3, 0.05, c, cx, cy, F + 0.12, { seg: 14, rx: Math.PI / 2 }).cyl(0.25, 0.25, 0.02, i ? "#FFFDF5" : "#F3EFE7", cx, cy, F + 0.085, { seg: 14, rx: Math.PI / 2 });
+            K.box(0.03, 0.17, 0.012, "#2E1B16", cx, cy + 0.07, F + 0.07).box(0.13, 0.03, 0.012, "#2E1B16", cx - 0.05 * (i + 0.5), cy, F + 0.07);
+        }
+    }
     col("desk", DESKP.x - 2.9, DESKP.x + 2.9, DESKP.z - 0.6, DESKP.z + 0.8);
     col("deskBack", DESKP.x - 2.2, DESKP.x + 2.2, DESKP.z + 2.0, DESKP.z + 2.5);
     rt.person("doris", "npcWoman", { x: DESKP.x, z: DESKP.z + 1.35, ry: Math.PI }, { name: DESK.name, colors: DESK.colors });
@@ -325,6 +352,7 @@ function build(rt) {
     // the bar (left): a red-fronted counter, white top, bottles of seltzer behind, chrome stools
     K.box(0.8, 1.1, 4.4, "#C62828", BARP.x + 0.6, 0.55, BARP.z).box(1.0, 0.08, 4.6, "#FAFAFA", BARP.x + 0.6, 1.14, BARP.z);
     K.box(0.4, 2.2, 4.0, "#5D4037", -MEZZ.x + 0.45, 1.6, BARP.z);
+    for (const y of [1.87, 2.42]) K.box(0.26, 0.04, 3.8, "#8D6E63", -MEZZ.x + 0.75, y, BARP.z);      // (shelves: the bottles stood on air)
     for (let i = 0; i < 9; i++) K.cyl(0.07, 0.07, 0.32, i % 3 ? "#80DEEA" : "#A5D6A7", -MEZZ.x + 0.68, 2.05 + (i % 2) * 0.55, BARP.z - 1.6 + i * 0.4, { seg: 8 });
     col("bar", BARP.x + 0.15, BARP.x + 1.05, BARP.z - 2.25, BARP.z + 2.25);
     col("barBack", -MEZZ.x - 0.1, -MEZZ.x + 0.75, BARP.z - 2.1, BARP.z + 2.1);
@@ -341,7 +369,9 @@ function build(rt) {
     col("sill", -W, W, ZB, ZB + 0.8);
     windowView(rt);
     // a few white planters + low tables round the lobby (the period look)
-    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-10.6, -1.4], [10.6, -1.4]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-10.6, -1.4], [10.6, -1.4]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z, { seg: 10 }).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    // TKA's posters on the long bare walls by the doors
+    const PI = Math.PI; posters(rt, [[-3.2, ZF, PI], [-5.4, ZF, PI], [-10.2, ZF, PI], [-12.4, ZF, PI], [3.2, ZF, PI], [5.4, ZF, PI], [11.4, ZF, PI], [13.4, ZF, PI], [-W / 2 + 0.15, 8.2, PI / 2], [W / 2 - 0.15, 8.2, -PI / 2], [DESKP.x - 1.1, DESKP.z + 2.5, 0], [DESKP.x + 1.1, DESKP.z + 2.5, 0]]);      // (…and the back of the key wall)
     buildRoom(rt, K, col);
     D.goRoom = goRoom;
     buildPool(rt, K, col);
@@ -349,7 +379,7 @@ function build(rt) {
     K.finish();
     // the hotel's name over the desk (the tube mouths' signs: mezz.js)
     { const s = canvasPlane(rt.set, 4.2, 0.8, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "TKA · FRONT DESK", w / 2, h / 2, Math.round(h * 0.42), "#C62828", { maxW: w * 0.94, font: "Georgia, serif" }); }, { px: 512 });
-      s.mesh.position.set(DESKP.x, 3.75, DESKP.z + 2.42); s.mesh.rotation.y = Math.PI; rt.add(s.mesh); }
+      s.mesh.position.set(DESKP.x, 3.95, DESKP.z + 2.3); s.mesh.rotation.y = Math.PI; rt.add(s.mesh); }
     // the board + its first rows
     D.board = makeBoard(rt);
     D.slot = 0;

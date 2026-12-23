@@ -68,7 +68,8 @@ module.exports = {
     // ago (nobody moves the hidden: for a frame or two they stood there, in the middle of the picture for all anybody knew; ci/polish-home)
     const stale = { n: 0, worst: 0, hid: 0 };
     await g(`(() => { __hr(17.5); const r = [...new Set(__pp().map(p => p.blk))].sort((a, b) => b.len - a.len)[0], w = ctx.town.debug.world(r.x + r.ux * 2 + r.nx * r.pave * 0.6, r.z + r.uz * 2 + r.nz * r.pave * 0.6), f = ctx.foot.pos; f.set(w.x, 0.05, w.z); return 1; })()`); await t.frames(90);
-    for (let k = 0; k < 10; k++) {
+    // (ten looks, and on — up to forty — until eight have come back into sight: who happens to be round her varies, 6 one time)
+    for (let k = 0; k < 10 || (k < 40 && stale.n < 8); k++) {
       await g(`(() => { window.__hid = __pp().filter(p => p.vis && !p.wasNear && !p.stunt); for (const p of __hid) { p.vis = false; p.x += 15; } return __hid.length; })()`).then(n => { stale.hid += n; }); await t.frames(1);
       const r = await g(`(() => { const D = __hid.filter(p => p.vis).map(p => { const o = __av.avenueAt(p, ctx.time, {}), w = ctx.town.debug.world(o.x, o.z); return Math.hypot(p.x - w.x, p.z - w.z); }); return { n: D.length, worst: Math.max(0, ...D) }; })()`);
       stale.n += r.n; stale.worst = Math.max(stale.worst, r.worst); await t.frames(8);
