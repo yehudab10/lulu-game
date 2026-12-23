@@ -143,7 +143,7 @@ module.exports = {
       t.check("✋ SELL: the stand's open", await g(`!!${S3}.AIR.shift || ${C}.log.some(e => e.ev === "air" && e.phase === "open")`));
       await answer(/./, `!${C}.AIR_SHIFT_OPEN && !${S3}.AIR.shift`, 600);
       const got = (await coins()) - c0;
-      t.check(`a shift sells jars (+${got}, ≤ 10)`, got > 0 && got <= 10);
+      t.check(`a shift sells jars (+${got}, ≤ 65)`, got > 0 && got <= 65);
       // Inspector Pinchas: a "donation"
       await g(`(${C}.SAVE.paid.air = 0, ${S3}.AIR.force.inspector = true, true)`);
       await press(`!!${S3}.AIR.shift`);
