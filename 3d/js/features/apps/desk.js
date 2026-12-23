@@ -44,7 +44,7 @@ css("appsdesk", `
 .lc-make.both .lc-crop { flex: 1 1 auto; min-height: 0; display: flex; } .lc-make.both .lc-ph { width: 100%; } .lc-make.both .lc-grow, .lc-make.big .lc-grow { display: none; }
 .lc-make.one > .pw-tabs { display: none; } .pa.lc-make.as-on.as-fill .lc-code [data-do="save"] { bottom: 0; }
 @media (max-height: 520px) { .pa.lc-make { padding: 5px 8px 6px; gap: 5px; } .lc-ph { border-radius: 24px; padding: 6px; } .lc-phs { border-radius: 19px; } .lc-phs::before { height: 9px; } .lc-make.both .lc-ctl .lp-note { display: none; } .lc-ctl { gap: 4px; } .lphone .lc-ctl .btn.pa-btn.b-small { min-height: 34px; padding: 3px 6px; font-size: 13px; } }
-body.tv .lc-make.both { grid-template-columns: minmax(0, 1fr) 460px; } body.tv .lc-make.both > .lc-code > * { max-width: 1000px; } body.tv .lc-make.both .lc-ph { max-height: 900px; }
+body.tv .lc-make.both { grid-template-columns: minmax(0, 1fr) 460px; } body.tv .lc-make.both > .lc-code > * { max-width: 1000px; } body.tv .lc-make.both .lc-ph { max-height: 900px; } body.tv .lphone .lc-ctl p.lp-note { font-size: 17px; }
 `);
 
 const GROW = `<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></i>`;

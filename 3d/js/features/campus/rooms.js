@@ -166,9 +166,9 @@ function buildStore(rt) {
             drawLines(g, String(a.name || "").slice(0, 16), x + tw / 2, y + th * 0.72, th * 0.13, "#ffffff");
             if (a.mine) drawLines(g, "★ FEATURED", x + tw / 2, y + th * 0.9, th * 0.09, "#2b2f33");
         });
-        if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
+        if (!tiles.length) drawLines(g, ctx.computer && ctx.computer.on ? "make one at a computer" : "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
-    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : ctx.appschool && ctx.appschool.on ? "Apps on Kumquat phones. There's a space at the end: YOURS HERE. Under it, in pencil: \"ask Mrs. Kern, in the greenhouse\"." : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : ctx.appschool && ctx.appschool.on ? "Apps on Kumquat phones. There's a space at the end: YOURS HERE. Under it, in pencil: \"ask Mrs. Kern, in the greenhouse\"." : ctx.computer && ctx.computer.on ? "Apps on Kumquat phones. There's a space at the end: YOURS HERE. Yours are made at your laptop." : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
     // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
     sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
         g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);

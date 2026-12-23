@@ -94,7 +94,7 @@ Registrar: "Mrs. Kern doesn't travel. The phone travels." → `S.met = 1`, the l
 **Somebody who wants an app** one shopkeeper (the pizza man fits: he already asks for eggs, `connect/favors.js`): "make me one that counts slices" — any app of hers with a
 counter does (`lessons.js › look().count`); from then on a phone stands on his counter with her app's name, and he complains about what it says. Thanks, not coins.
 
-**The computer (roadmap 93, decided 2026-12-23):** apps will be made at a computer, tested and used on the phone. The lessons are ready to move: `data.js › PLACE` holds
+**The computer (roadmap 93; BUILT 2026-12-23, `features/computer`: lessons run at a computer, Mrs. Kern lends no more phones; test `computerschool`):** apps are made at a computer, tested and used on the phone. The lessons are ready to move: `data.js › PLACE` holds
 the words that name the place, how it opens and closes, and the class of the box; the pages measure the box they are in (`PLACE.low`), never the screen.
 **"Describe it"** (`ci/appdescribe`): the lessons go on teaching by hand; the last one may mention it once it's on.
 

@@ -53,3 +53,24 @@ has one on loan keeps it. A lesson begun on the phone goes on at the same line.
 `features/appschool/data.js › PLACE`.
 Tests: `computer` (the room, sitting, the look, the places, the phone's row) · `computermake` (making, Describe it, lessons) · `computergrove` (sending in, Review) ·
 `computertouch` (a thumb, upright and sideways).
+
+## Hand-over (2026-12-23): part (a) is built
+
+**Read:** this file · ARCHITECTURE › Her computer · `features/apps/index.js` from `SEAT` down · `features/computer/screen.js`.
+
+**Decided on the way**
+- She walks to the classroom's computer when Mrs. Kern sends her; from the street nothing opens one (`ctx.computer.open` → false), the phone's row shows the way.
+- Get up = beside the chair at once (the usables' glide got stuck on the chair's own collider; the screen is in front of it anyway).
+- A reviewer reaches an app that is already in the Grove through Review › "Look through the Grove" (the phone's "Open it in Review" is gone with Review).
+- A copy made on the phone ("Make my own copy") waits at the computer with "New" on it.
+
+**(b) better computers, where it plugs in.** `DESK_DRAFTS` (apps/data.js) is the room for her own apps: make it a function of the computer she owns, never under 12; `TUNE.draftsKept`
+(24) is what is read back from storage, raise it with it. `LIMITS.src` (apps/lang.js) is how long an app may be: the relay reads the SAME file, so a longer app is a
+relay deploy and a rule for the Grove. A laptop she carries = `open()` outside a room: `screen.js › canOpen` asks for the state "interior" only because a computer stands in one. Its look:
+`BRAND` + `model.js`; the drawn phone could wear the phone she owns (`phonestore/phonefx.js`).
+**(d) the raid.** Take a place's computer away by not placing it (`index.js › place`, `placeOf`), and the phone by `phone/ui.js › canOpen`. Her drafts live in localStorage `lulu3dAppDrafts` /
+`lulu3dApps` / `lulu3dAppsGot`: never touch them, only what opens them; the public computers stay (that is her way to live without). Existing cases: `law`, `fedprison` › FEDERAL, `scandal`, `finance`.
+**(c) more to do on it.** The desktop is `apps/index.js › drawDesktop`: before a second kind of program comes, give features/computer a small registry (`ctx.computer.add({ id, tile, render, back })`) and let the
+apps be its first entry; `screen.js` already asks only for `render / back / title`.
+
+**Not tested:** a real phone (the keyboard over the text box upright), a real iPhone app, two players in one room at one computer (she sits like on any chair; both may sit), how the look is on a real TV.
