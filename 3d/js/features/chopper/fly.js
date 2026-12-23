@@ -125,7 +125,8 @@ const PH = {
         lean(r, dt, clamp(0.05 + (A.vAt(r.s) / FLY.v) * 0.12, 0, 0.2), 0, q.bank + r.vx * 0.017 + r.roll + (r.hopT > 0 ? Math.sin(r.hopT * 9) * 0.16 : 0)); fly(r, dt); wash(r, dt, 0);
         // 😌 the long way made short
         const can = !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
-        if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working) if (can && P.interact) nap(r);
+        if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working)
+        if (can && P.interact) nap(r);
         if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); how(r, L.how); hoch(r, pick(L.land[r.to.town] || L.land.midwood), 4); }
     },
     /** Straight above the letter: she holds it there while it sinks. */
@@ -223,8 +224,13 @@ function clean(r) {
     if (ctx.cam) { if (ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(o.rotation.y); if (ctx.cam.blend) ctx.cam.blend(0.7); }
 }
 function end(r) { clean(r); emit("chopper:down", { at: r.to.town, how: r.how, round: !!r.round }); if (r.done) r.done({ how: r.how, slept: r.slept, answer: r.answer, steady: !!r.steady }); }
+/** Where she can stand if it ends in the air: in front of Hoch's place in the town under her, else beside the highway — never in somebody's kitchen. */
+function ground(r) {
+    const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);
+    if (T && T.active) return r.F.pos; const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
+}
 /** Something ended it (another scene, a reset): she stands on the ground under her, at the pad she left if she hadn't gone anywhere. */
-function stop(r, why) { if (R.on !== r) return; const o = r.me.obj; if (r.phase === "walk" || r.phase === "board" || r.phase === "spool" || r.phase === "lift") o.position.set(r.home.x, 0, r.home.z); else o.position.set(r.F.pos.x, 0, r.F.pos.z); r.gone = why; clean(r); if (r.done) r.done(null); }
+function stop(r, why) { if (R.on !== r) return; const o = r.me.obj; if (r.phase === "walk" || r.phase === "board" || r.phase === "spool" || r.phase === "lift") o.position.set(r.home.x, 0, r.home.z); else { const q = ground(r); o.position.set(q.x, 0, q.z); } r.gone = why; clean(r); if (r.done) r.done(null); }
 export const abort = why => { if (R.on) stop(R.on, why); };
 
 // ── the lens ──
