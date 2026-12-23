@@ -1243,7 +1243,9 @@ export function crowdShared(t, local = false) {
  *  lens, dir (dx, dy, dz) unit) the lens may sit before a townsperson standing within CAM_BLOCK.near m of her — on that
  *  line, tall enough to cover it — fills the picture (sweepcamera: a bochur 1.5 m in front of her at the pizza shop's door
  *  hid her); null = nobody. The camera then comes in on her side of them, as with a wall, and eases back once they pass. */
-export const CAM_BLOCK = { near: 3.0, r: 0.4, gap: 0.45 };
+// (ci/polish-connect: …once they have STAYED there: somebody walking past the lens took it from 8 m to the top of her head and back,
+//  every few seconds on the avenue. stay s within move m of the same place beside her.)
+export const CAM_BLOCK = { near: 3.0, r: 0.4, gap: 0.45, stay: 0.7, move: 0.35 };
 export function crowdCamBlock(tgt, dx, dy, dz, D) {
     if (!C.on || !C.peds.length) return null;
     const hn = Math.hypot(dx, dz);
@@ -1257,6 +1259,8 @@ export function crowdCamBlock(tgt, dx, dy, dz, D) {
         if (Math.abs(px * uz - pz * ux) > CAM_BLOCK.r) continue;
         const t = sp / hn, top = (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0);
         if (tgt.y + dy * t > top) continue;              // (the line passes over their head)
+        if (!p.cbAt || Math.hypot(p.cbAt.x - px, p.cbAt.z - pz) > CAM_BLOCK.move) p.cbAt = { x: px, z: pz, t: ctx.time };
+        if (ctx.time - p.cbAt.t < CAM_BLOCK.stay) continue;
         const lim = Math.max(0.6, (sp - CAM_BLOCK.gap) / hn);
         if (best == null || lim < best) best = lim;
     }

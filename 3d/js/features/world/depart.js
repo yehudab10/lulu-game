@@ -137,7 +137,7 @@ function imaSay(text, dur = 3.2) {
     D.said++;
     D.imaLine = text;
     // (on foot her own bubbles show; banter's only while driving)
-    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first });      // (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
+    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first, edge: D.first });      // (heard with her out of the picture too: upright the car is in the middle and the door off the side, so the first line was never seen) (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
     if (ctx.banter && ctx.banter.bubble) return ctx.banter.bubble(text, ima.obj, { dur, y: 1.9, cls: "nice" });
     H.toast(`👩 Ima: ${text}`, "pink");
     return true;
@@ -287,7 +287,7 @@ hook("hud", dt => {
     if (D.first && !D.dinaSaid && D.t > 12.2 && !D.left) {
         D.dinaSaid = true;
         const dina = home.people.dina;
-        if (dina && dina.obj.visible && ctx.foot && ctx.foot.bubble) ctx.foot.bubble(dina.obj, pick(DINA_FIRST), 4, { y: 1.5, own: true });
+        if (dina && dina.obj.visible && ctx.foot && ctx.foot.bubble) ctx.foot.bubble(dina.obj, pick(DINA_FIRST), 4, { y: 1.5, own: true, edge: true });
     }
     const car = ctx.foot && ctx.foot.parkedCar;
     const P = home.park, m = marker();

@@ -120,6 +120,7 @@ export function ago(t) {
 
 // ── pinned rows: things that are not a chat but live in 💬 Messages instead of an app of their own ──
 // (the phone stays ONE 3 × 3 screen — features/town's 🗞️ Kvetch is one of these.)
+// (thread?() → the key of the chat it answers: then it's the buttons under that chat, not a row — answerOf)
 // def: { id, order?, visible?() → bool, row() → { icon, color?, title, sub?, badge? }, render(el, api), open?() }
 // A pin shows under 📝 Ima's list + 🏠 My house; tapping it calls open() (if any), then render(el, api) draws its
 // view above a "‹ All messages" button. A badge shows on the row only (the 💬 icon's count stays unread texts).
@@ -193,6 +194,9 @@ function bindListButtons(el, api) {
     on("#lpImaNo", () => D.decline && D.decline());
     on("#lpImaYes", () => D.undecline && D.undecline());
 }
+/** The notice that IS the answer to thread k (addPin's `thread()`): its buttons stand under her text and it takes no row of its own. (A text
+ *  from a neighbor was two rows, and the one the home screen opened had nothing to press: ci/polish-connect.) */
+const answerOf = k => PINS.find(p => { try { return p.thread && keyOf(p.thread() || "") === k && pinOn(p); } catch (e) { return false; } }) || null;
 addApp({
     id: "messages", icon: "💬", name: "Messages", order: 20, color: "#43A047", color2: "#1B5E20",
     badge: () => unread() || null,
@@ -232,7 +236,8 @@ addApp({
             // (ci/phone: ONE inbox. Ima's list (what next) on top, then what's unread, then the notices (one line each — a tap opens
             //  the thing), then the rest; the phone folds anything past the first few behind "Show all". Her things are no longer a
             //  shelf here: they live in 🔑 My stuff.)
-            const ntc = pinsOf("notice").map(([p, r]) => `<button class="btn lp-row lp-thr lp-ntc${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
+            const waits = t => !!answerOf(t.k);
+            const ntc = pinsOf("notice").filter(([p]) => !list.some(t => answerOf(t.k) === p)).map(([p, r]) => `<button class="btn lp-row lp-thr lp-ntc${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
                 ${tileAv(r.icon, r.color || "#78909C")}<span class="lp-tx"><b>${esc(String(r.title || p.id))}</b><small class="lp-one">${esc(r.sub || "")}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`);
             const thr = t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
                 ${avOf(t)}
@@ -245,10 +250,10 @@ addApp({
                     if (p && p.open) { try { p.open(); } catch (e) { console.error(`[phone] pin ${p.id}.open`, e); } }
                     V.pin = b.dataset.pin; api.refresh({ top: true });
                 }));
-                el.querySelectorAll(".lp-thr[data-k]").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
+                el.querySelectorAll(".lp-thr[data-k]").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh({ top: true }); }));
             };
             if (!list.length && !ntc.length) { el.innerHTML = pin + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
-            el.innerHTML = `<div class="lp-inbox">${pin}${list.filter(t => t.unread).map(thr).join("")}${ntc.join("")}${list.filter(t => !t.unread).map(thr).join("")}</div>`;
+            el.innerHTML = `<div class="lp-inbox">${pin}${list.filter(t => t.unread || waits(t)).map(thr).join("")}${ntc.join("")}${list.filter(t => !t.unread && !waits(t)).map(thr).join("")}</div>`;
             bind();
             return;
         }
@@ -256,6 +261,8 @@ addApp({
         const t = threads().find(x => x.k === V.thread);
         el.innerHTML = `<div class="lp-chat-h">${avOf(t)}<b>${esc(t.title)}</b></div>
             <div class="lp-chat">${msgs.map(m => { const f = face(m.from, { initial: true }); return `<div class="lp-msg"><span class="lp-mface" style="--c:${m.color}">${f}</span><div class="lp-bub" style="--c:${m.color}">${m.g ? `<b>${esc(m.from)}</b>` : ""}${esc(m.msg).replace(/\n/g, "<br>")}<small>${ago(m.t)}</small></div></div>`; }).join("")}</div>`;
+        const ans = answerOf(V.thread);
+        if (ans) { const d = document.createElement("div"); d.className = "lp-ans"; el.appendChild(d); try { ans.render(d, api); } catch (e) { console.error(`[phone] pin ${ans.id}.render`, e); } }
         // read on sight (no refresh loop: changed() re-renders only once nothing's new)
         if (msgs.some(m => !m.r)) { for (const m of msgs) m.r = true; saveSoon(); for (const f of listeners) { try { f(); } catch (e) { /* ignore */ } } }
         const chat = el.querySelector(".lp-chat");

@@ -253,7 +253,8 @@ function target() {
     if (pinned) { const p = ctx.pins.target(pinned.pin); if (p) return { kind: "spot", x: p.x, z: p.z, far: p.d, label: `${pinned.icon} ${pinned.text}`, it: pinned }; }
     if (place) {
         const s = nearestS(place.place);
-        const spot = ctx.places && ctx.places.spots ? ctx.places.spots().find(sp => sp.id === place.place && Math.abs(sp.s - (s || 0)) < 5) : null;
+        // (live: the ones built round her, with their x / z. spots() has none, so the light over the place never showed: ci/polish-connect)
+        const spot = ctx.places && ctx.places.live ? ctx.places.live(place.place).find(sp => Math.abs(sp.s - (s || 0)) < 5) : null;
         return { kind: "place", s, x: spot ? spot.x : null, z: spot ? spot.z : null, label: `${place.icon} ${place.text}`, it: place };
     }
     return { kind: todo[0].kind, label: `${todo[0].icon} ${todo[0].text}`, it: todo[0] };
@@ -263,6 +264,9 @@ function target() {
 function viaWayOut(t) {
     if (!t || t.far != null || !(ctx.town && ctx.town.active) || typeof ctx.town.wayOut !== "function") return t;
     if (t.kind !== "home" && t.s == null) return t;
+    // (ci/polish-connect: on foot, with her car somewhere in this town: the car first. A new player walked half a mile to the on-ramp)
+    const c = ctx.foot && ctx.foot.active && ctx.foot.parkedCar;
+    if (c && c.drivable && !c.wrecked) return Object.assign({}, t, { x: c.x, z: c.z, far: Math.hypot(c.x - ctx.car.pos.x, c.z - ctx.car.pos.z), car: true, label: t.label + " · your car first" });
     let w = null;
     try { w = ctx.town.wayOut(); } catch (e) { w = null; }
     if (!w || !Number.isFinite(w.x)) return t;
@@ -273,8 +277,8 @@ function viaWayOut(t) {
  *  for / in town / on foot", no parentheses, ≤ 4 words); a way-out hint as an arrow. */
 function shortLabel(t) {
     const it = t.it;
-    const way = t.way ? " · → highway" : "";
-    if (t.kind === "home") return t.label.replace(/ · back to the highway → /, " · → ").replace(/ · the (.+) exit$/, " · $1 exit").replace("Home for dinner!", "Home for dinner") + (t.way ? way : "");
+    const way = t.way ? " · → highway" : t.car ? " · → your car" : "";
+    if (t.kind === "home") return t.label.replace(/ · back to the highway → /, " · → ").replace(/ · the (.+) exit$/, " · $1 exit").replace("Home for dinner!", "Home for dinner") + way;
     if (it && it.short) return `${it.icon} ${it.short}${way}`;
     let w = String((it && it.text) || t.label).replace(/\s*\([^)]*\)/g, "").replace(/ · .*$/, "");
     const cut = w.search(/\s(from|at|for|in town|on foot|with)\b/);
@@ -297,6 +301,14 @@ function chipHtml(t, n, total, sl, dist) {
 }
 const OFFL = { id: "", v: false };
 function offLap() { const T = ctx.town; if (!T || !T.active || !T.exitOf) return false; if (OFFL.id !== T.id) { OFFL.id = T.id; OFFL.v = T.exitOf(T.id) == null; } return OFFL.v; }
+const _rt = {};
+/** 90 m along the highway toward s, from where she is. */
+function roadTo(s) {
+    const hw = ctx.world && (ctx.world.highway || ctx.world.road), me = ctx.car.s;
+    if (!hw || !hw.point) return null;
+    const p = hw.point(me + Math.sign(s - me) * Math.min(90, Math.abs(s - me)), 0, _rt);
+    return p && Number.isFinite(p.x) ? p : null;
+}
 function chipTick() {
     const def = ctx.states[ctx.state];
     if (!S.active || !def || !def.hud) { clearChip(); return; }
@@ -311,10 +323,13 @@ function chipTick() {
     // (ci/artpass: the objective line is a picture + a count + ONE short noun + the distance — "📝 0/3 · 🥛 Milk · 1.2 mi";
     //  the full wording stays in the DOM as hidden text: the phone's list says it in full)
     const sl = t ? shortLabel(t) : "";
+    // (the arrow: at the thing itself in this town or close by; on the highway the way the ROAD goes to it. Straight across a bend it would
+    //  point into a field, and without one "0.9 mi back" at the end of the ramp left her to guess left or right)
+    S.at = !t || far == null ? null : t.x != null && (far < 150 || (ctx.town && ctx.town.active && t.far != null)) ? t : t.s != null && !(ctx.town && ctx.town.active) ? roadTo(t.s) : null;
     const txt = chipHtml(t, n, DAY.list.length, sl, dist);
     if (!S.chip) { S.chip = document.createElement("div"); S.chip.className = "day-chip"; H.hudSlot("left").appendChild(S.chip); S.chipText = "";
         // (🫳 a tap puts it away until she asks for it in 📱 — saved for today; tomorrow's list shows once, briefly, then stays away)
-        H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok", label: "Ima's list", away: { stamp: () => DAY.day } }); }
+        H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok", label: "Ima's list", at: () => S.at, away: { stamp: () => DAY.day } }); }
     if (txt !== S.chipText) { S.chipText = txt; S.chip.innerHTML = txt; }
 }
 function beacon() {
