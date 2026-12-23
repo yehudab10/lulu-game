@@ -187,7 +187,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "interior"`, "door: inside", 60000)) return;
       await g(`(${I}.BRG.due = ctx.time - 1, true)`);
       await t.frames(30);
-      t.check("door: while she's inside, nothing comes (it waits)", !(await g(`ctx.repairs.list().some(r => r.kind === "towbring")`)));
+      t.check("door: while she's inside, nothing comes (it waits)", !(await g(`ctx.repairs.list().some(r => r.kind === "towbring")`)), await g(`JSON.stringify({ log: ${I}.BRG.log.slice(-4), now: +ctx.time.toFixed(1), due: ${I}.BRG.due, state: ctx.state, list: ctx.repairs.list().filter(r => r.kind === "towbring").map(r => r.key + " " + r.phase) })`));
       await t.until(`!window.__interiors || !__interiors.room || __interiors.room.ready`, "door: the room is up", 60000);
       await g(`(window.__interiors && __interiors.room ? __interiors.room.leave() : 0, true)`);
       await t.until(`__lulu3d.state === "footRun"`, "door: back out", 30000);

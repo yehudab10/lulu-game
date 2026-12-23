@@ -1326,7 +1326,7 @@ ctx.town = {
     },
     /** A free stretch of kerb in a parking lane (no parked van, jam, chair or hazard on it), between minD and maxD m
      *  from (near || her): { x, z, s, d, h, street, along, side } (world coords; d = the parking lane, h faces traffic's way). */
-    curbSpot({ len = 12, near = null, minD = 25, maxD = 140, still = false } = {}) {
+    curbSpot({ len = 12, near = null, minD = 25, maxD = 140, still = false, closest = false, edge = false } = {}) {      // (closest: the nearest, not a random one · edge: at the edge of a street without a parking lane too)
         if (!S.active || !S.T) return null;
         const T = S.T, at = toLocal((near || ctx.car.pos).x, (near || ctx.car.pos).z, {}), half = len / 2 + 3;
         const busy = [...T.parked, ...T.jam];
@@ -1334,18 +1334,18 @@ ctx.town = {
         // (still: only cars that are parked — a 🎉 party's seeded pick must not depend on where the traffic happens to be)
         for (const c of ctx.traffic.cars) if (!still || c.speed < 0.3) busy.push(toLocal(c.x, c.z, {}));
         let best = null, bs = -1e9;
-        for (const st of PL.STREETS) for (let k = 0; k < st.cross.length - 1; k++) {
-            const u0 = st.cross[k].a + 16 + half, u1 = st.cross[k + 1].a - 16 - half;
-            if (!st.parkLane) continue;
+        for (const st of PL.STREETS) for (let k = edge ? -1 : 0; k < st.cross.length - (edge ? 0 : 1); k++) {      // (edge: the ends of a street too, before its first corner and past its last)
+            const u0 = k < 0 ? st.a0 + 2 + half : st.cross[k].a + 16 + half, u1 = k + 1 < st.cross.length ? st.cross[k + 1].a - 16 - half : st.a1 - 2 - half;
+            if (!st.parkLane && !edge) continue; const off = st.parkLane ? st.park : st.curb - 1.2;
             for (let u = u0; u <= u1; u += 4) for (const side of [-1, 1]) {
                 if ((S.def.clearParking || []).some(c => c.street === st.name && u > c.from - half && u < c.to + half)) continue;
-                const p = streetPoint(st, u, side * st.park, {});
+                const p = streetPoint(st, u, side * off, {});
                 const dist = Math.hypot(p.x - at.x, p.z - at.z);
                 if (dist < minD || dist > maxD) continue;
                 const hx = Math.sin(st.h), hz = Math.cos(st.h);
                 if (busy.some(b => { const dx = b.x - p.x, dz = b.z - p.z, lon = Math.abs(dx * hx + dz * hz), lat = Math.abs(-dx * hz + dz * hx); return lon < half && lat < 3.4; })) continue;
-                const sc = Math.random() * 30 - Math.abs(dist - (minD + maxD) / 2) * 0.2;
-                if (sc > bs) { bs = sc; const w = toWorld(p.x, p.z, {}); best = { x: w.x, z: w.z, s: st.base + u, d: side * st.park, h: wH(headingOf(st, side)), street: st.name, along: u, side }; }
+                const sc = closest ? Math.random() * 6 - dist : Math.random() * 30 - Math.abs(dist - (minD + maxD) / 2) * 0.2;
+                if (sc > bs) { bs = sc; const w = toWorld(p.x, p.z, {}); best = { x: w.x, z: w.z, s: st.base + u, d: side * off, h: wH(headingOf(st, side)), street: st.name, along: u, side }; }
             }
         }
         return best;

@@ -110,6 +110,7 @@ export const L = {
 export const TOW = {
     eta: 14,                // s from paying (or the moment she's back on foot in the world) to the truck turning into her street
     dur: 16,                // s of the repairs record: the truck drives in, parks, Tuvia walks over, the car goes down / up
+    dbl: 2.75,              // m: double-parked, the truck stands this far over from the kerb (no long gap near her)
     gap: 6.3,               // m from the truck's middle back to the car's middle on the ground
     hook: { z: -6.05, y: 0.42, pitch: -0.2 },     // the car on the hook, in the truck's frame (its front lifted)
     lost: 160,              // m: a delivery still driving in, she's this far from its spot → it comes to where she is now
