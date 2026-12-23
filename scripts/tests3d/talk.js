@@ -8,7 +8,7 @@ module.exports = {
   name: "talk",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore",
+  query: "&enable=connect,talk,discover,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,homes,react,day,careers,phonestore,realestate,route,bank,pets",
   save2d: { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -96,6 +96,24 @@ module.exports = {
     await g(`(__emit("talk:been:${go.slice(3)}", {}), true)`);
     t.check(`she went (${go}): ticked, paid once like every item`, await g(`ctx.day.done("${go}")`));
     await g(`(ctx.day.debug.date(null), true)`);
+
+    // ── 🫱 the people who depend on her (standing.js): each of these made TRUE through the save it reads, then said ──
+    await g(`(${D}.reset(), true)`);
+    t.check("nobody depends on a new player", await g(`${D}.stand("street", { force: true }) === "" && ${D}.stand("money", { force: true }) === ""`));
+    await t.L(`import("./js/core/save.js").then(m => { window.__f = m.save3d.f; return true; })`);
+    const says = async (label, setup, kind, re) => {
+      await g(`(${D}.S.stand = {}, ${setup}, true)`);
+      const l = await g(`${D}.stand("${kind}", { force: true })`);
+      t.check(`${label}: "${String(l).slice(0, 56)}"`, re.test(l) && !/[{}]|undefined/.test(l), l);
+    };
+    await says("a tenant", `(() => { const id = "midwood:1:1"; __f.realestate.owned[id] = { id, town: "midwood", address: "1 Test St", kind: "house", paid: 1, day: 1 }; __f.realestate.rent[id] = { tenant: 0, since: 1, pile: 0 }; })()`, "street", /landlady/i);
+    await g(`(delete __f.realestate.owned["midwood:1:1"], delete __f.realestate.rent["midwood:1:1"], true)`);
+    await says("a snack from her machine", `__f.route.machines.push({ id: 1, spot: "hospital", items: 0, cash: 0 })`, "street", /machine/i);
+    await g(`(__f.route.machines.length = 0, true)`);
+    await says("the teller, about her loan", `(__f.bank.book.loans = { test: { id: "test" } })`, "money", /loan/i);
+    await g(`(__f.bank.book.loans = {}, true)`);
+    await says("a pet, by its name", `ctx.pets.adopt(ctx.pets.species()[0].id, { free: true })`, "street", /How's \S+\?/);
+    await g(`(ctx.pets.debug.reset(), true)`);
 
     // ── never in Dina's mode ──
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = [ctx.talk.on, ctx.talk.tell("house"), ctx.talk.line("ima", { lead: true })]; ctx.G.mode = m; return !r[0] && !r[1] && !r[2]; })()`));

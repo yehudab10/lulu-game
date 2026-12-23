@@ -23,7 +23,11 @@
 wait till she is near (`whenNear`) and aren't talked over, a passer-by's bubble sits over their own head, the Wallet shows
 the coins on her, What's new says "9+", the old 2D game is out of a run's pause menu. Tests `talk`, `talkrules` green;
 the close set is running on 38d67d3e9 in a second copy (`git worktree`), then `scripts/land.sh`.
-**Next:** 6 (rich play), and playing the far places upright for the same "said from across the room" flaw.
+Since then (after 38d67d3e9, connect only): `standing.js`, the people who depend on her; `talk` + `talkrules` green on it.
+**Before landing:** the close set's reds read one by one, then `talk,talkrules,connected,react,day` once more on the final head.
+**Not checked yet:** the lines in every far room by eye (seen: pizza shop, home, the street; upright + sideways); the KVETCH
+caller by ear; `shares`, `star`, `theBoss`, `storeOwner` in standing.js are read from the code, not played.
+**Next:** 6 (more rich play), and playing the far places upright for the same "said from across the room" flaw.
 
 ## 3. Decided
 - No pop-up, no menu, no new phone row: a line is said by somebody standing there. A place somebody mentions goes on the Map.

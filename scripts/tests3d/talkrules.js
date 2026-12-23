@@ -45,6 +45,8 @@ module.exports = {
     for (let i = 0; i < 40; i++) { const p = L.pickLead({ kind: "street", c: c(), tier: 1, told, now, again: H, town: "midwood" }); if (!p) break; told[p.lead.id] = { at: now, n: 1 }; heard.push(p.lead); }
     t.check(`a new player hears all ${heard.length} of tier 1 and nothing dearer`, heard.length >= 10 && heard.every(l => l.tier === 1));
     t.check("never about what she's done", !L.pickLead({ kind: "street", c: c({ stats: { lanesGames: 1 } }), tier: 1, told: Object.fromEntries(heard.filter(l => l.id !== "lanes").map(l => [l.id, { at: now, n: 1 }])), now, again: H, town: "midwood" }));
+    const st = fs.readFileSync(path.join(FEAT, "connect", "standing.js"), "utf8"), stLines = [...st.matchAll(/^\s+(?:\S+: \[)?"(.+?)"[,\]]/gm)].map(m => m[1]);
+    bad("the people who depend on her: short lines too", stLines.filter(x => x.length > 135));
     t.check("the baker talks about her own sign first", L.pickLead({ kind: "food", c: c(), tier: 1, told: {}, now, again: H, town: "midwood" }).lead.id === "shift");
   },
 };
