@@ -123,8 +123,8 @@ the phone's Map and help while it is gone, a reload in the middle, the three key
 **(b) is built** (2026-12-23): the table above is what ships; a new model = a row in `rules.js › MODELS`, a look in `model.js`, a table in `store.js › STAND`. `TUNE.draftsKept` (48) must stay well over
 the biggest `room`: what is beyond it is not read back.
 **(d) is built** (2026-12-23), see "Part (d): decided" below.
-**(c) more to do on it: not started.** The registry it needs exists: `programs.js` / `ctx.computer.add` (ARCHITECTURE › Another program on a computer). Ideas in order: stocks on the big screen (finance / stocks: read their pages first, never a second trade path),
-her companies' books (playershops, realestate, route: `ctx.phone`'s "owned" rows say who has numbers), mail (the bank's, the co-op's and the Bureau's letters live in the phone's inbox: show the same messages, don't store them twice).
+**(c) is built** (2026-12-23): Books, Gelt Street, Mail (`books.js`; ARCHITECTURE › The phone's pages on the big screen). Roadmap 93 is finished. Ideas if somebody comes back: a computer in the co-op penthouse and on the yacht (a row in
+`data.js › PLACES`), a company's own numbers as a chart in Books (corporate's / the route's pages are lists today), the odd jobs' fourth game.
 
 **Not tested:** a real phone (the keyboard over the text box upright), a real iPhone app, two players in one room at one computer (she sits like on any chair; both may sit), how the look is on a real TV.
 

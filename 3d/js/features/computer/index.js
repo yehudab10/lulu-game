@@ -13,6 +13,7 @@
 //   store.js   DREIDEL on Kings Hwy: the front, the room, Getzel who sells them            lap.js  the one in her bag: a bench, a chair, the parked car; friends see it
 //   PART (d)   evidence.js (what it remembers + the case; pure) · raid.js (the world's side) · raidscene.js (the knock) · raidpage.js (Before they come) · raidrooms.js (the
 //              evidence room, the toaster's label) · raidwords.js (every line) · gigrules.js + gigs.js (Odd jobs) · programs.js (what else is on the desktop)
+//   PART (c)   books.js: Books, Gelt Street, Mail (a bigger window on what the phone already has)
 //   screen.js  the wide screen: a menu card like the phone (finger, mouse, keys, pad), the game paused behind it;  style.js  its look
 //
 //  Nobody is shut out: every player has the laptop from the first minute, and there is a computer for everybody in the greenhouse, both City Halls, the Kollege,
@@ -44,6 +45,7 @@ import { RW } from "./raidwords.js";
 import "./raidpage.js";
 import "./raidrooms.js";
 import { gigsDebug } from "./gigs.js";
+import { wire as wireBooks, booksDebug } from "./books.js";
 
 const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.apps && ctx.apps.on && !ctx.apps.held && !(ctx.G && ctx.G.mode === "dina");
 // her own home (features/realestate): hers to live in, not a viewing, a visit or a tenant's
@@ -121,10 +123,11 @@ ctx.computer = {
     /** Another program for the desktop (programs.js): { id, show(), tile(), render(el, api), back?(), stop?() } */
     add: addProgram,
     owned: () => SV.own.slice(), model: () => onDesk(), carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
-    debug: { raid: raidDebug, gigs: gigsDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
+    debug: { raid: raidDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 wireLap(live);
 // 🔑 My stuff: the laptop in her bag (a phone without Apps has this way in)
+on("boot", () => { try { wireBooks(); } catch (e) { console.error("[computer] books", e); } });
 on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "laptop", order: 60, head: R.BY_ID.togo.name, headIcon: "💻", visible: () => live() && carries(), row: () => ({ icon: "💻", color: R.BY_ID.togo.color, title: R.BY_ID.togo.name, sub: L.inBag }),
     render: (el, pa) => { el.innerHTML = `<div class="pa">${ctx.computer.row()}</div>`; el.firstChild.addEventListener("click", e => { if (!e.target.closest("[data-way]")) return; const t = ctx.computer.go(); if (t) pa.toast(t); }); } }); } catch (e) { console.error("[computer] my stuff", e); } });
 // the lessons follow (appschool/data.js › PLACE)
