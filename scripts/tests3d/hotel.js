@@ -151,6 +151,8 @@ module.exports = {
     await t.frames(60);
     const bedCam = await g(`(() => { const r = __interiors.room, c = r.set.camera.position, o = r.lulu.obj.position; return { on: r.data.lieK > 0.5, d: +Math.hypot(c.x - o.x, c.z - o.z).toFixed(2), y: +(c.y - o.y).toFixed(2) }; })()`);
     t.check(`she lies on the bed (${bed}); she's really lying (tipped back onto the mattress), the camera stands back (${JSON.stringify(bedCam)})`, bed === true && bedCam.on && bedCam.d > 1.4 && bedCam.y < 3.2, JSON.stringify(bedCam));
+    const knee = await g(`(() => { const o = __interiors.room.lulu.obj, B = {}; o.traverse(b => { if (b.isBone && !B[b.name]) B[b.name] = b; }); const at = n => { const v = o.position.clone(); B[n].getWorldPosition(v); return v.y; }; return B.ShinL ? +(at("ShinL") - at("ThighL")).toFixed(2) : null; })()`);
+    t.check("…with her legs straight on the mattress, no knees up in the air", knee != null && Math.abs(knee) < 0.12, String(knee));
     await t.shot("room-bed");
     await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
     await t.frames(10);
