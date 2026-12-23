@@ -13,6 +13,7 @@ import { rumble } from "../../input.js";
 import { POCKET, LINES, CON, MUG, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, log } from "./index.js";
+import { watch, watched, streetPay } from "./careful.js";
 
 const HOLY = ["shul", "shtiebel", "yeshiva", "kollel", "mikvah"];
 /** Within 30 m of anything holy: never there. */
@@ -43,7 +44,10 @@ export const pocketSpot = {
         mark = null;
         if (!SPOT_ON() || !ctx.foot || !ctx.foot.active || !ctx.foot.pos || ctx.foot.phase !== "walk" || !ctx.homes || !ctx.homes.pedNear) return null;
         const me = ctx.foot.pos;
-        const m = ctx.homes.pedNear(me.x, me.z, POCKET.reach, ok(me));
+        // (a few seconds close behind the same person and she knows which pocket: careful.js › watch)
+        const m0 = ctx.homes.pedNear(me.x, me.z, POCKET.tailR, ok(me));
+        if (m0 && !VISIT.knows.has(m0.id)) watch("ped" + m0.id);
+        const m = m0 && Math.hypot(m0.x - me.x, m0.z - me.z) <= POCKET.reach ? m0 : null;
         if (!m || VISIT.knows.has(m.id) || nearHoly(m.x, m.z)) return null;
         mark = m;
         // (a hair toward her: beside a passer-by's 💬 SAY HI at the same person, the lift wins only from behind)
@@ -78,17 +82,17 @@ export async function lift(m) {
     try {
         VISIT.knows.add(m.id);
         const type = m.type, key = `pocket@${townId() || "town"}`;
-        const p = riskNow(POCKET.risk[type] || 0.22, null, 0);
+        const p = riskNow(POCKET.risk[type] || 0.28, null, 0, watched("ped" + m.id));
         const wrong = rollWrong(p);
         if (ctx.foot.pose) ctx.foot.pose(12, { secs: 0.8 });
         herSay(pick(LINES.pocket.her), 1.6);
         rumble(0.25, 0.3, 90, true);
-        const take = R.pocketTake(type);
+        const paid = streetPay("pocket", R.pocketTake(type)), take = paid.take;
         log("pocketTry", { type, p: Math.round(p * 100) / 100, wrong, take });
         await wait(0.9);
         if (!wrong) {
             const got = record({ place: key, way: "pocket", take, seen: false, charge: POCKET.charge });
-            herSay(fill(pick(LINES.pocket.ok), { n: got }), 2.2);
+            herSay(paid.thin ? pick(LINES.tired) : fill(pick(LINES.pocket.ok), { n: got }), 2.2);
             H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
             emit("rob:pocket", { type, take: got, felt: false });
             return "kept";
@@ -149,7 +153,7 @@ export async function con(m) {
     try {
         VISIT.knows.add(m.id);
         const type = m.type, key = `con@${townId() || "town"}`;
-        const p = riskNow(CON.risk[type] || 0.26, null, 0);
+        const p = riskNow(CON.risk[type] || 0.3, null, 0, watched("ped" + m.id));
         const wrong = rollWrong(p);
         const me = ctx.foot.pos;
         m.face(me.x, me.z, 3.5);
@@ -158,7 +162,7 @@ export async function con(m) {
         try { if (ctx.talkcam && ctx.talkcam.beat) ctx.talkcam.beat({ spot: true, get x() { return m.x; }, get z() { return m.z; }, hh: 1.62, face: (x, z) => m.face(x, z, 1) }, 3.4); } catch (e) { /* no talkcam */ }
         if (ctx.foot.pose) ctx.foot.pose(12, { secs: 0.8 });
         herSay(pick(CON.her), 2.6);
-        const take = R.conTake(type);
+        const paid = streetPay("con", R.conTake(type)), take = paid.take;
         log("conTry", { type, p: Math.round(p * 100) / 100, wrong, take });
         await wait(2.2);
         if (!wrong) {
@@ -185,7 +189,7 @@ export async function mug(m) {
     try {
         VISIT.knows.add(m.id);
         const type = m.type, key = `mug@${townId() || "town"}`;
-        const p = riskNow(MUG.risk[type] || 0.45, null, 0);
+        const p = riskNow(MUG.risk[type] || 0.45, null, 0, watched("ped" + m.id));
         const wrong = rollWrong(p);
         const me = ctx.foot.pos;
         m.face(me.x, me.z, 4);
@@ -198,7 +202,7 @@ export async function mug(m) {
         log("mugTry", { type, p: Math.round(p * 100) / 100, wrong });
         await wait(2.4);
         if (!wrong) {
-            const take = Math.round(R.pocketTake(type) * MUG.mult);
+            const take = streetPay("mug", Math.round(R.pocketTake(type) * MUG.mult)).take;
             m.say(pick(MUG.ok), 2.6, "angry", true);
             // (handed over — then they call it in, often: the cop on the beat a beat later)
             const report = RB.force.report != null ? !!RB.force.report : Math.random() < MUG.report;

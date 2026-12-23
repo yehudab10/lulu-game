@@ -405,7 +405,7 @@ async function trial(f, data) {
         X.coins();
     }
     const fedClaim = verdict === "jail" ? sentenceClaim(court.charges) : null;   // (features/fedprison: a federal sheet → the marshals)
-    emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea });
+    emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea, lawyer: !!tier });
     UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
