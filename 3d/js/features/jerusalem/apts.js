@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { models } from "../../models.js";
+import { hidden } from "./geo.js";
 
 const MAT = {
     Walls: "#E3D3B5", Stone: "#BFA986", RoofFlat: "#CFC3AA", Window: "#2B3540", ArchTop: "#38414A", Shutter: "#5E7F7A",
@@ -66,9 +67,12 @@ function apt(spec) {
     for (let f = 0; f < floors; f++) for (const sx of [-1, 1]) for (const z of [-d / 4, d / 4]) {
         const g = new THREE.BoxGeometry(0.12, 1.4, 1.0); g.translate(sx * (w / 2 + 0.03), (base ? 0.4 : 0) + f * FH + 1.7, z); add("Window", g);
     }
+    // (what's inside the walls: nobody sees it — geo.js › hidden)
+    const SOLID = [[-w / 2, w / 2, 0, h, -fz, fz]]; if (base) SOLID.push([-w / 2 - 0.08, w / 2 + 0.08, 0, 1.1, -fz - 0.08, fz + 0.08]);
     const grp = new THREE.Group();
     for (const [mat, list] of Object.entries(L)) {
-        const g = mergeGeometries(list, false); for (const x of list) x.dispose();
+        const seen = list.map(x => hidden(x.index ? x.toNonIndexed() : x, SOLID)).filter(x => x.attributes.position.count); if (!seen.length) continue;
+        const g = mergeGeometries(seen, false); for (const x of list) x.dispose();
         const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: MAT[mat], name: mat, roughness: 0.9 }));
         m.name = "Jlm_" + mat; grp.add(m);
     }

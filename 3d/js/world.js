@@ -4,6 +4,7 @@
 // signs. Features add set pieces through the "chunk:build" event, change the
 // look with world.biomeAt / setSky, and keep roadside space free with reserve().
 import * as THREE from "three";
+import { cullCopies } from "./core/instcull.js";
 import { models, instanced, cloneWithColors, findNodes } from "./models.js";
 import { ctx, emit, listenersOf } from "./core/ctx.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -652,7 +653,7 @@ class Chunk {
         if (this.coins.length) {
             this.coinMesh = new THREE.InstancedMesh(G.coin, M.coin, this.coins.length);
             this.coinMesh.castShadow = true;
-            this.group.add(this.coinMesh);
+            this.group.add(this.coinMesh); cullCopies(this.coinMesh, { pad: 0.3 });
             this.disposables.push(this.coinMesh);
             this.updateCoins(0);
             this.coinMesh.computeBoundingSphere();

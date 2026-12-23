@@ -438,6 +438,18 @@ The line carries one thing at a time: the scripts → what the title's picture s
   program; `--compare a.json b.json`). *Prove the picture:* `node scripts/perfpicture.js "<query A>" "<query B>"` freezes
   the game at exact frames (ctx.hold) in fixed spots, twice for A (the noise floor) and once for B. *Keep it won:* test
   `nolag` (counts, never timings). What landed:
+  * **A room made a little a frame (`features/interiors/slices.js`, ci/polish-home).** Walking in: `freeze()` (core/transition.js) holds the
+    street's last picture, easing toward the door; `Room.steps()` (a generator) makes the room under it, ≤ 9 ms a frame: model → her → the def's
+    `build` → floor shading → all shaders asked for at once → the camera settled → shaders linked → textures → shapes (one hidden
+    pixel is drawn) → its first picture. Until then `room.ready` is false, `ctx.view.hold` is set (nothing is drawn, AUTO graphics doesn't judge) and nobody
+    is told `interior:enter`. A heavy room: `build: sliced(function* (rt) { …; yield; … })` (engine.js exports `sliced`; without it the whole build is one
+    step). `room.log` = ms a step. The tests' fast clock builds in one go (`?roomslices=1` slices there too, `=0` never). Numbers: `node scripts/perfdoor.js
+    [room…]`, `--compare`. Test `roomslices`.
+  * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
+    Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
+    over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
+    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. `?instcull=0`.
+    Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
@@ -7083,6 +7095,18 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Spill:** `Patches` (front / disc / strip) → ONE additive mesh with its fade in the vertex colours, `mesh.userData.night(n)` once a frame, hidden by day. Towns abroad + Coney get their lit shop windows from the town engine (`T.litFronts` → `T.spill`); at home `features/storefronts` lays its own. Used by the shuk, Ben Yehuda, Rothschild, the Tel Aviv beach + bar, JFK's grounds.
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
+
+## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
+twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what
+can't be seen from here" is only `geometry.drawRange`: nothing is made twice, no draw is added. The list is [on walls, smallest first | casts a shadow, biggest
+first]: the camera takes a stretch out of the middle, the shadow pass (three's `onBeforeShadow`) the second half. Near (35 m) everything is drawn.
+- `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
+  boxes) says so: `userData.glue` (Parts does it for `person()`).
+- `geo.js › sift / hidden / facing`: faces nobody can ever see are not built at all (inside a wall, under something on the ground, the back of the skyline).
+  `?sift=0` builds them, to compare. A house's own walls must stay: test `lightstreets`.
+- What a street is made of: `node scripts/smooth/whatdraws.js telaviv Rothschild medium`.
+- A town whose block is open ground says `blocks: { "0,0": { solid: false } }` and lists what does stand on it: `occluders: [[x0, x1, z0, z1]]` (Coney).
 
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.

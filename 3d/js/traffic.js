@@ -381,6 +381,9 @@ export class Traffic {
         // recycle
         for (let i = this.cars.length - 1; i >= 0; i--) {
             const c = this.cars[i];
+            // (a car without a place — a bad sum somewhere: every test below is false for it, so it stayed for good and threw her off the map
+            //  from wherever she was. Gone, whoever keeps it)
+            if (!Number.isFinite(c.x + c.z + c.s + c.h)) { console.warn("[traffic] a car without a place:", c.kind, c.ai ? "driven" : c.free ? "free" : "lane"); this.release(c); this.cars.splice(i, 1); continue; }
             const rel = (c.s - playerS) * (this.dir === -1 ? -1 : 1);      // (along the way she's going)
             if (!c.keep && (rel < -160 || rel > 900 || (c.hit && c.hitT > 12 && rel < -40))) {
                 this.release(c);

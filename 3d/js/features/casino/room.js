@@ -215,6 +215,46 @@ function drawCrapsFelt(g, w, h) {
     g.fillStyle = "#FFE082"; g.font = "700 28px Fredoka, Arial, sans-serif"; g.fillText("RESORTS WHIRLED · SHLOIMY'S TABLE", w / 2, h * 0.92);
 }
 
+/** The way out: two glass doors in brass with the evening behind them (it was a white hole in the wall). */
+function wayOut(rt) {
+    const s = canvasPlane(rt.set, 3.2, 2.8, (g, w, h) => {
+        const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "#1d2a55"); q.addColorStop(0.55, "#b5627a"); q.addColorStop(0.72, "#f4a867"); q.addColorStop(0.74, "#3a3346"); q.addColorStop(1, "#55495c"); g.fillStyle = q; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#2a2540"; for (const [x, y, a] of [[0.04, 0.5, 0.12], [0.18, 0.42, 0.1], [0.62, 0.46, 0.14], [0.8, 0.54, 0.16]]) g.fillRect(x * w, y * h, a * w, (0.74 - y) * h);      // (the terminal, the tower)
+        g.fillRect(0.345 * w, 0.3 * h, 0.03 * w, 0.44 * h); g.fillRect(0.315 * w, 0.27 * h, 0.09 * w, 0.06 * h); g.fillStyle = "#ffd98a"; for (let i = 0; i < 22; i++) g.fillRect((0.05 + (i * 37 % 90) / 100) * w, (0.55 + (i * 13 % 16) / 100) * h, w * 0.012, h * 0.014);
+        g.fillStyle = "#F2B632"; g.beginPath(); g.moveTo(0.52 * w, 0.8 * h); g.lineTo(0.56 * w, 0.73 * h); g.lineTo(0.68 * w, 0.73 * h); g.lineTo(0.73 * w, 0.8 * h); g.lineTo(0.8 * w, 0.81 * h); g.lineTo(0.8 * w, 0.87 * h); g.lineTo(0.48 * w, 0.87 * h); g.lineTo(0.48 * w, 0.81 * h); g.fill(); g.fillStyle = "#222"; for (const x of [0.55, 0.73]) { g.beginPath(); g.arc(x * w, 0.875 * h, 0.028 * w, 0, 7); g.fill(); }      // (a taxi, waiting)
+        g.fillStyle = "rgba(255,255,255,.1)"; for (const x of [0.08, 0.58]) { g.beginPath(); g.moveTo(x * w, h); g.lineTo((x + 0.22) * w, 0); g.lineTo((x + 0.31) * w, 0); g.lineTo((x + 0.09) * w, h); g.fill(); }
+        g.strokeStyle = "#C99A36"; g.lineWidth = w * 0.035; g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, h * 1.1); g.fillStyle = "#C99A36"; g.fillRect(w * 0.48, 0, w * 0.04, h); g.fillRect(0, h * 0.95, w, h * 0.05);
+        g.fillStyle = "#F0CE7A"; for (const x of [0.43, 0.545]) g.fillRect(x * w, h * 0.42, w * 0.025, h * 0.24);
+    }, { px: 512 });
+    s.mesh.position.set(0, 1.4, ZFRONT - 0.02); s.mesh.rotation.y = Math.PI; s.mesh.name = "casino_wayout"; rt.add(s.mesh);
+}
+/** Three framed "winners" down the empty wall, between its lamps: one picture, one draw. */
+function winners(rt) {
+    const s = canvasPlane(rt.set, 1.9, 4.5, (g, w, h) => {
+        const ch = h / 3, P = [["SHIA · WON 4 COINS", "1987 · still talks about it", "#7a2436"], ["THE ONE WHO WENT HOME", "nobody got his name", "#1f4a5e"], ["MRS. FEDER'S FIRST STOOL", "retired with honors", "#4a3a6e"]];
+        P.forEach(([a, b, bg], i) => {
+            const y = i * ch, cy = y + ch * 0.4, cx = w / 2, u = ch / 100; g.fillStyle = "#8a6420"; g.fillRect(0, y, w, ch); g.fillStyle = "#E0B23A"; g.fillRect(w * 0.015, y + ch * 0.02, w * 0.97, ch * 0.96); g.fillStyle = "#6b4c16"; g.fillRect(w * 0.045, y + ch * 0.065, w * 0.91, ch * 0.87); g.fillStyle = bg; g.fillRect(w * 0.055, y + ch * 0.08, w * 0.89, ch * 0.84);
+            const lit = g.createRadialGradient(cx, cy, 4, cx, cy, ch * 0.6); lit.addColorStop(0, "rgba(255,225,170,.4)"); lit.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = lit; g.fillRect(w * 0.055, y + ch * 0.08, w * 0.89, ch * 0.84);
+            if (i === 0) { g.fillStyle = "#263238"; g.beginPath(); g.ellipse(cx, cy + 26 * u, 26 * u, 15 * u, 0, Math.PI, 0); g.fill(); g.fillStyle = "#EDBE98"; g.beginPath(); g.arc(cx, cy, 14 * u, 0, 7); g.fill(); g.fillStyle = "#1c1c1c"; g.fillRect(cx - 20 * u, cy - 11 * u, 40 * u, 3.5 * u); g.fillRect(cx - 12 * u, cy - 24 * u, 24 * u, 14 * u); for (const d of [-5, 5]) { g.beginPath(); g.arc(cx + d * u, cy - 1 * u, 1.7 * u, 0, 7); g.fill(); } g.strokeStyle = "#8a3b2e"; g.lineWidth = 2 * u; g.beginPath(); g.arc(cx, cy + 3 * u, 6 * u, 0.3, 2.84); g.stroke(); g.fillStyle = "#FFD54F"; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(cx + 40 * u, cy + (22 - k * 5) * u, 8 * u, 3 * u, 0, 0, 7); g.fill(); g.strokeStyle = "#A9781C"; g.lineWidth = u; g.stroke(); } }
+            else if (i === 1) { g.fillStyle = "#0e2630"; g.fillRect(cx - 20 * u, cy - 24 * u, 40 * u, 50 * u); g.fillStyle = "#ffe0a0"; g.fillRect(cx - 17 * u, cy - 21 * u, 34 * u, 47 * u); g.fillStyle = "#1a2a33"; g.beginPath(); g.arc(cx, cy - 8 * u, 6.5 * u, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx, cy + 12 * u, 10 * u, 16 * u, 0, 0, 7); g.fill(); g.fillRect(cx - 10 * u, cy - 14 * u, 20 * u, 2.5 * u); }
+            else { g.fillStyle = "#C62828"; g.beginPath(); g.ellipse(cx, cy - 8 * u, 20 * u, 6 * u, 0, 0, 7); g.fill(); g.fillRect(cx - 20 * u, cy - 8 * u, 40 * u, 5 * u); g.strokeStyle = "#CFD8DC"; g.lineWidth = 3 * u; g.beginPath(); for (const d of [-14, 14]) { g.moveTo(cx + d * 0.7 * u, cy - 2 * u); g.lineTo(cx + d * u, cy + 26 * u); } g.moveTo(cx - 12 * u, cy + 14 * u); g.lineTo(cx + 12 * u, cy + 14 * u); g.stroke(); }
+            drawLines(g, a, cx, y + ch * 0.77, Math.round(ch * 0.085), "#FFE9B0", { maxW: w * 0.84 }); drawLines(g, b, cx, y + ch * 0.87, Math.round(ch * 0.06), "#F3E5D0", { maxW: w * 0.84 });
+        });
+    }, { px: 512 });
+    const m = s.mesh, parts = [3.9, 0.7, -2.5].map((z, i) => { const g = new THREE.PlaneGeometry(1.9, 1.5), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, (uv.getY(k) + 2 - i) / 3); g.rotateY(-Math.PI / 2); g.translate(W / 2 - 0.12, 2.0, z); return g; });
+    m.geometry = rt.own(mergeGeometries(parts, false)); for (const g of parts) g.dispose(); m.position.set(0, 0, 0); m.name = "casino_winners"; rt.add(m);
+}
+/** The ceiling between its lights: wine-red coffers in gilded frames (it was black: over a third of an upright phone's picture). Its own light. */
+function coffers(rt) {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+    g.fillStyle = "#4a2030"; g.fillRect(0, 0, 128, 128); g.fillStyle = "#2c1222"; g.fillRect(9, 9, 110, 110);
+    const q = g.createRadialGradient(64, 64, 6, 64, 64, 74); q.addColorStop(0, "#5a2438"); q.addColorStop(1, "#351627"); g.fillStyle = q; g.fillRect(16, 16, 96, 96);
+    g.strokeStyle = "#a97f32"; g.lineWidth = 2.5; g.strokeRect(14.5, 14.5, 99, 99); g.strokeStyle = "#7a5a26"; g.lineWidth = 1.5; g.strokeRect(23, 23, 82, 82);
+    g.fillStyle = "#b98d3c"; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 4 : 11; g[k ? "lineTo" : "moveTo"](64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill();
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.round(W / 2.4), Math.round((ZFRONT - ZBACK) / 2.4)); t.anisotropy = 4;
+    return rt.own(new THREE.MeshBasicMaterial({ map: t }));
+}
+
 function build(rt) {
     V.rt = rt;
     rt.lulu.obj.rotation.y = Math.PI;
@@ -230,6 +270,7 @@ function build(rt) {
     K.box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", -(W / 2 + 1.6) / 2, CEIL / 2, ZFRONT).box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", (W / 2 + 1.6) / 2, CEIL / 2, ZFRONT);
     K.box(3.2, CEIL - 2.8, 0.2, "#2A1840", 0, (CEIL + 2.8) / 2, ZFRONT);
     K.box(W, 0.1, ZFRONT - ZBACK, "#160C22", 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
+    { const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, ZFRONT - ZBACK)), coffers(rt)); m.rotation.x = Math.PI / 2; m.position.set(0, CEIL - 0.002, (ZFRONT + ZBACK) / 2); m.name = "casino_ceiling"; rt.add(m); }
     for (const s of [-1, 1]) K.box(0.06, 0.08, ZFRONT - ZBACK - 0.6, "#E0B23A", s * (W / 2 - 0.13), 1.0, (ZFRONT + ZBACK) / 2, { metal: 0.6, rough: 0.35 });
     for (let x = -7.5; x <= 7.5; x += 5) for (let z = 5; z > ZBACK + 1; z -= 4.5) K.box(2.2, 0.03, 1.4, "#FFE9B0", x, CEIL - 0.01, z, { e: true });
     // (ci/artpass2) wall sconces down both long walls + the back: warm lit shades on a gold bracket — the walls aren't a void
@@ -310,6 +351,7 @@ function build(rt) {
     const ts = canvasPlane(rt.set, 7.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
     ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);
     rt.person("dealer", CAST.dealer.key, { x: BJT.x, z: BJT.z - 1.0, ry: 0 }, { name: CAST.dealer.name, colors: CAST.dealer.colors });
+    wayOut(rt); winners(rt);
     // the buffet's door (right wall, closed for now)
     K.box(0.2, 2.6, 2.4, "#6D4C41", W / 2 - 0.15, 1.3, -6).box(0.12, 0.5, 2.6, "#E0B23A", W / 2 - 0.2, 2.75, -6);
     const bs = canvasPlane(rt.set, 3.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, "THE WHIRLED BUFFET\n(opening soon)", w / 2, h / 2, Math.round(h / 4.4), "#6D4C41", { maxW: w * 0.94 }); }, { px: 512 });

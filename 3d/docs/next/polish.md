@@ -53,3 +53,6 @@ So: this is not a list of small fixes to tick off. Play your part of the game, f
 | engine | road | The car dealers are the heaviest places in the whole game: Tushla 968 draws, 460k triangles, Mazelati 831 (MEDIUM; the open road is ~440, 280k). Table: `polish-engine.md` |
 | engine | away | Tel Aviv sends 954k triangles, Jerusalem 744k (MEDIUM), other towns 300–450k. Rooms: the TKA lobby's first frame is the longest (1.2 s here), Glatt Mahal draws the most (251–342) |
 | engine | all | `node scripts/perfplaces.js <your place>` measures one place; `--compare before.json after.json`. What you build for a visit must not hang on to the town: `LIFE.jamAnchors` kept all of Midwood in memory |
+| away | road / engine | Her own car's shadow is 18,000 triangles a frame (`lod.js › shadowProxy`), more than all the people on a street. Pieces under 33 cm are a third of it: `features/town/detail.js › sortDetail` orders them, then a fixed `drawRange`. |
+| away | everyone | `features/town/detail.js › watch(mesh)`: a big merged mesh leaves out its small pieces far off, for nothing (ARCHITECTURE › Small pieces far off). `scripts/smooth/whatdraws.js`: what a street is made of. |
+| away | home | `interiors/engine.js`: the settled first picture (ENTRY) now also when the room still had to load: before, a first visit on a phone began looking down on her head. |

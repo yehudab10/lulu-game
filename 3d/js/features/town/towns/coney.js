@@ -42,7 +42,10 @@ export default {
         ns("W 8th St", STREETS.w8, 0, WALK.mid, { sidewalk: 2.5 }),
     ],
     blockDefault: "open",
-    blocks: { "0,0": { faces: { s: "surf" } }, "1,0": { faces: {} } },
+    // (both are open ground: she looks right across the midway to the boards. Only the row of shops on Surf Ave's sea side is in the way —
+    //  as whole blocks they hid everybody on the boardwalk from Surf Ave)
+    blocks: { "0,0": { faces: { s: "surf" }, solid: false }, "1,0": { faces: {}, solid: false } },
+    occluders: [[-129, -11, 12, 25]],
     faceKinds: {
         open: { fill: [] },
         surf: { fill: ["town_mw_store"], gap: 0.3, list: "surf" },

@@ -14,7 +14,7 @@ import { ctx } from "../../core/ctx.js";
 
 const NAVY = "#22344A", GOLD = "#E8B83A", WOOD = "#6B4A33", WOODT = "#8A6446", STEEL = "#8C9AA6", STEELD = "#55636F", BEIGE = "#D9CFB8";
 
-export function dressPrecinct(rt) {
+export function* dressPrecinct(rt) {
     const D = dresser(rt), low = D.low;
     D.hasClock();          // (the set has its own clock on the back wall: features/alive mustn't hang a second one)
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
@@ -39,6 +39,7 @@ export function dressPrecinct(rt) {
         text(g, "PLEASE WAIT BEHIND THE LINE", w / 2, h * 0.64, h * 0.42, "#F2C230", { maxW: w * 0.94 });
     });
     D.decal(line, 3.0, 0.56, -3.0, 0.016, -0.12, { rx: -Math.PI / 2 });
+    yield "dress";
     // the precinct's seal, painted big in the middle of the floor (in the open walking space: paint only)
     const seal = D.paint("floorSeal", 512, 512, (g, w, h) => {
         const c = w / 2;
@@ -177,6 +178,7 @@ export function dressPrecinct(rt) {
     }
     D.col(-3.58, -2.34, -5, -4.33);
     D.cluster("flag");
+    yield "dress";
     // the flag (a precinct flag: navy, a gold badge) on a pole with a gold ball
     D.block(0.36, 0.06, 0.36, "#3E2F24", -0.72, 0, -2.75);
     D.cyl(0.025, 2.35, "#C9A64B", -0.72, 1.2, -2.75, { seg: 6 });
@@ -224,6 +226,7 @@ export function dressPrecinct(rt) {
     };
     desk(1.45, 3.0, 0.62, 1); desk(3.1, 4.65, 0.62, 1);
     D.col(1.4, 4.7, 0.2, 1.05);
+    yield "dress";
     // monitors facing the front (lit screens), one with a sticky note
     const scr = D.paint("screen", 200, 150, (g, w, h) => {
         g.fillStyle = "#0E2A22"; g.fillRect(0, 0, w, h);
@@ -259,6 +262,7 @@ export function dressPrecinct(rt) {
         D.box(0.04, 0.1, 0.04, "#7A6A58", 3.72, 0.84, 0.3); D.box(0.04, 0.1, 0.04, "#7A6A58", 3.98, 0.84, 0.3);
         D.box(0.2, 0.08, 0.16, "#212B33", 3.0, 0.82, 0.78); D.box(0.22, 0.04, 0.06, "#212B33", 3.0, 0.88, 0.74);
     }
+    yield "dress";
     // the chairs (on the far side, tucked in: the detectives are out)
     for (const x of [2.1, 3.95]) {
         const z = 0.1;
@@ -305,5 +309,6 @@ export function dressPrecinct(rt) {
     }
     for (const [x, z, r] of [[-4.5, 0, 2.3], [3.5, 0, 2.3], [-4.5, -3.3, 1.7], [0.9, -3.3, 1.7], [4.4, -3.3, 1.5], [0.4, 2.8, 2.0]]) D.pool(x, z, r);
 
+    yield "dress";
     return D.finish();
 }

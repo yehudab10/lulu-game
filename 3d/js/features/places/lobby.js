@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
-import { defineInterior, pool, pick } from "../interiors/engine.js";
+import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { CLERK, BAILIFF, DOCKET, BENCH, DOORS, FOUNTAIN, DETECTOR, PORTRAIT } from "./data.js";
 import { BENCH_SHLOIME, BENCH_DONE_TODAY, BABY, MW_DOORS, MW_ABBA } from "./shloime.js";
 import { CS, caseDone, hearingToday, sitIn, warmCourt, caseIn, caseById, docketText } from "./courts.js";
@@ -27,7 +27,7 @@ export const lobbyDef = defineInterior({
     bounds: { x0: -6.6, x1: 6.6, z0: -4.0, z1: 4.0 },
     cam: { dist: 7.0, height: 4.7 },
 
-    build(rt) {
+    build: sliced(function* (rt) {
         const set = rt.set, d = rt.data;
         set.hemi.color.set("#fff4e0"); set.hemi.intensity = 1.3;
         set.sun.color.set("#fff1d6"); set.sun.intensity = 1.05;
@@ -35,7 +35,7 @@ export const lobbyDef = defineInterior({
         rt.pointLight("tube1", "#fff3dd", 6, 11, 1.6, true);
         d.beepT = 0;
         // 🏛️ the lobby set-dressed (ci/roomdress): marble, mouldings, windows, the directory, security — lobby-set.js
-        try { dressLobby(rt); } catch (e) { console.error("[places] lobby dress", e); }
+        try { yield* dressLobby(rt); } catch (e) { console.error("[places] lobby dress", e); }
         // the clerk's glass is GLASS (the model's pane came through solid: from the lobby the clerk sat behind a pale
         // wall, and a conversation at her desk had a slab down the middle of the picture)
         try { set.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.name === "GlassCL" && !m.transparent) { m.transparent = true; m.opacity = 0.2; m.depthWrite = false; m.needsUpdate = true; } }); } catch (e) { /* */ }
@@ -104,7 +104,7 @@ export const lobbyDef = defineInterior({
             emit("stat", { id: "placesBeeps", n: 1 });
             await rt.say("Lulu", detectorLine(), { emoji: "🚨", color: "#C62828" });
         } });
-    },
+    }),
 
     tick(rt, dt) {
         const d = rt.data;

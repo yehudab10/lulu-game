@@ -13,7 +13,7 @@ import { ctx } from "../../core/ctx.js";
 
 const WOOD = "#6D4C41", WOODD = "#4E342E", BRASS = "#C9A646", CREAM = "#EFE6D2", WALLC = "#E2D6BC";
 
-export function dressLobby(rt) {
+export function* dressLobby(rt) {
     const D = dresser(rt), low = D.low;
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
     const name = String(rt.def.name || "the courthouse").replace(/^the\s+/i, "").toUpperCase();
@@ -30,6 +30,7 @@ export function dressLobby(rt) {
         g.strokeStyle = "rgba(90,80,70,0.4)"; g.lineWidth = 3;
         g.strokeRect(1, 1, h - 2, h - 2); g.strokeRect(h + 1, 1, h - 2, h - 2); g.strokeRect(1, h + 1, h - 2, h - 2); g.strokeRect(h + 1, h + 1, h - 2, h - 2);
     }, { rough: 0.32 });
+    yield "dress";
     // the red runner from the middle of the hall to 2B's doors, brass-edged
     const runner = D.paint("runner", 128, 512, (g, w, h) => {
         g.fillStyle = "#8E1F24"; g.fillRect(0, 0, w, h);
@@ -38,6 +39,7 @@ export function dressLobby(rt) {
         g.fillStyle = "rgba(255,210,140,0.18)"; for (let y = 20; y < h; y += 40) { g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 + 16, y + 16); g.lineTo(w / 2, y + 32); g.lineTo(w / 2 - 16, y + 16); g.fill(); }
     });
     D.decal(runner, 1.5, 4.2, 0, 0.015, -2.35, { rx: -Math.PI / 2 });
+    yield "dress";
     // the seal inlaid in the floor (scales of justice)
     const seal = D.paint("floorSeal", 512, 512, (g, w) => {
         const c = w / 2;
@@ -66,6 +68,7 @@ export function dressLobby(rt) {
     for (const [a, b] of [[-6.75, -5.5], [-4.65, -3.3], [5.85, 6.8]]) frame(a, b, 1.55, 3.6, -4.48, "z");
     frame(-2.5, -1.1, 1.55, 3.6, -6.98, "x");
     frame(0.65, 1.55, 1.55, 3.6, 6.98, "x");
+    yield "dress";
     // pilasters (flat columns with a base + a capital) on the back wall
     for (const x of [-5.1, -1.95, 1.95, 5.5]) {
         D.box(0.42, 4.1, 0.12, "#E8DDC4", x, 2.15, -4.44);
@@ -73,6 +76,7 @@ export function dressLobby(rt) {
         D.box(0.58, 0.22, 0.2, "#CDBF9F", x, 4.1, -4.41);
         for (const dx of [-0.11, 0, 0.11]) D.box(0.035, 3.4, 0.02, "#D6C9AC", x + dx, 2.2, -4.375);
     }
+    yield "dress";
     // the crown moulding round the top + a gilded line
     D.box(13.98, 0.22, 0.14, "#CDBF9F", 0, 4.42, -4.43);
     D.box(13.98, 0.03, 0.15, BRASS, 0, 4.29, -4.42);
@@ -212,6 +216,7 @@ export function dressLobby(rt) {
         text(g, name, w / 2, h / 2 + 2, h * 0.46, "#F4E3A1", { maxW: w * 0.92 });
     });
     D.decal(plaque, 2.5, 0.38, -3.5, 3.95, -4.46);
+    yield "dress";
     return D.finish();
 }
 

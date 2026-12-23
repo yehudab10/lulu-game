@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { shared, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { defineInterior, pool, pick, rand, GOLD, force } from "./engine.js";
+import { defineInterior, sliced, pool, pick, rand, GOLD, force } from "./engine.js";
 import { canvasPlane, drawLines, roundRect, sfx, tone } from "./fx.js";
 import { dressPrecinct } from "./police-set.js";
 
@@ -286,13 +286,13 @@ export default defineInterior({
     cam: { dist: 7.4, height: 4.9 },
     beforeLeave: sneakOut,
 
-    build(rt) {
+    build: sliced(function* (rt) {
         const set = rt.set, d = rt.data;
         set.hemi.color.set("#e6f0ff"); set.hemi.intensity = 1.35;
         set.sun.color.set("#f4f8ff"); set.sun.intensity = 1.2;
         d.tubes = [0, 1].map(k => rt.pointLight("tube" + k, "#eef6ff", 7, 10));
         // 🏛️ the precinct set-dressed (ci/roomdress): counters, desks, cabinets, the flag, windows, lights — police-set.js
-        try { dressPrecinct(rt); } catch (e) { console.error("[police] dress", e); }
+        try { yield* dressPrecinct(rt); } catch (e) { console.error("[police] dress", e); }
         d.alarmLight = rt.pointLight("alarm", "#ff1744", 0, 10);
         d.tubeMats = [];
         rt.root.traverse(o => { if (o.isMesh && /^NeonTube/.test(o.material.name) && !d.tubeMats.includes(o.material)) d.tubeMats.push(o.material); });
@@ -381,7 +381,7 @@ export default defineInterior({
             } else haulPast(rt);
         }, { first: rand(6, 11) });
         rt.every(3.5, 6, rt => { if (Math.random() < 0.4) rt.data.rattle = 0.6; }, { gate: false });
-    },
+    }),
 
     tick(rt, dt) {
         const d = rt.data, t = rt.t;
