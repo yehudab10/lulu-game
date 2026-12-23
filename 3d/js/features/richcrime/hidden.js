@@ -2,6 +2,7 @@
 // It is out of reach of a judge's fine and of THE BILLS because it is in neither her pocket nor the bank; that is the whole trick, and it is
 // the only place in this folder where coins come back to her: her own, less the fee, never one more than she sent (rules.js › simIsle).
 import { ctx, on } from "../../core/ctx.js";
+import { shared } from "../../core/save.js";
 import { S, emit, saveSoon, wallet, letter, story, note, roll, live, holy, herName, onDay, did, warrant } from "./state.js";
 import { ISLE, ISLE_L as L, ZIF, FEIFER as F, TAX, SWITCH } from "./data.js";
 import * as R from "./rules.js";
@@ -29,9 +30,12 @@ export function bring() { const I = S.isle; if (!I || I.frozen || I.found || I.p
 /** He ate the only copy: Mr. Feifer prints another, out of what's there. */
 export function reprint(box = true) { const I = S.isle; if (!I || I.paper !== "gone") return 0; const c = Math.ceil(I.n * ISLE.newPaper); I.n -= c; I.paper = box ? "box" : "hand"; saveSoon(); note("reprint", { c }); return c; }
 
+/** Is the charge still waiting for a judge? (Lost, bought off or pushed off her file any other way: nothing keeps the island sealed.) */
+const onFile = () => { try { const s = shared.get(), all = [].concat(s.wanted || [], (s.lockup && s.lockup.charges) || []); return all.some(c => c === TAX.charge || c === TAX.bribe); } catch (e) { return true; } };
 // ── a played day out there ──
 onDay(() => {
     const I = S.isle; if (!I || holy() || !live()) return;
+    if (I.frozen && !onFile()) { I.frozen = false; I.quiet = S.played + TAX.quiet; saveSoon(); letter(F.name, ZIF.court.free, F.emoji, F.color); note("unsealed", {}); return; }
     if (I.found) { if (S.played - I.found.day >= TAX.waits) late(); return; }
     if (I.visitDue && S.played >= I.visitDue) return interview();
     if (!I.n || I.frozen || I.paper === "gone" || S.played < (I.quiet | 0)) return;
