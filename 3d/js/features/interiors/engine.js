@@ -220,6 +220,9 @@ function enterInterior(def, opts) {
         room.load();          // (couldn't build in place: the loading path, behind its fade)
         return true;
     }
+    // (…and one that still had to load: the same first picture behind its fade. Without this a phone's first visit began with the lens
+    //  in the door's wall, looking down on her head — ci/polish-away)
+    room.entryShot = true;
     setState("interior", { id: def.id, from: room.opts.from || "" });
     cur.load();
     return true;
@@ -1053,7 +1056,7 @@ export class Room {
         }
         // the controls hint (first visit, pad / keys): the bottom line for 8 s — app.js shows ctx.G.hint there
         // (a room that sets its own bottom hint — JFK's hall — keeps it: ours only goes on an empty line)
-        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch" && !this.mode;      // (ci/artpass2: not under a table game's strip)
+        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch" && !this.mode && !document.querySelector("#bwCap.on");      // (nor under what the comedian is saying) (ci/artpass2: not under a table game's strip)
         if (wantHint) { const h = this.hintHtml(); if (this.hintShown ? ctx.G.hint !== h && (!ctx.G.hint || ctx.G.hint === this.hintWas) : !ctx.G.hint) { ctx.G.hint = h; this.hintWas = h; this.hintShown = true; } else if (!this.hintShown) this.hintFirst = false; }
         else if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
         if (this.leaving) {

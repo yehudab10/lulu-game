@@ -12,9 +12,10 @@
 import { ctx } from "../../core/ctx.js";
 import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
-import { Parts, mats } from "./geo.js";
+import { Parts, mats, facing, sift } from "./geo.js";
 import { solid } from "./index.js";
 
+const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
 export const LK = { stats: null };
 const LEAF = ["#5E7D3A", "#6B8A44", "#557236", "#73914C"];
 const FLOWER = ["#C2185B", "#D81B60", "#AD1457", "#F06292", "#FFFFFF"];
@@ -33,6 +34,7 @@ export function buildLook(group) {
     beyond(F, n);
     hills(F, n);
     LK.stats = { n, tris: Math.round(P.tris + G.tris), far: Math.round(FS.reduce((s, p) => s + p.tris, 0)) };
+    for (const p of FS) for (const k in p.lists) p.lists[k] = p.lists[k].map(g => facing(g, SEEN)).filter(g => g.attributes.position.count);      // (the far side of a far house)
     const far = FS.flatMap(p => p.build(group, mats(), { cell: 260 }));
     for (const m of far) { m.castShadow = false; m.receiveShadow = false; m.name = "Jlm_beyond"; }
     // (the strings over Ben Yehuda: their own glow, brighter as it gets dark, and their light on the stones below)
@@ -156,7 +158,7 @@ function beyond(F, n) {
             //  5-sided balls — now fewer, rounder, darker, and on the ground)
             const ex = Math.max(-162 - bx, 0, bx - 172), ez = Math.max(-345 - bz, 0, bz - 262);
             if (Math.hypot(ex, ez) < 90) {
-                for (let y = 2.4; y < h - 1.2; y += 3) F.box(w + 0.1, 0.95, d + 0.1, bx, y, bz, "#7A6E5C");
+                for (let y = 2.4; y < h - 1.2; y += 3) sift(F.box(w + 0.1, 0.95, d + 0.1, bx, y, bz, "#7A6E5C"), (p, i, ny) => Math.abs(ny) < 0.5);      // (a 5 cm lip: no top, no underside)
                 F.box(w + 0.35, 0.45, d + 0.35, bx, h + 0.22, bz, "#EFE6D2");
                 n.windows = (n.windows || 0) + 1;
             }

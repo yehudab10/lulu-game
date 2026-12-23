@@ -301,6 +301,22 @@ export class PlayerCar {
         return impact;
     }
 
+    /** The borrowed ride on this car's springs (foot's shell; null = her own car): its wheels stay on the road, its own tail lamps brake. */
+    setRide(obj, list) {
+        if (this.rideWheels) for (const w of this.rideWheels) w.obj.position.y = w.y;
+        this.rideWheels = null; this.rideLamps = [];
+        if (!obj) return;
+        const one = new Map();
+        obj.traverse(o => { if (!o.isMesh || !o.material || o.material.name !== "Taillight") return; if (!one.has(o.material)) one.set(o.material, o.material.clone()); o.material = one.get(o.material); });
+        this.rideLamps = [...one.values()].filter(m => m.emissive);
+        for (const m of this.rideLamps) if (m.emissive.getHex() === 0) m.emissive.copy(m.color);
+        if (!list || !list.length) return;
+        this.obj.updateWorldMatrix(true, false); this.tilt.updateWorldMatrix(false, true);
+        const inv = this.tilt.matrixWorld.clone().invert(), v = new THREE.Vector3(), k = new THREE.Vector3();
+        this.rideWheels = list.filter(o => { for (let p = o.parent; p; p = p.parent) if (list.includes(p)) return false; return true; })
+            .map(o => { o.getWorldPosition(v).applyMatrix4(inv); o.parent.getWorldScale(k); return { obj: o, x: v.x, z: v.z, y: o.position.y, k: k.y || 1 }; });
+    }
+
     applyImpulse(ix, iz, spin) {
         this.vx += ix; this.vz += iz;
         this.spin += spin;
@@ -326,11 +342,11 @@ export class PlayerCar {
         // the body on its springs: squat, dive, lean — and the settle after. Stepped finely: a phone's long frame must not
         // blow a spring up
         const cl = THREE.MathUtils.clamp, S = this.springs, sp = this.speed;
-        const tp = cl(-this.accelLong * SPRING.pitch, -SPRING.pitchUp, SPRING.pitchDown);
+        const soft = 1 / Math.sqrt(Math.max(1, this.mass || 1));      // (a bus rocks slower than her convertible, and dips less far: it's long)
+        const tp = cl(-this.accelLong * SPRING.pitch, -SPRING.pitchUp, SPRING.pitchDown) * soft;
         const tr = cl(-this.latAcc * SPRING.roll, -SPRING.rollMax, SPRING.rollMax);
         // the ground under her: grass and gravel heave the car by the METRE driven (standing still it stands still)
         S.dist = (S.dist + sp * dt) % 1e5;
-        const soft = 1 / Math.sqrt(Math.max(1, this.mass || 1));      // (a bus rocks slower than her convertible)
         const amp = this.offroad > 0 ? 0.075 * this.offroad * Math.min(1, sp / 12) : 0.006 * Math.min(1, sp / 25);
         const ty = roadNoise(S.dist) * amp;
         for (let left = Math.min(dt, 0.1); left > 1e-5; left -= 1 / 90) {
@@ -353,6 +369,8 @@ export class PlayerCar {
             w.obj.position.y = w.y + cl(w.z * px - w.x * this.roll - py, -0.1, 0.1);
             if (w.front) w.obj.rotation.y = -this.steerVal * 0.5 / (1 + this.speed / 25);
         }
+        // (whatever she's driving: a bus's wheels stand on the road too — they went 30 cm into it on the brakes)
+        if (this.rideWheels) for (const w of this.rideWheels) w.obj.position.y = w.y + cl(w.z * px - w.x * this.roll - py, -0.35, 0.35) / w.k;
         if (this.steeringWheel) {
             this.steeringWheel.quaternion.copy(this.swBase).multiply(_swq.setFromAxisAngle(_UPY, this.steerVal * 1.6));
         }
@@ -361,6 +379,7 @@ export class PlayerCar {
         // (just hit: the hazards go. The whole CAR used to vanish and come back 6 times a second for 2 s after every crash)
         const tl = invincible ? (Math.floor(time * 5) % 2 === 0 ? 5 : 0.4) : braking ? 4.5 : 1.2, tk = Math.min(1, dt * 28);
         for (const m of this.taillights) m.emissiveIntensity += (tl - m.emissiveIntensity) * tk;
+        if (this.rideLamps) for (const m of this.rideLamps) m.emissiveIntensity += (tl * 0.55 - m.emissiveIntensity) * tk;
 
         this.obj.visible = true;
 

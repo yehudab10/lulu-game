@@ -609,6 +609,7 @@ function attachShell(v) {
     shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]), at: ctx.time, parts: [...obj.children] };
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
+    ctx.car.setRide(obj, shell.wheels);
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
@@ -639,11 +640,13 @@ function swapShellFull(key, fk) {
     if (ctx.time - (shell.at || 0) < 1.2) shutDoorBehind(obj);         // (the full build arrived as she sat down: its door too)
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
+    ctx.car.setRide(obj, shell.wheels);
 }
 function restoreCar() {
     const car = ctx.car;
     if (!car) return;
     if (shell) {
+        car.setRide(null);
         if (shell.obj.parent) shell.obj.parent.remove(shell.obj);
         if (shell.handling) car.stats = SKINS[car.skinKey] || car.stats;
         shell = null;
@@ -1086,7 +1089,7 @@ function trafficStep(dt) {
     if (F.phase === "intro" || F.phase === "knock" || F.phase === "arrest" || F.phase === "script" || F.phase === "getin") return;
     for (const c of T.cars) {
         const dx0 = c.x - F.pos.x, dz0 = c.z - F.pos.z;
-        if (dx0 * dx0 + dz0 * dz0 > 64) continue;
+        if (!(dx0 * dx0 + dz0 * dz0 <= 64)) continue;          // (this way round: a car without a place is nowhere near her)
         if (F.y > 0.05 && (F.y > carTop(c) || standable(c))) continue;     // she's above it / up on it (collideStatic's boxes)
         if (standable(c) && F.phase === "walk") continue;
         const sp = c.hit ? Math.hypot(c.vx, c.vz) : c.speed;

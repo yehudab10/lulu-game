@@ -170,7 +170,7 @@ export function buildShuk(group) {
         });
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
         im.matrixAutoUpdate = false; im.name = "Jlm_shukFruit"; im.castShadow = false; im.receiveShadow = true;
-        group.add(im); g.goods.push(im); SH.fruitMat = im.material;
+        group.add(im); g.goods.push(im); im.computeBoundingSphere(); SH.fruit = im; SH.fruitMat = im.material;
     }
     // the bulbs' light on the lane + the counters' foot
     const P = new Patches();
@@ -278,9 +278,12 @@ function dropVendor(id) { const k = SH.K[id]; if (!k) return; ctx.scene.remove(k
 const say = (obj, text, sec = 2.8) => { if (ctx.foot && ctx.foot.say && obj) ctx.foot.say(obj, text, sec); };
 const lulu = (text, sec = 3.2) => say(ctx.foot && ctx.foot.obj, text, sec);
 
+const _far = new THREE.Vector3();
 function tick(dt) {
     if (!SH.built || !inJlm()) return;
     applyState();
+    // (the fruit on the heaps, 37,000 triangles: from over the road only the heaps can be made out)
+    if (SH.fruit) { const b = SH.fruit.boundingSphere; _far.copy(b.center).applyMatrix4(SH.fruit.matrixWorld); SH.fruit.visible = (SH.state === "open" || SH.state === "crush") && ctx.camera.position.distanceTo(_far) < b.radius + 45; }
     // after dark the bulbs light the stalls + the fruit (their own paint takes more of the light, and warmer: as the Wall's does)
     const nt = (ctx.atmos && +ctx.atmos.night) || 0;
     if (nt !== SH.nt) {

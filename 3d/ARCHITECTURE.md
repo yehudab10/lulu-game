@@ -314,6 +314,11 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   in the road: `GU.uHwCut` (x, z, heading, half width) discards the ground plane there, the banks + water are meshes below it —
   one cut at a time. The tunnel: `ctx.landmarks.depth(s, d)` 0..1 → `ctx.atmos.indoorDim` (sun + sky light down, headlights on),
   `ctx.atmos.roof`, `A.setEcho`. `ctx.landmarks.walled(s)` = between walls: put no roadside there. Test `landmarks`.
+* **🎥 Big things no lens may sit in** (`core/bigthings.js`, ci/polish-road 2026-12-23; test `lensbig`): the cameras know walls
+  (foot's `cam.carClip` / `clipCam`) and traffic (`ctx.traffic.cars`); anything else that big — the freight train at the crossing,
+  the tunnel's walls — says where it stands with `bigThing(() => boxes)` (or its own line test) and the chase cams, the look-behind
+  button, scene shots (`cam.cinematic`), a friend's cam and the foot cam all stay on her side of it. Building something taller than a car
+  that stands or drives where she drives, and that isn't a traffic car? Register it. `ctx.cam.rig` = who holds the lens now.
 * **🚗 How it drives** (ci/polish-road 2026-12-23; test `roadfeel`): `car.step(ctl, env)` — `ctl.fine` (a person steers:
   `steerCurve`, full stick = the tires' limit at any speed; bots / scenes leave it off and keep the raw wheel angle) · `env.wet`
   (`WET`: longer braking, softer bends) · the body on springs (`SPRING`, `car.jolt(ix, iz)` for a knock; the wheels stay on the
@@ -3261,7 +3266,7 @@ Refael's cars (≈ 225 over a lifetime; at 0 he doesn't want it), the call-in od
 The same for the 🔑 VALET (`earn/valet.js › stolen`): past `VALET.lose` from the hall she is still driving the guest's car —
 the captain texts, `ctx.law.callIn("GRAND THEFT AUTO")`, no pay, `react.did("valetcar")`, and his podium won't hand her keys
 for 12 real hours (`bannedLine()`, said at the podium); the night's cap is his line too (`VALET.full`). Test `earnvalet`.
-The EV test drive (dealers/config.js) keeps its "over-the-air update": the car itself says no — a reason in the world.
+The dealers' test drives (dealers/drive.js) work the same way: kept past the Lookout, the car is called in as stolen.
 
 **🚪 Duck into a shop (ci/freedom, golden rule 14 — `storefronts/refuge.js`).** A cop on foot after her used to shut every
 shop door ("Not with the police right behind her!"). Now ✋ at an OPEN one-joke shop (label "… — DUCK IN?") brings its OWNER
@@ -3366,7 +3371,14 @@ certain cars"). Both stand at **lap metre 800** (`data.js` › `LAP_M`), once a 
 **Mazelati of Monsey** ("hand-built in Monsey, Italy"): a `world/places.js` pull-off on the right (d 30; `reserve` 766–834,
 `paved` 2 for the forecourt), a code-built glass showroom (`models.js` › `dealers_mazelati`: one merged vertex-coloured
 mesh + the glass + the fascia; `SHOW` = its layout), four cars on pedestals out front (real car clones + the kit, spawned
-only within ~110 m of her — `index.js`) and Sal Mazel at the door. The cars are new car ids registered at import into
+only within ~110 m of her — `index.js`; `showcar.js`: a car on show is baked into ~4 meshes, `show.dress(fn)` repaints the real
+parts and bakes again: 824 → 325 draws at Tushla, 836 → 355 at Mazelati on MEDIUM) and Sal Mazel. **The lots are places**
+(ci/polish-road 2026-12-23, test `dealerslot`): both showrooms are furnished (the "Inside" mesh) behind sliding doors (`lot.js`:
+walls with a doorway, `doors`, `inLot`); Sal walks (`sal.js`): out to meet her with a line about what she drove up in (`cameAs`,
+`SAL.came`), a word by each thing (`SAL.floor`), ✋ an espresso, ✋ the engine. **The test drive** (`drive.js`, both lots, `TRIP`): from
+Sal's menu / the tablet, up to the Lookout (lap 2 400) with Sal beside her or the car talking; stop there → talk price or back to the
+lot; a bump = 100 coins; a clean one = one more patience in the haggle; 700 m past it + 25 s → called in as stolen (`ctx.law.callIn`).
+Her own car stays as the hostage (no car of hers here → no drive). Event `dealers:drive { id, phase, why, clean }`. The cars are new car ids registered at import into
 `car.js` › `SKINS` (stats over Uncle Refael's best + `nitro`, `perks`, `kit: "mazelati"`) and `garage/data.js` ›
 `SKIN_SHOP` / `SKIN_KEYS` (price, flavour, `where`); `car.js` › `KITS[sk.kit](model, anchors, sk)` hangs a few parts on the
 one convertible (a hood ornament, chrome). Old clients don't know the ids and draw the pink car; the classic 2D game falls
@@ -3394,8 +3406,7 @@ one big white screen — the model, then PAINT · WHEELS · INTERIOR · HORN (`d
 wears the choice at once, `applyCfg`), the add-ons (⚡ Full Schlep Driving, 🏠 the home charger when features/fuel is
 there), the price updating live; ORDER = a fixed price, two taps (`buyCar` + one `buyExtra` per option, paid once per car,
 saved in `DS.evCfg` / `DS.evPaid`; her Tushla wears it — `KITS.tushla` is wrapped); the DELIVERY: the car rolls out of the
-showroom by itself + a software-update joke; 🔑 TEST DRIVE from the screen: seated in it on the forecourt for
-`EV_CONFIG.testSecs` s of driving, then an "over-the-air update" makes it her own car again; 💨 Whoopee Mode is a PG horn)
+showroom by itself + a software-update joke; 🔑 TEST DRIVE from the screen: to the Lookout and back (`drive.js`); 💨 Whoopee Mode is a PG horn)
 and the founder, Reb Zev Volt, who posts too much (toasts while she's there). **⚡ Full Schlep Driving** (`schlep.js`, the
 numbers in `data.js` › `SUB`): 100 coins per 30 REAL days, "renews in N days"; cancel any time (it runs to the end of
 what she paid); at the end it renews once if not cancelled and she has the coins, else it lapses quietly — never a debt
@@ -7095,6 +7106,18 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Spill:** `Patches` (front / disc / strip) → ONE additive mesh with its fade in the vertex colours, `mesh.userData.night(n)` once a frame, hidden by day. Towns abroad + Coney get their lit shop windows from the town engine (`T.litFronts` → `T.spill`); at home `features/storefronts` lays its own. Used by the shuk, Ben Yehuda, Rothschild, the Tel Aviv beach + bar, JFK's grounds.
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
+
+## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
+twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what
+can't be seen from here" is only `geometry.drawRange`: nothing is made twice, no draw is added. The list is [on walls, smallest first | casts a shadow, biggest
+first]: the camera takes a stretch out of the middle, the shadow pass (three's `onBeforeShadow`) the second half. Near (35 m) everything is drawn.
+- `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
+  boxes) says so: `userData.glue` (Parts does it for `person()`).
+- `geo.js › sift / hidden / facing`: faces nobody can ever see are not built at all (inside a wall, under something on the ground, the back of the skyline).
+  `?sift=0` builds them, to compare. A house's own walls must stay: test `lightstreets`.
+- What a street is made of: `node scripts/smooth/whatdraws.js telaviv Rothschild medium`.
+- A town whose block is open ground says `blocks: { "0,0": { solid: false } }` and lists what does stand on it: `occluders: [[x0, x1, z0, z1]]` (Coney).
 
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
