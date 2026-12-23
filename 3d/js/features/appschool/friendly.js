@@ -84,7 +84,7 @@ function say(n, vars) {
     if (keeps(n)) return ["Keep", "keep", keeps(n) + ", for next time"];
     if (brings(n)) return ["Bring back", "keep", brings(n) + ", from last time"];
     const k = counts(n); if (k) return ["Count", "keep", k.name + " goes up by " + (k.by === 1 ? "one" : k.by)];
-    if (n.t === "var" && isNum(n.init)) return ["Remember", "keep", n.name + ", starting at " + n.init.v];
+    if (n.t === "var" && isNum(n.init)) return ["Remember", "keep", n.name + ", " + n.init.v + " at first"];
     if (n.t === "screen" && n.name === "main" && !n.params.length) return ["Screen", "part", "the first thing you see"];
     if (n.t === "if") { const r = readChoice(n.arms[0].cond, vars); if (r && r.fresh) return ["If", "flow", "…"]; if (r) return ["If", "flow", choiceText(r)]; }
     if (n.t === "ui" && (n.k === "text" || n.k === "button" || n.k === "title")) {

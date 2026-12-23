@@ -61,4 +61,10 @@ it runs the apps she makes and nothing else. When she buys a 7 her apps are simp
 
 ## Status
 
-2026-12-23: plan written, building step 1.
+2026-12-23: **step 1 is built and ON** (`?appschool=0` off): the greenhouse, Mrs. Kern + Yanky, lessons 1–3, the loan phone, going on from the
+phone, word of mouth, a badge. Played by thumb upright and sideways, and with a pad; two readers who knew nothing were given only the pictures
+(what they got stuck on is fixed: red that wasn't red, talk about cards that weren't on the screen, lesson 3 too long, "Start again" sounds like
+erasing). What neither of them could do afterwards, and step 2 should teach: take a step out, move one, a second button, back to zero.
+
+Good to know: a lesson's text is data (`lessons.js`), ≤ 150 letters a line; add a beat by saying what the app HAS when it's done. The page goes back to
+the cards by itself when the step she was asked for is in. `scripts/lib/appschool.js` is a thumb that refuses to touch what is covered.

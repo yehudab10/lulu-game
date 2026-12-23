@@ -33,8 +33,9 @@ css("appschool", `
 .as-ideas { margin: -2px 0 2px; }
 .lphone .btn.pa-chip.as-idea { background: #E4F2DC; box-shadow: 0 3px 0 rgba(47, 93, 58, .22); }
 .lphone .btn.as-glow.focus { box-shadow: 0 2px 0 rgba(43, 27, 46, .1); }
-.as-glow { position: relative; animation: asGlow 1.5s ease-in-out infinite; }
-@keyframes asGlow { 0%, 100% { outline: 3px solid rgba(255, 138, 61, .25); outline-offset: 1px; } 50% { outline: 3px solid rgba(255, 138, 61, 1); outline-offset: 3px; } }
+.as-glow { position: relative; outline: 3px solid rgba(255, 138, 61, .9); outline-offset: 2px; animation: asGlow 1.5s ease-in-out infinite; }
+.lphone .pa.as-on .btn.pw-card.as-new.as-glow { animation: asNew 1.1s ease, asGlow 1.5s 1.1s ease-in-out infinite; }
+@keyframes asGlow { 0%, 100% { outline: 3px solid rgba(255, 138, 61, .6); outline-offset: 1px; } 50% { outline: 3px solid rgba(255, 138, 61, 1); outline-offset: 3px; } }
 .as-pot { width: 40px; height: 40px; flex: none; }
 .as-note { font-size: 13px; }
 .as-say { display: flex; align-items: flex-start; gap: 9px; flex: none; }
@@ -43,7 +44,7 @@ css("appschool", `
 .as-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; flex: none; } .as-hero .as-pot { width: 92px; height: 92px; animation: asGrow .7s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 90%; }
 @keyframes asGrow { from { transform: scale(.4, .1); } }
 .as-hero b { font-size: 19px; }
-@media (max-height: 520px) { .as-bar, .as-bar.long { padding: 4px 6px; flex-wrap: nowrap; } .lphone .as-bar.long .btn.as-go { width: auto; min-height: 38px; } .pa.as-on.as-card > .pa-sec { display: none; } .pa.as-on.as-card { gap: 5px; } .as-mug { width: 34px; height: 34px; } .as-bar p { font-size: 13.5px; line-height: 1.22; } .lphone .btn.as-go { min-height: 38px; } .as-hero .as-pot { width: 60px; height: 60px; } }
+@media (max-height: 520px) { .as-bar, .as-bar.long { padding: 4px 6px; flex-wrap: nowrap; } .lphone .as-bar.long .btn.as-go { width: auto; min-height: 38px; } .pa.as-on.as-card > .pa-sec, .pa.as-on.as-card > .pw-tabs, .pa.as-on.as-card > .pw-lab { display: none; } .pa.as-on.as-card { gap: 5px; } .as-mug { width: 34px; height: 34px; } .as-bar p { font-size: 13.5px; line-height: 1.22; } .lphone .btn.as-go { min-height: 38px; } .as-hero .as-pot { width: 60px; height: 60px; } }
 body.tv .as-bar p, body.tv .as-say p { font-size: 20px; } body.tv .as-mug { width: 64px; height: 64px; } body.tv .lphone .btn.as-go { font-size: 21px; min-height: 60px; }
 `);
 
@@ -133,9 +134,11 @@ Object.assign(COACH, {
     drawn(box) {
         box.classList.add("as-on"); box.classList.toggle("as-card", A.NAV.card != null && !A.NAV.add && !A.NAV.pick);
         refreshBar(); const b = V && V.b, c = V && V.c, bar = box.querySelector("#asBar"); glow(box);          // (an app that has just opened may have answered already)
-        box.classList.toggle("as-fill", !!(V && V.scope === "card" && b && !val(b.put, c))); if (bar) requestAnimationFrame(() => box.style.setProperty("--asbar", bar.offsetHeight + "px"));
+        box.classList.toggle("as-fill", !!(V && V.scope === "card" && b && !val(b.put, c) && (val(b.blanks, c) || []).length !== 3 || (V && V.b && V.b.id === "ask"))); if (bar) requestAnimationFrame(() => box.style.setProperty("--asbar", bar.offsetHeight + "px"));
         // what is new since she last saw the cards comes in with a little hop
-        if (V && V.c && V.scope === "list") { const names = V.c.m.cards.map(k => k.chip + "|" + k.text), old = R.cards; if (old) V.c.m.cards.forEach((k, i) => { if (!k.bad && !old.includes(names[i])) { const e = box.querySelector(`[data-ln="${k.ln}"]`); if (e) e.classList.add("as-new"); } }); R.cards = names; }
+        box.querySelectorAll(".pa-err small").forEach(e => { e.textContent = e.textContent.replace(/^Line \d+: /, "").replace(/^Pip doesn't/, "It doesn't"); });          // (nobody has shown her a line yet)
+        const Nv = A.NAV; if (V && V.c && Nv.tab === "steps" && Nv.card == null && !Nv.add) { let last = null; const names = V.c.m.cards.map(k => k.chip + "|" + k.text), old = R.cards; if (old) V.c.m.cards.forEach((k, i) => { if (!k.bad && !old.includes(names[i])) { const e = box.querySelector(`[data-ln="${k.ln}"]`); if (e) { e.classList.add("as-new"); last = e; } } }); R.cards = names; if (last && !V.glow) show_(box, last); }
+        if (V && V.scope === "card" && b && val(b.put, c)) box.querySelectorAll(".pw-puts").forEach(e => e.remove());
         if (V && V.scope === "card" && b && b.ideas) for (const k of Object.keys(b.ideas)) {
             const inp = box.querySelector(`input[data-k="${k}"]`); if (!inp) continue;
             const puts = inp.nextElementSibling && inp.nextElementSibling.classList.contains("pw-puts") ? inp.nextElementSibling : null;
@@ -181,6 +184,9 @@ function glow(box) { box.querySelectorAll(".as-glow").forEach(e => e.classList.r
 function light(box, e) {
     box.querySelectorAll(".as-glow").forEach(x => x.classList.remove("as-glow")); e.classList.add("as-glow");
     if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { const P = A.api(); if (P && P.focus) setTimeout(() => { if (e.isConnected) P.focus(".as-glow"); }, 0); }          // (a pad's ring stands on it too)
+    show_(box, e);
+}
+function show_(box, e) {
     requestAnimationFrame(() => {
         const sc = e.closest(".lp-appbody"), bar = box.querySelector("#asBar"); if (!sc) return;
         const r = e.getBoundingClientRect(), top = sc.getBoundingClientRect().top + 48, bottom = (bar ? bar.getBoundingClientRect().top : sc.getBoundingClientRect().bottom) - 16;
