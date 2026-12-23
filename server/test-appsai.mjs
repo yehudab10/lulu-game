@@ -76,7 +76,7 @@ check("all four switches are there; the shipped file has them off or on by the c
 }
 { // two at once, stop, a phone put away
   const X = await make({ config: { atOnce: 2 } }); fake.calls.length = 0;
-  const [a, b] = await Promise.all([X.post("build", { wish: "slow a" }), X.post("build", { wish: "slow b" })]); check("two from one account at the same moment: one build", a.b.ok && b.b.ok && a.b.job === b.b.job && b.b.same === 1, [a.b, b.b]);
+  const [a, b] = await Promise.all([X.post("build", { wish: "slow a" }), X.post("build", { wish: "slow b" })]); check("two from one account at the same moment: one build", a.b.ok && b.b.ok && a.b.job === b.b.job && (a.b.same || 0) + (b.b.same || 0) === 1, [a.b, b.b]);
   check("hello says one is going", (await X.hello()).job === a.b.job);
   const c = await X.post("build", { wish: "slow c" }, 1), d = await X.post("build", { wish: "slow d" }, 2); check("too many at once in the whole game: later", c.b.ok && d.b.why === "full", d.b);
   const s = await X.post("stop", { job: c.b.job }, 1), g = (await X.post("job", { job: c.b.job }, 1)).b; check("she stops it: nothing charged, half the worst price stays in the book", s.b.ok && g.st === "no" && g.why === "stopped" && g.left === 20 && X.usd() > 0.005, [g, X.usd()]);

@@ -29,7 +29,7 @@
 //   GET  /appsai/ad/ssv?…                            Google's own call (only with appsAiSsv on)
 //   why: "off" "rate" "none" (no builds left) "tired" (too many that came to nothing today) "closed" (the day's money is gone) "full" (too many
 //        at once) "wish" (w: the filter's reason) "long" "draft" · for a job: "cant" "hard" "busy" "stopped" "gone"
-import { LIMITS, compile } from "../3d/js/features/apps/lang.js";
+import { LIMITS, compile, print } from "../3d/js/features/apps/lang.js";
 import { inspect, prose, say, TABLE } from "../3d/js/features/apps/groverules.js";
 import { tryOut } from "../3d/js/features/apps/tryout.js";
 import { ask, again, shorter } from "./appsai-sheet.mjs";
@@ -49,7 +49,7 @@ export const CONFIG = {
   // — the model —
   model: "claude-haiku-5-5",
   usd: { in: 0.10, out: 0.50, read: 0.01, write5m: 0.125, write1h: 0.20 },         // dollars a million tokens (prompts up to 100,000 tokens: ours are under 20,000)
-  effort: "medium", maxOut: 12000, cache: "5m", waitMs: 90000, retries: 1,
+  effort: "medium", maxOut: 16000, cache: "5m", waitMs: 90000, retries: 1,
   // — the pipes —
   wish: 400,                    // letters in her sentence
   keepMs: 15 * 60000, holdMs: 15000, gapMs: 400,
@@ -66,15 +66,17 @@ export const tidy = (s) => String(typeof s === "string" ? s : "").replace(/[\u00
 export const wishWhy = (s) => prose(s.replace(/\p{L}/gu, (c) => (/[A-Za-z\u00c0-\u024f\u1e00-\u1eff\u0590-\u05ff]/.test(c) ? c : " ")));
 
 /** The model's answer → { src, app } | { cant, say } | { bad: the reason, in words the model can use }. NOTHING in it is believed. */
-export function judge(text) {
+export function judge(text, draft = "") {
   let j = null; try { j = JSON.parse(text); } catch (e) { return { bad: "The answer wasn't in the three fields." }; }
   if (!j || typeof j !== "object" || typeof j.source !== "string") return { bad: "The answer wasn't in the three fields." };
   if (j.can === false || !j.source.trim()) { const w = tidy(j.why).slice(0, 160); return { cant: true, say: w && !prose(w) ? w : "" }; }
   const src = j.source.replace(/\r\n?/g, "\n").replace(/^\s*```[a-z]*\n|\n```\s*$/g, "");
   const at = (ln) => (ln ? `Line ${ln} (\`${(src.split("\n")[ln - 1] || "").trim().slice(0, 120)}\`): ` : "");
-  const r = inspect(src);
+  let r = inspect(src);
+  // (she is changing an app that already has a name like that — her copy of Notes: it may stay in her own phone. The Grove asks again before anybody else sees it)
+  if (!r.ok && r.why === "name" && r.w === "taken" && draft) { const a = compile(src, TABLE), b = compile(draft, TABLE); if (a.ast && b.ast && a.ast.name === b.ast.name) { const name = a.ast.name; a.ast.name = "My own app"; r = inspect(print(a.ast)); if (r.ok) { a.ast.name = name; r.app.name = name; r.app.src = print(a.ast); } } }
   if (!r.ok) {
-    if (r.why !== "pip") return { bad: r.why === "opens" ? "It stops as soon as it opens. " + at(r.ln) + r.w : say(r) + (["words", "link", "asks", "coins", "letters"].includes(r.why) && r.w ? ` (${JSON.stringify(r.w)})` : ""), why: r.why };
+    if (r.why !== "pip") return { bad: r.why === "opens" ? "It stops as soon as it opens. " + at(r.ln) + r.w : (r.why === "name" && r.w === "chars" ? "The app's name may only have plain a to z letters and numbers, with no accents." : r.why === "letters" ? "The phone only has English and Hebrew letters (and Latin accents). Write the whole app in English." : say(r)) + (["words", "link", "asks", "coins", "letters"].includes(r.why) && r.w ? ` (${JSON.stringify(r.w)})` : ""), why: r.why };
     const E = compile(src, TABLE).errors; return { bad: "Pip can't run it. " + (E.length ? E.slice(0, 6).map((e) => at(e.ln) + e.message).join("\n") : say(r)), why: "pip" };          // (every mistake it can name, not only the first)
   }
   const t = tryOut(src);
@@ -158,7 +160,7 @@ export function createAppsAi(q, opts = {}) {
       J.step = k; const a = await question(msgs, J); if (J.ctl.signal.aborted) return { why: "stopped" };
       if (a.stop === "refusal") return { why: "cant" };
       if (a.stop !== "end_turn") { why = "hard"; msgs = [{ role: "user", content: first.content + shorter }]; continue; }          // (cut off, or never in the shape: that answer is thrown away and asked for once more)
-      const r = judge(a.text);
+      const r = judge(a.text, draft);
       if (r.src) return { src: r.src, fixed: k > 0 };
       if (r.cant) return { why: "cant", say: r.say };
       J.bad = r.why || "shape"; msgs = [first, { role: "assistant", content: a.content }, { role: "user", content: again(r.bad) }];

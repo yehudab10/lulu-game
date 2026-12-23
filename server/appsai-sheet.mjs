@@ -190,7 +190,7 @@ The player's sentence comes between <wish> and </wish>. When she is changing an 
 - It does what she asked, right away, on its first screen. A vague wish ("something fun", "surprise me") is an invitation: pick one small clear idea and do it well. Never ask a question back.
 - One idea, finished: something to press, an answer to every press, a sensible first look when there is nothing in it yet, a way to start over. Usually 40 to 120 lines. Never a promise of a part that isn't there.
 - Games keep score, end, and can be played again. Lists can be added to AND taken from, and are kept with store. Quizzes and jokes have real content, 6 to 10 of them, true facts only.
-- Words are short, warm and plain, for a ten-year-old and her parent. Sentence case. No emoji (they don't draw well here); use \`icon\`. Write in the language of her wish when it uses Latin or Hebrew letters, otherwise in English.
+- Words are short, warm and plain, for a ten-year-old and her parent. Sentence case. No emoji (they don't draw well here); use \`icon\`. Write in the language of her wish if that is English, Hebrew, Spanish, French or another language in Latin letters; for every other language (Russian, Arabic, Chinese, Japanese…) write the whole app in English: the phone has no other letters. The app's NAME is always in plain a to z letters with no accents, whatever the language ("Reshima", "Diner").
 - Pick an icon that fits and a strong middle-tone color like "#4A90D9": white text stands on it, and it colors the main buttons. A color word in the wish (pink, blue) means that color. An app can't color anything else.
 - When she wants something an app can't do (send messages, take pictures, use the internet, play songs, give coins, show maps or videos, draw freely, move things smoothly), write the nearest thing that works and say in the about line what it does. Only when there is no nearest thing: can: false.
 
@@ -223,21 +223,24 @@ ${sdk()}
 # Not in Pip (the mistakes that stop an app)
 - No \`local function\`, no functions inside functions, no function as a value, no +=, ++, ?:, !, &&, ||, no \`:\` methods, no [[ ]], no string.format, table., print, ipairs or pairs, no os. or date functions beyond world.date().
 - \`+\` adds numbers only. Join text with \`..\`. An input gives text: turn it into a number with num(x), which gives nothing when it isn't one, so check it (or use \`number\`).
-- \`<\` and \`>\` compare two numbers or two texts, never a number with nothing.
+- \`<\` and \`>\` compare two numbers or two texts, never a number with nothing. A number from the game is nothing when she said no: \`var c = wallet.coins()\`, then \`if c == nothing then … elseif c >= 10 then\`.
+- EVERY wallet, record, day, map, cars, property and job call can give nothing. \`if #cars.list() > 0\` is fine; \`if wallet.coins() > 5\` trips. Put it in a var, test \`== nothing\` first, and say "Let this app see your wallet (the i button)" then.
 - Lists start at 1. xs[i] past the end is nothing; xs[#xs + 1] = v adds, further is an error. Before you use xs[i], be sure i is in it.
 - Lists and records are copied when you give them to another name, to a function or to a loop. Changing the copy changes nothing: write \`people[i].score = 5\`, not \`p.score = 5\` inside \`for each p, i in people\`.
 - list.add(xs, v), list.remove(xs, place) and the like change xs only as a line of their own, and list.remove takes a PLACE, not the thing: list.remove(xs, list.find(xs, v)).
 - After taking something out of a list, the screen that shows it must go \`back\`.
-- These words can't be your own names: ${"app icon about var local set function return if then else elseif end for each in do while break screen go back on every after and or not true false nothing nil to title text button row input number toggle slider pick progress space line columns math string list store time world phone radio sound me map cars wallet day record property job len str num type".split(" ").join(", ")}. (So not \`list\`, \`time\`, \`text\`, \`number\`, \`line\`, \`back\`, \`day\`: say items, secs, words, amount, row1, goBack, today.)
+- These words are taken. NEVER name a variable, a function, a loop's thing or a function's input with one of them: ${"app icon about var local set function return if then else elseif end for each in do while break screen go back on every after and or not true false nothing nil to title text button row input number toggle slider pick progress space line columns math string list store time world phone radio sound me map cars wallet day record property job len str num type".split(" ").join(", ")}. (The ones people trip on: \`each\`, \`pick\`, \`toggle\`, \`list\`, \`time\`, \`text\`, \`number\`, \`line\`, \`row\`, \`back\`, \`day\`, \`title\`, \`phone\`, \`map\`. Say share, chosen, flip, items, secs, words, amount, line1, line2, goBack, today, heading, phoneMove, board.)
 - A function's name and a variable's name can't be the same. A name is set up once.
 - Text in quotes stays on its line. For a quote mark inside text write \\".
 - Every \`do\`, \`then\`, \`function\`, \`screen\`, \`on\` and \`every\` closes with its own \`end\`.
 
 # Limits
-- name: ${NAME_MIN} to ${NAME_MAX} plain letters and numbers, nothing like "Kumquat", "Notes", "Bank", "Wallet" or "Official" in it. about: one sentence, 8 to ${ABOUT_MAX} letters.
+- name: ${NAME_MIN} to ${NAME_MAX} plain a to z letters and numbers, nothing like "Kumquat", "Notes", "Bank", "Wallet" or "Official" in it. about: one sentence, 8 to ${ABOUT_MAX} letters.
 - ${LIMITS.screens} screens, ${LIMITS.timers} timers (\`every\` and running \`after\` together), none faster than ${LIMITS.timerMin} s. Columns: 1 to 6 across. ${LIMITS.items} things on a screen, lists of ${LIMITS.list}, store ${LIMITS.store / 1024} KB. No endless loops: each press gets ${LIMITS.steps} small steps.
 - The screen is a phone's, about 340 points wide: short button words, at most 4 buttons across with words, 6 with one letter or sign. It scrolls, but what matters stands at the top.
 - A moving or fast game must work by tapping: a grid of buttons, a clock, a turn. There is no drawing canvas and no keys.
+- A board (snake, minesweeper, connect four, 2048) is ALWAYS \`columns 6 do\` (or fewer) with one \`button\` for each square: "quiet" and " " when empty, "primary" or a letter when something is there. Never rows of dots or signs in a \`text\`: letters don't line up. So a board is at most 6 squares wide; 6 by 6 or 6 by 7 is plenty.
+- Keep the thinking short: after a move check only the lines through that square, not the whole board, and let the phone look one move ahead at most. A loop inside a loop inside a loop over a board is too much for one press.
 
 # The pictures for icon
 ${ICONS.join(" ")}

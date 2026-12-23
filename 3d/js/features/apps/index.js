@@ -11,6 +11,8 @@
 //   sdk.js       the code behind each row (read-only copies of `ctx.<feature>`)
 //   ui.js        the screen kit: draws an app's screen with the phone's own pieces (finger, keys, pad)
 //   starter.js   the three apps on the phone + seven examples that are NOT on it (tests, the docs, the Workshop), in Pip
+//   describe.js  ✍️ "DESCRIBE IT" (stage 4): she says what she wants, the relay has it written (server/appsai.mjs), it lands as a draft; webads.js: an ad for more, on the website (off)
+//   tryout.js    a finger that tries every button of an app (pure: the relay asks it before a described app goes out)
 //   workshop.js  THE WORKSHOP (stage 2): her own apps — Try · Steps · Pip · the Book;  steps.js: the card editor's model (pure)
 //
 //  HOW AN APP IS BOXED IN (ARCHITECTURE › Apps on the phone): no eval, no page, no network — its text is walked by
@@ -32,6 +34,7 @@ import { SWITCH, ID, SLOTS, KUMQUAT, TUNE } from "./data.js";
 import { STARTER, EXAMPLES } from "./starter.js";
 import * as UI from "./ui.js";
 import { init as workshop } from "./workshop.js";
+import * as SAY from "./describe.js";
 
 const esc = UI.esc;
 const safe = (fn, d) => { try { const v = fn(); return v === undefined ? d : v; } catch (e) { return d; } };
@@ -216,7 +219,7 @@ function drawHome(el) {
     el.innerHTML = h + WS.homeHtml() + `</div>`;
     el.firstChild.addEventListener("click", e => {
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
-        if (d) { if (d.dataset.draft === "new") WS.newPage(); else WS.open(d.dataset.draft); API.refresh({ top: true }); }
+        if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") { NAV.page = "say"; NAV.id = null; } else WS.open(d.dataset.draft); API.refresh({ top: true }); }
         else if (o) {
             const id = o.dataset.open, r = startApp(id);
             if (!r) { API.toast(REG.get(id) && REG.get(id).tier > tier() ? "This one needs a bigger Kumquat." : `Your phone keeps ${n} apps.`); NAV.page = "info"; NAV.id = id; NAV.from = "home"; NAV.ask = false; }
@@ -268,7 +271,7 @@ function drawInfo(el) {
 function render(el, api, arg) {
     API = api; ensure();
     if (arg && arg.open && !arg.done) { arg.done = true; if (!startApp(arg.open)) { NAV.page = "info"; NAV.id = arg.open; NAV.from = "home"; NAV.ask = false; } }
-    if (NAV.page === "make" || NAV.page === "new") { if (WS.draw(el)) return; NAV.page = "home"; }
+    if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") { if (WS.draw(el)) return; NAV.page = "home"; }
     if (NAV.page === "app" && RUN.rt && usable(RUN.app.id)) return drawApp(el);
     if (NAV.page === "app") { stopApp(); NAV.page = "home"; }
     if (NAV.page === "info") return drawInfo(el);
@@ -277,7 +280,7 @@ function render(el, api, arg) {
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
     API = api || API;
-    if (NAV.page === "make" || NAV.page === "new") return WS.back();
+    if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") return WS.back();
     if (NAV.page === "app" && RUN.rt) {
         if (RUN.rt.back()) { show(); return true; }
         const id = RUN.app.id; stopApp(); goHome(id); return true;
@@ -292,7 +295,7 @@ function back(api) {
 }
 
 // ── the Workshop (stage 2): her own apps ──
-const WS = workshop({ REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API) API.toast(t); } });
+const WS = workshop({ REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, onScreen, api: () => API, toast: t => { if (API) API.toast(t); } });
 
 if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back });
 // she left the folder for another app on the phone → the open app really closes (putting the phone away only lets it sleep)
@@ -314,7 +317,7 @@ ctx.apps = {
     /** The apps she is making: [{ id, name, ok }] */
     drafts: () => (live() ? WS.list() : []),
     _badges: () => badgeTotals(),
-    debug: { S, RUN, NAV, REG, SDK, SWITCH, HOST, WS, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+    debug: { S, RUN, NAV, AI: SAY, REG, SDK, SWITCH, HOST, WS, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
         /** (tests) put the seven examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },
