@@ -8,6 +8,7 @@ let relay = null;
 const start = (env = {}) => new Promise((ok, no) => {
   relay = spawn(process.execPath, ["--no-warnings", path.join(__dirname, "..", "..", "server", "local-relay.js")], { env: { ...process.env, PORT: String(PORT), ACCT_FAST: "1", APPSAI: "1", APPSAI_ADS: "1", APPSAI_FAKE: path.join(__dirname, "..", "..", "server", "appsai-fake.mjs"), APPSAI_CFG: '{"free":4,"first":4,"watchMs":0}', ...env }, stdio: ["ignore", "pipe", "pipe"] });
   relay.stdout.on("data", d => { if (/listen/i.test(String(d))) ok(); }); relay.on("error", no); setTimeout(ok, 1500);
+  relay.unref(); relay.stdout.unref(); relay.stderr.unref();          // (the test run must be able to end with the relay still up: the exit below stops it)
 });
 process.on("exit", () => { try { relay && relay.kill(); } catch (e) { } });
 module.exports = {
@@ -48,7 +49,7 @@ module.exports = {
       await P("/acct/hello", me); const nm = await P("/acct/name", { ...me, name: "Zz" + Math.random().toString(36).slice(2, 9).replace(/[^a-z]/g, "k") }); t.check("(a username)", nm.ok, JSON.stringify(nm));
       await newPage(); await tap(`[data-new="say"]`); await wait(`/Anthropic/.test(document.getElementById("lpApp").textContent)`, "the notice");
       t.check("before the first one: who reads it, and nothing personal", /sent to Anthropic's Claude/.test(await body()) && /Don't type anything personal/.test(await body()) && !await q("#paSay")); await t.shot("notice"); t.check("…and fits", !await fits(), await fits());
-      await tap(`[data-say="ok"]`); t.check("then the box, three examples to tap, and how many are left", !!await t.L(`!!document.querySelector("#paSay")`) && await t.L(`document.querySelectorAll("[data-eg]").length`) === 3 && /4 builds left today/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("box"); t.check("…and fits", !await fits(), await fits());
+      await tap(`[data-say="ok"]`); t.check("then the box, three examples to tap, and how many are left", !!await t.L(`!!document.querySelector("#paSay")`) && await t.L(`document.querySelectorAll("[data-eg]").length`) === 3 && /4 tries left today/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("box"); t.check("…and fits", !await fits(), await fits());
     });
     await step("a build", async () => {
       await tap(`[data-eg]`); t.check("an example fills the box", (await t.L(`document.querySelector("#paSay").value`)).length > 10);
@@ -59,12 +60,12 @@ module.exports = {
       t.check("Steps and Pip as always", await tap(`[data-tab="steps"]`) !== false && /Tap Counter/.test(await body())); await tap(`[data-tab="try"]`);
     });
     await step("change it", async () => {
-      const was = await g(`${D}.WS.byId(${D}.NAV.id).src`); await tap(`#lpApp [data-do="say"]`); t.check("\"Change it\" asks what should be different", /Change Tap Counter/.test(await body()) && /different/.test(await t.L(`document.querySelector("#paSay").placeholder`))); await t.shot("change");
+      const was = await g(`${D}.WS.byId(${D}.NAV.id).src`); await tap(`#lpApp [data-do="say"]`); t.check("\"Change it\" asks what should be different, and says it stays the same app", /Change Tap Counter/.test(await body()) && /stays the same app/.test(await body()) && /different/.test(await t.L(`document.querySelector("#paSay").placeholder`))); await t.shot("change");
       await say("make it pink"); await wait(done, "the change"); t.check("the same app, changed, running", /Tap Counter 2/.test(await q("#lpApp .pa-top") || "") && (await g(`ctx.apps.drafts()`)).length === 1, await q("#lpApp .pa-top")); await t.shot("changed"); t.check("…and fits", !await fits(), await fits());
       await tap(`[data-do="undo"]`); t.check("…and one tap puts it back", await g(`${D}.WS.byId(${D}.NAV.id).src`) === was);
     });
     await step("a miss, a stop, the phone put away", async () => {
-      await newPage(); await tap(`[data-new="say"]`); await t.frames(3); await say("bad always"); await wait(done, "the miss"); t.check("one that doesn't work out: an honest line, her sentence still in the box, nothing used", /Say it another way/.test(await body()) && await t.L(`document.querySelector("#paSay").value`) === "bad always" && /2 builds left/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("miss");
+      await newPage(); await tap(`[data-new="say"]`); await t.frames(3); await say("bad always"); await wait(done, "the miss"); t.check("one that doesn't work out: an honest line, her sentence still in the box, nothing used", /Say it another way/.test(await body()) && await t.L(`document.querySelector("#paSay").value`) === "bad always" && /2 tries left/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("miss");
       await say("say shit"); await wait(done, "the filter"); t.check("a rude one: a calm line", /keep it clean/.test(await body()));
       await say("a never ending one"); await t.frames(4); await wait(`!!${PG}.AI.AI.job && !!${PG}.AI.AI.job.id`, "it's going"); await tap(`[data-say="stop"]`); t.check("Stop stops it", /Stopped/.test(await body()) && await g(`${AI}.job`) === null);
       await t.frames(20); await say("a slow one"); await wait(`!!${PG}.AI.AI.job && !!${PG}.AI.AI.job.id`, "it's going"); await tap("#lpBackBtn"); t.check("back in the folder: a tile that says Writing", /Writing/.test(await body())); await t.shot("folder-writing"); await g(`(ctx.phone.closePhone(), true)`);
@@ -72,11 +73,15 @@ module.exports = {
     });
     await step("none left, an ad for more", async () => {
       await newPage(); await tap(`[data-new="say"]`); await t.frames(6); await say("the last one"); await wait(done, "the last one"); await g(`(${D}.NAV.page = "say", ${D}.NAV.id = null, ${D}.AI.open(null), true)`); await openFolder(); await t.frames(6);
-      const web = await body(); t.check("the website: when the next ones come, and no ad row at all", /all your builds for today/.test(web) && /4 new ones come at/.test(web) && !/\bad\b/i.test(web) && !await t.L(`!!document.querySelector('script[src*="googlesyndication"]')`), web); await t.shot("none"); t.check("…and fits", !await fits(), await fits());
+      const web = await body(); t.check("the website: when the next ones come, and no ad row at all", /all your tries for today/.test(web) && /4 new ones come at/.test(web) && !/\bad\b/i.test(web) && !await t.L(`!!document.querySelector('script[src*="googlesyndication"]')`), web); await t.shot("none"); t.check("…and fits", !await fits(), await fits());
       await g(`(window.__nat = ctx.native, ctx.native = { active: true }, window.__ads = ctx.ads, ctx.ads = { buildAdState: () => window.__st || "ready", watchForBuild: async tk => { window.__tk = tk; return window.__how; } }, window.__st = "busy", true)`); await openFolder();
-      t.check("the iPhone app, in the middle of something: finish that first", /Finish what you're doing first/.test(await body()) && !await q(`[data-say="ad"]`)); await g(`(window.__st = "ready", window.__how = "early", true)`); await openFolder(); t.check("a calm moment: one row", /Watch an ad for 5 more builds/.test(await q(`[data-say="ad"]`) || "")); await t.shot("ad");
+      t.check("the iPhone app, in the middle of something: finish that first", /Finish what you're doing first/.test(await body()) && !await q(`[data-say="ad"]`)); await g(`(window.__st = "ready", window.__how = "early", true)`); await openFolder(); t.check("a calm moment: one row", /Watch an ad for 5 more tries/.test(await q(`[data-say="ad"]`) || "")); await t.shot("ad");
       await tap(`[data-say="ad"]`); await wait(`!${PG}.AI.AI.ads`, "closed early"); t.check("closed early: nothing, and it says so", /closed it early/.test(await body()) && !await q("#paSay")); await g(`(window.__how = "watched", true)`); await tap(`[data-say="ad"]`); await wait(`!${PG}.AI.AI.ads`, "watched");
-      t.check("watched: five more, never a coin", /5 more builds are yours/.test(await body()) && /5 builds left/.test(await q("#paLeft") || "") && /^[0-9a-f]{24}$/.test(await t.L(`window.__tk`)) && await coins() === c0, await body()); await g(`(ctx.native = window.__nat, ctx.ads = window.__ads, true)`);
+      t.check("watched: five more, never a coin", /5 more tries are yours/.test(await body()) && /5 tries left/.test(await q("#paLeft") || "") && /^[0-9a-f]{24}$/.test(await t.L(`window.__tk`)) && await coins() === c0, await body()); await g(`(ctx.native = window.__nat, ctx.ads = window.__ads, true)`);
+    });
+    await step("any box", async () => {
+      const r = await t.L(`(() => { const D = window.__lulu3d.ctx.apps.debug, N = D.NAV, was = [N.page, N.id], out = []; for (const w of [300, 1100]) { const el = document.createElement("div"); el.className = "lphone"; el.style.cssText = "position:fixed;left:0;top:0;height:700px;transform:none;width:" + w + "px"; document.body.appendChild(el); N.page = "say"; N.id = null; D.AI.draw(el); const right = el.getBoundingClientRect().right, bad = [...el.querySelectorAll("button, textarea, p")].filter(x => x.getBoundingClientRect().right > right + 1); out.push([el.querySelectorAll(":scope > .pa").length, !!el.querySelector("#paSay"), bad.length]); el.remove(); } N.page = was[0]; N.id = was[1]; return out; })()`);
+      t.check("the page draws into any box, narrow or wide, with no phone round it", r.every(x => x[0] === 1 && x[1] && !x[2]), JSON.stringify(r)); await openFolder();
     });
     await step("full, offline, off, Dina", async () => {
       await newPage(); await upright(false); await t.shot("new-side"); t.check("sideways: the new page fits", !await fits(), await fits()); await upright(true);
