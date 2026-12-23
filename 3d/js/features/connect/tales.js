@@ -129,6 +129,18 @@ export const TALES = [
     e("favor", "connect:favor", x => x.st === "over", 1, "{n}", {}, { v: x => ({ n: x.did }), marks: { kind: 1 }, saw: ["rubin"] }),
 
     // ── 🎡 Coney Island ──
+    // ── 🛥️ a yacht that's too big (features/yacht) ──
+    e("yachtBuy", "yacht:bought", x => true, 3, "bought a yacht and parked it in front of the ocean", {
+        ima: ["A BOAT, Lulu. You can't keep a goldfish and you bought a BOAT. Who's going to dust it?"], money: ["Regarding the yacht. I made a chart. The line goes down. I turned the chart around. It still goes down."], street: ["My cousin in Brighton says there used to be an ocean. Now there's your boat."],
+        food: ["You're the yacht! Sit! You want it here, or should I row it out to you?"], bar: ["Captain's in! …That's you. You're the captain. No? There's a DIFFERENT captain?"], shop: ["You have a yacht and you're asking what the socks cost? THAT'S how you have a yacht."] }, { marks: { wild: 1 }, saw: ["gold", "rubin"] }),
+    e("yachtHorn", "yacht:horn", x => x.at === "sea", 2, "blew a ship's horn and set off every car alarm in Brooklyn", {
+        street: ["Was that YOU? My Buick hasn't stopped since. I drive it like that now."], ima: ["The whole block's alarms went off. I said to Abba, that's Lulu. He said, how do you know? I said, a mother knows."], law: ["Nine hundred calls. Nine hundred. We wrote 'boat' on all of them."], hall: ["There's a form for noise. For THIS they're printing a second page."] }, { marks: { wild: 1 } }),
+    e("yachtPier", "yacht:hit", x => x.what === "pier", 2, "drove a yacht into the pier", { food: ["I hear you hit the PIER. How do you hit a pier? It's the only thing out there that doesn't move."], law: ["The pier gave a statement. It said 'crunch'."], bar: ["To the pier. It never saw you coming. Everybody else did."] }),
+    e("yachtTow", "yacht:towed", x => x.on, 2, "got a whole yacht towed", { money: ["Four tugs. I didn't know a person could owe four tugs."], street: ["I got my Honda towed once. You got a SHIP towed. I feel better."] }),
+    e("yachtDinner", "yacht:dinner", x => x.n === 1, 1, "had the whole family to dinner on a boat", { ima: ["That was very nice, on the boat. I brought home nine containers. There was a kitchen there, did you see? With PEOPLE in it."] }),
+    e("yachtLanger", "yacht:langer", x => x.end === "tea", 2, "asked the lonely man with the longer yacht over for kugel", { street: ["That Langer, with the binoculars? He waved at me from a TUB. He was smiling. What did you put in the kugel?"], ima: ["I heard you had the neighbor over. THAT'S what the table is for."] }, { marks: { kind: 2 } }),
+    e("yachtBenches", "yacht:petition", x => x.end === "benches", 2, "bought the boardwalk benches taller than {her} boat", { street: ["The benches! I sat down and I couldn't get off. It was the best afternoon of my life."] }, { marks: { generous: 1 } }),
+    e("yachtDone", "yacht:sold", x => x.how === "knotkin", 2, "sold {her} yacht, and the ocean came back", { money: ["You sold the yacht. I framed the receipt."], ima: ["You sold it. Good. I didn't sleep one night with that boat. I was listening for the water."] }),
     e("krechtzer", "coneypark:ride", x => x.id === "krechtzer", 2, "rode the Krechtzer and screamed the whole way", {
         street: ["That was YOU on the Krechtzer? I heard you from the boardwalk. My ice cream heard you."],
         ima: ["The Krechtzer?! That thing is older than your Zeidy, and it creaks more. …Was it fun?"],

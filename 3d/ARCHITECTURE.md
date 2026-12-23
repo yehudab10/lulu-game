@@ -7369,6 +7369,15 @@ first]: the camera takes a stretch out of the middle, the shadow pass (three's `
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
 
+## The yacht (`features/yacht/`, roadmap 95, `ci/yacht`)
+* **The decks are the world, not a room.** `decks.js` (pure): regions in the ship's frame (u from the stern, v across), flat or ramps, `floorAt` / `ok` / `walk`. `berth.js` gives them to foot (`ctx.foot.addFloor`, `addLid`) and keeps her on them after every step (`keep`, on `tick`); `solidAt` is what the LENS may not go through. The three ships share everything up to u 36: two people on deck stand in the same place on both screens. `put(u, v, y, h)` = put her somewhere aboard. Her feet's height goes out in foot's code, now up to 12 m (was 4).
+* **Which ship lies there**: `whose()` → mine · a friend's (`OTHERS`) · the broker's · none (towed). One more thing at the berth = `addPiece(name, build(B) → { tick, dispose })`, one more ✋ = `action({ id, u, v, y, r, label, act, can?, always? })` (always = on Shabbos too). Pieces are rebuilt when another ship lies there.
+* **The ship** (`hull.js`): one builder, any length, `Parts` merged by material (7–8 draws; the longest carries a small copy of the first on its roof), sorted + thinned by town/detail.js. Glass panes aren't drawn past 90 m.
+* **At sea**: `sea.js` is the whole trip without a picture (Node sails it): `begin(tier)`, `step(K, dt, stick, more walls)` → events, `pilot(K)`, `calm(M, K, dt)`. `sail.js` is a `ctx.foot.script`: F.pos stays at the wheel's berth place, the ship's group and her figure move, `B.away` turns the decks off. What's out there is built on the first trip of a visit.
+* **A seat on something high** (useit): `floor` = how high she stands before and after.
+* **THE BILLS take anybody's thing**: `ctx.highlife.addKeep({ id, owns, lines, rows, billed, behind(weeks), paid })`, `ctx.highlife.settle(n)`.
+* **Party parity / golden rule 11:** the ship for sale is the same for everybody; people on the decks are seen at their height; in a 🎉 group a friend without a ship sees hers (`ya` = [size, name] on the group's own update, the name checked again; while she sails + [x, z, heading, speed, gate], at the update's own rate) and whoever is on its deck comes along on the couch by the wheel (seats 1310–1314, `abs`; 1319 = the wheel). Strangers see the ship for sale and people on it at their height. Her petition, neighbor, stowaway: her own story. No server change, no new message. Shabbos: no trips, no business, the decks are open.
+
 ## One block of Avenue J (`features/artblock/`, roadmap 91 — ON for MEDIUM + HIGH since 2026-12-23; `?artblock=0 / 1 / check`)
 
 The new look of one block, and the people on it. `index.js` = the switch (`SWITCH.on`, `.tiers`: LOW keeps today's street); on, `main.js` is imported, and the pictures + models

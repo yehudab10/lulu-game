@@ -22,6 +22,8 @@ export const NOTES = [
         text: "Mrs. Tischler on Avenue M will honor you, for a price. Seat twelve people who can't stand each other. Mind the cake." },
     { id: "car-birthday", date: "2026-12-23", kind: "small", emoji: "🎂", title: "A birthday for your car", where: "gala:planner",
         text: "400 guests, a band, a cake shaped like it. It blows out the candles with its horn. Big Mottel reads from its file. It blushes." },
+    { id: "yacht-too-big", date: "2026-12-23", kind: "small", emoji: "🛥️", title: "A yacht that's too big", where: "midwood:coneyQ",
+        text: "It's off Coney Island, in front of the ocean. Walk aboard, take the wheel, blow the horn. Or buy it. Everybody will be furious." },
     { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
         text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
     { id: "nu-gallery", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Art, and a wall for it", where: "midwood:manhattanQ",
