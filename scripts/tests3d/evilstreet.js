@@ -14,6 +14,7 @@ module.exports = Object.assign(base(), {
     t.check("four presses, four shovelfuls", await g(`${H}.G.sc.n`) === 4); await t.shot("dig");
     await g(`(${H}.G.sc.car = 0, 1)`); await t.until(`__lulu3d.ctx.evil.debug.scenes.holes.G.sc.lit`, "headlights", 10000); await t.frames(14); await t.shot("lights");
     t.check("still, she's a lady admiring the asphalt", await g(`${H}.G.sc.seen`) === 0); await t.tap(0); await t.frames(3); t.check("digging in the headlights: seen", await g(`${H}.G.sc.seen`) === 1);
+    await K.open("cure"); await g(`(${D}.finish("cure", "mob"), 1)`); t.check("a shop of hers ending while she digs: told, not staged over the shovel", await g(`!${D}.S.runs.cure && !!${H}.G.sc && !${D}.front.F.march.length && !${D}.front.F.finale`));
     await t.until(`!__lulu3d.ctx.evil.debug.scenes.holes.G.sc.lit`, "dark again", 10000); const h0 = (await K.run("holes")).heat;
     for (let i = 0; i < 9 && await g(`!!${H}.G.sc && !${H}.G.sc.over`); i++) { await g(`(${H}.G.sc.ph < 0 && (${H}.G.sc.car = 9), 1)`); await t.tap(0); await t.frames(16); }
     t.check("nine, and it's a hole", await t.until(`!__lulu3d.ctx.evil.debug.scenes.holes.G.sc && __lulu3d.state === "footRun"`, "dug", 15000)); await t.frames(20); await t.shot("hole");

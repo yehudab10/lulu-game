@@ -93,7 +93,8 @@ export function beat(id) {
 }
 /** A raid / the customers, all together: seen, when she's there; told, when she isn't. */
 export function finish(id, how) {
-    const F = ctx.evil.debug.front, near = onFoot() && F.dist(id) < 34 && !ctx.dialogOpen;
+    // (busy with her hands, running from somebody, or in the middle of a word: she's told, nothing is staged over it)
+    const F = ctx.evil.debug.front, near = onFoot() && ctx.foot.phase === "walk" && !ctx.foot.chasing && F.dist(id) < 34 && !ctx.dialogOpen;
     if (near) F.finale(id, how); else end(id, how);
 }
 const playing = () => /^(footRun|playing|interior)$/.test(ctx.state || "") && !ctx.dialogOpen;
