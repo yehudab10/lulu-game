@@ -137,7 +137,10 @@ module.exports = {
         for (const [lab, yaw] of [["at the door", face], ["at the door, turned left", face + 0.9], ["at the door, turned right", face - 0.9], ["back to the door", face + Math.PI]]) {
           await standAt(t, x, z, yaw);
           await t.frames(14);
-          const p = await CJ.probe(t);
+          let p = await CJ.probe(t);
+          // (somebody of the street's crowd walking through the picture is let through on purpose, homes/crowd.js; whoever STAYS there isn't: a second look,
+          //  a second and a half on. A wall, a tree, a person who stands about are still there then)
+          if (p.near <= 0.35 && /HomesCrowd/.test(p.block || "")) { await t.frames(45); p = await CJ.probe(t); }
           if (p.near > 0.35 || (p.block && !(/Minivan|Car|Lod|Sedan|Truck|Bus/i.test(p.block) && p.bd > 3))) { bad.push({ town, door: d.name, lab, ...p }); if (bad.length <= 4) await t.shot(`door-${town}-${bad.length}`); }
         }
       }
