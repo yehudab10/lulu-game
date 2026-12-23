@@ -306,7 +306,7 @@ module.exports = {
         await g(`(ctx.ilhotel.debug.RM.hold = true, ctx.ilhotel.debug.stopLook(${R}), ctx.ilhotel.debug.lookOut(${R}, ${R}.data.P), true)`);
         await t.frames(20);
         const m = await g(`ctx.ilhotel.debug.roomViewMix()`);
-        t.check(`🌅 the balcony (${vp}): mostly the sea — sea ${Math.round(m.sea * 100)} %, beach ${Math.round(m.beach * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`, m.sea >= 0.35 && m.sea >= m.sky && m.room <= 0.12 && m.void === 0, JSON.stringify(m));
+        t.check(`🌅 the balcony (${vp}): mostly the sea — sea ${Math.round(m.sea * 100)} %, beach ${Math.round(m.beach * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`, m.sea >= 0.35 && m.sea >= m.sky && m.room <= 0.12 && (m.balcony || 0) <= 0.35 && m.void === 0, JSON.stringify(m));
         await t.shot(`ilhotel-stub-balcony-${vp}`);
       }
       await g(`(ctx.ilhotel.debug.RM.hold = false, ctx.ilhotel.debug.stopLook(${R}), true)`);
@@ -362,7 +362,7 @@ module.exports = {
           await g(`(ctx.ilhotel.debug.RM.hold = true, ctx.ilhotel.debug.stopLook(${R}), ${R}.data.nightT = 0, ctx.ilhotel.debug.lookOut(${R}, ${R}.data.P), true)`);
           await t.frames(24);
           const m = await g(`ctx.ilhotel.debug.roomViewMix()`), phase = await g(`${R}.data.view.phase`);
-          t.check(`🌅 the balcony (${vp}, ${ph}): the sea — sea ${Math.round(m.sea * 100)} %, beach ${Math.round(m.beach * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`, m.sea >= 0.35 && m.sea >= m.sky && m.room <= 0.12 && m.void === 0 && phase === (ph === "day" ? "day" : "dusk"), JSON.stringify(m) + " " + phase);
+          t.check(`🌅 the balcony (${vp}, ${ph}): the sea — sea ${Math.round(m.sea * 100)} %, beach ${Math.round(m.beach * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`, m.sea >= 0.35 && m.sea >= m.sky && m.room <= 0.12 && (m.balcony || 0) <= 0.35 && m.void === 0 && phase === (ph === "day" ? "day" : "dusk"), JSON.stringify(m) + " " + phase);
           await t.shot(`ilhotel-tlv-sea-${vp}-${ph}`);
         }
       }

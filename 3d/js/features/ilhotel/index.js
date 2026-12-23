@@ -35,7 +35,7 @@ import * as VIEW from "./view.js";
 import { PLACES } from "./data.js";
 
 /** How far out of its door she stands when she comes out: the King Dovid's front + portico stand 6 m into the street (she came out INSIDE the stone). */
-const OUT = P => (P.kind !== "hotel" ? 1.4 : P.style === "grand" ? 6.6 : 1.8);
+const OUT = P => (P.kind !== "hotel" ? 2.4 : P.style === "grand" ? 6.6 : 3.6);
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 export const OPEN = { on: Q.get("ilhotel") !== "0" };
 const W = { group: null, town: null, places: [], wins: [], tris: 0, near: null, waking: null, wakes: 0, last: "" };
