@@ -169,6 +169,16 @@ Test `awaytrip` (13 checks red on f4e178fad).
 Seen, not fixed: people walk through the counter at TKA's island; bubbles pile up in the security line on an upright phone; coming home by the Q at Avenue J at night a black wall fills the left third; in Ben Gurion's line something black stands at the lens's lower left; "Zayde in a fedora" has no fedora;
 at the TKA she can stand in the edge of her bed.
 
+## Step 17: a restaurant to sit down in (session 8; a finger, upright + sideways)
+**What There Is (מה שיש), Ben Yehuda, Jerusalem** (`features/dinner/`; 3d/FEATURES.md › dinner; ARCHITECTURE › A dinner at a table). Its own front over a shop's; Nissim, Savta Flora, eight salads, a dish a weekday, tea, a bill in ₪, dishes when she's broke. Played whole at both
+tables with a finger. Test `dinner`. People talk about it (`connect/tales.js › dinnerOut`), a passer-by sends her there.
+**The kerb (`abroad` 1 red in 3).** The sherut can't leave by itself: a ✋ that came as the last letter landed answered with the FIRST row (Jerusalem). A player who taps to hurry the words does that too → `core/dialog.js › fresh`: for 0.22 s after the words
+finish by themselves a press isn't an answer (tapping a row still is; a press that finishes the words itself works as before). The test also stopped pressing while the rows are still coming.
+**Business class** had never been looked at: the wall in front of her hid her dinner and half her face (`cabin.js`: a low wall, the screen comes up for the map). The meal upright has her whole head. Test `bizcabin`.
+**NOT played:** a missed flight, the suite's balcony, a bunk at Yalla Yalla, Ruchie's couch by finger, the whole flight home in one go; a friend at the dinner table (`mate` is written, never seen with two pages); the other five dishes (seen on the table; only chicken + kebabs were eaten);
+economy's meal upright (same lens as business, seen there).
+`roomsign` is red on plain main ("Find a car to borrow" is null, twice). Seen, not fixed: in Tel Aviv there's still only the bar + the kiosk; 🍽️ is drawn as a slice of pizza on the ✋.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
@@ -191,7 +201,7 @@ somebody who's out changes over when nobody can see it (`avenue.js › unseen`).
 - `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
 
 ## Hand-over (2026-12-23): a fresh session goes on from here
-**State:** steps 1–15 done; go on with step 15's "NOT played" + "Seen, not fixed". (Before: step 14's "NOT played yet".) (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
+**State:** steps 1–17 done; go on with step 17's "NOT played" + the older lists. (Before: step 15's "NOT played" + "Seen, not fixed"; step 14's "NOT played yet".) (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**

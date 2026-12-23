@@ -165,7 +165,23 @@ module.exports = {
       await g(`(ctx.phone.closePhone(), true)`);
       await t.frames(5);
       t.check("…the next beat isn't there the same day", !(await whenNow("shopDone")) && !(await whenNow("shopLate")));
-      await emit("market:shopping", { total: 30, town: "midwood" });
+      // …done the way a player does it: in at the door, three rings, the self-checkout (it used to hang on Ima's list, so a yes could never be kept)
+      const R = "window.__interiors.room", SL = "ctx.market.debug.SL";
+      const stood = await g(`(F => ({ x: F.pos.x, y: F.pos.y, z: F.pos.z }))(ctx.foot.debug.F)`);
+      await g(`ctx.market.enter()`);
+      await t.until(`__lulu3d.state === "interior" && window.__interiors.room && ${R}.ready && ${R}.fadeIn >= 1`, "inside Glatt Mahal", 60000); await t.frames(20);
+      const list = await g(`({ whose: ${SL}.whose(), on: ${SL}.onList(), marks: ${R}.data.listMarks.map(m => m.th.id), label: (h => typeof h.label === "function" ? h.label(${R}) : h.label)(${R}.hots.find(h => /^list:/.test(h.id))) })`);
+      t.check(`✨ HER three things glow on the shelves ("${list.label}")`, list.on && list.whose === "Mrs. Fruchter" && list.marks.length === 3 && /Mrs\. Fruchter's list/.test(list.label), JSON.stringify(list));
+      const use = id => t.L(`(() => { const r = ${R}, h = r.hots.find(x => x.id === ${JSON.stringify(id)}); if (!h || (h.enabled && !h.enabled(r))) return false; r.use(h); return true; })()`);
+      for (const id of list.marks) { t.check(`…${id} into her arms`, await use("list:" + id)); await t.frames(3); }
+      await t.L(`import("./js/core/save.js").then(m => (m.wallet.coins < 200 && m.wallet.add(200), true))`);
+      const cost = await g(`${SL}.total()`), had = await coins();
+      t.check("…all three owed at a till", await g(`${SL}.owed()`), `${cost} of ${had}`);
+      await use("kiosk");
+      await t.until(`${E.replace("ctx.", "__lulu3d.ctx.")}.stateOf("shop") === "done" && ${R}.busy === false`, "the self-checkout takes it", 25000);
+      t.check("…and there's nothing more to fetch", !(await g(`${SL}.whose() === "Mrs. Fruchter"`)));
+      await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out again", 20000);
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${stood.x}, ${stood.y}, ${stood.z}); ${D}.K.streetT = -1e6; return true; })()`); await t.frames(30);
       t.check("a shop at Glatt Mahal → done; the pin goes", (await g(`${E}.stateOf("shop")`)) === "done" && !(await g(`${P}.debug.NEEDS.openNeeds()`)).some(n => n.id === "ask:shop"));
       await g(`${D}.days(1)`);
       t.check("a played day later: she's ready to come back (not the 'you forgot' one)", (await whenNow("shopDone")) && !(await whenNow("shopLate")));

@@ -22,7 +22,7 @@ module.exports = {
     const quality = q => t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = ${JSON.stringify(q)}; __lulu3d.ctx.applySettings(); return __lulu3d.ctx.gfx.tier; })`);
     // the picture's brightness in a few regions (NDC rects), read right after a render (a WebGL canvas reads back black otherwise)
     await t.L(`(() => { const r = __lulu3d.renderer; const o = r.render.bind(r);
-      r.render = (sc, c) => { o(sc, c); const W0 = window.__nlWant; if (!W0) return; window.__nlWant = null;
+      r.render = (sc, c) => { o(sc, c); const W0 = window.__nlWant; if (!W0 || r.getRenderTarget() || r.getScissorTest()) return; window.__nlWant = null;      // (the picture itself: a room being made ready ahead draws one hidden pixel through here too, and all of it read 0)
         const gl = r.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(W * H * 4);
         gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
         const lum = i => (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255, out = {};

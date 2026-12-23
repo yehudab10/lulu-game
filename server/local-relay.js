@@ -322,7 +322,8 @@ function acctReg() {
     return m.createAccounts(q, { clock: () => Date.now() + homesClock.offset,
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
-      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
+      extra: (pid) => (appsNow ? appsNow.extra(pid) : null), badgeOf: (pid) => (appsNow ? appsNow.badgeOf(pid) : ""),
+      onDelete: (pid) => { if (appsNow) appsNow.releaseAll(pid); if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (ideasNow) ideasNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -478,6 +479,32 @@ function handleIdeas(req, res, pathname) {
   };
   if (req.method === "GET") { run({}); return; }
   let raw = ""; req.on("data", (c) => { raw += c; if (raw.length > 6 * 1024) req.destroy(); }); req.on("end", () => { let body = null; try { body = JSON.parse(raw || "{}"); } catch (e) { done(400, { error: "bad json" }); return; } run(body); });
+}
+// --- 🌳 the Grove: apps players make (apps.mjs — the SAME code the worker runs, on node:sqlite) ------------------------------------
+// Dev / test only: APPS=1 switches it on, APPS_IOS=0 / APPS_PUB=0 its two smaller switches (production: world.mjs › WORLD.apps, appsIos,
+// appsPub); APPS_STAFF='{"Name":"admin"}' seeds reviewers; APPS_CFG='{"ageMs":0}' the numbers; POST /apps/_clock {offset} the clock.
+let appsP = null, appsNow = null;
+function appsReg() {
+  if (!appsP) appsP = acctReg().then((A) => Promise.all([import("./apps.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(process.env.APPS_DB || ":memory:"); if (!q || !A) return null;
+    const flag = (e, k) => () => (process.env[e] != null ? process.env[e] === "1" : !!w.WORLD[k]), all = process.env.APPS === "1";
+    return appsNow = m.createApps(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), madeOf: (pid) => A.madeOf(pid), holderOf: (n) => A.holderOf(n),
+      on: flag("APPS", "apps"), ios: all && process.env.APPS_IOS == null ? () => true : flag("APPS_IOS", "appsIos"), pub: all && process.env.APPS_PUB == null ? () => true : flag("APPS_PUB", "appsPub"),
+      seed: Object.entries(JSON.parse(process.env.APPS_STAFF || "{}")).map(([name, role]) => ({ name, role, before: 8e15 })),
+      config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 0, ipGapMs: 0, seedMs: 0 } : {}, JSON.parse(process.env.APPS_CFG || "{}")) });
+  }));
+  return appsP;
+}
+appsReg().catch(() => {});          // (there from the start: the hello and the names ask it)
+function handleApps(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj), qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body) => {
+    if (pathname === "/apps/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true }); return; }
+    appsReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no Grove here" } })).then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = ""; req.on("data", (c) => { raw += c; if (raw.length > 80 * 1024) req.destroy(); }); req.on("end", () => { let body = null; try { body = JSON.parse(raw || "{}"); } catch (e) { done(400, { error: "bad json" }); return; } run(body); });
 }
 // --- 🏷️ names on buildings (plaques.mjs — the SAME code the worker runs, on node:sqlite; ci/power-server) --------------
 // Dev / test only: POST /plaques/_clock {offset} moves the same clock (the hold running out); PLAQUES_OFF=1 starts with the
@@ -646,6 +673,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/ads/")) { handleAds(req, res, pathname); return; }
   if (pathname.startsWith("/ideas/")) { handleIdeas(req, res, pathname); return; }
+  if (pathname.startsWith("/apps/")) { handleApps(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }

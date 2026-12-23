@@ -53,8 +53,9 @@ function tinted(geom, color) {
     geom.setAttribute("color", new THREE.BufferAttribute(a, 3));
     return geom.index ? geom.toNonIndexed() : geom;
 }
-/** The wall clock: FOUR draws — the face, rim, twelve ticks and the pin are one merged mesh (they were 15 of its 18: a shop
- *  that opens on a picture of the whole room went 20 draws over its budget), plus the three hands that turn. */
+/** The wall clock: TWO draws — the face, rim, twelve ticks and the pin are one merged mesh (they were 15 of its 18: a shop
+ *  that opens on a picture of the whole room went 20 draws over its budget), plus the three hands that turn (one instanced draw). */
+const _hand = new THREE.Matrix4();
 function buildClock(rt) {
     const g = new THREE.Group();
     g.name = "AliveClock";
@@ -69,14 +70,14 @@ function buildClock(rt) {
     const body = mergeGeometries(parts, false);
     for (const q of parts) q.dispose();
     g.add(new THREE.Mesh(geo(rt, body), mat(rt, "#FFFFFF", { roughness: 0.55, vertexColors: true })));
-    const hand = (len, w, color) => {
-        const b = new THREE.BoxGeometry(w, len, 0.008); b.translate(0, len / 2 - 0.02, 0);
-        const m = new THREE.Mesh(geo(rt, b), mat(rt, color));
-        m.position.z = 0.026; g.add(m); return m;
-    };
-    g.userData.h = hand(0.13, 0.026, "#263238");
-    g.userData.m = hand(0.19, 0.016, "#263238");
-    g.userData.s = hand(0.2, 0.006, "#D32F2F"); g.userData.s.position.z = 0.03;
+    // (the three hands are one draw: a box each, long and thin by its own matrix; u.h / u.m / u.s are what turns, u.set() writes them down)
+    const U = g.userData, hands = new THREE.InstancedMesh(geo(rt, new THREE.BoxGeometry(1, 1, 1)), mat(rt, "#FFFFFF"), 3), L = [];
+    const hand = (len, w, color, z) => { const o = new THREE.Object3D(); o.position.z = z; hands.setColorAt(L.length, new THREE.Color(color)); L.push([o, new THREE.Matrix4().makeScale(w, len, 0.008).setPosition(0, len / 2 - 0.02, 0)]); return o; };
+    U.h = hand(0.13, 0.026, "#263238", 0.026);
+    U.m = hand(0.19, 0.016, "#263238", 0.026);
+    U.s = hand(0.2, 0.006, "#D32F2F", 0.03);
+    U.set = () => { L.forEach(([o, box], i) => { o.updateMatrix(); hands.setMatrixAt(i, _hand.multiplyMatrices(o.matrix, box)); }); hands.instanceMatrix.needsUpdate = true; };
+    U.set(); hands.frustumCulled = false; rt.set.own(hands); g.add(hands);
     return g;
 }
 /** The ceiling fan: ONE draw — the rod + the hub are round, so the whole fan spins with its blades (they were 6 meshes:
@@ -182,6 +183,7 @@ function tick(rt, dt) {
         u.m.rotation.z = -(mins / 60) * Math.PI * 2;
         // (the red hand ticks real seconds, like any wall clock — calm, and always something moving)
         u.s.rotation.z = -(Math.floor(Date.now() / 1000) % 60) / 60 * Math.PI * 2;
+        u.set();
     }
 }
 

@@ -1,7 +1,7 @@
 // 📏 HUD FIT (ci/hudfit, 2026-11-21): nothing important on the HUD sits on anything else, at the real screen sizes —
 // a phone held upright (390 × 844) and on its side (844 × 390), a small phone (375 × 667 and 667 × 375), a tablet (768 × 1024), each
 // with fingers AND with a controller (no touch layout), a laptop (1280 × 720, keyboard) and a TV at 720p / 1080p.
-// In Lakewood, driving and on foot, with the HUD at its busiest: a 5-digit score, 📝 Ima's list, the ON FOOT chip,
+// In Lakewood, driving and on foot, with the HUD at its busiest: a 5-digit score, an errand's chip, the ON FOOT chip,
 // a 💬 text card, the ⏭ SKIP pill (a cutscene), the town's "WELCOME TO …" banner, a ✋ prompt and the controller's bottom hint.
 // The cases the weekend QA sweep found (each a named check below, by element-rect intersection):
 //   1. phone landscape on foot: the WALK stick's base over the 📝 / ON FOOT chips

@@ -372,9 +372,11 @@ async function partyRun(t, guests) {
       const CD = `({ T: Math.round(ctx.party.clock()), wall: Date.now(), ci: ctx.party._debug.clockInfo(), st: ctx.state, zone: ctx.openworld.zone, town: !!(ctx.town && ctx.town.active), live: ctx.openworld.debug.townLive().length, act: ctx.party.activity && ctx.party.activity.k, act2: ctx.party._debug.N.A && ctx.party._debug.N.A.k, pa: ctx.party.active, mode: ctx.G.mode, tt: ctx.openworld.debug.TT.town, ttLoops: ctx.openworld.debug.TT.loops.length, plan: !!(ctx.town && ctx.town.plan), claims: [...(ctx.openworld.debug.townClaims.keys ? ctx.openworld.debug.townClaims.keys() : [])].slice(0, 4) })`;
       const dg = !!q1 && !!q2 && Math.hypot(q1.x - q2.x, q1.z - q2.z) < 0.02 && q1.speed === 0 ? "" : " · " + JSON.stringify({ host: await g(CD), guest: await A.game(CD) });
       t.check("town: the claimed minivan pulls over the same way on both screens", !!q1 && !!q2 && Math.hypot(q1.x - q2.x, q1.z - q2.z) < 0.02 && q1.speed === 0, JSON.stringify({ q1, q2 }) + dg);
-      const live = c => c.game(`ctx.openworld.debug.townLive().filter(c => c.claimed).map(c => { const p = ctx.openworld.debug.townClaims.pose(c.key, c.at); return !!p && Math.hypot(p.x - c.x, p.z - c.z) < 0.05; })`);
-      const lv1 = await live(pages[0]);
-      t.check("town: the live claimed car = its pure pose", lv1.length >= 1 && lv1.every(Boolean), JSON.stringify(lv1));
+      const live = c => c.game(`ctx.openworld.debug.townLive().filter(c => c.claimed).map(c => { const p = ctx.openworld.debug.townClaims.pose(c.key, c.at); return !!p && Math.hypot(p.x - c.x, p.z - c.z) < 0.05 ? true : p ? [c.key, +Math.hypot(p.x - c.x, p.z - c.z).toFixed(2), +(c.v || c.speed || 0).toFixed(2), p] : [c.key]; })`);
+      let lv1 = await live(pages[0]);
+      // (a van claimed this very moment rolls to its place in half a second — towntraffic.js › SLIP_S: a second one, just claimed, was read halfway)
+      for (let k = 0; k < 6 && !lv1.every(x => x === true); k++) { await pages[0].game(`1`); await sleep(400); lv1 = await live(pages[0]); }
+      t.check("town: the live claimed car = its pure pose", lv1.length >= 1 && lv1.every(x => x === true), JSON.stringify(lv1));
       const ok = await g(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.partyClaim === ${K}); if (!c) return "gone?";
         const F = ctx.foot.debug.F, l = { x: Math.cos(c.h), z: -Math.sin(c.h) }; F.pos.set(c.x + l.x * 1.9, 0, c.z + l.z * 1.9);
         return ctx.streets.carjack(c) ? "ok" : "refused"; })()`);

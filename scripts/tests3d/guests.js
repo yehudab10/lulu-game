@@ -1,5 +1,5 @@
 // 🚪 SOMEBODY'S AT THE DOOR + a week-old player's evening (ci/polish-connect part 8): yesterday's call knocks at her own door; not opening is
-// an answer too; Chani's drawing stays on the wall; the first call of a shift is there when she clocks in; one tax bill, not eight; Ima's list.
+// an answer too; Chani's drawing stays on the wall; the first call of a shift is there when she clocks in; one tax bill, not eight.
 module.exports = {
   name: "guests", viewport: { width: 390, height: 844 }, hasTouch: true,
   query: "&enable=world,foot,town,interiors,memory,realestate,decor,houseitems,cars,garage,phone,homes,perks,law,purpose,careers,cityhall,connect,react,market&randomCalls=0",

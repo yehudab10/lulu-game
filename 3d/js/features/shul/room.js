@@ -10,6 +10,7 @@
 // What it costs: the whole room's walls / floors / benches-less furniture is ONE merged mesh (vertex colours) + a
 // translucent lattice; the benches, shtenders, chairs, hats and the crowd are InstancedMeshes; ≤ 8 people rigs.
 // Built in ONE frame behind the soft cut (the door warmed it). Nothing holy is interactive; nothing pays coins.
+import { flatSun } from "../interiors/roomkit.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
@@ -135,7 +136,7 @@ function build(rt) {
 
     // lights
     const set = rt.set;
-    set.sun.castShadow = false;                            // (a room of boxes + a few people: shadows would double the draw calls)
+    flatSun(set);                            // (a room of boxes + a few people: shadows would double the draw calls)
     set.hemi.color.set(P.dim ? "#E8E4F2" : "#FFF3DC"); set.hemi.intensity = P.dim ? 0.95 : 1.35;
     set.sun.color.set("#FFF1D6"); set.sun.intensity = P.dim ? 0.55 : 0.9;
     const l1 = rt.pointLight("hall", "#FFE2B0", P.dim ? 4 : 7, 14); l1.position.set(-5.5, 3.2, 0.5);

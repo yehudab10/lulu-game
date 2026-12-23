@@ -1,5 +1,5 @@
 // 📏 HUD WORST CASE (ci/hud, 2026-11-26 — the owner's friend's Android, portrait, at night on the highway at 77 mph:
-// a friends' 2× coins window + Ima's list + a chase with stars + a robbery to foil + a timed kugel delivery with its
+// a friends' 2× coins window + an errand + a chase with stars + a robbery to foil + a timed kugel delivery with its
 // meters + BAIL + NITRO + the speedo + the phone's badge, all at once — "I think u can see the obvious issues").
 // hudfit's other half (hudfit.js measures the busy-but-normal HUD in town); this one forces EVERY chip that can exist at
 // once, at every phone size, and holds the play HUD to its layout contract (3d/ARCHITECTURE.md › UI › The play HUD's

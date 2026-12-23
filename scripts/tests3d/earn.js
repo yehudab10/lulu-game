@@ -1,6 +1,6 @@
 // 💰 ci/earn — more ways to earn, never more buttons. Stage 1: one-time FIRSTS (a first visit to a place, a first
-// time doing a thing — each pays once for good, capped per real day), Ima's list pays more (+ a 🌟 good-day bonus at
-// dinner: no wreck / arrest / ticket / ER / camera flash), the neighbours' favours pay more (homes' DAY_CAP).
+// time doing a thing — each pays once for good, capped per real day),
+// the neighbours' favours pay more (homes' DAY_CAP).
 module.exports = {
   name: "earn",
   query: "&enable=world,foot,earn,homes,town",

@@ -123,7 +123,7 @@ const LIST_URL = `https://github.com/${QA.repo}/issues?q=is%3Aissue+label%3Aqa+s
 function snap(hud) {
     try {
         const r = ctx.renderer, v = ctx.view, src = r.domElement;
-        r.render(v ? v.scene : ctx.scene, v ? v.camera : ctx.camera);          // (a fresh frame: the buffer is valid until we yield)
+        ctx.repaint();          // (a fresh frame: the buffer is valid until we yield)
         const w = Math.min(1280, Math.max(src.width, innerWidth, 640));           // (LOW graphics draws a small view: the picture is never smaller than the page, so the words on it read)
         const c = document.createElement("canvas");
         c.width = Math.round(w); c.height = Math.max(1, Math.round(w * src.height / Math.max(1, src.width)));

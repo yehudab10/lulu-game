@@ -1,8 +1,5 @@
 // 🧭 PURPOSE, stage 2a (features/purpose, ci/purpose; plan: 3d/docs/next/ci-purpose.md › 2a + "With the phone store") —
 // THE WEEK + HER ERRANDS ON THE MAP:
-//   • 📅 Ima's list names the weekday's errand: Thursday = the big shop at Glatt Mahal, Friday = a challah + flowers,
-//     Sunday = Abba's dry cleaning; other days (and Shabbos) = the hash, the same list as with the switch off
-//   • 💐 Friday's errand has two stops, either order; its words + its beam follow what's left; done only with both
 //   • 📍 from the Kumquat 7 Pro (ctx.phonestore.can("needs")) an open errand with a door in town is a pin + a row on the
 //     📱 Map; a Mini: nothing; the Max's radar glow (ctx.phonestore.glowNear) lights near one, not far
 //   • 🎉 a family simcha one afternoon a real week (the same day for everyone; Avigail's evenings untouched): not dressed →

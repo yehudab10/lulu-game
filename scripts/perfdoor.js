@@ -50,7 +50,7 @@ const HOOK = () => {
   for (const id of ids) try {
     R.rooms[id] = [];
     for (let v = 0; v < 2; v++) {
-      await s.g(`(ctx.interiors["${id}"].warm && ctx.interiors["${id}"].warm(), true)`); await s.until(`!__lulu3d.ctx.interiors["${id}"].ready || __lulu3d.ctx.interiors["${id}"].ready()`, "warm", 60000).catch(() => { }); await s.frames(20);
+      await s.g(`(ctx.interiors["${id}"].warm && ctx.interiors["${id}"].warm(), true)`); await s.until(`!__lulu3d.ctx.interiors["${id}"].ready || __lulu3d.ctx.interiors["${id}"].ready()`, "warm", 60000).catch(() => { }); await s.frames(20); await s.until(`!window.__rk || window.__rk.done || !window.__rk.on`, "its own shaders (kitMore)", 30000).catch(() => { });
       await s.g(FOOT ? `(__pd.go = () => ctx.foot.handoff("${id}", null), true)` : `(__pd.go = () => ctx.interiors["${id}"].enter({ exit: () => L3.setState("playing") }), true)`);
       await s.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "inside " + id, 40000); await s.frames(40);
       const F = await s.L(`(() => { const o = __pd.on; __pd.on = null; return o; })()`);

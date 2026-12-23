@@ -4,6 +4,7 @@
 //   liveWindow(rt, { place(m) → Matrix4 of the car in the world, hide: Object3D (the train's own outside), open() → the doors are open, full: no walls — the platform })
 //     → { tick(dt), outside(on), get out(), dispose(), rect, calls }
 // `tick` keeps the street alive while she's in the room (the state "interior" doesn't): traffic, the crowd, the trains, the sun's shadow.
+import { flatSun } from "../interiors/roomkit.js";
 import * as THREE from "three";
 import { ctx, runHooks } from "../../core/ctx.js";
 import { updateActors } from "../../core/driving.js";
@@ -92,7 +93,7 @@ export function liveWindow(rt, { place, hide = null, open = () => 0, full = fals
     // window is — what the shell hides is thrown away before it is ever coloured — · then the people, the signs, the bubbles.
     const SHELL = new THREE.PerspectiveCamera();
     // (below HIGH the car's tubes throw no shadow map of their own: the town's is drawn already, the soft spots under their feet stay)
-    if (!full && gfx.tier !== "high") set.sun.castShadow = false;
+    if (!full && gfx.tier !== "high") flatSun(set);
     if (!full) { set.camera.near = cam.near; set.camera.far = cam.far; set.camera.updateProjectionMatrix(); SHELL.layers.set(1); room.traverse(o => { if (o.isLight) o.layers.enable(1); else if (o.name === "SubwayShell") o.layers.set(1); }); }
     room.onBeforeRender = (R, sc, camera, target) => {
         if (camera !== set.camera || !W.rect) return;

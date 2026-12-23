@@ -828,19 +828,21 @@ registerState("partyLobby", {
 });
 
 /** Compile the road's shaders while we wait (lobby / countdown), so GO isn't a hitch —
- *  someone who joined straight from a link may never have drawn the road yet. */
+ *  someone who joined straight from a link may never have drawn the road yet. (core/warm.js finishes them; partyGrid holds the picture until they're in) */
 let warmAt = -1e9;
 function warmShaders() {
     const r = ctx.renderer;
     if (!r || performance.now() - warmAt < 2000) return;
     warmAt = performance.now();
-    try { if (r.compileAsync) r.compileAsync(ctx.scene, ctx.camera).catch(() => { }); else r.compile(ctx.scene, ctx.camera); } catch (e) { /* best effort */ }
+    try { r.compile(ctx.scene, ctx.camera); } catch (e) { /* best effort */ }
 }
 
 registerState("partyGrid", {
     hud: true, touch: true, pausable: true, driving: true,
     enter() {
         warmShaders();
+        // (the countdown is up: the road's first picture waits for its shaders, and this page goes on talking — never past the last second before GO)
+        if (ctx.picture && N.A) ctx.picture.hold(Math.min(6000, N.A.t0 - clock() - 700));
         AU.setMusic("../luludriving.mp3");
         ctx.G.musicSet = true;
         H.setBoost(ctx.G.boost, input.device === "touch" ? "" : glyph("boost"));

@@ -7,7 +7,12 @@ import { seed, dayKey } from "../shops/kit.js";
 import { LIST, SWITCH } from "./data.js";
 
 export const S = store("market", { day: "", got: [], paid: false, visits: 0, joy: 0 });
-function today() { const k = dayKey(); if (S.day !== k) { S.day = k; S.got = []; S.paid = false; saveSoon(); } return S; }
+/** She said yes to Mrs. Fruchter (features/purpose › errands: her car is in the shop AGAIN) and it is still open. */
+const errand = () => { try { return !!(SWITCH.on && ctx.purpose && ctx.purpose.askOpen && ctx.purpose.askOpen(LIST.ask)); } catch (e) { return false; } };
+/** Whose shopping it is. */
+export const whose = () => LIST.who;
+/** (who: a cart from before she was asked, in a save of the days of Ima's list, doesn't count as hers) */
+function today() { const k = dayKey(), w = errand(); if (S.day !== k || (w && S.who !== LIST.ask)) { S.day = k; S.who = w ? LIST.ask : ""; S.got = []; S.paid = false; saveSoon(); } return S; }
 
 /** Where a list thing glows (room-local): a ring on a gondola's face, and the ✋ in the aisle in front of it. */
 export const SPOTS = [
@@ -21,10 +26,7 @@ export const SPOTS = [
 
 /** Is she doing somebody's shopping (she said yes, it isn't done; the store's switch on)? Without it there are no rings, no bubble
  *  and nothing for this at the till. */
-export function onList() {
-    if (!SWITCH.on || !ctx.purpose || !ctx.purpose.asks) return false;
-    try { return ctx.purpose.asks().some(x => x.id === LIST.ask); } catch (e) { return false; }
-}
+export const onList = () => errand();
 /** Today's three things (from the date: the same for friends). */
 export function things() {
     const k = dayKey(), out = [], pool = LIST.things.slice();

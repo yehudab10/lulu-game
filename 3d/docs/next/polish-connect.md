@@ -183,7 +183,7 @@ drive home (`worldHomeBeat`, `places.home.comeHome`: only the list started it).
 - `ctx.apps`: `day.errands` keeps its name and answers with the errands + favors she said yes to, or an empty list. `.day-chip` lives in `style3d.css`.
 - The kitchen's whiteboard says DAYS SINCE (Abba lost his keys: 0).
 - Old saves load: `day`, `purposeWeek`, `hudaway` stay in the save, nobody reads them (test `dinner` starts from one).
-**Tests:** new `dinner`; `nolist` says there is nothing left; `hudaway` plays the gesture on the Map's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
+**Tests:** new `dinner`; `nolist` says there is nothing left; `hudaway` plays the gesture on a delivery's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
 `day` and `lookpassbeam` went (only the list, only its light). **Not checked:** whether the light of the Map / a shift (`openworld/marks.js`) washes out a shop's front at night on HIGH as the list's did before it was tuned.
 **Test results:** at the end of this part (not in yet).
 

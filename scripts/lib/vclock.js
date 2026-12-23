@@ -26,7 +26,7 @@ function installVirtualClock(cfg) {
   };
   window.__luluRealNow = R.now;
   const CAP = 4;                 // (ms of real time the clock may move inside one step)
-  const V = { started: false, base: 0, s0: 0, last: 0, q: new Map(), id: 1e9, armT: 0, idleAt: 0, inPump: false };
+  const V = { started: false, base: 0, s0: 0, last: 0, q: new Map(), id: 1e9, armT: 0, armAt: 0, idleAt: 0, inPump: false };
   function now() {
     const r = R.now();
     const t = V.started ? V.base + Math.min(CAP, Math.max(0, r - V.s0)) : r;
@@ -44,9 +44,12 @@ function installVirtualClock(cfg) {
     return id;
   }
   function arm() {             // (before the game loop runs: fire on real time)
-    if (V.started || V.armT || !V.q.size) return;
+    if (V.started || !V.q.size) return;
     let due = Infinity;
     for (const e of V.q.values()) if (e.at < due) due = e.at;
+    // (a shorter one set while a longer one waits: it used to wait for the longer one — a 12 ms timer took 16 s while the game loads)
+    if (V.armT) { if (due >= V.armAt) return; R.CT(V.armT); }
+    V.armAt = due;
     V.armT = R.ST(() => { V.armT = 0; pump(); }, Math.max(0, due - R.now()));
   }
   let pumping = null;

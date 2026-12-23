@@ -22,10 +22,10 @@ module.exports = {
     t.check(`no LAZY line out-earns earn's decent hour (${B.bar}) — ${lazy.map(r => `${r.group} ${r.perHour}`).join(", ")}${by("lazy > earn decent").length ? " ✗ " + by("lazy > earn decent").join(" · ") : ""}`, !by("lazy > earn decent").length);
     t.check(`MORE NEVER MAKES LESS on all ${B.curves.length} curves${by("total(n+1) < total(n)").length ? " ✗ " + by("total(n+1) < total(n)").join(" · ") : ""}`, !by("total(n+1) < total(n)").length && B.curves.length >= 8);
     t.check(`NO FAUCET: every floor at the fastest pace ≤ the bar (${B.floors.map(f => `${f.line.split(" › ")[1]} ${f.perHour}`).join(", ")})${by("floor at the fastest pace > earn decent").length ? " ✗ " + by("floor at the fastest pace > earn decent").join(" · ") : ""}`, !by("floor at the fastest pace > earn decent").length);
-    // the knob: another SLOPE.keep moves earn's later hours (and only by the slope), and the game's own SLOPE is put back
+    // the knob: another SLOPE.keep moves earn's later hours (the whole day pays less; which jobs fit into hour 1 may shift a few coins between hours), and the game's own SLOPE is put back
     const E = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "earn", "data.js")).href);
     const k0 = E.SLOPE.keep, B2 = await M.bench({ keep: 0.6, floor: E.SLOPE.floor });
-    t.check(`the knob: keep 0.6 thins a grinder's later hours (earn hour 4, decent: ${B.earnDecent[3]} → ${B2.earnDecent[3]}) and leaves the game's SLOPE as it was (${E.SLOPE.keep})`, B2.earnDecent[3] < B.earnDecent[3] && B2.earnDecent[0] <= B.earnDecent[0] && E.SLOPE.keep === k0);
+    t.check(`the knob: keep 0.6 thins a grinder's later hours (earn hour 4, decent: ${B.earnDecent[3]} → ${B2.earnDecent[3]}) and leaves the game's SLOPE as it was (${E.SLOPE.keep})`, B2.earnDecent[3] < B.earnDecent[3] && B2.earnDecent.reduce((x, y) => x + y) < B.earnDecent.reduce((x, y) => x + y) && E.SLOPE.keep === k0);
     // 🦹 the crooked lines (ci/crimepay): every crooked job against the bar — and every feature's own BAR is the measured one
     const C = B.crooked || [];
     t.check(`the crooked lines: ${C.length} jobs (${C.map(c => `${c.group} › ${c.job} ${c.size}: clean ${c.clean} · EV once ${c.once} · farm ${c.farm}`).join(" | ")})`, C.length >= 8 && C.every(c => [c.clean, c.once].every(Number.isFinite) && (c.farm === null || Number.isFinite(c.farm))));

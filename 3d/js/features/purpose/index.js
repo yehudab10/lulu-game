@@ -166,6 +166,8 @@ ctx.purpose = {
     stage: n => live(n),
     /** 🙋 The errands she said yes to and hasn't done: [{ id, icon, text, place }]. */
     asks: openAsks,
+    /** Did she say yes to this neighbor's errand, and is it still open? ("shop": the shelves at Glatt Mahal ask.) */
+    askOpen: id => openAsks().some(a => a.id === id),
     look, dressed, townLook, lineFor, meals, trunkOf, seatsOf,
     /** 🧳 Her suitcase (stage 3a): { where, cap, count, left, items(), home(), total(id), cant(), add(id), take(id), fullLine() }. */
     suitcase,
