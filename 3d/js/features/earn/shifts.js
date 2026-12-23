@@ -180,7 +180,7 @@ function end(why) {
         saveSoon();
         const extra = payJob(pay, "earn:shift");
         emit("stat", { id: "earnShifts", n: 1 });
-        H.toast(`${S.emoji} ${S.done} +${pay} 💰${extra}`, "gold", { key: "earn:shift", prio: 3 });
+        H.toast(`${S.emoji} ${S.done} +${pay} ${extra} 💰`, "gold", { key: "earn:shift", prio: 3 });
     } else if (why === "late") H.toast(`${S.emoji} ${S.late}`, "", { key: "earn:shift", prio: 3 });
     else if (why) H.toast(`${S.emoji} Shift's off: ${why}`, "", { key: "earn:shift", prio: 3 });
     emit("earn:shift", { id: cur.id, phase: why === "done" ? "done" : "off", why, pay });

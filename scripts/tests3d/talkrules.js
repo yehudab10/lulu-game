@@ -48,5 +48,22 @@ module.exports = {
     const st = fs.readFileSync(path.join(FEAT, "connect", "standing.js"), "utf8"), stLines = [...st.matchAll(/^\s+(?:\S+: \[)?"(.+?)"[,\]]/gm)].map(m => m[1]);
     bad("the people who depend on her: short lines too", stLines.filter(x => x.length > 135));
     t.check("the baker talks about her own sign first", L.pickLead({ kind: "food", c: c(), tier: 1, told: {}, now, again: H, town: "midwood" }).lead.id === "shift");
+
+    // ── 🫶 favors ──
+    const F = await imp("connect/favors.js"), FV = F.FAVORS, talkSrc = fs.readFileSync(path.join(FEAT, "connect", "talk.js"), "utf8");
+    t.check(`${FV.length} favors, each once, at most one a room`, FV.length >= 8 && new Set(FV.map(f => f.id)).size === FV.length && new Set(FV.map(f => f.room)).size === FV.length);
+    bad("every one hangs on something the game really emits", FV.filter(f => !S.includes(`emit("${f.on}"`)).map(f => f.on));
+    bad("…asked by somebody who talks (VOICES)", FV.filter(f => !new RegExp(`\\b${f.room}: \\[\\[`).test(talkSrc)).map(f => f.room));
+    bad("…in lines that can be read over a head", FV.flatMap(f => [f.ask, f.said]).filter(l => l.length > 130));
+    bad("…thanked with a real thing, never coins", FV.filter(f => !f.give || !(f.give.boost || f.give.offer) || f.give.coins).map(f => f.id));
+    const book = {}, ask = (room, o = {}) => F.pickFavor(Object.assign({ room, book, tier: 3, c: c({ been: { israel: 1 } }) }, o));
+    t.check("a new player isn't sent to Israel by the bakery", ask("shopsBakery", { c: c() }) === null && !!ask("shopsBakery"));
+    t.check("…nor asked for what she's done already", ask("police", { c: c({ stats: { hotelTails: 1 } }) }) === null);
+    book.eggs = { st: "asked", at: 1 }; book.planes = { st: "asked", at: 2 };
+    t.check("two at a time, no more", ask("shopsBakery") === null && ask("shopsPizza") === null);
+    book.eggs.st = "did";
+    t.check("back with it: the one who asked wants to hear", ask("shopsPizza").back === true && F.carried(book).length === 2);
+    book.eggs.st = "over";
+    t.check("…once in a life", ask("shopsPizza") === null && !!ask("shopsBakery"));
   },
 };

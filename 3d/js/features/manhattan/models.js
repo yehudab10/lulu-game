@@ -35,6 +35,8 @@ function shaft(g, M, w, d, y0, y1, floor = 3.6, z = 0) {
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(g, M.walls, 0.9, h, 0.9, sx * (w / 2 - 0.3), y0 + h / 2, z + sz * (d / 2 - 0.3));
     // two piers up the street face so the bands read as windows, not stripes
     for (const sx of [-1 / 6, 1 / 6]) box(g, M.walls, 0.7, h, 0.3, sx * w, y0 + h / 2, z + d / 2 + 0.1);
+    // … and up the sides (one box right through the building stands out of both of them)
+    for (const sz of [-1 / 6, 1 / 6]) box(g, M.walls, w + 0.3, h, 0.7, 0, y0 + h / 2, z + sz * d);
 }
 /** The street floor: stone piers, big shop windows (the glow look: glass by day, lit at night), a lobby door, a fascia,
  *  an awning over the windows — what she sees from the sidewalk and behind the car. */
@@ -48,6 +50,16 @@ function base(g, M, w, d, h) {
         box(g, M.trim, bw - 0.5, 0.28, 0.3, x, 0.35, f + 0.04);                               // its sill
     }
     for (let k = 0; k <= nb; k++) box(g, M.pier, 0.55, h, 0.5, -w / 2 + 0.3 + bw * k, h / 2, f + 0.05);      // the piers
+    // the SIDES (ci/polish-away: on every corner a blank wall three men high stood at her shoulder): piers, tall windows between
+    // them, a row of small ones over those where there's height for it — each box goes through the building, so it's on both
+    const ns = Math.max(3, Math.round(d / 4.4)), bd = (d - 0.6) / ns;
+    for (let k = 0; k < ns; k++) {
+        const z = -d / 2 + 0.3 + bd * (k + 0.5);
+        box(g, M.win, w + 0.56, wh - 0.7, bd - 1.3, 0, 1.0 + (wh - 0.7) / 2, z);
+        if (h > 6.5) box(g, M.win, w + 0.56, 1.1, bd - 1.7, 0, wh + 2.3, z);
+    }
+    for (let k = 0; k <= ns; k++) box(g, M.pier, w + 0.8, h, 0.5, 0, h / 2, -d / 2 + 0.3 + bd * k);
+    box(g, M.trim, w + 0.9, 0.35, d + 0.45, 0, 0.5, 0);                                       // a plinth line all round
     box(g, M.fascia, w + 0.2, 0.9, 0.3, 0, wh + 0.9, f + 0.08);                              // the fascia (a sign band)
     const aw = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.12, 1.6), M.awning);           // an awning, tilted
     aw.position.set(0, wh + 0.2, f + 0.8); aw.rotation.x = 0.28; g.add(aw);

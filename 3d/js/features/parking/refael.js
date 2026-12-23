@@ -26,7 +26,7 @@ export const RV = { cap: 4, pay: [15, 20, 25], near: 70, ahead: 6, lose: 600, re
 const LINES = {
     hand: ["A trade-in just came back! Park it on the municipal lot on E 8th — nice and neat, buyers look at bumpers.",
         "Take this one round to the lot on E 8th. Gently! It's pre-loved, not pre-dented.",
-        "No room here, motek. The municipal lot, E 8th, the VALET spot by the kerb. Go, go."],
+        "No room here, motek. The municipal lot, E 8th, the VALET spot by the curb. Go, go."],
     done: { 3: ["Like a glove! Uncle Refael is kvelling.", "Perfect. You park better than my salesmen. Don't tell them."],
         2: ["Good! A little crooked, but the buyers won't notice. Probably.", "Nice. Next one, straighter."],
         1: ["It's… in the spot. Mostly. Thank you, motek.", "Parked! Ish. I'll send someone to straighten it."] },
@@ -77,7 +77,7 @@ export const DONE_LINE = "*Uncle Refael, from the showroom door* No more trade-i
 const doneSpot = {
     r: 3.2, short: "REFAEL",
     pos() { if (!(live() && left() <= 0 && !R.car && !R.job)) return null; const k = kerb(); return k && nearFoot(k, 4) ? { x: k.x, z: k.z } : null; },
-    label: () => "🔑 UNCLE REFAEL'S KERB",
+    label: () => "🔑 UNCLE REFAEL'S CURB",
     act() { try { const k = kerb(); if (k && ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, DONE_LINE, 3.4); } catch (e) { /* */ } },
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(keysSpot); ctx.foot.addSpot(doneSpot); } });
@@ -119,7 +119,7 @@ function parked(stars) {
     const extra = payJob(pay, "parking:refael");
     emit("stat", { id: "parkingRefael", n: 1 });
     emit("earn:job", { kind: "refael", phase: "done", pay, stars });
-    H.toast(`🔑 ${"★".repeat(stars)} Uncle Refael: "${pick(LINES.done[stars])}" +${pay} 💰${extra}`, "gold", { key: "parking:rf", prio: 3 });
+    H.toast(`🔑 ${"★".repeat(stars)} Uncle Refael: "${pick(LINES.done[stars])}" +${pay} ${extra} 💰`, "gold", { key: "parking:rf", prio: 3 });
     if (ctx.foot && ctx.foot.start) ctx.foot.start("parked", { noIntro: true });
 }
 /** How neat she is in the bay right now: 0 (not in it) … 3. */

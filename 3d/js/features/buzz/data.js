@@ -94,7 +94,7 @@ export const HABIT = {
     help: { ima: 1, clinic: 1.5, line: 0.7, meeting: 2.5 },  // how much each kind of help winds the meter down (once a real day each; the meeting once a week)
 };
 /** DUI escalation: a 2nd conviction within `window` real days → licence suspended `suspend` played days; a 3rd → the meetings. */
-export const LICENCE = { window: 14, suspend: 3, every: [35, 70], chance: 0.5, first: 25, charge: "DRIVING WITH A SUSPENDED LICENCE" };
+export const LICENCE = { window: 14, suspend: 3, every: [35, 70], chance: 0.5, first: 25, charge: "DRIVING WITH A SUSPENDED LICENSE" };
 /** Too much of a good thing (existing perks): a 3rd coffee within `window` min → jitters; eating again while Fed → a food coma. */
 export const GOOD = { coffee: 3, window: 20 };
 /** Where each habit pinches without it (stage 2+, the substance not on): drink → people open up less at a door (talk odds
@@ -140,13 +140,13 @@ export const HL = {
         ["Everyone", "Hi, Lulu."],
         ["Chair lady", "Same time next week. Bring a friend. Not THAT kind of friend."],
     ],
-    clean: "{n} days, mamaleh. I noticed. I'm making your favourite. — Ima",
+    clean: "{n} days, mamaleh. I noticed. I'm making your favorite. — Ima",
     badge: { id: "buzzClean", icon: "🪑", name: "Folding Chair", desc: "Kick a habit (and survive the coffee)" },
     // DUI escalation
-    suspended: "🪪 Licence SUSPENDED for {n} days. The bus, the coach, Q's taxi — or the Tushla's ⚡ AUTO (it has its own licence, apparently).",
-    licenceBack: "🪪 Licence back. Drive like Ima's in the passenger seat.",
+    suspended: "🪪 License SUSPENDED for {n} days. The bus, the coach, Q's taxi — or the Tushla's ⚡ AUTO (it has its own license, apparently).",
+    licenceBack: "🪪 License back. Drive like Ima's in the passenger seat.",
     courtOrder: "Third time?! I'm not sending you to the clink — I'm sending you to Room 4B at City Hall. Folding chairs. Every week. GO.",
-    licenceBeat: [["cop", "Licence and registration."], ["lulu", "…Does a library card count?"], ["cop", "Suspended. Your car's going on a little vacation. To the impound."]],
+    licenceBeat: [["cop", "License and registration."], ["lulu", "…Does a library card count?"], ["cop", "Suspended. Your car's going on a little vacation. To the impound."]],
     // too much of a good thing
     jitters: "Three coffees. I can see SOUND.",
     coma: "Ate again. So… full… walking… is… a lot.",
@@ -169,7 +169,7 @@ export const LINES = {
     imaDrunk: "I can smell the bar from the KITCHEN. Sit. Eat. We'll talk tomorrow. — Ima",
     imaHung: "You look like a wet challah. Coffee's on the counter. — Ima",
     // Shvitz / brownies / Zoom
-    shvitz: ["*glug* …I can hear colours.", "Okay. OKAY. Let's GO."],
+    shvitz: ["*glug* …I can hear colors.", "Okay. OKAY. Let's GO."],
     crash: "…and there's the crash. I'm a phone at 2%.",
     brownie: ["Bubbe's recipe. Bubbe has… a garden.", "Mmm. Everything is so… slow… and nice…"],
     hungry: "I could eat a whole kugel. A WHOLE one. Sideways.",
@@ -194,11 +194,11 @@ export const LINES = {
 /** Court lines for the new charges (law.addCharge — DUI's own live in law/data.js with its weight). */
 export const CHARGES = {
     zoom: { key: "POSSESSION OF ZOOM", name: POSS.charge, weight: 2,
-        cop: ["Little pills called 'Zoom', Ms. Bruck. From a man in sunglasses.", "Breath mints don't come in a baggie labelled ZOOM."],
+        cop: ["Little pills called 'Zoom', Ms. Bruck. From a man in sunglasses.", "Breath mints don't come in a baggie labeled ZOOM."],
         lulu: ["I didn't even TAKE them! …that time.", "They could be fake! He's a very dishonest man!"],
         defense: "my client was sold, at best, a very expensive breath mint — there is no proof the 'Zoom' ever zoomed." },
-    licence: { key: "SUSPENDED LICENCE", name: LICENCE.charge, weight: 2,
-        cop: ["Your licence is suspended, Ms. Bruck. That means YOU don't drive. The car can't vouch for you."],
+    licence: { key: "SUSPENDED LICENSE", name: LICENCE.charge, weight: 2,
+        cop: ["Your license is suspended, Ms. Bruck. That means YOU don't drive. The car can't vouch for you."],
         lulu: ["The bus smells like egg salad!", "It was only a LITTLE bit of driving."],
         defense: "my client was driving to her meeting. Which this court ordered. Your Honor, it's a paradox." },
 };

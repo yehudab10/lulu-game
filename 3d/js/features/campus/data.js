@@ -76,7 +76,7 @@ export const CROWD = { max: 22, low: 10, walk: 1.25, scoot: 4.2, scooters: 3, ne
 export const L = {
     guardName: "Rafi (security)",
     guardWave: [
-        "Visitors? The visitor centre's the glass box on your left. Everything here is a glass box. You'll get used to it.",
+        "Visitors? The visitor center's the glass box on your left. Everything here is a glass box. You'll get used to it.",
         "Welcome to Kumquat Park! Badges to the right, visitors to the left, kumquats in the middle.",
         "Morning! The keynote hall's the dome. Don't touch the dome. People touch the dome.",
         "Visitor? Left. Employee? Badge. Lost? Also left.",
@@ -90,7 +90,7 @@ export const L = {
         "It's late, kiddo. The only thing open is my thermos.",
     ],
     pullIn: [
-        "Rafi waves from the booth: 'Visitor parking's all yours. Visitor centre's the glass box.'",
+        "Rafi waves from the booth: 'Visitor parking's all yours. Visitor center's the glass box.'",
         "*the barrier arm lifts by itself, then thinks better of it and comes back down*",
     ],
     coachLine: "On the right: Kumquat Park. They make the phones. Very big lawn. Nobody's allowed to sit on it.",

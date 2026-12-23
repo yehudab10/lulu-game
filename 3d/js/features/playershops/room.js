@@ -166,7 +166,7 @@ function tick(rt, dt) {
 
 // ── owner: shelving by hand ──────────────────────────────────────────────────────────────────────────────────────
 const say = (rt, t) => rt.say("Lulu", t, { emoji: "💁‍♀️" });
-const slotLine = (x, i) => (x ? `${i + 1}. ${GOODS[x.g].emoji} ${GOODS[x.g].name} ×${x.n} · ${fmt(x.price)} 💰${x.stars ? " " + "⭐".repeat(x.stars) : ""}` : `${i + 1}. (empty)`);
+const slotLine = (x, i) => (x ? `${i + 1}. ${GOODS[x.g].emoji} ${GOODS[x.g].name} ×${x.n} · ${fmt(x.price)} ${x.stars ? " " + "⭐".repeat(x.stars) : ""} 💰` : `${i + 1}. (empty)`);
 async function shelfMenu(rt, k) {
     const c = ROOM.cur, sh = API.S.shops[c.id];
     if (!sh) return;
@@ -331,7 +331,7 @@ export function strangerOffer(r, price, tip, coins) {
 async function buyMenu(rt, k) {
     const c = ROOM.cur, shelf = shelfOf(), idx = [0, 1, 2, 3, 4, 5].map(j => k * 6 + j).filter(s => shelf[s]);
     if (!idx.length) { await rt.say("Shelf " + (k + 1), "Empty. She'll restock. Probably.", { emoji: "🧺" }); return; }
-    const rows = idx.map(s => { const x = shelf[s]; return `${GOODS[x.g].emoji} ${GOODS[x.g].name}${x.stars ? " " + "⭐".repeat(x.stars) : ""} — ${fmt(x.price)} 💰${x.so ? " (sold out today)" : ` (${x.n} left)`}`; });
+    const rows = idx.map(s => { const x = shelf[s]; return `${GOODS[x.g].emoji} ${GOODS[x.g].name}${x.stars ? " " + "⭐".repeat(x.stars) : ""} — ${fmt(x.price)} ${x.so ? " (sold out today)" : ` (${x.n} left)`} 💰`; });
     const i = await rt.choose("Shelf " + (k + 1), `${c.friend.name}'s shelf. You have ${fmt(wallet.coins)} coins.`, rows.concat(["‹ Back"]));
     if (i < 0 || i >= idx.length) return;
     const slot = idx[i], x = shelf[slot];

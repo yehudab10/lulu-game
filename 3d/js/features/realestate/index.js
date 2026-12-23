@@ -588,7 +588,7 @@ const ACCT = { hiddenNames() { const out = new Set(); for (const [k, v] of ACC.n
 function wireNames() {
     ctx.realestate.useNames({
         mine: () => (ctx.accounts && !ctx.accounts.off && ctx.accounts.name) || null,
-        of: (id, label) => (ACC.hidden.size && ACCT.hiddenNames().has(String(label).toLowerCase()) ? "a neighbour" : null),
+        of: (id, label) => (ACC.hidden.size && ACCT.hiddenNames().has(String(label).toLowerCase()) ? "a neighbor" : null),
     });
 }
 on("boot", wireNames);

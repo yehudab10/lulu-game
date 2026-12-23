@@ -153,7 +153,7 @@ function field(f) {
         case "styles": return lab() + `<div class="pa-chips">${f.options.map(o => `<button class="btn pa-chip${f.v.includes(o) ? " on" : ""}" data-sty="${f.key}:${o}">${o}</button>`).join("")}</div>`;
         case "choice": return lab() + `<div class="pa-chips">${f.options.map((o, i) => `<button class="btn pa-chip${o.v === f.v ? " on" : ""}" data-ch="${f.key}:${i}">${esc(o.label)}</button>`).join("")}</div>`;
         case "icon": return lab() + `<button class="btn lp-row pa-row" data-pick="${f.key}">${UI.tile(f.v || "sparkle", W.form && W.form.colour, "x", "sm")}<span class="lp-tx"><b>${esc(f.v || "None yet")}</b><small>Tap to choose a picture</small></span></button>`;
-        case "colour": return lab() + `<div class="pa-chips">${TILE_COLOURS.map(c => `<button class="btn pw-col${f.v.toLowerCase() === c.toLowerCase() ? " on" : ""}" style="--c:${c}" data-col="${f.key}:${c}" aria-label="colour ${c}"></button>`).join("")}<button class="btn pw-col${f.v ? "" : " on"}" data-col="${f.key}:" aria-label="the phone picks">auto</button></div>`;
+        case "colour": return lab() + `<div class="pa-chips">${TILE_COLOURS.map(c => `<button class="btn pw-col${f.v.toLowerCase() === c.toLowerCase() ? " on" : ""}" style="--c:${c}" data-col="${f.key}:${c}" aria-label="color ${c}"></button>`).join("")}<button class="btn pw-col${f.v ? "" : " on"}" data-col="${f.key}:" aria-label="the phone picks">auto</button></div>`;
     }
     return "";
 }

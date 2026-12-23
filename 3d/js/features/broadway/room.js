@@ -49,10 +49,10 @@ function build(rt) {
     rt.person("fein", "npcMan", { x: 0, z: H.zw - 1.1, ry: Math.PI }, { name: L.usher, colors: { Top: "#8E1626", Bottom: "#1E1D28", Hair: "#E8E3DC" } });
     rt.person("candyman", "npcMan", { x: -H.W / 2 + 0.75, z: -18.0, ry: 0.9 }, { name: "Mr. Lekach (candy)", collide: false, colors: { Top: "#FAFAFA", Bottom: "#4E342E", Hair: "#5A3A22" } });
     rt.person("bluma", "npcWoman", { x: 3.6, z: H.zw - 1.0, ry: Math.PI }, { name: WHO, colors: { Top: "#1B1B22", Bottom: "#2A2A33", Hair: "#B23A2E" } });
-    rt.hot({ id: "bluma", x: 3.6, z: H.zw - 2.0, r: 1.3, who: "bluma", label: "📋 Bluma, the stage manager", action: r => bluma(r) });
+    rt.hot({ id: "bluma", x: 3.6, z: H.zw - 2.0, r: 1.3, who: "bluma", label: "📋 Talk to Bluma, the stage manager", action: r => bluma(r) });
     rt.hot({ id: "office", x: H.W / 2 - 2.6, z: -16.3, r: 1.5, who: "office", label: "🎟️ The box office", action: r => office(r) });
-    rt.hot({ id: "fein", x: 0, z: H.zw - 2.0, r: 1.4, who: "fein", label: "🔦 Mr. Fein, the usher", action: r => usher(r) });
-    rt.hot({ id: "candy", x: -H.W / 2 + 2.2, z: -16, r: 1.5, label: "🍬 Very loud candy · 💰3", action: r => { if (!r.pay(3)) return r.say("Mr. Lekach (candy)", "Three coins. For this noise? It's a bargain.", { emoji: "🍬" }); S.candy = Math.min(12, (S.candy || 0) + 4); saveSoon(); SFX.crinkle(); return r.say("Mr. Lekach (candy)", "Four in a bag. Unwrap them slowly. It doesn't help, but you'll feel polite.", { emoji: "🍬", person: r.byId.candyman }); } });
+    rt.hot({ id: "fein", x: 0, z: H.zw - 2.0, r: 1.4, who: "fein", label: "🔦 Talk to Mr. Fein, the usher", action: r => usher(r) });
+    rt.hot({ id: "candy", x: -H.W / 2 + 2.2, z: -16, r: 1.5, label: "🍬 Very loud candy · 3 💰", action: r => { if (!r.pay(3)) return r.say("Mr. Lekach (candy)", "Three coins. For this noise? It's a bargain.", { emoji: "🍬" }); S.candy = Math.min(12, (S.candy || 0) + 4); saveSoon(); SFX.crinkle(); return r.say("Mr. Lekach (candy)", "Four in a bag. Unwrap them slowly. It doesn't help, but you'll feel polite.", { emoji: "🍬", person: r.byId.candyman }); } });
     rt.hot({ id: "seat", x: 0, z: 0, r: 1.3, label: () => { const o = state(); return o && !o.on && o.t < 0 ? "💺 Sit down" : "💺 Sit down, quietly"; }, enabled: r => !!r.data.bw.seat && r.lulu.obj.position.z > H.zw, action: r => sit(r) });
     rt.hot({ id: "sneakSeat", x: 0, z: 0, r: 1.0, label: "💺 Take somebody's seat", enabled: r => { const B = r.data.bw, h = hotOf(r, "sneakSeat"), p = r.lulu.obj.position; if (B.seat || p.z < H.zw + 1) return false; h.x = p.x; h.z = p.z; return true; }, action: r => { r.data.bw.seat = seatFor(r, "back"); r.data.bw.stolen = true; return sit(r); } });
     // (somebody in the lobby always has an opinion)
@@ -70,14 +70,14 @@ const when = o => { const p = PERFS[o.P.k]; return o.t >= 0 ? "now" : p.at; };
 
 async function office(rt) {
     const o = state(), who = L.office, person = rt.byId.office, title = SHOWS[o.P.show].title, have = ticketFor(o.P.n); if (!o) return;
-    const opts = TICKETS.map(t => `${t.name} · 💰${t.price}`); const i = await rt.choose(who, have ? L.officeHas((TICKETS.find(t => t.id === have.kind) || {}).name || "a seat") : o.t >= 0 ? L.officeOn(title) : L.officeHi(title, when(o)), [...opts, "Not now"], { emoji: "🎟️", person }); const t = TICKETS[i]; if (!t) return;
+    const opts = TICKETS.map(t => `${t.name} · ${t.price} 💰`); const i = await rt.choose(who, have ? L.officeHas((TICKETS.find(t => t.id === have.kind) || {}).name || "a seat") : o.t >= 0 ? L.officeOn(title) : L.officeHi(title, when(o)), [...opts, "Not now"], { emoji: "🎟️", person }); const t = TICKETS[i]; if (!t) return;
     if (!rt.pay(t.price)) return rt.say(who, L.poor, { emoji: "🎟️", person }); giveTicket(o.P.n, t.id, "office"); rt.data.bw.seat = seatFor(rt, t.id); rt.data.bw.stolen = false; placeSeat(rt); emit("stat", { id: "theaterTickets", n: 1 }); return rt.say(who, t.say, { emoji: "🎟️", person });
 }
 async function usher(rt) {
     const B = rt.data.bw, o = state(), person = rt.byId.fein, tk = ticketFor(o.P.n), who = L.usher;
     const lt = late(o); if (lt) { B.seat = lt === "gone" ? null : seatFor(rt, "back"); placeSeat(rt); if (lt === "gone") return rt.say(who, LOTTO.say.gone, { emoji: "🔦", person }); await rt.say(who, LOTTO.say.back, { emoji: "🔦", person }); }
     if (tk || B.in) { if (tk) tk.in = 1; if (o.on && !gapNow(B.st, o.t)) { const i = await rt.choose(who, L.late[0], ["I'll wait", "Slip in now"], { emoji: "🔦", person }); if (i === 1) { B.sneak = 6; SFX.creak(); } return; } return rt.say(who, tk ? (tk.from === "lotto" ? LOTTO.say.usher : L.ticket[tk.kind] || L.ticket.back) : "You're in. Go in. Why are you talking to me?", { emoji: "🔦", person }); }
-    const i = await rt.choose(who, pick(L.noTicket), ["I'll buy one", "Something for your trouble · 💰20", "Walk past him"], { emoji: "🔦", person });
+    const i = await rt.choose(who, pick(L.noTicket), ["I'll buy one", "Something for your trouble · 20 💰", "Walk past him"], { emoji: "🔦", person });
     if (i === 1) { if (!rt.pay(20)) return rt.say(who, "With what? With THAT?", { emoji: "🔦", person }); B.in = true; return rt.say(who, "I see nothing. I've got a flashlight and I see nothing.", { emoji: "🔦", person }); }
     if (i === 2) { if (Math.random() < 0.45) { B.in = true; B.watched = true; return rt.say("", "He's explaining the word \"intermission\" to a man from Teaneck. You walk in like you own the place.", { emoji: "🔦" }); } S.out++; return rt.say(who, "Excuse me. EXCUSE me. That's a door. You're a person without a ticket. Do you see the problem?", { emoji: "🔦", person }); }
 }

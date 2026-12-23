@@ -6,7 +6,7 @@ import "./core/anim.js";              // (ctx.anim: one-line prop animation on t
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet, tab } from "./core/save.js";
-import { loadModels, safeCompileAsync } from "./models.js";
+import { loadModels, loadHomeModels, titleUp, safeCompileAsync } from "./models.js";
 import { World } from "./world.js";
 import { PlayerCar, SKINS } from "./car.js";
 import { Traffic } from "./traffic.js";
@@ -129,13 +129,18 @@ setChromeHandler(def => {
 async function boot() {
     applySettings();
     H.setLoading(0.05, "Loading Lulu's car…");
-    try {
-        await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighbourhood…" : "Paving the road…"));
-    } catch (e) {
-        H.setLoading(1, "Couldn't load the 3D models — check your connection and refresh.");
-        console.error(e);
-        return;
+    for (let n = 0; ; n++) {
+        try { await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighborhood…" : "Paving the road…")); break; }
+        catch (e) {
+            // (the connection went away: what's in stays, the rest is asked for again when it's back — index.html's "Try again" card only after a good while)
+            console.warn("[boot] models", e);
+            if (n >= 12) { if (window.__lulu3dLoadFailed) window.__lulu3dLoadFailed(); return; }
+            H.setLoading(null, "The connection dropped. Trying again…");
+            await new Promise(r => { const t = setTimeout(done, 4000); function done() { clearTimeout(t); window.removeEventListener("online", done); r(); } window.addEventListener("online", done); });
+        }
     }
+    // (her street's models, before anything else: they come in while the world is built — models.js › THE FIRST START)
+    try { loadHomeModels(ctx.homeModelKeys ? ctx.homeModelKeys() : null); } catch (e) { console.error("[boot] home models", e); loadHomeModels(null); }
     const s2 = shared.get();
     ctx.world = new World(scene);
     ctx.world.drawScale = gfx.T.draw;
@@ -148,7 +153,7 @@ async function boot() {
     resetRun();
     renderer.compile(scene, camera);
     H.setLoading(1, "Ready!");
-    setTimeout(() => { H.hideLoading(); setState("title"); }, ctx.TEST ? 0 : 250);
+    setTimeout(() => { H.hideLoading(); setState("title"); titleUp(); }, ctx.TEST ? 0 : 250);
     input.onPadChange = connected => {
         if (ctx.state === "title") setState("title");
         H.toast(connected ? `🎮 ${input.padKind === "ps" ? "PlayStation controller" : "Controller"} connected!` : "Controller disconnected", connected ? "pink" : "");
@@ -185,10 +190,25 @@ function loop(now) {
     const P = frameInput(dt);
     if (skipping()) { fastForward(P); return; }
     applyGfxPending();                  // (AUTO graphics: a new resolution / tier, right before this frame is drawn)
+    STILL.on = standsStill(interval / 1000);
     step(dt, P);
-    present(dt);
+    if (STILL.on && !STILL.due) return;
+    STILL.due = false; STILL.draws++;
+    present(STILL.on ? 0 : dt);
     if (!ctx.TEST && !ctx.paused && !document.hidden) adaptQuality(interval, performance.now() - t0);
 }
+
+/** ⏸️ PAUSED (the menu, the 📱): the picture behind it stands still, so it isn't drawn 60 times a second — a phone in her hand stays cool, its
+ *  battery lasts (ci/polish-engine). Everything is frozen in a pause anyway; what went on by itself (flags, waving arms, the sway of the
+ *  trees) now stops with it. Not in a group or with other players about: they go on, so she sees them go on. */
+const STILL = ctx.stillInfo = { on: false, t: 0, due: false, draws: 0, after: 1.2 };      // (after: the phone is up in her hand by then · due: something may have changed: one new picture)
+function standsStill(dt) {
+    if (!ctx.paused || (ctx.party && ctx.party.active) || (ctx.mp && ctx.mp.connected && ctx.mp.riders > 1)) { STILL.t = 0; return false; }
+    return (STILL.t += dt) > STILL.after;
+}
+for (const e of ["gfx", "state", "pause"]) on(e, () => { STILL.due = true; });
+for (const e of ["click", "visibilitychange"]) document.addEventListener(e, () => { STILL.due = true; }, true);      // (a button in the menu may change what stands behind it: her car, the graphics)
+canvas.addEventListener("webglcontextrestored", () => { STILL.due = true; });
 
 /** The start of every frame: count it, read the controls, the 🎵 key, the ⏭ pill. */
 function frameInput(dt) {
@@ -286,7 +306,7 @@ function step(dt, P) {
                 else if (v < -6 && facingDown && Math.abs(c.d) < 11) { _backT += dt; if (_backT > 2) w.dir = -1; }      // (on the highway's carriageways only: JFK's / a ramp's own roads never flip it)
                 else _backT = 0;
             }
-            w.update(dt, ctx.car.s, camera.position);
+            w.update(STILL.on ? 0 : dt, ctx.car.s, camera.position);
         }
         try { cam.update(dt); } catch (e) { console.error("Lulu3D camera error", e); }
         placeSun(ctx.car.pos);
@@ -499,13 +519,14 @@ on("save:elsewhere", () => {
 });
 if (!tab.mine && !document.hidden) emit("save:elsewhere");
 document.getElementById("pauseBtn").addEventListener("click", () => { A.unlockAudio(); pause(); });
-window.addEventListener("pointerdown", () => A.unlockAudio(), { passive: true });
-window.addEventListener("keydown", () => A.unlockAudio(), { passive: true });
+// (capture: before the features' own listeners, whose synths share the context it makes — audio.js › sharedAudio)
+window.addEventListener("pointerdown", () => A.unlockAudio(), { passive: true, capture: true });
+window.addEventListener("keydown", () => A.unlockAudio(), { passive: true, capture: true });
 // iOS (Safari + the app's WKWebView) only counts touchend / click as the gesture that may
 // start audio — and after a phone call, an ad or the app going to the background its
 // AudioContext comes back "interrupted": the next touch resumes it.
-window.addEventListener("touchend", () => A.unlockAudio(), { passive: true });
-window.addEventListener("click", () => A.unlockAudio(), { passive: true });
+window.addEventListener("touchend", () => A.unlockAudio(), { passive: true, capture: true });
+window.addEventListener("click", () => A.unlockAudio(), { passive: true, capture: true });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && A.audio.started) A.unlockAudio(); });
 
 // test hook for scripts/smoke3d.js

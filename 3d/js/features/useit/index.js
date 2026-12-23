@@ -280,7 +280,7 @@ Object.assign(GESTURES, {
         else { const u = _e((k - 0.45) / 0.2), w = 1 - _e((k - 0.7) / 0.3); g.armR = (-2.4 - 0.6 * u) * w; g.armL = -2.4 * (1 - u) * w; g.armRz = 0.2 * w; g.armLz = -0.25 * w; g.lean = -0.08 * w; }
     } },
 });
-addUse({ id: "bench", short: "SIT", label: c => c.label || "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
+addUse({ id: "bench", short: "SIT", label: c => (typeof c.label === "function" ? c.label() : c.label) || "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
 on("boot", () => { booted = true; if (ctx.foot && ctx.foot.addSpot) for (const d of USES) spotFor(d); });
 on("run:start", () => { U.sitting = null; });
 

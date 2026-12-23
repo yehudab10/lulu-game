@@ -95,7 +95,7 @@ module.exports = {
       await pickOpt(/Pick a side/);
       const o2 = await opts();
       const ask = await boxText();
-      t.check(`a CALM choice, three rows: the defence, the DA, Not now (${JSON.stringify(o2)})`, o2.length === 3 && /Stay with the defence/.test(o2[0]) && /Join the DA's office/.test(o2[1]) && /Not now/.test(o2[2]) && /Same building\. Worse coffee/.test(ask));
+      t.check(`a CALM choice, three rows: the defence, the DA, Not now (${JSON.stringify(o2)})`, o2.length === 3 && /Stay with the defense/.test(o2[0]) && /Join the DA's office/.test(o2[1]) && /Not now/.test(o2[2]) && /Same building\. Worse coffee/.test(ask));
       await t.frames(SHOTS ? 70 : 2);
       await shots("desk-choice", 30);
       await pickOpt(/^Not now|Not now/);
@@ -230,7 +230,7 @@ module.exports = {
       const done = await sayLine(/New desk, same chair/);
       t.check("switched back to the defence (free: no coins)", !!done && await g(`${D}.side.of("lawyer") === "def"`));
       const o = await opts();
-      t.check(`the row says her side: "My docket (Associate · Defence)" (${JSON.stringify(o)})`, o.some(x => /My docket \(Associate · Defence\)/.test(x)));
+      t.check(`the row says her side: "My docket (Associate · Defence)" (${JSON.stringify(o)})`, o.some(x => /My docket \(Associate · Defense\)/.test(x)));
       await closeAll();
       t.check("a defence shift picks a defence case again (no DA case on her docket)", await g(`(${LW}.force.case = null, ${D}.start("lawyer") && ${D}.ROLES.lawyer.calls.some(c => c.id === ${D}.S().shift.calls[0].id))`));
       await g(`(${D}.end("quit"), true)`);

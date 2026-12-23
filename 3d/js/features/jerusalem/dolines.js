@@ -148,17 +148,17 @@ export const SABICH = { name: "Sabich stand", label: "🥙 SABICH · 6 COINS", p
 
 // ── ✉️ a postcard home: the kiosk (pick a picture, who it's for, what it says — 3 coins) → the red postbox → it arrives ──
 export const POST = { name: "The kiosk man", emoji: "✉️", color: "#C62828", price: 3,
-    label: "✉️ POSTCARDS — 3 COINS", boxLabel: who => `📮 POST IT TO ${who.toUpperCase()}`, boxIdle: "📮 THE POSTBOX",
+    label: "✉️ POSTCARDS — 3 COINS", boxLabel: who => `📮 POST IT TO ${who.toUpperCase()}`, boxIdle: "📮 THE MAILBOX",
     ask: "Postcards! Three coins, stamp included. The stamp is the expensive part. The card is a gift.",
     opts: ["✉️ Write one home<small>3 coins · it lands in the mailbox in Midwood</small>", "👋 Just looking"],
     pics: [{ id: "walls", name: "The Old City walls at sunset" }, { id: "tram", name: "The light rail on Yaffo St" }, { id: "shuk", name: "Machane Yehuda — the shuk" }, { id: "benyehuda", name: "Ben Yehuda's lights at night" }],
     to: [{ id: "ima", name: "Ima", from: "Ima", emoji: "👩", color: "#EC407A" }, { id: "bubbe", name: "Bubbe", from: "BUBBE", emoji: "👵", color: "#E91E63" }, { id: "heshy", name: "Heshy", from: "HESHY", emoji: "🏊", color: "#80D8FF" }],
     lines: ["Wish you were here!", "I'm eating everything.", "I'm being VERY careful. Mostly."],
     which: "Which picture?", whom: "Who's it for?", say: "What does it say?",
-    paid: "Three coins — beautiful. The postbox is right there, the red one. Put it in yourself — it's good luck. Probably.",
+    paid: "Three coins — beautiful. The mailbox is right there, the red one. Put it in yourself — it's good luck. Probably.",
     poor: "Three coins, motek. Postcards are cheap, stamps are not.",
     posted: who => `Posted! It's on its way to ${who}. Postcards from here take a week. This one's in a hurry.`,
-    holding: "I'm holding a postcard. The postbox is the red one.",
+    holding: "I'm holding a postcard. The mailbox is the red one.",
     // what they say when it arrives (in Midwood: a text — it came in the mailbox)
     arrive: {
         ima: { walls: "A postcard came! The walls at sunset!! It's on the fridge. Next to your kindergarten drawing. Equal billing.", tram: "Your postcard came — a TRAM. You sent me a tram. I love it. It's on the fridge.", shuk: "The shuk postcard came! I can smell it. I can't, but I can.", benyehuda: "Ben Yehuda at night! On the fridge. Your father says 'nice'. That's a lot, from him." },
@@ -171,7 +171,7 @@ export const POST = { name: "The kiosk man", emoji: "✉️", color: "#C62828", 
 // ── 🎁 things she brings home + who reacts (texts when she's back in Midwood) ──
 export const GIFTS = {
     pickles: { icon: "🫙", name: "a jar of Ruchie's pickles", for: "ima", msg: "Ruchie's PICKLES! She still makes them. I cried a little. Then I ate four." },
-    halva: { icon: "🍯", name: "a slab of the good halva", for: "bubbe", msg: "The GOOD halva! From the shuk! You knew! You're my favourite. Don't tell the others. I tell them anyway." },
+    halva: { icon: "🍯", name: "a slab of the good halva", for: "bubbe", msg: "The GOOD halva! From the shuk! You knew! You're my favorite. Don't tell the others. I tell them anyway." },
     dice: { icon: "🎲", name: "Zvika's old dice", for: "heshy", msg: "wait u beat an old guy at backgammon and he gave u his DICE?? legend. teach me" },
 };
 export const GIFT_GOT = { halva: "🎁 + a slab wrapped for Bubbe — \"the GOOD halva\"", pickles: "🎁 + a jar of Ruchie's pickles for Ima", dice: "🎁 + Zvika's old dice — for Heshy" };
@@ -190,7 +190,7 @@ export const ZVIKA = { name: "Zvika", emoji: "🎲", color: "#5D4037",
     roll: d => `🎲 ${d[0]} and ${d[1]}${d[0] === 6 && d[1] === 5 || d[0] === 5 && d[1] === 6 ? " — SHESH-BESH!" : d[0] === d[1] ? " — doubles!" : ""}`,
     yourMove: (d, left) => `You rolled ${d[0]} and ${d[1]}. Which checker moves ${left.length > 1 ? `— ${left.join(" then ")}` : `by ${left[0]}`}?`,
     noMove: d => `Nothing moves by ${d}. It happens. It happens to me never, but it happens.`,
-    his: ["My turn. Watch and learn. Mostly watch.", "Ah. Ahh. Okay.", "This is my favourite part. My turn.", "Let me see… yes. Yes."],
+    his: ["My turn. Watch and learn. Mostly watch.", "Ah. Ahh. Okay.", "This is my favorite part. My turn.", "Let me see… yes. Yes."],
     hit: ["Ow! Hit! You hit Zvika! In front of everybody!", "You HIT me? I'll remember that. For forty years."],
     hitYou: ["Bang. Back to the start, motek. Nothing personal. A little personal.", "Hit! It's not mean. It's backgammon."],
     off: ["One home!", "Home safe."],

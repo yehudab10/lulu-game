@@ -306,7 +306,7 @@ end
 const record = `
 app "Tickets & Points"
 icon "badge" "#4A90D9"
-about "Your licence points, camera tickets and City Hall bills in one place."
+about "Your license points, camera tickets and City Hall bills in one place."
 
 screen main
   var p = record.points()
@@ -316,7 +316,7 @@ screen main
     var stars = record.stars()
     var ts = list.where(record.tickets(), "owed", true)
     var bs = record.bills()
-    text "Licence", "bold"
+    text "License", "bold"
     text p.points .. " of " .. p.limit .. " points", p.points >= p.limit - 3 and "big warn" or "big"
     progress p.points, p.limit
     if p.suspended then

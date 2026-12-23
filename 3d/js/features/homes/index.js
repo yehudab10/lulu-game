@@ -30,7 +30,7 @@ import { typeOf as houseType, TYPES as HOUSE_TYPES, TYPE_FORCE } from "./types.j
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { models, ensureModels, registerModels } from "../../models.js";
+import { models, ensureModels, registerModels, needAtHome } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -173,6 +173,10 @@ function isLulus(h) {
 const lived = h => !claimOf(h);
 /** The crowd + its porch scenes only at doors a family lives behind (re-run when a claim changes). */
 function crowdHomes() { return HS.homes.filter(h => lived(h) && !h.special); }
+/** Who lives where, as the crowd was built from it (crowdActor notes it with every crowd). */
+const crowdKey = () => HS.town + "|" + crowdHomes().map(h => h.key || h.id).join();
+
+needAtHome(CROWD_MODELS);       // (a slow line: the people of her street are there when she walks out, not a minute later)
 
 // ── town in / out ────────────────────────────────────────────────────────
 on("town:enter", () => {
@@ -191,6 +195,7 @@ on("town:enter", () => {
 on("town:shared", () => { if (CR.on && ctx.town && ctx.town.active && ctx.enabled("homes")) { stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } });
 /** The crowd's per-frame tick (an actor that ends itself once the crowd stops — so (re)start it with every crowd). */
 function crowdActor() {
+    HS.crowdKey = crowdKey();
     if (HS.actor) return;
     HS.actor = true;
     addActor({ foot: true, update: dt => { try { tickCrowd(dt); } catch (e) { console.error("[homes] crowd", e); } if (!CR.on) HS.actor = false; return CR.on; },
@@ -509,7 +514,7 @@ const GREET_BY_NAME = ["{who}! It's {who}! Come here, let me look at you!", "Oh,
 function doorLine(home, sc, rec) {
     const sd = sc.def, R = lifeRng(lifeHash(home.key + sc.seed));
     const heard = sd.heard && sd.heard.length ? sd.heard[Math.floor(R() * sd.heard.length)] : "";
-    const op = home.neighbour ? "Your next-door neighbours." + (opinion(rec, home) === "loves" ? " They adore you." : "") : OPINION_LINE[opinion(rec, home)] || "";
+    const op = home.neighbour ? "Your next-door neighbors." + (opinion(rec, home) === "loves" ? " They adore you." : "") : OPINION_LINE[opinion(rec, home)] || "";
     const people = presentCast(home, sc, sc.w).filter(k => KINDS[k] && !KINDS[k].animal);
     const who = !people.length ? "The lights are off. Nobody's home… probably." : "";
     return [heard || who, op].filter(Boolean).join(" ") || `${home.cast.length} live here. The lights are ${isNight() ? "on" : "off"}.`;
@@ -677,7 +682,8 @@ ctx.homes = {
     addHousehold(fn) { if (typeof fn !== "function") return () => { }; SPECIAL.push(fn); if (ctx.town && ctx.town.active) buildDoors(); return () => { const k = SPECIAL.indexOf(fn); if (k >= 0) SPECIAL.splice(k, 1); }; },
     claim(fn) { if (typeof fn !== "function") return () => { }; CLAIM.fns.push(fn); return () => { const k = CLAIM.fns.indexOf(fn); if (k >= 0) CLAIM.fns.splice(k, 1); }; },
     /** A claim changed (a house bought / sold / listed): the porch scenes follow on the next town visit, the ✋ at once. */
-    refresh() { if (CR.on && ctx.town && ctx.town.active) { stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } return true; },
+    refresh(force = false) { if (CR.on && ctx.town && ctx.town.active && (force === true || HS.crowdKey !== crowdKey())) {          // (real estate asks half a second after EVERY arrival: with nothing changed the whole street was swapped for other people in front of her)
+        stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } return true; },
     /** The family moves out of door `id` for good (real estate bought them out) — saved; moveIn(id) undoes it. */
     moveOut(id, why = "sold") { if (!id) return false; (S.moved = S.moved || {})[id] = { at: Date.now(), why }; delete S.fam[id]; saveSoon(); emit("homes:moved", { id, out: true, why }); return true; },
     moveIn(id) { if (!id || !S.moved || !S.moved[id]) return false; delete S.moved[id]; saveSoon(); emit("homes:moved", { id, out: false }); return true; },

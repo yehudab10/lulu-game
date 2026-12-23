@@ -159,7 +159,7 @@ module.exports = {
       await t.frames(60);
       const laneInfo = await g(`${LAW}.hideInfo()`);
       t.check("stopped mid-lane while they search: NOT hiding", await g(`ctx.law.searching && ctx.law.hiding === ""`) && laneInfo.why === "lane", JSON.stringify(laneInfo));
-      t.check("…the HUD says 👀 SEARCHING + 'not hidden — park at the kerb or get out of sight'", /SEARCHING/.test(await hud()) && /not hidden/.test(await hud()) && /kerb/.test(await hud()), await hud());
+      t.check("…the HUD says 👀 SEARCHING + 'not hidden — park at the kerb or get out of sight'", /SEARCHING/.test(await hud()) && /not hidden/.test(await hud()) && /curb/.test(await hud()), await hud());
       t.check("…and a toast says so (once)", await g(`${LAW}.L.hint2 === 1`));
       await t.shot("hide-not-in-lane");
       // a cruiser turns onto Clifton Ave 60 m up the street and drives toward her: it sees her

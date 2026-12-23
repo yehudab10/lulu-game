@@ -95,7 +95,7 @@ const CAMEOS = [
         "I only came to see if it was as bad as everyone's saying. ...It is. 💅", "Should I post this? For your followers? Oh wait — you have none.",
         "Get well soon-ish. The wedding's Sunday and you are NOT on the list."] },
     { who: "A NOSY DOCTOR", body: "doctor", emoji: "🩺", color: "#00897B", sub: "🩺 not even your doctor", lines: [
-        "Second opinion: yep, still reckless. That'll be another 💰50.", "I'm not your doctor. I just heard there was DRAMA. Please, continue.",
+        "Second opinion: yep, still reckless. That'll be another 50 💰.", "I'm not your doctor. I just heard there was DRAMA. Please, continue.",
         "Good news: you're alive! Bad news: we're fresh out of lollipops.", "We googled your symptoms. WebMD says, and I quote, 'stop doing that.'",
         "Your X-ray is GORGEOUS. Frame-worthy. Still broken, mind you.", "Filing this on insurance? *laughs in medical bill* Oh, you're serious."] },
     { who: "OFFICER KRUPKE", body: "cop", emoji: "👮", color: "#283593", sub: "👮 keeping an eye on you", lines: [
@@ -205,7 +205,7 @@ registerState("cameosAmbulance", {
         A.setMusic(null);
         A.updateEngine(0, 0, 0, 0, false, false);
         caption("🚑 AMBULANCE INCOMING…", "gold");
-        caption(E && E.reason === "knockout" ? "(out cold on the pavement…)" : "(everything's going dark…)", "");
+        caption(E && E.reason === "knockout" ? "(out cold on the sidewalk…)" : "(everything's going dark…)", "");
         sfx.siren();
         (E && E.ambLoading || Promise.resolve()).then(() => {
             if (!amb || !models.cameos_ambulance) return;
@@ -498,7 +498,7 @@ async function runER(e) {
     e.doc.walking = false;
     // pick your care
     e.speaker = "tammy";
-    const labels = e.options.map(o => o.dash ? `${o.label} <small>(free — RISKY!)</small>` : `${o.label} <small>(~💰${Math.round(40 * o.billMul)})</small>`);
+    const labels = e.options.map(o => o.dash ? `${o.label} <small>(free — RISKY!)</small>` : `${o.label} <small>(~${Math.round(40 * o.billMul)} 💰)</small>`);
     const k = await choose("Nurse Tammy", "🏥 How do you want your care?", labels, TAMMY);
     if (!alive() || k < 0) return;
     const opt = e.options[k];
@@ -512,7 +512,7 @@ async function care(e, opt, alive) {
     let claim = 0, claimMsg = null;
     // Hillel "files the claim": sometimes it lands, sometimes he doesn't actually work there anymore
     if (e.hillelVisited && bill > 0) {
-        if (Math.random() < 0.55) { claim = Math.round(bill * rand(0.4, 0.6)); bill -= claim; claimMsg = `📋 Hillel filed your claim — APPROVED! −💰${claim}`; }
+        if (Math.random() < 0.55) { claim = Math.round(bill * rand(0.4, 0.6)); bill -= claim; claimMsg = `📋 Hillel filed your claim — APPROVED! −${claim} 💰`; }
         else claimMsg = "📋 Hillel's claim DENIED — he doesn't work there anymore. 😬";
     }
     const paid = bill > 0 ? charge(bill) : 0;
@@ -585,7 +585,7 @@ async function escape(e, alive) {
         clearCaptions();
         caption(e.caughtGag.line, "");
         caption("🚨 BUSTED 🚨", "big");
-        if (e.billCollected) caption(`🧾 they collected your 💰${e.billCollected} bill anyway`, "");
+        if (e.billCollected) caption(`🧾 they collected your ${e.billCollected} 💰 bill anyway`, "");
         A.sfxSiren(2);
         await wait(2.6);
         if (!alive()) return;

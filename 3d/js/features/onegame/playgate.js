@@ -6,14 +6,24 @@
 // waiting. If a download fails (offline), it says so and the next tap tries again. Nothing waits when no home start
 // applies (a party, the world switched off in a test).
 //
+// THE FIRST START (ci/polish-engine, 2026-12-23): on a slow line the title is up before her street has come down. Its models
+// are asked for before anything else (models.js › THE FIRST START), and ▶ PLAY waits for ALL of it: the houses AND the
+// people, her parked car, the bus stop, so nothing pops in around her.
+// ▶ PLAY is on the loading screen too, from its first second (index.html): pressed there, it's pressed here as soon as the
+// title is up (EARLY, below).
+//
 //   ctx.playGate(start)    core/screens.js' ▶ PLAY calls it: start() now, or once the home start is ready
+//   ctx.homeModelKeys()    core/app.js: the town models her start needs, or null when she doesn't start in a town
 import { ctx, on } from "../../core/ctx.js";
 import { addPlaySub } from "../../core/screens.js";
-import { models } from "../../models.js";
+import { input } from "../../input.js";
+import { models, homeModels, loadHomeModels } from "../../models.js";
 import { home } from "../world/home.js";
+import * as A from "../../audio.js";
 
 const NOGATE = typeof location !== "undefined" && new URLSearchParams(location.search).has("nogate");      // (perfstart.js A / B: main's old ▶ PLAY)
-const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0 };
+const PG = { msg: "", waiting: false, start: null, failed: false, pct: 0, lastPct: -1, lastMove: 0, raf: 0, inAt: 0, at: 0, fails: 0 };
+const UP_MS = 25000, STEPS = 1200;      // (the wait for the street to stand, at most · the slices Midwood takes, about: for the percentage)
 const STALL_MS = 60000;            // no progress for this long while waiting → treat it as failed (offline, a stuck fetch)
 
 /** The home town's id (where her house is), or null when home isn't in a town. */
@@ -24,21 +34,35 @@ export function homeStartReady() {
     if (!ctx.enabled("world") || (ctx.party && ctx.party.active)) return true;        // (no home start applies: go)
     if (!home.ready) return false;
     if (home.site !== "town") return true;
-    return !!(ctx.town && ctx.town.loaded && ctx.town.loaded(home.town));
+    return !!(ctx.town && ctx.town.loaded && ctx.town.loaded(home.town)) && streetIn() && streetUp();
 }
+/** …and standing? Built all in one go when she starts, it's a freeze of seconds on a phone; so while she waits it goes up a slice a
+ *  frame (tick), the title alive behind the percentage. (never there after a good while: the start builds it, as it always could) */
+function streetUp() {
+    if (!homeModels().on || !ctx.town.buildAt || home.exitS == null) return true;
+    const b = ctx.town.buildAt(home.town, home.exitS), now = performance.now();
+    if (b && b.ready) return true;
+    if (!PG.inAt) PG.inAt = now;
+    return now - PG.inAt > UP_MS;
+}
+/** Everything else of her street in? (what got lost on the way twice over doesn't hold her up for ever: its own feature asks again) */
+function streetIn() { const h = homeModels(); return !h.on || h.settled; }
+ctx.homeModelKeys = () => { const id = ctx.enabled("world") && ctx.town && ctx.enabled("town") ? ctx.town.homeId : null; return id && ctx.town.needs ? ctx.town.needs(id) : null; };
 /** Does a home start apply at all? (no town engine in this page → the street home builds on its own) */
 function gateApplies() { return ctx.enabled("world") && !(ctx.party && ctx.party.active) && !!ctx.town && ctx.enabled("town") && !!homeTown(); }
 
 /** 0–100: the home town's models that are in (≤ 90), then the street being built (100 when ready). */
 function progress() {
     const id = homeTown(), T = ctx.town;
-    const needs = id && T && T.needs ? T.needs(id) : [];
+    const h = homeModels(), needs = h.on && h.keys.length ? h.keys : id && T && T.needs ? T.needs(id) : [];
     const got = needs.filter(k => models[k]).length;
     const m = needs.length ? got / needs.length : 1;
-    return homeStartReady() ? 100 : Math.min(99, Math.round(m * 90 + (m >= 1 ? 5 : 0)));
+    const b = m >= 1 && h.on && T.buildAt && home.exitS != null ? T.buildAt(id, home.exitS) : null, up = b ? Math.min(1, b.steps / STEPS) : 0;
+    return homeStartReady() ? 100 : Math.min(99, Math.round(h.on ? m * 80 + up * 19 : m * 90 + (m >= 1 ? 5 : 0)));
 }
-/** The home town's models gave up (and nothing is trying again right now). */
-function failed() { const S = ctx.town && ctx.town.debug && ctx.town.debug.S, id = homeTown(); return !!(S && S.failed && id && !S.loads[id]); }
+/** The home town's models gave up since she pressed ▶ PLAY (the title goes on asking by itself; she hears that it isn't working). */
+const fails = () => (ctx.town && ctx.town.debug && ctx.town.debug.S.fails) || 0;
+function failed() { return fails() > PG.fails; }
 
 /** The tile's sub-line: kept in PG.msg (the title redraws itself; addPlaySub puts it back) and written now. */
 function line(text) {
@@ -57,8 +81,10 @@ function tick() {
     if (!PG.waiting) return;
     if (ctx.state !== "title") { stop(); return; }
     PG.raf = requestAnimationFrame(tick);
-    if (homeStartReady()) { const go = PG.start; stop(); if (go) go(); return; }
-    const now = performance.now();
+    const now = performance.now(), dt = now - PG.at; PG.at = now;
+    if (homeModels().on && home.site === "town" && home.exitS != null && ctx.town.loaded(home.town)) ctx.town.prebuild(home.town, home.exitS, Math.max(14, Math.min(100, dt)));      // (about half of every frame)
+    if (homeStartReady() && !naming()) { const go = PG.start; stop(); if (go) go(); return; }
+    if (naming()) PG.lastMove = now;          // (she's picking her name: that's no lost connection)
     PG.pct = progress();
     if (PG.pct !== PG.lastPct) { PG.lastPct = PG.pct; PG.lastMove = now; }
     if (failed() || now - PG.lastMove > STALL_MS) {
@@ -72,12 +98,37 @@ function tick() {
 ctx.playGate = start => {
     PG.msg = "";
     if (PG.waiting) { stop("Stopped. Tap ▶ PLAY when you're ready."); return; }          // (a second tap: stop waiting)
-    if (NOGATE || !gateApplies() || homeStartReady()) { start(); return; }
+    if (NOGATE || !gateApplies() || (homeStartReady() && !naming())) { start(); return; }
     // (a retry after a failed download: ask the town again — its last load gave up)
-    if (PG.failed || failed()) { PG.failed = false; const id = homeTown(); if (id && ctx.town.load) ctx.town.load(id); }
+    if (PG.failed || failed()) { PG.failed = false; PG.fails = fails(); const id = homeTown(); loadHomeModels(ctx.homeModelKeys()); if (id && ctx.town.load) ctx.town.load(id); }
     PG.waiting = true; PG.start = start; PG.lastPct = -1; PG.lastMove = performance.now();
     document.body.classList.add("play-wait");
     tick();
 };
 ctx.playGateInfo = () => ({ waiting: PG.waiting, pct: PG.pct, failed: PG.failed, ready: homeStartReady(), applies: gateApplies() });
 on("run:start", () => { if (PG.waiting) stop(); });
+
+// ── ▶ PLAY pressed on the loading screen (index.html › earlyPlay) ────────
+const EARLY = typeof window !== "undefined" && window.__lulu3dEarly || null;
+const NAME_MS = 3500;              // a new player's "Pick your name" card comes up over the title by itself, once the server answers: this long for that
+let early = null;                  // since when an early press waits on the title (ms)
+/** An early press and the name card: she's asked first, then she plays. */
+function naming() {
+    if (early == null) return false;
+    const a = ctx.nameAsk ? ctx.nameAsk() : null;
+    if (a && (a.open || (!a.done && performance.now() - early < NAME_MS))) return true;
+    early = null;
+    return false;
+}
+on("title", () => {
+    // (a finger on the loading screen came before input.js listened: on a phone it's touch from the first second, stick and all)
+    if (EARLY && EARLY.touch) { EARLY.touch = false; if (input.device === "keyboard") { input.device = "touch"; if (input.onDeviceChange) input.onDeviceChange("touch"); } }
+    if (!EARLY || !EARLY.pressed) return;
+    EARLY.pressed = false; if (EARLY.done) EARLY.done();
+    if (ctx.party && ctx.party.active) return;
+    early = performance.now();
+    setTimeout(() => {          // (after the title's other listeners; the tile itself: the same way in as a tap — an update check, then this gate)
+        const b = ctx.state === "title" && document.querySelector("#screenCard #play");
+        if (b) { if (A.audio && EARLY.sound) A.unlockAudio(); b.click(); } else early = null;
+    }, 0);
+});

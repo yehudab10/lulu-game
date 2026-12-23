@@ -56,7 +56,7 @@ export const L = {
         recap: f => `${f}. Don't say "Lulu". People always say their own name. It's a tragedy.`,
     },
     hershy: {
-        pitch: "One carpet, rolled, used, sad. I'll write it a form in three colours. My end is six on the hundred. The carpet will have better papers than me.",
+        pitch: "One carpet, rolled, used, sad. I'll write it a form in three colors. My end is six on the hundred. The carpet will have better papers than me.",
         opts: ["📋 Write it up", "Not now"],
         fact: f => `He keeps one copy. Give him ${f}. The other two you walk out with, like you're angry at them.`,
         recap: f => `${f[0].toUpperCase()}${f.slice(1)}. Not the others. The others are load-bearing.`,

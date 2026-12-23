@@ -137,7 +137,7 @@ function build(rt) {
             });
             col(gr.id, gr.x - 0.9, gr.x + 0.9, gr.z - 0.3, gr.z + 0.3);
         }
-        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} · ${items.length}`, action: () => browse(rt, items, gr.label, { x: gr.x, y: gr.table ? 0.85 : 1.15, z: gr.z }) });
+        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} (${items.length})`, action: () => browse(rt, items, gr.label, { x: gr.x, y: gr.table ? 0.85 : 1.15, z: gr.z }) });
     }
 
     // the mannequin in the window outfit (a Lulu-shaped dummy in the shop's best look)

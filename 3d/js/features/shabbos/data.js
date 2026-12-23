@@ -104,5 +104,5 @@ export const LATE_LINES = [
     "Ima has already texted the whole family: \"She's FINE. She's just LATE.\"",
     "Bubbe's \"I'm not upset\" face has been activated.",
     "Heshy ate your kugel. \"It was getting cold,\" he says.",
-    "Bubbe told the neighbours you're \"working very hard.\" She's not happy about it.",
+    "Bubbe told the neighbors you're \"working very hard.\" She's not happy about it.",
 ];

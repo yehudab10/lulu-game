@@ -51,7 +51,7 @@ export async function talk(who, opts = {}) {
     const fav = (R.favours ? R.favours(who) : [])[0];
     if (!S.length && !fav) return null;
     const labels = S.map(s => `${s.icon} ${s.label}`);
-    if (fav) labels.unshift(`🤝 Call in a favour: ${fav.label}`);
+    if (fav) labels.unshift(`🤝 Call in a favor: ${fav.label}`);
     const i = await io.choose(P.name, opts.ask || "Well?", labels.concat(NOT_NOW), o);
     if (i < 0 || i >= labels.length) return null;
     if (fav && i === 0) {

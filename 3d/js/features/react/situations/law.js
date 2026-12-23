@@ -18,7 +18,7 @@ export const ROWS = [
     // ── …a played day later: Knish again — or the desk, if she told ──
     { id: "copNext", chain: "cop", thread: "knish", who: F => (k(F, "reported") ? "pomerantz" : "knish"), where: "street", weight: 4,
       when: F => F.since("copAsks") >= 1,
-      hook: F => (k(F, "reported") ? "Lulu. Internal Affairs took your statement." : k(F, "paid") ? "My favourite citizen!" : "Nice car. Shame about the tail light."),
+      hook: F => (k(F, "reported") ? "Lulu. Internal Affairs took your statement." : k(F, "paid") ? "My favorite citizen!" : "Nice car. Shame about the tail light."),
       ask: F => (k(F, "reported") ? "Knish is on desk duty for a month. Filing. He hates filing. The desk owes you one — I mean it."
           : k(F, "paid") ? "Same time next week? Kidding! …Not kidding. The DJ wants a fog machine."
           : "It isn't broken. But it could LOOK broken. With the right report. Know what I mean?"),

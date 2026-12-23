@@ -66,8 +66,8 @@ hook("hud", () => {
     if (pinned || !manhattanSwitch() || !ctx.pins || !ctx.pins.add) return;
     pinned = true;
     try {
-        ctx.pins.add({ id: ADDR, name: "Dead Battery Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.a.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} in, free out` });
-        ctx.pins.add({ id: MOUTHS.b.addr, name: "Hollandaise Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.b.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} in, free out` });
+        ctx.pins.add({ id: ADDR, name: "Dead Battery Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.a.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} 💰 in, free out` });
+        ctx.pins.add({ id: MOUTHS.b.addr, name: "Hollandaise Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.b.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} 💰 in, free out` });
     } catch (e) { /* the registry's own rules */ }
 });
 // ── every frame: the mouths near her, the toll, Manhattan built ahead while she comes up to a tube, the swap ──

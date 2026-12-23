@@ -57,7 +57,7 @@ export function reasons(org) {
     const sc = sceneFor(org);
     if (sc) out.push({ id: "scene", icon: sc.def.icon, label: `Report ${sc.def.label}`, sub: `${sc.at.street || "on the shoulder"} · a mitzvah`, run: () => callScene(sc) });
     if (org === "chaverim") {
-        if (inCar() && damaged()) out.push({ id: "fix", icon: "🔧", label: "My car's banged up", sub: "dents out, +❤️, tyres", run: () => dispatch(org, "fix") });
+        if (inCar() && damaged()) out.push({ id: "fix", icon: "🔧", label: "My car's banged up", sub: "dents out, +❤️, tires", run: () => dispatch(org, "fix") });
         if (onFoot() && ownStub()) out.push({ id: "unlock", icon: "🔑", label: "My car won't start", sub: "a jump, a bracha, back behind the wheel", run: () => dispatch(org, "unlock") });
         if (inCar() && (G().boost || 0) < 0.9 && gasReady()) out.push({ id: "gas", icon: "⛽", label: "I'm out of gas", sub: "a full nitro tank, handed through the window", run: () => dispatch(org, "gas") });
         if (inCar()) out.push({ id: "tow", icon: "🪝", label: "I'm stuck", sub: "they'll put you back on the street", run: () => dispatch(org, "tow") });
@@ -76,7 +76,7 @@ export function reasons(org) {
             out.push({ id: "surrender", icon: "🙋‍♀️", label: "Turn myself in", sub: "honestly? respect", run: () => police("surrender") });
         } else {
             out.push({ id: "parked", icon: "🚗", label: "Report the triple-parked minivans", sub: "on Main St. And everywhere.", run: () => police("parked") });
-            out.push({ id: "geese", icon: "🦢", label: "Report the geese", sub: "they're organised", run: () => police("geese") });
+            out.push({ id: "geese", icon: "🦢", label: "Report the geese", sub: "they're organized", run: () => police("geese") });
         }
     }
     // a 🎉 party without the law: nothing that would start a chase / an arrest

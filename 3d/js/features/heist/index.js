@@ -91,7 +91,7 @@ ctx.heist = {
 on("boot", () => {
     if (!ctx.meta || !ctx.meta.addBadge) return;
     const st = (s, id) => (s.stats && s.stats[id]) || 0;
-    ctx.meta.addBadge({ id: "heistHero", icon: "🦸‍♀️", name: "Neighbourhood Hero", desc: "Foil 3 robberies in 3D (ram, PIT, box in or tackle)", prog: s => [st(s, "heistFoils"), 3] });
+    ctx.meta.addBadge({ id: "heistHero", icon: "🦸‍♀️", name: "Neighborhood Hero", desc: "Foil 3 robberies in 3D (ram, PIT, box in or tackle)", prog: s => [st(s, "heistFoils"), 3] });
     ctx.meta.addBadge({ id: "heistBanana", icon: "🍌", name: "Banana Republic", desc: "Pull off a clean cartoon heist in 3D", prog: s => [st(s, "heistJobsClean"), 1] });
     ctx.meta.addBadge({ id: "heistZippy", icon: "🛵", name: "Not Today, Zippy", desc: "Get your coins back from 3 moped snatchers", prog: s => [st(s, "heistSnatchCaught"), 3] });
 });

@@ -34,11 +34,11 @@ const NURSE = {
 
     L: {
         row: "🩺 Work here (nurse)",
-        needCert: "We hire graduates. Brooklyn Kollege has the nursing programme: four classes and a cloth patient. Then come back for the test.",
+        needCert: "We hire graduates. Brooklyn Kollege has the nursing program: four classes and a cloth patient. Then come back for the test.",
         rowHeld: r => `🩺 My shift (${r})`,
-        pitch: "The licence test is 80 💰. Six patients, who goes first? Pass and you're a Volunteer. Interested?",
+        pitch: "The license test is 80 💰. Six patients, who goes first? Pass and you're a Volunteer. Interested?",
         hired: "Welcome aboard. Your scrubs are in the closet. The coffee machine is broken. It's always broken.",
-        wait: d => `Your licence comes in ${d} day${d === 1 ? "" : "s"}. A reference letter would speed it up.`,
+        wait: d => `Your license comes in ${d} day${d === 1 ? "" : "s"}. A reference letter would speed it up.`,
         refSkip: "A reference letter! Then we don't need to wait. Welcome.",
         clockIn: "The board's lit up. House calls first.",
         clockOut: "Go home and sit down. Feet up.",
@@ -67,7 +67,7 @@ const NURSE = {
         intro: "Nurse Pessie holds a clipboard like a sword. \"Who goes first? Three times. Two right and you pass.\"",
         right: ["Good.", "Right. That one can't wait.", "Exactly."],
         wrong: ["No, that one can wait.", "Hm. The purple thumb can wait.", "No. Think: who can't wait?"],
-        pass: "You passed! Your licence is on its way.",
+        pass: "You passed! Your license is on its way.",
         fail: "Not this time. Try again tomorrow.",
         bedside: "Nurse Pessie points down the hall. \"Bed four. Read his chart, wrap his ankle. I'm watching.\"",
     },

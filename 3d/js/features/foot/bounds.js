@@ -33,7 +33,7 @@ import { models, registerModels, ensureModels, instanced, cloneWithColors, findN
 import { spawnPerson } from "../../core/people.js";
 import { facingRoad, HALF_ROAD } from "../../world.js";
 import { registerKind } from "../../traffic.js";
-import { audio } from "../../audio.js";
+import { audio, sharedAudio, sharedOut } from "../../audio.js";
 import { glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { heal, pavedAt } from "../../core/driving.js";
@@ -120,14 +120,14 @@ function nudgesOn(F) {
 }
 function dry() { const b = ctx.world.biomeAt(ctx.car ? ctx.car.s : 0) || {}; return b.name === "desert" || b.name === "strip"; }
 
-// ── tiny synth (own context, after core audio unlocked) ───────────────────
+// ── tiny synth (audio.js › sharedAudio) ───────────────────
 let ac = null, out = null;
 function actx() {
     if (!audio.ready || ctx.skipping) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        ac = new AC(); out = ac.createGain(); out.gain.value = 0.6; out.connect(ac.destination);
+        ac = AC; out = ac.createGain(); out.gain.value = 0.6; out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac;

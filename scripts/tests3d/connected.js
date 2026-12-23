@@ -154,7 +154,7 @@ module.exports = {
     await step("candyLocal", async () => {
       await fresh(); await g(`(window.__lt = ctx.perks.localTown, ctx.perks.localTown = () => "midwood", true)`);
       const L = await spoke("shul", "candyLocal");
-      t.check(`🍭 the candy man: a neighbour now: "${L.slice(0, 60)}"`, /neighbour/i.test(L));
+      t.check(`🍭 the candy man: a neighbour now: "${L.slice(0, 60)}"`, /neighbor/i.test(L));
       await leave();
       await g(`(ctx.perks.localTown = window.__lt, true)`);
     });

@@ -52,7 +52,7 @@ export const L = {
         label: "⚖️ Fight your speed-camera ticket",
         docket: t => `📋 NOW: The Borough v. Lulu — ${t.mph} mph on ${t.where}`,
         open: t => `Case 2B: the speed camera on ${t.where} says ${t.mph} in a ${t.limit}. Exhibit A: the photograph.`,
-        borough: ["Your honour, the camera never lies. It also never blinks. Very creepy, but accurate.", "The photograph speaks for itself. It says 'PINK'."],
+        borough: ["Your honor, the camera never lies. It also never blinks. Very creepy, but accurate.", "The photograph speaks for itself. It says 'PINK'."],
         judgeAsk: "Young lady. Is that your car in Exhibit A?",
         defence: [
             { label: "🎀 \"That's clearly a DIFFERENT pink convertible.\"", judge: "…There IS a smudge. Hm." },

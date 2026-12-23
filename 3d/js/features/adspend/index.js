@@ -167,7 +167,7 @@ on("boot", () => {
     if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "FALSE ADVERTISING", name: "FALSE ADVERTISING (FORTY FEET TALL)", weight: 1,
         cop: ["The sign says 'doctors'. Plural. We couldn't find ONE.", "It was forty feet tall, ma'am. We read it from the car."],
         lulu: ["It was a FIGURE of speech! A forty-foot figure!", "Nobody believes signs! Do people believe SIGNS?"],
-        defense: "Your Honour, nobody who saw this ad became taller. Therefore nobody was misled. I rest." });
+        defense: "Your Honor, nobody who saw this ad became taller. Therefore nobody was misled. I rest." });
     try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "adspend", order: 63, visible: () => live() && S.ads.some(a => !a.co),
         row: () => { const a = S.ads.filter(x => !x.co).slice(-1)[0], d = R.decode(a.code), left = Math.max(1, Math.ceil((a.until - now()) / DAY)); return { icon: "📺", color: "#D81B60", title: "My ad in Times Square-ish", sub: `${d.name} · ${left} ${left === 1 ? "day" : "days"} left · orders +${percent()}%` }; },
         render: el => import("./studio.js").then(m => m.phonePage(el)) }); } catch (e) { console.warn("[adspend] phone", e); }

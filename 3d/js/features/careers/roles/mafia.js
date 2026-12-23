@@ -114,7 +114,7 @@ export default {
             { t: "📦 Leave the box by the till", q: "okay", heat: 2, say: "\"By the till. Fine.\" She sighs at the box." },
             { t: "🪧 Put up a sign: GENUINE GUCHI", q: "bad", heat: 6, risk: 0.35, charge: "RACKETEERING (CARTOON)", say: "A customer reads the sign. She reads it again. She calls her nephew. Her nephew is a cop." },
           ] },
-        { id: "favour", emoji: "🎻", name: "A favour for the Don", min: 2, at: "door", who: "{name}, {fam}",
+        { id: "favour", emoji: "🎻", name: "A favor for the Don", min: 2, at: "door", who: "{name}, {fam}",
           stage: { cast: "man", idle: ["sigh", "shrug", "look"], prop: "notes", lulu: { well: "gab", okay: "wave", bad: "point" } },
           ask: "The Don sent you? About the wedding band I owe him for? I'll pay. I'll pay! Tell him… Tuesday.",
           opts: [

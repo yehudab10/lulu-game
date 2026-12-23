@@ -15,7 +15,7 @@ import { S, live, holy, roll, note } from "./index.js";
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const SX = { force: {}, said: "", stands: 0 };
 // ── people who talk like it (added once to the street's own lines) ──
-const MORE = ["My bonus has a bonus.", "Lunch is for people who don't have a SECOND lunch.", "I'm not loud. I'm LIQUID.", "Buy the rumour, sell the rumour, buy it back, it's a hobby.",
+const MORE = ["My bonus has a bonus.", "Lunch is for people who don't have a SECOND lunch.", "I'm not loud. I'm LIQUID.", "Buy the rumor, sell the rumor, buy it back, it's a hobby.",
     "Don't look at my watch. Look at it. LOOK at it.", "I had a car take me two blocks. It's about the principle. The principle is a car."];
 if (Array.isArray(GREET.any) && !GREET.any.includes(MORE[0])) GREET.any.push(...MORE);
 
@@ -77,7 +77,7 @@ export function rumour() {
     if (!rows.length) { SX.said = line + "\"Between you and me? Everybody's nervous. Nervous is good for shoes.\""; return SX.said; }
     const r = rows[Math.floor(roll() * rows.length) % rows.length], tru = SX.force.true != null ? !!SX.force.true : roll() < 0.5;
     S.rumour = { t: r.t, name: r.short || r.name || r.t, true: tru, told: false, day: S.played }; saveSoon();
-    if (tru) { try { ctx.stocks.move(r.t, 0.03, "a shoeshine rumour", { src: "highlife" }); if (ctx.stocks.know) ctx.stocks.know(r.t, "rumour", Date.now(), "shine"); } catch (e) { /* */ } }
+    if (tru) { try { ctx.stocks.move(r.t, 0.03, "a shoeshine rumor", { src: "highlife" }); if (ctx.stocks.know) ctx.stocks.know(r.t, "rumour", Date.now(), "shine"); } catch (e) { /* */ } }
     note("rumour", { t: r.t, true: tru });
     SX.said = `${line}"Psst. ${S.rumour.name}. Going up. I heard it from a loafer. Very reliable loafer."`;
     return SX.said;

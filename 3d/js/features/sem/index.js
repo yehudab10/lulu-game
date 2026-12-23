@@ -181,7 +181,7 @@ async function ganz() {
     if (i !== 0) { await say(who, GANZ.later, o); return; }
     SM.chessedDone();
     await say(who, `${job.done} ${GANZ.cake}`, o);
-    herSay(pick(["Mrs. Ganz. My chessed. My favourite.", "She calls me 'a doll'. I'm framing it.", "Honey cake! Fed! Chessed! All at once!"]), 3);
+    herSay(pick(["Mrs. Ganz. My chessed. My favorite.", "She calls me 'a doll'. I'm framing it.", "Honey cake! Fed! Chessed! All at once!"]), 3);
 }
 
 // ── her lines walking up the lane / in at the gate (one each a visit; the street's own speech budget decides the rest) ──

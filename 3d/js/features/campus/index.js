@@ -145,7 +145,7 @@ let pinned = false;
 hook("hud", () => {
     if (pinned || !campusSwitch() || !ctx.pins || !ctx.pins.add) return;
     pinned = true;
-    try { ctx.pins.add({ id: ADDR, name: NAME, icon: "🍊", cat: "shops", lap: LAP_M, d: PLACE_D, group: "highway", sub: "Kumquat's campus · visitor centre · keynotes" }); } catch (e) { /* the registry's own rules */ }
+    try { ctx.pins.add({ id: ADDR, name: NAME, icon: "🍊", cat: "shops", lap: LAP_M, d: PLACE_D, group: "highway", sub: "Kumquat's campus · visitor center · keynotes" }); } catch (e) { /* the registry's own rules */ }
 });
 on("run:start", () => { C.spots = []; });
 // ── the living part (life.js): built when she's near a copy, dropped when she's far ──
@@ -174,6 +174,7 @@ ctx.campus = {
     at(max = 260) { const sp = nearSpot(max); return sp ? { s: sp.s, x: sp.x, z: sp.z, rot: sp.rot, toWorld: (x, z) => local(sp, x, z, {}), toLocal: (x, z) => toLocal(sp, x, z, {}) } : null; },
     /** Is this world point on the park's grounds? */
     inside: (x, z) => !!inPark(x, z),
+    inPark: () => !!(ctx.foot && ctx.foot.pos && inPark(ctx.foot.pos.x, ctx.foot.pos.z)),
     plots,
     /** Is the park open now (the world's hour; Shabbos / Yom Tov shut)? */
     open: () => campusOn() && parkOpen(),

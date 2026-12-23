@@ -98,7 +98,7 @@ module.exports = {
       await g(`(ctx.heist.debug.enterBank(), true)`);
       if (!t.check("into the bank lobby", await roomReady())) return;
       await t.frames(10);
-      t.check("on: the teller's ✋ is 🏦 The teller — your account", ((await tellerHot()) || {}).label === "🏦 The teller — your account");
+      t.check("on: the teller's ✋ is 🏦 Talk to the teller — your account", ((await tellerHot()) || {}).label === "🏦 Talk to the teller — your account");
       await toTeller();
       const o = await toChoice();
       t.check("…she pitches an account: Open (free) / Just chatting / Not today", o.length === 3 && /Open an account/.test(o[0]), o.join(" | "));

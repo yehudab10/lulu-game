@@ -57,7 +57,7 @@ export const GOOSE = {
     back: "🪿 Here's Mrs. Ganz back", backSay: ["Already? …I mean, wonderful. Welcome home, Mrs. Ganz.", "She has a look on her. Who did she bite? Don't tell me."],
     menuSay: ["HONK.", "…", "*looks at you like you owe her money*"], menu: ["🤚 Pet her. Carefully.", "🛡️ Stay here and guard", "👉 Send her home", "✖ Never mind"],
     shoo: ["HISSSS!", "HONK!", "HONK HONK!"], flee: ["She BIT my briefcase!", "Whose GOOSE is that?!", "I'm going! I'm GOING!", "I pay rent on this sidewalk!", "Is it legal, that goose?"], kid: ["She's my FAVORITE.", "Do it to my BROTHER!"],
-    her: ["Mrs. Ganz! He's a NEIGHBOUR!", "Sorry! She's from the country!", "She's very sweet. Once a year."],
+    her: ["Mrs. Ganz! He's a NEIGHBOR!", "Sorry! She's from the country!", "She's very sweet. Once a year."],
     post: { car: ["Nobody touches the car. NOBODY.", "On the hood. Sure. It's your hood now."], machine: ["Guard the snacks. Don't EAT the snacks."], shop: ["Customers yes. Crooks no. …You're going to do it your way, aren't you."], spot: ["Guard… the sidewalk. Okay. It's never been safer."] },
     come: "🪿 COME, MRS. GANZ", petOther: "🪿 LOOK AT THE GOOSE", others: ["HISSSS.", "HONK."],
 };

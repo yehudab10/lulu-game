@@ -246,7 +246,7 @@ function build(rt) {
     rt.hot({ id: "lap", x: LAP.start.x, z: LAP.start.z, r: LAP.r, label: () => { const t = T(); return t && t.lap ? (t.lap.half ? "🏁 Finish the lap" : "🏃 On a lap — touch the far fence") : slotIs("yard") ? "🏃 Yard time — walk a lap" : "🏃 The track"; },
         action: rt => yardStart(rt) });
     rt.hot({ id: "library", x: -9.1, z: 3.0, r: 1.4, who: "yossel", label: () => { const t = T(); return t && t.appealWork >= 3 ? "📮 File the appeal" : "📚 The law library"; }, action: rt => appealDesk(rt, P("yossel")) });
-    rt.hot({ id: "phone", x: -4.7, z: 3.8, r: 1.2, label: () => `📞 Call my lawyer · 💰${T() ? R.lawyerFee(T()) : 0}`, action: rt => lawyerPhone(rt) });
+    rt.hot({ id: "phone", x: -4.7, z: 3.8, r: 1.2, label: () => `📞 Call my lawyer · ${T() ? R.lawyerFee(T()) : 0} 💰`, action: rt => lawyerPhone(rt) });
     rt.hot({ id: "agent", x: -0.6, z: 1.6, r: 1.3, who: "agent", label: "🕴️ Talk to Agent Feinkuchen", action: rt => agentTalk(rt, P("agent")) });
     rt.hot({ id: "brisket", x: 10.6, z: -2.4, r: 1.4, who: "brisket", label: "🍖 Talk to CO Brisket", action: rt => guardTalk(rt, P("brisket")) });
     rt.hot({ id: "commissary", x: 11.6, z: -6.4, r: 1.3, who: "krupnik", label: "🛒 The commissary", action: rt => commissary(rt, P("krupnik")) });

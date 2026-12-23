@@ -58,7 +58,7 @@ export const BUILT_IN = {
 /** The F&I office's nonsense: costs coins, does NOTHING but a joke line (Sal remembers what she fell for). */
 export const NONSENSE = {
     undercoat: { name: "🛡️ Undercoating", price: 250, pitch: "Protects the bottom of the car. From what? From the GROUND, my friend.", after: "Your undercoating is holding up beautifully. Underneath. Where nobody sees it." },
-    nitrogen:  { name: "🎈 Nitrogen in the tyres", price: 150, pitch: "Regular air is 78 % nitrogen. Ours is 100 %. That's 22 % more air.", after: "How are the nitrogen tyres? Lighter, right? You feel it. Everybody feels it." },
+    nitrogen:  { name: "🎈 Nitrogen in the tires", price: 150, pitch: "Regular air is 78 % nitrogen. Ours is 100 %. That's 22 % more air.", after: "How are the nitrogen tires? Lighter, right? You feel it. Everybody feels it." },
     vin:       { name: "🔢 VIN etching", price: 200, pitch: "We etch the car's number on the windows. So the windows know whose they are.", after: "The windows still know their number? Good. Loyal windows." },
     platinum:  { name: "💎 The Platinum Peace of Mind", price: 600, pitch: "Covers anything that could go wrong. Except what goes wrong. That's Gold.", after: "Platinum Peace of Mind! How's your peace? Your mind? Both platinum? Beautiful." },
 };

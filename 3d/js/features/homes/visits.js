@@ -152,7 +152,7 @@ export function finishDelivery(home) {
     a.favours = (a.favours | 0) + 1;
     if (from) { const b = V.rec(from); b.favours = (b.favours | 0) + 1; }
     saveSoon();
-    if (pay) H.toast(`${JOBS[d.type].emoji} +${pay} 💰 — a favour for the ${plural(home.name)}`, "gold", { key: "homes:job" });
+    if (pay) H.toast(`${JOBS[d.type].emoji} +${pay} 💰 — a favor for the ${plural(home.name)}`, "gold", { key: "homes:job" });
     return pay;
 }
 export function thanksLines(home, d) {

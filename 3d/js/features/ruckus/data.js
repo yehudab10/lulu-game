@@ -78,7 +78,7 @@ export const STUFF = {
     china: { w: 2, cost: 22, snd: "smash", pal: "china", word: ["CRASH!", "MAZEL TOV!"], charge: "BREAKING CHINA (THE PLATES)", lines: ["That was a set of TWELVE! Now it's a set of NOTHING!", "Service for EIGHT! Milchig AND fleishig!"] },
     seltzer: { w: 2, cost: 12, snd: "smash", pal: "glass", word: ["KER-FIZZ!", "TINKLE!"], charge: "UNLAWFUL FIZZ", lines: ["The DEPOSIT on those bottles! FIVE CENTS! EACH!", "Do you know how hard it is to FIND a seltzer man?!"] },
     board: { w: 3, cost: 8, snd: "crack2", pal: "wood", word: ["KRAK!", "TIMBER!"], charge: "ASSAULT ON A SIGN", lines: ["My SIGN! I spelled everything RIGHT on that one!", "It said SALE! Not SAIL!"] },
-    can: { w: 3, cost: 5, snd: "clang", pal: "junk", word: ["CLANG!", "TRASHED!"], charge: "LITTERING (ENTHUSIASTICALLY)", lines: ["I JUST took that out!", "That was ORGANISED! There was a SYSTEM!"] },
+    can: { w: 3, cost: 5, snd: "clang", pal: "junk", word: ["CLANG!", "TRASHED!"], charge: "LITTERING (ENTHUSIASTICALLY)", lines: ["I JUST took that out!", "That was ORGANIZED! There was a SYSTEM!"] },
     // (it hangs over the sidewalk on a rope: ✋ on the rope lets it go — toys.js)
     piano: { w: 0, cost: 60, snd: "piano", pal: "wood", word: ["KA-PLONNNG!", "C SHARP! …B FLAT!"], charge: "DROPPING A PIANO", lines: ["My MOTHER'S piano! It survived the BRONX!", "One coffee! I went for ONE COFFEE!", "Third floor! It was going to the THIRD FLOOR!"] },
     window: { w: 0, cost: 28, snd: "smash", pal: "glass", word: ["CRASH!", "KSSSHHH!"], charge: "BREAKING A WINDOW", lines: ["My WINDOW! I just had it WASHED!", "A DOOR! We have a DOOR! It's right THERE!"] },
@@ -146,7 +146,7 @@ export const COUSIN = { fight: 1, hits: 1, with: "hands", lines: ["WHO touched h
 /** 🚪 What comes to HER (comes.js). first / every: s on foot in town · after: ms before a grudge walks up · collect.from: what the avenue lets slide */
 export const COMES = {
     first: 200, every: [260, 460], after: 4 * 60e3, kids: ["…later. There's KIDS.", "*fixes his collar* Hi, kids! We're DANCING!"],
-    grudge: { fight: 2, hits: 1, with: "hands", lines: ["YOU. Last time. My HAT.", "Remember me? I remember YOU. I remember the PAVEMENT.", "I went home. I thought about it. I came BACK."], won: ["NOW we're even. Good Shabbos.", "I feel so much BETTER."], lost: ["…okay. I'm letting it go. My therapist was right.", "Same pavement! It's the SAME PAVEMENT!"] },
+    grudge: { fight: 2, hits: 1, with: "hands", lines: ["YOU. Last time. My HAT.", "Remember me? I remember YOU. I remember the SIDEWALK.", "I went home. I thought about it. I came BACK."], won: ["NOW we're even. Good Shabbos.", "I feel so much BETTER."], lost: ["…okay. I'm letting it go. My therapist was right.", "Same sidewalk! It's the SAME SIDEWALK!"] },
     mug: { secs: 13, start: ["*pulls a banana out of his coat*", "*looks left, looks right, looks at the rugelach*"], give: ["The RUGELACH! Hand it over! This is a BANANA and it's RIPE!", "Nobody move! I just want the BAG! The one with the BUTTER on it!"], more: ["ALL of them! The chocolate ones TOO!", "I'll PEEL it! Don't think I won't PEEL it!"], got: ["RUGELACH! I have RUGELACH!"], sorry: ["Okay! OKAY! I'll go to the BAKERY!"],
         thanks: ["You SAVED them! They're from my SISTER!", "God bless you! …they're a little squashed.", "My HERO! No, you can't have one. They're COUNTED."], lost: ["My RUGELACH! I waited on LINE for those!", "And everybody just WATCHED."] },
     collect: { from: 30, again: 25 * 60e3, secs: 4, walk: 5.5, hey: ["Hey. You. With the TAB.", "Excuse me. The AVENUE sent me."], ask: ["{n} coins. Stand still and we're friends. Walk, and we're not.", "The shops made a list. It's all you. {n}. I'll wait right here."],
@@ -156,8 +156,8 @@ export const COMES = {
 /** 🤝 With a friend who said yes (pals.js). falls / secs: when it's over · wait: s an ask stands · again: s before the same friend's next ask shows */
 export const PALS = {
     falls: 3, secs: 75, wait: 14, again: 25, up: "🥊 SQUARE UP WITH {n}?", yes: "🥊 OKAY, SQUARE UP", enough: "🏳️ ENOUGH",
-    ask: ["So? You and me? *puts up her dukes*", "Remember the last rugelach? *fists up*", "Three falls. For NOTHING. For honour."], go: ["Ding ding!", "Not the hair!", "I love you. Put them UP."],
-    won: ["Three-nothing! …who's counting. ME.", "Good fight. Your shoe's over there."], lost: ["You've been PRACTISING.", "I let you. …I didn't let you."], even: ["Call it a draw. Pizza?", "Same time tomorrow?"], stop: ["Enough! I have a stitch.", "Okay, okay. Friends. Ow."],
+    ask: ["So? You and me? *puts up her dukes*", "Remember the last rugelach? *fists up*", "Three falls. For NOTHING. For honor."], go: ["Ding ding!", "Not the hair!", "I love you. Put them UP."],
+    won: ["Three-nothing! …who's counting. ME.", "Good fight. Your shoe's over there."], lost: ["You've been PRACTICING.", "I let you. …I didn't let you."], even: ["Call it a draw. Pizza?", "Same time tomorrow?"], stop: ["Enough! I have a stitch.", "Okay, okay. Friends. Ow."],
 };
 export const LINES = {
     dukes: ["*puts up her dukes* …so? Nu?", "*fists up* I've seen this in a MOVIE.", "*bounces on her toes* Float like a… something."],

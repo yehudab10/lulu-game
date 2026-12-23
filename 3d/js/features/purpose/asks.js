@@ -70,7 +70,7 @@ function ROWS(P) {
         // ── 🍫 Mrs. Birnbaum's babka ──
         { id: "askBabka", chain: "errands", thread: "babka", who: "feldman", where: "street", town: "midwood", weight: 2,
           when: () => true,
-          hook: "Lulu, mamele! A favour. A small one. Chocolate.",
+          hook: "Lulu, mamele! A favor. A small one. Chocolate.",
           ask: "My daughter's coming for Shabbos — the one who says I never buy anything nice. A chocolate babka from the bakery? I'll pay you back. In kugel.",
           choices: [
               { key: "yes", label: "🍫 \"One babka, coming up\"", say: "The CHOCOLATE. Not the cinnamon. Cinnamon is for people who give up.", flags: { "ask:babka": "yes" } },

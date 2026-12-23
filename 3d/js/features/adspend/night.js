@@ -63,7 +63,7 @@ export async function open() {
     W.code = codes[i]; W.t = 0; W.on = true; const o = her(); if (o) say(NIGHT.L.start, o);
 }
 on("boot", () => {
-    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "TAMPERING WITH A SCREEN", name: "TAMPERING WITH A SCREEN", weight: 1, cop: ["You're the one with the chicken? The whole SQUARE saw the chicken."], lulu: ["The box was OPEN! …After I opened it."], defense: "Your Honour, the picture was up for eight minutes. People have looked at worse for longer." });
+    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "TAMPERING WITH A SCREEN", name: "TAMPERING WITH A SCREEN", weight: 1, cop: ["You're the one with the chicken? The whole SQUARE saw the chicken."], lulu: ["The box was OPEN! …After I opened it."], defense: "Your Honor, the picture was up for eight minutes. People have looked at worse for longer." });
     if (!ctx.foot || !ctx.foot.addSpot) return;
     ctx.foot.addSpot({ r: 1.9, short: "OPEN", label: () => NIGHT.L.spot, act: () => open(), pos: () => { if (!W.grp || W.on || !dark() || (AD.V.swap && AD.V.swap.until > AD.now())) return null; const p = ctx.manhattan.toWorld(HER.x, HER.z); return { x: p.x, z: p.z }; } });
 });

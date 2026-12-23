@@ -5,6 +5,7 @@ import { ui } from "./core/uisfx.js";
 import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
 import { store, saveSoon } from "./core/save.js";
+import { promptLabel } from "./core/labels.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
@@ -1034,7 +1035,8 @@ export function flash() {
 }
 
 const LOAD_PACK = 0.6;          // (the scripts' share of the road, driven by index.html as they arrive: 5 of the 8 MB before the title)
-export function setLoading(frac, text) {
+export function setLoading(frac, text) {          // (frac null: the words only)
+    if (frac == null) { if (text) el.loadText.textContent = text; return; }
     if (window.__lulu3dPack) { window.__lulu3dBar = true; frac = LOAD_PACK + (1 - LOAD_PACK) * frac; }
     el.loadFill.style.width = (frac * 100).toFixed(0) + "%";
     el.loading.style.setProperty("--ld-p", `calc(29px + (100% - 58px) * ${Math.max(0, Math.min(1, frac)).toFixed(3)})`);   // (her car drives the road)
@@ -1045,6 +1047,7 @@ export function hideLoading() {
     const L = el.loading;
     if (L.classList.contains("hidden") || L.classList.contains("out")) return;
     L.classList.add("out");
+    const b = document.getElementById("earlyPlay"); if (b) b.remove();       // (the title has its own ▶ PLAY now)
     setTimeout(() => L.classList.add("hidden"), 560);
 }
 
@@ -1254,7 +1257,7 @@ export function prompt(html) {
     if (html === lastPrompt) return;
     lastPrompt = html;
     const s = hudSlot("bottom");
-    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(html)}</div>` : "";
+    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(promptLabel(html))}</div>` : "";
     if (html && !promptWas) ui("prompt");
     promptWas = !!html;
     if (html) fitHud();

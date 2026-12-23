@@ -28,6 +28,10 @@ export function takeCrowd(folk, { inside, may, lift }, toFrame) {
     /** The right arm as features/homes knows it (in the WORLD; its hand HANDS[look] below the shoulder): a dog's lead, a bag, a sign hang from the new body's own hand. */
     const back = new THREE.Matrix4().copy(toFrame).invert(), drop = new THREE.Matrix4(), un = new THREE.Matrix4().makeRotationZ(-27 * Math.PI / 180);
     const handOf = (s, look) => { s.boneMatrix("fingR", arm); return arm.multiply(un).multiply(drop.makeTranslation(0, HANDS[look] || 0.47, 0)).premultiply(back); };
+    /** What HANGS from that hand (a shop's paper bag): the same place, but upright, facing as they do, whatever the wrist does. */
+    const bagOf = (s, look) => { s.boneMatrix("fingR", arm); v.setFromMatrixPosition(arm); return arm.makeRotationY(s.h).setPosition(v.x, v.y + 0.055, v.z).multiply(drop.makeTranslation(0, HANDS[look] || 0.47, 0)).premultiply(back); };
+    // (somebody who looks at a phone holds the new body's own, in the new hand: the town's isn't drawn as well)
+    const Ph = C.props.Phone; if (Ph && !Ph.abWas) { const was = Ph.abWas = Ph.add; Ph.add = function (o, ...a) { const m = on && mine.get(o); return m && m.ph ? -1 : was.call(this, o, ...a); }; undo.push(() => { if (Object.getPrototypeOf(Ph).add === was) delete Ph.add; else Ph.add = was; delete Ph.abWas; }); }
     for (const [look, kind] of Object.entries(LOOKS)) {
         const rig = C.rigs[look]; if (!rig || rig.abWas) continue; const was = { add: rig.add, posePerson: rig.posePerson, pose: rig.pose, begin: rig.begin }; rig.abWas = was; const held = new Map();
         rig.begin = function () { ticked = true; held.clear(); return was.begin.call(this); };
@@ -47,14 +51,15 @@ export function takeCrowd(folk, { inside, may, lift }, toFrame) {
             const step = moved > 1.2 ? 0 : moved, sp = step / Math.max(dt, 1e-3); m.sp = (m.sp || 0) + (sp - (m.sp || 0)) * Math.min(1, dt * 8);
             const talking = (m.buddy ? Math.sin(s.t * 0.9 + 2) > 0.2 : p.type === "pair" && Math.sin(s.t * 0.9 + 2) < -0.2) || p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
             if (p.type === "scooter" && !m.buddy) P.play(m.idle, 0.25); else if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" && !m.buddy ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
-            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "scooter" && !m.buddy ? { L: [0.17, 0.74, 0.30], R: [-0.17, 0.74, 0.30] } : p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : m.pockets && m.sp < 0.12 && !talking && kindOf(p) && !busyWith(p) ? POCKETS : null;
+            const ph = !!p.phone && !m.buddy && m.sp < 0.12 && !(p.chatT > 0) && !talking && !p.stunt; if (ph !== !!m.ph) { m.ph = ph; if (!m.wear) m.wear = s.wear; s.dress(ph && !m.wear.includes("phone") ? [...m.wear, "phone"] : m.wear, s.colors, s.cells); }
+            P.over(ph && !(p.waveT > 0) ? "walkText" : p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "scooter" && !m.buddy ? { L: [0.17, 0.74, 0.30], R: [-0.17, 0.74, 0.30] } : p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : m.pockets && m.sp < 0.12 && !talking && kindOf(p) && !busyWith(p) ? POCKETS : null;
             // (ci/ruckus has them: its flight - turn, roll, squash - and its limbs, on the new body)
             const S = p.stunt; if (S) { s.root = (m.root || (m.root = new THREE.Matrix4())).multiplyMatrices(toFrame, root); s.root.elements[13] += up; P.angles = S.pose || null; P.lookT = 0; P.over(null); s.tick(dt, S.walk ? step : 0, { far: p.dist > 11, talk: false, mood: "oops" }); return handOf(s, look); } s.root = null;
             // (somebody busy with something a clip doesn't know: a book, a rake, a hose, a camera, a sign held up… the town's own angles for the arms, over these legs)
             const busy = !m.buddy && a && busyWith(p); if (busy) { const G = m.G || (m.G = {}); Object.assign(G, a); G.lean = a.bodyX || 0; G.legs = false; m.gw = Math.min(1, (m.gw || 0) + dt * 5); G.w = m.gw; P.angles = G; } else { if (m.gw > 0 && m.G) { m.gw = Math.max(0, m.gw - dt * 5); m.G.w = m.gw; } P.angles = m.gw > 0 ? m.G : null; }
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
             s.tick(dt, step, { far: p.dist > 11, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
-            return handOf(s, look);
+            return p.bagOn && !m.buddy && !ph ? bagOf(s, look) : handOf(s, look);
         };
         rig.posePerson = function (i, root, a) { return i >= 1000 ? go(i, root, a) : was.posePerson.call(this, i, root, a); };
         rig.pose = function (i, part, root, q, d) { if (i < 1000) return was.pose.call(this, i, part, root, q, d); return part === "Body" ? go(i, root) : part === "Arm_R" ? arm : null; };

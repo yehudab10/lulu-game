@@ -56,7 +56,7 @@ ITEMS.kugel.car = "TOSS"; ITEMS.chicken.car = "HORN";
 /** What the press will do, said on the hand chip / the 🎒 button BEFORE she presses (ci/props: "🍳 Fry him an egg", not
  *  "USE"). {e} = the thing's emoji. A context row (contexts.js) brings its own `label`. */
 export const LABELS = {
-    BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge", GIVE_fav: "{e} Give them their favourite!",
+    BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge", GIVE_fav: "{e} Give them their favorite!",
     EAT: "{e} Eat it (+❤️)", DROP: "{e} Set it down for the cop", SQUEAK: "{e} Squeak it", THROW: "{e} Throw it", LAY: "{e} Leave it there. By accident.",
     WEAR: "{e} Put it on", UNWEAR: "{e} Take it off", SHOW: "{e} Show them", STOW: "{e} Put it away", TAKE: "{e} Take it out",
 };
@@ -108,11 +108,11 @@ export const LINES = {
         rugelach: ["*eats the rugelach, one by one* …chocolate. Of COURSE chocolate. ❤️ +1"], challah: ["*tears off the end piece* …the end piece is the BEST piece. ❤️ +1"],
         kugel: ["*eats the kugel straight from the dish* …someone's Bubbe made this with LOVE. ❤️ +1", "*a whole kugel, one fork* …it's a little dry. Still: ❤️ +1"],
         full: ["*one bite* …I can't. I'm SO full. (No more hearts from food this drive.)"] },
-    DROP: { food: ["*sets the kugel on the pavement* …he WON'T be able to resist.", "*leaves it on the kerb* Free kugel! Come and get it!"],
+    DROP: { food: ["*sets the kugel on the sidewalk* …he WON'T be able to resist.", "*leaves it on the curb* Free kugel! Come and get it!"],
         SQUEAK: ["*SQUEEEAK* — the rubber chicken has SPOKEN.", "*squeezes the chicken* *SQUEEEAK* …she regrets nothing."], cop: ["\"…is that KUGEL?\" — the cop stops. He has to. It's kugel."] },
     GIVE: { owner: ["THAT'S MY {item}!! From MY {room}! …you know what, keep it. No — GIVE IT. Thank you. …WAIT.", "Is that… MY {item}?! I KNEW something was missing! The NERVE. …thank you for bringing it back, I guess?"],
         neighbour: ["For ME? A {item}? …is this from someone's house? Don't tell me. Thank you!", "Oh! A {item}! Just like the one the Goldbergs lost. What a coincidence."],
-        fav: ["A {item}?! For US? It's our FAVOURITE! How did you— never mind. We owe you one, Lulu.", "*gasps* {item}! The good kind! …you're coming to our simcha. Not a question."],
+        fav: ["A {item}?! For US? It's our FAVORITE! How did you— never mind. We owe you one, Lulu.", "*gasps* {item}! The good kind! …you're coming to our simcha. Not a question."],
         notFav: ["Oh! A {item}. Lovely. …we're more of a {fav} family, but lovely.", "{item}? For me? Sweet girl. Between us — {fav} is the way to this family's heart."],
         fayge: ["You brought me a {item}? …it's not LOW-sodium, is it? Chani, look what Aunt Lulu brought!"] },
     WEAR: { on: ["*puts the {item} on her head* …stylish? Stylish.", "*wears the {item}* Midwood fashion week starts NOW."], off: ["*takes the {item} off* …the moment has passed."] },
@@ -124,10 +124,10 @@ export const LINES = {
         HORN: ["*ties the rubber chicken to the horn* …HONK? No. *SQUEEEAK*. Perfect."],
         GIVE_AVIGAIL: ["*hands Avigail the {item} without looking* — \"RUGELACH?! In a MOVING VEHICLE?! …I forgive you for EVERYTHING. 💜\""],
         noAvigail: ["*waves the {item} at the empty passenger seat* …Avigail would've LOVED this."],
-        WEAR: { on: ["*puts the {item} on at a red light* …people on the kerb are pointing. GOOD.", "*drives with a {item} on her head* Midwood has SEEN things. Not this."], off: ["*takes the {item} off* …back to normal driving. Normal-ish."] },
+        WEAR: { on: ["*puts the {item} on at a red light* …people on the curb are pointing. GOOD.", "*drives with a {item} on her head* Midwood has SEEN things. Not this."], off: ["*takes the {item} off* …back to normal driving. Normal-ish."] },
         none: ["*shows the {item} to the dashboard* …not now. Two hands on the wheel."],
     },
-    THROW: ["*lobs the {item}* — SPLOOSH. The sidewalk is clean now.", "*SPLOOSH* — a perfect hit on… the pavement. It had it coming."],
+    THROW: ["*lobs the {item}* — SPLOOSH. The sidewalk is clean now.", "*SPLOOSH* — a perfect hit on… the sidewalk. It had it coming."],
     STOW: ["*puts the {item} away*", "*tucks the {item} into her bag*"],
     TAKE: ["*takes out the {item}* {e}", "*pulls the {item} out of her bag* {e}"],
     FRY: { self: ["*CRACK… SSSSS* — a perfect sunny-side up, in her own pan. Bubbe would weep.", "*fries an egg* …the secret is the PAN. It's always the pan."],

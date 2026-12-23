@@ -68,7 +68,7 @@ function duty(kind) {
         c.paid[w] = 1; saveSoon();
         OF.stats.stipends++;
         emit("careers:mayor", { a: "stipend", paid: p.n });
-        if (!quiet()) H.toast(p.n ? `🏛️ The town pays its mayor: +${p.n} 💰${p.capped ? " · overtime pays thin" : ""}` : "🏛️ The stipend's in. The drawer's empty today, though.", "gold", { key: "careers", prio: 3 });
+        if (!quiet()) H.toast(p.n ? `🏛️ The town pays its mayor: +${p.n} ${p.capped ? " · overtime pays thin" : ""} 💰` : "🏛️ The stipend's in. The drawer's empty today, though.", "gold", { key: "careers", prio: 3 });
     }
 }
 
@@ -85,7 +85,7 @@ LOBBY_BUILDERS.push((rt, B, I) => {
     // the lobby's mayor poster is hers now (over the old one, a hair in front)
     B.sign(["MAYOR", "LULU", "She answers texts."], I.LB - 0.85, 1.7, bz + 0.045, 0.9, 1.15, { bg: "#1565C0", fg: ["#FFE082", "#FFFFFF", "#FFE082"], font: 70 });
     const ph = rt.hots.find(h => h.id === "poster");
-    if (ph) ph.action = r => r.say("Lulu", pick(["Me. On a poster. Smiling at everyone. All the time.", "Somebody drew a moustache on me. Rude. A little bit good.", "The poster's bigger than the notice board. Priorities."]), { emoji: "🖼️" });
+    if (ph) ph.action = r => r.say("Lulu", pick(["Me. On a poster. Smiling at everyone. All the time.", "Somebody drew a mustache on me. Rude. A little bit good.", "The poster's bigger than the notice board. Priorities."]), { emoji: "🖼️" });
     rt.data.mayorDesk = { x: MO, z: -2.1 };
     rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🏛️ Your desk", action: r => desk(r) });
     const sec = rt.hots.find(h => h.id === "secretary");

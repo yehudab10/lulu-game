@@ -108,7 +108,7 @@ on("boot", () => {
     L.addCharge({ key: "INSIDER TRADING", name: "INSIDER TRADING", weight: 2,
         cop: ["You bought the day before the news. The Fairness Commission would like a word. Several words.", "Your tape, ma'am. It has a very good nose for news."],
         lulu: ["It was a HUNCH!", "I read it in the stars. The stars are very well informed."],
-        defense: "Your Honour, my client buys things all the time. Shoes. Kugel. Sometimes, by coincidence, a stock — the day before the news.",
+        defense: "Your Honor, my client buys things all the time. Shoes. Kugel. Sometimes, by coincidence, a stock — the day before the news.",
         court: [
             { who: "BAILIFF", p: "bailiff", text: "Exhibit A: the defendant's tape. *unrolls it. It keeps going. It reaches the door.*" },
             { who: "PROSECUTOR", p: "prosecutor", text: "Tuesday, 3:58 p.m.: BUY. Wednesday, 9:00 a.m.: the news. Thursday: a new handbag. I rest my case on the handbag." },
@@ -117,19 +117,19 @@ on("boot", () => {
     L.addCharge({ key: "MARKET MANIPULATION", name: "MARKET MANIPULATION", weight: 2,
         cop: ["'To the moon'? You're going to the precinct.", "KVETCH screenshots. Forty of them. Your rocket emoji is in every one."],
         lulu: ["It was a figure of speech!", "Everybody posts rockets!"],
-        defense: "Your Honour, my client merely expressed enthusiasm. Loudly. Then sold. Quietly.",
+        defense: "Your Honor, my client merely expressed enthusiasm. Loudly. Then sold. Quietly.",
         court: [
             { who: "BAILIFF", p: "bailiff", text: "Exhibit A: a post. 'TO THE MOON 🚀🚀🚀'. Exhibit B: the sell order, thirty-eight minutes later." },
-            { who: "PROSECUTOR", p: "prosecutor", text: "The moon, your honour, is 384,000 kilometres away. The stock went 2 % and came back. She did not." },
+            { who: "PROSECUTOR", p: "prosecutor", text: "The moon, your honor, is 384,000 kilometres away. The stock went 2 % and came back. She did not." },
             { who: "JUDGE", p: "judge", text: "Three rockets. In MY court. Order." },
         ] });
     L.addCharge({ key: "SECURITIES FRAUD", name: "SECURITIES FRAUD", weight: 3,
         cop: ["The fund that paid itself. You're coming with me. Bring the folding chair guy, he's a witness.", "Nine trades, one client, nine commissions. Let's go."],
         lulu: ["The new money WAS for the old money! That's… circular!", "I was being THOROUGH."],
-        defense: "Your Honour, my client's fund returned money to every investor. Some of them were the same money. That's efficiency.",
+        defense: "Your Honor, my client's fund returned money to every investor. Some of them were the same money. That's efficiency.",
         court: [
             { who: "BAILIFF", p: "bailiff", text: "The court calls… everyone outside the chained doors. *the gallery fills. Someone brought sandwiches.*" },
-            { who: "PROSECUTOR", p: "prosecutor", text: "Her tape, read out: 'new money in — old money out — new money in.' It's not a fund, your honour. It's a revolving door." },
+            { who: "PROSECUTOR", p: "prosecutor", text: "Her tape, read out: 'new money in — old money out — new money in.' It's not a fund, your honor. It's a revolving door." },
             { who: "JUDGE", p: "judge", text: "The court will now pay the court with the court's money. No. Order." },
         ] });
 });

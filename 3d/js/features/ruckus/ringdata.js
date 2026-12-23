@@ -19,7 +19,7 @@ export const FOES = [
     { id: "sneeze", name: "Zev Pollen", nick: "Gesundheit", who: ["npcMan", { Top: "#A5D6A7", Bottom: "#33691E" }], grit: 4, nerve: 0.45, sp: 2.1, wind: 1.05, cool: [1.2, 1.9], open: 1.4, block: 0.25, jab: 0.1, reach: 0.7,
         hi: "*sniff* Is there dust in here? There's dust in here.", wind_: ["Ah… AH…", "Hold on, I'm gonna… ah…", "Is that a CAT? Ah— AHH—"], blow: "CHOOOO!", won: "*honk* …excuse me. Did I win?", lost: "You knocked it right out of me! I can BREATHE!", note: "When it starts tickling him, get far away. Then come back." },
     { id: "lawyer", name: "Lenny Loophole", nick: "Objection", who: ["npcMan", { Top: "#263238", Bottom: "#263238" }], grit: 4, nerve: 0.6, sp: 2.0, wind: 0.8, cool: [1.4, 2.0], open: 1.5, block: 0.95, jab: 0.25,
-        hi: "Before we begin, I'd like to read the terms.", wind_: ["OBJECTION!", "Pursuant to THIS—", "Let the record SHOW—"], won: "The defence rests. So should you.", lost: "I'll see you in SMALL CLAIMS! …once I can stand.", note: "Gloves up, all day. He only opens when HE swings. Wait for it." },
+        hi: "Before we begin, I'd like to read the terms.", wind_: ["OBJECTION!", "Pursuant to THIS—", "Let the record SHOW—"], won: "The defense rests. So should you.", lost: "I'll see you in SMALL CLAIMS! …once I can stand.", note: "Gloves up, all day. He only opens when HE swings. Wait for it." },
     { id: "dance", name: "Bernie Two-Step", nick: "Left Foot, Left Foot", who: ["npcMan", { Top: "#CE93D8", Bottom: "#4A148C" }], grit: 5, nerve: 0.7, sp: 2.9, wind: 0.62, cool: [0.8, 1.4], open: 0.9, block: 0.35, jab: 0.3, feint: 0.45,
         hi: "I learned this at three hundred weddings.", wind_: ["And ONE—", "And TURN—", "*jazz hands*"], won: "You lead beautifully. You FALL beautifully.", lost: "Ow. My good left foot. …my OTHER good left foot.", note: "Half of it is dancing. Don't fall for the dancing." },
     { id: "zlata", name: "Bubbe Zlata", nick: "The Zetz · champion since 1961", who: ["homesBubbe", null], grit: 7, nerve: 0.9, sp: 2.4, wind: 0.6, cool: [0.8, 1.3], open: 1.05, block: 0.5, jab: 0.15, dbl: 0.5, feint: 0.15,
@@ -38,7 +38,7 @@ export const PINCUS = {
 };
 export const CROWD = {
     murray: ["I sparred with Zlata once. In 1974. I still hear the bell.", "I come for the sauna. There is no sauna.", "In my day the ropes were REAL rope.", "She used to be a girl like you. Then she bought the handbag."],
-    rope: ["Four hundred and… you made me lose count.", "It's good for the heart. It's terrible for the downstairs neighbours. We ARE the downstairs neighbours."],
+    rope: ["Four hundred and… you made me lose count.", "It's good for the heart. It's terrible for the downstairs neighbors. We ARE the downstairs neighbors."],
     shout: ["LEFT! No! The other one!", "Duck! …I said DUCK!", "Ooooh!", "That's going in the newsletter!", "My mother hits harder! My mother's IN there!"],
     bag: ["*THWUMP* The bag had it coming.", "It swings back. Rude.", "*hugs the bag* Round two."],
 };

@@ -63,7 +63,7 @@ export const DECREES = [
     { id: "pigeons", icon: "🐦", name: "Pigeon Protection Week", banner: "PIGEON PROTECTION WEEK", board: "📜 DECREE: It is Pigeon Protection Week. Do not shoo. Do not stare. Let them have the bench.",
       say: ["Don't shoo! It's their week.", "The pigeons know. Look at them. They KNOW.", "A pigeon took my bagel. I wasn't allowed to say anything."], chat: "Pigeon Protection Week. They've taken the bench outside the bakery. Nobody can stop them.", hook: "pigeons" },
     { id: "hats", icon: "🎩", name: "Hat Day", banner: "IT IS HAT DAY", board: "📜 DECREE: Every day this week is Hat Day. Wear a hat. Any hat. A silly one is encouraged.",
-      say: ["Happy Hat Day!", "I found this hat in the attic. It found me, really.", "Is that a hat or a lampshade? It's Hat Day, so: a hat."], chat: "Hat Day all week. Mr. Pincus wore a tea cosy. Respect.", hook: "hats" },
+      say: ["Happy Hat Day!", "I found this hat in the attic. It found me, really.", "Is that a hat or a lampshade? It's Hat Day, so: a hat."], chat: "Hat Day all week. Mr. Pincus wore a tea cozy. Respect.", hook: "hats" },
     { id: "leaves", icon: "🍂", name: "Leaf Week", banner: "LEAF WEEK — JUMP IN", board: "📜 DECREE: Leaf Week. The leaves are raked into piles. The piles are for jumping. That's an order.",
       say: ["Leaf piles everywhere! Jump!", "My son jumped in four piles before breakfast.", "I raked it. He jumped in it. That's Leaf Week."], chat: "Leaf Week. Every corner has a pile. Every pile has a kid in it.", hook: "leaves" },
     { id: "kugel", icon: "🥧", name: "The Kugel Festival", banner: "THE KUGEL FESTIVAL", board: "📜 DECREE: This week is the Kugel Festival. Every kugel is the best kugel. Nobody may say otherwise.",

@@ -45,12 +45,12 @@ export async function commission(rt) {
         await say(rt, g, LINES.gHello);
         const sh = await whichShop(rt, g);
         if (!sh) return say(rt, g, LINES.gNoShop);
-        const i = await pick(rt, "file", g, LINES.gForm(IPO.fees.file), [`📝 File Form G-1 (${IPO.fees.file})`, "Not today"]);
+        const i = await pick(rt, "file", g, LINES.gForm(IPO.fees.file), [`📝 File Form G-1 · ${IPO.fees.file} 💰`, "Not today"]);
         if (i !== 0 || !pay(IPO.fees.file)) return;
         Object.assign(R, { filed: Date.now(), ref: sh.id, kind: sh.k || "kugel" });
         emit("ipo:road", { step: "filed", ref: sh.id });
         await say(rt, g, LINES.gFiled);
-        const j = await pick(rt, "auditor", g, LINES.gAuditor, [`Mr. Shpitzer (${IPO.fees.audit})`, `Yossi, the nephew (${IPO.fees.friendly})`]);
+        const j = await pick(rt, "auditor", g, LINES.gAuditor, [`Mr. Shpitzer · ${IPO.fees.audit} 💰`, `Yossi, the nephew · ${IPO.fees.friendly} 💰`]);
         R.friendly = j === 1 ? 1 : 0; R.auditBooked = 1;
         return;
     }
@@ -64,7 +64,7 @@ export async function lawyer(rt) {
     const w = WHO.lawyer, R = road();
     if (!R.audit) return say(rt, w, "The audit first. I write about numbers; I don't make them up. Not for this fee.", { emoji: "⚖️" });
     if (R.lawyer) return say(rt, w, "Your prospectus is done. Kessler Brothers, at the Exchange.", { emoji: "⚖️" });
-    const i = await pick(rt, "lawyerPay", w, `${LINES.lHello} (${IPO.fees.lawyer})`, [`Hire him (${IPO.fees.lawyer})`, "Not now"], { emoji: "⚖️" });
+    const i = await pick(rt, "lawyerPay", w, `${LINES.lHello} (${IPO.fees.lawyer})`, [`Hire him · ${IPO.fees.lawyer} 💰`, "Not now"], { emoji: "⚖️" });
     if (i !== 0 || !pay(IPO.fees.lawyer)) return;
     const j = await pick(rt, "risks", w, LINES.lHello, LINES.lOpts, { emoji: "⚖️" });
     R.lawyer = 1; R.risks = j === 1 ? "short" : "truth";

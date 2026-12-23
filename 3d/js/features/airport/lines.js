@@ -66,7 +66,7 @@ export const LULU = {
 /** Officer Segal (airport security, on a Segway). Variants rotate; cartoon only. */
 export const SEGAL = [
     { guard: ["Ma'am. Ma'am! That side is for PLANES.", "Even the pigeons need a boarding pass."], lulu: "I'm basically a plane. I have a seatbelt." },
-    { horn: true, guard: ["Hear that? The Kugel Air jet is honking at you.", "That means 'go back to the kerb'."], lulu: "Rude. But fair." },
+    { horn: true, guard: ["Hear that? The Kugel Air jet is honking at you.", "That means 'go back to the curb'."], lulu: "Rude. But fair." },
     { guard: ["Runway's closed to Lulus.", "It's in the rule book. Page one. Big letters."], lulu: "That's oddly specific." },
     { guard: ["Is that… kugel I smell?", "Never mind. Carry on. Away from the fence."], lulu: "It's my perfume. Eau de Kugel." },
 ];
@@ -81,10 +81,10 @@ export const KERB = {
  *  down until the real cops catch up. Cartoon only: nothing about real security procedures. */
 export const SECURITY = {
     spot: ["Ma'am! Airport security! SLOW DOWN!", "Hold it right there! (Please.) (On a Segway.)", "We've got a runner! A DRIVER! A… whatever you are!"],
-    car: ["This is a FIVE mile-an-hour kerb, ma'am!", "I can keep up all day. This Segway has a WARRANTY.", "Pull over! Or just… go slower! Slower is good!"],
+    car: ["This is a FIVE mile-an-hour curb, ma'am!", "I can keep up all day. This Segway has a WARRANTY.", "Pull over! Or just… go slower! Slower is good!"],
     foot: ["Rex, SIT. Rex! That's her SHOELACE.", "Walk, don't run! Airport rules!", "Rex has your scent. It's kugel."],
     dog: ["*sniff* …kugel.", "*tug tug*", "Woof! (translation: kugel)"],
-    radio: "📻 Segal to dispatch: she's at the JFK kerb!",
+    radio: "📻 Segal to dispatch: she's at the JFK curb!",
     lulu: ["Is he… is he keeping UP?", "A Segway?! You've GOT to be kidding me.", "Rex, buddy, let go of my shoelace!"],
     gone: ["She got away! …Rex, did you see where she went?", "Next time, ma'am! NEXT TIME!"],
 };

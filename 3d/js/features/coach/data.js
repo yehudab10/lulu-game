@@ -50,7 +50,7 @@ export const DRIVER = { key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#26323
 
 /** Lines. {to} = the other town, {n} = a number, {t} = a time. */
 export const L = {
-    boardHot: (to, fare) => `🚌 BOARD — ${NAME} to ${to} · ${fare}`,
+    boardHot: (to, fare) => `🚌 BOARD — ${NAME} to ${to} · ${fare} 💰`,
     boardFree: to => `🚌 BOARD — ${NAME} to ${to} · 🎟️ free ride`,
     board: ["Nu, sit, sit. Anywhere. Not THERE — that's Mrs. Gold's. She's not here. It's still hers.",
         "Lulu! How's your mother? Sit, we're leaving. Eventually.", "Window seat? Take it. The window's the only thing on this bus that works."],
@@ -65,7 +65,7 @@ export const L = {
     ride: ["*on the phone, very loud* NO, the BLUE one! The one with the — no, the OTHER blue one!", "Two rows back: \"…a lovely boy. Learns. Has a car. The car is not lovely.\"",
         "The wifi is \"MazelTrails_Guest\". It has never once connected. Not in recorded history.", "The bochur on his hat box hasn't moved since Brooklyn. Peaceful.",
         "\"He saved FOUR seats with ONE coat.\" \"It's a big coat.\"", "Shimon, to nobody: \"Exit 91. I could do this road with my eyes closed.\" Please don't."],
-    snackHot: price => `🥨 A KNISH FROM THE SNACK LADY · ${price}`,
+    snackHot: price => `🥨 A KNISH FROM THE SNACK LADY · ${price} 💰`,
     snack: ["From my thermos. Hot. Eat, you're skin and bones.", "Potato. I don't do kasha on the bus, it's not civilised."],
     snackPoor: "Six coins? No? Take a napkin. Napkins are free.",
     napHot: "😴 NAP TILL WE'RE THERE",

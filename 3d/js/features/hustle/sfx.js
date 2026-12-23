@@ -3,17 +3,18 @@
 // context (like banter / garage); quiet while skipping or with Sound off.
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null, noise = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.55;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
         const len = ac.sampleRate;
         noise = ac.createBuffer(1, len, ac.sampleRate);
         const d = noise.getChannelData(0);
@@ -80,8 +81,8 @@ export function babble(n = 9, low = false) {
 /** The payphone: a classic double trill. */
 export function ring() {
     for (let i = 0; i < 10; i++) {
-        tone(i % 2 ? 480 : 440, 0.05, { type: "triangle", vol: 0.05, at: i * 0.05 });
-        tone(i % 2 ? 1320 : 1100, 0.04, { type: "sine", vol: 0.02, at: i * 0.05 });
+        tone(i % 2 ? 480 : 440, 0.05, { type: "triangle", vol: 0.1, at: i * 0.05 });
+        tone(i % 2 ? 1320 : 1100, 0.04, { type: "sine", vol: 0.045, at: i * 0.05 });
     }
 }
 export function pickUp() { tone(320, 0.05, { type: "square", vol: 0.05, lp: 1200 }); tone(240, 0.06, { type: "square", vol: 0.04, at: 0.06, lp: 1200 }); }
@@ -96,8 +97,8 @@ export function splosh() { hiss(0.28, { vol: 0.12, f0: 900, f1: 200, q: 0.9, typ
 /** The bingo hall's alarm bell (a few seconds of panic). */
 export function alarm(secs = 2.4) {
     const n = Math.floor(secs / 0.06);
-    for (let i = 0; i < n; i++) tone(i % 2 ? 960 : 880, 0.05, { type: "square", vol: 0.035, at: i * 0.06, lp: 2600 });
+    for (let i = 0; i < n; i++) tone(i % 2 ? 960 : 880, 0.05, { type: "square", vol: 0.06, at: i * 0.06, lp: 2600 });
 }
 export function door() { hiss(0.9, { vol: 0.07, f0: 300, f1: 900, q: 1.5 }); for (let i = 0; i < 6; i++) tone(90 + i * 6, 0.06, { type: "square", vol: 0.03, at: i * 0.14, lp: 500 }); }
-export function sadTrombone() { [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? 0.7 : 0.32, { type: "sawtooth", vol: 0.05, at: i * 0.32, lp: 1400, slide: i === 3 ? 260 : 0 })); }
+export function sadTrombone() { [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? 0.7 : 0.32, { type: "sawtooth", vol: 0.09, at: i * 0.32, lp: 1400, slide: i === 3 ? 260 : 0 })); }
 export function feathers() { for (let i = 0; i < 3; i++) tone(900 + Math.random() * 500, 0.06, { type: "square", vol: 0.03, at: i * 0.07, slide: 1500 }); }

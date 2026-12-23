@@ -268,9 +268,9 @@ export const CONCIERGE = {
     name: "Mr. Ostrow (the concierge)", colors: { Shirt: "#212121", Top: "#212121", Pants: "#212121", Bottom: "#212121", Hair: "#BDBDBD" },
     cab: 40, places: ["makolet", "pizza", "bakery", "van"],
     lines: {
-        hi: "Ostrow, concierge. One favour a day, and I make it count. What'll it be?",
-        used: "I already did you a favour today. Tomorrow, another. That's how favours work.",
-        notGuest: "The concierge is for guests, dear. Take a room and I'm all yours — one favour a day.",
+        hi: "Ostrow, concierge. One favor a day, and I make it count. What'll it be?",
+        used: "I already did you a favor today. Tomorrow, another. That's how favors work.",
+        notGuest: "The concierge is for guests, dear. Take a room and I'm all yours — one favor a day.",
         specials: (what, where) => `Today: ${what} at ${where}. It's on your Map. Don't say I never did anything for you.`,
         noSpecials: "Nothing on special today. The whole town is full price. A tragedy.",
         cab: where => `A cab to ${where}. Your car follows with the valet — he drives better than he parks.`,

@@ -60,7 +60,7 @@ export const KEEPER = {
         special: ["Special today — I sliced too much. Don't tell Mr. Pinter."],
         free: ["Your card's full! This one's on the house. The house is me."],
         sold: ["Gone! The Thursday-night crowd. They're like locusts with coupons."],
-        poor: ["Not enough, motek. I'd slice it thinner but then it's a rumour."],
+        poor: ["Not enough, motek. I'd slice it thinner but then it's a rumor."],
         bye: ["Good Shabbos! …It's not Shabbos yet. Good Shabbos anyway!"],
     },
     mktSushi: {
@@ -120,7 +120,7 @@ export const LINES = {
     sampleYum: ["Mmm. It's like Bubbe's, if Bubbe used a toothpick.", "*chews* …that's a kugel with a PAST."],
     // the line at lane 3 (it never moves)
     line: ["She has 'just one thing.' It's a cart. The cart is the thing.", "Price check on horseradish! …They're checking. They've been checking since Chanukah.",
-        "I've been in this line so long my kids grew up. They're in line behind me now.", "She's paying with a coupon from 2009. Rivky is honouring it. Out of respect.",
+        "I've been in this line so long my kids grew up. They're in line behind me now.", "She's paying with a coupon from 2009. Rivky is honoring it. Out of respect.",
         "Lane one is 'opening soon.' Lane one has been opening soon since the store opened."],
     cashier: ["Hi! …Hi. One second. *picks up the phone* PRICE CHECK, LANE THREE!", "You're next! After them. And them. And their cousin, she's parking.",
         "Rewards card? You don't have one? You have to have one. Everyone has one. My dog has one."],

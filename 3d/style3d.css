@@ -415,6 +415,15 @@ a.back2d { color: var(--pink-dark); font-weight: 700; }
     filter: drop-shadow(0 3px 2px rgba(43, 27, 46, .35)); animation: ldBob .5s ease-in-out infinite alternate; }
 @keyframes ldBob { to { transform: translateX(-50%) translateY(-2px); } }
 #loading #loadText { font-size: 16px; font-weight: 700; color: #fff; opacity: 1; text-shadow: 0 2px 6px rgba(74, 42, 85, .5); }
+/* ▶ PLAY on the loading screen (index.html › earlyPlay): the title's own tile (.tile.hero), pressed in once she tapped it */
+#loading #earlyPlay { appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; font: inherit; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; margin-top: 6px; padding: 12px 22px; text-align: left; color: #fff;
+  border-radius: 22px; background: linear-gradient(180deg, #FF4F97, #EC1F66); box-shadow: 0 6px 0 var(--pink-dark), 0 14px 28px rgba(20, 8, 30, .38); transition: transform .12s, box-shadow .12s, filter .2s; animation: tUp .36s .2s backwards cubic-bezier(.2, .8, .2, 1); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#loading #earlyPlay[hidden] { display: none; }
+#loading #earlyPlay svg { width: 44px; height: 44px; flex: none; fill: #fff; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
+#loading #earlyPlay span { display: flex; flex-direction: column; gap: 1px; } #loading #earlyPlay b { font-size: 28px; line-height: 1.1; letter-spacing: .04em; } #loading #earlyPlay small { font-size: 15px; font-weight: 600; opacity: .95; }
+#loading #earlyPlay:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+#loading #earlyPlay:active, #loading #earlyPlay.on { transform: translateY(5px); box-shadow: 0 1px 0 var(--pink-dark), 0 4px 10px rgba(20, 8, 30, .3); } #loading #earlyPlay.on { cursor: default; filter: brightness(.96); }
+@media (max-height: 480px) { #loading #earlyPlay { min-height: 62px; padding: 8px 18px; margin-top: 0; } #loading #earlyPlay svg { width: 34px; height: 34px; } #loading #earlyPlay b { font-size: 23px; } #loading #earlyPlay small { font-size: 13.5px; } }
 @media (max-height: 480px) { #loading .ld-mid { gap: 12px; margin-bottom: 18vh; } #loading .logo .l1 { font-size: clamp(44px, 9vw, 72px); } #loading .ld-street { height: 30vh; } }
 /* (lookpass7 E: a phone upright — the logo + the road were a small group in a tall sky; bigger, and the road wider) */
 @media (max-aspect-ratio: 3/4) {
@@ -427,7 +436,7 @@ a.back2d { color: var(--pink-dark); font-weight: 700; }
   #loading .ld-car { width: 72px; height: 38px; bottom: 12px; }
   #loading #loadText { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { #loading .ld-car, #loading .logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #loading .ld-car, #loading .logo, #loading #earlyPlay { animation: none; } }
 .loadbar { height: 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.1); overflow: hidden; margin: 18px 0 10px; }
 #loadFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pink-light), var(--pink)); transition: width 0.2s; }
 #loadText { font-size: 15px; opacity: 0.7; }
@@ -995,6 +1004,8 @@ input, textarea, select { font-size: 16px; }
 .round-btn:active { transform: scale(.88); }
 .prompt .ic { width: 1.3em; height: 1.3em; vertical-align: -0.3em; }
 .prompt .ie + .ie { margin-left: 2px; }
+.prompt .pr-price { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.prompt .pr-price::after { content: attr(data-n); margin-left: 3px; }
 .prompt.in { animation: promptIn .16s cubic-bezier(.2, .8, .2, 1); }
 @keyframes promptIn { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
 .toast .ic, #banner .ic, .hud-slot .ic, #objLine .ic, #padHint .ic { width: 1.2em; height: 1.2em; }

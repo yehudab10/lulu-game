@@ -195,7 +195,7 @@ module.exports = {
         await t.shot("ilhotel-lobby-shabbos");
         await g(`(window.__lifts = [], ctx.on ? 0 : 0, true)`);
         await use("ilLift");
-        const card = await t.until(`(document.getElementById("abroadCard") || {}).textContent && /Shabbos lift/.test(document.getElementById("abroadCard").textContent)`, "the Shabbos lift's card", 8000);
+        const card = await t.until(`(document.getElementById("abroadCard") || {}).textContent && /Shabbos elevator/.test(document.getElementById("abroadCard").textContent)`, "the Shabbos lift's card", 8000);
         t.check("…a booked room goes on: the Shabbos lift (every floor)", card);
         await inRoom("ilRoom", "up in the Shabbos lift", 30000);
         await toStreet("back out on Shabbos");
