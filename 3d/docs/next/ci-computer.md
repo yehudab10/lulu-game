@@ -1,0 +1,55 @@
+# ci/computer — 💻 her computer (roadmap 93)
+
+The owner, 2026-12-23: "a computer into the game, which would be a little more sophisticated than the in-game phone. And to make apps, you would have to
+use the computer. But you would still need a newer phone to test apps." Then: better computers do some things better; a raid; computer crime.
+
+This file is the plan for part (a) and, at the end, the hand-over for (b), (d), (c).
+
+## Part (a): decided
+
+**The laptop.** A made-up brand: **Dreidel**, the Latke 14 ("It runs hot"). Its mark is a little spinning top without letters; it spins when the lid opens. It
+stands closed on the desk in her room. ✋ → she sits down, the lid opens, the screen lights, and the wide screen comes up. Closing it: she stands up.
+
+**One set of pages, two boxes.** The Apps folder (`features/apps`) already draws into a box it is given. It gets a second box (`SEAT`, index.js): the
+computer. Which box is open decides which pages there are:
+
+| | the phone | a computer |
+|---|---|---|
+| open, use, keep, take off apps; what they may see; the Grove; report | yes | no |
+| her own apps: run them (a Kumquat 7 up, or the phone on loan) | yes | yes, in the phone drawn beside the code |
+| make by hand, "Describe it", the lessons, send one in, Review | one row: where it is, tap = on her Map | yes |
+
+Nothing is moved or copied: the drafts, the lesson she is in and a sentence that is still being written live where they lived. With the switch off the phone
+is exactly what it was.
+
+**The wide screen on an upright phone** (solved first, most players are there). The laptop fills the phone from edge to edge: no picture of a keyboard eating
+the space. An app's window has the tabs App · Steps · Pip · Book. On Steps / Pip / Book a band on top holds the running app as a small live phone, and the
+code has the full width below in the same large type as before. A touch on the small phone makes it big (= the App tab). So she always sees both, and
+nothing has to be read small.
+Anything wider (sideways phone, desktop, TV) has the two side by side, both working. Code never gets wider than a comfortable line.
+
+**What she needs.** Nothing: every player has the laptop from the first minute, with room for 12 apps of her own (what the dearest phone had, so nobody is over
+the line). To have an app on her OWN phone she needs a Kumquat 7 up. The line under the drawn phone says which it is.
+
+**Far from home.** Every computer has her things on it. They stand in the world: her room · any home of her own · the greenhouse at Kumquat Park (Mrs. Kern's
+classroom) · City Hall in both towns ("the public computer") · the Kollege · the TKA Hotel by JFK · the hotel and the hostel in Israel. The row on the phone names
+the nearest and puts it on her Map. No gate anywhere.
+
+**The lessons** run on the classroom's computer, or on hers. Mrs. Kern lends no more phones (the owner: "you would still need a newer phone to test apps"); whoever
+has one on loan keeps it. A lesson begun on the phone goes on at the same line.
+
+**Not in (a):** mail, stocks, books, buying a computer, the raid.
+
+## Lines
+- The iPhone app asks once before "Describe it", the website never does (describe.js, unchanged). Players read "tries", never "builds".
+- Closed = nothing runs. The 3D laptop's screen is one small picture, painted when the lid opens and when it closes.
+- Not in Dina's mode. No coins. No pop-up. No change in `server/`.
+- With friends: she sits like on any chair (the usables' own pose). Her screen is hers.
+
+## Files
+`features/computer/` — `data.js` the switch, words, places · `index.js` the service + sitting down · `screen.js` the wide screen (the box, the desktop, focus, back) ·
+`style.js` · `model.js` the laptop and the desk computer in 3D · `places.js` where they stand, the nearest.
+`features/apps/` — `index.js › SEAT`, `workshop.js › drawDesk`, the phone's row.
+`features/appschool/data.js › PLACE`.
+Tests: `computer` (the room, sitting, the look, the places, the phone's row) · `computermake` (making, Describe it, lessons) · `computergrove` (sending in, Review) ·
+`computertouch` (a thumb, upright and sideways).
