@@ -18,23 +18,27 @@ if (!S.wear || typeof S.wear !== "object") S.wear = {};
 if (!Array.isArray(S.saved)) S.saved = [];
 
 const SLOT_IDS = SLOTS.map(s => s.id);
-/** A clean outfit: { slot: pieceId } — only known pieces in their own slot. */
+/** 💎 her jewelry (features/jewels): it isn't clothes, but it's part of how she looks, so it rides along as one more field of an outfit: `jw`, a short code. clean(code) → a code or ""; mine() → what she wears today */
+export const EXTRA = { clean: null, mine: null };
+/** A clean outfit: { slot: pieceId } — only known pieces in their own slot (+ jw, above). */
 export function clean(o) {
     const out = {};
     if (!o || typeof o !== "object") return out;
     for (const k of SLOT_IDS) { const p = pieceById(o[k]); if (p && p.slot === k) out[k] = p.id; }
+    if (o.jw && EXTRA.clean) { const j = EXTRA.clean(o.jw); if (j) out.jw = j; }
     return out;
 }
 /** What she has on now (a copy). */
-export const current = () => clean(S.wear);
+export const current = () => { const c = clean(S.wear), j = EXTRA.mine ? EXTRA.mine() : ""; if (j) c.jw = j; return c; };
 export const owns = id => OWN.includes(id) || S.owned.includes(id);
 
 // ── the compact form other players get (party / EVERYONE state: d.x.ot) — a few short ids, "" = nothing ──
-export const encode = o => { const c = clean(o); return SLOT_IDS.map(k => c[k] || "").join(","); };
+export const encode = o => { const c = clean(o), s = SLOT_IDS.map(k => c[k] || "").join(","); return c.jw && s.length + c.jw.length < 160 ? s + "," + c.jw : s; };          // (jw: a 7th field; a client from before it reads the first six)
 export function decode(s) {
     if (typeof s !== "string" || s.length > 160) return {};
     const parts = s.split(","), o = {};
     SLOT_IDS.forEach((k, i) => { if (parts[i]) o[k] = parts[i].slice(0, 24); });
+    if (parts[SLOT_IDS.length]) o.jw = parts[SLOT_IDS.length].slice(0, 40);
     return clean(o);
 }
 
@@ -170,7 +174,7 @@ function limbsOf(obj) {
  */
 export function dress(obj, outfit) {
     if (!obj) return obj;
-    const o = clean(outfit === undefined ? S.wear : outfit);
+    const o = outfit === undefined ? current() : clean(outfit);
     if (obj.userData.dress) { const a = pieceById(o.acc); obj.userData.dress(o, a && ACC_SHAPES.has(a.shape) ? () => accParts(a) : null); obj.userData.outfitKey = encode(o); return obj; }          // (the new Lulu: features/lulu/newlulu.js)
     const col = colorsOf(o);
     obj.traverse(m => {
@@ -248,7 +252,7 @@ on("run:start", () => dressCar());
  * on screen and the car's driver. Pieces she doesn't own are dropped. → the outfit worn
  */
 export function wear(outfit, why = "closet") {
-    const o = clean(outfit);
+    const o = clean(outfit); delete o.jw;          // (what she wears of that has its own box: features/jewels)
     for (const k of Object.keys(o)) if (!owns(o[k])) delete o[k];
     S.wear = o;
     S.changes = (S.changes | 0) + 1;

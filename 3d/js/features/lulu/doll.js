@@ -14,9 +14,11 @@ export function parseShape(buf) {
 }
 /** level 0 = near (a file of its own, fetched the first time she is seen close up), 1 = middle, 2 = far */
 const file = (s, l) => (l ? s : s + ".near");
-export const has = (s, l = 1) => SHAPES.has(file(s, l));
+/** Shapes made on the spot, over what she has on (features/jewels: "jw:<set>"): prefix → { ready(), load() → promise, make(name, parts, level, levelOf) → a level's arrays } */
+export const MAKERS = new Map(), maker = s => { const i = s.indexOf(":"); return i > 0 ? MAKERS.get(s.slice(0, i)) : undefined; };
+export const has = (s, l = 1) => { const m = maker(s); return m ? m.ready() : SHAPES.has(file(s, l)); };
 export function loadShape(s, l = 1) {
-    const f = file(s, l); if (SHAPES.has(f)) return Promise.resolve(SHAPES.get(f));
+    if (maker(s)) return Promise.resolve(maker(s).load()).catch(e => console.warn("[lulu]", s, e));          /* (she is never left undressed for it) */ const f = file(s, l); if (SHAPES.has(f)) return Promise.resolve(SHAPES.get(f));
     if (!WAIT.has(f)) WAIT.set(f, fetch(DIR + f + ".bin").then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.arrayBuffer(); }).then(unpack).then(b => { const x = parseShape(b); SHAPES.set(f, x); return x; }).finally(() => WAIT.delete(f)));
     return WAIT.get(f);
 }
@@ -35,7 +37,7 @@ function madeUp(parts, lod) {
     const key = lod + "|" + parts.map(([s, h]) => s + (h.length ? "-" + h.join("-") : "")).join("+"); let g = GEO.get(key); if (g) { g.at = ++uses; return g; }
     const runs = []; let n = 0, i = 0;
     for (const [s, hide] of parts) {
-        const L = levelOf(s, lod), map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
+        const M = maker(s), L = M ? M.make(s, parts, lod, levelOf) : levelOf(s, lod), map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
         for (const [b, [a, c]] of Object.entries(L.bits)) if (!hide.includes(b)) for (let k = a; k < a + c; k++) { const v = L.I[k]; if (map[v] < 0) { map[v] = n + from.length; from.push(v); } idx.push(map[v]); }
         runs.push([L, from, idx, n, hide.includes("skirttop"), hide.includes("tuck")]); n += from.length; i += idx.length;
     }
@@ -60,14 +62,18 @@ export function material(map, soft = false) {
         sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec2 luFace; varying vec4 vLu; varying vec3 vLf; varying vec2 vLo;`)
             .replace("#include <uv_vertex>", `#include <uv_vertex>
-{ int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : k == 4 ? 2.0 : 0.0);
+{ int s = int(luKind.x + 0.5), k = int(luKind.y + 0.5); bool face = k == 1 || k == 2; vLu = vec4((face ? vec3(1.0) : luTint.rgb * luTint.rgb) * (s > 0 ? luPal[s] : vec3(1.0)), luTint.a); vLf = vec3(luKind.zw / 255.0, k == 3 ? 1.0 : k == 4 ? 2.0 : k == 5 ? 3.0 : 0.0);
   vLo = luFace.x < -0.5 ? vec2(${f(...NOTHING)}) : k == 1 ? (vec2(${f(EYES[0], EYES[1])}) + (luTint.xy * vec2(${EYES[2]}.0, ${EYES[3]}.0) + vec2(luFace.x * ${EYES[2]}.0, 0.0)) / 1024.0) : k == 2 ? (vec2(${f(MOUTH[0], MOUTH[1])}) + (luTint.xy * vec2(${MOUTH[2]}.0, ${MOUTH[3]}.0) + vec2(luFace.y * ${MOUTH[2]}.0, 0.0)) / 1024.0) : vec2(${f(...NOTHING)}); }`);
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vLu; varying vec3 vLf; varying vec2 vLo;")
             .replace("#include <map_fragment>", `vec4 luT = texture2D(map, vMapUv), luO = texture2D(map, vLo); diffuseColor.rgb = mix(luT.rgb * mix(vec3(1.0), vLu.rgb, luT.a), luO.rgb, luO.a) * mix(vec3(0.46, 0.34, 0.40), vec3(1.0), vLu.a);`)
             .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(0.94, 0.24, vLf.x);")
             .replace("#include <opaque_fragment>", `{ float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); vec3 d = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
   outgoingLight += d * vLf.y * (1.5 * pow(1.0 - nv, 2.4) - 0.16);
-  if (vLf.z > 1.5) outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.95); else if (vLf.z > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normal); float y = r.y + 0.25 * r.x; outgoingLight += d * (1.5 * smoothstep(0.15, 0.75, y) - 0.45 * smoothstep(0.1, -0.35, y) + 0.5 * smoothstep(-0.45, -0.9, y)); } }
+  if (vLf.z > 2.5) {          // a cut stone (features/jewels): what's in it is its own light, broken: every facet throws back another piece of the room, so they flash one after another as she or the lens moves
+    vec3 r = reflect(-normalize(vViewPosition), normal), q = refract(-normalize(vViewPosition), normal, 0.62); float a = dot(q, vec3(13.1, 17.7, 9.3)), b = dot(r, vec3(9.7, -12.3, 15.1)), l = dot(d, vec3(0.333)); l = l / max(0.08, dot(diffuseColor.rgb, vec3(0.333)));
+    float in1 = 0.5 + 0.5 * sin(a), fl = pow(0.5 + 0.5 * sin(b + a * 0.7), 9.0), sky = smoothstep(0.35, 0.9, r.y); vec3 fire = 0.5 + 0.5 * cos(b * 1.7 + vec3(0.0, 2.1, 4.2)), body = diffuseColor.rgb;
+    outgoingLight = l * (body * (0.22 + 1.05 * in1 * in1) + body * body * 0.35 + mix(vec3(1.0), fire, 0.35) * (1.9 * fl + 0.40 * sky) + 0.10 * pow(1.0 - nv, 3.0)); }
+  else if (vLf.z > 1.5) outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.95); else if (vLf.z > 0.5) { vec3 r = reflect(-normalize(vViewPosition), normal); float y = r.y + 0.25 * r.x; outgoingLight += d * (1.5 * smoothstep(0.15, 0.75, y) - 0.45 * smoothstep(0.1, -0.35, y) + 0.5 * smoothstep(-0.45, -0.9, y)); } }
 #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => "lulu1" + (soft ? "s" : ""); return m;
