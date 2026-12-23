@@ -1,0 +1,41 @@
+// features/evil/geese.js — 🪿 SHOES FOR GEESE, every word of it (pure). A charity with one goose, no shoes that fit, and a very nice office. The goose is fine. The goose is the only honest one.
+const M = "npcMan", W = "npcWoman", P = (key, name, Top, Bottom, Hair) => ({ key, name, colors: Object.assign({ Top, Bottom }, Hair ? { Hair } : {}) });
+export const GEESE = {
+    id: "geese", emoji: "🪿", icon: "heart", name: "Shoes for Geese", pal: ["#E8F1F4", "#6B7F86", "#00838F"], plate: ["#004D5A", "#FFFFFF"],
+    pitch: "A charity! For geese. They walk around barefoot, all of them, all year. Have you ever ASKED yourself about that? Nobody has. That's the business.",
+    signs: ["SHOES FOR GEESE", "SHOES FOR GEESE", "THEY'RE BAREFOOT. ARE YOU HAPPY?", "LOOK AT HER FEET", "YOU WALKED PAST HER YESTERDAY"],
+    subs: ["every little bit helps", "a coin a step", "4% goes to shoes", "1% goes to a shoe", "the fountain is Italian"],
+    who: P(M, "Mr. Nadiv, Director", "#00695C", "#263238", "#9E9E9E"),
+    hi: ["Welcome to the Foundation. That's marble. Don't lean on the marble. The marble's for the geese.", "We've helped one goose. We've helped her a LOT. She bites.", "People ask, where does the money go? I say, sit down. Is that chair comfortable? That's where."],
+    empty: "The posters are old. People are getting used to her feet. We need a new picture, Lulu. Sadder. With better light.",
+    sells: ["He gave ten coins and asked to meet the goose. I said, she's shy. She was behind me, eating my tie.", "A lady wants to leave us her house. I said, does it have a pond? …For ME.", "He gave us one shoe. We've written him a letter. It's a very long letter.", "They held a bake sale for us! We bought the bakery."],
+    dial: ["Half of it goes to shoes. She has fourteen pairs. She's thrown them all in the pond.", "Some of it goes to shoes. Some of it goes to thinking about shoes.", "Four percent. The rest is \"awareness\". I'm very aware.", "One percent. We've ordered a fountain, so people can cry near water.", "One shoe. A LEFT one. It's in a glass case. There's a lamp on it. The lamp has a car."],
+    work: { label: "Take the picture", done: ["Look at that face. I want to give money, and I know where it GOES.", "That's it. That's the one. She looks like she's never owned anything."], step: "photo" },
+    turn: { label: "Hold a gala", ask: "A dinner! For the geese. Black tie. A thousand a table. The geese aren't invited. They'd only ask about the shoes.",
+        done: "{n} for the napkins, and four hundred people came. There was a speech. There was a shrimp made of melon. Nobody said \"goose\" the whole evening.", front: "GALA TONIGHT · DRESS SAD", later: "Somebody asked to see the shoes. I showed him MY shoes. He was very moved." },
+    detective: { key: W, name: "Mrs. Federman", colors: { Top: "#6A1B9A", Bottom: "#37474F", Hair: "#BDBDBD" }, emoji: "🪶", of: "the Office of Kindness",
+        near: ["I'm from the Office of Kindness. I count things. So far I've counted one goose and four chandeliers.", "She walked past me barefoot, that goose. She looked me right in the eye. She knows."],
+        ask: "Mrs. Federman, Office of Kindness. Your brochure says \"geese\". With two e's. May I see the second goose?",
+        a: ["\"She's at lunch.\"", "\"There's one goose.\"", "\"Have a fruit basket.\""], r: ["At lunch. In shoes, I suppose. I'll wait. …I'll wait on this very expensive chair.", "One. You said ONE. I've audited forty charities, and you're the first who can count. I need some air.", "For me? Out of whose money? …Is that a mango? Well. It would be a waste to send it back."], bad: "It has a tag. \"Paid for by Shoes for Geese.\" You left the TAG on. That's evidence, and I'm keeping the pears." },
+    visitors: [
+        Object.assign(P(W, "Mrs. Guttman", "#C2185B", "#455A64", "#9E9E9E"), { open: "I gave every week. Every WEEK. Today I met the goose. She was wearing nothing, and she was driving me back with her NECK." }),
+        Object.assign(P(M, "Mr. Shuster the shoemaker", "#795548", "#263238", "#616161"), { open: "I made her shoes! For free! With little laces! They're in the pond. They're ALL in the pond. There's a frog in the left one. He's very happy." }),
+        Object.assign(P(M, "Mr. Klammer", "#1E88E5", "#37474F", "#424242"), { open: "I asked how much goes to the geese. A man brought me a cup of tea and a chair and a pillow. That was an hour ago. I'm still very comfortable. And?" }),
+        Object.assign(P(W, "Mrs. Wasser", "#00ACC1", "#4E342E", "#5D4037"), { open: "I have a pond. I have eleven geese. I asked for shoes. You sent me a BROCHURE. They ate it. They liked it." }),
+        Object.assign(P(M, "Fishel from the gala", "#212121", "#212121", "#4E342E"), { open: "I paid for a table. I sat at the table. Then somebody bought the TABLE. I finished my soup standing." }),
+        Object.assign(P(W, "Mrs. Tauber", "#7CB342", "#37474F", "#BDBDBD"), { open: "I'm the lady on your brochure. \"A happy donor.\" I've never been here in my life. I was waiting for a BUS." }),
+    ],
+    tenant: "I gave to your geese out of my rent money. YOU own the geese? You own my HOUSE! You could've just raised the rent, and I'd have cried less!",
+    again: { refund: "Back? A charity gives BACK? …You know what, buy her a pond. No. Give it to me. I'll buy her the pond.", sorry: "Are you sorry, or is that also on the brochure?", blame: "I didn't care ENOUGH? About the FEET? …Mrs. Federman is right over there. I'm going to go care at HER.", sell: "A plaque? With my name? On the POND? …How big?" },
+    letter: ["Dear Friend of Feet,", "Your gift of ten coins has changed a life. We can't say whose.", "Enclosed please find a picture of the goose. Please don't show it to the goose.", "To stop getting these letters, write to us. We'll send you a letter about it."],
+    song: ["♪ Look at her feet and look at the snow,", "look at your wallet and let it go!", "Has she got shoes? She's got a pair!", "She threw them at us! But we still care! ♪"],
+    ends: {
+        raid: { plate: ["CLOSED: ONE GOOSE", "Office of Kindness"], text: "Mrs. Federman counted the geese. It didn't take long. She's keeping the goose. The goose went with her by herself. She didn't look back.", scene: "Mrs. Federman asks the goose one question. The goose looks at Lulu. The goose looks at the fountain. The goose honks for four whole minutes. Mrs. Federman writes it all down." },
+        mob: { plate: ["THE DONORS TOOK IT", "the marble too"], text: "The donors came with a truck. They took the marble, the fountain, the chandeliers, my chair. The goose showed them where everything was." },
+        sold: { plate: ["HATS FOR DUCKS", "a worldwide movement"], text: "Hats for Ducks bought us. They have two hundred people and an airplane. I asked how many ducks. They said, \"We're not a DUCK organization.\"", ask: "Good evening. Hats for Ducks International. We admire what you've done with one bird. {n} coins for the name, the fountain and the sadness." },
+        closed: { plate: ["THE GEESE ARE FINE", "thank you. go home"], text: "We told everybody the problem's solved. They applauded! The goose walked out through the front door. Barefoot. She was never so happy." },
+        sorry: { plate: ["WE'RE SORRY", "she never wanted shoes"], text: "Everybody got it back. Then they all chipped in, on purpose, with their own hands, and dug her a pond. It took an afternoon. That's all she ever wanted." },
+    },
+    tale: "ran a charity with one goose and four chandeliers",
+};
+export const GOOSE = { name: "Gertrude", hint: "Wait for the sad face. Then press the button.", good: ["*click* …Oh, that's terrible. That's PERFECT.", "*click* She looked right into my soul. And my pocket.", "*click* That one's going on a BUS."], bad: ["*click* That's a goose who just had lunch.", "*click* She's… smiling? Can they smile? She's smiling at ME.", "*click* That's her bottom."], honk: ["HONK.", "Honk?", "HONK! HONK!"] };

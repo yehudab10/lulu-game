@@ -35,5 +35,18 @@ building inspector nobody told to go home. The joke is on her, never on them.
 - `ctx.bigshot.say(id)` → a line that person would say here (a bubble's length).
 - Events: `bigshot:hire { id }` · `bigshot:gone { id, how: "fired" | "unpaid" | "left" }` · `bigshot:beat { id, end }` · `bigshot:foil`.
 
-## Done
-(nothing yet)
+- Also: `bigshot:rent` · `bigshot:fry { how, man, verdict, end, place }` · `bigshot:annoyed { by, place, name }` · `bigshot:rude` / `right` / `bought` / `shop` / `sold` · `bigshot:filed { id }` · `bigshot:suit { id, title, tale, good, paid }`.
+- `ctx.highlife.addBill({ id, lines(), billed(), rows() })`: a line of your own on THE BILLS (a yacht's crew, a chopper's fuel).
+
+## Done (2026-12-23, all four, ON)
+1. The entourage: `koppel.js` (hiring), `crew.js` (walking, rooms), `car.js`, `talk.js` + `beats.js` (14 stories), `spoons.js`, `friends.js`. Tests `bigshotrules`, `bigshot`, `bigshotpay`.
+2. One french fry: `fry.js`, `fry-data.js`. Test `bigshotfry`.
+3. The place that annoyed her: `shop.js`, `shop-data.js`. Test `bigshotshop`.
+4. Suing everybody: `suits.js`, `suit-data.js`. Test `bigshotsuit`.
+
+## Hand-over
+- All of it is a coin sink: a store sells back at 0.6 of what she paid, a case always costs, wages only leave. `moneybench` stays as it was.
+- Small doors opened in other features: `places/courts.js` (a speaker's own face in the box; `H.faces`; her first word is no longer cut off when an answer has no emoji; the court's
+  prosecutor comes back after a case that hid him), `highlife` › `addBill`, a guard in `underworld/pickpocket.js`, `dmv/office.js`.
+- Good next steps, none promised: a fifth case (a parking meter), a second restaurant for the fry, her people on the yacht / at the gala through `people()`.
+- Not tried on a real phone or with a real party of friends: only the browser at phone sizes and the party wire in the test.
