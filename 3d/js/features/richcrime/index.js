@@ -7,6 +7,7 @@
 //    office.js 🤫 MR. FEIFER behind his mailboxes (Avenue M): he arranges things · island.js 🐐 the island: a mailbox and Kalman the goat
 //    hidden.js the money out there: out of reach of fines and bills, never one coin more than she sent, and what may bring it out
 //    ziffer.js 💼 Agent Ziffer follows her, politely, till she answers · TAX EVASION is a federal charge
+//    cousin.js 🎓 cousin Dudi (23) and the Kollege: study with him, or a stand-in, a bedsheet river (studio.js) and a building · the dean's table
 //  ctx.richcrime = { on, service (a copy | null), give(fine, charges), lola, hidden (coins on the island), island, debug } · events richcrime:service / richcrime:lola { phase, … }
 //  Nothing pays coins. Nothing in Dina's mode, on Shabbos / Yom Tov, abroad. `?richcrime=0` off. ARCHITECTURE › Rich people's crimes.
 // ─────────────────────────────────────────────────────────────────────────
@@ -22,6 +23,8 @@ import * as M from "./hidden.js";
 import { STORE, ROOM, enter, street } from "./office.js";
 import { islandDebug, fly } from "./island.js";
 import { zifferDebug } from "./ziffer.js";
+import { cousinDebug } from "./cousin.js";
+import { drawPhoto, G as studioG } from "./studio.js";
 
 // ── ⚖️ the judge: a fine, or hours in a vest. He doesn't offer it to somebody who skipped it, or on a federal sheet. ──
 FINE_HOOKS.push((court, { fine, solo }) => {
@@ -72,7 +75,8 @@ ctx.richcrime = {
     /** Coins out of reach (0 = none) · a copy of the island. */
     get hidden() { return live() ? M.amount() : 0; },
     get island() { return S.isle ? JSON.parse(JSON.stringify(S.isle)) : null; },
-    debug: { M, office: { STORE, ROOM, enter, street }, island: islandDebug, fly, ziffer: zifferDebug, S, LOG, FORCE, SWITCH, R, W, VEST, site: siteDebug, lola: lolaDebug, give, grab, addBit, nearestBit, onDuty, offDuty, pin, payOut,
+    get cousin() { return S.cousin ? JSON.parse(JSON.stringify(S.cousin)) : null; },
+    debug: { cousin: cousinDebug, studio: { drawPhoto, G: studioG }, M, office: { STORE, ROOM, enter, street }, island: islandDebug, fly, ziffer: zifferDebug, S, LOG, FORCE, SWITCH, R, W, VEST, site: siteDebug, lola: lolaDebug, give, grab, addBit, nearestBit, onDuty, offDuty, pin, payOut,
         days(n = 1) { for (let i = 0; i < n; i++) dayTick(); return S.played; },
-        reset() { offDuty(true); siteDebug.drop(); zifferDebug.drop(); Object.assign(S, { isle: null, svc: null, played: 0, sheet: { done: 0, skipped: 0 }, wore: null }); Object.assign(S.lola, { n: 0, turns: 0, free: 0, around: -1, met: 0, job: null, blown: 0, crown: 0, owed: null }); LOG.length = 0; saveSoon(); } },
+        reset() { offDuty(true); siteDebug.drop(); zifferDebug.drop(); Object.assign(S, { isle: null, cousin: null, svc: null, played: 0, sheet: { done: 0, skipped: 0 }, wore: null }); Object.assign(S.lola, { n: 0, turns: 0, free: 0, around: -1, met: 0, job: null, blown: 0, crown: 0, owed: null }); LOG.length = 0; saveSoon(); } },
 };

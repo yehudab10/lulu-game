@@ -78,6 +78,13 @@ export const TALES = [
         money: ["You PAID? By yourself? On the sidewalk? We've been telling it to the trainees."], ima: ["You paid what you owe. Out loud. I told the whole block. I told people who don't live on the block."], law: ["Ziffer came by. He was HUMMING. What did you do to him?"],
         hall: ["You're the one with the sticker! Can I see it? …It's smaller than I thought."] }, { marks: { trusted: 2 }, saw: ["gold"] }),
 
+    e("dudiProf", "richcrime:cousin", x => x.phase === "end" && x.how === "wonder", 2, "got Cousin Dudi into Kollege, and he's a professor", {
+        ima: ["Dudi is a PROFESSOR. DUDI. Your aunt called me crying. I called her back crying. We're still on the phone."], street: ["Your cousin counts pigeons for a LIVING now? I've been doing it for free!"], food: ["Your cousin comes in for our crusts. A professor! He tips in feathers."], desk: ["My son's in your cousin's class. It's on the roof. He's never been so happy."] }, { marks: { kind: 1 }, saw: ["gold", "feldman"] }),
+    e("dudiFlood", "richcrime:cousin", x => x.phase === "end" && x.how === "flood", 2, "got Cousin Dudi into Kollege, and he flooded the library", {
+        ima: ["Your aunt isn't speaking to me. She's speaking to me about how she isn't speaking to me. A LIBRARY, Lulu."], street: ["I had a book out from that library. It's a sponge now. It's a better sponge."], hall: ["Water damage, library, one bathtub. We had to print a new form."] }, { marks: { wild: 1 }, saw: ["gold"] }),
+    e("dudiHem", "richcrime:cousin", x => x.phase === "found", 3, "put {her} cousin in a rowing picture on a bedsheet", {
+        street: ["The river has a HEM! I'm hanging it on my fridge!", "Do you know what thread count that river is?"], ima: ["That's MY bedsheet, Lulu. I know that sheet. I was looking for that sheet."], shop: ["We sell that river. Queen size. It comes with pillowcases."], food: ["Is that a NOODLE in the boat?"], desk: ["The rowing coach saw the picture. He's lying down."] }, { marks: { crooked: 1 }, saw: ["gold", "kvetchman"] }),
+
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],

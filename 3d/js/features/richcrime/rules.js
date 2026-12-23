@@ -1,5 +1,5 @@
 // features/richcrime/rules.js — 🐐 the maths, PURE (no DOM, no ctx): Node runs it in scripts/tests3d/richcrimerules.js.
-import { VEST, LOLA, ISLE, TAX } from "./data.js";
+import { VEST, LOLA, ISLE, TAX, DUDI } from "./data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** A small stable hash → [0, 1). */
@@ -63,3 +63,15 @@ export function simIsle(n, days, u, { how = "pay", leak = 0, court = 0.5 } = {})
     }
     return home(h);
 }
+
+// ══ 🎓 cousin Dudi ══
+/** Does the dean take him? f: { know 0–5 (what he learned), sat (somebody else did the test), act "birds" | "boat" | "", clues, gift (index | -1), said (how the interview went, −2 … 2), tries } */
+export function deanP(f) {
+    const P = DUDI.p; let p = P.base + (f.sat ? P.sat : P.know * (f.know || 0)) + (f.act === "birds" ? P.birds : f.act === "boat" ? P.fake - P.clue * (f.clues || 0) : 0) + (f.gift >= 0 ? DUDI.gifts[f.gift][2] : 0) + P.say * (f.said || 0) + P.again * Math.min(4, f.tries || 0);
+    return clamp(p, P.min, P.max);
+}
+/** A played day at the Kollege for somebody who came in by the back door: the chance it's noticed. */
+export const noticedP = f => (f.sat || f.act === "boat" ? clamp(DUDI.out + (f.act === "boat" ? DUDI.outClue * (f.clues || 0) : 0) + (f.gift >= 1 ? DUDI.outGift * f.gift : 0), 0.04, 0.5) : 0);
+/** At the end of his term: does he turn out wonderful? */
+export const wonderP = f => clamp(f.sat ? DUDI.good.crooked + (f.act === "birds" ? 0.15 : 0) : DUDI.good.honest + DUDI.good.know * (f.know || 0), 0, 0.97);
+export const floodOf = u => Math.round((DUDI.flood[0] + u * (DUDI.flood[1] - DUDI.flood[0])) / 10) * 10;

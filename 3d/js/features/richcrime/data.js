@@ -1,7 +1,7 @@
 // features/richcrime — 🐐 RICH PEOPLE'S CRIMES (roadmap 94, ci/richcrime): every number, every word. Plan: 3d/docs/next/ci-richcrime.md.
 // Nothing here ever pays coins: each road is a price, a risk or some bending over (rules.js; proven in scripts/tests3d/richcrimerules.js).
 
-export const SWITCH = { on: true, vest: true, isle: true };
+export const SWITCH = { on: true, vest: true, isle: true, cousin: true };
 
 // ══ 🦺 COMMUNITY SERVICE ══ an hour = one piece of litter. No clock runs: she stops, comes back, or pays the fine after all.
 export const VEST = {
@@ -48,19 +48,19 @@ export const VEST_L = {
     paid: "So you'll pay. *folds the vest very slowly* I had such hopes for your knees.",
     broke: n => `That's ${n}. You have less. The vest is free. The vest has always been free.`,
     done: [
-        "*stands up out of the chair* …{h} hours. I'm STANDING. Do you know the last time I stood? Look at this block! You can see the SIDEWALK! It has a COLOR!",
+        "*jumps up* …{h} hours. I'm STANDING. Do you know the last time I stood? Look at this block! You can see the SIDEWALK! It has a COLOR!",
         "That's it, Bruck. I'm writing 'satisfactory.' I've only written it twice. The other one was me.",
     ],
     doneBreaks: "{h} hours, with more breaks than the bus company. But the block is clean, and I'm a realist. Sign here. And here. And give me back the stick.",
     after: ["No hours, no vest. Go home. Drop something on the way, I'll see you in court.", "Sit? There's one chair. I'm in it. I've been in it since 1995."],
     busyLola: "Shh. I'm watching Bruck work. *squints* …She's got a longer stride today. …Wait.",
-    halfway: "*from the chair* Halfway! You missed one! …No you didn't. I say it to everybody.",
+    halfway: "Halfway! You missed one! …No you didn't. I say it to everybody.",
     walletAsk: "A wallet. With a library card, eleven coins, and a photo of a kugel. \"Shmuel Fink.\"",
     walletOpts: ["Bring it to Mrs. Wasserman", "Put it in the garbage bag and say nothing"],
-    walletGood: "Shmuel Fink! He's been retracing his steps since TUESDAY. *crosses out an hour* You didn't bend for that one. You did something else for it.",
+    walletGood: "Shmuel Fink! He's been retracing his steps since TUESDAY. *writes* I'm crossing out an hour. You didn't bend for that one. You did something else for it.",
     walletBad: "…It's in the bag. It's garbage now. I'm going to think about Shmuel Fink tonight. And the kugel.",
     ticket: "I threw away my own evidence.",
-    bird: ["*the pigeon does not move*", "Shoo. …Please shoo. Sir."],
+    bird: ["He's not moving. He KNOWS I'm here.", "Shoo. …Please shoo. Sir."],
     birdOff: "He's going to tell the others.",
     gum: ["Come… ON…", "It's STRETCHING.", ""],
     runs: ["Hey! HEY! Come back, you're my HOUR!", "It's doing this on purpose."],
@@ -109,13 +109,13 @@ export const LOLA_L = {
     howYes: { nice: "Nice. Ooh. I'll have to do research.", quiet: "Mysterious. I like it. I'm already not talking.", me: "The full Lulu. *cracks her knuckles* Heaven help this block." },
     rule: "One thing. Don't come near the table while I'm working. People can count to two.",
     broke: n => `${n}. I'm almost you, so I know almost exactly how much you don't have.`,
-    hiss: ["*through her teeth* What are you DOING here?", "Go AWAY. I'm being you.", "There's TWO of us, genius!"],
+    hiss: ["What are you DOING here? Shoo!", "Go AWAY. I'm being you.", "There's TWO of us, genius!"],
     bossSees: ["Bruck? …BRUCK? I'm looking at the vest and I'm looking at YOU.", "I need my other glasses."],
     two: "*lifts her glasses, looks at one, looks at the other* …Why are there two of you?",
     twoOpts: ["\"We're sisters\"", "\"SHE'S the fake. I mean I am. I mean…\"", "Walk away backwards"],
-    sisters: { yes: "Sisters! Of course. Same eyes. *to Lola* You got the knees. Back to work.", no: "I know your mother, Bruck. I know how many she had. She TOLD me how many. For an HOUR." },
+    sisters: { yes: "Sisters! Of course. Same eyes. And YOU got the knees. Back to work.", no: "I know your mother, Bruck. I know how many she had. She TOLD me how many. For an HOUR." },
     fake: { yes: "One of you stick out your tongue. …You BOTH did it. *writes for a long time* Fine. Half each. The county loves a bargain.", no: "The fake one is the one with a car. That's you. Hello, Judge? It's Wasserman. Yes, STANDING." },
-    back: { yes: "*blinks* …There was one. There was always one. I should drink more water.", no: "Bruck. I can see you. You're walking backwards into a mailbox." },
+    back: { yes: "*squints* …There was one. There was always one. I should drink more water.", no: "Bruck. I can see you. You're walking backwards into a mailbox." },
     caughtHead: n => `ONE ${n}, TWO VESTS: JUDGE ASKS WHO, EXACTLY, IS SERVING HIS SENTENCE`,
     // it's over: what she writes, and what comes of it
     ok: "Done. Nobody looked twice. One man looked once and a half. I kept the bag, I like the bag. — You (Lola)",
@@ -133,7 +133,7 @@ export const LOLA_L = {
     turnNo: "*nods slowly* That's what I'd say. If I were you. And I was.",
     turnDone: "Look at that sidewalk. You bent like me! Nobody bends like me! *hugs her* The next one's on the house. I mean it. I mean it like you'd mean it.",
     free: "On the house. I owe me one.",
-    done: "Mrs. Wasserman, squinting: \"Lola, is it? You've gotten better at this. You remind me of somebody.\"",
+    done: "*squints* Lola, is it? You've gotten better at this. You remind me of somebody.",
 };
 // ══ 🐐 SOMEWHERE QUIET ══ an island that is one mailbox and a goat. What is there is out of everybody's reach. Hers too, a little.
 export const ISLE = {
@@ -183,25 +183,25 @@ export const FEIFER = {
     paperOpts: n => [`A new paper · ${n} out of what's there`, "Fly out and talk to the goat", "Not now"],
     paperNew: "*prints* One copy. I put it in the box myself this time. I wore a hat. He ate the hat.",
     abroad: "", shut: "\"CLOSED. DON'T KNOCK. WE CAN HEAR YOU THINKING ABOUT IT.\"", label: "🤫 Mailboxes",
-    bubble: ["*opens a drawer, looks in, closes it*", "*waters a plastic plant*", "*whispers to box 212*", "Did you hear a pen click? I heard a pen click."],
+    bubble: ["Did I close that drawer? I closed it. …I'll open it and check.", "The palm is plastic. I water it anyway. It's only polite.", "*whispers* Box 212, sit. SIT.", "Did you hear a pen click? I heard a pen click."],
 };
 export const ISLE_L = {
     title: "🐐 THE ISLAND", tagline: "population: him", goat: "Kalman",
     first: "This is IT? This is the island? …I've had bigger sandwiches.", back: "Still here. Still one mailbox. He's put on weight.",
     box: "Put the paper in the mailbox", boxFull: "Read the mailbox", boxClose: "He's right behind me. If I open that box he eats a company.",
-    posted: "*clank* …And that's my company. In a box. On a beach. With a goat looking at it.",
+    posted: "*clunk* …And that's my company. In a box. On a beach. With a goat looking at it.",
     bite: ["HEY! That was the DATE! …Fine. We were founded sometime.", "NOT THE SIGNATURE! That was the only part I understood!", "…He ate the whole thing. He's chewing my company."],
-    gone: "So the paper's in the goat. *to the goat* You're a vault now. You're a vault with a beard.",
+    gone: "So the paper's in the goat. …You're a vault now, Kalman. A vault with a beard.",
     pail: "Open his lunch pail", pailLine: "Somebody packs him a lunch. There's a NOTE in it. \"Be good. —F.\"", pailEmpty: "He licked it clean. He licked the note.",
     hat: "Throw him the hat", hatLine: "It's a nice hat, Kalman! It's STRAW! …He's having the brim first. He has manners.",
     sing: "Sing to him", singLine: ["*sings very badly* …He closed his eyes. I think it's the high notes.", "*sings the pizza commercial* He knows this one."],
-    talk: "Scratch his chin", talkLine: ["*meh-eh-eh* He leans in. We have an understanding. I don't know what it is.", "He's the mayor here. And the bank. And the police. He's handling it well."],
+    talk: "Scratch his chin", talkLine: ["He leans in. We have an understanding. I don't know what it is.", "He's the mayor here. And the bank. And the police. He's handling it well."],
     chair: "Sit in the chair", chairLine: ["No phone. No bills. No Ima. One minute of this and I'd confess to anything.", "This is what rich people pay for. Sitting. Near a goat."],
     plane: "Get in the seaplane", planeAsk: "The paper's still in my hand. The company isn't anywhere yet.", planeOpts: ["Go back and post it", "Give it to the goat and go home"],
     sign: ["1 ISLAND ROAD", "NO FLYERS"], tag: n => n, read: (n, h) => `"${n}." ${h ? `There are ${h} umbrellas in here, on paper.` : "Empty. An honest company."}`,
     newPaper: "He looks at the new paper. He looks at me. …He's FULL. Quick, before he isn't.",
     letters: { talks: "KVETCH 1450, just now: \"We're live with a goat, folks! Sir, whose island is it?\" \"Meh-eh-eh.\" \"…LULU? You heard it here first!\" — thought you should know. Mrs. Glick",
-        ate: "*typed very small* The goat has eaten the only copy. He is in good health. You are not, on paper. Come see me. — F." },
+        ate: "(typed very small) The goat has eaten the only copy. He is in good health. You are not, on paper. Come see me. — F." },
     zeitlin: "I'm your accountant. I found out you own an island from a RADIO. I'm not angry. I'm adding it to the angry column.",
     head: { paper: n => `"DEFINITELY NOT HERS": ${n} HAS AN ISLAND. POPULATION: ONE GOAT. GOAT DECLINES TO COMMENT.`, talks: n => `GOAT TELLS ALL. ${n}'S ISLAND "MEH," SAYS SOLE RESIDENT.`, secretary: n => `SECRETARY ASKED TO BOOK A SEAPLANE. ASKS THE SHMOOZE WHY ${n} NEEDS ONE.` },
     row: "Your island", rowSub: h => (h ? `${h} coins, out of reach. Mostly.` : "Nothing there but Kalman."), rowEaten: "Kalman ate the only copy.", rowFound: "A man with a briefcase would like a word.", rowFrozen: "Sealed until the judge has spoken.",
@@ -214,23 +214,129 @@ export const ZIF = {
         paper: "Ms. Bruck. I read about your island. Lovely picture of the goat. I'll be by. Don't tidy up. — Ziffer, Revenue & Regret", talks: "Ms. Bruck. I heard the goat. I played it to my supervisor. He cried. I'll be by. — Ziffer, Revenue & Regret" },
     late: "Ms. Bruck. I walked behind you for days. My shoes are finished. I've written it all down, and I've given it to a judge. I'm sorry. I liked our walks. — Ziffer",
     follow: ["No rush!", "Don't mind me. I'm just walking. In the same direction. As you.", "Take your time! I have a sandwich!", "Lovely evening for a declaration.", "I'll be right here. Behind you. Respectfully."],
-    hi: n => `Ms. Bruck. Ziffer. Revenue and Regret. *opens the briefcase, there's one sheet of paper in it* I have ONE question. There's an island, and there's a goat, and there's ${n}. Whose is that?`,
-    hiAgain: "Ms. Bruck. *warmly* The island. Whenever you're ready.",
+    hi: n => `Ms. Bruck. Ziffer. Revenue and Regret. *opens the briefcase* One sheet of paper. ONE question. There's an island, and there's a goat, and there's ${n}. Whose is that?`,
+    hiAgain: "Ms. Bruck! The island. Whenever you're ready.",
     opts: (n, e) => [`"Mine. I'll pay what I owe." · ${n}`, "\"What island?\"", `"You must be thirsty." (an envelope) · ${e}`, "\"It's the goat's money.\"", "\"Not now\""],
     paid: ["*stamps it, very softly* Do you know how often somebody just SAYS it? *blows his nose* I'm going to frame this. Here's a sticker.", "\"I PAID.\" It's a good sticker. I had them made. Nobody's ever gotten one."],
     broke: n => `It comes to ${n} more than the island has. *closes the briefcase* I can wait. I'm a waiter by nature.`,
     denyYes: "*looks at his paper* …It could be a coffee stain. It COULD be. It has a mailbox, but so do some stains. Good day, Ms. Bruck.",
     denyNo: "It's on your key ring, Ms. Bruck. The key says ISLAND. *sighs* I so wanted it to be a stain.",
-    envYes: "*looks into the cup for a while* …What a good coffee. What was I holding? I was holding something. *he puts the briefcase down and walks away without it*",
-    envNo: "Ms. Bruck. I have a sticker for people who pay, and I have THIS for people who don't. *it's another piece of paper* I'm very disappointed in the coffee.",
-    goatGo: "The GOAT'S. *writes 'goat'* Then I'll have to interview the goat. I've never been on a seaplane. *he's trying not to smile*",
+    envYes: "*looks into the cup for a while* …What a good coffee. What was I holding? I was holding something. …No? No. Good day.",
+    envNo: "Ms. Bruck. I have a sticker for people who pay, and I have THIS for people who don't. It's a form. I'm very disappointed in the coffee.",
+    goatGo: "The GOAT'S. *writes* G, O, A… Then I'll have to interview the goat. I've never been on a seaplane. …Do I need a hat?",
     goatWin: "Ms. Bruck. I interviewed your goat. He ate form 1, form 2, my tie and the pen. There's no file. I had a wonderful time. He says he's keeping some of it. Case closed. — Ziffer",
     goatTalk: "Ms. Bruck. The goat was very forthcoming. He nodded at your picture. TWICE. I've passed it to a judge. — Ziffer",
     not: "Of course. *closes the briefcase* I'll be behind you.",
-    court: { guilty: "The judge has kept some of your umbrellas. The rest are in the envelope. I was never here. — F.", free: "\"Dismissed.\" *there's a small drawing of a goat dancing* Your island is open again. — F." },
+    court: { guilty: "The judge has kept some of your umbrellas. The rest are in the envelope. I was never here. — F.", free: "\"Dismissed.\" (There's a small drawing of a goat, dancing.) Your island is open again. — F." },
+};
+// ══ 🎓 COUSIN DUDI ══ he is 23 and he wants to go to Kollege. There are two roads.
+export const DUDI = {
+    sitter: 350, photo: 200,
+    gifts: [["A chair", 300, 0.08], ["A wing", 2500, 0.25], ["A building", 12000, 0.45]],      // what she gives · coins · how much easier the dean finds it
+    ask: 5, tired: 1,                                 // questions a session · played days till his head has room again
+    p: { base: 0.12, know: 0.09, birds: 0.2, sat: 0.42, fake: 0.24, clue: 0.07, say: 0.12, again: 0.06, min: 0.05, max: 0.95 },
+    wait: 2, term: 4,                                 // days till he may apply again · a term
+    out: 0.12, outClue: 0.05, outGift: -0.02,         // a played day at the Kollege: somebody looks at the picture
+    good: { honest: 0.45, know: 0.1, crooked: 0.35 }, // …and how he turns out
+    flood: [150, 400],
+    charge: "ADMISSIONS FRAUD (WITH A BOAT)",
+};
+export const DUDI_L = {
+    name: "Cousin Dudi", emoji: "📓", color: "#00796B",
+    hi: ["LULU! Cousin! I'm applying! Fifth time! They know my coat!", "I'm basically already a student. I have the bag.", "The Registrar said 'next.' That's practically yes."],
+    first: "So basically they want three things. A test, an ACTIVITY, and that I should stop sitting on the radiator. I'm a very deep person, Lulu, but on paper I'm nothing.",
+    rows: { study: "\"Sit down. We're studying.\"", act: "\"What do you DO all day?\"", feifer: "\"I know a man\"", dean: "\"Let's go see the dean\"", no: "\"Later, Dudi\"" },
+    feifer: "A MAN? What kind of man? …With mailboxes? Lulu, that's so SPECIFIC.",
+    feiferDone: "*winks with both eyes* The man. Yes. I'm saying nothing. I'm saying it to everybody.",
+    tired: "My head's full. If I put in one more thing, my phone number falls out. Tomorrow.",
+    full: "I know it ALL. Ask me. No, don't ask me, I'm keeping it in. *holds his ears*",
+    studyHi: "Okay. I'm ready. *puts the pencil behind his ear, it falls, he puts another one* Hit me.",
+    // his answer · what makes it stick (right) · two that don't
+    quiz: [
+        { q: "What's the capital of France? …F! It's F! That's a capital F!", a: ["Paris. Like the bakery on Avenue J", "Correct!", "France. It's the capital of itself"], right: 0, ok: "Paris! PARIS! With the cheese danish! I'll never forget it. I'm hungry, but I'll never forget it.", bad: "F it is. I'm writing it down." },
+        { q: "Seven times eight. Easy. It's a lot.", a: ["Close enough", "56. Five, six, seven, eight", "Use your phone"], right: 1, ok: "Five, six, seven, eight! It's a DANCE! Math is a DANCE! Why did nobody tell me?!", bad: "I'll put 'a lot.' They can't say it's not a lot." },
+        { q: "Who wrote 'Romeo and Juliet'? I want to say… Romeo.", a: ["Juliet", "Shakespeare. He never shook a spear in his life", "It wrote itself"], right: 1, ok: "SHAKE… SPEAR. *shakes a pencil* I've got it. I've got it in my ARM.", bad: "That makes sense. Who else would know so many details?" },
+        { q: "What does a thermometer measure? Therms.", a: ["Therms, sure", "Mothers", "Heat. Same as Ima's hand on your forehead"], right: 2, ok: "HEAT! So Ima's hand is a thermometer! My whole CHILDHOOD was science!", bad: "Therms. Knew it. Next." },
+        { q: "The heart has how many chambers? One. Mine's just big.", a: ["Four. Like an apartment. With no kitchen", "One big one", "Depends who you ask"], right: 0, ok: "Four rooms and no kitchen. That's a dorm! The heart is a DORM! Lulu, I'm crying.", bad: "One big one. Beautiful. I'm leaving it like that." },
+        { q: "Water boils at… when Bubbe says so.", a: ["212. Bubbe checks it with a look", "When it's ready", "Never. Not if you watch it"], right: 0, ok: "Two hundred and twelve! That's the bus to Bubbe's! I take the BOILING BUS!", bad: "I'm putting 'Bubbe.' With an E." },
+    ],
+    studied: (n, k) => (n >= 4 ? `FIVE things! I came in with none! I'm a Kollege all by MYSELF! (He knows ${k} of 5.)` : `Some of it went in. I felt it go in. (He knows ${k} of 5.)`),
+    act: "What do I DO? Basically nothing. I get up, I feed the birds, I feed the other birds, then it's supper.",
+    actOpts: ["\"What birds?\"", "\"We can't write 'nothing'\""],
+    birds: "On the roof! Two hundred and fourteen! I know them all by name. Gershon has the bad foot. Tzivia only comes Tuesdays. When it rains I hold an umbrella. …What? Why are you looking at me like that?",
+    birdsYes: "THAT'S an activity? That's just being home! *writes it down, very slowly, with his tongue out* 'Pigeons. All of them.'",
+    birdsNot: "No, you're right. 'Nothing' has seven letters. That's not nothing.",
+    haveAct: "I'm the pigeon man. On PAPER now. Gershon's going to be unbearable.", haveBoat: "I'm a rower. I've been a rower since Thursday. My arms hurt just from saying it.",
+    dean: "The DEAN? Now? *wipes his hair* …Is my hair better? It's worse. If I start talking about kugel, kick me.",
+    notReady: "With what? I've got a coat and a smile! We need a test, Lulu. And an ACTIVITY.",
+    in: "I'm IN! I'm a STUDENT! I have a CARD! The picture on it is me! They let me choose!",
+    waits: d => `They said come back in ${d === 1 ? "a day" : d + " days"}. I said I'd wait here. They said please don't. I'm waiting here.`,
+    atWork: ["*at a bench, reading a book* Shh. I'm at the good part. It's a dictionary. It's all good parts.", "I raised my hand today! It was to go to the bathroom! But I raised it!"],
+    wonder: ["Professor says nobody ever counted them before. Two hundred and FIFTEEN now. Tzivia had news.", "I'm an assistant professor of birds. I have a DESK. Gershon sits on it. It's his office too."],
+    cart: ["Phone cases! Half price! Slightly wet! …Hi, Lulu.", "I'm between Kolleges. It's nice here. You meet everybody going in."],
+};
+export const STUDIO = {
+    pitch: "*whispering* A cousin. Everybody has a cousin. Kollege wants a test and an activity. I have a gentleman of forty-four who has been eighteen for years. And I have a bedsheet with a river on it.",
+    rows: { menu: "\"My cousin needs to get into Kollege\"", sit: n => `Somebody else sits his test · ${n}`, pic: n => `A picture of him rowing · ${n}`, no: "Something else" },
+    ask: "*whispering* What is the boy missing?", all: "The boy has everything. Except the boy.",
+    sat: "*slides it over* Perfect score. He spelled his own name wrong. He was nervous, he's only been Dudi since breakfast.",
+    pic: "*pulls a string, a bedsheet falls down, there's a river on it* We don't say 'fake.' We say… early.",
+    name: "The river", title: "📷 THE RIVER", tagline: "it's a bedsheet",
+    dudi: ["Where's the water?", "It's on the SHEET, Dudi.", "Ohhh. It looks cold."],
+    boatQ: "So what does he row?", boat: [["The bathtub", 2], ["The kugel pan. It's a very big pan", 3], ["The canoe from the sandwich shop's roof", 1]],
+    oarQ: "And with what?", oar: [["The broom", 2], ["A pizza peel", 2], ["A real oar", 0]],
+    faceQ: "Now what's he feeling?", face: [["\"Smile!\"", 1], ["\"You're racing. You're losing. You're cold.\"", 0], ["\"Wave to Ima!\"", 2]],
+    boatSay: ["It has a DRAIN, Lulu. Is that good? In a boat?", "It's still warm! …I found a noodle!", "It says HOAGIES on the side. I'll put my arm over it."],
+    oarSay: ["I'm sweeping the ocean!", "Order up! …Sorry. Ship ahoy.", "Oh, it's HEAVY. People do this for FUN?"],
+    click: "Hold it. Hold it. *FLASH*", after: "*looks at the picture* I look like I've done this my whole life. I've been in a bath twice this week and I look like an OLYMPIAN.",
+    noticed: ["Nobody will ever look twice.", "Nobody will look three times.", "If anybody looks at the left side, faint."],
+};
+export const DEAN = {
+    name: "Dean Grobstein", emoji: "🎓", color: "#5D4037",
+    hi: ["Dudi Bruck. *opens a folder, it's thick* I have your last four applications here. One is on a napkin.", "Mr. Bruck. Again. *moves the plant off the radiator* Sit. On a CHAIR."],
+    test: { sat: "A perfect score. PERFECT. I've been dean for nineteen years. So, Mr. Bruck. Just for my own pleasure. Seven times eight?", know: k => `You sat the test. You got ${40 + k * 11}. It's the first number you've ever gotten. So tell me. Seven times eight?` },
+    testOpts: ["Let him answer", "Kick him under the table", "Answer for him"],
+    testSay: { know: "Five… six… SEVEN, EIGHT! *he's dancing* FIFTY-SIX!", dont: "…A lot.", kick: "OW! …Fifty… SIX! Fifty-six ows!", her: "She asked HIM, Ms. Bruck. *writes something down* It's fifty-six. I know it's fifty-six." },
+    pic: "And you ROW. *holds up the photograph* I rowed myself. Which end of the boat is the front?",
+    picOpts: ["Let him answer", "\"He's very modest about it\"", "\"Look! A bird!\""],
+    picSay: ["The end that's… first. The end that gets there FIRST.", "*looks at the picture* So am I, Ms. Bruck. So am I.", "*all three look out the window* …That's a pigeon. That's a perfectly ordinary pigeon."],
+    birds: "'Pigeons. All of them.' *takes off his glasses* …All of them?", birdsSay: "Two hundred and fourteen. Gershon's the one on your windowsill. He has a bad foot. He likes you. He doesn't like everybody.",
+    birdsDean: "*looks at the window for a long time* …I've been feeding him my crusts. I thought he was just… some pigeon. Gershon.",
+    gift: "Is there… anything else you'd like to put in the folder?", giftOpts: g => g.map(x => `${x[0]} for the Kollege · ${x[1]}`).concat(["\"Just him\""]),
+    giftSay: ["A chair. *sits on it* …It's a good chair.", "A WING. *has to sit down* The birds will be so pleased. I mean the students.", "A BUILDING! *stands up, sits down, stands up* WITH A ROOF?!"],
+    nameAsk: "And whose name goes on it?", names: n => [`The ${n} Hall`, "Not Because of My Cousin Hall", "The Center for Rowing (Indoor)"],
+    just: "Just him. *looks* …He's waving at the pigeon. I see.",
+    yes: "*closes the folder* Mr. Bruck. Welcome to Brooklyn Kollege. Try to stay off the radiator.", no: "*closes the folder* Not this time, Mr. Bruck. But it was the best one yet. Nobody cried and nothing was on a napkin.",
+    // somebody looked at the picture
+    outLetter: "Ms. Bruck. I showed the rowing coach your cousin's photograph. He asked why the river has a hem. Please come and see me. — Dean Grobstein",
+    outHead: n => `"THE RIVER HAS A HEM": ${n}'S COUSIN ROWED INTO KOLLEGE ON A BEDSHEET`,
+    outHi: "This is your cousin's photograph. THIS is a magnifying glass. Ms. Bruck. There's a curtain rod in the river.",
+    outOpts: ["Tell him everything", "\"It's a very clean river\"", "\"Would a second building help?\" · 5000"],
+    truth: "*quietly* …He really does know the pigeons, doesn't he. All right. He sits the test himself. In a chair. If he passes, he stays, and THIS goes in my drawer. I like it. I'm not saying I don't like it.",
+    lie: "*holds it up to the light* It says 'machine wash warm.' I'm sorry, Ms. Bruck. This one goes to a judge. And your cousin goes home.",
+    second: "…Where would we PUT it? *puts the photograph away* I never saw a hem.", secondNo: "*points at the door* I have ONE chair, ONE wing and ONE conscience, Ms. Bruck, and they're all bolted down.",
+};
+export const DUDI_END = {
+    letter: { in: "Dear Lulu! I'm in KOLLEGE! There's a desk with my NAME in it! I put it there! With a PEN! They said not to! — Dudi",
+        wonder: "Dear Lulu. I gave a talk today. About Gershon. People CLAPPED. The dean cried on a bird. They're giving me a class to teach. It's on the roof. Come. Bring crumbs. — (Assistant Professor!) Dudi",
+        flood: n => `Dear Lulu. So the rowing team asked me to show them. In the library. It's a long story and it's ${n} coins. The books float, which I think is INTERESTING. I'm home now. — Dudi`, home: "Dear Lulu. They took back the card. They let me keep the string. I'm okay. I told Gershon. He took it hard. — Dudi" },
+    floodHead: "STUDENT FLOODS LIBRARY. \"I'M A ROWER,\" HE EXPLAINS.",
+    court: [
+        { who: "BAILIFF", p: "bailiff", text: "A character witness, Your Honor. He says he's a professor. There's a pigeon on him." },
+        { who: "PROFESSOR DUDI", p: "rc_dudi", text: "She sat with me five questions a day, Your Honor. Nobody ever sat with me for ONE. Also Gershon says hello." },
+        { who: "JUDGE", p: "judge", text: "*to the pigeon* The court thanks the witness. Both of them." },
+    ],
 };
 /** What the court knows about these (ctx.law.addCharge). */
 export const CHARGES = [
+    { key: "ADMISSIONS FRAUD", name: DUDI.charge, weight: 2,
+        cop: ["We know about the boat. We know about the bedsheet. We don't know about the noodle.", "There's a professor downtown who'd like a word. He brought a magnifying glass."],
+        lulu: ["He LOOKED like a rower!", "It was an indoor river! They exist!"],
+        defense: "Your Honor, my client bought her cousin a river. Which of us can say we've done as much?",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: a photograph of a river. Exhibit B: the river. It's queen size." },
+            { who: "JUDGE", p: "judge", text: "Is that… a noodle? *puts on the other glasses* Order. ORDER. It IS a noodle." },
+        ], nudge: "none" },
     { key: TAX.charge, name: TAX.charge, weight: 3,
         cop: ["There's an island with your name on it. Well. With \"Definitely Not\" and then your name on it.", "Revenue and Regret says hello. Mostly Regret."],
         lulu: ["It's a MAILBOX! How do you evade in a MAILBOX?!", "I want to speak to my goat!"],

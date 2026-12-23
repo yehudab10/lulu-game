@@ -24,4 +24,18 @@ Three things money buys that it shouldn't, each with ONE person she'll remember,
 ## Events for others
 `richcrime:service` { phase: "given" | "piece" | "done" | "skipped" | "paid" } · `richcrime:lola` { phase: "hired" | "seen" | "done", how } · `richcrime:hidden` { phase: "in" | "out" | "found" | "settled", n, how } · `richcrime:papers` { what } (something a raid on her computer could find) · `richcrime:cousin` { phase, how }
 
-## Log
+## State (2026-12-23): all three built, ON
+Files: see the header of `features/richcrime/index.js`. Tests: `richcrime`, `richcrimevest`, `richcrimelola`, `richcrimeisle`, `richcrimetax`,
+`richcrimecousin`, `richcrimeriver` (each about a minute, `--shots` with `SMOKE3D_FAST_SCALE=1` for full-size pictures), `richcrimerules` (Node).
+What other files got: `law/court.js` (FINE_HOOKS, WITNESSES), `core/talkcam.js` (the dialog option `framed: true`), `heist/bank.js` (our three rooms on
+TOWN_INTERIORS: a NEW room of ours reached from another room must be added there or the town is packed away behind her), `connect/tales.js` + `leads.js`.
+
+## Good to know
+- A joke inside *stars* is ACTED, never shown (core/showit.js). The words outside must carry the line.
+- A room straight into a room goes through `island.js › step`.
+- Litter lies on the building side of the walk; in a test stand her there too, or a car gets her.
+
+## Left (none of it blocks)
+- Lakewood has the vest and Lola, but Mr. Feifer only has a front in Midwood.
+- `richcrime:papers` waits for ci/computer's raid; a yacht / a painting as a way to move umbrellas (ctx.yacht, ctx.art) once those are on main.
+- Lola in more places: today she stands by the courthouse only.

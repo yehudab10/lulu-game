@@ -3,7 +3,7 @@ module.exports = function kit(t, { shots = process.argv.includes("--shots") } = 
   const g = c => t.game(c), D = "ctx.richcrime.debug", step = async (name, fn) => { try { await fn(); } catch (e) { t.check(`${name}: no exception`, false, String((e && e.stack) || e).slice(0, 500)); } };
   const dlg = () => t.L(`(() => { const d = document.querySelector("#dialog"); if (!d || !d.classList.contains("open")) return { closed: true }; const o = [...d.querySelectorAll(".opt")]; return { opts: o.length ? o.map(b => b.textContent.trim()) : null, text: (d.querySelector(".text") || {}).textContent || "", name: (d.querySelector(".name") || {}).textContent || "" }; })()`);
   const said = [];
-  const next = async () => { const d = await dlg(); if (d.closed || d.opts) return d; said.push(d.name + ": " + d.text); await t.L(`import("./js/core/dialog.js").then(m => { m.dialogFastForward(); if (m.isOpen() && !m.isChoiceOpen()) m.closeDialog(); return true; })`); await t.frames(5); return { said: d.text }; };
+  const next = async () => { let d = await dlg(); if (d.closed || d.opts) return d; const early = d.name + ": " + d.text; await t.L(`import("./js/core/dialog.js").then(m => (m.dialogFastForward(), true))`); d = await dlg(); if (d.closed || d.opts) { said.push(early); return d; } said.push(d.name + ": " + d.text); await t.L(`import("./js/core/dialog.js").then(m => { m.dialogFastForward(); if (m.isOpen() && !m.isChoiceOpen()) m.closeDialog(); return true; })`); await t.frames(5); return { said: d.text }; };
   /** Read on until there is something to choose (→ the options) or it's over (→ null). */
   const toOpts = async (max = 60) => { let shut = 0; for (let i = 0; i < max; i++) { const d = await next(); if (d.opts) { await t.L(`import("./js/core/dialog.js").then(m => (m.dialogFastForward(), true))`); await t.frames(3); return d.opts; } if (d.closed) { if (++shut > 6) return null; await t.frames(5); } else shut = 0; } return null; };
   const pick = async re => { const o = await toOpts(); if (!o) return null; const s = o.find(x => re.test(x)); if (!s) return null; await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => b.textContent.trim() === ${JSON.stringify(s)}); b.click(); b.click(); return true; })()`); await t.frames(6); return s; };
@@ -20,5 +20,7 @@ module.exports = function kit(t, { shots = process.argv.includes("--shots") } = 
   const stand = (x, z, fx = null, fz = null) => g(`(() => { const F = ctx.foot.debug.F, n = ctx.world.road.nearest(${x}, ${z}, ctx.car.s, {}); F.pos.x = ${x}; F.pos.z = ${z}; F.s = n.s; F.d = n.d; ${fx == null ? "" : `F.h = F.yaw = Math.atan2(${fx} - ${x}, ${fz} - ${z}); if (F.lulu) F.lulu.obj.rotation.y = F.h; if (ctx.cam.free) ctx.cam.free.yaw = F.h;`} return true; })()`);
   /** ✋ (the controller's own button). */
   const act = async () => { await t.tap(0); await t.frames(2); };
-  return { hour, act, g, D, step, dlg, next, toOpts, pick, drain, said, pic, midwood, stand, shots };
+  /** Read on until `cond` (a page expression) is true. */
+  const until = async (cond, what, max = 40) => { for (let i = 0; i < max; i++) { if (await t.L(cond)) return true; await next(); await t.frames(8); } t.check(what, false, JSON.stringify(await dlg())); return false; };
+  return { until, hour, act, g, D, step, dlg, next, toOpts, pick, drain, said, pic, midwood, stand, shots };
 };

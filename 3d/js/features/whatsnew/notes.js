@@ -18,10 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
-    { id: "goat-island", date: "2026-12-23", kind: "small", emoji: "🐐", title: "Somewhere quiet",
-        text: "There's a shop on Avenue M that says MAILBOXES. The man whispers. He knows an island. There's a goat on it. Don't hold any paper." },
-    { id: "orange-vest", date: "2026-12-23", kind: "small", emoji: "🦺", title: "Please bend",
-        text: "The judge has a new idea: hours in an orange vest instead of a fine. Mrs. Wasserman has your size. It's everybody's size." },
+    { id: "rich-problems", date: "2026-12-23", kind: "small", emoji: "🐐", title: "Rich people's problems",
+        text: "A man on Avenue M whispers about an island. The judge has an orange vest your size. And cousin Dudi says he can row." },
     { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",
         text: "Getzel's on Kings Hwy: four apps open at once, or a laptop for your bag. Open it on a bench. He's never used one." },
     { id: "her-laptop", date: "2026-12-23", kind: "small", emoji: "💻", title: "The laptop in your room works", where: "home:ima",
