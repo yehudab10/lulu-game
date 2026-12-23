@@ -199,9 +199,34 @@ Then 25 files on the head merged with that evening's main (c09d23aa): 23 green, 
 The other ~740 files `affected.js` names (`hud.js`, `style3d.css`, `index.html` are everybody's) were not run: the nightly's.
 **Traps:** a merge leaves half-merged chunks in `3d/play/` that the pack takes for good (its names are hashes): delete the ones guard names, then `node scripts/pack.js`. `git merge` with uncommitted work says no; read its answer.
 
+## PART 11 (2026-12-23): minutes 5 to 15, and what the game knows about her life
+**A new save, by pad, upright, sideways and by car** (minutes 0–7 upright on foot, 0–2.5 sideways, 0–2.5 by car in Midwood, then the highway's first minute and a half; the drive from the porch to Avenue P
+was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fixed:
+- **Whoever never pressed SAY HI was wanted nowhere:** seven minutes across Midwood, only small talk. Now somebody she can see stops, waves and calls it ("Lulu! You've never bowled at Sheldon's? …"), the place goes on
+  her Map: `talk.js › callOut`, `TUNE.call` (from 75 s, 110 s between two, until she has heard of five places, not with a light / a goal line / a favor on, never on Shabbos or from a child). Played without pressing anything: 114 s a shift, 226 s the Lanes, 354 s the Dent.
+  At NIGHT too: the game's clock starts at the device's own hour, so whoever starts at nine in the evening has a dark street for her first twelve minutes. A lead has `hours` now (arcade, pet store, greenhouse, Kumquat): nobody sends her
+  to a shut door. And her first four hellos lead somewhere: the first thing a new player heard was whose safe is new (`homes/crowd.js › slip`). From the sidewalk to
+  the car too, when she nearly stands. By car nobody had said a word for two minutes.
+- At her own car a new player's ✋ was SHOOT A HOOP (the +12 basketball instead of the drive): never within 9 m of the car before her first drive. · "Gut voch!" on a Wednesday, "Motzei Shabbos pizza line" on a Monday.
+**Shabbos:** no payphone, no board, no call, no fixer; 💼 Jobs = Dvorah's machine; a real taxi's shift: Lulu says dispatch isn't answering. Left as they were: JFK's terminal fares, the chop shop's order, a friend's shared job.
+**A player of three weeks with two shops, a home in Lakewood, a warrant, a cat, a car on a loan** (built by code; evenings and mornings played):
+- **🚨 A day that starts in Lakewood never did.** ▶ PLAY waited for Midwood only; Lakewood wasn't in, so `depart.js` quietly put her on Ima's porch, on every fresh start of the game. `playgate.js › awayTown`.
+- Her first picture there was the inside of a street tree: `foot/jump.js › clearYaw` (`ctx.foot.faceClear`), also for "Go there now".
+- The cat took the ✋ at doors: at the precinct's steps it said PET KNISH. A pet is `ambient` now. "YOUR HOUSE" / "KNISH" → GO INTO YOUR HOUSE / PET KNISH.
+- **A warrant was a red pill and nothing else.** Now Ima (at the door, at the table), the desk officer, the pizza man, the bank, the street know (`standing.js`, rows with `urgent`), Refael gives no test drive, and Officer Knish
+  comes to her door with the paper: settle it there (the window's own price), feed him, or "she doesn't live here". Behind on a loan: Mendy, in person. A pet: Mr. Pressburger from the other side. A second store: the customer
+  has to choose. In Lakewood nobody "walks her home" to Midwood. Tales: a car taken back, a car paid off.
+**The unexplained reds, explained (all three the tests' own):** `sweeproad` 30.0 m in one frame = the test's own `s + 30` teleport, with a game frame between it and `W.moved` (forced such a frame: red before, green after) ·
+`moveout` a made-up friend: the game rings her doorbell, nobody answers, she's written down as "not playing" before she's drawn (read in the code, not reproduced in 3 runs) · `phonestore2` "the phones card": a press in the first
+0.22 s of a question is ignored on purpose (red 5 of 5 on clean main too); "back out": blind ✕ at the door (the reading from part 9; not reproduced here).
+**Seen by eye:** the bakery, pizza shop, City Hall, pet shop front, her car both ways up; the Lakewood start; Knish's whole visit, Mr. Knobl's, upright. **Only checked as data / by a test:** Mendy's and Mr. Pressburger's visits, the
+customer's choice, the family's Lakewood words, Refael's no.
+**Tests:** new `pull`, `herlife`; `guestrules` grew.
+
 ## HAND-OVER (for the next session)
-**After part 10, not started, best first:** a second business, a Lakewood home, a warrant, a pet, a car loan in the three-week save · side jobs in the car on Shabbos · `phonestore2` "back out", red now and then ·
-a new save's minutes 5 to 15, sideways, and by car.
+**After part 11, best first:** a new save's minutes 7 to 15 in one go · a repossession, a lien and a paid-off car played by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
+visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
+**The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
 calls work already, a shop's customer, a passenger, a won case would be a row each (`GUESTS`) · nothing yet follows from Mrs. Fefferkorn's `warm` except her own words.
 **Part 9's own leftovers:** a player with a second business, a Lakewood home, a warrant, a pet, a car loan: not played · the rest of Shabbos (side jobs in the car) · neighbors on the street don't know they were at her housewarming except by the tale ·

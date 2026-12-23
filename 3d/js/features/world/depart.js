@@ -40,12 +40,16 @@ const IMA = {
     any: ["Drive safe! Text me when you get there! 💕", "Your KEYS— oh, they're in the car. Of course they are.",
         "Seatbelt! And take a SWEATER!", "Go, go — and drive SLOW, you hear me?", "Don't forget Dina's snacks! ...Fine, go.",
         "Call Bubbe from the road! Hands-FREE!"],
+    // (her picture is on the precinct's board)
+    wanted: ["Lulu! There's a PICTURE of you at the precinct! Go straighten it out! And stand up straight when you do!", "You're WANTED? By who? …By the POLICE? Take a sweater. It's cold in there. Go and SETTLE it."],
     // (Shabbos / Yom Tov: nobody is sent anywhere)
     holy: g => [`${g}, mamele! Nobody has to be anywhere. 💕`, `${g}! Everything can wait. I can't believe I said that. 💕`, `${g}! Today you're allowed to do NOTHING. Do it nicely. 💕`],
     story: ["Bubbe's expecting you for Shabbos! Don't make her wait!", "Give Bubbe a kiss from me! And DRIVE SAFE!"],
     shabbos: ["Lulu! Candle-lighting is SOON! GO, GO, GO! 🕯️", "The cholent won't wait and neither will the sun! GO!"],
     nudge: ["The CAR, Lulu! It's not going to drive ITSELF!", "Mamele, the car. Over there. In the driveway. 🚗", "Nu? You're waiting for an engraved invitation?"],
 };
+/** An open warrant on her file. */
+const wantedNow = () => { try { return (ctx.law.warrants || []).length > 0; } catch (e) { return false; } };
 /** The middle of the night at Ima's? */
 const isLate = () => { try { return !!ctx.houseHours && ctx.houseHours.part() === "late"; } catch (e) { return false; } };
 /** Shabbos / Yom Tov: "Good Shabbos" | "Good Yom Tov" | "". */
@@ -208,7 +212,7 @@ function startAtHome(opts = {}, alt = null) {
     const friday = G.mode === "cruise" && ctx.shabbos && ctx.shabbos.atDoor ? ctx.shabbos.atDoor() : false;
     const hello = G.mode === "cruise" && !friday ? holyHello() : "";
     const lateLine = isLate() ? pick(IMA.late) : null;
-    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : hello && !opts.homeLine ? pick(IMA.holy(hello)) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || pick(IMA.any);
+    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : hello && !opts.homeLine ? pick(IMA.holy(hello)) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || (wantedNow() ? pick(IMA.wanted) : pick(IMA.any));
     D.pendingLine = line;
     D.fri = friday; D.holy = !!hello;
     D.pendingLine2 = null;
@@ -230,6 +234,7 @@ function startAtAlt(opts, a) {
         home: { hazards: false, hint, hintT: 6, quiet: () => !!ctx.foot.pos && Math.hypot(ctx.foot.pos.x - a.door.x, ctx.foot.pos.z - a.door.z) < 40, onOwnCar: drove, driveState: "playing" },
     });
     if (!ok) { D.live = false; return false; }
+    if (ctx.foot.faceClear) { ctx.foot.faceClear(a.door, a.face != null ? a.face : 0); if (ctx.cam && ctx.cam.snap && ctx.state !== "title" && opts.camBlend === 0) ctx.cam.snap(); }
     H.setBoost(G.boost, input.device === "touch" ? "" : glyph("boost"));
     G.lastS = G.startS = ctx.car.s;
     emit("world:homeStart", { mode: G.mode, first: false, friday: false, via: "startAt", at: a.label || a.key || "" });
