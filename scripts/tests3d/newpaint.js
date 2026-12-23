@@ -17,9 +17,10 @@ module.exports = { name: "newpaint", query: "&enable=world,foot,town,decor", sav
   await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000); await t.frames(5);
   await g(`(() => { const car = ctx.car, T = ctx.traffic; for (let i = 0; i < 6; i++) T.add(["sedan", "van", "truck"][i % 3], { s: car.s + 25 + i * 12, d: 1.75, speed: 8 }); return T.cars ? T.cars.length : 0; })()`);
   await t.frames(45); await look("six new cars on the road: shining as they come", 3);
-  const n = await t.L(`Promise.all([import("./js/core/gfx.js")]).then(([m]) => m.gfxInfo().painted)`);
   await g(`(() => { let n = 0; ctx.car.obj.traverse(o => { if (o.isMesh && o.material && /^(Paint|Body)$/.test(o.material.name) && n++ < 1) { window.__old = o.material; o.material = o.material.clone(); const k = o.material; o.material = window.__old; window.__k = k; } }); const p = new ctx.THREE.Mesh(new ctx.THREE.BoxGeometry(1, 1, 1), window.__k); p.position.copy(ctx.car.pos); ctx.scene.add(p); window.__p = p; return n; })()`);
-  await t.frames(8); const m1 = await t.L(`import("./js/core/gfx.js").then(m => m.gfxInfo().painted)`);
-  await g(`(window.__p.removeFromParent(), window.__k.dispose(), true)`); await t.frames(3); const m2 = await t.L(`import("./js/core/gfx.js").then(m => m.gfxInfo().painted)`);
-  t.check("a paint that's thrown away is let go", m1 > 0 && m2 === m1 - 1, `${n} → ${m1} → ${m2}`);
+  // (asked of that one paint: a count of them all changed whenever a car came or went meanwhile)
+  const listens = `((window.__k._listeners || {}).dispose || []).length`;
+  await t.frames(8); const m1 = await g(`({ env: !!window.__k.envMap, on: ${listens} })`);
+  await g(`(window.__p.removeFromParent(), window.__k.dispose(), true)`); await t.frames(3); const m2 = await g(listens);
+  t.check("a paint that's thrown away is let go", m1.env && m1.on > 0 && m2 === 0, JSON.stringify({ before: m1, after: m2 }));
 } };
