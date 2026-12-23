@@ -47,7 +47,7 @@ export function detach(r) { if (R.on !== r) return; R.on = null; H.prompt(""); u
 /** The way she walks to the door: [who goes first] a list of world points (y too). In the field it is a few steps. */
 function legsOf(o) {
     const S = o.from, out = [];
-    if (S.kind === "roof") for (const p of STAIRS) out.push(S.w(p[0], p[1], p[2]));
+    if (S.kind === "roof") for (const p of STAIRS) out.push(S.w(p[0], p[1], p[2])); else if (S.kind === "deck") for (const p of S.post.walk.slice().reverse()) out.push(S.w(...p));
     return out;
 }
 /** Where she sits in it: at the stick, or (going along with a friend) on the folding stool. */
@@ -100,7 +100,7 @@ const PH = {
     walk(r, dt) {
         if (!r.w1) { r.heli.obj.updateMatrixWorld(true); r.w1 = { i: 0 }; r.w2 = { i: 0 }; const a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(-0.4, 0, 4.2).applyMatrix4(r.heli.obj.matrixWorld); r.p1 = [...r.legs, a]; r.p2 = [...r.legs, nose, b]; r.hoch.idleOn = false; }
         const a = along(r.me, r.p1, r.w1, 3.5, dt), b = r.t > 1.1 ? along(r.hoch, r.p2, r.w2, r.legs.length ? 3.3 : 2.6, dt) : false;
-        if (r.legs.length) { if (r.t > 2.6) once(r, "climb", () => hoch(r, pick(L.climb), 4.2)); if (r.w2.i >= 4) once(r, "roof", () => hoch(r, pick(L.roof), 3)); }
+        if (r.legs.length && r.from.kind === "roof") { if (r.t > 2.6) once(r, "climb", () => hoch(r, pick(L.climb), 4.2)); if (r.w2.i >= 4) once(r, "roof", () => hoch(r, pick(L.roof), 3)); }
         if (r.w1.i >= r.p1.length - 1 && !a) r.near = true;
         if ((a && b) || r.t > 22) { r.b1 = r.me.obj.position.clone(); r.b2 = r.hoch.obj.position.clone(); r.snap = true; go(r, "board"); }
     },
@@ -148,7 +148,7 @@ const PH = {
         const u = clamp(r.t / LAND.t, 0, 1), mx = r.guest ? 0 : clamp(input.moveX || 0, -1, 1), my = r.guest ? 0 : clamp(input.moveY || 0, -1, 1), a = r.a0 + r.t * 0.55, k = r.guest ? 0 : LAND.wind * (0.5 + u);
         // (up on the stick is away from the lens, whichever way it looks)
         const yaw = r.lensYaw == null ? r.h : r.lensYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), ax = (fx * my - fz * mx) * LAND.push + Math.sin(a) * k, az = (fz * my + fx * mx) * LAND.push + Math.cos(a * 1.3) * k;
-        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
+        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : r.to.kind === "deck" ? 1.6 : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
         const base = r.pt.y, y = r.hy + (base - r.hy) * smooth(u) , p = r.heli.obj.position; p.set(r.pt.x + r.lx, Math.max(base, y), r.pt.z + r.lz); r.vx = mx * 10; r.vy = my * 6; lean(r, dt, clamp((fx * r.lvx + fz * r.lvz) * 0.03, -0.12, 0.12), 0, clamp((-Math.cos(r.h) * r.lvx + Math.sin(r.h) * r.lvz) * 0.05, -0.16, 0.16)); fly(r, dt); wash(r, dt, smooth(u * 1.4)); aim(r, u);
         if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); } if (u > 0.55) once(r, "wind2", () => emit("chopper:wind", { x: r.pt.x, z: r.pt.z, r: WASH.r }));
         if (u >= 1) touch(r);
@@ -242,7 +242,7 @@ function touch(r) {
 }
 function exitPlan(r) {
     r.heli.obj.updateMatrixWorld(true); r.o1 = r.me.obj.position.clone(); r.o2 = r.hoch.obj.position.clone(); const S = r.to, a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(0.6, 0, 4.4).applyMatrix4(r.heli.obj.matrixWorld), g = S.pad.y; a.y = b.y = nose.y = g;
-    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
+    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else if (S.kind === "deck") { const way = S.post.walk.map(p => S.w(...p)); r.p1 = [a, ...way]; r.p2 = [b, nose, ...way.slice(0, 3), S.w(S.post.hoch[0], S.post.floor, S.post.hoch[1])]; } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
     r.w1 = { i: 1 }; r.w2 = { i: 1 }; r.me.obj.visible = true; if (ctx.town && ctx.town.above) ctx.town.above(false); r.snap = false;
 }
 function clean(r) {
@@ -273,18 +273,20 @@ const NEAR = 0.1;
 /** From up here the ground is hundreds of meters off, and with the game's own near plane (0.1) the harbor and the land under it fight for the same pixels:
  *  nothing is close to the lens in the air, so the plane moves out — less with her own eyes (the dash) — and comes home with her. */
 function near(v) { const c = ctx.camera; if (Math.abs(c.near - v) > 0.001) { c.near = v; c.updateProjectionMatrix(); } }
+/** On the ship: from over the water on the side away from the beach, under the edge of the wheel's roof. */
+const DECK = up => (up ? [14, 10.8, 8.5] : [11.5, 10.2, 8.5]);
 function lens(r, dt) {
     near(r.phase === "fly" || r.phase === "cloud" ? (r.view === 2 ? 0.3 : 1) : NEAR);
     const cam = ctx.camera, p = r.heli.obj.position, up = tall(); r.viewT += dt; let fov = up ? 68 : 54, k = 5;
     if (r.phase === "walk") {
-        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.w(...OPEN(up))); _l.copy(r.me.obj.position).lerp(p, 0.3); _l.y += 1.1; }
+        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.kind === "deck" ? S.w(...DECK(up)) : S.w(...OPEN(up))); _l.copy(r.me.obj.position).lerp(p, 0.3); _l.y += 1.1; }
         k = 2.6;
     } else if (r.phase === "board" || r.phase === "spool") { _v.set(3.4, 2.5, up ? 9.2 : 7.2).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.75, 0.2).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 46; k = 3; }
     else if (r.phase === "lift") { const a = r.h0 + 2.5, d = up ? 21 : 17; if (r.from.kind === "field") _v.copy(r.from.w(up ? -13 : -11, 3.6 + r.t * 1.2, up ? -13 : -10)); else _v.set(p.x + Math.sin(a) * d, r.from.pad.y + 4.5 + r.t * 1.4, p.z + Math.cos(a) * d); _l.copy(p); _l.y += 1.4; k = 2.4; }
     else if (r.phase === "land") { const a = r.lensYaw == null ? (r.lensYaw = r.to.kind === "field" ? r.to.pad.h : r.h) : r.lensYaw, d = up ? 15 : 13;          // (the field: from the open side, never out of the trees)
          if (r.view === 2) return eyes(r, dt); _v.set(r.pt.x - Math.sin(a) * d, p.y + (up ? 12.5 : 10), r.pt.z - Math.cos(a) * d); _l.set(r.pt.x + r.lx * 0.5, r.pt.y + (p.y - r.pt.y) * 0.35, r.pt.z + r.lz * 0.5); fov = up ? 66 : 56; k = 3; }
     else if (r.phase === "down") { if (r.to.kind === "field") { const a = r.downA == null ? (r.downA = clear(r)) : r.downA, d = up ? 10.2 : 8.6; _v.set(p.x + Math.sin(a) * d, p.y + 2.6, p.z + Math.cos(a) * d); } else _v.set(4.2, 2.6, up ? 9.4 : 7.6).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.6, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 48; k = 2.6; }
-    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(...OPEN(up))); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
+    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind === "deck") _v.copy(S.w(...DECK(up))); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(...OPEN(up))); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
     else {
         if (r.wokeT != null && (r.wokeT -= dt) < 0) { r.wokeT = null; hoch(r, pick(L.woke), 4); }
         // the look around: right stick / drag, coming home when it's let go

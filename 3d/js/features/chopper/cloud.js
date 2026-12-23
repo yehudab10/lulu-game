@@ -1,15 +1,16 @@
 // features/chopper/cloud.js — ☁️ THE CLOUD: a town with a ground of its own (Manhattan) isn't at the end of the road, so
 // he flies there through one. Two legs, one trip: up over the town she leaves and into the white; in the white the towns change places (as they do
 // behind the Q's card); out of it over the other one and down. The far town is built in slices on the way in, and the cloud lasts until it stands.
-//   POSTS             the pads beyond the cloud (Manhattan's edge; the yacht's deck will be the next)
+//   POSTS             the pads beyond the cloud (Manhattan's edge · the H on her own yacht, features/yacht, while she has one long enough)
 //   puffs(path, s)    the cloud itself, hung round the path where the leg ends (or begins) · white(k) how much of it is on the glass
 //   change(o)         her, him and the helicopter from the one town to the other → true
 import * as THREE from "three";
 import { ctx, css, setState } from "../../core/ctx.js";
-import { MANHATTAN } from "./place.js";
+import { MANHATTAN, YACHT } from "./place.js";
 
 /** id → { id, town, origin (its town's), name?, cloud: [[x, z]…] (its town's meters, from the cloud to the pad), see: [x, z] (what the lens turns to on the way), open?() } + the site's own x, z, h, pad (place.js) */
-export const POSTS = { manhattan: MANHATTAN };
+export const POSTS = { manhattan: Object.assign({}, MANHATTAN, { open: () => !!(ctx.manhattan && ctx.manhattan.on) }), yacht: Object.assign(Object.create({ get name() { return (ctx.yacht && ctx.yacht.name) || "your ship"; } }), YACHT, { open: () => !!(ctx.yacht && ctx.yacht.deck && ctx.yacht.deck.open()) }) };
+export const postIn = town => Object.values(POSTS).find(p => p.town === town) || null;
 export const openPosts = () => Object.values(POSTS).filter(p => { try { return !p.open || p.open(); } catch (e) { return false; } });
 
 css("chopperCloud", `#chCloud { position: fixed; inset: 0; pointer-events: none; opacity: 0; display: none; background: radial-gradient(120% 90% at 50% 40%, #FFFFFF 0%, #F6F9FC 55%, #E3EBF2 100%); }`);

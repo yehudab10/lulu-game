@@ -47,12 +47,10 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 
 **Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. And the helicopter itself, once it's hers (18,000).
 
-**Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor.
+**Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`, `chopperyacht`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor, the H on her own yacht (`ctx.yacht.deck`, one small service added in `yacht/berth.js`).
 
 ## Left, in this order
-1. **The yacht's deck** (once ci/yacht is on main): one more entry in `cloud.js › POSTS` with `town: "coney"`, `origin` and its way in over the sea, plus a site kind for a deck: its H is at u 46, y 8, which isn't in the ship's walkable regions, so she
-   leaves it by a dissolve to the helm deck (as from the wedding hall, `kind: "ledge"`), and Hoch has to wait where she can reach him. Its feet-height is the yacht's (`berth.js › put`).
-2. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).
+1. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).
 
 ## What to know
 - Test in a separate worktree (`git worktree add --detach ../lulu-test <sha>`): runlocal reads the files you are editing.

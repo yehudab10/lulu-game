@@ -18,8 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
-    { id: "hoch-farther", date: "2026-12-23", kind: "small", emoji: "☁️", title: "Through a cloud to Manhattan", where: "midwood:chopper",
-        text: "Captain Hoch goes farther now: to the rope at JFK, and through a cloud to a heliport with a parking meter. He still won't look." },
+    { id: "hoch-farther", date: "2026-12-23", kind: "small", emoji: "☁️", title: "Hoch goes farther", where: "midwood:chopper",
+        text: "To a rope at JFK. Through a cloud to Manhattan, where the pad has a parking meter. And onto your own yacht, if it's long enough." },
     { id: "gold-everything", date: "2026-12-23", kind: "small", emoji: "✨", title: "Gold. Everything.",
         text: "Big Mottel dips your car in gold, his brother makes a toilet that knows your name, and Hoch's block has a petition." },
     { id: "gala-about-you", date: "2026-12-23", kind: "small", emoji: "🥂", title: "A gala, about you", where: "gala:planner",

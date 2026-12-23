@@ -3,16 +3,16 @@ const Q = typeof location !== "undefined" ? new URLSearchParams(location.search)
 /** On for players; `?chopper=0` = off for this page. */
 export const SWITCH = { on: Q !== "0" };
 
-export const PRICE = { far: 260, lake: 260, jfk: 210, manhattan: 340, round: 180, hall: 320 };          // (the coach is 12. That is the joke, and Hoch says it himself)
+export const PRICE = { far: 260, lake: 260, jfk: 210, manhattan: 340, yacht: 380, round: 180, hall: 320 };          // (the coach is 12. That is the joke, and Hoch says it himself)
 /** Hers (own.js): the price, the fuel a trip, the hangar a PLAYED day, unpaid days until it is taken back. */
-export const OWN = { price: 64000, fuel: { far: 60, lake: 60, jfk: 50, manhattan: 70, round: 40, hall: 60 }, hangar: 320, lapse: 2, after: 2, color: "#EC407A", gold: 18000 };
+export const OWN = { price: 64000, fuel: { far: 60, lake: 60, jfk: 50, manhattan: 70, yacht: 80, round: 40, hall: 60 }, hangar: 320, lapse: 2, after: 2, color: "#EC407A", gold: 18000 };
 /** Gold (gold.js): a car plated and polished, what it does to the drive, how a cop and a thief see it; the toilet; the phone's case is a row of phonestore/data.js. */
 export const GOLD = { hex: "#EDBB3C", plate: 12000, polish: 150, toilet: 5000, top: 0.9, grip: 0.95, fade: 0.26, look: 1.3, thief: 0.6 };
 export const HOCH = { key: "npcMan", name: "Captain Hoch", colors: { Shirt: "#F5F5F5", Pants: "#1A237E" } };
 export const CREW = { key: "npcMan", name: "Shimmy, ground crew", colors: { Shirt: "#FF7043", Pants: "#37474F" } };
 /** At JFK: the private lounge. It's her, a rope and a chair. */
 export const PERL = { key: "npcWoman", name: "Perl, the lounge", colors: { Top: "#AD1457", Skirt: "#212121" } };
-export const PLACES = { midwood: "Midwood", lakewood: "Lakewood", jfk: "JFK", manhattan: "Manhattan" };
+export const PLACES = { midwood: "Midwood", lakewood: "Lakewood", jfk: "JFK", manhattan: "Manhattan", coney: "Coney Island" };
 /** By the river in Manhattan: the heliport. He runs the meter. */
 export const MORT = { key: "npcMan", name: "Mort, the heliport", colors: { Shirt: "#ECEFF1", Pants: "#263238" } };
 
@@ -95,7 +95,7 @@ export const L = {
     farm: ["A cow. I heard a cow. If I can hear a cow we're low. I love that cow."],
     traffic: ["Look at that traffic. They're all sitting on a road, like kings.", "They'll be there before us, you know. By the time you find your shoe."],
     eyes: "CLOSE YOUR EYES TOO", eyesShort: "EYES", eyesLulu: "I'm just resting them.", woke: ["Wake up. No, YOU wake up. I'll stay like this.", "We're close. I smell a bakery. Is it a bakery or a tire place?"],
-    land: { midwood: ["The roof. Don't miss the roof. If you miss the roof there's a street.", "Down. Down is my favorite direction. Gently."], lakewood: ["Shimmy has the paddles. When he does THIS it's left. Or it's ping-pong.", "There's a painted letter. Be on the letter."], manhattan: ["Between the river and the street. The RIVER is the wet one.", "Mort is waving. Is he waving or is he writing a ticket?"], jfk: ["There's a rope. Land behind the rope. In front of the rope is the public.", "Not the BIG runway! They get so upset. The small one. The carpet."] },
+    land: { midwood: ["The roof. Don't miss the roof. If you miss the roof there's a street.", "Down. Down is my favorite direction. Gently."], lakewood: ["Shimmy has the paddles. When he does THIS it's left. Or it's ping-pong.", "There's a painted letter. Be on the letter."], coney: ["We're landing on a BOAT? On the ROOF of a boat? It MOVES! It's a floor that MOVES!", "There's a lawn chair on the letter. Don't hit the chair. I want that chair."], manhattan: ["Between the river and the street. The RIVER is the wet one.", "Mort is waving. Is he waving or is he writing a ticket?"], jfk: ["There's a rope. Land behind the rope. In front of the rope is the public.", "Not the BIG runway! They get so upset. The small one. The carpet."] },
     how: { touch: "Stick: hold it over the H", pad: "Left stick: hold it over the H", keys: "Arrow keys: hold it over the H" },
     howHold: { touch: "Stick: keep her level", pad: "Left stick: keep her level", keys: "Arrow keys: keep her level" },
     howRoof: { touch: "Stick: hold it over the roof", pad: "Left stick: hold it over the roof", keys: "Arrow keys: hold it over the roof" },
@@ -112,8 +112,10 @@ export const L = {
     mort: ["It's metered. Two hours. After that they boot it. They have a boot for these. I've SEEN it.", "Are you somebody? I have to ask. The last one was somebody and I didn't ask.", "You want Gelt Street? Walk. Everybody who lands here walks. They don't tell you that in the movie.", "He parks between the lines. I'll say that for him. His eyes are shut and he parks between the lines.", "Pigeons land here for free all day. I wrote them up. Nothing."],
     cloudIn: ["Why did it get quiet? Why is it WHITE? Are we in a refrigerator?", "Is this a cloud? Don't breathe it. My aunt breathed one.", "I like this. There's nothing to see. This is the best part of the trip."], cloudWait: ["We'll wait here. It's a nice cloud. I could live here. It has no downstairs.", "I'm looking for the other side. With my eyes shut. It takes a minute."],
     cloudBack: "I couldn't find the other side. It was all inside. I'm taking you back, and I'm giving you your coins.",
-    cloudOut: { manhattan: ["Are those BUILDINGS? Are they LOOKING at us?", "How tall are they? Don't say. Say a small number."], midwood: ["I smell onions and somebody's laundry. We're home.", "Is that the Q? Tell the Q I'm above it. No. Don't tell it."] },
-    luluSky: { manhattan: ["The whole city! It looks like somebody stood up all their drawers!", "I can see Gelt Street! It's so THIN from up here!"], midwood: ["There's Midwood! I know every roof!", "Home! It fits in my hand!"] },
+    cloudOut: { coney: ["I smell onions and salt. Is it the ocean? Is the ocean UNDER us?", "Water. There's nothing under us and under the nothing there's water."], manhattan: ["Are those BUILDINGS? Are they LOOKING at us?", "How tall are they? Don't say. Say a small number."], midwood: ["I smell onions and somebody's laundry. We're home.", "Is that the Q? Tell the Q I'm above it. No. Don't tell it."] },
+    deckGone: "You took the ship OUT? With my parking space ON it? I flew home. I didn't look. I heard a seagull say my name.",
+    shoeSea: ["My shoe! It's in the ocean. Some fish is trying it on.", "There goes my shoe. Overboard. It didn't even wave."],
+    luluSky: { coney: ["There she is! From up here she's ALMOST a normal size!", "The beach! The wheel! My own SHIP!"], manhattan: ["The whole city! It looks like somebody stood up all their drawers!", "I can see Gelt Street! It's so THIN from up here!"], midwood: ["There's Midwood! I know every roof!", "Home! It fits in my hand!"] },
     perlHot: "Perl, the lounge",
     perl: ["Welcome to the private lounge. It's this chair. We're VERY private.", "One pretzel per passenger. I break it in half so there's a choice.", "In there they have a roof and a hundred gates. Here you have a rope. Which one feels special?", "Your flight is on time. There's nobody to be late for.", "I used to work inside. Security took my hand cream. Here I'm security. I took it back."],
     perlJfk: ["Six minutes, he tells people. Then forty at the taxi line. I say nothing. I'm lounge."],

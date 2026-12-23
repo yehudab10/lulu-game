@@ -154,6 +154,8 @@ export const TALES = [
         ima: ["A helicopter. To LAKEWOOD. The bus goes to Lakewood, Lulu. The bus has a seat with your name on it."], travel: ["You took Hoch's helicopter? With Hoch? Were his eyes open? No. Don't tell me."], any: ["You flew to Lakewood? My cousin took the bus the same minute. They met at the pizza shop."] }),
     e("chopperjfk", "chopper:down", x => x.at === "jfk", 2, "took a helicopter to the airport", {
         ima: ["You flew to the AIRPORT. That's where people go TO fly, Lulu. You did it in the wrong order."], travel: ["By helicopter to JFK, and then what, a taxi home? I like it. I'd have sold you a suitcase."], any: ["You flew to the airport? My brother-in-law drove. He's still looking for the parking."] }),
+    e("chopperyacht", "chopper:down", x => x.at === "coney", 3, "landed a helicopter on {her} own yacht", {
+        ima: ["You flew in a helicopter to a BOAT. Pick one, Lulu. A person picks one."], money: ["A helicopter, on a yacht. I'm not jealous. I'm lying down for a different reason."], any: ["You landed on your own ship? Did it say thank you? For that money it should say thank you."] }),
     e("choppercity", "chopper:down", x => !x.round && x.at === "manhattan", 2, "flew to Manhattan in a helicopter", {
         ima: ["To MANHATTAN. In the air. With all those buildings standing there. You couldn't take the Q like a person?"], money: ["You came in by helicopter? On Gelt Street they saw. One man took his feet off the desk."], any: ["Through a CLOUD? What's it like in there? …Damp? I always thought damp."] }),
     e("goldcar", "gold:plated", () => true, 2, "had {her} car dipped in gold", {

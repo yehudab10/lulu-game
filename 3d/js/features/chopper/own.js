@@ -19,6 +19,6 @@ export function day(S, d = today()) {
     if (!S.mine || S.day === d) return ""; S.day = d; const due = OWN.hangar * (1 + (S.owing || 0)); if (wallet.coins >= due && wallet.spend(due)) { S.owing = 0; S.spent += due; saveSoon(); return "paid"; }
     S.owing = (S.owing || 0) + 1; let how = "owes"; if (S.owing >= OWN.lapse) { S.mine = 0; S.gilt = 0; S.owing = 0; how = "gone"; emit("chopper:lost", {}); } saveSoon(); text(how === "gone" ? L.own.gone : L.own.owes(OWN.hangar * (1 + S.owing))); return how;
 }
-function text(msg) { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "HOCH AIR", emoji: "🚁", color: "#1F7A78", msg, thread: "Hoch Air", need: true, dur: 5 }); } catch (e) { /* no phone */ } }
+export function text(msg) { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "HOCH AIR", emoji: "🚁", color: "#1F7A78", msg, thread: "Hoch Air", need: true, dur: 5 }); } catch (e) { /* no phone */ } }
 /** The row among the things she owns (📱 › My stuff). */
 export function phone(S) { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "chopper", order: 56, visible: () => !!S.mine, row: () => ({ icon: "🚁", color: "#E4572E", title: "Your helicopter", sub: S.owing ? L.own.rowOwes : L.own.row(OWN.hangar) }) }); }

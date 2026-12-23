@@ -1,7 +1,7 @@
 // 🚁 Hoch Air at JFK (features/chopper, ctx.airport.spot): from Midwood's roof to the "private terminal" on the airport's lawn, on her feet inside the
 // fence, and from there he offers both towns; driving past, the stand is there and goes with the airport; cut short in the air she stands by the rope.
 module.exports = {
-  name: "chopperjfk", query: "&enable=chopper,foot,town,world,atmos,law,airport&randomCalls=0",
+  name: "chopperjfk", query: "&enable=chopper,foot,town,world,atmos,law,airport,manhattan&randomCalls=0",
   save2d: { totalCoins: 3000 }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, R = `__lulu3d.ctx.chopper.debug.R.on`, coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), phase = (p, ms = 60000) => t.until(`${R} && ${R}.phase === "${p}"`, p, ms), shot = n => t.shot ? t.shot("jfk-" + n) : null;
@@ -10,7 +10,7 @@ module.exports = {
     if (!await t.until(`!!__lulu3d.ctx.airport.planned`, "the airport is planned", 30000)) return;
     await g(`(ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood", 100), speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in", 60000); await g(`(ctx.foot.start("droveOff"), true)`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.phase === "walk" && !!__lulu3d.ctx.chopper.site()`, "on foot, Hoch Air stands", 30000)) return;
-    const O = await g(`ctx.chopper.offers()`); if (!t.check("from Midwood he goes to JFK too", O.map(o => o.id).join() === "far,jfk,round,hall" && O[1].to === "jfk", JSON.stringify(O))) return;
+    const O = await g(`ctx.chopper.offers()`); if (!t.check("from Midwood he goes to JFK too", O.map(o => o.id).join() === "far,jfk,manhattan,round,hall" && O[1].to === "jfk", JSON.stringify(O))) return;
     const c0 = await coins(); t.check("she books it", await g(`ctx.chopper.book("jfk").then(r => r === "")`)); if (!await phase("fly")) return;
     const len = await g(`ctx.chopper.debug.R.on.path.len`); t.check(`the way there is the road between (${Math.round(len)} m)`, len > 3500 && len < 7500);
     await g(`(ctx.chopper.debug.R.on.said.add("ask"), true)`); await t.until(`${R}.press`, "close your eyes too", 60000); await t.key("KeyE"); let waits = 0, low = 99; for (let i = 0; i < 200 && await g(`ctx.chopper.debug.R.on && ctx.chopper.debug.R.on.phase === "fly"`); i++) { const q = await g(`(r => r ? { w: r.wait, y: r.heli.obj.position.y } : { w: false, y: 99 })(ctx.chopper.debug.R.on)`); if (q.w) waits++; low = Math.min(low, q.y); await t.frames(8); }
