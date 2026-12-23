@@ -55,6 +55,9 @@ export const BJ = {
 // ── 🎲 craps (odds.js: pass line 1.41 %, field 2.78 %) ──
 export const CRAPS = { bets: [5, 10, 25, 50, 100, 250], roll: 0.9 };
 
+/** 🍽️ a plate at the buffet (a coin sink → 🍽️ fed) */
+export const BUFFET_PRICE = 18;
+
 // ── 🎡 roulette (odds.js: single zero, 2.70 % on every bet) — ONE wheel for the whole room on the shared clock ──
 export const ROUL = {
     chips: [5, 10, 25, 50, 100, 250],
@@ -120,6 +123,7 @@ export const CAST = {
     croupier: { name: "Pinny", full: "Pinny the croupier", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#1A237E", Hair: "#212121" } },
     dealer2: { name: "Faigy", full: "Faigy the poker dealer", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#4A148C", Hair: "#4E342E" } },
     wheel: { name: "Yanky", full: "Yanky at the wheel", key: "npcMan", colors: { Top: "#C62828", Bottom: "#212121" } },
+    ladle: { name: "Mrs. Lefkowitz", key: "npcWoman", colors: { Top: "#FFFFFF", Bottom: "#6D4C41", Hair: "#9E9E9E" } },
     cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
 };
 
@@ -170,7 +174,23 @@ export const LINES = {
         midHand: "Finish the hand first.",
     },
 
-    buffet: "THE WHIRLED BUFFET — opening soon (the kugel is still setting)",
+    // 🍽️ the buffet (ci/polish-away: it had been "opening soon" since the casino opened): one plate at a time
+    buffet: {
+        who: "Mrs. Lefkowitz (the ladle)",
+        ask: ["All you can eat. All I can lift. What'll it be?", "Back again! Take a plate. Take a bigger plate."],
+        plates: [
+            ["🍜 Kugel, a corner piece", "The corner! She knows. The middle is for people who don't have opinions."],
+            ["🍲 Cholent, from the bottom", "From the bottom of the pot. It has been there since Thursday. It has seen things."],
+            ["🍽️ A little of everything", "Kugel on cholent on herring on a waffle. Security is looking at the plate."],
+        ],
+        no: "Fine. The kugel will remember this.",
+        poor: "The plate is {n}, mamaleh. The smell is free.",
+        full: "You just ate! Sit. Digest. Then lose something at the wheel.",
+        yum: "Lukewarm. Exactly as promised.",
+    },
+    /** 💵 the cage: how the night is going (n = what the games owe her, + up / − down) */
+    night: n => (n > 0 ? `You're UP ${n.toLocaleString("en-US")} tonight. I counted twice. Walk, don't run, to the door.`
+        : n < 0 ? `You're down ${(-n).toLocaleString("en-US")} tonight. We're keeping it warm for you.` : "You're exactly even. Do you know how rare that is? Frame it."),
     win: n => [`Ding ding ding! +${n} coins!`, `+${n} coins! The machine is as surprised as you are.`, `+${n} coins. Don't tell Mrs. Feder.`],
     lose: ["Nothing. The reels shrug.", "So close. (Not close.)", "The machine thanks you for your donation.", "Bloop.", "Nothing. Lenny waves anyway."],
     jackpot: (n, m) => `JACKPOT on ${m}! +${n} coins — the whole floor turns to look`,

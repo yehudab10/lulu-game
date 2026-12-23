@@ -751,9 +751,13 @@ function blendInto(camera, env, pos, quat, fov, w) {
 // (a dialogue box up in a two-shot: the street's bubbles step aside — the box says the line)
 if (typeof document !== "undefined") { const st = document.createElement("style"); st.textContent = "body.talkcam-box #footBubbles { visibility: hidden; }"; document.head.appendChild(st); }
 // a quick dip (reduced motion): a dark veil over the canvas for the cut
-let veil = null;
+// (something else took the camera in the middle of the cut — a game's own shot, another room: nobody calls run() again and the
+//  veil stayed over the whole screen. A shade nobody has renewed for half a second lifts by itself)
+let veil = null, veilT = 0;
 function dipShade(a) {
     if (typeof document === "undefined") return;
+    clearTimeout(veilT);
+    if (a) veilT = setTimeout(() => { S.dip = 0; dipShade(0); }, 500);
     if (!veil) {
         if (!a) return;
         veil = document.createElement("div");

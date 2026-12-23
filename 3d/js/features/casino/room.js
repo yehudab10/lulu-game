@@ -16,6 +16,8 @@ import { TRACK } from "../../score.js";
 import { bagelBuild } from "./bagel.js";
 import { wheelBuild } from "./wheel.js";
 
+/** The buffet's counter (its middle). */
+export const BUFFET = { x: 8.55, z: -5.4 };
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
 export const CAGE = { x: -8.6, z: 0 };
@@ -352,10 +354,25 @@ function build(rt) {
     ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);
     rt.person("dealer", CAST.dealer.key, { x: BJT.x, z: BJT.z - 1.0, ry: 0 }, { name: CAST.dealer.name, colors: CAST.dealer.colors });
     wayOut(rt); winners(rt);
-    // the buffet's door (right wall, closed for now)
-    K.box(0.2, 2.6, 2.4, "#6D4C41", W / 2 - 0.15, 1.3, -6).box(0.12, 0.5, 2.6, "#E0B23A", W / 2 - 0.2, 2.75, -6);
-    const bs = canvasPlane(rt.set, 3.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, "THE WHIRLED BUFFET\n(opening soon)", w / 2, h / 2, Math.round(h / 4.4), "#6D4C41", { maxW: w * 0.94 }); }, { px: 512 });
-    bs.mesh.position.set(W / 2 - 0.12, 3.25, -6); bs.mesh.rotation.y = -Math.PI / 2; rt.add(bs.mesh);
+    // 🍽️ the buffet along the right wall (ci/polish-away; it was a painted door that said "opening soon"): a counter with a glass sneeze
+    // guard, five trays under heat lamps, a stack of plates, Mrs. Lefkowitz behind it with the ladle
+    {
+        const bx = BUFFET.x, bz = BUFFET.z, len = 4.0;
+        K.box(0.9, 0.9, len, "#5D2A3C", bx, 0.45, bz).box(1.0, 0.07, len + 0.12, "#E0B23A", bx, 0.93, bz, { metal: 0.6, rough: 0.35 });
+        ["#E8A33D", "#6B3E1E", "#F3E3B0", "#C9502E", "#7FA84A"].forEach((c, i) => {
+            const z = bz - 1.5 + i * 0.66;
+            K.box(0.62, 0.06, 0.54, "#CFD8DC", bx, 0.99, z, { metal: 0.7, rough: 0.3 }).box(0.52, 0.09, 0.44, c, bx, 1.03, z)
+                .box(0.2, 0.08, 0.16, c, bx + (i % 2 ? 0.08 : -0.1), 1.1, z + (i % 2 ? 0.07 : -0.06))
+                .box(0.3, 0.1, 0.3, "#FFB74D", bx, 1.92, z);
+        });
+        K.box(0.06, 0.06, len - 0.4, "#E0B23A", bx, 2.0, bz, { metal: 0.6, rough: 0.35 });
+        for (const e of [-1, 1]) K.box(0.06, 1.08, 0.06, "#E0B23A", bx, 1.48, bz + e * (len / 2 - 0.22), { metal: 0.6, rough: 0.35 });
+        for (let i = 0; i < 5; i++) K.box(0.3, 0.03, 0.3, i % 2 ? "#FFFFFF" : "#ECEFF1", bx, 0.99 + i * 0.035, bz + 1.78);
+        col("buffet", bx - 0.55, W, bz - len / 2 - 0.1, bz + len / 2 + 0.1);
+        rt.person("ladle", CAST.ladle.key, { x: bx + 0.75, z: bz + 0.1, ry: -Math.PI / 2 }, { name: CAST.ladle.name, colors: CAST.ladle.colors });
+    }
+    const bs = canvasPlane(rt.set, 3.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, "THE WHIRLED BUFFET\nall you can eat · once", w / 2, h / 2, Math.round(h / 4.4), "#6D4C41", { maxW: w * 0.94 }); }, { px: 512 });
+    bs.mesh.position.set(W / 2 - 0.12, 2.95, BUFFET.z); bs.mesh.rotation.y = -Math.PI / 2; rt.add(bs.mesh);
     // Gittel's change cart, Lenny's podium by the door
     K.box(0.7, 0.9, 1.1, "#B0BEC5", 7.2, 0.45, 2.6, { metal: 0.5, rough: 0.4 }).box(0.6, 0.12, 1.0, "#E0B23A", 7.2, 0.96, 2.6, { metal: 0.7, rough: 0.3 });
     col("cart", 6.8, 7.6, 2.0, 3.2);

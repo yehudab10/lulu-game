@@ -223,7 +223,7 @@ export const EVE_LINES = {
     mergerCaught: f => `The Midwood Shmooze: PICKLE-GATE — an envelope, a merger, a mayor's aide who "doesn't recall". The deal's void, a ${f.toLocaleString("en-US")} fine, and a charge for the court.`,
     // the private table
     tableRow: "🎩 Sit at the private table (Lenny)",
-    tableShort: n => `Lenny: "The private table plays big. Show me ${n.toLocaleString("en-US")} at the cage, and the velvet rope opens. Until then — the slots love you."`,
+    tableShort: n => `The private table plays big. Come back with ${n.toLocaleString("en-US")} coins and the velvet rope opens. Until then, the slots love you.`,
     tableHi: "Lenny lifts the velvet rope. \"High card against the house. Higher wins, a tie gives you half back. No pressure. Some pressure.\"",
     tableRows: bets => bets.map(b => `Play a hand · ${b.toLocaleString("en-US")}`).concat(["Stand up"]),
     hand: (me, them, res) => `You: ${me}. The house: ${them}. ${res}`,

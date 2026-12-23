@@ -1315,7 +1315,8 @@ function beginWalk() {
     else {
         // the GOAL goes on the objective line (hud() › goalEl); the CONTROLS are the bottom hint the first walk only (per
         // device: a new controller = new buttons), for 6 s — the ✋ prompt above it stays (ci/exitsign: no permanent stack)
-        F.goal = "Find a car to “borrow”";
+        // (not overseas: no car of hers came along, and the trip isn't about finding one)
+        if (!(ctx.region && ctx.region.abroad)) F.goal = "Find a car to “borrow”";
         const hs = S.hints || (S.hints = {});
         if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} to interact · ${glyph("boost")} run`; }
     }
