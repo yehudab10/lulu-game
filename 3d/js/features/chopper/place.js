@@ -14,7 +14,7 @@ export const SITES = {
 export const JFK = { kind: "field", f: 76, r: 86, pad: { x: 0, y: 0.11, z: 0 }, reach: 13500, near: 700 };
 /** Manhattan's edge: the bare strip between the river and West St, front to the street. No road goes there from here as she flies: `cloud` is the way in from
  *  the cloud over the harbor (cloud.js; the town's own meters), the skyline on her right all along. */
-export const MANHATTAN = { id: "manhattan", town: "manhattan", origin: ORIGIN, kind: "field", x: -274, z: -178, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 }, cloud: [[560, -800], [380, -640], [170, -520], [-60, -455], [-250, -395], [-345, -290]] };
+export const MANHATTAN = { id: "manhattan", town: "manhattan", origin: ORIGIN, kind: "field", x: -274, z: -178, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 }, see: [0, -20], cloud: [[560, -800], [380, -640], [170, -520], [-60, -455], [-250, -395], [-345, -290]] };
 /** Midwood's way up into it: over Lulu's house, along the Q, out by the far corner. */
 export const SKY = { midwood: [[92, 60], [66, 190], [-50, 268], [-190, 236], [-300, 120], [-330, -60]] };
 /** The roof it may not land on: the town's wedding hall (flat, 9.72 m; its front is +z of this frame, where Officer Blum waits). `over`: the corners on the way. */

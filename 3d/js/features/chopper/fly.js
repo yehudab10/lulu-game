@@ -265,6 +265,10 @@ export const abort = why => { if (R.on) stop(R.on, why); };
 // ── the lens ──
 /** In the field it stands on the open side, never among the trees along the street. */
 const OPEN = up => (up ? [-14, 4.4, 1.2] : [-11.5, 3.5, 0.6]);
+/** Coming out of the cloud the lens turns some way toward the city, so it is in the picture when she shouts about it (a tall screen is narrow: further). */
+function toward(r, dt, up) {
+    if (!r.see) return 0; const p = r.heli.obj.position, on = r.s > FLY.skyIn + 60 && r.path.len - r.s > 170, m = up ? 0.85 : 0.4, w = on ? clamp(wrap(Math.atan2(r.see.x - p.x, r.see.z - p.z) - r.h), -m, m) : 0; r.turn = (r.turn || 0) + (w - (r.turn || 0)) * Math.min(1, dt * 0.9); return r.turn;
+}
 const NEAR = 0.1;
 /** From up here the ground is hundreds of meters off, and with the game's own near plane (0.1) the harbor and the land under it fight for the same pixels:
  *  nothing is close to the lens in the air, so the plane moves out — less with her own eyes (the dash) — and comes home with her. */
@@ -290,7 +294,7 @@ function lens(r, dt) {
         const inside = r.view === 1 || (r.view === 0 && r.viewT < 6.5 && r.ft > 5) || (r.view === 0 && (r.held > 0 && r.held > FLY.held - 5));
         if (inside !== r.inside) { r.inside = inside; r.cutK = 0; } r.cutK = Math.min(1, (r.cutK || 0) + dt * 0.7);
         if (inside) { _v.set(0.5 + r.yaw * 3.2, 2.35 - r.pitch * 1.6, up ? 7.2 : 5.3).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0.02, 1.62, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 60 : 50; }
-        else { const a = r.h + r.yaw, d = up ? 16 : 12.5; _v.set(p.x - Math.sin(a) * d - Math.cos(a) * 2.2, p.y + 5.4 + r.pitch * 7, p.z - Math.cos(a) * d + Math.sin(a) * 2.2); _l.set(p.x + Math.sin(a) * 9, p.y + (up ? -1.2 : 0.7) - r.pitch * 3, p.z + Math.cos(a) * 9); fov = up ? 72 : 60; }
+        else { const a = r.h + r.yaw + toward(r, dt, up), d = up ? 16 : 12.5; _v.set(p.x - Math.sin(a) * d - Math.cos(a) * 2.2, p.y + 5.4 + r.pitch * 7, p.z - Math.cos(a) * d + Math.sin(a) * 2.2); _l.set(p.x + Math.sin(a) * 9, p.y + (up ? -1.2 : 0.7) - r.pitch * 3, p.z + Math.cos(a) * 9); fov = up ? 72 : 60; }
         // (it goes at 60 m a second: the lens keeps its place beside it, and only its own moves are eased)
         _w.copy(p); _v.sub(_w); _l.sub(_w); if (r.snap || !r.rel) { r.c.copy(_v); r.l.copy(_l); r.snap = false; r.rel = true; } else { const q = Math.min(1, dt * (1.4 + 5 * r.cutK)); r.c.lerp(_v, q); r.l.lerp(_l, q); }
         cam.position.copy(r.c).add(_w); _l.copy(r.l).add(_w); return put(r, cam, fov, dt);

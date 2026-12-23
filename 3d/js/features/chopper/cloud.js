@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { ctx, css, setState } from "../../core/ctx.js";
 import { MANHATTAN } from "./place.js";
 
-/** id → { id, town, origin (its town's), name?, cloud: [[x, z]…] (its town's meters, from the cloud to the pad), open?() } + the site's own x, z, h, pad (place.js) */
+/** id → { id, town, origin (its town's), name?, cloud: [[x, z]…] (its town's meters, from the cloud to the pad), see: [x, z] (what the lens turns to on the way), open?() } + the site's own x, z, h, pad (place.js) */
 export const POSTS = { manhattan: MANHATTAN };
 export const openPosts = () => Object.values(POSTS).filter(p => { try { return !p.open || p.open(); } catch (e) { return false; } });
 

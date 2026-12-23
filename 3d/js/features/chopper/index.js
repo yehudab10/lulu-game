@@ -213,7 +213,7 @@ function through(r, o, T, post, ok) {
         const W = far ? (x, z) => ({ x: post.origin.x + x, z: post.origin.z + z }) : placer("midwood", back ? T.exitS : o.exitS).w, c = far ? post.cloud : SKY.midwood.slice().reverse(), a = W(...c[0]), b = W(...c[1]), at = { x: a.x, z: a.z, h: Math.atan2(b.x - a.x, b.z - a.z) };
         if (!back) { if (!change({ town: to, exitS: far ? null : o.exitS, at: () => at })) throw new Error("no town on the other side"); park(POSTS.manhattan.origin); }
         const N = C.site; if (!N) throw new Error("no pad on the other side"); const path = sky(N.pad, c.slice().reverse().map(([x, z]) => W(x, z)), true, FLY); solid(N, false);
-        if (!takeOff({ sky: "in", from: { town: to, kind: "cloud", pad: { x: at.x, y: 0, z: at.z, h: at.h }, w: N.w }, to: N, path, heli, hoch, view, wash: C.wash, done: landed })) throw new Error("no second half"); arriveSite(); C.carry = null;
+        if (!takeOff({ sky: "in", from: { town: to, kind: "cloud", pad: { x: at.x, y: 0, z: at.z, h: at.h }, w: N.w }, to: N, path, heli, hoch, view, see: W(...(far ? post.see : [-60, 60])), wash: C.wash, done: landed })) throw new Error("no second half"); arriveSite(); C.carry = null;
         if (back) setTimeout(() => { if (R.on) say(hoch.obj, L.cloudBack, 5); }, 2600);
     } catch (e) { console.error("[chopper] cloud", e); C.carry = null; gone(); document.body.classList.remove("ch-fly"); heli.dispose(); hoch.obj.removeFromParent(); if (ctx.onegame && ctx.onegame.home) ctx.onegame.home(); }
 }
