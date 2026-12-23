@@ -158,6 +158,7 @@ def shell(m, k, lo, n, cell, slot, rows=6, top=1.0, grow=lambda t, v: 0, w=None,
                 if np.linalg.norm(np.cross(pa[t[1]] - pa[t[0]], pa[t[2]] - pa[t[0]])) > 1e-9: tr.append(t if np.cross(pa[t[1]] - pa[t[0]], pa[t[2]] - pa[t[0]]) @ (na[t[0]] + na[t[1]] + na[t[2]]) > 0 else (t[0], t[2], t[1]))
     m.put(pts, uv, list(na), ww, tr, cell, slot)
 face = lambda t: abs(t - .5) * 2             # 0 at the face .. 1 at the back
+ROLL = 1.0          # (how heavy her fringe is: luluskin.py makes it lighter)
 def hair(m):
     m.part = PT["hairShort"]; shell(m, 1.055, lambda t: .100 - .115 * S(.30, .46, face(t)) + .045 * S(.52, .62, face(t)) * (1 - S(.62, .7, face(t))) - .085 * S(.62, .85, face(t)) + .016 * math.sin(t * 12 * math.pi) * (1 - S(.2, .4, face(t))), 18, "hair", HAIR, rows=5)
     drop = lambda y: (lambda k: {"head": 1 - k, "chest": k})(S(-.17, -.34, y) * .75)
@@ -170,7 +171,7 @@ def hair(m):
     shell(m, 1.12, lambda t: .062 - .47 * S(.27, .43, face(t)) + .010 * math.sin(t * 16 * math.pi), 20, "hair", HAIR, rows=9, grow=lambda t, y: .034 * S(.02, -.14, y) + .012 * math.sin(y * 36) * S(-.1, -.2, y) - .014 * S(-.30, -.42, y), w=drop)
     fr = []
     for i in range(11):
-        a = (i / 10 - .5) * 2; th = a * 1.16; g = max(.06, (1 - abs(a) ** 2.6) ** .6); fr.append((HC + [math.sin(th) * .190, .108 - .030 * a * a + .010 * a, math.cos(th) * .184], np.array([math.sin(th) * .050 * g, 0, math.cos(th) * .050 * g]), (0, .052 * g, 0)))
+        a = (i / 10 - .5) * 2; th = a * 1.16; g = max(.06, (1 - abs(a) ** 2.6) ** .6); fr.append((HC + [math.sin(th) * .190, .108 - .030 * a * a + .010 * a, math.cos(th) * .184], np.array([math.sin(th) * .050 * g, 0, math.cos(th) * .050 * g]) * ROLL, (0, .052 * g * ROLL, 0)))
     m.loft(fr, 10, "hair", HAIR, lambda p, i, j: {"head": 1}, caps="both")
     for sg in (-1, 1):               # the two front locks: round and full, from the temple to the shoulder
         lk = [(.168, .085, .092, .022), (.186, .020, .096, .036), (.196, -.060, .090, .043), (.192, -.140, .086, .046), (.180, -.215, .094, .044), (.170, -.285, .106, .034), (.166, -.335, .112, .012)]

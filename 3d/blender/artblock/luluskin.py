@@ -28,6 +28,10 @@ def fit(p, w):
             y = lerp(p[1], [.0, .45, .84, .95, 1.13, 1.262, 1.345], [.0, .44, .80, .925, 1.14, 1.290, 1.385]); wd = lerp(p[1], [.8, .95, 1.10, 1.20, 1.27, 1.34], [.97, .97, 1.0, 1.10, 1.16, 1.05]); q = np.array([p[0] * wd, y, p[2] * 1.0]); f = lerp(p[1], [.27, .60, .90], [1.12, 1.10, 1.0]) if p[1] < .90 else 1; q[0] *= f; q[2] *= f          # (her skirt is a fuller A than the others')
         out += k * q
     return out
+def tuck(p, part):
+    """her skirt's waist goes IN under the blouse (they crossed in a run: a dashed line)"""
+    if part != P.PT["skirt"]: return p
+    k = 1 - .10 * P.S(.80, .86, p[1]); return p * [k, 1, k]
 MATS = {"Top": "#29b0d8", "Bottom": "#8d4fb5", "Skin": "#f3c6a2", "Hair": "#6b3f22", "Tights": "#4a3f4c", "Shoes": "#e91e63", "Shades": "#2a2230", "Cheek": "#f08aa6", "Eye": "#ffffff", "Mouth": "#ffffff"}
 SLOT = {P.TOP: "Top", P.BOT: "Bottom", P.HAIR: "Hair", P.TIGHTS: "Tights", P.ACC: "Shoes"}
 def theirs(file, mat):
@@ -38,13 +42,14 @@ def theirs(file, mat):
         x = np.stack([np.frombuffer(d, t, n, o + k * st) for k in range(a["count"])]).astype(np.float64); return x / np.iinfo(t).max if a.get("normalized") else x
     me = next(m for m in j["meshes"] if any("JOINTS_0" in p["attributes"] for p in m["primitives"])); p = next(p for p in me["primitives"] if j["materials"][p["material"]]["name"] == mat); A = p["attributes"]; return rd(A["POSITION"]), rd(A["NORMAL"]), [[names[int(k)] for k in r] for r in rd(A["JOINTS_0"])], rd(A["WEIGHTS_0"]), rd(p["indices"]).astype(int).ravel()
 def make(name, hair, shades=True, take=None):
-    J, BIN = rig(); m = P.build("near"); keep = {P.PT[k] for k in ["body", "torsoW", "puffs", "skirt"] + [hair or "hairShort"] + ["shades"]}          # ("shades" has her two pink cheeks in it)
+    J, BIN = rig(); P.ROLL = .74; m = P.build("near"); keep = {P.PT[k] for k in ["body", "torsoW", "puffs", "skirt"] + [hair or "hairShort"] + ["shades"]}          # ("shades" has her two pink cheeks in it)
     ao = P.occ(m); src = {n["name"]: n for n in J["nodes"]}
     mats = [x["name"] for x in J["materials"]]; col = {x["name"]: x["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1]) for x in J["materials"]}; EY, MO = P.CELL["eyes"], P.CELL["mouth"]
     tris = {}
     for t in m.I:
         a = t[0]; part, sh = m.X[a]; kind, slot = m.K[a]
         if part not in keep: continue
+        if kind == 1 and sh == P.SHIFT["mouth"]: continue          # (her own small red lips instead of the drawn smile: below)
         if kind == 1: n = "Eye" if sh == P.SHIFT["eyes"] else "Mouth"
         elif slot == P.SKIN: n = "Skin"
         elif slot in SLOT: n = SLOT[slot]
@@ -65,7 +70,7 @@ def make(name, hair, shades=True, take=None):
         accs.append(d); return len(accs) - 1
     out = []
     for n, T in tris.items():
-        ids = sorted({i for t in T for i in t}); at = {v: i for i, v in enumerate(ids)}; W = [{BN[j]: w for j, w in zip(m.JJ[i], m.W[i]) if w > 0} for i in ids]; pos = np.array([fit(np.asarray(m.P[i]), w) for i, w in zip(ids, W)], np.float32); idx = np.array([at[i] for t in T for i in t], np.uint16)
+        ids = sorted({i for t in T for i in t}); at = {v: i for i, v in enumerate(ids)}; W = [{BN[j]: w for j, w in zip(m.JJ[i], m.W[i]) if w > 0} for i in ids]; pos = np.array([fit(tuck(np.asarray(m.P[i], float), m.X[i][0]), w) for i, w in zip(ids, W)], np.float32); idx = np.array([at[i] for t in T for i in t], np.uint16)
         nr = np.zeros_like(pos); f = idx.reshape(-1, 3); fn = np.cross(pos[f[:, 1]] - pos[f[:, 0]], pos[f[:, 2]] - pos[f[:, 0]]); [np.add.at(nr, f[:, k], fn) for k in range(3)]; key = {}
         for i, p in enumerate(pos): key.setdefault(tuple(np.round(p, 4)), []).append(i)          # (one smooth skin across a seam)
         for l in key.values():
@@ -83,6 +88,8 @@ def make(name, hair, shades=True, take=None):
         if n in ("Eye", "Mouth"): mat.update(alphaMode="MASK", alphaCutoff=.72)
         if n in ("Shades", "Cheek"): mat["pbrMetallicRoughness"].pop("baseColorTexture")
         out.append(mat); pr.append({"attributes": at2, "indices": put(idx, 5123, "SCALAR", tgt=34963), "material": len(out) - 1}); print("   %-8s %5d tris" % (n, len(T)))
+    ps, ns, js, ws, ix = theirs("lulu_rig.glb", "Mouth"); c0 = (ps.max(0) + ps.min(0)) / 2; rz = P.hr(-.092)[1]; to = fit(P.HC + [0, -.092, rz], {"head": 1}); ps = (ps - c0) * [1.0, 1.0, .7] + to + [0, 0, .001]
+    out.append({"name": "Mouth", "pbrMetallicRoughness": {"baseColorFactor": col["Mouth"], "metallicFactor": 0, "roughnessFactor": .6}}); pr.append({"attributes": {"POSITION": put(ps.astype(np.float32), 5126, "VEC3", mm=True), "NORMAL": put(ns.astype(np.float32), 5126, "VEC3"), "JOINTS_0": put(np.array([[jn["Head"], 0, 0, 0]] * len(ps), np.uint8), 5121, "VEC4"), "WEIGHTS_0": put(np.array([[1, 0, 0, 0]] * len(ps), np.float32), 5126, "VEC4")}, "indices": put(ix.astype(np.uint16), 5123, "SCALAR", tgt=34963), "material": len(out) - 1})
     if take:          # (Fabio's hair as he makes it, a touch wider: the new head is)
         ps, ns, js, ws, ix = theirs(take, "Hair"); ps = np.where(ps[:, 1:2] > 1.30, (ps - [0, 1.58, 0]) * [1.05, 1.04, 1.05] + [0, 1.58, 0], ps); C = P.CELL["hair"]; uv = np.stack([(C[0] + 4 + (np.arctan2(ps[:, 0], -ps[:, 2]) / 2 / math.pi + .5) * (C[2] - 8)) / 1024, (C[1] + 4 + np.clip((1.80 - ps[:, 1]) / .75, 0, 1) * (C[3] - 8)) / 1024], 1)
         at2 = {"POSITION": put(ps.astype(np.float32), 5126, "VEC3", mm=True), "NORMAL": put(ns.astype(np.float32), 5126, "VEC3"), "TEXCOORD_0": put(uv.astype(np.float32), 5126, "VEC2"), "COLOR_0": put(np.full((len(ps), 4), 255, np.uint8), 5121, "VEC4", True), "JOINTS_0": put(np.array([[jn[k] for k in r] for r in js], np.uint8), 5121, "VEC4"), "WEIGHTS_0": put(ws.astype(np.float32), 5126, "VEC4")}
