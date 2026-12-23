@@ -131,7 +131,7 @@ Shira: "you bought NOTHING?" over full bags · the shuk's light stood "715 m, le
 in rooms and in the plane · every long ✋ takes a second line upright (`style3d.css`). Test `halva` (a flight's own steps are `abroad`'s).
 **The bed in a house of her own, by eye:** five beds + the first night's mattress, both ways up. She and her blanket floated 40 cm over the mattress: the height is measured now (`perks/home.js › bedTop`).
 The canopy's post stood before her face, a wide screen was too far away, her line about the empty house came up over her asleep. Test `ownbed`.
-**Tests:** close set on d80ec93ec, 111 files: 110 green; `talkrules` red (favors.js had grown an import: fixed, green). After that three small coach fixes (day, LOW) + a merge of main: `coachride`, `coach`, `halva`, `ownbed`, `stoplook`, `talkrules`, `favors`, `talk`, `perks`, `whatsnew`, `core`, `pack` again on the final head.
+**Tests:** close set on d80ec93ec, 111 files: 110 green; `talkrules` red (favors.js had grown an import: fixed, green). After that three small coach fixes (day, LOW) + a merge of main: `coachride`, `coach`, `halva`, `ownbed`, `stoplook`, `talkrules`, `favors`, `talk`, `perks`, `whatsnew`, `core`, `pack`, `evening`, `firstten` green again on d746d5438 (`coach` was a race in its own new wait: fixed, 3 of 3).
 
 ## HAND-OVER (for the next session)
 **Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
