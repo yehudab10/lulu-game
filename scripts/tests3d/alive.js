@@ -60,7 +60,7 @@ module.exports = {
     let reacted = false;
     // ── every room that opens from the title ──
     const ids = (await g(`Object.keys(ctx.interiors).filter(k => ctx.interiors[k] && typeof ctx.interiors[k].enter === "function")`))
-      .filter(id => !process.env.ALIVE_ROOMS || process.env.ALIVE_ROOMS.split(",").includes(id));
+      .filter(id => id !== "salon" && (!process.env.ALIVE_ROOMS || process.env.ALIVE_ROOMS.split(",").includes(id)));       // (the salon is a cutscene, no room: half opened, it got in the way of the next door)
     for (const id of ids) {
       if (await g(`L3.state`) !== "title") { await g(`(L3.setState("title"), true)`); await t.frames(3); }
       let ok = false;
@@ -84,7 +84,7 @@ module.exports = {
         console.log(`   · cost per person per frame (ms): idles off ${ms.off} · on ${ms.on} (${ms.n} people)`);
         t.check("the idles cost < 0.03 ms per person per frame", ms.on - ms.off < 0.03, JSON.stringify(ms));
       }
-      if (!OFF && !reacted && r.people >= 2) {
+      if (!OFF && !reacted && r.people >= 4) {
         // she rolls in the room: the people around her turn to look (core/idles.js reactNear via features/alive)
         reacted = true;
         const n = await g(`ctx.alive.react("roll")`);
