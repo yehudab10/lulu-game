@@ -1,0 +1,31 @@
+// 📸 NU., looked at (ci/gallery). Without GA_SHOTS: a quick check that the room opens and draws. GA_SHOTS=1 = pictures into GA_OUT (GA_UPRIGHT=1, GA_TV=1, GA_TIER=low|medium|high);
+// GA_AT="room,view,slip,cards,home,carry,place,hung,touch,street" picks which.
+const path = require("path");
+const UP = !!process.env.GA_UPRIGHT, TV = !!process.env.GA_TV, SHOTS = !!process.env.GA_SHOTS, OUT = process.env.GA_OUT || path.join(__dirname, "..", "..", "smoke-shots"), TIER = process.env.GA_TIER || "medium", AT = (process.env.GA_AT || "room,view,slip,cards").split(",");
+module.exports = {
+  name: "gallerylook", fast: !SHOTS, viewport: UP ? { width: 390, height: 844 } : TV ? { width: 1280, height: 720 } : { width: 844, height: 390 }, deviceScaleFactor: SHOTS ? +process.env.GA_DSF || 1 : 1, hasTouch: !TV,
+  query: "&enable=town,foot,interiors,gallery,manhattan,timessq,realestate,decor,wallst,highlife,playershops,storefronts,corporate,careers,together,lulu,alive" + (TV ? "&tv=1" : ""),
+  save2d: { totalCoins: 500000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: TIER }, f: { meta: { tutorialDone: true }, realestate: { owned: { "midwood:l1": { town: "midwood", address: "1 Avenue Test", paid: 9000, since: 1 } } } } },
+  async run(t) {
+    const g = t.game, D = "ctx.art.debug", RT = `(${D}.HG.rt || ${D}.R.rt)`, snap = async n => { if (SHOTS) await t.page.screenshot({ type: "jpeg", quality: 82, path: path.join(OUT, `ga-${n}-${UP ? "up" : TV ? "tv" : "side"}.jpg`) }); }, err = () => g(`${D}.err()`);
+    const stand = (x, z, h, n = 30) => g(`(${RT}.lulu.obj.position.set(${x}, 0, ${z}), ${RT}.lulu.obj.rotation.y = ${h}, ctx.cam.free.yaw = ${h}, ctx.cam.free.pitch = 0.14, ${RT}.vel.set(0,0,0), true)`).then(() => t.frames(n));
+    await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.frames(5); await g(`import("/3d/js/models.js").then(m => m.ensureModels(["npcMan","npcWoman","luluPerson","homesKit"])).then(() => 1)`);
+    await g(`(${D}.F.shut = false, ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true }), true)`); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
+    if (AT.some(a => /room|view|slip|cards/.test(a)) || !SHOTS) {
+      await g(`ctx.art.enter()`); if (!await t.until(`__lulu3d.ctx.state === "interior" && __lulu3d.ctx.art.debug.R.art`, "inside", 60000)) return t.check("inside", false, await err()); await t.frames(30);
+      if (AT.includes("room")) { await snap("in"); for (const [n, x, z, h] of [["kugel", 0, -4.6, 0], ["back", -2, 3, 0.4], ["left", -5, -2, -1.2], ["right", 5.5, 3.5, 1.3], ["desk", 4.5, -1, 2.6], ["part", 0.5, 5.9, 3.14]]) { await stand(x, z, h); await snap(n); } }
+      if (AT.includes("view")) for (const id of (process.env.GA_IDS || "soup,goose,ext,kugel,carrots").split(",")) { await g(`(() => { const rt = ${D}.R.rt, h = rt.hots.find(h => h.id === "p:${id}"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`); await t.frames(45); await snap("view-" + id); if (AT.includes("slip") && id === "soup") { await t.key("Enter"); await t.frames(10); for (let k = 0; k < 6 && !(await g(`document.querySelector("#artSlip").classList.contains("on")`)); k++) { await t.key("Enter"); await t.frames(12); } await t.frames(20); await snap("slip"); } await g(`(() => { const d = ctx.dialog || null; return 1; })()`); await t.page.evaluate(() => { const o = [...document.querySelectorAll("#dialog .opt")]; if (o.length) o[o.length - 1].click(); }); await t.frames(30); }
+      console.log(await g(`JSON.stringify({ render: ctx.renderer.info.render, art: ${D}.R.art.draws, tris: ${D}.R.art.tris, atlas: ${D}.R.art.atlas && [${D}.R.art.atlas.width, ${D}.R.art.atlas.height] })`));
+    }
+    if (AT.some(a => /home|carry|place|hung|touch/.test(a))) {
+      if (await g(`ctx.state === "interior"`)) { await g(`(${RT}.leave(), true)`); await t.until(`__lulu3d.ctx.state !== "interior"`, "out", 30000); }
+      await g(`(${D}.S.own.length = 0, ${JSON.stringify((process.env.GA_OWN || "fish,rects,goose").split(","))}.forEach(id => ${D}.Own.take(id, 100)), import("/3d/js/features/realestate/house.js").then(H => { H.nameHouse({ id: "midwood:l1", town: "midwood", address: "1 Avenue Test", rooms: 3, kind: "house" }, "owner"); ctx.interiors.realestateHouse.enter({ exit: () => 0, from: "foot" }); return 1; }))`);
+      if (!await t.until(`__lulu3d.ctx.state === "interior" && __lulu3d.ctx.art.debug.HG.place`, "home", 60000)) return t.check("home", false, await err()); await t.frames(50); await snap("home");
+      console.log(await g(`JSON.stringify({ key: ${D}.HG.place.key, at: ${D}.HG.crate && ${D}.HG.crate.at, hots: ${RT}.hots.map(h => h.id), bounds: ${RT}.bounds, door: ${RT}.spots.door })`));
+      const spots = JSON.parse(process.env.GA_SPOTS || "[[6.2,-0.6,3.14],[0,-0.6,3.14],[-6.5,0.8,1.2]]"); let n = 0;
+      for (const [x, z, h] of spots) { await g(`(() => { const L = ctx.art.debug.Own.loose(); if (L[0]) ctx.art.debug.Hang.carry(${RT}, L[0]); return 1; })()`); await stand(x, z, h, 25); await snap("carry" + n); console.log(await g(`JSON.stringify({ spot: ${D}.HG.carry && ${D}.HG.carry.spot, why: ${D}.HG.carry && ${D}.HG.carry.why })`)); if (!(await g(`!!(${D}.HG.carry && ${D}.HG.carry.spot)`))) { await g(`(${D}.Hang.drop(false), 1)`); n++; continue; } await g(`(${RT}.use(${RT}.findNear()), true)`); await t.frames(30); await snap("place" + n); if (n === 0) { await t.page.evaluate(() => document.querySelector("#artBar [data-act=turn]").click()); await t.frames(20); } await t.page.evaluate(() => document.querySelector("#artBar [data-act=yes]").click()); await t.frames(40); await snap("hung" + n); n++; }
+      for (const o of await g(`${D}.S.own.filter(o => o.k).map(o => o.u)`)) { await g(`(() => { const rt = ${RT}, h = rt.hots.find(h => h.id === "art:${"${o}"}"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return 1; })()`.replace("${o}", o)); await t.frames(40); await snap("touch" + o); await t.page.evaluate(() => { const q = [...document.querySelectorAll("#dialog .opt")]; if (q.length) q[q.length - 1].click(); }); await t.frames(20); }
+    }
+    t.check("nothing threw", !(await err()), await err());
+  },
+};

@@ -157,6 +157,7 @@ import "./coneypark/index.js";       // 🎢 Coney Island's rides + games (roadm
 import "./artblock/index.js";     // 🎨 one block of Avenue J, done properly + the new people in every US town (roadmap 91; `?artblock=0` = today's look)
 import "./ruckus/index.js";          // 💥 cartoon fighting (roadmap 90, ci/ruckus; ON, `?ruckus=0` off): hold the item button near somebody = a wind-up, let go = a hit; ten kinds of people answer; nobody hittable unless offered (people.js)
 import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci/works; ON, `?works=0` off): a ride of her own on Coney Island's empty plot — moves × themes, the building site, opening day, the box (ctx.works)
+import "./gallery/index.js";        // 🖼️ NU., the overpriced art gallery on Broadway (roadmap 96, ci/gallery; `?gallery=0` off): terrible art drawn by us, bought and hung in any place of hers (ctx.art; other features offer their walls: ctx.art.addPlace)
 import "./arrivals/index.js";     // 🧳 arriving somewhere (ci/polish-away; `?arrivals=0` off): the first look at every place away from home + what she says when she is back
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in

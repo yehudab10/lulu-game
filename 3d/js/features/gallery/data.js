@@ -1,0 +1,121 @@
+// features/gallery/data.js — 🖼️ NU., THE OVERPRICED ART GALLERY (roadmap 96, ci/gallery; the plan: 3d/docs/next/ci-gallery.md).
+// The switch, every number, every person, every line. Every artist and every work here is made up by us; no copy of a real one.
+const Q = typeof location !== "undefined" ? location.search : "", QS = (Q.match(/[?&]gallery=([^&]*)/) || [])[1];
+/** THE SWITCH. `?gallery=0` off / `=1` on for a page; a test page follows `&enable=…gallery…`. */
+export const SWITCH = { on: true };
+if (QS === "0" || QS === "off") SWITCH.on = false;
+if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bgallery\b/.test(Q);
+if (QS === "1" || QS === "on") SWITCH.on = true;
+
+export const ROOM = "nuGallery", NAME = "NU.", SPOT = "gallery";
+/** Open 10 am – 9 pm on the world's clock (an opening runs later). Never on Shabbos / Yom Tov. */
+export const HOURS = [10, 21];
+
+/** THE ARTISTS: name, years, the life story the wall gives them. `seen` = how the snob says the name. */
+export const ARTISTS = {
+    blunt: { name: "Boruch Blunt", years: "b. 1958, Paramus", life: "Thirty-one years an accountant. On the last day he kept the ruler. He has not had a feeling since, and says so in every interview." },
+    fishbein: { name: "Ottoline Fishbein", years: "b. 1949, Sheepshead Bay", life: "Paints only fish. Married the same man three times. The fish, she says, are all him." },
+    plunk: { name: "Kasimir Plunk", years: "b. 1971, Passaic", life: "Throws soup at the canvas from a ladder. Asked to leave four restaurants and one wedding. Now works from home." },
+    void: { name: "Shprintza Void", years: "b. 1966, declines to say where", life: "Has made nothing since 1994 and is at the height of her career." },
+    zilch: { name: "Mrs. T. Zilch", years: "b. 1938, Pelham Parkway", life: "Lost her glasses in 1983. Refuses to discuss it. Refuses to replace them." },
+    tzimmes: { name: "Fruma Tzimmes", years: "b. 1952, Monticello", life: "Her Carrot Period began in 1988. Friends are waiting for it to end. Her husband has stopped waiting." },
+    shmuel: { name: "Anonymous (Shmuel)", years: "b. 1980, Kew Gardens", life: "Nobody knows who he is. He signs everything Anonymous (Shmuel) and hands out a card." },
+    gantz: { name: "Bluma Gantz", years: "b. 1944, Bayonne", life: "Paints things very far away. Her studio is one inch wide and four hundred feet long." },
+    pfeffer: { name: "Ignatz Pfeffer", years: "1931 – 2019, Kansas", life: "The great sea painter of Kansas. Never saw the sea. A cousin described it to him by telephone, on a bad line." },
+    nosh: { name: "Perel Nosh", years: "b. 1990, the back of a bakery", life: "Works in lunch. Her early pieces are lost. She was hungry." },
+    kvass: { name: "Lazer Kvass", years: "b. 1963, Kiamesha Lake", life: "Repaired washing machines. Began to notice who was missing. Has a garage of single socks and no visitors." },
+    hummel: { name: "Duvid Hummel", years: "b. 1957, Elizabeth", life: "A refrigerator man who listened. He says each of them is trying to tell us something. Mostly that the door is open." },
+    stoop: { name: "Gedalia Stoop", years: "b. 1969, Linden", life: "Works only in folding chairs. Three simcha halls would like a word." },
+    house: { name: "The Building", years: "since 1911", life: "It was here when we came." },
+};
+
+/** THE PIECES. kind: "wall" | "floor" · w, h (, d) metres (the picture, without its frame) · price in coins · frame: none (a
+ *  wrapped canvas) / thin / white / oak / gold / box · solid: drawn as an object (solids.js) instead of a picture (paint.js). */
+const P = (id, by, title, kind, w, h, price, text, o = {}) => Object.assign({ id, by, title, kind, w, h, price, text, frame: "none" }, o);
+export const PIECES = [
+    P("grid", "blunt", "Column F", "wall", 1.2, 1.2, 6800, "Every number has been removed. One cell is orange. Mr. Blunt was asked about the orange cell and began to cry, which is not like him.", { frame: "thin" }),
+    P("rects", "blunt", "Two Rectangles, Not Speaking", "wall", 1.7, 1.15, 14500, "They were close once."),
+    P("paper", "blunt", "Paperwork", "floor", 0.62, 1.55, 11200, "Seven years of it. Do not take the third one from the bottom. A man in Teaneck did.", { solid: true, d: 0.62 }),
+    P("fish", "fishbein", "A Fish Who Knows", "wall", 0.85, 1.1, 9200, "He knows. He has always known. He is waiting for you to bring it up.", { frame: "gold" }),
+    P("tub", "fishbein", "The Carp in the Bathtub, Thursday", "wall", 1.35, 0.95, 11000, "The third husband. By Friday he was gone.", { frame: "oak" }),
+    P("goose", "fishbein", "Goose With a Past", "floor", 0.6, 1.5, 9900, "Bronze. The only work of hers that is not a fish. \"I was upset that year,\" she says.", { solid: true, d: 0.6 }),
+    P("soup", "plunk", "Soup No. 14 (Dairy)", "wall", 1.9, 1.25, 22000, "Thrown from eleven feet, in one motion, during a disagreement."),
+    P("soupred", "plunk", "I Was Asked to Leave", "wall", 1.0, 1.35, 17500, "Borscht, tablecloth, shoe. The shoe is the maître d's."),
+    P("shoe", "plunk", "The Other Shoe", "floor", 0.42, 1.35, 4200, "The first one is in evidence.", { solid: true, d: 0.42 }),
+    P("label", "void", "You Had to Be There", "wall", 0.34, 0.2, 19000, "The work is this label. The rest was a Tuesday.", { solid: true }),
+    P("frame", "void", "Empty Frame, Full Price", "wall", 1.05, 0.85, 26000, "What you are looking at is your own wall. She owns the idea. The wall is yours.", { solid: true, frame: "gold" }),
+    P("bench", "void", "Bench (Please Don't)", "floor", 1.5, 0.46, 40000, "A bench. You may not sit on it. That is the work.", { solid: true, d: 0.42 }),
+    P("night", "zilch", "Night, With the Lamp Off", "wall", 1.1, 1.1, 8400, "There is a great deal going on. Mrs. Zilch describes it by telephone, for a fee.", { frame: "white" }),
+    P("cat", "zilch", "White Cat, Flour, Tuesday", "wall", 1.2, 0.9, 7900, "The cat left early.", { frame: "thin" }),
+    P("carrot1", "tzimmes", "Carrot (Early)", "wall", 0.55, 0.75, 2400, "1988. The beginning of everything.", { frame: "oak" }),
+    P("carrot2", "tzimmes", "Carrot (Late)", "wall", 0.55, 0.75, 12400, "2024. The same carrot. Look what life does.", { frame: "oak" }),
+    P("carrots", "tzimmes", "Two Carrots, Arguing", "wall", 1.15, 0.85, 8800, "It's about money.", { frame: "gold" }),
+    P("potato", "tzimmes", "Potato, Monumental", "floor", 0.95, 1.75, 28000, "She tried something else once. It weighs six hundred pounds, and it is not a potato, it is a decision.", { solid: true, d: 0.95 }),
+    P("woman", "shmuel", "Woman Who Has a Thing at Four", "wall", 0.85, 1.1, 13000, "It is ten to four. Count the elbows.", { frame: "gold" }),
+    P("uncle", "shmuel", "My Brother-in-Law Explains Boilers", "wall", 0.95, 1.15, 10500, "The mouth took him two years.", { frame: "oak" }),
+    P("dot", "gantz", "Dot", "wall", 1.5, 1.5, 31000, "It is a refrigerator, seen from Pennsylvania."),
+    P("van", "gantz", "Minivan, Very Far", "wall", 1.45, 0.9, 6200, "They left without her.", { frame: "white" }),
+    P("sea", "pfeffer", "The Sea, From a Description", "wall", 1.65, 0.95, 5600, "\"Big, wet, goes up and down,\" said the cousin. The staircase is his own idea.", { frame: "gold" }),
+    P("ship", "pfeffer", "A Ship, I Think", "wall", 1.05, 0.8, 4900, "He was told it floats and has a deck. He had a deck.", { frame: "oak" }),
+    P("kugel", "nosh", "Banana Kugel, Nailed", "wall", 0.5, 0.42, 48000, "Banana, noodle, egg, nail. Replaced every Sunday. It asks what we are willing to hang on a wall, and the answer was yes.", { solid: true }),
+    P("bagel", "nosh", "Everything", "wall", 0.95, 0.95, 15500, "She was asked what she wanted on it.", { frame: "none" }),
+    P("coffee", "nosh", "8:15", "wall", 0.7, 0.7, 2900, "One cup, put down, picked up, put down. Her most emotional work.", { frame: "thin" }),
+    P("sock", "kvass", "The Other Sock", "wall", 0.5, 0.7, 5200, "Somebody, somewhere, has hers.", { solid: true, frame: "box" }),
+    P("spoons", "kvass", "Eleven Spoons, One Left", "floor", 1.0, 1.95, 12800, "A family set. They still turn to look when somebody comes in.", { solid: true, d: 1.0, moves: true }),
+    P("hum", "hummel", "B-Flat, With Compressor", "floor", 0.7, 1.7, 18000, "It hums. Every ninth minute it stops, and you find out how alone you are.", { solid: true, d: 0.66, moves: true, hums: true }),
+    P("cube", "hummel", "Cube That Disagrees", "floor", 0.9, 1.8, 16000, "Come closer. See? It does that to everybody.", { solid: true, d: 0.9, moves: true }),
+    P("chairs", "stoop", "Simcha (After)", "floor", 0.95, 2.05, 24000, "Forty guests. Two families. One bill.", { solid: true, d: 0.95 }),
+    P("chair", "stoop", "Chair, Folded Against Me", "floor", 0.55, 1.05, 7700, "It pinched him in 2003. This is his answer.", { solid: true, d: 0.5 }),
+    P("door", "stoop", "Door (It's Always Something)", "wall", 0.85, 1.95, 21000, "It leads to the back of the door.", { solid: true, low: true }),
+    P("ext", "house", "Fire Extinguisher", "wall", 0.26, 0.62, 3000, "", { solid: true }),
+    P("ficus", "house", "Ficus", "floor", 0.7, 1.7, 900, "", { solid: true, d: 0.7 }),
+];
+export const PIECE = Object.fromEntries(PIECES.map(p => [p.id, p]));
+/** Postcards at the desk (so anybody can hang something): any picture, the size of a hand, in a wire frame. Worth nothing to sell. */
+export const POSTCARD = { price: 24, w: 0.24 };
+for (const p of PIECES.filter(p => p.kind === "wall" && !p.solid)) PIECE["pc_" + p.id] = { id: "pc_" + p.id, of: p.id, by: p.by, title: `${p.title} (postcard)`, kind: "wall", w: POSTCARD.w, h: +(POSTCARD.w * p.h / p.w).toFixed(3), price: POSTCARD.price, text: "Wish you were here. Mostly wish you'd bought the big one.", frame: "thin", post: true };
+
+export const NU = { name: "Mr. Anatole Nu", real: "Anshel Nussbaum", emoji: "🧐", color: "#37474F" };
+export const GERSHON = { name: "Gershon (just looking)", emoji: "🧣", color: "#8D6E63" };
+export const MOVERS = { a: "Motty", b: "Shmotty", emoji: "📦", color: "#5D7B3A" };
+
+export const L = {
+    door: "🚪 NU. — go in", shut: "🔒 NU. — closed", shutSay: ["The sign says closed. It says it very quietly.", "Closed. You can see a potato through the glass. It's lit beautifully."],
+    holySay: "Closed for Shabbos. The potato is resting.",
+    // the snob, as she comes in: his "Nu" is a hello
+    hello: ["Nu.", "Nu?", "You're letting the air in.", "Coats stay on. It's part of it.", "We don't have a bathroom. We have a position on bathrooms."],
+    again: ["Ah. You.", "Nu. The collector.", "I told someone about you. They sat down."],
+    owned: ["A collector. I can always tell. Not from the shoes."],
+    pronounce: ["It's pronounced \"new.\"", "No. It isn't."],
+    // asking him: the desk
+    desk: "Nu?", deskRows: { cards: n => `Postcards · ${n} 💰 each`, about: "Who are these people?", name: "Is it \"new\" or \"noo\"?", crate: "Where's my art?", out: "Just looking" },
+    looking: ["Everybody is just looking. That's what we're selling.", "Of course. Looking is free until I notice."],
+    about: ["Artists. They suffer, I invoice.", "They're the most important artists of their generation. I met one at a bus stop."],
+    crateNone: "You haven't bought anything. I remember these things.",
+    crateGone: "Motty and Shmotty have it. They'll find you at home. They always find people.",
+    crateHome: "It's with you. By the door, leaning. Where you left it.",
+    // at a piece
+    ask: "Ask what it costs", nod: "Nod slowly", walk: "Walk on",
+    nods: ["You nod. Across the room, a man in a scarf nods too.", "You nod. You feel taller.", "You nod. Mr. Nu writes something down.", "You nod. Somebody behind you says \"exactly.\""],
+    // the price is never said aloud: he writes it
+    price: ["One doesn't say it. One writes it.", "I'll put it on paper. The walls have taste.", "If I say it out loud it goes up."],
+    slip: "He slides a folded card across. It weighs nothing.",
+    take: n => `Take it · ${n} 💰`, isPhone: "Is this a phone number?", notToday: "Not today",
+    phone: ["It is not a phone number. You're thinking of a smaller piece.", "People do call it. They cry."],
+    haggleUp: ["Now it's more.", "I heard that. So did the price."],
+    poor: ["The card and the wallet disagree. I'd listen to the wallet.", "You don't have it. It's all right. Neither did the artist."],
+    sold: ["Mazel t— congratulations.", "Sold. I'll put a red dot. The dot is free.", "A brave choice. I say that to everyone. This time I looked up."],
+    boxed: "Motty and Shmotty deliver. Wherever you live, they'll be there before you're ready.",
+    noHome: "And where does it go? …With your mother. No. We'll keep it for you, until you have a wall of your own.",
+    dot: "SOLD", already: ["That one's yours. We're still getting it off the wall.", "Yours. You may look at it for free now."],
+    // the bench
+    benchSit: "Sit down", benchNo: "ANSHEL— excuse me. MISS. That is a WORK.", benchSat: ["You've activated it. It's never been activated. …It's four thousand more now.", "Is it comfortable? Don't tell me. DON'T tell me."], benchReal: "…My feet hurt too. Eleven years I stand here. Forget I said it.",
+    // the extinguisher + the ficus (the building's own)
+    ext: ["That is the fire extinguisher.", "…But the way you're looking at it."], extSold: "He takes the card, crosses out FIRE, writes the price. \"Titled, then.\"",
+    ficus: ["That's a plant. Zlata waters it.", "…Although."],
+    gershon: ["The tension. You feel it? Between the pin and the handle.", "I come every day for this one. The rest I don't get.", "It says PULL. But do we? Do any of us?", "Red. Finally somebody said it."],
+    gershonSold: ["…Where is it.", "They sold it. They SOLD it. To someone who has a kitchen."],
+    // Lulu, looking around
+    lulu: ["It's so quiet I can hear my own socks.", "Do I whisper? I feel like I should be whispering.", "I have a wall. I have, like, six walls."],
+};
+/** What the snob says about each artist when she asks. */
