@@ -65,6 +65,11 @@ export function stepAside(p, dt, lp, foot) {
     const dx = tx - ox, dz = tz - oz, l = Math.hypot(dx, dz), out = tx * tx + tz * tz > ox * ox + oz * oz, m = (out ? ASIDE.out + run * 0.45 : ASIDE.back) * dt;
     const k = l > m ? m / l : 1;
     p.sdx = ox + dx * k; p.sdz = oz + dz * k;
+    // (whatever her way does — it turns, she changes lanes, she is on her way back to it — never through Lulu: round her, at arm's length)
+    if (v && !p.flee && !p.sit) {
+        const ax = p.sdx - rx, az = p.sdz - rz, d = Math.hypot(ax, az);
+        if (d < ASIDE.stand && d > 0.01) { const q = Math.min(ASIDE.stand - d, (3.2 + run) * dt) / d; p.sdx += ax * q; p.sdz += az * q; }
+    }
     if (Math.abs(p.sdx) + Math.abs(p.sdz) < 0.004) { p.sdx = p.sdz = 0; if (!tx && !tz) p.sside = 0; }
     if (still && l > 0.02) p.sgo = Math.min(1.6, k * l / Math.max(0.001, dt));      // (standing people take real steps)
     p.x += p.sdx; p.z += p.sdz;
