@@ -420,6 +420,36 @@ export const TALES = [
     s("shabbos", "shabbosMade", 2, "made it home before candle-lighting", { ima: ["You came home on TIME for Shabbos. I looked at the clock. I looked at you. I looked at the clock."] }),
 ];
 
+/** 💎 Mr. Karatnik and 🖼️ Mr. Nu about what she did in all the OTHER places money goes (their rooms sell; here they're only people who heard). */
+const HEARD = {
+    gems: {
+        yachtBuy: "A yacht. *sighs* Nobody looks at your ears on a yacht. They look at the yacht. So: bigger earrings.",
+        yachtPier: "You hit the pier. In a yacht. Were you wearing something of mine? …Don't tell me. Turn your head. The other way.",
+        goldcar: "You dipped the CAR in gold. Forty years I work in gold. I never once thought: the car.",
+        goldtoilet: "A gold toilet. *a very long sigh* For this my father sent me to school.",
+        galaFight: "Your gala, with the cake. One of my earrings was IN that cake. A lady called me from the table.",
+        galaCar: "A birthday party for the car. What did it wear? …Next time you come to me FIRST.",
+        bigshotFour: "Four men behind you. One is for the necklace. The other three, that's vanity. I sell vanity. I know it when I see it.",
+        artBought: "{n} coins for a painting. With no stones in it. I asked twice. With NO stones in it.",
+        bunkerBought: "A bunker? Take pearls. Pearls like the damp. They're the only ones of us who do.",
+        raided: "The Bureau was in your house? They were here once. They bought a watch. They labeled it.",
+        isleOut: "I hear there's an island. And a goat. Does the goat… no. I'm not going to ask what the goat wears.",
+    },
+    art: {
+        yachtBuy: "A ship in front of the ocean, so nobody can see the ocean. THAT is a statement. Who's the artist?",
+        goldtoilet: "The gold toilet. Is it a toilet? Is it a question? Don't sit on it. Buy a second one, for sitting.",
+        goldcar: "A gold car. It says: I have a car. It says: do I? I'd have parked it indoors, with a rope.",
+        galaFight: "A fight in a cake, at your own evening. I'd have shown it for two weeks. Nobody would clean it up.",
+        bigshotZero: "You framed a ZERO. *takes off his glasses* Eleven artists in this building and nobody thought of it.",
+        bigshotFry: "A whole restaurant, empty, for one french fry. I have a potato. You and I should have met sooner.",
+        evilPotato: "You bought every potato in town. Do you know what MINE is worth now? I didn't sleep. From joy.",
+        bunkerBought: "A room under the ground. No windows. Nobody may come in. It's the best gallery in New Jersey.",
+        raided: "They put your computer in a crate, with a label. That's an installation. They don't know it. I know it.",
+        isleOut: "One island, one goat. No visitors. …The restraint.",
+    },
+};
+for (const kind in HEARD) for (const id in HEARD[kind]) { const t = TALES.find(x => x.id === id); if (t) t.say[kind] = [HEARD[kind][id]]; }
+
 // ── the pure rules (no ctx, no page) ──────────────────────────────────────
 /** "rode in {her} car" → her / your form, with the tale's own values. */
 export function fill(text, v = {}, you = true) {

@@ -43,7 +43,7 @@ export function invite(kind) {
     const e = st();
     e.inv = { from: kind, day: S.played, paid: kind === "party", used: false };
     e.invAt = S.played; e.seated = false; e.done = false;
-    letter(GRILL.name, E.invite[kind] || E.invite.rich, GRILL.emoji, GRILL.color);
+    letter(GRILL.name, E.invite[kind] || E.invite.rich, GRILL.emoji, GRILL.color, GRILL.name, "invite");
     saveSoon(); note("invite", { kind }); emit("highlife:invite", { kind });
     return true;
 }
@@ -53,7 +53,7 @@ export function standing(why = "founder") {
     if (!live()) return false;
     const e = st(), first = !e.standing;
     e.standing = why; saveSoon();
-    if (first) { letter(GRILL.name, E.invite.founder, GRILL.emoji, GRILL.color); note("standing", { why }); emit("highlife:invite", { kind: "founder" }); }
+    if (first) { letter(GRILL.name, E.invite.founder, GRILL.emoji, GRILL.color, GRILL.name, "invite"); note("standing", { why }); emit("highlife:invite", { kind: "founder" }); }
     if (!invited() && !holy()) { e.inv = { from: "founder", day: S.played, paid: false, used: false }; e.seated = false; e.done = false; }
     return first;
 }
@@ -84,7 +84,7 @@ export function day() {
         note("expenseDone", { caught: l.caught });
     }
     for (const k of ["deals", "later"]) if (e[k].length > 16) e[k] = e[k].filter(x => !x.done).concat(e[k].filter(x => x.done).slice(-6));
-    if (e.inv && !e.inv.used && S.played - e.inv.day > 2) e.inv = null;           // (a stale invitation lapses — the table went to someone else)
+    if (e.inv && !e.inv.used && S.played - e.inv.day > 2) { e.inv = null; try { ctx.phone.inbox.forget(GRILL.name, "invite"); } catch (x) { /* no phone */ } }           // (a stale invitation lapses — the table went to someone else, and "tonight" was days ago)
     if (!invited() && !holy() && S.played - e.invAt >= EVE.invite.every) { const why = whyInvite(); if (why) invite(why); }
     saveSoon();
 }

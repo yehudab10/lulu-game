@@ -54,6 +54,8 @@ module.exports = {
         t.check("somebody rich hears of a rich person's place every second time", o[0].tier === 4 && o.filter(l => l.tier >= 3).length === 3 && o.filter(l => l.tier === 1).length === 3, o.map(l => l.id + l.tier).join(" ")); }
     const gems = L.pickLead({ kind: "gems", c: c(), tier: 4, told: {}, now, again: H, town: "midwood", hour: 14 }), art = L.pickLead({ kind: "art", c: c(), tier: 4, told: {}, now, again: H, town: "midwood", hour: 14 });
     t.check("the jeweler and Mr. Nu send her on in their own words", gems.own && art.own && gems.lead.id !== "karatnik" && art.lead.id !== "nu", [gems.lead.id, art.lead.id]);
+    { const src_ = fs.readFileSync(path.join(FEAT, "connect", "tales.js"), "utf8"), keys = [...src_.slice(src_.indexOf("const HEARD"), src_.indexOf("for (const kind in HEARD)")).matchAll(/^ {8}(\w+): "/gm)].map(m => m[1]);
+        bad(`the jeweler and Mr. Nu have ${keys.length} lines of their own about the other places, each about a tale there is`, keys.length > 15 ? keys.filter(k => !ids.includes(k)) : ["too few"]); }
     t.check("the baker talks about her own sign first", L.pickLead({ kind: "food", c: c(), tier: 1, told: {}, now, again: H, town: "midwood" }).lead.id === "shift");
 
     // ── 🫶 favors ──
