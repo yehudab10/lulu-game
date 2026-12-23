@@ -123,22 +123,57 @@ real time and the test waited 40 s of game time, which now pass sooner because t
 
 **For ci/newlook:** the corner houses' side walls in Lakewood are one blank wall up to 9 m high right at the sidewalk (Lake Dr, 14th St, County Line Rd): windows or a vine would do.
 
-## Next
-1. *(Done in landing 3, kept for the numbers.)* **MEDIUM is not under 120k yet.** What's in the 150–195k (measured): the town's own shapes 54–95k, **the shadow pass 27–48k**, the crowd 14–33k, Lulu 13k (half of it her shadow). In this order:
-   a. *The town's shadow*: 5–6 chunks of 60 × 80 m are cast whole into a box of ± 38 m. Give each "solid" chunk a shadow-only index (same vertices) with the pieces inside the box, rebuilt every ~6 m she walks (`town/kit.js › buildSteps` knows each piece's range while it merges). Guess: −10 to −20k. Same picture.
-   b. *Her shadow* (`lulu/person.js › shadowCaster`, "LookShadow", 6.7k): a thinned copy; a shadow pixel is 7 cm on MEDIUM. −5k everywhere outdoors. Ask the new-Lulu session first.
-   c. *Chunks past ~160 m* (up to 24k in the longest view): a second index on the same vertices with corners snapped to 0.35 m (≈ 2 px there).
-   Not worth it: hiding what's behind buildings (3–10k: the chunks are too wide), dropping small pieces far off (~9k and you'd see it).
-2. *(Done in landing 3.)* **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
-3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
-4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
-5. *(Done in landing 3.)* `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
-6. An intermittent NaN position under her on foot (error "reading 'base'", plan.js › fill): one cause fixed 2026-12-23 (The Dent's door had no along-the-wall direction). Seen once in `unstuck`'s random run too, where that wasn't shown to be the cause.
-7. The way OUT of a room is still one dissolve frame (not measured).
+## Next (hand-over, 2026-12-23: for the session that goes on from landing 3)
+Landing 3 is commit 8711df78 (this branch); the coordinator lands it. Start from main once it's there.
 
-Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (Tuvia's car stops 114.5 m from her: the door scene never plays),
-`artblockpeople` (the new people are off since 96a539f9), `alive` (subwayOld's props; page errors "reading 'stop'" / "reading 'tr'"; on this branch once also
-"pets/rig: unknown animal chicken", not looked into).
+1. **Doors: the other ~45 rooms.** 25 of ~70 measured on 8711df78 (`node scripts/perfdoor.js`, MEDIUM, two halves side by side: PD_PART=1/2 + 2/2; ms; this machine has no
+   graphics chip, so compare only with runs made the same way). **No room had a frame over 140 ms, and none over 105 ms at a second visit.** What stands out is how LATE
+   some rooms show at a first visit: 2.0–2.5 s (the bar, the hospital, the school, the courthouse, Ima's house), 1.4–1.9 s (the airport terminal, the beach, the trooper's post, the realty office).
+   Look there first: what they wait for (models, shaders), not the build. The run was stopped, so nothing says yet that the rest are as good.
+
+| room | longest frame, 1st visit (of it: waiting for shaders) | on screen after | longest, 2nd | on screen after |
+|---|--:|--:|--:|--:|
+| bar | 138 (127) | 2509 | 80 | 317 |
+| beach | 137 (0) | 1820 | 91 | 584 |
+| terminal | 130 (0) | 1906 | 80 | 327 |
+| home | 122 (0) | 2073 | 93 | 366 |
+| roadsideHatzalah | 122 (0) | 312 | 103 | 251 |
+| roadsideCourt | 115 (0) | 343 | 84 | 257 |
+| roadsideWeigh | 113 (0) | 269 | 91 | 215 |
+| clothesShop | 113 (0) | 361 | 87 | 336 |
+| bank | 109 (82) | 846 | 81 | 350 |
+| roadsideTrooper | 106 (0) | 1554 | 99 | 241 |
+| shopsBakery | 105 (0) | 510 | 81 | 367 |
+| hospital | 104 (0) | 2346 | 80 | 376 |
+| lanes | 99 (0) | 580 | 74 | 260 |
+| realty | 99 (0) | 1412 | 104 | 363 |
+| courthouse | 98 (0) | 2221 | 76 | 358 |
+| realestateHouse | 96 (0) | 1171 | 74 | 239 |
+| luluHome | 95 (0) | 1031 | 79 | 453 |
+| roadsideClinic | 94 (0) | 262 | 80 | 220 |
+| shopsPizza | 90 (0) | 1041 | 98 | 366 |
+| school | 88 (87) | 2242 | 72 | 382 |
+| roadsideFirstAid | 88 (0) | 270 | 77 | 202 |
+| shul | 85 (0) | 1179 | 87 | 232 |
+| storefront | 82 (0) | 431 | 89 | 155 |
+| police | 73 (0) | 927 | 78 | 467 |
+| playershop | 71 (0) | 591 | 84 | 236 |
+
+2. **Her own house and street once more as a brand-new player sees them in the first five minutes.** Not started. polish-connect changed the first minute too (`firstten`).
+3. MEDIUM is still over 120k in three of the six rush-hour views, when people stand right next to her (a whole woman 5.8k, a child 4.7k). The street itself is ~40k now, so it's
+   the crowd or nothing. A few thousand are left in what stands still: Lulu's shadow 3.1k, the coins' and `OnePaint`'s shadows 2–4k.
+4. **Never measured: a real phone.** Neither the cells nor the crowds.
+5. `camfix` timed out at the airport and the hotel on two commits of this branch (54db7b21, b39c42e0) and never since engine batch 4 was merged. The cause was not found.
+   `town` › "unwitnessed" and `atmos` › "no scene objects leak" were each red once in many runs, green on every rerun.
+6. An intermittent NaN position under her on foot (error "reading 'base'", plan.js › fill): one cause fixed 2026-12-23 (The Dent's door had no along-the-wall direction).
+   Seen once in `unstuck`'s random run too, where that wasn't shown to be the cause.
+7. The way OUT of a room is still one dissolve frame (not measured).
+8. For ci/newlook: Lakewood's blank side walls (above); near cars that drive don't carry snow, the parked ones do.
+
+**What cost the most time, so it doesn't again:** a picture test that allows "a few pixels" hides real holes: ask for 0 and look at the picture when it isn't. A failure that comes and
+goes (1 in 3) needs six runs, not one. Test on a clean checkout (`git worktree`), not in the folder you're editing. And never chain a commit behind a merge.
+
+(What was worked out for the triangles before landing 3, and turned down: hiding what's behind buildings, 3–10k: the chunks are too wide.)
 
 ## Sync log
 - 2026-12-23 — landing 3: detail.js by cells, thin.js, Lakewood, snow, towhome.
