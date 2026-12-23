@@ -98,7 +98,7 @@ for earlier since then, not timed again. Where the time went, and what helps eve
 3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
 4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
 5. `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
-6. `avenue` › "where they are is the clock alone, and nobody jumps" failed once in about seven runs here (2026-12-23); the numbers weren't kept.
+6. An intermittent NaN position under her on foot (error "reading 'base'", plan.js › fill): one cause fixed 2026-12-23 (The Dent's door had no along-the-wall direction). Seen once in `unstuck`'s random run too, where that wasn't shown to be the cause.
 7. The way OUT of a room is still one dissolve frame (not measured).
 
 Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (Tuvia's car stops 114.5 m from her: the door scene never plays),
@@ -106,6 +106,7 @@ Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (
 "pets/rig: unknown animal chicken", not looked into).
 
 ## Sync log
+- 2026-12-23 — the avenue: a way that began at a row's far corner jumped 1.1 m to the other lane once a lap (the 1-in-7 red of `avenue`); every way is checked now. The Dent's ✋ (red in `doors` on main).
 - 2026-12-23 — the person who popped up 30 m away on the avenue (the coordinator's find): somebody coming back into sight was drawn for a frame or two where they had last been seen (15 m off in the test, 0.1 now). `refresh()` joined with ci/newlook's.
 - 2026-12-23 — landing 2: rooms in slices, the culler, LOW's people, the bell, the crowd that started over, the NEW MOVE card after the move's word, American spelling (~100 lines in home's folders). `ctx.homes.refresh()` no longer rebuilds the crowd: a test that wants a new one calls `ctx.homes.debug.startCrowd()`.
 - 2026-12-23 — landing 1. Joined with polish-connect's `ctx.talk`; found by the tests on the way: a new way was looked at from the old one (people stepped
