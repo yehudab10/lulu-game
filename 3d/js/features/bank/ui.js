@@ -158,7 +158,8 @@ export function showStatement(o = {}) {
     if (full > 0) B.push({ id: "bkPayFull", cls: "alt" + (can >= full ? "" : " dim"), label: `<small>Pay in full</small><b>${fmt(full)}</b>`, action: can >= full ? payN(full) : () => ui("nope") });
     if (left.min > 0 && left.min < full && !(ldue > 0)) B.push({ id: "bkPayMin", cls: "alt" + (can >= left.min ? "" : " dim"), label: `<small>Pay the minimum</small><b>${fmt(left.min)}</b>`, action: can >= left.min ? payN(left.min) : () => ui("nope") });
     B.push({ id: "bkStDone", cls: "ghost bk-done", label: o.back ? "Back" : "Done", action: back });
-    H.showScreen(html, B, { onBack: back, cls: "bk-card bk-stc icons" });
+    // (the ring starts on something she CAN press: with 25 coins it stood on "Pay what's due · 1,660")
+    H.showScreen(html, B, { onBack: back, focus: Math.max(0, B.findIndex(x => !/ dim/.test(x.cls))), cls: "bk-card bk-stc icons" });
     return true;
 }
 

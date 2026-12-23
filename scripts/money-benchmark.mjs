@@ -297,11 +297,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
             crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
         }
-        // 😈 evil's schemes (roadmap 98): one, dial at 2, the second act bought, closed after a played hour of customers — against twelve in a row
-        for (const kind of ["cure", "holes", "loans", "aunts", "geese"]) {
-            const P = { kind, greed: 2, beats: 75, turn: true }, one = EVR.simulate(P), farm = EVR.simulate(Object.assign({ runs: 12, careers: 80 }, P));
-            row("evil", `${kind}: one scheme closed after 75 customers, its EV — twelve in a row: ${Math.round(farm.mean)}`, "crooked", one.mean / 1.25, 0, 60, "the investigator, the customers; the till gone + a share of the take back + a case", "sim:evil/rules.simulate");
-            crooked.push({ group: "evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });
+        // 😈 evil's schemes (roadmap 98): the three players of evil/rules.js, twelve schemes in a row, per scheme (~20 minutes of her hands in it); and each kind once
+        const EV3 = Object.fromEntries(Object.entries(EVR.PLAYERS).map(([k, p]) => [k, EVR.simulate(Object.assign({}, p, { runs: 12, careers: 150 }))]));
+        for (const k of Object.keys(EV3)) row("evil", `the ${k} one, twelve schemes in a row: ${Math.round(EV3[k].mean)}`, "crooked", EV3[k].per, 0, 60, `a bust: ${Math.round(EV3[k].bust)} from her pocket + the till`, "sim:evil/rules.PLAYERS");
+        for (const kind of ["cure", "holes", "loans", "aunts", "geese", "cells", "balloons", "potatoes", "retreat"]) {
+            const one = EVR.simulate({ kind, greed: 2, beats: 75, turn: true });
+            crooked.push({ group: "evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(EV3.greedy.mean), bust: "the till, 30 % of the take back, the case (farm = the greedy player)", src: "sim:evil/rules.simulate" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each EV against the road she'd take without it, per hour of
         //  the time it takes — Sal's books a Velvel visit (~10 min a wash of 1,000 hot), Marty's tip a 2,000 buy held over the news

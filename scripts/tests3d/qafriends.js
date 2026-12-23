@@ -133,7 +133,15 @@ async function body(t, guests) {
   } else t.check("Lakewood's approach on the host's screen", false);
 
   // ════ 3. the driver takes a hard hit mid-ride (a pratfall in a party: no knock-out) ════
+  // (QAF_HITS=<n>: this part n times, she gets in from another distance each time, the driver rolling — to catch a jump that shows once in a few)
+  const HITS = Math.max(1, +process.env.QAF_HITS || 1);
+  for (let run = 0; run < HITS; run++) {
   await hostDrive();
+  if (HITS > 1) {
+    await moved(A); await A.game(`(ctx.openworld.riding != null && ctx.openworld.hopOut({ moving: true }), true)`); await A.frames(8);
+    await A.game(`(() => { const rc = ctx.party.remoteCar(${HU}), c = ctx.car, k = ${[4, 25, 45, 60, 80][run % 5]}, h = rc.h + ${run % 2 ? 2.2 : 0}; if (ctx.foot.active) return false; const n = ctx.world.road.nearest(rc.x - Math.sin(rc.h) * k, rc.z - Math.cos(rc.h) * k, null, {}), p = ctx.world.road.point(n.s, 1.75, {}); c.place(p.x, p.z, h); c.s = n.s; c.d = 1.75; c.vx = c.vz = c.vF = 0; ctx.cam.snap(); ctx.party.respawned(); return true; })()`);
+    await A.frames(6); await t.hold(7, run % 3 ? 0.6 : 0);
+  }
   if (await ride("before the knock-out")) {
     await A.frames(15);
     await W.reset(AW);
@@ -144,8 +152,33 @@ async function body(t, guests) {
     console.log("   after the driver's knock-out:", JSON.stringify(await A.game(`({ state: ctx.state, riding: ctx.openworld.riding, foot: !!ctx.foot.active })`)), "host", await g(`ctx.state`));
     // (the driver's pratfall shove reaches the passenger's screen as network snapshots: the remote car glides it out —
     //  party/remote.js glideRate — so the jump check is on here too)
+    await t.hold(7, 0);
+    if (HITS > 1) console.log("   HIT " + run, JSON.stringify(await A.game(`({ blend: ctx.cam.blendInfo, cut: ctx.cam.cutFrame, f: ctx.frames, log: ctx.openworld.debug.rideLog().slice(-5) })`)));
     await seg("the driver hit mid-ride", A, ["nan", "overlay", "flat", "hidden", "stuck", "nocontrol", "jump"]);
   }
+  }
+  // ════ 3b. the bad case, on purpose: the driver at 28 m/s, then her screen hears nothing for two seconds while they stop dead (a hit on a crawling network):
+  // she has coasted 40-odd metres past them. They're back in view: her seat glides back. They're on foot by then: she's let out there. No lurch either way.
+  if (HITS === 1) for (const walks of [false, true]) {
+    const what = walks ? "gone for two seconds, and on foot when they're back" : "gone for two seconds, stopped dead";
+    await hostDrive(); await g(`(() => { const T = ctx.town, st = T.plan.streets ? null : T.plan.STREETS.reduce((a, b) => (b.a1 - b.a0 > a.a1 - a.a0 ? b : a)), at = st.base + st.a1 - 100, p = ctx.world.road.point(at, 1.75, {}), c = ctx.car; c.place(p.x, p.z, st.h + T.plan.ROT); c.s = at; c.d = 1.75; c.vx = c.vz = c.vF = 0; ctx.party.respawned(); return true; })()`); await Hp.frames(20);
+    if (!await ride(`before: ${what}`)) continue;
+    await A.frames(45); await W.reset(AW);
+    await A.game(`(() => { const P = ctx.party, car = P.remoteCar, peer = P.peer, t0 = ctx.time, V = 28, G = window.__gap = { t0, far: 0, over: false }; let held = null;
+      const rest = () => { G.over = true; P.remoteCar = car; P.peer = peer; };
+      P.peer = u => { const p = peer(u); if (u !== ${HU} || !p) return p; if (ctx.time - t0 > 3.4) { rest(); return p; } held = held || Object.assign({}, p, { x: Object.assign({}, p.x) }); return held; };
+      P.remoteCar = u => { const rc = car(u), t = ctx.time - t0; if (u !== ${HU} || !rc) return rc; if (t > 3.4) { rest(); return rc; }
+        if (t < 1.5) { const h = rc.h, k = V * (1.5 - t); return Object.assign(Object.create(Object.getPrototypeOf(rc)), rc, { x: rc.x - Math.sin(h) * k, z: rc.z - Math.cos(h) * k, h, shown: true, speed: V }); }
+        G.far = Math.hypot(ctx.car.pos.x - rc.x, ctx.car.pos.z - rc.z); return null; }; return true; })()`);
+    await A.until(`ctx.time - window.__gap.t0 > 1.55`, "at speed", 60000); await W.reset(AW);      // (the run-up is this test's own trick: not what is watched)
+    if (walks) await g(`(ctx.foot.start("parked"), true)`);
+    await A.until(`window.__gap.over`, "the gap is over", 60000); await A.frames(50);
+    const gap = await A.game(`({ far: +window.__gap.far.toFixed(1), riding: ctx.openworld.riding, state: ctx.state, off: (() => { const rc = ctx.party.remoteCar(${HU}); return rc ? +Math.hypot(rc.x - ctx.car.pos.x, rc.z - ctx.car.pos.z).toFixed(1) : -1; })(), log: ctx.openworld.debug.rideLog().slice(-3) })`);
+    t.check(`${what}: she had coasted past the 40 m where the picture used to be snapped`, gap.far > 40 && gap.far < 85, JSON.stringify(gap));
+    t.check(walks ? "…she's let out by their car, on her feet" : "…she's back in the seat", walks ? gap.riding == null && gap.state === "footRun" : gap.riding != null && gap.off < 1.5, JSON.stringify([gap.riding, gap.state, gap.off]));
+    await seg(`the driver ${what}`, A, ["nan", "flat", "hidden", "jump"]);
+  }
+  if (HITS > 1) return;
 
   }
 
@@ -194,6 +227,10 @@ async function body(t, guests) {
   await A.until(`ctx.state === "playing" && ctx.openworld.riding == null`, "guest driving on her own", 30000);
   if (!await g(`ctx.town.active`)) await g(`ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 })`);
   await Hp.until(`ctx.town.active`, "host in Lakewood", 30000);
+  // (where the way in meets the town's own Route 9, about where a crawling page leaves the host: she was joined 50 – 100 m up the road — openworld/index.js › townSpot)
+  const inMouth = () => g(`(() => { const st = ctx.town.plan.APPROACH, road = ctx.world.road, p = road.point(st.base + st.a1 - 8, 1.75, {}), c = ctx.car; c.place(p.x, p.z, st.h + ctx.town.plan.ROT); c.s = st.base + st.a1 - 8; c.d = 1.75; c.vx = c.vz = c.vF = 0; ctx.party.respawned(); return ctx.town.active; })()`);
+  const outside = async () => { await moved(A); await A.game(`(ctx.town.active && ctx.town.leave("reset"), true)`); await A.game(`ctx.party._debug.place(${E} - 2000, 1.75, 0)`); await A.frames(20); };
+  await moved(Hp); await inMouth(); await Hp.frames(30);
   if (await A.game(`ctx.town.active`)) { await moved(A); await A.game(`ctx.town.leave("reset")`); await A.game(`ctx.party._debug.place(${E} - 2000, 1.75, 0)`); await A.frames(20); }
   await W.reset(AW);
   await A.game(`(ctx.openworld.warpTo(${HU}), true)`);
@@ -203,6 +240,16 @@ async function body(t, guests) {
   t.check("…beside the host (≤ 30 m)", near >= 0 && near <= 30, String(near));
   await A.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "3d-qafriends-warp.png") }).catch(() => { });
   await seg("a Free Roam warp into an attached town", A, ["nan", "overlay", "flat", "underground", "inwall", "stuck", "hidden"]);
+
+  // ════ 5b. she gets into her friend's car from the highway while it stands there: into the seat, no lurch from somewhere up the road ════
+  t.check("the host still stands just inside Lakewood", await g(`ctx.town.active && ctx.state === "playing"`));
+  await outside(); await W.reset(AW);
+  if (await ride("from out on the highway")) {
+    await A.until(`ctx.openworld.zone === "lakewood" && ctx.openworld.riding === ${HU}`, "…she's in the seat, in Lakewood", 60000);
+    await A.frames(45);
+    await seg("a ride that starts across the town line", A, ["nan", "overlay", "flat", "hidden", "stuck", "jump"]);
+    await moved(A); await A.game(`ctx.openworld.hopOut({ moving: false })`); await A.frames(20);
+  }
 
   // ════ 6. the driver leaves the party mid-ride ════
   if (await ride("before the driver leaves")) {

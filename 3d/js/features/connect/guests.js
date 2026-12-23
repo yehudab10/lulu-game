@@ -49,16 +49,6 @@ export const GUESTS = [
                 { a: "I was innocent.", r: "Everybody's innocent. It's a whole building of innocent people. Good night, Lulu.", fx: {} }] },
     ] },
 
-    // ── the town, about its tax: the first letter she can answer without leaving the house ──
-    { id: "clerk", name: "Mr. Knobl from City Hall", again: true, emoji: "🏛️", ...W("npcMan", "#78909C", "#37474F", "#9E9E9E"), chapters: [
-        { when: c => c.owed >= 30, knock: "City Hall! Don't be scared. I live around the corner. I was walking home anyway.",
-            look: c => (c.any ? "Nice what you did here. I didn't see it. If I saw it, it's worth more, and then it's more tax." : "Very… roomy. We have it down as furnished. I'll look at the ceiling."),
-            say: c => `It's ${c.owed} coins. The property tax. You can come to the window, but the window has a line, and I have a stamp in my pocket.`,
-            opts: [{ a: c => `Here, all of it · ${c.owed} 💰`, r: "*stamp* Paid, in a kitchen. That's a first. I'm going to tell them at the window.", poor: "This doesn't cover it. It's all right. I didn't come for a fight. Come to the window when you have it.", fx: { pay: "tax", warm: 1 } },
-                { a: "Sit down, have some soup first.", if: c => c.meals > 0, r: "…It's hot. Nobody gives us hot. You know what? I never found the house. Such a dark street.", fx: { meal: 1, warm: 2 } },
-                { a: "After the weekend.", r: "Everybody says after the weekend. Nobody says WHICH weekend. Good night.", fx: {} }] },
-    ] },
-
     // ── the bank, when a payment didn't come: the boy who calls has feet too ──
     { id: "mendy", name: "Mendy from the bank", again: true, gap: 4, emoji: "🏦", ...W("npcMan", "#00695C", "#263238", "#6D4C41"), chapters: [
         { when: c => !!c.behind, knock: "Hello? It's Mendy. From the bank. You know my voice. This is the rest of me.",
@@ -67,6 +57,16 @@ export const GUESTS = [
             opts: [{ a: c => `Here's all of it · ${c.behind.n} 💰`, r: "You PAID? In my HAND? Nobody ever… wait till I tell Gitty. I'm going to have it framed. No. I have to deposit it.", poor: "It's a little short. That's all right! Keep it. Eat something. I'll put you down for 'soon'.", fx: { pay: "loan", warm: 1 } },
                 { a: "Sit down. You look hungry.", if: c => c.meals > 0, r: "They said, don't sit down. They said, if you sit down it's over. …It's over. What IS this? It's delicious.", fx: { meal: 1, warm: 2 } },
                 { a: "Next week. I promise.", r: "Next week. I'll write it. 'Next week, promised, nice eyes.' I'm not supposed to write the eyes.", fx: { warm: 1 } }] },
+    ] },
+
+    // ── the town, about its tax: the first letter she can answer without leaving the house ──
+    { id: "clerk", name: "Mr. Knobl from City Hall", again: true, emoji: "🏛️", ...W("npcMan", "#78909C", "#37474F", "#9E9E9E"), chapters: [
+        { when: c => c.owed >= 30, knock: "City Hall! Don't be scared. I live around the corner. I was walking home anyway.",
+            look: c => (c.any ? "Nice what you did here. I didn't see it. If I saw it, it's worth more, and then it's more tax." : "Very… roomy. We have it down as furnished. I'll look at the ceiling."),
+            say: c => `It's ${c.owed} coins. The property tax. You can come to the window, but the window has a line, and I have a stamp in my pocket.`,
+            opts: [{ a: c => `Here, all of it · ${c.owed} 💰`, r: "*stamp* Paid, in a kitchen. That's a first. I'm going to tell them at the window.", poor: "This doesn't cover it. It's all right. I didn't come for a fight. Come to the window when you have it.", fx: { pay: "tax", warm: 1 } },
+                { a: "Sit down, have some soup first.", if: c => c.meals > 0, r: "…It's hot. Nobody gives us hot. You know what? I never found the house. Such a dark street.", fx: { meal: 1, warm: 2 } },
+                { a: "After the weekend.", r: "Everybody says after the weekend. Nobody says WHICH weekend. Good night.", fx: {} }] },
     ] },
 
     // ── her pet has a life of its own on this block ──
@@ -255,6 +255,7 @@ export const MORNING = {
     dina: "I found half a Bamba under everything. Good morning, Dina.", work: "Faigy walked all that way about a tuna. People are nice.", call: "They came all the way here to tell me. I should do this job forever.",
     clerk: "City Hall was in my kitchen. That happened. That's a thing that happened.", knish: "The police were here, and it was NICE. I have to tell somebody. Not Ima.", mendy: "The bank was in my house. It wiped its feet. It said thank you.", petlady: "Mr. Pressburger is at his window. He's waving. Not at me.", quiet: "Clean. They said I'm clean. All right. One more day. How hard is one more day?",
     customer: "All right. The store. People are COUNTING on a crust and a lid.", news: "I'm in a letter. Forty copies. I should stand up straighter.",
+    car: { towed: "My other car's gone. There's a clean square on the street where it was. …The bank. It's the bank.", back: "My car's HOME! It's cleaner than when they took it. I'm a little insulted." },
     days: ["My own door. My own key. My own nobody-telling-me-to-wear-a-sweater.", "Good morning, house. Good morning, mailbox. Good morning, bill in the mailbox.", "I forgot to eat breakfast, and nobody noticed. I noticed.",
         "It's so quiet here in the morning. I'll go and find some noise.", "I made the bed. Nobody saw. I'm going to mention it to people.", "One day I'll have plants. Today I have a door.", "Something smells good. It isn't coming from my house."],
 };

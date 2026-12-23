@@ -12,7 +12,7 @@ import { TT, loopAt, loopEta } from "../openworld/towntraffic.js";
 import { addUse, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 
 // seat ids for other screens (ctx.foot.pose props are 0–4095): the stops' seats, the bus itself
-export const SEAT_STOP = 3600, SEAT_BUS = 3700;
+export const SEAT_STOP = 3600, SEAT_BUS = 3700;          // (3640–3699: features/chopper)
 const B = { key: null, shelters: [], asked: false, lastT: 0, riding: null };
 const LSIT = ["Next bus in {t}. Allegedly.", "Line 18, in {t}. In theory.", "{t} of people-watching. Elite.", "{t}. I can wait. I'm patient. I'm not patient."];
 const LRIDE = ["Free ride! The People's Bus.", "Window seat. Living the dream.", "Next stop: wherever this goes."];

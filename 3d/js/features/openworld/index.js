@@ -395,22 +395,30 @@ function warpNow(at, back = 0) {
     else { const p = ctx.world.road.point(s, d, {}); car.place(p.x, p.z, p.h); car.s = s; car.d = d; ctx.world.prebuild(s); }
     return done();
 }
-function placeInTown(at, back) {
-    const road = ctx.world.road, car = ctx.car;
-    const n = road.nearest(at.x, at.z, null, {}), st = n.street;
-    if (!st) return;
-    const dir = Math.cos((at.h || 0) - st.h) >= 0 ? 1 : -1;
-    let along = n.s - st.base - dir * back;
+/** Where a car lines up on that town's streets: `back` metres behind `at`; no room there (a street's end, an on-ramp's mouth) → that
+ *  far ahead; no room there either → as near as the road allows. (It used to be folded back INTO town by as much as it was
+ *  short: a friend just inside Lakewood's line was joined 50 – 100 m up the road.) → { x, z, h, s, d } | null */
+function townSpot(at, back) {
+    const road = ctx.world.road, n = road.nearest(at.x, at.z, null, {}), st = n.street;
+    if (!st) return null;
+    const dir = Math.cos((at.h || 0) - n.h) >= 0 ? 1 : -1;
     let lo = st.a0 + 6, hi = st.a1 - 6;
-    for (const ex of (ctx.town.plan && ctx.town.plan.def.exits) || []) {      // never line up in an on-ramp's mouth
-        if (ex.street !== st.name) continue;
+    // (never in an on-ramp's mouth — an attached town has none on the road she drives in by: it goes on to the highway)
+    const PL = ctx.town.plan, wayIn = ctx.town.attached && PL && PL.APPROACH ? PL.APPROACH.name : "";
+    for (const ex of (PL && PL.def.exits) || []) {
+        if (ex.street !== st.name || st.name === wayIn) continue;
         if (ex.dir < 0) lo = Math.max(lo, ex.at + 14); else hi = Math.min(hi, ex.at - 14);
     }
-    if (along < lo) along = Math.min(hi, lo + (lo - along));
-    if (along > hi) along = Math.max(lo, hi - (along - hi));
-    const d = dir * 1.75, p = road.point(st.base + along, d, {}), h = dir > 0 ? st.h : st.h + Math.PI;
-    car.place(p.x, p.z, h);
-    car.s = st.base + along; car.d = d;
+    const fit = a => Math.max(lo, Math.min(hi, a)), own = n.s - st.base, a0 = at.uid ? own : fit(own);        // (a line-up for a game: the slots stay apart)
+    const along = [a0 - dir * back, a0 + dir * back].find(a => a >= lo && a <= hi), a = along != null ? along : fit(a0 - dir * back);
+    const d = dir * 1.75, p = road.point(st.base + a, d, {});
+    return { x: p.x, z: p.z, h: dir > 0 ? n.h : n.h + Math.PI, s: st.base + a, d };
+}
+function placeInTown(at, back) {
+    const q = townSpot(at, back), car = ctx.car;
+    if (!q) return;
+    car.place(q.x, q.z, q.h);
+    car.s = q.s; car.d = q.d;
 }
 function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 26, 4, [1, 0.85, 1], 0.6, 0.9); }
 /** Warp next to friend uid (the 👯 app's "Catch up"). */
@@ -1115,7 +1123,7 @@ ctx.openworld = {
     townLoops: () => (TT.plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; TT.plan.world(o.x, o.z, o); if (h != null) o.h = TT.plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null),
     debug: {
         findFriend: A => findFriend(A), get goWhy() { return GT.why; },
-        CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), beaconCount, sights: townSights, pins, hostTick, getG, here,
+        CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,
         /** tests: claim a game event as me (exactly what play() would send). */
         claim: (k, ...a) => send(k, ...a),
         touching, posOf, spots: spotsDebug,

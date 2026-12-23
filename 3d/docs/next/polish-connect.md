@@ -208,7 +208,7 @@ was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fi
   to a shut door. And her first four hellos lead somewhere: the first thing a new player heard was whose safe is new (`homes/crowd.js › slip`). From the sidewalk to
   the car too, when she nearly stands. By car nobody had said a word for two minutes.
 - At her own car a new player's ✋ was SHOOT A HOOP (the +12 basketball instead of the drive): never within 9 m of the car before her first drive. · "Gut voch!" on a Wednesday, "Motzei Shabbos pizza line" on a Monday.
-**Shabbos:** no payphone, no board, no call, no fixer; 💼 Jobs = Dvorah's machine; a real taxi's shift: Lulu says dispatch isn't answering. Left as they were: JFK's terminal fares, the chop shop's order, a friend's shared job.
+**Shabbos:** no payphone, no board, no call, no fixer; 💼 Jobs = Dvorah's machine; a real taxi's shift: Lulu says dispatch isn't answering. (JFK's fares, the chop shop, a friend's shared job: part 12.)
 **A player of three weeks with two shops, a home in Lakewood, a warrant, a cat, a car on a loan** (built by code; evenings and mornings played):
 - **🚨 A day that starts in Lakewood never did.** ▶ PLAY waited for Midwood only; Lakewood wasn't in, so `depart.js` quietly put her on Ima's porch, on every fresh start of the game. `playgate.js › awayTown`.
 - Her first picture there was the inside of a street tree: `foot/jump.js › clearYaw` (`ctx.foot.faceClear`), also for "Go there now".
@@ -221,10 +221,28 @@ was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fi
 0.22 s of a question is ignored on purpose (red 5 of 5 on clean main too); "back out": blind ✕ at the door (the reading from part 9; not reproduced here).
 **Seen by eye:** the bakery, pizza shop, City Hall, pet shop front, her car both ways up; the Lakewood start; Knish's whole visit, Mr. Knobl's, upright. **Only checked as data / by a test:** Mendy's and Mr. Pressburger's visits, the
 customer's choice, the family's Lakewood words, Refael's no.
-**Tests:** new `pull`, `herlife`; `guestrules` grew.
+**Tests:** new `pull`, `herlife`; `guestrules` grew. On 5a342530 (the sha sent): 30 files, all green. The close set on the earlier 07de2e20, 96 files: 94 green; `qatown` "the camera stays back" (red 3 of 3 on clean main) and
+`petspics` "the dog is in the picture" (red 1 of 3 on clean main, green 3 of 3 here) are not from this branch. The other ~700 files `affected.js` names were not run: the nightly's.
+**Trap:** the `pack` test writes 3d/play and 3d/index.html where it runs: a `git checkout` in that copy then refuses, quietly if it stands in a `&&` chain. Look at the commit before you quote a result.
+
+## PART 12 (2026-12-23): a second tap on PLAY, a card in the street, fifteen minutes in one go
+- **▶ PLAY after a lost connection** (`playgate`, red once in three at the landing): the title asks for her street again the moment a try fails, so a try is always in the air; the one from BEFORE her tap failed a second after it, and
+  the tap was told "Couldn't load your street" on a line that was fine. A new load would not have been enough: it picks up single files already in the air (`models.js › pending`). Now a failure says when its oldest file was
+  asked for (`oldestAsk`, `ctx.town.lost(id)`), and only a try that began with the tap counts. Test `playgate` forces it: red on d27f533d, green 3 of 3 with the fix; and a real second failure is still said.
+- **🚨 A card in the street had no buttons and no walls.** With a pad or a keyboard the bank's letter from her mailbox and the Big Idea's sentence could not be closed; the stick walked her down the street behind the card and ✕ pressed the ✋
+  behind it. `foot/index.js › cardUp`: she stands still, the ✋ is off, the card gets the presses (a feature that runs its own `foot.script` is in another phase, nothing is fed twice). The ring starts on a button she can press.
+- **"Ask inside."** The HELP WANTED sign says it and the street says "Walk in!"; inside there was nobody to ask. Bakery + pizza: a card on the end of the counter, ✋ Ask about the job, and to somebody who never worked a shift the person
+  behind the counter says so (`earn/shifts.js › INSIDE`, `talk.js › JOB`). The other shops' signs still only work outside.
+- **Shabbos:** JFK's fares, the chop shop's call, a job with a friend rest too.
+- **At her door:** Mendy comes before the tax man (a missed payment takes her car, 48 coins of tax don't), out of her pocket and not off her account. The morning her second car is gone, or back, she says so.
+- "🎬 The Dent (movies)" → GO INTO THE DENT · "No car? No problem." from somebody with a car in the driveway.
+**Played:** a new save, upright, 0 to 17 minutes without a restart, by a player who does what she's told (goes where somebody sends her, walks in, says hi once a minute): the job 34 s, the Lanes 99 s, the Dent 225 s, Coney 335 s, Glatt Mahal 442 s,
+the coach 575 s, the farm 901 s. From 637 s to 888 s she stood before the Big Idea's card, because my player didn't know how to close it. It walked into two rooms only (the bakery, Glatt Mahal); the Lanes, the Dent's room, the Q were reached or skipped, not played.
+**A repossession**, by the bank's own clock (24 played days, broke): the letters, the tow, the car at Refael's lot, the statement, paid off, the car home. The tow truck itself is never seen: it happens between two days.
+**Seen by eye:** Mendy's whole visit, the statement, the card on the counter, the question, the first shift from inside. **Not looked at:** the pizza shop's card (same room plan), any of it sideways.
 
 ## HAND-OVER (for the next session)
-**After part 11, best first:** a new save's minutes 7 to 15 in one go · a repossession, a lien and a paid-off car played by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
+**After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
