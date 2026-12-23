@@ -209,10 +209,10 @@ export function showLoan(o) {
 
 // ── 📱 💬 Messages › 💳 Wallet ───────────────────────────────────────────
 export function pinRow() {
-    if (!S.acct.open) return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: LINES.pinNone };
+    if (!S.acct.open) return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: `${fmt(wallet.coins)} on you · ${LINES.pinNone}` };
     const s = score(), st = S.book.stmt, left = R.stmtLeft(S.book);
     const dn = LO.dueNow(), due = dn > 0 ? ` · ${fmt(dn)} due` : "";
-    return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: `${fmt(S.acct.bal)} in the bank · score ${s.score}${due}`, badge: S.mail.filter(m => !m.read).length || 0 };
+    return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: `${fmt(wallet.coins)} on you · ${fmt(S.acct.bal)} in the bank · score ${s.score}${due}`, badge: S.mail.filter(m => !m.read).length || 0 };
 }
 export function pinHtml() {
     if (!S.acct.open) return `<div class="bk-ph"><div class="bk-box"><h4>${icon("bank")}${LINES.pinTitle}</h4>${LINES.pinNoneLong}</div></div>`;

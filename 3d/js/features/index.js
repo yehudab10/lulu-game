@@ -156,3 +156,4 @@ import "./ruckus/index.js";          // 💥 cartoon fighting (roadmap 90, ci/ru
 import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci/works; ON, `?works=0` off): a ride of her own on Coney Island's empty plot — moves × themes, the building site, opening day, the box (ctx.works)
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
+import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)

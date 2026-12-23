@@ -240,7 +240,7 @@ on("boot", () => {
         if (!ctx.phone || !ctx.phone.addPin) return;
         on("phone:close", () => { PHONE_ALL.on = false; });
         ctx.phone.addPin({ id: "whatsnew", order: 88, visible: () => on_() && RETURNING && unseenShown().length > 0,
-            row: () => { const u = unseenShown(); return { icon: "✨", color: "#E91E63", title: "What's new", sub: u[0] ? u[0].title + (u.length > 1 ? ` + ${u.length - 1} more` : "") : "", badge: u.length || 0 }; },
+            row: () => { const u = unseenShown(); return { icon: "✨", color: "#E91E63", title: "What's new", sub: u[0] ? u[0].title + (u.length > 9 ? " and more" : u.length > 1 ? ` + ${u.length - 1} more` : "") : "", badge: u.length > 9 ? "9+" : u.length || 0 }; },
             render(el, api) {
                 // (ci/phone: the 📱 shows what's NEW to her first; the whole history is ONE row under it — the owner asked for the
                 //  history, 2026-12-06 — and in ⚙️ More › What's new)

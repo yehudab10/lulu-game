@@ -80,14 +80,22 @@ const errands = () => ITEMS.errand.filter(x => !OFF_MAP.has(x.id) && canDo(x)); 
 /** A feature may NAME the day's errand (features/purpose: the weekday's — Thursday's big shop, Friday's bakery run):
  *  LIST_HOOKS.errand.push((yyyymmdd, ids) → an errand id | null). It reads the date, so friends on one date get one list;
  *  an id not in today's pool is ignored (the hash picks, as before). */
-export const LIST_HOOKS = { errand: [] };
+export const LIST_HOOKS = { errand: [], job: [], silly: [] };
+/** (ci/polish-connect) …and the day's job / silly thing (features/connect/list.js: HER work, a place she has never been). An item
+ *  with `named: true` is only ever on the list because a hook named it — the hash never picks it. */
+const hashable = L => L.filter(x => !x.named);
+function namedItem(group, d) {
+    for (const f of LIST_HOOKS[group]) { try { const id = f(d), it = id && ITEMS[group].find(x => x.id === id); if (it && canDo(it)) return id; } catch (e) { console.error("[day] list hook", e); } }
+    return null;
+}
 function namedErrand(d, E) {
     for (const f of LIST_HOOKS.errand) { try { const id = f(d, E.map(x => x.id)); if (id && E.some(x => x.id === id)) return id; } catch (e) { console.error("[day] errand hook", e); } }
     return null;
 }
 function listFor(d) {
     const E = errands();
-    return [namedErrand(d, E) || E[hash(d, 1) % E.length].id, ITEMS.job[hash(d, 2) % ITEMS.job.length].id, ITEMS.silly[hash(d, 3) % ITEMS.silly.length].id];
+    const J = hashable(ITEMS.job), F = hashable(ITEMS.silly);
+    return [namedErrand(d, E) || E[hash(d, 1) % E.length].id, namedItem("job", d) || J[hash(d, 2) % J.length].id, namedItem("silly", d) || F[hash(d, 3) % F.length].id];
 }
 function ensureToday() {
     const d = today();
@@ -95,7 +103,7 @@ function ensureToday() {
         // (a list handed out before this fix: swap an impossible errand for today's doable one — the rest stays as it was)
         // (…and an added errand that can't be done today — features/market closed for Pesach — the same way)
         const i = DAY.list.findIndex(id => (OFF_MAP.has(id) || !canDo(byId(id) || {})) && !isDone(id));
-        if (i >= 0) { DAY.list[i] = listFor(d)[0]; saveSoon(); }
+        if (i >= 0) { DAY.list[i] = listFor(d)[i]; saveSoon(); }
         return;
     }
     DAY.day = d; DAY.list = listFor(d); DAY.prog = {}; DAY.paid = []; DAY.home = false; DAY.bad = null;
@@ -226,12 +234,15 @@ function target() {
     }
     // (in town with an errand at one of ITS doors — features/market's Glatt Mahal, the makolet: `place` = a town spot name —
     //  the light column over that door, like the HELP WANTED board)
-    const atDoor = T0 && T0.active && T0.spot ? todo.find(it => it.kind === "event" && it.place && T0.spot(it.place)) : null;
+    const atDoor = T0 && T0.active && T0.spot ? todo.find(it => (it.kind === "event" || it.named) && it.place && T0.spot(it.place)) : null;
     if (atDoor) {
         const sp = T0.spot(atDoor.place), me = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos;
         return { kind: "spot", x: sp.x, z: sp.z, far: Math.hypot(sp.x - me.x, sp.z - me.z), label: `${atDoor.icon} ${atDoor.text}`, it: atDoor };
     }
     const place = todo.find(it => it.kind === "place");
+    // (a place on her Map — features/pins: `pin`; in this town before a roadside errand, anywhere else after it)
+    const pinned = ctx.pins && ctx.pins.target ? todo.find(it => { const p = it.pin && ctx.pins.get(it.pin); return p && (!place || (T0 && T0.active && p.town === T0.id)); }) : null;
+    if (pinned) { const p = ctx.pins.target(pinned.pin); if (p) return { kind: "spot", x: p.x, z: p.z, far: p.d, label: `${pinned.icon} ${pinned.text}`, it: pinned }; }
     if (place) {
         const s = nearestS(place.place);
         const spot = ctx.places && ctx.places.spots ? ctx.places.spots().find(sp => sp.id === place.place && Math.abs(sp.s - (s || 0)) < 5) : null;
@@ -352,7 +363,7 @@ function homeTick(dt) {
     saveSoon();
     emit("stat", { id: "dayDone", n: 1 });
     if (!ctx.skipping && A.sfxFanfare) A.sfxFanfare();
-    const said = pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
+    const said = (ctx.talk && ctx.talk.line("ima", { where: "dinner" })) || pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
     // (ci/artpass2: a card that SHOWS it — Ima's line, then what it paid as drawn chips; the good-day words stay as hidden text)
     const chips = (pay ? `<span class="dn-c">${icon("coin")}<b>+${pay}</b></span>` : "") +
         (good ? `<span class="dn-c good">${icon("star")}<b>+${good}</b><span class="sr-only"> A good day — no wrecks, no tickets</span></span>` : "");

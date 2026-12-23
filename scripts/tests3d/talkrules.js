@@ -1,0 +1,52 @@
+// 🗣️ THE TALK OF THE TOWN's data, pure (features/connect/tales.js + leads.js — ci/polish-connect), run in Node: fast.
+//   Every tale hangs on an event / a counter the game really emits; every witness is in the cast; every line is whole (no {hole},
+//   no "you was", ≤ 130 characters) for every kind of person; the same person never says the same thing twice, old news goes
+//   stale, nobody tells her where it happened; a new player hears about tier 1 first and never about what she's done.
+const fs = require("fs"), path = require("path"), url = require("url");
+const FEAT = path.join(__dirname, "..", "..", "3d", "js", "features");
+const src = () => { let s = ""; (function walk(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) walk(p); else if (n.name.endsWith(".js") && !/connect[\\/](tales|leads|talk)\.js$/.test(p)) s += fs.readFileSync(p, "utf8"); } })(FEAT); return s; };
+module.exports = {
+  name: "talkrules",
+  async run(t) {
+    const imp = f => import(url.pathToFileURL(path.join(FEAT, f)).href);
+    const T = await imp("connect/tales.js"), L = await imp("connect/leads.js"), S = src();
+    const cast = fs.readFileSync(path.join(FEAT, "react", "cast.js"), "utf8");
+    const bad = (label, list) => t.check(label, !list.length, list.slice(0, 5).join(" | "));
+    const ids = T.TALES.map(x => x.id);
+    t.check(`${ids.length} tales, each once`, ids.length >= 80 && new Set(ids).size === ids.length);
+    bad("every event a tale hangs on is emitted somewhere", T.TALES.flatMap(x => [].concat(x.on || [])).filter(ev => !S.includes(`"${ev}"`) && !S.includes(`emit("${ev.split(":")[0]}:" +`)));
+    bad("every counter too", T.TALES.filter(x => x.stat && !new RegExp(`["']${x.stat}["']`).test(S)).map(x => x.stat));
+    bad("every witness is in the cast", T.TALES.flatMap(x => x.saw || []).filter(w => !new RegExp(`^    ${w}: \\{`, "m").test(cast)));
+    const v = { n: 187, name: "Pickle" }, lines = [];
+    for (const x of T.TALES) for (const k of T.KINDS) { const got = T.linesOf({ id: x.id, v }, k); if (!got.length) lines.push([x.id, k, ""]); for (const l of got) lines.push([x.id, k, l.text]); }
+    bad(`${lines.length} lines, whole and short`, lines.filter(l => !l[2] || /[{}]|undefined|\byou (was|is)\b/i.test(l[2]) || l[2].length > 130).map(l => l.join(" · ")));
+    t.check("her → your, she → you", T.fill("lost {her} hat because {she} ran", {}) === "lost your hat because you ran" && T.fill("lost {her} hat", {}, false) === "lost her hat");
+
+    // ── who says what, and when it stops ──
+    const now = 1e12, H = 3600e3, rec = (id, o = {}) => Object.assign({ id, at: now - H, v, said: [] }, o);
+    const R = [rec("krechtzer"), rec("foil"), rec("coneySun")];
+    const a = T.pickTale(R, { kind: "street", now }); a.rec.said.push(a.key);
+    const b = T.pickTale(R, { kind: "street", now }); b.rec.said.push(b.key);
+    t.check("the biggest news first, then the next", a.rec.id === "foil" && b.rec.id === "krechtzer");
+    for (let i = 0; i < 12; i++) { const p = T.pickTale(R, { kind: "street", now }); if (p) p.rec.said.push(p.key); }
+    t.check("…and then the street has said it all", T.pickTale(R, { kind: "street", now }) === null);
+    t.check("…while the pizza man hasn't", !!T.pickTale(R, { kind: "food", now }));
+    t.check("old news goes stale", T.pickTale([rec("krechtzer", { at: now - 30 * 24 * H })], { kind: "street", now }) === null);
+    t.check("nobody tells her where it happened", T.pickTale([rec("lanes")], { kind: "shop", now, room: "lanes" }) === null && T.pickTale([rec("adopt", { room: "bar" })], { kind: "bar", now, room: "bar" }) === null);
+
+    // ── word of mouth ──
+    const c = (o = {}) => ({ stat: k => (o.stats || {})[k] | 0, visits: k => (o.visits || {})[k] | 0, coins: () => o.coins | 0, been: k => !!(o.been || {})[k], local: () => "midwood", town: "midwood" });
+    const LI = L.LEADS.map(l => l.id);
+    t.check(`${LI.length} leads, each once, each with a line + a hint`, LI.length >= 28 && new Set(LI).size === LI.length && L.LEADS.every(l => l.hint && l.say.any.length));
+    bad("lead lines are short", L.LEADS.flatMap(l => Object.values(l.say).flat()).filter(x => x.length > 135));
+    const stats = new Set(); for (const l of L.LEADS) for (const m of String(l.done).matchAll(/stat\("(\w+)"\)/g)) stats.add(m[1]);
+    bad("every lead knows a real sign that she's done it", [...stats].filter(s => !new RegExp(`["']${s}["']`).test(S)));
+    const told = {}, heard = [];
+    for (let i = 0; i < 40; i++) { const p = L.pickLead({ kind: "street", c: c(), tier: 1, told, now, again: H, town: "midwood" }); if (!p) break; told[p.lead.id] = { at: now, n: 1 }; heard.push(p.lead); }
+    t.check(`a new player hears all ${heard.length} of tier 1 and nothing dearer`, heard.length >= 10 && heard.every(l => l.tier === 1));
+    t.check("never about what she's done", !L.pickLead({ kind: "street", c: c({ stats: { lanesGames: 1 } }), tier: 1, told: Object.fromEntries(heard.filter(l => l.id !== "lanes").map(l => [l.id, { at: now, n: 1 }])), now, again: H, town: "midwood" }));
+    const st = fs.readFileSync(path.join(FEAT, "connect", "standing.js"), "utf8"), stLines = [...st.matchAll(/^\s+(?:\S+: \[)?"(.+?)"[,\]]/gm)].map(m => m[1]);
+    bad("the people who depend on her: short lines too", stLines.filter(x => x.length > 135));
+    t.check("the baker talks about her own sign first", L.pickLead({ kind: "food", c: c(), tier: 1, told: {}, now, again: H, town: "midwood" }).lead.id === "shift");
+  },
+};
