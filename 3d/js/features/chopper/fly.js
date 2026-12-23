@@ -29,7 +29,7 @@ export function start(o) {
         c: new THREE.Vector3(), l: new THREE.Vector3(), snap: true, h: o.heli.obj.rotation.y, footY: 0, home: { x: F.pos.x, z: F.pos.z }, legs: legsOf(o), leg: 0,
     }, o);
     r.scene = "chopperWalk";
-    const ok = ctx.foot.script({ get hand() { return !!r.press; }, noPickups: true, get footY() { return Math.min(4, r.footY); }, update: (dt, P) => step(r, dt, P || {}), camera: dt => lens(r, dt), abort: why => stop(r, why || "abort") });
+    const ok = ctx.foot.script({ get hand() { return !!r.press; }, handWord: L.eyesShort, noPickups: true, get footY() { return Math.min(4, r.footY); }, update: (dt, P) => step(r, dt, P || {}), camera: dt => lens(r, dt), abort: why => stop(r, why || "abort") });
     if (!ok) { R.on = null; return false; }
     if (ctx.cutscene) ctx.cutscene.begin(r.scene); r.back = r.hoch.obj.parent;
     document.body.classList.add("ch-fly"); emit("chopper:board", { from: r.from.town, to: r.to.town });

@@ -20,6 +20,7 @@ import { buyExtra } from "../garage/buy.js";
 import { disposeObj, mats } from "../decor/props.js";
 import { keep } from "../../core/kept.js";
 import { tone } from "../interiors/fx.js";
+import { bigThing } from "../../core/bigthings.js";
 import { SWITCH, PRICE, HOCH, CREW, PLACES, FLY, L } from "./data.js";
 import { SITES, ROUND, inTown } from "./place.js";
 import { Bag } from "../works/parts.js";
@@ -39,8 +40,7 @@ const storm = () => { if (C.force.storm != null) return C.force.storm; const w =
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const say = (o, t, s = 3.6) => { try { if (o && t) ctx.foot.say(o, t, s, { own: true }); } catch (e) { /* not on foot */ } };
 
-css("chopper", `body.ch-fly #stickZone { display: block !important; }
-body.ch-fly .foot-goal, body.ch-fly #footPad, body.ch-fly #padHint { display: none !important; }`);
+css("chopper", `body.ch-fly .foot-goal, body.ch-fly #footPad, body.ch-fly #padHint { display: none !important; }`);
 
 // ── the sites ──
 /** A town's own point → the world (she's in it: its plan; not yet: where it will stand). */
@@ -62,20 +62,30 @@ function build(town) {
     T.heli = buildHeli(); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
     T.people = []; if (!shut()) { T.hoch = man(T, HOCH, ...(T.kind === "roof" ? [BASE.desk.x, 6.35, 0] : [-4.6, 6.4, 0.6])); capOf(T.hoch); if (T.kind === "field") { T.crew = man(T, CREW, -6.9, 3.6, 0.7); paddles(T.crew); } }
     else if (T.group.userData.sign) T.shutUp = true;
+    solid(T, true);
     if (g.userData.pool) { const q = g.userData.pool; T.pool = () => T.w(q.x, 0, q.z); }
     C.site = T; C.wash = C.wash || makeWash(ctx.scene);
 }
 function man(T, d, x, z, ry) { const p = spawnPerson(d.key, { colors: d.colors }); p.home = { x, z, ry }; stand(T, p); ctx.scene.add(p.obj); p.obj.name = "chopper_" + d.name.split(" ")[0]; T.people.push(p); return p; }
 function stand(T, p) { p.obj.position.copy(T.w(p.home.x, 0, p.home.z)); p.obj.rotation.set(0, T.h + p.home.ry, 0); }
+/** The helicopter where it stands is solid (its body, its tail), up there it isn't: walkers and lenses go round it. */
+function solid(T, on) {
+    for (const c of T.hcols || []) c.r = 0; T.hcols = []; if (!on || !T.heli || T.kind === "roof") return; T.heli.obj.updateMatrixWorld(true);
+    for (const [z, r] of [[1.0, 1.15], [-0.6, 1.2], [-2.6, 0.7], [-4.4, 0.5], [-5.9, 0.5]]) { const p = new THREE.Vector3(0, 0, z).applyMatrix4(T.heli.obj.matrixWorld), c = ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "house" }); if (c) T.hcols.push(c); }
+}
+bigThing(() => {
+    const T = C.site; if (!T || !T.heli || R.on) return null; const o = T.heli.obj, h = o.rotation.y, at = z => ({ x: o.position.x + Math.sin(h) * z, z: o.position.z + Math.cos(h) * z }); if (T.kind === "roof") return null;
+    return [Object.assign(at(0.1), { h, len: 5.2, half: 1.35, top: o.position.y + 3.5 }), Object.assign(at(-4.4), { h, len: 4.2, half: 0.6, top: o.position.y + 3.4 })];
+});
 /** A captain's cap (his mother bought it: it is a size too big) and the headset. */
-function capOf(p) { const n = p.limbs && p.limbs.Head; if (!n) return; const k = new Bag(); k.cyl(0.235, 0.2, 0.09, "#FFFFFF", 0, 0.1, 0, {}, 16); k.cyl(0.2, 0.2, 0.07, "#1A237E", 0, 0.03, 0, {}, 16); k.box(0.24, 0.02, 0.13, "#151515", 0, 0.0, 0.21, { rx: 0.25 }); k.ball(0.03, "#FFD54F", 0, 0.05, 0.2, {}, 6); const o = k.build("HochCap"); o.position.y = topOf(p) + 0.03; o.scale.setScalar(1.9); n.add(o); p.cap = o; }
-/** How high the top of his hair is over his neck's joint. */
-function topOf(p) { p.obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(p.limbs.Head), v = new THREE.Vector3(); p.limbs.Head.getWorldPosition(v); return Math.max(0.2, b.max.y - v.y) - 0.06; }
+function capOf(p) { const n = p.limbs && (p.limbs.Head || p.limbs.Body); if (!n) return; const k = new Bag(); k.cyl(0.235, 0.2, 0.09, "#FFFFFF", 0, 0.1, 0, {}, 16); k.cyl(0.2, 0.2, 0.07, "#1A237E", 0, 0.03, 0, {}, 16); k.box(0.24, 0.02, 0.13, "#151515", 0, 0.0, 0.21, { rx: 0.25 }); k.ball(0.03, "#FFD54F", 0, 0.05, 0.2, {}, 6); const o = k.build("HochCap"); o.position.y = topOf(p, n); o.position.z = 0.02; o.scale.setScalar(1.25); n.add(o); p.cap = o; }
+/** How high the top of his hair is over where the hat is fastened (these people are cut in five: the head goes with the body). */
+function topOf(p, n) { p.obj.updateMatrixWorld(true); const v = new THREE.Vector3(); let b = new THREE.Box3().setFromObject(p.obj); n.getWorldPosition(v); const top = Number.isFinite(b.max.y) ? b.max.y : p.obj.position.y + 1.6; return top - v.y - 0.09; }
 /** The ground crew's two table-tennis paddles. */
 function paddles(p) { for (const [a, c] of [["Arm_L", "#D63A34"], ["Arm_R", "#1565C0"]]) { const n = p.limbs && p.limbs[a]; if (!n) continue; const m = new THREE.Group(), f = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 14).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: c })), k = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.03), new THREE.MeshLambertMaterial({ color: "#C79A63" })); f.position.y = -0.2; m.add(f, k); m.position.set(0, -0.52, 0.06); n.add(m); } }
 function drop() {
     const T = C.site; if (!T) return; C.site = null; if (R.on && (R.on.from === T || R.on.to === T)) { if (R.on.heli === T.heli) { T.heli = null; T.people = T.people.filter(p => p !== R.on.hoch); } }
-    for (const c of T.cols) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); unshoe();
+    for (const c of T.cols) c.r = 0; for (const c of T.hcols || []) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); unshoe();
 }
 on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town]) { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } } });
 on("town:leave", () => drop());
@@ -138,19 +148,19 @@ export async function book(id, io = null) {
 function fly(o) {
     const T = C.site, round = o.id === "round", to = round ? T : siteAt(o.to, o.exitS); if (!to) return false; const P = placer(T.town, T.exitS);
     const path = round ? around(T.pad, ROUND[T.town].map(([x, z]) => P.w(x, z)), FLY) : between(ctx.world.highway, T.pad, to.pad, FLY); const home = T.town === "midwood" && ctx.town.spot && ctx.town.spot("luluHome");
-    if (!round && ctx.town.load) ctx.town.load(o.to); unshoe();
+    if (!round && ctx.town.load) ctx.town.load(o.to); unshoe(); solid(T, false);
     return takeOff({ from: T, to, path, round, heli: T.heli, hoch: T.hoch, wash: C.wash, homeAt: home ? { x: home.x, z: home.z } : null, done: landed });
 }
 
 // ── afterwards ──
 function landed(q) {
     const T = C.site, F = footF(); if (!T || !T.heli) { const h = R.last; if (h) h.dispose(); }
-    if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); const me = ctx.foot.person && ctx.foot.person.obj; S[q.how === "perfect" ? "perfect" : "pool"] += q.how === "beside" ? 0 : 1; saveSoon();
+    if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; S[q.how === "perfect" ? "perfect" : "pool"] += q.how === "beside" ? 0 : 1; saveSoon();
     if (T && T.town === "midwood" && T.kind === "roof" && !S.told && ctx.phone && ctx.phone.text) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 9000); }
     if (q.how === "perfect") return void setTimeout(() => say(me, pick(L.shoeKept), 3.2), 900); if (T && F) dropShoe(T, F);
 }
 /** It is not where it stood (an aborted trip): put it back on its pad. */
-function back() { const T = C.site; if (T && T.heli) { T.heli.setSpin(0); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.set(0, T.h + HELI_H[T.town], 0); } }
+function back() { const T = C.site; if (T && T.heli) { T.heli.setSpin(0); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.set(0, T.h + HELI_H[T.town], 0); solid(T, true); } }
 /** The wind had one of her shoes. It lies a few steps off; finding it is part of the price. */
 function dropShoe(T, F) {
     unshoe(); const spots = T.kind === "roof" ? [[-7.6, 9.0], [2.6, 11.2], [10.4, 10.6], [-11.6, 11.4]] : [[-2.4, 12.6], [7.2, 6.4], [-7.6, 8.8], [3.4, 15.4]], q = spots.map(p => T.w(p[0], 0, p[1])).filter(p => Math.hypot(p.x - F.pos.x, p.z - F.pos.z) > 4), at = pick(q.length ? q : [T.w(...[0, 0, 11])]);
