@@ -57,8 +57,28 @@ old and new sentence) · lift → elevator · ‹ is the one way back · "Tops +
 `abroadstow` failed one run in three on main too (the test's half ticket), fixed, 5 of 5. The set ran on 87a0a29a; after it only spelling,
 `scripts/american.js` + the guard, the manual and that test. **Not judged by eye:** Mrs. Zilber's later answers, the `storefront` owner, the auction's new camera.
 
+## PART 4 (2026-12-23): by eye, the ✋ of things, favors, an evening
+**By eye, upright + sideways.** Mrs. Zilber (all eight answers: text, price, faces) and a storefront's owner (two shops): right. The auction was not:
+- Its dialog showed a WALL for the auctioneer. Anybody right at the lens is left out of the frame by their layers (`core/lensfolk.js`), and the portrait drew
+  them in that state: every conversation in the game could do it. Fixed in `core/portrait.js`.
+- Upright, Lulu was cut in half at the edge (the lens now backs up until all three fit), a passer-by walked through the shot
+  (`ctx.cam.cinematic(…, { cast })`: nobody stands between the lens and the people named), and the shot began from wherever the last scene had left the lens.
+**The ✋ of things:** ~200 labels ("Read the notice board"), found in the source and by walking through every room in the running game. `talkrules` stops a plain name
+(only labels written as plain text inside `rt.hot({…})`: one built in code or kept in a data file is not seen by it).
+**Favors:** fourteen now, at most two a person and one at a time. New: `bed` (the hotel's night), `door` (the closed station), `lab`, `sign` (sem), `card` (a postcard), `hotdog`.
+The subway's LEGENDS are not a favor: one train in fifty has one, so nobody could go and do it. The closed station is always there.
+**The evening** (a 640-coin save, Midwood, upright; rooms entered by code, no driving, nothing overseas): fixed: "First time here" in her own house · two coffees in
+one bakery at 5 and 1 · "once a run" (nobody knows what a run is) · the Map's arrow chains · a bakery drawn as a slice of pizza · the walk-to-your-car hint
+following her down the avenue. That is six, not ten: the owner's "worst ten" is still open.
+**Looked wrong, isn't:** no dinner at seven, because `decor/hours.js` is off in a `?test` page (add `&househours=1`); same for anything a feature switches off in tests.
+
 ## HAND-OVER (for the next session)
-Not on main yet: `scripts/land.sh` was refused by the session's permission check; the coordinator has the commit. Start from `main` once it's in.
+**Left from part 4, best first**
+1. The rest of the evening, by real walking and driving: the highway, Lakewood, a side job from start to end, the coach, the phone's Messages, night and bed. Four more flaws at least.
+2. The new favors played to their end in the game (their data and rules are tested; only the eggs one is played by a test). First `door` and `lab`: the longest ways.
+3. Labels in CAPS on the street ("THE IMPOUND LOT", "THE MAILBOX") still name the thing.
+
+*(below: part 3's hand-over; its item 1 is done, item 2 is mostly done)*
 **How it works:** connect = `tales.js` what she did · `leads.js` where she's never been · `favors.js` who needs something from there · `standing.js` who
 depends on her · `list.js` Ima's list · `talk.js` the engine (`TUNE`, `VOICES`) · `data.js` rows with a consequence. Landlady = `people.js` / `posts.js` /
 `rival.js` the words, `rules.js` the numbers, `jobs.js` the hands-on, `index.js` the engine. Nothing pays coins.
