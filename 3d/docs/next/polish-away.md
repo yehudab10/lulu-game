@@ -177,7 +177,7 @@ finish by themselves a press isn't an answer (tapping a row still is; a press th
 **Business class** had never been looked at: the wall in front of her hid her dinner and half her face (`cabin.js`: a low wall, the screen comes up for the map). The meal upright has her whole head. Test `bizcabin`.
 **NOT played:** a missed flight, the suite's balcony, a bunk at Yalla Yalla, Ruchie's couch by finger, the whole flight home in one go; a friend at the dinner table (`mate` is written, never seen with two pages); the other five dishes (seen on the table; only chicken + kebabs were eaten);
 economy's meal upright (same lens as business, seen there).
-Seen, not fixed: in Tel Aviv there's still only the bar + the kiosk; 🍽️ is drawn as a slice of pizza on the ✋.
+`roomsign` is red on plain main ("Find a car to borrow" is null, twice). Seen, not fixed: in Tel Aviv there's still only the bar + the kiosk; 🍽️ is drawn as a slice of pizza on the ✋.
 
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
