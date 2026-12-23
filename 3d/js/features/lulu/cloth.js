@@ -10,7 +10,7 @@ export function clothOf(obj) {
     return dt => {
         B.Hips.updateWorldMatrix(true, true); _inv.copy(obj.matrixWorld).invert(); _h.multiplyMatrices(_inv, B.Hips.matrixWorld); _h.decompose(_p, _q, _s); _q.toArray(P.Q, AT("pelvis") * 4); _hi.copy(_h).invert();
         for (const [k, n] of Object.entries(JOINTS)) _p.setFromMatrixPosition(B[n].matrixWorld).applyMatrix4(_inv).toArray(P.J, AT(k) * 3);
-        cloth(K, P, Math.min(0.1, dt), HIP, KNEE, HEM);
+        P.pad = obj.userData.hem < 0.2 ? 0.075 : 0; cloth(K, P, Math.min(0.1, dt), HIP, KNEE, obj.userData.hem || HEM);          // (hem: how low what she wears hangs; a robe goes round her feet)
         SK.forEach((n, i) => { const o = i * 12, X = P.X; _m.set(X[o], X[o + 1], X[o + 2], X[o + 3], X[o + 4], X[o + 5], X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11], 0, 0, 0, 1); B[n].matrix.copy(_hi).multiply(_m).multiply(BIND); B[n].matrixWorldNeedsUpdate = true; B[n].updateMatrixWorld(true); });
     };
 }

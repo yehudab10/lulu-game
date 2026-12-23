@@ -11,20 +11,23 @@ export function parseShape(buf) {
     const l = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))), at = 4 + l;
     return { name: h.name, lods: h.lods.map(d => { const n = d.n; let o = at + d.at; const take = (T, k) => { const a = new T(buf, o, n * k); o += a.byteLength; return a; }; const L = { n, bits: d.bits, P: take(Int16Array, 4), N: take(Int8Array, 4), T: take(Uint16Array, 2), C: take(Uint8Array, 4), K: take(Uint8Array, 4), J: take(Uint8Array, 4), W: take(Uint8Array, 4) }; L.I = new Uint16Array(buf, o, d.i); return L; }) };
 }
-export const has = s => SHAPES.has(s);
-export function loadShape(s) {
-    if (SHAPES.has(s)) return Promise.resolve(SHAPES.get(s));
-    if (!WAIT.has(s)) WAIT.set(s, fetch(DIR + s + ".bin").then(r => { if (!r.ok) throw new Error(s + " " + r.status); return r.arrayBuffer(); }).then(b => { const x = parseShape(b); SHAPES.set(s, x); return x; }).finally(() => WAIT.delete(s)));
-    return WAIT.get(s);
+/** level 0 = near (a file of its own, fetched the first time she is seen close up), 1 = middle, 2 = far */
+const file = (s, l) => (l ? s : s + ".near");
+export const has = (s, l = 1) => SHAPES.has(file(s, l));
+export function loadShape(s, l = 1) {
+    const f = file(s, l); if (SHAPES.has(f)) return Promise.resolve(SHAPES.get(f));
+    if (!WAIT.has(f)) WAIT.set(f, fetch(DIR + f + ".bin").then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.arrayBuffer(); }).then(b => { const x = parseShape(b); SHAPES.set(f, x); return x; }).finally(() => WAIT.delete(f)));
+    return WAIT.get(f);
 }
-export const loadShapes = l => Promise.all(l.map(loadShape));
+export const loadShapes = (l, level = 1) => Promise.all(l.map(s => loadShape(s, level)));
+const levelOf = (s, l) => (l ? SHAPES.get(s).lods[l - 1] : SHAPES.get(s + ".near").lods[0]);
 let uses = 0;
 /** parts [[shape, hidden bits]] at a level → { geo, users } (shared) */
 function madeUp(parts, lod) {
     const key = lod + "|" + parts.map(([s, h]) => s + (h.length ? "-" + h.join("-") : "")).join("+"); let g = GEO.get(key); if (g) { g.at = ++uses; return g; }
     const runs = []; let n = 0, i = 0;
     for (const [s, hide] of parts) {
-        const L = SHAPES.get(s).lods[lod], map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
+        const L = levelOf(s, lod), map = new Int32Array(L.n).fill(-1), from = []; const idx = [];
         for (const [b, [a, c]] of Object.entries(L.bits)) if (!hide.includes(b)) for (let k = a; k < a + c; k++) { const v = L.I[k]; if (map[v] < 0) { map[v] = n + from.length; from.push(v); } idx.push(map[v]); }
         runs.push([L, from, idx, n]); n += from.length; i += idx.length;
     }
@@ -63,14 +66,18 @@ attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec
 }
 /** One Lulu: mesh = the skinned mesh of base.glb's skeleton. */
 export class Doll {
-    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 0; this.g = null; this.look = null; this.n = 0; }
+    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 1; this.g = null; this.look = null; this.n = 0; }
     /** Dress her (lookOf's answer). Shapes still on their way: she keeps what she has on until they are here. → a promise when she's dressed */
     wear(look) {
-        const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s)), go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
-        if (!need.length) { go(); return Promise.resolve(); } return loadShapes(need).then(go);
+        const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s, this.level)), l = this.level, go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
+        if (!need.length) { go(); return Promise.resolve(); } return loadShapes(need, l).then(go);
     }
     make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this); g.users.add(this); this.g = g; this.mesh.geometry = g.geo; }
-    lod(l) { if (l !== this.level) { this.level = l; if (this.look) this.make(); } }
+    /** Nearer or farther. The close-up shapes are fetched when first asked for: until then the middle ones. */
+    lod(l) {
+        if (l === this.level) return; const L = this.look; if (!L) { this.level = l; return; } const need = L.parts.map(p => p[0]).filter(s => !has(s, l));
+        if (!need.length) { this.level = l; this.make(); } else if (this.asked !== L) { this.asked = L; loadShapes(need, l).catch(e => console.warn("[lulu] close up", e)); }
+    }
     face(eyes, mouth) { this.U.luFace.value.set(eyes, mouth); }
     free() { this.n++; if (this.g) this.g.users.delete(this); this.g = null; this.mesh.material.dispose(); }
 }

@@ -168,12 +168,12 @@ def eyes(k):
         E = lambda x0, y0, x1, y1, c: d.ellipse([x0 * s, y0 * s, x1 * s, y1 * s], fill=c)
         for sg in (-1, 1):
             cx, cy = 100 + sg * 44, 66; b = {3: 12, 4: 9}.get(k, 17)
-            d.line([((cx + q) * s, (b + q * q / 48 - sg * q * .10) * s) for q in range(-19, 20)], fill=brow, width=5 * s, joint="curve")
+            d.line([((cx + q) * s, (b + q * q / 48 + sg * q * .07) * s) for q in range(-19, 20)], fill=brow, width=5 * s, joint="curve")
             if k in (0, 1, 4):
                 r = 1.08 if k == 4 else 1; a, c = 18.5 * r, 28 * r; E(cx - a, cy - c, cx + a, cy + c, ink); E(cx - 14 * r, cy - 6, cx + 14 * r, cy + 24 * r, iris); E(cx - 11, cy + 6, cx + 11, cy + 22 * r, glow); E(cx - 10.5, cy - 11, cx + 10.5, cy + 13, ink); E(cx - 11, cy - 22, cx + 2.5, cy - 6, (255, 255, 255, 255)); E(cx + 4, cy + 7, cx + 11, cy + 15, (255, 255, 255, 230))
                 for q, L in ((0, 9), (1, 8), (2, 6)): x, y = cx + sg * (12 + q * 3.2), cy - 22 * r + q * 6.5; d.line([(x * s, y * s), ((x + sg * L) * s, (y - 7 + q * 2.4) * s)], fill=ink, width=int(3.4 * s))
                 if k == 1:
-                    d.rectangle([(cx - 34) * s, (cy - 34) * s, (cx + 34) * s, (cy - 2) * s], fill=(0, 0, 0, 0)); d.line([((cx + q) * s, (b + q * q / 48 - sg * q * .10) * s) for q in range(-19, 20)], fill=brow, width=5 * s, joint="curve"); d.line([((cx + q) * s, (cy - 2 - 3 * (1 - (q / 20) ** 2)) * s) for q in range(-20, 21)], fill=ink, width=5 * s, joint="curve")
+                    d.rectangle([(cx - 34) * s, (cy - 34) * s, (cx + 34) * s, (cy - 2) * s], fill=(0, 0, 0, 0)); d.line([((cx + q) * s, (b + q * q / 48 + sg * q * .07) * s) for q in range(-19, 20)], fill=brow, width=5 * s, joint="curve"); d.line([((cx + q) * s, (cy - 2 - 3 * (1 - (q / 20) ** 2)) * s) for q in range(-20, 21)], fill=ink, width=5 * s, joint="curve")
             if k == 2: d.line([((cx + q) * s, (cy + 2 + 8 * (1 - (q / 20) ** 2)) * s) for q in range(-20, 21)], fill=ink, width=5 * s, joint="curve"); [d.line([((cx + sg * q) * s, (cy + 6 - q * .2) * s), ((cx + sg * (q + 5)) * s, (cy + 13 - q * .2) * s)], fill=ink, width=3 * s) for q in (10, 16)]
             if k == 3: d.line([((cx + q) * s, (cy + 6 - 16 * (1 - (q / 20) ** 2)) * s) for q in range(-20, 21)], fill=ink, width=6 * s, joint="curve")
     return draw(200, 112, f)

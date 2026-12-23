@@ -28,5 +28,5 @@ export function lookOf(o = {}, { hair = "sheitel", colors = null } = {}) {
     if (S.outer && S.outer !== "cardigan" && OVERCOAT.has(S.acc)) S.acc += "C";
     const parts = []; for (const [k, s] of Object.entries(S)) if (s && !(hide[k] || []).includes("*")) parts.push([s, (hide[k] || []).filter((b, i, l) => l.indexOf(b) === i).sort()]);
     const C = colors || {}, c = (k, m) => (P[k] ? P[k].color : C[m] || BASE[k]);
-    return { parts, pal: [C.Skin || SKIN, C.Hair || HAIR, c("top", "Top"), c("skirt", "Bottom"), c("tights", "Tights"), c("shoes", "Shoes"), P.outer ? P.outer.color : "#ffffff", P.acc ? P.acc.color : "#ffffff"] };
+    return { parts, hem: S.outer === "robe" ? 0.12 : 0.27, pal: [C.Skin || SKIN, C.Hair || HAIR, c("top", "Top"), c("skirt", "Bottom"), c("tights", "Tights"), c("shoes", "Shoes"), P.outer ? P.outer.color : "#ffffff", P.acc ? P.acc.color : "#ffffff"] };
 }

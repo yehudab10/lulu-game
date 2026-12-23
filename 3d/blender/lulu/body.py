@@ -82,7 +82,7 @@ class Piece:
         if N is None:
             N = np.cross(di, dj); L = np.linalg.norm(N, axis=2)
             for i, j in zip(*np.nonzero(L < 1e-9)):          # (a pole: the way its ring looks)
-                a = P[i].mean(0); b = P[1 if i == 0 else -2 if i == R - 1 else i].mean(0); d = a - b; N[i, j] = d if np.linalg.norm(d) > 1e-9 else (0, 1, 0)
+                a = P[i].mean(0); b = P[1 if i == 0 else -2 if i == R - 1 else i].mean(0); d = a - b; d = d if np.linalg.norm(d) > 1e-9 else np.array([0, 1., 0]); N[i, j] = -d if flip else d
             N = N / np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-9)
         if flip: N = -N
         for side in ((1, -1) if two else (1,)):
