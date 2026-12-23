@@ -52,7 +52,10 @@ Tests: `talkrules`, `landladyrules` (node, seconds), `landlady` (30 s), `talk` (
 a POST body = an async function with `t`, `g`; `ctx.realestate.debug.CLOCK.offset++` = the next day).
 
 **Left, best first**
-1. **One name per thing, one way back, across all menus** (c): not started. Walk every screen of the phone, the title, the pause menu.
+1. **One name per thing across all menus** (c): not started. Walk every screen of the phone, the title, the pause menu. (One way back in a
+   CHOICE is done: `core/dialog.js` gives the way out one mark, ‹, and ○ / B takes it. Write a new one as "‹ …".)
+   **Red on main too, not ours (2026-12-23, seen on a plain copy of 8ba1d60a2):** `doors` (The Dent in Midwood: no ✋ across its doorway) and
+   `secrets2` (two checks, comes and goes). `ci/polish-away` owns The Dent.
 2. The rooms of `VOICES` by eye, upright and sideways: the bank and the Lanes first. The ids are right now, the pictures weren't judged.
 3. The `posts.js` people were seen standing at a shop, the precinct, City Hall and Ima's; not in Lakewood, not with a real mayor / CEO save.
 4. After Mrs. Luxenbaum has made peace a rich save has tenants' stories only: a second rival who learns from the first, or her nephew.
