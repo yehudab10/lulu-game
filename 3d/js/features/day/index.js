@@ -352,7 +352,7 @@ function homeTick(dt) {
     saveSoon();
     emit("stat", { id: "dayDone", n: 1 });
     if (!ctx.skipping && A.sfxFanfare) A.sfxFanfare();
-    const said = pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
+    const said = (ctx.talk && ctx.talk.line("ima", { where: "dinner" })) || pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
     // (ci/artpass2: a card that SHOWS it — Ima's line, then what it paid as drawn chips; the good-day words stay as hidden text)
     const chips = (pay ? `<span class="dn-c">${icon("coin")}<b>+${pay}</b></span>` : "") +
         (good ? `<span class="dn-c good">${icon("star")}<b>+${good}</b><span class="sr-only"> A good day — no wrecks, no tickets</span></span>` : "");

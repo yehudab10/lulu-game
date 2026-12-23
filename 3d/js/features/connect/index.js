@@ -78,6 +78,8 @@ on("shops:test", e => { if (e && e.phase === "end" && (e.why === "left" || (e.wh
 // ── standing: derived from what features already count ───────────────────
 let s2c = null, s2t = 0;
 const s2 = () => { if (!s2c || now() - s2t > 400) { s2c = shared.get(); s2t = now(); } return s2c; };
+/** The last row that fired ({ id, who, where, line, at }): talk.js lets it have the room. */
+export const debugLast = () => K.last;
 /** What a row reads (see data.js). */
 export const C = {
     stat: id => ((s2().stats || {})[id] | 0),
@@ -96,6 +98,8 @@ export const C = {
     flewBusiness: () => { try { const t = ctx.abroad && ctx.abroad.ticket; return !!(t && t.cls === "business"); } catch (e) { return false; } },
     notoriety: () => { try { return ctx.memory ? ctx.memory.notoriety() : { level: 0 }; } catch (e) { return { level: 0 }; } },
     played: () => K.played,
+    /** Is it the talk of the town (talk.js, tales.js › id)? → { at, v } | null */
+    tale: (id, days) => { try { return ctx.talk ? ctx.talk.has(id, days) : null; } catch (e) { return null; } },
 };
 
 // ── the one waiting offer + the effects ───────────────────────────────────
@@ -195,6 +199,14 @@ function personIn(rt, ids) {
     for (const id of ids || []) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; }
     return null;
 }
+/** Once she's close enough to SEE them say it (the far end of a shop is off an upright phone's screen, and a speck on one
+ *  held sideways): fn() when she is within `r` m of `who` with nothing else going on; never, if she leaves first. */
+export function whenNear(rt, who, fn, r = TUNE.sayNear) {
+    const o = who.p.obj.position, l = rt.lulu && rt.lulu.obj && rt.lulu.obj.position;
+    const ok = () => (!l || Math.hypot(l.x - o.x, l.z - o.z) <= r && !rt.active && !ctx.dialogOpen) && !(rt.lineUp && rt.lineUp.at === who.p.obj && rt.t < rt.lineUp.till - 0.4);      // (…and they finish the sentence they are on)
+    if (ok()) { fn(); return; }
+    rt.wait(0.3).then(() => { if (!rt.disposed && current() === rt) whenNear(rt, who, fn, r); });
+}
 export function arrive(rt) {
     if (!rt || !rt.def || dina() || party()) return null;
     for (const row of rowsAt(rt.def.id)) {
@@ -202,7 +214,7 @@ export function arrive(rt) {
         const who = personIn(rt, row.person);
         if (!who) continue;
         const line = fire(row, who.name);
-        if (line) { try { rt.bubble(line, who.p.obj, TUNE.sayFor); } catch (e) { console.warn("[connect] bubble", e); } }
+        if (line) whenNear(rt, who, () => { try { rt.bubble(line, who.p.obj, Math.max(TUNE.sayFor, line.length / 17), { hold: true }); } catch (e) { console.warn("[connect] bubble", e); } });
         return row.id;
     }
     return null;

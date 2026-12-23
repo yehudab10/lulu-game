@@ -83,6 +83,19 @@ export const TELL = {
     marks: { "+generous": "did something nice for somebody", "+crooked": "did something a little crooked", "+wild": "made a scene", "+feared": "scared somebody",
         "+trusted": "kept her word", "-trusted": "got caught in a fib", "-generous": "was stingy", any: "did a thing" },
 };
+/** Words other features use for a mark → the fact it means (before ci/polish-connect these counted for nothing). */
+export const ALIAS = { kind: "generous", sneaky: "crooked", flashy: "wild" };
+/** Deeds other features record without saying who saw: [kind (or its prefix), who saw it, what it was]. No row = nobody saw
+ *  (a secret stays one). The words go into TELL, the people into the deed (index.js › did). */
+export const SAW = [
+    ["subwaySeat", ["feldman"], "gave up her seat on the Q"], ["subwayKind", ["feldman"], "was good to somebody on the Q"], ["subwayBag", ["yossi"], "brought back a bag from the subway"],
+    ["fareHop", ["grossman"], "hopped the turnstile"], ["cutline", ["gold"], "cut a line. A LINE."], ["animalsHome", ["pincus", "moti"], "walked somebody's animal home"], ["shokoHome", ["pincus"], "brought Shoko home"],
+    ["raccoonCans", ["grossman"], "was seen with the raccoon. By the cans."], ["goatPaper", ["teitelbaum"], "let a goat eat a government form"], ["petShow", ["gold"], "took a pet to the pet show"], ["catMouse", ["moti"], "lent a shop her cat"],
+    ["israelGift", ["feldman"], "brought presents back from Israel"], ["ruckus:belt", ["pincus", "schlomo"], "won the belt at Pincus's"], ["ruckus:peace", ["sol"], "broke up a fight at the bar"], ["ruckus:rescue", ["yossi"], "chased off a thief for somebody"], ["ruckus:ran", ["pincus"], "ran from a fight"],
+    ["ipoListed", ["sal", "kvetchman"], "took her company public"], ["secretary:met", ["teitelbaum"], "got in to see the mayor through the secretary"], ["careers:awakening", ["kvetchman"], "told a full room the truth"],
+    ["careers:mayor:clean", ["teitelbaum"], "turned down an envelope"], ["careers:election:fraud", ["kvetchman"], "did something funny with the ballots"], ["showCheat", ["gold"], "cheated at the PET SHOW"],
+];
+for (const [k, , words] of SAW) TELL.kinds[k] = words;
 /** How each nature tells a story (the teller's FIRST nature): {what} = the story, {from} = who told them. */
 export const VOICE = {
     nosy: "Did you HEAR? Lulu {what}. ({from} told me, I'm just saying.)",
