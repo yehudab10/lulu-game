@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
-import { defineInterior, pool, pick } from "../interiors/engine.js";
+import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
 import { ROOMS, STOCK } from "./data.js";
 import { wallet } from "../../core/save.js";
@@ -79,7 +79,7 @@ function openMenu(rt, R, kind, focus) {
     });
 }
 
-function build(rt, kind) {
+function* build(rt, kind) {
     const R = ROOMS[kind][townId()] || ROOMS[kind].lakewood || ROOMS[kind].midwood;
     if (ctx.G) ctx.G.hint = null;          // (the street's "find a car to borrow" hint isn't for in here)
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)));
@@ -244,7 +244,7 @@ function build(rt, kind) {
     const fame = canvasPlane(rt.set, 1.4, 1.0, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6D4C41"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); drawLines(g, R.wall2.sign, w / 2, h / 2, Math.round(h / 5), "#4E342E"); }, { px: 256 });
     rt.add(fame.mesh); fame.mesh.position.set(W / 2 - 0.08, 1.7, -2.4); fame.mesh.rotation.y = -Math.PI / 2;
     // 🏛️ set-dressed (ci/roomdress): wainscot, a mural, pendants, chair backs, shakers — rooms-set.js
-    try { dressShopRoom(rt, kind, R); } catch (e) { console.error("[shops] dress", e); }
+    try { yield* dressShopRoom(rt, kind, R); } catch (e) { console.error("[shops] dress", e); }
     rt.every(6, 11, () => { const s = rt.byId.server; if (s && !rt.busy) rt.bubble(SERVER(), s.p.obj, 2.6); });
 }
 function tick(rt, dt) {
@@ -266,13 +266,13 @@ export const pizzaDef = defineInterior({
     id: "shopsPizza", name: "the pizza shop", short: "the pizza shop", emoji: "🍕", title: "🍕 PIZZA SHMIZZA", model: "shops_roomkit",
     tagline: "the line is the experience", models: ["npcMan", "npcWoman", "npcKid"], light: "indoor",
     cam: { dist: 7.6, height: 5.6, lookY: 0.8, clampX: 2.6 }, walkSpeed: 3.5,
-    build: rt => build(rt, "pizza"), tick,
+    build: sliced(rt => build(rt, "pizza")), tick,
 });
 export const bakeryDef = defineInterior({
     id: "shopsBakery", name: "the bakery", short: "the bakery", emoji: "🥖", title: "🥖 CHALLAH-DAY INN", model: "shops_roomkit",
     tagline: "braided fresh since whenever", models: ["npcMan", "npcWoman", "town_mom"], light: "indoor",
     cam: { dist: 7.6, height: 5.6, lookY: 0.8, clampX: 2.6 }, walkSpeed: 3.5,
-    build: rt => build(rt, "bakery"), tick,
+    build: sliced(rt => build(rt, "bakery")), tick,
 });
 
 // ── the doors in town (✋, warmed on the way up: a soft cut) ─────────────

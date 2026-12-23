@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { defineInterior, pool, pick, rand, randInt, GOLD } from "./engine.js";
+import { defineInterior, sliced, pool, pick, rand, randInt, GOLD } from "./engine.js";
 import { canvasPlane, drawLines, sfx, tone } from "./fx.js";
 import { dressSchool } from "./school-set.js";
 
@@ -133,13 +133,13 @@ export default defineInterior({
     bounds: { x0: -8.6, x1: 8.6, z0: -3.55, z1: 3.6 },
     cam: { dist: 7.0, height: 4.5 },
 
-    build(rt) {
+    build: sliced(function* (rt) {
         const set = rt.set, d = rt.data;
         set.hemi.intensity = 1.5;
         set.sun.position.set(4, 14, -10);
         d.panels = [0, 1, 2].map(k => rt.pointLight("panel" + k, "#fffbe8", 7, 9));
         // 🏛️ set-dressed (ci/roomdress): hallway tiles, a banner + bunting, STAR STUDENTS, a classroom door, trophies — school-set.js
-        try { dressSchool(rt); } catch (e) { console.error("[school] dress", e); }
+        try { yield* dressSchool(rt); } catch (e) { console.error("[school] dress", e); }
         d.panelMats = [];
         rt.root.traverse(o => { if (o.isMesh && /^NeonPanel/.test(o.material.name) && !d.panelMats.includes(o.material)) d.panelMats.push(o.material); });
         for (const m of d.panelMats) { m.userData.base = m.userData.base || m.emissiveIntensity; m.emissiveIntensity = m.userData.base; }
@@ -235,7 +235,7 @@ export default defineInterior({
         }, { first: rand(8, 14) });
         rt.every(6, 12, rt => { if (rt.data.planes.length < 2) spawnPlane(rt); }, { first: rand(4, 8) });
         rt.every(4, 9, rt => { if (rt.data.runners.length < 2) { spawnRunner(rt); if (Math.random() < 0.4) spawnRunner(rt, true); } }, { first: rand(3, 6) });
-    },
+    }),
 
     tick(rt, dt) {
         const d = rt.data, t = rt.t;

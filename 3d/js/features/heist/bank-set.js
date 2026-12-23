@@ -12,7 +12,7 @@ import { ctx } from "../../core/ctx.js";
 
 const WOOD = "#6D4C41", WOODD = "#4E342E", BRASS = "#C9A646", GREEN = "#1F4D3A";
 
-export function dressBank(rt) {
+export function* dressBank(rt) {
     const D = dresser(rt), low = D.low;
     D.hasClock();          // (the set has its own brass clock over the tellers: features/alive mustn't hang a second one)
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
@@ -106,5 +106,6 @@ export function dressBank(rt) {
         D.glowBall(0.2, x, 3.52, z);
     }
     for (const [x, z, r] of [[-3.6, -0.4, 2.2], [1.6, 0.7, 1.8], [-3.6, 2.6, 1.6], [4.6, -3.2, 1.8]]) D.pool(x, z, r);
+    yield "dress";
     return D.finish();
 }

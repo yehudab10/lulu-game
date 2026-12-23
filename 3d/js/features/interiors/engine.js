@@ -14,15 +14,15 @@
 //   build(rt), tick?(rt, dt), beforeLeave?(rt) → Promise (e.g. the precinct sneak-out)
 // }
 import * as THREE from "three";
-import { ctx, registerState, setState, emit, on, css, wrapAngle } from "../../core/ctx.js";
+import { ctx, registerState, setState, emit, on, css, wrapAngle, runHooks } from "../../core/ctx.js";
 import { makeSet } from "../../core/sets.js";
 import { store, saveSoon, shared, wallet, save3d } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
-import { dissolve } from "../../core/transition.js";
+import { dissolve, freeze, melt } from "../../core/transition.js";
 import { models, ensureModels, registerModels, findNodes } from "../../models.js";
 import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
-import { rayTree, treeHits } from "../../core/raytree.js";
+import { rayTree, treeHits, instHits } from "../../core/raytree.js";
 import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
@@ -34,6 +34,8 @@ import { Particles, Bubbles, sfx, tone } from "./fx.js";
 import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
+import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
+export { sliced };
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
 registerModels({
@@ -61,14 +63,7 @@ function dailyUsed() {
 /** 🌍 tests: how many shared beats fired (ci/sharedrooms). */
 export const SHARE_STATS = { beats: 0, said: [], fired: [], calls: 0, held: 0, errs: 0 };
 /** Run fn with Math.random seeded from `key` (a string) — the same dice on every screen. */
-function withSeed(key, fn) {
-    let h = 2166136261;
-    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
-    let a = h >>> 0;
-    const orig = Math.random;
-    Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    try { return fn(); } finally { Math.random = orig; }
-}
+const withSeed = (key, fn) => dice(key)(fn);
 // ── 🌍 ONE ROOM FOR EVERYONE (ci/sharedrooms; the owner: "everything should be the same for everyone and friends") ──
 // A public room entered online gets a shareKey (its def id + its instance — together/rooms.js says which copies are the same
 // room). Its people's ambient life then runs on the WORLD clock: every repeating rt.every() timer fires on the same beat on
@@ -197,6 +192,7 @@ function roomKeys(def) {
  *  the first frame). For `hold` s the stick held from the street keeps meaning "in". ?entryshot=0 = before. */
 const ENTRY = { in: 4.0, settle: 0.8, hold: 1.5, down: 33 * Math.PI / 180, cover: 0.12, near: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("entryshot") !== "0" };
+const PUSH_IN = { x: 0.5, y: 0.45 };      // (where the held picture eases to: the doorway she's walking into)
 function enterInterior(def, opts) {
     if (cur) { console.warn("[interiors] already inside", cur.def.id); return false; }
     cur = new Room(def, opts || {});
@@ -206,7 +202,8 @@ function enterInterior(def, opts) {
     if (ctx.foot && ctx.foot.walkingIn && ctx.interiors[def.id].ready()) {
         room.walked = true; room.entryShot = true;
         // (🚪 ci/lookpass5-door: the street's last frame melts into the room — the swap on one frame was a hard cut)
-        let ok = false;
+        let ok = room.behind(PUSH_IN);
+        if (ok) return true;
         if (!ctx.skipping) dissolve(() => { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); });
         else { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); }
         if (ok || room.disposed) return true;
@@ -215,8 +212,9 @@ function enterInterior(def, opts) {
     }
     // Everything's loaded (the door warmed it): a SOFT CUT — the frame of the street melts into the room, no black.
     if (!ctx.skipping && ctx.interiors[def.id].ready()) {
-        let ok = false;
         room.entryShot = true;
+        let ok = room.behind(PUSH_IN);
+        if (ok) return true;
         dissolve(() => { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); });
         if (ok || room.disposed) return true;
         room.load();          // (couldn't build in place: the loading path, behind its fade)
@@ -303,7 +301,7 @@ const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
 const FADE_AT = [0.95, 1.5];
 // (🎯 the camera's rays meet a mesh through its tree of boxes — core/raytree.js: the same hits, without sweeping every triangle)
-const MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
+const INST_RAYCAST = THREE.InstancedMesh.prototype.raycast, MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
 const NLO = new THREE.Vector3();
 const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere(), RV2 = new THREE.Vector3();
 const _LC = new THREE.Vector2();      // (🚪 lensCover: a point on the screen)
@@ -452,17 +450,50 @@ export class Room {
     loadNow() {
         const k = roomKeys(this.def);
         if (!k.all.every(x => !!models[x])) return false;
-        try { this.build(k.luluKey, k.s2); }
+        try { runSteps(this.steps(k.luluKey, k.s2), this.log = {}, Infinity, () => this.disposed); }
         catch (e) { console.error("[interiors] build", e); return false; }
-        this.soft = true;            // (…and she leaves the same way)
+        this.opened(true);
+        return true;
+    }
+    /** She's in. soft: by a soft cut (…and she leaves the same way), else out of the black. */
+    opened(soft) {
+        if (soft) { this.soft = true; setFade(0, ""); }
         this.ready = true;
-        this.fadeIn = 1;
-        setFade(0, "");
+        this.fadeIn = soft ? 1 : 0;
         S.visits[this.def.id] = (S.visits[this.def.id] || 0) + 1;
         saveSoon();
         emit("stat", { id: "interiorVisits", n: 1 });
         emit("interior:enter", { id: this.def.id });
+    }
+    /** 🚪 Everything is loaded: hold the street's picture and make the room under it, a few ms a frame (slices.js). → false: not
+     *  now (a skip, no picture to hold, the tests' fast clock): the caller builds it in this frame. */
+    behind(push) {
+        const k = roomKeys(this.def);
+        if (!slicing() || !k.all.every(x => !!models[x])) return false;
+        const cut = freeze({ push });
+        if (!cut) return false;
+        this.cut = cut;
+        this.begin(k.luluKey, k.s2, true);
+        setState("interior", { id: this.def.id, from: this.opts.from || "" });
         return true;
+    }
+    begin(luluKey, s2, soft) {
+        this.log = {}; this.jobSoft = soft;
+        this.job = this.steps(luluKey, s2, true);
+        ctx.view = this.holding = holdView(null);
+    }
+    /** One frame's share of it. */
+    advance() {
+        let done = false;
+        try { done = runSteps(this.job, this.log, undefined, () => this.disposed); }
+        catch (e) { console.error("[interiors] build", e); this.job = null; this.finishLeave(); return; }
+        if (this.disposed) return;
+        if (!done) return;
+        this.job = this.holding = null;
+        this.set.show();
+        this.opened(this.jobSoft);
+        if (this.disposed) return;
+        melt(this.cut); this.cut = 0;
     }
     async load() {
         setFade(1, `${this.def.emoji}`);
@@ -481,29 +512,29 @@ export class Room {
             return;
         }
         if (this.disposed) return;
-        try { this.build(luluKey, s2); }
+        if (slicing()) { this.begin(luluKey, s2, false); return; }
+        try { runSteps(this.steps(luluKey, s2), this.log = {}, Infinity, () => this.disposed); }
         catch (e) {
             console.error("[interiors] build", e);
             this.finishLeave();
             return;
         }
-        this.ready = true;
-        this.fadeIn = 0;
-        S.visits[this.def.id] = (S.visits[this.def.id] || 0) + 1;
-        saveSoon();
-        emit("stat", { id: "interiorVisits", n: 1 });
-        emit("interior:enter", { id: this.def.id });
+        this.opened(false);
     }
 
-    build(luluKey, s2) {
+    /** The room, made: a generator — every yield is a place where the frame may end (its value: the name of the step just done,
+     *  timed in this.log). slow: a few ms a frame behind a held picture, the graphics card's share included; else all of it at once. */
+    *steps(luluKey, s2, slow = false) {
         const def = this.def;
         const set = this.set = makeSet({ light: def.light || "indoor", sky: def.sky, fog: def.fog, room: !def.outdoor });
         if (def.fov) { set.camera.fov = def.fov; set.camera.updateProjectionMatrix(); }
         const root = this.root = models[def.model].clone(true);
         set.add(root);
-        set.show();
+        if (slow) { set.scene.userData.warm = false; ctx.view = this.holding = holdView(set); }      // (its shaders once all its lamps are up, not before)
+        else set.show();
         if (def.outdoor && ctx.atmos && ctx.atmos.dress) ctx.atmos.dress(set);    // the beach at night is the beach at night
         root.updateMatrixWorld(true);
+        yield "model";
         this.spots = {}; this.cols = []; this.fxs = {}; this.lightSpots = {};
         root.traverse(o => {
             const n = o.name || "";
@@ -532,6 +563,8 @@ export class Room {
         this.lulu.obj.rotation.y = sp.ry;
         set.add(this.lulu.obj);
 
+        yield "her";
+
         // HUD chip
         // (ci/lookpass3: the chip — "A GUEST of the Levys", the sneak meter — docks top-RIGHT under the 📱, in every shape: at
         //  top-centre it sat on the room and on her head, and a phone turned after she walked in kept it there; the left
@@ -554,8 +587,12 @@ export class Room {
         // player's own (the dice go back to Math.random once it's built).
         const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
         this.cardPending = true;      // (lines said while the room builds wait for its title card too — bubble())
-        if (seedKey) withSeed(seedKey, () => def.build(this)); else def.build(this);
-        try { frontWall(this); oneDraw(this); groundRoom(this); } catch (e) { console.warn("[interiors] ground", def.id, e); }      // 🪑 what stands in it, darkens the floor (ground.js)
+        const roll = seedKey ? dice(seedKey) : fn => fn();
+        if (slow && def.build.steps) { const g = def.build.steps.call(def, this); for (let r; !(r = roll(() => g.next())).done;) yield r.value || "room"; }
+        else roll(() => def.build(this));
+        yield "room";
+        for (const fn of [frontWall, oneDraw, () => groundRoom(this, slow)]) { try { fn(this); } catch (e) { console.warn("[interiors] ground", def.id, e); } yield "floor"; }      // 🪑 what stands in it, darkens the floor (ground.js)
+        if (slow) yield* askShaders(set);
         // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
         //  out with sharedLife: false)
         { const inst = shareInst ? shareInst(def.id) : null, mine = def.id === "home" || def.id === "luluHome" || def.id === "realestateHouse" || def.sharedLife === false;
@@ -602,7 +639,7 @@ export class Room {
                     L.x = P.x; L.z = P.z; L.y = this.groundAt(L.x, L.z);
                 }
                 this.updateCamera(0, true);
-                for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false);
+                for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) { this.updateCamera(1 / 30, false); if (i % 4 === 3) yield "camera"; }
                 const down = Math.atan2(cam.position.y - (L.y + 1.1), Math.hypot(cam.position.x - L.x, cam.position.z - L.z)), cv = this.lensCover(cam);
                 const score = down + cv * 2;
                 if (!best || score < best.score) best = { score, x: L.x, z: L.z };
@@ -613,7 +650,13 @@ export class Room {
         }
         this.updateCamera(0, true);
         // (…and the lens already where it rests: its own easing — the rise / widen in a small room, the fades — run now)
-        if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false); this.entry = { t: 0, hold: true, yaw: this.entryYaw, block: this.entryBlock }; }
+        if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) { this.updateCamera(1 / 30, false); if (i % 4 === 3) yield "camera"; } this.entry = { t: 0, hold: true, yaw: this.entryYaw, block: this.entryBlock }; }
+        if (slow) {
+            yield "camera";
+            set.scene.userData.warm = true;
+            yield* toCard(set, () => runHooks("prerenderView", 0, set.camera));
+            yield "frame";               // (its first picture has a frame of its own)
+        }
         // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
         const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
         H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
@@ -673,6 +716,7 @@ export class Room {
             const x = list[i];
             // (a plain mesh whose ball the ray meets: its tree; anything else — skinned, instanced, many materials — as it does itself)
             const T = x.isMesh && x.raycast === MESH_RAYCAST && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh && x.material ? rayTree(x.geometry, x.material) : null;
+            if (!T && x.isInstancedMesh && x.raycast === INST_RAYCAST && x.material && !Array.isArray(x.material)) { instHits(x, RAY, hits); continue; }
             if (!T) { x.raycast(RAY, hits); continue; }
             RS.copy(x.geometry.boundingSphere).applyMatrix4(x.matrixWorld);
             if (RAY.ray.distanceSqToPoint(RS.center) <= RS.radius * RS.radius * 1.0001 + 1e-9) treeHits(x, T, RAY, hits);
@@ -959,6 +1003,10 @@ export class Room {
     dispose() {
         if (this.disposed) return;
         this.disposed = true;
+        // (gone before it was finished: thrown out, warped to a friend…)
+        if (this.job) { try { this.job.return(); } catch (e) { /* it's this very step that failed, or left */ } this.job = null; }
+        if (this.holding) { if (ctx.view === this.holding) ctx.view = null; this.holding = null; }
+        if (this.cut) { melt(this.cut); this.cut = 0; }
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
@@ -983,6 +1031,7 @@ export class Room {
 
     // ── per frame ──
     update(dt, P) {
+        if (this.job) { this.advance(); return; }
         groundTick(this, dt);
         if (this.disposed) return;
         this.t += dt;
@@ -1460,11 +1509,12 @@ export class Room {
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */
     /** 🚪 How much of the picture is something solid right at the lens (≤ ENTRY.near m; the floor doesn't count) — 0..1. */
     lensCover(cam) {
-        const L = this.lulu.obj.position, roots = this.rayRoots(); let hit = 0, n = 0;
-        cam.updateMatrixWorld();
+        const L = this.lulu.obj.position; let hit = 0, n = 0;
+        cam.updateMatrixWorld(); RAY.camera = cam;
+        const near = this.rayList(NLO.setFromMatrixPosition(cam.matrixWorld), ENTRY.near);
         for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
             n++; _LC.set(-0.9 + i * 0.45, -0.9 + j * 0.45); RAY.setFromCamera(_LC, cam); RAY.near = 0.02; RAY.far = ENTRY.near;
-            for (const h of RAY.intersectObjects(roots, true)) {
+            for (const h of this.rayHits(near)) {
                 const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
                 if (!x.isMesh || !x.visible || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
                 let mine = false; for (let a = x; a; a = a.parent) if (a === this.lulu.obj) mine = true;

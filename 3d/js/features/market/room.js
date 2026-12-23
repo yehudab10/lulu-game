@@ -15,7 +15,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
-import { defineInterior, pool, pick } from "../interiors/engine.js";
+import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { sfx, tone } from "../interiors/fx.js";
 import { dresser, text, rrect, lowTier } from "../interiors/dress.js";
 import { worldNow } from "../storefronts/hours.js";
@@ -164,7 +164,7 @@ function counterGoods(rt, place, keeperId, x, y, z, ry, gap, hz) {
 
 // ── the static set ───────────────────────────────────────────────────────
 const PRODUCT = ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#FB8C00", "#8E24AA", "#F4F1EA", "#6D4C41", "#00ACC1", "#C2185B", "#FFB300", "#5C6BC0"];
-function dressStore(rt) {
+function* dressStore(rt) {
     const T = townOf(), D2 = dresser(rt), low = D2.low;
     const band = T.signBg;
     // the floor: big pale tiles with a darker border lane
@@ -174,6 +174,7 @@ function dressStore(rt) {
         g.strokeStyle = "rgba(120,110,95,0.35)"; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2);
         g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(6, 6, w * 0.4, h * 0.12);
     });
+    yield "dress";
     // ── the shell: walls (pale), a band in the store's colour, the front glass ──
     D2.cluster("shell", { wall: true });
     D2.box(W, HT, 0.2, "#EFEBE2", 0, HT / 2, -D / 2 - 0.1);
@@ -187,6 +188,7 @@ function dressStore(rt) {
     D2.box(W + 0.2, 0.7, 0.06, band, 0, HT - 0.55, -D / 2 + 0.02);
     D2.box(0.06, 0.7, D, band, -W / 2 + 0.02, HT - 0.55, 0); D2.box(0.06, 0.7, D, band, W / 2 - 0.02, HT - 0.55, 0);
     D2.box(W, 0.12, 0.06, "#B0A898", 0, 0.06, -D / 2 + 0.02);
+    yield "dress";
     // the front windows (lit: the parking lot at night / by day — a painted view) + the doors' frame
     const lot = D2.paint("lot", 512, 200, (g, w, h) => {
         const hr = new Date().getHours(), night = hr < 6 || hr >= 19;
@@ -232,6 +234,7 @@ function dressStore(rt) {
         }
         D2.col(gx - G_HALF, gx + G_HALF, G_Z0, G_Z1, "gondola" + gi);
     });
+    yield "dress";
     // the aisle signs (hung over each aisle's front end, both sides painted)
     const SZ = SEASONS[rt.data.season] || null;
     AISLES.forEach((A0, i) => {
@@ -249,6 +252,7 @@ function dressStore(rt) {
         D2.cluster("hangers", { ray: false, cast: false });
         for (const sx of [-0.8, 0.8]) D2.box(0.02, HT - 4.1, 0.02, "#90A4AE", x + sx, 4.12 + (HT - 4.1) / 2 - 0.05, G_Z1 - 0.22);
     });
+    yield "dress";
     // ── the freezers along the left wall (glowing doors) ──
     D2.cluster("freezers", { wall: true });
     D2.box(0.9, 2.2, 13.6, "#ECEFF1", -W / 2 + 0.45, 1.1, -2.6);
@@ -262,6 +266,7 @@ function dressStore(rt) {
     D2.col(-W / 2, -W / 2 + 0.95, -9.4, 4.2, "freezers");
     const frozen = D2.paint("frozen", 400, 110, (g, w, h) => { g.fillStyle = "#E3F2FD"; rrect(g, 0, 0, w, h, 14); g.fill(); text(g, "❄ FROZEN · ICE CREAM (PAREVE TOO)", w / 2, h / 2 + 2, 30, "#0D47A1", { maxW: w * 0.92 }); });
     D2.decal(frozen, 3.4, 0.9, -W / 2 + 0.06, 3.0, -2.6, { ry: Math.PI / 2, lit: true });
+    yield "dress";
     // ── produce on the right: three slanted bins of fruit + veg, the bakery rack against the right wall ──
     D2.cluster("produce");
     const FRUIT = [["#E53935", "#C62828"], ["#FDD835", "#F9A825"], ["#43A047", "#2E7D32"], ["#FB8C00", "#EF6C00"], ["#8E24AA", "#6A1B9A"], ["#7CB342", "#558B2F"]];
@@ -305,6 +310,7 @@ function dressStore(rt) {
     D2.cluster("sushiBack", { wall: true });
     D2.box(SUSHI.x1 - SUSHI.x0, 1.2, 0.5, "#3E2723", (SUSHI.x0 + SUSHI.x1) / 2, 0.6, -D / 2 + 0.25);
     if (!low) for (let i = 0; i < 4; i++) D2.box(0.5, 0.06, 0.3, "#FAFAFA", SUSHI.x0 + 0.8 + i * 1.3, 1.1, DELI.z - 0.1);
+    yield "dress";
     // their signs: DELI (+ NOW SERVING 12) · SUSHI BAR
     const deliSign = D2.paint("deliSign", 512, 150, (g, w, h) => {
         g.fillStyle = "#B71C1C"; rrect(g, 0, 0, w, h, 16); g.fill();
@@ -322,11 +328,13 @@ function dressStore(rt) {
         text(g, "FRESH · FROM THE TRUCK", w * 0.6, h * 0.78, 22, "#FFCC80", { maxW: w * 0.7, weight: 700 });
     });
     D2.decal(sushiSign, 3.4, 1.05, (SUSHI.x0 + SUSHI.x1) / 2, 3.0, -D / 2 + 0.04, { lit: true });
+    yield "dress";
     // the take-a-number machine on its post (red), its ticket tongue
     D2.cluster("number");
     D2.cyl(0.04, 1.2, "#9E9E9E", -4.7, 0.6, -8.4, { seg: 8 });
     D2.box(0.32, 0.36, 0.22, "#D32F2F", -4.7, 1.36, -8.4);
     D2.box(0.12, 0.08, 0.02, "#FFFFFF", -4.7, 1.24, -8.28);
+    yield "dress";
     // ── the back-room door (wholesale: player shops' stock runs) + its pallets ──
     D2.cluster("backroom", { wall: true });
     D2.box(1.8, 2.6, 0.1, "#78909C", BACKROOM.x, 1.3, -D / 2 + 0.06);
@@ -360,9 +368,11 @@ function dressStore(rt) {
         D2.decal(r, 0.55, 0.38, x + 0.4, 2.6, LANE_Z0 + 0.2, { ry: Math.PI, lit: true });
         D2.decal(r, 0.55, 0.38, x + 0.4, 2.6, LANE_Z0 + 0.24, { lit: true });
     });
+    yield "dress";
     // lanes 1 + 2: a chain across (closed)
     D2.cluster("chains", { ray: false });
     for (const x of [LANES[0], LANES[1]]) { D2.box(0.04, 0.04, 0.9, "#FFC107", x - 0.95, 0.75, LANE_Z0 + 0.1, { rz: 0.1 }); D2.cyl(0.04, 0.9, "#FFC107", x - 1.4, 0.45, LANE_Z0, { seg: 6 }); }
+    yield "dress";
     // the self-checkout kiosk (it has opinions)
     D2.cluster("kiosk");
     D2.box(0.7, 1.1, 0.5, "#ECEFF1", KIOSK.x, 0.55, KIOSK.z);
@@ -371,6 +381,7 @@ function dressStore(rt) {
     const scr = D2.paint("kiosk", 200, 150, (g, w, h) => { g.fillStyle = "#0D47A1"; g.fillRect(0, 0, w, h); text(g, "SELF", w / 2, h * 0.3, 34, "#FFFFFF"); text(g, "CHECKOUT", w / 2, h * 0.58, 30, "#FFFFFF"); text(g, "(theoretically)", w / 2, h * 0.84, 18, "#BBDEFB", { weight: 600 }); });
     D2.decal(scr, 0.5, 0.38, KIOSK.x, 1.42, KIOSK.z + 0.02, { lit: true, rx: -0.25 });
     D2.cluster("kioskPole"); D2.box(0.08, 0.3, 0.08, "#90A4AE", KIOSK.x, 1.3, KIOSK.z - 0.12);
+    yield "dress";
     // the sample lady's table (a cloth in the store's colour) + the toothpick tray
     D2.cluster("sample");
     D2.box(1.3, 0.76, 0.7, "#FFFFFF", SAMPLE.x, 0.38, SAMPLE.z);
@@ -378,25 +389,30 @@ function dressStore(rt) {
     D2.box(0.5, 0.04, 0.35, "#B0BEC5", SAMPLE.x, 0.79, SAMPLE.z);
     if (!low) for (let i = 0; i < 6; i++) D2.box(0.08, 0.05, 0.08, "#E0B070", SAMPLE.x - 0.18 + (i % 3) * 0.18, 0.84, SAMPLE.z - 0.08 + Math.floor(i / 3) * 0.16);
     D2.col(SAMPLE.x - 0.7, SAMPLE.x + 0.7, SAMPLE.z - 0.4, SAMPLE.z + 0.4, "sample");
+    yield "dress";
     // the cart corral by the door (rails; the carts themselves are real meshes — she takes one)
     D2.cluster("corral");
     for (const sx of [-0.45, 0.45]) { D2.box(0.05, 0.05, 3.0, "#78909C", CORRAL.x + sx, 0.95, CORRAL.z); D2.cyl(0.035, 0.95, "#78909C", CORRAL.x + sx, 0.47, CORRAL.z - 1.5, { seg: 6 }); }
     D2.col(CORRAL.x - 0.55, CORRAL.x + 0.55, CORRAL.z - 1.6, CORRAL.z + 1.6, "corral");
+    yield "dress";
     // the end-cap's display stand (its goods are the kit's shelf: real, priced, ✋)
     D2.cluster("endcap");
     D2.box(1.3, 0.9, 0.5, band, ENDCAP.x, 0.45, ENDCAP.z);
     const ec = D2.paint("endcap" + (SZ && SZ.endcap ? rt.data.season : ""), 300, 110, (g, w, h) => { g.fillStyle = "#FFEB3B"; rrect(g, 0, 0, w, h, 12); g.fill(); text(g, SZ && SZ.endcap ? SZ.endcap[0] : "★ END-CAP SPECIAL ★", w / 2, h * 0.4, 30, "#C62828", { maxW: w * 0.92 }); text(g, SZ && SZ.endcap ? SZ.endcap[1] : "(it's the same stuff, but on the end)", w / 2, h * 0.74, 18, "#5D4037", { maxW: w * 0.92, weight: 600 }); });
     dressSeason(D2, rt.data.season, low);
     D2.decal(ec, 1.3, 0.48, ENDCAP.x, 0.5, ENDCAP.z + 0.26, { lit: true });
+    yield "dress";
     // a banner over the front: THURSDAY NIGHT CHOLENT
     const ban = D2.paint("banner", 640, 120, (g, w, h) => { g.fillStyle = "#FFF8E1"; rrect(g, 0, 0, w, h, 10); g.fill(); g.strokeStyle = "#C62828"; g.lineWidth = 8; rrect(g, 6, 6, w - 12, h - 12, 8); g.stroke(); text(g, "THURSDAY NIGHT: HOT CHOLENT AT THE DELI", w / 2, h * 0.42, 34, "#C62828", { maxW: w * 0.92 }); text(g, "bring a container · bring a friend · bring an antacid", w / 2, h * 0.75, 22, "#6D4C41", { maxW: w * 0.92, weight: 600 }); });
     D2.decal(ban, 5.0, 0.94, -4, 4.3, 4.8, { ry: 0, lit: true });
     D2.decal(ban, 5.0, 0.94, -4, 4.3, 4.76, { ry: Math.PI, lit: true });
+    yield "dress";
     // ceiling lights (long fixtures) + their pools on the floor
     D2.cluster("lights", { ray: false, cast: false });
     for (const x of [-8, -3, 2, 7]) for (const z of [-7, -2.5, 2, 6.5]) D2.glow(0.3, 0.06, 2.2, x, HT - 0.1, z);
     for (const x of [-8, -3, 2, 7]) for (const z of [-7, -2.5, 2, 6.5]) D2.pool(x, z, 1.7);
     D2.clock(-W / 2 + 4, 3.9, -D / 2 + 0.05, 0);
+    yield "dress";
     return D2.finish();
 }
 
@@ -499,7 +515,7 @@ function buildPyramid(rt, M) {
 }
 
 // ── build ────────────────────────────────────────────────────────────────
-function build(rt) {
+function* build(rt) {
     const T = townOf();
     if (ctx.G) ctx.G.hint = null;
     rt.data.shelves = {}; rt.data.bought = 0; rt.data.low = false;
@@ -512,7 +528,7 @@ function build(rt) {
     rt.cols.push({ id: "f2", x0: DOOR.x + 1.4, x1: W, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true });
     rt.data.low = lowTier();
     rt.data.season = seasonNow();
-    try { dressStore(rt); } catch (e) { console.error("[market] dress", e); }
+    try { yield* dressStore(rt); } catch (e) { console.error("[market] dress", e); }
     const cm = { wire: M("#B8C2C8", { metalness: 0.5, roughness: 0.4 }), dark: M("#78848C", { metalness: 0.6, roughness: 0.4 }), handle: M(T.signBg), wheel: M("#263238"), goods: PRODUCT.map(c => M(c)) };
     rt.data.cm = cm;
 
@@ -874,7 +890,7 @@ export const marketDef = defineInterior({
     id: "marketStore", name: "Glatt Mahal", short: "Glatt Mahal", emoji: "🛒", title: "🛒 GLATT MAHAL", model: "market_roomkit",
     tagline: "if it's not here, you don't need it", models: ["npcMan", "npcWoman", "npcKid", "town_mom"], light: "indoor",
     cam: { dist: 8.4, height: 5.8, lookY: 0.8 }, ceil: 4.9, walkSpeed: 3.6,
-    build, tick, luluPost, shareBits, mate,
+    build: sliced(build), tick, luluPost, shareBits, mate,
 });
 
 export const roomDebug = { CART_BIT, shareBits, mate, SEASON, seasonOf, seasonNow, GONDOLAS, AISLE_X, JOY, PYRAMID, LANES, DELI, SUSHI, SAMPLE, CORRAL, BACKROOM, KIOSK, ENDCAP, ROUTES, rushNow, toggleCart, joyride, sample, takeNumber, grab, checkout, stockRun, localPathAt };

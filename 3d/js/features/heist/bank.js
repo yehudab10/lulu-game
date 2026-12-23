@@ -8,7 +8,7 @@
 // The town lets the interior state play in it (ctx.town.allowState("interior")) — only for the bank (and
 // features/homes' houses): any other interior in a town still sends her back to the highway, as before.
 import { ctx, on, setState } from "../../core/ctx.js";
-import { defineInterior, pool, pick } from "../interiors/engine.js";
+import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { dressBank } from "./bank-set.js";
 import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK } from "./data.js";
 import { setPlan, blocked, J } from "./job.js";
@@ -31,7 +31,7 @@ const def = defineInterior({
     bounds: { x0: -7.6, x1: 7.6, z0: -4.5, z1: 4.6 },
     cam: { dist: 7.6, height: 5.0 },
 
-    build(rt) {
+    build: sliced(function* (rt) {
         const set = rt.set, d = rt.data, town = townId();
         set.hemi.color.set("#fff4e0"); set.hemi.intensity = 1.3;
         set.sun.color.set("#fff1d6"); set.sun.intensity = 1.1;
@@ -42,7 +42,7 @@ const def = defineInterior({
         d.wheel = rt.node("VaultWheel");
         d.zzT = 1.5;
         // 🏛️ set-dressed (ci/roomdress): the name in gold, panels, an island, the loan desk, rates, pendants — bank-set.js
-        try { dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
+        try { yield* dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
 
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });
@@ -76,7 +76,7 @@ const def = defineInterior({
         // the crew job's roles (with friends — crew.js): the talker at the window, the lookout by the guard
         rt.hot({ id: "crewTalk", spot: "window", r: 1.7, label: () => roleLabel("talker"), enabled: () => !!roleLabel("talker"), action: rt => roleAct(rt, "talker") });
         rt.hot({ id: "crewLook", spot: "guardTalk", r: 1.7, label: () => roleLabel("lookout"), enabled: () => !!roleLabel("lookout"), action: rt => roleAct(rt, "lookout") });
-    },
+    }),
 
     tick(rt, dt) {
         const d = rt.data;

@@ -107,6 +107,7 @@ function applySettings() {
     H.refit();
 }
 ctx.applySettings = applySettings;
+ctx.drawTarget = () => (post && post.scene) || null;      // (what a frame's scene is drawn into: a shader made ahead must be made for it)
 ctx.platform = platform;
 
 function resize() {
@@ -323,8 +324,9 @@ function present(dt, draw = true) {
         // (a room / a set has its own scene + camera: the world's prerender hooks stay out of it — but the people in it
         //  still need their poses handed to their drawn figures right before the draw: features/lulu. Without this every
         //  townsperson indoors stood stiff in their rest pose — never sat, never raised a hand)
-        runHooks("prerenderView", dt, v.camera);
-        if (draw) (post || renderer).render(v.scene, v.camera);
+        if (!v.hold) runHooks("prerenderView", dt, v.camera);
+        // (hold: a room being made behind the door's picture — features/interiors/slices.js: nothing to draw yet)
+        if (draw && !v.hold) (post || renderer).render(v.scene, v.camera);
     }
     else {
         updateLods(camera);
