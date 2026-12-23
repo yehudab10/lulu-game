@@ -18,6 +18,7 @@ import * as A from "../../audio.js";
 import { PAY, ENGINEER_LINES } from "./config.js";
 import { defineEvent, inc, count } from "./state.js";
 import { LAP } from "../../world.js";
+import { bigThing } from "../../core/bigthings.js";
 import { K, need, pt, place, rnd, rint, pick, clamp, claimSlot, reserve, makePiece, cloneOwn, findNodes, blockers, bubble, sfx, stat, roadPaint, builtEnd, loop, copWitness, models, cloneWithColors } from "./common.js";
 import { GATE_FIX, shareDamage, broken, repairsOn } from "./mend.js";
 export { GATE_FIX };
@@ -150,6 +151,9 @@ export async function spawnTrain(opts = {}) {
     P.later(() => { blockers.delete(T.blockOurs); blockers.delete(T.blockOnc); if (T.rumble) T.rumble.stop(); });
     inc("train");
     count("trains");
+
+    // (no camera sits in it: it spins her car round and the lens used to end up inside a boxcar — core/bigthings.js)
+    P.later(bigThing(() => (T.phase === "idle" ? null : consist.filter(c => c.obj.visible).map(c => ({ x: c.obj.position.x, z: c.obj.position.z, h: c.obj.rotation.y, len: c.len + 1, half: HALF_W, top: 4.6 })))));
 
     const _p = {};
     function layTrain() {
