@@ -118,7 +118,7 @@ function build(rt) {
         for (const z of [-2.5, 3.7]) B.box(0.02, WALL - 5.05 + 0.2, 0.02, "#9E9E9E", -0.4, 5.12, z);
     }
     // TKA's arrivals board (the only airline here; no real names)
-    B.sign(SIGNS.board, 1.6, 3.55, Z0 + 0.03, 3.8, 1.5, { bg: "#101820", fg: ["#FFFFFF", "#FFD54F", "#FFD54F", "#FF8A65"], font: 60, sizes: [0.9, 0.62, 0.62, 0.62], emissive: 0.4 });
+    B.sign(SIGNS.board, 1.6, 3.55, Z0 + 0.09, 3.8, 1.5, { bg: "#101820", fg: ["#FFFFFF", "#FFD54F", "#FFD54F", "#FF8A65"], font: 60, sizes: [0.9, 0.62, 0.62, 0.62], emissive: 0.4 });
     // ARRIVALS: the jet-bridge door (left wall), the passport booths, a low barrier between them
     B.box(0.12, 2.6, 1.8, "#90A4AE", X0 + 0.07, 1.3, -1.2);
     B.sign(["← GATES", "שערים"], X0 + 0.15, 3.0, -1.2, 1.3, 0.5, { bg: "#263238", fg: "#FFFFFF", ry: Math.PI / 2, font: 70 });
@@ -127,7 +127,7 @@ function build(rt) {
         B.box(1.3, 0.06, 1.1, "#263238", PC.x, 1.18, z - 0.9);
         B.col("pc" + z, PC.x - 0.65, PC.x + 0.65, z - 1.45, z - 0.35);
     }
-    B.sign(SIGNS.passport, PC.x, 3.45, Z0 + 0.03, 2.6, 0.8, { bg: "#263238", fg: ["#FFFFFF", "#FFD54F"], font: 80 });
+    B.sign(SIGNS.passport, PC.x, 3.45, Z0 + 0.09, 2.6, 0.8, { bg: "#263238", fg: ["#FFFFFF", "#FFD54F"], font: 80 });
     // the barrier (open only once she's stamped): x = PC.x, everywhere but the booth lanes
     const bars = [[Z0, PC.zs[0] - 1.45], [PC.zs[0] - 0.35 + 0.9, PC.zs[1] - 1.45], [PC.zs[1] - 0.35 + 0.9, Z1]];
     d.gate = [];
@@ -144,7 +144,7 @@ function build(rt) {
     B.sign(SIGNS.exit, X1 - 0.15, 3.0, KERB.z, 2.4, 0.6, { bg: "#F9A825", fg: "#1B1B1B", ry: -Math.PI / 2, font: 64 });
     // DEPARTURES: TKA's desk on the back wall, security's podium, Gate C4
     B.box(2.4, 1.0, 0.7, "#ECEFF1", DESK.x, 0.5, DESK.z); B.box(2.5, 0.06, 0.8, "#1A237E", DESK.x, 1.03, DESK.z);
-    B.sign(SIGNS.tka, DESK.x, 2.4, Z0 + 0.02, 2.4, 0.7, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], font: 90, sizes: [1.2, 0.45], emissive: 0.3 });
+    B.sign(SIGNS.tka, DESK.x, 2.4, Z0 + 0.09, 2.4, 0.7, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], font: 90, sizes: [1.2, 0.45], emissive: 0.3 });
     B.col("desk", DESK.x - 1.25, DESK.x + 1.25, DESK.z - 0.4, DESK.z + 0.4);
     B.box(0.8, 1.1, 0.5, "#455A64", SEC.x, 0.55, SEC.z - 0.6); B.col("sec", SEC.x - 0.45, SEC.x + 0.45, SEC.z - 0.9, SEC.z - 0.3);
     B.box(0.12, 2.6, 1.6, "#78909C", X1 - 0.07, 1.3, GATE.z);

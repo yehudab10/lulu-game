@@ -105,6 +105,16 @@ export function buildNight(group) {
     P.box(8, 1.1, 1.0, BX, 0.8, BZ + 1.2, "#6D4C41"); P.box(8.4, 0.08, 1.3, BX, 1.4, BZ + 1.2, "#D7CCC8");
     for (const s of [-1, 1]) { P.box(1.0, 1.1, 3.2, BX + s * 4.5, 0.8, BZ - 0.4, "#6D4C41"); P.box(1.3, 0.08, 3.5, BX + s * 4.5, 1.4, BZ - 0.4, "#D7CCC8"); }
     P.box(9, 2.2, 0.4, BX, 1.4, BZ - 2.6, "#5D4037");
+    // (its back is what she sees first, coming from the promenade: planks, three surfboards leaning on them, crates of limes — it was a blank slab)
+    for (let i = 0; i < 12; i++) P.box(0.68, 2.1, 0.05, BX - 4.07 + i * 0.74, 1.38, BZ - 2.83, i % 3 === 1 ? "#A9835A" : i % 3 ? "#93704A" : "#B8936A");
+    P.box(9.1, 0.12, 0.09, BX, 2.1, BZ - 2.87, "#6D4C41");
+    [["#26C6DA", "#FFFFFF"], ["#FF7043", "#FFF3E0"], ["#FDD835", "#1565C0"]].forEach(([c, st], i) => {
+        const sx = BX - 3.1 + i * 0.82;
+        P.cyl(0.29, 0.29, 0.07, sx, 1.25, BZ - 3.1, c, 14, { rx: Math.PI / 2 }); P.box(0.58, 1.0, 0.07, sx, 1.25, BZ - 3.1, c);
+        P.cyl(0.29, 0.29, 0.07, sx, 1.75, BZ - 3.1, c, 14, { rx: Math.PI / 2 }); P.cyl(0.29, 0.29, 0.07, sx, 0.75, BZ - 3.1, c, 14, { rx: Math.PI / 2 });
+        P.box(0.1, 1.5, 0.02, sx, 1.25, BZ - 3.15, st);
+    });
+    for (const [cx, cy, c] of [[2.2, 0.5, "#8BC34A"], [2.95, 0.5, "#EF5350"], [2.55, 0.98, "#8BC34A"]]) { P.box(0.68, 0.42, 0.5, BX + cx, cy, BZ - 3.2, "#D7B98A"); P.box(0.58, 0.1, 0.4, BX + cx, cy + 0.22, BZ - 3.2, c); }
     const BOT = ["#2E7D32", "#8D6E63", "#FFC107", "#E0E0E0", "#1565C0", "#6D4C41"];
     for (let i = 0; i < 18; i++) P.cyl(0.07, 0.07, 0.34, BX - 4 + i * 0.47, 1.9, BZ - 2.3, BOT[i % BOT.length], 6);
     for (const [px, pz] of [[-5.2, -3.2], [5.2, -3.2], [-5.2, 2.6], [5.2, 2.6]]) P.box(0.22, 3.4, 0.22, BX + px, 1.8, BZ + pz, "#4E342E");

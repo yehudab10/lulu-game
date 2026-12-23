@@ -28,11 +28,12 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, emit, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
+import { wallet } from "../../core/save.js";
 import { pick } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
-import { ID, NAME, FULL, MACHINES, LINES, CAST } from "./data.js";
+import { ID, NAME, FULL, MACHINES, LINES, CAST, BUFFET_PRICE } from "./data.js";
 import { place, doorAt, chase, buildingDebug } from "./building.js";
-import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, HE_TABLE, CASINO_DEF } from "./room.js";
+import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, HE_TABLE, CASINO_DEF, BUFFET } from "./room.js";
 import { playHoldem, heDebug } from "./holdem.js";
 import { rouletteBuild, rouletteTick, rouletteDispose, playRoulette, publicWire as roulWire, roulDebug } from "./roulette.js";
 import { playSlots, slotsDebug } from "./slots.js";
@@ -42,7 +43,7 @@ import { playBlackjack, bjDebug } from "./blackjack.js";
 import { playCraps, crapsDebug } from "./craps.js";
 import { hostStart, hostAfterBet, hostTalk, hostLabel, rewardsLine, hostDebug } from "./host.js";
 import { floorBuild, floorTick, floorDispose, floorDebug } from "./floor.js";
-import { S, V, BOOT, visitStart, visitEnd, purseDebug } from "./purse.js";
+import { S, V, BOOT, tonight, visitStart, visitEnd, purseDebug } from "./purse.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 /** The casino takes bets right now: the 18+ switch is on and she isn't playing as Dina. */
@@ -108,7 +109,23 @@ async function cage(rt) {
         await rt.say(`💵 ${CAST.cage.name}`, lines.join(" "), { person: p });
         return;
     }
+    const n = tonight();
+    if (n != null && !C.toldNight) { C.toldNight = true; rt.bubble(LINES.night(n), p.p.obj, 3.8); return; }
+    C.toldNight = false;
     rt.bubble(S.bet > 0 && Math.random() < 0.5 ? rewardsLine() : pick(LINES.cage), p.p.obj, 3.4);
+}
+/** 🍽️ The buffet: a plate for coins → 🍽️ fed (features/perks). Never a coin out. */
+async function buffet(rt) {
+    const B = LINES.buffet, price = BUFFET_PRICE, p = rt.byId.ladle, o = { person: p };
+    if (C.ateAt && ctx.time - C.ateAt < 60) { rt.bubble(B.full, p.p.obj, 3.2); return; }
+    const k = await rt.choose(B.who, B.ask[C.ateAt ? 1 : 0], B.plates.map(x => `${x[0]} · ${price} 💰`).concat(["‹ Just smelling"]), o);
+    if (!(k >= 0 && k < B.plates.length)) { rt.bubble(B.no, p.p.obj, 2.8); return; }
+    if (!wallet.spend(price)) return rt.say(B.who, B.poor.replace("{n}", price), o);
+    C.ateAt = ctx.time;
+    await rt.say(B.who, B.plates[k][1], o);
+    const L = rt.lulu.obj.position; rt.burst({ x: L.x, y: 1.3, z: L.z }, ["#FFD54F", "#8D6E63", "#FFF8E1"], 10, 1.4, 0.035);
+    try { if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { from: "the Whirled Buffet" }); } catch (e) { /* a plate is a plate */ }
+    rt.bubble(B.yum, rt.lulu.obj, 2.6);
 }
 async function wheel(rt) {
     if (!open()) return;
@@ -137,7 +154,7 @@ roomV.build = rt => {
         const m = MACHINES[b.id];
         rt.hot({ id: "slots_" + b.id, x: b.x, z: b.z, r: 1.6, label: () => `${m.emoji} Play ${m.name}`, action: r => machine(r, b.id), enabled: () => open() });
     }
-    rt.hot({ id: "cage", x: CAGE.x + 1.3, z: CAGE.z, r: 1.4, who: "cage", label: () => "💵 Buy or cash in chips at the cage", action: r => cage(r) });
+    rt.hot({ id: "cage", x: CAGE.x + 1.3, z: CAGE.z, r: 1.4, who: "cage", label: () => "💵 Ask the cage how the night's going", action: r => cage(r) });
     rt.hot({ id: "host", x: 3.6, z: 4.0, r: 1.2, who: "host", label: () => hostLabel(), action: r => hostTalk(r) });
     rt.hot({ id: "blackjack", x: BJ_TABLE.x, z: BJ_TABLE.z + 1.25, r: 1.4, who: "dealer", label: () => "🃏 Play blackjack", action: r => table(r), enabled: () => open() });
     rt.hot({ id: "craps", x: CRAPS_TABLE.x, z: CRAPS_TABLE.z + 1.35, r: 1.4, who: "stick", label: () => "🎲 Play craps", action: r => dice(r), enabled: () => open() });
@@ -145,7 +162,7 @@ roomV.build = rt => {
     rt.hot({ id: "roulette", x: ROUL_TABLE.x + 0.3, z: ROUL_TABLE.z + 1.3, r: 1.4, who: "croupier", label: () => "🎡 Play roulette", action: r => wheel(r), enabled: () => open() });
     rt.hot({ id: "bagel", x: BAGEL_SPOT.x, z: BAGEL_SPOT.z, r: 1.4, label: () => "🥯 Play Bagel Drop", action: async r => { if (open()) await playBagel(r); }, enabled: () => open() });
     rt.hot({ id: "wheel", x: WHEEL_SPOT.x, z: WHEEL_SPOT.z, r: 1.4, who: "wheel", label: () => "🎡 Spin the Wheel of Kugel", action: async r => { if (open()) await playWheel(r); }, enabled: () => open() });
-    rt.hot({ id: "buffet", x: 8.8, z: -6, r: 1.4, label: () => "🍽️ Look at the buffet", action: r => r.bubble(LINES.buffet, r.lulu.obj, 3) });
+    rt.hot({ id: "buffet", x: BUFFET.x - 1.25, z: BUFFET.z, r: 1.4, who: "ladle", label: () => `🍽️ Take a plate · ${BUFFET_PRICE} coins`, action: r => buffet(r) });
     // (the cast's lines: on the room's shared clock — everyone in the casino hears the same one)
     rt.every(16, 30, r => { if (!r.disposed) r.bubble(pick(LINES.feder), r.byId.feder.p.obj, 3.2); }, { first: 8 });
     rt.every(18, 34, r => { if (!r.disposed) r.bubble(pick(LINES.change), r.byId.change.p.obj, 3.0); }, { first: 15 });
