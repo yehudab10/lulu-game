@@ -20,7 +20,7 @@ module.exports = {
   name: "airport",
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
-  query: "&enable=airport,foot,atmos",
+  query: "&enable=airport,foot,atmos,chopper",          // (🚁 Hoch's stand is on its lawn for every player)
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;

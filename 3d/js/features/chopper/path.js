@@ -52,6 +52,11 @@ export function between(H, A, B, F) {
 export function hop(A, pts, B, F) {
     return make(even([{ x: A.x, z: A.z }, ...pts, { x: B.x, z: B.z }], 26, 5), (s, len) => { const up = smooth(s / 170), dn = smooth((len - s) / 190), y = F.round + 4 * Math.sin(s / 160); return A.y + F.lift + (y - A.y - F.lift) * up + (B.y + F.hover - y) * (1 - dn); }, F.vRound, F);
 }
+/** Up into the cloud over pts, or (`down`) out of it over pts to pad A. */
+export function sky(A, pts, down, F) {
+    const p = [{ x: A.x, z: A.z }, ...pts]; if (down) p.reverse();
+    return make(even(p, 26, 5), (s, len) => (down ? A.y + F.hover + (F.cloud - A.y - F.hover) * smooth((len - s) / 420) : A.y + F.lift + (F.cloud - A.y - F.lift) * smooth(s / (len - 160))), F.vSky, F);
+}
 export function around(A, pts, F) {
     const G = [{ x: A.x, z: A.z }, ...pts, { x: A.x, z: A.z }];
     return make(even(G, 26, 5), (s, len) => { const up = smooth(s / 170), dn = smooth((len - s) / 190), y = F.round + 4 * Math.sin(s / 160); return A.y + F.lift + (y - A.y - F.lift) * up + (A.y + F.hover - y) * (1 - dn); }, F.vRound, F);

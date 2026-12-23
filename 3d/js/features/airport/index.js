@@ -385,6 +385,9 @@ ctx.airport = {
      *  toward the road)} | null until it is built. For OUTSIDE features' doors on the terminal front (features/clothes'
      *  Maison de Gelt, 2026-11-27 — the owner allowed the luxury store's door here, nothing else). */
     at(f, r) { if (!S.G || !S.ready) return null; const p = S.G.F.world(f, r, {}); p.h = S.G.F.yaw(0, -1); return p; },
+    /** The same point, planned but maybe not built yet: { x, z, h (yaw facing away from the road), s (its exit) } | null — where features/chopper's
+     *  stand on the lawn WILL be, for a flight that starts in another town. */
+    spot(f, r) { if (!S.on || !S.G) return null; const p = S.G.F.world(f, r, {}); p.h = S.G.F.yaw(0, 1); p.s = S.E; return p; },
     /** The kerb: `pickup()` → world {x, z, h} of the ARRIVALS pickup point in the kerb lane (f 24 — short of the taxi
      *  line, which queues from f 70 back), heading along the kerb; null until it is built (stage 3: no taxi run away from the airport). */
     kerb: {

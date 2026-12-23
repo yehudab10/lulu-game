@@ -35,7 +35,7 @@ have found your other shoe the bus is already there.
 3. **Gold everything**: a gold-plated car of hers, the gold phone case, the toilet that greets her by name, gold things for homes she owns.
 
 ## Contract (for the sister sessions)
-- `ctx.chopper.addPad({ id, town, name, at() → { x, y, z, h } | null, open?() })`: one more place it can go (95: the yacht's deck).
+- One more place it can go = an entry in `cloud.js › POSTS` (a town with its own origin). There is no `addPad` service: nobody needed one.
 - Events: `chopper:up` { from, to } · `chopper:down` { at, how } · later `chopper:wind` { x, z, r } · `chopper:bought` · `chopper:fine`.
 
 ## Done
@@ -47,11 +47,14 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 
 **Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. And the helicopter itself, once it's hers (18,000).
 
+**Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`, `chopperyacht`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor, the H on her own yacht (`ctx.yacht.pad`, the yacht session's half).
+
 ## Left, in this order
-1. Steps 2 + 3: `runlocal --close` on their sha, then send it. Looked at: pink, gold, the sheet over the bubble. All of it upright too (`CH_UP=1`).
-2. **Pads**: JFK's private stand, Manhattan's edge (its own far origin: a cloud as the seam, `ctx.town.prebuildFar`), `addPad` for ci/yacht. Said in the contract, not built.
+1. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).
 
 ## What to know
+- A site is built all or nothing (`index.js › build` / `raise`): on the highway the people's models may not be loaded yet, and a build that broke halfway was tried again every 0.4 s (3,100 draws). `folk()` waits for them now; `airport` runs with the helicopter on.
+- `airport` › "pushing the runway fence = the joke" is red on plain main too (faa6360c, 2 of 2): the event fires, the check looks too late.
 - Test in a separate worktree (`git worktree add --detach ../lulu-test <sha>`): runlocal reads the files you are editing.
 - `scripts/chopper/look.js` steps the trip by hand between pictures, so bubbles pile up there; in the game they don't.
 - The five-limb townspeople have no Head: a hat goes on `limbs.Body`.

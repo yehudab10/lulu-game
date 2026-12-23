@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
         text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
+    { id: "hoch-farther", date: "2026-12-23", kind: "small", emoji: "☁️", title: "Hoch goes farther", where: "midwood:chopper",
+        text: "To a rope at JFK. Through a cloud to Manhattan, where the pad has a parking meter. And onto the roof of your own yacht." },
     { id: "look-twice", date: "2026-12-23", kind: "small", emoji: "🧥", title: "Look twice, change once",
         text: "A little mischief goes better with a plan: look first, change your clothes after, sit still a few days. A good lawyer helps." },
     { id: "gala-about-you", date: "2026-12-23", kind: "small", emoji: "🥂", title: "A gala, about you", where: "gala:planner",
