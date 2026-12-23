@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "6214ab0d9488dba4",
+ "key": "34e97f70dc69da0d",
  "builds": [
   {
-   "at": 1798061875272,
+   "at": 1798062076609,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.1849109cfc.js",
@@ -31,8 +31,8 @@
     "exits-index.53fda9c7c8.js",
     "memory-talk.384393bae8.js",
     "world-index.c69cc94ae7.js",
-    "town-life.c48ffb4428.js",
-    "town-towns-jerusalem-lines.ff40aae2c5.js",
+    "town-life.fca5ef79e1.js",
+    "town-towns-jerusalem-lines.6ee5374f34.js",
     "town-exit.83080b6647.js",
     "community-help.4d9fbd31ec.js",
     "homes-crowd.5aa80ad11f.js",
@@ -51,7 +51,7 @@
     "calm-index.f8bde4a99a.js",
     "shops-goods.c250eb023a.js",
     "dealers-lot.6b943cede2.js",
-    "arcade-data.ad50c17ab6.js",
+    "arcade-data.e27ebc1575.js",
     "arcade-rules3.de0bfa5cb5.js",
     "airport-terminal.4cc78e4502.js",
     "casino-slots.160b49b6f2.js",
@@ -104,16 +104,17 @@
     "coneypark-booths.1733c2c77b.js",
     "ruckus-toys.53d7ec96aa.js",
     "works-plot.479be5750d.js",
-    "bugreport-index.a73e42796c.js",
+    "bunker-walls.d9f182571c.js",
+    "bugreport-index.ef72f2e93b.js",
     "evil-links.9be83edfd6.js",
-    "connect-tales.c45a08f429.js",
-    "app.976595607c.js",
-    "pieces.6852d47bed.js",
-    "phone.225d9e633c.js",
-    "rooms.908cefc89d.js",
+    "connect-tales.66f0343ce6.js",
+    "app.0fd57881ae.js",
     "net.b9c6a3e364.js",
-    "names.e4d6ab168e.js",
-    "main.14f3caa2db.js"
+    "main.14f3caa2db.js",
+    "pieces.6852d47bed.js",
+    "rooms.908cefc89d.js",
+    "phone.225d9e633c.js",
+    "names.e4d6ab168e.js"
    ]
   },
   {
