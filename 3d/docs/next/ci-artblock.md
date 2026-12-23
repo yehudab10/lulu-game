@@ -64,7 +64,7 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 
 ## Step 4: the people (2026-12-23)
-One view of a busy pavement, noon, MEDIUM, 844 × 390, one frame each way, shadow pass in (`towns.js`; who's in view differs a little between the two):
+(Pictures: `3d/docs/qa/artblock-towns.jpg`, TODAY | NEW.) One view of a busy pavement, noon, MEDIUM, 844 × 390, one frame each way, shadow pass in (`towns.js`; who's in view differs a little between the two):
 | town | draws TODAY → NEW | triangles |
 |---|---|---|
 | Midwood, Avenue M | 203 → 195 | 282k → 259k |
@@ -72,8 +72,9 @@ One view of a busy pavement, noon, MEDIUM, 844 × 390, one frame each way, shado
 | Coney, Surf Ave | 154 → 152 | 356k → 318k |
 | Manhattan, Broadway | 121 → 118 | 264k → 236k |
 
-Not measured: time (pairs), the card's memory in the running game (worked out: room for 38 bodies = 3.0 MB of vertices + index, whoever is about: 14 big places, 27 small; the block's 26 equal ones took 2.7), HIGH, LOW, night, rain.
+The card's memory with block AND people, MEDIUM, on the block (`memory.js`): textures 55.1 → 63.6 MB, vertices 19.3 → 24.7 (step 3 alone: 24.3). In a town without the block: not measured. Not measured either: time (pairs), HIGH, LOW, night, rain. (The bodies' own share, worked out: room for 38 bodies = 3.0 MB of vertices + index, whoever is about: 14 big places, 27 small; the block's 26 equal ones took 2.7.)
 **Decided:** plain townspeople only (`crowd.js › PLAIN`, `HAS`); new parts: dark glasses, a badge · LOW keeps today's people (it has the room for them in the numbers above, nobody has looked at it) · an e-bike rider keeps today's body (the seat, the pedals) · a hand that goes up lets go of its shopping bag · the self-check for the people waits while the block's own is running.
+**Tests** (38 files on this machine, `runlocal`, + a re-run of what was red): green but for four. `roomperf`, `showit` and `alive`'s "near her turn to look" are red the same way on main before any of this (`2794fb9a`). `alive` is also red in `features/subway` (`station.js:35`, `platform.js:23`, `ride.js:136` throw while a room is built): not a file of ours, but main's run was stopped before it got there, so NOT compared. `homes` was red once ("peds scatter", a one-frame check), green on the final code. The last commit (the buffer's two sizes) was checked with `artblock`, `artblockpeople`, `artblocksolid`, `homes` only.
 **Seen, not done:** a bubbe's portrait in the dialogue box is framed a little low (`core/portrait.js` frames today's head) · today's and new figures stand side by side wherever a named character or a uniform is about · people still turn by swinging round.
 
 ## Step 5: the new Lulu: what it takes (looked at, nothing built)
