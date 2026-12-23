@@ -234,6 +234,30 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | animalslocals ("the train he's on"), animalsherdmp (3.58 m, limit 3), showit (89.6 %, limit 90), qatown (camera 1.77 m, limit 4.5) | | not looked at |
 | hudaway | known (coordinator) | |
 
+
+### Session 4 (2026-12-23, `ci/polish-engine4`): the same run's red list, each alone on main `f21244d22` (untouched copy), then with the repair
+| file | what it was | what was done |
+|---|---|---|
+| **sweepplaces** | GAME: out of the cinema she stood with her nose to its wall, the lens behind her: a room that gives no road door never turned her round | `foot/index.js › resume`: back where she pressed the ✋, facing the street, for every room; green |
+| **roomuse** | GAME: walking off from the jukebox the lens whipped back a metre a frame (over 100° round her) | `interiors/engine.js`: at most `SHOT.spin` 3.6 rad/s; green |
+| **lookpass6walk** | GAME: coming in past the porch the lens rose ahead of time (batch 5) and went up through the porch roof. TEST: "inside a wall" was the open end of the driveway, she stands as deep herself | `core/camera.js`: it never climbs toward a roof it has to stay under, nor past its cap; the test compares the lens with her |
+| **sweeproad3** | GAME: knocked across the line and nearly stopped, she faced a van in its own lane, and it was "their fault" (her speed decided which way she was going) | `traffic.js`: nearly stopped, the way she FACES decides. The things it hit without a name have one in the test's list now. A lap is 47 minutes: see below |
+| **airport** | GAME: a corner of the terminal grazed on the way out took the driving lens 1.78 m nearer in one frame | `core/camera.js › carClip0`: a way in shorter than 2.5 m glides at 30 m/s; a real wall still cuts |
+| **qafriends** | GAME (only a line in the console): the arrest's script went on for a moment after the scene had been left | `law/arrest.js`: asks once more |
+| manhattandrive | TEST: its driver had left and right mixed up at every start and took a 120 m slip at 80 mph | the sign right, 45 mph on the way out; green |
+| roll2 | TEST: the car is 0.7 s away, and between three questions and the press it had hit her | read and pressed in one go |
+| propsbag | TEST: somebody strolled past the spot, and with a neighbor in reach the press offers it to them, as it should; her line was asked for after its two seconds | alone on the street; asked at once; green |
+| halva | TEST: "70 m" is the pin's own chip, not the list's; the room wrote its own ✋ over the test's | the list's chip alone; put up and measured in one go; green |
+| cardoors | TEST: the moment she walks was read some frames later | noted in the step itself; green |
+| doorexits-midwood | TEST: how long the kid's family stays (18–40 s) was drawn before the test shortened it, and it waited 30 | shortened before she goes in; green |
+| arcadetouch | TEST: the hoops' picture was measured while the lens still glided over | 45 frames more |
+| qatown | TEST: put beside the houses with the lens still squeezed by the check before | waits until it's out (0.7 s), then it stays at 6.5 m |
+| arrestfix | a slow van in her lane held the driver on rails back; green alone | an empty road: the check is about the road |
+| friendsgames | TEST: the speeds were read ten frames after the clock, now and then past GO | clock and car in one look |
+| qafriends2 | TEST: it pressed ✋ in the very frame she stepped out, when there was nothing to press; green alone | waits for the ✋ |
+| perf | TIMING: a second page on HIGH had two minutes to load beside a first one at 0.8 s a frame | six minutes |
+| realdoors, lookpass5jump, qa14, dealers, unstuck, animalsherdmp | green alone on main | timing, or repaired since (unstuck: batch 4) |
+
 * The first full run WITH session 3's part: it changes `app.js`, `core/warm.js`, `models.js`, `party/net.js`. What would be mine: townspeople in the old figure (`shaders`),
   a picture that stays standing at a race's start (`ctx.picture.stats()`), a light added after `"lights"`, a face or a photo without its glow.
 

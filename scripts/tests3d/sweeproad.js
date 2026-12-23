@@ -104,6 +104,13 @@ async function crash(t) {
   await t.hold(7, 0);
   const mine = await g(`window.__crashes.slice()`);
   t.check("crash: driving into a stopped cruiser is HER fault", mine.length > 0 && mine[0].fault === "lulu", JSON.stringify(mine));
+
+  // ── 3b. knocked over the center line, facing the oncoming cars and rolling back a little: she's in THEIR lane, however slow she is ──
+  await g(`(ctx.traffic.clear(), ctx.G.hearts = 3, ctx.G.invT = 0, window.__crashes = [], (() => { const r = ctx.world.road, s = ctx.car.s + 40, p = r.point(s, -1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = -1.75;
+    ctx.car.vx = -Math.sin(p.h) * 1.5; ctx.car.vz = -Math.cos(p.h) * 1.5; window.__on = ctx.traffic.add("sedan", s + 16, -1.75, -1, 20, { ai: (dt, c) => { c.s -= c.speed * dt; } }); })(), true)`);
+  await t.until(`window.__crashes.length > 0`, "the oncoming car reaches her", 20000);
+  const over = await g(`window.__crashes.slice()`);
+  t.check("crash: stopped on the wrong side, facing them, rolling back a little: not THEIR fault", over.length > 0 && over[0].fault === "lulu", JSON.stringify(over));
   await W.pause(t, false);
   await g(`(ctx.traffic.clear(), L3.setState("title"), true)`);
   await t.frames(4);
