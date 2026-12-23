@@ -30,7 +30,7 @@ import { typeOf as houseType, TYPES as HOUSE_TYPES, TYPE_FORCE } from "./types.j
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { models, ensureModels, registerModels } from "../../models.js";
+import { models, ensureModels, registerModels, needAtHome } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -173,6 +173,8 @@ function isLulus(h) {
 const lived = h => !claimOf(h);
 /** The crowd + its porch scenes only at doors a family lives behind (re-run when a claim changes). */
 function crowdHomes() { return HS.homes.filter(h => lived(h) && !h.special); }
+
+needAtHome(CROWD_MODELS);       // (a slow line: the people of her street are there when she walks out, not a minute later)
 
 // ── town in / out ────────────────────────────────────────────────────────
 on("town:enter", () => {

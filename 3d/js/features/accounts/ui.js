@@ -211,7 +211,10 @@ export function nameCard(opts = {}) {
 }
 
 // ── the first-time ask: on the title, once the server is up, never in a test unless it asks (&acctname=1) ──
-async function maybeAsk() {
+async function maybeAsk() { try { await askFirst(); } finally { U.settled = true; } }
+/** Is the first-time card up (open), or won't it come any more (done)? A ▶ PLAY pressed on the loading screen waits for it (onegame/playgate.js). */
+ctx.nameAsk = () => ({ open: !!(U.open && U.first), done: !!U.settled || !!ctx.player.name() || Date.now() - (S.later || 0) < LATER_MS });
+async function askFirst() {
     if (U.asked || U.open) return;
     if (ctx.TEST && !QS.get("acctname")) return;
     await hello();

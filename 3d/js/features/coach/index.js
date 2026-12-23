@@ -29,7 +29,7 @@ import { ctx, on, emit, hook, pick } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { dissolve } from "../../core/transition.js";
 import { spawnPerson } from "../../core/people.js";
-import { models, ensureModels } from "../../models.js";
+import { models, ensureModels, needAtHome } from "../../models.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { LAP } from "../../world.js";
@@ -42,6 +42,8 @@ import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { build, poseAt, stopAt, stopLocalOf, lastStretch, pathDebug } from "./path.js";
 import { buildCoach, buildInside, DIM } from "./model.js";
 import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN, LINK } from "./data.js";
+
+needAtHome(["rides_busstop"]);       // (the coach stop near her house: there when she walks out, on a slow line too)
 
 export const CS = store("coach", { v: 1, rides: 0, punch: 0, napDay: "", snackDay: "", spent: 0, late: 0 });
 const CO = {

@@ -26,7 +26,7 @@ export { saveSoon };
 export const enabled = () => ctx.enabled(ID);
 
 // Models are part of the driving set pieces (built in chunk:build) → load them at boot.
-registerModels({ play_ramp: "play_ramp" }, { preload: true });
+registerModels({ play_ramp: "play_ramp" }, { preload: true, later: true });
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -55,9 +55,9 @@ function actx() {
     if (save3d.sound === false || ctx.skipping || !A.audio.ready) return null;
     try {
         if (!ac) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            ac = new AC();
-            out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+            const AC = A.sharedAudio();
+            ac = AC;
+            out = ac.createGain(); out.gain.value = 0.5; out.connect(A.sharedOut());
             const len = ac.sampleRate;
             noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
             const d = noiseBuf.getChannelData(0);

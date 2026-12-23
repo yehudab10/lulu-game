@@ -1,18 +1,19 @@
-// features/memory — a tiny WebAudio horn for the grudge car (its own context, like
+// features/memory — a tiny WebAudio horn for the grudge car (the shared context, like
 // banter's other-driver horns). Silent while skipping or with the sound off.
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping || ctx.TEST) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.45;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;
@@ -28,8 +29,8 @@ export function honk(kind = "sedan", beeps = 2) {
         const len = i === beeps - 1 ? 0.42 : 0.14;
         const g = a.createGain();
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
-        g.gain.setValueAtTime(0.12, t + len - 0.03);
+        g.gain.exponentialRampToValueAtTime(0.09, t + 0.012);
+        g.gain.setValueAtTime(0.09, t + len - 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, t + len);
         const lp = a.createBiquadFilter();
         lp.type = "lowpass"; lp.frequency.value = truck ? 900 : 2400;

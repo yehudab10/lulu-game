@@ -339,6 +339,18 @@ the order the browser would run them, into ~100 chunks without comments and spac
   import map in `index.html` names today's. The worker (`sw.js`) keeps a chunk for good: a returning player downloads only what changed.
 * `import.meta.url` keeps pointing at the source file's place. A dynamic `import("./x.js")` works as before (its own chunk, asked for at the start).
 * The app has the same page and the same chunks (`copy-web.js` stages today's only).
+
+**The first start on a slow line** (`js/models.js` › THE FIRST START, `features/onegame/playgate.js`, `index.html` › `earlyPlay`; test `firststart`).
+The line carries one thing at a time: the scripts → what the title's picture shows (≤ 20 models) → her street → the rest.
+* **▶ PLAY is on the loading screen from the first second** (plain HTML: tap, Enter, ✕). A press there is kept (`window.__lulu3dEarly`, over a
+  reload too) and pressed again on the title, so it goes through the same gates. A new player's name card comes first (`ctx.nameAsk()`). Not on a `?party=` link.
+* **▶ PLAY waits for the WHOLE street**: the town's models, what features said with `needAtHome([keys])` (the crowd, Ima, her parked car, the
+  coach stop) and the street standing (built a slice a frame while she waits, not in one freeze at the start). Does your feature put a model
+  of its own on her street at the start? `needAtHome([key])`, or on a slow line it pops in a minute later.
+* A preloaded model the title doesn't show: `registerModels({…}, { preload: true, later: true })` (or a function: is that so on this graphics level?).
+* What features ask for meanwhile (`ensureModels` at boot) waits until the street is in, or until she leaves the title or opens anything on it but ▶ PLAY.
+* A file lost on the way is asked for twice more before anybody hears of it; the title's own: again and again ("The connection dropped. Trying again…").
+* In `?test` all of this is off (everything at once, as ever); `&firststart=1` switches it on.
 * **What every place costs:** `node scripts/perfplaces.js` (draws, triangles, memory, worst frame, what stays behind; the table of
   2026-12-23 is in `3d/docs/next/polish-engine.md`; `--compare before.json after.json` for your own place).
 
