@@ -19,6 +19,15 @@ function make(kind) {
             KIT.grain = mergeGeometries(bits, false);
         }
         g.add(new THREE.Mesh(KIT.cone, mat)); H.grain = new THREE.Mesh(KIT.grain, mat); H.grain.position.y = 0.095; g.add(H.grain);
+    } else if (kind === "eggs") {
+        // (her eggs, on their way to Yankel's stand: a straw basket on her arm)
+        if (!KIT.basket) {
+            const G = [paint(new THREE.CylinderGeometry(0.13, 0.095, 0.11, 14, 1, true), "#C9994F"), paint(new THREE.CylinderGeometry(0.095, 0.095, 0.015, 14).translate(0, -0.05, 0), "#A87B3C"), paint(new THREE.CylinderGeometry(0.115, 0.115, 0.02, 14).translate(0, 0.0, 0), "#8A6430"),
+                paint(new THREE.TorusGeometry(0.13, 0.014, 6, 18).rotateX(Math.PI / 2).translate(0, 0.055, 0), "#E0B468"), paint(new THREE.TorusGeometry(0.125, 0.012, 6, 16, Math.PI).translate(0, 0.055, 0), "#A87B3C")];
+            for (const [x, z] of [[-0.045, 0.02], [0.05, 0.03], [0.0, -0.05]]) G.push(paint(new THREE.SphereGeometry(0.042, 9, 7).scale(1, 1.25, 1).translate(x, 0.045, z), "#F3E9D2"));
+            KIT.basket = mergeGeometries(G.map(q => (q.index ? q.toNonIndexed() : q)), false);
+        }
+        const m = new THREE.Mesh(KIT.basket, mat); m.material.side = THREE.DoubleSide; g.add(m); H.grain = null;
     } else {
         if (!KIT.brush) {
             const G = [paint(new THREE.CylinderGeometry(0.075, 0.08, 0.035, 14).scale(1, 1, 1.5), "#9A6A3C"), paint(new THREE.TorusGeometry(0.06, 0.012, 6, 14, Math.PI).translate(0, 0.012, 0), "#C8372D")];
@@ -36,7 +45,7 @@ export function letGo() {
     if (H.who && H.hand && H.who.hand === H.hand) H.who.hand = null;
     H.kind = H.obj = H.who = H.grain = H.hand = null;
 }
-/** Every frame: `kind` "feed" | "brush" | null in the hand of `who` (foot's Lulu); `left` 0–1 of the handful; `free` = nothing else moves her arm. */
+/** Every frame: `kind` "feed" | "brush" | "eggs" | null in the hand of `who` (foot's Lulu); `left` 0–1 of the handful; `free` = nothing else moves her arm. */
 export function hold(dt, kind, who, left = 1, free = true) {
     const palm = kind && who && who.palmNode && who.palmNode(false);
     if (!palm) { if (H.kind) letGo(); return; }
@@ -51,6 +60,6 @@ export function hold(dt, kind, who, left = 1, free = true) {
     } else if (H.hand && who.hand === H.hand) { who.hand = null; H.hand = null; }
     // (upright whatever the arm does)
     palm.getWorldQuaternion(_q).invert(); o.quaternion.copy(_q).multiply(_y.setFromAxisAngle(UP, obj.rotation.y));
-    o.position.set(0, kind === "feed" ? 0.05 : 0.04, 0);
+    o.position.set(0, kind === "feed" ? 0.05 : kind === "eggs" ? -0.17 : 0.04, 0);
 }
 export const debug = H;

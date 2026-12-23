@@ -102,6 +102,11 @@ if (!process.env.LULU_PACK_LATER) { const r = spawnSync(process.execPath, [path.
 // 6. neighbor, not neighbour (3d/docs/words.md rule 12)
 { const B = require("./american.js").all(false); if (B.length) bad.push(`British spelling in player text (node scripts/american.js --fix):\n    ${B.slice(0, 8).join("\n    ")}${B.length > 8 ? `\n    … ${B.length - 8} more` : ""}`); }
 
+// 7. the nightly's plan reads every test file on a machine with no browser package: one that quits there costs the whole night (2026-12-23)
+{ const env = Object.assign({}, process.env); for (const k of ["NODE_PATH", "GITHUB_OUTPUT", "ONLY", "GROUPS"]) delete env[k];
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "suiteplan.js")], { cwd: ROOT, encoding: "utf8", env });
+  if (r.status !== 0) bad.push("scripts/suiteplan.js without playwright (the nightly's plan): " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-2).join(" | ")); }
+
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {
   console.error(`guard: ✗ ${bad.length} problem(s) — fix before pushing:\n  ` + bad.join("\n  "));

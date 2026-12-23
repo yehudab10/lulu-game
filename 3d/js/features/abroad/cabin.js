@@ -32,7 +32,7 @@ const def = defineInterior({
     title: "✈️ TKA · IN FLIGHT", tagline: "Please remain seated",
     model: "homesKit", models: ["airportTerminalProps", "npcMan", "npcWoman", "npcKid", "copPerson"],
     music: "../story-relax.mp3", light: "indoor", sky: "#B9B3C9",
-    // (the camera is the cabin's own — seatCam below: from the aisle, or at her window; fixed = the free orbit stays off)
+    // (the camera is the cabin's own — seatCam below: her face, or her window; fixed = the free orbit stays off)
     cam: { dist: 3.6, height: 2.0, lookY: 0.9, clampX: 6.5, fixed: true }, walkSpeed: 2.2, noWalkOut: true, sharedLife: false,
     build, tick, luluPost, dispose,
 });
@@ -58,7 +58,7 @@ function drawMap(c, u) {
     const t = Math.max(0, Math.min(1, u)), x = (1 - t) * (1 - t) * 24 + 2 * (1 - t) * t * 128 + t * t * 232, y = (1 - t) * (1 - t) * 92 + 2 * (1 - t) * t * 18 + t * t * 82;
     g.fillStyle = "#FFFFFF"; g.font = "700 13px Arial"; g.fillText("JFK", 8, 112); g.fillText("TLV", 220, 104);
     g.fillStyle = "#FFD54F"; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#FFFFFF"; g.font = "700 12px Arial"; g.fillText(`Time to destination: ${Math.max(0, Math.round((1 - t) * 645))} min`, 30, 16);
+    g.fillStyle = "#FFFFFF"; g.font = "700 12px Arial"; const left = Math.max(0, Math.round((1 - t) * 645)); g.fillText(`Time to destination: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, 30, 16);
 }
 
 function build(rt) {
@@ -128,23 +128,29 @@ function build(rt) {
     const wm = new THREE.Mesh(rt.own(mergeGeometries(geos)), rt.own(new THREE.MeshBasicMaterial({ map: d.sky })));
     for (const g of geos) g.dispose();
     rt.add(wm);
-    // the seat-back map (on the seat in front of hers)
+    // the seat-back map (on the seat in front of hers, facing HER: it was on the side the man in front leans on)
     d.mapC = mapCanvas(); drawMap(d.mapC, 0);
     d.mapTex = rt.own(new THREE.CanvasTexture(d.mapC)); d.mapTex.colorSpace = THREE.SRGBColorSpace;
     const mp = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.34, 0.2)), rt.own(new THREE.MeshBasicMaterial({ map: d.mapTex })));
-    mp.position.set(mine.x - PITCH + 0.2, 0.95, mine.z); mp.rotation.y = -Math.PI / 2; rt.add(mp);
+    mp.position.set(mine.x - (biz ? 0.36 : PITCH - 0.318), biz ? 0.98 : 0.97, mine.z); mp.rotation.y = Math.PI / 2; rt.add(mp);
     // the meal cart (moves down the aisle) + her tray (shown when served)
     d.cart = B.box(0.5, 0.95, 0.4, "#B0BEC5", X1 - 0.6, 0.5, 0.35);
     d.tray = new THREE.Group();
     const tr = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.3, 0.03, 0.4)), rt.own(new THREE.MeshStandardMaterial({ color: "#ECEFF1" })));
     const wr = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.2, 0.08, 0.26)), rt.own(new THREE.MeshStandardMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.8 })));
-    wr.position.y = 0.05; d.tray.add(tr, wr); d.tray.position.set(mine.x - 0.24, 0.66, mine.z); d.tray.visible = false; rt.add(d.tray);
+    wr.position.set(0, 0.05, 0.03); d.tray.add(tr, wr);
+    // …and what's in it: a drumstick, two rugelach, a cup
+    const bit = (geo, color, x, y, z, rz = 0) => { const o = new THREE.Mesh(rt.own(geo), rt.own(new THREE.MeshStandardMaterial({ color, roughness: 0.6 }))); o.position.set(x, y, z); o.rotation.set(0, rz, Math.PI / 2 * (rz ? 1 : 0)); d.tray.add(o); return o; };
+    d.food = [bit(new THREE.SphereGeometry(0.055, 10, 8), "#B8692E", 0.0, 0.11, 0.03), bit(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 6), "#F5EBDD", 0.0, 0.11, 0.12, Math.PI / 2),
+        bit(new THREE.SphereGeometry(0.03, 8, 6), "#8D5524", 0.06, 0.05, -0.15), bit(new THREE.SphereGeometry(0.03, 8, 6), "#8D5524", -0.02, 0.05, -0.16)];
+    bit(new THREE.CylinderGeometry(0.03, 0.024, 0.09, 10), "#90CAF9", -0.1, 0.06, -0.14);
+    d.tray.position.set(mine.x - 0.24, 0.66, mine.z); d.tray.visible = false; rt.add(d.tray);
     B.bake();
     // the passengers (instanced: a few draw calls for all of them)
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 6 : 10 });
     let n = 0;
     for (const s of d.seats) {
-        if (s === mine || (s.r === mine.r && s.z < 0) || (s.r === mine.r + 1 && s.z > -1.2 && s.z < 0)) continue;   // (her row + the two seats behind her neighbours: the camera looks at her across them)
+        if (s === mine || (s.z < 0 && s.r <= mine.r && s.r >= mine.r - 2)) continue;   // (her row + the two in front of it: the camera looks back at her over their seats)
         const busy = s.biz ? s.r === 2 : (n++ % 7) !== 3;
         if (!busy) continue;
         C.add({ look: (s.r + Math.round(s.z * 10)) % 5 === 0 ? "kid" : (s.r + n) % 2 ? "woman" : "man", x: s.x, z: s.z, y: 0.02, ry: -Math.PI / 2, pose: { sit: true }, seed: (s.r * 0.37 + s.z * 0.11 + 1) % 1, collide: false });
@@ -161,7 +167,7 @@ function build(rt) {
     rt.askLeave = async () => { await rt.say("Lulu", "Get off? We're at thirty-six thousand feet. I checked the door. It's a no.", { emoji: "🚪" }); };
     outside(rt);
     d.win = 0; d.winOn = false; d.camMode = "";
-    rt.updateCamera = (dt, snap) => seatCam(rt, dt, snap);      // (this room's own lens: the aisle shot / her window)
+    rt.updateCamera = (dt, snap) => seatCam(rt, dt, snap);      // (this room's own lens: LENS / her window)
     CB.room = rt;
     emit("abroad:cabin", { in: true, k: d.f.k, dir });
 }
@@ -170,18 +176,24 @@ async function menu(rt) {
     const opts = [], acts = [];
     if (d.t > CABIN.sleepAfter) { opts.push(L.sleepLabel); acts.push(sleep); }
     opts.push("🪟 Look out the window"); acts.push(r => { d.win = CABIN.window.look; return r.say("Lulu", pick(L.windowLines), { emoji: "🪟" }); });
-    opts.push("🗺️ The seat-back map"); acts.push(r => r.say("Lulu", pick(L.mapLines), { emoji: "🗺️" }));
+    opts.push("🗺️ The seat-back map"); acts.push(r => shot(r, "map", () => r.say("Lulu", pick(L.mapLines), { emoji: "🗺️" })));
     opts.push("💬 Your neighbor"); acts.push(r => r.say("Lulu", pick(L.neighbour), { emoji: "💬" }));
     if (d.cartHere && !d.ate) { opts.unshift("🍽️ The meal"); acts.unshift(meal); }
     const i = await rt.choose("✈️ " + d.f.no, `${d.f.from} → ${d.f.to}`, opts.concat(["‹ Just sit"]), { emoji: "✈️", color: "#1A237E" });
     if (rt.disposed || i < 0 || i >= acts.length) return;
     await acts[i](rt);
 }
+/** A lens of its own for as long as fn takes (LENS below). */
+async function shot(rt, id, fn) { const d = rt.data; d.shot = id; try { await fn(); } finally { if (d.shot === id) d.shot = ""; } }
 async function meal(rt) {
     const d = rt.data;
-    d.ate = true; d.tray.visible = true;
+    d.ate = true;
     await rt.say("Flight attendant", L.meal, { emoji: "🍽️", color: "#1A237E" });
-    if (!rt.disposed) await rt.say("Lulu", pick(L.mealLulu), { emoji: "🍽️" });
+    if (rt.disposed) return;
+    d.tray.visible = true;
+    await shot(rt, "meal", () => rt.say("Lulu", pick(L.mealLulu), { emoji: "🍽️" }));
+    if (rt.disposed) return;
+    for (const o of d.food) o.visible = false;       // (all gone)
     emit("stat", { id: "abroadMeals", n: 1 });
 }
 function sleep(rt) {
@@ -220,11 +232,16 @@ function tick(rt, dt) {
     d.winOn = d.phase !== "landing" && (d.win > 0 || (d.t > W.afterTakeoff[0] && d.t < W.afterTakeoff[1]) || d.t > CABIN.flight - W.beforeLanding);
     outsideTick(rt, dt);
     if ((d.mapT = (d.mapT || 0) - dt) <= 0) { d.mapT = 2; drawMap(d.mapC, d.t / CABIN.flight); d.mapTex.needsUpdate = true; }
-    // the cart comes round
+    // the cart comes round, and goes on once she's eaten
+    if (d.ate && d.cart.position.x > X0 + 1.4) {
+        d.cart.position.x -= dt * 0.5; d.attendant.x = d.cart.position.x + 0.6; d.attendant.walk = 0.6; d.attendant.ry = -Math.PI / 2;
+    } else if (d.ate) d.attendant.walk = 0;
     if (d.t > CABIN.meal && !d.ate) {
-        const want = d.mine.x + 0.6;
+        // (she stops beside Lulu's row with the cart ahead of her, turned to her, and in the picture: her hair used to fill the lens)
+        const want = d.mine.x - 0.5;
         d.cart.position.x += (want - d.cart.position.x) * Math.min(1, dt * 0.8);
-        d.attendant.x = d.cart.position.x + 0.55; d.attendant.walk = Math.abs(want - d.cart.position.x) > 0.1 ? 0.6 : 0;
+        d.attendant.x = d.cart.position.x + 0.6; d.attendant.walk = Math.abs(want - d.cart.position.x) > 0.1 ? 0.6 : 0;
+        d.attendant.ry = d.attendant.walk ? -Math.PI / 2 : Math.PI + 0.2;
         if (!d.cartHere && Math.abs(want - d.cart.position.x) < 0.2) { d.cartHere = true; rt.bubble("Chicken or… chicken?", d.attendant.anchor, 2.4); }
     }
     if (d.phase === "seat" && d.t > CABIN.flight && !ctx.dialogOpen && !rt.busy) {
@@ -328,13 +345,19 @@ port.id = "abroadPort"; port.innerHTML = "<i></i>";
 document.body.insertBefore(port, document.getElementById("hud") || document.getElementById("screen"));     // (under the HUD)
 function frame(on) { if (port.classList.contains("on") !== on) port.classList.toggle("on", on); }
 
-// ── the cabin's lens: from the aisle (her at her window, the bins + the ceiling over her) or AT the window ──
+// ── the cabin's lens: over the seats in front, looking back at HER face (it stood behind her: the back of a head over a row of
+// seat backs for the whole flight); AT the window; over her tray; at the seat-back map. From her seat: [eye x, y, z, at x, y, z, fov] ──
+const LENS = {
+    seat: { up: [-1.55, 1.82, 0.42, 0.0, 0.93, 0.1, 54], wide: [-1.6, 1.68, 0.86, 0.1, 0.98, 0.34, 46] },
+    meal: { up: [-0.78, 1.72, 0.4, -0.04, 0.84, 0.04, 62], wide: [-0.72, 1.55, 0.42, -0.02, 0.86, 0.04, 50] },
+    map: { up: [-0.1, 1.08, 0.1, -0.54, 0.95, 0.0, 78], wide: [-0.1, 1.06, 0.1, -0.54, 0.93, 0.0, 46] },      // (her own eyes: she isn't in it)
+};
 const CV = new THREE.Vector3(), CL = new THREE.Vector3(), CT = new THREE.Vector3();
 function seatCam(rt, dt, snap) {
     const d = rt.data, cam = rt.set.camera, m = d.mine, up = cam.aspect < 1;
     if (!m) return;
-    const mode = d.winOn ? "win" : "seat";
-    if (mode !== d.camMode) { d.camMode = mode; snap = true; }
+    const mode = d.winOn ? "win" : LENS[d.shot] ? d.shot : "seat";
+    if (mode !== d.camMode) { d.camMode = mode; snap = true; rt.lulu.obj.visible = mode !== "map"; }
     const lx = input.lookX || 0, ly = input.lookY || 0;
     let fov;
     if (d.winOn) {
@@ -342,9 +365,10 @@ function seatCam(rt, dt, snap) {
         CT.set(m.x + 1.7 + lx * 3, -0.35 + ly * 2.5, ZW - 8);
         fov = up ? 72 : 50;
     } else {
-        CV.set(m.x + (up ? 1.45 : 1.6), up ? 1.92 : 1.8, up ? 0.62 : 1.0);
-        CT.set(m.x - (up ? 0.2 : 1.1) + lx * 1.4, 1.05 + ly * 0.6, m.z + 0.15);
-        fov = up ? 66 : 54;
+        const c = LENS[mode][up ? "up" : "wide"];
+        CV.set(Math.max(X0 + 0.25, m.x + c[0]), c[1], m.z + c[2]);
+        CT.set(m.x + c[3], c[4] + ly * 0.4, m.z + c[5] + lx * 0.8);
+        fov = c[6];
     }
     const k = snap ? 1 : 1 - Math.exp(-dt * 6);
     cam.position.lerp(CV, k);

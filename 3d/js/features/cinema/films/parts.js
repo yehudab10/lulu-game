@@ -25,5 +25,5 @@ export const PARTS = {
         3: { cuts: [[158.0, 1.7, { side: -0.25, dist: 1.25, push: 0.2 }]], says: [[158.05, "Is there a small one?", 1.5]] },
     },
 };
-/** The name on the picture while her face is there. */
-export const nameCard = (name, as, big) => (g, W, H) => { const z = big ? 0.085 : 0.066, x = W * 0.06, y = H * 0.86; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; for (const [s, yy, k, c] of [[name.toUpperCase(), y - H * 0.055, z, "#FFE082"], ["as " + as, y, 0.045, "#FFFFFF"]]) { g.font = `700 ${k * H}px Georgia, serif`; g.lineWidth = k * H * 0.22; g.strokeStyle = "rgba(20,8,14,.85)"; g.strokeText(s, x, yy); g.fillStyle = c; g.fillText(s, x, yy); } };
+/** The name on the picture while her face is there. (A phone held upright shows the middle of the screen: there it stands in the middle, not cut in half.) */
+export const nameCard = (name, as, big) => (g, W, H) => { const z = big ? 0.085 : 0.066, up = typeof innerWidth === "number" && innerWidth < innerHeight, x = up ? W / 2 : W * 0.06, y = H * 0.86; g.textAlign = up ? "center" : "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; for (const [s, yy, k, c] of [[name.toUpperCase(), y - H * 0.055, z, "#FFE082"], ["as " + as, y, 0.045, "#FFFFFF"]]) { g.font = `700 ${k * H}px Georgia, serif`; g.lineWidth = k * H * 0.22; g.strokeStyle = "rgba(20,8,14,.85)"; g.strokeText(s, x, yy); g.fillStyle = c; g.fillText(s, x, yy); } };
