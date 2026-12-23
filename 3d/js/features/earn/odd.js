@@ -13,6 +13,7 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { LOST, CREW, PHOTO, FAMILY } from "./data.js";
 import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams, payJob, thin } from "./common.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -141,7 +142,7 @@ on("photo:snap", () => {
 JOB_EXTRAS.push({
     id: "earn:photos",
     html() {
-        if (!live() || !phLeft()) return "";
+        if (!live() || !phLeft() || holyNow()) return "";      // (no photographs on Shabbos)
         const town = townId() || "midwood", L = dayLedger("ph"), ids = L.ids || [];
         const open = asks(town).filter(a => !ids.includes(a.id));
         if (!open.length) return "";

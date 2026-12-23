@@ -55,6 +55,12 @@ const ITEMS = {
         { id: "close", short: "5 close calls", kind: "stat", stat: "closeCalls", n: 5, icon: "😎", text: "5 close calls (do NOT tell Ima)", ima: "and NO close calls! ...Dina dared you? Oy" },
         { id: "chat", short: "Say hi ×2", kind: "stat", stat: "footChats", n: 2, icon: "💬", text: "Say hi to 2 people on foot", ima: "be friendly — say hi to people, it's a mitzvah" },
         { id: "inside", short: "Pop into a shop", kind: "stat", stat: "footInteriors", n: 1, icon: "🚪", text: "Pop into a shop on foot", ima: "go inside somewhere, get some air conditioning" },
+        // (ci/polish-connect: four in all, for a year of days. What the street has to play with — features/useit)
+        { id: "sit", short: "Sit a minute", kind: "event", ev: "useit:sit", icon: "🪑", text: "Sit down on a bench for a minute", ima: "sit down one minute, on a bench, like a person", can: () => !!ctx.useit },
+        { id: "swing", short: "The swings", kind: "event", ev: "useit:swing", icon: "🌳", text: "Go on the swings in the school yard", ima: "go on the swings, Dina says you're too old for it", can: () => !!ctx.useit },
+        { id: "hop", short: "Hopscotch", kind: "event", ev: "useit:hop", icon: "👟", text: "Play hopscotch on the sidewalk (Midwood)", ima: "play one hopscotch, the little girls say nobody big ever does", can: () => !!ctx.useit },
+        { id: "meter", short: "Feed a meter", kind: "event", ev: "useit:meter", icon: "🅿️", text: "Put a coin in a parking meter", ima: "put a coin in somebody's meter, once somebody did it for me", can: () => !!ctx.useit },
+        { id: "qride", short: "One stop on the Q", kind: "event", ev: "useit:train", icon: "🚇", text: "Ride the Q one stop (Midwood)", ima: "ride the Q one stop and tell me if it's still slow", can: () => !!ctx.useit },
     ],
 };
 const ALL = [...ITEMS.errand, ...ITEMS.job, ...ITEMS.silly];
@@ -92,13 +98,25 @@ function namedErrand(d, E) {
     for (const f of LIST_HOOKS.errand) { try { const id = f(d, E.map(x => x.id)); if (id && E.some(x => x.id === id)) return id; } catch (e) { console.error("[day] errand hook", e); } }
     return null;
 }
+/** The day's one of `L`: the whole pool goes round before anything comes back (a hash gave "pet a dog" three days running). By date alone. */
+function turn(L, d, k) {
+    if (L.length < 3) return L[hash(d, k) % L.length];
+    const n = Math.round(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 86400000), round = b => L.map((x, i) => [hash(b * 31 + i, k), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const b = Math.floor(n / L.length), R = round(b), last = round(b - 1)[L.length - 1];
+    if (R[0] === last) R.push(R.shift());
+    return R[n % L.length];
+}
 function listFor(d) {
     const E = errands();
-    const J = hashable(ITEMS.job), F = hashable(ITEMS.silly);
-    return [namedErrand(d, E) || E[hash(d, 1) % E.length].id, namedItem("job", d) || J[hash(d, 2) % J.length].id, namedItem("silly", d) || F[hash(d, 3) % F.length].id];
+    const J = hashable(ITEMS.job), F = hashable(ITEMS.silly).filter(canDo);
+    return [namedErrand(d, E) || turn(E, d, 1).id, namedItem("job", d) || J[hash(d, 2) % J.length].id, namedItem("silly", d) || turn(F, d, 3).id];
 }
+/** Shabbos / Yom Tov: there is no list. (It said "do a little job, gelt doesn't grow on trees", at eleven on Shabbos morning: ci/polish-connect) */
+const holy = () => { try { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return S.dateOverride == null && !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
+const shabbos = () => { try { return !!ctx.seasons.day().shabbos; } catch (e) { return true; } };
 function ensureToday() {
     const d = today();
+    if (holy()) { if (DAY.day !== d) { DAY.day = d; DAY.list = []; DAY.prog = {}; DAY.paid = []; DAY.home = false; DAY.bad = null; saveSoon(); } return; }
     if (DAY.day === d && DAY.list.length) {
         // (a list handed out before this fix: swap an impossible errand for today's doable one — the rest stays as it was)
         // (…and an added errand that can't be done today — features/market closed for Pesach — the same way)
@@ -122,6 +140,7 @@ const HOMEWARD = () => (/evening|late/.test(partOf()) || (partOf() === "dinner" 
 /** also: she has just been told the car is hers and when dinner is (the very first start): the list goes on from there. */
 function imaLine(also) {
     ensureToday();
+    if (holy()) { const g = shabbos() ? "Good Shabbos" : "Good Yom Tov"; return pick([`${g}, mamele! No list today. Not even a small one. 💕`, `${g}! Everything can wait. I can't believe I said that. 💕`, `${g}! Today you're allowed to do NOTHING. Do it nicely. 💕`]); }
     if (DAY.home) return pick(["Back again? Dinner's in the fridge. Drive SAFE!", "You did everything already — go have FUN. Carefully!"]);
     if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
@@ -142,7 +161,7 @@ on("world:homeStart", ({ mode, friday }) => {
     // (a real Friday afternoon: Ima asks for the Erev Shabbos Rush instead — the list waits until she walks off / made it)
     if (mode !== "cruise" || !allowed() || friday) { S.active = false; return; }
     ensureToday();
-    S.active = !DAY.home && !declined();
+    S.active = !DAY.home && !declined() && !holy();
     if (S.active) emit("day:start", { list: DAY.list.slice() });
 });
 on("run:start", () => { S.active = false; clearChip(); hideBeacon(); });
@@ -150,7 +169,7 @@ on("run:start", () => { S.active = false; clearChip(); hideBeacon(); });
 on("world:depart", ({ mode, left }) => {
     if (S.active || mode !== "cruise" || !left || !allowed() || !(ctx.shabbos && ctx.shabbos.atDoor && ctx.shabbos.atDoor())) return;
     ensureToday();
-    S.active = !DAY.home && !declined();
+    S.active = !DAY.home && !declined() && !holy();
     if (S.active) emit("day:start", { list: DAY.list.slice() });
 });
 on("state", ({ to }) => { if (to === "title") { S.active = false; clearChip(); hideBeacon(); } });
@@ -216,7 +235,7 @@ function nearestS(placeId) {
     return best;
 }
 function target() {
-    if (!S.active) return null;
+    if (!S.active || holy()) return null;
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
     if (!todo.length) {
         const P = ctx.places && ctx.places.home && ctx.places.home.park;
@@ -447,7 +466,7 @@ function undecline() {
     DAY.no = -1; saveSoon();
     if (H.showAgain) H.showAgain("day");
     const def = ctx.states[ctx.state];
-    if (allowed() && def && def.hud) { S.active = !DAY.home; S.chipText = ""; if (S.active) emit("day:start", { list: DAY.list.slice() }); }
+    if (allowed() && def && def.hud) { S.active = !DAY.home && !holy(); S.chipText = ""; if (S.active) emit("day:start", { list: DAY.list.slice() }); }
     return true;
 }
 // (the ✋ beside Ima: only while she's handing out today's list at the door — not on the first-ever start, nothing ticked yet)
@@ -467,7 +486,7 @@ on("boot", () => {
 ctx.day = {
     get active() { return S.active; },
     get today() { ensureToday(); return DAY.day; },
-    list: () => { ensureToday(); return DAY.list.map(id => ({ id, done: isDone(id), prog: DAY.prog[id] || 0, n: (byId(id) || {}).n || 1, text: (byId(id) || {}).text, icon: (byId(id) || {}).icon })); },
+    list: () => { ensureToday(); return (holy() ? [] : DAY.list).map(id => ({ id, done: isDone(id), prog: DAY.prog[id] || 0, n: (byId(id) || {}).n || 1, text: (byId(id) || {}).text, icon: (byId(id) || {}).icon })); },
     done: id => isDone(id),
     /** The item the HUD's goal line is pointing her to now (the 📱 list's "Next" says the same) — null when none. */
     next: () => { try { const t = target(); return t && t.it ? { id: t.it.id, icon: t.it.icon, text: t.it.text } : null; } catch (e) { return null; } },
