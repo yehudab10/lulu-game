@@ -43,28 +43,33 @@ chair, fame, whose answers lean on what ELSE she owns. 54 chapters, one new tale
 as theirs · no two homes with the same tenant · a tenant was away ten days in a row (the hash) · three rooms in `VOICES` had wrong person ids
 (all others checked in the running game).
 
+## PART 3 (2026-12-23): played by eye, one name per thing, a second-hour player
+**Played** as a mayor, a CEO, a star and a shop owner, Midwood upright + Lakewood sideways, every answer of Mr. Adler, Shaya, Perel and Pinny (Mrs. Zilber: the first); every room of `VOICES` both ways.
+Fixed: Shaya from accounting stood at City Hall (the office door had no facing) · Lulu's back hid whoever she talked to · their line was said
+twice · a text printed its sender's emoji twice (`phone.text`, everybody's) · a line said behind the lens (Lanes, hospital, the Dent):
+`connect/index.js › whenNear` waits till the face is in the picture.
+**One name per thing** (rules: `3d/docs/words.md`): `core/labels.js` writes every price (coin + number) and every person ("Talk to …") on the ✋ line and on
+answers · City Hall in both towns · American spelling in 215 files, tests' patterns with them (checked: every pattern in every test against every
+old and new sentence) · lift → elevator · ‹ is the one way back · "Tops + coats · 5" read as a price, now (5).
+**A second-hour player:** leads told her a place exists; nobody WANTED anything from there. `connect/favors.js`: eight favors, on the Map and Ima's list.
+
 ## HAND-OVER (for the next session)
-Start from the newest `main`. **How it works:** connect = `tales.js` what she did · `leads.js` where she's never been · `standing.js` who depends on
-her · `list.js` Ima's list · `talk.js` the engine (`TUNE`, `VOICES`) · `data.js` rows with a consequence. Landlady = `people.js` / `posts.js` / `rival.js`
-the words, `rules.js` the numbers, `jobs.js` the hands-on, `index.js` the engine. Nothing pays coins.
-Tests: `talkrules`, `landladyrules` (node, seconds), `landlady` (30 s), `talk` (~2 min), then `connected,react,day,homes,realestate*`.
-**A page to play in:** a test file that keeps the page open and takes code over HTTP beats ten test runs (a local `scripts/tests3d/zz_repl.js`:
-a POST body = an async function with `t`, `g`; `ctx.realestate.debug.CLOCK.offset++` = the next day).
+**How it works:** connect = `tales.js` what she did · `leads.js` where she's never been · `favors.js` who needs something from there · `standing.js` who
+depends on her · `list.js` Ima's list · `talk.js` the engine (`TUNE`, `VOICES`) · `data.js` rows with a consequence. Landlady = `people.js` / `posts.js` /
+`rival.js` the words, `rules.js` the numbers, `jobs.js` the hands-on, `index.js` the engine. Nothing pays coins.
+Tests: `talkrules`, `landladyrules` (node, seconds), `landlady` (30 s), `talk` (~1 min), then `connected,react,day,homes,realestate*`.
+**A page to play in:** a local `scripts/tests3d/zz_repl.js` that takes code over HTTP beats ten test runs. `&enable=all` is NOT everything: careers,
+purpose… read their own name in the list, so name every feature folder. `ctx.talk.debug.K.log` holds 60 lines, then its length stops growing.
 
 **Left, best first**
-1. **One name per thing across all menus** (c): not started. Walk every screen of the phone, the title, the pause menu. (One way back in a
-   CHOICE is done: `core/dialog.js` gives the way out one mark, ‹, and ○ / B takes it. Write a new one as "‹ …".)
-   **Red on main too, not ours (2026-12-23, seen on a plain copy of 8ba1d60a2):** `doors` (The Dent in Midwood: no ✋ across its doorway) and
-   `secrets2` (two checks, comes and goes). `ci/polish-away` owns The Dent.
-2. The rooms of `VOICES` by eye, upright and sideways: the bank and the Lanes first. The ids are right now, the pictures weren't judged.
-3. The `posts.js` people were seen standing at a shop, the precinct, City Hall and Ima's; not in Lakewood, not with a real mayor / CEO save.
-4. After Mrs. Luxenbaum has made peace a rich save has tenants' stories only: a second rival who learns from the first, or her nephew.
-5. More to join up (`scripts/connect-map.mjs --dead`): airport, hotel, campus, trade, farm, soldiers. The Shmooze's front page doesn't know the tales.
-6. Friends: connect's talk and the landlady are off in a party.
+1. Things' ✋ labels ("The notice board", "The bed") name the thing, not what happens. People are done. ~70 of them; words.md rule 5.
+2. The second favor of each person, and favors for what `connect-map.mjs --dead` still shows: sem, hotel's night, the Lab, the subway's legends.
+3. After Mrs. Luxenbaum has made peace a rich save has tenants' stories only: a second rival who learns from the first, or her nephew.
+4. The Shmooze's front page doesn't know the tales. Friends: connect's talk, the favors and the landlady are off in a party.
 
 **Traps met:** hiding the pause menu's "Classic 2D friends" breaks joining a friend's room mid-run · never chain commit / push after a merge with
 `;` · a bubble anchor already at head height needs `userData.atHead` · a dialogue choice types itself out first: a test's first click only finishes the
-typing · `makeAnimal("goat")` needs the farm's species (`farm/species.js`) · a room's key light is `rt.set.keyLevel`, set again every frame.
+typing · a room's key light is `rt.set.keyLevel`, set again every frame · a count written "· 5" on a button is drawn as a price.
 
 ## 3. Decided
 - No pop-up, no menu, no new phone row: a line is said by somebody standing there. A place somebody mentions goes on the Map.
