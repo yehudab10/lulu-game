@@ -39,9 +39,9 @@ async function make(o = {}) {
 console.log("▶ describe it");
 check("all four switches are there; the shipped file has them off or on by the coordinator's hand", ["appsAi", "appsAiAds", "appsAiWebAds", "appsAiSsv"].every((k) => WORLD[k] === 0 || WORLD[k] === 1));
 { // the key
-  const files = ["appsai.mjs", "appsai-model.mjs", "appsai-sheet.mjs", "mp-worker.js", "local-relay.js", "wrangler.toml"].map((f) => fs.readFileSync(path.join(here, f), "utf8")).join("\n") + fs.readFileSync(FAKE, "utf8");
+  const files = ["appsai.mjs", "appsai-model.mjs", "relay-id.mjs", "appsai-sheet.mjs", "mp-worker.js", "local-relay.js", "wrangler.toml"].map((f) => fs.readFileSync(path.join(here, f), "utf8")).join("\n") + fs.readFileSync(FAKE, "utf8");
   check("no key, nor the start of one, in the server's files", !/sk-ant|x-api-key|apiKey: ["'`]/.test(files));
-  check("no secret = not keyed, and it refuses before loading anything", !createWriter(() => "").keyed() && !createWriter(() => undefined).keyed() && await createWriter(() => "").write([], { set: CONFIG }).then(() => false, (e) => e.kind === "set"));
+  check("no secret = not keyed, and it refuses before loading anything", !createWriter({ env: () => ({}) }).keyed() && !createWriter({}).keyed() && await createWriter({}).write([], { set: CONFIG }).then(() => false, (e) => e.kind === "set"));
   const X = await make(); X.key = false; const c = (await X.get("config")).body, b = await X.post("build", { wish: "a counter" });
   check("the switch on without a key: off, and nothing breaks", c.off === 1 && b.status === 503 && b.b.why === "off");
   X.key = true; X.on = false; check("the switch off with a key: off", (await X.get("config")).body.off === 1 && (await X.post("hello")).status === 503);
@@ -87,7 +87,7 @@ check("all four switches are there; the shipped file has them off or on by the c
 { // the day's builds, the first day, the hour's
   const X = await make({ config: { free: 3, max: 6 } }); for (let i = 0; i < 3; i++) await X.build("a counter"); const n = await X.build("a counter"); check("the day's builds are used up: told when the next come", n.why === "none" && n.left === 0 && n.at === Date.UTC(2027, 0, 13), n);
   X.t += DAY; check("tomorrow there are new ones", (await X.hello()).left === 3);
-  X.made = () => X.t - 3600000; const Y = await make(); Y.made = () => Y.t - 3600000; check("an account's first day: 5, at once", (await Y.hello()).left === 5); Y.made = () => T0 - 2 * DAY; check("…then 20", (await Y.hello()).left === 20);
+  X.made = () => X.t - 3600000; const Y = await make(); Y.made = () => Y.t - 3600000; check("an account's first day: 20 like everybody's, at once", (await Y.hello()).left === 20); const F = await make({ config: { first: 5 } }); F.made = () => F.t - 3600000; check("(the number for a first day still works, if it's ever wanted)", (await F.hello()).left === 5); Y.made = () => T0 - 2 * DAY; check("…then 20", (await Y.hello()).left === 20);
   const Z = await make({ config: { misses: 3 } }); for (let i = 0; i < 3; i++) await Z.build("bad always"); const t = await Z.build("a counter"); check("asking for nothing all day long ends", t.why === "tired" && t.left === 20, t);
   const I = await make(); let last; for (let i = 0; i < 21; i++) last = await I.build("a counter", i, {}, "one-house"); check("20 an hour from one address", last.why === "rate" && (await I.build("a counter", 22)).st === "done", last); I.t += 3600000; check("…an hour later it's free again", (await I.build("a counter", 23, {}, "one-house")).st === "done");
 }
@@ -132,14 +132,14 @@ check("all four switches are there; the shipped file has them off or on by the c
   else {
     const http = await import("node:http"), seen = []; let mode = "ok";
     const srv = http.createServer((req, res) => { let raw = ""; req.on("data", (c) => { raw += c; }); req.on("end", () => { seen.push({ url: req.url, key: req.headers["x-api-key"], body: JSON.parse(raw) }); if (mode === "hang") return; const st = { ok: 200, full: 529, key: 401 }[mode]; res.writeHead(st, { "content-type": "application/json" }); res.end(JSON.stringify(st === 200 ? { id: "msg_1", type: "message", role: "assistant", model: "m", stop_reason: "end_turn", content: [{ type: "thinking", thinking: "", signature: "z" }, { type: "text", text: JSON.stringify({ can: true, source: fake.good(), why: "" }) }], usage: { input_tokens: 90, output_tokens: 2000, cache_read_input_tokens: 0, cache_creation_input_tokens: 7000 } } : { type: "error", error: { type: "x", message: "no" } })); }); });
-    await new Promise((r) => srv.listen(0, "127.0.0.1", r)); process.env.ANTHROPIC_BASE_URL = "http://127.0.0.1:" + srv.address().port;
-    const wr = createWriter(() => "pretend-key"), X = await make({ write: wr.write, config: { waitMs: 700 } }), r = await X.build("a counter"), B = seen[0].body;
+    await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const api = "http://127.0.0.1:" + srv.address().port, by = (k) => createWriter({ env: () => ({ ANTHROPIC_API_KEY: k }), api });
+    const wr = by("pretend-key"), X = await make({ write: wr.write, config: { waitMs: 700 } }), r = await X.build("a counter"), B = seen[0].body;
     check("the library asks the way the model wants it", r.st === "done" && seen[0].url === "/v1/messages" && B.model === "claude-haiku-5-5" && B.max_tokens === CONFIG.maxOut && B.output_config.effort === "medium" && B.output_config.format.type === "json_schema" && B.system[0].cache_control.type === "ephemeral" && !["temperature", "top_p", "top_k", "thinking", "tools", "metadata"].some((k) => k in B) && B.messages.length === 1 && B.messages[0].role === "user", Object.keys(B));
     check("…and the price is what it says it used", Math.abs(X.usd() - (90 * 0.1 + 2000 * 0.5 + 7000 * 0.125) / 1e6) < 1e-9, X.usd());
     mode = "full"; seen.length = 0; let e = await wr.write([{ role: "user", content: "x" }], { set: CONFIG }).catch((x) => x); check("their side is full: tried once more, then \"busy\"", e.kind === "busy" && seen.length === 2, [e.kind, seen.length]);
     mode = "key"; const quiet = console.warn; let line = ""; console.warn = (x) => { line = String(x); }; e = (await X.build("a counter")).why; console.warn = quiet; check("a key that is wrong: one line in the log, with no key and no sentence in it", e === "busy" && /401/.test(line) && !/pretend-key|counter/.test(line), line);
-    mode = "hang"; const w2 = createWriter(() => "pretend-key"); e = await w2.write([{ role: "user", content: "x" }], { set: { ...CONFIG, waitMs: 300 } }).catch((x) => x); check("no answer: \"slow\"", e.kind === "slow", e.kind); const ctl = new AbortController(); setTimeout(() => ctl.abort(), 60); e = await createWriter(() => "k").write([{ role: "user", content: "x" }], { signal: ctl.signal, set: CONFIG }).catch((x) => x); check("she stopped it: \"gone\"", e.kind === "gone", e.kind);
-    delete process.env.ANTHROPIC_BASE_URL; srv.closeAllConnections(); srv.close();
+    mode = "hang"; const w2 = by("pretend-key"); e = await w2.write([{ role: "user", content: "x" }], { set: { ...CONFIG, waitMs: 300 } }).catch((x) => x); check("no answer: \"slow\"", e.kind === "slow", e.kind); const ctl = new AbortController(); setTimeout(() => ctl.abort(), 60); e = await by("k").write([{ role: "user", content: "x" }], { signal: ctl.signal, set: CONFIG }).catch((x) => x); check("she stopped it: \"gone\"", e.kind === "gone", e.kind);
+    srv.closeAllConnections(); srv.close();
   }
 }
 
@@ -154,7 +154,7 @@ console.log("▶ …over HTTP, on the local relay");
       const c = await get("/appsai/config"); if (on === "0") { check("off: config says so, the rest is refused", c.j.off === 1 && (await post("/appsai/build", {})).st === 503); continue; }
       check("on: config", c.j.free === 20 && c.j.perAd === 5 && !c.j.off && c.j.ads.app === 0, c.j);
       const X = { pid: rnd(16, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), sec: rnd(32, "abcdefghijklmnopqrstuvwxyz0123456789-_") }; await post("/acct/hello", X); check("no username yet: not hers to use", (await post("/appsai/hello", X)).st === 403); await post("/acct/name", { ...X, name: "Zz" + rnd(8, "bcdfghjkmnpqrstvwz") });
-      const b = await post("/appsai/build", { ...X, wish: "a tap counter" }), r = await post("/appsai/job", { ...X, job: b.j.job }); check("a new player builds at once, 5 on her first day", r.j.st === "done" && r.j.left === 4, [b, r]);
+      const b = await post("/appsai/build", { ...X, wish: "a tap counter" }), r = await post("/appsai/job", { ...X, job: b.j.job }); check("a new player builds at once, 20 on her first day", r.j.st === "done" && r.j.left === 19, [b, r]);
       check("the Grove's own addresses still answer", (await get("/apps/config")).st === 200);
     } finally { p.kill(); await sleep(200); }
   }

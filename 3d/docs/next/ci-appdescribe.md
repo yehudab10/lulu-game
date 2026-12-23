@@ -4,7 +4,8 @@ The owner, 2026-12-23: "implement ai for users to build apps … Let's do haiku 
 exchange for ad watching". The plan was `ci-appstore-ugc.md` §9, §10, §19; these numbers replace the plan's.
 
 ## Decided
-- 20 free builds a day (5 on an account's first day, so a new player can try at once and a throw-away account isn't worth making). "Change it" counts.
+- 20 free builds a day, also on an account's first day (the coordinator, 2026-12-23). "Change it" counts.
+- No key: the relay signs in as itself (Workload Identity Federation; the owner: connect it without handling a key). `server/relay-id.mjs`.
   A build that comes to nothing is free; after 20 of those in a day, tomorrow.
 - One ad = 5 more, 4 ads a day, 40 builds a day at most. Builds from an ad don't run out at midnight. No ad while she has builds left, or when the
   day's money is nearly gone.
@@ -15,7 +16,8 @@ exchange for ad watching". The plan was `ci-appstore-ugc.md` §9, §10, §19; th
   ("Notes"); the Grove asks again.
 
 ## Switching it on
-1. The owner's key as the Worker secret (`store/OWNER_TODO.md`). 2. Deploy with everything 0 (`/appsai/config` → `{ off: 1 }`). 3. `WORLD.appsAi: 1`, deploy, build
+1. Deploy with everything 0: the two `/.well-known/` addresses answer, `/appsai/config` → `{ off: 1 }`. 2. The owner registers the issuer: **the steps, field by
+field with the values to paste, are in `store/OWNER_TODO.md` › "Describe it"** (one copy, so it can't drift). 3. The two ids as Worker secrets (`server/README.md`), `WORLD.appsAi: 1`, deploy, build
 one app by hand, read `appsai_money`. 4. `appsAiAds: 1` for the iPhone app. 5. In the same landing: `store/RESUBMIT_18PLUS.md` › the last section, and ONE
 note in `whatsnew/notes.js`:
 `{ id: "describe-it", date: "…", kind: "big", emoji: "✍️", title: "Say it, and it's an app", text: "Tell your Kumquat what app you want. It writes it, you try it, you change it. Ask for a kugel timer. We did." }`
@@ -42,7 +44,8 @@ ASKED was looked at by eye for 17 of them on the phone (games, lists, a quiz, a 
 So $5 a day is about 1,600 to 2,500 apps. **Time**: 10 to 21 seconds an app.
 
 ## Left for later
-- `effort` was not compared (no key here): `medium` is the model's default. With the key in, try `low` on the same sentences: faster and cheaper.
+- The sign-in was tested against a pretend Anthropic only, in node and in Cloudflare's own runtime on this machine (`wrangler dev`); never against the real one.
+- `effort` was not compared (no access here): `medium` is the model's default. Once it is on, try `low` on the same sentences: faster and cheaper.
 - Real token counts and seconds from the real API. The seconds she waits are a guess from the tests (15 to 30).
 - The Grove's Publish button should send `d.ai` along (ci/appstore-grove owns it).
 - `appsAiSsv` and `webads.js` were tested with pretend networks only.

@@ -10,7 +10,7 @@
     "test:accounts": "node test-accounts.mjs",
     "test:wear": "node test-wear.mjs",
     "test:civic": "node test-civic.mjs",
-    "test:appsai": "node test-appsai.mjs",
+    "test:appsai": "node test-relay-id.mjs && node test-appsai.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

@@ -223,7 +223,7 @@ the farm added on 2026-12-13 (`features/pets`, `features/pets/store`, `features/
 
 ## ✍️ "Describe it" (apps written from a sentence): what to change ON THE DAY IT IS SWITCHED ON (`WORLD.appsAi`, not before)
 
-It is off until the owner's key is on the server. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
+It is off until the owner has connected the server to his Anthropic account. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
 4,000, so its PET NAMES line has to give room; count again):
 
 1. **Notes for review**, instead of the line that begins "- PET NAMES":

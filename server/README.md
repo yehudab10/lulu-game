@@ -281,9 +281,16 @@ previous one → Rollback (the tables stay; nothing old reads them) — or `WORL
 `/appsai/*` on the Board object. A player says what app she wants; the relay asks a model to write it in Pip, checks the answer with the Grove's
 own rules and a try-out that presses every button (`features/apps/tryout.js`), sends it back once if it doesn't run, and hands over a draft.
 
-- **To switch it on**: (1) the owner sets the secret in Cloudflare (Workers → lulu-shared-road → Settings → Variables and Secrets → Add → type
-  *Secret*, name `ANTHROPIC_API_KEY`); (2) `WORLD.appsAi: 1` and deploy. Without the secret `/appsai/config` says `{ off: 1 }` whatever the switch
-  says. The key is never in this repository, an answer or a log line. A monthly spend limit in the provider's own console is the last brake.
+- **Signing in, with no key** (`relay-id.mjs`): the relay is its own OpenID Connect issuer. The Board makes an ES256 pair once and keeps it in its table
+  `relay_id`; `GET /.well-known/openid-configuration` and `/.well-known/jwks.json` publish the public half and answer whatever the switches say. A signed
+  five-minute note is traded at Anthropic for a short pass (Workload Identity Federation; the library does the trade, keeps and renews the pass).
+- **To switch it on**: (1) deploy with everything 0 and look at the two addresses; (2) the owner registers the issuer (`store/OWNER_TODO.md`, field by field);
+  (3) set the ids as secrets of the Worker, never in a file: `npx wrangler secret put ANTHROPIC_FEDERATION_RULE_ID` and `… ANTHROPIC_ORGANIZATION_ID`
+  (`ANTHROPIC_WORKSPACE_ID` only if the rule covers more than one workspace; `ANTHROPIC_SERVICE_ACCOUNT_ID` is never needed); (4) `WORLD.appsAi: 1`
+  and deploy. Without the ids `/appsai/config` says `{ off: 1 }` whatever the switch says. A build that says "something went wrong on our side" with
+  `[appsai] the question was refused (set 401)` in the Worker's log: the Console's History tab has the reason. The secret `ANTHROPIC_API_KEY` works too,
+  when there are no ids.
+- **The address is part of the identity**: if the relay ever moves, `ISSUER` in `relay-id.mjs` and the issuer in the Console change together.
 - **Switches**, all shipped 0: `appsAi` · `appsAiAds` (an ad for more builds, iPhone app) · `appsAiWebAds` (the website's) · `appsAiSsv` (an iPhone ad
   counts only on Google's own signed call to `/appsai/ad/ssv`; needs the owner's step in AdMob first).
 - **The numbers** (`CONFIG`, one table): 20 builds a day an account (5 on its first day), an ad = 5 more, 4 ads a day, 40 at the very most · 20 misses a
@@ -294,7 +301,8 @@ own rules and a try-out that presses every button (`features/apps/tryout.js`), s
 - **Why the official library and not `fetch`**: it bundles for a Worker as it is; the whole script goes from about 100 to 275 KB zipped (the Free
   plan's line is 3 MB) and it brings the retry, the time-out and the error kinds. It is loaded only when somebody builds.
 - **Requests a player**: one `config` and one `hello` when she opens Apps; a build is 1 + about 2 (the answer is held up to 15 s).
-- **Tests**: `node server/test-appsai.mjs` (a pretend writer; with `npm install` done here also the library against a pretend API). By hand:
+- **Tests**: `node server/test-relay-id.mjs` (the identity, the sign-in at a pretend Anthropic) and `node server/test-appsai.mjs` (a pretend writer; with `npm install`
+  done here also the library against a pretend API). By hand:
   `APPSAI=1 APPSAI_FAKE=$PWD/server/appsai-fake.mjs node server/local-relay.js`. How good the apps are: `node scripts/appsai-eval.mjs`.
 
 ## 🌳 The Grove: apps players make (`apps.mjs`, roadmap 63 stage 3, added 2026-12-23 — golden rule 3, standing approval)

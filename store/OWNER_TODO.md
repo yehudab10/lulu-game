@@ -133,15 +133,39 @@ The game now has slapstick fighting (features/ruckus). In **App Store Connect �
 
 ## "Describe it": the phone writes an app from a sentence (your word, 2026-12-23)
 
-Everything is built and switched off. **It needs one thing from you: a key.** About 5 minutes.
+Everything is built and switched off. **It needs one thing from you: tell Anthropic that Lulu's server is yours.** About 5 minutes, once. There is
+**no key** to copy, keep or lose: the server signs in as itself, with a pass that lasts minutes. The words on the buttons are from Anthropic's guide
+(read 2026-12-23); if a field is called something slightly different, go by what it asks for.
 
-1. **Make the key.** platform.claude.com → sign in with the account that has your credits → **API keys** → **Create key**, name it "lulu relay". Copy it.
-   Don't paste it into a chat, an agent or a file: this project is public. It goes to one place only (step 3).
-2. **Set a spend limit** there too: **Limits / Billing** → a monthly limit of **$60**. The game stops by itself at $5 a day and $60 a month; this is
-   the second lock.
-3. **Give it to the server.** dash.cloudflare.com → **Workers & Pages** → **lulu-shared-road** → **Settings** → **Variables and Secrets** → **Add** → type
-   **Secret**, name `ANTHROPIC_API_KEY` (exactly), paste the key → **Deploy**. Then tell the coordinator "the key is in". It gets switched on after that.
-   To stop it at once at any time: delete that secret.
+**Before you start** the coordinator tells you "the relay's address is live". Check it yourself: open
+`https://lulu-shared-road.lulu-boats-1f4cdd.workers.dev/.well-known/jwks.json` and you see one short line that starts with `{"keys":[`.
+
+1. Go to **platform.claude.com/keys/workload-identity**, signed in with the account that has your credits (you must be its admin). Press **Connect workload**.
+2. **Choose your provider**: the tile **Custom OIDC**.
+3. Fill in the form. Copy each value exactly, with no space or slash at the end:
+
+   | The form asks for | Put in |
+   |---|---|
+   | **Issuer URL** | `https://lulu-shared-road.lulu-boats-1f4cdd.workers.dev` |
+   | **JWKS source** (how it finds the public key) | **Discovery** (it is the default). If it asks for a discovery base: leave it empty |
+   | Issuer **name** | `lulu-relay` |
+   | Match: **Subject** (subject prefix) | `lulu-relay:appsai` |
+   | Match: **Audience** | `https://api.anthropic.com` |
+   | Match: claims, condition (CEL) | leave empty |
+   | **Service account** name | `lulu-relay` (if it asks for a role: **developer**, never admin) |
+   | **Federation rule** name | `lulu-describe-it` |
+   | **Workspace** | one only: **Default** (not "all workspaces") |
+   | **Scope** | **`workspace:inference`** (change it: the form starts with `workspace:developer`, which can do more than we need) |
+   | **Token lifetime** | `600` seconds (what the form starts with) |
+
+4. Press **Verify issuer**: it must say it could read the key. Then create it.
+5. It now **waits 15 minutes for a first sign-in**. You can close it: nothing is lost if the time runs out, and the first app somebody describes is that sign-in.
+6. Send the coordinator **two ids** (they open nothing by themselves, so a chat is fine, but don't put them in a file of this project):
+   - the **rule's id**: starts with `fdrl_`, on the rule's own page;
+   - your **organization id**: platform.claude.com/settings/organization, a long number with dashes.
+7. Optional, a second lock: in the Console's billing / limits page set a monthly limit of **$60**. The game stops by itself at $5 a day and $60 a month.
+
+To stop it at once, any time: the same page → the rule `lulu-describe-it` → **Archive**. If it ever doesn't work, that page's **History** tab says why.
 
 What it costs: about a fifth to a third of a cent for one app. 1,000 apps ≈ $2 to $3.
 

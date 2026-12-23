@@ -32,6 +32,7 @@ import { createNotes, HTML_HEAD as NOTES_HTML } from "./notes.mjs";           //
 import { createAds } from "./ads.mjs";               // 📺 players' ads in Times Square-ish (roadmap 85 B, ci/adspend; WORLD.ads)
 import { createAppsAi } from "./appsai.mjs";          // ✍️ "Describe it": a sentence → an app in Pip (roadmap 63 stage 4; WORLD.appsAi / appsAiAds / appsAiWebAds / appsAiSsv ship 0)
 import { createWriter } from "./appsai-model.mjs";
+import { createRelayId, card, PATHS } from "./relay-id.mjs";      // 🪪 the relay signs in at Anthropic as itself: no key (its public half is under /.well-known/)
 import { createIdeas } from "./ideas.mjs";             // 📐 the Big Idea for everybody: laws + buildings, one row each (roadmap 88, ci/works; WORLD.ideas 0 until the coordinator deploys it on)
 import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
 import { createApps } from "./apps.mjs";              // 🌳 the Grove: apps players make (roadmap 63 stage 3; WORLD.apps / appsIos / appsPub ship 0)
@@ -513,10 +514,11 @@ export class Board {
       mayorOf: (town) => (W.WORLD.civic ? this.civicReg().mayorOf(town) : ""), on: () => !!W.WORLD.ideas, mates: () => !!W.WORLD.ideaMates });
     return this.ideas;
   }
+  relayId() { if (!this.rid) this.rid = createRelayId(doSql(this.sql)); return this.rid; }
   appsAiReg() {
     if (!this.appsAi) this.appsAi = createAppsAi(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid), madeOf: (pid) => this.accounts().madeOf(pid),
       on: () => !!W.WORLD.appsAi, ads: () => !!W.WORLD.appsAiAds, webAds: () => !!W.WORLD.appsAiWebAds, ssv: () => !!W.WORLD.appsAiSsv,
-      writer: createWriter(() => (this.env && this.env.ANTHROPIC_API_KEY) || ""), wait: (p) => { if (this.state && this.state.waitUntil) this.state.waitUntil(p); } });      // (the key: a Worker secret the owner sets, never in here)
+      writer: createWriter({ env: () => this.env, note: () => this.relayId().note() }), wait: (p) => { if (this.state && this.state.waitUntil) this.state.waitUntil(p); } });      // (the ids are Worker secrets, never in here: appsai-model.mjs)
     return this.appsAi;
   }
   appsReg() {
@@ -686,6 +688,8 @@ export class Board {
       const r = await this.ideasReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
       return corsJson(r.body, r.status);
     }
+    // 🪪 the public half of the relay's own key (relay-id.mjs), whatever the switches say
+    if (path === PATHS.keys) return new Response(JSON.stringify(await this.relayId().keys()), { headers: { ...CORS_HEADERS, "content-type": "application/json", "cache-control": "public, max-age=60" } });
     // ✍️ /appsai/* — "Describe it" (appsai.mjs): a sentence and at most one app of 24 KB
     if (path.startsWith("/appsai/")) {
       const body = method === "GET" ? {} : await this.readBody(request, 80 * 1024);
@@ -834,6 +838,9 @@ export default {
     if (url.pathname === "/world/config") {
       return new Response(JSON.stringify({ world: W.WORLD, st: Date.now() }), { headers: { ...CORS_HEADERS, "content-type": "application/json", "cache-control": "no-store" } });
     }
+    // 🪪 who the relay is, for Anthropic's sign-in (relay-id.mjs): the card is answered here, the public key by the Board that has the private one
+    if (request.method === "GET" && url.pathname === PATHS.card) return new Response(JSON.stringify(card()), { headers: { ...CORS_HEADERS, "content-type": "application/json", "cache-control": "public, max-age=300" } });
+    if (request.method === "GET" && url.pathname === PATHS.keys) return env.BOARD.get(env.BOARD.idFromName("global")).fetch(request);
     if (url.pathname === "/world/usage") {
       try {
         const r = await env.BOARD.get(env.BOARD.idFromName("global")).fetch(request);

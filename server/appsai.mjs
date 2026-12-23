@@ -5,8 +5,8 @@
 // ADDITIVE like /ideas/*: new HTTP endpoints under /appsai/* on the global Board object + TWO small tables, made only once it is on. An
 // old client never calls it; a new client against an old server gets a 404 on /appsai/config and shows no such row.
 // KILL SWITCHES, world.mjs › WORLD, all shipped 0:  appsAi (the whole thing) · appsAiAds (an ad for more, iPhone app) · appsAiWebAds (the
-// website's) · appsAiSsv (Google's own word for an iPhone ad, instead of the phone's). And without the secret ANTHROPIC_API_KEY it is off
-// whatever the switch says (appsai-model.mjs).
+// website's) · appsAiSsv (Google's own word for an iPhone ad, instead of the phone's). And without the ids of the relay's
+// sign-in (Worker secrets: appsai-model.mjs, relay-id.mjs) it is off whatever the switch says.
 //
 // WHAT IS KEPT: two rows of numbers. appsai_use: her account id, the day, how many builds, misses and ads that day, builds from ads she
 // hasn't used. appsai_money: a day or a month, what it cost, how many. NOT what she typed, not the app, no IP: those are in memory while the
@@ -39,7 +39,7 @@ const DAY = 86400000, HOUR = 3600000;
 export const CONFIG = {
   v: 1,
   // — hers —
-  free: 20, first: 5,           // builds a day · on an account's first day (so a throw-away account isn't worth making, and a new player can try at once)
+  free: 20, first: 20,          // builds a day · on an account's first day (the same: a new player's first day is when it should shine. Throw-away accounts meet ipHour and the money)
   perAd: 5, ads: 4, max: 40,    // builds an ad gives · ads a day · builds a day at the very most
   misses: 20,                   // builds that came to nothing cost her nothing, but the asking costs us: after this many a day, tomorrow
   // — everybody's —

@@ -499,7 +499,7 @@ appsReg().catch(() => {});          // (there from the start: the hello and the 
 // --- ✍️ "Describe it" (appsai.mjs — the SAME code the worker runs, on node:sqlite) --------------------------------------------------
 // Dev / test only: APPSAI=1 switches it on (APPSAI_ADS / _WEBADS / _SSV = 1 its smaller ones); NOTHING HERE ASKS A REAL MODEL: APPSAI_FAKE names a
 // module whose write(messages, { signal, set }) answers in its place (server/appsai-fake.mjs); APPSAI_CFG the numbers; POST /appsai/_clock {offset}.
-let appsAiP = null, appsAiNow = null;
+let appsAiP = null, appsAiNow = null, relayIdP = null;
 function appsAiReg() {
   if (!appsAiP) appsAiP = acctReg().then((A) => Promise.all([import("./appsai.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:"); if (!q || !A) return null;
@@ -697,6 +697,10 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/ads/")) { handleAds(req, res, pathname); return; }
   if (pathname.startsWith("/ideas/")) { handleIdeas(req, res, pathname); return; }
+  if (pathname === "/.well-known/openid-configuration" || pathname === "/.well-known/jwks.json") {          // 🪪 (relay-id.mjs, with a key pair of this process's own)
+    relayIdP = relayIdP || Promise.all([import("./relay-id.mjs"), import("./accounts.mjs")]).then(async ([m, a]) => ({ m, id: m.createRelayId(await a.nodeSql(":memory:")) }));
+    relayIdP.then(async ({ m, id }) => sendBoard(res, 200, pathname === m.PATHS.card ? m.card() : await id.keys())).catch(() => sendBoard(res, 500, { error: "no identity" })); return;
+  }
   if (pathname.startsWith("/appsai/")) { handleAppsAi(req, res, pathname); return; }
   if (pathname.startsWith("/apps/")) { handleApps(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
