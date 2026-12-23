@@ -1337,6 +1337,13 @@ players about it runs as ever. Something of yours that moves behind the pause me
 **A line that dies without a word** (`core/line.js` › `watch`, both nets; test `silentline`): the device's network changed, the page came back, or
 friends are here and nothing has come for 5 s (20 s in the shared world) → one ping; no answer in 4 s → a new socket.
 
+**A host who stands still** (`party/net.js`; test `partyfreeze`). A silent host is replaced after 4 s + 20 of the others' frames, but as a race / trip begins
+every page builds its road and may stand still: until 22 s after GO (`START_PATIENCE`; dash + tag 5 s: they need her from the first coin) her silence counts
+for nothing. Nobody needs the host before the first finish, so one who is really gone holds nobody up; a closed connection counts at once. A page whose
+FRAMES starve (the chip is busy, timers run) sends a heartbeat without a pose once a second, ≤ 15 s (`beat`). And whoever takes over handles what she had
+told the silent host; a host who was replaced tells the new one the game's events only she knew, under their old numbers (`N.own`, `GAME_EVENTS`):
+a finish used to be lost, and two screens showed different results.
+
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
 spatial bus → master), a hard cap (8 voices, 6 on phones/consoles; the quietest is stolen — loops go
