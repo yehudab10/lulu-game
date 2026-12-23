@@ -36,6 +36,7 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 11. **Plain, not flat.** The game is warm and silly, and its menus can smile too. Keep a joke that already reads well.
 12. **American spelling,** in the characters' mouths too: neighbor, color, favor, honor, license, center, curb, tire,
     sidewalk, elevator, parking lot. (Ids, save fields and events keep the spelling they have.)
+    `scripts/guard.js` stops a landing on a British one; `node scripts/american.js --fix` rewrites them.
 13. **Somebody's ✋ says "Talk to …":** write the label `💬 Mordy` and the line reads "Talk to Mordy".
 14. **The way back is ‹:** "‹ Back", "‹ Not now". Never ◀, ⬅ or ←.
 15. **Read it aloud like a ten-year-old would.** If it sounds like a manual or a telegram, rewrite it.

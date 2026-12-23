@@ -146,7 +146,7 @@ export const MORE = {
               ask: "Kings Highway fourteen. Mendel's buyer offers cash. Or we keep it and finally fix the awning. Your call.",
               opts: [O("🏪 'Keep it, fix the awning, lease it properly'", "well", "Patient money. My father's way. He was right about awnings.", { fx: { income: 200, rep: 3 } }),
                      O("💵 'Sell for the cash'", "okay", "Cash is cash. I'll miss the awning. I won't.", { fx: { income: 400, rep: -1 } }),
-                     O("🔥 'Let it sit empty: worth more on paper'", "bad", "(A FOR LEASE sign forever. The block gets a little greyer.)", { fx: { rep: -4 } })] },
+                     O("🔥 'Let it sit empty: worth more on paper'", "bad", "(A FOR LEASE sign forever. The block gets a little grayer.)", { fx: { rep: -4 } })] },
         ],
     },
     paving: {
