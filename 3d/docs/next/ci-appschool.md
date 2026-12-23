@@ -1,0 +1,64 @@
+# ci/appschool — learning to make an app, inside the game (roadmap 82)
+
+The owner, 2026-12-21: "this should be taught in game in a cute way… either at the college or maybe multiple ways like a
+course or from within the kumquat company itself maybe." 2026-12-23: work out how, and build it.
+
+## The idea
+
+**Pip** is the phone's little language, and a pip is the seed in a kumquat. So Kumquat Park has a **greenhouse**: you plant a
+pip there, and an app comes up. (What grows can go to the Grove later.) Every lesson she finishes is a pot on her shelf, with
+her app's own picture on the stake; it gets a leaf, a flower, a kumquat. That shelf is the certificate.
+
+- **Mrs. Kern** teaches (Kern = the seed inside). She is 74, she wrote Pip on the back of a kugel recipe because the engineers'
+  language had nine hundred words ("I raised six children on eleven"), she is never in a hurry and never impressed.
+- **Yanky the intern** (three weeks at Kumquat, nobody has told him what he does) tries every app she makes. He believes
+  whatever an app tells him. He is the joke, the tester, and in lesson 3 the one who "helped" and broke it.
+
+## How a lesson works
+
+A lesson runs in the REAL Workshop (Try + Steps), not in a copy of it: a bar at the bottom of the phone with Mrs. Kern's face,
+one line, at most one button. The bar watches what the app HAS (never which button was pressed), so she may do things in any
+order and write any words. The thing to touch next glows. A wrong turn gets its own line where it happened, and "Put it back".
+While a lesson is on, the Workshop shows only what the lesson needs (no Pip tab, a short list of steps); the rest is there after.
+Every blank that wants words has three ideas to tap, so nobody has to type (thumb, pad).
+
+| # | New idea | Her app afterwards | Good for |
+|---|---|---|---|
+| 1 | words + a button that does something | **"Lost Again"**: says something, a button puts home on her Map | works everywhere, from her phone |
+| 2 | it remembers | the same app counts how often she was lost, and still knows tomorrow | |
+| 3 | a choice (If) | it answers differently after a few times; Yanky broke it, she mends it | |
+| 4 | a list | **"Excuses"**: gives her one, she adds her own | |
+| 5 | asking the game | **"Thirsty"**: her car's fuel, the nearest pump that fits | the pumps |
+| 6 | a small game | **"Catch the Kugel"**, best score kept (buttons in a grid until Pip has the canvas) | |
+| 7 | make it nice, give it away | picture, color, Pip beside the cards ("the same thing, written down") → the Grove's publish button if it's on, else Yanky keeps it | |
+
+She can stop anywhere (it goes on at the same line), do a lesson over, or start any lesson: 2 and 3 bring their own app if she
+has none.
+
+## Where, and how she finds it
+
+1. The greenhouse on the park's plaza (between the food truck and the dome); open whenever it isn't Shabbos / Yom Tov.
+2. After she has met Mrs. Kern, the lessons go on from 📱 Apps, anywhere.
+3. The Kollege in Midwood: the Registrar signs her up for the same lessons, free (second road, same data).
+Pointers, none of them a pop-up: the Workshop's empty page, the apps wall in the visitor center, Rafi + Tova + Noa when asked.
+
+**No phone for it?** Apps need a Kumquat 7 (300 coins). Mrs. Kern lends her the classroom's old one, and she may take it along:
+it runs the apps she makes and nothing else. When she buys a 7 her apps are simply there.
+
+## Decided
+
+- Free, no coins in or out (rule 5). Gives: the apps, the shelf, one badge, people who heard.
+- A lesson's app uses none of the places for her own apps (a full phone can never stop a lesson).
+- `apps/steps.js` + `apps/workshop.js` get one marked hook each (`FRIENDLY`, `COACH`); everything else lives in
+  `features/appschool/`. The friendlier blanks (a count inside words as `{count}`, "more than 3" as three taps, a sound / a
+  place / a station picked from chips) are for every app, not only in lessons.
+- Not in Dina's mode. Other players see her in the greenhouse as in every room; the shelf is her own.
+
+## Steps
+
+1. The greenhouse, Mrs. Kern, Yanky, lessons 1–3, the loan phone, going on from the phone. **First landing.**
+2. The Kollege's road, lessons 4–7, somebody in town who wants an app for the counter and really uses it.
+
+## Status
+
+2026-12-23: plan written, building step 1.
