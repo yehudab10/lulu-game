@@ -7032,7 +7032,7 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
 1.8 MB, NOT in the app: `copy-web.js` stages a fixed list of folders) are fetched when she is in Midwood. Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
 * **It touches nobody's files.** `cut.js` swaps the INDEX of the town's merged clusters for one without the triangles that stand in the block's places; `crowd.js`
   steps in front of the crowd's figure pools (`homes/crowd.js › C.rigs`) and of people spawned one by one (`lulu/npc.js › NPC.live`); `cards.js` takes the flat
-  shutters out of the storefronts' card mesh; the doors copy the town's door matrices, the kerb cars follow `T.pcars`. Colliders, spots and ids are never written. `ctx.artblock.flip(false)` = TODAY, all of it back.
+  shutters out of the storefronts' card mesh; the doors copy the town's door matrices, the kerb cars follow `T.pcars`. The town's own colliders, spots and ids are never written. `ctx.artblock.flip(false)` = TODAY, all of it back.
 * **One material** (`material.js`): atlas × the shop's colour (atlas alpha = how much of it a texel takes) × occlusion baked in the vertices, plain Lambert. Per vertex
   `aks` = kind, slot, how much of the shops' own light falls there after dark. A shop window is a flat quad with a ROOM worked out per pixel from one picture.
 * **One mesh a side** (`block.js › Pile`): each piece is a slice of the index: near, far ("thin" = the same corners, fewer triangles) or not at all; `move(it, matrix)` for a door or a shoved car.
@@ -7044,6 +7044,14 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
 * **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
   her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
 * **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
+* **The self-check** (`check.js` = the decision, no imports; `device.js` = this device's frames, note, storage). With the switch on (or `?artblock=check`) a device sees TODAY
+  first: it times its own frames on the block (windows of 30, the 2 longest dropped, the median window; only like with like: foot / car, along / across, day / night, resolution), then NEW.
+  ≥ 12 % **and** ≥ 1.5 ms longer = TODAY is timed once more (heat); still quicker → today's look, noted in `localStorage.luluLook` per graphics level + `LOOK` (raise it when the look
+  changes: everybody looks again) and the files are let go / never fetched again. The look changes only while the block's box is out of the picture (`seen()`), first time too. The card
+  gives up while NEW stands, the page dies twice with it up (`wake()`), ≤ 2 GB (where the browser says) → today's look. While NEW is timed `gfx.still` keeps AUTO from lowering the
+  resolution (≤ 8 s, never under ~33 fps). `?artblock=1 / 0` force it: not timed, not noted. An error in the hook → today's look for the visit. Test `artblockcheck`.
+* **Street things are solid** (`solid.js`): trees, benches, mailboxes, baskets, hydrants, crates get the collider the town's equal has (same `kind`, same size), tagged `artblock`, added once a
+  town through `T.addCollider`, `off` unless NEW stands (and until she and her car are clear). A new one goes in `block.js › PROPS` AND `solid.js › SOLID`. Test `artblocksolid` (solid, pavement no narrower, doors + the crowd's way free).
 * Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
