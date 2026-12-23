@@ -162,7 +162,7 @@ function build(rt) {
     for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: 5.4 + i * 1.6, z: 3.6 - (i % 2) * 0.8, ry: Math.PI * (i % 2), bag: true, seed: 0.31 * i + 0.1 });
     // where she starts: off the plane (arriving) or in the hall
     if (BG.arriving) { rt.lulu.obj.position.set(X0 + 3.0, 0, -1.2); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = false; }
-    else { rt.lulu.obj.position.set(4.2, 0, 1.4); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = true; }
+    else { rt.lulu.obj.position.set(7.0, 0, 0.6); rt.lulu.obj.rotation.y = -Math.PI / 2; d.stamped = true; }      // (from the street: facing the hall; it was the other way round, and the people at the rail stood between her and the lens)
     setLanes(d, d.stamped);
     BG.arriving = false;
     // ── hotspots ──

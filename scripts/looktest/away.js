@@ -27,11 +27,14 @@ const JFK = async s => {
 const jfkAt = (f, r, h) => PUT(`ctx.airport.debug.world(${f}, ${r})`, 0, 0, `ctx.airport.debug.G().F.yaw(${Math.cos(h).toFixed(3)}, ${Math.sin(h).toFixed(3)})`);
 const ROOM = (go, id) => async s => { await RUN(s); await FOOT(s); await s.g(`(${go}, true)`); await s.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready${id ? ` && window.__interiors.room.def.id === "${id}"` : ""}`, "in the room " + id); };
 const inRoom = (x, z, h) => `(() => { const r = window.__interiors.room; r.lulu.obj.position.set(${x}, 0, ${z}); r.lulu.obj.rotation.y = ${h}; if (ctx.cam.free) ctx.cam.free.yaw = ${h}; ctx.cam.snap && ctx.cam.snap(); return true; })()`;
+// any room by its name: ROOMID=<id> (what `ctx.interiors` calls it) → node away.js room …
+const ANY = process.env.ROOMID || "";
 const LOCAL = f => (x, z, h) => PUT(`(() => { const D = ctx.${f}.debug, sp = D.F ? D.F.spots[0] : D.C.spots[0]; return D.local(sp, ${x}, ${z}, {}); })()`, x, z, h);
 const TOWNID = id => async s => { await RUN(s); await s.g(`(ctx.town.load("${id}"), true)`); await s.until(`__lulu3d.ctx.town.loaded("${id}")`, id); await s.g(`ctx.town.enter({ town: "${id}", speed: 0 })`); await s.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "into " + id); await FOOT(s); };
 
 // place: { go, put(x, z, h) → code, at: [[name, x, z, heading]…] (null = where she arrives), q }
 const P = {
+  ...(ANY ? { [ANY]: { go: ROOM(`ctx.interiors.${ANY}.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`), put: inRoom, at: [["arrive"]] } } : {}),
   manhattan: { go: Q("manhattan"), put: town(), at: [["arrive"], ["broadway", -78, 60, 0], ["gelt", -20, 0, 1.57]] },
   timessq: { go: Q("timessq"), put: town(), at: [["arrive"], ["bowtie", -78.25, 262, 0], ["back", -78.25, 300, 3.14]] },
   coney: { go: Q("coney", "coney"), put: town(), at: [["arrive"], ["boards", -14, 86, 1.4], ["boardsW", -14, 86, -1.4], ["surf", 0, 10, 1.57]] },
