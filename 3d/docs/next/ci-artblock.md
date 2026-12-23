@@ -33,7 +33,22 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 ---
 
-# HAND-OVER (2026-12-22): built, landed, OFF. It waits for the owner
+# ROLLING OUT (2026-12-23, `ci/newlook`)
+**The owner's word.** On the pictures, 2026-12-22: "Seems like a good improvement! Go ahead". Asked which Lulu and whether to roll it out to all players, 2026-12-23: "I can't check the fps rn- I guess do what u think is best." (read in his own message, in the coordinator's session). Decided by the coordinator: roll out step by step; nobody has timed it on a phone, so the phone does.
+
+| step | state |
+|---|---|
+| 1. each device times itself | landed `e983194a`, OFF |
+| 2. street things solid | built + tested, OFF |
+| 3. the block live (MEDIUM + HIGH; LOW if the numbers say so) | |
+| 4. the new people in the towns | |
+| 5. the new Lulu (when she can wear everything) | |
+
+**Step 1, decided:** the numbers and why are at the top of `check.js`. Not a GPU timer (iPhones have none) and no hidden extra renders (a missed frame each): her own frames, as she plays. A device that never gets the same view on both within three rounds keeps NEW, and looks again next time. It has only been tested with made-up frame times + a made-up clock in the real page; no real phone has run it yet.
+
+---
+
+# HAND-OVER (2026-12-22, `ci/artblock`): built, landed, OFF. It waited for the owner
 **Waiting for two answers:** which Lulu (`3d/docs/qa/artblock-lulu.jpg`; today's is the default), and whether NEW runs as well as TODAY on his own phone (`lulu.boats/3d/?artblock=1`, the panel's fps). Nobody switches it on (`SWITCH.on`) without his word.
 **When he says yes:** the roll-out table below, step 1 first; colliders before steps 2–5; `features/town`'s own sheet packed (16 MB back for everybody) before step 2. Going live also means moving `3d/trial/artblock/` where the app's bundle takes it.
 **When he says no to something:** looks = `3d/blender/artblock/paint*.py`, `store.py`, `street.py`, `people.py`; colours + shop rooms = `data.js`; clouds, the line, Lulu = `clouds.js`, `crowd.js › WAITS`, `lulu.js`.
