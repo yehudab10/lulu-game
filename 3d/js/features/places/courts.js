@@ -129,7 +129,7 @@ registerState("placesHearing", {
         const C = H.C;
         if (C) {
             for (const o of H.extra) C.set.scene.remove(o);
-            C.me.obj.visible = true;
+            C.me.obj.visible = true; if (C.prosecutor) C.prosecutor.obj.visible = true;      // (a case may have sent them home: the set is shared)
             for (const j of C.jurors) j.obj.visible = true;
             C.set.hide();
         }

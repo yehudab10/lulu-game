@@ -28,6 +28,7 @@ module.exports = {
     let f = await file(/A tree/); t.check("a tree: 220, and he takes off his glasses", f[0] && f[1] === 220 && (await suit("tree")).st === "filed", String(f)); f = await file(null); t.check("…he won't file two at once", f[1] === 0 && !(await suit("bird")));
     let r = await hear("tree", [/It started it/, /Thank you, tree/], ["tree", "grossman"]); t.check("Lulu against a tree: the tree is there, and Mr. Grossman", /tree/.test(r.label) && r.who.includes("tree") && r.who.includes("grossman") && r.asked === 2, r.who.join());
     t.check("she says what she picked, the first word too", /It started it/.test(r.said)); t.check("two good answers: gift tax, half off", r.paid === 60 && r.s.st === "heard" && r.s.good === 2 && /gifts/.test(r.said), `${r.paid}`);
+    t.check("the court's own prosecutor is back in his place for the next one", await t.L(`import("./js/features/law/court.js").then(m => m.courtStage()).then(C => C.prosecutor.obj.visible && C.me.obj.visible)`));
     t.check("the town heard", await g(`!!ctx.talk.has("bigshotSuit")`));
 
     // ── a bird ──
