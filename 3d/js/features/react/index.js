@@ -26,7 +26,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
 import { LIFE } from "../town/life.js";
-import { SWITCH, ID, FACTS, GROUPS, TUNE, SEEN, SEEN_NONE, NOT_NOW, NOT_NOW_REPLY, TELL, VOICE, PAPER, FAVOUR } from "./data.js";
+import { SWITCH, ID, FACTS, GROUPS, TUNE, SEEN, SEEN_NONE, NOT_NOW, NOT_NOW_REPLY, TELL, SAW, ALIAS, VOICE, PAPER, FAVOUR } from "./data.js";
 import { CAST, OVER, person, addPerson, whereAt } from "./cast.js";
 import * as R from "./rules.js";
 import * as ST from "./stances.js";
@@ -177,7 +177,10 @@ function holdFor(row) {
 // ── deeds: what she did + who saw it (landing 4's gossip grows `w`) ──
 /** Record a deed: marks { fact: ± }, the people who saw it, the group it belongs to. */
 export function did(kind, marks, witnesses = [], group = "") {
-    if (!live() || !marks || !Object.keys(marks).some(k => marks[k])) return null;
+    if (!live() || !marks) return null;
+    for (const k of Object.keys(marks)) if (ALIAS[k]) { marks = Object.assign({}, marks, { [ALIAS[k]]: (marks[ALIAS[k]] || 0) + marks[k] }); delete marks[k]; }
+    if (!Object.keys(marks).some(k => marks[k])) return null;
+    if (!witnesses.length) { const row = SAW.find(r => kind === r[0] || String(kind).startsWith(r[0] + ":")); if (row) witnesses = row[1]; }
     const d = { k: kind, m: Object.assign({}, marks), w: witnesses.filter(Boolean), g: group || (witnesses[0] && person(witnesses[0]).group) || "", d: S.played, at: now() };
     S.deeds.push(d);
     while (S.deeds.length > TUNE.deeds) S.deeds.shift();

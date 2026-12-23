@@ -43,6 +43,9 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
 - Somebody whose shop is shut, or whose front nobody has taken, takes another way (`ways`): asking for every door on her errand to be open kept
   half of Kings Highway at home, and the first test let it through because it only counted who was left.
 
+- `features/connect/talk.js` (ci/polish-connect) landed the same idea the same day under the same name, `ctx.talk`. Both stay: theirs speaks to her
+  face and goes first, mine became `ctx.blocktalk` (overheard, children, doors, the dinner table, herself). `ctx.talk.waiting(kind)` is new.
+
 ## Next
 1. The one long frame walking into a house (row 7). 2. Lakewood on foot at every hour. 3. NEW MOVE card over the ROLL! float (upright + sideways).
 4. The 23 "Accountant · Lawyer" and 12 "Dentist upstairs" doors: a bell with somebody answering, at least.

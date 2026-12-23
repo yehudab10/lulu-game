@@ -2647,7 +2647,7 @@ function chatter(dt) {
         if (!hasBubble(F.lulu.obj) && !F.chase) {
             // (in a town: the street she's on and what she's been up to — memory/talk.js; "where do I get a CAR" is the highway's, and her own car
             //  may be right there)
-            const own = ctx.town && ctx.town.active && ctx.talk ? ctx.talk.musing() : null;
+            const own = ctx.town && ctx.town.active && ctx.blocktalk ? ctx.blocktalk.musing() : null;
             bubble(F.lulu.obj, own || pick(L.FOOT_LULU_CHAT), own ? 2.6 : 2.0);
         }
     }

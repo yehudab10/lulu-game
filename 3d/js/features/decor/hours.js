@@ -108,7 +108,7 @@ export function people(o) {
         put("abba", "lawAbba", "Abba");
         rt.hot({ id: "abba", who: "abba", track: true, r: 1.5, label: "💬 Talk to Abba", action: async rt2 => {
             const q = rt2.byId.abba; if (q && q.pose.sleep) q.pose.sleep = false;
-            const l = part !== "evening" && ctx.talk && Math.random() < 0.6 ? ctx.talk.line("abba") : null;
+            const l = part !== "evening" && ctx.blocktalk && Math.random() < 0.6 ? ctx.blocktalk.line("abba") : null;
             await rt2.say("Abba", l || pick(ABBA[part] || ABBA.rest), { emoji: "👨", person: q });
             if (q && C.abba.sleep && !rt2.disposed) rt2.wait(4).then(() => { if (!rt2.disposed) q.pose.sleep = true; });
         } });
@@ -151,7 +151,7 @@ function dinner(rt, seat) {
         try {
             if (D.ate) await say("ima", pick(SECONDS));
             else {
-                const about = ["ima", "abba", "dina"].map(w => [w, ctx.talk ? ctx.talk.line(w, { fresh: true }) : null]).filter(x => x[1]);
+                const about = ["ima", "abba", "dina"].map(w => [w, ctx.blocktalk ? ctx.blocktalk.line(w, { fresh: true }) : null]).filter(x => x[1]);
                 if (about.length) for (const [w, l] of about) await say(w, l);
                 else for (const [w, l] of pick(TABLE)) await say(w, l);
                 let healed = false;
@@ -169,6 +169,6 @@ function dinner(rt, seat) {
 export function hello(rt, part) {
     const ima = rt.byId.ima;
     if (part === "late" && ima) { ima.pose.sleep = false; }
-    const own = part !== "late" && ctx.talk && Math.random() < 0.6 ? ctx.talk.line("ima") : null;
+    const own = part !== "late" && ctx.blocktalk && !ctx.blocktalk.hasNews("ima") && Math.random() < 0.6 ? ctx.blocktalk.line("ima") : null;
     return own || (HELLO[part] ? pick(HELLO[part]) : null);
 }

@@ -260,8 +260,8 @@ function build(rt) {
         const ima = rt.byId.ima;
         if (part !== "afternoon") said = said || hello(rt, part);
         // (one line from Ima per visit: the move-out stage's, else her usual)
-        // (…or what the whole block has already told her about today: memory/talk.js)
-        if (ima) rt.bubble(said || (ctx.talk && Math.random() < 0.7 && ctx.talk.line("ima")) || pick(LINES.ima), ima.p.obj, 3.4);
+        // (…or what the whole block has already told her about today: memory/talk.js. With real news waiting — connect/talk.js — it's only a hello: that comes next)
+        if (ima) rt.bubble(said || (ctx.blocktalk && !ctx.blocktalk.hasNews("ima") && Math.random() < 0.7 && ctx.blocktalk.line("ima")) || pick(LINES.ima), ima.p.obj, 3.4);
     });
 }
 
@@ -328,7 +328,7 @@ async function frontDoor(rt) {
 async function talkIma(rt) {
     const V = rt.data.V;
     const extra = ctx.moveout && ctx.moveout.imaLines ? ctx.moveout.imaLines() : [];
-    const lines = extra.length && V.said % 2 === 0 ? extra : LINES.ima, about = V.said % 2 === 0 && ctx.talk ? ctx.talk.line("ima") : null;
+    const lines = extra.length && V.said % 2 === 0 ? extra : LINES.ima, about = V.said % 2 === 0 && ctx.blocktalk ? ctx.blocktalk.line("ima") : null;
     V.said++;
     await rt.say("Ima", about || pick(lines), { emoji: "👩", person: rt.byId.ima });
 }
@@ -346,7 +346,7 @@ async function dinaRoom(rt) {
 async function talkDina(rt) {
     const V = rt.data.V;
     V.dinaSaid = (V.dinaSaid || 0) + 1;
-    const lines = V.dinaSaid === 1 ? ["Shhh! This is the part where the dog finds the cat. 📺", ...LINES.dina] : LINES.dina, about = V.dinaSaid % 2 === 1 && ctx.talk ? ctx.talk.line("dina") : null;
+    const lines = V.dinaSaid === 1 ? ["Shhh! This is the part where the dog finds the cat. 📺", ...LINES.dina] : LINES.dina, about = V.dinaSaid % 2 === 1 && ctx.blocktalk ? ctx.blocktalk.line("dina") : null;
     await rt.say("Dina", about || pick(lines), { emoji: "👧", person: rt.byId.dina });
 }
 

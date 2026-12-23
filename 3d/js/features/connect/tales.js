@@ -1,0 +1,240 @@
+// features/connect/tales.js — 🗣️ THE TALK OF THE TOWN, as data (ci/polish-connect, roadmap 92; the owner 2026-12-23: "Connecting
+// everything together"). What she does in one place, said back to her by somebody in ANOTHER one. No system is announced: a
+// person says it, once. The engine is talk.js; the pure rules are at the bottom (tested in node: scripts/tests3d/talkrules.js).
+//
+// A TALE: { id,
+//   on: an event (or a list) + if(e) → bool   |   stat: a counter of the shared save (it went up)
+//   big: 1 (small talk) · 2 (news) · 3 (everybody has heard)     → how long it is fresh (FRESH) and who picks it first
+//   what: "rode the Krechtzer"  — after "Lulu …" and after "you …" ({her} → her / your, {she} → she / you, {herself})
+//   marks / saw: what react makes of it (its five facts) + the CAST ids who saw it → the story travels to the group chat
+//   not: rooms where nobody brings it up (it happened there)
+//   say: { kind: [lines] } — kinds: KINDS below; `any` = everybody. A kind without a line of its own uses HOW[kind] + what.
+//   v(e): what the line needs to know ({n}, {name}…) }
+// Only what somebody could have SEEN: a clean, unseen crime is never here. Nothing about Torah, a holy place or a child as a
+// joke; nobody real. A line is short enough for a bubble (≤ 120 characters) and never names a system.
+
+/** Who is talking: a room's person, a passer-by, Ima. */
+export const KINDS = ["street", "ima", "food", "bar", "law", "money", "hall", "shop", "travel", "desk"];
+
+/** How each kind brings up a tale it has no line of its own for. {what} is in the "you" form. */
+export const HOW = {
+    street: ["Wait. Aren't you the one who {what}?", "My sister-in-law says you {what}. Is it true? Don't tell me. Tell me.", "You {what}! I heard it from three people. Two of them were there."],
+    ima: ["So. You {what}. I had to hear it from Mrs. Glick.", "I heard you {what}. I'm not saying anything. This is me not saying anything."],
+    food: ["You {what}? Sit. You'll tell me while it's hot.", "Everybody in the line is saying you {what}. I said, she eats here."],
+    bar: ["Word in here is you {what}. The stool's yours.", "Somebody at the end of the bar says you {what}. It gets better every time."],
+    law: ["You {what}. It isn't illegal. I looked it up.", "We heard you {what}. The desk had a vote on whether to believe it."],
+    money: ["I understand you {what}. I don't put that on a form. I just like to know.", "You {what}? Interesting. That's not on your statement."],
+    hall: ["You're the one who {what}. There's no form for that. I checked twice."],
+    shop: ["You {what}! I told my whole family I know you.", "Is it true you {what}? Take your time. Look around. But is it true?"],
+    travel: ["You {what}? Even here we heard."],
+    desk: ["You {what}? People were talking about it by the coffee machine.", "Somebody upstairs says you {what}. Good. Keep it off the carpet."],
+};
+
+/** Real days a tale stays fresh, by `big`. */
+export const FRESH = { 1: 2, 2: 5, 3: 14 };
+
+const s = (id, stat, big, what, say, o = {}) => Object.assign({ id, stat, big, what, say }, o);
+const e = (id, on, iff, big, what, say, o = {}) => Object.assign({ id, on, if: iff, big, what, say }, o);
+
+export const TALES = [
+    // ── 🎡 Coney Island ──
+    e("krechtzer", "coneypark:ride", x => x.id === "krechtzer", 2, "rode the Krechtzer and screamed the whole way", {
+        street: ["That was YOU on the Krechtzer? I heard you from the boardwalk. My ice cream heard you."],
+        ima: ["The Krechtzer?! That thing is older than your Zeidy, and it creaks more. …Was it fun?"],
+        food: ["You went on the Krechtzer? Wait ten minutes before you eat. Trust me. We've had incidents."],
+        law: ["We got four calls about screaming at Coney. I said, that's not a crime, that's Lulu."] }, { marks: { wild: 1 }, saw: ["yossi"] }),
+    e("wheel", "coneypark:ride", x => x.id === "wheel", 1, "went up in the Gantze Wheel", {
+        street: ["Somebody waved at the whole borough from the top of the Gantze Wheel. That was you?"], ima: ["From the top of that wheel you can see our roof. Did you see the gutter? Tell your father about the gutter."] }),
+    e("skee", "coneypark:game", x => x.id === "skee" && x.place === 1, 1, "won the Great Herring Dash", {
+        food: ["The herring champion! Your herring's name was on everybody's lips. Not literally."], bar: ["Won the Herring Dash, I hear. A fish carried you. No shame in it."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
+    e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
+        street: ["The seagull took it right out of your hand! I have it on video. Slow motion."], food: ["I heard about the seagull. This one I'm wrapping double."], ima: ["A BIRD ate your lunch? Sit down. I made too much anyway."] }),
+    s("coneySun", "coneySunsets", 1, "stayed for the sunset at Coney", { ima: ["Mrs. Fruchter saw you on the boardwalk at sunset, sitting quietly. She called to ask if you're sick."] }),
+
+    // ── 🎭 the stage, the screen, the mic ──
+    s("onStage", "onStage", 2, "was up on the stage at the Schmaltz", {
+        food: ["You were on STAGE! My wife cried. At the ticket price, but also at you."], money: ["I saw you at the Schmaltz. Lovely. We don't lend to actors, but lovely."],
+        shop: ["I know you from the THEATER! Which one were you? No, wait. The radiator!"], law: ["My captain saw your show. He says you should turn yourself in for the second act."] }, { marks: { wild: 1 }, saw: ["feldman"], not: ["schmaltz"] }),
+    s("ownShow", "ownShows", 3, "put on {her} own show on Broadway", {
+        street: ["A whole show, with your NAME on it? I told everybody I used to see you buy milk."], money: ["You produced a show? With your own money? …May I ask, is there any left?"],
+        hall: ["The one with the show! My sister wants to be in the next one. She can't sing. You should know that first."] }, { marks: { wild: 1, trusted: 1 }, saw: ["rubin", "gold"], not: ["schmaltz"] }),
+    e("comedyKill", "comedy:played", x => x.q === "kill" || x.q === "good", 2, "made the whole Potato Cellar laugh", {
+        street: ["Say something funny! …No? They told me you were funny."], bar: ["You were at the Cellar with a microphone, and they LAUGHED. In here we only laugh at people."],
+        ima: ["You stood up in a basement and told jokes about ME? …Did they laugh? Which one?"], food: ["The comedian! Do the one about the mother. My mother's in the back, she wants to hear it."],
+        law: ["So you're funny now. Try one on the sergeant. He hasn't laughed since the budget."] }, { marks: { wild: 1 }, saw: ["schlomo"], not: ["potatoCellar"] }),
+    e("comedyDie", "comedy:played", x => x.q === "die", 1, "died on stage at the Potato Cellar", {
+        bar: ["Heard about the Cellar. It happens. A man in there once got booed by his own shoes."], ima: ["They didn't laugh? They have no taste. It's a basement! Eat something."], street: ["I was there last night. At the Cellar. …I clapped. I want you to know I clapped."] }, { saw: ["schlomo"], not: ["potatoCellar"] }),
+    s("film", "filmParts", 2, "got into a movie at the Dent", {
+        street: ["You were in the MOVIE! Behind the man, next to the lamp! I screamed!"], ima: ["I bought eleven tickets. I pointed at the screen. They asked me to stop pointing."],
+        food: ["The movie star! For you, the good napkins."], shop: ["I saw you in the picture! In that one you should have worn something of ours."] }, { marks: { trusted: 1 }, saw: ["malka", "moti"], not: ["dent"] }),
+    s("busk", "footBuskCheers", 1, "danced for a crowd on the sidewalk", { street: ["You dance on the SIDEWALK. In shoes like that. I respect it."] }),
+    e("billboard", "adspend:face", () => true, 2, "was on the big screen in Times Square-ish", {
+        street: ["Your FACE! Forty feet high! You could see what you had for breakfast!"], ima: ["They put you on a building, and your hair like that? You couldn't call me first?"],
+        money: ["I saw you on the screen by the square. Very large. Is it steady work?"], shop: ["You're the girl from the SCREEN! Stand by the window a minute. Just stand there. It's good for business."] }, { saw: ["yossi", "gold"] }),
+    e("ball", "timessq:midnight", () => true, 2, "was under the ball at midnight", { street: ["You were there when the ball came down! I saw the back of your head! I knew it from the hair."] }),
+
+    // ── 🏃 sports, games, silly things ──
+    e("lanes", "lanes:over", x => x.total >= 150, 2, "bowled a {n} at the Lanes", {
+        street: ["A {n}! At the Lanes! Sheldon has been telling people like it was his."], bar: ["A {n}, they say. Around here nobody breaks 90 and we blame the floor."], ima: ["A {n}? Is that good? Sheldon's mother says it's good."] }, { v: x => ({ n: x.total }), marks: { trusted: 1 }, saw: ["sheldon"], not: ["lanes"] }),
+    s("jackpot", "arcadeJackpot", 1, "emptied the ticket machine at the arcade", { street: ["My nephew says you emptied the ticket machine. He's eight. You're his hero. Buy him a slush."] }, { saw: ["yanky"], not: ["arcade"] }),
+    s("ringWin", "ringWins", 2, "won a fight at Pincus's Gym", {
+        street: ["I heard about the ring. I'm crossing the street now. Out of RESPECT."], ima: ["Boxing. My daughter, boxing. …Did you WIN? Not that it matters. Did you?"],
+        bar: ["Heard you won at Pincus's. Big Schlomo wants to shake your hand. Carefully."], law: ["You're the one who won at Pincus's. Good. Keep it in the ring, champ."], food: ["Champ! Extra protein. It's cheese. It's all cheese."] }, { marks: { feared: 1 }, saw: ["pincus", "schlomo"], not: ["ruckusgym"] }),
+    s("raceWin", "partyWins", 1, "won a race on the highway", { bar: ["Fast, they tell me. Slow down when you order."], law: ["We hear you won a race. We didn't hear WHERE. Let's keep it that way."] }),
+    s("parking", "parkingMaster", 2, "parked like a master", { street: ["YOU'RE the parker! My husband talks about that spot. He dreams about it."], shop: ["They say you can park anything anywhere. Can you come outside with me for one second?"] }, { marks: { trusted: 1 }, saw: ["grossman"] }),
+    s("freeThrows", "useitFreeThrows", 1, "shot hoops in the schoolyard", { street: ["I saw you at the hoop! You need to bend the knees. Everybody needs to bend the knees."] }, { saw: ["yanky"] }),
+    s("geese", "duckParades", 1, "stopped traffic for some ducks", { street: ["You stopped a whole STREET for ducks. My soup got cold. It was worth it."], law: ["Stopping traffic for ducks. Technically I should. I'm not going to."] }, { marks: { generous: 1 }, saw: ["pincus"] }),
+
+    // ── 🐐 animals ──
+    e("adopt", ["petstore:adopt", "pets:adopt"], () => true, 2, "took home a pet called {name}", {
+        street: ["You got a pet! {name}! That's a name? That's a NAME."], ima: ["An animal in the house. {name}. Does {name} eat brisket? I'm only asking. It's on the counter."],
+        food: ["I heard about {name}. Here. For {name}. Don't you eat it. I know you."] }, { v: x => ({ name: (x.pet && x.pet.name) || x.name || "the little one" }), marks: { generous: 1 }, saw: ["yanky"], not: ["petstore"] }),
+    s("showWin", "petShows", 2, "showed a pet at the pet show", { street: ["You were in the pet show! My sister's canary was ROBBED. But mazel tov."] }, { not: ["petShow", "petstore"] }),
+    e("goatHome", "animals:home-safe", () => true, 2, "caught the goat that got out and walked it home", {
+        street: ["The GOAT lady! It ate my begonias. I'm not angry. Were they good? Did it say?"], food: ["You caught that goat? It ate my specials board! TWO specials!"], hall: ["The goat. There's a file. It's a long file. Part of it is missing. It ate it."],
+        ima: ["You walked a GOAT home. Wash your hands. Then wash them again."], law: ["You're the one who brought the goat in. It's more than my partner managed."] }, { marks: {}, saw: ["pincus", "moti"] }),
+    s("eggs", "farmPets", 1, "was out at Kugel Acres with the animals", { ima: ["You smell like a farm. Shoes OFF. …Did you bring eggs?"], food: ["You were at the farm? Next time ask what they want for a dozen. My guy is a thief."] }, { marks: { generous: 0 } }),
+
+    // ── 🤝 good deeds ──
+    s("helped", "communityHelped", 1, "stopped to help a stranger", {
+        street: ["You helped that lady with the flat! She's my cousin! Everybody's my cousin!"], ima: ["A woman I don't know called to thank me for raising you. I cried. Eat."], food: ["You're the one who stops for people. The soda's on me. I mean it. Not the big one."] }, { marks: {}, saw: ["feldman"] }),
+    e("snatcher", "heist:snatch", x => x.phase === "caught", 2, "ran down a purse snatcher", {
+        street: ["You CAUGHT him! In that skirt! I was going to run also. I was about to."], law: ["That's your second job, catching our snatchers? We could use the overtime back."], ima: ["You CHASED a thief? What if he turned AROUND? …I told everyone. They're very impressed."],
+        shop: ["The one who caught the snatcher! In my store you never wait in line."] }, { marks: { trusted: 1 }, saw: ["pomerantz", "grossman"] }),
+    e("foil", "heist:robbery", x => x.phase === "foiled", 3, "stopped a robbery", {
+        street: ["You stopped a ROBBERY! What was going through your mind? Nothing? That's what I thought."], ima: ["I had the TV on. They said 'a local girl.' I said to the TV: put on a SWEATER."],
+        money: ["You're the young lady from the robbery. From the good side of it. Whatever you need, you ask for me."], law: ["Nice work on that robbery. I wrote 'a civilian.' The captain crossed it out and wrote 'Lulu.'"],
+        shop: ["You stopped those robbers! With what? With your FACE? Take a candy. Take two."] }, { marks: { trusted: 1 }, saw: ["teller", "pomerantz"] }),
+    s("returned", "airportBagsReturned", 1, "gave back a lost suitcase at JFK", { travel: ["You're the one with the suitcase! The man cried. He had a kugel in there."] }, { marks: { trusted: 1 } }),
+    e("chessed", "sem:chessed", () => true, 1, "went to sit with Mrs. Ganz", { ima: ["Mrs. Ganz's daughter called me from Jerusalem to say what a daughter I have. I said: which one?"], travel: ["You visit Mrs. Ganz? She tells everyone. She makes you taller every time."] }, { marks: { generous: 1 }, saw: ["ruchie"] }),
+    e("seat", "subway:seat", () => true, 1, "gave up {her} seat on the Q", { street: ["You gave up your SEAT. On the Q. At rush hour. I told my children there are still people."] }, { marks: {}, saw: ["feldman"] }),
+
+    // ── 💼 work ──
+    e("shift", "earn:shift", x => x.phase === "done", 1, "worked a shift on the avenue", { street: ["I saw you in the apron! It suits you. Everything suits you when you work."], ima: ["Mrs. Glick saw you WORKING. She called me. We were both sitting down, thank God."] }, { marks: { trusted: 0 } }),
+    e("hired", "careers:role", x => x.how === "hired" && x.rank > 0, 2, "got a real job", {
+        street: ["A real job! With a badge and a chair? My son has neither."], ima: ["A JOB with a TITLE! I'm not crying. I'm calling everybody, and then I'm crying."], food: ["Working girl! What do you want on it? You've got a salary now, live a little."],
+        money: ["Employed! Wonderful. That's my favorite word. It goes right on the first line."] }, { marks: { trusted: 1 }, saw: ["ima", "rubin"] }),
+    e("promoted", ["careers:role", "corp:promote"], x => x.how === "promoted" || x.rung > 0, 2, "got promoted", {
+        street: ["Promoted! Look at you. You're walking like it, too."], ima: ["Promoted. Of course. I said it the day you were born. I said: this one, management."], food: ["The boss is here! Move, everybody, the boss is here. What can I get you, boss?"],
+        money: ["I hear there's a new title. Titles come with numbers. I like numbers."], bar: ["Promoted? Then the round's on you. I don't make the rules. I do, actually."] }, { marks: { trusted: 1 }, saw: ["ima"] }),
+    e("fired", ["careers:role"], x => x.how === "fired", 2, "got fired", {
+        street: ["I heard about the job. Their loss! …What did you DO?"], ima: ["Fired. So? Your uncle was fired from four places, and today he owns one of them. Sit."], bar: ["Fired, huh. This one's half price. You can have the bottom half."],
+        food: ["They let you go? Here. On the house you can't afford. Eat."], money: ["I understand there's been a change in your… employment. We'll just leave that box empty for now."] }, { marks: { trusted: -1 }, saw: ["rubin"] }),
+    s("grad", "kollegeGraduated", 3, "graduated", {
+        street: ["Mazel tov, the graduate! What did you study? Don't explain it. Just mazel tov."], ima: ["The diploma is on the wall. The wall is in the living room. People walk in and it's the first thing."],
+        food: ["A graduate! Now you can read the menu to my father-in-law."], hall: ["Congratulations on the degree. You'll still need the form."] }, { marks: { trusted: 1 }, saw: ["ima", "rubin"], not: ["kollege"] }),
+    e("semGrad", "purpose:graduated", () => true, 3, "finished {her} year in Jerusalem", { street: ["A whole YEAR in Jerusalem! Say something in Hebrew. …That's 'falafel.' Good enough."], ima: ["A year away and she comes back thinner. I'm fixing it. Sit."] }, { marks: { trusted: 1 }, saw: ["ima", "ruchie"] }),
+    e("byline", "careers:news", () => true, 1, "wrote a story in the Shmooze", { street: ["I read your story in the Shmooze! You spelled my cousin's name wrong. She's thrilled."], hall: ["You write for the Shmooze. I have no comment. That's not a comment."] }, { saw: ["kvetchman"] }),
+    e("election", "careers:election", x => x.phase === "shown" && x.won, 3, "won the election", {
+        street: ["Madam MAYOR! There's a pothole outside my house. I named it. Its name is your name now."], ima: ["My daughter the MAYOR. The garbage still goes out on Tuesday. Even for the mayor."], food: ["Your Honor! For you, a corner slice. Everybody wants the corner. That's politics."],
+        law: ["Madam Mayor. The boys painted the bench. Don't sit on the bench."], bar: ["The mayor drinks here! Somebody hide the thing. YOU know the thing."] }, { marks: { trusted: 1 }, saw: ["ima", "kvetchman", "teitelbaum"], not: ["cityhall"] }),
+    e("lostRace", "careers:election", x => x.phase === "shown" && !x.won, 2, "ran for mayor and lost", { street: ["I voted for you. …I MEANT to vote for you. There was a line."], ima: ["They don't deserve you. The other one has a weak chin. Eat."], bar: ["You ran, you lost, you're here. That's every great leader I've ever poured for."] }, { saw: ["kvetchman"] }),
+
+    // ── 🏢 money and big business ──
+    e("bell", "ipo:bell", () => true, 3, "rang the bell on Gelt Street", {
+        street: ["You rang the BELL! With the confetti! Lend me five dollars. I'll buy a share."], ima: ["You sold pieces of your company to STRANGERS? Which piece? …Did you wear the good shoes?"],
+        food: ["A public company! I bought one share. I check it every hour. You're down a penny. What HAPPENED?"], money: ["I watched your bell this morning. I rang the little one here on the desk. It isn't the same."],
+        shop: ["The one from the Exchange! I should charge you more. I'm not saying I will. I'm saying I should."] }, { marks: { trusted: 1 }, saw: ["teller", "sal", "kvetchman"] }),
+    e("ipoCaught", ["ipo:caught", "finance:caught", "corp:caught"], () => true, 3, "got caught cooking the books", {
+        street: ["Is it true about the books? I don't even know what books. I just heard 'the books.'"], ima: ["They said it on the RADIO, Lulu. I turned it off. Then I turned it back on. Sit down."],
+        money: ["We'll… need two signatures from you from now on. Both of them yours. In front of me."], law: ["The Commission called. They used a lot of words. You owe somebody a very big apology."],
+        food: ["You pay cash today, yes? It's nothing personal. It's a little personal."] }, { marks: {}, saw: ["kvetchman"] }),
+    e("chair", "corp:chair", () => true, 3, "took over the big chair", { street: ["You run the whole COMPANY? My nephew works there! He's terrible! Keep him!"], ima: ["The boss of a company. And who made you practise on your brothers and sisters? You're welcome."], money: ["Madam Chair. Would you like the good pen?"] }, { marks: { trusted: 1 }, saw: ["ima", "kvetchman"] }),
+    e("shopOpen", "playershops:open", () => true, 3, "opened {her} own shop", {
+        street: ["The new store is YOURS? I looked in the window. I liked it. I didn't buy, but I liked it."], ima: ["A store! I'm sending everybody. I told them: don't bargain with my daughter. Bargain a little."], food: ["A neighbor in business! Advice: never let your brother-in-law near the register."],
+        money: ["A business owner. Bring me the receipts in a shoebox. Everybody uses a shoebox."] }, { marks: { trusted: 1 }, saw: ["moti", "rubin"], not: ["playershop"] }),
+    e("house", "realestate:owner", x => x.to === "lulu", 3, "bought a house", {
+        street: ["You BOUGHT it? In this market? What did you pay? Don't tell me. TELL me."], ima: ["Your own house. So far from me. Four blocks! I'm bringing curtains."], food: ["A homeowner! Now you can complain about the taxes with the rest of us."],
+        money: ["A property! Congratulations. You are now interesting to us."], hall: ["A homeowner. Welcome. You'll be hearing from us. Every year."] }, { marks: { trusted: 1 }, saw: ["lefkowitz", "gold"] }),
+    e("lostHouse", "realestate:owner", x => x.from === "lulu" && x.why === "foreclosed", 3, "lost {her} house to the bank", { street: ["I heard about the house. I'm so sorry. Is the washing machine still in it?"], ima: ["Your bed is made. I never unmade it."], bar: ["Banks. Sit. This one's on the house. Sorry. Bad choice of words."] }, { saw: ["lefkowitz", "teller"], not: ["bank"] }),
+    s("route", "routeMachines", 1, "put out a vending machine", { street: ["That machine on the corner is YOURS? It took my dollar. I'm not upset. I'd like to talk about it."], food: ["You put a snack machine on my block. We're still friends. We're friends with a machine between us."] }),
+    e("hits", "adspend:result", x => x.kind === "hit", 2, "made an ad everybody is humming", { street: ["That ad of yours is stuck in my HEAD. Get it OUT."], shop: ["Your ad! My husband sings it in the shower. I've had enough. How much for one like that?"] }),
+    e("ride", "works:open", () => true, 3, "built something and opened it", { street: ["You BUILT that? I stood on it. I jumped on it. It held. Mazel tov."], ima: ["I went to see what you built. I told the whole line I'm your mother. They let me go first."], hall: ["The thing you built. It has a permit? …I'll pretend I asked."] }, { marks: { trusted: 1 }, saw: ["lefkowitz", "yanky"] }),
+    e("idea", "bigidea:end", x => x.st === "stands" && !x.by, 3, "talked the whole town into {her} idea", { street: ["Your idea! I was against it. I'm for it now. Ask me tomorrow."], hall: ["Your… idea. We had to buy a new folder."], bar: ["Half this bar is for your idea and half against. I sell to both. Keep having them."] }, { saw: ["kvetchman", "teitelbaum"] }),
+    e("party", "highlife:party", () => true, 2, "threw a party everybody is still talking about", { street: ["I heard about the PARTY. I wasn't invited. I'm fine. I'm FINE."], bar: ["That party of yours emptied my bar for a night. Next time hire my bartender. It's me."], law: ["We had nine noise complaints about your party. Two of them were from people AT it."] }, { marks: { wild: 1 }, saw: ["gold"] }),
+    e("penthouse", "highlife:penthouse", x => x.on, 3, "moved into a penthouse", { street: ["A PENTHOUSE. Do you still buy milk like a person?"], ima: ["The elevator opens in the APARTMENT? So who do I say hello to in the hall?"] }, { saw: ["lefkowitz"] }),
+    e("bigwin", ["casino:jackpot"], x => x.win >= 500, 2, "won {n} at the casino", {
+        street: ["{n}! In ONE night! I also have a system. My system is I stay home."], ima: ["You won. Good. Now you stop. That's how winning works: you STOP."], money: ["A deposit that size, in chips. The chips we can't take. We did try."], food: ["The big winner! Today you can afford the olives."] }, { v: x => ({ n: x.win.toLocaleString("en-US") }), saw: ["lenny", "sal"], not: ["casino"] }),
+    s("lottoWin", "lottoWins", 1, "won on a scratch ticket", { street: ["You won on a ticket! From WHICH store? What time? Which HAND did you scratch with?"] }),
+
+    // ── 🚓 trouble (only what people saw) ──
+    e("booked", "law:booked", () => true, 2, "spent a night in a cell", {
+        street: ["You were ARRESTED? What's it like? Is there really only one blanket?"], ima: ["A night in a CELL. Did they feed you? What did they feed you? …Dry? They gave it to you DRY?"], food: ["First meal out? I'll make it a good one. Don't tell me what they gave you in there."],
+        money: ["We heard. The bank forgives. The computer doesn't. Give it a week."], shop: ["You can look around. I'll just… stand here. Next to you. While you look."], hall: ["You're back. We kept your place in line. We're a government. The line didn't move."] }, { marks: {}, saw: ["pomerantz"], not: ["police"] }),
+    e("escaped", "cop:chase", x => !x.active && x.result === "escaped", 2, "outran the police", {
+        street: ["Six cars! I counted! You went past my window like a DRYER on the loose!"], bar: ["I didn't see you, you weren't here, and that isn't your car outside. What'll it be?"], ima: ["The police drove past the house four times looking for a girl who looks like you. I gave them cake."],
+        food: ["Eat fast. I say that to everybody today. No reason."] }, { marks: {}, saw: ["yossi", "knish"], not: ["police"] }),
+    e("jailbreak", "law:release", x => x.how === "escape", 3, "walked out of jail without asking", { street: ["You broke OUT? How? Don't tell me, they'll ask me. Was it a spoon?"], bar: ["The great escape herself. Sit with your back to the wall. That's the good wall."], ima: ["They have your picture up. It's not even a nice picture. I called to complain."] }, { marks: {}, saw: ["knish", "schlomo"], not: ["police"] }),
+    e("bust", "heist:job", x => x.phase === "busted", 3, "got caught robbing a bank", { money: ["You may stand. THERE. Behind the plant. And your hands stay on the plant."], ima: ["A BANK, Lulu. We have a savings account there. How do I show my face at the savings account?"], street: ["Is it true about the bank? They say you held the door for a lady on the way out. That's nice, at least."], shop: ["Oh. It's you. Hello. The register is empty. I just remembered. It's empty."] }, { saw: ["teller", "kvetchman"], marks: {} }),
+    s("lifted", "shopsLiftedSeen", 1, "left a store without paying", { shop: ["Pockets. I'm not saying anything. I'm just saying: pockets."], food: ["You pay first today. No reason. There's a reason."], ima: ["The man from the store called. I paid him. We are not discussing it. We are going to discuss it."] }, { marks: {}, saw: ["rubin"] }),
+    e("fare", "subway:ticket", () => true, 1, "got a ticket for jumping the turnstile", { law: ["The turnstile, huh? The transit boys sent us a drawing. You had good height."], street: ["Three dollars, and you JUMPED. In a skirt! The form was excellent."] }, { saw: ["grossman"], marks: {} }),
+    s("shooed", "crimeJaywalkSprees", 1, "crossed the avenue like it was {her} living room", { street: ["You cross like my grandmother. She's ninety-one. She's never been hit. They're AFRAID of her."] }, { marks: {} }),
+    s("wreckIt", "carsTowed", 1, "had {her} car towed", { street: ["They towed you? It's a ritual. Now you live here."], food: ["Tuvia got your car? He got mine also. He sends my wife a card every year."], money: ["Towed? I'd ask how much, but I saw your balance move."] }),
+    s("disguise", "refugeHid", 1, "hid in somebody's back room", { food: ["You need the back door today, you use the back door. I didn't say that. The oven said it."] }, { marks: {} }),
+    s("notary", "cityhallProtests", 1, "marched on City Hall with a sign", { street: ["I saw you with the SIGN! I couldn't read it. I chanted anyway."], hall: ["You were outside yesterday. With the drum. We could hear the drum in the vault."] }, { marks: { wild: 1 }, saw: ["teitelbaum", "kvetchman"] }),
+    s("wrecks", "footKnockouts", 1, "got knocked flat in the street", { ima: ["Mrs. Glick says you were lying in the ROAD. Show me your head. Turn. Other way. Fine."], street: ["You went down like a wardrobe! I almost called. Then you got up! Then I clapped."] }, { marks: {} }),
+    e("er", "er:admit", () => true, 2, "was in the emergency room", { ima: ["The HOSPITAL called me. Do you know what it does to a mother when the HOSPITAL calls? Soup. Now."], food: ["Out of the hospital already? Soup. It's not a question."], street: ["You were in the hospital! You look good! You look TERRIBLE, but good!"], bar: ["Hospital, I hear. Water for you. It comes in the nice glass."] }, { saw: ["drFeh"], marks: {}, not: ["hospital"] }),
+
+    // ── 🚗 cars ──
+    e("newCar", "shops:car", x => x.how === "bought" || x.how === "financed", 2, "bought a new car", { street: ["New CAR! Honk it! Don't honk it, the baby's sleeping. …Honk it a little."], ima: ["A new car. Very nice. Where does the food go? I'm asking where the FOOD goes."], food: ["Is that yours outside? Move it a little. No, leave it. It's good for business."], money: ["A new car. I noticed. We always notice."] }, { marks: {}, saw: ["grossman", "yossi"] }),
+    e("evCar", "dealers:ev", x => x.price > 0, 2, "bought a car you plug in like a toaster", { street: ["You bought the ELECTRIC one? So where do you put the gas? Nowhere? I don't like it."], ima: ["You plug it IN? Not in my kitchen. The oven and the car, together? The lights will go."] }, { saw: ["grossman"] }),
+    e("haggle", "dealers:haggle", x => x.phase === "deal" && x.sticker > 0 && x.price <= x.sticker * 0.85, 2, "beat Sal Mazel down on a price", { street: ["You got money off SAL? Take me with you. I'll wait in the car. I'll cry if you need."], bar: ["Sal was in here. He says you robbed him. He was smiling. He never smiles."], shop: ["You're the haggler. The tag is the tag. …What were you thinking of offering?"] }, { marks: { feared: 1 }, saw: ["sal"] }),
+    e("rescued", "fuel:rescue", x => x.act === "done", 1, "ran out of gas on the highway", { street: ["Out of gas! On the HIGHWAY! It has a needle, darling. The needle is a hint."], ima: ["The Chaverim man says you ran out of gas. AGAIN, he said. He said AGAIN, Lulu."] }),
+    s("dentCar", "potholes", 1, "found every pothole on the avenue", { street: ["You drive like you're looking FOR them. The potholes. You find them all."] }),
+    s("breakout", "impoundBreakClean", 2, "got {her} car back from the lot the short way", { bar: ["Tuvia's one car short this morning. I didn't ask. You didn't answer. Good talk."] }, { marks: {} }),
+
+    // ── ✈️ away ──
+    e("israel", "abroad:landed", x => x.dir === "back" || x.dir === "home", 2, "just got back from Israel", {
+        street: ["You were in ISRAEL! How was the weather? How was the food? How's my cousin? You didn't see him?"], ima: ["You're HOME. You're thin. You're tan. You're thin. Sit. What did Ruchie feed you, air?"],
+        food: ["Back from Israel! So now my falafel isn't good enough. Go on. Say it."], shop: ["You just got back! You still have the sand in your shoes. Now it's on my floor. Welcome home."], money: ["Welcome back. Your card was in Jerusalem at two in the morning. We worried."] }, { saw: ["ima"] }),
+    s("manhattan", "manhattanTolls", 1, "went into Manhattan", { street: ["You went into the CITY? On purpose? How much was parking? No. Don't. My heart."], ima: ["Manhattan. Did you hold your bag? In FRONT?"] }),
+    e("legend", "subway:legend", () => true, 2, "met the one they tell stories about on the Q", { street: ["You SAW him? On the Q? I've been riding forty years! FORTY!"] }, { saw: ["yossi"] }),
+    s("coachTrip", "coachRides", 1, "took the coach to Lakewood", { street: ["You took the Mazel Trails? Did you sit by the window? By the bathroom? I'm sorry."] }),
+    s("soldierBench", "soldiersBench", 1, "sat with some soldiers over a cold drink", { ima: ["Ruchie says you bought the soldiers drinks. That's all. I just wanted to say I heard."] }, { marks: { generous: 1 }, saw: ["ruchie"] }),
+    s("hotelNight", "hotelNights", 1, "slept at the TKA Hotel", { ima: ["You have a BED. Here. With a blanket I washed. And you pay to sleep near airplanes?"] }, { not: ["hotelLobby"] }),
+    s("tours", "tours3d", 1, "gave a tour like a professional", { street: ["You're the tour girl! Is it true, what you said about that building? You made it up? I LOVED it."] }),
+
+    // ── 🏠 around the house ──
+    s("cooked", "homeCooked", 1, "cooked a real supper", { ima: ["You COOKED? And nobody called the fire department? I'm so proud I could sit down."], street: ["What were you cooking? I smelled it from my porch. I stood there. For a while."] }),
+    e("dayHome", "day:home", () => true, 1, "did everything on {her} mother's list", { street: ["Your mother told me: the WHOLE list. My son has a list. It's from March."], food: ["Your mother was in. She bought a cake to celebrate your list. She ate it here."] }, { saw: ["ima", "rubin"], marks: {} }),
+    s("simcha", "purposeSimchas", 1, "danced at the family simcha", { street: ["You danced at the simcha! They had to move a TABLE!"], ima: ["Everybody asked who's the girl who danced. I said, that's mine. I took credit for the feet."] }, { saw: ["gold"], marks: {} }),
+    s("shabbos", "shabbosMade", 2, "made it home before candle-lighting", { ima: ["You came home on TIME for Shabbos. I looked at the clock. I looked at you. I looked at the clock."] }),
+];
+
+// ── the pure rules (no ctx, no page) ──────────────────────────────────────
+/** "rode in {her} car" → her / your form, with the tale's own values. */
+export function fill(text, v = {}, you = true) {
+    const w = you ? { her: "your", she: "you", herself: "yourself" } : { her: "her", she: "she", herself: "herself" };
+    let out = String(text).replace(/\{(\w+)\}/g, (m, k) => (k in w ? w[k] : v[k] != null ? String(v[k]) : ""));
+    if (you) out = out.replace(/\b(you) was\b/gi, "$1 were");
+    return out;
+}
+export const byId = id => TALES.find(t => t.id === id) || null;
+/** Fresh enough to bring up? rec { id, at } */
+export const fresh = (rec, now) => { const t = byId(rec.id); return !!t && now - rec.at < (FRESH[t.big] || 2) * 86400000; };
+/** Every line a speaker of `kind` has for a tale, its own first → [{ key, text }] (key = what "said already" remembers). */
+export function linesOf(rec, kind) {
+    const t = byId(rec.id);
+    if (!t) return [];
+    const own = (t.say && (t.say[kind] || t.say.any)) || [];
+    const how = HOW[kind] || HOW.street;
+    const L = own.map((x, i) => ({ key: kind + i, text: fill(x, rec.v) }));
+    if (!own.length) { const i = (rec.id.length * 7 + kind.length) % how.length; L.push({ key: kind + "h", text: fill(how[i].replace("{what}", t.what), rec.v) }); }
+    return L;
+}
+/**
+ * Which tale does this person bring up? The biggest first, then the newest; one she hasn't heard from this KIND of person
+ * yet, not where it happened, and not in the first seconds after it (news needs a moment to travel).
+ * recs [{ id, at, v, said: [keys] }] · o { kind, room, now, minAge } → { rec, key, text } | null
+ */
+export function pickTale(recs, o) {
+    const now = o.now, L = [];
+    for (const r of recs) {
+        const t = byId(r.id);
+        if (!t || !fresh(r, now) || now - r.at < (o.minAge || 0) || (o.room && (t.not || []).includes(o.room)) || (o.room && r.room === o.room)) continue;
+        if (o.min && t.big < o.min) continue;
+        for (const l of linesOf(r, o.kind)) if (!(r.said || []).includes(l.key)) { L.push({ rec: r, key: l.key, text: l.text, big: t.big, own: !l.key.endsWith("h") }); break; }
+    }
+    L.sort((a, b) => (b.own - a.own) || (b.big - a.big) || (b.rec.at - a.rec.at));
+    return L[0] || null;
+}

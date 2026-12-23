@@ -48,6 +48,7 @@ export const PLACE = {
 export const TUNE = {
     tick: 3,               // s between checks for a text row
     sayAfter: 1.2,         // s after she walks into a room before the person speaks (the room's title card goes first)
+    sayNear: 4.2,          // m: …once she is this close to them (index.js › whenNear)
     sayFor: 4.6,           // s the line stays up
     broke: 15,             // coins or less = broke (Ima)
     bigLoss: 300,          // coins lost at the casino in one real day → Lenny's sympathy plate
@@ -196,4 +197,52 @@ export const ROWS = [
       line: () => "Business class! The doorman saw the tag on the suitcase. He tells me everything. The suite — at the room's price.",
       effect: (c, A) => A.offer({ kind: "open", where: "ilLobby", place: "kingdovid", days: 3, say: "🛎️ a business-class tag", wait: "the King Dovid's suite at the room's price" }),
       knows: () => "flew business — the doorman noticed the tag" },
+
+    // ── 🗣️ THE TALK OF THE TOWN, WITH TEETH (ci/polish-connect): what she did elsewhere (tales.js, `c.tale(id)` while it is news)
+    //    opens something, waives something, or shuts something. Once a piece of news (cap: longer than any tale is fresh) ──
+    { id: "heroClothes", who: "clerk", where: "clothesShop", person: ["clerk"], cap: { days: 14 }, offer: true,
+      when: c => !!(c.tale("foil") || c.tale("snatcher") || c.tale("billboard")),
+      line: c => c.tale("billboard") ? "The girl from the big screen, in MY shop! Stand near the window. Whatever you pick today, a little less. For the window."
+          : "You're the one who stopped that thief! My register thanks you. Pick something. I'm taking a little off, don't argue.",
+      effect: (c, A) => A.offer({ kind: "off", where: "clothesShop", pct: TUNE.clothesPct, cap: TUNE.clothesCap, say: "👗 a little less, for you", wait: `${Math.round(TUNE.clothesPct * 100)} % off one buy` }),
+      knows: () => "heard what you did, and took a little off" },
+    { id: "deskHero", who: "desk", where: "police", person: ["deskcop"], cap: { days: 14 }, offer: true,
+      when: c => !!(c.tale("foil") || c.tale("snatcher")),
+      line: () => "You caught him on foot. In a skirt. My guys were in a CAR. The next small fine with your name on it fell behind the radiator.",
+      effect: (c, A) => A.offer({ kind: "waive", where: "police", max: TUNE.fineMax, say: "🚓 it fell behind the radiator", wait: "one small fine, behind the radiator" }),
+      knows: () => "you caught a thief for them: one small fine is lost for good" },
+    { id: "starSlice", who: "pizza", where: "shopsPizza", person: ["server"], cap: { days: 14 }, offer: true,
+      when: c => !!(c.tale("film") || c.tale("shopOpen", 14)),
+      line: c => c.tale("film") ? "It's HER! From the Dent! Third row of the crowd, a natural! A movie star doesn't pay for a slice. Sign the napkin."
+          : "You opened a store on the avenue! Neighbors in business don't pay for the first slice. The second, full price. That's business.",
+      effect: (c, A) => A.offer({ kind: "waive", where: "shopsPizza", max: 20, say: "🍕 on the house", wait: "a slice, on the house" }),
+      knows: c => (c.tale("film") ? "saw your movie. Twice" : "you're neighbors in business now") },
+    { id: "goatSlice", who: "pizza", where: "shopsPizza", person: ["server"], cap: { days: 14 },
+      when: c => !!c.tale("goatHome"),
+      line: () => "You caught the goat that ate my specials board! Sit. Eat. Today's special is whatever it left us.",
+      effect: (c, A) => A.boost("fed", "the pizza shop"), knows: () => "you caught the goat that ate the menu" },
+    { id: "cellarRound", who: "sol", where: "bar", person: ["bartender"], cap: { days: 14 }, offer: true,
+      when: c => !!c.tale("comedyKill"),
+      line: () => "They LAUGHED at the Cellar, I hear. In a basement! Comics drink free in here. Once. Don't do the one about bartenders.",
+      effect: (c, A) => A.offer({ kind: "waive", where: "bar", max: 30, say: "🍸 on Sol: comics drink free, once", wait: "a drink, on Sol" }),
+      knows: () => "heard you were funny. He'll decide for himself" },
+    { id: "mayorLane", who: "sheldon", where: "lanes", person: ["sheldon"], cap: { days: 14 }, offer: true,
+      when: c => !!c.tale("election", 14),
+      line: () => "Your HONOR. The lane's on the house. The shoes also. Please don't inspect the shoes.",
+      effect: (c, A) => A.offer({ kind: "waive", where: "lanes", min: 10, max: 20, say: "🎳 on the house, Your Honor", wait: "your next lane, on the house" }),
+      knows: () => "the mayor bowls here. He had it framed" },
+    { id: "houseBox", who: "baker", where: "shopsBakery", person: ["server"], cap: { days: 14 },
+      when: c => !!c.tale("house", 14),
+      line: () => "You bought a HOUSE! You can't walk into a new house with empty hands. Here. Eat one now, so the box closes.",
+      effect: (c, A) => A.boost("fed", "the bakery"), knows: () => "sent you off with something for the new house" },
+    { id: "bellDrink", who: "sid", where: "hotelLobby", person: ["sid"], cap: { days: 14 }, offer: true,
+      when: c => !!(c.tale("bell", 14) || c.tale("penthouse", 14) || c.tale("chair", 14)),
+      line: c => c.tale("bell", 14) ? "I saw you ring the bell on that TV right there. The first one's on the hotel. If the share goes down, the second one is also."
+          : "Somebody important, they told me at the desk. I said, that's LULU. The first one's on the hotel.",
+      effect: (c, A) => A.offer({ kind: "waive", where: "hotelLobby", max: 60, say: "🛎️ the first one's on the hotel", wait: "a drink at the bar, on the hotel" }),
+      knows: () => "saw you on the lobby TV: the first one's on the hotel" },
+    { id: "refaelNews", who: "refael", where: "greet:refael", cap: { days: 5 },
+      when: c => !!(c.tale("escaped", 1) || c.tale("jailbreak", 2) || c.tale("bust", 2)),
+      line: () => "I saw you on the news. From ABOVE. With the six police cars. Buy, please, gladly. A test drive? Today, no.",
+      effect: (c, A) => A.refuse("testdrive"), knows: () => "saw the chase on the news: no test drives that day" },
 ];

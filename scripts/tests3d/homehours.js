@@ -34,7 +34,7 @@ module.exports = {
       await leave();
     }
     // 🍲
-    await t.L(`(__lulu3d.ctx.talk.debug.clear(), __lulu3d.ctx.talk.about("foiled"), __lulu3d.ctx.G.hearts = 1, 1)`);
+    await t.L(`(__lulu3d.ctx.blocktalk.debug.clear(), __lulu3d.ctx.blocktalk.about("foiled"), __lulu3d.ctx.G.hearts = 1, 1)`);
     if (await enter(19)) {
       const r = await look(), c0 = await g(`ctx.G.coins + "/" + L3.wallet.coins`);
       t.check("seven o'clock: all three at the table, a chair for her", r.who === "ima sits, dina sits, abba sits" && r.dinner && r.near > 0.7, JSON.stringify(r));

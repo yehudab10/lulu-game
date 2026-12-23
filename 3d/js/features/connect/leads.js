@@ -1,0 +1,90 @@
+// features/connect/leads.js — 👂 WORD OF MOUTH, as data (ci/polish-connect): how a player finds out what there is to do. Nobody
+// reads her a list: somebody she says hi to (or who serves her) mentions a place she has never been to, and the place goes on
+// her Map. The engine is talk.js.
+//
+// A LEAD: { id, name (as the Map says it), hint (one short line under it), pin (a place id, or { town: id }),
+//   done(c) → she's done it: nobody mentions it · when(c) → not yet / not here otherwise · tier: 1 anybody · 2 she has some
+//   money · 3 she's doing well (talk.js › tierNow) — the lowest tier first, so a new player hears about supper before stocks
+//   say: { kind: [lines] , any: [lines] } (tales.js › KINDS) }
+// `c` = connect's C (stat · visits · coins) + c.been(place) (talk.js remembers the far places).
+
+const L = (id, tier, name, hint, pin, done, any, more = {}) => Object.assign({ id, tier, name, hint, pin, done, say: Object.assign({ any }, more.say || {}) }, more.when ? { when: more.when } : {});
+
+export const LEADS = [
+    // ── tier 1: her own neighbourhood, for nothing or a few coins ──
+    L("shift", 1, "Help wanted", "a shift pays by the hour", { midwood: "midwood:bakery", lakewood: "lakewood:pizza" }, c => c.stat("earnShifts") > 0,
+        ["You look like you could use a job. Half the stores on the avenue have a HELP WANTED sign. Walk in!", "My niece worked one shift at the bakery and came home with money AND a cake."],
+        { say: { food: ["I'm short a pair of hands today. See the sign by the door? That's not decoration."], ima: ["If you need money, the bakery needs hands. I'm not hinting. That's not a hint."] } }),
+    L("lanes", 1, "East Midwood Lanes", "bowling, and Sheldon has opinions", "midwood:lanes", c => c.stat("lanesGames") > 0 || c.visits("lanes") > 0,
+        ["You've never bowled at Sheldon's? The shoes are older than you are. Go!", "If you bowl a 200 at the Lanes they put you on the wall. My husband is on the wall. For something else."]),
+    L("arcade", 1, "Dovid & Bubbe's arcade", "tickets, prizes, and Bubbe at the counter", "midwood:arcade", c => c.stat("arcadeTickets") > 0 || c.visits("arcade") > 0,
+        ["The arcade on the avenue has a claw machine with my ring in it. Long story. Go win something."]),
+    L("dent", 1, "The Dent", "the old movie theater on Avenue L", "midwood:dent", c => c.visits("dent") > 0 || c.stat("moviesSeen") > 0,
+        ["Go to the movies! The Dent, on Avenue L. The N fell off the sign, so now it's 'Now show ng.' We love it.", "They're looking for extras at the Dent, I hear. For the MOVIES. You have a face."]),
+    L("coney", 1, "Coney Island", "the Q goes there: a coaster, a wheel, seagulls", "midwood:coneyQ", c => c.been("coney"),
+        ["You take the Q the other way, you're at Coney Island. A coaster made of WOOD. Hold your hot dog.", "The seagulls at Coney took my sandwich in 1987. I go back every year. I'm waiting for him."],
+        { say: { ima: ["Take the train to Coney, get some air. Don't go on the Krechtzer. I know you'll go on the Krechtzer."] } }),
+    L("market", 1, "Glatt Mahal", "the supermarket: samples, and a cart with a mind of its own", { midwood: "midwood:market", lakewood: "lakewood:market" }, c => c.visits("marketStore") > 0,
+        ["The new supermarket, Glatt Mahal? They give out SAMPLES. I haven't cooked since Tuesday."]),
+    L("pets", 1, "Kvetch & Fetch", "the pet store: somebody small wants to come home with you", "petstore:midwood", c => c.stat("petsAdopted") > 0 || c.visits("petstore") > 0,
+        ["There's a parrot at the pet store who insults people in three languages. It's the best show in town.", "You live alone in that room? Get a cat. A cat listens. A cat doesn't CARE, but it listens."]),
+    L("coach", 1, "The Mazel Trails coach", "to the other town, and you can sleep on the way", { midwood: "midwood:coach", lakewood: "lakewood:coach" }, c => c.stat("coachRides") > 0,
+        ["You don't have to drive between towns! There's a coach. The man sleeps. Not the driver. The man next to you."]),
+    L("farm", 1, "Kugel Acres", "goats, eggs, and a goose with a grudge", "hw:farm", c => c.stat("farmVisits") > 0,
+        ["Off the highway there's a farm. The goats will eat your sleeve. My kids still talk about it. So does my sleeve."],
+        { say: { food: ["My eggs come from the farm off the highway, Kugel Acres. You could pick your own. You could bring ME some."] } }),
+    L("gym", 1, "Pincus's Gym", "a ring, a rope, and Pincus yelling", "midwood:ruckusgym", c => c.stat("ringWins") > 0 || c.visits("ruckusgym") > 0,
+        ["Somebody bothering you? Go see Pincus at the gym. He's seventy-nine. He's NEVER been bothered."]),
+    L("cityhall", 1, "Midwood Borough Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
+        ["You need a paper? Any paper? Borough Hall. Bring a book. Bring two books and a sandwich."]),
+    L("bank", 1, "The bank", "an account, a card, and a pen on a chain", { midwood: "midwood:bank", lakewood: "lakewood:bank" }, c => c.stat("bankOpened") > 0 || c.visits("bank") > 0, ["You carry it all in your POCKET? Open an account! They give you a pen. You can't take the pen."]),
+    L("ballroom", 1, "The Avenue M Ballroom", "one afternoon a week there's a family simcha", "family:hall", c => c.stat("purposeSimchas") > 0, ["There's a simcha at the Ballroom this week. Dress up! In that they'll hand you a tray."], { when: c => c.local() === "midwood" || c.town === "midwood" }),
+    // ── tier 2: some money in her pocket ──
+    L("manhattan", 2, "Manhattan", "over the bridge on the Q", "midwood:manhattanQ", c => c.been("manhattan"),
+        ["You've never been to the CITY? It's on the Q! Forty minutes, and nobody there says good morning.", "Take the Q to Manhattan once in your life. Look up. Then hold your bag."]),
+    L("schmaltz", 2, "The Schmaltz", "a real theater by Times Square-ish; the cheap seats are a lotto", "midwood:manhattanQ", c => c.stat("showsSeen") > 0,
+        ["Get a ticket to the Schmaltz! There's a lotto for the cheap seats. I sat behind a pole. The pole was very good.", "At the theater in the city they pull people up from the AUDIENCE. My cousin was a lamp."], { when: c => c.been("manhattan") || c.coins() > 300 }),
+    L("comedy", 2, "The Potato Cellar", "a basement with a microphone, and anybody can go up", "midwood:manhattanQ", c => c.stat("openMic") > 0 || c.visits("potatoCellar") > 0,
+        ["You're funny! There's a basement in the city with a microphone. Anybody can go up. ANYBODY. That's the problem with it."], { when: c => c.been("manhattan") }),
+    L("dealer", 2, "Uncle Refael's", "a new car, and he lets you drive it first", { midwood: "midwood:dealer", lakewood: "lakewood:dealer" }, c => c.stat("skinsBought") > 0 || c.stat("shopsTestDrives") > 0,
+        ["Refael lets you drive the car BEFORE you buy it. He closes his eyes. But he lets you."]),
+    L("college", 2, "Brooklyn Kollege", "a degree, and better jobs after it", "midwood:college", c => c.stat("kollegeEnrolled") > 0,
+        ["Go to school! Kollege is right on the avenue. My son went. Now he's unemployed with a DIPLOMA."], { say: { ima: ["The Kollege is on Avenue J. I drove past it twice this week. Slowly. With the brochure."] } }),
+    L("office", 2, "Gold Star ABA", "an office job with a ladder to climb", "midwood:corp_aba", c => c.stat("careersHired") > 0, ["They're hiring at Gold Star, on the avenue. You start with the coffee, and one day you ARE the coffee."]),
+    L("hotel", 2, "The TKA Hotel", "a room by the runway, and a pool", "jfk:hotel", c => c.stat("hotelVisits") > 0, ["There's a hotel at the airport where you swim and watch the planes. I went for one night. I live there now. In my mind."]),
+    L("kumquat", 2, "Kumquat Park", "where the phones come from", "hw:campus", c => c.stat("campusVisits") > 0, ["You know the phone people have a whole PARK? Off the highway. Everybody's happy there. It's unsettling."]),
+    L("israel", 2, "A flight to Israel", "a passport from City Hall first, then JFK", "hw:jfk", c => c.been("israel") || c.stat("abroadStamps") > 0,
+        ["You have an aunt in Jerusalem and you're standing HERE? Get a passport! Borough Hall, then the airport.", "My daughter's in Israel for the year. She says the falafel ruined her. In a good way."],
+        { say: { ima: ["Ruchie asks when you're coming to Jerusalem. Every Friday. I say 'soon.' I've been saying 'soon' since you were nine."] } }),
+    L("clothes", 2, "New clothes", "people do look", { midwood: "midwood:clothes", lakewood: "lakewood:clothes" }, c => c.stat("clothesBought") > 0 || c.visits("clothesShop") > 0, ["Darling. The dress shop. I say it with love. The dress shop."]),
+    // ── tier 3: she's doing well: what money is for ──
+    L("house", 3, "A house of her own", "the realtor has a board in the window", { midwood: "midwood:realty", lakewood: "lakewood:realty" }, c => !!c.local(),
+        ["With your money, still at your mother's? Go see the realtor. He'll say 'cozy.' Cozy means small."], { say: { money: ["Have you thought about a house? I have. I've thought about you having a house. With us."] } }),
+    L("ownShop", 3, "A shop of her own", "an empty front on the avenue, with your name over it", "midwood:realty", c => c.stat("shopsOpened") > 0, ["You see that empty store? That could be YOURS. With a sign! You could yell at people from inside!"]),
+    L("route", 3, "Vending machines", "a man behind Glatt Mahal is selling his route", { midwood: "midwood:market", lakewood: "lakewood:market" }, c => c.stat("routeMachines") > 0, ["There's a man by the supermarket's loading dock selling vending machines. He says he's getting out. He's been getting out for years."]),
+    L("gelt", 3, "Gelt Street", "stocks, a bell, and people running", "hw:manhattan", c => c.visits("wallstExchange") > 0, ["You have money in the BANK? Doing what, sleeping? Go to Gelt Street. There, your money can have a heart attack."],
+        { say: { bar: ["A guy in here lost everything on Gelt Street and made it back by Thursday. He bought a round Wednesday. That was the mistake."] } }),
+    L("mazelati", 3, "Mazelati of Monsey", "cars that cost what a house costs", "hw:mazelati", c => c.been("mazelati"), ["You've outgrown that car. There's a man, Sal, in Monsey. Count your fingers after you shake his hand."]),
+    L("idea", 3, "The big idea", "in your phone, under My stuff", null, c => c.been("idea"), ["Somebody should DO something around here. You have a phone. You have ideas. Write one down and see who yells."],
+        { say: { hall: ["People come in here with ideas. Big ones. There's a place in your phone for that. PLEASE use it, not me."] } }),
+];
+
+export const leadById = id => LEADS.find(l => l.id === id) || null;
+export const pinOf = (l, town) => (!l.pin ? "" : typeof l.pin === "string" ? l.pin : l.pin[town] || l.pin.midwood || "");
+
+/** What this person tells her about: the lowest tier she hasn't finished, the one told longest ago (or never) first.
+ *  o { kind, c, tier, told: { id: { at, n } }, now, again (ms before one is mentioned twice), here (the place id she's in) } */
+export function pickLead(o) {
+    const L_ = [];
+    LEADS.forEach((l, i) => {
+        if (l.tier > o.tier) return;
+        let ok = true;
+        try { ok = !l.done(o.c) && (!l.when || !!l.when(o.c)); } catch (e) { ok = false; }
+        const t = o.told[l.id];
+        if (!ok || (t && o.now - t.at < o.again) || (o.here && pinOf(l, o.town) === o.here)) return;
+        const own = l.say[o.kind], pool = own || l.say.any, n = t ? t.n : 0;
+        L_.push({ lead: l, text: pool[n % pool.length], n, own: !!own, i });
+    });
+    L_.sort((a, b) => a.n - b.n || (b.own - a.own) || a.lead.tier - b.lead.tier || a.i - b.i);
+    return L_[0] || null;
+}

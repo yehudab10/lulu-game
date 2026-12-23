@@ -63,6 +63,10 @@ export const TALK = {
     feared: { w: 3, days: 0, hi: ["Lulu! Hello! Lovely weather! We have to go!"], pass: ["Cross the street. Slowly. SLOWLY.", "Smile. Just smile."], chat: [["Is she looking at us?", "Look at the shoes in the window. LOOK AT THE SHOES."]], kid: ["My brother says you're scary. You don't LOOK scary."], ima: ["People go quiet when I say your name. At the BAKERY, Lulu."],
         dina: ["Nobody takes my seat at lunch any more."], door: ["Whatever it is, we already gave."], abba: ["The man at the hardware store gave me a discount and ran into the back."], lulu: ["Why does everybody suddenly like shoe windows?"] },
 };
+/** The same deed in features/connect/tales.js (what a person says to her face, once). */
+export const TALE = { booked: ["booked"], escaped: ["jailbreak"], chase: ["escaped"], foiled: ["foil"], heist: ["bust"], stage: ["onStage", "ownShow"], comedy: ["comedyKill", "comedyDie"], premiere: ["film"],
+    ipo: ["bell"], fraud: ["ipoCaught"], graduated: ["grad", "semGrad"], promoted: ["promoted", "hired"], animal: ["goatHome"], pet: ["adopt"], house: ["house"], penthouse: ["penthouse"], bigwin: ["bigwin", "lottoWin"], idea: ["idea"], fight: ["ringWin"] };
+
 /** Two people on the pavement talking about anything but her. */
 export const SMALLTALK = [
     ["They're raising the price of the meter.", "Again? It eats my coins and it still says EXPIRED."], ["My son's a doctor.", "Of what?"], ["So I said to her: that's not a kugel, that's a doorstop.", "And she still makes it."],

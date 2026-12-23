@@ -22,14 +22,14 @@ export function takeCrowd(folk, inside, toFrame) {
     // (changed over between two frames, in frame(): never somebody who is being drawn; only the one who asked may take the freed slot)
     let ask = null, near = Infinity, asked = null; const room = p => { const d = p.dist || 0; if (folk.free > KEEP) return d <= near; if (ask === null || d < ask) ask = d; return false; };
     const swap = () => { near = Infinity; asked = ask; if (ask === null) return; let w = null, d = ask + 4; for (const [o, m] of mine) if ((m.d || 0) > d) { d = m.d; w = o; } if (w) { folk.drop(mine.get(w).s); mine.delete(w); near = ask + 0.5; } ask = null; };
-    const mine = new Map(), undo = [], arm = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3(); let frame = 0, on = true, dt = 0.016;
+    const mine = new Map(), undo = [], arm = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3(); let frame = 0, on = true, dt = 0.016, ticked = true;
     const hosts = new WeakMap(), hostOf = o => { if (o.x != null) return o; let h = hosts.get(o); if (!h) { h = C.peds.find(p => p.buddy === o); if (h) hosts.set(o, h); } return h || null; };      // (the one walking beside somebody has no place of their own: they go where the other goes)
     /** The right arm as features/homes knows it (in the WORLD; its hand HANDS[look] below the shoulder): a dog's lead, a bag, a sign hang from the new body's own hand. */
     const back = new THREE.Matrix4().copy(toFrame).invert(), drop = new THREE.Matrix4(), un = new THREE.Matrix4().makeRotationZ(-27 * Math.PI / 180);
     const handOf = (s, look) => { s.boneMatrix("fingR", arm); return arm.multiply(un).multiply(drop.makeTranslation(0, HANDS[look] || 0.47, 0)).premultiply(back); };
     for (const [look, kind] of Object.entries(LOOKS)) {
         const rig = C.rigs[look]; if (!rig || rig.abWas) continue; const was = { add: rig.add, posePerson: rig.posePerson, pose: rig.pose, begin: rig.begin }; rig.abWas = was; const held = new Map();
-        rig.begin = function () { held.clear(); return was.begin.call(this); };
+        rig.begin = function () { ticked = true; held.clear(); return was.begin.call(this); };
         rig.add = function (owner, colors, far = false) {
             const host = on ? hostOf(owner) : null;
             if (host && !host.spin && inside(host.x, host.z)) {
@@ -57,7 +57,8 @@ export function takeCrowd(folk, inside, toFrame) {
     return {
         mine, get count() { return mine.size; }, /** (tests) how near the nearest one is who was refused a body last frame */ get asked() { return asked; },
         /** before the crowd's own tick next frame: who's gone lets go of their slot */
-        frame(d) { dt = Math.min(0.1, d || 0.016); swap(); for (const [o, m] of mine) { m.s.visible = on && m.seen === frame; if (m.seen < frame - 40) { folk.drop(m.s); mine.delete(o); } } frame++; },
+        frame(d) { dt = Math.min(0.1, d || 0.016); if (!ticked) return; ticked = false; swap();          // (a menu is open, the game holds: the street stands as it was, everybody still in it)
+            for (const [o, m] of mine) { m.s.visible = on && m.seen === frame; if (m.seen < frame - 40) { folk.drop(m.s); mine.delete(o); } } frame++; },
         set(v) { on = v; if (!v) for (const m of mine.values()) m.s.visible = false; },
         undo() { for (const f of undo) f(); mine.clear(); },
     };

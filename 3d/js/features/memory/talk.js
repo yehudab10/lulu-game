@@ -2,17 +2,19 @@
 // said it for ever; 💬 SAY HI was one small pool whether she was the mayor, on the run or on Broadway. Now what she DOES is
 // what people talk about, for a few days, and then something else is:
 //   • a deed is heard from the events the features already emit (TOLD below — a new feature adds a row to talk-data.js + a line here,
-//     or calls ctx.talk.about("id", "what it was")) and kept in her save (≤ 12, by real days)
+//     or calls ctx.blocktalk.about("id", "what it was")) and kept in her save (≤ 12, by real days)
 //   • standing facts (she's the mayor, she's wanted, generous / feared by features/react) are asked for when a line is needed
-//   • ctx.talk.line(channel) → a line | null:  hi (to her face) · pass (muttered as she goes by) · chat (two people: [a, b]) · kid ·
+//   • ctx.blocktalk.line(channel) → a line | null:  hi (to her face) · pass (muttered as she goes by) · chat (two people: [a, b]) · kid ·
 //     ima / dina (home) · door (a neighbour opening up) · lulu (to herself). The loudest and freshest first, never the same line twice
 //     running. Only words: nothing here pays, costs, or changes what anybody does.
+// Its sister is ctx.talk (features/connect/talk.js: what a person says TO her, once: a shop's person, 💬 SAY HI, Ima as she walks in).
+// Theirs goes first; what they know as a tale (TALE below → its id there) is never said to her face a second time from here.
 // Her own story: the lines are said on HER screen (a friend beside her has her own).
 import { ctx, on } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { TALK, STROLL } from "./talk-data.js";
+import { TALK, STROLL, TALE } from "./talk-data.js";
 
-const S = store("talk", { v: 1, log: [] });
+const S = store("blocktalk", { v: 1, log: [] });
 if (!Array.isArray(S.log)) S.log = [];
 const DAY = 86400000, MAX = 12, said = [];
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
@@ -43,12 +45,18 @@ const fill = (l, x) => Array.isArray(l) ? l.map(s => fill(s, x))
 // (a family's name is plural in "the {x}": "the Katzes", "the Katzes' kitchen" — everything else as it is)
 let fam = false;
 const plural = (x) => (fam ? x + (/(s|z|x|sh|ch)$/i.test(x) ? "es" : "s") : x);
+/** The town (connect/talk.js) already tells this one to her face. */
+const theirs = id => !!(ctx.talk && ctx.talk.on && TALE[id] && TALE[id].some(t => ctx.talk.has(t, TALK[id].days || 5)));
+/** Ima (…) has something to tell her that she hasn't said yet. */
+export const hasNews = kind => !!(ctx.talk && ctx.talk.waiting && ctx.talk.waiting(kind));
 /** A line for `channel`, or null when nobody has anything to say (fresh: nor when it has all been said just now). */
 export function line(channel, { fresh: only = false } = {}) {
     if (dina()) return null;
+    if (channel === "ima" && ctx.talk) { const l = ctx.talk.line("ima", { where: "home" }); if (l) return l; }
+    const face = channel === "hi" || channel === "ima";
     // (what she overhears isn't said twice: once a story's been told on the street, they talk about something else for a while)
     const once = only || channel === "chat" || channel === "pass" || channel === "lulu";
-    const T = topics().filter(t => TALK[t.id][channel] && (!once || TALK[t.id][channel].some(l => !said.includes(l))));
+    const T = topics().filter(t => TALK[t.id][channel] && !(face && theirs(t.id)) && (!once || TALK[t.id][channel].some(l => !said.includes(l))));
     if (!T.length) return null;
     // (the loudest gets the most words, not all of them)
     let r = Math.random() * T.reduce((s, t) => s + t.k * t.k, 0), t = T[0];
@@ -96,4 +104,4 @@ const TOLD = {
 };
 for (const [ev, fn] of Object.entries(TOLD)) on(ev, e => { try { fn(e); } catch (x) { console.error("[talk]", ev, x); } });
 
-ctx.talk = { about, line, topics, musing, debug: { S, TOLD, TALK, clear() { S.log = []; said.length = 0; saveSoon(); } } };
+ctx.blocktalk = { about, line, topics, musing, hasNews, debug: { S, TOLD, TALK, clear() { S.log = []; said.length = 0; saveSoon(); } } };

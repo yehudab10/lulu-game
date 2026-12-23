@@ -149,7 +149,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     C.lights = new THREE.Points(pg, new THREE.PointsMaterial({ map: bt.glow, size: 1.5, color: "#FFD27A", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     C.lights.frustumCulled = false; C.lights.visible = false; C.group.add(C.lights);
     // bubble anchors
-    C.anchors = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Object3D(); C.group.add(o); return { obj: o, ped: null, t: 0 }; });
+    C.anchors = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Object3D(); o.userData.atHead = true; C.group.add(o); return { obj: o, ped: null, t: 0 }; });
     Object.assign(C, { on: true, def, T, homes, frame: 0, said: 0, honkT: 0, jingleT: 25 + RND() * 20, talk: null });
 
     const spawn = () => {
@@ -670,14 +670,14 @@ export function tickCrowd(dt) {
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
         // 🛍️ the avenue's people: where the clock has them, whether they're out at this hour (avenue.js) — nothing while she's far
-        if (p.av && !p.stunt) {
+        if (p.av && p.blk && !p.stunt) {
             const r = p.blk;
             if (r.fr !== C.frame) { r.fr = C.frame; toWorld(r.x + r.ux * r.len / 2, r.z + r.uz * r.len / 2, _av); r.on = Math.hypot(_av.x - lp.x, _av.z - lp.z) < AV.far + r.len / 2; }      // (once a row)
             if (!r.on) { p.vis = false; p.avOn = null; nHid++; p.out = false; continue; }
             if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
         }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
-        const out = p.av ? p.vis || !!p.stunt : p.nightOnly ? nightOut
+        const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
         p.out = !!out && !(p.show && !p.show());
         if (!p.out) { nHid++; if (!p.av && NIGHT.home.has(p.type)) nHome++; continue; }
@@ -1000,12 +1000,12 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     if (!slow || C.said > 0 || p.kind === "bike") return;
     // the gossip: is that THE Lulu?
     // (🗣️ what she's known for these days — memory/talk.js: the mayor, the stage, the robber she stopped, the night in the precinct)
-    if (!p.gossiped && d < 7 && foot && !(C.gossT > ctx.time) && !p.chatT && p.type !== "talk" && ctx.talk && RND() < 0.03) {
-        const own = ctx.talk.line(p.look === "kid" ? "kid" : "pass");
+    if (!p.gossiped && d < 7 && foot && !(C.gossT > ctx.time) && !p.chatT && p.type !== "talk" && ctx.blocktalk && RND() < 0.03) {
+        const own = ctx.blocktalk.line(p.look === "kid" ? "kid" : "pass");
         C.gossT = ctx.time + (own ? 16 : 6);
         if (own) { p.gossiped = true; C.said = 4; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2.4; if (p.look === "kid") p.waveT = 1.6; sayAt(p, own, 2.8, "nice", true); emit("homes:gossip", { line: own, about: true }); emit("stat", { id: "homesGossip", n: 1 }); return; }
     }
-    if (!p.gossiped && d < 10 && notoriety() >= 1 && !(ctx.talk && ctx.talk.topics().length) && RND() < 0.02) {
+    if (!p.gossiped && d < 10 && notoriety() >= 1 && !(ctx.blocktalk && ctx.blocktalk.topics().length) && RND() < 0.02) {
         p.gossiped = true; C.said = 5;
         const line = sayPick(p, "gossip", PED.gossip, 6).replace("{fam}", C.burgled ? (/(s|z|x|sh|ch)$/i.test(C.burgled) ? C.burgled + "es" : C.burgled + "s") : "Goldbergs");
         p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 3; p.pointT = 1.6;
@@ -1038,7 +1038,7 @@ function overhear(dt, lp) {
     if (!a) return;
     const b = C.peds.find(p => p !== a && p.type === "talk" && p.vis && !p.stunt && p.blk === a.blk && p.av.g === a.av.g);
     if (!b) return;
-    const own = a.look !== "kid" && ctx.talk && Math.random() < 0.5 ? ctx.talk.line("chat") : null, h = ctx.daytime ? ctx.daytime.hourNow() : 12;
+    const own = a.look !== "kid" && ctx.blocktalk && Math.random() < 0.5 ? ctx.blocktalk.line("chat") : null, h = ctx.daytime ? ctx.daytime.hourNow() : 12;
     const l = own || sayPick(a, "small", a.look === "kid" && b.look === "kid" ? SMALLTALK_KIDS : (h > 21.5 || h < 4) && Math.random() < 0.5 ? SMALLTALK_LATE : SMALLTALK, 20);
     if (!l) return;
     C.overT = 13 + RND() * 9; C.said = 6;
@@ -1139,11 +1139,11 @@ export const crowdTalkSpot = {
         // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
         let hi = null;
         try { hi = HOOKS.sayHi && p.type !== "mail" && !p.lines ? HOOKS.sayHi(p, C.def && C.def.id) : null; } catch (e) { hi = null; }
-        if (!hi && !p.lines && p.type !== "mail" && ctx.talk && Math.random() < 0.6) hi = ctx.talk.line(p.look === "kid" ? "kid" : "hi");
-        if (hi) { sayAt(p, hi, 3.0); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
+        if (!hi && !p.lines && p.type !== "mail" && ctx.blocktalk && Math.random() < 0.6) hi = ctx.blocktalk.line(p.look === "kid" ? "kid" : "hi");
+        if (hi) { sayAt(p, hi, Math.max(3.0, hi.length / 17), "nice", true); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
         const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;
-        sayAt(p, pick(pool), 2.8);
+        sayAt(p, pick(pool), 2.8, "nice", true);      // (own: she pressed 💬 SAY HI — an answer is never rationed away)
         p.waveT = 1;
         emit("homes:talk", { type: p.type });
         emit("stat", { id: "homesChats", n: 1 });

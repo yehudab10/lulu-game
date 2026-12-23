@@ -293,7 +293,7 @@ function nearPerson() {
         let best = null, bd = 14;
         for (const p of CROWD.peds || []) { if (p.type === "mail" || !isFinite(p.x)) continue; const dd = Math.hypot(p.x - me.x, p.z - me.z); if (dd < bd && dd > 2) { bd = dd; best = p; } }
         if (!best) return null;
-        if (!ANCHOR.o) { ANCHOR.o = new THREE.Object3D(); ANCHOR.o.name = "DecreeTalk"; }
+        if (!ANCHOR.o) { ANCHOR.o = new THREE.Object3D(); ANCHOR.o.name = "DecreeTalk"; ANCHOR.o.userData.atHead = true; }
         if (!ANCHOR.o.parent) ctx.scene.add(ANCHOR.o);
         ANCHOR.o.position.set(best.x, best.look === "kid" ? 1.3 : 1.85, best.z); ANCHOR.o.updateMatrixWorld(true);
         return ANCHOR.o;

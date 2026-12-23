@@ -85,7 +85,7 @@ export const LINES = {
     done: "Done",
     // 📱 💬 Messages › 💳 Wallet
     pinTitle: "Wallet",
-    pinNone: "No account yet — any bank's teller opens one",
+    pinNone: "no bank account yet",
     pinNoneLong: "Open an account at a bank (Lakewood's First Minivan Bank, Midwood's Kings County Savings & Bagel) — the coins in it are safe from pickpockets and snatchers, and the debit card pays when your pocket is short.",
     score: "Credit score",
     scoreNone: "no score yet",
