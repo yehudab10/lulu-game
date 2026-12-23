@@ -66,6 +66,8 @@ export const LEADS = [
     L("route", 3, "Vending machines", "a man behind Glatt Mahal is selling his route", { midwood: "midwood:market", lakewood: "lakewood:market" }, c => c.stat("routeMachines") > 0, ["There's a man by the supermarket's loading dock selling vending machines. He says he's getting out. He's been getting out for years."]),
     L("gelt", 3, "Gelt Street", "stocks, a bell, and people running", "hw:manhattan", c => c.visits("wallstExchange") > 0, ["You have money in the BANK? Doing what, sleeping? Go to Gelt Street. There, your money can have a heart attack."],
         { say: { bar: ["A guy in here lost everything on Gelt Street and made it back by Thursday. He bought a round Wednesday. That was the mistake."] } }),
+    L("bunker", 3, "Lower Lakewood", "a man in sunglasses sells holes in the ground", "lakewood:bunker", c => c.been("bunker"),
+        ["There's a man on Route 9 selling BUNKERS. He says IT is coming. I said, what's coming? He said, exactly.", "My neighbor bought a hole in Lakewood. With a bathroom. One. For the whole family. They're not speaking. It echoes."]),
     L("mazelati", 3, "Mazelati of Monsey", "cars that cost what a house costs", "hw:mazelati", c => c.been("mazelati"), ["You've outgrown that car. There's a man, Sal, in Monsey. Count your fingers after you shake his hand."]),
     L("idea", 3, "The big idea", "in your phone, under My stuff", null, c => c.been("idea"), ["Somebody should DO something around here. You have a phone. You have ideas. Write one down and see who yells."],
         { say: { hall: ["People come in here with ideas. Big ones. There's a place in your phone for that. PLEASE use it, not me."] } }),

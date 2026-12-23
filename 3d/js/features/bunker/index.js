@@ -1,0 +1,54 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/bunker — 🛖 THE BUNKER, AND LIVING FOREVER (roadmap 101, ci/bunker; ON, `?bunker=0` off). LOWER LAKEWOOD, "a gated community; the gate is on
+//  top": a salesman who believes every word, her own hatch, and a room under it that grows. What is coming? IT. Nobody ever says more.
+//
+//  data.js every word + number · rules.js the rules (pure) · state.js her save · lot.js what stands on Route 9 · climb.js down + up the hatch ·
+//  mendy.js the two who sell · kit.js the drawing board · room.js the inside · walls.js its shell · wings.js what she adds · scope.js / film.js / bowl.js to play
+//  ctx.bunker = { on, own, plot, has(part), enter(), debug } · events bunker:bought / used / dug / moved / fixed / down / up / part…
+//  Only sinks. Hers alone (like her house): friends see her climb in. Nothing in Dina's mode; nobody sells on Shabbos / Yom Tov.
+// ─────────────────────────────────────────────────────────────────────────
+import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
+import { SWITCH, ROOM, L, PLOTS } from "./data.js";
+import { SV, live, rest, R, F, saveSoon } from "./state.js";
+import * as Lot from "./lot.js";
+import * as Climb from "./climb.js";
+import * as Talk from "./mendy.js";
+import * as Room from "./room.js";
+import * as K from "../coneypark/kit.js";
+
+const S = Lot.S, foot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun"), free = () => live() && S.group && !S.busy && !S.talking && foot();
+const V = {};
+const place = (n, out = 1.55) => { const [x, z] = Climb.at(n); return Lot.world(x, 0, z + out, V[n] || (V[n] = Lot.world(0, 0, 0))); };
+/** Down into the room. show: Mendy's own, with everything in it. */
+export async function enter(show = false) {
+    const I = ctx.interiors[ROOM], n = show ? "show" : Lot.herPlot(); if (!I || !free() || !n) return false; I.warm(); const p = place(n); let door = null;
+    try { const q = ctx.world.road.nearest(p.x, p.z, ctx.car.s, {}); door = { id: ROOM, s: q.s, d: q.d, side: Math.sign(q.d) || 1 }; } catch (e) { return false; }
+    if (!await Climb.down(n)) return false; Room.dress({ show, n }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
+}
+// back up: the picture returns with her on the ladder
+on("interior:exit", e => { if (e.id !== ROOM) return; const n = Room.CUR.n; let tries = 0; const go = () => { if (ctx.state === "footRun" && S.group) { const o = ctx.foot.obj; if (o) o.position.y = -1.75; Climb.up(n); emit("bunker:up", {}); } else if (tries++ < 40) requestAnimationFrame(go); }; go(); });
+Talk.onGo(w => { if (w === "show") enter(true); });
+
+const spots = [
+    { r: 2.7, first: true, short: "TALK", pos: () => (free() && S.folk.mendy ? Lot.world(S.folk.mendy.home.x, 0, S.folk.mendy.home.z) : null), label: () => (SV.met ? "💬 MENDY" : "💬 THE MAN IN SUNGLASSES"), act: () => Talk.mendy() },
+    { r: 2.2, first: true, short: "PSST", pos: () => (free() && S.folk.zalmen && !SV.own ? Lot.world(S.folk.zalmen.home.x, 0, S.folk.zalmen.home.z) : null), label: () => "🤫 PSST", act: () => Talk.zalmen() },
+    { r: 1.9, short: "CLIMB DOWN", door: true, pos: () => (free() && Lot.herPlot() ? place(Lot.herPlot()) : null), label: () => "🛖 CLIMB DOWN", act: () => enter() },
+    { r: 1.9, short: "CLIMB DOWN", door: true, pos: () => (free() && !rest() ? place("show") : null), label: () => "🛖 THE SHOW BUNKER", act: () => enter(true) },
+    { r: 1.8, short: "KNOCK", pos: () => { if (!free()) return null; const p = ctx.foot.pos; for (const q of PLOTS) if (q.who && q.n !== Lot.herPlot()) { const w = place(q.n); if (Math.hypot(w.x - p.x, w.z - p.z) < 1.8) { V.k = q.n; return w; } } return null; }, label: () => `✊ KNOCK · ${PLOTS[V.k - 1].who}`, act: () => knock(V.k) },
+];
+/** The neighbors: they're down there, and they'd like it to stay that way. */
+function knock(n) {
+    const e = S.eyes.find(q => q.n === n), o = ctx.foot.obj; if (ctx.foot.person) ctx.foot.person.act("reach"); K.noise(0.05, 0.16, 700); setTimeout(() => K.noise(0.05, 0.16, 700), 170); if (e) e.duck = 1;
+    const said = L.knock[n] || L.knock.any; V.kn = (V.kn | 0) + 1; setTimeout(() => { const l = S.lids[n]; if (l && S.group) K.say(l, said[V.kn % said.length], 3.4); else if (o) K.say(o, "Nobody. Or somebody very quiet.", 2.6); }, 700);
+}
+on("boot", () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const s of spots) ctx.foot.addSpot(s);
+    try { ctx.pins.add({ id: "lakewood:bunker", name: "Lower Lakewood", icon: "🛖", cat: "town", town: "lakewood", local: [10, -58], get sub() { return SV.own ? "your hatch · Mendy digs" : "bunkers · the gate is on top"; }, hidden: () => !live() }); } catch (e) { /* no pins */ }
+});
+let near = 0; hook("hud", dt => { near -= dt || 0.03; if (near > 0) return; near = 1; if (foot() && S.group && S.dist < 24 && ctx.interiors[ROOM]) ctx.interiors[ROOM].warm(); });
+
+ctx.bunker = {
+    get on() { return live(); }, get own() { return live() ? SV.own : ""; }, get plot() { return Lot.herPlot(); },
+    /** Has she had it dug? "scope" | "kugel" | "cellar" | "cinema" | "lane" */
+    has: id => live() && !!SV.own && SV.parts.includes(id), enter,
+    debug: { SWITCH, SV, S, F, R, Lot, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); saveSoon(); if (S.group) Lot.build(); } },
+};
