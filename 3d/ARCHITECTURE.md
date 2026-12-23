@@ -4576,7 +4576,7 @@ camera inside the terminal (ci/qaweekend's flat-colour frame; `qaweekend-air` ch
 is: law's pull-over (`features/law/bust.js` `autoLulu`) used to steer for the highway's shoulder (`pullDAt` → d 7.9) — at the
 kerb, 190 m from it, she crept a few metres and turned ~30° toward the highway while braking. Law now asks one more small additive
 hook first, `hook("pullOverSpot", car → { h } | null)` (`bust.js` `pullOverSpot()`, exported): an answer = brake right there,
-facing `h`, no roll-on; the roadside shot (`roadsideShot`, also the arrest's) is taken along `h` too. Null = law's own shoulder,
+facing `h`, no roll-on; the roadside shot (`roadsideShot`, also the arrest's) is taken along `h` too. While he talks: `talkShot` (from past her front wing, both faces in; along the side of a borrowed car; `ctx.banter.listen` turns her head to him; test `stoplook`). Null = law's own shoulder,
 unchanged everywhere else. The airport answers (`chase.js` `pullOverSpot`) off the highway's own lanes on its right side (the
 ramps, the roads in / out, the loop, the kerb road, the lot): `h` = the road net's direction at her nearest point, the way she's
 already facing (off the net, in the stalls: her own heading); the cruiser's `copRoute` already brings it to its stop 7.2 m behind
@@ -4895,15 +4895,22 @@ backward speed pass (accelerate, brake, hold at the stop sign). `poseAt(P, t)` g
 She RIDES as a foot script (`ctx.foot.script`, `noPickups`, `footY` = the coach floor): `F.pos` follows her seat,
 so world streaming, the town hand-over (`town:enter` / `leave`) and the highway all work as if she walked. The coach
 waits at the T (`holdForTown`) until the town ahead stands. The town's models are loaded at boarding
-(`ctx.town.load`). The camera is her window seat (look around with the stick or a drag). The inside (seats,
+(`ctx.town.load`). **The picture is `cabin.js`** (one `Lens` a ride, everything in the coach's own frame): `her` (from the aisle: Lulu at her
+window, the others behind her) · `window` (past her, out) · `driver` · `who` (whoever is speaking) · `road` (the coach from outside, once,
+on the highway). It glides down the aisle between them and melts in and out of the coach; a look-around (stick / drag) holds the shot.
+`index.js › direct` is the director: it plays `data.js › SCENES` (little talks, shuffled by the departure; other features add a line of
+Shimon's to `L.ride`; one tale of `ctx.talk`'s). `sitHer()` puts her on her seat AFTER the coach moved on this frame, and `tauOf` reads the
+clock once a frame: at 60 mph she sat a row further back. After dark the inside and the people glow a share of their own colours
+(`GLOW`, `lampPerson`): no light is added. Coins under the coach aren't drawn (`coin.js › c.under`). The inside (seats,
 racks, the coat on four seats, the driver, 5 passengers with the shared idles) exists only for the coach she's in.
 Friends see her seated through her foot code: pose 11 with a seat prop id, plus her height (`foot/index.js`
 `heightCode` reads a script's `footY`). `ctx.useit.spot` maps a seat id to a world point. ✋ before departure
 gets her off. The fare (12, through `garage/buy.js`) is taken when it pulls out; every 10th ride is free. After
-`RIDE.napAfter` s, ✋ = 😴 nap: a dissolve to `RIDE.lastM` before the other exit, `rested` once a real day.
+`RIDE.napAfter` s, ✋ = 😴 nap (it says how many minutes are left): she's seen dozing, then a dissolve to `RIDE.wake` s before the stop
+sign at the end of the ramp, where Shimon wakes her; `rested` once a real day. The coach she got off stays until nobody looks (`CO.was`).
 The model is code-built (`model.js`): one merged body, glass, wheels (none on LOW) and a livery canvas, ≤ 14 draw
 calls with its stop. No service on Shabbos / Yom Tov (`seasons/calendar.js`); on Friday the last coach goes
-at 3 pm, and the board jokes about it. Nothing in Dina's mode. Tests: `coach` (Midwood → Lakewood and back), `coachfriends` (two pages: the shared seat).
+at 3 pm, and the board jokes about it. Nothing in Dina's mode. Tests: `coachride` (the picture), `coach` (Midwood → Lakewood and back), `coachfriends` (two pages: the shared seat).
 
 ## Abroad: the trip to Israel (`features/abroad/`, roadmap 49 stage 1)
 **One gate** — `ctx.region` (`region.js`): "us" | "il", saved; abroad is an activity in core's one-activity rule, so the

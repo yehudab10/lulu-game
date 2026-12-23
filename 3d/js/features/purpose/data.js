@@ -217,6 +217,7 @@ export const L = {
     caseOut: "And the suitcase — on the belt, motek. Economy: it holds FOUR things coming home. Business holds eight. I'm just saying.",
     caseOutBiz: "And the suitcase, on the belt. Business: EIGHT things coming home. Shop like you mean it.",
     caseBack: (n, cap) => `The suitcase, on the belt. ${n} of ${cap} inside. …That's ALL you bought?`,
+    caseBackTrade: "The suitcase is empty and the BAGS are full. So you came to shop for other people. A tzaddekes. On the belt.",
     caseBackEmpty: "The suitcase… it's EMPTY. You came to Israel and bought NOTHING? Your mother will hear about this.",
     caseBackFull: "The suitcase — oof. Full to the zipper. Kol hakavod.",
     caseBye: "Bye, suitcase. See you on the other side.",

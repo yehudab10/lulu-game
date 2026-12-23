@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "coach-aboard", date: "2026-12-23", kind: "small", emoji: "🚌", title: "Take the coach at night", where: "midwood:coach",
+        text: "Get a window seat on the Mazel Trails and listen. Somebody's always on the phone. Or nap: Shimon wakes you. Loudly." },
+    { id: "halva-home", date: "2026-12-23", kind: "small", emoji: "🍯", title: "Four kilos of halva",
+        text: "Glatt Mahal wants halva from the shuk in Jerusalem. Bring it home and see their faces. Yes, it's heavy. No, don't open it." },
     { id: "lakewood-lawns", date: "2026-12-23", kind: "small", emoji: "🏡", title: "Lakewood moved in",
         text: "Driveways, mailboxes, flower beds, a hoop over the garage, and somebody's slide in the middle of the lawn. Mind the scooter." },
     { id: "snow-lies", date: "2026-12-23", kind: "small", emoji: "❄️", title: "It snowed on everything",
