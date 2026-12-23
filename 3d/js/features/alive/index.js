@@ -118,6 +118,24 @@ function loop(rt, kind, at) {
     return o;
 }
 
+const BX = new THREE.Box3(), CLOCK_R = 0.25;
+/** Where a room's clock hangs: the middle of the back wall, or the next free piece of it. (It hung in front of whatever was in the
+ *  middle: over half the menu of the plane's bar, on a window's post.) A free piece = flat wall behind the whole face and no
+ *  sign / menu / poster / screen under it. → { point, n } | null (then the wall is full: no clock) */
+function clockWall(rt, cx, cz) {
+    const signs = [], y = 2.25, wall = (x, yy) => { const w = cast(rt, O.set(x, yy, cz), D.set(0, 0, -1), 14); return w && w.n.z > 0.7 ? { point: w.point.clone(), n: w.n.clone() } : null; };
+    rt.set.scene.traverse(o => { if (o.isMesh && o.userData.keepClear) signs.push(BX.setFromObject(o).clone()); });
+    for (const dx of [0, -0.6, 0.6, -1.2, 1.2, -1.9, 1.9, -2.7, 2.7]) {
+        const x = cx + dx, b = rt.bounds; if (x < b.x0 + 0.1 || x > b.x1 - 0.1) continue;
+        const w = wall(x, y); if (!w) continue;
+        const z = w.point.z;
+        if (signs.some(q => q.min.x < x + CLOCK_R && q.max.x > x - CLOCK_R && q.min.y < y + CLOCK_R && q.max.y > y - CLOCK_R && q.min.z < z + 0.4 && q.max.z > z - 0.1)) continue;
+        if (![[-CLOCK_R, 0], [CLOCK_R, 0], [0, CLOCK_R], [0, -CLOCK_R]].every(([ax, ay]) => { const q = wall(x + ax, y + ay); return q && Math.abs(q.point.z - z) < 0.03; })) continue;
+        return w;
+    }
+    return null;
+}
+
 function autoLoops(rt) {
     if (!ALIVE.on || ALIVE.SKIP.has(rt.def.id) || (rt.data.alive && rt.data.alive.auto)) return;
     (rt.data.alive || (rt.data.alive = { loops: [] })).auto = true;
@@ -127,8 +145,8 @@ function autoLoops(rt) {
     const b = rt.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
     const out = [];
     if (!hasClock) {
-        const w = cast(rt, O.set(cx, 2.25, cz), D.set(0, 0, -1), 14);
-        if (w && w.n.z > 0.7) {
+        const w = clockWall(rt, cx, cz);
+        if (w) {
             const ry = Math.atan2(w.n.x, w.n.z);
             loop(rt, "clock", { x: w.point.x + w.n.x * 0.025, y: w.point.y, z: w.point.z + w.n.z * 0.025, ry });
             out.push("clock");

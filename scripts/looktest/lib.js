@@ -30,11 +30,11 @@ const SETTINGS = q => ({ quality: q, vibration: true, invertLook: false, steerSe
 const SEED = `(() => { let a = 1234567; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })()`;
 
-async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {}, date = "2026-11-16", clock = "15:00", enable = "atmos,town,world,homes,life,feel,foot,interiors,bloom" } = {}) {
+async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {}, date = "2026-11-16", clock = "15:00", enable = "atmos,town,world,homes,life,feel,foot,interiors,bloom", touch = false } = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, recordVideo: video ? { dir: video, size: viewport } : undefined });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, isMobile: touch, recordVideo: video ? { dir: video, size: viewport } : undefined });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
