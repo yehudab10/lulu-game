@@ -319,9 +319,14 @@ export const cam = {
         if (clip && clip.maxYAt && !own) {
             let my = null; try { my = clip.maxYAt(camera.position.x, camera.position.z); } catch (e) { my = null; }
             // (pinned in close behind her the "never in her hair" lift wins: the cap would bring the lens down into her head)
-            const cut = my != null && camera.position.y - early > my && D >= SWING.head ? camera.position.y - early - my : 0;      // (early: the rise over her that's on its way — a cap on it lets go too slowly, into her head)
+            // (…and so does the rise that's on its way: left out of the cap, the lens went up through the porch roof coming in past it. What the
+            //  cap holds back lets go slowly, so it never brings the lens nearer than HEAD_MIN to her head)
+            const cut = my != null && camera.position.y > my && D >= SWING.head ? camera.position.y - my : 0;
             FREE.capY = snapped || fresh ? cut : (FREE.capY || 0) + (cut - (FREE.capY || 0)) * Math.min(1, dt * (cut > (FREE.capY || 0) ? 14 : 5));      // (down quickly, up gently)
-            if (FREE.capY > 1e-3) camera.position.y = Math.max(FREE.tgt.y - 0.2, camera.position.y - FREE.capY);
+            if (FREE.capY > 1e-3) {
+                const hz = cp * D, y0 = camera.position.y, clear = hz < HEAD_MIN ? FREE.tgt.y + SWING.headUp + Math.sqrt(HEAD_MIN * HEAD_MIN - hz * hz) : -Infinity;
+                camera.position.y = Math.max(FREE.tgt.y - 0.2, Math.min(y0, clear), y0 - FREE.capY);
+            }
         } else FREE.capY = 0;
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)

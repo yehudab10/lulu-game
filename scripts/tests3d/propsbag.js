@@ -43,7 +43,9 @@ module.exports = {
     const stand = (x, z) => g(`(() => { const f = ctx.foot.pos; f.set(${x}, 0.05, ${z}); ctx.foot.obj.position.copy(f); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
     const ped = `(ctx.homes.debug.CR.peds || []).filter(p => p.type !== "dog" && p.kind !== "bike" && p.x != null)`;
     const byPed = async () => { const p = await g(`(() => { const p = ${ped}.sort((a, b) => Math.hypot(a.x - ctx.foot.pos.x, a.z - ctx.foot.pos.z) - Math.hypot(b.x - ctx.foot.pos.x, b.z - ctx.foot.pos.z))[0]; return p ? [p.x + 3.5, p.z + 1] : null; })()`); if (p) await stand(...p); return !!p; };
-    const shown = txt => g(`[...document.querySelectorAll(".fbub")].some(b => !b.classList.contains("calm-off") && b.textContent.includes(${JSON.stringify(txt)}))`);
+    /** Everybody within 12 m is somewhere else (the crowd's own list: they stroll on from there). */
+    const alone = () => g(`(() => { const f = ctx.foot.pos; for (const p of ctx.homes.debug.CR.peds || []) if (p.x != null && Math.hypot(p.x - f.x, p.z - f.z) < 12) { p.x += 60; } return true; })()`);
+    const shown = txt => g(`[...document.querySelectorAll(".fbub")].some(b => !b.classList.contains("calm-off") && b.textContent.toLowerCase().includes(${JSON.stringify(txt.toLowerCase())}))`);
 
     await step("the hand chip", async () => {
       await g(`(${D}.clear(), true)`); await t.frames(8);
@@ -87,7 +89,8 @@ module.exports = {
 
     await step("a loss takes a second press", async () => {
       await g(`(${D}.clear(), ${I}.add("rugelach", null, false), ctx.G.hearts = Math.max(1, ctx.G.maxHearts - 1), true)`);
-      await stand(0, 0); await t.frames(2);
+      // (alone on the street: somebody strolled past (0, 0), and with a neighbor in reach the press offers it to THEM, as it should)
+      await stand(0, 0); await alone(); await t.frames(2);
       const a = await g(`${I}.use()`);
       await t.frames(8);
       t.check("rugelach when she's hurt: the first press only holds it out", a && a.verb === "ARM:EAT" && (await g(`${I}.bag`)).length === 1, JSON.stringify(a));

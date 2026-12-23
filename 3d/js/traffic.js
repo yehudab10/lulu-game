@@ -478,7 +478,9 @@ export class Traffic {
         const herIn = -(player.vx * nx + player.vz * nz), theirIn = cvx * nx + cvz * nz;
         // (an oncoming car hit on ITS side of the road: she's the one in the wrong lane, however slow she was)
         //  (…heading against it: driving down the far carriageway WITH its traffic is her side too)
-        const wrongSide = c.dir < 0 && Number.isFinite(player.d) && player.d * c.d > 0 && player.vx * cfx + player.vz * cfz < 0;
+        //  (which way she FACES, once she's nearly stopped: spun across the line and rolling back a little, she was "with" its traffic and it was their fault)
+        const hers = Math.hypot(player.vx, player.vz) > 6 ? player.vx * cfx + player.vz * cfz : Math.sin(ph) * cfx + Math.cos(ph) * cfz;
+        const wrongSide = c.dir < 0 && Number.isFinite(player.d) && player.d * c.d > 0 && hers < 0;
         const fault = theirIn > herIn + 1 && !wrongSide ? "them" : "lulu";
         return { type: "crash", impact, kind: c.kind, oncoming: c.dir < 0, fault, car: c, x: (player.pos.x + c.x) / 2, z: (player.pos.z + c.z) / 2 };
     }

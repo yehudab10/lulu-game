@@ -801,7 +801,8 @@ function resume(data) {
     }
     const stepOut = F.stepOut && kind === "interior"; F.stepOut = false;
     // (ci/doors: out of a door she pressed ✋ at — back where she stood, facing out; the road coords are only the fallback)
-    if (!stepOut && kind === "interior" && data.door && F.walkInAt && F.walkInAt.hand) {
+    //  (…also when the room gave no road door: out of the cinema she stood with her nose to its wall, the lens behind her)
+    if (!stepOut && kind === "interior" && F.walkInAt && F.walkInAt.hand) {
         const W0 = F.walkInAt;
         if (W0.town === (ctx.town && ctx.town.active ? ctx.town.id : null) && Math.hypot(W0.x - F.pos.x, W0.z - F.pos.z) < 12) {
             F.pos.set(W0.x, 0.05, W0.z); F.lulu.obj.rotation.y = Math.atan2(W0.nx, W0.nz);
