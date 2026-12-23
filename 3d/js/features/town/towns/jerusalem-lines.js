@@ -118,7 +118,7 @@ export const CROWD_TALK = {
     general: ["Shalom! First time in Jerusalem? You have the face. Enjoy it!", "You need directions? I'll give you directions. Maybe not the right ones, but with love.",
         "From America? My cousin is in America. Teaneck. You know him? Tall. Glasses.", "Drink water! It's Jerusalem. Everyone will tell you. I'm telling you.",
         "Try the falafel on the corner. Not THAT corner. The other corner.", "Sit, have a coffee. Nobody runs on Ben Yehuda. Only tourists run.",
-        "My grandson learns near here. Very smart boy. Never calls.", "The stones are slippery when it rains. It never rains. But be careful.",
+        "My grandson learns near here. Very smart boy. Never calls.", "You're thin. Go to What There Is, on Ben Yehuda. Don't ask what there is.", "The stones are slippery when it rains. It never rains. But be careful.",
         "Welcome, welcome! Don't buy the first thing you see. Buy the second.", "You walk fast. You'll live here a month, you'll walk slower. And louder."],
     busker: ["He knows four songs. He plays them very well.", "Shh — this is the good part. They're all the good part.", "I come every day. I'm his biggest fan. I'm his only fan who pays."],
     guide: ["Group! Group! Stay with the flag! The flag is your mother now!", "Three more stops, then gelato. I promised. I always promise.", "Left, everyone. My LEFT."],

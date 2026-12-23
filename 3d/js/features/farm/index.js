@@ -127,7 +127,7 @@ addPlace({
 // ── the lantern light in the barn: ONE point light, in the scene for the whole session (so the number of lights never
 //    changes mid-run: no shader rebuild when the farm comes into view), parked dark until she's near a copy at night ──
 let barnLight = null;
-on("boot", () => {
+on("lights", () => {
     if (!farmSwitch() || !ctx.scene) return;
     barnLight = new THREE.PointLight("#ffc87a", 0, 24, 1.5);
     barnLight.name = "FarmBarnLight"; barnLight.position.set(0, -50, 0);

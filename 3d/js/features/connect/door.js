@@ -16,9 +16,10 @@ import { holyNow } from "../storefronts/hours.js";
 import { CUR } from "../realestate/house.js";
 import { dayKey } from "./index.js";
 import { afterFloaters } from "./talk.js";
-import { DOOR, guestById, whoComes } from "./guests.js";
+import { DOOR, MORNING, PARTY, guestById, whoComes } from "./guests.js";
 
-export const S = store("guests", { v: 1, eve: 0, day: "", came: "", g: {}, flags: {}, marks: {}, call: null });
+export const S = store("guests", { v: 1, eve: 0, day: "", came: "", g: {}, flags: {}, marks: {}, call: null, law: null, last: null, plate: {}, morning: "" });
+if (!S.plate) S.plate = {};
 /** Seconds: she's in → the first knock · between two rounds of knocking · they give up · their step through the room */
 export const TUNE = { first: [9, 15], again: 13, wait: 48, speed: 1.5, callDays: 2, from: 7, to: 22.5 };
 const G = { st: "", rt: null, who: null, force: null, log: [] };
@@ -36,8 +37,13 @@ export function facts(rt) {
     const P = q(() => ctx.realestate.debug.S.decor[CUR.rec.id], {}), call = S.call && Date.now() - S.call.at < TUNE.callDays * 86400000 ? S.call : null;
     const has = slot => !!P[slot] && P[slot] !== "none";
     return { has, any: Object.keys(P).some(has), nights: S.eve, meals: q(() => KIT().meals(), 0) | 0, owed: q(() => TAX().owed(), 0) | 0, call, role: q(() => ["nurse", "cop"].find(r => ctx.careers.has(r)), ""),
+        law: S.law && { n: S.law.n, hot: !S.law.told && Date.now() - S.law.at < TUNE.callDays * 86400000, clean: S.law.clean ? 0 : S.eve - S.law.eve }, shop: shop(), news: q(() => ctx.talk.gossip("door")), eve: S.eve, met: id => { const r = S.g[id]; return !!r && r.at != null && !r.missed && (r.warm | 0) >= 0; },
         flag: id => !!S.flags[id], marked: S.marks[CUR.rec.id] === "crayon", tale: id => q(() => ctx.talk.has(id)) };
 }
+/** Her shop, as a customer sees it. */
+function shop() { const L = q(() => ctx.playershops.mine(), []).filter(s => !s.pending && Date.now() - (s.since || 0) > 1.5 * 86400000); if (!L.length) return null; const e = L.find(s => !(s.shelf || []).some(Boolean)); return { name: (e || L[0]).name || "your store", empty: !!e }; }
+/** Her record, for Officer Knish: how often, when, and how many evenings it's been quiet since. */
+on("law:arrest", () => { S.law = { n: ((S.law && S.law.n) | 0) + 1, at: Date.now(), eve: S.eve }; saveSoon(); });
 on("careers:call", e => { if (e && e.what && e.what.name && e.what.place && (e.q === "well" || e.q === "bad")) { S.call = { name: e.what.name, place: e.what.place, q: e.q, role: e.role, at: Date.now() }; saveSoon(); } });
 
 // ── the evening ──
@@ -45,7 +51,7 @@ on("interior:enter", e => {
     G.st = "";
     const rt = current();
     if (!e || e.id !== "realestateHouse" || !mine(rt)) return;
-    try { hang(rt); } catch (er) { console.error("[guests] drawing", er); }
+    try { hang(rt); hangPlate(rt); } catch (er) { console.error("[guests] drawing", er); }
     if (!live()) return;
     if (S.day !== dayKey()) { S.day = dayKey(); S.eve++; saveSoon(); }
     const h = hour();
@@ -53,12 +59,12 @@ on("interior:enter", e => {
     const v = G.force ? Object.assign({ c: Object.assign({ warm: 0 }, facts(rt)) }, G.force) : whoComes(S.g, S.eve, facts(rt));
     if (!v) return;
     const secs = G.force ? 0.5 : TUNE.first[0] + Math.random() * (TUNE.first[1] - TUNE.first[0]);
-    Promise.all([ensureModels(v.g.need || []), rt.wait(secs)]).then(() => afterFloaters(rt, () => knock(rt, v))).catch(er => console.warn("[guests]", er));
+    Promise.all([ensureModels(v.g.id === "party" ? ["imaPerson", "dinaPerson", "homesMom", "homesBaby", "copPerson"] : v.g.need || []), rt.wait(secs)]).then(() => afterFloaters(rt, () => knock(rt, v))).catch(er => console.warn("[guests]", er));
 });
 on("interior:exit", () => { if (G.st === "knock" && G.who) missed(G.who); G.st = ""; G.rt = null; });
 const quiet = rt => !ctx.dialogOpen && !ctx.paused && !rt.busy && !rt.mode && !rt.active && !rt.leaving;
 const gone = rt => rt.disposed || current() !== rt;
-function missed(v) { const r = S.g[v.g.id] || (S.g[v.g.id] = { n: 0 }); r.missed = true; r.at = S.eve; S.came = dayKey(); saveSoon(); note("missed", v); }
+function missed(v) { const r = S.g[v.g.id] || (S.g[v.g.id] = { n: 0 }); r.missed = true; r.at = S.eve; S.came = dayKey(); S.last = { id: "missed", day: dayKey() }; saveSoon(); note("missed", v); }
 function note(ev, v) { G.log.push({ ev, id: v.g.id, i: v.i }); if (G.log.length > 40) G.log.shift(); }
 
 function knock(rt, v, t0 = rt.t) {
@@ -106,9 +112,10 @@ const word = (x, c) => (typeof x === "function" ? x(c) : x);
 async function open(rt, v, D) {
     if (G.st !== "knock") return;
     G.st = "in"; S.came = dayKey(); saveSoon();
-    const g = v.g, c = v.c, name = g.named ? word(g.named, c) : g.name;
+    const g = Object.assign({}, v.g, v.ch.as || {}), c = v.c, name = g.named ? word(g.named, c) : g.name;
+    if (v.ch.solo) g.with = "";
     rt.lock = true;
-    let kid = null, me = null;
+    let kid = null, me = null, all = [];
     try {
         tone(220, 0.2, "sawtooth", 0.03, 140);
         await Promise.resolve(rt.walkTo(D.x - 1.35, D.z - 1.25, 2));
@@ -119,7 +126,14 @@ async function open(rt, v, D) {
         await Promise.all([walk(rt, me, D.x + 0.05, D.z - 1.25), kid && walk(rt, kid, D.x + 0.5, D.z - 1.75)]);
         if (gone(rt)) return;
         rt.lulu.obj.rotation.y = Math.PI / 2;      // (side by side along the front of the room: nothing of the house stands between them and the lens, either way up)
+        if (v.g.id === "party") {
+            all = await everybody(rt, D, c); if (gone(rt)) return;
+            // (a face in the box is that face: with seven people on one rug somebody's back was always in front of it)
+            const who = [me].concat(all.map(x => x.me)); for (const x of who) Object.defineProperty(x.p.obj.userData, "portraitHide", { configurable: true, get: () => [rt.lulu.obj].concat(who.filter(y => y !== x).map(y => y.p.obj)) });
+        }
+        if (gone(rt)) return;
         await rt.say(name, word(v.ch.look, c), op);
+        if (rt.camFn && all.length) { dissolve(() => { if (rt.wide) rt.wide(); rt.camFn = null; rt.clearFades(); rt.updateCamera(0, true); }, { ms: 350 }); await rt.wait(0.4); if (gone(rt)) return; }
         if (gone(rt)) return;
         const opts = v.ch.opts.filter(o => !o.if || q(() => o.if(c), false));
         const i = await rt.choose(name, word(v.ch.say, c), opts.map(o => word(o.a, c)), op);
@@ -136,22 +150,27 @@ async function open(rt, v, D) {
                 if (th) handOver({ from: th.hers ? rt.lulu : me.p, to: th.hers ? me.p : rt.lulu, thing: th.o, then: th.eat ? "eat" : "pocket" });
                 await rt.say(name, o.r, op);
                 apply(fx, r, name);
+                for (const x of fx.crowd ? all : []) { if (gone(rt)) return; if (x.line) { faceShot(rt, x.me, [me].concat(all.map(y => y.me))); await rt.say(x.name, x.line, { emoji: x.emoji, person: x.me }); } }
+                if (fx.crowd && !gone(rt)) dissolve(() => { rt.camFn = null; rt.clearFades(); rt.updateCamera(0, true); }, { ms: 300 });
+                if (fx.plate && !gone(rt)) { hangPlate(rt); rt.bubble("They all have keys now. I didn't give anybody a key.", rt.lulu.obj, 3.4, { hold: true }); await rt.wait(3); }
             }
             if (!g.again) r.n = v.i + 1;
             if (g.id === "call") S.call = null;
+            if (g.id === "knish" && S.law) S.law.told = 1;
+            S.last = { id: g.id, day: dayKey() };
         }
         saveSoon(); note("done", v);
         emit("guests:done", { id: g.id, i: v.i, how: i });
         if (gone(rt)) return;
         rt.lock = false;
         rt.bubble(g.again || g.id === "work" ? "Good night!" : pick(DOOR.bye), me.p.obj, 2.4);
-        await Promise.all([walk(rt, me, D.x, D.z - 0.1), kid && walk(rt, kid, D.x + 0.3, D.z - 0.1)]);
+        await Promise.all([walk(rt, me, D.x, D.z - 0.1), kid && walk(rt, kid, D.x + 0.3, D.z - 0.1), ...all.map((x, i) => rt.wait(0.5 + i * 0.45).then(() => walk(rt, x.me, D.x, D.z - 0.1)).then(() => gone(rt) || drop(rt, x.me)))]);
     } catch (e) { console.error("[guests]", e); } finally {
         rt.lock = false; G.st = "";
-        if (!gone(rt)) { drop(rt, me); drop(rt, kid); tone(140, 0.12, "triangle", 0.12); }
+        if (!gone(rt)) { drop(rt, me); drop(rt, kid); for (const x of all) drop(rt, x.me); tone(140, 0.12, "triangle", 0.12); }
     }
 }
-function drop(rt, rec) { if (!rec) return; const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); delete rt.byId[rec.id]; rec.p.obj.removeFromParent(); }
+function drop(rt, rec) { if (!rec || !rt.people.includes(rec)) return; const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); delete rt.byId[rec.id]; rec.p.obj.removeFromParent(); }
 /** The town's tax, all of it or nothing, out of her pocket at her own door. */
 function pay() {
     const T = TAX(), qt = q(() => T.quote());
@@ -175,10 +194,101 @@ function thing(rt, fx, v) {
 function apply(fx, r, name) {
     if (fx.warm) r.warm = (r.warm | 0) + fx.warm;
     if (fx.flag) S.flags[fx.flag] = 1;
+    if (fx.unflag) delete S.flags[fx.unflag];
+    if (fx.clean && S.law) S.law.clean = 1;
+    if (fx.heard) q(() => ctx.talk.gossip("door", true));
+    if (fx.plate) S.plate[CUR.rec.id] = Date.now();
     if (fx.meal) q(() => KIT().host());
     if (fx.give) q(() => ctx.perks.give(fx.give, { from: name }));
     if (fx.tale) emit("guests:tale", { id: fx.tale });
 }
+
+// ── 🎉 the housewarming: everybody she has opened her door to comes in behind Mrs. Fefferkorn, each with a word about what was between them ──
+async function everybody(rt, D, c) {
+    const L = PARTY.filter(p => c.met(p.id) || (p.alt && c.met(p.alt))).slice(0, 5), out = [], taken = [{ x: D.x - 1.35, z: D.z - 1.25 }, { x: D.x + 0.05, z: D.z - 1.25 }];
+    const free = () => {      // (a free bit of floor in front of the furniture, near the two of them, nobody on anybody's shoes)
+        for (const [dx, dz] of [[-2.3, -1.6], [0.95, -1.7], [-0.7, -2.4], [-1.7, -2.55], [0.35, -2.5], [-3.1, -1.2], [1.8, -1.3], [-2.7, -2.5], [1.3, -2.6]]) {
+            const p = { x: D.x + dx, z: D.z + dz }, o = Object.assign({}, p); rt.collide(p, 0.3); rt.collide(p, 0.3);
+            if (Math.hypot(p.x - o.x, p.z - o.z) < 0.45 && taken.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 0.7)) { taken.push(p); return p; }
+        }
+        return null;
+    };
+    for (const p of L) {
+        const g = guestById(p.id), at = free(); if (!at) break;
+        const me = rt.person("party-" + p.id, g.key, { x: D.x, z: D.z - 0.15, ry: Math.PI }, { name: g.name, colors: g.colors || null, collide: false });
+        out.push({ me, name: g.name, emoji: g.emoji, line: word(p.say, c), at });
+        if (g.with === "chani") { const k = free(); if (k) out.push({ me: rt.person("party-kid", "homesBaby", { x: D.x + 0.4, z: D.z - 0.1, ry: Math.PI }, { name: "Chani", collide: false }), name: "Chani", emoji: "🖍️", line: "", at: k }); }
+    }
+    decorate(rt, free(), D); const t0 = rt.t;
+    // (the whole room in one picture, from the inside looking at her door; an upright screen is too narrow for seven: it looks round, slowly)
+    const cam = rt.set.camera, V = rt.data.V, back = Math.max(V.bz + 0.5, D.z - (cam.aspect < 1 ? 6.6 : 5.2)), mid = { x: D.x - 0.75, z: D.z - 1.7 };
+    dissolve(() => { const fov = cam.fov; rt.wide = () => { cam.fov = fov; cam.updateProjectionMatrix(); rt.wide = null; }; if (cam.aspect < 1) { cam.fov = 78; cam.updateProjectionMatrix(); } rt.camFn = () => { cam.position.set(mid.x - 0.5, cam.aspect < 1 ? 2.5 : 2.1, back); cam.lookAt(mid.x + (cam.aspect < 1 ? Math.sin((rt.t - t0) * 0.55) * 1.25 : 0), cam.aspect < 1 ? 0.55 : 0.85, mid.z); cam.updateMatrixWorld(); return true; }; rt.updateCamera(0, true); }, { ms: 350 });
+    await Promise.all(out.map((x, i) => rt.wait(i * 0.35).then(() => walk(rt, x.me, x.at.x, x.at.z))));
+    if (gone(rt)) return out;
+    const l = rt.lulu.obj.position;
+    for (let k = 0; k < 4; k++) rt.burst({ x: l.x + (k % 2 ? 0.7 : -0.7), y: 1.9 + k * 0.15, z: l.z - 0.3 }, ["#F06292", "#FFD54F", "#4FC3F7", "#81C784", "#BA68C8"], 30, 2.6, 0.06);
+    for (const f of [523, 659, 784]) tone(f, 0.18, "triangle", 0.12, 0, (f - 523) / 1400);
+    return out;
+}
+/** One of them talks: the lens goes to their face, from whichever side nobody stands in the way (Lulu stood in front of her own mother). */
+function faceShot(rt, who, people) {
+    const cam = rt.set.camera, p = who.p.obj.position, l = rt.lulu.obj.position, to = Math.atan2(l.x - p.x, l.z - p.z), d = cam.aspect < 1 ? 2.1 : 1.8, tall = who.p.obj.userData.personKey === "dinaPerson" ? 0.98 : 1.32;
+    const others = [l].concat(people.filter(x => x !== who).map(x => x.p.obj.position));
+    let best = null, bs = -1;
+    for (const a of [0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
+        const c = { x: p.x + Math.sin(to + a) * d, z: p.z + Math.cos(to + a) * d }, q2 = { x: c.x, z: c.z }; rt.collide(q2, 0.2); if (Math.hypot(q2.x - c.x, q2.z - c.z) > 0.3) continue;
+        // (how much air there is between the line to the face and the nearest shoulder)
+        const air = Math.min(...others.map(o => { const k = Math.max(0, Math.min(1, ((o.x - c.x) * (p.x - c.x) + (o.z - c.z) * (p.z - c.z)) / (d * d))); return Math.hypot(o.x - c.x - (p.x - c.x) * k, o.z - c.z - (p.z - c.z) * k); }), 0.7) - Math.abs(a) * 0.05;
+        if (air > bs) { bs = air; best = c; }
+    }
+    if (!best) return;
+    dissolve(() => { if (gone(rt)) return; rt.camFn = () => { cam.position.set(best.x, tall + 0.22, best.z); cam.lookAt(p.x, tall - (cam.aspect < 1 ? 0.28 : 0.12), p.z); cam.updateMatrixWorld(); return true; }; rt.clearFades(); q(() => rt.fadePeople(0, true)); rt.updateCamera(0, true); }, { ms: 250 });
+}
+/** What they carried in behind their backs: balloons, and a cake on Mrs. Fefferkorn's folding table. There until she goes out. */
+function decorate(rt, at, D) {
+    const own = o => { o.traverse(m => { if (m.isMesh) rt.own(m.geometry); }); rt.add(o); return o; }, tint = ["#F06292", "#FFD54F", "#4FC3F7", "#81C784", "#BA68C8"];
+    const bunch = (x, z, n) => { const k = new Kit(); for (let i = 0; i < n; i++) { const a = i * 2.2, bx = Math.cos(a) * 0.2, bz = Math.sin(a) * 0.16, y = 1.75 + (i % 3) * 0.24; k.ball(0.16, tint[(i + n) % 5], bx, y, bz); k.cyl(0.005, 0.005, y - 0.12, "#ECEFF1", bx * 0.5, (y - 0.12) / 2, bz * 0.5); } k.cyl(0.05, 0.06, 0.08, "#C2185B", 0, 0.04, 0); own(k.build("Balloons")).position.set(x, 0, z); };
+    bunch(D.x + 1.15, D.z - 0.35, 5); bunch(D.x - 1.25, D.z - 0.35, 4);
+    if (!at) return;
+    const k = new Kit(); k.cyl(0.36, 0.36, 0.03, "#FAFAFA", 0, 0.7, 0); k.cyl(0.03, 0.03, 0.7, "#90A4AE", 0, 0.35, 0); k.cyl(0.2, 0.24, 0.03, "#78909C", 0, 0.015, 0);
+    k.cyl(0.2, 0.2, 0.13, "#F8BBD0", 0, 0.78, 0); k.cyl(0.14, 0.14, 0.11, "#FFF8E1", 0.02, 0.9, 0); k.cyl(0.09, 0.09, 0.09, "#F8BBD0", 0.045, 1.0, 0); k.ball(0.03, "#C62828", 0.05, 1.06, 0);      // (it's leaning)
+    own(k.build("PartyCake")).position.set(at.x, 0, at.z);
+}
+/** The plate with the blue flowers: hers now, on the wall of the house it was given in. */
+function hangPlate(rt) {
+    if (!S.plate[CUR.rec.id] || rt.data.plate) return;
+    const s = spotOf(rt); if (!s) return;
+    const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), disc = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    disc(128, 128, 126, "#CFD8DC"); disc(128, 128, 120, "#FAFAFA"); disc(128, 128, 78, "#ECEFF1"); disc(128, 128, 73, "#FFFFFF");
+    const flower = (x, y, r) => { for (let i = 0; i < 5; i++) disc(x + Math.cos(i * 1.257) * r, y + Math.sin(i * 1.257) * r, r * 0.72, i % 2 ? "#3F6FC4" : "#5C8BE0"); disc(x, y, r * 0.55, "#FFD54F"); };
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; flower(128 + Math.cos(a) * 99, 128 + Math.sin(a) * 99, 9); disc(128 + Math.cos(a + 0.39) * 99, 128 + Math.sin(a + 0.39) * 99, 4, "#66A56A"); }
+    flower(128, 128, 22);
+    const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.21, 0.15, 0.035, 28)), [rt.own(new THREE.MeshStandardMaterial({ color: "#CFD8DC", roughness: 0.5 })), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 })), rt.own(new THREE.MeshBasicMaterial({ color: "#90A4AE" }))]);
+    m.rotation.x = Math.PI / 2; m.rotation.order = "XYZ"; m.position.set(s.x, 1.72, s.z + 0.05); rt.add(m); rt.data.plate = m;
+    rt.hot({ id: "plate", x: s.x - 0.35, z: s.z + 0.95, r: 0.7, label: "👀 Look at the plate", enabled: () => !G.st, action: async r => {
+        const n = PARTY.filter(p => S.g[p.id] && S.g[p.id].at != null).length;
+        const cam = r.set.camera, lens = fn => dissolve(() => { if (gone(r)) return; r.camFn = fn; if (!fn) r.clearFades(); r.updateCamera(0, true); }, { ms: 300 });
+        lens(() => { const up = cam.aspect < 1; cam.position.set(s.x + 0.75, 1.75, s.z + (up ? 2.7 : 1.9)); cam.lookAt(s.x - 0.12, up ? 1.35 : 1.45, s.z + 0.2); cam.updateMatrixWorld(); return true; });
+        r.bubble(pick(["The whole street stood in here. On my floor. For ME.", `${n} people and one cake, and this was under it. Now it only has to look nice.`, "I washed it. Twice. Even though it's mine now."]), r.lulu.obj, 3.6);
+        await r.wait(3.7); lens(null);
+    } });
+}
+
+// ── the morning after, at her own door: one line to herself, about last night if there was one ──
+on("world:homeStart", e => {
+    if (!e || e.via !== "startAt" || !live() || S.morning === dayKey()) return;
+    const h = hour(); if (h < 5 || h > 13) return;
+    const t0 = ctx.time, go = () => {
+        if (ctx.time - t0 > 25 || ctx.state !== "footRun" || !ctx.foot || !ctx.foot.obj) return;
+        if (ctx.time - t0 < 2.2 || ctx.dialogOpen || ctx.paused) return void setTimeout(go, 300);
+        const last = S.last && S.last.day !== dayKey() && !S.last.used && MORNING[S.last.id], d = new Date();
+        const text = last || MORNING.days[(Math.floor(d.getTime() / 86400000)) % MORNING.days.length];
+        S.morning = dayKey(); if (S.last) S.last.used = 1; saveSoon(); note("morning", { g: { id: S.last ? S.last.id : "" } });
+        ctx.foot.say(ctx.foot.obj, text, Math.max(3, text.length / 16), { own: true });
+    };
+    setTimeout(go, 300);
+});
 
 // ── Chani's picture: on the wall of that house, until she washes it off ──
 async function scribble(rt, kid) {
@@ -218,4 +328,4 @@ function hang(rt) {
         r.bubble("Clean. …Too clean.", r.lulu.obj, 2.4);
     } });
 }
-ctx.guests = { debug: { S, G, TUNE, facts, whoComes, force: (id, i = 0) => { const g = guestById(id); G.force = g && { g, ch: g.chapters[i], i }; return !!g; }, reset() { Object.assign(S, { eve: 0, day: "", came: "", g: {}, flags: {}, marks: {}, call: null }); G.force = null; } } };
+ctx.guests = { debug: { S, G, TUNE, facts, whoComes, force: (id, i = 0) => { const g = guestById(id); G.force = g && { g, ch: g.chapters[i], i }; return !!g; }, reset() { Object.assign(S, { eve: 0, day: "", came: "", g: {}, flags: {}, marks: {}, call: null, law: null, last: null, plate: {}, morning: "" }); G.force = null; } } };

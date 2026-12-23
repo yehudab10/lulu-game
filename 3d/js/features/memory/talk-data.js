@@ -77,9 +77,25 @@ export const SMALLTALK = [
 export const SMALLTALK_LATE = [["What time is it?", "Late. You want pizza?"], ["I have to be up at six.", "So why are you here?"], ["One more slice, then home.", "You said that at ten."]];
 export const SMALLTALK_KIDS = [["Trade you my ices.", "What flavor? …no."], ["I got a hundred on the test.", "Out of how many?"], ["My brother can burp the whole alef-beis.", "EVERYBODY'S brother can."], ["Race you to the corner!", "You always say go too early!"]];
 /** What she says to herself in town (nothing special going on): by the hour. */
+/** What she thinks about her own life, once there is some (talk.js › musing; has() → truthy while it's so, an object fills the {holes}). */
+export const MINE = [
+    { has: c => c.homes && !c.tenants, say: ["I have a key. It opens a door. The door is MINE. I check it sometimes.", "I'm out of dish soap. That's a thing I'm in charge of now."] },
+    { has: c => c.tenants, say: ["Somebody's paying ME rent. I should buy a cardigan. Landladies have cardigans.", "I wonder if they're using the good faucet. I know which is the good faucet."] },
+    { has: c => c.shop, say: ["Did I lock the store? I locked the store. …I'm going to think about it all day.", "Everybody I pass, I think: do you need a kugel? It's a sickness. It's called business."] },
+    { has: c => c.arrests >= 2, say: ["That officer nodded at me. We've met. We've met a LOT.", "I know what they serve in the cell on Wednesdays. I shouldn't know that."] },
+    { has: c => c.nurse, say: ["I look at people and think, sit down. That's the job. It doesn't turn off.", "That lady's walking on a bad ankle. I'm not at work. …I'm not at WORK."] },
+    { has: c => c.cop, say: ["That's a hydrant. He's on a hydrant. I'm not on duty. …He's STILL on the hydrant.", "I waved at a minivan and it pulled over. I was only waving."] },
+    { has: c => c.pet && { name: c.pet }, say: ["{name} is home alone. {name} is fine. {name} is on my bed.", "I bought {name} a present and I came out for milk. There's no milk."] },
+    { has: c => c.coins >= 8000, say: ["I have all these coins, and I just walked back three blocks for a cheaper seltzer.", "I could buy lunch for this whole street. I'm not going to. But they should know."] },
+    { has: c => c.party, say: ["I walk past those people, and I think: you stood on my floor. With a balloon."] },
+];
 export const STROLL = {
-    any: ["Forty shops and I need the one that's closed.", "Something smells like onions. Good onions.", "Walk like you know where you're going.", "I should call Bubbe. …after this.", "Everybody's double-parked. EVERYBODY."],
-    morning: ["Who is awake at this hour? And why is it me?", "The bakery's been up since four. Respect."], evening: ["The lights come on and suddenly it's a different street.", "I said I'd be home by seven. Which seven?"], night: ["Quiet. Even the geese are asleep. …are they?", "One light on, on the whole block. Somebody's making soup."],
+    any: ["Forty shops and I need the one that's closed.", "Something smells like onions. Good onions.", "Walk like you know where you're going.", "I should call Bubbe. …after this.", "Everybody's double-parked. EVERYBODY.",
+        "I walked in here for one thing. I'm carrying four things. None of them is the thing.", "That man said good morning like he meant it. I'm worried about him.", "If I walk slowly it's a stroll. If I walk fast it's late.",
+        "Somebody's baby waved at me. I waved back for a whole block.", "There's a sale. There's always a sale. What was it before the sale?", "I know that dog. I don't know that lady. I know that dog.",
+        "One day I'll go left here instead of right. Not today. One day.", "My shoes are pink and my conscience is mostly clean.", "What's that song? It's been in my head since the traffic light.", "Two people are arguing about a parking spot. Neither of them drives.",
+        "It smells like somebody's Thursday.", "I should get a hobby. Do errands count? I have eleven hobbies."],
+    morning: ["Who is awake at this hour? And why is it me?", "The bakery's been up since four. Respect.", "The street's still wet and it didn't rain. Somebody's mother was out with a hose.", "Everybody's holding a coffee like it's a railing."], evening: ["The lights come on and suddenly it's a different street.", "I said I'd be home by seven. Which seven?", "Eleven kitchens, eleven soups. I could tell you which is which.", "Everybody's walking home. I'm walking. It's almost the same."], night: ["Quiet. Even the geese are asleep. …are they?", "One light on, on the whole block. Somebody's making soup."],
     // (the quiet night is Midwood's and Lakewood's: in the city that never turns a sign off she says this instead)
     city: ["Everybody's in a hurry and nobody's going anywhere.", "I looked up. That's how they know I'm from Brooklyn."], cityNight: ["It's the middle of the night and I can read the back of a cereal box.", "Doesn't anybody here have a bedtime?"],
 };

@@ -13,6 +13,7 @@
 // it and the room hums back. Gentle, at the bochurim's expense, never at the Torah's; she's never thrown out. A new visit starts fresh.
 // Cost: the shell is ONE merged mesh (under rt.root: the camera clips to it), furniture one more, tables / the crowd /
 // the hats are InstancedMeshes; ≤ 10 people rigs, hidden beyond 36 m.
+import { flatSun } from "../interiors/roomkit.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit, on } from "../../core/ctx.js";
@@ -96,7 +97,7 @@ function build(rt) {
     const own = rt.own.bind(rt), add = o => rt.add(o);
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const set = rt.set;
-    set.sun.castShadow = false;
+    flatSun(set);
     set.hemi.color.set(P.quiet ? "#E8E4F2" : "#FFF3DC"); set.hemi.intensity = P.quiet ? 1.05 : 1.45;
     set.sun.color.set("#FFF1D6"); set.sun.intensity = 0.6;
     for (const [n, x, z, I] of [["l1", 0, 4, 6], ["l2", 0, -24, 8], ["l3", 0, -42, 6], ["l4", -10.5, -2.5, 3.5], ["l5", -18.8, -14.4, 4.5]]) { const l = rt.pointLight(n, "#FFE9C4", I, 26, 1.4, n !== "l1"); l.position.set(x, CEIL - 1.0, z); }

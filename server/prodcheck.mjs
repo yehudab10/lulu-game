@@ -53,6 +53,9 @@ const hc = await fetch(BASE + "/homes/config").then((r) => r.json()).catch(() =>
 check("/homes/config", !!(hc && hc.cfg && hc.cfg.idleDays > 0 && hc.cfg.cap >= 0), JSON.stringify(hc));
 const hl = await fetch(BASE + "/homes/list?town=lakewood").then((r) => r.json()).catch(() => null);
 check("/homes/list", !!(hl && Array.isArray(hl.list)), JSON.stringify(hl).slice(0, 200));
+// 🌳 the Grove (apps.mjs): switched off it says { off: 1 }; on, its lists have their shapes. Read-only.
+const ga = await fetch(BASE + "/apps/config").then((r) => r.json()).catch(() => null), gl = await fetch(BASE + "/apps/list"), gg = await fetch(BASE + "/apps/log?after=0").then((r) => r.json()).catch(() => null);
+check("/apps/config, /apps/list, /apps/log" + (ga && ga.off ? " (switched off)" : ""), !!(ga && gg && Array.isArray(gg.list) && (ga.off ? gl.status === 503 && !gg.list.length : gl.status === 200 && Array.isArray(ga.down) && gg.era)), JSON.stringify([ga, gl.status, gg]).slice(0, 200));
 console.log(fails ? `✗ ${fails} failed (old protocol)` : "✓ old protocol fine");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const r = spawnSync(process.execPath, [path.join(here, "test-accounts.mjs"), "--url", BASE], { stdio: "inherit" });

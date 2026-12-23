@@ -11,12 +11,12 @@
 // Theirs goes first; what they know as a tale (TALE below → its id there) is never said to her face a second time from here.
 // Her own story: the lines are said on HER screen (a friend beside her has her own).
 import { ctx, on } from "../../core/ctx.js";
-import { store, saveSoon } from "../../core/save.js";
-import { TALK, STROLL, TALE } from "./talk-data.js";
+import { store, saveSoon, wallet } from "../../core/save.js";
+import { TALK, STROLL, MINE, TALE } from "./talk-data.js";
 
 const S = store("blocktalk", { v: 1, log: [] });
 if (!Array.isArray(S.log)) S.log = [];
-const DAY = 86400000, MAX = 12, said = [];
+const DAY = 86400000, MAX = 12, said = Array.isArray(S.said) ? S.said : (S.said = []);      // (kept: every start of the game was a head with nothing in it, and the same three thoughts came first)
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
@@ -66,6 +66,13 @@ export function line(channel, { fresh: only = false } = {}) {
     fam = t.id === "burglar" || t.id === "package";
     return fill(l, t.x);
 }
+/** Her own life, as she'd think about it on the way somewhere. → [lines that are true now] */
+export function mine() {
+    const q = (f, or = 0) => { try { return f() || or; } catch (e) { return or; } }, G = q(() => ctx.guests.debug.S, {});
+    const c = { homes: q(() => ctx.realestate.count()), tenants: q(() => ctx.realestate.owned().filter(h => ctx.realestate.tenant(h.id)).length), shop: q(() => ctx.playershops.mine().length), arrests: q(() => G.law.n), nurse: q(() => ctx.careers.has("nurse")),
+        cop: q(() => ctx.careers.has("cop")), pet: q(() => (ctx.pets.mine().find(x => x && x.name) || {}).name, ""), coins: q(() => wallet.coins), party: q(() => Object.keys(G.plate).length) };
+    return MINE.flatMap(m => { const v = m.has(c); return v ? m.say.map(l => l.replace(/\{(\w+)\}/g, (a, k) => (v[k] != null ? v[k] : ""))) : []; });
+}
 /** What she says to herself, walking in town: about what she did, or about the hour. */
 export function musing() {
     const own = Math.random() < 0.5 ? line("lulu") : null;
@@ -73,7 +80,9 @@ export function musing() {
     const h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 12;
     const city = ctx.town && ctx.town.active && ctx.town.id === "manhattan", late = h >= 21.5 || h < 5, home = !(ctx.region && ctx.region.abroad);
     const L = city ? STROLL.any.concat(STROLL.city, late ? STROLL.cityNight : []).filter(l => !said.includes(l)) : !home && late ? STROLL.any.filter(l => !said.includes(l)) : STROLL.any.concat(h >= 5 && h < 9 ? STROLL.morning : h >= 18 && h < 21.5 ? STROLL.evening : h >= 21.5 || h < 5 ? STROLL.night : []).filter(l => !said.includes(l));
-    const l = pick(L.length ? L : STROLL.any); said.push(l); if (said.length > 24) said.shift();
+    const my = home && !city && Math.random() < 0.4 ? mine().filter(l => !said.includes(l)) : [];
+    const l = pick(my.length ? my : L.length ? L : STROLL.any); said.push(l); if (said.length > 24) said.shift();
+    saveSoon();
     return l;
 }
 
@@ -105,4 +114,4 @@ const TOLD = {
 };
 for (const [ev, fn] of Object.entries(TOLD)) on(ev, e => { try { fn(e); } catch (x) { console.error("[talk]", ev, x); } });
 
-ctx.blocktalk = { about, line, topics, musing, hasNews, debug: { S, TOLD, TALK, clear() { S.log = []; said.length = 0; saveSoon(); } } };
+ctx.blocktalk = { about, line, topics, musing, mine, hasNews, debug: { S, TOLD, TALK, clear() { S.log = []; said.length = 0; saveSoon(); } } };

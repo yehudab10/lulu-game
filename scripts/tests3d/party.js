@@ -105,18 +105,7 @@ module.exports = {
  * broadcasts, the relay's rate limit, host migration, reconnect as the same player.
  */
 async function netChecks(t) {
-  const fs = require("fs"), os = require("os"), { pathToFileURL } = require("url");
-  const src = fs.readFileSync(path.join(__dirname, "..", "..", "3d", "js", "features", "party", "net.js"), "utf8")
-    .replace(`import { ctx, emit } from "../../core/ctx.js";`, `const ctx = { TEST: true, enabled: () => true }; const emit = (n, p) => { const f = globalThis.__partyNetLog; if (f) f(n, p); };`)
-    .replace(`import { shared } from "../../core/save.js";`, `const shared = { get: () => ({ mpName: "Kugel Kid" }), update: () => {} };`)
-    .replace(`from "../../core/line.js"`, `from "./line.mjs"`)      // (the real one, beside it)
-    .replace(`const QS = new URLSearchParams(location.search);`, `const QS = new URLSearchParams("?test&mpurl=${URL}");`);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "partynet-"));
-  const file = path.join(dir, "net.mjs");
-  fs.writeFileSync(file, src);
-  fs.copyFileSync(path.join(__dirname, "..", "..", "3d", "js", "core", "line.js"), path.join(dir, "line.mjs"));
-  const url = pathToFileURL(file).href;
-  const [X, Y, Z] = [await import(url + "?x"), await import(url + "?y"), await import(url + "?z")];
+  const net = await require("../lib/partynet.js")(URL, 3), [X, Y, Z] = net.copies;
   const all = [X, Y, Z];
   const hostEvents = [];
   for (const M of all) M.onHostEvent((uid, k, a) => hostEvents.push([M.N.uid, uid, k]));
@@ -151,7 +140,7 @@ async function netChecks(t) {
     clearInterval(iv);
     for (const M of all) M.stop(true);
     globalThis.__partyNetLog = null;
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { }
+    net.done();
   }
 }
 

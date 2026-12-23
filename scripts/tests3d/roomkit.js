@@ -3,11 +3,11 @@
 //   • the kit gives exactly the shaders rooms ask for: with it, a room's first visit has next to none of its own to make
 //   • it's asked for by itself, drawn only in a quiet moment, and puts everything away
 //   • the pet shop: the camera's rays don't bend its animals corner by corner
-const ROOMS = ["luluHome", "bank", "police", "shopsPizza", "bar", "home"];
+const ROOMS = ["luluHome", "bank", "police", "shopsPizza", "bar", "home", "shul"];
 module.exports = {
   name: "roomkit", fast: false,
   viewport: { width: 480, height: 270 },
-  query: "&enable=interiors,town,foot,law,places,shops,decor,homes,usables,pets&roomkit=1",
+  query: "&enable=interiors,town,foot,law,places,shops,decor,homes,usables,pets,shul&roomkit=1",
   save2d: { totalCoins: 500 },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

@@ -1,0 +1,65 @@
+# 📓 The Grove's log: what happened to the apps players make (sent in, approved, sent back, reported, taken down).
+#
+# Every few hours this asks the relay for what is new since the last time (a public, read-only list: usernames, app ids, a preset
+# reason) and adds it to readable pages on the branch `app-log` — never on main, so nothing here deploys the site or builds the app.
+# It uses the token GitHub gives every workflow; there is no other key. The game and the relay never read that branch back.
+# What it fetches is untrusted text: scripts/app-log.mjs turns it into plain lines, and none of it ever reaches a shell line.
+name: The Grove's log
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write       # push the branch `app-log`
+
+concurrency:
+  group: app-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: github.repository == 'yehudab10/lulu-game' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts/app-log.mjs
+            3d/js/features/apps
+            3d/js/features/accounts
+            3d/js/features/multiplayer/net.js
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The branch as it is now (or a new, empty one)
+        run: |
+          set -euo pipefail
+          BOOK="$RUNNER_TEMP/book"
+          if git ls-remote --exit-code --heads origin app-log > /dev/null; then
+            git fetch --quiet --depth 1 origin app-log
+            git worktree add --quiet --detach "$BOOK" FETCH_HEAD
+          else
+            git worktree add --quiet --detach "$BOOK" HEAD
+            cd "$BOOK"
+            git checkout --quiet --orphan app-log-new
+            git rm -rfq --cached . && git clean -fdxq
+          fi
+
+      - name: Ask the relay what's new
+        run: node scripts/app-log.mjs --dir "$RUNNER_TEMP/book"
+
+      - name: Keep it
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/book"
+          git add -- *.md cursor.json 2> /dev/null || git add -- *.md
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "The Grove's log"
+          git push origin HEAD:refs/heads/app-log

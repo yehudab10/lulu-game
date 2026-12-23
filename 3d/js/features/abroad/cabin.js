@@ -113,7 +113,7 @@ function build(rt) {
             B.box(0.48, 0.06, 0.06, "#9E9E9E", x, 0.62, z + w / 2);
             d.seats.push({ r, x, z, biz: bizRow });
         }
-        if (bizRow) { B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, -1.15); B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, 2.25); }   // privacy walls
+        if (bizRow) { if (biz && r === myRow) B.box(0.08, 0.62, 1.3, "#BCAAA4", x - 0.82, 0.31, -1.15); else B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, -1.15); B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, 2.25); }   // privacy walls
     }
     // her seat
     const mine = d.seats.find(s => s.r === myRow && (biz ? true : s.z === -1.45)) || d.seats[0];
@@ -132,7 +132,10 @@ function build(rt) {
     d.mapC = mapCanvas(); drawMap(d.mapC, 0);
     d.mapTex = rt.own(new THREE.CanvasTexture(d.mapC)); d.mapTex.colorSpace = THREE.SRGBColorSpace;
     const mp = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.34, 0.2)), rt.own(new THREE.MeshBasicMaterial({ map: d.mapTex })));
-    mp.position.set(mine.x - (biz ? 0.36 : PITCH - 0.318), biz ? 0.98 : 0.97, mine.z); mp.rotation.y = Math.PI / 2; rt.add(mp);
+    mp.position.set(mine.x - (biz ? 0.6 : PITCH - 0.318), biz ? 0.98 : 0.97, mine.z); mp.rotation.y = Math.PI / 2; rt.add(mp);
+    // (business: the wall in front of her was as high as her chin and the lens looks over it from the front: no dinner, half a face. A low wall further off now, and the
+    // screen comes up out of it when she looks at the map)
+    if (biz) { const f = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.03, 0.25, 0.4)), rt.own(new THREE.MeshStandardMaterial({ color: "#2B2B2B", roughness: 0.5 }))); f.position.set(0, 0, -0.018); f.rotation.y = -Math.PI / 2; mp.add(f); mp.visible = false; d.screen = mp; }
     // the meal cart (moves down the aisle) + her tray (shown when served)
     d.cart = B.box(0.5, 0.95, 0.4, "#B0BEC5", X1 - 0.6, 0.5, 0.35);
     d.tray = new THREE.Group();
@@ -349,15 +352,15 @@ function frame(on) { if (port.classList.contains("on") !== on) port.classList.to
 // seat backs for the whole flight); AT the window; over her tray; at the seat-back map. From her seat: [eye x, y, z, at x, y, z, fov] ──
 const LENS = {
     seat: { up: [-1.55, 1.82, 0.42, 0.0, 0.93, 0.1, 54], wide: [-1.6, 1.68, 0.86, 0.1, 0.98, 0.34, 46] },
-    meal: { up: [-0.78, 1.72, 0.4, -0.04, 0.84, 0.04, 62], wide: [-0.72, 1.55, 0.42, -0.02, 0.86, 0.04, 50] },
-    map: { up: [-0.1, 1.08, 0.1, -0.54, 0.95, 0.0, 78], wide: [-0.1, 1.06, 0.1, -0.54, 0.93, 0.0, 46] },      // (her own eyes: she isn't in it)
+    meal: { up: [-0.8, 1.74, 0.41, -0.04, 0.95, 0.04, 66], wide: [-0.86, 1.66, 0.44, -0.02, 0.9, 0.04, 52] },
+    map: { up: [-0.02, 1.08, 0.1, -0.54, 0.95, 0.0, 78], wide: [-0.1, 1.06, 0.1, -0.54, 0.93, 0.0, 46] },      // (her own eyes: she isn't in it)
 };
 const CV = new THREE.Vector3(), CL = new THREE.Vector3(), CT = new THREE.Vector3();
 function seatCam(rt, dt, snap) {
     const d = rt.data, cam = rt.set.camera, m = d.mine, up = cam.aspect < 1;
     if (!m) return;
     const mode = d.winOn ? "win" : LENS[d.shot] ? d.shot : "seat";
-    if (mode !== d.camMode) { d.camMode = mode; snap = true; rt.lulu.obj.visible = mode !== "map"; }
+    if (mode !== d.camMode) { d.camMode = mode; snap = true; rt.lulu.obj.visible = mode !== "map"; if (d.screen) d.screen.visible = mode === "map"; }
     const lx = input.lookX || 0, ly = input.lookY || 0;
     let fov;
     if (d.winOn) {
