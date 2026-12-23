@@ -217,7 +217,7 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
 * **The full run on main 51377391666** (f87c68345, 2026-12-23 16:07 UTC). It doesn't contain session 3's part: what is red there is older. When this was
-  written 4 of its 16 machines were done (all four with reds), 12 still ran: read those too. Each red alone, on that commit and on today's main:
+  written it had just finished: 48 files red. Looked at so far (the whole rest is the second table below; nothing there was re-run alone):
 
 | file | what it is | state |
 |---|---|---|
@@ -233,6 +233,50 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | **qafriends2** | the guest can't get back in; `room` is null | not looked at |
 | animalslocals ("the train he's on"), animalsherdmp (3.58 m, limit 3), showit (89.6 %, limit 90), qatown (camera 1.77 m, limit 4.5) | | not looked at |
 | hudaway | known (coordinator) | |
+
+**The rest of that run's red list, untouched** (checks red, the first of them):
+
+| file | n | first red check |
+|---|--:|---|
+| airport | 2 | pushing the runway fence = the joke (Officer Segal rolls up on his Segway) |
+| animalsherdmp | 1 | the same herd on both screens while they run (5 of 6 within 3 m, every look)  (worst 3.58 m over 14 looks, moved 12.1 m) |
+| animalslocals | 1 | the train he's on  (timed out in state footRun @ frame 10420) |
+| artblockpeople | 2 | a new device: today's people first, and no block in this town  ({"on":false,"five":0,"free":38,"had":0,"asked":null,"five0":[["sti |
+| artpass | 3 | the objective line ends in a distance chip ({"dist":null,"vis":"","h":0}) |
+| bankjob | 1 | …and on the host's screen the job's off (a quiet line, no pop-up) |
+| cardoors | 1 | OUT: walking as fast as before (≤ 0.75 s)  (0.9) |
+| coneyleaks | 1 | materials stay flat  (8 → 33) |
+| coneyparkmp2 | 3 | the same race, two lanes (2 + 0)  ([{"lane":2,"n":8},{"lane":0,"n":7}]) |
+| dealers | 1 | Tushla + Full Schlep Driving: no jump glitch  (f652 footRun: Lulu moved 14.5 m in one frame [22.5,0.1,15873.6]→[8.1,0.1,15875.5] ( |
+| doorexits-midwood | 1 | midwood: the ladle: thrown out by the pizza man — the room put her out by itself |
+| friendsgames | 1 | 3-2-1: both cars stand still until GO |
+| halva | 1 | test threw  (page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect') |
+| hudaway | 2 | 📝 Ima's list is on the objective line  ({"main":[],"badges":[],"away":[],"phone":true,"full":0}) |
+| lookpass6walk | 1 | up: …and by the porch roof the lens stays under its height (the slab above the picture, not in it)  (1 of 51 looks: 25) |
+| lookpassprompt | 1 | the ✋ prompt on foot: never on her, a button, the stick, a bubble or the objective line (8 spots, upright + sideways) |
+| lottery | 1 | the 🎟️ view in the 📱  (timed out in state footRun @ frame 569) |
+| manhattandrive | 1 | her wheels on asphalt the whole way out (sampled every second)  ([[11058,55.4]]) |
+| nolag | 1 | a mesh added a frame before it shows: no shader compiled in the frame that draws it  (1 programs linked) |
+| perf | 2 | the friend joins from the link |
+| poseperf | 1 | the pose step leaves next to nothing behind (178.6 bytes a person a frame; 126.4 without the idle layer's clips)  (update people.j |
+| propsbag | 3 | rugelach when she's hurt: the first press only holds it out  ({"verb":"ARM:GIVE","target":"neighbour"}) |
+| qa15 | 13 | lakewood mayor in · permits closed: the closed window — the next clerk covers it "for the coffee fund" (−5; 2062 → 2037) |
+| qafriends | 1 | no page errors  ([law flow] TypeError: Cannot read properties of null (reading 'obj') |
+| qafriends2 | 2 | guest: guest back in  (timed out in footRun @ frame 2029) |
+| qatown | 1 | walking along the houses, the camera stays back behind her (≥ 4.5 m)  (1.77) |
+| realdoors | 1 | walking in at REALTOR's doorway opens its door  ([{"ev":"open","t":72.03,"i":272,"why":"shopper","amt":1}]) |
+| roll2 | 3 | …the touch 🤸 button's label says DODGE + it's lit |
+| roomsign | 2 | walk 1: "Find a car to borrow" is on the objective line, with a drawn car (null)  (null) |
+| roomuse | 1 | 🎥 she walks off mid-use: the shot lets go (off) and the camera glides, no snap (≤ 0.86 m a frame) |
+| safefind | 1 | walked 30 houses: 10 with a safe · the peek reachable 30 · shown 29 · stickers + the van + every block  (midwood Kessler: at the p |
+| showit | 1 | ≥ 90 % of the directions are known by verb / sound / manner / label (89.6 %)  (["the 100 cup lights up","mashing buttons","a slice |
+| storefronts | 2 | lakewood: the FOR LEASE fronts listed  (timed out in state footRun @ frame 1185) |
+| subwayleaks | 2 | in the car  (timed out in state interior @ frame 858) |
+| sweepplaces | 1 | midwood-dent: …facing out (-1)  ({"dist":1.4,"n":1.4,"face":-1,"town":true,"car":[2,-5949.2]}) |
+| sweeproad3 | 1 | drive: traffic never drives into her hard enough to cost a heart (their fault) on an ordinary lap  ([{"s":13903,"d":-0.6,"kind":"v |
+| trade | 3 | slice 2: a case of Frosted Shmakes packed in her Shlepper at home ({"n":2,"where":""}) |
+| unstuck | 1 | rest area: she's at one, on the highway  ({"RS":14370,"s":499946.46357889473,"d":1.75,"town":true}) |
+| worksleaks | 1 | five rides built and torn down again leave nothing: geometry 0 → 32, textures 1 → 4, materials 27 → 41 |
 
 * The first full run WITH session 3's part: it changes `app.js`, `core/warm.js`, `models.js`, `party/net.js`. What would be mine: townspeople in the old figure (`shaders`),
   a picture that stays standing at a race's start (`ctx.picture.stats()`), a light added after `"lights"`, a face or a photo without its glow.
