@@ -11,6 +11,7 @@
 //   rest      (Shabbos, Yom Tov)  no TV, nothing on the stove being stirred: Abba and Ima sit, Dina plays on the floor
 // The room is built for the hour she walks in at; it doesn't rearrange itself around her. ?househours=0: the afternoon, always
 // (and in ?test unless househours=1 / enable=all: the older tests know the house at that hour).
+import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
@@ -31,6 +32,9 @@ export function partNow() {
     const id = h >= 22.25 || h < 5.5 ? "late" : holy ? "rest" : h < 8.67 ? "morning" : school ? "school" : h < 18.25 ? "afternoon" : h < 20.25 ? "dinner" : "evening";
     return { id, hour: h, weekday: wd };
 }
+
+/** (features/world: the porch keeps the same hours) */
+ctx.houseHours = { part: () => partNow().id, HH };
 
 /** Seats round the kitchen table T (house.js: the chairs' places). */
 const seats = T => ({ stove: { x: T.x + 0.85, z: T.z, ry: -Math.PI / 2 }, back: { x: T.x, z: T.z - 0.85, ry: 0 }, wall: { x: T.x - 0.85, z: T.z, ry: Math.PI / 2 }, front: { x: T.x, z: T.z + 0.85, ry: Math.PI } });
@@ -95,7 +99,7 @@ export function people(o) {
     const put = (id, key, name, opts = {}) => {
         const p = C[id]; if (!p) return null;
         const s = at(p), pose = sits(p) ? { sit: true, sleep: !!p.sleep } : {};
-        return rt.person(id, key, { x: s.x, z: s.z, ry: s.ry }, Object.assign({ name, pose, y: p.at === "tv" ? -0.12 : p.at === "couch" ? 0.02 : 0, collide: !sits(p), faceLulu: !st[p.at] }, opts, sits(p) && opts.post && p.at !== "tv" ? { post: null } : null));
+        return rt.person(id, key, { x: s.x, z: s.z, ry: s.ry }, Object.assign({ name, pose, y: p.at === "tv" ? -0.12 : p.at === "couch" ? 0.02 : id === "dina" && st[p.at] ? 0.24 : 0, collide: !sits(p), faceLulu: !st[p.at] }, opts, sits(p) && opts.post && p.at !== "tv" ? { post: null } : null));
     };
     put("ima", "imaPerson", "Ima", { post: o.life.ima, colors: { Bottom: "#55457E" } });       // (her long skirt in a plum-navy that takes the light — the model's charcoal read as a black cone)
     rt.hot({ id: "ima", who: "ima", track: true, r: 1.6, label: "💬 Talk to Ima", action: o.talk.ima });
@@ -120,6 +124,20 @@ function dim(rt, T) {
     if (rt.pointLight) rt.pointLight("lateLamp", "#ffcf87", 7, 5.5).position.set(T.x + 0.2, 1.9, T.z);
 }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** The room's lens over the front of the table, a little to the side: everybody's face (hers three-quarters from behind), and it eases there. */
+function tableShot(seat) {
+    const P = new THREE.Vector3(), A = new THREE.Vector3(), look = new THREE.Vector3(); let k = 0;
+    return (rt, dt, snap) => {
+        const cam = rt.set.camera, up = cam.aspect < 1;
+        rt.lulu.obj.rotation.y = seat.ry;                  // (a talk turns her to whoever speaks: at a table she turns her head, not her chair)
+        if (!k) { A.copy(cam.position); cam.getWorldDirection(look); look.multiplyScalar(3).add(A); }
+        k = snap ? 1 : Math.min(1, k + Math.max(dt, 0.001) * 1.5);
+        const e = k * k * (3 - 2 * k);
+        cam.position.lerpVectors(A, P.set(seat.x + (up ? 1.5 : 2.25), up ? 2.9 : 2.3, seat.z + (up ? 2.3 : 0.75)), e);
+        cam.lookAt(look.x + (seat.x + 0.05 - look.x) * e, look.y + (0.82 - look.y) * e, look.z + (seat.z - 0.95 - look.z) * e);
+        return true;
+    };
+}
 /** ✋ Sit down to dinner. */
 function dinner(rt, seat) {
     const D = rt.data.dinner = { ate: 0 };
@@ -127,11 +145,13 @@ function dinner(rt, seat) {
         const L = rt.lulu.obj.position, back = { x: L.x, z: L.z, ry: rt.lulu.obj.rotation.y }, face = { ima: "👩", abba: "👨", dina: "👧" }, name = { ima: "Ima", abba: "Abba", dina: "Dina" };
         rt.busy = true;
         L.set(seat.x, L.y, seat.z); rt.lulu.obj.rotation.y = seat.ry; rt.luluPose = { sit: true };
+        // (one picture of the whole table for as long as they talk: the talk camera went round to whoever spoke, and lost the rest)
+        rt.staged = true; rt.camFn = tableShot(seat);
         const say = (who, l) => (rt.disposed || !rt.byId[who] ? null : rt.say(name[who], l, { emoji: face[who], person: rt.byId[who] }));
         try {
             if (D.ate) await say("ima", pick(SECONDS));
             else {
-                const about = ["ima", "abba", "dina"].map(w => [w, ctx.talk ? ctx.talk.line(w) : null]).filter(x => x[1]);
+                const about = ["ima", "abba", "dina"].map(w => [w, ctx.talk ? ctx.talk.line(w, { fresh: true }) : null]).filter(x => x[1]);
                 if (about.length) for (const [w, l] of about) await say(w, l);
                 else for (const [w, l] of pick(TABLE)) await say(w, l);
                 let healed = false;
@@ -141,7 +161,7 @@ function dinner(rt, seat) {
             }
             D.ate++;
         } finally {
-            if (!rt.disposed) { rt.luluPose = null; L.set(back.x, L.y, Math.max(back.z, seat.z + 0.5)); rt.busy = false; }
+            if (!rt.disposed) { rt.staged = false; rt.camFn = null; rt.luluPose = null; L.set(back.x, L.y, Math.max(back.z, seat.z + 0.5)); rt.busy = false; }
         }
     } });
 }

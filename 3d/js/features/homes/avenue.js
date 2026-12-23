@@ -69,12 +69,14 @@ export function rowsOf() {
     const F = ctx.storefronts && ctx.storefronts.fronts ? ctx.storefronts.fronts() : [], leaves = ctx.doors && ctx.doors.list ? ctx.doors.list() : [], by = new Map();
     for (const f of F) {
         if (!f.door || f.landmark || f.nx == null) continue;
-        const p = toLocal(f.door.x, f.door.z, {}), q = toLocal(f.door.x + f.nx, f.door.z + f.nz, {});
-        const nx = q.x - p.x, nz = q.z - p.z, ux = -nz, uz = nx;
+        // (to the millimetre: a lap further on the same town stands somewhere else, and a last-decimal difference on the way back
+        //  from world coordinates could put a shop into another row — then every walker of it was somebody else)
+        const mm = v => Math.round(v * 1000) / 1000 + 0 /* (never −0: facing south, atan2 made it −π on one lap and π on the next) */, p = toLocal(f.door.x, f.door.z, {}), q = toLocal(f.door.x + f.nx, f.door.z + f.nz, {}), nn = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+        const nx = mm((q.x - p.x) / nn), nz = mm((q.z - p.z) / nn), ux = -nz, uz = nx; p.x = mm(p.x); p.z = mm(p.z);
         let leaf = null, bd = 7;
-        for (const d of leaves) { const e = Math.hypot(d.x - f.door.x, d.z - f.door.z); if (e < bd) { bd = e; leaf = d; } }
+        for (const d of leaves) { const e = Math.hypot(d.lx - p.x, d.lz - p.z); if (e < bd - 1e-6) { bd = e; leaf = d; } }
         const s = { f, a: p.x * ux + p.z * uz, n: p.x * nx + p.z * nz, x: p.x, z: p.z, nx, nz, ux, uz };
-        s.la = leaf ? leaf.lx * ux + leaf.lz * uz : s.a; s.ln = leaf ? leaf.lx * nx + leaf.lz * nz : s.n - 3.8;
+        s.la = mm(leaf ? leaf.lx * ux + leaf.lz * uz : s.a); s.ln = mm(leaf ? leaf.lx * nx + leaf.lz * nz : s.n - 3.8);
         const k = `${Math.round(Math.atan2(nx, nz) * 20)}:${Math.round(s.n / 4)}`;
         if (!by.has(k)) by.set(k, []);
         by.get(k).push(s);
@@ -99,7 +101,7 @@ function row(L) {
         if (al > q.a0 - 6 && al < q.a1 + 6 && off < d && Math.abs(q.ux * s0.ux + q.uz * s0.uz) > 0.95) { d = off; S = q; }
     }
     if (!S || d > S.walk + 8 || S.walk - S.outer < 1.5) return null;
-    const m = d - S.walk;               // (from the shops' own line out to the pavement's house side)
+    const m = Math.round((d - S.walk) * 1000) / 1000;               // (from the shops' own line out to the pavement's house side)
     return { key: s0.f.id, x: s0.x + s0.nx * m, z: s0.z + s0.nz * m, ux: s0.ux, uz: s0.uz, nx: s0.nx, nz: s0.nz, len, pave: S.walk - S.outer,
         glass: Math.max(...L.map(s => s.ln - s.n - m)), fronts: L.map(s => s.a - s0.a),
         // (somewhere to go INTO: a shop, a feature's own front, an office — by how the town was BUILT (the same on every

@@ -2033,6 +2033,14 @@ phone → into the next → a while inside), `tripAt(trip, t)` is pure, so where
 shop's LINE is one trip with N riders one place apart in time; TALKERS stand; school kids by their hours. Who's out: `HOURS` / `FRIDAY`
 (share by the hour), rain, Shabbos (nobody), the doors she'd use being open — a change only happens inside a shop or out of the picture
 (`avenueTick`). `ctx.doors.open(…, "shopper")` swings the door. Tune: `AV.every` (metres of shopfront a person). Test `avenue`, `sharedtown`.
+**Ima's house keeps the hours (`decor/hours.js`):** `partNow()` (the game's clock + weekday + calendar) → morning · school · afternoon · dinner ·
+evening · late · rest (Shabbos / Yom Tov: the TV is off); `CAST` = who's home + where (the kitchen chairs, the couch, Dina's pouf), `setTable`, ✋
+🍲 dinner (`rt.staged` + `rt.camFn` hold one picture; lines from `ctx.talk`, a heart once a real day). The room is built for the hour she walks in
+at. `ctx.houseHours.part()` for the porch (world/home.js: Dina's in bed late). In `?test` it's always the afternoon unless `househours=1`. Test `homehours`.
+**The street fills up (`storefronts/more-shops.js` + `room-wares.js`):** 22 rows more; `assign.js › opened` turns a street's COMING SOON fronts into them
+AFTER the cycle, so no front a feature claims / leases moves. `sig` in a row = the shop's own thing on the floor + the table (every one-joke shop has
+one). The town's sign sheet packs tighter (`kit.js › Atlas.pack`, the first of three ways that fits). Tests `moreshops`, `storefronts`.
+**A room camera's rays (`core/raytree.js`):** each plain mesh through a small tree of boxes, exactly three's hits (test `nolag`): `rt.rayNow()`.
 **The talk of the block (`memory/talk.js` + `talk-data.js`):** `ctx.talk.about(id, what)` / the features' own events (`TOLD`) → a few real
 days of lines through `ctx.talk.line(channel)`: hi · pass · chat (two people: [a, b]) · kid · ima · dina · door · lulu; `musing()` is what
 she mutters in town. Asked by crowd.js (💬 SAY HI, passers-by, `overhear`), homes' door, Ima + Dina at home, foot's chatter. A new feature

@@ -43,11 +43,11 @@ const fill = (l, x) => Array.isArray(l) ? l.map(s => fill(s, x))
 // (a family's name is plural in "the {x}": "the Katzes", "the Katzes' kitchen" — everything else as it is)
 let fam = false;
 const plural = (x) => (fam ? x + (/(s|z|x|sh|ch)$/i.test(x) ? "es" : "s") : x);
-/** A line for `channel`, or null when nobody has anything to say. */
-export function line(channel) {
+/** A line for `channel`, or null when nobody has anything to say (fresh: nor when it has all been said just now). */
+export function line(channel, { fresh: only = false } = {}) {
     if (dina()) return null;
     // (what she overhears isn't said twice: once a story's been told on the street, they talk about something else for a while)
-    const once = channel === "chat" || channel === "pass" || channel === "lulu";
+    const once = only || channel === "chat" || channel === "pass" || channel === "lulu";
     const T = topics().filter(t => TALK[t.id][channel] && (!once || TALK[t.id][channel].some(l => !said.includes(l))));
     if (!T.length) return null;
     // (the loudest gets the most words, not all of them)
