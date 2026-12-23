@@ -136,7 +136,7 @@ module.exports = {
     await t.tap(2);
     t.check("□ → the postcard frame", await G(`ctx.play.photo.state.frame === 1`));
     await t.tap(3);
-    t.check("△ → Lulu waves (a posable arm on the car)", await G(`!!ctx.car.model.getObjectByName("playPose")`));
+    t.check("△ → Lulu waves (a posable arm on the car)", await G(`!!ctx.car.model.getObjectByName("playPose") || (!!ctx.car.driver.getObjectByName("LuluDriver") && ctx.play.debug.pose().arms.join() === "L")`));          // (?newlulu=1: she lifts her own arms, lulu/driver.js)
     await t.frames(10);
     await t.shot("photo-postcard-golden-wave");
 
@@ -175,8 +175,8 @@ module.exports = {
       await aim(`s.yaw = ctx.car.h + 0.62; s.pitch = 0.16; s.dist = 3.6; s.rise = 0.45; s.target.set(ctx.car.pos.x, 0.85, ctx.car.pos.z);`, "pose-" + p);
     }
     const pd = await G(`ctx.play.debug.pose()`);
-    t.check("hands-up: both baked arms hidden (shirt + hands), two posable arms", pd && pd.id === "hands" && pd.arms.length === 2 &&
-      pd.swaps.some(s => /Shirt/.test(s.mat) && s.removed > 0) && pd.swaps.some(s => s.mat === "Skin" && s.removed > 0), JSON.stringify(pd));
+    t.check("hands-up: both baked arms hidden (shirt + hands), two posable arms", pd && pd.id === "hands" && pd.arms.length === 2 && (await G(`!!ctx.car.driver.getObjectByName("LuluDriver")`) ||
+      pd.swaps.some(s => /Shirt/.test(s.mat) && s.removed > 0) && pd.swaps.some(s => s.mat === "Skin" && s.removed > 0)), JSON.stringify(pd));
     await G(`ctx.play.debug.spawnRamp(30, 1.75)`);
     await aim(`const r = ctx.play.debug.ramps[ctx.play.debug.ramps.length - 1].obj;
       s.target.set(r.position.x, 0.6, r.position.z); s.yaw = r.rotation.y + Math.PI + 0.75; s.pitch = 0.32; s.dist = 9; s.rise = 0;`, "closeup-ramp", 10);

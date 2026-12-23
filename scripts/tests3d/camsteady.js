@@ -77,7 +77,10 @@ const PROBE = `Promise.all([import("./js/core/ctx.js"), import("three"), import(
     // (she drives on rails, through anything: a car she'd have stopped behind — or that would bump her at a crossing — is
     //  taken off the road as she reaches it; else the lens, 10 m back, would come to sit inside it / shake, which no real
     //  drive does)
-    for (const o of [...ctx.traffic.cars]) if (o !== car && Math.abs(o.x - w.x) < 5 && Math.abs(o.z - w.z) < 5 && Math.hypot(o.x - w.x, o.z - w.z) < 4.6) { ctx.traffic.remove(o); D.cleared = (D.cleared || 0) + 1; }
+    // (measured to its bodywork, not its middle: a bus's nose reaches 4.9 m, so she was still shoved a metre aside by one and
+    //  snapped back when it went — a "camera jump" of the car's, on whatever run a bus came along Forest Ave)
+    const reach = o => (o.spec && o.spec.circles ? Math.max(...o.spec.circles) + o.spec.r : 2.3);
+    for (const o of [...ctx.traffic.cars]) if (o !== car && Math.abs(o.x - w.x) < 12 && Math.abs(o.z - w.z) < 12 && Math.hypot(o.x - w.x, o.z - w.z) < Math.max(4.6, reach(o) + 3)) { ctx.traffic.remove(o); D.cleared = (D.cleared || 0) + 1; }
   }, -100);
   return true;
 })`;

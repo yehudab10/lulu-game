@@ -12,7 +12,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { beacon, hideBeacon } from "../openworld/marks.js";
+import { beacon, hideBeacon, beaconAt } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { jobPic } from "../phone/jobart.js";
 import { SHIFT, SHIFTS } from "./data.js";
@@ -131,6 +131,29 @@ async function offer(id) {
     return start(id);
 }
 
+/** The doors of one round (ci/polish-connect): three at random, in any order, could be 1,000 m of zigzag in 190 s: her first job ever,
+ *  and nobody on foot could do it. Now they're in walking order (the next nearest), and a round fits in ~2/3 of the clock at her own
+ *  pace; if no round does, the shortest one. Pure (cands arrive shuffled), so a test can ask it. */
+export const ROUND = { pace: 3.2, detour: 1.25, share: 0.66, tries: 14 };
+export const roundM = (ds, at) => { let x = at.x, z = at.z, m = 0; for (const d of ds) { m += Math.hypot(d.ap.x - x, d.ap.z - z); x = d.ap.x; z = d.ap.z; } return m; };
+export function goodRound(cands, n, secs, at) {
+    const max = ROUND.share * secs * ROUND.pace / ROUND.detour;
+    let best = null, bm = 1e9;
+    for (let k = 0; k < ROUND.tries && cands.length >= n; k++) {
+        const left = Array.from({ length: n }, (_, i) => cands[(k * n + i) % cands.length]), ds = [];
+        if (new Set(left).size < n) continue;
+        for (let x = at.x, z = at.z; left.length;) {
+            let j = 0;
+            for (let i = 1; i < left.length; i++) if (Math.hypot(left[i].ap.x - x, left[i].ap.z - z) < Math.hypot(left[j].ap.x - x, left[j].ap.z - z)) j = i;
+            const d = left.splice(j, 1)[0]; ds.push(d); x = d.ap.x; z = d.ap.z;
+        }
+        const m = roundM(ds, at);
+        if (m <= max) return ds;
+        if (m < bm) { bm = m; best = ds; }
+    }
+    return best || [];
+}
+
 // ── a shift ───────────────────────────────────────────────────────────────
 /** Start shift `id` now (she's at the place). → true when it started. */
 export function start(id) {
@@ -144,7 +167,7 @@ export function start(id) {
         const far = S.far || [20, 200];
         const cands = doors.map(d => Object.assign({ dist: Math.hypot(d.ap.x - at.x, d.ap.z - at.z) }, d)).filter(d => d.dist >= far[0] && d.dist <= far[1]);
         for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
-        cur.targets = cands.slice(0, S.n).map(d => ({ x: d.ap.x, z: d.ap.z, name: d.name, id: d.id }));
+        cur.targets = goodRound(cands, S.n, S.secs, at).map(d => ({ x: d.ap.x, z: d.ap.z, name: d.name, id: d.id }));
         if (cur.targets.length < S.n) { H.toast(`${S.emoji} No houses near enough for this one. Try another place.`, "", { key: "earn:shift" }); return false; }
     } else {
         const sp = at.sp;
@@ -180,8 +203,8 @@ function end(why) {
         saveSoon();
         const extra = payJob(pay, "earn:shift");
         emit("stat", { id: "earnShifts", n: 1 });
-        const first = +((/\+(\d+)\s*$/.exec(extra) || [])[1] || 0);      // (one sum at the end: the coin beside the words. It used to be cut off with the last joke)
-        H.toast(`${S.emoji} ${S.done}${first ? " And it's your first job today!" : ""} +${pay + first} 💰`, "gold tall", { key: "earn:shift", prio: 3 });
+        const first = +((/\+(\d+)\s*$/.exec(extra) || [])[1] || 0);      // (one sum at the end: the coin beside the words. It used to be cut off with the last joke. The first job of the day: the news takes the joke's place, four lines were cut at "And it's…")
+        H.toast(`${S.emoji} ${first ? `${(/^.*?[.!?](?=\s|$)/.exec(S.done) || [S.done])[0]} Your first job today!` : S.done} +${pay + first} 💰`, "gold tall", { key: "earn:shift", prio: 3 });
     } else if (why === "late") H.toast(`${S.emoji} ${S.late}`, "", { key: "earn:shift", prio: 3 });
     else if (why) H.toast(`${S.emoji} Shift's off: ${why}`, "", { key: "earn:shift", prio: 3 });
     emit("earn:shift", { id: cur.id, phase: why === "done" ? "done" : "off", why, pay });
@@ -216,7 +239,7 @@ function chipTick(cur) {
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
     const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> · ${fmtT(cur.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!SH.chip) { SH.chip = document.createElement("div"); SH.chip.className = "earn-chip day-chip"; H.hudSlot("left").appendChild(SH.chip); SH.chipText = "";
-        H.objective(SH.chip, { prio: H.OBJ.timed, id: "shift", icon: S.emoji, badge: ".ok" }); }
+        H.objective(SH.chip, { prio: H.OBJ.timed, id: "shift", icon: S.emoji, badge: ".ok", at: () => beaconAt("earn:shift") }); }
     if (txt !== SH.chipText) { SH.chipText = txt; SH.chip.innerHTML = txt; }
 }
 function clearChip() { if (SH.chip) { SH.chip.remove(); SH.chip = null; SH.chipText = ""; } }

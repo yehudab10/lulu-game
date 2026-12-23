@@ -58,7 +58,10 @@ export const L = {
     // home
     bed: ["*flops onto the bed* Five minutes. FIVE. …Okay, two hours.", "My own bed. Nobody's snoring but me.", "A nap in my OWN house. This is what adulthood is for."],
     bedAgain: "I already slept. Any more and I'm a cat.",
-    imaBed: ["My old bed! It still smells like middle school.", "Ima made the bed. With hospital corners. I'm scared to touch it."],
+    imaBed: ["My old bed! It still smells like middle school.", "Ima made the bed. With hospital corners. I'm going in."],
+    goodnight: ["Goodnight, Dina. Goodnight, minivan.", "Shoes off. Phone down. …Phone up. Okay, phone down.", "If anybody calls, I moved to Ohio."],
+    up: ["Five minutes, I said. It was not five minutes.", "I had a dream I found parking. On the first try."],
+    upNight: ["Is it morning? No. That was one whole hour.", "I slept! It's still dark. Who's awake? Me. Hello."],
     meal: ["A real meal in my own kitchen! (I opened a can. Still counts.)", "Eggs, toast, a pickle. I'm basically a chef.", "Leftover kugel, eaten standing up. The way Bubbe intended."],
     mealDone: "I already ate. The fridge is judging me.",
     imaDinner: "🍽️ Ima's dinner — Fed",

@@ -114,6 +114,7 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
 .lp-go { opacity: 1; background: var(--a, #E91E63); color: #fff; border-radius: 999px; padding: 4px 10px; }
 .lp-card { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 15px; background: #fff; border-left: 5px solid var(--a, #E91E63); flex: none; }
 .lp-note { margin: 2px 4px; font-size: 13px; font-weight: 600; text-align: center; color: #8D4F6E; }
+.lp-ans { flex: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; } .lp-ans .lp-note { display: none; }
 .lp-fine { margin: 0 4px; font-size: 12px; opacity: .6; text-align: center; }
 .lp-empty { margin: auto; text-align: center; font-weight: 600; opacity: .7; }
 .lp-dist { display: flex; flex-direction: column; align-items: center; padding: 14px 6px; border-radius: 18px; color: #fff; flex: none;

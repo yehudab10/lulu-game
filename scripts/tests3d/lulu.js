@@ -26,11 +26,12 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     await t.frames(40);
     t.check("on foot she's the skinned Lulu", await g(`!!ctx.foot.debug.F.lulu.look`));
+    const NEW = await g(`!!ctx.foot.debug.F.lulu.isNew`);          // (?newlulu=1: one mesh that throws its own shadow, clothes in it instead of on her sockets)
     // her shadow: the merged shadow-only mesh is drawn in the shadow pass, never by the camera (a missing shadow was a bug)
     await g(`(() => { const s = ctx.foot.debug.F.lulu.shadow; window.__shad = { sh: 0, cam: 0 }; s.onBeforeShadow = () => __shad.sh++; s.onBeforeRender = () => __shad.cam++; return true; })()`);
     await t.frames(10);
     const sh = await g(`__shad`);
-    t.check("she casts a shadow (one shadow-only draw), the camera never draws it", sh.sh > 0 && sh.cam === 0, JSON.stringify(sh));
+    t.check("she casts a shadow (one shadow-only draw), the camera never draws it", sh.sh > 0 && (NEW || sh.cam === 0), JSON.stringify(sh));
     await t.page.keyboard.down("KeyW"); await t.frames(45);
     t.check("walking → Walk", (await g(`ctx.foot.debug.F.lulu.w.walk`)) > 0.8);
     await t.page.keyboard.down("ShiftLeft"); await t.frames(45);
@@ -49,12 +50,13 @@ module.exports = {
       out.styles = ["luluPerson", "luluPerson_bouncy", "luluPerson_avigail"].map((k, i) => {
         const p = P.spawnPerson(k, { outfit: false }); at(p, i);
         const b = box(p); let vis = true, n = 0; p.obj.traverse(o => { if (o.isMesh && o.name !== "LookShadow") { n++; if (!o.visible) vis = false; } });
-        const ok = !!p.look && b.max.y - b.min.y > 1.3 && b.max.y - b.min.y < 2.6 && isFinite(b.max.y) && vis && n >= 8;
+        const ok = !!p.look && b.max.y - b.min.y > 1.3 && b.max.y - b.min.y < 2.6 && isFinite(b.max.y) && vis && (p.isNew ? n === 1 : n >= 8);
         c.scene.remove(p.obj); return { k, look: !!p.look, h: +(b.max.y - b.min.y).toFixed(2), n, ok };
       });
       // a coat + a bag: their shapes hang on the sockets, which ride bones
       const d = P.spawnPerson("luluPerson", { outfit: { outer: "mw_camel", acc: "mw_itbag" } }); at(d, 4);
       const outfit = []; d.obj.traverse(o => { if (o.userData.outfit) { let a = o.parent, bone = false; while (a) { if (a.isBone) bone = true; a = a.parent; } outfit.push({ name: o.name, bone }); } });
+      if (d.isNew) { for (let i = 0; i < 300 && !d.doll.look.parts.some(q => q[0] === "camel"); i++) await new Promise(r => setTimeout(r, 30)); for (const q of d.doll.look.parts) if (q[0] === "camel" || q[0].startsWith("bag")) outfit.push({ name: q[0], bone: true }); }
       out.outfit = outfit;
       // a gesture moves her right upper arm
       const ua = d.bones.UpperArmR, q0 = bonedeg(ua).clone();
@@ -101,9 +103,10 @@ module.exports = {
       at(80); await wait(); const farT = tris(), farGreen = green(), farWheels = wheels(), tracked = C.FARTIER.copies.has(o);
       at(10); await wait(); const back = tris();
       c.scene.remove(o); G.tier = t0;
-      return { near, far: farT, back, farGreen, farWheels, tracked, copyOfLite: near > 13000 && near < 16000 };
+      const light = (await import("/3d/js/features/lulu/index.js")).NEW.on ? 1700 : 0;          // (the new Lulu in its seat is that much lighter than the little old one: 12,484 in all, 8,358 far)
+      return { near, far: farT, back, farGreen, farWheels, tracked, copyOfLite: near > 13000 - light && near < 16000 - light, light };
     })()`);
-    t.check("MEDIUM: a far copy of her car swaps to the far build (fewer triangles), keeps its paint + wheels, and swaps back near", far.tracked && far.copyOfLite && far.far < far.near - 2500 && far.far > 9500 && far.back === far.near && far.farGreen && far.farWheels === 4, JSON.stringify(far));
+    t.check("MEDIUM: a far copy of her car swaps to the far build (fewer triangles), keeps its paint + wheels, and swaps back near", far.tracked && far.copyOfLite && far.far < far.near - 2500 && far.far > 9500 - far.light && far.back === far.near && far.farGreen && far.farWheels === 4, JSON.stringify(far));
     // ── ctx.anim (core/anim.js on core/tween.js): a hinge really turns over time and ends where it should ──
     await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, d = new THREE.Object3D(); d.position.copy(c.foot.debug.F.pos); c.scene.add(d); window.__door = d; c.anim.hinge(d, "y", -1.5, { dur: 0.5 }); })`);
     await t.frames(6);

@@ -65,6 +65,8 @@ export function speaker(name, opts = {}, scene, cam) {
         if (L) { best.obj.getWorldPosition(_v); if (Math.hypot(L.x - _v.x, L.z - _v.z) > 4.5) best = null; }
         else if (bs > 12) best = null;
     }
+    // (behind the wheel she's part of her car, not a person: her own face all the same, not the stand-in drawing)
+    if (!best && want === "lulu" && !ctx.view && !(ctx.foot && ctx.foot.active) && ctx.banter && ctx.banter.driverFace) return ctx.banter.driverFace();
     return best;
 }
 
@@ -81,7 +83,8 @@ export function portrait(name, opts = {}) {
     if (c && now - c.t < PORTRAIT_TTL) { PS.cached++; PS.last = "cached"; return c.cv; }
     try {
         const { obj, head } = headOf(p);
-        if (head) _box.setFromObject(head); else _box.makeEmpty();
+        if (head && obj.userData.doll) { head.getWorldPosition(_h); const k = obj.scale ? obj.scale.y : 1; _box.min.set(_h.x - 0.2 * k, _h.y - 0.07 * k, _h.z - 0.2 * k); _box.max.set(_h.x + 0.2 * k, _h.y + 0.43 * k, _h.z + 0.2 * k); }          // (the new Lulu: one mesh, her head is a bone)
+        else if (head) _box.setFromObject(head); else _box.makeEmpty();
         if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";

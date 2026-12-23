@@ -19,6 +19,7 @@ import { gfx } from "./quality.js";
 import { lookHooks, leafMaterials } from "../merge.js";
 import { worldMaterials, canvasTex } from "../world.js";
 import { nightlightFrame } from "./nightlight.js";
+import { atFirstSight } from "./warm.js";
 
 // ── 🌳 wind sway ─────────────────────────────────────────────────────────
 const WIND = { uTime: { value: 0 }, uSway: { value: 1 }, uWind: { value: new THREE.Vector2(1, 0.4) } };
@@ -137,13 +138,28 @@ function rebuildEnv() {
     for (const m of ENV.tagged) m.envMap = rt.texture;
 }
 function dropEnv() {
-    for (const m of ENV.tagged) { m.envMap = null; m.needsUpdate = true; }
+    for (const m of ENV.tagged) { m.envMap = null; m.needsUpdate = true; m.removeEventListener("dispose", gone); }
     ENV.tagged.clear();
     const road = worldMaterials().road;
     if (ENV.roadOn) { road.envMap = null; road.needsUpdate = true; ENV.roadOn = false; }
     if (ENV.rt) { ENV.rt.dispose(); ENV.rt = null; }
     ENV.sig = -1;
 }
+/** One mesh's paint gets the sky in it (once a material). */
+function shine(o) {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (!m || Array.isArray(m) || !m.isMeshStandardMaterial || ENV.tagged.has(m) || !PAINT.test(m.name || "")) return;
+    m.envMap = ENV.rt.texture;
+    m.envMapIntensity = 0.55;
+    m.needsUpdate = true;
+    ENV.tagged.add(m);
+    m.addEventListener("dispose", gone);
+}
+const gone = e => { ENV.tagged.delete(e.target); e.target.removeEventListener("dispose", gone); };      // (the set held every car's paint for good)
+// (from its first picture on: a new car stood there dull for up to 1.5 s, then popped into its shine, and its shader was compiled twice — her
+//  own pink car was red on her drive when a game began; ci/polish-engine)
+atFirstSight((o, sc) => { if (ENV.rt && sc === ctx.scene) shine(o); });
 function updateEnv(dt) {
     const T = gfx.T;
     if (!T.shadows || !ctx.world || !ctx.world.sky) { if (ENV.rt) dropEnv(); return; }   // (MEDIUM / HIGH only)
@@ -158,15 +174,7 @@ function updateEnv(dt) {
     ENV.scanT -= dt;
     if (ENV.scanT <= 0) {
         ENV.scanT = 1.5;
-        ctx.scene.traverse(o => {
-            if (!o.isMesh) return;
-            const m = o.material;
-            if (!m || Array.isArray(m) || !m.isMeshStandardMaterial || ENV.tagged.has(m) || !PAINT.test(m.name || "")) return;
-            m.envMap = ENV.rt.texture;
-            m.envMapIntensity = 0.55;
-            m.needsUpdate = true;
-            ENV.tagged.add(m);
-        });
+        ctx.scene.traverse(shine);          // (…and what got another material since)
     }
     // the wet road shines (atmos darkens it + drops its roughness; we add the sky in it)
     const road = worldMaterials().road, wet = ctx.atmos && ctx.atmos.wet || 0;

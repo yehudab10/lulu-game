@@ -26,7 +26,7 @@ export const SIGN_FLAG = 8;      // (ci/worldlook2: a sign's face — only thinn
  *  whose porch it is (`key`: the placed model) — every other model's Trim is a window frame on a wall. */
 export const FRAME_FLAG = 16;
 const FRAME_KEYS = /^town_mw_(house|rowhouse)$/;
-export const seeFlag = (name, key) => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole)$/i.test(name || "") ? LEAF_FLAG : /^(Sign|StopSign|StreetSign)/.test(name || "") ? SIGN_FLAG
+export const seeFlag = (name, key) => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole|LampIron|LampPole|LampPost)$/i.test(name || "") ? LEAF_FLAG : /^(Sign|StopSign|StreetSign)/.test(name || "") ? SIGN_FLAG
     : name === "Trim" && FRAME_KEYS.test(key || "") ? FRAME_FLAG : 0;
 export const SEE_TUBE = { r0: 1.15, r1: 0.6, short: 0.35, minY: 0.3 };
 /** ci/worldlook2: anything patched that stands RIGHT AT THE LENS thins out too, on or off the line — a street sign, a

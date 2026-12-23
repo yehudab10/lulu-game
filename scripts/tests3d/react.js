@@ -338,7 +338,7 @@ module.exports = {
       await g(`ctx.react.learn("roses")`);
       const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
       t.check(`…the one who'd want it (Mrs. Birnbaum — Grossman's feud) asks (${id})`, id === "secretAsk" && (await g(`${D}.S.wait.who`)) === "feldman");
-      const r = await answer(/warn them/);
+      const r = await answer(/Go warn/);
       t.check("…she warns Mr. Grossman instead: he owes her one (an alibi)", r.ok && (await g(`ctx.react.favours("grossman").map(f => f.id).join()`)) === "alibi", JSON.stringify(r.opts));
     });
     await step("corner + marks", async () => {

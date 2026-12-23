@@ -7,7 +7,7 @@ import { save3d, saveSoon, wallet } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { beacon, hideBeacon } from "../openworld/marks.js";
+import { beacon, hideBeacon, beaconAt } from "../openworld/marks.js";
 import { E as EARN, payJob, fams } from "../earn/common.js";
 import { PIECES } from "../clothes/data.js";
 import { chargeWeight } from "../law/rules.js";
@@ -500,7 +500,7 @@ function chipTick(sh) {
     const what = sh.back ? "Clock out" : cd ? `${cd.emoji} ${sh.leg === 1 && cd.then ? "Walk him home" : cd.name}` : "";
     const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> · ${fmtT(sh.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!K.chip) { K.chip = document.createElement("div"); K.chip.className = "earn-chip day-chip careers-chip"; H.hudSlot("left").appendChild(K.chip); K.chipText = "";
-        H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok" }); }
+        H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok", at: () => beaconAt("careers:call") }); }
     if (txt !== K.chipText) { K.chipText = txt; K.chip.innerHTML = txt; }
 }
 function clearChip() { if (K.chip) { K.chip.remove(); K.chip = null; K.chipText = ""; } }

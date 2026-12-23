@@ -99,13 +99,13 @@ export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
 
 // ── people you can talk to on foot ───────────────────────────────────────
 export const PEOPLE = {
-    brooklyn: { name: "Out-of-towner (Brooklyn)", key: "town_brooklyn", lines: [
+    brooklyn: { name: "The out-of-towner from Brooklyn", key: "town_brooklyn", lines: [
         "I came here for a wedding. In 2019. Still looking for parking.",
         "In Brooklyn we have traffic. Here the traffic HAS traffic.",
         "You know what Lakewood needs? A Lakewood bypass. Around Lakewood.",
         "Six dollars for a slice. The slice was sad. I was sad.",
     ] },
-    monsey: { name: "Visitor from Monsey", key: "town_mom", colors: { Top: "#00897B", Hair: "#8D6E63", Bottom: "#37474F" }, lines: [
+    monsey: { name: "The visitor from Monsey", key: "town_mom", colors: { Top: "#00897B", Hair: "#8D6E63", Bottom: "#37474F" }, lines: [
         "We have a traffic circle in Monsey too. Ours has DIGNITY.",
         "I've been at that stop sign twenty minutes. Nobody stops at it. I'm just polite.",
         "The gossip here travels faster than the cars. Which isn't hard.",
@@ -118,7 +118,7 @@ export const PEOPLE = {
         "Route 9 is moving. Spiritually.",
         "The buses are early! Yesterday's bus. But early!",
     ] },
-    chair: { name: "Spot saver", key: "town_mom", lines: [
+    chair: { name: "The spot saver", key: "town_mom", lines: [
         "That chair? It's holding the spot for my sister-in-law. She's coming Thursday.",
         "Don't touch the chair. The chair has seniority.",
         "You can park there after the bris. Which bris? There's always a bris.",
@@ -129,12 +129,12 @@ export const PEOPLE = {
         "Cash offer. Today. As-is. With you still in it.",
         "Sold this corner twice this morning. Different buyers. Same corner.",
     ] },
-    pizza: { name: "Last in line", key: "npcMan", colors: { Top: "#5C6BC0", Bottom: "#263238", Hair: "#3E2723" }, lines: [
+    pizza: { name: "The last man in line", key: "npcMan", colors: { Top: "#5C6BC0", Bottom: "#263238", Hair: "#3E2723" }, lines: [
         "I've been in this line since Mincha.",
         "They're out of plain. They're ALWAYS out of plain.",
         "Six dollars. For a slice. And I'm grateful.",
     ] },
-    bochur: { name: "Bochur on an e-bike", key: "town_bochur", lines: [
+    bochur: { name: "The bochur on an e-bike", key: "town_bochur", lines: [
         "Sorry, sorry! Late for seder! I'm always late for seder.",
         "The bike does forty. The brakes do… maybe.",
         "Stop signs are for cars. I'm a BIKE.",

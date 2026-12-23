@@ -141,7 +141,7 @@ function rig(car) {
         else m.parent.remove(m);
     });
     drv.add(body);
-    Object.assign(R, { ok: true, body, head, armL, armR });
+    Object.assign(R, { ok: true, body, head, armL, armR, face: null });
 }
 
 // ── animation state ─────────────────────────────────────────────────────────
@@ -153,6 +153,7 @@ const S = {
 const A = {
     t: 0, beat: 0, vibe: 0, talk: 0,
     gL: null, gR: null,                  // arm gestures {kind, t, dur}
+    listen: null,                        // {x, z}: somebody at her window
     look: null,                          // {target: Vector3 | Object3D | {x,z}, t, dur}
     glanceT: 3, glance: 0, glanceYaw: 0,
     cop: false, copT: 0, copBehind: false, scanT: 0,
@@ -169,6 +170,11 @@ export function gesture(kind, dur = 1.2) {
 }
 /** Turn her head toward something for a while (Vector3, Object3D, or {x, z}). */
 export function lookAt(target, dur = 1.2) { A.look = { target, t: 0, dur }; }
+/** A frame of a traffic stop (features/law calls it: the HUD's hooks rest there). at = who stands at her window ({x, z} or null): she
+ *  looks up at them, and nods along when the words are hers. Most of the way, not all: turned right round, her face would be off the picture. */
+export function listen(dt, at = null, talking = false) { A.listen = at; if (talking) A.talk = Math.max(A.talk, 0.2); updateRig(dt, "stop"); A.listen = null; }
+/** Her face as a person for core/portrait.js, when she's the one behind the wheel (else null). */
+export function driverFace() { const c = ctx.car; return R.ok && !R.rigid && R.head && c && c.model === R.model && c.driver && c.driver.visible ? R.face || (R.face = { obj: R.head, limbs: { Head: R.head } }) : null; }
 /** Flinch away from a near miss on `side` (+1 = the car passed on her right, −1 left). */
 export function flinch(side = 1, power = 1) {
     S.roll.kick(-side * 2.4 * power); S.pitch.kick(-2.6 * power); S.hPitch.kick(-4.5 * power); S.hRoll.kick(-side * 3 * power);
@@ -182,7 +188,7 @@ export function jolt(power = 1) {
 export function talk(sec = 1.2) { A.talk = Math.max(A.talk, sec); }
 /** Groove a bit harder for a while (combos, nitro, coin streaks). */
 export function vibe(v = 1) { A.vibe = Math.max(A.vibe, v); }
-export function rigInfo() { return R; }
+export function rigInfo() { return R; }          // (R.mood: her gestures + talking, for the new Lulu at the wheel: features/lulu/driver.js)
 
 // ── per frame ───────────────────────────────────────────────────────────────
 const _e = new THREE.Euler(0, 0, 0, "YXZ"), _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _qs = new THREE.Quaternion();
@@ -262,6 +268,7 @@ function armOverlay(side, g, out) {
     return out;
 }
 
+R.mood = A;
 let lastFrame = -1;
 /**
  * One frame of animation. mode: "drive" (driving states) | "title" (attract mode).
@@ -286,7 +293,7 @@ export function updateRig(dt, mode = "drive") {
     // music bop (≈120 bpm), stronger when she's vibing
     A.vibe = Math.max(0, A.vibe - dt * 0.35);
     A.beat += dt * Math.PI * 2 * 2.0;
-    const amp = ((mode === "title" ? 0.075 : speed > 2 ? 0.05 : 0.032) * (save3d.music === false ? 0.55 : 1) + A.vibe * 0.06) * (wrecked ? 0 : 1);
+    const amp = mode === "stop" ? 0.012 : ((mode === "title" ? 0.075 : speed > 2 ? 0.05 : 0.032) * (save3d.music === false ? 0.55 : 1) + A.vibe * 0.06) * (wrecked ? 0 : 1);
     const nod = Math.max(0, Math.sin(A.beat));
     let hp = amp * nod, hr = amp * 0.75 * Math.sin(A.beat * 0.5), bob = amp * 0.14 * nod;
     if (A.talk > 0) { A.talk -= dt; hp += 0.055 * Math.max(0, Math.sin(A.t * 13)); hr += 0.04 * Math.sin(A.t * 6.5); }
@@ -318,6 +325,9 @@ export function updateRig(dt, mode = "drive") {
         A.copT += dt;
         const ph = A.copT % 2.6;
         if (ph < 0.9) { look = 1.95; yaw = 0.32; }      // over the left shoulder
+    }
+    if (A.listen) {
+        look = clamp(lookYawTo(A.listen.x, A.listen.z) * 0.58, -0.75, 0.75); yaw = look * 0.12;
     }
     if (look === null && A.look) {
         A.look.t += dt;
@@ -405,7 +415,7 @@ function followOne(f, D) {
 /** Snap back to the rest pose (cutscenes, menus: the car is a prop again). */
 export function restPose() {
     for (const s of Object.values(S)) s.reset();
-    A.gL = A.gR = A.look = null; A.talk = 0; A.glance = 0;
+    A.gL = A.gR = A.look = A.listen = null; A.talk = 0; A.glance = 0;
     const car = ctx.car;
     if (!car || !R.ok || car.model !== R.model) return;
     if (R.rigid) { applyRigid(0, 0, 0, 0); return; }

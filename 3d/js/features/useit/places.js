@@ -73,9 +73,10 @@ function hoopSpot() {
     //  right where she stands, so by distance it beat the car at every step and the day couldn't start; ci/friendsfix triage:
     //  sweepphone "DRIVE vs OWN", qaweekend "GET IN")
     home.house.localToWorld(_h.copy(HOOP));
-    // (…whichever she's turned towards more gets the ✋: the car to drive off, the hoop to shoot)
+    // (…the hoop only when she's squarely turned to it: "whichever she's turned towards more" was a coin toss at the car's door, and a new
+    //  player's first ✋ at her own car shot a basket — ci/polish-connect)
     const pc = ctx.foot.parkedCar;
-    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && toward(pc.x, pc.z) >= toward(_h.x, _h.z)) return null;
+    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && (toward(_h.x, _h.z) < 0.9 || toward(pc.x, pc.z) + 0.15 > toward(_h.x, _h.z))) return null;
     if (!facing(_h.x, _h.z, 0.3)) return null;
     return { x: _s.x, z: _s.z, px: _h.x, pz: _h.z, hy: _h.y };
 }

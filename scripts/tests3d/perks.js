@@ -150,7 +150,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "interior" && ${room} && ${room}.ready && ${room}.def.id === "realestateHouse"`, "inside her home", 30000)) return;
       await t.frames(10);
       const bedId = "perks:bed";
-      t.check("🛏️ the bed offers sleep", /sleep/i.test(await label(bedId)), await label(bedId));
+      t.check("🛏️ the bed offers sleep", /go to bed|take a nap/i.test(await label(bedId)), await label(bedId));
       t.check("🧊 the fridge offers a meal", /eat/.test(await label("fridge")), await label("fridge"));
       t.check("📦 the boxes are her stash", /stash \(0\/12\)/.test(await label("boxes") || await label("perks:stash") || ""));
       await at(bedId); await t.frames(3);
