@@ -181,7 +181,7 @@ hook("controls", ctl => {
         let diff = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z) - car.h;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        ctl.steer = clamp(-diff * 3, -1, 1);
+        ctl.steer = clamp(-diff * 3, -1, 1); ctl.fine = false;
         ctl.throttle = car.speed < ap.speed ? 0.7 : 0;
         ctl.brake = car.vF > ap.speed + 2 ? 0.6 : 0;
         ctl.analog = true;

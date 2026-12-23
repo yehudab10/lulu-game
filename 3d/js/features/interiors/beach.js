@@ -216,7 +216,7 @@ export default defineInterior({
 
         // ── hotspots ──
         rt.hot({ id: "lifeguard", spot: "lifeguardTalk", r: 1.6, label: "🛟 Talk to the lifeguard", action: rt => { sfx.whistle(); return rt.say("Lifeguard", LIFEGUARD(), GUARD_S); } });
-        rt.hot({ id: "icecream", spot: "icecream", who: "vendor", r: 1.5, label: () => rt.used.icecream ? "🍦 Another scoop" : "🍦 Ice cream stand", action: async rt => {
+        rt.hot({ id: "icecream", spot: "icecream", who: "vendor", r: 1.5, label: () => rt.used.icecream ? "🍦 Another scoop" : "🍦 Order at the ice cream stand", action: async rt => {
             const s = rt.spot("icecream"), at = new THREE.Vector3(s.x, 1.3, s.z - 1.2);
             if (rt.onceToday("icecream")) {
                 rt.coins(25, "+25 ⭐", at);

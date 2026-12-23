@@ -668,7 +668,7 @@ hook("update", (dt, P, controlsOn) => {
 hook("controls", (ctl, dt) => {
     const lm = ctx.G.lemon;
     if (!lm) return;
-    if (lm.type === "tire") ctl.steer = clamp(ctl.steer + lm.drift * 0.2, -1, 1);
+    if (lm.type === "tire") ctl.pull = (ctl.pull || 0) + lm.drift * 0.2;
     else {
         lm.sput -= dt;
         if (lm.sput <= -1.7) lm.sput = 0.45;

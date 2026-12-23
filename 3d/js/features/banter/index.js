@@ -44,7 +44,7 @@ hook("controls", ctl => {
     if (!ap) return;
     const car = ctx.car, tgt = ctx.world.road.point(car.s + 12, ap.d, {});
     const diff = wrapAngle(Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z) - car.h);
-    ctl.steer = Math.max(-1, Math.min(1, -diff * 3));
+    ctl.steer = Math.max(-1, Math.min(1, -diff * 3)); ctl.fine = false;
     ctl.throttle = car.speed < ap.speed ? 0.7 : 0;
     ctl.brake = car.vF > ap.speed + 1.5 ? 0.5 : 0;
     ctl.analog = true;

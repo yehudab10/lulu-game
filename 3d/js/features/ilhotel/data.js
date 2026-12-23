@@ -183,7 +183,7 @@ export const LULU = {
 
 /** The breakfast buffet (the Israeli hotel breakfast IS the joke). */
 export const BUFFET = {
-    label: "🍳 The breakfast buffet",
+    label: "🍳 Eat at the breakfast buffet",
     open: [
         "Forty salads. At seven in the morning. Israel, you are INCREDIBLE.",
         "Shakshuka, three cheeses, olives, a cucumber salad, a different cucumber salad, and… a third cucumber salad.",

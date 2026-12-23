@@ -50,7 +50,7 @@ function build(rt) {
     rt.person("candyman", "npcMan", { x: -H.W / 2 + 0.75, z: -18.0, ry: 0.9 }, { name: "Mr. Lekach (candy)", collide: false, colors: { Top: "#FAFAFA", Bottom: "#4E342E", Hair: "#5A3A22" } });
     rt.person("bluma", "npcWoman", { x: 3.6, z: H.zw - 1.0, ry: Math.PI }, { name: WHO, colors: { Top: "#1B1B22", Bottom: "#2A2A33", Hair: "#B23A2E" } });
     rt.hot({ id: "bluma", x: 3.6, z: H.zw - 2.0, r: 1.3, who: "bluma", label: "📋 Talk to Bluma, the stage manager", action: r => bluma(r) });
-    rt.hot({ id: "office", x: H.W / 2 - 2.6, z: -16.3, r: 1.5, who: "office", label: "🎟️ The box office", action: r => office(r) });
+    rt.hot({ id: "office", x: H.W / 2 - 2.6, z: -16.3, r: 1.5, who: "office", label: "🎟️ Ask at the box office", action: r => office(r) });
     rt.hot({ id: "fein", x: 0, z: H.zw - 2.0, r: 1.4, who: "fein", label: "🔦 Talk to Mr. Fein, the usher", action: r => usher(r) });
     rt.hot({ id: "candy", x: -H.W / 2 + 2.2, z: -16, r: 1.5, label: "🍬 Very loud candy · 3 💰", action: r => { if (!r.pay(3)) return r.say("Mr. Lekach (candy)", "Three coins. For this noise? It's a bargain.", { emoji: "🍬" }); S.candy = Math.min(12, (S.candy || 0) + 4); saveSoon(); SFX.crinkle(); return r.say("Mr. Lekach (candy)", "Four in a bag. Unwrap them slowly. It doesn't help, but you'll feel polite.", { emoji: "🍬", person: r.byId.candyman }); } });
     rt.hot({ id: "seat", x: 0, z: 0, r: 1.3, label: () => { const o = state(); return o && !o.on && o.t < 0 ? "💺 Sit down" : "💺 Sit down, quietly"; }, enabled: r => !!r.data.bw.seat && r.lulu.obj.position.z > H.zw, action: r => sit(r) });

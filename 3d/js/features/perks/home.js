@@ -105,9 +105,9 @@ on("realestate:enter", e => {
 /** The bed + stash ✋ in ANY room (ci/hotel's room): spots { bed: {x, z}, stash: {x, z} } (either may be left out). */
 export function room(rt, spots = {}, { from = "hotel" } = {}) {
     if (!rt || !rt.hot) return false;
-    if (spots.bed) rt.hot({ id: "perks:bed", x: spots.bed.x, z: spots.bed.z, r: spots.bed.r || 1.2, label: () => (once("bed", true) ? "😴 Sleep (rested)" : "🛏️ The bed"), action: r => sleep(r, { from }) });
-    if (spots.stash) rt.hot({ id: "perks:stash", x: spots.stash.x, z: spots.stash.z, r: spots.stash.r || 1.1, label: () => `📦 Your stash (${S.stash.length}/${STASH_MAX})`, action: r => stash(r) });
-    if (spots.meal) rt.hot({ id: "perks:meal", x: spots.meal.x, z: spots.meal.z, r: spots.meal.r || 1.1, label: () => (once("meal", true) ? "🍽️ Eat (fed)" : "🍽️ The minibar"), action: r => eat(r, from) });
+    if (spots.bed) rt.hot({ id: "perks:bed", x: spots.bed.x, z: spots.bed.z, r: spots.bed.r || 1.2, label: () => (once("bed", true) ? "😴 Sleep (rested)" : "🛏️ Look at the bed"), action: r => sleep(r, { from }) });
+    if (spots.stash) rt.hot({ id: "perks:stash", x: spots.stash.x, z: spots.stash.z, r: spots.stash.r || 1.1, label: () => `📦 Open your stash (${S.stash.length}/${STASH_MAX})`, action: r => stash(r) });
+    if (spots.meal) rt.hot({ id: "perks:meal", x: spots.meal.x, z: spots.meal.z, r: spots.meal.r || 1.1, label: () => (once("meal", true) ? "🍽️ Eat (fed)" : "🍽️ Look in the minibar"), action: r => eat(r, from) });
     return true;
 }
 
@@ -127,8 +127,8 @@ function ownHome(rt) {
     // 🧊 the fridge → a real meal
     wrap(rt, "fridge", () => (once("meal", true) ? "🧊 The fridge — eat (🍽️ fed)" : "🧊 The fridge"), (r, old) => (once("meal", true) ? eat(r) : old(r)));
     // 📦 the boxes → the stash
-    if (!wrap(rt, "boxes", () => `📦 Your stash (${S.stash.length}/${STASH_MAX})`, r => stash(r)))
-        rt.hot({ id: "perks:stash", x: V.lx - 0.6, z: 1.8, r: 1.1, label: () => `📦 Your stash (${S.stash.length}/${STASH_MAX})`, action: r => stash(r) });
+    if (!wrap(rt, "boxes", () => `📦 Open your stash (${S.stash.length}/${STASH_MAX})`, r => stash(r)))
+        rt.hot({ id: "perks:stash", x: V.lx - 0.6, z: 1.8, r: 1.1, label: () => `📦 Open your stash (${S.stash.length}/${STASH_MAX})`, action: r => stash(r) });
     // 🚓 the hide-out
     const P = HIDE.pend; HIDE.pend = null;
     if (P && Date.now() - P.t < 15000) {
@@ -139,7 +139,7 @@ function ownHome(rt) {
 function imaHouse(rt) {
     const b = HOUSE_SPOTS && HOUSE_SPOTS.bed;
     if (!b) return;
-    rt.hot({ id: "perks:imaBed", x: b.x, z: b.z - 0.4, r: 1.2, label: () => (once("imaBed", true) ? "😴 Nap in your old bed" : "🛏️ Your old bed"), action: r => sleep(r, { weak: true, from: "Ima's" }) });
+    rt.hot({ id: "perks:imaBed", x: b.x, z: b.z - 0.4, r: 1.2, label: () => (once("imaBed", true) ? "😴 Nap in your old bed" : "🛏️ Look at your old bed"), action: r => sleep(r, { weak: true, from: "Ima's" }) });
 }
 on("interior:enter", e => {
     const id = e && e.id, rt = current();

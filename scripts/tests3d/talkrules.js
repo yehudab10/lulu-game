@@ -51,19 +51,23 @@ module.exports = {
 
     // ── 🫶 favors ──
     const F = await imp("connect/favors.js"), FV = F.FAVORS, talkSrc = fs.readFileSync(path.join(FEAT, "connect", "talk.js"), "utf8");
-    t.check(`${FV.length} favors, each once, at most one a room`, FV.length >= 8 && new Set(FV.map(f => f.id)).size === FV.length && new Set(FV.map(f => f.room)).size === FV.length);
+    t.check(`${FV.length} favors, each once, at most two a room`, FV.length >= 14 && new Set(FV.map(f => f.id)).size === FV.length && FV.every(f => FV.filter(g => g.room === f.room).length <= 2));
     bad("every one hangs on something the game really emits", FV.filter(f => !S.includes(`emit("${f.on}"`)).map(f => f.on));
     bad("…asked by somebody who talks (VOICES)", FV.filter(f => !new RegExp(`\\b${f.room}: \\[\\[`).test(talkSrc)).map(f => f.room));
     bad("…in lines that can be read over a head", FV.flatMap(f => [f.ask, f.said]).filter(l => l.length > 130));
     bad("…thanked with a real thing, never coins", FV.filter(f => !f.give || !(f.give.boost || f.give.offer) || f.give.coins).map(f => f.id));
     const book = {}, ask = (room, o = {}) => F.pickFavor(Object.assign({ room, book, tier: 3, c: c({ been: { israel: 1 } }) }, o));
     t.check("a new player isn't sent to Israel by the bakery", ask("shopsBakery", { c: c() }) === null && !!ask("shopsBakery"));
-    t.check("…nor asked for what she's done already", ask("police", { c: c({ stats: { hotelTails: 1 } }) }) === null);
+    t.check("…nor asked for what she's done already", (ask("police", { c: c({ stats: { hotelTails: 1 } }) }) || { f: {} }).f.id !== "planes" && ask("police", { c: c({ stats: { hotelTails: 1 }, been: { "fv:door": 1 } }) }) === null);
     book.eggs = { st: "asked", at: 1 }; book.planes = { st: "asked", at: 2 };
     t.check("two at a time, no more", ask("shopsBakery") === null && ask("shopsPizza") === null);
     book.eggs.st = "did";
     t.check("back with it: the one who asked wants to hear", ask("shopsPizza").back === true && F.carried(book).length === 2);
     book.eggs.st = "over";
-    t.check("…once in a life", ask("shopsPizza") === null && !!ask("shopsBakery"));
+    t.check("…once in a life; then their second thing, and never both at once", ask("shopsPizza").f.id === "hotdog" && !!ask("shopsBakery") && F.pickFavor({ room: "shopsPizza", book: { eggs: { st: "asked", at: 1 } }, tier: 3, c: c() }) === null);
+    // ── what a ✋ says (3d/docs/words.md rule 5): it says what happens; the name of a thing alone is only for goods with a price ──
+    const names = []; (function walk(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { walk(p); continue; } if (!n.name.endsWith(".js")) continue;
+        for (const m of fs.readFileSync(p, "utf8").matchAll(/\bhot\(\{[^\n]*?\blabel: "([^"]*)"/g)) { const w = m[1].replace(/^[^A-Za-z0-9'“]+/, ""); if (/^(The|A|An|Your|My) /.test(w) && !/💰|· \d+$/u.test(m[1]) && !/^💬/u.test(m[1])) names.push(n.name + ": " + m[1]); } } })(FEAT);
+    bad("a ✋ on a thing says what happens (Read the notice board), not its name", names);
   },
 };

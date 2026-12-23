@@ -33,5 +33,5 @@ export const OLD = {
     ask: "They built the new one with the turnstiles, and this one was too short for the trains. So it stayed beautiful. What do you want to know?",
     opts: ["Does a train ever come?", "Who else knows about it?", "Can I help you dust?"], say: [["One did. In 1961. It was lost. It stayed for tea."], ["You. Me. The man in the gold suit, who sends lamp oil and never says from where."], ["You take the brass, I'll take the tiles. …Look at that shine. You can come back."]],
     car: "Sit in the old car", carSay: ["Wood benches. Brass poles. It smells like somebody's grandfather's good coat.", "It hasn't left since 1945. It isn't late. It's thinking."], up: "Get up",
-    lamps: "The big switch", lampsSay: ["*CLACK* Oh. OH. Look at the CEILING.", "*clack* …Better. They like to be asked."], book: "Sign the visitors' book", bookSay: ["There are nineteen names in it. Now there's twenty, and one of them has a heart on it.", "My name's still there! So is the heart."], out: "Back to the platform",
+    lamps: "Flip the big switch", lampsSay: ["*CLACK* Oh. OH. Look at the CEILING.", "*clack* …Better. They like to be asked."], book: "Sign the visitors' book", bookSay: ["There are nineteen names in it. Now there's twenty, and one of them has a heart on it.", "My name's still there! So is the heart."], out: "Back to the platform",
 };

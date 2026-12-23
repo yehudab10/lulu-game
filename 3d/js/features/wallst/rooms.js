@@ -70,7 +70,7 @@ function buildBroker(rt) {
         rt.person("broker", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: "Mendy Gelbart (your broker)", colors: { Top: "#1b5e20", Bottom: "#263238" } });
         rt.hot({ id: "broker", x: 0, z: 1.6, r: 1.3, who: "broker", label: "💼 Talk to the broker", action: r2 => C.broker.desk(r2, r2.byId.broker) });
     }
-    if (!mendy && !(DESKS.broker || []).length) rt.hot({ id: "desk", x: 0, z: 1.6, r: 1.3, label: "💼 The broker's desk", action: r2 => r2.say("", "An empty chair. A sign on the desk: BACK IN 5 MINUTES. The sign looks like it's been back in 5 minutes since Tuesday.", { emoji: "💼", color: "#1b5e20" }) });
+    if (!mendy && !(DESKS.broker || []).length) rt.hot({ id: "desk", x: 0, z: 1.6, r: 1.3, label: "💼 Look at the broker's desk", action: r2 => r2.say("", "An empty chair. A sign on the desk: BACK IN 5 MINUTES. The sign looks like it's been back in 5 minutes since Tuesday.", { emoji: "💼", color: "#1b5e20" }) });
     rt.hot({ id: "number", x: 4.25, z: -3.2, r: 1.1, label: "🎫 Take a number", action: r2 => { tone(700, 0.05, "square", 0.04); const n = rt.data.number++; return r2.say("", `You're number ${n}. The screen says NOW SERVING: 38. The man next to you sighs like it's personal.`, { emoji: "🎫", color: "#e53935" }); } });
     const nextP = pool(PAMPHLETS);
     rt.hot({ id: "pamphlets", x: W / 2 - 1.2, z: 1.3, r: 1.2, label: "📄 Take a pamphlet", action: r2 => r2.say("", nextP(), { emoji: "📄", color: "#1b5e20" }) });
@@ -110,7 +110,7 @@ function buildFund(rt) {
     rt.every(11, 17, r2 => { const s = r2.byId.waiting; if (s && !r2.busy) r2.bubble(pick(["I've been waiting forty minutes. That's how you know it's a good fund.", "My vest costs more than your car. It's a vest.", "They said 'disruptive'. I said 'sure'."]), s.p.obj, 2.5); });
     rt.hot({ id: "reception", x: 0, z: 1.0, r: 1.4, who: "shayna", label: "🛎️ Talk to Shayna", action: r2 => askShayna(r2) });
     rt.hot({ id: "art", x: 3.8, z: -0.6, r: 1.1, label: "🌀 Look at the sculpture", action: r2 => r2.say("", pick(["A plaque: 'UNTITLED (ALPHA)'. It turns. Nobody knows why. That's what makes it expensive.", "It's either a pretzel or a strategy."]), { emoji: "🌀", color: "#546e7a" }) });
-    rt.hot({ id: "lift", x: 4.6, z: 3.6, r: 1.2, label: "🛗 The elevator", action: r2 => r2.say("", "The elevator has no button. Just a little camera. It looks at you. You look at it. Shayna clears her throat.", { emoji: "🛗", color: "#546e7a" }) });
+    rt.hot({ id: "lift", x: 4.6, z: 3.6, r: 1.2, label: "🛗 Try the elevator", action: r2 => r2.say("", "The elevator has no button. Just a little camera. It looks at you. You look at it. Shayna clears her throat.", { emoji: "🛗", color: "#546e7a" }) });
     runHooks("fund", rt);
 }
 /** Up to the floor (the lobby's exit becomes the floor's way in; the floor's exit is the street again). */
@@ -174,7 +174,7 @@ function buildFundFloor(rt) {
     rt.person("quant2", "npcWoman", { x: 4, z: -0.95, ry: 0 }, { name: "an analyst with three phones", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#37474f", Bottom: "#212121" } });
     rt.every(12, 18, r2 => { const s = r2.byId[pick(["quant1", "quant2"])]; if (s && !r2.busy) r2.bubble(pick(["*whispers* the algorithm says… lunch.", "Shh. The market can hear you.", "Nobody here shouts. Shouting is for the exchange. We PLOT.", "If Feldstein gets the contract, I get a boat."]), s.p.obj, 2.4); });
     rt.hot({ id: "screens", x: 0, z: -1.6, r: 1.2, label: "🖥️ Look at the screens", action: r2 => r2.say("", "Eighteen screens. Seventeen show numbers. One shows a cat. Nobody will say whose cat.", { emoji: "🖥️", color: "#37474f" }) });
-    rt.hot({ id: "window", x: -6.2, z: 4.4, r: 1.3, label: "🌉 The window", action: r2 => r2.say("", "The whole harbor. From up here every car on the bridge looks like a rounding error.", { emoji: "🌉", color: "#1e88e5" }) });
+    rt.hot({ id: "window", x: -6.2, z: 4.4, r: 1.3, label: "🌉 Look out the window", action: r2 => r2.say("", "The whole harbor. From up here every car on the bridge looks like a rounding error.", { emoji: "🌉", color: "#1e88e5" }) });
     runHooks("fundFloor", rt);
 }
 defineInterior({
@@ -210,9 +210,9 @@ function buildRegulator(rt) {
     rt.person("clerk", "npcMan", { x: 0, z: 3.0, ry: Math.PI }, { name: CLERK, colors: { Top: "#9e9e8e", Bottom: "#5d5d50", Hair: "#9e9e9e" } });
     rt.person("bench1", "npcWoman", { x: 3.6, z: -1.7, ry: 0 }, { name: "a woman with a very thick folder", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#a1887f" } });
     rt.every(12, 20, r2 => { const s = r2.byId.bench1; if (s && !r2.busy) r2.bubble(pick(["I filed in the spring. Which spring, they didn't say.", "Form 7-B. Then 7-C. There's always a C.", "The cooler bubbled. That's the most that's happened today."]), s.p.obj, 2.5); });
-    rt.hot({ id: "window", x: 0, z: 1.4, r: 1.3, who: "clerk", label: "🪟 The window", action: r2 => askClerk(r2) });
-    rt.hot({ id: "poster", x: W / 2 - 1.2, z: 0.4, r: 1.1, label: "📞 The hotline poster", action: r2 => r2.say("", L.regulatorPoster + " — underneath, in pen: 'they do pick up. eventually.'", { emoji: "📞", color: "#b71c1c" }) });
-    rt.hot({ id: "files", x: -3.6, z: 3.4, r: 1.2, label: "🗄️ The filing wall", action: r2 => r2.say(CLERK, "Those are the files. Don't touch the files. I don't touch the files. NOBODY touches the files.", { emoji: "🗄️", color: "#6f6f60", person: r2.byId.clerk }) });
+    rt.hot({ id: "window", x: 0, z: 1.4, r: 1.3, who: "clerk", label: "🪟 Ask at the window", action: r2 => askClerk(r2) });
+    rt.hot({ id: "poster", x: W / 2 - 1.2, z: 0.4, r: 1.1, label: "📞 Read the hotline poster", action: r2 => r2.say("", L.regulatorPoster + " — underneath, in pen: 'they do pick up. eventually.'", { emoji: "📞", color: "#b71c1c" }) });
+    rt.hot({ id: "files", x: -3.6, z: 3.4, r: 1.2, label: "🗄️ Look at the filing wall", action: r2 => r2.say(CLERK, "Those are the files. Don't touch the files. I don't touch the files. NOBODY touches the files.", { emoji: "🗄️", color: "#6f6f60", person: r2.byId.clerk }) });
     runHooks("regulator", rt);
 }
 /** More business at Mr. Gornisht's window (features/secretary/doors.js — the Commission's secretary): fns(rt) → [{ label,
@@ -262,7 +262,7 @@ function buildBank(rt) {
     rt.person("guard", "npcMan", { x: -6.4, z: -3.6, ry: Math.PI / 4 }, { name: "the lobby guard", colors: { Top: "#37474f", Bottom: "#263238" } });
     rt.every(12, 20, r2 => { const s = r2.byId.guard; if (s && !r2.busy) r2.bubble(pick(["Revolving door. One at a time. ONE.", "No skateboards in the lobby. That means you, sir. Yes, at your age.", "I've guarded this lobby twenty years. Nobody's ever stolen the lobby."]), s.p.obj, 2.4); });
     rt.hot({ id: "concierge", x: 0, z: 2.1, r: 1.4, who: "concierge", label: "🏦 Talk to the concierge", action: r2 => askConcierge(r2) });
-    rt.hot({ id: "lift", x: 6.2, z: 4.6, r: 1.2, label: "🛗 Private banking", action: r2 => r2.say(CONCIERGE, "Private banking is by appointment, and the appointment is by private banking. It's a circle. A very exclusive circle.", { emoji: "🛗", color: "#2e3b2f", person: r2.byId.concierge }) });
+    rt.hot({ id: "lift", x: 6.2, z: 4.6, r: 1.2, label: "🛗 Ask about private banking", action: r2 => r2.say(CONCIERGE, "Private banking is by appointment, and the appointment is by private banking. It's a circle. A very exclusive circle.", { emoji: "🛗", color: "#2e3b2f", person: r2.byId.concierge }) });
     runHooks("bank", rt);
 }
 async function askConcierge(rt) {

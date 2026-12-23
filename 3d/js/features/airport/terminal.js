@@ -333,7 +333,7 @@ function hotspots(rt) {
     // check-in: the three desks
     for (const k of Object.keys(D.AIRLINES)) {
         const AL = D.AIRLINES[k];
-        rt.hot({ id: "desk_" + k, spot: k + "Talk", r: 1.5, label: `${AL.emoji} ${AL.name} check-in`, action: async rt => {
+        rt.hot({ id: "desk_" + k, spot: k + "Talk", r: 1.5, label: `${AL.emoji} Check in with ${AL.name}`, action: async rt => {
             const st = S_AGENT(AL.color);
             await say(rt, AL.agent, HELLO[k](), st, A[k]);
             if (rt.disposed) return;
@@ -345,7 +345,7 @@ function hotspots(rt) {
         } });
     }
     // Bubbe Faigy's overweight bag
-    rt.hot({ id: "scale", spot: "scaleTalk", r: 1.5, label: "⚖️ Bubbe's overweight bag", action: async rt => {
+    rt.hot({ id: "scale", spot: "scaleTalk", r: 1.5, label: "⚖️ Weigh Bubbe's bag", action: async rt => {
         d.bagLb = 41; d.scaleScreen.redraw(); bagBounce(d);
         tone(220, 0.25, "square", 0.08, 180);
         await say(rt, D.AIRLINES.kugel.agent, D.BAG.agentOver, S_AGENT(D.AIRLINES.kugel.color), A.kugel);
@@ -395,9 +395,9 @@ function hotspots(rt) {
         await rt.say("Greeter", greetLine(), { emoji: "🪧", color: "#5D4037" });
         if (g) g.cheerT = 1.2;
     } });
-    rt.hot({ id: "vip", spot: "vipTalk", r: 1.4, label: "⭐ The VIP red carpet", action: rt => say(rt, "Lulu", vipLine(), { emoji: "⭐", color: "#C62828" }) });
+    rt.hot({ id: "vip", spot: "vipTalk", r: 1.4, label: "⭐ Peek at the VIP red carpet", action: rt => say(rt, "Lulu", vipLine(), { emoji: "⭐", color: "#C62828" }) });
     // the security line
-    rt.hot({ id: "line", spot: "lineTalk", r: 1.6, label: () => d.side === "air" ? "🛂 The security line (you're through!)" : "🛂 The security line", action: securityLine });
+    rt.hot({ id: "line", spot: "lineTalk", r: 1.6, label: () => d.side === "air" ? "🛂 Look back at the security line" : "🛂 Get in the security line", action: securityLine });
     rt.hot({ id: "guard", r: 1.8, label: "🛴 Talk to the Segway guard", enabled: () => !d.law, action: async rt => {
         const g = A.guard; g.path = null; g.faceTo = rt.lulu.obj.position;
         await say(rt, "Officer Segal", guardLine(), S_GUARD, g);
@@ -411,10 +411,10 @@ function hotspots(rt) {
         emit("stat", { id: "airportDogPets", n: 1 });
     } });
     // the food court
-    rt.hot({ id: "deli", spot: "deliTalk", r: 1.5, label: "🥪 Shmuley's Sky-High Deli", action: rt => shop(rt, D.DELI, S_DELI, A.deli) });
-    rt.hot({ id: "water", spot: "waterTalk", r: 1.5, label: "💧 H2-OY! water bar", action: rt => shop(rt, D.WATER, S_WATER, A.water) });
+    rt.hot({ id: "deli", spot: "deliTalk", r: 1.5, label: "🥪 Order at Shmuley's Sky-High Deli", action: rt => shop(rt, D.DELI, S_DELI, A.deli) });
+    rt.hot({ id: "water", spot: "waterTalk", r: 1.5, label: "💧 Order at the H2-OY! water bar", action: rt => shop(rt, D.WATER, S_WATER, A.water) });
     // the gate
-    rt.hot({ id: "gateDesk", spot: "gateTalk", r: 1.5, label: "🎫 The gate desk", action: async rt => {
+    rt.hot({ id: "gateDesk", spot: "gateTalk", r: 1.5, label: "🎫 Ask at the gate desk", action: async rt => {
         await say(rt, D.GATE.who, deskLine(), S_GATE, A.gate);
         emit("stat", { id: "airportGateAsks", n: 1 });
     } });
@@ -428,11 +428,11 @@ function hotspots(rt) {
         if (!s) continue;
         rt.hot({ id: "seats" + r, x: 23.5, z: s.z + (r === 0 ? -0.85 : -0.95), r: 2.6, label: "💺 Sit down", enabled: () => !d.sit && freeSeat(rt, r) != null, action: rt => sitDown(rt, r) });
     }
-    rt.hot({ id: "sleeper", x: 22.0, z: 2.0, r: 1.3, label: "😴 The man asleep across four seats", action: async rt => {
+    rt.hot({ id: "sleeper", x: 22.0, z: 2.0, r: 1.3, label: "😴 Listen to the man asleep across four seats", action: async rt => {
         d.zzzT = 0;
         await rt.say("Sleeping man", sleepLine(), { emoji: "😴", color: "#5D4037" });
     } });
-    rt.hot({ id: "family", r: 1.9, label: "👨‍👩‍👧‍👦 The family with ten kids", action: async rt => {
+    rt.hot({ id: "family", r: 1.9, label: "👨‍👩‍👧‍👦 Say hi to the family with ten kids", action: async rt => {
         const ima = A.ima; const sp0 = ima.speed;
         for (const a of d.family) a.speed = 0;
         await say(rt, "A mother of ten", famLine(), { emoji: "👩‍👧‍👦", color: "#00897B" }, ima);

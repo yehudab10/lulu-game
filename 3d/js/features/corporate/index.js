@@ -260,7 +260,7 @@ HOOKS.build.push(rt => {
     rt.data.board = boardOf(co);
     if (rt.data.boardScreen) rt.data.boardScreen.redraw();
     if (jobCo() === co && CS().roles.corp && CS().roles.corp.rank >= 5) { rt.data.plate = "LULU · CEO"; if (rt.data.plateSign) rt.data.plateSign.redraw(); }
-    rt.hot({ id: "front", x: AT.front.x, z: AT.front.z, r: 1.3, who: "recep", label: () => `⭐ ${row.short} front desk`, action: r => frontDesk(r) });
+    rt.hot({ id: "front", x: AT.front.x, z: AT.front.z, r: 1.3, who: "recep", label: () => `⭐ Ask at the ${row.short} front desk`, action: r => frontDesk(r) });
     rt.hot({ id: "caseboard", x: AT.board.x - 0.55, z: AT.board.z, r: 1.2, label: () => `📋 Look at the ${co === "aba" ? "case board" : String(rt.data.board && rt.data.board.title || "board").toLowerCase()}`, action: r => lookBoard(r) });
     rt.hot({ id: "file", x: AT.file.x, z: AT.file.z - 0.25, r: 0.9, label: "📁 Read the file on the desk", action: r => readFile(r) });
     rt.hot({ id: "bigchair", x: AT.corner.x + 0.75, z: AT.corner.z - 0.1, r: 0.8, enabled: () => !inNow(co, "boss") || !!CF.force.chair, label: "🪑 Sit in the big chair", action: r => bigChair(r) });
