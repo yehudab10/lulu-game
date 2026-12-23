@@ -62,7 +62,7 @@ function lookInput(dt) {
 // the free camera's state (on foot)
 /** m/s: how fast the free camera comes in to this side of a wall (out again: the slower ease below). */
 const CLIP_IN = 30;
-const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99, swing: 0, swingTo: 0, swingN: 0 };
+const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99, seenL: 0, seenT: 0, wasYaw: 0, wasX: 0, wasZ: 0, swing: 0, swingTo: 0, swingN: 0 };
 /** THE SWING (ci/lookpass): the boom behind her shorter than `short` m → try the yaws `steps` (rad) round her, nearest first,
  *  and ease there (≤ `rate` rad/s) once one gives `want` m (or `gain` m more than straight behind); re-checked every `every`
  *  frames; clear behind her again → back to 0. `lift`: the most the lens climbs over her head pressed against a wall. */
@@ -250,14 +250,17 @@ export const cam = {
             // (…and before it's there: the boom swinging round behind her, or she walking past a corner, brings a wall between them — the
             //  lens came in 3–4 m in ONE frame. So look where both will be over the next third of a second and come in on the way:
             //  as fast as that needs, no faster; ci/polish-engine)
-            if (!snapped && !fresh && !own && dt > 0) {
+            if (snapped || fresh) FREE.seenT = 0;
+            else if (!own && dt > 0) {
                 const w = clamp(wrapAngle(yawP - FREE.wasYaw) / dt, -4, 4), vx = clamp((FREE.tgt.x - FREE.wasX) / dt, -9, 9), vz = clamp((FREE.tgt.z - FREE.wasZ) / dt, -9, 9);
                 let rate = 0;
+                // (something narrow falls between two of the looks for a frame or two: what was seen coming still is, till its time)
+                if ((FREE.seenT -= dt) > 0.02 && was > FREE.seenL) rate = (was - FREE.seenL) / FREE.seenT;
                 if (Math.abs(w) > 0.1 || Math.hypot(vx, vz) > 0.5) for (const k of AHEAD_S) {
                     const a = yawP + w * k; _ah.set(FREE.tgt.x + vx * k, FREE.tgt.y, FREE.tgt.z + vz * k);
                     const q = clip(_ah, -Math.sin(a) * cp, sp, -Math.cos(a) * cp, D), l = typeof q === "number" ? q : q.d;
-                    if (l < was && !(typeof q === "object" && q.out != null && q.out <= was)) rate = Math.max(rate, (was - l) / k);
-                }
+                    if (l < was && !(typeof q === "object" && q.out != null && q.out <= was)) { const v = (was - l) / k; if (v > rate) { rate = v; FREE.seenL = l; FREE.seenT = k; } }
+                } else { rate = 0; FREE.seenT = 0; }
                 if (rate) FREE.clipD = Math.min(FREE.clipD, was - rate * dt);
             }
             D = Math.min(D, FREE.clipD);
