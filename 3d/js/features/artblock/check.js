@@ -43,16 +43,16 @@ export function judge(c, need = RULE.match) {
 
 /** One device's check, frame by frame. `shown` = is NEW standing (the caller draws what this says); it changes only while the block isn't seen. */
 export class Check {
-    constructor() { this.shown = false; this.round = 0; this.result = null; this.fresh(0); }
+    constructor(settle = RULE.settle) { this.settle = settle; this.shown = false; this.round = 0; this.result = null; this.fresh(0); }
     fresh(t) { this.phase = "today"; this.A = new Times(); this.B = new Times(); this.C = new Times(); this.t0 = t; }
     get want() { return this.result ? this.result.look === "new" : this.phase === "new"; }
     end(look, why, c) { this.result = { look, why, today: +c.today.toFixed(1), now: +c.now.toFixed(1), n: c.n, sure: why !== "unsure" }; }
-    /** t: now (ms) · ms: this frame's length · key: what is being looked at, how · seen: is the block in the picture · ok: a calm moment (no loading, menu, scene) */
+    /** t: now (ms) · ms: this frame's length · key: what is being looked at, how · seen: is it in the picture (then nothing changes) · ok: a frame that counts (it is in the picture; no loading, menu, scene) */
     step(t, ms, { key, seen, ok }) {
-        if (!seen) { this.at = 0; if (this.shown !== this.want) { this.shown = this.want; } }
+        if (!seen && this.shown !== this.want) { this.shown = this.want; this.at = 0; }
         if (this.result) return; const L = this.phase === "today" ? this.A : this.phase === "new" ? this.B : this.C;
-        if (!seen || !ok) { this.at = 0; L.cut(); return; } if (!this.at) this.at = t;
-        if (this.shown !== this.want || t - this.at < RULE.settle) { L.cut(); return; }
+        if (!ok) { this.at = 0; L.cut(); return; } if (!this.at) this.at = t;
+        if (this.shown !== this.want || t - this.at < this.settle) { L.cut(); return; }
         L.add(ms, key);
         if (this.phase === "today") { if (this.A.n >= RULE.a) { this.phase = "new"; this.t0 = t; } return; }
         if (t - this.t0 > RULE.stale) { if (++this.round >= RULE.rounds) this.end("new", "unsure", compare(this.A, this.B)); else this.fresh(t); return; }          // (minutes ago: another street, another heat)

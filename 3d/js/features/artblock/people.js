@@ -14,20 +14,23 @@ export const BUILDS = {
     lulu: { fat: 1.02, leg: 0.97, spine: 0.97, wide: 0.90, head: 1.07 },
     kid: { fat: 0.76, leg: 0.58, spine: 0.70, arm: 0.64, head: 0.86, hand: 0.74, wide: 0.82 }, teen: { fat: 0.84, leg: 0.90, spine: 0.88, arm: 0.88, head: 0.95, wide: 0.9 },
 };
+const BONES_GLSL = `attribute vec4 abone; attribute vec4 awt; uniform highp sampler2D abRows;
+vec4 abR(int c) { return texelFetch(abRows, ivec2(c, int(abone.w + 0.5)), 0); }
+void abBone(float b, float w, inout vec4 x, inout vec4 y, inout vec4 z) { if (w <= 0.0) return; int c = int(b + 0.5) * 3; x += abR(c) * w; y += abR(c + 1) * w; z += abR(c + 2) * w; }`;
+const BONES_MAT = `vec4 abX = vec4(0.0), abY = vec4(0.0), abZ = vec4(0.0); abBone(abone.x, awt.x, abX, abY, abZ); abBone(abone.y, awt.y, abX, abY, abZ); abBone(abone.z, awt.z, abX, abY, abZ);
+`, POS_GLSL = "vec4 abP = vec4(position, 1.0); vec3 transformed = vec3(dot(abX, abP), dot(abY, abP), dot(abZ, abP));";
 export function folkMaterial(map, U) {
     const m = new THREE.MeshLambertMaterial({ map }); m.name = "ArtblockFolk"; const D = { value: null }; m.userData.row = D;
     m.onBeforeCompile = sh => {
         sh.uniforms.abRows = D; sh.uniforms.abNight = U.night;
         sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
-attribute vec4 acol; attribute vec4 aks; attribute vec4 abone; attribute vec4 awt; uniform highp sampler2D abRows; varying vec4 vAc; varying float vAk;
-vec4 abR(int c) { return texelFetch(abRows, ivec2(c, int(abone.w + 0.5)), 0); }
-void abBone(float b, float w, inout vec4 x, inout vec4 y, inout vec4 z) { if (w <= 0.0) return; int c = int(b + 0.5) * 3; x += abR(c) * w; y += abR(c + 1) * w; z += abR(c + 2) * w; }`)
+attribute vec4 acol; attribute vec4 aks; varying vec4 vAc; varying float vAk;
+${BONES_GLSL}`)
             .replace("#include <uv_vertex>", `#include <uv_vertex>
 { int s = int(aks.y + 0.5), f = int(aks.w + 0.5); vec3 t = s > 0 ? abR(${NB * 3 - 1} + s).rgb : pow(acol.rgb, vec3(2.2)); vAc = vec4(t, acol.a); vAk = aks.x;
   vec4 a = abR(${NB * 3 + 5}), b = abR(${NB * 3 + 6}); float sh = f == 1 ? a.x * 0.25 : f == 2 ? a.y * 0.25 : f == 3 ? a.z * 0.1875 : f == 4 ? a.w * 0.09375 : f == 5 ? b.x * 0.125 : f == 6 ? b.y * 0.25 : 0.0; vMapUv.x += sh; }`)
-            .replace("#include <beginnormal_vertex>", `vec4 abX = vec4(0.0), abY = vec4(0.0), abZ = vec4(0.0); abBone(abone.x, awt.x, abX, abY, abZ); abBone(abone.y, awt.y, abX, abY, abZ); abBone(abone.z, awt.z, abX, abY, abZ);
-vec3 objectNormal = normalize(vec3(dot(abX.xyz, normal), dot(abY.xyz, normal), dot(abZ.xyz, normal)));`)
-            .replace("#include <begin_vertex>", "vec4 abP = vec4(position, 1.0); vec3 transformed = vec3(dot(abX, abP), dot(abY, abP), dot(abZ, abP));");
+            .replace("#include <beginnormal_vertex>", `${BONES_MAT}vec3 objectNormal = normalize(vec3(dot(abX.xyz, normal), dot(abY.xyz, normal), dot(abZ.xyz, normal)));`)
+            .replace("#include <begin_vertex>", POS_GLSL);
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float abNight; varying vec4 vAc; varying float vAk; vec3 abGlow;")
             .replace("#include <map_fragment>", `vec4 abT = texture2D(map, vMapUv); abT.a = clamp(abT.a * 2.0 - 1.0, 0.0, 1.0);
 if (vAk > 0.5 && abT.a < 0.45) discard;
@@ -58,6 +61,9 @@ export class Folk {
         this.mat = folkMaterial(map, U); this.mat.userData.row.value = t; this.mesh = new THREE.Mesh(g, this.mat); this.mesh.name = "artblock:folk"; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.receiveShadow = true;
         this.slots = Array.from({ length: max }, (_, i) => ({ i, key: "", n: 0, idx: null, used: false })); this.dirty = true;
     }
+    /** The near figures throw the sun's shadow (one more draw in the shadow pass): main.js calls shadow(true / false) round it. */
+    casts(on) { this.cast = on; if (!on || this.mesh.customDepthMaterial) return; const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = sh => { sh.uniforms.abRows = this.mat.userData.row; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + BONES_GLSL).replace("#include <begin_vertex>", BONES_MAT + POS_GLSL); }; d.customProgramCacheKey = () => "artfolkdepth1"; this.mesh.customDepthMaterial = d; }
+    shadow(v) { if (!this.cast) return; this.mesh.castShadow = v && this.nearN > 0; this.geo.setDrawRange(0, v ? this.nearN : this.allN); }
     build(name) { return this.builds[name] || (this.builds[name] = makeBuild(this.M, BUILDS[name] || {})); }
     get free() { let n = 0; for (const s of this.slots) if (!s.used) n++; return n; }
     spawn(o) { const s = this.slots.find(q => !q.used); if (!s) return null; s.used = true; const p = new Someone(this, s, o); this.people.push(p); this.dirty = true; return p; }
@@ -77,16 +83,16 @@ export class Folk {
         S.idx = idx; S.n = map.size; for (const a of Object.values(A)) { a.addUpdateRange(base * a.itemSize, map.size * a.itemSize); a.needsUpdate = true; } this.dirty = true;
     }
     end() {
-        const vis = this.people.filter(p => p.visible); let key = ""; for (const p of vis) key += p.slot.i + p.slot.key + ";";
-        if (key !== this.key) { this.key = key; let n = 0; const I = this.geo.index; for (const p of vis) { I.array.set(p.slot.idx, n); n += p.slot.idx.length; } I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true; this.geo.setDrawRange(0, n); this.tris = n / 3; }
+        const vis = this.people.filter(p => p.visible).sort((a, b) => (a.slot.key[0] === "n" ? 0 : 1) - (b.slot.key[0] === "n" ? 0 : 1)); let key = ""; for (const p of vis) key += p.slot.i + p.slot.key + ";";
+        if (key !== this.key) { this.key = key; let n = 0; this.nearN = 0; const I = this.geo.index; for (const p of vis) { I.array.set(p.slot.idx, n); n += p.slot.idx.length; if (p.slot.key[0] === "n") this.nearN = n; } I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true; this.geo.setDrawRange(0, n); this.allN = n; this.tris = n / 3; }
         this.mesh.visible = vis.length > 0; this.tex.needsUpdate = true;
     }
-    dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.tex.dispose(); this.mat.dispose(); }
+    dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.tex.dispose(); this.mat.dispose(); if (this.mesh.customDepthMaterial) this.mesh.customDepthMaterial.dispose(); }
 }
 const _c = new THREE.Color();
 export class Someone {
-    constructor(F, slot, { wear = [], colors = {}, build = "man", cells = {}, seed = Math.random() } = {}) {
-        this.F = F; this.slot = slot; this.B = F.build(build); this.pose = new Pose(F.M); this.pos = new THREE.Vector3(); this.h = 0; this.visible = true; this.seed = seed; this.blink = 1 + seed * 3; this.say = 0; this.mood = 0; this.t = seed * 40; this.root = null; this.dress(wear, colors, cells); this.pose.time = seed * 9;
+    constructor(F, slot, { wear = [], colors = {}, build = "man", cells = {}, seed = Math.random(), crowd = false } = {}) {
+        this.crowd = crowd; this.F = F; this.slot = slot; this.B = F.build(build); this.pose = new Pose(F.M); this.pos = new THREE.Vector3(); this.h = 0; this.visible = true; this.seed = seed; this.blink = 1 + seed * 3; this.say = 0; this.mood = 0; this.t = seed * 40; this.root = null; this.dress(wear, colors, cells); this.pose.time = seed * 9;
     }
     dress(wear, colors = {}, cells = {}) { this.mask = [0, ...wear.map(w => F_PART(this.F, w)).filter(i => i > 0)]; this.cells = Object.assign({ torso: 0, skirt: 0, shoe: 0, hat: 0 }, cells); this.colors = colors; const R = this.F.rows, o = (this.slot.i * WIDE + NB * 3) * 4; SLOTS.forEach((s, i) => { _c.set(colors[s] || { skin: "#f3c6a2", hair: "#4a2f22", top: "#7aa7c7", bottom: "#3b4252", acc: "#2b2430" }[s]); R[o + i * 4] = _c.r; R[o + i * 4 + 1] = _c.g; R[o + i * 4 + 2] = _c.b; R[o + i * 4 + 3] = 1; }); }
     /** move: metres walked this frame. talk: is she talking? */

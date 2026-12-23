@@ -7,7 +7,7 @@ const FAKE = `import("./js/features/artblock/check.js").then(M => {
   const run = (today, now, { cap = 0, hitch = 0.01, key = () => "foot|along|day|1", look = 14000, max = 900000, seen = null } = {}) => {
     const C = new M.Check(); let t = 1, flips = 0, bad = 0, was = false, owed = 0; while (t < max && !(C.result && C.shown === C.want)) {
       const s = seen ? seen(t) : t % (look + 5000) < look; let ms = (C.shown ? now : today)(t) * (0.94 + rnd() * 0.12); if (cap) { owed += ms; const n = Math.max(1, Math.ceil(owed / cap - 1e-6)); ms = n * cap; owed = Math.max(0, owed - ms); if (owed < -cap) owed = 0; } if (rnd() < hitch) ms += 180; t += ms;
-      C.step(t, ms, { key: key(t), seen: s, ok: true }); if (C.shown !== was) { flips++; if (s) bad++; was = C.shown; } }
+      C.step(t, ms, { key: key(t), seen: s, ok: s }); if (C.shown !== was) { flips++; if (s) bad++; was = C.shown; } }
     return { look: C.result && C.result.look, why: C.result && C.result.why, shown: C.shown, flips, bad, s: Math.round(t / 1000), c: C.result }; };
   out.same = run(() => 16.7, () => 16.7); out.faster = run(() => 28, () => 22); out.slower = run(() => 20, () => 27); out.slowerABit = run(() => 20, () => 21.2); out.awful = run(() => 17, () => 60);
   out.capSame = run(() => 9, () => 13, { cap: 16.67 }); out.capDrops = run(() => 13, () => 21, { cap: 16.67 }); out.cap30 = run(() => 20, () => 28, { cap: 33.3 }); out.fast120 = run(() => 8.3, () => 9.4);
