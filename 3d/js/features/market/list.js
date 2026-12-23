@@ -7,7 +7,10 @@ import { seed, dayKey } from "../shops/kit.js";
 import { LIST, SWITCH } from "./data.js";
 
 export const S = store("market", { day: "", got: [], paid: false, visits: 0, joy: 0 });
-function today() { const k = dayKey(); if (S.day !== k) { S.day = k; S.got = []; S.paid = false; saveSoon(); } return S; }
+/** Whose shopping it is: a neighbor's she said yes to (features/purpose › errands: Mrs. Fruchter's car is in the shop AGAIN), else Ima's list's. */
+const errand = () => { try { return !!(SWITCH.on && ctx.purpose && ctx.purpose.askOpen && ctx.purpose.askOpen("shop")); } catch (e) { return false; } };
+export const whose = () => (errand() ? "Mrs. Fruchter" : "Ima");
+function today() { const k = dayKey(), w = errand() ? "shop" : ""; if (S.day !== k || (S.who || "") !== w) { S.day = k; S.who = w; S.got = []; S.paid = false; saveSoon(); } return S; }
 
 /** Where a list thing glows (room-local): a ring on a gondola's face, and the ✋ in the aisle in front of it. */
 export const SPOTS = [
@@ -23,6 +26,7 @@ export const SPOTS = [
  *  she said "not today", is home for dinner, or the day never started — then paying would tick nothing (the list only
  *  pays while it runs), so the rings, the bubble and the till's list total stay off too. */
 export function onList() {
+    if (errand()) return true;
     if (!SWITCH.on || !ctx.day || !ctx.day.list || !ctx.day.active) return false;
     try { return ctx.day.list().some(x => x.id === LIST.id && !x.done); } catch (e) { return false; }
 }
