@@ -8,6 +8,7 @@
 import { parse } from "../../core/showit.js";
 import * as THREE from "three";
 import { models, registerModels } from "../../models.js";
+import { LEVEL } from "./pay.js";
 
 export const PXM = 17;
 export const CAR_W2 = 46, CAR_H2 = 78, W2 = 480, H2 = 854;
@@ -38,7 +39,7 @@ export function levelConfig(level) {
     return {
         level, spotWidth: spotW, theme,
         numCameras: Math.min(1 + Math.floor((level - 1) / 2), 3),
-        timeLimit: Math.max(60 - level * 2.5, 25),
+        timeLimit: LEVEL.secs(level),
         coneInSpot: level >= 4, pedestrian: level >= 5, traffic: level >= 7,
         sasquatchWatcher: level === 10,
     };

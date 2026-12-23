@@ -42,6 +42,7 @@ import { PH } from "./hud.js";
 import { tone, notes, wompWomp, crunch } from "./sfx.js";
 import { refael } from "./refael.js";
 import { friends, setRun } from "./friends.js";
+import { levelPay } from "./pay.js";
 
 export const UNLOCK_COST = 1000;          // PARKING_UNLOCK_COST in src/01-engine-core.js
 const MAXF = 4.0, MAXR = 2.5;             // lot speed governor (2D: 60 / 42 px/s)
@@ -906,7 +907,7 @@ function success(auto = false) {
     notes([[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.18, "triangle", 0.22]], 0.1);
     rumble(0.3, 0.7, 300, true);
     const stars = auto ? 1 : calcStars();
-    const bonus = auto || testRun() ? 0 : S.level * 25 + stars * 15;
+    const bonus = auto || testRun() ? 0 : levelPay(S.level, stars);
     S.stars = stars; S.bonus = bonus;
     addCoins(bonus, "parking");
     S.chCoins += bonus;

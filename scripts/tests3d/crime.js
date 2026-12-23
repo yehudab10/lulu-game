@@ -84,17 +84,17 @@ module.exports = {
       const end = (await logOf(/^cart:end/)).slice(-1)[0] || {};
       t.check(`the ride rolled somewhere (${end.dist} m, ended: ${end.why})`, end.dist >= 6, JSON.stringify(end));
       const c1 = await coins();
-      t.check(`a ride pays a little (+${c1 - c0}, ≤ ${15})`, c1 - c0 > 0 && c1 - c0 <= 15);
+      t.check(`a ride pays a little (+${c1 - c0}, ≤ 60)`, c1 - c0 > 0 && c1 - c0 <= 60);
       t.check("she's back on her feet, walking", await g(`L3.state === "footRun" && ctx.foot.phase === "walk"`));
       await t.shot("cart-ridden");
-      // the cap: two paying rides a real day
-      await g(`(${C}.SAVE.rides = 2, true)`);
+      // no wall (ci/paywell): two rides' full worth already paid today → the next one pays a shrinking little
+      await g(`(${C}.SAVE.rides = 2, ${C}.SAVE.paid.cart = 120, ${C}.SAVE.work = Object.assign(${C}.SAVE.work || {}, { cart: 120 }), true)`);
       await g(`(() => { const F = ctx.foot.debug.F, o = ${C}.CART.obj.position; F.pos.x = o.x + 0.8; F.pos.z = o.z; F.lulu.obj.position.set(F.pos.x, 0, F.pos.z); return true; })()`);
       await t.frames(3);
       const c2 = await coins();
       await g(`ctx.crime.start("cart")`);
       await t.until(`!${CU}.CART.ride`, "the 3rd ride ends", 120000);
-      t.check(`the 3rd ride of the day pays nothing (${c2} → ${await coins()})`, (await coins()) === c2);
+      t.check(`the 3rd ride of the day pays a little less, not nothing (+${(await coins()) - c2} after +${c1 - c0})`, (await coins()) - c2 > 0 && (await coins()) - c2 <= 48);
       // the risk: a cop sees it → the look → the chase
       await resetLaw();
       await g(`(${C}.CR.force.cop = true, true)`);
@@ -164,12 +164,12 @@ module.exports = {
       t.check("a crossing at the corner isn't a jaywalk", (await g(`${C}.JAY.combo`)) === 3);
       await g(`${C}.settleJay()`);
       const c1 = await coins();
-      t.check(`the spree pays from ×2 (+${c1 - c0})`, c1 - c0 > 0 && c1 - c0 <= 12);
+      t.check(`the spree pays from ×2 (+${c1 - c0})`, c1 - c0 > 0 && c1 - c0 <= 72);
       // no wall (ci/limits): a day's full worth already paid → the next spree pays a shrinking little (dayCurve)
-      await g(`(${C}.SAVE.paid.jaywalk = 12, ${C}.SAVE.work = Object.assign(${C}.SAVE.work || {}, { jaywalk: 12 }), true)`);
+      await g(`(${C}.SAVE.paid.jaywalk = 288, ${C}.SAVE.work = Object.assign(${C}.SAVE.work || {}, { jaywalk: 720 }), true)`);
       await cross(S.a); await cross(S.a + 2);
       await g(`${C}.settleJay()`);
-      t.check(`past the day's full pay a spree pays a shrinking little (+${(await coins()) - c1}, < 4)`, (await coins()) - c1 < 4);
+      t.check(`past the day's full pay a spree pays a shrinking little (+${(await coins()) - c1}, < 8)`, (await coins()) - c1 < 8);
       // the risk: a cop sees two → the chase
       await resetLaw();
       await g(`(${C}.CR.force.cop = true, true)`);
@@ -222,7 +222,7 @@ module.exports = {
       await t.hold(7, 1); await t.frames(40); await t.hold(7, 0);
       await t.until(`!${CU}.PARK.on`, "she drives off", 6000);
       const c1 = await coins();
-      t.check(`driving off pays for the held-up cars (+${c1 - c0}, ≤ 8)`, c1 - c0 >= 1 && c1 - c0 <= 8, JSON.stringify((await logOf(/^park:end/)).slice(-1)));
+      t.check(`driving off pays for the held-up cars (+${c1 - c0}, ≤ 32)`, c1 - c0 >= 1 && c1 - c0 <= 32, JSON.stringify((await logOf(/^park:end/)).slice(-1)));
       // Lakewood, past the grace, a cop who sees it: the law's ⚠️ warning
       await resetLaw();
       await g(`(${C}.CR.force.cop = true, true)`);

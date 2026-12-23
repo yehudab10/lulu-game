@@ -301,6 +301,8 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    doesn't eat several jobs' worth. Thin honest jobs pay for their minutes too. A sim checks those three players. Unchanged: nothing
    free, unattended or skill-free, no hard caps, never another real player's wallet; the casino, lottery and cards keep their edge;
    the dear things stay dear. `ci/paywell` (roadmap 103) goes through the whole table (`scripts/money-benchmark.mjs`).
+   The three players are `features/robbery/players.js`; `moneybench` holds every crooked job to them, every side job to its minutes, and
+   the best mixed player to a rise of a third. The difference is what she DOES, said by people, never a hidden number.
 6. **Party mode** (🎉 multiplayer): everything a solo drive has should work in a
    party except Story mode (`journey`) and Dina's mode (`dina`). Personal things
    (your cops, your scenes) must never desync shared traffic or freeze friends;
@@ -496,6 +498,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
   number imported from the features' own data / rules / sims. `--keep 0.7 [--floor 0.02]` prints SLOPE's before → after
   side by side. Quote it (not a hand sum) when you tune money; its rules test is `moneybench` (lazy ≤ earn's decent hour,
   more never makes less, every floor ≤ that hour).
+  It also prints THE THREE PLAYERS for every crooked job, every side job's pay for its minutes, and the best mixed player with /
+  without a crook's week (ci/paywell): a new way to earn = a new row (its numbers in a pure module).
 - Minimum before pushing a 3D change: `core,platform,skip,ux` + the test files of
   every feature you touched. Some tests are timing-sensitive on slow runners —
   if one fails, re-run it once before assuming you broke it, and check whether it
@@ -558,6 +562,7 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/paywell` | 💰 THE JOBS THAT WERE TOO STRICT (owner 2026-12-23) — (a) the crooked ones: the three players (careful / careless / reckless), robbery, the bank job, small crimes, scandal, graft, the prison's schemes, Kumquat's leak + the table complete; (b) the thin honest ones (route, cart, a lazy shop, farm, foiling, favors, stage, side jobs). Hand-over: `3d/docs/next/ci-paywell.md`. | (a) ready to land 2026-12-23 · (b) next |
 | `ci/gala` | 🥂 THE GALA ABOUT HERSELF (roadmap 100, owner 2026-12-23) — a planner, the seating chart as a played puzzle, the night, the fight, the bill; then the car's birthday party: `features/gala/`. Plan + hand-over `3d/docs/next/ci-gala.md`. | 2026-12-23: **all four parts built, ON** (the evening with the chart, Mimi, the auction, the fight; the car's birthday; friends of her group at a table, no server change); waits for the coordinator's landing. |
 | `ci/yacht` | 🛥️ THE YACHT THAT'S TOO BIG (roadmap 95) — `features/yacht/`: off Coney's boardwalk; a broker, decks to walk, a wheel to steer, a neighbor with a longer one, THE BILLS. Plan + hand-over `3d/docs/next/ci-yacht.md`. | 2026-12-23: **all four steps built, ON**; the coordinator lands it. Her gallery pieces hang in the saloon (`yachtart`, tried with `ci/gallery`). The H on the roof is a pad for `ci/chopper` (`ctx.yacht.pad`). Left: strangers seeing her ship. |
 | `ci/bigshot` | 🕴️ DO YOU KNOW WHO I AM? (roadmap 99) — `features/bigshot/`: an entourage hired from a man by the bank, a whole restaurant for one french fry, buying the place that annoyed her, suing everybody. Contract for the sister sessions: `ctx.bigshot.people()`. Plan + hand-over `3d/docs/next/ci-bigshot.md`. | 2026-12-23: all four parts built and tested, handed to the coordinator as one landing. Next = the hand-over list in the plan. |
