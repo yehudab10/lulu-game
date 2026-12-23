@@ -420,6 +420,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   atmos' keyframes have a real golden hour (0.41–0.445, a low deep-amber sun) and a BLUE HOUR after sunset (0.535) and
   before dawn (0.875) — pictures `3d/docs/qa/dusk-avenue-m-*`.
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
+* **Lighter copies** (`core/thin.js › thin(geometry, size, { by })`, ci/polish-home): corners closer than `size` become one, colours and edges stay, no cracks.
+  In use where a shape is only ever small: a car's far copy (`lodFar`), shadow proxies (her own car's was 18,000 triangles), Lulu's shadow (`by: "bone"`).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
   only inside `renderer.shadowMap.render` (`installShadowProxies`, app.js); the baked parts stop casting on their own.
@@ -455,7 +457,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
     over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
-    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. `?instcull=0`.
+    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. The copies in the sun's box
+    come first, and the sun's pass draws only those. `?instcull=0`.
     Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
@@ -4573,7 +4576,7 @@ camera inside the terminal (ci/qaweekend's flat-colour frame; `qaweekend-air` ch
 is: law's pull-over (`features/law/bust.js` `autoLulu`) used to steer for the highway's shoulder (`pullDAt` → d 7.9) — at the
 kerb, 190 m from it, she crept a few metres and turned ~30° toward the highway while braking. Law now asks one more small additive
 hook first, `hook("pullOverSpot", car → { h } | null)` (`bust.js` `pullOverSpot()`, exported): an answer = brake right there,
-facing `h`, no roll-on; the roadside shot (`roadsideShot`, also the arrest's) is taken along `h` too. Null = law's own shoulder,
+facing `h`, no roll-on; the roadside shot (`roadsideShot`, also the arrest's) is taken along `h` too. While he talks: `talkShot` (from past her front wing, both faces in; along the side of a borrowed car; `ctx.banter.listen` turns her head to him; test `stoplook`). Null = law's own shoulder,
 unchanged everywhere else. The airport answers (`chase.js` `pullOverSpot`) off the highway's own lanes on its right side (the
 ramps, the roads in / out, the loop, the kerb road, the lot): `h` = the road net's direction at her nearest point, the way she's
 already facing (off the net, in the stalls: her own heading); the cruiser's `copRoute` already brings it to its stop 7.2 m behind
@@ -4892,15 +4895,22 @@ backward speed pass (accelerate, brake, hold at the stop sign). `poseAt(P, t)` g
 She RIDES as a foot script (`ctx.foot.script`, `noPickups`, `footY` = the coach floor): `F.pos` follows her seat,
 so world streaming, the town hand-over (`town:enter` / `leave`) and the highway all work as if she walked. The coach
 waits at the T (`holdForTown`) until the town ahead stands. The town's models are loaded at boarding
-(`ctx.town.load`). The camera is her window seat (look around with the stick or a drag). The inside (seats,
+(`ctx.town.load`). **The picture is `cabin.js`** (one `Lens` a ride, everything in the coach's own frame): `her` (from the aisle: Lulu at her
+window, the others behind her) · `window` (past her, out) · `driver` · `who` (whoever is speaking) · `road` (the coach from outside, once,
+on the highway). It glides down the aisle between them and melts in and out of the coach; a look-around (stick / drag) holds the shot.
+`index.js › direct` is the director: it plays `data.js › SCENES` (little talks, shuffled by the departure; other features add a line of
+Shimon's to `L.ride`; one tale of `ctx.talk`'s). `sitHer()` puts her on her seat AFTER the coach moved on this frame, and `tauOf` reads the
+clock once a frame: at 60 mph she sat a row further back. After dark the inside and the people glow a share of their own colours
+(`GLOW`, `lampPerson`): no light is added. Coins under the coach aren't drawn (`coin.js › c.under`). The inside (seats,
 racks, the coat on four seats, the driver, 5 passengers with the shared idles) exists only for the coach she's in.
 Friends see her seated through her foot code: pose 11 with a seat prop id, plus her height (`foot/index.js`
 `heightCode` reads a script's `footY`). `ctx.useit.spot` maps a seat id to a world point. ✋ before departure
 gets her off. The fare (12, through `garage/buy.js`) is taken when it pulls out; every 10th ride is free. After
-`RIDE.napAfter` s, ✋ = 😴 nap: a dissolve to `RIDE.lastM` before the other exit, `rested` once a real day.
+`RIDE.napAfter` s, ✋ = 😴 nap (it says how many minutes are left): she's seen dozing, then a dissolve to `RIDE.wake` s before the stop
+sign at the end of the ramp, where Shimon wakes her; `rested` once a real day. The coach she got off stays until nobody looks (`CO.was`).
 The model is code-built (`model.js`): one merged body, glass, wheels (none on LOW) and a livery canvas, ≤ 14 draw
 calls with its stop. No service on Shabbos / Yom Tov (`seasons/calendar.js`); on Friday the last coach goes
-at 3 pm, and the board jokes about it. Nothing in Dina's mode. Tests: `coach` (Midwood → Lakewood and back), `coachfriends` (two pages: the shared seat).
+at 3 pm, and the board jokes about it. Nothing in Dina's mode. Tests: `coachride` (the picture), `coach` (Midwood → Lakewood and back), `coachfriends` (two pages: the shared seat).
 
 ## Abroad: the trip to Israel (`features/abroad/`, roadmap 49 stage 1)
 **One gate** — `ctx.region` (`region.js`): "us" | "il", saved; abroad is an activity in core's one-activity rule, so the
@@ -7127,6 +7137,21 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
 
+## Of a town's block, only what is in the picture (`features/town/detail.js`, `ci/polish-away` + `ci/polish-home`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh of 60 × 80 m: with one corner of it in the picture (or in the
+sun's box) the card got all of it, and a rail's bars 150 m away cost as much as at her feet. `watch(mesh)` puts a mesh's loose pieces in order ONCE, a few
+ms a frame, the nearest mesh first: by cells of 14 m, in a cell [on walls, smallest first | casts a shadow, biggest first]. At every draw (three's
+`onBeforeRender` / `onBeforeShadow`) it picks the stretches: the cells that touch the camera's view, without what is too small from there; for the sun the
+cells in its box whose shadow can fall into the picture, their second half only. Several stretches are ONE draw (`WEBGL_multi_draw`, swapped in under three's own
+`drawElements`; without it: from the first stretch to the last). From `TUNE.FAR` m on a cell comes from its FAR list: the same corners, those of one piece
+within 22 cm joined, its outline kept (behind the real list in the same index: `geometry.userData.real` = where the real one ends; rays stop there).
+Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25 → ~4k, 0.03 ms a frame, the same picture but for specks (test `blocksight`, pixel by pixel).
+- The house fronts' dressing (`housefronts.js`: shutters, flower boxes, awnings, and since 2026-12-23 hedges, mailboxes, toys, hoops) is drawn on MEDIUM too, up to 75 m
+  (`userData.reach`, `userData.thrift`: its small things go sooner). `frontGround(key)` = the walk to every front door + the driveway to every garage, on every tier.
+- Snow (`facade.js › SNOW_FRAG`, `carshape.js`): what looks up turns white with `ctx.atmos.snowCover`: roofs, crowns of trees, hedges, kerb cars; every tier.
+- Whoever gives such a mesh another index calls `reindexed(mesh, theOldOne)` (artblock/cut.js), and reads the old one only up to `geometry.userData.real`.
+- Whoever lifts a piece out by moving its corners does it through `kit.js › hideTagged` (it notes the piece on the mesh: `userData.lifted`), or the sort files it in the wrong place.
+- Any big merged mesh that stands still can ask for it: `watch(mesh)` right after it's built (its own `onBeforeRender` would be replaced). Never one whose vertices are moved by a shader.
 ## A way out for a finger, raised ground, low ceilings (`ci/polish-away`)
 - **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
 - **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.

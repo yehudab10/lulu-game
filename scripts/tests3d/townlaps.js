@@ -77,6 +77,8 @@ async function body(t, pages) {
   const T0 = await g(`Math.round(ctx.worldClock.now())`);
   const la = await g(`${TD}.sharedAt(${T0})`), lb = await B.game(`${TD}.sharedAt(${T0})`);
   t.check("the same townsfolk + e-bikes at the same town-local spots", JSON.stringify(la.people) === JSON.stringify(lb.people) && JSON.stringify(la.bikes) === JSON.stringify(lb.bikes), JSON.stringify({ a: la.bikes.slice(0, 2), b: lb.bikes.slice(0, 2) }));
+  // (which errand somebody runs is asked about once a second, by the doors that are open: both screens have asked)
+  const T1 = await B.game(`ctx.time`), T2 = await g(`ctx.time`); await B.until(`__lulu3d.ctx.time > ${T1} + 4`, "B: 4 s in town", 60000); await A.until(`__lulu3d.ctx.time > ${T2} + 4`, "A: 4 s more", 60000);
   if (await A.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR.on)`, "A: the crowd", 60000) && await B.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR.on)`, "B: the crowd", 60000)) {
     // (features take their fronts just after a town stands, and an avenue walker picks her way by who's there: she's asked again about once a
     //  second, and changes over when nobody can see it. So ≤ 10 s for B, who has only just arrived; then EVERY walker agrees. Before the fix they never did)

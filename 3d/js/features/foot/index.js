@@ -1427,7 +1427,7 @@ function footCamera(dt) {
     F.camY += ((F.ground || 0) + Math.max(0, (F.y || 0) - (F.ground || 0)) * 0.4 - F.camY) * Math.min(1, dt * 6);
     let dip = 0;
     if (F.landT > 0 && !save3d.settings.calm) dip = Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) * (0.04 + 0.1 * (F.landP || 0));
-    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
+    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, feet: Math.max(0, Math.min(F.ground || 0, F.camY)), auto: autoFollow(), clip: clipCam }, dt);
     return true;
 }
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)

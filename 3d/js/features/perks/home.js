@@ -42,16 +42,37 @@ function blanket(bed) {
     m.position.set(bed.x, bed.top, bed.foot);
     return m;
 }
+const _ray = new THREE.Raycaster(), _from = new THREE.Vector3(), _down = new THREE.Vector3(0, -1, 0);
+/** How high the bed really is where she'll lie: her own homes start with a mattress on the floor, the race car is higher than the rest, Ima's
+ *  turns into an air mattress. (laid at one height for all, she and her blanket floated 40 cm over the mattress) */
+export function bedTop(rt, bed) {
+    const root = rt.set && rt.set.scene, her = rt.lulu && rt.lulu.obj; if (!root) return bed.top;
+    const hits = [], meshes = [];
+    const walk = o => { if (o === her || !o.visible || o.name === "PerksBlanket") return; if (o.isMesh && !o.isSkinnedMesh) meshes.push(o); for (const c of o.children) walk(c); };      // (no sprites: the bubbles can't be measured)
+    root.updateMatrixWorld(); walk(root);
+    const at = (x, dz) => { _ray.set(_from.set(x, 1.15, bed.foot - dz), _down); _ray.far = 1.2; const h = _ray.intersectObjects(meshes, false)[0]; return h ? h.point.y : 0; };
+    for (const dz of [0.35, 0.75, 1.1]) { const y = at(bed.x, dz); if (y > 0) hits.push(y); }
+    hits.sort((a, b) => a - b);
+    const y = hits.length ? hits[hits.length >> 1] : -1;
+    if (!(y > 0.1 && y < 1)) return bed.top;
+    const pillow = Math.max(at(bed.x - 0.22, 1.45), at(bed.x + 0.22, 1.45));      // (kugel-shaped ones are high: her head sank into the loaf)
+    return y + 0.05 + Math.max(0, Math.min(0.06, pillow - y - 0.11));
+}
 async function lieDown(rt, bed) {
+    bed = Object.assign({}, bed, { top: bedTop(rt, bed) });
     const o = rt.lulu.obj, back = { x: o.position.x, z: o.position.z, ry: o.rotation.y }, set = rt.set, key = set.keyLevel;
     const dim = [set.hemi, set.sun, set.fill].filter(l => l && l.isLight).map(l => [l, l.intensity]), low = on => { set.keyLevel = on ? key * 0.3 : key; for (const [l, v] of dim) l.intensity = on ? v * 0.45 : v; };
     const quilt = blanket(bed);
     rt.busy = true;
     dissolve(() => {
         rt.add(quilt);
+        // (asleep nobody talks: her line about the empty house came up over her face)
+        if (rt.bubbles) rt.bubbles.clear();
+        rt.bubble = function (text, at, ...a) { if (at !== o) return Object.getPrototypeOf(rt).bubble.call(this, text, at, ...a); };
         rt.updateLulu = function (dt) { o.rotation.set(-Math.PI / 2, 0, 0); o.position.set(bed.x, bed.top, bed.foot); this.vel.set(0, 0, 0); this.lulu.update(dt, {}); };
         // (from the foot of the bed, a little to the side: her face on the pillow. The room's own lens stood behind her head and saw two shoes)
-        rt.updateCamera = () => { const c = set.camera; c.position.set(bed.x + 0.85, 2.2, bed.foot + 1.7); c.lookAt(bed.x + 0.1, bed.top, bed.foot - 0.95); c.updateMatrixWorld(); };
+        // (a wide screen comes closer: from there the bed was a small thing in a big dark room)
+        rt.updateCamera = () => { const c = set.camera, k = c.aspect > 1.2 ? 0.66 : 1; c.position.set(bed.x + 0.34, bed.top + 1.58 * (k < 1 ? 0.8 : 1), bed.foot - 0.95 + 2.65 * k); c.lookAt(bed.x + 0.1, bed.top, bed.foot - 0.95); c.updateMatrixWorld(); };
         rt.updateLulu(0); low(true); rt.updateCamera(0);
     }, { ms: 700 });
     await rt.wait(0.9);
@@ -60,7 +81,7 @@ async function lieDown(rt, bed) {
     if (rt.disposed) return false;
     dissolve(() => {
         quilt.removeFromParent(); quilt.geometry.dispose(); quilt.material.dispose();
-        delete rt.updateLulu; delete rt.updateCamera;
+        delete rt.updateLulu; delete rt.updateCamera; delete rt.bubble;
         o.rotation.set(0, back.ry, 0); o.position.set(back.x, 0, back.z);
         low(false);
         rt.updateCamera(0, true);

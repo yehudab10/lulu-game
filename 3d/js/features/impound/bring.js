@@ -9,7 +9,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { TOW } from "./data.js";
-import { MINE, SHOW, shareAt } from "./tow.js";
+import { MINE, SHOW, shareAt, truckAt } from "./tow.js";
 
 /** Per page: the live delivery's record key, when the countdown started. */
 export const BRG = { key: null, due: null, away: false, log: [] };
@@ -23,8 +23,8 @@ export function reachable() {
 
 /** Nothing standing where the car goes down or where the truck parks in front of it (her own car, traffic, her other cars). */
 function clear(at) {
-    const tx = at.x + Math.sin(at.h) * TOW.gap, tz = at.z + Math.cos(at.h) * TOW.gap, F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
-    const pts = (ctx.traffic ? ctx.traffic.cars : []).map(c => [c.x, c.z]);
+    const { x: tx, z: tz } = truckAt(at, at.dbl), F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
+    const pts = (ctx.traffic ? ctx.traffic.cars : []).filter(c => !(c.speed > 1)).map(c => [c.x, c.z]);      // (who's driving will be gone by then)
     if (F && F.car && F.car.stub) pts.push([F.car.stub.x, F.car.stub.z]);
     try { for (const p of ctx.cars.props()) pts.push([p.x, p.z]); } catch (e) { /* no cars */ }
     return !pts.some(([x, z]) => Math.hypot(x - at.x, z - at.z) < 5.2 || Math.hypot(x - tx, z - tz) < 6.2);
@@ -36,10 +36,12 @@ export function dropSpot() {
     if (ctx.town && ctx.town.active && ctx.town.curbSpot) {
         // a free stretch of kerb, long enough for the truck + the car (its middle → the car sits behind it)
         // (the kerb finder doesn't count her own parked car / her other cars as taken: a few tries, the first clear one)
-        for (const maxD of [TOW.kerb[1], 60, 120]) for (let i = 0; i < 6; i++) {
-            const k = ctx.town.curbSpot({ near: me, minD: TOW.kerb[0], maxD, len: 20 });
+        // (Lakewood's kerbs are full: the next 20 m were 115 m away, and she never saw him come. A gap for ONE car is nearly always near:
+        //  then he double-parks beside it, like everybody there, and swings the car in; on Route 9, where nobody parks, at the edge of the road — ci/polish-home)
+        for (const [maxD, dbl] of [[TOW.kerb[1], 0], [TOW.kerb[1], 1], [60, 0], [60, 1], [120, 0], [120, 1]]) for (let i = 0; i < 6; i++) {
+            const k = ctx.town.curbSpot({ near: me, minD: TOW.kerb[0], maxD, len: dbl ? 6.5 : 20, closest: true, edge: !!dbl }), b = dbl ? 0 : 3.2;
             if (!k) break;
-            const at = { x: k.x - Math.sin(k.h) * 3.2, z: k.z - Math.cos(k.h) * 3.2, h: k.h };
+            const at = { x: k.x - Math.sin(k.h) * b, z: k.z - Math.cos(k.h) * b, h: k.h }; if (dbl) at.dbl = 1;
             if (clear(at)) return at;
         }
     }
@@ -64,7 +66,7 @@ export function stage(key, waiting = false) {
     if (!at) return null;
     if (!repairsOn()) { land({ data: { skin: key }, at, key: null }); return { at }; }
     const t = ctx.repairs.now(), since = t - (waiting ? 9000 : 2000);
-    const rec = { kind: "towbring", key: `towbring:${key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at: shareAt(at), data: { skin: key } };
+    const rec = { kind: "towbring", key: `towbring:${key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at: shareAt(at), data: at.dbl ? { skin: key, dbl: 1 } : { skin: key } };
     MINE.add(rec.key); SHOW.add(rec.key);
     const r = ctx.repairs.note(rec);
     if (!r) { MINE.delete(rec.key); land({ data: { skin: key }, at, key: null }); return { at }; }

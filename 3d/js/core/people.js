@@ -498,8 +498,8 @@ function skirtDefault(key) {
     let out = null;
     const M = models[key];
     if (M) {
-        let bottom = null, legsBottom = false;
-        M.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m && m.name === "Bottom") { if (!bottom) bottom = m.color; } });
+        let bottom = null, legsBottom = false;      // (…nor a man: homes_dad's Bottom is one wide piece too — every father had a plum or a green skirt)
+        M.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m && /^(Beard|Kippah)$/.test(m.name || "")) legsBottom = true; else if (m && m.name === "Bottom") { if (!bottom) bottom = m.color; } });
         for (const nm of ["Leg_L", "Leg_R"]) { const leg = findNodes(M, nm)[0]; if (leg) leg.traverse(o => { if (o.isMesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && m.name === "Bottom") legsBottom = true; }); }
         if (bottom && !legsBottom) out = "#" + bottom.getHexString();
     }
