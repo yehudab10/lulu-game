@@ -179,13 +179,19 @@ drive home (`worldHomeBeat`, `places.home.comeHome`: only the list started it).
 - Ima's last word at the table is open to others: `ctx.houseHours.words` (`fn() → line | { line, then() } | ""`). In order: buzz (a habit, drunk, hungover; she used to TEXT it from across the table), connect's `sendOut()`
   (her first six dinners: "You ate? Good. Now go bowling…", the place on the Map with its light; `leads.js › SEND`), else a word about a day without a siren.
 - At the door: "Good Shabbos" / "Good Yom Tov" (`depart.js › IMA.holy`), nobody nags about the car that day.
-- Mrs. Fruchter's shopping at Glatt Mahal hung on the list and could not be done without it. Here `market/list.js` asks `ctx.purpose.asks()`. **The coordinator fixed the same thing in their build (`askOpen("shop")`, `whose()`): when merging keep THEIRS, without Ima's half.**
+- Mrs. Fruchter's shopping at Glatt Mahal hung on the list and could not be done without it: main's fix (`askOpen("shop")`, `whose()`), without Ima's half.
 - `ctx.apps`: `day.errands` keeps its name and answers with the errands + favors she said yes to, or an empty list. `.day-chip` lives in `style3d.css`.
 - The kitchen's whiteboard says DAYS SINCE (Abba lost his keys: 0).
-- Old saves load: `day`, `purposeWeek`, `hudaway` stay in the save, nobody reads them (test `dinner` starts from one).
-**Tests:** new `dinner`; `nolist` says there is nothing left; `hudaway` plays the gesture on a delivery's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
+- Old saves load: `day`, `purposeWeek`, `hudaway` stay in the save, nobody reads them (test `imadinner` starts from one).
+**Tests:** new `imadinner` (`dinner` is the restaurant's); `nolist` says there is nothing left; `hudaway` plays the gesture on a delivery's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
 `day` and `lookpassbeam` went (only the list, only its light). **Not checked:** whether the light of the Map / a shift (`openworld/marks.js`) washes out a shop's front at night on HIGH as the list's did before it was tuned.
-**Test results:** at the end of this part (not in yet).
+**Is a new player lost without it? No.** A new save as players have it, upright, on foot, five minutes of game time (`zz_first15`, not in git: hops along the avenue and says hi; every bubble, toast, ✋ and line written down):
+1 s the car is hers and when dinner is · 12 s Dina · ~60 s her first hello (+50) · ~2 min a neighbor: the stores are hiring, it goes on her Map · then the bakery, pizza (a shift), City Hall. Nothing was added.
+NOT played: minutes 5 to 15, sideways (the walker got stuck), starting with the car instead of on foot. Seen by eye: the first screen, the street, dinner both ways up, the whiteboard.
+**Money:** the yardstick (a decent player's SECOND hour) fell 951 → 894, though hours 1 + 2 together pay the same (2,393 → 2,408: she works in the time the list took). So two crooked jobs came down to stay inside their bands:
+the ATM's best day 2300 → 2285, the loud bank job 1.35× → 1.28×. `moneybench`'s knob check compares the whole day now (hour 1 alone shifts by which jobs fit).
+**Odd, not looked into:** a passer-by said "Gut voch!" at five minutes; the date was a Wednesday.
+**Test results:** see the end of this part.
 
 ## HAND-OVER (for the next session)
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
