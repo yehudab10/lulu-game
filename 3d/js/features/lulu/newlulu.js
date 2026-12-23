@@ -3,7 +3,7 @@
 // uniform nobody has modelled for her (ACC_SHAPES, drawn for today's body; wardrobe.js › JOB has the ones with a shape of their own) becomes on hers.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { Doll, loadShapes, has, addShape, DIR } from "./doll.js";
+import { Doll, material, loadShapes, has, addShape, DIR } from "./doll.js";
 import { lookOf, HAIRS, jobShape } from "./wardrobe.js";
 import { pieceById } from "../clothes/data.js";
 import { lookPerson } from "./person.js";
@@ -15,6 +15,8 @@ let coming = null;
 const picture = () => map, getPicture = () => coming || (coming = squeeze(DIR + "lulu.webp", ctx.renderer, { aniso: 4, half: !!(ctx.gfx && ctx.gfx.tier === "low") }).then(t => { map = t; }));
 /** what she needs before she can be shown at all: herself in her own clothes, and in what she has on */
 export const preload = hair => Promise.all([loadShapes([...lookOf({}).parts, ...lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: HAIRS[hair] ? hair : "sheitel" }).parts].map(p => p[0]).filter((s, i, l) => l.indexOf(s) === i)), new Promise(r => { const f = () => (ctx.renderer ? r(getPicture()) : setTimeout(f, 30)); f(); })]);
+/** Her model has just come: it gets the material she'll be drawn with (over a dot of a picture), so the warm-up builds HER shader in the background, not one for the file's own stand-in */
+export function dressBase(root) { const soft = !!(ctx.gfx && ctx.gfx.tier === "low"), dot = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dot.colorSpace = THREE.SRGBColorSpace; dot.needsUpdate = true; root.traverse(o => { if (o.isSkinnedMesh) { o.material = material(dot, soft); o.receiveShadow = !soft; o.castShadow = true; } }); }
 export const pictureNow = () => map;
 export const ready = () => !!map && lookOf({}).parts.every(p => has(p[0]));
 /** key "luluPerson_bouncy" → "bouncy" */

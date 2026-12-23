@@ -7,7 +7,7 @@
 //   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 7 ·
 //     HIGH 64 at once — LOW 7 since the measurement below (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
-import { newLulu, still, tickDoll, preload as preloadNew, ready as newReady } from "./newlulu.js";
+import { newLulu, still, tickDoll, preload as preloadNew, ready as newReady, dressBase } from "./newlulu.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels, bootWait } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
@@ -47,8 +47,8 @@ if (!OFF) {
     const mine = RIGS["luluPerson_" + style];
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
-    registerModels(pre, { preload: true });
-    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style).then(AUTO ? decide : null)); }          /* (or a scene that starts at once would be played by today's) */
+    registerModels(pre, { preload: true, cold: NEW.on });          // (the new one on: today's is only here for the timing: its shaders aren't built ahead)
+    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true, dress: dressBase }); bootWait(preloadNew(style).then(AUTO ? decide : null)); }          /* (or a scene that starts at once would be played by today's) */
     /** (AUTO) her files are here: this device's word on her, before the first Lulu is made */
     async function decide() {
         await ensureModels(["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
