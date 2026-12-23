@@ -43,6 +43,10 @@ const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, t
 // her car stays put (an autopilot at 0: no input needed on a slow page)
 const PARK = `(ctx.banter && (ctx.banter.autopilot = { d: ctx.car.d, speed: 0 }), true)`;
 const LIVE = `(() => { const T = ctx.party._debug.traffic; return [...T.cars.values()].map(c => ({ key: c.data.party, s: c.s, d: c.d, at: c.data.at, held: !!c.data.held, u: c.data.u, v: c.data.v, dir: c.dir })); })()`;
+// the late cars with no reason to be late: nothing stands ahead of it (a player, a stop, a toll's lanes, another late car), it isn't driving round anything,
+// and it isn't hurrying back onto the clock either
+const NOWHY = `(() => { const T = ctx.party._debug.traffic, L = [...T.cars.values()]; return L.filter(c => { const D = c.data, x = c.dir * c.s, ahead = (s, far) => { const g = c.dir * s - x; return g > -6 && g < far; }; if (!D.held || D.pass || (c.speed || 0) > D.v + 2) return false;
+  return !(T.block.some(b => ahead(b.s, 60 + (b.gap || 9))) || (T.funnels || []).concat(T.moverF || []).some(f => { const g = f.s - c.s; return g > -30 && g < f.len + 30; }) || L.some(o => o !== c && o.dir === c.dir && o.data.held && Math.abs(o.d - c.d) < 2.5 && ahead(o.s, 20))); }).map(c => c.data.party); })()`;
 
 async function body(t, pages) {
   const A = hostPage(t), g = t.game;
@@ -88,8 +92,10 @@ async function body(t, pages) {
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const live = await P(LIVE);
     const bad = live.filter(c => !c.held && Math.abs(c.s - (c.u + c.dir * c.v * c.at / 1000)) > 0.5), held = live.filter(c => c.held).length;
-    // (only a car right behind a stopped player holds back — never most of them: a slow page's frame step doesn't drag them behind the clock)
-    t.check(`${nm}: every live shared car sits where the world clock puts it`, live.length >= 3 && !bad.length && held <= 3, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3) }));
+    // (a late car has a reason, or is on its way back to its place: a slow page's frame step doesn't drag it behind the clock. It counted them,
+    //  "≤ 3": how many there are is what happens to stand on the road by then — a stop, a train, the queue behind this parked player: 4–7 of 12)
+    let why = await P(NOWHY); if (why.length) { await (P === g ? A : B).frames(3); const w2 = await P(NOWHY); why = why.filter(k => w2.includes(k)); }
+    t.check(`${nm}: every live shared car sits where the world clock puts it, or has a reason not to`, live.length >= 3 && !bad.length && !why.length, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3), noReason: why }));
   }
   // ── STAGE C1: the road's planned events — the same things at the same lap metres for everyone on that stretch ──
   const LM = `(s => +(((s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(1))`;
