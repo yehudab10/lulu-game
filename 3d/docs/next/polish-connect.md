@@ -221,7 +221,9 @@ was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fi
 0.22 s of a question is ignored on purpose (red 5 of 5 on clean main too); "back out": blind ✕ at the door (the reading from part 9; not reproduced here).
 **Seen by eye:** the bakery, pizza shop, City Hall, pet shop front, her car both ways up; the Lakewood start; Knish's whole visit, Mr. Knobl's, upright. **Only checked as data / by a test:** Mendy's and Mr. Pressburger's visits, the
 customer's choice, the family's Lakewood words, Refael's no.
-**Tests:** new `pull`, `herlife`; `guestrules` grew.
+**Tests:** new `pull`, `herlife`; `guestrules` grew. On 5a342530 (the sha sent): 30 files, all green. The close set on the earlier 07de2e20, 96 files: 94 green; `qatown` "the camera stays back" (red 3 of 3 on clean main) and
+`petspics` "the dog is in the picture" (red 1 of 3 on clean main, green 3 of 3 here) are not from this branch. The other ~700 files `affected.js` names were not run: the nightly's.
+**Trap:** the `pack` test writes 3d/play and 3d/index.html where it runs: a `git checkout` in that copy then refuses, quietly if it stands in a `&&` chain. Look at the commit before you quote a result.
 
 ## HAND-OVER (for the next session)
 **After part 11, best first:** a new save's minutes 7 to 15 in one go · a repossession, a lien and a paid-off car played by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
