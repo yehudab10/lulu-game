@@ -20,6 +20,10 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
         text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
+    { id: "nu-gallery", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Art, and a wall for it", where: "midwood:manhattanQ",
+        text: "NU. opened on Broadway. The man won't say the price out loud. Buy a piece, and hang it anywhere you own. Mind which way is up." },
+    { id: "nu-mop", date: "2026-12-23", kind: "secret", emoji: "🪣", title: "The woman with the mop", hint: "Somebody at that gallery paints better than the gallery.",
+        text: "Zlata copies anything on NU.'s walls: hang it, pass it off, or swap it in while Mr. Nu reads. Thefts, an adjuster who looks." },
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
         text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
     { id: "karatnik", date: "2026-12-23", kind: "small", emoji: "💎", title: "A jeweler on Gelt Street",
