@@ -644,7 +644,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   player drawn there — `ctx.mp.roadPeers`, friends' cars) and slides back onto the clock after (≤ 6 m/s over its lane speed).
 - A crash she causes costs what it costs alone (solo rules; `onCrash` → undefined); a hard ram, flagging one down on foot,
   stepping out in front of one or jacking one is the towns' world claim (`tcl` / `tj` reliable events, `worldClaims()`). She counts as in its way
-  along its LANE, round a corner too (`laneAhead`); a van that only the hold stops is nobody's claim.
+  along its LANE, round a corner too (`laneAhead`); one the hold
+  stopped first is claimed where it stands. A claim's `T0` is the moment the van was last DRAWN (`D.at`), never "now"; whoever hears it drops their own wait.
 - Offline / an old relay / a town / a party race: `releaseWorld()` → her own traffic again (a 3 s grace over a reconnect).
 - **The road's events (stage C1):** online on the shared highway the road events the party plan already places — 🍦 ice-cream
   stands · 🍔 drive-thrus · ⛽ gas stations (+ their nitro cans) · 🚧 cones · 💦 puddles · 🕳️ potholes · 🦆 animals · 🚶 walkers ·

@@ -195,7 +195,7 @@ const smooth = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t);
 function poseAt(L, phase, v, key, Tms, out) {
     const cl = TT.claims.get(key);
     if (!cl || Tms < cl.T0) { loopAt(L, phase, v, Tms / 1000, _la); loopPoint(L, _la.u, out); out.speed = _la.wait > 0 ? 0 : v; out.wait = _la.wait; return out; }
-    const Ls = Math.max(3, cl.L), Ts = 2 * Ls / v, tau = Math.max(0, (Tms - cl.T0) / 1000), tt = Math.min(tau, Ts);
+    const Ls = Math.max(0.5, cl.L), Ts = 2 * Ls / v, tau = Math.max(0, (Tms - cl.T0) / 1000), tt = Math.min(tau, Ts);
     loopPoint(L, loopAt(L, phase, v, cl.T0 / 1000, _la).u + v * tt - v * v * tt * tt / (4 * Ls), out);
     const off = cl.dS * smooth(tau / Ts);                 // toward the kerb (the block is on the driver's right)
     out.x += -Math.cos(out.h) * off; out.z += Math.sin(out.h) * off;
@@ -243,7 +243,7 @@ function blockedAhead(c, T) {
     if (TN && TN.near) for (const p of pts) for (const k of TN.near(p.x, p.z)) if (!k.off && k.kind === "car" && Math.hypot(k.x - p.x, k.z - p.z) < (k.r || 1) + 1.1) return true;
     return false;
 }
-const _lb = {};
+const _lb = {}, SLIP_S = 0.5;
 /** (tests) why the solo bus would / wouldn't hold now: its loop points ahead + what's near them */
 export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), why: busMeets(c, T) ? "a gap in the through traffic" : blockedAhead(c, T) ? "something in its lane" : "", u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
@@ -261,9 +261,21 @@ function ai(dt, c) {
         TT.lastRaw = raw;
     }
     const now = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
+    // (a claim, hers or a friend's: from here every screen goes by it. Its own wait behind somebody so far is dropped, or the same van would
+    //  stand 8 m from her on one screen and 12 m on the other)
+    const news = D.partyClaim && D.slipFor !== D.partyClaim;
+    if (news && !TT.solo) { D.own = D.seen = now; D.lag = 0; D.side = 0; D.past = 0; D.stood = 0; }
     const T = TT.solo ? now : lagClock(c, now, D.v, L, (ms, o) => worldPose(poseAt(L, D.phase, D.v, D.key, ms, o)));
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
     swing(D, _p);
+    // (a friend's claim is a moment on its way: by then this screen's van has driven on past the place where it stopped for her. It
+    //  rolls there in half a second; it snapped, up to 1.6 m in one frame — ci/polish-engine)
+    if (news) {
+        D.slipFor = D.partyClaim;
+        const dx = c.x - _p.x, dz = c.z - _p.z, m = Math.hypot(dx, dz);
+        D.slip = dt > 0 && m > 0.05 && m < 8 ? { x: dx, z: dz, t: SLIP_S } : null;
+    }
+    if (D.slip) { const k = smooth((D.slip.t -= dt) / SLIP_S); _p.x += D.slip.x * k; _p.z += D.slip.z * k; if (D.slip.t <= 0) D.slip = null; }
     c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo ? (TT.holding ? 0 : 1) : D.rate == null ? 1 : D.rate);      // (holding = standing: a driver at the next line waited for the bus that waited for it)
     D.at = T;
 }
@@ -375,7 +387,7 @@ export const townClaims = {
         if (TT.dead.has(key)) return false;
         const old = TT.claims.get(key);
         if (old && (old.T0 < T0 || (old.T0 === T0 && String(old.by) <= String(by)))) return false;
-        const cl = { T0: Math.round(T0), L: Math.max(3, Math.min(60, +L || 10)), dS: Math.max(-2, Math.min(2, +dS || 0)), by, mine: !!mine, hail: !!hail };
+        const cl = { T0: Math.round(T0), L: Math.max(0.5, Math.min(60, +L || 10)), dS: Math.max(-2, Math.min(2, +dS || 0)), by, mine: !!mine, hail: !!hail };
         TT.claims.set(key, cl);
         const c = TT.cars.get(key);
         if (c && ctx.traffic && ctx.traffic.cars.includes(c)) fitClaim(c, key, cl);
@@ -389,7 +401,7 @@ export const townClaims = {
     },
     claimed: key => TT.claims.has(key),
     ahead: (c, x, z, far) => laneAhead(c, x, z, far),
-    plan: (c, opts) => ({ L: Math.max(4, opts.L != null ? opts.L : c.speed * c.speed / 8), dS: 1.2 }),
+    plan: (c, opts) => ({ L: opts.L != null ? Math.max(0.5, opts.L) : Math.max(4, c.speed * c.speed / 8), dS: 1.2 })      /* (a stop asked for is the stop: a van that stood already drove on 2 m) */,
     /** the claims' cars (mine first) */
     get mine() { return [...TT.claims].filter(([k, cl]) => cl.mine && !TT.dead.has(k)).map(([k]) => TT.cars.get(k)).filter(Boolean); },
     pose(key, Tms) {
