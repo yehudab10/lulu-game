@@ -159,6 +159,24 @@ const skipMates = (x, z) => mates().some(m => Math.abs(m.x - x) < 0.45 && Math.a
 const skipSeats = B => (x, z) => { const s = B.seat; if (!s) return false; if (!s.box && Math.abs(z - s.z) < 0.3 && Math.abs(x - s.x) < 0.4) return true; return skipMates(x, z); };
 
 defineInterior({
+    // (its two spotlights make every shader here its own: asked for on her way to the door — interiors/roomkit.js › kitMore; the list: scripts/roomkit.js --check schmaltz)
+    stageLights: { spots: 2, specs: [
+        {t: "b",side: 0,tr: 1,inst: 2},
+        {t: "s",side: 2,skin: 1},
+        {t: "b",side: 0,skin: 1},
+        {t: "s",side: 0,maps: ["map"],ground: 1},
+        {t: "b",side: 2,maps: ["map"],tm: 0},
+        {t: "s",side: 2,maps: ["map"],ground: 1},
+        {t: "s",side: 0,ground: 1},
+        {t: "b",side: 0},
+        {t: "s",side: 0,ground: 1,vc: 1,color: 3},
+        {t: "b",side: 0,vc: 1,color: 3},
+        {t: "b",side: 0,vc: 1,color: 3,tm: 0},
+        {t: "b",side: 0,maps: ["map"],tr: 1,bl: 2,tm: 0},
+        {t: "s",side: 0,vc: 1,color: 3,npc: 1},
+        {t: "s",side: 0,vc: 1,color: 3},
+        {t: "s",side: 0},
+    ] },
     id: ROOM, name: NAME, short: "the theater", emoji: "🎭", title: "🎭 THE SCHMALTZ THEATER", tagline: "a hundred and eighty seats · one good one",
     model: "broadway_kit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#1A0A10", ceil: 4.2,
     bounds: { x0: -H.W / 2 + 0.4, x1: H.W / 2 - 0.4, z0: H.z0 + 0.5, z1: H.rail - 0.45 }, ground: floorAt, cam: { dist: 6, height: 3 },

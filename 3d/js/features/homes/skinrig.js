@@ -27,6 +27,7 @@ export function townSkinWanted() {
     if (Q.get("look") === "0" || Q.get("townskin") === "0" || Q.get("crowdskin") === "0") return false;
     return Q.get("crowdskin") === "1" || Q.get("townskin") === "1" || TOWNSKIN.DEFAULT;
 }
+const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
 const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
 let MAT = null;
 /** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
@@ -36,8 +37,9 @@ export function skinMaterial() {
     MAT.onBeforeCompile = sh => {
         sh.vertexShader = sh.vertexShader
             .replace("#include <common>", `#include <common>
-attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec3 iHair;
+attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec4 iHair;
 attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
+mat3 skRY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 skRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 skRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }`)
             .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
@@ -56,8 +58,10 @@ if (skPt >= 1 && skPt <= 4) {
     skT = skM * skP + piv + vec3(0.0, skArm ? iB.w : (iB.w < -0.2 ? iB.w : 0.0), 0.0);
     skR = skW > 0.5 ? skM * skL : skM;
 } else if (skPt == 0) {
-    skR = skRX(iB.z);
-    skT = skR * (position - piv) + piv + vec3(0.0, iB.w, 0.0);
+    // (the head: above the neck a Body vertex turns with iHair.w as well — bakeSkin gives it its share in sp.z)
+    skR = skRX(iB.z); mat3 skH = skRY(iHair.w * skW);
+    skT = skR * (skH * (position - piv)) + piv + vec3(0.0, iB.w, 0.0);
+    skR = skR * skH;
 } else if (skPt == 6) {
     // a skirt / a long coat (bakeSkin › drape): it hangs from the body and goes where BOTH legs go — over the lap of
     // someone sitting, down from the knees; standing or mid-stride (the legs apart) it is exactly the model's
@@ -76,9 +80,9 @@ if (skPt >= 1 && skPt <= 4) {
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
-            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
+            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin5";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin6";
     return MAT;
 }
 
@@ -186,7 +190,7 @@ export function bakeSkin(template, colors = null) {
         //  pv = the limb's pivot + its joint's height below it)
         const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SP = new Float32Array(nv * 3), PV = new Float32Array(nv * 4);
         const IDX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
-        let ov = 0, oi = 0;
+        let ov = 0, oi = 0; const neckY = (nodes.Arm_L.piv.y + nodes.Arm_R.piv.y) / 2 + NECK;
         for (const { mesh, p, m, drape, geo } of list) {
             const g = geo || mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -205,6 +209,7 @@ export function bakeSkin(template, colors = null) {
                 }
                 if (piv) { PV[k * 4] = piv.x; PV[k * 4 + 1] = piv.y; PV[k * 4 + 2] = piv.z; }
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
+                if (p === "Body" && !drape) { const h = Math.min(1, Math.max(0, (POS[k * 3 + 1] - neckY) / 0.09)); SP[k * 3 + 2] = h * h * (3 - 2 * h); }      // (the head's share of a turn: none at the shoulders, all from the chin up)
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part;
                 if (drape) {
@@ -294,7 +299,7 @@ export class SkinRig {
         this.joint = B.joint;
 
         this.tris = B.tris;
-        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 4], ["iA", 4], ["iB", 4], ["iC", 4]]) {
             const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, a);
         }
         const im = this.im = new THREE.InstancedMesh(geo, skinMaterial(), max);
@@ -313,7 +318,7 @@ export class SkinRig {
         this.mid = null;
         if (far && FAR.on()) {
             const K = FAR[tier] && FAR[tier].cell ? FAR[tier] : FAR, mg = thinSkin(geo, K.cell, K.nq);
-            for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
+            for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 4], ["iA", 4], ["iB", 4], ["iC", 4]]) {
                 const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); mg.setAttribute(nm, a);
             }
             const mi = new THREE.InstancedMesh(mg, skinMaterial(), max);
@@ -348,6 +353,7 @@ export class SkinRig {
         g.iA.setXYZW(i, a.armL || 0, a.armLz || 0, a.armR || 0, a.armRz || 0);
         g.iB.setXYZW(i, a.legL || 0, a.legR || 0, a.bodyX || 0, a.bodyDy || 0);
         g.iC.setXYZW(i, a.kneeL || 0, a.kneeR || 0, a.elbowL || 0, a.elbowR || 0);
+        g.iHair.setW(i, a.headY || 0);      // (the turn of her head rides with the hair's colour: a graphics card promises 16 attributes, and they are all taken)
         (far ? this.mid.im : this.im).setMatrixAt(i, root);
         // the right arm's frame: root · T(shoulder + dy) · R(armR, armRz) · [about the elbow] Rx(−elbowR)
         const J = this.joint.Arm_R.y;
@@ -359,13 +365,13 @@ export class SkinRig {
     end() {
         const im = this.im, g = this.geo.attributes;
         im.count = this.n; im.visible = this.n > 0;
-        if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = true; }
+        if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = g.iHair.needsUpdate = true; }
         if (this.dirtyColor) { g.iTop.needsUpdate = g.iBot.needsUpdate = g.iHair.needsUpdate = true; this.dirtyColor = false; }
         const M = this.mid;
         if (M) {
             const mg = M.geo.attributes;
             M.im.count = M.n; M.im.visible = M.n > 0;
-            if (M.n) { M.im.instanceMatrix.needsUpdate = true; mg.iA.needsUpdate = mg.iB.needsUpdate = mg.iC.needsUpdate = true; }
+            if (M.n) { M.im.instanceMatrix.needsUpdate = true; mg.iA.needsUpdate = mg.iB.needsUpdate = mg.iC.needsUpdate = mg.iHair.needsUpdate = true; }
             if (M.dirty) { mg.iTop.needsUpdate = mg.iBot.needsUpdate = mg.iHair.needsUpdate = true; M.dirty = false; }
         }
     }
@@ -384,7 +390,7 @@ export function skinWorks(renderer, camera) {
         const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
         g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
         for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
-        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 4], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
         const im = new THREE.InstancedMesh(g, skinMaterial(), 1), sc = new THREE.Scene();
         sc.add(im);
         renderer.compile(sc, camera || new THREE.PerspectiveCamera());

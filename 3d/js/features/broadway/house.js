@@ -3,6 +3,7 @@
 // build(rt) → D = { curtain(k), lights(state), audience(…), … }. Everything here is still or a pure function of what it's given.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { flatSun } from "../interiors/roomkit.js";
 import { crowd } from "../wallst/kit.js";
 import { Bag, painted, glowTex, words, brush, own as owner, SERIF } from "./kit.js";
 import { H, XS, ROWS, rowZ, floorAt, NAME } from "./data.js";
@@ -146,7 +147,7 @@ export function buildHouse(rt, posters) {
     const pool = new THREE.Mesh(own(new THREE.CircleGeometry(1.15, 28)), addM({ color: "#FFF0CC", opacity: 0 })); pool.rotation.x = -Math.PI / 2; stage.add(pool);
     const beam = new THREE.Mesh(own(new THREE.CylinderGeometry(0.12, 1.0, 1, 20, 1, true).translate(0, -0.5, 0)), own(new THREE.MeshBasicMaterial({ color: "#FFF0CC", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide, toneMapped: false }))); beam.position.copy(spot.position); house.add(beam);
     { const g = new THREE.InstancedMesh(own(new THREE.PlaneGeometry(0.8, 0.8)), addM({ color: "#FFB65C", opacity: 0.5 }), 13), M = new THREE.Matrix4(); for (let k = 0; k < 13; k++) g.setMatrixAt(k, M.makeRotationY(Math.PI).setPosition(-5.4 + k * 0.9, sy + 0.12, H.lip + 0.12)); g.frustumCulled = false; stage.add(g); D.footGlow = g; }
-    const set = rt.set; set.sun.castShadow = false;
+    const set = rt.set; flatSun(set);
     const BASE = { hemi: set.hemi.intensity, sun: set.sun.intensity, key: set.keyLevel, fill: set.fill.intensity }, _d = new THREE.Vector3(), _u = new THREE.Vector3(0, -1, 0), _c = new THREE.Color();
     /** o: { house 0…1, wash 0…1.4, washC, tint 0…1, tintC, spot: {x, z, y} | null, spotK } — what the light board shows now. */
     D.lights = o => {

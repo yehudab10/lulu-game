@@ -42,6 +42,13 @@ export function evenLamps(rt) { if (KIT.on && rt.set && !rt.def.outdoor) rt.lamp
 /** One more came while she's inside: a made-up one makes room for it, the others go behind it. */
 export function lampCame(rt) { const P = rt.lampPads, l = P && P.pop(); if (!l) return; l.removeFromParent(); for (const q of P) rt.set.scene.add(q); }
 
+/** A room without shadows (a hall of boxes: they'd double its draws). Its sun still counts as one that throws them, only it never does: with
+ *  `castShadow = false` not one of the shared shaders fitted, the shul's first visit made all thirteen of its own (ci/polish-home). */
+export function flatSun(set) {
+    const L = set.sun, S = L.shadow; if (!KIT.on) { L.castShadow = false; return; }
+    L.castShadow = true; S.intensity = 0; S.autoUpdate = S.needsUpdate = false; S.mapSize.set(1, 1);      // (never drawn: no picture of its own)
+}
+
 // ── the kit ──
 // one entry = what a shader is made from: the kind of material, which pictures it has, how the shape is drawn
 const MAPS = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "alphaMap", "lightMap", "bumpMap"];
@@ -89,12 +96,14 @@ export function twin(s) {
     o.receiveShadow = true; o.frustumCulled = false;
     return o;
 }
-let set = null, t0 = null;
-const list = [];
+let set = null, t0 = null, LIST = KITLIST, spots = 0;
+const list = [], MORE = [], ASKED = new Set();
 export function kitSet() {
-    if (!set) { set = makeSet({ light: "indoor", room: true }); set.scene.userData.warm = false; pad(set.scene); }
+    if (!set) { set = makeSet({ light: "indoor", room: true }); set.scene.userData.warm = false; pad(set.scene); for (let k = 0; k < spots; k++) set.scene.add(new THREE.SpotLight("#000000", 0, 1)); }
     return set;
 }
+/** A room with stage lights of its own (Schmaltz: two spots) has shaders of its own: asked for on the way there, when its `warm` is called. */
+export function kitMore(name, lights, specs) { if (!KIT.on || ASKED.has(name)) return; ASKED.add(name); MORE.push({ spots: lights, specs }); if (KIT.done) KIT.done = false; }
 /** Ask for one. → its mesh */
 export function ask(s) {
     const S = kitSet(), r = ctx.renderer, o = twin(s), was = r.getRenderTarget(), root = { traverse(cb) { cb(o); }, traverseVisible() { } };
@@ -128,16 +137,17 @@ function kitTick() {
     const quiet = calm();
     if (t0 == null) t0 = ctx.frames;
     if (ctx.frames - t0 < KIT.after * 60 || ctx.frames % KIT.every) return;
-    if (KIT.at < KITLIST.length) { try { ask(KITLIST[KIT.at]); } catch (e) { console.warn("[roomkit]", e); } KIT.at++; return; }
+    if (KIT.at < LIST.length) { try { ask(LIST[KIT.at]); } catch (e) { console.warn("[roomkit]", e); } KIT.at++; return; }
     if (KIT.linked < list.length) {
         if (!quiet && !KIT.now) return;
         const o = list[KIT.linked], q = ctx.renderer.properties.get(o.material).programs, p = q && [...q.values()][0];
         if (p) { if (!p.isReady()) return; const t = performance.now(); p.getUniforms(); p.getAttributes(); try { draw(o); } catch (e) { console.warn("[roomkit]", e); } KIT.ms = Math.max(KIT.ms, performance.now() - t); }
         KIT.linked++; return;
     }
-    KIT.done = true;
     for (const o of list) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
-    list.length = 0; set.dispose(); set = null;
+    list.length = 0; if (set) set.dispose(); set = null;
+    const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; } else { LIST = []; spots = 0; KIT.done = true; }
+    KIT.at = KIT.linked = 0;
 }
 hook("prerender", kitTick);
 hook("prerenderView", kitTick);

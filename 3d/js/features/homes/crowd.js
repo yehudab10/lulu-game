@@ -10,6 +10,7 @@
 // draw call, far / occluded ones are skipped; far peds simulate every 3rd frame. Props are instanced the same
 // way. No shadows (a soft blob under the near ones). A 🎉 Free Roam town: layout + routes from the party seed
 // (ctx.openworld.seeded) — reactions stay local (nothing to sync).
+import { stepAside, glance } from "./aside.js";
 import { neighbourSlip } from "./safes-talk.js";
 import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
@@ -672,6 +673,7 @@ export function tickCrowd(dt) {
     const wet = ctx.atmos && (ctx.atmos.weather === "rain" || ctx.atmos.weather === "storm"), snowy = ctx.atmos && ctx.atmos.weather === "snow";
     const nightOut = night > NIGHT.at && !quietDay();
     C.honkT -= dt; C.said -= dt;
+    if (C.frame % 60 === 1) C.known = Math.min(3, notoriety());
     const fast = !foot && car.speed > TUNE.SCATTER_V;
     const cfx = Math.sin(car.h), cfz = Math.cos(car.h);
     const nearCap = C.nearCap || TUNE.MAX_NEAR, nearR = Math.min(TUNE.NEAR, C.nearR || TUNE.NEAR);
@@ -728,9 +730,10 @@ export function tickCrowd(dt) {
         if (p.wasNear && !near) p.farAt = ctx.time; else if (near && !p.wasNear) p.nearAt = ctx.time;
         p.wasNear = near;
         p.acc += dt;
-        if (sn) p.acc = 0;
+        if (sn) { p.acc = 0; p.sdx = p.sdz = 0; }
         else if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
+            if (p.sdx || p.sdz) { p.x -= p.sdx; p.z -= p.sdz; }      // (aside.js: where she stepped to let Lulu by; her own way goes on)
             if (p.av) ringStep(p, sdt, at || (at = avenueClock()));
             else if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
@@ -739,6 +742,7 @@ export function tickCrowd(dt) {
             else if (p.kind === "bike") stepBike(p, sdt, lp);
             p.t += sdt;
             react(p, sdt, lp, foot, fast, cfx, cfz);
+            stepAside(p, sdt, lp, foot); if (near) glance(p, sdt, lp, foot);
             if (d > 22 && (C.frame + i) % 6 === 0) { toLocal(cam.x, cam.z, _cl); toLocal(p.x, p.z, _pl); p.occ = sightBlocked(_cl.x, _cl.z, _pl.x, _pl.z); }
             else if (d <= 22) p.occ = false;
         }
@@ -817,7 +821,7 @@ const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47,
 /** One near figure: the person rig (+ a buddy, a dog, props). */
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
-    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : p.go || 0;
+    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? p.sgo || 0 : p.speed || p.sgo || 0) : p.go || p.sgo || 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
     const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
         photo: p.pose === "photo" || p.photoT > 0, phone: !!p.phone && walk <= 0.05 && !(p.chatT > 0), hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
@@ -991,7 +995,7 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     const am = rig.posePerson(i, root, { armL, armLz, armR, armRz, legL, legR, kneeL, kneeR, elbowL, elbowR,
-        bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0) });
+        bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0), headY: o.stunt || o.nap || o.bike ? 0 : o.phone || o.read ? p.hy * 0.4 || 0 : p.hy || 0 });
     if (am) _arm.copy(am);
 }
 
@@ -1104,7 +1108,7 @@ export function crowdStare(r = 14, n = 4, lines = null, kidLines = null) {
 // greeting, a wave) stay her own.
 const pkey = p => p.blk ? String(p.id) : p.home ? `porch:${p.home.key}:${p.look}` : p.tourKey || "p" + p.id;
 export const sayPick = (p, what, list, every = 4) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`homes:${(C.def && C.def.id) || ""}:${pkey(p)}:${what}`, list, { every }) : pick(list));
-function sayAt(p, text, dur = 2.2, cls = "nice", own = false) {
+export function sayAt(p, text, dur = 2.2, cls = "nice", own = false) {
     if (ctx.skipping) return;
     const a = C.anchors.find(x => x.t <= 0) || C.anchors[0];
     a.ped = p; a.t = dur;

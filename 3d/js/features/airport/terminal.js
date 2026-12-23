@@ -78,7 +78,7 @@ const def = defineInterior({
     title: "✈️ JFK · TERMINAL 4½", tagline: "Parody airlines · real delays",
     model: "airportTerminal", models: ["airportTerminalProps", "npcMan", "npcWoman", "npcKid", "copPerson", "lawK9"],
     music: "../story-relax.mp3",
-    light: "indoor", sky: "#BFE3F7", fog: [80, 220],
+    light: "indoor", sky: "#BFE3F7",      // (no fog: the hall is 55 m long and it began at 80, but every shader here was its own for it)
     bounds: { x0: -27.4, x1: 27.4, z0: -6.5, z1: 6.4 },
     cam: { dist: 8.4, height: 5.2, clampX: 4.5 },
     walkSpeed: TUNE.WALK,
