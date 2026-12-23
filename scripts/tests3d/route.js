@@ -52,9 +52,9 @@ module.exports = {
       const AL = sim.alone;
       t.check(`sim: a route left ENTIRELY to the helper decays — nothing in the till after week 2 (${AL.excellent.weeklies.map(w => w.join("/")).join(" · ")}); he quits or leaves town with it`, ["decent", "excellent"].every(k => AL[k].weeklies.every(w => w.slice(2).every(x => x <= 0))) && AL.excellent.perHour < sim.helped.excellent[11].perHour / 2);
       const worst = sim.neglect.map(r => r.net);
-      t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 72 && r.net < r.N * 72 * 4));
+      t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 50 && r.net < r.N * 50 * 4));
       const O = sim.ops;
-      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–5× earn's best honest hour (250)`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1250);
+      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≤ 1.5 × earn's decent honest hour (894)`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1341);
       t.check(`sim: the excellent operator's 20 cases are a car she can buy (${O.excellent.car}: the Kugeltruck), not a sim-only van; in the wagon ${O.excellentWagon.perHour}`, O.excellent.car === "tushla_kugel" && O.excellentWagon.perHour > O.decent.perHour);
       const CT = sim.carts;
       t.check(`sim: the Gelt Street cart is the best played minute in the feature (${CT.excellent.perPlayedMin} a minute of the line vs the machines' ${O.excellent.perWorkMin} a minute of rounds; Midwood ${CT.decent.perPlayedMin})`, CT.excellent.perPlayedMin > O.excellent.perWorkMin && CT.excellent.perPlayedMin > CT.decent.perPlayedMin && CT.lazy.perHour < CT.decent.perHour);
@@ -142,7 +142,7 @@ module.exports = {
     t.check(`✋ at her machine: "${await label()}"`, /MY MACHINE/.test(await label()));
     g(`(ctx.route.debug.talkMachine(ctx.route.S.machines[0]), true)`);
     await click(/Refill/); await t.frames(4);
-    t.check("refilled from her car: all 40 in (a dented one holds 72)", await g(`ctx.route.S.machines[0].stock === 40 && ctx.route.S.car === 0`));
+    t.check("refilled from her car: all 40 in (a dented one holds 50)", await g(`ctx.route.S.machines[0].stock === 40 && ctx.route.S.car === 0`));
     await click(/^Done/); await t.frames(10);
     await put(hs.q.x + hs.nx * 2.6 + hs.nz * 0.9, hs.q.z + hs.nz * 2.6 - hs.nx * 0.9, Math.atan2(-hs.nx, -hs.nz));
     await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(40);

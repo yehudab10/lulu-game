@@ -420,8 +420,8 @@ export async function talkMachine(m) {
                 emit("route:collect", { id: m.id, take: c.take, cut: c.cut, flat: c.flat });
                 emit("stat", { id: "routeCollects", n: 1 }); if (c.take > 0) emit("stat", { id: "routeCoins", n: c.take });
                 log(`${P.emoji} +${fmt(c.take)} from ${placeName(m)}${c.cut ? ` (${fmt(c.cut)} to ${P.who})` : ""}${c.flat ? ` (${fmt(c.flat)} rent)` : ""}`);
-                herSay(LINES.collected(fmt(c.take)), 1.8);
-                if (known && standingAt(m) < 4 && Math.random() < 0.4) await say("", pick(LINES.regular), op);
+                // (👋 a regular who waited for her: a line, never a box to tap away)
+                if (known && standingAt(m) < 4 && Math.random() < 0.4) herSay(`+${fmt(c.take)}. ${pick(LINES.regular)}`, 3.4); else herSay(LINES.collected(fmt(c.take)), 1.8);
                 if (R.maybeRaise(m, spotOf(m.spot), now())) { log(`${P.emoji} ${P.who} raised the rent`); emit("route:raise", { id: m.id }); await say(`${P.who} · ${P.role}`, LINES.raiseLine, { emoji: P.emoji, color: "#455A64" }); }
             } else if (a === "refill") {
                 const r = R.refill(m, S.car); S.car -= r.used; m.by = now();

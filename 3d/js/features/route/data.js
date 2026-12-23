@@ -20,7 +20,7 @@ export const HOUR_MS = DAY_S * 1000 / 24;          // one game hour in real ms (
 
 /** The machines Mottel sells. hold = items it takes; jam = the chance a sale jams it (dented ones are… dented). */
 export const MACHINES = {
-    dented: { name: "a dented machine", price: 650, hold: 72, jam: 0.009, look: "dented" },
+    dented: { name: "a dented machine", price: 650, hold: 50, jam: 0.009, look: "dented" },
     fresh:  { name: "a new machine", price: 1500, hold: 80, jam: 0.003, pay: 0.8, look: "fresh" },       // pay: a card reader + a cold door — people pay this much more for the same snack
 };
 /** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
@@ -37,7 +37,7 @@ export const LOBBY = { choice: 0.35, keep: 0.8 };
 /** 👋 REGULARS (ci/paywell — one machine was barely worth the drive): a machine SHE turned up at (collected / filled it herself,
  *  within `days` game days) has people who know her and wait for it: + `first` of its lobby's people at her first machine, × `keep`
  *  for each next one (she can only know so many lobbies by heart). Nobody turns up → no regulars; the helper has none. */
-export const REGULARS = { days: 2, first: 1.1, keep: 0.6 };
+export const REGULARS = { days: 2, first: 0.9, keep: 0.75 };
 /** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
 export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
 

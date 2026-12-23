@@ -57,7 +57,7 @@ function run(N, R, o = {}) {
     }
     return run1(N, R, o);
 }
-function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, car = "pink", place = null, seed = 0, days = DAYS } = {}) {
+function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, car = "pink", place = null, seed = 0, days = DAYS, reg = true } = {}) {
     const PLAYED_H = days * 0.5;
     const trunk = trunkOf(car);
     place = place || placements(N, { price, kind, buyout });
@@ -88,7 +88,7 @@ function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = 
     const END = T0 + days * 24 * HOUR_MS, step = R * 24 * HOUR_MS;
     for (let t = T0 + step; t <= END + 1; t += step) {
         if (neglect && t < END) continue;
-        ms.forEach(({ m, p }, i) => { const o = settle(m, p.id, t, env, share(m), regularsOf(i)); sold += o.sold; });
+        ms.forEach(({ m, p }, i) => { const o = settle(m, p.id, t, env, share(m), reg ? regularsOf(i) : 0); sold += o.sold; });
         const last = neglect || t + step > END + 1;
         const due = last ? ms : ms.filter(({ m }) => m.jam || unplugged(m) || m.hold - m.stock >= m.hold * TIME.need);
         for (const { m, p } of due) {
@@ -134,7 +134,7 @@ function realPlace(op, N) {
         let best = null;
         for (const s of SLOTS) {
             const pl = memo.pl.concat([s]);
-            const r = run(pl.length, O.R, Object.assign({ seeds: SIM.seeds, days: SIM.tableDays }, O.o, { place: pl }));
+            const r = run(pl.length, O.R, Object.assign({ seeds: SIM.seeds, days: SIM.tableDays }, O.o, { place: pl, reg: false }));      // (she picks a lobby by its people; who gets to know her comes after)
             if (!best || r.net > best.net) best = { pl, net: r.net };
         }
         Object.assign(memo, best);
