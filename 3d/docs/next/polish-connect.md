@@ -195,7 +195,7 @@ the ATM's best day 2300 → 2285, the loud bank job 1.35× → 1.28×. `moneyben
 mine and fixed: `appsbuild` (nine apps), `purpose2c` (`whose()` with nobody's shopping), `hometown` + `realestatehome` (they went home by "dinner"; Ima's house is `home({ family: true })`) · the test's own fault, fixed: `halva` (a line measured a
 frame after it was put up; red on clean main too), `careersnight` (now and then somebody offers an envelope: a fourth pick) · red on clean main too, not mine: `roomuse` (the shot lets go mid-use), `arcadetouch` (hoops sideways) ·
 `sweeproad` "no jump glitch" (the car moved 30 m in one frame in a crash): once red here, green after; green in its one run on main. Not explained.
-Then 25 files on the head merged with that evening's main (c09d23aa): 23 green, `roomuse` as above, `moveout` "a friend on Ima's porch is drawn" red (being compared with main).
+Then 25 files on the head merged with that evening's main (c09d23aa): 23 green, `roomuse` as above, `moveout` "a friend on Ima's porch is drawn" red once, green on the next run and in its one run on main (not explained).
 The other ~740 files `affected.js` names (`hud.js`, `style3d.css`, `index.html` are everybody's) were not run: the nightly's.
 **Traps:** a merge leaves half-merged chunks in `3d/play/` that the pack takes for good (its names are hashes): delete the ones guard names, then `node scripts/pack.js`. `git merge` with uncommitted work says no; read its answer.
 
