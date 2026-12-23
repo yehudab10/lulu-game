@@ -57,6 +57,12 @@ module.exports = {
       t.check("she lies down in it, on the bed, face up", await t.until(`(() => { const o = ${room}.lulu.obj; return o.rotation.x < -1.4 && o.position.y > 0.4; })()`, "lying down", 8000));
       await t.frames(20); const cam = await g(`(() => { const r = ${room}, o = r.lulu.obj, c = r.set.camera.position; return c.z - o.position.z; })()`);
       t.check("…seen from the foot of the bed", cam > 1, String(cam));
+      // (tucked in: from low at the foot end, straight at her knees and hem, the first thing met is the blanket)
+      const hid = await t.L(`import("three").then(T => { const r = ${room}, o = r.lulu.obj, q = r.scene ? r.scene.getObjectByName("PerksBlanket") : (() => { let n = o; while (n.parent) n = n.parent; return n.getObjectByName("PerksBlanket"); })(); if (!q) return "no blanket";
+        q.updateMatrixWorld(true); const c = new T.Raycaster(), at = new T.Vector3(), from = new T.Vector3(); let miss = 0, n = 0;
+        for (const h of [0.15, 0.6, 1.4]) for (const x of [-0.8, 0, 0.8]) for (const [a, b] of [[0.05, 0.12], [0.3, 0.1], [0.5, 0.2], [0.75, 0.2]]) { from.set(o.position.x + x, o.position.y + h, o.position.z + 1.2); at.set(o.position.x, o.position.y + b, o.position.z - a).sub(from).normalize(); c.set(from, at); n++; if (!c.intersectObject(q).length) miss++; }
+        return miss + " of " + n; })`);
+      t.check("…with the blanket over her shoes, legs and skirt", /^0 of/.test(hid), hid);
       t.check("…and is on her feet again, rested", await t.until(`${room}.lulu.obj.rotation.x === 0 && ${room}.lulu.obj.position.y < 0.05 && __lulu3d.ctx.perks.has("rested") && !${room}.busy`, "up and rested", 12000));
     });
   },
