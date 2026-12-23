@@ -4,8 +4,9 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-let chromium;
-try { ({ chromium } = require("playwright")); } catch (e) { console.error("needs playwright (NODE_PATH=/opt/node-tools/node_modules)"); process.exit(2); }
+// (asked for when a page is opened, not when this file is read: a test file that only borrows a constant from here ended the whole
+//  nightly plan on a machine without a browser, 2026-12-23)
+function browserOf() { try { return require("playwright").chromium; } catch (e) { console.error("needs playwright (NODE_PATH=/opt/node-tools/node_modules)"); process.exit(2); } }
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const OUT = path.join(ROOT, "3d", "docs", "looktest");
@@ -33,7 +34,7 @@ const SEED = `(() => { let a = 1234567; Math.random = () => { a |= 0; a = a + 0x
 async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {}, date = "2026-11-16", clock = "15:00", enable = "atmos,town,world,homes,life,feel,foot,interiors,bloom", touch = false } = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await browserOf().launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, isMobile: touch, recordVideo: video ? { dir: video, size: viewport } : undefined });
   const page = await context.newPage();
   const errors = [];
