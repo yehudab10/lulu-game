@@ -1,11 +1,11 @@
 // features/lulu/doll.js — THE NEW LULU, DRAWN: head, hair and everything she wears put together into ONE skinned mesh with one material and one picture, so she is one draw
 // (+ one in the shadow map) whatever she has on. Today's is eleven, a coat and a bag two or three more.
-//   • a SHAPE (3d/blender/lulu/pieces.py → trial/lulu/<shape>.bin) = her corners in three levels (near, middle, far), in bits; loaded the first time somebody wears it.
+//   • a SHAPE (3d/blender/lulu/pieces.py → assets/lulu/<shape>.bin) = her corners in three levels (near, middle, far), in bits; loaded the first time somebody wears it.
 //   • wear(look) picks the shapes and leaves out what a layer hides (nothing hidden is sent); the made-up geometry is shared by every Lulu dressed the same way, whatever the colours.
 //   • her colours and her face live in the material (one per Lulu, all on one shader): changing a colour or blinking costs nothing.
 import * as THREE from "three";
 import { unpack } from "./unpack.js";
-export const DIR = "trial/lulu/", STRIDE = { P: 8, N: 4, T: 4, C: 4, K: 4, J: 4, W: 4 };
+export const DIR = "assets/lulu/", STRIDE = { P: 8, N: 4, T: 4, C: 4, K: 4, J: 4, W: 4 };
 const SHAPES = new Map(), WAIT = new Map(), GEO = new Map(), KEEP = 10;
 /** One shape's file → its levels: typed arrays + { bit: [from, how many corners' numbers] } */
 export function parseShape(buf) {

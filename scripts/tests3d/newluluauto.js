@@ -31,7 +31,7 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`); t.check("…she drives", await t.until(`__lulu3d.ctx.car.driver.getObjectByName("LuluDriver")`, "the new one drives", 20000));
     const d = await go("today"); t.check("clearly slower: today's, and nothing of hers is fetched", d.on === false && d.look === "today" && !d.files, JSON.stringify([d.on, d.look, d.files, d.why]));
     // her files don't come: the start goes on with today's, for this visit only
-    await t.page.route(/trial\/lulu\/.*\.(bin|webp)/, r => r.abort()); const e = await go("new"); await t.until(`__lulu3d.ctx.lulu.her.look === "today"`, "stood down", 20000); const f = await st(); t.check("her files don't come: today's Lulu for this visit, the answer stays written", f.on === false && f.look === "today" && f.note.tiers[level].look === "new" && /files/.test(f.why), JSON.stringify([e.on, f.on, f.why, f.note]));
+    await t.page.route(/assets\/lulu\/.*\.(bin|webp)/, r => r.abort()); const e = await go("new"); await t.until(`__lulu3d.ctx.lulu.her.look === "today"`, "stood down", 20000); const f = await st(); t.check("her files don't come: today's Lulu for this visit, the answer stays written", f.on === false && f.look === "today" && f.note.tiers[level].look === "new" && /files/.test(f.why), JSON.stringify([e.on, f.on, f.why, f.note]));
     await g(`L3.startRun({ mode: "cruise", quick: true })`); t.check("…and the game starts as ever", await t.until(`__lulu3d.state === "playing"`, "starts", 30000));
   },
 };
