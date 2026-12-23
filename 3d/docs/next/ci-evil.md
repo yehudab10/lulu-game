@@ -25,6 +25,7 @@ One careful scheme: +790 … +900 (bar 951). The best run of hundreds: ~1,900. T
 ## Next, in this order
 1. 🚔 The jail's contract, paid by the head, and one day hers is one (through law / fedprison's hooks).
 2. 🎈 Water balloons to both sides of a block's feud (played: a delivery between two porches). 3. 🥔 Every potato in town the week of the latkes. 4. 🧘 The retreat.
+Already on the branch for landing 2: the note left in her computer (links.js › NOTE, ci/computer's raid).
 Also: her own shop (playershops) as a front; Ima at the table with more than a tale; a friend seeing the sign.
 
 ## For store/RESUBMIT_18PLUS.md (block D is 3,995 of 4,000: it doesn't fit; the coordinator decides what goes)

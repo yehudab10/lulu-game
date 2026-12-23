@@ -61,7 +61,7 @@ export function end(id, how, o = {}) {
     if (how === "raid") { try { ctx.law.addWanted([CHARGE[id]]); } catch (e) { /* no law */ } }
     mark(id, how, r);
     emit("stat", { id: how === "sorry" ? "evilSorry" : "evilEnds", n: 1 });
-    emit("evil:end", { id, how, name: X.name, back: out.back, got: out.got, front: r.front, near: out.near });
+    emit("evil:end", { id, how, name: X.name, gross: Math.round(r.gross), back: out.back, got: out.got, front: r.front, near: out.near });
     if (!o.quiet) text(Object.assign({ emoji: X.emoji }, X.who), X.ends[how].text);
     if (out.got) H.toast(`+${fmt(out.got)} 💰`, "gold"); else if (out.back) H.toast(`−${fmt(out.back)} 💰`, "red");
     return out;
