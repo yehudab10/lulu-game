@@ -28,11 +28,26 @@ either could show as a 6–22 m step (suspects, not proven): (a) `applyBlend` en
 line (declared: `cam.cutFrame`), (b) `foot/index.js` ~508, getting in: `cam.snap()` when the door shot's line is blocked. To
 catch it: log `cam.cutFrame` + the caller of `snap` in the test's RIDELOG, then `QAF_ARRESTS=9` a few times.
 
-## Next, best first
-- Play a whole robbery → chase → cell → court → street on foot, by thumb, and judge the joins (step 3 only did the end of it).
-- Getting out of her way: online the shared cars can't move over for her horn beyond a flinch.
-- A rock cut or a covered bridge on the quiet stretch 9 100–10 000; a lighthouse on the coast.
-- Rides (bus, ice-cream truck) on the new springs: look at them.
+## HAND-OVER (2026-12-23) — start here
+Built: steps 1–3 above. Pictures: `3d/docs/qa/polish-road-*-2026-12-23.jpg` (chase-before / -after = the lens in a pursuit).
+
+**Learnt the hard way**
+- Whoever takes the wheel in a "controls" hook works in WHEEL ANGLES and must set `ctl.fine = false`; a tug on the wheel goes in
+  `ctl.pull`. Forgetting it made the self-driving pilot, drifts and the test drivers wander wide (0 → 8 hard hits by traffic in
+  ~580 simulated km; 0 again with the old steering). Checked in `roadfeel`.
+- `ctx.enabled("law")` is false inside a town (TOWN_OFF): ask `ctx.enabledBase` for "is the feature on at all".
+- `ctx.landmarks.busy(s0, s1)`: ask it before placing anything big on the lap by the clock.
+
+**Open, heaviest first**
+1. The car dealers' draws (the coordinator: a Tushla showroom at 968) — not looked at by this session.
+2. `sweeproad3`'s flat picture: one dark frame at s ≈ 14.6–15 km, the lens hard against a dark pane, looking back down the road
+   (after a crash?). Not explained. The highway has no wall clip for the driving lens (`cam.carClip` is null there).
+3. The camera jump after an arrest (above).
+4. Play a whole robbery → chase → cell → court → street by thumb; step 3 only did the end of it.
+5. Never played in this session: getting in / out, parking, stealing a car, the rides (bus, ice-cream truck) on the new springs,
+   a real phone, a real controller. The sound was never listened to (engine voices, the tunnel's echo): numbers only.
+6. Online the shared cars can't move over for her horn beyond a flinch.
+7. A quiet stretch left at 9 100–10 000; a lighthouse on the coast.
 
 ## Decided
 - Only a PERSON's steering uses the new curve (`ctl.fine`); bots, scenes and autopilots keep the old wheel angle they're tuned to.
