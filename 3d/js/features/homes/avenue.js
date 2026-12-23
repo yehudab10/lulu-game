@@ -35,7 +35,7 @@ export const HOURS = [[0, 0.05], [5.5, 0.03], [6.5, 0.22], [7.5, 0.6], [9, 0.65]
 /** Friday: the same morning, twice the hurry, and nobody left by three. */
 export const FRIDAY = [[0, 0.05], [6, 0.3], [7.5, 0.85], [9, 1], [12.5, 1], [14, 0.5], [15, 0.12], [16, 0], [24, 0]];
 /** Food worth standing in line for: the shop's name / list tells. */
-const FOOD = /BAKER|BAGEL|RUGELACH|KUGEL|CHALLAH|PIZZA|SHAWARMA|KNISH|DONUT|SUSHI|PICKLE|FISH|HERRING|DELI|APPETIZ|CHOLENT|ICES|BABKA/i;
+const FOOD = /BAKER|BAGEL|RUGELACH|KUGEL|CHALLAH|PIZZA|SHAWARMA|KNISH|DONUT|SUSHI|PICKLE|FISH|HERRING|DELI|APPETIZ|CHOLENT|YOGURT|ICES|BABKA/i;
 const LINE_AT = [[7.3, 9.6], [11.8, 13.4], [17.2, 19]];      // (Friday: from seven till one)
 /** The standing groups: [looks, from, to, kids?]. */
 const GROUPS = [

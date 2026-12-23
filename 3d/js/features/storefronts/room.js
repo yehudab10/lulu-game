@@ -104,7 +104,7 @@ function build(rt) {
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
     // (after hours, in through the back: the night light only — a blue-ish glow from the street, nobody here)
     rt.pointLight("shop", CUR.dark ? "#8fa8d8" : "#fff4e0", CUR.dark ? 1.6 : 6, 10).position.set(0, 2.7, CUR.dark ? 2.2 : 0);
-    try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }
+    try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, sig: R.sig, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }
     for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
     if (CUR.dark) {
         rt.data.did = false;
@@ -117,7 +117,10 @@ function build(rt) {
     }
     // the person + the two things to do
     const who = R.who || { key: "npcMan", name: "the owner" };
-    rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });
+    // (a child behind the counter stands on a crate: only the eyes showed over it)
+    const up = who.key === "npcKid" ? 0.42 : 0;
+    if (up) { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.62, up, 0.5)), M("#a1764a")); m.position.set(0, up / 2, 2.1); rt.add(m); }
+    rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors, y: up });
     const hi = pool(R.hi || ["Hello!"]);
     // (ci/shops3 — the shop kit: the bell on the door, the owner looks up with one of their lines, follows her with their
     //  head, and has a word when she heads out — "bye" after her one thing, "just looking?" without it)
