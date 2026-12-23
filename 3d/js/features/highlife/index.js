@@ -102,6 +102,9 @@ export function dayTick() {
 /** Another feature's thing on THE BILLS (features/yacht): { id, owns() → bool, lines() → [[label, n]] owed since the last statement,
  *  rows?() → [[label, text]] for Mr. Zeitlin's card, billed(), behind?(weeks), paid?() }. Never charged twice: billed() starts the next week. */
 export const KEEPS = [];
+/** …the same list, newest wins: { id, lines(), billed(), rows?() } without `owns` counts as hers while it has a line or a row (features/bigshot: the people who follow her). */
+export function addKeep(k) { const i = KEEPS.findIndex(q => q.id === k.id); if (i >= 0) KEEPS[i] = k; else KEEPS.push(k); }
+const hers = k => { try { return k.owns ? !!k.owns() : (k.lines() || []).length > 0 || !!(k.rows && k.rows().length); } catch (e) { return false; } };
 const each = (f, ...a) => { for (const k of KEEPS) try { if (k[f]) k[f](...a); } catch (e) { console.warn("[highlife] bill", k.id, e); } };
 const keepLines = () => KEEPS.flatMap(k => { try { return k.lines() || []; } catch (e) { return []; } });
 // ══ 🧾 THE BILLS ════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -197,7 +200,7 @@ if (typeof setInterval === "function") setInterval(() => {
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "zeitlin", icon: AC.emoji, name: AC.name, tag: AC.tag, color: AC.color, render: zeitRender,
-            when: () => live() && (jetOwned() || SU.kept() || PH.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0 || KEEPS.some(k => { try { return k.owns(); } catch (e) { return false; } })) });
+            when: () => live() && (jetOwned() || SU.kept() || PH.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0 || KEEPS.some(hers)) });
     } catch (e) { console.warn("[highlife] contact", e); }
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { console.warn("[highlife] charges", e); }
 });
@@ -215,7 +218,7 @@ ctx.highlife = {
     apron: () => AP.gate(),
     /** Something of hers was sold to cover what she owes: n comes off it (never below 0). */
     settle(n) { const k = Math.min(S.owing | 0, Math.max(0, Math.round(n) || 0)); S.owing = (S.owing | 0) - k; if (!S.owing) S.behind = 0; saveSoon(); return k; },
-    owe, tab, addKeep(k) { if (!KEEPS.some(q => q.id === k.id)) KEEPS.push(k); },
+    owe, tab, addKeep, addBill: addKeep,
     debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
         on(v = true) { SWITCH.on = !!v; },
         /** (tests) her coins now */
