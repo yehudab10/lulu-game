@@ -25,6 +25,7 @@ export const LOANS = {
         Object.assign(P(M, "Mr. Schuldner", "#EF6C00", "#37474F", "#4E342E"), { open: "I was on that couch, you know. When they carried it. I got off at Avenue M. It was the best ride I've had in years. I want it BACK." }),
         Object.assign(P(M, "Berish from the corner", "#8E24AA", "#263238", "#616161"), { open: "I never borrowed! I held the door for a man who borrowed. Now I'm a \"co-holder\"." }),
     ],
+    tenant: "I borrowed from you to pay my rent. To YOU. I gave you your own money, and I owe you for it. …I need a chair. Do I still have a chair?",
     again: { refund: "Zero? I owe ZERO? Say it again. Slowly. I want to call my wife and have you say it.", sorry: "Sorry with interest, or without? …Without. All right. That's something.", blame: "I should have read page nine? It was GLUED! …I know a lady at the Bureau. She has a very big flashlight.", sell: "A loan to pay the loan. …And a loan for THAT one. …I feel lighter! Why do I feel lighter? Where's my wallet?" },
     letter: ["Dear Friend (see fee schedule for \"friend\"),", "This is a reminder that you were reminded. The reminder was 12 coins.", "Your couch is well. It asks about you.", "By reading this sentence you have borrowed it. Please return it by Thursday."],
     song: ["♪ Need a little? Take a lot!", "Sign right here for what you've got!", "Your table, your lamp, your favorite chair…", "Quick! Shmear! Loans! …We're already there! ♪"],

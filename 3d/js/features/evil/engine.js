@@ -76,12 +76,14 @@ function mark(id, how, r) {
 // ── time ──
 /** Somebody who works in a shop tells her what she can't see from where she is: hers to hear, once each. */
 function tell(id, k, msg) { const r = S.runs[id]; if (!r || (r.told || (r.told = {}))[k]) return; r.told[k] = 1; text(Object.assign({ emoji: SCHEMES[id].emoji }, SCHEMES[id].who), msg); }
+/** Who rents from her (features/landlady): one of them may turn out to be a customer. */
+const tenants = () => { try { return ctx.landlady && ctx.landlady.on ? Object.values(ctx.landlady.debug.S.homes).map(h => h.who) : []; } catch (e) { return []; } };
 /** One customer's worth of time for one scheme. */
 export function beat(id) {
     const r = S.runs[id]; if (!r) return null;
     const had = r.stock, det0 = R.stage(r.heat), e = R.beat(r, nameFor(id)), X = SCHEMES[id];
     if (had && !r.stock) tell(id, "empty" + r.beats, X.empty);
-    if (e.visit) r.visit = r.seenVisits % X.visitors.length;
+    if (e.visit) { const L = r.seenVisits % 3 === 0 ? tenants() : []; r.visit = L.length ? "t" + L[r.seenVisits % L.length] : r.seenVisits % X.visitors.length; }
     if (e.offer) { r.visit = "offer"; r.bid = e.offer; }
     // (the notebook: whoever it is starts asking when the file gets thicker, and goes on standing there)
     if (R.stage(r.heat) > det0 && R.stage(r.heat) >= 2) r.asks = R.stage(r.heat);

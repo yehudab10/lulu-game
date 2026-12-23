@@ -61,9 +61,9 @@ export const nameAfter = (name, how) => cl(name + (T.name[{ raid: "caught", mob:
 export const stage = v => (v < 12 ? 0 : v < 30 ? 1 : v < 52 ? 2 : v < 76 ? 3 : 4);
 
 /** THE LONG RUN: `runs` schemes one after the other, `gap` played days between them, by a policy.
- *  o: { greed, beats (closes after…; 0 = never), refund (share of visitors paid back), sells (takes the offer), turn, gap, runs, careers, kind } → { mean, per, best, ends } */
+ *  o: { greed, beats (closes after…; 0 = never), refund (share of visitors paid back), sells (takes the offer), turn, truth, gap, runs, careers, kind } → { mean, per, best, ends } */
 export function simulate(o = {}) {
-    const P = Object.assign({ greed: 2, beats: 60, refund: 0.5, sells: true, turn: false, gap: 0.5, runs: 1, careers: 400, kind: "cure", idle: 0 }, o);
+    const P = Object.assign({ greed: 2, beats: 60, refund: 0.5, sells: true, turn: false, gap: 0.5, runs: 1, careers: 400, kind: "cure", truth: true }, o);
     let total = 0, best = -1e9; const ends = {}, per = new Array(P.runs).fill(0);
     for (let c = 0; c < P.careers; c++) {
         let name = 0;
@@ -74,6 +74,7 @@ export function simulate(o = {}) {
                 if (!r.stock) r.stock = T.batch;
                 if (P.turn && !r.turn && r.served >= T.turn.from) { r.turn = 1; net -= T.turn.cost; }
                 const e = beat(r, name);
+                if (P.truth && !r.told1 && stage(r.heat) >= 2) { r.told1 = 1; r.heat += T.truth.first; }      // (she tells the one with the notebook the truth: it works once)
                 if (e.visit) net -= answer(r, h01(`v|${c}|${k}|${b}`) < P.refund ? "refund" : "sorry");
                 if (b % 10 === 9) { r.taken += r.till; net += r.till; r.till = 0; }
                 if (e.end) how = e.end;

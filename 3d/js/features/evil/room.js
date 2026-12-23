@@ -102,7 +102,7 @@ function build(rt) {
         if (!n) { q.bubble(HER.tillNone, q.lulu.obj, 2.4); tone(210, 0.1, "square", 0.05); return; }
         for (let i = 0; i < 4; i++) tone(900 + i * 190, 0.07, "triangle", 0.1, 0, i * 0.07); q.burst({ x: 0.82, y: 1.5, z: 1.3 }, ["#FFD54F", "#FFC107", "#FFF59D"], 18, 2.2, 0.06); H.toast(`+${fmt(n)} 💰`, "gold"); q.bubble(pick(HER.till), q.lulu.obj, 2.6);
     } });
-    rt.hot({ id: "evilDial", x: W / 2 - 0.75, z: DIAL.z, r: 1.0, label: () => `Turn the dial · ${WORDS[d.r.greed % 5].toLowerCase()}`, action: q => turnDial(q, id) });
+    rt.hot({ id: "evilDial", x: W / 2 - 0.7, z: DIAL.z - 0.8, r: 0.95, label: () => `Turn the dial · ${WORDS[d.r.greed % 5].toLowerCase()}`, action: q => turnDial(q, id) });
     rt.hot({ id: "evilHorn", x: -3.0, z: -1.5, r: 0.9, label: "Play the company song", action: q => song(q, X) });
     rt.hot({ id: "evilTerms", x: -3.6, z: 0.25, r: 0.75, label: "Read the terms", action: q => { q.bubble(pick(["\"You are now a member.\" Of WHAT?", "It gets smaller. And smaller. The last line's just a dot. The dot costs three coins.", "I wrote this. I can't read it. That's how you know it's legal."]), q.lulu.obj, 3.4); } });
     if (id !== "cure") rt.hot({ id: "evilWork", x: 2.7, z: 0.35, r: 0.85, label: X.work.label, action: q => goWork(q, id, tell) });
@@ -113,7 +113,7 @@ function easel(rt, r) {
     const g = new THREE.Group(), P = 1.26, Q = 0.84, mat = c => rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })), wood = mat("#8D6239"), leg = (x, rz, rx = 0) => { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.055, 2.0, 0.055)), wood); m.position.set(x, 0.98, rx ? -0.3 : -0.05); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); };
     leg(-0.42, -0.12); leg(0.42, 0.12); leg(0, 0, -0.3); const tray = new THREE.Mesh(rt.own(new THREE.BoxGeometry(1.36, 0.05, 0.16)), wood); tray.position.set(0, 0.98, 0.06); g.add(tray);
     INKS.forEach((c, i) => { const m = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.05, 0.05, 0.09, 10)), mat(c)); m.position.set(-0.5 + i * 0.13, 1.045, 0.08); g.add(m); });
-    const E = { W: P, H: Q, label: r.label || null, dots: null }, paper = canvasPlane(rt.set, P, Q, (q, w, h) => drawLabel(q, w, h, E.label, E.dots), { px: 768, lit: true }); paper.mesh.position.set(0, 1.46, 0.04); paper.mesh.rotation.x = -0.06; g.add(paper.mesh);
+    const E = { W: P, H: Q, label: r.label || null, dots: null }, paper = canvasPlane(rt.set, P, Q, (q, w, h) => drawLabel(q, w, h, E.label, E.dots), { px: 768 }); paper.mesh.position.set(0, 1.46, 0.04); paper.mesh.rotation.x = -0.06; g.add(paper.mesh);
     const brush = new THREE.Group(), h1 = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.014, 0.02, 0.34, 8)), mat("#D7A86E")), tip = new THREE.Mesh(rt.own(new THREE.ConeGeometry(0.026, 0.08, 8)), mat("#5D4037")); h1.position.y = 0.21; tip.rotation.x = Math.PI; brush.add(h1, tip); brush.rotation.set(0.7, 0, -0.5); brush.visible = false; paper.mesh.add(brush);
     Object.assign(E, { mesh: paper.mesh, brush, redraw(l, dots) { E.label = l; E.dots = dots; paper.redraw(); }, brushTo(x, y) { brush.position.set((x - 0.5) * P, (0.5 - y) * Q, 0.04); } });
     g.position.set(-2.55, 0, 1.0); g.rotation.y = Math.PI - 0.5; rt.add(g); rt.cols.push({ id: "easel", x0: -3.15, x1: -1.95, z0: 0.8, z1: 1.5, on: true }); rt.data.easel = E;
@@ -143,7 +143,7 @@ async function goWork(rt, id, tell) {
 async function turnDial(rt, id) {
     const d = rt.data, X = SCHEMES[id], G = d.dialG, from = new THREE.Vector3(), look = new THREE.Vector3(DIAL.x, DIAL.y - 0.1, DIAL.z);
     rt.lulu.act && rt.lulu.act("reach", 1.2);
-    const asp = innerWidth / Math.max(1, innerHeight); from.set(DIAL.x - (asp < 1 ? 2.7 : 2.1), DIAL.y + 0.15, DIAL.z - 0.75);
+    const asp = innerWidth / Math.max(1, innerHeight); from.set(DIAL.x - (asp < 1 ? 2.7 : 2.1), DIAL.y + 0.35, DIAL.z + 0.55);
     let t = 0; rt.camFn = (r, dt) => { t += dt; const k = 1 - Math.exp(-dt * 6), c = r.set.camera; c.position.lerp(from, k); r.camLook.lerp(look, k); c.lookAt(r.camLook); return !r.disposed; };
     await rt.wait(0.45);
     const g = ctx.evil.debug.dial(id), a0 = d.hand.rotation.z, a1 = g === 1 ? a0 + (-angle(1) - a0) : -angle(g); let k = 0;

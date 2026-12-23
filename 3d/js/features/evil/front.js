@@ -13,6 +13,7 @@ import { Kit, disposeObj } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { SWITCH, TUNE, CHARGE, TOWN } from "./data.js";
 import * as R from "./rules.js";
+import { TENANTS } from "../realestate/data.js";
 import { GESHEFT, HER } from "./gesheft.js";
 import { SCHEMES, ORDER, S, live, inTown, onFoot, herPos, holy, herSay, fill, fmt, pick, roll, running, save, log, nameFor } from "./state.js";
 import { drawLabel } from "./label.js";
@@ -133,7 +134,7 @@ function drawHoles() {
     if (F.holes) { disposeObj(F.holes); F.holes = null; }
     if (!key) return;
     F.holes = new THREE.Group(); F.holes.name = "EvilHoles"; ctx.scene.add(F.holes);
-    S.holes.forEach(([lx, lz, s], i) => { const k = new Kit(); holeGeo(k, s, i); const o = k.build("Hole"), w = toWorld(lx, lz, {}); o.position.set(w.x, 0.02, w.z); F.holes.add(o); });
+    S.holes.forEach(([lx, lz, s], i) => { const k = new Kit(); holeGeo(k, s, i); const o = k.build("Hole"), w = toWorld(lx, lz, {}); o.position.set(w.x, 0.05, w.z); F.holes.add(o); });
 }
 let bumpT = 0;
 /** She drives over her own work. */
@@ -143,6 +144,8 @@ function ownHole(dt) {
 }
 
 // ── who stands there ──
+/** Whose turn it is: one of the scheme's own, or ("t" + number) somebody who also pays her rent. */
+const who = (X, v) => { const T = typeof v === "string" && v[0] === "t" ? TENANTS[+v.slice(1)] : null; return T ? { key: T.key, name: T.name, colors: T.colors, emoji: T.emoji, open: X.tenant } : X.visitors[(+v || 0) % X.visitors.length]; };
 /** Everybody who should be standing in the avenue now: { key, W (who), f, u, d, hi, act, busy } */
 function cast() {
     const L = [];
@@ -152,7 +155,7 @@ function cast() {
     for (const id of running()) {
         const r = S.runs[id], f = frontOf(id), X = SCHEMES[id]; if (!f || !f.door) continue;
         if (r.visit === "offer") L.push({ key: `offer:${id}`, W: { name: "A man with a briefcase", emoji: "💼", color: "#37474F", key: "npcMan", colors: { Top: "#263238", Bottom: "#263238", Hair: "#9E9E9E" } }, f, u: -0.95, d: 1.7, hi: "Is the owner in? I like the smell. It smells like margins.", act: h => offer(id, h) });
-        else if (r.visit != null) { const v = X.visitors[r.visit % X.visitors.length]; L.push({ key: `v:${id}:${r.visit}:${r.seenVisits}`, W: Object.assign({ emoji: "😤", color: "#8D6E63" }, v), f, u: -0.95, d: 1.7, hi: pick(["YOU. Stay there.", "There she is! Hello! HELLO!", "Excuse me. Is this yours? This is YOURS?"]), act: h => visitor(id, v, h) }); }
+        else if (r.visit != null) { const v = who(X, r.visit); L.push({ key: `v:${id}:${r.visit}:${r.seenVisits}`, W: Object.assign({ emoji: "😤", color: "#8D6E63" }, v), f, u: -0.95, d: 1.7, hi: pick(["YOU. Stay there.", "There she is! Hello! HELLO!", "Excuse me. Is this yours? This is YOURS?"]), act: h => visitor(id, v, h) }); }
         if (R.stage(r.heat) >= 1) L.push({ key: `det:${id}`, W: Object.assign({ color: "#37474F" }, X.detective), f, u: 3.1, d: 2.5, hi: X.detective.near[R.stage(r.heat) >= 3 ? 1 : 0], act: h => detective(id, h), waits: !!r.asks });
     }
     return L;
@@ -179,8 +182,9 @@ hook("prerender", dt => {
     const me = herPos();
     for (const c of F.people) {
         const d = me ? Math.hypot(me.x - c.x, me.z - c.z) : 1e9;
-        if (d < 12) c.p.face(me.x, me.z, dt || 0.016, 4);
-        c.p.update(dt || 0.016, { walk: 0, wave: !F.busy && d < 13 && d > 3.4 && (c.waits || !c.key.startsWith("det:")) && c.said === 0, talk: F.busy === c.key && ctx.dialogOpen });
+        const G = c.to; let v = 0; if (G) { const dx = G.x - c.x, dz = G.z - c.z, l = Math.hypot(dx, dz), s = Math.min(l, 2.4 * (dt || 0.016)); if (l < 0.06) c.to = null; else { v = 2.4; c.x += dx / l * s; c.z += dz / l * s; c.p.obj.position.set(c.x, 0.02, c.z); c.p.obj.rotation.y = Math.atan2(dx, dz); } }
+        else if (d < 12) c.p.face(me.x, me.z, dt || 0.016, 4);
+        c.p.update(dt || 0.016, { walk: v, wave: !F.busy && d < 13 && d > 3.4 && (c.waits || !c.key.startsWith("det:")) && c.said === 0, talk: F.busy === c.key && ctx.dialogOpen });
         if (!c.said && d < 7.5 && !F.busy && !ctx.dialogOpen && c.hi) { c.said = 1; ctx.foot.say(c.p.obj, c.hi, Math.max(3, c.hi.length / 16)); }
     }
     for (const w of F.march) marchTick(w, dt || 0.016);
@@ -240,8 +244,8 @@ async function detective(id, c) {
     const cost = R.giftCost(r), a = D.a.map((l, i) => (i === 2 ? `${l} · ${cost} 💰` : l)), i = await ask(c, D.ask, a.concat("‹ Pretend to be on the phone"));
     if (i < 0 || i > 2) return;
     let line = D.r[i];
-    if (i === 0) r.heat = Math.min(100, r.heat + 3);
-    else if (i === 1) { r.heat = Math.max(0, r.heat + (r.told1 ? 8 : -12)); if (r.told1) line = "You told me already. I found the box on the form."; r.told1 = 1; }      // (the truth works once: nobody has ever tried it)
+    if (i === 0) r.heat = Math.min(100, r.heat + TUNE.truth.deny);
+    else if (i === 1) { r.heat = Math.max(0, r.heat + (r.told1 ? TUNE.truth.again : TUNE.truth.first)); if (r.told1) line = "You told me already. I found the box on the form."; r.told1 = 1; }      // (the truth works once: nobody has ever tried it)
     else { if (!wallet.spend(cost)) { await tell(c, "A basket of WHAT? That's an empty basket. I'll write down \"empty basket\"."); return; } H.toast(`−${cost} 💰`, "red"); if (!R.gift(r, roll())) line = D.bad; }
     r.asks = 0; save(); log("asked", { id, i, heat: r.heat });
     await tell(c, line);
@@ -289,6 +293,8 @@ export async function finale(id, how) {
         } else {
             let d = F.people.find(p => p.key === `det:${id}`);
             const me = herPos(); if (!d && me && models[key]) { const p = spawnPerson(key, { colors: X.detective.colors }), q = at(f, 1.2, 2.2); p.obj.position.set(q.x, 0.02, q.z); ctx.scene.add(p.obj); d = { key: "det:" + id, W: X.detective, p, x: q.x, z: q.z, said: 1, act: () => null }; F.people.push(d); }
+            // (she comes over: whatever this is, it isn't shouted across the sidewalk)
+            if (d && me) { try { ctx.foot.clearSay(d.p.obj); } catch (e) { /* */ } d.said = 1; const dx = d.x - me.x, dz = d.z - me.z, l = Math.hypot(dx, dz) || 1; if (l > 1.7) { d.to = { x: me.x + dx / l * 1.5, z: me.z + dz / l * 1.5 }; for (let i = 0; i < 40 && d.to; i++) await new Promise(r => setTimeout(r, 90)); } }
             await say(X.detective.name, `Lulu? ${X.detective.name}. I'm done measuring.`, { emoji: X.detective.emoji, color: "#37474F", person: d && d.p });
             await say("", X.ends.raid.scene, { emoji: X.emoji, color: "#B71C1C" });
             ctx.evil.debug.end(id, how, { near: true });

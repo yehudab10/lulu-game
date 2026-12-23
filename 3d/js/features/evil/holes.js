@@ -25,6 +25,7 @@ export const HOLES = {
         Object.assign(P(M, "Mr. Glatzer", "#7CB342", "#455A64", "#BDBDBD"), { open: "You fixed my tire on Monday, on Tuesday and on Wednesday. On Thursday I walked. I fell in." }),
         Object.assign(P(W, "Mrs. Fuchs", "#EC407A", "#37474F", "#6D4C41"), { open: "My husband lost his hat in that hole. He went in after it. He's fine. He says it's quiet. He wants his dinner sent down." }),
     ],
+    tenant: "Hold on. I rent from you. I drive home to YOUR house, I fall into YOUR hole, and I pay YOU to get out? …That's very organized.",
     again: { refund: "You're giving me money BACK? A tire shop? …I need to sit down. Not there. That's the hole.", sorry: "Sorry fills nothing in, sweetheart. But thank you. Nobody at City Hall ever said it.", blame: "I should have driven AROUND the road? …I'm writing a letter. I'm writing it in the hole. It's quiet there.", sell: "A tire for the tire? A spare… for the spare? …You know what, that's the first thing today that makes sense." },
     letter: ["Dear Frequent Faller,", "We regret the road. We didn't make it. We only made it interesting.", "Your ninth flat is free. Your tenth is a surprise.", "Fixler's is not responsible for holes, whatever's in the holes, or whoever's still in there."],
     song: ["♪ When the road goes down and you go too,", "Fixler's here and he's waiting for you!", "Was it there last night? Who can say?", "Two for the price of three today! ♪"],

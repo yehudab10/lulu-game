@@ -20,7 +20,7 @@ export const TUNE = {
         { take: 1.55, heat: 1.45, anger: 1.5 },
         { take: 2.2, heat: 2.5, anger: 2.7 },
         { take: 3.0, heat: 4.0, anger: 4.4 }],
-    take: 21,             // coins a beat at 2 on the dial, everybody still believing
+    take: 19,             // coins a beat at 2 on the dial, everybody still believing
     batch: 14,            // beats her own hands' work lasts (a crate of bottles, a dug-up street, a carried-out couch)
     crowd: 170,           // …people who haven't tried it yet: the more were served, the fewer walk in (a gentle slope, never zero)
     floor: 0.35,
@@ -35,10 +35,11 @@ export const TUNE = {
     sorry: 0.75,          // giving it all back: this share of everything it ever took (she can't find everybody)
     visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
+    truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
     start: { cure: 220, holes: 260, loans: 320 },
 };
 
-/** Law's charge strings. All three are federal when the customers' money crossed a state line — Lakewood counts (fedprison's tag). */
+/** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */
 export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)" };
 export const COURT = [
     { key: CHARGE.cure, weight: 3,

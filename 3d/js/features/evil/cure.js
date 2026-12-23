@@ -25,6 +25,7 @@ export const CURE = {
         Object.assign(P(M, "Mr. Teller", "#43A047", "#37474F", "#BDBDBD"), { open: "I took one spoon, and since then I tell the truth. At WORK. I sell carpets. We're closing on Thursday." }),
         Object.assign(P(M, "Reuven the plumber", "#6D4C41", "#263238", "#3E2723"), { open: "I smell like dill. I took nine showers. There are four cats behind me. Don't look. They know I'm talking about them." }),
     ],
+    tenant: "You. You're my LANDLADY. And you're the pickle?! I pay you for the roof, and then I pay you for the headache I get under it!",
     again: { refund: "My money back? Just like that? …Now I feel better. Maybe it works after all.", sorry: "Sorry. She says SORRY. Fine. I'll put it in the ear.", blame: "I'M holding the bottle wrong? It's a BOTTLE! …I'm telling everybody. I hum LOUD.", sell: "A cure for the cure? …How much? …And then I'll be regular? …Give me two." },
     letter: ["Dear Valued Sufferer,", "Your complaint is important to us and has been placed under the barrel.", "Results may vary. Results may also leave.", "Do not take with food, without food, or if you have ever had food."],
     song: ["♪ If you ache or if you don't,", "if it helps or if it won't,", "open wide and don't ask why:", "it's in the bottle! Buy, buy, buy! ♪"],

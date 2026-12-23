@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { input, glyph } from "../../input.js";
+import { glyph } from "../../input.js";
+import { models, cloneWithColors } from "../../models.js";
 import { Kit, disposeObj } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { PL, toLocal, toWorld } from "../town/plan.js";
@@ -32,23 +33,24 @@ const place = () => { const T = S.task; if (!T || T.id !== "holes" || !inTown())
 function chalk() {
     const p = place(), key = p && onFoot() && !G.sc ? `${Math.round(p.x)},${Math.round(p.z)}` : "";
     if (key === G.key) return; G.key = key; if (G.mark) { disposeObj(G.mark); G.mark = null; } if (!key) return;
-    const k = new Kit(); for (const s of [-1, 1]) k.box(1.5, 0.012, 0.15, "#FFF8E1", 0, 0, 0, { ry: s * 0.78 }); G.mark = k.build("EvilChalk"); G.mark.position.set(p.x, 0.035, p.z); ctx.scene.add(G.mark);
+    const k = new Kit(); for (const s of [-1, 1]) k.box(1.5, 0.012, 0.15, "#FFF8E1", 0, 0, 0, { ry: s * 0.78 }); G.mark = k.build("EvilChalk"); G.mark.position.set(p.x, 0.06, p.z); ctx.scene.add(G.mark);
 }
 const shovel = () => { const k = new Kit(); k.cyl(0.02, 0.022, 1.15, "#A1724A", 0, 0.78, 0); k.box(0.2, 0.05, 0.04, "#6D4C41", 0, 1.36, 0); k.box(0.21, 0.27, 0.03, "#90A4AE", 0, 0.1, 0); k.cone(0.1, 0.12, "#78909C", 0, -0.09, 0, { rx: Math.PI, sz: 0.3 }, 4); return k.build("Shovel", { shadow: true }); };
 /** Two headlights and the light they throw on the road. */
 function lights() {
     const g = new THREE.Group(), k = new Kit(); for (const s of [-0.62, 0.62]) k.ball(0.12, "#FFFBE0", s, 0.68, 0, { m: "glow" }, 12); g.add(k.build("Lamps"));
-    const c = document.createElement("canvas"); c.width = c.height = 128; const q = c.getContext("2d"), gr = q.createRadialGradient(64, 20, 2, 64, 64, 64); gr.addColorStop(0, "rgba(255,248,210,.85)"); gr.addColorStop(1, "rgba(255,248,210,0)"); q.fillStyle = gr; q.fillRect(0, 0, 128, 128);
+    const c = document.createElement("canvas"); c.width = c.height = 128; const q = c.getContext("2d"), gr = q.createRadialGradient(64, 20, 2, 64, 64, 64); gr.addColorStop(0, "rgba(255,248,210,.4)"); gr.addColorStop(1, "rgba(255,248,210,0)"); q.fillStyle = gr; q.fillRect(0, 0, 128, 128);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.06, 6); m.name = "Beam"; g.add(m);
+    if (models.sedan) { const car = cloneWithColors(models.sedan, { Paint: "#455A64" }), b = new THREE.Box3().setFromObject(car); car.position.z = -b.max.z + 0.02; car.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.add(car); }
     return g;
 }
 export function start() {
     const p = place(); if (!p || G.sc || holy()) return false;
     const dark = night(), sc = G.sc = { n: 0, cool: 0, seen: 0, car: 2.4, ph: -1, over: 0, dig: 0, innocent: 0 }, up = new THREE.Vector3(), aim = new THREE.Vector3(), root = new THREE.Group();
-    const hole = (() => { const k = new Kit(); holeGeo(k, 0.62, S.holes.length); return k.build("NewHole"); })(), pile = (() => { const k = new Kit(); for (let i = 0; i < 9; i++) k.ball(0.17 + (i % 3) * 0.05, i % 2 ? "#4A423B" : "#5B5148", Math.cos(i * 2.2) * 0.26 * (i > 5 ? 0.4 : 1), i > 5 ? 0.24 : 0.07, Math.sin(i * 2.2) * 0.26 * (i > 5 ? 0.4 : 1), {}, 6); return k.build("Dirt", { shadow: true }); })(), sh = shovel(), L = lights();
+    const hole = (() => { const k = new Kit(); holeGeo(k, 0.8, S.holes.length); return k.build("NewHole"); })(), pile = (() => { const k = new Kit(); for (let i = 0; i < 9; i++) k.ball(0.17 + (i % 3) * 0.05, i % 2 ? "#4A423B" : "#5B5148", Math.cos(i * 2.2) * 0.26 * (i > 5 ? 0.4 : 1), i > 5 ? 0.24 : 0.07, Math.sin(i * 2.2) * 0.26 * (i > 5 ? 0.4 : 1), {}, 6); return k.build("Dirt", { shadow: true }); })(), sh = shovel(), L = lights();
     root.name = "EvilDig"; root.add(hole, pile, sh, L); ctx.scene.add(root);
-    hole.position.set(p.x, 0.02, p.z); hole.scale.setScalar(0.001); pile.position.set(p.x + p.dx * -1.35 + p.cx * 0.25, 0.02, p.z + p.dz * -1.35 + p.cz * 0.25); pile.scale.setScalar(0.001); L.visible = false;
-    const st = { x: p.x + p.cx * 0.98, z: p.z + p.cz * 0.98 }, yaw = Math.atan2(-p.cx, -p.cz);
+    hole.position.set(p.x, 0.05, p.z); hole.scale.setScalar(0.001); pile.position.set(p.x + p.dx * -1.35 + p.cx * 0.25, 0.02, p.z + p.dz * -1.35 + p.cz * 0.25); pile.scale.setScalar(0.001); L.visible = false;
+    const st = { x: p.x + p.cx * 1.12, z: p.z + p.cz * 1.12 }, yaw = Math.atan2(-p.cx, -p.cz);
     if (ctx.cam.blend) ctx.cam.blend(0.6);
     if (!dark) herSay(SAY.day, 4);
     const quit = why => { root.removeFromParent(); root.traverse(o => { if (o.isMesh && (o.userData.ownGeometry || o.name === "Beam")) { o.geometry.dispose(); if (o.name === "Beam") { o.material.map.dispose(); o.material.dispose(); } } }); G.sc = null; G.key = ""; H.prompt(""); log("dug", { why, n: sc.n, seen: sc.seen }); };
@@ -76,11 +78,11 @@ export function start() {
             return true;
         },
         // (from along the curb, low: the hole in front, her behind it, and the headlights coming up the road)
-        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 4.6 : 3.7; up.set(p.x + p.dx * b - p.cx * 1.15, tall ? 2.35 : 1.75, p.z + p.dz * b - p.cz * 1.15); aim.set(p.x + p.cx * 0.32, tall ? 0.45 : 0.72, p.z + p.cz * 0.32); ctx.cam.cinematic(up, aim, dt, 4, tall ? 52 : 46, { see: aim }); return true; },
+        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 4.6 : 3.7; up.set(p.x + p.dx * b - p.cx * 1.5, tall ? 3.0 : 2.55, p.z + p.dz * b - p.cz * 1.5); aim.set(p.x + p.cx * 0.2, tall ? 0.35 : 0.5, p.z + p.cz * 0.2); ctx.cam.cinematic(up, aim, dt, 4, tall ? 52 : 46, { see: aim }); return true; },
         abort() { if (G.sc) quit("abort"); },
     });
     function finish() {
-        const T = S.task; S.holes.push([T.x, T.z, 0.62]); while (S.holes.length > 6) S.holes.shift();      // (the city does fill one in, now and then)
+        const T = S.task; S.holes.push([T.x, T.z, 0.8]); while (S.holes.length > 6) S.holes.shift();      // (the city does fill one in, now and then)
         S.task = null; unpin(); const r = S.runs.holes; if (r) r.heat = Math.min(100, r.heat + sc.seen * 4 + (dark ? 0 : 3));
         ctx.evil.debug.worked("holes", sc.seen ? -Math.min(4, sc.seen * 2) : 2); quit("done"); FR().F.holesKey = "";
     }

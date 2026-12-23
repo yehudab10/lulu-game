@@ -38,18 +38,20 @@ export function ready() {
 }
 /** The couch (its long side along +z, whoever sits on it looks to +x), a man, his paper, his tea. */
 function build(p, W, mottel) {
-    const g = new THREE.Group(), body = new THREE.Group(), k = new Kit(), c = W.couch; g.name = "EvilCouch";
+    const g = new THREE.Group(), roll = new THREE.Group(), body = new THREE.Group(), k = new Kit(), c = W.couch; g.name = "EvilCouch";
     k.box(0.78, 0.26, 1.95, c, 0, 0.3, 0); k.box(0.2, 0.62, 1.95, shade(c, -0.04), -0.36, 0.62, 0); for (const s of [-1, 1]) { k.box(0.8, 0.46, 0.2, shade(c, -0.02), 0, 0.42, s * 0.96); k.box(0.58, 0.13, 0.84, shade(c, 0.05), 0.08, 0.48, s * 0.43); k.box(0.07, 0.17, 0.07, "#3E2723", 0.28, 0.09, s * 0.86); k.box(0.07, 0.17, 0.07, "#3E2723", -0.3, 0.09, s * 0.86); }
     k.box(0.02, 0.36, 0.3, shade(c, 0.16), -0.24, 0.72, -0.62, { rz: 0.2 }); body.add(k.build("Couch", { shadow: true }));
     const m = spawnPerson(W.key, { colors: W.colors }); m.obj.position.set(0.02, 0.14, 0.1); m.obj.rotation.y = Math.PI / 2; body.add(m.obj); m.idleOn = false;
     const n = new Kit(); n.box(0.015, 0.36, 0.27, "#ECEFF1", 0, 0, -0.14, { ry: 0.22 }); n.box(0.015, 0.36, 0.27, "#ECEFF1", 0, 0, 0.14, { ry: -0.22 }); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) n.box(0.012, 0.016, 0.19, "#78909C", 0.014, 0.1 - i * 0.055, s * 0.14, { ry: -s * 0.22 }); const paper = n.build("Paper"); paper.position.set(0.56, 0.98, 0.1); body.add(paper);
     const q = new Kit(); q.cyl(0.04, 0.034, 0.1, "#FFFFFF", 0, 0, 0, { m: "glass" }); q.cyl(0.036, 0.03, 0.07, "#B5651D", 0, -0.01, 0); q.cyl(0.075, 0.075, 0.012, "#ECEFF1", 0, -0.055, 0); const tea = q.build("Tea"); tea.position.set(0.12, 0.72, 0.96); body.add(tea);
-    g.add(body); g.position.set(p.x0, 0, p.z0); g.rotation.y = Math.atan2(p.ux, p.uz); ctx.scene.add(g);
+    // (whoever sits on it looks at the street, not at the hedge)
+    if (p.uz * p.nx - p.ux * p.nz < 0) body.rotation.y = Math.PI;
+    roll.add(body); g.add(roll); g.position.set(p.x0, 0, p.z0); g.rotation.y = Math.atan2(p.ux, p.uz); ctx.scene.add(g);
     const b = mottel ? spawnPerson("npcMan", { colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#212121" }, scale: 1.12 }) : null; if (b) { b.obj.position.set(p.x0 + p.ux * 1.75, 0.02, p.z0 + p.uz * 1.75); b.obj.rotation.y = Math.atan2(-p.ux, -p.uz); b.obj.name = "BigMottel"; ctx.scene.add(b.obj); }
     const van = cloneWithColors(models.van, { Paint: "#5B1A1A" }); van.position.set(p.van.x, 0, p.van.z); van.rotation.y = Math.atan2(p.ux, p.uz); van.name = "ShmearVan"; ctx.scene.add(van);
     const s = document.createElement("canvas"); s.width = 512; s.height = 150; const x = s.getContext("2d"); x.fillStyle = "#5B1A1A"; x.fillRect(0, 0, 512, 150); x.fillStyle = "#FFE9A8"; x.textAlign = "center"; x.font = "700 58px Fredoka, Arial"; x.fillText("QUICK SHMEAR", 256, 66, 480); x.font = "600 30px Fredoka, Arial"; x.fillText("we know where you sit", 256, 116, 480); const tex = new THREE.CanvasTexture(s); tex.colorSpace = THREE.SRGBColorSpace; const bb = new THREE.Box3().setFromObject(models.van), mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
     for (const sd of [-1, 1]) { const w = (bb.max.z - bb.min.z) * 0.5, pl = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.293), mat); pl.position.set(sd * ((bb.max.x - bb.min.x) / 2 + 0.03), bb.min.y + (bb.max.y - bb.min.y) * 0.56, (bb.max.z + bb.min.z) / 2 - 0.2); pl.rotation.y = sd * Math.PI / 2; van.add(pl); }
-    return { p, g, body, man: m, paper, tea, mottel: b, van, W, spill: 0, len: bb.max.z - bb.min.z, own: [tex, mat] };
+    return { p, g, body: roll, man: m, paper, tea, mottel: b, van, W, spill: 0, len: bb.max.z - bb.min.z, own: [tex, mat] };
 }
 function drop(B, keepVan) { if (!B) return; for (const o of [B.g, B.mottel && B.mottel.obj]) if (o) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && m.userData.ownGeometry) m.geometry.dispose(); }); } if (!keepVan) { B.van.removeFromParent(); for (const x of B.own) x.dispose(); } }
 /** Everything stands ready in front of the house as she comes near. */
@@ -94,12 +96,14 @@ export function start() {
             const hold = sc.ph === "carry" || sc.over < 0.7; if (hold) { B.mottel.obj.position.set((sc.ph === "carry" ? fx : x) + p.ux * 1.62, 0.02, (sc.ph === "carry" ? fz : z) + p.uz * 1.62); B.mottel.obj.rotation.y = yaw + Math.PI; }
             B.mottel.update(dt, { walk: step }); F.pos.x = x - p.ux * 1.5; F.pos.z = z - p.uz * 1.5; F.vel.set(0, 0, 0);
             if (F.lulu) { F.lulu.obj.position.set(F.pos.x, 0.02, F.pos.z); F.lulu.obj.rotation.y = yaw; F.lulu.update(dt, { walk: step }); }
-            H.prompt(sc.ph === "carry" ? "Keep it level  ◂ ▸" : "");
+            H.prompt(sc.ph === "carry" ? "Keep it level: lean left, lean right" : "");
             if (sc.ph === "load" && sc.over > 3.6) { done(); return false; }
             return true;
         },
         // (from ahead of them on the sidewalk, a little toward the street, going backwards as they come: deep, so it fits an upright phone too)
-        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 5.6 : 4.7, s = Math.min(sc.s, p.len), x = p.x0 + p.ux * s, z = p.z0 + p.uz * s, side = tall ? 1.5 : 2.3; up.set(x + p.ux * b + p.nx * side, tall ? 2.5 : 2.0, z + p.uz * b + p.nz * side); aim.set(x, tall ? 0.95 : 1.0, z); ctx.cam.cinematic(up, aim, dt, 3.6, tall ? 52 : 47, { see: aim }); return true; },
+        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 4.7 : 3.0, s = Math.min(sc.s, p.len), x = p.x0 + p.ux * s, z = p.z0 + p.uz * s, side = tall ? 2.5 : 2.85, load = sc.ph === "load";
+            // (…never as far as the van: it would be looking at a tail light from the inside. Then from behind her, both of them and the open back)
+            const c = load ? p.len - (tall ? 5.6 : 4.6) : Math.min(s + b, p.len - 1.4), o = load ? 3.1 : side; up.set(p.x0 + p.ux * c + p.nx * o, (tall ? 2.5 : 2.0) + (load ? 0.5 : 0), p.z0 + p.uz * c + p.nz * o); aim.set(x + (load ? p.ux * 1.2 + p.nx * 1.2 : 0), 0.95, z + (load ? p.uz * 1.2 + p.nz * 1.2 : 0)); ctx.cam.cinematic(up, aim, dt, load ? 2 : 3.6, tall ? 56 : 54, { see: aim }); return true; },
         abort() { drop(B); close("abort"); },
     });
     function done() {
