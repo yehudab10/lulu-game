@@ -21,6 +21,7 @@ import { BEHAVE } from "./herd-data.js";
 import { makeHerd, disposeHerd, tickHerd, nearestAnimal } from "./herd.js";
 import { makeFx } from "./fx.js";
 import { farmSwitch } from "./switch.js";
+import { hold, letGo } from "./hold.js";
 import { voice } from "./voices.js";
 import { P as PENS, publish, fetchPens } from "./pens.js";
 import { NEIGH } from "./data.js";
@@ -225,6 +226,7 @@ function build(sp) {
 }
 function drop() {
     if (!L.spot) return;
+    letGo();
     disposeHerd(L.herd); disposeHerd(L.pen); dropNeighbours();
     if (L.fx) L.fx.dispose();
     if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
@@ -421,7 +423,7 @@ function takeFeed() {
     if (!wallet.spend || !wallet.spend(ZOO.feedPrice)) { herSay(pick(LULU.noCoin)); A.sfxFoley("click"); return; }
     const w = W(FEED.x, FEED.z), P = ctx.foot.pos;
     L.busy = "feed";
-    const ok = useAt({ x: P.x, z: P.z, px: w.x, pz: w.z }, { g: "tap", at: 0.2, dur: 1.0, end() { L.busy = false; } });
+    const ok = useAt({ x: P.x, z: P.z, px: w.x, pz: w.z }, { g: "tap", at: 0.2, dur: 1.0, end() { L.busy = false; if (L.feedT > 0 && !L.herd.list.some(a => a.eatT > 0)) herSay(pick(LULU.gotFeed)); } });
     if (!ok) L.busy = false;
     A.sfxFoley("clink"); A.sfxFoley("crunch", 0.25);
     L.feedT = ZOO.feedSecs;
@@ -429,7 +431,7 @@ function takeFeed() {
     share("f", 0);
 }
 const BRUSH = { x: YARDS.cow.x0 + 0.5, z: YARDS.cow.gate[1] - 3.4 };
-function takeBrush() { L.brushT = 120; A.sfxFoley("click"); herSay("Got the brush."); emit("farm:brush", {}); }
+function takeBrush() { L.brushT = 120; A.sfxFoley("click"); herSay(pick(LULU.gotBrush)); emit("farm:brush", {}); }
 function collectEggs() {
     if (L.busy || !L.spot) return;
     const t = today();
@@ -537,8 +539,11 @@ export function tick(dt, nearSpot) {
         // (the handful trickles out of her hand while somebody's eating)
         if ((L.feedDrip = (L.feedDrip || 0) - dt) <= 0) { L.feedDrip = 1.1; const e = L.herd.list.find(a => a.eatT > 0); if (e) { L.fx.feed(me.x, 1.0, me.z, e.cur.x, e.cur.z, 4); A.sfxFoley("crunch"); if (Math.random() < 0.3) herSay(pick(LULU.feed)); } }
         for (const a of L.herd.list) if (a.eatT > 0) a.eatT -= dt;
+        if (L.feedT <= 0) { A.sfxFoley("crunch"); if (Math.abs(me.x) < 60 && me.z > -46 && me.z < 37) herSay(pick(LULU.feedGone)); }
     }
     if (L.brushT > 0) L.brushT -= dt;
+    { const f = footF(), out = Math.abs(me.x) > 62 || me.z < -48 || me.z > 39; if (out && L.brushT > 0) L.brushT = 0;       // (the brush stays at the farm)
+      hold(dt, foot && f && f.lulu && !out && ctx.state === "footRun" ? (L.brushT > 0 ? "brush" : L.feedT > 0 ? "feed" : null) : null, f && f.lulu, L.feedT / ZOO.feedSecs, !L.busy && f && f.phase === "walk"); }
     // on the grounds: her pen goes out to the players near her, once
     const inside = Math.abs(me.x) < 60 && me.z > -46 && me.z < 37;
     if (inside && !L.onGrounds) { askRelay(); L.penDue = true; if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
