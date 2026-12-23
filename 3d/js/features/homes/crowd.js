@@ -690,7 +690,10 @@ export function tickCrowd(dt) {
             const r = p.blk;
             if (r.fr !== C.frame) { r.fr = C.frame; toWorld(r.x + r.ux * r.len / 2, r.z + r.uz * r.len / 2, _av); r.on = Math.hypot(_av.x - lp.x, _av.z - lp.z) < AV.far + r.len / 2; }      // (once a row)
             if (!r.on) { p.vis = false; p.avOn = null; nHid++; p.out = false; continue; }
-            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
+            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } const v0 = p.vis; avenueTick(p, _avo, _av.x, _av.z);
+                // (out of sight nobody moves them: whoever appears stands where the clock has them NOW. They were drawn for a frame or two where they had
+                //  gone out of sight, in the middle of the picture for all anybody knew — the check in avenueTick looked at the new place)
+                if (p.vis && !v0) { p.ox = p.oz = 0; p.flee = null; p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } }
         }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut

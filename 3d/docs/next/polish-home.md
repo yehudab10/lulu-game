@@ -94,16 +94,19 @@ for earlier since then, not timed again. Where the time went, and what helps eve
    b. *Her shadow* (`lulu/person.js › shadowCaster`, "LookShadow", 6.7k): a thinned copy; a shadow pixel is 7 cm on MEDIUM. −5k everywhere outdoors. Ask the new-Lulu session first.
    c. *Chunks past ~160 m* (up to 24k in the longest view): a second index on the same vertices with corners snapped to 0.35 m (≈ 2 px there).
    Not worth it: hiding what's behind buildings (3–10k: the chunks are too wide), dropping small pieces far off (~9k and you'd see it).
-2. **Lakewood on foot at every hour, by eye**, upright and sideways: NOT done in this session.
+2. **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
 3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
 4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
-5. The way OUT of a room is still one dissolve frame (not measured).
+5. `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
+6. `avenue` › "where they are is the clock alone, and nobody jumps" failed once in about seven runs here (2026-12-23); the numbers weren't kept.
+7. The way OUT of a room is still one dissolve frame (not measured).
 
 Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (Tuvia's car stops 114.5 m from her: the door scene never plays),
 `artblockpeople` (the new people are off since 96a539f9), `alive` (subwayOld's props; page errors "reading 'stop'" / "reading 'tr'"; on this branch once also
 "pets/rig: unknown animal chicken", not looked into).
 
 ## Sync log
+- 2026-12-23 — the person who popped up 30 m away on the avenue (the coordinator's find): somebody coming back into sight was drawn for a frame or two where they had last been seen (15 m off in the test, 0.1 now). `refresh()` joined with ci/newlook's.
 - 2026-12-23 — landing 2: rooms in slices, the culler, LOW's people, the bell, the crowd that started over, the NEW MOVE card after the move's word, American spelling (~100 lines in home's folders). `ctx.homes.refresh()` no longer rebuilds the crowd: a test that wants a new one calls `ctx.homes.debug.startCrowd()`.
 - 2026-12-23 — landing 1. Joined with polish-connect's `ctx.talk`; found by the tests on the way: a new way was looked at from the old one (people stepped
   out of nothing), ten at night was over the triangle budget, a person without a row threw in the crowd's tick.
