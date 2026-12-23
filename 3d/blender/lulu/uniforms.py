@@ -93,12 +93,15 @@ def rect(w, h, b=.006): w, h = w / 2, h / 2; return [(w, -h + b), (w, h - b), (w
 SHIELD = [(0, -1.12), (.62, -.62), (.92, .05), (.84, .62), (.40, .72), (0, .98), (-.40, .72), (-.84, .62), (-.92, .05), (-.62, -.62)]
 
 
-def plate(m, o, F, line, h, cell="shine", slot=NONE, w=torso_w, tint=GOLD, kind=METAL, gloss=.3, dome=.0, card=None, fuzz=0, back=False):
+MID = lambda m: .5 < m.q < .7          # (the level she's seen at from across the street: rims, backs and roundings thinner than a pixel there are left out; near keeps them all)
+
+
+def plate(m, o, F, line, h, cell="shine", slot=NONE, w=torso_w, tint=GOLD, kind=METAL, gloss=.3, dome=.0, card=None, fuzz=0, back=False, rim=True):
     """a flat thing with a soft edge: a badge, a card, a seal. line = its outline (across, up), against the clock · card (x0, y0, x1, y1) = which part of the printed cards lies on its face"""
     X, Y, Z = F; L = np.array(list(line) + [line[0]], float); e = np.abs(L).max(0); at = lambda k, z: [o + X * x * k + Y * y * k + Z * z for x, y in L]; rows = [at(0, h + dome), at(.93, h), at(1, -.002)]
     if m.q > .7 and e.max() > .020: rows = [rows[0], at(.94, h), at(1, h * .45), rows[2]]
     if dome and m.q > .7 and e.max() > .020: rows.insert(1, at(.6, h + dome * .72))
-    if m.q < .5: rows = [rows[0], at(1, h)]
+    if m.q < .5 or not rim: rows = [rows[0], at(1, h)]
     if back: rows.append(at(0, -.002))
     n = len(rows)
     def uv(i, j):
@@ -217,9 +220,9 @@ def _capcop(m, B):          # peaked: a stiff crown that rises in front, a black
     pt, (rx, rz) = brimline(B); up = lambda k: (lambda a: k * max(0, math.cos(a)) ** 1.5); K = [(.122, -rx * 1.0), (.123, -.10, up(.022)), (.118, .010, up(.036)), (.104, .042, up(.034)), (.090, .046, up(.026)), (.064, .022, up(.008)), (.042, .004)]
     if m.q < .5: K = [K[0], K[2], K[3], K[5], K[6]]
     turns(m, 26, lambda a, y, d, l: pt(a, y, d, l) if d > -rx * .99 else np.array([0, pole(pt, y) + .016, (pt(0, y)[2] + pt(PI, y)[2]) / 2]), K, "wool", ACC, fuzz=.2)
-    turns(m, 26, pt, [(.044, .003), (.041, .006), (.003, .006), (-.002, -.002), (.010, -.040), (.030, -.080)] if m.q > .5 else [(.042, .006), (.0, .006), (.020, -.070)], "rib", NONE, tint="#15151b", v=(0, .3)); th = np.linspace(-1.12, 1.12, m.cols(16) + 1); f = lambda a: max(0, math.cos(a / 1.12 * PI / 2)) ** .62
+    turns(m, 26, pt, [(.044, .003), (.041, .006), (.003, .006), (-.002, -.002), (.010, -.040), (.030, -.080)] if m.q > .7 else [(.044, .003), (.041, .006), (.002, .006), (.020, -.070)] if m.q > .5 else [(.042, .006), (.0, .006), (.020, -.070)], "rib", NONE, tint="#15151b", v=(0, .3)); th = np.linspace(-1.12, 1.12, m.cols(16) + 1); f = lambda a: max(0, math.cos(a / 1.12 * PI / 2)) ** .62
     P = [[pt(a, .006, .004 + (.082 * t) * f(a)) + [0, (-.030 * t - .016 * t * t) * f(a), 0] for a in th] for t in ((0, .5, .93, 1) if m.q > .5 else (0, 1))]; m.sheet(P, lambda i, j: (.5, .10 + .18 * i / (len(P) - 1)), on("Head"), "shine", NONE, tint="#17171d", gloss=1.0, two=True)
-    if m.q > .5: m.tube([pt(a, .013, .010) for a in np.linspace(-1.25, 1.25, m.cols(16) + 1)], [(.0048, .0048)] * (m.cols(16) + 1), 5, "shine", NONE, on("Head"), front=(0, 1, 0), tint=GOLD, kind=METAL); [m.ball(pt(s * 1.25, .013, .010), (.009, .009, .009), 6, 3, "shine", NONE, on("Head"), tint=GOLD, kind=METAL) for s in (1, -1)]
+    if m.q > .5: m.tube([pt(a, .013, .010) for a in np.linspace(-1.25, 1.25, m.cols(16) + 1)], [(.0048, .0048)] * (m.cols(16) + 1), 5 if m.q > .7 else 4, "shine", NONE, on("Head"), front=(0, 1, 0), tint=GOLD, kind=METAL); [m.ball(pt(s * 1.25, .013, .010), (.009, .009, .009), 6, 3, "shine", NONE, on("Head"), tint=GOLD, kind=METAL) for s in (1, -1)]
     o = pt(0, .066, .026, .010); n = np.array([0, .22, 1.]); n /= np.linalg.norm(n); F = (np.array([1., 0, 0]), np.cross(n, [1., 0, 0]), n); plate(m, o, F, [(x * .034, y * .034) for x, y in SHIELD], .007, w=on("Head"), dome=.006)
     if m.q > .5: plate(m, o + n * .011, F, disc(.014, 8), .003, "plain", NONE, on("Head"), BLUE, CLOTH, .8, .003)
 
@@ -310,7 +313,7 @@ def _cop(m, over):          # a pressed tunic over a pale shirt and a black tie,
     o, F = frame(sh, -.86, 1.278, off + .018); F = turned(F, .14); box(m, o, (.046, .074, .030), F, "plain", NONE, torso_w, bevel=.008, tint="#24242b", gloss=.4); m.tube([o + F[1] * y - F[0] * .013 for y in (.034, .074, .078)], [(.0048, .0048), (.0040, .0040), (.0005, .0005)], 5, "plain", NONE, torso_w, tint="#24242b")
     if m.q > .5:
         for y in (.016, .006, -.004): box(m, o + F[1] * y + F[2] * .015, (.028, .004, .003), F, "shine", NONE, torso_w, bevel=.001, tint=STEEL, kind=METAL)
-        m.ball(o + F[1] * .030 + F[0] * .012 + F[2] * .010, (.005, .005, .005), 6, 3, "plain", NONE, torso_w, tint="#ff4b3e", gloss=1.0); n = 44 if m.q > .7 else 22; Q = curve([(0, -.90, 1.245), (1, -1.08, 1.17), (2, -1.20, 1.09), (3, -1.12, 1.00)], np.linspace(0, 3, n)); P = [np.array(sh.at(a, y, off + .012)) + np.array([.006 * math.sin(i * (.9 if m.q > .7 else 1.6)), 0, .006 * math.cos(i * (.9 if m.q > .7 else 1.6))]) for i, (a, y) in enumerate(Q)]; m.tube(P, [(.0032, .0032)] * n, 3 if m.q < .7 else 4, "plain", NONE, torso_w, front=(0, .2, 1), tint="#24242b")
+        m.ball(o + F[1] * .030 + F[0] * .012 + F[2] * .010, (.005, .005, .005), 6, 3, "plain", NONE, torso_w, tint="#ff4b3e", gloss=1.0); n = 44 if m.q > .7 else 14; Q = curve([(0, -.90, 1.245), (1, -1.08, 1.17), (2, -1.20, 1.09), (3, -1.12, 1.00)], np.linspace(0, 3, n)); P = [np.array(sh.at(a, y, off + .012)) + np.array([.006 * math.sin(i * (.9 if m.q > .7 else 2.2)), 0, .006 * math.cos(i * (.9 if m.q > .7 else 2.2))]) for i, (a, y) in enumerate(Q)]; m.tube(P, [(.0032, .0032)] * n, 3 if m.q < .7 else 4, "plain", NONE, torso_w, front=(0, .2, 1), tint="#24242b")
 
 
 TUNIC = [(1.372, .072, .068, -.006), (1.350, .108, .084, -.006), (1.318, .158, .099, -.005), (1.278, .186, .114, -.003), (1.205, .187, .134, .005), (1.125, .174, .149, .012), (1.044, .170, .147, .006), (.967, .175, .152, 0), (.90, .189, .168, 0), (.79, .213, .195, 0)]
@@ -323,7 +326,7 @@ def _nurse(m, over):          # scrubs: a crossed neck with a white edge, short 
     if not over:
         shirt(m, 1.17, "crew", "#f7f9fb", cuff=False); i0 = len(m.P); sleeves(m, "cotton", TOP, prof=[(.13, .054, .056), (.20, .054, .056), (.24, .053, .055), (.36, .050, .053), (.400, .049, .052)], n=12, rows=6, bit="all"); wrist(m, "rib", r=.047, y=(.900, .860), button=False, bit="all"); dye(m, i0, NONE, "#f7f9fb", TOP)
         i0 = len(m.P); K = TUNIC; sh = Shell(K); op = vee(1.358, 1.185, .50); m.marks = [1.350, 1.318, 1.185]; coat_body(m, K, "cotton", op, rows=10, n=24, lining="#3b6c68", shape=lambda a, y, t: .007 * S(.45, 1, t) * math.cos(5 * a)); fl = [(-.056, .002, .002), (-.048, .052, .050), (-.016, .078, .074), (.03, .083, .080), (.12, .081, .080), (.205, .086, .087), (.214, .087, .088), (.216, .062, .064)]; sleeves(m, "cotton", OUTER, prof=fl, n=14, rows=8, bit="all")
-        for s, sg in SIDES: m.tube([(sg * .2115, y, .001) for y in (1.098, 1.097, 1.080, 1.079)], [(.080, .080), (.0885, .0895), (.0890, .0900), (.080, .080)], 14, "cotton", NONE, arm_w(s), half=True, v=(.1, .2), tint="#eaf6f4")
+        for s, sg in SIDES: m.tube([(sg * .2115, y, .001) for y in ((1.098, 1.079) if MID(m) else (1.098, 1.097, 1.080, 1.079))], [(.0885, .0895), (.0890, .0900)] if MID(m) else [(.080, .080), (.0885, .0895), (.0890, .0900), (.080, .080)], 14, "cotton", NONE, arm_w(s), half=True, v=(.1, .2), tint="#eaf6f4")
         ys = np.linspace(1.360, 1.180, m.rows(6) + 1)
         band_round(m, sh, op, 1.180, ((-.007, -.006), (-.004, .007), (.013, .008), (.015, .0)), NONE, "#f2faf8", "cotton", ys=ys)
         if m.q > .5:
@@ -333,12 +336,12 @@ def _nurse(m, over):          # scrubs: a crossed neck with a white edge, short 
     else: sh, off = LAID, .010
     # the stethoscope: round her neck, both ends down her front, joined at the chest piece
     P = [(2.7, 1.352), (1.75, 1.350), (1.02, 1.338), (.60, 1.285), (.40, 1.21), (.30, 1.15)]; cord(m, sh, P, .0078, off, 12, tint="#27303c", gloss=.6); cord(m, sh, [(-a, y) for a, y in P[:-1]] + [(-.42, 1.17), (-.37, 1.085)], .0078, off, 13, tint="#27303c", gloss=.6)
-    o, F = frame(sh, -.37, 1.062, off + .002); plate(m, o, F, disc(.026, 12), .012, tint=SILVER, dome=.002); plate(m, o + F[2] * .012, F, disc(.018, 10), .002, "plain", NONE, torso_w, "#f4f7fa", CLOTH, .8); a = np.array(sh.at(.30, 1.15, off))
+    o, F = frame(sh, -.37, 1.062, off + .002); plate(m, o, F, disc(.026, 9 if MID(m) else 12), .012, tint=SILVER, dome=.002); plate(m, o + F[2] * .012, F, disc(.018, 8 if MID(m) else 10), .002, "plain", NONE, torso_w, "#f4f7fa", CLOTH, .8); a = np.array(sh.at(.30, 1.15, off))
     for s in (1, -1): b, G = frame(sh, .30 + s * .13, 1.075, off + .004); m.tube([a, (a + b) / 2 + G[0] * s * .006, b, b + G[1] * -.010 - G[0] * s * .010], [(.0042, .0042)] * 4, 5, "shine", NONE, torso_w, tint=SILVER, kind=METAL) if m.q > .5 else None; m.ball(b + G[1] * -.012 - G[0] * s * .012, (.0075, .0085, .0075), 6, 3, "plain", NONE, torso_w, tint="#27303c") if m.q > .5 else None
-    badge(m, sh, .80, 1.218, .050, .068, off + .001, "#1e88e5"); o, F = frame(sh, .80, 1.262, off + .002); plate(m, o, F, disc(.013, 9), .006, "plain", NONE, torso_w, "#1e88e5", CLOTH, .7, .002)
+    badge(m, sh, .80, 1.218, .050, .068, off + .001, "#1e88e5"); o, F = frame(sh, .80, 1.262, off + .002); plate(m, o, F, disc(.013, 6 if MID(m) else 9), .006, "plain", NONE, torso_w, "#1e88e5", CLOTH, .7, .002)
     if m.q > .5 and not over: o, F = frame(sh, .50, 1.196, .010); m.tube([o + F[1] * y for y in (-.030, .020, .024)], [(.0055, .0055), (.0055, .0055), (.0005, .0005)], 6, "plain", NONE, torso_w, tint="#1565c0", gloss=.5); box(m, o + F[2] * .007 + F[1] * .002, (.003, .030, .003), F, "shine", NONE, torso_w, bevel=.001, tint=GOLD, kind=METAL)
     o, w = case(m, (.250, .165, .094), ACC, "#ffffff", gloss=.45); X, Y, Z = SIDEWAYS; box(m, o + Y * .052, (.256, .010, .099), SIDEWAYS, "shine", NONE, w, bevel=.003, tint=STEEL, kind=METAL)
-    for s in ((1, -1) if m.q > .5 else (1,)): F = (X * s, Y, Z * s); q = .016; plate(m, o + Z * s * .047 - Y * .014, F, disc(.046, 14), .003, "plain", NONE, w, "#ffffff", CLOTH, .4); plate(m, o + Z * s * .050 - Y * .014, F, HEART if m.q > .5 else HEART[::3], .003, "plain", ACC, w, "#ffffff", CLOTH, .4)
+    for s in ((1, -1) if m.q > .5 else (1,)): F = (X * s, Y, Z * s); q = .016; plate(m, o + Z * s * .047 - Y * .014, F, disc(.046, 12 if MID(m) else 14), .003, "plain", NONE, w, "#ffffff", CLOTH, .4, rim=not MID(m)); plate(m, o + Z * s * .050 - Y * .014, F, HEART if m.q > .7 else HEART[::2] if m.q > .5 else HEART[::3], .003, "plain", ACC, w, "#ffffff", CLOTH, .4, rim=not MID(m))
 
 
 DENIM = "#46699b"
@@ -431,7 +434,7 @@ def _judge(m, over):          # Night Court: a long black robe with deep pleats 
     i0 = len(m.P); leaf(m, Shell([(y, a + (.010 if not over else 0), b + (.010 if not over else 0), c) for y, a, b, c in (ROBE if not over else L)]), "round", slot=ACC, bit="all", size=.98, top=1.380, off=.006); necktube(m, [(1.398, .058, .056, -.004), (1.400, .070, .067, -.004), (1.384, .078, .073, -.005), (1.366, .086, .078, -.005)], "cotton", ACC, bit="all")
     # the jabot: two gathered tiers of lace that ripple and end in scallops
     c = 17 if m.q > .7 else 9 if m.q > .5 else 4; E = np.linspace(-1, 1, c); T5 = (0, .35, .72, .93, 1) if m.q > .7 else (0, .5, .93, 1) if m.q > .5 else (0, 1)
-    for y0, y1, a0, a1, z0 in ((1.262, 1.120, .10, .50, .012), (1.336, 1.222, .09, .43, .026)): m.sheet([[sh.at(e * (a0 + (a1 - a0) * t), y0 + (y1 - y0) * t + (.012 * math.cos(e * 9.4) * t + .020 * e * e * t if m.q > .5 else 0), off + z0 + .004 + .011 * t * math.cos(e * 12.5 + .4) * (1 if m.q > .5 else 0)) for e in E] for t in T5], lambda i, j: (.1 + .8 * j / (c - 1), .1 + .2 * i), torso_w, "cotton", ACC, two=m.q > .5, tint=lambda i, j: (1, 1, 1) if i != len(T5) - 2 or i == 0 else (.86, .86, .90))
+    for y0, y1, a0, a1, z0 in ((1.262, 1.120, .10, .50, .012), (1.336, 1.222, .09, .43, .026)): m.sheet([[sh.at(e * (a0 + (a1 - a0) * t), y0 + (y1 - y0) * t + (.012 * math.cos(e * 9.4) * t + .020 * e * e * t if m.q > .5 else 0), off + z0 + .004 + .011 * t * math.cos(e * 12.5 + .4) * (1 if m.q > .5 else 0)) for e in E] for t in T5], lambda i, j: (.1 + .8 * j / (c - 1), .1 + .2 * i), torso_w, "cotton", ACC, two=m.q > .7, tint=lambda i, j: (1, 1, 1) if i != len(T5) - 2 or i == 0 else (.86, .86, .90))
     m.ball(sh.at(0, 1.338, off + .036), (.017, .015, .010), 8, 4, "shine", NONE, torso_w, tint=GOLD, kind=METAL)
     halfmoons(m)
 
@@ -439,9 +442,9 @@ def _judge(m, over):          # Night Court: a long black robe with deep pleats 
 def halfmoons(m):          # low on her nose: she looks over them
     w = on("Head"); z = lambda x: .0066 + .2024 + .024 - 1.15 * x * x; X, y0, R = .074, -.044, .047; k = 14 if m.q > .7 else 8 if m.q > .5 else 4
     for sg in (1, -1):
-        L = [(X + R * 1.05 * math.cos(a), y0 - R * .98 * math.sin(a)) for a in np.linspace(0, PI, k)] + [(X - R * .5, y0 + .002), (X + R * .5, y0 + .002), (X + R * 1.05, y0)]; m.tube([(sg * x, HC[1] + y, z(x) - .10 * (y0 - y)) for x, y in L], [(.0042, .0042)] * len(L), 5, "shine", NONE, w, front=(0, 0, 1), tint=GOLD, kind=METAL)
+        L = [(X + R * 1.05 * math.cos(a), y0 - R * .98 * math.sin(a)) for a in np.linspace(0, PI, k)] + [(X - R * .5, y0 + .002), (X + R * .5, y0 + .002), (X + R * 1.05, y0)]; m.tube([(sg * x, HC[1] + y, z(x) - .10 * (y0 - y)) for x, y in L], [(.0042, .0042)] * len(L), 5 if m.q > .7 else 4, "shine", NONE, w, front=(0, 0, 1), tint=GOLD, kind=METAL)
         x = X + R * 1.05; T = [np.array([sg * x, HC[1] + y0, z(x)])] + [np.array([sg * math.sin(a) * r, HC[1] + y0 + .006, .0066 + math.cos(a) * r]) for a, r in (((.86, .222), (1.15, .222), (1.45, .212)) if m.q > .5 else ((1.1, .222),))]; m.tube(T, [(.0034, .0034)] * len(T), 4, "shine", NONE, w, front=UP, tint=GOLD, kind=METAL)
-        if m.q > .5: P = curve([(0, *T[1]), (1, sg * .150, 1.440, .150), (2, sg * .120, 1.365, .125), (3, sg * .085, 1.345, .060)], np.linspace(0, 3, 9 if m.q > .7 else 6)); m.tube(P, [(.0026, .0026)] * len(P), 4, "shine", NONE, lambda p: (lambda t: {"Head": t, "Chest": 1 - t})(S(1.37, 1.54, p[1])), front=(0, 0, 1), tint=GOLD, kind=METAL)
+        if m.q > .5: P = curve([(0, *T[1]), (1, sg * .150, 1.440, .150), (2, sg * .120, 1.365, .125), (3, sg * .085, 1.345, .060)], np.linspace(0, 3, 9 if m.q > .7 else 5)); m.tube(P, [(.0026, .0026)] * len(P), 4, "shine", NONE, lambda p: (lambda t: {"Head": t, "Chest": 1 - t})(S(1.37, 1.54, p[1])), front=(0, 0, 1), tint=GOLD, kind=METAL)
     m.tube([(x, HC[1] + y0 + y, z(.02) + q) for x, y, q in ((-.027, 0, 0), (-.012, .008, .004), (.012, .008, .004), (.027, 0, 0))], [(.0036, .0036)] * 4, 4, "shine", NONE, w, front=UP, tint=GOLD, kind=METAL)
 
 
@@ -537,7 +540,7 @@ def _reporter(m, over):          # a many-pocketed vest over a cream shirt with 
     # the camera: silver top, black leather, a proper lens, the flash
     for sg in (1, -1): lay(m, sh, [(sg * 2.5, 1.350), (sg * 1.75, 1.354), (sg * 1.12, 1.346), (sg * .70, 1.302), (sg * .46, 1.225), (sg * .39, 1.15), (sg * .40, 1.105)], .0085, off + .010, "leather", tint="#23242a", gloss=.5, n=12)
     o, F = frame(sh, 0, 1.075, off + .040); w = lambda p: {"Chest": .55, "Spine": .45}; X, Y, Z = F; F = (np.array([1., 0, 0]), UP, np.array([0, 0, 1.])); X, Y, Z = F; box(m, o, (.146, .078, .052), F, "leather", NONE, w, bevel=.010, tint="#25262d", gloss=.35, uvs=(.2, .2, .8, .8)); box(m, o + Y * .044, (.142, .022, .046), F, "shine", NONE, w, bevel=.006, tint=SILVER, kind=METAL); box(m, o + Y * .060 + Z * .002, (.046, .022, .040), F, "shine", NONE, w, bevel=.006, tint=SILVER, kind=METAL)
-    L = [(.020, .040), (.030, .041), (.032, .036), (.050, .036), (.052, .039), (.062, .039), (.064, .033)] if m.q > .5 else [(.020, .040), (.062, .038)]; m.tube([o + Z * z - Y * .004 for z, _ in L], [(r, r) for _, r in L], 16, "plain", NONE, w, front=UP, tint="#1b1c22", gloss=.7); m.sheet([[o + Z * z - Y * .004 + (X * math.cos(a) + Y * math.sin(a)) * r for a in np.linspace(0, 2 * PI, m.cols(14) + 1)] for z, r in ((.061, 0), (.060, .018), (.057, .031), (.063, .034))], lambda i, j: (.5, .5), w, "plain", NONE, gloss=1.0, wrap=True, tint=lambda i, j: ((.62, .80, 1.0), (.30, .45, .82), (.10, .12, .24), (.10, .10, .12))[i])
+    L = [(.020, .040), (.030, .041), (.032, .036), (.050, .036), (.052, .039), (.062, .039), (.064, .033)] if m.q > .7 else [(.020, .040), (.031, .041), (.032, .036), (.062, .039), (.064, .033)] if m.q > .5 else [(.020, .040), (.062, .038)]; m.tube([o + Z * z - Y * .004 for z, _ in L], [(r, r) for _, r in L], 16, "plain", NONE, w, front=UP, tint="#1b1c22", gloss=.7); m.sheet([[o + Z * z - Y * .004 + (X * math.cos(a) + Y * math.sin(a)) * r for a in np.linspace(0, 2 * PI, m.cols(14) + 1)] for z, r in ((.061, 0), (.060, .018), (.057, .031), (.063, .034))], lambda i, j: (.5, .5), w, "plain", NONE, gloss=1.0, wrap=True, tint=lambda i, j: ((.62, .80, 1.0), (.30, .45, .82), (.10, .12, .24), (.10, .10, .12))[i])
     if m.q > .5: m.ball(o + X * -.012 + Y * .009 + Z * .064, (.007, .007, .002), 7, 2, "plain", NONE, w, up=Z, tint=WHITE); box(m, o + X * .048 + Y * .034 + Z * .024, (.034, .020, .006), F, "shine", NONE, w, bevel=.002, tint="#f4f8ff", kind=METAL); m.ball(o + X * -.050 + Y * .058, (.010, .006, .010), 8, 3, "shine", NONE, w, tint="#d8483c", gloss=.8); m.ball(o + X * .050 + Y * .058, (.012, .006, .012), 8, 3, "shine", NONE, w, tint=STEEL, kind=METAL); box(m, o + X * -.052 + Y * .010 + Z * .027, (.022, .012, .004), F, "plain", ACC, w, bevel=.002, gloss=.5)
     o, F = frame(sh, .80, 1.212, off + .004); F = turned(F, -.05); plate(m, o, F, rect(.104, .062), .005, "plain", NONE, tint="#fffdf6", kind=CLOTH, gloss=.4); plate(m, o - F[1] * .008, F, rect(.098, .034, .002), .0062, card=PRESS, tint=WHITE); box(m, o + F[1] * .022, (.105, .015, .0125), F, "plain", ACC, torso_w, bevel=.002, gloss=.4)
 
@@ -560,10 +563,10 @@ def _mayor(m, over):          # the mayor's suit: charcoal, a satin collar, an i
         P = np.array([sh.at(sg * a, y, off) for a, y in Q]); D = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); cord(m, sh, [(sg * a, y) for a, y in Q[::60]] + [(0, 1.118)], .004, off - .002, 12, 4, "shine", kind=METAL, tint="#ffffff", slot=ACC); d = D[-1] - .030; i = 0; step = .034 if m.q > .7 else .039 if m.q > .5 else .075
         while d > (.02 if m.q > .7 else .10):
             j = int(np.argmin(np.abs(D - d))); a, y = Q[j]; n = sh.normal(sg * a, y); t = P[min(299, j + 3)] - P[max(0, j - 3)]; t /= np.linalg.norm(t); F = (t, np.cross(n, t), n); big = i % 2 == 0
-            plate(m, P[j], F, disc(.0185 if big else .0125, 9 if m.q > .7 else 6 if m.q > .5 else 5, .0165 if big else .0125), .006, "shine", ACC, tint=WHITE, dome=.001)
+            plate(m, P[j], F, disc(.0185 if big else .0125, 9 if m.q > .7 else 6 if m.q > .5 else 5, .0165 if big else .0125), .006, "shine", ACC, tint=WHITE, dome=.001, rim=not MID(m))
             if big and m.q > .5: m.ball(P[j] + n * .007, (.009, .008, .004), 7, 2, "plain", NONE, torso_w, up=n, tint=BLUE if (i // 2) % 2 == 0 else RED, gloss=1.0)
             d -= step; i += 1
-    o, F = frame(sh, 0, 1.066, off + .004); plate(m, o, F, disc(.052, 32 if m.q > .7 else 24 if m.q > .5 else 8, wave=.0022 if m.q > .5 else 0, k=16 if m.q > .7 else 12), .009, "shine", ACC, tint=WHITE); plate(m, o + F[2] * .009, F, disc(.040, 16), .003, "plain", NONE, torso_w, BLUE, CLOTH, 1.0, .002)
+    o, F = frame(sh, 0, 1.066, off + .004); plate(m, o, F, disc(.052, 32 if m.q > .7 else 20 if m.q > .5 else 8, wave=.0022 if m.q > .5 else 0, k=16 if m.q > .7 else 10), .009, "shine", ACC, tint=WHITE); plate(m, o + F[2] * .009, F, disc(.040, 12 if MID(m) else 16), .003, "plain", NONE, torso_w, BLUE, CLOTH, 1.0, .002)
     if m.q > .5: K = [(-.026, -.012), (.026, -.012), (.027, .002), (.018, .014), (-.018, .014), (-.027, .002)]; plate(m, o + F[2] * .013 - F[1] * .002, F, K, .008, "plain", NONE, torso_w, "#b9793f", CLOTH, .5, .002); [box(m, o + F[2] * .023 + F[0] * x + F[1] * .001, (.003, .024, .003), F, "plain", NONE, torso_w, bevel=.001, tint="#f0cf8a") for x in (-.010, 0, .010)]; plate(m, o + F[2] * .012 - F[1] * .018, F, disc(.032, 10, .004), .004, "shine", ACC, tint=WHITE)
 
 
