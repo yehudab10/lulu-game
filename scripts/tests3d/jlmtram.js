@@ -27,7 +27,7 @@ function analyse(rows) {
   return { rev: revT.length, jump: +jump.toFixed(2), dMin: +Math.min(...ds).toFixed(2), dMax: +Math.max(...ds).toFixed(2), off: rows.filter(r => !r.on).length, n: rows.length, tramMin: +Math.min(...rows.map(r => r.tr)).toFixed(1) };
 }
 module.exports = {
-  name: "jlmtram",
+  name: "jlmtram", fast: "real",      // (the trams run on the DEVICE's clock: rushed frames left them behind: "60 frames later" was under a second, and she rode past the test's patience)
   viewport: { width: 390, height: 844 },
   query: "&enable=town,useit,foot,homes,unstuck,atmos&abroad=il&town=jerusalem",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
