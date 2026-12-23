@@ -10,7 +10,8 @@ module.exports = {
   async run(t) {
     const g = t.game;
     const dev = await t.L(`import("./js/input.js").then(m => { const phone = matchMedia("(hover: none) and (pointer: coarse)").matches; return { phone, device: m.input.device, play: (document.querySelector("#play") || {}).textContent || "" }; })`);
-    t.check("the title: PLAY without a key to press on a phone", dev.phone ? dev.device === "touch" && !/Enter/.test(dev.play) : true, JSON.stringify(dev));
+    // (the test page has a controller plugged in: that one wins over the guess "touch", and its button is shown)
+    t.check("the title: PLAY without a key to press on a phone", dev.phone && dev.device !== "keyboard" && !/Enter/.test(dev.play), JSON.stringify(dev));
     await g(`(ctx.day.debug.DAY.day = -1, true)`); await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.pos`, "on foot at home", 60000)) return;
     await t.frames(40);

@@ -226,7 +226,8 @@ Still slow at a first visit: Schmaltz (its two spotlights make its shaders its o
 - Seventeen doors fetched their room only when pressed, so a first visit went black (all of Gelt Street's, the theater's, The Dent, the Potato Cellar): `foot/index.js › warmAhead`
   asks for every door's now; a spot that isn't walked straight into says `room: id`.
 - The beach's cabana (passed on by newlook-lulu): she lies on the lounger, seen from beside her head, both ways.
-Tests `roomkit`, `firstscreen` new.
+Tests `roomkit`, `firstscreen` new. The run on ce1aee5b: 71 of 75 at once; `firstten` + `day` had to wait for Ima's list, `phonestore2` = mine (a phone with a controller
+already connected began on touch: `input.guessed`), `uisound` once, green alone.
 **`blocksight`, red once by one dot on main:** not reproduced: 130 pictures of Avenue J (40 directions, then 90 with her place and the moment changing), 0 dots; the same
 comparison with a hole made on purpose sees 186,000. The check stays at 0; a red run now prints `why` (does a wider edge cure it, or did something in the street move).
 **Looked at and left:** walking through a doorway sideways the partition hides half of her for a second; upright a room's upper third is plain ceiling.
