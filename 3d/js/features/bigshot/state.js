@@ -11,13 +11,13 @@ if (QP === "1" || QP === "on") SWITCH.on = true;
 if (QP === "0" || QP === "off") SWITCH.on = false;
 if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\bbigshot\b/.test(Q);
 
-const BLANK = () => ({ v: 1, crew: {}, day: null, played: 0, owed: 0, days: 0, last: "", n: 0, hello: 0, spoons: null, ex: {}, mottel: false, cup2: false, hat: false, fries: 0 });
+const BLANK = () => ({ v: 1, crew: {}, day: null, played: 0, owed: 0, days: 0, last: "", n: 0, hello: 0, spoons: null, ex: {}, mottel: false, cup2: false, hat: false, fries: 0, visits: 0, rude: 0, bought: 0, grudge: {}, shops: {} });
 export const S = store("bigshot", BLANK());
 for (const [k, v] of Object.entries(BLANK())) if (S[k] === undefined || (v && typeof v === "object" && (!S[k] || typeof S[k] !== "object"))) S[k] = v;
 for (const id of Object.keys(S.crew)) if (!PEOPLE[id] || !S.crew[id] || !Array.isArray(S.crew[id].done)) delete S.crew[id];
 export const reset = () => { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, BLANK()); saveSoon(); };
 
-export const FORCE = { holy: null, roll: null };            // tests
+export const FORCE = { holy: null, roll: null, rude: null };            // tests
 export const LOG = [];
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(1) }, d)); if (LOG.length > 80) LOG.shift(); };
 export const roll = () => (FORCE.roll != null ? FORCE.roll : Math.random());

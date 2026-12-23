@@ -2,6 +2,7 @@
 //   1  THE ENTOURAGE   koppel.js (hired from a man, one at a time) · crew.js (they walk with her) · car.js (the second car) · talk.js + beats.js
 //      (what they have to say) · spoons.js (not paid: the silverware) · rules.js (pure) · data.js (numbers, lines) · props.js (cup, glasses…)
 //   2  A WHOLE RESTAURANT FOR ONE FRENCH FRY   fry.js + fry-data.js (the pizza shop: "Do you know who I am?")
+//   3  BUYING THE PLACE THAT ANNOYED HER   shop.js + shop-data.js (the storefronts' one-joke shops: an insult, a haggle, a contract, a rule)
 // Wages are a line on THE BILLS (ctx.highlife.addBill: Mr. Zeitlin pays, or doesn't); with highlife off they leave her pocket day by day.
 // Nothing here pays a coin. Dina's mode: none. Shabbos / Yom Tov: they're home. `?bigshot=0` off; tests &enable=…bigshot.
 //
@@ -16,6 +17,7 @@ import { KP, spot as koppelSpot, clearStand, talk as koppelTalk } from "./koppel
 import { T, tick as talkTick, spot as talkSpot, offer, talk, doOne } from "./talk.js";
 import { F as FR, tick as friendsTick, read as readWire, mine as myWire } from "./friends.js";
 import { FR as FRY_, line as fryLine } from "./fry.js";
+import { SH, canBuy, asks, tries, backFor, worth, rudeNow, mine as myShops } from "./shop.js";
 import { SP, spot as spoonSpot, took, clearSpoons, talk as spoonTalk } from "./spoons.js";
 
 // ── a played day: the wage, and what happens when nobody pays it ──
@@ -71,7 +73,9 @@ ctx.bigshot = {
     },
     /** A line she's cutting, with a man in a black suit beside her: how much better it goes (0 = alone). */
     parts(rt) { const f = C.rt === rt ? figOf("berish") : null; if (!f) return 0; try { rt.bubble(pick(PARTS), f.p.obj, 3, { own: true }); } catch (e) { /* */ } return TUNE.dmv; },
+    /** The stores she bought because somebody was rude: [{ id, town, rule, deal }]. */
+    shops: () => myShops().map(id => ({ id, town: S.shops[id].town, rule: S.shops[id].rule, deal: S.shops[id].deal })),
     get open() { return T.next ? Object.assign({}, T.next) : null; },
-    debug: { S, C, V, T, KP, SP, R, FR, FRY: FRY_, fryLine, friendsTick, readWire, myWire, FORCE, LOG, TUNE, SWITCH, PEOPLE, hire, drop, crew, newDay, offer, talk, doOne, koppelTalk, spoonTalk, took, want, dropCar, clearStand, clearSpoons,
+    debug: { S, C, V, T, KP, SP, R, FR, FRY: FRY_, fryLine, SH, canBuy, asks, tries, backFor, worth, rudeNow, friendsTick, readWire, myWire, FORCE, LOG, TUNE, SWITCH, PEOPLE, hire, drop, crew, newDay, offer, talk, doOne, koppelTalk, spoonTalk, took, want, dropCar, clearStand, clearSpoons,
         days(n = 1) { for (let i = 0; i < n; i++) { S.played++; dayTick(); } saveSoon(); return S.played; }, reset() { reset(); clear(); dropCar(); clearStand(); clearSpoons(); T.next = null; T.idle = 0; T.first = true; } },
 };

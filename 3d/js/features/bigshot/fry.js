@@ -98,7 +98,7 @@ async function play(sc, W0) {
     if (i === 0) return waitInLine(sc);
     // "Do you know who I am?"
     rt.lulu.act && rt.lulu.act("point", 1); for (const [k, id] of ["line0", "line1", "line2", "eater"].entries()) { const q = rt.byId[id]; if (q) { rt.bubble(L.who[k], q.p.obj, 1.9, { own: true }); q.p.act("no", 0.9); } await rt.wait(1.1 / FR.fast); if (gone(sc)) return; }
-    const n1 = price(), n2 = deal(), k1 = await rt.choose(sc.S, L.knows, L.whole, op(sc, "server")); if (gone(sc) || k1 !== 0) return waitInLine(sc, k1 < 0);
+    const n1 = price(), n2 = deal(), k1 = await rt.choose(sc.S, L.knows, L.whole, op(sc, "server")); if (gone(sc)) return; if (k1 === 1) { note("mother"); await rt.say(sc.S, L.mother, op(sc, "server")); return; } if (k1 !== 0) return waitInLine(sc, k1 < 0);
     let paid = 0, k = await rt.choose(sc.S, L.price(fmt(n1)), L.priceRows(fmt(n1), fmt(n2) + "?"), op(sc, "server")); if (gone(sc) || k < 0) return;
     if (k === 2) return waitInLine(sc);
     if (k === 0) paid = n1; else { const j = await rt.choose(sc.S, L.haggle(fmt(n2)), L.haggleRows(fmt(n2)), op(sc, "server")); if (gone(sc) || j < 0) return; if (j === 1) return waitInLine(sc); paid = n2; }
