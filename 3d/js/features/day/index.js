@@ -119,7 +119,8 @@ const q_ate = () => { try { return ctx.houseHours.ate(); } catch (e) { return fa
 /** What "home" is for, by the hour. */
 const HOMEWARD = () => (/evening|late/.test(partOf()) || (partOf() === "dinner" && q_ate()) ? "🏠 Home to bed" : "🏠 Home for dinner!");
 /** Ima's line at the door for today's list. */
-function imaLine() {
+/** also: she has just been told the car is hers and when dinner is (the very first start): the list goes on from there. */
+function imaLine(also) {
     ensureToday();
     if (DAY.home) return pick(["Back again? Dinner's in the fridge. Drive SAFE!", "You did everything already — go have FUN. Carefully!"]);
     if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
@@ -128,6 +129,7 @@ function imaLine() {
     const parts = todo.map(it => it.ima), pt = partOf();
     // (by the hour: "Home for dinner!" at a quarter past seven, to somebody getting up from the table, was a mother who had not looked)
     const end = pt === "dinner" ? (q_ate() ? "And not too late!" : "But eat first! It's on the table!") : pt === "evening" || pt === "late" ? "And not too late! I'm sleeping with one eye." : "Home for dinner!";
+    if (also) return `And while you're out: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? ", and " : ""}${parts[parts.length - 1]}! 💕`;
     return `Lulu! ${/dinner|evening|late/.test(pt) ? "What's left" : "Today"}: ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " — and " : ""}${parts[parts.length - 1]}. ${end} 💕`;
 }
 
@@ -450,7 +452,7 @@ ctx.day = {
     next: () => { try { const t = target(); return t && t.it ? { id: t.it.id, icon: t.it.icon, text: t.it.text } : null; } catch (e) { return null; } },
     get complete() { return complete(); },
     get home() { return DAY.home; },
-    imaLine: () => allowed() ? imaLine() : null,
+    imaLine: also => allowed() ? imaLine(also) : null,
     /** 🙅 Not today (📱 / the ✋ at Ima): no list today — no chip, no beacon, no list lines; only its reward is missed. */
     decline: opts => decline(opts),
     /** Changed her mind (📱): today's list is back. */

@@ -126,6 +126,10 @@ function marker() {
     return g;
 }
 
+/** Dina, from the step, before Lulu's first drive ever. */
+const DINA_FIRST = ["If you crash it, can I have your room?", "Drive slow. I'm in your will. I checked.", "I told everybody you know how to drive. Don't make me a liar."];
+// (while Ima sends her off for the first time, nobody else on the street has the floor)
+on("boot", () => { if (ctx.foot && ctx.foot.hushSay) ctx.foot.hushSay(a => D.live && D.first && D.t < 16.5 && ctx.state === "footRun" && !D.left && a !== (home.people.ima || {}).obj && a !== (home.people.dina || {}).obj); });
 function imaSay(text, dur = 3.2) {
     const ima = home.people.ima;
     if (!text || !ima || !ima.obj.visible) return false;
@@ -133,7 +137,7 @@ function imaSay(text, dur = 3.2) {
     D.said++;
     D.imaLine = text;
     // (on foot her own bubbles show; banter's only while driving)
-    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0 });
+    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first });      // (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
     if (ctx.banter && ctx.banter.bubble) return ctx.banter.bubble(text, ima.obj, { dur, y: 1.9, cls: "nice" });
     H.toast(`👩 Ima: ${text}`, "pink");
     return true;
@@ -163,7 +167,7 @@ function startAtHome(opts = {}, alt = null) {
     if (L) L.obj.visible = false;
     D.first = !HS.starts;
     HS.starts++; saveSoon();
-    D.live = true; D.t = 0; D.idleT = 0; D.said = 0; D.moved = false; D.walkT = 0; D.left = false; D.pendingLine2 = null; D.fri = false; D.declined = false;
+    D.live = true; D.dinaSaid = false; D.t = 0; D.idleT = 0; D.said = 0; D.moved = false; D.walkT = 0; D.left = false; D.pendingLine2 = null; D.fri = false; D.declined = false;
     const ima = home.people.ima;
     if (ima) { ima.obj.visible = true; ima.obj.position.copy(home.anchors.door); ima.obj.rotation.y = home.house.rotation.y; }
     const ok = ctx.foot.start("home", {
@@ -199,7 +203,7 @@ function startAtHome(opts = {}, alt = null) {
     // (a Cruise with features/day: Ima reads out today's list instead — after the first-ever "the car's right there")
     // (a real Friday afternoon: the Erev Shabbos Rush is what Ima asks for — getting in the car starts it; features/shabbos)
     const friday = G.mode === "cruise" && ctx.shabbos && ctx.shabbos.atDoor ? ctx.shabbos.atDoor() : false;
-    const dayLine = G.mode === "cruise" && !friday && ctx.day && ctx.day.imaLine ? ctx.day.imaLine() : null;
+    const dayLine = G.mode === "cruise" && !friday && ctx.day && ctx.day.imaLine ? ctx.day.imaLine(D.first) : null;
     const lateLine = isLate() ? pick(IMA.late) : null;
     const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || dayLine || pick(IMA.any);
     D.pendingLine = line;
@@ -278,7 +282,13 @@ hook("hud", dt => {
     D.t += dt;
     peopleTick(dt, "bye");
     if (D.pendingLine && D.t > 0.6) { imaSay(D.pendingLine, D.first ? 4.5 : 4); D.pendingLine = null; }
-    if (D.pendingLine2 && D.t > 5.4) { imaSay(D.pendingLine2, 5); D.pendingLine2 = null; }
+    if (D.pendingLine2 && D.t > 5.4) { imaSay(D.pendingLine2, D.first ? 6 : 5); D.pendingLine2 = null; D.idleT = Math.min(D.idleT, 0); }
+    // (…and one from Dina, once, before the first drive: she was waving in silence)
+    if (D.first && !D.dinaSaid && D.t > 12.2 && !D.left) {
+        D.dinaSaid = true;
+        const dina = home.people.dina;
+        if (dina && dina.obj.visible && ctx.foot && ctx.foot.bubble) ctx.foot.bubble(dina.obj, pick(DINA_FIRST), 4, { y: 1.5, own: true });
+    }
     const car = ctx.foot && ctx.foot.parkedCar;
     const P = home.park, m = marker();
     const lulu = ctx.car.pos;          // (on foot, core's car anchor follows her)
@@ -312,7 +322,7 @@ hook("hud", dt => {
     else if (D.coach) { D.coach = false; coachOff(); }
     ctx.G.coaching = !!D.coach || (D.first && !D.left && input.device === "touch");       // (foot's own tips wait till she's off — one thing to do at a time)
     D.idleT = D.moved ? 0 : D.idleT + dt;
-    if (!D.left && D.said < 3 && D.idleT > (D.first ? 6 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
+    if (!D.left && D.said < 3 && D.idleT > (D.first ? 12 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
 });
 
 // ── pulling out of the driveway: she drives (it's "playing" in all but name), the camera looks up the street ──
