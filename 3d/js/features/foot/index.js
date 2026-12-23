@@ -40,7 +40,7 @@ import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS, LIDS } from "./jump.js";
+import { clearYaw, JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS, LIDS } from "./jump.js";
 import { freeSkeleton } from "../lulu/person.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -2973,6 +2973,8 @@ ctx.foot = {
     addFrame(fn) { FRAMES.push(fn); },
     /** 🚓 ci/robbery: when the cop's hand is on her — fn(charges, chase) → a promise (see caught()) to play a scene first, or null. */
     onCaught(fn) { if (typeof fn === "function" && !CAUGHT.includes(fn)) CAUGHT.push(fn); },
+    /** 🎥 The camera behind her at `at`, as near `yaw` as it can see her from (no tree, no house between): now. */
+    faceClear(at, yaw) { const y = clearYaw(F, at, yaw), c = ctx.cam && ctx.cam.free; if (c) c.yaw = y; return y; },
     /** A low ceiling outdoors: fn(x, z) (world) → its height, 0 = none. The camera stays under it while she's under it. → remove(). */
     addLid(fn) { LIDS.push(fn); return () => { const i = LIDS.indexOf(fn); if (i >= 0) LIDS.splice(i, 1); }; },
     /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */

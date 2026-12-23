@@ -5909,6 +5909,10 @@ asks which device it is on except through three words in `HANDS` (apps/index.js)
 `screen.js` is the card (`H.showScreen`, `cls: "lcomp"`; the pages stand in an element with the class `lphone`, which gives them the phone's pieces — a rule for the handset itself must
 say `.card.lphone`). `inert` things are not in the pad's ring (hud.js › focusables). Turned round, the page is laid out again and what stands in its text boxes is put back.
 
+**Several open at once** (part b): `SEAT.tabs()` = how many the machine she sits at keeps open. `apps/index.js › OPEN` holds `{ id, nav }`; `renderDesk` parks where she is after every
+draw of an app's page, so a touch on a tab is back on the same card; `screen.js › bar()` draws them, their ids are in her save. One app RUNS at a time, as always. Which machine: `state.js › modelAt(place)`
+(hers on her own desks, none = a public one), its numbers in `rules.js › MODELS`; its look through `--lcb / --lcd` (the case), `big1 / big2` (the card's size), `data.js › WALLS` (the desktop).
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.

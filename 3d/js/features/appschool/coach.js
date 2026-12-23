@@ -239,7 +239,7 @@ export function start(id, { again = false, spoken = false } = {}) {
     return show(d.id);
 }
 function fresh(L) {
-    if (WS.D.list.length >= 22) { toast(PLACE.full); return null; }
+    if (WS.D.list.length >= 44) { toast(PLACE.full); return null; }
     let src = L.app; const names = WS.D.list.map(x => x.name), nm = /app "([^"]+)"/.exec(src)[1];
     if (L.app && nm !== "My App" && names.includes(nm)) for (let i = 2; i < 40; i++) if (!names.includes(nm + " " + i)) { src = src.replace(`app "${nm}"`, `app "${nm} ${i}"`); break; }
     return WS.create(src, "try", L.id);

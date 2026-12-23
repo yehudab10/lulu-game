@@ -5,10 +5,11 @@
 // A LEAD: { id, name (as the Map says it), hint (one short line under it), pin (a place id, or { town: id }),
 //   done(c) → she's done it: nobody mentions it · when(c) → not yet / not here otherwise · tier: 1 anybody · 2 she has some
 //   money · 3 she's doing well (talk.js › tierNow) — the lowest tier first, so a new player hears about supper before stocks
+//   hours: [from, to] — a place that shuts: nobody sends her to a dark door (none = it never closes)
 //   say: { kind: [lines] , any: [lines] } (tales.js › KINDS) }
 // `c` = connect's C (stat · visits · coins) + c.been(place) (talk.js remembers the far places).
 
-const L = (id, tier, name, hint, pin, done, any, more = {}) => Object.assign({ id, tier, name, hint, pin, done, say: Object.assign({ any }, more.say || {}) }, more.when ? { when: more.when } : {});
+const L = (id, tier, name, hint, pin, done, any, more = {}) => Object.assign({ id, tier, name, hint, pin, done, say: Object.assign({ any }, more.say || {}) }, more.when ? { when: more.when } : {}, more.hours ? { hours: more.hours } : {});
 
 export const LEADS = [
     // ── tier 1: her own neighbourhood, for nothing or a few coins ──
@@ -18,7 +19,7 @@ export const LEADS = [
     L("lanes", 1, "East Midwood Lanes", "bowling, and Sheldon has opinions", "midwood:lanes", c => c.stat("lanesGames") > 0 || c.visits("lanes") > 0,
         ["You've never bowled at Sheldon's? The shoes are older than you are. Go!", "If you bowl a 200 at the Lanes they put you on the wall. My husband is on the wall. For something else."]),
     L("arcade", 1, "Dovid & Bubbe's arcade", "tickets, prizes, and Bubbe at the counter", "midwood:arcade", c => c.stat("arcadeTickets") > 0 || c.visits("arcade") > 0,
-        ["The arcade on the avenue has a claw machine with my ring in it. Long story. Go win something."]),
+        ["The arcade on the avenue has a claw machine with my ring in it. Long story. Go win something."], { hours: [10, 23] }),
     L("dent", 1, "The Dent", "the old movie theater on Avenue L", "midwood:dent", c => c.visits("dent") > 0 || c.stat("moviesSeen") > 0,
         ["Go to the movies! The Dent, on Avenue L. The N fell off the sign, so now it's 'Now show ng.' We love it.", "They're looking for extras at the Dent, I hear. For the MOVIES. You have a face."]),
     L("coney", 1, "Coney Island", "the Q goes there: a coaster, a wheel, seagulls", "midwood:coneyQ", c => c.been("coney"),
@@ -27,14 +28,14 @@ export const LEADS = [
     L("market", 1, "Glatt Mahal", "the supermarket: samples, and a cart with a mind of its own", { midwood: "midwood:market", lakewood: "lakewood:market" }, c => c.visits("marketStore") > 0,
         ["The new supermarket, Glatt Mahal? They give out SAMPLES. I haven't cooked since Tuesday."]),
     L("pets", 1, "Kvetch & Fetch", "the pet store: somebody small wants to come home with you", "petstore:midwood", c => c.stat("petsAdopted") > 0 || c.visits("petstore") > 0,
-        ["There's a parrot at the pet store who insults people in three languages. It's the best show in town.", "You live alone in that room? Get a cat. A cat listens. A cat doesn't CARE, but it listens."]),
+        ["There's a parrot at the pet store who insults people in three languages. It's the best show in town.", "You live alone in that room? Get a cat. A cat listens. A cat doesn't CARE, but it listens."], { hours: [9, 20] }),
     L("coach", 1, "The Mazel Trails coach", "to the other town, and you can sleep on the way", { midwood: "midwood:coach", lakewood: "lakewood:coach" }, c => c.stat("coachRides") > 0,
         ["You don't have to drive between towns! There's a coach. The man sleeps. Not the driver. The man next to you."]),
     L("farm", 1, "Kugel Acres", "goats, eggs, and a goose with a grudge", "hw:farm", c => c.stat("farmVisits") > 0,
         ["Off the highway there's a farm. The goats will eat your sleeve. My kids still talk about it. So does my sleeve."],
         { say: { food: ["My eggs come from the farm off the highway, Kugel Acres. You could pick your own. You could bring ME some."] } }),
     L("greenhouse", 1, "The Greenhouse", "at Kumquat Park: Mrs. Kern teaches you to make an app", "hw:campus", c => c.stat("metKern") > 0,
-        ["Make your OWN app! Mrs. Kern, the greenhouse at Kumquat Park. She taught my husband. My HUSBAND.", "My neighbor's boy made an app. A lady in a greenhouse taught him, off the highway. It knows when the kugel's done."]),
+        ["Make your OWN app! Mrs. Kern, the greenhouse at Kumquat Park. She taught my husband. My HUSBAND.", "My neighbor's boy made an app. A lady in a greenhouse taught him, off the highway. It knows when the kugel's done."], { hours: [7, 20] }),
     L("gym", 1, "Pincus's Gym", "a ring, a rope, and Pincus yelling", "midwood:ruckusgym", c => c.stat("ringWins") > 0 || c.visits("ruckusgym") > 0,
         ["Somebody bothering you? Go see Pincus at the gym. He's seventy-nine. He's NEVER been bothered."]),
     L("cityhall", 1, "City Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
@@ -54,7 +55,7 @@ export const LEADS = [
         ["Go to school! Kollege is right on the avenue. My son went. Now he's unemployed with a DIPLOMA."], { say: { ima: ["The Kollege is on Avenue J. I drove past it twice this week. Slowly. With the brochure."] } }),
     L("office", 2, "Gold Star ABA", "an office job with a ladder to climb", "midwood:corp_aba", c => c.stat("careersHired") > 0, ["They're hiring at Gold Star, on the avenue. You start with the coffee, and one day you ARE the coffee."]),
     L("hotel", 2, "The TKA Hotel", "a room by the runway, and a pool", "jfk:hotel", c => c.stat("hotelVisits") > 0, ["There's a hotel at the airport where you swim and watch the planes. I went for one night. I live there now. In my mind."]),
-    L("kumquat", 2, "Kumquat Park", "where the phones come from", "hw:campus", c => c.stat("campusVisits") > 0, ["You know the phone people have a whole PARK? Off the highway. Everybody's happy there. It's unsettling."]),
+    L("kumquat", 2, "Kumquat Park", "where the phones come from", "hw:campus", c => c.stat("campusVisits") > 0, ["You know the phone people have a whole PARK? Off the highway. Everybody's happy there. It's unsettling."], { hours: [7, 20] }),
     L("israel", 2, "A flight to Israel", "a passport from City Hall first, then JFK", "hw:jfk", c => c.been("israel") || c.stat("abroadStamps") > 0,
         ["You have an aunt in Jerusalem and you're standing HERE? Get a passport! City Hall, then the airport.", "My daughter's in Israel for the year. She says the falafel ruined her. In a good way."],
         { say: { ima: ["Ruchie asks when you're coming to Jerusalem. Every Friday. I say 'soon.' I've been saying 'soon' since you were nine."] } }),
@@ -88,6 +89,7 @@ export function pickLead(o) {
         let ok = true;
         try { ok = !l.done(o.c) && (!l.when || !!l.when(o.c)); } catch (e) { ok = false; }
         const t = o.told[l.id];
+        if (o.hour != null && l.hours && (o.hour < l.hours[0] || o.hour >= l.hours[1] - 0.5)) return;
         if (!ok || (t && o.now - t.at < o.again) || (o.here && pinOf(l, o.town) === o.here)) return;
         const own = l.say[o.kind], pool = own || l.say.any, n = t ? t.n : 0;
         L_.push({ lead: l, text: pool[n % pool.length], n, own: !!own, i });
