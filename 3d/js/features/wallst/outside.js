@@ -109,13 +109,13 @@ on("boot", () => {
     for (const id of ["gelt1", "gelt2", "gelt3", "bway1", "broke1", "plaza1"]) ctx.foot.addSpot({
         r: 2.4, short: "BUY",
         pos: () => { const c = OUT.S && there() && OUT.S.carts.find(k => k.id === id); if (!c) return null; const p = W(c.x + c.fx * 1.3, c.z + c.fz * 1.3); return { x: p.x, z: p.z }; },
-        label: () => { const c = OUT.S && OUT.S.carts.find(k => k.id === id); return c ? ({ knish: "🥔 The knish cart", coffee: "☕ The coffee cart", shine: "👞 The shoe shine", news: "🗞️ The newsstand" })[c.kind] : ""; },
+        label: () => { const c = OUT.S && OUT.S.carts.find(k => k.id === id); return c ? ({ knish: "🥔 Order at the knish cart", coffee: "☕ Order at the coffee cart", shine: "👞 Get a shoe shine", news: "🗞️ Buy at the newsstand" })[c.kind] : ""; },
         act: () => { const c = OUT.S && OUT.S.carts.find(k => k.id === id); if (c) buyAt(c); },
     });
     ctx.foot.addSpot({
         r: 3.2, short: "LOOK",
         pos: () => { const g = OUT.S && there() && OUT.S.goat; if (!g) return null; const p = W(g.x, g.z); return { x: p.x, z: p.z }; },
-        label: () => "🐐 The Stubborn Goat",
+        label: () => "🐐 Look at the Stubborn Goat",
         act: () => say("", pick(["THE STUBBORN GOAT. Tourists rub its horns for luck. The horns are very shiny. The luck is unconfirmed.", "A plaque: 'It doesn't go up. It doesn't go down. It just stands there and eats your portfolio.'", "Someone's tied a little sign to its tie: NOT ADVICE."]), { emoji: "🐐" }),
     });
 });

@@ -83,8 +83,8 @@ function buildGrill(rt) {
     rt.person("diner2", "npcWoman", { x: -W / 2 + 0.95, z: 1.8, ry: Math.PI / 2 }, { name: "a fund manager on her third phone", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#4a148c", Bottom: "#212121" } });
     rt.every(9, 15, r2 => { const s = r2.byId[pick(["diner1", "diner2"])]; if (s && !r2.busy) r2.bubble(pick(DINERS), s.p.obj, 2.8); });
     const nextPlate = pool(PLATES);
-    rt.hot({ id: "plates", x: -W / 2 + 2.9, z: -0.4, r: 1.0, label: "🍽️ The signed plates", action: r2 => r2.say("", nextPlate(), { emoji: "🍽️", color: "#5d1f1a" }) });
-    rt.hot({ id: "locker", x: W / 2 - 1.3, z: 0.1, r: 1.2, label: "🥩 The aging locker", action: r2 => { tone(180, 0.3, "sine", 0.03); return r2.say("", pick(["Forty days in a fridge with a window. The steaks look proud. They earned it.", "A little brass plate on each one. One says RESERVED: MR. FEINBERG. It's been reserved since spring."]), { emoji: "🥩", color: "#8d2a2a" }); } });
+    rt.hot({ id: "plates", x: -W / 2 + 2.9, z: -0.4, r: 1.0, label: "🍽️ Read the signed plates", action: r2 => r2.say("", nextPlate(), { emoji: "🍽️", color: "#5d1f1a" }) });
+    rt.hot({ id: "locker", x: W / 2 - 1.3, z: 0.1, r: 1.2, label: "🥩 Look in the aging locker", action: r2 => { tone(180, 0.3, "sine", 0.03); return r2.say("", pick(["Forty days in a fridge with a window. The steaks look proud. They earned it.", "A little brass plate on each one. One says RESERVED: MR. FEINBERG. It's been reserved since spring."]), { emoji: "🥩", color: "#8d2a2a" }); } });
     // Mr. Faivel at the stand: a table is "always full" — unless she is somebody (ci/highlife's hook answers first)
     //  (gate("grill", rt → { act(rt) } | { line }) answers first — ci/highlife's invitation, the slip in his hand)
     const faivel = r2 => { const g = askGate("grill", r2); if (g && typeof g.act === "function") return g.act(r2); if (g && g.line) return r2.say("Mr. Faivel (the maître d')", g.line, { emoji: "🤵", color: "#212121", person: r2.byId.maitre }); return r2.say("Mr. Faivel (the maître d')", lineFor({ mayor: ["Madam Mayor. Your table is the one with the candle. It's always the one with the candle."], ceo: ["For you, a booth. A good booth. Not by the kitchen. Never by the kitchen."], crook: ["We are… full. Very full. Full for the rest of the year. Good evening."], any: ["We are full tonight. And tomorrow. We are full in a philosophical sense.", "Do you have a reservation? Do you have a reason? Do you have a famous uncle?"] }), { emoji: "🤵", color: "#212121", person: r2.byId.maitre }); };
@@ -154,7 +154,7 @@ function buildGoat(rt) {
     rt.hot({ id: "tv", x: 1.6, z: D / 2 - 1.2, r: 1.1, label: "📺 Watch the close", action: r2 => r2.say("", pick(["The board goes red, then green, then red. A man at the bar cheers for all three.", "THE CLOSE. Somebody turns the sound up. It's just a man shouting numbers. Everyone nods."]), { emoji: "📺", color: "#263238" }) });
     // the bar: ctx.buzz's drink when it's on (its own spot and line), else a seltzer — a coin sink either way
     rt.hot({ id: "goatBar", x: 2.2, z: 0.2, r: 1.2, who: "barkeep",
-        label: () => (ctx.buzz && ctx.buzz.on && ctx.buzz.barLabel ? ctx.buzz.barLabel() || "🍺 The bar" : "🥤 A seltzer at the bar"),
+        label: () => (ctx.buzz && ctx.buzz.on && ctx.buzz.barLabel ? ctx.buzz.barLabel() || "🍺 Order at the bar" : "🥤 Order a seltzer at the bar"),
         action: r2 => (ctx.buzz && ctx.buzz.on && ctx.buzz.bar ? ctx.buzz.bar(r2) : r2.say("Yossel", "Seltzer. On the house — no, on YOU. Two coins.", { emoji: "🥤", color: "#2e7d32", person: r2.byId.barkeep })) });
     runHooks("goat", rt);
 }

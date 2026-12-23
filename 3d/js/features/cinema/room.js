@@ -36,7 +36,7 @@ const ZEL = { x: H.W / 2 - 0.75, z: -11.9 };
 function build(rt) {
     const D = buildHouse(rt), B = rt.data.dent = { D, rt, film: null, fid: null, score: new Score(), cap: new Caption(), seat: null, lastS: null, strikes: 0, said: {}, house: 1, turn: null, sweep: null, corn: () => S.corn }; R.rt = rt; hold(true);
     const z = rt.person("zelig", "npcMan", { x: ZEL.x, z: ZEL.z, ry: -Math.PI / 2 }, { name: L.who, collide: false, colors: { Top: "#F5E6C8", Bottom: "#3E2D22", Hair: "#BDBDBD" } }); B.zelig = z;
-    rt.hot({ id: "zelig", x: H.W / 2 - 2.9, z: -11.9, r: 1.7, who: "zelig", label: () => (upstairs(showing()) ? "🔔 Nobody. He's upstairs, being the projector" : "🎟️ Zelig: tickets and popcorn"), action: r => counter(r) });
+    rt.hot({ id: "zelig", x: H.W / 2 - 2.9, z: -11.9, r: 1.7, who: "zelig", label: () => (upstairs(showing()) ? "🔔 Nobody. He's upstairs, being the projector" : "🎟️ Ask Zelig for tickets and popcorn"), action: r => counter(r) });
     rt.hot({ id: "seat", x: 0, z: 0, r: 1.2, label: "💺 Sit here", enabled: r => { const h = r.hots.find(q => q.id === "seat"), s = near(r); B.near = s; if (!s) return false; h.x = s.x > 0 ? 1.3 : -1.3; h.z = s.z; return true; }, action: r => sit(r, B.near) });
     rt.hot({ id: "balcony", x: -H.W / 2 + 0.85, z: -12.5, r: 1.3, label: "🪢 Step over the rope", action: async r => { if (await r.choose("", L.balcony, ["Go up", "Leave it"], { emoji: "🪢" }) === 0) return sit(r, { balcony: true, x: 1.6, z: H.zw + 1.5, r: -1 }); } });
     rt.every(8, 15, r => { const p = r.lulu.obj.position; if (r.busy || p.z > H.zw) return; r.bubble(pick(Job.lobby() || LOBBY), new THREE.Vector3(-3.5, 1.9, -11.1), 3); }, { first: 3 });

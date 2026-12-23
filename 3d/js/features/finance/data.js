@@ -129,7 +129,7 @@ export const HOST = { name: "Mr. Feivish", job: "the broker", colors: { Top: "#1
 
 /** Everything people say. */
 export const L = {
-    desk: "📈 The investment desk",
+    desk: "📈 Ask at the investment desk",
     deskShut: "A card on the desk: BACK MONDAY AT 9. THE MARKET IS ALSO BACK MONDAY AT 9.",
     deskNight: "A card on the desk: CLOSED. THE MARKET IS CLOSED. GO HOME. (signed) FEIVISH.",
     greet: "Nickel & Dime, at your service. Coins only, play money only, and nothing I say is advice. I say that a lot. It's on my mug.",

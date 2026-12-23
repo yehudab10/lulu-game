@@ -348,14 +348,14 @@ export default defineInterior({
                 return rt.say("Officer Pomerantz", DESK(), Object.assign({ person: rt.byId.deskcop }, COP_S));
             } });
         rt.hot({ id: "fines", spot: "fines", r: 1.2,
-            label: () => { const f = wantedFee(); return f ? `🧾 Settle charges · ${f} 💰` : "🧾 Fines window (record clean ✓)"; },
+            label: () => { const f = wantedFee(); return f ? `🧾 Settle charges · ${f} 💰` : "🧾 Ask at the fines window (record clean ✓)"; },
             action: settleCharges });
         rt.hot({ id: "cell", spot: "cell", who: "perp", r: 1.5, label: "🦹 Talk to the perp", action: async rt => {
             rt.data.rattle = 0.8;
             await rt.say("The Schmear", PERP(), Object.assign({ person: rt.byId.perp }, PERP_S));
         } });
         rt.hot({ id: "board", spot: "board", r: 1.5, label: "📌 Read the MOST WANTED board", action: rt => { rt.data.board.redraw(); return rt.say("Most Wanted", BOARD(), BOARD_S); } });
-        rt.hot({ id: "coffee", spot: "coffee", r: 1.3, label: "☕ Precinct coffee", action: async rt => {
+        rt.hot({ id: "coffee", spot: "coffee", r: 1.3, label: "☕ Try the precinct coffee", action: async rt => {
             const s = rt.spot("coffee"), at = new THREE.Vector3(s.x, 1.1, s.z - 0.9);
             for (let i = 0; i < 8; i++) rt.particles.emit(at.x, 0.8, at.z - 0.2, rand(-0.1, 0.1), rand(0.3, 0.6), 0, 0.05, 1.2, "#ECEFF1", -0.2);
             if (rt.onceToday("coffee")) {

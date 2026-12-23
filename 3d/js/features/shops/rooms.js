@@ -176,7 +176,7 @@ function* build(rt, kind) {
         const fx = 2.7, fz = -D / 2 + 0.38;
         col("coffee", fx - 0.45, fx + 0.45, -D / 2, fz + 0.32);
         const cup = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.045, 0.035, 0.1, 10)), M("#FFFFFF")); cup.visible = false; rt.add(cup);
-        ctx.usables.attach(rt, { id: "coffee", kind: "buy", what: "coffee", label: "☕ A coffee · 1 💰", x: fx, z: fz + 1.0, r: 0.7,
+        ctx.usables.attach(rt, { id: "coffee", kind: "buy", what: "coffee", label: "☕ Pour a cup from the urn · 1 💰", x: fx, z: fz + 1.0, r: 0.7,
             onUse: (r, u, st, remote) => {
                 if (remote) return;
                 if (!wallet.spend(1)) { r.bubble("*eyes the urn* …no coin for coffee. She inhales deeply instead. Free.", r.lulu.obj, 2.6); return; }

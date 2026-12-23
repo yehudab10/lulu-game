@@ -41,10 +41,10 @@ export const GOODS = {
     platter:  { icon: "🍱", name: "The Kiddush Platter (60 pieces)", price: 38, perk: "fed", mins: 120, does: "🍽️ Fed for 2 hours (it feeds a shul)", look: "platter" },
     deli:     { icon: "🥪", name: "Pastrami on rye", price: 12, perk: "fed", mins: 40, does: "🍽️ Fed for 40 min — a lost heart comes back every minute", look: "deli" },
     cholent:  { icon: "🍲", name: "Thursday-night cholent", price: 9, perk: "fed", mins: 60, does: "🍽️ Fed for an hour (it's Thursday-night cholent: it stays with you)", look: "cholent" },
-    kugel:    { icon: "🥔", name: "A square of potato kugel", price: 5, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "kugel" },
+    kugel:    { icon: "🥔", name: "A square of potato kugel", price: 5, heal: true, does: "❤️ +1 heart (one snack each time you play)", look: "kugel" },
     icecoff:  { icon: "🧋", name: "Glatt Mahal iced coffee (a gallon)", price: 6, perk: "coffee", does: "☕ walks + runs 15% faster for 8 min", look: "gallon" },
     bamba2:   { icon: "🥜", name: "Bamba, the 12-pack", price: 11, perk: "fed", mins: 25, does: "🍽️ Fed for 25 min — a lost heart comes back every minute", look: "bag" },
-    pickles:  { icon: "🥒", name: "A pickle from the barrel", price: 3, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "pickle" },
+    pickles:  { icon: "🥒", name: "A pickle from the barrel", price: 3, heal: true, does: "❤️ +1 heart (one snack each time you play)", look: "pickle" },
 };
 export const STOCK = {
     mktDeli:  { goods: ["deli", "cholent", "kugel"], rare: "pickles", special: ["deli", "cholent", "kugel"] },

@@ -42,7 +42,7 @@ module.exports = {
     const deskHot = `${room}.hots.find(h => h.id === "finDesk")`;
 
     await step("the desk is there", async () => {
-      t.check("📈 ONE ✋ 'The investment desk' in the bank lobby", await g(`!!${deskHot} && ${room}.hots.filter(h => h.id === "finDesk").length === 1 && ${deskHot}.label === "📈 The investment desk"`));
+      t.check("📈 ONE ✋ 'The investment desk' in the bank lobby", await g(`!!${deskHot} && ${room}.hots.filter(h => h.id === "finDesk").length === 1 && ${deskHot}.label === "📈 Ask at the investment desk"`));
       t.check("🪑 a desk + two chairs built in the room", await g(`!!${room}.data.finDesk && ${room}.data.finChairs.length === 2`));
       t.check("👔 Mr. Feivish is in (11 o'clock)", await g(`!!${room}.byId.finHost`));
       t.check("💼 the broker role is registered with careers (from features/finance)", await g(`!!${D}.ROLES.broker && ${D}.ROLES.broker.ranks.length === 5 && ${D}.SWITCH.broker === true`));

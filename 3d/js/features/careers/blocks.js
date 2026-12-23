@@ -183,7 +183,7 @@ on("interior:enter", e => {
     const rt = current();
     if (!rt || !rt.hot) return;
     try { buildMap(rt); } catch (er) { console.error("[careers] blocks map", er); return; }
-    if (on_()) rt.hot({ id: "blocks", x: MAP.x, z: MAP.z - 0.9, r: 1.1, who: "owner", label: () => "🗺️ The blocks", action: rt2 => mapMenu(rt2) });      // (only for the family: anyone else sees a map on an easel)
+    if (on_()) rt.hot({ id: "blocks", x: MAP.x, z: MAP.z - 0.9, r: 1.1, who: "owner", label: () => "🗺️ Look at the map of the blocks", action: rt2 => mapMenu(rt2) });      // (only for the family: anyone else sees a map on an easel)
 });
 on("interior:exit", () => { BK.map = null; });
 

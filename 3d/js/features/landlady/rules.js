@@ -14,6 +14,7 @@ export const TUNE = {
     rivalWarm: 5,        // …or this many kind answers
     // the auction on the lawn (× today's value of the house). Never under `from`: buying there and selling to the realtor (−10 %) loses
     from: 0.97, step: 0.05, jump: 0.15, limit: [1.0, 1.35], over: 1.08, pearls: 0.92,
+    body: 0.34,          // m: half a person's width in the picture (their arms too)
     camSide: 0.6,        // rad: how far behind Lulu the lens stands while they talk (0 = straight from the side)
     offerShare: 0.95,    // what she pays for one of Lulu's houses (× value; the realtor's way is 0.90)
 };

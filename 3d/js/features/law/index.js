@@ -28,6 +28,7 @@ import { pullOver } from "./bust.js";
 import "./arrest.js";
 import "./jail.js";
 import "./court.js";
+import "./aftermath.js";         // …and what people say about it afterwards
 import { S, addWanted } from "./rules.js";
 import { law, run, setPullOver, captureRide } from "./service.js";
 import { crewApi, partnersApi } from "./crew.js";

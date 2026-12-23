@@ -222,7 +222,7 @@ export default defineInterior({
             return rt.say("Water fountain", FOUNTAIN(), WATER);
         } });
         rt.hot({ id: "clock", spot: "clock", r: 1.3, label: "🕰️ Check the clock", action: rt => { tone(880, 0.06, "triangle", 0.1); return rt.say("The hallway clock", CLOCK(), CLOCK_S); } });
-        rt.hot({ id: "locker", spot: "locker", r: 1.4, label: "🧢 Lost-and-found lockers", action: rt => { tone(220, 0.1, "square", 0.12); return rt.say("Lost & found", LOCKER(), LOCK_S); } });
+        rt.hot({ id: "locker", spot: "locker", r: 1.4, label: "🧢 Dig in the lost-and-found lockers", action: rt => { tone(220, 0.1, "square", 0.12); return rt.say("Lost & found", LOCKER(), LOCK_S); } });
 
         // ── the class bell → a wave of kids; paper airplanes; runners ──
         d.runners = [];

@@ -64,7 +64,7 @@ export const lobbyDef = defineInterior({
             action: rt => rt.say("The Clerk", clerkLine(), Object.assign({ person: rt.byId.clerk }, CLERK_S)) });
         rt.hot({ id: "bailiff", spot: "bailiffTalk", who: "bailiff", r: 1.4, label: "👮 Talk to the bailiff",
             action: rt => rt.say("The Bailiff", bailiffLine(), Object.assign({ person: rt.byId.bailiff }, BAILIFF_S)) });
-        if (d.shloime) rt.hot({ id: "bench", spot: "bench", who: "bench0", r: 1.6, label: "🍼 Shloime (and the baby)", action: async rt => {
+        if (d.shloime) rt.hot({ id: "bench", spot: "bench", who: "bench0", r: 1.6, label: "🍼 Talk to Shloime (and the baby)", action: async rt => {
             await rt.say("Shloime", hearingToday() ? pick(BENCH_SHLOIME) : pick(BENCH_DONE_TODAY), { person: rt.byId.bench0, emoji: "🧔", color: "#1565C0" });
             if (!rt.disposed) await rt.say("Baby Gitty", pick(BABY), { person: rt.byId.bench1, emoji: "👶", color: "#F06292" });
         } });
@@ -73,10 +73,10 @@ export const lobbyDef = defineInterior({
         if (town === "midwood") {
             // (in front of his bench — the other bench's talk spot, mirrored)
             const b2 = rt.spots.bench2 || { x: 3.4, z: 1.95 }, bh = rt.spots.bench || { z: 3.0 };
-            rt.hot({ id: "abba", x: b2.x, z: bh.z, who: "abba", r: 1.6, label: "👨 Abba?!",
+            rt.hot({ id: "abba", x: b2.x, z: bh.z, who: "abba", r: 1.6, label: "👨 Talk to Abba?!",
                 action: rt => rt.say("Abba", MW_ABBA[(CS.abbaL++) % MW_ABBA.length], { person: rt.byId.abba, emoji: "👨", color: "#EF6C00" }) });
         }
-        rt.hot({ id: "portrait", spot: "portrait", r: 1.3, label: "🖼️ The portrait", action: rt => rt.say("Lulu", portraitLine(), { emoji: "🖼️" }) });
+        rt.hot({ id: "portrait", spot: "portrait", r: 1.3, label: "🖼️ Look at the portrait", action: rt => rt.say("Lulu", portraitLine(), { emoji: "🖼️" }) });
         // Courtroom 2B's docket (features/places courts.js — cases are data: Shloime's in Lakewood, others can be added)
         const onDocket = () => caseIn(town) || (town === "lakewood" ? caseById("shloime") : null);
         rt.hot({ id: "docket", spot: "docket", r: 1.4, label: "📋 Read today's docket", action: rt => {
@@ -84,7 +84,7 @@ export const lobbyDef = defineInterior({
             return rt.say("Today's docket", (c ? docketText(c) + "\n" : "") + docketLine(), { emoji: "📋", color: "#6D4C41" });
         } });
         rt.hot({ id: "doors2b", spot: "doors2b", r: 1.4,
-            label: () => { const c = caseIn(town); return c && hearingToday(c) ? (c.label || `⚖️ Sit in on the hearing (${c.title})`) : "🚪 Courtroom 2B"; },
+            label: () => { const c = caseIn(town); return c && hearingToday(c) ? (c.label || `⚖️ Sit in on the hearing (${c.title})`) : "🚪 Try the door of Courtroom 2B"; },
             action: async rt => {
                 const c = caseIn(town);
                 // into 2B: today's hearing (a scene on the courtroom set) — then back out here
@@ -96,7 +96,7 @@ export const lobbyDef = defineInterior({
                     : town === "lakewood" && caseDone() ? ["🔒 Locked. A crayon drawing is taped to the door: a baby, a man, a lady, and a VERY large bailiff. ❤️"] : null;
                 return rt.say("Courtroom 2B", lines ? pick(lines) : doorsLine(), { emoji: "⚖️", color: "#4E342E" });
             } });
-        rt.hot({ id: "fountain", spot: "fountain", r: 1.2, label: "💧 The water fountain", action: rt => rt.say("Lulu", fountainLine(), { emoji: "💧", color: "#0277BD" }) });
+        rt.hot({ id: "fountain", spot: "fountain", r: 1.2, label: "💧 Try the water fountain", action: rt => rt.say("Lulu", fountainLine(), { emoji: "💧", color: "#0277BD" }) });
         // ✋ the free end of the far hallway bench (ci/roomuse — features/usables: sit and wait for your case like everyone)
         if (ctx.usables && ctx.usables.attach) ctx.usables.attach(rt, { id: "bench", kind: "sit", what: "bench", x: 2.2, z: 2.75, r: 0.6, seat: { x: 2.2, z: 1.9, ry: 0 }, col: "bench1" });
         rt.hot({ id: "detector", spot: "detector", r: 1.0, label: "🚨 Walk through the metal detector", action: async rt => {
