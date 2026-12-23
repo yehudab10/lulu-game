@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "6823427ef44cdcf2",
+ "key": "799380281bf7eb18",
  "builds": [
   {
-   "at": 1798033681823,
+   "at": 1798035445671,
    "files": [
     "core-kept.fb099b3737.js",
     "spatial.7b0be482e9.js",
@@ -62,7 +62,7 @@
     "hotel-plane.b1d75f9e6d.js",
     "life-radio.1b765bee35.js",
     "crime-cart.a253a4bf21.js",
-    "cityhall-story.ecab931c42.js",
+    "cityhall-story.85fa3e1712.js",
     "cars-index.b5825b7760.js",
     "yeshiva-index.674bb9c8ea.js",
     "lulu-device.ac1d3a49b0.js",
@@ -73,7 +73,7 @@
     "jerusalem-clock.798adb1187.js",
     "ilhotel-data.432dfc31de.js",
     "react-data.4f753bcc7f.js",
-    "highlife-index.b5c032ba5f.js",
+    "highlife-index.0d9d978083.js",
     "farm-animals.e106de6077.js",
     "tamper-rules.eb3994f3bd.js",
     "phonestore-data.5e3b33873e.js",
@@ -109,11 +109,11 @@
     "bugreport-index.02c5ef12b2.js",
     "connect-tales.c955be8399.js",
     "app.991293d1f3.js",
-    "phone.225d9e633c.js",
-    "net.b9c6a3e364.js",
-    "names.e4d6ab168e.js",
+    "rooms.908cefc89d.js",
     "main.e07d306af6.js",
-    "rooms.908cefc89d.js"
+    "names.e4d6ab168e.js",
+    "phone.225d9e633c.js",
+    "net.b9c6a3e364.js"
    ]
   },
   {
