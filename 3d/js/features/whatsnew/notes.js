@@ -24,6 +24,8 @@ export const NOTES = [
         text: "NU. opened on Broadway. The man won't say the price out loud. Buy a piece, and hang it anywhere you own. Mind which way is up." },
     { id: "nu-mop", date: "2026-12-23", kind: "secret", emoji: "🪣", title: "The woman with the mop", hint: "Somebody at that gallery paints better than the gallery.",
         text: "Zlata copies anything on NU.'s walls: hang it, pass it off, or swap it in while Mr. Nu reads. Thefts, an adjuster who looks." },
+    { id: "gesheft-more", date: "2026-12-23", kind: "small", emoji: "🎈", title: "Mr. Gesheft has more ideas", where: "midwood:gesheft",
+        text: "Water balloons for both sides of a hedge. Every potato in town. A very comfortable jail. Ask him what else he's got." },
     { id: "mr-gesheft", date: "2026-12-23", kind: "big", emoji: "🎩", title: "A man with bad ideas", where: "midwood:gesheft",
         text: "Mr. Gesheft stands by an empty shop in Midwood. He sells keys. Pickle juice, potholes, shoes for a goose who doesn't want any. Oh dear." },
     { id: "hoch-air", date: "2026-12-23", kind: "small", emoji: "🚁", title: "Up in a helicopter", where: "midwood:chopper",

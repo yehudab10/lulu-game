@@ -22,13 +22,18 @@ The engine + five: the miracle cure, Fixler's Tires, Quick Shmear Loans, Tante's
 ### Money (evilrules + money-benchmark)
 One careful scheme: +790 … +900 (bar 951). The best run of hundreds: ~1,900. Twelve in a row, however she plays: a loss. Never closing: always ends badly.
 
-## Next, in this order
-1. 🚔 The jail's contract, paid by the head, and one day hers is one (through law / fedprison's hooks).
-2. 🎈 Water balloons to both sides of a block's feud (played: a delivery between two porches). 3. 🥔 Every potato in town the week of the latkes. 4. 🧘 The retreat.
+## Landing 2 (2026-12-23) — built, ON
+The Cozy Cell Company (paid by the head: tickets at the window) · Neutral Balloons (both sides of a hedge: the delivery) · All the Potatoes (the stack) · The Quiet Driveway
+(the breathing class and the paper), and the note left in her computer for the raid. Row 98's list is done.
+Decided: the retreat has no clinic, no ice bath, no longevity (ci/bunker's); the door is never locked, there is only a closing ceremony, in March. The jail is a made-up company with mints, no
+real prison, no politics. The potatoes never name a holiday: "the week everybody fries". The feud is over a hedge and it is water.
+
+## Left / ideas
+The power cut + candles as a third thing for Kalman (through features/tamper). The shelves fill the moment she has worked (now: when she next walks in). A made-good shop's own small street party.
 Also: her own shop (playershops) as a front; Ima at the table with more than a tale; a friend seeing the sign.
 
 ## For store/RESUBMIT_18PLUS.md (block D is 3,995 of 4,000: it doesn't fit; the coordinator decides what goes)
-"Cartoon villain businesses run by the player (a fake cure that is pickle juice, a crooked tire shop, a loan shark parody, a pyramid scheme of aunts, a fake charity with one goose): satire, fictional names, no real product or advice; they end badly or with refunds."
+"Cartoon villain businesses run by the player (a fake cure that is pickle juice, a crooked tire shop, a loan shark parody, a pyramid scheme of aunts, a fake charity with one goose, a joke jail, a retreat that takes minivans): satire, fictional names, no real product or advice; they end badly or with refunds."
 
 ## Tests
-`evilrules` (node) · `evil` (the key → the till → people → a buyer) · `evilwork` (the label, upright) · `evilstreet` (the shovel, the couch) · `evilmore` (the party, the picture) · `evilends` (upright) · `talkrules`, `moneybench`, `whatsnew`.
+`evilrules` (node) · `evil` (the key → the till → people → a buyer) · `evilwork` (the label, upright) · `evilstreet` (the shovel, the couch) · `evilmore` (the party, the picture) · `evilrest` (tickets, sacks, breathing) · `evilsplash` (the balloons, upright) · `evilends` (upright) · `talkrules`, `moneybench`, `whatsnew`.
