@@ -216,6 +216,6 @@ export function shadowOf(S) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d"), d = g.createImageData(256, 64);
     for (let i = 0; i < 256; i++) for (let j = 0; j < 64; j++) { const u = i / 255 * (S.L + 12) - 6, v = (j / 63 - 0.5) * (S.w * 2 + 12), w = u < 0 || u > S.L ? 0 : halfAt(S, u) * 0.86, e = Math.max(0, Math.abs(v) - w, -u, u - S.L + 4), k = Math.max(0, 1 - e / 5.5); d.data[(j * 256 + i) * 4 + 3] = 165 * k * k; d.data[(j * 256 + i) * 4 + 2] = 28; d.data[(j * 256 + i) * 4 + 1] = 14; }
     g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c), q = new THREE.PlaneGeometry(S.L + 12, S.w * 2 + 12); q.rotateX(-Math.PI / 2); q.translate(S.L / 2, 0.1, 0);
-    const m = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 })); m.renderOrder = 1; m.name = "Yacht_shade"; m.userData.free = () => { t.dispose(); m.material.dispose(); };
+    const m = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.renderOrder = 1; m.name = "Yacht_shade"; m.userData.free = () => { t.dispose(); m.material.dispose(); };
     return m;
 }

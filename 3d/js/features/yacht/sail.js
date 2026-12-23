@@ -106,7 +106,7 @@ export function horn() {
 // ══ the trip ══
 css("yacht-sail", `
 body.yacht-sail #footPad, body.yacht-sail #padHint, body.yacht-sail #touchExtra > button:not([id^="tx_ya"]) { display: none !important; }
-body.yacht-sail #stickZone { display: block; } body.yacht-sail .foot-chip { display: none !important; }`);
+body.yacht-sail #stickZone span { visibility: hidden; } body.yacht-sail .foot-chip { display: none !important; }`);
 addTouchButton({ id: "yaHorn", emoji: "📯", label: "HORN", action: "honk", visible: () => SL.on && SL.phase === "sail" });
 addTouchButton({ id: "yaView", emoji: "🎥", label: "VIEW", action: "camera", visible: () => SL.on && SL.phase === "sail" });
 addTouchButton({ id: "yaHome", emoji: "⚓", label: "GO HOME", action: "back", visible: () => SL.on && SL.phase === "sail" });
@@ -180,7 +180,7 @@ function camera(dt, me) {
     const O = (x, y, z, to) => to.set(ORIGIN.x + x, y, ORIGIN.z + z), lead = K.turnRate * 1.5;
     if (SL.phase === "cast" || SL.phase === "dock") { O(BERTH.x - 30, 7 + SL.pt * 0.5, BERTH.z - 26, _v); O(BERTH.x + 14, 4, K.z, _l); fov = tall ? 78 : 58; }
     else if (SL.view === 0) { const a = K.a + SL.yaw + lead * 0.6, d = S0.L * (tall ? 0.62 : 0.5) + 24, h = (S0.L * 0.17 + 13) * (1 + SL.pitch * 0.9), p = SEA.at(K, S0.L * 0.34), q = SEA.at(K, S0.L * 0.86 + 12); O(p.x - Math.cos(a) * d, Math.max(4, h), p.z - Math.sin(a) * d, _v); O(q.x, 1.5, q.z, _l); if (Math.abs(SL.yaw) > 0.05) { const c = SEA.at(K, S0.L * 0.45); O(c.x + Math.cos(a) * 20, 4, c.z + Math.sin(a) * 20, _l); } }
-    else if (SL.view === 1) { _v.set(HELM.u - (tall ? 4.4 : 3.9), HELM.y + 2.15, 0.95); B.ship.localToWorld(_v); const a = K.a + SL.yaw + lead * 0.4; _l.set(_v.x + Math.cos(a) * 30, _v.y - 3.4 - SL.pitch * 14, _v.z + Math.sin(a) * 30); fov = tall ? 74 : 60; }
+    else if (SL.view === 1) { _v.set(HELM.u - (tall ? 4.4 : 3.9), HELM.y + (tall ? 2.35 : 2.15), tall ? 0.45 : 0.95); B.ship.localToWorld(_v); const a = K.a + SL.yaw + lead * 0.4; _l.set(_v.x + Math.cos(a) * 30, _v.y - 3.4 - SL.pitch * 14, _v.z + Math.sin(a) * 30); fov = tall ? 74 : 60; }
     else { const p = SEA.at(K, S0.L + 20 + (tall ? 14 : 0), -26 - SL.yaw * 20), q = SEA.at(K, S0.L * 0.5); O(p.x, 5 + SL.pitch * 10 + 3, p.z, _v); O(q.x, 6, q.z, _l); fov = tall ? 76 : 58; }
     if (!SL.c) { SL.c = _v.clone(); SL.l = _l.clone(); } else { const k = 1 - Math.exp(-dt * (SL.view === 1 && SL.phase === "sail" ? 14 : 2.6)); SL.c.lerp(_v, k); SL.l.lerp(_l, 1 - Math.exp(-dt * (SL.view === 1 ? 14 : 4))); }
     cam.position.copy(SL.c); if (SL.shake > 0) { SL.shake = Math.max(0, SL.shake - dt * 1.6); const s = SL.shake * SL.shake * 0.9; cam.position.x += Math.sin(SL.t * 61) * s; cam.position.y += Math.sin(SL.t * 73) * s; }

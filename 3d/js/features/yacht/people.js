@@ -129,3 +129,8 @@ addPiece("towed", b => {
     const off = action({ id: "towed", u: -7.6, v: 0, y: 0, r: 2.6, always: true, label: "READ THE HARBOR'S SIGN", act: () => luluSays(next("towed", L.towedSay), 3.4) });
     return { tick(dt, t) { g.position.y = Math.sin(t * 1.2) * 0.12; g.rotation.set(Math.sin(t) * 0.06, 0, Math.cos(t * 0.8) * 0.06); }, dispose() { off(); g.removeFromParent(); g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); Bd.tex.dispose(); Bd.mat.dispose(); } };
 });
+on("boot", () => {
+    const P = ctx.pins; if (!P || !P.add) return; const hidden = () => !live() || !(ctx.coney && ctx.coney.in()) || !!S.towed;
+    P.add({ id: "coney:yacht", name: "The yacht", icon: "🛥️", cat: "town", town: "coney", local: [BERTH.x - 8, BERTH.z], sub: "over the plank from the pier", essential: true, hidden });
+    P.add({ id: "coney:knotkin", name: "Knotkin Yachts", icon: "🛥️", cat: "town", town: "coney", local: [KNOTKIN_AT.x - 2, KNOTKIN_AT.z], sub: "a man with a folding table", essential: true, hidden: () => !live() || !(ctx.coney && ctx.coney.in()) });
+});

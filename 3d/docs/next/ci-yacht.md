@@ -31,4 +31,4 @@ same place on both screens, whoever's ship each of them sees.
 - Events: `yacht:bought` · `yacht:sold` · `yacht:aboard` · `yacht:trip` · `yacht:horn` · `yacht:hit` · `yacht:towed` · `yacht:dinner` · `yacht:blocked`.
 
 ## Done
-(nothing yet)
+- 2026-12-23: steps 1 + 2 (the ship, the broker, the decks, the room, THE BILLS; the wheel, the round, the horn). ON.
