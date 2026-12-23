@@ -12,7 +12,7 @@ const CLEAR = 1.6;
 const STRIPES = [["#E53935", "#FFFFFF"], ["#1E88E5", "#FFFFFF"], ["#FDD835", "#FB8C00"], ["#43A047", "#FFFFFF"], ["#8E24AA", "#F8BBD0"]];
 
 export function dressBeach(rt) {
-    const D = dresser(rt), low = D.low;
+    const D = dresser(rt), low = D.low; D.hasClock();      // (no wall here: a clock two metres wide hung over the sand)
     const pts = [...Object.values(rt.spots || {}), ...(rt.hots || [])].filter(p => p && p.x != null && p.z != null);
     const clear = (x, z, r = CLEAR) => {
         if (pts.some(p => Math.hypot(p.x - x, p.z - z) < r)) return false;
@@ -21,12 +21,15 @@ export function dressBeach(rt) {
     };
 
     // ── umbrellas over towels (striped canopies from 8 wedges), a beach chair or two beside them ──
-    const umb = (x, z, k) => {
-        D.cluster("umb" + k);
-        const [a, b] = STRIPES[k % STRIPES.length];
-        D.cyl(0.03, 2.3, "#ECEFF1", x, 1.15, z, { seg: 6 });
-        for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4; D.box(0.62, 0.04, 0.5, i % 2 ? a : b, x + Math.cos(ang) * 0.5, 2.18, z + Math.sin(ang) * 0.5, { ry: -ang, rz: 0.32 * Math.cos(0), rx: 0 }); }
+    // (each canopy a piece of its own: it turns see-through when the lens is under it or behind it, the towel and the chair stay)
+    const canopy = (x, z, a, b, n) => {
+        D.cluster("umb" + n); D.cyl(0.03, 2.3, "#ECEFF1", x, 1.15, z, { seg: 6 });
+        for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4; D.box(0.62, 0.04, 0.5, i % 2 ? a : b, x + Math.cos(ang) * 0.5, 2.18, z + Math.sin(ang) * 0.5, { ry: -ang, rz: 0.32, rx: 0 }); }
         D.sph(0.07, a, x, 2.32, z);
+    };
+    const umb = (x, z, k) => {
+        const [a, b] = STRIPES[k % STRIPES.length];
+        canopy(x, z, a, b, k); D.cluster("under" + k);
         D.box(0.8, 0.012, 1.7, b === "#FFFFFF" ? a : b, x + 0.55, 0.012, z + 0.3, { ry: 0.25 });
         if (!low) {           // a folding chair: a slanted back + a seat, wooden arms
             const cx = x - 0.75, cz = z - 0.1;      // (they all sat with their backs to the sea)
@@ -35,6 +38,10 @@ export function dressBeach(rt) {
         }
         D.col(x - 0.12, x + 0.12, z - 0.12, z + 0.12);
     };
+    // (the set's own three were part of meshes as long as the beach, which can't fade: under one of them half the picture was its cloth)
+    const OWN = [[-1.5, -1.8, "#FF5252"], [9.6, 1.2, "#FFB300"], [-14.8, 2.5, "#40C4FF"]];
+    fold(rt, /^Bch(Umb|StripeWhite|Pole)/, (m, V) => { const o = V.y > 0.05 && OWN.find(q => Math.hypot(V.x - q[0], V.z - q[1]) < 1.55); if (!o) return false; V.set(o[0], -0.2, o[1]); return true; });
+    OWN.forEach(([x, z, c], i) => canopy(x, z, c, "#FFFFFF", "Own" + i));
     let k = 0;
     for (const [x, z] of [[-12.5, -2.5], [-8.5, -4.2], [-5.0, 1.5], [5.5, -4.5], [13.5, -3.0], [-14.0, 2.5], [14.0, 3.0], [-10.5, 4.2], [7.0, 3.6]]) {
         if (k >= (low ? 4 : 7)) break;
@@ -84,26 +91,27 @@ export function dressBeach(rt) {
         D.decal(sign, 0.9, 0.6, sx, 1.75, sz + 0.05); D.col(sx - 0.1, sx + 0.1, sz - 0.1, sz + 0.1);
     }
     hut(rt, D); inland(D, low);
-    return D.finish();
+    const F = D.finish();
+    rt.set.scene.traverse(o => { if (/^Dress_umb/.test(o.name)) { o.userData.fadeOk = true; o.userData.wallLike = false; } });      // (tall as a wall, but nothing the lens has to stop at)
+    return F;
 }
 
+/** Move corners of the set's merged meshes: at(material name, V in the room) changes V → true, or leaves it → false. (On copies: the model stays.) */
+function fold(rt, mats, at) {
+    const V = new THREE.Vector3(); rt.root.updateMatrixWorld(true);
+    rt.root.traverse(o => {
+        const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !mats.test(m.name || "")) return;
+        const g = o.geometry, p = g.attributes.position, inv = o.matrixWorld.clone().invert(); let n = null;
+        for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!at(m.name, V)) continue; if (!n) n = p.clone(); V.applyMatrix4(inv); n.setXYZ(i, V.x, V.y, V.z); }
+        if (n) { const q = rt.own(g.clone()); q.setAttribute("position", n); q.computeBoundingSphere(); q.computeBoundingBox(); o.geometry = q; }
+    });
+}
 /** The lifeguard's lookout. The set's was a closed red box: he stood walled in, with his hair coming out of the roof. The roof goes up, the
  *  box comes off, and there are a rail to lean on, four posts and a view. */
 function hut(rt, D) {
-    const X = 5.2, Z = -1.75, F = 2.31, V = new THREE.Vector3();
-    rt.root.updateMatrixWorld(true);
-    rt.root.traverse(o => {
-        const m = o.isMesh && !Array.isArray(o.material) && o.material, k = m && /^Bch(Red|Tower)|^Glass/.exec(m.name || ""); if (!k) return;
-        const g = o.geometry, p = g.attributes.position, inv = o.matrixWorld.clone().invert(); let n = null;
-        for (let i = 0; i < p.count; i++) {
-            V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
-            if (Math.abs(V.x - X) > 1.1 || Math.abs(V.z - Z) > 1.1 || V.y < 2.36) continue;
-            if (!n) n = p.clone();
-            if (k[1] === "Tower" && V.y > 3.4) V.y += 0.98; else V.set(X, 2.2, Z);      // (the roof up · the box, its window and the sill folded into the floor)
-            V.applyMatrix4(inv); n.setXYZ(i, V.x, V.y, V.z);
-        }
-        if (n) { const q = rt.own(g.clone()); q.setAttribute("position", n); q.computeBoundingSphere(); q.computeBoundingBox(); o.geometry = q; }
-    });
+    const X = 5.2, Z = -1.75, F = 2.31;
+    // (the roof up · the box, its window and the sill folded into the floor)
+    fold(rt, /^Bch(Red|Tower)|^Glass/, (m, V) => { if (Math.abs(V.x - X) > 1.1 || Math.abs(V.z - Z) > 1.1 || V.y < 2.36) return false; if (/Tower/.test(m) && V.y > 3.4) V.y += 0.98; else V.set(X, 2.2, Z); return true; });
     D.cluster("hut");
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) D.box(0.09, 2.2, 0.09, "#FFFFFF", X + sx * 0.78, F + 1.1, Z + sz * 0.66);
     for (const [w, d, x, z] of [[1.6, 0.05, 0, 0.68], [0.05, 1.36, -0.79, 0], [0.05, 1.36, 0.79, 0]]) { D.box(w, 0.62, d, "#E53935", X + x, F + 0.36, Z + z); D.box(w + 0.05, 0.06, d + 0.05, "#FFFFFF", X + x, F + 0.7, Z + z); }
