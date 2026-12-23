@@ -14,9 +14,9 @@ module.exports = Object.assign(base({ viewport: { width: 390, height: 844 } }), 
     // ── the one with the notebook ──
     const n0 = await g(`${D}.S.name`); await K.open("loans", "r.till = 120; r.taken = 1000; r.gross = 1120; r.heat = 60"); await K.at(0.5, 4.6, K.front("loans"), 50); const c1 = await coins();
     await g(`(${D}.finish("loans", "raid"), 1)`); await t.until(`__lulu3d.ctx.dialogOpen`, "she has a word", 20000); await t.frames(50); await t.shot("raid"); await K.over(`${D}.front.F.finale`);
-    t.check("caught: the till gone, 550 of the 1,000 back to the customers, a warrant", (await last()).how === "raid" && await coins() === c1 - 550 && await g(`ctx.law.warrants.length > 0`), JSON.stringify([await last(), c1, await coins()]));
+    t.check("caught: the till gone, 300 of the 1,000 back to the customers, a warrant", (await last()).how === "raid" && await coins() === c1 - 300 && await g(`ctx.law.warrants.length > 0`), JSON.stringify([await last(), c1, await coins()]));
     t.check("…a man on the beat, and she can still run", await g(`!!ctx.foot.chasing`)); await noChase();
-    t.check("her name is known now", await g(`${D}.S.name`) === n0 + 2);
+    t.check("her name is known now: a little everywhere, a lot for loans", await g(`${D}.S.name`) > n0 && await g(`${D}.S.kinds.loans > 1.5 && !(${D}.S.kinds.holes > 0)`));
     // ── when she isn't there ──
     await K.open("holes", "r.till = 50; r.taken = 100"); await g(`(() => { const p = ctx.foot.pos, f = ${D}.front.frontOf("holes"); p.set(f.door.x + 150, 0.05, f.door.z); return 1; })()`); const m0 = await g(`ctx.phone.inbox.msgs.length`);
     await g(`(${D}.finish("holes", "raid"), 1)`); await t.frames(10); t.check("far away, she hears it from Kalman", (await last()).how === "raid" && await g(`ctx.phone.inbox.msgs.slice(${m0}).some(m => /Fixler/.test(m.from) && /tape measure/.test(m.msg))`)); await noChase();

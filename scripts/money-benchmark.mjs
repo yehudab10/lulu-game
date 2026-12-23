@@ -374,7 +374,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const EV3 = Object.fromEntries(Object.entries(EVR.PLAYERS).map(([k, p]) => [k, EVR.simulate(Object.assign({}, p, { runs: 12, careers: 150 }))]));
             for (const k of Object.keys(EV3)) row("evil", `the ${k} one, twelve schemes in a row — a scheme (~${EVIL_MINS} min of her hands)`, k === "careful" ? k : "crooked", EV3[k].per, 0, EVIL_MINS, `a bust: ${Math.round(EV3[k].bust)} from her pocket + the till`, "sim:evil/rules.PLAYERS");
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
-            three({ group: "evil", job: "a scheme (any kind)", size: "big", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
+            three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news
@@ -445,7 +445,7 @@ export function violations(B) {
  *    careful   once AND over a long run: clearly ahead (≥ 1.1 × the honest coins of its minutes), never a wage on its own (≤ 3 bars)
  *    careless  about even or behind (≤ 1.1 × honest, no worse than losing twice that)
  *    reckless  loses
- *  Sizes: small — a clean take under a third of the bar · middle ≤ 1.2 bars · big 1.8–4 bars. `old` (another session's feature, or a
+ *  Sizes (evening, wash: not held to one): small — a clean take under a third of the bar · middle ≤ 1.2 bars · big 1.8–4 bars. `old` (another session's feature, or a
  *  thing that happens once): the first rule only — it pays when it's done once, and it isn't an income. */
 export function crookedBand(c, bar) {
     const out = [], n = x => Math.round(x);

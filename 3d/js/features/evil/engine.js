@@ -52,7 +52,7 @@ export function end(id, how, o = {}) {
     if (how === "closed" || how === "sold") { out.got = r.till + (how === "sold" ? o.n || 0 : 0); r.taken += r.till; r.till = 0; if (out.got > 0) wallet.add(out.got); }
     else if (how === "raid") { out.back = Math.min(wallet.coins | 0, R.backOf(r)); if (out.back > 0) wallet.spend(out.back); r.till = 0; }
     else if (how === "sorry") { out.back = R.sorryCost(r); if (!wallet.spend(out.back)) return null; r.till = 0; }
-    S.name = R.nameAfter(S.name, how);
+    R.nameAfter(S, id, how, R.paidShare(r));
     delete S.runs[id]; S.after[id] = { front: r.front, how, day: S.played };
     if (S.task && S.task.id === id) S.task = null;
     if (id === "holes" && how === "sorry") S.holes = [];
@@ -102,7 +102,7 @@ export function tick(dt) {
     if (!live()) return;
     const d = today();
     if (S.day !== d) {
-        if (S.day != null) { S.played++; S.name = Math.max(0, S.name - 1 / TUNE.name.fade); for (const k in S.after) if (S.played - S.after[k].day >= 2) delete S.after[k]; }
+        if (S.day != null) { S.played++; R.lieLow(S); for (const k in S.after) if (S.played - S.after[k].day >= 2) delete S.after[k]; }
         S.day = d; save();
     }
     if (!running().length || !playing() || holy()) return;
