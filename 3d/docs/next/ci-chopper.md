@@ -53,6 +53,8 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 1. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).
 
 ## What to know
+- A site is built all or nothing (`index.js › build` / `raise`): on the highway the people's models may not be loaded yet, and a build that broke halfway was tried again every 0.4 s (3,100 draws). `folk()` waits for them now; `airport` runs with the helicopter on.
+- `airport` › "pushing the runway fence = the joke" is red on plain main too (faa6360c, 2 of 2): the event fires, the check looks too late.
 - Test in a separate worktree (`git worktree add --detach ../lulu-test <sha>`): runlocal reads the files you are editing.
 - `scripts/chopper/look.js` steps the trip by hand between pictures, so bubbles pile up there; in the game they don't.
 - The five-limb townspeople have no Head: a hat goes on `limbs.Body`.

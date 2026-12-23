@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { ctx, on, emit, hook, pick, css } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
+import { models, ensureModels } from "../../models.js";
 import { choose, say as dlgSay } from "../../core/dialog.js";
 import { addTouchButton } from "../../input.js";
 import { LAP } from "../../world.js";
@@ -68,8 +69,16 @@ function standAt() {
 /** The roof he may not land on in the town she's in. */
 function hallAt(town) { const D = HALLS[town], P = D && placer(town, C.exitS); if (!P) return null; const o = P.w(D.x, D.z), h = P.h(D.h), c = Math.cos(h), s = Math.sin(h), w = (x, y, z) => new THREE.Vector3(o.x + x * c + z * s, y, o.z - x * s + z * c), p = w(D.pad.x, D.pad.y, D.pad.z); return { town, kind: "ledge", exitS: C.exitS, s: C.exitS, h, at: o, w, front: D.front, ladder: [-7, 0, 16.8], pad: { x: p.x, y: p.y, z: p.z, h, s: C.exitS } }; }
 const HELI_H = { midwood: 0.55, lakewood: 2.6, jfk: 2.6, manhattan: 2.6, coney: 0.5 };         // (how it stands on its pad: on the roof half toward the street, in the field with its nose to the open side, away from the trees)
+const FOLK = [...new Set([HOCH, CREW, PERL, MORT].map(d => d.key))];
+/** The people of a site have to be there before it is built (on the highway nobody may have needed them yet). → true when they are */
+function folk() { if (FOLK.every(k => models[k])) return true; if (!C.asked) { C.asked = true; ensureModels(FOLK).catch(e => console.warn("[chopper] people", e)).finally(() => { C.asked = false; }); } return false; }
+/** All of it or nothing: what a failed build left standing goes, or every new try would add another one. */
 function build(town) {
-    drop(); const T = siteAt(town, ctx.town.exitS != null ? ctx.town.exitS : C.exitS); if (!T) return; for (const m of Object.values(mats())) keep(m, "shared");
+    drop(); const T = siteAt(town, ctx.town.exitS != null ? ctx.town.exitS : C.exitS); if (!T) return;
+    try { raise(town, T); } catch (e) { C.site = null; for (const c of [...(T.cols || []), ...(T.hcols || [])]) c.r = 0; if (T.heli) T.heli.dispose(); for (const p of T.people || []) p.obj.removeFromParent(); if (T.group) disposeObj(T.group); throw e; }
+}
+function raise(town, T) {
+    for (const m of Object.values(mats())) keep(m, "shared");
     const g = T.group = T.kind === "deck" ? new THREE.Group() : T.kind === "roof" ? buildBase() : town === "jfk" || town === "manhattan" ? buildStand({ pier: town === "manhattan" }) : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
     T.cols = []; for (const [x, z, r] of g.userData.solid || []) { const p = T.w(x, 0, z), c = wall(T, p.x, p.z, r); if (c) T.cols.push(c); }
     T.heli = buildHeli(); T.heli.paint(...Own.paint(S)); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
@@ -91,7 +100,7 @@ on("chunk:build", ({ chunk }) => { const T = C.site; if (T && T.walls) for (cons
 function standHere() {
     if (!live() || !ctx.airport || (ctx.town && ctx.town.active)) return; const T = C.site, jfk = T && T.town === "jfk"; if (T && !jfk) return; const at = ctx.airport.ready ? standAt() : null;
     if (jfk) { if (!at || at.exitS !== T.exitS || (!R.on && Math.abs(ctx.car.s - T.s) > JFK.near * 2)) drop(); return; }
-    if (!at || (R.on && R.on.to.town !== "jfk") || Math.abs(ctx.car.s - at.s) > JFK.near) return; try { build("jfk"); arriveSite(); } catch (e) { console.error("[chopper] jfk", e); }
+    if (!at || (R.on && R.on.to.town !== "jfk") || Math.abs(ctx.car.s - at.s) > JFK.near || C.bad === at.exitS || !folk()) return; try { build("jfk"); arriveSite(); } catch (e) { C.bad = at.exitS; console.error("[chopper] jfk", e); }
 }
 /** The helicopter where it stands is solid (its body, its tail), up there it isn't: walkers and lenses go round it. */
 function solid(T, on) {

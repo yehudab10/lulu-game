@@ -191,7 +191,7 @@ function follow(r, dt) {
 }
 /** The town she is going to must stand before she gets there (and the one she left be let go): build it in slices, slow down if it isn't ready. */
 function hold(r, left) {
-    r.wait = false; if (r.sky) { if (r.sky === "out" && !r.ready) { try { r.ready = r.ahead(); } catch (e) { r.ready = false; if (!r.err) { r.err = true; console.error("[chopper] ahead", e); } } r.wait = !r.ready && left < 900; } return; } const T = ctx.town, id = r.to.town; if (id === "jfk") { r.wait = left < 700 && !(ctx.airport && ctx.airport.ready); return; } if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
+    r.wait = false; if (r.sky) { if (r.sky === "out" && !r.ready) { try { r.ready = r.ahead(); } catch (e) { r.ready = false; if (!r.err) { r.err = true; console.error("[chopper] ahead", e); } } r.wait = !r.ready && left < 900; } return; } const T = ctx.town, id = r.to.town; if (id === "jfk") { r.wait = left < 700 && !(ctx.airport && ctx.airport.ready && ctx.chopper.site() && ctx.chopper.site().town === "jfk"); return; } if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
     if (left < 5200 && !(T.active)) { const ok = T.prebuild(id, r.to.exitS, left < 1500 ? 9 : 3); r.wait = !ok && left < 700; }
 }
 
