@@ -1,6 +1,6 @@
 // 🏁 What a friends' race costs at its start (ci/polish-engine): two real pages on the LOCAL relay, the lobby, the host picks Race.
 //   node scripts/smooth/racestart.js [--tier medium] [--runs 1] [--query "&…"] [--out f.json] [--enable all|party,atmos,play]
-// Per page: every frame ≥ 250 ms from the lobby to 20 s after GO (what state, how much of it waited for shaders), the longest
+// Per page: every frame ≥ 250 ms from the lobby to 12 s after GO (what state, how much of it waited for shaders), the longest
 // time it sent nothing, how many programs it linked, how late its GO was, and whether the host changed.
 // Software drawing: the seconds are this machine's; compare only with another run here.
 const fs = require("fs"), http = require("http"), path = require("path");
@@ -19,7 +19,7 @@ const PROBE = ({ s2, s3 }) => {
   localStorage.setItem("luluSaveV2", JSON.stringify(s2)); localStorage.setItem("lulu3dSave", JSON.stringify(s3));
   const M = window.__rs = { progs: [], frames: [], sends: [], links: 0, wait: 0, waits: {}, host: [] };
   const P = WebGL2RenderingContext.prototype;
-  const link = P.linkProgram; P.linkProgram = function (p) { M.links++; M.progs.push([performance.now(), p]); return link.apply(this, arguments); };
+  const link = P.linkProgram; P.linkProgram = function (p) { M.links++; M.progs.push([performance.now(), p, M.inFrame ? 1 : 0, (new Error().stack.match(/js\/[\w\/]+\.js:\d+/g) || []).slice(0, 3).join(" < ")]); return link.apply(this, arguments); };
   for (const f of ["getProgramParameter", "getShaderParameter", "getProgramInfoLog", "getShaderInfoLog", "getActiveUniform", "getUniformLocation"]) { const o = P[f]; P[f] = function (a, b) { const t = performance.now(); try { return o.apply(this, arguments); } finally { const d = performance.now() - t; M.wait += d; const k = f + (f === "getProgramParameter" ? ":" + b : ""); M.waits[k] = (M.waits[k] || 0) + d; } }; }
   const send = WebSocket.prototype.send; WebSocket.prototype.send = function () { M.sends.push(performance.now()); return send.apply(this, arguments); };
   const raf = window.requestAnimationFrame.bind(window);
@@ -36,9 +36,10 @@ const PROBE = ({ s2, s3 }) => {
   const server = await serve(), relay = await startRelay(), base = `http://127.0.0.1:${server.address().port}/3d/?test&enable=${EN}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&mpurl=${encodeURIComponent(relay.url)}${Q}`;
   const all = [];
   for (let run = 0; run < RUNS; run++) {
-    const browser = await chromium.launch({ args: ["--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--enable-precise-memory-info"] });
+    const browsers = [];          // (one browser each: two pages of one browser share a graphics process, and each waits for the other's work: no phone does)
+    const launch = async () => { const b = await chromium.launch({ args: ["--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--enable-precise-memory-info"] }); browsers.push(b); return b; };
     const open = async (name, query, skin) => {
-      const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+      const page = await (await launch()).newPage({ viewport: { width: 844, height: 390 } });
       page.on("pageerror", e => console.log(name, "PAGE ERROR", String(e).slice(0, 300)));
       page.on("console", m => { if (m.type() === "error" && !/fonts|ERR_|Failed to load|net::/.test(m.text())) console.log(name, m.text().slice(0, 300)); });
       await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -60,7 +61,7 @@ const PROBE = ({ s2, s3 }) => {
     await A.g(`(document.querySelector("#pt_act_race") || { click() {} }).click()`); await sleep(500);
     await A.g(`(document.querySelector("#pt_go").click(), true)`);
     for (const p of [A, B]) await p.until(`ctx.state === "playing" && ctx.party._debug.P.goAt`);
-    await sleep(20000);
+    await sleep(12000);
     const row = [];
     for (const p of [A, B]) {
       const M = await p.g(`(({ progs, ...x }) => x)(window.__rs)`), go = await p.g(`ctx.party._debug.P.goAt`), end = await p.g(`performance.now()`);
@@ -70,11 +71,11 @@ const PROBE = ({ s2, s3 }) => {
         goLate: Math.round(go.party - go.t0), hostChanges: M.host.filter(h => h[0] > p.at).length, long: fr.filter(f => f[1] >= 250).map(f => `${((f[0] - p.at) / 1000).toFixed(1)}s ${f[4]}→${f[5]} ${Math.round(f[1])}ms (${Math.round(f[2])} shaders, ${f[3]} links)`) };
       row.push(r); console.log(`\nrun ${run + 1} ${r.page}: silent ${r.silent} ms (at ${r.silentAt}) · worst frame ${r.worst} ms · shaders ${r.shaderMs} ms, ${r.links} links (${r.linksBefore} before) · GO late ${r.goLate} ms · host changes ${r.hostChanges}`);
       for (const l of r.long) console.log("   " + l);
-      if (V) for (const x of await p.g(`(() => { const who = ${WHO}, by = new Map(L3.renderer.info.programs.map(p => [p.program, p])); return window.__rs.progs.filter(x => x[0] > ${p.at}).map(x => { const q = by.get(x[1]); return ((x[0] - ${p.at}) / 1000).toFixed(1) + "s " + (q ? q.type + " " + q.name + " · " + who(q) : "(gone)"); }); })()`)) console.log("   built " + x);
+      if (V) for (const x of await p.g(`(() => { const who = ${WHO}, by = new Map(L3.renderer.info.programs.map(p => [p.program, p])); return window.__rs.progs.filter(x => x[0] > ${p.at}).map(x => { const q = by.get(x[1]); return ((x[0] - ${p.at}) / 1000).toFixed(1) + "s " + (x[3] || "") + " · " + (q ? q.type + " " + q.name + " [" + q.cacheKey.split(",").slice(-14).join(",").slice(0, 90) + "]" + " · " + who(q) : "(gone)"); }); })()`)) console.log("   built " + x);
       console.log("   waits:", Object.entries(M.waits).filter(x => x[1] > 50).map(([k, v]) => k + " " + Math.round(v)).join(" · "));
     }
     all.push(row);
-    await browser.close();
+    for (const b of browsers) await b.close();
   }
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(all, null, 1));
   relay.kill(); server.close(); process.exit(0);

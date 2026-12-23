@@ -159,7 +159,7 @@ export function lodInfo() { let far = 0, n = 0; for (const l of live) { if (!l.r
 const SH = { live: new Set(), cache: new Map(), mats: new Map(), on: true, frame: 0, dropped: 0 };
 function shMat(side) {
     let m = SH.mats.get(side);
-    if (!m) { m = new THREE.MeshBasicMaterial({ side }); m.name = "ShadowProxy"; SH.mats.set(side, m); }
+    if (!m) { m = new THREE.MeshBasicMaterial({ side }); m.name = "ShadowProxy"; m.userData.shadowOnly = true; SH.mats.set(side, m); }
     return m;
 }
 function shGeometry(list) {
@@ -321,7 +321,7 @@ function sideBatch(side) {
     let sb = PB.sides.get(side);
     if (sb) return sb;
     const mat = new THREE.MeshBasicMaterial({ side });
-    mat.name = "ShadowBatch";
+    mat.name = "ShadowBatch"; mat.userData.shadowOnly = true;
     const m = new THREE.BatchedMesh(128, 16384, 32768, mat);
     m.name = "shadowBatch";
     m.castShadow = true; m.receiveShadow = false; m.visible = false; m.frustumCulled = false;

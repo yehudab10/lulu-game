@@ -6,7 +6,7 @@ import "./core/anim.js";              // (ctx.anim: one-line prop animation on t
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet, tab } from "./core/save.js";
-import { loadModels, loadHomeModels, titleUp, safeCompileAsync } from "./models.js";
+import { loadModels, loadHomeModels, titleUp, safeCompileAsync, warmLoaded } from "./models.js";
 import { World } from "./world.js";
 import { PlayerCar, SKINS } from "./car.js";
 import { Traffic } from "./traffic.js";
@@ -25,7 +25,7 @@ import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
-import { installWarm, warmPass } from "./core/warm.js";
+import { installWarm, warmPass, mayDraw, shadersIn, holdPicture, pictureHeld, warmStats } from "./core/warm.js";
 import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
@@ -38,7 +38,19 @@ let _backT = 0;          // (s of steady travel down the lap)
 const MPH = 2.23694;
 
 // ── renderer / scene ────────────────────────────────────────────────────
+/** A shader is made for what it draws INTO: the bloom's target (HIGH) wants linear colors without tone mapping, the canvas the finished
+ *  ones. renderer.compile() asked "for the canvas" always, so on HIGH everything made ahead was made in vain and built again inside the
+ *  first draw (85 of 172 programs from the start to her street, ci/polish-engine). A caller that has set its own target knows best. */
+function compileForPicture() {
+    const compile = renderer.compile; let stand = null;
+    renderer.compile = function (...a) {
+        if (!post || this.getRenderTarget()) return compile.apply(this, a);
+        this.setRenderTarget(stand || (stand = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })));      // (only "a target or the canvas" counts)
+        try { return compile.apply(this, a); } finally { this.setRenderTarget(null); }
+    };
+}
 const canvas = document.getElementById("scene");
+let post = null;                    // (HIGH: the bloom, core/post.js — applyGraphics)
 const platform = detectPlatform();
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !platform.console, powerPreference: "high-performance" });
 ctx.renderer = renderer;
@@ -50,7 +62,11 @@ ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 installShadowProxies(renderer);      // (MEDIUM / HIGH: a car casts its shadow in one draw — lod.js › shadow proxies)
 installOneDraw(renderer);            // (her car's many parts in one draw — core/onedraw.js)
+compileForPicture();                 // (shaders made ahead: for the target the picture is drawn into)
 safeCompileAsync(renderer);          // (compileAsync that survives a material disposed while it polls — models.js)
+// (three asks the driver for its log after every shader and waits for the answer. The game's tests want it — a broken shader is an error there;
+//  a player's phone doesn't: a program that didn't link still says so, core/warm.js › finish)
+renderer.debug.checkShaderErrors = ctx.TEST ? !/[?&]shaderlog=0\b/.test(location.search) : /[?&]shaderlog=1\b/.test(location.search);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -74,7 +90,6 @@ ctx.lights = { hemi, sun, sunOffset: new THREE.Vector3(-38, 70, -26) };
 nightlightInstall(scene);            // (🌙 the night's soft key: in from the first draw — core/nightlight.js)
 
 /** The graphics tier (core/quality.js) → renderer, shadows, LOD distance, draw distance. */
-let post = null;
 function applyGraphics() {
     const T = resolveTier(renderer, platform).T;
     renderer.setPixelRatio(gfx.pixelRatio * TC.scale);     // (TC.scale: 1, or a test's smaller canvas — core/testclock.js)
@@ -109,6 +124,7 @@ function applySettings() {
     H.refit();
 }
 ctx.applySettings = applySettings;
+ctx.picture = { hold: holdPicture, held: pictureHeld, stats: warmStats };      // (core/warm.js)
 ctx.drawTarget = () => (post && post.scene) || null;      // (what a frame's scene is drawn into: a shader made ahead must be made for it)
 ctx.platform = platform;
 
@@ -154,7 +170,9 @@ async function boot() {
     setDialogGlyph(a => glyph(a));
     emit("boot", ctx);          // features finish their setup here (they can see world/car/traffic now)
     resetRun();
-    renderer.compile(scene, camera);
+    warmPass(renderer);                 // (every shader of the world as it stands: asked for now, built while the title comes up)
+    warmLoaded();                       // (…and of the models that came in before the world had its lights)
+    await shadersIn(renderer, 2500);    // (her car on the loading screen drives on meanwhile, ▶ PLAY can be tapped: the title's first picture then has nothing to wait for)
     H.setLoading(1, "Ready!");
     setTimeout(() => { H.hideLoading(); setState("title"); titleUp(); }, ctx.TEST ? 0 : 250);
     input.onPadChange = connected => {
@@ -339,6 +357,7 @@ function placeSun(p) {
 function present(dt, draw = true) {
     refreshTouchButtons();
     warmPass(renderer);                 // (what was added since the last frame: its shaders, before it is drawn — core/warm.js)
+    if (!mayDraw(renderer)) draw = false;          // (a race's first picture waits for its shaders: the last one stays — core/warm.js)
     const v = ctx.view;
     vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
     if (v) {

@@ -12,7 +12,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
-import { keep } from "../../core/kept.js";
+import { keep, freeMaterial } from "../../core/kept.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -241,12 +241,12 @@ function npcWorks() {
         g.setAttribute("sp", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
         g.setAttribute("pv", new THREE.BufferAttribute(new Float32Array(n * 4), 4));
         const m = new THREE.MeshStandardMaterial({ vertexColors: true }); hook(m, U, true);
-        const sc = new THREE.Scene(); sc.add(new THREE.Mesh(g, m));
-        R.compile(sc, ctx.camera || new THREE.PerspectiveCamera());
+        const probe = new THREE.Mesh(g, m); probe.receiveShadow = true;
+        R.compile(probe, ctx.camera || new THREE.PerspectiveCamera(), ctx.scene || new THREE.Scene());      // (in the world's light: the shader they are drawn with)
         const progs = R.properties.get(m).programs, gl = R.getContext();
         let ok = !!(progs && progs.size);
         if (progs) for (const pr of progs.values()) { pr.getUniforms(); if ((pr.diagnostics && pr.diagnostics.runnable === false) || !gl.getProgramParameter(pr.program, gl.LINK_STATUS)) ok = false; }
-        g.dispose(); m.dispose();
+        g.dispose(); freeMaterial(m);
         works = ok;
     } catch (e) { console.warn("[lulu] skinned townspeople off:", e); works = false; }
     return works;

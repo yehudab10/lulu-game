@@ -783,7 +783,7 @@ export function lookPerson(template, clips, { colors = null, scale = 1, outfit, 
 // three.js tests a shadow caster's layers against the MAIN camera, so a layer trick can't do this). 11 → 1 shadow draw a person.
 const SHADOW_GEO = new WeakMap();
 export const SHADOW_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-SHADOW_MAT.visible = false;
+SHADOW_MAT.visible = false; SHADOW_MAT.userData.shadowOnly = true;
 function shadowCaster(template, obj) {
     const parts = [];
     obj.traverse(o => { if (o.isSkinnedMesh) parts.push(o); });

@@ -839,6 +839,8 @@ registerState("partyGrid", {
     hud: true, touch: true, pausable: true, driving: true,
     enter() {
         warmShaders();
+        // (the countdown is up: the road's first picture waits for its shaders, and this page goes on talking — never past the last second before GO)
+        if (ctx.picture && N.A) ctx.picture.hold(Math.min(6000, N.A.t0 - clock() - 700));
         AU.setMusic("../luludriving.mp3");
         ctx.G.musicSet = true;
         H.setBoost(ctx.G.boost, input.device === "touch" ? "" : glyph("boost"));

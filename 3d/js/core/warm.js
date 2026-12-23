@@ -19,13 +19,14 @@
 // (an A / B for the perf route). Numbers: 3d/ARCHITECTURE.md › Graphics & performance › Shaders before first sight.
 import * as THREE from "three";
 import { ctx } from "./ctx.js";
+import { NEWP, holdShaders } from "./kept.js";
 
 const OFF = typeof location !== "undefined" && /[?&]warm=0\b/.test(location.search);
 const fresh = [];               // objects added since the last pass
 let wait = [];                  // [object, frame it was added] — not in a game scene yet
 const waiting = new WeakSet();  // (…once each)
 const seen = new WeakMap();     // material → Set of "<scene id>:<kind>" it has been compiled for
-const stats = { passes: 0, compiled: 0, meshes: 0, ms: 0, waiting: 0 };
+const stats = { passes: 0, compiled: 0, meshes: 0, ms: 0, waiting: 0, finished: 0, finishMs: 0, heldFrames: 0, heldMs: 0, heldLeft: 0 };
 const WAIT_FRAMES = 1800;
 const LOG = typeof window !== "undefined" && window.__warmLog ? window.__warmLog : null;     // (the perf route's diagnostics)       // (a root still off-scene after a minute is forgotten: it gets compiled when it's drawn, as before)
 
@@ -63,7 +64,7 @@ let firstSight = null;
 export function atFirstSight(fn) { firstSight = fn; }
 function collect(o, sc) {
     o.traverse(x => {
-        if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite) || !x.material) return;
+        if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite) || !x.material || (x.material.userData && x.material.userData.shadowOnly)) return;      // (shadowOnly: drawn with the shadow map's own material, never with this one)
         if (firstSight) firstSight(x, sc);
         const k = sc.id + ":" + kind(x);
         let need = false;
@@ -121,5 +122,53 @@ export function warmPass(renderer) {
     stats.ms += performance.now() - t0;
 }
 
+// ── 2. FIRST USE, AHEAD OF TIME (ci/polish-engine). three asks the driver four things about a program the first time it draws with it
+// (did it build? what are its uniforms, its attributes?) and each answer waits for everything the chip still has to do: a frame that shows
+// ten new things stood still ten times, even when the shaders had long been built. So the questions are put as soon as the driver says
+// "built" (that question never waits), between two frames, a few ms at a time; the first draw then has nothing left to ask.
+const FINISH = !(typeof location !== "undefined" && /[?&]finish=0\b/.test(location.search)), BUDGET = 4;
+let open = [];
+/** Players' pages don't read the driver's log (app.js), but a shader that didn't build must not pass in silence. (free: the answer came with the uniforms) */
+function linked(renderer, p) {
+    const gl = renderer.getContext();
+    if (gl.getProgramParameter(p.program, gl.LINK_STATUS) === false && !gl.isContextLost()) console.error("[shader] " + (p.name || p.type) + " didn't build: " + (gl.getProgramInfoLog(p.program) || "").slice(0, 300));
+}
+function finish(renderer) {
+    if (NEWP.length) { open.push(...NEWP); NEWP.length = 0; }
+    if (!open.length) return;
+    const t0 = performance.now(), left = []; let done = 0;
+    for (const p of open) {
+        if (!p.program) continue;                                              // (gone already)
+        if (done && performance.now() - t0 > BUDGET) { left.push(p); continue; }
+        try { if (!p.isReady()) { left.push(p); continue; } p.getUniforms(); p.getAttributes(); done++; stats.finished++; if (!renderer.debug.checkShaderErrors) linked(renderer, p); } catch (e) { /* a lost context: its first draw will say */ }
+    }
+    stats.finishMs += performance.now() - t0; open = left;
+}
+
+// ── 3. THE PICTURE STANDS, THE GAME DOESN'T. Where the whole picture changes at once under something that is up anyway (a race's countdown),
+// the last picture stays until the new one's shaders are built: the clock counts, the wheel turns, her friends hear from her, instead of a page frozen
+// inside its first draw. Never longer than asked for.
+let hold = null;
+/** Keep the last picture until every shader asked for is built, at most `ms`. */
+export function holdPicture(ms) { if (FINISH && !OFF && ms > 0) hold = { until: performance.now() + ms, from: performance.now(), clear: 0 }; }
+export const pictureHeld = () => !!hold;
+/** The start of a frame's draw, after warmPass: may it be drawn? */
+export function mayDraw(renderer) {
+    if (FINISH) finish(renderer);
+    if (!hold) return true;
+    // (two clear looks in a row: the frame's own new things have just been asked for)
+    hold.clear = open.length || NEWP.length ? 0 : hold.clear + 1;
+    if (hold.clear < 2 && performance.now() < hold.until) { stats.heldFrames++; return false; }
+    stats.heldMs = Math.round(performance.now() - hold.from); stats.heldLeft = open.length; hold = null; return true;
+}
+/** Under the loading screen (no frame loop yet): every shader asked for so far, built and finished; at most `ms`. */
+export async function shadersIn(renderer, ms) {
+    if (!FINISH || OFF) return;
+    const t0 = performance.now();
+    for (;;) { holdShaders(renderer); finish(renderer); if (!open.length || performance.now() - t0 > ms) break; await new Promise(r => setTimeout(r, 12)); }
+    stats.bootMs = Math.round(performance.now() - t0);
+}
+if (typeof window !== "undefined") window.addEventListener("resize", () => { hold = null; });      // (a resized canvas is empty: draw it)
+
 /** Tests / the perf route: how much it did. */
-export function warmStats() { return Object.assign({ off: OFF }, stats, { ms: +stats.ms.toFixed(1) }); }
+export function warmStats() { return Object.assign({ off: OFF }, stats, { open: open.length, finishMs: +stats.finishMs.toFixed(1), ms: +stats.ms.toFixed(1) }); }

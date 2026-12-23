@@ -385,9 +385,9 @@ export function skinWorks(renderer, camera) {
         g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
         for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
         for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
-        const im = new THREE.InstancedMesh(g, skinMaterial(), 1), sc = new THREE.Scene();
-        sc.add(im);
-        renderer.compile(sc, camera || new THREE.PerspectiveCamera());
+        const im = new THREE.InstancedMesh(g, skinMaterial(), 1);
+        im.receiveShadow = true;
+        renderer.compile(im, camera || new THREE.PerspectiveCamera(), ctx.scene || new THREE.Scene());      // (in the world's light: the shader the crowd is drawn with, not one more)
         const progs = renderer.properties.get(skinMaterial()).programs;
         let ok = !!(progs && progs.size);
         if (progs) for (const p of progs.values()) {

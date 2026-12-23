@@ -26,7 +26,7 @@ const WHO = `(() => { const R = __lulu3d.renderer, m = new Map(), roots = [ctx.s
 module.exports = { WHO };
 if (require.main === module) (async () => {
   const server = await serve(), browser = await chromium.launch({ args: ["--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--enable-precise-memory-info"] });
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  const [VW, VH] = arg("view", "844x390").split("x").map(Number), page = await browser.newPage({ viewport: { width: VW, height: VH } });
   page.on("pageerror", e => console.log("PAGE ERROR", String(e).slice(0, 300)));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.addInitScript(PROBE, { s2: { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, s3: { best: 1000, settings: { quality: TIER, vibration: true, steerSens: 1, tv: "off", hud: 1, hudMode: "full", chatter: "normal" }, f: { meta: { tutorialDone: true } } } });
