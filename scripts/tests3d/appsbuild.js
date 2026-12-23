@@ -39,7 +39,7 @@ module.exports = {
       t.check("the folder has ONE new row under her apps: Make your own app (nothing else new: no clutter)", await count(`#lpApp [data-draft="new"]`) === 1 && await count("#lpApp .pa-app") === 3 && /Make your own app/.test(await q(`#lpApp [data-draft="new"]`) || ""));
       await clickSel(`#lpApp [data-draft="new"]`);
       const rows = await t.L(`[...document.querySelectorAll("#lpApp [data-new]")].map(b => b.querySelector("b").textContent)`);
-      t.check("it offers a start from nothing, or from any of Kumquat's ten that already work", (await nav()).page === "new" && rows[0] === "Start from nothing" && rows.length === 11 && rows.includes("Calculator") && rows.includes("Tic-tac-toe"), rows.join(", "));
+      t.check("it offers a start from nothing, or from any of Kumquat's nine that already work", (await nav()).page === "new" && rows[0] === "Start from nothing" && rows.length === 10 && rows.includes("Calculator") && rows.includes("Tic-tac-toe"), rows.join(", "));
       t.check("…and says nobody else sees what she makes", /Nobody else sees/.test(await q("#lpApp .pa-t") || ""));
       await clickSel(`#lpApp [data-new="blank"]`);
       const n = await nav(), dr = await g(`${A}.drafts()`);

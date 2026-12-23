@@ -137,6 +137,32 @@ UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
 ```
 
+### The Grove (apps that players make for each other): swap these lines in on the day it is switched on
+
+Built 2026-12-23 (roadmap 63 stage 3), switched off on the server until the coordinator turns it on. The note above is true while it is
+off. **Once it is on, make these changes in the note above, which is what gets pasted** (it is then 3,985 of Apple's 4,000
+characters). It is content that users make, the kind of thing App Review asks about (guidelines 1.2, 1.2.1 and 4.7):
+
+- Replace: `- APPS WORKSHOP: mini-apps in a toy language on the in-game phone; no network/device access; not shared.`
+  With: `- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write as plain text in a toy language (source viewable; no network/device access, coins or links). Word filter, then our reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone.`
+- Replace: `comic effects and a cost: hospital; driving tipsy: a traffic stop, court.`
+  With: `comic effects and a cost: hospital, a traffic stop, court.`
+- Take out: `Also: jobs, shops, homes, a bank (coins), pets, a farm.`
+- Replace: `do jobs together, share a wanted level and a cell, pay each other's bail.`
+  With: `do jobs together and share a cell.`
+- Replace: `FARM PENS: a player's animals (names from a list) stay while she's away.`
+  With: `FARM PENS: animals named from a list.`
+- Take out: `Stick = walk; hand button = interact.`
+- Take out: `Casino players share one roulette wheel.`
+
+**App Privacy**, the row *User Content → Other User Content*, add: "the small apps a player writes and sends in for other players, which
+of those apps she keeps, and a report she makes about one".
+
+**Description**, the "FRIENDS" block, add: "The little apps players make are read by a reviewer before anyone else gets them."
+
+If Apple ever objects: `WORLD.appsIos` to 0 on the server takes the Grove out of the iPhone app within the hour, with no release. The
+website keeps it.
+
 > The last paragraph ("UPDATES") says what the owner decided on 2026-12-13: the app keeps updating itself,
 > and the rating, the store page and these notes are kept true to the game. It is honest only if this file
 > really is kept current — and Apple reads the notes only when you submit. So when something of a new KIND
