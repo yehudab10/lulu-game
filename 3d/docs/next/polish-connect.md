@@ -114,7 +114,9 @@ The trip through Manhattan's tunnel itself and Lakewood by night: not played. Th
 - ❚❚ lay on SKIP in every long scene. The coach stop: behind the shelter's wall, no word how long, still seated when it came. Bed was a joke beside the bed.
 - Words: "Talk to Last in line", an Erev-Shabbos shopper on a Wednesday, `"Psst` (a ✋ cut inside somebody's own words), "full this run".
 **Tests:** `firstten` (16 checks) + `evening` (11): on the code before (69cd393ca) every one red except "seen from the foot of the bed"; green now.
-The close set (95 files) is running on the branch; results go here.
+Close set on 0fa9540dc: 93 of 95 at once; then 22 more files (the lens, coach, shoplift, talk, favors, unstuck…). Not green, and compared with clean main (6cfdc7807):
+`camfix` driveway (red on main 5 runs of 5, here 4 of 5) · `jerusalem` tram's next stop (red on main) · `careersmafia` back out of the shop (main 1 of 5; here 2 of 8) ·
+`careers2` (the clerk's random form) and `qaweekend` "no coins out of honking" (a hitchhiker + a first-time bonus fell into its count): red once here, green on the next run, not seen red on main in one run.
 
 ## HAND-OVER (for the next session)
 **Left, best first**
