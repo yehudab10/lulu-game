@@ -14,7 +14,7 @@ export const TUNE = {
     shy: 0.75, shyGap: 9,           // she walks at one of them this close → he jumps aside and apologizes, at most every … s
     away: 34,                       // m: further than this from her → he's put behind her again
     // ── rooms ──
-    roomArea: 60, roomMany: 130,    // m² of floor: from here one comes in with her · from here two
+    roomArea: 55, roomMany: 130,    // m² of floor: from here one comes in with her · from here two
     // ── the second car ──
     carGap: 13.5, carMin: 11.5, carLost: 90,      // m behind her (its middle to hers): behind the lens too, so it never fills the picture
     leadEvery: [28, 55], leadFor: [18, 27], leadBy: 12, leadFrom: 11,      // on the highway Berish goes first for a while, in the other lane: s between · s for · m ahead · from m/s

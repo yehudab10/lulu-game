@@ -38,6 +38,6 @@ module.exports = {
       const s = crew(); s.feitel.mood = 1; if (R.unpaid(s, 0).grumble || R.unpaid(s, 0).leave || !R.unpaid(s, 1).grumble || R.unpaid(s, 1).leave) return false;
       const out = []; for (let k = 0; k < 6; k++) { const u = R.unpaid(s, 2); if (!u.leave) break; out.push(u.leave); delete s[u.leave]; } return out.length === 4 && out[0] === "feitel"; })());
     t.check("the spoons cost her, whoever has them", T.spoons > 0 && D.UNPAID.a.length === 4 && D.UNPAID.a.filter(a => !a[2].cost && !a[2].wages).length === 2);
-    t.check("a small room is hers alone, a hall lets two in, a room that isn't public lets nobody", R.roomFor(40) === 0 && R.roomFor(80) === 1 && R.roomFor(200) === 2 && R.roomFor(200, true) === 0);
+    t.check("a small room is hers alone, a hall lets two in, a room that isn't public lets nobody", R.roomFor(40) === 0 && R.roomFor(59) === 1 && R.roomFor(200) === 2 && R.roomFor(200, true) === 0);
   },
 };

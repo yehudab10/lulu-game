@@ -18,7 +18,7 @@ import * as R from "./rules.js";
 import { prop } from "./props.js";
 
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI * 3) % TAU) - Math.PI;
-export const C = { figs: new Map(), crumbs: [], fh: null, still: 0, room: null, off: new Set(), busy: null, shyT: 0, chatT: 14, streetT: 40, t: 0, from: null, rt: null, others: [] };
+export const C = { figs: new Map(), crumbs: [], fh: null, still: 0, room: null, off: new Set(), busy: null, shyT: 0, chatT: 14, streetT: 40, t: 0, from: null, rt: null, hold: null, others: [] };
 const _p = new THREE.Vector3(), _q = new THREE.Vector3();
 /** (Berish's own bodyguard: five foot one, and angry.) */
 const MOTTEL = { key: "npcMan", colors: { Top: "#262A35", Bottom: "#1E212A", Hair: "#6D3B1F" }, scale: 0.74 };
@@ -33,7 +33,7 @@ function dress(f) {
     for (const m of f.props) m.removeFromParent(); f.props.length = 0; f.cup = null;
     // (the body's own frame: its joint may be the hips or the ground: measured from the arm's, which hangs at the shoulder)
     const sh = L.Arm_R ? L.Arm_R.userData.basePos : { x: -0.3, y: 1.3, z: 0 }, bp = body && body.userData.basePos ? body.userData.basePos : { x: 0, y: 0, z: 0 }, at = y => y - bp.y;
-    if (f.id === "berish" || f.id === "mottel") { if (body) { put("glasses", body, -bp.x, at(sh.y + 0.225), 0.222 - bp.z, 1); put("tie", body, -bp.x, at(sh.y - 0.14), 0.172 - bp.z, 1).rotation.x = -0.16; } }
+    if (f.id === "berish" || f.id === "mottel") { if (body) { put("glasses", body, -bp.x, at(sh.y + 0.225), 0.205 - bp.z, 0.96); put("tie", body, -bp.x, at(sh.y - 0.14), 0.172 - bp.z, 1).rotation.x = -0.16; } }
     if (f.id === "lemel") {
         if (S.hat && body) put("hat", body, -bp.x, at(sh.y + 0.56), -bp.z, 1);
         else if (L.Arm_R) f.cup = put("cup", L.Arm_R, 0, -0.62, 0.02, 1);
@@ -181,7 +181,7 @@ export function say(f, text, sec) { if (!f) return null; f.talkT = Math.max(1.6,
 
 // ── they talk by themselves, one line at a time (foot's bubbles share one budget: a line that doesn't fit the moment isn't said) ──
 function chatter(dt) {
-    if (ctx.dialogOpen || C.busy || (ctx.engaged && ctx.engaged())) return;
+    if (ctx.dialogOpen || C.busy || C.quiet || (ctx.engaged && ctx.engaged())) return;
     if ((C.chatT -= dt) > 0) return;
     C.chatT = TUNE.chatter[0] + Math.random() * (TUNE.chatter[1] - TUNE.chatter[0]);
     const L = [...C.figs.values()].filter(f => CHAT[f.id] && f.mode !== "file"); if (!L.length) return;
@@ -196,7 +196,7 @@ function street(dt) {
 }
 
 // ── rooms: one of them comes in where there's floor for it ──
-const PUBLIC = /^(bank|police|cityhall|courthouse|lanes|arcade|casino|hotelLobby|marketStore|dmv|terminal|wallstExchange|corpOffice|bar|ilLobby|benGurion|realty|clothesShop)$/;
+const PUBLIC = /^(bank|shopsPizza|police|cityhall|courthouse|lanes|arcade|casino|hotelLobby|marketStore|dmv|terminal|wallstExchange|corpOffice|bar|ilLobby|benGurion|realty|clothesShop)$/;
 export function roomPlan(rt) { const B = rt.bounds, a = B ? (B.x1 - B.x0) * (B.z1 - B.z0) : 0; return R.roomFor(a, !PUBLIC.test(rt.def.id) && !(rt.def.bigshot === true)); }
 on("interior:enter", () => {
     const rt = current(); C.rt = null; C.room = null;
@@ -223,7 +223,8 @@ function inRoom(dt) {
     for (const f of C.figs.values()) {
         const side = (f.id === "berish" || f.id === "feitel" ? -1 : 1) * (ctx.camera.aspect < 1 ? 0.95 : 1.25);
         const tx = L.position.x + rx * side + fx * 0.45, tz = L.position.z + rz * side + fz * 0.45, d = Math.hypot(tx - f.x, tz - f.z);
-        if (d > 0.9 || f.v > 0.3) step(f, tx, tz, Math.max(hs * 1.1, 2.6), dt, 0.25); else f.v = 0;
+        if (C.hold === rt) f.v = 0;      // (a scene in this room told them where to stand)
+        else if (d > 0.9 || f.v > 0.3) step(f, tx, tz, Math.max(hs * 1.1, 2.6), dt, 0.25); else f.v = 0;
         apart(f, L.position.x, L.position.z);
         _p.set(f.x, 0, f.z); try { rt.collide(_p, 0.26); } catch (e) { /* a room without walls */ } f.x = _p.x; f.z = _p.z;
         if (f.v < 0.25) idle(f, dt, L.position);

@@ -11,7 +11,7 @@ if (QP === "1" || QP === "on") SWITCH.on = true;
 if (QP === "0" || QP === "off") SWITCH.on = false;
 if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\bbigshot\b/.test(Q);
 
-const BLANK = () => ({ v: 1, crew: {}, day: null, played: 0, owed: 0, days: 0, last: "", n: 0, hello: 0, spoons: null, ex: {}, mottel: false, cup2: false, hat: false });
+const BLANK = () => ({ v: 1, crew: {}, day: null, played: 0, owed: 0, days: 0, last: "", n: 0, hello: 0, spoons: null, ex: {}, mottel: false, cup2: false, hat: false, fries: 0 });
 export const S = store("bigshot", BLANK());
 for (const [k, v] of Object.entries(BLANK())) if (S[k] === undefined || (v && typeof v === "object" && (!S[k] || typeof S[k] !== "object"))) S[k] = v;
 for (const id of Object.keys(S.crew)) if (!PEOPLE[id] || !S.crew[id] || !Array.isArray(S.crew[id].done)) delete S.crew[id];
