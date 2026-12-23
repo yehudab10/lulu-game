@@ -18,6 +18,6 @@ module.exports = Object.assign({ name: "luluskeleton",
     const a = await P.snap();
     for (let k = 0; k < 4; k++) { await walk(); await back(); }
     const b = await P.snap();
-    t.check("four more walks leave nothing of her on the graphics card", b.tex.held - a.tex.held <= 1, `${a.tex.held} → ${b.tex.held}`);
+    t.check("four more walks leave nothing of her on the graphics card", b.tex.held - a.tex.held <= 1, `${a.tex.held} → ${b.tex.held}${b.tex.held - a.tex.held > 1 ? ": " + JSON.stringify(b.tex.rows).slice(0, 700) : ""}`);
   },
 }, LEAK);

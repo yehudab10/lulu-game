@@ -39,7 +39,7 @@ const INSTALL = stacks => `Promise.all([import("three"), import("./js/core/kept.
     for (const k of ["geo", "tex", "mat"]) out[k] = { all: 0, kb: 0, sceneKb: 0, scene: 0, held: 0, lost: 0, kept: {}, keptKb: {}, rows: {}, inScene: {} };
     for (const [u, e] of K.up) { const r = out[e.k], b = bytes(e.ref.deref()) / 1024; r.all++; r.kb += b; if (live.has(u)) { r.scene++; r.sceneKb += b; const sk = (e.at || "?").replace(/\\d{3,}/g, "#") + "|" + e.made; r.inScene[sk] = (r.inScene[sk] || 0) + 1; continue; }
       const x = e.ref.deref(), kept = x && (theirs.has(x) ? "figures" : K.keptAs(x)); if (kept) { r.kept[kept] = (r.kept[kept] || 0) + 1; r.keptKb[kept] = Math.round((r.keptKb[kept] || 0) + b); continue; }
-      const w = x ? "held" : "lost"; r[w]++; const key = [w, (e.at || "(never seen in the scene)").replace(/\\d{3,}/g, "#"), e.made].join("|"); const q = r.rows[key] || (r.rows[key] = [0, 0]); q[0]++; q[1] += b; }
+      const w = x ? "held" : "lost"; r[w]++; const key = [w, (e.at || "(never seen in the scene)" + (e.k === "tex" && x ? " " + x.constructor.name + size(x) + (x.isRenderTargetTexture ? " target" : "") + " " + (x.name || "") : "")).replace(/\\d{3,}/g, "#"), e.made].join("|"); const q = r.rows[key] || (r.rows[key] = [0, 0]); q[0]++; q[1] += b; }
     for (const k in out) out[k].rows = Object.entries(out[k].rows).map(([a, [n, kb]]) => [n, ...a.split("|"), Math.round(kb)]).sort((a, b) => b[0] - a[0]);
     return out; };
   setInterval(() => K.scan(), 700);
