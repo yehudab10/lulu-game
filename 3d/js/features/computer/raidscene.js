@@ -33,8 +33,8 @@ function ways(rt, home, din) {
 }
 /** What Feinkuchen finds: Ima's toaster; in a home of her own the fridge (it hums). at: where he stands · p, ry, w: where the label goes */
 function thing(rt, home, din) {
-    if (home) return { at: [-7.25, -1.6], p: TOASTER, w: 0.24 }; const f = (rt.data.pieces || []).find(x => x.name === "Fridge") || null;
-    return f ? { at: [f.x, f.z + 1.15], p: [f.x, 1.35, f.z + 0.385], w: 0.4 } : { at: [din.x - 0.9, 1.2], p: [din.x, 1.5, 2.7], ry: Math.PI, w: 0.4 };
+    if (home) return { at: [-7.25, -1.6], p: TOASTER, w: 0.24 }; const c = rt.cols.find(x => /^Fridge/.test(x.id)), f = c ? { x: (c.x0 + c.x1) / 2, z: c.z1 } : null;
+    return f ? { at: [f.x + 0.45, f.z + 0.75], p: [f.x, 1.35, f.z + 0.012], w: 0.4 } : { at: [din.x - 0.9, 1.2], p: [din.x, 1.5, 2.7], ry: Math.PI, w: 0.4 };
 }
 
 /** The picture is told from close by, not from behind Lulu: a fixed look at what is happening, coming in a hair. side: from the left (−1) or the right (1); up: how far beside it the lens points on an upright phone, where the picture is narrow. Upright the lens is wider, and the box with the words never covers it. */

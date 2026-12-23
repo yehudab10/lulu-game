@@ -5928,6 +5928,14 @@ on("computer:raid", ({ stage, ... }) => { … });
 - The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "time" | "lawyer" | "clerk" | "signed" }` · `cold` (they lost
   interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away, left }`, read only.
 
+**The raid** (part d; `raid.js` the clock, the sources, the ways back · `raidscene.js` the knock · `raidpage.js` "Before they come" · `raidrooms.js` the evidence room + the toaster's label). `evidence.js` is the whole story as pure
+functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy / find / take / clerk`; its dice are saved (`dice(P)`), a reload throws nothing again. `P.t` = seconds she has played. What is away is asked, never moved: `state.js › GONE.is(id)`
+(→ `onDesk()`, `carries()`, `modelAt`), `phonestore/state.js › HELD` (→ `model()` is the Mini, `can()` false; the save keeps hers), `phone/ui.js › HELD` (Apps, Camera, Radio not shown). `index.js › replace()` sets the desk in the room up again. The scene holds
+the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`: a close, still picture; wider on an upright phone); `carryOff()` is the one step that takes, fines and saves. Tests: `RT`, `P`, `tick` in `ctx.computer.debug.raid`, the hour through `BU.force.hour`.
+
+**Another program on a computer** (`programs.js`, for part c too): `ctx.computer.add({ id, show(), tile(), title(), render(el, api), back?(), stop?() })` puts a tile on the desktop and a page in the same window. It runs only while its page is open: `stop()` always comes.
+"Odd jobs" (`gigs.js`) and "Before they come" are the first two.
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.

@@ -33,7 +33,7 @@ export const RW = {
     lawyerAsk: "A lawyer. At this hour? Who's awake?", broke: "None you can afford, sweetie. So. We'll come in quietly.", never: "Never mind. Come in", tag: (fee, cut) => `${fee} coins · a smaller case (−${cut}%)`,
     shut: "She closed it. Ruthie, she closed it. …That's obstruction. Get the nice policeman.", shutCharge: "CLOSING A DOOR ON THE BUREAU", back: "I'll go out the back. We have a back?",
     // ── after ──
-    after: { ima: ["They put a sticker on my TOASTER. It's evidence now. I made toast. I feel like a criminal.", "The lady agent took two containers of soup. SHE'S a nice girl. The things you do, I don't discuss."], own: "It's very quiet without the hum." },
+    after: { ima: ["They put a sticker on my TOASTER. It's evidence now. I made toast. I feel like a criminal.", "The lady agent took two containers of soup. SHE'S a nice girl. The things you do, I don't discuss."] },
     note: "PROPERTY OF THE BUREAU. BACK WHEN WE'RE DONE.", noteLulu: ["It's in a box in Queens. The precinct has an evidence room. A lawyer could ask nicely. Getzel has a floor model.", "It comes back by itself. I could also go and be charming at the precinct."],
     noteGetzel: "My desk without a computer. Getzel has it in the back. Under the good boxes.", held: "Yours is at Getzel's.",
     returned: { from: "Bureau of Beeps", thread: "Bureau of Beeps", emoji: "📦", color: "#546E7A", msg: "Your things are back on your desk. We looked at nothing private, it was all colors. The toaster may take off its label. F. Feinkuchen (Agent)" }, got: "📦 Your computer and your phone are back",
