@@ -107,7 +107,7 @@ export function drop() {
     if (W.g) { W.g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); W.face.material.dispose(); W.tex.dispose(); W.g.removeFromParent(); W.g = null; }
     if (W.ring) { W.ring.geometry.dispose(); W.ring.material.dispose(); W.ring.dispose(); W.ring.removeFromParent(); W.ring = null; }
     if (W.cols) { for (const c of W.cols) if (c) c.x = c.z = 1e7; W.cols = null; }      // (the town keeps its list: nothing stands there any more)
-    W.sp = null; W.stand = 0; W.doors = null;
+    W.sp = null; W.stand = 0; W.doors = null; W.hold = 0;
 }
 
 // ── what lies on the pavement ──
@@ -168,7 +168,7 @@ export function grab(b) {
     if (b.bird && b.tries < 2) { hers(L.bird[b.tries]); b.tries++; b.bird.act("speak", 0.8); tone(300, 0.2, "sine", 0.05, 270); if (b.tries < 2) return true; flyOff(b); }
     if (--b.n > 0) { hers(L.gum[Math.min(L.gum.length - 1, (LITTER[b.kind].n || 1) - b.n - 1)], 1.4); tone(180 + b.n * 40, 0.16, "sawtooth", 0.03, 120); b.o.scale.set(1.3, 1.55 + (LITTER[b.kind].n - b.n) * 1.6, 1.3); return true; }
     if (b.kind === "wallet") { wallet_(b); return true; }
-    b.fly = { t: -0.16, x: b.x, z: b.z };
+    b.fly = { t: -0.16, x: b.x, z: b.z }; W.hold = W.t + 0.8;
     return true;
 }
 function flyOff(b) { const c = b.bird; b.bird = null; W.gone = W.gone || []; W.gone.push({ c, t: 0, a: Math.random() * 6.28 }); hers(L.birdOff, 2.2); }
@@ -263,14 +263,15 @@ function tick(dt) {
 }
 function run(b, f) {
     b.runs--; const side = Math.sign((b.x - f.x) * W.sp.ux + (b.z - f.z) * W.sp.uz) || 1, len = 4 + Math.random() * 2;
-    for (const k of [side, -side]) { const x = b.x + W.sp.ux * k * len, z = b.z + W.sp.uz * k * len, bad = (() => { try { return ctx.foot.debug.camSolid(x, z); } catch (e) { return false; } })() || byDoor(x, z); if (bad) continue; b.slide = { x: b.x, z: b.z, tx: x, tz: z, t: 0, d: 0.9 }; hers(L.runs[b.runs % L.runs.length], 1.8); tone(700, 0.25, "sine", 0.03, 1100); return; }
+    for (const k of [side, -side]) { const x = b.x + W.sp.ux * k * len, z = b.z + W.sp.uz * k * len, bad = (() => { try { return ctx.foot.debug.camSolid(x, z); } catch (e) { return false; } })() || byDoor(x, z); if (bad) continue; b.slide = { x: b.x, z: b.z, tx: x, tz: z, t: 0, d: 0.9 }; W.hold = W.t + 1.3; hers(L.runs[b.runs % L.runs.length], 1.8); tone(700, 0.25, "sine", 0.03, 1100); return; }
 }
 hook("hud", dt => { if (!svc() && !W.g && !W.chip) return; try { tick(Math.min(0.1, dt || 1 / 60)); } catch (e) { if (!W.err) { W.err = String((e && e.stack) || e); console.error("[richcrime] site", e); } } });
 on("title", () => { drop(); if (S.svc) S.svc.on = false; chip(); }); on("run:start", () => { drop(); }); on("town:leave", () => { drop(); });
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
     ctx.foot.addSpot({ r: 2.3, short: "TALK", pos: () => { if (!W.boss || W.busy || !foot()) return null; const q = W.dir(0, 1.15); return { x: q.x, z: q.z }; }, label: () => `💬 ${L.boss}`, act: () => { table(); } });
-    ctx.foot.addSpot({ r: 1.9, first: true, short: "GRAB", pos: () => { if (!working() || W.busy) return null; const b = nearestBit(); return b ? { x: b.x, z: b.z } : null; }, label: () => "Pick it up", act: () => { grab(nearestBit()); } });
+    // (W.hold: the paper just darted off / she is still bending: ✋ stays hers for that second, or the same press opened the nearest door)
+    ctx.foot.addSpot({ r: 1.9, first: true, short: "GRAB", pos: () => { if (!working() || W.busy) return null; const b = nearestBit(); return b ? { x: b.x, z: b.z } : W.t < (W.hold || 0) ? foot() : null; }, label: () => "Pick it up", act: () => { grab(nearestBit()); } });
     // (a reload in the vest: it was a break)
     if (S.svc) S.svc.on = false; if (S.wore) setTimeout(() => { if (S.wore) vestOff(); }, 0);
 });
