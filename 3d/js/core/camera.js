@@ -18,6 +18,7 @@ import { ctx, wrapAngle, runHooks, claimHooks } from "./ctx.js";
 import { save3d, saveSoon } from "./save.js";
 import { input } from "../input.js";
 import { SEE } from "./seethrough.js";
+import { bigClip, withBig, lineBox } from "./bigthings.js";
 import { lensFolk } from "./lensfolk.js";
 
 export const CAMS = [
@@ -148,7 +149,7 @@ export const cam = {
         camera.position.copy(st.pos);
         // (a scene's shot is placed off her / the car — in a town it could stand inside the houses behind the kerb: the same
         //  walls as the chase cam (cam.carClip, set by foot in a town / her home street) bring it in to this side; ci/sweep-camera)
-        const fn = cam.carClip;
+        const fn = carLine();
         if (fn) {
             _v.subVectors(camera.position, st.look);
             const D = _v.length();
@@ -174,6 +175,10 @@ export const cam = {
         _v.set(obj.position.x - Math.sin(st.yaw) * D, obj.position.y + Hh, obj.position.z - Math.cos(st.yaw) * D);
         if (st.snap) { st.pos.copy(_v); st.snap = false; } else st.pos.lerp(_v, Math.min(1, dt * 7));
         camera.position.copy(st.pos);
+        // (nor in a train passing behind them)
+        _t.set(obj.position.x, obj.position.y + look, obj.position.z); _w.subVectors(st.pos, _t);
+        const far = _w.length(), big = far > 0.5 ? bigClip(_t, _w.x / far, _w.y / far, _w.z / far, far) : null;
+        if (big != null && big < far) camera.position.copy(_t).addScaledVector(_w, big / far);
         _w.set(obj.position.x + Math.sin(st.yaw) * 2, obj.position.y + look, obj.position.z + Math.cos(st.yaw) * 2);
         camera.lookAt(_w);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
@@ -207,6 +212,7 @@ export const cam = {
         }
         if (FREE.idle > LOOK.pitchBackAfter) FREE.pitch += (LOOK.pitch - FREE.pitch) * Math.min(1, dt * 0.5);
         const portrait = camera.aspect < 1;
+        if (clip && !own) clip = withBig(clip);
         // (a closer framing — at a car, hotwiring — eases in rather than jumping)
         if (st.snap || fresh) { FREE.dist = dist; FREE.look = look; }
         else { FREE.dist += (dist - FREE.dist) * Math.min(1, dt * 4); FREE.look += (look - FREE.look) * Math.min(1, dt * 4); }
@@ -483,10 +489,15 @@ const MOVE_LIFT = 1.6, MOVE_RISE = 0.35;
 //  the car itself (SWING_AIM rad = all of it). Unwinding faster is no cure: the lens comes back behind her while the garage
 //  still is, and the wall pulls it in close and high)
 const SWING_AIM = 0.6;
+/** The walls the driving camera knows: foot's (a town, a rest area, the airport) + the big things (core/bigthings.js). */
+const NONE = () => null;
+const carLine = () => { const w = withBig(cam.carClip || NONE); return w === NONE ? null : w; };
 /** The chase lens's swing round the car this frame (rad), from the walls the clip knows (cam.carClip). */
 function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
-    const fn = cam.carClip, car = ctx.car;
-    const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
+    const fn = carLine(), car = ctx.car;
+    // (out on the highway only for a big thing: spun round by the train, the lens goes to the open side of the car)
+    _cp.set(car.pos.x, 1.4, car.pos.z);
+    const town = (!!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside)) || CAR.swingTo !== 0 || bigClip(_cp, -Math.sin(yaw) * 0.98, 0.17, -Math.cos(yaw) * 0.98, dist) != null;
     if (!fn || !town || looking || Math.abs(sp) > SWING_SLOW) CAR.swingTo = 0;
     else if (snapped || (CAR.swingT -= dt) <= 0) {
         CAR.swingT = SWING_EVERY;
@@ -518,22 +529,13 @@ function trafficClip(p, dx, dy, dz, D) {
     if (!T || !T.cars || !T.cars.length) return null;
     let best = null;
     for (const c of T.cars) {
-        const o = c.obj, sp = c.spec;
+        const o = c.obj, sp = c.spec;      // (the boxes: core/bigthings.js lineBox)
         if (!o || !sp || !o.parent || !o.visible) continue;
         const cx = o.position.x - p.x, cz = o.position.z - p.z, reach = D + sp.len * 0.5 + 1;
         if (cx * cx + cz * cz > reach * reach) continue;
-        const h = Number.isFinite(c.h) ? c.h : o.rotation.y, fx = Math.sin(h), fz = Math.cos(h);
-        // (the line in the car's own frame: along its length / across it)
-        const a0 = -cx * fx - cz * fz, l0 = -cx * fz + cz * fx, da = dx * fx + dz * fz, dl = dx * fz - dz * fx;
-        const HA = sp.len * 0.5 + 0.35, HL = (sp.halfW || 1) + 0.35;
-        let t0 = 0, t1 = D;
-        for (const [o0, d, H] of [[a0, da, HA], [l0, dl, HL]]) {
-            if (Math.abs(d) < 1e-6) { if (Math.abs(o0) > H) { t0 = 1; t1 = 0; } continue; }
-            let u = (-H - o0) / d, v = (H - o0) / d;
-            if (u > v) { const w = u; u = v; v = w; }
-            if (u > t0) t0 = u; if (v < t1) t1 = v;
-        }
-        if (t0 > t1) continue;
+        const hit = lineBox(p, dx, dz, D, o.position.x, o.position.z, Number.isFinite(c.h) ? c.h : o.rotation.y, sp.len * 0.5 + 0.35, (sp.halfW || 1) + 0.35);
+        if (!hit) continue;
+        const [t0, t1] = hit;
         const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : (sp.mass || 1) >= 1.7 ? 2.5 : 2.1;     // (a truck / a bus / an ambulance · a big SUV · a car)
         if (p.y + dy * t0 > top) continue;      // (the line passes over its roof)
         const up = (top + 0.12 - p.y) * D / Math.max(t0, 0.5) - dy * D;
@@ -553,7 +555,7 @@ function carClip(snapped, dt) {
     if (CAR.over > 0.002) ctx.camera.position.y += CAR.over;
 }
 function carClip0(snapped, dt) {
-    const fn = cam.carClip, car = ctx.car, camera = ctx.camera;
+    const fn = carLine(), car = ctx.car, camera = ctx.camera;
     _cp.set(car.pos.x, 1.4, car.pos.z);
     const vx = st.pos.x - _cp.x, vy = st.pos.y - _cp.y, vz = st.pos.z - _cp.z, D = Math.hypot(vx, vy, vz);
     let r = fn && D > 0.5 ? fn(_cp, vx / D, vy / D, vz / D, D) : null;
@@ -685,7 +687,7 @@ function updateCamera(dt) {
     _w.set(car.pos.x + Math.sin(yaw) * ahead, cfg.look + (U ? U.look : 0), car.pos.z + Math.cos(yaw) * ahead);
     if (CAR.rise > 0) { const a = CAR.rise, bk = portrait ? -0.6 : -1.8; _w.set(_w.x + (car.pos.x + Math.sin(yaw) * bk - _w.x) * a, _w.y + (0.55 - _w.y) * a, _w.z + (car.pos.z + Math.cos(yaw) * bk - _w.z) * a); }     // (held in by a wall: look down onto the car — ci/camfix2)
     camera.lookAt(_w);
-    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip; SEEF.free = false;
+    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = carLine(); SEEF.free = false;
     const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (U ? U.fov : 0) + CAR.rise * 8;
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();

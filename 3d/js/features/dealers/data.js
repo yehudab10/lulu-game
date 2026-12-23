@@ -86,8 +86,64 @@ export const SAL = {
     fniNo: ["No? You're sure? It's your peace of mind, my friend. Not mine. Mine is fine.", "Okay, okay. Smart. You're too smart. I hate it."],
     fniYes: ["Excellent choice. Truly. One of the choices of all time.", "You'll thank me. Maybe not out loud."],
     poor: "We have a phrase in Monsey, Italy: 'come back with the coins'. It's very old.",
+    /** What she drove up in (sal.js cameAs). */
+    came: {
+        pink: ["A pink one! Adorable. My niece has the same. It's made of plastic. Come, come.", "I see the pink. I respect the pink. Now let me show you what a GROWN-UP drives."],
+        other: ["That's a nice car. It gets you here. That's all I ask of a car: get here.", "I saw you park. The car cried a little. Come, meet something that loves you."],
+        ours: ["You came back in HER! Look how she shines. Family! Come in, come in!", "A Mazelati drives onto my lot and I stand up straighter. Welcome home."],
+        tushla: ["Shh. You hear that? Nothing. That's the problem with it. We don't say its name here.", "From ACROSS the road?! It's fine. I'm fine. Park it where I can't see it."],
+        dirty: ["Is that a color or is that dirt? Don't tell me. Don't touch the white one.", "You drove here through a cholent? Come. We don't judge. The CARS judge."],
+        dents: ["Oy, who did this to you? To the car, I mean. You look wonderful.", "I count the dents, I count the reasons to buy. We're at a very good number."],
+        bus: ["You came in a BUS. Is anybody still ON it?", "Forty seats! And you want to trade that for two? I like your thinking."],
+        icecream: ["Finally, somebody brings dessert. Vanilla. For my cat. Then we talk cars.", "It plays music and it's full of ice cream. I can't compete with that. I'll try."],
+        taxi: ["Is the meter running? For me it's always running.", "A taxi! I didn't call a taxi. Did my wife call a taxi?"],
+        ambulance: ["I'm fine! Who called? I'm FINE. …Oh. You're shopping.", "An ambulance. For my prices you may need it."],
+        cop: ["Officer! Everything here has papers. MOST things here have papers.", "Turn off the lights, you're scaring the customers. You're the customers."],
+        truck: ["Deliveries go round the ba… oh! A customer! In a truck. Naturally.", "You brought the whole house? Good. Now you'll need something to go in front of it."],
+        sports: ["Fast. Loud. Whose is it? Don't answer. Come, look at something with papers.", "Nice little toy. Mine come with a clutch AND a conscience."],
+        borrowed: ["That's not your car. I know a borrowed car. It has that look. Like a borrowed suit.", "Whoever owns that, bring them too. I'll sell you both one."],
+        walk: ["You WALKED? Along the highway? My friend, you don't need a salesman, you need a rescue.", "On foot! Good. Nothing to trade in, nothing to cry about."],
+    },
+    /** By a thing on the floor, once a visit. */
+    floor: {
+        shabbatino: ["The Shabbatino. Friday at four, traffic everywhere, and she's home before the candles.", "That blue? You only see that blue twenty minutes before sundown."],
+        geltspyder: ["Real gold flakes. Not a lot. But REAL.", "Don't lean on the Gelt. People lean. Then I polish."],
+        kvetchtoria: ["Sit in this one and close the door. Hear that? Nobody asking you anything.", "The seats massage. I sat in it Tuesday. I got up Wednesday."],
+        machatunim: ["That's the one for when the other side is coming. Park it in front. Say nothing.", "Thirty-eight thousand. I say it quickly so it doesn't hurt."],
+        engine: ["Twelve cylinders. Eleven work and one supervises.", "My father, may he rest, built that engine. It never ran. But LOOK at it."],
+        bar: ["Take a coffee. It's free. The cup is eleven coins. I'm joking. Take the coffee.", "That machine cost more than the pink one. Drink slowly."],
+        pictures: ["Last place, Monsey 500, 1981. We don't talk about it. We framed it.", "The founder. He never smiled. Then he saw the bills, and he still never smiled."],
+    },
+    coffee: ["Strong, no? My cardiologist also says so.", "One is hospitality. Two, you're employed here."],
+    rev: ["Hear that? That's a recording. The real one we're not allowed to start.", "Beautiful! Now stop, please, the neighbors. The neighbors are cows. They complain."],
+    /** The drive to the Lookout (drive.js). */
+    drive: {
+        start: ["To the Lookout and back. A scratch is {c} coins. I love you. {c} coins.", "Mirrors, belt, no sudden opinions. We go to the Lookout. A scratch is {c}."],
+        merge: ["Out you go. Smooth. Like butter on a hot knish.", "Check behind you. Not at me. At the TRUCK."],
+        fast: ["Okay! Okay. It does that. I KNOW it does that. I sold it!", "My life is passing before my eyes. It's mostly paperwork."],
+        slow: ["You can press it. It doesn't bite. My aunt passes us, and she's in Florida.", "At this speed we can also just buy it a stroller."],
+        wood: ["Look at those trees. You see how they match the paint? You don't? I'll repaint the trees.", "Here I proposed to my wife. She said, watch the road."],
+        hit: ["That was {c} coins! That sound! I know that sound!", "It's fine. It's not fine. It's {c}."],
+        near: ["Slow, slow. On the right, the Lookout. The view is free, so enjoy it.", "Ease in on the right. Gently. Like it's yours. It could be yours."],
+        past: ["That was it. That was the Lookout. It's BEHIND us now.", "My friend. Turn around. My cat gets nervous when I'm late."],
+        call: ["Hello, police? A car was stolen. Mine. Where? I'm IN it."],
+        there: ["Look at that. The whole of Lakewood, small enough to put in a pocket. And this car under you. Nu?"],
+        clean: ["Not a scratch. You drive like a customer. For you I have patience."],
+        bill: ["{n} little kisses on the paint. {c} coins, and we never speak of it."],
+        broke: ["You don't have it? Then I tell my cat a sad story. Go. But drive the next one SOFTER."],
+        hostage: ["Leave me your own car as a hostage and we go. That's the custom. No hostage, no drive.", "I need something of yours on the lot while we're out. A car. YOUR car."],
+    },
     bye: ["Come back soon! The cars miss you already. I miss you already.", "Ciao! Shalom! Ciao-lom!"],
     tradeIn: "Your trade-in? I give you {t}. I know, it's generous. I'm a generous man. Ask my cat.",
+};
+
+/** The drive to the Lookout and back (drive.js; both dealers). */
+export const TRIP = {
+    to: 2400,             // the Lookout's lap metre (features/world/places.js LOOK_LAP[0]): 1.6 km up the road
+    past: 700,            // m beyond it: he wants his car back
+    grace: 25,            // s to turn round, then he phones it in as stolen
+    scratch: 100,         // coins for every real bump (paid at the end, what she has)
+    charge: "GRAND THEFT AUTO",
 };
 
 /** The haggle's numbers: the best a deal can get + how much pushing he takes. */
@@ -159,7 +215,23 @@ export const EV_CONFIG = {
         { id: "chime", name: "Polite Chime", price: 0 },
         { id: "whoopee", name: "💨 Whoopee Mode", price: 150 },
     ],
-    testSecs: 60,                     // the test drive from the screen
+    /** The drive to the Lookout in a Tushla: nobody beside her, but the car talks. */
+    drive: {
+        start: ["Hello. I am the car. I have already chosen the destination.", "Welcome. A scratch is {c} coins. I will know. I am the car."],
+        merge: ["Merging. You are doing it. I am only watching. And recording."],
+        fast: ["You are exceeding my comfort. I have no comfort. Continue."],
+        slow: ["Would you like me to post that you drive like this? I have posted it."],
+        wood: ["Beautiful trees. Classified as: pedestrians."],
+        hit: ["Contact detected. {c} coins detected."],
+        near: ["The Lookout is on your right. It was on your right before you were born."],
+        past: ["You have passed the destination. I am not angry. I am updating."],
+        call: ["I have reported myself stolen. Nothing personal."],
+        there: ["You have arrived. Please look at the view for the recommended eleven seconds. Would you like to keep me?"],
+        clean: ["No scratches. You have been promoted to: customer."],
+        bill: ["{n} contacts. {c} coins. Thank you for your feedback."],
+        broke: ["Insufficient funds. I will remember this. I remember everything."],
+        hostage: ["To begin, please leave your own car here. It will be kept company."],
+    },
     updates: ["⬇️ Software update 2026.47: the turn signals now signal turns.", "⬇️ Software update 2026.48: the cup holder is now 3 % more cup-shaped.",
         "⬇️ Software update 2026.49: fixed — the car no longer says 'Recalculating' at red lights.", "⬇️ Software update 2026.50: added a Shabbos Mode. It's just a candle emoji on the screen."],
 };

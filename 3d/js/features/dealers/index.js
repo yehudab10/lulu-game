@@ -33,6 +33,10 @@ import { openCard, cardTick, cardOpen, closeCard, cardSay } from "../shops/card.
 import { LUX, LUX_CARS, LUX_IDS, LAP_M, SAL, OPTIONS, BUILT_IN } from "./data.js";
 import { SHOW } from "./models.js";
 import { showCarOf } from "./showcar.js";
+import { lotWalls, inLot, inside, doors } from "./lot.js";
+import { salTick, salReset, noteArrival, cameAs, salAt } from "./sal.js";
+import { startDrive, whyNot, driveDebug } from "./drive.js";
+import { tone } from "../parking/sfx.js";
 import { haggle, remembered } from "./haggle.js";
 import { DS, perksOf, hasPerk, perksDebug } from "./perks.js";
 import { openTablet, evDebug } from "./ev.js";
@@ -62,11 +66,13 @@ const live = sp => sp && sp.obj && sp.chunk && !dead.has(sp.chunk);
 paved.push((s, d) => (d > 8.8 && d < 46 && Math.abs(lapS(s) - LAP_M) < 20 ? 2 : 0));
 on("boot", () => { const w = ctx.world; if (w && w.reserve) for (const s of LUX_AT) w.reserve(s - 34, s + 34, 1, 7.5, 50); });
 function walls(spot) {
-    const out = [], c = (x, z, r) => { const p = local(spot, x, z, {}); out.push({ x: p.x, z: p.z, r }); };
-    const W = SHOW.w, zf = SHOW.z0, zb = zf - SHOW.d;
-    for (let x = -W / 2 + 0.9; x <= W / 2 - 0.9 + 1e-6; x += 1.4) { if (Math.abs(x) > 1.6) c(x, zf - 0.9, 1.0); c(x, zb + 0.9, 1.0); }
-    for (let z = zb + 0.9; z <= zf - 0.9 + 1e-6; z += 1.4) { c(-W / 2 + 0.9, z, 1.0); c(W / 2 - 0.9, z, 1.0); }
-    return out;
+    const S = SHOW, D0 = S.desk, B = S.bar, L = S.sofa, T = [];
+    for (const x of [-1.1, 0, 1.1]) T.push([D0.x + x, D0.z, 0.7]);
+    for (const x of [-0.8, 0.8]) T.push([D0.x + x, D0.z + 1.75, 0.55]);
+    for (let x = -2.2; x <= 2.21; x += 0.88) T.push([B.x + x, B.z + 0.5, 0.55]);
+    for (let x = -1.8; x <= 1.81; x += 1.2) T.push([B.x + x, B.z + 1.5, 0.24]);
+    T.push([S.engine.x, S.engine.z, 1.55], [L.x - 0.9, L.z - 1.2, 0.55], [L.x, L.z - 1.2, 0.55], [L.x + 0.9, L.z - 1.2, 0.55], [L.x + 2.1, L.z - 0.3, 0.5], [L.x + 2.1, L.z + 0.8, 0.5], [L.x - 0.1, L.z + 0.35, 0.7], [-11.8, -4.2, 0.5], [11.8, -4.2, 0.5], [-11.6, -13.6, 0.55]);
+    return lotWalls(spot, S, T);
 }
 addPlace({
     id: "mazelati", kind: "dealer", name: LUX.full, icon: LUX.emoji, verb: "stop at Mazelati",
@@ -76,7 +82,6 @@ addPlace({
     colliders: spot => walls(spot),
     built: spot => { D.spots = D.spots.filter(s => live(s) && s.key !== spot.key); D.spots.push(spot); },
     host: spot => { const p = local(spot, SHOW.sal.x, SHOW.sal.z, {}); return { x: p.x, y: 1.8, z: p.z }; },
-    beats: [{ t: 0.3, run: spot => { if (D.sal) sayAt(pick(SAL.hello), D.sal.obj, { who: SAL.name }); } }],
 });
 
 // ── her nearest live showroom (its chunk still standing) ──
@@ -111,6 +116,7 @@ function dropShow() {
 }
 hook("hud", dt => {
     const sp = nearSpot(150);
+    if (sp && nearSpot(70)) noteArrival();
     if (!sp || !models.lulu) { if (D.at) dropShow(); return; }
     if (D.at !== sp) {
         dropShow();
@@ -125,17 +131,17 @@ hook("hud", dt => {
         if (models.npcMan) {
             D.sal = spawnPerson("npcMan", { colors: SAL.colors });
             D.sal.obj.name = "SalMazel";
-            const p = local(sp, SHOW.sal.x, SHOW.sal.z, {});
-            D.sal.obj.position.set(p.x, 0, p.z); D.sal.obj.rotation.y = sp.rot;
+            D.sal.obj.rotation.y = sp.rot; salReset(sp);
             ctx.scene.add(D.sal.obj);
         }
     }
     for (const c of D.cars) c.obj.rotation.y += dt * 0.12 * (c.k % 2 ? 1 : -1);     // (turntables)
-    if (D.sal) {
-        const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos;
-        D.sal.face(me.x, me.z, dt, 3);
-        D.sal.update(dt, { talk: D.busy, wave: !D.busy && Math.sin(ctx.time * 0.9) > 0.95 });
-    }
+    // (out on a test drive he sits in the car: nobody at the door)
+    const out = driveDebug.T.on && driveDebug.T.sal;
+    if (D.sal) { D.sal.obj.visible = !out; if (!out) salTick(dt, D.sal, sp, D.busy); }
+    const q = inLot(sp);
+    doors(D, sp, SHOW, [q, D.sal && !out ? salAt() : null], dt);
+    if (q) { const k = SHOW.pads.findIndex(p => Math.hypot(p.x - q.x, p.z - q.z) < 4.5); if (k >= 0) D.eye = LUX_IDS[k]; }
 });
 on("run:start", () => { dropShow(); D.spots = []; });
 on("boot", () => { ensureModels(["npcMan"]).catch(() => {}); });
@@ -162,8 +168,10 @@ const salSpot = {
             // (features/bank + golden rule 13: more than one piece of business → he ASKS — the cars, his card (only when she'd
             //  qualify), a payment due on his financing; "not now" comes back here; nothing she owes stands in front of the cars)
             const O = { emoji: SAL.emoji, color: SAL.color }, io = { say: t => say(SAL.name, t, O), choose: (t, o) => choose(SAL.name, t, o, O) };
+            const eye = D.eye && !owns("car", D.eye) ? D.eye : LUX_IDS.find(id => !owns("car", id));
             for (let k = 0; k < 6; k++) {
                 const B = ctx.bank, ops = [["🚗 Show me the cars", "cars"]];
+                if (eye && ctx.state === "footRun") ops.push([`🔑 Test drive the ${LUX_CARS[eye].name}`, "drive"]);
                 const card = B && B.offerable && B.offerable("sal");
                 if (card) ops.push([`💳 Ask about ${card.name}`, "card"]);
                 const due = B && B.on ? B.loans().filter(L => L.lender === "sal" && L.due > 0).reduce((a, L) => a + L.due, 0) : 0;
@@ -174,6 +182,12 @@ const salSpot = {
                 const a = i >= 0 && ops[i] ? ops[i][1] : "bye";
                 if (a === "cars") break;
                 if (a === "bye") return;
+                if (a === "drive") {
+                    const no = whyNot("sal");
+                    if (no) { if (no.trim()) await say(SAL.name, no, O); continue; }
+                    startDrive("sal", eye, D.at, id => talk(id));
+                    return;
+                }
                 if (a === "card") { await B.offerAt("sal", io, { force: true }); continue; }
                 if (a === "due") { const n = B.payLoans(due); await say(SAL.name, n ? "Received. Mazelati Financial thanks you. I thank you. My boat thanks you." : SAL.poor, O); continue; }
             }
@@ -181,7 +195,23 @@ const salSpot = {
         openShowroom(LUX_IDS.find(id => !owns("car", id)) || LUX_IDS[0]);
     },
 };
-on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { LUX_IDS.forEach((_, k) => ctx.foot.addSpot(carSpot(k))); ctx.foot.addSpot(salSpot); } });
+// ── inside: the espresso bar, THE ENGINE ──
+const inSpot = (short, x, z, r, label, act) => ({ r, short, pos() { if (!onFootHere() || !D.at || !inside(SHOW, inLot(D.at))) return null; const w = local(D.at, x, z, {}); return { x: w.x, z: w.z }; }, label: () => label, act });
+const salSays = a => { if (D.sal && D.sal.obj.visible) sayAt(pick(a), D.sal.obj, { who: SAL.name, dur: 3.6 }); };
+const coffeeSpot = inSpot("ESPRESSO", SHOW.bar.x - 1.2, SHOW.bar.z + 1.9, 1.7, "☕ AN ESPRESSO", () => {
+    const L = ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu;
+    if (L && L.act) L.act("drink");
+    tone(520, 0.5, "sawtooth", 0.02, 180); setTimeout(() => salSays(SAL.coffee), 900);
+    emit("dealers:coffee", {});
+});
+const engineSpot = inSpot("ENGINE", SHOW.engine.x, SHOW.engine.z + 2.0, 1.9, "🔧 REV THE ENGINE", () => {
+    if (ctx.time < (D.revT || 0)) return;
+    D.revT = ctx.time + 2.6;
+    for (let k = 0; k < 3; k++) tone(58 + k * 14, 0.5, "sawtooth", 0.11, 170 + k * 40, k * 0.42);
+    ctx.G.shake = Math.max(ctx.G.shake || 0, 0.18);
+    setTimeout(() => salSays(SAL.rev), 1500);
+});
+on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { LUX_IDS.forEach((_, k) => ctx.foot.addSpot(carSpot(k))); for (const x of [salSpot, coffeeSpot, engineSpot]) ctx.foot.addSpot(x); } });
 
 // ── the card: lux.js (browse every car on the floor, compare, Sal only on his button) ──
 /** ✋ at a car on the floor → the Mazelati card at that car (lux.js): browse + compare, Sal only on his button. */
@@ -217,5 +247,5 @@ ctx.dealers = {
     tablet: openTablet, schlep,
     /** Other players' Tushlas (multiplayer / party): her configuration on our copy of the car — config.js. */
     otherKit, myCfg,
-    debug: { D, DS, LUX_AT, nearSpot, padWorld, talk, perks: perksDebug, ev: evDebug, lux: luxDebug },
+    debug: { D, DS, LUX_AT, nearSpot, padWorld, talk, perks: perksDebug, ev: evDebug, lux: luxDebug, drive: driveDebug, sal: { salAt, cameAs } },
 };
