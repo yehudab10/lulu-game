@@ -307,9 +307,9 @@ export const PED = {
     mail: ["Morning! Nothing but bills for you.", "Twenty-two Goldbergs on this route. TWENTY-TWO."],
 };
 export const CROWD = {
-    lakewood: { walkers: 34, porches: 0.42, bikes: 3, mix: { man: 3, bochur: 4, woman: 3, pair: 3, stroller: 4, scooter: 3, dog: 3, mail: 1 },
+    lakewood: { avenue: true, walkers: 34, porches: 0.42, bikes: 3, mix: { man: 3, bochur: 4, woman: 3, pair: 3, stroller: 4, scooter: 3, dog: 3, mail: 1 },
         porchMix: { reader: 3, chatters: 3, family: 2, washer: 3, lemonade: 2, yard: 3, kids: 3 } },
-    midwood: { walkers: 38, porches: 0.3, bikes: 5, mix: { man: 4, bochur: 3, woman: 4, pair: 3, stroller: 3, scooter: 2, dog: 3, mail: 1, shopper: 4 },
+    midwood: { avenue: true, walkers: 38, porches: 0.3, bikes: 5, mix: { man: 4, bochur: 3, woman: 4, pair: 3, stroller: 3, scooter: 2, dog: 3, mail: 1, shopper: 4 },
         porchMix: { reader: 4, chatters: 3, family: 2, washer: 1, lemonade: 1, yard: 2, kids: 3 } },
 };
 export const TOPS = ["#81C784", "#4FC3F7", "#FFB74D", "#F06292", "#9575CD", "#FFFFFF", "#4DB6AC", "#FFD54F", "#90A4AE", "#E57373", "#A1887F"];

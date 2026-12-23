@@ -40,7 +40,7 @@ module.exports = {
       await t.frames(4);
       return { ok: true, opts };
     };
-    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) { const i = d.opts.findIndex(o => /Not now|Just asking|Just looking|No thanks|Skip the rest|Not today|Never mind|Back|✖|Leave/.test(o)); await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${i < 0 ? d.opts.length - 1 : i}].click()`); } else await t.tap(0); await t.frames(3); } };
+    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) { const i = d.opts.findIndex(o => /Not now|Just asking|Just looking|No thanks|Skip the rest|Not today|Never mind|Back|✖|Leave|‹/.test(o)); await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${i < 0 ? d.opts.length - 1 : i}].click()`); } else await t.tap(0); await t.frames(3); } };
     const roomReady = () => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "inside a room", 20000);
     const leaveRoom = async () => { await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`); return t.until(`__lulu3d.state === "footRun" && !window.__interiors.room`, "back out on foot", 12000); };
     const fits = async (w, h, sel) => {
