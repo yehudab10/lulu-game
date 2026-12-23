@@ -560,7 +560,7 @@ function lookOut(rt, P) {
         const fov = up ? 58 : 52; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
         if (d.lookT <= 0 && !RM.hold) stopLook(rt);
     };
-    rt.lulu.obj.visible = !!B; rt.busy = true;
+    rt.lulu.obj.visible = !!B; rt.busy = true; o.userData.view = "her";
     rt.updateCamera(0, true);
     const night = ST.isNight() && !d.morning;
     rt.bubble(P.view === "sea" ? pick(night ? LULU.seaNight : v.phase === "dusk" ? LULU.seaDusk : LULU.sea) : pick(night ? LULU.windowNight : LULU.window), rt.lulu.obj, 3.2);
@@ -573,6 +573,7 @@ function stopLook(rt) {
     d.looking = false;
     rt.updateCamera = d.camWas || rt.updateCamera;
     const cam = rt.set.camera; if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); }
+    delete rt.lulu.obj.userData.view;
     if (d.inside) { rt.lulu.obj.position.set(d.inside.x, 0, d.inside.z); rt.lulu.obj.rotation.y = d.inside.ry; d.inside = null; }
     rt.lulu.obj.visible = true; rt.busy = false;
     rt.updateCamera(0, true);
