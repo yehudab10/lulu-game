@@ -34,7 +34,9 @@ export const ENDS = {
     escape: ["I didn't see you. I'm not seeing you right now.", "Through the WALL? Who are you, Houdini?"],
     bail: ["Out already? The coffee's still hot!", "Somebody paid REAL money for you. Be nice to them."],
 };
-const live = () => ctx.enabled("law") && !!W.kind && Date.now() - W.at < WORD.days * 86400000;
+// (enabledBase: a town switches the ROAD's random cops off — ctx.enabled("law") is false right where people talk)
+const lawOn = () => (ctx.enabledBase ? ctx.enabledBase("law") : ctx.enabled("law"));
+const live = () => lawOn() && !!W.kind && Date.now() - W.at < WORD.days * 86400000;
 const did = (k, m) => { try { if (ctx.react && ctx.react.did) ctx.react.did(k, m, [], "street"); } catch (e) { /* no react */ } };
 const T = { t: -1, line: "", at: -9 };
 let LIFE = null;      // (the town's people — asked for at boot: law is loaded long before the towns)

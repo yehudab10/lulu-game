@@ -38,6 +38,9 @@ module.exports = {
     await G(`(ctx.law.hold(9999), ctx.atmos && ctx.atmos.debug.time("noon"), true)`);
     await G(`(window.SAID = [], ctx.foot.__say = ctx.foot.say, ctx.foot.say = (o, l, ...a) => { SAID.push(l); return ctx.foot.__say(o, l, ...a); }, true)`);
     await t.L(`(() => { EV("law:release", { how: "bail" }); AF.debug.T.t = 0.5; return true; })()`);
+    // (she's standing still: put her beside whoever is out on the street, as a walk would)
+    await t.L(`(async () => { const L = (await import("/3d/js/features/town/life.js")).LIFE; window.__by = () => { const o = (L.people || []).map(r => r.p && r.p.obj).find(o => o && o.visible); if (o) { const p = __lulu3d.ctx.foot.pos; p.x = o.position.x + 3; p.z = o.position.z + 1; } return !!o; }; return true; })()`);
+    if (!await t.until(`window.__by()`, "somebody is out on the street", 60000)) return;
     const got = await t.until(`window.AF.debug.W.said.length > 0`, "somebody passing says something about it", 60000);
     if (got) t.check("…about how she got out", await t.L(`AF.ENDS.bail.includes(AF.debug.W.said[0]) && SAID.includes(AF.debug.W.said[0])`), await t.L(`AF.debug.W.said[0]`));
     // …and the next takes its turn in the street's own line-up, once
