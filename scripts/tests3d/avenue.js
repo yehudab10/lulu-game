@@ -49,9 +49,15 @@ module.exports = {
     const line = await g(`(() => { const D = { a: 20, n: -4, f: { state: "open" } }, r = __rows[0], T = __pp().map(p => p.av).find(a => a.trip.riders); if (!T) return null; const L = __av.AV.line, o = {}, at = [];
       for (let i = 0; i < T.trip.riders; i++) { __av.tripAt(T.trip, 5000 + i * L.step, o); if (o.act === "wait") at.push(o.a); } at.sort((a, b) => a - b); return { riders: T.trip.riders, waiting: at.length, gaps: at.slice(1).map((a, i) => +(a - at[i]).toFixed(2)) }; })()`);
     t.check("the line at a food shop: 3 or 4 waiting, one place apart", !!line && line.waiting >= 3 && line.gaps.every(x => Math.abs(x - 0.85) < 0.02), JSON.stringify(line));
-    // nobody pops in or out in front of her (while the hour goes round from five to nine)
-    await g(`(() => { window.__pops = []; const V = new ctx.THREE.Vector3(), F = new ctx.THREE.Frustum(), M = new ctx.THREE.Matrix4(); window.__watch = () => { F.setFromProjectionMatrix(M.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse)); for (const p of __pp()) { if (p.wv != null && p.wv !== p.vis) { const o = __av.avenueAt(p, ctx.time, {}); const c = ctx.camera.position, d = Math.hypot(p.x - c.x, p.z - c.z); if (o.n > p.blk.glass + 0.9 && d < 70 && F.containsPoint(V.set(p.x, 1, p.z))) __pops.push([p.type, p.vis, +o.n.toFixed(1), +d.toFixed(0)]); } p.wv = p.vis; } }; return 1; })()`);
-    for (let i = 0; i < 60; i++) { await g(`(__hr(17 + ${i} * 0.07), __watch(), 1)`); await t.frames(3); }
+    // nobody pops in or out in front of her (while the hour goes round from five to nine): every frame, and "in front of her" = the spot was
+    // in the last picture AND is in this one (somebody who stepped out behind her back is simply there when the lens comes round: `swept` counts them)
+    await g(`(() => { window.__pops = []; window.__swept = 0; window.__changes = 0; const V = new ctx.THREE.Vector3(), M = new ctx.THREE.Matrix4(); let F = null;
+      window.__watch = () => { const F1 = new ctx.THREE.Frustum().setFromProjectionMatrix(M.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse));
+        for (const p of __pp()) { if (p.wv != null && p.wv !== p.vis) { __changes++; const o = __av.avenueAt(p, ctx.time, {}), c = ctx.camera.position, d = Math.hypot(p.x - c.x, p.z - c.z);
+          if (o.n > p.blk.glass + 0.9 && d < 70 && F1.containsPoint(V.set(p.x, 1, p.z))) { if (F && F.containsPoint(V)) __pops.push([p.type, p.vis, +o.n.toFixed(1), +d.toFixed(0)]); else __swept++; } } p.wv = p.vis; } F = F1; }; return 1; })()`);
+    for (let i = 0; i < 180; i++) { await g(`(${i} % 3 || __hr(17 + ${i} / 3 * 0.07), __watch(), 1)`); await t.frames(1); }
+    const seen = await g(`({ changes: __changes, swept: __swept })`);
+    t.check("(people do come and go meanwhile)", seen.changes > 10, JSON.stringify(seen));
     const pops = await g(`__pops`);
     t.check("nobody appears or vanishes in front of her", pops.length === 0, `${pops.length} ${JSON.stringify(pops.slice(0, 4))}`);
     // Friday afternoon, Shabbos
