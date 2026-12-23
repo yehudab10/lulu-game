@@ -150,7 +150,8 @@ a whole shift (three calls), Glatt Mahal's street, her own house in the evening.
 11. The first second outside her rowhouse the lens stands right behind her head (picture; seen once, not looked into).
 12. Not looked at: Shabbos in her own house (nobody knocks, on purpose), a week with a car loan, with a warrant, with a pet, a Lakewood home; a controller only through its buttons.
 **Seen by eye:** Mrs. Klein, Ima 1, Fayge 1 + the drawing, the tax man, Dina (sideways), Mrs. Fefferkorn 1. **Not seen, only checked as data:** every second chapter, Faigy, the bad call, the feathers upright, a three-room house.
-**Tests:** TESTS_HERE
+**Tests:** `guests` (14 checks) + `guestrules` (node) are new. Close set on da087d9a, 86 files: 83 green. Red: `cityhall2` (mine: the next day's bill took the place of the stern letter and the lien; they have their own `about` now) ·
+`careersworld` (mine: a call that ends after its shift) · `earnshared` "B earned nothing" (green on the next run here and once on clean main 9b9e73ff; not explained). The first two fixed and green. The other 745 files `affected.js` names (hud.js is everybody's) were not run: the nightly's.
 
 ## HAND-OVER (for the next session)
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's

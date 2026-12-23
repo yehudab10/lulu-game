@@ -444,11 +444,11 @@ export async function runCall() {
     } finally { K.busy = false; }
 }
 /** An indoor shift's call is done (no radio, no beacon: the runner says what's next). */
-const whose = (c, tgt) => { const d = callById(ROLES[S().shift.role], c && c.id); return { id: c ? c.id : "", name: d ? d.name : "", place: (tgt && tgt.label) || "" }; };      // (what it was and at whose door: they may come and say how it went, connect/door.js)
+const whose = (role, c, tgt) => { const d = callById(ROLES[role], c && c.id); return { id: c ? c.id : "", name: d ? d.name : "", place: (tgt && tgt.label) || "" }; };      // (what it was and at whose door: they may come and say how it went, connect/door.js)
 export function pushResult(q) {
     const sh = S().shift;
     if (!sh) return;
-    const w = whose(sh.calls[sh.i], null);
+    const w = whose(sh.role, sh.calls[sh.i], null);
     sh.res.push(q); sh.i++; sh.leg = 0;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
@@ -456,7 +456,7 @@ export function pushResult(q) {
     emit("careers:call", { role: sh.role, q, n: sh.res.length, what: w });
 }
 function finishCall(sh, q) {
-    const c = sh.calls[sh.i], w = whose(c, K.tgt);
+    const c = sh.calls[sh.i], w = whose(sh.role, c, K.tgt);
     sh.res.push(q); sh.i++; sh.leg = 0; sh.q0 = null; K.tgt = null;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
