@@ -252,7 +252,7 @@ export function buildOldCity(group) {
     // (the Wall's stones: their own material — at dusk + night the floodlights warm them gold, as they are — tick(): the light is
     //  the stones' own colours turned up warm, not a glow painted over them — ci/glowup2: a flat glow hid every joint)
     if (!KW.mat) KW.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: new THREE.Color("#FFB45E"), emissiveIntensity: 0 });
-    const meshes = [...P.build(group, mats()), ...G.build(group, mats()), ...W.build(group, { solid: KW.mat })];
+    const meshes = [...P.build(group, mats(), { cell: 50 }), ...G.build(group, mats()), ...W.build(group, { solid: KW.mat }, { cell: 60 })];
     return { meshes, tick, dispose };
 }
 

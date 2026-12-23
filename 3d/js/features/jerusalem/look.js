@@ -9,6 +9,8 @@
 //                the hills, the Old City's houses + domes inside the walls, and the Judean hills all round — terraced,
 //                olive groves, neighbourhoods stepping up them (its own mesh, casts no shadow: 1 more draw call)
 // Nothing here is a ✋ or a pickup; the trees + planters + poles are solid (colliders). Notes: 3d/docs/next/ci-jlm3.md.
+import { ctx } from "../../core/ctx.js";
+import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
 import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
@@ -18,12 +20,12 @@ const LEAF = ["#5E7D3A", "#6B8A44", "#557236", "#73914C"];
 const FLOWER = ["#C2185B", "#D81B60", "#AD1457", "#F06292", "#FFFFFF"];
 
 export function buildLook(group) {
-    const P = new Parts(), G = new Parts();
+    const P = new Parts(), G = new Parts(), L = new Patches();
     const n = { paving: 0, poles: 0, wires: 0, trees: 0, planters: 0, lights: 0, hills: 0, homes: 0, blocks: 0, oldcity: 0 };
     const Y = PL.byName && PL.byName["Yaffo St"], RL = PL.def && PL.def.rail;
     if (Y && RL) yaffo(P, G, Y, RL, n);
     const B = PL.byName && PL.byName["Ben Yehuda St"];
-    if (B) benYehuda(P, G, B, n);
+    if (B) { benYehuda(P, G, B, n); L.strip(B.a0 + 4, B.c, B.a1 - 4, B.c, 7.5, { k: 0.6 }); }
     // (the far city in four quarters round the town's middle: what's behind the camera is culled — 4 draws, ~half the
     //  triangles drawn from anywhere in the streets)
     const FS = [0, 1, 2, 3].map(() => new Parts()), sec = (x, z) => FS[(x < 0 ? 0 : 1) + (z < 60 ? 0 : 2)];
@@ -31,10 +33,13 @@ export function buildLook(group) {
     beyond(F, n);
     hills(F, n);
     LK.stats = { n, tris: Math.round(P.tris + G.tris), far: Math.round(FS.reduce((s, p) => s + p.tris, 0)) };
-    const far = FS.flatMap(p => p.build(group, mats()));
+    const far = FS.flatMap(p => p.build(group, mats(), { cell: 260 }));
     for (const m of far) { m.castShadow = false; m.receiveShadow = false; m.name = "Jlm_beyond"; }
-    const meshes = [...P.build(group, mats()), ...G.build(group, mats()), ...far];
-    return { meshes };
+    // (the strings over Ben Yehuda: their own glow, brighter as it gets dark, and their light on the stones below)
+    const glow = mats().glow.clone();
+    const meshes = [...P.build(group, mats(), { cell: 60 }), ...G.build(group, Object.assign({}, mats(), { glow })), ...far];
+    const spill = L.build(group);
+    return { meshes, tick() { const nt = (ctx.atmos && +ctx.atmos.night) || 0; glow.emissiveIntensity = 0.35 + nt * 1.5; if (spill) spill.userData.night(nt); }, dispose() { glow.dispose(); if (spill) spill.material.dispose(); } };
 }
 
 /** Yaffo St (ns: local x across, z along). */

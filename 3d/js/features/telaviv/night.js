@@ -15,6 +15,7 @@ import * as H from "../../hud.js";
 import { toWorld } from "../town/plan.js";
 import { Parts, person, SKIN } from "../jerusalem/geo.js";
 import { inTlv, herLocal } from "./index.js";
+import { Patches } from "../town/spill.js";
 import { Boards } from "./signs.js";
 import { boardAtlas, tmats, cafeTable } from "./streets.js";
 import { tone } from "../interiors/fx.js";
@@ -158,8 +159,14 @@ export function buildNight(group) {
     const sg = new THREE.CircleGeometry(4.2, 24); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.6, -110);
     const sm = new THREE.MeshBasicMaterial({ color: "#4FC3F7", transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
     N.sqGlow = new THREE.Mesh(sg, sm); N.sqGlow.visible = false; N.sqGlow.renderOrder = 2; group.add(N.sqGlow); own.push(sg, sm);
+    // the bar's bulbs on the sand, and the dance floor's colours (two sets of discs taking turns on the beat)
+    const L = new Patches(), C = [new Patches(), new Patches()], HUE = ["#ff4fa3", "#39c6ff", "#ffd23f", "#9b6bff"];
+    L.disc(BX, BZ + 2, 10, { k: 1.1 }); L.disc(BX, BZ + 9, 8, { k: 0.7 });
+    for (let i = 0; i < 8; i++) { const a = i * 2.39, r = 1.5 + (i % 4) * 1.7; C[i % 2].disc(NIGHT.floor.x + Math.cos(a) * r * 1.4, NIGHT.floor.z + Math.sin(a) * r * 0.8, 3.4, { k: 0.8, hex: HUE[(i >> 1) % 4] }); }
+    N.spill = L.build(group, { y: 0.09 }); N.disco = C.map((q, i) => q.build(group, { y: 0.095 + i * 0.002 }));
+    for (const m of [N.spill, ...N.disco]) own.push(m.geometry, m.material);
     N.built = true; N.state = ""; N.t = 0;
-    return { meshes, glow, boards, cols, tick, dispose() { for (const o of own) { try { o.dispose(); } catch (e) { /* */ } } if (cardOpen()) closeCard(true); N.built = false; N.groups = {}; N.glow = null; N.sqGlow = null; N.state = ""; } };
+    return { meshes, glow, boards, cols, tick, dispose() { for (const o of own) { try { o.dispose(); } catch (e) { /* */ } } if (cardOpen()) closeCard(true); N.built = false; N.groups = {}; N.glow = null; N.sqGlow = null; N.spill = null; N.disco = []; N.state = ""; } };
 }
 
 function apply(st) {
@@ -184,6 +191,7 @@ function tick(dt) {
     }
     const nt = (ctx.atmos && ctx.atmos.night) || 0;
     if (N.glow) N.glow.emissiveIntensity = 0.05 + nt * 1.6;
+    if (N.spill) { N.spill.userData.night(nt); const beat = 0.5 + 0.5 * Math.sin(N.t * Math.PI * 2); N.disco.forEach((m, i) => m.userData.night(nt > NIGHT.at ? nt * (i ? 1 - beat : beat) : 0)); }
     if (N.sqGlow && N.sqGlow.visible) { const h = (N.t * 0.05) % 1; N.sqGlow.material.color.setHSL(0.5 + 0.25 * Math.sin(h * 6.28), 0.8, 0.55); }
     const night = st === "night" || st === "thursday";
     // the dancers bob to the beat (each group as a whole, out of step)
