@@ -379,7 +379,7 @@ class Batched {
             const id = sb.mesh.addInstance(g);
             sb.insts++;
             o.castShadow = false;
-            this.parts.push({ o, id, sb });
+            this.parts.push({ o, id, sb, g: o.geometry });
         }
         return true;
     }
@@ -402,6 +402,7 @@ class Batched {
             let vis = true;
             for (let a = o; a; a = a.parent) if (!a.visible) { vis = false; break; }
             p.sb.mesh.setVisibleAt(p.id, vis);
+            if (vis && p.g !== o.geometry) { p.g = o.geometry; p.sb.mesh.setGeometryIdAt(p.id, sbGeometry(p.sb, p.g)); }          // (she sat down: core/lap.js)
             if (vis) { p.sb.mesh.setMatrixAt(p.id, o.matrixWorld); p.sb.used = true; }
         }
         return true;

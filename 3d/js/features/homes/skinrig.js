@@ -14,6 +14,7 @@
 // Same API as rig.js's Rig (begin / add / end / dispose / group / tris) + posePerson(i, root, angles) → the right
 // arm's frame (for a held prop, as Rig.pose's matrix was). MEDIUM + HIGH only — LOW keeps the old Rig exactly.
 import * as THREE from "three";
+import { LAP_GLSL, BARE, clothH, clothT } from "../../core/lap.js";
 import { ctx } from "../../core/ctx.js";
 import { cullCopies } from "../../core/instcull.js";
 
@@ -42,7 +43,7 @@ attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; 
 attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
 mat3 skRY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 skRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
-mat3 skRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }`)
+mat3 skRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }${LAP_GLSL}`)
             .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
 mat3 skR = mat3(1.0); vec3 skT = position;
 int skPt = int(sp.y + 0.5); vec3 piv = pv.xyz; float skW = sp.z; vec3 skJ = vec3(0.0, pv.w, 0.0);
@@ -52,6 +53,7 @@ if (skPt >= 1 && skPt <= 4) {
     float skAz = skArm ? (skLeft ? iA.y : iA.w) : 0.0;
     float skLo = skArm ? -(skLeft ? iC.z : iC.w) : (skLeft ? iC.x : iC.y);
     vec3 skP = position - piv;
+    if (sp.y > float(skPt) + 0.1) skP = lapThigh(skP, pv.w, skW, max(iB.x, iB.y));          // (her thighs, under a skirt: core/lap.js)
     mat3 skL = skRX(skLo);
     if (skW > 0.0) skP = mix(skP, skL * (skP - skJ) + skJ, skW);
     mat3 skM = skRX(skA) * skRZ(skAz);
@@ -67,23 +69,17 @@ if (skPt >= 1 && skPt <= 4) {
     // a skirt / a long coat (bakeSkin › drape): it hangs from the body and goes where BOTH legs go — over the lap of
     // someone sitting, down from the knees; standing or mid-stride (the legs apart) it is exactly the model's
     float skA = (iB.x < 0.0 && iB.y < 0.0) ? max(iB.x, iB.y) : ((iB.x > 0.0 && iB.y > 0.0) ? min(iB.x, iB.y) : 0.0);
-    float skS = clamp(-skA / 1.4, 0.0, 1.0), skH = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
-    vec3 skHp = vec3(0.0, pv.y, pv.z), skP = position - skHp;
-    skP.y -= 0.13 * skS * skW;
-    // (seated: the waist, already fitted (models.js › aLineSkirts), comes in a touch, and the cloth lies ON the lap instead of standing round it like a pipe)
-    skP.x *= 1.0 - 0.08 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.1 * (1.0 - skH) + 0.4 * skH);
-    mat3 skL = skRX(min(iC.x, iC.y) * skW * skS), skM = skRX(skA * skH);
-    skP = skM * (skL * (skP - skJ) + skJ) + skHp;
+    mat3 skC; vec3 skP = lapCloth(position, vec3(0.0, pv.y, pv.z), pv.w, clamp((sp.y - 6.0) / 0.4, 0.0, 1.0), skW, skA, min(iC.x, iC.y), skC);
     vec3 skBp = vec3(0.0, pv.x, 0.0);
-    skR = skRX(iB.z);
+    skR = skRX(iB.z * (1.0 - clamp(-skA / 1.4, 0.0, 1.0) * clamp((sp.y - 6.0) / 0.4, 0.0, 1.0)));          // (the lap stays with her hips when she leans)
     skT = skR * (skP - skBp) + skBp + vec3(0.0, iB.w, 0.0);
-    skR = skR * skM * skL;
+    skR = skR * skC;
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin6";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin8";
     return MAT;
 }
 
@@ -173,6 +169,7 @@ export function bakeSkin(template, colors = null) {
         // waist → 1 from a hand under the hips), sp.z = how much it follows the shins. The shaders bend it with the legs.
         const hipY = (nodes.Leg_L.piv.y + nodes.Leg_R.piv.y) / 2, hipZ = (nodes.Leg_L.piv.z + nodes.Leg_R.piv.z) / 2;
         const legLen = (out.joint.Leg_L.len + out.joint.Leg_R.len) / 2, kneeY = (out.joint.Leg_L.y + out.joint.Leg_R.y) / 2, bp = nodes.Body.piv;
+        const bare = list.some(it => it.p && it.p.startsWith("Leg") && BARE.test([].concat(it.mesh.material)[0].name));
         const drapeOk = Math.abs(bp.x) < 0.02 && Math.abs(bp.z) < 0.02;
         for (const it of list) {
             if (it.p !== "Body" || !drapeOk) continue;
@@ -182,7 +179,10 @@ export function bakeSkin(template, colors = null) {
             // (an apron goes with the skirt it lies on — onto the lap)
             const mat = Array.isArray(it.mesh.material) ? it.mesh.material[0] : it.mesh.material;
             if (mat && mat.name === "Apron" && lo < hipY) it.drape = true;
+            // (a dress in one piece — the bride's, the detective's — has no ring at the knee: cut one, or the lap can't end there)
+            if (it.drape && bare && lo < hipY + kneeY) { let ring = false; for (let i = 0; i < pos.count && !ring; i++) ring = Math.abs(_v.fromBufferAttribute(pos, i).applyMatrix4(it.m).y - hipY - kneeY) < 0.03; if (!ring) it.geo = cutTube(cutTube(it.mesh.geometry, it.m, hipY + kneeY), it.m, hipY - 0.12); }
             if (it.drape) out.drape = true;
+            if (it.drape && lo < hipY + kneeY && bare) out.skirt = true;          // (a skirt over the knees: the thighs under it can fold away, core/lap.js)
         }
         // bake: position, normal, color, slot, part, piv, bend
         let nv = 0, ni = 0;
@@ -212,13 +212,12 @@ export function bakeSkin(template, colors = null) {
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
                 if (p === "Body" && !drape) { const h = Math.min(1, Math.max(0, (POS[k * 3 + 1] - neckY) / 0.09)); SP[k * 3 + 2] = h * h * (3 - 2 * h); }      // (the head's share of a turn: none at the shoulders, all from the chin up)
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
-                SP[k * 3] = slot; SP[k * 3 + 1] = part;
+                SP[k * 3] = slot; SP[k * 3 + 1] = part + (out.skirt && (part === 3 || part === 4) ? 0.2 : 0);
                 if (drape) {
                     const y = POS[k * 3 + 1], rel = y - hipY;
                     // (t: nothing above the knee, all of it from just under — models.js › aLineSkirts puts a ring AT the knee:
                     //  the lap lies flat to it and the cloth below falls from it)
-                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / 0.02));
-                    SP[k * 3 + 1] = 6 + 0.4 * h * h * (3 - 2 * h); SP[k * 3 + 2] = t * t * (3 - 2 * t);
+                    SP[k * 3 + 1] = 6 + 0.4 * clothH(rel); SP[k * 3 + 2] = clothT(rel, kneeY);
                     PV[k * 4] = bp.y; PV[k * 4 + 1] = hipY; PV[k * 4 + 2] = hipZ; PV[k * 4 + 3] = kneeY;
                 }
             }

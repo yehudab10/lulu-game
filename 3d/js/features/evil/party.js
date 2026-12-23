@@ -7,7 +7,6 @@ import { Kit } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { AUNTS, PARTY } from "./aunts.js";
 import { pick } from "./state.js";
-import { lap } from "./skirt.js";
 
 export const PAIRS = 8, HER = [-1.15, -0.05], SEATS = [[-0.45, -1.95], [0.1, -0.85], [1.05, -0.85], [1.35, -1.95]];
 const COLORS = ["#EC407A", "#26C6DA", "#FFCA28", "#AB47BC", "#66BB6A", "#FF7043"], HINT = "Throw to whoever's waving";
@@ -18,7 +17,7 @@ export async function party(rt) {
     for (const [x, z] of SEATS) { chairs.box(0.44, 0.05, 0.42, "#B0BEC5", x, 0.45, z); chairs.box(0.44, 0.4, 0.04, "#90A4AE", x, 0.72, z - 0.21); for (const a of [-0.18, 0.18]) for (const b of [-0.17, 0.17]) chairs.box(0.03, 0.45, 0.03, "#78909C", x + a, 0.225, z + b); }
     const seats = chairs.build("Chairs", { shadow: true }); g.add(seats); seats.traverse(o => { if (o.isMesh) rt.own(o.geometry); });
     const ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.42, 0.035, 6, 28)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFD54F", toneMapped: false }))); ring.rotation.x = -Math.PI / 2; g.add(ring);
-    const laps = [], who = PARTY.guests.map((n, i) => { const v = AUNTS.visitors[n], r = rt.person("guest" + i, v.key, { x: SEATS[i][0], z: SEATS[i][1], ry: 0 }, { name: v.name, colors: v.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.1 }); laps.push(lap(r.p, v)); return r; });
+    const who = PARTY.guests.map((n, i) => { const v = AUNTS.visitors[n]; return rt.person("guest" + i, v.key, { x: SEATS[i][0], z: SEATS[i][1], ry: 0 }, { name: v.name, colors: v.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.1 }); });
     for (const o of hidden) o.visible = false; rt.lulu.obj.rotation.y = Math.PI;
     const st = { t: 0, at: 1, want: 0, left: 2.6, n: 0, hits: 0, fly: null, moved: false, over: 0, tapAt: null, quit: false }, from = new THREE.Vector3(), look = new THREE.Vector3(), V = new THREE.Vector3(), fov0 = rt.set.camera.fov, mats = [];
     const next = () => { let w = st.want; while (w === st.want) w = Math.floor(Math.random() * 4); st.want = w; st.left = Math.max(1.5, 2.7 - st.n * 0.12); who.forEach((q, i) => { q.pose = i === w ? { sit: true, cheer: true } : { sit: true }; }); if (Math.random() < 0.6) rt.bubble(pick(PARTY.want), who[w].p.obj, 1.6); };
@@ -47,7 +46,7 @@ export async function party(rt) {
     });
     removeEventListener("pointerdown", tap, true); if (ctx.G && ctx.G.hint === HINT) ctx.G.hint = "";
     if (rt.disposed) return null;
-    rt.camFn = null; rt.set.camera.fov = fov0; rt.set.camera.updateProjectionMatrix(); g.removeFromParent(); for (const q of mats) q.dispose(); for (const o of laps) if (o) o.traverse(m => { if (m.isMesh) m.geometry.dispose(); });
+    rt.camFn = null; rt.set.camera.fov = fov0; rt.set.camera.updateProjectionMatrix(); g.removeFromParent(); for (const q of mats) q.dispose();
     for (const q of who) { q.p.obj.removeFromParent(); rt.people.splice(rt.people.indexOf(q), 1); delete rt.byId[q.id]; } for (const o of hidden) o.visible = true; L.position.set(was.x, 0, was.z); L.rotation.y = was.ry;
     return st.n >= 3 || !st.quit ? { hits: st.hits, thrown: st.n } : null;
 }
