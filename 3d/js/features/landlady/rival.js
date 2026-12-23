@@ -52,7 +52,7 @@ export const AUCTION = {
     open: "{address}! Three owners, one ghost, no complaints! Worth about {value}. Who opens at {from}?",
     her: ["{n}. For the garden alone.", "{n}. I've spent more on lunch.", "{n}, and I don't even LIKE it.", "{n}. Breathe, sweetie."],
     pearls: ["{n}. *she's holding her pearls*", "{n}… *the pearls. She's holding on to them*", "{n}. *she's counting something on the pearls*"],
-    bid: "Bid {n}", jump: "Shout {n}!", stop: "Let her have it",
+    bid: "Bid {n}", jump: "Shout {n}!", stop: "‹ Let her have it",
     won: "She's out. …Congratulations, sweetie. Check the basement. I would have.", sold: "SOLD! To the young lady with the voice!",
     lost: "SOLD! To the lady with the pearls!", over: "…How much did I say? …Out loud? Sweetie. You did that on purpose.",
     broke: "The lady's pocket says no. It happens to the best pockets.", taken: "Hold everything! The city says somebody signed for it this morning. Go home, everybody.",

@@ -55,7 +55,7 @@ module.exports = {
       await t.frames(4);
       return { ok: true, opts };
     };
-    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) await pickOpt(/Not today|Never mind|Wait|Just|Back|✖/); else await t.tap(0); await t.frames(3); } };
+    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { const d = await dlg(); if (d.opts.length) await pickOpt(/Not today|Never mind|Wait|Just|Back|✖|‹/); else await t.tap(0); await t.frames(3); } };
     const playing = async () => { if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); } if (await st() !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); } };
     const town = async (id) => {
       await playing();

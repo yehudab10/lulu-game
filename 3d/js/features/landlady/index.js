@@ -220,7 +220,7 @@ const NEEDS = Object.assign({}, OWNS, { bigger: o => !!emptyHome(o.home), empty:
 /** Ask, hear the answer, pay for it, live with it. o: the open business; sayer(line), chooser(q, labels) → i. → true when it's settled */
 async function decide(o, C, sayer, chooser, v = {}) {
     const opts = C.a.filter(([, x]) => !x.needs || NEEDS[x.needs](o));
-    const i = await chooser(fill(C.q, v), opts.map(([l]) => fill(l, v)).concat(["Let me think"]));
+    const i = await chooser(fill(C.q, v), opts.map(([l]) => fill(l, v)).concat(["‹ Let me think"]));
     if (i < 0 || i >= opts.length) return false;
     const [, x] = opts[i];
     if (x.cost && !wallet.spend(x.cost)) { await sayer("Your pocket says no. It's all right. Come back when it says yes."); return false; }
@@ -320,7 +320,7 @@ async function talk() {
     if (!c) return;
     let into = false;
     await hold(at, async () => {
-        if (c.job) { into = (await choose(nameOf(w), c.porch, ["Show me", "Later"], op)) === 0; return; }
+        if (c.job) { into = (await choose(nameOf(w), c.porch, ["Show me", "‹ Later"], op)) === 0; return; }
         await say(nameOf(w), c.porch, op);
         await decide(o, c, l => say(nameOf(w), l, op), (q, a) => choose(nameOf(w), q, a, op));
     });
