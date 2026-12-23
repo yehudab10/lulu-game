@@ -20,7 +20,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { PL, toLocal, segmentBlocked } from "../town/plan.js";
 import { holyNow, openAt, worldNow } from "../storefronts/hours.js";
-import { rowOf } from "../storefronts/index.js";
+import { rowOf, stateOf } from "../storefronts/index.js";
 
 export const AV = {
     every: 4.6,              // metres of shopfront per person (at the busiest hour, on MEDIUM / HIGH)
@@ -108,10 +108,14 @@ function row(L) {
         //  screen), not by who has taken a front since: an empty one just has nobody going to it, openNow)
         doors: L.filter(s => ["open", "use", "office", "dentist", "lease"].includes(st(s.f))).map(s => ({ a: s.la - s0.a, n: s.ln - s.n - m, f: s.f, food: FOOD.test(s.f.name || "") })) };
 }
+function liveState(d) { const k = NOW.h * 4 | 0; if (d.sk !== k || d.st == null) { d.sk = k; d.st = stateOf(d.f); } return d.st; }
+const EMPTY = new Set(["lease", "soon", "gone"]);
 /** Is there business at that door right now? */
 function openNow(d) {
     if (d.corner) return true;
-    const s = d.f.state;
+    // (asked live, about once a quarter of an hour: features claim their fronts after the town is built, and what was FOR LEASE
+    //  then is the newsroom now)
+    const s = liveState(d);
     if (NOW.holy || s === "lease" || s === "soon" || s === "gone") return false;
     if (s === "office" || s === "dentist") return NOW.day < 6 && between(NOW.h, 8.5, NOW.day === 5 ? 13 : 18.5);
     if (s === "open" || s === "closed") { if (d.k !== (NOW.h * 4 | 0)) { d.k = NOW.h * 4 | 0; const R = rowOf(d.f); d.on = !R || openAt(R.hours); } return d.on; }
@@ -198,8 +202,13 @@ export function spawnAvenue({ add, rng, scale = 1, town = "" }) {
             const ds = [a, b], c = next(b);
             if (R() < 0.45 && c && c !== a && Math.abs(c.a - a.a) > 9) ds.push(c);
             const trip = errand(row, ds, v, R), ph = R() * trip.len, dice = R();
+            // (a door on her way that's shut, or a front nobody has taken: she goes without it, or just along the row and back — one shut
+            //  shop used to keep her home for the evening, and half of Kings Highway with her)
+            const plain = ds.filter(d => d.corner || d.f.st.state !== "lease"), C = ends.filter(c => !plain.includes(c)); while (plain.length < 2 && C.length) plain.push(C.shift());
+            const ways = [{ ds, trip }]; if (plain.length !== ds.length || plain.some((d, x) => d !== ds[x])) ways.push({ ds: plain, trip: errand(row, plain, v, R) });
+            if (ds.some(d => !d.corner)) ways.push({ ds: ends, trip: errand(row, R() < 0.5 ? ends : [ends[1], ends[0]], v, R) });
             if (dice > scale) continue;                      // (a lower-quality screen: a part of the same people)
-            put(add(type === "stroller" ? "woman" : type, type === "stroller" ? "stroller" : "errand", R), row, { trip, ph, keep, ds }, base + k++);
+            put(add(type === "stroller" ? "woman" : type, type === "stroller" ? "stroller" : "errand", R), row, { trip, ph, keep, ds, ways }, base + k++);
         }
         // the line
         if (food && D.length > 1) {
@@ -235,12 +244,16 @@ function inView(x, z) {
     const cam = ctx.camera;
     if (Math.hypot(x - cam.position.x, z - cam.position.z) > 85) return false;
     if (fr !== ctx.time) { fr = ctx.time; _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
-    return _f.containsPoint(_v.set(x, 1, z));
+    // (with a margin all round: the lens turns between this and the picture, and somebody right at its edge went out like a light)
+    for (const d of [0, 2.5]) for (const [a, b] of d ? [[d, 0], [-d, 0], [0, d], [0, -d]] : [[0, 0]]) if (_f.containsPoint(_v.set(x + a, 1, z + b))) return true;
+    return false;
 }
 /** Is this one of the people who are out at this hour? */
 export function wanted(p) {
     const N = now(), A = p.av;
     if (N.holy) return false;
+    // (which way they go is settled while nobody can see them)
+    if (A.ways && !p.avOn) { const w = A.ways.find(x => x.ds.every(openNow)); if (w) { A.trip = w.trip; A.ds = w.ds; } }
     if (A.at) { const L = N.day === 5 && A.fri ? A.fri : N.day === 6 ? [] : A.at; return L.some(([a, b]) => between(N.h, a, b)) && A.ds.every(openNow); }
     return A.keep < N.share && A.ds.every(openNow);
 }

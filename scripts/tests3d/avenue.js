@@ -34,6 +34,9 @@ module.exports = {
         return out; });
       const five = await near(17.5), night = await near(4);
       t.check(`${town}: half past five — people by every row; four in the morning — hardly anyone`, five.every(n => n >= 4) && night.reduce((a, b) => a + b, 0) * 6 < five.reduce((a, b) => a + b, 0), `17:30 ${five} · 4:00 ${night}`);
+      await near(17.5);
+      const out = await g(`(() => { const E = __pp().filter(p => !p.av.at), by = [...new Set(E.map(p => p.blk))].map(r => { const P = E.filter(p => p.blk === r); return P.filter(p => { p.avOn = null; return __av.wanted(p); }).length / P.length; }); return { all: +(E.filter(p => __av.wanted(p)).length / E.length).toFixed(2), worst: +Math.min(...by).toFixed(2) }; })()`);
+      t.check(`${town}: at half past five most of the people with an errand are out, on every row (a front FOR LEASE keeps nobody home)`, out.all > 0.75 && out.worst > 0.4, JSON.stringify(out));
       if (town === "midwood") {
         const kids = await near(12), kn = await g(`__pp().filter(p => p.vis && p.look === "kid" && p.av.at).length`); await near(16); const k2 = await g(`__pp().filter(p => p.vis && p.look === "kid" && p.av.at).length`);
         t.check("the school kids: none at noon, out at four", kn === 0 && k2 > 0, `${kn} → ${k2} (${kids})`);

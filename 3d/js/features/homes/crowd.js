@@ -130,7 +130,9 @@ export function startCrowd(T, def, homes, opts = {}) {
     // (🛍️ the avenue's people — avenue.js: what she bought, the phone she's looking at)
     if (cfg.avenue) for (const [name, n] of [["ShopBag", 16], ["Phone", 6]]) { C.props[name] = new Rig(handProp(name), [], n, { name }); C.group.add(C.props[name].group); }
     C.lod = new LodCrowd(cfg.lod || 140); C.group.add(C.lod.im);
-    C.nearCap = (cfg.near && cfg.near.max) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
+    // (LOW's figures have no lighter one for the middle distance, and a busy avenue filled the cap: +115k triangles on the weakest phones.
+    //  The nearest 12 are whole there — more than were ever near her on a street before the avenue had people)
+    C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && (ctx.gfx ? ctx.gfx.tier === "low" : q === "low") ? 12 : TUNE.MAX_NEAR); C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();
     C.blobMat = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: "#000000", opacity: 0.32 });

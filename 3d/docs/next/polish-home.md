@@ -20,8 +20,15 @@ numbers above are with the relay's clock set to 5:20 pm, before and after on the
 Pictures: `3d/docs/qa/polish-home/`.
 
 ## What it costs
-The avenue at its fullest, Kings Highway, MEDIUM, 844×390: draws 84 → 92, triangles ~101k → ~197k (26 full figures near her, the old cap, now
-filled), the crowd's own time 0.2 → 0.65 ms here. LOW: draws ±5, triangles +4…46k. Nothing is worked out for a row more than 120 m away.
+5:30 pm, 844×390, the same frame with and without the avenue's people (`triangles`; draws within ± 15):
+
+| | Kings Highway | Avenue J's corner |
+|---|---|---|
+| MEDIUM | ~107k → ~170k | ~178k → ~265k |
+| LOW | ~107k → ~155k | ~169k → ~230k (the nearest 12 whole; with the old cap of 26 it was ~300k) |
+
+The crowd's own time ~0.15 → ~0.5 ms a frame here. Nothing is worked out for a row more than 120 m away. **Not measured: a real phone.** If a weak one
+feels it, `AV.every` (metres of shopfront a person) is the one number to raise.
 A one-joke shop: 35–38 meshes, 26–33k triangles.
 
 ## Decided
@@ -32,6 +39,9 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
 - Shabbos + Yom Tov at Ima's: nobody at the stove, no TV. No table laid: nothing holy is a scene to play.
 - Late at night Dina isn't on the porch; her mode's door in Lulu's room is always there.
 - `ci/newlook` owns bodies, fronts and street furniture: only WHERE people are and WHAT they do changed.
+
+- Somebody whose shop is shut, or whose front nobody has taken, takes another way (`ways`): asking for every door on her errand to be open kept
+  half of Kings Highway at home, and the first test let it through because it only counted who was left.
 
 ## Next
 1. The one long frame walking into a house (row 7). 2. Lakewood on foot at every hour. 3. NEW MOVE card over the ROLL! float (upright + sideways).
