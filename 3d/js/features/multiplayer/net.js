@@ -1006,6 +1006,12 @@ function placeTick(dt) {
     // the lobby bridge: old copies of the game (the classic 2D game, a 3D copy from before step 3) still see her and she
     // sees them. With an old copy in the lobby: every 0.5 s (+ her honks) so the ghost moves smoothly on their screen;
     // with nobody old there: every 10 s, only so the relay's snapshot for a newcomer's hello isn't far off
+    // (not while her main room IS the lobby — the title, before she's anywhere: she joined it twice, and stood in her own list as two
+    //  strangers with every old copy there doubled)
+    if (MP.roomKind !== "place") {
+        if (PS.bridge) { PS.bridge.close(); PS.bridge = null; for (const k in MP.peers) if (k.startsWith("L:")) delete MP.peers[k]; }
+        return;
+    }
     if (!PS.bridge) { PS.bridge = placeSub("LOBBY", {}); PS.bridge.src = { prefix: "L:", room: "LOBBY", main: false, bridge: true }; PS.bridgeAt = -99; }
     if (MP.clock - PS.bridgeAt >= (legacyNear() ? 0.5 : 10) && MP.lastD && PS.bridge.connected) { PS.bridgeAt = MP.clock; const bd = Object.assign({}, MP.lastD, { pl: 1 }); delete bd.un; PS.bridge.send({ t: "s", d: bd }); }   // (no name ticket: hers is for her place room, not the lobby — sweep-health2)
 }
