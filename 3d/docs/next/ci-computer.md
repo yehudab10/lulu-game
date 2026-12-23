@@ -72,7 +72,7 @@ Tests: `computer` (the room, sitting, the look, the places, the phone's row) · 
 - To Go is opened from the phone's row (Apps) or 🔑 My stuff; standing up it says what she needs: a seat. Friends outdoors see it on her lap (`x.lt`, on the update she already sends).
 - Not promised anywhere: a faster "Describe it". Later idea: a longer app on a better machine (`LIMITS.src` is the relay's file too).
 
-## Part (d): the raid and computer crime — the plan (not built)
+## Part (d): the raid and computer crime — the plan (BUILT 2026-12-23; what differs: "Part (d): decided")
 
 **In one line.** What she did sits in her computer; when it is enough, two agents knock in the morning with boxes and labels. She can see it coming, do something about it, and get everything back.
 
@@ -106,6 +106,8 @@ touched by any code of this part (a test compares them before and after). No chi
 **7. Files + tests.** `features/computer/`: `evidence.js`, `gigrules.js` (pure), `gigs.js`, `raid.js`; switch `data.js › RAID.on` (its own, `?raid=1`, lands on when done). Tests `computerraidrules` (pure + the sim), `computergigs`, `computerraid` (warnings, the scene, each way back,
 the phone's Map and help while it is gone, a reload in the middle, the three keys untouched), `computerraidtouch`. App Store note: one line, or none if the list in D already covers "cartoon crime and prison" (4,000 characters is the wall).
 
+**8. The small door for other features** (ci/richcrime, evil, gallery, jewels, yacht): `ctx.computer?.evidence?.add({ what, weight, by, fed })` and the event `computer:raid { stage }`. The contract is in ARCHITECTURE › Her computer.
+
 **Decide while building:** whether the Bureau's knock and the raid share `SV.bureau` or only its `last` stamp (the second is less risky: the Bureau is live and tested).
 
 ## Hand-over (2026-12-23): part (a) is built
@@ -120,8 +122,19 @@ the phone's Map and help while it is gone, a reload in the middle, the three key
 
 **(b) is built** (2026-12-23): the table above is what ships; a new model = a row in `rules.js › MODELS`, a look in `model.js`, a table in `store.js › STAND`. `TUNE.draftsKept` (48) must stay well over
 the biggest `room`: what is beyond it is not read back.
-**(d) the raid:** its plan is above; not a line of it is written yet.
-**(c) more to do on it.** The desktop is `apps/index.js › drawDesktop`: before a second kind of program comes, give features/computer a small registry (`ctx.computer.add({ id, tile, render, back })`) and let the
-apps be its first entry; `screen.js` already asks only for `render / back / title`.
+**(d) is built** (2026-12-23), see "Part (d): decided" below.
+**(c) more to do on it: not started.** The registry it needs exists: `programs.js` / `ctx.computer.add` (ARCHITECTURE › Another program on a computer). Ideas in order: stocks on the big screen (finance / stocks: read their pages first, never a second trade path),
+her companies' books (playershops, realestate, route: `ctx.phone`'s "owned" rows say who has numbers), mail (the bank's, the co-op's and the Bureau's letters live in the phone's inbox: show the same messages, don't store them twice).
 
 **Not tested:** a real phone (the keyboard over the text box upright), a real iPhone app, two players in one room at one computer (she sits like on any chair; both may sit), how the look is on a real TV.
+
+## Part (d): decided (2026-12-23)
+- The raid shares only the van, the two agents and the calendar with the Bureau (`bureau.js › SHARE`), not its case.
+- The clock is a PLAYED day of 30 minutes (the game's own day); a night she sleeps counts as the night. No bank hold: that one runs on real time.
+- Before the letter, little enough in the computer ends the case. After it they come anyway, for however little there is; nobody home for four days ends it too.
+- The time away grows with the size: 10 minutes for nothing, 40 at the very most. The clerk who is caught adds 10, never past 40 from now.
+- Shutting the door is a foot chase outside (law's own arrest) and one more note; they come again a day later.
+- Everybody can make a decoy (a babka box) or rent Getzel's floor model (90), so nobody needs a second computer.
+- The odd jobs are only on a computer of her own. Played perfectly, one a day, they pay about 4 coins each; anything else loses.
+
+**Not tested in (d):** a real phone, the scene on a real TV, a home of her own with three rooms (Ima's and a two-room one were looked at; only Ima's is in a test).

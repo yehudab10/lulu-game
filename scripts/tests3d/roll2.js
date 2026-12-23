@@ -62,14 +62,16 @@ module.exports = {
       const h0 = await g(`ctx.G.hearts`), n0 = await g(`${R}.n.carDodge || 0`);
       await car();
       if (!await t.until(`__lulu3d.ctx.roll.use === "carDodge"`, "DODGE lights up as the car closes in", 8000)) return;
-      const c = await cue();
-      t.check("the chip names it: □ 🚗 DODGE (a pad)", /DODGE/.test(c) && /□|X|Y/.test(c), c);
-      const ttc = await g(`(() => { const F = ctx.foot.debug.F, c = window.__car; return +((Math.hypot(c.x - F.pos.x, c.z - F.pos.z) - 2.6) / c.speed).toFixed(2); })()`);
-      t.check("…in the last moment (under a second before it hits)", ttc < 1.0 && ttc > 0, String(ttc));
-      await t.shot("dodge-lit");
+      // (read and pressed in ONE go: the car is 0.7 s away and the game goes on between two of the test's commands; on a busy machine it had
+      //  hit her before the □ came)
+      const lit = await g(`(() => { const F = ctx.foot.debug.F, c = window.__car, q = document.getElementById("rollCue"), b = document.getElementById("tRoll");
+        const r = { cue: q && !q.classList.contains("hidden") ? q.textContent : "", ttc: +((Math.hypot(c.x - F.pos.x, c.z - F.pos.z) - 2.6) / c.speed).toFixed(2), touch: !!b && b.classList.contains("lit") && /DODGE/.test(b.textContent) };
+        __btn(2, 1); return r; })()`);
+      await t.frames(2); await t.L(`__btn(2, 0)`); await t.frames(1);
+      t.check("the chip names it: □ 🚗 DODGE (a pad)", /DODGE/.test(lit.cue) && /□|X|Y/.test(lit.cue), lit.cue);
+      t.check("…in the last moment (under a second before it hits)", lit.ttc < 1.0 && lit.ttc > 0, String(lit.ttc));
       // the touch button says it too
-      t.check("…the touch 🤸 button's label says DODGE + it's lit", await t.L(`(() => { const b = document.getElementById("tRoll"); return !!b && b.classList.contains("lit") && /DODGE/.test(b.textContent); })()`));
-      await t.tap(2);
+      t.check("…the touch 🤸 button's label says DODGE + it's lit", lit.touch);
       t.check("□ → a roll", await g(`ctx.moves.debug.foot().on`));
       await t.frames(3);
       await t.shot("dodge-roll");

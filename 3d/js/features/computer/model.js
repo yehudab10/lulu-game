@@ -70,11 +70,18 @@ function furniture(kind) {
     for (const x of [-0.17, 0.17]) for (const z of [0.45, 0.79]) K.box(0.035, 0.46, 0.035, "#6D5A4A", x, 0.23, z); for (const x of [-0.17, 0.17]) K.box(0.035, 0.3, 0.035, "#6D5A4A", x, 0.6, 0.83);
     return K.build("ComputerDesk", { shadow: true });
 }
+/** 📦 The raid's things: a label (a note on an empty desk, the toaster's sticker), the crate, and a computer made of a babka box. */
+export function label(rt, lines, w = 0.24, h = 0.15) { const s = textPlane(lines, { w, h, bg: "#FFF59D", fg: "#B71C1C", font: 58 }); rt.own(s.material, s.material.map); s.name = "BureauLabel"; return s; }
+export function crate(rt) { const K = new Kit(), g = new THREE.Group(); for (const s of [-1, 1]) K.box(0.62, 0.3, 0.025, "#B58457", 0, 0.15, s * 0.21).box(0.025, 0.3, 0.42, "#A9784F", s * 0.3, 0.15, 0).box(0.64, 0.04, 0.03, "#8D6040", 0, 0.29, s * 0.215); K.box(0.6, 0.02, 0.42, "#8D6040", 0, 0.01, 0); const l = label(rt, ["BUREAU", "OF BEEPS"], 0.34, 0.2); l.position.set(0, 0.15, 0.226); g.add(K.build("BureauCrate"), l); return g; }
+export function babka(rt) {
+    const g = new THREE.Group(), lid = new THREE.Group(), a = new Kit(), b = new Kit(); a.box(0.36, 0.05, 0.25, "#F7F1E3", 0, 0.025, 0).box(0.361, 0.012, 0.251, "#C62828", 0, 0.025, 0); for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) a.box(0.026, 0.002, 0.024, "#3E2723", -0.13 + i * 0.037 + (r % 2) * 0.008, 0.051, -0.07 + r * 0.036);
+    b.box(0.36, 0.24, 0.012, "#F7F1E3", 0, 0.12, 0).box(0.3, 0.17, 0.002, "#1E88E5", 0, 0.125, 0.007).box(0.05, 0.05, 0.002, "#FDD835", 0.09, 0.16, 0.0085); const t = textPlane(["BABKA (RAISIN)"], { w: 0.26, h: 0.05, bg: "#F7F1E3", fg: "#C62828", font: 40 }); rt.own(t.material, t.material.map); t.position.set(0, 0.022, 0.0082); lid.add(b.build("BabkaLid"), t); lid.position.set(0, 0.05, -0.12); lid.rotation.x = -0.18; g.add(a.build("BabkaBox"), lid); return { g, light: () => {}, lid: null };
+}
 /** Put place `P` in room `rt`: → { P, light(on), lid, … , seat, stand, col } (index.js makes it something she can sit down at). */
-export function build(rt, P, m = null) {
-    const C = (m ? m.kind : P.kind) === "laptop" ? laptop(rt, m || undefined) : deskComputer(rt, m); C.P = P; C.m = m;
+export function build(rt, P, m = null, o = {}) {
+    const C = o.empty ? { g: Object.assign(new THREE.Group(), { name: "EmptyDesk" }), light: () => {}, lid: null } : o.babka ? babka(rt) : (m ? m.kind : P.kind) === "laptop" ? laptop(rt, m || undefined) : deskComputer(rt, m); C.P = P; C.m = m; if (o.empty) { const l = label(rt, o.empty, 0.3, 0.17); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.012, 0.02); C.g.add(l); }
     if (P.set === "own") { C.g.position.set(...P.at); C.g.rotation.y = C.lid ? -0.12 : 0; rt.add(C.g); return Object.assign(C, { seat: { x: P.seat[0], y: 0, z: P.seat[1], ry: P.seat[2] }, stand: P.stand, col: P.col }); }
-    const all = new THREE.Group(), f = furniture(m ? "laptop" : P.kind); C.g.position.set(-0.03, 0.76, -0.02); all.add(f, C.g);
+    const all = new THREE.Group(), f = furniture(m || o.empty ? "laptop" : P.kind); C.g.position.set(-0.03, 0.76, -0.02); all.add(f, C.g);
     if (P.sign) { const s = textPlane(P.sign, { w: 1.1, h: 0.3, bg: "#FFFDE7", fg: "#5D4037", font: 44 }); rt.own(s.material, s.material.map); s.position.set(0, P.signY || 1.75, -0.33); all.add(s); }
     all.position.set(P.x, 0, P.z); all.rotation.y = P.ry || 0; rt.add(all); all.updateMatrixWorld(true);
     const at = (x, z) => { const s = Math.sin(P.ry || 0), c = Math.cos(P.ry || 0); return { x: P.x + x * c + z * s, z: P.z - x * s + z * c }; }, box = (id, x0, x1, z0, z1) => { const a = at(x0, z0), b = at(x1, z1); rt.cols.push({ id, x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), on: true }); };

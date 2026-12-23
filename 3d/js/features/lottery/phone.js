@@ -9,7 +9,7 @@ import { ctx, on, css } from "../../core/ctx.js";
 import { NAME, GAMES, DRAW, TUNE, LINES } from "./data.js";
 import { drawNumbers, matches } from "./odds.js";
 import { lastDrawn, ticketDay, when, drawAt, until, drawn, nowMs } from "./clock.js";
-import { S, waiting, bigWaiting } from "./purse.js";
+import { S, waiting, bigWaiting, toCheck } from "./purse.js";
 import { LAUNCH } from "./machine.js";
 
 css("lottery-phone", `
@@ -104,9 +104,9 @@ on("boot", () => {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "lottery", order: 65, visible,
             row: () => {
-                const bag = waiting().length, big = bigWaiting().n, next = ticketDay(), held = ticketsFor(next).length;
-                const sub = big ? "🏛️ a big win to claim at City Hall" : bag ? `${bag} card${bag === 1 ? "" : "s"} to scratch` : held ? `${held} ticket${held === 1 ? "" : "s"} for ${when(next)}` : LAUNCH.draw ? `${DRAW.name} · ${when(next)}` : "scratch-offs";
-                return { icon: "🎟️", color: "#0D47A1", title: LINES.pinTitle, sub, badge: big || bag || 0 };
+                const bag = waiting().length, big = bigWaiting().n, next = ticketDay(), held = ticketsFor(next).length, chk = toCheck().length;      // (chk: the draw is over and she hasn't checked: without this the row, and with it "Watch the draw", was gone the night she had a ticket in it)
+                const sub = big ? "🏛️ a big win to claim at City Hall" : bag ? `${bag} card${bag === 1 ? "" : "s"} to scratch` : chk ? `${chk} ticket${chk === 1 ? "" : "s"} to check` : held ? `${held} ticket${held === 1 ? "" : "s"} for ${when(next)}` : LAUNCH.draw ? `${DRAW.name} · ${when(next)}` : "scratch-offs";
+                return { icon: "🎟️", color: "#0D47A1", title: LINES.pinTitle, sub, badge: big || bag || chk || 0 };
             },
             render });
     } catch (e) { console.warn("[lottery] phone", e); }
