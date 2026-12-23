@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "describe-it", date: "2026-12-23", kind: "small", emoji: "✍️", title: "Say it, and it's an app",
+        text: "Tell your Kumquat what app you want. It writes it, you try it, you change it. Ask for a kugel timer. We did." },
     { id: "greenhouse-apps", date: "2026-12-23", kind: "small", emoji: "🌱", title: "Grow your own app", where: "hw:campus",
         text: "Mrs. Kern teaches in the greenhouse at Kumquat Park. Three minutes, one thumb, and there's an app you made on your phone." },
     { id: "what-there-is", date: "2026-12-23", kind: "big", emoji: "🍽️", title: "Dinner in Jerusalem", where: "jlm:dinner",

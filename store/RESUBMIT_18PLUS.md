@@ -121,7 +121,7 @@ Also: jobs, shops, homes, a bank (coins), pets, a farm.
 USER CONTENT
 - USERNAME (optional), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.
 - NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign all see; same filter; 3 reports replace its text.
-- PET NAMES: up to 14 characters, same filter; shown once our server accepts it. 3 reports remove it.
+- PET NAMES: same filter; 3 reports remove one.
 - PLAYER SHOPS: a player sets prices within limits; others buy with coins; no typed text. FARM PENS: a player's animals (names from a list) stay while she's away.
 - APPS WORKSHOP: mini-apps in a toy language on the in-game phone; no network/device access; not shared.
 - WALL NOTES: a short note left in the Western Wall; never shown to others.
@@ -131,7 +131,7 @@ ONLINE PLAY
 Players online share one world, labelled by username; they can't rob each other. PLAYER LAW (Settings, off by default): a player may let player police, DAs and judges act on what the game caught her doing; she can report it. Friends (both agree) do jobs together, share a wanted level and a cell, pay each other's bail. Casino players share one roulette wheel. Players elect or recall a mayor. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it and her notes from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
 
 ADS
-Google AdMob. Full-screen only at a stop in play (every second knock-out; at most once a jail stay), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
+Google AdMob. Full-screen only at a stop in play (every second knock-out; at most once a jail stay), never while driving. Optional: 50 coins after a knock-out; 5 more App Writer tries.
 
 UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
@@ -221,10 +221,9 @@ the farm added on 2026-12-13 (`features/pets`, `features/pets/store`, `features/
 
 ---
 
-## ✍️ "Describe it" (apps written from a sentence): what to change ON THE DAY IT IS SWITCHED ON (`WORLD.appsAi`, not before)
+## ✍️ "Describe it" (apps written from a sentence): SWITCHED ON 2026-12-23 (`WORLD.appsAi`, `appsAiAds`)
 
-It is off until the owner has connected the server to his Anthropic account. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
-4,000, so its PET NAMES line has to give room; count again):
+The notes block in D has it (points 1 and 5). Still to do by hand in App Store Connect: point 2.
 
 1. **Notes for review**, instead of the line that begins "- PET NAMES":
    `- PET NAMES: same filter. APP WRITER: after a notice, a typed wish goes to Anthropic's Claude; it writes a mini-app.`
