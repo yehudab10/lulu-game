@@ -22,3 +22,12 @@ Triangles, MEDIUM, noon, every feature on, 844 × 390 (`scripts/smooth/draws.js 
 | Tel Aviv, Rothschild | 748k | 481k |
 | Jerusalem, Zion Square | 429k | 364k |
 (The rest of what's left is mostly people: the crowd picks who's near by chance, so ± 50k.)
+
+## Step 2: arriving
+`features/arrivals/`: the first look at eight places + a line about today. The square's own welcome sign (`towns/manhattan.js › welcomeAt`).
+
+## Step 3: JFK's grounds
+`airport/grounds.js` (forecourt, zebra, the Lost Suitcase, flags, waiting travellers, carts, the clipped JFK, flower beds, the night's light), the casino's back + sides dressed.
+
+## Step 4: the crowd
+Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: a dozen on one spot).

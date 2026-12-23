@@ -117,7 +117,7 @@ export function makeLine(L) {
                 if (ctx.state !== "playing") setState("playing");
                 if (!ctx.town.enter({ town: L.town, at: { x: w.x, z: w.z, h: w.h || 0 }, speed: 0 })) return false;
             }
-            const ok = standAt(w.x, w.z, w.h || 0, pick(L.say.arrive));
+            const ok = standAt(w.x, w.z, w.h || 0, ctx.arrivals && ctx.arrivals.takes(stop) ? null : pick(L.say.arrive));      // (features/arrivals has the word there)
             quiet();
             ctx.car.place(L.away.x, L.away.z, 0);            // (the car she isn't in: far past the city's edge)
             return ok;
