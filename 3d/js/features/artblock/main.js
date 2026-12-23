@@ -21,12 +21,13 @@ import { parseMoves } from "./moves.js";
 import { Folk } from "./people.js";
 import { takeCrowd, takeFolk } from "./crowd.js";
 import { C as HC } from "../homes/crowd.js";
+import { LOOK } from "./check.js";
 import { player, checkFrame, wanted, onShow, dropped } from "./device.js";
 
 const Q = new URLSearchParams(location.search);
 export const AB = { on: !player, ready: false, T: null, group: null, job: null, cuts: [], built: null, ms: 0, load: null, err: null, get now() { return AB.on && AB.ready; } };
 ctx.artblock = AB;
-const base = new URL("../../../trial/artblock/", import.meta.url).href;
+const base = new URL("../../../assets/artblock/", import.meta.url).href;
 
 /** The atlas + the kit, fetched with the block (never before she's in Midwood). */
 function load() {
@@ -36,10 +37,10 @@ function load() {
     const kit = new GLTFLoader().loadAsync(base + "kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
     const ptex = squeeze(base + "people.webp", ctx.renderer, { nearMip: small, half: small });
     const body = new GLTFLoader().loadAsync(base + "people.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
-    const moves = fetch(base + "moves.bin").then(r => r.arrayBuffer()).then(parseMoves);
+    const moves = fetch(base + "moves.bin?v=" + LOOK).then(r => r.arrayBuffer()).then(parseMoves);
     return (AB.load = Promise.all([tex, kit, ptex, body, moves]).then(([map, k, pmap, b, mv]) => { AB.loadMs = performance.now() - t0; return { map, kit: k, small, pmap, body: b, moves: mv }; }).catch(e => { AB.load = null; AB.err = e; AB.again = performance.now() + 30000; throw e; }));          // (no connection: today's street, another try in half a minute)
 }
-function near() { const T = ctx.town && ctx.town.built; if (!T || !wanted() || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
+function near() { const T = ctx.town && ctx.town.built; if (!T || !wanted(AB) || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
 
 const MID = new THREE.Vector3();
 function* start(T, L) {

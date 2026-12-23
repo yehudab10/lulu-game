@@ -1,0 +1,63 @@
+// features/connect/list.js — 📝 IMA'S LIST KNOWS HER LIFE (ci/polish-connect). The list is the one thing always on her screen, and
+// it told a judge with a penthouse to "do a little job". Through day's LIST_HOOKS:
+//   • the JOB is hers: a shift at her own work, her office, an order at her shop, her machines — when she has one;
+//   • the FUN one is, for a new player most days and later now and then, a place she has never been (leads.js), so the list
+//     itself shows her around. Going there ticks it.
+// Same rules + pay as every other list item (day/pay.js: once a day). Nothing here on Shabbos / Yom Tov, abroad, in Dina's mode.
+import { ctx, on, emit } from "../../core/ctx.js";
+import { LIST_HOOKS } from "../day/index.js";
+import { holyNow } from "../storefronts/hours.js";
+import { LEADS, pinOf } from "./leads.js";
+
+/** Tune here. */
+export const LIST = { newDays: 6, everyLater: 3, poor: 300 };      // her first 6 finished lists: a new place each day; later one day in 3
+const T = () => ctx.talk && ctx.talk.debug;
+const live = () => !!(ctx.talk && ctx.talk.on) && !(ctx.region && ctx.region.abroad) && !holyNow();
+const q = f => { try { return f(); } catch (e) { return null; } };
+const CORP = { aba: "midwood:corp_aba" };
+
+/** Her own work: { id, has() → truthy when it's hers and there is something to do, … a day item }. */
+export const WORK = [
+    { id: "myShift", icon: "💼", short: "Go to work", kind: "stat", stat: "careersShifts", n: 1, has: () => ctx.careers && ctx.careers.nextShift && ctx.careers.nextShift(),
+        get place() { const s = q(this.has); return (s && s.place) || null; }, text: "Go to work: one shift at your job", ima: "go to work, they don't pay you to stand in my kitchen" },
+    { id: "myOffice", icon: "🏢", short: "The office", kind: "event", ev: "connect:office", has: () => ctx.corp && ctx.corp.job && ctx.corp.job(),
+        get pin() { const j = q(this.has); return j ? CORP[j.co] || "midwood:corp_tower" : null; }, text: "Put in a shift at the office", ima: "go to the office, and don't let them give your chair away" },
+    { id: "myShop", icon: "🏪", short: "Your shop", kind: "stat", stat: "shopOrders", n: 1, has: () => ctx.playershops && ctx.playershops.mine && ctx.playershops.mine().length,
+        text: "Fill an order at your shop", ima: "somebody ordered from your store, don't keep people waiting" },
+    { id: "myRoute", icon: "🥤", short: "Your machines", kind: "stat", stat: "routeCollects", n: 1, has: () => ctx.route && ctx.route.on && ctx.route.S.machines.length,
+        text: "Empty one of your vending machines", ima: "empty your machines before somebody else does" },
+];
+/** A place she's never been, as a list item. Only ones a girl can walk into on any weekday, without a passport or a fortune. */
+const GO = {
+    lanes: "go bowling, Sheldon's mother asks about you", coney: "take the train to Coney and get some air, you're pale", dent: "see a movie at the Dent, like a person",
+    market: "look in at Glatt Mahal, they give out samples", coach: "try the coach once, so I'll know somebody drove carefully", farm: "stop at the farm, Dina wants a report on the goats",
+    bank: "open an account at the bank already", manhattan: "go see the city once, and hold your bag", clothes: "buy yourself something nice to wear", kumquat: "go see where they make those phones", hotel: "look in at that hotel by the airport, your aunt keeps asking",
+};
+export const goId = id => "go:" + id;
+
+const D = () => q(() => T().LC);
+const undone = l => { const c = D(); return !!c && !q(() => l.done(c)) && (!l.when || !!q(() => l.when(c))); };
+export function init() {
+    const add = ctx.day && ctx.day.addItem;
+    if (!add) return;
+    // (assigning would run the getters once: the row itself is the item)
+    for (const w of WORK) { w.named = true; w.can = () => !!q(w.has); ctx.day.addItem("job", w); }
+    for (const l of LEADS) if (GO[l.id]) ctx.day.addItem("silly", { id: goId(l.id), named: true, kind: "event", ev: "talk:been:" + l.id, icon: l.icon || "🧭", short: l.name, text: `Go and see ${l.name.replace(/^The /, "the ")}`, ima: GO[l.id],
+        get pin() { return pinOf(l, ctx.town && ctx.town.active ? ctx.town.id : "midwood"); } });
+    LIST_HOOKS.job.push(d => {
+        if (!live()) return null;
+        const L = WORK.filter(w => q(w.has));
+        return L.length ? L[d % L.length].id : null;
+    });
+    LIST_HOOKS.silly.push(d => {
+        if (!live()) return null;
+        const days = ctx.day.debug.DAY.days | 0;
+        if (days >= LIST.newDays && d % LIST.everyLater) return null;
+        const tier = T().tierNow(), l = LEADS.find(x => GO[x.id] && x.tier <= tier && undone(x));
+        return l ? goId(l.id) : null;
+    });
+    // she's been: whatever made it true, the item on today's list ticks
+    const look = () => { if (!ctx.day.debug.S.active) return; for (const it of ctx.day.list()) if (!it.done && it.id.startsWith("go:")) { const l = LEADS.find(x => goId(x.id) === it.id); if (l && !undone(l)) emit("talk:been:" + l.id, {}); } };
+    for (const ev of ["stat", "interior:enter", "coney:built", "manhattan:built"]) on(ev, () => setTimeout(look, 900));
+    for (const ev of ["corp:shift", "finance:shift"]) on(ev, e => { if (e && e.on === false) emit("connect:office", {}); });
+}

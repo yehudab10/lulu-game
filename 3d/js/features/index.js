@@ -157,3 +157,4 @@ import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci
 import "./arrivals/index.js";     // 🧳 arriving somewhere (ci/polish-away; `?arrivals=0` off): the first look at every place away from home + what she says when she is back
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
+import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)
