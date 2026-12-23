@@ -205,7 +205,7 @@ function roomHook(rt, id) {
         rt.every(14, 24, r2 => { const p = r2.byId.hlShapiro; if (p && !r2.busy) r2.bubble(guest ? pick([`A friend of ${guest.name}'s. Welcome. Shoes are… fine. Keep them.`, `${guest.name} said you'd come. I put out the good seltzer.`]) : pick(r.keeper && r.keeper.length ? r.keeper : PENT.shapiro), p.p.obj, 3.0); }, { first: 4 });
     }
     const ph = SP.phone || { x: -6.6, z: -4.4 };
-    rt.hot({ id: "hlHousePhone", x: ph.x + 0.4, z: ph.z + 0.6, r: 1.2, label: "☎️ The house phone", action: r2 => housePhone(r2, id) });
+    rt.hot({ id: "hlHousePhone", x: ph.x + 0.4, z: ph.z + 0.6, r: 1.2, label: "☎️ Call on the house phone", action: r2 => housePhone(r2, id) });
     if (!guest) try {
         const at = SP.party || { x: 0, z: 0 };
         if (PT.due()) PT.start(rt, at);

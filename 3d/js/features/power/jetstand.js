@@ -141,7 +141,7 @@ function build() {
     if (ctx.foot && ctx.foot.addSpot) JS.rm = ctx.foot.addSpot({
         r: 2.4, short: "PRIVATE GATE",
         pos: () => (JS.walking ? null : { x: w.gate.x, z: w.gate.z }),
-        label: () => `✈️ The private gate · ${owned ? JET.tail : "charter"}`,
+        label: () => `✈️ Go to the private gate · ${owned ? JET.tail : "charter"}`,
         act: () => { gate(); },
     });
     slog("build", { owned });

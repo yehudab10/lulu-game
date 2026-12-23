@@ -38,6 +38,8 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
     sidewalk, elevator, parking lot. (Ids, save fields and events keep the spelling they have.)
     `scripts/guard.js` stops a landing on a British one; `node scripts/american.js --fix` rewrites them.
 13. **Somebody's ✋ says "Talk to …":** write the label `💬 Mordy` and the line reads "Talk to Mordy".
+    **A thing's ✋ says what happens:** "Read the notice board", "Look out the window", never "The window". Goods with a price
+    keep their name: `A knish · 4 💰`. (`talkrules` stops the plain ones.)
 14. **The way back is ‹:** "‹ Back", "‹ Not now". Never ◀, ⬅ or ←.
 15. **Read it aloud like a ten-year-old would.** If it sounds like a manual or a telegram, rewrite it.
 

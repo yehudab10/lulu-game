@@ -93,9 +93,9 @@ export const TICKETS = { dx: 2.4, dz: 0.6, from: "board", r: 1.2 };
 function builder(rt, api) {
     // 🎫 last-minute tickets, beside the departures board (its own ✋: the desks + the board keep theirs)
     const bd = rt.spot(TICKETS.from);
-    if (bd) rt.hot({ id: "perks:tickets", x: bd.x + TICKETS.dx, z: bd.z + TICKETS.dz, r: TICKETS.r, label: `🎫 Last-minute tickets · lay low`, action: r => layLow(r, api) });
+    if (bd) rt.hot({ id: "perks:tickets", x: bd.x + TICKETS.dx, z: bd.z + TICKETS.dz, r: TICKETS.r, label: `🎫 Lay low by the last-minute tickets`, action: r => layLow(r, api) });
     const s = rt.spot(CART.from);
-    if (s) rt.hot({ id: "perks:dutyfree", x: s.x + CART.dx, z: s.z + CART.dz, r: CART.r, label: "🛍️ Duty-free cart", action: r => dutyFree(r) });
+    if (s) rt.hot({ id: "perks:dutyfree", x: s.x + CART.dx, z: s.z + CART.dz, r: CART.r, label: "🛍️ Browse the duty-free cart", action: r => dutyFree(r) });
 }
 on("boot", () => { try { const T = ctx.airport && ctx.airport.terminal; if (T && T.addBuilder) T.addBuilder(builder); } catch (e) { console.warn("[perks] terminal", e); } });
 

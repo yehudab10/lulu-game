@@ -104,7 +104,7 @@ function build(rt) {
     rt.hot({ id: "steps", x: C.x, z: C.z - h - 0.75, r: 1.3, label: () => "🥊 INTO THE RING", action: r => talk(r) });
     rt.hot({ id: "murray", who: "murray", x: W / 2 - 1.5, z: -1.2, r: 1.4, label: "💬 Murray", action: r => r.say("Murray", mu(), { emoji: "🧢", color: "#546E7A", person: r.byId.murray }) });
     rt.hot({ id: "rope", who: "rope", x: 4.9, z: -4.2, r: 1.5, label: "💬 Pessi", action: r => r.say("Pessi", ro(), { emoji: "🤸", color: "#26A69A", person: r.byId.rope }) });
-    rt.hot({ id: "belt", x: 5.5, z: D / 2 - 1.2, r: 1.2, label: "🏆 The belt", action: r => r.say(PINCUS.name, save().belt ? PINCUS.champ : "The belt. Zlata's. Since 1961. You can LOOK.", { emoji: PINCUS.emoji, color: PINCUS.color, person: r.byId.pincus }) });
+    rt.hot({ id: "belt", x: 5.5, z: D / 2 - 1.2, r: 1.2, label: "🏆 Look at the belt", action: r => r.say(PINCUS.name, save().belt ? PINCUS.champ : "The belt. Zlata's. Since 1961. You can LOOK.", { emoji: PINCUS.emoji, color: PINCUS.color, person: r.byId.pincus }) });
     for (const x of rt.hots) x.enabled = () => !M.on;
     rt.every(9, 15, r => { if (!M.on) r.bubble(pick(PINCUS.up), r.byId.pincus.p.obj, 2.2); }, { first: 7 });
     M.done = (row, won, quit) => over(rt, row, won, quit);

@@ -69,7 +69,7 @@ function build(rt) {
     rt.person("mc", "npcMan", { x: -2.75, z: 3.35, ry: 2.6 }, { name: MC.name, collide: false, colors: MC.colors }); rt.person("perl", "npcWoman", { x: -4.0, z: -4.2, ry: 1.2 }, { name: PERL.name, collide: false, colors: { Top: "#FAFAFA", Bottom: "#212121", Hair: "#B23A2E" } });
     const B = rt.data.cm = { cap: new Caption(), H: crowd(rt, 9, "potato"), at: null, laugh: 0, clap: 0, seat: null, drank: false, stands: false, askT: BAR.after, cloth: HEADS.map((_, i) => ({ top: C3(["#1E88E5", "#43A047", "#D81B60", "#FB8C00", "#7E57C2", "#00ACC1", "#A1887F"][i % 7]), hair: C3(["#2A2226", "#5D4037", "#8D6E63", "#D8D2CC"][Math.floor(W.hash(i, 3) * 4)]), bot: C3(i % 2 ? "#3A4A66" : "#4A5560") })), me: null, others: new Map(), last: -1, sh: 0 }; R.rt = rt;
     rt.hot({ id: "sit", x: SEATS[0][0], z: SEATS[0][1] - 0.7, r: 1.7, label: "💺 Sit down", enabled: r => !B.seat && !B.me, action: r => sit(r) }); rt.hot({ id: "mc", x: -2.6, z: 2.5, r: 1.2, who: "mc", label: "🎤 Talk to Shlomo, who runs it", action: r => goUp(r, true) });
-    rt.hot({ id: "sack", x: 3.4, z: 4.1, r: 1.1, label: "🥔 The potatoes", action: r => r.say("", "They've seen every show for thirty years. They have a favorite. They won't say who.", { emoji: "🥔" }) });
+    rt.hot({ id: "sack", x: 3.4, z: 4.1, r: 1.1, label: "🥔 Look at the potatoes", action: r => r.say("", "They've seen every show for thirty years. They have a favorite. They won't say who.", { emoji: "🥔" }) });
 }
 // ── the evening, every frame ──
 const _o = {}, sitPose = (rig, i, c, x, z, ry, t, laugh, clap) => {

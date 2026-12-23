@@ -219,8 +219,8 @@ function buildResidence(rt, key) {
     // the painting on the left wall
     sign(rt, 1.6, 0.9, -W / 2 + 0.08, Math.min(2.4, H - 0.8), L.fire ? 0.9 : -1.6, Math.PI / 2, (g, w, h) => { g.fillStyle = "#f5f0e6"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 10; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = "#26a69a"; g.fillRect(w * 0.15, h * 0.2, w * 0.3, h * 0.55); g.fillStyle = "#ef5350"; g.beginPath(); g.arc(w * 0.66, h * 0.48, h * 0.24, 0, 7); g.fill(); drawLines(g, L.art, w / 2, h * 0.9, h * 0.08, "#5d4037"); });
     // ✋ the view · the telescope · the sofa (sit / stand) · the piano (a few notes) — anyone in the room may (a visitor too)
-    rt.hot({ id: "phView", x: A.view.x, z: A.view.z, r: 1.4, label: L.view === "shaft" ? "🪟 The view (of a wall)" : "🌆 The view", action: r2 => r2.say("", pickLine(key, "view"), { emoji: L.view === "shaft" ? "🪟" : "🌆", color: "#263238" }) });
-    if (rt.data.scope) rt.hot({ id: "phScope", x: A.scope.x, z: A.scope.z, r: 1.1, label: "🔭 The telescope", action: r2 => r2.say("", pickLine(key, "scope"), { emoji: "🔭", color: "#263238" }) });
+    rt.hot({ id: "phView", x: A.view.x, z: A.view.z, r: 1.4, label: L.view === "shaft" ? "🪟 Look at the view (of a wall)" : "🌆 Look at the view", action: r2 => r2.say("", pickLine(key, "view"), { emoji: L.view === "shaft" ? "🪟" : "🌆", color: "#263238" }) });
+    if (rt.data.scope) rt.hot({ id: "phScope", x: A.scope.x, z: A.scope.z, r: 1.1, label: "🔭 Look through the telescope", action: r2 => r2.say("", pickLine(key, "scope"), { emoji: "🔭", color: "#263238" }) });
     rt.hot({ id: "phSofa", x: sx + 0.6, z: sz, r: 1.3, label: () => (rt.luluPose && rt.luluPose.sit ? "🛋️ Stand up" : "🛋️ Sit on the sofa"), action: r2 => sit(r2, key) });
     rt.hot({ id: "phPiano", x: pp.x, z: pp.z - (L.piano === "upright" ? 0.8 : 1.5), r: 1.2, label: "🎹 Play the piano", action: r2 => piano(r2, key) });
     runHooks(key, rt);

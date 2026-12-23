@@ -488,31 +488,31 @@ const line = (key, arr) => (pools[key] || (pools[key] = pool(arr)))();
 function hotspots(rt, V, P) {
     const has = id => !!rt.byId[id];
     const who = (id, nm, arr, key, emoji, extra = {}) => Object.assign({ id, who: id, track: true, r: 1.5, label: `${emoji} ${nm}`, action: rt => rt.say(rt.byId[id].name, line(key, arr), Object.assign({ person: rt.byId[id], emoji }, extra)) }, extra.at || {});
-    rt.hot({ id: "notice", x: X1 - 1.2, z: 5.4, r: 1.7, label: "📋 The notice board", action: rt => rt.say("The notice board", line("notice", D.NOTICE), { emoji: "📋", color: "#6D4C41" }) });
-    rt.hot({ id: "hats", x: X0 + 1.2, z: 5.4, r: 1.9, label: "🎩 The coat-and-hat wall", action: hatsAction });
-    rt.hot({ id: "coffee", x: -8.4, z: -3.6, r: 1.7, label: "☕ The coffee room", action: rt => rt.say("Lulu", line("coffee", P.fast ? D.COFFEE.closed : D.COFFEE.open), { emoji: "☕", color: "#6D4C41" }) });
+    rt.hot({ id: "notice", x: X1 - 1.2, z: 5.4, r: 1.7, label: "📋 Read the notice board", action: rt => rt.say("The notice board", line("notice", D.NOTICE), { emoji: "📋", color: "#6D4C41" }) });
+    rt.hot({ id: "hats", x: X0 + 1.2, z: 5.4, r: 1.9, label: "🎩 Look at the coat-and-hat wall", action: hatsAction });
+    rt.hot({ id: "coffee", x: -8.4, z: -3.6, r: 1.7, label: "☕ Peek in the coffee room", action: rt => rt.say("Lulu", line("coffee", P.fast ? D.COFFEE.closed : D.COFFEE.open), { emoji: "☕", color: "#6D4C41" }) });
     rt.hot({ id: "dorm", x: 6.2, z: -1.5, r: 1.8, label: "🪜 Peek up the dorm stairs", action: dormPeek });
-    rt.hot({ id: "group1", x: -2.4, z: 4.6, r: 1.5, label: "🗣️ A group by the bench", action: rt => rt.say("A group by the bench", line("g1", D.GROUPS.bench), { emoji: "🗣️", color: "#37474F" }) });
-    rt.hot({ id: "group2", x: 8.5, z: 8.0, r: 1.5, label: "🗣️ The ride-board crowd", action: rt => rt.say("By the notice board", line("g2", D.GROUPS.rides), { emoji: "🚐", color: "#37474F" }) });
-    rt.hot({ id: "group3", x: -4.4, z: -1.8, r: 1.5, label: "☕ The coffee line (outside)", action: rt => rt.say("Waiting for coffee", line("g3", D.GROUPS.line), { emoji: "☕", color: "#37474F" }) });
-    rt.hot({ id: "dining", x: X0 - 1.0, z: (DOOR0 + DOOR1) / 2, r: 1.6, label: () => (P.lunch ? "🍽️ The dining room (lunch!)" : "🍽️ The dining room"), action: rt => rt.say("Lulu", line("din" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.lunch : D.DINING.empty), { emoji: "🍽️", color: "#6D4C41" }) });
-    rt.hot({ id: "kitchen", x: DX0 + 1.7, z: -14.4, r: 1.5, label: "🍲 The kitchen hatch", action: rt => rt.say("The kitchen hatch", line("kit" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.hatch : D.DINING.closed), { emoji: "🍲", color: "#6D4C41" }) });
-    rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 The lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
-    rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 A little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
-    rt.hot({ id: "carguy", x: SPECIAL.carguy.x + 0.95, z: SPECIAL.carguy.z, r: 1.5, label: "🚐 The guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
-    rt.hot({ id: "shid", x: SPECIAL.shid.x - 0.95, z: SPECIAL.shid.z, r: 1.5, label: "📑 The shidduch-list guy", action: rt => rt.say(SPECIAL.shid.name, line("shid", D.SHIDDUCH), { emoji: "📑" }) });
-    if (has("pizza")) rt.hot({ id: "pizza", who: "pizza", track: true, r: 1.5, label: "🍕 The pizza guy", action: async rt => {
+    rt.hot({ id: "group1", x: -2.4, z: 4.6, r: 1.5, label: "🗣️ Listen to the group by the bench", action: rt => rt.say("A group by the bench", line("g1", D.GROUPS.bench), { emoji: "🗣️", color: "#37474F" }) });
+    rt.hot({ id: "group2", x: 8.5, z: 8.0, r: 1.5, label: "🗣️ Listen to the ride-board crowd", action: rt => rt.say("By the notice board", line("g2", D.GROUPS.rides), { emoji: "🚐", color: "#37474F" }) });
+    rt.hot({ id: "group3", x: -4.4, z: -1.8, r: 1.5, label: "☕ Listen to the coffee line (outside)", action: rt => rt.say("Waiting for coffee", line("g3", D.GROUPS.line), { emoji: "☕", color: "#37474F" }) });
+    rt.hot({ id: "dining", x: X0 - 1.0, z: (DOOR0 + DOOR1) / 2, r: 1.6, label: () => (P.lunch ? "🍽️ Look in the dining room (lunch!)" : "🍽️ Look in the dining room"), action: rt => rt.say("Lulu", line("din" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.lunch : D.DINING.empty), { emoji: "🍽️", color: "#6D4C41" }) });
+    rt.hot({ id: "kitchen", x: DX0 + 1.7, z: -14.4, r: 1.5, label: "🍲 Knock on the kitchen hatch", action: rt => rt.say("The kitchen hatch", line("kit" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.hatch : D.DINING.closed), { emoji: "🍲", color: "#6D4C41" }) });
+    rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 Look in the lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
+    rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 Have a little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
+    rt.hot({ id: "carguy", x: SPECIAL.carguy.x + 0.95, z: SPECIAL.carguy.z, r: 1.5, label: "🚐 Talk to the guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
+    rt.hot({ id: "shid", x: SPECIAL.shid.x - 0.95, z: SPECIAL.shid.z, r: 1.5, label: "📑 Talk to the shidduch-list guy", action: rt => rt.say(SPECIAL.shid.name, line("shid", D.SHIDDUCH), { emoji: "📑" }) });
+    if (has("pizza")) rt.hot({ id: "pizza", who: "pizza", track: true, r: 1.5, label: "🍕 Talk to the pizza guy", action: async rt => {
         const i = await rt.choose("The pizza guy", line("pizza", D.PIZZA), ["🍕 How's business?", "🧭 Directions to… somewhere"], { person: rt.byId.pizza, emoji: "🍕" });
         if (i === 1) await rt.say("The pizza guy", line("dirs", D.DIRECTIONS), { person: rt.byId.pizza, emoji: "🧭" });
     } });
     if (has("vape")) rt.hot(Object.assign(who("vape", "A bochur on the stairs", D.VAPER, "vape", "☁️"), { track: false, x: 6.2, z: -0.4, r: 1.7 }));
-    if (has("cA")) rt.hot({ id: "chav", who: "cA", r: 1.8, x: -2.5, z: -20.2, label: "📖 The chavrusa", action: rt => rt.say("A chavrusa", line("chav", D.CHAVRUSA), { person: rt.byId.cA, emoji: "📖" }) });
-    if (has("sleep")) rt.hot({ id: "sleep", who: "sleep", r: 1.7, x: 2.5, z: -36.3, label: "😴 Row nine", action: sleepAction });
-    if (has("pillar")) rt.hot({ id: "pillar", who: "pillar", track: true, r: 1.5, label: "🧱 A bochur (and a pillar)", enabled: () => !!rt.data.V.beats[3], action: rt => rt.say("A bochur", line("pil", D.BEAT.pillar), { person: rt.byId.pillar, emoji: "🧱" }) });
+    if (has("cA")) rt.hot({ id: "chav", who: "cA", r: 1.8, x: -2.5, z: -20.2, label: "📖 Listen to the chavrusa", action: rt => rt.say("A chavrusa", line("chav", D.CHAVRUSA), { person: rt.byId.cA, emoji: "📖" }) });
+    if (has("sleep")) rt.hot({ id: "sleep", who: "sleep", r: 1.7, x: 2.5, z: -36.3, label: "😴 Look at row nine", action: sleepAction });
+    if (has("pillar")) rt.hot({ id: "pillar", who: "pillar", track: true, r: 1.5, label: "🧱 Talk to a bochur (and a pillar)", enabled: () => !!rt.data.V.beats[3], action: rt => rt.say("A bochur", line("pil", D.BEAT.pillar), { person: rt.byId.pillar, emoji: "🧱" }) });
     // the shiur (on its hours) / the empty chair
     if (P.shiur) {
         rt.hot({ id: "shiur", who: "rosh", x: 2.4, z: -46.2, r: 2.9, label: "🎓 Listen to the shiur", action: shiurAction });
-    } else rt.hot({ id: "chair", x: 2.4, z: -46.2, r: 2.9, label: "🪑 The rosh yeshiva's chair", action: rt => rt.say("Lulu", line("chair", D.SHIUR_NO), { emoji: "🪑" }) });
+    } else rt.hot({ id: "chair", x: 2.4, z: -46.2, r: 2.9, label: "🪑 Look at the rosh yeshiva's chair", action: rt => rt.say("Lulu", line("chair", D.SHIUR_NO), { emoji: "🪑" }) });
 }
 async function dormPeek(rt) {
     const d = rt.byId.dormguy;

@@ -143,7 +143,7 @@ export const ROOMS = {
             lineLines: ["Forty minutes. I've been here since the LAST forty minutes.", "I ordered for nine kids. They're in the minivan. All nine. Waiting.", "Is this the line for the line? I think this is the line for the line."],
             eaterLines: ["Best pizza in Lakewood. Also the only pizza open right now.", "I came for one slice. This is my fourth. Don't judge.", "The secret's in the sauce. The sauce is ketchup. Don't tell anyone."],
             serverLines: ["NUMBER 412! …412? Anyone? Okay, 413!", "Two plain, one fries, NO onions!", "We're out of fries. We're always out of fries.", "Who ordered the pie with EVERYTHING? Everything is olives."],
-            wall2: { label: "🖼️ The wall of fame", sign: "WALL OF FAME\n★ a rabbi ate here ★", lines: ["A signed photo: 'Best pizza in Lakewood!' — the owner's mother.", "A framed dollar. And a framed parking ticket. Lakewood's history."] },
+            wall2: { label: "🖼️ Look at the wall of fame", sign: "WALL OF FAME\n★ a rabbi ate here ★", lines: ["A signed photo: 'Best pizza in Lakewood!' — the owner's mother.", "A framed dollar. And a framed parking ticket. Lakewood's history."] },
         }),
         midwood: Object.assign({}, PIZZA_COMMON, {
             name: "Slice of Sinai", title: "🍕 SLICE OF SINAI", floor: ["#FAFAFA", "#1565C0"], trim: "#1565C0", chair: "#1565C0",
@@ -155,7 +155,7 @@ export const ROOMS = {
             lineLines: ["Motzei Shabbos rules: the line goes around the block. Twice.", "You're from Lakewood? They have pizza there? Cute.", "I've been in this line since the Q was on time."],
             eaterLines: ["Five minutes! I'm on a break. I'm always 'five minutes'.", "Brooklyn pizza. Thin. Foldable. Like my excuses.", "You came from LAKEWOOD for this? Smart girl."],
             serverLines: ["NEXT! …NEXT! You — yeah you — what'll it be?", "Two slices and an egg cream for the gentleman with the double-parked car!", "We don't do 'gluten-free'. We do 'gluten'."],
-            wall2: { label: "🖼️ The wall of fame", sign: "SINCE 1978\n(the oven, not the pizza)", lines: ["A photo of the Q train. Framed. Signed by the Q train.", "'Voted best slice on Avenue J' — by the guy who owns it."] },
+            wall2: { label: "🖼️ Look at the wall of fame", sign: "SINCE 1978\n(the oven, not the pizza)", lines: ["A photo of the Q train. Framed. Signed by the Q train.", "'Voted best slice on Avenue J' — by the guy who owns it."] },
         }),
     },
     bakery: {
@@ -174,7 +174,7 @@ export const ROOMS = {
             lineLines: ["Six challahs. Two raisin, two plain, two 'whatever Shmuel likes'.", "They're out of babka. OUT. On a FRIDAY. I'm calling my rabbi.", "Is this the line for the bakery or the fish store? …Yes."],
             eaterLines: ["Sit, sit! You're too thin. Have a rugelach. Have TWO.", "In my day the challah was THIS big. And it cost a nickel.", "You're Lulu? I know your Bubbe! She owes me a kugel recipe."],
             serverLines: ["Raisin or plain? Round or long? Decide, motek, there's a LINE.", "Last babka! …Don't look at me like that. It's spoken for.", "Rugelach fresh out! Chocolate, cinnamon, apricot nobody buys!"],
-            wall2: { label: "🖼️ The tzedakah box", sign: "TZEDAKAH\nthank you!", lines: ["A tzedakah box, full of coins and one button. Somebody's having a week.", "A sign: 'We don't do substitutions. We don't do exceptions. We DO love you.'"] },
+            wall2: { label: "🖼️ Look at the tzedakah box", sign: "TZEDAKAH\nthank you!", lines: ["A tzedakah box, full of coins and one button. Somebody's having a week.", "A sign: 'We don't do substitutions. We don't do exceptions. We DO love you.'"] },
             chair2: true,
         },
     },
