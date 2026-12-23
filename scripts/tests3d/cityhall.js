@@ -47,7 +47,10 @@ module.exports = {
     const curtain = () => t.L(`(() => { const o = []; for (const id of ["townFade", "intFade", "lawFade", "cameosFade"]) { const e = document.getElementById(id); if (e && +getComputedStyle(e).opacity > 0.4) o.push(id); } return o; })()`);
     const inside = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "cityhall"`, "inside city hall", 60000);
     const walkIn = async () => { await onFootAtDoor(); await W.reset(t); await g(`ctx.cityhall.enter()`); return inside(); };
+    // (with every feature on, a talk here can end in the Big Idea's screen, a moment after its last line: shut it, as a player would, before the next spot)
+    const shut = async () => { for (let k = 0; k < 6; k++) { await t.frames(6); if (!await t.L(`(() => { const b = document.querySelector("#biClose") || document.querySelector("#biBack"); if (b) b.click(); return !!b; })()`) && k) break; } };
     const walkOut = async () => {
+      await shut();
       await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out of city hall (footRun)", 30000);
       await t.frames(20);
@@ -61,8 +64,7 @@ module.exports = {
     };
     const onScreen = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.offsetParent === null) return "absent"; const r = e.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; })()`);
     const seg = async (label, kinds) => { const r = await W.report(t); W.log(r); W.check(t, label, r, kinds); await W.reset(t); return r; };
-    // (with every feature on, a talk here can end in the Big Idea's screen: pressing on in it must never start one, and it's shut again before the next spot)
-    const tapThrough = async n => { for (let i = 0; i < n; i++) await t.tap(0); await t.frames(2); await t.L(`(() => { for (let k = 0; k < 4; k++) { const b = document.querySelector("#biClose") || document.querySelector("#biBack"); if (!b) break; b.click(); } return true; })()`); };
+    const tapThrough = async n => { for (let i = 0; i < n; i++) await t.tap(0); };
     const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
     /** Answer the open dialogue: the option matching re (else tap through lines) until \`done\` (page code) is true. */
     async function answer(re, done = null, max = 200) {
@@ -163,10 +165,11 @@ module.exports = {
           // (with every feature on — qa15 — ci/earn's one-time "first time here / first time doing this" bonuses (12 coins each, once
           //  ever, features/earn: `earn:first`) can land on the first room's hot-spots; they are the ONLY coins allowed, and counted)
           await t.L(`import("./js/core/ctx.js").then(m => { window.__earnFirst = 0; if (!window.__earnFirstOn) { window.__earnFirstOn = true; m.on("earn:first", e => { window.__earnFirst += (e && e.pay) || 0; }); } return true; })`);
+          // (the pad on the mayor's desk opens the Big Idea's screen a moment after its choice: bigideaways plays that)
           const c0 = await coins(), h0 = await g(`ctx.G.hearts`);
-          for (const hid of info.hots.filter(h => h !== "door")) {
+          for (const hid of info.hots.filter(h => h !== "door" && h !== "bigidea")) {
             await room(`(() => { const h = r.hots.find(h => h.id === ${JSON.stringify(hid)}); r.lulu.obj.position.set(h.x, 0, h.z); if (!h.enabled || h.enabled(r)) r.use(h); return true; })()`);
-            await tapThrough(8); await t.frames(8);
+            await tapThrough(8); await t.frames(8); await shut();
           }
           t.check(`${id} ${label}: using every hot-spot (${info.hots.length}) pays / costs nothing (coins ${c0} → ${await coins()}, of which first-time bonuses ${await t.L(`window.__earnFirst`)})`, await coins() === c0 + await t.L(`window.__earnFirst`) && await g(`ctx.G.hearts`) === h0);
           // 🗝️ ci/freedom (golden rule 14): the BACK IN 5 window isn't a wall — the next clerk covers it "for the coffee fund"
@@ -181,7 +184,7 @@ module.exports = {
             }
             await t.frames(6);
             t.check(`${id} ${label}: the closed window — the next clerk covers it "for the coffee fund" (−5; ${W0} → ${await coins()})`, got && await coins() === W0 - 5);
-            await tapThrough(10); await t.frames(6); }
+            await tapThrough(10); await t.frames(6); await shut(); }
           await walkOut();
           await g(`(ctx.cityhall.debug.force.closed = null, ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = null, ctx.cityhall.parody.PD.force.hour = null, true)`);
           await seg(`${id} ${label}: the visit`, ["jump", "nan", "overlay", "stuck", "nocontrol"]);
