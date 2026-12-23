@@ -6,7 +6,7 @@ import "./core/anim.js";              // (ctx.anim: one-line prop animation on t
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet, tab } from "./core/save.js";
-import { loadModels, safeCompileAsync } from "./models.js";
+import { loadModels, loadHomeModels, titleUp, safeCompileAsync } from "./models.js";
 import { World } from "./world.js";
 import { PlayerCar, SKINS } from "./car.js";
 import { Traffic } from "./traffic.js";
@@ -129,13 +129,18 @@ setChromeHandler(def => {
 async function boot() {
     applySettings();
     H.setLoading(0.05, "Loading Lulu's car…");
-    try {
-        await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighbourhood…" : "Paving the road…"));
-    } catch (e) {
-        H.setLoading(1, "Couldn't load the 3D models — check your connection and refresh.");
-        console.error(e);
-        return;
+    for (let n = 0; ; n++) {
+        try { await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighbourhood…" : "Paving the road…")); break; }
+        catch (e) {
+            // (the connection went away: what's in stays, the rest is asked for again when it's back — index.html's "Try again" card only after a good while)
+            console.warn("[boot] models", e);
+            if (n >= 12) { if (window.__lulu3dLoadFailed) window.__lulu3dLoadFailed(); return; }
+            H.setLoading(null, "The connection dropped. Trying again…");
+            await new Promise(r => { const t = setTimeout(done, 4000); function done() { clearTimeout(t); window.removeEventListener("online", done); r(); } window.addEventListener("online", done); });
+        }
     }
+    // (her street's models, before anything else: they come in while the world is built — models.js › THE FIRST START)
+    try { loadHomeModels(ctx.homeModelKeys ? ctx.homeModelKeys() : null); } catch (e) { console.error("[boot] home models", e); loadHomeModels(null); }
     const s2 = shared.get();
     ctx.world = new World(scene);
     ctx.world.drawScale = gfx.T.draw;
@@ -148,7 +153,7 @@ async function boot() {
     resetRun();
     renderer.compile(scene, camera);
     H.setLoading(1, "Ready!");
-    setTimeout(() => { H.hideLoading(); setState("title"); }, ctx.TEST ? 0 : 250);
+    setTimeout(() => { H.hideLoading(); setState("title"); titleUp(); }, ctx.TEST ? 0 : 250);
     input.onPadChange = connected => {
         if (ctx.state === "title") setState("title");
         H.toast(connected ? `🎮 ${input.padKind === "ps" ? "PlayStation controller" : "Controller"} connected!` : "Controller disconnected", connected ? "pink" : "");

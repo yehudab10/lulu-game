@@ -26,7 +26,7 @@ export { saveSoon };
 export const enabled = () => ctx.enabled(ID);
 
 // Models are part of the driving set pieces (built in chunk:build) → load them at boot.
-registerModels({ play_ramp: "play_ramp" }, { preload: true });
+registerModels({ play_ramp: "play_ramp" }, { preload: true, later: true });
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;

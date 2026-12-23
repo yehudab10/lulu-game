@@ -40,7 +40,7 @@ export function unlockAudio() {
     if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        ctx = new AC();
+        ctx = window.__lulu3dAC || new AC();          // (made by her tap on the loading screen's ▶ PLAY: index.html)
         master = ctx.createGain();
         master.gain.value = muted ? 0 : 0.9;
         // a gentle safety limiter on everything WebAudio plays (ci/uisound): above −6 dBFS it squeezes 4:1 with a soft

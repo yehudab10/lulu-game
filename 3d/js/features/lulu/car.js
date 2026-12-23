@@ -13,7 +13,7 @@
 // phone's frame — hence the lite build (14.6k triangles vs 26.9k; today's 9.3k) for copies.
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
-import { models, registerModels } from "../../models.js";
+import { models, registerModels, needAtHome } from "../../models.js";
 import { PlayerCar } from "../../car.js";
 
 const OFF = new URLSearchParams(location.search).get("look") === "0";
@@ -48,7 +48,11 @@ function extraTris() {
 ctx.carBuild = { pick, extraTris, get on() { return CARS.live; } };
 
 if (!OFF) {
-    registerModels({ luluCarFull: "lulu_car_full", luluCarLite: "lulu_car_lite", luluCarFar: "lulu_car_far" }, { preload: true });
+    // (the title shows the one she drives: the other builds come behind it — models.js › THE FIRST START)
+    registerModels({ luluCarFull: "lulu_car_full" }, { preload: true, later: () => pick(true) !== "full" });
+    registerModels({ luluCarLite: "lulu_car_lite" }, { preload: true, later: () => pick(true) !== "lite" });
+    registerModels({ luluCarFar: "lulu_car_far" }, { preload: true, later: true });
+    needAtHome(() => [pick(false) === "lite" ? ["luluCarLite", "luluCarFar"] : pick(false) === "full" ? ["luluCarFull"] : []].flat());      // (her car in the drive is a copy)
     // the car she drives is built in PlayerCar.setSkin (car.js) — while it runs, a copy is "driven"
     const setSkin = PlayerCar.prototype.setSkin;
     PlayerCar.prototype.setSkin = function () { driving++; try { return setSkin.apply(this, arguments); } finally { driving--; } };

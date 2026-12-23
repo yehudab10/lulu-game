@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
-import { models, cloneWithColors, findNodes, ensureModels, instanced } from "../../models.js";
+import { models, cloneWithColors, findNodes, ensureModels, needAtHome, instanced } from "../../models.js";
 import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved } from "../../world.js";
 import { spawnPerson } from "../../core/people.js";
 import { shadowProxy } from "../../lod.js";
@@ -24,6 +24,7 @@ import { Path, Ride, ease } from "./path.js";
 
 export const S_HOME = 30;          // the house (centre) along the road
 export const D_HOME = 21;          // … and to the right of the centre line
+needAtHome(["imaPerson"]);           // (Ima at the door: the first of her street to arrive)
 const CUL = { x: 0, z: -4, r: 13, island: 3.2 };   // the cul-de-sac (the road starts at the origin heading +Z)
 
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
