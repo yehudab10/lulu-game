@@ -279,6 +279,8 @@ module.exports = {
     });
     await step("selfdrive", async () => {
       await W.pause(t, false); await playing(); await W.pause(t, true); await W.moved(t);
+      // (after the test drive her car stands on the forecourt, where the button means "stop at Tushla": out onto the road first)
+      await g(`(() => { const s = 16940, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`); await t.frames(4); await W.moved(t);
       t.check("back in the car", await g(`L3.state === "playing" && !ctx.foot.active`));
       // ⚡ no nitro in an electric car: no bar — and the nitro control is the ⚡ AUTO button (the owner, 2026-12-06: self-driving
       // "should be more accessible and maybe be in place of the boost button instead of digging around in settings menu")
