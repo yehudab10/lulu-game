@@ -19,6 +19,9 @@ import { SIZE } from "../pets/data.js";
 import { wearDefs } from "../pets/index.js";
 import { gameHour } from "../homes/life.js";
 import { isRest } from "../farm/live.js";
+import { useKit } from "../farm/animals.js";
+import { defineFarmSpecies } from "../farm/species.js";
+import * as RIG from "../pets/rig.js";
 import { dayNo, LS } from "./loose.js";
 import { SHOW as T, JUDGES, SL as L } from "./show-data.js";
 import { plan, cards, sum, rivalPerf, crumbOdds, squeakOdds, place } from "./show-rules.js";
@@ -81,7 +84,8 @@ function build(rt) {
 function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
 /** Hers: whoever came with her, else Shmulik the turtle. */
 function entry(rt) { const p = ctx.pets && ctx.pets.active(); const mine = p && p.species !== "hamster" ? p : null; rt.data.mine = mine; const b = mine ? beast(rt, mine.species, mine.look, 0, wearDefs(mine.wear)) : beast(rt, "turtle", "box", 3); b.name = mine ? mine.name : "Shmulik"; b.put(0.9, -3.9, 0); rt.data.me = b; }
-function rivals(rt, P) { const Dt = rt.data; Dt.P = P; Dt.riv = P.rivals.map((v, i) => { rt.person("riv" + i, v.key, { x: -3.3 + i * 0.95, z: -4.35, ry: 0 }, { name: v.who, colors: v.colors }); const b = beast(rt, v.sp, v.look, v.scale); b.put(-3.0 + i * 0.95, -3.85, 0); return b; }); }
+function rivals(rt, P) { useKit(RIG, defineFarmSpecies); const Dt = rt.data;          // (Zalmen's Professor is a chicken: the farm teaches the kit its animals only once it is built, and the door was stuck for who had never been near it)
+    Dt.P = P; Dt.riv = P.rivals.map((v, i) => { rt.person("riv" + i, v.key, { x: -3.3 + i * 0.95, z: -4.35, ry: 0 }, { name: v.who, colors: v.colors }); const b = beast(rt, v.sp, v.look, v.scale); b.put(-3.0 + i * 0.95, -3.85, 0); return b; }); }
 
 function tick(rt, dt) {
     const Dt = rt.data; if (PW.comp && PW.comp.group.parent !== ctx.scene && Dt.mine && !PW.comp.shoulder) PW.comp.group.visible = false; else if (PW.comp && PW.comp.shoulder && Dt.mine) PW.comp.group.visible = false;      // (she's drawn once: in the show)

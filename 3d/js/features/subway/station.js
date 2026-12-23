@@ -345,7 +345,7 @@ export function paintBoard(d, rows = d.v.board ? d.v.board() : []) {
     tx.needsUpdate = true;
 }
 defineInterior({
-    id: "subwayHall", name: "the station", short: "the station", emoji: "🚇", title: "THE STATION", tagline: null,
+    id: "subwayHall", needs: o => !!(o.visit || HERE.v), name: "the station", short: "the station", emoji: "🚇", title: "THE STATION", tagline: null,
     model: "homesKit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#C9C4B8", ceil: G.h,
     sharedLife: false, build, tick,
     luluPost(rt) { const d = rt.data, o = rt.lulu.obj, q = G.bench; if (d.seat) { o.position.set(q.x - 0.12, 0, q.z + 0.5); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } else if (d.climb && o.position.z < G.stairZ - 0.4) o.position.y = (d.under ? -1 : 1) * Math.min(1.6, (G.stairZ - 0.4 - o.position.z) * 0.6); },

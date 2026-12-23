@@ -207,7 +207,7 @@ ctx.atmos = {
     /** Under a roof out of doors (a booth's counter): the rain / snow in front of the camera goes; on = false when she steps out. */
     roof(on) { S.roof = !!on; },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
-    get wet() { return S.wet; },
+    get wet() { return S.wet; }, get snowCover() { return S.snowCover; },
     /** 💡 A place's own lamps: a flare + a pool of light each after dark, no draw call of their own (lights.js › addLamps). */
     addLamps,
     /** The world's current sky + light + weather (what the driving scene last showed) — see dress.js. */

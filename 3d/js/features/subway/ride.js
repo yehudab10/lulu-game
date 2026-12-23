@@ -209,7 +209,7 @@ function tick(rt, dt) {
 const title = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 
 defineInterior({
-    id: "subwayCar", name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: null,
+    id: "subwayCar", needs: o => !!o.ride, name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: null,
     model: "homesKit", models: ["npcMan", "npcWoman", "npcKid", "town_bochur"],
     music: "../story-relax.mp3", light: "indoor", sky: "#BFE3F7",
     cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,
