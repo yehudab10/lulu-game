@@ -9,7 +9,8 @@
 // fx: { give: a perk | meal: 1 (a meal from her fridge) | pay: "tax" | mark: "crayon" | hand: "plate" (she gives it back) | tale: id | warm: ±1 }
 //     flag / unflag: id | clean: 1 (the precinct said its nice word) | crowd: 1 (everybody comes in behind them: the housewarming) }
 // (part 9, for the third week: `gap` = played evenings before the same reason knocks again · a chapter's `as` = somebody else stands there ·
-//  c.law { n, hot, clean } her record · c.shop { name, empty } · c.news { you, her } what the town says she did (tales.js) · c.eve)
+//  c.wanted { n (what it costs to settle), what } an open warrant · c.behind { n, label } a loan payment she missed · c.pet { name } · c.town where
+//  this house stands (in Lakewood her family didn't "walk over") · c.law { n, hot, clean } her record · c.shop { name, empty } · c.news { you, her } what the town says she did (tales.js) · c.eve)
 // c = facts (door.js › facts): has(slot) · any (something of hers is up) · meals · nights (evenings she had this house) · owed (the town's
 // tax) · call { name, place, q, role } (her last work call, ≤ 2 days) · role · warm · flag(id) · tale(id) · missed (they knocked, nobody opened)
 const W = (key, Top, Bottom, Hair) => ({ key, colors: { Top, Bottom, Hair } });
@@ -31,6 +32,23 @@ export const GUESTS = [
                     { a: "It was a busy shift.", r: "It was a busy KITCHEN FLOOR. Good night.", fx: { warm: -1 } }] },
         ] },
 
+    // ── the precinct: they've seen a lot of her ──
+    { id: "knish", name: "Officer Knish", again: true, gap: 3, emoji: "👮", key: "copPerson", colors: null, need: ["copPerson"], chapters: [
+        // (she's WANTED, her picture is on his board, and she sleeps in a house with her name on the mailbox)
+        { when: c => !!c.wanted, knock: "Police! …It's Knish. I have a paper with your name on it. I also have a cold. Open up.",
+            look: c => (c.missed ? "I knocked the other night. Nobody was home. The nobody was singing in the kitchen." : "Your name is on the MAILBOX, Lulu. In pink. I'm a detective, I found it in one minute."),
+            say: c => `"${c.wanted.what}." It's on the board with your picture. ${c.wanted.n} coins and I take it down myself. I have a stamp. They gave me a stamp.`,
+            opts: [{ a: c => `Here. Take it down · ${c.wanted.n} 💰`, r: "*stamp* That's it. You're nobody. Congratulations. I'll keep the picture, my mother likes it.", poor: "That's not enough. I can't stamp half a paper. …I was never here. Come to the window.", fx: { pay: "fine", warm: 1 } },
+                { a: "You're sick! Sit. There's soup.", if: c => c.meals > 0, r: "I can't sit with a wanted… it's hot. It's very hot. …I knocked. Nobody was home. That's what I'm writing.", fx: { meal: 1, warm: 2 } },
+                { a: "She doesn't live here.", r: "No? If you see her, tell her the window opens at nine. And tell her the pink mailbox was a mistake.", fx: {} }] },
+        { when: c => c.law && c.law.hot, knock: "Police! …No, no. It's only Knish. I'm off at six. You left something with us.",
+            look: c => (c.any ? "Nice place. Nicer than where I saw you last." : "You have less in here than we have in the cell."),
+            say: c => (c.law.n >= 4 ? `Your shoelaces. That's ${c.law.n} times now. They have their own hook. Somebody painted your name on it.` : "Your shoelaces. They gave you the wrong ones. Somewhere a very big man is walking around with pink bows."),
+            opts: [{ a: "Thank you. You didn't have to come.", r: "It's on my way. Everything is on my way. …Drive nicely, all right? The forms come in threes.", fx: { warm: 1 } },
+                { a: "Sit down. There's supper.", if: c => c.meals > 0, r: "I can't take anything from… is that kugel? I'm off duty. My stomach is off duty.", fx: { meal: 1, warm: 2 } },
+                { a: "I was innocent.", r: "Everybody's innocent. It's a whole building of innocent people. Good night, Lulu.", fx: {} }] },
+    ] },
+
     // ── the town, about its tax: the first letter she can answer without leaving the house ──
     { id: "clerk", name: "Mr. Knobl from City Hall", again: true, emoji: "🏛️", ...W("npcMan", "#78909C", "#37474F", "#9E9E9E"), chapters: [
         { when: c => c.owed >= 30, knock: "City Hall! Don't be scared. I live around the corner. I was walking home anyway.",
@@ -41,18 +59,33 @@ export const GUESTS = [
                 { a: "After the weekend.", r: "Everybody says after the weekend. Nobody says WHICH weekend. Good night.", fx: {} }] },
     ] },
 
-    // ── the precinct: they've seen a lot of her ──
-    { id: "knish", name: "Officer Knish", again: true, gap: 3, emoji: "👮", key: "copPerson", colors: null, need: ["copPerson"], chapters: [
-        { when: c => c.law && c.law.hot, knock: "Police! …No, no. It's only Knish. I'm off at six. You left something with us.",
-            look: c => (c.any ? "Nice place. Nicer than where I saw you last." : "You have less in here than we have in the cell."),
-            say: c => (c.law.n >= 4 ? `Your shoelaces. That's ${c.law.n} times now. They have their own hook. Somebody painted your name on it.` : "Your shoelaces. They gave you the wrong ones. Somewhere a very big man is walking around with pink bows."),
-            opts: [{ a: "Thank you. You didn't have to come.", r: "It's on my way. Everything is on my way. …Drive nicely, all right? The forms come in threes.", fx: { warm: 1 } },
-                { a: "Sit down. There's supper.", if: c => c.meals > 0, r: "I can't take anything from… is that kugel? I'm off duty. My stomach is off duty.", fx: { meal: 1, warm: 2 } },
-                { a: "I was innocent.", r: "Everybody's innocent. It's a whole building of innocent people. Good night, Lulu.", fx: {} }] },
+    // ── the bank, when a payment didn't come: the boy who calls has feet too ──
+    { id: "mendy", name: "Mendy from the bank", again: true, gap: 4, emoji: "🏦", ...W("npcMan", "#00695C", "#263238", "#6D4C41"), chapters: [
+        { when: c => !!c.behind, knock: "Hello? It's Mendy. From the bank. You know my voice. This is the rest of me.",
+            look: c => (c.any ? "Oh, it's nice! I'm not writing down what's nice. That's a different department." : "It's very empty. Good. I mean, not good. I mean, there's nothing for me to look at."),
+            say: c => `It's about ${c.behind.label}. It's ${c.behind.n} behind. I practiced this in the car, and in the car you cried and paid.`,
+            opts: [{ a: c => `Here's all of it · ${c.behind.n} 💰`, r: "You PAID? In my HAND? Nobody ever… wait till I tell Gitty. I'm going to have it framed. No. I have to deposit it.", poor: "It's a little short. That's all right! Keep it. Eat something. I'll put you down for 'soon'.", fx: { pay: "loan", warm: 1 } },
+                { a: "Sit down. You look hungry.", if: c => c.meals > 0, r: "They said, don't sit down. They said, if you sit down it's over. …It's over. What IS this? It's delicious.", fx: { meal: 1, warm: 2 } },
+                { a: "Next week. I promise.", r: "Next week. I'll write it. 'Next week, promised, nice eyes.' I'm not supposed to write the eyes.", fx: { warm: 1 } }] },
+    ] },
+
+    // ── her pet has a life of its own on this block ──
+    { id: "petlady", name: "Mr. Pressburger from the other side", again: true, gap: 11, emoji: "🧓", ...W("npcMan", "#6D4C41", "#37474F", "#B0BEC5"), chapters: [
+        { when: c => c.pet && c.nights >= 3, knock: "Pressburger. Next door, the OTHER side. I'm here about somebody who lives with you.",
+            look: c => `So this is where ${c.pet.name} lives. I pictured it bigger. The way that one walks, I pictured a palace.`,
+            say: c => `I'm not a pet person. I never was. ${c.pet.name} looked at me through the window today. For an hour. So I came to ask: does ${c.pet.name} need anything?`,
+            opts: [{ a: "I think it needs a friend.", r: "A friend. …I'm home all day. I'm only saying it. I'm at the window anyway.", fx: { warm: 2, tale: "guestPet" } },
+                { a: "Come in and say hello.", r: "No, no. …Hello. …It KNOWS me. Did you see? Don't tell anybody on this street that I was on a floor.", fx: { warm: 2, tale: "guestPet" } },
+                { a: "Sorry! I'll close the curtain.", r: "Close the… No! No. Leave the curtain.", fx: { warm: 1 } }] },
     ] },
 
     // ── her shop: the shelves are news too ──
     { id: "customer", name: "Mrs. Shtark, a customer", again: true, gap: 5, emoji: "🛍️", ...W("npcWoman", "#00897B", "#3E2723", "#8D6E63"), chapters: [
+        { when: c => c.shop && c.shop.all.length >= 2 && !c.flag("two"), knock: "It's the lady from the store! From the FIRST store!",
+            look: () => "I can't sit. If I sit in your house I'll feel I have to choose.",
+            say: c => `You opened ${c.shop.all[1]}. ALSO. I've been going to ${c.shop.all[0]} since the beginning. So which one is the real one? Which one do I tell people?`,
+            opts: [{ a: "The first one. Always the first.", r: "I KNEW it. I'm going to say it loudly in the second one.", fx: { warm: 2, flag: "two" } },
+                { a: "You go to one, your sister goes to the other.", r: "My sister gets the NEW one? …You don't know my sister. Fine. FINE. I'll go to both.", fx: { warm: 1, flag: "two" } }] },
         { when: c => c.shop && !c.shop.empty && c.flag("stock"), knock: "It's the lady from the store! I came to say one thing!",
             look: () => "I won't sit. It's a thing you say standing.",
             say: () => "You told me there'd be something on the shelves. I went. There WAS. I told my husband. He had to sit down.",
@@ -103,13 +136,13 @@ export const GUESTS = [
 
     // ── Ima, who isn't checking anything ──
     { id: "ima", name: "Ima", emoji: "👩", rest: 2, key: "imaPerson", need: ["imaPerson"], chapters: [
-        { when: c => !c.has("couch"), brings: "pot", knock: "Lulu? It's your mother. I was in the neighborhood. I brought soup. I'm not checking anything.",
+        { when: c => !c.has("couch"), brings: "pot", knock: c => (c.town === "lakewood" ? "Lulu? It's your mother. I was in the neighborhood. An hour and ten minutes I was in the neighborhood. I brought soup." : "Lulu? It's your mother. I was in the neighborhood. I brought soup. I'm not checking anything."),
             look: () => "So THIS is it. Very nice. Very… big. Where do you sit? …You sit on a BAG?",
             say: () => "I'm not saying anything. Did I say something? I raised a girl who sits on a bag. It's fine. Your father cried in the car.",
             opts: [{ a: "I like it empty. It echoes.", r: "It echoes. Wonderful. …HELLO! …All right, that's a little bit fun. Eat the soup.", fx: { give: "fed", warm: 1 } },
                 { a: "I'm buying a couch, Ima.", r: "Not a white one. You heard me. Not white. Eat, it's hot.", fx: { give: "fed", warm: 1, flag: "promised" } },
-                { a: "I miss your kitchen.", r: "…Your room is a gym now. The bike misses you. I also, a little. Come for dinner, nobody's counting.", fx: { give: "fed", warm: 2 } }] },
-        { when: c => c.has("couch"), knock: "It's Ima! With your father's ladder and no father!",
+                { a: "I miss your kitchen.", r: c => (c.town === "lakewood" ? "…So come HOME for dinner. It's one highway. Your father drives it in his sleep. I told him not to say that." : "…Your room is a gym now. The bike misses you. I also, a little. Come for dinner, nobody's counting."), fx: { give: "fed", warm: 2 } }] },
+        { when: c => c.has("couch"), knock: c => (c.town === "lakewood" ? "It's Ima! The soup had its own seat belt! Open, it's been sitting nicely since the bridge!" : "It's Ima! With your father's ladder and no father!"),
             look: c => (c.flag("promised") ? "A COUCH! You said and you did. Who ARE you?" : "A couch! You bought a couch and I heard it from Mrs. Fruchter?"),
             say: c => (c.has("bed") ? "And a bed with LEGS. I'm going to sit here one minute and look at it. I'm not crying. It's the paint." : "Very nice. And the bed? That's not a bed, Lulu, that's a mattress that fell."),
             opts: [{ a: "Sit. I'll make you something.", if: c => c.meals > 0, r: "YOU'LL make ME… Nobody made me supper since Fayge's wedding. …It needs salt. It's perfect. It needs salt.", fx: { meal: 1, warm: 3 } },
@@ -148,7 +181,7 @@ export const GUESTS = [
         { when: c => c.flag("crayon"), knock: "It's us! She wants to visit her picture!",
             look: c => (c.marked ? "You KEPT it! Chani, look, Aunt Lulu has an art museum. It's one picture. It's very exclusive." : "You washed it off. No, no. It's a wall. It's your wall. She'll live. She'll bring it up at her wedding."),
             say: () => "Ash wants to know how it is, by yourself. He asks it at night, looking at the ceiling. We have a pipe there.",
-            opts: [{ a: "Quiet. Sometimes too quiet.", r: "I'd pay for too quiet. …So call. We're nine minutes away. Everything is nine minutes away.", fx: { warm: 2, give: "rested" } },
+            opts: [{ a: "Quiet. Sometimes too quiet.", r: c => (c.town === "lakewood" ? "I'd pay for too quiet. …So call. We're an hour away. With Chani, two. She stops for every truck." : "I'd pay for too quiet. …So call. We're nine minutes away. Everything is nine minutes away."), fx: { warm: 2, give: "rested" } },
                 { a: "It's the best thing I ever did.", r: "Good. I told Ima you'd last a week. I lost ten coins. To IMA.", fx: { warm: 1 } }] },
         { when: c => c.nights >= 8, solo: true, knock: "It's Fayge. ALONE! Listen how alone I am! …You hear that? That's nothing! That's what it sounds like!",
             look: () => "Ash has her. They're both crying. I could hear it from the corner. I kept walking.",
@@ -160,10 +193,10 @@ export const GUESTS = [
 
     // ── Dina, who told Ima that Ima said yes ──
     { id: "dina", name: "Dina", emoji: "👧", rest: 3, key: "dinaPerson", need: ["dinaPerson"], chapters: [
-        { when: c => c.nights >= 3, knock: "It's me. I have a pillow. Ima said I could. Ima doesn't know she said it.",
+        { when: c => c.nights >= 3, knock: c => (c.town === "lakewood" ? "It's me. I have a pillow. Abba's in the car. He thinks we're getting gas." : "It's me. I have a pillow. Ima said I could. Ima doesn't know she said it."),
             look: c => (c.has("bed") ? "Is that YOUR bed? Do you jump on it? Why NOT?" : "You sleep on the FLOOR and nobody's MAD? This is the best house in the world."),
-            say: () => "I can stay till I'm tired. I'm never tired. I brought half a Bamba. It was a whole one, but it's a long street.",
-            opts: [{ a: "One hour. Then I walk you home.", r: "An hour is FOREVER! …That was an hour? That was a fake hour. Bye. Your house smells like paint and FREEDOM.", fx: { warm: 1 } },
+            say: c => `I can stay till I'm tired. I'm never tired. I brought half a Bamba. It was a whole one, but it's a long ${c.town === "lakewood" ? "HIGHWAY" : "street"}.`,
+            opts: [{ a: c => (c.town === "lakewood" ? "One hour. Then you go down to Abba." : "One hour. Then I walk you home."), r: "An hour is FOREVER! …That was an hour? That was a fake hour. Bye. Your house smells like paint and FREEDOM.", fx: { warm: 1 } },
                 { a: "I'm calling Ima.", r: "She knew?! She said \"take a sweater\"?! She ALWAYS knows. Can I still have the hour?", fx: { warm: 1 } },
                 { a: "Shh. Pillow fight.", r: "PFFF! Feathers! They're EVERYWHERE! You're not like a grown-up at all. That's a compliment. That's the biggest one I have.", fx: { warm: 3, feathers: 1 } }] },
         { when: c => c.nights >= 8, knock: "It's Dina. I need a grown-up. Not THAT kind. You.",
@@ -211,6 +244,8 @@ export const PARTY = [
     { id: "knish", alt: "quiet", say: c => (c.law && c.law.n >= 4 ? "Somebody called about the noise. It was me. I called. I wanted to be sent." : "First time I'm in a house with you and nobody's in handcuffs. It's nice. The lighting's better.") },
     { id: "work", say: () => "Bed Four sends his love. He wanted to come. He got as far as the elevator." },
     { id: "customer", say: () => "I told the whole line at the store. The line sends regards. It's still there." },
+    { id: "mendy", say: () => "I'm not here from the bank. I'm here from ME. I brought a pen. It's on a chain. Don't ask." },
+    { id: "petlady", say: c => (c.pet ? `I came for ${c.pet.name}. The rest of you are also fine.` : "I came to see who's making so much noise. It's nice noise.") },
     { id: "clerk", say: () => "I'm not here. If I was here, I'd have to measure it." },
 ];
 /** The morning after, at her own door: what she says to herself. last = who came last night (or "missed") · else the days as they come. */
@@ -218,7 +253,7 @@ export const MORNING = {
     party: "My house smells like cake and people. I'm not opening a window.", missed: "Somebody knocked last night. For a long time. I should open my own door more.",
     neighbor: "I have a neighbor. An actual one. She has my face memorized.", ima: "Ima sat in my house. In MINE. And she only moved two things.", fayge: "Nine minutes, she said. It was nine minutes. I miss them already.",
     dina: "I found half a Bamba under everything. Good morning, Dina.", work: "Faigy walked all that way about a tuna. People are nice.", call: "They came all the way here to tell me. I should do this job forever.",
-    clerk: "City Hall was in my kitchen. That happened. That's a thing that happened.", knish: "The police were here, and it was NICE. I have to tell somebody. Not Ima.", quiet: "Clean. They said I'm clean. All right. One more day. How hard is one more day?",
+    clerk: "City Hall was in my kitchen. That happened. That's a thing that happened.", knish: "The police were here, and it was NICE. I have to tell somebody. Not Ima.", mendy: "The bank was in my house. It wiped its feet. It said thank you.", petlady: "Mr. Pressburger is at his window. He's waving. Not at me.", quiet: "Clean. They said I'm clean. All right. One more day. How hard is one more day?",
     customer: "All right. The store. People are COUNTING on a crust and a lid.", news: "I'm in a letter. Forty copies. I should stand up straighter.",
     days: ["My own door. My own key. My own nobody-telling-me-to-wear-a-sweater.", "Good morning, house. Good morning, mailbox. Good morning, bill in the mailbox.", "I forgot to eat breakfast, and nobody noticed. I noticed.",
         "It's so quiet here in the morning. I'll go and find some noise.", "I made the bed. Nobody saw. I'm going to mention it to people.", "One day I'll have plants. Today I have a door.", "Something smells good. It isn't coming from my house."],

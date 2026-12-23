@@ -48,7 +48,8 @@ async function standstill(t) {
     await g(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), L3.startRun({ mode: "cruise", quick: true }), true)`);
     await t.until(`__lulu3d.state === "playing"`, "a cruise starts", 120000);
   }
-  await g(`(() => { ctx.traffic.config.enabled = false; ctx.traffic.clear(); const r = ctx.world.road, s = ctx.car.s + 30, p = r.point(s, 1.75, {});
+  // (the watcher is told in the same breath: a game frame between the move and W.moved read as "the car moved 30.0 m in one frame", now and then)
+  await g(`(() => { if (window.__qa) { window.__qa.cutF = ctx.frames + 3; window.__qa.last = null; } ctx.traffic.config.enabled = false; ctx.traffic.clear(); const r = ctx.world.road, s = ctx.car.s + 30, p = r.point(s, 1.75, {});
     ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = 0; ctx.car.vz = 0; ctx.G.invT = 0; return true; })()`);
   await W.moved(t);
   await t.frames(3);
