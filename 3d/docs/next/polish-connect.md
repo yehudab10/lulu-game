@@ -26,8 +26,11 @@ the close set is running on 38d67d3e9 in a second copy (`git worktree`), then `s
 Since then (after 38d67d3e9, connect only): `standing.js`, the people who depend on her; `talk` + `talkrules` green on it.
 **The close set on 38d67d3e9: 69 of 72 green.** `multiplayer` = mine, fixed (above). `careersmafia` (back out of the shop) and
 `careers2` (a fifth answer on the clerk's random form; the check wants four) pass alone on this branch AND on main.
-**Not checked yet:** the lines in every far room by eye (seen: pizza shop, home, the street; upright + sideways); the KVETCH
-caller by ear; `shares`, `star`, `theBoss`, `storeOwner` in standing.js are read from the code, not played.
+**Part 1 is READY, not on main** (`scripts/land.sh` refused by the session's permission check; the coordinator has 33983cc21).
+**Seen by eye, upright, line readable over the right head:** pizza, bakery, home, clothes shop, bar, precinct, City Hall, the street.
+**Known flaw, not fixed:** on a FIRST visit "First time here +25" (earn) lies over the line for a second or two, worst in City Hall.
+Fix: let `talk.js › speak` wait until that floater is gone. **Not judged:** the bank + the Lanes (the test teleport stood her in the wrong spot),
+every other room in `talk.js › VOICES`; all of them sideways except pizza + home; `shares`, `star`, `theBoss`, `storeOwner` in play.
 **Next:** 6 (more rich play), and playing the far places upright for the same "said from across the room" flaw.
 
 ## 3. Decided
