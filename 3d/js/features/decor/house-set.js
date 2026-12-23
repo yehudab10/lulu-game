@@ -280,7 +280,7 @@ export function* dressHouse(rt, B) {
     const list = D.paint("daysSince", 260, 200, (g, w, h) => {
         g.fillStyle = "#FAFAFA"; g.fillRect(0, 0, w, h); g.strokeStyle = "#90A4AE"; g.lineWidth = 10; g.strokeRect(0, 0, w, h);
         text(g, "DAYS SINCE", w / 2, 26, 26, "#C2185B", { maxW: w * 0.85 });
-        [["Abba lost his keys", "0"], ["Dina ate a carrot", "212"], ["Lulu called Bubbe", "9"], ["I sat down", "∞"]].forEach(([s, n], i) => { text(g, s, 18, 64 + i * 32, 21, i === 2 ? "#1565C0" : "#37474F", { align: "left", weight: 700, maxW: w - 74 }); text(g, n, w - 34, 64 + i * 32, 23, "#C2185B", { weight: 800 }); });
+        [["Abba lost his keys", "0"], ["Dina ate a carrot", "212"], ["Lulu called Bubbe", "9"], ["I sat down", "?"]].forEach(([s, n], i) => { text(g, s, 18, 64 + i * 32, 21, i === 2 ? "#1565C0" : "#37474F", { align: "left", weight: 700, maxW: w - 74 }); text(g, n, w - 34, 64 + i * 32, 23, "#C2185B", { weight: 800 }); });
         g.strokeStyle = "#E53935"; g.lineWidth = 3; g.beginPath(); g.ellipse(w - 34, 64 + 2 * 32, 22, 15, 0, 0, 7); g.stroke();
     });
     const endX = B.X0 + 0.075;

@@ -9,8 +9,8 @@ import { LIST, SWITCH } from "./data.js";
 export const S = store("market", { day: "", got: [], paid: false, visits: 0, joy: 0 });
 /** She said yes to Mrs. Fruchter (features/purpose › errands: her car is in the shop AGAIN) and it is still open. */
 const errand = () => { try { return !!(SWITCH.on && ctx.purpose && ctx.purpose.askOpen && ctx.purpose.askOpen(LIST.ask)); } catch (e) { return false; } };
-/** Whose shopping it is. */
-export const whose = () => LIST.who;
+/** Whose shopping it is ("" = nobody's: there is nothing to fetch). */
+export const whose = () => (errand() ? LIST.who : "");
 /** (who: a cart from before she was asked, in a save of the days of Ima's list, doesn't count as hers) */
 function today() { const k = dayKey(), w = errand(); if (S.day !== k || (w && S.who !== LIST.ask)) { S.day = k; S.who = w ? LIST.ask : ""; S.got = []; S.paid = false; saveSoon(); } return S; }
 

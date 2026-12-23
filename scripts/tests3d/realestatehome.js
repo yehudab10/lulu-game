@@ -33,7 +33,7 @@ module.exports = {
     t.check("…her car at a kerb nearby", await g(`(() => { const c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - ${rec.x}, c.z - ${rec.z}) < 45; })()`));
     await t.shot("start-at-her-house");
     // dinner is always at Ima's
-    await g(`ctx.onegame.home({ via: "dinner" })`);
+    await g(`ctx.onegame.home({ family: true })`);
     t.check("dinner still brings her home to the family (Midwood)", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.id === "midwood"`, "dinner at Ima's", 30000));
     // selling it → mornings back at Ima's
     const sold = await g(`(() => { const r = ctx.realestate.sell(${JSON.stringify(rec.id)}); return !!(r && (r.ok || r.net)); })()`);
