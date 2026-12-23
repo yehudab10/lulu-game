@@ -192,3 +192,19 @@ the farm added on 2026-12-13 (`features/pets`, `features/pets/store`, `features/
 (`3d/js/core/ctx.js`), `features/casino`, `features/lottery`, `features/buzz`, `features/power/plaques.js`,
 `features/playershops`, `features/apps`, `features/bank`, `features/native/ads.js`, and the server's
 `/plaques/config` and `/shops/config` (both answer, so plaques and player shops are live for everyone).
+
+---
+
+## ✍️ "Describe it" (apps written from a sentence): what to change ON THE DAY IT IS SWITCHED ON (`WORLD.appsAi`, not before)
+
+It is off until the owner's key is on the server. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
+4,000, so its PET NAMES line has to give room; count again):
+
+1. **Notes for review**, instead of the line that begins "- PET NAMES":
+   `- PET NAMES: up to 14 characters, same filter. APP WRITER (phone > Apps): a typed wish goes to Anthropic's Claude after a notice; it returns a small in-game app, as data.`
+2. **App Privacy**: Other User Content also covers "the sentence a player types to have an in-game app written": purpose *App Functionality*,
+   **not linked** to the user (no name, number or device is sent with it), **not used for tracking**. It is shared with a third party (Anthropic).
+3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the game shows a screen before the first use that names Anthropic's
+   Claude, with "OK" and "Not now". Nothing is sent before OK.
+4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
+5. **Ads**: the same rewarded ad as now, by her own tap, gives five more builds and never coins (`WORLD.appsAiAds`).

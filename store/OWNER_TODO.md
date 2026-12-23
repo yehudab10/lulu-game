@@ -131,25 +131,32 @@ The game now has slapstick fighting (features/ruckus). In **App Store Connect �
   **"Alcohol, Tobacco, or Drug Use or References"** to **Frequent/Intense** (the app is already 17+/18+ for the
   casino, so the rating itself should not move; this keeps the listing honest). Only you can do this.
 
-## Later — ads for extra app builds (roadmap 63 stage 4). NOT needed yet: only once you approve stage 4
-You asked that watching an ad gives extra "Describe it" builds, on the iPhone app and on the website (the plan:
-`3d/docs/next/ci-appstore-ugc.md` §19). No coins come from these ads. These are the parts only you can do:
+## "Describe it": the phone writes an app from a sentence (your word, 2026-12-23)
 
-1. **AdMob (the iPhone app), 5 minutes.** AdMob website → Apps → Lulu's Road Trip → Ad units → **Add ad unit →
-   Rewarded**. Name it "More builds". Send an agent the ad unit id (it is not a secret). Later an agent gives you ONE
-   web address to paste into that ad unit's **Server-side verification → Callback URL** box.
-2. **AdSense (the website).** Go to adsense.google.com, sign up with the same Google account as AdMob, add the site
-   **lulu.boats**, and follow its steps (it asks to confirm you own the site: tell an agent what it asks for and they
-   add it). Google reviews the site; this can take days or weeks and they can say no.
-3. **Ask for game ads.** Once AdSense says the site is ready: search "AdSense H5 Games Ads" → **apply for access**
-   (a short form). Approval is Google's choice. Send an agent your publisher id ("pub-…", not a secret).
-4. **Europe's consent question.** In AdSense → **Privacy & messaging** → European regulations → create the message
-   and publish it. (It is shown only to visitors from Europe, and in our game only at their first ad.)
-5. **Ad content rating.** In AdSense → Brand safety → Blocking controls, block the mature categories, the same idea
-   as the app's **PG** setting in Decision 1 above.
+Everything is built and switched off. **It needs one thing from you: a key.** About 5 minutes.
 
-If Google says no at step 2 or 3, tell an agent: there is a fallback ad company for browser games, with its own
-sign-up. Until one of them is approved, the website simply shows "five fresh builds tomorrow" and nothing is broken.
+1. **Make the key.** platform.claude.com → sign in with the account that has your credits → **API keys** → **Create key**, name it "lulu relay". Copy it.
+   Don't paste it into a chat, an agent or a file: this project is public. It goes to one place only (step 3).
+2. **Set a spend limit** there too: **Limits / Billing** → a monthly limit of **$60**. The game stops by itself at $5 a day and $60 a month; this is
+   the second lock.
+3. **Give it to the server.** dash.cloudflare.com → **Workers & Pages** → **lulu-shared-road** → **Settings** → **Variables and Secrets** → **Add** → type
+   **Secret**, name `ANTHROPIC_API_KEY` (exactly), paste the key → **Deploy**. Then tell the coordinator "the key is in". It gets switched on after that.
+   To stop it at once at any time: delete that secret.
+
+What it costs: about a fifth to a third of a cent for one app. 1,000 apps ≈ $2 to $3.
+
+**Ads for more** (5 more apps for one ad, 4 ads a day):
+- **iPhone app: nothing to do.** It uses the ad you already have (the "+50 coins" one), shown only when she asks; it gives no coins.
+- **iPhone app, optional, later** (Google tells our server itself that the ad was watched, so it can't be faked): AdMob → Apps → Lulu's Road Trip → Ad
+  units → the **rewarded** one → **Server-side verification** → callback URL
+  `https://lulu-shared-road.lulu-boats-1f4cdd.workers.dev/appsai/ad/ssv` → **Verify** → Save. Do it when an agent says that switch is ready to test.
+- **The website** shows no ads until Google approves it. If you want them there:
+  1. **AdSense**: adsense.google.com, the same Google account as AdMob, add the site **lulu.boats**. Send an agent your publisher id (`ca-pub-…`, not a
+     secret); it adds the `ads.txt` file. Approval takes days to weeks.
+  2. When the site is ready: search "AdSense H5 Games Ads" → **apply for access** (approval isn't guaranteed).
+  3. **Europe's consent question**: AdSense → **Privacy & messaging** → European regulations → create the message for lulu.boats.
+  4. **Ad content**: AdSense → Brand safety → Blocking controls: block the mature categories, as in Decision 1 above.
+  Until then the website just says when the next free apps come, and nothing is broken.
 
 ## Good to know
 - **Cost:** the update channel costs nothing (GitHub's free Actions + file hosting for a public repo; no other
