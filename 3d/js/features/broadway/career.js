@@ -7,12 +7,12 @@ export const DAY = 86400000;
 /** need = good nights (okay counts) before the next rung is offered · cap = the fame this rung can bring · pay = coins for a perfect one (careers' payroll
  *  thins it: engine.js › payCareer) · gain = fame of a perfect one from nothing. */
 export const RUNGS = [
-    { id: "corner", name: "The radiator on the corner", need: 1, cap: 14, pay: 15, gain: 4 },
-    { id: "hat", name: "Dancer with a hat", need: 2, cap: 26, pay: 19, gain: 5 },
-    { id: "row", name: "In the back row", need: 2, cap: 44, pay: 32, gain: 8 },
-    { id: "words", name: "A part with words", need: 2, cap: 62, pay: 35, gain: 10 },
-    { id: "under", name: "The understudy", need: 2, cap: 80, pay: 36, gain: 12 },
-    { id: "lead", name: "The lead", need: Infinity, cap: 100, pay: 38, gain: 14 },
+    { id: "corner", name: "The radiator on the corner", need: 1, cap: 14, pay: 26, gain: 4 },
+    { id: "hat", name: "Dancer with a hat", need: 2, cap: 26, pay: 30, gain: 5 },
+    { id: "row", name: "In the back row", need: 2, cap: 44, pay: 38, gain: 8 },
+    { id: "words", name: "A part with words", need: 2, cap: 62, pay: 41, gain: 10 },
+    { id: "under", name: "The understudy", need: 2, cap: 80, pay: 43, gain: 12 },
+    { id: "lead", name: "The lead", need: Infinity, cap: 100, pay: 46, gain: 14 },
 ];
 export const TUNE = { real: { pay: 2.3, fame: 1.7 }, fadeFrom: 3, fade: 1, floor: 0.6, hook: 0.05, okay: 0.45, good: 0.66, great: 0.86, up: 0.6 };
 export const fresh = () => ({ r: 0, good: 0, f: 0, top: 0, at: 0, n: 0, flops: 0 });

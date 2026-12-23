@@ -4,4 +4,4 @@
 export const LEVEL = { level: 25, star: 15, levels: 10, secs: n => Math.max(60 - n * 2.5, 25) };
 export const levelPay = (n, stars) => n * LEVEL.level + stars * LEVEL.star;
 /** Uncle Refael: pay[k-1] for k stars, `cap` a real day in full, then earn's thin. */
-export const REFAEL = { cap: 4, pay: [15, 20, 25] };
+export const REFAEL = { cap: 4, pay: [24, 32, 42] };

@@ -16,9 +16,9 @@ export const ID = "heist";
 // every HEIST.cooldownMin minutes — 3–6 clean heists for the Ninja, not one. A snatcher never takes more
 // than SNATCH.capFrac of the wallet, capped at SNATCH.cap coins, and catching him refunds it all + a bonus.
 export const PAY = {
-    foil: [55, 80],          // stopping a getaway car (rams / a PIT / boxing it in)
-    foilClean: 20,           // …without losing a heart doing it
-    tackle: 35,              // …on foot: a flying tackle before he reaches the car (on top of foil)
+    foil: [80, 115],         // stopping a getaway car (rams / a PIT / boxing it in)
+    foilClean: 25,           // …without losing a heart doing it
+    tackle: 45,              // …on foot: a flying tackle before he reaches the car (on top of foil)
     snatchBonus: 15,         // caught the moped snatcher: the coins back + this
     snatchBonusDay: 3,       // …that bonus in full this many times a REAL day; past it × thinOf (ci/limits — "you again? the cops know you by name")
     carBonus: 20,            // yanked the car thief out of her car: + this

@@ -434,6 +434,10 @@ export function violations(B) {
     for (const c of B.curves) c.tot.forEach((x, i) => { if (i && x < c.tot[i - 1]) v.push({ rule: "total(n+1) < total(n)", line: c.name, n: x, bar: c.tot[i - 1], at: i + 1 }); });
     for (const f of B.floors) if (f.perHour > B.bar) v.push({ rule: "floor at the fastest pace > earn decent", line: f.line, n: f.perHour, bar: B.bar });
     for (const c of B.crooked || []) for (const why of crookedBand(c, B.bar)) v.push({ rule: "crooked band", line: `${c.group} › ${c.job} (${c.size})`, n: why, bar: B.bar });
+    // 🙂 NOTHING HONEST FEELS LIKE A PUNISHMENT (ci/paywell): what a decent player does by hand pays, for its own minutes, near an
+    // ordinary honest hour: a side job ≥ 0.85 of it; her own business (the first machines, a shop's orders, the pen) ≥ 0.65
+    for (const j of B.side || []) if (j.tag === "honest" && j.perHour < 0.85 * B.bar) v.push({ rule: "honest but thin", line: `${j.group} › ${j.line}`, n: j.perHour, bar: B.bar });
+    for (const r of B.rows) if (/^(route|playershops|farm)$/.test(r.group) && /^(decent|any)$/.test(r.who) && r.mins > 0 && r.perHour * 60 / r.mins < 0.65 * B.bar) v.push({ rule: "honest but thin", line: `${r.group} › ${r.line}`, n: Math.round(r.perHour * 60 / r.mins), bar: B.bar });
     for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
     return v;
 }

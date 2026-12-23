@@ -86,11 +86,11 @@ export const PEN = {
         chick: { grown: "hen", label: "a chick", grownLabel: "a hen", price: 40, growDays: 3, eggs: 1, max: 4 },
         kid:   { grown: "goat", label: "a goat kid", grownLabel: "a goat", price: 150, growDays: 5, eggs: 0, max: 1 },
     },
-    eggPrice: 4,            // coins an egg at the stand
+    eggPrice: 14,           // coins an egg at the stand
     basket: 12,             // eggs her basket holds (collected, not yet sold)
-    dayCap: 20,             // full price up to this many coins a real day; past it Feivel takes the rest at halfPrice (no wall: ci/limits)
-    halfPrice: 2,           // the least an egg fetches once the day's full-price room is gone (the hens are the real limit)
-    ease: 0.8,              // past the room each egg fetches 0.8 of the one before (4 → 3.2 → 2.6 …), never under halfPrice: a gentle slope, no cliff (golden rule 14 › More never makes less)
+    dayCap: 70,             // full price up to this many coins a real day; past it Feivel takes the rest at halfPrice (no wall: ci/limits)
+    halfPrice: 7,           // the least an egg fetches once the day's full-price room is gone (the hens are the real limit)
+    ease: 0.8,              // past the room each egg fetches 0.8 of the one before (14 → 11.2 → 9 …), never under halfPrice: a gentle slope, no cliff (golden rule 14 › More never makes less)
     /** Picked names (no free text: visitors read them on her gate) — the first one not in use. */
     names: { chick: ["Pepper", "Dotty", "Bamba", "Noodle", "Sprinkles", "Mazel", "Peanut", "Cookie"], kid: ["Shmendrik", "Bissel", "Nudnik", "Kvetch"] },
 };
