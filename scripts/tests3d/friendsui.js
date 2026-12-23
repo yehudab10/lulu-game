@@ -20,11 +20,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const rid = () => Array.from({ length: 16 }, () => B32[Math.floor(Math.random() * 32)]).join("");
 const rsec = () => Array.from({ length: 32 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("");
-const letters = n => Array.from({ length: n }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("");
+const okName = require("../lib/okname.js");
 const post = async (p, b) => { await sleep(450); return fetch(HTTP + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => null); };
 /** Another player: a raw account on the local relay, with a name. */
 async function account(base) {
-  const X = { pid: rid(), sec: rsec(), name: (base + letters(5)).slice(0, 15) };
+  const X = { pid: rid(), sec: rsec(), name: await okName(base, 5) };
   await post("/acct/hello", { pid: X.pid, sec: X.sec });
   X.named = await post("/acct/name", { pid: X.pid, sec: X.sec, name: X.name });
   return X;
@@ -87,7 +87,7 @@ async function body(t, relay) {
   await t.shot("add-noname");
   await click("#frPick");
   if (!await t.until(`!!document.getElementById("frMyName")`, "the pick-a-name page", 20000)) return;
-  const me = ("zz_ui_" + letters(6)).slice(0, 15);
+  const me = await okName("zz_ui_", 6);
   await t.page.fill("#frMyName", me);
   await click("#frTake");
   t.check("picked a name → straight on to typing her friend's name", await t.until(`!!document.getElementById("frName")`, "the name box", 30000) && await g(`ctx.player.name()`) === me);

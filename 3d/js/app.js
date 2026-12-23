@@ -5,7 +5,7 @@ import { stepTweens } from "./core/tween.js";
 import "./core/anim.js";              // (ctx.anim: one-line prop animation on top of core/tween.js)
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
-import { save3d, shared, wallet } from "./core/save.js";
+import { save3d, shared, wallet, tab } from "./core/save.js";
 import { loadModels, safeCompileAsync } from "./models.js";
 import { World } from "./world.js";
 import { PlayerCar, SKINS } from "./car.js";
@@ -26,6 +26,7 @@ import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
 import { installWarm, warmPass } from "./core/warm.js";
+import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, due as testDue, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -338,6 +339,7 @@ function present(dt, draw = true) {
             if (fog && k < 1) { fog.near = fn; fog.far = ff; }
         }
     }
+    holdShaders(renderer);              // (a compiled shader outlives the room it was made for — core/kept.js)
     // positional audio follows the camera that just rendered (silent behind a set, paused or skipping)
     A.spatial.update(dt, camera, ctx.car ? ctx.car.pos : null, !v && !ctx.paused && !ctx.skipping);
 }
@@ -483,6 +485,19 @@ function applyGfxPending() {
 ctx.gfxDebug = { queue(r) { gfxPending = r; return true; }, get pending() { return gfxPending; } };
 
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+// 🗂️ She opened the game in another tab / window: that one has the save now (core/save.js), this one stands still and says so.
+on("save:elsewhere", () => {
+    if (document.getElementById("elsewhere")) return;
+    ctx.hold = true; A.holdAll(true); if (document.pointerLockElement) document.exitPointerLock();
+    const box = document.createElement("div"); box.id = "elsewhere"; box.className = "screen"; box.setAttribute("role", "dialog");
+    box.innerHTML = `<div class="card loading-card"><div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span></div><p><b>Lulu is driving in another tab.</b></p><div class="menu"><button class="btn pink focus">Play here instead</button></div></div>`;
+    document.body.appendChild(box);
+    const here = () => { box.querySelector("button").disabled = true; location.reload(); }, b = box.querySelector("button");
+    b.addEventListener("click", e => { e.stopPropagation(); here(); }); b.focus();
+    // (the game's own loop stands still: a controller's ✕ / A is read here — a new press, not the one still held down)
+    let was = true; const pad = () => { let now = false; try { for (const p of navigator.getGamepads()) if (p && p.buttons[0] && p.buttons[0].pressed) now = true; } catch (e) { /* none */ } if (now && !was && !document.hidden) return here(); was = now; requestAnimationFrame(pad); }; pad();
+});
+if (!tab.mine && !document.hidden) emit("save:elsewhere");
 document.getElementById("pauseBtn").addEventListener("click", () => { A.unlockAudio(); pause(); });
 window.addEventListener("pointerdown", () => A.unlockAudio(), { passive: true });
 window.addEventListener("keydown", () => A.unlockAudio(), { passive: true });
