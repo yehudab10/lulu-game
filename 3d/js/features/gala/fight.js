@@ -33,7 +33,7 @@ function air(rt) {
 /** N: { V (rules.verdict), list: [ids], rec(id), seatOf(id) → { x, z, ry }, mood (hall's crowd), shot(eye, look, fov) | null, name(id), louder() } → { pulled, hers, inIt } */
 export async function fight(rt, N) {
     const { V, list } = N, a = N.rec(list[0]), b = N.rec(list[1]), T = V.spark.t, side = Math.sign(AT[T][0]), cz = Math.max(-1, Math.min(4, AT[T][1] + 0.6)), brawl = V.kind === "brawl", A = air(rt);
-    const D = { t: 0, ph: "spark", inside: [], fly: [], home: [], x: 0, z: cz, hers: false, pulled: 0, next: 0, snd: 0, wasDown: true, c: cloud(rt), inIt: [list[0], list[1]], queue: list.slice(2) }; N.D = D;
+    const D = { t: 0, ph: "spark", inside: [], fly: [], home: [], x: 0, z: cz, hers: false, pulled: 0, next: 0, snd: 0, wasDown: true, c: cloud(rt), inIt: [list[0], list[1]], queue: list.slice(2) }; N.D = D; N.stopFight = () => stop();          // (she walks out in the middle of it: everybody back on their feet)
     const stand = (q, x, z) => { q.stunt = true; q.gaT = { x, z }; }, sits = q => { const s = N.seatOf(q.gid); q.p.obj.position.set(s.x, 0.02, s.z); q.p.obj.rotation.y = s.ry; };
     const enter = q => { into(D, q); const s = N.seatOf(q.gid); q.rkWas = { x: s.x, y: 0.02, z: s.z, ry: s.ry, collide: false, sit: true }; if (!D.inIt.includes(q.gid)) D.inIt.push(q.gid); };
     // they stand up, over there by the aisle, and say it
@@ -69,7 +69,7 @@ export async function fight(rt, N) {
         // Ima has had enough
         const ima = N.rec("ima"); snd("whistleFor"); if (ima) { ima.p.act("point"); rt.bubble(L.ima[0], ima.p.obj, 2, { hold: true }); } await rt.wait(1.1); for (const q of D.inside.slice()) fling(rt, D, q, 0.62); rt.burst(_p.set(D.x, 1.2, D.z).clone(), PALE, 34, 3.6, 0.13); snd("smash"); N.mood.fright = 0; N.mood.clap = 0; N.mood.laugh = 0; if (ima) rt.bubble(L.ima[1], ima.p.obj, 3.6, { hold: true });
         for (let i = 0; i < 40 && (D.fly.length || D.home.length) && !rt.disposed; i++) await rt.wait(0.25);
-    } finally { N.stopFight = () => stop(); stop(); }
+    } finally { stop(); }
     function stop() { if (D.done) return; D.done = true; BR.near = false; for (const f of D.fly) f.b.free(); for (const q of [...D.inside, ...D.home, ...D.fly.map(f => f.q).filter(Boolean)]) restore(q); for (const q of [a, b]) { q.stunt = false; q.p.obj.visible = true; sits(q); } if (!rt.disposed) { rt.lulu.obj.visible = true; rt.lulu.obj.position.y = 0; rt.lock = false; rt.hots = rt.hots.filter(h => !hots.includes(h)); } D.c.g.removeFromParent(); A.stop(); N.tick = null; }
     return { pulled: D.pulled, hers: D.hers, inIt: D.inIt, loud: D.loud | 0 };
 }

@@ -11,7 +11,7 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { TENANTS } from "../realestate/data.js";
-import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L } from "./data.js";
+import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L, T } from "./data.js";
 import * as R from "./rules.js";
 import * as Night from "./night.js";
 import { street } from "./street.js";
@@ -46,7 +46,7 @@ function news() { const o = []; try { for (const s of ctx.scandal ? ctx.scandal.
 export function book(plan) {
     const dep = R.deposit(plan); if (!wallet.spend(dep)) return null; H.toast(`−${fmt(dep)} 💰`, "red"); const seed = (Math.random() * 1e9) | 0, heat = (() => { try { return ctx.scandal && ctx.scandal.herHeat ? ctx.scandal.herHeat() : 0; } catch (e) { return 0; } })(), since = S.last ? S.played - S.last.day : 99;
     const E = R.evening(seed, { known: known(), mem: S.mem, news: news(), regrets: R.regretsFor(since, heat) }), M = Object.keys(CAST).filter(k => CAST[k].ice);
-    S.cur = Object.assign({}, plan, { seed, dep, ids: E.ids, feuds: E.feuds, likes: E.likes, regrets: E.regrets, seat: E.ids.map(() => -1), ten: tenants(), melt: M[seed % M.length], greeted: false, started: false }); saveSoon(); note("book", { dep, plan }); emit("gala:book", { cause: plan.cause, dep }); return S.cur;
+    S.cur = Object.assign({}, plan, { seed, dep, ids: E.ids, feuds: E.feuds, likes: E.likes, regrets: E.regrets, soon: since < T.soon, seat: E.ids.map(() => -1), ten: tenants(), melt: M[seed % M.length], greeted: false, started: false }); saveSoon(); note("book", { dep, plan }); emit("gala:book", { cause: plan.cause, dep }); return S.cur;
 }
 /** Into the hall. at: where she comes out again (a street door). */
 export function enter(at = null, from = "foot") {

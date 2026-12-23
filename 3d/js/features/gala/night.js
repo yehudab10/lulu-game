@@ -137,7 +137,7 @@ async function carpet(rt, B) {
     B.posing = null; for (const q of B.guests.values()) if (B.skip && q.stunt) { B.move = B.move.filter(m => m.q !== q); sit(B, q); } B.mood.shown = 1; for (let i = 0; i < 30 && B.move.length && !NG.fast; i++) await rt.wait(0.2); for (const q of B.guests.values()) if (q.stunt) { B.move = B.move.filter(m => m.q !== q); sit(B, q); }
     if (rt.disposed) return; done = true; await mode;
     // who sent regrets
-    const pl = rt.byId.planner; if (p.regrets.length) { pl.p.obj.position.set(1.1, 0, -5.2); pl.p.obj.rotation.y = -0.6; shot(rt, [-1.7, 1.6, -3.2], [1.1, 1.15, -5.6], 44); await rt.say(PLANNER.name, p.regrets.length > 2 ? L.soon : L.regrets, Object.assign({ person: pl }, P)); for (const id of p.regrets.slice(0, 3)) { if (rt.disposed) return; const W = who(id); await rt.say(W.name + " (a card)", W.no, { emoji: "💌", noPerson: true }); } }
+    const pl = rt.byId.planner; if (p.regrets.length) { pl.p.obj.position.set(1.1, 0, -5.2); pl.p.obj.rotation.y = -0.6; shot(rt, [-1.7, 1.6, -3.2], [1.1, 1.15, -5.6], 44); await rt.say(PLANNER.name, p.soon ? L.soon : L.regrets, Object.assign({ person: pl }, P)); for (const id of p.regrets.slice(0, 3)) { if (rt.disposed) return; const W = who(id); await rt.say(W.name + " (a card)", W.no, { emoji: "💌", noPerson: true }); } }
     if (rt.disposed) return; await rt.say(PLANNER.name, L.dinner, Object.assign({ person: pl }, P)); if (rt.disposed) return; const o = rt.lulu.obj; o.position.set(0, 0, -4.3); o.rotation.y = 0; shot(rt, null); try { ctx.cam.free.recentre(0); } catch (e) { /* */ } B.phase = "dinner"; note("dinner", {}); mutter(rt, B);
 }
 /** Dinner: what people say to their plates (and to whom they shouldn't). */
