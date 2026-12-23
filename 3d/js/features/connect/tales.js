@@ -90,6 +90,14 @@ export const TALES = [
     e("evilAunts", "evil:open", x => x.id === "aunts", 1, "got every aunt on the avenue into leggings", { street: ["My aunt called. She's under your aunt now. I don't know what it means, but I bought six pairs."], ima: ["Aunt Fruma is at my door with a box. She says it's YOUR box. She says she's Silver. Lulu. What did you DO?"], shop: ["Every aunt who walks in here tries to sell me something. I'M the shop!"] }, { marks: {} }),
     e("evilCouch", "evil:work", x => x.id === "loans", 1, "carried a couch down the street with a man on it", { street: ["I saw you with that couch. He WAVED at me. I waved back. What are the rules?"], ima: ["You were seen lifting furniture. With a person on it. Your BACK, Lulu."] }, { marks: {} }),
 
+    e("bunkerLeaf", "bunker:drill", x => x.how === "told" || x.how === "morning", 3, "kept ten people underground because of a leaf blower", {
+        street: ["All night I was on a top bunk between a cop and a bowling man. Because of a LEAF. Best I've slept in years."], ima: ["So it was a leaf. I packed eleven sweaters for a LEAF, Lulu."], food: ["I sat in a hole till morning with my hand in Sheldon's hand. For a leaf. We don't talk about it. He waved at me today."],
+        law: ["The report says: 'leaf.' That's the whole report. I was there. I wrote it twice so it looks longer."], shop: ["Mr. Fleisher came in. He said he has a new blower. A bigger one. He's so proud. I didn't say a word."] }, { saw: ["gold", "rubin"], marks: { wild: 1 } }),
+    e("bunkerSecret", "bunker:drill", x => x.how === "secret", 3, "knew it was a leaf blower and let them sing till morning", {
+        street: ["You KNEW? All night? I told that room things I never told my doctor. …Do it again sometime."], ima: ["You knew, and you let us sit there. Your father SANG, Lulu. Thirty years he hasn't sung. Don't tell him I told you."], bar: ["They say you knew all along. I'd have done the same. I DO the same. It's called a bar."] }, { saw: ["gold", "rubin"], marks: { wild: 1, kind: 1 } }),
+    e("bunkerLeft", "bunker:drill", x => x.how === "left", 2, "climbed out of {her} own bunker and left everybody in it", {
+        street: ["You went up. In the middle. We sang a song about you. I still know the second verse."], ima: ["You left your mother in a hole with a mayor."] }, { saw: ["gold", "rubin"], marks: { cold: 1 } }),
+
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],

@@ -14,13 +14,15 @@ import * as Scope from "./scope.js";
 import { LEN } from "./film.js";
 import { setup as bowling } from "./bowl.js";
 import { hang } from "./list.js";
+import * as Drill from "./drill.js";
+import { RULES, STAYL } from "./drilldata.js";
 import { SV, LS, R, live, pick, pay, fmt, fill, saveSoon } from "./state.js";
 import { ROOM, L, MENDY, PFEFFER, PRICE, FILMED, PARTS } from "./data.js";
 
 const { W, D, HALL } = Wall, P2 = Math.PI / 2;
 /** Whose room it is this time. */
-export const CUR = { show: false, n: 4 };
-export const dress = o => Object.assign(CUR, { show: false, n: 4 }, o);
+export const CUR = { show: false, n: 4, drill: false };
+export const dress = o => Object.assign(CUR, { show: false, n: 4, drill: false }, o);
 export const BEDS = 11, TABLE = { x: -0.7, z: 0.5 }, BATH = { x: 4.28 }, KIT = { x0: -4.7, x1: -1.7, z: -D + 0.36 };
 /** Bed i (0…10): where it hangs, its place on the wall of twelve (the twelfth is a shelf nobody asks about). */
 export const bed = i => { const q = i < 9 ? i : i + 1, c = q % 4, r = Math.floor(q / 4); return { x: -2.9 + c * 1.96, y: 0.4 + r * 0.72, z: D - 0.5 }; };
@@ -46,7 +48,7 @@ function furniture(rt, sheet, show) {
     // THE bathroom
     const q = new Bag(), bx = BATH.x; q.box(0.98, 2.06, 0.08, "#6B7A70", bx, 1.03, -D + 0.03); q.box(0.05, 0.5, 0.05, "#B0BEB6", bx + 0.1, 0.4, -D + 0.02); put(rt, q, "BunkerBathFrame", "shell"); const d = new Bag(); d.box(0.82, 1.94, 0.06, "#C9D9CE", 0.41, 0.97, 0); d.box(0.62, 0.7, 0.02, "#B3C7B9", 0.41, 1.4, 0.035); d.box(0.62, 0.7, 0.02, "#B3C7B9", 0.41, 0.52, 0.035); d.ball(0.045, "#C9A646", 0.73, 0.98, 0.07, {}, 9); const bd = put(rt, d, "BunkerBathDoor", "other"); bd.position.set(bx - 0.41, 0.03, -D + 0.1); const lb = new Bag(); lb.box(0.44, 0.14, 0.05, DARK, 0, 0, 0); put(rt, lb, "BunkerBathLamp", "other", false).position.set(bx, 2.2, -D + 0.05); sheet.add(0.4, 0.11, bx, 2.2, -D + 0.085, 0, vacant(true), { px: 220, name: "bath" }); rt.data.bath = { door: bd, k: 0, want: 0 };
     // paper
-    const up = (w2, h2, x, y, z, ry, f, o) => sheet.add(w2, h2, x, y, z, ry, f, o); up(0.62, 0.84, -HALL.x + 0.09, 1.45, -8.9, P2, poster("IS IT TODAY?", ["☐ YES", "☑ NOT YET"], "ASK AGAIN TOMORROW", "#D6483B"), { px: 150 }); up(0.62, 0.84, HALL.x - 0.09, 1.45, -7.55, -P2, poster("KNOW YOUR HATCH", ["UP: OUT", "DOWN: IN"], "DO NOT MIX THESE UP", "#4E6B3A"), { px: 150 }); up(0.62, 0.84, -HALL.x + 0.09, 1.45, -6.2, P2, poster("QUIET", ["IT CAN'T HEAR", "BUT SHIFRA CAN"], "PLOT 2 HAS COMPLAINED", "#5F7387"), { px: 150 }); up(0.72, 0.72, 2.35, 2.62, -D + 0.03, 0, clock, { px: 160 });
+    const up = (w2, h2, x, y, z, ry, f, o) => sheet.add(w2, h2, x, y, z, ry, f, o); up(0.62, 0.84, -HALL.x + 0.09, 1.45, -8.9, P2, poster("IS IT TODAY?", ["☐ YES", "☑ NOT YET"], "ASK AGAIN TOMORROW", "#D6483B"), { px: 150 }); up(0.62, 0.84, HALL.x - 0.09, 1.45, -7.55, -P2, poster("KNOW YOUR HATCH", ["UP: OUT", "DOWN: IN"], "DO NOT MIX THESE UP", "#4E6B3A"), { px: 150 }); up(0.62, 0.84, -HALL.x + 0.09, 1.45, -6.2, P2, poster("QUIET", ["IT CAN'T HEAR", "BUT SHIFRA CAN"], "PLOT 2 HAS COMPLAINED", "#5F7387"), { px: 150 }); up(0.72, 0.72, 2.35, 2.62, -D + 0.03, 0, clock, { px: 160 }); if (!show) up(1.5, 0.98, 0, 3.02, -D + 0.03, 0, (g, w, h) => { g.fillStyle = "#5A3D27"; g.fillRect(0, 0, w, h); g.fillStyle = "#2F4A3F"; g.fillRect(w * 0.025, h * 0.04, w * 0.95, h * 0.92); RULES.forEach((r, i) => { words(g, r.trim(), w / 2, h * (0.12 + i * 0.112), h * (i ? 0.068 : 0.09), i ? "#EAF2E6" : "#FFE3A1", w * 0.88); }); }, { px: 190 });
     return lamp;
 }
 const put = Wall.put;
@@ -70,21 +72,23 @@ function* build(rt) {
     if (ctx.G) ctx.G.hint = null; rt.cols.length = 0; low = true; rt.entryShot = false;          // (she starts at the foot of the ladder: the hall and the door are the way in)
     const show = CUR.show, has = id => show || SV.parts.includes(id), sheet = rt.data.sheet = new Sheet(1024, 1024), X = rt.data; X.show = show; X.first = !show && !SV.visits;
     X.shell = Wall.build(rt, has, sheet, { show }); yield "shell"; X.lamp = furniture(rt, sheet, show); yield "furniture";
-    const C = { sheet, show, tell: (t, s) => rt.bubble(t, rt.lulu.obj, s), look: g => Scope.look(rt, g).then(() => emit("bunker:looked", {})), watch: (F, at) => watch(rt, F, at), bowl: A => bowling(rt, A) }; X.ticks = [];
+    const C = { sheet, show, tell: (t, s) => rt.bubble(t, rt.lulu.obj, s), look: g => (X.E && X.E.alarm && !X.E.how && X.E.peek ? X.E.peek(g) : Scope.look(rt, g)).then(() => emit("bunker:looked", {})), watch: (F, at) => watch(rt, F, at), bowl: A => bowling(rt, A) }; X.ticks = []; X.coax = how => Drill.coax(rt, how);
     for (const p of PARTS) if (has(p.id)) { const f = Wing[p.id](rt, C); if (typeof f === "function") X.ticks.push(f); yield p.id; }
-    const dark = !show && !SV.bulb; rt.pointLight("table", "#FFDFA8", dark ? 1.4 : 9, 9.5).position.set(TABLE.x, 2.35, TABLE.z); X.hall = rt.pointLight("hall", "#FFE7BD", 4.5, 6); X.hall.position.set(0, 2.1, -7.8); const sky_ = rt.pointLight("sky", "#CFEFFF", 5, 4.5, 1.5, true); sky_.position.set(0, 3.2, HALL.z0 + 0.8); if (dark) { X.lamp.visible = false; rt.set.keyLevel *= 0.5; }
+    const dark = !show && !SV.bulb; X.table = rt.pointLight("table", "#FFDFA8", dark ? 1.4 : 9, 9.5); X.table.position.set(TABLE.x, 2.35, TABLE.z); X.tableI = X.table.intensity; X.hall = rt.pointLight("hall", "#FFE7BD", 4.5, 6); X.hall.position.set(0, 2.1, -7.8); const sky_ = rt.pointLight("sky", "#CFEFFF", 5, 4.5, 1.5, true); sky_.position.set(0, 3.2, HALL.z0 + 0.8); if (dark) { X.lamp.visible = false; rt.set.keyLevel *= 0.5; }
     if (!show && SV.drip) { const b = new Bag(); b.cyl(0.2, 0.15, 0.3, "#5F8A9C", 1.7, 0.15, 2.4, {}, 14); b.torus(0.2, 0.015, "#8FA39A", 1.7, 0.3, 2.4, { rx: P2 }, TAU, 14); b.cyl(0.18, 0.18, 0.01, "#9FD3E6", 1.7, 0.22, 2.4, {}, 14); put(rt, b, "BunkerBucket"); const d = new Bag(); d.ball(0.035, "#BFE9F5", 0, 0, 0, { sy: 1.6 }, 7); X.drop = put(rt, d, "BunkerDrop", "other", false); X.dropT = 0; }
-    X.occupied = vacant(false); if (!show) hang(rt, sheet, plate);
-    rt.add(sheet.mesh(0.1)); sheet.m.userData.fadeOk = false; rt.own(sheet.m.geometry, sheet.m.material, sheet.tex); yield "paper";
+    X.occupied = vacant(false); if (!show) hang(rt, sheet, plate, CUR.drill);
+    rt.add(sheet.mesh(0.1)); sheet.m.name = "BunkerPaperAndClock";          // (it has a clock already: features/alive hangs no other)
+    sheet.m.userData.fadeOk = false; rt.own(sheet.m.geometry, sheet.m.material, sheet.tex); yield "paper";
     // (in a small room off the big one the lens stays in there with her: through the arch it saw a wall with half of her in it)
     const own = [has("cellar") && Wall.CELLAR, has("cinema") && Wall.CINE].filter(Boolean).map(q => ({ x0: q.x0 + 0.45, x1: q.x1 - 0.45, z0: q.z0 + 0.45, z1: q.z1 - 0.45, q })), clip = rt.camClip; rt.camClip = function (t, ...a) { const Z = own.find(o => t.x > o.q.x0 + 0.5 && t.z > o.q.z0 && t.z < o.q.z1); if (!Z) return clip.call(this, t, ...a); const was = this.bounds; this.bounds = Z; try { return clip.call(this, t, ...a); } finally { this.bounds = was; } };
-    hots(rt, show, has); if (show) mendy(rt); else if (SV.pf === "in" || SV.pf === "stays") pfeffer(rt); if (!show) { SV.visits++; saveSoon(); }
+    hots(rt, show, has); if (show) mendy(rt); else if (CUR.drill) Drill.people(rt); else if (Object.keys(LS.stay).length) { Drill.stayed(rt); Drill.hello(rt); } if (!show && !CUR.drill && (SV.pf === "in" || SV.pf === "stays")) pfeffer(rt); if (!show) { SV.visits++; saveSoon(); }
     if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.stars > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt); } catch (e) { /* no law */ } } });
-    if (!show) rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(X.first ? pick(L.first) : SV.drip && Math.random() < 0.5 ? pick(L.leaks) : pick(L.back), rt.lulu.obj, 3); } });
+    if (CUR.drill) rt.timers.push({ once: true, t: 0.2, gate: false, fn: () => { Drill.run(rt).catch(e => console.error("[bunker] drill", e)); } });
+    if (!show && !CUR.drill) rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(X.first ? pick(L.first) : SV.drip && Math.random() < 0.5 ? pick(L.leaks) : pick(L.back), rt.lulu.obj, 3); } });
 }
 function hots(rt, show, has) {
     const X = rt.data;
-    rt.hot({ id: "bk_view", x: X.view.wx + 0.5, z: KIT.z + 0.75, r: 1.0, label: "🪟 Turn the crank", action: async () => { const V = X.view; rt.lulu.act("wheel", 1.1); V.spin = 1; for (let i = 0; i < 6; i++) rt.wait(i * 0.13).then(() => tone(520 + (i % 2) * 90, 0.04, "square", 0.04, 400)); await rt.wait(0.8); if (rt.disposed) return; V.n = (V.n + 1) % VIEWS.length; X.sheet.redraw("view", VIEWS[V.n].draw); await rt.wait(0.3); if (!rt.disposed) rt.bubble(VIEWS[V.n].say, rt.lulu.obj, 3); } });
+    rt.hot({ id: "bk_view", x: X.view.wx + 0.5, z: KIT.z + 0.75, r: 1.0, label: "🪟 Turn the crank", action: async () => { const V = X.view; rt.lulu.act("wheel", 1.1); V.spin = 1; for (let i = 0; i < 6; i++) rt.wait(i * 0.13).then(() => tone(520 + (i % 2) * 90, 0.04, "square", 0.04, 400)); await rt.wait(0.8); if (rt.disposed) return; V.n = (V.n + 1) % VIEWS.length; X.sheet.redraw("view", VIEWS[V.n].draw); await rt.wait(0.3); if (!rt.disposed) { rt.bubble(VIEWS[V.n].say, rt.lulu.obj, 3); if (V.n === 3) rt.wait(2.4).then(() => { if (!rt.disposed) Drill.coax(rt, "view"); }); } } });
     rt.hot({ id: "bk_bath", x: BATH.x, z: -D + 0.85, r: 1.0, label: () => (X.bath.busy ? "🚪 Knock. It's occupied" : "🚪 Use the one bathroom"), action: () => bathroom(rt) });
     const b = bed(0); rt.hot({ id: "bk_bed", x: b.x, z: D - 1.45, r: 1.0, label: "🛏️ Lie down on bed number one", enabled: () => !show, action: () => lieDown(rt) });
 }
@@ -94,6 +98,7 @@ async function bathroom(rt) {
 }
 /** Down on bed number one for a minute. (Rested, once a real day: the perks' own rule) */
 async function lieDown(rt) {
+    if (Object.keys(LS.stay).length) return void rt.bubble(STAYL.bed, rt.lulu.obj, 3.4);
     const q = bed(0), o = rt.lulu.obj, back = o.position.clone(), rec = { x: q.x + 0.75, y: q.y + 0.13, z: q.z }; rt.bubble(L.bed, o, 2.6); await rt.wait(1.5); if (rt.disposed) return; const was = rt.updateLulu; rt.camFn = (r, dt) => { const c = r.set.camera, t = window.innerHeight > window.innerWidth; c.position.lerp(new THREE.Vector3(q.x + 0.5, 1.7, q.z - (t ? 3.4 : 2.7)), 1 - Math.exp(-dt * 4)); c.lookAt(q.x, 0.62, q.z); return true; };
     rt.updateLulu = function (dt) { o.rotation.set(-P2, 0, P2, "YXZ"); o.rotation.order = "XYZ"; o.quaternion.setFromEuler(new THREE.Euler(-P2, 0, P2)); o.position.set(rec.x, rec.y, rec.z); this.vel.set(0, 0, 0); this.lulu.update(dt, { mood: "sleep" }); }; rt.data.asleep = true;
     await rt.wait(3.4); if (rt.disposed) return; delete rt.updateLulu; void was; o.rotation.set(0, Math.PI, 0); o.position.copy(back); rt.camFn = null; rt.data.asleep = false; let fresh = false; try { fresh = ctx.perks.once("bed", true); if (fresh) { ctx.perks.once("bed"); ctx.perks.give("rested", { from: "bed number one" }); } } catch (e) { /* no perks */ } rt.bubble(fresh ? "I slept like a can." : "Somebody above me snored. There's nobody above me.", o, 2.8);
@@ -104,7 +109,7 @@ function watch(rt, F, at) {
     return rt.runMode({
         up: true, start() { o.position.set(at.x, 0, at.z); o.rotation.y = P2; rt.luluPose = { sit: true }; F.on = true; F.t = -1.6; F.f = -1; rt.data.dim = 1; noise(0.5, 0.04, 3000); },
         update(r, dt, P) { o.position.x = at.x; o.position.z = at.z; o.rotation.y = P2; r.vel.set(0, 0, 0); if (Math.floor(F.t * 11) !== Math.floor((F.t - dt) * 11)) tone(1500, 0.012, "square", 0.007, 900); if (F.t > 14.4 && F.t - dt <= 14.4) r.lulu.act("write"); return !!P.back || F.t > LEN; },
-        stop() { const end = F.t > LEN - 1; F.on = false; F.t = -1; rt.camFn = null; rt.luluPose = null; rt.data.dim = 0; if (rt.disposed) return; o.position.set(at.x + 0.6, 0, at.z + 0.1); void back; if (end) { rt.timers.push({ once: true, t: 0.8, gate: false, fn: () => { if (!rt.disposed) rt.bubble(words_, o, 3.4); } }); emit("bunker:film", { n: SV.films }); } },
+        stop() { const end = F.t > LEN - 1; F.on = false; F.t = -1; rt.camFn = null; rt.luluPose = null; rt.data.dim = 0; if (rt.disposed) return; o.position.set(at.x + 0.6, 0, at.z + 0.1); void back; if (end) { rt.timers.push({ once: true, t: 0.8, gate: false, fn: () => { if (!rt.disposed) rt.bubble(words_, o, 3.4); } }); emit("bunker:film", { n: SV.films }); Drill.coax(rt, "film"); } },
     });
 }
 
@@ -120,7 +125,7 @@ function pfeffer(rt) {
             await tell(L.pf[0]); await tell(L.pf[1]); const i = await rt.choose("Mr. Pfeffer", "So? Whose hole is it?", ["Ours. Stay. Is there soup?", `Find yourself a window · ${fmt(PRICE.pfeffer)} 💰`, "Mine. Out", "I'll ask Mendy"], o);
             if (i === 0) { pay(x => R.pfeffer(SV, "stays", x), "pfeffer"); await tell(L.pfStay); emit("bunker:man", { how: "stays" }); return soup(rt, tell); }
             if (i === 1) { if (!pay(x => R.pfeffer(SV, "paid", x), "pfeffer")) return tell("With what? I can hear your pocket. It echoes."); await tell(L.pfPaid); emit("bunker:man", { how: "paid" }); return out(rt); }
-            if (i === 2) { pay(x => R.pfeffer(SV, "out", x), "pfeffer"); await tell(L.pfOut[0]); await tell(L.pfOut[1]); emit("bunker:man", { how: "out" }); try { ctx.react.did("bunker:out", { cold: 1 }, []); } catch (e) { /* no react */ } await out(rt); rt.data.lamp.visible = false; for (const l of rt.lightsList) if (l.position.x === TABLE.x) l.intensity = 1.4; noise(0.06, 0.1, 2000); return rt.bubble("He took the BULB.", rt.lulu.obj, 3); }
+            if (i === 2) { pay(x => R.pfeffer(SV, "out", x), "pfeffer"); await tell(L.pfOut[0]); await tell(L.pfOut[1]); emit("bunker:man", { how: "out" }); try { ctx.react.did("bunker:out", { cold: 1 }, []); } catch (e) { /* no react */ } await out(rt); rt.data.lamp.visible = false; rt.data.tableI = rt.data.table.intensity = 1.4; noise(0.06, 0.1, 2000); return rt.bubble("He took the BULB.", rt.lulu.obj, 3); }
             if (i === 3) return tell("Mendy? Good man. Ask him about my deposit."); return null;
         }
         await tell(L.pfHi[n++ % L.pfHi.length]); return soup(rt, tell);
@@ -132,16 +137,16 @@ async function out(rt) { const p = rt.byId.pfeffer; if (!p) return; rt.hots = rt
 
 function tick(rt, dt) {
     const X = rt.data, S = X.shell; if (!S) return; const o = rt.lulu.obj.position, t = rt.t; low = o.z < -D + 0.6; let near = Math.abs(o.z + D) < 2.4 && Math.abs(o.x) < 2.6; for (const q of rt.people) { const w = q.p.obj.position; if (Math.abs(w.z + D) < 1.8 && Math.abs(w.x) < 1.6) near = true; }
-    if (near && !X.opening) { X.opening = true; tone(120, 0.5, "triangle", 0.09, 190); noise(0.7, 0.07, 340); rumble(0.15, 0.1, 200); } if (!near && X.opening && Math.abs(o.z + D) > 3.4) { X.opening = false; noise(0.7, 0.06, 300); X.thud = true; }
+    if (X.E && X.E.alarm && !X.E.over && Math.abs(o.z + D) > 2.2) near = false; if (near && !X.opening) { X.opening = true; tone(120, 0.5, "triangle", 0.09, 190); noise(0.7, 0.07, 340); rumble(0.15, 0.1, 200); } if (!near && X.opening && Math.abs(o.z + D) > 3.4) { X.opening = false; noise(0.7, 0.06, 300); X.thud = true; }
     const was = S.q; S.q = clamp(S.q + (X.opening ? dt : -dt) / 0.95, 0, 1); if (S.q !== was) S.roll(ease(S.q)); if (X.thud && S.q === 0) { X.thud = false; tone(70, 0.25, "sine", 0.16, 45); noise(0.12, 0.13, 260); }
     S.lamps[1].visible = !(Math.sin(t * 1.7) > 0.93 && Math.sin(t * 31) > 0); X.hall.intensity = S.lamps[1].visible ? 4.5 : 3.1; X.lamp.rotation.z = Math.sin(t * 0.7) * 0.02;
     if (X.view.spin > 0) { X.view.spin -= dt / 1.1; X.view.crank.rotation.z -= dt * 9; } const B = X.bath; B.k += (B.want - B.k) * Math.min(1, dt * 9); B.door.rotation.y = -B.k * 1.5;
     if (X.drop) { X.dropT += dt; const u = X.dropT % 2.3; X.drop.position.set(1.7, u < 0.62 ? 3.7 - 9 * u * u : 0.2, 2.4); X.drop.visible = u < 0.62; if (u >= 0.62 && u - dt < 0.62) tone(1150 + Math.random() * 200, 0.06, "sine", 0.045, 700); }
-    for (const f of X.ticks) f(dt);
+    for (const f of X.ticks) f(dt); Drill.tick(rt, dt);
 }
 defineInterior({
     id: ROOM, name: "The bunker", short: "bunker", emoji: "🛖", get title() { return CUR.show ? "🛖 THE SHOW BUNKER" : "🛖 THE BUNKER"; }, tagline: () => (CUR.show ? "please don't live in it" : SV.own === "used" && CUR.n === 3 ? "one careful owner" : "the gate is on top"), model: "bunker_roomkit", models: ["npcMan"], music: "../story-relax.mp3", light: "indoor", sky: "#1c1613", get ceil() { return low ? HALL.h - 0.1 : 3.55; }, sharedLife: false,
-    bounds: { x0: -W + 0.35, x1: W - 0.35, z0: HALL.z0 + 0.5, z1: D - 0.35 }, cam: { dist: 6, height: 3.2, yaw: 0, lookY: 0.4 }, build: sliced(build), tick, dispose(rt) { Scope.close(rt); },
+    bounds: { x0: -W + 0.35, x1: W - 0.35, z0: HALL.z0 + 0.5, z1: D - 0.35 }, cam: { dist: 6, height: 3.2, yaw: 0, lookY: 0.4 }, build: sliced(build), tick, dispose(rt) { Drill.leaving(rt); Scope.close(rt); },
 });
 export const roomDebug = { watch, bathroom, lieDown };
 void H; void fill; void live;

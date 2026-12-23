@@ -3,7 +3,7 @@
 //  top": a salesman who believes every word, her own hatch, and a room under it that grows. What is coming? IT. Nobody ever says more.
 //
 //  data.js every word + number · rules.js the rules (pure) · state.js her save · lot.js what stands on Route 9 · climb.js down + up the hatch ·
-//  mendy.js the two who sell · people.js + list.js + word.js the guest list: who's on it, the clipboard, what they all say · kit.js the drawing board · room.js the inside · walls.js its shell · wings.js what she adds · scope.js / film.js / bowl.js to play
+//  mendy.js the two who sell · people.js + list.js + word.js the guest list: who's on it, the clipboard, what they all say · drilldata.js + drill.js the evening underground · kit.js the drawing board · room.js the inside · walls.js its shell · wings.js what she adds · scope.js / film.js / bowl.js to play
 //  ctx.bunker = { on, own, plot, has(part), enter(), debug } · events bunker:bought / used / dug / moved / fixed / down / up / part…
 //  Only sinks. Hers alone (like her house): friends see her climb in. Nothing in Dina's mode; nobody sells on Shabbos / Yom Tov.
 // ─────────────────────────────────────────────────────────────────────────
@@ -16,20 +16,22 @@ import * as Talk from "./mendy.js";
 import * as Room from "./room.js";
 import * as Word from "./word.js";
 import * as List from "./list.js";
+import * as Drill from "./drill.js";
 import * as K from "../coneypark/kit.js";
+import { ensureModels } from "../../models.js";
 
 const S = Lot.S, foot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun"), free = () => live() && S.group && !S.busy && !S.talking && foot();
 const V = {};
 const place = (n, out = 1.55) => { const [x, z] = Climb.at(n); return Lot.world(x, 0, z + out, V[n] || (V[n] = Lot.world(0, 0, 0))); };
 /** Down into the room. show: Mendy's own, with everything in it. */
-export async function enter(show = false) {
+export async function enter(show = false, drill = false) {
     const I = ctx.interiors[ROOM], n = show ? "show" : Lot.herPlot(); if (!I || !free() || !n) return false; I.warm(); const p = place(n); let door = null;
     try { const q = ctx.world.road.nearest(p.x, p.z, ctx.car.s, {}); door = { id: ROOM, s: q.s, d: q.d, side: Math.sign(q.d) || 1 }; } catch (e) { return false; }
-    if (!await Climb.down(n)) return false; Room.dress({ show, n }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
+    const who = drill ? Drill.need() : show ? [] : Drill.needStay(), M = who.length ? ensureModels(who).catch(() => { }) : null; if (!await Climb.down(n)) return false; if (M) await M; Room.dress({ show, n, drill }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
 }
 // back up: the picture returns with her on the ladder
 on("interior:exit", e => { if (e.id !== ROOM || !S.group) return; const n = Room.CUR.n; let tries = 0; const go = () => { if (ctx.state === "footRun" && S.group) { const o = ctx.foot.obj; if (o) o.position.y = -1.75; Climb.up(n); emit("bunker:up", {}); } else if (tries++ < 40) requestAnimationFrame(go); }; go(); });
-Talk.onGo(w => { if (w === "show") enter(true); });
+Talk.onGo(w => { if (w === "show") enter(true); if (w === "drill") enter(false, true); });
 
 const spots = [
     { r: 2.7, first: true, short: "TALK", pos: () => (free() && S.folk.mendy ? Lot.world(S.folk.mendy.home.x, 0, S.folk.mendy.home.z) : null), label: () => (SV.met ? "💬 MENDY" : "💬 THE MAN IN SUNGLASSES"), act: () => Talk.mendy() },
@@ -54,5 +56,5 @@ ctx.bunker = {
     /** The guest list: { on: [ids], names: [her eleven beds], signed } */
     get list() { return { on: LS.on.slice(), names: R.plates(LS), signed: LS.signed }; }, onList: id => live() && LS.on.includes(id),
     has: id => live() && !!SV.own && SV.parts.includes(id), enter,
-    debug: { SWITCH, SV, LS, S, F, R, Lot, Word, List, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
+    debug: { SWITCH, SV, LS, S, F, R, Lot, Word, List, Drill, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
 };

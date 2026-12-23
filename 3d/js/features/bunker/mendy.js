@@ -3,7 +3,8 @@ import { ctx, emit } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import * as K from "../coneypark/kit.js";
 import { S, world, herPlot, scene as shot } from "./lot.js";
-import { SV, R, pay, wallet, fmt, fill, pick, rest, saveSoon } from "./state.js";
+import { SV, LS, R, pay, wallet, fmt, fill, pick, rest, saveSoon } from "./state.js";
+import { D as DR } from "./drilldata.js";
 import { L, MENDY, ZALMEN, PRICE, PART, PARTS } from "./data.js";
 
 const said = {};
@@ -22,11 +23,12 @@ export async function mendy() {
         if (first) { await tell(L.it2[0]); await tell(next("pitch")); }
         for (; ;) {
             const T = []; if (!SV.own) T.push([`Plot 4 · ${fmt(PRICE.hatch)} 💰`, "buy"]); else { if (SV.drip) T.push([`It drips · ${fmt(PRICE.drip)} 💰`, "drip"]); if (SV.pf === "in") T.push(["There's a man in mine", "man"]); if (R.left(SV).length) T.push(["What else can you dig?", "parts"]); }
-            T.push(["Show me the show one", "show"], ["What is it that's coming?", "it"], ["Not now", ""]);
+            if (SV.own) T.unshift([DR.ask, "drill"]); T.push(["Show me the show one", "show"], ["What is it that's coming?", "it"], ["Not now", ""]);
             const i = await choose(MENDY.short, SV.own && !R.left(SV).length && !SV.drip ? next("all") : next("ask"), T.map(x => x[0]), o), a = i < 0 ? "" : T[i][1];
             if (a === "it") { await tell(next("it")); await tell(next("it2")); emit("bunker:asked", {}); continue; }
             if (a === "show") { await tell(L.tour); then = "show"; return; }
             if (a === "buy") { if (!pay(n => R.dig(SV, "new", n), "bought")) { await tell(fill(next("poor"), { n: fmt(PRICE.hatch) })); continue; } f.act("dance", 1.6); K.sfxWin(true); await tell(L.sold[0]); await tell(L.sold[1]); then = "home"; return; }
+            if (a === "drill") { if (Object.keys(LS.stay).length) { await tell("You still have the last one down there. I count three. Get them UP first."); continue; } if (!R.drillOk(LS)) { await tell(DR.need); continue; } await tell(LS.drills ? DR.again : DR.pitch[0]); const j = await choose(MENDY.short, DR.pitch[1], [DR.yes, DR.no], o); if (j !== 0) continue; then = "drill"; return; }
             if (a === "drip") { if (!pay(n => R.fixDrip(SV, n), "fixed")) { await tell(fill(next("poor"), { n: fmt(PRICE.drip) })); continue; } await tell(fill(L.fixed, { n: PRICE.drip })); continue; }
             if (a === "man") {
                 await tell(L.pfReal[0]); const j = await choose(MENDY.short, `Plot four is ${fmt(PRICE.real)} on top. For you. For the shame.`, [`Take plot four · ${fmt(PRICE.real)} 💰`, "I'll keep mine, man and all"], o); if (j !== 0) continue;
