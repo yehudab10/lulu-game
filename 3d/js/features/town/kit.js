@@ -335,10 +335,10 @@ function doorMaterial(name, facade = false) {
 export function hideTagged(tag, hide = true) {
     for (const p of tag.parts || []) {
         const pos = p.mesh.geometry.attributes.position;
-        if (hide && !p.saved) p.saved = pos.array.slice(p.start * 3, (p.start + p.count) * 3);
+        if (hide && !p.saved) { p.saved = pos.array.slice(p.start * 3, (p.start + p.count) * 3); (p.mesh.userData.lifted || (p.mesh.userData.lifted = new Set())).add(p); }      // (lifted: detail.js puts the block in order by where things really stand)
         if (!hide && !p.saved) continue;
         if (hide) { const x = pos.array[p.start * 3], y = pos.array[p.start * 3 + 1], z = pos.array[p.start * 3 + 2]; for (let i = p.start; i < p.start + p.count; i++) pos.setXYZ(i, x, y, z); }
-        else { pos.array.set(p.saved, p.start * 3); p.saved = null; }
+        else { pos.array.set(p.saved, p.start * 3); p.saved = null; p.mesh.userData.lifted.delete(p); }
         // (only this piece's vertices are sent again, not the whole cluster — nearcars.js hides / shows kerb cars as she
         //  passes: ci/worldlook2)
         if (pos.addUpdateRange) pos.addUpdateRange(p.start * 3, p.count * 3);

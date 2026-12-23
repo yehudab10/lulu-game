@@ -420,6 +420,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   atmos' keyframes have a real golden hour (0.41–0.445, a low deep-amber sun) and a BLUE HOUR after sunset (0.535) and
   before dawn (0.875) — pictures `3d/docs/qa/dusk-avenue-m-*`.
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
+* **Lighter copies** (`core/thin.js › thin(geometry, size, { by })`, ci/polish-home): corners closer than `size` become one, colours and edges stay, no cracks.
+  In use where a shape is only ever small: a car's far copy (`lodFar`), shadow proxies (her own car's was 18,000 triangles), Lulu's shadow (`by: "bone"`).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
   only inside `renderer.shadowMap.render` (`installShadowProxies`, app.js); the baked parts stop casting on their own.
@@ -455,7 +457,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
     over only the copies whose ball is in view, then is put back: nobody else ever sees it changed. It finds ordinary ones by itself;
-    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. `?instcull=0`.
+    one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. The copies in the sun's box
+    come first, and the sun's pass draws only those. `?instcull=0`.
     Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
@@ -7127,11 +7130,21 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
 
-## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
-A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
-twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what
-can't be seen from here" is only `geometry.drawRange`: nothing is made twice, no draw is added. The list is [on walls, smallest first | casts a shadow, biggest
-first]: the camera takes a stretch out of the middle, the shadow pass (three's `onBeforeShadow`) the second half. Near (35 m) everything is drawn.
+## Of a town's block, only what is in the picture (`features/town/detail.js`, `ci/polish-away` + `ci/polish-home`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh of 60 × 80 m: with one corner of it in the picture (or in the
+sun's box) the card got all of it, and a rail's bars 150 m away cost as much as at her feet. `watch(mesh)` puts a mesh's loose pieces in order ONCE, a few
+ms a frame, the nearest mesh first: by cells of 14 m, in a cell [on walls, smallest first | casts a shadow, biggest first]. At every draw (three's
+`onBeforeRender` / `onBeforeShadow`) it picks the stretches: the cells that touch the camera's view, without what is too small from there; for the sun the
+cells in its box whose shadow can fall into the picture, their second half only. Several stretches are ONE draw (`WEBGL_multi_draw`, swapped in under three's own
+`drawElements`; without it: from the first stretch to the last). From `TUNE.FAR` m on a cell comes from its FAR list: the same corners, those of one piece
+within 22 cm joined, its outline kept (behind the real list in the same index: `geometry.userData.real` = where the real one ends; rays stop there).
+Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25 → ~4k, 0.03 ms a frame, the same picture but for specks (test `blocksight`, pixel by pixel).
+- The house fronts' dressing (`housefronts.js`: shutters, flower boxes, awnings, and since 2026-12-23 hedges, mailboxes, toys, hoops) is drawn on MEDIUM too, up to 75 m
+  (`userData.reach`, `userData.thrift`: its small things go sooner). `frontGround(key)` = the walk to every front door + the driveway to every garage, on every tier.
+- Snow (`facade.js › SNOW_FRAG`, `carshape.js`): what looks up turns white with `ctx.atmos.snowCover`: roofs, crowns of trees, hedges, kerb cars; every tier.
+- Whoever gives such a mesh another index calls `reindexed(mesh, theOldOne)` (artblock/cut.js), and reads the old one only up to `geometry.userData.real`.
+- Whoever lifts a piece out by moving its corners does it through `kit.js › hideTagged` (it notes the piece on the mesh: `userData.lifted`), or the sort files it in the wrong place.
+- Any big merged mesh that stands still can ask for it: `watch(mesh)` right after it's built (its own `onBeforeRender` would be replaced). Never one whose vertices are moved by a shader.
 - `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
   boxes) says so: `userData.glue` (Parts does it for `person()`).
 - `geo.js › sift / hidden / facing`: faces nobody can ever see are not built at all (inside a wall, under something on the ground, the back of the skyline).

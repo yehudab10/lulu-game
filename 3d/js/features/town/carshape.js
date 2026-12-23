@@ -13,6 +13,7 @@
 // Units: metres; x = right, y = up, z = forward (the front is +z), the ground at y = 0.
 import * as THREE from "three";
 import { seeThrough } from "../../core/seethrough.js";
+import { FAC } from "./facade.js";
 
 // The numbers of each shape. L / W: half length / width; R, TW: tyre radius / width; track: a wheel's centre x;
 // FZ / RZ: front / rear axle z; sill: the body's bottom; noseY / tailY: the top of the front / rear end face; belt: the
@@ -383,6 +384,7 @@ export function ensureFarModels(models) {
 // uniforms (nearcars.js sets them every frame from the hemisphere light + the fog): the sky over / at the horizon / the
 // ground as seen in a reflection, and how bright a lamp glows.
 export const CAR_U = {
+    uSnow: FAC.snow,
     uSkyHi: { value: new THREE.Color("#9fc3e6") }, uSkyLo: { value: new THREE.Color("#dfe9f0") },
     uGround: { value: new THREE.Color("#3b3d38") }, uLamp: { value: 0.25 },
 };
@@ -415,7 +417,7 @@ export function nearMaterial(truck = false, solid = false) {
             .replace("#include <begin_vertex>", "vec3 transformed = position + ishape.x * d1 + ishape.y * d2 + ishape.z * d3;\nvLoc = transformed;\nvON = objectNormal;")
             .replace("#include <color_vertex>", "#include <color_vertex>\nvKind = cpk.w;\nvCar = cpk.rgb;\nvSeam = uSeam[0] + ishape.x * ( uSeam[1] - uSeam[0] ) + ishape.y * ( uSeam[2] - uSeam[0] ) + ishape.z * ( uSeam[3] - uSeam[0] );\nvSill = uSill[0] + ishape.x * ( uSill[1] - uSill[0] ) + ishape.y * ( uSill[2] - uSill[0] ) + ishape.z * ( uSill[3] - uSill[0] );\nvWheel = uWheel[0] + ishape.x * ( uWheel[1] - uWheel[0] ) + ishape.y * ( uWheel[2] - uWheel[0] ) + ishape.z * ( uWheel[3] - uWheel[0] );\nvPaint = vec3( 1.0 );\n#ifdef USE_INSTANCING_COLOR\nvPaint = instanceColor.rgb;\nif ( abs( cpk.w - 1.0 ) < 0.5 ) vCar *= instanceColor.rgb;\n#endif");
         sh.fragmentShader = sh.fragmentShader
-            .replace("#include <common>", "#include <common>\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying vec3 vPaint;\nvarying float vKind;\nuniform vec4 uBox;\nuniform vec3 uSkyHi, uSkyLo, uGround;\nuniform float uLamp;")
+            .replace("#include <common>", "#include <common>\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying vec3 vPaint;\nvarying float vKind;\nuniform vec4 uBox;\nuniform vec3 uSkyHi, uSkyLo, uGround;\nuniform float uLamp, uSnow;")
             .replace("#include <color_fragment>", `diffuseColor.rgb = vCar;
 bool kPaint = abs( vKind - 1.0 ) < 0.5, kGlass = abs( vKind - 2.0 ) < 0.5, kLamp = abs( vKind - 3.0 ) < 0.5, kMetal = abs( vKind - 4.0 ) < 0.5;
 if ( uBox.x > 0.5 && ( kPaint || kGlass ) ) {
@@ -460,7 +462,8 @@ if ( kMetal ) {
     diffuseColor.rgb = mix( c, vec3( 0.055, 0.057, 0.06 ), ty );
     hubMetal = ( 1.0 - ty ) * ( 1.0 - 0.8 * HUB_IN( 0.31, 0.73 ) * ( 1.0 - sp ) );
     #undef HUB_IN
-}`)
+}
+if ( uSnow > 0.01 && vLoc.y > vWheel.x ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.90, 0.97 ), smoothstep( 0.35, 0.72, vON.y ) * uSnow * 0.94 );`)
             .replace("#include <roughnessmap_fragment>", "float roughnessFactor = kPaint ? 0.34 : kGlass ? 0.1 : kMetal ? mix( 0.86, 0.28, hubMetal ) : kLamp ? 0.3 : 0.86;")
             .replace("#include <opaque_fragment>", `{
     vec3 Vv = normalize( vViewPosition );

@@ -272,7 +272,7 @@ export function text(g, s, x, y, size, color, { maxW = 1e9, weight = 800, align 
 }
 export function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 /** A window's view: a sky by the hour (day / dusk / night), a few roofs + lit windows at night, venetian blinds on top. */
-export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } = {}) {
+export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1", suburb = false } = {}) {
     const night = hour != null && (hour >= 20 || hour < 5.5), dusk = hour != null && !night && (hour >= 17.5 || hour < 7);
     const sky = g.createLinearGradient(0, 0, 0, h);
     if (night) { sky.addColorStop(0, "#0d1640"); sky.addColorStop(1, "#2b3a78"); }
@@ -283,7 +283,17 @@ export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } =
     else { g.fillStyle = "#fff8d0"; g.beginPath(); g.arc(w * 0.78, h * 0.18, w * 0.06, 0, 7); g.fill(); }
     // the street's roofline across the way
     const roofs = [[0, 0.62, 0.22], [0.2, 0.55, 0.18], [0.36, 0.66, 0.2], [0.55, 0.5, 0.17], [0.7, 0.6, 0.3]];
-    for (const [x0, top, ww] of roofs) {
+    if (suburb) {      // (Lakewood: trees behind, two houses with a gable across the road, a lawn — it had Brooklyn's towers in every window)
+        const leaf = night ? ["#16243a", "#1b2c40"] : dusk ? ["#5b4a4e", "#6d5552"] : ["#5f9a52", "#77ad5c"];
+        for (let i = 0; i < 9; i++) { g.fillStyle = leaf[i % 2]; g.beginPath(); g.ellipse((i + 0.4) * w / 8.4, h * (0.62 + (i * 5 % 3) * 0.03), w * 0.1, h * (0.13 + (i * 7 % 4) * 0.02), 0, 0, 7); g.fill(); }
+        g.fillStyle = night ? "#1d2a33" : dusk ? "#7a7a56" : "#7fb85f"; g.fillRect(0, h * 0.84, w, h * 0.16);
+        for (const [x, ww, c, r] of [[0.06, 0.38, night ? "#2b3148" : dusk ? "#a98a84" : "#efe6d6", night ? "#171c30" : dusk ? "#5a4450" : "#6d5a55"], [0.56, 0.4, night ? "#28304a" : dusk ? "#9a8a90" : "#d9e2e6", night ? "#151a2d" : dusk ? "#4c4452" : "#55606e"]]) {
+            const X = x * w, W = ww * w, top = h * 0.62, bot = h * 0.88; g.fillStyle = c; g.fillRect(X, top, W, bot - top);
+            g.fillStyle = r; g.beginPath(); g.moveTo(X - w * 0.03, top); g.lineTo(X + W / 2, h * 0.49); g.lineTo(X + W + w * 0.03, top); g.fill();
+            g.fillStyle = night ? "#ffd56a" : dusk ? "#ffd9a0" : "#8fb6cc"; for (const q of [0.14, 0.68]) g.fillRect(X + W * q, h * 0.67, W * 0.18, h * 0.07);
+            g.fillStyle = night ? "#3a2a2a" : "#7b3f35"; g.fillRect(X + W * 0.43, h * 0.74, W * 0.14, bot - h * 0.74);
+        }
+    } else for (const [x0, top, ww] of roofs) {
         g.fillStyle = night ? "#1a2040" : dusk ? "#6a4a5a" : "#b08e7a";
         g.fillRect(x0 * w, top * h, ww * w + 1, h);
         g.fillStyle = night ? "#ffd56a" : "rgba(255,255,255,0.55)";

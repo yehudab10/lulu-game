@@ -320,6 +320,7 @@ export function startWeather(kind, strength = 1, instant = false, dur = 0) {
 }
 
 function announce(kind, strength) {
+    if (kind === "clear") return;          // (it said "Rain!" on foot when the sky cleared)
     const fp = S.fp;
     // (on foot the car's lines — "hold the wheel", "headlights on", "use your low beams" — are wrong: her own words)
     const foot = ctx.state === "footRun" || !!(ctx.foot && ctx.foot.active);

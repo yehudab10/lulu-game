@@ -126,6 +126,8 @@ function buildHouse(g, lot) {
     // MEDIUM / HIGH: the house casts its shadow in one draw (lod.js) — the title shot + every run's start; the holiday
     // decorations and anything hung on an anchor keep their own
     home.houseShadow = shadowProxy(house, { skip: o => /^(Deco_|Anchor_)/.test(o.name || "") });
+    // the porch's posts + rail thin out between the lens and her, like every bush (they covered a third of her as she got into her car)
+    house.traverse(o => { if (o.isMesh && o.material && o.material.name === "Trim") { const m = mats().porch || (mats().porch = seeThrough(o.material.clone(), { all: true })); o.material = m; } });
     // 🏠 ci/facades: siding, shingles, framed windows with curtains, a panelled door — like the town's houses (0 draws)
     facadeModel(house, { skip: o => /^(Deco_|Anchor_)/.test(o.name || "") || !!(o.parent && /^Deco_/.test(o.parent.name || "")) });
     // the parked pose: in front of the garage, NOSE OUT (backed in) — a run starts with her driving straight off
