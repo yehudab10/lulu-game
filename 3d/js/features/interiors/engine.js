@@ -166,7 +166,7 @@ on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "
 export function defineInterior(def) {
     ctx.interiors[def.id] = {
         name: def.name, emoji: def.emoji,
-        enter(opts = {}) { return enterInterior(def, opts); },
+        enter(opts = {}) { if (def.needs && !def.needs(opts)) { console.info("[interiors] " + def.id + ": nobody told it where she is"); return false; } return enterInterior(def, opts); },          // (def.needs(opts): a room that is a moment of a trip — a platform, a train — can't be stepped into out of nowhere)
         /** Fetch its models ahead of time (she's walking up to the door): the step inside is then a SOFT CUT — the
          *  street melts into the room — instead of a black screen. Safe to call again and again. → a promise */
         warm() {

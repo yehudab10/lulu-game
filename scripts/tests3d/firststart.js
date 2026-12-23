@@ -12,7 +12,7 @@ module.exports = { name: "firststart", async run(t) {
   const base = new URL(t.page.url()).origin, browser = t.page.context().browser();
   /** A player's page with a line of its own: o.line(file, nth try) → true (through) | "drop" | a promise of either. */
   async function open(o = {}) {
-    const c = await browser.newContext({ viewport: { width: 640, height: 296 } }), P = { c, errors: [], asked: [], tries: {} };
+    const c = await browser.newContext({ viewport: { width: 640, height: 296 }, hasTouch: !!o.touch }), P = { c, errors: [], asked: [], tries: {} };
     await c.addInitScript(o => { if (o.save && !localStorage.getItem("lulu3dSave")) localStorage.setItem("lulu3dSave", JSON.stringify(o.save)); if (o.pad) { window.__pad = false; navigator.getGamepads = () => [{ connected: true, id: "test", mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === 0 && window.__pad, value: 0 })) }]; } }, { save: o.save, pad: o.pad });
     await c.route(/fonts\.(googleapis|gstatic)\.com|workers\.dev/, r => r.abort()); await c.routeWebSocket(/workers\.dev/, w => w.close());
     if (o.scripts) await c.route(/\/3d\/js\/main\.js/, async r => { await o.scripts; r.continue().catch(() => {}); });
@@ -36,7 +36,7 @@ module.exports = { name: "firststart", async run(t) {
     const isNew = tier === "medium", at = isNew ? "MEDIUM, a new player" : "LOW, an old save", scripts = gate(), street = gate();
     let phase = 0; const firstAsked = new Set(), second = new Set();
     const save = { settings: { quality: tier } }; if (!isNew) Object.assign(save, { best: 1000, f: { meta: { tutorialDone: true } } });
-    const T = await open({ save, scripts, line: async (f, n) => {
+    const T = await open({ save, scripts, touch: !isNew, line: async (f, n) => {
       if (f === "ima_person") phase = 1;          // (Ima at the door is the first of her street)
       if (phase === 0) { firstAsked.add(f); return true; }
       second.add(f);
@@ -44,7 +44,7 @@ module.exports = { name: "firststart", async run(t) {
       await street; return true; } });
     try {
       t.check(`${at}: ▶ PLAY is there before the scripts`, await T.is(`(() => { const b = document.getElementById("earlyPlay"); return !!b && !b.hidden && b.getBoundingClientRect().height > 40 && !window.__lulu3d; })()`, 15000));
-      await T.p.click("#earlyPlay");
+      await (isNew ? T.p.click("#earlyPlay") : T.p.tap("#earlyPlay"));
       t.check("…pressed, it says she's as good as in", await T.get(`document.getElementById("earlyPlay").className === "on" && /as soon as/.test(document.getElementById("earlySub").textContent)`));
       await T.get(`(() => { window.__ev = []; const iv = setInterval(() => { const L = window.__lulu3d; if (!L) return; clearInterval(iv); L.on("run:start", () => { const c = L.ctx, h = c.town.homeId, H = c.home; __ev.push({ up: (c.town.buildAt(h, c.town.home.exitS) || {}).ready === true || c.town.active, info: c.playGateInfo() }); }); }, 5); })()`);
       scripts.go();
@@ -57,6 +57,7 @@ module.exports = { name: "firststart", async run(t) {
       t.check("…the people on it and the stop by her house too", ["imaPerson", "homesStreet", "town_bochur", "rides_busstop"].every(k => lib.keys.includes(k)) && (tier === "low" || lib.keys.includes("luluCarLite")), lib.keys.join(" ").slice(0, 200));
       t.check("the press from the loading screen is waiting on the title", await T.is(`__lulu3d.ctx.playGateInfo().waiting && /Getting your street ready… \\d+%/.test((document.querySelector("#screenCard #play .t-s") || {}).textContent)`, 20000));
       await T.p.waitForTimeout(1200);
+      t.check(isNew ? "…pressed with a mouse: the keys are what it speaks of" : "…pressed with a finger: it's touch from there on, nothing else touched", await T.get(`import("./js/input.js").then(m => m.input.device)`) === (isNew ? "keyboard" : "touch"));
       t.check("…and doesn't start on half a street", await T.get(`__lulu3d.state === "title" && !__ev.length`));
       if (isNew) {          // (she looks round the title meanwhile: that opens at once, and so does all that was held back)
         await T.get(`document.querySelector("#screenCard #tg_garage, #screenCard [data-tg]").click()`); await T.p.waitForTimeout(300);
@@ -65,6 +66,7 @@ module.exports = { name: "firststart", async run(t) {
       }
       street.go();
       if (!t.check("the street is in: she starts at home by herself", await T.is(HOME, 90000), T.errors[0])) return;
+      if (!isNew) t.check("…and the stick is there for her thumb", await T.is(`!document.getElementById("touch").classList.contains("hidden")`, 5000));
       const ev = await T.get(`__ev[0]`), missing = await T.get(`__M.homeModels().keys.filter(k => !__M.models[k])`);
       t.check("…with the street standing and nothing on it missing (two files were lost twice on the way)", ev && ev.up && !missing.length && T.tries.homes_street >= 3 && T.tries.town_mw_house >= 3, JSON.stringify({ ev, missing, tries: [T.tries.homes_street, T.tries.town_mw_house] }));
       t.check("…then the rest comes", await T.is(`__M.homeModels().held === 0 && __M.homeModels().later.every(k => __M.models[k])`, 60000));

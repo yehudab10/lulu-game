@@ -151,7 +151,7 @@ function tick(rt, dt) {
     if ((d.bt = (d.bt || 0) - dt) < 0) { d.bt = 1; paintBoard(d, [{ line: "Q", color: "#FCCC0A", to: v.sign, eta: here ? 0 : r.eta }]); }
 }
 defineInterior({
-    id: "subwayTrack", name: "the platform", short: "the platform", emoji: "🚇", title: "THE PLATFORM", tagline: null,
+    id: "subwayTrack", needs: o => !!o.visit, name: "the platform", short: "the platform", emoji: "🚇", title: "THE PLATFORM", tagline: null,
     model: "homesKit", models: ["npcMan", "npcWoman", "town_mw_train"], music: "../story-relax.mp3", light: "indoor", sky: "#14161B", ceil: 3.0,
     sharedLife: false, noWalkOut: true, build, tick,
     luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.sat) { o.position.set(d.sat.x - 0.1, 0, d.sat.z); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } },

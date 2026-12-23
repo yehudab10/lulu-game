@@ -52,7 +52,8 @@ export function townFrame(T, want, dt) {
     if (HC.on && PF.rigs !== HC.rigs) { if (PF.crowd) PF.crowd.undo(); PF.rigs = HC.rigs; PF.crowd = takeCrowd(PF.folk, PF.how, PF.frame); }
     PF.locals.frame(dt); PF.lulu.frame(dt); if (PF.crowd) PF.crowd.frame(dt); PF.folk.end(); if (PF.force > 0) PF.force--;
     U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    const im = PF.shade; let n = 0; for (const p of PF.folk.people) { if (!p.visible || n >= 60 || p.root) continue; const b = PF.block && onBlockLocal(p); if (p.crowd && !b) continue; im.put(n++, p.pos.x, b ? 0.066 : p.pos.y + 0.03, p.pos.z, p.h, 0.42, 0.42); }          // (the crowd has its own soft spots on the ground) im.count = n; im.instanceMatrix.needsUpdate = true;
+    const im = PF.shade; let n = 0; for (const p of PF.folk.people) { if (!p.visible || n >= 60 || p.root) continue; const b = PF.block && onBlockLocal(p); if (p.crowd && !b) continue; im.put(n++, p.pos.x, b ? 0.066 : p.pos.y + 0.03, p.pos.z, p.h, 0.42, 0.42); }          // (the crowd has its own soft spots on the ground)
+    im.count = n; im.instanceMatrix.needsUpdate = true;
 }
 const onBlockLocal = p => { V.copy(p.pos).applyMatrix4(PF.group.matrixWorld); return onBlock(V.x, V.z); };
 /** Everybody changes at once (the owner's TODAY | NEW button, tests). */

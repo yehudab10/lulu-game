@@ -16,6 +16,7 @@
 //   ctx.homeModelKeys()    core/app.js: the town models her start needs, or null when she doesn't start in a town
 import { ctx, on } from "../../core/ctx.js";
 import { addPlaySub } from "../../core/screens.js";
+import { input } from "../../input.js";
 import { models, homeModels, loadHomeModels } from "../../models.js";
 import { home } from "../world/home.js";
 import * as A from "../../audio.js";
@@ -120,6 +121,8 @@ function naming() {
     return false;
 }
 on("title", () => {
+    // (a finger on the loading screen came before input.js listened: on a phone it's touch from the first second, stick and all)
+    if (EARLY && EARLY.touch) { EARLY.touch = false; if (input.device === "keyboard") { input.device = "touch"; if (input.onDeviceChange) input.onDeviceChange("touch"); } }
     if (!EARLY || !EARLY.pressed) return;
     EARLY.pressed = false; if (EARLY.done) EARLY.done();
     if (ctx.party && ctx.party.active) return;
