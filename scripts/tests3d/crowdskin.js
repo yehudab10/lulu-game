@@ -124,14 +124,14 @@ module.exports = {
     t.check("…sitting: the knees bend so the shins hang down; its colours (Top) are baked in; it casts a shadow", npc.sitKnees.every(k => k > 1.2) && npc.green && npc.castShadow, JSON.stringify(npc));
     // LOW → today's rig, every part
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "low"; __lulu3d.ctx.applySettings(); return true; })`);
-    await g(`ctx.homes.refresh()`); await t.frames(10);
+    await g(`ctx.homes.refresh(true)`); await t.frames(10);
     R = await rigs();
     t.check("LOW: today's crowd exactly (the instanced Rig, a mesh per part)", (await g(`ctx.homes.crowd().skin`)) === false && ["man", "woman"].every(k => R[k] && !R[k].skinned && R[k].meshes >= 5), JSON.stringify(R));
     // the switch the look test / a bug report can flip
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "medium"; __lulu3d.ctx.applySettings(); return true; })`);
-    await t.L(`${crowdMod}.then(m => { m.SKIN.force = false; return true; })`); await g(`ctx.homes.refresh()`); await t.frames(10);
+    await t.L(`${crowdMod}.then(m => { m.SKIN.force = false; return true; })`); await g(`ctx.homes.refresh(true)`); await t.frames(10);
     t.check("SKIN.force = false → today's crowd", (await g(`ctx.homes.crowd().skin`)) === false);
-    await t.L(`${crowdMod}.then(m => { m.SKIN.force = null; return true; })`); await g(`ctx.homes.refresh()`); await t.frames(10);
+    await t.L(`${crowdMod}.then(m => { m.SKIN.force = null; return true; })`); await g(`ctx.homes.refresh(true)`); await t.frames(10);
     t.check("MEDIUM: skinned again", (await g(`ctx.homes.crowd().skin`)) === true);
 
     // ── perf (MEDIUM): 26 townspeople posed by the crowd's code, today's Rig vs skinned, interleaved ──

@@ -49,15 +49,20 @@ export class Pile {
         const n = this.n; this.arr = { P: new Float32Array(n * 3), N: new Int8Array(n * 4), T: new Float32Array(n * 2), C: new Uint8Array(n * 4), K: new Uint8Array(n * 4) };
         for (const it of this.items) { this.write(it, it.piece, it.at); if (it.farPiece) this.write(it, it.farPiece, it.farAt); yield; }
         const { P, N, T, C, K } = this.arr, g = this.g = new THREE.BufferGeometry(), dyn = a => { a.setUsage(THREE.DynamicDrawUsage); return a; };
-        g.setAttribute("position", dyn(new THREE.BufferAttribute(P, 3))); g.setAttribute("normal", dyn(new THREE.BufferAttribute(N, 4, true))); g.setAttribute("uv", new THREE.BufferAttribute(T, 2)); g.setAttribute("acol", new THREE.BufferAttribute(C, 4, true)); g.setAttribute("aks", new THREE.BufferAttribute(K, 4));
+        // (on the card: 24 bytes a corner instead of 32. Places in 16 bits round the middle of the pile - 1.3 mm steps on an 85 m block - put back by the mesh's own place + size: set())
+        let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i++) { const k = i % 3; if (P[i] < lo[k]) lo[k] = P[i]; if (P[i] > hi[k]) hi[k] = P[i]; } this.mid = lo.map((v, k) => (v + hi[k]) / 2); this.size = Math.max(...lo.map((v, k) => (hi[k] - v) / 2)) + 1.5;
+        const Q = new Int16Array(n * 4), flat = T.every(v => v >= 0 && v <= 1); this.quant(Q, 0, n); yield; g.setAttribute("position", dyn(new THREE.BufferAttribute(Q, 4, true))); g.setAttribute("normal", dyn(new THREE.BufferAttribute(N, 4, true))); g.setAttribute("uv", flat ? new THREE.BufferAttribute(Uint16Array.from(T, v => Math.round(v * 65535)), 2, true) : new THREE.BufferAttribute(T, 2)); g.setAttribute("acol", new THREE.BufferAttribute(C, 4, true)); g.setAttribute("aks", new THREE.BufferAttribute(K, 4));
         g.setIndex(dyn(new THREE.BufferAttribute(new (n > 65535 ? Uint32Array : Uint16Array)(this.i), 1))); this.index(); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
     }
+    quant(Q, at, n) { const P = this.arr.P, m = this.mid, s = 32767 / this.size; for (let i = at; i < at + n; i++) for (let k = 0; k < 3; k++) Q[i * 4 + k] = Math.max(-32767, Math.min(32767, Math.round((P[i * 3 + k] - m[k]) * s))); }
+    /** Its mesh: where the 16-bit places belong. */
+    set(mesh) { mesh.position.fromArray(this.mid); mesh.scale.setScalar(this.size); mesh.updateMatrix(); return mesh; }
     index() { const I = this.g.index; let n = 0; for (const it of this.items) { if (!it.state) continue; const far = it.state === 2, src = far ? it.far : it.piece.I, at = far && it.farPiece ? it.farAt : it.at; for (let k = 0; k < src.length; k++) I.array[n++] = src[k] + at; } I.clearUpdateRanges(); I.addUpdateRange(0, n); I.needsUpdate = true; this.g.setDrawRange(0, n); this.tris = n / 3; }
     /** Who's near enough to be whole? (x, z: the lens, town-local) */
     lod(x, z) { let ch = false; for (const it of this.items) { if (!it.state || !it.far) continue; const d = Math.hypot(it.x - x, it.z - z), s = d > it.d + (it.state === 2 ? -1.5 : 1.5) ? 2 : 1; if (s !== it.state) { it.state = s; ch = true; } } if (ch) this.index(); }
     show(it, on) { if (!!it.state === on) return; it.state = on ? 1 : 0; this.index(); }
     /** Put a piece somewhere else (a door that turns, a car that's shoved). */
-    move(it, m) { it.m.copy(m); it.x = m.elements[12]; it.z = m.elements[14]; const { P, N } = this.arr, A = this.g.attributes; const go = (p, at) => { place(p, m, P, N, at); A.position.addUpdateRange(at * 3, p.n * 3); A.normal.addUpdateRange(at * 4, p.n * 4); }; go(it.piece, it.at); if (it.farPiece) go(it.farPiece, it.farAt); A.position.needsUpdate = A.normal.needsUpdate = true; }
+    move(it, m) { it.m.copy(m); it.x = m.elements[12]; it.z = m.elements[14]; const { P, N } = this.arr, A = this.g.attributes; const go = (p, at) => { place(p, m, P, N, at); this.quant(A.position.array, at, p.n); A.position.addUpdateRange(at * 4, p.n * 4); A.normal.addUpdateRange(at * 4, p.n * 4); }; go(it.piece, it.at); if (it.farPiece) go(it.farPiece, it.farAt); A.position.needsUpdate = A.normal.needsUpdate = true; }
 }
 export function place(p, m, P, N, at) {
     const e = m.elements;
