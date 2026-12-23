@@ -32,6 +32,8 @@ export const NOTES = [
         text: "Mr. Koppel, by the bank, has a man for your drink and a man who laughs at your jokes. Pay them, or count your spoons." },
     { id: "laptop-books", date: "2026-12-23", kind: "small", emoji: "📈", title: "Your laptop means business",
         text: "Books, mail and Gelt Street on the big screen. Put a finger on the line and it tells you when you should have sold." },
+    { id: "rich-problems", date: "2026-12-23", kind: "small", emoji: "🐐", title: "Rich people's problems",
+        text: "A man on Avenue M whispers about an island. The judge has an orange vest your size. And cousin Dudi says he can row." },
     { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
         text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
     { id: "nu-gallery", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Art, and a wall for it", where: "midwood:manhattanQ",
