@@ -1017,7 +1017,7 @@ export class Room {
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
         if (this.bubbles) this.bubbles.clear();
-        if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); }
+        this.clearFades();
         this.fadeSelf(1, true);
         try { this.fadePeople(0, true); } catch (e) { /* */ }
         if (this.orbiting && ctx.cam && ctx.cam.free) ctx.cam.free.release();      // (outside, the street's rig starts fresh)
@@ -1877,6 +1877,8 @@ export class Room {
         S.off = d >= 2.4 ? best * SHOULDER : 0;
         return S.off;
     }
+    /** Everything the camera had faded out of its way is solid again (a room that takes the camera itself: camFn; leaving). */
+    clearFades() { if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
     updateCamera(dt, snap) {
         // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
         if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }
