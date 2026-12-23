@@ -8,7 +8,10 @@ module.exports = Object.assign({ name: "subwayleaks", async run(t) {
     const [st, dir] = i % 2 ? ["AVENUE M", 1] : ["KINGS HWY", 1];
     await q.station(st); 
     // (on the slow clock a draw takes its time: a train may be gone before she's pressed ✋ — then the next one)
-    for (let k = 0; k < 4 && !await g(`ctx.subway.riding`); k++) { if (await q.train(st, dir) < 0) return false; await q.use(); await t.frames(2); }
+    for (let k = 0; k < 4 && !await g(`ctx.subway.riding`); k++) { 
+      // (gone already: the ✋ is the station's GO IN then, and she stood in its hall for good. Out again, and the next one)
+      if (await g(`L3.state === "interior"`)) { await g(`(__interiors.room.leave(), true)`); if (!await q.street("out of the station's hall")) return false; await q.station(st); await t.frames(6); }
+      if (await q.train(st, dir) < 0) return false; await q.use(); await t.frames(2); }
     if (!await q.car()) return false;
     await q.at(0.4); await t.frames(10); await g(`(ctx.subway.look(true), true)`); await t.frames(10); await g(`(ctx.subway.look(false), true)`); await t.frames(6);
     await q.at(0.97); return q.street() && (await t.frames(20), true);

@@ -63,6 +63,7 @@ export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.
     // clear (− this from the bust), and drives another car / wears other clothes after — the warrant finds her this much
     // less. again: every bank job in the last days adds this to the next one's odds (a cop at every bank door: job.js › heatOf).
     care: 0.1, again: 0.12, laterCare: 0.4, mins: 30, days: 7,
+    hotAt: 0.3,              // this hot and they are waiting: a job in the last ~2 days (a star more, no head start)
     head: 3.5 };             // s: she cased it (a plan made inside) → that long out of the door before the first siren
 /** The getaway plans (picked after casing the bank). stars = the chase's heat at the door. */
 export const PLANS = [

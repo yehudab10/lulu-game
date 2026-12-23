@@ -10,7 +10,7 @@
 import { ctx, on, setState } from "../../core/ctx.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { dressBank } from "./bank-set.js";
-import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK } from "./data.js";
+import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK, CHASE } from "./data.js";
 import { setPlan, blocked, bankHeat, J } from "./job.js";
 import { prop, inTown, stat, inParty, partyFree } from "./common.js";
 import { vaultLabel, vaultAct, roleLabel, roleAct } from "./crew.js";
@@ -104,7 +104,7 @@ async function caseVault(rt) {
     if (rt.disposed) return;
     const why = blocked();
     if (why) { await rt.say("Lulu", why, { emoji: "⏳" }); return; }
-    await rt.say("Lulu", pick(bankHeat() >= 1 ? JOB.hot : JOB.calm), { emoji: "🕵️‍♀️", color: "#E91E63" });
+    await rt.say("Lulu", pick(bankHeat() >= CHASE.hotAt ? JOB.hot : JOB.calm), { emoji: "🕵️‍♀️", color: "#E91E63" });
     if (rt.disposed) return;
     const opts = PLANS.map(p => `${p.emoji} ${p.name} <small>(${p.blurb})</small>`).concat([JOB.nah]);
     const i = await rt.choose("The plan", JOB.planAsk, opts, { emoji: "💰", color: "#2E7D32" });

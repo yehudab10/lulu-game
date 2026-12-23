@@ -375,7 +375,7 @@ const yawOf = o => { const q = o.quaternion; return Math.atan2(2 * (q.w * q.y + 
 // 🎥 the USE SHOT (ci/roomcam): while she uses a thing (and while she sits) the camera frames HER + THE THING from the open
 // side of the room — off her shoulder by one of these (rad, nicest first), at most `want` m back, never under `min` when
 // another side has room; the pivot slides this far toward the thing (m). A seat is framed from in front (3/4).
-const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9 };
+const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9, spin: 3.0 };
 // a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
 const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12,
     // (ci/lookpass3: …and anyone nearer the lens than her by `ahead` m whose body covers over `cover` of the picture, or
@@ -1225,7 +1225,8 @@ export class Room {
             //  standing at one and facing it, the prompt was the other; ci/sweep-phone)
             // (…and a PERSON a little over a thing: the mom behind the seltzer bottle on her counter — facing both, the
             //  prompt was the bottle; stepping right up to the bottle still picks the bottle)
-            const score = d - facing * 1.0 - (h.who ? 0.3 : 0);
+            // (h.pull: a thing with one small spot of its own that somebody may stand on all day; a person can be spoken to from any side)
+            const score = d - facing * 1.0 - (h.who ? 0.3 : 0) - (h.pull || 0);
             if (score < bs) { bs = score; best = h; }
         }
         return best;
@@ -1842,8 +1843,10 @@ export class Room {
         if (!u || this.active || this.focusAt || ctx.dialogOpen || this.mode) {
             if (C.on) { C.on = false; C.back = C.looked ? 0 : SHOT.back; C.u = null; }
             if (C.back > 0) {
-                C.back -= dt;
-                if (F.idle > 0.25) F.yaw = F.yaw + wrapAngle(C.yaw0 - F.yaw) * Math.min(1, dt * 3.2); else C.back = 0;
+                // (never faster than SHOT.spin: from the far side of her, over 100 degrees round, it whipped back a metre a frame. The clock waits for it)
+                const go = wrapAngle(C.yaw0 - F.yaw) * Math.min(1, dt * 3.2), most = SHOT.spin * dt;
+                if (Math.abs(go) <= most) C.back -= dt;
+                if (F.idle > 0.25) F.yaw += Math.max(-most, Math.min(most, go)); else C.back = 0;
             }
             return null;
         }

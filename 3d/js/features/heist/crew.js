@@ -179,7 +179,7 @@ function goInside() {
     const L = C.lead;
     if (!L || L.ph !== "meet") return;
     L.crew = L.crew.filter(u => u === me() || members().includes(u));
-    if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); emit("heist:crew", { phase: "off", id: L.id }); return; }
+    if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Nobody's left in your crew."); emit("heist:crew", { phase: "off", id: L.id }); return; }
     assign();
     L.open = false; L.ph = "inside"; L.until = now() + ROLES_S * 1000;
     emit("heist:crew", { phase: "inside", id: L.id, crew: L.crew.slice() });
@@ -196,10 +196,10 @@ function leaderTick() {
         else { L.res[u] = "gone"; if (L.roles[u]) L.done[L.roles[u]] = 1; }
     }
     if (L.ph === "meet") {
-        if (!L.open && L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); setChip("💰 The bank job's off", "Nobody's left in your crew.", null, "#9E9E9E"); C.offT = 4; emit("heist:crew", { phase: "off", id: L.id }); return; }
-        if (L.open && t >= L.until) { L.open = false; L.until = t + MEET_S * 1000; if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); return; } }
+        if (!L.open && L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Nobody's left in your crew."); emit("heist:crew", { phase: "off", id: L.id }); return; }
+        if (L.open && t >= L.until) { L.open = false; L.until = t + MEET_S * 1000; if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Nobody came along."); return; } }
         if (!L.open && L.crew.length >= 2 && allHere(L)) goInside();
-        else if (!L.open && t >= L.until) { if (L.here[me()] && L.crew.some(u => u !== me() && L.here[u])) goInside(); else { L.ph = "done"; C.mine = null; clearMarks(); emit("heist:crew", { phase: "off", id: L.id }); } }
+        else if (!L.open && t >= L.until) { if (L.here[me()] && L.crew.some(u => u !== me() && L.here[u])) goInside(); else { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Not everyone made it to the bank."); emit("heist:crew", { phase: "off", id: L.id }); } }
     } else if (L.ph === "inside") {
         const need = L.crew.map(u => L.roles[u]);
         if (need.every(r => L.done[r]) || t >= L.until) { L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
@@ -457,8 +457,11 @@ function off(why) {
     const m = C.mine;
     C.mine = null;
     clearMarks();
-    if (why && m) { setChip(`💰 The bank job's off`, why.charAt(0).toUpperCase() + why.slice(1) + ".", null, "#9E9E9E"); C.offT = 4; }
+    if (why && m) sayOff(why.charAt(0).toUpperCase() + why.slice(1) + ".");
 }
+/** "The bank job's off", for four seconds. (The chip goes out by itself unless it's said again every frame, common.js: said once, it stood
+ *  for two frames and nobody ever read it. crewTick says it again while offT lasts.) */
+function sayOff(why) { C.offWhy = why; C.offT = 4; setChip("💰 The bank job's off", why, null, "#9E9E9E"); }
 C.seenRes = new Map();
 
 // ── the wire ─────────────────────────────────────────────────────────────────────────────
@@ -537,7 +540,7 @@ export function crewTick(dt) {
     if (!inParty()) { if (C.lead || C.mine) { C.lead = null; off(""); } C.adopt = null; return; }
     try {
         leaderTick(); memberTick(dt); publish(dt);
-        if (C.offT > 0 && !C.mine) { C.offT -= dt; if (C.offT <= 0) setChip(null); }
+        if (C.offT > 0 && !C.mine) { C.offT -= dt; if (C.offT <= 0) setChip(null); else setChip("💰 The bank job's off", C.offWhy, null, "#9E9E9E"); }
         // (a job called off before the getaway: publish "done" a few seconds so every screen sees it, then forget it)
         if (C.lead && C.lead.ph === "done" && !C.lead.settling) { C.lead.dT = (C.lead.dT || 0) + dt; if (C.lead.dT > 5) C.lead = null; }
     } catch (e) { console.error("[heist crew]", e); }

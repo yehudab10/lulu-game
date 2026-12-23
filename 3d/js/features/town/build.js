@@ -575,12 +575,16 @@ export function* buildTownSteps(def) {
             const t = k / n;
             for (const off of k % 3 ? [0] : [0, 6]) {
                 const x = x0 + (x1 - x0) * t + nx * off + (R() - 0.5) * 2, z = z0 + (z1 - z0) * t + nz * off + (R() - 0.5) * 2;
-                place(R() < 0.55 ? "treePine" : "treeRound", x, z, R() * 6.28, { Leaves: leaf(R), PineLeaves: R() < 0.5 ? "#2F8F46" : "#3C7D4A" }, { scale: 1.1 + R() * 0.5, noShadow: true });
+                const key = R() < 0.55 ? "treePine" : "treeRound", rot = R() * 6.28, tint = { Leaves: leaf(R), PineLeaves: R() < 0.5 ? "#2F8F46" : "#3C7D4A" }, scale = 1.1 + R() * 0.5;
+                // (a GLADE — def.glades: room for something among the trees, features/bunker — : its dice thrown, the tree left out, so nothing else in the town moves)
+                if ((def.glades || []).some(g => x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) continue;
+                place(key, x, z, rot, tint, { scale, noShadow: true });
                 if (off === 0) col(x, z, 1.4, "tree");
             }
         }
         yield "jams, the band bus, bill@497";
     }
+    for (const g of def.glades || []) if (g.spot) T.spots[g.spot] = { x: g.x, z: g.z, nx: g.nx, nz: g.nz, ux: -g.nz, uz: g.nx, rot: Math.atan2(g.nx, g.nz) };
     for (const W of def.water || []) {
         const { x0, x1, z0, z1 } = W;
         const waterTex = canvasTex(256, 256, (g, w, h) => {

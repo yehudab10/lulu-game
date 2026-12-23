@@ -22,6 +22,7 @@ import { cityhallUse } from "../../cityhall/place.js";
 import { marketUse, marketFace } from "../../market/place.js";
 import { dmvUse } from "../../dmv/place.js";
 import { cinemaUse, cinemaClearing } from "../../cinema/place.js";
+import { chopperClearing } from "../../chopper/place.js";
 
 // the grid
 const OP = -250, E8 = -165, CIA = -80, E15 = 5, RAIL = 45, E16 = 85, OA = 175;
@@ -63,6 +64,7 @@ export default {
     clearings: [          // (features/works/lots.js: empty lots an idea can be built on; the houses in the gap are left out)
         { block: "2,1", face: "s", w: 22, d: 19, spot: "worksLot1" }, { block: "0,2", face: "e", w: 22, d: 19, spot: "worksLot2" },
         ...cinemaClearing({ block: "2,0", face: "n", u: -14 }),       // (features/cinema: The Dent stands in its gap)
+        ...chopperClearing({ u: 14 }),          // (features/chopper: Hoch Air, the pad on its roof)
     ],
     blockDefault: "mwhomes",
     blocks: {
