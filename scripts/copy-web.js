@@ -64,7 +64,7 @@ const ROOT_FILES = [
 // The 3D game: these files + directories, recursively, minus the excludes.
 const THREE_D = ["index.html", "style3d.css", "js", "play", "vendor", "assets"];
 // 📦 the pack (scripts/pack.js): only today's chunks — the few older builds in 3d/play/ are for web pages opened just before a landing
-const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0]); } catch (e) { return new Set(); } })();
+const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0].files || b.builds[0]); } catch (e) { return new Set(); } })();
 const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
