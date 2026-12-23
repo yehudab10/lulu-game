@@ -27,6 +27,12 @@ module.exports = { name: "twotabs", async run(t) {
     await a.evaluate(() => document.querySelector("#elsewhere button").click()); await a.waitForFunction(() => !document.querySelector("#elsewhere"), null, { timeout: 30000 }); await ready(a);
     t.check("▶ Play here: today's game, in this tab", (await a.evaluate(() => import("./js/core/save.js").then(m => m.store("tabtest", {}).v))) === "today");
     t.check("…and now the other one steps aside", !!await b.waitForSelector("#elsewhere", { timeout: 5000 }).catch(() => null));
+    // loaded out of sight, and nobody says it came into view (an app's web view): it still saves
+    const d = await c.newPage(); await d.route(/fonts\.(googleapis|gstatic)\.com|workers\.dev/, r => r.abort());
+    await d.addInitScript(() => Object.defineProperty(document, "hidden", { value: true, configurable: true }));
+    await d.goto(`${base}/3d/?test&nogate`); await ready(d); const mine = () => d.evaluate(() => import("./js/core/save.js").then(m => { m.store("tabtest", {}).v = "from the app"; m.saveNow(); return [m.tab.mine, JSON.parse(localStorage.getItem("lulu3dSave")).f.tabtest.v]; }));
+    const hid = await mine(); await d.evaluate(() => { delete document.hidden; }); const vis = await mine();
+    t.check("opened out of sight: writes nothing till it's looked at, then it does, told or not", hid[0] === false && hid[1] === "today" && vis[0] === true && vis[1] === "from the app", JSON.stringify([hid, vis]));
     t.check("no errors", !errors.length, errors.slice(0, 2).join(" | "));
   } finally { await c.close(); }
 } };

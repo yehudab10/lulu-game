@@ -41,9 +41,11 @@ save3d.f = save3d.f || {};
 // a card ("save:elsewhere"). The 2D save needs none of this: every write there reads it first.
 const TAB = "lulu3dTab", ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
 export const tab = { mine: true };
+let wake = null;          // loaded out of sight: what makes the save hers once she looks
 function lose() { if (!tab.mine) return; tab.mine = false; flushShared(); emit("save:elsewhere"); }
 /** Is the save still this tab's? (asked of the storage itself before every write: a sleeping tab hears of nothing) */
 export function ownSave() {
+    if (wake && !document.hidden) wake();       // (loaded out of sight, and nobody told us it came into view — an app's web view may not: never a tab that saves nothing)
     if (tab.mine) try { const o = localStorage.getItem(TAB); if (o && o !== ME) lose(); } catch (e) { /* no storage: nothing to lose */ }
     return tab.mine;
 }
@@ -54,7 +56,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) ownS
 // (opened behind another page, or loaded ahead by the browser: it's hers only once she looks at it — with what is saved by then)
 if (document.hidden || document.prerendering) {
     const was = (() => { try { return localStorage.getItem(KEY3D); } catch (e) { return null; } })(); tab.mine = false;
-    const seen = () => { if (document.hidden || document.prerendering) return; document.removeEventListener("visibilitychange", seen);
+    const seen = wake = () => { if (document.hidden || document.prerendering) return; wake = null; document.removeEventListener("visibilitychange", seen); document.removeEventListener("prerenderingchange", seen);
         let now = was; try { now = localStorage.getItem(KEY3D); } catch (e) { /* no storage */ }
         if (now !== was) location.reload(); else { tab.mine = true; takeSave(); } };
     document.addEventListener("visibilitychange", seen); document.addEventListener("prerenderingchange", seen);
