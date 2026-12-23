@@ -140,7 +140,7 @@ module.exports = {
           let p = await CJ.probe(t);
           // (somebody of the street's crowd walking through the picture is let through on purpose, homes/crowd.js; whoever STAYS there isn't: a second look,
           //  a second and a half on. A wall, a tree, a person who stands about are still there then)
-          if (p.near <= 0.35 && /HomesCrowd/.test(p.block || "")) { await t.frames(45); p = await CJ.probe(t); }
+          if (p.near <= 0.35 && /HomesCrowd/.test(p.block || "")) { const was = p.block; await t.frames(45); p = await CJ.probe(t); console.log(`   again (${town} ${d.name}, ${lab}): ${was} → ${p.block || "clear"}`); }
           if (p.near > 0.35 || (p.block && !(/Minivan|Car|Lod|Sedan|Truck|Bus/i.test(p.block) && p.bd > 3))) { bad.push({ town, door: d.name, lab, ...p }); if (bad.length <= 4) await t.shot(`door-${town}-${bad.length}`); }
         }
       }
@@ -201,7 +201,10 @@ module.exports = {
         const id = await room(`r.def.id`);
         const where = `${town} ${d.name} (${id})`;
         const look = async (lab, i) => {
-          const c = await camIn(), p = await CJ.probe(t, { room: true });
+          let c = await camIn(), p = await CJ.probe(t, { room: true });
+          // (furniture on the line from the lens to her turns see-through in ~12 frames: caught half way, a coat rack still counted as a wall now and
+          //  then. Looked at again 24 frames on; a thing that is still solid then, or can't fade at all, is what this is for)
+          if (c && /fade true, wall false/.test(c.wall || "")) { const was = c.wall; await t.frames(24); c = await camIn(); p = await CJ.probe(t, { room: true }); console.log(`   again (${where}, ${lab}): ${was.split(" ")[0]} → ${c && c.wall ? "STILL SOLID" : "clear"}`); }
           const fail = !c || !c.in || !c.seen || c.wall || !p || p.near > 0.5 || p.block;      // (half the screen within 1.6 m of the lens = junk; a wall at one side of a cramped hallway is part of the room)
           if (fail) { bad.push({ where, lab, c, p }); if (bad.length <= 8) await t.shot(`room-${id}-${i}`); }
           return c;
