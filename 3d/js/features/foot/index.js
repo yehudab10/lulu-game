@@ -2137,7 +2137,7 @@ const FRAMES = [];
  *  black. Seventeen doors had nobody asking (all of Gelt Street's, the theater's, The Dent, the Potato Cellar). A spot says which room it opens by its
  *  walkIn, or, with no walking straight in, by `room: id`. */
 function warmAhead() {
-    if (!F.pos || F.phase !== "walk" || ctx.frames % 30) return;
+    if (!F.pos || F.phase !== "walk" || F.t < 2 || ctx.frames % 30) return;      // (not while the start's camera is still gliding in)
     for (const sp of spotList) {
         let id = sp.room || null;
         try { const w = id ? null : sp.walkIn; if (w) id = typeof w.id === "function" ? w.id() : w.id; } catch (e) { continue; }
@@ -3049,7 +3049,7 @@ ctx.foot = {
         get F() { return F; }, swapLulu: () => F && swapLulu(),
         spawnParked: o => F && spawnParked(o), spawnPed: o => F && spawnPed(o), spawnAnimal: o => F && spawnAnimal(o),
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
-        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
+        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), spots: () => spotList, nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
         /** Would the walking camera's lens at (x, z) be inside something solid (a town block front, the family house)? — tests. */
         camSolid: (x, z) => clipCam.solidAt(x, z),

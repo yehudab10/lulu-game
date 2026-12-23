@@ -5,7 +5,7 @@
 //   • a traffic stop with her nose to a shop: the lens isn't pushed in through her windshield
 module.exports = {
   name: "firstscreen", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
-  query: "&enable=world,town,foot,homes,earn,talk,phone,day,react,connect,useit,interiors,storefronts,decor,community,law,banter&firststart=1&randomCalls=0",
+  query: "&enable=world,town,foot,homes,earn,talk,phone,day,react,connect,useit,interiors,storefronts,decor,cinema,community,law,banter&firststart=1&randomCalls=0",
   save2d: null, save3d: { settings: { quality: "low" } },
   async run(t) {
     const g = t.game;
@@ -26,6 +26,9 @@ module.exports = {
       const L = F.list.filter(f => f.facade); for (let i = 0; i + 3 < p.count; i += 4) { const x = p.getX(i), z = p.getZ(i), dx = p.getX(i + 1) - x, dz = p.getZ(i + 1) - z; let b = null, bd = 1e9; for (const f of L) { const d = Math.hypot(f.facade.x - x, f.facade.z - z); if (d < bd) { bd = d; b = f; } }
         if ((dx * b.nz - dz * b.nx) * (u.getX(i + 1) - u.getX(i)) >= 0) ok++; else bad++; } return { ok, bad }; })()`);
     t.check(`every card in a shop's window reads left to right from the street (${cards && cards.ok})`, !!cards && cards.ok > 20 && cards.bad === 0, JSON.stringify(cards));
+    // a door that nobody but the walking code asks for: its room is in before she's there
+    const W = await g(`(() => { const s = ctx.foot.debug.spots ? ctx.foot.debug.spots().find(x => x.room === "dent") : null, a = s && s.pos(); if (!a) return null; const k = Math.hypot(a.nx || 0, a.nz || 0) || 1; ctx.foot.pos.set(a.x + (a.nx || 0) / k * 9, 0.05, a.z + (a.nz || 0) / k * 9); return { was: ctx.interiors.dent.ready() }; })()`);
+    t.check("The Dent's room isn't in before she's near, and is as she walks up", !!W && !W.was && await t.until(`__lulu3d.ctx.interiors.dent.ready()`, "the room is in", 30000), JSON.stringify(W));
     // a stop with her nose to a shop
     const S = await t.L(`(async () => { const c = __lulu3d.ctx, f = c.storefronts.debug.F.list.find(f => f.facade), x = f.facade.x + f.nx * 3.1, z = f.facade.z + f.nz * 3.1; __lulu3d.setState("playing"); c.car.place(x, z, Math.atan2(-f.nx, -f.nz));
       const [S, B, M] = await Promise.all([import("./js/features/law/scene.js"), import("./js/features/law/bust.js"), import("./js/models.js")]); await M.ensureModels(["copPerson"]); __lulu3d.setState("lawBust", { unit: null, reason: "SPEEDING" });
