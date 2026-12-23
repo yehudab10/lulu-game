@@ -248,6 +248,8 @@ const baseEnabled = ctx.enabled;
 ctx.enabled = id => (N.want && OFF.has(id)) ? false : baseEnabled(id);
 
 // ── players ──────────────────────────────────────────────────────────────
+/** What somebody in the lineup has on, in clothes' compact form ("" = her own): mine from my closet, a friend's as her screen sends it */
+const wornBy = p => { if (p.me) return ctx.clothes ? ctx.clothes.encode(ctx.clothes.current()) : ""; const x = (N.players.get(p.uid) || {}).x; return x && typeof x.ot === "string" ? x.ot : ""; };
 function profileCache() {
     const c = P.cache;
     if (performance.now() - c.at < 1500) return c;
@@ -1547,7 +1549,7 @@ function refreshLobbyBits() {
         ? (guests.length ? `${ready} of ${guests.length} friend${guests.length === 1 ? "" : "s"} ready · start whenever you like` : `Share the code — friends can join any time`)
         : `👑 ${U.esc(displayName(N.host))} is hosting · ${info.length}/${NET.MAX_PLAYERS} here`);
     // the 3D lineup
-    STG.layout(info.map(p => ({ uid: p.uid, sk: p.sk, hc: p.me ? profileCache().hair : (N.players.get(p.uid) || {}).hc, hs: p.me ? profileCache().style : (N.players.get(p.uid) || {}).hs, name: p.name, host: p.host, ready: p.ready && !p.host, status: p.status, me: p.me })));
+    STG.layout(info.map(p => ({ uid: p.uid, sk: p.sk, hc: p.me ? profileCache().hair : (N.players.get(p.uid) || {}).hc, hs: p.me ? profileCache().style : (N.players.get(p.uid) || {}).hs, ot: wornBy(p), name: p.name, host: p.host, ready: p.ready && !p.host, status: p.status, me: p.me })));
 }
 
 // ── results ──────────────────────────────────────────────────────────────
@@ -1625,7 +1627,7 @@ function renderResults(force) {
     }
     btns.push({ id: "pt_leave2", cls: "alt", label: "🚪 Leave party", action: () => leave() });
     H.showScreen(html, btns, { onBack: () => { }, focus: btns[0].id, cls: "pt-card pt-lobby" });
-    if (STG.shown()) STG.layout(rows.map(r => ({ uid: r.uid, sk: r.sk, hc: r.me ? profileCache().hair : (N.players.get(r.uid) || {}).hc, hs: r.me ? profileCache().style : (N.players.get(r.uid) || {}).hs, name: r.name, host: r.uid === N.host, rank: r.t != null ? r.place : 9, me: r.me, status: "" })));
+    if (STG.shown()) STG.layout(rows.map(r => ({ uid: r.uid, sk: r.sk, hc: r.me ? profileCache().hair : (N.players.get(r.uid) || {}).hc, hs: r.me ? profileCache().style : (N.players.get(r.uid) || {}).hs, ot: wornBy(r), name: r.name, host: r.uid === N.host, rank: r.t != null ? r.place : 9, me: r.me, status: "" })));
 }
 
 // a small caption over the screen (spectating)

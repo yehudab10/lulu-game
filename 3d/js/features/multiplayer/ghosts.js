@@ -34,9 +34,11 @@ const tmp = {}, v = new THREE.Vector3();
 
 // her foot look (d.f[1]): 0 her own clothes · 1 the jumpsuit · 2 old lady · 3 old man (party/remote.js LOOKS)
 const lookOf = p => p.f ? p.f[1] : 0;
+// (the new Lulu wears her own clothes at the wheel too: lulu/little.js; "" until they can be drawn, and for today's)
+const carOt = p => { const W = ctx.lulu && ctx.lulu.inCar; return W && p.ot && ctx.clothes && W.ready(p.ot, carHairKey(p.hs) ? p.hs : "sheitel") ? p.ot : ""; };
 function kindOf(p) {
     if (p.m === 1) return "foot:" + p.sk + ":" + (p.hc || "") + ":" + (lookOf(p) ? "" : p.ot || "") + ":" + personKey(p.hs) + ":" + lookOf(p);
-    if (!p.vk || p.vk === "car") return "car:" + p.sk + ":" + (p.hc || "") + ":" + (carHairKey(p.hs) || "") + ":" + (decorOk(p.dc) && decorReady() ? p.dc : "") + ":" + (p.ev ? p.ev.join(".") : "") + ":" + (p.cc ? p.cc[0] : 0) + ":" + (p.cc ? p.cc[1] : 0);
+    if (!p.vk || p.vk === "car") return "car:" + p.sk + ":" + (p.hc || "") + ":" + (carHairKey(p.hs) || "") + ":" + (decorOk(p.dc) && decorReady() ? p.dc : "") + ":" + (p.ev ? p.ev.join(".") : "") + ":" + (p.cc ? p.cc[0] : 0) + ":" + (p.cc ? p.cc[1] : 0) + ":" + carOt(p);
     if (p.vk === "borrowed") return "borrowed:" + (p.ct || 0) + ":" + (p.co || "");
     if (p.vk === "cop" || EXTRA[p.vk]) return p.vk;
     return "car:" + p.sk;
@@ -45,7 +47,7 @@ function kindOf(p) {
 // Another player's RIDE is baked into one solid vertex-coloured mesh (shared per model + paint + hair colour): 1 draw
 // call instead of a model's ~22, so the nearest 6 on a busy road cost ~6 calls, not ~130 (a phone). Her paint, her
 // hair colour and the visible hairdo are baked in; the wheels don't turn (hard to see at road speed). Glass is left out.
-const MERGED = new Map();
+const MERGED = new Map(), KEPT = 24;
 let SOLID_MAT = null;
 const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4(), _cc = new THREE.Color();
 const shownIn = (o, top) => { for (let x = o; x && x !== top; x = x.parent) if (!x.visible) return false; return true; };
@@ -68,6 +70,7 @@ function bakedRide(src, key) {
         if (!geo) return null;
         geo.computeBoundingSphere();
         MERGED.set(key, geo);
+        if (MERGED.size > KEPT) for (const [k, g] of MERGED) { if (MERGED.size <= KEPT) break; if (k !== key && !Object.values(ghosts).some(x => x && x.body && x.body.geometry === g)) { MERGED.delete(k); g.dispose(); } }          // (an evening of strangers, each in her own clothes: the card keeps the last few)
     }
     if (!SOLID_MAT) SOLID_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 });
     const mesh = new THREE.Mesh(geo, SOLID_MAT);
@@ -115,6 +118,7 @@ function buildGhost(p) {
             const cv = new CarVisual(p.sk);
             if (p.hc) cv.setHair(p.hc);
             cv.setStyle(p.hs);                              // (her salon hairdo, once its piece has loaded)
+            { const W = ctx.lulu && ctx.lulu.inCar, ot = W && carOt(p); if (ot) W.dress(cv.model, ot, carHairKey(p.hs) ? p.hs : "sheitel", true); }
             cv.setDecor(p.dc);                              // (her bling, baked in still — the friends' car animates it)
             src = cv.model;
             dressCar(src, p);                               // (her kit — a Tushla in HER configuration — + her dirt)
