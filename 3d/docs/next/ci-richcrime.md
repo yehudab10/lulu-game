@@ -18,14 +18,14 @@ Three things money buys that it shouldn't, each with ONE person she'll remember,
 - **Hidden money is not magic.** Everything else already takes from the wallet and the bank, so money that is in neither is out of reach. It costs a fee in and a fee out and never grows. Every played day it is there something may bring it out.
 - **Honest way back always there:** walk up to Agent Ziffer and pay up: tax and a small fine, no charge.
 - **Dudi is a grown-up** (23). The dean, the paper and the court know about the boat picture sooner or later. He may be terrible or wonderful, honest road or crooked.
-- Nothing here ever PAYS coins. Every road is a sink, or saves less than it risks (sim: `scripts/tests3d/richcrimerules.js`).
+- **One job pays: carrying other people's envelopes to the island** (`run.js`; the owner, 2026-12-23: such jobs were "too strict"). Careful comes out clearly ahead, careless about even, back to back loses; caught costs less than one job pays. Everything else is a sink, or saves less than it risks; hidden money never grows (sims: `scripts/tests3d/richcrimerules.js`).
 - Shut on Shabbos / Yom Tov; nothing in Dina's mode; US towns only.
 
 ## Events for others
-`richcrime:service` { phase: "given" | "piece" | "done" | "skipped" | "paid" } · `richcrime:lola` { phase: "hired" | "seen" | "done", how } · `richcrime:hidden` { phase: "in" | "out" | "found" | "settled", n, how } · `richcrime:papers` { what } (something a raid on her computer could find) · `richcrime:cousin` { phase, how }
+`richcrime:service` { phase: "given" | "piece" | "done" | "skipped" | "paid" } · `richcrime:lola` { phase: "hired" | "seen" | "done", how } · `richcrime:hidden` { phase: "in" | "out" | "found" | "settled", n, how } · `richcrime:run` { phase: "out" | "paid" | "caught" | "closet" | "eaten", size / n } · `richcrime:papers` { what } (something a raid on her computer could find) · `richcrime:cousin` { phase, how }
 
 ## State (2026-12-23): all three built, ON
-Files: see the header of `features/richcrime/index.js`. Tests: `richcrime`, `richcrimevest`, `richcrimelola`, `richcrimeisle`, `richcrimetax`,
+Files: see the header of `features/richcrime/index.js`. Tests: `richcrime`, `richcrimevest`, `richcrimelola`, `richcrimeisle`, `richcrimetax`, `richcrimerun`,
 `richcrimecousin`, `richcrimeriver` (each about a minute, `--shots` with `SMOKE3D_FAST_SCALE=1` for full-size pictures), `richcrimerules` (Node).
 What other files got: `law/court.js` (FINE_HOOKS, WITNESSES), `core/talkcam.js` (the dialog option `framed: true`), `heist/bank.js` (our three rooms on
 TOWN_INTERIORS: a NEW room of ours reached from another room must be added there or the town is packed away behind her), `connect/tales.js` + `leads.js`.
@@ -37,5 +37,5 @@ TOWN_INTERIORS: a NEW room of ours reached from another room must be added there
 
 ## Left (none of it blocks)
 - Lakewood has the vest and Lola, but Mr. Feifer only has a front in Midwood.
-- `evidence.js` gives ci/computer's raid its notes (asleep until that part is on main); a yacht / a painting as a way to move umbrellas (ctx.yacht, ctx.art) once those are on main.
+- `evidence.js` gives ci/computer's raid its notes; a yacht / a painting as a way to move umbrellas (ctx.yacht, ctx.art) once those are on main.
 - Lola in more places: today she stands by the courthouse only.

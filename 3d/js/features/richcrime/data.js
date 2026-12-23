@@ -1,7 +1,7 @@
 // features/richcrime — 🐐 RICH PEOPLE'S CRIMES (roadmap 94, ci/richcrime): every number, every word. Plan: 3d/docs/next/ci-richcrime.md.
-// Nothing here ever pays coins: each road is a price, a risk or some bending over (rules.js; proven in scripts/tests3d/richcrimerules.js).
+// Only RUN pays coins (a played, risky job); everything else is a price, a risk or some bending over (rules.js; proven in scripts/tests3d/richcrimerules.js).
 
-export const SWITCH = { on: true, vest: true, isle: true, cousin: true };
+export const SWITCH = { on: true, vest: true, isle: true, cousin: true, run: true };
 
 // ══ 🦺 COMMUNITY SERVICE ══ an hour = one piece of litter. No clock runs: she stops, comes back, or pays the fine after all.
 export const VEST = {
@@ -148,10 +148,10 @@ export const ISLE = {
     bites: 3,                                         // bites, and there is no paper
 };
 export const TAX = {
-    owe: 0.3, stamp: 25,                              // paying up: what she owes of it, and a stamp
+    owe: 0.25, stamp: 25,                             // paying up: what she owes of it, and a stamp
     deny: 0.4, denyLess: 0.15, envelope: { price: 200, share: 0.05, p: 0.45, less: 0.12 }, goat: 0.55, keep: 0.15,      // the other ways, and what the goat keeps
     quiet: 5, waits: 4,                               // played days he stays away after losing the thread · days he waits for an answer
-    forfeit: 0.6,                                     // a judge says guilty: this much of it stays with the state
+    forfeit: 0.45,                                    // a judge says guilty: this much of it stays with the state
     charge: "TAX EVASION", bribe: "BRIBERY (WITH AN ISLAND)",
 };
 export const FEIFER = {
@@ -206,6 +206,31 @@ export const ISLE_L = {
     head: { paper: n => `"DEFINITELY NOT HERS": ${n} HAS AN ISLAND. POPULATION: ONE GOAT. GOAT DECLINES TO COMMENT.`, talks: n => `GOAT TELLS ALL. ${n}'S ISLAND "MEH," SAYS SOLE RESIDENT.`, secretary: n => `SECRETARY ASKED TO BOOK A SEAPLANE. ASKS THE SHMOOZE WHY ${n} NEEDS ONE.` },
     row: "Your island", rowSub: h => (h ? `${h} coins, out of reach. Mostly.` : "Nothing there but Kalman."), rowEaten: "Kalman ate the only copy.", rowFound: "A man with a briefcase would like a word.", rowFrozen: "Sealed until the judge has spoken.",
     page: "What's there is safe from fines and bills, and it doesn't grow. Every day something may bring it out.", days: d => (d === 1 ? "one day" : d + " days"), office: "Mr. Feifer is on Avenue M, behind the mailboxes.",
+};
+/** ✉️ CARRYING: other people's umbrellas go to the island too, and somebody has to get them past Kalman. A played job: a careful one (one at a time, a hat,
+ *  waiting till it's quiet again) does well, a careless one breaks even, a greedy one loses (rules.js › simRun; the owner, 2026-12-23: such jobs were "too strict"). */
+export const RUN = {
+    // pay · what it adds to how warm it is · what its size adds to the risk
+    sizes: [["The thin envelope", 170, 1, 0], ["The fat envelope", 360, 1.6, 0.03], ["The whole drawer", 700, 2.6, 0.07]],
+    p0: 0.05, warm: 0.11, cap: 0.85, bite: 0.25,      // the chance somebody is waiting · for each degree of warm · what each bite takes off the pay
+    hat: 30, hatCut: 0.55,                            // another hat, another name: what it costs, what is left of the risk
+    cool: 900,                                        // s of play in which half of the warmth is gone
+    fine: 0.6, wait: 90,                              // caught: the pay is gone and this much of it on top · (s of play before he has the next one ready)
+    run: 0.35, runWarm: 2,                            // out the back door: how often it works, and how warm that makes it
+    charge: "CARRYING OTHER PEOPLE'S UMBRELLAS",
+};
+export const RUN_L = {
+    row: "\"Anything that needs carrying?\"", still: "\"I still have the envelope\"",
+    quiet: [["It's quiet out there. So quiet I can hear the plant.", 0.6], ["There was a man across the street with a sandwich. Maybe he likes sandwiches.", 1.8], ["The man with the sandwich is back. It's the same sandwich.", 3.2], ["There is a man IN my palm tree. I'm not saying no. I'm saying there's a man in my palm tree.", 99]],
+    ask: "Box 212 has a little something for the island. I don't ask what a horse needs with an island.",
+    hatAsk: "Will you want a hat? And another name? People look at the hat.", hatOpts: (n) => [`A hat and another name · ${n}`, "I'll go as me"], hatOn: "Beautiful. You're Mrs. Plotnik now. You don't like the weather.",
+    off: "One envelope. The box, not the goat. Whatever he eats comes off your end.", wait: "Not yet. The horse is still counting.",
+    bite: ["Hey! That's not MINE! …That was a corner. Horses don't check corners.", "Kalman! That's a CLIENT!", "…He ate the envelope AND the stamp."],
+    planeAsk: "I'm still holding somebody's envelope.", planeOpts: ["Go back and post it", "Let him have it and go home"],
+    posted: "There. Somebody else's secret, in somebody else's box. …I'm good at this. That worries me.", eaten: "He ate it. ALL of it. How do I explain this to a horse?",
+    paid: (n, b) => (b ? `The horse is pleased. A little less for the corners. ${n}.` : `Not a corner missing. The horse is moved. ${n}.`), lost: "The goat ate it. *looks at the ceiling* The horse is going to be very quiet at dinner. Nothing for anybody.",
+    caught: n => `Ms. Bruck. I was admiring the mailboxes. Is that a horse's envelope? It comes to ${n}, and I'll need the envelope.`, caughtOpts: n => [`Hand it over · ${n}`, "Out the back door"],
+    gave: "Thank you. You'd be surprised how many people EAT them.", ran: "She went out the back! There's a BACK? …I've been walking in the front for eleven years.", fell: "That's the closet, Ms. Bruck. The back door is next to the closet. Come out when you're ready.",
 };
 /** 💼 AGENT ZIFFER, Department of Revenue & Regret. He follows her at a polite distance till she's ready. */
 export const ZIF = {
@@ -346,6 +371,14 @@ export const CHARGES = [
             { who: "PROSECUTOR", p: "prosecutor", text: "The state calls the goat." },
             { who: "BAILIFF", p: "bailiff", text: "*reading* The goat has eaten the summons." },
             { who: "JUDGE", p: "judge", text: "The court will take that as a statement." },
+        ], nudge: "none" },
+    { key: "OTHER PEOPLE'S UMBRELLAS", name: RUN.charge, weight: 1,
+        cop: ["It says here you ran into a closet.", "Whose umbrellas were they? …A HORSE'S?"],
+        lulu: ["I was holding it for a horse!", "I thought it was the back door!"],
+        defense: "Your Honor, my client carried an envelope. The mailman does it every day, and nobody follows HIM.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "We would have called the horse, Your Honor. He has a better lawyer than we do." },
+            { who: "JUDGE", p: "judge", text: "I know the horse. Next." },
         ], nudge: "none" },
     { key: TAX.bribe, name: TAX.bribe, weight: 3,
         cop: ["You tried to buy Ziffer? He eats the same sandwich every day. He can't be bought. He can barely be fed."],

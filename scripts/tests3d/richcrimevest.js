@@ -21,6 +21,7 @@ module.exports = {
       await pick(/Put on the vest/); await drain(); await t.frames(20); t.check("🦺 the vest is on", await g(`ctx.clothes.current().acc === "rc_vest" && ctx.richcrime.service.on`));
       await t.until(`__lulu3d.ctx.richcrime.debug.W.bits.length >= 5`, "litter on the pavement", 20000); await t.frames(20); await pic("richcrime-vest", 40);
     });
+    await step("never at a door", async () => { const r = await g(`(() => { const S = ${D}.site; let near = 0, n = 0; for (let i = 0; i < 300; i++) { const p = S.litterPlace(); if (!p) continue; n++; if (S.byDoor(p.x, p.z, 3.5)) near++; } return { n, near, court: S.byDoor(${D}.W.sp.x, ${D}.W.sp.z, 4) }; })()`); t.check(`🚪 nothing to pick up lies in front of a door she would walk into (${JSON.stringify(r)})`, r.n > 100 && r.near === 0 && r.court); });
     await step("bending", async () => {
       const go = async kind => { const b = await g(`(() => { const W = ${D}.W, p = ctx.foot.pos; while (W.bits.length) { const q = W.bits.pop(); q.o.removeFromParent(); if (q.bird) q.bird.dispose(); } W.force.kind = "chips"; const sp = W.sp; let q = null; for (const a of [16, 18, 20, -16, 22, -20]) { q = ${D}.site.litterPlace(); if (q) break; } if (!q) return null; const b = ${D}.addBit(${JSON.stringify(kind)}, q); return { x: b.x, z: b.z, nx: sp.nx, nz: sp.nz }; })()`); return b; };
       const n = () => g(`ctx.richcrime.service.done`);

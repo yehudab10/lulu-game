@@ -7488,10 +7488,12 @@ Litter = one Kit model a kind (cached), one instanced ring draw. The vest is an 
 no message; `S.wore` keeps what it replaced, and a reload or walking 70 m away takes it off (a break).
 **Lola** (`lola.js`) is `luluPerson` in Lulu's own outfit with the wrong hair, 4.5 % bigger. The two-of-them scene uses `foot.addFrame` + the dialog option
 `framed: true` (new: `core/talkcam.js` stays out of a line whose scene brings its own picture).
-**The island.** `S.isle` { name, n, paper: hand | box | goat | gone, found: { how, day }, frozen, tries } is only touched by `hidden.js` (the one file here that may
-`wallet.add`: her own coins, less the fee). `out(how)` starts it, `answer(way)` ends it, `law:verdict` lifts the seal. Room to room (office → island) goes through
+**The island.** `S.isle` { name, n, paper: hand | box | goat | gone, found: { how, day }, frozen, tries } is only touched by `hidden.js` (it gives her
+own coins back, less the fee). `out(how)` starts it, `answer(way)` ends it, `law:verdict` lifts the seal. Room to room (office → island) goes through
 the state `richStep` (`island.js › step`), as features/subway does; both rooms are on `heist/bank.js › TOWN_INTERIORS`, so the town stays put.
 `office.js › ROWS` = other business for Mr. Feifer's one menu: fn(rt) → [{ label, run(rt, o) → true: he asks again }]. Kalman is `farm/animals.js › make("goat")`.
+**Carrying.** `run.js`: `S.run` { size, hat, p, u, state: out | posted | eaten, bites } (the dice are drawn and saved when she takes it: a reload changes nothing), `S.warm` cools in
+`onSecond`. The island plays it like her own paper (`D.run`) without touching `S.isle`; `settle(rt)` runs when the office opens again. `run.js` and `hidden.js` are the only `wallet.add`s.
 **Cousin Dudi.** `S.cousin.stage`: new → apply → in → wonder | cart, or found → in (the truth) | home (a judge; he applies again 6 played days later).
 `rules.js › deanP / noticedP / wonderP`. The dean's table is staged in the Kollege's own room (`table(rt)`: a dissolve, `rt.camFn`, `rt.lock`, undone after).
 **Party / online:** her own hours, her own people: nothing is sent but the outfit; Lola and Agent Ziffer are `showMine` puppets (0 messages).

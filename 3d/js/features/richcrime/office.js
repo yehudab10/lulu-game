@@ -7,11 +7,12 @@ import { addGoneSign } from "../storefronts/assign.js";
 import { defineInterior } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { kit, shell, sign } from "../wallst/kit.js";
-import { live, here, holy, wallet, pick } from "./state.js";
+import { S, live, here, holy, wallet, pick } from "./state.js";
 import { FEIFER as F, ISLE, SWITCH } from "./data.js";
 import * as M from "./hidden.js";
 import * as R from "./rules.js";
-import { fly } from "./island.js";
+import { fly, step } from "./island.js";
+import * as J from "./run.js";
 
 export const ROOM = "richOffice", TAG = "richcrime", RM = { W: 6.6, D: 7.4, H: 3.3 };
 /** Other pieces of his business (cousin.js): fn(rt) → [{ label, run }] */
@@ -50,7 +51,8 @@ function build(rt) {
     rt.person("feifer", "npcMan", { x: 0, z: 2.45, ry: Math.PI }, { name: F.name, colors: { Top: "#6D5B45", Bottom: "#3E3226", Hair: "#B9B2A6" }, scale: 0.9 });
     rt.hot({ id: "feifer", x: 0, z: 0.05, r: 1.45, who: "feifer", label: `💬 ${F.name}`, action: r => ask(r) });
     rt.every(9, 17, r => { const p = r.byId.feifer; if (p && !r.busy) r.bubble(pick(F.bubble), p.p.obj, 2.8); });
-    rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { const p = rt.byId.feifer; if (p && !rt.disposed && !rt.busy) rt.bubble(pick(F.hi), p.p.obj, 3.4); } });
+    if (S.run && S.run.state !== "out") rt.timers.push({ once: true, t: 0.8, gate: false, fn: () => { if (!rt.disposed) J.settle(rt).catch(e => console.error("[richcrime] settle", e)); } });
+    else rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { const p = rt.byId.feifer; if (p && !rt.disposed && !rt.busy) rt.bubble(pick(F.hi), p.p.obj, 3.4); } });
 }
 function globe() {
     const c = document.createElement("canvas"); c.width = 256; c.height = 128; const g = c.getContext("2d"); g.fillStyle = "#6FA8C9"; g.fillRect(0, 0, 256, 128); g.fillStyle = "#C9B47A";
@@ -70,6 +72,7 @@ async function ask(rt) {
             else if (I.paper === "gone") rows.push([F.rows.home, () => paper(rt, o)]);
             else { rows.push([F.rows.more, () => more(rt, o)]); if (I.n) rows.push([F.rows.home, () => back(rt, o)]); rows.push([F.rows.visit(ISLE.trip), () => go(rt, ISLE.trip, o)]); }
         }
+        for (const r of J.rows(rt, () => carry(rt))) rows.push([r.label, () => r.run(rt, o)]);
         for (const f of ROWS) for (const r of f(rt) || []) rows.push([r.label, () => r.run(rt, o)]);
         const joke = rt.data.joke ? "loud" : "boxes"; rows.push([F.rows[joke], async () => { rt.data.joke = 1; if (joke === "loud") tone(180, 0.1, "square", 0.05); await rt.say(F.name, pick([].concat(F[joke])), o); return true; }]);
         rows.push([F.rows.no, null]);
@@ -99,6 +102,8 @@ async function paper(rt, o) {
     const c = Math.ceil(M.amount() * ISLE.newPaper), i = await rt.choose(F.name, F.noPaper, F.paperOpts(c), o); if (i === 0) { M.reprint(true); rt.byId.feifer.p.act("show"); await rt.say(F.name, F.paperNew, o); return true; }
     if (i === 1) { M.reprint(false); return go(rt, 0); } return true;
 }
+/** Out to the island with somebody's envelope, and back into this very room. */
+function carry(rt) { const f = STORE.f, back = () => step(ROOM, { exit: () => street(f), door: ROOM, from: "office" }, () => street(f)); rt.opts.exit = () => fly({ back }); rt.leave(); return false; }
 async function go(rt, price, o) {
     if (price && !wallet.spend(price)) { await rt.say(F.name, F.broke, o || O(rt)); return true; }
     const f = STORE.f; rt.opts.exit = () => fly({ back: () => street(f) }); rt.leave(); return false;

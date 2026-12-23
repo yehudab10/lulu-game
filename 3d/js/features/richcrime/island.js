@@ -9,8 +9,9 @@ import { tone, noise, canvasPlane, drawLines } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { kit } from "../wallst/kit.js";
 import { S, saveSoon, pick, note } from "./state.js";
-import { ISLE, ISLE_L as L } from "./data.js";
+import { ISLE, ISLE_L as L, RUN_L } from "./data.js";
 import * as M from "./hidden.js";
+import * as J from "./run.js";
 
 export const ROOM = "richIsland", BOX = { x: 2.7, z: 2.3 }, PALM = { x: -1.5, z: 1.5 }, PAIL = { x: -3.6, z: -0.4 }, CHAIR = { x: 0.7, z: 3.5 }, PLANE = { x: 0, z: -7.4 };
 const RX = 6.2, RZ = 5.4, hill = (x, z) => { const r = Math.hypot(x / RX, z / RZ); return Math.max(-0.14, 0.62 * Math.max(0, 1 - r * r) - (r > 0.94 ? (r - 0.94) * 1.4 : 0)); };
@@ -55,7 +56,7 @@ function build(rt) {
     // her paper: in her hand, and in his mouth
     { const k = new Kit(); k.box(0.2, 0.27, 0.006, "#FFFDF4", 0, 0, 0); for (let i = 0; i < 5; i++) k.box(0.14, 0.008, 0.008, "#90A4AE", 0, 0.07 - i * 0.03, 0); k.cyl(0.026, 0.026, 0.01, "#D32F2F", 0.05, -0.1, 0, { rx: Math.PI / 2 }); D.paperObj = k.build("Paper"); D.paperObj.visible = false; rt.lulu.obj.add(D.paperObj); D.paperObj.position.set(-0.24, 1.02, 0.3); }
     Promise.all([import("../farm/animals.js"), import("../pets/rig.js"), import("../farm/species.js")]).then(([m, rig, sp]) => { if (!m.hasKit()) m.useKit(rig, sp.defineFarmSpecies); if (rt.disposed) return; const a = D.goat = m.make("goat", { look: "patch", scale: 1.65 }); a.group.name = "Kalman"; rt.add(a.group); }).catch(e => console.error("[richcrime] goat", e));
-    const I = S.isle; D.paper = !!I && I.paper === "hand"; if (I) { I.visits = (I.visits | 0) + 1; D.flag.rotation.x = I.paper === "box" ? 0 : 1.45; }
+    const I = S.isle; D.run = J.carrying(); D.paper = D.run || (!!I && I.paper === "hand"); if (I) { I.visits = (I.visits | 0) + 1; D.flag.rotation.x = I.paper === "box" ? 0 : 1.45; }
     const hers = (t, s = 3) => rt.bubble(t, rt.lulu.obj, s), goatAt = () => D.goat ? D.goat.group : null; D.hers = hers;
     rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => !rt.disposed && hers(I && I.visits > 1 ? L.back : L.first, 3.6) });
     // ── what there is to do ──
@@ -73,8 +74,8 @@ const far = (D, p) => Math.hypot(D.g.x - p.x, D.g.z - p.z);
 async function box(rt) {
     const D = rt.data.isle, I = S.isle; if (!D.paper) return D.hers(I ? L.read(I.name, I.n ? M.fmt(I.n) : 0) : "…", 4);
     if (far(D, rt.lulu.obj.position) < 1.9 && !(D.busy > 0 && D.sung > 0)) return D.hers(L.boxClose, 3);
-    if (rt.lulu.act) rt.lulu.act("reach"); D.slot = 1; tone(240, 0.12, "square", 0.05, 160); await rt.wait(0.55); if (rt.disposed) return; D.paper = false; if (I) { I.paper = "box"; saveSoon(); } D.up = 1; noise(0.12, 0.2, 900); tone(150, 0.3, "triangle", 0.12, 90);
-    rt.burst({ x: BOX.x, y: 1.7, z: BOX.z }); D.hers(L.posted, 4.4); note("posted", { bites: D.bites }); emit("richcrime:hidden", { phase: "posted", bites: D.bites }); D.goat && D.goat.pose("look");
+    if (rt.lulu.act) rt.lulu.act("reach"); D.slot = 1; tone(240, 0.12, "square", 0.05, 160); await rt.wait(0.55); if (rt.disposed) return; D.paper = false; if (D.run) J.posted(D.bites); else if (I) { I.paper = "box"; saveSoon(); } D.up = 1; noise(0.12, 0.2, 900); tone(150, 0.3, "triangle", 0.12, 90);
+    rt.burst({ x: BOX.x, y: 1.7, z: BOX.z }); D.hers(D.run ? RUN_L.posted : L.posted, 4.4); note("posted", { bites: D.bites }); if (!D.run) emit("richcrime:hidden", { phase: "posted", bites: D.bites }); D.goat && D.goat.pose("look");
 }
 async function goat(rt) {
     const D = rt.data.isle, I = S.isle; if (D.paper) { D.sung = 4.5; D.busy = 4.5; D.where = null; if (rt.lulu.act) rt.lulu.act("show"); [523, 587, 659, 523, 784, 740].forEach((f, i) => tone(f * (0.98 + (i % 3) * 0.02), 0.22, "sawtooth", 0.035, 0, i * 0.24)); return D.hers(L.singLine[D.singN = ((D.singN | 0) + 1) % 2], 4); }
@@ -82,10 +83,10 @@ async function goat(rt) {
 }
 async function sit(rt) { const D = rt.data.isle, o = rt.lulu.obj; const y = hill(CHAIR.x, CHAIR.z); rt.cols.forEach(c => { if (c.id === "chair") c.on = false; }); o.position.set(CHAIR.x, y, CHAIR.z - 0.08); o.rotation.y = Math.PI; rt.luluPose = { sit: true }; if (D.hat) D.hatObj.visible = false; D.hers(pick(L.chairLine), 4.4); await rt.runMode({ up: true, orbit: true, t: 0, update(r, dt, P) { this.t += dt; o.position.set(CHAIR.x, y, CHAIR.z - 0.08); o.rotation.y = Math.PI; return P.back || P.interact && this.t > 0.8 || Math.hypot(P.moveX || 0, P.moveY || 0) > 0.5; } }); if (rt.disposed) return; rt.luluPose = null; if (D.hat) D.hatObj.visible = true; o.position.z = CHAIR.z - 0.85; rt.cols.forEach(c => { if (c.id === "chair") c.on = true; }); }
 async function home(rt) {
-    const D = rt.data.isle; if (D.paper) { const i = await rt.choose("Lulu", L.planeAsk, L.planeOpts, { emoji: "📄" }); if (i !== 1 || rt.disposed) return; eaten(rt, D); await rt.say("Lulu", L.gone, { emoji: "🐐" }); if (rt.disposed) return; }
+    const D = rt.data.isle; if (D.paper) { const i = await rt.choose("Lulu", D.run ? RUN_L.planeAsk : L.planeAsk, D.run ? RUN_L.planeOpts : L.planeOpts, { emoji: "📄" }); if (i !== 1 || rt.disposed) return; eaten(rt, D); await rt.say("Lulu", D.run ? RUN_L.eaten : L.gone, { emoji: "🐐" }); if (rt.disposed) return; }
     noise(1.2, 0.18, 500); rt.leave();
 }
-function eaten(rt, D) { const I = S.isle; D.paper = false; if (I) { I.paper = "goat"; I.liked = (I.liked | 0) + 1; saveSoon(); } note("eaten", {}); emit("richcrime:hidden", { phase: "swallowed" }); }
+function eaten(rt, D) { const I = S.isle; D.paper = false; if (D.run) { J.swallowed(); return; } if (I) { I.paper = "goat"; I.liked = (I.liked | 0) + 1; saveSoon(); } note("eaten", {}); emit("richcrime:hidden", { phase: "swallowed" }); }
 
 // ── every frame: where the paper goes, he goes ──
 function tick(rt, dt) {
@@ -102,7 +103,7 @@ function tick(rt, dt) {
     else if (D.paper || rt.busy) { let q = Math.atan2(p.x - g.x, p.z - g.z) - g.h; q = Math.atan2(Math.sin(q), Math.cos(q)); g.h += q * Math.min(1, dt * 5); }
     const r = Math.hypot(g.x / (RX * 0.86), g.z / (RZ * 0.86)); if (r > 1) { g.x /= r; g.z /= r; }
     const a = D.goat; if (a) { a.group.position.set(g.x, hill(g.x, g.z), g.z); a.group.rotation.y = g.h; if (moved > 0.1) a.pose(moved > 1.6 ? "run" : "walk"); else a.pose(D.busy > 0 && D.where ? "eat" : D.sung > 0 ? "sit" : D.paper ? "look" : "graze"); a.lookAt(D.paper && !(D.busy > 0) ? p.x : null, p.y + 1.05, p.z); a.update(dt, moved); rt.byId.kalman.p.obj.position.set(g.x, 0, g.z); }
-    if (D.paper && !(D.busy > 0) && far(D, p) < 1.2 && D.bite <= 0 && !rt.busy && !ctx.dialogOpen) { D.bite = 4.6; D.bites++; noise(0.1, 0.25, 2600); tone(330, 0.08, "square", 0.06, 200); if (a) a.pose("happy"); D.busy = 1.6; D.where = null; D.hers(L.bite[Math.min(2, D.bites - 1)], 3.4); if (rt.lulu.act) rt.lulu.act("flinch"); if (D.bites >= ISLE.bites) { eaten(rt, D); rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => !rt.disposed && D.hers(L.gone, 4) }); } }
+    if (D.paper && !(D.busy > 0) && far(D, p) < 1.2 && D.bite <= 0 && !rt.busy && !ctx.dialogOpen) { D.bite = 4.6; D.bites++; noise(0.1, 0.25, 2600); tone(330, 0.08, "square", 0.06, 200); if (a) a.pose("happy"); D.busy = 1.6; D.where = null; D.hers((D.run ? RUN_L.bite : L.bite)[Math.min(2, D.bites - 1)], 3.4); if (rt.lulu.act) rt.lulu.act("flinch"); if (D.bites >= ISLE.bites) { eaten(rt, D); rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => !rt.disposed && D.hers(D.run ? RUN_L.eaten : L.gone, 4) }); } }
     if ((D.said -= dt) < 0) { D.said = 11 + Math.random() * 8; tone(500 + Math.random() * 60, 0.3, "sawtooth", 0.03, 420); if (a) rt.bubble(pick(["Meh.", "Meh-eh-eh.", "…Meh?"]), a.group, 1.6, { y: 1.45 }); }
 }
 defineInterior({

@@ -1,5 +1,5 @@
 // features/richcrime/rules.js — 🐐 the maths, PURE (no DOM, no ctx): Node runs it in scripts/tests3d/richcrimerules.js.
-import { VEST, LOLA, ISLE, TAX, DUDI } from "./data.js";
+import { VEST, LOLA, ISLE, TAX, DUDI, RUN } from "./data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** A small stable hash → [0, 1). */
@@ -75,3 +75,15 @@ export const noticedP = f => (f.sat || f.act === "boat" ? clamp(DUDI.out + (f.ac
 /** At the end of his term: does he turn out wonderful? */
 export const wonderP = f => clamp(f.sat ? DUDI.good.crooked + (f.act === "birds" ? 0.15 : 0) : DUDI.good.honest + DUDI.good.know * (f.know || 0), 0, 0.97);
 export const floodOf = u => Math.round((DUDI.flood[0] + u * (DUDI.flood[1] - DUDI.flood[0])) / 10) * 10;
+
+// ══ ✉️ carrying other people's envelopes ══
+export const coolRun = (w, secs) => { const q = (w || 0) * Math.pow(0.5, Math.max(0, secs) / RUN.cool); return q < 0.02 ? 0 : q; };
+/** Is somebody waiting when she's back? size 0–2 · warm: how warm it was when she took it · hat: another hat, another name. */
+export const runP = (size, warm = 0, hat = false) => clamp((RUN.p0 + RUN.warm * Math.max(0, warm) + RUN.sizes[size][3]) * (hat ? RUN.hatCut : 1), 0.02, RUN.cap);
+/** What the job pays with so many bites out of it (three: nothing). */
+export const runPay = (size, bites = 0) => (bites >= ISLE.bites ? 0 : Math.round(RUN.sizes[size][1] * (1 - RUN.bite * Math.max(0, bites)) / 5) * 5);
+export const runFine = size => Math.round(RUN.sizes[size][1] * RUN.fine / 5) * 5;
+/** `jobs` jobs by one kind of player. { size, hat, gap (s of play between two), bites: [chance of 0, 1, 2, 3] } → coins a job, on average. u() = dice. */
+export function simRun(jobs, u, { size = 1, hat = false, gap = 1200, bites = [0.6, 0.3, 0.1, 0] } = {}) {
+    let warm = 0, c = 0; for (let i = 0; i < jobs; i++) { const p = runP(size, warm, hat); let q = u(), b = 0; while (b < 3 && (q -= bites[b]) >= 0) b++; c -= hat ? RUN.hat : 0; warm += RUN.sizes[size][2]; if (u() < p) c -= runFine(size); else c += runPay(size, b); warm = coolRun(warm, gap); } return c / jobs;
+}

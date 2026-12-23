@@ -27,6 +27,13 @@ module.exports = {
     { const c = {}; for (let i = 0; i < 4000; i++) { const w = R.outHow(i / 4000, { leak: 0.6 }); c[w] = (c[w] | 0) + 1; } t.check(`🐐 five ways out (${JSON.stringify(c)})`, Object.keys(c).length === 5); t.check("🐐 a goat who has the paper can't eat it again", ![...Array(400)].some((_, i) => R.outHow(i / 400, { goat: true }) === "ate")); }
     t.check("💼 paying up costs less than a judge does", [500, 2000, 20000].every(h => h - R.taxOn(h) > R.afterCourt(h, true))); t.check("💼 every other way gets worse, never to nothing", ["deny", "envelope", "goat"].every(w => R.wayP(w, 0) > R.wayP(w, 2) && R.wayP(w, 30) > 0 && R.wayP(w, 0) < 0.6));
 
+    // ── ✉️ carrying (the owner, 2026-12-23: such jobs were too strict) — three players over a long run; a trip is about five minutes, 80 honest coins ──
+    { let q = 11; const u = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, N = 6000, sim = o => R.simRun(N, u, o), neat = [0.75, 0.2, 0.05, 0], sloppy = [0.3, 0.35, 0.25, 0.1], HONEST = 80;
+        for (const size of [0, 1, 2]) { const careful = sim({ size, hat: true, gap: 1200, bites: neat }), greedy = sim({ size, gap: 90, bites: sloppy }); t.check(`✉️ ${D.RUN.sizes[size][0]}: careful +${Math.round(careful)} a job, back to back ${Math.round(greedy)}`, careful > HONEST * 1.25 && greedy < 0); }
+        const careless = sim({ size: 1, gap: 480, bites: sloppy }); t.check(`✉️ a careless one is about even (${Math.round(careless)})`, careless > -60 && careless < HONEST);
+        t.check("✉️ greedy loses even with a hat and quick feet", [0, 1, 2].every(size => sim({ size, hat: true, gap: 90, bites: neat }) < 0)); t.check("✉️ caught hurts less than a job pays", [0, 1, 2].every(k => R.runFine(k) < R.runPay(k)));
+        t.check("✉️ every bite costs, three are the lot; warmth cools by itself", R.runPay(1, 0) > R.runPay(1, 1) && R.runPay(1, 1) > R.runPay(1, 2) && R.runPay(1, 3) === 0 && Math.abs(R.coolRun(4, D.RUN.cool) - 2) < 1e-9 && R.runP(1, 0, true) < R.runP(1, 0, false) && R.runP(1, 3) > R.runP(1, 0)); }
+
     // ── 🎓 cousin Dudi ──
     { const h = { know: 5, act: "birds", gift: -1, said: 2 }, c = { sat: 1, act: "boat", clues: 0, gift: 2, said: 1 }; t.check(`🎓 the honest road is as good as the dear one (${R.deanP(h).toFixed(2)} / ${R.deanP(c).toFixed(2)}), and nobody gets in with nothing (${R.deanP({ gift: -1 }).toFixed(2)})`, R.deanP(h) > 0.8 && R.deanP(c) > 0.8 && R.deanP({ gift: -1 }) < 0.2);
         t.check("🎓 what she teaches him, a dearer gift and trying again all help; clues hurt", R.deanP({ know: 4, gift: -1 }) > R.deanP({ know: 2, gift: -1 }) && R.deanP({ sat: 1, gift: 1 }) > R.deanP({ sat: 1, gift: 0 }) && R.deanP({ know: 2, gift: -1, tries: 3 }) > R.deanP({ know: 2, gift: -1 }) && R.deanP({ sat: 1, act: "boat", clues: 3, gift: -1 }) < R.deanP({ sat: 1, act: "boat", clues: 0, gift: -1 }));
@@ -38,6 +45,6 @@ module.exports = {
     const long = lines.filter(([, l]) => l.replace(/\*[^*]*\*/g, "").length > 235); t.check(`${lines.length} lines, none of them a speech`, !long.length, long.map(l => l[0]).join());
     t.check("nothing holy, nobody's child, in any of it", !lines.some(([, l]) => /\b(torah|shul|rabbi|rebbe|tefillin|mezuzah|G-d|God|baby|toddler)\b/i.test(l)), lines.filter(([, l]) => /\b(torah|shul|rabbi|rebbe|God|baby)\b/i.test(l)).map(l => l[0]).join());
     const all = require("fs").readdirSync(path.join(dir, "richcrime")).map(f => [f, require("fs").readFileSync(path.join(dir, "richcrime", f), "utf8")]);
-    t.check("no file here ever adds a coin on its own (only her own hidden money comes back)", all.every(([f, s]) => !/addCoins\(|\.coins\(/.test(s) && (f === "hidden.js" || !/wallet\.add\(/.test(s))));
+    t.check("no file here ever adds a coin on its own (her own hidden money, and the pay for a job)", all.every(([f, s]) => !/addCoins\(|\.coins\(/.test(s) && (/^(hidden|run)\.js$/.test(f) || !/wallet\.add\(/.test(s))));
   },
 };
