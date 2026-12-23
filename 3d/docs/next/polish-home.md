@@ -20,13 +20,16 @@ numbers above are with the relay's clock set to 5:20 pm, before and after on the
 Pictures: `3d/docs/qa/polish-home/`.
 
 ## What it costs
-5:30 pm, 844×390, the same frame with and without the avenue's people (`triangles`; draws within ± 15):
+5:30 pm, 844×390, the same frame without → with the avenue's people (`triangles`; draws within ± 20):
 
 | | Kings Highway | Avenue J's corner |
 |---|---|---|
-| MEDIUM | ~107k → ~170k | ~178k → ~265k |
-| LOW | ~107k → ~155k | ~169k → ~230k (the nearest 12 whole; with the old cap of 26 it was ~300k) |
+| MEDIUM | ~100k → ~180k | ~180k → ~240k |
+| LOW | ~95k → ~143k | ~172k → ~226k |
 
+That is past the towns' 120k budget at rush hour (Avenue J was past it before, without them). What keeps it there: `AV.near` (at most 10 / 18 drawn
+whole) and the thinned figure from 8.5 m, not 15 (`C.farAt`; HIGH keeps 15; side by side at 2× a phone's size nobody can tell at 5 m). At 10 pm the
+budget holds (`nightlife`): `HOURS` has under a third of them out by then.
 The crowd's own time ~0.15 → ~0.5 ms a frame here. Nothing is worked out for a row more than 120 m away. **Not measured: a real phone.** If a weak one
 feels it, `AV.every` (metres of shopfront a person) is the one number to raise.
 A one-joke shop: 35–38 meshes, 26–33k triangles.

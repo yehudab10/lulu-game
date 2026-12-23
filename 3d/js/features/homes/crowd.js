@@ -131,8 +131,11 @@ export function startCrowd(T, def, homes, opts = {}) {
     if (cfg.avenue) for (const [name, n] of [["ShopBag", 16], ["Phone", 6]]) { C.props[name] = new Rig(handProp(name), [], n, { name }); C.group.add(C.props[name].group); }
     C.lod = new LodCrowd(cfg.lod || 140); C.group.add(C.lod.im);
     // (LOW's figures have no lighter one for the middle distance, and a busy avenue filled the cap: +115k triangles on the weakest phones.
-    //  The nearest 12 are whole there — more than were ever near her on a street before the avenue had people)
-    C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && (ctx.gfx ? ctx.gfx.tier === "low" : q === "low") ? 12 : TUNE.MAX_NEAR); C.nearR = TUNE.NEAR;
+    //  AV.near is how many are whole there — more than were ever near her on a street before the avenue had people)
+    const tier = ctx.gfx ? ctx.gfx.tier : q;
+    // (the thinned figure sooner than skinrig's 15 m where every triangle counts: at 2× a phone's size nobody can tell it from the whole one at 5 m)
+    C.farAt = tier === "high" ? SKIN_FAR.at : 8.5;
+    C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && AV.near[tier]) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();
     C.blobMat = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: "#000000", opacity: 0.32 });
@@ -886,7 +889,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
     // (🔭 a skinned person past SKIN_FAR.at m — each at their own distance — is drawn as the far figure: skinrig.js › thinSkin)
     // (hysteresis: 1.5 m each way, so nobody flips figure and back at the line — lookpass5crowd's flicker check)
-    const far = !!rig.mid && p.dist > SKIN_FAR.at + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
+    const far = !!rig.mid && p.dist > (C.farAt || SKIN_FAR.at) + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
     p.wasFar = far;
     const i = rig.add(p, p.colors, far);
     if (i < 0) return;

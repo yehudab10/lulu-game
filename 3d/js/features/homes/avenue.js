@@ -25,13 +25,14 @@ import { rowOf, stateOf } from "../storefronts/index.js";
 export const AV = {
     every: 4.6,              // metres of shopfront per person (at the busiest hour, on MEDIUM / HIGH)
     lane: [0.3, 0.68],       // where on the pavement people walk (0 = its house side, 1 = the kerb): one way | the other
+    near: { low: 10, medium: 18 },      // at most this many drawn whole at once (crowd.js › nearCap; the rest are the ~70-triangle figure).
     chat: -1.1,              // where the talkers stand: this far behind the pavement, in front of the windows
     far: 120,                // further than this from her: not even worked out
     gap: 24,                 // two shops further apart than this (m) start a new row
     line: { slots: 4, step: 9, pace: 0.85 },      // the line at a food shop: places · seconds a place · metres between two
 };
 /** The share of the avenue's people who are out, by the hour (0–24), between the points. */
-export const HOURS = [[0, 0.05], [5.5, 0.03], [6.5, 0.22], [7.5, 0.6], [9, 0.65], [10.5, 0.95], [13, 0.9], [15, 0.9], [17, 1], [18.5, 1], [20, 0.75], [21.5, 0.5], [23, 0.2], [24, 0.05]];
+export const HOURS = [[0, 0.05], [5.5, 0.03], [6.5, 0.22], [7.5, 0.6], [9, 0.65], [10.5, 0.95], [13, 0.9], [15, 0.9], [17, 1], [18.5, 1], [20, 0.7], [21.5, 0.3], [23, 0.12], [24, 0.05]];
 /** Friday: the same morning, twice the hurry, and nobody left by three. */
 export const FRIDAY = [[0, 0.05], [6, 0.3], [7.5, 0.85], [9, 1], [12.5, 1], [14, 0.5], [15, 0.12], [16, 0], [24, 0]];
 /** Food worth standing in line for: the shop's name / list tells. */
