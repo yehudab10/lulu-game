@@ -565,7 +565,7 @@ function chipTick() {
             openApp(chipEl.dataset.tap === "party" ? { party: 1 } : null);
         });
         H.hudSlot("center").appendChild(chipEl);
-        H.objective(chipEl, { prio: H.OBJ.mission + 5, id: "friendask" });      // (ci/hud: a friend waiting for her answer outranks a mission / Ima's list)
+        H.objective(chipEl, { prio: H.OBJ.mission + 5, id: "friendask" });      // (ci/hud: a friend waiting for her answer outranks a mission)
     }
     chipEl.dataset.tap = tap || "";
     chipEl.dataset.ask = ask;

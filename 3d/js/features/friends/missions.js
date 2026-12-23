@@ -1,5 +1,5 @@
 // features/friends — 👯 STAGE 2 step 3: MISSIONS TOGETHER — the API a feature uses so friends can join the thing she's
-// doing (a side job, Ima's list, a road-trip leg, a crime for two, the bank job…). Each feature adopts it in its own
+// doing (a side job, a road-trip leg, a crime for two, the bank job…). Each feature adopts it in its own
 // branch; this file is only the plumbing, on the party's own channel (no new network):
 //
 //   ctx.group.invitable({

@@ -174,7 +174,7 @@ async function body(t, riders) {
   // ── "Start my days here": the hints stop, and turn warm ──
   await g(`(ctx.home.setStartAt({ town: ${JSON.stringify(rec.town)}, key: ${JSON.stringify(rec.id)}, door: { x: ${rec.ax}, z: ${rec.az} }, face: 0, label: ${JSON.stringify(rec.address)} }), ctx.moveout.debug.setDays(40, true), true)`);
   // (dinner's at Ima's: ctx.onegame.home lands her on the family porch — her days start elsewhere now, so go via dinner)
-  await g(`(ctx.onegame.home({ via: "dinner" }), true)`);
+  await g(`(ctx.onegame.home({ family: true }), true)`);
   await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.id === __lulu3d.ctx.town.home.town`, "back at Ima's for dinner", 60000);
   if (!await goIn("Ima's after she moved out")) return;
   const K = await g(`ctx.moveout.debug.room()`);

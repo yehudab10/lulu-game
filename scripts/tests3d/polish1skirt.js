@@ -8,7 +8,7 @@ module.exports = {
   fast: false,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=world,foot,day,town,decor,places,parking,onegame,exits,homes,interiors,phone,shops",
+  query: "&enable=world,foot,town,decor,places,parking,onegame,exits,homes,interiors,phone,shops",
   save2d: { totalCoins: 5130 },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

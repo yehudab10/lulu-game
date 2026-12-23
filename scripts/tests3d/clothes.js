@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "clothes",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,day",
+  query: "&enable=town,law,atmos,world",
   save2d: { totalCoins: 600, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); } finally { W.dropRelayErrors(t); }

@@ -1,6 +1,6 @@
 // features/robbery/data.js — 🦹 every number + line of ROBBERY (roadmap 73, ci/robbery; plan 3d/docs/next/ci-robbery.md).
 // Golden rule 5 › Corruption may pay governs every coin here: a GAMBLE, never a faucet. THE BAR is measured, not guessed:
-// scripts/money-benchmark.mjs puts earn's DECENT honest hour at ~950 (hour 1 ≈ 1,440 with the first job + Ima's list) —
+// scripts/money-benchmark.mjs puts earn's DECENT honest hour at ~950 (hour 1 ≈ 1,440 with the first job) —
 // BAR below, asserted by scripts/tests3d/moneybench.js. A SMALL job (a till, a wallet, a porch, a drawer) is pocket money:
 // well under an honest hour. A BIG job (the fat envelope, the armoured truck, the casino cage) is a real SCORE ONCE —
 // a clean getaway ≈ 2–4 honest hours after Velvel's wash — rare by the world's own schedule (one envelope a played day,
@@ -146,7 +146,7 @@ export const WAYS = {
 //    go) — or prying it (loud; the DYE PACK pops: half the bills turn pink, worthless). The camera above the screen gets her
 //    face either way: a warrant, always. ──
 export const ATM = {
-    fill: [1600, 2300],             // what the truck's round puts in the cassette (seeded: the town + the day) — a MIDDLE job: at best ~an honest hour
+    fill: [1600, 2285],             // what the truck's round puts in the cassette (seeded: the town + the day) — a MIDDLE job: at best ~an honest hour
     left: 0.4,                      // what's left the day(s) after a round (people took cash out) — × the fill
     drain: 0.05,                    // − this × the fill per world hour after the round (10 am), down to `left`
     key: 0.24, pry: 0.5,            // the chance it goes wrong (the alarm → the cop on the beat) — the key / prying

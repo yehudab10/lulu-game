@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 
 module.exports = {
   name: "cars2",
-  query: "&enable=cars,town,foot,world,day,phone,shops,garage,impound,places,cityhall,law,community",
+  query: "&enable=cars,town,foot,world,phone,shops,garage,impound,places,cityhall,law,community",
   save2d: { totalCoins: 400, cruiseUnlocked: true, ownedSkins: ["pink", "purple", "orange"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" } },
   async run(t) {

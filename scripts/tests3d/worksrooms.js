@@ -3,7 +3,7 @@
 // eleven visits leave nothing behind. WORKS_WHAT=bakery,chess (only these) · WORKS_UP=1 · WORKS_THEIRS=1 (with --shots)
 const UP = !!process.env.WORKS_UP, ALL = ["grocery", "pickleshop", "bakery", "laundromat", "hathospital", "kugelcounter", "chess", "gloves", "umbrellas", "picklemuseum", "pigeonhotel"], ONLY = (process.env.WORKS_WHAT || "").split(",").filter(Boolean);
 module.exports = {
-  name: "worksrooms", viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=works,bigidea,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,homes,realestate,together", save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: UP ? "low" : "medium" }, f: { meta: { tutorialDone: true } } },
+  name: "worksrooms", viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=works,bigidea,coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems,homes,realestate,together", save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: UP ? "low" : "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, D = `__lulu3d.ctx.works.debug`, LOT = "midwood:lot1", P = `${D}.TP["${LOT}"].p`, S = `${P}.debug.S`, tag = UP ? "up-" : "", R = `window.__interiors.room`;
     await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "cruise starts"); await g(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.atmos.debug.time("noon"), ctx.town.load("midwood"), true)`);

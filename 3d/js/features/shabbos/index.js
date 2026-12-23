@@ -199,7 +199,7 @@ on("state", ({ to }) => {
 on("boot", () => {
     const base = ctx.trip;
     ctx.trip = {
-        get prio() { return R.active ? H.OBJ.timed : base ? base.prio : null; },      // (ci/hud: the countdown outranks Ima's list on a phone)
+        get prio() { return R.active ? H.OBJ.timed : base ? base.prio : null; },      // (ci/hud: the countdown outranks everything but a chase on a phone)
         progress() {
             if (!R.active) return base ? base.progress() : 1;
             if (R.phase !== "drive") return 1;

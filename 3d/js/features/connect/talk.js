@@ -21,10 +21,10 @@ import { current } from "../interiors/engine.js";
 import { HOOKS as CROWD } from "../homes/crowd.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { TELL } from "../react/data.js";
+import { holyNow } from "../storefronts/hours.js";
 import { S as CS, C, debugLast, whenNear, thank } from "./index.js";
 import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
-import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
-import { init as initList } from "./list.js";
+import { LEADS, SEND, leadById, pinOf, pickLead } from "./leads.js";
 import { pickStanding } from "./standing.js";
 import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin, stageOf, bindGame } from "./favors.js";
 
@@ -42,6 +42,7 @@ export const TUNE = {
     standGap: 150, standAgain: 6 * 3600000, hiStand: 0.5, roomStand: 0.35,      // s between two · ms before the same one · how often (standing.js)
     leadGap: 100,          // s between two leads
     again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
+    sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
     card: 2,               // "You heard about": at most this many on the Map
     tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
@@ -49,7 +50,7 @@ export const TUNE = {
 const OFF = /[?&]talk=0/.test(location.search);
 if (!CS.talk || typeof CS.talk !== "object") CS.talk = {};
 const S = CS.talk;
-for (const [k, v] of Object.entries({ tales: [], told: {}, been: {}, stand: {}, favors: {}, hi: 0, rich: 0 })) if (S[k] == null || typeof S[k] !== typeof v || Array.isArray(v) !== Array.isArray(S[k])) S[k] = v;
+for (const [k, v] of Object.entries({ tales: [], told: {}, been: {}, stand: {}, favors: {}, sent: [], hi: 0, rich: 0 })) if (S[k] == null || typeof S[k] !== typeof v || Array.isArray(v) !== Array.isArray(S[k])) S[k] = v;
 S.tales = S.tales.filter(r => r && byId(r.id));
 
 const K = { roomAt: -1e9, leadAt: -1e9, standAt: -1e9, favorAt: -1e9, last: null, log: [] };
@@ -145,6 +146,22 @@ function favor(room, name, o = {}) {
     note("favor", { id: f.id, st: "asked", text: ask }); emit("connect:favor", { id: f.id, st: "asked" });
     return ask;
 }
+/** Ima, once Lulu has eaten, her first dinners at home: go somewhere you've never been, and the light on the Map leads there (one tap puts
+ *  it away). A different place each time, only in this town, never late, never on Shabbos. → { line, then } | "" (decor/hours.js › words) */
+function sendOut() {
+    const town = ctx.town && ctx.town.active ? ctx.town.id : "", h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 19;
+    if (!live() || !town || C.stat("homeDinners") > TUNE.sendDinners || h > 21 || holyNow()) return "";
+    const L = LEADS.filter(l => SEND[l.id] && l.tier <= tierNow() && !S.sent.includes(l.id) && !l.done(LC) && (!l.when || l.when(LC)) && String(pinOf(l, town)).startsWith(town + ":") && ctx.pins && ctx.pins.get(pinOf(l, town)));
+    const l = L[0];
+    if (!l) return "";
+    return { line: `You ate? Good. Now ${SEND[l.id]}!`, then() {
+        const pin = pinOf(l, town); onMap(pin);
+        S.sent.push(l.id); S.told[l.id] = { at: now(), n: ((S.told[l.id] || {}).n || 0) + 1 }; saveSoon();
+        if (!(ctx.pins.target && ctx.pins.target())) ctx.pins.ping(pin, { from: "dinner" });
+        note("lead", { id: l.id, kind: "ima", text: SEND[l.id], where: "dinner" }); emit("talk:lead", { id: l.id, kind: "ima", where: "dinner" });
+    } };
+}
+on("boot", () => { if (ctx.houseHours) ctx.houseHours.words.push(sendOut); });
 const onMap = pin => { try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); return true; } } catch (e) { console.warn("[talk] pin", pin, e); } return false; };
 // (the moment itself, wherever it is; done before anybody asked = nobody asks)
 for (const f of FAVORS) on(f.on, e => {
@@ -273,8 +290,6 @@ on("boot", () => {
     }, 0);
 });
 
-on("boot", () => { try { initList(); } catch (e) { console.error("[talk] list", e); } });
-
 // ── 🗺️ "You heard about": the last few, on the Map till she's been (a card, not an app: tap one → it leads her there) ──
 function heard() {
     if (!live()) return [];
@@ -322,5 +337,5 @@ ctx.talk = {
     /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
     waiting: kind => live() && !!tale(kind, { peek: true }),
     debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
-        reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, favors: {}, hi: 0, rich: 0 }); K.favorAt = K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
+        reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, favors: {}, sent: [], hi: 0, rich: 0 }); K.favorAt = K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };

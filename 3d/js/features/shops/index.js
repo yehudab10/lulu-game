@@ -39,14 +39,6 @@ retireTab("bling");      // ✨ Refael's Bling Bay (bling.js) — the old counte
 // the pause menu: the same directions mid-run (it closes back to the pause menu)
 addMenuItem("pause", { id: "whereShop", order: 37, group: "tools", label: "🛍️ Where to shop", action: () => openGuide(showPauseMenu) });
 
-// Ima's list can send a new player to the lot (once a day, like every list item — features/day)
-on("boot", () => {
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: "moishe", kind: "event", ev: "shops:open", icon: "🚗",
-        text: "Say hi to Uncle Refael (his car lot)", ima: "stop by Uncle Refael's car lot in town — he won't say he misses you. He does" });
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: "makolet", kind: "event", ev: "shops:makolet", icon: "🥛", place: "makolet",
-        text: "Milk from the makolet in town (Zissy's / Yanky's)", ima: "pick up milk at the makolet in town — and NOTHING else, I know you" });
-});
-
 ctx.shops = {
     guide: openGuide, places, dest, setDest, openLot, openGarage, openCounter, openBling, enterShop,
     /** Is (x, z) on a car lot (open ground inside the block: unstuck + the watchdog)? */

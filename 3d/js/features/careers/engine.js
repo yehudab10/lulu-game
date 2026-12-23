@@ -524,7 +524,7 @@ hook("hud", dt => {
     if (st === "title") { clearChip(); return; }                 // (between runs: the shift waits in the save)
     if (abroad()) return void endShift("abroad");
     if (shabbosNow()) return void endShift("shabbos");
-    if (st === "interior") { chipTick(sh, true); return; }          // (a room: the clock waits, but what she's on stays on the screen: Ima's list said "go bowling" in the middle of her shift)
+    if (st === "interior") { chipTick(sh, true); return; }          // (a room: the clock waits, but what she's on stays on the screen)
     if (!playing) { clearChip(); return; }                        // (a cutscene: the clock waits)
     if (chasing()) {
         if (ROLES[sh.role].outlaw) { if (!K.quiet && ROLES[sh.role].L.caught) H.toast(`${ROLES[sh.role].icon} ${ROLES[sh.role].L.caught}`, "", { key: "careers", prio: 3 }); endShift("chase"); return; }

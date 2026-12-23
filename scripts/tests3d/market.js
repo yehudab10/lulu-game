@@ -13,7 +13,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "market",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,law,atmos,world,day,perks,seasons,market,playershops",
+  query: "&enable=town,law,atmos,world,perks,seasons,market,playershops,purpose",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); } finally { W.dropRelayErrors(t); }
@@ -139,13 +139,10 @@ module.exports = {
     await g(`(__interiors.room.leave(), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "back out on the street", 20000);
 
-    // ════ 7. Ima's shopping: three things → the cart → the self-checkout → the list ticks ════
-    await g(`(ctx.day.list(), ctx.day.debug.DAY.list.includes("glattmahal") || ctx.day.debug.DAY.list.push("glattmahal"), ctx.day.debug.activate(), true)`);
-    t.check("📝 Ima's list can send her here (the list item exists)", await g(`ctx.day.list().some(x => x.id === "glattmahal" && !x.done)`));
-    const idle = await g(`(() => { const S = ctx.day.debug.S, was = S.active; S.active = false; const on = ctx.market.debug.SL.onList(); S.active = was; return { on, back: ctx.market.debug.SL.onList() }; })()`);
-    t.check(`…only while the day runs ("not today" / home: no rings, nothing charged for a list that can't tick) (${JSON.stringify(idle)})`, idle.on === false && idle.back === true);
-    const beam = await g(`(() => { const t = ctx.day.debug.target(), s = ctx.town.spot("market"), m = ctx.town.spot("makolet"); return { kind: t && t.kind, at: t && t.x != null && [s, m].some(q => q && Math.hypot(t.x - q.x, t.z - q.z) < 0.5) }; })()`);
-    t.check(`…and in town the list's light column stands over a door it needs (${JSON.stringify(beam)})`, beam.kind === "spot" && beam.at);
+    // ════ 7. Mrs. Fruchter's shopping: three things → the cart → the self-checkout → she did it ════
+    t.check("nobody asked her: no shopping, nothing at the till", await g(`ctx.market.debug.SL.onList() === false && ctx.market.debug.SL.owed() === false`));
+    await g(`(ctx.purpose.debug.ERRANDS.A.shop = { at: Date.now(), week: 0, done: 0 }, true)`);
+    t.check("🙋 she said yes to Mrs. Fruchter: it is hers to do", await g(`ctx.market.debug.SL.onList()`));
     await g(`(ctx.market.debug.OUT.at = null, true)`);
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`); await t.frames(4); await W.moved(t);
     await g(`(ctx.market.debug.room.SEASON.force = "pesachPrep", true)`);
@@ -165,8 +162,7 @@ module.exports = {
     await use("kiosk");
     await t.until(`${R}.busy === false && __lulu3d.ctx.market.debug.SL.paid()`, "the self-checkout pays", 20000);
     const W3 = await coins();
-    t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, the list item is done (+25 from Ima's list: ${W3 - W2})`, W3 === W2 - total + 25 && await g(`ctx.day.done("glattmahal")`) && await ev(/market:shopping/) === 1);
-    t.check(`…and the shopping still costs more than the list pays (a sink: ${total} > 25)`, total > 25);
+    t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, nothing back, and the favor is done (${W3 - W2})`, W3 === W2 - total && await g(`ctx.purpose.debug.ERRANDS.stateOf("shop")`) === "done" && await ev(/market:shopping/) === 1);
     await t.shot("shopping-paid");
     await g(`(__interiors.room.leave(), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "out again", 20000);

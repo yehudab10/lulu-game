@@ -18,7 +18,7 @@ const MP = `&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
 module.exports = {
   name: "arcade2",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,day,party,foot,homes,openworld,interiors,decor,clothes,pets" + MP,
+  query: "&enable=town,law,atmos,world,party,foot,homes,openworld,interiors,decor,clothes,pets" + MP,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {
     const guests = [];

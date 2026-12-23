@@ -10,7 +10,7 @@ const D = `ctx.coneypark.debug`, S = `${D}.coaster.S`, WS = `${D}.wheel.S`, H = 
 function make(friends, second = false) {
   let relay = null;
   const name = friends ? "coneyparkpals" : second ? "coneyparkmp2" : "coneyparkmp", PORT = (friends ? 24300 : second ? 26500 : 22100) + (process.pid % 20000);
-  const Q = `&enable=coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,multiplayer,together,openworld${friends ? ",party" : ""}&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
+  const Q = `&enable=coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems,multiplayer,together,openworld${friends ? ",party" : ""}&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
   const S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
   const run = async (t, guests) => {
     const A = hostPage(t); A.label = "A";

@@ -9,7 +9,7 @@ module.exports = {
   name: "homeperf",
   fast: false,     // (it measures draws / pictures per frame: the old clock — scripts/smoke3d.js › THE FAST TEST CLOCK)
   viewport: { width: 844, height: 390 },
-  query: "&enable=world,foot,day,town,decor,exits,community",
+  query: "&enable=world,foot,town,decor,exits,community",
   save2d: { totalCoins: 300 },
   async run(t) {
     const g = t.game;

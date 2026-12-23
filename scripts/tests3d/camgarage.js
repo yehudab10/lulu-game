@@ -50,7 +50,7 @@ function analyse(all) {
 module.exports = {
   name: "camgarage",
   viewport: { width: 390, height: 844 },
-  query: "&enable=world,foot,day,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts,interiors,cars,shops,garage",
+  query: "&enable=world,foot,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts,interiors,cars,shops,garage",
   save2d: { totalCoins: 400, cruiseUnlocked: true, ownedSkins: ["pink", "purple"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

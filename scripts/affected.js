@@ -77,7 +77,7 @@ for (const id of features) for (const f of featFiles[id]) {
 const enables = t => new Set((testSrc[t].match(/enable=([a-z0-9,_-]+)/g) || []).flatMap(m => m.slice(7).split(",")));
 function testsFor(id) {
   const out = new Map();
-  const svc = [...services[id]];
+  const svc = [...(services[id] || [])];      // (a feature taken out whole has none left)
   for (const t of tests) {
     const src = testSrc[t];
     let why = null;

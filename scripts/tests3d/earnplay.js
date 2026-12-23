@@ -1,6 +1,6 @@
 // 💰 ci/earn — A SCRIPTED PLAY-THROUGH (the coordinator, 2026-11-29: "tell me the measured casual and mixed figures from an
 // actual scripted play-through, not the sum of caps"). A bot plays a session like a person:
-//   • starts at HOME on foot with Ima's list (the title's ▶ PLAY), walks Midwood's real sidewalks at a walking pace, drives
+//   • starts at HOME on foot (the title's ▶ PLAY), walks Midwood's real sidewalks at a walking pace, drives
 //     its real streets at ~25 mph (turning at random crossings), cruises the highway on the lane-holding autopilot (part of
 //     the time steering for coin trails), and goes back into town by its exit
 //   • reacts ONLY to what a player would see: the ✋ prompt she's standing at (TAKE A SHIFT, PICK UP THE…, LEND A HAND,
@@ -10,7 +10,7 @@
 //     straight lines between points in town (no pathfinding; slower speeds make up for the detours); no crashes / cops
 //     (invulnerable + law held — a real player's good-day bonus is NOT certain); hustle side jobs aren't played (they're
 //     the same before and after)
-// The SAME script runs twice: BEFORE (the old pays — Ima's list 15 / 40, favours ½, no good day — and features/earn off)
+// The SAME script runs twice: BEFORE (the old pays — favours ½, no good day — and features/earn off)
 // and AFTER. Coins are counted from the `coin` events by source. The casual session (10 min) always runs; the mixed hour
 // runs with EARNPLAY=mixed (≈ 2 × 60 game minutes — long).
 const MIXED = /mixed/.test(process.env.EARNPLAY || "");
@@ -102,7 +102,6 @@ function install() {
   return Promise.all([import("./js/core/ctx.js"), import("./js/features/town/plan.js")]).then(([m, PLm]) => {
     const ctx = m.ctx, { PL, movesFrom, nodeAhead, nodeAlong } = PLm;
     const B = window.__bot = { t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg: null, w: null, goto: null, inside: 0, restT: 0, done: false };
-    const OLD = { item: 15, home: 40, good: 0 };
     let NEW = null, JOBS_NEW = null;
     const realEnabled = ctx.enabled;
     const rnd = () => Math.random();
@@ -112,14 +111,13 @@ function install() {
     const take = (k, key) => { const dk = "take:" + key; if (B.decided.has(dk)) return B.decided.has("yes:" + key); B.decided.add(dk); const y = rnd() < (B.cfg.take[k] || 0); if (y) { B.decided.add("yes:" + key); B.did[k] = (B.did[k] || 0) + 1; } return y; };
     B.reset = cfg => {
       Object.assign(B, { orderCost: 0, hwM: 0, t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
-      // a fresh real day for every daily cap (the test's own: the earn ledgers, Ima's list, homes)
+      // a fresh real day for every daily cap (the test's own: the earn ledgers, homes)
       try { const E = ctx.earn && ctx.earn.debug && ctx.earn.debug.E; if (E) for (const k of Object.keys(E)) if (k !== "seen" && k !== "since") delete E[k]; if (E) E.seen = {}; } catch (e) { }
-      try { const D = ctx.day.debug.DAY; D.day = -1; D.list = []; } catch (e) { }
       // BEFORE: the old pays, features/earn asleep
-      if (!NEW) { NEW = Object.assign({}, ctx.day.PAY); JOBS_NEW = JSON.parse(JSON.stringify(ctx.homes.jobs().table)); }
+      if (!NEW) { NEW = true; JOBS_NEW = JSON.parse(JSON.stringify(ctx.homes.jobs().table)); }
       const T = ctx.homes.jobs().table;
-      if (cfg.when === "before") { Object.assign(ctx.day.PAY, OLD); for (const k of Object.keys(T)) T[k].pay = Math.max(1, Math.round(JOBS_NEW[k].pay / 2)); ctx.enabled = id => id === "earn" ? false : realEnabled(id); }
-      else { Object.assign(ctx.day.PAY, NEW); for (const k of Object.keys(T)) if (JOBS_NEW[k]) T[k].pay = JOBS_NEW[k].pay; ctx.enabled = realEnabled; }
+      if (cfg.when === "before") { for (const k of Object.keys(T)) T[k].pay = Math.max(1, Math.round(JOBS_NEW[k].pay / 2)); ctx.enabled = id => id === "earn" ? false : realEnabled(id); }
+      else { for (const k of Object.keys(T)) if (JOBS_NEW[k]) T[k].pay = JOBS_NEW[k].pay; ctx.enabled = realEnabled; }
       return true;
     };
     B.start = () => { B.mode = "walk"; return true; };
@@ -248,9 +246,6 @@ function install() {
         seen("shop", "shop:" + lbl);
         if (take("shop", "shop:" + lbl)) { try { o.ent.act(); B.inside = 20; B.w = null; log("in " + lbl); } catch (e) { } return; }
       }
-      // she follows Ima's list (the chip + the light column) — some players do, some don't (the persona's chance, once a session)
-      const tg = B.follow && ctx.day && ctx.day.debug && ctx.day.debug.target ? ctx.day.debug.target() : null;
-      if (tg && tg.x != null && tg.kind !== "home" && Math.hypot(tg.x - F.pos.x, tg.z - F.pos.z) < 450) { B.w = null; goTo(dt, tg.x, tg.z, 2.2, true, 2.5); return; }
       walk(dt, 1.5, true);
     }
     function inCarTick(dt) {
@@ -290,7 +285,7 @@ function install() {
         if (take("depot", "depot:" + rest) && ctx.earnDeliveries) { const r = ctx.earnDeliveries.take(); log("depot " + r); }
       }
     }
-    B.dinner = () => { B.mode = ctx.day && ctx.day.complete && !ctx.day.home ? "dinner" : "done"; if (B.mode === "dinner") { toFoot(); B.dinT = 0; } return true; };
+    B.dinner = () => { B.mode = "done"; return true; };
 
     m.hook("hud", dt => {
       if (!B.cfg || B.mode === "idle" || B.mode === "done") return;
@@ -301,13 +296,6 @@ function install() {
         if (ctx.dialogOpen) { const b = document.querySelector("#dialog button.opt"); if (b) b.click(); else document.querySelector("#dialog") && document.querySelector("#dialog").click(); return; }
         if (ctx.state === "interior") { B.inside -= dt; if (B.inside <= 0 && window.__interiors && window.__interiors.room && window.__interiors.room.ready) { window.__interiors.room.leave(); B.inside = 5; } return; }
         if (B.mode === "entering") return;
-        if (B.mode === "dinner") {
-          B.dinT += dt;
-          const P = ctx.places && ctx.places.home && ctx.places.home.park;
-          if (!P || ctx.day.home || B.dinT > 240) { B.mode = "done"; return; }
-          if (ctx.state === "footRun") goTo(dt, P.x, P.z, 2.2, true, 2);
-          return;
-        }
         if (B.mode === "highway") return highwayTick(dt);
         if (B.mode === "walk") { if (ctx.state !== "footRun") { if (ctx.state === "playing") toFoot(); return; } return onFootTick(dt); }
         if (B.mode === "drive") { if (ctx.state === "footRun") { if (ctx.earnOdd && ctx.earnOdd.carrying) return onFootTick(dt); toCar(); return; } if (ctx.state !== "playing") return; return inCarTick(dt); }

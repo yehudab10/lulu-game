@@ -9,7 +9,7 @@ module.exports = {
   name: "favors",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=connect,talk,discover,interiors,town,foot,places,farm,world,useit,subway,qtrain,coney,manhattan,cameos,law,phone,pins,day,unstuck,market,atmos",
+  query: "&enable=connect,talk,discover,interiors,town,foot,places,farm,world,useit,subway,qtrain,coney,manhattan,cameos,law,phone,pins,unstuck,market,atmos",
   save2d: { totalCoins: 900, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", wanted: ["evading the law"] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

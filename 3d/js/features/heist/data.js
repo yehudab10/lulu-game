@@ -60,7 +60,7 @@ export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.
 export const PLANS = [
     { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
     { id: "classic", emoji: "🏎️", name: "THE CLASSIC", stars: 3, mul: 1.0, blurb: "in, out, floor it · ★★★ · 1× take" },
-    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.35, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · 1.35× take" },
+    { id: "loud", emoji: "🚀", name: "THE LOUD ONE", stars: 4, mul: 1.28, nitro: true, blurb: "a full nitro tank + a LOT of cops · ★★★★ · 1.28× take" },
 ];
 
 // ── tuning ────────────────────────────────────────────────────────────────

@@ -5,7 +5,7 @@ const OWN = (town, address, o) => Object.assign({ town, address, label: "house",
 const CASH = "midwood:-27:58", MORT = "midwood:-178:191", LOAN = "lakewood:166:88", DONE = "lakewood:212:88", STAYS = "midwood:-14:58", ODD = "midwood:9999:9999";
 const L = JSON.stringify;
 module.exports = {
-  name: "realestategone", viewport: { width: 640, height: 360 }, query: "&enable=town,realestate,bank,works,bigidea,homes,foot,world,day,phone",
+  name: "realestategone", viewport: { width: 640, height: 360 }, query: "&enable=town,realestate,bank,works,bigidea,homes,foot,world,phone",
   save2d: { totalCoins: 1000, cruiseUnlocked: true, cruisePlayed: true },
   save3d: { f: {
     home: { startAt: { town: "midwood", key: CASH, label: "175 Avenue L", door: { x: 1, z: 1 }, face: 0 } },

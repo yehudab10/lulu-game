@@ -575,7 +575,7 @@ function* build(rt) {
     // ── the pyramid of cans + its sign ──
     buildPyramid(rt, M);
 
-    // ── Ima's list: today's three things glow on the shelves (list.js) ──
+    // ── somebody's shopping: today's three things glow on the shelves (list.js) ──
     rt.data.listMarks = [];
     if (SL.onList()) {
         const things = SL.things(), spots = SL.SPOTS;
@@ -608,7 +608,7 @@ function* build(rt) {
         label: () => rt.data.ticket ? (rt.data.called ? "🎟️ Step up: thirty-seven, that's you!" : "🎟️ Wait with number 37 (now serving 12)") : "🎟️ Take a number (the deli)",
         action: () => takeNumber(rt) });
     rt.hot({ id: "line", x: LANES[2] - 0.95, z: LANE_Z1 - 1.2 - nLine * 1.75 + 0.4, r: 1.2, who: "cashier",
-        label: () => SL.owed() ? `🛒 Pay for ${SL.whose()}'s shopping · ${SL.total()} 💰 (lane 3)` : "💬 Ask the line how long",
+        label: () => SL.owed() ? `🛒 Pay for ${SL.whose()}'s shopping · ${SL.total()} 💰` : "💬 Ask the line how long",
         action: () => checkout(rt, "line") });
     rt.hot({ id: "kiosk", x: KIOSK.x, z: KIOSK.z + 0.8, r: 0.8,
         label: () => SL.owed() ? `🖥️ Self-checkout · ${SL.total()} 💰` : "🖥️ Try the self-checkout",
@@ -779,7 +779,7 @@ function takeNumber(rt) {
     return openCounter(rt, "mktDeli", "deli", "deli");
 }
 
-// ── 📝 Ima's list: grab → the cart → pay ─────────────────────────────────
+// ── 🛒 somebody's shopping: grab → the cart → pay ─────────────────────────────────
 function grab(rt, th) {
     if (!SL.onList() || SL.got(th.id)) return;
     SL.take(th.id);
@@ -792,7 +792,7 @@ function grab(rt, th) {
     emit("market:list", { id: th.id, left: left.length });
 }
 /** The till: the line that never moves (wait it out) or the self-checkout (which also never works, then does). Pays for
- *  Ima's things (golden rule 13: whatever she has, nothing she owes blocks it — "not now" goes back to the store). */
+ *  Mrs. Fruchter's things (golden rule 13: whatever she has, nothing she owes blocks it — "not now" goes back to the store). */
 async function checkout(rt, where) {
     const c = rt.byId.cashier;
     if (!SL.owed()) {
@@ -826,7 +826,7 @@ async function checkout(rt, where) {
         rt.bubble(i === 1 ? LINES.selfcheck[2] : "Thank you for shopping at Glatt Mahal! Bag's in the bag.", i === 1 ? rt.lulu.obj : (c ? c.p.obj : rt.lulu.obj), 2.6);
         if (rt.data.inCart) { rt.data.cart.remove(rt.data.inCart); rt.data.inCart = fillCart(rt.data.cart, 8, rt.data.cm); }
         emit("stat", { id: "marketShops", n: 1 });
-        emit("market:shopping", { total, town: townId() });       // (features/day: Ima's list item ticks)
+        emit("market:shopping", { total, town: townId() });       // (features/purpose: she did it)
     } finally { rt.busy = false; }
 }
 

@@ -1,7 +1,7 @@
 // 🏗️👭 A town's lot for everybody (features/works), two real pages on the LOCAL relay: what one of them says out loud in Midwood goes up on the
 // other's Midwood too: whose it is, as far along, and it can't be torn down by the other. (Coney's rides: workspals.)
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js"), W = require("../lib/qawatch.js"), PORT = 31900 + (process.pid % 20000);
-const D = `__lulu3d.ctx.works.debug`, LOT = "midwood:lot2", S = `${D}.TP["${LOT}"].p.debug.S`, Q = `&enable=works,bigidea,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,homes,multiplayer,together,openworld,accounts&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
+const D = `__lulu3d.ctx.works.debug`, LOT = "midwood:lot2", S = `${D}.TP["${LOT}"].p.debug.S`, Q = `&enable=works,bigidea,coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems,homes,multiplayer,together,openworld,accounts&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
 module.exports = {
   name: "workstownpals", viewport: { width: 844, height: 390 }, query: Q, save3d: S3, save2d: { totalCoins: 9000, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {

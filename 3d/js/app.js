@@ -492,13 +492,13 @@ function updateHud(dt) {
     H.setScore(G.score);
     H.setBoost(G.boost);
     // (a trip label of null = the open road: the next exit + how far; ctx.trip.prio = how much it matters on a phone's
-    // objective line — a town's street name a little less than Ima's list, a story leg / the Shabbos countdown more)
+    // objective line — a town's street name least of all, a story leg / the Shabbos countdown more)
     // The sign at the top (ci/exitsign): a town's street blade, JFK / a rest area's own sign, a trip leg / countdown, or
     // the open road's next-exit guide sign — one element, drawn like the real thing (hud.js › setSign).
     const tr = ctx.trip, tl = tr ? tr.label() : null;
-    if (tr && tr.blade) { const b = tr.blade(); H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "blade", name: b.street, sub: b.town, frac: null }, dt); }
+    if (tr && tr.blade) { const b = tr.blade(); H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.trip); H.setSign({ kind: "blade", name: b.street, sub: b.town, frac: null }, dt); }
     else if (tl == null) { H.tripPrio(0); let sg; try { sg = roadSign(car.s); } catch (e) { sg = { kind: "hw", name: "Highway", frac: null }; } H.setSign(sg, dt); }
-    else { H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "route", name: tl, frac: tr.progress(), loud: 0 }, dt); }
+    else { H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.trip); H.setSign({ kind: "route", name: tl, frac: tr.progress(), loud: 0 }, dt); }
     // (a room's plaque — hud.js › roomSign — holds the top band for its few seconds, even over a phone's objective line)
     if (H.roomSignUp()) H.tripPrio(99);
     let hint = "";

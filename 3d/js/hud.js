@@ -4,7 +4,6 @@ import { sfxMove, sfxSelect, coinChimeAgo } from "./audio.js";
 import { ui } from "./core/uisfx.js";
 import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
-import { store, saveSoon } from "./core/save.js";
 import { promptLabel } from "./core/labels.js";
 
 const $ = id => document.getElementById(id);
@@ -459,7 +458,7 @@ export function banner(html, ms = 2200, opts = {}) {
  *  full banner there drew under them for its first seconds on a phone) or centre stage (a countdown, a cutscene…). */
 const bannerCompact = () => document.body.classList.contains("in-play") || document.body.classList.contains("lulu-interior");
 // (ci/lookpass2-banner: a place's title card that couldn't go on the road sign — a town's WELCOME while the sign is folded
-//  under Ima's list — sat mid-screen on a phone held sideways, right over the town's own 3D welcome sign at the kerb.
+//  under a chip — sat mid-screen on a phone held sideways, right over the town's own 3D welcome sign at the kerb.
 //  Sideways on a touch screen it docks top-left under the hearts instead: the road ahead — the sign's on its right — stays
 //  clear. Upright it already carries on the left column.)
 const sideDock = () => document.body.classList.contains("touch") && innerWidth > innerHeight;
@@ -559,7 +558,7 @@ export function notifyTick(dt) {
 
 // ── keep clear (ci/hudfit) ───────────────────────────────────────────────
 // A few HUD pieces have no fixed room: what sits around them depends on the screen and on what else is up (the
-// pills wrap, 📝 Ima's list grows a line, a phone text arrives). ~5× a second each is nudged — only as far as it
+// pills wrap, a chip grows a line, a phone text arrives). ~5× a second each is nudged — only as far as it
 // must — off the pieces it would sit on: the feature stacks under the pills, the "center" stack (the WELCOME
 // banner, task chips) under the trip bar + the left / right chips, the ✋ prompt and the controller's hint up
 // off the speedo / the touch buttons / each other. The nudge is the CSS `translate` property (`data-fit-dy`), so it
@@ -609,11 +608,11 @@ const SIDES_WIDE = ["#slot-left > *:not([data-fit=self])", "#slot-right > *:not(
 export const PORTRAIT = matchMedia("(max-aspect-ratio: 1/1)");
 const BOTTOM = ["#hud .hud-br .speedo", "#touch .tbtn", "#stickBase", "#touchExtra > *"];
 // ── THE PLAY HUD'S LAYOUT CONTRACT (ci/hud, 2026-11-26) ─────────────────────────────────────────────────────────
-// The owner's friend's Android, upright, on the highway: a 2× coins pill + Ima's list + a chase + a robbery to foil + a
+// The owner's friend's Android, upright, on the highway: a 2× coins pill + a chase + a robbery to foil + a
 // timed delivery + their meters, each a full-size chip of its own — the road and Lulu's car under them. So:
 //   • a TOP BAND (hearts, coins, the 📱 phone) and a BOTTOM BAND (the touch controls), as before;
 //   • ONE OBJECTIVE LINE right under the top band: what matters most right now, by a fixed priority (OBJ: a chase >
-//     a timed job > a mission / a robbery to foil > an errand > Ima's list > a bonus > info). Everything else that's on
+//     a timed job > a mission / a robbery to foil > an errand > a town's street name (trip) > a bonus > info). Everything else that's on
 //     folds into a small icon BADGE on that same line (a tap shows it for a few seconds; the 📱 has the detail).
 //     Its meters live inside its line. On a phone that is the only full chip (a tablet 2, a big screen / TV 3, one
 //     compact line each, at the top of the centre stack);
@@ -624,7 +623,7 @@ const BOTTOM = ["#hud .hud-br .speedo", "#touch .tbtn", "#stickBase", "#touchExt
 //   H.objective(el, { prio: H.OBJ.timed, icon: "🥔", badge: ".tm" })      (badge: a selector / fn → a short text;
 //                                                                          false = no badge when folded)
 // Test: scripts/tests3d/hudworst.js (every chip at once, 12 screen sizes) + hudfit.js; calm counts the full chips.
-export const OBJ = { chase: 50, timed: 40, mission: 30, errand: 20, list: 10, bonus: 5, info: 2 };
+export const OBJ = { chase: 50, timed: 40, mission: 30, errand: 20, trip: 9, bonus: 5, info: 2 };
 const OB = { list: [], seq: 0, line: null, main: null, badges: null, pin: null, pinT: 0, phone: false, full: 0, dirty: false, tripP: 0, tripWins: false };
 /** How much the trip bar matters now (app.js, from ctx.trip.prio): 0 on the open road (just where the next exit is), 9 a town's
  *  street name, a story leg / the Shabbos countdown more. On a phone it's shown when nothing outranks it. */
@@ -723,34 +722,15 @@ export function objective(e, opts = {}) {
 // screen and seems impossible to remove"). THE ONE GESTURE for every persistent line on the objective line:
 //   • a tap / click on the chip (it wears a small drawn tuck mark) folds it into the 📱 — gone from the screen;
 //   • a controller / keyboard: 📱 › Messages › "On my screen" lists every line that can go, each a Put away / Show button;
-//   • it comes back from that same 📱 row (Ima's list: its own row too). Nothing re-shows it on its own, except:
-//       – a chip registered with { away: { stamp } } is SAVED away (lulu3dSave › hudaway) for as long as its stamp holds
-//         (Ima's list: today's date) — a NEW stamp (tomorrow's list) shows once for PEEK seconds, then goes back away;
-//       – any other chip is away for as long as it stays on: when its cause ends (the chip goes quiet) the next one is news.
+//   • it comes back from that same 📱 row. Nothing re-shows it on its own; it is away for as long as it stays on: when its cause ends
+//     (the chip goes quiet) the next one is news.
 //   • never: a chase / a timed job (prio ≥ OBJ.timed) or a chip registered { away: false } — the urgent stays.
-const PEEK = 8;
-const AWS = () => store("hudaway", { away: {} });
-function stampOf(o) { try { const s = o.away && typeof o.away === "object" && o.away.stamp; return typeof s === "function" ? s() : s != null ? s : null; } catch (e) { return null; } }
-const saved = o => !!(o.away && typeof o.away === "object");
-/** Is this chip put away right now? (saved ones: by id + stamp, with the new stamp's one short peek) */
-function isAwayObj(o) {
-    if (!o.away) return false;
-    if (!saved(o)) return !!o.tucked;
-    const rec = AWS().away[o.el.dataset.obj];
-    if (!rec) return false;
-    const st = stampOf(o);
-    if (rec.s === st) return true;
-    // (a new list: shown once, briefly — then back where she left it)
-    if (!o.peekT) o.peekT = NT.now + PEEK;
-    if (NT.now < o.peekT) return false;
-    rec.s = st; o.peekT = 0; saveSoon();
-    return true;
-}
+/** Is this chip put away right now? */
+const isAwayObj = o => !!(o.away && o.tucked);
 function putAwayObj(o, fly) {
     if (!o || !o.away) return false;
     if (fly && o.el.isConnected) foldToPhone(o.el);
-    if (saved(o)) { AWS().away[o.el.dataset.obj] = { s: stampOf(o), t: Date.now() }; saveSoon(); }
-    o.tucked = true; o.peekT = 0;
+    o.tucked = true;
     try { ui("close"); } catch (e) { /* no sound */ }
     OB.dirty = true; layoutObjectives();
     return true;
@@ -769,28 +749,17 @@ function foldToPhone(e) {
     setTimeout(() => { g.remove(); if (ph) { ph.classList.remove("obj-got"); void ph.offsetWidth; ph.classList.add("obj-got"); setTimeout(() => ph.classList.remove("obj-got"), 700); } }, 440);
 }
 const findObj = id => OB.list.find(o => o.el.isConnected && o.el.dataset.obj === id);
-/** Put a line away by its id (📱, tests) — or a saved one that isn't on screen right now (its stamp: `stamp`). */
-export function putAway(id, stamp) {
-    const o = findObj(id);
-    if (o) return putAwayObj(o, false);
-    if (stamp !== undefined) { AWS().away[id] = { s: stamp, t: Date.now() }; saveSoon(); return true; }
-    return false;
-}
-/** Bring a put-away line back (📱 "Show", Ima's list's row). */
+/** Put a line away by its id (📱, tests). */
+export function putAway(id) { const o = findObj(id); return o ? putAwayObj(o, false) : false; }
+/** Bring a put-away line back (📱 "Show"). */
 export function showAgain(id) {
     let any = false;
-    if (AWS().away[id]) { delete AWS().away[id]; saveSoon(); any = true; }
-    for (const o of OB.list) if (o.el.dataset.obj === id && (o.tucked || o.peekT)) { o.tucked = false; o.peekT = 0; any = true; }
+    for (const o of OB.list) if (o.el.dataset.obj === id && o.tucked) { o.tucked = false; any = true; }
     OB.dirty = true; if (!el.hud.classList.contains("hidden")) layoutObjectives();
     return any;
 }
-/** Is the line with this id put away? (a feature may keep its world marker quiet too — Ima's list's light column) */
-export function isAway(id, stamp) {
-    const o = findObj(id);
-    if (o) return isAwayObj(o);
-    const rec = AWS().away[id];
-    return !!rec && (stamp === undefined || rec.s === stamp);
-}
+/** Is the line with this id put away? */
+export function isAway(id) { const o = findObj(id); return !!o && isAwayObj(o); }
 /** Every line that can be put away and is on now or put away now: [{ id, label, away }] — the 📱's "On my screen" row. */
 export function awayList() {
     const out = [];
@@ -877,13 +846,12 @@ function layoutObjectives() {
     for (const o of OB.list) o.el.classList.remove("obj-folded");
     // (a chip that went quiet goes home first, so its own "hidden" rules are the ones that count)
     for (const o of OB.list) if (o.el.parentElement === OB.main && !objActive(o.el) && o.home && o.home.isConnected) o.home.appendChild(o.el);
-    // 🫳 put away: off the line, out of sight in its own slot; a chip away "while it's on" is forgotten once it goes quiet
+    // 🫳 put away: off the line, out of sight in its own slot; forgotten once it goes quiet
     for (const o of OB.list) {
         const on = objActive(o.el);
-        if (o.tucked && !saved(o) && !on) o.tucked = false;
+        if (o.tucked && !on) o.tucked = false;
         const away = on && isAwayObj(o);
         o.el.classList.toggle("obj-away", away);
-        o.el.classList.toggle("obj-peek", !!(on && !away && o.peekT));
         if (away && o.el.parentElement === OB.main && o.home && o.home.isConnected) o.home.appendChild(o.el);
     }
     const act = OB.list.filter(o => objActive(o.el) && !o.el.classList.contains("obj-away")).sort((a, b) => b.prio - a.prio || a.seq - b.seq);

@@ -4,7 +4,7 @@
 // receives; she says yes to it, once. Then the relay goes down, and comes back having forgotten everything: her ride stands on.
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js"), W = require("../lib/qawatch.js"), PORT = 28700 + (process.pid % 20000);
 const D = `__lulu3d.ctx.works.debug`, LOT = `"coney:extra"`, S = `${D}.plot.S`, S2 = `${D}.plots["coney:extra2"].debug.S`;
-const Q = `&enable=works,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,bigidea,multiplayer,together,openworld,accounts&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
+const Q = `&enable=works,coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems,bigidea,multiplayer,together,openworld,accounts&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
 const MINE = { move: "spin", theme: "herring", size: 0, speed: 1, safety: 2, seed: 77 }, HERS = { move: "wheel", theme: "kugel", size: 1, speed: 0, safety: 2, seed: 9 };
 const run = async (t, guests, relays) => {
   const A = hostPage(t), B = await guestPage(t, "B", { totalCoins: 9000, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q, { width: 390, height: 844 }, S3); A.label = "A"; guests.push(B); const both = f => Promise.all([f(A, 0), f(B, 1)]);

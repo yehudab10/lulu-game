@@ -79,8 +79,8 @@ module.exports = {
         await shot(id, orient);
         await audit(`${orient} ${id}`);
         if (id === "messages") {
-          // its inner pages: Ima's list (a checklist) and a thread (bubbles beside faces)
-          for (const [sel, nm] of [["#lpImaList", "imalist"], [".lp-thr", "thread"]]) {
+          // its inner pages: a thread (bubbles beside faces)
+          for (const [sel, nm] of [[".lp-thr", "thread"]]) {
             const ok = await t.L(`(() => { const b = document.querySelector("#lpApp ${sel}"); if (b) b.click(); return !!b; })()`);
             if (!ok) continue;
             await t.frames(8);

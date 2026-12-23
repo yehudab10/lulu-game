@@ -57,7 +57,7 @@ export const SALE = { fee: 0.10 };
 
 // ── the mortgage (stage 2; the bank's mortgage desk) ─────────────────────
 // 🏠 MOVING OUT OF IMA'S (roadmap 23 d): a first home within her first few PLAYED days of ordinary play. A day of play
-// earns ~500–650 (road coins ~25 a minute, Ima's list 85, a job or two); the cheapest homes are ~7,000. So: the cheapest
+// earns ~500–650 (road coins ~25 a minute, a job or two); the cheapest homes are ~7,000. So: the cheapest
 // few homes in each town are ALWAYS on the market (no discount — what a home is worth never changes, so nothing to flip),
 // and the bank's first-home plan asks less down with a longer, gentler term. Hers to lose like any mortgage.
 export const STARTER = {

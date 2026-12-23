@@ -875,15 +875,13 @@ body.tv #objLine .obj-main { zoom: 1.25; }
 body.tv #objLine .obj-main > .obj-canaway { padding-right: 32px !important; } body.tv #objLine .obj-main > .obj-canaway::after { width: 20px; height: 20px; }
 .obj-away { display: none !important; }
 .obj-ghost { transition: none; }
-#objLine .obj-main > .obj-peek { animation: objPeek 1.2s ease-in-out 2; }
-@keyframes objPeek { 50% { filter: brightness(1.08); transform: scale(1.03); } }
 #phoneBtn.obj-got { animation: objGot .6s cubic-bezier(.2,.8,.2,1); }
 @keyframes objGot { 30% { transform: scale(1.22); } 60% { transform: scale(.94); } }
 /* ci/artpass: the distance as a small chip at the end of the line (hud.js › distChips) */
 #objLine .obj-dist { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(43, 27, 46, .1);
   font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
 /* …and which way it is (hud.js › aimTick): the pings' dart, turned with the lens */
-#objLine .obj-aim .obj-dist::after, #objLine .obj-aim .dc-far::after { content: ""; display: inline-block; width: 12px; height: 14px; margin-left: 5px; vertical-align: -2px;
+#objLine .obj-aim .obj-dist::after { content: ""; display: inline-block; width: 12px; height: 14px; margin-left: 5px; vertical-align: -2px;
   background: #E91E63; clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); transform: rotate(var(--aim, 0deg)); transform-origin: 50% 55%; }
 #objLine .obj-badges:empty { display: none; }
 .obj-badge { pointer-events: auto; border: none; display: inline-flex; align-items: center; gap: 3px; height: 30px; min-width: 30px; padding: 0 7px;
@@ -893,7 +891,13 @@ body.tv .obj-badge { height: 44px; min-width: 44px; padding: 0 12px; font-size: 
 /* too long for the line even a little smaller (hud.js › fitMain): it wraps instead of being cut off */
 #objLine .obj-wrap { flex-wrap: wrap !important; }
 #objLine .obj-wrap, #objLine .obj-wrap * { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; }
-/* the chips as one line: 🚨 the chase (stars + its meter), 💼 a job (+ its meters), 🦹 a robbery, 📝 Ima's list */
+/* a small cream chip: parking, a shift, a test drive, a pin… (class day-chip: whoever builds one adds its own class beside it) */
+.day-chip { background: rgba(255,253,245,.94); color: #3b2140; border-radius: 16px; padding: 6px 12px; margin-top: 6px; font-weight: 700; font-size: 14px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.12); max-width: 300px; line-height: 1.25; }
+.day-chip small { display: block; font-weight: 600; opacity: .72; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day-chip .ok { color: #2E7D32; }
+body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small { font-size: 16px; }
+/* the chips as one line: 🚨 the chase (stars + its meter), 💼 a job (+ its meters), 🦹 a robbery */
 #objLine .law-wanted { flex-direction: row; align-items: center; gap: 6px; background: rgba(43, 27, 46, 0.78); border-radius: 999px; padding: 3px 10px 3px 4px; }
 #objLine .law-wanted .tag { white-space: nowrap; font-size: 12px; padding: 3px 9px; }
 #objLine .law-wanted .stars { font-size: 18px; }
@@ -909,7 +913,7 @@ body.tv .obj-badge { height: 44px; min-width: 44px; padding: 0 12px; font-size: 
 #objLine .heist-chip b { font-size: 12px; padding: 4px 10px; }
 #objLine .heist-chip small { font-size: 10px; padding: 2px 8px; }
 #objLine .heist-chip .heist-meter { width: 40px; flex: none; }
-#objLine .day-chip { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px; font-size: 13px; }
+#objLine .day-chip { display: flex; align-items: center; gap: 6px; padding: 5px 11px; font-size: 13px; }
 #objLine .day-chip small { display: inline; font-size: 13.5px; }      /* (ci/artpass: short words now — readable, ≥ 11 px on a phone after the HUD zoom) */
 #objLine .re-badge { font-size: 13px; padding: 4px 12px; }
 /* a phone: no SCORE pill — one world, no game over: the run's score has no job on a small screen (the Scrapbook keeps

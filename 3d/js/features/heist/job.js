@@ -2,7 +2,7 @@
 //
 //   1. CASE IT: walk into a town's bank and look over the vault (bank.js — the interiors engine), or let
 //      Shmulik's payphone TIP ring through (Cruise, a ctx.phone.call; honk = "not now").
-//   2. PICK A PLAN (casing inside: 🤫 quiet ★★ 0.75× · 🏎️ classic ★★★ 1× · 🚀 loud ★★★★ + nitro 1.35×; the tip is the classic).
+//   2. PICK A PLAN (casing inside: 🤫 quiet ★★ 0.75× · 🏎️ classic ★★★ 1× · 🚀 loud ★★★★ + nitro 1.28×; the tip is the classic).
 //   3. THE JOB: pull up out front of the bank → state "heistJob" (⏭ skippable): Lulu walks in with a confetti
 //      blaster and a box of rugelach — "This is a stick-up… of RUGELACH!" — the alarm (Bubbe's hearing aid),
 //      the confetti, out with the bags.

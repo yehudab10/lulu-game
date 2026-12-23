@@ -6,7 +6,7 @@ const ONLY = process.env.CP_ONLY || "", UP = !!process.env.CP_UPRIGHT, TIME = pr
 module.exports = {
   name: "coneypark",
   viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 },
-  query: "&enable=coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems",
+  query: "&enable=coney,town,atmos,world,foot,useit,interiors,decor,clothes,houseitems",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: ONLY === "speed" ? { settings: { quality: process.env.CP_TIER || "low", vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" } } : undefined,
   async run(t) {

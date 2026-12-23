@@ -7,7 +7,7 @@ const KINDS = ["kugel", "cake", "sushi", "handy", "party", "carcare"];
 module.exports = {
   name: "shops2",
   viewport: { width: 844, height: 390 },
-  query: "&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits",
+  query: "&enable=world,foot,town,decor,cityhall,places,parking,onegame,exits",
   save2d: { totalCoins: 50000 },
   async run(t) {
     const g = t.game;

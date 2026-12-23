@@ -169,7 +169,39 @@ item 10), her shop one after it. A row may say `none: true`: she hasn't got one.
 run) · `phonestore2` "back out" (not mine: 1 of 5 runs on clean main fails the same way: the test's own presses answer "Stay a bit"; here 2 of 3). The other ~740 files `affected.js` names (`core/portrait.js` is everybody's) were not run: the nightly's.
 **Trap:** a merge with a conflict in `notes.js`, and the commit was in the same command: markers in a commit (never pushed). Merge, look, guard, then commit.
 
+## PART 10 (2026-12-23): Ima's list is out for good
+The owner: "remove the imas list task, seems unnecessary and not sure it's what I want new players to see right away." No other to-do list, no tracker, no pop-up takes its place.
+**Gone:** `features/day` (the list, its chip, light, `together.js`, `pay.js`), `connect/list.js`, `purpose/week.js`, the errands other features gave it, the phone's list page, pins' `nextPlace`, needs.js' list half,
+the example app `k.errands`, the benchmark's list line, `earnShifts.nearest`, `OBJ.list` (a town's street name is `OBJ.trip`), the "put away until tomorrow" memory in `hud.js` (only the list used it), the home beat after the
+drive home (`worldHomeBeat`, `places.home.comeHome`: only the list started it).
+**Where the rest went:**
+- What hung on `day:home` hangs on the real dinner, `decor:dinner { healed, first }` (first = today's first): Fed (perks, purpose's gift week), connect's tale. Stat `homeDinners` once a day; earn's one-time first (60) instead of the list's two.
+- Ima's last word at the table is open to others: `ctx.houseHours.words` (`fn() → line | { line, then() } | ""`). In order: buzz (a habit, drunk, hungover; she used to TEXT it from across the table), connect's `sendOut()`
+  (her first six dinners: "You ate? Good. Now go bowling…", the place on the Map with its light; `leads.js › SEND`), else a word about a day without a siren.
+- At the door: "Good Shabbos" / "Good Yom Tov" (`depart.js › IMA.holy`), nobody nags about the car that day.
+- Mrs. Fruchter's shopping at Glatt Mahal hung on the list and could not be done without it: main's fix (`askOpen("shop")`, `whose()`), without Ima's half.
+- `ctx.apps`: `day.errands` keeps its name and answers with the errands + favors she said yes to, or an empty list. `.day-chip` lives in `style3d.css`.
+- The kitchen's whiteboard says DAYS SINCE (Abba lost his keys: 0).
+- Old saves load: `day`, `purposeWeek`, `hudaway` stay in the save, nobody reads them (test `imadinner` starts from one).
+**Tests:** new `imadinner` (`dinner` is the restaurant's); `nolist` says there is nothing left; `hudaway` plays the gesture on a delivery's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
+`day` and `lookpassbeam` went (only the list, only its light). **Not checked:** whether the light of the Map / a shift (`openworld/marks.js`) washes out a shop's front at night on HIGH as the list's did before it was tuned.
+**Is a new player lost without it? No.** A new save as players have it, upright, on foot, five minutes of game time (`zz_first15`, not in git: hops along the avenue and says hi; every bubble, toast, ✋ and line written down):
+1 s the car is hers and when dinner is · 12 s Dina · ~60 s her first hello (+50) · ~2 min a neighbor: the stores are hiring, it goes on her Map · then the bakery, pizza (a shift), City Hall. Nothing was added.
+NOT played: minutes 5 to 15, sideways (the walker got stuck), starting with the car instead of on foot. Seen by eye: the first screen, the street, dinner both ways up, the whiteboard.
+**Money:** the yardstick (a decent player's SECOND hour) fell 951 → 894, though hours 1 + 2 together pay the same (2,393 → 2,408: she works in the time the list took). So two crooked jobs came down to stay inside their bands:
+the ATM's best day 2300 → 2285, the loud bank job 1.35× → 1.28×. `moneybench`'s knob check compares the whole day now (hour 1 alone shifts by which jobs fit).
+**Odd, not looked into:** a passer-by said "Gut voch!" at five minutes; the date was a Wednesday.
+**Tests.** The close set on 611ea45d (merged with main fec5c17d), 107 files: 98 green at once. The nine reds, each run again:
+mine and fixed: `appsbuild` (nine apps), `purpose2c` (`whose()` with nobody's shopping), `hometown` + `realestatehome` (they went home by "dinner"; Ima's house is `home({ family: true })`) · the test's own fault, fixed: `halva` (a line measured a
+frame after it was put up; red on clean main too), `careersnight` (now and then somebody offers an envelope: a fourth pick) · red on clean main too, not mine: `roomuse` (the shot lets go mid-use), `arcadetouch` (hoops sideways) ·
+`sweeproad` "no jump glitch" (the car moved 30 m in one frame in a crash): once red here, green after; green in its one run on main. Not explained.
+Then 25 files on the head merged with that evening's main (c09d23aa): 23 green, `roomuse` as above, `moveout` "a friend on Ima's porch is drawn" red once, green on the next run and in its one run on main (not explained).
+The other ~740 files `affected.js` names (`hud.js`, `style3d.css`, `index.html` are everybody's) were not run: the nightly's.
+**Traps:** a merge leaves half-merged chunks in `3d/play/` that the pack takes for good (its names are hashes): delete the ones guard names, then `node scripts/pack.js`. `git merge` with uncommitted work says no; read its answer.
+
 ## HAND-OVER (for the next session)
+**After part 10, not started, best first:** a second business, a Lakewood home, a warrant, a pet, a car loan in the three-week save · side jobs in the car on Shabbos · `phonestore2` "back out", red now and then ·
+a new save's minutes 5 to 15, sideways, and by car.
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's
 calls work already, a shop's customer, a passenger, a won case would be a row each (`GUESTS`) · nothing yet follows from Mrs. Fefferkorn's `warm` except her own words.
 **Part 9's own leftovers:** a player with a second business, a Lakewood home, a warrant, a pet, a car loan: not played · the rest of Shabbos (side jobs in the car) · neighbors on the street don't know they were at her housewarming except by the tale ·

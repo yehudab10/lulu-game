@@ -10,7 +10,7 @@
 module.exports = {
   name: "gohome",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor,cars",
+  query: "&enable=world,foot,town,decor,cars",
   save2d: { totalCoins: 60000 },
   async run(t) {
     const g = t.game;

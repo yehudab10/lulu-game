@@ -1,7 +1,7 @@
 // 💰 ci/earn stage 2 — 🕐 SHIFTS: a HELP WANTED sign by the door of each shift place in town (the pizza shop, the
 // makolet, City Hall); ✋ it → the boss asks → a timed task (one objective chip + a beacon) → SHIFT.pay coins by speed.
 // Late → no pay and the day's shift isn't used up. 3 a real day across all places, 1 at each. 📱 💼 Jobs › Shifts.
-const Q = "&enable=town,world,foot,earn,homes,phone,hustle,day";
+const Q = "&enable=town,world,foot,earn,homes,phone,hustle";
 module.exports = {
   name: "earnshifts",
   viewport: { width: 1280, height: 720 },
@@ -74,18 +74,11 @@ module.exports = {
     });
 
     await step("doors", async () => {
-      // (Ima's list today has "a side job" on it — a shift ticks it)
-      await g(`(() => { const D = ctx.day.debug; D.S.active = true; D.DAY.list = ["job"]; D.DAY.prog = {}; D.DAY.paid = []; return true; })()`);
-      const item = await g(`ctx.day.PAY.item`);
-      const tg = await g(`ctx.day.debug.target()`);
-      t.check("📝 Ima's \"side job\" in town points at the nearest HELP WANTED board (the light column + the chip)", !!tg && tg.kind === "job" && tg.x != null && /HELP WANTED/.test(tg.label || ""), JSON.stringify(tg));
       const c0 = await coins();
       t.check("the pizza shift starts (2 houses)", await g(`${SH}.start("pizza")`));
       for (let k = 0; k < 2; k++) { const d = await g(`${SH}.cur.target`); await at(d.x, d.z); await t.frames(3); }
-      const c1 = await coins(), got = c1 - c0 - item;
+      const c1 = await coins(), got = c1 - c0;
       t.check(`both pies delivered: +${got} (${LO}–${HI})`, got >= LO && got <= HI);
-      t.check(`…and it ticks Ima's "side job" (+${item})`, await g(`ctx.day.done("job")`));
-      await g(`(ctx.day.debug.S.active = false, true)`);
     });
 
     await step("cap", async () => {

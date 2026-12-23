@@ -6,7 +6,7 @@
 module.exports = {
   name: "shops2orders",
   viewport: { width: 844, height: 390 },     // (phone-sized: the owner's pictures)
-  query: "&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,shul,yeshiva,family",
+  query: "&enable=world,foot,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,shul,yeshiva,family",
   save2d: { totalCoins: 20000 },
   async run(t) {
     const g = t.game, P = "ctx.playershops", OR = "ctx.playershops.orders";
