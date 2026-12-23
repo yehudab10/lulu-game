@@ -6,7 +6,7 @@
 // visited) — it may only ever pay what its first stock sells for (golden rule 5: nothing pays without her stock + her rounds).
 import { EV_CARS } from "../3d/js/features/dealers/data.js";
 import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY, CART, PITCH, LUNCH, PERMIT, TRUNK, HELPER } from "../3d/js/features/route/data.js";
-import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay, lobbyMult, lobbyShare, trunkOf, roundMin, helper, helperWalk, turnUp, wageOf, lunchTake } from "../3d/js/features/route/rules.js";
+import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay, lobbyMult, lobbyShare, trunkOf, roundMin, helper, helperWalk, turnUp, wageOf, lunchTake, regularsOf } from "../3d/js/features/route/rules.js";
 
 /** What the rest of the game pays, read from its data files (2026-12-21) — the route is read against these. */
 const BENCH = {
@@ -57,7 +57,7 @@ function run(N, R, o = {}) {
     }
     return run1(N, R, o);
 }
-function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, car = "pink", place = null, seed = 0, days = DAYS } = {}) {
+function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, car = "pink", place = null, seed = 0, days = DAYS, reg = true } = {}) {
     const PLAYED_H = days * 0.5;
     const trunk = trunkOf(car);
     place = place || placements(N, { price, kind, buyout });
@@ -83,16 +83,16 @@ function run1(N, R, { neglect = false, kind = "dented", buyout = false, price = 
         minutes += roundMin(list.map(o => ({ town: o.p.town, spot: o.p.id })), trips, FAR);
         if (list.some(o => o.p.town === "manhattan")) { tolls += 16; wallet -= 16; }
     };
-    round(ms);
+    round(ms); for (const { m } of ms) m.by = T0;
     let sold = 0, unplugs = 0, visits = 0;
     const END = T0 + days * 24 * HOUR_MS, step = R * 24 * HOUR_MS;
     for (let t = T0 + step; t <= END + 1; t += step) {
         if (neglect && t < END) continue;
-        for (const { m, p } of ms) { const o = settle(m, p.id, t, env, share(m)); sold += o.sold; }
+        ms.forEach(({ m, p }, i) => { const o = settle(m, p.id, t, env, share(m), reg ? regularsOf(i) : 0); sold += o.sold; });
         const last = neglect || t + step > END + 1;
         const due = last ? ms : ms.filter(({ m }) => m.jam || unplugged(m) || m.hold - m.stock >= m.hold * TIME.need);
         for (const { m, p } of due) {
-            const c = collect(m); wallet += c.take;
+            const c = collect(m); wallet += c.take; m.by = t;
             if (unplugged(m)) unplugs++;
             for (let i = 0; m.jam && i < 3; i++) whack(m, i);
             maybeRaise(m, p.id, t);
@@ -134,7 +134,7 @@ function realPlace(op, N) {
         let best = null;
         for (const s of SLOTS) {
             const pl = memo.pl.concat([s]);
-            const r = run(pl.length, O.R, Object.assign({ seeds: SIM.seeds, days: SIM.tableDays }, O.o, { place: pl }));
+            const r = run(pl.length, O.R, Object.assign({ seeds: SIM.seeds, days: SIM.tableDays }, O.o, { place: pl, reg: false }));      // (she picks a lobby by its people; who gets to know her comes after)
             if (!best || r.net > best.net) best = { pl, net: r.net };
         }
         Object.assign(memo, best);

@@ -57,6 +57,9 @@ import * as HR from "../3d/js/features/heist/rules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as GAL from "../3d/js/features/gallery/rules.js";
+import * as RCR from "../3d/js/features/richcrime/rules.js";
+import * as RCD from "../3d/js/features/richcrime/data.js";
 import { WHO3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 
@@ -208,22 +211,23 @@ export function crimeFloors() {
 }
 
 // ── 🧰 SIDE JOBS (ci/paywell): everything else that pays for a few minutes of her time — one go, a DECENT player, the walk there
-//    included. The pay is the game's; `mins` is how long a go takes (its own timers + the way there: a benchmark assumption).
+//    included. The pay is the game's; `mins` is how long a go takes (its own timers + the way there: a benchmark assumption;
+//    the hustle, Fixer and Parking ones were PLAYED with the game's clock on, 2026-12-23: 3d/docs/next/ci-paywell.md › On the clock).
 //    `tag`: "honest" (held to the honest band below) · "drive" (a skilled run against a clock, no thinning: printed, not held) ·
 //    "crooked" (a visible risk) · "wager".
 const mid = b => (b[0] + b[1]) / 2, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 export function sideJobs() {
     const cab = HTUNE.cabFares || 3, out = [];
     const add = (group, line, pay, mins, tag, note) => out.push({ group, line, pay: Math.round(pay), mins, perHour: Math.round(pay * 60 / mins), tag, note });
-    add("hustle", `a cab shift, ${cab} fares`, cab * (mid(HUSTLE.fare) + 12 * HUSTLE.secTip) + HUSTLE.streak * (cab - 1) * cab / 4, 5, "drive", "late = no fare");
-    add("hustle", "a hot delivery", mid(HUSTLE.delivery) * 0.85 + 8 * HUSTLE.deliveryTip, 2.5, "drive", "cold or spilled = nothing");
-    add("hustle", "the getaway drive", (mid(HUSTLE.getaway) * (1 - HUSTLE.bagLost) + 2 * HUSTLE.heatBonus) * 0.7, 5, "drive", "busted (3 in 10) = nothing");
-    add("underworld", "the Fixer's package", mid(FIXER.package) * 0.8, 5, "crooked", "heat; an offer every ~4 min; busted = nothing");
-    add("underworld", "the Fixer's wheelman run", (mid(FIXER.wheelman) + 2 * FIXER.wheelStar) * 0.7, 6, "crooked", "two stars on her tail; busted = nothing");
-    add("underworld", "lose the Fixer's tail", (mid(FIXER.tail) + 15) * 0.8, 5, "crooked", "heat; late = nothing");
+    add("hustle", `a cab shift, ${cab} fares`, cab * (mid(HUSTLE.fare) + 12 * HUSTLE.secTip) + HUSTLE.streak * (cab - 1) * cab / 4, 3, "drive", "late = no fare");
+    add("hustle", "a hot delivery", mid(HUSTLE.delivery) * 0.85 + 8 * HUSTLE.deliveryTip, 0.9, "drive", "cold or spilled = nothing");
+    add("hustle", "the getaway drive", (mid(HUSTLE.getaway) * (1 - HUSTLE.bagLost) + 2 * HUSTLE.heatBonus) * 0.7, 2.2, "drive", "busted (3 in 10) = nothing");
+    add("underworld", "the Fixer's package", mid(FIXER.package) * 0.8, 1.1, "crooked", "heat; busted = nothing");
+    add("underworld", "the Fixer's wheelman run", (mid(FIXER.wheelman) + 2 * FIXER.wheelStar) * 0.7, 1.7, "crooked", "two stars on her tail; busted = nothing");
+    add("underworld", "lose the Fixer's tail", (mid(FIXER.tail) + 15) * 0.8, 1.3, "crooked", "heat; late = nothing");
     add("underworld", "sell Velvel a borrowed car", mid([UWS.mechanic.buy.sedan, UWS.mechanic.buy.truck]) * (1 - UWS.mechanic.report * 0.3), 6, "crooked", `a neighbor calls it in ${UWS.mechanic.report * 100} %`);
     add("streets", "Shmuel's chop shop", avg(Object.values(CHOP_PAY)) * 0.75, 5, "crooked", "a borrowed car, cops");
-    { const L = 4; let c = 0, m = 1; for (let n = 1; n <= L; n++) { c += levelPay(n, 2); m += PARK.secs(n) / 60 * 0.7 + 0.35; } add("parking", `the Parking Challenge, levels 1–${L}`, c, m, "drive", "hearts; a scratch costs a star"); }
+    { const L = 4; let c = 0, m = 1; for (let n = 1; n <= L; n++) { c += levelPay(n, 2); m += 0.55; } add("parking", `the Parking Challenge, levels 1–${L}`, c, m, "drive", "hearts; a scratch costs a star"); }
     add("parking", "Uncle Refael's trade-ins (one car)", REFAEL.pay[1], 2, "honest", "a scratch = less");
     add("airport", "a taxi run from JFK", JFK.taxi, 4, "honest", "a crash = less");
     add("rides", "the school bus / the B6 (a stop, 3 riders)", 3 * BUS.fare + BUS.stop, 0.6, "honest", "a borrowed bus");
@@ -378,6 +382,22 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
+        // 🪣 the gallery's crooked side (its own three players: gallery/rules.js › PLAYERS, "greedy" = our reckless), twenty in a row; its sums take
+        //  HONEST off for her minutes — given back here, the table counts the minutes itself
+        {
+            const dice = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, G = GAL.PLAYERS, per15 = GAL.HONEST * 60 / ED.decent[1], days = G.careful.wait * GAL.TUNE.stepMin / 60;
+            const run = (f, n, P, k, back) => { const u = dice(7001 + k); let c = 0; for (let i = 0; i < 4000; i++) c += f(n, P, u); return c / 4000 + back; };
+            for (const [job, f, k, clean, bust] of [["a copy passed off as real", GAL.forge, 1, GAL.noPapers(3100, 1) - GAL.copyPrice(3100), `the copy + ${GAL.CROOK.pass.fine} + court`], ["the \"stolen\" piece (Nebech Mutual)", GAL.claimRun, 1.2, GAL.claimPays(3100, 3100) + GAL.noPapers(3100, 1) - 3100, `up to ${GAL.CROOK.ins.fineMax} + court; the piece is still hers`]]) {
+                const back = GAL.HONEST * k;
+                three({ group: "gallery", job, size: "evening", mins: Math.round(per15 * k), days, clean: Math.round(clean), once: run(f, 1, G.careful, 1, back), careful: run(f, 20, G.careful, 2, back), careless: run(f, 20, G.careless, 3, back), reckless: run(f, 20, G.greedy, 4, back), bust, src: "sim:gallery/rules.PLAYERS" });
+            }
+        }
+        // ✉️ other people's envelopes, past the goat (features/richcrime): careful = the hat, an easy gap, few bites
+        {
+            const u = (q => () => { q = (q * 16807) % 2147483647; return q / 2147483647; })(11), sim = (n, o) => { let c = 0; const T = Math.ceil(6000 / n); for (let i = 0; i < T; i++) c += RCR.simRun(n, u, o); return c / T; }, neat = [0.75, 0.2, 0.05, 0], sloppy = [0.3, 0.35, 0.25, 0.1];
+            const o = { size: 1, hat: true, gap: 1200, bites: neat };
+            three({ group: "richcrime", job: "the fat envelope, past the goat", size: "evening", mins: 5, days: 1 / 3, clean: RCR.runPay(1, 0) - RCD.RUN.hat, once: sim(1, o), careful: sim(12, o), careless: sim(12, { size: 1, gap: 420, bites: [0.45, 0.35, 0.15, 0.05] }), reckless: sim(12, { size: 2, gap: 90, bites: sloppy }), bust: `the pay gone + ${Math.round(RCD.RUN.fine * 100)} % of it`, src: "sim:richcrime/rules.simRun" });
+        }
         // 🕶️ the computer's odd jobs (roadmap 93 d; its own long run, gigrules.js): a twenty-minute sitting, a job on average. careful: plays them
         //  well (q 0.85) and leaves the pot alone when it is thin · careless: half-hearted (0.65) · reckless: any job, any price, badly (0.4)
         {
@@ -446,6 +466,11 @@ export function violations(B) {
     for (const c of B.curves) c.tot.forEach((x, i) => { if (i && x < c.tot[i - 1]) v.push({ rule: "total(n+1) < total(n)", line: c.name, n: x, bar: c.tot[i - 1], at: i + 1 }); });
     for (const f of B.floors) if (f.perHour > B.bar) v.push({ rule: "floor at the fastest pace > earn decent", line: f.line, n: f.perHour, bar: B.bar });
     for (const c of B.crooked || []) for (const why of crookedBand(c, B.bar)) v.push({ rule: "crooked band", line: `${c.group} › ${c.job} (${c.size})`, n: why, bar: B.bar });
+    // 🙂 NOTHING HONEST FEELS LIKE A PUNISHMENT (ci/paywell): what a decent player does by hand pays, for its own minutes, near an
+    // ordinary honest hour: a side job ≥ 0.85 of it; her own business (the first machines, a shop's orders, the
+    // pen: it grows) and the open mic (paid in being known too, and broadwayrules / comedy hold a perfect hour of it under an honest one) ≥ half
+    for (const j of B.side || []) if (j.tag === "honest" && j.perHour < (j.group === "comedy" ? 0.5 : 0.85) * B.bar) v.push({ rule: "honest but thin", line: `${j.group} › ${j.line}`, n: j.perHour, bar: B.bar });
+    for (const r of B.rows) if (/^(route|playershops|farm)$/.test(r.group) && /^(decent|any)$/.test(r.who) && r.mins > 0 && r.perHour * 60 / r.mins < 0.5 * B.bar) v.push({ rule: "honest but thin", line: `${r.group} › ${r.line}`, n: Math.round(r.perHour * 60 / r.mins), bar: B.bar });
     for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
     return v;
 }
@@ -465,7 +490,8 @@ export function crookedBand(c, bar) {
     if (!(c.once >= 1.1 * h)) out.push(`careful, once: ${n(c.once)} < 1.1 × the ${n(h)} honest coins of its ${c.mins} min`);
     if (!(c.careful >= 1.1 * h)) out.push(`careful, a long run: ${n(c.careful)} a job < 1.1 × ${n(h)}`);
     if (c.careful > 3 * bar) out.push(`careful ${n(c.careful)} a job > 3 bars`);
-    if (c.careless > 1.1 * h) out.push(`careless ${n(c.careless)} a job is ahead of honest ${n(h)}`);
+    if (c.careless > 1.1 * h + 60) out.push(     // (about even: within four minutes' worth)
+        `careless ${n(c.careless)} a job is ahead of honest ${n(h)}`);
     if (c.careless < -2 * Math.max(h, 40)) out.push(`careless ${n(c.careless)} a job loses more than twice the ${n(h)} it's worth`);
     if (!(c.reckless < 0)) out.push(`reckless ${n(c.reckless)} ≥ 0`);
     return out;

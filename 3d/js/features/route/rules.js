@@ -1,7 +1,7 @@
 // features/route/rules.js — 🥤 the route's arithmetic, PURE (no page, no ctx): the game (index.js) and the Node sim
 // (scripts/route-sim.mjs) both run THIS. A machine sells on the shared world clock, by the hour and the weekday, only what is
 // in it; `settle` walks the game hours from the last time it was looked at to now — nothing ticks in the background.
-import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW, THEFT, SHLOIMY, TRUNK, LOBBY, TIME, HELPER, CART, LUNCH } from "./data.js";
+import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW, THEFT, SHLOIMY, TRUNK, LOBBY, TIME, HELPER, CART, LUNCH, REGULARS } from "./data.js";
 
 /** A small seeded hash → 0..1 (the same machine, the same sale → the same jam: friends' screens and reloads agree). */
 export function h01(s) {
@@ -38,10 +38,11 @@ export const rentOf = spotId => Object.assign({}, (SPOTS[spotId] || {}).rent || 
 
 /**
  * Walk a machine from m.at to `to` (ms on the shared clock), selling by the game hour. env: { hourAt(ms), holyAt(ms) }.
- * share = the machine's share of the spot's people (1 / the machines in that building). Mutates m; → { sold, gross, stale, jammed }.
+ * share = the machine's share of the spot's people (1 / the machines in that building) · reg = her regulars there (regularsOf), while
+ * she has been by herself lately (m.by). Mutates m; → { sold, gross, stale, jammed }.
  * Bounded: it stops early once the machine is empty / jammed (only flat rent keeps adding, a day at a time).
  */
-export function settle(m, spotId, to, env, share = 1) {
+export function settle(m, spotId, to, env, share = 1, reg = 0) {
     const out = { sold: 0, gross: 0, stale: 0, jammed: false, robbed: 0, gum: false };
     if (!m || !m.spot || !(to > m.at)) { if (m && !(m.at > 0)) m.at = to; return out; }
     const S = SPOTS[spotId], M = MACHINES[m.kind] || MACHINES.dented, rent = m.rent || {};
@@ -68,7 +69,7 @@ export function settle(m, spotId, to, env, share = 1) {
         let steps = 0;
         while (t < to && m.stock > 0 && steps < 24 * 400) {
             const step = Math.min(HOUR_MS, to - t), mid = t + step / 2;
-            const want = traffic(S, env.hourAt(mid), env.holyAt(mid)) * d * share * (step / HOUR_MS);
+            const want = traffic(S, env.hourAt(mid), env.holyAt(mid)) * d * share * (1 + (reg && m.by && mid - m.by < REGULARS.days * DAY ? reg : 0)) * (step / HOUR_MS);
             // stale stock: a share of what's in it goes off as the hours pass
             m.stale = (m.stale || 0) + m.stock * STOCK.stale * step / (HOUR_MS * 24);
             if (m.stale >= 1) { const g = Math.min(m.stock, Math.floor(m.stale)); m.stale -= g; m.stock -= g; out.stale += g; if (m.stock <= 0) break; }
@@ -139,6 +140,9 @@ export function holyGuess(ms) {
     const d = new Date(ms), wd = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
     return (wd === 5 && h >= 17) || (wd === 6 && h < 20);
 }
+
+/** 👋 The regulars of her i-th machine (0 = her first): data.js › REGULARS. */
+export const regularsOf = i => REGULARS.first * Math.pow(REGULARS.keep, Math.max(0, i));
 
 /** 🏪 A lobby with n machines draws its people × lobbyMult(n) (more choice → a few more sales; data.js › LOBBY) — rises, never falls. */
 export function lobbyMult(n) { let m = n > 0 ? 1 : 0, step = LOBBY.choice; for (let i = 1; i < n; i++) { m += step; step *= LOBBY.keep; } return m; }
