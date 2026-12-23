@@ -19,7 +19,7 @@ const esc = UI.esc, safe = (fn, d) => { try { const v = fn(); return v == null ?
 /** Her things that have numbers, in this order. (Stocks have their own window; pets, papers and tickets stay in the phone.) */
 export const BUSINESS = ["bank", "homes", "myshops", "route", "ipo", "trade", "works", "adspend", "secretary", "careers-blocks"];
 export const L = { books: "Books", booksSub: n => (n === 1 ? "One thing with numbers" : `${n} things with numbers`), gelt: "Gelt Street", mail: "Mail", mailSub: n => (n ? `${n} not read yet` : "Nothing new"), pick: "Pick one on the left.", none: "No mail. Somebody will write. Somebody always writes.", you: "You have", nothing: "You have none of these.", call: "You need an account first. Mendy does it by phone.", open: "The market is open", shut: "The market is closed", ranges: [["Day", 48, 30 * 60000], ["Week", 56, 3 * 3600000], ["Month", 60, 12 * 3600000]] };
-const V = { books: null, gelt: null, mail: null, range: 0 };
+const V = { books: null, gelt: null, mail: null, range: 0, page: "" };
 css("computerbooks", `
 .lc-body > .pa.bk { max-width: 1240px !important; } .lc-body > .pa.bk.two { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); gap: 14px; }
 .bk-l, .bk-r { min-width: 0; display: flex; flex-direction: column; gap: 8px; } .bk.two .bk-l, .bk.two .bk-r { overflow: auto; overscroll-behavior: contain; padding: 3px 4px 8px; }
@@ -47,10 +47,10 @@ const el0 = () => document.getElementById("lcApp"), twoNow = () => safe(() => el
 // ── 📒 Books ──
 export const things = () => pinsOf("owned").filter(([p, r]) => BUSINESS.includes(p.id) && !r.none).sort((a, b) => BUSINESS.indexOf(a[0].id) - BUSINESS.indexOf(b[0].id));
 // (a wallet and no bank account is not a book yet)
-add({ id: "books", show: () => mine() && things().some(([p]) => p.id !== "bank" || safe(() => ctx.bank.open, false)), title: () => L.books, tile: () => ({ icon: "book", color: "#2F7D4A", title: L.books, small: L.booksSub(things().length) }), stop() { V.books = null; },
+add({ id: "books", show: () => mine() && things().some(([p]) => p.id !== "bank" || safe(() => ctx.bank.open, false)), title: () => L.books, tile: () => ({ icon: "book", color: "#2F7D4A", title: L.books, small: L.booksSub(things().length) }), stop() { V.books = null; V.page = ""; },
     back() { if (V.books && !twoNow()) { V.books = null; el0() && V.api.refresh({ top: true }); return true; } return false; },
     render(el, api) {
-        V.api = api; const T = things(); if (V.books && !T.some(([p]) => p.id === V.books)) V.books = null; if (!V.books && el.clientWidth >= WIDE && T.length) V.books = T[0][0].id;
+        V.api = api; V.page = "books"; const T = things(); if (V.books && !T.some(([p]) => p.id === V.books)) V.books = null; if (!V.books && el.clientWidth >= WIDE && T.length) V.books = T[0][0].id;
         panes(el, V.books, l => { l.innerHTML = T.map(([p, r]) => row("bk", p.id, p.id === V.books, tileAv(r.icon, r.color || "#78909C"), p.head || r.title || p.id, r.sub, r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : "")).join(""); pickable(l, "bk", id => { V.books = id; api.refresh({ top: !twoNow() }); api.focus(`[data-bk="${id}"]`); }); },
             r => { const p = V.books && pinById(V.books); if (!p) return; const draw = () => { r.innerHTML = ""; try { p.render(r, pageApi(api, draw)); } catch (e) { console.error("[computer] books " + p.id, e); r.innerHTML = `<p class="lp-empty">This page closed itself.</p>`; } }; draw(); });
     } });
@@ -71,10 +71,10 @@ function hover(box, C) {
     h.addEventListener("pointermove", at); h.addEventListener("pointerdown", at); h.addEventListener("pointerleave", () => h.classList.remove("on"));
 }
 const S = () => ctx.stocks;
-add({ id: "gelt", show: () => mine() && !!(S() && S().on), title: () => L.gelt, tile: () => ({ icon: "chart", color: "#4553A8", title: L.gelt, small: S().open().open ? L.open : L.shut }), stop() { V.gelt = null; PV.pend = null; PV.say = ""; },
+add({ id: "gelt", show: () => mine() && !!(S() && S().on), title: () => L.gelt, tile: () => ({ icon: "chart", color: "#4553A8", title: L.gelt, small: S().open().open ? L.open : L.shut }), stop() { V.gelt = null; V.page = ""; PV.pend = null; PV.say = ""; },
     back() { if (V.gelt && !twoNow()) { V.gelt = null; PV.pend = null; V.api.refresh({ top: true }); return true; } return false; },
     render(el, api) {
-        V.api = api; safe(() => S().settle()); if (!V.gelt && el.clientWidth >= WIDE) V.gelt = LIST[0].t; const a = S().accounts(), practice = a.real ? ST.practice && a.practice : true, has = !!(a.real || a.practice), hold = safe(() => S().holdings(practice).rows, []);
+        V.api = api; V.page = "gelt"; safe(() => S().settle()); if (!V.gelt && el.clientWidth >= WIDE) V.gelt = LIST[0].t; const a = S().accounts(), practice = a.real ? ST.practice && a.practice : true, has = !!(a.real || a.practice), hold = safe(() => S().holdings(practice).rows, []);
         panes(el, V.gelt, l => { l.innerHTML = LIST.map(r => { const q = S().quote(r.t), up = q.change >= 0; return row("tk", r.t, r.t === V.gelt, `<span class="lp-av" style="--c:${r.color}">${r.mark}</span>`, r.t, r.short, `${spark(r.t)}<span class="gk-px">${money(q.price)}<i class="${up ? "gk-up" : "gk-dn"}">${pct(q.change)}</i></span>`); }).join(""); l.querySelectorAll(".lp-row").forEach(b => b.classList.add("gk-row")); pickable(l, "tk", t => { V.gelt = t; PV.pend = null; PV.say = ""; api.refresh({ top: !twoNow() }); api.focus(`[data-tk="${t}"]`); }); },
             r => { const draw = () => page(r, api, draw, practice, has, hold); draw(); });
     } });
@@ -88,14 +88,15 @@ function page(box, api, draw, practice, has) {
 
 // ── ✉️ Mail ── (the phone's own Messages app draws the open one: its answers, notices and "read" are the phone's)
 const MSG = () => APPS.find(a => a.id === "messages");
-add({ id: "mail", show: () => mine() && threads().length > 0, title: () => L.mail, tile: () => { const n = threads().reduce((s, t) => s + t.unread, 0); return { icon: "mail", color: "#C2447A", title: L.mail, small: L.mailSub(n), badge: n || null }; }, stop() { V.mail = null; INBOXV.thread = null; INBOXV.pin = null; },
+add({ id: "mail", show: () => mine() && threads().length > 0, title: () => L.mail, tile: () => { const n = threads().reduce((s, t) => s + t.unread, 0); return { icon: "mail", color: "#C2447A", title: L.mail, small: L.mailSub(n), badge: n || null }; }, stop() { V.mail = null; V.page = ""; INBOXV.thread = null; INBOXV.pin = null; },
     back() { if (V.mail && !twoNow()) { V.mail = null; INBOXV.thread = null; V.api.refresh({ top: true }); return true; } return false; },
     render(el, api) {
-        V.api = api; const T = threads(); if (V.mail && !T.some(t => t.k === V.mail)) V.mail = null; if (!V.mail && el.clientWidth >= WIDE && T.length) V.mail = T[0].k;
+        V.api = api; V.page = "mail"; const T = threads(); if (V.mail && !T.some(t => t.k === V.mail)) V.mail = null; if (!V.mail && el.clientWidth >= WIDE && T.length) V.mail = T[0].k;
         // (the open one first: seen is read, and the list beside it says so)
         const right = document.createElement("div"), draw = () => { right.innerHTML = ""; INBOXV.thread = V.mail; INBOXV.pin = null; safe(() => MSG().render(right, pageApi(api, draw))); }; if (V.mail) draw();
         panes(el, V.mail, l => { l.innerHTML = threads().map(t => row("ml", t.k, t.k === V.mail, tileAv(t.emoji, t.color), t.title, t.last.msg, t.unread ? `<span class="lp-meta"><i class="lp-badge">${t.unread}</i></span>` : "")).join("") || `<p class="lp-note">${L.none}</p>`; pickable(l, "ml", k => { V.mail = k; api.refresh({ top: !twoNow() }); api.focus(`[data-ml="${k}"]`); }); }, r => { if (V.mail) r.append(right); });
     } });
 /** A page that puts the phone away (to call somebody, to walk somewhere) means the laptop here. */
-export function wire() { const P = ctx.phone, f = P && P.closePhone; if (!f || f.laptop) return; P.closePhone = Object.assign(function (...a) { if (CS.open) { close(); return true; } return f.apply(this, a); }, { laptop: true }); }
+export function wire() { const P = ctx.phone, f = P && P.closePhone; if (!f || f.laptop) return; const d = Object.getOwnPropertyDescriptor(P, "isOpen"), was = () => (d && d.get ? d.get.call(P) : d ? d.value : false); Object.defineProperty(P, "isOpen", { configurable: true, enumerable: true, get: () => was() || (CS.open && !!V.page) });          // (…"is it open? then close it" is asked before)
+    P.closePhone = Object.assign(function (...a) { if (CS.open) { close(); return true; } return f.apply(this, a); }, { laptop: true }); }
 export const booksDebug = { V, things, BUSINESS, L };
