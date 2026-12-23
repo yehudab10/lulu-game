@@ -4,7 +4,8 @@
 //
 // ADDITIVE like /ideas/*: new HTTP endpoints under /appsai/* on the global Board object + TWO small tables, made only once it is on. An
 // old client never calls it; a new client against an old server gets a 404 on /appsai/config and shows no such row.
-// KILL SWITCHES, world.mjs › WORLD, all shipped 0:  appsAi (the whole thing) · appsAiAds (an ad for more, iPhone app) · appsAiWebAds (the
+// KILL SWITCHES, world.mjs › WORLD, all shipped 0:  appsAi (the whole thing; 2 = a TRIAL: every game is told it is off, the endpoints work,
+// so the coordinator can describe one app on the real relay before anybody sees the row) · appsAiAds (an ad for more, iPhone app) · appsAiWebAds (the
 // website's) · appsAiSsv (Google's own word for an iPhone ad, instead of the phone's). And without the ids of the relay's
 // sign-in (Worker secrets: appsai-model.mjs, relay-id.mjs) it is off whatever the switch says.
 //
@@ -213,7 +214,7 @@ export function createAppsAi(q, opts = {}) {
 
   async function handle(path, method, body, ip, search = "") {
     const now = clock();
-    if (path === "/appsai/config" && method === "GET") return ok(on() ? { v: cfg.v, free: cfg.free, perAd: cfg.perAd, wish: cfg.wish, ads: { app: flag("ads") ? 1 : 0, web: flag("webAds") ? 1 : 0, ssv: flag("ssv") ? 1 : 0 } } : { v: cfg.v, off: 1 });
+    if (path === "/appsai/config" && method === "GET") return ok(on() && !flag("trial") ? { v: cfg.v, free: cfg.free, perAd: cfg.perAd, wish: cfg.wish, ads: { app: flag("ads") ? 1 : 0, web: flag("webAds") ? 1 : 0, ssv: flag("ssv") ? 1 : 0 } } : { v: cfg.v, off: 1 });
     if (!on()) return { status: 503, body: { ok: false, why: "off" } };
     schema(); sweep(now);
     if (path === "/appsai/ad/ssv" && method === "GET") { if (!flag("ads") || !flag("ssv")) return { status: 404, body: { error: "not found" } }; let good = false; try { good = await ssv(String(search).replace(/^\?/, ""), now); } catch (e) { good = false; } return good ? ok({ ok: true }) : { status: 403, body: { ok: false } }; }

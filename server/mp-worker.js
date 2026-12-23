@@ -517,7 +517,7 @@ export class Board {
   relayId() { if (!this.rid) this.rid = createRelayId(doSql(this.sql)); return this.rid; }
   appsAiReg() {
     if (!this.appsAi) this.appsAi = createAppsAi(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid), madeOf: (pid) => this.accounts().madeOf(pid),
-      on: () => !!W.WORLD.appsAi, ads: () => !!W.WORLD.appsAiAds, webAds: () => !!W.WORLD.appsAiWebAds, ssv: () => !!W.WORLD.appsAiSsv,
+      on: () => !!W.WORLD.appsAi, trial: () => W.WORLD.appsAi === 2, ads: () => !!W.WORLD.appsAiAds, webAds: () => !!W.WORLD.appsAiWebAds, ssv: () => !!W.WORLD.appsAiSsv,
       writer: createWriter({ env: () => this.env, note: () => this.relayId().note() }), wait: (p) => { if (this.state && this.state.waitUntil) this.state.waitUntil(p); } });      // (the ids are Worker secrets, never in here: appsai-model.mjs)
     return this.appsAi;
   }

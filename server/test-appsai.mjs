@@ -25,7 +25,7 @@ const PID = (i) => "A".repeat(14) + "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floo
 /** One relay of our own: a clock we move, a writer we choose. */
 async function make(o = {}) {
   const X = { t: T0, on: true, ads: false, web: false, ssv: false, key: true, made: () => 1, q: await nodeSql(":memory:"), ip: 0 };
-  X.A = createAppsAi(X.q, { clock: () => X.t, sechOf: () => SECH, nameOf: () => "Lulu", madeOf: (p) => X.made(p), on: () => X.on, ads: () => X.ads, webAds: () => X.web, ssv: () => X.ssv,
+  X.A = createAppsAi(X.q, { clock: () => X.t, sechOf: () => SECH, nameOf: () => "Lulu", madeOf: (p) => X.made(p), on: () => X.on, trial: () => X.trial, ads: () => X.ads, webAds: () => X.web, ssv: () => X.ssv,
     writer: { keyed: () => X.key, write: o.write || fake.write }, fetch: o.fetch, config: { holdMs: 4000, ...o.config } });
   X.post = async (p, body = {}, who = 0, ip = null) => { X.t += 1000; const r = await X.A.handle("/appsai/" + p, "POST", { pid: PID(who), sec: SEC, ...body }, ip || "ip" + X.ip++); r.b = r.body; return r; };
   X.get = (p, s = "") => X.A.handle("/appsai/" + p, "GET", {}, "g", s);
@@ -37,7 +37,7 @@ async function make(o = {}) {
 }
 
 console.log("▶ describe it");
-check("all four switches are there; the shipped file has them off or on by the coordinator's hand", ["appsAi", "appsAiAds", "appsAiWebAds", "appsAiSsv"].every((k) => WORLD[k] === 0 || WORLD[k] === 1));
+check("all four switches are there; the shipped file has them off or on by the coordinator's hand", ["appsAi", "appsAiAds", "appsAiWebAds", "appsAiSsv"].every((k) => WORLD[k] === 0 || WORLD[k] === 1 || (k === "appsAi" && WORLD[k] === 2)));
 { // the key
   const files = ["appsai.mjs", "appsai-model.mjs", "relay-id.mjs", "appsai-sheet.mjs", "mp-worker.js", "local-relay.js", "wrangler.toml"].map((f) => fs.readFileSync(path.join(here, f), "utf8")).join("\n") + fs.readFileSync(FAKE, "utf8");
   check("no key, nor the start of one, in the server's files", !/sk-ant|x-api-key|apiKey: ["'`]/.test(files));
@@ -45,6 +45,7 @@ check("all four switches are there; the shipped file has them off or on by the c
   const X = await make(); X.key = false; const c = (await X.get("config")).body, b = await X.post("build", { wish: "a counter" });
   check("the switch on without a key: off, and nothing breaks", c.off === 1 && b.status === 503 && b.b.why === "off");
   X.key = true; X.on = false; check("the switch off with a key: off", (await X.get("config")).body.off === 1 && (await X.post("hello")).status === 503);
+  X.on = true; X.trial = true; check("a trial: every game is told it is off, and the endpoint answers", (await X.get("config")).body.off === 1 && (await X.post("hello")).status !== 503); X.trial = false; check("the trial over: on for everybody", !(await X.get("config")).body.off);
   let made = 0; const q = (...a) => { made++; return X.q(...a); }; const Off = createAppsAi(q, { on: () => false, writer: { keyed: () => true } }); await Off.handle("/appsai/hello", "POST", {}, "i"); Off.releaseAll(PID(0)); check("…and makes no table until it is on", made === 0);
 }
 { // the sheet
