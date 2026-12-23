@@ -203,7 +203,9 @@ The other ~740 files `affected.js` names (`hud.js`, `style3d.css`, `index.html` 
 **A new save, by pad, upright, sideways and by car** (minutes 0–7 upright on foot, 0–2.5 sideways, 0–2.5 by car in Midwood, then the highway's first minute and a half; the drive from the porch to Avenue P
 was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fixed:
 - **Whoever never pressed SAY HI was wanted nowhere:** seven minutes across Midwood, only small talk. Now somebody she can see stops, waves and calls it ("Lulu! You've never bowled at Sheldon's? …"), the place goes on
-  her Map: `talk.js › callOut`, `TUNE.call` (from 75 s, 110 s between two, until she has heard of five places, not with a light / a goal line / a favor on, not at night, on Shabbos or from a child). From the sidewalk to
+  her Map: `talk.js › callOut`, `TUNE.call` (from 75 s, 110 s between two, until she has heard of five places, not with a light / a goal line / a favor on, never on Shabbos or from a child). Played without pressing anything: 114 s a shift, 226 s the Lanes, 354 s the Dent.
+  At NIGHT too: the game's clock starts at the device's own hour, so whoever starts at nine in the evening has a dark street for her first twelve minutes. A lead has `hours` now (arcade, pet store, greenhouse, Kumquat): nobody sends her
+  to a shut door. And her first four hellos lead somewhere: the first thing a new player heard was whose safe is new (`homes/crowd.js › slip`). From the sidewalk to
   the car too, when she nearly stands. By car nobody had said a word for two minutes.
 - At her own car a new player's ✋ was SHOOT A HOOP (the +12 basketball instead of the drive): never within 9 m of the car before her first drive. · "Gut voch!" on a Wednesday, "Motzei Shabbos pizza line" on a Monday.
 **Shabbos:** no payphone, no board, no call, no fixer; 💼 Jobs = Dvorah's machine; a real taxi's shift: Lulu says dispatch isn't answering. Left as they were: JFK's terminal fares, the chop shop's order, a friend's shared job.
@@ -218,7 +220,7 @@ was driven once and skipped once). Minutes 7 to 15 were NOT played in one go. Fi
 `moveout` a made-up friend: the game rings her doorbell, nobody answers, she's written down as "not playing" before she's drawn (read in the code, not reproduced in 3 runs) · `phonestore2` "the phones card": a press in the first
 0.22 s of a question is ignored on purpose (red 5 of 5 on clean main too); "back out": blind ✕ at the door (the reading from part 9; not reproduced here).
 **Seen by eye:** the bakery, pizza shop, City Hall, pet shop front, her car both ways up; the Lakewood start; Knish's whole visit, Mr. Knobl's, upright. **Only checked as data / by a test:** Mendy's and Mr. Pressburger's visits, the
-customer's choice, the family's Lakewood words, the callers' picture (heard in play, not looked at), Refael's no.
+customer's choice, the family's Lakewood words, Refael's no.
 **Tests:** new `pull`, `herlife`; `guestrules` grew.
 
 ## HAND-OVER (for the next session)

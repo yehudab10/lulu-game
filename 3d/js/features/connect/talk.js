@@ -44,7 +44,7 @@ export const TUNE = {
     leadGap: 100,          // s between two leads
     again: 2 * 86400000,   // a lead she hasn't followed is mentioned again after this
     sendDinners: 6,        // her first dinners at home end with Ima sending her somewhere new
-    call: { first: 75, gap: 110, leads: 5, near: 2.2, far: 12, late: 22, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · not after this hour · from the car: how far, and only this slow, m/s)
+    call: { first: 75, gap: 110, leads: 5, near: 2.2, far: 12, car: 13, slow: 3.5 },      // a new player nobody has told anything: somebody calls out to her (s after the start · s between two · until she's heard of this many places · m · from the car: how far, and only this slow, m/s)
     card: 2,               // "You heard about": at most this many on the Map
     tier2: 300, tier3: 4000,      // coins in hand (or the most she ever had since) → what people talk to her about
     sayMin: 3.2, sayPer: 17,      // s a line stays up: at least · characters a second
@@ -112,7 +112,7 @@ function tale(kind, o = {}) {
 function lead(kind, o = {}) {
     if (!o.force && ctx.time - K.leadAt < TUNE.leadGap) return "";
     const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
-    const p = pickLead({ kind, c: LC, tier: tierNow(), told: S.told, now: now(), again: TUNE.again, town, here: o.here || "" });
+    const p = pickLead({ kind, c: LC, tier: tierNow(), told: S.told, now: now(), again: TUNE.again, town, here: o.here || "", hour: (ctx.daytime && ctx.daytime.hourNow && ctx.daytime.hourNow()) ?? null });
     if (!p) return "";
     K.leadAt = ctx.time;
     const id = p.lead.id, pin = pinOf(p.lead, town), n = Object.keys(S.told).length;
@@ -153,7 +153,7 @@ function favor(room, name, o = {}) {
 function sendOut() {
     const town = ctx.town && ctx.town.active ? ctx.town.id : "", h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 19;
     if (!live() || !town || C.stat("homeDinners") > TUNE.sendDinners || h > 21 || holyNow()) return "";
-    const L = LEADS.filter(l => SEND[l.id] && l.tier <= tierNow() && !S.sent.includes(l.id) && !l.done(LC) && (!l.when || l.when(LC)) && String(pinOf(l, town)).startsWith(town + ":") && ctx.pins && ctx.pins.get(pinOf(l, town)));
+    const L = LEADS.filter(l => SEND[l.id] && !(h != null && l.hours && (h < l.hours[0] || h >= l.hours[1] - 0.5)) && l.tier <= tierNow() && !S.sent.includes(l.id) && !l.done(LC) && (!l.when || l.when(LC)) && String(pinOf(l, town)).startsWith(town + ":") && ctx.pins && ctx.pins.get(pinOf(l, town)));
     const l = L[0];
     if (!l) return "";
     return { line: `You ate? Good. Now ${SEND[l.id]}!`, then() {
@@ -232,7 +232,8 @@ on("boot", () => setTimeout(() => {
 
 // 1b · 📣 …and she needn't ask: a new player who says hi to nobody walked Midwood for seven minutes and nobody wanted her to go anywhere
 //      (polish-connect part 11). Somebody she can SEE stops, waves and calls it across the sidewalk; the place goes on her Map as ever.
-//      Only while she has nothing on: no light on the Map, no goal line, no chase; never on Shabbos, never late, never a child.
+//      Only while she has nothing on: no light on the Map, no goal line, no chase; never on Shabbos, never a child. At night too: who starts to
+//      play at nine in the evening has a dark street for twelve minutes, and most places she's sent to never close (leads.js › hours: the others).
 const _v = new THREE.Vector3();
 /** Somebody in the picture who could call out to her now (or null). */
 function caller() {
@@ -240,7 +241,7 @@ function caller() {
     if (!f || !ctx.camera) return null;
     let best = null, bd = car ? T.car : T.far;
     for (const p of STREET.peds) {
-        if (!p.out || !p.vis || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0) continue;
+        if (!p.out || p.look === "kid" || p.kind === "bike" || p.quiet || p.stunt || p.flee || p.lemonade || p.talkT > 0 || p.chatT > 0) continue;
         const d = Math.hypot(p.x - f.x, p.z - f.z);
         if (d < T.near || d >= bd) continue;
         _v.set(p.x, 1.6, p.z).project(ctx.camera);
@@ -255,8 +256,7 @@ function callOut() {
     if (!live() || !(town === "midwood" || town === "lakewood") || !(car || ctx.state === "footRun") || !me || ctx.dialogOpen || ctx.paused) return "";
     if (K.callAt0 == null) K.callAt0 = ctx.time;
     if (Object.keys(S.told).length >= T.leads || holyNow() || ctx.time - Math.max(K.leadAt, K.callAt0) < (S.hi || Object.keys(S.told).length ? T.gap : T.first)) return "";
-    const h = (ctx.daytime && ctx.daytime.hourNow && ctx.daytime.hourNow()) ?? 12;
-    if (h >= T.late || h < 7 || (ctx.pins && ctx.pins.target && ctx.pins.target()) || H.objectives().main.length || carried(S.favors).length) return "";
+    if ((ctx.pins && ctx.pins.target && ctx.pins.target()) || H.objectives().main.length || carried(S.favors).length) return "";
     const p = caller(); if (!p) return "";
     const t = lead("street", { where: "call", force: true }); if (!t) return "";
     const say = "Lulu! " + t, d = secs(say) + 1;
@@ -362,6 +362,8 @@ MAP_EXTRAS.unshift({
 
 ctx.talk = {
     get on() { return live(); },
+    /** Her first few hellos ever: whoever she says hi to has somewhere to send her. */
+    get fresh() { return S.hi < TUNE.hiNew; },
     line, tell, heard,
     /** What she's doing for somebody → [{ f, did }] (favors.js). */
     carrying: () => (live() ? carried(S.favors) : []),

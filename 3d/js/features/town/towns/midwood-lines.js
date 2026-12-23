@@ -107,7 +107,7 @@ export const LULU = {
         "That's my alarm clock. It's also everybody else's alarm clock.", "My soup has rings in it. From the Q.", "Hold that thought. …Hold it. …All right, now say it.",
         "My cousin lives in Jersey. It's so quiet there he can't sleep.", "Somebody waved from the third car. I always wave back. You never know."],
     underpass: ["The underpass: twelve meters of darkness and one pigeon who runs this neighborhood.", "Something dripped on me. I'm choosing to believe it was water."],
-    pizza: ["Forty minutes for a slice. Motzei Shabbos rules.", "There's a line for the line."],
+    pizza: ["Forty minutes for a slice. I know everybody in this line now. We're planning a trip.", "There's a line for the line."],
     bakery: ["The challah line has its own zip code.", "Out of rugelach. Out of babka. Out of patience."],
     pkwy: ["Ocean Parkway: six lanes, two malls, zero patience.", "Bubby's Buick has been in the left lane since 1994. It's a landmark now too."],
     college: ["The clock says 4:07. It's ALWAYS 4:07.", "Brooklyn Kollege. Est. when the clock was last right."],

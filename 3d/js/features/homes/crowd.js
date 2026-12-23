@@ -1163,7 +1163,8 @@ export const crowdTalkSpot = {
             return;
         }
         // 🔐 near a house she's working on: a neighbour gossips (safes-talk.js — once a real day a house)
-        const slip = p.type !== "mail" ? neighbourSlip({ x: p.x, z: p.z }) : null;
+        // (…not in her first few hellos ever: those send her somewhere — connect/talk.js. The first thing a new player heard was whose safe is new)
+        const slip = p.type !== "mail" && !(ctx.talk && ctx.talk.on && ctx.talk.fresh) ? neighbourSlip({ x: p.x, z: p.z }) : null;
         if (slip) { sayAt(p, slip, 4.2); p.waveT = 1; emit("homes:talk", { type: p.type, safe: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
         let hi = null;
