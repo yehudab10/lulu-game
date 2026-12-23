@@ -7,7 +7,7 @@ from kit import Mesh, SIZE
 from moves import BONES
 from paint_people import CELL
 B = {n: i for i, n in enumerate(BONES)}
-PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet", "shades", "hairLulu", "puffs"]
+PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet", "shades", "hairLulu", "puffs", "sunglasses", "badge"]          # (new ones at the END: a part is its number)
 PT = {n: i for i, n in enumerate(PARTS)}
 SKIN, HAIR, TOP, BOT, ACC, NONE = 1, 2, 3, 4, 5, 0
 SHIFT = {"torso": 1, "skirt": 2, "eyes": 3, "mouth": 4, "shoe": 5, "hat": 6}
@@ -232,6 +232,16 @@ def things(m):
     gr = g * np.array([-1, 1, 1.]); box("bag", hrr + gr + [-.005, -.23, 0], .13, .27, .24, "plain", NONE, "handR", "#e8d9b8"); box("bag", hrr + gr + [-.005, -.045, 0], .02, .10, .10, "plain", NONE, "handR", "#cdb98f")
     box("phone", hrr + gr * .8 + [.020, .0, .018], .012, .125, .066, "plain", NONE, "handR", "#23222c"); box("book", hl + g + [-.045, .02, .06], .035, .15, .11, "plain", NONE, "handL", "#7d3b34")
     m.part = PT["apron"]; m.loft([ring(1.18, .100, .131, .008), ring(1.05, .150, .142, .012), ring(.92, .176, .146, .010), ring(.75, .186, .160, .004), ring(.58, .190, .172)], 8, "plain", NONE, skirt_w if False else (lambda p, i, j: torso_w(p) if p[1] > .9 else skirt_w(p)), a0=.27, a1=.73, tint="#fbf3e2")
+    m.part = PT["sunglasses"]          # (worn, not pushed up: two dark glasses in front of the eyes, a bridge, the arms)
+    for sg in (-1, 1):
+        k = 12; dz = lambda x: -abs(x) * .20; c = HC + [sg * .068, .010, .200]; at = lambda j, f, z: c + [math.cos(2 * math.pi * j / k) * .056 * f, math.sin(2 * math.pi * j / k) * .048 * f + (.006 if math.sin(2 * math.pi * j / k) > 0 else 0), z + dz(math.cos(2 * math.pi * j / k) * .056 * f + sg * .068) + .0136]
+        P = [c + [0, 0, .006 + dz(.068) + .0136]] + [at(j, .86, .004) for j in range(k)] + [at(j, 1.0, .002) for j in range(k)] + [at(j, 1.0, -.016) for j in range(k)]; N = [(0, .25, .97)] * (k + 1) + [(math.cos(2 * math.pi * j / k) * .6, math.sin(2 * math.pi * j / k) * .6, .5) for j in range(k)] * 2
+        tr = [t for j in range(k) for a in (1 + j,) for b in (1 + (j + 1) % k,) for t in ((0, a, b), (a, a + k, b + k), (a, b + k, b), (a + k, a + 2 * k, b + 2 * k), (a + k, b + 2 * k, b + k))]
+        m.put(P, [(.5, .4)] * len(P), N, [{"head": 1}] * len(P), tr, "plain", NONE, tint="#1d1a24")
+        m.loft([(HC + [sg * .120, .022, .176], (.005, 0, 0), (0, .007, 0)), (HC + [sg * .190, .018, .02], (.005, 0, 0), (0, .006, 0))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#1d1a24")
+    m.loft([(HC + [-.020, .020, .206], (0, .005, 0), (0, 0, .005)), (HC + [.020, .020, .206], (0, .005, 0), (0, 0, .005))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#1d1a24")
+    m.part = PT["badge"]; c = np.array([.068, 1.165, .142]); star = [c + [math.sin(math.pi * j / 5) * (.030 if j % 2 == 0 else .016), math.cos(math.pi * j / 5) * (.030 if j % 2 == 0 else .016), -.006] for j in range(10)]          # (a gold star on the chest)
+    m.put([c + [0, 0, .006]] + star, [(.5, .4)] * 11, [(0, .2, .98)] + [(math.sin(math.pi * j / 5) * .5, .1 + math.cos(math.pi * j / 5) * .5, .8) for j in range(10)], [{"chest": 1}] * 11, [(0, (j + 1) % 10 + 1, j + 1) for j in range(10)], "plain", NONE, tint="#f4c64a")
 def build(name="people", q=1.0):
     m = Body(name, q); torso(m, False); torso(m, True); arms(m); trousers(m); skirt(m); tails(m); head(m); hair(m); hats(m); beard(m); things(m); return m
 def occ(m):
