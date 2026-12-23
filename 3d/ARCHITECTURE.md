@@ -7034,7 +7034,11 @@ Plan + hand-over: `3d/docs/next/ci-jewels.md`.
 * **The room** is on Gelt Street's kit (`ROOMS.jewels`, one shared copy); its modes own the camera through `rt.camFn`. More business at the counter:
   `addBusiness({ id, order, label, when, run })`; `addRoomHook(fn)` after the build. The shopfront goes up on `wallst:street { built }`.
 * **Friends:** her pieces show on foot, in shared rooms and at the wheel (`little.js` writes them down with her clothes). 0 messages. The tray and the mirror are hers alone.
-* Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try`.
+* **A piece's record** (`store("jewels").own[id]`): { paid, eng, loose, ins (the played day it runs out), at: "held" (his safe) | "gone" (a thief), since, found, fake, known: "glass" | "real", hot, his }.
+  `S.days` = days she played (`business.js › newDay`: loans, insurance, clasps, what turned up; `DAY` / `LOOK` take more from other files). `S.ban` = his door stays shut until that day.
+* **The pickpocket** asks `ctx.jewels.thief` { tempt, warn, title, lift, hers, back } (underworld/pickpocket.js, marked 💎): `E.jewel` instead of `E.stolen`.
+* **His case** writes the job through `ctx.rob.debug.record({ place: "karatnik@manhattan", … })`, the cop through `copOutside`; its court lines are one row on robbery's `COURT`. Booked → what is `hot` is evidence.
+* Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try` · `jewels:stolen` · `jewels:back` · `jewels:sold` · `jewels:loan` · `jewels:insured` · `jewels:claim` · `jewels:case` · `jewels:coat`.
 
 ## Scandals (`features/scandal/`, roadmap 67, `ci/scandal`)
 
