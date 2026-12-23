@@ -12,6 +12,8 @@ import * as THREE from "three";
 
 const TREES = new WeakMap(), LEAF = 6;
 export const TREE_MIN = 24;
+/** Its triangles were put in another order, once (features/town/detail.js): a new tree at the next ray. */
+export function forgetTree(g) { TREES.delete(g); }
 const PAD = 1e-3;        // (a flat mesh's box has no thickness; a ray along a seam: the triangles decide, never the box)
 
 export function rayTree(g, mat) {
@@ -22,9 +24,9 @@ export function rayTree(g, mat) {
         return Array.isArray(mat) ? null : e.t;
     }
     if (Array.isArray(mat)) return null;
-    const n = (idx ? idx.count : pos.count) / 3;
+    const n = (g.userData.real || (idx ? idx.count : pos.count)) / 3;      // (real: town/detail.js keeps lighter lists for far off behind its own)
     let t = null;
-    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity) t = build(pos, idx, n);
+    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && (g.drawRange.count === Infinity || g.drawRange.count === g.userData.real)) t = build(pos, idx, n);
     TREES.set(g, { t, pos, pv: pos.version, idx, iv: idx ? idx.version : 0 });
     return t;
 }

@@ -26,6 +26,7 @@ import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
+import { watch } from "./detail.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -629,6 +630,7 @@ export function* buildTownSteps(def) {
     const markMesh = new THREE.Mesh(quadsGeo(marks, 0, true), markMat);
     yield "marks";
     for (const m of [asphaltMesh, walkMesh, markMesh]) { m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); own.push(m.geometry); }
+    watch(walkMesh, markMesh);
     T.ground = [asphaltMesh, walkMesh, markMesh];       // (index.js hides a standing town's ground when it's far / behind another town)
 
     // ── bake ─────────────────────────────────────────────────────────────
@@ -644,14 +646,14 @@ export function* buildTownSteps(def) {
     const signMesh = yield* atlas.meshSteps();
     yield "atlas";
     root.add(signMesh);
-    T.ground.push(signMesh);
+    T.ground.push(signMesh); watch(signMesh);        // (a town's every sign is one mesh: those in the picture)
     // (packed to a quarter of its memory by a worker, usually before the town is first drawn — core/packtex.js; the sheet is
     //  finished here, nobody draws on it again)
     const sheet = T.sheet = packSheet(signMesh.material, ctx.renderer);
     own.push(signMesh.geometry, signMesh.material, sheet);
     T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
-    T.clusters = merged;
+    T.clusters = merged; watch(...merged);        // (small pieces far off: detail.js)
 
     // coins: one instanced mesh (world space)
     // (the road's coin — core/coin.js: a struck face, a milled edge, a glint; the geometry is shared, never disposed here)

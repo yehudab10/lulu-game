@@ -18,6 +18,7 @@ import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, jumped, sitDrop, SIT_S, POSE_S } from "../../core/people.js";
 import { ctx } from "../../core/ctx.js";
+import { thin } from "../../core/thin.js";
 
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
@@ -795,7 +796,7 @@ function shadowCaster(template, obj) {
             if (m.geometry.index) x.setIndex(m.geometry.index);
             return x;
         });
-        try { g = mergeGeometries(gs, false); } catch (e) { g = null; }
+        try { const all = mergeGeometries(gs, false); g = all && thin(all, 0.032, { by: "bone" }); if (all) all.dispose(); } catch (e) { g = null; }      // (a dot of the shadow map is 0.045 m at best: 6,700 triangles → 2,000)
         SHADOW_GEO.set(template, g || false);
     }
     if (!g) { for (const m of parts) m.castShadow = true; return null; }      // (couldn't merge: each part casts, as before)
