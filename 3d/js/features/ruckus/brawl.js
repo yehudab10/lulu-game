@@ -29,7 +29,7 @@ function bits() {
         arm([0.3, 0.71, 0.67]), bake([[Cy(0.2, 0.2, 0.06, 12), [0.6, 0.15, 0.17], 0, 0.75, 0], [Cy(0.025, 0.025, 0.7, 6), [0.8, 0.8, 0.82], 0.11, 0.38, 0.08, 1, 1, 1, 0.1, 0, 0.12], [Cy(0.025, 0.025, 0.7, 6), [0.8, 0.8, 0.82], -0.11, 0.38, 0.08, 1, 1, 1, 0.1, 0, -0.12], [Cy(0.025, 0.025, 0.7, 6), [0.8, 0.8, 0.82], 0, 0.38, -0.12, 1, 1, 1, -0.15]])];
     return G.bits;
 }
-function cloud(rt) {
+export function cloud(rt) {
     const g = new THREE.Group(); g.name = "ruckusCloud";
     const puffs = new THREE.InstancedMesh(rt.own(new THREE.IcosahedronGeometry(0.42, 2)), rt.own(new THREE.MeshLambertMaterial({ color: "#EADFCB", emissive: "#6b5d4a", emissiveIntensity: 0.55 })), NP); puffs.frustumCulled = false; g.add(puffs);
     const mat = rt.own(new THREE.MeshLambertMaterial({ vertexColors: true })), out = bits().map((geo, i) => { const m = new THREE.Mesh(geo, mat); m.userData = { t: -i * 0.23, a: i * 1.3, up: 0.5 }; g.add(m); return m; });
@@ -38,7 +38,7 @@ function cloud(rt) {
 const _c = new THREE.Vector3();
 /** (a puff right in front of the lens makes way: she can be thrown out past the camera) */
 const clear = (D, p) => { const c = ctx.camera.getWorldPosition(_c), d = Math.hypot(c.x - D.x - p.x, c.y - p.y, c.z - D.z - p.z); return Math.max(0.001, Math.min(1, (d - 0.9) / 1.1)); };
-function drawCloud(D, dt) {
+export function drawCloud(D, dt) {
     const c = D.c, t = D.t, R = 0.62 + 0.13 * D.inside.length; c.k += ((D.ph === "cloud" ? 1 : 0) - c.k) * Math.min(1, dt * 7);
     for (let i = 0; i < NP; i++) { const a = i * 2.399 + t * 2.1, u = (i + 0.5) / NP, r = Math.sqrt(1 - (1 - 1.5 * u) ** 2) || 0.2, j = 1 + 0.16 * Math.sin(t * 13 + i * 2.1); c.puffs.setMatrixAt(i, _m.compose(_p.set(Math.cos(a) * r * R, 0.3 + u * 1.35 * (0.8 + R * 0.25) + Math.sin(t * 9 + i) * 0.05, Math.sin(a) * r * R), _q.identity(), _s.setScalar(j * c.k * (0.8 + R * 0.35) * clear(D, _p)))); }
     c.puffs.instanceMatrix.needsUpdate = true; c.g.position.set(D.x, 0, D.z);
@@ -48,13 +48,13 @@ function drawCloud(D, dt) {
 const inside = (rt, x, z, m = 0.35) => { const B = rt.bounds; return x > B.x0 + m && x < B.x1 - m && z > B.z0 + m && z < B.z1 - m; };
 const hits = (rt, x, z, y) => !inside(rt, x, z) || (y < 0.9 && rt.cols.some(c => c.on && x > c.x0 - 0.15 && x < c.x1 + 0.15 && z > c.z0 - 0.15 && z < c.z1 + 0.15));
 /** In they go: hidden (their arms are what sticks out). */
-function into(D, q) { D.inside.push(q); q.rkWas = { x: q.p.obj.position.x, y: q.p.obj.position.y, z: q.p.obj.position.z, ry: q.p.obj.rotation.y, collide: q.collide, sit: q.pose.sit }; q.stunt = true; q.collide = false; q.p.obj.visible = false; }
+export function into(D, q) { D.inside.push(q); q.rkWas = { x: q.p.obj.position.x, y: q.p.obj.position.y, z: q.p.obj.position.z, ry: q.p.obj.rotation.y, collide: q.collide, sit: q.pose.sit }; q.stunt = true; q.collide = false; q.p.obj.visible = false; }
 /** Out, over the tables, and back to their own stool on their own feet. */
-function fling(rt, D, q, hard = 0.7) {
+export function fling(rt, D, q, hard = 0.7) {
     D.inside = D.inside.filter(o => o !== q); let best = 0, bs = -1; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + D.t; let f = 0; while (f < 3.6 && !hits(rt, D.x + Math.sin(a) * (f + 0.4), D.z + Math.cos(a) * (f + 0.4), 1)) f += 0.4; f += Math.random() * 0.5; if (f > bs) { bs = f; best = a; } }
     const o = q.p.obj; o.visible = true; o.position.set(D.x, 0, D.z); o.rotation.set(0, best + Math.PI, 0); launch(rt, D, q, q.p, Math.sin(best), Math.cos(best), hard);
 }
-function launch(rt, D, q, person, dx, dz, power) {
+export function launch(rt, D, q, person, dx, dz, power) {
     const b = new RigBody(person, null, 0), S = b.S; S.y = 0.4;
     b.say = t => rt.bubble(t, person.obj, 2.4);
     const tum = new Tumble(b, { dx, dz, power, W: WEAPONS.hands, calm: soft(), solid: (x, z, y) => hits(rt, x, z, y), on: ev => {
@@ -63,7 +63,7 @@ function launch(rt, D, q, person, dx, dz, power) {
     } });
     D.fly.push({ q, b, tum, back: 0 });
 }
-function tickFlying(rt, D, dt) {
+export function tickFlying(rt, D, dt) {
     for (let i = D.fly.length - 1; i >= 0; i--) {
         const f = D.fly[i], S = f.b.S, on = f.tum.update(dt) && f.tum.ph !== "done";
         if (on) { f.b.apply(dt); continue; }
@@ -76,7 +76,7 @@ function tickFlying(rt, D, dt) {
         const s = Math.min(d, 1.9 * dt) / d; H.x += dx * s; H.z += dz * s; o.position.set(H.x, 0, H.z); q.p.face(w.x, w.z, dt, 9); q.p.update(dt, { walk: 1.9 });
     }
 }
-function restore(q) { const w = q.rkWas, o = q.p.obj; if (!w) return; o.visible = true; o.position.set(w.x, w.y, w.z); o.rotation.set(0, w.ry, 0); o.scale.y = o.scale.x; q.collide = w.collide; q.stunt = false; q.rkWas = null; q.home2 = null; }
+export function restore(q) { const w = q.rkWas, o = q.p.obj; if (!w) return; o.visible = true; o.position.set(w.x, w.y, w.z); o.rotation.set(0, w.ry, 0); o.scale.y = o.scale.x; q.collide = w.collide; q.stunt = false; q.rkWas = null; q.home2 = null; }
 /** The end of it whatever happens (she leaves, the room goes). */
 export function endBrawl(rt) { const D = rt.data.brawl; if (!D) return; for (const f of D.fly) { f.b.free(); if (!f.q) rt.lulu.obj.position.y = 0; } for (const q of [...D.inside, ...D.home, ...D.fly.map(f => f.q).filter(Boolean)]) restore(q); if (D.her) rt.lulu.obj.visible = true; rt.lock = false; rt.remove ? rt.remove(D.c.g) : D.c.g.parent && D.c.g.parent.remove(D.c.g); if (D.hot) rt.hots = rt.hots.filter(h => h !== D.hot); rt.data.brawl = null; BR.near = false; BR.tell("brawl", { what: "over", hers: D.hers, out: D.pulled }); }
 

@@ -44,6 +44,18 @@ module.exports = {
       t.check("three challahs: every round can be done on foot in the time (it could be 1,000 m of zigzag in 190 s)", !r.no && r.n > 10 && r.worst <= r.max * 1.05 && r.same === 0, JSON.stringify(r));
     });
 
+    await step("ask inside", async () => {
+      // (the sign says "ask inside", the street says "walk in": inside there was nobody to ask)
+      const R = `window.__interiors.room`; await g(`(() => { const s = ctx.town.spot("bakery"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.5, 0.05, s.z + s.nz * 0.5); return 1; })()`); await t.frames(20); await t.tap(0);
+      if (!await t.until(`__lulu3d.state === "interior" && ${R} && ${R}.ready`, "in the bakery", 30000)) return;
+      await t.frames(20); const h = await t.L(`(() => { const r = ${R}, h = r.hots.find(x => x.id === "earn:job"); return h && { l: h.label(r), on: h.enabled(r), card: !!r.lulu.obj.parent && (() => { let o = r.lulu.obj; while (o.parent) o = o.parent; return !!o.getObjectByName("ShiftCard"); })() }; })()`);
+      t.check("inside the bakery there's a card on the counter, and somebody to ask about the job", !!h && h.on && h.card && /Ask about the job/.test(h.l), JSON.stringify(h));
+      await t.L(`(() => { const r = ${R}, h = r.hots.find(x => x.id === "earn:job"); r.lulu.obj.position.set(h.x, 0, h.z + 0.2); r.use(h); return 1; })()`);
+      if (await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => /Take the shift/.test(b.textContent))`, "she offers it", 15000)) for (let i = 0; i < 12 && await t.L(`__lulu3d.ctx.dialogOpen`); i++) { await t.click(/Take the shift/); await t.frames(10); }      // (the first press only finishes the typing)
+      t.check("…she takes it, and she's out at the door with three challahs", await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.earnShifts.cur`, "on the shift", 30000) && (await g(`ctx.earnShifts.cur.id`)) === "bakery");
+      await g(`(ctx.earnShifts.debug.end("quit"), 1)`); await t.frames(10);
+    });
+
     await step("a passer-by", async () => {
       const r = await t.L(`import("./js/features/homes/crowd.js").then(m => { const C = __lulu3d.ctx, X = m.C, was = X.peds, on = X.on, t0 = C.time, p = { out: true, kind: "walk", look: "woman", x: 0, z: 1.5, y: 0 }, T = { x: 0, y: 1.2, z: 0 }, ask = () => m.crowdCamBlock(T, 0, 0.1, 0.995, 8); const out = {};
         try { X.on = true; X.peds = [p]; const go = []; for (let i = 0; i < 12; i++) { C.time = t0 + i * 0.05; p.x = -0.4 + i * 0.07; go.push(ask()); } out.walk = go.filter(v => v != null).length; p.x = 0; ask(); C.time = t0 + 3; out.stay = ask(); } finally { X.peds = was; X.on = on; C.time = t0; } return out; })`);

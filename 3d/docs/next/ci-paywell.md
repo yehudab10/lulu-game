@@ -58,9 +58,10 @@ charge on file once a job, sent every federal charge to the camp whatever the ve
 - **Uncapped and well above the bar, missing from the table until now:** the Parking Challenge (~370 coins for levels 1–4 in ~5 min, again
   and again), Hustle's cab / delivery / getaway (~1,800–2,200 an hour), the Fixer's jobs (~1,250–1,700). Skilled, active work, but
   nothing thins. The minutes are estimates. For the coordinator / the owner to decide.
-- `features/evil` (ci/evil): a scheme played well pays ~780–860 for 75 minutes (honest: 1,118). To match: a careful one closed in time
-  ≥ 1.1 × that, a careless one about even, twelve in a row still losing. Its line in the benchmark is marked `old`.
-- `features/computer` gigs (ci/computer): perfect play is worth +2 / +4 / +6 a gig, 60 % play −7 / −12 / −18: too strict by the same rule.
+- `features/evil` and the computer's odd jobs were put right by their own sessions the same day; both are in the three-player table now.
+  Evil: ~20 minutes of her hands a scheme (added up from the jobs' own timers, not played with a stopwatch) = ~2,470 an hour, level with
+  the best honest hours. Caught about 1 time in 120: `TUNE.raid.p` is the number if it should be more of a gamble.
+- The gallery's forgeries (`ci/gallery`) are not in the table yet: their owner is still tuning them.
 - Hard walls still standing (golden rule 14): JFK's taxi 3 a day, couch coins 30, Cookie Catch 300, City Hall's story 15 a day.
 
 ## Decided

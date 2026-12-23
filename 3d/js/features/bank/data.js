@@ -279,7 +279,7 @@ export const LOAN_LINES = {
     letter: (what, n) => `A letter from the bank: your payment on ${what} is LATE (${n} behind). A late fee went on. Pay at the teller, an ATM or 📱.`,
     freeze: "A second letter: two payments behind. Your cards are frozen and no new loans until you catch up.",
     repo: (car, where) => `Tuvia's Towing took your ${car} back to ${where} for the bank. It waits there until the loan's caught up — then it's yours again, same as before.`,
-    repoBack: car => `Caught up! Your ${car} is back on the dealer's lot, keys at the desk. Nobody mention it.`,
+    repoBack: car => `Caught up! Tuvia's Towing brought your ${car} home. They washed it. Nobody mention it.`,
     lien: what => `A LIEN on ${what}: no buying or selling homes until the loan's caught up. The house stays yours.`,
     lienOff: "Caught up — the lien is lifted. The bank sends a note. The note is mostly a logo.",
     court: "A summons: Courtroom 2B, the bank's case. It's not a trial — a judge sets a payment plan.",
