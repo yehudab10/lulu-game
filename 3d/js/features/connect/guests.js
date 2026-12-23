@@ -6,7 +6,7 @@
 // (her work, the town's tax): may come again. The first guest in the list with a chapter whose `when(c)` holds comes tonight;
 // a story guest waits `rest` played evenings between two chapters.
 // A chapter: { when(c), knock (through the door), look(c) (what they say looking round), say(c), opts: [{ a (her answer), if(c), r (theirs), fx }] }
-// fx: { give: a perk | meal: 1 (a meal from her fridge) | pay: "tax" | mark: "crayon" | wash: 1 | tale: id | warm: ±1 }
+// fx: { give: a perk | meal: 1 (a meal from her fridge) | pay: "tax" | mark: "crayon" | hand: "plate" (she gives it back) | tale: id | warm: ±1 }
 // c = facts (door.js › facts): has(slot) · any (something of hers is up) · meals · nights (evenings she had this house) · owed (the town's
 // tax) · call { name, place, q, role } (her last work call, ≤ 2 days) · role · warm · flag(id) · tale(id) · missed (they knocked, nobody opened)
 const W = (key, Top, Bottom, Hair) => ({ key, colors: { Top, Bottom, Hair } });
@@ -48,19 +48,20 @@ export const GUESTS = [
         { when: c => c.nights >= 2, knock: "It's next door. It's about the plate.",
             look: c => (c.missed ? "I knocked last time. You were home. I heard the floor. It's all right, I also don't always open." : "I'm not looking for it. I'm only looking."),
             say: () => "The plate, sweetheart. With the blue flowers. My mother is asking, and my mother is ninety-one, she only asks once.",
-            opts: [{ a: "Here. Washed. Twice.", r: "WASHED. Do you know what I got back from the last ones? A photograph of it.", fx: { warm: 1, tale: "guestPlate" } },
+            opts: [{ a: "Here. Washed. Twice.", r: "WASHED. Do you know what I got back from the last ones? A photograph of it.", fx: { hand: "plate", warm: 1, tale: "guestPlate" } },
                 { a: "Here, and there's supper on it.", if: c => c.meals > 0, r: "You don't give back an empty plate. Who TAUGHT you? …I'm going to cry on your floor. What floor. It's a nice floor.", fx: { meal: 1, warm: 3, tale: "guestPlate" } },
                 { a: "What plate?", r: "…I'm going to go home and sit down.", fx: { warm: -2, tale: "guestNoPlate" } }] },
         { when: c => c.nights >= 4, knock: "It's me. You don't have to clean up. I only need an egg.",
             look: c => (c.warm >= 2 ? "Every time I come it's more a home. My mother says hello. She says it's a good plate." : "I'll stand here by the door."),
             say: c => (c.warm >= 2 ? "One egg. And if you ever forget your key, I have a ladder and nothing to do." : "One egg. I'd ask the other side, but the other side is Mr. Pressburger."),
             opts: [{ a: "Take two. And sit a minute.", if: c => c.meals > 0, r: "Two! Last week I had no neighbor and no eggs. Rested? You look tired. Sleep. I'll watch the street.", fx: { meal: 1, give: "rested", warm: 2 } },
+                { a: "I'm all out. Want to sit a minute anyway?", r: "Without an egg? Just to SIT? …I'll sit. You know, nobody comes to me either. We could take turns.", fx: { warm: 2 } },
                 { a: "I have ketchup. And a lemon.", r: "That's not a kitchen, that's a drawer. I'll make you a list. No, I'll make you a soup.", fx: { give: "fed", warm: 1 } }] },
     ] },
 
     // ── Ima, who isn't checking anything ──
     { id: "ima", name: "Ima", emoji: "👩", rest: 2, key: "imaPerson", need: ["imaPerson"], chapters: [
-        { when: c => !c.has("couch"), knock: "Lulu? It's your mother. I was in the neighborhood. I brought soup. I'm not checking anything.",
+        { when: c => !c.has("couch"), brings: "pot", knock: "Lulu? It's your mother. I was in the neighborhood. I brought soup. I'm not checking anything.",
             look: () => "So THIS is it. Very nice. Very… big. Where do you sit? …You sit on a BAG?",
             say: () => "I'm not saying anything. Did I say something? I raised a girl who sits on a bag. It's fine. Your father cried in the car.",
             opts: [{ a: "I like it empty. It echoes.", r: "It echoes. Wonderful. …HELLO! …All right, that's a little bit fun. Eat the soup.", fx: { give: "fed", warm: 1 } },
@@ -70,6 +71,7 @@ export const GUESTS = [
             look: c => (c.flag("promised") ? "A COUCH! You said and you did. Who ARE you?" : "A couch! You bought a couch and I heard it from Mrs. Fruchter?"),
             say: c => (c.has("bed") ? "And a bed with LEGS. I'm going to sit here one minute and look at it. I'm not crying. It's the paint." : "Very nice. And the bed? That's not a bed, Lulu, that's a mattress that fell."),
             opts: [{ a: "Sit. I'll make you something.", if: c => c.meals > 0, r: "YOU'LL make ME… Nobody made me supper since Fayge's wedding. …It needs salt. It's perfect. It needs salt.", fx: { meal: 1, warm: 3 } },
+                { a: "It's a pull-out. For when you stay late.", r: "For ME? A bed for me, in your house. …I'm not staying. I'm only going to see how it opens.", fx: { warm: 2 } },
                 { a: "I learned it from you.", r: "From ME you learned the curtains. There are no curtains. …Come here. Mwah. Now go to sleep.", fx: { give: "rested", warm: 2 } }] },
     ] },
 

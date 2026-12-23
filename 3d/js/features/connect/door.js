@@ -7,6 +7,8 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { ensureModels } from "../../models.js";
+import { handOver } from "../../core/handover.js";
+import { Kit } from "../decor/props.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { holyNow } from "../storefronts/hours.js";
@@ -129,6 +131,8 @@ async function open(rt, v, D) {
             else {
                 if (fx.mark && kid) await scribble(rt, kid);
                 if (fx.feathers) for (let k = 0; k < 3; k++) rt.burst({ x: rt.lulu.obj.position.x, y: 1.4 + k * 0.3, z: rt.lulu.obj.position.z + 0.5 }, ["#FFFFFF", "#FFF8E1", "#F5F5F5"], 26, 2.2, 0.07);
+                const th = thing(rt, fx, v);
+                if (th) handOver({ from: th.hers ? rt.lulu : me.p, to: th.hers ? me.p : rt.lulu, thing: th.o, then: th.eat ? "eat" : "pocket" });
                 await rt.say(name, o.r, op);
                 apply(fx, r, name);
             }
@@ -154,6 +158,18 @@ function pay() {
     const n = T.payNow("door"); if (!n) return false;
     H.toast(`🏛️ Property tax paid −${n} 💰`, "", { key: "guests:tax", prio: 3 });
     return true;
+}
+/** What goes from hand to hand while they answer: what they brought, or what she cooked. */
+function thing(rt, fx, v) {
+    const what = fx.meal ? "supper" : fx.give === "fed" ? v.ch.brings || "cake" : fx.hand || "";
+    if (!what) return null;
+    const k = new Kit();
+    k.cyl(0.13, 0.1, 0.02, what === "pot" ? "#90A4AE" : "#E3F2FD", 0, 0, 0);
+    if (what === "cake") { k.cyl(0.095, 0.1, 0.07, "#B5712F", 0, 0.045, 0); k.cyl(0.03, 0.03, 0.074, "#6D3F16", 0, 0.047, 0); }
+    else if (what === "pot") { k.cyl(0.12, 0.11, 0.13, "#C62828", 0, 0.07, 0); k.cyl(0.125, 0.125, 0.015, "#B71C1C", 0, 0.14, 0); k.ball(0.02, "#ECEFF1", 0, 0.16, 0); }
+    else if (what === "supper") { k.ball(0.05, "#FFB300", -0.04, 0.03, 0.01); k.ball(0.045, "#8D6E63", 0.05, 0.03, -0.02); k.ball(0.035, "#66BB6A", 0.01, 0.03, 0.06); }
+    const o = k.build("GuestThing"); o.traverse(m => { if (m.isMesh) rt.own(m.geometry); });
+    return { o, hers: !!fx.meal || fx.hand === "plate", eat: !!fx.meal };
 }
 function apply(fx, r, name) {
     if (fx.warm) r.warm = (r.warm | 0) + fx.warm;
@@ -187,7 +203,7 @@ function hang(rt) {
     wob([[196, 30], [226, 52], [200, 66], [234, 80], [196, 96], [230, 112]]); for (let i = 0; i < 6; i++) wob([[22 + i * 5, 24], [30 + i * 5, 48]]);
     const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.86, 0.75)), rt.own(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })));
-    m.position.set(s.x, 0.78, s.z + 0.03); rt.add(m); rt.data.crayon = m;
+    m.position.set(s.x, 0.92, s.z + 0.03); rt.add(m); rt.data.crayon = m;
     rt.hot({ id: "crayon", x: s.x, z: s.z + 0.95, r: 0.8, label: "🧽 Wash the drawing off", enabled: () => !!rt.data.crayon && !G.st, action: async r => {
         const i = await r.choose("Lulu", "That's me. I think. The shoes are right.", ["Leave it there", "Wash it off"], { emoji: "🖍️" });
         if (i !== 1 || !rt.data.crayon) return;
