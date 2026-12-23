@@ -99,6 +99,9 @@ module.exports = {
       t.check(`${id}: no car pops into view within 60 m at the crossings`, r.pops.length === 0, JSON.stringify(r.pops).slice(0, 400));
       t.check(`${id}: no car drives through another car or a parked car`, r.over.length === 0, JSON.stringify(r.over).slice(0, 400));
     }
+    // ── the block loops are fitted between the avenues' slots by a quick search: exactly what the full one finds (every screen works it out for itself), free the second time ──
+    if (await into("midwood")) { const r = await t.L(`import("./js/features/openworld/towntraffic.js").then(M => { const p = __lulu3d.ctx.town.plan; return [[1, null], [0x51A7E, { town_van: 3, town_citybus: 1 }], [987654, { town_carsvc: 2, town_citybus: 2, town_van: 4 }], [42, { town_citybus: 1 }]].map(([s, x]) => M.tuneCheck(p, s, "midwood", x)); })`);
+      t.check("midwood: the quick search for the loops' starts = the full one, four seeds", r.every(x => x.same && x.tuned > 3), JSON.stringify(r)); t.check("…and it is remembered", r.every(x => x.kept && x.ms[1] < x.ms[2] / 4), r.map(x => x.ms.map(m => Math.round(m)).join("/")).join(" ")); }
     // ── the shared clock: an hour of it, both towns ──
     for (const id of TOWNS) {
       if (!await into(id)) continue;

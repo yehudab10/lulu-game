@@ -113,9 +113,21 @@ export function planLoops(plan, seed, town = "", extra = null) {
         }
         if (L.stops.length) { L.stops.sort((a, b) => a.u - b.u); L.dwell = STOP_DWELL; } else delete L.stops;
     }
-    loops.tuned = tuneLoops(loops, planFlow(plan, seed, town));      // (…and none ever turns through a car of the through traffic)
+    // (…and none ever turns through a car of the through traffic — worked out once a town + seed + hour's drivers: coming back is free)
+    const key = `${town}:${seed}:${JSON.stringify(extra)}`, had = TUNED.get(plan) && TUNED.get(plan).key === key ? TUNED.get(plan) : null;
+    if (had) { loops.tuned = had.rep; loops.forEach((L, i) => L.cars.forEach((c, k) => { [c.v, c.phase] = had.cars[i][k]; })); }
+    else { loops.tuned = tuneLoops(loops, planFlow(plan, seed, town), RAW); TUNED.set(plan, { key, rep: loops.tuned, cars: loops.map(L => L.cars.map(c => [c.v, c.phase])) }); }
     return loops;
 }
+const TUNED = new WeakMap();
+/** The full search, for the test: the same loops, tuned slot by slot (planLoops must give exactly this). */
+export function tuneCheck(plan, seed, town, extra = null) {
+    TUNED.delete(plan); const t0 = performance.now(), fast = planLoops(plan, seed, town, extra), t1 = performance.now(), again = planLoops(plan, seed, town, extra), t2 = performance.now();
+    TUNED.delete(plan); RAW = true; let slow; try { slow = planLoops(plan, seed, town, extra); } finally { RAW = false; TUNED.delete(plan); }
+    const say = ls => JSON.stringify([ls.map(L => L.cars.map(c => [c.key, c.v, c.phase])), ls.tuned]);
+    return { same: say(fast) === say(slow), kept: say(again) === say(slow), ms: [t1 - t0, t2 - t1, performance.now() - t2], cars: fast.reduce((n, L) => n + L.cars.length, 0), tuned: fast.tuned.length };
+}
+let RAW = false;
 
 /** Where a loop car is along its loop at time t (s) — the arc length, with the bus stops' dwells folded in (a car at a
  *  stop waits there STOP_DWELL s; the loop's period grows by that much per stop). → { u, wait: s left at a stop or 0 } */
@@ -494,7 +506,7 @@ function flowLocal(F, tau, o) {
  * every one of them is clear. Pure (plan + seed), so every screen fits the same way. → [{ block, v, clear (m) }] (tests)
  */
 const CLEAR = { town_van: 3.6, town_carsvc: 3.6, town_sweeper: 4, town_bus: 5.6, town_citybus: 5.6 };
-export function tuneLoops(loops, flows) {
+export function tuneLoops(loops, flows, full = false) {
     const rep = [];
     for (const L of loops) {
         if (!L.cars.length) continue;
@@ -513,12 +525,16 @@ export function tuneLoops(loops, flows) {
                 const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2, ts = (((t0 + off) % period) + period) % period;
                 if (taken.some(x => { const d = Math.abs(x - ts); return Math.min(d, period - d) < Math.min(period / (L.cars.length + 1), 7 + (L.stops ? STOP_DWELL : 0)); })) continue;
                 const ph = ts * v;
-                let near = 1e9;
-                for (let i = 0; i < N && near > 1; i++) {
-                    const t = i * 0.1;
-                    loopPoint(L, loopAt(L, ph, v, t, o).u, q);
-                    for (const F of beside) { if (flowDist(F, q) > 7) continue; near = Math.min(near, slotDist(F, t, q)); }
-                }
+                const run = dist => { let near = 1e9;
+                    const beaten = !full && best ? Math.max(1, best.clear + 0.05) : 1;      // (it only gets less: this start can't win any more)
+                    for (let i = 0; i < N && near > beaten; i++) {
+                        const t = i * 0.1;
+                        loopPoint(L, loopAt(L, ph, v, t, o).u, q);
+                        for (const F of beside) { if (flowDist(F, q) > 7) continue; near = Math.min(near, dist(F, t, q)); }
+                    }
+                    return near; };
+                let near = run(full ? slotDist : slotNear);
+                if (near === 1e9 && !full) near = run(slotDist);      // (never anything within REACH: how far, then)
                 if (!best || near > best.clear + 0.05) best = { clear: near, ph, ts };
             }
             if (!best) { taken.push(t0); continue; }
@@ -541,11 +557,28 @@ function flowDist(F, p) {
 const _sd = {};
 function slotDist(F, t, q) {
     let near = 1e9;
-    for (let k = 0; k < F.n; k++) for (const j of [-JITTER, JITTER]) {
-        flowLocal(F, t + (k + 0.5 + j) * F.slot, _sd);
-        near = Math.min(near, Math.hypot(_sd.x - q.x, _sd.z - q.z));
-    }
+    for (let k = 0; k < F.n; k++) for (const j of [-JITTER, JITTER]) near = Math.min(near, slotAt(F, t, q, k, j));
     return near;
+}
+const slotAt = (F, t, q, k, j) => { flowLocal(F, t + (k + 0.5 + j) * F.slot, _sd); return Math.hypot(_sd.x - q.x, _sd.z - q.z); };
+/** The same answer from the two or three slots that can be near q at all (ci/polish-engine: the full look, every tenth of a second of every
+ *  start tried, was ~0.5 s of one frame each time she came into Midwood). Exact when something is within REACH m; else 1e9 = "far". */
+const REACH = 12, EPS = 0.02;
+function slotNear(F, t, q) {
+    const { st, a0, a1, v, T1, Ta, P, n, slot } = F, qa = st.axis === "ns" ? q.z : st.axis === "ew" ? q.x : (q.x - st.px) * st.ux + (q.z - st.pz) * st.uz;
+    let near = 1e9;
+    // (a stretch of the lap, in s, that passes within REACH of q → the slots on it now)
+    const look = (from, to) => {
+        for (const j of [-JITTER, JITTER]) {
+            const c = t + (0.5 + j) * slot + T1 + Ta * 0.5, k0 = Math.ceil((from - EPS - c) / slot), k1 = Math.floor((to + EPS - c) / slot);
+            for (let k = k0; k <= k1; k++) near = Math.min(near, slotAt(F, t, q, ((k % n) + n) % n, j));
+        }
+    };
+    const l0 = Math.max(a0, qa - REACH), l1 = Math.min(a1, qa + REACH);
+    if (l0 <= l1) { look((l0 - a0) / v, (l1 - a0) / v); look(T1 + Ta + (a1 - l1) / v, T1 + Ta + (a1 - l0) / v); }
+    if (qa > a1 - REACH) look(T1, T1 + Ta);
+    if (qa < a0 + REACH) look(2 * T1 + Ta, P);
+    return near <= REACH ? near : 1e9;
 }
 const _f0 = {}, _f1 = {};
 /** World pose {x, z, h} of corridor F at time tau (s). */
