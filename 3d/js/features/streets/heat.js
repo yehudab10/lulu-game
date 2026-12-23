@@ -222,7 +222,7 @@ hook("controls", (ctl, dt) => {
     const top = 42 * ((car.stats && car.stats.top) || 1) * 0.62;
     if (car.vF > top) ctl.throttle = 0;
     const wob = Math.sin(f.t * 9.5) * 0.11 + Math.sin(f.t * 23) * 0.05;
-    ctl.steer = clamp(ctl.steer + (f.side * 0.13 + wob) * Math.min(1, car.speed / 12), -1, 1);
+    ctl.pull = (ctl.pull || 0) + (f.side * 0.13 + wob) * Math.min(1, car.speed / 12);
 }, 2);
 hook("hud", () => {
     const f = HEAT.flat;

@@ -195,7 +195,7 @@ module.exports = {
     const near = list.filter(b => b.s > s && b.s < s + 640).sort((a, b) => a.s - b.s)[0];
     if (near) { await tp(near.s - 40, 1.75, 6); await t.frames(8); await t.shot("billboard-streamed"); }
     const rel0 = await g(`ctx.banter.billboards.released`);
-    await tp((await S()) + 3000, 1.75, 0);
+    await tp((await S()) + 3600, 1.75, 0);      // (+ 3000 stood in Kvetch Hill Tunnel — features/landmarks: nobody waves from its walls)
     await t.frames(10);
     const rel1 = await g(`ctx.banter.billboards.released`);
     const stale = await g(`ctx.banter.activeBillboards().filter(b => b.s < ctx.car.s - 300).length`);

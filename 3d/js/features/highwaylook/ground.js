@@ -13,6 +13,7 @@ import { setWeatherSnow } from "./caps.js";
 export const GU = {
     uHwMask: { value: null }, uHwC: { value: new THREE.Vector3(0, 0, 1024) },
     uHwOn: { value: 0 }, uHwFields: { value: 0 }, uHwDetail: { value: 1 },
+    uHwCut: { value: new THREE.Vector4(0, 0, 0, 0) },      // the ground cut open for a river (features/landmarks): x, z, the road's heading there, half its width (0 = none)
 };
 const N = 512, SIZE = 1024;      // px, metres (2 m a pixel)
 const M = { canvas: null, g: null, tex: null, cx: 1e9, cz: 1e9, sC: 0, ver: -1 };
@@ -22,6 +23,11 @@ export const HASH = `
 float hwH(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }`;
 
 const FRAG = `
+if (uHwCut.w > 0.5) {      // (the same bank line as landmarks/build.js › wander)
+  vec2 cq = vGW - uHwCut.xy; vec2 cf = vec2(sin(uHwCut.z), cos(uHwCut.z));
+  float ca = dot(cq, cf), cl = dot(cq, vec2(-cf.y, cf.x));
+  if (abs(ca - sin(cl * 0.021) * 11.0 * smoothstep(16.0, 70.0, abs(cl))) < uHwCut.w && abs(cl) < 640.0) discard;
+}
 if (uHwOn > 0.001) {
   vec2 hwUv = (vGW - uHwC.xy) / uHwC.z + 0.5;
   float hwIn = step(0.0, hwUv.x) * step(hwUv.x, 1.0) * step(0.0, hwUv.y) * step(hwUv.y, 1.0);
@@ -117,7 +123,7 @@ export function patchGround(gm) {
         // (atmos' weather patch, chained before us, owns the snow cover uniform: our snow look reads it when it's there)
         const snowU = sh.uniforms.uAtmosSnow ? "uAtmosSnow" : "0.0";
         setWeatherSnow(sh.uniforms.uAtmosSnow);
-        sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail;\n#define HW_SNOW " + snowU + "\n" + HASH + "\n" +
+        sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail; uniform vec4 uHwCut;\n#define HW_SNOW " + snowU + "\n" + HASH + "\n" +
             sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG)
                 .replace("#include <roughnessmap_fragment>", SNOW + "\n#include <roughnessmap_fragment>");
     };

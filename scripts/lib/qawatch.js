@@ -223,7 +223,11 @@ const SRC = String.raw`
         // (the first flat frame of a segment is kept as a picture: W.check writes it to smoke-shots/ when the check fails)
         if (fl && fl.sd < Q.opts.flatStd && !Q.flatShot) try { Q.flatShot = { f, url: ctx.renderer.domElement.toDataURL("image/png"), sinceCut: f - Q.cutF, sinceState: f - Q.stateChangeF, town: ctx.town && ctx.town.active ? ctx.town.id : null }; } catch (e) { }
         if (fl && fl.sd < Q.opts.flatStd) flag("flat", "the picture is one flat colour (mean " + fl.m + ", sd " + fl.sd + ") cam " + JSON.stringify(P(camP)) + " look " + JSON.stringify([+look.x.toFixed(2), +look.y.toFixed(2), +look.z.toFixed(2)]) +
-          " (paused " + !!ctx.paused + ", body." + [...document.body.classList].filter(c => /open|paused|view|card/.test(c)).join(".") + ", screen " + !!(L3.H && L3.H.screenOpen && L3.H.screenOpen()) + ", foot " + (F ? F.phase : "-") + ", cam mode " + (ctx.cam && ctx.cam.mode) + (foot ? ", Lulu " + JSON.stringify(P(foot)) : "") + ")", "flat");
+          " (paused " + !!ctx.paused + ", body." + [...document.body.classList].filter(c => /open|paused|view|card/.test(c)).join(".") + ", screen " + !!(L3.H && L3.H.screenOpen && L3.H.screenOpen()) + ", foot " + (F ? F.phase : "-") + ", cam mode " + (ctx.cam && ctx.cam.mode) + (foot ? ", Lulu " + JSON.stringify(P(foot)) : "") + (() => {
+            // (where her car + the vehicles near the lens stood: a flat picture is usually one of them — along / across the line her car faces)
+            const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h), rel = o => [+((o.x - c.pos.x) * fx + (o.z - c.pos.z) * fz).toFixed(1), +((o.x - c.pos.x) * fz - (o.z - c.pos.z) * fx).toFixed(1)];
+            const near = ((ctx.traffic && ctx.traffic.cars) || []).map(v => ({ k: v.kind, at: rel(v), h: +(v.h - c.h).toFixed(2), hit: v.hit ? 1 : 0, vis: v.obj && v.obj.visible ? 1 : 0 })).filter(v => Math.hypot(v.at[0], v.at[1]) < 20);
+            return ", car " + JSON.stringify({ at: P(c.pos), s: Math.round(c.s), d: +(c.d || 0).toFixed(1), h: +c.h.toFixed(2), v: +c.speed.toFixed(1), ride: (ctx.rides && ctx.rides.id) || "", cam: rel(camP) }) + " near " + JSON.stringify(near); })() + ")", "flat");
       }
     }
     // Lulu / the car hidden while she has control

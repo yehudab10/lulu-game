@@ -184,8 +184,9 @@ hook("controls", (ctl, dt) => {
     if (!k || auto() || !ctl) return;
     W.t += dt;
     const drift = Math.sin(W.t * WANDER.slow) * 0.7 + Math.sin(W.t * WANDER.fast + 1.3) * 0.3;
-    let steer = ctl.steer + drift * WANDER.steer * k;
-    if (has("drunk")) { W.lag += (steer - W.lag) * Math.min(1, dt / WANDER.lag); steer = W.lag; }
+    let steer = ctl.steer, pull = drift * WANDER.steer * k;
+    if (has("drunk")) { const e = Math.min(1, dt / WANDER.lag); W.lag += (steer - W.lag) * e; steer = W.lag; W.pull = (W.pull || 0) + (pull - (W.pull || 0)) * e; pull = W.pull; }
+    ctl.pull = (ctl.pull || 0) + pull;      // (the car's own wander, on top of her hands: car.js › pull)
     ctl.steer = Math.max(-1, Math.min(1, steer));
 }, -20);
 // ⚡ Shvitz at the wheel: the nitro refills 3× (on top of core's own refill)

@@ -9,6 +9,7 @@ import * as H from "../../hud.js";
 /** Everything the atmos modules share for this frame. */
 export const S = {
     roof: false, dry: 0,      // she looks at something under a roof out of doors (ctx.atmos.roof): no rain / snow in the picture
+    indoor: 0,         // 0..1: inside a road tunnel (ctx.atmos.indoorDim): the sun doesn't reach her, the headlights come on
     active: false,     // drawing atmosphere this frame (enabled, a run world on screen)
     mode: "off",       // "cruise" (day cycle + weather) | "base" (story etc.: night touches only) | "off"
     dt: 0,             // this tick's step (0 while paused)
