@@ -13,7 +13,7 @@ import { tripOn } from "./jfk.js";
 
 export const STOW = {
     charge: "STOWAWAY ATTEMPT (KA 613)",
-    label: "🧳 The boarding line · KA 613 to Boca",
+    label: "🧳 Slip into the boarding line · KA 613 to Boca",
     agent: { who: "Gate agent", emoji: "🎫", color: "#283593" },
     ask: "Group three, now boarding! Bubbes with food first, then everybody, slowly. …Boarding pass, sweetie?",
     holy: "Not today, sweetie — and not without a boarding pass. Gut Shabbos.",

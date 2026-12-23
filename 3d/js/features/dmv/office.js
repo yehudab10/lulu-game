@@ -111,7 +111,7 @@ function build(rt) {
     // ── hotspots ──
     rt.hot({ id: "ticket", x: mx, z: mz + 0.6, r: 0.9, label: L.machine, action: takeNumber });
     rt.hot({ id: "screen", x: WR + 0.4, z: -1.4, r: 0.8, label: L.board, action: r => r.say("Lulu", L.boardSay(V.now, V.mine), { emoji: "🖥️" }) });
-    rt.hot({ id: "win1", x: w1, z: cz + 0.95, r: 0.95, who: "clerk", label: () => `🪪 Window 1${V.called ? " — your number!" : ""}`, action: windowOne });
+    rt.hot({ id: "win1", x: w1, z: cz + 0.95, r: 0.95, who: "clerk", label: () => `🪪 Go to window 1${V.called ? ": your number!" : ""}`, action: windowOne });
     rt.hot({ id: "win2", x: w2, z: cz + 0.95, r: 0.8, label: L.window2, action: r => r.say("Window 2", pick(L.window2Say), { emoji: "🚪", color: "#795548" }) });
     rt.hot({ id: "desks", x: TR, z: 0.1, r: 1.1, label: () => (S.susp && S.susp.paid && !S.susp.quiz ? L.opt.quiz : L.desk), action: r => (S.susp && S.susp.paid && !S.susp.quiz ? quiz(r) : r.say("Lulu", L.deskSay, { emoji: "📝" })) });
     rt.hot({ id: "eye", x: TR + 2.2, z: bz + 1.0, r: 0.7, label: L.eye, action: r => r.say("Lulu", pick(L.eyeSay), { emoji: "👁️" }) });

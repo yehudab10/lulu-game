@@ -222,7 +222,7 @@ export const EVE_LINES = {
     mergerLetter: (ok, n, back) => ok ? `Bupkis Holdings: City Hall signed! The pickles are merged. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}.` : `Bupkis Holdings: City Hall said no. Something about the barrels. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")} after the lawyers.`,
     mergerCaught: f => `The Midwood Shmooze: PICKLE-GATE — an envelope, a merger, a mayor's aide who "doesn't recall". The deal's void, a ${f.toLocaleString("en-US")} fine, and a charge for the court.`,
     // the private table
-    tableRow: "🎩 The private table (Lenny)",
+    tableRow: "🎩 Sit at the private table (Lenny)",
     tableShort: n => `Lenny: "The private table plays big. Show me ${n.toLocaleString("en-US")} at the cage, and the velvet rope opens. Until then — the slots love you."`,
     tableHi: "Lenny lifts the velvet rope. \"High card against the house. Higher wins, a tie gives you half back. No pressure. Some pressure.\"",
     tableRows: bets => bets.map(b => `Play a hand · ${b.toLocaleString("en-US")}`).concat(["Stand up"]),

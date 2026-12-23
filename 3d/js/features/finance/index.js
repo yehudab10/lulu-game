@@ -93,7 +93,7 @@ on("interior:enter", e => {
     try { buildDesk(rt, S, { sign: SIGN }); } catch (err) { console.error("[finance] desk", err); }
     rt.data.finS = S; rt.data.finAt = at;
     if (open()) placeHost(rt, S, at.host);
-    rt.hot({ id: "finDesk", x: S.her.x - 0.3, z: S.her.z - 0.5, r: 1.3, label: at.key === "regulator" ? "🕵️ The investigator's desk" : at.key === "fundFloor" ? "🏦 The fund's desk" : L.desk, action: r => desk(r) });
+    rt.hot({ id: "finDesk", x: S.her.x - 0.3, z: S.her.z - 0.5, r: 1.3, label: at.key === "regulator" ? "🕵️ Ask at the investigator's desk" : at.key === "fundFloor" ? "🏦 Ask at the fund's desk" : L.desk, action: r => desk(r) });
     log("room", { id: e.id, open: open(), key: at.key });
 });
 async function placeHost(rt, S, H0) {
@@ -123,7 +123,7 @@ async function desk(rt) {
         if (careersOn()) for (const j of JOBS) if (SWITCH[j.sw] && CSWITCH[j.sw] && here.includes(j.r.id)) rows.push(jobRow(j));
         // 📜 THE FILING WINDOW (ctx.finance.commission.file — ci/ipo's listings): at Gittel's desk (or the bank stand-in)
         const atReg = !wallstLive() || (rt.data.finAt && rt.data.finAt.key === "regulator");
-        if (atReg && hasFilings()) rows.push({ label: "📜 The filing window", run: r2 => filingWindow(r2) });
+        if (atReg && hasFilings()) rows.push({ label: "📜 Ask at the filing window", run: r2 => filingWindow(r2) });
         rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, L.chat[(SAVE.n.chat = ((SAVE.n.chat | 0) + 1)) % L.chat.length], o); saveSoon(); return true; } });
         const held = JOBS.find(j => CS().roles[j.r.id]);
         const greet = held ? L.greetBroker(rankName(held.r.id, CS().roles[held.r.id])) : L.greet;

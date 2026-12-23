@@ -109,9 +109,9 @@ function build(rt) {
 
     // the racks: tops + coats · skirts, tights + shoes · the accessories table
     const groups = [
-        { id: "rackA", label: "👚 Tops + coats", slots: ["top", "outer"], x: -3.4, z: 0.7 },
-        { id: "rackB", label: "👗 Skirts, tights + shoes", slots: ["skirt", "tights", "shoes"], x: -0.9, z: 1.3 },
-        { id: "table", label: "👜 The extras", slots: ["acc"], x: 1.1, z: -0.4, table: true },
+        { id: "rackA", label: "👚 Look through the tops + coats", slots: ["top", "outer"], x: -3.4, z: 0.7 },
+        { id: "rackB", label: "👗 Look through the skirts, tights + shoes", slots: ["skirt", "tights", "shoes"], x: -0.9, z: 1.3 },
+        { id: "table", label: "👜 Look through the extras", slots: ["acc"], x: 1.1, z: -0.4, table: true },
     ];
     const rackM = M(R.rack, { roughness: 0.45, metalness: 0.5 });
     for (const gr of groups) {
@@ -137,7 +137,7 @@ function build(rt) {
             });
             col(gr.id, gr.x - 0.9, gr.x + 0.9, gr.z - 0.3, gr.z + 0.3);
         }
-        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} (${items.length})`, action: () => browse(rt, items, gr.label, { x: gr.x, y: gr.table ? 0.85 : 1.15, z: gr.z }) });
+        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} (${items.length})`, action: () => browse(rt, items, gr.label.replace(/^(\S+) Look through (?:the )?(\S)/u, (m, e, c) => `${e} ${c.toUpperCase()}`), { x: gr.x, y: gr.table ? 0.85 : 1.15, z: gr.z }) });
     }
 
     // the mannequin in the window outfit (a Lulu-shaped dummy in the shop's best look)
@@ -151,7 +151,7 @@ function build(rt) {
         col("mannequin", -4.25, -3.55, 2.05, 2.75);
         rt.data.mannequin = man;
         const items = Object.values(look).map(pieceById);
-        rt.hot({ id: "mannequin", x: -3.4, z: 1.8, r: 1.15, label: "🧍‍♀️ The window outfit", action: () => browse(rt, items, "🧍‍♀️ The window outfit", { x: -3.9, y: 1.1, z: 2.4 }) });
+        rt.hot({ id: "mannequin", x: -3.4, z: 1.8, r: 1.15, label: "🧍‍♀️ Look at the window outfit", action: () => browse(rt, items, "🧍‍♀️ The window outfit", { x: -3.9, y: 1.1, z: 2.4 }) });
     }
 
     // somebody else shopping + the clerk's patter
@@ -160,7 +160,7 @@ function build(rt) {
     const OTHER = pool(R.other_lines), HELLO = pool(R.hello);
     rt.hot({ id: "shopper", x: 0.4, z: 2.0, who: "shopper", r: 1.1, label: `💬 Talk to ${o.name}`, action: () => rt.bubble(OTHER(), rt.byId.shopper.p.obj, 3) });
     rt.hot({ id: "counter", x: cx, z: cz + 0.95, who: "clerk", r: 1.25, label: R.counter.label, action: () => counterTalk(rt) });
-    rt.hot({ id: "fitting", x: FIT.x, z: fz + 0.75, r: 1.1, label: "🚪 The fitting room", action: () => fittingRoom(rt) });
+    rt.hot({ id: "fitting", x: FIT.x, z: fz + 0.75, r: 1.1, label: "🚪 Go in the fitting room", action: () => fittingRoom(rt) });
     rt.hot({ id: "wall", x: -4.2, z: -1.3, r: 1.0, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3.4) });
     useThings(rt, box, cyl, col, M, R);
     // 🏛️ set-dressed (ci/roomdress): damask + wainscot, wall shelves, a print, a window, pendants, a rug — shop-set.js

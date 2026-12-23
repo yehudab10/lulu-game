@@ -49,8 +49,8 @@ export function guests(rt, at = null) {
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed && rt.lulu) rt.bubble(pick(E.partyHello), rt.lulu.obj, 3.4); } });
     rt.every(6, 11, r2 => { const p = r2.byId["hlParty" + Math.floor(Math.random() * SPOTS.length)]; if (p && !r2.busy && pt().at === S.played) r2.bubble(pick(E.partyGuests), p.p.obj, 2.6); });
     const inRoom = () => { if (at) return true; try { const o = rt.lulu.obj.position; return o.x > ROOM.x0 - 0.5 && o.x < ROOM.x1 + 0.5; } catch (e) { return false; } };
-    rt.hot({ id: "hlShadesT", x: bx + 1.6, z: bz + 1.6, r: 1.0, who: "hlShades", label: "🕶️ The guest in sunglasses", enabled: () => live() && inRoom() && pt().at === S.played, action: r2 => offer(r2) });
-    rt.hot({ id: "hlNapkin", x: bx - 2.0, z: bz - 1.8, r: 1.0, who: "hlBupkisP", label: "🧻 Mr. Bupkis and a napkin", enabled: () => live() && inRoom() && pt().at === S.played && !pt().napkin, action: r2 => napkin(r2) });
+    rt.hot({ id: "hlShadesT", x: bx + 1.6, z: bz + 1.6, r: 1.0, who: "hlShades", label: "🕶️ Talk to the guest in sunglasses", enabled: () => live() && inRoom() && pt().at === S.played, action: r2 => offer(r2) });
+    rt.hot({ id: "hlNapkin", x: bx - 2.0, z: bz - 1.8, r: 1.0, who: "hlBupkisP", label: "🧻 Talk to Mr. Bupkis and a napkin", enabled: () => live() && inRoom() && pt().at === S.played && !pt().napkin, action: r2 => napkin(r2) });
 }
 export async function offer(rt) {
     const P = { emoji: "🕶️", color: "#212121", person: rt.byId.hlShades };

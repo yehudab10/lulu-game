@@ -33,6 +33,16 @@ export function skinFrom2D() {
 }
 
 const WHEEL_R = 0.34;
+/** Rain on the road (env.wet 0..1): how much of the brakes / the grip in a bend / the bite after a slide it takes. Rain
+ *  tires (features/carcare) give most of it back. */
+export const WET = { brake: 0.2, grip: 0.12, slide: 0.3 };
+/** The stick → how much of what the car can turn: livelier round the middle, all of it at the end (0 → 0, 1 → 1). */
+export const steerCurve = s => s * (1.5 - 0.5 * Math.abs(s));
+/** The body on its springs: stiffness (1/s²), damping (1/s), degrees-ish a m/s², the most it leans (rad). Under-damped on
+ *  purpose: she brakes, the nose goes down, and when the car stops it comes back up and settles. */
+const SPRING = { k: 105, c: 8.4, pitch: 0.0036, pitchUp: 0.055, pitchDown: 0.075, roll: 0.0058, rollMax: 0.095, ky: 190, cy: 10 };
+/** The road's own unevenness (m) x metres along the drive: a few smooth waves, the same bump at the same spot of the drive. */
+const roadNoise = x => Math.sin(x * 0.83) * 0.45 + Math.sin(x * 0.31 + 1.7) * 0.35 + Math.sin(x * 2.17 + 0.4) * 0.2;
 const _swq = new THREE.Quaternion(), _UPY = new THREE.Vector3(0, 1, 0);   // (scratch: no per-frame allocations)
 const WHEELBASE = 2.56;
 export const CAR_CIRCLES = [1.15, -1.15]; // collision circles along the car's length
@@ -59,6 +69,7 @@ export class PlayerCar {
         this.slip = 0;
         this.accelLong = 0; this.latAcc = 0;
         this.pitch = 0; this.roll = 0; this.bump = 0; this.settle = 0;
+        this.springs = { vp: 0, vr: 0, y: 0, vy: 0, dist: 0 };      // the body on its springs (updateVisual)
         this.offroad = 0;
         this.boosting = false;
         this.blink = 0;
@@ -79,7 +90,7 @@ export class PlayerCar {
         this.tilt.add(this.model);
         this.wheels = findNodes(this.model, "Wheel_").map(w => {
             w.rotation.order = "YXZ";
-            return { obj: w, front: /Wheel_F/.test(w.name), roll: 0 };
+            return { obj: w, front: /Wheel_F/.test(w.name), roll: 0, x: w.position.x, y: w.position.y, z: w.position.z };
         });
         this.steeringWheel = findNodes(this.model, "SteeringWheel")[0] || null;
         this.swBase = this.steeringWheel ? this.steeringWheel.quaternion.clone() : null;
@@ -173,8 +184,11 @@ export class PlayerCar {
 
     /**
      * One physics step.
-     * ctl: {steer -1..1, throttle 0..1, brake 0..1, handbrake bool, boost bool, analog bool}
-     * env: {offroad 0..1, shoulder bool}
+     * ctl: {steer -1..1, throttle 0..1, brake 0..1, handbrake bool, boost bool, analog bool,
+     *       fine bool — a PERSON is steering: the whole reach of the stick is used at every speed (steerCurve). Whatever
+     *            else takes the wheel in a "controls" hook (an autopilot, a drift) works in wheel angles: it sets fine = false,
+     *       pull -1..1 — what the road / the car does to the wheel (a flat tyre, a tipsy wander), a wheel angle on top}
+     * env: {offroad 0..1, wet 0..1 (rain on the road)}
      */
     step(dt, ctl, env) {
         const st = this.stats;
@@ -182,7 +196,7 @@ export class PlayerCar {
         const rx = -Math.cos(this.h), rz = Math.sin(this.h);
         let vF = this.vx * fx + this.vz * fz;
         let vR = this.vx * rx + this.vz * rz;
-        const off = env.offroad;
+        const off = env.offroad, wet = env.wet || 0;
 
         // ── longitudinal ──
         // (this.mods: what's fitted to THIS car on top of its stats — features/carcare's tires: { grip, top } multipliers)
@@ -204,7 +218,7 @@ export class PlayerCar {
         //  reverse — the bank job's cutscene held the brake for 11 s and her parked car backed away up the street; ci/crimefix)
         let held = false;
         if (ctl.brake > 0.02) {
-            if (vF > 0.6) a -= 26 * st.brake * ctl.brake;
+            if (vF > 0.6) a -= 26 * st.brake * ctl.brake * (1 - wet * WET.brake);
             else if (ctl.hold) held = true;
             else if (vF > -9) a -= 7 * ctl.brake;          // reverse
         }
@@ -222,22 +236,31 @@ export class PlayerCar {
         this.accelLong = (vF - prevVF) / dt;
 
         // ── steering ──
-        const target = ctl.steer;
-        const rate = ctl.analog ? 9 : (Math.abs(target) > Math.abs(this.steerVal) ? 3.2 : 6);
+        const target = ctl.fine ? ctl.steer : Math.max(-1, Math.min(1, ctl.steer + (ctl.pull || 0)));
+        const rate = ctl.analog ? 9 : (Math.abs(target) > Math.abs(this.steerVal) ? (ctl.fine ? 4 : 3.2) : 6);
         this.steerVal += Math.max(-rate * dt, Math.min(rate * dt, target - this.steerVal));
         const maxAngle = 0.62 / (1 + Math.abs(vF) / 13);
         const delta = this.steerVal * maxAngle;
         let yaw = vF * Math.tan(delta) / WHEELBASE;          // + = turning right
-        const latMax = 13.5 * st.grip * gm * (ctl.handbrake ? 1.45 : 1) * (1 - off * 0.25);
+        const latMax = 13.5 * st.grip * gm * (ctl.handbrake ? 1.45 : 1) * (1 - off * 0.25) * (1 - wet * WET.grip);
         const lim = latMax / Math.max(Math.abs(vF), 3);
-        yaw = Math.max(-lim, Math.min(lim, yaw));
+        // (a person steering — ci/polish-road: the wheel's angle alone met the tires' limit at a FIFTH of the stick's reach at
+        //  67 mph, so a thumb had nothing between straight on and full lock. Now full stick = everything the car can do at this
+        //  speed, and what's in between is in between. Bots + scenes keep the plain wheel angle: their aim is tuned to it)
+        if (ctl.fine) {
+            const full = Math.min(Math.abs(vF) * Math.tan(maxAngle) / WHEELBASE, lim);
+            yaw = Math.sign(vF) * full * steerCurve(this.steerVal);
+            if (ctl.pull) yaw += vF * Math.tan(ctl.pull * maxAngle) / WHEELBASE;
+            yaw = Math.max(-lim, Math.min(lim, yaw));
+        } else yaw = Math.max(-lim, Math.min(lim, yaw));
         if (ctl.handbrake && Math.abs(vF) > 6) yaw *= 1.35;
 
         // ── lateral grip ──
-        const grip = (ctl.handbrake ? 1.4 : 9.5 - off * 4) * st.grip * gm;
+        const grip = (ctl.handbrake ? 1.4 : 9.5 - off * 4) * st.grip * gm * (1 - wet * WET.slide);
         vR *= Math.exp(-grip * dt);
         this.slip = Math.min(1, Math.abs(vR) / 6 + (ctl.handbrake && Math.abs(vF) > 5 ? 0.35 : 0) +
-            (ctl.brake > 0.8 && vF > 15 ? 0.25 : 0));
+            (ctl.brake > 0.8 && vF > 15 ? 0.25 : 0) +
+            (ctl.fine && Math.abs(vF) > 14 ? Math.max(0, Math.abs(yaw) / lim - 0.86) * 1.6 : 0));      // (at the tires' limit they sing)
         this.vF = vF; this.vR = vR;
         this.vx = fx * vF + rx * vR;
         this.vz = fz * vF + rz * vR;
@@ -272,6 +295,7 @@ export class PlayerCar {
                 // spin away from the hit, more for a front/back corner hit
                 const side = (nx * -Math.cos(this.h) + nz * Math.sin(this.h));
                 this.spin += side * Math.sign(o) * -vn * 0.07;
+                if (vn < -1) this.jolt(-1.35 * vn * nx, -1.35 * vn * nz);
             }
         }
         return impact;
@@ -280,6 +304,16 @@ export class PlayerCar {
     applyImpulse(ix, iz, spin) {
         this.vx += ix; this.vz += iz;
         this.spin += spin;
+        this.jolt(ix, iz);
+    }
+
+    /** A knock (m/s) rocks the body on its springs: away from where it came from. */
+    jolt(ix, iz) {
+        const S = this.springs, fx = Math.sin(this.h), fz = Math.cos(this.h), cl = THREE.MathUtils.clamp;
+        const f = ix * fx + iz * fz, r = ix * -fz + iz * fx;
+        S.vp += cl(-f * 0.05, -0.75, 0.75);
+        S.vr += cl(-r * 0.09, -0.95, 0.95);
+        S.vy += Math.min(0.8, Math.hypot(ix, iz) * 0.05);
     }
 
     syncObject() {
@@ -289,20 +323,34 @@ export class PlayerCar {
 
     updateVisual(dt, time, ctl, invincible) {
         this.syncObject();
-        // suspension feel
-        const tp = THREE.MathUtils.clamp(-this.accelLong * 0.0035, -0.06, 0.05);
-        const tr = THREE.MathUtils.clamp(-this.latAcc * 0.0042, -0.07, 0.07);
-        this.pitch += (tp - this.pitch) * Math.min(1, dt * 6);
-        this.roll += (tr - this.roll) * Math.min(1, dt * 6);
-        const sp = this.speed;
-        const bumpAmp = this.offroad > 0 ? 0.05 * Math.min(1, sp / 15) : 0.004 * Math.min(1, sp / 30);
-        this.bump = Math.sin(time * 31) * Math.sin(time * 17.3) * bumpAmp;
-        this.tilt.rotation.set(this.pitch + this.bump * 0.6 - (this.settle || 0) * 0.5, 0, this.roll);
-        this.tilt.position.y = this.bump + (this.settle || 0);      // (settle: the springs taking her weight as she drops in — foot's hop, ci/animate)
+        // the body on its springs: squat, dive, lean — and the settle after. Stepped finely: a phone's long frame must not
+        // blow a spring up
+        const cl = THREE.MathUtils.clamp, S = this.springs, sp = this.speed;
+        const tp = cl(-this.accelLong * SPRING.pitch, -SPRING.pitchUp, SPRING.pitchDown);
+        const tr = cl(-this.latAcc * SPRING.roll, -SPRING.rollMax, SPRING.rollMax);
+        // the ground under her: grass and gravel heave the car by the METRE driven (standing still it stands still)
+        S.dist = (S.dist + sp * dt) % 1e5;
+        const soft = 1 / Math.sqrt(Math.max(1, this.mass || 1));      // (a bus rocks slower than her convertible)
+        const amp = this.offroad > 0 ? 0.075 * this.offroad * Math.min(1, sp / 12) : 0.006 * Math.min(1, sp / 25);
+        const ty = roadNoise(S.dist) * amp;
+        for (let left = Math.min(dt, 0.1); left > 1e-5; left -= 1 / 90) {
+            const h = Math.min(left, 1 / 90);
+            S.vp += ((tp - this.pitch) * SPRING.k * soft - S.vp * SPRING.c * soft) * h; this.pitch += S.vp * h;
+            S.vr += ((tr - this.roll) * SPRING.k * soft - S.vr * SPRING.c * soft) * h; this.roll += S.vr * h;
+            S.vy += ((ty - S.y) * SPRING.ky - S.vy * SPRING.cy) * h; S.y += S.vy * h;
+        }
+        this.pitch = cl(this.pitch, -0.12, 0.12); this.roll = cl(this.roll, -0.14, 0.14); S.y = cl(S.y, -0.09, 0.13);
+        this.bump = S.y;
+        const px = this.pitch + (this.offroad > 0 ? roadNoise(S.dist + 40) * amp * 0.5 : 0) - (this.settle || 0) * 0.5;
+        const py = this.bump + (this.settle || 0);
+        this.tilt.rotation.set(px, 0, this.roll);
+        this.tilt.position.y = py;      // (settle: the springs taking her weight as she drops in — foot's hop, ci/animate)
 
         for (const w of this.wheels) {
             w.roll += this.vF * dt / WHEEL_R;
             w.obj.rotation.x = w.roll;
+            // (the body leans, the wheels stay on the road)
+            w.obj.position.y = w.y + cl(w.z * px - w.x * this.roll - py, -0.1, 0.1);
             if (w.front) w.obj.rotation.y = -this.steerVal * 0.5 / (1 + this.speed / 25);
         }
         if (this.steeringWheel) {
@@ -310,10 +358,11 @@ export class PlayerCar {
         }
         const braking = ctl.brake > 0.1 && this.vF > 0.5;
         // (🎞️ ci/animate: the brake lights come up / die down over ~0.1 s, like a real bulb — they used to snap)
-        const tl = braking ? 4.5 : 1.2, tk = Math.min(1, dt * 28);
+        // (just hit: the hazards go. The whole CAR used to vanish and come back 6 times a second for 2 s after every crash)
+        const tl = invincible ? (Math.floor(time * 5) % 2 === 0 ? 5 : 0.4) : braking ? 4.5 : 1.2, tk = Math.min(1, dt * 28);
         for (const m of this.taillights) m.emissiveIntensity += (tl - m.emissiveIntensity) * tk;
 
-        this.obj.visible = !invincible || Math.floor(time * 12) % 2 === 0;
+        this.obj.visible = true;
 
         // nitro flames
         this.flames.visible = this.boosting;

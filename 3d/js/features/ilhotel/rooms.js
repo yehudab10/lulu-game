@@ -189,12 +189,12 @@ function lobbyBuild(rt) {
     if (rt.opts.via === "lift") { rt.lulu.obj.position.set(LIFT.x, 0, LIFT.z + 1.2); rt.lulu.obj.rotation.y = 0; }
     else { rt.lulu.obj.position.set(0, 0, Z1 - 1.0); rt.lulu.obj.rotation.y = Math.PI; }
     // ── ✋ ──
-    rt.hot({ id: "ilDesk", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "desk", label: () => (ST.stayAt(P) ? `🛎️ The desk · room ${ST.stayAt(P).room}` : "🛎️ The front desk"), action: r => deskTalk(r, P) });
-    rt.hot({ id: "ilLift", x: LIFT.x, z: LIFT.z + 0.9, r: 1.2, label: () => (ST.stayAt(P) ? (ST.shabbosAt(P) ? "🛗 The Shabbos elevator · to your room" : "🛗 Up to your room") : "🛗 The elevator (guests)"), action: r => lift(r, P) });
+    rt.hot({ id: "ilDesk", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "desk", label: () => (ST.stayAt(P) ? `🛎️ Ask at the desk (room ${ST.stayAt(P).room})` : "🛎️ Ask at the front desk"), action: r => deskTalk(r, P) });
+    rt.hot({ id: "ilLift", x: LIFT.x, z: LIFT.z + 0.9, r: 1.2, label: () => (ST.stayAt(P) ? (ST.shabbosAt(P) ? "🛗 Take the Shabbos elevator to your room" : "🛗 Go up to your room") : "🛗 Try the elevator (guests only)"), action: r => lift(r, P) });
     rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
     rt.hot({ id: "ilBuffet", x: BUF.x - 1.2, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
     rt.hot({ id: "ilPiano", x: PIANO.x + 1.4, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
-    rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Out to the street`, action: r => r.leave() });
+    rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, action: r => r.leave() });
     rt.every(9, 16, r => { const L = (I.lines && I.lines.guests) || []; if (L.length && !r.busy) r.bubble(pick(L), r.lulu.obj, 3.2); }, { first: 7 });
     rt.every(14, 22, r => { const L = (I.lines && I.lines.doorman) || []; if (L.length && d.door) r.bubble(pick(L), d.door.p.obj, 3); }, { first: 4 });
     if (sh) rt.every(10, 16, r => r.bubble(pick(["Shabbat shalom!", "Gut Shabbos!", "Kids — NOT in the elevator!", "Who took my seat? I was sitting here since 1987."]), r.lulu.obj, 2.6), { first: 3 });
@@ -461,10 +461,10 @@ function roomBuild(rt) {
     d.wakeAt = { x: bcx + BW / 2 + 0.55, z: hz + BL - 0.3, ry: Math.PI };
     if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = d.wakeAt.ry; }
     else { rt.lulu.obj.position.set(suite ? -0.2 : 0.35, 0, Z0 + 3.4); rt.lulu.obj.rotation.y = Math.PI; }
-    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.95, r: 1.4, label: () => (P.view === "sea" ? "🌅 Out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
-    rt.hot({ id: "ilBed", x: bcx, z: hz + BL + 0.45, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ The bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
-    rt.hot({ id: "ilSafe", x: X0 + 1.2, z: wz + 0.45, r: 0.9, label: "🔐 The room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
-    rt.hot({ id: "ilRoomDoor", x: 0.6, z: Z1 - 0.7, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Down to the lobby (the Shabbos elevator)" : "🛗 Down to the lobby"), action: r => r.leave() });
+    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.95, r: 1.4, label: () => (P.view === "sea" ? "🌅 Step out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
+    rt.hot({ id: "ilBed", x: bcx, z: hz + BL + 0.45, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ Look at the bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
+    rt.hot({ id: "ilSafe", x: X0 + 1.2, z: wz + 0.45, r: 0.9, label: "🔐 Try the room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
+    rt.hot({ id: "ilRoomDoor", x: 0.6, z: Z1 - 0.7, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Go down to the lobby (the Shabbos elevator)" : "🛗 Go down to the lobby"), action: r => r.leave() });
     rt.askLeave = async () => { rt.leave(); };
     if (wake) {
         rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(lu(P, "morning")), rt.lulu.obj, 2.8); } });
@@ -586,10 +586,10 @@ function hostelBuild(rt) {
     rt.lulu.obj.position.set(2.0, 0, Z1 - 0.6); rt.lulu.obj.rotation.y = Math.PI;
     d.wakeAt = { x: -2.9, z: -1.2, ry: 0 };
     const mine = () => d.bunks[0];
-    rt.hot({ id: "ilHostDesk", x: 3.6, z: 1.5, r: 1.2, who: "host", label: () => (ST.stayAt(P) ? `🛏️ Bunk ${ST.stayAt(P).room} · the desk` : `🛏️ A bunk · ${P.price}`), action: r => hostelDesk(r, P) });
-    rt.hot({ id: "ilBunk", x: mine().x + 0.6, z: mine().z + 0.9, r: 1.0, label: () => (!ST.stayAt(P) ? "🛏️ Somebody's bunk" : d.morning ? "🛏️ Your bunk" : "😴 Sleep (earplugs in)"), action: r => sleep(r, P) });
+    rt.hot({ id: "ilHostDesk", x: 3.6, z: 1.5, r: 1.2, who: "host", label: () => (ST.stayAt(P) ? `🛏️ Bunk ${ST.stayAt(P).room} · the desk` : `🛏️ Rent a bunk · ${P.price} 💰`), action: r => hostelDesk(r, P) });
+    rt.hot({ id: "ilBunk", x: mine().x + 0.6, z: mine().z + 0.9, r: 1.0, label: () => (!ST.stayAt(P) ? "🛏️ Look at somebody's bunk" : d.morning ? "🛏️ Make your bunk (ha)" : "😴 Sleep (earplugs in)"), action: r => sleep(r, P) });
     rt.hot({ id: "ilGuitar", x: 0.3, z: 0.4, r: 1.0, who: "guitar", label: "🎸 Talk to the guitar guy", action: r => r.bubble(pick(L.guitar || ["♪"]), d.guitar.p.obj, 3) });
-    rt.hot({ id: "ilHostelDoor", x: 2.0, z: Z1 - 0.3, r: 0.9, label: "🚪 Out to the street", action: r => r.leave() });
+    rt.hot({ id: "ilHostelDoor", x: 2.0, z: Z1 - 0.3, r: 0.9, label: "🚪 Go out to the street", action: r => r.leave() });
     rt.every(6, 11, r => r.bubble(pick(L.snore || ["ZZZ"]), d.snorer.anchor, 2.2), { first: 3 });
     rt.every(12, 18, r => r.bubble(pick(L.guitar || ["♪"]), d.guitar.p.obj, 2.8), { first: 8 });
     note("hostel", { place: P.id });
@@ -656,8 +656,8 @@ function couchBuild(rt) {
     d.wakeAt = { x: -2.4, z: -1.5, ry: 0 };
     d.afterSleep = r => { r.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!r.disposed) { r.bubble((I.lines && I.lines.morning) || "Breakfast!", d.aunt.p.obj, 3.2); ST.feed(P, "fed"); } } }); };
     rt.hot({ id: "ilRuchie", x: 1.8, z: 2.2, r: 1.3, who: "ruchie", label: () => `💜 Talk to ${(I.aunt && I.aunt.name) || "Family"}`, action: r => ruchie(r, P) });
-    rt.hot({ id: "ilCouchBed", x: -2.4, z: -1.6, r: 1.1, label: () => (!ST.stayAt(P) ? "🛋️ The couch" : d.morning ? "🛋️ The couch (folded, sort of)" : "😴 Sleep on the couch"), action: r => (ST.stayAt(P) ? sleep(r, P) : ruchie(r, P)) });
-    rt.hot({ id: "ilCouchDoor", x: 3.2, z: Z1 - 0.3, r: 0.9, label: "🚪 Out to the street", action: r => r.leave() });
+    rt.hot({ id: "ilCouchBed", x: -2.4, z: -1.6, r: 1.1, label: () => (!ST.stayAt(P) ? "🛋️ Look at the couch" : d.morning ? "🛋️ Fold the couch (sort of)" : "😴 Sleep on the couch"), action: r => (ST.stayAt(P) ? sleep(r, P) : ruchie(r, P)) });
+    rt.hot({ id: "ilCouchDoor", x: 3.2, z: Z1 - 0.3, r: 0.9, label: "🚪 Go out to the street", action: r => r.leave() });
     if (!rt.opts.wake) rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(ST.shabbosAt(P) && I.lines ? I.lines.shabbos : pick((I.lines && I.lines.hello) || ["Come in!"]), d.aunt.p.obj, 3); });
     else { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; d.afterSleep(rt); }
     note("couch", { place: P.id });

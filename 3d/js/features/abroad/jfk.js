@@ -112,7 +112,7 @@ function builder(rt, api) {
     // ── hotspots ──
     rt.hot({ id: "tka", x: I.x + 0.2, z: I.z + 1.0, r: 1.4, label: () => `🎫 TKA · ${statusLine()}`, action: r => desk(r, agent) });
     rt.hot({ id: "tkaPassport", x: P.x - 0.2, z: P.z + 1.2, r: 1.2, label: () => `🛂 Passport control${S.ticket ? " · " + statusLine() : ""}`, action: r => booth(r, officer) });
-    rt.hot({ id: "tkaLounge", x: Lg.x, z: Lg.z - 0.9, r: 1.2, label: "🛋️ The Kugel Lounge", action: r => lounge(r) });
+    rt.hot({ id: "tkaLounge", x: Lg.x, z: Lg.z - 0.9, r: 1.2, label: "🛋️ Go in the Kugel Lounge", action: r => lounge(r) });
     // the gate desk: boarding (the hall's own desk gag when there's nothing to board)
     const gh = rt.hots.find(h => h.id === "gateDesk");
     if (gh) {

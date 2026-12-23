@@ -109,7 +109,10 @@ export function portrait(name, opts = {}) {
         // (a speaker can name things that are NOT its backdrop — a wall of small print right behind a bench: userData.portraitHide)
         const hide = (obj.userData.portraitHide || []).filter(m => m && m.visible);
         for (const m of hide) m.visible = false;
-        try { r.render(scene, pcam); } finally { for (const m of hide) m.visible = true; }
+        // (somebody right at the lens is left out of the frame by their layers — core/lensfolk.js; they start to speak in that very
+        //  frame, and their portrait was the wall behind them)
+        const lost = []; obj.traverse(m => { if (m.isMesh && m.layers.mask === 0) { lost.push(m); m.layers.mask = 1; } });
+        try { r.render(scene, pcam); } finally { for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

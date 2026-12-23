@@ -230,7 +230,7 @@ function build(rt) {
     } catch (e) { console.warn("[decor] people", e); }
 
     // ── the front door (no redecorate spots — roadmap 23) ──
-    rt.hot({ id: "door", x: SPOTS.door.x, z: SPOTS.door.z, r: SPOTS.door.r, label: "🚪 Front door", action: frontDoor });
+    rt.hot({ id: "door", x: SPOTS.door.x, z: SPOTS.door.z, r: SPOTS.door.r, label: "🚪 Go out the front door", action: frontDoor });
     // ✋ the family house's things are usable too (features/usables via homes' mapping: sit on the couch, the fridge, the
     //  TV, the lamp, the tap…) — she's at home: a guest's quiet, no family running to the door.
     //  (after the people + the room's own ✋: a usable's spot steps around Ima at the stove — ci/housefix)

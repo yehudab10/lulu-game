@@ -168,7 +168,7 @@ function buildStore(rt) {
         });
         if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
-    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 The apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
     // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
     sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
         g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);
@@ -192,9 +192,9 @@ function buildStore(rt) {
     rt.hot({ id: "maven", x: 0, z: 2.25, r: 1.3, who: "maven", label: "🍊 Talk to Noa", action: r2 => askMaven(r2) });
     rt.hot({ id: "demo", x: 1.75, z: -1.2, r: 1.2, label: "📱 Try a demo phone", action: r2 => { tone(880, 0.05, "sine", 0.06); return r2.say("", pick(DEMO), { emoji: "📱", color: ORANGE }); } });
     // the accessories wall (shop-kit goods: the shops' buy card + ci/freedom's 🤏 Pocket it through its own engine)
-    rt.hot({ id: "accessories", x: W / 2 - 1.4, z: 1.2, r: 1.3, label: "🎧 The accessories wall", action: r2 => accessoriesCard(r2) });
+    rt.hot({ id: "accessories", x: W / 2 - 1.4, z: 1.2, r: 1.3, label: "🎧 Browse the accessories wall", action: r2 => accessoriesCard(r2) });
     const nextModel = pool(MODEL_LINES);
-    rt.hot({ id: "model", x: -5.8, z: 2.0, r: 1.4, label: "🔍 The park in miniature", action: r2 => r2.say("", nextModel(), { emoji: "🔍", color: ORANGE }) });
+    rt.hot({ id: "model", x: -5.8, z: 2.0, r: 1.4, label: "🔍 Look at the park in miniature", action: r2 => r2.say("", nextModel(), { emoji: "🔍", color: ORANGE }) });
 }
 async function askMaven(rt) {
     const o = rt.byId.maven, cards = ctx.phonestore && ctx.phonestore.cards, S = { emoji: "🍊", color: ORANGE, person: o };
@@ -271,8 +271,8 @@ function buildAtrium(rt) {
     rt.every(9, 14, r2 => { const s = r2.byId.staff1; if (s && !r2.busy) r2.bubble(pick(["…no, the ORANGE orange. Not the other orange.", "Can we make it thinner? Can we make the MEETING thinner?", "I'm in the atrium. Yes, by the tree. Everyone's by the tree."]), s.p.obj, 2.6); });
     rt.every(12, 18, r2 => { const s = r2.byId.staff2; if (s && !r2.busy) r2.bubble(pick(["What if the phone… was a tree.", "Needs more kumquat.", "*sketches the tree for the 40th time*"]), s.p.obj, 2.4); });
     rt.hot({ id: "tova", x: -5.9, z: -2.0, r: 1.5, who: "tova", label: "👋 Talk to Tova", action: r2 => askTova(r2) });
-    rt.hot({ id: "lift", x: 7.4, z: 4.6, r: 1.4, label: "🛗 The elevator", action: r2 => { tone(240, 0.12, "square", 0.05); return r2.say("", "The badge reader blinks red at you. Beep. Staff only — Tova has the visitor badges, and she has opinions.", { emoji: "🛗", color: "#455a64" }); } });
-    rt.hot({ id: "tree", x: 0, z: -3.6, r: 1.3, label: "🍊 The kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four stories of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
+    rt.hot({ id: "lift", x: 7.4, z: 4.6, r: 1.4, label: "🛗 Try the elevator", action: r2 => { tone(240, 0.12, "square", 0.05); return r2.say("", "The badge reader blinks red at you. Beep. Staff only — Tova has the visitor badges, and she has opinions.", { emoji: "🛗", color: "#455a64" }); } });
+    rt.hot({ id: "tree", x: 0, z: -3.6, r: 1.3, label: "🍊 Look at the kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four stories of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
 }
 async function askTova(rt) {
     const o = rt.byId.tova, S = { emoji: "👋", color: "#455a64", person: o }, sh = showAt(keyClock(), isShut());
@@ -433,7 +433,7 @@ function buildHall(rt) {
         colors: { top: new THREE.Color(["#f4f1ea", "#37474f", ORANGE, "#5c6bc0", "#26a69a", "#8d6e63", "#ef5350"][i % 7]), bot: new THREE.Color("#263238"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63"][i % 3]) } }));
     rt.data.ooh = 0;
     rt.hot({ id: "usher", x: -6.2, z: -6.8, r: 1.4, who: "usher", label: "🎟️ Talk to the usher", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("the usher", sh.on ? "Find a seat! Any seat! Not THAT seat, that's the CEO's mother." : `Next keynote ${inWords(sh.inSec)}. Sit anywhere. Clap when they clap.`, { emoji: "🎟️", color: ORANGE, person: r2.byId.usher }); } });
-    rt.hot({ id: "stage", x: -3.2, z: 4.8, r: 1.2, label: "🎤 The steps to the stage", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("Dani (keynote crew)", sh.on ? "Whoa whoa — stage is for the CEO. You can clap from down there. Loudly." : "Stage is closed between shows. I'm taping the marks. Don't step on the marks.", { emoji: "🎤", color: "#212121", person: r2.byId.crew }); } });
+    rt.hot({ id: "stage", x: -3.2, z: 4.8, r: 1.2, label: "🎤 Climb the steps to the stage", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("Dani (keynote crew)", sh.on ? "Whoa whoa — stage is for the CEO. You can clap from down there. Loudly." : "Stage is closed between shows. I'm taping the marks. Don't step on the marks.", { emoji: "🎤", color: "#212121", person: r2.byId.crew }); } });
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();
 const q3 = (x, y, z) => _q.setFromEuler(_e.set(x, y, z, "XYZ"));

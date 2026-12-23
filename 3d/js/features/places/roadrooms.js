@@ -50,8 +50,8 @@ const ROOMS = {
                 "The bunk's great. Better than my couch. Don't tell my wife.",
                 "Feldman lets me do the crossword. I'm stuck on 'speed limit', six letters.",
                 "They let me out Thursdays for bingo. I always win. I think they rig it. For me."] },
-            { id: "coffee", x: 4.0, z: -2.2, label: "☕ The coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tire. A warm tire.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
-            { id: "board", x: 1.6, z: -2.6, label: "📋 The MOST WANTED board", emoji: "📋", color: "#bf360c", lines: ["#2: Whoever keeps honking at the geese.", "#3: A minivan with 'BABY ON BOARD' and no baby. Suspicious.", "#1 is a photo of a very slow truck. 'WANTED: TO MOVE OVER'."] },
+            { id: "coffee", x: 4.0, z: -2.2, label: "☕ Try the coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tire. A warm tire.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
+            { id: "board", x: 1.6, z: -2.6, label: "📋 Read the MOST WANTED board", emoji: "📋", color: "#bf360c", lines: ["#2: Whoever keeps honking at the geese.", "#3: A minivan with 'BABY ON BOARD' and no baby. Suspicious.", "#1 is a photo of a very slow truck. 'WANTED: TO MOVE OVER'."] },
         ],
     },
     roadsideCourt: {
@@ -77,7 +77,7 @@ const ROOMS = {
                 "Fines go in the coffee can. It's a VERY official coffee can.",
                 "He's a good judge. Fair. Fast. Mostly fast.",
                 "We had a tornado drill last week. The whole court went to Wendy's."] },
-            { id: "bag", x: 2.8, z: -2.2, label: "⛳ The golf bag", emoji: "⛳", color: "#1b5e20", lines: ["A putter, a 7-iron and a gavel. In the golf bag.", "A tag on it: 'PROPERTY OF THE COURT (and Marv)'."] },
+            { id: "bag", x: 2.8, z: -2.2, label: "⛳ Peek in the golf bag", emoji: "⛳", color: "#1b5e20", lines: ["A putter, a 7-iron and a gavel. In the golf bag.", "A tag on it: 'PROPERTY OF THE COURT (and Marv)'."] },
         ],
     },
     roadsideHatzalah: {
@@ -102,7 +102,7 @@ const ROOMS = {
                 "*into the radio* Unit 4, the 'emergency' at exit 12 was a goose. Again.",
                 "Coffee? Tea? A stern talking-to? I've got all three.",
                 "Yossi has NEVER raised his voice. We tested it. With a kazoo."] },
-            { id: "rugelach", x: 3.9, z: -1.6, label: "🥐 The rugelach tray", emoji: "🥐", color: "#8d6e63", lines: ["Chocolate. Of course chocolate. This is a serious medical facility.", "A note: 'FOR PATIENTS. (Yossi, that means not you.)'"] },
+            { id: "rugelach", x: 3.9, z: -1.6, label: "🥐 Look at the rugelach tray", emoji: "🥐", color: "#8d6e63", lines: ["Chocolate. Of course chocolate. This is a serious medical facility.", "A note: 'FOR PATIENTS. (Yossi, that means not you.)'"] },
         ],
     },
     roadsideFirstAid: {
@@ -120,8 +120,8 @@ const ROOMS = {
                 "Ice pack? Band-aid? A lollipop? I have all three and a very firm hug policy (it's: ask first).",
                 "Most of what comes in here is 'I bumped my head on the vending machine'. It's a mean vending machine.",
                 "Breathe. You're fine. The road's a loop, the day is long, and you've got all your fingers. I counted."] },
-            { id: "kit", x: 2.1, z: -2.4, label: "🧰 The first-aid kit", emoji: "🧰", color: "#c62828", lines: ["Band-aids, gauze, and one emergency rugelach. Labeled 'EMERGENCY'.", "A sticker on the lid: 'DON'T PANIC — RUTHIE'."] },
-            { id: "cot", x: -2.0, z: -1.5, label: "🛏️ The cot", emoji: "🛏️", color: "#607d8b", lines: ["It squeaks. Every cot in the state squeaks. It's the law.", "Somebody carved 'LENNY WAS HERE' in the frame. Of course he was."] },
+            { id: "kit", x: 2.1, z: -2.4, label: "🧰 Look in the first-aid kit", emoji: "🧰", color: "#c62828", lines: ["Band-aids, gauze, and one emergency rugelach. Labeled 'EMERGENCY'.", "A sticker on the lid: 'DON'T PANIC — RUTHIE'."] },
+            { id: "cot", x: -2.0, z: -1.5, label: "🛏️ Try the cot", emoji: "🛏️", color: "#607d8b", lines: ["It squeaks. Every cot in the state squeaks. It's the law.", "Somebody carved 'LENNY WAS HERE' in the frame. Of course he was."] },
         ],
     },
     roadsideWeigh: {
@@ -147,7 +147,7 @@ const ROOMS = {
                 "Overweight. The TRUCK, not me. …Okay, a little me. It was a lot of brisket.",
                 "Dot makes great coffee. I'm staying till lunch. Maybe dinner.",
                 "Forty years on the road and I've never seen a loop this nice. Sixteen kilometres of pure scenery. Again and again."] },
-            { id: "screen", x: 3.5, z: -2.4, label: "📺 Judge Pfeffer (on the screen)", emoji: "📺", color: "#0d47a1", lines: [
+            { id: "screen", x: 3.5, z: -2.4, label: "📺 Talk to Judge Pfeffer (on the screen)", emoji: "📺", color: "#0d47a1", lines: [
                 "*frozen mid-sneeze* …chooo. Can you hear me? I can't hear you. Dot, is it the button?",
                 "*from Boca, in a visor* Court is in session. The pool is also in session. I'm multitasking.",
                 "*the screen says 'Your call is important to us'* …it really is."] },
@@ -171,7 +171,7 @@ const ROOMS = {
                 "The doctor's in. He's always in. He lives here. It's a box.",
                 "We're open 24 hours. Except lunch. And the other lunch."] },
             { id: "waiting", x: -2.6, z: 0.5, who: "waiting", label: "🧦 Talk to the man with the sock", emoji: "🧦", color: "#f9a825", lines: ["Don't ask about the sock.", "It's a long story. It's a long SOCK.", "I'm next. I've been next for an hour."] },
-            { id: "vend", x: 4.2, z: -2.2, label: "🥤 The vending machine", emoji: "🥤", color: "#e53935", lines: ["It hums. It doesn't vend. It just… hums.", "A sign: 'OUT OF ORDER (emotionally)'."] },
+            { id: "vend", x: 4.2, z: -2.2, label: "🥤 Try the vending machine", emoji: "🥤", color: "#e53935", lines: ["It hums. It doesn't vend. It just… hums.", "A sign: 'OUT OF ORDER (emotionally)'."] },
         ],
     },
 };

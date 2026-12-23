@@ -235,22 +235,22 @@ function build(rt) {
 
     // ── the ✋ spots ──
     const P = id => rt.byId[id];
-    rt.hot({ id: "gate", x: -1.0, z: 8.3, r: 1.4, label: "🚪 The gate", action: rt => rt.say("CO Dunst", pick(LINES.locked), { emoji: "👮", color: "#455a64", person: P("dunst") }) });
-    rt.hot({ id: "bed", x: -11.9, z: -6.1, r: 1.4, label: () => slotIs("lights") ? "🛏️ Lights out — go to bed" : "🛏️ My bed", action: rt => slotIs("lights") ? sleep(rt) : rt.say("Lulu", pick(LINES.cell), { emoji: "🛏️" }) });
-    rt.hot({ id: "desk", x: -9.3, z: -7.4, r: 1.2, label: "🪑 My desk", action: rt => rt.say("Lulu", pick(["Dear Diary. Day " + (T() ? T().day : 1) + ". The pines are still there. So am I.", "A lamp. A notepad. A view. I could write a novel. 'Folding: A Memoir.'"]), { emoji: "📝" }) });
+    rt.hot({ id: "gate", x: -1.0, z: 8.3, r: 1.4, label: "🚪 Try the gate", action: rt => rt.say("CO Dunst", pick(LINES.locked), { emoji: "👮", color: "#455a64", person: P("dunst") }) });
+    rt.hot({ id: "bed", x: -11.9, z: -6.1, r: 1.4, label: () => slotIs("lights") ? "🛏️ Lights out — go to bed" : "🛏️ Look at my bed", action: rt => slotIs("lights") ? sleep(rt) : rt.say("Lulu", pick(LINES.cell), { emoji: "🛏️" }) });
+    rt.hot({ id: "desk", x: -9.3, z: -7.4, r: 1.2, label: "🪑 Sit at my desk", action: rt => rt.say("Lulu", pick(["Dear Diary. Day " + (T() ? T().day : 1) + ". The pines are still there. So am I.", "A lamp. A notepad. A view. I could write a novel. 'Folding: A Memoir.'"]), { emoji: "📝" }) });
     rt.hot({ id: "count", x: -6.0, z: -4.1, r: 1.6, who: "pinsky", label: () => slotIs("count") ? "🧮 Stand for the count" : "👮 Talk to CO Pinsky",
         action: rt => slotIs("count") ? count(rt) : rt.say("CO Pinsky", pick(LINES.pinsky), { emoji: "👮", color: "#455a64", person: P("pinsky") }) });
-    for (const [i, [x, z]] of tables.entries()) rt.hot({ id: "table" + i, x, z: z + (i === 0 ? -1.1 : 1.1), r: 1.3, label: () => slotIs("breakfast") ? "🍳 Sit down for breakfast" : slotIs("dinner") ? "🍲 Sit down for dinner" : "🪑 A mess hall table",
+    for (const [i, [x, z]] of tables.entries()) rt.hot({ id: "table" + i, x, z: z + (i === 0 ? -1.1 : 1.1), r: 1.3, label: () => slotIs("breakfast") ? "🍳 Sit down for breakfast" : slotIs("dinner") ? "🍲 Sit down for dinner" : "🪑 Look at the mess hall table",
         action: rt => (slotIs("breakfast") || slotIs("dinner")) ? meal(rt, i) : rt.say("Lulu", "The benches are bolted down. So is the ketchup.", { emoji: "🪑" }) });
-    rt.hot({ id: "work", x: -7.7, z: 5.9, r: 1.4, label: () => slotIs("work") ? "🧺 Work detail — press the sheets" : "🧺 The laundry press", action: rt => slotIs("work") ? work(rt) : rt.say("Lulu", "The press. It's resting. Like I'd like to be.", { emoji: "🧺" }) });
-    rt.hot({ id: "lap", x: LAP.start.x, z: LAP.start.z, r: LAP.r, label: () => { const t = T(); return t && t.lap ? (t.lap.half ? "🏁 Finish the lap" : "🏃 On a lap — touch the far fence") : slotIs("yard") ? "🏃 Yard time — walk a lap" : "🏃 The track"; },
+    rt.hot({ id: "work", x: -7.7, z: 5.9, r: 1.4, label: () => slotIs("work") ? "🧺 Work detail — press the sheets" : "🧺 Look at the laundry press", action: rt => slotIs("work") ? work(rt) : rt.say("Lulu", "The press. It's resting. Like I'd like to be.", { emoji: "🧺" }) });
+    rt.hot({ id: "lap", x: LAP.start.x, z: LAP.start.z, r: LAP.r, label: () => { const t = T(); return t && t.lap ? (t.lap.half ? "🏁 Finish the lap" : "🏃 On a lap — touch the far fence") : slotIs("yard") ? "🏃 Yard time — walk a lap" : "🏃 Look at the track"; },
         action: rt => yardStart(rt) });
-    rt.hot({ id: "library", x: -9.1, z: 3.0, r: 1.4, who: "yossel", label: () => { const t = T(); return t && t.appealWork >= 3 ? "📮 File the appeal" : "📚 The law library"; }, action: rt => appealDesk(rt, P("yossel")) });
+    rt.hot({ id: "library", x: -9.1, z: 3.0, r: 1.4, who: "yossel", label: () => { const t = T(); return t && t.appealWork >= 3 ? "📮 File the appeal" : "📚 Work in the law library"; }, action: rt => appealDesk(rt, P("yossel")) });
     rt.hot({ id: "phone", x: -4.7, z: 3.8, r: 1.2, label: () => `📞 Call my lawyer · ${T() ? R.lawyerFee(T()) : 0} 💰`, action: rt => lawyerPhone(rt) });
     rt.hot({ id: "agent", x: -0.6, z: 1.6, r: 1.3, who: "agent", label: "🕴️ Talk to Agent Feinkuchen", action: rt => agentTalk(rt, P("agent")) });
     rt.hot({ id: "brisket", x: 10.6, z: -2.4, r: 1.4, who: "brisket", label: "🍖 Talk to CO Brisket", action: rt => guardTalk(rt, P("brisket")) });
-    rt.hot({ id: "commissary", x: 11.6, z: -6.4, r: 1.3, who: "krupnik", label: "🛒 The commissary", action: rt => commissary(rt, P("krupnik")) });
-    rt.hot({ id: "window", x: -10.6, z: -8.2, r: 1.0, label: "🪟 The window", action: rt => rt.say("Lulu", "Pines. A squirrel. The squirrel is free. Good for the squirrel.", { emoji: "🪟" }) });
+    rt.hot({ id: "commissary", x: 11.6, z: -6.4, r: 1.3, who: "krupnik", label: "🛒 Buy at the commissary", action: rt => commissary(rt, P("krupnik")) });
+    rt.hot({ id: "window", x: -10.6, z: -8.2, r: 1.0, label: "🪟 Look out the window", action: rt => rt.say("Lulu", "Pines. A squirrel. The squirrel is free. Good for the squirrel.", { emoji: "🪟" }) });
     for (const id of ["marty", "sal", "hershy"]) rt.hot({ id, x: P(id).home.x + (id === "marty" ? 0 : 0), z: P(id).home.z + (id === "sal" ? -0.9 : id === "marty" ? 0.9 : -0.9), r: 1.3, who: id, label: `${INMATES[id].emoji} Talk to ${INMATES[id].name}`, action: rt => inmateTalk(rt, id) });
 
     // 🪑 a VISITOR from outside (another feature's — addVisit): she sits across the first visiting table; her ✋ is the table
