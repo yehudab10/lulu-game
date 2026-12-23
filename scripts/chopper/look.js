@@ -15,9 +15,10 @@ const L = require("../looktest/lib.js"), path = require("path"); const A = proce
   for (const w of W) {
     if (["puffs", "harbor", "pier", "round"].includes(w)) {          // (through the cloud: the towns change on the real clock, the rest is stepped)
       if (!await s.g(`!!${R}`)) { await stand(-4.4, 9.2); await s.g(`ctx.chopper.book("manhattan").then(() => true)`); await to("fly"); await s.g(`(${R}.said.add("ask"), ${R}.viewT = 99, true)`); }
-      if (w === "puffs") await step(60, `${R}.path.len - ${R}.s < 560`); else if (await s.g(`${R}.sky === "out"`)) { for (let i = 0; i < 400 && await s.g(`!!${R} && ${R}.sky === "out"`); i++) { await step(0.5, `${R}.phase === "cloud"`); await s.frames(4); } }
+      if (w === "puffs") await step(60, `${R}.path.len - ${R}.s < 400`); else if (await s.g(`${R}.sky === "out"`)) { for (let i = 0; i < 400 && await s.g(`!!${R} && ${R}.sky === "out"`); i++) { await step(0.5, `${R}.phase === "cloud"`); await s.frames(4); } }
       if (w === "harbor") { await step(60, `${R}.s > 640`); await s.g(`(${R}.viewT = 99, true)`); await step(1.5); } if (w === "pier") { await to("down"); await step(1.4); } await s.frames(16); await shot(w); const i = await L.info(s); console.log(w, await s.g(`${R} ? ${R}.phase : "off"`), i.calls, Math.round(i.tris / 1000) + "k"); continue;
     }
+    if (w === "list") { await stand(-4.4, 9.2); await s.g(`(ctx.chopper.debug.S.trips = 3, ctx.chopper.debug.S.roofs = 1, ctx.chopper.debug.S.met = 1, ctx.chopper.debug.talk(), true)`); await s.until(`__lulu3d.ctx.dialogOpen`, "talk", 9000); await s.frames(60); await shot(w); continue; }
     if (w === "desk") { await stand(-4.4, 12.5); await s.frames(40); await shot(w); continue; } if (w === "field") { await stand(4, 17); await s.frames(40); await shot(w); continue; }
     if (!await s.g(`!!${R}`) && !(await s.g(`ctx.chopper.flying`))) await stand(...(field ? [-3.4, 8.2] : [-4.4, 9.2]));
     if (!await s.g(`!!${R}`)) await s.g(`ctx.chopper.book("${field || w === "home" ? "round" : "far"}").then(() => true)`);

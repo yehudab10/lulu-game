@@ -3,9 +3,9 @@
 //  E 34th St in Midwood, its pad on the roof, a field behind the trees in Lakewood, and Captain Hoch, who can't stand heights.
 //
 //  data.js numbers + words · place.js where it stands (town data, pure) · model.js what is built · path.js the way through the air (pure) ·
-//  fly.js the trip · wash.js the wind off the blades · sound.js the blades · index.js the sites, the people, the shoe
+//  fly.js the trip · cloud.js the way to a town with a ground of its own · wash.js the wind off the blades · sound.js the blades · index.js the sites, the people, the shoe
 //
-//  ctx.chopper = { on, flying, sites(), from() → what she is offered here, book("far" | "round"), addPad(def), debug }
+//  ctx.chopper = { on, flying, sites(), offers() → what she is offered here, book("far" | "lake" | "jfk" | "manhattan" | "round" | "hall"), debug }
 //  events: chopper:board { from, to } · chopper:up { from, to } · chopper:wind { x, z, r } · chopper:down { at, how, round }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";

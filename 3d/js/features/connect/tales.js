@@ -138,8 +138,12 @@ export const TALES = [
         street: ["Somebody waved at the whole borough from the top of the Gantze Wheel. That was you?"], ima: ["From the top of that wheel you can see our roof. Did you see the gutter? Tell your father about the gutter."] }),
     e("skee", "coneypark:game", x => x.id === "skee" && x.place === 1, 1, "won the Great Herring Dash", {
         food: ["The herring champion! Your herring's name was on everybody's lips. Not literally."], bar: ["Won the Herring Dash, I hear. A fish carried you. No shame in it."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
-    e("chopper", "chopper:down", x => !x.round && x.how !== "pool", 2, "took a helicopter to go to the next town", {
+    e("chopper", "chopper:down", x => !x.round && x.how !== "pool" && (x.at === "lakewood" || x.at === "midwood"), 2, "took a helicopter to go to the next town", {
         ima: ["A helicopter. To LAKEWOOD. The bus goes to Lakewood, Lulu. The bus has a seat with your name on it."], travel: ["You took Hoch's helicopter? With Hoch? Were his eyes open? No. Don't tell me."], any: ["You flew to Lakewood? My cousin took the bus the same minute. They met at the pizza shop."] }),
+    e("chopperjfk", "chopper:down", x => x.at === "jfk", 2, "took a helicopter to the airport", {
+        ima: ["You flew to the AIRPORT. That's where people go TO fly, Lulu. You did it in the wrong order."], travel: ["By helicopter to JFK, and then what, a taxi home? I like it. I'd have sold you a suitcase."], any: ["You flew to the airport? My brother-in-law drove. He's still looking for the parking."] }),
+    e("choppercity", "chopper:down", x => !x.round && x.at === "manhattan", 2, "flew to Manhattan in a helicopter", {
+        ima: ["To MANHATTAN. In the air. With all those buildings standing there. You couldn't take the Q like a person?"], money: ["You came in by helicopter? On Gelt Street they saw. One man took his feet off the desk."], any: ["Through a CLOUD? What's it like in there? …Damp? I always thought damp."] }),
     e("goldcar", "gold:plated", () => true, 2, "had {her} car dipped in gold", {
         ima: ["GOLD, Lulu? The car? Your father drives a car with a coat hanger in it."], law: ["The gold one is yours? Good. I wanted to know who I'll be looking for when it's gone."], money: ["Gold holds its value. Gold on a car holds the car back."], any: ["That was YOUR car? I fixed my hair in it at the light."] }),
     e("goldtoilet", "gold:toilet", () => true, 1, "bought a gold toilet", {
