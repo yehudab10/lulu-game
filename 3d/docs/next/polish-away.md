@@ -92,6 +92,23 @@ Seen, not fixed:
 - The wait for a flight is real minutes (15 when I bought mine), and nothing tells her what to do with them; the lounge, the deli and the hotel are right there.
 - The blackjack table's felt is cut off left and right on an upright phone.
 
+## Step 13: the hotel, a show, a film, the flight home (session 4; a finger, phone sideways + upright)
+**The sweep first:** every use of "is the room busy?" in `features/` was read, and test `everypress` presses every ✋ of every room (`EVERYPRESS=all`, three shards). No fourth button that gives up on its own press. (Fed prison, the trains and the salon can't be walked into like that: read only.)
+Fixed (what a player met → why):
+1. **No way to get up from a seat with a finger** at Broadway, the movies and the comedy club: the mode ends on "back", and touch had no "back" there. → GET UP (`engine.js › intUp`, a mode says `up: true`).
+2. **Her hotel room stood on a black floor** (guest wing + pool darker too): the floor's shading is ONE picture of the lobby; 40 m away every floor read its edge. → taken again where she is (`ground.js › moved`).
+3. The TKA lobby: Doris's pigeonholes, three clocks, a red bar and the bar's bottles hung in the air; the long walls were bare. → a key cabinet, shelves, six drawn posters (`hotel/posters.js`, one draw).
+4. A black bar over the guest wing's doors (a cleared canvas on an opaque material). 5. The cockpit's ✋ was behind Lou's counter: nobody could reach it. 6. Breakfast rolled through her.
+7. Every room's wall clock was hung in the middle of the wall over whatever was there → the next free piece of wall (`alive › clockWall`).
+8. At the comedy club she sat with her back to the comic (the ✋ kept turning her to the chair).
+9. The way home: "You're going to Israel"; and the gate could close while its agent was scanning her: she boarded a flight her phone said she'd missed (`tickets.js › HOLD`).
+10. The first-time key hint lay under the round buttons at a show, upright.
+Tests: `awaypress` (red on ca0cc7314 in every part), `everypress`, `realpress`.
+
+**NOT played yet:** The Phantom of the Kugel, the other two films, her own part on stage, the farm's animals (only looked at, upright, by day), Times Square by night, a night abroad, hold'em. The flight home sideways only.
+Seen, not fixed: a caption at a show may be as wide as the screen; the hotel desk's option text is small on an upright phone; `hotel` › "stuck inside the hotel's shell" went red once in four runs under load (its random spot 1.4, -9.1).
+**Traps:** in a test page a teleport inside the hotel (`position.set(x, 0, z)` with the lobby's bounds) puts her in the wrong part: use `rt.data.goRoom(rt)`. A press at Ben Gurion puts her in a real LINE: wait for it.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
@@ -114,7 +131,7 @@ somebody who's out changes over when nobody can see it (`avenue.js › unseen`).
 - `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
 
 ## Hand-over (2026-12-23): a fresh session goes on from here
-**State:** steps 1–11 done. (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
+**State:** steps 1–13 done. (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**

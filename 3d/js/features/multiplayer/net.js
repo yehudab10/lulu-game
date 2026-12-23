@@ -23,6 +23,7 @@ import { tone } from "../parking/sfx.js";
 import * as WC from "./worldclock.js";
 import { LAP } from "../../world.js";
 import * as PL from "./place.js";        // 🌍 step 3: rooms by place (only when the relay's flag says so)   // 🌍 the world clock + the relay's kill switches (ci/oneserver)
+import { watch } from "../../core/line.js";
 
 const QS = new URLSearchParams(location.search);
 export const MP_URL_LIVE = "wss://lulu-shared-road.lulu-boats-1f4cdd.workers.dev";
@@ -120,6 +121,14 @@ export const MEMH = { hello: null, in: null };
 // ── connection ───────────────────────────────────────────────────────────
 function sockOpen() { return !!MP.sock && MP.sock.readyState === 1; }
 /** The heartbeat ("pi" → the relay's "po"), timed: MP.rtt = the last round trip in ms (features/netping's 📶 readout). */
+/** 📶 The line watched (core/line.js): the phone changed networks, or people are here and it has gone quiet → one ping; no answer → a new socket. */
+const LINE = watch({
+    open: () => sockOpen() && MP.connected,
+    ask() { pingRelay(); },
+    dead() { const s = MP.sock; onClose(s, null); MP.reconnectDelay = 1; MP.reconnectAt = MP.clock; try { s.close(); } catch (e) { /* gone */ } },
+    closed() { if (MP.want) { MP.reconnectDelay = 1; MP.reconnectAt = MP.clock; } },
+});
+export const lineInfo = () => ({ asks: LINE.asks, deaths: LINE.deaths });
 export function pingRelay() { if (!sockOpen()) return false; MP.piAt = performance.now(); MP.piWall = Date.now(); send({ t: "pi", n: "c" + (++MP.piN) }); return true; }
 export function send(obj) {
     try {
@@ -271,7 +280,7 @@ function onMessage(ev) {
 const SID_RE = /^[a-z0-9]{6,12}$/;
 const pkey = (src, id) => (src.prefix && MP.alias[src.prefix + id]) || src.prefix + id;
 function handle(msg, src) {
-    if (src.main) heardAt = Date.now();
+    if (src.main) { heardAt = Date.now(); LINE.heard(msg.t === "po"); }
     const key = id => pkey(src, id);
     if (msg.t === "h") {
         if (src.main) {
@@ -901,6 +910,7 @@ export function tick(dt, me) {
         onClose(stale, null);
         stale.close();
     }
+    LINE.tick(peerCount() > 0 ? 20000 : 0);      // (they send every second or so, even standing still; the 25 s heartbeat covers being alone)
     if (MP.want && (!MP.sock || MP.sock.readyState >= 2) && MP.clock >= MP.reconnectAt) openSocket();
     if (sockOpen()) { MP.pingT += dt; if (MP.pingT >= 25) { MP.pingT = 0; pingRelay(); } }
     if (MP.connected && MP.quickPings > 0 && !MP.piAt && MP.clock >= MP.quickAt) { MP.quickPings--; MP.quickAt = MP.clock + 0.4; pingRelay(); }   // 🌍 step 1

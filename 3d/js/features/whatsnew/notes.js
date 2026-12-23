@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Wherever you're headed, a little arrow by the distance shows which way. And when dinner's done, Ima has ideas for your evening." },
     { id: "bedtime", date: "2026-12-23", kind: "small", emoji: "🛏️", title: "Lulu goes to bed",
         text: "Shoes off, lights low, out like a light. Late at night, in her old room or a house of her own. She says she wasn't snoring." },
+    { id: "hotel-tidy", date: "2026-12-23", kind: "small", emoji: "🛎️", title: "Doris found the keys",
+        text: "The TKA Hotel got its posters up and its carpets lit. And somebody finally answers the cockpit door. Go knock." },
     { id: "road-nights", date: "2026-12-23", kind: "small", emoji: "🎬", title: "A movie in the desert",
         text: "A drive-in, a lighthouse and a field of balloons, right where the road used to be boring. Go at night. Bubbe's in the film." },
     { id: "casino-buffet", date: "2026-12-23", kind: "small", emoji: "🍲", title: "The buffet is open",

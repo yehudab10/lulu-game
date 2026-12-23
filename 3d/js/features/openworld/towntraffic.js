@@ -388,6 +388,7 @@ export const townClaims = {
         return c;
     },
     claimed: key => TT.claims.has(key),
+    ahead: (c, x, z, far) => laneAhead(c, x, z, far),
     plan: (c, opts) => ({ L: Math.max(4, opts.L != null ? opts.L : c.speed * c.speed / 8), dS: 1.2 }),
     /** the claims' cars (mine first) */
     get mine() { return [...TT.claims].filter(([k, cl]) => cl.mine && !TT.dead.has(k)).map(([k]) => TT.cars.get(k)).filter(Boolean); },
@@ -449,6 +450,21 @@ export function clearTownTraffic() {
     clearFlow();
     TT.loops = []; TT.town = null; TT.plan = null; TT.only = null; TT.holdMs = 0; TT.solo = false; TT.lastRaw = null; TT.rawClock = null;
 }
+/** Where (x, z) is from a loop car, along its OWN lane — round its corners too, as the hold looks (lagClock): { lon: metres
+ *  on from its middle, lat: metres to the side }, or null when she isn't on its way within `far` m. (Straight ahead only, a
+ *  van turning into the street she'd stepped into stopped for her by the hold alone: never claimed, so never hers to take.) */
+export function laneAhead(c, x, z, far) {
+    const D = c.data, L = D.loop;
+    if (!L || D.at == null) return null;
+    const u = loopAt(L, D.phase, D.v, D.at / 1000, _lb).u;
+    let best = null, bd = 1.7 * 1.7;
+    for (let m = 1; m < far; m++) {
+        const q = worldPose(loopPoint(L, u + m, _ln)), d = (x - q.x) ** 2 + (z - q.z) ** 2;
+        if (d < bd) { bd = d; best = m; } else if (best != null) break;      // (the first pass by her, not the loop's next lap)
+    }
+    return best == null ? null : { lon: best, lat: Math.sqrt(bd) };
+}
+const _ln = {};
 /** Live cars: [{key, x, z, at, claimed}] (tests compare them with townCarsAt(at) / townClaims.pose(key, at)). */
 export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, claimed: !!c.data.partyClaim })); }
 

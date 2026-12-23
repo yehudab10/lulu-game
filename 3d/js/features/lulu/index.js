@@ -7,24 +7,28 @@
 //   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 7 ·
 //     HIGH 64 at once — LOW 7 since the measurement below (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
-import { clothOf } from "./cloth.js";
+import { newLulu, still, tickDoll, preload as preloadNew, ready as newReady } from "./newlulu.js";
 import { ctx, on, hook } from "../../core/ctx.js";
-import { models, registerModels, modelClips, ensureModels } from "../../models.js";
+import { models, registerModels, modelClips, ensureModels, bootWait } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
+import { first as firstLook, settle, standing, HER } from "./device.js";
+import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
-import "./car.js";                 // (her improved car: ctx.carBuild)
+import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle } from "./little.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
 const OFF = Q.get("look") === "0";
 /** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
 export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0, cap: null };
 ctx.lulu = LULU;
-/** THE NEW LULU (3d/blender/artblock/luluskin.py): the new people's body on her own skeleton, so everything that knows her skinned self knows this one. OFF: her face is the game's face,
- *  the owner looks first. ?newlulu=1 = on (looking, tests). What still stands between her and "on": 3d/docs/next/ci-artblock.md › Step 5. */
-export const NEW = { on: typeof location !== "undefined" && new URLSearchParams(location.search).get("newlulu") === "1" };
-const NEWRIG = { luluRig: "luluNew", luluRigBouncy: "luluNewBouncy", luluRigAvigail: "luluNewAvigail" }, NEWFILES = { luluNew: "../trial/lulu/lulu_new", luluNewBouncy: "../trial/lulu/lulu_new_bouncy", luluNewAvigail: "../trial/lulu/lulu_new_avigail" }          /* (not in assets/: the app would carry them unseen. Going live = move them, + the picture's path in luluskin.py) */;
+/** THE NEW LULU (doll.js, newlulu.js, wardrobe.js). OFF: her face is the game's face, the owner looks first. PLAYERS = the switch: true = every device that isn't slowed down by her (device.js times her
+ *  once, under the loading screen). ?newlulu=1 = on without asking the device (looking, tests) · ?newlulu=0 = today's · ?newlulu=auto = as PLAYERS would have it. How to switch her on: 3d/docs/next/ci-artblock.md › SWITCHING HER ON. */
+const PLAYERS = false, ASK = Q.get("newlulu"), AUTO = ASK === "auto" || (PLAYERS && ASK !== "0" && ASK !== "1");
+const tierNow = () => (ctx.gfx && ctx.gfx.tier) || "medium";
+export const NEW = { on: ASK === "1" || (AUTO && !OFF && firstLook(tierNow()) !== "today"), asked: AUTO };
+const NEWFILES = { luluBase: "../trial/lulu/base" };          /* (her skeleton + clips; what she looks like: doll.js. Not in assets/: the app would carry it unseen. Going live = move the folder, + doll.js › DIR) */
 
 // person key → the skinned model (its model key)
 const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" };
@@ -44,20 +48,30 @@ if (!OFF) {
     const pre = { luluRig: FILES.luluRig };
     if (mine) pre[mine] = FILES[mine];
     registerModels(pre, { preload: true });
-    registerModels(FILES); if (NEW.on) registerModels(NEWFILES, { preload: true });
+    registerModels(FILES); if (NEW.on) { registerModels(NEWFILES, { preload: true }); bootWait(preloadNew(style).then(AUTO ? decide : null)); }          /* (or a scene that starts at once would be played by today's) */
+    /** (AUTO) her files are here: this device's word on her, before the first Lulu is made */
+    async function decide() {
+        await ensureModels(["luluRig", "luluBase"]); const make = w => (w === "new" ? newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }, null) : lookPerson(models.luluRig, modelClips("luluRig"), { outfit: false }, null));
+        if (settle(tierNow(), make) === "today") { NEW.on = false; SEATED.car = null; LULU.look = "today"; } else { LULU.look = "new"; standing(); }
+    }
+    LULU.her = HER;
+    if (NEW.on) {          // (…and in every copy of her car: friends', the garage's, the party's)
+        SEATED.car = carWithHer; on("boot", () => setTimeout(warmLittle, 4000));
+        for (const [k, h] of [["cameos_hairBouncy", "bouncy"], ["cameos_hairAvigail", "avigail"]]) { let was = models[k]; Object.defineProperty(models, k, { configurable: true, enumerable: true, get: () => (NEW.on && was && hairForCar(h)) || was, set(v) { was = v; } }); }
+    }
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
         const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
-        let rk = RIGS[key];
+        let rk = RIGS[key]; const nu = NEW.on && models.luluBase && newReady();          // (the new one wears any hairdo on one skeleton: she never waits for today's rig of it, nor falls back to the stiff Lulu while that downloads)
         // her own Lulu asked for as the plain one: features ask for "luluPerson_<style>" only once today's model for that
         // style has loaded — the skinned one for her saved style is what she should be
-        if (hers && key === "luluPerson") {
+        if (hers && key === "luluPerson" && !opts.exact) {          // (exact: this hairdo and no other: the salon trying them on)
             const st = (() => { try { return shared.get().luluHairStyle || "sheitel"; } catch (e) { return "sheitel"; } })();
             const mine = RIGS["luluPerson_" + st];
-            if (mine && models[mine]) rk = mine;
+            if (mine && (nu || models[mine])) rk = mine;
         }
         if (!rk) return key.startsWith("luluPerson") ? null : npcFactory(key, models[key], opts);   // (another hairstyle: today's Lulu · a townsperson: npc.js)
-        if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
+        if (!nu && !models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
         for (const p of LIVE) if (!p.obj.parent || inDeadScene(p.obj)) LIVE.delete(p);
         const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
         if (!hers) {
@@ -65,8 +79,7 @@ if (!OFF) {
             for (const p of LIVE) if (!p.hers) others++;
             if (others >= cap - 1) { LULU.fallback++; return null; }
         }
-        const nk = NEW.on && models[NEWRIG[rk]] ? NEWRIG[rk] : rk, p = lookPerson(models[nk], modelClips(rk), opts, dresser);          // (her clips are today's: the same bones)
-        p.isNew = nk !== rk; if (p.isNew) p.cloth = clothOf(p.obj);
+        const p = nu ? newLulu(models.luluBase, modelClips("luluBase"), Object.keys(RIGS).find(k => RIGS[k] === rk), opts, dresser) : lookPerson(models[rk], modelClips(rk), opts, dresser);
         p.hers = hers;
         p.onUpdate = q => LIVE.add(q);                          // (back in the live set whenever it's updated again)
         LIVE.add(p);
@@ -81,11 +94,13 @@ if (!OFF) {
         sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
     });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
+    let driverT = 0;
     const handOffAll = () => {
         npcHandOff();
+        if (NEW.on && newReady() && models.luluBase) { const t = performance.now(), d = Math.min(0.1, (t - (driverT || t)) / 1000); driverT = t; try { driverTick(d); } catch (e) { console.error("[lulu] driver", e); } }
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
-            try { p.handOff(); if (p.cloth) { const t = performance.now(); p.cloth((t - (p.clothT || t)) / 1000); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
+            try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
     };
     hook("prerender", handOffAll);
@@ -93,6 +108,8 @@ if (!OFF) {
     hook("prerenderView", handOffAll);
 }
 LULU.npc = NPC;
+/** the new Lulu standing still, for a picture of her (features/meta/portraits.js) → the model, dressed, close-up level; null = today's */
+LULU.still = async (key, colors) => { if (!NEW.on || !LULU.live || !String(key).startsWith("luluPerson")) return null; await ensureModels(["luluBase"]); await preloadNew(); return still(models.luluBase, modelClips("luluBase"), key, colors); };
 LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
 /** The look panel's 🚶‍♀️ toggle (features/looktest): new spawns are skinned or today's from now on. */
 export function setLuluLive(on) { LULU.live = !!on && !OFF; }

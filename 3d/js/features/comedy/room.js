@@ -118,10 +118,10 @@ const colsOff = rt => { const l = rt.cols.filter(c => c.on && /^[thb]/.test(c.id
 async function sit(rt) {
     const B = rt.data.cm, o = rt.lulu.obj; if (B.seat) return; const free = SEATS.find(s => !mates().some(m => Math.hypot(m.x - s[0], m.z - s[1]) < 0.7)) || SEATS[0], back = colsOff(rt); rt.busy = true; let up = false;
     try {
-        await new Promise(r => dissolve(() => { B.seat = free; o.position.set(free[0], 0.02, free[1]); o.rotation.y = 0; rt.luluPose = { sit: true }; rt.camFn = (r2, dt, snap) => lens(r2, dt, snap, B); r(); }));
+        await new Promise(r => dissolve(() => { B.seat = free; o.position.set(free[0], 0.02, free[1]); o.rotation.y = 0; rt.faceTo = null; rt.luluPose = { sit: true }; rt.camFn = (r2, dt, snap) => lens(r2, dt, snap, B); r(); }));
         if (!B.drank) { B.stands = false; await rt.wait(3.2); if (rt.disposed || !(await perl(rt, true))) return; } rt.luluPose = { sit: true };
         queue = []; bar.classList.add("on"); document.body.classList.add("bw-seat"); let sel = 0, pT = 0, pose = null, heck = 0;
-        await rt.runMode({ update(r, dt, P) {
+        await rt.runMode({ up: true, update(r, dt, P) {
             if (P.back) return true; if (P.navRight || P.right || P.navDown) sel = (sel + 1) % ACTS.length; if (P.navLeft || P.left || P.navUp) sel = (sel + ACTS.length - 1) % ACTS.length; if (P.interact || P.confirm) queue.push(ACTS[sel][0]);
             for (const id of queue.splice(0)) { const b = BTN[ACTS.findIndex(a => a[0] === id)]; b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120); if (id === "mic") { up = true; return true; } pose = id; pT = id === "clap" ? 0.8 : 1.4; if (id === "clap") applause(0.8, 0.2); if (id === "laugh") { for (let i = 0; i < 4; i++) setTimeout(() => babble("ha", { f: 330 - i * 14, size: 1.2, d: 0.13 }, 0.2), i * 150); if (B.at.laugh > 0.05) B.laugh = Math.min(1, B.laugh + 0.2); } if (id === "shout") { if (heck >= 3) { up = "asked"; return true; } if (shout(rt, B, heck)) heck++; } }
             BTN.forEach((b, i) => b.classList.toggle("sel", input.device !== "touch" && i === sel)); if (pT > 0 && (pT -= dt) <= 0) pose = null; r.luluPose = { sit: true, clap: pose === "clap" }; if (pose === "laugh" && r.lulu.acting !== "laugh") r.lulu.act("laugh"); if (pose === "shout" && r.lulu.acting !== "point") r.lulu.act("point", 1.2); return false;
@@ -141,7 +141,7 @@ export async function perform(rt, quiet = false) {
     const B = rt.data.cm, P = { emoji: "🎤", person: rt.byId.mc }, o = rt.lulu.obj, u = used(), seed = R.seed != null ? R.seed : Math.floor(Math.random() * 1e6), house = W.houseAt(B.at ? B.at.r : 0), Ch = W.chart(u, k => W.hash(seed, k)), back = o.position.clone(); if (B.me) return null; const cols = colsOff(rt); rt.busy = true; let res = null, off = false;
     try {
         if (!quiet) await rt.say(MC.name, MC.who[house] + " " + MC.intro, P); if (rt.disposed) return null; const laughs = [], heard = {}; let t = -0.6, right = null, open = null, answer = null; const say = (who, text, ink) => { B.me.line = text ? { who, text } : null; if (text && who === "her") babble(text, HER, W.dur(text)); };
-        CAST.her = { id: "her", name: "Lulu", ink: "#FF8AC4" }; await new Promise(r => dissolve(() => { B.me = { line: null, joke: null, laugh: 0 }; o.position.set(0.32, ST.y + 0.04, ST.z); o.rotation.y = Math.PI; rt.camFn = (r2, dt, snap) => lens(r2, dt, snap, B); r(); })); boom(B, 0, 1);
+        CAST.her = { id: "her", name: "Lulu", ink: "#FF8AC4" }; await new Promise(r => dissolve(() => { B.me = { line: null, joke: null, laugh: 0 }; o.position.set(0.32, ST.y + 0.04, ST.z); o.rotation.y = Math.PI; rt.faceTo = null; rt.camFn = (r2, dt, snap) => lens(r2, dt, snap, B); r(); })); boom(B, 0, 1);
         const play = new Play({ moments: Ch.M, mood: 0.42, house, noHook: true, now: () => t, on(k, m, ok) {
             if (k === "ask") { SFX.pop(); B.me.line = null; return; }
             if (k === "wrong" && m.heckle != null) { say("her", m.pick >= 0 ? m.opts[m.pick] : "…"); if (m.pick >= 0) answer = { t: t + W.dur(m.opts[m.pick]) - 0.2, l: ok === true ? 0.95 : 0.3 }; else answer = { t: t + 0.8, l: 0 }; t = Math.max(t, m.t + 0.02); if (ok === true) play.cheer("OHHH!"); return; }
