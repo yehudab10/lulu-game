@@ -62,7 +62,9 @@ export function init() {
         const days = ctx.day.debug.DAY.days | 0;
         if (days >= LIST.newDays && d % LIST.everyLater) return null;
         // (one of the next three, a different one each day: "go bowling" six days running was a mother with one idea)
-        const tier = T().tierNow(), L = LEADS.filter(x => GO[x.id] && x.tier <= tier && undone(x)).slice(0, 3);
+        const tier = T().tierNow(), all = LEADS.filter(x => GO[x.id] && x.tier <= tier && undone(x));
+        const there = all.filter(x => q(() => ctx.pins.get(pinOf(x, ctx.town && ctx.town.active ? ctx.town.id : "midwood"))));      // (only where the Map can lead her)
+        const L = (there.length ? there : all).slice(0, 3);
         const n = Math.round(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 86400000);
         return L.length ? goId(L[n % L.length].id) : null;
     });
