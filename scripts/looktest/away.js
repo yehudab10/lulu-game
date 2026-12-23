@@ -45,7 +45,7 @@ const P = {
   cinema: { go: ROOM(`(ctx.cinema.debug.F.shut = false, ctx.cinema.enter())`), put: inRoom, at: [["arrive"], ["counter", 2.8, -11.6, 1.5]] },
   broadway: { go: ROOM(`ctx.broadway.enter()`), put: inRoom, at: [["arrive"], ["office", 5.2, -15.6, 1.5]] },
   comedy: { go: ROOM(`ctx.comedy.enter()`), put: inRoom, at: [["arrive"]] },
-  yeshiva: { go: ROOM(`ctx.yeshiva.enter()`, "yeshiva"), put: inRoom, at: [["arrive"]] },
+  yeshiva: { go: ROOM(`ctx.interiors.yeshiva.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`, "yeshiva"), put: inRoom, at: [["arrive"]] },
   lakewood: { go: TOWNID("lakewood"), put: (x, z, h) => PUT(`(() => { const p = ctx.yeshiva.spot(); return { x: p.x + p.nx * ${x} + p.ux * ${z}, z: p.z + p.nz * ${x} + p.uz * ${z} }; })()`, 0, 0, `Math.atan2(-ctx.yeshiva.spot().nx, -ctx.yeshiva.spot().nz) + ${h}`), at: [["yeshiva", 16, 5, 0]] },
   farm: { go: async s => { await ROAD(4620)(s); await s.until(`__lulu3d.ctx.farm.debug.F.spots.length`, "the farm"); await FOOT(s); }, put: LOCAL("farm"), at: [["gate", 0, -26, 3.14], ["yard", 10, -44, 3.14], ["far", 30, -60, 1.57]] },
   campus: { go: async s => { await ROAD(2720)(s); await s.until(`__lulu3d.ctx.campus.debug.C.spots.length`, "the park"); await FOOT(s); }, put: LOCAL("campus"), at: [["lot", 0, -26, 3.14], ["plaza", 0, -56, 3.14]] },
