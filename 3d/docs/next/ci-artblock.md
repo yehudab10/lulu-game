@@ -40,8 +40,8 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 |---|---|
 | 1. each device times itself | landed `e983194a`, OFF |
 | 2. street things solid | landed `d0363e7c` |
-| 3. the block live on MEDIUM + HIGH (LOW keeps today's) | READY on `ci/newlook`, not on main: a permission check refused the push |
-| 4. the new people in the four US towns, MEDIUM + HIGH | READY on `ci/newlook`, same |
+| 3. the block live on MEDIUM + HIGH (LOW keeps today's) | LIVE since 2026-12-23 04:06 UTC (landed by the coordinator; `4fee6214` on top) |
+| 4. the new people in the four US towns, MEDIUM + HIGH | READY on `ci/newlook`, not on main |
 | 5. the new Lulu (when she can wear everything) | not started; what it takes is below |
 
 **Step 1, decided:** the numbers and why are at the top of `check.js`. Not a GPU timer (iPhones have none) and no hidden extra renders (a missed frame each): her own frames, as she plays. A device that never gets the same view on both within three rounds keeps NEW, and looks again next time. It has only been tested with made-up frame times + a made-up clock in the real page; no real phone has run it yet.
@@ -56,6 +56,7 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 | MEDIUM, nobody of the crowd out | street / across (1 pair) | 158 → 158 / 169 → 156 | 167k → 166k / 181k → 177k | 1 pair says nothing |
 
 **Memory is still NOT "no worse"** (`memory.js`, on the card, NEW − TODAY): LOW + 2.4 MB textures, + 3.9 vertices · MEDIUM + 8.4, + 4.9 · HIGH + 9.5, + 4.9. What pays for it: the town's own sheet, packed the day before on every chip that reads ASTC / BC7 (− 16 MB, for everybody, new look or not; this machine's chip doesn't, so the totals here show it unpacked). So a phone holds less than it did two days ago, but more than it would with today's street.
+**Where it comes from** (MEDIUM, textures): the atlas 5.3 MB, the shop signs 1.5, the people's picture 1.3, clouds 0.2. Vertices + index: the bodies' shared buffer ~3 MB, the rest the block itself. Step 4's target (coordinator): level with today or better. NOT met: the buffer is no bigger than step 3's in practice, nothing was won back.
 **LOW keeps today's street**, for that reason: an old phone is where memory runs out. (Its empty street also had 18 % more triangles in `ci/artblock`'s table; not measured again.)
 
 **Decided in step 3:** no note on the title beyond one small what's-new · the look first shows once the block has been out of the picture, so somebody who stands still sees today's until she turns away · `?artblock=1` keeps the panel, for the owner · her friends may see the other look on their own phone: only drawing differs, nothing is sent (a trunk is solid only for whoever sees it).
