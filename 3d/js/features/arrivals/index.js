@@ -52,7 +52,7 @@ const _f = new THREE.Vector3(), _l = new THREE.Vector3(), ease = k => k * k * (3
 function keepHer(cam, p) {
     const tan = Math.tan(cam.fov * Math.PI / 360), half = Math.atan(tan * cam.aspect), wide = Math.atan(tan * 2.1);
     const d = cam.getWorldDirection(_f), a0 = Math.atan2(d.x, d.z), a1 = Math.atan2(p.x - cam.position.x, p.z - cam.position.z), a = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), m = Math.abs(a);
-    const k = Math.min(1, Math.max(0, (wide - m) / (wide * 0.25))), turn = Math.max(0, m - half * 0.5) * k * Math.sign(a);
+    const k = Math.min(1, Math.max(0, (wide - m) / (wide * 0.1))), turn = Math.max(0, m - half * 0.5) * k * Math.sign(a);
     if (turn) cam.rotateOnWorldAxis(cam.up, turn);
 }
 /** The first look: the lens travels from[0] → from[1] while it looks from look[0] to look[1]; any move of hers ends it. */

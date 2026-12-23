@@ -32,7 +32,7 @@ import { lightsBoot, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } f
 import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
 import * as sfx from "./sfx.js";
-import { advance as dayAdvance } from "../../core/daytime.js";
+import { advance as dayAdvance, clockFor } from "../../core/daytime.js";
 import { snapshotLook, look, dress, undress } from "./dress.js";
 
 const saved = store("atmos", { clock: TIMES.morning });
@@ -204,6 +204,8 @@ ctx.atmos = {
     /** "cruise" (the day cycle runs: the sky's hour is the world's — storefronts/hours.js worldNow) | "base" | "off". */
     get mode() { return S.mode; },
     get weather() { return W.kind; },
+    /** 😴 She slept: her own sky goes on to hour h (the next time it comes round). Online + in a party the sky is everybody's: false, it stays. */
+    sleepTill(h) { const WS = ctx.mp && ctx.mp.worldSky; if (S.mode !== "cruise" || (WS && WS.on()) || (ctx.party && ctx.party.active)) return false; S.clock = clockFor(h); return true; },
     /** Under a roof out of doors (a booth's counter): the rain / snow in front of the camera goes; on = false when she steps out. */
     roof(on) { S.roof = !!on; },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
