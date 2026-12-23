@@ -185,7 +185,9 @@ export class PlayerCar {
     /**
      * One physics step.
      * ctl: {steer -1..1, throttle 0..1, brake 0..1, handbrake bool, boost bool, analog bool,
-     *       fine bool — a PERSON is steering: the whole reach of the stick is used at every speed (steerCurve)}
+     *       fine bool — a PERSON is steering: the whole reach of the stick is used at every speed (steerCurve). Whatever
+     *            else takes the wheel in a "controls" hook (an autopilot, a drift) works in wheel angles: it sets fine = false,
+     *       pull -1..1 — what the road / the car does to the wheel (a flat tyre, a tipsy wander), a wheel angle on top}
      * env: {offroad 0..1, wet 0..1 (rain on the road)}
      */
     step(dt, ctl, env) {
@@ -234,7 +236,7 @@ export class PlayerCar {
         this.accelLong = (vF - prevVF) / dt;
 
         // ── steering ──
-        const target = ctl.steer;
+        const target = ctl.fine ? ctl.steer : Math.max(-1, Math.min(1, ctl.steer + (ctl.pull || 0)));
         const rate = ctl.analog ? 9 : (Math.abs(target) > Math.abs(this.steerVal) ? (ctl.fine ? 4 : 3.2) : 6);
         this.steerVal += Math.max(-rate * dt, Math.min(rate * dt, target - this.steerVal));
         const maxAngle = 0.62 / (1 + Math.abs(vF) / 13);
@@ -248,6 +250,8 @@ export class PlayerCar {
         if (ctl.fine) {
             const full = Math.min(Math.abs(vF) * Math.tan(maxAngle) / WHEELBASE, lim);
             yaw = Math.sign(vF) * full * steerCurve(this.steerVal);
+            if (ctl.pull) yaw += vF * Math.tan(ctl.pull * maxAngle) / WHEELBASE;
+            yaw = Math.max(-lim, Math.min(lim, yaw));
         } else yaw = Math.max(-lim, Math.min(lim, yaw));
         if (ctl.handbrake && Math.abs(vF) > 6) yaw *= 1.35;
 

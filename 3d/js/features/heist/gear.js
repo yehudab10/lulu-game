@@ -178,7 +178,7 @@ hook("controls", (ctl) => {
     const car = ctx.car, top = 42 * ((car.stats && car.stats.top) || 1);
     const cap = top * (GEAR.netted ? TG.netTop : 0.62);
     if (car.vF > cap) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake || 0, GEAR.netted ? 0.35 : 0); }
-    if (GEAR.netted) ctl.steer = clamp(ctl.steer + Math.sin(ctx.time * 11) * 0.08, -1, 1);
+    if (GEAR.netted) ctl.pull = (ctl.pull || 0) + Math.sin(ctx.time * 11) * 0.08;
 }, 3);
 hook("update", (dt, P, controlsOn) => {
     try {

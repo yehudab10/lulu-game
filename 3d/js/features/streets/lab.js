@@ -41,7 +41,7 @@ function laneRoom(lane, car) {
 hook("controls", (ctl, dt) => {
     if (!bot.on) return;
     const car = ctx.car, road = ctx.world.road;
-    ctl.analog = true; ctl.handbrake = false;
+    ctl.analog = true; ctl.handbrake = false; ctl.fine = false;
     if (bot.mode === "stop") {
         ctl.steer = 0; ctl.throttle = 0; ctl.brake = car.vF > 0.6 ? 1 : 0; input.boost = false;
         return;

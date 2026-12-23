@@ -487,7 +487,7 @@ export function autoDrive(dt, d = 1.75, speed = 12) {
     const tgt = world.road.point(car.s + 14, d, {});
     const want = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z);
     const diff = wrapAngle(want - car.h);
-    return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true };
+    return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true, fine: false, pull: 0 };
 }
 
 // ── states ────────────────────────────────────────────────────────────────

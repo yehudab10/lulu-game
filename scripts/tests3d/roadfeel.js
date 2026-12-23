@@ -22,6 +22,15 @@ module.exports = {
     for (const v of [15, 30, 40]) t.check(`at ${v} m/s every bit of the stick turns her a bit more`, lat[v].every((x, i) => !i || x > lat[v][i - 1] * 1.08), JSON.stringify(lat[v]));
     t.check("…a tenth of the stick is a nudge at 67 mph, all of it is everything the tires have", lat[30][0] < lat[30][4] * 0.2 && lat[30][4] > 12, JSON.stringify(lat[30]));
 
+    // ── whoever ELSE takes the wheel works in wheel angles (car.js › fine): the self-driving car's pilot, a drift, a pull ──
+    const pilots = await t.L(`(async () => { const { autoDrive } = await import("/3d/js/core/driving.js"); const C = __lulu3d.ctx, car = C.car, hw = C.world.highway, n = {}, keep = [car.pos.x, car.pos.z, car.h, car.s];
+      const p = hw.point(4200, 1.75, {}); car.place(p.x, p.z, p.h); car.s = 4200; car.vx = Math.sin(p.h) * 28; car.vz = Math.cos(p.h) * 28; let worst = 0;
+      for (let i = 0; i < 900; i++) { hw.nearest(car.pos.x, car.pos.z, car.s, n); car.s = n.s; car.d = n.d; if (i > 60) worst = Math.max(worst, Math.abs(n.d - 1.75)); const ctl = Object.assign({ fine: true, steer: 0 }, autoDrive(1 / 30, 1.75, 30)); for (let k = 0; k < 4; k++) car.step(1 / 120, ctl, { offroad: 0 }); }
+      const pull = fine => { car.place(0, 0, 0); car.vz = 25; for (let i = 0; i < 60; i++) car.step(1 / 120, { steer: 0, pull: 0.13, throttle: 0.5, brake: 0, analog: true, fine }, { offroad: 0 }); return +car.latAcc.toFixed(2); };
+      const out = { worst: +worst.toFixed(2), pull: [pull(true), pull(false)] }; car.place(keep[0], keep[1], keep[2]); car.s = keep[3]; return out; })()`);
+    t.check("a self-driving car holds its lane at 63 mph round every bend", pilots.worst < 0.9, JSON.stringify(pilots));
+    t.check("a flat tyre pulls a person's wheel as hard as it always did", pilots.pull[0] > 5 && Math.abs(pilots.pull[0] - pilots.pull[1]) < 0.6, JSON.stringify(pilots.pull));
+
     // ── rain ──
     const stop = await G(`(() => { const c = ctx.car, keep = [c.pos.x, c.pos.z, c.h, c.s], out = [];
       for (const wet of [0, 1]) { c.place(0, 0, 0); c.vz = 30; let n = 0; while (c.speed > 1 && n++ < 2000) c.step(1 / 120, { steer: 0, throttle: 0, brake: 1, hold: true, analog: true, fine: true }, { offroad: 0, wet }); out.push(+c.pos.z.toFixed(1)); }

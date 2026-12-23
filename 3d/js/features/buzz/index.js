@@ -184,7 +184,8 @@ hook("controls", (ctl, dt) => {
     if (!k || auto() || !ctl) return;
     W.t += dt;
     const drift = Math.sin(W.t * WANDER.slow) * 0.7 + Math.sin(W.t * WANDER.fast + 1.3) * 0.3;
-    let steer = ctl.steer + drift * WANDER.steer * k;
+    ctl.pull = (ctl.pull || 0) + drift * WANDER.steer * k;
+    let steer = ctl.steer;
     if (has("drunk")) { W.lag += (steer - W.lag) * Math.min(1, dt / WANDER.lag); steer = W.lag; }
     ctl.steer = Math.max(-1, Math.min(1, steer));
 }, -20);
