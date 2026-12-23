@@ -62,14 +62,16 @@ const ROOT_FILES = [
 ];
 
 // The 3D game: these files + directories, recursively, minus the excludes.
-const THREE_D = ["index.html", "style3d.css", "js", "vendor", "assets"];
+const THREE_D = ["index.html", "style3d.css", "js", "play", "vendor", "assets"];
+// 📦 the pack (scripts/pack.js): only today's chunks — the few older builds in 3d/play/ are for web pages opened just before a landing
+const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0].files || b.builds[0]); } catch (e) { return new Set(); } })();
 const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
 function copyTree(src, dst, stats) {
   const st = fs.statSync(src);
   const rel = path.relative(ROOT, src).split(path.sep).join("/");
-  if (EXCLUDE.some(re => re.test(rel))) { stats.skipped.push(rel); return; }
+  if (EXCLUDE.some(re => re.test(rel)) || (rel.startsWith("3d/play/") && !PACK.has(path.basename(rel)))) { stats.skipped.push(rel); return; }
   if (st.isDirectory()) {
     fs.mkdirSync(dst, { recursive: true });
     for (const f of fs.readdirSync(src)) copyTree(path.join(src, f), path.join(dst, f), stats);
@@ -154,7 +156,10 @@ function checkRefs() {
         const spec = m[2];
         importSpecs.add(spec);
         if (isExternal(spec)) continue;
-        if (/^\.{0,2}\//.test(spec)) need(path.resolve(path.dirname(file), spec), file, "import");
+        // (a chunk's plain name → the file the import map gives it; no pack = nobody asks for it)
+        const chunk = path.relative(pageDir, path.resolve(path.dirname(file), spec)).split(path.sep).join("/");
+        if (/^\.{0,2}\//.test(spec) && chunk.startsWith("play/")) { if (PACK.size) need(path.join(pageDir, imap["./" + chunk] || chunk), file, "import (pack)"); }
+        else if (/^\.{0,2}\//.test(spec)) need(path.resolve(path.dirname(file), spec), file, "import");
         else { const r = resolveBare(spec); if (r) need(r, file, "import (map)"); else problems.push(`${path.relative(OUT, file)} → unmapped bare import "${spec}"`); }
       }
     }
@@ -187,7 +192,8 @@ function checkRefs() {
       }
     }
     // (vendored three.js: imports only — its doc comments are full of example paths)
-    if ((ext === ".js" || ext === ".mjs") && !/^vendor[\\/]/.test(path.relative(www3d, file))) {
+    // (…and the pack's chunks: the same code as js/, which is checked)
+    if ((ext === ".js" || ext === ".mjs") && !/^(vendor|play)[\\/]/.test(path.relative(www3d, file))) {
       for (const m of src.matchAll(STR_RE)) {
         const u = m[2];
         if (importSpecs.has(u) || isExternal(u)) continue;

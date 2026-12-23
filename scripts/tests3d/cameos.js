@@ -311,7 +311,9 @@ module.exports = {
         await t.until(`__lulu3d.state === "playing"`, "drives");
         await t.game(`(ctx.traffic.config.enabled = false, ctx.traffic.clear())`);
         await t.L(EXIT_PROBE);
-        await t.game(`(ctx.cameos.force = { scene: true, reprieve: "faint", mood: "scared" }, ctx.cameos.trigger("wreck", { kind: "car" }))`);
+        // (er: false — in story mode the staged car is often only a bump and it's the next tree that stops her: then there is no reprieve to
+        //  force, and 3 times in 10 the ambulance came instead of her walking on)
+        await t.game(`(ctx.cameos.force = { scene: true, reprieve: "faint", mood: "scared", er: false }, ctx.cameos.trigger("wreck", { kind: "car" }))`);
         await t.hold(7, 0.55);
         if (!await t.until(`__lulu3d.state === "cameosCrash"`, `${label}: wreck → aftermath`, 90000)) continue;
         await t.hold(7, 0);

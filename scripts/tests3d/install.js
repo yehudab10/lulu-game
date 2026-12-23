@@ -75,7 +75,7 @@ module.exports = {
     const errs = [];
     const page = await bc.newPage();
     page.on("pageerror", e => errs.push(String(e && e.message || e)));
-    const Q = "?test&enable=install&nogate&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00";
+    const Q = "?test&pack=1&enable=install&nogate&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00";
     const ev = code => page.evaluate(code).catch(() => null);
     const wait = async (code, ms = 180000) => { const end = Date.now() + ms; for (; ;) { if (await ev(code)) return true; if (Date.now() > end) return false; await page.waitForTimeout(150); } };
     const title = `window.__lulu3d && __lulu3d.state === "title"`;
@@ -102,6 +102,8 @@ module.exports = {
 
       const b = await start(Q, "the second start");
       const n2 = glbs();
+      const packs = S.log.filter(u => /^\/3d\/(play|js)\/.*\.js$/.test(u) && !u.endsWith("/main.js"));
+      t.check("…and so does the game itself (its chunks, scripts/pack.js)", !packs.length, `${packs.length} script requests ${packs.slice(0, 3)}`);
       t.check("second start: every model comes from the device (no .glb downloads)", b.ok && n2 === 0, `${n2} .glb requests`);
       console.log(`    (start → title: first ${a.ms} ms, second ${b.ms} ms; first start downloaded ${n1} models, the second 0)`);
 

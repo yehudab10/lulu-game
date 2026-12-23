@@ -301,7 +301,7 @@ on("boot", () => {
 hook("hud", dt => { try { for (const id of Object.keys(COUNTERS)) keeperTick(id, dt); } catch (e) { console.error("[shops] counter", e); } });
 const reset = () => { for (const id of Object.keys(K)) dropKeeper(id); dropRack(); VAN.at = null; VAN.town = null; };
 on("town:leave", reset);
-on("town:enter", () => { VAN.at = null; VAN.town = null; VAN.cols = null; VAN.colT = null; });
+for (const e of ["town:enter", "town:leave"]) on(e, () => { VAN.at = null; VAN.town = null; VAN.cols = null; VAN.colT = null; });      // (…colT is the town itself: ~40 MB)
 on("title", reset);
 
 export const counterDebug = { COUNTERS, K, S, R, VAN, openCounter, vanSpot, makoletSpot };
