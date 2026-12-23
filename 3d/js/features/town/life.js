@@ -7,7 +7,7 @@
 // Everything here reads the town's data (def.people / flock / geese / bikes / notices / lines).
 import * as THREE from "three";
 import { ctx, emit, pick, claimHooks } from "../../core/ctx.js";
-import { save3d } from "../../core/save.js";
+import { save3d, store, saveSoon } from "../../core/save.js";
 import { models, findNodes, cloneWithColors } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { farLod, shadowProxy } from "../../lod.js";
@@ -34,13 +34,18 @@ function luluPos() { return onFoot() ? ctx.foot.pos : ctx.car.pos; }
 
 // ── voices ───────────────────────────────────────────────────────────────
 /** Lulu says one of her lines for `cat` (big = a story beat: still said on Quiet, sometimes). */
+const TOLD = store("townsaid", {});
+/** Somebody with a few lines starts on another one every day (they all began on their first, every single time she came). */
+const today = () => Math.floor(Date.now() / 86400000);
 export function luluSay(cat, big = false) {
     const pool = LIFE.def && LIFE.def.lines.LULU[cat];
     if (!pool || ctx.skipping) return false;
     const c = chatter();
     if (c === "quiet" && !(big && Math.random() < 0.6)) return false;
     if (c === "normal" && !big && Math.random() < 0.3) return false;
-    const k = (LIFE.told[cat] = (LIFE.told[cat] || 0) + 1) - 1;
+    // (kept in her save: it began again at every visit, so the first line of each pool was the only one a day ever got — the same hydrant every morning)
+    const T = TOLD[LIFE.def.id] = TOLD[LIFE.def.id] || {}, k = T[cat] | 0;
+    T[cat] = (k + 1) % pool.length; LIFE.told[cat] = (LIFE.told[cat] || 0) + 1; saveSoon();
     const text = pool[k % pool.length];
     try {
         if (onFoot() && ctx.foot.say && ctx.foot.obj) return !!ctx.foot.say(ctx.foot.obj, text, 3);
@@ -82,7 +87,7 @@ function bubble(obj, text, dur = 2.6, cls = "angry") {
 // ── setup / teardown ─────────────────────────────────────────────────────
 export function startLife(T, def) {
     stopLife();
-    LIFE.visitN++;
+    LIFE.visitN = TOLD.visits = (TOLD.visits | 0) + (TOLD.visits == null ? 0 : 1);      // (kept too: every day was "the first visit", with the first text of every kind)
     Object.assign(LIFE, { on: true, T, def, said: new Set(), told: {}, gossipT: ctx.time + 3, bumps: 0, stopsRun: 0, prev: null, appr: null, yellT: 2, sightT: 0, witness: false, talk: null, wrongT: 0, wrongSt: null, wrongCalm: 0 });
     const L = def.lines;
     // (🌍 online: each person / goose rolls from its OWN world-seeded generator — the same on every screen however
@@ -150,7 +155,7 @@ function addPerson(key, x, z, face, colors, info) {
     p.obj.position.copy(W(x, z));
     p.obj.rotation.y = wH(face);
     LIFE.T.root.parent.add(p.obj);
-    const rec = Object.assign({ p, key, colors, x, z, face, k: 0, talkT: 0, heckleT: 0, idle, idle0: idle }, info);
+    const rec = Object.assign({ p, key, colors, x, z, face, k: today(), talkT: 0, heckleT: 0, idle, idle0: idle }, info);
     LIFE.people.push(rec);
     return rec;
 }

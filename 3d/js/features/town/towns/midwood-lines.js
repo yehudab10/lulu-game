@@ -97,7 +97,9 @@ export const SIGNS = {
 export const LULU = {
     enter: ["Brooklyn! Okay. Step one: find parking. Ha. Ha ha. Ha.", "Midwood. Where cars come to get double-parked in.", "Ocean Parkway! Bubbe says it used to be farms. It's still farms. Of minivans."],
     jam: ["Kings Highway at one p.m. on a Sunday. I've made a terrible mistake.", "Lakewood traffic? CUTE. This is Kings Highway.", "That bus has been at that stop since the Clinton administration."],
-    parking: ["A spot! …No. A hydrant. A hydrant with a minivan parked on it.", "Double-parked, triple-parked… is that a QUADRUPLE?!"],
+    parking: ["A spot! …No. A hydrant. A hydrant with a minivan parked on it.", "Double-parked, triple-parked… is that a QUADRUPLE?!",
+        "That car hasn't moved since I was in school. Somebody mows around it.", "He's sitting in it. He isn't going anywhere. He's just not giving it up.",
+        "A note on the windshield! …\"Nice parking.\" It isn't a nice note.", "Somebody left a chair in the spot. The chair has seniority.", "I could fit there. With butter."],
     hazards: ["Hazards on means it's legal. That's the law. I think. Bubbe said.", "'One second,' she said. In 2023."],
     asp: ["Alternate side! Everybody move to the side that's ALSO full!", "They're all sitting in their cars. Waiting. Like a drive-in movie with no movie."],
     sweeper: ["The street sweeper! Run! RUN!", "That sweeper has more power than the mayor."],

@@ -86,7 +86,7 @@ function spawn(id, key, colors, x, z, ry, info) {
     p.obj.position.set(x, 0, z); p.obj.rotation.y = ry;
     p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     ctx.scene.add(p.obj);
-    ST.npcs.push(Object.assign({ id, p, x, z, ry, k: 0, t: Math.random() * 5 }, info));
+    ST.npcs.push(Object.assign({ id, p, x, z, ry, k: Math.floor(Date.now() / 86400000), t: Math.random() * 5 }, info));
 }
 function clearNpcs() { for (const n of ST.npcs) if (n.p.obj.parent) n.p.obj.parent.remove(n.p.obj); ST.npcs.length = 0; }
 const at = (name, u, n) => { const sp = ctx.town.spot(name); return sp ? { x: sp.x + sp.ux * u + sp.nx * n, z: sp.z + sp.uz * u + sp.nz * n, ry: Math.atan2(sp.nx, sp.nz) + Math.PI, sp } : null; };

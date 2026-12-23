@@ -63,7 +63,7 @@ export function spawnCast(R) {
         p.obj.rotation.y = Math.atan2(f.x - _q.x, f.z - _q.z);
         p.obj.traverse(m => { if (m.isMesh) m.castShadow = false; });      // (travellers cast no shadow, like the townsfolk)
         ctx.scene.add(p.obj);
-        LIFE.people.push({ id: pa.id, name: def.name, p, lines: def.lines && def.lines.length ? def.lines : null, k: 0, talkT: 0, waveT: 0, t: rand(0, 5), home: { x: _q.x, z: _q.z, h: p.obj.rotation.y } });
+        LIFE.people.push({ id: pa.id, name: def.name, p, lines: def.lines && def.lines.length ? def.lines : null, k: Math.floor(Date.now() / 86400000), talkT: 0, waveT: 0, t: rand(0, 5), home: { x: _q.x, z: _q.z, h: p.obj.rotation.y } });
     }
     // dummies at the doors (speech bubbles come out of the restroom)
     for (const k of ["restroom", "food"]) {

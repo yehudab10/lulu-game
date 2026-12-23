@@ -7,12 +7,13 @@ module.exports = {
   async run(t) {
     const G = await import(url.pathToFileURL(path.join(FEAT, "connect/guests.js")).href);
     const bad = (label, l) => t.check(label, !l.length, l.slice(0, 4).join(" | "));
-    const base = (o = {}) => Object.assign({ has: s => !!(o.up || []).includes(s), any: !!(o.up || []).length, meals: 0, nights: 1, owed: 0, call: null, role: "", warm: 0, flag: id => !!(o.flags || []).includes(id), tale: () => null, missed: false }, o);
+    const base = (o = {}) => Object.assign({ has: s => !!(o.up || []).includes(s), any: !!(o.up || []).length, meals: 0, nights: 1, owed: 0, call: null, role: "", warm: 0, flag: id => !!(o.flags || []).includes(id), tale: () => null, met: () => true, law: null, shop: null, news: null, eve: o.nights || 1, missed: false }, o);
     const call = { name: "Swallowed a domino", place: "the Kleins'", q: "well", role: "nurse" };
-    const cs = [base(), base({ meals: 3, up: ["couch", "bed"], flags: ["promised", "crayon"], nights: 9, owed: 40, call, role: "nurse", warm: 3, marked: true }), base({ call: Object.assign({}, call, { q: "bad", place: "near the Grosses'" }), warm: -1, missed: true })];
+    const late = { nights: 21, eve: 21, meals: 2, law: { n: 1, hot: false, clean: 9 }, shop: { name: "Lulu's kugel shop", empty: true }, news: { you: "stopped a robbery at the bank", her: "stopped a robbery at the bank" } };
+    const cs = [base(), base({ meals: 3, up: ["couch", "bed"], flags: ["promised", "crayon"], nights: 9, owed: 40, call, role: "nurse", warm: 3, marked: true }), base({ call: Object.assign({}, call, { q: "bad", place: "near the Grosses'" }), warm: -1, missed: true }), base(late), base(Object.assign({}, late, { flags: ["noPlate", "party", "stock", "crayon"], up: ["couch"], marked: true, meals: 0, law: { n: 6, hot: true, clean: 0 }, shop: { name: "Lulu's kugel shop", empty: false } }))];
     const w = (x, c) => (typeof x === "function" ? x(c) : x), lines = [], odd = [];
     for (const g of G.GUESTS) for (const ch of g.chapters) for (const c of cs) {
-      if (g.id === "call" && !c.call) continue;
+      if ((g.id === "call" && !c.call) || (/knish|quiet/.test(g.id) && !c.law) || (g.id === "customer" && !c.shop) || (g.id === "news" && !c.news)) continue;
       lines.push(ch.knock, w(ch.look, c), w(ch.say, c), ...ch.opts.flatMap(o => [w(o.a, c), o.r, o.poor || "x"]));
       if (ch.opts.filter(o => !o.if || o.if(c)).length < 2) odd.push(g.id + ": fewer than two answers");
       for (const o of ch.opts) { if (o.fx.meal && !o.if) odd.push(g.id + ": a meal she may not have"); if (Object.keys(o.fx).some(k => /coin|money/.test(k))) odd.push(g.id + ": pays"); }
@@ -23,18 +24,39 @@ module.exports = {
     const src = fs.readFileSync(path.join(FEAT, "connect/tales.js"), "utf8");
     bad("every tale a visitor leaves behind is told", G.GUESTS.flatMap(g => g.chapters.flatMap(ch => ch.opts.map(o => o.fx.tale))).filter(x => x && !src.includes(`e("${x}"`)));
 
+    bad("everybody at the housewarming has a line, by what was between them", G.PARTY.filter(p => !G.guestById(p.id) || cs.some(c => { const l = p.say(c); return !l || l.length > 130; })).map(p => p.id));
+    bad("a morning-after for everybody who comes", G.GUESTS.map(g => g.id).concat("missed").filter(id => !G.MORNING[id]));
+
+    // ── forty evenings of somebody who does things: her answers' flags are kept, she gets arrested twice, her shop runs dry, the town talks ──
+    {
+      const st = {}, seen = [], F = new Set(); let law = null, heard = 0;
+      for (let eve = 1; eve <= 40; eve++) {
+        if (eve === 16 || eve === 30) law = { n: ((law && law.n) | 0) + 1, eve };
+        const news = Math.floor(eve / 5) > heard ? { you: "won big", her: "won big" } : null;
+        const v = G.whoComes(st, eve, base({ nights: eve, eve, up: eve > 5 ? ["couch", "bed"] : [], role: "nurse", flags: [...F], news, shop: eve > 10 ? { name: "x", empty: eve % 12 > 5 } : null, law: law && { n: law.n, hot: !law.told && eve - law.eve < 2, clean: law.clean ? 0 : eve - law.eve } }));
+        if (!v) { seen.push("-"); continue; }
+        const r = st[v.g.id] || (st[v.g.id] = { n: 0 }), fx = v.ch.opts[0].fx; r.at = eve; if (!v.g.again) r.n = v.i + 1; seen.push(v.g.id + v.i);
+        if (fx.flag) F.add(fx.flag); if (fx.unflag) F.delete(fx.unflag); if (fx.mark) F.add("crayon"); if (v.g.id === "knish") law.told = 1; if (fx.clean) law.clean = 1; if (fx.heard) heard = Math.floor(eve / 5);
+      }
+      const late = seen.slice(14), quiet = Math.max(...late.join(" ").split(/[a-z]\w*/).map(x => (x.match(/-/g) || []).length));
+      t.check("the housewarming comes, once, after her mother let it slip", seen.filter(x => x === "party0").length === 1 && seen.indexOf("party0") > seen.indexOf("neighbor3") && seen.indexOf("neighbor3") >= 0, seen.join(" "));
+      t.check("the third to sixth week: somebody comes at least every fourth evening or so", quiet <= 4 && late.filter(x => x !== "-").length >= 10, `${late.filter(x => x !== "-").length} of ${late.length}, longest quiet ${quiet}`);
+      t.check("the precinct: her shoelaces, then the week nothing happened", seen.includes("knish0") && seen.includes("quiet0") && seen.indexOf("knish0") < seen.indexOf("quiet0"));
+      t.check("a customer who found it empty comes back when it's full", seen.includes("customer1") && seen.indexOf("customer0") > seen.indexOf("customer1"));
+    }
+
     // ── forty evenings ──
-    const st = {}, seen = []; let up = [];
+    const st = {}, seen = []; let up = [], party = false;
     for (let eve = 1; eve <= 40; eve++) {
       if (eve === 6) up = ["couch", "bed"];
-      const v = G.whoComes(st, eve, base({ nights: eve, up, role: "nurse", owed: eve % 9 === 0 ? 40 : 0, call: eve === 3 ? call : null, flags: st.fayge && st.fayge.n ? ["crayon"] : [] }));
+      const v = G.whoComes(st, eve, base({ nights: eve, up, role: "nurse", owed: eve % 9 === 0 ? 40 : 0, call: eve === 3 ? call : null, flags: (st.fayge && st.fayge.n ? ["crayon"] : []).concat(party ? ["party"] : []) }));
       if (!v) { seen.push("-"); continue; }
-      const r = st[v.g.id] || (st[v.g.id] = { n: 0 }); r.at = eve; if (!v.g.again) r.n = v.i + 1; seen.push(v.g.id + v.i);
+      const r = st[v.g.id] || (st[v.g.id] = { n: 0 }); r.at = eve; if (v.g.id === "neighbor" && v.i === 3) party = true; if (!v.g.again) r.n = v.i + 1; seen.push(v.g.id + v.i);
     }
     t.check("the first evening is next door with a cake", seen[0] === "neighbor0", seen.join(" "));
     t.check("yesterday's call comes before anybody else", seen[2] === "call0");
     t.check("never the same person two evenings running", seen.every((x, i) => x === "-" || !i || x.replace(/\d/, "") !== seen[i - 1].replace(/\d/, "")));
     bad("every story is told to its end", G.GUESTS.filter(g => !g.again && (st[g.id] || {}).n !== g.chapters.length).map(g => g.id));
-    t.check("…each chapter once; after that it's quiet, until she has work or tax", new Set(seen.filter(x => x !== "-" && !/call|clerk/.test(x))).size === seen.filter(x => x !== "-" && !/call|clerk/.test(x)).length);
+    t.check("…each chapter once; after that it's quiet, until she has work or tax", new Set(seen.filter(x => x !== "-" && !/call|clerk|knish|customer|quiet|news/.test(x))).size === seen.filter(x => x !== "-" && !/call|clerk|knish|customer|quiet|news/.test(x)).length);
   },
 };
