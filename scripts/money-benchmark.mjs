@@ -78,6 +78,7 @@ const PLAYER = {
     decent: { pay: 0.5, slow: 1.4, idle: 0.15, kinds: ["shift", "delivery", "ride", "lost", "crew"], roles: 2, q: "okay", catch: 0.5 },
     excellent: { pay: 1, slow: 1, idle: 0, kinds: ["shift", "delivery", "ride", "lost", "crew"], roles: CD.MAX_ROLES, q: "well", catch: 0.9 },
 };
+const EVIL_MINS = 20;                                       // (features/evil: her own minutes in one scheme)
 const WHO = ["lazy", "decent", "excellent"];
 const GRIND_H = 8;                                          // a grinder's day: this many played hours in one real day
 
@@ -366,11 +367,14 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const go = 1 - LAB.LEAK.caughtRisk * 0.7, sim = (sales, gapDays, players) => LAB.simulate({ sales, gapDays, players, rng: ROB.rng(81) }) * go;
             three({ group: "campus", job: "the leak (Moti)", size: "big", mins: 45, days: 56, clean: LAB.LEAK.base, once: LAB.ev(0) * go, careful: sim(12, 56, 1500), careless: sim(24, 14, 1500), reckless: sim(52, 7, 800), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "sim:campus/labrules.simulate" });
         }
-        // 😈 evil's schemes (roadmap 98): one, dial at 2, the second act bought, closed after a played hour of customers — against twelve in a row
-        for (const kind of ["cure", "holes", "loans", "aunts", "geese", "cells", "balloons", "potatoes", "retreat"]) {
-            const P = { kind, greed: 2, beats: 75, turn: true }, one = EVR.simulate(P), farm = EVR.simulate(Object.assign({ runs: 12, careers: 80 }, P));
-            row("evil", `${kind}: one scheme closed after 75 customers, its EV — twelve in a row: ${Math.round(farm.mean)}`, "crooked", one.mean / 1.25, 0, 60, "the investigator, the customers; the till gone + a share of the take back + a case", "sim:evil/rules.simulate");
-            crooked.push({ group: "evil", old: "ci/evil", job: kind, size: "big", mins: 75, clean: Math.round(one.best), once: Math.round(one.mean), farm: Math.round(farm.mean), bust: "the till, 55 % of the take back, the case", src: "sim:evil/rules.simulate" });
+        // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
+        //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s
+        //  each by their own timers, and the way there), ten people who come back, opening and closing it: an estimate, not a stopwatch
+        {
+            const EV3 = Object.fromEntries(Object.entries(EVR.PLAYERS).map(([k, p]) => [k, EVR.simulate(Object.assign({}, p, { runs: 12, careers: 150 }))]));
+            for (const k of Object.keys(EV3)) row("evil", `the ${k} one, twelve schemes in a row — a scheme (~${EVIL_MINS} min of her hands)`, k === "careful" ? k : "crooked", EV3[k].per, 0, EVIL_MINS, `a bust: ${Math.round(EV3[k].bust)} from her pocket + the till`, "sim:evil/rules.PLAYERS");
+            const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
+            three({ group: "evil", job: "a scheme (any kind)", size: "big", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news
