@@ -50,8 +50,20 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
   face and goes first, mine became `ctx.blocktalk` (overheard, children, doors, the dinner table, herself). `ctx.talk.waiting(kind)` is new.
 
 ## Next
-1. The one long frame walking into a house (row 7). 2. Lakewood on foot at every hour. 3. NEW MOVE card over the ROLL! float (upright + sideways).
+For whoever takes over (landing 1 is on main; a new session, same branch name restarted from main):
+1. **The one long frame walking into a house** (row 7): ~320 ms on this machine. `loadNow` › `build` in `interiors/engine.js`, and `ground.js` › `prepare`.
+   Build the room in slices behind the door's dissolve; `roomperf` has the numbers per room.
+2. **Lakewood on foot at every hour**: measured and tested like Midwood, but looked at by eye much less.
+3. The NEW MOVE card sits over the ROLL! float (upright + sideways).
 4. The 23 "Accountant · Lawyer" and 12 "Dentist upstairs" doors: a bell with somebody answering, at least.
+5. The distant crowd figure is 161 triangles, ~100 of them on the avenue at rush hour (16k): a lighter one past 40 m would pay for itself.
+6. LOW draws whole bodies near her (3.7k–5k triangles each): it has no thinned figure in between.
+
+Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (Tuvia's car stops 114.5 m from her: the door scene never plays),
+`artblockpeople` (the new people are off since 96a539f9), `alive` (subwayOld's props; page errors "reading 'stop'" / "reading 'tr'"; on this branch once also
+"pets/rig: unknown animal chicken", not looked into).
 
 ## Sync log
+- 2026-12-23 — landing 1. Joined with polish-connect's `ctx.talk`; found by the tests on the way: a new way was looked at from the old one (people stepped
+  out of nothing), ten at night was over the triangle budget, a person without a row threw in the crowd's tick.
 - 2026-12-23 — survey, plan; rows 1–6 built and tested.
