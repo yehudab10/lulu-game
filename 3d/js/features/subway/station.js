@@ -104,7 +104,8 @@ function build(rt) {
     d.map = canvasPlane(rt.set, 1.7, 1.3, drawMap, { px: 512 }).mesh; rt.add(d.map); d.map.position.set(X - 0.065, 1.55, 0.7); d.map.rotation.y = -Math.PI / 2;
     B.box(0.04, 1.42, 1.82, "#37474F", X - 0.03, 1.55, 0.7);
     // the board over the line: the real trains
-    { const c = document.createElement("canvas"); c.width = 640; c.height = 200; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 0.82)), rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }))); m.position.set(3.35, 2.55, LZ + 0.02); rt.add(m); B.box(2.7, 0.92, 0.1, "#26333C", 3.35, 2.55, LZ - 0.05); d.board = { c, tx, last: "" }; }
+    { const c = document.createElement("canvas"); c.width = 640; c.height = 200; const tx = rt.own(new THREE.CanvasTexture(c)); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 0.82)), rt.own(new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }))); m.position.set(3.35, 2.55, LZ + 0.02); rt.add(m); { const k = new THREE.Mesh(m.geometry, m.material); k.position.set(3.35, 2.55, LZ - 0.12); k.rotation.y = Math.PI; rt.add(k); }   // (both sides: it was a black slab to whoever was already through)
+      B.box(2.7, 0.92, 0.1, "#26333C", 3.35, 2.55, LZ - 0.05); d.board = { c, tx, last: "" }; }
     for (const s of [-1.8, 1.8]) { const m = new THREE.Mesh(d.tubeG || (d.tubeG = rt.own(new THREE.BoxGeometry(0.2, 0.05, 8))), d.tubeM || (d.tubeM = rt.own(new THREE.MeshBasicMaterial({ color: "#FFF8E6" })))); m.position.set(s, H - 0.06, 0.3); rt.add(m); }
     B.box(X * 2, 0.1, Z * 2 + 3, look.ceil || "#E4E0D6", 0, H + 0.05, -1.5);
     d.dress = look.dress && DRESS[look.dress] ? DRESS[look.dress](rt, B, look, { free, column }) : null;      // (what makes it this station: dress.js)

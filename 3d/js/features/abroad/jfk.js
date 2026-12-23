@@ -381,17 +381,25 @@ function tick(rt, dt) {
 function arriveHome(rt) {
     J.homeComing = false;
     const d = rt.data, C = d.crowd, a = rt.spot("arrivalsTalk") || { x: -2, z: -3.6 };
-    rt.lulu.obj.position.set(a.x, 0, a.z - 1.6); rt.lulu.obj.rotation.y = 0;
+    rt.lulu.obj.position.set(a.x, 0, a.z - 0.5); rt.lulu.obj.rotation.y = 0; d.enterSaid = true;      // ("An airport!" is for somebody who hasn't just flown twice)
+    for (const id of ["arrivals", "greeters"]) { const h = rt.hots.find(q => q.id === id), en = h && h.enabled; if (h) h.enabled = r => (!en || en(r)) && !d.imaHere; }
+    d.imaHere = true;
     try { api().debug.arrive(); } catch (e) { /* */ }
-    const ima = C.add({ id: "imaHome", look: "woman", x: a.x + 1.2, z: a.z + 0.4, ry: Math.PI + 0.4, top: "#AD1457", hair: "#3E2723", pose: { hold: true }, named: true });
+    // (Ima straight ahead of her with nobody in between, and the first look is at her: she stood among the taxi drivers' signs, behind two of them)
+    const home = { x: a.x + 0.95, z: a.z + 4.2 }, meet = { x: a.x + 0.55, z: a.z + 0.75 };
+    if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0;
+    const ima = C.add({ id: "imaHome", look: "woman", x: home.x, z: home.z, ry: Math.PI + 0.4, top: "#AD1457", hair: "#3E2723", pose: { hold: true }, named: true });
     const B = kit(rt);
-    B.sign([L.imaSign], a.x + 1.2, 2.05, a.z + 0.25, 1.3, 0.45, { bg: "#FFFFFF", fg: "#AD1457", font: 60, border: "#F48FB1" });
+    const sg = B.sign([L.imaSign], home.x, 2.05, home.z - 0.15, 1.3, 0.45, { ry: Math.PI, bg: "#FFFFFF", fg: "#AD1457", font: 60, border: "#F48FB1" });
     rt.wait(1.0).then(() => { if (!rt.disposed) rt.bubble("MAMELE!! OVER HERE!!", ima.anchor, 2.6); });
-    rt.hot({ id: "imaHome", x: a.x + 1.0, z: a.z + 1.2, r: 1.6, label: "👩 Ima — go home", action: async r => {
+    // …and she doesn't wait: she comes, sign and all
+    rt.wait(1.5).then(() => { if (!rt.disposed) C.walkTo(ima, meet.x, meet.z, 2.1).then(() => { ima.ry = Math.PI; }); });
+    const hot = rt.hot({ id: "imaHome", x: home.x, z: home.z - 0.8, r: 1.9, label: "👩 Ima — go home", action: async r => {
         ima.talkT = 99; ima.faceTo = r.lulu.obj.position; ima.hugT = 1.6;
         await r.say(L.imaPickup.who, pick(L.imaLines), SAY(L.imaPickup));
         goHome(r);
     } });
+    rt.every(0, 0, () => { if (hot) { hot.x = ima.x; hot.z = ima.z - 0.6; } if (sg && sg.position) sg.position.set(ima.x, 2.05, ima.z - 0.15); }, { gate: false, mine: true });
     rt.opts.exit = () => homeNow();
 }
 function goHome(rt) { rt.opts.exit = () => homeNow(); rt.leave(); }
