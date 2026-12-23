@@ -95,7 +95,7 @@ place, each able to go wrong: **wipe it** at the desk (evidence halves; one in f
 **4. The scene.** The bureau's knock + Agent Brack with a crate: they carry the computer off the desk and hold out a bag for the phone. She can always say "come in", "my lawyer", or close the door (then it is law's own chase, as
 ever). After it the desk is empty with a label on it (`P.taken`), and the store's own "come quietly" answers the case: fine / hold / fedprison by what was in it.
 
-**5. After it: living without.** `S.raid = { until (PLAYED time, 40 minutes at most), box }`. The computer: `index.js › place()` puts an empty desk + a note; To Go is in the box too; public computers work as always (her apps are on
+**5. After it: living without.** (The clock in this section is out: see "decided".) `S.raid = { until (PLAYED time, 40 minutes at most), box }`. The computer: `index.js › place()` puts an empty desk + a note; To Go is in the box too; public computers work as always (her apps are on
 them), so making never stops for real. **The phone**: Apps, Radio, Camera, the Remote are "in a box in Queens"; MAP, HELP, CONTACTS, MESSAGES, "I'm stuck" and the pause menu ALWAYS work (Mrs. Kern's old one from the drawer: `phone/ui.js ›
 visibleApps` filters, `canOpen` doesn't change). **Four ways back, none of them waiting in front of a screen:** it runs out by itself while she plays · her lawyer brings it (coins) · the evidence room at the precinct: sign for it when the case is closed, or the
 clerk who looks away (coins, may go wrong: +10 minutes) · Getzel sells another (the case doesn't care).
