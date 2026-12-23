@@ -29,10 +29,13 @@ module.exports = {
     t.check("the town knows: guilty, cleared, out the wall", ["lawGuilty", "lawCleared", "lawEscape"].every(k => deeds.includes(k)), JSON.stringify(deeds));
 
     // in town, on foot: the first one is said by somebody walking by, soon
-    await G(`(ctx.town.warp("midwood"), true)`);
-    await t.until(`__lulu3d.ctx.town.active && ["playing", "footRun"].includes(__lulu3d.state)`, "in Midwood", 60000);
-    if (await G(`L3.state !== "footRun"`)) await G(`(ctx.foot.start("test"), true)`);
-    await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000);
+    await G(`(ctx.town.load("midwood"), true)`);
+    if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models load", 90000)) return;
+    await G(`(ctx.town.enter({ town: "midwood", speed: 0 }), true)`);
+    if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "into Midwood", 8000)) return;
+    if (await G(`L3.state !== "footRun"`)) await G(`(ctx.foot.start("droveOff"), true)`);
+    if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 30000)) return;
+    await G(`(ctx.law.hold(9999), ctx.atmos && ctx.atmos.debug.time("noon"), true)`);
     await G(`(window.SAID = [], ctx.foot.__say = ctx.foot.say, ctx.foot.say = (o, l, ...a) => { SAID.push(l); return ctx.foot.__say(o, l, ...a); }, true)`);
     await t.L(`(() => { EV("law:release", { how: "bail" }); AF.debug.T.t = 0.5; return true; })()`);
     const got = await t.until(`window.AF.debug.W.said.length > 0`, "somebody passing says something about it", 60000);
