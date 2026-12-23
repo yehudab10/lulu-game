@@ -64,10 +64,11 @@ module.exports = {
       const r = await g(`${I}.use()`);
       const line = await g(`(ctx.foot.say = ctx.foot.__s0, (window.__said[0] || "").replace(/\\*[^*]*\\*/g, "").replace(/^[\\s—…]+/, "").trim().slice(0, 14))`);
       await t.frames(3);
+      const said = !!line && await shown(line), up = await g(`[...document.querySelectorAll(".fbub")].map(b => b.className + ": " + b.textContent)`);      // (now: four more questions to the page and its two seconds are over)
       t.check("SQUEAK", r && r.verb === "SQUEAK", JSON.stringify(r));
       t.check("…the people near her turn to look (not just a line)", (await g(`${D}.R.lastStare && ${D}.R.lastStare.n`)) > 0 && (await g(`${ped}.some(p => p.lookAtT > 0 && (p.pointT > 0 || p.waveT > 0))`)), JSON.stringify(await g(`${D}.R.lastStare`)));
       t.check("…the block remembers (a react deed)", (await g(`ctx.react.debug.S.deeds.length`)) === d0 + 1 && (await g(`ctx.react.debug.S.deeds.slice(-1)[0].k`)) === "prop:squeak");
-      t.check("…her line is SHOWN (answers her press — never rationed away)", !!line && await shown(line), line);
+      t.check("…her line is SHOWN (answers her press — never rationed away)", said, line + " · " + JSON.stringify(up));
       await t.frames(8); await shot("2-chicken-stare");
       await g(`${I}.use()`);
       t.check("…a second squeak the same day isn't a second deed", (await g(`ctx.react.debug.S.deeds.length`)) === d0 + 1);
