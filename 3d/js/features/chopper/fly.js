@@ -233,7 +233,7 @@ function clean(r) {
 }
 function end(r) { clean(r); emit("chopper:down", { at: r.to.town, how: r.how, round: !!r.round }); if (r.done) r.done({ how: r.how, to: r.to, slept: r.slept, answer: r.answer, steady: !!r.steady }); }
 /** Somebody's sheet over the bubble: he thinks he is a ghost. */
-function sheet(r) { const g = new THREE.SphereGeometry(1, 16, 9, 0, Math.PI, 0.1, Math.PI * 0.42); g.scale(1.5, 1.9, 2.15); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: "#FFFFFF", side: THREE.DoubleSide, transparent: true, opacity: 0.93 })); m.position.set(0, 1.12, 0.36); m.rotation.y = 0; r.heli.tilt.add(m); r.sheet = m; }
+export function sheet(r) { const g = new THREE.SphereGeometry(1, 16, 9, 0, Math.PI, 0.1, Math.PI * 0.42); g.scale(1.5, 1.9, 2.15); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: "#FFFFFF", side: THREE.DoubleSide, transparent: true, opacity: 0.93 })); m.position.set(0, 1.12, 0.36); m.rotation.y = 0; r.heli.tilt.add(m); r.sheet = m; }
 /** Where she can stand if it ends in the air: in front of Hoch's place in the town under her, else beside the highway — never in somebody's kitchen. */
 function ground(r) {
     const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "ledge" ? S.w(...S.ladder) : S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);

@@ -34,7 +34,7 @@ import * as Own from "./own.js";
 import * as Gold from "./gold.js";
 import { hookSeat, debug as showDebug } from "./show.js";
 
-const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, owing: 0, day: 0, guest: 0 });
+const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, gilt: 0, owing: 0, day: 0, guest: 0 });
 const C = { call: null, site: null, wash: null, shoe: null, talking: false, t: 0, force: { shut: null, storm: null } };
 const TO = { midwood: "lakewood", lakewood: "midwood" };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -65,7 +65,7 @@ function build(town) {
     drop(); const T = siteAt(town, ctx.town.exitS != null ? ctx.town.exitS : C.exitS); if (!T) return; for (const m of Object.values(mats())) keep(m, "shared");
     const g = T.group = T.kind === "roof" ? buildBase() : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
     T.cols = []; for (const [x, z, r] of g.userData.solid) { const p = T.w(x, 0, z), c = ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "house" }); if (c) T.cols.push(c); }
-    T.heli = buildHeli(S.mine ? { paint: OWN.color } : {}); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
+    T.heli = buildHeli(); T.heli.paint(...Own.paint(S)); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
     T.people = []; if (!shut()) { T.hoch = man(T, HOCH, ...(T.kind === "roof" ? [BASE.desk.x, 6.35, 0] : [-4.6, 6.4, 0.6])); capOf(T.hoch); if (T.kind === "field") { T.crew = man(T, CREW, -6.9, 3.6, 0.7); paddles(T.crew); } }
     else if (T.group.userData.sign) T.shutUp = true;
     solid(T, true);
@@ -112,7 +112,7 @@ hook("tick", dt => {
     const d = Math.hypot(me.x - T.at.x, me.z - T.at.z), near = d < 80, flying = !!R.on, t = ctx.time; sock += dt;
     if (T.group.userData.sock) { const w = flying && (R.on.phase === "spool" || R.on.phase === "lift" || R.on.phase === "land") ? 1 : 0.35; T.group.userData.sock.rotation.set(0.5 * (1 - w) + Math.sin(sock * 2.3) * 0.08, Math.sin(sock * 0.4) * 0.5 + 0.6, 0); }
     const night = ctx.atmos ? ctx.atmos.night || 0 : 0; if (T.group.userData.sign) T.group.userData.sign.material.emissiveIntensity = 0.15 + night * 0.6;
-    if ((C.dayT = (C.dayT || 0) - dt) < 0) { C.dayT = 5; if (S.mine && Own.day(S) === "gone") T.heli.paint(); }
+    if ((C.dayT = (C.dayT || 0) - dt) < 0) { C.dayT = 5; if (S.mine && Own.day(S) === "gone") T.heli.paint(...Own.paint(S)); }
     for (const p of T.people) {
         if (flying && p === R.on.hoch) continue; p.obj.visible = d < 120; if (!near) continue;
         const h = p.obj.position, dx = me.x - h.x, dz = me.z - h.z, close = Math.hypot(dx, dz) < 7; if (p.lookAt && close) p.lookAt(me.x, me.z, 0.4);
@@ -143,8 +143,9 @@ async function talk() {
         if (!p) return void (await dlgSay("Hoch Air", T.away ? L.hall.away : L.shabbos, { emoji: "🚁" })); if (T.backLine) { T.backLine = false; await dlgSay(HOCH.name, pick(L.hall.back), io); } const no = refuse(); if (no) return void (await dlgSay(HOCH.name, no, io));
         let hi = S.met && Math.random() < 0.5 ? pick(L.bus) : S.met ? pick(L.hello) : L.hello[0]; S.met = (S.met || 0) + 1; let why = false;
         for (;;) {
-            const O = offers(), rows = [...O.map(o => o.label), ...(S.permit || !S.roofs ? [] : [L.hall.cousin]), ...(S.mine || S.trips < OWN.after ? [] : [L.own.ask]), ...(why || S.trips > 1 ? [] : [L.where.why]), L.where.no], i = await choose(HOCH.name, hi, rows, io); if (i == null || i < 0 || C.site !== T) return;
-            if (rows[i] === L.where.no) return; if (rows[i] === L.where.why) { why = true; hi = pick(L.whyPilot); continue; } if (rows[i] === L.own.ask) { const j = await choose(HOCH.name, L.own.pitch(OWN.price), [L.own.yes(OWN.price), L.where.no], io); if (j === 0) { const was = S.mine; hi = Own.buy(S); if (S.mine && !was) T.heli.paint(OWN.color); } else hi = pick(L.hello); continue; }
+            const O = offers(), rows = [...O.map(o => o.label), ...(S.permit || !S.roofs ? [] : [L.hall.cousin]), ...(S.mine || S.trips < OWN.after ? [] : [L.own.ask]), ...(S.mine && !S.gilt ? [L.own.gild(OWN.gold)] : []), ...(why || S.trips > 1 ? [] : [L.where.why]), L.where.no], i = await choose(HOCH.name, hi, rows, io); if (i == null || i < 0 || C.site !== T) return;
+            if (rows[i] === L.where.no) return; if (rows[i] === L.where.why) { why = true; hi = pick(L.whyPilot); continue; } if (rows[i] === L.own.ask) { const j = await choose(HOCH.name, L.own.pitch(OWN.price), [L.own.yes(OWN.price), L.where.no], io); if (j === 0) { const was = S.mine; hi = Own.buy(S); if (S.mine && !was) T.heli.paint(...Own.paint(S)); } else hi = pick(L.hello); continue; }
+            if (rows[i] === L.own.gild(OWN.gold)) { hi = Own.gild(S); T.heli.paint(...Own.paint(S)); continue; }
             if (rows[i] === L.hall.cousin) { const j = await choose(HOCH.name, `${Roof.offerLine()}`, [`Take one · ${Roof.price()} coins`, L.where.no], io); hi = j === 0 ? Roof.buyPermit(S) : pick(L.hello); continue; }
             if (O[i].id === "hall") await dlgSay(HOCH.name, pick(L.hall.warn), io);
             const r = await book(O[i].id, io); if (r) return void (await dlgSay(HOCH.name, r, io)); return;

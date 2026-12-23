@@ -45,12 +45,11 @@ alone, eyes shut, the landing (letter · beside · pool), the shoe, friends see 
 that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a seat by the window · City Hall's letter + the Shmooze); `roof.js` the wedding hall's roof, Officer Blum, the laminated permit (0.7 × 0.8ⁿ);
 `own.js` hers for 64,000, fuel, 320 a played day, two days owing and it's gone; a friend on the folding stool (one small event a trip: `chopper` { t, id }; she flies her own copy of the trip and follows the other's).
 
-**Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. The helicopter in gold is ready in the model (`paint(color, true)`) but nobody sells it yet.
+**Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. And the helicopter itself, once it's hers (18,000).
 
 ## Left, in this order
-1. Steps 2 + 3: `runlocal --close` on their sha, then send it. Not looked at yet: the sheet over the bubble (`laundry`), the pink one she owns, all of it upright.
+1. Steps 2 + 3: `runlocal --close` on their sha, then send it. Looked at: pink, gold, the sheet over the bubble. Not looked at yet: the block, the officer and the gold upright.
 2. **Pads**: JFK's private stand, Manhattan's edge (its own far origin: a cloud as the seam, `ctx.town.prebuildFar`), `addPad` for ci/yacht. Said in the contract, not built.
-3. The helicopter in gold (a row of Hoch's once it's hers).
 
 ## What to know
 - Test in a separate worktree (`git worktree add --detach ../lulu-test <sha>`): runlocal reads the files you are editing.
