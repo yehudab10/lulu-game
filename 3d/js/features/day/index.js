@@ -287,13 +287,17 @@ function chipHtml(t, n, total, sl, dist) {
     return `<span class="dc-list">${icon("list", { size: 16 })}<span class="ic-vh">Ima's list </span><span class="ok ic-vh">${n}/${total}</span>${pips}</span>`
         + `<small class="dc-next">${itemPic(em)}<b>${words}</b>${dist ? `<span class="dc-far">${dist.replace(/^ · /, "")}</span>` : ""}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
 }
+const OFFL = { id: "", v: false };
+function offLap() { const T = ctx.town; if (!T || !T.active || !T.exitOf) return false; if (OFFL.id !== T.id) { OFFL.id = T.id; OFFL.v = T.exitOf(T.id) == null; } return OFFL.v; }
 function chipTick() {
     const def = ctx.states[ctx.state];
     if (!S.active || !def || !def.hud) { clearChip(); return; }
     const t = viaWayOut(target());
     const n = DAY.list.filter(isDone).length;
     // (a highway place from a town: its distance from the exit she took — hwS; a town target (home in Midwood) carries its own `far`)
-    const far = t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
+    // (somewhere the train goes, off the highway's lap: "73 mi back" means nothing on the boardwalk; only what is right here has a distance)
+    const off = offLap() && !(t && t.far != null && t.far < 1500);
+    const far = off ? null : t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
     const back = t && t.far == null && t.s != null && t.s < hwS();
     const dist = far != null ? (far > 300 ? ` · ${(far / MI).toFixed(1)} mi${back ? " back" : ""}` : far > 25 ? ` · ${Math.round(far)} m` : " · here!") : "";
     // (ci/artpass: the objective line is a picture + a count + ONE short noun + the distance — "📝 0/3 · 🥛 Milk · 1.2 mi";

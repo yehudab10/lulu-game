@@ -26,7 +26,7 @@ import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
 import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
 import { init as initList } from "./list.js";
 import { pickStanding } from "./standing.js";
-import { FAVORS, TUNE as FT, pickFavor, carried, backPin } from "./favors.js";
+import { FAVORS, TUNE as FT, pickFavor, carried, backPin, goPin } from "./favors.js";
 
 /** Tune here. */
 export const TUNE = {
@@ -131,16 +131,17 @@ function favor(room, name, o = {}) {
     if (!p || (o.back && !p.back)) return "";
     const f = p.f;
     if (p.back) {
+        const said = (f.saidBy && f.saidBy[S.favors[f.id].v]) || f.said;
         S.favors[f.id] = { st: "over", at: now() }; saveSoon();
         thank(f.id, f.give, { name: name || f.by, line: `you ${f.did}`, place: "" });
-        note("favor", { id: f.id, st: "over", text: f.said }); emit("connect:favor", { id: f.id, st: "over", did: f.did });
-        return f.said;
+        note("favor", { id: f.id, st: "over", text: said }); emit("connect:favor", { id: f.id, st: "over", did: f.did });
+        return said;
     }
     K.favorAt = K.leadAt = ctx.time;
     S.favors[f.id] = { st: "asked", at: now() }; saveSoon();
-    onMap(f.pin);
-    note("favor", { id: f.id, st: "asked", text: f.ask }); emit("connect:favor", { id: f.id, st: "asked" });
-    return f.ask;
+    const put = onMap(f.pin), ask = f.ask + (put && Object.keys(S.favors).length < 3 ? " It's on your Map." : "");
+    note("favor", { id: f.id, st: "asked", text: ask }); emit("connect:favor", { id: f.id, st: "asked" });
+    return ask;
 }
 const onMap = pin => { try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); return true; } } catch (e) { console.warn("[talk] pin", pin, e); } return false; };
 // (the moment itself, wherever it is; done before anybody asked = nobody asks)
@@ -149,9 +150,24 @@ for (const f of FAVORS) on(f.on, e => {
     const b = S.favors[f.id];
     S.been["fv:" + f.id] = 1; saveSoon();
     if (!b || b.st !== "asked") return;
-    S.favors[f.id] = { st: "did", at: now() }; saveSoon();
+    S.favors[f.id] = { st: "did", at: now() }; if (e && typeof e.id === "string") S.favors[f.id].v = e.id;
+    saveSoon();
     note("favor", { id: f.id, st: "did" }); emit("connect:favor", { id: f.id, st: "did" });
+    tellThem(f);
 });
+/** It counted: she says so herself, once nobody else is talking (nothing told her that the hot dog was THE hot dog). */
+const MUST = ["I have to tell {by}.", "Wait till {by} hears this.", "That's one for {by}."];
+function tellThem(f, t0 = ctx.time + 3, till = ctx.time + 90) {
+    const text = MUST[FAVORS.indexOf(f) % MUST.length].replace("{by}", f.by);
+    const go = () => {
+        if (ctx.time > till || !live() || (S.favors[f.id] || {}).st !== "did") return;
+        const rt = ctx.state === "interior" ? current() : null, foot = ctx.state === "footRun" && ctx.foot && ctx.foot.active;
+        const free = !ctx.dialogOpen && !ctx.paused && ctx.time >= t0 && (foot || (rt && rt.ready && !rt.busy && !rt.active));
+        if (!free) { setTimeout(go, 500); return; }
+        try { if (rt) rt.bubble(text, rt.lulu.obj, 3); else ctx.foot.say(ctx.foot.obj, text, 3, { own: true }); note("tell", { id: f.id, text }); } catch (x) { console.warn("[talk] tell", x); }
+    };
+    setTimeout(go, 500);
+}
 /** What somebody of `kind` has to say to her right now: a tale first, else (o.lead) a lead. */
 function line(kind, o = {}) { return live() ? tale(kind, o) || (o.lead ? lead(kind, o) : "") : ""; }
 
@@ -240,7 +256,7 @@ function heard() {
     if (!live()) return [];
     const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
     // (a favor she carries first; done: where they're waiting to hear)
-    const F = carried(S.favors).map(({ f, did }) => ({ id: "fv:" + f.id, name: did ? `Tell ${f.by}` : f.name, hint: did ? "you did it, they'll want to hear" : f.hint, pin: did ? backPin(f, town) : f.pin }));
+    const F = carried(S.favors).map(({ f, did }) => ({ id: "fv:" + f.id, name: did ? `Tell ${f.by}` : f.name, hint: did ? "you did it, they'll want to hear" : f.hint, pin: did ? backPin(f, town) : goPin(f, town) }));
     return F.concat(Object.entries(S.told).map(([id, t]) => ({ l: leadById(id), at: t.at })).filter(x => { try { return x.l && !x.l.done(LC); } catch (e) { return false; } })
         .sort((a, b) => b.at - a.at).slice(0, TUNE.card).map(x => ({ id: x.l.id, name: x.l.name, hint: x.l.hint, pin: pinOf(x.l, town) })));
 }

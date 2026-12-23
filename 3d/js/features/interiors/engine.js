@@ -616,7 +616,7 @@ export class Room {
         if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false); this.entry = { t: 0, hold: true, yaw: this.entryYaw, block: this.entryBlock }; }
         // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
         const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
-        H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
+        H.roomSign({ name: plaqueName(def), sub: (typeof def.tagline === "function" ? def.tagline() : def.tagline) || null, icon: icon(ic || "door", { size: 22 }) });
         this.cardPending = false;
         this.cardT = 6;               // (ci/roomtitle: for a few seconds the plaque yields to any bubble already up — update())
     }
