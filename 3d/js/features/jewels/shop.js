@@ -80,9 +80,11 @@ async function tray(rt, T, start = null) {
             give(p.id, n); if (onHer) mirror(false); putOn(p.id, "bought"); sfx.fanfare(); sfx.coin(); if (rt.lulu.act) rt.lulu.act("cheer" in rt.lulu ? "clap" : "clap"); const q = st[i].getWorldPosition(new THREE.Vector3()); rt.burst({ x: q.x, y: q.y + 0.15, z: q.z - 0.1 }, ["#FFFFFF", "#FFE9A8", "#BFE8FF"], 26, 1.5, 0.028); emit("stat", { id: "jewelsBought", n: 1 }); if (k) k.p.act("give"); rt.data.bought = true; return paint(p.box ? L.box : pick(L.bought));
         }
     };
+    // a finger on the tray: a tap on a piece picks it (on the one that's up: she tries it on), a swipe goes along
+    let fx = null, fy = 0; const v3 = new THREE.Vector3(), fDown = e => { fx = e.target.closest && e.target.closest(".jw-bar, button") ? null : e.clientX; fy = e.clientY; }, fUp = e => { if (fx == null || onHer || out) { fx = null; return; } const dx = e.clientX - fx, moved = Math.hypot(dx, e.clientY - fy); fx = null; if (Math.abs(dx) > 40) return press(dx < 0 ? "next" : "prev"); if (moved > 14) return; let b = -1, bd = 90; st.forEach((s, j) => { s.getWorldPosition(v3); v3.y += SIZE[placeOf(list[j].id)] * 0.5; v3.project(cam); if (v3.z > 1) return; const d2 = Math.hypot((v3.x + 1) / 2 * innerWidth - e.clientX, ((1 - v3.y) / 2 * innerHeight - e.clientY) * 0.6); if (d2 < bd) { bd = d2; b = j; } }); if (b < 0) return; if (b === i) { const q = P0(); return press(has(q.id) && wearing(q.id) ? "off" : "try"); } go(b - i); };
     const trayCam = (r, dt, snap) => { const q = snap ? 1 : 1 - Math.exp(-dt * 5.5), port = innerHeight > innerWidth, px = x(i), s = SIZE[placeOf(P0().id)], dist = (port ? 0.95 : 0.80) * (s > 0.25 ? 1.12 : s < 0.14 ? 0.72 : 0.9); to.set(px + (port ? 0 : -0.10 * dist), TOP + 0.10 + s * 0.5 + dist * 0.42, CZ - dist); look.set(px + (port ? 0 : -0.10 * dist), TOP + s * 0.5 - (port ? 0.10 * dist : 0), CZ); cam.position.lerp(to, q); r.camLook.lerp(look, q); cam.lookAt(r.camLook); cam.fov += ((port ? 44 : 38) - cam.fov) * q; cam.updateProjectionMatrix(); return true; };
     await rt.runMode({
-        start() { S.seen = 1; sfx.click(); noise(0.25, 0.05, 420); paint(); solid(rt); rt.camFn = trayCam; },
+        start() { addEventListener("pointerdown", fDown); addEventListener("pointerup", fUp); sfx.click(); noise(0.25, 0.05, 420); paint(); solid(rt); rt.camFn = trayCam; },
         update(r, dt, P) {
             t += dt; busy = Math.max(0, busy - dt); if (out) { up = Math.max(0, up - dt * 4); g.position.y = TOP - 0.35 + 0.35 * up; if (up <= 0) return true; return false; } up = Math.min(1, up + dt * 3); const e = 1 - (1 - up) ** 3; g.position.y = TOP - 0.35 + 0.35 * e; spin += dt;
             st.forEach((s, j) => { const a = j === i, k2 = a ? 1.18 : 1; s.scale.setScalar(s.scale.x + (k2 - s.scale.x) * Math.min(1, dt * 9)); s.position.y = 0.028 + (a ? 0.012 : 0) * e; s.rotation.y = Math.PI + (a ? Math.sin(spin * 1.1) * 0.42 : 0); s.visible = !(onHer && a); });
@@ -90,7 +92,7 @@ async function tray(rt, T, start = null) {
             const a = barKeys(P); if (a === "focus") paint(); else if (a) press(a); return false;
             function px() { return x(i); }
         },
-        stop() { rt.luluPose = null; if (onHer) { onHer = false; if (stop) stop(); } rt.camFn = null; cam.fov = fov0; cam.updateProjectionMatrix(); barOff(); g.removeFromParent(); if (!rt.disposed) dress(o); rt.lulu.hand = null; if (k) { k.pose = {}; k.home2 = home; } },
+        stop() { removeEventListener("pointerdown", fDown); removeEventListener("pointerup", fUp); rt.luluPose = null; if (onHer) { onHer = false; if (stop) stop(); } rt.camFn = null; cam.fov = fov0; cam.updateProjectionMatrix(); barOff(); g.removeFromParent(); if (!rt.disposed) dress(o); rt.lulu.hand = null; if (k) { k.pose = {}; k.home2 = home; } },
     });
     if (rt.disposed) return; if (k) k.p.face(o.position.x, o.position.z, 1, 8); rt.faceTo = null; if (!rt.data.bought && !rt.data.dv && d && Math.random() < 0.6) { rt.data.dv = 1; rt.bubble(pick(L.dovi), d.p.obj, 2.4); }
 }
@@ -105,7 +107,7 @@ function doors(rt) {
 function doorTick(rt, dt) {
     const G = rt.data.gate; if (!G) return; const z = rt.lulu.obj.position.z, inside = z > LOCK.z1 + 0.35, box = z < LOCK.z1 - 0.3; if (inside && !G.been) { G.been = true; }
     // (one at a time: in the box on her way out, the inner one shuts behind her before the outer one opens)
-    if (G.been && box && G.want) { G.want = 0; G.leaving = true; } if (G.been && !box && !G.want) { G.want = 1; G.leaving = false; } const w = G.want ? 1 : 0; G.in += Math.sign(w - G.in) * Math.min(Math.abs(w - G.in), dt * 2.6); G.out += ((G.leaving && G.in < 0.03 ? 1 : 0) - G.out) * Math.min(1, dt * 7); G.col.on = G.in < 0.7 && !(G.been && Math.abs(z - LOCK.z1) < 0.5); const e = G.in * G.in * (3 - 2 * G.in); rt.data.inner.position.x = -2.0 * e; rt.data.outer.position.x = 2.0 * G.out;
+    if (G.been && box && G.want) { G.want = 0; G.leaving = true; if (S.visits <= 2 && !G.both) { G.both = true; rt.bubble(L.gate.both, rt.byId.k.p.obj, 3.4); } } if (G.been && !box && !G.want) { G.want = 1; G.leaving = false; } const w = G.want ? 1 : 0; G.in += Math.sign(w - G.in) * Math.min(Math.abs(w - G.in), dt * 2.6); G.out += ((G.leaving && G.in < 0.03 ? 1 : 0) - G.out) * Math.min(1, dt * 7); G.col.on = G.in < 0.7 && !(G.been && Math.abs(z - LOCK.z1) < 0.5); const e = G.in * G.in * (3 - 2 * G.in); rt.data.inner.position.x = -2.0 * e; rt.data.outer.position.x = 2.0 * G.out;
 }
 
 /** his glasses, half way down his nose: he looks over them */
