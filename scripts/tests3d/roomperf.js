@@ -38,7 +38,9 @@ module.exports = {
       await t.frames(20);
       return t.L(`(() => { const P = window.__rp; window.__rp = null; return P; })()`);
     };
-    const mem = () => t.L(`(() => { const r = __lulu3d.renderer; return { geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: r.info.programs.length }; })()`);
+    // (progs: every compiled shader · used: those something in the game needs right now. core/kept.js keeps the rest for the next visit, ≤ idleMax)
+    const mem = () => t.L(`import("./js/core/kept.js").then(({ SHADERS }) => { const r = __lulu3d.renderer, P = r.info.programs; return { links: window.__links, geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: P.length, used: P.length - SHADERS.idle, idle: SHADERS.idle, idleMax: SHADERS.idleMax,
+      odd: P.filter(p => /[0-9a-f]{8}-[0-9a-f]{4}-/i.test(p.cacheKey)).length }; })`);
     const pose = ([x, z, ry]) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
     let cdp = null;
@@ -62,6 +64,8 @@ module.exports = {
     await t.frames(10);
     await quality(MAINQ);
     const first = {}, last = {}, memAt = {};
+    // (every shader the graphics card is asked to make — each is a wait at the door)
+    await t.L(`(() => { const P = WebGL2RenderingContext.prototype, o = P.linkProgram; window.__links = 0; P.linkProgram = function () { window.__links++; return o.apply(this, arguments); }; return true; })()`);
     for (let round = 1; round <= ROUNDS; round++) {
       const measure = round === 1 || round === ROUNDS;
       for (const room of ROOMS) {
@@ -79,12 +83,19 @@ module.exports = {
       t.check(`${room}: …and the same triangles (${a && a.tris} → ${b && b.tris}, ± 5 %)`, !!a && !!b && Math.abs(b.tris - a.tris) <= a.tris * 0.05);
     }
     // (something loads lazily ONCE — a prop, a shader — in round 2, 3 or 4 depending on timing; a leak grows EVERY round)
-    const steps = [2, 3, 4].map(r => ({ r, g: memAt[r + 1].geos - memAt[r].geos, x: memAt[r + 1].tex - memAt[r].tex, p: memAt[r + 1].progs - memAt[r].progs }));
+    const steps = [2, 3, 4].map(r => ({ r, g: memAt[r + 1].geos - memAt[r].geos, x: memAt[r + 1].tex - memAt[r].tex, p: memAt[r + 1].used - memAt[r].used }));
     // (programs: ≤ 2 steps — core/warm.js compiles a material in the state it is ADDED in, and a few change state before
     //  they are drawn (a see-through wall's side, a hook set a frame later): that variant can land a round before the lazy
     //  load's; still bounded — a leak grows every round; ci/perf-nolag)
     const grew = steps.filter(d => d.g > 3 || d.x > 1), grewP = steps.filter(d => d.p > 1);
-    t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow, programs ≤ 2)`, grew.length <= 1 && grewP.length <= 2);
+    t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs in use`).join(" · ")}; ≤ 1 step may grow, programs ≤ 2)`, grew.length <= 1 && grewP.length <= 2);
+
+    // (ten rounds, 2026-12-23: 116 → 120 → 122 → 128 → 129, then 129 for five rounds, 130: a look seen for the first time, then never again)
+    t.check(`the shaders kept for the next visit stay under their ceiling, none filed under a name that is new each time`, [1, 2, 3, 4, 5].every(r => memAt[r].idle <= memAt[r].idleMax && !memAt[r].odd), JSON.stringify(memAt[5]));
+    // (core/kept.js holdShaders, ci/polish-engine: on main before it ~48 shaders were made again in EVERY round — the same ones, 0.15–0.6 s at each door)
+    // (made − newly kept: something seen for the first time — a passer-by, a plant fading for the lens — may bring a shader of its own; the same one twice, never)
+    const again = [2, 3, 4, 5].map(r => (memAt[r].links - memAt[r - 1].links) - (memAt[r].progs - memAt[r - 1].progs));
+    t.check(`a room she has been in opens without making a shader it had (rounds 2–5: ${again.join(", ")} made again)`, again.every(n => n <= 0), JSON.stringify(memAt));
 
     const fb = await g(`ctx.lulu && ctx.lulu.npc ? ctx.lulu.npc.fallback : 0`);
     t.check(`no room's people fell back to the per-part figures after 20 visits (${fb})`, fb === 0);

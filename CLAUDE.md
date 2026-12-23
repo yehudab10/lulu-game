@@ -25,7 +25,8 @@ its web game over the air** from the stable channel (every green commit; `native
 The coin wallet/cars/etc. stay shared through the save (same
 `capacitor://localhost` origin as the old classic app).
 
-Served statically via GitHub Pages → **lulu.boats**. No framework, no bundler.
+Served statically via GitHub Pages → **lulu.boats**. No framework. The source is what you edit, serve and test; **players
+load the PACK** (`3d/play/`, made from `3d/js` by `scripts/pack.js`; `scripts/land.sh` builds it — never edit it by hand).
 
 ## 🚀 Deploy: always push straight to `main` (auto, no asking)
 
@@ -65,7 +66,7 @@ The fragment map (which `src/NN-*.js` holds what) is in **`src/README.md`**.
 ## 🕹️ 3D version — `3d/` (lulu.boats/3d)
 
 The whole game rebuilt in 3D (three.js r170 vendored in `3d/vendor/`, plain ES
-modules in `3d/js/`, no build step), with full **game-controller** support
+modules in `3d/js/`; no build step while you work: the pack for players is made at the landing), with full **game-controller** support
 (Gamepad API; PS5 DualSense glyphs, rumble, WebHID light bar/adaptive
 triggers), keyboard and touch, plus a TV/console layout. It never touches
 `game.js` or `src/`, but the **coin wallet, cars, items, hair, Avigail meter,
@@ -82,7 +83,7 @@ its ARCHITECTURE section). It is NOT loaded into your context: before you touch 
 (`grep -n '^- \*\*<id>\*\*' 3d/FEATURES.md`); when you land a feature or change what one does, add / update its ONE
 entry THERE (not in this file).
 
-Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade, secrets, corporate, campus, robbery, fedprison, wallst, manhattan, stocks, finance, ipo, highlife, route, trade, scandal, secretary, coney, coneypark, qtrain, subway, bigidea, works, timessq, animals, ruckus, adspend, broadway, cinema, comedy, landmarks.
+Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade, secrets, corporate, campus, robbery, fedprison, wallst, manhattan, stocks, finance, ipo, highlife, route, trade, scandal, secretary, coney, coneypark, qtrain, subway, bigidea, works, timessq, animals, ruckus, adspend, broadway, cinema, comedy, landlady, landmarks.
 
 Rules from those entries that apply to everyone:
 - **One game, not a menu of modes** (onegame): the title is one ▶ PLAY — don't add play modes to the title; everything

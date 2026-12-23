@@ -34,6 +34,9 @@ const IMA = {
     first: ["Lulu! Your suitcase is by the car 🧳 — Bubbe's expecting you! Or just hop in and go for a spin 🚗"],
     // (…while the Story Trip is hidden — onegame/switches.js: just the car and the town)
     firstOpen: ["Lulu! The car's all yours — go for a spin! 🚗 And be home for DINNER!"],
+    // (🕖 the middle of the night, by the same clock as the house: decor/hours.js)
+    firstLate: ["Lulu! The car's all yours — go for a spin! 🚗 It's the middle of the night, so go QUIETLY."],
+    late: ["At THIS hour? …take a sweater. And lock the car.", "Shh, Dina's sleeping. Where are you GOING at this hour?", "I'll leave the light on. I always leave the light on.", "Nothing good happens after midnight. Bring back milk."],
     any: ["Drive safe! Text me when you get there! 💕", "Your KEYS— oh, they're in the car. Of course they are.",
         "Seatbelt! And take a SWEATER!", "Go, go — and drive SLOW, you hear me?", "Don't forget Dina's snacks! ...Fine, go.",
         "Call Bubbe from the road! Hands-FREE!"],
@@ -41,6 +44,8 @@ const IMA = {
     shabbos: ["Lulu! Candle-lighting is SOON! GO, GO, GO! 🕯️", "The cholent won't wait and neither will the sun! GO!"],
     nudge: ["The CAR, Lulu! It's not going to drive ITSELF!", "Mamele, the car. Over there. In the driveway. 🚗", "Nu? You're waiting for an engraved invitation?"],
 };
+/** The middle of the night at Ima's? */
+const isLate = () => { try { return !!ctx.houseHours && ctx.houseHours.part() === "late"; } catch (e) { return false; } };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Friday's ask, turned down: she walks away from the car instead of getting in (once a day). [Lulu, Ima] */
 const NOT_THIS_WEEK = [
@@ -195,10 +200,11 @@ function startAtHome(opts = {}, alt = null) {
     // (a real Friday afternoon: the Erev Shabbos Rush is what Ima asks for — getting in the car starts it; features/shabbos)
     const friday = G.mode === "cruise" && ctx.shabbos && ctx.shabbos.atDoor ? ctx.shabbos.atDoor() : false;
     const dayLine = G.mode === "cruise" && !friday && ctx.day && ctx.day.imaLine ? ctx.day.imaLine() : null;
-    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : D.first ? (ONEGAME.story ? IMA.first[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || dayLine || pick(IMA.any);
+    const lateLine = isLate() ? pick(IMA.late) : null;
+    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || dayLine || pick(IMA.any);
     D.pendingLine = line;
     D.fri = friday;
-    D.pendingLine2 = D.first && dayLine ? dayLine : opts.homeLine && dayLine && line !== dayLine ? dayLine : null;
+    D.pendingLine2 = D.first && dayLine ? dayLine : (opts.homeLine || lateLine) && dayLine && line !== dayLine ? dayLine : null;
     emit("world:homeStart", { mode: G.mode, first: D.first, friday, via: opts.home ? "world" : opts.restart ? "restart" : "title" });
     return true;
 }

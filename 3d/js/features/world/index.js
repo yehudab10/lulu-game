@@ -33,7 +33,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
 import * as H from "../../hud.js";
-import { houseCamClip, houseSolidAt, underEave, lensMaxY } from "./home.js";
+import { houseCamClip, houseSolidAt, underEave, lensMaxY, onPorch } from "./home.js";
 import { home, homeTick, titleCamera, onTitle, streetVisibility, applyHoliday, placeParked, holidayNow, S_HOME, tendSite, relocate, FIT } from "./home.js";
 import { store, saveSoon } from "../../core/save.js";
 import { departInfo, comeHome } from "./depart.js";
@@ -122,6 +122,8 @@ ctx.home = {
     underEave: (x, y, z) => underEave(x, y, z),
     /** The highest the walking camera may sit at (x, z) — by the porch roof — or null. */
     lensMaxY: (x, z) => lensMaxY(x, z),
+    /** On the family porch (under its roof)? — the walking camera may swing round her there. */
+    onPorch: (x, z) => onPorch(x, z),
     /** "town" (the family house on its lot) | "highway" (the old cul-de-sac — only while the town engine has no lot). */
     get site() { return home.site; },
     /** The town the family house is in ("midwood"), or null on the highway site. */

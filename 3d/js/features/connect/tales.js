@@ -36,7 +36,27 @@ export const FRESH = { 1: 2, 2: 5, 3: 14 };
 const s = (id, stat, big, what, say, o = {}) => Object.assign({ id, stat, big, what, say }, o);
 const e = (id, on, iff, big, what, say, o = {}) => Object.assign({ id, on, if: iff, big, what, say }, o);
 
+/** What a tenant's story leaves behind (features/landlady: landlady:done { id: "tale:<key>" }). */
+const TENANT = { earplugs: "bought a whole block earplugs", bochurim: "gave eleven bochurim somewhere to sleep", engaged: "got a tenant engaged on {her} own doorstep", namesake: "almost got a tenant's baby named Lulu",
+    lollipop: "stood with the children in the lollipop strike", busstop: "put up a bus stop with no bus, and people are waiting", scales: "got a grown man into piano lessons", recital: "stole the show at a piano recital", heads: "put forty heads in a window", nuchem: "got Cousin Nuchem off the couch",
+    softsection: "opened a store with a soft section", kugelmachine: "put hot kugel in a vending machine", pinnyroom: "gave Pinny with the broom a place to sleep", e4: "sent a sad nurse a note through a snack machine", zilber: "stood up for Mrs. Zilber's chair",
+    fourcoins: "framed four coins nobody could explain", meeting: "ended a meeting that started on Tuesday", gerald: "saved a pothole named Gerald", line: "listened to a whole line of people at City Hall", potatolulu: "got a statue of {herself} made of potatoes",
+    fanclub: "found out {she} had a fan club", gutter: "sent {her} own fan club bowling", jackets: "put {her} own face on nine pink jackets" };
+const FIXED = { drip: "faucet", fuse: "lights", goat: "goat", crib: "crib", paint: "walls" };
 export const TALES = [
+    // ── 🫱 her houses and the people in them (features/landlady) ──
+    e("landladyFix", "landlady:done", x => !!FIXED[x.id], 1, "went and fixed a tenant's {n} {herself}", {
+        street: ["My landlord hasn't seen my faucet since the wedding. YOU went with a wrench. Do you have anything free?"], ima: ["You fixed a tenant's {n}? With your HANDS? The one in our bathroom has been waiting since Purim."],
+        shop: ["You're the landlady who comes herself! With the wrench! My brother didn't believe there was one."], hall: ["We have a file for landlords who don't fix things. It's a room. You're not in it. Nice to meet you."] }, { v: x => ({ n: FIXED[x.id] }), marks: { kind: 1, trusted: 1 }, saw: ["gold"] }),
+    e("landladyTenant", "landlady:done", x => !!TENANT[String(x.id).slice(5)], 2, "{n}", {}, { v: x => ({ n: TENANT[String(x.id).slice(5)] }) }),
+    e("landladyWon", "landlady:done", x => x.id === "auction", 2, "outbid Mrs. Luxenbaum for {name}", {
+        money: ["{n} for a house, on a lawn, by shouting. We have forms for that. But I hear it was beautiful."], food: ["You outbid BLIMA LUXENBAUM? She was in here after. She ordered a whole pie and didn't measure it."],
+        ima: ["You SHOUTED on a lawn? In front of the neighbors? …Did you win? Good."], bar: ["Drinks are on… no. But I'll say this. Nobody beat that lady in thirty years."] }, { v: x => ({ n: x.n, name: x.name }), marks: { wild: 1, trusted: 1 }, saw: ["gold", "rubin"] }),
+    e("landladyBluff", "landlady:done", x => x.id === "bluff", 2, "made Mrs. Luxenbaum pay {n} for a house", {
+        street: ["You kept bidding, and then you just… STOPPED? My husband fell off the fence. He was on the fence to see better."], money: ["Mrs. Luxenbaum was in about a loan. She said your name. She didn't say it nicely."] }, { v: x => ({ n: x.n }), marks: { wild: 1 }, saw: ["gold", "rubin"] }),
+    e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
+        street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
+
     // ── 🎡 Coney Island ──
     e("krechtzer", "coneypark:ride", x => x.id === "krechtzer", 2, "rode the Krechtzer and screamed the whole way", {
         street: ["That was YOU on the Krechtzer? I heard you from the boardwalk. My ice cream heard you."],
@@ -206,6 +226,7 @@ export const TALES = [
 export function fill(text, v = {}, you = true) {
     const w = you ? { her: "your", she: "you", herself: "yourself" } : { her: "her", she: "she", herself: "herself" };
     let out = String(text).replace(/\{(\w+)\}/g, (m, k) => (k in w ? w[k] : v[k] != null ? String(v[k]) : ""));
+    out = out.replace(/\{(her|she|herself)\}/g, (m, k) => w[k]);      // (a {hole}'s own words may say {her} too)
     if (you) out = out.replace(/\b(you) was\b/gi, "$1 were");
     return out;
 }

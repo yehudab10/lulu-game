@@ -4,9 +4,10 @@
 //   ?artblock=check      exactly what a player gets, should the switch be off: no panel, and the device times itself first (check.js, device.js)
 //   ?artblock=0          today's look: this file is all that loads (no model, picture, hook or listener)
 //   &artblockview=0      no panel (pictures, tests) · &time=noon|dusk|night · &tier=low|medium|high (this visit only)
-/** on: for players · tiers: the graphics levels that get it. (LOW keeps today's street: on an empty one the new storefronts are 18 % more triangles + 6 MB
+/** on: for players · tiers: the graphics levels that get the block · people: …that get the new townspeople, in every town (town.js). (LOW keeps today's street: on an empty one the new storefronts are 18 % more triangles + 6 MB
  *  more on the card, and an old phone has neither to spare: docs/next/ci-artblock.md › Speed) */
-export const SWITCH = { on: true, tiers: { medium: true, high: true, low: false } };
+// (people OFF since 2026-12-23 04:55 UTC, the coordinator: close up you could see up a seated woman's skirt, hands held no phone, a cap had a hole. ON again with those fixed + the close-up sheets)
+export const SWITCH = { on: true, tiers: { medium: true, high: true, low: false }, people: { medium: false, high: false, low: false } };
 const Q = typeof location === "undefined" ? new URLSearchParams("") : new URLSearchParams(location.search), q = Q.get("artblock");
 /** Forced by the link (never timed, never remembered)? */
 export const FORCED = q === "1";

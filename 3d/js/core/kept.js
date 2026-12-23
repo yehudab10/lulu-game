@@ -25,6 +25,29 @@ export function freeMaterial(m) {
     if (P) for (const p of P.values()) if (p.usedTimes <= 1) { for (const k in m) if (m[k] && m[k].isTexture) m[k] = null; LAST.add(keep(m, "programs")); return; }
     m.dispose();
 }
+// …and for everything else that disposes a material (a room's set when she walks out: 10–13 shaders gone, the same ones compiled again
+// at every visit, 150–500 ms at the door each time): the game itself counts as one more user of every compiled shader, so it
+// stays when its last material goes (ci/polish-engine). ≤ IDLE_MAX that nobody uses wait for the next time; the longest idle goes.
+export const SHADERS = { on: !(typeof location !== "undefined" && /[?&]keepshaders=0\b/.test(location.search)), idleMax: 160, idle: 0, dropped: 0 };
+const HELD = new WeakMap();        // program → the frame it went idle (0 = in use)
+let tick = 0;
+/** Once a frame, after the draw: hold what's new, let the longest idle go over the ceiling. */
+export function holdShaders(renderer) {
+    const list = renderer.info.programs; if (!SHADERS.on || !list) return;
+    tick++; let idle = 0;
+    for (const p of list) {
+        const at = HELD.get(p);
+        // (a ShaderMaterial's own program is filed under a number three.js gives out anew each time: it would never be found again)
+        if (at === undefined) { if (/^\d/.test(p.cacheKey)) HELD.set(p, -1); else { p.usedTimes++; HELD.set(p, 0); } }
+        else if (at >= 0) { if (p.usedTimes > 1) { if (at) HELD.set(p, 0); } else { idle++; if (!at) HELD.set(p, tick); } }
+    }
+    SHADERS.idle = idle;
+    while (idle > SHADERS.idleMax) {
+        let old = null; for (const p of list) { const at = HELD.get(p); if (at > 0 && p.usedTimes === 1 && (!old || at < HELD.get(old))) old = p; }
+        if (!old) break;
+        HELD.delete(old); old.usedTimes = 0; list.splice(list.indexOf(old), 1); old.destroy(); SHADERS.dropped++; SHADERS.idle = --idle;
+    }
+}
 /** Take `root` out of the scene and free every geometry, instance buffer, material and texture under it — except what a
  *  cache keeps (keep() above: the model library, a feature's shared kit marked "shared", a mesh with userData.shared). */
 export function freeTree(root) {

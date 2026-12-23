@@ -7,6 +7,7 @@
 //      classic scripts / CommonJS (src/ fragments aren't valid JS alone — build.js --check covers game.js; vendor/ is
 //      third-party)
 //   3. every tracked .json parses
+//   5. the pack players load (3d/play/, scripts/pack.js) is made from this very 3d/js (scripts/land.sh builds it first)
 //   4. the iOS build's finishing step dry-runs to the end (scripts/ios-configure-test.sh)
 // Exit 1 with every problem listed (file:line).
 //   node scripts/guard.js
@@ -44,7 +45,7 @@ for (const f of files) {
     lines.forEach((l, i) => { if (MARK.test(l)) bad.push(`${f}:${i + 1}: a git conflict marker: ${l.slice(0, 40)}`); });
   }
   // 2. parse
-  const isMod = (f.startsWith("3d/js/") && f.endsWith(".js")) || f.endsWith(".mjs");
+  const isMod = (/^3d\/(js|play)\//.test(f) && f.endsWith(".js")) || f.endsWith(".mjs");
   const isScript = !isMod && /\.(js|cjs)$/.test(f) && !/^(src\/|3d\/vendor\/|vendor\/)/.test(f) && !/\.min\.js$/.test(f);
   if (isMod) {
     nMod++;
@@ -93,6 +94,9 @@ let ios = "";
   else if (r.status !== 0) bad.push("scripts/ios-configure.sh (dry run): " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-3).join(" | "));
   else ios = /skipped/.test(r.stdout || "") ? " · iOS step: skipped" : " · iOS finishing step dry-runs";
 }
+
+// 5. an old pack = players get yesterday's game (scripts/land.sh's first look at your own changes comes before it's built)
+if (!process.env.LULU_PACK_LATER) { const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "pack.js"), "--check"], { encoding: "utf8" }); if (r.status !== 0) bad.push((r.stderr || "pack.js --check failed").trim()); }
 
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {

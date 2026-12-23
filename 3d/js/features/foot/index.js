@@ -1439,6 +1439,9 @@ clipCam.solidAt = (x, z) => camSolidAt(x, z) || !!(ctx.home && ctx.home.camSolid
 clipCam.maxYAt = (x, z) => ctx.home && ctx.home.lensMaxY ? ctx.home.lensMaxY(x, z) : null;
 // (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
 clipCam.noSwing = tgt => {
+    // (on the porch itself the wall is right behind her whichever way she turns: the lens may go round — ci/polish-home: it sat over
+    //  her head looking down at the siding, on the way to her own front door)
+    if (ctx.home && ctx.home.onPorch && ctx.home.onPorch(tgt.x, tgt.z)) return false;
     const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
     if (!a || a.nx == null || !a.w) return false;
     const dx = tgt.x - a.x, dz = tgt.z - a.z, u = dx * -a.nz + dz * a.nx, n = dx * a.nx + dz * a.nz;
@@ -2455,7 +2458,7 @@ function handoffInterior(id, door) {
     H.prompt("");
     clearBubbles();
     const exit = () => { if (F) setState("footRun", { resume: "interior", door }); };
-    emit("stat", { id: "footInteriors", n: 1 });
+    if (id !== "luluHome") emit("stat", { id: "footInteriors", n: 1 });       // (her own front door isn't "pop into a shop": Ima's list was ticked by it)
     try { reg.enter({ exit, door: id, from: "foot" }); }
     catch (err) { console.error("[foot] interior", id, err); exit(); }
     setTimeout(() => { wash.style.transition = "opacity .4s"; wash.style.opacity = "0"; }, 60);
@@ -2641,7 +2644,12 @@ function chatter(dt) {
         // (ci/calm: was every 4–7 s whatever the setting — now ⚙️ Lulu's chatter decides; Quiet with friends)
         const ch = (save3d.settings && save3d.settings.chatter) || "normal";
         F.chatT = ch === "quiet" ? rand(30, 45) : ch === "chatty" ? rand(6, 10) : rand(18, 28);
-        if (!hasBubble(F.lulu.obj) && !F.chase) bubble(F.lulu.obj, pick(L.FOOT_LULU_CHAT), 2.0);
+        if (!hasBubble(F.lulu.obj) && !F.chase) {
+            // (in a town: the street she's on and what she's been up to — memory/talk.js; "where do I get a CAR" is the highway's, and her own car
+            //  may be right there)
+            const own = ctx.town && ctx.town.active && ctx.blocktalk ? ctx.blocktalk.musing() : null;
+            bubble(F.lulu.obj, own || pick(L.FOOT_LULU_CHAT), own ? 2.6 : 2.0);
+        }
     }
     if (F.hintT > 0) { F.hintT -= dt; if (F.hintT <= 0) ctx.G.hint = null; }
 }

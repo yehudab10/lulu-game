@@ -1,0 +1,171 @@
+# ✨ The big polish: how the game runs (`ci/polish-engine`, roadmap 92)
+
+Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangles are exact; milliseconds only compare with another run on the same machine. Nobody has tried any of this on a real phone.
+
+## Done
+| what a player notices | before → after |
+|---|---|
+| **The first start is shorter** (the pack: `scripts/pack.js`, `3d/play/`, ARCHITECTURE › What a player downloads) | script on the wire 8.2 → 5.1 MB, 1,430 → 105 requests; before the title in all 11.5 → 8.4 MB. A phone on slow 4G (CPU 4× slower), cold: title after 84 → 52 s |
+| **The next start is short**: the worker keeps the chunks (`sw.js`) | ~1,430 files asked about each time → only the chunks that changed (0 when nothing did) |
+| **The loading screen moves**: her car drives as the chunks arrive | stood still for the whole script download |
+| **A door she has been through opens without the hitch**: compiled shaders outlive the room (`core/kept.js › holdShaders`) | 10–13 shaders made again at EVERY visit, 150–670 ms → 0 (test `roomperf`) |
+| **Coming back into Midwood** (`towntraffic.js › tuneLoops`: the lights + car spacing were worked out from scratch in one frame) | 0.16–0.4 s → 0.02–0.05 s the first time, 0 after; the same answer to the last digit (test `towntraffic`). Worst frame of a second entry 1,117 → 318 ms |
+| **An old tab can't wipe her progress** (`core/save.js › ownSave`) | a tab left open wrote its old 3D save over the new one when it was hidden or closed: career, houses, all of it. Now the newest tab owns the save, the older one stands still and says so (test `twotabs`) |
+| **An hour of play weighs less**: a town she left is let go | ~40–50 MB of dead town stayed in memory (230 → 184 MB on the highway after five trips; test `leakstown`) |
+| **The app is smaller**: it carries the pack, not the source as well (`copy-web.js › leftOut`; every source file is still checked) | the bundle 147 → 123 MB (the over-the-air limit is 150) |
+
+## Decided
+* Tests load the source, players the pack; `?src=1` = the source for one player, `node scripts/pack.js --off` + land = for all.
+* Names are not shortened in the pack (it would save 7 % more): a tester's bug report must still read like the source.
+* ▶ PLAY's freeze (~2 s here) is the software graphics driver: not chased.
+* `core/onedraw.js` stays off: the owner compares on his phone first (`lulu.boats/3d/?onedraw=ab`). Its extra triangles come from cars half in the picture; the cure: sort a model's parts front to back, give the draw only the range from the first to the last part in view (`onBeforeRender` → `geometry.drawRange`).
+
+## What the pack adds to the repo
+Ten commits in a row on main (2026-12-22/23), each packed and stored as git stores it: the first pack 5.0 MB once; after that 1–12 of the 103 chunks change, **56 KB in the middle, 153 KB on average** (the largest, a merge of a whole branch: 808 KB). Main's first-parent line had 56 commits touching `3d/js` in the last 24 h; if every one were a landing with its own pack that is ~8.5 MB a day, ~250 MB a month. Really it's less: a pack is made once a landing, not once a commit. The repo is ~2.2 GB on GitHub already, so the pack isn't what fills it today.
+* **How to look:** `git log --since='1 month' --format= --name-only -- 3d/play | sort -u | wc -l`, and the repo's size (`gh api repos/yehudab10/lulu-game --jq .size`, KB).
+* **If it gets out of hand** (say > 100 MB a month): build the pack where the site is published, not in the repo. A GitHub workflow runs `scripts/pack.js` and publishes the result to Pages; `3d/play/` leaves git. That changes how lulu.boats is published (a repo setting) and how the app's updates find their files (they are pinned to a commit), so it's the owner's word and a job of its own. A smaller step before that: names shortened in the pack (7 % less), or bigger landings.
+* **Chunks of older builds** stay for a day after a newer build took their place, at least 3 of them (`KEEP_H`, `KEEP`): a page opened before a landing can still ask for one. They cost room on the site, not in git's history.
+
+## Not explained
+`leakstown`, "the town she left is let go": red once on 2026-12-23 with every known holder fixed (the jam's lamp posts, the town's road chunk + tick, the shop van's posts, the new look's `jobT`, the last crash), then green in one full run and ten short ones. The test now names the holder when it fails (`scripts/lib/holders.js`, usable for any object that should be gone).
+
+## Hand-over (2026-12-23, 05:30 UTC): what's next, best first
+**State:** the first batch is live (main 8ba1d60a, landed by the coordinator; lulu.boats checked: 103 chunks, each the content its name says). On `ci/polish-engine`, not landed: the smaller app bundle, two tests made right (`roomperf`, `native`), this file. This session's permission check refused `scripts/land.sh`: a landing goes through the coordinator.
+1. **The nightly run on main (starts 08:23 UTC)**: its red list. It's the first over everything of Dec 22 + 23, the pack included. Known flakes, already fixed: `friendsui` + `accountsfriends` (a random name the filter refuses), `cameos` › story + skip (30 % ER). Known, old: `towntraffic` Midwood, a police car 1.98 m from the city bus (limit 2.0), 1 time in 2.
+2. **The title waits for 175 models (3.2 MB on the wire) and shows 8 (0.4 MB)** (`node scripts/smooth/titlemodels.js`): ~14 s of a slow 4G start. The trap: features read `models.x` at `emit("boot")` and at a run's start. Way in: record every key read between `loadModels` and the title (a Proxy round `models`), load those first, the rest behind the title; ▶ PLAY waits for the rest if she's quicker. The loading bar's shares are in `hud.js › LOAD_PACK`.
+3. The 5 MB of script: about half are places she isn't in yet. The title could open on the first chunks, the rest behind it (features register themselves at load: their order must stay).
+4. The rooms the measuring script can't open by itself (salon, subway hall / platform / track / car): they need their own way in. And the petstore keeps 2–3 MB after the second visit (`left` in the table).
+5. Not looked at yet: do friends see the same thing in the new places (subway, theater, cinema, Coney Island)? Is the sound mixed (levels side by side, clicks)? What does a dropped connection do in the middle of something? Draws while the game is paused (heat, battery).
+6. The rare camera jump after an arrest (`qafriends` with `QAF_ARRESTS=9`): not started.
+
+## Every place, what it costs (`node scripts/perfplaces.js`, 2026-12-23)
+The heaviest look of each place (a town: every street both ways; a room: four directions), shadow pass included. `again` = the longest frame of the second visit, `left` = MB on the card after the second visit against the first (0 = nothing piles up). LOW + MEDIUM were measured before the shader and Midwood fixes above, HIGH after them: compare `again` within one level only.
+
+### The highway
+| place | LOW draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | MEDIUM draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | HIGH draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| hw:tushla | 599 | 323k | 43 + 23 | 59 (21) | – | 884 | 462k | 66 + 25 | 57 (45) | – | 979 | 715k | 83 + 24 | 43 | – |
+| hw:charge:tushla | 502 | 311k | 42 + 23 | 32 | – | 968 | 455k | 66 + 24 | 28 | – | 946 | 713k | 77 + 24 | 72 (47) | – |
+| hw:mazelati | 472 | 290k | 17 + 19 | 30 | – | 831 | 451k | 63 + 25 | 26 | – | 886 | 705k | 76 + 25 | 92 (56) | – |
+| hw:campus | 262 | 257k | 21 + 19 | 47 | – | 549 | 476k | 67 + 23 | 107 | – | 598 | 387k | 81 + 24 | 29 | – |
+| hw:jfk | 376 | 167k | 23 + 11 | 70 | – | 448 | 240k | 48 + 13 | 39 | – | 515 | 250k | 63 + 12 | 35 | – |
+| hw:fuel:gng1 | 358 | 189k | 34 + 13 | 38 | – | 495 | 300k | 59 + 16 | 53 | – | 422 | 293k | 70 + 16 | 34 | – |
+| hw:fuel:lakewood | 484 | 260k | 52 + 19 | 54 | – | 352 | 291k | 66 + 22 | 79 | – | 442 | 304k | 79 + 22 | 120 | – |
+| hw:farm | 339 | 181k | 15 + 10 | 30 | – | 432 | 293k | 67 + 17 | 103 (87) | – | 482 | 292k | 75 + 16 | 36 | – |
+| hw:weigh | 345 | 142k | 29 + 9 | 42 | – | 378 | 211k | 58 + 11 | 101 | – | 473 | 245k | 70 + 12 | 49 (31) | – |
+| hw:fuel:midwood | 350 | 166k | 42 + 14 | 53 | – | 355 | 229k | 64 + 16 | 81 | – | 457 | 241k | 80 + 15 | 113 (91) | – |
+| hw:rest:0 | 348 | 201k | 13 + 11 | 31 | – | 389 | 262k | 39 + 15 | 31 | – | 453 | 274k | 52 + 16 | 37 | – |
+| hw:fuel:rest1 | 388 | 183k | 35 + 14 | 16 | – | 453 | 250k | 62 + 16 | 25 | – | 445 | 238k | 74 + 15 | 39 | – |
+| hw:rest:1 | 365 | 166k | 34 + 12 | 24 | – | 423 | 238k | 55 + 15 | 38 | – | 450 | 243k | 68 + 14 | 52 (28) | – |
+| open road | 321 | 175k | 47 + 15 | 38 | – | 443 | 279k | 63 + 18 | 68 (47) | – | 436 | 282k | 76 + 18 | 32 | – |
+| hw:exit:lakewood | 311 | 184k | 44 + 15 | 64 | – | 393 | 255k | 69 + 18 | 92 | – | 441 | 262k | 79 + 17 | 79 (63) | – |
+| hw:fuel:rest0 | 361 | 207k | 40 + 16 | 29 | – | 432 | 279k | 53 + 18 | 55 | – | 412 | 282k | 68 + 16 | 35 | – |
+| hw:trooper | 363 | 205k | 27 + 15 | 24 | – | 416 | 273k | 48 + 16 | 28 | – | 427 | 282k | 63 + 16 | 31 | – |
+| hw:lookout:1 | 278 | 134k | 26 + 10 | 27 | – | 420 | 240k | 52 + 13 | 26 | – | 412 | 249k | 65 + 14 | 46 | – |
+| hw:gas:1 | 350 | 201k | 31 + 14 | 25 | – | 408 | 274k | 47 + 16 | 37 | – | 412 | 279k | 60 + 16 | 41 | – |
+| hw:hatzalah | 288 | 178k | 36 + 16 | 25 | – | 363 | 261k | 56 + 17 | 40 | – | 399 | 287k | 69 + 17 | 35 | – |
+| hw:lookout:0 | 298 | 251k | 13 + 17 | 29 | – | 364 | 329k | 30 + 18 | 34 | – | 365 | 323k | 46 + 18 | 49 | – |
+| hw:exit:midwood | 254 | 151k | 18 + 11 | 156 | – | 312 | 208k | 35 + 12 | 159 | – | 338 | 212k | 48 + 12 | 414 (297) | – |
+| hw:fuel:gng0 | 268 | 295k | 32 + 22 | 34 | – | 311 | 361k | 56 + 23 | 21 | – | 326 | 374k | 69 + 23 | 24 | – |
+| hw:gas:0 | 246 | 285k | 10 + 19 | 25 | – | 289 | 352k | 28 + 20 | 35 | – | 304 | 347k | 41 + 20 | 44 | – |
+
+### Towns
+| place | LOW draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | MEDIUM draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | HIGH draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| coney (Stillwell Ave) | 386 | 253k | 59 + 26 | 295 (85) → 141 | -0.1 | 235 | 450k | 84 + 30 | 446 (184) → 184 | 0 | 251 | 488k | 92 + 29 | 533 (350) → 124 | -0.1 |
+| lakewood (Clifton Ave) | 248 | 215k | 26 + 32 | 457 (199) → 187 | +0.4 | 346 | 352k | 81 + 41 | 489 (113) → 160 | +0.1 | 370 | 349k | 92 + 43 | 644 (277) → 220 | +1.2 |
+| midwood, on foot (E 15th St) | 189 | 223k | – + – | – | – | 289 | 313k | – + – | – | – | 326 | 361k | – + – | – | – |
+| midwood (E 15th St) | 242 | 281k | 37 + 47 | 837 (191) → 765 | -0.2 | 286 | 376k | 86 + 63 | 1099 (130) → 760 | +1.3 | 324 | 378k | 100 + 66 | 995 (501) → 286 | +2.2 |
+| lakewood, on foot (Clifton Ave) | 209 | 166k | – + – | – | – | 276 | 270k | – + – | – | – | 291 | 308k | – + – | – | – |
+| coney, on foot (Stillwell Ave) | 269 | 163k | – + – | – | – | 217 | 298k | – + – | – | – | 221 | 340k | – + – | – | – |
+| jerusalem (Strauss St) | 222 | 554k | 56 + 52 | 203 → 159 | -0.6 | 222 | 744k | 82 + 68 | 215 → 124 | -0.9 | 231 | 741k | 95 + 68 | 345 (156) → 203 | -0.7 |
+| jerusalem, on foot (Strauss St) | 229 | 510k | – + – | – | – | 157 | 473k | – + – | – | – | 220 | 721k | – + – | – | – |
+| telaviv (Rothschild Blvd) | 197 | 574k | 57 + 69 | 231 → 133 | -0.1 | 206 | 954k | 81 + 81 | 574 (20) → 178 | +0.1 | 220 | 955k | 95 + 81 | 304 → 158 | +0.1 |
+| telaviv, on foot (Rothschild Blvd) | 149 | 425k | – + – | – | – | 193 | 798k | – + – | – | – | 206 | 836k | – + – | – | – |
+| manhattan (Dead Battery Tunnel) | 177 | 205k | 33 + 32 | 131 (95) → 86 | +0.6 | 196 | 302k | 84 + 41 | 442 (317) → 124 | 0 | 200 | 290k | 99 + 40 | 336 (247) → 34 | +0.1 |
+| manhattan, on foot (Dead Battery Tunnel) | 161 | 168k | – + – | – | – | 167 | 211k | – + – | – | – | 196 | 324k | – + – | – | – |
+
+### Rooms
+| place | LOW draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | MEDIUM draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB | HIGH draws | triangles | textures + shapes, MB | worst frame, ms (shaders) → again | left, MB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| marketStore | 342 | 80k | 44 + 15 | 175 (111) → 207 | +0.3 | 251 | 182k | 84 + 27 | 256 (174) → 179 | +0.1 | 262 | 182k | 96 + 29 | 73 (20) → 39 | +0.3 |
+| home | 169 | 36k | 42 + 12 | 351 (246) → 153 | 0 | 216 | 62k | 80 + 20 | 664 (564) → 266 | 0 | 226 | 62k | 94 + 22 | 787 (685) → 42 | 0 |
+| casino | 201 | 89k | 64 + 16 | 315 (173) → 210 | +0.1 | 100 | 173k | 106 + 26 | 384 (217) → 265 | 0 | 110 | 173k | 121 + 27 | 105 → 62 | +0.2 |
+| beach | 92 | 66k | 49 + 18 | 391 (271) → 104 | +0.1 | 200 | 131k | 74 + 21 | 429 (288) → 223 | +0.1 | 195 | 128k | 79 + 20 | 810 (613) → 166 | 0 |
+| cityhall | 172 | 56k | 49 + 15 | 96 (47) → 181 | -0.2 | 81 | 104k | 88 + 24 | 192 (126) → 513 | 0 | 91 | 104k | 102 + 26 | 39 → 43 | 0 |
+| petstore | 103 | 57k | 55 + 21 | 589 (492) → 351 | +0.6 | 148 | 162k | 87 + 27 | 592 (488) → 397 | +2.1 | 158 | 217k | 99 + 30 | 1194 (1061) → 76 | +3.4 |
+| hospital | 79 | 43k | 40 + 13 | 396 (307) → 230 | 0 | 136 | 85k | 82 + 19 | 750 (645) → 716 | 0 | 146 | 85k | 97 + 21 | 1551 (1428) → 44 | 0 |
+| corpOffice | 121 | 18k | 51 + 15 | 253 (166) → 271 | 0 | 132 | 25k | 91 + 29 | 228 (167) → 239 | 0 | 142 | 25k | 103 + 32 | 42 → 53 | +0.4 |
+| police | 72 | 34k | 53 + 12 | 461 (371) → 253 | 0 | 122 | 64k | 84 + 23 | 769 (589) → 879 | 0 | 132 | 64k | 98 + 22 | 1446 (1203) → 68 | +0.1 |
+| fedprison | 74 | 57k | 40 + 18 | 393 (334) → 239 | 0 | 118 | 112k | 83 + 24 | 518 (446) → 341 | 0 | 128 | 112k | 95 + 28 | 779 (677) → 44 | 0 |
+| luluHome | 90 | 43k | 52 + 13 | 337 (193) → 148 | 0 | 118 | 75k | 78 + 22 | 774 (622) → 313 | +0.2 | 128 | 75k | 83 + 22 | 1054 (848) → 156 | 0 |
+| kollege | 87 | 64k | 57 + 23 | 191 (138) → 232 | 0 | 107 | 121k | 80 + 27 | 403 (327) → 234 | 0 | 117 | 121k | 86 + 25 | 589 (509) → 43 | 0 |
+| terminal | 101 | 125k | 52 + 15 | 220 (149) → 225 | +0.8 | 105 | 136k | 84 + 25 | 606 (480) → 562 | 0 | 115 | 166k | 88 + 23 | 969 (838) → 57 | -0.7 |
+| school | 59 | 39k | 47 + 11 | 469 (358) → 432 | 0 | 102 | 75k | 78 + 18 | 823 (683) → 778 | +0.2 | 112 | 75k | 82 + 18 | 1240 (1005) → 89 | 0 |
+| realestateHouse | 85 | 28k | 41 + 12 | 260 (219) → 70 | 0 | 95 | 41k | 77 + 25 | 491 (421) → 519 | 0 | 105 | 41k | 91 + 24 | 464 (398) → 31 | 0 |
+| playershop | 83 | 14k | 38 + 15 | 272 (225) → 118 | 0 | 92 | 21k | 74 + 21 | 586 (496) → 272 | 0 | 102 | 21k | 78 + 21 | 567 (487) → 26 | 0 |
+| shopsPizza | 80 | 48k | 49 + 12 | 145 (96) → 124 | 0 | 92 | 82k | 76 + 24 | 409 (335) → 408 | -0.2 | 102 | 82k | 81 + 22 | 261 (198) → 43 | 0 |
+| realty | 77 | 30k | 49 + 18 | 239 (193) → 176 | 0 | 91 | 43k | 81 + 21 | 780 (684) → 192 | +0.2 | 101 | 43k | 96 + 22 | 725 (623) → 23 | 0 |
+| hotelLobby | 86 | 127k | 74 + 15 | 348 (217) → 341 | +0.1 | 90 | 149k | 105 + 27 | 1179 (828) → 567 | 0 | 100 | 149k | 120 + 26 | 871 (683) → 113 | 0 |
+| clothesShop | 81 | 33k | 44 + 12 | 198 (125) → 116 | 0 | 88 | 58k | 79 + 26 | 259 (216) → 397 | 0 | 98 | 58k | 93 + 24 | 193 (130) → 29 | 0 |
+| bar | 52 | 69k | 47 + 16 | 381 (274) → 174 | 0 | 83 | 131k | 77 + 22 | 736 (624) → 518 | 0 | 93 | 131k | 91 + 22 | 1498 (1315) → 65 | 0 |
+| shopsBakery | 69 | 51k | 51 + 20 | 172 (125) → 114 | 0 | 83 | 93k | 82 + 21 | 299 (210) → 299 | +0.1 | 93 | 93k | 97 + 23 | 56 → 38 | 0 |
+| courthouse | 51 | 40k | 49 + 13 | 362 (275) → 150 | +0.1 | 74 | 76k | 82 + 22 | 557 (427) → 187 | +0.1 | 84 | 76k | 96 + 24 | 496 (387) → 48 | -3.0 |
+| bank | 45 | 51k | 39 + 14 | 344 (281) → 174 | +0.7 | 73 | 95k | 79 + 25 | 502 (416) → 541 | +0.4 | 83 | 95k | 93 + 24 | 87 (40) → 48 | +0.2 |
+| purposeSimcha | 58 | 53k | 42 + 16 | 167 (118) → 67 | +0.2 | 72 | 85k | 78 + 26 | 208 (174) → 133 | +0.8 | 82 | 85k | 93 + 25 | 21 → 19 | 0 |
+| campusStore | 61 | 28k | 41 + 16 | 156 (115) → 239 | 0 | 70 | 51k | 77 + 26 | 263 (217) → 227 | 0 | 80 | 51k | 82 + 23 | 51 (21) → 30 | -0.2 |
+| phonestore | 61 | 33k | 49 + 16 | 76 (34) → 70 | 0 | 68 | 55k | 76 + 25 | 285 (227) → 169 | 0 | 78 | 55k | 81 + 23 | 478 (412) → 34 | 0 |
+| petShow | didn't open |  |  |  |  | didn't open |  |  |  |  | 76 | 214k | 94 + 28 | 361 (263) → 26 | -1.8 |
+| arcade | 57 | 111k | 58 + 15 | 293 (200) → 204 | 0 | 65 | 154k | 91 + 24 | 736 (592) → 470 | 0 | 75 | 154k | 106 + 25 | 343 (264) → 45 | 0 |
+| dmv | 53 | 41k | 43 + 16 | 160 (108) → 185 | 0 | 63 | 69k | 82 + 26 | 152 (110) → 164 | +0.1 | 73 | 69k | 98 + 24 | 52 → 26 | 0 |
+| wallstExchange | 50 | 140k | 45 + 16 | 450 (391) → 191 | 0 | 59 | 166k | 91 + 28 | 934 (769) → 611 | 0 | 69 | 166k | 106 + 32 | 1684 (1490) → 56 | 0 |
+| lanes | 54 | 40k | 42 + 16 | 167 (113) → 149 | 0 | 58 | 62k | 77 + 23 | 379 (296) → 351 | 0 | 68 | 62k | 83 + 22 | 64 (23) → 30 | 0 |
+| benGurion | 54 | 62k | 47 + 16 | 207 (156) → 152 | 0 | 54 | 87k | 83 + 26 | 481 (399) → 341 | -0.2 | 64 | 87k | 98 + 25 | 443 (380) → 28 | +0.7 |
+| ilCouch | 63 | 31k | 42 + 15 | 91 (32) → 74 | -0.4 | 22 | 38k | 73 + 25 | 146 (80) → 105 | 0 | 32 | 38k | 79 + 23 | 41 → 49 | +0.1 |
+| campusKeynote | 41 | 36k | 42 + 16 | 225 (197) → 229 | 0 | 51 | 55k | 74 + 26 | 226 (184) → 175 | 0 | 61 | 55k | 80 + 24 | 42 → 19 | 0 |
+| roadsideClinic | 58 | 23k | 43 + 13 | 155 (115) → 85 | -0.9 | 41 | 47k | 81 + 20 | 396 (320) → 203 | 0 | 51 | 47k | 95 + 21 | 26 → 33 | 0 |
+| wallstBoiler | 40 | 39k | 55 + 16 | 152 (106) → 206 | 0 | 47 | 68k | 89 + 28 | 349 (293) → 226 | 0 | 57 | 68k | 104 + 32 | 35 → 23 | 0 |
+| roadsideWeigh | 33 | 23k | 49 + 18 | 190 (154) → 160 | 0 | 46 | 41k | 74 + 22 | 276 (237) → 511 | 0 | 56 | 41k | 78 + 21 | 26 → 26 | 0 |
+| hotelPlane | 41 | 39k | 50 + 19 | 120 (82) → 156 | 0 | 46 | 67k | 74 + 25 | 425 (341) → 237 | 0 | 56 | 67k | 78 + 23 | 59 (29) → 23 | 0 |
+| wallstGrill | 36 | 34k | 51 + 16 | 122 (99) → 119 | 0 | 46 | 62k | 82 + 25 | 364 (326) → 348 | -0.4 | 56 | 62k | 95 + 26 | 20 → 17 | +0.1 |
+| ilLobby | 40 | 81k | 44 + 17 | 204 (147) → 159 | 0 | 45 | 109k | 80 + 27 | 530 (402) → 352 | 0 | 55 | 109k | 85 + 24 | 243 (192) → 36 | 0 |
+| wallstResCrown | 36 | 14k | 48 + 16 | 199 (138) → 201 | 0 | 44 | 22k | 94 + 28 | 277 (206) → 385 | +0.7 | 54 | 22k | 109 + 32 | 30 → 24 | +0.1 |
+| shul | 43 | 58k | 38 + 16 | 304 (253) → 147 | +0.2 | 40 | 58k | 73 + 27 | 574 (503) → 137 | 0 | 53 | 58k | 88 + 25 | 580 (491) → 26 | 0 |
+| schmaltz | 43 | 40k | 44 + 18 | 383 (321) → 204 | 0 | 43 | 40k | 88 + 28 | 660 (567) → 207 | 0 | 53 | 40k | 103 + 32 | 1012 (883) → 61 | 0 |
+| campusAtrium | 35 | 30k | 49 + 16 | 67 (40) → 127 | 0 | 43 | 53k | 84 + 29 | 99 (67) → 99 | 0 | 53 | 53k | 96 + 33 | 19 → 20 | 0 |
+| roadsideTrooper | 32 | 23k | 49 + 19 | 292 (229) → 144 | 0 | 43 | 40k | 78 + 25 | 555 (491) → 438 | 0 | 53 | 40k | 92 + 24 | 535 (449) → 31 | 0 |
+| campusCafe | 36 | 34k | 50 + 21 | 156 (125) → 173 | 0 | 43 | 63k | 78 + 26 | 234 (210) → 179 | +1.7 | 53 | 63k | 93 + 25 | 27 → 26 | 0 |
+| semMain | 36 | 86k | 45 + 17 | 134 (76) → 243 | 0 | 42 | 149k | 89 + 25 | 261 (168) → 205 | 0 | 52 | 149k | 102 + 27 | 61 (26) → 61 | 0 |
+| ruckusgym | 33 | 31k | 42 + 17 | 106 (80) → 71 | +0.1 | 42 | 54k | 83 + 25 | 276 (234) → 114 | 0 | 52 | 54k | 96 + 27 | 53 → 29 | 0 |
+| ilHostel | 39 | 45k | 51 + 19 | 225 (167) → 136 | 0 | 42 | 61k | 79 + 25 | 233 (178) → 187 | 0 | 52 | 61k | 94 + 25 | 47 → 42 | 0 |
+| roadsideCourt | 32 | 24k | 43 + 12 | 170 (123) → 192 | 0 | 42 | 42k | 74 + 22 | 345 (280) → 347 | 0 | 52 | 42k | 79 + 21 | 42 → 43 | 0 |
+| wallstPenthouse | 33 | 13k | 44 + 16 | 154 (122) → 129 | 0 | 41 | 22k | 91 + 28 | 381 (335) → 270 | +0.1 | 51 | 22k | 106 + 32 | 20 → 34 | 0 |
+| yeshiva | 49 | 106k | 38 + 15 | 153 (95) → 218 | -0.2 | 36 | 106k | 74 + 26 | 672 (536) → 217 | 0 | 43 | 106k | 89 + 25 | 594 (480) → 63 | +0.1 |
+| worksRoom | 28 | 42k | 54 + 16 | 391 (325) → 161 | 0 | 39 | 80k | 80 + 24 | 555 (478) → 364 | +0.7 | 49 | 80k | 87 + 25 | 408 (341) → 63 | 0 |
+| roadsideHatzalah | 30 | 34k | 38 + 15 | 182 (139) → 149 | 0 | 38 | 52k | 80 + 19 | 282 (214) → 418 | 0 | 48 | 52k | 95 + 21 | 107 (68) → 18 | 0 |
+| manhattanQ | 28 | 34k | 56 + 14 | 240 (135) → 182 | 0 | 38 | 89k | 82 + 27 | 260 (222) → 186 | 0 | 48 | 89k | 88 + 25 | 110 (77) → 43 | 0 |
+| coneyQ | 28 | 34k | 56 + 14 | 203 (138) → 149 | 0 | 38 | 89k | 90 + 26 | 188 (143) → 144 | 0 | 48 | 89k | 105 + 31 | 207 (135) → 76 | 0 |
+| dent | 35 | 46k | 57 + 17 | 216 (175) → 140 | 0 | 38 | 63k | 87 + 22 | 295 (205) → 253 | 0 | 48 | 63k | 93 + 23 | 301 (244) → 46 | 0 |
+| wallstBroker | 32 | 34k | 40 + 16 | 133 (109) → 116 | 0 | 37 | 51k | 82 + 24 | 377 (327) → 390 | 0 | 47 | 51k | 95 + 25 | 44 → 52 | 0 |
+| wallstRegulator | 31 | 23k | 42 + 15 | 91 (69) → 99 | 0 | 38 | 41k | 82 + 24 | 281 (233) → 286 | 0 | 47 | 41k | 94 + 25 | 40 → 19 | 0 |
+| wallstGoat | 29 | 44k | 42 + 16 | 143 (119) → 145 | +0.2 | 37 | 72k | 81 + 23 | 318 (248) → 582 | 0 | 47 | 72k | 87 + 24 | 64 (27) → 29 | 0 |
+| potatoCellar | 26 | 110k | 56 + 15 | 128 (92) → 130 | +0.2 | 35 | 138k | 84 + 25 | 547 (454) → 334 | 0 | 45 | 138k | 97 + 25 | 166 (115) → 32 | 0 |
+| tkaCabin | 29 | 49k | 51 + 19 | 171 (124) → 102 | 0 | 35 | 75k | 82 + 23 | 184 (114) → 72 | 0 | 45 | 75k | 97 + 25 | 94 (60) → 19 | +0.1 |
+| tkaBridge | 33 | 38k | 46 + 16 | 121 (75) → 87 | +0.1 | 34 | 45k | 73 + 26 | 361 (294) → 125 | 0 | 44 | 45k | 77 + 23 | 223 (185) → 24 | +0.8 |
+| wallstBank | 29 | 22k | 39 + 16 | 107 (89) → 111 | 0 | 33 | 39k | 80 + 22 | 132 (107) → 181 | 0 | 43 | 39k | 86 + 23 | 21 → 17 | 0 |
+| roadsideFirstAid | 27 | 18k | 47 + 11 | 146 (107) → 195 | 0 | 33 | 30k | 78 + 25 | 404 (338) → 311 | 0 | 43 | 30k | 92 + 24 | 25 → 25 | -0.2 |
+| wallstResShaft | 26 | 12k | 55 + 15 | 74 (50) → 117 | 0 | 33 | 19k | 82 + 24 | 261 (202) → 176 | 0 | 43 | 19k | 95 + 26 | 37 → 17 | 0 |
+| wallstResLoft | 26 | 12k | 51 + 16 | 59 (42) → 61 | 0 | 33 | 20k | 82 + 23 | 138 (102) → 176 | 0 | 43 | 20k | 88 + 24 | 26 → 54 | +0.7 |
+| wallstFundFloor | 27 | 24k | 50 + 16 | 106 (85) → 109 | 0 | 32 | 42k | 88 + 28 | 349 (315) → 236 | 0 | 42 | 42k | 102 + 32 | 72 → 46 | 0 |
+| campusLab | 27 | 23k | 38 + 16 | 135 (93) → 97 | +0.2 | 31 | 41k | 83 + 29 | 129 (83) → 164 | 0 | 41 | 41k | 95 + 32 | 23 → 19 | 0 |
+| semDorm | 26 | 37k | 50 + 16 | 118 (75) → 121 | 0 | 31 | 67k | 80 + 26 | 180 (137) → 156 | 0 | 41 | 67k | 96 + 25 | 38 → 48 | 0 |
+| wallstFund | 25 | 24k | 53 + 15 | 123 (101) → 183 | 0 | 30 | 41k | 79 + 22 | 224 (188) → 183 | 0 | 40 | 41k | 85 + 22 | 23 → 25 | 0 |
+| subwayOld | 28 | 20k | 45 + 14 | 184 (148) → 145 | 0 | 30 | 31k | 84 + 21 | 377 (334) → 159 | 0 | 40 | 31k | 90 + 22 | 67 (35) → 23 | 0 |
+| ilRoom | 24 | 28k | 46 + 16 | 80 → 84 | +0.4 | 25 | 35k | 80 + 24 | 83 → 118 | 0 | 35 | 35k | 94 + 26 | 58 → 57 | 0 |
+| powerJet | 18 | 19k | 50 + 19 | 99 (60) → 166 | 0 | 20 | 31k | 74 + 25 | 297 (217) → 203 | 0 | 30 | 31k | 79 + 23 | 29 → 32 | 0 |
+| storefront | 12 | 12k | 48 + 18 | 11 → 26 | -0.2 | 13 | 18k | 77 + 25 | 29 → 22 | 0 | 23 | 18k | 92 + 24 | 16 → 15 | 0 |
+| salon | didn't open |  |  |  |  | didn't open |  |  |  |  | didn't open |  |  |  |  |
+| subwayHall | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
+| subwayPlatform | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
+| subwayTrack | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |
+| subwayCar | – | – | – | – | – | didn't open |  |  |  |  | didn't open |  |  |  |  |

@@ -15,6 +15,7 @@
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { icon } from "../../core/icons.js";
+import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
 import { HOOKS as CROWD } from "../homes/crowd.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
@@ -30,6 +31,7 @@ export const TUNE = {
     keep: 30,              // tales remembered (the oldest go)
     minAge: 40,            // s before anybody has heard
     roomAfter: 2.4,        // s after she walks in, and only once she is near them (connect's own line goes at 1.2 and wins)
+    floater: 9, floaterDue: 5,      // s: the longest a room's first line waits for the floaters · when "First time here" is up at the latest
     roomGap: 75,           // s between two rooms' lines
     roomTale: 0.85, roomLead: 0.4,
     hiTale: 0.65, hiLead: 0.45, hiLeadNew: 0.9, hiNew: 4,      // 💬 SAY HI; her first few hellos nearly always lead somewhere
@@ -142,21 +144,31 @@ on("boot", () => setTimeout(() => {
 
 // 2 · the person of the room she walks into: [who (first one found), kind, the room's place on the Map]
 export const VOICES = {
-    shopsPizza: [["server"], "food", "pizza"], shopsBakery: [["server"], "food", "bakery"], campusCafe: [["tova", "staff1"], "food"],
-    bar: [["bartender"], "bar"], hotelLobby: [["sid"], "bar"], hotelPlane: [["lou"], "bar"], potatoCellar: [["mc"], "bar"], wallstGrill: [["barkeep"], "bar"],
+    shopsPizza: [["server"], "food", "pizza"], shopsBakery: [["server"], "food", "bakery"], campusCafe: [["shiri", "tova", "staff1"], "food"],
+    bar: [["bartender"], "bar"], hotelLobby: [["sid"], "bar"], hotelPlane: [["lou"], "bar"], potatoCellar: [["mc"], "bar"], wallstGrill: [["maitre", "barkeep"], "bar"],
     police: [["deskcop"], "law"], bank: [["teller"], "money", "bank"], wallstBroker: [["broker"], "money"], realty: [["realtor"], "money", "realty"],
     cityhall: [["secretary"], "hall", "cityhall"], dmv: [["clerk"], "hall"], courthouse: [["clerk"], "hall"],
     clothesShop: [["clerk"], "shop", "clothes"], lanes: [["sheldon"], "shop", "lanes"], arcade: [["bubbe", "dovid"], "shop", "arcade"], storefront: [["owner"], "shop"],
     marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dent: [["zelig"], "shop", "dent"],
-    hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["frontdesk", "reception"], "desk"],
+    hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["recep"], "desk"],
     ruckusgym: [["pincus"], "street"], ilLobby: [["desk"], "travel"], semMain: [["menaheles"], "travel"], luluHome: [["ima"], "ima"],
 };
 on("interior:enter", e => {
     const rt = current(), V = e && VOICES[e.id];
     if (!V || !rt || !rt.def || rt.def.id !== e.id || !live()) return;
     const t0 = now(), ima = V[1] === "ima";
-    try { rt.wait(TUNE.roomAfter).then(() => { const who = !rt.disposed && current() === rt && voiceIn(rt, V); if (who) whenNear(rt, who, () => speak(rt, V, t0, ima)); }); } catch (x) { /* a room without a clock */ }
+    try { rt.wait(TUNE.roomAfter).then(() => { const who = !rt.disposed && current() === rt && voiceIn(rt, V); if (who) afterFloaters(rt, () => whenNear(rt, who, () => speak(rt, V, t0, ima))); }); } catch (x) { /* a room without a clock */ }
 });
+/** "First time here +25" (earn) comes up after the room's name plate, right where the line goes: let it finish first (never longer
+ *  than `floater` s: a room full of news still gets its hello). Reads what is drawn: a toast fading out counts as gone. */
+export function afterFloaters(rt, fn, t1 = rt.t + TUNE.floater) {
+    const up = rt.t < t1 && (document.querySelector("#toasts .toast:not(.out)") || H.roomSignUp() || (rt.t < TUNE.floaterDue && firstTime(rt)));
+    if (!up) { fn(); return; }
+    rt.wait(0.25).then(() => { if (!rt.disposed && current() === rt) afterFloaters(rt, fn, t1); });
+}
+/** Did earn pay a "first time here" for this room just now (its floater may not be up yet)? */
+const firstTime = rt => { const f = K.first; return !!f && f.key.endsWith(":" + rt.def.id) && ctx.frames - f.f < 600; };
+on("earn:first", e => { if (e && /^(room|shop):/.test(e.key)) K.first = { key: e.key, f: ctx.frames || 0 }; });
 function voiceIn(rt, V) { for (const id of V[0]) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; } return null; }
 function speak(rt, V, t0, ima, force) {
     const L = debugLast();
@@ -226,6 +238,8 @@ ctx.talk = {
     /** Is this news (the tale `id`, within `days`)? → its record | null */
     has(id, days = 5) { const r = S.tales.find(x => x.id === id); return r && now() - r.at < days * 86400000 ? r : null; },
     been: p => !!S.been[p],
+    /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
+    waiting: kind => live() && !!tale(kind, { peek: true }),
     debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
         reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 }); K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };
