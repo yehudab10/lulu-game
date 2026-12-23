@@ -8,7 +8,7 @@ module.exports = {
   name: "blocksight",
   viewport: { width: 844, height: 390 },
   fast: false,          // (it compares pictures)
-  query: "&enable=homes,town,atmos,foot,interiors,storefronts,shops,life,ruckus,streets",
+  query: "&enable=homes,town,atmos,foot,interiors,storefronts,shops,life,ruckus,streets&artblock=1&artblockview=0",
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -68,7 +68,8 @@ module.exports = {
         await t.L(`import("./js/features/artblock/main.js").then(m => { window.AB = m; })`);
         if (await t.until(`window.AB.AB.ready`, "the new block is built", 60000)) for (const [on, wait] of [[true, 0], [false, 1], [true, 1]]) {
           await t.L(`(window.AB.flip(${on}), 1)`); if (!wait) { await t.frames(1); await t.L(`(window.AB.flip(${!on}), 1)`); await t.frames(1); await t.L(`(window.AB.flip(${on}), 1)`); }
-          await t.until(`!window.D.debug.busy`, "in order again", 60000); await t.frames(4); const st = await t.L(strays), p = await g(`__sight()`);
+          await t.until(`!window.D.debug.busy`, "in order again", 60000); const is = await t.L(`((A, c) => [A.now, A.on, c.length, c.filter(q => q.took > 0).length])(window.AB.AB, window.AB.AB.cuts)`);
+          t.check(`the block really is ${on ? "NEW" : "TODAY"}, cut out of ${is[2]} meshes`, is[0] === on && is[2] > 3, JSON.stringify(is)); await t.frames(4); const st = await t.L(strays), p = await g(`__sight()`);
           t.check(`the block ${on ? "NEW" : "TODAY"}${wait ? "" : ", flipped three times in a row"}: everything is where it was put`, st.n === 0 && st.blocks > 100, JSON.stringify(st).slice(0, 900));
           t.check(`the block ${on ? "NEW" : "TODAY"}: nothing is missing from the picture`, p.noise === 0 && p.cells === 0, JSON.stringify(p));
         }
