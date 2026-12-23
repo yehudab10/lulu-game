@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "8b6a91a4cc0773bd",
+ "key": "8a185765fa9ea4ff",
  "builds": [
   {
-   "at": 1798044786264,
+   "at": 1798045352715,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.48232dda55.js",
@@ -12,7 +12,7 @@
     "core-dialog.be70725d1e.js",
     "law-rules.4e20e05375.js",
     "law-service.67442753c6.js",
-    "garage-shop.da1d213290.js",
+    "garage-shop.d8353776b2.js",
     "earn-data.339d8dea63.js",
     "roadevents-common.b6dea9f8c6.js",
     "roadevents-school.d00d504734.js",
@@ -107,10 +107,10 @@
     "bugreport-index.98be4fe31c.js",
     "connect-tales.1271a21dd9.js",
     "app.9fe875f1fc.js",
-    "phone.225d9e633c.js",
+    "net.b9c6a3e364.js",
     "names.e4d6ab168e.js",
     "rooms.908cefc89d.js",
-    "net.b9c6a3e364.js",
+    "phone.225d9e633c.js",
     "main.14f3caa2db.js"
    ]
   },
