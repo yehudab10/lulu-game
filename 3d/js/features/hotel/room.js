@@ -257,7 +257,7 @@ export function roomTick(rt, dt) {
     if (onBed && !rt.data.seatGlide) {
         lo.rotation.order = "YXZ";
         D.lieK = Math.min(1, (D.lieK || 0) + dt * 3);
-        lo.rotation.x = -Math.PI / 2 * D.lieK; lo.position.y = 0.55 + 0.2 * D.lieK;
+        lo.rotation.x = -Math.PI / 2 * D.lieK; lo.position.y = 0.55 + 0.33 * D.lieK;
         if (D.lieK > 0.3 && rt.luluPose && rt.luluPose.sit) rt.luluPose = Object.assign({}, rt.luluPose, { sit: false });          // (…and her legs straighten: tipped back still seated, her knees stood up in the air and the lens at the bed's foot looked into her hem)
     } else if (D.lieK) { D.lieK = 0; lo.rotation.x = 0; lo.position.y = 0; }
     // (the camera: the engine's seat shot frames her from in front of the seat — for the bed, from its foot, along her —
