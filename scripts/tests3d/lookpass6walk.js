@@ -50,7 +50,10 @@ module.exports = {
             let hid = false;
             try { const H = ctx.places.debug.home.house; if (H && window.__lp6ray) { const T = window.__lp6ray; T.o.set(head.x, head.y, head.z); T.d.set(c.x - head.x, c.y - head.y, c.z - head.z).normalize(); T.r.set(T.o, T.d); T.r.far = d - 0.15;
               hid = T.r.intersectObject(H, true).some(h => h.object.isMesh && h.object.visible && !/^(Deco_|Anchor_|shadowProxy)/.test(h.object.name || "")); } } catch (e) { hid = false; }
-            const my = ctx.home.lensMaxY ? ctx.home.lensMaxY(c.x, c.z) : null, eave = my != null && c.y > my + 0.3 && ctx.cam.free.clipD >= 1.2;      // (the cap eases in: 0.3 m of slack)
+            const my = ctx.home.lensMaxY ? ctx.home.lensMaxY(c.x, c.z) : null, by = my != null && !!window.__lp6by, eave = by && c.y > my + 0.3 && ctx.cam.free.clipD >= 1.2;      // (the cap eases in: 0.3 m of slack…
+            //  …and a fifth of a second: it counts from the second look by the roof, 6 frames on, when 94 % of the way down is done. Only the look that
+            //  finds it just arriving is let off; going up through the slab once it's there is what this is for)
+            window.__lp6by = my != null;
             const mk = ctx.places.debug.home.group && ctx.places.debug.home.group.getObjectByName("HomeCarMarker");
             const cone = !!(mk && mk.visible && Math.hypot(c.x - mk.position.x, c.z - mk.position.z) < 3);
             return { d: +d.toFixed(2), solid, hid, cone, eave, y: +c.y.toFixed(2), clipD: +ctx.cam.free.clipD.toFixed(2) }; })()`).catch(() => null);

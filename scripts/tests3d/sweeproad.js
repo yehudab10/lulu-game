@@ -49,7 +49,7 @@ async function standstill(t) {
     await t.until(`__lulu3d.state === "playing"`, "a cruise starts", 120000);
   }
   await g(`(() => { ctx.traffic.config.enabled = false; ctx.traffic.clear(); const r = ctx.world.road, s = ctx.car.s + 30, p = r.point(s, 1.75, {});
-    ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = 0; ctx.car.vz = 0; ctx.G.invT = 0; return true; })()`);
+    ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = 0; ctx.car.vz = 0; ctx.G.invT = 0; if (window.__qa) window.__qa.last = null; return true; })()`);      // (the watchdog is told in the same breath: a frame in between read as a 30 m jump)
   await W.moved(t);
   await t.frames(3);
 }
