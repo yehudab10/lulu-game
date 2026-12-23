@@ -1,0 +1,17 @@
+// features/chopper/place.js — 🚁 where it stands, as TOWN DATA (pure: the towns import it): the empty lot in Midwood, the field in Lakewood.
+import { SWITCH } from "./data.js";
+/** The gap in the houses on E 34th St's east side, Avenue M → L (block 4,0's west face; town/build.js › clearings). Off = the houses stay. */
+export const chopperClearing = o => (SWITCH.on ? [Object.assign({ block: "4,0", face: "w", w: 22, d: 19, spot: "chopperLot" }, o)] : []);
+/** Where each site's middle is in its town (the town's own meters) and which way its front (+z) looks: Hoch Air's lot, front to E 34th St ·
+ *  the slab behind the trees on Route 9's far side, the way out to the street is +x. `pad` in the site's own frame: where the skids stand. */
+export const SITES = {
+    midwood: { kind: "roof", x: 105.5, z: -19, h: -Math.PI / 2, pad: { x: -1.6, y: 6.96, z: -2.2 } },
+    lakewood: { kind: "field", x: -38.5, z: 191, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 } },
+};
+/** A point of a site's frame → the town's own meters. */
+export function inTown(id, x, z) { const S = SITES[id], c = Math.cos(S.h), s = Math.sin(S.h); return { x: S.x + x * c + z * s, z: S.z - x * s + z * c }; }
+/** "Once around": over which corners of the town (its own meters), from the pad and back to it. */
+export const ROUND = {
+    midwood: [[92, 60], [104, 178], [48, 268], [-110, 262], [-222, 196], [-236, 20], [-176, -140], [-30, -158], [84, -116]],
+    lakewood: [[-8, 264], [96, 318], [236, 288], [296, 170], [268, 26], [150, -14], [20, 30], [-30, 110]],
+};
