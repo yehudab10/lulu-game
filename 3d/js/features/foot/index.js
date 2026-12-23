@@ -2864,7 +2864,7 @@ ctx.foot = {
     /** The prop index of the pose she's in (d.f[3]) or -1. */
     get propCode() { const P = F && F.netPose; return P && ctx.time < P.until && P.prop >= 0 ? P.prop : -1; },
     /** How high her feet are (decimetres) — friends' walker rides up with her (a jump, a bench, a car roof). */
-    get heightCode() { const y = !F ? 0 : F.phase === "walk" ? F.y : F.phase === "script" && F.script ? F.script.footY : 0; return Math.max(0, Math.min(40, Math.round((y || 0) * 10))); },   // (a script's footY: features/coach's seat)
+    get heightCode() { const y = !F ? 0 : F.phase === "walk" ? F.y : F.phase === "script" && F.script ? F.script.footY : 0; return Math.max(0, Math.min(120, Math.round((y || 0) * 10))); },   // (a script's footY: features/coach's seat · up to 12 m: a yacht's top deck)
     /** Her look on foot: 0 · 1 the jumpsuit (a jailbreak) · 2 old-lady / 3 old-man disguise. */
     get lookCode() { return !F ? 0 : F.disguise === "prison" ? 1 : F.disguise === "oldLady" ? 2 : F.disguise === "oldMan" ? 3 : 0; },
     /** The car she left on the road while she walks: { x, z, h, key ("lulu" | a ride's model), paint, wrecked, drivable } | null

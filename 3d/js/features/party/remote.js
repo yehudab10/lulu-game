@@ -640,7 +640,7 @@ function setForm(rc, p) {
           if (ha && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(rc.walker, ha, hi ? idOk(hi[0]) : null); }
         rc.anim = Math.max(0, Math.min(16, f[0] | 0));
         rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
-        rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
+        rc.footY = Math.max(0, Math.min(12, (f[2] | 0) / 10));
     }
     if (foot !== rc.foot) {
         // 🚪 her door on this screen (ci/cardoors): out of the car (foot code 8) → her car stands a moment, its door

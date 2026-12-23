@@ -1,0 +1,96 @@
+// features/yacht/data.js — 🛥️ THE YACHT THAT'S TOO BIG (roadmap 95): every number and every word. Pure data (Node reads it: tests3d/yachtrules).
+/** THE SWITCH (`?yacht=0` turns it off for a page; tests: `&enable=…yacht`). */
+export const SWITCH = { on: true };
+
+/** Where it lies, in Coney Island's own metres: the stern's middle. The bow points down the beach (+x), +z is the open sea. */
+export const BERTH = { x: -48, z: 172 };
+export const NEIGHBOR_AT = { x: -30, z: 222 };
+export const KNOTKIN_AT = { x: -56.5, z: 122 };
+
+/** What each ship costs, and what it eats (a played week of 7 nights, on Mr. Zeitlin's statement). */
+export const PRICE = [240000, 620000, 1500000];
+export const KEEP = { dock: [2100, 4900, 10500], crew: [1750, 3150, 5250], fuel: [180, 320, 560] };       // (fuel: a trip)
+export const SELL = 0.6, TRADE = 0.7, FORCED = 0.45;          // (what Mr. Knotkin gives back · toward a longer one · the harbor's auction)
+export const TRIAL = 150;                                     // (out and back on the one that's for sale: the fuel)
+export const TOW_FEE = 6000;
+export const DUCK = 4;
+
+export const WHO = {
+    knotkin: { name: "Mr. Knotkin", key: "npcMan", emoji: "🛥️", color: "#1E5A8A", colors: { Top: "#1E5A8A", Bottom: "#ECEFF1", Hair: "#BDBDBD" } },
+    captain: { name: "Captain Fishbein", key: "npcMan", emoji: "🧭", color: "#0D47A1", colors: { Top: "#FFFFFF", Bottom: "#16233B", Hair: "#9E9E9E" } },
+    motty: { name: "Motty", key: "npcMan", emoji: "🧺", color: "#00838F", colors: { Top: "#80DEEA", Bottom: "#ECEFF1", Hair: "#3E2723" } },
+    shifra: { name: "Shifra", key: "npcWoman", emoji: "🥂", color: "#6A1B9A", colors: { Top: "#6A1B9A", Bottom: "#1A237E", Hair: "#4E342E" } },
+};
+export const SIGN = { shop: ["KNOTKIN YACHTS", "previously owned by people who learned"], price: ["LOOKING IS FREE", "everything after looking is not"], gang: ["MIND THE OCEAN", "it's on both sides"], towed: ["TOWED", "by the harbor · bring money"] };
+export const NAMES = ["Gefilte Ship", "Oy Vessel", "Knot My Problem", "Sea Kugel", "The Wet Mistake", "Ship Happens-ish", "Vey Too Big", "Pier Pressure"];
+
+const n = x => Math.round(x).toLocaleString("en-US");
+export const L = {
+    // ── Mr. Knotkin, at his folding table ──
+    hello: ["You see that thing? The thing in front of the ocean? It's available.",
+        "Knotkin. Yachts. Also I had a canoe, but somebody canoed it.",
+        "People say, Knotkin, it's too big. I say, compared to WHAT? The ocean is right there. It's tiny."],
+    helloAgain: ["Back again. The ship says hello. That noise is the ship.", "It's still here. It can't fit anywhere else."],
+    helloOwner: s => [`The owner of the ${s}! How's the hole in the water? The one you put money in?`, `Two best days in a person's life, they say. The day you buy it, and the day you come back to this table.`],
+    rows: { buy: p => `Buy it · ${n(p)} coins`, trial: p => `Take it out for an hour · ${n(p)} coins of fuel`, look: "Walk me through it", duck: p => `Do you have anything smaller? · ${p} coins`, longer: "Do you have a longer one?", sell: p => `Take it back · you give me ${n(p)} coins`, sea: "Take it out", no: "Not now" },
+    price: ["He writes a number on a napkin. He runs out of napkin. He takes a second napkin."],
+    broke: p => [`${n(p)}. I see. That's a face I know. Take a business card. It's waterproof, like me.`, `You're short. It happens. The ship isn't short. That's the whole problem with it.`],
+    look: ["Up the plank. Don't touch the brass, don't feed the captain. He came with the ship. We tried to sell them separately."],
+    duck: ["The duck! Finest thing I sell. No crew, no dock, no fuel. I'll put her in the pool for you. She'll barely fit."],
+    duckMine: "One duck to a customer. Two ducks is a fleet.",
+    trial: ["The captain has the wheel warmed up. Scratches are extra. The ocean's scratches are free."],
+    sure: p => `${n(p)} coins. My lawyer makes me ask it twice. Are you sure?`,
+    sureRows: ["Yes. I need it.", "What am I doing"],
+    phew: ["Smart. Between us? Smart. Don't tell the ship."],
+    name: "What do you call it?", namePlaceholder: "Or paint your own",
+    sold: s => [`The ${s}. Mazel tov. I'm not crying. It's salt air. Very expensive salt air.`],
+    sellAsk: p => `I'll take it back for ${n(p)}. The rest, you spent on memories.`,
+    sellRows: ["Take it. TAKE it.", "I'll keep it"],
+    soldBack: ["Look at your shoulders! They came down a whole foot. Everybody who sells looks ten years younger.", "And look: the ocean's still there. You forgot, no?"],
+    shabbos: "The table is folded. A note under a shell: BACK AFTER SHABBOS. THE SHIP ISN'T GOING ANYWHERE. THAT'S THE PROBLEM.",
+    // ── aboard ──
+    first: ["It's so BIG. Why is it so big? …I love it.", "Where does it END?"],
+    captain: ["Captain Fishbein. Forty years at sea. I don't like water. I like BOATS. People mix them up.",
+        "The pool? Nine and a half feet. The anchor is sixteen. We put the anchor in the brochure.",
+        "Rule one: nobody runs on deck. Rule two: nobody says the word 'cruise'. Rule three I forgot, it was about soup.",
+        "They ask me, Captain, what does it do? It floats. Floating is a full-time job.",
+        "A man on the boardwalk called me a building. I took it as a compliment.",
+        "I get seasick, sure. That's how I know we're moving.",
+        "You see that man in the tiny sailboat? Never worries. Never waves. I can't stand him.",
+        "Starboard is right, port is left, and the kitchen is wherever Shifra says it is."],
+    captainSale: ["I come with the ship. I'm on page two, under 'fixtures'.", "Nobody's bought it yet. I've been captain of a parking space for three years."],
+    motty: ["Towel? They're warm. I sit on them.", "I folded one into a swan. It looks like a chicken. The chicken I'm also working on.", "Forty towels. One pool. You couldn't get forty towels IN the pool. I tried on Tuesday."],
+    shifra: ["Seltzer? We have flat, almost flat, and Tuesday.", "The kitchen's downstairs, the dining room's upstairs. Whoever drew this never carried soup."],
+    shifraRows: ["A plate of something", "Just looking"], plate: ["Kugel squares. I cut them small so the ship looks bigger."], plateTab: "The yacht's kitchen",
+    pool: { sit: "PUT YOUR FEET IN THE POOL", say: ["I'm in. This is me being in. My knees are dry.", "If I sit, the water goes out. ALL the water.", "It's a foot bath with a ladder."] },
+    door: "🚪 GO INSIDE", doorShut: "The crew locked it. With the towels in it.",
+    helm: { mine: "TAKE THE WHEEL", sale: p => `TAKE IT OUT · ${n(p)} COINS OF FUEL`, noCrew: "Nobody to untie it. I looked. I don't know what's tied.", shabbos: "It doesn't go anywhere today. Neither do I. It's nice." },
+    anchor: ["THAT's the anchor? It's bigger than the pool!", "If they drop that, France moves."],
+    // ── the boardwalk has opinions ──
+    view: ["Where's the ocean? There was an ocean here.", "Sixty years I sit on this bench. For THIS? A wall with windows?", "It's a yacht. It's a yacht? I thought they built an apartment house.", "Ask it to move over. A little. To Portugal.",
+        "My husband says there's a sunset behind it. I'll take his word.", "The gulls had a meeting about it.", "In the brochure it says 'ocean view'. It doesn't say WHOSE."],
+    viewSale: ["Somebody will buy it. Somebody always buys it.", "Three years it's for sale. My son-in-law was shorter on the market."],
+    viewHers: ["That's HER. With the hair. That's her boat. Look at her walking around like she didn't do it.", "Excuse me, is that yours? Could you turn it sideways? The thin way?", "Young lady! You parked in front of the OCEAN!", "She's very nice, I hear. It's only the boat we can't stand."],
+    hersSay: ["…It looked smaller at night.", "I'm so sorry. I'll think small thoughts at it.", "It has a pool!", "You're all invited! …Not all at once."],
+    // ── THE BILLS ──
+    bill: { dock: k => `The yacht · the dock (${k} night${k === 1 ? "" : "s"})`, crew: "The yacht · Captain Fishbein and the crew", fuel: k => `The yacht · fuel (${k} trip${k === 1 ? "" : "s"})`, card: "The yacht" },
+    from: { captain: "Captain Fishbein", harbor: "The Harbor" },
+    behind1: "The harbor sent a man about the dock. He was polite. He measured the ship. I didn't like how he measured.",
+    crewGone: "With respect, we're not paid, so we went. Motty took the towels. All forty. He says they're his by now. I took the steering wheel's little cover. The ship is still tied. Probably.",
+    crewBack: "We're back aboard. Motty brought the towels. Thirty-one of them. Don't ask about the other nine.",
+    towed: "HARBOR NOTICE. Your vessel was in the way of the ocean and behind on the dock. We have towed it. It took four tugs and a man named Sid. Settle with your accountant and it comes home.",
+    towedSay: ["It's… gone. I can see the WHOLE ocean. That's bad. That's very bad.", "Four tugs and a man named Sid."],
+    back: "HARBOR NOTICE. Paid. We put it back. The beach asked us not to.",
+    auction: b => `HARBOR NOTICE. The vessel was sold at auction to cover the dock. ${b > 0 ? `${n(b)} coins were left over, and they're yours.` : "Nothing was left over. The auctioneer kept the hat."} The buyer asked where the ocean was.`,
+};
+
+/** Inside. */
+export const ROOM_SAY = {
+    first: "There's an INSIDE. Of course there's an inside. Why wouldn't there be an inside.",
+    back: ["Everything's bolted down. Even the bowl.", "The floor moves. I'm standing still and I'm going somewhere.", "It smells like lemons and invoices."],
+    sea: ["Water. Water. Water. A gull. Water.", "Nothing out there until Portugal. And him, in the little sailboat.", "If I squint I can see where the money went."],
+    land: ["I can see everybody. Everybody can see me. Nobody can see the ocean.", "The whole boardwalk is looking right at me. Hi! …They're not waving. Not like that.", "The wheel, the coaster, forty people with their arms crossed."],
+    landSale: ["You can see all of Coney Island from here. It's looking back.", "From here it's a beautiful view. From there, I'm told, less."],
+    port: ["A fish. He looked in first.", "It's half water, half sky. It can't make up its mind. Me neither.", "Somebody wrote WASH ME. On the OUTSIDE. How?"],
+    pics: ["It's crooked. No. The ship is crooked. The picture's fine.", "It came with the ship. It wants you to know that.", "Painted from life. You can tell. Everybody's angry."],
+};
