@@ -69,3 +69,41 @@ export function frontWall(rt) {
     rt.add(mesh);
     return mesh;
 }
+
+/** 🏠 The front wall of a family's house (features/homes/house.js): each room's own wall, a gap where the front door stands, a window on
+ *  the street with its curtains (pane(x, y, sx, sy) puts the view in), hooks with coats by the door, and what a family hangs up: photographs,
+ *  the children's drawings, a calendar. One mesh, faces that look in only — the dollhouse camera out front still sees in. */
+const COATS = ["#37474F", "#7B2D3A", "#1F3A5F", "#5D4037", "#2E5E3A"], CURTAIN = [["#EFE3D2", "#DCCBB4"], ["#C9D8E6", "#AFC3D6"], ["#F0D3D6", "#DDB6BB"], ["#D5E0C8", "#BBCBA9"]];
+export function houseFront(rt, { rooms, doorX, z, h, seed = 0, low = false, pane }) {
+    const geos = [], c0 = new THREE.Color(), pk = (a, k) => a[(seed + k) % a.length];
+    const q = (w, hh, x, y, d, c) => {
+        const g = new THREE.PlaneGeometry(w, hh); g.deleteAttribute("uv"); g.rotateY(Math.PI); g.translate(x, y, z - d);
+        const n = g.attributes.position.count, a = new Float32Array(n * 3); c0.set(c); for (let i = 0; i < n; i++) { a[i * 3] = c0.r; a[i * 3 + 1] = c0.g; a[i * 3 + 2] = c0.b; }
+        g.setAttribute("color", new THREE.BufferAttribute(a, 3)); geos.push(g);
+    };
+    const DW = 0.62, DH = 2.32;
+    const frame = (x, y, w, hh, k) => { const F = FRAMED[(seed + k) % 3]; q(w + 0.1, hh + 0.1, x, y, 0.02, F[0]); q(w, hh, x, y, 0.03, F[1]); q(w * 0.76, hh * 0.76, x, y, 0.035, F[2]); q(w * 0.2, hh * 0.24, x - w * 0.12, y + hh * 0.06, 0.04, "#F3C9A8"); q(w * 0.2, hh * 0.24, x + w * 0.14, y + hh * 0.02, 0.04, "#EBB996"); q(w * 0.56, hh * 0.24, x, y - hh * 0.22, 0.04, pk(COATS, k)); };
+    const drawing = (x, y, k) => { q(0.44, 0.34, x, y, 0.02, "#FFFFFF"); q(0.36, 0.09, x, y - 0.1, 0.025, "#A6D785"); q(0.13, 0.13, x - 0.08, y - 0.02, 0.03, PAPERS[(seed + k) % 5]); q(0.07, 0.07, x + 0.12, y + 0.09, 0.03, "#F6D860"); };
+    const window_ = (x, k) => {
+        const y = low ? 2.15 : 1.62, w = 1.3, hh = low ? 0.6 : 1.25, C = pk(CURTAIN, k); q(w + 0.2, hh + 0.2, x, y, 0.015, "#FFFFFF"); pane(x, y, w / 1.2, hh / 1.25); q(0.05, hh, x, y, 0.05, "#FFFFFF"); q(w, 0.05, x, y + hh * 0.08, 0.05, "#FFFFFF"); q(w + 0.34, 0.07, x, y - hh / 2 - 0.12, 0.06, "#FFFFFF");
+        if (!low) { q(w + 0.8, 0.05, x, y + hh / 2 + 0.2, 0.09, "#8D6E63"); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) q(0.1, hh + 0.42, x + s * (w / 2 + 0.24 - i * 0.1), y - 0.02, 0.07 + (i % 2) * 0.012, C[i % 2]); }
+    };
+    const D0 = rooms.find(r => doorX > r.x0 && doorX < r.x1) || rooms[0], coats = doorX - D0.x0 > D0.x1 - doorX ? -1 : 1;      // (the hooks: on the side with more wall)
+    for (const [i, r] of rooms.entries()) {
+        const w = r.x1 - r.x0, has = doorX > r.x0 && doorX < r.x1;
+        if (has) { const a = doorX - DW - r.x0, b = r.x1 - doorX - DW; if (a > 0) q(a, h, r.x0 + a / 2, h / 2, 0, r.color); if (b > 0) q(b, h, r.x1 - b / 2, h / 2, 0, r.color); q(DW * 2, h - DH, doorX, DH + (h - DH) / 2, 0, r.color); }
+        else q(w, h, r.cx, h / 2, 0, r.color);
+        for (const [a, b] of has ? [[r.x0, doorX - DW], [doorX + DW, r.x1]] : [[r.x0, r.x1]]) {
+            if (b - a < 0.3) continue; const len = b - a, mid = (a + b) / 2; q(len, 0.12, mid, 0.06, 0.03, "#FFFFFF");
+            if (has && len > 0.9 && len < 2.4) { const x = b < doorX ? b - 0.5 : a + 0.5, mine = (b < doorX ? -1 : 1) === coats; if (mine) hooks(x, i); if (len > 1.8 || !mine) frame(b < doorX ? a + 0.55 : b - 0.55, 1.65, 0.5, 0.62, i + (b < doorX ? 0 : 1)); continue; }
+            if (len >= 2.4) { let x = mid; if (has) { const at = b < doorX ? b - 0.5 : a + 0.5; if ((b < doorX ? -1 : 1) === coats) { hooks(at, i); x = b < doorX ? mid - 0.45 : mid + 0.45; } } window_(x, i);
+                const side = (x - a) - 1.15, more = (b - x) - 1.15; for (const [s, room] of [[-1, side], [1, more]]) if (room > 0.75 && !(has && Math.abs(x + s * (1.15 + room / 2) - doorX) < 1.5)) { const px = x + s * (1.15 + room / 2); if (/kid|bed/.test(r.type)) { drawing(px, 1.75, i); drawing(px + 0.06 * s, 1.32, i + 2); } else frame(px, 1.65, Math.min(0.7, room - 0.2), 0.8, i + (s > 0 ? 2 : 1)); } }
+            else if (/kid|bed/.test(r.type)) { drawing(mid, 1.7, i); if (len > 1.4) drawing(mid + 0.55, 1.5, i + 1); } else if (len > 0.8) frame(mid, 1.65, 0.5, 0.62, i);
+        }
+        q(w, 0.1, r.cx, h - 0.05, 0.03, "#FFFFFF");
+    }
+    function hooks(x, k) { q(0.84, 0.1, x, 1.72, 0.03, "#8D6E63"); for (const [j, dx] of [-0.26, 0.02, 0.28].entries()) { q(0.05, 0.08, x + dx, 1.7, 0.05, "#424242"); if ((seed + j + k) % 3 === 2) { q(0.2, 0.09, x + dx, 1.76, 0.07, "#1b1b1b"); q(0.32, 0.03, x + dx, 1.71, 0.075, "#1b1b1b"); } else { const c = pk(COATS, j * 2 + k); q(0.24, 0.78, x + dx, 1.28, 0.06 + j * 0.006, c); q(0.05, 0.7, x + dx + 0.03, 1.27, 0.065 + j * 0.006, c0.set(c).clone().multiplyScalar(0.6)); } } }
+    geos.reverse(); const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    mesh.name = "FrontWall"; mesh.receiveShadow = true; mesh.raycast = noRay; mesh.userData.fadeOk = false; mesh.userData.wallLike = true; mesh.matrixAutoUpdate = false; mesh.updateMatrix(); rt.add(mesh); return mesh;
+}

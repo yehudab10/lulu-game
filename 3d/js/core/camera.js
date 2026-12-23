@@ -256,21 +256,25 @@ export const cam = {
             // (…and before it's there: the boom swinging round behind her, or she walking past a corner, brings a wall between them — the
             //  lens came in 3–4 m in ONE frame. So look where both will be over the next third of a second and come in on the way:
             //  as fast as that needs, no faster; ci/polish-engine)
-            if (snapped || fresh) FREE.seenT = 0;
+            if (snapped || fresh) FREE.seenT = FREE.turn = 0;
             else if (!own && dt > 0) {
-                const w = clamp(wrapAngle(yawP - FREE.wasYaw) / dt, -4, 4), vx = clamp((FREE.tgt.x - FREE.wasX) / dt, -9, 9), vz = clamp((FREE.tgt.z - FREE.wasZ) / dt, -9, 9);
+                const w1 = clamp(wrapAngle(yawP - FREE.wasYaw) / dt, -4, 4), vx = clamp((FREE.tgt.x - FREE.wasX) / dt, -9, 9), vz = clamp((FREE.tgt.z - FREE.wasZ) / dt, -9, 9);
+                // (a turn is still a turn when one frame of it stands still — the swing off a wall nudges the lens back every fourth: it forgot
+                //  the wall on that frame and met it unprepared)
+                const w = FREE.turn = Math.abs(w1) >= Math.abs(FREE.turn || 0) ? w1 : (FREE.turn || 0) + (w1 - (FREE.turn || 0)) * Math.min(1, dt * 7);
                 let rate = 0;
                 // (something narrow falls between two of the looks for a frame or two: what was seen coming still is, till its time)
                 if ((FREE.seenT -= dt) > 0.02 && was > FREE.seenL) rate = (was - FREE.seenL) / FREE.seenT;
                 if (Math.abs(w) > 0.1 || Math.hypot(vx, vz) > 0.5) for (const k of AHEAD_S) {
                     const a = yawP + w * k; _ah.set(FREE.tgt.x + vx * k, FREE.tgt.y, FREE.tgt.z + vz * k);
                     const q = clip(_ah, -Math.sin(a) * cp, sp, -Math.cos(a) * cp, D), l = typeof q === "number" ? q : q.d;
-                    if (l < was && !(typeof q === "object" && q.out != null && q.out <= was)) { const v = (was - l) / k; if (v > rate) { rate = v; FREE.seenL = l; FREE.seenT = k; } }
+                    if (l < was) { const v = (was - l) / k; if (v > rate) { rate = v; FREE.seenL = l; FREE.seenT = k; } }
                 } else { rate = 0; FREE.seenT = 0; }
-                if (rate) FREE.clipD = Math.min(FREE.clipD, was - rate * dt);
+                if (rate) FREE.clipD = Math.min(FREE.clipD, was - Math.min(rate, AHEAD_MPS) * dt);
             }
             D = Math.min(D, FREE.clipD);
-        } else { FREE.clipD = 99; FREE.noLift = false; FREE.craneW = 0; }
+            FREE.goD = Math.min(lim, FREE.seenT > 0 ? FREE.seenL : 99);      // (where it's going)
+        } else { FREE.goD = 99; FREE.clipD = 99; FREE.noLift = false; FREE.craneW = 0; }
         FREE.wasYaw = yawP; FREE.wasX = FREE.tgt.x; FREE.wasZ = FREE.tgt.z;
         // (ci/polish3: the clip asked to CRANE — stopped close at a house's front: up to 1.3 m higher the shorter the boom,
         //  eased, looking on ahead and down: her whole body + where she's going)
@@ -280,10 +284,24 @@ export const cam = {
         const crane = FREE.crane;
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
         // (ci/lookpass: at most SWING.lift — over that the lens looked straight down at the top of her head)
+        const liftAt = D => {
         let lift = D < 1.5 && !FREE.noLift ? Math.min(SWING.lift, (1.5 - D) * 1.4) : 0;
         // (never in her hair: the lens at least SWING.head from her pivot — up over her, not into her)
         // (measured from her HEAD — the pivot sits ~SWING.headUp below the top of it)
         if (clip && !own && !FREE.noLift) { const hz = cp * D, vy = sp * D + lift - SWING.headUp; if (hz * hz + vy * vy < SWING.head * SWING.head) lift = Math.max(lift, SWING.headUp + Math.sqrt(Math.max(0, SWING.head * SWING.head - hz * hz)) - sp * D); }
+        return lift; };
+        let lift = liftAt(D), early = 0;
+        // (…and it rises on the way in, for where the wall will have it a moment from now: it went up over her a whole metre in ONE frame,
+        //  at some angles of a turn and not at others — "1.4 m, one run in five"; ci/polish-engine)
+        if (clip && !own) {
+            const to = Math.max(lift, FREE.goD < D ? liftAt(FREE.goD) : 0), d = to - (FREE.lift || 0);
+            let up1 = snapped || fresh ? lift : (FREE.lift || 0) + clamp(d, -LIFT_MPS * dt, LIFT_MPS * dt);
+            // (on its way up it still keeps HEAD_MIN from her head)
+            const hz = cp * D, vy = sp * D + up1 - SWING.headUp;
+            if (up1 < lift && hz * hz + vy * vy < HEAD_MIN * HEAD_MIN) up1 = Math.min(lift, SWING.headUp + Math.sqrt(Math.max(0, HEAD_MIN * HEAD_MIN - hz * hz)) - sp * D);
+            early = Math.max(0, up1 - lift);
+            lift = FREE.lift = up1;
+        } else FREE.lift = lift;
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
@@ -293,7 +311,7 @@ export const cam = {
         if (clip && clip.maxYAt && !own) {
             let my = null; try { my = clip.maxYAt(camera.position.x, camera.position.z); } catch (e) { my = null; }
             // (pinned in close behind her the "never in her hair" lift wins: the cap would bring the lens down into her head)
-            const cut = my != null && camera.position.y > my && D >= SWING.head ? camera.position.y - my : 0;
+            const cut = my != null && camera.position.y - early > my && D >= SWING.head ? camera.position.y - early - my : 0;      // (early: the rise over her that's on its way — a cap on it lets go too slowly, into her head)
             FREE.capY = snapped || fresh ? cut : (FREE.capY || 0) + (cut - (FREE.capY || 0)) * Math.min(1, dt * (cut > (FREE.capY || 0) ? 14 : 5));      // (down quickly, up gently)
             if (FREE.capY > 1e-3) camera.position.y = Math.max(FREE.tgt.y - 0.2, camera.position.y - FREE.capY);
         } else FREE.capY = 0;
@@ -452,6 +470,8 @@ function applyBlend(dt) {
     camera.fov = bl.fov + (camera.fov - bl.fov) * e;
     camera.updateProjectionMatrix();
 }
+const LIFT_MPS = 18, HEAD_MIN = 1.0;      // (how fast the lens may rise over her head / come down again)
+const AHEAD_MPS = 36;      // (…and at most this fast: a turn that starts right beside a wall gives no warning)
 const AHEAD_S = [0.11, 0.22, 0.33], _ah = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _rig = new THREE.Vector3(), _arc = new THREE.Vector3();
 // (round her, not through her: with a focus the glide swings round it — the distance, the bearing and the height each ease

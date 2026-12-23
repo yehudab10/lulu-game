@@ -11,6 +11,7 @@ import { STUFF, THINGS } from "./data.js";
 import { ACT, impact, say1, tell, shake, ON } from "./engine.js";
 import { quietPlaces } from "./people.js";
 import { bake } from "./food.js";
+import { watch } from "../town/detail.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
@@ -76,7 +77,7 @@ function draw(me) {
     near.forEach((o, i) => { const p = G[i].attributes.position.array, m = G[i].attributes.normal.array, c = G[i].attributes.color.array, s = Math.sin(o.h), k = Math.cos(o.h);
         for (let j = 0; j < p.length; j += 3, q += 3) { P[q] = p[j] * k + p[j + 2] * s; P[q + 1] = p[j + 1]; P[q + 2] = -p[j] * s + p[j + 2] * k; P[q] += o.x - me.x; P[q + 2] += o.z - me.z; N[q] = m[j] * k + m[j + 2] * s; N[q + 1] = m[j + 1]; N[q + 2] = -m[j] * s + m[j + 2] * k; C[q] = c[j]; C[q + 1] = c[j + 1]; C[q + 2] = c[j + 2]; } });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("color", new THREE.BufferAttribute(C, 3));
-    mesh = new THREE.Mesh(g, mat); mesh.position.set(me.x, 0.03, me.z); mesh.name = "ruckusThings"; mesh.castShadow = false; mesh.receiveShadow = true; root.add(mesh);
+    mesh = new THREE.Mesh(g, mat); mesh.position.set(me.x, 0.03, me.z); mesh.name = "ruckusThings"; mesh.castShadow = false; mesh.receiveShadow = true; root.add(mesh); watch(mesh);
 }
 // ── a shop window: cracked → boarded up → new
 const PANES = new Map(); let crackT = null, boardT = null;

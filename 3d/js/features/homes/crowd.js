@@ -669,7 +669,7 @@ export function tickCrowd(dt) {
     C.frame++;
     const cam = ctx.camera.position, lp = luluPos(), car = ctx.car, foot = onFoot();
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    const wet = ctx.atmos && (ctx.atmos.weather === "rain" || ctx.atmos.weather === "storm");
+    const wet = ctx.atmos && (ctx.atmos.weather === "rain" || ctx.atmos.weather === "storm"), snowy = ctx.atmos && ctx.atmos.weather === "snow";
     const nightOut = night > NIGHT.at && !quietDay();
     C.honkT -= dt; C.said -= dt;
     const fast = !foot && car.speed > TUNE.SCATTER_V;
@@ -697,7 +697,7 @@ export function tickCrowd(dt) {
         }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut
-            : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
+            : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && (!p.sit || (p.home && p.home.model !== "town_mw_house"))) || (snowy && p.kind === "porch" && p.home && (p.sit || p.lemonade || p.scrub)));      // (a newspaper in the rain: only under a porch roof)
         p.out = !!out && !(p.show && !p.show());
         if (!p.out) { nHid++; if (!p.av && NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
