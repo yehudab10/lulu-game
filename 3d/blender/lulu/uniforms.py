@@ -244,15 +244,38 @@ def _visor(m, B):          # the arcade's: a padded band, a see-through-yellow b
     if m.q > .5: plate(m, o + n * .006, F, disc(.012, 10, wave=.004, k=5), .002, "plain", NONE, on("Head"), "#fff6d8", CLOTH, .3); [box(m, o + n * .007 + F[0] * s * .027, (.003, .026, .002), F, "plain", NONE, on("Head"), bevel=.0008, tint="#fff6d8") for s in (1, -1)]
 
 
-def _headset(m, B):          # a thin band over her hair, a soft cup, a boom round to her mouth
-    big = 1.10 if B else 1.0; n = m.cols(18); path, r = [], []; tl = -.10 if B else .12
-    for a in np.linspace(-1.72, 1.72, n + 1): d = np.array([math.sin(a), math.cos(a) * math.cos(tl), math.cos(a) * math.sin(tl)]); f = max(0, math.cos(a * .9)) ** .7; k = 1.10 + .04 * f; e = d / np.sqrt(((d / (HR * [k * big, (1.36 if B else 1.13), k * big])) ** 2).sum()); path.append(HC + e + d * .006); r.append((.011 + .005 * f, .006 + .004 * f))
-    m.sheet(*_band(path, r, m.cols(8), HC), wrap=True, cell="plain", slot=ACC, gloss=.6)
+_ARC = {}
+def over_hair(style, tl, ends, n, off):
+    """a band pulled tight over a salon hairdo, tl radians forward of straight up, from one ear to the other → its points: the outline of the hair in that plane, straight across every dip between two curls"""
+    if (style, tl) not in _ARC:
+        import bpy; from mathutils import Vector; from mathutils.bvhtree import BVHTree
+        h = Piece(1.0); SHAPES[style](h); T = [t for t, bit in zip(h.I, h.B) if bit != "tower"]; tree = BVHTree.FromPolygons([tuple(p) for p in h.P], T); Q = []
+        for a in np.linspace(-2.1, 2.1, 121):
+            d = Vector((math.sin(a), math.cos(a) * math.cos(tl), math.cos(a) * math.sin(tl))); hit = tree.ray_cast(Vector(HC) + d * .9, -d); r = (Vector(HC) - hit[0]).length if hit[0] else .2; Q.append((r * math.sin(a), r * math.cos(a)))
+        H = []          # (the outline's hull: x across, y up in the band's plane)
+        for q in Q:
+            while len(H) > 1 and (H[-1][0] - H[-2][0]) * (q[1] - H[-2][1]) - (H[-1][1] - H[-2][1]) * (q[0] - H[-2][0]) >= 0: H.pop()
+            H.append(q)
+        _ARC[style, tl] = np.array(H)
+    H = _ARC[style, tl]; A = np.arctan2(H[:, 0], H[:, 1]); out = []
+    for a in np.linspace(-ends, ends, n + 1): i = min(len(A) - 2, max(0, int(np.searchsorted(A, a)) - 1)); p, e, u = H[i], H[i + 1] - H[i], np.array([math.sin(a), math.cos(a)]); t = (p[0] * e[1] - p[1] * e[0]) / (u[0] * e[1] - u[1] * e[0]); q = u * (t + off); out.append(HC + [q[0], q[1] * math.cos(tl), q[1] * math.sin(tl)])
+    return out
+
+
+def _headset(m, style):          # a thin band over her hair, a soft cup, a boom round to her mouth
+    n = m.cols(18); path, r = [], []; tl = .12
+    if style == "sheitel":
+        for a in np.linspace(-1.72, 1.72, n + 1): d = np.array([math.sin(a), math.cos(a) * math.cos(tl), math.cos(a) * math.sin(tl)]); k = 1.10 + .04 * max(0, math.cos(a * .9)) ** .7; e = d / np.sqrt(((d / (HR * [k, 1.13, k])) ** 2).sum()); path.append(HC + e + d * .006)
+    else: path = over_hair(style, .10 if style == "bouncy" else .42, 1.66, n, .007)
+    for a in np.linspace(-1.72, 1.72, n + 1): f = max(0, math.cos(a * .9)) ** .7; r.append((.011 + .005 * f, .006 + .004 * f))
+    m.sheet(*_band(path, r, m.cols(8), HC), wrap=True, cell="plain", slot=ACC, gloss=.6); far = style != "sheitel"
     for sg, k in ((1, 1), (-1, .7)): c = path[-1 if sg > 0 else 0] + [sg * .010, -.012, .010]; m.ball(c, (.024, .042 * k, .040 * k), 10, 4, "leather", ACC, on("Head"), gloss=.5); m.ball(c + [sg * .016, 0, 0], (.014, .026 * k, .025 * k), 8, 3, "shine", NONE, on("Head"), tint="#38c6b4", gloss=.8)
-    c = path[-1]; X = c[0] + .012; P = curve([(0, X, c[1] - .020, c[2] + .02), (1, X + .004, 1.560, .100), (2, X - .040, 1.515, .190), (3, .120, 1.497, .240), (4, .060, 1.492, .252)], np.linspace(0, 4, m.rows(9) + 1)); m.tube(P, [(.0046, .0046)] * len(P), 5, "plain", ACC, on("Head"), front=UP, gloss=.6); m.ball(P[-1] + [-.008, 0, 0], (.022, .017, .017), 8, 4, "velour", NONE, on("Head"), tint="#1a1a1e", fuzz=.5)
+    c = path[-1]; X = c[0] + .012; K = [(0, X, c[1] - .020, c[2] + .02), (1, X + .004, 1.560, .100), (2, X - .040, 1.515, .190), (3, .120, 1.497, .240), (4, .060, 1.492, .252)] if not far else [(0, X + .006, c[1] - .020, c[2] + .02), (1, X + .006, 1.548, .130), (2, X - .040, 1.508, .222), (3, .150, 1.492, .272), (4, .062, 1.490, .262)]
+    P = curve(K, np.linspace(0, 4, m.rows(9) + 1)); m.tube(P, [(.0046, .0046)] * len(P), 5, "plain", ACC, on("Head"), front=UP, gloss=.6); m.ball(P[-1] + [-.008, 0, 0], (.022, .017, .017), 8, 4, "velour", NONE, on("Head"), tint="#1a1a1e", fuzz=.5)
 
 
-for _n, _f in (("capcop", _capcop), ("strawhat", _strawhat), ("visor", _visor), ("headset", _headset)):
+for _n, _s in (("headset", "sheitel"), ("headsetB", "bouncy"), ("headsetA", "avigail")): SHAPES[_n] = (lambda s: lambda m: _headset(few(m), s))(_s)          # (it lies on her hair, so each hairdo has its own)
+for _n, _f in (("capcop", _capcop), ("strawhat", _strawhat), ("visor", _visor)):
     SHAPES[_n] = (lambda f: lambda m: f(few(m), False))(_f); SHAPES[_n + "B"] = (lambda f: lambda m: f(few(m), True))(_f)
 
 
