@@ -57,9 +57,14 @@ function targetOf(o) {
 // collects the scene's lights from `targetScene` and the root's own via root.traverseVisible — none here, so a light
 // inside a new group is never counted twice)
 const byScene = new Map();
+let firstSight = null;
+/** fn(mesh, scene): called once for whatever is new in a scene, before its shaders are compiled and before it is first drawn — for what a
+ *  material must have from its first picture on (core/gfx.js: a car's reflections). */
+export function atFirstSight(fn) { firstSight = fn; }
 function collect(o, sc) {
     o.traverse(x => {
         if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite) || !x.material) return;
+        if (firstSight) firstSight(x, sc);
         const k = sc.id + ":" + kind(x);
         let need = false;
         for (const m of Array.isArray(x.material) ? x.material : [x.material]) {
