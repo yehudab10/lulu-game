@@ -201,7 +201,7 @@ export function roomHots(rt) {
     rt.hot({ id: "phone", x: PHONE.x + 0.75, z: PHONE.z, r: 1.1, label: ic("phone", "Call room service"), action: r => roomService(r) });
     rt.hot({ id: "robe", x: HOOK.x - 0.7, z: HOOK.z, r: 1.0, label: () => ic("dress", D.robeOn ? "Hang up the robe" : "Put on the robe"),
         action: r => { const on = !D.robeOn; robe(r, on); const s = st(); if (s) { s.robe = on; ctx.hotel.saveSoon(); } r.bubble(pick(on ? LINES.robe : LINES.robeOff), r.lulu.obj, 2.6); emit("hotel:robe", { on }); } });
-    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: ic("plane", "Watch the planes"), action: r => { if (watch(r, true)) r.bubble(viewLine(), r.lulu.obj, 3); } });
+    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: () => ic("plane", rt.data.watch ? "Step back from the window" : "Watch the planes"), action: r => { if (r.data.watch) { watch(r, false); return; } if (watch(r, true)) r.bubble(viewLine(), r.lulu.obj, 3); } });
     rt.hot({ id: "sleep", x: BED.x + 1.5, z: BED.z + 0.9, r: 0.9, label: () => { const s = st(); return s && s.kind === "day" ? ic("bed", s.napped ? "Make the bed" : "Nap + a shower") : ic(D.morning ? "bed" : "moon", D.morning ? "Make the bed" : "Sleep till morning"); }, enabled: () => !!st(), action: r => sleep(r) });
     // 📦 the stash (features/perks — the same stash as her own homes', reachable here until checkout)
     try { if (ctx.perks && ctx.perks.room) ctx.perks.room(rt, { stash: { x: RX - 0.3, z: ROOM.z1 - 1.05, r: 0.9 } }); } catch (e) { console.warn("[hotel] stash", e); }

@@ -179,13 +179,15 @@ async function giveBack(rt) {
     await say(rt, BAG.who, pay > 0 ? BAG.paid : BAG.unpaid, S_PERL, P);
 }
 
+/** Somebody asked her how tall he is (connect › favors "dovid"): then today is the day. */
+const wanted = () => { try { return ctx.talk.carrying().some(x => x.f.id === "dovid" && !x.did); } catch (e) { return false; } };
 // ════ 🎤 Dovid Dov on tour ═══════════════════════════════════════════════
 function dovid(rt) {
     const d = rt.data, s3 = d.s3;
     const forced = HALL.forceDovid;
     HALL.forceDovid = null;
     const solo = !partyOn();
-    const ok = solo && !d.law && forced !== false && (forced === true || (!ctx.TEST && ctx.enabled("airport") && Math.random() < TUNE.dovidChance));
+    const ok = solo && !d.law && forced !== false && (forced === true || (!ctx.TEST && ctx.enabled("airport") && Math.random() < (wanted() ? 1 : TUNE.dovidChance)));
     const DV = s3.dv = { phase: ok ? "due" : "none", at: rt.t + (forced ? 1.2 : rand(TUNE.dovidAt[0], TUNE.dovidAt[1])), fans: [], stayT: 0, cheerT: 2, met: false };
     // the VIP carpet's own hotspot stays quiet while he's on it (his takes over)
     const vh = rt.hots.find(h => h.id === "vip");

@@ -515,6 +515,9 @@ async function care(e, opt, alive) {
         if (Math.random() < 0.55) { claim = Math.round(bill * rand(0.4, 0.6)); bill -= claim; claimMsg = `📋 Hillel filed your claim — APPROVED! −${claim} 💰`; }
         else claimMsg = "📋 Hillel's claim DENIED — he doesn't work there anymore. 😬";
     }
+    // (somebody at the hospital, or Dr. Gross, said the next one is on them: features/connect)
+    const theirs = bill > 0 && ctx.connect && ctx.connect.waive ? ctx.connect.waive("hospital", bill) : 0;
+    if (theirs) { bill = 0; claimMsg = "🏥 Somebody already took care of it."; }
     const paid = bill > 0 ? charge(bill) : 0;
     let heartGain = opt.lives || 0, complication = false;
     if (opt.risk && Math.random() < opt.risk) { complication = true; heartGain -= 1; }

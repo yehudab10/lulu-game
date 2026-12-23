@@ -17,10 +17,14 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "road-nights", date: "2026-12-23", kind: "small", emoji: "🎬", title: "A movie in the desert",
+        text: "A drive-in, a lighthouse and a field of balloons, right where the road used to be boring. Go at night. Bubbe's in the film." },
     { id: "casino-buffet", date: "2026-12-23", kind: "small", emoji: "🍲", title: "The buffet is open",
         text: "Mrs. Lefkowitz has the ladle at Resorts Whirled. Kugel, cholent, or everything on one plate. Lukewarm, exactly as promised." },
     { id: "cellar-chair", date: "2026-12-23", kind: "small", emoji: "🥔", title: "Pull up a chair",
         text: "The Potato Cellar has a seat for you now. Laugh, clap, shout something, or tell Shlomo to put you on. Two-drink minimum." },
+    { id: "favors-hen", date: "2026-12-23", kind: "small", emoji: "🥚", title: "Reach under the hen",
+        text: "The pizza man still wants those eggs. The coop at Kugel Acres has three for him. The hen lets you. She looks away, but she lets you.", where: "hw:farm" },
     { id: "car-lots", date: "2026-12-23", kind: "small", emoji: "🏎️", title: "Sal wants to show you around", where: "hw:mazelati",
         text: "Walk into Mazelati: coffee, a very big engine, opinions about your car. Then take one up to the Lookout. Don't scratch it." },
     { id: "farm-at-night", date: "2026-12-23", kind: "small", emoji: "🐐", title: "The farm leaves a light on",

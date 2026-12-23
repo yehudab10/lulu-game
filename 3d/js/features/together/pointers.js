@@ -20,8 +20,7 @@ css("together-ptr", `
   transition: opacity .35s ease; will-change: transform, opacity; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .tg-p .ar { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--c, #E91E63); display: flex; align-items: center;
   justify-content: center; box-shadow: 0 0 0 1.5px rgba(255,255,255,.75); }
-.tg-p .ar i { display: block; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent;
-  border-bottom: 8px solid #fff; margin-top: -2px; transform-origin: 50% 70%; }
+.tg-p .ar i { display: block; width: 9px; height: 11px; background: #fff; clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); transform-origin: 50% 55%; }
 .tg-p .tx { display: flex; flex-direction: column; }
 .tg-p .nm { display: flex; gap: 5px; align-items: baseline; }
 .tg-p .nm span { opacity: .8; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -158,7 +157,8 @@ export function tick(dt, list, dest, on) {
             }
         }
         if (!ok) { p.op = 0; apply(p); continue; }
-        // the arrow: straight at the target in screen terms (up = ahead)
+        // the arrow: straight at the target in screen terms (up = ahead). A dart: a plain triangle looks the same a third of a turn
+        // round, so "behind you" read as "ahead"
         const deg = Math.round(-a * 180 / Math.PI / 5) * 5;
         if (deg !== p.deg) { p.deg = deg; p.ar.style.transform = `rotate(${deg}deg)`; }
         if (Math.abs(pos.x - p.x) > 0.5 || Math.abs(pos.y - p.y) > 0.5) {
