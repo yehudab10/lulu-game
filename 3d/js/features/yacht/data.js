@@ -59,6 +59,8 @@ export const L = {
         "I get seasick, sure. That's how I know we're moving.",
         "You see that man in the tiny sailboat? Never worries. Never waves. I can't stand him.",
         "Starboard is right, port is left, and the kitchen is wherever Shifra says it is."],
+    landed: ["You came by AIR? We have a PLANK.", "There was a lawn chair there. It was my lawn chair.", "Forty years, nothing ever landed on me but gulls. The gulls were quieter.",
+        "Your hat's in the pool. MY hat's in the pool. Whose hat is that?"],
     captainSale: ["I come with the ship. I'm on page two, under 'fixtures'.", "Nobody's bought it yet. I've been captain of a parking space for three years."],
     motty: ["Towel? They're warm. I sit on them.", "I folded one into a swan. It looks like a chicken. The chicken I'm also working on.", "Forty towels. One pool. You couldn't get forty towels IN the pool. I tried on Tuesday."],
     shifra: ["Seltzer? We have flat, almost flat, and Tuesday.", "The kitchen's downstairs, the dining room's upstairs. Whoever drew this never carried soup."],
