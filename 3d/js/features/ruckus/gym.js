@@ -100,7 +100,7 @@ function build(rt) {
     const rp = rt.person("rope", "npcWoman", { x: 4.9, z: -4.2, ry: -0.6 }, { name: "Pessi", colors: { Top: "#26A69A", Bottom: "#37474F" }, post(p, dt, t) { const b = Math.abs(Math.sin(t * 5.2)); p.obj.position.y = b * 0.13; for (const [k, s] of [["Arm_L", -1], ["Arm_R", 1]]) if (p.limbs[k]) { p.limbs[k].rotateX(-0.5 + Math.sin(t * 10.4) * 0.12); p.limbs[k].rotateZ(s * 0.35); } } });
     const loop = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.95, 0.014, 5, 26)), M_("#FFEB3B")); loop.scale.set(0.62, 1.08, 1); loop.rotation.y = -0.6; rt.add(loop); d.loop = loop; d.rp = rp;
     const mu = pool(CROWD.murray), ro = pool(CROWD.rope);
-    rt.hot({ id: "pincus", who: "pincus", x: rt.byId.pincus.home.x, z: rt.byId.pincus.home.z, r: 1.7, label: "📣 Mrs. Pincus", action: r => talk(r) });
+    rt.hot({ id: "pincus", who: "pincus", x: rt.byId.pincus.home.x, z: rt.byId.pincus.home.z, r: 1.7, label: "📣 Talk to Mrs. Pincus", action: r => talk(r) });
     rt.hot({ id: "steps", x: C.x, z: C.z - h - 0.75, r: 1.3, label: () => "🥊 INTO THE RING", action: r => talk(r) });
     rt.hot({ id: "murray", who: "murray", x: W / 2 - 1.5, z: -1.2, r: 1.4, label: "💬 Murray", action: r => r.say("Murray", mu(), { emoji: "🧢", color: "#546E7A", person: r.byId.murray }) });
     rt.hot({ id: "rope", who: "rope", x: 4.9, z: -4.2, r: 1.5, label: "💬 Pessi", action: r => r.say("Pessi", ro(), { emoji: "🤸", color: "#26A69A", person: r.byId.rope }) });

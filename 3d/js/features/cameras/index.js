@@ -351,7 +351,7 @@ function addCase(t) {
         acts: { ruling: async () => { const r = rule(t.id); await say("THE JUDGE", r.dismissed ? K.dismissed : K.upheld(r.n, r.all), { emoji: "👨‍⚖️", color: "#7E57C2" }); } },
         hearings: [{ title: t.where, steps: [
             ["bailiff", K.open(t)], ["borough", pick(K.borough)], { do: "gavel" }, ["judge", K.judgeAsk], { do: "luluToStand" },
-            { choose: { who: "lulu", text: "Your defence:", options: K.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
+            { choose: { who: "lulu", text: "Your defense:", options: K.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
             { do: "ruling" }, { do: "gavel" }, { do: "luluToGallery" },
         ] }],
     });

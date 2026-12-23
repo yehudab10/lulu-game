@@ -484,7 +484,7 @@ function cardBind(el, api) {
     if (w) w.addEventListener("click", () => {
         api.close();
         let ok = false; try { ok = !!(ctx.pins && ctx.pins.pingKind && ctx.pins.pingKind("cityhall", { from: "careers" })); } catch (e) { /* */ }
-        H.toast(ok ? "🏛️ City Hall is on your map." : "🏛️ City Hall is in town.", "", { key: "careers" });
+        H.toast(ok ? "🏛️ City Hall is on your Map." : "🏛️ City Hall is in town.", "", { key: "careers" });
     });
 }
 JOB_EXTRAS.unshift({ id: "election", html: cardHtml, bind: cardBind });

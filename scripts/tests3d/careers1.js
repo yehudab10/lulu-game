@@ -329,7 +329,7 @@ module.exports = {
       await desk("reception"); await pickOpt(/Work here/, "work here");
       await pickOpt(/Take the test · 80/, "take the test");
       const w = await readOut(); await closeAll();
-      t.check(`passed the triage test: the licence in 2 days (${w.trim().slice(-70)})`, /licence comes in 2 days/i.test(w) && !await g(`${C}.has("nurse")`) && await coins() === c0 - 80);
+      t.check(`passed the triage test: the licence in 2 days (${w.trim().slice(-70)})`, /license comes in 2 days/i.test(w) && !await g(`${C}.has("nurse")`) && await coins() === c0 - 80);
       // a reference skips the wait (purpose's sem letter — stubbed here: purpose's stage 3e isn't in yet)
       await g(`(window.__pp = ctx.purpose, ctx.purpose = Object.assign({}, ctx.purpose || {}, { reference: () => true }), true)`);
       await desk("reception"); await pickOpt(/Work here/, "work here");

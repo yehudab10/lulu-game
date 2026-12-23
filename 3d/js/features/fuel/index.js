@@ -222,7 +222,7 @@ on("boot", () => {
     try {
         if (!ctx.pins || !ctx.pins.add) return;
         for (const p of PINS) ctx.pins.add({ id: p.id, lap: p.lap, cat: "help", icon: p.icon || "⛽", name: p.name, sub: p.sub, group: "highway" });
-        for (const t of ["midwood", "lakewood"]) ctx.pins.add({ id: `${t}:charger`, town: t, spot: "cityhall", cat: "help", icon: "🔋", name: "Shlepercharger (kerbside)", sub: "🔋 charging · outside city hall", group: t });
+        for (const t of ["midwood", "lakewood"]) ctx.pins.add({ id: `${t}:charger`, town: t, spot: "cityhall", cat: "help", icon: "🔋", name: "Shlepercharger (curbside)", sub: "🔋 charging · outside city hall", group: t });
     } catch (e) { /* no pins */ }
 });
 

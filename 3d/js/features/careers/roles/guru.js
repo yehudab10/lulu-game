@@ -118,7 +118,7 @@ export default {
           opts: [
             { t: "💡 \"Their friends! It's friends all the way down.\"", q: "well", say: "\"Friends all the way down.\" He signs. You have a downline. It's Yossi. Yossi has no friends left." },
             { t: "🤷 \"…Their cousins?\"", q: "okay", say: "\"I do have a LOT of cousins.\" He takes a brochure. And six more for the cousins." },
-            { t: "🧮 Do the maths on the board", q: "bad", say: "The numbers go up. And up. By row twelve it's more people than Brooklyn. Everybody leaves." },
+            { t: "🧮 Do the math on the board", q: "bad", say: "The numbers go up. And up. By row twelve it's more people than Brooklyn. Everybody leaves." },
           ] },
     ],
 };

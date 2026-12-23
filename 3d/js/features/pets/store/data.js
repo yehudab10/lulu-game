@@ -74,7 +74,7 @@ export const L = {
         rabbit: ["A rabbit looks worried so you don't have to.", "Rabbits: all ears, no follow-through."],
         hamster: ["The hamster runs all night and gets nowhere. He says he's fine.", "A hamster is a pocket with opinions."],
         turtle: ["The turtle has been about to do something since Tuesday.", "A turtle is never late. Everyone else is early."],
-        any: ["They're all my favourite. I tell each one separately."],
+        any: ["They're all my favorite. I tell each one separately."],
     },
     // the tie-in: Kugel Acres, the farm on the highway (ci/farm)
     farm: [

@@ -135,7 +135,7 @@ function actField(m, n, row) {
 function fieldsOf(m, card) {
     const n = card.node;
     switch (card.kind) {
-        case "app": return [T("name", "Its name", n.name, 30), { key: "glyph", label: "Its picture", type: "icon", v: n.icon ? n.icon.glyph : "" }, { key: "colour", label: "Its colour", type: "colour", v: n.icon && n.icon.colour ? n.icon.colour : "" }, T("about", "What it does, in a sentence", n.about || "", 160)];
+        case "app": return [T("name", "Its name", n.name, 30), { key: "glyph", label: "Its picture", type: "icon", v: n.icon ? n.icon.glyph : "" }, { key: "colour", label: "Its color", type: "colour", v: n.icon && n.icon.colour ? n.icon.colour : "" }, T("about", "What it does, in a sentence", n.about || "", 160)];
         case "note": return [T("text", "A note to yourself (the app ignores it)", n.text, 120)];
         case "var": return [N("name", "Its name", n.name), W("init", "It starts as", n.init)];
         case "set": return [P("target", "Which variable", n.target), W("value", "It becomes", n.value)];
@@ -161,13 +161,13 @@ function fieldsOf(m, card) {
         case "text": return [W("a0", "What it says", a[0]), STY("a1", a[1], TEXT_STYLES)];
         case "button": return [W("a0", "What it says", a[0]), STY("a1", a[1], BUTTON_STYLES), actField(m, n, false)];
         case "row": return [W("a0", "What it says", a[0]), W("a1", "Smaller words under it", a[1], true), W("a2", "On the right", a[2], true), actField(m, n, true)];
-        case "input": return [P("bind", "The variable she types into", n.bind), W("a0", "The grey hint inside", a[0], true)];
+        case "input": return [P("bind", "The variable she types into", n.bind), W("a0", "The gray hint inside", a[0], true)];
         case "number": return [P("bind", "The variable it changes", n.bind), P("a0", "Smallest", a[0], true), P("a1", "Biggest", a[1], true), P("a2", "In steps of", a[2], true)];
         case "toggle": return [P("bind", "The variable it turns on and off", n.bind), W("a0", "What it says", a[0])];
         case "slider": return [P("bind", "The variable it changes", n.bind), P("a0", "Smallest", a[0]), P("a1", "Biggest", a[1]), P("a2", "In steps of", a[2], true)];
         case "pick": return [P("bind", "The variable that holds the choice", n.bind), P("a0", "The choices", a[0], false, 'like  ["Easy", "Hard"]')];
         case "progress": return [P("a0", "How full", a[0]), P("a1", "Out of (leave empty for 1)", a[1], true)];
-        case "icon": return [a[0] && a[0].t !== "str" ? P("a0", "Which picture", a[0]) : { key: "a0", label: "Which picture", type: "icon", v: a[0] ? a[0].v : "" }, a[1] && a[1].t !== "str" ? P("a1", "Its colour", a[1], true) : { key: "a1", label: "Its colour", type: "colour", v: a[1] ? a[1].v : "" }];
+        case "icon": return [a[0] && a[0].t !== "str" ? P("a0", "Which picture", a[0]) : { key: "a0", label: "Which picture", type: "icon", v: a[0] ? a[0].v : "" }, a[1] && a[1].t !== "str" ? P("a1", "Its color", a[1], true) : { key: "a1", label: "Its color", type: "colour", v: a[1] ? a[1].v : "" }];
         case "columns": return [P("a0", "How many side by side (1 to 6)", a[0])];
     }
     return [];

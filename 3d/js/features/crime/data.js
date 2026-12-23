@@ -196,7 +196,7 @@ export const LINES = {
         dealer: "YANKY THREE-CUPS",
         spot: "🥄 \"Find the kugel!\"",
         pitch: ["Find the kugel, win the kugel! Three cups, one kugel, NO tricks!", "Step right up, sweetheart. Even Berel wins, and Berel is NOT smart.", "Keep your eye on the kugel. The KUGEL. Not my sleeves."],
-        hiPartner: ["My favourite partner! Again? The marks LOVED you.", "Ah, the professional. Shift's open if you want it."],
+        hiPartner: ["My favorite partner! Again? The marks LOVED you.", "Ah, the professional. Shift's open if you want it."],
         play: "🎲 Play — just for fun (nobody ever wins)", report: "📞 Report him (911)", shill: "🤝 Be his shill — split the take", leave: "🚶‍♀️ Walk away",
         shuffle: ["Round and round she goes…", "Watch closely. CLOSELY.", "Faster than a bochur at a kiddush!"],
         which: "Where's the kugel?", cups: ["⬅️ Left", "⬆️ Middle", "➡️ Right"],
@@ -260,7 +260,7 @@ export const LINES = {
         lulu: ["HEY! That's not yours!", "Drop the box, buddy!"],
     },
     tags: {
-        tip: ["Mattresses on the kerb, {street}. Tags still on. Rip all {n} before the sanitation truck. Don't ask why. — F.", "Job for you: {n} mattresses on {street}. The tags. ALL of them. Quick. — F."],
+        tip: ["Mattresses on the curb, {street}. Tags still on. Rip all {n} before the sanitation truck. Don't ask why. — F.", "Job for you: {n} mattresses on {street}. The tags. ALL of them. Quick. — F."],
         spot: "🏷️ RIP THE TAG", short: "RIP",
         rip: ["*RRRRIIIIP*", "*RIIIP* …under penalty of LAW!", "*rrrip* ...free at last."],
         gasp: ["Did she just—", "THE TAG?!", "Under PENALTY OF LAW, young lady!", "Somebody call somebody!"],

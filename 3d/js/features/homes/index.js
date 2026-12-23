@@ -508,7 +508,7 @@ const GREET_BY_NAME = ["{who}! It's {who}! Come here, let me look at you!", "Oh,
 function doorLine(home, sc, rec) {
     const sd = sc.def, R = lifeRng(lifeHash(home.key + sc.seed));
     const heard = sd.heard && sd.heard.length ? sd.heard[Math.floor(R() * sd.heard.length)] : "";
-    const op = home.neighbour ? "Your next-door neighbours." + (opinion(rec, home) === "loves" ? " They adore you." : "") : OPINION_LINE[opinion(rec, home)] || "";
+    const op = home.neighbour ? "Your next-door neighbors." + (opinion(rec, home) === "loves" ? " They adore you." : "") : OPINION_LINE[opinion(rec, home)] || "";
     const people = presentCast(home, sc, sc.w).filter(k => KINDS[k] && !KINDS[k].animal);
     const who = !people.length ? "The lights are off. Nobody's home… probably." : "";
     return [heard || who, op].filter(Boolean).join(" ") || `${home.cast.length} live here. The lights are ${isNight() ? "on" : "off"}.`;

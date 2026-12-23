@@ -142,8 +142,8 @@ export const L = {
     ],
     row: "💼 Ask about being a broker",
     rowHeld: r => `💼 My broker job (${r})`,
-    needLicence: "To sit in this chair you need the licence. The exam's right here: one mock client, I watch. 120 coins a try.",
-    examRow: fee => `📜 Take the licence exam (${fee} 💰)`,
+    needLicence: "To sit in this chair you need the license. The exam's right here: one mock client, I watch. 120 coins a try.",
+    examRow: fee => `📜 Take the license exam (${fee} 💰)`,
     examTomorrow: "Twice in an hour? Come back when you've slept on it. I'll still be here. With the mug.",
     examBroke: fee => `The exam is ${fee} coins. The exam does not take IOUs. I asked.`,
     examHi: "Okay. I'm the client. Pretend I'm a nervous man with an envelope. (He holds up an envelope. It's his lunch.)",
@@ -263,7 +263,7 @@ export const L3 = {
     meetSay: { well: "The books back it. Fine. That's not alpha, that's homework. I'll take homework.", okay: "Spread around. Safe. Boring. Alpha is never boring. But okay.", bad: "ALL IN? (He likes it. That's the worrying part.)" },
     redeemHi: (who, nav) => `${who} sits down. "We're at ${nav}. I'd like my money back, please. All of it. By Monday."`,
     redeemOpts: ["💸 Pay him out — and say sorry", "🗣️ 'Stay. It's a dip. Here's why.'", "🙈 'The money's… tied up.'"],
-    redeemSay: ["A sorry AND a cheque? Nobody does both. I might come back.", "A dip. Okay. I'll give it till Pesach. Then I'm a different man.", "Tied UP? Money doesn't have arms. (He leaves. He tells everyone at kiddush. No — at the bakery.)"],
+    redeemSay: ["A sorry AND a check? Nobody does both. I might come back.", "A dip. Okay. I'll give it till Pesach. Then I'm a different man.", "Tied UP? Money doesn't have arms. (He leaves. He tells everyone at kiddush. No — at the bakery.)"],
     pitchHi: who => `${who} sits down. "I hear you're the fund to be in. Convince me."`,
     pitchOpts: ["📊 The real numbers — the ups AND the downs", "📈 Just the good months", "💎 'We never lose. Ever.'"],
     pitchSay: ["Downs too? Honest! I'm in. A little. Honesty gets a little.", "Nice months. Where's March? …Fine. I'm in. Less.", "Never? (He's in. All of it. That's a lot of money to never lose.)"],
@@ -395,7 +395,7 @@ export const L5 = {
     shmeerOk: "(The file goes in the wrong drawer. The wrong drawer is very full.)",
     shmeerBad: "(Mr. Shmeer was wearing a wire. Of course he was. Now it's BRIBERY too.)",
     subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come explain your ${play}. Bring your tape. Bring a sandwich. It's a long hearing."`,
-    pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favourite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
+    pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favorite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
 };
 
 // ── LANDING 7: THE BOILER ROOM (roadmap 77 B, the owner 2026-12-21: "some wolf of wall street culture… without the sexual
@@ -413,7 +413,7 @@ export const BOILER = {
     speech: [
         "Listen up! Out there is a man with a phone and a dream. You are the dream. The phone is ours. The DREAM IS OURS. Dial!",
         "Nobody here was born rich. Except Shloimy. Shloimy, sit down. Everybody else: the phone is your mother. CALL YOUR MOTHER.",
-        "I want to hear that bell so much the neighbours complain. The neighbours already complain. I want MORE complaints!",
+        "I want to hear that bell so much the neighbors complain. The neighbors already complain. I want MORE complaints!",
     ],
     chantAsk: "The whole floor stands up and drums on the desks. Mr. Shtick points at you. Your line:",
     chant: ["🥁 \"DIAL! SMILE! CLOSE!\"", "🥁 \"GLITZ! GLITZ! GLITZ!\"", "🙈 Mouth the words. Very quietly."],
@@ -462,7 +462,7 @@ export const BOILER = {
     passTook: "He slides it across like a secret. It has a sticker of a fish on it.",
     /** the firm's own pass: Mr. Feivish, to a broker of rank 3 (it still pays — by mail, like a real tag) */
     firmPass: "Mr. Feivish hands you a little white box. \"The firm's Easy-Peasy. For client visits in the city. It still bills — to YOU. By mail. That's a perk.\"",
-    noLicence: "A licence? No? Then you're a person with a phone, and a person with a phone is a crank call. Get licensed at the investment desk — Nickel & Dime, next door. Then come back and DIAL.",
+    noLicence: "A license? No? Then you're a person with a phone, and a person with a phone is a crank call. Get licensed at the investment desk — Nickel & Dime, next door. Then come back and DIAL.",
     roomAsk: "Mr. Shtick looks up from his glass office. \"A licensed broker! Grab a phone. The script's on the wall. The bell's by the door. The coffee is a lie.\"",
     sheetHead: "CALL SHEET",
 };

@@ -27,7 +27,7 @@ export const CORP = {
     unit: "jobs",
     uniform: [
         { id: "corp_blazer", slot: "top", color: "#1E3A5F", name: "Office blazer", icon: "🧥", line: "Navy. It has a pocket for a pen and a pocket for the pen's cap." },
-        { id: "corp_skirt", slot: "skirt", color: "#37474F", name: "Office skirt", icon: "👗", line: "Long, grey, and it does not wrinkle. It has been sat on through four meetings." },
+        { id: "corp_skirt", slot: "skirt", color: "#37474F", name: "Office skirt", icon: "👗", line: "Long, gray, and it does not wrinkle. It has been sat on through four meetings." },
         { id: "corp_shoes", slot: "shoes", color: "#212121", name: "Office flats", icon: "🥿", line: "Black. Quiet on the carpet. Loud on the stairs." },
         { id: "corp_badge", slot: "acc", shape: "career_corp", color: "#F2B705", name: "Lanyard and the badge", icon: "🪪", line: "A badge that opens one door. It's the supply closet. It's a good closet." },
     ],

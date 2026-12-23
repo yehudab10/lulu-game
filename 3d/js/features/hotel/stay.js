@@ -99,7 +99,7 @@ export async function deskTalk(rt, stays, SAVE) {
         const left = Math.max(0, s.until - Date.now()), hrs = Math.floor(left / 3600000), mins = Math.round(left % 3600000 / 60000);
         const opts = ["Go up" + small(s.kind === "day" ? `the tube to room ${s.room} · ${hrs}h ${mins}m left` : `the tube to room ${s.room}`)];
         const conc = rt.data.concierge;
-        if (conc) opts.push("The concierge" + small("one favour a real day: specials · a cab · a wake-up call"));
+        if (conc) opts.push("The concierge" + small("one favor a real day: specials · a cab · a wake-up call"));
         opts.push("Check out" + small("the room's gone; nothing back"), "Just say hi");
         const i = await rt.choose(who, s.suite ? LINES.deskSuite(s.room) : LINES.deskBack(s.room), opts, opt);
         if (i === 0) return up(rt);

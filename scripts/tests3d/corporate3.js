@@ -103,7 +103,7 @@ module.exports = {
       t.check("🏛️ as a clerk (rung 2): no company business at the window", !(await g(`${CD}.links.offer()`)));
       await g(`(${D}.S().roles.corp.rank = 3, true)`);
       const off = await g(`${CD}.links.offer()`);
-      t.check("🏛️ as a manager: the Permits window offers her company's business (one labelled row)", /Nebech Mutual's licence renewal/i.test(off || ""), off);
+      t.check("🏛️ as a manager: the Permits window offers her company's business (one labelled row)", /Nebech Mutual's license renewal/i.test(off || ""), off);
       const owes0 = await g(`${C}.books("nebech").owes`);
       await g(`(${CD}.LK.force.pick = "well", true)`);
       const fake = `({ choose: async () => 0, say: async () => 0 })`;

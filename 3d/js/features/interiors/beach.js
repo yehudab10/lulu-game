@@ -275,7 +275,7 @@ export default defineInterior({
             rt.bubble(pick(["boing!", "bonk!", "whee!"]), d.ball, 1.0, { yOff: 0.7, size: 0.5, color: "#FF4081" });
         } });
         rt.hot({ id: "cabana", spot: "cabana", r: 1.5,
-            label: () => (ctx.G.hearts >= ctx.G.maxHearts ? "⛱️ Cabana (hearts full ✓)" : `⛱️ Rest & heal · 💰${HEAL_FEE}`), action: restHeal });
+            label: () => (ctx.G.hearts >= ctx.G.maxHearts ? "⛱️ Cabana (hearts full ✓)" : `⛱️ Rest & heal · ${HEAL_FEE} 💰`), action: restHeal });
 
         // ── ambient: Heshy's cannonballs, the big wave ──
         rt.every(6, 11, rt => { rt.data.cannon = 1.1; tone(160, 0.18, "sine", 0.06, 90); }, { first: rand(5, 9) });

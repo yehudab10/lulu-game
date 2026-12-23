@@ -82,7 +82,7 @@ module.exports = {
     // ── TIP ──
     const tip = await g(`ctx.secrets.choose(${JSON.stringify(kb)}, "reporter")`);
     t.check("tip the Shmooze", tip.ok && (await g(`ctx.secrets.tips().length`)) === 1);
-    const chat = await g(`(ctx.react && ctx.react.chat ? ctx.react.chat() : []).map(x => x.text || "").filter(x => /THE SHMOOZE: Neighbours stunned/.test(x)).length`);
+    const chat = await g(`(ctx.react && ctx.react.chat ? ctx.react.chat() : []).map(x => x.text || "").filter(x => /THE SHMOOZE: Neighbors stunned/.test(x)).length`);
     t.check("the group chat runs it", chat >= 1, chat);
 
     // ── CUT: capped by the real week ──

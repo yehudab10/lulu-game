@@ -145,7 +145,7 @@ export const ROWS = [
     // ── 🏘️ the realtor: a big win gets around → he texts the listing board (a lead) ──
     { id: "realtorWin", who: "realtor", where: "text", cap: { days: 7 }, adult: true,
       when: c => !!c.word("bigwin", 2),
-      line: c => `Mendel Brick here. Word is you hit ${fmt(c.word("bigwin", 2).win)} 💰. A girl with that kind of money shouldn't live with her mother. Today's listings are on my board — I put us on your map. 🏘️`,
+      line: c => `Mendel Brick here. Word is you hit ${fmt(c.word("bigwin", 2).win)} 💰. A girl with that kind of money shouldn't live with her mother. Today's listings are on my board — I put us on your Map. 🏘️`,
       effect: (c, A) => A.ping("midwood:realty"),
       knows: () => "heard about your big win — wants you in a house" },
 
@@ -182,9 +182,9 @@ export const ROWS = [
     // ── 🍭 the shul: she owns a home in this town → a neighbour now (a line only — nothing holy is a reward) ──
     { id: "candyLocal", who: "candy", where: "shul", person: ["candy"], cap: { days: 3 },
       when: c => !!c.local(),
-      line: () => "Wait — you BOUGHT on this block? Then you're a neighbour. Neighbours get a seat by the window and the good gossip.",
+      line: () => "Wait — you BOUGHT on this block? Then you're a neighbor. Neighbors get a seat by the window and the good gossip.",
       effect: () => { },
-      knows: () => "you're a neighbour now — the window seat" },
+      knows: () => "you're a neighbor now — the window seat" },
 
     // ── 🛎️ the King Dovid (features/ilhotel): word travels between grand hotels — a TKA suite guest, or a business-class
     //    flyer, gets the suite at the room's price at the desk (ilhotel's desk takes the offer: `take("ilLobby")`) ──

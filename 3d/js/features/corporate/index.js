@@ -158,7 +158,7 @@ on("boot", () => {
     if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "BILLING FRAUD", name: "BILLING FRAUD (PAPER)", weight: 2,
         cop: ["Forty-five sessions? The notes say forty-one. You're coming with me.", "The auditor sends her regards. And a highlighter."],
         lulu: ["It was a ROUNDING error!", "The tablet said forty-five! …The tablet said forty."],
-        defense: "Your Honour, my client was confused by form 22-B. Everyone is confused by form 22-B." });
+        defense: "Your Honor, my client was confused by form 22-B. Everyone is confused by form 22-B." });
 });
 export function workDone(co, id, q) {
     SAVE.n.work = (SAVE.n.work | 0) + 1;
@@ -440,7 +440,7 @@ function shopsNow() {
     const name = x => String(x.shopName || x.name || "").replace(/[^\w '&.-]/g, "").slice(0, 22);
     let out = [];
     try { out = P.mine().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "Your shop", mine: true })); } catch (e) { out = []; }
-    try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbour's shop", mine: false }))); } catch (e) { /* */ }
+    try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbor's shop", mine: false }))); } catch (e) { /* */ }
     return out.filter(x => x.label);
 }
 // (ci/careers-world's family: ctx.careers.family.partner() → { member, talked, … } — read only; "talked" = she talked in court)

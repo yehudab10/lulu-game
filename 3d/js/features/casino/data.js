@@ -125,7 +125,7 @@ export const CAST = {
 
 export const LINES = {
     hello: [
-        "Welcome to Resorts Whirled! No windows, no clocks. Time is a rumour here.",
+        "Welcome to Resorts Whirled! No windows, no clocks. Time is a rumor here.",
         "Welcome, welcome! The slots are hot, the buffet is lukewarm, the carpet is a crime.",
         "Come in, come in! You look lucky. I say that to everyone. Statistically, I'm right sometimes.",
     ],
@@ -220,7 +220,7 @@ export const LINES = {
         full: "That's enough chips for one spin.",
     },
     host2: {
-        byName: n => [`${n}! My favourite! Don't tell the others. They're also my favourite.`, `${n}! The usual? We don't have a usual. But for you, we'd invent one.`, `${n} is in the building! Somebody tell the machines to behave.`],
+        byName: n => [`${n}! My favorite! Don't tell the others. They're also my favorite.`, `${n}! The usual? We don't have a usual. But for you, we'd invent one.`, `${n} is in the building! Somebody tell the machines to behave.`],
         tierUp: (n, t) => `${n}! Congratulations — you're ${t} now. It's a card. It does nothing. Everybody wants one.`,
         psst: n => `Psst — ${n}! A word, when you have a minute?`,
         invite: (n, hotel, nights, suite) => `${n}, between us: you've been very good to this building. So — ${suite ? "the SUITE" : "a room"} at ${hotel}, ${nights > 1 ? nights + " nights" : "tonight"}, on the house. Room service, the pool over the runway. Live a little.`,

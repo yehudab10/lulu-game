@@ -63,10 +63,10 @@ export const PROGRAMMES = {
     // handover, the pager, the vending machine — never on a patient, an illness, a body or a family; nothing graphic.
     // The patient in class is Mr. Felt, a cloth practice dummy.
     nursing: {
-        id: "nursing", icon: "🩺", name: "Nursing (R.N.)", short: "the nursing programme", sw: "nursing",
+        id: "nursing", icon: "🩺", name: "Nursing (R.N.)", short: "the nursing program", sw: "nursing",
         tuition: 250, classes: ["chart", "vitals", "handover", "longshift"],
-        diploma: ["NURSING PIN", "Registered Nurse Programme", "Four classes. She wrote all of it down."],
-        pitch: "Nursing. Four classes, then the hospital's own licence test. 250 💰. The pin is real. The patient is cloth. Be nice to him anyway.",
+        diploma: ["NURSING PIN", "Registered Nurse Program", "Four classes. She wrote all of it down."],
+        pitch: "Nursing. Four classes, then the hospital's own license test. 250 💰. The pin is real. The patient is cloth. Be nice to him anyway.",
         gradLine: "Take that to the hospital's front desk. They know. Mrs. Pollak called ahead. She always calls ahead.",
     },
 };
@@ -104,7 +104,7 @@ export const CLASSES = {
             { ask: "Pump it up. Let it down slowly. You watch:", opts: [["👀 The dial, all the way down", 1], ["📟 Your pager", 0], ["🪟 The window, confidently", 0]], yes: "The dial, the whole way. One eighteen over seventy-six. He's very relaxed. He's made of cloth.", no: "No. The dial. The number happened while you were looking away. Now nobody knows it." },
             { ask: "You have the number. Now:", opts: [["📝 On his chart. Now. With the time.", 1, "chart"], ["✋ On the back of your hand", 0], ["🧠 You'll remember it", 0]], yes: "On the chart, with the time. Mr. Felt thanks you. I'm translating.", no: "No. The chart. I'll write it this once. Watch where the time goes." },
         ],
-        close: { A: "Three for three. Mr. Felt would recommend you. He recommends everyone. Still.", B: "Two of three. Practise on a cousin. Ask the cousin first.", F: "See me. Mr. Felt will be here. He's always here." },
+        close: { A: "Three for three. Mr. Felt would recommend you. He recommends everyone. Still.", B: "Two of three. Practice on a cousin. Ask the cousin first.", F: "See me. Mr. Felt will be here. He's always here." },
     },
     handover: {
         prog: "nursing", code: "NUR 120", name: "Handover: Say It In Order", prof: "pollak", kind: "hand",
@@ -316,7 +316,7 @@ Object.assign(CLASSES, {
             { title: "START WITH WHAT THEY LOVE", say: "Start with what they love. If she loves trains, the plan has trains in it. If the plan has no trains, it's a plan for somebody else.", doodle: "heart", lines: ["Ask the child", "Ask the family", "Watch", "THEN write"] },
             { title: "GOALS SHE'D PICK", say: "Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a goal for the chair, not for her.", doodle: "star", lines: ["Ask for help: yes", "Ask for a break: yes", "Say no: YES", "Sit still: for whom?"] },
         ],
-        open: "The plan. You've read eleven pages of mine every session. Tonight you find out why. I apologise in advance.",
+        open: "The plan. You've read eleven pages of mine every session. Tonight you find out why. I apologize in advance.",
         ask: "Paddles. Green: it goes in the plan. Red: it doesn't.",
         rounds: [
             { ask: "\"She will learn to say NO, and be listened to.\" In the plan?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. It's the first goal. Everything else is safer after it.", no: "DO! If she can't say no, nothing else in the plan is really a yes." },
@@ -393,7 +393,7 @@ export const MATES = [
 /** The Registrar's own words for the school (her 4:07 jokes stay hers: storefronts/data.js). */
 export const L = {
     greet: "Registration is open. Registration is always open. What'll it be?",
-    rowEnrol: "🎓 Enrol in a programme",
+    rowEnrol: "🎓 Enroll in a program",
     rowMine: n => `🎓 My classes (${n})`,
     rowTime: "🕓 Ask what time it is",
     none: "You're not enrolled in anything. That's how most people start.",

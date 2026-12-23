@@ -15,6 +15,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/core/camera.js                         chase / far / Lulu's-eyes cams + cinematic()/follow() helpers
   js/core/screens.js                        title, pause overlay, controls, settings
   js/core/dialog.js                         visual-novel dialogue box: say() / choose() / script()
+  js/core/labels.js                         one way to write a price (a drawn coin + the number) and a person ("Talk to …"), on choices and the ✋ line
   js/core/people.js                         animate Blender-built people (walk, wave, talk, cheer, sit, dance)
   js/core/sets.js                           self-contained 3D scenes for interiors/minigames (makeSet, makeRoom, textPlane)
   js/core/platform.js                       PS5 / console / TV detection, TV mode

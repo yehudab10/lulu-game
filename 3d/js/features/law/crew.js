@@ -666,7 +666,7 @@ export function bailOut(uid) {
     const f = friendsInside(true).find(x => x.uid === uid);
     if (!f) return "She's not in a cell here.";
     if (!f.bail) return "No bail set yet.";
-    if (wallet.coins < f.bail) return `Bail's 💰${f.bail} — you're short.`;
+    if (wallet.coins < f.bail) return `Bail's ${f.bail} 💰 — you're short.`;
     C.helpSent = { target: uid, k: "bail", amt: f.bail, at: now() };
     P().sendEvent("pzh", uid, "bail", f.bail);
     return "";

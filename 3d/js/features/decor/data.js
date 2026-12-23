@@ -89,7 +89,7 @@ export const SLOTS = [
         { id: "road", icon: "🛣️", name: "Road-map play rug", price: 110, set: "road", desc: "Dina's toy cars are not allowed on it. They're on it." },
         { id: "zebra", icon: "🦓", name: "Faux zebra rug", price: 180, desc: "No zebras were harmed. It's polyester." },
         { id: "shag", icon: "🟪", name: "Purple shag", price: 260, set: "disco", desc: "You will lose earrings in here. Worth it." },
-        { id: "arcade_rug", icon: "💗", name: "Pixel-heart rug", price: 0, earned: true, desc: "Won at the arcade. Eight-bit hearts. Ten-out-of-ten cosy." },
+        { id: "arcade_rug", icon: "💗", name: "Pixel-heart rug", price: 0, earned: true, desc: "Won at the arcade. Eight-bit hearts. Ten-out-of-ten cozy." },
         { id: "coney_pretzel", icon: "🥨", name: "The pretzel rug", price: 0, earned: true, desc: "Won on the boardwalk. The salt is embroidered. She checked. Twice." },
         { id: "arcade_ticketrug", icon: "🎟️", name: "Ticket-roll rug", price: 0, earned: true, desc: "Looks like a strip of arcade tickets. Worth zero tickets. Priceless." },
         { id: "arcade_beachrug", icon: "🏖️", name: "Beach-towel rug", price: 0, earned: true, desc: "Won at the arcade in summer. Sand not included. Sand included anyway." },
@@ -152,7 +152,7 @@ export const LINES = {
     luluBroke: ["My wallet says no. My heart says yes. My wallet wins.", "Not enough coins… back to the road!", "Ugh. Need more gelt."],
     imaBuy: {
         any: ["Very nice, mamele! Now clean your room.", "Who's paying for— oh, YOU are. Mazel tov!", "Beautiful! Did you dust first?"],
-        disco: ["A DISCO BALL? In MY house?!", "Lulu, the neighbours can see it from the STREET."],
+        disco: ["A DISCO BALL? In MY house?!", "Lulu, the neighbors can see it from the STREET."],
         flock: ["TWELVE flamingos? Mr. Pinsky called. TWICE."],
         massage: ["Abba hasn't gotten up since it arrived. Thank you, I think?"],
         bubbe: ["Bubbe's portrait! Oy, she'll be so proud. Take a picture for her!"],

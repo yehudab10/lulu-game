@@ -61,7 +61,7 @@ export const CORNER = {
     sign: ["COSTUMES", "BY THE HOUR", "(NO REFUNDS. NO QUESTIONS)"], who: "🧵 Kalmen", emoji: "🧵",
     label: (a, b) => `🥯 WORK THE CORNER: ${a}–${b} 💰`, short: "BAGEL",
     ask: "I've got one bagel left. A minute and a half on the corner. You pose, they tip, I take my cut. Don't sit down in it.", slow: "Again? The tourists have all got a bagel by now. It pays less. But it pays.",
-    yes: fee => `Rent the bagel: ${fee}`, no: "Not today", broke: fee => `It's ${fee} to rent. I don't do credit. I did credit ONCE.`,
+    yes: fee => `Rent the bagel · ${fee} 💰`, no: "Not today", broke: fee => `It's ${fee} to rent. I don't do credit. I did credit ONCE.`,
     busy: { on: "You're IN the bagel, sweetheart.", chase: "With police behind you? In MY bagel?", job: "You've got a job on already. One hat at a time.", eve: "Tonight? They're packed in like herring. There's no room for a bagel." },
     go: ["Go where they're waving! Smile! The bagel can't, so YOU have to."], again: ["More! They came all the way from Ohio!"],
     call: ["Look! A BAGEL!", "Over here! Bagel lady!", "Can we get one with the bagel?", "Harriet, get the camera, it's a bagel!"],

@@ -152,7 +152,7 @@ addApp({
         // (🎨 Paint & Pray: one row here while she's wanted — it isn't an app of its own any more; at the TOP, it's what a
         //  wanted player opened Jobs for — at the bottom it was under the jobs she can't take while wanted)
         const paint = ctx.law && ctx.law.wanted > 0 && ctx.streets && ctx.streets.paint && ctx.streets.paint.nearest && !partyOn();
-        if (paint) html = `<button class="btn lp-row" id="lpPaint"><span class="lp-av" style="--c:#EC407A">🎨</span><span class="lp-tx"><b>Paint & Pray</b><small>Wanted? A new colour and the cops lose you.</small></span></button>` + html;
+        if (paint) html = `<button class="btn lp-row" id="lpPaint"><span class="lp-av" style="--c:#EC407A">🎨</span><span class="lp-tx"><b>Paint & Pray</b><small>Wanted? A new color and the cops lose you.</small></span></button>` + html;
         el.innerHTML = html;
         const pb = el.querySelector("#lpPaint");
         if (pb) pb.addEventListener("click", () => api.open("paint"));
@@ -178,7 +178,7 @@ addApp({
         let n = null, cost = 30;
         try { n = inCarNow() || (ctx.foot && ctx.foot.active) ? p.nearest() : null; cost = p.cost(); } catch (e) { n = null; }
         const w = (ctx.law && ctx.law.wanted) || 0;
-        el.innerHTML = `<div class="lp-card lp-paint"><span class="lp-av">🙏</span><span class="lp-tx"><b>Moishe's Paint &amp; Pray</b><small>A drive-through respray: new colour, fixed tyres, and the cops forget you</small></span></div>
+        el.innerHTML = `<div class="lp-card lp-paint"><span class="lp-av">🙏</span><span class="lp-tx"><b>Moishe's Paint &amp; Pray</b><small>A drive-through respray: new color, fixed tires, and the cops forget you</small></span></div>
             <div class="lp-dist">${n ? `<small>the nearest booth</small><b>${miles(n.dist)}</b><small>up the road</small>` : `<small>no booth on this stretch</small><b>🛣️</b><small>keep driving</small>`}</div>
             <p class="lp-note">A respray costs <b>${cost} coins</b>.${w ? ` It clears your ${"★".repeat(w)} too!` : ""}</p>`;
     },

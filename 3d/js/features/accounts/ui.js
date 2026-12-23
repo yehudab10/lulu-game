@@ -249,7 +249,7 @@ export function accountCard(back) {
     rows.push({ label: `Back ${glyph("back")}`, id: "acctBack", cls: "alt", action: () => back() });
     const sub = S.off ? "You deleted your online account. Pick a name to make a new one."
         : name ? `Other players see you as <b>${badgeHtml(name)}</b>.${badgeOf(name) ? ` <span class="fine">${BADGE_WHY[badgeOf(name).id] || ""}</span>` : ""}` : A.on ? "You don't have a name yet." : "You don't have a name yet. You can pick one when you're online.";
-    return H.showScreen(`<h2>🪪 Your name</h2><p>${sub}</p><p class="fine">${S.hide ? "Other players show as a colour and a number." : "Names are checked, and you can report one from a player's page."}</p>`,
+    return H.showScreen(`<h2>🪪 Your name</h2><p>${sub}</p><p class="fine">${S.hide ? "Other players show as a color and a number." : "Names are checked, and you can report one from a player's page."}</p>`,
         rows, { onBack: () => back(), cls: "acct-card" });
 }
 function deleteCard(back) {

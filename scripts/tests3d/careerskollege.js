@@ -103,17 +103,17 @@ module.exports = {
     await step("enrol", async () => {
       await useHot("registrar");
       let o = await opts();
-      t.check(`rule 13: the Registrar ASKS — enrolling is a row among her own, her 4:07 joke kept (${JSON.stringify(o)})`, /Enrol in a programme/.test(o[0] || "") && o.some(x => /what time/.test(x)) && o.some(x => /Not now/.test(x)));
+      t.check(`rule 13: the Registrar ASKS — enrolling is a row among her own, her 4:07 joke kept (${JSON.stringify(o)})`, /Enroll in a program/.test(o[0] || "") && o.some(x => /what time/.test(x)) && o.some(x => /Not now/.test(x)));
       await shots("registrar", 30);
       await pickOpt(/what time/); await t.frames(8);
       t.check(`…"4:07" (${(await dlgText()).slice(0, 60)})`, /4:07/.test(await dlgText()));
       await next();
       const c0 = await coins();
-      await pickOpt(/Enrol in a programme/);
+      await pickOpt(/Enroll in a program/);
       o = await opts();
       t.check(`the catalogue: ${JSON.stringify(o)}`, o.some(x => /Behavior Technician Certificate · 120/.test(x)));
       await pickOpt(/Behavior Technician Certificate/);
-      await pickOpt(/Enrol · 120/); await t.frames(8);
+      await pickOpt(/Enroll · 120/); await t.frames(8);
       t.check(`tuition is a SINK: −120 (${c0} → ${await coins()}), enrolled, the first class named (${(await dlgText()).slice(0, 70)})`, await coins() === c0 - 120 && await g(`${KO}.enrolled("abaCert")`) && /Intro to Acronyms/.test(await dlgText()));
       await closeAll();
       t.check("her seat's ✋ names the class", /Take your seat \(Intro to Acronyms\)/.test(await g(`(() => { const h = ${R}.hots.find(h => h.id === "seat"); return typeof h.label === "function" ? h.label() : h.label; })()`)));
@@ -178,7 +178,7 @@ module.exports = {
       t.check(`four classes in two real days → the certificate (${JSON.stringify(await g(`Object.keys(${KD}.school().certs)`))}), nothing left to sit`, await g(`${KO}.has("abaCert")`) && await g(`${KO}.timetable().length`) === 0);
       await useHot("registrar");
       const o = await opts();
-      t.check(`with the certificate the Registrar has ONE more thing to enrol her in: the master's (${JSON.stringify(o)}; ${JSON.stringify(await g(`${KO}.offered ? ${KO}.offered() : null`))})`, o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
+      t.check(`with the certificate the Registrar has ONE more thing to enrol her in: the master's (${JSON.stringify(o)}; ${JSON.stringify(await g(`${KO}.offered ? ${KO}.offered() : null`))})`, o.some(x => /Enroll/.test(x)) && o.some(x => /what time/.test(x)));
       await pickOpt(/Not now/); await closeAll();
     });
 

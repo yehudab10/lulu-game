@@ -106,7 +106,7 @@ module.exports = {
       await t.until(`__lulu3d.ctx.houseitems.debug.act().running === 0 && __lulu3d.ctx.houseitems.debug.act().flying === 0`, "done", 8000);
       await g(`(${D}.clear(), ${I}.add(${JSON.stringify(p.fav)}, null, false), ${D}.R.force.give = ${force}, true)`);
       const b = await g(`${I}.plan()`);
-      t.check(`their favourite (${p.fav}): the chip says so, one press`, b && /favourite/.test(b.label) && b.asked, JSON.stringify(b));
+      t.check(`their favourite (${p.fav}): the chip says so, one press`, b && /favorite/.test(b.label) && b.asked, JSON.stringify(b));
       await g(`${I}.use()`);
       t.check("…given: they owe her a favour (once a day)", ((await g(`(ctx.homes.family(${JSON.stringify(p.key)}) || {}).favours | 0`)) === f0 + 1));
       await g(`(${D}.R.force.give = null, true)`);

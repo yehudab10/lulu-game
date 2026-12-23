@@ -130,7 +130,7 @@ export const LINES = {
     kNo: { thin: "The funds' bid is thin today — you got your money back now; the rest comes when there are buyers (📱 › Collect).", short: "Going private costs more than the relay holds for you. Come back with the coins.", young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
     // her moves (📱)
     mBranch: "🏬 Announce a second branch", mCut: "🏷️ Announce a price cut", mDiv: (c) => `💸 Pay an extra dividend (${c} from the till)`,
-    mPump: "📣 A word to KVETCH about your shop (a rumour)", mHide: "🙈 Report next week like last week (hide it)",
+    mPump: "📣 A word to KVETCH about your shop (a rumor)", mHide: "🙈 Report next week like last week (hide it)",
     // letters
     caseText: (c) => `SUBPOENA. The Fairness Commission v. you, re: ${c.t}. ${c.kinds.join(", ")}. Restitution to ${c.holders} shareholders first (${c.rest}), then a fine of ${c.fine}. Delisted. You are barred from listing for a year. — Insp. Gittel`,
     holderText: (t, n) => `The Fairness Commission: ${t} was a fraud. You have been made whole — ${n} coins are waiting for you in 📱 › 🔔 Going public.`,

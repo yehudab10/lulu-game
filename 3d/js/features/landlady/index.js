@@ -298,8 +298,9 @@ async function hold(at, fn) {
         camera(dt) {
             if (!r || !me) return false;
             if (!sc.cam) {
-                const tall = ctx.camera.aspect < 1, mx = (at.x + me.x) / 2, mz = (at.z + me.z) / 2, l = Math.hypot(me.x - at.x, me.z - at.z) || 1, px = (me.x - at.x) / l, pz = (me.z - at.z) / l;
-                const o = -pz * r.nx + px * r.nz, k = Math.abs(o) > 0.25 ? Math.sign(o) : 1, back = tall ? 4.7 : 3.5, c = Math.cos(TUNE.camSide), s = Math.sin(TUNE.camSide);
+                const tall = ctx.camera.aspect < 1, L3 = [at, me].concat((W.p || []).slice(1)), mx = L3.reduce((n, q) => n + q.x, 0) / L3.length, mz = L3.reduce((n, q) => n + q.z, 0) / L3.length, l = Math.hypot(me.x - at.x, me.z - at.z) || 1, px = (me.x - at.x) / l, pz = (me.z - at.z) / l;
+                const other = W.p && W.p[1], side = other ? 0 : TUNE.camSide;      // (the auction: three of them, so from straight across)
+                const o = -pz * r.nx + px * r.nz, k = Math.abs(o) > 0.25 ? Math.sign(o) : 1, back = (tall ? 4.7 : 3.5) + (other ? 0.9 : 0), c = Math.cos(side), s = Math.sin(side);
                 sc.cam = { pos: new THREE.Vector3(mx + (-pz * k * c + px * s) * back, tall ? 2.05 : 1.85, mz + (px * k * c + pz * s) * back), aim: new THREE.Vector3(mx, tall ? 0.7 : 0.95, mz), see: new THREE.Vector3(at.x, 1.2, at.z) };
             }
             ctx.cam.cinematic(sc.cam.pos, sc.cam.aim, dt, 4, tall_(), { see: sc.cam.see });

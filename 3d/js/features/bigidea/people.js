@@ -8,7 +8,7 @@ export const INTERESTS = {
         want: {
             rent: [-3, "My rent goes up every time somebody has an IDEA.", "Lower rent? I'm sitting down. I was already sitting down. I'm lying down."],
             dear: [-2, "At these prices I'm going to start calling soup a holiday.", "Cheaper food! I'll cook for the whole building. They don't get a choice."],
-            loud: [-1.5, ["I live above that. ABOVE it. Do you know what comes up through a floor?", "My teacups are walking off the shelf. By themselves. In a LINE."], "Quiet! I can finally hear what the neighbours say about me."],
+            loud: [-1.5, ["I live above that. ABOVE it. Do you know what comes up through a floor?", "My teacups are walking off the shelf. By themselves. In a LINE."], "Quiet! I can finally hear what the neighbors say about me."],
             safe: [1, "Good. I walk home with a rolling pin. My arm's tired.", "And who's going to walk me home? The rolling pin?"],
             levy: [-1, "Another tax. I'll put it with the others, under the soup pot.", "One bill less. I'll frame the empty envelope."],
         } },
@@ -162,7 +162,7 @@ export const RISKS = {
     nerve: { p: 0.16, hit: 10, when: { how: ["nerve"] }, say: "Nobody said yes. Somebody will ask who did.", then: "A man with a clipboard wants to know who said you could. You pointed at a tree.", tie: "asked" },
     backers: { p: 0.1, hit: 6, when: { how: ["backers"] }, say: "The people with the money will have suggestions.", then: "One of the backers has a suggestion. It's his nephew.", tie: "nephew" },
     crowd: { p: 0.12, hit: 7, when: { how: ["crowd"] }, say: "A crowd changes its mind by lunch.", then: "Half the crowd went home. It was the half with the megaphone.", tie: "fickle" },
-    favour: { p: 0.08, hit: 3, when: { how: ["favour"] }, say: "Then you owe one back.", then: "Your favour called. It would like a favour.", tie: "owes" },
+    favour: { p: 0.08, hit: 3, when: { how: ["favour"] }, say: "Then you owe one back.", then: "Your favor called. It would like a favor.", tie: "owes" },
     chest: { p: 0.08, hit: 6, when: { how: ["town", "order"], mayor: true }, say: "It'll come up at the next election.", then: "Somebody asked at the town meeting what this is costing. Somebody else knew.", tie: "mood" },
     purse: { p: 0.06, hit: 3, when: { how: ["own"] }, say: "It's your money. It'll cost more than they said.", then: "There's an extra bill. It says MISC. in very neat handwriting.", tie: "bill" },
     danger: { p: 0.08, hit: 8, when: { tag: "danger", over: 1 }, say: "Somebody's going to get stuck, and it'll be somebody loud.", then: "Somebody got stuck. He's fine. He's been telling everybody he's fine for an hour.", tie: "stuck" },

@@ -10,7 +10,7 @@ import { LIFE } from "./life.js";
 
 /** The doors (model-local): the doorway's middle + its outward normal. */
 export const DOORS = [
-    { id: "store", room: ROOMS.store, x: VISITOR.door.x, z: VISITOR.door.z, nx: 0, nz: 1, name: "the Visitor Centre" },
+    { id: "store", room: ROOMS.store, x: VISITOR.door.x, z: VISITOR.door.z, nx: 0, nz: 1, name: "the Visitor Center" },
     { id: "keynote", room: ROOMS.keynote, x: KEYNOTE.door.x, z: KEYNOTE.door.z - 0.6, nx: 0, nz: 1, name: "the Keynote Hall" },
     { id: "atrium", room: ROOMS.atrium, x: ATRIUM.x, z: ATRIUM.z + ATRIUM.r + 0.1, nx: 0, nz: 1, name: "the Atrium" },
     { id: "cafe", room: ROOMS.cafe, x: CAFE.door.x + 0.45, z: CAFE.door.z, nx: -1, nz: 0, name: "the Pith" },

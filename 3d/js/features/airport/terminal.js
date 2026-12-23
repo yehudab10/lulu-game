@@ -447,7 +447,7 @@ function bagBounce(d) { d.bagHop = 0.5; }
 async function shop(rt, M, st, agent) {
     await say(rt, M.who, pick(M.hello), st, agent);
     if (rt.disposed) return;
-    const opts = M.menu.map(it => it.price ? `${it.label} · 💰${it.price}` : it.label).concat([M.nah]);
+    const opts = M.menu.map(it => it.price ? `${it.label} · ${it.price} 💰` : it.label).concat([M.nah]);
     const i = await rt.choose(M.who, "What'll it be?", opts, st);
     if (rt.disposed || i < 0) return;
     if (i >= M.menu.length) { await say(rt, M.who, M.nahLine, st, agent); return; }

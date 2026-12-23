@@ -280,8 +280,8 @@ export function target() {
         }
         const d = pickAt(c, sh.leg);
         if (d && d.shop) t = { x: d.ap.x, z: d.ap.z, label: d.shop, fam: d.shop, name: d.who || "the owner", shop: d.id, doorPt: d.at };
-        else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
-        else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
+        else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbors", name: d.name || "Katz", door: d.id };
+        else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbors" };
         if (t && call && call.at === "corner") t.label = `near ${t.label}`;
     }
     K.tgt = t ? Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, t) : null;
@@ -332,7 +332,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? L.thin : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} ${extra} ${capped ? L.thin : ""} 💰`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;
@@ -403,7 +403,7 @@ export async function runCall() {
     if (!c || !def || K.busy) return null;
     K.busy = true;
     const r = ROLES[sh.role], t = target() || {};
-    const fill = s => String(s).replace(/\{fam\}/g, t.fam || "the neighbours").replace(/\{name\}/g, t.name || "Katz");
+    const fill = s => String(s).replace(/\{fam\}/g, t.fam || "the neighbors").replace(/\{name\}/g, t.name || "Katz");
     try {
         if (sh.leg === 1 && def.then) {
             staged("picked", def, { q: "well", then: true }, 1);

@@ -73,7 +73,7 @@ export function bind(el, api) {
             let ok = false;
             try { ok = r.home.pin ? !!(ctx.pins && ctx.pins.ping && ctx.pins.ping(r.home.pin, { from: "careers" })) : !!(ctx.pins && ctx.pins.pingKind && ctx.pins.pingKind(r.home.spot, { from: "careers" })); } catch (err) { /* */ }
             const nm = r.home.name || `The ${r.home.place}`;
-            H.toast(`${r.icon} ${ok ? `${nm} is on your map.` : r.home.name ? `${nm} is off the highway, just past Midwood.` : `${nm} is in town.`}`, "", { key: "careers" });
+            H.toast(`${r.icon} ${ok ? `${nm} is on your Map.` : r.home.name ? `${nm} is off the highway, just past Midwood.` : `${nm} is in town.`}`, "", { key: "careers" });
         } else if (i === 1) {
             const j = await choose(`${r.icon} ${r.name}`, r.L.quitAsk || "Quit? Come back within 30 days and you start one rank lower.", [r.L.quitYes || "🎒 Yes, I quit", "Not now"]);
             if (j === 0) { quit(id); H.toast(r.L.quitSaid || `${r.icon} You quit. The door's open.`, "", { key: "careers" }); }

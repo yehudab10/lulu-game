@@ -36,7 +36,7 @@ export const L = {
     towed: {
         highway: "Hey, it's Tuvia. Your {name} was sitting on the highway shoulder — that's a no-no. It's at the {town} impound now. {fee} coins — pay on your 📱 Map and I'll bring it right to you. 🚛",
         zone: "Tuvia here. Your {name} was parked in a no-parking spot in {from}. Towed it to the {town} impound. {fee} coins — pay on your 📱 Map and I'll bring it to you. 🚛",
-        days: "Tuvia here. Your {name} sat in {from} for {days} days and the neighbours called. It's at the {town} impound — {fee} coins on your 📱 Map and I'll bring it to you. 🚛",
+        days: "Tuvia here. Your {name} sat in {from} for {days} days and the neighbors called. It's at the {town} impound — {fee} coins on your 📱 Map and I'll bring it to you. 🚛",
     },
     wreck: "Chaverim towed your wrecked {name} home — no charge, give tzedakah. 🔧 (Abba says it's fine. Mostly.)",
     rowHead: "Your cars out there:", rowBring: "🚛 Bring my {name} home — {fee} 💰", rowArm: "Tap again — {fee} 💰 to bring it home",

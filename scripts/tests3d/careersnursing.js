@@ -101,11 +101,11 @@ module.exports = {
     await step("the skills corner + enrolling", async () => {
       const C0 = await g(`(() => { const d = ${R}.data; return { dummy: !!d.dummy, at: d.dummy ? [+d.dummy.position.x.toFixed(1), +d.dummy.position.z.toFixed(1)] : null, cuff: d.cuff ? d.cuff.visible : null, dial: !!d.dial, chart: !!d.chart }; })()`);
       t.check(`Mr. Felt is part of the hall: on his stool in the front corner, the dial and his chart on the stand, no cuff on him (${JSON.stringify(C0)})`, C0.dummy && C0.dial && C0.chart && C0.cuff === false);
-      await useHot("registrar"); await pickOpt(/Enrol in a programme/);
+      await useHot("registrar"); await pickOpt(/Enroll in a program/);
       const o = await opts();
       t.check(`the catalogue has Nursing (${JSON.stringify(o)})`, o.some(x => /Nursing \(R\.N\.\) · 250/.test(x)));
       const c0 = await coins();
-      await pickOpt(/Nursing/); await pickOpt(/Enrol · 250/);
+      await pickOpt(/Nursing/); await pickOpt(/Enroll · 250/);
       t.check(`−250 (${c0} → ${await coins()}), enrolled, the first class named (${(await dlgText()).slice(0, 80)})`, await coins() === c0 - 250 && await g(`${KO}.enrolled("nursing")`) && /Charting/.test(await dlgText()));
       await closeAll();
     });

@@ -175,7 +175,7 @@ function build(rt) {
     }
     rt.hot({ id: "bgGreeters", x: 0.4, z: 1.6, r: 1.6, label: () => (CO.box() && d.stamped ? fill(COURIER.handLabel, { to: CO.box().to }) : "🎈 The crowd with balloons"),
         action: async r => { if (CO.box() && d.stamped) { const p = d.A.courier; if (p) { p.talkT = 99; p.faceTo = r.lulu.obj.position; } await CO.deliver(r); if (p) { p.talkT = 0; p.faceTo = null; } return; } return r.say("Lulu", pick(L.bgHall), { emoji: "🎈" }); } });
-    rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => `🚐 The kerb · ${destLine()}`, action: r => kerb(r) });
+    rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => `🚐 The curb · ${destLine()}`, action: r => kerb(r) });
     rt.hot({ id: "bgDesk", x: DESK.x, z: DESK.z + 1.1, r: 1.4, label: () => `🎫 TKA · ${statusHere()}`, action: r => desk(r) });
     rt.hot({ id: "bgSec", x: SEC.x, z: SEC.z + 0.2, r: 1.2, label: "🛂 Security", action: r => security(r) });
     rt.hot({ id: "bgGate", x: GATE.x - 1.1, z: GATE.z, r: 1.4, label: () => `🛫 Gate C4 · ${statusHere()}`, action: r => gate(r) });

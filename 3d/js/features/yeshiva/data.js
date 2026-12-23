@@ -37,7 +37,7 @@ export const MASHGIACH = {
     lunch: "Ah! Yossi's lunch. He's — (he consults his clipboard) — in row nine. Asleep. Please, go ahead. Nobody will mind. They'll mind a little. Nobody will say anything.",
     noLunch: "A lunch! How thoughtful. If you have one, whoever it's for will be very glad. Mothers are the best thing that happens to this building.",
     look: "It IS beautiful. Please, look as long as you like. We're only a little… surprised. We don't often get visitors who aren't somebody's mother with a lunch.",
-    entrance: "…There isn't one. In a building. Nobody planned for this. May I offer you a coffee? The coffee room is on your left. It is, between us, the real centre of power.",
+    entrance: "…There isn't one. In a building. Nobody planned for this. May I offer you a coffee? The coffee room is on your left. It is, between us, the real center of power.",
     leave: "Not at all — please, no apology. Allow me to walk you to the door.",
     goodbye: "Come back any time. We'll be… more prepared. (We won't.)",
     clip: "He writes something on his clipboard. It says 'Visitor: very polite'.",
@@ -52,7 +52,7 @@ export const CHAVRUSA = [
     "(They really are good at this. Between coffee arguments, it's something to watch.)",
 ];
 export const VAPER = [
-    "It's a humidifier.", "It's… a thing for my sinuses.", "I don't know what you mean. *vapour curls out of his sleeve*",
+    "It's a humidifier.", "It's… a thing for my sinuses.", "I don't know what you mean. *vapor curls out of his sleeve*",
     "Don't tell the mashgiach. It's a humidifier. He knows it's a humidifier.", "It's a sinus thing. Very… cloudy. Don't look at the cloud.",
 ];
 export const SLEEPER = [
@@ -80,8 +80,8 @@ export const DIRECTIONS = [
 export const COFFEE = {
     open: [
         "A line of eleven bochurim and one urn. Nobody speaks. There is a hierarchy, and the hierarchy is: who is holding the cup.",
-        "The coffee room is the real centre of power. Decisions are made here. Mostly 'a small one or a large one'.",
-        "Someone has labelled the creamer. Someone else has relabelled it. It's a quiet war, and everybody's caffeinated.",
+        "The coffee room is the real center of power. Decisions are made here. Mostly 'a small one or a large one'.",
+        "Someone has labeled the creamer. Someone else has relabelled it. It's a quiet war, and everybody's caffeinated.",
         "The urn has a sign: 'PLEASE REFILL WHEN EMPTY.' Underneath, in another hand: 'PLEASE DON'T BE THE ONE.'",
     ],
     closed: ["The urn rests today. A sign: 'An easy fast to everyone — the coffee will return, stronger.'"],
@@ -216,14 +216,14 @@ export const SHIUR_ASK = [
 ];
 export const SHIUR_NO = [
     "The rosh yeshiva's chair is empty, with a Gemara on it and a pair of reading glasses. A sign: 'SHIUR: weekdays 10:00 and 3:00. Come early. Don't.'",
-    "A blackboard still has a diagram of a minivan on it, with seven arrows. Somebody added an eighth, in a different colour.",
+    "A blackboard still has a diagram of a minivan on it, with seven arrows. Somebody added an eighth, in a different color.",
 ];
 export const BOARD = ["WHERE DOES A MINIVAN END?", "① bumper  ② door  ③ driver", "④ (tangent)  ⑤ gabbai  ⑥ ?"];
 
 // ── the errand: a forgotten lunch ────────────────────────────────────────
 export const MOM = {
     offer: [
-        "Oh, wonderful — are you going in there? Would you do me a tremendous favour? My Yossi left his lunch. Row nine. He'll be the one asleep. Please. It has a note.",
+        "Oh, wonderful — are you going in there? Would you do me a tremendous favor? My Yossi left his lunch. Row nine. He'll be the one asleep. Please. It has a note.",
         "Honey — you look like someone with a minute. My son forgot his lunch AGAIN. Third time this week. He's in the big beis, row nine. He'll say 'Ma?!' Don't mind him.",
     ],
     have: "You've got the lunch! Row nine, sweetheart. He's the one asleep. Thank you so much.",

@@ -29,10 +29,16 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
    a word or as punctuation.
 8. **Sentence case and normal punctuation.** ALL CAPS only where the game shouts on purpose: BUSTED, WRECKED!, MAZEL TOV,
    ▶ PLAY.
-9. **Numbers one way:** "150 coins" in a sentence; "150 💰" only on a price tag. "On" / "Off" for settings.
+9. **Numbers one way:** "150 coins" in a sentence; "150 💰" only on a price tag, the number first (never "💰150"). On a
+   ✋ line or an answer the price is the last thing after a dot: `A knish · 4 💰` (`core/labels.js` draws it as a coin + 4;
+   a bare `· 4` is read as a price too, so a COUNT goes in brackets: `Tops + coats (5)`). "On" / "Off" for settings.
 10. **Fewer words on screen.** If three lines explain one button, cut to one line or none. Never add a pop-up to explain.
 11. **Plain, not flat.** The game is warm and silly, and its menus can smile too. Keep a joke that already reads well.
-12. **Read it aloud like a ten-year-old would.** If it sounds like a manual or a telegram, rewrite it.
+12. **American spelling,** in the characters' mouths too: neighbor, color, favor, honor, license, center, curb, tire,
+    sidewalk, elevator, parking lot. (Ids, save fields and events keep the spelling they have.)
+13. **Somebody's ✋ says "Talk to …":** write the label `💬 Mordy` and the line reads "Talk to Mordy".
+14. **The way back is ‹:** "‹ Back", "‹ Not now". Never ◀, ⬅ or ←.
+15. **Read it aloud like a ten-year-old would.** If it sounds like a manual or a telegram, rewrite it.
 
 ## One name per thing
 
@@ -49,6 +55,10 @@ Write it for a ten-year-old and their parent, as if one friendly person wrote th
 | **Garage** · **Scrapbook** · **More** (the title's drawers) | |
 | **Settings** | options, config |
 | **I'm stuck** (the rescue) | unstuck |
+| **City Hall** (both towns, the sign too) | Borough Hall |
+| **your Map** (the app; "I put it on your Map") | the map, 📍 pinned |
+| **JFK** (the airport) · **TKA** (the airline + its hotel) | the airport hotel |
+| a place is called what its sign says, or by the plain word: **Glatt Mahal** / the supermarket, **Gold Star** / the office | a third name |
 
 ## Checklist before you push text
 

@@ -50,7 +50,7 @@ const ROOMS = {
                 "The bunk's great. Better than my couch. Don't tell my wife.",
                 "Feldman lets me do the crossword. I'm stuck on 'speed limit', six letters.",
                 "They let me out Thursdays for bingo. I always win. I think they rig it. For me."] },
-            { id: "coffee", x: 4.0, z: -2.2, label: "☕ The coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tyre. A warm tyre.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
+            { id: "coffee", x: 4.0, z: -2.2, label: "☕ The coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tire. A warm tire.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
             { id: "board", x: 1.6, z: -2.6, label: "📋 The MOST WANTED board", emoji: "📋", color: "#bf360c", lines: ["#2: Whoever keeps honking at the geese.", "#3: A minivan with 'BABY ON BOARD' and no baby. Suspicious.", "#1 is a photo of a very slow truck. 'WANTED: TO MOVE OVER'."] },
         ],
     },
@@ -120,7 +120,7 @@ const ROOMS = {
                 "Ice pack? Band-aid? A lollipop? I have all three and a very firm hug policy (it's: ask first).",
                 "Most of what comes in here is 'I bumped my head on the vending machine'. It's a mean vending machine.",
                 "Breathe. You're fine. The road's a loop, the day is long, and you've got all your fingers. I counted."] },
-            { id: "kit", x: 2.1, z: -2.4, label: "🧰 The first-aid kit", emoji: "🧰", color: "#c62828", lines: ["Band-aids, gauze, and one emergency rugelach. Labelled 'EMERGENCY'.", "A sticker on the lid: 'DON'T PANIC — RUTHIE'."] },
+            { id: "kit", x: 2.1, z: -2.4, label: "🧰 The first-aid kit", emoji: "🧰", color: "#c62828", lines: ["Band-aids, gauze, and one emergency rugelach. Labeled 'EMERGENCY'.", "A sticker on the lid: 'DON'T PANIC — RUTHIE'."] },
             { id: "cot", x: -2.0, z: -1.5, label: "🛏️ The cot", emoji: "🛏️", color: "#607d8b", lines: ["It squeaks. Every cot in the state squeaks. It's the law.", "Somebody carved 'LENNY WAS HERE' in the frame. Of course he was."] },
         ],
     },
@@ -222,12 +222,12 @@ function build(rt, R) {
         const next = pool(h.lines), desk = h.who && h.who === R.desk;
         const chat = rt => { tone(520, 0.06, "sine", 0.08); return rt.say(h.who ? rt.byId[h.who].name : h.label.replace(/^\S+\s/, ""), next(), Object.assign({ emoji: h.emoji, color: h.color }, h.who ? { person: rt.byId[h.who] } : {})); };
         rt.hot({ id: h.id, x: h.x, z: h.z, who: h.who, r: 1.4,
-            label: desk ? () => { const fr = friends(); return fr.length === 1 ? `💰 Bail out ${fr[0].name} · 💰${fr[0].bail}` : fr.length ? "💰 Bail out a friend" : h.label; } : h.label,
+            label: desk ? () => { const fr = friends(); return fr.length === 1 ? `💰 Bail out ${fr[0].name} · ${fr[0].bail} 💰` : fr.length ? "💰 Bail out a friend" : h.label; } : h.label,
             action: async rt => {
                 const fr = desk ? friends() : [];
                 if (fr.length) {
                     const who = rt.byId[h.who], S = { person: who, emoji: h.emoji, color: h.color };
-                    const i = await rt.choose(who.name, fr.length === 1 ? `${fr[0].name}?${fr[0].here ? "" : ` She's in ${fr[0].where}. I'll call it in.`} Bail's 💰${fr[0].bail}.` : "Bail? Which one?",
+                    const i = await rt.choose(who.name, fr.length === 1 ? `${fr[0].name}?${fr[0].here ? "" : ` She's in ${fr[0].where}. I'll call it in.`} Bail's ${fr[0].bail} 💰.` : "Bail? Which one?",
                         [...fr.map(f => `💰 Pay ${f.bail} — bail out ${f.name}${f.here ? "" : ` (${f.where})`}`), "💬 Something else", "Never mind"], S);
                     if (i >= 0 && i < fr.length) { const why = ctx.law.crew.bailOut(fr[i].uid); return rt.say(who.name, why || "Done. She'll be out the front door in a minute.", S); }
                     if (i !== fr.length) return;

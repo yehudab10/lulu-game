@@ -98,7 +98,7 @@ module.exports = {
     const toasts0 = await g(`(ctx.calm && ctx.calm.stats ? ctx.calm.stats().shown : 0)`);
     await g(`(${P}.debug.waitList("midwood").sushi = Date.now(), ${P}.debug.waitTick(), true)`);
     const wl = await g(`({ msg: (ctx.phone.inbox.msgs || []).filter(m => /GELBFISH/i.test(m.from)).map(m => m.msg).pop() || "", left: Object.keys(${P}.debug.waitList("midwood")).length, toasts: ctx.calm && ctx.calm.stats ? ctx.calm.stats().shown : 0 })`);
-    t.check("📋 the waiting list: a licence frees → Mr. Gelbfish's line in 💬 Messages, off the list, no pop-up", /sushi bar licence/.test(wl.msg) && wl.left === 0 && wl.toasts === toasts0, JSON.stringify(wl));
+    t.check("📋 the waiting list: a licence frees → Mr. Gelbfish's line in 💬 Messages, off the list, no pop-up", /sushi bar license/.test(wl.msg) && wl.left === 0 && wl.toasts === toasts0, JSON.stringify(wl));
 
     // the depot: what her car holds, two presses a box
     t.check("what her car holds: a regular car 6", await g(`${P}.carCap()`) === 6);
