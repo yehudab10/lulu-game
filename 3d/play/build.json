@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "315cf677b13ae780",
+ "key": "f6a569a1e8a02a49",
  "builds": [
   {
-   "at": 1798043718687,
+   "at": 1798045212391,
    "files": [
     "core-kept.fb099b3737.js",
     "spatial.4bca1a16c3.js",
@@ -20,7 +20,7 @@
     "foot-lines.0ebf82700e.js",
     "core-talkcam.eced8ff757.js",
     "interiors-police.436e95cd3f.js",
-    "dina-bus.c4a02348a7.js",
+    "dina-bus.944e2cc0f7.js",
     "meta-portraits.da2e630c1a.js",
     "multiplayer-roommem.d79694e319.js",
     "play-ramps.4d6f2e1766.js",
@@ -31,7 +31,7 @@
     "exits-index.dd48dadb37.js",
     "memory-talk.6d9f15bc27.js",
     "world-index.4a14f569b4.js",
-    "town-life.2f4b6a9d71.js",
+    "town-life.0036dfc8ee.js",
     "town-towns-jerusalem-lines.31bc3109ce.js",
     "town-exit.c2aba8ce2b.js",
     "community-help.8c5fb19bab.js",
@@ -107,11 +107,11 @@
     "bugreport-index.2958b0b818.js",
     "connect-tales.fc1a3d4acf.js",
     "app.01f98bdcaa.js",
-    "main.b22e593e3e.js",
-    "net.b9c6a3e364.js",
-    "rooms.908cefc89d.js",
     "phone.225d9e633c.js",
-    "names.e4d6ab168e.js"
+    "net.b9c6a3e364.js",
+    "names.e4d6ab168e.js",
+    "main.b22e593e3e.js",
+    "rooms.908cefc89d.js"
    ]
   },
   {

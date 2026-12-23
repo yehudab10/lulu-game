@@ -259,6 +259,17 @@ lamppost in front of a front door (`town/build.js › PAVE_PUBLIC`, `T.entries`)
 not driven; its shul's door is one flat dark panel (`town_yeshiva`'s Door box: one instanced box, `town/doors.js` swings it); the beach was not seen at real night (the sky was still at sunset).
 **Never measured: a real phone**, the sea's shader above all.
 
+## After landing 5 (2026-12-23): under the umbrella, the corners, the shul's door
+- **The beach's umbrellas** are a piece each now and turn see-through over the lens (the set's own three were part of meshes as long as the beach); a wall clock two metres wide hung over the
+  sand (features/alive gives every room one): gone. Test `beachroom`: ≤ 3 % of the picture is cloth, three places.
+- **Town:** the shops' paving goes on to the corner; `town_yeshiva` (the yeshivas, Lakewood's shul) has a wooden frame, a lit window over the door and two lanterns. The door itself is still one flat panel.
+- **MEDIUM's crowd next to her: looked at, left.** The thinned figure (2.1k against 5.8k) at 4–5 m, side by side at 2×: dents in the hair and holes in the face. It would take a figure between the two, a third
+  pool in `skinrig.js`, thinner in the hair (1,800 of a woman's 5.8k) and whole in the face.
+- **Lakewood by car**, noon and evening, one stretch of Route 9 into 14th St: full and alive, nothing to fix found. Not driven further.
+- The new Lulu in her own house, a stranger's, the shul, the bank, the beach: right in all of them.
+- **Seen, not fixed:** (road) once, upright, a moment after a wreck in town the lens was inside her car; a second try (upright) came to rest 8 m behind her as it should. (whoever owns the
+  first-visit coins) upright, "First time here +25" lies on her speech bubble in the shul for a moment.
+
 ## Next (hand-over, 2026-12-23: for the session that goes on from landing 3)
 Landing 3 is commit 8711df78 (this branch); the coordinator lands it. Start from main once it's there.
 
