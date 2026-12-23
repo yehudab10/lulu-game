@@ -278,7 +278,9 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | unstuck | 1 | rest area: she's at one, on the highway  ({"RS":14370,"s":499946.46357889473,"d":1.75,"town":true}) | green alone on main → timing, or repaired since (unstuck: batch 4) |
 | worksleaks | 1 | five rides built and torn down again leave nothing: geometry 0 → 32, textures 1 → 4, materials 27 → 41 | TEST: the rooms' shaders being made ready in the background were counted (`leaktrips.js › kitDone`). GAME, tiny: their skeletons kept a 4×4 texture each → `roomkit.js`; green |
 
-Still open: `animalslocals` (not looked at). `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
+**Sent to land: `09dce1681`** (main `1d42b2a0` in it), 40 of 41 files green on it.
+
+Still open: **`sweepcamera`**, red now and then at the same two spots, on untouched main `f21244d22` too (doors + rooms: 4 of 4 there, 2 of 4 on `09dce1681`): a yeshiva boy between the lens and her at Midwood's pizza door (turned left), and a coat rack at the lens by the leaf blower in one Lakewood house (`SWEEPCAM_PARTS=doors,rooms`, ~5 min). `animalslocals` (not looked at). `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
 
 Not in that run's list, on the coordinator's:
 
