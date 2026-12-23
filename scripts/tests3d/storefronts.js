@@ -58,12 +58,16 @@ module.exports = {
         //  Midwood 0.549 — sweep-health. The floors stay where they were: room comes from the packing, not a lower bar)
         t.check(`${id}: the town's signs stay sharp (atlas scale ${sc && sc.toFixed(3)} — before: midwood 0.531, lakewood 0.590)`, sc >= (id === "midwood" ? 0.52 : 0.58));
         // FOR LEASE fronts for ci/playershops: enough, spread out (not all on one street / bunched)
-        // (parallel lanes: the fronts' list can be mid-refresh for a moment — wait for it instead of reading an empty one)
-        await t.until(`__lulu3d.ctx.storefronts.leasable().length > 0`, `${id}: the FOR LEASE fronts listed`, 10000);
-        const lease = await g(`ctx.storefronts.leasable()`);
+        // (a few frames after she's in town playershops claims every one of them, to offer it to her: from then on leasable() is empty. Counted
+        //  here: a front that says FOR LEASE to her, free or in playershops' hands — the same number whenever it's read)
+        const LEASE = `ctx.storefronts.debug.F.list.filter(f => { const c = ctx.storefronts.debug.F.claims.get(f.id); return f.st && f.st.state === "lease" && !f.st.reserved && (!c || /FOR LEASE/.test(c.label || "")); }).map(f => ({ id: f.id, list: f.list, x: f.door.x, z: f.door.z }))`;
+        const lease = await g(LEASE);
         const streets = new Set(lease.map(l => l.list)), near = lease.filter((a, i) => lease.some((b, j) => j !== i && Math.hypot(a.x - b.x, a.z - b.z) < 9)).length;
         t.check(`${id}: FOR LEASE fronts for player shops (${lease.length} on ${streets.size} street(s), ${near} right next to another)`,
           id === "midwood" ? lease.length >= 10 && streets.size >= 3 : lease.length >= 4 && lease.length <= 6, JSON.stringify(lease.map(l => l.id)));
+        await t.until(`!__lulu3d.ctx.storefronts.leasable().length`, `${id}: playershops takes them in hand`, 10000);
+        const offered = await g(`[${LEASE}.length, [...ctx.storefronts.debug.F.claims].filter(([k, c]) => k.startsWith("${id}:") && /FOR LEASE/.test(c.label || "")).length]`);
+        t.check(`${id}: every one of them is offered to her at its door (${offered.join(" · ")})`, offered[0] === lease.length && offered[1] === lease.length);
         if (id === "midwood") {
           const cc = await g(`ctx.storefronts.reservedFor("carcare").length`), ln = await g(`ctx.storefronts.reservedFor("lanes").length`);
           t.check(`midwood: kept for ci/carcare: the 4 named Coney Island Ave shops + the Minivan Wash (${cc}) · for ci/lanes: the Avenue M run (${ln})`, cc === 5 && ln >= 4);
