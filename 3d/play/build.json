@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "78a05acfaace7f73",
+ "key": "93d9256cc28fcfb4",
  "builds": [
   {
-   "at": 1798004418891,
+   "at": 1798005366139,
    "files": [
     "core-kept.9d1c70c6f8.js",
     "spatial.9a2d215b8b.js",
@@ -106,11 +106,11 @@
     "bugreport-index.b3cb9a57cb.js",
     "connect-tales.080b6ab776.js",
     "app.b430d0e023.js",
-    "net.b9c6a3e364.js",
-    "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
+    "main.cadde360d8.js",
+    "net.b9c6a3e364.js",
     "rooms.908cefc89d.js",
-    "main.c90f36b559.js"
+    "names.e4d6ab168e.js"
    ]
   },
   {
