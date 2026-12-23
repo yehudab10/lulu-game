@@ -99,7 +99,7 @@ export function portrait(name, opts = {}) {
         _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
         const dist = hh * 3.5;
         pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
-        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away) pcam.far = 80;
+        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away)
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
         // out at once, put everything back: the next frame paints over it
@@ -122,7 +122,7 @@ export function portrait(name, opts = {}) {
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
-        try { r.render(scene, pcam); } finally { if (sky) sky.intensity = sky0; if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

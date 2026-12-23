@@ -186,8 +186,9 @@ let spot = null;
 function wantSpot() { return quality() !== "low"; }
 export function lightsBoot() {
     ctx.scene.add(glows.mesh, pools.mesh);
-    if (ctx.enabled("atmos") && wantSpot()) addSpot();
 }
+/** Before anything loads (app.js › boot, "lights"). */
+export function lightsFirst() { if (ctx.enabled("atmos") && wantSpot()) addSpot(); }
 function addSpot() {
     if (spot) return;
     spot = new THREE.SpotLight("#fff1d6", 0, 75, 0.46, 0.6, 1.1);
