@@ -1,4 +1,4 @@
-// features/artblock — the motion (professional clips, CC0) (3d/trial/artblock/moves.bin: 3d/blender/artblock/moves.py) on any body: each clip is
+// features/artblock — the motion (professional clips, CC0) (3d/assets/artblock/moves.bin: 3d/blender/artblock/moves.py) on any body: each clip is
 // 24 WORLD rotations a frame + the hips' path; the joints are put together here (FK), so a child and a bubbe use the same clips.
 //   M = parseMoves(buffer) · B = makeBuild(M, {…proportions}) · P = new Pose(M) · P.play(name, fade) · P.walk(name, metres) · P.step(dt) · P.solve(B)
 // Feet don't slide: a walk isn't played by the clock but by the GROUND — reach(B, clip) tables how far the planted foot has gone back

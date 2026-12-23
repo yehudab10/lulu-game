@@ -1,4 +1,4 @@
-// features/artblock — THE PEOPLE: one skeleton, one mesh of every garment, wig and hat (3d/trial/artblock/people.glb), one picture — and
+// features/artblock — THE PEOPLE: one skeleton, one mesh of every garment, wig and hat (3d/assets/artblock/people.glb), one picture — and
 // ONE DRAW for everybody on the block. Each person holds a SLOT in a shared buffer: the triangles of what they wear (nothing hidden
 // is sent), near or far figure; their bones, colours and face sit in one row of a small picture the shader reads.
 //   const folk = new Folk({ glb, moves, map }, 28); const p = folk.spawn({ wear: ["trousers", "torsoM", …], colors, build, cells });
