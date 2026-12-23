@@ -127,14 +127,14 @@ const PH = {
         const can = !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
         if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working)
         if (can && P.interact) nap(r);
-        if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); how(r, L.how); hoch(r, pick(L.land[r.to.town] || L.land.midwood), 4); }
+        if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); how(r, r.to.kind === "ledge" ? L.howRoof : L.how); hoch(r, pick(r.to.kind === "ledge" ? L.hall.land : L.land[r.to.town] || L.land.midwood), 4); }
     },
     /** Straight above the letter: she holds it there while it sinks. */
     land(r, dt) {
         const u = clamp(r.t / LAND.t, 0, 1), mx = clamp(input.moveX || 0, -1, 1), my = clamp(input.moveY || 0, -1, 1), a = r.a0 + r.t * 0.55, k = LAND.wind * (0.5 + u);
         // (up on the stick is away from the lens, whichever way it looks)
         const yaw = r.lensYaw == null ? r.h : r.lensYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), ax = (fx * my - fz * mx) * LAND.push + Math.sin(a) * k, az = (fz * my + fx * mx) * LAND.push + Math.cos(a * 1.3) * k;
-        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "roof" ? LAND.pad : LAND.max; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
+        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
         const base = r.pt.y, y = r.hy + (base - r.hy) * smooth(u) , p = r.heli.obj.position; p.set(r.pt.x + r.lx, Math.max(base, y), r.pt.z + r.lz); r.vx = mx * 10; r.vy = my * 6; lean(r, dt, clamp((fx * r.lvx + fz * r.lvz) * 0.03, -0.12, 0.12), 0, clamp((-Math.cos(r.h) * r.lvx + Math.sin(r.h) * r.lvz) * 0.05, -0.16, 0.16)); fly(r, dt); wash(r, dt, smooth(u * 1.4)); aim(r, u);
         if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); } if (u > 0.55) once(r, "wind2", () => emit("chopper:wind", { x: r.pt.x, z: r.pt.z, r: WASH.r }));
         if (u >= 1) touch(r);
@@ -142,12 +142,12 @@ const PH = {
     /** Down. The blades run out, everybody looks at where they are. */
     down(r, dt) {
         const k = 1 - smooth((r.t - 0.5) / 2.4); r.heli.setSpin(k); chop(k * 0.8, k); wash(r, dt, k * 0.8); seat(r, dt); lean(r, dt, 0, 0, r.how === "pool" ? 0.09 : 0); r.heli.tilt.position.y *= 0.9;
-        if (r.t > 0.7) once(r, "down", () => hoch(r, pick(r.how === "perfect" ? L.perfect : r.how === "pool" ? L.pool : L.beside), 4)); if (r.t > 2.7) { exitPlan(r); go(r, "out"); }
+        if (r.t > 0.7) once(r, "down", () => hoch(r, pick(r.how === "perfect" ? L.perfect : r.how === "pool" ? L.pool : r.how === "laundry" ? L.laundry : r.how === "roof" ? L.hall.down : L.beside), 4)); if (r.t > 2.7) { exitPlan(r); go(r, "out"); }
     },
     /** Out, and to the street (down the stairs, or a few steps over the grass). */
     out(r, dt) {
         const j = smooth(r.t / 0.9); if (r.t < 0.9) { for (const [p, a, b] of [[r.me, r.o1, r.p1[0]], [r.hoch, r.o2, r.p2[0]]]) { p.obj.position.lerpVectors(a, b, j); p.obj.position.y += Math.sin(j * Math.PI) * 0.3; p.obj.rotation.set(0, r.h + (p === r.me ? Math.PI / 2 : -Math.PI / 2), 0); p.update(dt, { walk: j > 0.4 ? 1.4 : 0, sit: j < 0.3 }); } return; }
-        const a = along(r.me, r.p1, r.w1, 3.6, dt), b = along(r.hoch, r.p2, r.w2, 3.4, dt); if (a || r.t > 20) end(r, b);
+        const a = along(r.me, r.p1, r.w1, 3.6, dt), b = along(r.hoch, r.p2, r.w2, 3.4, dt); if (a || r.t > 20) { if (r.to.kind === "ledge") { if (!r.off) { r.off = true; const go = () => { const q = r.to.w(...r.to.ladder); r.me.obj.position.copy(q); r.me.obj.rotation.set(0, r.to.pad.h, 0); }; if (ctx.skipping) go(); else dissolve(go, { ms: 600 }); } } end(r, b); }
     },
 };
 function lean(r, dt, x, y, z) { const k = Math.min(1, dt * 3.2); r.tiltX += (x - r.tiltX) * k; r.lean += (z - r.lean) * k; r.heli.obj.rotation.set(0, r.h, 0); r.heli.tilt.rotation.set(r.tiltX, 0, r.lean); }
@@ -159,7 +159,7 @@ function shade(r) {
     if (!SH) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, "rgba(0,0,0,.9)"); q.addColorStop(0.45, "rgba(0,0,0,.6)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); SH = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, name: "ChopperShade" })); SH.name = "ChopperShade"; SH.renderOrder = 1; }
     if (SH.parent !== ctx.scene) ctx.scene.add(SH); SH.visible = true; SH.position.set(p.x, 0.12, p.z); SH.rotation.y = r.h; SH.scale.set(7, 1, 12); SH.material.opacity = 0.5 * (1 - Math.min(0.6, p.y / 120)) * (1 - 0.8 * (ctx.atmos && ctx.atmos.night || 0));
 }
-function wash(r, dt, k) { const p = r.heli.obj.position, S = r.phase === "land" || r.phase === "down" ? r.to : r.from, g = S.kind === "roof" ? S.pad.y : 0; if (r.wash) r.wash.tick(dt, ctx.time, p.x, p.z, g, p.y - g < WASH.high ? k * clamp(1.25 - (p.y - g) / WASH.high, 0, 1) : 0); }
+function wash(r, dt, k) { const p = r.heli.obj.position, S = r.phase === "land" || r.phase === "down" ? r.to : r.from, g = S.kind === "field" ? 0 : S.pad.y; if (r.wash) r.wash.tick(dt, ctx.time, p.x, p.z, g, p.y - g < WASH.high ? k * clamp(1.25 - (p.y - g) / WASH.high, 0, 1) : 0); }
 
 /** The town she is going to must stand before she gets there (and the one she left be let go): build it in slices, slow down if it isn't ready. */
 function hold(r, left) {
@@ -209,24 +209,26 @@ function nap(r) {
 function aim(r, u) { if (!r.ring) { r.ring = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.85, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.85, depthWrite: false })); r.ring.renderOrder = 5; ctx.scene.add(r.ring); } const p = r.heli.obj.position, d = Math.hypot(r.lx, r.lz); r.ring.position.set(p.x, r.pt.y + 0.14, p.z); r.ring.scale.setScalar(1.35 - u * 0.35); r.ring.material.color.set(d < LAND.near ? "#69F0AE" : "#FFFFFF"); r.ring.material.opacity = 0.85 * (1 - u * u * u); }
 function unring(r) { if (r.ring) { r.ring.removeFromParent(); r.ring.geometry.dispose(); r.ring.material.dispose(); r.ring = null; } }
 function touch(r) {
-    const d = Math.hypot(r.lx, r.lz); unring(r); H.prompt(""); r.how = d < LAND.near ? "perfect" : "beside";
+    const d = Math.hypot(r.lx, r.lz); unring(r); H.prompt(""); r.how = r.to.kind === "ledge" ? "roof" : d < LAND.near ? "perfect" : r.to.kind === "roof" && d > LAND.sheet ? "laundry" : "beside"; if (r.how === "laundry") sheet(r);
     const pool = r.to.pool && r.to.pool(); if (pool && Math.hypot(pool.x - r.heli.obj.position.x, pool.z - r.heli.obj.position.z) < 3.2) { r.how = "pool"; r.heli.obj.position.set(pool.x, r.pt.y + 0.16, pool.z); sfx.splash(); noise(0.7, 0.2, 700); }
     noise(0.18, 0.16, r.how === "perfect" ? 200 : 120); rumble(r.how === "perfect" ? 0.2 : 0.7, 0.4, r.how === "perfect" ? 160 : 420); if (r.how === "perfect") sfx.fanfare(); r.view = 0; r.viewT = 0; r.snap = false; go(r, "down");
 }
 function exitPlan(r) {
     r.heli.obj.updateMatrixWorld(true); r.o1 = r.me.obj.position.clone(); r.o2 = r.hoch.obj.position.clone(); const S = r.to, a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(0.6, 0, 4.4).applyMatrix4(r.heli.obj.matrixWorld), g = S.pad.y; a.y = b.y = nose.y = g;
-    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
+    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
     r.w1 = { i: 1 }; r.w2 = { i: 1 }; r.me.obj.visible = true; if (ctx.town && ctx.town.above) ctx.town.above(false); r.snap = false;
 }
 function clean(r) {
-    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); unring(r); show(null); if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
+    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); unring(r); show(null); if (r.sheet) { r.sheet.removeFromParent(); r.sheet.geometry.dispose(); r.sheet.material.dispose(); r.sheet = null; } if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
     r.heli.setSpin(0); r.heli.tilt.rotation.set(0, 0, 0); r.heli.tilt.position.y = 0; const o = r.me.obj; o.visible = true; o.position.y = 0; o.rotation.set(0, o.rotation.y, 0); const F = r.F; F.pos.set(o.position.x, 0, o.position.z); r.hoch.idleOn = true; r.hoch.obj.visible = true; r.hoch.obj.rotation.set(0, r.hoch.obj.rotation.y, 0);
     if (ctx.cam) { if (ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(o.rotation.y); if (ctx.cam.blend) ctx.cam.blend(0.7); }
 }
-function end(r) { clean(r); emit("chopper:down", { at: r.to.town, how: r.how, round: !!r.round }); if (r.done) r.done({ how: r.how, slept: r.slept, answer: r.answer, steady: !!r.steady }); }
+function end(r) { clean(r); emit("chopper:down", { at: r.to.town, how: r.how, round: !!r.round }); if (r.done) r.done({ how: r.how, to: r.to, slept: r.slept, answer: r.answer, steady: !!r.steady }); }
+/** Somebody's sheet over the bubble: he thinks he is a ghost. */
+function sheet(r) { const g = new THREE.SphereGeometry(1, 16, 9, 0, Math.PI, 0.1, Math.PI * 0.42); g.scale(1.5, 1.9, 2.15); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: "#FFFFFF", side: THREE.DoubleSide, transparent: true, opacity: 0.93 })); m.position.set(0, 1.12, 0.36); m.rotation.y = 0; r.heli.tilt.add(m); r.sheet = m; }
 /** Where she can stand if it ends in the air: in front of Hoch's place in the town under her, else beside the highway — never in somebody's kitchen. */
 function ground(r) {
-    const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);
+    const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "ledge" ? S.w(...S.ladder) : S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);
     if (T && T.active) return r.F.pos; const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
 }
 /** Something ended it (another scene, a reset): she stands on the ground under her, at the pad she left if she hadn't gone anywhere. */
@@ -244,7 +246,7 @@ function lens(r, dt) {
     else if (r.phase === "land") { const a = r.lensYaw == null ? (r.lensYaw = r.to.kind === "field" ? r.to.pad.h : r.h) : r.lensYaw, d = up ? 15 : 13;          // (the field: from the open side, never out of the trees)
          if (r.view === 2) return eyes(r, dt); _v.set(r.pt.x - Math.sin(a) * d, p.y + (up ? 12.5 : 10), r.pt.z - Math.cos(a) * d); _l.set(r.pt.x + r.lx * 0.5, r.pt.y + (p.y - r.pt.y) * 0.35, r.pt.z + r.lz * 0.5); fov = up ? 66 : 56; k = 3; }
     else if (r.phase === "down") { _v.set(4.2, 2.6, up ? 9.4 : 7.6).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.6, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 48; k = 2.6; }
-    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind === "roof") _v.copy(S.w(-7.4, S.pad.y + 3.6, 5.6)); else _v.copy(S.w(up ? 5.5 : 6.6, 3.0, up ? 17 : 14.5)); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
+    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(up ? 5.5 : 6.6, 3.0, up ? 17 : 14.5)); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
     else {
         if (r.wokeT != null && (r.wokeT -= dt) < 0) { r.wokeT = null; hoch(r, pick(L.woke), 4); }
         // the look around: right stick / drag, coming home when it's let go

@@ -3,7 +3,7 @@ const Q = typeof location !== "undefined" ? new URLSearchParams(location.search)
 /** On for players; `?chopper=0` = off for this page. */
 export const SWITCH = { on: Q !== "0" };
 
-export const PRICE = { far: 260, round: 180 };          // (the coach is 12. That is the joke, and Hoch says it himself)
+export const PRICE = { far: 260, round: 180, hall: 320 };          // (the coach is 12. That is the joke, and Hoch says it himself)
 export const HOCH = { key: "npcMan", name: "Captain Hoch", colors: { Shirt: "#F5F5F5", Pants: "#1A237E" } };
 export const CREW = { key: "npcMan", name: "Shimmy, ground crew", colors: { Shirt: "#FF7043", Pants: "#37474F" } };
 export const PLACES = { midwood: "Midwood", lakewood: "Lakewood" };
@@ -19,11 +19,35 @@ export const FLY = {
     held: 11, tip: 0.62,                                  // the stick is hers alone for so long · leaning over so far it goes wrong
 };
 /** Putting it down: she has the stick, the wind has opinions. */
-export const LAND = { t: 9, wind: 1.5, push: 4.6, near: 1.35, pad: 4.3, max: 8.4 };
+export const LAND = { t: 9, wind: 1.5, push: 4.6, near: 1.35, pad: 4.3, max: 8.4, sheet: 2.7 };
 /** The wind off the blades. */
 export const WASH = { r: 17, high: 17 };
 
+/** The block (features/chopper/block.js; meters in the site's own frame, noise in landings and take-offs). */
+export const BLOCK = {
+    table: [-9.3, 8.1], line: [0.2, 3.7, 5.7, 3.7], up: 6.9, feld: [-1.2, 11.6], papers: 9, cloth: [[1.5, 1.5, "#FFFFFF"], [1.3, 1.4, "#BBDEFB"], [0.7, 0.8, "#F48FB1"], [0.8, 0.7, "#FFF59D"], [1.2, 1.4, "#FFFFFF"]],
+    lands: [[-12.4, 10.6], [-6.6, 11.8], [-3.4, 9.0], [-11.0, 12.6], [1.8, 11.2], [-8.4, 13.0], [4.6, 9.4], [-13.4, 8.6], [-5.0, 13.2]], sheet: [-3.0, 12.4],
+    clip: 4, hall: 9, top: 12, calm: 260, fine: 180, windows: 240,         // Mrs. Feldheim comes at 4, City Hall reads it at 9; one is forgotten every 260 s
+};
+export const BLECH = { key: "npcMan", name: "Mr. Blech", colors: { Shirt: "#A5D6A7", Pants: "#5D4037" } }, FELDHEIM = { key: "npcWoman", name: "Mrs. Feldheim", colors: { Top: "#7E57C2", Skirt: "#263238" } };
+/** The roof where it may not land (roof.js). The fine grows by half of itself each time; the permit passes `pass`, then × `fade` each showing. */
+export const ROOF = { fine: 280, permit: 140, pass: 0.7, fade: 0.8, lie: 0.3, back: 90 };
+export const BLUM = "Officer Blum, Roof Unit";
+
 export const L = {
+    blech: { blown: ["My TAXES! Three years I'm sorting! I was on the last pile!", "The receipts! NOT the receipts! That one's a deduction!"], left: n => `${n} more. That one by the hydrant is 2019.`, back: ["All nine! …There were ten. There's always one that wants to be free."], thanks: ["You picked up every one. I'm taking my name off the petition. Both names.", "My accountant won't pick up my papers. You I'm putting under \"dependents.\""], idle: ["I moved the table outside for the QUIET. This was before the helicopter.", "Don't breathe. This pile is alphabetical."] },
+    feld: { hello: ["You're the one with the helicopter. My soup had WAVES. Do you know what I have here? Names.", "Forty-one signatures. The dog signed twice. He feels strongly."], again: "City Hall sent you a letter? Good. I have a fresh page and a new pen.", sign: "Sign it myself", windows: n => `New windows for the block · ${n} coins`, seat: "Come up with me once", no: "Not now",
+        signed: "You signed. Against YOURSELF. …I don't know what to do now. Nobody ever signed so fast.", hoch: "You signed against us? …Is there room? Can I sign?", broke: "With what, buttons? Come back with coins.", quiet: "Double glass! I called my sister and I couldn't hear HER either. It's a miracle. I'm tearing it up.", yes: "UP? In THAT? …By the window? I could see into the Glicks' yard? Forty-one people can wait. I'm in favor.", later: "Take your time. The page has two sides." },
+    hallLine: "🚁 Disturbing the soup of E 34th St (petition, 41 names, one dog)", heads: ["HELICOPTER STIRS SOUP ON E 34TH", "41 NAMES AGAINST ONE HELICOPTER. DOG SIGNS TWICE"],
+    hall: {
+        where: { midwood: "the roof of the Avenue M Ballroom", lakewood: "the roof of the Simcha Palace" }, offer: (w, n) => `Put me down on ${w} · ${n} coins`, warn: ["On a ROOF? With no letter on it? That's not allowed. I LIKE things that aren't allowed on the ground.", "There's a wedding under it. If we go through, we're a gift."],
+        land: ["Flat. It's flat, right? It's a floor that's too high.", "I can hear a band. We're landing on a BAND."], down: ["We're on a roof. A strange roof. Does anybody down there have a ladder and a kind voice?"], stay: "You go. I'll stay here and lie flat until they lower the building.",
+        pitch: "For roofs? My cousin Nachman. He has a laminator and no questions.", cousin: "About a permit for roofs…", sold: ["My cousin Nachman prints them. Look: LAMINATED. The date is a detail.", "One permit. Don't let them hold it up to the light. Or near the light."], have: "You have one. Two would look like you're hiding something.",
+        hello: ["Roof Unit. It's a unit of one. I waited eleven YEARS for this call.", "Ma'am, is that your helicopter on that roof? I want to remember this moment."], pay: n => `Pay the fine · ${n} coins`, show: "Show the permit", which: "\"Which helicopter?\"",
+        paid: ["Thank you. I'm framing the carbon copy. My wife said this unit was made up.", "Sign here. Can I have a picture with it? For the unit. For me."], good: ["Laminated… It's in order. Nobody ever brings the LAMINATED one. Have a nice day.", "Huh. Stamped and everything. My unit salutes you."],
+        bad: n => `This says "good for one barbecue, 1987." That's ${n} coins and a phone call.`, call: "📞 The Roof Unit called in a forged permit. It was laminated.", head: "PERMIT WAS FOR A BARBECUE, SAYS ROOF UNIT", lied: ["…Which— I had it a second ago. It's RED. Never mind. False alarm. Story of my unit.", "No helicopter? Then what's that noi— it stopped. All right. Move along."], saw: n => `The one with your SHOE on the skid, ma'am. ${n} coins.`, mail: "🚁 Landing on a wedding (Roof Unit)", byMail: n => `You don't have it? City Hall will write to you. ${n} coins. They have lovely envelopes.`,
+        away: "BACK WHEN I'M DOWN. — Hoch", back: ["They came with a ladder truck. Very nice boys. They let me hold the ladder.", "I'm down. I was up there with a violin player. He's also afraid."],
+    },
     hot: "Captain Hoch",
     hello: ["Welcome to Hoch Air. I'm the captain. Sit. Stay low. Low is good.", "You want to go UP? On purpose? …Fine. It's a business.", "Hoch Air. Nobody has ever fallen out. One man got out early.", "Four years I have the lease on this building. I've never been on the second floor."],
     where: { far: to => `To ${to} · ${PRICE.far} coins`, round: `Once around and home · ${PRICE.round} coins`, why: "Why are you a pilot?", no: "Not now" },
@@ -54,6 +78,7 @@ export const L = {
     land: { midwood: ["The roof. Don't miss the roof. If you miss the roof there's a street.", "Down. Down is my favorite direction. Gently."], lakewood: ["Shimmy has the paddles. When he does THIS it's left. Or it's ping-pong.", "There's a painted letter. Be on the letter."] },
     how: { touch: "Stick: hold it over the H", pad: "Left stick: hold it over the H", keys: "Arrow keys: hold it over the H" },
     howHold: { touch: "Stick: keep her level", pad: "Left stick: keep her level", keys: "Arrow keys: keep her level" },
+    howRoof: { touch: "Stick: hold it over the roof", pad: "Left stick: hold it over the roof", keys: "Arrow keys: hold it over the roof" },
     howFly: { touch: "Stick: fly · VIEW: look around", pad: "Left stick: fly · {camera} another view", keys: "Arrows: fly · C: another view" },
     perfect: ["On the letter! ON the letter! I'm putting it in a frame!", "You could have put down an egg like that. A raw one."],
     beside: ["We're down. We're next to it, but we're DOWN. I love you, asphalt.", "Close. The letter was over there. Doesn't matter. FLOOR."],

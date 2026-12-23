@@ -46,6 +46,10 @@ export function between(H, A, B, F) {
     G.push({ x: B.x, z: B.z });
     return make(even(G, 60, 22), (s, len) => { const up = smooth(s / 420), dn = smooth((len - s) / 520), y = F.cruise + F.swell * Math.sin(s / 610); return A.y + F.lift + (y - A.y - F.lift) * up + (B.y + F.hover - y) * (1 - dn); }, F.v, F);
 }
+/** Over pts, but down on another roof of the same town. */
+export function hop(A, pts, B, F) {
+    return make(even([{ x: A.x, z: A.z }, ...pts, { x: B.x, z: B.z }], 26, 5), (s, len) => { const up = smooth(s / 170), dn = smooth((len - s) / 190), y = F.round + 4 * Math.sin(s / 160); return A.y + F.lift + (y - A.y - F.lift) * up + (B.y + F.hover - y) * (1 - dn); }, F.vRound, F);
+}
 export function around(A, pts, F) {
     const G = [{ x: A.x, z: A.z }, ...pts, { x: A.x, z: A.z }];
     return make(even(G, 26, 5), (s, len) => { const up = smooth(s / 170), dn = smooth((len - s) / 190), y = F.round + 4 * Math.sin(s / 160); return A.y + F.lift + (y - A.y - F.lift) * up + (A.y + F.hover - y) * (1 - dn); }, F.vRound, F);
