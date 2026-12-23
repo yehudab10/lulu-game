@@ -81,7 +81,8 @@ module.exports = {
         out.layout = await layout();
         out.her = await g(`${R}.lulu.obj.visible`);
         await t.shot(`${id}-side`);
-        if (id === "hoops0") hoopCheck("sideways", await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`));
+        // (the lens is still gliding over from the last machine after 25 frames: 0.09 off the middle, and it stops at 0)
+        if (id === "hoops0") { await t.frames(45); hoopCheck("sideways", await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`)); }
         await play();
         if (await mode()) { const ok = await tapEl("#tx_arcAway"); out.tappedAway = ok; }
         await t.until(`!__interiors.room.mode`, `${label}: done`, 90000);
