@@ -1,6 +1,6 @@
 """The tools the new Lulu is modelled with (pieces.py): grids laid round her body in HER rest pose (lulu_rig's: arms straight down), weighted to her own bones, each corner
 knowing its slot (whose colour it takes), its cloth's gloss and fuzz, and its BIT (a coat leaves out the bits of the blouse it hides)."""
-import json, math, os, struct, sys
+import json, math, os, struct, sys, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, "..", "artblock"))
 from lulupaint import CELL
@@ -161,7 +161,7 @@ def occlusion(m, base, rays=56, reach=.30, floor=.34):
 
 
 def write(path, name, lods, aos):
-    """[u32 the header's length] [json] then per level: position i16 x 3 (over 2.5 m) + pad, normal i8 x 4, uv u16 x 2, colour u8 x 4 (tint, light), kind u8 x 4 (slot, kind, gloss, fuzz), joints u8 x 4, weights u8 x 4; then its corners' numbers u16, bit by bit"""
+    """deflated: [u32 the header's length] [json] then per level: position i16 x 3 (over 2.5 m) + pad, normal i8 x 4, uv u16 x 2, colour u8 x 4 (tint, light), kind u8 x 4 (slot, kind, gloss, fuzz), joints u8 x 4, weights u8 x 4; then its corners' numbers u16, bit by bit"""
     head = {"name": name, "joints": JOINTS, "lods": []}; body = bytearray()
     for m, ao in zip(lods, aos):
         n = len(m.P); bits = list(dict.fromkeys(m.B)); idx = []; tab = {}
@@ -173,4 +173,4 @@ def write(path, name, lods, aos):
         P = np.concatenate([np.array(m.P) / 2.5 * 32767, np.zeros((n, 1))], 1).round().astype("<i2"); N = np.concatenate([np.array(m.N) * 127, np.zeros((n, 1))], 1).round().astype("i1")
         while len(body) % 4: body.append(0)
         head["lods"].append({"at": len(body), "n": n, "i": len(idx), "bits": tab}); body += P.tobytes() + N.tobytes() + (np.clip(np.array(m.T), 0, 1) * 65535).round().astype("<u2").tobytes() + (np.clip(C, 0, 1) * 255).round().astype("u1").tobytes() + np.clip(K, 0, 255).astype("u1").tobytes() + J.tobytes() + W.astype("u1").tobytes() + np.array(idx, "<u2").tobytes()
-    js = json.dumps(head, separators=(",", ":")).encode(); js += b" " * (-(4 + len(js)) % 4); open(path, "wb").write(struct.pack("<I", len(js)) + js + bytes(body)); return os.path.getsize(path)
+    js = json.dumps(head, separators=(",", ":")).encode(); js += b" " * (-(4 + len(js)) % 4); open(path, "wb").write(zlib.compress(struct.pack("<I", len(js)) + js + bytes(body), 9)[2:-4]); return os.path.getsize(path)
