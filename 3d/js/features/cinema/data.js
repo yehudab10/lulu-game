@@ -21,7 +21,7 @@ export const LETTER = { price: 1800, again: 90 };
 export const SLOT = 360, DOORS = 48, FIX = 26;
 export const ORDER = ["heshy", "hungry", "meir"];
 export const L = {
-    door: "🎬 The Dent (movies)", shut: "GONE HOME FOR SHABBOS. THE FILM KEEPS.",
+    door: "🎬 GO INTO THE DENT", shut: "GONE HOME FOR SHABBOS. THE FILM KEEPS.",
     who: "Zelig (tickets, popcorn, projector)",
     hi: (t, when) => `${t}. ${when} I sell the ticket, I tear the ticket, I pop the corn, and then I run upstairs and I'm the projector. What'll it be?`,
     run: ["If I'm not here, I'm upstairs. If I'm not upstairs, it's burning.", "Since 1937. We've been meaning to fix it.", "The sign? We had all the letters. One of them wanted more money."],

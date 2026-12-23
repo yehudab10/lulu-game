@@ -59,10 +59,22 @@ module.exports = {
       t.check("wanted: Knish comes to her door with the paper; paid there, her file is clean", who === "knish" && (await g(`ctx.law.warrants.length`)) === 0 && c0 - (await g(`L3.wallet.coins`)) === 90, `${who} ${c0} → ${await g(`L3.wallet.coins`)}`);
       await out();
     });
+    await step("a card", async () => {
+      // (the bank's letter open in front of her mailbox: the pad is the letter's)
+      await g(`(() => { const F = ctx.foot.debug.F; window.__hits = 0; window.__off = ctx.foot.addSpot({ __card: 1, r: 3, first: true, label: "📬 A MAILBOX", pos: () => ({ x: F.pos.x + 0.2, z: F.pos.z }), act() { window.__hits++; } }); return 1; })()`);
+      await t.frames(6); await t.tap(0); await t.frames(4); const open = await g(`window.__hits`);
+      await t.L(`import("./js/features/bank/ui.js").then(m => m.showStatement({ letters: [{ k: "loanLate", what: "x" }] }))`); await t.frames(8);
+      const p0 = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`); await t.stick(0, -1); await t.frames(30); await t.stick(0, 0); await t.frames(3);
+      const d = await g(`Math.hypot(ctx.foot.pos.x - ${p0.x}, ctx.foot.pos.z - ${p0.z})`), up = await t.L(`import("./js/hud.js").then(H => H.screenOpen())`);
+      await t.tap(0); await t.frames(10); const shut = !(await t.L(`import("./js/hud.js").then(H => H.screenOpen())`)), hits = await g(`window.__hits`);
+      t.check("a letter is open: she stands still behind it, and the press that closes it isn't also her ✋", open === 1 && up && d < 0.3 && shut && hits === 1, JSON.stringify({ open, up, d: +d.toFixed(2), shut, hits }));
+      await t.frames(6); await t.tap(0); await t.frames(4); t.check("…after it the ✋ is hers again", (await g(`window.__hits`)) === 2); await g(`(window.__off(), 1)`);
+    });
     await step("Mendy", async () => {
       await g(`(() => { const B = ctx.bank; B.openAccount(); B.deposit(1000); const q = B.quotes({ kind: "car", price: 2600, lender: "refael", first: false }).find(x => x.ok), L = B.sign(q, { label: "The purple one", what: "purple", skin: "purple" }); const l = B.debug.S.book.loans[L.id]; l.due = l.per; l.missed = 1; return 1; })()`);
-      const due = await g(`ctx.bank.due`), had = await g(`L3.wallet.coins + ctx.bank.balance`), who = await visit("/Mendy/i", /Here's all of it/);
+      const due = await g(`ctx.bank.due`), had = await g(`L3.wallet.coins + ctx.bank.balance`), bal = await g(`ctx.bank.balance`), who = await visit("/Mendy/i", /Here's all of it/);
       t.check("a payment didn't come: Mendy does, and takes it at the door", who === "mendy" && due > 0 && (await g(`ctx.bank.due`)) === 0 && had - (await g(`L3.wallet.coins + ctx.bank.balance`)) === due, `${who} ${due} → ${await g(`ctx.bank.due`)}`);
+      t.check("…out of her pocket, not off her account", (await g(`ctx.bank.balance`)) === bal, `${bal} → ${await g(`ctx.bank.balance`)}`);
     });
   },
 };
