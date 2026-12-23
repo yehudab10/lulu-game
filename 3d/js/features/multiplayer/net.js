@@ -394,7 +394,7 @@ function applyState(id, d, snap, src = LEGACY) {
     p.ha = Array.isArray(d.ha) && d.ha.length === 2 && Number.isInteger(d.ha[0]) && d.ha[0] >= 0 && d.ha[0] < 64 && Number.isInteger(d.ha[1]) && d.ha[1] >= 0 && d.ha[1] < 1000 ? d.ha : null;
     if (typeof d.sk === "string" && SK_RE.test(d.sk)) p.sk = d.sk;                                // (her car now)
     p.ev = Array.isArray(d.ev) && d.ev.length === 3 && d.ev.every(x => typeof x === "string" && /^[a-z0-9_]{1,16}$/.test(x)) ? d.ev : null;
-    p.cc = Array.isArray(d.cc) && d.cc.length === 2 && d.cc.every(Number.isFinite) ? [Math.max(0, Math.min(10, d.cc[0] | 0)), Math.max(0, Math.min(3, d.cc[1] | 0))] : null;
+    p.cc = Array.isArray(d.cc) && (d.cc.length === 2 || d.cc.length === 3) && d.cc.every(Number.isFinite) ? [Math.max(0, Math.min(10, d.cc[0] | 0)), Math.max(0, Math.min(3, d.cc[1] | 0)), Math.max(0, Math.min(4, d.cc[2] | 0))] : null;          // (…, 1–4 = gold plated, how rubbed: ci/chopper)
     p.fr = Array.isArray(d.fr) && d.fr.length <= 3 ? d.fr : null;      // (features/friends: a ➕ friend handshake — read + checked there)
     const un = typeof d.un === "string" && d.un.length <= 60 ? d.un : null;   // (features/accounts: a name ticket — the server reads it)
     if (un !== (p.un || null)) { p.un = un; p.name = labelFor(p); }
@@ -585,7 +585,7 @@ function sendState() {
     if (me.ha) d.ha = me.ha;                          // (a prop action just now: [code, seq] — houseitems act.js WIRE; ~1 s, 8 bytes)
     if (me.sk) d.sk = me.sk;                          // (the car she's in now · a Tushla's [paint, wheels, interior] · [dirt 0..10, dents])
     if (me.ev) d.ev = me.ev;
-    if (me.cc && (me.cc[0] || me.cc[1])) d.cc = me.cc;                          // (stage 3: inside a public room — [room, instance, x×100, z×100, facing×100, pose bits])
+    if (me.cc && (me.cc[0] || me.cc[1] || me.cc[2])) d.cc = me.cc;                          // (stage 3: inside a public room — [room, instance, x×100, z×100, facing×100, pose bits])
     if (MP.fr) d.fr = MP.fr;                          // (features/friends: my ➕ friend handshake entries, ≤ 3)
     const un = MP.myId && ctx.accounts && ctx.accounts.ticketFor ? ctx.accounts.ticketFor(roomPath(), MP.myId) : null;
     if (MP.roomKind === "place") d.sid = MP.sid;      // (🌍 step 3: the same me across rooms — net.js › pkey)

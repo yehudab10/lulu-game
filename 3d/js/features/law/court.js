@@ -146,7 +146,7 @@ function bang(n = 1) {
     rumble(0.3, 0.2, 90);
 }
 function shotFor(p) {
-    const s = SHOTS[p] || (p === "lawyer" || p === "abba" ? SHOTS.lawyer : ["avigail", "bubbe", "fayge", "heshy"].includes(p) ? SHOTS.witness : p === "guest" ? null : SHOTS.wide);
+    const s = SHOTS[p] || (p === "lawyer" || p === "abba" ? SHOTS.lawyer : ["avigail", "bubbe", "fayge", "heshy"].includes(p) || WITNESSES[p] ? SHOTS.witness : p === "guest" ? null : SHOTS.wide);
     if (p === "guest" && C.guest) { const g = C.guest.obj.position; C.shot.set(V(g.x + 1.0, 1.55, g.z - 2.6), V(g.x, 1.05, g.z), 42); return; }
     C.shot.set(V(...s[0]), V(...s[1]), s[2]);
 }
@@ -174,6 +174,7 @@ function witnessFor(p) {
     else if (p === "heshy") w = person("heshyPerson", null, "npcMan");
     else if (p === "bubbe" && models.bubbe) { const o = cloneWithColors(models.bubbe); w = { obj: o, update() {}, face() {}, static: true }; o.scale.setScalar(1.0); }
     else if (p === "bubbe") w = person("imaPerson", { Top: "#8E5CC2", Hair: "#D9D9DE" }, "npcWoman");
+    else if (WITNESSES[p]) { try { w = WITNESSES[p](); } catch (e) { console.error("[law] witness", e); } }
     if (!w) return;
     w.p = p;
     const [x, y, z, r] = POS.witness;
@@ -397,16 +398,26 @@ async function trial(f, data) {
     if (verdict === "dismissed") crowdUproar(3, true);
     await say(f, "judge", vt);
     if (st.voice && st.voice.verdict) await say(f, st.voice.speaker, st.voice.verdict(verdict), { name: st.voice.name, emoji: st.voice.emoji });
+    // (🪝 instead of a fine: features/richcrime's community service — the judge offers, she picks; nothing is paid then)
+    let served = "";
+    if (verdict === "fine" && fine > 0) for (const h of FINE_HOOKS) {
+        let o = null; try { o = h(court, { fine, plea: !!opt.plea, solo: !(st.co && st.co.length) }); } catch (e) { console.error("[law] fine hook", e); }
+        if (!o || !Array.isArray(o.opts)) continue;
+        const k = await ask(f, "judge", o.q, o.opts, { fallback: 1, person: whoObj("judge") });
+        check(f);
+        if (k === 0) { served = o.caption || "Community service"; fine = 0; bang(1); if (o.says) await say(f, "judge", o.says); try { o.take(); } catch (e) { console.error("[law] fine hook", e); } }
+        break;
+    }
     // consequence
     let paid = 0, couldnt = false;
-    if (verdict === "fine") {
+    if (verdict === "fine" && !served) {
         paid = levyCoins(fine);
         couldnt = paid < fine;
         X.coins();
     }
     const fedClaim = verdict === "jail" ? sentenceClaim(court.charges) : null;   // (features/fedprison: a federal sheet → the marshals)
     emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea, lawyer: !!tier });
-    UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
+    UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
     if (st.co && st.co.length) {
@@ -422,7 +433,7 @@ async function trial(f, data) {
     //  then the courtroom melts into the street: no black dip)
     if (verdict !== "jail" && ctx.civic && ctx.civic.place) {
         if (!ctx.civic.ready()) { UI.caption("🗂️ The clerk is stamping your papers…", "stamp · stamp · stamp"); await f.until(() => ctx.civic.ready(), 30); check(f); UI.caption(""); }
-        goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
+        goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : served ? "🦺 " + served : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
         return;
     }
     UI.fadeTo(true, 500);
@@ -431,7 +442,7 @@ async function trial(f, data) {
     UI.fadeTo(false, 400);
     if (verdict === "jail" && fedClaim) { clearLockup(); fedClaim.go(data); return; }
     if (verdict === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
-    setState("lawExit", { kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
+    setState("lawExit", { kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : served ? "🦺 " + served : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
 }
 
 /** 🪝 Another feature may bring ONE event to her hearing (features/purpose: Heshy's alibi): fn(court, { solo }) → an event
@@ -446,6 +457,11 @@ export const EVENT_HOOKS = [];
  *  | null. Its verdict is law's own deliberate() on those outcomes; `picked` runs once she's chosen it; `appeal(verdict)` (optional)
  *  offers ONE free appeal before anything is levied — see the verdict above (features/careers' player judge). */
 export const DEFENSE_HOOKS = [];
+/** 🪝 Another feature may offer something INSTEAD of the fine (features/richcrime: hours in an orange vest): fn(court, { fine, plea,
+ *  solo }) → { q (the judge asks), opts: [take it, pay the fine], says?, caption?, take() } | null. The conviction stands either way. */
+export const FINE_HOOKS = [];
+/** 🪝 A witness another feature brings for a line's `p` (its charge's court lines): WITNESSES[p] = () → a Person. */
+export const WITNESSES = {};
 function hookEvent(court, info) {
     for (const h of EVENT_HOOKS) { try { const ev = h(court, info); if (ev && Array.isArray(ev.lines)) return ev; } catch (e) { console.error("[law] court event hook", e); } }
     return null;
@@ -466,7 +482,7 @@ async function playEvent(f, court, forced) {
     else if (id === "avigail") X.ominous(); else if (id === "bubbe") X.chime(); else X.blip("judge");
     if (court.dramaTier >= 2) bang(1);
     for (const ln of ev.lines) {
-        if (["avigail", "bubbe", "fayge", "heshy"].includes(ln.p)) witnessFor(ln.p);
+        if (["avigail", "bubbe", "fayge", "heshy"].includes(ln.p) || WITNESSES[ln.p]) witnessFor(ln.p);
         await say(f, ln.p, typeof ln.text === "function" ? ln.text(dropped) : ln.text, { name: ln.who });
     }
     if (ev.played) { try { ev.played(dropped); } catch (e) { console.error("[law] court event played", e); } }

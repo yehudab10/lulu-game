@@ -240,7 +240,7 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 |---|--:|---|---|
 | airport | 2 | pushing the runway fence = the joke (Officer Segal rolls up on his Segway) | GAME: a corner of the terminal grazed on the way out took the driving lens 1.78 m nearer in one frame → `core/camera.js › carClip0`: a way in shorter than 2.5 m glides at 30 m/s; a real wall still cuts |
 | animalsherdmp | 1 | the same herd on both screens while they run (5 of 6 within 3 m, every look)  (worst 3.58 m over 14 looks, moved 12.1 m) | green alone on main → timing, or repaired since (unstuck: batch 4) |
-| animalslocals | 1 | the train he's on  (timed out in state footRun @ frame 10420) | not looked at yet |
+| animalslocals | 1 | the train he's on  (timed out in state footRun @ frame 10420) | TEST: the trains go by the device's clock, one in 210 s; a quick machine played the 260 s it waited in half as many → it brings the train; green |
 | artblockpeople | 2 | a new device: today's people first, and no block in this town  ({"on":false,"five":0,"free":38,"had":0,"asked":null,"five0":[["sti | green alone |
 | artpass | 3 | the objective line ends in a distance chip ({"dist":null,"vis":"","h":0}) | TEST: a new player's line is empty since Ima's list is gone → main's own repair (polish-connect) |
 | bankjob | 1 | …and on the host's screen the job's off (a quiet line, no pop-up) | GAME: "The bank job's off" stood for two frames, and three other endings said nothing → `heist/crew.js › sayOff`: four seconds, every ending. TEST: it asked the old host for the invitation after the friend's page had taken the group over. Green |
@@ -278,7 +278,11 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | unstuck | 1 | rest area: she's at one, on the highway  ({"RS":14370,"s":499946.46357889473,"d":1.75,"town":true}) | green alone on main → timing, or repaired since (unstuck: batch 4) |
 | worksleaks | 1 | five rides built and torn down again leave nothing: geometry 0 → 32, textures 1 → 4, materials 27 → 41 | TEST: the rooms' shaders being made ready in the background were counted (`leaktrips.js › kitDone`). GAME, tiny: their skeletons kept a 4×4 texture each → `roomkit.js`; green |
 
-Still open: `animalslocals` (not looked at). `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
+**Landed: `09dce1681`**, on main as `358a4fe1a`; 40 of 41 files green on it before.
+
+**`sweepcamera`'s two old spots were the test's** (red now and then on main too): the coat rack by the leaf blower was caught half way through turning see-through (~12 frames), the yeshiva boy at Midwood's pizza door was walking past, which the street's crowd may. Both get a second look now (24 / 45 frames on) and it prints what became of them; still solid or still there = red as before. 7 runs green, 5 second looks, 5 cleared.
+
+Still open from this list: the full suite on main with all of this in it; `sweeproad3`'s lap with the new fault rule; `perf` with its longer wait; `qatown`, `lookpass6walk`, `glidewall` guard the walking lens: run them after any change to `core/camera.js › orbit`.
 
 Not in that run's list, on the coordinator's:
 
@@ -286,7 +290,7 @@ Not in that run's list, on the coordinator's:
 |---|---|
 | arcadetouch | TEST: the hoops' picture was measured while the lens still glided over → 45 frames more |
 | lookpasshotwire, propsanim, tamper, sweepphone2, careersnight, careersfamnet, coneyparkmp | green alone on main |
-| partners, careersbcba, careersmayor, corporate, roomperf | not run yet |
+| partners, careersbcba, careersmayor, corporate, roomperf | green alone |
 | arrestfix | a slow van in her lane held the driver on rails back; green alone → an empty road: the check is about the road |
 | lookpass5jump | green alone on main → timing, or repaired since (unstuck: batch 4) |
 | qa14 | green alone on main → timing, or repaired since (unstuck: batch 4) |

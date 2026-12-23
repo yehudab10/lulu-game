@@ -21,6 +21,7 @@ export function halfAt(S, u) {
 export const Y = { swim: 0.6, main: 2.4, upper: 5.2, fly: 8.0, pier: 0.08 };
 export const POOL = { u: 12.4, v: 0, w: 2.9, d: 1.9 };            // (the anchor is 4.4 m: that's the joke, and Captain Fishbein tells it)
 export const HELM = { u: 33.6, v: 0, y: Y.fly };
+export const PAD = { u: 46, v: 0, y: Y.fly + 0.1, r: 4.5, chair: { u: 39.4, v: -3.0 } };       // the H on the roof: the same place on all three (features/chopper)
 export const DOOR = { u: 21, v: -0.9 };                          // the saloon's glass doors, at the end of the main deck
 export const TABLE = { u: 23.4, v: 2.4 };                        // the table on the upper deck
 
@@ -37,6 +38,7 @@ export function regionsOf(S) {
         flat("sideP", 20.4, S.L - 17, -6.2, -5.3, Y.main), flat("sideS", 20.4, S.L - 17, 5.3, 6.2, Y.main),
         ramp("stair1", 15.2, 20.4, 3.2, 4.5, Y.main, Y.upper), flat("upper", 18.8, 26.9, -5.0, 5.0, Y.upper, { hole: [18.0, 20.3, 2.9, 4.8] }),
         ramp("stair2", 21.6, 26.9, -4.5, -3.2, Y.upper, Y.fly), flat("fly", 26.7, 35.0, -4.1, 4.1, Y.fly),
+        flat("roof", 34.8, 51.4, -4.0, 4.0, Y.fly), flat("pad", PAD.u - 4.2, PAD.u + 4.2, -4.0, 4.0, PAD.y),                 // (through the gap in the glass, on the sea side of the wheel: the captain stands on the other)
     ];
     for (let u = S.L - 17.4; u < S.L - 3.4; u += 1.4) { const w = Math.min(halfAt(S, u), halfAt(S, u + 1.4)) - 0.75; if (w > 0.5) R.push(flat("fore", u - 0.1, u + 1.5, -w, w, Y.main)); }
     return R;
@@ -48,6 +50,8 @@ export const THINGS = [
     [17.6, 19.9, -4.7, -2.7, Y.main, 1.2],                                                                       // the bar
     [21.9, 24.9, 1.5, 3.3, Y.upper, 1.0],                                                                        // the table upstairs
     [28.0, 29.3, 0.6, 3.7, Y.fly, 0.8], [33.4, 35.2, -1.6, 1.6, Y.fly, 1.2],                                     // the couch, the wheel's desk
+    [35.2, 36.2, -4.7, 1.65, Y.fly, 1.15], [35.2, 36.2, 3.05, 4.7, Y.fly, 1.15],                               // the glass before the wheel, with its gap
+    [PAD.chair.u - 0.5, PAD.chair.u + 0.5, PAD.chair.v - 0.5, PAD.chair.v + 0.5, Y.fly, 0.9],                    // the lawn chair
 ];
 const hOf = (r, u) => (r.y0 === r.y1 ? r.y0 : r.y0 + (r.y1 - r.y0) * Math.max(0, Math.min(1, (u - r.u0) / (r.u1 - r.u0))));
 const inR = (r, u, v) => u >= r.u0 && u <= r.u1 && v >= r.v0 && v <= r.v1 && !(r.hole && u > r.hole[0] && u < r.hole[1] && v > r.hole[2] && v < r.hole[3]);

@@ -58,7 +58,8 @@ import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
-const RCR = await import("../3d/js/features/richcrime/rules.js").catch(() => null), RCD = RCR && await import("../3d/js/features/richcrime/data.js");      // (ci/richcrime: its row is here the day it lands)
+import * as RCR from "../3d/js/features/richcrime/rules.js";
+import * as RCD from "../3d/js/features/richcrime/data.js";
 import { WHO3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 
@@ -391,8 +392,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
                 three({ group: "gallery", job, size: "evening", mins: Math.round(per15 * k), days, clean: Math.round(clean), once: run(f, 1, G.careful, 1, back), careful: run(f, 20, G.careful, 2, back), careless: run(f, 20, G.careless, 3, back), reckless: run(f, 20, G.greedy, 4, back), bust, src: "sim:gallery/rules.PLAYERS" });
             }
         }
-        // ✉️ other people's envelopes, past the goat (features/richcrime, there once it has landed): careful = the hat, an easy gap, few bites
-        if (RCR && RCD) {
+        // ✉️ other people's envelopes, past the goat (features/richcrime): careful = the hat, an easy gap, few bites
+        {
             const u = (q => () => { q = (q * 16807) % 2147483647; return q / 2147483647; })(11), sim = (n, o) => { let c = 0; const T = Math.ceil(6000 / n); for (let i = 0; i < T; i++) c += RCR.simRun(n, u, o); return c / T; }, neat = [0.75, 0.2, 0.05, 0], sloppy = [0.3, 0.35, 0.25, 0.1];
             const o = { size: 1, hat: true, gap: 1200, bites: neat };
             three({ group: "richcrime", job: "the fat envelope, past the goat", size: "evening", mins: 5, days: 1 / 3, clean: RCR.runPay(1, 0) - RCD.RUN.hat, once: sim(1, o), careful: sim(12, o), careless: sim(12, { size: 1, gap: 420, bites: [0.45, 0.35, 0.15, 0.05] }), reckless: sim(12, { size: 2, gap: 90, bites: sloppy }), bust: `the pay gone + ${Math.round(RCD.RUN.fine * 100)} % of it`, src: "sim:richcrime/rules.simRun" });

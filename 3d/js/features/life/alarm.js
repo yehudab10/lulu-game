@@ -91,6 +91,11 @@ on("mp:event", e => {
     a.remote = true; a.t = Math.max(a.t, ALARM.tailAt - 0.15);
     SHARE.got++;
 });
+/** Somebody else's wind set it off: the alarm at a parked car's place, on this screen and on the others' (as any alarm). */
+export function alarmAt(x, z, h = 0) {
+    if (!ctx.scene) return false; const stand = new THREE.Object3D(); stand.rotation.order = "YXZ"; stand.position.set(x, 0, z); stand.rotation.y = h; ctx.scene.add(stand); stand.updateMatrixWorld(true);
+    const a = start({ obj: stand, key: "__stand" }, false); if (!a) { ctx.scene.remove(stand); return false; } a.t = Math.max(a.t, ALARM.tailAt - 0.15); share(a, true); a.remote = true; return true;
+}
 function stop(a) { if (a && a.tail) { a.tail = a.tail.stop(0.15) || null; } }
 /** Who answers: the nearest townsperson, else a window of the nearest house. */
 function owner(a) {

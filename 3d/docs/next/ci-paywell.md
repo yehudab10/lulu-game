@@ -89,8 +89,8 @@ charge on file once a job, sent every federal charge to the camp whatever the ve
   the best honest hours. Caught about 1 time in 120: `TUNE.raid.p` is the number if it should be more of a gamble.
 - The gallery's crooked side is in the table now, by its own three players, twenty in a row (a job is ~9–10 minutes, 134–149 honest
   coins): a copy passed off as real, careful 811 once / 711 a job, careless 82, reckless −477; the "stolen" piece 521 / 575 / 202 / −497.
-- `ci/richcrime`'s envelopes: the row is written and appears by itself the day the branch lands. With its files beside it: the fat envelope
-  279 once / 250 a job, careless 81, reckless −187 for ~5 minutes (75 honest).
+- `features/richcrime`'s envelopes: in the table. The fat one: 279 once / 250 a job careful, careless 81, reckless −187 for ~5 minutes
+  (75 honest).
 - `features/jewels`' two crooked roads are still "loses on average" (its rules say so on purpose: a sink): the coat's glass passed off as
   real works 12 times in 100, and lifting a piece gets steadily worse and never recovers. Its owner should give the careful player a way.
 - Hard walls still standing (golden rule 14): JFK's taxi 3 a day, couch coins 30, Cookie Catch 300, City Hall's story 120 a day (once a town).

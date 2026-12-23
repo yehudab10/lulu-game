@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
 import { Parts, nightK } from "../coney/kit.js";
-import { SHIPS, halfAt, Y, POOL, HELM } from "./decks.js";
+import { SHIPS, halfAt, Y, POOL, HELM, PAD } from "./decks.js";
 
 const _c = new THREE.Color(), _d = new THREE.Color();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -137,9 +137,9 @@ export function buildShip(S, o = {}) {
     P.cyl(0.04, 0.05, 0.42, 34.0, Y.fly + 1.32, 1.35, "#B0BEC5", 6, { look: "shiny" }); P.sphere(0.09, 34.0, Y.fly + 1.55, 1.35, "#C62828", { seg: 8 });
     P.box(1.1, 0.42, 3.0, 28.7, Y.fly + 0.21, 2.15, "#FFFFFF"); P.box(1.05, 0.14, 2.9, 28.72, Y.fly + 0.48, 2.15, C.trim === "#C9A227" ? "#1E5A8A" : "#F8BBD0"); P.box(0.2, 0.5, 3.0, 28.2, Y.fly + 0.66, 2.15, "#FFFFFF");
     // ── the long ones: what else is there to put on a roof ──
-    if (H2 > 50) { const hx = 46; P.cyl(6.0 * 0.76, 4.56, 0.1, hx, Y.fly + 0.05, 0, "#546E7A", 28); { const r = new THREE.RingGeometry(3.7, 4.0, 32); r.rotateX(-Math.PI / 2); r.translate(hx, Y.fly + 0.12, 0); P.add(r, "#FFFFFF"); } for (const s of [-1, 1]) P.box(0.45, 0.02, 3.4, hx + s * 1.1, Y.fly + 0.12, 0, "#FFFFFF"); P.box(2.0, 0.02, 0.45, hx, Y.fly + 0.12, 0, "#FFFFFF");
-        // (nobody owns a helicopter. There's a lawn chair on the H)
-        for (const s of [-0.3, 0.3]) P.box(0.05, 0.5, 0.05, hx + s, Y.fly + 0.35, -2.4, "#B0BEC5"); P.box(0.7, 0.06, 0.6, hx, Y.fly + 0.55, -2.4, "#66BB6A"); P.box(0.7, 0.7, 0.06, hx, Y.fly + 0.9, -2.7, "#66BB6A", { rx: -0.2 }); }
+    if (H2 > 50) { const hx = PAD.u, cx = PAD.chair.u, cz = PAD.chair.v; P.cyl(6.0 * 0.76, 4.56, 0.1, hx, Y.fly + 0.05, 0, "#546E7A", 28); { const r = new THREE.RingGeometry(3.7, 4.0, 32); r.rotateX(-Math.PI / 2); r.translate(hx, Y.fly + 0.12, 0); P.add(r, "#FFFFFF"); } for (const s of [-1, 1]) P.box(0.45, 0.02, 3.4, hx + s * 1.1, Y.fly + 0.12, 0, "#FFFFFF"); P.box(2.0, 0.02, 0.45, hx, Y.fly + 0.12, 0, "#FFFFFF");
+        // (the lawn chair stood on the H, till somebody came who owns a helicopter)
+        for (const s of [-0.3, 0.3]) P.box(0.05, 0.5, 0.05, cx + s, Y.fly + 0.25, cz, "#B0BEC5"); P.box(0.7, 0.06, 0.6, cx, Y.fly + 0.45, cz, "#66BB6A"); P.box(0.7, 0.7, 0.06, cx, Y.fly + 0.8, cz - 0.3, "#66BB6A", { rx: -0.2 }); }
     if (H2 > 80 && !o.child) { const t1 = H2 - 10, y = 10.5; house(P, 58, t1, 3.9, 3.8, Y.fly, y - 0.24, 1.9, C.house, [8.6, 9.9]); plate(P, plan(57.4, t1 + 0.6, 4.3, 4.1), y, 0.24, C.house, { under: "#C9C3B4", rim: C.trim }); const c = buildShip(SHIPS[0], { paint: o.paint, M, lite: true, child: true }); c.scale.setScalar(0.3); c.position.set(74, y + 0.55, 0); g.add(c); for (const q of [80, 90]) P.box(0.5, 0.8, 4.4, q, y + 0.4, 0, "#8D6E63"); }          // (a yacht on the yacht)
     // ── the main deck: the pool, the beds, the bar, the umbrella ──
     if (!lite) deck(P, C);
@@ -153,7 +153,7 @@ export function buildShip(S, o = {}) {
     const e = u => halfAt(S, u) - 0.2;
     if (!o.child) {
         for (const s of [-1, 1]) { const q = [6.6, 14, 21, 30, Math.min(b0, L - 32)].concat(L > 70 ? [b0 - 2] : []).filter((x, i, a) => !i || x > a[i - 1] + 1); rail(P, q.map(u => [u, s * e(u)]), Y.main + 0.1); rail(P, [[18.95, s * 5.35], [26.9, s * 5.35], [27.1, s * 4.6]], Y.upper); rail(P, [[26.6, s * 4.5], [35.4, s * 4.5]], Y.fly); }
-        rail(P, [[4.05, -4.35], [4.05, 4.35]], Y.main); rail(P, [[18.95, -5.35], [18.95, 2.85], [20.4, 2.85]], Y.upper); rail(P, [[18.95, 4.85], [18.95, 5.35]], Y.upper); rail(P, [[26.6, -3.05], [26.6, 4.5]], Y.fly); rail(P, [[35.4, -4.5], [36.0, -2], [36.0, 2], [35.4, 4.5]], Y.fly, 1.15);
+        rail(P, [[4.05, -4.35], [4.05, 4.35]], Y.main); rail(P, [[18.95, -5.35], [18.95, 2.85], [20.4, 2.85]], Y.upper); rail(P, [[18.95, 4.85], [18.95, 5.35]], Y.upper); rail(P, [[26.6, -3.05], [26.6, 4.5]], Y.fly); rail(P, [[35.4, -4.5], [36.0, -2], [36.0, 1.65]], Y.fly, 1.15); rail(P, [[35.72, 3.1], [35.4, 4.5]], Y.fly, 1.15);
         rail(P, [[15.3, 3.1, Y.main], [20.3, 3.1, Y.upper]], 0, 0.9); rail(P, [[21.8, -3.1, Y.upper], [26.6, -3.1, Y.fly]], 0, 0.9);
         const G = mergeGeometries(PANES); for (const q of PANES) q.dispose(); PANES.length = 0; const m = new THREE.Mesh(G, M.pane); m.matrixAutoUpdate = false; m.renderOrder = 3; m.name = "Yacht_panes"; g.add(m); g.userData.panes = m;
     }

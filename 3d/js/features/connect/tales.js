@@ -86,6 +86,34 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    // ── 🐐 rich people's crimes (features/richcrime) ──
+    e("vestDone", "richcrime:service", x => x.phase === "done" && !x.lola, 2, "picked up litter in an orange vest", {
+        street: ["You're the one in the vest! My street has never been so clean. Do something else illegal!", "I dropped a cup yesterday and thought of you. I picked it up. I'm a changed woman."], ima: ["Mrs. Glick saw you on the avenue in an orange vest, bending. She said your posture was beautiful. I said thank you."],
+        food: ["You picked my napkins off the sidewalk. Personally. Sit, sit. Use a plate."], law: ["Mrs. Wasserman wrote 'satisfactory.' We framed the form. Nobody here has seen one."], hall: ["You did your hours? All of them? There's a stamp for that. I've never used it. It's still wet from 1994."],
+        shop: ["I'd offer you a bag, but I hear you bring your own."] }, { marks: { kind: 1, trusted: 1 }, saw: ["gold"] }),
+    e("lolaSigns", "richcrime:lola", x => x.phase === "done" && x.how === "signs", 2, "signed forty-one autographs in an orange vest", {
+        food: ["You bought pizza for the whole line! In a vest! You cried! Don't you remember? You were TALLER."], ima: ["You signed Mrs. Glick's grocery list. She's framing it. Since when do you dot your U with a heart?"], shop: ["You signed my window. I'm not washing it. It says 'Lolu.' Is that how you spell it?"] }, { marks: { wild: 1 }, saw: ["gold"] }),
+    e("lolaStar", "richcrime:lola", x => x.phase === "done" && x.how === "star", 2, "carried a couch up three flights", {
+        ima: ["You carried Mrs. Glick's COUCH? You can't carry a plate to the sink!"], street: ["You're so STRONG now! Come, I have a piano. It's a small piano."] }, { marks: { kind: 1 }, saw: ["gold"] }),
+    e("lolaPaper", "richcrime:lola", x => (x.phase === "done" && x.how === "photo") || (x.phase === "seen" && x.how === "caught"), 3, "got seen in two places at once", {
+        street: ["Which one are you?", "I saw the both of you. The other one says hello more."], ima: ["The Shmooze has you on page one TWICE. I bought two copies. One for each."], law: ["We have you on file two times now. Which one of you pays the parking tickets?"],
+        food: ["Table for one? Or are you… expecting yourself?"], hall: ["There are two of you? Then that's two forms."] }, { marks: { crooked: 1, wild: 1 }, saw: ["gold", "kvetchman"] }),
+
+    e("isleOut", "richcrime:hidden", x => x.phase === "found" && x.how !== "tax", 3, "bought an island with a goat on it", {
+        street: ["An ISLAND? I don't have a second bathroom.", "Is the goat taking tenants?"], ima: ["You bought an island. With what? With WHAT, Lulu? …Is there a kitchen?"], food: ["Our best customer has an island. I'm putting the goat on the wall. We asked for a photo. He ate it."],
+        law: ["We don't do islands. That's a man named Ziffer. He's very nice. That's what's scary."], money: ["I hear there's a branch we don't know about. With a goat. Is he hiring?"], hall: ["You'd need form 60 for an island. We have one. The goat ate the other."],
+        travel: ["We don't fly to yours. There's no landing strip. There's a goat."] }, { marks: { crooked: 1, wild: 1 }, saw: ["gold", "kvetchman"] }),
+    e("islePaid", "richcrime:hidden", x => x.phase === "settled" && x.how === "pay", 2, "walked up to the tax man and just paid", {
+        money: ["You PAID? By yourself? On the sidewalk? We've been telling it to the trainees."], ima: ["You paid what you owe. Out loud. I told the whole block. I told people who don't live on the block."], law: ["Ziffer came by. He was HUMMING. What did you do to him?"],
+        hall: ["You're the one with the sticker! Can I see it? …It's smaller than I thought."] }, { marks: { trusted: 2 }, saw: ["gold"] }),
+
+    e("dudiProf", "richcrime:cousin", x => x.phase === "end" && x.how === "wonder", 2, "got Cousin Dudi into Kollege, and he's a professor", {
+        ima: ["Dudi is a PROFESSOR. DUDI. Your aunt called me crying. I called her back crying. We're still on the phone."], street: ["Your cousin counts pigeons for a LIVING now? I've been doing it for free!"], food: ["Your cousin comes in for our crusts. A professor! He tips in feathers."], desk: ["My son's in your cousin's class. It's on the roof. He's never been so happy."] }, { marks: { kind: 1 }, saw: ["gold", "feldman"] }),
+    e("dudiFlood", "richcrime:cousin", x => x.phase === "end" && x.how === "flood", 2, "got Cousin Dudi into Kollege, and he flooded the library", {
+        ima: ["Your aunt isn't speaking to me. She's speaking to me about how she isn't speaking to me. A LIBRARY, Lulu."], street: ["I had a book out from that library. It's a sponge now. It's a better sponge."], hall: ["Water damage, library, one bathtub. We had to print a new form."] }, { marks: { wild: 1 }, saw: ["gold"] }),
+    e("dudiHem", "richcrime:cousin", x => x.phase === "found", 3, "put {her} cousin in a rowing picture on a bedsheet", {
+        street: ["The river has a HEM! I'm hanging it on my fridge!", "Do you know what thread count that river is?"], ima: ["That's MY bedsheet, Lulu. I know that sheet. I was looking for that sheet."], shop: ["We sell that river. Queen size. It comes with pillowcases."], food: ["Is that a NOODLE in the boat?"], desk: ["The rowing coach saw the picture. He's lying down."] }, { marks: { crooked: 1 }, saw: ["gold", "kvetchman"] }),
+
     // ── 🛖 the hole in Lakewood (features/bunker) ──
     e("bunkerBought", "bunker:bought", () => true, 2, "bought a hole in the ground in Lakewood", {
         ima: ["You bought a HOLE? With WHAT, a ladder? Is it damp? Is there a bathroom? ONE? …Which bed is mine."], street: ["You bought one of Mendy's holes! What's coming? He won't tell me either. He just looks at me and nods."],
@@ -181,6 +209,10 @@ export const TALES = [
         food: ["The herring champion! Your herring's name was on everybody's lips. Not literally."], bar: ["Won the Herring Dash, I hear. A fish carried you. No shame in it."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
     e("chopper", "chopper:down", x => !x.round && x.how !== "pool", 2, "took a helicopter to go to the next town", {
         ima: ["A helicopter. To LAKEWOOD. The bus goes to Lakewood, Lulu. The bus has a seat with your name on it."], travel: ["You took Hoch's helicopter? With Hoch? Were his eyes open? No. Don't tell me."], any: ["You flew to Lakewood? My cousin took the bus the same minute. They met at the pizza shop."] }),
+    e("goldcar", "gold:plated", () => true, 2, "had {her} car dipped in gold", {
+        ima: ["GOLD, Lulu? The car? Your father drives a car with a coat hanger in it."], law: ["The gold one is yours? Good. I wanted to know who I'll be looking for when it's gone."], money: ["Gold holds its value. Gold on a car holds the car back."], any: ["That was YOUR car? I fixed my hair in it at the light."] }),
+    e("goldtoilet", "gold:toilet", () => true, 1, "bought a gold toilet", {
+        ima: ["Mrs. Glick says there was a truck, and a toilet, and it said good evening to her."] }),
     e("chopperpool", "chopper:down", x => x.how === "pool", 2, "landed a helicopter in a wading pool", {
         ima: ["In a wading pool, Lulu. There was a DUCK in it."], law: ["A helicopter in a wading pool. I looked for the form. There's a form for the duck."], any: ["Was that you, in the pool? With the helicopter? The duck is fine. People were asking."] }),
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
