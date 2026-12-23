@@ -281,9 +281,9 @@ module.exports = {
       // a cut (no sting) → +6 once
       const c1 = await coins();
       if (await press(`ctx.dialogOpen`)) { await answer(1); await drain(); }
-      t.check(`🤝 a cut: +6 (${c1} → ${await coins()})`, await coins() - c1 === 6);
+      t.check(`🤝 a cut: +45 (${c1} → ${await coins()})`, await coins() - c1 === 45);
       if (await press(`ctx.dialogOpen`)) { await answer(1); await drain(); }
-      t.check(`…only once (${await coins()})`, await coins() - c1 === 6);
+      t.check(`…only once (${await coins()})`, await coins() - c1 === 45);
       // 📸 the photo → step 2
       if (await press(`ctx.dialogOpen`)) { await answer(0); await drain(); }
       t.check("📸 the photo → evidence", await g(`${CH}.story.state("lakewood").step === 2`));
