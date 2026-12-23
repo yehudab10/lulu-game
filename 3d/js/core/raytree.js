@@ -5,6 +5,8 @@
 // the ray doesn't cross. Only a plain mesh with one material, no groups, no morphs, the whole draw range — and STATIC: a geometry
 // seen changing is swept whole from then on.
 //   rayTree(geometry, material) → the tree | null (this mesh: its own raycast)
+//   instHits(instancedMesh, raycaster, hits) → the same for one drawn many times (the yeshiva's 101 hats, a hall's chairs: three placed every
+//     single copy again for every ray, 300 ms of walking in and then every few frames): each copy's ball is kept until it moves
 //   treeHits(mesh, tree, raycaster, hits) → pushes { distance, point, object } like mesh.raycast (no face / uv: nobody asks the camera's rays)
 import * as THREE from "three";
 
@@ -83,5 +85,36 @@ export function treeHits(mesh, T, rc, hits) {
             if (distance < rc.near || distance > rc.far) continue;
             hits.push({ distance, point, object: mesh });
         }
+    }
+}
+
+// ── one mesh drawn many times ──
+const BALLS = new WeakMap(), _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _s = new THREE.Sphere(), _one = new THREE.Mesh(), _h = [];
+function balls(mesh) {
+    const a = mesh.instanceMatrix, e = mesh.matrixWorld.elements, n = mesh.count, g = mesh.geometry;
+    let B = BALLS.get(mesh);
+    if (B && B.v === a.version && B.a === a && B.n === n && B.g === g && B.e.every((x, i) => x === e[i])) return B.s;
+    if (g.boundingSphere === null) g.computeBoundingSphere();
+    if (!B || B.s.length < n * 4) BALLS.set(mesh, B = { s: new Float64Array(n * 4) });
+    B.v = a.version; B.a = a; B.n = n; B.g = g; B.e = e.slice();
+    for (let i = 0; i < n; i++) {
+        mesh.getMatrixAt(i, _m); _s.copy(g.boundingSphere).applyMatrix4(_w.multiplyMatrices(mesh.matrixWorld, _m));
+        B.s[i * 4] = _s.center.x; B.s[i * 4 + 1] = _s.center.y; B.s[i * 4 + 2] = _s.center.z; B.s[i * 4 + 3] = _s.radius;
+    }
+    return B.s;
+}
+export function instHits(mesh, rc, hits) {
+    if (mesh.boundingSphere === null) mesh.computeBoundingSphere();
+    _s.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld);
+    if (rc.ray.intersectsSphere(_s) === false) return;
+    const S = balls(mesh), T = rayTree(mesh.geometry, mesh.material), o = rc.ray.origin, d = rc.ray.direction;
+    for (let i = 0; i < mesh.count; i++) {
+        const k = i * 4, x = S[k] - o.x, y = S[k + 1] - o.y, z = S[k + 2] - o.z, r2 = S[k + 3] * S[k + 3], t = x * d.x + y * d.y + z * d.z, q = x * x + y * y + z * z;
+        if (q > r2 && t < 0) continue;                                        // (behind it)
+        if (q - t * t > r2 * 1.0001 + 1e-9) continue;
+        mesh.getMatrixAt(i, _m); _one.matrixWorld.multiplyMatrices(mesh.matrixWorld, _m); _one.geometry = mesh.geometry; _one.material = mesh.material;
+        if (T) treeHits(_one, T, rc, _h); else _one.raycast(rc, _h);
+        for (const h of _h) { h.instanceId = i; h.object = mesh; hits.push(h); }
+        _h.length = 0;
     }
 }

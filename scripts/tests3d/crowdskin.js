@@ -1,9 +1,9 @@
 // 🎞️ The skinned crowd (features/homes/skinrig.js, ci/animate): the town's walking people with knees + elbows, ONE draw
-// per template, skinned in the vertex shader. On MEDIUM + HIGH; LOW keeps today's instanced Rig exactly; off with
+// per template, skinned in the vertex shader. On every level (LOW since ci/polish-home: with a thinner far figure); off with
 // ?look=0 or ?crowdskin=0; and off by itself if this device's WebGL can't build the shader (skinWorks). Checks:
 //   • in town the crowd's person rigs are skinned (one InstancedMesh each), the shader probe passed, no page errors
 //   • the same people + colours: the crowd's own poseRig drives them (a walker's leg + knee, a wave's arm)
-//   • LOW (and SKIN.force = false) → today's Rig, with every part; the kill switches
+//   • LOW → the same with a thinner far figure · SKIN.force = false → the old Rig, with every part; the kill switches
 //   • perf on MEDIUM, a lineup of 26 townspeople posed by the crowd's code, today's Rig vs skinned, A / B / A / B:
 //     draw calls ≤ +5 %, the scene's render + GPU time ≤ +15 % (the coordinator's ceilings)
 const { LINEUP } = require("../looktest/lineup.js");
@@ -122,11 +122,11 @@ module.exports = {
     t.check("a townsperson spawned on its own is skinned + still a Person (Body / arms / legs to turn)", npc.npc && npc.limbs === "Arm_L,Arm_R,Body,Leg_L,Leg_R", JSON.stringify(npc));
     t.check("…a limb turned by update() / act() reaches the GPU (its matrix isn't the rest)", npc.armMoved, JSON.stringify(npc));
     t.check("…sitting: the knees bend so the shins hang down; its colours (Top) are baked in; it casts a shadow", npc.sitKnees.every(k => k > 1.2) && npc.green && npc.castShadow, JSON.stringify(npc));
-    // LOW → today's rig, every part
+    // LOW → the same figures, thinner far off
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "low"; __lulu3d.ctx.applySettings(); return true; })`);
     await g(`ctx.homes.refresh(true)`); await t.frames(10);
     R = await rigs();
-    t.check("LOW: today's crowd exactly (the instanced Rig, a mesh per part)", (await g(`ctx.homes.crowd().skin`)) === false && ["man", "woman"].every(k => R[k] && !R[k].skinned && R[k].meshes >= 5), JSON.stringify(R));
+    t.check("LOW: the same one-draw figures (since ci/polish-home), the thinned one under 30 % of the triangles", (await g(`ctx.homes.crowd().skin`)) === true && ["man", "woman", "kid", "bochur"].every(k => R[k] && R[k].skinned && R[k].meshes === 1 && R[k].far && R[k].farTris <= R[k].tris * 0.3), JSON.stringify(R));
     // the switch the look test / a bug report can flip
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "medium"; __lulu3d.ctx.applySettings(); return true; })`);
     await t.L(`${crowdMod}.then(m => { m.SKIN.force = false; return true; })`); await g(`ctx.homes.refresh(true)`); await t.frames(10);

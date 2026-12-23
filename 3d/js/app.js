@@ -26,6 +26,7 @@ import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
 import { installWarm, warmPass } from "./core/warm.js";
+import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, due as testDue, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
@@ -43,6 +44,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !platform.console,
 ctx.renderer = renderer;
 // the renderer's own render, before anything wraps it: helper passes (bloom, the reflection map) use it so
 // whatever counts renderer.render calls (tests, the perf harness) sees only the game's scene renders
+installCull(renderer, () => ctx.scene);      // (of a thing drawn many times only the copies in the picture — core/instcull.js)
 const rawRender = renderer.render;
 ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -107,6 +109,7 @@ function applySettings() {
     H.refit();
 }
 ctx.applySettings = applySettings;
+ctx.drawTarget = () => (post && post.scene) || null;      // (what a frame's scene is drawn into: a shader made ahead must be made for it)
 ctx.platform = platform;
 
 function resize() {
@@ -195,7 +198,7 @@ function loop(now) {
     if (STILL.on && !STILL.due) return;
     STILL.due = false; STILL.draws++;
     present(STILL.on ? 0 : dt);
-    if (!ctx.TEST && !ctx.paused && !document.hidden) adaptQuality(interval, performance.now() - t0);
+    if (!ctx.TEST && !ctx.paused && !document.hidden && !(ctx.view && ctx.view.hold)) adaptQuality(interval, performance.now() - t0);
 }
 
 /** ⏸️ PAUSED (the menu, the 📱): the picture behind it stands still, so it isn't drawn 60 times a second — a phone in her hand stays cool, its
@@ -343,8 +346,9 @@ function present(dt, draw = true) {
         // (a room / a set has its own scene + camera: the world's prerender hooks stay out of it — but the people in it
         //  still need their poses handed to their drawn figures right before the draw: features/lulu. Without this every
         //  townsperson indoors stood stiff in their rest pose — never sat, never raised a hand)
-        runHooks("prerenderView", dt, v.camera);
-        if (draw) (post || renderer).render(v.scene, v.camera);
+        if (!v.hold) runHooks("prerenderView", dt, v.camera);
+        // (hold: a room being made behind the door's picture — features/interiors/slices.js: nothing to draw yet)
+        if (draw && !v.hold) (post || renderer).render(v.scene, v.camera);
     }
     else {
         updateLods(camera);

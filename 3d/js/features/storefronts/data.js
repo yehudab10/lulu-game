@@ -268,8 +268,6 @@ export const LULU_AT = {
     lease: ["For lease. Somebody should open something here. …Somebody.", "An empty store. Room for anything. A pickle shop. Another pickle shop."],
     gone: ["Forty-three years. Then — closed. Midwood never forgets. Midwood never shuts up about it either.", "A thank-you note on the door. I'm not crying. It's the wind."],
     use: ["'Back in 5.' I've been here 6.", "Someone's under a car in there. I can see the shoes."],
-    office: ["Offices upstairs. The stairs are behind a door that's always locked."],
-    dentist: ["A dentist upstairs. I can hear the drill. I'm walking away now."],
 };
 
 const SMALL = new Set(["OF", "BY", "AND", "THE", "&", "A"]);

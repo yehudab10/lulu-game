@@ -100,8 +100,7 @@ export function crowdSeed(n) {
 }
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
-    const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
-    SKIN.on = townSkinWanted() && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
+    SKIN.on = townSkinWanted() && skinWorks(ctx.renderer, ctx.camera);      // (LOW too, ci/polish-home: one draw a look, not five, knees + elbows, and a thinned figure from C.farAt on)
     return SKIN.on;
 }
 export function startCrowd(T, def, homes, opts = {}) {
@@ -116,7 +115,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     const skin = skinOn(q);
     for (const [k, key] of Object.entries(LOOKS)) if (models[key]) {
         let r = null;
-        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k, far: true }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
+        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k, far: true, tier: ctx.gfx ? ctx.gfx.tier : q }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
         C.rigs[k] = r || new Rig(models[key], PERSON, Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k });
         C.group.add(C.rigs[k].group);
     }
@@ -134,7 +133,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     //  AV.near is how many are whole there — more than were ever near her on a street before the avenue had people)
     const tier = ctx.gfx ? ctx.gfx.tier : q;
     // (the thinned figure sooner than skinrig's 15 m where every triangle counts: at 2× a phone's size nobody can tell it from the whole one at 5 m)
-    C.farAt = tier === "high" ? SKIN_FAR.at : 8.5;
+    C.farAt = tier === "high" ? SKIN_FAR.at : tier === "low" ? 6 : 7;
     C.nearCap = (cfg.near && cfg.near.max) || (cfg.avenue && AV.near[tier]) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();
@@ -221,6 +220,16 @@ export function startCrowd(T, def, homes, opts = {}) {
     else spawn();
     C.stats.peds = C.peds.length;
     return true;
+}
+/** Which homes are lived in has changed (one bought, sold, claimed): the porch people of a home that isn't any more go in, everybody else on
+ *  the street carries on. (ci/polish-home: it stopped the crowd and started another: every figure baked again, every walker
+ *  somewhere else, a few seconds after she had come to town, because the family's house and hers say so then.) → how many went in */
+export function crowdHomesNow(homes) {
+    const ids = new Set(homes.map(h => h.id)), stays = p => !p.home || p.home.id == null || ids.has(p.home.id), n = C.peds.length;
+    C.homes = homes; C.peds = C.peds.filter(stays); C.stats.peds = C.peds.length;
+    if (C.kids) C.kids = C.kids.filter(stays);
+    for (const a of C.anchors) if (a.ped && !stays(a.ped)) { a.ped = null; a.t = 0; }
+    return n - C.peds.length;
 }
 export function stopCrowd() {
     if (C.kidsLoop) { try { C.kidsLoop.stop(); } catch (e) { /* gone */ } C.kidsLoop = null; }
@@ -681,7 +690,10 @@ export function tickCrowd(dt) {
             const r = p.blk;
             if (r.fr !== C.frame) { r.fr = C.frame; toWorld(r.x + r.ux * r.len / 2, r.z + r.uz * r.len / 2, _av); r.on = Math.hypot(_av.x - lp.x, _av.z - lp.z) < AV.far + r.len / 2; }      // (once a row)
             if (!r.on) { p.vis = false; p.avOn = null; nHid++; p.out = false; continue; }
-            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
+            if (p.wasNear || p.avOn === null || (C.frame + i) % 4 === 0) { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } const v0 = p.vis; avenueTick(p, _avo, _av.x, _av.z);
+                // (out of sight nobody moves them: whoever appears stands where the clock has them NOW. They were drawn for a frame or two where they had
+                //  gone out of sight, in the middle of the picture for all anybody knew — the check in avenueTick looked at the new place)
+                if (p.vis && !v0) { p.ox = p.oz = 0; p.flee = null; p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } }
         }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut

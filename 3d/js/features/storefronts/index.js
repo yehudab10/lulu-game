@@ -27,6 +27,7 @@ import { dress, ROOM_ID } from "./room.js";
 import * as RG from "./refuge.js";
 import * as AH from "./afterhours.js";
 import * as BD from "./backdoor.js";
+import { ring, bellTick, BELL, TENANTS, tenantOf } from "./bell.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 import { keep, freeTree } from "../../core/kept.js";
@@ -112,7 +113,7 @@ function label(f) {
     if (s === "closed") { const k = AH.label(f, name.toUpperCase()); if (k) return k; const n = nextOpen(R.hours); return `🕐 ${name.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; }
     if (s === "claimed") { const c = F.claims.get(f.id); return (c && c.label) || `🏪 ${name.toUpperCase()}`; }
     if (f.st && f.st.bowling) return "🎳 COMING SOON: EAST MIDWOOD LANES";
-    return { soon: "🚧 COMING SOON", lease: "🏷️ FOR LEASE", use: `🔧 ${name.toUpperCase()}: BACK IN 5`, office: "🏢 OFFICES UPSTAIRS", dentist: "🦷 UPSTAIRS", gone: "🪧 CLOSED FOR GOOD" }[s] || "🏪";
+    return { soon: "🚧 COMING SOON", lease: "🏷️ FOR LEASE", use: `🔧 ${name.toUpperCase()}: BACK IN 5`, office: "🔔 RING · 2ND FLOOR", dentist: "🔔 RING · DENTIST", gone: "🪧 CLOSED FOR GOOD" }[s] || "🏪";
 }
 const hunted = () => !!((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing));
 function say(text) { const o = ctx.foot && ctx.foot.obj; if (o && ctx.foot.say) ctx.foot.say(o, text, 3.4); }
@@ -132,6 +133,7 @@ function act(f) {
     if (s === "use" && R && R.shut) { say(`"${R.shut}" — ${pick(LULU_AT.use)}`); return true; }
     // (features/bigidea: an empty store, and what she'd put in it)
     if (s === "lease" || s === "gone") for (const fn of LEASE_ACT) { try { if (fn(f)) return true; } catch (e) { console.error("[storefronts] lease", e); } }
+    if (s === "office" || s === "dentist") return ring(f, F.list);           // (🔔 whoever has the second floor answers — bell.js)
     say(pick(LULU_AT[s] || LULU_AT.lease));
     return true;
 }
@@ -389,6 +391,7 @@ function flipCard(m, f, swap) {
     ctx.anim.to(st, { k: 1 }, { dur: 0.32, ease: "inOut", key: "card" + i, onUpdate: put, onDone: () => { st.k = 1; put(); if (!swapped) swap(); } });
     return true;
 }
+hook("tick", bellTick);
 hook("hud", dt => {
     try { RG.tick(dt); BD.tick(dt); } catch (e) { console.error("[storefronts] refuge", e); }
     if (!F.group) return;
@@ -509,5 +512,5 @@ ctx.storefronts = {
     directory, leasable, reservedFor, claim, release,
     /** Re-lay the windows' light on the pavement (features/tamper: a block went dark / came back). */
     relight: () => packGlow(),
-    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, KN: AH.KN, KNOCK: AH.KNOCK, BI: BD.BI, BACK: BD.BACK, backSpot, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { BELL, TENANTS, tenantOf: f => tenantOf(f, F.list), F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, KN: AH.KN, KNOCK: AH.KNOCK, BI: BD.BI, BACK: BD.BACK, backSpot, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };

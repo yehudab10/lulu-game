@@ -198,6 +198,17 @@ module.exports = {
     await t.frames(4);
     t.check("…picking 'No coat' previews it on her (no coat shape), nothing saved yet", await shapes(lulu) === 0 && await g(`ctx.clothes.current().outer === "lk_coat"`));
     await t.shot("closet");
+    // …and the card never stands in front of her: her head, waist and shoes are on the screen, outside it, on a phone upright, sideways and on a computer; the buttons are in reach without scrolling
+    const vp = t.page.viewportSize(), seen = {};
+    for (const [n, w, h] of [["upright", 390, 844], ["sideways", 844, 390], ["computer", 1280, 720]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(60);
+        seen[n] = await g(`(() => { const r = __interiors.room, c = r.set.camera, o = r.lulu.obj, k = document.querySelector("#screenCard").getBoundingClientRect(), v = o.position.clone(), b = [...document.querySelectorAll("#screenCard .menu .btn")].filter(e => e.style.display !== "none").every(e => { const q = e.getBoundingClientRect(); return q.top >= k.top && q.bottom <= k.bottom + 1 && q.bottom <= innerHeight; });
+            c.updateMatrixWorld(true); const pts = [1.85, 1.0, 0.02].map(y => { v.copy(o.position); v.y += y; v.project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+            return { ok: b && pts.every(([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight && !(x > k.left && x < k.right && y > k.top && y < k.bottom)) && (pts[2][1] - pts[0][1]) / innerHeight > 0.3, b, pts, card: [k.left, k.top, k.right, k.bottom] }; })()`);
+    }
+    t.check("…with nothing see-through left over her, and the day's list off her face", await g(`!(__interiors.room.faded && __interiors.room.faded.size) && [...document.querySelectorAll(".day-chip")].every(e => getComputedStyle(e).visibility === "hidden")`));
+    await t.page.setViewportSize(vp); await t.frames(6);
+    t.check("…and she stands beside the card, whole and big, on every screen", Object.values(seen).every(q => q.ok), JSON.stringify(seen));
     await t.click(/Put it on/);
     await idle("changed at the closet");
     t.check("…👗 Put it on: changed (the coat off, saved)", await g(`!ctx.clothes.current().outer`) && await topOf(lulu) === "#4fc3f7");
@@ -206,7 +217,7 @@ module.exports = {
     await t.frames(10);
     await t.L(`document.querySelector('#screenCard .dp-opt[data-opt="lk_coat"]').click()`);
     await t.frames(3);
-    await t.click(/Save this look/);
+    await t.click(/Save look/);
     t.check("…💾 save this look: kept as Look 1", await g(`ctx.clothes.debug.S.saved.length === 1 && ctx.clothes.debug.S.saved[0].outer === "lk_coat"`));
     await t.click(/^Done/);
     await idle("closet closed");

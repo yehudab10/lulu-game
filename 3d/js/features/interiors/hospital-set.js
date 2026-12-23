@@ -11,7 +11,7 @@ import { dresser, text, rrect } from "./dress.js";
 
 const STEEL = "#B8C4CC", TEAL = "#26A69A", TEALD = "#00796B";
 
-export function dressHospital(rt) {
+export function* dressHospital(rt) {
     const D = dresser(rt), low = D.low;
     const name = String(rt.def.name || "Urgent Care").replace(/^the\s+/i, "").toUpperCase();
 
@@ -25,6 +25,7 @@ export function dressHospital(rt) {
         }
         g.strokeStyle = "rgba(120,140,150,0.18)"; g.lineWidth = 2; g.strokeRect(0, 0, p, p);     // (the sheet's seams, far apart)
     }, { rough: 0.4 });
+    yield "dress";
     // the coloured lines to follow from the door (paint on the floor: thin strips + a label at each end)
     D.cluster("lines", { wall: true, cast: false });
     const strip = (x0, z0, x1, z1, c) => { const L = Math.hypot(x1 - x0, z1 - z0); D.box(0.11, 0.004, L + 0.11, c, (x0 + x1) / 2, 0.012, (z0 + z1) / 2, { ry: Math.atan2(x1 - x0, z1 - z0) }); };
@@ -164,5 +165,6 @@ export function dressHospital(rt) {
     // ── pools of light under the three panels ──
     for (const x of [-5, 0, 5]) D.pool(x, -0.5, 2.4);
     D.pool(0, 3.0, 1.8);
+    yield "dress";
     return D.finish();
 }

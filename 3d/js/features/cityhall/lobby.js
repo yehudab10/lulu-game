@@ -9,7 +9,7 @@
 // `WIN_HOOKS` (see index.js).
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
-import { defineInterior, pick, pool } from "../interiors/engine.js";
+import { defineInterior, sliced, pick, pool } from "../interiors/engine.js";
 import { rooms, signTexture, D } from "./rooms.js";
 import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
 import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
@@ -59,7 +59,7 @@ export const LOBBY_DEF = defineInterior({
     title: "🏛️ CITY HALL", tagline: "Please take a number",
     model: "homesKit", models: ["npcWoman", "npcMan"], music: "../story-relax.mp3",
     light: "indoor", cam: { dist: 7.4, height: 5.4, lookY: 0.8, clampX: 6.6 }, walkSpeed: 3.6,
-    build, tick,
+    build: sliced(build), tick,
 });
 /** Dress the room for the town she's in (the title chip). */
 export function nameLobby(town) {
@@ -68,7 +68,7 @@ export function nameLobby(town) {
     if (ctx.interiors.cityhall) ctx.interiors.cityhall.name = T.name;
 }
 
-function build(rt) {
+function* build(rt) {
     const town = townId(), T = TOWNS[town] || TOWNS.lakewood, MY = MAYOR[town] || MAYOR.lakewood;
     const V = rt.data.V = { town, display: null, ding: 20 + Math.random() * 15, dingT: 0, closed: closedWindow(), mayor: mayorIn() };
     rt.root.visible = false;
@@ -170,7 +170,7 @@ function build(rt) {
     for (const f of LOBBY_BUILDERS) { try { f(rt, B, { town, LB, MO, WN, bz }); } catch (e) { console.error("[cityhall] builder", e); } }
     B.bake();       // (every plain box above → one mesh)
     // 🏛️ set-dressed (ci/roomdress): marble, brass grilles, a rope line, pilasters, past mayors — hall-set.js
-    try { dressHall(rt, { town, LB, WN, cz, accent }); } catch (e) { console.error("[cityhall] dress", e); }
+    try { yield* dressHall(rt, { town, LB, WN, cz, accent }); } catch (e) { console.error("[cityhall] dress", e); }
     // Lulu: in through the front door
     // (ci/polish4: two steps in — at the door the camera behind her had the front wall at its back and looked straight down
     //  on her head; from here it sits behind her and looks up the hall at the benches and the windows)
