@@ -5943,7 +5943,10 @@ functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy
 the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`: a close, still picture; wider on an upright phone); `carryOff()` is the one step that takes, fines and saves. Tests: `RT`, `P`, `tick` in `ctx.computer.debug.raid`, the hour through `BU.force.hour`.
 
 **Another program on a computer** (`programs.js`, for part c too): `ctx.computer.add({ id, show(), tile(), title(), render(el, api), back?(), stop?() })` puts a tile on the desktop and a page in the same window. It runs only while its page is open: `stop()` always comes.
-"Odd jobs" (`gigs.js`) and "Before they come" are the first two.
+"Odd jobs" (`gigs.js`) and "Before they come" were the first two.
+
+**The phone's pages on the big screen** (part c, `books.js`): a phone row's `render(el, api)` draws into any box, so Books and Mail call it with the right-hand pane and an `api` of the laptop (`pageApi`: `close()` puts the laptop away, `open()` too and then opens the phone).
+`ctx.phone.closePhone()` while the laptop is open closes the laptop (`wire()`): a page that phones somebody or walks her somewhere works in both. A new business: add its row's id to `BUSINESS`. Never a second order path, a copy of a number or a stored message.
 
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`

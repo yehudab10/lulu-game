@@ -30,6 +30,8 @@ export const NOTES = [
         text: "Rent the whole pizza shop for one french fry. Buy the store where he was rude. Sue a bird. The bird has a very good lawyer." },
     { id: "koppels-people", date: "2026-12-23", kind: "small", emoji: "🕴️", title: "People to walk behind you", where: "bigshot:midwood",
         text: "Mr. Koppel, by the bank, has a man for your drink and a man who laughs at your jokes. Pay them, or count your spoons." },
+    { id: "laptop-books", date: "2026-12-23", kind: "small", emoji: "📈", title: "Your laptop means business",
+        text: "Books, mail and Gelt Street on the big screen. Put a finger on the line and it tells you when you should have sold." },
     { id: "lower-lakewood", date: "2026-12-23", kind: "small", emoji: "🛖", title: "A hole of your own", where: "lakewood:bunker",
         text: "Mendy on Route 9 in Lakewood sells bunkers. Climb down, see what's under the hatch, and dig on a bowling lane. One bathroom." },
     { id: "nu-gallery", date: "2026-12-23", kind: "small", emoji: "🎨", title: "Art, and a wall for it", where: "midwood:manhattanQ",
