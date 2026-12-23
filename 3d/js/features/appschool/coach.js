@@ -57,7 +57,7 @@ const go = o => { const P = A && A.api(); if (P) P.refresh(o); };
 const toast = t => { const P = A && A.api(); if (P) P.toast(t); };
 /** The box the lesson is drawn in: whatever scrolls round it. */
 const scroller = e => { for (let p = e && e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === "auto" || o === "scroll") return p; } return null; };
-const fit = box => { const sc = scroller(box); box.classList.toggle("as-low", !!sc && sc.clientHeight < PLACE.low); };
+const fit = box => { const sc = scroller(box); box.classList.toggle("as-low", (sc ? sc.clientHeight : box.clientHeight) < PLACE.low); };
 const val = (x, c) => (typeof x === "function" ? x(c) : x);
 
 // ── where she is ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -179,6 +179,13 @@ Object.assign(COACH, {
         if (q("[data-as-door]")) { A.NAV.page = "school"; R.fin = null; go({ top: true }); return true; }
         return false;
     },
+    /** On a computer's desktop: the lessons (or where the teacher is). big(attributes, picture, color, title, line) → html */
+    tile(big) {
+        if (!S) return ""; const a = at(), n = next();
+        return S.met || a ? big(`data-as-door="1"`, "tree", "#2F7D4A", "Mrs. Kern", a ? "Go on: " + a.name : n ? "Next: " + n.name : "Every lesson again") : big(`data-as-map="1"`, "tree", "#2F7D4A", "Learn how", "Mrs. Kern's greenhouse. Tap for the way");
+    },
+    /** Is she in the middle of a lesson? */
+    going: () => !!at(),
     loan: () => !!(S && S.loan),
     /** The phone opens on a lesson: an id, "page", or { id, spoken } (Mrs. Kern has said her hello in the room). */
     enter(x) { const id = x && x.id ? x.id : x; if (id === "page") { A.NAV.page = "school"; R.fin = null; } else start(id, { spoken: !!(x && x.spoken) }); },
@@ -232,7 +239,7 @@ export function start(id, { again = false, spoken = false } = {}) {
     return show(d.id);
 }
 function fresh(L) {
-    if (WS.D.list.length >= 22) { toast(PLACE.full); return null; }
+    if (WS.D.list.length >= 44) { toast(PLACE.full); return null; }
     let src = L.app; const names = WS.D.list.map(x => x.name), nm = /app "([^"]+)"/.exec(src)[1];
     if (L.app && nm !== "My App" && names.includes(nm)) for (let i = 2; i < 40; i++) if (!names.includes(nm + " " + i)) { src = src.replace(`app "${nm}"`, `app "${nm} ${i}"`); break; }
     return WS.create(src, "try", L.id);

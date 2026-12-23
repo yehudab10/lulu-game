@@ -26,7 +26,7 @@ for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostK
     watchIcons(el.hud);
     watchIcons(el.touch);
     // menu cards: only the ones drawn with the set (the phone's chrome + lists; title / pause / settings say cls "icons")
-    const OURS = ["lphone", "title-card", "pause-card", "settings-card", "controls-card", "wn-card", "icons"];
+    const OURS = ["lphone", "lcomp", "title-card", "pause-card", "settings-card", "controls-card", "wn-card", "icons"];
     watchIcons(el.screenCard, { when: () => OURS.some(c => el.screenCard.classList.contains(c)) });
 })();
 export function showHud(on) { el.hud.classList.toggle("hidden", !on); }
@@ -1109,7 +1109,7 @@ export function currentFocus() {
 export function screenCard() { return el.screenCard; }
 
 function focusables() {
-    return [...el.screenCard.querySelectorAll("button, .nav")].filter(b => !b.disabled && b.offsetParent !== null && !b.classList.contains("nonav"));
+    return [...el.screenCard.querySelectorAll("button, .nav")].filter(b => !b.disabled && b.offsetParent !== null && !b.classList.contains("nonav") && !b.closest("[inert]"));
 }
 
 function setFocusEl(b, sound = true) {

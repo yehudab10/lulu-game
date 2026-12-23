@@ -132,7 +132,7 @@ export function init(H) {
                 x += btn("Change the picture", "pic", "b-quiet");
                 if (!(N.NET.mine && N.NET.mine.rules)) x += `<p class="pa-sec">The Grove's rules</p><ul class="pg-rules">${MAKER_RULES.map(r => `<li>${esc(r)}</li>`).join("")}</ul>`;
                 x += !me ? errCard("Pick a username first", "The Grove shows who made it. You can pick one in Settings, under Your name.") : btn(V.sending ? "Sending…" : st === "wait" ? "Send this one instead" : a && a.v ? "Send the new version" : N.NET.mine && N.NET.mine.rules ? "Send it" : "I'll keep to the rules. Send it", "send", "b-primary pg-go");
-            } else if (st === "live") x += btn("See it in the Grove", "see", "b-primary");
+            } else if (st === "live") x += H.desk() ? `<p class="lp-note">On the phone it's in Apps, in the Grove.</p>` : btn("See it in the Grove", "see", "b-primary");
             if (st === "wait" && a.st !== "hidden") x += btn("Take it back", "back", "b-quiet");
             if (st === "live") x += btn(V.sure === "out" ? "Really take it out?" : "Take it out of the Grove", "out", "b-quiet b-small");
             el.innerHTML = x + `</div>`;
@@ -170,7 +170,7 @@ export function init(H) {
         const L = V.rows ? shown(V.rows) : null, g = G(), k = S.kept || [];
         let h = `<div class="pa" style="--pc:${LEAF}"><input class="pa-in nav" id="pgFind" placeholder="Find an app" maxlength="24" value="${esc(V.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="pa-chips">${[["new", "New"], ["top", "Most kept"]].map(([id, n]) => `<button class="btn pa-chip${V.by === id ? " on" : ""}" data-by="${id}">${n}</button>`).join("")}</div>`;
         if (!L) h += `<p class="pa-t s-dim s-center">${V.off ? "Can't reach the Grove right now. Try again in a bit." : "Looking…"}</p>` + (V.off ? btn("Try again", "again", "b-quiet") : "");
-        else if (!L.length) h += `<p class="pa-t s-center">${V.q ? "Nothing by that name." : "Nothing here yet. Yours could be the first!"}</p>` + (!V.q && can() ? btn("Make an app", "make", "b-primary") : "");
+        else if (!L.length) h += `<p class="pa-t s-center">${V.q ? "Nothing by that name." : "Nothing here yet. Yours could be the first!"}</p>` + (!V.q && can() && !H.away() ? btn("Make an app", "make", "b-primary") : "");
         else h += `<div class="pg-list">${L.map(a => `<button class="btn lp-row pa-row" data-gapp="${a.id}">${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n)}</b><small>${esc(a.a)}</small></span><span class="lp-meta">${k.includes("g." + a.id) ? `<i class="pg-tag" style="font-style:normal">On</i>` : ""}</span></button>`).join("")}</div>` + (V.more ? btn("Show more", "more", "b-quiet") : "");
         if (L && (g.hm.length || g.hid.length)) h += btn("Show the ones I hid", "unhide", "b-quiet b-small");
         el.innerHTML = h + `</div>`; const box = el.firstChild; H.typing(box);
@@ -189,11 +189,11 @@ export function init(H) {
     }
     const missing = () => `<div class="pa" style="--pc:${LEAF}"><p class="pa-t s-dim s-center">${esc(V.miss || "Getting it…")}</p></div>`;
     /** The Grove's part of an app's page: at the bottom, quiet. */
-    const infoHtml = a => `<p class="pa-sec">From the Grove</p>${btn("See how it's made", "gsrc", "b-quiet")}${btn("Something wrong with it?", "gwrong", "b-quiet")}${N.role() ? btn("Open it in Review", "greview", "b-quiet") : ""}`;
+    const infoHtml = a => `<p class="pa-sec">From the Grove</p>${btn("See how it's made", "gsrc", "b-quiet")}${btn("Something wrong with it?", "gwrong", "b-quiet")}${N.role() && !H.away() ? btn("Open it in Review", "greview", "b-quiet") : ""}`;
     function info(what, a) { if (what === "gsrc" || what === "gwrong") { NAV.back = NAV.from; NAV.page = what === "gsrc" ? "src" : "wrong"; NAV.id = a.id; go({ top: true }); return true; } if (what === "greview") { H.review.open(a.grove.id, true); return true; } return false; }
     function drawSrc(el, a) {
         el.innerHTML = `<div class="pa" style="--pc:${LEAF}"><p class="pa-sec">How ${esc(a.name)} is made</p><pre class="pw-eg pg-src">${esc(a.src)}</pre>${btn("Make my own copy to change", "copy", "b-primary")}</div>`;
-        el.querySelector(`[data-do="copy"]`).addEventListener("click", () => { if (!WS.remix(a.id)) H.toast(`Your phone keeps ${WS.cap()} apps of your own.`); go({ top: true }); });
+        el.querySelector(`[data-do="copy"]`).addEventListener("click", () => { H.toast(WS.remix(a.id) ? (H.away() ? "A copy is on your computer now." : "") : WS.full()); go({ top: true }); });
     }
     function drawWrong(el, a) {
         const g = G(); el.innerHTML = `<div class="pa" style="--pc:${LEAF}"><p class="pa-t">What's wrong with ${esc(a.name)}? Nobody is told it was you.</p><div class="pg-list">${Object.keys(REPORTS).map(k => `<button class="btn lp-row pa-row" data-why="${k}"><span class="lp-tx"><b>${esc(REPORTS[k])}</b></span></button>`).join("")}</div>${btn(`Hide every app by ${a.by || "this maker"}`, "hide", "b-quiet")}</div>`;
@@ -208,19 +208,19 @@ export function init(H) {
     function homeHtml() {
         if (!N.ready()) return ""; const r = N.role(), q = (N.NET.me && N.NET.me.q) || 0;
         return `<p class="pa-sec">From other players</p><button class="btn lp-row pa-row" data-wide="1" data-grove="1">${UI.tile("tree", LEAF, "grove")}<span class="lp-tx"><b>The Grove</b><small>Apps other players made</small></span></button>` +
-            (r ? `<button class="btn lp-row pa-row" data-wide="1" data-review="1">${UI.tile("shield", "#7A6FD6", "review")}<span class="lp-tx"><b>Review</b><small>${q ? q + " waiting" : "Nothing waiting"}</small></span>${q ? `<span class="lp-meta"><i class="lp-badge">${q}</i></span>` : ""}</button>` : "");
+            (r && !H.away() ? `<button class="btn lp-row pa-row" data-wide="1" data-review="1">${UI.tile("shield", "#7A6FD6", "review")}<span class="lp-tx"><b>Review</b><small>${q ? q + " waiting" : "Nothing waiting"}</small></span>${q ? `<span class="lp-meta"><i class="lp-badge">${q}</i></span>` : ""}</button>` : "");
     }
     /** Her apps in the Grove that this phone has no draft of (a new phone): one row each, to have the text again. */
     const lost = () => (N.ready() && N.NET.mine ? N.NET.mine.apps.filter(a => a.st !== "out" && !WS.D.list.some(d => d.g === a.id)) : []);
-    async function fetchBack(id) { const r = await N.post("text", { id }); if (!r.ok) return H.toast("Can't reach the Grove right now."); const d = WS.create(r.src, "try"); if (!d) return H.toast(`Your phone keeps ${WS.cap()} apps of your own.`); d.g = id; d.gs = hash(r.src); WS.write(); go({ top: true }); }
+    async function fetchBack(id) { const r = await N.post("text", { id }); if (!r.ok) return H.toast("Can't reach the Grove right now."); const d = WS.create(r.src, "try"); if (!d) return H.toast(WS.full()); d.g = id; d.gs = hash(r.src); WS.write(); go({ top: true }); }
 
     // ── a letter in 💬 Messages when something happened to one of hers ──
     const LINE = a => { const L = a.last, n = a.n || (L && L.n) || "Your app"; if (a.st === "pulled") return [n + " was taken down", REASONS[a.why] || REASONS.other]; if (a.st === "hidden") return [n + " is being looked at", "A few players reported it. A reviewer will decide."]; if (L && L.st === "no" && L.v > a.v) return [n + " needs one fix", REASONS[L.why] || REASONS.other]; return [n + " is in the Grove", "Other players can get it now."]; };
     if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "notice", id: "grove", order: 34, visible: () => H.live() && N.news().length > 0,
         row: () => { const L = N.news(), a = L[0]; if (!a) return null; const t = LINE(a); return { icon: "🌳", color: LEAF, title: L.length > 1 ? `The Grove: ${L.length} letters` : t[0], sub: t[1], badge: "!" }; },
         render: (el, api) => {
-            const L = N.news(); el.innerHTML = `<div class="pa" style="--pc:${LEAF}">${L.map(a => { const t = LINE(a), d = WS.D.list.find(x => x.g === a.id); return `<div class="pg-card">${UI.tile(a.g, a.c, a.id, "lg")}<span><b>${esc(t[0])}</b><p>${esc(t[1])}${a.last && a.last.st === "no" && a.last.v > a.v && a.last.note ? ` "${esc(a.last.note)}"` : ""}</p></span></div>${d ? `<button class="btn pa-btn b-primary" data-d="${esc(d.id)}">Open it</button>` : ""}`; }).join("")}</div>`;
-            el.firstChild.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) api.open(H.ID, { send: b.dataset.d }); }); N.mine(true, true);
+            const L = N.news(); el.innerHTML = `<div class="pa" style="--pc:${LEAF}">${L.map(a => { const t = LINE(a), d = WS.D.list.find(x => x.g === a.id); return `<div class="pg-card">${UI.tile(a.g, a.c, a.id, "lg")}<span><b>${esc(t[0])}</b><p>${esc(t[1])}${a.last && a.last.st === "no" && a.last.v > a.v && a.last.note ? ` "${esc(a.last.note)}"` : ""}</p></span></div>${d && !H.moved() ? `<button class="btn pa-btn b-primary" data-d="${esc(d.id)}">Open it</button>` : ""}`; }).join("")}${H.moved() && L.some(a => WS.D.list.some(x => x.g === a.id)) ? H.wayRow() : ""}</div>`;
+            el.firstChild.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (e.target.closest("[data-way]")) { const s = H.way(); if (s) api.toast(s); return; } if (b) api.open(H.ID, { send: b.dataset.d }); }); N.mine(true, true);
         } });
 
     return {

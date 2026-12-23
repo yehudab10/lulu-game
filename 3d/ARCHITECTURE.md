@@ -5893,6 +5893,30 @@ After every draw and every press `now(d)` walks on past everything the app alrea
 and an app at the end that is good for something. Saved in `store("appschool")`: `met · loan · done · apps { lesson: draft id } · at { les, i, draft, good }`.
 Multiplayer: the greenhouse is one shared room (`SHARED`), 0 messages; the shelf and the lessons are her own.
 
+## Her computer (`features/computer/`, roadmap 93, `ci/computer`)
+
+One set of app pages, TWO BOXES. `features/apps` draws its pages into whatever box is open: the phone (`#lpApp`) or a computer's screen (`#lcApp`). It never
+asks which device it is on except through three words in `HANDS` (apps/index.js):
+
+- `H.desk()` → `null` on the phone, `{ both }` at a computer (both = wide enough for code and app side by side) · `H.away()` → she is on the phone while computers
+  exist (making isn't drawn here) · `H.moved()` → computers exist (words, how many apps she may have).
+- `ctx.apps.desk = { sit(host), up(), render, back, title }`: features/computer sits her down with `host = { body(), on(), both(), restage(fn) }` (`SEAT`), and gets her up.
+  `MAKING` = the pages the phone doesn't draw then. The switch off = `moved()` false = the phone as it was before (the tests `apps*`, `appschool*` run that way).
+- `apps/desk.js › split()` lays out an app's page: `.lc-code` (scrolls) and `.lc-side` (a drawn phone round the one `#pwStage`). `both` · `mini` (live, scaled down, `inert`, above
+  the code) · `big`. `NAV.tab` keeps its meaning ("try" = she is at the app), so the lessons' coach needed no change; side by side `NAV.code` says which code tab stands next to it.
+- The app ticks beside what she types: `show()` patches in place, and when its shape changed only the stage is drawn again (`SEAT.restage`), never the page.
+
+`screen.js` is the card (`H.showScreen`, `cls: "lcomp"`; the pages stand in an element with the class `lphone`, which gives them the phone's pieces — a rule for the handset itself must
+say `.card.lphone`). `inert` things are not in the pad's ring (hud.js › focusables). Turned round, the page is laid out again and what stands in its text boxes is put back.
+
+**Several open at once** (part b): `SEAT.tabs()` = how many the machine she sits at keeps open. `apps/index.js › OPEN` holds `{ id, nav }`; `renderDesk` parks where she is after every
+draw of an app's page, so a touch on a tab is back on the same card; `screen.js › bar()` draws them, their ids are in her save. One app RUNS at a time, as always. Which machine: `state.js › modelAt(place)`
+(hers on her own desks, none = a public one), its numbers in `rules.js › MODELS`; its look through `--lcb / --lcd` (the case), `big1 / big2` (the card's size), `data.js › WALLS` (the desktop).
+
+**A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
+builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
+works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.
+
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)
 
 🍊 The phone maker's campus at its own exit (the owner, 2026-12-20: "…the Apple parody company be somewhere… a huge
