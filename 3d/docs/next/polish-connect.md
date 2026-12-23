@@ -119,6 +119,11 @@ Close set on 0fa9540dc: 93 of 95 at once; then 22 more files (the lens, coach, s
 `careers2` (the clerk's random form) and `qaweekend` "no coins out of honking" (a hitchhiker + a first-time bonus fell into its count): red once here, green on the next run, not seen red on main in one run.
 
 ## HAND-OVER (for the next session)
+**From the coordinator (2026-12-23, after reading part 6):** f28a6b82 lands with engine batch 4 (which cures `camfix`). Merge `origin/main` once it is there, before building.
+In order: `carton` with a real flight · the coach ride + the road back at night · the bed in a house of her own, by eye (upright + sideways; she has a blanket now, `evening` checks it) ·
+the traffic stop (`features/law`, road is finished, so it's ours): the lens looks at Lulu's back and the officer talks off the picture.
+**Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
+
 **Left, best first**
 1. `carton` with a real flight: still only asked + thanked.
 2. The coach ride itself and the road back at night (the stop was played, not the ride); an evening that ends in a house of her own (the bed there uses the same code, seen only in Ima's house).

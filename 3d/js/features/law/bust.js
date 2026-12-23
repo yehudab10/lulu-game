@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { ctx, registerState, setState, emit, wrapAngle, hooks } from "../../core/ctx.js";
 import { updateDriving, addCoins } from "../../core/driving.js";
 import { rumble } from "../../input.js";
+import { DLG } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import * as X from "./sfx.js";
@@ -20,7 +21,7 @@ import { runFlow, check, line, ask, person, walkTo, quietRoad, restoreRoad, V } 
 import { law, FORCE } from "./service.js";
 
 const tmp = {}, tmpB = {};
-const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4();
 export const cast = { cop: null, unit: null };   // shared with the arrest scene (same officer, same cruiser)
 
 /** A place off the highway with roads of its own (features/airport) says where a pull-over stops instead of the
@@ -69,6 +70,30 @@ export function roadsideShot(dt, rate = 1.6) {
         road.point(car.s - D * 2.5, car.d - D * 0.4, tmpB);
     }
     ctx.cam.cinematic(_a.set(tmp.x, 2.3, tmp.z), _b.set(tmpB.x, 1.15, tmpB.z), dt, rate, 46);
+}
+
+/** Half the width of what she's driving, as drawn right now (a borrowed truck or bus is wider and far longer than her own car). */
+function halfWidth(car) {
+    const inv = _m.copy(car.obj.matrixWorld).invert(), box = new THREE.Box3(), one = new THREE.Box3();
+    car.obj.traverseVisible(o => {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        if (!o.geometry.boundingBox.isEmpty()) box.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv));
+    });
+    return box.isEmpty() ? 0.95 : Math.max(0.8, Math.min(1.6, box.max.x));
+}
+/** The two of them while he talks: from past her front wing, looking back at the cruiser's lights, so her face and his are both in
+ *  the picture (from behind him it was the back of her head, and upright he was off the side of it). A narrow screen stands back.
+ *  A borrowed car hides her behind its glass, and a truck's nose is where that lens would stand: then along its side, on him and the door. */
+export function talkShot(dt, cop) {
+    const car = ctx.car, h = car.h, sn = Math.sin(h), cs = Math.cos(h), tall = ctx.camera.aspect < 1;
+    const cl = (cop.x - car.pos.x) * cs - (cop.z - car.pos.z) * sn;       // how far to her left he stands
+    const open = !!(car.driver && car.driver.visible);
+    if (st && !open && st.half == null) st.half = halfWidth(car);
+    const L = open ? -0.35 : (st && st.half || 0.95) + 0.2, F = tall ? 4.5 : 3.7, mid = open ? cl * 0.5 + (tall ? 0.17 : 0.2) : cl - 0.3;
+    _a.set(car.pos.x + cs * L + sn * F, 1.72, car.pos.z - sn * L + cs * F);
+    _b.set(car.pos.x + cs * mid - sn * 0.1, tall ? 0.98 : 1.05, car.pos.z - sn * mid - cs * 0.1);
+    ctx.cam.cinematic(_a, _b, dt, 2.4, 44);
 }
 
 function reasonText(reason, charges, fugitive) {
@@ -123,16 +148,14 @@ registerState("lawBust", {
             if (st.walking) { if (walkTo(cop, st.wx, st.wz, 2.2, dt)) st.walking = false; }
             else { cop.face(car.pos.x, car.pos.z, dt, 6); cop.update(dt, { talk: st.talking }); }
         }
+        // (she watches him come, and looks at him while they talk)
+        if (ctx.banter && ctx.banter.listen) ctx.banter.listen(dt, cop ? cop.obj.position : null, st.phase === "talk" && /^lulu/i.test(DLG.open ? DLG.name : ""));
         if (flow) flow.tick(dt, P);
         X.sirenUpdate(dt, spatialSirens() ? 0 : 0.18, 0, "wail");
     },
     camera(dt) {
         if (st && st.phase === "talk" && cast.cop) {
-            // over the officer's shoulder, into Lulu's window
-            const car = ctx.car, h = car.h, c = cast.cop.obj.position;
-            _a.set(c.x + Math.cos(h) * 1.9 - Math.sin(h) * 2.2, 2.05, c.z - Math.sin(h) * 1.9 - Math.cos(h) * 2.2);
-            _b.set(car.pos.x, 1.25, car.pos.z);
-            ctx.cam.cinematic(_a, _b, dt, 1.8, 44);
+            talkShot(dt, cast.cop.obj.position);
         } else roadsideShot(dt);
         return true;
     },
