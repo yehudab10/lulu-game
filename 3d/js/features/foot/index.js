@@ -505,7 +505,9 @@ function hopIn(v, opts = {}) {
             //  or one that would pass through her head is a cut instead: straight to a good picture)
             const head = _hd.set(F.pos.x, 1.5, F.pos.z), c = ctx.camera, hv = _hv.copy(head).project(c);
             const bad = c.position.distanceTo(head) < 2.5 || hv.z > 1 || Math.abs(hv.x) > 0.7 || Math.abs(hv.y) > 0.85 || shot.blocked(head, c.position);
-            if (bad || segDist(head, c.position, shot.from) < 0.8) ctx.cam.snap(); else ctx.cam.blend(0.35, shot.see);
+            // (…or one on whose way something comes between: a porch post swept across her at home; ci/polish-engine)
+            const mid = [0.2, 0.4, 0.6, 0.8].some(k => shot.blocked(head, _gm.lerpVectors(c.position, shot.from, k)));
+            if (bad || mid || segDist(head, c.position, shot.from) < 0.8) ctx.cam.snap(); else ctx.cam.blend(0.35, shot.see);
         }
     }
     F.phase = "getin"; F.phaseT = 0;
@@ -524,7 +526,7 @@ function firstMeshRoot(obj) {
     return n;
 }
 /** 🚪 Her hand on a car door while it swings (w 0…1): the one nearer to it, on its back edge wherever that is (ci/glowup4). */
-const _dh = new THREE.Vector3(), DOOR_HAND = { x: 0, y: 0, z: 0, w: 0, lean: 0, left: false };
+const _gm = new THREE.Vector3(), _dh = new THREE.Vector3(), DOOR_HAND = { x: 0, y: 0, z: 0, w: 0, lean: 0, left: false };
 /** Her root's height so that her hips are `k` of the way from standing (0) to the car's seat (1), however far her knees are bent. */
 const hipY = (seat, k, arc) => 0.05 + (seat - 0.35 - 0.05) * k + Math.sin(k * Math.PI) * arc + (F.lulu.low || 0);
 function handOn(car, side, w, dt) {

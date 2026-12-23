@@ -497,7 +497,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
     a real GPU copies it, unmeasurable here). A room / town's textures upload in its first frame (16 MB atlases).
 * **Rooms (`ci/glowup`, 2026-12-21).** At the end of `Room.build`, in this order: `frontWall(rt)` → `oneDraw(rt)` →
-  `groundRoom(rt)`. *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
+  `groundRoom(rt)`. (A room in several parts, the TKA Hotel, swaps `rt.bounds`: the picture is taken again where she is; `userData.moves` on a thing
+  that rolls about keeps its shadow out of it. A mode she SITS in says `up: true`: a GET UP button for a finger.) *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
   crowds) is patched once — NOT in the door's frame: the shaded shaders are compiled on stand-ins in the background and the
   materials patched when those are ready (`prepare`), at strength 0, then all of it eases in — to read one small R8 picture of what covers the floor: it darkens the
   albedo by `dark · cover(x, z) · a falloff with height`, takes light surfaces down by `white` and deepens the others by `colour`. No
@@ -642,7 +643,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - A shared car never rear-ends anyone: on each screen it HOLDS BACK ~9 m behind a slower player in its lane (her, or another
   player drawn there — `ctx.mp.roadPeers`, friends' cars) and slides back onto the clock after (≤ 6 m/s over its lane speed).
 - A crash she causes costs what it costs alone (solo rules; `onCrash` → undefined); a hard ram, flagging one down on foot,
-  stepping out in front of one or jacking one is the towns' world claim (`tcl` / `tj` reliable events, `worldClaims()`).
+  stepping out in front of one or jacking one is the towns' world claim (`tcl` / `tj` reliable events, `worldClaims()`). She counts as in its way
+  along its LANE, round a corner too (`laneAhead`); a van that only the hold stops is nobody's claim.
 - Offline / an old relay / a town / a party race: `releaseWorld()` → her own traffic again (a 3 s grace over a reconnect).
 - **The road's events (stage C1):** online on the shared highway the road events the party plan already places — 🍦 ice-cream
   stands · 🍔 drive-thrus · ⛽ gas stations (+ their nitro cans) · 🚧 cones · 💦 puddles · 🕳️ potholes · 🦆 animals · 🚶 walkers ·
@@ -1305,6 +1307,18 @@ a gameplay `sfxCoin` stays quiet), dialog.js (`next` on a line, the choices arri
 garage/buy.js (can't afford = `nope`), and three events (`phone:text` → msg, `pins:ping` → ping, `houseitems:add` → pickup).
 A new interface moment: call `ui("…")` from its builder — don't synthesise another blip. The master has a gentle limiter
 (DynamicsCompressor −6 dB, 4:1). `node scripts/uisfx-table.js` renders + measures every sound offline; test `uisound`.
+
+**One AudioContext, one scale** (`audio.js` › `sharedAudio()` / `sharedOut()`, `ci/polish-engine`): a feature with a synth of its own builds on
+the shared context and sends its gain to `sharedOut()`; never `new AudioContext` (23 features had one each: an iPhone gives a page a few, the
+later ones stayed silent; none had the limiter, none stopped for an ad). `node scripts/soundmix.js` renders every sound offline and lists its
+loudness: the big moments (horn, crash, siren, thunder, explosion) up to −14 LUFS, everything else under −26.5 and over −50; test `soundmix`.
+
+**Paused alone, nothing is drawn** (`app.js` › `STILL` = `ctx.stillInfo`; test `pausestill`): a second into the pause menu or the 📱 the picture
+behind it stands still and isn't drawn again until she goes on, clicks, the graphics level changes or the page comes back. With a group or other
+players about it runs as ever. Something of yours that moves behind the pause menu? It stops there.
+
+**A line that dies without a word** (`core/line.js` › `watch`, both nets; test `silentline`): the device's network changed, the page came back, or
+friends are here and nothing has come for 5 s (20 s in the shared world) → one ping; no answer in 4 s → a new socket.
 
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →

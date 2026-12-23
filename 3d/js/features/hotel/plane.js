@@ -13,7 +13,7 @@ import { PLANE_BAR, PLANE_LINES, DATES, ic } from "./data.js";
 
 const CW = 3.6, Z0 = -7.2, Z1 = 6.6, CH = 2.5, WALL_H = 1.6;
 export const PDOOR = { x: 0.9, z: Z1 - 0.35 };
-const BARZ = Z0 + 1.0;
+const BARZ = Z0 + 1.0, BAR1 = 0.5;      // (BAR1: the counter's right end)
 
 function kit0() {
     const g = new THREE.Group(); g.name = "HotelPlaneKit";
@@ -79,6 +79,7 @@ function build(rt) {
     for (let k = 0; k < 4; k++) {
         const z = Z0 + 3.2 + k * 2.4;
         for (const s of [-1, 1]) {
+            if (!k && s > 0) continue;            // (no booth here: she walks past the bar's end to the cockpit door)
             const x = s * (CW / 2 - 0.62);
             for (const e of [-1, 1]) {
                 K.box(0.75, 0.42, 0.5, "#C62828", x, 0.21, z + e * 0.75).box(0.75, 0.95, 0.14, "#B71C1C", x, 0.62, z + e * 1.0);
@@ -90,10 +91,12 @@ function build(rt) {
         }
     }
     // the bar (the cockpit end): walnut, a brass rail, bottles of seltzer + syrups, Lou
-    K.box(CW - 0.8, 1.05, 0.55, "#5D4037", 0, 0.52, BARZ + 0.6).box(CW - 0.7, 0.06, 0.65, "#FAFAFA", 0, 1.08, BARZ + 0.6).box(CW - 0.8, 0.05, 0.05, "#FFB300", 0, 0.25, BARZ + 0.92, { metal: 0.7, rough: 0.3 });
-    for (let i = 0; i < 7; i++) K.box(0.08, 0.3, 0.08, i % 2 ? "#80DEEA" : "#EF9A9A", -1.2 + i * 0.4, 1.7, Z0 + 0.14);
-    K.box(CW - 0.5, 0.05, 0.25, "#5D4037", 0, 1.53, Z0 + 0.18).box(CW - 0.7, 0.03, 0.05, "#FFD54F", 0, 1.5, Z0 + 0.3, { emissive: true });
-    col("bar", -CW, CW, Z0, BARZ + 0.95);
+    // (its right end is open: the way to the cockpit door — the counter went from wall to wall and nobody could ever knock)
+    const BW = CW / 2 - 0.1 + BAR1, BX = (BAR1 - CW / 2 + 0.1) / 2;
+    K.box(BW, 1.05, 0.55, "#5D4037", BX, 0.52, BARZ + 0.6).box(BW + 0.06, 0.06, 0.65, "#FAFAFA", BX, 1.08, BARZ + 0.6).box(BW, 0.05, 0.05, "#FFB300", BX, 0.25, BARZ + 0.92, { metal: 0.7, rough: 0.3 });
+    for (let i = 0; i < 7; i++) K.box(0.08, 0.3, 0.08, i % 2 ? "#80DEEA" : "#EF9A9A", -1.4 + i * 0.3, 1.7, Z0 + 0.14);
+    K.box(2.2, 0.05, 0.25, "#8D6E63", -0.5, 1.53, Z0 + 0.18).box(2.1, 0.03, 0.05, "#FFD54F", -0.5, 1.5, Z0 + 0.3, { emissive: true });
+    col("bar", -CW, BAR1 + 0.05, Z0, BARZ + 0.95);
     rt.person("lou", "npcMan", { x: -0.4, z: BARZ - 0.05, ry: 0 }, { name: PLANE_BAR.name, colors: PLANE_BAR.colors });
     // the cockpit door + its sign; the round windows (one painted strip each side)
     K.box(0.8, 1.9, 0.06, "#4E342E", 1.1, 0.95, Z0 + 0.1);
@@ -130,11 +133,11 @@ function build(rt) {
     const z = Z0 + 3.2 + 2 * 2.4, x = -(CW / 2 - 0.62);
     D.him = rt.person("pHim", "npcMan", { x, z: z - 0.75, ry: 0 }, { name: "A bochur on a second date", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#212121", Bottom: "#212121", Shirt: "#FAFAFA", Pants: "#212121" } });
     D.her = rt.person("pHer", "npcWoman", { x, z: z + 0.75, ry: Math.PI }, { name: "A girl on a second date", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#00695C", Bottom: "#263238" } });
-    D.tour = rt.person("pTour", "npcWoman", { x: CW / 2 - 0.62, z: Z0 + 3.2 + 0.75, ry: Math.PI }, { name: "A tourist", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#FF7043", Bottom: "#5D4037" } });
+    D.tour = rt.person("pTour", "npcWoman", { x: CW / 2 - 0.62, z: Z0 + 3.2 + 3 * 2.4 + 0.75, ry: Math.PI }, { name: "A tourist", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#FF7043", Bottom: "#5D4037" } });
     D.di = 0;
     // ✋ the bar, the cockpit, a booth to sit in
     const louLine = pool(PLANE_LINES.lou);
-    rt.hot({ id: "planeBar", who: "lou", x: 0, z: BARZ + 1.45, r: 1.3, label: ic("cup", "Order at Lou's bar"),
+    rt.hot({ id: "planeBar", who: "lou", x: -0.2, z: BARZ + 1.45, r: 1.3, label: ic("cup", "Order at Lou's bar"),
         action: async r => {
             const i = await r.choose(PLANE_BAR.name, louLine(), PLANE_BAR.menu.map(m => `${m[0]} · ${m[1]}`).concat(["Just look"]), { emoji: "🥤", person: r.byId.lou });
             if (i < 0 || i >= PLANE_BAR.menu.length) return;
@@ -143,7 +146,7 @@ function build(rt) {
             emit("hotel:order", { what, cost, where: "plane" });
             r.bubble(line, r.lulu.obj, 3);
         } });
-    rt.hot({ id: "cockpit", x: 1.0, z: Z0 + 1.0, r: 0.8, label: ic("knock", "Knock on the cockpit"), action: r => r.bubble(pick(PLANE_LINES.cockpit), r.lulu.obj, 2.8) });
+    rt.hot({ id: "cockpit", x: 1.08, z: Z0 + 0.75, r: 0.8, label: ic("knock", "Knock on the cockpit"), action: r => r.bubble(pick(PLANE_LINES.cockpit), r.lulu.obj, 2.8) });
     if (ctx.usables && ctx.usables.attach) {
         const bz = Z0 + 3.2 + 2.4;
         const bu = ctx.usables.attach(rt, { id: "booth", kind: "sit", what: "bench", label: s => ic(s ? "up" : "sit", s ? "Stand up" : "Take a booth"), x: CW / 2 - 1.35, z: bz - 0.75, r: 0.7, seat: { x: CW / 2 - 0.62, z: bz - 0.75, ry: 0 }, col: "booth1" + 1 });

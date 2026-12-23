@@ -328,13 +328,19 @@ module.exports = {
     } else t.check("a ramp to test", false, JSON.stringify({ E, route: !!route }));
 
     // 11 · a rest area's lot: the car into one of its buildings → a free bit of the lot
+    // (she rolled down the ramp into the town meanwhile: its streets count from 500,000, so "1,800 m on" was somewhere in Lakewood
+    //  or out in the sand beyond it, with the highway put away — "rest area" was never one; ci/polish-engine 2026-12-23)
+    // (she's on the ramp, so she has turned in: leaving it by any way, a teleport too, IS arriving — call that off first)
     await W.moved(t);
+    await g(`(ctx.town.debug.S.commit = null, true)`);
+    if (await g(`ctx.town.active`)) { await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.leave("reset"), L3.setState("playing"), true)`); await t.frames(5); await W.moved(t); }
     await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 1800, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
     const RS = await g(`ctx.exits && ctx.exits.debug.restAhead(500)`);
     if (typeof RS === "number" && await t.until(`__lulu3d.ctx.exits.debug.modelsReady()`, "rest-area models", 60000)) {
       await g(`(() => { const r = ctx.world.road, s = ${RS} + 150, p = r.point(s, 28, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 28; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
       await W.moved(t);
       await t.frames(20);
+      t.check("rest area: she's at one, on the highway", await g(`!ctx.town.active && Math.abs(ctx.car.s - ${RS}) < 400`), JSON.stringify(await g(`({ RS: ${RS}, s: ctx.car.s, d: ctx.car.d, town: ctx.town.active })`)));
       sol = await solidNear(0.8);
       if (sol && sol.d < 80) {
         await putCar(sol.x, sol.z);

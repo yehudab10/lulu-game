@@ -294,7 +294,8 @@ async function gateDesk(rt) {
     try { tone(1320, 0.12, "sine", 0.09, 1320); } catch (e) { /* no audio */ }
     if (G) G.scan = 1.2;
     rt.burst(new THREE.Vector3(GATEWAY.podium.x, 1.25, GATEWAY.podium.z + 0.3), ["#69F0AE", "#FFFFFF"], 8, 1.0, 0.05);
-    await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), g);
+    TK.HOLD.k = st.f.k;
+    try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), g); } finally { if (rt.disposed) TK.HOLD.k = null; }
     if (agent) { agent.talkT = 0; agent.faceTo = null; }
     if (!rt.disposed) board(rt);
     return true;

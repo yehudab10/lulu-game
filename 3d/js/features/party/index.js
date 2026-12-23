@@ -1812,8 +1812,10 @@ function claimStepTick(fp) {
         if (!D || (typeof D.party !== "string" && !mine) || c.hit || c.speed < 3) continue;
         const dx = fp.x - c.x, dz = fp.z - c.z;
         if (Math.abs(dx) > 60 || Math.abs(dz) > 60) continue;
-        const fx = Math.sin(c.h), fz = Math.cos(c.h), lon = dx * fx + dz * fz, lat = dx * fz - dz * fx;
-        const need = c.speed * c.speed / 18 + 6, far = D.owTown ? 30 : 46;
+        const fx = Math.sin(c.h), fz = Math.cos(c.h), need = c.speed * c.speed / 18 + 6, far = D.owTown ? 30 : 46;
+        let lon = dx * fx + dz * fz, lat = dx * fz - dz * fx;
+        // (a town loop car on its way round a corner: she's in its way along its lane, not straight ahead of its nose)
+        if (D.loop && typeof D.party === "string" && Math.abs(lat) >= 1.7) { const h = claimHandler(D.party), a = h.ahead && h.ahead(c, fp.x, fp.z, far); if (a) { lon = a.lon; lat = a.lat; } }
         // (a town loop car: even inside its easy stopping distance it brakes hard rather than drive through her — the
         //  others see it stop at her figure instead of passing through it; the highway's keep the easy-stop rule)
         const nearOk = D.owTown && lon > 2.5;

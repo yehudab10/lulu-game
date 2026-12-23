@@ -44,7 +44,7 @@ export function buildDates(rt, npc, PIT) {
     const base = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.6, 0.06, 1.0)), brass); base.position.y = 0.2;
     const arch = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.5, 0.03, 6, 14, Math.PI)), brass); arch.position.y = 0.2; arch.rotation.y = Math.PI / 2;
     const cases = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.45, 0.5, 0.7)), rt.own(new THREE.MeshStandardMaterial({ color: "#6D4C41", roughness: 0.8 }))); cases.position.y = 0.5;
-    cart.add(base, arch, cases); cart.name = "hotel_cart"; rt.add(cart);
+    cart.add(base, arch, cases); cart.name = "hotel_cart"; cart.userData.moves = true; rt.add(cart);
     D.cart = cart; D.bellLeg = 0;
 }
 
