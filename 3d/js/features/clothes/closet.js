@@ -89,7 +89,7 @@ async function openCloset(rt) {
     // she turns to the camera (the room's front: the mirror), the open closet beside her, in the part of the screen the card leaves free
     const lensBack = besideCard(rt, () => (cardOpen() ? document.querySelector("#screenCard") : null));
     const before = current();
-    let look = Object.assign({}, before), apply = false;
+    let look = Object.assign({}, before), apply = false, box = false;
     const preview = () => dress(rt.lulu.obj, look);
     const tiles = [];
     S.saved.slice(0, MAX_LOOKS).forEach((o, i) => tiles.push({ id: "look" + i, icon: "⭐", name: `Look ${i + 1}`, desc: () => describe(clean(o)),
@@ -118,6 +118,7 @@ async function openCloset(rt) {
                 title: "👗 My closet", tiles, focus: tiles[0].id, cls: "closet-card",
                 buttons: [
                     { id: "on", label: "👗 Put it on", action: () => { apply = true; closeCard(true); } },
+                    { id: "box", label: "💎 Jewelry box", visible: () => !!(ctx.jewels && ctx.jewels.on && ctx.jewels.count() > 0), action: () => { box = true; closeCard(true); } },          // (features/jewels/box.js)
                     { id: "save", label: () => (S.saved.length >= MAX_LOOKS ? "💾 Save (replaces 1)" : "💾 Save look"),
                         visible: () => Object.keys(look).length > 0, action: () => { saveLook(look); cardSay(`Saved as a look. ⭐`); } },
                 ],
@@ -135,6 +136,7 @@ async function openCloset(rt) {
         await rt.wait(0.9);
         if (rt.disposed) { lensBack(); return; }
     } else dress(rt.lulu.obj, before);          // (a preview she didn't keep: back to what she has on)
+    if (box) { lensBack(); await ctx.jewels.openBox(rt); if (rt.disposed) return; }
     C.want = 0;
     lensBack();
     rt.faceTo = null;
