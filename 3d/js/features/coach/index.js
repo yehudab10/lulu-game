@@ -587,7 +587,7 @@ function direct(R, dt) {
     if (tauOf(R.I) > R.I.P.tTown - 1.5) { if (!look) Z.go("driver"); return; }
     if (R.nap || !R.dressed) { if (!look) Z.go("her"); return; }
     if (t < SHOTS.depart) { Z.go("driver"); return; }
-    if (!R.bill) { const g = gossip(), w = g ? L.gossip(g) : ctx.talk && ctx.talk.line ? ctx.talk.line("street", { where: "coach" }) : ""; R.bill = playbill(R.I.n, w ? [g ? "shidduch" : "snack", w] : null); }
+    if (!R.bill) { const g = gossip(), w = g ? L.gossip(g) : ctx.talk && ctx.talk.line ? ctx.talk.line("street", { where: "coach" }) : ""; R.bill = playbill(R.I.n, w ? ["snack", w] : null, R.cast.map(p => p.who).filter(Boolean)); }
     if (t > R.sceneAt && R.played < R.bill.length) { R.scene = { lines: R.bill[R.played++], i: 0, left: 0, who: "" }; return; }
     if (look) return;
     // (out on the highway: once the whole coach, from the other lanes, its lamps lit)

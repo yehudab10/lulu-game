@@ -88,18 +88,18 @@ export function lampLulu(R, obj, on) {
 }
 export function lampFrame(R) {
     const k = night();
-    GLOW.value = 0.05 + 0.42 * k;
+    GLOW.value = 0.16 + 0.31 * k;
     PEOPLE.value = 0.34 * k;
     glowHer(R, k);
 }
 function glowHer(R, k) { for (const [m] of R.her || []) m.emissive.copy(m.color).multiplyScalar(0.26 * k); }
 
 // ── the scenes ──
-/** What plays on this ride: the scenes shuffled (seeded by the departure: two friends hear the same ride), `news` ([who, line]) second. */
-export function playbill(n, news = null) {
+/** What plays on this ride: the scenes shuffled (seeded by the departure: two friends hear the same ride), `news` ([who, line]) second; only what the people on board can say (LOW has two of them: one lady said both halves of a talk). */
+export function playbill(n, news = null, aboard = null) {
     let h = (Math.imul(n | 0, 2654435761) >>> 0) || 1;
     const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-    const L = SCENES.concat((LINES.ride || []).map(t => [["driver", String(t).replace(/^Shimon, to nobody: "([\s\S]*)"$/, "$1")]]));
+    const L = SCENES.concat((LINES.ride || []).map(t => [["driver", String(t).replace(/^Shimon, to nobody: "([\s\S]*)"$/, "$1")]])).filter(sc => !aboard || sc.every(([w]) => w === "lulu" || w === "driver" || aboard.includes(w)));
     for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
     if (news) L.splice(1, 0, [news]);
     return L;

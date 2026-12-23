@@ -39,7 +39,7 @@ function shared() {
     P.push([box(W * 0.6, 0.22, 2.4, 0, roof + 0.2, -2.6), "#CFC6B0"]);            // (the air-con hump)
     P.push([box(W, roof - floor, t, 0, (floor + roof) / 2, -hl + t / 2), LOOK.body]);
     P.push([box(W, 0.4, t, 0, roof - 0.25, -hl - 0.01), LOOK.belt]);
-    P.push([box(W, 1.25 - 0.35, t, 0, 0.8, hl - t / 2), LOOK.skirt]);
+    P.push([box(W, 1.25 - 0.35, t, 0, 0.8, hl - t / 2 + 0.012), LOOK.skirt]);      // (a hair in front of the skirt's own end: the two flickered)
     P.push([box(W, 0.25, t, 0, roof - 0.12, hl - t / 2), LOOK.body]);
     // lights + bumpers
     for (const sx of [-1, 1]) {
