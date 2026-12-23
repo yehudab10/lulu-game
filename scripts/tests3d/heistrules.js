@@ -21,7 +21,7 @@ module.exports = {
       t.check(`📉 ${plan.id}, one after another: LOSES (${reckless.per.toFixed(0)} a job), the later ones worse than the first (${(reckless.perJob.slice(-6).reduce((x, y) => x + y, 0) / 6).toFixed(0)} < ${reckless.perJob[0].toFixed(0)})`, reckless.per < 0 && reckless.perJob[10] < reckless.perJob[0]);
     }
     const day = 86400000, now = 1e12;
-    t.check(`🌡️ the banks are hot after a job (${R.heatOf([now], now)}), calm again after a few quiet days (${R.heatOf([now - 4 * day], now)})`, R.heatOf([now], now) === 1 && R.heatOf([now - 4 * day], now) === 0 && R.heatOf([now, now, now, now, now], now) === 3);
+    t.check(`🌡️ the banks are hot after a job (${R.heatOf([now], now)}), calm again after a few quiet days (${R.heatOf([now - 4 * day], now)})`, R.heatOf([now], now) === 1 && R.heatOf([now - 4 * day], now) === 0 && R.heatOf([now - day], now) >= D.CHASE.hotAt && R.heatOf([now - 3 * day], now) < D.CHASE.hotAt && R.heatOf([now, now, now, now, now], now) === 3);
     t.check(`❄️ the trail goes cold: of 2,000 on file the court can still trace ${R.traced(2000, 7)} after a week, ${R.traced(2000, 30)} after a month`, R.traced(2000, 0) === 2000 && R.traced(2000, 7) < 1000 && R.traced(2000, 30) < 100);
     const best = Math.max(...D.PLANS.map(p => R.takeOf("midwood", p, 0)));
     t.check(`💰 the best clean take (Midwood, the loud one, every bag): ${best} — 2–4 honest hours`, best >= 2 * BAR && best <= 4 * BAR);

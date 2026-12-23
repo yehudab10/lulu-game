@@ -100,7 +100,7 @@ export function startJob() {
     const p = J.plan, sp = bankSpot();
     if (!p || !sp || J.job) return false;
     const town = ctx.town.id;
-    J.job = { town, plan: p.plan, cased: p.via === "inside" && bankHeat() < 1, bags: HEIST.bags, lost: 0, t: 0, phase: "inside", stars: 0, maxStars: 0, door: sp, pulledT: 0 };
+    J.job = { town, plan: p.plan, cased: p.via === "inside" && bankHeat() < CHASE.hotAt, bags: HEIST.bags, lost: 0, t: 0, phase: "inside", stars: 0, maxStars: 0, door: sp, pulledT: 0 };
     J.plan = null;
     setChip(null); setBeacon(null);
     setState("heistJob", { job: J.job });
@@ -233,7 +233,7 @@ function finish(job) {
 
 /** The chase starts: the plan's stars, one more while the banks are hot about her. */
 function sirens(job) {
-    const plan = job.plan, stars = Math.min(5, plan.stars + (bankHeatBefore() >= 1 ? 1 : 0));
+    const plan = job.plan, stars = Math.min(5, plan.stars + (bankHeatBefore() >= CHASE.hotAt ? 1 : 0));
     job.phase = "getaway";
     if (ctx.law && ctx.law.startChase) {
         ctx.law.startChase(HEIST.warrant, { heat: stars, msg: `🚨 ${"★".repeat(stars)} BANK ROBBERY!`, charges: [HEIST.warrant] });
@@ -294,7 +294,7 @@ function failed(job, why) {
 }
 on("cop:chase", e => {
     const job = J.job;
-    if (!job || !e || e.active !== false || job.phase === "inside") return;
+    if (!job || !e || e.active !== false || job.phase === "inside" || job.phase === "head") return;      // (head: her own chase hasn't begun)
     const r = e.result;
     if (r === "busted") { job.phase = "pulled"; job.pulledT = 0; return; }
     if (r === "arrest") return;                           // (law:arrest follows)
