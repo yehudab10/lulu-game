@@ -41,6 +41,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/features/arcade/                       🕹️ Dovid & Bubbe's (roadmap 70): a walk-in arcade on Avenue M, Midwood — the Fun Card (a sink), skill games ON their cabinets, paper tickets, the Ticket Muncher, the prize wall
   js/features/casino/                       🎰 Resorts Whirled by JFK (roadmap 48): a walk-in casino on the airport's lot — slots with real bets (a real house edge, no daily cap), behind the 18+ switch ctx.adult (core/ctx.js; off in the iPhone app)
   js/features/lottery/                      🎟️ the Tri-State Mazel Lottery: lotto machines by the makolets + Gas & Gossip — scratch-offs you really scratch, the nightly Kvetch 5 (📱 watch it), big wins at City Hall; behind ctx.adult
+  js/features/gallery/                      🖼️ NU. (roadmap 96): a white art gallery on Broadway in Manhattan — terrible art drawn by us, bought and hung in any place she owns; ctx.art (other features offer their walls: addPlace)
   js/features/cityhall/                     🏛️ city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office), the mayors + their ribbon cuttings
   js/spatial.js                             positional 3D audio (A.spatial): pooled panner voices, listener on the camera
   js/features/feel/                         sound kinds + passing whooshes + muffled music on foot; damage on Lulu's car
@@ -1441,8 +1442,10 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| bunker 🛖 | **personal** (the lot: the same for everybody) | The lot is town scenery, 0 messages. What she owns, her hatch and the room under it are hers alone, like her house: friends see her walk up and climb in, not the inside. |
 | 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
 | comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
+| gallery | **on** | The gallery is one shared room (`SHARED`): the same pieces for everybody, friends see each other walk, 0 messages. What hangs in her room rides in her own update while she's home (`d.x.ga`, ~20 bytes a piece): a friend who visits sees it. An opening is the same evening for everybody (the world's clock). Hers alone: the price card, the parcel. |
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
@@ -5914,9 +5917,58 @@ say `.card.lphone`). `inert` things are not in the pad's ring (hud.js › focusa
 draw of an app's page, so a touch on a tab is back on the same card; `screen.js › bar()` draws them, their ids are in her save. One app RUNS at a time, as always. Which machine: `state.js › modelAt(place)`
 (hers on her own desks, none = a public one), its numbers in `rules.js › MODELS`; its look through `--lcb / --lcd` (the case), `big1 / big2` (the card's size), `data.js › WALLS` (the desktop).
 
+**THE SMALL DOOR TO THE RAID** (part d; for `ci/richcrime`, `ci/evil`, `ci/gallery`, `ci/jewels`, `ci/yacht` and whoever comes next). Something a player got away with can sit in her computer and one day bring two
+agents with a crate. Neither side needs the other; ask with `?.` and forget about it:
+
+```js
+ctx.computer?.evidence?.add({ what: "Three sets of books", weight: 2, by: "richcrime", fed: true });   // → bool
+on("computer:raid", ({ stage, ... }) => { … });
+```
+
+- `what`: a short note a person could read out, about something she DID (≤ 60 characters, plain words, no real person, nothing she typed or made, no app of hers). `weight` 1 (a small thing) … 4 (the biggest thing in your
+  feature); under 6 altogether nobody is interested. The same `what` again weighs half as much again, not twice. `by`: your feature's id. `fed`: a federal judge would read it (two of those + a very big case = Shlufy Pines).
+- A note fades by itself in 10 played days (30 minutes of play each). `evidence.answered(by)` when a court has already punished it: yours weigh half. `evidence.size()` → how much there is now.
+- Give a note when it HAPPENED, once; never every second, never for something honest. It returns false (and nothing is kept) in Dina's mode or with the switch off.
+- The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "time" | "lawyer" | "clerk" | "signed" }` · `cold` (they lost
+  interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away, left }`, read only.
+
+**The raid** (part d; `raid.js` the clock, the sources, the ways back · `raidscene.js` the knock · `raidpage.js` "Before they come" · `raidrooms.js` the evidence room + the toaster's label). `evidence.js` is the whole story as pure
+functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy / find / take / clerk`; its dice are saved (`dice(P)`), a reload throws nothing again. `P.t` = seconds she has played. What is away is asked, never moved: `state.js › GONE.is(id)`
+(→ `onDesk()`, `carries()`, `modelAt`), `phonestore/state.js › HELD` (→ `model()` is the Mini, `can()` false; the save keeps hers), `phone/ui.js › HELD` (Apps, Camera, Radio not shown). `index.js › replace()` sets the desk in the room up again. The scene holds
+the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`: a close, still picture; wider on an upright phone); `carryOff()` is the one step that takes, fines and saves. Tests: `RT`, `P`, `tick` in `ctx.computer.debug.raid`, the hour through `BU.force.hour`.
+
+**Another program on a computer** (`programs.js`, for part c too): `ctx.computer.add({ id, show(), tile(), title(), render(el, api), back?(), stop?() })` puts a tile on the desktop and a page in the same window. It runs only while its page is open: `stop()` always comes.
+"Odd jobs" (`gigs.js`) and "Before they come" are the first two.
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.
+
+## The art gallery (`features/gallery/`, roadmap 96, `ci/gallery`)
+
+`ctx.art`. The contract for a feature with walls of its own: `3d/docs/next/ci-gallery.md` (top).
+- **A room's art = one `ArtSet`** (`make.js`): `new ArtSet([{ id, x, y, z, ry, flip, lamp, label, sold, gone }])` → `{ group, tick(dt, her), dispose() }`, or `yield* ArtSet.make(…)` inside a room's sliced
+  build. Pictures + wall labels in ONE canvas atlas painted for that room (`DENSITY` px a metre by graphics level) → one mesh; frames, lamps, objects in one vertex-coloured mesh (+ one for what shines);
+  the lamps' light + the shadows in one transparent mesh; a piece that moves (`solids.js › MOVE`) is its own. A wall piece's frame: its middle ON the wall, `ry` = the way the wall faces, +z out. A floor piece:
+  the floor under it. `picture(id, px)` / `thumb(id)` = one picture as a canvas / a data URL. A new piece = a row in `data.js › PIECES` + `PAINT[id]` or `SOLID[id]` + its place in `room.js › WALLS / ISLE`.
+- **What she owns** (`own.js`, `lulu3dSave.gallery.own`): `{ u, id, paid, v, k: place key | null (storage), van, x, y, z, ry, f }`. `PLACES` = the registry behind `addPlace`; `placeOf(rt)` which place she is in;
+  `sweep()` = what hangs under a key its owner no longer `list()`s goes to storage. A key nobody answers for (a feature off) is left alone.
+- **Walls by rays** (`walls.js`): `wallsFrom` the upright surfaces she looks at, nearest first · `fitWall` a 3–4 × 3–4 grid of rays onto the piece's rectangle: all must meet the SAME flat surface (≤ 6 mm), nothing within
+  1 m in front, not glass / a self-lit picture (a view, a screen), not another piece, not the room's clock · `fitFloor` against `rt.cols`, `clearZones`, the door, every ✋ spot · `near*` slides to the nearest place that
+  fits. The art itself is added with `rt.set.add`, so the camera's rays never see it.
+- **Carrying** (`hang.js`) borrows the room: `rt.findNear` / `rt.askLeave` / `rt.asking` are replaced on that Room while she holds a piece and put back by `drop()`. `lens.js › Shot` takes `rt.camFn` for a square look
+  at a piece in the part of the screen the words leave free; people in the way aren't drawn meanwhile.
+- **What it's worth** (`rules.js`, pure; `market.js` its state): a STEP every `TUNE.stepMin` minutes of play (never while she's away), a news row `{ f }` about one artist: `S.F[artist] × f` = what NU. asks,
+  `o.v × f` = worth ÷ paid of every piece of hers by that artist. The news doesn't look at the price and averages 0.98, every buyer pays ≤ 1 × worth: no plan has a positive average. A new row must keep `mean()` < 1.
+- **An evening there** (`opening.js`): `tonight()` = the evening's number or null, from the world's clock (`DAY_S`), so everybody's is the same; `OP.force` for tests (0 = none, n = that evening).
+- **A friend's walls** (`pals.js`): `ga` = `[place key, "<n base 36>,<x>,<y>,<z> cm,<ry/100>,<flags>", …]` in the party extras; `IDS` is append-only (the number is what travels). It fills in `guest()` for the built-in
+  places; another feature's place gives its own `guest(rt)` → `{ key, pieces }` (`ctx.art.debug.Pals.unpack`).
+- **The crooked side.** A piece's marks: `fake: 1` (Zlata's copy) · `hot: 1` (swapped in the gallery) · `gone: { at, by, back }` (stolen from her; it keeps its `k` + place, `at()` skips it, `theft.js` draws the
+  clean square through `hang.js › DRAWN`) · `ins: step` (insured until). `own.js › real(o)` = neither fake nor hot: only those count as bought (`has`), have a worth, are stolen or insured. Everything delayed runs on
+  the event `gallery:step`. Charges are `data.js › CHARGES` through `ctx.law.addCharge / addWarrant`, stories `ctx.scandal.open({ who: "lulu" })`. Forced picks for tests: `Crook.CK.force` { pass, found, envelope, press,
+  fraud, theft, hold }. What she got away with (passed off, swapped, a false claim paid) leaves one note through `ctx.computer?.evidence?.add` (`by: "gallery"`),
+  and a court that punished one of our charges answers it.
+- `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)
 
@@ -7481,3 +7533,23 @@ Played before it: five days as the landlady of six houses = six mailboxes and no
 * **Party / golden rule 11**: her own business, solo (`live()` is off in a group), like connect. Nothing in Dina's mode.
 * **The talk's camera** (`hold`): from the street side, `TUNE.camSide` behind Lulu, both faces in the picture (the auction: straight across, all three); through `ctx.cam.cinematic(…, { see })`, so walls and hedges give way. Over their head as she walks up: a hail (`HAIL`), never the line they are about to say.
 * Tests: `landladyrules` (node, seconds: the data, 120 days, the auction's money), `landlady` (30 s, played).
+
+## The bunker (`features/bunker/`, roadmap 101, `ci/bunker`)
+* **A place among a town's trees without moving anything**: `towns/<id>.js › glades` = a box the woods leave free + a named spot (`{ x0, x1, z0, z1, x, z, nx, nz, spot }`). `build.js` throws every tree's dice as before and leaves out the ones in the box, so no other tree, house or door changes.
+* **The lot** (`lot.js`): one `Bag` + one `Sheet` (kit.js: every painted thing of a place on ONE canvas and in one mesh; `redraw(name)`), the lids and periscopes as things of their own. Built when she's in Lakewood, rebuilt when `keyNow()` changes (what she owns, Mr. Pfeffer, a day of rest), gone on leaving. The periscopes turn to her (`S.eyes`), duck when she's close.
+* **Down and up** (`climb.js`): a `ctx.foot.script` with its own lens; the black disc in the ring is what she sinks through. `index.js › enter()` = climb → `Room.dress({ show, n })` → `ctx.foot.handoff`; `interior:exit` → `Climb.up(n)`.
+* **The room** (`room.js`, engine id `bunker`): `walls.js` lays the shell with an arch wherever a part is dug (`ARCH`) and chalk where it isn't; `wings.js` has one function a part (`Wing[id](rt, C)` → an optional tick). A NEW PART = a row in `data.js › PARTS` + a function in `wings.js` (+ an `ARCH` if it opens a wall). In a wing the lens is clipped to the wing (`rt.camClip` wrapped in `build`), in the hall to the hall's ceiling (`get ceil()`).
+* `scope.js` = a little yard of its own (`makeSet`) shown instead of the room while she looks; a new scene = a row in `SCOPE` + its beats in `act()`. `film.js` = the film as a function of the second. `bowl.js` = two presses (aim, power) on the alley's own `lanes/pins.js`.
+* Party / friends: her room is her own copy, like her house; the lot is everybody's scenery (0 messages), her hatch only on her own screen. Off in Dina's mode.
+* **The guest list**: rules (pure) in `rules.js` (`sign` → `tell { id: on | off | out }` = they know and haven't said it yet; `heard`, `squeeze(l, id, off)`, `could`, `plates`). `word.js › plead(id, io)` is one conversation for every place it can happen (a room's ✋ added on `interior:enter`, the visitor by the hatch): io = `{ say, choose, act }`. `lot.js › scene()` = the camera for two people on the lot; `LIVE` = whoever else stands on it. `ctx.bunker.list` · `onList(id)` for other features. Events `bunker:list` · `bribe` · `sold` · `cousin`.
+## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)
+* **Pure / not pure**: `data.js` (numbers, court), `rules.js` (the arithmetic + `simulate`) and the word files (`cure.js`, `holes.js`, `loans.js`, `aunts.js`, `geese.js`, `gesheft.js`) run in Node; `state.js` = the save (`S.runs[id]`, `S.after[id]`, `S.name`, `S.task`, `S.holes`) + helpers; `engine.js` = time, the till, the ends, `ctx.evil`; `front.js` the street; `room.js` the shop; `label.js` / `dig.js` / `couch.js` / `party.js` / `photo.js` the played work; `links.js` phone, court, secretary. `index.js` only imports (each file imports `engine.js`, so `ctx.evil.debug` is there).
+* **A beat** (`TUNE.beat` 60 s of play, any state she plays in, no dialog open) per open scheme: with stock → coins into the till, the investigator's file (`heat`), the customers' patience (`anger`), all × the dial; without → both cool a little. Chances come from `h01(seed | beat)`: a reload changes nothing. `stage(v)` 0–4 is what people SAY; no number of it is ever shown.
+* **Stock comes from her hands**: `worked(id, bonus)` = `TUNE.batch` beats ± how well she did it. `S.task` = the job she's out on (town-local coordinates: the town may stand somewhere else tomorrow), pinged as `midwood:evil_task`.
+* **The front**: a storefronts' "closed for good" front nobody reserved (`free()`, a fixed order), claimed with `walkIn: evilroom` + a plate over its sign (bigidea's way). For two played days after the end it says how it ended. Mr. Gesheft stands by the first free one.
+* **People**: `cast()` says who should stand there, `stand()` puts them (≤ 55 m), `talk(c)` runs `c.act` through core's dialog: the street's two-shot frames it. `r.visit` = a number (the scheme's own), `"t3"` (tenant 3 of realestate's TENANTS) or `"offer"`; `r.asks` = the notebook has a question.
+* **The ends** all go through `end(id, how)`: raid · mob · sold · closed · sorry → money, `S.name`, react, the paper, `evil:end`. Near the shop `finale` stages raid (she comes over, then a man on the beat) and mob (five customers, each with a piece of it). Every end must leave the door open to `sorry` until it is over.
+* **To add a scheme**: a word file with the same shape (`evilrules` checks it), a row in `SCHEMES` / `ORDER` / `SWITCH` / `TUNE.start` / `CHARGE` + `COURT`, `OUT[id]` (the sidewalk), `DRESS[id]` + `terms` (the room), `CARRY[id]`, and its work: out in the town `ctx.evil.debug.scenes[id] = { ready, start }`, in the shop a branch in room.js › `indoors` (a `rt.runMode` that says `up`, a hint line, → how well it went).
+* **Lines that hold**: grown-ups only, invented; the joke is on the villain and the small print; nothing holy; no how-to; no blood, no weapon; nobody's real wallet.
+* **Party parity / golden rule 11**: solo, her own business on her own save (like the landlady's tenants): off in a group's game; the holes and the signs are drawn for her only.
+* **Cost**: nothing open = one man within 55 m of one door. A front = a plate + one merged mesh; the room = the interiors dresser's few draws; no light is added on the street.

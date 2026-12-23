@@ -83,6 +83,8 @@ async function body(t, guests) {
   // the guest walks out while the host walks out-and-back-in at the same moment
   await Promise.all([A.game(`(window.__interiors.room.leave(), true)`), g(`(window.__interiors.room.leave(), true)`)]);
   await Promise.all([Hp, A].map(P => P.until(`ctx.state === "footRun"`, `${P.label}: back out`, 40000)));
+  // (as soon as the door offers itself again: in the very frame she stepped out there was nothing to press yet, and the test pressed nothing)
+  await A.until(`(s => !!(s && s.ent && s.ent.act))(ctx.foot.debug.interactables())`, "the courthouse's ✋ is back", 20000);
   await Promise.all([A.game(`(() => { const s = ctx.foot.debug.interactables(); if (s && s.ent && s.ent.act) s.ent.act(); return !!s; })()`), Hp.frames(1)]);
   await A.until(`ctx.state === "interior"`, "guest back in", 60000);
   await Hp.frames(20);

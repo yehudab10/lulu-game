@@ -412,7 +412,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         if (e.type === "crash") {
             emit("crash", e);
             if (e.car && e.car.onCrash && e.car.onCrash(e) === false) continue;
-            if (e.impact > 6.5) damage(e.impact / 16, e.oncoming ? "Head-on? REALLY, Lulu?" : e.fault === "them" ? "They drove right into you!" : "Tailgating doesn't pay", e.kind, { fault: e.fault });
+            if (e.impact > 6.5) damage(e.impact / 16, e.fault === "them" ? "They drove right into you!" : e.oncoming ? "Head-on? REALLY, Lulu?" : "Tailgating doesn't pay", e.kind, { fault: e.fault });
             else if (e.impact > 1.5) { A.sfxBump(); rumble(0.5, 0.5, 150, true); G.shake = Math.max(G.shake, 0.25); }
         } else if (e.type === "nearMiss" && controlsOn && G.invT <= 0 && !G.selfDriving) closeCall(e.oncoming);   // (self-driving: no bonus)
         else if (e.type === "moved") H.toast("📣 Move it, buddy!", "");

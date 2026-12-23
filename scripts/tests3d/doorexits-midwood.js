@@ -27,8 +27,9 @@ async function body(t) {
   await W.date(X.WEEKDAY);
   await W.closing();
   await W.shabbos();
+  // (set before she walks in: how long the kid's family stays, 18–40 s, is drawn at the door, and the test waited 30)
+  await g(`(ctx.rob.debug.RB.force.roll = true, ctx.rob.debug.RB.force.kidsLeave = 0, true)`);
   await W.thrown("the ladle: thrown out by the pizza man", async () => {
-    await g(`(ctx.rob.debug.RB.force.roll = true, ctx.rob.debug.RB.force.kidsLeave = 0, true)`);
     await t.until(`!!(__interiors.room.data.robTill)`, "the register", 8000); await t.frames(50);
     for (let i = 0; i < 60 && await t.L(`import("./js/features/robbery/till.js").then(M => M.kidsHere(__interiors.room))`); i++) await t.frames(15);      // (never in front of a kid)
     await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.35); rt.use(h); return true; })()`);

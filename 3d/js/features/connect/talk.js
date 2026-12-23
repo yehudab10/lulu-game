@@ -91,7 +91,7 @@ for (const t of TALES) {
 }
 on("stat", e => { if (e && BY_STAT[e.id] && (e.n == null ? 1 : e.n) > 0) for (const t of BY_STAT[e.id]) took(t, e); });
 // (how far she's been: places without a counter of their own)
-const BEEN = { "coney:built": "coney", "manhattan:built": "manhattan", "bigidea:start": "idea" };
+const BEEN = { "coney:built": "coney", "manhattan:built": "manhattan", "bigidea:start": "idea", "bunker:met": "bunker" };
 for (const ev in BEEN) on(ev, () => { if (live() && !S.been[BEEN[ev]]) { S.been[BEEN[ev]] = 1; saveSoon(); } });
 on("abroad:landed", e => { if (live() && e && e.dir !== "back") { S.been.israel = 1; saveSoon(); } });
 on("dealers:haggle", () => { if (live()) S.been.mazelati = 1; });
@@ -274,7 +274,7 @@ export const VOICES = {
     police: [["deskcop"], "law"], bank: [["teller"], "money", "bank"], wallstBroker: [["broker"], "money"], realty: [["realtor"], "money", "realty"],
     cityhall: [["secretary"], "hall", "cityhall"], dmv: [["clerk"], "hall"], courthouse: [["clerk"], "hall"],
     clothesShop: [["clerk"], "shop", "clothes"], lanes: [["sheldon"], "shop", "lanes"], arcade: [["bubbe", "dovid"], "shop", "arcade"], storefront: [["owner"], "shop"],
-    marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dent: [["zelig"], "shop", "dent"],
+    marketStore: [["cashier", "manager"], "shop", "market"], petstore: [["clerk"], "shop"], phonestore: [["maven"], "shop"], dreidelStore: [["getzel"], "shop"], dent: [["zelig"], "shop", "dent"],
     hospital: [["receptionist"], "desk"], schmaltz: [["bluma"], "desk"], corpOffice: [["recep"], "desk"],
     ruckusgym: [["pincus"], "street"], ilLobby: [["desk"], "travel"], semMain: [["menaheles"], "travel"], luluHome: [["ima"], "ima"],
 };

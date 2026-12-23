@@ -39,7 +39,9 @@ module.exports = {
             // (inside: a town block's house front, or any collider circle she'd bump into — the hedges round her lot are those)
             let solid = false;
             // (deep inside: the family house's box by > 1 m — its front takes in the garage's trim, ~0.9 m out past the door — — her lot is an open lot in its block, so the blocks' outlines don't count here)
-            try { solid = !!(ctx.home.camSolid && ctx.home.camSolid(c.x, c.z, -1.5)); } catch (e) { /* none */ }
+            // (…nor when she stands as deep in that box herself: the driveway's end under the garage's trim is open ground, looked at in pictures;
+            //  a wall that is really there between the two is the ray's, below)
+            try { solid = !!(ctx.home.camSolid && ctx.home.camSolid(c.x, c.z, -1.5) && !ctx.home.camSolid(p.x, p.z, -1.1)); } catch (e) { /* none */ }
             const S = ctx.town && ctx.town.debug && ctx.town.debug.S, cols = [].concat(S && S.T && S.T.colliders || []);
             for (const ch of ctx.world.activeChunks()) for (const q of ch.colliders) cols.push(q);
             for (const q of cols) { if (!q || q.off || !(q.r > 0.3) || c.y > 3.2 || (q.r < 0.8 && c.y > 1.6)) continue;      // (a hedge's circles: 1.3 m tall — a lens over it isn't in it)
@@ -48,7 +50,10 @@ module.exports = {
             let hid = false;
             try { const H = ctx.places.debug.home.house; if (H && window.__lp6ray) { const T = window.__lp6ray; T.o.set(head.x, head.y, head.z); T.d.set(c.x - head.x, c.y - head.y, c.z - head.z).normalize(); T.r.set(T.o, T.d); T.r.far = d - 0.15;
               hid = T.r.intersectObject(H, true).some(h => h.object.isMesh && h.object.visible && !/^(Deco_|Anchor_|shadowProxy)/.test(h.object.name || "")); } } catch (e) { hid = false; }
-            const my = ctx.home.lensMaxY ? ctx.home.lensMaxY(c.x, c.z) : null, eave = my != null && c.y > my + 0.3 && ctx.cam.free.clipD >= 1.2;      // (the cap eases in: 0.3 m of slack)
+            const my = ctx.home.lensMaxY ? ctx.home.lensMaxY(c.x, c.z) : null, by = my != null && !!window.__lp6by, eave = by && c.y > my + 0.3 && ctx.cam.free.clipD >= 1.2;      // (the cap eases in: 0.3 m of slack…
+            //  …and a fifth of a second: it counts from the second look by the roof, 6 frames on, when 94 % of the way down is done. Only the look that
+            //  finds it just arriving is let off; going up through the slab once it's there is what this is for)
+            window.__lp6by = my != null;
             const mk = ctx.places.debug.home.group && ctx.places.debug.home.group.getObjectByName("HomeCarMarker");
             const cone = !!(mk && mk.visible && Math.hypot(c.x - mk.position.x, c.z - mk.position.z) < 3);
             return { d: +d.toFixed(2), solid, hid, cone, eave, y: +c.y.toFixed(2), clipD: +ctx.cam.free.clipD.toFixed(2) }; })()`).catch(() => null);

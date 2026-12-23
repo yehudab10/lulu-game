@@ -57,7 +57,9 @@ export function addApp(def) {
     if (PH.open && !PH.app) renderHome();
     return app;
 }
-const shown = a => { try { return !a.visible || !!a.visible(); } catch (e) { return false; } };
+/** Apps that are not on the phone in her hand right now (features/computer/raid.js: hers is in a box). Never the Map, Messages, Contacts or anything that helps her. */
+export const HELD = { is: () => false };
+const shown = a => { try { if (HELD.is(a.id)) return false; return !a.visible || !!a.visible(); } catch (e) { return false; } };
 // (an app with home: false is not on the home screen — another app opens it: 📍 Nearby from 👯 Friends, 🎨 from 💼 Jobs)
 export const visibleApps = () => APPS.filter(a => a.home !== false && !HOME_OFF.has(a.id) && shown(a));
 function badgeOf(a) {
@@ -105,7 +107,7 @@ export function openPhone(appId = null, arg = null) {
     PH.app = null;
     document.body.classList.add("phone-open");
     shell();
-    if (app) openApp(app.id, arg); else renderHome();
+    if (!(app && openApp(app.id, arg)) && PH.open && !PH.app) renderHome();      // (a page that isn't there any more: the home screen, not a blank one)
     if (ctx.phone && ctx.phone.prop && ctx.state === "playing" && !(ctx.foot && ctx.foot.active)) ctx.phone.prop(true, "hold");
     ui("open");
     PH.openMs = performance.now() - t0;

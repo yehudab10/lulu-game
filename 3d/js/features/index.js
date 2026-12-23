@@ -159,9 +159,12 @@ import "./coneypark/index.js";       // 🎢 Coney Island's rides + games (roadm
 import "./artblock/index.js";     // 🎨 one block of Avenue J, done properly + the new people in every US town (roadmap 91; `?artblock=0` = today's look)
 import "./ruckus/index.js";          // 💥 cartoon fighting (roadmap 90, ci/ruckus; ON, `?ruckus=0` off): hold the item button near somebody = a wind-up, let go = a hit; ten kinds of people answer; nobody hittable unless offered (people.js)
 import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci/works; ON, `?works=0` off): a ride of her own on Coney Island's empty plot — moves × themes, the building site, opening day, the box (ctx.works)
+import "./bunker/index.js";         // 🛖 the bunker (roadmap 101, ci/bunker; ON, `?bunker=0` off): Lower Lakewood on Route 9 — Mendy sells her a hatch, she climbs down for real, the room under it grows (ctx.bunker)
+import "./gallery/index.js";        // 🖼️ NU., the overpriced art gallery on Broadway (roadmap 96, ci/gallery; `?gallery=0` off): terrible art drawn by us, bought and hung in any place of hers (ctx.art; other features offer their walls: ctx.art.addPlace)
 import "./arrivals/index.js";     // 🧳 arriving somewhere (ci/polish-away; `?arrivals=0` off): the first look at every place away from home + what she says when she is back
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
+import "./evil/index.js";          // 😈 really evil ways to make money (roadmap 98, ci/evil; `?evil=0` off): a man by an empty shop sells her the key to a terrible business; a dial for greed, a till, customers who come back, and an end (ctx.evil)
 import "./landlady/index.js";      // 🫱 her houses have people in them: a tenant's story a chapter at a time (fix the drip yourself, decide on the doorstep), and Mrs. Luxenbaum, who wants it all (visits, auctions on the lawn; it ends)
 import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)
 import "./connect/door.js";        // 🚪 somebody is at the door of her own home: who knows her, and why tonight (guests.js)
