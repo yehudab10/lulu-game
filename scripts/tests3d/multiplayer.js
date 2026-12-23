@@ -81,7 +81,10 @@ async function body(t) {
   t.check("connects to the local relay", true);
   await peer.open();
   await peer.pump(800);
-  if (!await t.until(`Object.keys(${S}.peers).length === 1`, "sees the 2D player")) return;
+  if (!await t.until(`Object.values(${S}.peers).some(p => /^Gold/.test(p.name || ""))`, "sees the 2D player")) return;
+  // (long enough for the relay's switches to be in: her bridge to the lobby used to join the very room she was in)
+  await t.until(`!!__lulu3d.ctx.worldClock.flags`, "the relay's switches are in", 20000); await t.frames(60);
+  t.check("one player there, once: she isn't in her own list, nobody twice", await t.game(`Object.keys(${S}.peers).length === 1`), await t.game(`JSON.stringify(Object.keys(${S}.peers))`));
   // EVERYONE: a stranger shows as their car's colour + a number, never the name they sent
   const lbl = await t.game(`Object.values(ctx.mp._debug.peers)[0].name`);
   t.check("sees the 2D player join — as a generated label (Gold NN)", /^Gold \d\d$/.test(lbl), lbl);
