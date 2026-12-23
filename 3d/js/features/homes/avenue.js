@@ -136,7 +136,8 @@ const IN = -0.9, STEP = 1.1;            // (from a door's leaf: inside · on its
 const laneOf = (row, dir) => row.pave * AV.lane[dir > 0 ? 0 : 1];
 /** Out of a door, along to the next, in — for each of `ds` (a door, or { a, corner } the end of the row), back to the first. */
 function errand(row, ds, v, R) {
-    const D0 = ds[0], T = new Trip().at(D0.a, D0.corner ? laneOf(row, 1) : D0.n + IN);
+    // (a way that starts at a corner starts in the lane it comes back to it by: a loop has no seam)
+    const D0 = ds[0], T = new Trip().at(D0.a, D0.corner ? laneOf(row, D0.a >= ds[ds.length - 1].a ? -1 : 1) : D0.n + IN);
     for (let i = 0; i < ds.length; i++) {
         const A = ds[i], B = ds[(i + 1) % ds.length], dir = B.a >= A.a ? 1 : -1, lane = laneOf(row, dir) + (R() - 0.5) * row.pave * 0.2;
         if (!A.corner) { T.bag = !/office|dentist/.test(A.f.state) && R() < 0.75; T.go(A.a, A.n + STEP, v); }

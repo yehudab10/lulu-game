@@ -48,6 +48,9 @@ module.exports = {
     t.check("a home changes hands: only its own porch empties, everybody else on the street stays where they are", rf.same && rf.walkers && rf.gone && rf.left > 0 && rf.left < 6, JSON.stringify(rf));
     // the clock alone: one person, the same second twice; steps no longer than she walks
     const pure = await g(`(() => { const P = __pp(), a = {}, b = {}; let same = true, jump = 0; for (const p of P.slice(0, 60)) { for (let k = 0; k < 40; k++) { const T = 1000 + k * 7.31; __av.avenueAt(p, T, a); __av.avenueAt(p, T, b); if (a.x !== b.x || a.z !== b.z) same = false; __av.avenueAt(p, T + 0.1, b); if (a.act !== "in" && b.act !== "in") jump = Math.max(jump, Math.hypot(a.x - b.x, a.z - b.z)); } } return { same, jump: +jump.toFixed(2) }; })()`);
+    // (…and everybody's every way ends where it begins: one that began at the row's far corner came back in the other lane, 1.1 m aside, once a lap)
+    const seam = await g(`(() => { let n = 0, worst = 0; const a = {}, b = {}; for (const p of __pp()) for (const T of [p.av.trip, ...(p.av.ways || []).map(w => w.trip)]) { __av.tripAt(T, 0, a); __av.tripAt(T, T.len - 1e-6, b); n++; worst = Math.max(worst, Math.hypot(a.a - b.a, a.n - b.n)); } return { n, worst }; })()`);
+    t.check("everybody's way ends where it begins", seam.n > 40 && seam.worst < 0.02, `${seam.n} ways, at most ${seam.worst.toFixed(2)} m apart`);
     t.check("where they are is the clock alone, and nobody jumps", pure.same && pure.jump < 0.3, JSON.stringify(pure));
     // a line
     const line = await g(`(() => { const D = { a: 20, n: -4, f: { state: "open" } }, r = __rows[0], T = __pp().map(p => p.av).find(a => a.trip.riders); if (!T) return null; const L = __av.AV.line, o = {}, at = [];
