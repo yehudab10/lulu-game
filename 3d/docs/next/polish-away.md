@@ -51,6 +51,24 @@ Golden hour → sunset: the sky's fill goes lilac while the sun goes orange (`at
 - The Sandy Shekel's dance floor stays as it was on Shabbos (`ci/telaviv`: "Tel Aviv stays open"); the new fire doesn't burn then.
 - The first look at a place runs once a save, five seconds, ends at a touch; no setting for it (`prefers-reduced-motion` skips it).
 
+## Step 10: Israel light on its feet, for real
+The hand-over said "what's left is mostly people". It wasn't: buildings + props + their shadows were 60% of the picture. `town/detail.js` + `geo.js › sift`
+(ARCHITECTURE › Small pieces far off). `scripts/smooth/whatdraws.js`, 480 × 222, noon, street middle, both ways, thousands of triangles:
+| | before | this | this + polish-home's lighter figures (measured on a local merge) |
+|---|---|---|---|
+| Rothschild, MEDIUM | 450 / 336 | about 327 at worst | 273 / 264 |
+| Strauss, MEDIUM | 435 / 472 | about 324 at worst | 257 / 267 |
+| Rothschild, LOW | not measured before | 344 / 262 | 184 / 168 (goal 150: NOT there) |
+| Strauss, LOW | not measured before | 228 / 220 | 142 / 153 |
+Two mistakes the pictures caught, now in the test `lightstreets`: the houses lost their outer walls; people built of boxes lost their shadow, then their heads.
+
+## Step 11: rooms + places, upright
+- A room that still had to load began with the lens in the door's wall, looking down on her head (the theaters, The Dent): same settled first picture now.
+- Kugel Acres after dark; its gate's board hid her on an upright phone (the arch is higher now).
+- The arcade's + the casino's ceiling: both black over a third of an upright phone. The comedy cellar's captions no longer sit on the controls hint.
+- Coney: the two bare lots behind the booths (`coney/garden.js`); the open lots counted as solid blocks and hid everybody on the boards.
+- Looked at upright and left alone: the arrivals, Manhattan, Times Square-ish, the hotel lounge, the yeshiva, the comedy cellar.
+
 ## Hand-over (2026-12-23): a fresh session goes on from here
 **State:** steps 1–9 are on `ci/polish-away`, sent to the coordinator to land. Nothing half-done is on the branch.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
