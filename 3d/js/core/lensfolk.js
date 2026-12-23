@@ -48,6 +48,8 @@ export function lensFolk(cam, her) {
     }
     return HID.length;
 }
+/** Is this person out of the picture this frame? (whoever draws them some other way — features/artblock's bodies — leaves them out too) */
+export const lensOut = o => { for (const [m] of HID) if (m.parent === o) return true; return false; };
 /** Tests: how many of their meshes are out this frame · the registered props still in the scene. */
 export const lensFolkOut = () => HID.length;
 export const lensProps = () => [...PROPS].map(r => r.deref()).filter(o => o && o.visible && inScene(o));

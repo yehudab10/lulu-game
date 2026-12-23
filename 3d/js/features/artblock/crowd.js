@@ -7,6 +7,7 @@ import { C } from "../homes/crowd.js";
 import { outfit } from "./people.js";
 import { NPC } from "../lulu/npc.js";
 import { models } from "../../models.js";
+import { lensOut } from "../../core/lensfolk.js";
 const LIFT = 0.055;       // (the block's paving lies a hand's breadth of paint above y 0: today's feet stood in it to the laces)
 /** how far under the shoulder an old figure's hand is (features/homes/crowd.js › HAND) */ const HANDS = { man: 0.47, woman: 0.45, bochur: 0.47, kid: 0.34 };
 const POCKETS = { L: [0.185, 0.80, 0.07], R: [-0.185, 0.80, 0.07] }, kindOf = p => p.look === "man" || p.look === "bochur";
@@ -93,7 +94,7 @@ export function takeFolk(folk, inside, frame) {
         mine, get count() { return mine.size; },
         frame(dt) {
             if (on) for (const p of NPC.live) {
-                if (mine.has(p) || !p.obj.parent || !p.obj.visible || rootOf(p.obj) !== ctx.scene) continue; p.obj.getWorldPosition(v); if (!inside(v.x, v.z) || !p.bake || !plain(p)) continue;
+                if (mine.has(p) || !p.obj.parent || !p.obj.visible || rootOf(p.obj) !== ctx.scene) continue; p.obj.getWorldPosition(v); if (!inside(v.x, v.z) || !p.bake || !plain(p) || !p.obj.children[0].layers.mask) continue;          // (mask 0: right at the lens, left out of this frame's picture — core/lensfolk.js puts the mask back; not a moment to take note of it)
                 const t = tpl(p.bake); if (!t) continue; const R = readModel(t, childFigure(p)), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !(woman && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "text")) wait = "menu";
                 const s = folk.spawn({ wear: HOLDS[wait] ? [...R.wear, HOLDS[wait]] : R.wear, cells: Object.assign({}, R.cells, seed > 0.5 && R.cells.torso === 0 ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }) }); if (!s) break;
                 const m = { s, was: p.update, mask: p.obj.children[0].layers.mask, o: {}, at: null, wait, idle: { phone: "phone", chat: "idleB" }[wait] || "idleA" }; mine.set(p, m); p.obj.children[0].layers.mask = 0; s.pose.play(m.idle); s.pose.on[0].t = seed * 3;
@@ -101,7 +102,7 @@ export function takeFolk(folk, inside, frame) {
             }
             for (const [p, m] of mine) {
                 p.obj.getWorldPosition(v); const gone = !NPC.live.has(p) || !p.obj.parent || rootOf(p.obj) !== ctx.scene || !inside(v.x, v.z) || !plain(p); if (gone || !on) { give(p, m); continue; }
-                m.s.visible = p.obj.visible; if (!p.obj.visible) continue; const cam = ctx.camera.position, far = v.distanceTo(cam), e = p.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]); v.applyMatrix4(frame); const step = m.at ? Math.min(1, Math.hypot(v.x - m.at.x, v.z - m.at.z)) : 0; (m.at || (m.at = v.clone())).copy(v);
+                m.s.visible = p.obj.visible && !lensOut(p.obj); if (!p.obj.visible) continue; const cam = ctx.camera.position, far = v.distanceTo(cam), e = p.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]); v.applyMatrix4(frame); const step = m.at ? Math.min(1, Math.hypot(v.x - m.at.x, v.z - m.at.z)) : 0; (m.at || (m.at = v.clone())).copy(v);
                 const s = m.s, o = m.o || {}, P = s.pose; s.pos.copy(v); s.pos.y += LIFT; s.h = h + frame.userYaw; m.sp = (m.sp || 0) + (step / Math.max(dt, 1e-3) - (m.sp || 0)) * Math.min(1, dt * 8); const busy = p.talkT > 0 || (o.talk && !still0(m, o)), lips = o.talk || busy;
                 if (o.sit) P.play(busy ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(s.B === folk.build("woman") ? "walkW" : "walkM", 0.25); else P.play(o.cheer ? "cheer" : busy ? "talk" : m.idle, 0.4);
                 const still = m.sp < 0.12 && !o.sit, calm = still && !busy && !o.cheer && !o.wave; P.hands = !calm ? null : m.wait === "pockets" ? POCKETS : m.wait === "text" ? TEXTING : null;
