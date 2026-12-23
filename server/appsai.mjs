@@ -80,7 +80,7 @@ export function judge(text, draft = "") {
     const E = compile(src, TABLE).errors; return { bad: "Pip can't run it. " + (E.length ? E.slice(0, 6).map((e) => at(e.ln) + e.message).join("\n") : say(r)), why: "pip" };          // (every mistake it can name, not only the first)
   }
   const t = tryOut(src);
-  if (!t.ok) return { bad: ({ opens: "It trips as it opens. ", press: "It trips when a button is pressed. ", time: "It trips while its clock runs. " }[t.how] || "") + at(t.ln) + t.w, why: t.how };
+  if (!t.ok) return { bad: ({ opens: "It trips as it opens. ", press: "It trips when a button is pressed. ", time: "It trips while its clock runs. " }[t.how] || "") + at(t.ln) + t.w + (/did too much/.test(t.w) ? ` One press or one drawing may take ${LIMITS.steps} small steps and every sign, name and call is one. Do much less: look only at the squares next to the last move, no loops inside loops inside loops, a simpler opponent.` : ""), why: t.how };
   return { src: r.app.src, app: r.app };
 }
 

@@ -498,7 +498,7 @@ function appsReg() {
 appsReg().catch(() => {});          // (there from the start: the hello and the names ask it)
 // --- ✍️ "Describe it" (appsai.mjs — the SAME code the worker runs, on node:sqlite) --------------------------------------------------
 // Dev / test only: APPSAI=1 switches it on (APPSAI_ADS / _WEBADS / _SSV = 1 its smaller ones); NOTHING HERE ASKS A REAL MODEL: APPSAI_FAKE names a
-// module whose write(messages, { signal, set }) answers in its place (scripts/lib/appsai-fake.mjs); APPSAI_CFG the numbers; POST /appsai/_clock {offset}.
+// module whose write(messages, { signal, set }) answers in its place (server/appsai-fake.mjs); APPSAI_CFG the numbers; POST /appsai/_clock {offset}.
 let appsAiP = null, appsAiNow = null;
 function appsAiReg() {
   if (!appsAiP) appsAiP = acctReg().then((A) => Promise.all([import("./appsai.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {

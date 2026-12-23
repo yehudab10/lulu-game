@@ -23,6 +23,24 @@ note in `whatsnew/notes.js`:
 ## How good are the apps
 Numbers and how they were taken: the section "Measured" below. To do it again: `node scripts/appsai-eval.mjs` (its header says how; it asks nobody).
 
+## Measured (2026-12-23)
+Taken with the named model started as a helper of the building session, told to read the sheet and the sentences from files and to write each app with
+one write and no testing: 3 alone, the rest 4 to 8 sentences one after the other in one conversation (the real thing asks each alone), with that
+session's own frame around it. The relay's `judge` did the judging. In round 2 one helper wrote four apps under each other's numbers: put right by hand.
+
+| | sentences | rightly "can't" | wanted an app | ran at the first go | after the repair | never |
+|---|---|---|---|---|---|---|
+| Round 1 (set a) | 47 (+1 stopped by the filter) | 3 | 44 | 38 (86%) | 43 (98%) | 1: Russian letters |
+| Round 2 (set b, fresh, better sheet) | 48 | 4 | 44 | 42 (95%) | 42 (95%) | 2: a four-in-a-row too slow, a wallet that said nothing |
+| Round 3 (set c, the weak spots, better sheet) | 8 | 0 | 8 | 7 | 8 | 0 |
+| All | 103 | 7 | 96 | 87 (91%) | 93 (97%) | 3 |
+
+"Runs" = it parses, passes the filter and the limits, opens, and every button the try-out reached was pressed without a trip. Whether it does what was
+ASKED was looked at by eye for 17 of them on the phone (games, lists, a quiz, a mood chart, Hebrew, boards): all 17 did.
+**Tokens** (from the helpers' own usage): an answer 3,400 out on average with the thinking (95 answers), a repair 2,060; the sheet about 10,000 to
+10,500 in. **Price from those**: $0.0018 when the sheet is still in the cache, $0.003 when it isn't, about $0.00015 more on average for repairs.
+So $5 a day is about 1,600 to 2,500 apps. **Time**: 10 to 21 seconds an app.
+
 ## Left for later
 - `effort` was not compared (no key here): `medium` is the model's default. With the key in, try `low` on the same sentences: faster and cheaper.
 - Real token counts and seconds from the real API. The seconds she waits are a guess from the tests (15 to 30).

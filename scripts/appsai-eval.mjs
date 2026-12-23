@@ -11,7 +11,7 @@ import path from "node:path";
 import { INSTRUCTIONS, ask, again } from "../server/appsai-sheet.mjs";
 import { judge, wishWhy } from "../server/appsai.mjs";
 import { ALL } from "../3d/js/features/apps/starter.js";
-import { good } from "./lib/appsai-fake.mjs";
+import { good } from "../server/appsai-fake.mjs";
 
 const src = (id) => ALL.find((a) => a.id === id).src;
 /** [id, the sentence, the app she wants changed] */

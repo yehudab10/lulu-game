@@ -1,12 +1,12 @@
 // ✍️ features/apps/describe.js — "DESCRIBE IT" (roadmap 63 stage 4, ci/appdescribe): she says what app she wants, a local relay with a PRETEND
-// writer (scripts/lib/appsai-fake.mjs: no model is asked) sends one back, and it runs in her Workshop. By thumb, upright and sideways: the
+// writer (server/appsai-fake.mjs: no model is asked) sends one back, and it runs in her Workshop. By thumb, upright and sideways: the
 // notice before the first one, the wait, stop, a phone put away, a reload, "Change it" and back again, a miss, no builds left, an ad for more
 // (never a coin), the relay switched off, Dina's mode.
 const { spawn } = require("child_process"), path = require("path");
 const PORT = 20000 + Math.floor(Math.random() * 20000), URL_ = `ws://127.0.0.1:${PORT}`, HTTP = `http://127.0.0.1:${PORT}`;
 let relay = null;
 const start = (env = {}) => new Promise((ok, no) => {
-  relay = spawn(process.execPath, ["--no-warnings", path.join(__dirname, "..", "..", "server", "local-relay.js")], { env: { ...process.env, PORT: String(PORT), ACCT_FAST: "1", APPSAI: "1", APPSAI_ADS: "1", APPSAI_FAKE: path.join(__dirname, "..", "lib", "appsai-fake.mjs"), APPSAI_CFG: '{"free":4,"first":4,"watchMs":0}', ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  relay = spawn(process.execPath, ["--no-warnings", path.join(__dirname, "..", "..", "server", "local-relay.js")], { env: { ...process.env, PORT: String(PORT), ACCT_FAST: "1", APPSAI: "1", APPSAI_ADS: "1", APPSAI_FAKE: path.join(__dirname, "..", "..", "server", "appsai-fake.mjs"), APPSAI_CFG: '{"free":4,"first":4,"watchMs":0}', ...env }, stdio: ["ignore", "pipe", "pipe"] });
   relay.stdout.on("data", d => { if (/listen/i.test(String(d))) ok(); }); relay.on("error", no); setTimeout(ok, 1500);
 });
 process.on("exit", () => { try { relay && relay.kill(); } catch (e) { } });

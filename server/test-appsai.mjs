@@ -1,4 +1,4 @@
-// Tests for ✍️ "Describe it" (appsai.mjs) with a PRETEND writer (scripts/lib/appsai-fake.mjs): no model is asked, no key exists here.
+// Tests for ✍️ "Describe it" (appsai.mjs) with a PRETEND writer (server/appsai-fake.mjs): no model is asked, no key exists here.
 //   node server/test-appsai.mjs        the numbers, the money, bad and slow answers, two at once, ads, Google's signature; then the same over
 //                                      HTTP on the local relay. (ACCT_FAST; never touches production)
 import { spawn } from "node:child_process";
@@ -13,9 +13,9 @@ import { nodeSql } from "./accounts.mjs";
 import { WORLD } from "./world.mjs";
 import { compile } from "../3d/js/features/apps/lang.js";
 import { SDK_ROWS } from "../3d/js/features/apps/sdktable.js";
-import * as fake from "../scripts/lib/appsai-fake.mjs";
+import * as fake from "./appsai-fake.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url)), DAY = 86400000, FAKE = path.join(here, "..", "scripts", "lib", "appsai-fake.mjs");
+const here = path.dirname(fileURLToPath(import.meta.url)), DAY = 86400000, FAKE = path.join(here, "appsai-fake.mjs");
 let fails = 0;
 const check = (label, ok, detail = "") => { console.log(`  ${ok ? "✓" : "✗"} ${label}${detail && !ok ? "  (" + (typeof detail === "string" ? detail : JSON.stringify(detail)) + ")" : ""}`); if (!ok) fails++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

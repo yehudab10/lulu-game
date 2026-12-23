@@ -295,7 +295,7 @@ own rules and a try-out that presses every button (`features/apps/tryout.js`), s
   plan's line is 3 MB) and it brings the retry, the time-out and the error kinds. It is loaded only when somebody builds.
 - **Requests a player**: one `config` and one `hello` when she opens Apps; a build is 1 + about 2 (the answer is held up to 15 s).
 - **Tests**: `node server/test-appsai.mjs` (a pretend writer; with `npm install` done here also the library against a pretend API). By hand:
-  `APPSAI=1 APPSAI_FAKE=$PWD/scripts/lib/appsai-fake.mjs node server/local-relay.js`. How good the apps are: `node scripts/appsai-eval.mjs`.
+  `APPSAI=1 APPSAI_FAKE=$PWD/server/appsai-fake.mjs node server/local-relay.js`. How good the apps are: `node scripts/appsai-eval.mjs`.
 
 ## 🌳 The Grove: apps players make (`apps.mjs`, roadmap 63 stage 3, added 2026-12-23 — golden rule 3, standing approval)
 
