@@ -66,12 +66,12 @@ export const TALES = [
         ima: ["There's a MAN in your hole? …He makes soup? What kind of soup? …Ask him what he puts in it."], street: ["My uncle Pfeffer went for a can of soup in March. Pajamas. If anybody has seen him. …YOU have? Is he eating?"] }, { saw: ["gold"], marks: { kind: 1 } }),
     e("bunkerOut", "bunker:man", x => x.how === "out", 2, "threw a man in pajamas out of a hole", {
         street: ["A man in pajamas told me about you. He had a light bulb. He showed it to me."], bar: ["Fellow in pajamas was in. Ordered soup. Said it wasn't Tuesday's. Said your name. Not nicely."] }, { saw: ["gold"], marks: { cold: 1 } }),
-    e("bunkerFull", "bunker:dug", x => !!x.all, 3, "has a bowling lane under Lakewood", {
+    e("bunkerFull", "bunker:dug", x => !!x.all, 3, "put a bowling lane under Lakewood", {
         street: ["A bowling lane. UNDERGROUND. My floor went 'boom' and my husband said, that's Lulu, she's got a spare."], shop: ["You have a cinema in a hole and I have a window that doesn't close. No, no. I'm happy for you."], ima: ["Five rooms down there and you can't come up here for supper? The ladder goes both ways, Lulu."] }, { saw: ["gold", "rubin"], marks: { wild: 1 } }),
 
     e("bunkerList", "bunker:list", x => x.first && x.n > 0, 2, "made a list of who gets saved", {
         street: ["There's a list, and eleven people on it. I'm not on it. My wife is asking me why. MY wife isn't on it either."], shop: ["I saw the list. Everybody saw the list. It's a very small list, isn't it?"], money: ["Eleven beds. That's a supply problem. I'd have charged."], law: ["We got a call about a list. We came, we looked, we weren't on it. Case closed. Coldly."] }, { saw: ["gold", "rubin"], marks: { wild: 1 } }),
-    e("bunkerAlone", "bunker:list", x => x.first && !x.n, 3, "has eleven beds and put only {herself} on the list", {
+    e("bunkerAlone", "bunker:list", x => x.first && !x.n, 3, "got eleven beds and put only {herself} on the list", {
         street: ["Eleven beds and she wrote down ONE name. Hers. I heard it's a very neat list."], ima: ["Eleven beds. One name. I read it twice. I thought maybe it was a PAGE two."] }, { saw: ["gold", "rubin"], marks: { cold: 2 } }),
     e("bunkerCousin", "bunker:cousin", x => x.how === "bath", 2, "put {her} cousin Hershel in the only bathroom", {
         street: ["Your cousin Hershel lives in your BATHTUB? He told me himself. He's very happy. He says the acoustics."], ima: ["Hershel called. From the bath. He says people knock. He's never had so many visitors."] }, { saw: ["gold"], marks: { kind: 1 } }),
@@ -84,7 +84,7 @@ export const TALES = [
         ima: ["Twenty-three. I have a daughter who's twenty-three, and she's OLDER than you were on Sunday."], street: ["Mazel tov on your twenty-three! I've been thirty-nine since the bridge was one lane."], food: ["I heard twenty-three candles, and they lit up AGAIN? Three times? What do they put in there? I want some for the ovens."] }, { saw: ["gold"], marks: { wild: 1 }, not: ["foreverish", "evenlonger"] }),
     e("foreverNo", "bunker:birthday", x => x.age === 18, 2, "paid for a birthday and stayed eighteen", {
         ima: ["You told them the truth, at your own party, with a cake in front of you. That's MY daughter."], street: ["They offered you twenty-three and you said no, eighteen? With witnesses? I'd have taken it."] }, { saw: ["gold"], marks: { kind: 1 }, not: ["foreverish", "evenlonger"] }),
-    e("foreverOld", "bunker:birthday", x => x.age === 104, 2, "is a hundred and four", {
+    e("foreverOld", "bunker:birthday", x => x.age === 104, 2, "turned a hundred and four", {
         ima: ["A hundred and four, she tells them. So who am I? The BABY?"], street: ["You're a hundred and four? You carry it beautifully. What do you eat?", "I gave you my seat. Then I thought, wait."], hall: ["We have a letter for people who turn a hundred. You're four years late. Sign here."] }, { saw: ["gold", "rubin"], marks: { wild: 1 }, not: ["foreverish", "evenlonger"] }),
     e("foreverSoup", "bunker:truth", () => true, 3, "got two brothers back together over soup", {
         street: ["The Wasserfall boys crossed the avenue. For each other. NINE years. Over split pea.", "You told him it was SOUP? I've been paying a hundred and forty for that. …Can I still get it in the arm?"], ima: ["Mrs. Wasserfall called me and cried. Then she gave me the recipe. Then she called back and changed it."],
