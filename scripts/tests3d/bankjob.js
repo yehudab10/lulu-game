@@ -73,7 +73,8 @@ async function body(t, guests) {
   // ════ 1. 👯 › Missions: offer → one tap → it starts on both screens ════
   const why = await g(`ctx.group.offer("heist.bank")`);
   t.check("host: 👯 › Missions › The bank job can be offered", !why, why);
-  const inv = await A.until(`(() => { const p = ctx.party.peer(ctx.party.host); return !!(p && p.x && p.x.gm && p.x.gm[1] === "heist.bank"); })()`, "guest: the invitation shows (one quiet chip)", 30000);
+  // (whoever keeps the group: the first host stood still for seconds while Lakewood was built, the friend's page had taken over, and there the open offer is its own)
+  const inv = await A.until(`(o => !!o && o.id === "heist.bank")(ctx.group.offerNow())`, "guest: the invitation shows (one quiet chip)", 30000);
   if (!inv) console.log("   no invitation:", JSON.stringify([await g(`({ host: ctx.party.isHost, st: ctx.state, offer: ctx.group.offerNow && ctx.group.offerNow(), clock: Math.round(ctx.party.clock()) })`), await A.game(`(p => ({ host: ctx.party.host, x: p && p.x, st: ctx.state, clock: Math.round(ctx.party.clock()) }))(ctx.party.peer(ctx.party.host))`)]));
   await A.game(`ctx.group.joinOffer()`);
   await Hp.until(`(() => { const p = ctx.party.isHost ? null : ctx.party.peer(ctx.party.host); const gm = ctx.party.isHost ? null : p && p.x && p.x.gm; return true; })()`, "", 1000);
@@ -168,7 +169,7 @@ async function body(t, guests) {
   await t.frames(30);
   const why2 = await g(`ctx.group.offer("heist.bank")`);
   if (!why2) {
-    await A.until(`(() => { const p = ctx.party.peer(ctx.party.host); return !!(p && p.x && p.x.gm && p.x.gm[1] === "heist.bank"); })()`, "guest: the second invitation", 30000);
+    await A.until(`(o => !!o && o.id === "heist.bank")(ctx.group.offerNow())`, "guest: the second invitation", 30000);
     await A.game(`ctx.group.joinOffer()`); await t.frames(30); await g(`ctx.group.goNow()`);
     await A.until(`!!ctx.heist.debug.crew.C.mine`, "guest: in the second job", 30000);
     const pauseItem = await A.L(`import("./js/core/ctx.js").then(m => m.menuItems("pause").some(i => i.id === "heistLeave"))`);

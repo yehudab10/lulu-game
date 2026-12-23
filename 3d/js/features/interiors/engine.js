@@ -375,7 +375,7 @@ const yawOf = o => { const q = o.quaternion; return Math.atan2(2 * (q.w * q.y + 
 // 🎥 the USE SHOT (ci/roomcam): while she uses a thing (and while she sits) the camera frames HER + THE THING from the open
 // side of the room — off her shoulder by one of these (rad, nicest first), at most `want` m back, never under `min` when
 // another side has room; the pivot slides this far toward the thing (m). A seat is framed from in front (3/4).
-const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9, spin: 3.6 };
+const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9, spin: 3.0 };
 // a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
 const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12,
     // (ci/lookpass3: …and anyone nearer the lens than her by `ahead` m whose body covers over `cover` of the picture, or
