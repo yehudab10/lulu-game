@@ -871,6 +871,10 @@ export class Room {
             if (hers) { H.roomSignHide(); this.cardPending = false; }
             else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25, beatOf); } }); return; }
         }
+        // (ci/polish-connect: a line held up for her — opts.hold — is never talked over by the same person's small talk)
+        const T_ = this.t || 0, up = this.lineUp;
+        if (up && up.at === at && up.hold && T_ < up.till && !(opts && opts.hold)) return;
+        this.lineUp = { at, till: T_ + (secs || 2), hold: !!(opts && opts.hold) };
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
         const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
