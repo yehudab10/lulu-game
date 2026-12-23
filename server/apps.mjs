@@ -253,7 +253,8 @@ export function createApps(q, opts = {}) {
       const L = q("SELECT v.id AS id, v.v AS v, v.at AS at, v.meta AS meta, a.owner AS owner, a.v AS live FROM grove_vers v JOIN grove_apps a ON a.id = v.id WHERE v.st = 'wait' ORDER BY v.at LIMIT 60").map((x) => Object.assign({ id: x.id, v: x.v, at: x.at, kind: x.live ? "update" : "new", o: nameOf(x.owner), mine: x.owner === pid ? 1 : 0 }, face(J(x.meta, {}))));
       const H = q("SELECT * FROM grove_apps WHERE st = 'hidden' LIMIT 30").map((r) => Object.assign(card(r), { kind: "reports", mine: r.owner === pid ? 1 : 0 }));
       return ok({ ok: true, now, role, pause: isPaused() ? 1 : 0, n: L.length + H.length, list: H.concat(L), count: { live: q("SELECT COUNT(*) AS n FROM grove_apps WHERE st = 'live'")[0].n, bytes: q("SELECT COALESCE(SUM(LENGTH(src)), 0) AS n FROM grove_vers")[0].n }, down: q("SELECT * FROM grove_apps WHERE st = 'pulled' ORDER BY news DESC LIMIT 20").map((r) => Object.assign(card(r), { kind: "pulled", why: r.why, mine: r.owner === pid ? 1 : 0 })),
-        staff: q("SELECT pid, role, at FROM grove_staff ORDER BY at").map((x) => ({ n: nameOf(x.pid), role: x.role, at: x.at })).filter((x) => x.n) });
+        staff: q("SELECT pid, role, at FROM grove_staff ORDER BY at").map((x) => ({ n: nameOf(x.pid), role: x.role, at: x.at })).filter((x) => x.n),
+        ...(boss ? { stopped: q("SELECT pid FROM grove_makers WHERE stop > 0 ORDER BY stop DESC LIMIT 20").map((x) => nameOf(x.pid)).filter(Boolean) } : {}) });
     }
     if (what === "pause") { if (!boss) return no("boss"); set("pause", body.on ? "1" : "0"); paused = null; log(body.on ? "paused" : "open", { by: me }); return ok({ ok: true, pause: body.on ? 1 : 0 }); }
     if (what === "staff" || what === "stop") {

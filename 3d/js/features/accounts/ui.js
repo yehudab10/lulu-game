@@ -21,6 +21,8 @@ const U = { asked: false, open: false, seq: 0 };
 css("accounts", `
 .name-badge { display: inline-block; vertical-align: 0.12em; margin-left: 0.3em; padding: 0.08em 0.5em 0.1em; border-radius: 999px;
   font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; line-height: 1.5; white-space: nowrap; }
+.name-badge .ic, small .name-badge .ic { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+small > .name-badge { font-size: 0.8em; }
 .acct-card h2 { margin-bottom: 4px; }
 .acct-card .acct-sub { margin: 0 0 8px; }
 .acct-ideas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 8px; }
@@ -232,7 +234,7 @@ on("accounts:view", () => { if (ctx.state === "title" && !U.asked) setTimeout(ma
 
 // ── ⚙️ › 🪪 Your name ──
 // 🏅 what her badge is for, in her own ⚙️ card (badges.js)
-const BADGE_WHY = { qa: "🧪 QA tester: thank you for helping test the game!", admin: "🛡️ Admin: this is your game." };
+const BADGE_WHY = { qa: "🧪 QA tester: thank you for helping test the game!", admin: "🛡️ Admin: this is your game.", dev: "🛠️ You have an app in the Grove." };
 export function accountCard(back) {
     const name = ctx.player.name(), nx = nextChange(), wait = nx > Date.now();
     const again = () => accountCard(back);
