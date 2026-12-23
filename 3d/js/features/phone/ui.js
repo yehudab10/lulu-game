@@ -107,7 +107,7 @@ export function openPhone(appId = null, arg = null) {
     PH.app = null;
     document.body.classList.add("phone-open");
     shell();
-    if (app) openApp(app.id, arg); else renderHome();
+    if (!(app && openApp(app.id, arg)) && PH.open && !PH.app) renderHome();      // (a page that isn't there any more: the home screen, not a blank one)
     if (ctx.phone && ctx.phone.prop && ctx.state === "playing" && !(ctx.foot && ctx.foot.active)) ctx.phone.prop(true, "hold");
     ui("open");
     PH.openMs = performance.now() - t0;

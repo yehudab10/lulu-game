@@ -37,9 +37,10 @@ module.exports = {
         const p = A.pts[0]; if (!p) { __pad.axes[0] = 0; return; }
         const err = wrap(Math.atan2(p[0] - car.pos.x, p[1] - car.pos.z) - car.h);
         // (the stick's sign learns itself: steering that keeps making the error worse is steering the wrong way)
-        if (Math.abs(err) > 0.15 && A.prev != null && Math.abs(err) > Math.abs(A.prev) + 0.002) { if (++A.worse > 12) { A.sign = -(A.sign || 1); A.worse = 0; } } else A.worse = 0;
+        if (Math.abs(err) > 0.15 && A.prev != null && Math.abs(err) > Math.abs(A.prev) + 0.002) { if (++A.worse > 40) { A.sign = -(A.sign || 1); A.worse = 0; } } else A.worse = 0;
         A.prev = err; __pad.axes[0] = Math.max(-1, Math.min(1, err * 2.5 * (A.sign || 1)));
-        __pad.buttons[7].value = A.gas; __pad.buttons[7].pressed = A.gas > 0.1; };
+        // (on the way out she keeps to about 45 mph, as the signs' 35 ask of a person: at 80 with a finger on the gas nobody holds a 120 m slip)
+        const gas = A.vMax && car.vF > A.vMax ? 0 : A.gas; __pad.buttons[7].value = gas; __pad.buttons[7].pressed = gas > 0.1; const brk = A.vMax && car.vF > A.vMax + 3 ? 0.6 : 0; __pad.buttons[6].value = brk; __pad.buttons[6].pressed = brk > 0; };
       requestAnimationFrame(loop); return true; })()`);
     const carAt = (x, z, h, v = 0) => g(`(() => { const car = ctx.car; car.place(${x}, ${z}, ${h}); car.vx = Math.sin(${h}) * ${v}; car.vz = Math.cos(${h}) * ${v}; car.vF = ${v}; const n = ctx.world.road.nearest(${x}, ${z}, ctx.car.s, {}); car.s = n.s; car.d = n.d; ctx.cam && ctx.cam.snap(); return true; })()`);
     const lapPt = (id, u, d) => g(`(() => { const c = ctx.manhattan.debug.copyNear("${id}", ctx.manhattan.mouths.${id}.lap); const p = c.F.pt(${u}, ${d}, {}); return { x: p.x, z: p.z, h: p.h }; })()`);
@@ -47,7 +48,8 @@ module.exports = {
     await step("calibrate", async () => {
       const p = await g(`(() => { const s = 3000, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.car.vx = Math.sin(p.h) * 12; ctx.car.vz = Math.cos(p.h) * 12; ctx.car.vF = 12; return p; })()`);
       const h0 = await g(`ctx.car.h`); await g(`(__pad.axes[0] = 1, true)`); await t.frames(12); const h1 = await g(`ctx.car.h`); await g(`(__pad.axes[0] = 0, true)`);
-      await g(`(window.__auto.sign = ${h1 > h0 ? -1 : 1}, true)`);
+      // (it had this the wrong way round: every leg began with a swerve until the sign had learnt itself, once 0.7 m off the approach)
+      await g(`(window.__auto.sign = ${h1 > h0 ? 1 : -1}, true)`);
     });
 
     // ── THE WAY IN: the Dead Battery Tunnel's toll ──
@@ -99,7 +101,7 @@ module.exports = {
       for (let u = 130; u >= -160; u -= 10) { const p = await lapPt("b", u, u >= 20 ? 51.75 : u > -100 ? slipD(u) + 1.2 : Math.max(5.25, 9 + (u + 100) * 0.065)); pts.push([p.x, p.z]); }
       for (const u of [-200, -260]) { const p = await lapPt("b", u, 5.25); pts.push([p.x, p.z]); }
       await t.hold(7, 0);
-      await g(`(window.__auto.pts = ${JSON.stringify(pts)}, window.__auto.on = true, window.__auto.watch = false, true)`);
+      await g(`(window.__auto.pts = ${JSON.stringify(pts)}, window.__auto.vMax = 20, window.__auto.on = true, window.__auto.watch = false, true)`);
       // (every second on the way out: the ground under her — the slip, the approach or the highway, never the grass)
       await g(`(window.__off = [], window.__offT = setInterval(() => { const c = ctx.car; if (ctx.town.active) return; import("./js/world.js").then(m => { const pv = Math.abs(c.d) <= 8.8 ? 3 : m.pavedAt(c.s, c.d); if (pv < 2) window.__off.push([Math.round(c.s), +c.d.toFixed(1)]); }); }, 1000), true)`);
       const on = await t.until(`__lulu3d.ctx.car.s > 11230 && __lulu3d.ctx.car.d < 8`, "down the slip onto the highway toward Lakewood", 60000);

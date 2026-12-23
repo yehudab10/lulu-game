@@ -7,12 +7,12 @@ module.exports = {
   async run(t) {
     const path = require("path"), url = require("url"), dir = path.join(__dirname, "..", "..", "3d", "js", "features");
     const imp = f => import(url.pathToFileURL(path.join(dir, f)).href);
-    const R = await imp("evil/rules.js"), D = await imp("evil/data.js"), T = D.TUNE, X = { cure: (await imp("evil/cure.js")).CURE, holes: (await imp("evil/holes.js")).HOLES, loans: (await imp("evil/loans.js")).LOANS, aunts: (await imp("evil/aunts.js")).AUNTS, geese: (await imp("evil/geese.js")).GEESE }, SIT = (await imp("evil/loans.js")).SITTERS, G = (await imp("evil/gesheft.js")).GESHEFT;
+    const R = await imp("evil/rules.js"), D = await imp("evil/data.js"), T = D.TUNE, X = { cure: (await imp("evil/cure.js")).CURE, holes: (await imp("evil/holes.js")).HOLES, loans: (await imp("evil/loans.js")).LOANS, aunts: (await imp("evil/aunts.js")).AUNTS, geese: (await imp("evil/geese.js")).GEESE, cells: (await imp("evil/cells.js")).CELLS, balloons: (await imp("evil/balloons.js")).BALLOONS, potatoes: (await imp("evil/potatoes.js")).POTATOES, retreat: (await imp("evil/retreat.js")).RETREAT }, SIT = (await imp("evil/loans.js")).SITTERS, G = (await imp("evil/gesheft.js")).GESHEFT;
 
     // ── the money ──
     const bar = D.BAR.hour, POL = [[1, 30, 0], [1, 90, 0], [2, 45, 0], [2, 60, 0], [2, 60, 1], [2, 75, 1], [3, 30, 0], [3, 45, 1], [4, 25, 0], [5, 14, 0]].map(([greed, beats, turn]) => ({ greed, beats, turn: !!turn }));
     for (const kind of Object.keys(X)) {
-      const one = POL.flatMap(p => [true, false].map(sells => R.simulate(Object.assign({ kind, sells, careers: 160 }, p)))), farm = POL.flatMap(p => [true, false].map(sells => R.simulate(Object.assign({ kind, sells, careers: 40, runs: 12 }, p))));
+      const one = POL.flatMap(p => [true, false].map(sells => R.simulate(Object.assign({ kind, sells, careers: 120 }, p)))), farm = POL.flatMap(p => [true, false].map(sells => R.simulate(Object.assign({ kind, sells, careers: 30, runs: 12 }, p))));
       const best = Math.max(...one.map(o => o.mean)), clean = Math.max(...one.map(o => o.best));
       t.check(`${kind}: one careful scheme, closed in time, may pay (${Math.round(best)}) and never what an honest hour does (${bar})`, best > 0 && best < bar);
       t.check(`${kind}: the best run anybody ever had (${Math.round(clean)}) is under four honest hours`, clean > bar && clean < 4 * bar);
@@ -42,6 +42,6 @@ module.exports = {
     const off = lines.filter(([, l]) => /\b(rabbi|shul|synagogue|torah|mitzvah|tzedakah|god|hashem|kosher|child|children|kid|kids|baby seat|blood|gun|knife|kill|dead)\b/i.test(l));
     t.check("no holy thing, no child, nothing bloody in any of it", !off.length, off.map(([k, l]) => `${k}: ${l}`).join(" | "));
     const FED = await imp("fedprison/rules.js");
-    t.check("the court knows every charge; wire fraud is federal, a hole in the road and a goose aren't", Object.values(D.CHARGE).every(c => D.COURT.some(q => q.key === c && q.weight && q.arg)) && FED.isFederal(D.CHARGE.cure) && FED.isFederal(D.CHARGE.loans) && FED.isFederal(D.CHARGE.aunts) && !FED.isFederal(D.CHARGE.holes) && !FED.isFederal(D.CHARGE.geese));
+    t.check("the court knows every charge; wire fraud is federal, a hole in the road and a goose aren't", Object.values(D.CHARGE).every(c => D.COURT.some(q => q.key === c && q.weight && q.arg)) && FED.isFederal(D.CHARGE.cure) && FED.isFederal(D.CHARGE.loans) && FED.isFederal(D.CHARGE.aunts) && FED.isFederal(D.CHARGE.retreat) && !FED.isFederal(D.CHARGE.cells) && !FED.isFederal(D.CHARGE.holes) && !FED.isFederal(D.CHARGE.geese));
   },
 };

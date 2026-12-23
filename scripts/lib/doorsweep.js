@@ -260,6 +260,7 @@ async function sweep(t, ctx0 = {}) {
     for (let k = 0; k < 40 && await g(`L3.state`) !== "footRun"; k++) { if (await g(`ctx.dialogOpen`)) await clearDialog(t, /leave|bye|go|out|yes|ok/i, 3); await t.frames(6); }
     const out = await waitFor(t, `L3.state === "footRun"`, 900);
     await t.frames(30);
+    for (let k = 0; k < 30 && await g(`!!(ctx.foot.debug.F && ctx.foot.debug.F.phase === "script")`); k++) await t.frames(6);      // (a way out that is played: up the bunker's ladder)
     const { probs, dist } = await outProbs(t, { at: d.at, world: world0, u0, near: ctx0.near, out });
     const line = `${name} [${room}, ${how}]: back out at the door (${dist.toFixed(1)} m)`;
     t.check(line, probs.length === 0, probs.join(", "));
