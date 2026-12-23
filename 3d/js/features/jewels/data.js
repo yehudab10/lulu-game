@@ -66,6 +66,7 @@ export const L = {
         any: ["*holds you up to the light, more or less* …Come.", "Hands out of the pockets. Not you, Dovi. …Come in.", "*sighs, and presses the button*"],
         known: ["Ah. It's you. *presses the button with two fingers*", "The good customer! Dovi, stand up. Not near anything."],
         rich: ["*stands up. He has never stood up* …Please. Please."],
+        banned: ["No.", "*shakes his head behind the glass* …When I'm less insulted.", "*turns the photo of his father to face the door*"],
         both: "The other door has to close first. It's a system. It took four robberies to think of it.",
     },
     sigh: ["*sigh*", "*a long one, from the knees*", "*sighs the way other people sing*", "*takes off his glasses. sighs. puts them back*", "*sighs at the ceiling. The ceiling has heard it*"],

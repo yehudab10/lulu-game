@@ -37,8 +37,10 @@ export const has = id => S.own.some(o => o.id === id && real(o));
 export const worthOf = o => (PIECE[o.id].post || !real(o) ? 0 : Math.round(o.paid * (o.v || 1)));
 export function take(id, paid, more = {}) { const o = Object.assign({ u: ++S.n, id, paid, v: 1, k: null, van: 1, f: PIECE[id].kind === "wall" ? 1 : 0 }, more); S.own.push(o); saveSoon(); emit("gallery:bought", { id, price: paid, uid: o.u }); emit("stat", { id: "artBought", n: 1 }); return o; }
 const cm = v => Math.round(v * 100) / 100;
-export function hang(o, key, s) { const from = o.k; Object.assign(o, { k: key, van: 0, x: cm(s.x), y: cm(s.y || 0), z: cm(s.z), ry: Math.round(s.ry * 1000) / 1000 }); if (from !== key) S.hung = (S.hung | 0) + 1; saveSoon(); emit("gallery:hung", { uid: o.u, id: o.id, key }); }
-export function down(o) { o.k = null; saveSoon(); emit("gallery:down", { uid: o.u, id: o.id }); }
+/** An insured piece leaves its wall: the nail stays, and where it was is remembered (o.was = [key, x, y, z, ry]; theft.js: "it was stolen"). */
+const left = o => { if (o.k && o.ins && real(o)) o.was = [o.k, o.x, o.y, o.z, o.ry]; };
+export function hang(o, key, s) { const from = o.k; if (from !== key) left(o); if (o.was && o.was[0] === key) delete o.was; Object.assign(o, { k: key, van: 0, x: cm(s.x), y: cm(s.y || 0), z: cm(s.z), ry: Math.round(s.ry * 1000) / 1000 }); if (from !== key) S.hung = (S.hung | 0) + 1; saveSoon(); emit("gallery:hung", { uid: o.u, id: o.id, key }); }
+export function down(o) { left(o); o.k = null; saveSoon(); emit("gallery:down", { uid: o.u, id: o.id }); }
 export function lose(o) { const i = S.own.indexOf(o); if (i >= 0) S.own.splice(i, 1); saveSoon(); }
 
 /** A home she sold, a lease that ended, a shop she gave back: what hung there goes to storage (always hers). Only a place's OWN feature decides: its list() no longer

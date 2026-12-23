@@ -16,7 +16,7 @@ import { S, on, has, here, worn, code, putOn, takeOff, give, worth, shine } from
 import { loadPieces, codeOf } from "./worn.js";
 import { buildSet, W, D, H, LOCK, TOP, CZ } from "./shop-set.js";
 import { standOf } from "./show.js";
-import { lens, POSES } from "./mirror.js";
+import { lens, solid, POSES } from "./mirror.js";
 const fmt = n => Math.round(n).toLocaleString("en-US");
 ROOMS[SHOP.key] = SHOP.room; NAMES[SHOP.key] = SHOP.name; SHARED[SHOP.room] = () => "wallst"; kit("jewels_shopkit", D);
 export const force = { less: null };          // (tests)
@@ -27,6 +27,7 @@ css("jewels-bar", `
   box-shadow: 0 0 0 3px #c9a227, 0 10px 34px rgba(20, 8, 2, .45); font-family: var(--font); animation: jwIn .28s cubic-bezier(.2, .9, .3, 1.1) both; }
 .jw-bar.out { animation: jwOut .2s ease-in both; } @keyframes jwIn { from { opacity: 0; translate: 30px 0; } } @keyframes jwOut { to { opacity: 0; translate: 30px 0; } }
 .jw-bar h3 { margin: 0; font: 700 21px/1.15 Georgia, serif; color: #0f3d33; text-wrap: balance; } .jw-bar p { margin: 6px 0 10px; font-size: 14.5px; line-height: 1.35; min-height: 3.9em; } .jw-bar p em { color: #8a6a2c; }
+.jw-bar p.her { min-height: 0; margin: -4px 0 10px; font-weight: 700; color: #b0305c; } .jw-bar p.her::before { content: "Lulu: "; opacity: .7; }
 .jw-top { display: flex; align-items: center; gap: 8px; } .jw-top h3 { flex: 1; } .jw-tag { background: #0f3d33; color: #f0d070; font-weight: 700; font-size: 12px; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
 .jw-nav { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #0f3d33; color: #f0d070; font: 700 24px/1 var(--font); cursor: pointer; } .jw-nav:active { transform: scale(.92); }
 .jw-btns { display: flex; flex-wrap: wrap; gap: 8px; } .jw-btns button { flex: 1 1 46%; min-height: 46px; border: 0; border-radius: 14px; background: #e5d5b0; color: #33261a; font: 700 15px/1.15 var(--font); padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -42,7 +43,7 @@ export const BAR = { el: null, btns: [], at: 0, act: null };
 export function bar(o, press) {
     let e = BAR.el; if (!e) { e = BAR.el = document.createElement("div"); e.className = "jw-bar"; document.body.append(e); document.body.classList.add("jw-busy"); e.addEventListener("click", ev => { const b = ev.target.closest("[data-jw]"); if (b && BAR.act) { ev.stopPropagation(); BAR.act(b.dataset.jw); } }); e.addEventListener("pointerdown", ev => ev.stopPropagation()); }
     const same = BAR.btns.map(b => b.id).join() === o.btns.map(b => b.id).join(); if (!same) BAR.at = 0; BAR.btns = o.btns; BAR.act = press; const pad = input.device !== "touch";
-    e.innerHTML = `<div class="jw-top">${o.nav ? `<button class="jw-nav" data-jw="prev" aria-label="The one before">‹</button>` : ""}<h3>${o.name}</h3>${o.tag ? `<span class="jw-tag">${o.tag}</span>` : ""}${o.nav ? `<button class="jw-nav" data-jw="next" aria-label="The next one">›</button>` : ""}</div><p>${String(o.line).replace(/\*([^*]+)\*/g, "<em>$1</em>")}</p><div class="jw-btns">${o.btns.map((b, i) => `<button data-jw="${b.id}" class="${b.main ? "main" : ""}${pad && i === BAR.at ? " on" : ""}">${pad && i === BAR.at ? glyph("confirm") + " " : ""}${b.label}</button>`).join("")}</div>`;
+    e.innerHTML = `<div class="jw-top">${o.nav ? `<button class="jw-nav" data-jw="prev" aria-label="The one before">‹</button>` : ""}<h3>${o.name}</h3>${o.tag ? `<span class="jw-tag">${o.tag}</span>` : ""}${o.nav ? `<button class="jw-nav" data-jw="next" aria-label="The next one">›</button>` : ""}</div><p>${String(o.line).replace(/\*([^*]+)\*/g, "<em>$1</em>")}</p>${o.her ? `<p class="her">${String(o.her).replace(/\*([^*]+)\*/g, "<em>$1</em>")}</p>` : ""}<div class="jw-btns">${o.btns.map((b, i) => `<button data-jw="${b.id}" class="${b.main ? "main" : ""}${pad && i === BAR.at ? " on" : ""}">${pad && i === BAR.at ? glyph("confirm") + " " : ""}${b.label}</button>`).join("")}</div>`;
 }
 export function barOff() { const e = BAR.el; if (!e) return; BAR.el = null; BAR.btns = []; BAR.act = null; document.body.classList.remove("jw-busy"); e.classList.add("out"); setTimeout(() => e.remove(), 220); }
 /** the pad and the keys on it → what was pressed, or null */
@@ -58,16 +59,16 @@ async function tray(rt, T, start = null) {
     // (she stands on the customer's side: from there "left to right" is falling x)
     const board = new THREE.Mesh(rt.own(new THREE.BoxGeometry(list.length * step + 0.12, 0.025, 0.36)), rt.own(new THREE.MeshStandardMaterial({ color: "#5b2a4e", roughness: 0.95 }))), rim = new THREE.Mesh(rt.own(new THREE.BoxGeometry(list.length * step + 0.17, 0.018, 0.41)), rt.own(new THREE.MeshStandardMaterial({ color: "#c9a227", roughness: 0.35, metalness: 0.5 }))); board.position.set(cx, 0.016, 0); rim.position.set(cx, 0.008, 0); g.add(rim, board);
     const st = list.map((p, i) => { const s = standOf(M, p.id, SIZE[placeOf(p.id)]); s.position.set(x(i), 0.028, 0); s.rotation.y = Math.PI; g.add(s); return s; }); g.position.set(0, TOP - 0.35, CZ - 0.02); rt.add(g);
-    let i = Math.max(0, start ? list.findIndex(p => p.id === start) : 0), said = null, asked = rt.data.asked, up = 0, out = false, t = 0, spin = 0, onHer = false, stop = null, busy = 0, first = true; const o = rt.lulu.obj, home = k ? { x: k.p.obj.position.x } : null, base = ctx.clothes.current(), cam = rt.set.camera, fov0 = cam.fov, to = new THREE.Vector3(), look = new THREE.Vector3();
+    let hers = ""; let i = Math.max(0, start ? list.findIndex(p => p.id === start) : 0), said = null, asked = rt.data.asked, up = 0, out = false, t = 0, spin = 0, onHer = false, stop = null, busy = 0, first = true; const o = rt.lulu.obj, home = k ? { x: k.p.obj.position.x } : null, base = ctx.clothes.current(), cam = rt.set.camera, fov0 = cam.fov, to = new THREE.Vector3(), look = new THREE.Vector3();
     const P0 = () => list[i], wearing = id => worn()[placeOf(id)] === id;
     const paint = line => { const p = P0(), mine = has(p.id), n = ask(rt, p), known = asked[p.id]; if (line) said = line; const b = [];
         if (mine) { b.push(!here(p.id) ? null : wearing(p.id) ? { id: "off", label: "Take it off", main: true } : { id: "on", label: "Put it on", main: true }); if (!onHer && here(p.id)) b.push({ id: "try", label: "See it in the mirror" }); if (onHer) b.push({ id: "tray", label: "‹ Back to the tray" }); }
         else if (!onHer) { b.push({ id: "try", label: "Try it on", main: true }, known ? { id: "buy", label: `Buy it · ${fmt(n)} 💰` } : { id: "ask", label: "Ask the price" }); }
         else { b.push(known ? { id: "buy", label: `Buy it · ${fmt(n)} 💰`, main: true } : { id: "ask", label: "Ask the price", main: true }); if (known) b.push({ id: "less", label: "Ask for less" }); b.push({ id: "tray", label: "‹ Back to the tray" }); }
-        if (!onHer) b.push({ id: "done", label: "‹ Put the tray away" }); bar({ name: p.name, tag: mine ? "Yours" : known ? `${fmt(n)}` : "", line: said || p.line, nav: list.length > 1, btns: b.filter(Boolean) }, press); };
+        if (!onHer) b.push({ id: "done", label: "‹ Put the tray away" }); bar({ name: p.name, tag: mine ? "Yours" : known ? `${fmt(n)}` : "", line: said || p.line, her: onHer ? hers : "", nav: list.length > 1, btns: b.filter(Boolean) }, press); };
     const show = () => { const p = P0(), w = worn(), pl = placeOf(p.id); w[pl] = p.id; const c = codeOf(Object.fromEntries(Object.entries(w).map(([a, id]) => [a, +id.slice(1)]))); dress(o, { ...base, jw: c }); if (o.userData.doll == null && ctx.jewels.hangNear) ctx.jewels.hangNear(o, c); };
-    const mirror = v => { if (v === onHer) return; onHer = v; rt.luluPose = v ? { mood: "smile" } : null; if (v) { show(); stop = lens(rt, () => BAR.el, () => placeOf(P0().id)); S.tried = (S.tried | 0) + 1; saveSoon(); rt.wait(0.7).then(() => { if (onHer && !rt.disposed) rt.bubble(P0().heavy ? pick(L.heavy) : pick(L.mirror), o, 2.2); }); tone(1500, 0.16, "sine", 0.05, 2100); } else { if (stop) stop(); stop = null; rt.camFn = trayCam; dress(o); } emit("jewels:try", { id: P0().id, on: v }); };
-    const go = n => { i = (i + n + list.length) % list.length; said = null; sfx.click(); if (onHer) { show(); emit("jewels:try", { id: P0().id, on: true }); } paint(); };
+    const mirror = v => { if (v === onHer) return; onHer = v; rt.luluPose = v ? { mood: "smile" } : null; if (v) { show(); stop = lens(rt, () => BAR.el, () => placeOf(P0().id)); S.tried = (S.tried | 0) + 1; saveSoon(); hers = pick(P0().heavy ? L.heavy : L.mirror); tone(1500, 0.16, "sine", 0.05, 2100); } else { if (stop) stop(); stop = null; rt.camFn = trayCam; dress(o); } emit("jewels:try", { id: P0().id, on: v }); };
+    const go = n => { i = (i + n + list.length) % list.length; said = null; sfx.click(); if (onHer) { hers = pick(P0().heavy ? L.heavy : L.mirror); show(); emit("jewels:try", { id: P0().id, on: true }); } paint(); };
     const press = id => {
         if (busy > 0 || out) return; const p = P0(), n = ask(rt, p);
         if (id === "prev" || id === "next") return go(id === "next" ? 1 : -1); if (id === "back") { if (onHer) { mirror(false); paint(); } else out = true; return; } if (id === "done") { out = true; return; }
@@ -80,9 +81,11 @@ async function tray(rt, T, start = null) {
             give(p.id, n); if (onHer) mirror(false); putOn(p.id, "bought"); sfx.fanfare(); sfx.coin(); if (rt.lulu.act) rt.lulu.act("cheer" in rt.lulu ? "clap" : "clap"); const q = st[i].getWorldPosition(new THREE.Vector3()); rt.burst({ x: q.x, y: q.y + 0.15, z: q.z - 0.1 }, ["#FFFFFF", "#FFE9A8", "#BFE8FF"], 26, 1.5, 0.028); emit("stat", { id: "jewelsBought", n: 1 }); if (k) k.p.act("give"); rt.data.bought = true; return paint(p.box ? L.box : pick(L.bought));
         }
     };
+    // a finger on the tray: a tap on a piece picks it (on the one that's up: she tries it on), a swipe goes along
+    let fx = null, fy = 0; const v3 = new THREE.Vector3(), fDown = e => { fx = e.target.closest && e.target.closest(".jw-bar, button") ? null : e.clientX; fy = e.clientY; }, fUp = e => { if (fx == null || onHer || out) { fx = null; return; } const dx = e.clientX - fx, moved = Math.hypot(dx, e.clientY - fy); fx = null; if (Math.abs(dx) > 40) return press(dx < 0 ? "next" : "prev"); if (moved > 14) return; let b = -1, bd = 90; st.forEach((s, j) => { s.getWorldPosition(v3); v3.y += SIZE[placeOf(list[j].id)] * 0.5; v3.project(cam); if (v3.z > 1) return; const d2 = Math.hypot((v3.x + 1) / 2 * innerWidth - e.clientX, ((1 - v3.y) / 2 * innerHeight - e.clientY) * 0.6); if (d2 < bd) { bd = d2; b = j; } }); if (b < 0) return; if (b === i) { const q = P0(); return press(has(q.id) && wearing(q.id) ? "off" : "try"); } go(b - i); };
     const trayCam = (r, dt, snap) => { const q = snap ? 1 : 1 - Math.exp(-dt * 5.5), port = innerHeight > innerWidth, px = x(i), s = SIZE[placeOf(P0().id)], dist = (port ? 0.95 : 0.80) * (s > 0.25 ? 1.12 : s < 0.14 ? 0.72 : 0.9); to.set(px + (port ? 0 : -0.10 * dist), TOP + 0.10 + s * 0.5 + dist * 0.42, CZ - dist); look.set(px + (port ? 0 : -0.10 * dist), TOP + s * 0.5 - (port ? 0.10 * dist : 0), CZ); cam.position.lerp(to, q); r.camLook.lerp(look, q); cam.lookAt(r.camLook); cam.fov += ((port ? 44 : 38) - cam.fov) * q; cam.updateProjectionMatrix(); return true; };
     await rt.runMode({
-        start() { S.seen = 1; sfx.click(); noise(0.25, 0.05, 420); paint(); rt.camFn = trayCam; },
+        start() { addEventListener("pointerdown", fDown); addEventListener("pointerup", fUp); sfx.click(); noise(0.25, 0.05, 420); paint(); solid(rt); rt.camFn = trayCam; },
         update(r, dt, P) {
             t += dt; busy = Math.max(0, busy - dt); if (out) { up = Math.max(0, up - dt * 4); g.position.y = TOP - 0.35 + 0.35 * up; if (up <= 0) return true; return false; } up = Math.min(1, up + dt * 3); const e = 1 - (1 - up) ** 3; g.position.y = TOP - 0.35 + 0.35 * e; spin += dt;
             st.forEach((s, j) => { const a = j === i, k2 = a ? 1.18 : 1; s.scale.setScalar(s.scale.x + (k2 - s.scale.x) * Math.min(1, dt * 9)); s.position.y = 0.028 + (a ? 0.012 : 0) * e; s.rotation.y = Math.PI + (a ? Math.sin(spin * 1.1) * 0.42 : 0); s.visible = !(onHer && a); });
@@ -90,7 +93,7 @@ async function tray(rt, T, start = null) {
             const a = barKeys(P); if (a === "focus") paint(); else if (a) press(a); return false;
             function px() { return x(i); }
         },
-        stop() { rt.luluPose = null; if (onHer) { onHer = false; if (stop) stop(); } rt.camFn = null; cam.fov = fov0; cam.updateProjectionMatrix(); barOff(); g.removeFromParent(); if (!rt.disposed) dress(o); rt.lulu.hand = null; if (k) { k.pose = {}; k.home2 = home; } },
+        stop() { removeEventListener("pointerdown", fDown); removeEventListener("pointerup", fUp); rt.luluPose = null; if (onHer) { onHer = false; if (stop) stop(); } rt.camFn = null; cam.fov = fov0; cam.updateProjectionMatrix(); barOff(); g.removeFromParent(); if (!rt.disposed) dress(o); rt.lulu.hand = null; if (k) { k.pose = {}; k.home2 = home; } },
     });
     if (rt.disposed) return; if (k) k.p.face(o.position.x, o.position.z, 1, 8); rt.faceTo = null; if (!rt.data.bought && !rt.data.dv && d && Math.random() < 0.6) { rt.data.dv = 1; rt.bubble(pick(L.dovi), d.p.obj, 2.4); }
 }
@@ -98,14 +101,14 @@ async function tray(rt, T, start = null) {
 // ── the two doors ──
 function doors(rt) {
     const G = rt.data.gate = { in: 0, out: 0, want: 0, t: 0, asked: false, said: false, col: { id: "inner", x0: -LOCK.x, x1: LOCK.x, z0: LOCK.z1 - 0.08, z1: LOCK.z1 + 0.08, on: true }, hot: null }; rt.cols.push(G.col); const k = rt.byId.k;
-    const buzz = async () => { if (G.asked) return; G.asked = true; const v = shine(), c = S.visits <= 1 ? L.gate.first : v >= 4 ? L.gate.rich : S.spent > 0 ? L.gate.known : L.gate.any, line = rt.data.gateLine || pick(c); rt.bubble(line, k.p.obj, 2.6); k.p.lookAt(rt.lulu.obj.position.x, rt.lulu.obj.position.z, 4); await rt.wait(rt.data.gateWait || (S.spent > 0 ? 0.9 : 1.5)); if (rt.disposed) return; k.p.act("reach"); await rt.wait(0.35); if (rt.disposed) return; for (let i = 0; i < 9; i++) tone(118, 0.05, "square", 0.07, 112, i * 0.05); G.want = 1; };
+    const buzz = async () => { if (G.asked) return; G.asked = true; if (S.ban > S.days) { rt.bubble(pick(L.gate.banned), k.p.obj, 2.8); k.p.act("no"); G.no = true; return; } const v = shine(), c = S.visits <= 1 ? L.gate.first : v >= 4 ? L.gate.rich : S.spent > 0 ? L.gate.known : L.gate.any, line = rt.data.gateLine || pick(c); rt.bubble(line, k.p.obj, 2.6); k.p.lookAt(rt.lulu.obj.position.x, rt.lulu.obj.position.z, 4); await rt.wait(rt.data.gateWait || (S.spent > 0 ? 0.9 : 1.5)); if (rt.disposed) return; k.p.act("reach"); await rt.wait(0.35); if (rt.disposed) return; for (let i = 0; i < 9; i++) tone(118, 0.05, "square", 0.07, 112, i * 0.05); G.want = 1; };
     G.hot = rt.hot({ id: "buzzer", x: 0.55, z: LOCK.z1 - 0.55, r: 1.5, label: "Press the buzzer", enabled: () => !G.want && rt.lulu.obj.position.z < LOCK.z1 && !G.asked, action: () => { for (let i = 0; i < 4; i++) tone(140, 0.05, "square", 0.05, 130, i * 0.05); rt.lulu.act("reach"); return buzz(); } });
     G.buzz = buzz; rt.wait(3.4).then(() => { if (!rt.disposed) buzz(); });          // (nobody has to find a button to get in)
 }
 function doorTick(rt, dt) {
     const G = rt.data.gate; if (!G) return; const z = rt.lulu.obj.position.z, inside = z > LOCK.z1 + 0.35, box = z < LOCK.z1 - 0.3; if (inside && !G.been) { G.been = true; }
     // (one at a time: in the box on her way out, the inner one shuts behind her before the outer one opens)
-    if (G.been && box && G.want) { G.want = 0; G.leaving = true; } if (G.been && !box && !G.want) { G.want = 1; G.leaving = false; } const w = G.want ? 1 : 0; G.in += Math.sign(w - G.in) * Math.min(Math.abs(w - G.in), dt * 2.6); G.out += ((G.leaving && G.in < 0.03 ? 1 : 0) - G.out) * Math.min(1, dt * 7); G.col.on = G.in < 0.7 && !(G.been && Math.abs(z - LOCK.z1) < 0.5); const e = G.in * G.in * (3 - 2 * G.in); rt.data.inner.position.x = -2.0 * e; rt.data.outer.position.x = 2.0 * G.out;
+    if (G.been && box && G.want) { G.want = 0; G.leaving = true; if (S.visits <= 2 && !G.both) { G.both = true; rt.bubble(L.gate.both, rt.byId.k.p.obj, 3.4); } } if (G.been && !box && !G.want) { G.want = 1; G.leaving = false; } const w = G.want ? 1 : 0; G.in += Math.sign(w - G.in) * Math.min(Math.abs(w - G.in), dt * 2.6); G.out += ((G.leaving && G.in < 0.03 ? 1 : 0) - G.out) * Math.min(1, dt * 7); G.col.on = G.in < 0.7 && !(G.been && Math.abs(z - LOCK.z1) < 0.5); const e = G.in * G.in * (3 - 2 * G.in); rt.data.inner.position.x = -2.0 * e; rt.data.outer.position.x = 2.0 * G.out;
 }
 
 /** his glasses, half way down his nose: he looks over them */
@@ -131,7 +134,7 @@ defineInterior({
         for (const T of TRAYS) rt.hot({ id: "tray_" + T.id, x: T.x - 0.96, z: CZ - 0.75, r: 1.05, label: T.label, action: r => tray(r, T) });
         rt.hot({ id: "talk", x: 3.05, z: CZ - 0.8, r: 1.0, who: "k", label: "💬 Mr. Karatnik", action: r => talk(r) }); rt.hot({ id: "dovi", x: -4.35, z: CZ - 0.75, r: 0.85, label: "💬 Dovi", action: r => say(r, pick(L.dovi), "d") });
         rt.every(11, 17, r => { if (r.busy || r.mode) return; const d = r.byId.d, k = r.byId.k; if (Math.random() < 0.55 && d) { d.p.act("reach", 1.4); r.bubble(pick(L.dovi), d.p.obj, 2.2); r.wait(1.5).then(() => { if (!r.disposed && !r.mode) r.bubble(pick(["Dovi.", "DOVI.", "Dovi, hands."]), k.p.obj, 1.6); }); } else r.bubble(pick(L.kar), k.p.obj, 3); }, { first: 9 });
-        for (const f of HOOKS) try { f(rt); } catch (e) { console.error("[jewels] room", e); }
+        rt.data.home = { x: rt.byId.k.p.obj.position.x, z: rt.byId.k.p.obj.position.z }; for (const f of HOOKS) try { f(rt); } catch (e) { console.error("[jewels] room", e); }
     },
     tick(rt, dt) { doorTick(rt, dt); },
 });

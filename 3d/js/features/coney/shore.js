@@ -226,6 +226,7 @@ function tick(dt, t, p) {
 /** The sea says no by itself: it's cold (winter) / she's in her clothes. She may paddle; a wave sends her back up the sand. */
 function water(p, dt) {
     if (p.x > PIER.x0 && p.x < PIER.x1 && p.z < PIER.z1 + 1) return;
+    if (ctx.yacht && ctx.yacht.aboard) return;          // (she's on a ship, not in the water: features/yacht)
     const in1 = p.z - SEA.z0;
     if (in1 < 0.6) { S.wetT = 0; S.wet = false; return; }
     const F = ctx.foot.debug && ctx.foot.debug.F; if (!F || !F.lulu || F.phase !== "walk") return;
