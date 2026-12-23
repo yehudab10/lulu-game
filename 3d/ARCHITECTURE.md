@@ -1273,6 +1273,18 @@ garage/buy.js (can't afford = `nope`), and three events (`phone:text` → msg, `
 A new interface moment: call `ui("…")` from its builder — don't synthesise another blip. The master has a gentle limiter
 (DynamicsCompressor −6 dB, 4:1). `node scripts/uisfx-table.js` renders + measures every sound offline; test `uisound`.
 
+**One AudioContext, one scale** (`audio.js` › `sharedAudio()` / `sharedOut()`, `ci/polish-engine`): a feature with a synth of its own builds on
+the shared context and sends its gain to `sharedOut()`; never `new AudioContext` (23 features had one each: an iPhone gives a page a few, the
+later ones stayed silent; none had the limiter, none stopped for an ad). `node scripts/soundmix.js` renders every sound offline and lists its
+loudness: the big moments (horn, crash, siren, thunder, explosion) up to −14 LUFS, everything else under −26.5 and over −50; test `soundmix`.
+
+**Paused alone, nothing is drawn** (`app.js` › `STILL` = `ctx.stillInfo`; test `pausestill`): a second into the pause menu or the 📱 the picture
+behind it stands still and isn't drawn again until she goes on, clicks, the graphics level changes or the page comes back. With a group or other
+players about it runs as ever. Something of yours that moves behind the pause menu? It stops there.
+
+**A line that dies without a word** (`core/line.js` › `watch`, both nets; test `silentline`): the device's network changed, the page came back, or
+friends are here and nothing has come for 5 s (20 s in the shared world) → one ping; no answer in 4 s → a new socket.
+
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
 spatial bus → master), a hard cap (8 voices, 6 on phones/consoles; the quietest is stolen — loops go

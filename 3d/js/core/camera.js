@@ -358,6 +358,16 @@ function startBlend(sec) {
     bl.on = true; bl.fresh = true; bl.t = 0; bl.dur = sec; bl.focus = null;
 }
 
+/** Would a lens at p have a wall between it and her? */
+function walled(p) {
+    _v.subVectors(p, SEEF.piv);
+    const D = _v.length();
+    if (D <= 0.6) return false;
+    let r = null;
+    try { r = SEEF.clip(SEEF.piv, _v.x / D, _v.y / D, _v.z / D, D); } catch (err) { r = null; }
+    const lim = r == null ? D : typeof r === "number" ? r : r.d;
+    return lim < D - 0.3;
+}
 /** After the rig has placed the camera: ease the picture from the pose cam.blend() captured to that placement. */
 function applyBlend(dt) {
     if (!bl.on) return;
@@ -371,6 +381,12 @@ function applyBlend(dt) {
         bl.arc = 0;
         if (fo) { bl.fo0.copy(fo); rigBearing(camera, fo); for (const w of [1, -1]) { bl.sg = 0; if (arcClear(fo, camera.position, w)) { bl.arc = w; break; } } }
         if (!bl.arc) bl.sg = 0;
+        // (a wall somewhere on the way: the cut comes NOW, with the change it belongs to — not halfway, a glide that sets off and then
+        //  jumps: a friend let out of an arrested driver's car, one time in nine; ci/polish-engine)
+        if (!bl.arc && SEEF.f === ctx.frames && SEEF.clip) for (const e of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85]) {
+            _rig.lerpVectors(bl.pos, camera.position, e);
+            if (walled(_rig)) { bl.on = false; CUT.f = ctx.frames; return; }
+        }
         // (a long swing takes longer — at most ~0.6 m a 30 fps frame at its fastest, never over 3 s (half round her) — not a whip pan)
         if (fo) bl.dur = Math.max(bl.dur, Math.min(ARC_MAX_S, (bl.arc ? arcLength(fo, camera.position, bl.arc) : camera.position.distanceTo(bl.pos)) / ARC_MPS));
     }
@@ -384,16 +400,7 @@ function applyBlend(dt) {
     else camera.position.lerpVectors(bl.pos, camera.position, e);
     // (a glide that would pass through a wall — the title's street shot to her on her lot, through the neighbours' house:
     //  one flat colour for 8 frames — ends there: a cut to the rig's own pose, which is clear of the walls; ci/sweep-camera)
-    if (SEEF.f === ctx.frames && SEEF.clip) {
-        _v.subVectors(camera.position, SEEF.piv);
-        const D = _v.length();
-        if (D > 0.6) {
-            let r = null;
-            try { r = SEEF.clip(SEEF.piv, _v.x / D, _v.y / D, _v.z / D, D); } catch (err) { r = null; }
-            const lim = r == null ? D : typeof r === "number" ? r : r.d;
-            if (lim < D - 0.3) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
-        }
-    }
+    if (SEEF.f === ctx.frames && SEEF.clip && walled(camera.position)) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
     if (bl.focus) {
         // (the rig's look point at her distance, and the old picture's: the glide looks along the line between them)
         // (focus: a point, or a function → one — where she is THIS frame)
