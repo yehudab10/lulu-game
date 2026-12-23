@@ -18,6 +18,8 @@ export const ID = "apps";
 export const SLOTS = [0, 4, 10, 20];
 /** How many apps OF HER OWN (the Workshop's drafts) a Kumquat keeps, by its tier. They use none of the places above. */
 export const DRAFTS = [0, 3, 6, 12];
+/** …and how many a computer keeps, whichever phone she has (roadmap 93: every player has a laptop, and nobody ends up with less room than before). */
+export const DESK_DRAFTS = 12;
 /** Who made the apps that ship with the phone (the Grove's players come later). */
 export const KUMQUAT = "Kumquat";
 

@@ -609,8 +609,10 @@ function dressHerRoom(D, B, hour) {
     for (const y of [0.18, 0.42, 0.62]) { D.box(0.36, 0.005, 0.01, "#CFC4B6", dx + dw / 2 - 0.22, y + 0.06, dz + dd / 2 - 0.015); D.box(0.1, 0.02, 0.02, "#F48FB1", dx + dw / 2 - 0.22, y - 0.03, dz + dd / 2 - 0.005); }
     for (const sx of [-1]) for (const sz of [-1, 1]) D.box(0.04, 0.72, 0.04, "#EDE5DA", dx + sx * (dw / 2 - 0.04), 0.36, dz + sz * (dd / 2 - 0.04));
     // laptop (open), a mug, a pencil cup, books, a little mirror
-    D.box(0.34, 0.015, 0.24, "#B0BEC5", dx - 0.15, 0.768, dz + 0.06);
-    D.box(0.34, 0.22, 0.012, "#90A4AE", dx - 0.15, 0.875, dz - 0.07, { rx: -0.25 });
+    if (!(ctx.computer && ctx.computer.on)) {          // (features/computer: the real one stands here, and opens)
+        D.box(0.34, 0.015, 0.24, "#B0BEC5", dx - 0.15, 0.768, dz + 0.06);
+        D.box(0.34, 0.22, 0.012, "#90A4AE", dx - 0.15, 0.875, dz - 0.07, { rx: -0.25 });
+    }
     D.cyl(0.04, 0.09, "#FF80AB", dx + 0.15, 0.805, dz + 0.12, { seg: 10 });
     D.cyl(0.035, 0.1, "#7E57C2", dx + 0.28, 0.81, dz - 0.12, { seg: 8 });
     for (const [c, o] of [["#E53935", -0.02], ["#FDD835", 0.0], ["#1E88E5", 0.02]]) D.box(0.008, 0.08, 0.008, c, dx + 0.28 + o, 0.89, dz - 0.12, { rz: o * 6 });

@@ -52,6 +52,8 @@ const WAITS = ["Reading your sentence twice. Ima says always read twice.", "Draw
 const FIXING = ["One button came out crooked. Fixing it.", "It tripped on its own shoelace. Tying it.", "Trying it once more, from the top."];
 const pickN = (list, n, seed) => { const a = list.slice(), o = []; let s = seed; while (o.length < n && a.length) { s = (s * 1103515245 + 12345) & 0x7fffffff; o.push(a.splice(s % a.length, 1)[0]); } return o; };
 let seed = 7;
+/** What is doing the writing, as she sees it: the phone, or (roadmap 93) the computer she sits at. */
+const dev = () => (H && H.moved() ? "computer" : "phone");
 
 // ── the relay ────────────────────────────────────────────────────────────────────────────────────────────────────────
 function base() { if (ctx.TEST && !QS.get("mpurl")) return ""; if (ctx.G && ctx.G.mode === "dina") return ""; return String(MP_URL || "").replace(/^ws/, "http"); }
@@ -99,7 +101,7 @@ function whyLine(r) {
         case "closed": return `Everybody was busy making apps today. It opens again at ${hour(AI.me && AI.me.at)}.`;
         case "full": return "A few apps are being written right now. Try again in a minute.";
         case "rate": return "That was quick. Try again in a little while.";
-        case "cant": return r.say || "The phone can't make that one. Try another idea.";
+        case "cant": return r.say || "The " + dev() + " can't make that one. Try another idea.";
         case "hard": return "I couldn't make that one. Say it another way?";
         case "stopped": return "Stopped. It didn't use up a try.";
         case "busy": return "Something went wrong on our side. It didn't use up a try. Give it another go.";
@@ -171,10 +173,10 @@ function pageHtml() {
     if (AI.job) {
         const c = AI.job.draft && WS.byId(AI.job.draft); clearInterval(ticking); ticking = setInterval(() => { if (!AI.job || !BOX || !BOX.isConnected) { clearInterval(ticking); return; } line(); }, 500);
         return `<p class="pa-sec">${c ? "Changing " + esc(c.name) : "Writing your app"}</p><div class="pw-wait"><span class="pw-desk"><i><u></u><u></u><u></u><u></u></i>${UI.tile(c ? c.glyph : "sparkle", c ? c.colour : "#E8833A", "w")}</span><b id="paWait" aria-live="polite">${esc(lineNow())}</b><small id="paWaitS">It usually takes less than a minute.</small></div>` +
-            btn("Stop", "stop", "b-quiet") + `<p class="pa-t s-dim s-center">You can do something else. It will wait for you in Apps.</p>`;
+            btn("Stop", "stop", "b-quiet") + `<p class="pa-t s-dim s-center">You can do something else. It will wait for you ${H.moved() ? "here, and on your phone" : "in Apps"}.</p>`;
     }
-    if (M.named === false) return `<p class="pa-sec">Describe it</p><p class="pa-t">Pick a username first. Then come back and say what app you want.</p>` + btn("Back to Apps", "home", "b-primary");
-    if (askFirst()) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the phone writes it</b><small>You get an app you can run and change</small></span></div>` +
+    if (M.named === false) return `<p class="pa-sec">Describe it</p><p class="pa-t">Pick a username first. Then come back and say what app you want.</p>` + btn(H.moved() ? "Back" : "Back to Apps", "home", "b-primary");
+    if (askFirst()) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the ${dev()} writes it</b><small>You get an app you can run and change</small></span></div>` +
         `<p class="pa-t">${askFirst()}</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
     const from = d ? "Change " + d.name : "Describe your app"; let h = `<p class="pa-sec">${esc(from)}</p>` + (d && left !== 0 ? `<p class="pa-t s-dim">It stays the same app, with your change in it.</p>` : "");
     if (AI.note) h += `<div class="lp-card" id="paSaid"><b>${esc(AI.note)}</b></div>`;
@@ -209,7 +211,7 @@ export function draw(el) {
             case "draft": if (d) WS.open(d.id, "try"); else H.goHome(); return redraw({ top: true });
             case "stop": if (AI.job && !AI.job.id) AI.job.stop = true; else drop(); if (AI.job && AI.job.stop) { const J = AI.job; AI.note = whyLine({ why: "stopped" }); setTimeout(() => { if (AI.job === J) redraw(); }, 50); } return redraw({ top: true });
             case "ad": return void watchAd();
-            case "go": { const s = AI.text.replace(/\s+/g, " ").trim(); if (s.length < 2) { AI.note = "Say what your app should do, or tap one of the examples."; return redraw({ top: true }); } if (!d && !WS.room()) { AI.note = "Your phone is full of apps you made. Delete one first."; return redraw({ top: true }); } return void make(s, d); }
+            case "go": { const s = AI.text.replace(/\s+/g, " ").trim(); if (s.length < 2) { AI.note = "Say what your app should do, or tap one of the examples."; return redraw({ top: true }); } if (!d && !WS.room()) { AI.note = H.moved() ? WS.full() : "Your phone is full of apps you made. Delete one first."; return redraw({ top: true }); } return void make(s, d); }
         }
     });
 }
@@ -217,7 +219,7 @@ export function draw(el) {
 export function open(d) { if (d && WS.coached(d)) return WS.open(d.id); const N = H.NAV; N.page = "say"; N.id = d ? d.id : null; N.ask = false; seed = (Date.now() % 9973) + 1; hello().then(() => { if (onPage() && !AI.job && !document.activeElement?.matches?.("#paSay")) redraw(); }); }
 export function back() { const N = H.NAV, d = N.id && WS.byId(N.id); if (d) { WS.open(d.id, "try"); redraw({ top: true }); } else if (AI.job) H.goHome("say"); else { N.page = "new"; redraw({ top: true }, `[data-new="say"]`); } return true; }
 /** The row on the Workshop's "make an app" page. */
-export const rowHtml = () => (live() ? `<button class="btn lp-row pa-row" data-wide="1" data-new="say">${UI.tile("talk", "#E8833A", "say")}<span class="lp-tx"><b>Describe it</b><small>${AI.job ? "Writing one now…" : AI.note && /couldn't|can't|lost|wrong/.test(AI.note) ? esc(AI.note) : "Say what you want, and the phone writes it"}</small></span></button>` : "");
+export const rowHtml = () => (live() ? `<button class="btn lp-row pa-row" data-wide="1" data-new="say">${UI.tile("talk", "#E8833A", "say")}<span class="lp-tx"><b>Describe it</b><small>${AI.job ? "Writing one now…" : AI.note && /couldn't|can't|lost|wrong/.test(AI.note) ? esc(AI.note) : "Say what you want, and the " + dev() + " writes it"}</small></span></button>` : "");
 /** While one is being written: a tile among her apps. */
 export const cellHtml = () => (AI.job && !AI.job.draft ? `<button class="btn pa-app busy" data-draft="say">${UI.tile("talk", "#E8833A", "say")}<small>Writing…</small></button>` : "");
 export function init(hands, workshop) { H = hands; WS = workshop; }

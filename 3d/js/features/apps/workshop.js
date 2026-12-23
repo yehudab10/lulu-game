@@ -13,7 +13,8 @@ import { compile, print, show as showValue, LIMITS } from "./lang.js";
 import * as ST from "./steps.js";
 import * as UI from "./ui.js";
 import { SDK_ROWS, PERMS, LANG_DOCS, PART_DOCS, CORE_DOCS } from "./sdktable.js";
-import { DRAFTS, TUNE, TILE_COLOURS, KUMQUAT } from "./data.js";
+import { split, shape } from "./desk.js";
+import { DRAFTS, DESK_DRAFTS, TUNE, TILE_COLOURS, KUMQUAT } from "./data.js";
 import { ALL } from "./starter.js";
 import * as AI from "./describe.js";          // ✍️ "Describe it" (stage 4): one row on the new page, "Change it" on Try
 
@@ -21,6 +22,7 @@ import * as AI from "./describe.js";          // ✍️ "Describe it" (stage 4):
 //   on(d) → is a lesson running on this draft?            tabs(list) · steps(list) · keep(kind, what) → what is shown while it is
 //   before(d): the page is about to be drawn · bar(d) → html (under everything) · drawn(box, d) · click(t, box, d) → true (handled)
 //   home(n) / start() → html (the folder's "Made by you" / the "Make an app" page) · tap(t) → true (handled)
+//   tile(big) → html (the lessons on a computer's desktop) · going() → is she in the middle of one?
 //   loan() → is the classroom's old phone in her hand?    (it runs the apps she makes, nothing else)
 export const COACH = {};
 const coached = d => !!(COACH.on && safe(() => COACH.on(d), false));
@@ -91,7 +93,10 @@ function load() {
     for (const d of D.list) sync(d);
 }
 function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) })); return true; }, false); }
-const cap = () => DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0);
+/** Room for her own apps: a computer keeps the same number for everybody (never fewer than her phone did); without computers it is the phone's. */
+const cap = () => (H.moved() ? Math.max(DESK_DRAFTS, DRAFTS[H.tier()] || 0) : DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0));
+/** What she hears when there is no room for one more. */
+const full = () => (H.moved() ? `There is room for ${cap()} apps of your own. Delete one to start another.` : `Your phone keeps ${cap()} apps of your own.`);
 /** Her own apps that use one of those places (an app made in a lesson — `les` — uses none: a full phone never stops a lesson). */
 const used = () => D.list.filter(d => !d.les).length;
 const byId = id => D.list.find(d => d.id === id) || null;
@@ -102,14 +107,15 @@ function setSrc(d, src, canon) {
     src = String(src).replace(/\r\n?/g, "\n").slice(0, LIMITS.src * 2);
     if (canon) { const c = compile(src, H.SDK); if (c.ast) src = print(c.ast); }
     d.src = src; d.at = Date.now(); sync(d); W.model = null;
-    if (!write()) H.toast("Your phone's storage is full: this change may not be kept.");
+    if (!write()) H.toast(H.moved() ? "Its storage is full: this change may not be kept." : "Your phone's storage is full: this change may not be kept.");
 }
 function create(src, tab, les) {
     load();
     if (!les && used() >= cap()) return null;
     const d = { id: "my." + D.n++, src: String(src), at: Date.now() }; if (les) d.les = les;
+    if (H.away()) d.fresh = true;          // (a copy made on the phone waits at the computer, with "New" on it)
     D.list.push(d); sync(d); write();
-    open(d.id, tab);
+    if (!H.away()) open(d.id, tab);
     return d;
 }
 /** One that was written for her (describe.js): kept even when the phone filled up meanwhile. ai: 1 stays on it — the reviewers are told. */
@@ -122,7 +128,7 @@ function destroy(id) {
 }
 /** Go to a draft's page. */
 function open(id, tab) {
-    load(); const d = byId(id); if (!d) return false;
+    load(); const d = byId(id); if (!d || H.away()) return false;
     const N = H.NAV; N.page = "make"; N.id = id; N.tab = tab || (d.ok ? "try" : "steps"); N.card = null; N.add = null; N.pick = null; N.peek = false; N.ask = false;
     W.form = null; W.sure = ""; W.pipErr = null; if (d.fresh) { d.fresh = false; write(); }
     return true;
@@ -136,21 +142,39 @@ function model(d) {
 // ── pieces ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 const btn = (label, what, cls = "") => `<button class="btn pa-btn ${cls}" data-do="${what}">${esc(label)}</button>`;
 const lineOf = e => (e && e.ln ? "Line " + e.ln + ": " : "") + (e ? e.message : "");
-function tabsHtml(tab, d) { return `<div class="pw-tabs">${(d && coached(d) && COACH.tabs ? COACH.tabs(TABS) : TABS).map(([id, nm]) => `<button class="btn pw-tab${id === tab ? " on" : ""}" data-tab="${id}">${nm}</button>`).join("")}</div>`; }
+function tabsHtml(tab, d) { const k = H.desk(), all = !k ? TABS : k.both ? TABS.filter(t => t[0] !== "try") : TABS.map(t => (t[0] === "try" ? ["try", "App"] : t)); return `<div class="pw-tabs">${(d && coached(d) && COACH.tabs ? COACH.tabs(all) : all).map(([id, nm]) => `<button class="btn pw-tab${id === tab ? " on" : ""}" data-tab="${id}">${nm}</button>`).join("")}</div>`; }
 
 // — Try —
+/** What the running app holds in its variables, and what it keeps for next time. */
+function peekHtml() {
+    const rt = H.RUN.rt, g = rt && rt.g ? rt.g.v : null, ks = g ? Object.keys(g) : [], saved = H.RUN.ms ? safe(() => Object.keys(H.RUN.ms.json()), []) : [];
+    let h = `<p class="pa-sec">What it remembers right now</p>`;
+    h += ks.length ? ks.map(k => `<div class="pa-rowd"><span class="lp-tx"><b>${esc(k)}</b><small>${esc(showValue(g[k]).slice(0, 160))}</small></span></div>`).join("") : `<p class="lp-note">This app has no variables.</p>`;
+    if (saved.length) h += `<p class="pa-sec">Kept for next time</p>` + saved.map(k => `<div class="pa-rowd"><span class="lp-tx"><b>${esc(k)}</b></span></div>`).join("");
+    return h;
+}
 function tryHtml(d) {
-    if (H.NAV.peek) {
-        const rt = H.RUN.rt, g = rt && rt.g ? rt.g.v : null, ks = g ? Object.keys(g) : [], saved = H.RUN.ms ? safe(() => Object.keys(H.RUN.ms.json()), []) : [];
-        let h = `<p class="pa-sec">What it remembers right now</p>`;
-        h += ks.length ? ks.map(k => `<div class="pa-rowd"><span class="lp-tx"><b>${esc(k)}</b><small>${esc(showValue(g[k]).slice(0, 160))}</small></span></div>`).join("") : `<p class="lp-note">This app has no variables.</p>`;
-        if (saved.length) h += `<p class="pa-sec">Kept for next time</p>` + saved.map(k => `<div class="pa-rowd"><span class="lp-tx"><b>${esc(k)}</b></span></div>`).join("");
-        return h + btn("Back to the app", "unpeek", "b-primary");
-    }
+    if (H.NAV.peek) return peekHtml() + btn("Back to the app", "unpeek", "b-primary");
     if (!d.ok) return `<div class="lp-card pa-err"><b>It can't run yet</b><small>${esc(lineOf(d.error))}</small></div>` + btn("Show me where", "fix", "b-primary") + `<p class="lp-note">Half-built is fine. Fix this one thing and Try runs it.</p>`;
     if (coached(d)) return `<div class="pw-stage" id="pwStage"></div><div class="pw-foot">${btn("Start again", "restart", "b-quiet b-small")}</div>`;          // (in a lesson: nothing but the lesson — not sent, not changed by a sentence)
     return `<div class="pw-stage" id="pwStage"></div><div class="pw-foot">${btn("Start again", "restart", "b-quiet b-small")}${btn("Variables", "peek", "b-quiet b-small")}${AI.live() ? btn("Change it", "say", "b-primary b-small") : ""}</div>` +
         (W.undo && W.undo.id === d.id ? btn("Put it back the way it was", "undo", "b-quiet b-small") : "") + H.grove.strip(d);
+}
+
+// — on a computer: the phone drawn beside the code —
+const mini_ = d => (H.desk() && !H.desk().both && H.NAV.tab !== "try");
+/** What is under the drawn phone: the running app's buttons, the Grove, and whether her own phone runs it. */
+function ctlHtml(d) {
+    const again = d.ok ? btn("Start again", "restart", "b-quiet b-small") : ""; if (coached(d)) return again ? `<div class="pw-foot">${again}</div>` : "";
+    return `<div class="pw-foot">${again}${d.ok ? (H.NAV.peek ? btn("Back to the app", "unpeek", "b-quiet b-small") : btn("Variables", "peek", "b-quiet b-small")) : ""}${AI.live() ? btn("Change it", "say", "b-primary b-small") : ""}</div>` +
+        (W.undo && W.undo.id === d.id ? btn("Put it back the way it was", "undo", "b-quiet b-small") : "") + (d.ok ? H.grove.strip(d) : "") +
+        `<p class="lp-note" id="lcMine">${H.lent() ? "It's on the greenhouse's phone too." : H.tier() >= 1 ? "It's on your phone too, in Apps." : "For your own phone: a Kumquat 7 or up."}</p>`;
+}
+function deskHtml(d, tab) {
+    const N = H.NAV, mini = mini_(d), bad = `<div class="lp-card pa-err"><b>It can't run yet</b><small>${esc(lineOf(d.error))}</small></div>` + btn("Show me where", "fix", "b-primary") + `<p class="lp-note">Half-built is fine. Fix this one thing and it runs.</p>`;
+    const code = tab === "try" ? N.code || "steps" : tab;
+    return split({ code: code === "steps" ? stepsHtml(d) : code === "pip" ? pipHtml(d) : bookHtml(), stage: !d.ok ? bad : N.peek ? peekHtml() : null, ctl: ctlHtml(d), mini, name: esc(d.name), ok: d.ok, say: d.ok ? "It runs" : "One thing to fix",
+        hd: AI.live() && !coached(d) ? btn("Change it", "say", "b-primary b-small") : "", tail: tabsHtml(H.desk().both ? code : tab, d) + (coached(d) && COACH.bar ? COACH.bar(d) : "") });
 }
 
 // — Steps —
@@ -264,11 +288,14 @@ export function typing(box) {
 }
 function drawMake(el, d) {
     if (coached(d) && COACH.before) COACH.before(d);
-    const N = H.NAV, tab = N.tab, box = document.createElement("div");
-    box.className = "pa pw"; box.style.setProperty("--pc", UI.colourOf(d.colour, d.id));
-    box.innerHTML = (tab === "try" ? tryHtml(d) : tab === "steps" ? stepsHtml(d) : tab === "pip" ? pipHtml(d) : bookHtml()) + tabsHtml(tab, d) + (coached(d) && COACH.bar ? COACH.bar(d) : "");
+    const N = H.NAV, desk = H.desk(), tab = N.tab, box = document.createElement("div");
+    if (tab !== "try") N.code = tab; else if (coached(d)) N.code = "steps";
+    const code = desk && desk.both && tab === "try" ? N.code || "steps" : tab;          // (side by side: the code is there while she plays)
+    box.className = "pa pw" + (desk ? ` lc-make ${shape(desk, tab)}${coached(d) && desk.both ? " one" : ""}` : ""); box.style.setProperty("--pc", UI.colourOf(d.colour, d.id));
+    if (desk) box.innerHTML = deskHtml(d, tab);
+    else box.innerHTML = (tab === "try" ? tryHtml(d) : tab === "steps" ? stepsHtml(d) : tab === "pip" ? pipHtml(d) : bookHtml()) + tabsHtml(tab, d) + (coached(d) && COACH.bar ? COACH.bar(d) : "");
     el.appendChild(box);
-    if (tab === "try" && d.ok && !N.peek) { const st = box.querySelector("#pwStage"); if (H.startApp(d.id, true) === true && st) H.drawApp(st); }
+    if ((desk || tab === "try") && d.ok && !N.peek) { const st = box.querySelector("#pwStage"); if (H.startApp(d.id, true) === true && st) H.drawApp(st); }
 
     if (coached(d) && COACH.drawn) COACH.drawn(box, d);
 
@@ -284,7 +311,8 @@ function drawMake(el, d) {
             N.tab = x.dataset.tab; N.card = null; N.add = null; N.pick = null; N.peek = false; W.form = null; W.sure = ""; W.pipErr = null;
             return go({ top: true });
         }
-        const m = tab === "steps" ? model(d) : null;
+        const m = code === "steps" ? model(d) : null;
+        if (desk && desk.both && code !== tab && q(".lc-code")) N.tab = code;          // (she turned to the code)
         if ((x = q("[data-ln]"))) { N.card = +x.dataset.ln; W.form = null; W.sure = ""; return go({ top: true }); }
         if ((x = q("[data-mode]"))) { gather(box); const [k, mode] = x.dataset.mode.split(":"), f = W.form.fields.find(y => y.key === k); if (f && f.v.mode !== mode) f.v = { mode, text: f.v.text }; return go(); }
         if ((x = q("[data-put]"))) {          // (a variable among her words: `{count}`, where the cursor is)
@@ -300,7 +328,7 @@ function drawMake(el, d) {
         if ((x = q("[data-add]"))) { const a = N.add; N.add = null; return void after(d, ST.add(m, a.ln, a.where, x.dataset.add), r => { N.card = r.ln; go({ top: true }); }); }
         if ((x = q("[data-book]"))) {
             const i = x.dataset.book; W.book = W.book === i ? "" : i; go(undefined, `[data-book="${i}"]`);
-            const row = W.book && el.querySelector(`[data-book="${i}"]`), sc = row && row.closest(".lp-appbody");          // (what just opened is under the row: bring the row up so it shows)
+            const row = W.book && el.querySelector(`[data-book="${i}"]`), sc = row && row.closest(".lc-code, .lp-appbody");          // (what just opened is under the row: bring the row up so it shows)
             if (sc) sc.scrollTop += row.getBoundingClientRect().top - sc.getBoundingClientRect().top - 52;
             return;
         }
@@ -344,9 +372,9 @@ function drawMake(el, d) {
 }
 function drawNew(el) {
     load(); H.ensure();
-    const n = used(), c = cap(), full = n >= c;
+    const n = used(), c = cap(), over = n >= c;
     let h = `<div class="pa" style="--pc:#7A6FD6">${COACH.start ? COACH.start() : ""}<p class="pa-sec">Make an app · ${n} of ${c}</p>`;
-    if (full) h += `<p class="lp-note">Your phone keeps ${c} apps of your own. Delete one to start another. A bigger ${esc(KUMQUAT)} keeps more.</p>`;
+    if (over) h += `<p class="lp-note">${H.moved() ? esc(full()) : `Your phone keeps ${c} apps of your own. Delete one to start another. A bigger ${esc(KUMQUAT)} keeps more.`}</p>`;
     else {
         h += `<p class="pa-t s-dim">Start from one that works and change it. ${H.grove.can() ? "Nobody else sees it until you send it to the Grove." : "Nobody else sees what you make here."}</p>`;
         h += AI.rowHtml();
@@ -359,7 +387,7 @@ function drawNew(el) {
         const x = e.target.closest("[data-new]"); if (!x) return;
         if (x.dataset.new === "say") { AI.open(null); return go({ top: true }); }
         const src = x.dataset.new === "blank" ? ST.BLANK : ST.remix(ALL[+x.dataset.new].src, H.SDK, D.list.map(y => y.name));
-        if (!create(src, "try")) H.toast(`Your phone keeps ${cap()} apps of your own.`);
+        if (!create(src, "try")) H.toast(full());
         go({ top: true });
     });
 }
@@ -386,8 +414,14 @@ function back() {
     const code = document.getElementById("pwCode"); if (N.tab === "pip" && code && code.value !== d.src) setSrc(d, code.value, false);
     H.stopApp(); H.goHome(d.id); return true;
 }
+/** The same on a phone when there are computers: the apps she made, to run. (The row that says where making went is the folder's.) */
+function mineHtml() {
+    load(); AI.wake(); const busy = AI.cellHtml(); if (!D.list.length && !busy) return "";
+    return `<p class="pa-sec">Made by you</p><div class="pa-grid">${D.list.map(d => `<button class="btn pa-app${d.ok ? "" : " off"}" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.fresh ? `<i class="pw-new">New</i>` : d.ok ? H.grove.mark(d) : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`).join("")}${busy}</div>`;
+}
 /** The folder's front page: her own apps (and the way in). */
 function homeHtml() {
+    if (H.away()) return mineHtml();
     load(); AI.wake();
     const c = cap(), u = used(), busy = AI.cellHtml(), school = COACH.home ? COACH.home(D.list.length) : ""; if (!c && !D.list.length) return school;
     const cell = d => `<button class="btn pa-app" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.fresh ? `<i class="pw-new">New</i>` : d.ok ? H.grove.mark(d) : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`;
@@ -406,7 +440,7 @@ export function init(hands) {
         remix(id) { load(); const a = H.REG.get(id); if (!a) return null; return create(ST.remix(a.src, H.SDK, D.list.map(y => y.name)), "try"); },
         newPage() { load(); const N = H.NAV; N.page = "new"; N.ask = false; },
         list: () => { load(); return D.list.map(d => ({ id: d.id, name: d.name, ok: d.ok, ai: d.ai ? 1 : 0, grove: H.grove.state(d) })); },
-        cap, byId: id => { load(); return byId(id); }, setSrc, model, W, D, coached, add, room: () => { load(); return used() < cap(); },
+        cap, full, used: () => { load(); return used(); }, byId: id => { load(); return byId(id); }, setSrc, model, W, D, coached, add, room: () => { load(); return used() < cap(); },
     };
     AI.init(H, WS); return WS;
 }

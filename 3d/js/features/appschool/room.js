@@ -151,7 +151,8 @@ async function talk(rt) {
         if (w === "no") { if (done) await rt.say(KERN, L.back[0], o); return; }
         if (w === "pip") { await rt.say(KERN, L.whatPip, o); continue; }
         if (w === "yanky") { s.whoY = 1; saveSoon(); await rt.say(KERN, L.whoYanky, o); continue; }
-        if (needsPhone() && !s.loan) { for (const t of L.loan) await rt.say(KERN, t, o); s.loan = 1; saveSoon(); sfx.coin && tone(660, 0.08, "triangle", 0.08, 880); }
+        if (PLACE.desk) { if (needsPhone() && !s.loan && !s.told) { s.told = 1; saveSoon(); await rt.say(KERN, L.noPhone, o); } }          // (features/computer: the lesson is at the classroom's computer)
+        else if (needsPhone() && !s.loan) { for (const t of L.loan) await rt.say(KERN, t, o); s.loan = 1; saveSoon(); sfx.coin && tone(660, 0.08, "triangle", 0.08, 880); }
         if (w === "again") return openSoon(rt, "page");
         const l = at || nx; if (!at) for (const t of l.hello) await rt.say(KERN, t, o);
         return openSoon(rt, l.id);
