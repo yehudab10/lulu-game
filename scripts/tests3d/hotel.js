@@ -66,6 +66,9 @@ module.exports = {
     const un = await g(`(() => { const F = ctx.foot.debug.F, q = ctx.hotel.debug.local(F.pos.x, F.pos.z); return { why: ctx.unstuck.normal(F.pos.x, F.pos.z, "foot"), x: +q.x.toFixed(1), z: +q.z.toFixed(1), inside: ctx.airport.inside }; })()`);
     const outOfIt = un.z < -11 || un.z > 9.2 || Math.abs(un.x) > 18.6;
     t.check(`🆘 stuck inside the hotel's shell → out on clear ground (hotel-local ${un.x}, ${un.z})`, un.why == null && outOfIt && Math.hypot(un.x, un.z + 2) < 90, JSON.stringify(un));
+    // (red now and then: a gap behind the glass counted as open ground. Every spot in there is asked, not the one she was put down on)
+    const gaps = await g(`(() => { const out = []; for (let x = -17; x <= 17; x += 0.2) for (let z = -11; z <= 8.4; z += 0.2) { if (z < -10.0 - 1.2 * (1 - (x / 18) ** 2)) continue; const p = ctx.hotel.at(x, z); if (ctx.unstuck.normal(p.x, p.z, "foot") == null) out.push([+x.toFixed(1), +z.toFixed(1)]); } return out; })()`);
+    t.check("no spot inside the shell counts as open ground", gaps.length === 0, JSON.stringify({ n: gaps.length, at: gaps.slice(0, 6) }));
     // ── the door ──
     const door = await g(`ctx.hotel.debug.H.door`);
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x}, 0.05, ${door.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);

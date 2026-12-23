@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "7f82d26dcd169f54",
+ "key": "a62d26cd9de5f6c4",
  "builds": [
   {
-   "at": 1798037761067,
+   "at": 1798038926298,
    "files": [
     "core-kept.fb099b3737.js",
     "spatial.342dd0eca0.js",
@@ -60,7 +60,7 @@
     "casino-slots.972265245c.js",
     "hotel-dates.cd81c45dca.js",
     "hotel-plane.471c907b75.js",
-    "life-radio.1b765bee35.js",
+    "life-radio.a2fe8221f6.js",
     "crime-cart.a253a4bf21.js",
     "cityhall-story.85fa3e1712.js",
     "cars-index.b5825b7760.js",
@@ -108,12 +108,12 @@
     "works-plot.30343a0f99.js",
     "bugreport-index.30bf15b429.js",
     "connect-tales.c955be8399.js",
-    "app.34b6c7660a.js",
+    "app.cead528fff.js",
     "rooms.908cefc89d.js",
-    "phone.225d9e633c.js",
+    "net.b9c6a3e364.js",
     "names.e4d6ab168e.js",
-    "main.e07d306af6.js",
-    "net.b9c6a3e364.js"
+    "phone.225d9e633c.js",
+    "main.e07d306af6.js"
    ]
   },
   {
