@@ -16,6 +16,9 @@ import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../parking/sfx.js";
 
+/** Farther than this is another place (a warp): a cut. Nearer, the picture glides. (It was 40 m: a driver who stopped dead while her screen heard
+ *  nothing for two seconds was 45 – 60 m behind her by then, and she was snapped back in one frame — qafriends 3b.) */
+const FAR = 90;
 export const RIDE = { uid: null, t: 0, seats: new Map(), lost: 0, hidden: null, gap: false, ox: 0, oz: 0 };
 /** The rider's own car out of sight (its children: core rewrites car.obj.visible every frame for the i-frame blink). */
 function hideCar(on) {
@@ -75,7 +78,7 @@ export function startRide(uid) {
 function outCam() {
     const cam = ctx.cam, c = ctx.camera && ctx.camera.position, P = ctx.car.pos;
     if (!cam) return;
-    if (cam.blend && c && Math.hypot(c.x - P.x, c.z - P.z) < 40) cam.blend(0.6, seenAt); else cam.snap();
+    if (cam.blend && c && Math.hypot(c.x - P.x, c.z - P.z) < FAR) cam.blend(0.6, seenAt); else cam.snap();
 }
 let seenV = null;
 /** Where she is this frame: the car she's in, her feet. */
@@ -196,17 +199,17 @@ hook("update", (dt, P) => {
     if (!rc || !rc.shown) { roll(dt); return; }
     RIDE.lost = 0;
     // (back from a gap: her seat glides onto the driver's car — never snaps — like a friend's car does, party/remote.js)
-    if (RIDE.gap) { RIDE.gap = false; RIDE.ox = car.pos.x - rc.x; RIDE.oz = car.pos.z - rc.z; rlog("back", Math.hypot(RIDE.ox, RIDE.oz).toFixed(1)); if (Math.hypot(RIDE.ox, RIDE.oz) > 40) RIDE.ox = RIDE.oz = 0; RIDE.rcPrev = null; }
+    if (RIDE.gap) { RIDE.gap = false; RIDE.ox = car.pos.x - rc.x; RIDE.oz = car.pos.z - rc.z; rlog("back", Math.hypot(RIDE.ox, RIDE.oz).toFixed(1)); if (Math.hypot(RIDE.ox, RIDE.oz) > FAR) RIDE.ox = RIDE.oz = 0; RIDE.rcPrev = null; }
     // (the driver's car, as drawn here, can itself hop a few metres when her track changes frames — a town line: her seat
     //  takes the part of the hop the car couldn't have driven into the glide offset instead of jumping with it — qafriends)
     const RP = RIDE.rcPrev;
     if (RP) {
         const jx = rc.x - RP.x, jz = rc.z - RP.z, jl = Math.hypot(jx, jz), lim = Math.max(1.5, Math.abs(rc.speed || 0) * dt * 2 + 0.6);
-        if (jl > lim && jl < 40) { const k = (jl - lim) / jl; RIDE.ox -= jx * k; RIDE.oz -= jz * k; rlog("hop", jl.toFixed(1)); }
+        if (jl > lim && jl < FAR) { const k = (jl - lim) / jl; RIDE.ox -= jx * k; RIDE.oz -= jz * k; rlog("hop", jl.toFixed(1)); }
     }
     RIDE.rcPrev = { x: rc.x, z: rc.z };
     const om = Math.hypot(RIDE.ox, RIDE.oz);
-    if (om > 0.01) { const cut = Math.min(om * (1 - Math.exp(-dt / 0.12)), (8 + 2 * om) * dt), f = (om - cut) / om; RIDE.ox *= f; RIDE.oz *= f; } else RIDE.ox = RIDE.oz = 0;
+    if (om > 0.01) { const cut = Math.min(om * (1 - Math.exp(-dt / 0.12)), Math.min(60, 8 + 2 * om) * dt), f = (om - cut) / om; RIDE.ox *= f; RIDE.oz *= f; } else RIDE.ox = RIDE.oz = 0;
     car.pos.set(rc.x + RIDE.ox, 0, rc.z + RIDE.oz); car.h = rc.h;
     const L = RIDE.last;
     if (L && dt > 0) { const k = 0.25, vx = (car.pos.x - L.x) / dt, vz = (car.pos.z - L.z) / dt; if (Math.hypot(vx, vz) < 60) { RIDE.vx = (RIDE.vx || 0) * (1 - k) + vx * k; RIDE.vz = (RIDE.vz || 0) * (1 - k) + vz * k; } }

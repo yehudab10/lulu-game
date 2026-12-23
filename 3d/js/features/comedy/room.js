@@ -16,6 +16,7 @@ import { babble, applause, crowdLaugh, SFX } from "../broadway/sound.js";
 import { secs } from "../timessq/state.js";
 import { ROOM, NAME, BAR, COMICS, MC, PERL, HERS, STYLE, HAND, QUIET } from "./data.js";
 import * as W from "./show.js";
+import { MIC } from "./pay.js";
 
 const RM = { W: 10.4, D: 12.4, H: 3.3 }, ST = { x: 0, z: 4.45, y: 0.36 }, SEATS = [[0.15, -0.55], [-1.35, -0.75], [1.65, -0.75], [0.15, -2.15]];
 kit("potato_kit", RM.D); SHARED[ROOM] = () => "potato";
@@ -158,7 +159,7 @@ export async function perform(rt, quiet = false) {
     } catch (e) { fail("up", e); } finally { const r = document.getElementById("bwPlay"); if (r) r.classList.remove("on", "pick"); document.body.classList.remove("bw-play", "bw-pick"); if (!rt.disposed) await new Promise(q => dissolve(() => { B.me = null; rt.camFn = null; rt.luluPose = null; o.position.set(-1.7, 0, 2.2); o.rotation.y = -0.8; B.cap.clear(); q(); })); cols(); rt.busy = false; void back; }
     if (!res) return null;
     // a night that worked gets around; after the first one that killed he pays her (careers' payroll: less and less in one day)
-    const paid = S.kills > 0 && res.q !== "die"; if (res.q === "kill") S.kills++; saveSoon(); res.fame = ctx.broadway && ctx.broadway.seen ? ctx.broadway.seen({ die: 0.4, poor: 1, good: 3, kill: 5 }[res.q], 34) : 0; res.pay = paid ? payCareer(Math.round(4 + 12 * res.k), "at the Potato Cellar", res.k > 0.3).n : 0; emit("stat", { id: "openMic", n: 1 }); emit("comedy:played", { q: res.q, k: res.k, pay: res.pay });
+    const paid = S.kills > 0 && res.q !== "die"; if (res.q === "kill") S.kills++; saveSoon(); res.fame = ctx.broadway && ctx.broadway.seen ? ctx.broadway.seen({ die: 0.4, poor: 1, good: 3, kill: 5 }[res.q], 34) : 0; res.pay = paid ? payCareer(Math.round(MIC.base + MIC.k * res.k), "at the Potato Cellar", res.k > 0.3).n : 0; emit("stat", { id: "openMic", n: 1 }); emit("comedy:played", { q: res.q, k: res.k, pay: res.pay });
     if (!quiet && !rt.disposed) { await rt.say(MC.name, pick(MC.after[res.q]), P); if (res.q === "kill" && S.kills === 1) await rt.say(MC.name, MC.paid, P); } return res;
 }
 

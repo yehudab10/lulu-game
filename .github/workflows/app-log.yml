@@ -45,11 +45,13 @@ jobs:
           if git ls-remote --exit-code --heads origin app-log > /dev/null; then
             git fetch --quiet --depth 1 origin app-log
             git worktree add --quiet --detach "$BOOK" FETCH_HEAD
+            git -C "$BOOK" sparse-checkout disable      # (the worktree takes over the checkout's sparse list, which hides the log's own pages)
           else
             git worktree add --quiet --detach "$BOOK" HEAD
             cd "$BOOK"
             git checkout --quiet --orphan app-log-new
-            git rm -rfq --cached . && git clean -fdxq
+            git read-tree --empty && git clean -fdxq    # (git rm leaves what the sparse list hides, and the game would land on this branch)
+            git sparse-checkout disable
           fi
 
       - name: Ask the relay what's new

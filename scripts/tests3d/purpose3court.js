@@ -32,7 +32,7 @@ module.exports = {
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
     t.check("stage 3c on", await g(`ctx.purpose.stage(3) && ctx.purpose.stage("3c")`));
     // ── the hook, by itself ──
-    const hook = (charges, solo) => g(`(() => { const h = ${GD}.EVENT_HOOKS[${GD}.EVENT_HOOKS.length - 1], ev = h({ charges: ${JSON.stringify(charges)} }, { solo: ${solo} }); return ev ? { id: ev.id, drop: ev.drop, n: ev.lines.length } : null; })()`);
+    const hook = (charges, solo) => g(`(() => { const evs = ${GD}.EVENT_HOOKS.map(h => h({ charges: ${JSON.stringify(charges)} }, { solo: ${solo} })), ev = evs.find(e => e && e.id === "heshy"); return ev ? { id: ev.id, drop: ev.drop, n: ev.lines.length } : null; })()`);
     await g(`(${GD}.G.heshy = 0, ${GD}.G.heshyUsed = 0, true)`);
     t.check("he owes her nothing: no alibi", (await hook(["A", "B"], true)) === null);
     await g(`(${GD}.G.heshy = 1, true)`);

@@ -111,16 +111,21 @@ export function simulate({ terms = 2000, seed = 7 } = {}) {
 }
 
 // ── 🤫 slice 4: the schemes (pure) ──
+/** How thick Sal's books are now: her washes, one less every SCHEMES.sal.rest real days she leaves them alone (`at`: the last). */
+export const salUses = (uses, at, now = Date.now()) => Math.max(0, (uses || 0) - (at ? Math.max(0, now - at) / 86400000 / SCHEMES.sal.rest : 0));
 /** Sal's audit risk at her `uses`-th wash. */
-export const salRisk = uses => Math.min(SCHEMES.sal.riskMax, SCHEMES.sal.risk + SCHEMES.sal.riskGrow * Math.max(0, uses | 0));
+export const salRisk = uses => Math.min(SCHEMES.sal.riskMax, SCHEMES.sal.risk + SCHEMES.sal.riskGrow * Math.max(0, +uses || 0));
 /** One wash through Sal's books: r (0–1) → { ok, back, frozen }. */
 export function salWash(n, uses, r) {
     const risk = salRisk(uses);
     if (r < risk) return { ok: false, back: 0, frozen: n, risk };
     return { ok: true, back: Math.floor(n * SCHEMES.sal.rate), frozen: 0, risk };
 }
-/** Marty's news: r (0–1) → the move (± the same size: the tip is worth 0 before costs). */
-export const martyMove = r => (r < 0.5 ? 1 : -1) * SCHEMES.marty.move;
+/** Marty's news: r (0–1) → the move. He says "up", and he's right SCHEMES.marty.right of the time (knowing early is the crime —
+ *  the Commission reads her tape —, not a law of the market: her world's one ticker, once a plan). */
+export const martyMove = r => (r < SCHEMES.marty.right ? 1 : -1) * SCHEMES.marty.move;
+/** What the tip is worth on average, as a share of the buy, over the same trade without it. */
+export const martyEdge = () => (2 * SCHEMES.marty.right - 1) * SCHEMES.marty.move;
 /** 📦 Hershy's manifest on a load she paid `paid` for (kg `kg`), against declaring it: the duty saved, less a stop's double fine
  *  (the duty is owed then too) and the federal time (`camp` coins of her time). → coins, once a plan. */
 export function manifestEv(paid, kg, { heat = 0, camp = 665 } = {}) {
@@ -128,15 +133,17 @@ export function manifestEv(paid, kg, { heat = 0, camp = 665 } = {}) {
     return duty * (1 - p) - p * (TR.caught(GREEN, paid, "manifest").fine + camp);
 }
 /** THE LONG RUN (golden rule 5): every scheme against the road she'd take without it.
- *  sal: `careers` careers of `washes` washes of `hot` coins each — back per hot coin vs Velvel's 60 (rate × (1 − risk) ≤ 0.6 at
- *  every wash). marty: a buy before the news, sold after — the mean return vs holding without the tip (0 − the same fees),
+ *  sal: `careers` careers of `washes` washes of `hot` coins each, `gapDays` real days apart — back per hot coin vs Velvel's 60: a wash
+ *  a week (the books rest) beats him, one after another loses to him (ci/paywell). marty: a buy before the news, sold after — the mean return vs holding without the tip (0 − the same fees),
  *  BEFORE the Commission's own risk (which only lowers it). */
-export function simSchemes({ careers = 4000, washes = 8, hot = 500, tips = 40000, seed = 11 } = {}) {
+export function simSchemes({ careers = 4000, washes = 8, gapDays = 7, hot = 500, tips = 40000, seed = 11 } = {}) {
     let x = seed >>> 0; const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
     let salBack = 0, velBack = 0, salIn = 0, frozen = 0, caught = 0;
     const perWash = Array(washes).fill(0);
-    for (let c = 0; c < careers; c++) for (let u = 0; u < washes; u++) {
-        const r = salWash(hot, u, rnd());
+    for (let c = 0; c < careers; c++) for (let u = 0, thick = 0; u < washes; u++) {
+        if (u) thick = salUses(thick, 1, 1 + gapDays * 86400000);
+        const r = salWash(hot, thick, rnd());
+        thick++;
         salBack += r.back; salIn += hot; frozen += r.frozen; if (!r.ok) caught++;
         velBack += Math.floor(hot * 0.6); perWash[u] += r.back / hot / careers;
     }

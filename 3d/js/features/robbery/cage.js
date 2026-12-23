@@ -15,6 +15,7 @@ import { current } from "../interiors/engine.js";
 import { CAGE, SWITCH, LINES } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, ENTRIES, live, free, pick, fill, record, riskNow, rollWrong, copOutside, hourNow, seize, log } from "./index.js";
+import { alertOf, caseDone, oddsLine } from "./careful.js";
 import { kidsHere } from "./till.js";
 
 const KEY = "cage@jfk";
@@ -25,7 +26,7 @@ import("../storefronts/hours.js").then(m => { clockFn = () => m.clock(); }).catc
 const dnNow = () => (RB.force.day != null ? RB.force.day : R.dayNum(clockFn().getTime()));
 /** What's in the cage now (count night: fat). */
 export const cageHere = () => { const h = hourNow(); return R.cageNow(dnNow(), h == null ? 12 : h, S.cageDay != null ? S.cageDay : null); };
-const alert = () => R.alertNow(S.places[KEY], Date.now(), CAGE.forget);
+const alert = () => alertOf(KEY, CAGE.forget);
 const member = () => { try { return !!(ctx.careers && ctx.careers.family && ctx.careers.family.member()); } catch (e) { return false; } };
 
 on("interior:enter", ({ id } = {}) => {
@@ -59,7 +60,10 @@ export async function menu(rt) {
         rt.bubble(pick(n >= CAGE.fat[0] ? CAGE.fatL : CAGE.thinL), rt.lulu.obj, 3.2);
         log("cageCase", { n, alert: Math.round(alert() * 100) / 100 });
         await rt.wait(3.3);
+        caseDone(KEY);
         if (!rt.disposed) rt.bubble(pick(alert() > 0.2 ? CAGE.watched : CAGE.calm), rt.lulu.obj, 3);
+        await rt.wait(3.1);
+        if (!rt.disposed) rt.bubble(oddsLine(riskNow(CAGE.sneak + Math.max(0, alert() - alertOf(KEY)), KEY, Math.min(4, rt.people.length - 1))), rt.lulu.obj, 3);
         return "case";
     }
     if (kidsHere(rt)) { rt.bubble(pick(LINES.notKid), rt.lulu.obj, 2.6); return "kid"; }
@@ -70,7 +74,7 @@ export async function menu(rt) {
     frame(rt, 9);
     try {
         const n = cageHere();
-        const base = CAGE[way] + Math.max(0, alert() - R.alertNow(S.places[KEY]));      // (the casino's slower forgetting)
+        const base = CAGE[way] + Math.max(0, alert() - alertOf(KEY));      // (the casino's slower forgetting)
         const p = riskNow(base, KEY, Math.min(4, rt.people.length - 1)), wrong = rollWrong(p);
         log("cageTry", { way, n, p: Math.round(p * 100) / 100, wrong });
         rt.bubble(pick(way === "sneak" ? CAGE.sneakHer : way === "talk" ? CAGE.talkHer : CAGE.insideHer), rt.lulu.obj, 2.8);
@@ -108,7 +112,7 @@ export async function viaEntry(rt, E) {
     try {
         const A = await E.approach(rt, { n, fat: n >= CAGE.fat[0] });
         if (!A || rt.disposed) return "";
-        const p = riskNow(A.base + Math.max(0, alert() - R.alertNow(S.places[KEY])), KEY), wrong = rollWrong(p);
+        const p = riskNow(A.base + Math.max(0, alert() - alertOf(KEY)), KEY), wrong = rollWrong(p);
         log("cageTry", { way: E.id, n, p: Math.round(p * 100) / 100, wrong });
         S.cageDay = dnNow(); saveSoon();
         if (wrong) {

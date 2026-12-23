@@ -616,7 +616,7 @@ function run(env, camera, dt) {
     if (!live && S.convo) { S.convo = false; S.cancelled = false; S.partner = null; S.mode = ""; S.side = 0; }
     if (live && !S.convo) { S.convo = true; S.looks0 = F ? F.looks : 0; S.cancelled = false; S.lineN = -1; S.side = 0; }
     if (S.convo && F && F.looks !== S.looks0 && !S.cancelled) { S.cancelled = true; S.stats.cancels++; }
-    let want = S.convo && !S.cancelled && !env.blocked && allowed();
+    let want = S.convo && !S.cancelled && !env.blocked && allowed() && !(DLG.opts && DLG.opts.framed);      // (framed: the scene brings its own picture — features/richcrime)
     // a new line: who's in it
     if (want && beat && S.partner !== S.beatP) { S.partner = S.beatP; S.mode = "two"; S.side = 0; S.leanTo = 1; S.pickT = 0; S.fresh = S.w < 0.02; }
     if (want && open && !beat && DLG.n !== S.lineN) {

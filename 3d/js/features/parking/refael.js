@@ -19,9 +19,10 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
 import { dayLedger, live, townId, onFoot, busy, dist, chip, payJob, thin } from "../earn/common.js";
 import * as CO from "./course.js";
+import { REFAEL } from "./pay.js";
 
 /** Every number of the job. pay[k-1] for k stars; reach / neat: metres + degrees from the bay. */
-export const RV = { cap: 4, pay: [15, 20, 25], near: 70, ahead: 6, lose: 600, reach: 1.7, neat: [[0.6, 12], [1.1, 25]],
+export const RV = { ...REFAEL, near: 70, ahead: 6, lose: 600, reach: 1.7, neat: [[0.6, 12], [1.1, 25]],
     bay: { x: -7.0, z: 16.9 } };          // (the lane's far side, toward the closed end: clear of the bay row a level sets out)
 const LINES = {
     hand: ["A trade-in just came back! Park it on the municipal lot on E 8th — nice and neat, buyers look at bumpers.",

@@ -14,6 +14,7 @@ import { models, ensureModels } from "../../models.js";
 import { ENVELOPE, SWITCH, LINES } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, hourNow, log } from "./index.js";
+import { watch, watched, isCased } from "./careful.js";
 import { kidNear } from "./pocket.js";
 
 let clockFn = () => new Date();
@@ -74,6 +75,7 @@ hook("hud", dt => {
         if (!M.hold) { o.x += M.ux * sp * dt; o.z += M.uz * sp * dt; M.left -= sp * dt; }
         M.p.update(dt, { walk: M.hold ? 0 : sp });
         if (!M.said && ctx.foot && ctx.foot.pos && Math.hypot(o.x - ctx.foot.pos.x, o.z - ctx.foot.pos.z) < 22) { M.said = true; herSay(pick(ENVELOPE.spotted), 2.6); }
+        { const me = ctx.foot && ctx.foot.pos; if (me && !M.done && Math.hypot(o.x - me.x, o.z - me.z) < 6 && (me.x - o.x) * M.ux + (me.z - o.z) * M.uz < 0) watch("envelope"); }
         if (M.left <= 0) despawn();
     } catch (e) { console.error("[robbery] envelope tick", e); }
 });
@@ -109,7 +111,7 @@ export async function lift() {
     M.done = true;
     try {
         const key = `bank@${townId() || "town"}`;
-        const p = riskNow(ENVELOPE.risk, key, 0);
+        const p = riskNow(ENVELOPE.risk, key, 0, isCased(key) || watched("envelope"));      // (she cased the bank, or walked behind him a while first)
         const wrong = rollWrong(p);
         if (ctx.foot.pose) ctx.foot.pose(12, { secs: 0.8 });
         rumble(0.3, 0.4, 120, true);

@@ -11,10 +11,11 @@ import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
-import { CAR, PORCH, SWITCH, LINES } from "./data.js";
+import { CAR, PORCH, SWITCH, LINES, CASE, RISK } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, status, rollWrong, copOutside, hourNow, log } from "./index.js";
 import { kidNear, pocketDebug } from "./pocket.js";
+import { watch, watched, streetPay } from "./careful.js";
 import { PK } from "../town/parked.js";
 import { toWorld, wH } from "../town/plan.js";
 import * as TSFX from "../town/sfx.js";
@@ -47,6 +48,7 @@ export const carSpot = {
         const w = worldOf(best);
         if (pocketDebug.nearHoly(w.x, w.z)) return null;
         car = best;
+        watch("car" + best.tag);
         return backOf(best);
     },
     label() { return car ? CAR.btn : null; },
@@ -64,8 +66,8 @@ export async function glovebox(pc) {
         if (ctx.foot.pose) ctx.foot.pose(12, { secs: 1 });
         herSay(pick(CAR.her), 2.4);
         await wait(1.4);
-        const alarm = rollWrong(R.clamp(CAR.alarm + CAR.perStatus * status(), 0, 0.9));
-        const take = R.gloveOf(`${townId()}|${pc.tag}|${R.dayKey()}`);
+        const alarm = rollWrong(R.clamp(CAR.alarm + CAR.perStatus * status() - (watched("car" + pc.tag) ? CASE.off : 0), 0.05, 0.9));
+        const take = streetPay("car", R.gloveOf(`${townId()}|${pc.tag}|${R.dayKey()}`)).take;
         log("carTry", { tag: pc.tag, alarm, take });
         if (alarm) {
             try { TSFX.alarm(0.8); } catch (e) { /* no sfx */ }
@@ -147,6 +149,7 @@ export const porchSpot = {
         for (const [, P] of PC.shown) { const d = Math.hypot(P.at.x - me.x, P.at.z - me.z); if (d < bd) { bd = d; best = P; } }
         if (!best || pocketDebug.nearHoly(best.at.x, best.at.z)) return null;
         parcel = best;
+        watch("porch" + best.id);
         return best.at;
     },
     label() { return parcel ? PORCH.btn : null; },
@@ -159,17 +162,17 @@ export async function takeParcel(P) {
     if (kidNear(P.at.x, P.at.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: "porch" }); return "kid"; }
     RB.job = { place: "porch", way: "porch", t: Date.now() };
     try {
-        const key = `porch@${townId() || "town"}`;
+        const key = `porch@${townId() || "town"}`, looked = watched("porch" + P.id);
         if (ctx.foot.pose) ctx.foot.pose(12, { secs: 0.8 });
         herSay(pick(PORCH.her), 2.2);
         S.parcels = S.parcels || {};
         S.parcels[P.id] = today();
         try { ctx.scene.remove(P.mesh); } catch (e) { /* */ } PC.shown.delete(P.id);
         await wait(1.2);
-        const cam = RB.force.cam != null ? !!RB.force.cam : Math.random() < PORCH.cam;
-        const shout = !cam && (RB.force.shout != null ? !!RB.force.shout : Math.random() < PORCH.shout);
+        const cam = RB.force.cam != null ? !!RB.force.cam : Math.random() < PORCH.cam * (looked ? 0.5 : 1);      // (she saw where the camera points)
+        const shout = !cam && (RB.force.shout != null ? !!RB.force.shout : Math.random() < R.clamp(PORCH.shout + RISK.status * status() - (looked ? CASE.off : 0), 0.05, 0.9));
         log("porchTry", { id: P.id, worth: P.worth, cam, shout });
-        const got = record({ place: key, way: "porch", take: P.worth, seen: cam || shout, charge: cam || shout ? PORCH.charge : null });
+        const got = record({ place: key, way: "porch", take: streetPay("porch", P.worth).take, seen: cam || shout, charge: cam || shout ? PORCH.charge : null });
         herSay(fill(pick(PORCH.ok), { n: got }), 2.4);
         H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
         if (cam) { await wait(2.4); herSay(pick(PORCH.cam2), 2.4); return "cam"; }

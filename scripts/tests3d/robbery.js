@@ -212,7 +212,7 @@ module.exports = {
     const said = await g(`(async () => { const rows = (await import("./js/features/underworld/mechanic.js")).ROWS; const row = rows.find(r => r.id === "robWash"); if (!row) return "no row"; const l = row.label(); const lines = []; await row.act({ say: async (w, t) => { lines.push(t); } }); return l + " | " + lines.join(" "); })()`);
     const W2 = await coins();
     t.check(`🧺 Velvel's row: "${said}"`, /Wash the hot money/.test(said));
-    t.check(`…${hotW} hot → +${W2 - W1} clean (a loss), the purse empty`, W2 - W1 === Math.floor(hotW * 0.6) && await g(`ctx.rob.hot`) === 0 && W2 - W1 < hotW);
+    t.check(`…${hotW} hot → +${W2 - W1} clean (a loss), the purse empty`, W2 - W1 === await g(`ctx.rob.debug.R.washed(${hotW}, 0.6)`) && await g(`ctx.rob.hot`) === 0 && W2 - W1 < hotW);
 
     // 8 ── booked with hot money → seized
     await g(`${RB}.addHot(30)`);
@@ -221,7 +221,7 @@ module.exports = {
     await t.frames(4);
     t.check("👮 booked → the hot money is evidence (seized)", await g(`ctx.rob.hot`) === 0 && (await ev()).some(e => /^rob:seized:.*"n":30/.test(e)));
     const claw = Wb - await coins();
-    t.check(`⚖️ …and the court's clawback on top (ci/crimepay): ${claw} back from her wallet (restitution × 30, no big-job fine on a pickpocket)`, claw === Math.min(Wb, 30));
+    t.check(`⚖️ …and the court's clawback on top (ci/crimepay): ${claw} back from her wallet (restitution × 30, no big-job fine on a pickpocket)`, claw === Math.min(Wb, Math.round(30 * (await t.L(`import("./js/features/robbery/data.js").then(m => m.HOT.restitution)`)))));
 
     // 9 ── court knows the charges
     const court = await g(`import("./js/features/law/data.js").then(L => ["ROBBERY (CARTOON)", "THEFT FROM A TILL", "IMPERSONATING AN INSPECTOR", "PICKPOCKETING"].every(k => L.CHARGE_DIALOGUE.some(d => d.key === k) && L.CHARGE_COURT.some(d => d.key === k) && L.CHARGE_DEFENSE.some(d => d.key === k)))`);

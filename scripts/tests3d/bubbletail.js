@@ -34,6 +34,14 @@ module.exports = {
       return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), tail: Math.round(tail), sx: Math.round(sx), sy: Math.round(sy), want: Math.round(want), up: e.classList.contains("under") }; })()`);
     // (pictures: a pink ring where the speaker is — the point the bubble hangs from; never in a check)
     const dot = (m, on) => t.L(`(() => { let d = document.getElementById("btDot"); if (!d) { d = document.createElement("div"); d.id = "btDot"; d.style.cssText = "position:fixed;z-index:99;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #E91E63;background:rgba(233,30,99,.35);pointer-events:none"; document.body.appendChild(d); } d.style.display = ${on} ? "" : "none"; if (${on}) { d.style.left = "${m ? m.sx : 0}px"; d.style.top = "${m ? m.sy : 0}px"; } return true; })()`);
+    // ── a rationed line (nobody sees it) never takes down the one on the screen over the same speaker: all three bubble makers ──
+    await g(hush);
+    const kept = await t.L(`Promise.all([import("three"), import("./js/hud.js"), import("./js/features/foot/bubbles.js"), import("./js/features/banter/bubbles.js"), import("./js/features/roadevents/common.js")]).then(([T, H, F, B, R]) => {
+      const out = {}, vis = (sel, w) => [...document.querySelectorAll(sel)].some(e => !e.classList.contains("calm-off") && e.textContent.includes(w)), calm = b => !b || b.el.classList.contains("calm-off");
+      const run = (k, sel, say) => { const o = new T.Object3D(); __lulu3d.ctx.scene.add(o); H.bubbleReset(); say("First words.", o); const a = vis(sel, "First words"); const b = say("Second words.", o); out[k] = { shown: a, second: vis(sel, "Second words"), kept: vis(sel, "First words") }; H.bubbleReset(); say("Third words.", o); out[k].next = vis(sel, "Third words") && !vis(sel, "First words"); __lulu3d.ctx.scene.remove(o); };
+      run("foot", ".fbub", (x, o) => F.bubble(o, x, 6)); run("wheel", ".bn-npc", (x, o) => B.npcBubble(x, o, { dur: 6 })); run("road", ".re-bub", (x, o) => R.bubble(x, o, { t: 6 })); F.clearBubbles(); return out; })`);
+    for (const k of ["foot", "wheel", "road"]) { const r = kept[k]; t.check(`${k}: a rationed line leaves the shown one up, a real one takes its place (${JSON.stringify(r)})`, r.shown && !r.second && r.kept && r.next); }
+
     const sizes = [[390, 844], [844, 390]];
     for (const [w, h] of sizes) {
       await t.page.setViewportSize({ width: w, height: h }); await t.frames(15); await g(hush);

@@ -41,3 +41,7 @@ Tests: `jewels`, `jewelsworn`, `jewelsstreet`, `jewelsrules`, `jewelsmoney`, `je
 
 **Found on the way:** `together` failed about every second run: `openworld/ride.js` let a passenger out 0.6 s in when the driver's last packet still said "on foot"
 (reproduced on main without this branch). Fixed there (`RIDE.sat`), and `together` now forces the race. Her computer's raid is checked for real in `jewelscrook`.
+
+**After the landing, the same corner (friends):** a warp to a friend lines her up at `openworld/index.js › townSpot` (behind them; ahead if there's no room; never folded
+back into town: that was 50 – 100 m where Lakewood's way in meets Route 9; and it faces the town's WORLD heading). `ride.js › FAR` (90 m, was 40): a driver who stopped while
+her screen heard nothing for two seconds is glided back to, not snapped to. Tests: `warpspot` (every street of two towns), `qafriends` 3b + 5 + 5b (both forced; `QAF_HITS=n` loops the hit).
