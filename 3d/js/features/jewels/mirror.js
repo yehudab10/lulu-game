@@ -7,9 +7,11 @@ export const POSES = {
     n: { y: 1.40, span: 0.92, yaw: 0.10 }, p: { y: 1.38, span: 0.90, yaw: 0.30 }, e: { y: 1.53, span: 0.74, yaw: 0.62 }, h: { y: 1.64, span: 0.90, yaw: -0.42 },
     r: { y: 1.36, span: 0.86, yaw: -0.92, hand: [-0.23, 1.20, 0.35], left: false }, b: { y: 1.34, span: 0.88, yaw: -0.92, hand: [-0.23, 1.20, 0.35], left: false }, w: { y: 1.34, span: 0.88, yaw: 0.92, hand: [0.25, 1.22, 0.33], left: true },
 };
+/** (what the room's own camera had made see-through, him included, is solid again: a lens of ours has nothing in its way) */
+export const solid = rt => { try { if (rt.clearFades) rt.clearFades(); rt.fadePeople(0, true); } catch (e) { /* an older room */ } };
 /** → stop(). card(): the element beside the picture; place(): which part of her */
 export function lens(rt, card, place, face = Math.PI) {
-    const cam = rt.set.camera, fov0 = cam.fov, o = rt.lulu.obj, to = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(); let turn = 0, t = 0, n = 0, sx = 0, sy = 0, fx = 0.5, fy = 0.5, fw = 1, fh = 1, drag = null, was = null, w = 0, done = false; if (rt.clearFades) rt.clearFades();
+    const cam = rt.set.camera, fov0 = cam.fov, o = rt.lulu.obj, to = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(); let turn = 0, t = 0, n = 0, sx = 0, sy = 0, fx = 0.5, fy = 0.5, fw = 1, fh = 1, drag = null, was = null, w = 0, done = false; solid(rt);
     const down = e => { if (!e.target.closest || !e.target.closest(".jw-bar, .card, button")) drag = e.clientX; }, move = e => { if (drag != null) { turn += (e.clientX - drag) * 0.010; drag = e.clientX; } }, up = () => { drag = null; }; addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     const measure = () => { const e = card(), W = innerWidth, H = innerHeight, r = e && e.isConnected ? e.getBoundingClientRect() : { left: W, top: H }, side = r.left * H > r.top * W; fw = side ? r.left / W : 1; fh = side ? 1 : r.top / H; fx = fw / 2; fy = fh / 2; };
     rt.camFn = (r, dt, snap) => {

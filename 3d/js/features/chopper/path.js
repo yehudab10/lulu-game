@@ -34,6 +34,8 @@ function make(G, yOf, v, F) {
     return {
         len, dur: T[P.length - 1], points: P, vAt,
         at(s, o = {}) { const f = find(S, s), i = Math.min(P.length - 2, Math.floor(f)), u = f - i, a = P[i], b = P[i + 1]; o.x = a[0] + (b[0] - a[0]) * u; o.y = a[1] + (b[1] - a[1]) * u; o.z = a[2] + (b[2] - a[2]) * u; o.h = a[3] + wrap(b[3] - a[3]) * u; o.bank = a[4] + (b[4] - a[4]) * u; return o; },
+        /** How far along the point nearest (x, z) is, looked for round s0. */
+        near(x, z, s0) { const c = Math.floor(find(S, s0)); let best = s0, bd = Infinity; for (let i = Math.max(0, c - 130); i < Math.min(P.length, c + 130); i++) { const d = Math.hypot(P[i][0] - x, P[i][2] - z); if (d < bd) { bd = d; best = S[i]; } } return best; },
         sAt(t) { const f = find(T, t), i = Math.min(P.length - 2, Math.floor(f)); return S[i] + (S[i + 1] - S[i]) * (f - i); },
         tAt(s) { const f = find(S, s), i = Math.min(P.length - 2, Math.floor(f)); return T[i] + (T[i + 1] - T[i]) * (f - i); },
     };
@@ -45,6 +47,10 @@ export function between(H, A, B, F) {
     for (let s = sA + dir * 640; dir * (sB - s) > 640; s += dir * 150) G.push(mid(s));
     G.push({ x: B.x, z: B.z });
     return make(even(G, 60, 22), (s, len) => { const up = smooth(s / 420), dn = smooth((len - s) / 520), y = F.cruise + F.swell * Math.sin(s / 610); return A.y + F.lift + (y - A.y - F.lift) * up + (B.y + F.hover - y) * (1 - dn); }, F.v, F);
+}
+/** Over pts, but down on another roof of the same town. */
+export function hop(A, pts, B, F) {
+    return make(even([{ x: A.x, z: A.z }, ...pts, { x: B.x, z: B.z }], 26, 5), (s, len) => { const up = smooth(s / 170), dn = smooth((len - s) / 190), y = F.round + 4 * Math.sin(s / 160); return A.y + F.lift + (y - A.y - F.lift) * up + (B.y + F.hover - y) * (1 - dn); }, F.vRound, F);
 }
 export function around(A, pts, F) {
     const G = [{ x: A.x, z: A.z }, ...pts, { x: A.x, z: A.z }];

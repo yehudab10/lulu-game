@@ -16,7 +16,7 @@ module.exports = {
     const stand = (x, z) => g(`(() => { const T = ctx.chopper.site(), w = T.w(${x}, 0, ${z}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = T.h + Math.PI; ctx.cam.free && ctx.cam.free.reset(T.h + Math.PI); return true; })()`);
     await stand(-4.4, 14); await t.frames(20); await shot("front"); await stand(-5.4, 9.2); await t.frames(12);
     t.check("✋ is Captain Hoch, at his desk on the ground floor", /Captain Hoch/.test(await g(`(p => p ? p.label : "")(ctx.foot.debug.interactables())`)));
-    const O = await g(`ctx.chopper.offers()`); t.check("he offers Lakewood and once around", O.length === 2 && O[0].to === "lakewood", JSON.stringify(O));
+    const O = await g(`ctx.chopper.offers()`); t.check("he offers Lakewood, once around and the roof he may not land on", O.map(o => o.id + ":" + o.to).join() === "far:lakewood,round:midwood,hall:midwood", JSON.stringify(O));
     const c0 = await coins(); if (!t.check("she books it", await g(`ctx.chopper.book("far").then(r => r === "")`))) return;
     t.check("the fare is taken (260)", await coins() === c0 - 260);
     await t.frames(70); await shot("stairs"); await t.until(`${R}.w1.i >= 3`, "at the top", 30000); await t.frames(20); await shot("roof");
@@ -39,6 +39,6 @@ module.exports = {
     t.check("a shoe is gone, or she put it on the letter", E.shoe !== (E.S.perfect > 0));
     if (E.shoe) { await g(`(() => { const o = ctx.chopper.debug.C.shoe.obj.position, F = ctx.foot.debug.F; F.pos.set(o.x + 0.8, 0, o.z + 0.8); F.lulu.obj.position.copy(F.pos); return true; })()`); await t.frames(16); await shot("shoe"); await t.key("KeyE"); await t.frames(10); t.check("she finds it", await g(`!ctx.chopper.debug.C.shoe`)); }
     t.check("coins only went out", await coins() === c0 - 260);
-    const back = await g(`ctx.chopper.offers()`); t.check("and he'd take her home", back.length === 2 && back[0].to === "midwood", JSON.stringify(back));
+    const back = await g(`ctx.chopper.offers()`); t.check("and he'd take her home", back.map(o => o.id + ":" + o.to).join() === "far:midwood,round:lakewood,hall:lakewood", JSON.stringify(back));
   },
 };

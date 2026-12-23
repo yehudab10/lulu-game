@@ -10,7 +10,7 @@ const MUD = new THREE.Color("#6d5c48");
 const _c = new THREE.Color();
 
 // ── dirt + shine on the paint ──
-function bodyMats(obj) {
+export function bodyMats(obj) {
     const out = [];
     obj.traverse(o => {
         if (!o.isMesh || !o.material || !BODY.has(o.material.name)) return;

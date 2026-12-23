@@ -32,7 +32,7 @@ Decided: the retreat has no clinic, no ice bath, no longevity (ci/bunker's); the
 real prison, no politics. The potatoes never name a holiday: "the week everybody fries". The feud is over a hedge and it is water.
 
 ## Left / ideas
-The power cut + candles as a third thing for Kalman (through features/tamper). The shelves fill the moment she has worked (now: when she next walks in). A made-good shop's own small street party.
+The power cut + candles as a third thing for Kalman (through features/tamper). The people's own sit (core/people.js) lets a woman's legs through her skirt everywhere in the game; `skirt.js › lap` covers it here only. A made-good shop's own small street party.
 Also: her own shop (playershops) as a front; Ima at the table with more than a tale; a friend seeing the sign.
 
 ## For store/RESUBMIT_18PLUS.md (block D is 3,995 of 4,000: it doesn't fit; the coordinator decides what goes)

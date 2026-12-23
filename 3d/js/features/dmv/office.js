@@ -204,7 +204,7 @@ async function cutLine(rt, o) {
     await rt.wait(0.9);
     if (rt.disposed) return false;
     const key = (V.mine || V.now) + ":" + (V.cuts = (V.cuts | 0) + 1);
-    const yes = OF.force.cut != null ? !!OF.force.cut : (((key.length * 7919 + (V.mine | 0) * 31 + (V.cuts | 0) * 17) % 100) / 100) < TUNE.cutOk;
+    const yes = OF.force.cut != null ? !!OF.force.cut : (((key.length * 7919 + (V.mine | 0) * 31 + (V.cuts | 0) * 17) % 100) / 100) < TUNE.cutOk + (ctx.bigshot && ctx.bigshot.parts ? ctx.bigshot.parts(rt) : 0);      // (🕴️ a man in a black suit beside her)
     LC.note("cut", { ok: yes });
     if (yes) { await rt.say(L.clerk.name, pick(L.cut.ok), o); V.called = true; V.mine = V.now; drawScreen(V); return true; }
     V.mine = Math.max(V.mine | 0, V.now) + TUNE.cutBack; V.called = false; drawScreen(V);

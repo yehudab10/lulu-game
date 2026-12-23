@@ -21,5 +21,23 @@ The owner, 2026-12-23: "A diamond jeweler for certain jewelry she could wear cou
 - The mirror is a lens in front of her, never below her chin; the hand pieces are held up beside her face.
 - He buzzes her in by himself after a moment: nobody has to find a button.
 
-## Hand-over
-(kept current at the end of the file's work)
+## Hand-over (2026-12-23)
+**Built, ON, tested: landings 1, 2 and 3.** Files: `features/jewels/` — data · store · fit · forge · pieces · worn · show · mirror · street · shop-set · shop · box · business · rules · lines · notice · thieves · crooked · bag.
+Hooks in others' files (all marked 💎 or "features/jewels"): `lulu/doll.js` (MAKERS, `geometryOf`, two material kinds), `lulu/wardrobe.js` (the jw part), `lulu/newlulu.js`, `lulu/person.js` (heavy), `clothes/wear.js`
+(EXTRA, `current()`, `encode/decode`), `clothes/closet.js` (the box's button), `clothes/index.js` (`tellFriends`), `underworld/pickpocket.js` (JW).
+Tests: `jewels`, `jewelsworn`, `jewelsstreet`, `jewelsrules`, `jewelsmoney`, `jewelscrook`, `jewelsthief` (each under a minute; pictures with `JEWELS_SHOTS=1 [JEWELS_UPRIGHT=1] JEWELS_OUT=dir`).
+
+**Add a piece:** one row in `data.js › PIECES` (id = place letter + the next number) and one function in `pieces.js › MAKE`; look with `stands.js` and `bench.js`; `jewelsworn` checks it over every outfit.
+
+**Left, if somebody wants more**
+- Nobody has looked at it on a real phone. The mirror is the heaviest picture (≤ 12 k triangles of stones up close).
+- The moped snatcher (heist's) still only takes coins; `ctx.jewels.thief` would fit there the same way.
+- The five-limb Lulu in the theater's costumes wears none (her costume covers it).
+- Art gallery / rich crimes / yacht can read `ctx.jewels.worth()` and `shine()`; an insurance fraud story belongs to `features/robbery/links.js` (Nebech Mutual), not here.
+- A friend can't see her try a piece on in the mirror (only what she's bought).
+
+**After the landing-1 review (fixed in landing 2):** a ring no longer counts as a new outfit for the cops or the van (`purpose/look.js › clothesKey`, checks in
+`purpose1` 4b/4c); 20,000+ coins of jewelry gives her away; what she says at the mirror is in the card (`.jw-bar .her`), never over her face.
+
+**Found on the way:** `together` failed about every second run: `openworld/ride.js` let a passenger out 0.6 s in when the driver's last packet still said "on foot"
+(reproduced on main without this branch). Fixed there (`RIDE.sat`), and `together` now forces the race. Her computer's raid is checked for real in `jewelscrook`.

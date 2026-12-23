@@ -265,7 +265,7 @@ export class CarVisual {
     setLook(ev, cc) {
         const ok = v => typeof v === "string" && /^[a-z0-9_]{1,16}$/.test(v);
         const E = Array.isArray(ev) && ev.length === 3 && ev.every(ok) ? ev : null;
-        const C = Array.isArray(cc) && cc.length === 2 ? [Math.max(0, Math.min(10, cc[0] | 0)), Math.max(0, Math.min(3, cc[1] | 0))] : null;
+        const C = Array.isArray(cc) && (cc.length === 2 || cc.length === 3) ? [Math.max(0, Math.min(10, cc[0] | 0)), Math.max(0, Math.min(3, cc[1] | 0)), Math.max(0, Math.min(4, cc[2] | 0))] : null;
         const key = this.skin + "|" + (E ? E.join(".") : "") + "|" + (C ? C.join(".") : "");
         if (key === this.lookKey) return;
         if (this.lookKey != null) { const sk = this.skin; if (this.model) this.tilt.remove(this.model); this.model = null; this.skin = null; this.setSkin(sk); if (this.hairColor) this.setHair(this.hairColor, true); }
@@ -279,7 +279,7 @@ export class CarVisual {
                 else KITS[sk.kit](this.model, anchors, sk);
             } catch (e) { console.warn("[party] kit", sk.kit, e); }
         }
-        if (C && (C[0] || C[1]) && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(this.model, C[0], C[1]);
+        if (C && (C[0] || C[1] || C[2]) && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(this.model, C[0], C[1], C[2]);
     }
     /** Her salon hairdo (styleOk ids; null = the default sheitel). Cheap to call every frame: it rebuilds only when the
      *  style changes or its hair piece finishes loading. */
@@ -585,7 +585,7 @@ function step(rc, p, dt, road, cam) {
     st.lastX = tmpP.x; st.lastZ = tmpP.z; st.lastAt = clock();
     const fx = Math.sin(tmpP.h), fz = Math.cos(tmpP.h), rx = -Math.cos(tmpP.h), rz = Math.sin(tmpP.h);
     rc.vx = fx * o.vs + rx * o.vd; rc.vz = fz * o.vs + rz * o.vd;
-    rc.v.root.position.set(tmpP.x, Math.max(0, o.y), tmpP.z);
+    rc.v.root.position.set(tmpP.x, rc.foot && rc.footY > 0 ? 0 : Math.max(0, o.y), tmpP.z);          // (on foot her height is her feet's — animateWalker puts her there: with this one too she stood twice as high, on the red steps and on a ship's deck)
     rc.v.root.rotation.y = h;
     const accel = dt > 0 ? (o.vs - prevSpeed) / dt : 0;
     const honk = !!(o.f & 4);
@@ -640,7 +640,7 @@ function setForm(rc, p) {
           if (ha && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(rc.walker, ha, hi ? idOk(hi[0]) : null); }
         rc.anim = Math.max(0, Math.min(16, f[0] | 0));
         rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
-        rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
+        rc.footY = Math.max(0, Math.min(12, (f[2] | 0) / 10));
     }
     if (foot !== rc.foot) {
         // 🚪 her door on this screen (ci/cardoors): out of the car (foot code 8) → her car stands a moment, its door

@@ -38,7 +38,7 @@ const lookOf = p => p.f ? p.f[1] : 0;
 const carOt = p => { const W = ctx.lulu && ctx.lulu.inCar; return W && p.ot && ctx.clothes && W.ready(p.ot, carHairKey(p.hs) ? p.hs : "sheitel") ? p.ot : ""; };
 function kindOf(p) {
     if (p.m === 1) return "foot:" + p.sk + ":" + (p.hc || "") + ":" + (lookOf(p) ? "" : p.ot || "") + ":" + personKey(p.hs) + ":" + lookOf(p);
-    if (!p.vk || p.vk === "car") return "car:" + p.sk + ":" + (p.hc || "") + ":" + (carHairKey(p.hs) || "") + ":" + (decorOk(p.dc) && decorReady() ? p.dc : "") + ":" + (p.ev ? p.ev.join(".") : "") + ":" + (p.cc ? p.cc[0] : 0) + ":" + (p.cc ? p.cc[1] : 0) + ":" + carOt(p);
+    if (!p.vk || p.vk === "car") return "car:" + p.sk + ":" + (p.hc || "") + ":" + (carHairKey(p.hs) || "") + ":" + (decorOk(p.dc) && decorReady() ? p.dc : "") + ":" + (p.ev ? p.ev.join(".") : "") + ":" + (p.cc ? p.cc[0] : 0) + ":" + (p.cc ? p.cc[1] : 0) + ":" + (p.cc && p.cc[2] || 0) + ":" + carOt(p);
     if (p.vk === "borrowed") return "borrowed:" + (p.ct || 0) + ":" + (p.co || "");
     if (p.vk === "cop" || EXTRA[p.vk]) return p.vk;
     return "car:" + p.sk;
@@ -90,7 +90,7 @@ function dressCar(model, p) {
             else KITS[sk.kit](model, anchors, sk);
         } catch (e) { console.warn("[mp] kit", sk.kit, e); }
     }
-    if (p.cc && p.cc[0] && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(model, p.cc[0], 0);
+    if (p.cc && (p.cc[0] || p.cc[2]) && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(model, p.cc[0], 0, p.cc[2] || 0);
 }
 /** The improved convertible's root name under a model ("LookCar…"), or "". */
 function lookRoot(src) { let n = ""; src.traverse(o => { if (!n && /^LookCar/.test(o.name || "")) n = o.name; }); return n; }

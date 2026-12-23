@@ -41,7 +41,7 @@ import { tickWind, windHide, windClear, windInfo, gust, spawnFlyer, nearestPile,
 import { tickAmbience, ambienceStop, ambienceInfo, happen } from "./ambience.js";
 import { tickPuffs, puffsHide, puffsClear, puffInfo, nearestPuff, PUFF, PU } from "./puffs.js";
 import { tickPigeons, pigeonsHide, pigeonsClear, pigeonInfo, nearestFlock, scatterNearest, PIG, PG } from "./pigeons.js";
-import { tickAlarm, alarmClear, alarmInfo, ALARM } from "./alarm.js";
+import { tickAlarm, alarmClear, alarmInfo, alarmAt, ALARM } from "./alarm.js";
 import { tickFriendSteps, friendStepInfo, fakeParty } from "./friends.js";
 import { tickWindows, windowsHide, windowsClear, windowInfo, nearestPane, nearestHouse, WIN, WN } from "./windows.js";
 import { tickRadio, radioInfo, radioOffer } from "./radio.js";
@@ -133,6 +133,8 @@ addMenuItem("settings", {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.life = {
+    /** A parked car's alarm goes off at (x, z), heading h: lights, the wail, its owner's word (features/chopper: the wind off the blades). */
+    alarmAt: (x, z, h) => alarmAt(x, z, h),
     get sounds() { return soundsOn(); },
     set sounds(v) { SAVE.sounds = !!v; saveSoon(); if (!v) { ambienceStop(); puffsHide(); } },
     info() {
