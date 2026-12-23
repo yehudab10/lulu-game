@@ -45,7 +45,7 @@ export const OPTIONS = {
     launch:    { name: "🚀 Launch control", price: 1500, desc: "From a stop, floor it: an easy rocket start, every time." },
     tank:      { name: "🔋 Bigger nitro tank", price: 1200, desc: "Nitro lasts 30 % longer." },
     massage:   { name: "💆 Massage seats", price: 900, desc: "Stopped for 20 s with a heart missing: +1 ♥. Once a run." },
-    fridge:    { name: "🥂 The champagne fridge", price: 400, desc: "It's seltzer. A fizzy sip of nitro, once a run, when you stop." },
+    fridge:    { name: "🥂 The champagne fridge", price: 400, desc: "It's seltzer. A fizzy sip of nitro, once each time you play, when you stop." },
     concierge: { name: "🛎️ The concierge horn", price: 300, desc: "Honk and the car says something classy." },
     cruise:    { name: "⏱️ Cruise control", price: 700, desc: "❚❚ › Cruise: it holds your speed while you steer. Brake (or swerve hard) to cancel." },
 };

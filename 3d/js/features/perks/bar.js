@@ -144,7 +144,7 @@ function solMenu(rt) {
     const h = rt.hots.find(x => x.id === "bartender");
     if (!h) return;
     const chat = h.action;
-    h.label = "🍸 Sol — a seltzer, a tip, a round, darts";
+    h.label = "🍸 Talk to Sol: a seltzer, a tip, a round, darts";
     h.action = async r => {
         const k = await r.choose("Sol", "What'll it be, walker?", ["🥤 A seltzer + a chat", `💬 A tip · ${BAR.tip} 💰`, `🥂 A round for the room · ${BAR.round} 💰 (😎)`, "🎯 Darts", "‹ Nothing"], Object.assign({ person: r.byId.bartender }, SOL));
         if (k === 0) return chat(r);

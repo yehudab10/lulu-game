@@ -59,6 +59,7 @@ function busyAt(s0, s1, lap = false) {
     const at = lap ? s => s + LAP * Math.round((s0 - s) / LAP) : s => s;
     if (ctx.town && ctx.town.exits) for (const e of ctx.town.exits) { const s = at(e.s); if (s > s0 - 520 && s < s1 + 260) return true; }
     if (ctx.exits && ctx.exits.rests) { try { for (const r of ctx.exits.rests) { const s = at(r.s); if (s + 500 > s0 && s - 260 < s1) return true; } } catch (e) { /* none */ } }
+    if (ctx.landmarks && ctx.landmarks.busy && ctx.landmarks.busy(s0, s1)) return true;      // (no railroad crossing in the tunnel, no toll on the bridge; a fixed lap metre: the same answer everywhere)
     if (ctx.places && ctx.places.list) {
         for (const p of ctx.places.list()) for (const s0p of ctx.places.at(p.id)) { const s = at(s0p); if (s > s0 - 160 && s < s1 + 160) return true; }
     }

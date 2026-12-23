@@ -190,7 +190,7 @@ function buildExchange(rt) {
     // ✋ what's here
     rt.hot({ id: "board", x: 0, z: BOARD.z - 2.2, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
     rt.hot({ id: "bell", x: -8.5, z: 6.4, r: 1.5, who: "klinger", label: "🔔 Ask about the bell", action: r2 => askBell(r2) });
-    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Up to the visitors' gallery", action: r2 => askGuide(r2) });
+    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Go up to the visitors' gallery", action: r2 => askGuide(r2) });
     rt.hot({ id: "guard", x: 3.5, z: -D / 2 + 4.6, r: 1.2, who: "guard", label: "🛂 Talk to the floor guard", action: r2 => r2.say("Zalman (the floor guard)", lineFor({ mayor: ["Madam Mayor! Walk anywhere you like. Just don't buy anything — the Shmooze is watching."], ceo: ["Morning, boss. Mind the paper, it's slippery when it's bad news."], crook: ["I've got my eye on you. I've got BOTH eyes on you."], any: ["Visitors up to the gallery, traders on the floor. You? Stand by the wall and look impressed.", "No running on the floor. Except when the bell rings. Then EVERYBODY runs."] }), { emoji: "🛂", color: "#263238", person: r2.byId.guard }) });
     rt.hot({ id: "booth", x: -7, z: -0.4, r: 1.2, label: "🗣️ Listen at a booth", action: r2 => r2.say("a trader in a blue jacket", bell().open ? pick(L.shouts) : pick(L.after), { emoji: "🗣️", color: JACKETS[0] }) });
     const nextPaper = pool(L.paper);

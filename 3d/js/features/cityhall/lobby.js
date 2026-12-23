@@ -153,8 +153,8 @@ function build(rt) {
     rt.hot({ id: "ticket", x: tx, z: tz + 0.6, r: 0.9, label: "🎫 Take a number", action: takeNumber });
     // ✋ the free end of each waiting bench (ci/roomuse — features/usables: sit and wait like everyone else; friends see her)
     if (ctx.usables && ctx.usables.attach) for (const [k, sx] of [[0, -0.92], [1, 0.78]]) ctx.usables.attach(rt, { id: "bench" + k, kind: "sit", what: "bench", x: LB + sx, z: -0.3, r: 0.6, seat: { x: LB + sx, z: 0.34, ry: Math.PI }, col: "bench" + (k ? 1.2 : -1.35) });
-    rt.hot({ id: "board", x: LB + 0.4, z: bz + 0.95, r: 0.9, label: "📌 The notice board", action: r => r.say("The notice board", pick(BOARD[town] || BOARD.lakewood), { emoji: "📌", color: "#6D4C41" }) });
-    rt.hot({ id: "poster", x: LB - 0.75, z: bz + 1.05, r: 0.6, label: `🖼️ The poster`, action: r => r.say("Lulu", pick([`${T.mayor.short}'s face. Smiling. At everyone. All the time.`, "Someone drew a mustache on him. It's an improvement.", "The poster is bigger than the notice board. Priorities."]), { emoji: "🖼️" }) });
+    rt.hot({ id: "board", x: LB + 0.4, z: bz + 0.95, r: 0.9, label: "📌 Read the notice board", action: r => r.say("The notice board", pick(BOARD[town] || BOARD.lakewood), { emoji: "📌", color: "#6D4C41" }) });
+    rt.hot({ id: "poster", x: LB - 0.75, z: bz + 1.05, r: 0.6, label: `🖼️ Look at the poster`, action: r => r.say("Lulu", pick([`${T.mayor.short}'s face. Smiling. At everyone. All the time.`, "Someone drew a mustache on him. It's an improvement.", "The poster is bigger than the notice board. Priorities."]), { emoji: "🖼️" }) });
     waiting.forEach((w, i) => rt.hot({ id: "wait" + i, x: LB + (i ? 1.35 : -1.7), z: 1.15, who: "wait" + i, r: 0.75, label: `💬 ${w.name}`,
         action: r => r.say(w.name, w.line, { emoji: "⏳", person: r.byId["wait" + i], color: "#5D4037" }) }));
     rt.hot({ id: "secretary", x: LB - 1.95, z: -1.05, who: "secretary", r: 0.9, label: `💬 ${T.secretary.name}`,
@@ -163,9 +163,9 @@ function build(rt) {
         try { rt.person("mayor", "npcMan", { x: MO, z: -2.1, ry: 0 }, { name: T.mayor.name, colors: T.mayor.colors, pose: {}, scale: 1.04 }); } catch (e) { /* model */ }
         rt.hot({ id: "mayor", x: MO, z: -0.5, who: "mayor", r: 1.1, label: `${T.mayor.emoji} Meet ${T.mayor.short}`, action: talkMayor });
     } else {
-        rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🪑 The mayor's empty chair", action: r => r.say("Lulu", pick(["Empty. A note on the desk: 'OUT CUTTING. BACK SOON.' Behind it, his portrait smiles at nobody.", "His chair is still spinning. He left in a hurry. A ribbon emergency."]), { emoji: "🪑" }) });
+        rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🪑 Look at the mayor's empty chair", action: r => r.say("Lulu", pick(["Empty. A note on the desk: 'OUT CUTTING. BACK SOON.' Behind it, his portrait smiles at nobody.", "His chair is still spinning. He left in a hurry. A ribbon emergency."]), { emoji: "🪑" }) });
     }
-    rt.hot({ id: "scissors", x: MO + 2.15, z: bz + 0.95, r: 0.8, label: "✂️ The giant scissors", action: r => r.say("Lulu", pick(["Giant golden scissors. For ribbons. He's cut forty-one this year.", "A label: 'THE SCISSORS OF THE PEOPLE. DO NOT TOUCH. — the people'."]), { emoji: "✂️" }) });
+    rt.hot({ id: "scissors", x: MO + 2.15, z: bz + 0.95, r: 0.8, label: "✂️ Look at the giant scissors", action: r => r.say("Lulu", pick(["Giant golden scissors. For ribbons. He's cut forty-one this year.", "A label: 'THE SCISSORS OF THE PEOPLE. DO NOT TOUCH. — the people'."]), { emoji: "✂️" }) });
 
     for (const f of LOBBY_BUILDERS) { try { f(rt, B, { town, LB, MO, WN, bz }); } catch (e) { console.error("[cityhall] builder", e); } }
     B.bake();       // (every plain box above → one mesh)

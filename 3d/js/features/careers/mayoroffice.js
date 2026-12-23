@@ -1,7 +1,7 @@
 // features/careers/mayoroffice.js — 🏛️ BEING MAYOR (roadmap 64 stage 4; plan §6.7 "In office"; the role: roles/mayor.js;
 // the term: election.js; the rules: vote.js). While she holds her town's office (the term she won):
 //   • THE OFFICE IS HERS — cityhall's LOBBY_BUILDERS hook: the old mayor isn't at the desk (he's out campaigning for next
-//     term), her own portrait hangs over his ("painted by herself"), the desk's ✋ is "🏛️ Your desk"; the secretary greets
+//     term), her own portrait hangs over his ("painted by herself"), the desk's ✋ is "🏛️ Work at your desk"; the secretary greets
 //     her as Madam Mayor.
 //   • OFFICE HOURS at the desk (an INDOOR shift, ≤ 2 a real day): she sits, the secretary brings the papers one at a time —
 //     THE DECREE OF THE WEEK first when the week has none (three of roles/mayor.js › DECREES, seeded by the week), a
@@ -87,7 +87,7 @@ LOBBY_BUILDERS.push((rt, B, I) => {
     const ph = rt.hots.find(h => h.id === "poster");
     if (ph) ph.action = r => r.say("Lulu", pick(["Me. On a poster. Smiling at everyone. All the time.", "Somebody drew a mustache on me. Rude. A little bit good.", "The poster's bigger than the notice board. Priorities."]), { emoji: "🖼️" });
     rt.data.mayorDesk = { x: MO, z: -2.1 };
-    rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🏛️ Your desk", action: r => desk(r) });
+    rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🏛️ Work at your desk", action: r => desk(r) });
     const sec = rt.hots.find(h => h.id === "secretary");
     if (sec) {
         const prev = sec.action, T = TOWNS[I.town] || TOWNS.lakewood;

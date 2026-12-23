@@ -163,7 +163,7 @@ export const SHOPS = {
         other_lines: ["Is the puffer in white? I need it in white. I have it in white. I need another white.",
             "I'm just looking. I've been just looking since nine.", "My husband said one bag. One bag a WEEK, I said."],
         counter: { label: "💬 Chat at the counter", sign: "AVENUE J'ADORE\nexchanges: Tuesdays 2–2:15" },
-        wall2: { label: "🪞 The selfie wall", lines: ["A ring light, a neon 'J'ADORE' and a pink wall. Every girl on Avenue J has this photo.",
+        wall2: { label: "🪞 Pose at the selfie wall", lines: ["A ring light, a neon 'J'ADORE' and a pink wall. Every girl on Avenue J has this photo.",
             "'#AvenueJadore' — 2,400 posts. Same pose. Same wall. Iconic."] },
     },
     lakewood: {
@@ -185,7 +185,7 @@ export const SHOPS = {
         other_lines: ["I need a navy skirt. No — the OTHER navy.", "My seminary sent a list. It says 'navy'. Seventeen times.",
             "Is this black or very dark navy? It matters. It MATTERS."],
         counter: { label: "💬 Chat at the counter", sign: "SIMCHA'S\nthe sheitel macher is UPSTAIRS\n(not us)" },
-        wall2: { label: "🪧 The sign by the stairs", lines: ["'SHEITELS: UPSTAIRS. Please do not ask Mrs. Rosenbaum about sheitels.' Someone asked.",
+        wall2: { label: "🪧 Read the sign by the stairs", lines: ["'SHEITELS: UPSTAIRS. Please do not ask Mrs. Rosenbaum about sheitels.' Someone asked.",
             "'We close early Fridays. Earlier in winter. You'll know.'"] },
     },
 };
@@ -210,7 +210,7 @@ SHOPS.jfk = {
     other_lines: ["I'll take one in every color. My jet has a closet.", "Is this duty free? …It's NOT? Then I'll take two, out of spite.",
         "I'm on a layover. Nine hours. I've bought four coats."],
     counter: { label: "💬 Chat at the counter", sign: "MAISON DE GELT\nno refunds · no exchanges\nno touching the bag" },
-    wall2: { label: "🖼️ The price list", lines: ["A price list in gold ink. The prices are also in gold ink. Ima would faint.",
+    wall2: { label: "🖼️ Read the price list", lines: ["A price list in gold ink. The prices are also in gold ink. Ima would faint.",
         "'All prices include VAT, GST, and a small fee for breathing near the merchandise.'"] },
 };
 

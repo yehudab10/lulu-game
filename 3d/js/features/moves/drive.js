@@ -100,7 +100,7 @@ function driftControls(ctl, dt) {
     const w = D.dir * lerp(TUNE.drift.yawOut, TUNE.drift.yawIn, k);
     const maxAngle = 0.62 / (1 + vF / 13);
     ctl.steer = clamp(Math.atan(w * WB / Math.max(vF, 1)) / maxAngle, -1, 1);
-    ctl.analog = true;
+    ctl.analog = true; ctl.fine = false;   // (a wheel angle worked out from the arc, not her stick: car.js › step)
     ctl.handbrake = false;                 // the kart drift replaces the wild handbrake slide at speed
     if (D.touchHb || tDrift) ctl.brake = 0;
     // charge: tighter + faster = quicker; slidey cars (low grip) charge a touch faster

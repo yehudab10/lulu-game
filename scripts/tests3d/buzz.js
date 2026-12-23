@@ -46,7 +46,7 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts", 60000)) return;
     await playing();
     await g(`(ctx.law.hold(99999), ctx.traffic.clear(), ctx.perks.debug.reset(), ${B}.reset(), ctx.earn && ctx.earn.debug && (ctx.earn.today(), ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP, ctx.earn.debug.E.small = 1e6), true)`);
-    await t.L(`import("./js/core/ctx.js").then(m => { window.__coin = []; m.on("coin", e => __coin.push(e)); window.__st = []; m.hook("controls", c => { if (window.__st) { __st.push(c.steer); if (__st.length > 400) __st.shift(); } }, -99); return true; })`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__coin = []; m.on("coin", e => __coin.push(e)); window.__st = []; m.hook("controls", c => { if (window.__st) { __st.push(c.steer + (c.pull || 0)); if (__st.length > 400) __st.shift(); } }, -99); return true; })`);
 
     await step("switch", async () => {
       t.check("ctx.buzz is up, on with &enable=buzz, ctx.adult on", await g(`!!ctx.buzz && ctx.buzz.on && ctx.adult && ctx.buzz.live()`));

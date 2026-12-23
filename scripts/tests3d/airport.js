@@ -37,7 +37,7 @@ module.exports = {
         if (R.pts.length === 1 && Math.hypot(p0.x - car.pos.x, p0.z - car.pos.z) < 3) { R.pts.shift(); return; }
         const want = Math.atan2(p0.x - car.pos.x, p0.z - car.pos.z); let d = want - car.h; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
         const v = R.pts.length <= 3 && R.stop ? Math.min(R.v, 5) : R.v;
-        ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 2 ? 0.6 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000);
+        ctl.fine = false; ctl.steer = Math.max(-1, Math.min(1, -d * 2.6)); ctl.throttle = car.speed < v ? 0.7 : 0; ctl.brake = car.speed > v + 2 ? 0.6 : 0; ctl.handbrake = false; ctl.analog = true; }, 1000);
       // the biggest one-frame step of the car / Lulu / the camera (a cut or a teleport shows up here)
       window.__steps = { car: 0, foot: 0, cam: 0, on: false };
       let last = null;

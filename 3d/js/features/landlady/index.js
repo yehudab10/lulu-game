@@ -291,6 +291,7 @@ async function hold(at, fn) {
     try { ctx.foot.clearSay(at.p.obj); } catch (e) { /* no bubble up */ }
     const sc = { done: false };
     const r = recOf(S.open), me = herPos();
+    if (r && me && ctx.cam.blend) ctx.cam.blend(0.6);      // (from where the lens is, not from where the last scene left it)
     const ok = ctx.foot.script({
         update(dt, P, F) { if (F.lulu) { F.lulu.face(at.x, at.z, dt, 8); F.lulu.update(dt, { walk: 0 }); } return !sc.done; },
         // (both of them and the house, from the sidewalk: the free camera could be looking at the street, or sit in a hedge)
@@ -299,11 +300,21 @@ async function hold(at, fn) {
             if (!r || !me) return false;
             if (!sc.cam) {
                 const tall = ctx.camera.aspect < 1, L3 = [at, me].concat((W.p || []).slice(1)), mx = L3.reduce((n, q) => n + q.x, 0) / L3.length, mz = L3.reduce((n, q) => n + q.z, 0) / L3.length, l = Math.hypot(me.x - at.x, me.z - at.z) || 1, px = (me.x - at.x) / l, pz = (me.z - at.z) / l;
-                const other = W.p && W.p[1], side = other ? 0 : TUNE.camSide;      // (the auction: three of them, so from straight across)
+                const all = L3.map(q => new THREE.Vector3(q.x, 0, q.z)), other = W.p && W.p[1], side = other ? 0 : TUNE.camSide;      // (the auction: three of them, so from straight across)
                 const o = -pz * r.nx + px * r.nz, k = Math.abs(o) > 0.25 ? Math.sign(o) : 1, back = (tall ? 4.7 : 3.5) + (other ? 0.9 : 0), c = Math.cos(side), s = Math.sin(side);
-                sc.cam = { pos: new THREE.Vector3(mx + (-pz * k * c + px * s) * back, tall ? 2.05 : 1.85, mz + (px * k * c + pz * s) * back), aim: new THREE.Vector3(mx, tall ? 0.7 : 0.95, mz), see: new THREE.Vector3(at.x, 1.2, at.z) };
+                sc.cam = { pos: new THREE.Vector3(mx + (-pz * k * c + px * s) * back, tall ? 2.05 : 1.85, mz + (px * k * c + pz * s) * back), aim: new THREE.Vector3(mx, tall ? 0.7 : 0.95, mz), see: new THREE.Vector3(at.x, 1.2, at.z), cast: L3 };
+                // (nobody cut off at the edge: across a narrow picture the three of them need the lens further back, and looking at their middle)
+                const A = sc.cam, rx = new THREE.Vector3(), fw = new THREE.Vector3(), half = Math.tan(THREE.MathUtils.degToRad(tall_()) / 2) * ctx.camera.aspect * 0.94;
+                for (let i = 0; i < 14; i++) {
+                    fw.subVectors(A.aim, A.pos).setY(0).normalize(); rx.set(-fw.z, 0, fw.x);
+                    const e = all.map(q => { const dx = q.x - A.pos.x, dz = q.z - A.pos.z, z = Math.max(0.5, dx * fw.x + dz * fw.z), s = dx * rx.x + dz * rx.z; return [(s - TUNE.body) / (z * half), (s + TUNE.body) / (z * half)]; });
+                    const lo = Math.min(...e.map(q => q[0])), hi = Math.max(...e.map(q => q[1])), D = Math.hypot(A.aim.x - A.pos.x, A.aim.z - A.pos.z), off = (lo + hi) / 2 * D * half;
+                    A.pos.addScaledVector(rx, off); A.aim.addScaledVector(rx, off);
+                    if (hi - lo <= 2) break;
+                    A.pos.addScaledVector(fw, -0.25);
+                }
             }
-            ctx.cam.cinematic(sc.cam.pos, sc.cam.aim, dt, 4, tall_(), { see: sc.cam.see });
+            ctx.cam.cinematic(sc.cam.pos, sc.cam.aim, dt, 4, tall_(), { see: sc.cam.see, cast: sc.cam.cast });
             return true;
         },
         abort() { sc.done = true; },

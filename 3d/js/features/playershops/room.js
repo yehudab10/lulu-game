@@ -99,7 +99,7 @@ function build(rt) {
         B.col("unit" + k, x - (sw ? 0.72 : 0.24), x + (sw ? 0.72 : 0.24), z - (sw ? 0.24 : 0.72), z + (sw ? 0.24 : 0.72));
         const hx = x + Math.sin(ry) * 0.9, hz = z + Math.cos(ry) * 0.9;
         const shop = c && c.mode === "shop";
-        rt.hot({ id: "shelf:" + k, x: hx, z: hz, r: 1.1, label: () => (owner ? `🧺 Shelf ${k + 1} — stock it` : shop ? `🛍️ Shelf ${k + 1}` : `👀 Shelf ${k + 1}`), action: r => (owner ? shelfMenu(r, k) : shop ? buyMenu(r, k) : lookShelf(r, k)) });
+        rt.hot({ id: "shelf:" + k, x: hx, z: hz, r: 1.1, label: () => (owner ? `🧺 Stock shelf ${k + 1}` : shop ? `🛍️ Shop shelf ${k + 1}` : `👀 Look at shelf ${k + 1}`), action: r => (owner ? shelfMenu(r, k) : shop ? buyMenu(r, k) : lookShelf(r, k)) });
     });
     // the counter by the door + the OPENING SOON card
     B.box(1.6, 0.95, 0.6, "#6D4C41", SF + 1.6, 0.475, 0.2);
@@ -107,7 +107,7 @@ function build(rt) {
     const live = !!(API && API.SVR && API.SVR.SV.on);
     const card = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.9, 0.42)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(cardTex(live ? ["OPEN", "real players only"] : ["OPENING SOON", "only real players buy"], kind.color)), toneMapped: false })));
     card.position.set(SF + 1.6, 1.18, 0.51); rt.add(card);
-    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ The counter — 👍 / 🚩" : owner && API.orders ? `🛎️ The counter — 📋 orders${API.orders.cur ? " (1 on)" : ""}` : "🛎️ The counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
+    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ Rate the shop at the counter" : owner && API.orders ? `🛎️ Take orders at the counter${API.orders.cur ? " (1 on)" : ""}` : "🛎️ Look at the counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
         ? (live ? pick(["Open for business! Only REAL players buy here. While I'm out, what sells goes into the till — it comes to my phone.", "The till's ready. Real customers only. No pretend ones."])
             : pick(["Opening soon! Only REAL players can buy here — no pretend customers. When the shop opens for real, they'll pay at this counter.", "The till is empty. Tidy. Ready. Like me."]))
         : `${c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
@@ -117,10 +117,10 @@ function build(rt) {
         rt.hot({ id: "wholesale", x: SF + 2.2, z: 1.9, r: 1.0, label: () => `📦 Wholesale boxes (${(c.friend.ws || []).length})`, action: wsBuy });
     }
     // the back room: her boxes, the oven (baking kinds), the desk + keys
-    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 The back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
+    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 Look in the back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
     if (kind.bake) {
         B.col("oven", BR + 1.4, BR + 2.4, -D / 2, -D / 2 + 0.85);
-        rt.hot({ id: "oven", x: BR + 1.9, z: -D / 2 + 1.5, r: 1.1, label: "🔥 The oven — bake", action: r => (owner ? bakeMenu(r) : r.say("Lulu", "Don't touch the oven. It's her oven. It has feelings.", { emoji: "💁‍♀️" })) });
+        rt.hot({ id: "oven", x: BR + 1.9, z: -D / 2 + 1.5, r: 1.1, label: "🔥 Bake in the oven", action: r => (owner ? bakeMenu(r) : r.say("Lulu", "Don't touch the oven. It's her oven. It has feelings.", { emoji: "💁‍♀️" })) });
     }
     B.put("Desk", BR + 0.6, 1.4, Math.PI, 1.6, 0.8);
     // 🎨 ci/shops2: the kind's own props, the look, the goods as models, the till, the oven, the shutter
@@ -130,7 +130,7 @@ function build(rt) {
     if ((owner && sh && sh.clerk) || (c && c.friend && c.friend.clerk && !c.friend.at)) {
         V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
     }
-    if (owner) rt.hot({ id: "keys", x: BR + 0.6, z: 0.4, r: 1.1, label: "🔑 The keys", action: keysMenu });
+    if (owner) rt.hot({ id: "keys", x: BR + 0.6, z: 0.4, r: 1.1, label: "🔑 Take the keys", action: keysMenu });
     // (additive, ci/ipo: another feature's business in her shop — the auditor at her counter — `ctx.playershops.addRoomHook`)
     for (const f of ROOM_HOOKS) { try { f(rt, { owner, id: c && c.id, at: { x: SF + 1.6, z: 1.1 } }); } catch (e) { console.error("[playershops] room hook", e); } }
     refreshShelves(rt, true);

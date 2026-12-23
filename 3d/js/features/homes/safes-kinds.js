@@ -23,8 +23,8 @@ export const KIND = {
     dial: { ui: "rotary", label: "🔐 Turn the dial", where: ["bookcase", "picture"], name: "a heavy old safe with a dial" },
     floor: { ui: "keypad", label: "🔐 Try the floor safe", where: ["rug"], pre: "rug", name: "a safe in the floor, under the rug" },
     tin: { ui: "wheels", label: "🔐 Roll the padlock's wheels", where: ["freezer", "fridgetop"], name: "a cookie tin with a padlock" },
-    cabinet: { ui: "wheels", label: "🔐 The cash box's wheels", where: ["cabinet"], pre: "drawers", name: "a locked cash box in the filing cabinet" },
-    book: { ui: "rotary", label: "🔐 The book's little dial", where: ["bookcase"], pre: "spines", name: "a hollow book on the shelf" },
+    cabinet: { ui: "wheels", label: "🔐 Turn the cash box's wheels", where: ["cabinet"], pre: "drawers", name: "a locked cash box in the filing cabinet" },
+    book: { ui: "rotary", label: "🔐 Turn the book's little dial", where: ["bookcase"], pre: "spines", name: "a hollow book on the shelf" },
 };
 /** The kind of this door's safe (pure): who lives there leans it. who: homes/who.js (or null). force: tests. */
 export function kindOf(home, who, force = null, can = null) {

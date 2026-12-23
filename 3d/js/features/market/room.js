@@ -589,16 +589,16 @@ function build(rt) {
     rt.hot({ id: "sample", x: SAMPLE.x, z: SAMPLE.z + 0.9, r: 0.9, who: "sample",
         label: () => rt.data.sampled ? "💬 Mrs. Ehrenfeld (samples)" : "🍮 Take a sample (free)", action: () => sample(rt) });
     rt.hot({ id: "number", x: -4.7, z: -7.7, r: 0.8, who: "deli",
-        label: () => rt.data.ticket ? (rt.data.called ? "🎟️ Thirty-seven — that's you!" : "🎟️ Your number: 37 · NOW SERVING 12") : "🎟️ Take a number (the deli)",
+        label: () => rt.data.ticket ? (rt.data.called ? "🎟️ Step up: thirty-seven, that's you!" : "🎟️ Wait with number 37 (now serving 12)") : "🎟️ Take a number (the deli)",
         action: () => takeNumber(rt) });
     rt.hot({ id: "line", x: LANES[2] - 0.95, z: LANE_Z1 - 1.2 - nLine * 1.75 + 0.4, r: 1.2, who: "cashier",
         label: () => SL.owed() ? `🛒 Pay for Ima's shopping · ${SL.total()} 💰 (lane 3)` : "💬 Ask the line how long",
         action: () => checkout(rt, "line") });
     rt.hot({ id: "kiosk", x: KIOSK.x, z: KIOSK.z + 0.8, r: 0.8,
-        label: () => SL.owed() ? `🖥️ Self-checkout · ${SL.total()} 💰` : "🖥️ The self-checkout",
+        label: () => SL.owed() ? `🖥️ Self-checkout · ${SL.total()} 💰` : "🖥️ Try the self-checkout",
         action: () => checkout(rt, "kiosk") });
     rt.hot({ id: "backroom", x: BACKROOM.x, z: BACKROOM.z + 1.1, r: 0.9, who: "manager",
-        label: "📦 The back room (wholesale for your shop)", action: () => stockRun(rt) });
+        label: "📦 Buy for your shop in the back room", action: () => stockRun(rt) });
     rt.hot({ id: "manager", x: PYRAMID.x + 1.4, z: PYRAMID.z + 0.3, r: 0.8, who: "manager",
         label: "💬 Mr. Pinter (the manager)", action: () => rt.bubble(pick(["Welcome to Glatt Mahal! If it's not here, you don't need it. If you need it, it's on aisle three.", "Please don't touch the pyramid. It took me since Sukkos.", "Thursday night, everybody's 'just running in.' Nobody has ever just run in."]), rt.byId.manager.p.obj, 3.2) });
 
