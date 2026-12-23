@@ -53,6 +53,30 @@ charge on file once a job, sent every federal charge to the camp whatever the ve
 - The best mixed player (route + cart + the best jobs + a careful crook's week): 2,726 → 2,875 an hour at 1 h a day, 2,367 → 2,462 at 4 h.
   **Hours to the Gelt Street homes by the honest lines: unchanged** (nothing honest moved in this landing but the paper's fee).
 
+## Landing (b): the thin honest jobs (coins; an ordinary honest minute = 15)
+
+| job | before | now |
+|---|---|---|
+| one / two / five vending machines, a played hour (decent) | 84 / 172 / 432 | 150 / 305 / 661 |
+| three machines she rarely visits (lazy) | 71 | 140 |
+| 5 good machines + the Gelt Street cart (excellent) | 1,626 | ~1,930 |
+| the hot dog cart, a played hour | 83 / 281 / 651 | the same: it is 5–10 minutes of the hour, so ~1,000–1,700 for its minutes |
+| orders in her own shop, an hour (lazy / decent / excellent) | 67 / 324 / 573 | 170 / 510 / 836 |
+| foiling robberies, an hour | 264 / 556 / 1,054 | 384 / 800 / 1,448 |
+| her pen of hens, a day (4 minutes) | 16 | 56 |
+| tipping the paper, for the half hour (landing a) | 70 | 477 |
+| a neighbor's favor (~2 min) | 15 | 31 |
+| the stage: open mic / the radiator / the lead, a go | 12 / 12 / 31 | 35 / 17 / 31 |
+| the Dent's popcorn shift · Uncle Refael's car · a JFK taxi run | 18 · 20 · 40 | 27 · 32 · 60 |
+| the lost tour in Jerusalem · a dare with a friend | 42 · 15 | 75 · 25 |
+| City Hall's paving story (once a town) | 6–10 a step, 15 a day | 45–60 a step, 120 a day |
+
+- One house's rent (67 a played day for ~2 minutes at the mailbox) stays: it's her coins working, not her minutes.
+- **Best mixed player: 2,726 → 3,171 an hour at 1 h a day (+16 %), 2,367 → 2,758 at 4 h (+17 %)**, both landings and the crook's week in.
+- **Hours to the Gelt Street homes** (85,000 / 340,000 / 900,000 / 2,200,000): the best line, 12 machines, 65 / 209 / 527 / 1,263 h →
+  about 54 / 175 / 440 / 1,055 h; the jet, trade, houses, earn, careers: unchanged.
+- The stage's pay is held under an honest hour played flat out (`broadwayrules`), so it stays the lowest of the side jobs.
+
 ## Found on the way (not changed)
 
 - **Uncapped and well above the bar, missing from the table until now:** the Parking Challenge (~370 coins for levels 1–4 in ~5 min, again
