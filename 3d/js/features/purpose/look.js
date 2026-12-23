@@ -27,6 +27,7 @@ export function look(outfit) {
     let pts = 0, kill = false, lux = 0;
     const counts = {};
     for (const k of Object.keys(o || {})) {
+        if (k === "jw") continue;          // (her jewelry: features/jewels)
         const pl = pieceLook(o[k]);
         pts += pl.p; kill = kill || pl.kill;
         if (pl.style === "luxury") lux++;
@@ -68,6 +69,8 @@ function wantedNow() {
 /** The phone store's Bureau of Beeps has its van down her block (step 2 — roadmap 59 (c)): a change of clothes unseen is a
  *  new look to the van too (it compares ctx.purpose.lookKey() + carKey() itself; purpose only says purpose:disguise). */
 function bureauOut() { try { const b = ctx.phonestore && ctx.phonestore.bureau ? ctx.phonestore.bureau() : null; return !!(b && b.step >= 2); } catch (e) { return false; } }
+/** An outfit as the cops compare it: her clothes alone. A ring on or off is no new look (features/jewels rides along as `jw`). */
+export const clothesKey = o => { try { return ctx.clothes && ctx.clothes.encode ? String(ctx.clothes.encode(Object.assign({}, o || ctx.clothes.current(), { jw: "" }))) : ""; } catch (e) { return ""; } };
 /** She walked into a room: was she wanted, and was a cop right behind her (foot's chase within DISGUISE.close m)? */
 export function onEnter(live) {
     D.pend = null;
@@ -75,18 +78,21 @@ export function onEnter(live) {
     const w = wantedNow();
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, ch = F && F.chase && !F.chase.giveUp ? F.chase : null;
     if (!w.any && !ch && !w.bureau) return;
-    D.pend = { t: now(), close: !!(ch && ch.dist < DISGUISE.close), was: ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(ctx.clothes.current()) : "", said: false };
+    D.pend = { t: now(), close: !!(ch && ch.dist < DISGUISE.close), was: clothesKey(), said: false };
 }
-/** clothes:changed → the disguise (once a visit). → "outfit" | "jumpsuit" | "close" | "" */
+/** clothes:changed → the disguise (once a visit). → "outfit" | "jumpsuit" | "close" | "jewels" | "" */
 export function onChange(live, e, sayFn) {
     const P = D.pend;
     if (!live || !P || !e || (e.why !== "closet" && e.why !== "fitting")) return "";
     if (now() - P.t > DISGUISE.window * 1000) { D.pend = null; return ""; }
-    const nowCode = ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(e.outfit || {}) : "";
+    const nowCode = clothesKey(e.outfit || {});
     if (nowCode === P.was) return "";                       // (the same clothes back on: nothing changed)
     const w = wantedNow();
     if (!w.any && !w.bureau) { D.pend = null; return ""; }
     if (w.any && P.close) { if (!P.said) { P.said = true; if (sayFn) sayFn(L.outfitClose); } return "close"; }
+    // 💎 …and what shines from across the street gives her away, whatever she has on under it (off with it, change again: then it works)
+    const jw = w.any && ctx.jewels && ctx.jewels.giveaway ? ctx.jewels.giveaway() : "";
+    if (jw) { if (sayFn) sayFn(jw); return "jewels"; }
     D.pend = null;
     let how = "";
     try {

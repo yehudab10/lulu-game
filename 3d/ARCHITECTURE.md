@@ -5971,6 +5971,11 @@ works only in a room that has one: she walks over (`way` = round the furniture),
   the event `gallery:step`. Charges are `data.js › CHARGES` through `ctx.law.addCharge / addWarrant`, stories `ctx.scandal.open({ who: "lulu" })`. Forced picks for tests: `Crook.CK.force` { pass, found, envelope, press,
   fraud, theft, hold }. What she got away with (passed off, swapped, a false claim paid) leaves one note through `ctx.computer?.evidence?.add` (`by: "gallery"`),
   and a court that punished one of our charges answers it.
+- **The crooked side's money: THREE PLAYERS** (`rules.js › PLAYERS`, the owner 2026-12-23: jobs that lose on average "are too strict"). What people remember fades (`cooled`: half in ~3 steps; the same artist's hand ~8),
+  so careful = other hands, a wait, the "stolen" piece at another address. A job, her minutes taken off: careful +570 forging / +410 insurance · careless −160 / +40 · greedy −670 / −680; a bust (~800) costs less than one good
+  copy pays (~1,390). Nebech pays the LOWER of what she paid and what it's worth, so a dear picture is never the better crime. `galleryrules` holds all of it: change a number and it says which player broke.
+  Before a risky sale he says so (`crook.js › wary`), Zlata gives the two tips, Lulu says when a claim is a bad idea (`theft.js › dare`).
+- **The nail** (`o.was = [key, x, y, z, ry]`, `own.js › left`): an INSURED piece that leaves its wall leaves the clean square; ✋ there → "it was stolen". It is the only way to claim for a piece that hangs at another address.
 - `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)
@@ -7089,7 +7094,14 @@ Plan + hand-over: `3d/docs/next/ci-jewels.md`.
 * **The room** is on Gelt Street's kit (`ROOMS.jewels`, one shared copy); its modes own the camera through `rt.camFn`. More business at the counter:
   `addBusiness({ id, order, label, when, run })`; `addRoomHook(fn)` after the build. The shopfront goes up on `wallst:street { built }`.
 * **Friends:** her pieces show on foot, in shared rooms and at the wheel (`little.js` writes them down with her clothes). 0 messages. The tray and the mirror are hers alone.
-* Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try`.
+* **A piece's record** (`store("jewels").own[id]`): { paid, eng, loose, ins (the played day it runs out), at: "held" (his safe) | "gone" (a thief), since, found, fake, known: "glass" | "real", hot, his }.
+  `S.days` = days she played (`business.js › newDay`: loans, insurance, clasps, what turned up; `DAY` / `LOOK` take more from other files). `S.ban` = his door stays shut until that day.
+* **The pickpocket** asks `ctx.jewels.thief` { tempt, warn, title, lift, hers, back } (underworld/pickpocket.js, marked 💎): `E.jewel` instead of `E.stolen`.
+* **A new look is her CLOTHES** (`purpose/look.js › clothesKey`): the disguise and `ctx.purpose.lookKey()` compare the outfit without `jw`, so a ring on or off never
+  sheds heat or the van. The other way it counts: `ctx.jewels.giveaway()` (a worn piece ≥ 20,000 coins → her line) and the change fools nobody until it is off.
+* **Her computer** (optional, `ctx.computer.evidence`): glass passed as real and a piece lifted from the case leave a record (`by: "jewels"`); a sentence for it answers them.
+* **His case** writes the job through `ctx.rob.debug.record({ place: "karatnik@manhattan", … })`, the cop through `copOutside`; its court lines are one row on robbery's `COURT`. Booked → what is `hot` is evidence.
+* Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try` · `jewels:stolen` · `jewels:back` · `jewels:sold` · `jewels:loan` · `jewels:insured` · `jewels:claim` · `jewels:case` · `jewels:coat`.
 
 ## Scandals (`features/scandal/`, roadmap 67, `ci/scandal`)
 
@@ -7364,6 +7376,15 @@ first]: the camera takes a stretch out of the middle, the shadow pass (three's `
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
 
+## The yacht (`features/yacht/`, roadmap 95, `ci/yacht`)
+* **The decks are the world, not a room.** `decks.js` (pure): regions in the ship's frame (u from the stern, v across), flat or ramps, `floorAt` / `ok` / `walk`. `berth.js` gives them to foot (`ctx.foot.addFloor`, `addLid`) and keeps her on them after every step (`keep`, on `tick`); `solidAt` is what the LENS may not go through. The three ships share everything up to u 36: two people on deck stand in the same place on both screens. `put(u, v, y, h)` = put her somewhere aboard. Her feet's height goes out in foot's code, now up to 12 m (was 4).
+* **Which ship lies there**: `whose()` → mine · a friend's (`OTHERS`) · the broker's · none (towed). One more thing at the berth = `addPiece(name, build(B) → { tick, dispose })`, one more ✋ = `action({ id, u, v, y, r, label, act, can?, always? })` (always = on Shabbos too). Pieces are rebuilt when another ship lies there.
+* **The ship** (`hull.js`): one builder, any length, `Parts` merged by material (7–8 draws; the longest carries a small copy of the first on its roof), sorted + thinned by town/detail.js. Glass panes aren't drawn past 90 m.
+* **At sea**: `sea.js` is the whole trip without a picture (Node sails it): `begin(tier)`, `step(K, dt, stick, more walls)` → events, `pilot(K)`, `calm(M, K, dt)`. `sail.js` is a `ctx.foot.script`: F.pos stays at the wheel's berth place, the ship's group and her figure move, `B.away` turns the decks off. What's out there is built on the first trip of a visit.
+* **A seat on something high** (useit): `floor` = how high she stands before and after.
+* **THE BILLS take anybody's thing**: `ctx.highlife.addKeep({ id, owns, lines, rows, billed, behind(weeks), paid })`, `ctx.highlife.settle(n)`.
+* **Party parity / golden rule 11:** the ship for sale is the same for everybody; people on the decks are seen at their height; in a 🎉 group a friend without a ship sees hers (`ya` = [size, name] on the group's own update, the name checked again; while she sails + [x, z, heading, speed, gate], at the update's own rate) and whoever is on its deck comes along on the couch by the wheel (seats 1310–1314, `abs`; 1319 = the wheel). Strangers see the ship for sale and people on it at their height. Her petition, neighbor, stowaway: her own story. No server change, no new message. Shabbos: no trips, no business, the decks are open.
+
 ## One block of Avenue J (`features/artblock/`, roadmap 91 — ON for MEDIUM + HIGH since 2026-12-23; `?artblock=0 / 1 / check`)
 
 The new look of one block, and the people on it. `index.js` = the switch (`SWITCH.on`, `.tiers`: LOW keeps today's street); on, `main.js` is imported, and the pictures + models
@@ -7560,6 +7581,7 @@ Played before it: five days as the landlady of six houses = six mailboxes and no
 * **Stock comes from her hands**: `worked(id, bonus)` = `TUNE.batch` beats ± how well she did it. `S.task` = the job she's out on (town-local coordinates: the town may stand somewhere else tomorrow), pinged as `midwood:evil_task`.
 * **The front**: a storefronts' "closed for good" front nobody reserved (`free()`, a fixed order), claimed with `walkIn: evilroom` + a plate over its sign (bigidea's way). For two played days after the end it says how it ended. Mr. Gesheft stands by the first free one.
 * **People**: `cast()` says who should stand there, `stand()` puts them (≤ 55 m), `talk(c)` runs `c.act` through core's dialog: the street's two-shot frames it. `r.visit` = a number (the scheme's own), `"t3"` (tenant 3 of realestate's TENANTS) or `"offer"`; `r.asks` = the notebook has a question.
+* **The wares** (`room.js › restock`): the shop's goods are meshes of their own, set out again the moment her hands have made something. Seated women get a lap (`skirt.js`).
 * **Her name** (`rules.js › known / nameAfter / lieLow`, `S.name` + `S.kinds[id]`): in general and per KIND; it makes the next one's file grow faster and fewer walk in. Paying people back while it runs takes up to 60 % off, played days let it fade, giving it all back clears that kind. Whoever isn't paid goes over to the one with the notebook (`TUNE.visit.tells`). Mr. Gesheft says when a kind is too hot.
 * **Money, three players** (`rules.js › PLAYERS`, the owner 2026-12-23: losing on average is "too strict"): twelve in a row, a scheme: careful +810, careless +14, greedy −659. Change a number → `evilrules` says which of the three it broke.
 * **The ends** all go through `end(id, how)`: raid · mob · sold · closed · sorry → money, `S.name`, react, the paper, `evil:end`. Near the shop `finale` stages raid (she comes over, then a man on the beat) and mob (five customers, each with a piece of it). Every end must leave the door open to `sorry` until it is over.

@@ -29,7 +29,7 @@ import { current } from "../interiors/engine.js";
 import { CUR as RE_CUR } from "../realestate/house.js";
 import { SWITCH, STYLE_NAME, L, IL_WEAR } from "./data.js";
 import { PIECES } from "../clothes/data.js";
-import { LOOK, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } from "./look.js";
+import { LOOK, clothesKey, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } from "./look.js";
 import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js";
 import { initNeeds, NEEDS_DBG } from "./needs.js";
 import { initSimcha, SIMCHA_DBG } from "./simcha.js";
@@ -160,7 +160,7 @@ ctx.purpose = {
     /** Stage 2's needs layer is live (the phone store's 7 Pro card line asks this — roadmap 59). */
     get needsOn() { return live(2); },
     /** A short signature of what she's wearing now (the Bureau's van remembers it — roadmap 59 (c)). */
-    lookKey: () => { try { return ctx.clothes && ctx.clothes.encode ? String(ctx.clothes.encode(ctx.clothes.current())) : ""; } catch (e) { return ""; } },
+    lookKey: () => clothesKey(),          // (her clothes, not her rings)
     /** …and of the car the cops would describe: her car's skin / the shell she's in + its paint (Paint & Pray changes it). */
     carKey: () => { const sh = ctx.foot && ctx.foot.shellObj, pc = ctx.streets && ctx.streets.paint && ctx.streets.paint.color; return `${(ctx.car && ctx.car.skinKey) || "pink"}|${sh ? sh.uuid : "own"}|${pc ? pc.name : ""}`; },
     stage: n => live(n),
