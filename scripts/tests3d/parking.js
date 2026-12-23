@@ -12,6 +12,7 @@ const S = `__lulu3d.ctx.parking._debug`;
 const PARTS = (process.env.PARKING_PART || "basic,layouts").split(",");
 module.exports = {
   name: "parking",
+  query: "&enable=banter",
   save2d: { totalCoins: 1500, ownedSkins: ["pink", "purple"], selectedSkin: "purple" },
   async run(t) {
     const g = c => t.game(c);
@@ -152,8 +153,11 @@ module.exports = {
       for (const [name, w, h, tv, dev] of [["portrait", 390, 844, false, "touch"], ["landscape", 844, 390, false, "touch"], ["tv", 1280, 720, true, "gamepad"]]) {
         await t.page.setViewportSize({ width: w, height: h });
         await t.L(`(__lulu3d.input.device = "${dev}", document.body.classList.toggle("touch", ${dev === "touch"}), document.body.classList.toggle("tv", ${tv}), document.getElementById("touch").classList.toggle("hidden", ${dev !== "touch"}))`);
+        await g(`(ctx.banter.bubble("No dents, no drama.", ctx.parking.debug.S.c.person.obj, { dur: 3, y: 2.45, own: true }), true)`);
         await t.frames(12);
         const bad = await fits();
+        const cut = await t.L(`[...document.querySelectorAll(".bn-npc")].filter(e => !e.classList.contains("hide") && getComputedStyle(e).opacity > 0.1).map(e => e.getBoundingClientRect()).filter(r => r.width && (r.left < 0 || r.right > innerWidth)).length`);
+        t.check(`${name}: the attendant's words aren't cut off at the side`, cut === 0, `${cut} cut`);
         t.check(`${name}: the challenge's chip + prompt are on screen, clear of the speedo`, bad.length === 0, bad.join(","));
         await t.shot(name);
       }
