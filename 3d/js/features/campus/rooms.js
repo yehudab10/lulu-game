@@ -29,7 +29,7 @@ export const ROOMS = { store: "campusStore", atrium: "campusAtrium", cafe: "camp
 for (const id of Object.values(ROOMS)) SHARED[id] = () => "kumquat";
 
 /** A room kit: the door at the front (z = −D/2), Lulu a step in, facing in. */
-function kit(name, D) {
+export function kit(name, D) {
     if (models[name]) return;
     const g = new THREE.Group(); g.name = name;
     const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(0, 0, -D / 2 + 0.2); g.add(d);
@@ -38,7 +38,7 @@ function kit(name, D) {
 }
 
 /** The shell every room shares: a tiled floor, three walls, a glass front with the doorway, light strips. → helpers */
-function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", strips = true, frontGlass = true, shine = true }) {
+export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", strips = true, frontGlass = true, shine = true }) {
     const mats = new Map(), groups = new Map();
     let grp = "shell";
     const M = (c, o) => { const k = c + (o ? JSON.stringify(o) : ""); if (!mats.has(k)) mats.set(k, rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {})))); return mats.get(k); };
@@ -73,7 +73,7 @@ function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", 
     return { M, box, group, col, bake };
 }
 /** A drawn sign (canvas) on a wall. */
-function sign(rt, w, h, x, y, z, ry, draw, lit = true) {
+export function sign(rt, w, h, x, y, z, ry, draw, lit = true) {
     const p = canvasPlane(rt.set, w, h, draw, { px: 512, lit });
     p.mesh.position.set(x, y, z); p.mesh.rotation.y = ry; rt.add(p.mesh);
     return p;

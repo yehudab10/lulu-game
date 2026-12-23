@@ -31,7 +31,7 @@ import { SDK_VERSION } from "./sdktable.js";
 import { SWITCH, ID, SLOTS, KUMQUAT, TUNE } from "./data.js";
 import { STARTER, EXAMPLES } from "./starter.js";
 import * as UI from "./ui.js";
-import { init as workshop } from "./workshop.js";
+import { init as workshop, COACH } from "./workshop.js";
 
 const esc = UI.esc;
 const safe = (fn, d) => { try { const v = fn(); return v === undefined ? d : v; } catch (e) { return d; } };
@@ -57,7 +57,9 @@ function tier() {
 const slots = () => SLOTS[tier()] || 0;
 const onIphone = () => !!(ctx.native && ctx.native.active);
 /** Is there an Apps icon on her phone right now? */
-const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && tier() >= 1;
+const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && (tier() >= 1 || loan());
+/** The classroom's old phone (features/appschool lends it): it runs the apps she makes and nothing else. */
+const loan = () => tier() < 1 && !!(COACH.loan && safe(() => COACH.loan(), false));
 
 // ── the apps this phone knows (stage 1: the three that come with it) ──
 const REG = new Map();
@@ -175,7 +177,7 @@ function show() {
     if (same) sc.scrollTop = top;
 }
 const HOST = {
-    fire(id) { if (RUN.rt) { RUN.rt.fire(id); show(); } },
+    fire(id) { if (RUN.rt) { RUN.rt.fire(id); emit("apps:press", { id: RUN.app.id, rt: RUN.rt }); show(); } },
     bind(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); show(); } },
     set(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); persist(); } },
     later() { clearTimeout(RUN.laterT); RUN.laterT = setTimeout(() => { if (RUN.rt) show(); }, TUNE.inputWait); },
@@ -204,6 +206,7 @@ function drawApp(el) {
     UI.draw(el, view, HOST, head(RUN.app)); denyNote(el);
 }
 function drawHome(el) {
+    if (loan()) { el.innerHTML = `<div class="pa" style="--pc:#2FA6A0">` + WS.homeHtml() + `</div>`; wireHome(el, 0); return; }
     const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft);
     const cell = (a, i) => `<button class="btn pa-app${i < n && a.tier <= tier() ? "" : " off"}" data-open="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<small>${esc(a.name)}</small></button>`;
     let h = `<div class="pa" style="--pc:#2FA6A0"><p class="pa-sec">On your phone · ${Math.min(k.length, n)} of ${n}</p>`;
@@ -214,7 +217,11 @@ function drawHome(el) {
         if (k.length >= n && n < SLOTS[SLOTS.length - 1]) h += `<p class="lp-note">Your ${esc(phoneName())} keeps ${n} apps. Take one off to add another. A bigger Kumquat keeps more.</p>`;
     }
     el.innerHTML = h + WS.homeHtml() + `</div>`;
+    wireHome(el, n);
+}
+function wireHome(el, n) {
     el.firstChild.addEventListener("click", e => {
+        if (COACH.tap && COACH.tap(e.target) === true) return;
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
         if (d) { if (d.dataset.draft === "new") WS.newPage(); else WS.open(d.dataset.draft); API.refresh({ top: true }); }
         else if (o) {
@@ -267,7 +274,9 @@ function drawInfo(el) {
 }
 function render(el, api, arg) {
     API = api; ensure();
+    if (arg && arg.school && COACH.enter && !arg.done) { arg.done = true; COACH.enter(arg.school); }
     if (arg && arg.open && !arg.done) { arg.done = true; if (!startApp(arg.open)) { NAV.page = "info"; NAV.id = arg.open; NAV.from = "home"; NAV.ask = false; } }
+    if (NAV.page === "school") { if (COACH.page && COACH.page(el, arg)) return; NAV.page = "home"; }          // (features/appschool's own page)
     if (NAV.page === "make" || NAV.page === "new") { if (WS.draw(el)) return; NAV.page = "home"; }
     if (NAV.page === "app" && RUN.rt && usable(RUN.app.id)) return drawApp(el);
     if (NAV.page === "app") { stopApp(); NAV.page = "home"; }
@@ -277,6 +286,7 @@ function render(el, api, arg) {
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
     API = api || API;
+    if (NAV.page === "school") { goHome(); return true; }
     if (NAV.page === "make" || NAV.page === "new") return WS.back();
     if (NAV.page === "app" && RUN.rt) {
         if (RUN.rt.back()) { show(); return true; }
@@ -314,7 +324,9 @@ ctx.apps = {
     /** The apps she is making: [{ id, name, ok }] */
     drafts: () => (live() ? WS.list() : []),
     _badges: () => badgeTotals(),
-    debug: { S, RUN, NAV, REG, SDK, SWITCH, HOST, WS, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+    /** Which phone runs them: her own, or the one on loan from the greenhouse? */
+    get loan() { return loan(); },
+    debug: { S, RUN, NAV, COACH, api: () => API, loaned: loan, REG, SDK, SWITCH, HOST, WS, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
         /** (tests) put the seven examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },

@@ -45,6 +45,8 @@ export const ATRIUM = { x: 0, z: -112, r: 11, h: 17, door: { x: 0, z: -101 } };
 export const CAFE = { x: 80, z: -56, w: 16, d: 22, h: 5, door: { x: 71.5, z: -56 } };
 /** The lab wing: a closed block in the left gap behind a hedge and a badge gate. */
 export const LAB = { x: -80, z: -56, w: 18, d: 22, h: 9, door: { x: -70.5, z: -56 }, gate: { x: -62, z: -56 } };
+/** The greenhouse (features/appschool: where apps are planted) — on the plaza between the food truck and the dome; its door faces the lot. */
+export const GREEN = { x0: 10.5, x1: 20.5, z0: 6, z1: 16.5, wall: 2.9, ridge: 4.7, door: { x: 15.5, z: 16.5 } };
 /** The kumquat sculpture in the middle of the lawn. */
 export const SCULPT = { x: 0, z: -56, r: 3.4, plinth: 1.2 };
 /** The monument by the road (the park's own sign — the road sign 190 m before is world/places'). */

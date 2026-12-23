@@ -504,7 +504,7 @@ export function check(ast, sdk) {
     }
     function ex(e, s) {
         switch (e.t) {
-            case "id": if (!known(s, e.name)) err((fns.has(e.name) ? e.name + " is a function: call it with ( )." : screens.has(e.name) ? e.name + " is a screen, not a value." : "Pip doesn't know `" + e.name + "` yet: write  var " + e.name + " = …  first.") + (fns.has(e.name) || screens.has(e.name) ? "" : near(e.name, all(s))), e.ln); break;
+            case "id": if (!known(s, e.name)) err((fns.has(e.name) ? e.name + " is a function: call it with ( )." : screens.has(e.name) ? e.name + " is a screen, not a value." : "Pip doesn't know `" + e.name + "`" + (near(e.name, all(s)) || " yet: write  var " + e.name + " = …  first.").replace(/^ Did/, ". Did")), e.ln); break;
             case "list": e.items.forEach(x => ex(x, s)); break;
             case "rec": e.vals.forEach(x => ex(x, s)); break;
             case "dot": ex(e.obj, s); if (BADKEY.has(e.key)) err("Nothing has a part called " + e.key + ".", e.ln); break;

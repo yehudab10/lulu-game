@@ -16,6 +16,11 @@
 import { compile, print, printExpr as pe, quote as q, UI as PARTS, LIMITS } from "./lang.js";
 import { TEXT_STYLES, BUTTON_STYLES } from "./data.js";
 
+// ── HOOK (features/appschool/friendly.js) ── plainer cards + blanks for the steps a beginner meets first. Empty = the Workshop's own.
+//   say(node, vars) → [chip, tone, text] | null · fields(model, card) → [field] | null · write(model, card, F) → line | { error } | null
+//   toWords(expr, vars) / toPip(text, vars): words with a variable in them, as  Lost {count} times · last: "inside" = after what is there
+export const FRIENDLY = { say: null, fields: null, write: null, toWords: null, toPip: null, last: false };
+
 const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/;
 const indent = raw => raw.length - raw.trimStart().length;
 const pad = n => " ".repeat(n);
@@ -37,7 +42,8 @@ const PART_NAMES = { title: "Title", text: "Text", button: "Button", row: "Row",
 const plain = e => (e ? (e.t === "str" ? e.v : pe(e)) : "");
 const goText = g => g.screen + (g.args.length ? "(" + g.args.map(x => pe(x)).join(", ") + ")" : "");
 /** tone: "see" (on the screen) · "do" (it acts) · "flow" (if / loops) · "keep" (variables) · "part" (screens, functions) · "note" */
-function say(n) {
+function say(n, vars) {
+    const f = FRIENDLY.say && FRIENDLY.say(n, vars || []); if (f) return f;
     switch (n.t) {
         case "note": return ["Note", "note", n.text];
         case "var": return ["Remember", "keep", n.name + " = " + pe(n.init)];
@@ -71,7 +77,7 @@ export function outline(src, sdk) {
     const text = print(c.ast);
     if (text !== src) { const c2 = compile(text, sdk); if (c2.ast) c = c2; else return { ok: false, src, cards: [], error: c2.error, names: [], sdk }; }
     const ast = c.ast, lines = text.split("\n"); if (lines[lines.length - 1] === "") lines.pop();
-    const at = new Map(), arm = new Map(), ord = order(ast);
+    const at = new Map(), arm = new Map(), ord = order(ast), vnames = ast.decls.filter(d => d.t === "var").map(d => d.name);
     for (const o of ord) { at.set(o.node.ln, o); if (o.node.t === "if") o.node.arms.forEach((a, i) => { if (i) arm.set(a.cond.ln, { node: o.node, i }); }); }
     const badLn = new Set(c.errors.map(e => e.ln));
     const headEnd = ast.ln + (ast.icon ? 1 : 0) + (ast.about != null ? 1 : 0);
@@ -79,7 +85,7 @@ export function outline(src, sdk) {
     lines.forEach((raw, i) => {
         const ln = i + 1, t = raw.trim(), depth = indent(raw) / 2; if (!t) return;
         const o = at.get(ln);
-        if (o) { const [chip, tone, tx] = say(o.node); cards.push({ ln, depth, kind: o.node.t === "ui" ? "ui:" + o.node.k : o.node.t, chip, tone, text: tx, opens: opensOf(o.node), bad: badLn.has(ln), node: o.node, list: o.list, parent: o.parent }); }
+        if (o) { const [chip, tone, tx] = say(o.node, vnames); cards.push({ ln, depth, kind: o.node.t === "ui" ? "ui:" + o.node.k : o.node.t, chip, tone, text: tx, opens: opensOf(o.node), bad: badLn.has(ln), node: o.node, list: o.list, parent: o.parent }); }
         else if (ln === ast.ln) cards.push({ ln, depth: 0, kind: "app", chip: "App", tone: "part", text: ast.name, opens: false, bad: badLn.has(ln), node: ast });
         else if (ln > ast.ln && ln <= headEnd) return;
         else if (t === "else") cards.push({ ln, depth, kind: "else", chip: "Otherwise", tone: "flow", text: "", opens: true, bad: false });
@@ -113,15 +119,19 @@ function finish(m, lines, rawLn) {
 }
 const no = (m, message) => ({ ok: false, error: { message, ln: 0 }, src: m.src, ln: null });
 
+// (words with a variable in them: `Lost {count} times` — the hook above; `was` + `src`: an untouched blank is written back as it was)
+let WV = [];
+const mixed = e => { const t = FRIENDLY.toWords && e && e.t !== "str" ? FRIENDLY.toWords(e, WV) : null; return t == null ? null : { mode: "words", text: t, was: t, src: pe(e) }; };
+const wordsOf = f => (f.v.src && f.v.text === f.v.was ? f.v.src : FRIENDLY.toPip ? FRIENDLY.toPip(f.v.text, f.vars || []) : q(f.v.text));
 // ── a card's page: its blanks ────────────────────────────────────────────────────────────────────────────────────────
-const W = (key, label, e, opt) => ({ key, label, type: "expr", modes: ["words", "pip"], opt: !!opt, v: !e ? { mode: "words", text: "" } : e.t === "str" ? { mode: "words", text: e.v, empty: e.v === "" } : { mode: "pip", text: pe(e) } });          // (empty: it WAS "" — an untouched blank stays "")
+const W = (key, label, e, opt) => ({ key, label, type: "expr", modes: ["words", "pip"], opt: !!opt, vars: WV, v: mixed(e) || (!e ? { mode: "words", text: "" } : e.t === "str" ? { mode: "words", text: e.v, empty: e.v === "" } : { mode: "pip", text: pe(e) }) });          // (empty: it WAS "" — an untouched blank stays "")
 const P = (key, label, e, opt, hint) => ({ key, label, type: "expr", modes: ["pip"], opt: !!opt, hint: hint || "", v: { mode: "pip", text: e ? pe(e) : "" } });
 const N = (key, label, v, opt) => ({ key, label, type: "name", opt: !!opt, v: v || "" });
 const T = (key, label, v, max) => ({ key, label, type: "text", max: max || 200, v: v == null ? "" : v });
 const C = (key, label, v, options) => ({ key, label, type: "choice", options, v });
 const STY = (key, e, list) => (e && e.t !== "str" ? P(key, "Its look", e, true) : { key, label: "Its look", type: "styles", options: list, v: e ? e.v.split(/\s+/).filter(w => list.includes(w)) : [] });
 const valOf = f => (f.type === "styles" ? (f.v.length ? q(f.v.join(" ")) : "") : f.type === "icon" || f.type === "colour" ? (f.v ? q(flat(f.v)) : "") : f.type !== "expr" ? flat(f.v).trim()
-    : f.v.mode === "words" ? (f.v.text === "" && f.opt && !f.v.empty ? "" : q(f.v.text)) : flat(f.v.text).trim());
+    : f.v.mode === "words" ? (f.v.text === "" && f.opt && !f.v.empty ? "" : wordsOf(f)) : flat(f.v.text).trim());
 /** A row of things after a word: the empty ones at the end are left off, an empty one in the middle becomes "". */
 function argList(fields) { const a = fields.map(valOf); while (a.length && a[a.length - 1] === "") a.pop(); return a.map(x => (x === "" ? '""' : x)).join(", "); }
 
@@ -133,7 +143,8 @@ function actField(m, n, row) {
     return C("act", "When it is pressed", cur, opts);
 }
 function fieldsOf(m, card) {
-    const n = card.node;
+    const n = card.node; WV = FRIENDLY.toWords ? m.vars : [];
+    const own = FRIENDLY.fields && FRIENDLY.fields(m, card); if (own) return own;
     switch (card.kind) {
         case "app": return [T("name", "Its name", n.name, 30), { key: "glyph", label: "Its picture", type: "icon", v: n.icon ? n.icon.glyph : "" }, { key: "colour", label: "Its color", type: "colour", v: n.icon && n.icon.colour ? n.icon.colour : "" }, T("about", "What it does, in a sentence", n.about || "", 160)];
         case "note": return [T("text", "A note to yourself (the app ignores it)", n.text, 120)];
@@ -177,7 +188,8 @@ const TITLES = { app: "The app", note: "A note", var: "Remember something", set:
 export function form(m, ln) {
     const card = cardAt(m, ln); if (!card) return null;
     const arm = card.kind === "else" || card.kind === "elseif", head = card.kind === "app";
-    const title = card.kind.startsWith("ui:") ? PART_NAMES[card.node.k] || card.node.k : TITLES[card.kind] || card.kind;
+    const own = FRIENDLY.fields && !card.kind.startsWith("ui:") && !head && FRIENDLY.fields(m, card);
+    const title = own && card.chip ? card.chip : card.kind.startsWith("ui:") ? PART_NAMES[card.node.k] || card.node.k : TITLES[card.kind] || card.kind;
     return { ln, kind: card.kind, title, fields: fieldsOf(m, card), bad: card.bad ? (m.errors.find(e => e.ln === ln) || {}).message || "" : "",
         can: { inside: card.opens && !head, after: !arm, move: !arm && !head, copy: !arm && !head, remove: !head } };
 }
@@ -192,6 +204,7 @@ function write(m, card, fields) {
         if (f.type === "expr" && !f.opt && f.v.mode === "pip" && !flat(f.v.text).trim()) return { error: "“" + f.label + "” is still empty." };
     }
     const one = (text, body) => ({ lines: [text], body: body || "keep" });
+    const own = FRIENDLY.write && FRIENDLY.write(m, card, F); if (own) return own.error ? own : one(own);
     switch (card.kind) {
         case "app": {
             const nm = flat(F.name.v).trim().slice(0, 30); if (!nm) return { error: "An app needs a name." };
@@ -311,17 +324,19 @@ export function add(m, ln, where, id) {
     if (where === "top" || p.top) at = L.length;
     else {
         const card = cardAt(m, ln); if (!card) return no(m, "That step is gone.");
-        if (where === "inside") { if (!card.opens) return no(m, "Nothing goes inside that one."); at = card.ln; d = indent(L[card.ln - 1]) + 2; }
+        if (where === "inside") { if (!card.opens) return no(m, "Nothing goes inside that one."); at = card.ln; d = indent(L[card.ln - 1]) + 2;
+            if (FRIENDLY.last) while (at < L.length && L[at].trim() !== "" && indent(L[at]) >= d) at++; }          // (…after what is inside already: a recipe goes on where it stopped)
         else { if (card.kind === "else" || card.kind === "elseif") return no(m, "Add inside it, or after the whole If."); at = extent(m, card); d = indent(L[card.ln - 1]); }
         if (d === 0) return no(m, "A step goes inside a screen, a function or a button. Open one and add it there.");
     }
+    if (p.build) { const b = p.build(m, L, at, pad(d)); return b.error ? no(m, b.error) : finish(m, b.lines, b.ln); }          // (a ready-made step of more than one line: friendly.js)
     let v = "", nn = "";
     if (p.make) {          // (a part that fills a variable gets a new one of its own; "Change a variable" uses her counter when she has one)
-        const have = p.id === "set" ? m.vars.find(x => new RegExp("^" + p.make[0] + "\\d*$").test(x)) : null;
+        const have = p.id === "set" || p.have ? m.vars.find(x => new RegExp("^" + p.make[0] + "\\d*$").test(x)) : null;
         v = have || fresh(m, p.make[0]); if (!have) madeVar = "var " + v + " = " + p.make[1];
     }
     if (p.n) nn = fresh(m, p.n);
-    const lines = p.lines.map(s => pad(d) + s.replace(/\$v/g, v).replace(/\$n/g, nn).replace(/\$s/g, m.screens[0] || "main"));
+    const lines = (typeof p.lines === "function" ? p.lines() : p.lines).map(s => pad(d) + s.replace(/\$v/g, v).replace(/\$n/g, nn).replace(/\$s/g, m.screens[0] || "main"));
     const gap = at === L.length && p.top ? [""] : [];
     L.splice(at, 0, ...gap, ...lines);
     let rawLn = at + 1 + gap.length;
