@@ -3,6 +3,7 @@ import { ctx } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
 import { ID, SWITCH, TOWN } from "./data.js";
+import { known } from "./rules.js";
 import { CURE } from "./cure.js";
 import { HOLES } from "./holes.js";
 import { LOANS } from "./loans.js";
@@ -18,10 +19,10 @@ if (Q === "0" || Q === "off") SWITCH.on = false;
 
 export const SCHEMES = { cure: CURE, holes: HOLES, loans: LOANS, aunts: AUNTS, geese: GEESE, cells: CELLS, balloons: BALLOONS, potatoes: POTATOES, retreat: RETREAT };
 export const ORDER = ["cure", "holes", "loans", "aunts", "geese", "cells", "balloons", "potatoes", "retreat"];
-/** runs: the open ones by id · after: what stands where one used to be { front, how, day } · name: how well known she is for this · task: what she's out doing
+/** runs: the open ones by id · after: what stands where one used to be { front, how, day } · name: how well known she is in general, kinds: for each kind of business (rules.js › known) · task: what she's out doing
  *  (a hole, a couch) · done: how each one ended, newest last. */
-export const S = store(ID, { runs: {}, after: {}, name: 0, day: null, played: 0, task: null, met: 0, done: [], holes: [], n: 0 });
-for (const k of ["runs", "after"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
+export const S = store(ID, { runs: {}, after: {}, name: 0, kinds: {}, day: null, played: 0, task: null, met: 0, done: [], holes: [], n: 0 });
+for (const k of ["runs", "after", "kinds"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
 for (const k of ["done", "holes"]) if (!Array.isArray(S[k])) S[k] = [];
 /** Test knobs: roll (0…1 for every chance that isn't the beat's own) · holy · night (true / false) · log. */
 export const EV = { force: {}, log: [] };
@@ -41,7 +42,7 @@ export const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.a
 export const herPos = () => (onFoot() ? ctx.foot.pos : null);
 export const running = () => ORDER.filter(id => S.runs[id]);
 /** How well known she is for this, with whatever else of hers is open. */
-export const nameFor = id => Math.max(0, S.name) + 0.5 * running().filter(k => k !== id).length;
+export const nameFor = id => known(S, id, running().filter(k => k !== id).length);
 export const save = saveSoon;
 /** The hour (0…24) on the world's clock. */
 export const hour = () => { try { return ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 12; } catch (e) { return 12; } };
