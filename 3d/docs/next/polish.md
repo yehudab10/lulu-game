@@ -1,0 +1,46 @@
+# ✨ The big polish (roadmap 92, started 2026-12-23): five builders, every part of the game
+
+**The owner, 2026-12-23:** "send out 5 … agents on medium and high effort levels, and I want them to go through every part of the game and to figure out different things, from if there's anything that could be improved by making performance better, graphics better, immersion better, consistency better. Connecting everything together. Bug fixes. I pretty much want these agents to polish the game. Figure out how to delegate the tasks. And these things don't need to be small changes. If an agent realizes that something needs work, it could take its time working on a big task."
+
+So: this is not a list of small fixes to tick off. Play your part of the game, find what most holds it back, and do that properly, even if it is one big job. Not new features for their own sake: what is there becomes better, truer and more joined up.
+
+## Who has what (every feature folder has ONE owner)
+| branch | part | folders in `3d/js/features/` |
+|---|---|---|
+| `ci/polish-home` | **Midwood + Lakewood on foot, and life at home** | town homes interiors foot openworld places horizon alive community shabbos seasons family life houseitems useit usables props goodfor decor clothes looktest lulu dina storefronts realestate repairs pins memory streets banter react day calm |
+| `ci/polish-road` | **Cars, the highway, the law and crime** | journey garage parking roadevents cameos cars cardoors carcare rides exits lanes dealers fuel impound cameras dmv law crime robbery heist underworld fedprison ruckus tamper route highwaylook nozoom hustle partners roll |
+| `ci/polish-away` | **Everywhere else you can go** | manhattan timessq broadway comedy cinema coney coneypark qtrain subway airport abroad jerusalem telaviv ilhotel soldiers hotel casino lottery arcade world atmos yeshiva campus shul pets animals farm |
+| `ci/polish-connect` | **Money, work, power, the phone and the menus: it all connects** | meta onegame apps phone phonestore whatsnew fresh earn careers corporate wallst stocks finance bank ipo trade highlife scandal secretary cityhall power perks bigidea works adspend playershops shops market purpose secrets sem buzz connect coach play feel |
+| `ci/polish-engine` | **How it runs: speed, memory, loading, friends, sound, controllers, tests** | dualsense native multiplayer together friends netping party accounts moves install unstuck bugreport + `3d/js/core/`, `3d/js/main.js`, `sw.js`, `server/`, `scripts/` |
+
+**Also at work:** `ci/newlook` owns `features/artblock`, the new street look, the new people's bodies and new Lulu (roadmap 91). Don't restyle town buildings, street furniture or the people's bodies: tell it what you saw instead. Rooms, cars, places away from the towns and everything else are yours.
+
+**Something wrong in another's folder?** A fix of a few lines with its test: do it. More: write it under *Passed on* below and tell that builder (the coordinator can pass it on). A shared file (`core/`, `ctx.js`, `save.js`, `style3d.css`, the people rig): small additive edits, land them at once.
+
+## How to work
+1. **Look before you plan (about a tenth of your effort).** Read your features' entries in `3d/FEATURES.md` and what you need of ARCHITECTURE. Then PLAY your part in the browser as a player would: phone upright, phone sideways, controller; day and night; new save and rich save; take pictures and look at them. Read the open ends in AGENTS.md §7 and your features' `3d/docs/next/*.md`.
+2. **Judge it through six questions**, for every place and system you own:
+   - *Speed:* draws, triangles, memory, hitches when something opens or arrives. Measured, never guessed.
+   - *Looks:* what looks unfinished, empty, clipping, floating, badly lit, stiff, or older than what's next to it?
+   - *Immersion:* do people react, does it move, does it sound like somewhere, do time, weather, Shabbos and her own past show? What breaks the spell?
+   - *Consistency:* same button, same words, same prices for the same thing, same way in and out, same quality.
+   - *Connected:* does what she does HERE matter THERE (reputation, news, friends, family, law, jobs, what people say)? Dead ends are the thing to hunt.
+   - *Bugs:* what goes wrong when you do the unexpected: leave halfway, call the train in a fight, run out of coins, lose the connection, turn the phone.
+3. **Write your list, best first**, in `3d/docs/next/polish-<part>.md`: what a player would notice most, against what it costs. Pick from the top. One or two BIG jobs that really change how your part feels, and the smaller things around them.
+4. **Build, look, land, repeat.** Each landing stands by itself. Cover your whole part before you polish one corner twice.
+5. **Before / after for everything**: numbers for speed, pictures for looks, a test for a bug (it fails before, passes after).
+
+## Rules that bite here
+- All golden rules in AGENTS.md, first of all: lag is cured "without sacrificing quality or graphics or animations"; no faucet (rule 5); no new pop-ups; the world says no, not the game; Dina's mode gets nothing new; nothing holy is a prop.
+- Don't remove or shrink something the owner asked for. Don't flip a big switch that is waiting for his word (AGENTS.md says which).
+- Not yours: app version, bundle id, signing, ads, the relay's DEPLOY (code + tests for it are fine; tell the coordinator), spending money, songs from Suno.
+- DON'T ASK, DO (AGENTS.md §5): decide small questions and write them down. A real owner's question goes into your plan file and the report, and you carry on with something else.
+- Tests: `node scripts/affected.js`, `node scripts/runlocal.js --close`; at most 3 files at once; never weaken a check to make it pass. No GitHub full-suite runs (the nightly does it).
+- Land with `scripts/land.sh` as AGENTS.md says. If a permission check refuses the push to main, don't work around it: push your branch, send the coordinator the commit + test results, carry on.
+- What's new: only for what a player would notice, "small", ≤ 2 a landing.
+- Economical: no sub-agents unless they save tokens; don't read whole files you don't need. Hand over in your plan file at about 350k tokens; the coordinator starts a fresh session for what's left.
+- After each landing: a SHORT report to the coordinator (what a player sees now, commit, tests, what's next).
+
+## Passed on (from one builder to another)
+| from | to | what |
+|---|---|---|
