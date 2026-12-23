@@ -97,7 +97,7 @@ module.exports = {
       t.check("perf budget: ≤ " + 26 + " full-rig peds, the crowd tick ≤ 2 ms", ci2.near <= 26 && ci2.ms <= 2, `${ci2.near} near, ${ci2.ms} ms`);
       await t.shot("crowd-street");
       // a honk → somebody yells; a speeding car → they scatter
-      // (somebody who is OUT: in the rain, one night in ten here, half the walkers stay in — the first of the list too: 1 red in 10)
+      // (somebody who is OUT: in the rain half the walkers stay in)
       // (the horn reaches folks within 26 m — stop the car in the lane beside a walker first: the perf spot may have nobody near)
       await g(`(() => { const C = ctx.homes.debug.CR, PL = ctx.town.debug.PL, p = C.peds.find(q => q.kind === "walker" && q.out && !q.quiet && !q.blk && q.st && q.st.a1 - q.along > 30 && q.along - q.st.a0 > 30); if (!p) return false;
         const c = ctx.town.debug.pt(p.st.name, p.along - p.dir * 8, p.side * 1.75), h = p.dir > 0 ? p.st.h : p.st.h + Math.PI;
@@ -108,15 +108,21 @@ module.exports = {
       t.check("a honk: the nearest folks yell", (await evs(/homes:honked/)).length > 0);
       // a walker on the road's edge, her car 5 m behind it in the same direction at 14 m/s — in the travel lane
       // (d ±1.75: the parking lane is lined with minivans now, and a parked one would stop her dead)
-      await g(`(() => { const C = ctx.homes.debug.CR, PL = ctx.town.debug.PL, p = C.peds.find(q => q.kind === "walker" && q.out && !q.quiet && !q.blk && q.st && q.st.a1 - q.along > 30 && q.along - q.st.a0 > 30); if (!p) return false;
-        p.flee = null; p.lat = p.st.curb + 0.4; p.want = p.lat;
-        const c = ctx.town.debug.pt(p.st.name, p.along - p.dir * 5, p.side * 1.75), h = p.dir > 0 ? p.st.h : p.st.h + Math.PI;
-        C.said = 0;     // (the honk above just yelled: the crowd's one-voice-at-a-time cooldown would mute the AAH!)
-        ctx.car.place(PL.ORIGIN.x + c.x, PL.ORIGIN.z + c.z, h); ctx.car.vx = Math.sin(h) * 14; ctx.car.vz = Math.cos(h) * 14; ctx.car.vF = 14; window.__sc = p.id; return true; })()`);
-      // (a jump aside lasts 0.75 s — on a slow software-GL frame that's only a couple of frames: watch each one)
-      let fled = false;
-      for (let k = 0; k < 8 && !fled; k++) { await t.frames(1); fled = (await evs(/homes:scatter/)).length > 0 || await g(`ctx.homes.debug.CR.peds.some(p => p.flee)`); }
-      t.check("a speeding car: peds scatter (AAH!)", fled, await g(`JSON.stringify((p => p && { out: p.out, dist: +Math.hypot(p.x - ctx.car.pos.x, p.z - ctx.car.pos.z).toFixed(1), v: +ctx.car.speed.toFixed(1), sky: ctx.atmos && ctx.atmos.weather })(ctx.homes.debug.CR.peds.find(p => p.id === window.__sc)))`));
+      // (another walker when the car was dropped onto something solid: stopped dead, it isn't a speeding car — that was the 1 red in 10 to 15)
+      let fled = false, tries = 0, sc = null;
+      for (; tries < 6 && !fled; tries++) {
+        const put = await g(`(() => { const C = ctx.homes.debug.CR, PL = ctx.town.debug.PL, p = C.peds.filter(q => q.kind === "walker" && q.out && !q.quiet && !q.blk && q.st && q.st.a1 - q.along > 30 && q.along - q.st.a0 > 30)[${tries}]; if (!p) return false;
+          p.flee = null; p.lat = p.st.curb + 0.4; p.want = p.lat;
+          const c = ctx.town.debug.pt(p.st.name, p.along - p.dir * 5, p.side * 1.75), h = p.dir > 0 ? p.st.h : p.st.h + Math.PI;
+          C.said = 0;     // (the honk above just yelled: the crowd's one-voice-at-a-time cooldown would mute the AAH!)
+          ctx.car.place(PL.ORIGIN.x + c.x, PL.ORIGIN.z + c.z, h); ctx.car.vx = Math.sin(h) * 14; ctx.car.vz = Math.cos(h) * 14; ctx.car.vF = 14; window.__sc = p.id; return true; })()`);
+        if (!put) break;
+        // (a jump aside lasts 0.75 s — on a slow software-GL frame that's only a couple of frames: watch each one)
+        for (let k = 0; k < 8 && !fled; k++) { await t.frames(1); fled = (await evs(/homes:scatter/)).length > 0 || await g(`ctx.homes.debug.CR.peds.some(p => p.flee)`); }
+        sc = await g(`(p => p && { out: p.out, dist: +Math.hypot(p.x - ctx.car.pos.x, p.z - ctx.car.pos.z).toFixed(1), v: +ctx.car.speed.toFixed(1) })(ctx.homes.debug.CR.peds.find(p => p.id === window.__sc))`);
+        if (!fled && sc && sc.v > 8.5) break;      // (it was going, and nobody jumped: that's a real failure)
+      }
+      t.check("a speeding car: peds scatter (AAH!)", fled, JSON.stringify({ tries, sc }));
       await g(`(ctx.car.vx = 0, ctx.car.vz = 0, ctx.car.vF = 0, true)`);
     });
 
