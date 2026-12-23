@@ -103,9 +103,10 @@ module.exports = {
       at(80); await wait(); const farT = tris(), farGreen = green(), farWheels = wheels(), tracked = C.FARTIER.copies.has(o);
       at(10); await wait(); const back = tris();
       c.scene.remove(o); G.tier = t0;
-      return { near, far: farT, back, farGreen, farWheels, tracked, copyOfLite: near > 13000 && near < 16000 };
+      const light = (await import("/3d/js/features/lulu/index.js")).NEW.on ? 1700 : 0;          // (the new Lulu in its seat is that much lighter than the little old one: 12,484 in all, 8,358 far)
+      return { near, far: farT, back, farGreen, farWheels, tracked, copyOfLite: near > 13000 - light && near < 16000 - light, light };
     })()`);
-    t.check("MEDIUM: a far copy of her car swaps to the far build (fewer triangles), keeps its paint + wheels, and swaps back near", far.tracked && far.copyOfLite && far.far < far.near - 2500 && far.far > 9500 && far.back === far.near && far.farGreen && far.farWheels === 4, JSON.stringify(far));
+    t.check("MEDIUM: a far copy of her car swaps to the far build (fewer triangles), keeps its paint + wheels, and swaps back near", far.tracked && far.copyOfLite && far.far < far.near - 2500 && far.far > 9500 - far.light && far.back === far.near && far.farGreen && far.farWheels === 4, JSON.stringify(far));
     // ── ctx.anim (core/anim.js on core/tween.js): a hinge really turns over time and ends where it should ──
     await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, d = new THREE.Object3D(); d.position.copy(c.foot.debug.F.pos); c.scene.add(d); window.__door = d; c.anim.hinge(d, "y", -1.5, { dur: 0.5 }); })`);
     await t.frames(6);
