@@ -118,20 +118,31 @@ Close set on 0fa9540dc: 93 of 95 at once; then 22 more files (the lens, coach, s
 `camfix` driveway (red on main 5 runs of 5, here 4 of 5) · `jerusalem` tram's next stop (red on main) · `careersmafia` back out of the shop (main 1 of 5; here 2 of 8) ·
 `careers2` (the clerk's random form) and `qaweekend` "no coins out of honking" (a hitchhiker + a first-time bonus fell into its count): red once here, green on the next run, not seen red on main in one run.
 
+## PART 7 (2026-12-23): the traffic stop, the coach, the halva, her own bed
+**The traffic stop** (landed: d25b31bc). The lens stood behind the officer and looked at Lulu's back; upright he was off the side. Now from past her front wing, both faces in,
+above the answers too; she looks up at him (`banter.listen`), with her own face in the box whenever she talks from the car. In a borrowed truck or bus: along its side. Test `stoplook`.
+**The coach, Lakewood → Brooklyn at night, played whole.** It was dark grass for six minutes: no window, no seat, no passengers, not even Lulu, voices from nowhere. Now `coach/cabin.js`:
+her at her window with the others behind her, the lens goes to whoever speaks, 11 little scenes (+ the lines other features give Shimon, + one tale about her), once the coach from outside.
+Also: ✋ says how many minutes are left · the nap left her 90 s to sit through, now she wakes on the ramp · Shimon could shout "Lakewood!" in Brooklyn · the coach vanished beside her ·
+the road's coins spun through the floor · **"SOMEONE'S AT YOUR CAR! Run back, quick!"** came up five miles away (`heist`: only within 90 m now) · the ✋ label ran off an upright screen. Test `coachride`.
+**The halva, with a real flight** (ask → JFK → the cabin → Ben Gurion → the shuk → back → customs → Glatt Mahal; skipped by code: driving to JFK and home, waiting for the gate).
+The Map said "the end of the shuk" to the last, and nobody said what's next: favors have `stage` now. The cashier heard nothing though she stands beside Mr. Pinter: thanks in the same room.
+Shira: "you bought NOTHING?" over full bags · the shuk's light stood "715 m, leave Midwood" at Ima's porch (`pins`: cleared when she lands) · Ima's list had "0.6 mi back" + an arrow
+in rooms and in the plane · every long ✋ takes a second line upright (`style3d.css`). Test `halva` (a flight's own steps are `abroad`'s).
+**The bed in a house of her own, by eye:** five beds + the first night's mattress, both ways up. She and her blanket floated 40 cm over the mattress: the height is measured now (`perks/home.js › bedTop`).
+The canopy's post stood before her face, a wide screen was too far away, her line about the empty house came up over her asleep. Test `ownbed`.
+**Tests:** TESTS_HERE
+
 ## HAND-OVER (for the next session)
-**From the coordinator (2026-12-23, after reading part 6):** f28a6b82 lands with engine batch 4 (which cures `camfix`). Merge `origin/main` once it is there, before building.
-In order: `carton` with a real flight · the coach ride + the road back at night · the bed in a house of her own, by eye (upright + sideways; she has a blanket now, `evening` checks it) ·
-the traffic stop (`features/law`, road is finished, so it's ours): the lens looks at Lulu's back and the officer talks off the picture.
 **Rule:** any pose where the lens can stand at her feet gets a check or a picture for what it sees from there (lying down, she was seen toward an open hem).
 
 **Left, best first**
-1. `carton` with a real flight: still only asked + thanked.
-2. The coach ride itself and the road back at night (the stop was played, not the ride); an evening that ends in a house of her own (the bed there uses the same code, seen only in Ima's house).
-3. Seen, not fixed (road's): in a traffic stop the lens looks at Lulu's back past the cruiser, the officer talks off the picture. Leaving Pizza Shmizza the line stands between her and the lens.
-   Lulu sleeps with her eyes open (the model has no lids). East Midwood Lanes' window shows groceries (newlook).
-4. `playershops` orders have no distance on their line, so no arrow. Labels in CAPS on the street that name the thing.
-5. A page to play in: `scripts/tests3d/zz_repl.js` (kept out of git by `.git/info/exclude`): code over HTTP; A* over `ctx.unstuck.normal`; a driver over `plan.js › pathNodes` that brakes and
+1. A coach ride by day, with a friend, and on LOW (two passengers): the scenes fall back to the snack lady there; not looked at. The other favors with a trip in them (`nephew`, `sign`, `card`) have no `here` line.
+2. Leaving Pizza Shmizza the line stands between her and the lens. Lulu sleeps with her eyes open (the model has no lids). East Midwood Lanes' window shows groceries (newlook).
+3. `playershops` orders have no distance on their line, so no arrow. Labels in CAPS on the street that name the thing.
+4. A page to play in: `scripts/tests3d/zz_repl.js` (kept out of git by `.git/info/exclude`): code over HTTP; A* over `ctx.unstuck.normal`; a driver over `plan.js › pathNodes` that brakes and
    backs out; the exit by `ctx.town.debug.rampRoute`; `Date` shifted by an init script, then boot again; `testclock.js › TC.idleMs = 1e9` so the game waits while you think. State = `"interior"` before you trust `__interiors.room`.
+   Clear localStorage before each boot (an arrest in one try put the next one in court). A room's bubbles are painted on a canvas: hook `interiors/fx.js › Bubbles.say`.
 
 **Left from part 4 (1 = mostly done above)**
 1. The rest of the evening, by real walking and driving: the highway, Lakewood, a side job from start to end, the coach, the phone's Messages, night and bed. Four more flaws at least.
