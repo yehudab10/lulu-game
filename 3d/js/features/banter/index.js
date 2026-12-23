@@ -16,7 +16,7 @@
 import { ctx, on, hook, wrapAngle } from "../../core/ctx.js";
 import { quiet, knobs } from "./util.js";
 import { updateBubbles, setHeadSource, bubbleRects, npcBubble, luluBubble, hideLulu } from "./bubbles.js";
-import { headWorld, rigInfo, gesture, lookAt, flinch, jolt } from "./rig.js";
+import { headWorld, rigInfo, gesture, lookAt, listen, driverFace, flinch, jolt } from "./rig.js";
 import { tickLulu, say, luluState, CAT } from "./lulu.js";
 import { tickNpc, npcState, forceReply, forcePed, npcPeds, npcArms } from "./npc.js";
 import { tickBillboards, bbState, forceBillboard, billboards, placeAt, staticAdIds } from "./billboards.js";
@@ -76,7 +76,7 @@ ctx.banter = {
     bubble(text, target, opts = {}) { return !!npcBubble(text, target, opts); },
     ped() { forcePed(); return npcPeds.filter(p => p.on).length; },
     rects: () => bubbleRects(),
-    gesture, lookAt, flinch, jolt,
+    gesture, lookAt, listen, driverFace, flinch, jolt,
     /** The driver rig and its current pose (tests: does she move?). */
     pose() {
         const R = rigInfo();
