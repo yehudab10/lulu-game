@@ -107,7 +107,7 @@ function build(rt) {
     rt.wait(1.6).then(() => { if (!rt.disposed && !rt.busy) rt.bubble(L.enter, rt.lulu.obj, 3); });
     rt.hot({ id: "nissim", x: 0.95, z: -2.8, r: 1.5, who: "nissim", label: "🍽️ Ask Nissim for a table", action: ask });
     for (const k of Object.keys(TABLES)) { const c = chairOf(TABLES[k]); rt.hot({ id: "sit:" + k, x: c.x + (k === "kitchen" ? -0.75 : 0.75), z: c.z, r: 1.0, label: "🪑 Sit down", action: r => dinner(r, k, true) }); }
-    const nextP = pool(L.photos); rt.hot({ id: "photos", x: W / 2 - 1.0, z: -0.5, r: 1.0, label: "🖼️ The wall of photographs", action: r => r.say("", S.n > 0 ? L.photoHers : nextP(), { emoji: "🖼️", color: PAL.teal }) });
+    const nextP = pool(L.photos); rt.hot({ id: "photos", x: W / 2 - 1.0, z: -0.5, r: 1.0, label: "🖼️ Look at the photographs", action: r => r.say("", S.n > 0 ? L.photoHers : nextP(), { emoji: "🖼️", color: PAL.teal }) });
     rt.hot({ id: "flora", x: 0.1, z: 2.85, r: 0.95, who: "flora", label: "👵 Talk to Savta Flora", action: r => r.say(FLORA, pick(L.flora), { emoji: "👵", color: "#7B1F3A", person: r.byId.flora }) });
 }
 function drawPhotos(g, w, h, her) {
