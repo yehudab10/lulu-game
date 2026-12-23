@@ -27,6 +27,7 @@ module.exports = {
     await btn("try"); await t.until(`(() => { const d = __interiors.room.lulu.doll; return d && d.look && d.look.parts.some(p => p[0] === "jw:n2"); })()`, "they are on her", 10000); await t.frames(50);
     const m = await g(`(() => { const r = __interiors.room, d = r.lulu.doll, c = r.set.camera.position, o = r.lulu.obj.position; let n = 0; r.lulu.obj.traverse(x => { if (x.isMesh) n++; }); return { level: d.level, meshes: n, tris: d.g.geo.index.count / 3, dist: Math.hypot(c.x - o.x, c.z - o.z), y: c.y, own: ${J}.owns("n2") }; })()`);
     t.check("the mirror: large, from in front, never from below; still one mesh; not hers yet", m.level === 0 && m.meshes === 1 && m.dist < 1.9 && m.y > 1.3 && !m.own, JSON.stringify(m)); await shot("mirror-pearls");
+    t.check("what she says at the mirror is in the card, not over her face", await t.L(`document.querySelector(".jw-bar .her").textContent.length > 3`) && await g(`!__interiors.room.bubbles.list.some(b => b.at === __interiors.room.lulu.obj)`));
     await btn("ask"); await t.frames(45); t.check("he sighs, then the number", /2,200/.test(await barTxt()), await barTxt());
     await g(`${J}.debug.shop.force.less = true`); await btn("less"); await t.frames(5); t.check("he comes down once", /2,020/.test(await barTxt()), await barTxt()); await btn("less"); t.check("…only once", /2,020/.test(await barTxt()));
     const c0 = await g(`ctx.jewels && (await import("/3d/js/core/save.js")).wallet.coins`.replace("await import", "0, window.__sv = await import")).catch(() => null); void c0;

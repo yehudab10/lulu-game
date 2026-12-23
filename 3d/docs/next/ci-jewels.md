@@ -35,3 +35,6 @@ Tests: `jewels`, `jewelsworn`, `jewelsstreet`, `jewelsrules`, `jewelsmoney`, `je
 - The five-limb Lulu in the theater's costumes wears none (her costume covers it).
 - Art gallery / rich crimes / yacht can read `ctx.jewels.worth()` and `shine()`; an insurance fraud story belongs to `features/robbery/links.js` (Nebech Mutual), not here.
 - A friend can't see her try a piece on in the mirror (only what she's bought).
+
+**After the landing-1 review (fixed in landing 2):** a ring no longer counts as a new outfit for the cops or the van (`purpose/look.js › clothesKey`, checks in
+`purpose1` 4b/4c); 20,000+ coins of jewelry gives her away; what she says at the mirror is in the card (`.jw-bar .her`), never over her face.

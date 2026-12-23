@@ -21,6 +21,7 @@ export const NOTICE = {
 };
 /** the pickpocket has seen it (underworld's, through ctx.jewels.thief) */
 export const THIEF = {
+    cops: ["New coat, same {p}. They'd know {p} from a HELICOPTER.", "Nobody's looking at the coat, Lulu. They're looking at {p}. Take it OFF."],
     warn: ["Sweetheart! He's looking at your {p}!", "Lulu, your {p}! Behind you!", "That one's not admiring your {p}, honey. That one's PRICING it."],
     reach: "He's reaching for {p}!", stole: "🫳 He took {p}!", ran: "He's got {p}!",
     hers: ["MY {P}! THAT'S MY {P}!", "Come BACK here! That's not even your COLOR!", "That's on LOAN from my FUTURE!"],

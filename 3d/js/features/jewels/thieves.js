@@ -20,4 +20,6 @@ export const thief = {
     hers: E => fill(pick(L.hers), pieceOf(E.jewel.id).name),
     back(id, by) { const o = S.own[id]; if (!o || o.at !== "gone") return false; delete o.at; delete o.since; delete o.found; putOn(id, "back"); emit("jewels:back", { id, by }); const F = ctx.foot; setTimeout(() => { try { if (F && F.obj && F.say) F.say(F.obj, fill(L.back[by] || L.back.other, pieceOf(id).name), 3); } catch (e) { /* she got in a car */ } }, 1300); return true; },
 };
+/** …and so do the cops: a new coat fools nobody under THAT (features/purpose/look.js) → her line, or "" */
+export const giveaway = () => { const w = Object.values(worn()).map(pieceOf).filter(p => p && p.price >= 20000).sort((a, b) => b.price - a.price)[0]; return w ? fill(pick(L.cops), w.name) : ""; };
 export const thievesDebug = { T, mark };

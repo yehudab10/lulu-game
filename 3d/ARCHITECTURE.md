@@ -7037,6 +7037,9 @@ Plan + hand-over: `3d/docs/next/ci-jewels.md`.
 * **A piece's record** (`store("jewels").own[id]`): { paid, eng, loose, ins (the played day it runs out), at: "held" (his safe) | "gone" (a thief), since, found, fake, known: "glass" | "real", hot, his }.
   `S.days` = days she played (`business.js › newDay`: loans, insurance, clasps, what turned up; `DAY` / `LOOK` take more from other files). `S.ban` = his door stays shut until that day.
 * **The pickpocket** asks `ctx.jewels.thief` { tempt, warn, title, lift, hers, back } (underworld/pickpocket.js, marked 💎): `E.jewel` instead of `E.stolen`.
+* **A new look is her CLOTHES** (`purpose/look.js › clothesKey`): the disguise and `ctx.purpose.lookKey()` compare the outfit without `jw`, so a ring on or off never
+  sheds heat or the van. The other way it counts: `ctx.jewels.giveaway()` (a worn piece ≥ 20,000 coins → her line) and the change fools nobody until it is off.
+* **Her computer** (optional, `ctx.computer.evidence`): glass passed as real and a piece lifted from the case leave a record (`by: "jewels"`); a sentence for it answers them.
 * **His case** writes the job through `ctx.rob.debug.record({ place: "karatnik@manhattan", … })`, the cop through `copOutside`; its court lines are one row on robbery's `COURT`. Booked → what is `hot` is evidence.
 * Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try` · `jewels:stolen` · `jewels:back` · `jewels:sold` · `jewels:loan` · `jewels:insured` · `jewels:claim` · `jewels:case` · `jewels:coat`.
 

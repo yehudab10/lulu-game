@@ -17,7 +17,7 @@ import { openBox, NOTES } from "./box.js";
 import { picture } from "./show.js";
 import { businessDebug, letter } from "./business.js";
 import { noticeDebug } from "./notice.js";
-import { thief, thievesDebug } from "./thieves.js";
+import { thief, giveaway, thievesDebug } from "./thieves.js";
 import { crookedDebug } from "./crooked.js";
 import { bagDebug } from "./bag.js";
 if (SWITCH.on) {
@@ -28,6 +28,6 @@ if (SWITCH.on) {
 }
 ctx.jewels = {
     get on() { return ST.on(); }, pieces: PIECES, piece: pieceOf, worn: ST.worn, code: ST.code, worth: ST.worth, carats: ST.carats, shine: ST.shine, owns: ST.has, count: () => (ST.on() ? ST.owned().length : 0),
-    openBox, give: ST.give, putOn: ST.putOn, takeOff: ST.takeOff, wear: ST.wear, picture, enter: street.enter, ready, addBusiness, addRoomHook: f => HOOKS.push(f), thief, hangNear: (o, c) => hang(o, c, 0),
+    openBox, give: ST.give, putOn: ST.putOn, takeOff: ST.takeOff, wear: ST.wear, picture, enter: street.enter, ready, addBusiness, addRoomHook: f => HOOKS.push(f), thief, giveaway, hangNear: (o, c) => hang(o, c, 0),
     debug: { S: ST.S, ST, STATS, shop: shopDebug, street, NOTES, hang, biz: businessDebug, notice: noticeDebug, thieves: thievesDebug, crooked: crookedDebug, bag: bagDebug },
 };
