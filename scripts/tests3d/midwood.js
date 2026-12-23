@@ -107,6 +107,9 @@ module.exports = {
       await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(120), true)`);
       const E = await g(`ctx.town.debug.exitAhead(560, "midwood")`);
       t.check("a Midwood exit can be planned right ahead", typeof E === "number", String(E));
+      // (the landmarks of 2026-12-23: a planned ramp ended in the river. The two real exits stand on fixed metres: 5 laps of them)
+      const wet = await g(`(() => { const L = ctx.landmarks; if (!L || !L.on) return null; const out = []; for (let k = 0; k < 5; k++) for (const id of ["midwood", "lakewood"]) { const s = ctx.town.exitOf(id, k * 16000 + 100); if (L.busy(s - 300, s + 520)) out.push([id, s]); } if (L.busy(${E} - 300, ${E} + 520)) out.push(["planned", ${E}]); return out; })()`);
+      if (wet) t.check("no exit's ramp meets the river, the tunnel or the viaduct", wet.length === 0, JSON.stringify(wet));
       await g(`(() => { const r = ctx.world.road, s = ${E} - 380, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.vx = Math.sin(p.h) * 2; ctx.car.vz = Math.cos(p.h) * 2; return true; })()`);
       await t.frames(20);
       await t.shot("exit-gantry");
@@ -315,6 +318,10 @@ module.exports = {
           const O = ctx.town.debug.PL.ORIGIN;
           if (dist > 45 && ctx.town.debug.sightBlocked(cam.x - O.x, cam.z - O.z, c.x - O.x, c.z - O.z)) continue;
           near++;
+          // (farther off, the vans are drawn many at a time: then one of the two shared draws has to have one standing right here)
+          if (!shown(c.obj)) { const V = ctx.camera.position.constructor, M = ctx.camera.matrixWorld.constructor, m = new M(), v = new V(); let there = false;
+            ctx.scene.traverse(o => { if (there || !o.isInstancedMesh || !/^town(Low|Lod)Cars$/.test(o.name) || !shown(o)) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); if (Math.hypot(v.x - c.x, v.z - c.z) < 2.5) { there = true; break; } } });
+            if (there) continue; }
           let meshes = 0, ok = 0;
           c.obj.updateMatrixWorld(true);
           c.obj.traverse(o => { if (!o.isMesh) return; meshes++; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere.clone().applyMatrix4(o.matrixWorld);

@@ -5,6 +5,7 @@
 // (car.addHairStyle) and on foot (luluPerson_<style> models).
 // Entered from the road (pull into the pink lot and stop) or on foot through
 // ctx.interiors.salon (the foot feature shows the door).
+import { drapeCape, restHands } from "../lulu/cape.js";
 import { ctx, on, emit, registerState, setState, addActor, rand, css } from "../../core/ctx.js";
 import { registerModels, ensureModels } from "../../models.js";
 import { makeSet, makeRoom, textPlane } from "../../core/sets.js";
@@ -345,7 +346,7 @@ registerState("cameosSalon", {
             p.obj.position.set(0, 0.08, -2.2);
             p.obj.rotation.y = Math.PI;      // facing the mirror
             const cape = prop("cameos_salonProps", "Cape");
-            onBody(p, cape, [0, 1.3, 0]);
+            onBody(p, cape, [0, 1.3, 0]); p.cape = cape;
             set.add(p.obj);
             S.lulus[st.style] = p;
         }
@@ -368,7 +369,7 @@ registerState("cameosSalon", {
         closeDialog();
         H.hideScreen(); sidePanel(false); chips([]); clearCaptions();
         if (salon && salon.lulus) {
-            for (const p of Object.values(salon.lulus)) { set.scene.remove(p.obj); p.hairMats.forEach(m => m.dispose()); }
+            for (const p of Object.values(salon.lulus)) { set.scene.remove(p.obj); p.hairMats.forEach(m => m.dispose()); if (p.draped) p.cape.traverse(o => { if (o.userData.draped) { o.geometry.dispose(); o.material.dispose(); } }); }
             set.scene.remove(salon.fabio.obj);
             for (const f of salon.foils) f.parent && f.parent.remove(f);
         }
@@ -383,6 +384,8 @@ registerState("cameosSalon", {
         if (S.onFocus) S.onFocus(H.currentFocus());
         const lulu = S.lulus[S.preview || S.style];
         for (const p of Object.values(S.lulus)) p.update(dt, { sit: true, cheer: S.cheer > 0, talk: S.luluTalk });
+        for (const p of Object.values(S.lulus)) if (p.doll && !p.draped && (p.sat = (p.sat || 0) + 1) > 6) { p.draped = drapeCape(p, p.cape); break; }          // (the new Lulu: over her knees, whatever she wears)
+        if (lulu.draped) { S.rest = clamp((S.rest ?? 1) + (S.cheer > 0 ? -4 : 2) * dt, 0, 1); restHands(lulu, lulu.cape, ease(S.rest)); }
         S.cheer = Math.max(0, S.cheer - dt);
         // Fabio: snip-snip, sway, and a little dance while the colour takes
         const fab = S.fabio;

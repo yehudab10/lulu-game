@@ -227,6 +227,7 @@ export class CarVisual {
         this.hairMats = [];
         for (const h of hairs) h.traverse(o => { if (o.isMesh && o.material.name === "Hair") { o.material = o.material.clone(); this.hairMats.push(o.material); } });
         this.styleKey = null;                               // (the salon piece went with the old model: setStyle re-adds it)
+        this.wearKey = null;                                // (…and her clothes: setOutfit)
         if (this.hairStyle) this.setStyle(this.hairStyle);
         this.decorKey = null;                               // (her bling too: setDecor re-adds it)
         if (this.decorId) this.setDecor(this.decorId);
@@ -302,6 +303,14 @@ export class CarVisual {
             for (const h of hairs) h.visible = has ? h.name.startsWith("Hair_sheitel") : h === hairs[0];
         }
     }
+    /** What she has on (clothes' compact ids), at the wheel too — the new Lulu only (ctx.lulu.inCar: lulu/little.js); today's wears the
+     *  same in every car. Cheap every frame: something happens only when it changes, or once its shapes have come. */
+    setOutfit(ot) {
+        const W = ctx.lulu && ctx.lulu.inCar; this.outfit = typeof ot === "string" ? ot.slice(0, 160) : ""; if (!W || !ctx.clothes) return;
+        const key = this.outfit + "|" + (this.styleKey ? this.hairStyle : ""); if (key === this.wearKey) return;
+        const sleeve = W.dress(this.model, this.outfit, this.styleKey ? this.hairStyle : "sheitel"); if (!sleeve) return;
+        this.wearKey = key; if (sleeve !== this.sleeve) { this.sleeve = sleeve; const a = this.arm.children[0]; if (this.sleeveMat) this.sleeveMat.dispose(); a.material = this.sleeveMat = armParts().sleeveMat.clone(); a.material.color.set(sleeve); }
+    }
     /** Her bling decoration (garage DECOR id; null = none) at its anchor, like her own car. Cheap every frame: it
      *  rebuilds only when the id changes or the decorations' model finishes loading. */
     setDecor(id) {
@@ -323,6 +332,7 @@ export class CarVisual {
     }
     /** Per frame: speed (m/s), steer −1..1, flags {brake, boost, wave}, accel/lat for body roll. */
     animate(dt, speed, steer, brake, boost, accel = 0, lat = 0) {
+        if (this.outfit != null) this.setOutfit(this.outfit);         // (the lobby says it once, her clothes may come later)
         if (this.decorObj) animateDecor(this.decorObj, dt, null);     // (the dice sway, the bow wobbles, neon pulses)
         this.steer += (steer - this.steer) * Math.min(1, dt * 10);
         this.roll += speed * dt / WHEEL_R;
@@ -350,7 +360,7 @@ export class CarVisual {
     dispose() {
         this.root.removeFromParent();
         for (const m of this.taillights) m.dispose();
-        this.flameMat.dispose();
+        this.flameMat.dispose(); if (this.sleeveMat) this.sleeveMat.dispose();
         if (this.decorObj) disposeDecor(this.decorObj);
     }
 }
@@ -485,7 +495,7 @@ export function updateCars(dt, show, decorate, frameOf) {
         if (rc.v.skin !== p.sk) rc.v.setSkin(p.sk);
         rc.v.setLook(p.x && Array.isArray(p.x.ev) ? p.x.ev : null, p.x && Array.isArray(p.x.cc) ? p.x.cc : null);
         if (p.hc) rc.v.setHair(p.hc);
-        rc.v.setStyle(p.hs);
+        rc.v.setStyle(p.hs); rc.v.setOutfit(p.x ? p.x.ot : rc.v.outfit);          // (no extras in this one: she keeps what she had on)
         rc.v.setDecor(p.dc);
         setForm(rc, p);
         if (emoteFn) { try { emoteFn(rc, p); } catch (e) { console.error("[party] emote", e); } }
