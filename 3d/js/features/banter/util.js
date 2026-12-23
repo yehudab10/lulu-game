@@ -5,7 +5,7 @@
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { spatial } from "../../audio.js";
+import { spatial, sharedAudio, sharedOut } from "../../audio.js";
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -91,17 +91,17 @@ export function nightness() {
     return clamp((2.4 - L.sun.intensity) / 1.5, 0, 1);
 }
 
-// ── a tiny synth for the other drivers' horns (own context, like garage/sound.js) ──
+// ── a tiny synth for the other drivers' horns (audio.js › sharedAudio) ──
 let ac = null, out = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.5;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;

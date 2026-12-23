@@ -6,7 +6,7 @@
 import { spatial, initSpatial } from "./spatial.js";
 export { spatial };
 
-let ctx = null, master = null, sfxBus = null, uiBus = null, limiter = null;
+let ctx = null, master = null, sfxBus = null, uiBus = null, limiter = null, shareBus = null;
 let lastCoinAt = -1e9;
 /** The UI bus level: its loudest sound peaks ~6 dB under the horn (scripts/uisfx-table.js renders through it). */
 export const UI_LEVEL = 1.8;
@@ -40,7 +40,7 @@ export function unlockAudio() {
     if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        ctx = new AC();
+        ctx = window.__lulu3dAC || new AC();          // (made by her tap on the loading screen's ▶ PLAY: index.html)
         master = ctx.createGain();
         master.gain.value = muted ? 0 : 0.9;
         // a gentle safety limiter on everything WebAudio plays (ci/uisound): above −6 dBFS it squeezes 4:1 with a soft
@@ -57,6 +57,10 @@ export function unlockAudio() {
         uiBus = ctx.createGain();                  // the interface's sounds (core/uisfx.js): under the sfx level + Sound off
         uiBus.gain.value = UI_LEVEL;
         uiBus.connect(sfxBus);
+        shareBus = ctx.createGain();               // the features' own little synths (sharedOut below): at the level they had by themselves
+        shareBus.gain.value = 1 / 0.9;
+        shareBus.connect(master);
+        const wake = ctx.resume.bind(ctx); ctx.resume = () => (held ? Promise.resolve() : wake());      // (a feature may wake it up, but never under an ad)
         noiseBuf = makeNoise();
         buildEngine();
         buildWind();
@@ -68,6 +72,15 @@ export function unlockAudio() {
     if (musicOn && music && music.paused) music.play().catch(() => {});
     probeVolume();
 }
+
+/**
+ * ONE AudioContext for the whole game (ci/polish-engine, 2026-12-23). 23 features had each opened their own: a sound thread
+ * apiece (battery), no safety limiter over them all together, deaf to an ad's hold, and an iPhone lets a page have only a
+ * few: the ones opened later stayed silent. A feature with a synth of its own takes these two:
+ *   sharedAudio() → the context, or null (nobody has tapped yet: nothing could sound) · sharedOut() → where its own gain goes
+ */
+export function sharedAudio() { return ctx; }
+export function sharedOut() { return shareBus; }
 
 function buildEngine() {
     const out = ctx.createGain();

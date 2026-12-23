@@ -1,8 +1,8 @@
-// features/atmos/sfx.js — synthesized weather + wildlife sounds (own small
+// features/atmos/sfx.js — synthesized weather + wildlife sounds (on the shared
 // AudioContext, like the journey's): a rain loop, thunder, bird chirps and wing
 // flutters, the banner plane's little propeller. Silent while muted, paused or
 // skipping a cutscene, and before core audio has been unlocked by a gesture.
-import { audio } from "../../audio.js";
+import { audio, sharedAudio, sharedOut } from "../../audio.js";
 import { ctx as game } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 
@@ -12,11 +12,11 @@ const loops = {};
 function get() {
     if (!audio.ready) return null;
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
         try {
-            ac = new AC();
-            out = ac.createGain(); out.gain.value = 0.8; out.connect(ac.destination);
+            ac = AC;
+            out = ac.createGain(); out.gain.value = 0.8; out.connect(sharedOut());
             const n = ac.sampleRate * 2;
             white = ac.createBuffer(1, n, ac.sampleRate);
             brown = ac.createBuffer(1, n, ac.sampleRate);

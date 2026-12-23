@@ -2,12 +2,11 @@
 // loudness and pitch follow the nearest cruiser — a touch of Doppler), the
 // cuffs, the gavel, the mugshot camera, lock pins, a K9 bark, womp-womp…
 //
-// The core audio module doesn't expose its AudioContext, so the law feature
-// keeps a tiny one of its own. It's created lazily once the core audio is
-// unlocked (a user gesture has happened by then) and follows the Sound setting.
+// On the game's one AudioContext (audio.js › sharedAudio), once a user gesture
+// has unlocked it; it follows the Sound setting.
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
-import { audio } from "../../audio.js";
+import { audio, sharedAudio, sharedOut } from "../../audio.js";
 
 let ac = null, out = null, siren = null, noise = null;
 
@@ -15,12 +14,12 @@ function ready() {
     if (ctx.TEST || ctx.skipping) return false;
     if (!ac) {
         if (!audio.ready) return false;
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return false;
-        try { ac = new AC(); } catch (e) { return false; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = 0.8;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
         const len = ac.sampleRate;
         noise = ac.createBuffer(1, len, ac.sampleRate);
         const d = noise.getChannelData(0);

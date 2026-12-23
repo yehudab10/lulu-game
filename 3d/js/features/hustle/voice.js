@@ -21,6 +21,7 @@
 import { ctx, on } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import { CUES } from "./voicecues.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 const SRC = "assets/voice/lines.mp3";
 export const VOICE = { on: true, vol: 0.9, log: [] };      // (log: tests + "did the hook fire" — the last 30 lines asked for)
@@ -32,12 +33,12 @@ const quiet = () => !VOICE.on || save3d.sound === false || !!ctx.skipping || din
 
 function audio() {
     if (!ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { ac = new AC(); } catch (e) { return null; }
+        ac = AC;
         out = ac.createGain();
         out.gain.value = VOICE.vol;
-        out.connect(ac.destination);
+        out.connect(sharedOut());
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     if (!buf && !loading) {

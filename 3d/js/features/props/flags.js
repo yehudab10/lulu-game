@@ -41,5 +41,5 @@ function build() {
 function drop() { if (FL.group && FL.group.parent) FL.group.parent.remove(FL.group); FL.group = null; FL.town = null; }
 on("town:enter", build);
 on("town:leave", drop);
-hook("tick", dt => { U.uT.value += dt || 0; if (FL.group && !(ctx.town && ctx.town.active && ctx.town.id === FL.town)) drop(); });
+hook("tick", dt => { U.uT.value += ctx.stillInfo && ctx.stillInfo.on ? 0 : dt || 0; if (FL.group && !(ctx.town && ctx.town.active && ctx.town.id === FL.town)) drop(); });
 export const flags = FL;

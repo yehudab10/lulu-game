@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { C } from "../homes/crowd.js";
-import { outfit } from "./people.js";
+import { outfit, SCARVES } from "./people.js";
 import { NPC } from "../lulu/npc.js";
 import { models } from "../../models.js";
 import { lensOut } from "../../core/lensfolk.js";
@@ -28,6 +28,10 @@ export function takeCrowd(folk, { inside, may, lift }, toFrame) {
     /** The right arm as features/homes knows it (in the WORLD; its hand HANDS[look] below the shoulder): a dog's lead, a bag, a sign hang from the new body's own hand. */
     const back = new THREE.Matrix4().copy(toFrame).invert(), drop = new THREE.Matrix4(), un = new THREE.Matrix4().makeRotationZ(-27 * Math.PI / 180);
     const handOf = (s, look) => { s.boneMatrix("fingR", arm); return arm.multiply(un).multiply(drop.makeTranslation(0, HANDS[look] || 0.47, 0)).premultiply(back); };
+    /** What HANGS from that hand (a shop's paper bag): the same place, but upright, facing as they do, whatever the wrist does. */
+    const bagOf = (s, look) => { s.boneMatrix("fingR", arm); v.setFromMatrixPosition(arm); return arm.makeRotationY(s.h).setPosition(v.x, v.y + 0.055, v.z).multiply(drop.makeTranslation(0, HANDS[look] || 0.47, 0)).premultiply(back); };
+    // (somebody who looks at a phone holds the new body's own, in the new hand: the town's isn't drawn as well)
+    const Ph = C.props.Phone; if (Ph && !Ph.abWas) { const was = Ph.abWas = Ph.add; Ph.add = function (o, ...a) { const m = on && mine.get(o); return m && m.ph ? -1 : was.call(this, o, ...a); }; undo.push(() => { if (Object.getPrototypeOf(Ph).add === was) delete Ph.add; else Ph.add = was; delete Ph.abWas; }); }
     for (const [look, kind] of Object.entries(LOOKS)) {
         const rig = C.rigs[look]; if (!rig || rig.abWas) continue; const was = { add: rig.add, posePerson: rig.posePerson, pose: rig.pose, begin: rig.begin }; rig.abWas = was; const held = new Map();
         rig.begin = function () { ticked = true; held.clear(); return was.begin.call(this); };
@@ -35,7 +39,8 @@ export function takeCrowd(folk, { inside, may, lift }, toFrame) {
             const host = on ? hostOf(owner) : null; let m = mine.get(owner), want = !!host && !host.spin && inside(host.x, host.z, !!m);
             if (host && !host.spin && !!m !== want && !host.stunt && (m || olds.get(owner) >= frame - 1) && !may(host.x, host.z)) want = !!m;          // (on the screen, near: as they are)
             if (want) {
-                if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, c = colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}, o = kind === "mail" ? uniform("homesMail", c) : outfit(kind, r, c); if (!o) return was.add.call(this, owner, colors, far); o.seed = r; o.crowd = true; const s = room(host) ? folk.spawn(o) : null; if (s) { m = { s, seen: frame, buddy: host !== owner, idle: r < 0.8 ? "idleA" : "idleB", pockets: r > 0.3 && r < 0.6, walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
+                if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, c = colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}, o = kind === "mail" ? uniform("homesMail", c) : outfit(kind, r, c); if (!o) return was.add.call(this, owner, colors, far); const texts = r > 0.9 && kind === "man"; if (texts) o.wear = [...o.wear, "phone"]; o.seed = r;          // (who walks along texting has a phone to do it on)
+                     o.crowd = true; const s = room(host) ? folk.spawn(o) : null; if (s) { m = { s, seen: frame, buddy: host !== owner, idle: r < 0.8 ? "idleA" : "idleB", pockets: r > 0.3 && r < 0.6 && !o.wear.includes("tails"), walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: texts }; mine.set(owner, m); } }
                 if (m) { m.seen = frame; m.d = host.dist || 0; m.wx = host.x; m.wz = host.z; const i = 1000 + held.size; held.set(i, { m, owner: host }); return i; }
             }
             if (m) { folk.drop(m.s); mine.delete(owner); }          // (today's figure from here on: not both by turns)
@@ -46,14 +51,15 @@ export function takeCrowd(folk, { inside, may, lift }, toFrame) {
             const step = moved > 1.2 ? 0 : moved, sp = step / Math.max(dt, 1e-3); m.sp = (m.sp || 0) + (sp - (m.sp || 0)) * Math.min(1, dt * 8);
             const talking = (m.buddy ? Math.sin(s.t * 0.9 + 2) > 0.2 : p.type === "pair" && Math.sin(s.t * 0.9 + 2) < -0.2) || p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
             if (p.type === "scooter" && !m.buddy) P.play(m.idle, 0.25); else if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" && !m.buddy ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
-            P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "scooter" && !m.buddy ? { L: [0.17, 0.74, 0.30], R: [-0.17, 0.74, 0.30] } : p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : m.pockets && m.sp < 0.12 && !talking && kindOf(p) && !busyWith(p) ? POCKETS : null;
+            const ph = !!p.phone && !m.buddy && m.sp < 0.12 && !(p.chatT > 0) && !talking && !p.stunt; if (ph !== !!m.ph) { m.ph = ph; if (!m.wear) m.wear = s.wear; s.dress(ph && !m.wear.includes("phone") ? [...m.wear, "phone"] : m.wear, s.colors, s.cells); }
+            P.over(ph && !(p.waveT > 0) ? "walkText" : p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "scooter" && !m.buddy ? { L: [0.17, 0.74, 0.30], R: [-0.17, 0.74, 0.30] } : p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : m.pockets && m.sp < 0.12 && !talking && kindOf(p) && !busyWith(p) ? POCKETS : null;
             // (ci/ruckus has them: its flight - turn, roll, squash - and its limbs, on the new body)
             const S = p.stunt; if (S) { s.root = (m.root || (m.root = new THREE.Matrix4())).multiplyMatrices(toFrame, root); s.root.elements[13] += up; P.angles = S.pose || null; P.lookT = 0; P.over(null); s.tick(dt, S.walk ? step : 0, { far: p.dist > 11, talk: false, mood: "oops" }); return handOf(s, look); } s.root = null;
             // (somebody busy with something a clip doesn't know: a book, a rake, a hose, a camera, a sign held up… the town's own angles for the arms, over these legs)
             const busy = !m.buddy && a && busyWith(p); if (busy) { const G = m.G || (m.G = {}); Object.assign(G, a); G.lean = a.bodyX || 0; G.legs = false; m.gw = Math.min(1, (m.gw || 0) + dt * 5); G.w = m.gw; P.angles = G; } else { if (m.gw > 0 && m.G) { m.gw = Math.max(0, m.gw - dt * 5); m.G.w = m.gw; } P.angles = m.gw > 0 ? m.G : null; }
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
             s.tick(dt, step, { far: p.dist > 11, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
-            return handOf(s, look);
+            return p.bagOn && !m.buddy && !ph ? bagOf(s, look) : handOf(s, look);
         };
         rig.posePerson = function (i, root, a) { return i >= 1000 ? go(i, root, a) : was.posePerson.call(this, i, root, a); };
         rig.pose = function (i, part, root, q, d) { if (i < 1000) return was.pose.call(this, i, part, root, q, d); return part === "Body" ? go(i, root) : part === "Arm_R" ? arm : null; };
@@ -77,7 +83,7 @@ const KID = /kid|dina|child|baby/i;
 export const childFigure = p => KID.test((p.obj && p.obj.userData.personKey) || "");
 /** WHO GETS A NEW BODY: the plain townspeople, and only one whose every part the new wardrobe has. A policeman, a story's own character (Ima, Heshy, a judge),
  *  a costume, an animal that walks on the people's rig: today's figure, whole. (by the model's name AND by what it is painted with: a new part on an old model = today's) */
-const PLAIN = /^(npc(man|woman|kid)|town\w*|homes(mail|delivery)|cameos(delivery|teen)|hustlecrew)$/;
+const UNIFORM = /mail|delivery|crew/i, PLAIN = /^(npc(man|woman|kid)|town\w*|homes(mail|delivery)|cameos(delivery|teen)|hustlecrew)$/;
 const HAS = new Set(["Skin", "Hair", "Top", "Bottom", "Shoes", "Eye", "EyeShine", "Mouth", "Cheek", "Tights", "Tie", "HatBand", "Hat", "Kippah", "Beard", "Glasses", "Vest", "Scarf", "Shades", "Badge", "Apron", "Gold", "White"]);
 const matsOf = tpl => { const m = {}; tpl.traverse(o => { if (o.isMesh) for (const q of [].concat(o.material)) m[q.name.replace(/\.\d+$/, "")] = q; }); return m; };
 export function fits(key, tpl) { if (!PLAIN.test(String(key || "").replace(/_/g, "").toLowerCase())) return false; const m = matsOf(tpl); return !!(m.Skin && m.Hair && m.Top && m.Eye) && Object.keys(m).every(n => HAS.has(n)); }
@@ -120,8 +126,8 @@ export function takeFolk(folk, { inside, may, lift }, frame) {
             if (on) for (const p of NPC.live) {
                 if (mine.has(p) || !p.bake || !p.obj.parent || !shown(p.obj)) continue; p.obj.getWorldPosition(v); if (!inside(v.x, v.z) || !plain(p) || !p.obj.children[0].layers.mask) continue;          // (mask 0: right at the lens, left out of this frame's picture — core/lensfolk.js puts the mask back; not a moment to take note of it)
                 if (p.seenOld && !may(v.x, v.z)) continue; p.seenOld = true;          // (new here: at once · seen as today's: when nobody's looking)
-                const key = p.obj.userData.personKey, t = tpl(p.bake); if (!t || !fits(key, t)) continue; const R = readModel(t, childFigure(p), key), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !(woman && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "text")) wait = "menu"; if (ARMS.some(k => p.limbs[k] && p.limbs[k].children.length) || p.idleRole) wait = "chat";
-                const s = folk.spawn({ wear: HOLDS[wait] ? [...R.wear, HOLDS[wait]] : R.wear, cells: Object.assign({}, R.cells, seed > 0.5 && R.cells.torso === 0 && !R.wear.includes("badge") ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }) }); if (!s) break;
+                const key = p.obj.userData.personKey, t = tpl(p.bake); if (!t || !fits(key, t)) continue; const R = readModel(t, childFigure(p), key), ck = p.bake.ck ? JSON.parse(p.bake.ck) : {}, seed = Math.abs(Math.sin(v.x * 12.9 + v.z * 7.1)), woman = R.wear.includes("skirt"), can = w => !((woman || R.wear.includes("tails")) && w === "pockets"); let wait = WAITS[turn++ % WAITS.length]; if (!can(wait)) wait = "bag"; if (R.build === "kid" && (wait === "phone" || wait === "text")) wait = "menu"; if (ARMS.some(k => p.limbs[k] && p.limbs[k].children.length) || p.idleRole) wait = "chat";
+                const s = folk.spawn({ wear: HOLDS[wait] ? [...R.wear, HOLDS[wait]] : R.wear, cells: Object.assign({}, R.cells, R.wear.includes("snood") ? { hat: Math.floor(seed * 40) % 4 } : {}, seed > 0.5 && R.cells.torso === 0 && !R.wear.includes("badge") ? { torso: 2 } : {}), build: R.build, seed, colors: Object.assign({}, R.colors, { top: ck.Top || R.colors.top, bottom: ck.Bottom || R.colors.bottom, hair: ck.Hair || R.colors.hair }, R.wear.includes("snood") && !UNIFORM.test(key) ? { acc: SCARVES[Math.floor(seed * 97) % SCARVES.length] } : {}) }); if (!s) break;          // (every model of a woman has the same teal scarf: on the street each has her own)
                 const m = { s, R, was: p.update, mask: p.obj.children[0].layers.mask, o: {}, at: null, wait, w: 0, G: { legs: false }, idle: { phone: "phone", chat: "idleB" }[wait] || "idleA" }; mine.set(p, m); p.obj.children[0].layers.mask = 0; s.pose.play(m.idle); s.pose.on[0].t = seed * 3;
                 p.update = function (d, o = {}) { m.o = o; const q = m.was.call(this, d, o); note(p, m); return q; };
             }
