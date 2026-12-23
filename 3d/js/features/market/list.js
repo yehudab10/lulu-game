@@ -1,4 +1,4 @@
-// features/market/list.js — 📝 IMA'S SHOPPING at Glatt Mahal (features/day's list item `glattmahal`): today's three things
+// features/market/list.js — 🛒 SOMEBODY ELSE'S SHOPPING at Glatt Mahal (Mrs. Fruchter's: purpose/asks.js › askShop, when she said yes): today's three things
 // (picked from the DATE — two friends on one date get the same three), which ones are in her cart, paid or not. Saved per
 // real day (store "market"): walking out and back in keeps what she picked; tomorrow starts clean.
 import { ctx } from "../../core/ctx.js";
@@ -19,12 +19,11 @@ export const SPOTS = [
     { x: -4.85, z: 0.0, ry: Math.PI / 2, hx: -4.0, hz: 0.0 },
 ];
 
-/** Is Ima's shopping on today's list, not done, and the day running (the store's switch on)? `ctx.day.active` is false when
- *  she said "not today", is home for dinner, or the day never started — then paying would tick nothing (the list only
- *  pays while it runs), so the rings, the bubble and the till's list total stay off too. */
+/** Is she doing somebody's shopping (she said yes, it isn't done; the store's switch on)? Without it there are no rings, no bubble
+ *  and nothing for this at the till. */
 export function onList() {
-    if (!SWITCH.on || !ctx.day || !ctx.day.list || !ctx.day.active) return false;
-    try { return ctx.day.list().some(x => x.id === LIST.id && !x.done); } catch (e) { return false; }
+    if (!SWITCH.on || !ctx.purpose || !ctx.purpose.asks) return false;
+    try { return ctx.purpose.asks().some(x => x.id === LIST.ask); } catch (e) { return false; }
 }
 /** Today's three things (from the date: the same for friends). */
 export function things() {
@@ -36,7 +35,7 @@ export const got = id => today().got.includes(id);
 export const gotList = () => today().got.slice();
 export function take(id) { const s = today(); if (!s.got.includes(id)) { s.got.push(id); saveSoon(); } }
 export const paid = () => today().paid;
-/** Everything on the list is in her cart and not paid yet. */
+/** Everything she was asked for is in her cart and not paid yet. */
 export const owed = () => onList() && !paid() && things().every(t => got(t.id));
 export const total = () => things().reduce((a, t) => a + t.price, 0);
 export function pay() { const s = today(); s.paid = true; saveSoon(); }

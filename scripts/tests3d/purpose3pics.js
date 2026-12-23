@@ -1,7 +1,7 @@
 // 🧭 PURPOSE, stage 3 — THE PICTURES (ci/purpose): what a player sees, on an upright and a sideways phone, game camera, HUD
 // on (→ smoke-shots/3d-purpose3pics-*.png with --shots; the looked-at ones are copied to 3d/docs/qa/purpose3-*.png).
 // PICS_PART=<step,…> runs some of the steps.
-const Q = "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,day,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,seasons,storefronts,phonestore,react,earn,purpose";
+const Q = "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,seasons,storefronts,phonestore,react,earn,purpose";
 module.exports = {
   name: "purpose3pics",
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)

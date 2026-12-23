@@ -80,7 +80,7 @@ export const INTERCITY = { fare: 25, sub: "the sherut · {from} → {to} · {far
 /** Things that need America (ctx.region.allows(kind) — the ONE table; a contact id or an offer kind). */
 export const US_ONLY = [
     "towing", "chaverim", "cityhall", "realtor", "hatzalah", "shomrim", "police", "crimeIA", "impound", "valet", "bringCar", "tow",
-    "job", "fixer", "taxiRun", "imaList", "robbery", "heist", "underworld", "crime", "deliveries", "shifts", "rides",
+    "job", "fixer", "taxiRun", "robbery", "heist", "underworld", "crime", "deliveries", "shifts", "rides",
     "dmv",          // (features/dmv: her US licence — points, the suspension, the stops; nothing of it in Israel)
 ];
 
@@ -108,7 +108,7 @@ export const L = {
     standbyWon: "STANDBY: LULU? …Lulu! There's a seat. Middle. Next to a man eating a whole salami.",
     statusNone: "No ticket yet",
     // (📱 the pinned row's line + the ticket row inside it, when there's no ticket: say what to do, in words — ci/lookpass)
-    rowNone: "Ima's list can't reach you there.", rowHome: "Pick your flight home.",
+    rowNone: "Nobody there can send you for milk.", rowHome: "Pick your flight home.",
     pickNone: "Pick a flight below, or book at the TKA counter at JFK",
     passFirst: "A passport first (City Hall), then pick a flight",
     // the ✋ / 📱 status line

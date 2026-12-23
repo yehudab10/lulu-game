@@ -10,7 +10,7 @@
 module.exports = {
   name: "purpose3",
   viewport: { width: 390, height: 844 },
-  query: "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,day,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,purpose",
+  query: "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,purpose",
   save2d: { totalCoins: 9000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -214,8 +214,6 @@ module.exports = {
       const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } t.check(`an option like ${re}`, false, JSON.stringify(await opts())); return false; };
       await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_zaatar: 1, il_halva: 2 }, ${GD}.G.ima = 0, ${GD}.G.bubbe = -1, true)`);
       const c0 = await coins();
-      const errand = () => g(`(() => { const it = ctx.day.ITEMS.errand.find(x => x.id === "purposeIsrael"); return !!it && it.can() === true; })()`);
-      t.check("📝 Ima's list can ask for it while her shelf has something", await errand());
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
       if (!await inRoom("luluHome", "Ima's house (gifts)")) return;
       await t.frames(10);
@@ -231,7 +229,7 @@ module.exports = {
       await closeAll();
       t.check("…carried over and handed to her: the pack is in Ima's hands", await g(`(() => { const P = ${R}.byId.ima.p.obj; let n = 0; P.traverse(o => { if (o.name === "PurposeGift") n++; }); return n === 1; })()`));
       t.check("…Ima's week is on (7 real days)", await g(`(() => { const d = (${GD}.G.ima - Date.now()) / 86400000; return d > 6.9 && d <= 7 && ctx.purpose.gifts.imaWeek(); })()`));
-      await emit("day:home", { pay: 0 });
+      await emit("decor:dinner", { first: true });
       t.check("…her dinner is the full Fed (2 hours, not the short one)", await g(`(() => { const b = ctx.perks.debug.S.on.fed; return !!b && b.until - Date.now() > 100 * 60000; })()`));
       t.check("…the shelf shows two left; the errand's event went out", await g(`${R}.data.pcase.shelf.items.children.length === 2`));
       await leave();

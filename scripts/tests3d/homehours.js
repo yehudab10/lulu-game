@@ -7,7 +7,7 @@
 //   • ?test without househours=1 = the afternoon (the older tests' house)
 module.exports = {
   name: "homehours",
-  query: "&househours=1&enable=homes,town,atmos,foot,interiors,storefronts,seasons,shops,memory,decor,day,world,usables",
+  query: "&househours=1&enable=homes,town,atmos,foot,interiors,storefronts,seasons,shops,memory,decor,world,usables",
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { f: { worldHome: { starts: 3 } } },
   async run(t) {

@@ -7,7 +7,7 @@
 module.exports = {
   name: "nocalls",
   viewport: { width: 960, height: 540 },
-  query: "&enable=world,foot,journey,hustle,shabbos,heist,streets,underworld,community,day,phone,law,atmos&randomCalls=0",
+  query: "&enable=world,foot,journey,hustle,shabbos,heist,streets,underworld,community,phone,law,atmos&randomCalls=0",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     const g = t.game;

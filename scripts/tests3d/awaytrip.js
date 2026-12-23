@@ -2,7 +2,7 @@
 const R = `window.__interiors.room`;
 module.exports = {
   name: "awaytrip", viewport: { width: 390, height: 844 },
-  query: "&randomCalls=0&enable=town,foot,interiors,homes,airport,abroad,telaviv,jerusalem,ilhotel,atmos,day,journey,purpose,subway,qtrain,coney,cars,law,cityhall,useit,talkcam",
+  query: "&randomCalls=0&enable=town,foot,interiors,homes,airport,abroad,telaviv,jerusalem,ilhotel,atmos,journey,purpose,subway,qtrain,coney,cars,law,cityhall,useit,talkcam",
   save2d: { totalCoins: 6000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, room = id => t.until(`__lulu3d.state === "interior" && ${R} && ${R}.def.id === "${id}" && ${R}.ready`, "in " + id, 60000);
@@ -22,7 +22,7 @@ module.exports = {
     if (await room("tkaCabin")) {
       await g(`(${R}.data.t = 11, true)`); await t.frames(30);
       const face = () => g(`(() => { const r = ${R}, c = r.set.camera.position, o = r.lulu.obj, dx = c.x - o.position.x, dz = c.z - o.position.z, h = o.rotation.y; return (dx * Math.sin(h) + dz * Math.cos(h)) / Math.hypot(dx, dz); })()`);
-      t.check("in her seat: the lens sees her face", await face() > 0.7, await face()); t.check("Ima's list stays home", await g(`ctx.abroad.flying && !document.querySelector(".day-chip")`));
+      t.check("in her seat: the lens sees her face", await face() > 0.7, await face()); t.check("no goal line from home up here", await g(`ctx.abroad.flying && !document.querySelector(".day-chip")`));
       await g(`(${R}.data.t = 25, ${R}.data.cart.position.x = ${R}.data.mine.x - 0.3, true)`); await t.until(`${R}.data.cartHere`, "the cart", 20000);
       const at = await g(`(() => { const d = ${R}.data, c = ${R}.set.camera.position; return Math.hypot(c.x - d.attendant.x, c.z - d.attendant.z); })()`); t.check("the attendant stands clear of the lens", at > 1.2, at);
       const map = await g(`(() => { const d = ${R}.data; let q = null; ${R}.set.scene.traverse(m => { if (m.material && m.material.map === d.mapTex) q = m; }); return q && [q.position.x < d.mine.x, Math.sin(q.rotation.y)]; })()`); t.check("the seat-back map faces her", map && map[0] && map[1] > 0.9, JSON.stringify(map));

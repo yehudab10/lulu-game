@@ -15,7 +15,7 @@ const MP = `&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
 module.exports = {
   name: "highlifevisit",
   viewport: { width: 844, height: 390 },
-  query: "&enable=world,foot,town,homes,atmos,manhattan,interiors,perks,together,banter,wallst,highlife,stocks,phone,community,law,power,party,openworld,day" + MP,
+  query: "&enable=world,foot,town,homes,atmos,manhattan,interiors,perks,together,banter,wallst,highlife,stocks,phone,community,law,power,party,openworld" + MP,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   save3d: { settings: { quality: "low" } },
   async run(t) {

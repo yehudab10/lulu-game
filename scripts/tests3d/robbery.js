@@ -11,7 +11,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "robbery",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,law,atmos,world,day,perks,seasons,react,underworld,homes,robbery",
+  query: "&enable=town,law,atmos,world,perks,seasons,react,underworld,homes,robbery",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   async run(t) {
     try { await this.body(t); } finally { W.dropRelayErrors(t); }

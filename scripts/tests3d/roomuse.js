@@ -6,7 +6,7 @@
 module.exports = {
   name: "roomuse",
   viewport: { width: 844, height: 390 },
-  query: "&enable=usables,useit,shops,town,law,atmos,world,day,foot,seasons",
+  query: "&enable=usables,useit,shops,town,law,atmos,world,foot,seasons",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     const g = t.game;

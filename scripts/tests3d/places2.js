@@ -14,7 +14,7 @@ module.exports = {
   name: "places2",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=world,foot,town,interiors,airport,realestate,decor,day,law,houseitems,cars,garage,phone,homes,perks,heist,cityhall,yeshiva,places,exits,shops,lanes,fuel,carcare",
+  query: "&enable=world,foot,town,interiors,airport,realestate,decor,law,houseitems,cars,garage,phone,homes,perks,heist,cityhall,yeshiva,places,exits,shops,lanes,fuel,carcare",
   save2d: { totalCoins: 60000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink", "tushla_nu"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

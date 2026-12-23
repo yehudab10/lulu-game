@@ -23,7 +23,7 @@ import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { ONEGAME } from "../onegame/switches.js";
 import { LANE } from "../town/plan.js";
-import { home, luluSpots, placeParked, peopleTick, titleShot, nearHome, homeEdge, enterHomeTown } from "./home.js";
+import { home, luluSpots, placeParked, peopleTick, nearHome, homeEdge, enterHomeTown } from "./home.js";
 
 const HS = store("worldHome", { starts: 0, drives: 0, wayHint: 0 });
 const D = { live: false, t: 0, idleT: 0, said: 0, moved: false, first: false, marker: null, imaLine: "", left: false };
@@ -40,12 +40,16 @@ const IMA = {
     any: ["Drive safe! Text me when you get there! 💕", "Your KEYS— oh, they're in the car. Of course they are.",
         "Seatbelt! And take a SWEATER!", "Go, go — and drive SLOW, you hear me?", "Don't forget Dina's snacks! ...Fine, go.",
         "Call Bubbe from the road! Hands-FREE!"],
+    // (Shabbos / Yom Tov: nobody is sent anywhere)
+    holy: g => [`${g}, mamele! Nobody has to be anywhere. 💕`, `${g}! Everything can wait. I can't believe I said that. 💕`, `${g}! Today you're allowed to do NOTHING. Do it nicely. 💕`],
     story: ["Bubbe's expecting you for Shabbos! Don't make her wait!", "Give Bubbe a kiss from me! And DRIVE SAFE!"],
     shabbos: ["Lulu! Candle-lighting is SOON! GO, GO, GO! 🕯️", "The cholent won't wait and neither will the sun! GO!"],
     nudge: ["The CAR, Lulu! It's not going to drive ITSELF!", "Mamele, the car. Over there. In the driveway. 🚗", "Nu? You're waiting for an engraved invitation?"],
 };
 /** The middle of the night at Ima's? */
 const isLate = () => { try { return !!ctx.houseHours && ctx.houseHours.part() === "late"; } catch (e) { return false; } };
+/** Shabbos / Yom Tov: "Good Shabbos" | "Good Yom Tov" | "". */
+const holyHello = () => { try { const d = ctx.seasons.day(); return d.shabbos ? "Good Shabbos" : d.yomtov ? "Good Yom Tov" : ""; } catch (e) { return ""; } };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** Friday's ask, turned down: she walks away from the car instead of getting in (once a day). [Lulu, Ima] */
 const NOT_THIS_WEEK = [
@@ -84,7 +88,7 @@ hook("runStart", (G, opts) => {
 /** ctx.home.startAt, when a day may start there: { town, door: {x, z}, face, label, car?: {x, z, h}, exitS } | null. */
 function altStart(opts = {}) {
     const H = ctx.home, a = H && H.startAt;
-    if (!a || opts.family || opts.homeVia === "dinner" || !ctx.town || typeof ctx.town.warp !== "function") return null;
+    if (!a || opts.family || !ctx.town || typeof ctx.town.warp !== "function") return null;
     const T = ctx.town, town = a.town || (H.town || "midwood");
     // (the first lap's exit — the same one realestate's startAtFor() places the door in: T.exits may also list laps behind her)
     const exitS = town === home.town ? home.exitS : T.exitOf ? T.exitOf(town, 0) : ((T.exits || []).find(e => e.id === town) || {}).s;
@@ -106,8 +110,8 @@ function enterAlt(a) {
     return true;
 }
 
-// (the pull-out + the dinner beat play IN a town too — any other state sends her back to the highway first)
-on("boot", () => { if (ctx.town && ctx.town.allowState) { ctx.town.allowState("worldPullOut"); ctx.town.allowState("worldHomeBeat"); } });
+// (the pull-out plays IN a town too — any other state sends her back to the highway first)
+on("boot", () => { if (ctx.town && ctx.town.allowState) { ctx.town.allowState("worldPullOut"); } });
 
 // ── the marker over the car: a small pink arrow, bobbing (a nudge, not a tutorial) ──
 function marker() {
@@ -137,7 +141,7 @@ function imaSay(text, dur = 3.2) {
     D.said++;
     D.imaLine = text;
     // (on foot her own bubbles show; banter's only while driving)
-    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first || (D.sent && D.t < 5), edge: D.first || D.t < 8 });      // (heard with her out of the picture too: upright the car is in the middle and the door off the side, so the first line was never seen) (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
+    if (ctx.state === "footRun" && ctx.foot && ctx.foot.bubble) return !!ctx.foot.bubble(ima.obj, text, dur, { y: 2.0, own: D.first, edge: D.first || D.t < 8 });      // (heard with her out of the picture too: upright the car is in the middle and the door off the side, so the first line was never seen) (the very first words of the game are hers: "The Q! It stops! Everywhere!" had taken the turn)
     if (ctx.banter && ctx.banter.bubble) return ctx.banter.bubble(text, ima.obj, { dur, y: 1.9, cls: "nice" });
     H.toast(`👩 Ima: ${text}`, "pink");
     return true;
@@ -200,16 +204,14 @@ function startAtHome(opts = {}, alt = null) {
     }
     H.setBoost(G.boost, input.device === "touch" ? "" : glyph("boost"));
     G.lastS = G.startS = ctx.car.s;
-    // (a Cruise with features/day: Ima reads out today's list instead — after the first-ever "the car's right there")
     // (a real Friday afternoon: the Erev Shabbos Rush is what Ima asks for — getting in the car starts it; features/shabbos)
     const friday = G.mode === "cruise" && ctx.shabbos && ctx.shabbos.atDoor ? ctx.shabbos.atDoor() : false;
-    const dayLine = G.mode === "cruise" && !friday && ctx.day && ctx.day.imaLine ? ctx.day.imaLine(D.first) : null;
+    const hello = G.mode === "cruise" && !friday ? holyHello() : "";
     const lateLine = isLate() ? pick(IMA.late) : null;
-    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || dayLine || pick(IMA.any);
+    const line = G.mode === "shabbos" || friday ? pick(IMA.shabbos) : hello && !opts.homeLine ? pick(IMA.holy(hello)) : D.first ? (ONEGAME.story ? IMA.first[0] : isLate() ? IMA.firstLate[0] : IMA.firstOpen[0]) : G.mode === "story" ? pick(IMA.story) : opts.homeLine || lateLine || pick(IMA.any);
     D.pendingLine = line;
-    D.sent = opts.homeVia === "dinner" && !!opts.homeLine;      // (up from dinner, sent somewhere: said even with the coins still counting up, and nothing after it)
-    D.fri = friday;
-    D.pendingLine2 = D.sent ? null : D.first && dayLine ? dayLine : (opts.homeLine || lateLine) && dayLine && line !== dayLine ? dayLine : null;
+    D.fri = friday; D.holy = !!hello;
+    D.pendingLine2 = null;
     emit("world:homeStart", { mode: G.mode, first: D.first, friday, via: opts.home ? "world" : opts.restart ? "restart" : "title" });
     return true;
 }
@@ -282,8 +284,8 @@ hook("hud", dt => {
     }
     D.t += dt;
     peopleTick(dt, "bye");
-    if (D.pendingLine && D.t > 0.6) { imaSay(D.pendingLine, D.first || D.sent ? 4.5 : 4); D.pendingLine = null; }
-    if (D.pendingLine2 && D.t > 5.4) { imaSay(D.pendingLine2, D.first ? 6 : 5); D.pendingLine2 = null; D.idleT = Math.min(D.idleT, 0); }
+    if (D.pendingLine && D.t > 0.6) { imaSay(D.pendingLine, D.first ? 4.5 : 4); D.pendingLine = null; }
+    if (D.pendingLine2 && D.t > 5.4) { imaSay(D.pendingLine2, 5); D.pendingLine2 = null; D.idleT = Math.min(D.idleT, 0); }
     // (…and one from Dina, once, before the first drive: she was waving in silence)
     if (D.first && !D.dinaSaid && D.t > 12.2 && !D.left) {
         D.dinaSaid = true;
@@ -323,7 +325,7 @@ hook("hud", dt => {
     else if (D.coach) { D.coach = false; coachOff(); }
     ctx.G.coaching = !!D.coach || (D.first && !D.left && input.device === "touch");       // (foot's own tips wait till she's off — one thing to do at a time)
     D.idleT = D.moved ? 0 : D.idleT + dt;
-    if (!D.left && D.said < 3 && D.idleT > (D.first ? 12 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
+    if (!D.left && !D.holy && D.said < 3 && D.idleT > (D.first ? 12 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
 });
 
 // ── pulling out of the driveway: she drives (it's "playing" in all but name), the camera looks up the street ──
@@ -535,53 +537,8 @@ registerState("worldPullOut", {
     },
 });
 
-// ── coming home at the end of a day (features/day): a short beat, then she's on her feet at home again ──
-// The car is parked in the driveway, the camera glides back to the house, Lulu climbs out and walks up to the
-// porch, Ima waves from the door — and then the camera glides down behind her: a fresh open-world run at home
-// (features/onegame's home(); roadmap 10: activities end in the world, not on the title). Without it: the title.
-// Skippable (⏭ / ✕). ctx.places.home.comeHome({ line }) starts it.
-const HB = { line: "", v: new THREE.Vector3(), w: new THREE.Vector3() };
-registerState("worldHomeBeat", {
-    hud: true, touch: false, pausable: false, world: true, skip: true,       // (hud: the "home for dinner" banner + the coins ticking up)
-    enter(data = {}) {
-        HB.line = data.line || ""; HB.next = data.next || "";
-        if (ctx.foot && ctx.foot.active && ctx.foot.end) ctx.foot.end("home");
-        A.updateEngine(0, 0, 0, 0, false, false);
-        placeParked();                                   // (the car in its spot; Lulu climbs out by the driver's door)
-        luluSpots(spots);
-        const L = home.people.lulu;
-        if (L) { L.obj.position.set(spots.door.x, 0, spots.door.z); L.obj.visible = true; home.luluT = 0; }
-        const ima = home.people.ima;
-        if (ima) { ima.obj.visible = true; ima.obj.position.copy(home.anchors.door); ima.obj.rotation.y = home.house.rotation.y; }
-        if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(1.0); else ctx.cam.snap(); }
-        if (HB.line) H.banner(HB.line, 3400, { prio: 2 });
-    },
-    update(dt, P) {
-        peopleTick(dt);
-        const ima = home.people.ima;
-        if (ima) ima.update(dt, { wave: true });
-        if ((P.confirm && ctx.stateT > 0.6) || ctx.stateT > 4.2) beatDone();
-    },
-    onSkip() { if (ctx.state === "worldHomeBeat") beatDone(); },
-    camera(dt) {
-        titleShot(HB.v, HB.w);
-        if (ctx.cam) ctx.cam.cinematic(HB.v, HB.w, dt, 1.6, 50);
-        return true;
-    },
-});
-function beatDone() {
-    if (ctx.onegame && ctx.onegame.home) ctx.onegame.home({ via: "dinner", camBlend: 1.2, line: HB.next || "" });
-    else setState("title");
-}
-export function comeHome(opts = {}) {
-    if (!home.ready || !ctx.states.worldHomeBeat) return false;
-    setState("worldHomeBeat", opts);
-    return true;
-}
-
-/** Her very first start, one thing at a time: "still" = she hasn't taken a step (the thumb shows her how; no ✋ is offered yet), "list" = Ima hasn't
- *  read out her list yet (no goal line before she has). */
-ctx.firstStart = what => D.live && D.first && !D.left && (what === "still" ? !D.moved && D.t < 20 : D.t < 6.4);
+/** Her very first start, one thing at a time: she hasn't taken a step yet (the thumb shows her how; no ✋ is offered). */
+ctx.firstStart = () => D.live && D.first && !D.left && !D.moved && D.t < 20;
 
 /** The first two minutes she ever drives: she's finding the pedals, and nobody on the block calls a missed stop sign in (it ended in handcuffs before
  *  the first corner). Lulu still says what she just did; everything worse counts as always. */

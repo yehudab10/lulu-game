@@ -3,7 +3,7 @@
 // thanks come in the same room, two steps from Mr. Pinter. Shira never calls full bags "nothing"; the list has no "0.6 mi" in a plane.
 module.exports = {
   name: "halva", viewport: { width: 390, height: 844 }, hasTouch: true,
-  query: "&enable=town,useit,foot,homes,interiors,phone,perks,shops,jerusalem,telaviv,purpose,airport,abroad,market,law,trade,connect,talk,discover,pins,day,react,earn&abroad=il&town=jerusalem&randomCalls=0",
+  query: "&enable=town,useit,foot,homes,interiors,phone,perks,shops,jerusalem,telaviv,purpose,airport,abroad,market,law,trade,connect,talk,discover,pins,react,earn&abroad=il&town=jerusalem&randomCalls=0",
   save2d: { totalCoins: 5000 }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, R = `window.__interiors.room`, TD = `ctx.trade.debug`;
@@ -19,7 +19,6 @@ module.exports = {
     t.check("in Jerusalem she says what she came for", await heard("/The end of the shuk/", 16000));
     let r = await row(); t.check("the Map: Kilo & Sons, the shuk", !!r && /Kilo & Sons/.test(r.hint) && r.pin === "jlm:shuk", JSON.stringify(r));
     await g(`ctx.pins.ping("jlm:shuk", { from: "talk" })`);
-    t.check("the list's line has no distance overseas", !/\d(\.\d)? mi|\d m\b/.test(await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`)), await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`));
     await g(`(ctx.trade.buy("bag"), ctx.trade.buy("halva"), true)`);
     t.check("bought: she says it has to fly", await heard("/Now it has to fly/")); r = await row();
     t.check("…and the Map's light moved on to the ride to the airport", /fly it home/.test(r.hint) && r.pin === "sherut:jerusalem" && await g(`ctx.pins.current`) === "sherut:jerusalem", JSON.stringify([r, await g(`ctx.pins.current`)]));
@@ -31,7 +30,7 @@ module.exports = {
     await g(`(ctx.abroad.debug.setRegion("us"), L3.emit("abroad:landed", { dir: "back" }), ctx.abroad.debug.JFK.landAtJfk(), true)`);
     if (!await t.until(`__lulu3d.state === "interior" && ${R} && ${R}.ready && ${R}.def.id === "terminal"`, "landed at JFK", 90000)) return;
     t.check("no light on anything over the sea once she's back", !/^(jlm|sherut)/.test(String(await g(`ctx.pins.current`))), String(await g(`ctx.pins.current`)));
-    await t.frames(30); t.check("…nor a distance on the list's line in a room", !/\d(\.\d)? mi|\d m\b/.test(await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`)));
+    await t.frames(30); t.check("no distance on any line in a room", !/\d(\.\d)? mi|\d m\b/.test(await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`)));
     await t.L(`import("./js/hud.js").then(H => H.prompt("🛂 Passport control · stamped · TKA 36 boards in 1:10 · Gate 18 · go to Gate 18"))`);
     t.check("a long ✋ stays on an upright screen", await t.L(`(() => { const r = document.querySelector(".hud-slot.bottom .prompt").getBoundingClientRect(); return r.left >= 4 && r.right <= innerWidth - 4; })()`)); await t.L(`import("./js/hud.js").then(H => H.prompt(""))`);
     await g(`(${R}.hots.find(h => h.id === "tradeCustoms").action(${R}), true)`); await talk(`${TD}.S.where === "" && !ctx.dialogOpen`, /Declare/);

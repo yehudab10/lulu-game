@@ -110,7 +110,7 @@ module.exports = {
   deviceScaleFactor: 1,
   hasTouch: true,
   ...(PICS ? { fast: false } : {}),
-  query: "&enable=world,foot,day,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts,interiors,exits,atmos",
+  query: "&enable=world,foot,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts,interiors,exits,atmos",
   save2d: { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

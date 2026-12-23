@@ -5,7 +5,7 @@
 module.exports = {
   name: "routecart",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,law,atmos,world,day,seasons,market,route,phone,cityhall",
+  query: "&enable=town,law,atmos,world,seasons,market,route,phone,cityhall",
   save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); }

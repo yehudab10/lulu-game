@@ -7,7 +7,7 @@ module.exports = {
   name: "hometown",
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor",
+  query: "&enable=world,foot,town,decor",
   save2d: { totalCoins: 300 },
   async run(t) {
     const g = t.game;

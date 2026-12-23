@@ -1,6 +1,6 @@
 // features/robbery/data.js — 🦹 every number + line of ROBBERY (roadmap 73, ci/robbery; plan 3d/docs/next/ci-robbery.md).
 // Golden rule 5 › Corruption may pay governs every coin here: a GAMBLE, never a faucet. THE BAR is measured, not guessed:
-// scripts/money-benchmark.mjs puts earn's DECENT honest hour at ~950 (hour 1 ≈ 1,440 with the first job + Ima's list) —
+// scripts/money-benchmark.mjs puts earn's DECENT honest hour at ~950 (hour 1 ≈ 1,440 with the first job) —
 // BAR below, asserted by scripts/tests3d/moneybench.js. A SMALL job (a till, a wallet, a porch, a drawer) is pocket money:
 // well under an honest hour. A BIG job (the fat envelope, the armoured truck, the casino cage) is a real SCORE ONCE —
 // a clean getaway ≈ 2–4 honest hours after Velvel's wash — rare by the world's own schedule (one envelope a played day,

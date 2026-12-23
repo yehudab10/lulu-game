@@ -3,7 +3,7 @@
 //   ctx.region.id        "us" (default) | "il"          — saved: a reload abroad starts abroad
 //   ctx.region.abroad    id !== "us"
 //   ctx.region.allows(kind)  false abroad for anything in data.js › US_ONLY (Tuvia, City Hall, side jobs, the Fixer, a
-//                        JFK taxi run, Ima's list…) — THE GATE: every feature asks this one function, never its own flag
+//                        JFK taxi run…) — THE GATE: every feature asks this one function, never its own flag
 //   ctx.region.set(id, why)  only features/abroad calls it (landing, a deport, the debug entry); emits "region" { id, from, why }
 //   ctx.region.ilTime()  Israel's clock (New York + 7 h): { h (0–24, fractional), dow (0 = Sunday), shabbos, label "14:05" }
 //   ctx.region.label(id) "Israel" | "America"

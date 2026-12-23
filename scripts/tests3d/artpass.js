@@ -45,7 +45,7 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // ── 5. (landing 2) the objective line: one line, the distance a small chip; emoji in bubbles + toasts drawn or hidden ──
     await t.frames(10);
-    const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist, .dc-far");     /* (Ima's list draws its own distance chip — lookpass6 D) */ const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
+    const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist"); const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
       return { dist: d ? d.textContent : null, vis: window.__vis(m), h: r ? Math.round(r.height) : 0 }; })()`);
     t.check(`the objective line ends in a distance chip (${JSON.stringify(ol)})`, !!ol && !!ol.dist && /\d|here/.test(ol.dist));
     t.check("…on one line (≤ 40 px tall)", !!ol && ol.h > 0 && ol.h <= 40);

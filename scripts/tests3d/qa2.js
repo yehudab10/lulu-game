@@ -84,15 +84,5 @@ module.exports = {
       }
     } else t.check("a rest area to walk", false, String(RS));
 
-    // ── home for dinner ──
-    await g(`(ctx.foot.active && ctx.foot.end("test"), L3.state !== "playing" ? L3.setState("playing") : 0, true)`);
-    if (await g(`!!(ctx.places && ctx.places.home && ctx.places.home.comeHome)`)) {
-      await W.reset(t);
-      await g(`(ctx.places.home.comeHome({ line: "QA: home!" }), true)`);
-      // (it ends back at home: the title before ci/onegame, on her feet at the porch since — ctx.onegame.home())
-      await t.until(`__lulu3d.state === "title" || (__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.reason === "home")`, "home for dinner → home", 30000);
-      await t.frames(30);
-      await seg("home for dinner", ["jump", "nan", "overlay", "stuck"]);
-    }
   },
 };

@@ -69,6 +69,11 @@ export const LEADS = [
         { say: { hall: ["People come in here with ideas. Big ones. There's a place in your phone for that. PLEASE use it, not me."] } }),
 ];
 
+/** Ima, up from the table: "You ate? Good. Now …!" Only places a girl can walk into on any weekday without a passport or a fortune. */
+export const SEND = {
+    lanes: "go bowling, Sheldon's mother asks about you", coney: "take the train to Coney and get some air, you're pale", dent: "see a movie at the Dent, like a person",
+    market: "look in at Glatt Mahal, they give out samples", arcade: "go win your sister something at the arcade", pets: "go pet something at the pet store, it lowers the blood pressure",
+};
 export const leadById = id => LEADS.find(l => l.id === id) || null;
 export const pinOf = (l, town) => (!l.pin ? "" : typeof l.pin === "string" ? l.pin : l.pin[town] || l.pin.midwood || "");
 

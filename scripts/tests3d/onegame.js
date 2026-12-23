@@ -214,7 +214,6 @@ module.exports = {
     await t.frames(30);
     const fl = await g(`ctx.places.home.depart().line`);
     t.check("Ima's line at the door is the Shabbos rush", /candle|sun|Shabbos/i.test(fl), fl);
-    t.check("…not Ima's list today", !(await g(`ctx.day ? ctx.day.active : false`)));
     // walking away from the ask (instead of the car): Ima answers with a "not this week" exchange, once
     const pcar = await g(`(() => { const c = ctx.foot.parkedCar; return { x: c.x, z: c.z }; })()`);
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${pcar.x} + 15, 0, ${pcar.z} + 4); F.vel.set(0, 0, 0); return true; })()`);

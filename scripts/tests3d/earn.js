@@ -3,7 +3,7 @@
 // dinner: no wreck / arrest / ticket / ER / camera flash), the neighbours' favours pay more (homes' DAY_CAP).
 module.exports = {
   name: "earn",
-  query: "&enable=world,foot,day,earn,homes,town",
+  query: "&enable=world,foot,earn,homes,town",
   viewport: { width: 1280, height: 720 },
   save2d: { totalCoins: 100, cruiseUnlocked: true },
   async run(t) {
@@ -59,14 +59,7 @@ module.exports = {
     t.check("past the old day cap: a new place still pays (once ever)", (await coins()) - c0 === D.PLACE);
     t.check("today's ledger counts it", (await g(`ctx.earn.today().paid`)) === (await g(`ctx.earn.debug.DAY_CAP`)) - 10 + D.PLACE);
 
-    // 📝 Ima's list + the 🌟 good day; 🏡 the neighbours' favours
-    const P = await g(`ctx.day.PAY`);
-    t.check(`Ima's list: ${P.item} an item, ${P.home} at dinner, a good day +${P.good}`, P.item === 25 && P.home === 60 && P.good === 100);
-    t.check("a good day so far", !(await g(`ctx.day.debug.DAY.bad`)));
-    await emit("law:bust", { outcome: "free" }); await t.frames(1);
-    t.check("let off with a warning: still a good day", !(await g(`ctx.day.debug.DAY.bad`)));
-    await emit("law:bust", { outcome: "ticket" }); await t.frames(1);
-    t.check("a ticket spoils it (no good-day bonus tonight)", (await g(`ctx.day.debug.DAY.bad`)) === "ticket");
+    // 🏡 the neighbours' favours
     t.check("🏡 the neighbours' favours: full pay up to 120 a real day, then small change (earn's gentle slope, unit 30)", (await g(`ctx.homes.jobs().cap`)) === 120 && (await g(`ctx.homes.jobs().unit`)) === 30);
     {   // ci/limits + golden rule 14 › More never makes less: 60 favours in one day — every one still pays (≥ 1), less and less, gently
       const r = await g(`(() => { const out = []; for (let i = 0; i < 60; i++) out.push(ctx.homes.pay("groceries")); return { out, coins: ctx.homes.jobs().coins }; })()`);

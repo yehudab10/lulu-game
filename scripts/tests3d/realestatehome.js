@@ -5,7 +5,7 @@
 module.exports = {
   name: "realestatehome",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor",
+  query: "&enable=world,foot,town,decor",
   save2d: { totalCoins: 40000 },
   async run(t) {
     const g = t.game;

@@ -575,7 +575,7 @@ function* build(rt) {
     // ── the pyramid of cans + its sign ──
     buildPyramid(rt, M);
 
-    // ── Ima's list: today's three things glow on the shelves (list.js) ──
+    // ── somebody's shopping: today's three things glow on the shelves (list.js) ──
     rt.data.listMarks = [];
     if (SL.onList()) {
         const things = SL.things(), spots = SL.SPOTS;
@@ -590,7 +590,7 @@ function* build(rt) {
             rt.data.listMarks.push({ th, g, arrow, ring });
             rt.hot({ id: "list:" + th.id, x: sp.hx, z: sp.hz, r: 0.75,
                 enabled: () => SL.onList() && !SL.got(th.id),
-                label: () => `${th.icon} ${th.name} — into the cart (Ima's list)`,
+                label: () => `${th.icon} ${th.name} — into the cart (for ${LIST.who})`,
                 action: () => grab(rt, th) });
         });
     }
@@ -608,7 +608,7 @@ function* build(rt) {
         label: () => rt.data.ticket ? (rt.data.called ? "🎟️ Step up: thirty-seven, that's you!" : "🎟️ Wait with number 37 (now serving 12)") : "🎟️ Take a number (the deli)",
         action: () => takeNumber(rt) });
     rt.hot({ id: "line", x: LANES[2] - 0.95, z: LANE_Z1 - 1.2 - nLine * 1.75 + 0.4, r: 1.2, who: "cashier",
-        label: () => SL.owed() ? `🛒 Pay for Ima's shopping · ${SL.total()} 💰 (lane 3)` : "💬 Ask the line how long",
+        label: () => SL.owed() ? `🛒 Pay for ${LIST.who}'s shopping · ${SL.total()} 💰` : "💬 Ask the line how long",
         action: () => checkout(rt, "line") });
     rt.hot({ id: "kiosk", x: KIOSK.x, z: KIOSK.z + 0.8, r: 0.8,
         label: () => SL.owed() ? `🖥️ Self-checkout · ${SL.total()} 💰` : "🖥️ Try the self-checkout",
@@ -631,7 +631,7 @@ function* build(rt) {
         const who = rt.byId.sample;
         const line = rush === "friday" ? pick(LINES.rush) : SZL ? pick(SZL) : rush === "thursday" ? pick(LINES.thursday) : pick(KIT_FRONT_ENTER);
         if (who) rt.bubble(line, who.p.obj, 3);
-        if (SL.onList() && !SL.paid()) rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`Ima's list: ${SL.things().map(t => t.name.replace(/ \(.*\)$/, "").toLowerCase()).join(", ")}. Look for the yellow rings.`, rt.lulu.obj, 3.4); } });
+        if (SL.onList() && !SL.paid()) rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`For ${LIST.who}: ${SL.things().map(t => t.name.replace(/ \(.*\)$/, "").toLowerCase()).join(", ")}. Look for the yellow rings.`, rt.lulu.obj, 3.4); } });
     } });
     emit("market:enter", { town: townId(), rush, season: rt.data.season });
 }
@@ -779,7 +779,7 @@ function takeNumber(rt) {
     return openCounter(rt, "mktDeli", "deli", "deli");
 }
 
-// ── 📝 Ima's list: grab → the cart → pay ─────────────────────────────────
+// ── 🛒 somebody's shopping: grab → the cart → pay ─────────────────────────────────
 function grab(rt, th) {
     if (!SL.onList() || SL.got(th.id)) return;
     SL.take(th.id);
@@ -792,7 +792,7 @@ function grab(rt, th) {
     emit("market:list", { id: th.id, left: left.length });
 }
 /** The till: the line that never moves (wait it out) or the self-checkout (which also never works, then does). Pays for
- *  Ima's things (golden rule 13: whatever she has, nothing she owes blocks it — "not now" goes back to the store). */
+ *  Mrs. Fruchter's things (golden rule 13: whatever she has, nothing she owes blocks it — "not now" goes back to the store). */
 async function checkout(rt, where) {
     const c = rt.byId.cashier;
     if (!SL.owed()) {
@@ -801,9 +801,9 @@ async function checkout(rt, where) {
         return;
     }
     const total = SL.total();
-    if (wallet.coins < total) { if (c) rt.bubble(`That's ${total}, motek. You've got ${wallet.coins}. Ima's list waits for you — come back!`, c.p.obj, 3.2); return; }
+    if (wallet.coins < total) { if (c) rt.bubble(`That's ${total}, motek. You've got ${wallet.coins}. I'll keep it on the side. Come back!`, c.p.obj, 3.2); return; }
     let i = 0;
-    if (where === "line") i = await rt.choose(CAST.cashier.name, `Ima's three things: ${total} coins. The line… is the line. Or the self-checkout's free right now.`,
+    if (where === "line") i = await rt.choose(CAST.cashier.name, `${LIST.who}'s three things: ${total} coins. The line… is the line. Or the self-checkout's free right now.`,
         [`⏳ Wait in line — ${total} 💰`, `🖥️ Self-checkout — ${total} 💰`, "‹ Not now"], { person: c });
     else i = 1;
     if (i < 0 || i > 1) return;
@@ -821,12 +821,12 @@ async function checkout(rt, where) {
         if (rt.disposed) return;
         if (!wallet.spend(total)) { if (c) rt.bubble("Hm. The card says no. The card is very sure.", c.p.obj, 2.6); return; }
         kit.till();
-        H.toast(`🛒 Ima's shopping — −${total} 💰`, "gold", { prio: 3, key: "marketPaid" });
+        H.toast(`🛒 ${LIST.who}'s shopping — −${total} 💰`, "gold", { prio: 3, key: "marketPaid" });
         SL.pay();
         rt.bubble(i === 1 ? LINES.selfcheck[2] : "Thank you for shopping at Glatt Mahal! Bag's in the bag.", i === 1 ? rt.lulu.obj : (c ? c.p.obj : rt.lulu.obj), 2.6);
         if (rt.data.inCart) { rt.data.cart.remove(rt.data.inCart); rt.data.inCart = fillCart(rt.data.cart, 8, rt.data.cm); }
         emit("stat", { id: "marketShops", n: 1 });
-        emit("market:shopping", { total, town: townId() });       // (features/day: Ima's list item ticks)
+        emit("market:shopping", { total, town: townId() });       // (features/purpose: she did it)
     } finally { rt.busy = false; }
 }
 

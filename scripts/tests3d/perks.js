@@ -13,7 +13,7 @@
 module.exports = {
   name: "perks",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,town,interiors,airport,realestate,decor,day,law,houseitems,cars,garage,phone,homes,perks",
+  query: "&enable=world,foot,town,interiors,airport,realestate,decor,law,houseitems,cars,garage,phone,homes,perks",
   save2d: { totalCoins: 60000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink", "tushla_nu"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -211,7 +211,7 @@ module.exports = {
         const ok = await g(`ctx.perks.debug.JFKX.atJfk({ hw: { ls: ${span.a + 200}, d: 120, dh: 0 } })`), no = await g(`ctx.perks.debug.JFKX.atJfk({ hw: { ls: ${span.a + 200}, d: 5, dh: 0 } })`), far = await g(`ctx.perks.debug.JFKX.atJfk({ hw: { ls: ${span.a - 3000}, d: 120, dh: 0 } })`);
         t.check("🅿️ JFK's long-term parking: a car in its landside is a safe spot (not the highway, not elsewhere)", ok && !no && !far, JSON.stringify({ ok, no, far }));
       } else t.check("(no airport planned on this build)", true);
-      t.check("Ima's dinner → a short fed (once a real day)", await g(`(ctx.perks.clear("fed"), L3.emit("day:home", { pay: 0 }), ctx.perks.has("fed") && ctx.perks.list().find(b => b.id === "fed").left <= 1200)`));
+      t.check("Ima's dinner → a short fed (once a real day)", await g(`(ctx.perks.clear("fed"), L3.emit("decor:dinner", { first: true }), ctx.perks.has("fed") && ctx.perks.list().find(b => b.id === "fed").left <= 1200)`));
     });
 
     // ── the bar ──

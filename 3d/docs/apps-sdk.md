@@ -178,7 +178,7 @@ uses, and can change her mind any time with the i button.
 
 | Call | Gives back | What it is | Example |
 |---|---|---|---|
-| `day.errands()` | list of { id, text, done, progress, total } | Ima's list for today. | `for each e in day.errands() do` |
+| `day.errands()` | list of { id, text, done, progress, total } | The errands and favors she said yes to (none: an empty list). | `for each e in day.errands() do` |
 | `day.jobs()` | list of { id, name, about, on } | The side jobs on offer and the one she's doing. | `for each j in day.jobs() do` |
 
 ### "Your record" (group `record`)
@@ -254,7 +254,6 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 | **Tickets & Points** (`k.record`) — on the phone | several reads, `list.where`, `list.sum` |
 | **Notes** (`k.notes`) — on the phone | a text box, a list, a second screen, `store` |
 | **Calculator** (`k.calc`) | `columns` as a keypad, functions |
-| **Ima's List Helper** (`k.errands`) | a read she is asked about, `progress`, what to show when she says no |
 | **Stopwatch** (`k.stopwatch`) | `every`, `time.now()`, buttons that change their word |
 | **Coach Times** (`k.coach`) | a countdown that redraws every second |
 | **My Cars** (`k.cars`) | a screen that takes a thing (`-> car(c)`) |
@@ -263,7 +262,7 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 
 ## Picture names (for `icon`)
 
-`heart` `heart-empty` `heart-break` `coin` `coins` `star` `star-empty` `trophy` `phone` `pause` `foot` `run` `car` `hand` `map` `pin` `messages` `contacts` `friends` `jobs` `garage` `key` `home` `door` `bag` `fuel` `battery` `wrench` `badge` `siren` `cuffs` `clock` `calendar` `sun` `moon` `rain` `music` `gear` `back` `close` `check` `plus` `lock` `globe` `party` `gift` `camera` `plane` `bell` `dice` `cards` `chip` `ticket` `bolt` `flame` `horn` `video` `flag` `play` `info` `warn` `eye` `mail` `chart` `list` `book` `shield` `store` `food` `coffee` `bed` `sound` `mute` `user` `crown` `box` `bus` `bank` `hospital` `gavel` `cart` `tag` `search` `sparkle` `radio` `steer` `talk` `sit` `paw` `dance` `knock` `take` `give` `open` `walk` `roll` `jump` `up` `down` `next` `dot` `tree` `umbrella` `online` `cup` `bowling` `hat` `cop` `skip` `stuck` `nitro` `rocket` `pepper` `unlock` `smile` `banana` `swap` `road` `shoe` `city` `palette` `news` `tv` `pad` `scroll` `broom` `text` `parking` `dress` `candle` `drop` `snow` `crane` `stamp` `stop` `boom` `bulb` `icecream` `trash` `save` `minus` `ball` `shades` `sock` `fish` `duck` `window` `scissors` `sign` `tractor` `knish` `bagel` `lollipop` `swim` `swirl` `polish` `sandwich` `sushi` `pot` `pickle` `platter` `jug` `chips` `woozy` `hangover` `drool` `sleepy` `shaky` `yawn` `muscle` `mugs` `brownie` `pill` `snail`
+`heart` `heart-empty` `heart-break` `coin` `coins` `star` `star-empty` `trophy` `phone` `pause` `foot` `run` `car` `hand` `map` `pin` `messages` `contacts` `friends` `jobs` `garage` `key` `home` `door` `bag` `fuel` `battery` `wrench` `badge` `siren` `cuffs` `clock` `calendar` `sun` `moon` `rain` `music` `gear` `back` `close` `check` `plus` `lock` `globe` `party` `gift` `camera` `plane` `bell` `dice` `cards` `chip` `ticket` `bolt` `flame` `horn` `video` `flag` `play` `info` `warn` `eye` `mail` `chart` `list` `book` `shield` `store` `food` `bread` `coffee` `bed` `sound` `mute` `user` `crown` `box` `bus` `bank` `hospital` `gavel` `cart` `tag` `search` `sparkle` `radio` `steer` `talk` `sit` `paw` `dance` `knock` `take` `give` `open` `walk` `roll` `jump` `up` `down` `next` `dot` `tree` `umbrella` `online` `cup` `bowling` `hat` `cop` `skip` `stuck` `nitro` `rocket` `pepper` `unlock` `smile` `banana` `swap` `road` `shoe` `city` `palette` `news` `tv` `pad` `scroll` `broom` `text` `parking` `dress` `candle` `drop` `snow` `crane` `stamp` `stop` `boom` `bulb` `icecream` `trash` `save` `minus` `ball` `shades` `sock` `fish` `duck` `window` `scissors` `sign` `tractor` `knish` `bagel` `lollipop` `swim` `swirl` `polish` `sandwich` `sushi` `pot` `pickle` `platter` `jug` `chips` `woozy` `hangover` `drool` `sleepy` `shaky` `yawn` `muscle` `mugs` `brownie` `pill` `snail`
 
 ## For whoever extends the game
 

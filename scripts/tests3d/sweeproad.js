@@ -21,7 +21,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "sweeproad",
   parts: ["crash", "body", "ramp", "downlap", "bolo", "amb", "yard", "lot"],
-  query: "&enable=law,cameos,foot,cars,town,world,shops,garage,impound,places,day,phone,rides,streets,exits,fuel",
+  query: "&enable=law,cameos,foot,cars,town,world,shops,garage,impound,places,phone,rides,streets,exits,fuel",
   save2d: { totalCoins: 2000, cruiseUnlocked: true, ownedSkins: ["pink", "purple"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {

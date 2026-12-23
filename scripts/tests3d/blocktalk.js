@@ -7,7 +7,7 @@
 //   • Ima's "pop into a shop" isn't ticked by her own front door
 module.exports = {
   name: "blocktalk",
-  query: "&enable=homes,town,atmos,foot,interiors,storefronts,seasons,shops,memory,decor,day",
+  query: "&enable=homes,town,atmos,foot,interiors,storefronts,seasons,shops,memory,decor",
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, emit = (ev, d) => t.L(`import("./js/core/ctx.js").then(m => { m.emit(${JSON.stringify(ev)}, ${JSON.stringify(d || {})}); return 1; })`);

@@ -1,12 +1,12 @@
 // 🚫 NO LIST FROM IMA (the owner, 2026-12-23: "remove the imas list task … not sure it's what I want new players to see right away").
-// The game as players have it (`&daylist=0`: features/day › LIST_ON): the first minutes, the phone and the way home without it.
+// The game as players have it: the first minutes, the phone and the way home without it.
 module.exports = {
   name: "nolist",
-  query: "&enable=all&daylist=0&firststart=1&randomCalls=0",
+  query: "&enable=all&firststart=1&randomCalls=0",
   save2d: null, save3d: { settings: { quality: "low" } },
   async run(t) {
-    const g = t.game, clean = () => t.L(`(() => { const c = __lulu3d.ctx, txt = document.body.innerText || ""; return { chip: !!document.querySelector(".day-chip:not(.park-chip)"), beam: !!(c.scene.getObjectByName("DayBeacon") || {}).visible, active: c.day.active, list: c.day.list().length, line: c.day.imaLine(true), next: c.day.next(), words: /Ima.s list|Not today, Ima/i.test(txt) }; })()`);
-    const ok = r => !r.chip && !r.beam && !r.active && !r.list && !r.line && !r.next && !r.words;
+    const g = t.game, clean = () => t.L(`(() => { const c = __lulu3d.ctx, txt = document.body.innerText || ""; return { chip: !!document.querySelector(".day-chip:not(.park-chip)"), beam: !!c.scene.getObjectByName("DayBeacon"), service: !!c.day, words: /Ima.s list|Not today, Ima/i.test(txt) }; })()`);
+    const ok = r => !r.chip && !r.beam && !r.service && !r.words;
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "at her door", 90000)) return;
     const said = new Set(); for (let k = 0; k < 14; k++) { await t.frames(45); { const x = await t.L(`((__lulu3d.ctx.places.home.depart() || {}).line) || ""`); if (x) said.add(x); } if (k === 4) await t.shot("door"); }

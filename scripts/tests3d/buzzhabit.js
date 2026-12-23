@@ -16,7 +16,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "buzzhabit",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,town,interiors,day,law,houseitems,cars,garage,phone,homes,perks,shops,community,underworld,cameos,meta,buzz",
+  query: "&enable=world,foot,town,interiors,law,houseitems,cars,garage,phone,homes,perks,shops,community,underworld,cameos,meta,buzz",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -174,10 +174,11 @@ module.exports = {
       await clearAll();
       const H = () => g(`${B}.S.rec.shvitz.H`);
       let h = await H();
-      await t.L(`import("./js/core/ctx.js").then(m => { m.emit("day:home", { pay: 0, good: true }); return true; })`);
-      t.check("👩 a sober dinner with Ima: −1 (and her text)", Math.abs(h - await H() - 1) < 1e-6 && await g(`__sent(/Tea/)`), `${h} → ${await H()}`);
+      const word = () => g(`ctx.houseHours.words.map(f => f()).map(w => (w && w.line) || w || "").join("|")`);
+      const w1 = await word();
+      t.check("👩 a sober dinner with Ima: −1 (and she says so at the table)", Math.abs(h - await H() - 1) < 1e-6 && /Tea/.test(w1), `${h} → ${await H()}`);
       h = await H();
-      await t.L(`import("./js/core/ctx.js").then(m => { m.emit("day:home", { pay: 0, good: true }); return true; })`);
+      await word();
       t.check("…once a real day", await H() === h);
       t.check("☎️ Hatzalah has a line: 'I just need to talk'", await g(`ctx.community.call("hatzalah", "buzzTalk")`));
       t.check("…−0.7", Math.abs(h - await H() - 0.7) < 1e-6, `${h} → ${await H()}`);

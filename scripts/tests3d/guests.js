@@ -2,7 +2,7 @@
 // an answer too; Chani's drawing stays on the wall; the first call of a shift is there when she clocks in; one tax bill, not eight; Ima's list.
 module.exports = {
   name: "guests", viewport: { width: 390, height: 844 }, hasTouch: true,
-  query: "&enable=world,foot,town,interiors,memory,realestate,decor,houseitems,cars,garage,phone,homes,perks,law,purpose,careers,cityhall,connect,react,day,market&randomCalls=0",
+  query: "&enable=world,foot,town,interiors,memory,realestate,decor,houseitems,cars,garage,phone,homes,perks,law,purpose,careers,cityhall,connect,react,market&randomCalls=0",
   save2d: { totalCoins: 90000, cruiseUnlocked: true, cruisePlayed: true }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true }, worldHome: { starts: 5, drives: 3, wayHint: 1 } } },
   async run(t) {
     const g = t.game, D = "ctx.guests.debug", R = "window.__interiors.room", dlg = () => t.L(`document.querySelector("#dialog").innerText.replace(/\\s+/g, " ")`);
@@ -59,14 +59,12 @@ module.exports = {
     const seed = await g(`(() => { const P = ctx.careers.debug; for (let s = 1; s < 400; s++) { const p = P.R.planShift(P.ROLES.nurse, 1, s); if (p.calls[0].id === "bedside") return s; } return 0; })()`);
     await t.L(`import("./js/features/careers/engine.js").then(E => E.startShift("nurse", ${seed}))`); await t.frames(20);
     t.check("bed four first: he's in it, she needn't go out and come back", await g(`${R}.hots.some(h => h.id === "bed4")`), String(seed));
-    t.check("the shift is what the screen says inside, not Ima's list", /Bed four/.test(await t.L(`(document.querySelector(".careers-chip") || {}).innerText || ""`)));
+    t.check("the shift is what the screen says inside, not something else", /Bed four/.test(await t.L(`(document.querySelector(".careers-chip") || {}).innerText || ""`)));
 
     t.check("walking alone she thinks about her own life: the key, the job", await g(`(l => l.some(x => /key/.test(x)) && l.some(x => /job|work/i.test(x)))(ctx.blocktalk.mine())`));
 
     // ── words that were not true ──
     const msgs = await g(`(() => { const I = ctx.phone.inbox; for (let i = 0; i < 3; i++) I.post({ from: "City Hall", thread: "City Hall", msg: "Your property tax for today: " + i, about: "tax" }); const n = I.msgs.filter(m => m.ab === "tax").length; I.forget("City Hall", "tax"); return [n, I.msgs.filter(m => m.ab === "tax").length]; })()`);
     t.check("one tax bill, not three; none once it's paid", msgs[0] === 1 && msgs[1] === 0, JSON.stringify(msgs));
-    const ima = await g(`(() => { const Y = ctx.day.debug, was = Y.DAY.list; Y.DAY.list = [ctx.day.ITEMS.errand.find(x => x.id === "yeshivaLunch") ? "yeshivaLunch" : was[0], "myShift", was[2]]; const l = ctx.day.imaLine(); Y.DAY.list = was; return l; })()`);
-    t.check("Ima's sentence has no hole in it", !/: ,|, ,|undefined/.test(ima || ""), ima || "");
   },
 };

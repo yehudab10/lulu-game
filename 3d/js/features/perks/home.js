@@ -1,13 +1,13 @@
 // features/perks/home.js — 🏠 WHY OWN A HOME: what her own house gives (and Ima's weaker version), added to the rooms from
 // outside — realestate's and decor's rooms are theirs; this only adds ✋ spots / wraps two of theirs after they're built
-// (the interiors engine's `interior:enter` + `current()`), and listens to realestate:enter / day:home.
+// (the interiors engine's `interior:enter` + `current()`), and listens to realestate:enter / decor:dinner.
 //
 //   her own home (realestateHouse, mode "owner", no tenant):
 //     🛏️ the bed        → 😴 Rested (once a real day; its own ✋ at the bed's side — decor's "change the bed" stays)
 //     🧊 the fridge     → 🍽️ Fed, a real meal (once a real day)
 //     📦 the boxes      → THE STASH: 12 slots shared by every home she owns (+ a hotel room), the houseitems bag ↔ the stash
 //     🚓 the hide-out   → walked in with the cops after her and none right behind (HIDE_CLOSE): they give up (ctx.law.clearHeat)
-//   Ima's house (luluHome): 😴 a nap in her old bed (a short Rested) · Ima's dinner (day:home) → a short Fed. No stash.
+//   Ima's house (luluHome): 😴 a nap in her old bed (a short Rested) · Ima's dinner (decor:dinner) → a short Fed. No stash.
 //   ctx.perks.room(rt, { bed, stash }) puts the bed + stash ✋ in any room (ci/hotel) · ctx.perks.hideout() cools the cops.
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
@@ -227,6 +227,6 @@ on("interior:enter", e => {
     } catch (err) { console.error("[perks] home", err); }
 });
 // Ima's dinner: a short Fed
-on("day:home", () => { if (once("imaDinner")) give("fed", { mins: WEAK.fed, from: "Ima's dinner" }); });
+on("decor:dinner", e => { if (e && e.first && once("imaDinner")) give("fed", { mins: WEAK.fed, from: "Ima's dinner" }); });
 
 export const HOME = { HIDE, sleep, eat, stash, stashPut, stashTake };

@@ -4,7 +4,7 @@
 //   • the KITCHEN: cabinets above + below with handles, a counter with a subway-tile backsplash, the sink under a window
 //     (the hour's sky), the fridge's door covered in magnets / drawings / the week (on the door that opens — `fridgeArt`),
 //     the stove with THE pot (house.js steams it), oven mitts, a range hood, a round table in a plastic tablecloth with
-//     four chairs, a fruit bowl, a challah board, the wall phone with its long curly cord, Ima's list, a wall clock;
+//     four chairs, a fruit bowl, a challah board, the wall phone with its long curly cord, a whiteboard, a wall clock;
 //   • the LIVING ROOM: a two-tone wall (chair rail), a photo wall in mismatched frames, a window with heavy drapes over a
 //     radiator cover, a bookcase, the breakfront with the good dishes, a rug, a candy dish, a growth chart by the door;
 //   • every room: baseboards, a crown line, doorway casings, a ceiling light with a warm pool.
@@ -243,7 +243,7 @@ export function* dressHouse(rt, B) {
     D.pool(KCX, 0.4, 1.9); D.pool(LCX - 0.3, 0.2, 2.0); D.pool(RCX, 0.3, 1.8);
     D.pool(KCX + 1.1, -1.9, 1.0);                 // (the hood's light on the counter + floor)
 
-    // ── painted: the backsplash, the window, the mat, Ima's list, kids' drawings, the tablecloth's print ──
+    // ── painted: the backsplash, the window, the mat, the whiteboard, kids' drawings, the tablecloth's print ──
     const subway = (g, w, h) => {
         g.fillStyle = "#EAF2F0"; g.fillRect(0, 0, w, h);
         const tw = 26, th = 13;
@@ -276,12 +276,12 @@ export function* dressHouse(rt, B) {
     D.cyl(0.05, 0.08, "#8D6E63", sinkX - 0.4, 1.43, -2.72, { r2: 0.06, seg: 10 }); D.sph(0.07, "#66BB6A", sinkX - 0.4, 1.53, -2.72, { sy: 0.8 });   // a little plant on the sill
     D.cyl(0.04, 0.12, "#FFFFFF", sinkX + 0.38, 1.45, -2.72, { seg: 8 }); D.sph(0.04, "#FFD54F", sinkX + 0.38, 1.54, -2.72);                    // a ceramic bird
     yield "dress";
-    // Ima's list (a little whiteboard on the end wall by the table) + the kids' drawings taped up
-    const list = D.paint("imaList", 260, 200, (g, w, h) => {
+    // the whiteboard on the end wall by the table: how long it's been + the kids' drawings taped up
+    const list = D.paint("daysSince", 260, 200, (g, w, h) => {
         g.fillStyle = "#FAFAFA"; g.fillRect(0, 0, w, h); g.strokeStyle = "#90A4AE"; g.lineWidth = 10; g.strokeRect(0, 0, w, h);
-        text(g, "IMA'S LIST", w / 2, 26, 26, "#C2185B", { maxW: w * 0.85 });
-        ["• milk, eggs", "• call Bubbe!!", "• Dina: dentist 4pm", "• LULU: apartments?"].forEach((s, i) => text(g, s, 18, 64 + i * 32, 21, i === 3 ? "#1565C0" : "#37474F", { align: "left", weight: 700, maxW: w - 30 }));
-        g.strokeStyle = "#E53935"; g.lineWidth = 3; g.beginPath(); g.ellipse(w * 0.55, 64 + 3 * 32, w * 0.42, 15, 0, 0, 7); g.stroke();
+        text(g, "DAYS SINCE", w / 2, 26, 26, "#C2185B", { maxW: w * 0.85 });
+        [["Abba lost his keys", "0"], ["Dina ate a carrot", "212"], ["Lulu called Bubbe", "9"], ["I sat down", "∞"]].forEach(([s, n], i) => { text(g, s, 18, 64 + i * 32, 21, i === 2 ? "#1565C0" : "#37474F", { align: "left", weight: 700, maxW: w - 74 }); text(g, n, w - 34, 64 + i * 32, 23, "#C2185B", { weight: 800 }); });
+        g.strokeStyle = "#E53935"; g.lineWidth = 3; g.beginPath(); g.ellipse(w - 34, 64 + 2 * 32, 22, 15, 0, 0, 7); g.stroke();
     });
     const endX = B.X0 + 0.075;
     D.decal(list, 0.58, 0.45, endX, 1.45, -1.6, { ry: Math.PI / 2 });

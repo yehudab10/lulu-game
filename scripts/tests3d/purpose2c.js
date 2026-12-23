@@ -11,7 +11,7 @@
 module.exports = {
   name: "purpose2c",
   viewport: process.env.P2_LAND ? { width: 844, height: 390 } : { width: 390, height: 844 },
-  query: "&enable=world,foot,town,interiors,family,day,law,cars,garage,phone,pins,homes,perks,market,seasons,clothes,shops,storefronts,phonestore,react,connect,purpose&phonestore=1&react=1",
+  query: "&enable=world,foot,town,interiors,family,law,cars,garage,phone,pins,homes,perks,market,seasons,clothes,shops,storefronts,phonestore,react,connect,purpose&phonestore=1&react=1",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -154,11 +154,10 @@ module.exports = {
       // the pin: a Mini none, a 7 Pro at Glatt Mahal's door
       t.check("a Mini: no pin", !(await g(`ctx.phonestore.can("needs")`)) && !/Your errands/.test(await notes()));
       await g(`(() => { const o = ctx.phonestore.can; if (!o("needs") && !window.__canStub) { window.__canStub = o; ctx.phonestore.can = k => (k === "needs" ? true : o(k)); } return true; })()`);
-      await g(`(ctx.day.decline && ctx.day.decline(), true)`);       // (Ima's list said 'not today': her own yes still shows)
       const ns = await g(`${P}.debug.NEEDS.openNeeds()`);
       const mk = await g(`(() => { const s = ctx.town.spot("market"); return s && { x: s.x, z: s.z }; })()`);
       const pin = ns.find(n => n.id === "ask:shop");
-      t.check(`a 7 Pro: Glatt Mahal is a pin at its door, even with Ima's list declined (${JSON.stringify(ns)})`, !!pin && !!mk && Math.hypot(pin.x - mk.x, pin.z - mk.z) < 0.5);
+      t.check(`a 7 Pro: Glatt Mahal is a pin at its door (${JSON.stringify(ns)})`, !!pin && !!mk && Math.hypot(pin.x - mk.x, pin.z - mk.z) < 0.5);
       t.check(`…the Map's row counts it ("${((await notes()).match(/Your errands[^<]*/) || [""])[0]}")`, /Your errands · 1 to go/.test(await notes()));
       await g(`(ctx.phone.openPhone("lapmap"), true)`);
       await t.frames(15);
@@ -180,7 +179,6 @@ module.exports = {
       t.check("…🍽️ Fed (a thing, never coins)", await g(`ctx.perks.has("fed")`));
       await g(`${D}.days(5)`);
       t.check("…and the 'you forgot' beat never comes after it (closed)", !(await whenNow("shopLate")) && (await g(`!!${D}.S.done.shopLate`)));
-      await g(`(ctx.day.undecline && ctx.day.undecline(), true)`);
     });
 
     // ════ 🍫 Mrs. Birnbaum's babka, forgotten ════

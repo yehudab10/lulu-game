@@ -10,7 +10,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "shoplift",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,law,atmos,world,day,perks,seasons,react",
+  query: "&enable=town,law,atmos,world,perks,seasons,react",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink", missiles: 0, pepperSpray: 0, shields: 0, distractedUnlocked: false },
   async run(t) {
     try { await this.body(t); } finally { W.dropRelayErrors(t); }

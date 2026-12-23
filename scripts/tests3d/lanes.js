@@ -38,7 +38,7 @@ function score(rolls) {
 module.exports = {
   name: "lanes",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,day,party,foot,homes,openworld" + MP,
+  query: "&enable=town,law,atmos,world,party,foot,homes,openworld" + MP,
   save2d: { totalCoins: 300, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {
     const guests = [];

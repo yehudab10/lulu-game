@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "realestatego",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,day,town,decor",
+  query: "&enable=world,foot,town,decor",
   save2d: { totalCoins: 60000 },
   async run(t) {
     const g = t.game;

@@ -217,7 +217,7 @@ module.exports = {
     await g(`(() => { const T = ${FD}.S.term; T.served = T.total - T.good - T.cut - 2; T.slot = 0; return true; })()`);
     await tapOut();
     await doHot("count", 0.6);
-    await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
+    await talk(`!${F}.serving && ["playing", "footRun", "intro"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
     t.check("👗 …in her own clothes again (the save's outfit was never touched)", await g(`(() => { let top = null; const o = ctx.car && ctx.foot && ctx.foot.lulu ? ctx.foot.lulu.obj : null; if (!o) return true; o.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top !== "#c9b98c"; })()`));
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
     t.check(`👗 her own clothes back on at release (${JSON.stringify(await g(`ctx.clothes.current()`))}), the khakis a souvenir in her closet`, !(await g(`${FD}.khakis()`)) && JSON.stringify(await g(`ctx.clothes.current()`)) === JSON.stringify(wore) && (await g(`ctx.clothes.owns("fp_shirt")`)));

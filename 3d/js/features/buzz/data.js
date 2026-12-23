@@ -119,12 +119,12 @@ export const HL = {
     fixerRegular: "Regulars pay more. That's how you know you're a regular.",
     fixerClean: "Haven't seen you in a while. Honestly? Good for you.",
     imaHabit: {
-        drink: "The bar AGAIN? Sit. Eat. We'll talk. — Ima",
-        shvitz: "Your hands are shaking over the soup. What ARE you drinking, rocket fuel? — Ima",
-        brownie: "You ate the whole kugel and then asked where the kugel went. Talk to me. — Ima",
-        zoom: "You haven't slept in your bed in days. I checked. I'm your mother. — Ima",
+        drink: "The bar AGAIN? Sit. Eat. We'll talk.",
+        shvitz: "Your hands are shaking over the soup. What ARE you drinking, rocket fuel?",
+        brownie: "You ate the whole kugel and then asked where the kugel went. Talk to me.",
+        zoom: "You haven't slept in your bed in days. I checked. I'm your mother.",
     },
-    imaHelp: "Sit. Tea. We don't have to talk. (We're going to talk.) Love you. — Ima",
+    imaHelp: "Sit. Tea. We don't have to talk. (We're going to talk.) Love you.",
     craving: "she misses {what}: a little under normal at the thing it helped",
     // the way back
     clinic: "And how much {what} are we having? …Mm-hm. Fewer. Start with fewer. Here's a pamphlet with a cartoon owl on it.",
@@ -140,7 +140,7 @@ export const HL = {
         ["Everyone", "Hi, Lulu."],
         ["Chair lady", "Same time next week. Bring a friend. Not THAT kind of friend."],
     ],
-    clean: "{n} days, mamaleh. I noticed. I'm making your favorite. — Ima",
+    clean: "{n} days, mamaleh. I noticed. I'm making your favorite.",
     badge: { id: "buzzClean", icon: "🪑", name: "Folding Chair", desc: "Kick a habit (and survive the coffee)" },
     // DUI escalation
     suspended: "🪪 License SUSPENDED for {n} days. The bus, the coach, Q's taxi — or the Tushla's ⚡ AUTO (it has its own license, apparently).",
@@ -166,8 +166,8 @@ export const LINES = {
     hotelSid: ["Since 1962 I've poured one of these. Here's another.", "On the rocks, like the old propeller plane's landing."],
     // aftermaths + people
     hangover: ["Why is the sun so LOUD.", "Never again. (Said everyone, always.)"],
-    imaDrunk: "I can smell the bar from the KITCHEN. Sit. Eat. We'll talk tomorrow. — Ima",
-    imaHung: "You look like a wet challah. Coffee's on the counter. — Ima",
+    imaDrunk: "I can smell the bar from the KITCHEN. Sit. Eat. We'll talk tomorrow.",
+    imaHung: "You look like a wet challah. Coffee's on the counter.",
     // Shvitz / brownies / Zoom
     shvitz: ["*glug* …I can hear colors.", "Okay. OKAY. Let's GO."],
     crash: "…and there's the crash. I'm a phone at 2%.",
