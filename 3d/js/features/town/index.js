@@ -654,6 +654,7 @@ function leaveTown(why = "highway", opts = {}) {
         gossip("leave", true);
     }
     emit("town:leave", { town: def.id, why, drove });
+    S.chunk = null;                   // (its functions hold the town that was: with it gone the town's ~40 MB can go too)
     return true;
 }
 /** On foot, leaving a town: put her on the kerb side of her (highway) car, standing still, with her road position from

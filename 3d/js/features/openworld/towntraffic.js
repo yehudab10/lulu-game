@@ -122,10 +122,10 @@ export function planLoops(plan, seed, town = "", extra = null) {
 const TUNED = new WeakMap();
 /** The full search, for the test: the same loops, tuned slot by slot (planLoops must give exactly this). */
 export function tuneCheck(plan, seed, town, extra = null) {
-    TUNED.delete(plan); const t0 = performance.now(), fast = planLoops(plan, seed, town, extra), t1 = performance.now(), again = planLoops(plan, seed, town, extra), t2 = performance.now();
+    TUNED.delete(plan); const t0 = performance.now(), fast = planLoops(plan, seed, town, extra), t1 = performance.now(), n = tuneLoops.runs, again = planLoops(plan, seed, town, extra), free = tuneLoops.runs === n, t2 = performance.now();
     TUNED.delete(plan); RAW = true; let slow; try { slow = planLoops(plan, seed, town, extra); } finally { RAW = false; TUNED.delete(plan); }
     const say = ls => JSON.stringify([ls.map(L => L.cars.map(c => [c.key, c.v, c.phase])), ls.tuned]);
-    return { same: say(fast) === say(slow), kept: say(again) === say(slow), ms: [t1 - t0, t2 - t1, performance.now() - t2], cars: fast.reduce((n, L) => n + L.cars.length, 0), tuned: fast.tuned.length };
+    return { same: say(fast) === say(slow), kept: free && say(again) === say(slow), ms: [t1 - t0, t2 - t1, performance.now() - t2], cars: fast.reduce((n, L) => n + L.cars.length, 0), tuned: fast.tuned.length };
 }
 let RAW = false;
 
@@ -507,7 +507,7 @@ function flowLocal(F, tau, o) {
  */
 const CLEAR = { town_van: 3.6, town_carsvc: 3.6, town_sweeper: 4, town_bus: 5.6, town_citybus: 5.6 };
 export function tuneLoops(loops, flows, full = false) {
-    const rep = [];
+    const rep = []; tuneLoops.runs = (tuneLoops.runs || 0) + 1;
     for (const L of loops) {
         if (!L.cars.length) continue;
         const beside = flows.filter(F => { const p = {}; for (let u = 0; u < L.len; u += 4) { loopPoint(L, u, p); if (flowDist(F, p) < 6) return true; } return false; });
