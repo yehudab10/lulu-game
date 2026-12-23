@@ -229,7 +229,7 @@ function drawApp(el) {
 }
 /** The phone's one row about making: where the nearest computer is; a touch puts it on her Map. */
 const wayRow = () => safe(() => ctx.computer.row({ lesson: !!(COACH.going && COACH.going()), drafts: WS.list().length }), "");
-const wayTap = t => { const w = t.closest("[data-way]"); if (!w) return false; API.toast(ctx.computer.go()); return true; };
+const wayTap = t => { const w = t.closest("[data-way]"); if (!w) return false; const s = ctx.computer.go(); if (s) API.toast(s); return true; };
 function drawHome(el) {
     if (loan()) { el.innerHTML = `<div class="pa" style="--pc:#2FA6A0">` + WS.homeHtml() + (moved() ? `<p class="lp-note">This phone is on loan from the greenhouse. It runs the apps you make.</p>` + wayRow() : "") + `</div>`; wireHome(el, 0); return; }          // (the classroom's phone: her own apps, no Grove)
     const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft && !a.grove);
@@ -352,7 +352,7 @@ function renderDesk(el, arg) {
     el.classList.toggle("lc-fill", NAV.page === "make" || NAV.page === "rev");          // (an app's page fills the window; every other one is a column that scrolls)
     if (GR.draw(el) || RV.draw(el)) return;
     if (NAV.page === "school" && COACH.page && COACH.page(el, arg)) return;
-    if (["make", "new", "say"].includes(NAV.page) && WS.draw(el)) return;
+    if (["make", "new", "say"].includes(NAV.page) && WS.draw(el)) return park();
     if (NAV.page === "info" && REG.get(NAV.id)) return drawInfo(el);
     stopApp(); el.classList.remove("lc-fill"); NAV.page = "home"; drawDesktop(el);
 }
@@ -377,8 +377,28 @@ function back(api) {
     return false;
 }
 
+// ── several apps open at once (a better computer: SEAT.tabs() of them) ── each keeps where she was in it; the bar on top shows them.
+let OPEN = [];          // [{ id, nav }]
+const maxOpen = () => (SEAT && SEAT.tabs ? SEAT.tabs() : 1);
+const WHERE = ["tab", "code", "card", "peek"];
+function park() { const o = OPEN.find(x => x.id === NAV.id); if (o && NAV.page === "make") o.nav = Object.fromEntries(WHERE.map(k => [k, NAV[k]])); }
+/** Draft `id` is on the screen now: it has a place in the bar; the one she hasn't touched the longest gives way. */
+function opened(id) {
+    if (!SEAT || maxOpen() < 2) return; let o = OPEN.find(x => x.id === id); if (!o) { o = { id, nav: null }; OPEN.push(o); } o.at = ++openN;
+    while (OPEN.length > maxOpen()) OPEN.splice(OPEN.indexOf(OPEN.slice().sort((a, b) => a.at - b.at)[0]), 1); if (SEAT.kept) SEAT.kept(OPEN.map(x => x.id));
+}
+let openN = 0;
+/** The apps in the bar: [{ id, name, glyph, colour, on }] */
+const tabs = () => (maxOpen() < 2 ? [] : OPEN.filter(o => WS.byId(o.id)).map(o => { const d = WS.byId(o.id); return { id: d.id, name: d.name, glyph: d.glyph, colour: d.colour, on: NAV.page === "make" && NAV.id === d.id }; }));
+/** A touch on one: back in it, where she was. */
+function toTab(id) {
+    const o = OPEN.find(x => x.id === id), d = WS.byId(id); if (!o || !d || (NAV.page === "make" && NAV.id === id)) return false; const nav = o.nav; stopApp(); WS.open(id, nav ? nav.tab : undefined);
+    if (nav) { NAV.code = nav.code; NAV.peek = false; const m = nav.card != null && WS.model(d); NAV.card = m && m.ok && m.cards.some(c => c.ln === nav.card) ? nav.card : null; } if (API) API.refresh({ top: true }); return true;
+}
+function closeTab(id) { const here = NAV.page === "make" && NAV.id === id; OPEN = OPEN.filter(x => x.id !== id); if (SEAT && SEAT.kept) SEAT.kept(OPEN.map(x => x.id)); if (here) { stopApp(); goHome(id); } else if (API) API.refresh(); }
+
 // ── the Workshop (stage 2): her own apps ──
-const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API && t) API.toast(t); }, moved, /** null on the phone, else how wide the computer's window is */ desk: () => (SEAT ? { both: SEAT.both() } : null), away: () => moved() && !seated(), way: () => ctx.computer.go(), wayRow, onScreen, live, loaned: () => !seated() && loan(), lent: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
+const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API && t) API.toast(t); }, moved, /** null on the phone, else how wide the computer's window is */ desk: () => (SEAT ? { both: SEAT.both() } : null), away: () => moved() && !seated(), way: () => ctx.computer.go(), wayRow, room: () => safe(() => ctx.computer.room(), 0) | 0, opened: id => opened(id), onScreen, live, loaned: () => !seated() && loan(), lent: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
 const WS = HANDS.WS = workshop(HANDS);
 // ── the Grove + Review (stage 3) ──
 NET_GATE.loaned = () => !seated() && loan();
@@ -410,14 +430,15 @@ ctx.apps = {
     publish: id => !!(live() && GR.can() && WS.byId(id) && !WS.coached(WS.byId(id)) && (moved() ? ctx.computer.open({ send: id }) : ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id }))),
     /** The computer's side (features/computer): she sits down (host = its box) and gets up. */
     desk: {
-        sit(host) { stopApp(); SEAT = host; NAV.page = "home"; NAV.ask = false; ensure(); },
+        sit(host) { stopApp(); SEAT = host; NAV.page = "home"; NAV.ask = false; ensure(); WS.load(); const m = maxOpen(), had = host.had ? host.had() : []; OPEN = m < 2 ? [] : had.filter(id => WS.byId(id)).slice(-m).map(id => OPEN.find(o => o.id === id) || { id, nav: null, at: ++openN }); },
         up() { stopApp(); SEAT = null; NAV.page = "home"; NAV.ask = false; },
+        tabs, toTab, closeTab,
         render, back,
         /** What her window says on top. */
         title: () => { const d = NAV.page === "make" && WS.byId(NAV.id); return d ? d.name : { new: "New app", say: "Describe it", school: "Mrs. Kern", send: "Send it in", review: "Review", rev: "Review", info: "About" }[NAV.page] || ""; },
     },
     /** The apps she is making: [{ id, name, ok, grove: null | "wait" | "live" | "fix" | "down" }] */
-    drafts: () => (live() ? WS.list() : []),
+    drafts: () => (live() || moved() ? WS.list() : []),
     _badges: () => badgeTotals(),
     /** Which phone runs them: her own, or the one on loan from the greenhouse? */
     get loan() { return loan(); },

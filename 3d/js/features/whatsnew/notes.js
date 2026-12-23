@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "orange-vest", date: "2026-12-23", kind: "small", emoji: "🦺", title: "Please bend",
         text: "The judge has a new idea: hours in an orange vest instead of a fine. Mrs. Wasserman has your size. It's everybody's size." },
+    { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",
+        text: "Getzel's on Kings Hwy: four apps open at once, or a laptop for your bag. Open it on a bench. He's never used one." },
     { id: "her-laptop", date: "2026-12-23", kind: "small", emoji: "💻", title: "The laptop in your room works", where: "home:ima",
         text: "Sit down at your desk and open it. Apps are made there now, with a phone beside the code to try them. It runs hot." },
     { id: "dinner-at-seven", date: "2026-12-23", kind: "small", emoji: "🍲", title: "Dinner's really at seven",
