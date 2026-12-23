@@ -5913,6 +5913,21 @@ say `.card.lphone`). `inert` things are not in the pad's ring (hud.js › focusa
 draw of an app's page, so a touch on a tab is back on the same card; `screen.js › bar()` draws them, their ids are in her save. One app RUNS at a time, as always. Which machine: `state.js › modelAt(place)`
 (hers on her own desks, none = a public one), its numbers in `rules.js › MODELS`; its look through `--lcb / --lcd` (the case), `big1 / big2` (the card's size), `data.js › WALLS` (the desktop).
 
+**THE SMALL DOOR TO THE RAID** (part d; for `ci/richcrime`, `ci/evil`, `ci/gallery`, `ci/jewels`, `ci/yacht` and whoever comes next). Something a player got away with can sit in her computer and one day bring two
+agents with a crate. Neither side needs the other; ask with `?.` and forget about it:
+
+```js
+ctx.computer?.evidence?.add({ what: "Three sets of books", weight: 2, by: "richcrime", fed: true });   // → bool
+on("computer:raid", ({ stage, ... }) => { … });
+```
+
+- `what`: a short note a person could read out, about something she DID (≤ 60 characters, plain words, no real person, nothing she typed or made, no app of hers). `weight` 1 (a small thing) … 4 (the biggest thing in your
+  feature); under 6 altogether nobody is interested. The same `what` again weighs half as much again, not twice. `by`: your feature's id. `fed`: a federal judge would read it (two of those + a very big case = Shlufy Pines).
+- A note fades by itself in 10 played days (30 minutes of play each). `evidence.answered(by)` when a court has already punished it: yours weigh half. `evidence.size()` → how much there is now.
+- Give a note when it HAPPENED, once; never every second, never for something honest. It returns false (and nothing is kept) in Dina's mode or with the switch off.
+- The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "time" | "lawyer" | "clerk" | "signed" }` · `cold` (they lost
+  interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away, left }`, read only.
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.

@@ -106,6 +106,8 @@ touched by any code of this part (a test compares them before and after). No chi
 **7. Files + tests.** `features/computer/`: `evidence.js`, `gigrules.js` (pure), `gigs.js`, `raid.js`; switch `data.js › RAID.on` (its own, `?raid=1`, lands on when done). Tests `computerraidrules` (pure + the sim), `computergigs`, `computerraid` (warnings, the scene, each way back,
 the phone's Map and help while it is gone, a reload in the middle, the three keys untouched), `computerraidtouch`. App Store note: one line, or none if the list in D already covers "cartoon crime and prison" (4,000 characters is the wall).
 
+**8. The small door for other features** (ci/richcrime, evil, gallery, jewels, yacht): `ctx.computer?.evidence?.add({ what, weight, by, fed })` and the event `computer:raid { stage }`. The contract is in ARCHITECTURE › Her computer.
+
 **Decide while building:** whether the Bureau's knock and the raid share `SV.bureau` or only its `last` stamp (the second is less risky: the Bureau is live and tested).
 
 ## Hand-over (2026-12-23): part (a) is built
