@@ -16,7 +16,9 @@ export const gid = id => (typeof id === "string" && /^g\.a[a-z0-9]{5,16}$/.test(
 const reach = () => SWITCH.grove && !!ctx.accounts && !(ctx.mp && ctx.mp.online === false);
 const iphone = () => !!(ctx.native && ctx.native.active);
 /** Is there a Grove on her phone right now? */
-export const ready = () => !!(SWITCH.grove && NET.cfg && !NET.cfg.off && (!iphone() || NET.cfg.ios));
+/** The classroom's phone on loan (features/appschool) has no Grove: index.js says when it is that one. */
+export const GATE = { loaned: null };
+export const ready = () => !!(SWITCH.grove && !(GATE.loaned && GATE.loaned()) && NET.cfg && !NET.cfg.off && (!iphone() || NET.cfg.ios));
 export const open = () => ready() && !!NET.cfg.pub;
 export const role = () => (ready() && NET.me && NET.me.r) || "";
 /** One signed-in call. → the answer, or { ok: false, why: "offline" } */

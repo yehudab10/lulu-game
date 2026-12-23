@@ -36,9 +36,10 @@ import { SDK_VERSION } from "./sdktable.js";
 import { SWITCH, ID, SLOTS, KUMQUAT, TUNE } from "./data.js";
 import { STARTER, EXAMPLES } from "./starter.js";
 import * as UI from "./ui.js";
-import { init as workshop, typing } from "./workshop.js";
+import { init as workshop, typing, COACH } from "./workshop.js";
 import { init as grove, who, people } from "./grove.js";
 import { init as reviewer } from "./review.js";
+import { GATE as NET_GATE } from "./grovenet.js";
 import * as SAY from "./describe.js";
 
 const esc = UI.esc;
@@ -65,7 +66,9 @@ function tier() {
 const slots = () => SLOTS[tier()] || 0;
 const onIphone = () => !!(ctx.native && ctx.native.active);
 /** Is there an Apps icon on her phone right now? */
-const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && tier() >= 1;
+const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && (tier() >= 1 || loan());
+/** The classroom's old phone (features/appschool lends it): it runs the apps she makes and nothing else. */
+const loan = () => tier() < 1 && !!(COACH.loan && safe(() => COACH.loan(), false));
 
 // ── the apps this phone knows (stage 1: the three that come with it) ──
 const REG = new Map();
@@ -183,7 +186,7 @@ function show() {
     if (same) sc.scrollTop = top;
 }
 const HOST = {
-    fire(id) { if (RUN.rt) { RUN.rt.fire(id); show(); } },
+    fire(id) { if (RUN.rt) { RUN.rt.fire(id); emit("apps:press", { id: RUN.app.id, rt: RUN.rt }); show(); } },
     bind(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); show(); } },
     set(id, v) { if (RUN.rt) { RUN.rt.setBind(id, v); persist(); } },
     later() { clearTimeout(RUN.laterT); RUN.laterT = setTimeout(() => { if (RUN.rt) show(); }, TUNE.inputWait); },
@@ -212,6 +215,7 @@ function drawApp(el) {
     UI.draw(el, view, HOST, head(RUN.app)); denyNote(el);
 }
 function drawHome(el) {
+    if (loan()) { el.innerHTML = `<div class="pa" style="--pc:#2FA6A0">` + WS.homeHtml() + `</div>`; wireHome(el, 0); return; }          // (the classroom's phone: her own apps, no Grove)
     const k = kept(), n = slots(), rest = [...REG.values()].filter(a => !k.includes(a.id) && !a.draft && !a.grove);
     const cell = (a, i) => `<button class="btn pa-app${i < n && a.tier <= tier() && !GR.isDown(a.id) ? "" : " off"}" data-open="${esc(a.id)}">${UI.tile(a.glyph, a.colour, a.id)}<small>${esc(a.name)}</small></button>`;
     let h = `<div class="pa" style="--pc:#2FA6A0"><p class="pa-sec">On your phone · ${Math.min(k.length, n)} of ${n}</p>`;
@@ -223,8 +227,11 @@ function drawHome(el) {
     }
     const lost = GR.lost();
     el.innerHTML = h + GR.homeHtml() + WS.homeHtml() + (lost.length ? `<p class="pa-sec">Yours, in the Grove</p>` + lost.map(a => `<button class="btn lp-row pa-row" data-wide="1" data-lost="${esc(a.id)}">${UI.tile(a.g, a.c, a.id)}<span class="lp-tx"><b>${esc(a.n || "Your app")}</b><small>Get it back to change it</small></span></button>`).join("") : "") + `</div>`;
-    GR.check();
+    GR.check(); wireHome(el, n);
+}
+function wireHome(el, n) {
     el.firstChild.addEventListener("click", e => {
+        if (COACH.tap && COACH.tap(e.target) === true) return;
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
         const l = e.target.closest("[data-lost]");
         if (e.target.closest("[data-grove]")) { GR.openGrove(); API.refresh({ top: true }); } else if (e.target.closest("[data-review]")) RV.openQueue(); else if (l) GR.fetchBack(l.dataset.lost);
@@ -282,10 +289,12 @@ function drawInfo(el) {
 }
 function render(el, api, arg) {
     API = api; ensure();
+    if (arg && arg.school && COACH.enter && !arg.done) { arg.done = true; COACH.enter(arg.school); }
     if (arg && arg.open && !arg.done) { arg.done = true; if (!startApp(arg.open)) { NAV.page = "info"; NAV.id = arg.open; NAV.from = "home"; NAV.ask = false; } }
     if (arg && arg.send && !arg.done) { arg.done = true; GR.openSend(arg.send); }
     if (GR.draw(el) || RV.draw(el)) return;
     if (["send", "grove", "src", "wrong", "review", "rev"].includes(NAV.page)) NAV.page = "home";
+    if (NAV.page === "school") { if (COACH.page && COACH.page(el, arg)) return; NAV.page = "home"; }          // (features/appschool's own page)
     if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") { if (WS.draw(el)) return; NAV.page = "home"; }
     if (NAV.page === "app" && RUN.rt && usable(RUN.app.id)) return drawApp(el);
     if (NAV.page === "app") { stopApp(); NAV.page = "home"; }
@@ -295,6 +304,7 @@ function render(el, api, arg) {
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
     API = api || API;
+    if (NAV.page === "school") { goHome(); return true; }
     if (GR.back() || RV.back()) return true;
     if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") return WS.back();
     if (NAV.page === "app" && RUN.rt) {
@@ -313,9 +323,10 @@ function back(api) {
 }
 
 // ── the Workshop (stage 2): her own apps ──
-const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API) API.toast(t); }, onScreen, live, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
+const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API) API.toast(t); }, onScreen, live, loaned: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
 const WS = HANDS.WS = workshop(HANDS);
 // ── the Grove + Review (stage 3) ──
+NET_GATE.loaned = loan;
 const GR = HANDS.grove = grove(HANDS), RV = HANDS.review = reviewer(HANDS);
 
 if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back,
@@ -339,11 +350,13 @@ ctx.apps = {
     /** 🌳 Can she send an app of hers to the Grove right now? (the relay's yes, her phone) */
     get canPublish() { return live() && GR.can(); },
     /** Open her phone on draft `id`'s "Send it to the Grove" page. It never sends by itself. → bool */
-    publish: id => !!(live() && GR.can() && WS.byId(id) && ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id })),
+    publish: id => !!(live() && GR.can() && WS.byId(id) && !WS.coached(WS.byId(id)) && ctx.phone && ctx.phone.openPhone && ctx.phone.openPhone(ID, { send: id })),
     /** The apps she is making: [{ id, name, ok, grove: null | "wait" | "live" | "fix" | "down" }] */
     drafts: () => (live() ? WS.list() : []),
     _badges: () => badgeTotals(),
-    debug: { S, RUN, NAV, AI: SAY, REG, SDK, SWITCH, HOST, WS, GR, RV, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+    /** Which phone runs them: her own, or the one on loan from the greenhouse? */
+    get loan() { return loan(); },
+    debug: { S, RUN, NAV, COACH, api: () => API, loaned: loan, AI: SAY, REG, SDK, SWITCH, HOST, WS, GR, RV, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
         /** (tests) put the six examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },

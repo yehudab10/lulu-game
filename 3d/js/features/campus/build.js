@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { Geo, mulberry } from "../farm/geo.js";
 import { drawKumquat } from "../phonestore/art.js";
-import { COL, LOT, PLAZA, BOOTH, VISITOR, KEYNOTE, LAWN, RING, PATHS, ATRIUM, CAFE, LAB, SCULPT, MONUMENT, PLOTS, TRUCK, FOOT } from "./data.js";
+import { COL, LOT, PLAZA, BOOTH, VISITOR, KEYNOTE, LAWN, RING, PATHS, ATRIUM, CAFE, LAB, SCULPT, MONUMENT, PLOTS, TRUCK, FOOT, GREEN } from "./data.js";
 
 // ── the signs' atlas ───────────────────────────────────────────────────────────────────────────────────────────────────
 const AT = 1024;
@@ -15,7 +15,7 @@ const AT = 1024;
 const REG = {
     mon: [0, 0, 1024, 300], vis: [0, 300, 1024, 120], key: [0, 420, 512, 160], sec: [512, 420, 512, 160],
     park: [0, 580, 512, 120], plot: [512, 580, 512, 120], atr: [0, 700, 512, 120], cafe: [512, 700, 512, 120],
-    lab: [0, 820, 512, 120], truck: [512, 820, 512, 120], logo: [0, 940, 84, 84], logo2: [84, 940, 84, 84],
+    lab: [0, 820, 512, 120], truck: [512, 820, 512, 120], logo: [0, 940, 84, 84], logo2: [84, 940, 84, 84], green: [172, 940, 512, 84],
 };
 const uvOf = k => { const [x, y, w, h] = REG[k]; return [(x + 2) / AT, 1 - (y + h - 2) / AT, (x + w - 2) / AT, 1 - (y + 2) / AT]; };
 let ATLAS = null;
@@ -55,6 +55,7 @@ function atlas() {
     panel("truck", "#fff3e0", "#e8590c", [["PITH & PEEL", 66], ["wraps · juice · kumquat everything", 28, 600]]);
     { const [x, y, w, h] = REG.logo; g.fillStyle = "#fbf8f2"; g.fillRect(x, y, w, h); drawKumquat(g, x + w / 2, y + h / 2 + 4, h * 0.86); }
     { const [x, y, w, h] = REG.logo2; g.fillStyle = "#2b2f33"; g.fillRect(x, y, w, h); drawKumquat(g, x + w / 2, y + h / 2 + 4, h * 0.86); }
+    panel("green", "#2f5d3a", "#fffbf2", [["THE GREENHOUSE", 46], ["apps grown here", 25, 600]]);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     return (ATLAS = tex);
 }
@@ -176,7 +177,7 @@ function ground(G, T, GL, S, rnd) {
     // the back + sides beyond the ring: a gravel service ring so the park reads as one place
     G.disc(ATRIUM.x, 0.04, ATRIUM.z, ATRIUM.r + 5, ATRIUM.r + 5, COL.paving2, 24);
     // trees: a line along the lot's back kerb, groves outside the ring, a few on the lawn's edge
-    for (let x = LOT.x0 + 6; x < LOT.x1 - 4; x += 12) if (Math.abs(x) > 6) tree(G, S, x, LOT.z0 - 1.6, 0.9, rnd);
+    for (let x = LOT.x0 + 6; x < LOT.x1 - 4; x += 12) if (Math.abs(x) > 6 && (x < GREEN.x0 - 3 || x > GREEN.x1 + 1)) tree(G, S, x, LOT.z0 - 1.6, 0.9, rnd);          // (nothing between the lot and the greenhouse)
     for (let i = 0; i < 26; i++) {
         const th = rad(i / 26 * 360 + rnd() * 6), [x, z] = ell(RING.rx + RING.depth / 2 + 5 + rnd() * 9, RING.rz + RING.depth / 2 + 5 + rnd() * 7, th);
         if (z > -4 || Math.abs(x) > FOOT.x1 - 4 || z < FOOT.z0 + 4) continue;
@@ -309,6 +310,44 @@ function cafe(G, GL, T, S, rnd) {
     }
     rectSolid(S, x0, x1, z0, z1, "building");
 }
+/** The greenhouse: white ribs, panes, a pitched glass roof, raised beds out front where apps come up like flowers. */
+function greenhouse(G, GL, T, S) {
+    const B = GREEN, w = B.wall, r = B.ridge, mx = (B.x0 + B.x1) / 2, D = B.door;
+    G.box(B.x0 - 0.3, B.x1 + 0.3, 0, 0.12, B.z0 - 0.3, B.z1 + 0.5, COL.stone);
+    G.box(B.x0, B.x1, 0.1, 0.62, B.z0, B.z1, "#b5654a", 0.04);                                             // the brick foot
+    GL.box(B.x0 + 0.06, B.x1 - 0.06, 0.62, w, B.z0 + 0.06, B.z1 - 0.06, COL.glass);
+    // the roof: two panes of glass, the gables, the ribs
+    GL.quad([B.x0, w, B.z1], [mx, r, B.z1], [mx, r, B.z0], [B.x0, w, B.z0], COL.glass, true); GL.quad([B.x1, w, B.z0], [mx, r, B.z0], [mx, r, B.z1], [B.x1, w, B.z1], COL.glass, true);
+    for (const z of [B.z0, B.z1]) GL.quad([B.x0, w, z], [B.x1, w, z], [mx, r, z], [mx, r, z], COL.glassDark, true);
+    const rib = "#fbf8f2", n = 5;
+    for (let i = 0; i <= n; i++) {
+        const z = B.z0 + (B.z1 - B.z0) * i / n;
+        for (const x of [B.x0, B.x1]) { G.box(x - 0.08, x + 0.08, 0.6, w, z - 0.08, z + 0.08, rib); G.stick(x, w, z, mx, r, z, 0.13, rib); }
+    }
+    for (const x of [B.x0, B.x1]) G.box(x - 0.1, x + 0.1, w - 0.08, w + 0.08, B.z0, B.z1, rib);
+    for (const z of [B.z0, B.z1]) { G.box(B.x0, B.x1, w - 0.08, w + 0.08, z - 0.09, z + 0.09, rib); for (const x of [B.x0 + 2.4, B.x1 - 2.4]) G.box(x - 0.07, x + 0.07, 0.6, w + (r - w) * 0.45, z - 0.08, z + 0.08, rib); }
+    G.box(mx - 0.14, mx + 0.14, r - 0.06, r + 0.16, B.z0 - 0.15, B.z1 + 0.15, COL.orange);
+    G.prim("ico1", mx, r + 0.1, B.z1 - 0.2, 0, 0.42, 0.46, 0.42, COL.orange, 0.06); G.prim("ico0", mx + 0.12, r + 0.92, B.z1 - 0.2, 0, 0.24, 0.1, 0.12, COL.leaf);
+    // the door + the name over it
+    G.box(D.x - 1.15, D.x + 1.15, 0.1, 2.5, D.z + 0.02, D.z + 0.1, rib); G.box(D.x - 0.98, D.x - 0.03, 0.2, 2.38, D.z + 0.1, D.z + 0.13, "#7fb08a"); G.box(D.x + 0.03, D.x + 0.98, 0.2, 2.38, D.z + 0.1, D.z + 0.13, "#7fb08a");
+    G.box(D.x - 2.35, D.x + 2.35, 2.62, 3.44, D.z + 0.12, D.z + 0.2, "#2f5d3a");
+    T.face([D.x - 2.3, 2.66, D.z + 0.22], [D.x + 2.3, 2.66, D.z + 0.22], [D.x + 2.3, 3.4, D.z + 0.22], [D.x - 2.3, 3.4, D.z + 0.22], uvOf("green"));
+    // what grows inside, up against the panes
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const z = B.z0 + 0.7 + i * 1.12, hh = 0.75 + ((i * 5 + (s > 0 ? 2 : 0)) % 4) * 0.24; G.prim("ico0", mx + s * ((B.x1 - B.x0) / 2 - 0.05), hh, z, i, 0.09, 0.42, 0.5, i % 2 ? COL.leaf : COL.leaf2, 0.1); }
+    for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, k = i % 3; G.prim("ico0", mx + s * (1.7 + k * 1.25), 0.72 + ((i * 3) % 4) * 0.2, B.z1 - 0.03, i, 0.52, 0.45, 0.08, i % 2 ? COL.leaf : COL.leaf2, 0.1); }
+    // raised beds: stems with little app tiles for flowers
+    const tiles = ["#f26b5b", "#e8b93c", "#4a90d9", "#7a6fd6", "#58b368", "#c264b8"];
+    for (const [x0, x1] of [[B.x0 + 0.1, D.x - 1.7], [D.x + 1.7, B.x1 - 0.1]]) {
+        G.box(x0, x1, 0, 0.5, D.z + 0.35, D.z + 1.25, "#8d6e4a", 0.05); G.box(x0 + 0.1, x1 - 0.1, 0.5, 0.54, D.z + 0.45, D.z + 1.15, "#4e3626");
+        for (let i = 0; i < 5; i++) {
+            const x = x0 + 0.35 + (x1 - x0 - 0.7) * i / 4, z = D.z + 0.62 + (i % 2) * 0.36, h = 0.55 + ((i * 7) % 3) * 0.2, c = tiles[(i + (x0 > D.x ? 3 : 0)) % 6];
+            G.box(x - 0.025, x + 0.025, 0.5, 0.5 + h, z - 0.025, z + 0.025, COL.leaf2); G.prim("ico0", x + 0.12, 0.5 + h * 0.4, z, i, 0.17, 0.06, 0.1, COL.leaf); G.prim("ico0", x - 0.12, 0.5 + h * 0.62, z, i, 0.17, 0.06, 0.1, COL.leaf2);
+            G.box(x - 0.16, x + 0.16, 0.5 + h, 0.82 + h, z - 0.035, z + 0.035, c); G.box(x - 0.07, x + 0.07, 0.59 + h, 0.73 + h, z + 0.035, z + 0.05, "#ffffff");
+        }
+        for (let x = x0 + 0.5; x < x1; x += 0.9) S.solid.push([x, D.z + 0.8, 0.5, "bench"]);
+    }
+    rectSolid(S, B.x0, B.x1, B.z0, B.z1, "building", [D.x - 1.2, D.x + 1.2]);
+}
 function lab(G, GL, T, S) {
     const B = LAB, x0 = B.x - B.w / 2, x1 = B.x + B.w / 2, z0 = B.z - B.d / 2, z1 = B.z + B.d / 2;
     G.box(x0, x1, 0, B.h, z0, z1, COL.lab);
@@ -407,7 +446,7 @@ export function buildPark() {
     const rnd = mulberry(2745);
     const G = new Geo(2745), GL = new Geo(5), T = new Geo(6), S = { solid: [], benches: [], lamps: [] };
     ground(G, T, GL, S, rnd); visitorCentre(G, GL, T, S); keynoteHall(G, GL, T, S); rind(G, GL, T, S); atrium(G, GL, T, S);
-    cafe(G, GL, T, S, rnd); lab(G, GL, T, S); sculpture(G, S); monument(G, T, S); booth(G, GL, T, S); plots(G, T, S);
+    cafe(G, GL, T, S, rnd); lab(G, GL, T, S); greenhouse(G, GL, T, S); sculpture(G, S); monument(G, T, S); booth(G, GL, T, S); plots(G, T, S);
     const group = new THREE.Group(); group.name = "KumquatPark";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.9 }, o)), { name: o.name });

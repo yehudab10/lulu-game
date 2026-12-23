@@ -64,11 +64,13 @@ async function req(path, body, ms = 12000) {
 }
 const keep = () => safe(() => JSON.parse(localStorage.getItem(KEY) || "{}"), {}) || {};
 const save = o => safe(() => localStorage.setItem(KEY, JSON.stringify(Object.assign(keep(), o))));
+/** The classroom's phone on loan (features/appschool) runs what she makes by hand, nothing else. */
+const lent = () => !!(H && H.loaned && H.loaned());
 /** Is there a "Describe it" on this phone right now? (unknown = no) */
-export const live = () => !!(DESCRIBE.on && AI.cfg && base() && me());
+export const live = () => !!(DESCRIBE.on && !lent() && AI.cfg && base() && me());
 /** Ask the relay, once in a while: the folder calls it each time it is drawn. */
 export function wake() {
-    const t = Date.now(); if (!DESCRIBE.on || !base() || AI.asking || t - AI.at < (AI.cfg ? 300000 : 60000)) return;
+    const t = Date.now(); if (!DESCRIBE.on || lent() || !base() || AI.asking || t - AI.at < (AI.cfg ? 300000 : 60000)) return;
     AI.at = t; AI.asking = (async () => {
         let had = live();
         try { const r = await req("config"); AI.cfg = r.st === 200 && r.j.v >= 1 && !r.j.off ? r.j : null; if (AI.cfg) await hello(); } catch (e) { /* offline: what we know stays */ }
@@ -105,7 +107,7 @@ function whyLine(r) {
     return "That didn't work. Try again in a bit.";
 }
 export async function make(text, draft) {
-    if (AI.job) return false;
+    if (AI.job || lent() || (draft && WS.coached(draft))) return false;          // (an app in the middle of a lesson is changed by her own hand)
     AI.note = ""; AI.job = { id: "", draft: draft ? draft.id : "", src: draft ? draft.src : "", t0: Date.now(), step: 0 }; redraw({ top: true });
     let r; try { r = await req("build", Object.assign({ wish: text }, draft ? { draft: draft.src } : {})); } catch (e) { r = { st: 0, j: { why: "offline" } }; }
     if (!r.j.ok || !r.j.job) { AI.job = null; if (r.st === 503) { AI.cfg = null; AI.at = Date.now(); r.j.why = "off"; } if (r.st === 403) { AI.me = { named: false }; } if (typeof r.j.left === "number") AI.me = Object.assign({}, AI.me, r.j); AI.note = whyLine(r.j); redraw({ top: true }); return false; }
@@ -132,7 +134,7 @@ function finish(J, r) {
     if (r.st !== "done") { AI.note = whyLine(r); hello().then(() => { if (onPage()) redraw(); }); if (here) redraw({ top: true }); else redraw(); return false; }
     const d = J.draft ? WS.byId(J.draft) : null; AI.text = ""; AI.note = ""; AI.of = "";
     // (she went on changing it by hand meanwhile: hers stays, this one becomes a new app beside it)
-    if (d && (!J.src || d.src === J.src)) { WS.W.undo = { id: d.id, src: d.src }; WS.setSrc(d, r.src, false); d.ai = 1; WS.write(); if (here) { WS.open(d.id, "try"); redraw({ top: true }); } else { d.fresh = !(H.NAV.page === "make" && H.NAV.id === d.id && H.onScreen()); redraw(); } }
+    if (d && !WS.coached(d) && (!J.src || d.src === J.src)) { WS.W.undo = { id: d.id, src: d.src }; WS.setSrc(d, r.src, false); d.ai = 1; WS.write(); if (here) { WS.open(d.id, "try"); redraw({ top: true }); } else { d.fresh = !(H.NAV.page === "make" && H.NAV.id === d.id && H.onScreen()); redraw(); } }
     else { const n = WS.add(r.src, { ai: 1, fresh: !here }); if (here) { WS.open(n.id, "try"); redraw({ top: true }); } else redraw(); }
     hello(); return true;
 }
@@ -209,7 +211,7 @@ export function draw(el) {
     });
 }
 /** Go there. d: the draft to change (none = a new app). */
-export function open(d) { const N = H.NAV; N.page = "say"; N.id = d ? d.id : null; N.ask = false; seed = (Date.now() % 9973) + 1; hello().then(() => { if (onPage() && !AI.job && !document.activeElement?.matches?.("#paSay")) redraw(); }); }
+export function open(d) { if (d && WS.coached(d)) return WS.open(d.id); const N = H.NAV; N.page = "say"; N.id = d ? d.id : null; N.ask = false; seed = (Date.now() % 9973) + 1; hello().then(() => { if (onPage() && !AI.job && !document.activeElement?.matches?.("#paSay")) redraw(); }); }
 export function back() { const N = H.NAV, d = N.id && WS.byId(N.id); if (d) { WS.open(d.id, "try"); redraw({ top: true }); } else if (AI.job) H.goHome("say"); else { N.page = "new"; redraw({ top: true }, `[data-new="say"]`); } return true; }
 /** The row on the Workshop's "make an app" page. */
 export const rowHtml = () => (live() ? `<button class="btn lp-row pa-row" data-wide="1" data-new="say">${UI.tile("talk", "#E8833A", "say")}<span class="lp-tx"><b>Describe it</b><small>${AI.job ? "Writing one now…" : AI.note && /couldn't|can't|lost|wrong/.test(AI.note) ? esc(AI.note) : "Say what you want, and the phone writes it"}</small></span></button>` : "");
