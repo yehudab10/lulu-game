@@ -57,6 +57,8 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    e("favor", "connect:favor", x => x.st === "over", 1, "{n}", {}, { v: x => ({ n: x.did }), marks: { kind: 1 }, saw: ["rubin"] }),
+
     // ── 🎡 Coney Island ──
     e("krechtzer", "coneypark:ride", x => x.id === "krechtzer", 2, "rode the Krechtzer and screamed the whole way", {
         street: ["That was YOU on the Krechtzer? I heard you from the boardwalk. My ice cream heard you."],
@@ -159,7 +161,7 @@ export const TALES = [
         street: ["Is it true about the books? I don't even know what books. I just heard 'the books.'"], ima: ["They said it on the RADIO, Lulu. I turned it off. Then I turned it back on. Sit down."],
         money: ["We'll… need two signatures from you from now on. Both of them yours. In front of me."], law: ["The Commission called. They used a lot of words. You owe somebody a very big apology."],
         food: ["You pay cash today, yes? It's nothing personal. It's a little personal."] }, { marks: {}, saw: ["kvetchman"] }),
-    e("chair", "corp:chair", () => true, 3, "took over the big chair", { street: ["You run the whole COMPANY? My nephew works there! He's terrible! Keep him!"], ima: ["The boss of a company. And who made you practise on your brothers and sisters? You're welcome."], money: ["Madam Chair. Would you like the good pen?"] }, { marks: { trusted: 1 }, saw: ["ima", "kvetchman"] }),
+    e("chair", "corp:chair", () => true, 3, "took over the big chair", { street: ["You run the whole COMPANY? My nephew works there! He's terrible! Keep him!"], ima: ["The boss of a company. And who made you practice on your brothers and sisters? You're welcome."], money: ["Madam Chair. Would you like the good pen?"] }, { marks: { trusted: 1 }, saw: ["ima", "kvetchman"] }),
     e("shopOpen", "playershops:open", () => true, 3, "opened {her} own shop", {
         street: ["The new store is YOURS? I looked in the window. I liked it. I didn't buy, but I liked it."], ima: ["A store! I'm sending everybody. I told them: don't bargain with my daughter. Bargain a little."], food: ["A neighbor in business! Advice: never let your brother-in-law near the register."],
         money: ["A business owner. Bring me the receipts in a shoebox. Everybody uses a shoebox."] }, { marks: { trusted: 1 }, saw: ["moti", "rubin"], not: ["playershop"] }),

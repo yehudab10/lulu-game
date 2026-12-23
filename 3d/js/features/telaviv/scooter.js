@@ -28,7 +28,7 @@ export const RACKS = [
 const SL = {
     on: ["Wheee. I'm a Tel Avivi now. Helmet? What helmet. (I'm wearing a helmet, Ima.)", "Scooter. Sea breeze. Nobody honking. Who AM I.",
         "Everyone here rides one of these. Even the grandmas. ESPECIALLY the grandmas."],
-    off: ["Parked it on the pavement. Like a local.", "Done. My legs feel like they're still rolling."],
+    off: ["Parked it on the sidewalk. Like a local.", "Done. My legs feel like they're still rolling."],
     sand: "Scooters don't do sand. Parked it at the edge. Like a local.",
     broke: "Four coins for a scooter and I don't have four coins. Walking it is.",
 };

@@ -147,13 +147,13 @@ function showResult() {
     const win = CK.phase === "done", net = CK.banked - CK.fee, full = CK.banked < CK.score;
     const buttons = [{ label: `🏠 Head back ${g("confirm")}`, cls: "pink", action: () => setState("dinaHome", { from: "cookie" }) }];
     const nextFee = cookieRoom() > 0 ? COOKIE_FEE : 0;
-    if (wallet.coins >= nextFee) buttons.push({ label: nextFee ? `↺ Play again (💰${nextFee})` : "↺ Play again (free)", cls: "alt", action: () => { H.hideScreen(); startRound(); } });
+    if (wallet.coins >= nextFee) buttons.push({ label: nextFee ? `↺ Play again (${nextFee} 💰)` : "↺ Play again (free)", cls: "alt", action: () => { H.hideScreen(); startRound(); } });
     H.showScreen(`${CK.newBest ? `<div class="dina-newbest">🏆 NEW BEST!</div>` : ""}
         <h2>${win ? "🍪 YUM! 🍪" : "Out of cookies! 💥"}</h2>
         <p><b>Caught ${CK.caught} treats</b></p>
-        <p>Earned 💰${CK.banked} · Fee 💰${CK.fee}</p>${full ? `<p class="fine">🐷 Dina's piggy bank is full for today — more rounds are just for fun!</p>` : ""}
+        <p>Earned ${CK.banked} 💰 · Fee ${CK.fee} 💰</p>${full ? `<p class="fine">🐷 Dina's piggy bank is full for today — more rounds are just for fun!</p>` : ""}
         <div class="dina-profit ${net >= 0 ? "up" : "down"}">${net >= 0 ? "Profit +💰" : "Lost 💰"}${Math.abs(net)}</div>
-        <p class="fine">Best round: 💰${Math.max(CK.prevBest, CK.score)}</p>`,
+        <p class="fine">Best round: ${Math.max(CK.prevBest, CK.score)} 💰</p>`,
         buttons, { cls: "dina-cookie-result", onBack: () => setState("dinaHome", { from: "cookie" }) });
 }
 
@@ -278,7 +278,7 @@ registerState("dinaCookie", {
         const tCol = lowT ? (Math.sin(CK.t * 12) > 0 ? "#FF5252" : "#FFEB3B") : "#FFFFFF";
         const profit = CK.score - CK.fee;
         L.hud(`<span class="t">🍪 Cookie Catch</span>
-            <span class="chip" style="color:${profit >= 0 ? "#7CFC4F" : "#FFD54F"}">💰${CK.score} (fee 💰${CK.fee})</span>
+            <span class="chip" style="color:${profit >= 0 ? "#7CFC4F" : "#FFD54F"}">${CK.score} 💰 (fee ${CK.fee} 💰)</span>
             <span class="chip" style="color:#FF80AB">${"♥".repeat(Math.max(0, CK.lives)) || "—"}</span>
             ${CK.combo >= 2 && CK.phase === "play" ? `<span class="chip" style="color:#FF8A65">${CK.combo}x</span>` : ""}
             <span class="chip" style="color:${tCol}">⏱ ${Math.ceil(CK.timer)}s</span>`);

@@ -64,7 +64,7 @@ export const PLACES = {
     rug: { note: "a safe in the FLOOR, under the living-room rug", room: "living", peek: "🧶 Roll back the rug", line: "*rolls back the rug* …a little steel hatch in the floor. With a keypad. Fancy.", empty: ["*rolls back the rug* …floor. And a coin from 1987. Leaves it."] },
     fridgetop: { note: "a cookie tin with a padlock, on top of the fridge", room: "kitchen", peek: "🍪 Look on top of the fridge", line: "*on tiptoe* …a cookie tin. With a PADLOCK. Nobody padlocks cookies.", empty: ["*on tiptoe* …dust, and a birthday candle."] },
     cabinet: { note: "a cash box in the locked filing cabinet", room: "living", peek: "🗄️ Open a drawer", line: "*slides it open* …folders, folders… a CASH BOX. With little brass wheels.", empty: ["*slides it open* …folders. Just folders."] },
-    freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labelled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
+    freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labeled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
 };
 
 /** The inside clue spots (house.js surfaces): their label, and a nothing-to-see line for a house without a safe. */
@@ -138,7 +138,7 @@ export function takeOf(base, n, raw) {
 }
 
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
-export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
+export const KEEPSAKES = ["Bubbe's dentures, in a jar, labeled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
     "a lottery ticket from 2003 (\"just in case\")", "Abba's love letters. Forty of them. She closes the folder FAST.", "a coupon for 20 % off at the makolet. Expired. Treasured.",
     "a lock of hair from the first upsherin, in an envelope", "the warranty for the fridge, laminated", "a photo of the dog in a Purim costume (a hot dog)"];
 

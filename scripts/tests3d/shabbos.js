@@ -194,7 +194,7 @@ module.exports = {
     await g(`ctx.shabbos.debug.setLeft(0.5)`);
     if (!await t.until(`__lulu3d.state === "shabbosResult"`, "the sun wins: the fail card", 10000)) return;
     const txt = await t.L(`document.getElementById("screenCard").textContent`);
-    t.check("…a gentle, funny line", /Too late for candles/.test(txt) && /cold cholent|Forever|FINE|not upset|kugel|neighbours/.test(txt), txt.slice(0, 200));
+    t.check("…a gentle, funny line", /Too late for candles/.test(txt) && /cold cholent|Forever|FINE|not upset|kugel|neighbors/.test(txt), txt.slice(0, 200));
     t.check("…with a retry", /Try again/.test(txt));
     await t.frames(90);                                     // (we jumped the clock: let the sky catch up to dusk)
     t.check("…the sun has set behind the card", (await g(`ctx.atmos.clock`)) > 0.49, await g(`ctx.atmos.clock`));

@@ -211,7 +211,7 @@ export function mayor(kind, opts = {}) {
 function mayorRender(el) {
     const s = standing(), left = mayorLeft(), friend = rung() >= F.mayorRung;
     // (ci/freedom: anyone may call — a Nobody gets the aide and his envelope, not the mayor's favours: the office SAYS why)
-    let h = friend ? `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — ${esc(mayorName())}'s office. ${left ? "One favour this week." : "You've had this week's favour."}</div>`
+    let h = friend ? `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — ${esc(mayorName())}'s office. ${left ? "One favor this week." : "You've had this week's favor."}</div>`
         : `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — "${esc(DEAL_LINES.aideNobody)}"</div>`;
     if (holy()) h += `<p class="lp-fine">${esc(ML.shabbos)}</p>`;
     else if (friend) for (const f of favours()) {
@@ -220,7 +220,7 @@ function mayorRender(el) {
     }
     // (landing 3: the aide's envelope — its price and its odds on the row)
     if (!holy()) h += DLS.rowsHtml("mayor");
-    h += `<p class="lp-fine" id="pwSaid"></p><p class="lp-fine">${esc(s.name)} · the mayor's friends get one favour a week.</p>`;
+    h += `<p class="lp-fine" id="pwSaid"></p><p class="lp-fine">${esc(s.name)} · the mayor's friends get one favor a week.</p>`;
     el.innerHTML = h;
     DLS.bind(el, () => mayorRender(el), line => { const p = el.querySelector("#pwSaid"); if (p && line) p.textContent = line; });
     el.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {

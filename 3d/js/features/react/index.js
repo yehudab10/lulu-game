@@ -640,12 +640,12 @@ function ledgerHtml() {
     if (!live()) return "";
     const L = FV.ledger(S);
     if (!L.theyOwe.length && !L.sheOwes.length) return "";
-    let h = `<div class="lp-note rx-ledger">🤝 <b>Favours</b> · who owes you, whom you owe</div>`;
+    let h = `<div class="lp-note rx-ledger">🤝 <b>Favors</b> · who owes you, whom you owe</div>`;
     if (K.asked) { h += `<div class="lp-note rx-said">${esc(K.asked)}</div>`; K.asked = ""; }
     for (const [w, n] of L.theyOwe) {
         const P = person(w), fs = favours(w);
         h += `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)} owes you${n > 1 ? " two" : " one"}</b><small>${fs.length ? esc(fs.map(f => f.label).join(" · ")) : cold(w) ? "not after you said no" : "nothing they can do right now"} · now: ${esc(whereAt(w, new Date(now()).getHours()))}</small></span></div>`;
-        for (const f of fs) h += `<button class="btn lp-row rx-ask" data-who="${esc(w)}" data-id="${esc(f.id)}"><span class="lp-av">🤝</span><span class="lp-tx"><b>Ask: ${esc(f.label)}</b><small>a text to ${esc(P.name.replace(/^The /, "the "))} — one favour</small></span></button>`;
+        for (const f of fs) h += `<button class="btn lp-row rx-ask" data-who="${esc(w)}" data-id="${esc(f.id)}"><span class="lp-av">🤝</span><span class="lp-tx"><b>Ask: ${esc(f.label)}</b><small>a text to ${esc(P.name.replace(/^The /, "the "))} — one favor</small></span></button>`;
     }
     for (const [w, n] of L.sheOwes) { const P = person(w); h += `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>You owe ${esc(P.name.replace(/^The /, "the "))}${n > 1 ? " two" : " one"}</b><small>they'll call it in — saying no costs</small></span></div>`; }
     return h;

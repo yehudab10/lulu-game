@@ -389,7 +389,7 @@ export default defineInterior({
             }
         } });
         rt.hot({ id: "courage", spot: "courage", r: 0.95,
-            label: () => buzzOn() ? ctx.buzz.barLabel() : ctx.perks && ctx.perks.has && ctx.perks.has("nerve") ? "🍺 Nerve's up — go walk bold!" : `🍺 Liquid courage · 💰${COURAGE_FEE} (💪 nerve on foot)`,
+            label: () => buzzOn() ? ctx.buzz.barLabel() : ctx.perks && ctx.perks.has && ctx.perks.has("nerve") ? "🍺 Nerve's up — go walk bold!" : `🍺 Liquid courage · ${COURAGE_FEE} 💰 (💪 nerve on foot)`,
             action: buyCourage });
 
         // ── micro-events: a room-wide L'CHAIM! toast, or a regular sliding off a stool ──

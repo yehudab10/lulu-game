@@ -348,7 +348,7 @@ export async function dinner(P, text) {
 }
 export const journalHtml = (P, text) => `<div class="pq-journal"><div class="pj-top">THE ANNUAL DINNER · ${esc(P.of.toUpperCase())}</div>
   <div class="pj-thx">With heartfelt thanks</div><div class="pj-rule"></div>
-  <div class="pj-name">${esc(text)}</div><div class="pj-room">${esc(P.room)}</div><div class="pj-of">Guest of honour: ${esc(herName())}</div><div class="pj-rule"></div>
+  <div class="pj-name">${esc(text)}</div><div class="pj-room">${esc(P.room)}</div><div class="pj-of">Guest of honor: ${esc(herName())}</div><div class="pj-rule"></div>
   <div class="pj-of">${esc(P.of)} — and ${esc(P.by)}</div>
   <div class="pj-ads"><div>Mazel tov!<br>— the Kugelman family</div><div>Best wishes<br>— Sal Mazel, Mazelati</div><div>Our honoree!<br>— everyone at table 9</div></div></div>`;
 function journal(P, text) {
@@ -369,7 +369,7 @@ export function dedicationCard(P, price, start = "") {
         const seq = ++CARD.seq;
         CARD.open = true;
         const me = herName();
-        const ideas = [me, `The ${me} Family`, "In honour of Bubby & Zeidy"].filter(s => !checkText(s));
+        const ideas = [me, `The ${me} Family`, "In honor of Bubby & Zeidy"].filter(s => !checkText(s));
         const done = v => { if (seq !== CARD.seq || !CARD.open) return; CARD.open = false; H.hideScreen(); res(v); };
         const card = H.showScreen(`<h2>${esc(P.room)}</h2><p class="pq-sub">What should it say?</p>
             <canvas class="pq-prev" id="pqPrev" width="512" height="352"></canvas>

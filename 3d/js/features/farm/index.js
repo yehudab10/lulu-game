@@ -179,6 +179,7 @@ ctx.farm = {
     at(max = 170) { const sp = nearSpot(max); return sp ? { s: sp.s, x: sp.x, z: sp.z, rot: sp.rot, toWorld: (x, z) => local(sp, x, z, {}), toLocal: (x, z) => toLocal(sp, x, z, {}) } : null; },
     /** Is this world point on the farm's grounds? */
     inside: (x, z) => !!inFarm(x, z),
+    inFarm: () => !!(ctx.foot && ctx.foot.pos && inFarm(ctx.foot.pos.x, ctx.foot.pos.z)),
     plots,
     /** Yankel's farm stand (model-local): where he stands, the counter. Selling goes through sold(). */
     stand: { x: STAND.yankel.x, z: STAND.yankel.z, counter: { x0: STAND.x0, x1: STAND.x1, z: STAND.z1 - 0.5 } },

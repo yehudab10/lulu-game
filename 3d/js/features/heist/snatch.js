@@ -212,7 +212,7 @@ function caught(ev) {
     if (bonus) addCoins(bonus, "heist:snatch");
     sfx.coin(); sfx.yay();
     burst(ev.x, 1.0, ev.z, 20, 3.5, [1, 0.84, 0.25], 0.35, 0.9);
-    H.banner(`<b>🛵 GOT IT BACK! +${back} 💰${bonus ? ` (+${bonus} bonus)` : ""}</b><small>${pick(SNATCH.caught)}</small>`, 2600, { key: "heist:snatch", prio: 3 });
+    H.banner(`<b>🛵 GOT IT BACK! +${back} ${bonus ? ` (+${bonus} bonus)` : ""} 💰</b><small>${pick(SNATCH.caught)}</small>`, 2600, { key: "heist:snatch", prio: 3 });
     npcSays(ev.rider.obj, th < 1 ? pick(THIN_LINE) : pick(SNATCH.caught), 2.2);
     setChip(null); setBeacon(null);
     stat("heistSnatchCaught", 1);

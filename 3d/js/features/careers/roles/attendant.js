@@ -55,7 +55,7 @@ export default {
     examName: "Bubbe's ticket test",
     examRounds: [
         { q: "🎟️ A kid has 40 tickets and wants the 450 rug. You:", a: [["🙂 Show him what 40 tickets gets", 1], ["🎁 Give him the rug, he's cute", 0], ["🧾 Sell him 410 tickets", 0]] },
-        { q: "🦾 \"The claw is rigged!\" You say:", a: [["🎯 \"It's honest — dead centre holds\"", 1], ["🤫 \"Yes. Don't tell Dovid\"", 0], ["🪛 Open it and grab one", 0]] },
+        { q: "🦾 \"The claw is rigged!\" You say:", a: [["🎯 \"It's honest — dead center holds\"", 1], ["🤫 \"Yes. Don't tell Dovid\"", 0], ["🪛 Open it and grab one", 0]] },
         { q: "🍞 Somebody bopped the challah. You:", a: [["😌 Calm Bubbe down", 1], ["🍞 Eat the challah", 0], ["📣 Announce it on the speaker", 0]] },
     ],
     examLines: {
@@ -80,7 +80,7 @@ export default {
           stage: { cast: "man", idle: ["point", "facepalm"], lulu: { well: "show", okay: "nod", bad: "shrug" } },
           ask: "Six tries. SIX. The claw picked up the pickle and dropped it. It's rigged. Admit it.",
           opts: [
-            { t: "🎯 Show him: dead centre, it holds", q: "well", say: "She lines it up over the pickle. Dead centre. It holds. He goes very quiet. Then he tries again." },
+            { t: "🎯 Show him: dead center, it holds", q: "well", say: "She lines it up over the pickle. Dead center. It holds. He goes very quiet. Then he tries again." },
             { t: "🤷 \"It's honest, sir. Promise.\"", q: "okay", say: "\"Hmph.\" He doesn't believe it. He plays again anyway." },
             { t: "🪛 Open the glass and hand him a pickle", q: "bad", say: "Dovid appears from nowhere. \"WE DO NOT OPEN THE GLASS.\" The pickle goes back." },
           ] },

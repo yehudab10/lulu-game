@@ -31,7 +31,7 @@ export function tipsNow() {
 /** The first tip Sol would sell right now → { kind, line, act() } | null. */
 export const tipNow = () => tipsNow()[0] || null;
 const TIPS = [
-    () => (ctx.law && (ctx.law.wanted | 0) > 0 ? { kind: "laylow", name: "🛫 Where to lie low", line: "Hot? Go to JFK. Terminal 4½'s gate desk sells a ticket out of town — come back in three days, nobody remembers your face. I put it on your map.", act() { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "perks" }); } catch (e) { /* no pins */ } } } : null),
+    () => (ctx.law && (ctx.law.wanted | 0) > 0 ? { kind: "laylow", name: "🛫 Where to lie low", line: "Hot? Go to JFK. Terminal 4½'s gate desk sells a ticket out of town — come back in three days, nobody remembers your face. I put it on your Map.", act() { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "perks" }); } catch (e) { /* no pins */ } } } : null),
     () => (!S.lead ? { kind: "safe", name: "🔐 Who has a safe", line: "My cousin installs safes. He TALKS. Next time you're in Midwood or Lakewood, I'll text you which family has one. Their kid's birthday is probably the code. (You didn't hear it from me.)", act() { S.lead = { at: Date.now() }; saveSoon(); tryLead(); } } : null),
     () => (ctx.earn && ctx.earn.firstJobPaid && !ctx.earn.firstJobPaid() ? { kind: "firstjob", name: "💼 A job that pays extra", line: "The first job you finish today pays a hundred extra on top. Every day. Nobody reads the fine print. 📱 💼 Jobs.", act() { } } : null),
 ];

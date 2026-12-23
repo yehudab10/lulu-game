@@ -526,7 +526,7 @@ function arrivalHtml(D) {
     } else {
         lines.push(`<div class="quote">"${D.greet}"<small>— ${st.greeter}</small>${isStory() ? `<span class="beat">${st.beat}</span>` : ""}</div>`);
     }
-    const rw = [`<span class="pill2 gold">+${D.reward} 💰${D.tourMult > 1 ? ` <small>(tour ×${D.tourMult})</small>` : ""}</span>`];
+    const rw = [`<span class="pill2 gold">+${D.reward} ${D.tourMult > 1 ? ` <small>(tour ×${D.tourMult})</small>` : ""} 💰</span>`];
     rw.push(D.newPostcard ? `<span class="pill2 blue">📮 postcard collected!</span>` : `<span class="pill2 grey">stop #${D.stopsThisRun} this trip</span>`);
     if (D.taskNewStar) rw.push(`<span class="pill2 star">⭐ CHAPTER TASK DONE! +${D.taskBonus} 💰</span>`);
     else if (D.taskTourAgain) rw.push(`<span class="pill2 star">⭐ TASK DONE AGAIN THIS TOUR! +${D.taskBonus} 💰</span>`);

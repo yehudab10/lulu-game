@@ -514,7 +514,7 @@ function giveReward(caught) {
     W.reward = true;
     const n = W.opts.onReward ? W.opts.onReward(caught) : (caught ? 40 : 15);
     const gift = $(".gift");
-    gift.textContent = n ? `+${n} 💰${caught ? "  +1⭐" : ""}` : "💃 just the dancing tonight";
+    gift.textContent = n ? `+${n} ${caught ? "  +1⭐" : ""} 💰` : "💃 just the dancing tonight";
     gift.style.display = "block";
 }
 

@@ -405,10 +405,10 @@ function hotspots(rt, V) {
 
     // people through the lattice
     if (has("gabbai") && (P.kind === "weekday" || P.kind === "afternoon" || P.kind === "fast"))
-        rt.hot(Object.assign({ id: "gabbai", who: "gabbai", r: 1.35, label: "🧑‍💼 The gabbai (through the lattice)",
+        rt.hot(Object.assign({ id: "gabbai", who: "gabbai", r: 1.35, label: "🧑‍💼 Talk to the gabbai (through the lattice)",
             action: rt => talk("gabbai", "The gabbai", line("g" + P.kind, D.GABBAI[P.kind]), { emoji: "🧑‍💼", color: "#1B5E20" }) }, lat(1.7)));
     if (has("gabbai") && P.kind === "friday")
-        rt.hot({ id: "gabbai", who: "gabbai", track: true, r: 1.6, label: "🧑‍💼 The gabbai", action: rt => talk("gabbai", "The gabbai", line("g" + P.kind, D.GABBAI[P.kind]), { emoji: "🧑‍💼", color: "#1B5E20" }) });
+        rt.hot({ id: "gabbai", who: "gabbai", track: true, r: 1.6, label: "🧑‍💼 Talk to the gabbai", action: rt => talk("gabbai", "The gabbai", line("g" + P.kind, D.GABBAI[P.kind]), { emoji: "🧑‍💼", color: "#1B5E20" }) });
     if (has("kid") && !quiet)
         rt.hot(Object.assign({ id: "kid", r: 1.3, label: "🏃 The kid on lap 40", action: rt => rt.say("Lulu", line("kid", D.KID), { emoji: "🏃", color: "#E57373" }), enabled: () => true },
             P.kind === "friday" || P.kind === "kiddush" ? { track: true, who: "kid" } : lat(0.5)));
@@ -423,7 +423,7 @@ function hotspots(rt, V) {
         rt.hot(Object.assign({ id: "quiet", r: 1.3, label: "🤫 Stand quietly", action: async rt => { rt.bubble(line("quiet", D.QUIET), rt.lulu.obj, 3.6); await rt.wait(0.6); } }, lat(0.9)));
 
     // the women's section's own people + things
-    if (has("rebb")) rt.hot(Object.assign({ id: "rebb", who: "rebb", r: 1.5, label: "💜 The rebbetzin",
+    if (has("rebb")) rt.hot(Object.assign({ id: "rebb", who: "rebb", r: 1.5, label: "💜 Talk to the rebbetzin",
         action: rt => quiet ? whisper(rt, "rebb", D.REBBETZIN.quiet) : talk("rebb", "The rebbetzin", line("r" + P.kind, D.REBBETZIN[P.kind] || D.REBBETZIN.weekday), { emoji: "💜", color: "#7B4A8A" }) },
         P.kind === "friday" || P.kind === "kiddush" ? { track: true } : {}));
     rt.hot({ id: "shelf", x: 0.0, z: Z0 + 0.95, r: 1.25, label: "📚 The seforim shelf", action: rt => rt.say("Lulu", line("shelf", D.SHELF), { emoji: "📚" }) });
@@ -432,7 +432,7 @@ function hotspots(rt, V) {
     // the lobby
     rt.hot({ id: "hats", x: 4.9, z: Z0 + 1.0, r: 1.5, label: "🎩 The coat rack", action: rt => rt.say("Lulu", line("hats", D.HATS), { emoji: "🎩" }) });
     rt.hot({ id: "memorial", x: LP - 0.85, z: -2.2, r: 1.5, label: "🕯️ The memorial board", action: rt => rt.say("Lulu", line("mem", D.MEMORIAL), { emoji: "🕯️", color: "#6D4C41" }) });
-    if (has("candy")) rt.hot({ id: "candy", who: "candy", x: 4.35, z: -0.75, r: 1.4, label: "🍭 The candy man", action: candyAction });
+    if (has("candy")) rt.hot({ id: "candy", who: "candy", x: 4.35, z: -0.75, r: 1.4, label: "🍭 Talk to the candy man", action: candyAction });
 
     // ✋ a chair at the end of the kiddush table (ci/roomuse — features/usables; nothing in either sanctuary section)
     if (ctx.usables && ctx.usables.attach) {

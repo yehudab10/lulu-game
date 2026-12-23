@@ -5,6 +5,7 @@ import { ui } from "./core/uisfx.js";
 import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
 import { store, saveSoon } from "./core/save.js";
+import { promptLabel } from "./core/labels.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
@@ -1254,7 +1255,7 @@ export function prompt(html) {
     if (html === lastPrompt) return;
     lastPrompt = html;
     const s = hudSlot("bottom");
-    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(html)}</div>` : "";
+    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(promptLabel(html))}</div>` : "";
     if (html && !promptWas) ui("prompt");
     promptWas = !!html;
     if (html) fitHud();

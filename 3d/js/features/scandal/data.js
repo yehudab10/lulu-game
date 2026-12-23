@@ -150,7 +150,7 @@ export const LINES = {
     },
     back: [
         "{s} spotted handing out free kugel on the corner. \"No reason,\" says {s}. Everybody knows the reason.",
-        "{s} on the radio: \"I apologise to everyone, including people I haven't met.\"",
+        "{s} on the radio: \"I apologize to everyone, including people I haven't met.\"",
         "{s} cut a ribbon today. Nobody asked what for. It's a start.",
     ],
     street: [
@@ -165,14 +165,14 @@ export const LINES = {
     shopStreet: [n => `I was going to order from ${n}'s shop. Then I read the paper. Next week, maybe.`, () => "*puts the takeout menu back* …Not THAT shop. Not this week.", n => `My sister says ${n}'s kugel is excellent. My sister also reads the Shmooze.`],
     shopRow: k => `Your shop's customers are keeping away a while — orders pay ${Math.round((1 - k) * 100)} % less. It fades with the story.`,
     careers: {
-        family: n => `THE SHPILKIS FAMILY'S NEWEST MEMBER? ${n.toUpperCase()}, SAY THE NEIGHBOURS. THE HERRING SAYS NOTHING.`,
+        family: n => `THE SHPILKIS FAMILY'S NEWEST MEMBER? ${n.toUpperCase()}, SAY THE NEIGHBORS. THE HERRING SAYS NOTHING.`,
         badArrest: n => `OFFICER ${n.toUpperCase()} ARRESTS A MAN FOR "LOOKING SUSPICIOUSLY CALM". MAN WAS WAITING FOR A BUS.`,
         bench: n => `JUDGE ${n.toUpperCase()}'S VERDICTS: SUSPICIOUSLY GOOD FOR ANYONE WHO BROUGHT RUGELACH`,
     },
     herStreet: [n => `That's ${n}. From the paper.`, () => "*whispers* …it's her. Page one.", n => `${n}! My mother read about you. She has questions.`],
     // when an official is under fire, the person in the way says it in one line
     under: {
-        favours: (o, d) => `The mayor's office: "With the paper outside? No favours this week. ${d} is answering the phones."`,
+        favours: (o, d) => `The mayor's office: "With the paper outside? No favors this week. ${d} is answering the phones."`,
         envelopes: () => "Captain Ostrow: \"Not this week. Internal Affairs is in my drawers. They're reading my DRAWERS.\"",
         donations: () => "Inspector Pinchas: \"The donut fund is… closed. For an audit. Of the donuts.\"",
         word: () => "Councilman Feffer: \"A quiet word? Everything I say is in the Shmooze by lunch. Talk to me in a month.\"",
@@ -187,7 +187,7 @@ export const LINES = {
         amends: n => `🎁 Make it right · ${n} to the Kugel Fund`,
         low: "🤐 Lie low",
         sorrySaid: "DR. FEH: \"Caller, you're on the air.\" — YOU: \"I'm sorry. Really.\" — DR. FEH: \"…She's sorry, folks. Next caller.\" The town heard.",
-        amendsSaid: n => `The Kugel Fund thanks you (${n}). There's a picture. You're holding a very large cheque. It's a start.`,
+        amendsSaid: n => `The Kugel Fund thanks you (${n}). There's a picture. You're holding a very large check. It's a start.`,
         lowSaid: "You stay in. The story stays out there. It'll fade. Things fade.",
         done: "You've said sorry. Now it's up to the town.",
         broke: n => `It's ${n}. You don't have ${n}.`,
@@ -195,9 +195,9 @@ export const LINES = {
     // 🗞️ the dirt row + its choices
     held: (o, w) => `You know something about ${o.name}: ${w}.`,
     solid: "There's a paper with it.",
-    shaky: "Only a rumour so far.",
+    shaky: "Only a rumor so far.",
     opts: {
-        tip: (fee, solid) => `📰 Give it to Yenta Kvetchman · ${fee} if it checks out${solid ? "" : " · a rumour might not"}`,
+        tip: (fee, solid) => `📰 Give it to Yenta Kvetchman · ${fee} if it checks out${solid ? "" : " · a rumor might not"}`,
         rival: (o, fee, odds) => `💸 Sell it to ${o.rival} · ${fee} · ${odds}`,
         hush: (o, fee, odds) => `🤫 Ask ${o.short} for something to keep quiet · ${fee} · ${odds}`,
         keep: "🤐 Keep it to yourself",

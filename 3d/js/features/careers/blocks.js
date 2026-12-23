@@ -199,7 +199,7 @@ export async function mapMenu(rt) {
     if (far.length) { rows.push(`🤝 Call a sit-down · a kugel, ${T.TURF.sitdown.kugel} 💰`); acts.push("sit"); }
     if (rk >= 5) { rows.push(ts.name ? `🏷️ The family's name · ${ts.name}` : "🏷️ Name the family"); acts.push("name"); }
     rows.push("Not now"); acts.push("no");
-    const line = rk < 2 ? "Associates don't get a block, bubbele. Do your rounds. Get made." : rk < 3 ? "Purple is ours. Mustard is the Farfels'. Grey is nobody's — for now." : "The Farfels have three blocks. Shmerel would sit down. He likes kugel.";
+    const line = rk < 2 ? "Associates don't get a block, bubbele. Do your rounds. Get made." : rk < 3 ? "Purple is ours. Mustard is the Farfels'. Gray is nobody's — for now." : "The Farfels have three blocks. Shmerel would sit down. He likes kugel.";
     const i = BK.force.row != null ? BK.force.row : await rt.choose(who, line, rows, opt);
     const a = acts[i];
     if (a === "mind") {

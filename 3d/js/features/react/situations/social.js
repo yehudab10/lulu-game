@@ -53,7 +53,7 @@ export const ROWS = [
     // ── 🤝 she owes them one, and they call it in (saying no costs) ──
     { id: "callIn", chain: "favours", who: F => F.callIn(), where: "text", weight: 3, once: false, cooldown: 120,
       when: F => !!F.callIn(),
-      hook: "About that favour…",
+      hook: "About that favor…",
       ask: F => callOf(F).ask,
       choices: [
           { key: "yes", label: F => "🤝 " + callOf(F).yes + (callOf(F).cost ? ` (${callOf(F).cost})` : ""), cost: F => callOf(F).cost | 0, say: "THAT'S what I like to hear. We're square.", settle: true, marks: { trusted: 1 } },

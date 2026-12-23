@@ -320,9 +320,11 @@ function makeSigns(rt) {
     const geo = rt.own(new THREE.BufferGeometry());
     geo.setAttribute("position", new THREE.BufferAttribute(P, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(U, 2)); geo.setAttribute("normal", new THREE.BufferAttribute(Nn, 3));
     geo.setIndex(new THREE.BufferAttribute(I, 1));
-    const m = new THREE.Mesh(geo, rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
+    const m = new THREE.Mesh(geo, rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
     m.name = "TerminalSigns";
     rt.add(m);
+    // (their backs are bare cardboard: the words stood there back to front for everybody behind the greeters)
+    rt.add(new THREE.Mesh(geo, rt.own(new THREE.MeshBasicMaterial({ color: "#B99B72", side: THREE.BackSide }))));
 }
 
 // ── hotspots ─────────────────────────────────────────────────────────────
@@ -447,7 +449,7 @@ function bagBounce(d) { d.bagHop = 0.5; }
 async function shop(rt, M, st, agent) {
     await say(rt, M.who, pick(M.hello), st, agent);
     if (rt.disposed) return;
-    const opts = M.menu.map(it => it.price ? `${it.label} · 💰${it.price}` : it.label).concat([M.nah]);
+    const opts = M.menu.map(it => it.price ? `${it.label} · ${it.price} 💰` : it.label).concat([M.nah]);
     const i = await rt.choose(M.who, "What'll it be?", opts, st);
     if (rt.disposed || i < 0) return;
     if (i >= M.menu.length) { await say(rt, M.who, M.nahLine, st, agent); return; }

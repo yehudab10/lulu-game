@@ -78,7 +78,7 @@ export const PICS = { kugel: ["kugelpan", "kugelking"], cake: ["cake", "rugelach
 export const KIND_IDS = Object.keys(PICS);
 export const LINES = [
     { s: "joke", t: "MY MOTHER SAID BUY THIS" }, { s: "joke", t: "LOOK UP. NOW COME IN." }, { s: "joke", t: "YOU'LL REGRET IT. NICELY" }, { s: "joke", t: "WE'RE SURPRISED TOO" },
-    { s: "proud", t: "MADE BY HAND. MY HAND." }, { s: "proud", t: "GOOD STUFF. REALLY." }, { s: "proud", t: "ASK THE NEIGHBOURS" }, { s: "proud", t: "OPEN EARLY. STILL HERE." },
+    { s: "proud", t: "MADE BY HAND. MY HAND." }, { s: "proud", t: "GOOD STUFF. REALLY." }, { s: "proud", t: "ASK THE NEIGHBORS" }, { s: "proud", t: "OPEN EARLY. STILL HERE." },
     { s: "price", t: "CHEAPER THAN THERAPY" }, { s: "price", t: "YOUR WALLET WILL SMILE" }, { s: "price", t: "TWO FOR… A BIT LESS" }, { s: "price", t: "1994 PRICES. ALMOST." },
     { s: "joke", crook: "lie", t: "DOCTORS SAY: TWO A DAY" }, { s: "proud", crook: "lie", t: "MAKES YOU TALLER" }, { s: "proud", crook: "lie", t: "AS SEEN ON THE MOON" },
     { s: "joke", crook: "smear", t: "NEXT DOOR USES A BOX" },

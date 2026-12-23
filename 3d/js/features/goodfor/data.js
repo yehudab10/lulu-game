@@ -20,7 +20,7 @@ export const USE = {
 
 export const L = {
     // 🏥
-    checkupHot: () => "🩺 A check-up · 15 (hearts to full)",
+    checkupHot: () => `🩺 A check-up, hearts to full · ${USE.checkup.price} 💰`,
     checkupDone: "🩺 Check-up (done today)",
     checkupAsk: "A check-up? Blood pressure, a lollipop, the works. 15 coins — you walk out with every heart.",
     checkupOk: ["*stethoscope* Hm. Hm! You're FINE. Go. Drive carefully. (You won't.)", "Say ahh. …Okay, stop saying ahh. You're good as new."],

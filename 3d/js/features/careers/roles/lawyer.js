@@ -48,8 +48,8 @@ const DA = {
         { id: "da_cart", emoji: "🛒", name: "The People v. Mrs. Fruchter", who: "Mrs. Fruchter",
           stage: { cast: "woman", colors: { Top: "#8E24AA", Bottom: "#4E342E", Hair: "#BDBDBD" } },
           ask: "The People versus Fruchter. One shopping cart, from the supermarket. On her porch. Three years.",
-          def: ["Your Honor, the cart came to my client. She gave it a home. She gave it a NAME.", "Herschel is family now, Your Honor. You don't return family. To a car park."],
-          witness: { who: "The mailman", cast: "man", colors: { Top: "#1565C0", Bottom: "#263238", Hair: "#3E2723" }, says: ["I deliver to that porch. The cart has always been there. Like a lamp.", "She bought it, I think. At a sale. A cart sale. At the supermarket. In the car park."] },
+          def: ["Your Honor, the cart came to my client. She gave it a home. She gave it a NAME.", "Herschel is family now, Your Honor. You don't return family. To a parking lot."],
+          witness: { who: "The mailman", cast: "man", colors: { Top: "#1565C0", Bottom: "#263238", Hair: "#3E2723" }, says: ["I deliver to that porch. The cart has always been there. Like a lamp.", "She bought it, I think. At a sale. A cart sale. At the supermarket. In the parking lot."] },
           open: [D("🏷️ \"The cart says MIDWOOD MART on the handle, Your Honor. It isn't hers.\"", "well", "It does say that. In red."), D("🧾 \"Three years is a long time.\"", "okay", "It is, counsel. For a cart."), D("🛒 Ask if the cart can testify", "bad", "The cart is not taking the stand. Again.")],
           object: { opts: [D("🙋 \"Objection! There's no such thing as a cart sale.\"", "well", "Sustained. There isn't. I checked. Last year."), D("🙋 \"Objection! He's guessing.\"", "okay", "He did say \"I think\". Overruled. Barely."), D("💸 Ask how much the cart would cost", "bad", "With the wobbly wheel? Free. They'd PAY you.", "witness")] },
           opts: [D("🛒 \"Herschel belongs to the supermarket. They have forty carts. They're down to thirty-nine.\"", "well", "…Thirty-nine? They're SHORT? Nobody told me.", "client"), D("🙏 \"She could rent the cart?\"", "okay", "Rent? Herschel? He's not a tuxedo.", "client"), D("🏡 \"Everyone should have a Herschel.\"", "bad", "Thank you! Write that down, counsel.", "client")],
@@ -98,11 +98,11 @@ const DA = {
     ],
 };
 /** The two sides (engine.js › sides()): legal aid keeps the role's own ranks + lines; the DA has its own. */
-export const SIDES = { sw: "da", from: 2, every: 7, def: { name: "Defence" }, da: DA,
+export const SIDES = { sw: "da", from: 2, every: 7, def: { name: "Defense" }, da: DA,
     L: {
         row: "⚖️ Pick a side",
         offer: "Associate now. Legal aid wants you back. The DA's office has a desk too. Same building. Worse coffee.",
-        opts: { def: "🛡️ Stay with the defence", da: "🏛️ Join the DA's office" },
+        opts: { def: "🛡️ Stay with the defense", da: "🏛️ Join the DA's office" },
         picked: { def: "Legal aid it is. Your clients are on the bench. Some of them are crying. Bring tissues.", da: "The DA's office. You're the People now. All of them. Don't let it go to your head." },
         switchRow: "🔁 Switch sides",
         ask: { da: "Switch to the DA's office? Then you can't switch back for a week. The paperwork is slow. On purpose.", def: "Switch back to legal aid? Then you can't switch again for a week. The paperwork is slow. On purpose." },
@@ -140,7 +140,7 @@ export default {
     sides: SIDES,
 
     L: {
-        greet: "Clerk of court. Filing something? Or are you here to practise?",
+        greet: "Clerk of court. Filing something? Or are you here to practice?",
         unit: "cases",
         row: "⚖️ Take the bar exam",
         rowHeld: r => `⚖️ My docket (${r})`,
@@ -174,7 +174,7 @@ export default {
         { q: "⚖️ The witness says what his cousin's barber heard. You say:", a: [["🙋 \"Objection: hearsay.\"", 1], ["✂️ \"Call the barber!\"", 0], ["👏 \"Great story.\"", 0]] },
         { q: "⚖️ \"State v. Kugel, 1987\" held that:", a: [["📜 A kugel left on a porch is not abandoned", 1], ["🍽️ All kugel belongs to the court", 0], ["🔥 Kugel may be served cold", 0]] },
         { q: "⚖️ Your client winks at the jury. You:", a: [["🤫 Lean over: \"Stop that.\"", 1], ["😉 Wink too", 0], ["🕶️ Hand out sunglasses", 0]] },
-        { q: "⚖️ Billable hours. A six-minute phone call is:", a: [["🕐 One tenth of an hour", 1], ["🗓️ A full day", 0], ["🎁 A favour", 0]] },
+        { q: "⚖️ Billable hours. A six-minute phone call is:", a: [["🕐 One tenth of an hour", 1], ["🗓️ A full day", 0], ["🎁 A favor", 0]] },
         { q: "⚖️ The judge says \"approach the bench\". You:", a: [["🚶 Walk up, quietly", 1], ["🪑 Bring your own bench", 0], ["🏃 Run", 0]] },
     ],
     examLines: {
@@ -219,7 +219,7 @@ export default {
         { id: "bench", emoji: "🪑", name: "The People v. Pincus", min: 1, at: "court", who: "Mr. Pincus",
           stage: { cast: "man", colors: { Top: "#6D4C41", Bottom: "#37474F", Hair: "#9E9E9E" }, idle: ["look"], lulu: { well: "point", okay: "gab", bad: "shrug" } },
           ask: "The People versus Pincus. One count of keeping a bench. His own bench. At the bus stop.",
-          pros: ["Your Honor, a man may not simply ADD a bench to the city. Where does it end? Ottomans?", "The bench is comfortable, Your Honor. That is not a defence. That is a temptation."],
+          pros: ["Your Honor, a man may not simply ADD a bench to the city. Where does it end? Ottomans?", "The bench is comfortable, Your Honor. That is not a defense. That is a temptation."],
           witness: { who: "Mrs. Fruchter", cast: "woman", colors: { Top: "#8E24AA", Bottom: "#4E342E", Hair: "#BDBDBD" }, says: ["I live across the street. I see everything.", "I saw him bolt it down at midnight. I was fast asleep at the time."] },
           open: [O("🪑 \"He gave the city a bench. For free.\"", "well", "The judge writes something down. That's good. Probably."), O("📏 \"It's a very small bench.\"", "okay", "\"Size is not at issue, counsel.\""), O("🛋️ \"Wait till you see his sofa.\"", "bad", "The prosecutor writes \"SOFA\" and underlines it.")],
           object: { text: "\"I saw him at midnight. I was fast asleep.\"", opts: [O("🙋 \"Objection! She was ASLEEP.\"", "well", "\"Sustained. Mrs. Fruchter, were you asleep?\" \"…Lightly.\""), O("🙋 \"Objection! Midnight is late.\"", "okay", "\"It is late, counsel. That's not a ground.\""), O("😴 Let it go. She seems nice.", "bad", "It goes in the record. All of it.")] },
@@ -244,7 +244,7 @@ export default {
           stage: { cast: "woman", colors: { Top: "#2E7D32", Bottom: "#263238", Hair: "#4E342E" }, idle: ["look"], lulu: { well: "point", okay: "gab", bad: "shrug" } },
           ask: "The People versus Blau. One parking spot, held with a kitchen chair. Since the first snow.",
           pros: ["A chair is not a car, Your Honor. A chair does not have plates.", "The chair has been ticketed nine times, Your Honor. It has not paid once."],
-          witness: { who: "The neighbour", cast: "man", colors: { Top: "#C62828", Bottom: "#37474F", Hair: "#8D6E63" }, says: ["I park on that street. I TRY to park on that street.", "That chair threatened me. With its legs."] },
+          witness: { who: "The neighbor", cast: "man", colors: { Top: "#C62828", Bottom: "#37474F", Hair: "#8D6E63" }, says: ["I park on that street. I TRY to park on that street.", "That chair threatened me. With its legs."] },
           open: [O("🪑 \"She shovelled that spot herself. In the snow.\"", "well", "A murmur in the gallery. Everyone has shovelled a spot."), O("🍽️ \"It's a very nice chair.\"", "okay", "\"The chair's character is not in question.\""), O("🚗 \"Honestly? She doesn't have a car.\"", "bad", "Mrs. Blau: \"I'm GETTING one.\"")],
           object: { text: "\"That chair threatened me. With its legs.\"", opts: [O("🙋 \"Objection! A chair can't threaten.\"", "well", "\"Sustained. The chair is not a party to this case.\""), O("🙋 \"Objection! Which leg?\"", "okay", "\"Don't answer that.\""), O("🪑 Call the chair to the stand", "bad", "The bailiff carries it in. It says nothing. It's very good.")] },
           opts: [O("❄️ \"You dig it out, it's yours till the thaw. That's the block's law.\"", "well", "The judge has shovelled a spot. You can tell."), O("🙏 \"She'll use a smaller chair.\"", "okay", "\"A stool, Your Honor.\" \"…A stool.\""), O("🅿️ \"Parking is a state of mind.\"", "bad", "\"Counsel is in a state of something.\"")] },

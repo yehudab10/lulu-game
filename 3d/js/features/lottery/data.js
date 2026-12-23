@@ -69,7 +69,7 @@ export const LINES = {
     welcome: ["The machine wakes up and plays a tiny fanfare. Then a tinier one.", "\"PLEASE PLAY RESPONSIBLY,\" it says. Then: \"PLEASE PLAY.\"", "The screen says GOOD LUCK in six fonts at once."],
     broke: "Not enough coins. The machine looks at her. She looks at the machine.",
     full: n => `The machine's paper roll only does ${n} Kvetch 5 tickets a night. (It says that. It's a machine.)`,
-    win: w => [`🎉 +${w}! The machine plays the fanfare. The good one.`, `🎉 ${w} coins! She looks around like someone's going to take it back.`, `🎉 ${w}! A neighbour nods slowly. Respect.`],
+    win: w => [`🎉 +${w}! The machine plays the fanfare. The good one.`, `🎉 ${w} coins! She looks around like someone's going to take it back.`, `🎉 ${w}! A neighbor nods slowly. Respect.`],
     lose: ["Nothing. The silver was the best part.", "Not a winner. \"Next time,\" says the card, smugly.", "Nope. Somewhere, a kugel laughs.", "Nothing. Still — she scratched it beautifully."],
     big: w => `🏛️ ${w}! That's a big one — claim it at City Hall (the Taxes window).`,
     keep: "She folds it into her bag. It'll wait — scratch it at any lotto machine.",

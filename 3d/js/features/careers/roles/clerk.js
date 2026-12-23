@@ -22,7 +22,7 @@ export default {
     pay: [[80, 110], [110, 150], [140, 180], [170, 220], [200, 250]],
     uniform: [
         { id: "ck_cardigan", slot: "top", color: "#8D6E63", name: "Office cardigan", icon: "🧥", line: "Brown, with elbow patches. It came with the job. And with the last three clerks." },
-        { id: "ck_skirt", slot: "skirt", color: "#455A64", name: "Office skirt", icon: "👗", line: "Grey, long, wrinkle-proof. It has sat through many a line." },
+        { id: "ck_skirt", slot: "skirt", color: "#455A64", name: "Office skirt", icon: "👗", line: "Gray, long, wrinkle-proof. It has sat through many a line." },
         { id: "ck_shoes", slot: "shoes", color: "#4E342E", name: "Sensible flats", icon: "👞", line: "Brown flats. Quiet on a marble floor. Mostly." },
         { id: "ck_lanyard", slot: "acc", shape: "career_clerk", color: "#C62828", name: "Lanyard, badge and a pencil", icon: "🪪", line: "A red lanyard, a badge with a photo where you blinked, a pencil behind your ear." },
     ],

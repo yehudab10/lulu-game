@@ -197,7 +197,7 @@ SHOPS.jfk = {
     sign: ["MAISON DE GELT", "paris · milan · terminal 4½"],
     floor: ["#1B1B1F", "#2A2A30"], wall: "#F4EFE6", trim: "#C9A227", counter: "#111114", rack: "#C9A227", curtain: "#5B0F1E",
     clerk: { name: "Giselle (born Gittel)", key: "npcWoman", colors: { Top: "#111114", Bottom: "#111114", Hair: "#1A1A1A" } },
-    other: [{ name: "a very rich traveller", key: "npcMan", colors: { Top: "#E9E3D6", Bottom: "#3E2723", Hair: "#BDBDBD" } }],
+    other: [{ name: "a very rich traveler", key: "npcMan", colors: { Top: "#E9E3D6", Bottom: "#3E2723", Hair: "#BDBDBD" } }],
     hello: ["Bonjour. …Lulu? From Midwood? I'm Gittel. Giselle. Here I'm Giselle.",
         "Welcome to Maison de Gelt. Please don't touch the bag. The bag is resting.",
         "Duty free? Darling, nothing is free. Especially duty."],

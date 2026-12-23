@@ -96,7 +96,7 @@ export const LINES = {
     // letters
     fundLetter: (firm, n, back) => back >= n ? `${firm}: your quarter. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}. Mazel tov, modestly.`
         : back > 0 ? `${firm}: your quarter. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}. The market had a feeling.`
-        : `${firm}: the fund has… closed. Mrs. Rosenzweig is "travelling". Back: 0.`,
+        : `${firm}: the fund has… closed. Mrs. Rosenzweig is "traveling". Back: 0.`,
     sideCaught: (fine) => `The Fairness Commission read the side pocket's tape. Everything it made is gone, a ${fine.toLocaleString("en-US")} fine, and Courtroom 2B wants to hear about it.`,
     wordPaid: n => `Councilman Feffer: "The benches are in. Your company's invoice cleared." ${n.toLocaleString("en-US")} in.`,
     wordCaught: (fine) => `The Midwood Shmooze: BENCHES FOR BUCKS — a councilman's contract went to a jet passenger. The contract's void, a ${fine.toLocaleString("en-US")} fine, and a charge for the court.`,
@@ -106,7 +106,7 @@ export const LINES = {
     statement: (sum, paid) => paid ? `This week's high life: ${sum.toLocaleString("en-US")} coins. Paid. You're welcome.`
         : `This week's high life: ${sum.toLocaleString("en-US")} coins. You don't have it. I have a pencil, not a miracle.`,
     behind1: "One week behind. People notice. Pilots notice first.",
-    crewWalked: "The crew walked. Captain Bracha says it was an honour, but rent is rent. Pay what's owed and they're back.",
+    crewWalked: "The crew walked. Captain Bracha says it was an honor, but rent is rent. Pay what's owed and they're back.",
     crewWhy: "Captain Bracha: \"The crew walked — they weren't paid. Mr. Zeitlin has the bill. Or TKA flies, they have pretzels.\"",
     crewBack: "Paid in full. The crew is back. Captain Bracha already ironed the little towels.",
     repo: "The leasing company came to the apron with a tug and a clipboard. N-LULU is theirs again. Mr. Zeitlin is very quiet.",
@@ -122,7 +122,7 @@ export const CHARGES = [
     { key: WORD.charge, name: WORD.charge, weight: 2,
         cop: ["Benches. Forty of them. And one envelope.", "The councilman remembers you. Vividly. For a reduced sentence."],
         lulu: ["I LIKE benches!", "It was a donation to sitting down!"],
-        defense: "Your Honour, my client merely supported public seating. Generously. In cash.",
+        defense: "Your Honor, my client merely supported public seating. Generously. In cash.",
         court: [
             { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: a bench. Exhibit B: an envelope, found under Exhibit A." },
             { who: "JUDGE", p: "judge", text: "The court will stand. Not on a bench. Order." },
@@ -130,7 +130,7 @@ export const CHARGES = [
     { key: CASE.charge, name: CASE.charge, weight: 2,
         cop: ["Forty wheels. On a private jet. That's not a snack.", "Customs wants a word. The cheese has several."],
         lulu: ["It was a GIFT!", "I didn't know it was cheese! I thought it was… very heavy socks!"],
-        defense: "Your Honour, my client was carrying a case for a man she had never met. Several times.",
+        defense: "Your Honor, my client was carrying a case for a man she had never met. Several times.",
         court: [
             { who: "BAILIFF", p: "bailiff", text: "Exhibit A: the cheese. *the gallery holds its nose*" },
             { who: "JUDGE", p: "judge", text: "Open a window. Then, order." },
@@ -188,10 +188,10 @@ export const EVE_LINES = {
     invite: { founder: "Mr. Faivel, personally: a founder eats at the round table. The one with the candle. Any night you like — I'll tell the kitchen you're coming, every night, just in case.",
         bonus: "Mazel tov on the bonus. Tonight: the round table at the Gevaldik Grill. Three people who'd like to meet you. Wear the good shoes.",
         party: "The floor's dinner is at the Gevaldik Grill tonight — the round table's yours, the car's on Shtick & Sons.",
-        rich: "Somebody told somebody you're somebody. The round table at the Gevaldik Grill, tonight. There's always a cheque.",
+        rich: "Somebody told somebody you're somebody. The round table at the Gevaldik Grill, tonight. There's always a check.",
         rung: "A table at the Gevaldik Grill has your name on the little card. People are very curious about you." },
     carRow: n => `🚗 Send a town car to the Gevaldik Grill · ${n}`, carFree: "🚗 Send a town car to the Gevaldik Grill · the firm's",
-    carSays: "A long black car at the kerb. The driver says nothing. The seats say \"money\".",
+    carSays: "A long black car at the curb. The driver says nothing. The seats say \"money\".",
     faivelIn: "Mr. Faivel: \"Your party is waiting. The round table. With the candle.\"",
     faivelSlipAsk: n => `"We are full." He looks at your hand. He looks at the ceiling. (Slip him ${n}?)`,
     faivelSlipRows: n => [`Slip him ${n}`, "Not now"],
@@ -205,7 +205,7 @@ export const EVE_LINES = {
     },
     rows: { stake: n => `Put in ${n.toLocaleString("en-US")}`, merger: n => `Back the merger · ${n.toLocaleString("en-US")}`, envelope: (n, e) => `Back it + an envelope for the aide · ${(n + e).toLocaleString("en-US")}`, nah: "Not now" },
     took: { cousin: "Shloimy hugs you over the bread basket. \"You'll see. Ice. Is. Forever.\"", place: "The CEO slides a paper across. \"Sign here. And here. And never mention here.\"", merger: "Mr. Bupkis toasts with seltzer. \"To pickles. And to friends at City Hall.\"" },
-    chequeArrives: n => `The cheque arrives in a leather folder. ${n.toLocaleString("en-US")} coins. Nobody looks at it. Everybody looks at it.`,
+    chequeArrives: n => `The check arrives in a leather folder. ${n.toLocaleString("en-US")} coins. Nobody looks at it. Everybody looks at it.`,
     chequeRows: (n, acct) => [`💳 Pick it up · ${n.toLocaleString("en-US")}`, "🤲 Reach for it… slowly", `🧮 Put it on Mr. Zeitlin's account · ${acct.toLocaleString("en-US")}`, "🧾 Expense it to the firm", "Not now"],
     reachP: p => `About ${Math.round(p * 100)} in 100 somebody beats you to it`,
     expenseP: p => `About ${Math.round(p * 100)} in 100 the firm's auditor notices`,
@@ -214,7 +214,7 @@ export const EVE_LINES = {
     stuck: n => `Nobody reaches. Not even a little. You pay — ${n.toLocaleString("en-US")} with the tip the waiter's face asked for.`,
     onAccount: "\"Put it on Zeitlin.\" Mr. Faivel writes it in a little book. Mr. Zeitlin will write it in a bigger one.",
     expensed: "\"Client dinner.\" You write it on the receipt. The receipt doesn't believe you, but it's paper.",
-    noFirm: "Which firm? You'd need a job with an expense account first. The cheque waits.",
+    noFirm: "Which firm? You'd need a job with an expense account first. The check waits.",
     after: "Mr. Bupkis, on the way out: \"Lenny at Resorts Whirled keeps a private table tonight. And somebody's having a party in the TKA's top suite after.\"",
     expenseCaught: n => `Your firm's auditor: one steak dinner, "client: unclear". Pay it back twice — ${n.toLocaleString("en-US")} — and a word with the court.`,
     cousinLetter: (n, back) => back > n ? `Cousin Shloimy: "ICE IS FOREVER! I told you!" In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}.` : `Cousin Shloimy: "The ice… melted. It's a seasonal business, it turns out." In ${n.toLocaleString("en-US")}, back 0.`,
@@ -244,9 +244,9 @@ export const EVE_LINES = {
     napkinRows: ["Sign the napkin", "Not now"],
     signed: "You sign. With a flourish. Possibly with a breadstick.",
     morning: "The morning after. Bright. Very bright. Somebody left a shoe in the ice bucket.",
-    napkinGood: (deal, back) => `About last night: you own ${deal}. It's… actually good? A cheque for ${back.toLocaleString("en-US")} (Mr. Zeitlin is speechless).`,
+    napkinGood: (deal, back) => `About last night: you own ${deal}. It's… actually good? A check for ${back.toLocaleString("en-US")} (Mr. Zeitlin is speechless).`,
     napkinBad: (deal, back) => `About last night: you own ${deal}. It's worth about ${back.toLocaleString("en-US")}. Mr. Zeitlin has questions. Mostly "why".`,
-    shmooze: ["THE MIDWOOD SHMOOZE: SEEN — a party in the TKA's top suite till 4. A lamp gave an interview.", "THE MIDWOOD SHMOOZE: ROOM 1 AT THE TKA — neighbours report 'a chocolate fountain and a man in a cape'. Management 'is aware'."],
+    shmooze: ["THE MIDWOOD SHMOOZE: SEEN — a party in the TKA's top suite till 4. A lamp gave an interview.", "THE MIDWOOD SHMOOZE: ROOM 1 AT THE TKA — neighbors report 'a chocolate fountain and a man in a cape'. Management 'is aware'."],
     billLine: "The party (room service + the damage)",
 };
 

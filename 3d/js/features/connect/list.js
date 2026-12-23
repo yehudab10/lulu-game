@@ -8,6 +8,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { LIST_HOOKS } from "../day/index.js";
 import { holyNow } from "../storefronts/hours.js";
 import { LEADS, pinOf } from "./leads.js";
+import { backPin } from "./favors.js";
 
 /** Tune here. */
 export const LIST = { newDays: 6, everyLater: 3, poor: 300 };      // her first 6 finished lists: a new place each day; later one day in 3
@@ -44,6 +45,12 @@ export function init() {
     for (const w of WORK) { w.named = true; w.can = () => !!q(w.has); ctx.day.addItem("job", w); }
     for (const l of LEADS) if (GO[l.id]) ctx.day.addItem("silly", { id: goId(l.id), named: true, kind: "event", ev: "talk:been:" + l.id, icon: l.icon || "🧭", short: l.name, text: `Go and see ${l.name.replace(/^The /, "the ")}`, ima: GO[l.id],
         get pin() { return pinOf(l, ctx.town && ctx.town.active ? ctx.town.id : "midwood"); } });
+    // (somebody she knows is waiting for something: that's the best "fun" there is)
+    const F = () => (live() && ctx.talk.carrying ? ctx.talk.carrying()[0] : null), fv = (k, or) => { const x = q(F); return x ? k(x) : or; };
+    ctx.day.addItem("silly", { id: "favor", icon: "🫶", named: true, kind: "event", ev: "connect:favorStep", can: () => !!q(F),
+        get short() { return fv(x => (x.did ? `Tell ${x.f.by}` : x.f.name), "A favor"); }, get text() { return fv(x => (x.did ? `Go and tell ${x.f.by}` : `${x.f.name} (${x.f.hint})`), "A favor for somebody"); },
+        get pin() { return fv(x => (x.did ? backPin(x.f, ctx.town && ctx.town.active ? ctx.town.id : "midwood") : x.f.pin), null); }, ima: "you promised somebody something, a promise is a promise" });
+    on("connect:favor", e => { if (e && e.st !== "asked") emit("connect:favorStep", {}); });
     LIST_HOOKS.job.push(d => {
         if (!live()) return null;
         const L = WORK.filter(w => q(w.has));
@@ -51,6 +58,7 @@ export function init() {
     });
     LIST_HOOKS.silly.push(d => {
         if (!live()) return null;
+        if (q(F)) return "favor";
         const days = ctx.day.debug.DAY.days | 0;
         if (days >= LIST.newDays && d % LIST.everyLater) return null;
         const tier = T().tierNow(), l = LEADS.find(x => GO[x.id] && x.tier <= tier && undone(x));

@@ -110,7 +110,7 @@ function buildFund(rt) {
     rt.every(11, 17, r2 => { const s = r2.byId.waiting; if (s && !r2.busy) r2.bubble(pick(["I've been waiting forty minutes. That's how you know it's a good fund.", "My vest costs more than your car. It's a vest.", "They said 'disruptive'. I said 'sure'."]), s.p.obj, 2.5); });
     rt.hot({ id: "reception", x: 0, z: 1.0, r: 1.4, who: "shayna", label: "🛎️ Talk to Shayna", action: r2 => askShayna(r2) });
     rt.hot({ id: "art", x: 3.8, z: -0.6, r: 1.1, label: "🌀 Look at the sculpture", action: r2 => r2.say("", pick(["A plaque: 'UNTITLED (ALPHA)'. It turns. Nobody knows why. That's what makes it expensive.", "It's either a pretzel or a strategy."]), { emoji: "🌀", color: "#546e7a" }) });
-    rt.hot({ id: "lift", x: 4.6, z: 3.6, r: 1.2, label: "🛗 The lift", action: r2 => r2.say("", "The lift has no button. Just a little camera. It looks at you. You look at it. Shayna clears her throat.", { emoji: "🛗", color: "#546e7a" }) });
+    rt.hot({ id: "lift", x: 4.6, z: 3.6, r: 1.2, label: "🛗 The elevator", action: r2 => r2.say("", "The elevator has no button. Just a little camera. It looks at you. You look at it. Shayna clears her throat.", { emoji: "🛗", color: "#546e7a" }) });
     runHooks("fund", rt);
 }
 /** Up to the floor (the lobby's exit becomes the floor's way in; the floor's exit is the street again). */
@@ -129,12 +129,12 @@ async function askShayna(rt) {
     const i = await rt.choose(SHAYNA, hi, ["📅 I have an appointment", "👀 Just looking", "Not now"], S);
     if (i !== 0) return i === 1 ? rt.say(SHAYNA, "Look all you like. The lobby is free. Everything above the lobby costs two and twenty.", S) : null;
     const g = askGate("fund", rt);
-    if (g && g.ok) { await rt.say(SHAYNA, g.line || "Ah — yes, they're expecting you. The lift knows.", S); return upstairs(rt); }
+    if (g && g.ok) { await rt.say(SHAYNA, g.line || "Ah — yes, they're expecting you. The elevator knows.", S); return upstairs(rt); }
     tone(240, 0.12, "square", 0.05);
     return rt.say(SHAYNA, (g && g.line) || "I don't see you in the book. Nobody's in the book unless somebody upstairs wants them. Have a mint.", S);
 }
 defineInterior({
-    id: ROOMS.fund, name: NAMES.fund, short: "the fund's lobby", emoji: "🛎️", title: "🛎️ CHUTZPAH CAPITAL", tagline: "a lobby · a receptionist · a lift with opinions",
+    id: ROOMS.fund, name: NAMES.fund, short: "the fund's lobby", emoji: "🛎️", title: "🛎️ CHUTZPAH CAPITAL", tagline: "a lobby · a receptionist · an elevator with opinions",
     model: "wallst_fundkit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#fafafa", ceil: FND.H - 0.4,
     bounds: { x0: -FND.W / 2 + 0.35, x1: FND.W / 2 - 0.35, z0: -FND.D / 2 + 0.4, z1: FND.D / 2 - 0.35 },
     cam: { dist: 6.4, height: 3.8, lookY: 0.4 },
@@ -174,7 +174,7 @@ function buildFundFloor(rt) {
     rt.person("quant2", "npcWoman", { x: 4, z: -0.95, ry: 0 }, { name: "an analyst with three phones", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#37474f", Bottom: "#212121" } });
     rt.every(12, 18, r2 => { const s = r2.byId[pick(["quant1", "quant2"])]; if (s && !r2.busy) r2.bubble(pick(["*whispers* the algorithm says… lunch.", "Shh. The market can hear you.", "Nobody here shouts. Shouting is for the exchange. We PLOT.", "If Feldstein gets the contract, I get a boat."]), s.p.obj, 2.4); });
     rt.hot({ id: "screens", x: 0, z: -1.6, r: 1.2, label: "🖥️ Look at the screens", action: r2 => r2.say("", "Eighteen screens. Seventeen show numbers. One shows a cat. Nobody will say whose cat.", { emoji: "🖥️", color: "#37474f" }) });
-    rt.hot({ id: "window", x: -6.2, z: 4.4, r: 1.3, label: "🌉 The window", action: r2 => r2.say("", "The whole harbour. From up here every car on the bridge looks like a rounding error.", { emoji: "🌉", color: "#1e88e5" }) });
+    rt.hot({ id: "window", x: -6.2, z: 4.4, r: 1.3, label: "🌉 The window", action: r2 => r2.say("", "The whole harbor. From up here every car on the bridge looks like a rounding error.", { emoji: "🌉", color: "#1e88e5" }) });
     runHooks("fundFloor", rt);
 }
 defineInterior({

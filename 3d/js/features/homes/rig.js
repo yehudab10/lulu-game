@@ -8,6 +8,7 @@
 // with only the instances that are drawn (begin → add… → end), so a far / hidden ped costs nothing on the GPU.
 import * as THREE from "three";
 import { cullCopies } from "../../core/instcull.js";
+import { ctx } from "../../core/ctx.js";
 
 const SLOT = { Top: 1, Bottom: 2, Hair: 3, Fur: 1, Fur2: 2, Paint: 1, Canopy: 1, ScooterDeck: 1, BucketRed: 1, Balloon: 1, DeliveryGreen: 1 };
 let MAT = null;
@@ -246,18 +247,33 @@ function drapePlan(nodes, lists) {
     return meshes.size ? { meshes, hipY: hip.y, hipZ: hip.z, thigh: legLen * 0.5, legLen, knee, kneeRel: -legLen * 0.5 } : null;
 }
 
-/** The far-LOD figure: 93 triangles (161 until ci/polish-home: the lids nobody can see are gone — inside the skirt, under the
- *  coat — and the head has as many sides as it has pixels), coloured by the same slots (legs/skirt = Bottom, torso = Top, hair). */
-export function lodGeometry() {
+/** The far-LOD figure: 93 triangles (161 until ci/polish-home: the lids nobody can see are gone — inside the skirt, under the coat), coloured by the same slots (legs/skirt = Bottom, torso = Top, hair). `fine` = the one for a
+ *  ROOM (~400 triangles: arms, hands, shoes, eyes, hair with a parting line of face under it): there "far" is five metres
+ *  away, and an armless pin with no face stood next to her in every queue (ci/polish-away). */
+export function lodGeometry(fine = false) {
     const parts = [];
     const add = (g, slot, color, y) => { g.translate(0, y, 0); const n = g.attributes.position.count; const c = new THREE.Color(color), C = new Float32Array(n * 3), S = new Float32Array(n).fill(slot);
         for (let i = 0; i < n; i++) { C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
         g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setAttribute("slot", new THREE.BufferAttribute(S, 1)); g.deleteAttribute("uv"); parts.push(g.index ? g.toNonIndexed() : g); };
+    if (fine) {
+        const at = (g, x, z) => { g.translate(x, 0, z); return g; };
+        add(new THREE.CylinderGeometry(0.165, 0.225, 0.74, 9, 1, true), 2, "#333", 0.45);
+        for (const s of [-1, 1]) {
+            add(at(new THREE.BoxGeometry(0.11, 0.09, 0.24), s * 0.09, 0.04), 0, "#262626", 0.045);
+            const arm = new THREE.CylinderGeometry(0.062, 0.05, 0.52, 6, 1, true); arm.rotateZ(s * 0.16); add(at(arm, s * 0.245, 0.01), 1, "#888", 1.05);
+            add(at(new THREE.IcosahedronGeometry(0.058, 0), s * 0.29, 0.02), 0, "#F2C3A0", 0.76);
+            add(at(new THREE.SphereGeometry(0.024, 5, 4), s * 0.068, 0.178), 0, "#1B1B1B", 1.565);
+        }
+        const body = new THREE.SphereGeometry(0.205, 9, 6); body.scale(1, 1.55, 0.82); add(body, 1, "#888", 1.06);
+        const head = new THREE.SphereGeometry(0.19, 10, 7); add(head, 0, "#FFD2B0", 1.55);
+        const hair = new THREE.SphereGeometry(0.207, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.56); hair.rotateX(-0.5); add(at(hair, 0, -0.012), 3, "#333", 1.565);
+    } else {
     add(new THREE.CylinderGeometry(0.17, 0.24, 0.8, 7, 1, true), 2, "#333", 0.4);
     add(new THREE.CylinderGeometry(0.2, 0.17, 0.55, 7, 1, true), 1, "#888", 1.07);
     { const g = new THREE.CircleGeometry(0.2, 7); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); add(g, 1, "#888", 1.345); }      // (the shoulders, from above)
     add(new THREE.SphereGeometry(0.19, 6, 4), 0, "#FFD2B0", 1.55);
     add(new THREE.SphereGeometry(0.205, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), 3, "#333", 1.58);
+    }
     // merge (non-indexed)
     let n = 0; for (const g of parts) n += g.attributes.position.count;
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n);
@@ -273,9 +289,9 @@ export function lodGeometry() {
 }
 /** An instanced mesh of the LOD figure (one draw call for every far ped in town). */
 export class LodCrowd {
-    constructor(max) {
+    constructor(max, { fine = false } = {}) {
         this.max = max;
-        this.geo = lodGeometry();
+        this.geo = lodGeometry(fine && !(ctx.gfx && ctx.gfx.tier === "low"));
         for (const nm of ["iTop", "iBot", "iHair"]) { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); a.setUsage(THREE.DynamicDrawUsage); this.geo.setAttribute(nm, a); }
         this.im = new THREE.InstancedMesh(this.geo, crowdMaterial(), max);
         this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

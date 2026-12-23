@@ -17,7 +17,7 @@ export const ROWS = [
             ok: { say: "No hard feelings! (There are feelings. Small ones. Paved over.)", flags: { mayor: "no" } },
             no: { say: "…I'll remember that. I remember EVERYTHING. Ask my wife.", flags: { mayor: "no" } } },
           { key: "bribe", label: "🫵 \"That's a bribe, Your Honor\"", stance: "blunt",
-            ok: { say: "A BRIBE? It's a… favour. A favour with a hat on. Forget I called.", flags: { mayor: "no" } },
+            ok: { say: "A BRIBE? It's a… favor. A favor with a hat on. Forget I called.", flags: { mayor: "no" } },
             no: { say: "Who said bribe? Did you hear bribe? Nobody said bribe. Goodbye.", flags: { mayor: "no" } } },
       ] },
     // ── …two played days later: the Shmooze is on the paving story ──

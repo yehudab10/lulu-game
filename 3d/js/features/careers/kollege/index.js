@@ -78,7 +78,7 @@ async function registrar(rt) {
         const j = await rt.choose(WHO, "The catalogue's on the wall. This term:", open.map(p => `${p.icon} ${p.name} · ${p.tuition} 💰`).concat(["Not now"]), o);
         const P = open[j];
         if (!P) continue;
-        const k = await rt.choose(WHO, P.pitch, [`✅ Enrol · ${P.tuition} 💰`, "Not now"], o);
+        const k = await rt.choose(WHO, P.pitch, [`✅ Enroll · ${P.tuition} 💰`, "Not now"], o);
         if (k !== 0) continue;
         const why = KR.canEnrol(sc, P.id, coins(), held);
         if (why === "poor" || (!why && !rt.pay(P.tuition))) { await rt.say(WHO, L.poor(P.tuition), o); continue; }

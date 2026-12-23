@@ -337,7 +337,7 @@ async function playMini(rt, at) {
     A.mini = rt; atMachine(true);
     let res = { rows: 0 };
     try { res = await mini.playMini(rt); } finally { A.mini = null; atMachine(false); }
-    rt.bubble(res.rows >= STACK.rows ? "THE TOP! On my own shelf! Nobody saw. Everybody will hear." : res.rows >= STACK.minor ? `${res.rows} rows! At home! In my pyjamas!` : pick(["One more go. Just one.", "The tower always wins. Today.", LINES2.minicab]), rt.lulu.obj, 2.6);
+    rt.bubble(res.rows >= STACK.rows ? "THE TOP! On my own shelf! Nobody saw. Everybody will hear." : res.rows >= STACK.minor ? `${res.rows} rows! At home! In my pajamas!` : pick(["One more go. Just one.", "The tower always wins. Today.", LINES2.minicab]), rt.lulu.obj, 2.6);
 }
 
 // ── 📋 the daily boards: today's best on every cabinet — hers and her friends' (seen in the room today) ──

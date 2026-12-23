@@ -131,7 +131,7 @@ module.exports = {
       const o = await firstOpts();
       t.check(`a moment: an attendee speaks, her picked lines (${JSON.stringify(o).slice(0, 120)})`, o.length >= 3 && /Not now/.test(o[o.length - 1]));
       await g(`(ctx.careers.debug.guru.GU.force.pick = "well", true)`);
-      await pickOpt(/UNLOCK|binder|um…|TRIANGLE|nice box|Friday kitchen|friends all the way|cousins|maths|pyramid/i, "a line");
+      await pickOpt(/UNLOCK|binder|um…|TRIANGLE|nice box|Friday kitchen|friends all the way|cousins|math|pyramid/i, "a line");
       for (let i = 0; i < 30 && await g(`!!${D}.S().shift`); i++) { await readOut(); await t.frames(10); }
       t.check("the seminar runs to its end", await g(`!${D}.S().shift`));
       await g(`(ctx.careers.debug.guru.GU.force.pick = null, true)`);

@@ -239,7 +239,7 @@ function buildDesk(rt) {
         q.home = { x, z: z - 0.75, ry: 0 }; q.name = B.name; q.faceLulu = true; q.id = "banker";
         rt.byId.banker = q;          // (rt.byId[from] stays: the bank's "chat with the line" still looks him up — he grumbles about the queue too)
     } else rt.person("banker", B.key, { x, z: z - 0.75, ry: 0 }, { name: B.name, colors: B.colors, pose: {}, collide: false });
-    rt.hot({ id: "mortgage", x, z: z + 1.0, r: 1.3, who: "banker", label: () => `🏦 ${B.name} — mortgages`, action: desk });
+    rt.hot({ id: "mortgage", x, z: z + 1.0, r: 1.3, who: "banker", label: () => `🏦 Talk to ${B.name} — mortgages`, action: desk });
 }
 
 async function desk(rt) {

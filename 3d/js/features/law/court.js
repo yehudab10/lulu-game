@@ -288,7 +288,7 @@ async function trial(f, data) {
     for (const h of DEFENSE_HOOKS) { try { const o = h(cl, { solo: !(st.co && st.co.length) }); if (o && o.label && Array.isArray(o.outcomes)) opts.push(o); } catch (e) { console.error("[law] defence hook", e); } }
     const pleaFine = pleaFineFor(cl), bribeCost = bribeCostFor();
     opts.push({ label: "🤝 Plea bargain", says: "Fine, fine — I'll take the DEAL, your honor. 🤝", plea: true, cost: pleaFine });
-    const labels = opts.map(o => o.plea ? `${o.label} <small>(💰${o.cost} fine, no strike)</small>` : o.bribe ? `${o.label} <small>(costs 💰${bribeCost})</small>` : o.label);
+    const labels = opts.map(o => o.plea ? `${o.label} <small>(${o.cost} 💰 fine, no strike)</small>` : o.bribe ? `${o.label} <small>(costs ${bribeCost} 💰)</small>` : o.label);
     st.speaker = "judge";
     C.shot.set(V(...SHOTS.plead[0]), V(...SHOTS.plead[1]), SHOTS.plead[2]);
     // (a question nobody answered — closed, or covered by another line — is a plain defence: never the bribe or the plea
@@ -353,7 +353,7 @@ async function trial(f, data) {
     if (opt.plea) {
         verdict = "fine";
         fine = opt.cost;
-        vt = `Deal accepted. Reduced to a 💰${fine} fine. Don't make me regret it. 🤝`;
+        vt = `Deal accepted. Reduced to a ${fine} 💰 fine. Don't make me regret it. 🤝`;
     } else {
         if (tier && Math.random() < (tier.blunder || 0)) addFactor(court, "🤦 counsel BLUNDERED", -(0.45 + (tier.mitig || 0) * 0.7));
         verdict = deliberate(court, opt);
@@ -384,10 +384,10 @@ async function trial(f, data) {
         if (verdict === "fine") fine = bribeFlop ? Math.max(8, Math.round(bountyFor(court.charges) * 0.3)) : bountyFor(court.charges);
         if (verdict !== "dismissed") bump("convictions", 1);
         else stat("dismissed", 1);
-        vt = order ? `${order}${fine ? ` (💰${fine})` : ""}` : bribeFlop ? `Hmph — THAT'S your offer? Just a small fine then. Now scram. 😒 (💰${fine})`
+        vt = order ? `${order}${fine ? ` (💰${fine})` : ""}` : bribeFlop ? `Hmph — THAT'S your offer? Just a small fine then. Now scram. 😒 (${fine} 💰)`
             : verdict === "dismissed" ? (opt.bribe ? "Case... 'dismissed.' *quietly pockets the envelope* 🤫" : "CASE DISMISSED! Now get outta my court. 🎉")
             : verdict === "jail" ? (strikes >= 2 ? "THREE STRIKES! You're doing HARD time! ⛓️" : "GUILTY! Off to the clink, missy! ⛓️")
-            : `GUILTY! That'll be 💰${fine}. See the clerk on your way out. 💸`;
+            : `GUILTY! That'll be ${fine} 💰. See the clerk on your way out. 💸`;
     }
     bang(1);
     if (verdict === "dismissed") X.triumphant(); else X.wompWomp();
@@ -406,7 +406,7 @@ async function trial(f, data) {
     }
     const fedClaim = verdict === "jail" ? sentenceClaim(court.charges) : null;   // (features/fedprison: a federal sheet → the marshals)
     emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea });
-    UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid 💰${paid}` : `Paid 💰${paid}`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
+    UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
     if (st.co && st.co.length) {

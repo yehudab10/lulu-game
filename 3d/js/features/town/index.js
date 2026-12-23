@@ -536,8 +536,10 @@ function enterTown(e = null, opts = {}) {
         // (🎩 roadmap 58: the day she cut a ribbon here, the sign's small line says so — features/power › welcome)
         let wl = def.lines.SIGNS.welcome.slice(1).join(" · ");
         try { const pw = ctx.power && ctx.power.welcome ? ctx.power.welcome(def.id) : ""; if (pw) wl = pw; } catch (e) { /* */ }
-        H.banner(`<b>${def.emoji} ${def.lines.SIGNS.welcome[0]}</b><small>${wl}</small>`, 2800, { key: "town", prio: 2, sign: true });
-        later(1.4, () => luluSay("enter", true));
+        // (a big town's own corner has its own sign: Times Square-ish — towns/<id>.js › welcomeAt(x, z), its own metres)
+        let hd = def.lines.SIGNS.welcome[0]; const sgn = def.welcomeAt && opts && opts.at ? def.welcomeAt(opts.at.x - def.origin.x, opts.at.z - def.origin.z) : null; if (sgn) [hd, wl] = sgn;
+        H.banner(`<b>${def.emoji} ${hd}</b><small>${wl}</small>`, 2800, { key: "town", prio: 2, sign: true });
+        if (!(opts.at && ctx.arrivals && ctx.arrivals.takes(def.id))) later(1.4, () => luluSay("enter", true));      // (off a train / a plane on foot: features/arrivals has the word)
         later(5, () => gossip("enter"));
         if (!S.bubbe.has(def.id) && def.lines.BUBBE) { S.bubbe.add(def.id); later(11, () => phoneText(def.lines.BUBBE, 0)); later(26, () => phoneText(def.lines.BUBBE, 1, true)); }
     }
@@ -760,6 +762,7 @@ function tick(dt) {
     T.halos.visible = T.pools.visible = n > 0.04;
     T.halos.material.opacity = Math.min(1, n * 1.3);
     T.pools.material.opacity = n * 0.8;
+    if (T.spill) T.spill.userData.night(n);
     for (const w of T.waters || []) w.material.map.offset.x = (t * 0.01) % 1;
     for (const h of S.haz) h.grp.visible = Math.floor(t * 1.6) % 2 === 0;
     // the highway's traffic she left behind: gone once it's well out of sight

@@ -366,7 +366,7 @@ function payAndPaint(P) {
     const law = ctx.law;
     P.warrants = !!(law && law.warrants && law.warrants.length);
     if (law) {
-        try { law.clearHeat("🎨 Fresh paint — nobody recognises you!"); } catch (e) { console.error(e); }
+        try { law.clearHeat("🎨 Fresh paint — nobody recognizes you!"); } catch (e) { console.error(e); }
         // (a new colour = a new description: the warrant file / a call-in out for the old car don't know her this run)
         try { if (law.changeLook) law.changeLook("paint"); } catch (e) { console.error(e); }
         if (law.hold) law.hold(18);          // (ticks down during the scene too)

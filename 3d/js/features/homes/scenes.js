@@ -399,7 +399,7 @@ export const SCENES = {
     forSale: {
         id: "forSale", emoji: "📦", name: "packing up — the house is for sale",
         when: () => 0,          // (never by chance: index.js plays it when ctx.realestate.claims(id) === "listed")
-        heard: ["Packing tape. A LOT of packing tape. \"Who labelled this box 'STUFF'?!\"", "\"We are NOT taking the broken toaster to the new house.\" \"It's SENTIMENTAL.\""],
+        heard: ["Packing tape. A LOT of packing tape. \"Who labeled this box 'STUFF'?!\"", "\"We are NOT taking the broken toaster to the new house.\" \"It's SENTIMENTAL.\""],
         knock: { scene: 4, kvetch: 1 },
         door: { who: ["mom", "dad", "bubbe"], lines: [["Are you here for the VIEWING? ...no? Come in anyway — take a box. Any box. PLEASE take a box."]], invite: true },
         caught: { "*": "eat" },

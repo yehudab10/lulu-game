@@ -25,7 +25,7 @@ export function setupJob(rt, V, job, h) {
         J.done = true;
         const hr = host();
         J.paid = payJob(job.type, factor);
-        if (J.paid) { H.toast(`${JOBS[job.type].emoji} +${J.paid} 💰 — a favour for the ${V.home.name}s${thinned() ? " · \"You again? You're a regular!\" Small change." : ""}`, "gold", { key: "homes:job" }); rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD700", "#FFF59D", "#FFFFFF"], 12, 2, 0.05); }
+        if (J.paid) { H.toast(`${JOBS[job.type].emoji} +${J.paid} 💰 — a favor for the ${V.home.name}s${thinned() ? " · \"You again? You're a regular!\" Small change." : ""}`, "gold", { key: "homes:job" }); rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD700", "#FFF59D", "#FFFFFF"], 12, 2, 0.05); }
         if (hr) rt.bubble(line, hr.p.obj, 3.2); else rt.bubble(line, rt.lulu.obj, 3);
         tone(660, 0.1, "triangle", 0.09); tone(990, 0.16, "triangle", 0.09, 0, 0.12);
         V.favour = true;

@@ -459,8 +459,8 @@ async function runSalon(S) {
             const grid = SALON_COLORS.map(c => ({
                 label: `<span class="swatch" style="background:${c.hex}"></span><span>${c.label}${c.blonde ? `<small>✨ Fabio's pick</small>` : ""}</span>`, cls: "alt swatchbtn",
             }));
-            grid.push({ label: "← Another style", cls: "purple" });
-            const ci = await panel(`<h2>🎨 The colour</h2><div class="quote">💇‍♂️ ${style.fabio}</div><p class="fine">Every shade is a look — pick what's YOU 💖</p>`,
+            grid.push({ label: "‹ Another style", cls: "purple" });
+            const ci = await panel(`<h2>🎨 The color</h2><div class="quote">💇‍♂️ ${style.fabio}</div><p class="fine">Every shade is a look — pick what's YOU 💖</p>`,
                 grid, i => { if (i >= 0 && i < SALON_COLORS.length) S.lulus[style.style].setColor(SALON_COLORS[i].hex); else S.lulus[style.style].setColor(S.color); },
                 Math.max(0, SALON_COLORS.findIndex(c => c.hex === S.color)));
             if (salon !== S) return;

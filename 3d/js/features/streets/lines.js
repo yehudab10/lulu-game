@@ -53,7 +53,7 @@ export const COP_BARK = ["END OF THE ROAD, LULU!", "PULL OVER!", "Nowhere to run
 
 // PAINT & PRAY (Moishe runs it)
 export const PAINT_HELLO = [
-    "Welcome to Paint & Pray! You paint, I pray the cops are color-blind.",
+    "Welcome to Paint & Pray! You paint, I pray the cops are colour-blind.",
     "New color, new you, no questions. Questions cost extra.",
     "Drive in, hold still, think innocent thoughts.",
     "Another 'misunderstanding'? Sit tight, sweetheart.",
@@ -75,7 +75,7 @@ export const PAINT_COLORS = [
     { name: "Lime Alibi", body: "#9CCC65", light: "#DCEDC8", dark: "#558B2F" },
     { name: "Bubbe's Plum", body: "#8E24AA", light: "#CE93D8", dark: "#4A148C" },
     { name: "Sunset Orange", body: "#FB8C00", light: "#FFCC80", dark: "#E65100" },
-    { name: "Gray-Matter Gray", body: "#78909C", light: "#B0BEC5", dark: "#37474F" },
+    { name: "Grey-Matter Gray", body: "#78909C", light: "#B0BEC5", dark: "#37474F" },
 ];
 
 // smashable props

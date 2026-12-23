@@ -136,7 +136,7 @@ export const TABLE = {
         "Herring: check. Kichel: check. The kugel… has a note taped on it that says 'DO NOT ASK'.",
         "She does not ask. She respects the kugel.",
         "The kugel is wobbling. On its own. She decides it's a draft.",
-        "Somebody labelled the plates in marker. Somebody else relabelled them. It's a quiet war, and everybody's fed.",
+        "Somebody labeled the plates in marker. Somebody else relabelled them. It's a quiet war, and everybody's fed.",
     ],
     setup: [
         "The tablecloth's half on. Someone is deeply committed to the corners.",

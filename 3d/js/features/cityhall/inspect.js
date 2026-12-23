@@ -98,7 +98,7 @@ async function talk() {
     const D = INSPECTOR[c.who], o = { emoji: D.emoji, color: "#455A64" };
     c.busy = true;
     if (c.who === "pinchas" && c.mood === "nervous") { await say(D.name, IL.nervous, o); return finish(c, "nervous"); }
-    if (c.who === "pinchas" && (c.mood === "bribed" || c.mood === "partner" || S.insp.donations > 0)) { await say(D.name, "Ah, my favourite citizen! Everything's perfect. As always. *wink*", o); return finish(c, "wink"); }
+    if (c.who === "pinchas" && (c.mood === "bribed" || c.mood === "partner" || S.insp.donations > 0)) { await say(D.name, "Ah, my favorite citizen! Everything's perfect. As always. *wink*", o); return finish(c, "wink"); }
     await say(D.name, `${IL.hello} ${c.finding}`, o);
     if (IN.cur !== c) return;
     const opts = IL.opts.slice();

@@ -13,6 +13,7 @@
 //
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
 import { FRONTS } from "./fronts.js";
+import { Patches } from "./spill.js";
 import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
 import { cullCopies } from "../../core/instcull.js";
@@ -115,7 +116,7 @@ export function* buildTownSteps(def) {
     merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
-    const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [] };
+    const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
 
     const col = (lx, lz, r, kind = "town") => colliders.push({ x: wx(lx, lz), z: wz(lx, lz), r, kind });
     const sign = (spec, x, y, z, yaw, w, h, twoSided = false) => {
@@ -680,6 +681,11 @@ export function* buildTownSteps(def) {
     T.pools.visible = false;
     root.add(T.pools);
     own.push(glowTex, haloGeo, haloMat, poolGeo, poolMat, T.pools);
+    // … and what falls out of the lit shop windows onto the pavement (spill.js: one draw a town, hidden by day)
+    const spill = new Patches();
+    for (const f of T.litFronts) spill.front(f);
+    T.spill = spill.build(root);
+    if (T.spill) own.push(T.spill.geometry, T.spill.material);
 
     // ── colliders: a coarse grid so a lookup only returns what's near ─────
     yield "pools";
@@ -1076,6 +1082,8 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         //  repeats one: town/fronts.js' namer), where its door is)
         // (a town abroad — region ≠ "us" — keeps its own signs: no storefront states / leases there)
         const home = !B.def.noFronts && (!B.def.region || B.def.region === "us");      // (noFronts: shopfronts for the look only, none to rent or walk into — Coney Island)
+        // (its glass is lit at night: the light falls out onto the pavement — spill.js; at home features/storefronts does that)
+        if (!home && !dark && /^town_(mw_store|mw_bakery|shop|pizza)$/.test(k)) T.litFronts.push({ x: lotX + fr.nx * 0.05, z: lotZ + fr.nz * 0.05, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, w: D.w });
         if (home && text && (k === "town_shop" || k === "town_mw_store")) {
             const list = k === "town_shop" ? "shops" : (it.list || "avej");
             let st = null;

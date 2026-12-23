@@ -167,7 +167,7 @@ function mainBuild(rt) {
     if (!on && !meal) C.add({ look: "woman", x: BOARDP.x + 0.6, z: BOARDP.z + 0.9, ry: Math.PI, seed: 0.31 });
     rt.lulu.obj.position.set(0, 0, Z1 - 1.6); rt.lulu.obj.rotation.y = Math.PI;
     // ── ✋ ──
-    rt.hot({ id: "semOffice", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "menaheles", label: () => (SM.S.enrolled ? "🗂️ The menaheles" : "🗂️ The office · the list"), action: r => office(r) });
+    rt.hot({ id: "semOffice", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "menaheles", label: () => (SM.S.enrolled ? "🗂️ Talk to the menaheles" : "🗂️ The office · the list"), action: r => office(r) });
     rt.hot({ id: "semSeat", x: SEAT.x, z: SEAT.z + 0.55, r: 0.9, label: () => (SM.classNow() ? (SM.classDone() ? "🪑 Your seat (you sat through it)" : "📓 Sit in on the class") : "🪑 Your seat"), action: r => sitClass(r) });
     rt.hot({ id: "semUrn", x: URN.x - 0.7, z: URN.z + 0.7, r: 1.0, label: "☕ The urn", action: r => r.bubble(SM.classNow() ? "Three cups. For the tangent. You'll see." : "The urn. It's never off. It hums. It knows things.", r.lulu.obj, 2.8) });
     rt.hot({ id: "semFood", x: FOOD.x, z: FOOD.z + 0.6, r: 1.4, who: "cook", label: () => (SM.S.meal === SM.ilDayKey() ? "🍽️ The schnitzel (had it)" : "🍽️ Schnitzel"), action: r => eat(r) });
@@ -349,13 +349,13 @@ function dormBuild(rt) {
     // (ci/polish4: upright the lens is narrow — turned a little further into the room, it held the corridor's rail and wall)
     else { rt.lulu.obj.position.set(DOORP.x + 1.2, 0, DOORP.z - 2.0); rt.lulu.obj.rotation.y = Math.PI * (innerHeight > innerWidth ? 0.62 : 0.8); }
     // ── ✋ ──
-    rt.hot({ id: "semEim", x: EIMP.x, z: EIMP.z + 1.1, r: 1.3, who: "eim", label: () => (d.sneak && !d.sneak.done ? "😬 Own up to the Eim Bayit" : "💜 The Eim Bayit"), action: r => eimTalk(r) });
+    rt.hot({ id: "semEim", x: EIMP.x, z: EIMP.z + 1.1, r: 1.3, who: "eim", label: () => (d.sneak && !d.sneak.done ? "😬 Own up to the Eim Bayit" : "💜 Talk to the Eim Bayit"), action: r => eimTalk(r) });
     rt.hot({ id: "semBunk", x: d.wakeAt.x, z: d.wakeAt.z, r: 1.0, label: () => (d.morning ? "🛏️ Your bunk (made, ish)" : SM.dormStay() ? "😴 Sleep" : "🛏️ Your bunk · sleep here tonight"), action: r => sleep(r) });
     rt.hot({ id: "semCloset", x: CLOSET.x - 0.75, z: CLOSET.z + 0.4, r: 0.8, label: "🚪 The closet", action: r => r.bubble(pick(ROOM.closet), r.lulu.obj, 3.2) });
     rt.hot({ id: "semWindow", x: WIN.x, z: Z0 + 1.0, r: 0.9, label: "🪟 The window", action: r => r.bubble(pick(ROOM.window), r.lulu.obj, 3.2) });
-    rt.hot({ id: "semTzippy", x: 5.8, z: -2.2, r: 0.9, who: "tzippy", label: "📱 Tzippy", action: r => r.bubble(pick(ROOM.tzippy), d.tzippy.p.obj, 3.4) });
-    rt.hot({ id: "semShira", x: SHIRA.x - 0.9, z: SHIRA.z + 0.5, r: 0.9, who: "shira", label: "🖍️ Shira", action: r => r.bubble(pick(ROOM.shira), d.shira.p.obj, 3.2) });
-    rt.hot({ id: "semBracha", x: 9.6, z: -0.3, r: 0.9, who: "bracha", label: "🎓 Bracha (Shana Bet)", action: r => r.bubble(pick(ROOM.bracha), d.bracha.p.obj, 3.4) });
+    rt.hot({ id: "semTzippy", x: 5.8, z: -2.2, r: 0.9, who: "tzippy", label: "📱 Talk to Tzippy", action: r => r.bubble(pick(ROOM.tzippy), d.tzippy.p.obj, 3.4) });
+    rt.hot({ id: "semShira", x: SHIRA.x - 0.9, z: SHIRA.z + 0.5, r: 0.9, who: "shira", label: "🖍️ Talk to Shira", action: r => r.bubble(pick(ROOM.shira), d.shira.p.obj, 3.2) });
+    rt.hot({ id: "semBracha", x: 9.6, z: -0.3, r: 0.9, who: "bracha", label: "🎓 Talk to Bracha (Shana Bet)", action: r => r.bubble(pick(ROOM.bracha), d.bracha.p.obj, 3.4) });
     rt.hot({ id: "semDormDoor", x: DOORP.x, z: Z1 - 0.35, r: 0.9, label: "🚪 Out to the courtyard", action: r => r.leave() });
     rt.every(9, 15, r => { if (!r.busy && d.tzippy && !d.late) r.bubble(pick(ROOM.tzippy), d.tzippy.p.obj, 3.2); }, { first: 5 });
     if (late && !wake) startSneak(rt);

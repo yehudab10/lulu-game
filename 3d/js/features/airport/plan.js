@@ -17,6 +17,7 @@
 // loop, the fence segments.
 import { ctx } from "../../core/ctx.js";
 import * as LY from "./layout.js";
+import { SOLID } from "./grounds.js";
 import { LAP } from "../../world.js";
 
 // (every: one lap — 🌍 ci/onemap: JFK comes round once a lap at the same lap metre, world.js LAP)
@@ -236,7 +237,7 @@ export function geometry(E) {
     const sOf = (x, z, hint) => road.nearest(x, z, hint, _q).s;
     const add = (x, z, r, kind, hint, low = true) => { const c = { x, z, r, kind, s: sOf(x, z, hint) }; if (!low) c.notLow = true; col.push(c); };
     const addA = (f, r, rad, kind, low = true) => { const p = W(f, r); add(p.x, p.z, rad, kind, E + LY.UA + f, low); };
-    for (const [f, r, rad, kind] of LY.colliderList()) addA(f, r, rad, kind);
+    for (const [f, r, rad, kind] of [...LY.colliderList(), ...SOLID]) addA(f, r, rad, kind);        // (… + the forecourt's: grounds.js)
     for (const fc of LY.FENCES) for (let i = 0; i < fc.pts.length - 1; i++) {
         const [f0, r0] = fc.pts[i], [f1, r1] = fc.pts[i + 1], L = Math.hypot(f1 - f0, r1 - r0), n = Math.max(1, Math.ceil(L / 1.4));
         for (let k = i ? 1 : 0; k <= n; k++) addA(f0 + (f1 - f0) * k / n, r0 + (r1 - r0) * k / n, 0.75, "fence");

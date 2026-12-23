@@ -133,7 +133,7 @@ async function boot() {
     applySettings();
     H.setLoading(0.05, "Loading Lulu's car…");
     try {
-        await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighbourhood…" : "Paving the road…"));
+        await loadModels(f => H.setLoading(0.05 + f * 0.85, f < 1 ? "Loading the neighborhood…" : "Paving the road…"));
     } catch (e) {
         H.setLoading(1, "Couldn't load the 3D models — check your connection and refresh.");
         console.error(e);

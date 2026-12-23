@@ -38,7 +38,7 @@ export const SL = {
         ["There's a puddle on the good carpet.", ["It's a map of New Jersey.", "katz", 0.6], ["That was there when we came in.", "pfeffer", 0.45], ["He's nervous. I'm nervous. YOU made him nervous.", "heshy", 0.7]],
         ["Somebody ate the prize table's rugelach.", ["Quality control. You're welcome.", "heshy", 0.65], ["He was protecting it. From other people.", "katz", 0.6], ["We're terribly sorry. All but one were stale.", "pfeffer", 0.75]],
         ["Your animal is sitting in Mrs. Pfeffer's chair.", ["It's the best chair. It has taste.", "pfeffer", 0.7], ["Warming it up for you.", "heshy", 0.65], ["Medical reasons. The spine.", "katz", 0.6]],
-        ["Fifi Esther's bow is missing. Your animal is chewing.", ["That's gum.", "heshy", 0.55], ["Fibre. For the digestion.", "katz", 0.65], ["We found it. We're returning it. Slowly.", "pfeffer", 0.7]],
+        ["Fifi Esther's bow is missing. Your animal is chewing.", ["That's gum.", "heshy", 0.55], ["Fiber. For the digestion.", "katz", 0.65], ["We found it. We're returning it. Slowly.", "pfeffer", 0.7]],
         ["It just said something very rude to the turtle.", ["It was a compliment, where it comes from.", "heshy", 0.7], ["The turtle started it. An hour ago.", "katz", 0.65], ["We don't talk like that at home. We SHOUT like that.", "pfeffer", 0.6]],
     ],
     judge: { hi: ["Ten! TEN! I'm not crying.", "Now THAT is an animal.", "I'd marry it."], mid: ["It was fine. Fine is a word.", "I've seen worse. Today.", "A solid effort by one of you."], lo: ["No.", "My coat has more talent.", "I'm deducting a point from MYSELF."], bribed: ["Ten. It's a ten. Why is everybody looking at me? Ten."] },

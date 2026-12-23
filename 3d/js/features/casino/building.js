@@ -59,6 +59,14 @@ function build() {
     box(W - 2, 8.2, 0.12, GLASS, 0, 4.6, zf + 0.06, { e: true });
     for (let x = -W / 2 + 1; x <= W / 2 - 1 + 1e-6; x += 2.6) box(0.3, 8.4, 0.34, TRIM, x, 4.6, zf + 0.15);
     for (const y of [3.0, 6.0]) box(W - 2, 0.22, 0.3, TRIM, 0, y, zf + 0.15);
+    // (the back + the sides, which is what the kerb road and the hotel look at: gold fins, a row of big cards, a lit line)
+    // (one box right through the building stands out of both sides)
+    for (let z = -D / 2 + 0.6; z <= D / 2 - 1; z += 4.8) box(W + 0.54, HH - 1.8, 0.45, TRIM, 0, (HH - 1.8) / 2, z);
+    for (let x = -W / 2 + 0.6; x <= W / 2 - 0.5; x += 5.36) box(0.45, HH - 1.8, 0.3, TRIM, x, (HH - 1.8) / 2, -D / 2 - 0.12);
+    const CARD = ["#FFF8E1", "#F8BBD0", "#C8E6C9", "#FFECB3", "#BBDEFB"], PIP = ["#C62828", "#1E3A8A", "#2E7D32", "#8E1B1B", "#263238"];
+    for (let k = 0; k < 5; k++) { const x = -W / 2 + 3.28 + k * 5.36, z = -D / 2 - 0.1; box(3.4, 5.0, 0.12, CARD[k], x, 5.0, z).box(3.0, 4.6, 0.14, "#FFFFFF", x, 5.0, z); for (const [px, py, s] of [[0, 0, 1.3], [-1.1, 1.75, 0.45], [1.1, -1.75, 0.45]]) box(s, s, 0.18, PIP[k], x + px, 5.0 + py, z); }
+    for (let k = 0; k < 6; k++) { const z = -D / 2 + 3 + k * 4.8; if (z > D / 2 - 2) continue; box(W + 0.32, 5.0, 3.2, CARD[k % 5], 0, 5.0, z).box(W + 0.36, 1.3, 1.3, PIP[(k + 2) % 5], 0, 5.0, z); }
+    box(W + 0.3, 0.18, D + 0.3, GLASS, 0, HH - 1.95, 0, { e: true }).box(W + 0.3, 0.18, D + 0.3, GLASS, 0, HH - 0.7, 0, { e: true });
     // the doors (gold frame) + the red carpet out to the kerb
     box(4.4, 2.8, 0.2, "#7A5A2A", 0, 1.4, zf + 0.24);
     box(4.9, 0.3, 0.3, TRIM, 0, 2.95, zf + 0.26);

@@ -28,7 +28,7 @@ export const ID = "tamper";
  */
 export const THINGS = {
     box: {
-        name: "the junction box", where: "a grey box on a pole, mid-block",
+        name: "the junction box", where: "a gray box on a pole, mid-block",
         label: "✋ HOLD — flip the big switch", hold: 1.6, need: null,
         flag: { id: "dark", r: 46, min: 4 },
         cool: 25,
@@ -45,7 +45,7 @@ export const THINGS = {
         crew: "electric",
     },
     hydrant: {
-        name: "the fire hydrant", where: "a red hydrant on the kerb near a corner",
+        name: "the fire hydrant", where: "a red hydrant on the curb near a corner",
         label: "✋ HOLD — turn the big wheel", hold: 2.0, need: null,
         flag: { id: "flood", r: 15, min: 3 },
         cool: 25,
@@ -131,7 +131,7 @@ export const CHARGES = [
         key: "TAMPERING WITH CITY PROPERTY", name: "TAMPERING WITH CITY PROPERTY", weight: 1, nudge: "help",
         cop: ["The box on the pole is CITY property, miss. Not a light switch.", "You turned off a WHOLE BLOCK. People were watching the game."],
         lulu: ["It said PUSH! …It didn't say push. But it LOOKED like push.", "I was checking if it was on. It was. Now it isn't."],
-        defense: "my client is a curious young woman, your honour. The box was grey. Grey is a cry for help. She was trying to cheer it up.",
+        defense: "my client is a curious young woman, your honor. The box was gray. Gray is a cry for help. She was trying to cheer it up.",
         court: [
             { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: one switch. Big. Red. Exhibit B: an entire block, in the dark, finding the fridge by feel." },
             { who: "JUDGE", p: "judge", text: "My own sister lives on that block. She called me. From the DARK. Continue." },
@@ -141,9 +141,9 @@ export const CHARGES = [
         key: "UNLICENSED SPRINKLER OPERATION", name: "UNLICENSED SPRINKLER OPERATION", weight: 1, nudge: "help",
         cop: ["That's a HYDRANT, not a sprinkler. The fire department would like it back.", "You flooded a street. There are kids doing the BACKSTROKE."],
         lulu: ["It was HOT! …It's December. It was hot in my HEART.", "The kids were so happy! Ask the kids!"],
-        defense: "your honour, the children of that block had the best afternoon of their lives. Two of them learned to swim. In the street.",
+        defense: "your honor, the children of that block had the best afternoon of their lives. Two of them learned to swim. In the street.",
         court: [
-            { who: "PROSECUTOR", p: "prosecutor", text: "Forty thousand gallons, your honour. A minivan floated. Briefly." },
+            { who: "PROSECUTOR", p: "prosecutor", text: "Forty thousand gallons, your honor. A minivan floated. Briefly." },
             { who: "JUDGE", p: "judge", text: "…did it float WELL? Never mind. Strike that." },
         ],
     },
@@ -151,9 +151,9 @@ export const CHARGES = [
         key: "DISTURBING THE PEACE (A MINIVAN)", name: "DISTURBING THE PEACE (A MINIVAN)", weight: 1, nudge: "help",
         cop: ["You KICKED that minivan, miss. It has FEELINGS. And an alarm.", "The whole street's awake because of one bumper."],
         lulu: ["My foot slipped. Into the bumper. Twice.", "I was testing the alarm! For SAFETY!"],
-        defense: "your honour, the minivan started it. It was parked in a very provocative way.",
+        defense: "your honor, the minivan started it. It was parked in a very provocative way.",
         court: [
-            { who: "PROSECUTOR", p: "prosecutor", text: "WHOOP-WHOOP-WHOOP, your honour. For twenty-five seconds. I timed it." },
+            { who: "PROSECUTOR", p: "prosecutor", text: "WHOOP-WHOOP-WHOOP, your honor. For twenty-five seconds. I timed it." },
             { who: "JUDGE", p: "judge", text: "I own that minivan. …Not THAT one. The same KIND. Continue." },
         ],
     },
@@ -161,9 +161,9 @@ export const CHARGES = [
         key: "FILING A FALSE NOISE COMPLAINT", name: "FILING A FALSE NOISE COMPLAINT", weight: 1, nudge: "help",
         cop: ["Third 'noise' tonight. All from YOUR phone. The only noise is YOU.", "We drove to Avenue J for a 'tuba emergency'. There was no tuba."],
         lulu: ["There WAS a noise! …in my heart.", "It sounded like a tuba! A tiny one! Far away!"],
-        defense: "your honour, my client has very sensitive ears. She hears tubas others can only dream of.",
+        defense: "your honor, my client has very sensitive ears. She hears tubas others can only dream of.",
         court: [
-            { who: "PROSECUTOR", p: "prosecutor", text: "The girl who cried kugel, your honour. Three times. There was never any kugel." },
+            { who: "PROSECUTOR", p: "prosecutor", text: "The girl who cried kugel, your honor. Three times. There was never any kugel." },
             { who: "JUDGE", p: "judge", text: "…there was no KUGEL? Now I'm upset for a different reason." },
         ],
     },
@@ -212,11 +212,11 @@ export const LINES = {
         deaf: "🚓 *the line just rings and rings*",
     },
     noiseRow: { title: "🚓 Precinct — non-emergency", sub: st => `Report a noise on ${st}`, busy: "The patrol's out on your last call." },
-    crewTold: "*the neighbour points her out to the crew*",
+    crewTold: "*the neighbor points her out to the crew*",
     bill: thing => `🧾 City Hall: a repair bill for ${thing}. It's on your ledger.`,
     gossip: {
         from: "Mrs. Feldman (next door)", emoji: "👵", color: "#8D6E63", thread: "Mrs. Feldman",
-        msg: st => `Lulu, you won't believe it. Somebody opened the grey box on the pole on ${st} last week — the whole block went dark for ten minutes! TEN! I found the fridge by FEEL.`,
+        msg: st => `Lulu, you won't believe it. Somebody opened the gray box on the pole on ${st} last week — the whole block went dark for ten minutes! TEN! I found the fridge by FEEL.`,
     },
 };
 

@@ -154,7 +154,7 @@ function* build(rt) {
     // ✋ the free end of each waiting bench (ci/roomuse — features/usables: sit and wait like everyone else; friends see her)
     if (ctx.usables && ctx.usables.attach) for (const [k, sx] of [[0, -0.92], [1, 0.78]]) ctx.usables.attach(rt, { id: "bench" + k, kind: "sit", what: "bench", x: LB + sx, z: -0.3, r: 0.6, seat: { x: LB + sx, z: 0.34, ry: Math.PI }, col: "bench" + (k ? 1.2 : -1.35) });
     rt.hot({ id: "board", x: LB + 0.4, z: bz + 0.95, r: 0.9, label: "📌 The notice board", action: r => r.say("The notice board", pick(BOARD[town] || BOARD.lakewood), { emoji: "📌", color: "#6D4C41" }) });
-    rt.hot({ id: "poster", x: LB - 0.75, z: bz + 1.05, r: 0.6, label: `🖼️ The poster`, action: r => r.say("Lulu", pick([`${T.mayor.short}'s face. Smiling. At everyone. All the time.`, "Someone drew a moustache on him. It's an improvement.", "The poster is bigger than the notice board. Priorities."]), { emoji: "🖼️" }) });
+    rt.hot({ id: "poster", x: LB - 0.75, z: bz + 1.05, r: 0.6, label: `🖼️ The poster`, action: r => r.say("Lulu", pick([`${T.mayor.short}'s face. Smiling. At everyone. All the time.`, "Someone drew a mustache on him. It's an improvement.", "The poster is bigger than the notice board. Priorities."]), { emoji: "🖼️" }) });
     waiting.forEach((w, i) => rt.hot({ id: "wait" + i, x: LB + (i ? 1.35 : -1.7), z: 1.15, who: "wait" + i, r: 0.75, label: `💬 ${w.name}`,
         action: r => r.say(w.name, w.line, { emoji: "⏳", person: r.byId["wait" + i], color: "#5D4037" }) }));
     rt.hot({ id: "secretary", x: LB - 1.95, z: -1.05, who: "secretary", r: 0.9, label: `💬 ${T.secretary.name}`,

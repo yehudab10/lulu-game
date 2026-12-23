@@ -86,7 +86,7 @@ export const FINDS = {
         see: "The Feldmans. The Rosens… Half the block owes this house.",
         keeper: ["That drawer's private. Like a diary.", "Leave the desk. Please."],
         door: { line: "You read my book. …Nobody else lends to them. I lend. I collect. Somebody has to.", favour: "Your name's not in the book. And if you need a door to duck behind, mine's open. Once." },
-        stash: "his grey cash box", kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
+        stash: "his gray cash box", kit: "ledger", note: "A ledger in a locked drawer: the neighbors' names, what they owe, a red pen.", names: true,
     },
     lab: {
         name: "a basement Zoom lab", emoji: "💊", types: ["basement"], room: ["kitchen", "living"], adult: true,
@@ -148,7 +148,7 @@ export const LINES = {
     raidHer: "…That's the house.",
     howSaw: "Detective Babka: \"One question, miss. How did YOU see inside a locked room?\"",
     howSawGuest: "Detective Babka: \"They had you over for supper? Good. Then you saw it fair and square.\"",
-    reporterRun: (fam, what) => `🗞️ THE SHMOOZE: Neighbours stunned — ${what} found in the ${fam}' house. "They seemed so normal," says everyone.`,
+    reporterRun: (fam, what) => `🗞️ THE SHMOOZE: Neighbors stunned — ${what} found in the ${fam}' house. "They seemed so normal," says everyone.`,
     daYes: "The DA's office: \"We'll take it from here. Nice work.\"",
     daNo: "The clerk: \"The DA only takes it from a lawyer. Or with a very good story.\"",
     donIn: "Don Zalman: \"Leave it with me. From now on, they pay rent to the right people.\"",
@@ -176,7 +176,7 @@ export const CHARGES = [
         key: "ROBBING A ROBBER (CARTOON)", name: "ROBBING A ROBBER (CARTOON)", weight: 2, nudge: "help",
         cop: ["You stole from… stolen goods. I need to sit down.", "Two wrongs, miss. Two. I counted."],
         lulu: ["It wasn't THEIRS either!", "I was returning it to the economy."],
-        defense: "your honour, my client merely relocated property that was already very lost.",
+        defense: "your honor, my client merely relocated property that was already very lost.",
         court: [
             { who: "PROSECUTOR", p: "prosecutor", text: "The victim is a man with twelve Kumquats in a wardrobe. The other victim is the law." },
             { who: "JUDGE", p: "judge", text: "Nobody in this room is innocent. I include the stenographer. Continue." },
@@ -186,7 +186,7 @@ export const CHARGES = [
         key: "ACCESSORY TO A RACKET (CARTOON)", name: "ACCESSORY TO A RACKET (CARTOON)", weight: 2, nudge: "help",
         cop: ["Your name was on the envelope, miss. In glitter pen.", "A cut every week? That's not a cut. That's a SALARY."],
         lulu: ["I was… auditing them.", "It was a FEE. For not talking. Talking is very expensive."],
-        defense: "my client was a silent partner, your honour. Very silent. She barely knew what the partnership WAS.",
+        defense: "my client was a silent partner, your honor. Very silent. She barely knew what the partnership WAS.",
         court: [
             { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: a weekly envelope, addressed to 'the girl with the pink car'." },
             { who: "JUDGE", p: "judge", text: "There is ONE girl with a pink car in this whole borough. Continue." },

@@ -42,7 +42,7 @@ function plate(rt) {                   // a white plate, a steak with its bone, 
 const _e = new THREE.Vector3();
 async function dine(rt) {
     const T = tableFor(ctx.broadway.fame()); if (!T || rt.busy) return; const P = { emoji: "🤵", color: "#212121", person: rt.byId.maitre };
-    if (await rt.choose(WHO, T.hi, [T.price ? `The steak · 💰${T.price}` : "The steak, please", "Another time"], P) !== 0) return; if (T.price && !rt.pay(T.price)) return rt.say(WHO, "The potato alone is more than that. The potato has a waiting list.", P);
+    if (await rt.choose(WHO, T.hi, [T.price ? `The steak · ${T.price} 💰` : "The steak, please", "Another time"], P) !== 0) return; if (T.price && !rt.pay(T.price)) return rt.say(WHO, "The potato alone is more than that. The potato has a waiting list.", P);
     const o = rt.lulu.obj, back = o.position.clone(), yaw = o.rotation.y, pl = plate(rt), cols = rt.cols.filter(c => /^booth/.test(c.id) && c.on); rt.busy = true;
     try {
         for (const c of cols) c.on = false; o.position.set(B.x, 0.06, B.z); o.rotation.y = Math.PI / 2; rt.luluPose = { sit: true }; rt.camFn = (r, dt, snap) => { const c = rt.set.camera, up = window.innerWidth < window.innerHeight; _e.set(B.x + (up ? 4.3 : 3.1), up ? 2.1 : 1.75, B.z - (up ? 1.5 : 1.3)); if (snap) c.position.copy(_e); else c.position.lerp(_e, Math.min(1, dt * 3.2)); c.lookAt(B.x + 0.35, 1.0, B.z); return true; }; pl.position.set(B.x + 0.62, 0.79, B.z); rt.add(pl); await rt.wait(1.1); for (let i = 0; i < 4 && !rt.disposed; i++) { if (rt.lulu.act) rt.lulu.act("eat"); await rt.wait(0.8); pl.userData.steak.scale.x *= 0.72; } if (rt.disposed) return; pl.userData.steak.visible = false;
