@@ -71,6 +71,35 @@ Two mistakes the pictures caught, now in the test `lightstreets`: the houses los
 - Coney: the two bare lots behind the booths (`coney/garden.js`); the open lots counted as solid blocks and hid everybody on the boards.
 - Looked at upright and left alone: the arrivals, Manhattan, Times Square-ish, the hotel lounge, the yeshiva, the comedy cellar.
 
+## Step 12: played, not looked at
+With the pad: the ticket at TKA → check-in → security → passport control → gate 18 → the jet bridge → the flight → Ben Gurion → the sherut → Jerusalem → Tel Aviv (the scooter). With a thumb, phone upright: the casino
+(slots, craps, roulette, blackjack, the Wheel of Kugel, Bagel Drop), the arcade, the comedy cellar, Coney. **NOT played yet:** hold'em, the hotel, the way home, a night abroad, a Broadway show, a film, The Dent, the farm; nothing on a phone held sideways.
+
+Fixed (what a player met → why):
+1. The comedy club: ✋ Sit down did nothing, nor did asking Shlomo to go on; the Grill's booth on Broadway neither. The ✋ marks the room busy, then calls the action, and the action gave up on a busy room. Their tests called the functions, never the ✋. Test `realpress` presses.
+2. The casino's buffet "opening soon" since the casino opened → a counter, Mrs. Lefkowitz, a plate for 18 coins (🍽️ fed). The cage offered to "buy or cash in chips" and did nothing (there are no chips) → it tells her how the night is going.
+3. With reduced motion on, the dark cut of a conversation could stay over the whole picture for good when a game took the camera (`talkcam.js › dipShade`).
+4. "You stepped out of the line" while the game was still walking her into it.
+5. The gate's label said "Gate 18" three times (`jfk.js › statusLine(t, at)`).
+6. Ben Gurion's signs were half inside the stone wall; the plane's TKA sign was behind a blue box.
+7. "Find a car to borrow" was the first goal on screen in Israel.
+8. Every bench in Tel Aviv lay a quarter turn off its own legs. The beach bar's back (what she sees first) was a blank dark slab.
+9. She arrived in Jerusalem straight behind a lamppost: a step to the side now.
+10. Perl told her "You're sitting" while she stood. Lenny introduced himself twice in one sentence.
+
+Seen, not fixed: 
+- Terminal 4½'s long open side is a flat blue-gray nothing where the floor ends; a window wall onto the planes would finish the room (mind `airport`'s triangle budget).
+- The wait for a flight is real minutes (15 when I bought mine), and nothing tells her what to do with them; the lounge, the deli and the hotel are right there.
+- The blackjack table's felt is cut off left and right on an upright phone.
+
+## Job 3: the car whose place isn't a number
+Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
+the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
+
+## Job 4: `townlaps`
+The game, not the test: an avenue walker picks her way by which shops are open, but only while she isn't out. A friend who came into town before a shop opened or shut kept her on the old way for good. `homes/avenue.js › wanted` now settles it again
+whenever nobody can see the change. (It is not red every time: it depends on a shop's hour falling between the two arrivals. One run of the old code here was green, 786 of 786.)
+
 ## Found on the way
 - A traffic car without a position (NaN) stayed for good and threw her off the map from anywhere, on foot (`traffic.js`, `foot/index.js › trafficStep`). Fixed + a check in
   `unstuck`. WHO gives a car such a place is not known: `scripts/lib/nantrap.js` names the code when it happens; the console says "a car without a place".
