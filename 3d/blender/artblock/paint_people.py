@@ -1,13 +1,13 @@
 """The people's sheet (1024 x 1024, numpy + PIL drawing at 4x): clothes a person picks by CELL, hair, the face's flipbooks (eyes that
 blink, a mouth that talks). RGB painted, ALPHA = takes the slot's colour (as the block's atlas; upper half only).  python paint_people.py out.png"""
-import sys, os
+import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import noise, sm, mix, hexc, grid, brush
 S = 1024
 CELL = {"torso": (0, 0, 256, 256, 4), "sleeve": (0, 256, 256, 128, 1), "trouser": (256, 256, 256, 128, 1), "skirt": (512, 256, 256, 256, 2), "hair": (0, 384, 512, 128, 1), "head": (0, 512, 256, 256, 1),
-        "eyes": (256, 512, 192, 96, 4), "mouth": (256, 608, 96, 80, 8), "shoe": (256, 688, 128, 64, 2), "hat": (512, 688, 256, 64, 2), "plain": (0, 768, 256, 64, 1), "skin": (256, 768, 256, 64, 1), "bag": (512, 768, 128, 64, 1)}
+        "eyes": (256, 512, 192, 96, 4), "mouth": (256, 608, 96, 80, 8), "shoe": (256, 688, 128, 64, 2), "hat": (512, 688, 256, 64, 2), "plain": (0, 768, 256, 64, 1), "skin": (256, 768, 256, 64, 1), "bag": (512, 768, 128, 64, 1), "scarf": (0, 832, 256, 128, 4)}
 def cloth(w, h, seed, folds=6, k=.10):
     X, Y = grid(w, h); n = noise(w, h, folds, 2, seed, 3); rgb = np.empty((h, w, 3)); rgb[:] = .90; rgb *= (1 - k + 2 * k * n)[..., None]; weave = 1 + .02 * np.sin(X * 1.6) * np.sin(Y * 1.6); return rgb * weave[..., None], np.ones((h, w))
 def draw(w, h, f, ss=4):
@@ -84,9 +84,18 @@ def hat(k): X, Y = grid(256, 64); rgb = np.empty((64, 256, 3)); rgb[:] = .92; rg
 def plain(): return brush(np.full((64, 256, 3), .95), 256, 64, 310, .04, 6, 3), np.ones((64, 256))
 def skin(): rgb = np.full((64, 256, 3), .96); X, Y = grid(256, 64); rgb = mix(rgb, np.array([1, .80, .76]), sm(30, 64, Y) * .35); return rgb, np.ones((64, 256))
 def bag(): rgb, al = cloth(128, 64, 320, 3, .06); X, Y = grid(128, 64); st = sm(2, .8, np.abs(np.minimum(np.minimum(X, 128 - X), np.minimum(Y, 64 - Y)) - 6)); rgb *= (1 - .3 * st)[..., None]; g = np.hypot((X - 64) / 9, (Y - 26) / 6) < 1; return mix(rgb, np.array([.92, .74, .32]), g * 1.0), 1 - g
+def scarf(k):          # a tichel's cloth, drawn back in folds. 0 plain with a gold thread 1 little flowers 2 stripes 3 dots
+    w, h = 256, 128; X, Y = grid(w, h); rgb, al = cloth(w, h, 340 + k, 8, .08); f = np.abs(X - 128) / 128; p = .5 + .5 * np.sin(Y / h * 2 * np.pi * 4.5 + 3.4 * f ** 1.5 * np.sign(X - 128) + .5 * np.sin(X / 23)); rgb *= (1 - (.10 + .16 * f) * (1 - p))[..., None]; pale = np.array([.99, .95, .86]); gold = np.array([.93, .76, .38])
+    if k == 0: g = np.exp(-(((Y + 10 * np.sin(X / 20)) % 42 - 21) / 1.2) ** 2); return mix(rgb, gold, g * .85), al * (1 - g * .85)
+    def lay(fn, c0): nonlocal rgb, al; c, m = draw(w, h, fn); rgb, al = mix(rgb, c0 * np.ones_like(rgb), m), al * (1 - m)
+    if k == 1:
+        P = [((i * 32 + (r % 2) * 16 + 5) % 256, 9 + r * 18) for r in range(7) for i in range(8)]; lay(lambda d, s: [d.ellipse([(x + 3.2 * math.cos(a) - 2.0) * s, (y + 5.2 * math.sin(a) - 2.9) * s, (x + 3.2 * math.cos(a) + 2.0) * s, (y + 5.2 * math.sin(a) + 2.9) * s], fill=(255, 255, 255, 255)) for x, y in P for a in np.arange(5) * 1.2566], pale); lay(lambda d, s: [d.ellipse([(x - 1.6) * s, (y - 2.4) * s, (x + 1.6) * s, (y + 2.4) * s], fill=(255, 255, 255, 255)) for x, y in P], gold)
+    if k == 2: t = (Y + 14 * f) % 32; a = sm(1.2, 2.2, t) * sm(8, 7, t); b = sm(11, 12, t) * sm(14.5, 13.5, t); rgb = mix(mix(rgb, pale, a * .9), gold, b * .9); al = al * (1 - a * .9) * (1 - b * .9)
+    if k == 3: P = [((i * 21.33 + (r % 2) * 10.67) % 256, 6 + r * 16) for r in range(8) for i in range(12)]; lay(lambda d, s: [d.ellipse([(x - 2.4) * s, (y - 3.9) * s, (x + 2.4) * s, (y + 3.9) * s], fill=(255, 255, 255, 255)) for x, y in P], pale)
+    return rgb, al
 if __name__ == "__main__":
     A = np.zeros((S, S, 4)); A[..., :3] = .5
-    F = dict(torso=torso, sleeve=lambda k: sleeve(), trouser=lambda k: trouser(), skirt=skirt, hair=lambda k: hair(), head=lambda k: head(), eyes=eyes, mouth=mouth, shoe=shoe, hat=hat, plain=lambda k: plain(), skin=lambda k: skin(), bag=lambda k: bag())
+    F = dict(torso=torso, sleeve=lambda k: sleeve(), trouser=lambda k: trouser(), skirt=skirt, hair=lambda k: hair(), head=lambda k: head(), eyes=eyes, mouth=mouth, shoe=shoe, hat=hat, plain=lambda k: plain(), skin=lambda k: skin(), bag=lambda k: bag(), scarf=scarf)
     for n, (x, y, w, h, c) in CELL.items():
         for k in range(c): rgb, al = F[n](k); A[y:y + h, x + k * w:x + k * w + w, :3] = np.clip(rgb, 0, 1); A[y:y + h, x + k * w:x + k * w + w, 3] = np.clip(al, 0, 1)
     A[..., 3] = .5 + .5 * A[..., 3]; Image.fromarray((A * 255 + .5).astype(np.uint8), "RGBA").save(sys.argv[1]); print("people sheet", sys.argv[1])
