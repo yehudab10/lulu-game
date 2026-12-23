@@ -70,6 +70,9 @@ export function tickSwap(on, ready) {
         if (fwd < 0.3 || (car.vF || 0) < 0.5) return null;     // (heading in, moving)
         if (!ready()) return null;                              // (not built yet: she drives on, the tube is long)
         const rL = (car.pos.x - p.x) * -Math.cos(axisH) + (car.pos.z - p.z) * Math.sin(axisH);
+        // (IN the tube, not beside it: the highway runs past at the same lap metres, and everybody who drove by on the way to JFK or
+        //  Lakewood was put 50 m off the tube, out on the river)
+        if (Math.abs(rL) > 9) return null;
         const to = lapToTown(at.id, F, tL, rL, car.h);
         const ox = car.pos.x, oz = car.pos.z, oh = car.h;
         SW.hLap = oh;

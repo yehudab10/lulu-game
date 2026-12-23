@@ -408,6 +408,9 @@ function forceable() {
 /** Never a long trip: an automatic rescue further than (her distance from the road + 100 m) means a check or a lookup
  *  went wrong — it backs off for 30 s instead (a press: + 200 m). */
 function tooFar(sp, auto) {
+    // (out on the river there is no nearer ground: Manhattan's tubes run under it, and the ❚❚ button did nothing at all out there)
+    const F = ctx.state === "footRun" ? footF() : null, me = F && F.pos ? F.pos : ctx.car && ctx.car.pos;
+    if (me && fin(me.x) && normal(me.x, me.z, F ? "foot" : "car") === "water") return false;
     const lim = Math.min((sp.off || 0) + (auto ? 100 : 200), auto ? 400 : 600);
     if (!(sp.dist > lim)) return false;
     console.warn("[unstuck] refused a far rescue", Math.round(sp.dist), "m (limit", Math.round(lim), ")");
