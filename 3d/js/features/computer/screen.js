@@ -40,7 +40,7 @@ export function open(arg = null, onClose = null) {
 export function close(how = "close") {
     if (!CS.open) return false; flush(); CS.open = false; if (CS.ro) { CS.ro.disconnect(); CS.ro = null; }
     if (D()) D().up(); document.body.classList.remove("computer-open"); const card = H.screenCard(); if (card && CS.click) card.removeEventListener("click", CS.click);
-    if (how === "gone") return true;
+    if (how === "gone") { CS.onClose = null; if (ctx.paused && card && card.classList.contains("lcomp")) resume(); emit("computer:close", { how }); return true; }          // (she was taken out of the room: nothing stays paused)
     ui("close"); if (how === "pause") showPauseMenu(); else resume();
     const f = CS.onClose; CS.onClose = null; if (f) try { f(how); } catch (e) { console.error("[computer] close", e); }
     emit("computer:close", { how }); return true;

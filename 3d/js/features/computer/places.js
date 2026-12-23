@@ -11,7 +11,7 @@ export const placeOf = rt => PLACES.find(p => p.room === rt.def.id && (!p.when |
 export function around() {
     const out = [], il = abroad(), pins = ctx.pins;
     for (const P of PLACES) {
-        if (!!P.il !== il) continue;
+        if (!!P.il !== il || (P.open && !safe(() => P.open(), true))) continue;          // (the other side of the ocean · a door that is shut today)
         const ids = P.pin === "mine:" ? safe(() => pins.list().filter(p => /^mine:/.test(p.id)).map(p => p.id), []) : P.pins ? safe(() => P.pins(), []) : [].concat(P.pin);
         for (const id of ids) { if (!id || !safe(() => pins.get(id), null)) continue; const t = safe(() => pins.target(id), null); out.push({ P, pin: id, d: t ? t.d : 1e9 }); }
     }

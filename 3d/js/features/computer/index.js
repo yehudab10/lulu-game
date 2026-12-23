@@ -23,6 +23,7 @@ import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { standUp } from "../usables/index.js";
 import { CUR } from "../realestate/house.js";
+import { isShut } from "../campus/life.js";
 import { PLACE } from "../appschool/data.js";
 import { colourOf, esc } from "../apps/ui.js";
 import { SWITCH, ID, PLACES, L } from "./data.js";
@@ -30,11 +31,12 @@ import { build } from "./model.js";
 import { placeOf, nearest, words, around } from "./places.js";
 import { CS, open as openScreen, close, back, canOpen, api, TOP } from "./screen.js";
 
-const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.apps && ctx.apps.on && !(ctx.G && ctx.G.mode === "dina");
+const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.apps && ctx.apps.on && !ctx.apps.held && !(ctx.G && ctx.G.mode === "dina");
 // her own home (features/realestate): hers to live in, not a viewing, a visit or a tenant's
 const mine = PLACES.find(p => p.id === "mine"); mine.when = rt => CUR.mode === "owner" && !(rt.data.V && rt.data.V.tenant);
 // the hotels / hostels of the town she is in, in Israel (features/ilhotel puts them on her Map)
 for (const [id, ic] of [["ilhotel", "🛎️"], ["ilhostel", "🛏️"]]) PLACES.find(p => p.id === id).pins = () => ctx.pins.list().filter(p => /^ilhotel:/.test(p.id) && p.icon === ic && !(p.hidden && p.hidden())).map(p => p.id);
+PLACES.find(p => p.id === "green").open = () => !isShut();          // (Shabbos: "the plants are also resting")
 /** The computer in the room she is in (or null). */
 const here = () => { const rt = current(); return rt && !rt.disposed && rt.data.computer ? rt.data.computer : null; };
 

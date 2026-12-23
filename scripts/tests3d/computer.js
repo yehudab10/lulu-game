@@ -35,7 +35,6 @@ module.exports = {
     await step("the pause button, being taken away", async () => {
       await H.sit(); await t.tap(9); await t.frames(4); t.check("Start: the pause menu, the computer is put away", !await H.isOpen() && await H.n("#screenCard.pause-card, #screenCard .pause-menu") > 0); await t.tap(1); await H.settle();
       t.check("…and the game goes on", !await g(`ctx.paused`) && !await g(`window.__interiors.room.data.sitting`));
-      await H.sit(); await g(`(L3.goTitle ? 0 : 0, ctx.computer.debug.CS.open)`); await H.close();
     });
 
     await step("her phone", async () => {
@@ -64,7 +63,11 @@ module.exports = {
       await g(`(ctx.computer.debug.SWITCH.on = false, true)`); await g(`ctx.phone.openPhone("apps")`); await t.frames(4); t.check("the switch off: making is on the phone again, all of it", await H.n("#lpApp [data-way]") === 0 && await H.n(`#lpApp [data-draft="new"]`) === 1 && await g(`${D}.WS.cap()`) === 3);
       await H.click(`#lpApp [data-draft^="my."]`); t.check("…her app opens in the Workshop there", (await H.nav()).page === "make" && await H.n("#lpApp .pw-tab") === 4); await g(`(ctx.phone.closePhone(), ctx.computer.debug.SWITCH.on = true, true)`); await H.settle();
       await g(`ctx.phone.openPhone("apps")`); await t.frames(4); t.check("switched on with the Workshop open: the phone goes to its own page, nothing is lost", (await H.nav()).page === "home" && await H.n("#lpApp [data-way]") === 1); await g(`(ctx.phone.closePhone(), true)`); await H.settle();
+      t.check("the iPhone brake holds it back too", await g(`(() => { const N = ctx.native || (ctx.native = {}), was = Object.getOwnPropertyDescriptor(N, "active"), S = ctx.apps.debug.SWITCH; Object.defineProperty(N, "active", { value: true, configurable: true }); const a = ctx.computer.on; S.native = false; const b = ctx.computer.on; S.native = true; if (was) Object.defineProperty(N, "active", was); else delete N.active; return a && !b && ctx.computer.on; })()`));
       t.check("not in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const on = ctx.computer.on; ctx.G.mode = m; return on; })()`) === false);
+    });
+    await step("taken away", async () => {
+      await H.sit(); await g(`(L3.emit("state", { from: "interior", to: "playing" }), true)`); await H.settle(); t.check("taken out of the room with the screen open: it is gone, and nothing stays paused", !await H.isOpen() && !await g(`ctx.paused`) && !await t.L(`document.body.classList.contains("computer-open")`));
     });
     t.check("not one coin (sitting down for the first time is a first go like any chair's)", (await H.coins()) - c0 <= 12, String((await H.coins()) - c0));
   },

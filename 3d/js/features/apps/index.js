@@ -391,6 +391,8 @@ on("phone:app", e => { if (e && e.app !== ID && RUN.rt) { stopApp(); NAV.page = 
 
 ctx.apps = {
     get on() { return SWITCH.on; },
+    /** The iPhone brake is pulled (SWITCH.native off, in the iPhone app): no apps on her phone, none at a computer. */
+    get held() { return onIphone() && !SWITCH.native; },
     live, tier, slots,
     /** Every app this phone knows: [{ id, name, by, blurb, about, perms, kept, usable }] */
     list: () => { ensure(); const k = kept(); return [...REG.values()].map(a => ({ id: a.id, name: a.name, by: a.by, blurb: a.blurb, about: a.about, perms: a.perms.slice(), kept: k.includes(a.id), usable: usable(a.id) })); },
