@@ -217,9 +217,9 @@ async function menu() {
 const spot = {
     r: 2.1, short: "PET",
     pos() { const c = W.comp; if (!c || !live() || !walking() || !W.near || W.menu || W.fetch || W.where === "car") return null; if (c.shoulder) { const p = ctx.foot.pos; return ctx.foot.vel && Math.hypot(ctx.foot.vel.x, ctx.foot.vel.z) < 0.3 && W.still > 1.2 ? { x: p.x, z: p.z } : null; } return { x: c.x, z: c.z }; },
-    label() { const p = activeRaw(); return p ? `🐾 ${nameOf(p).toUpperCase()}` : null; },
+    label() { const p = activeRaw(); return p ? `🐾 PET ${nameOf(p).toUpperCase()}` : null; },
     act() { menu(); },
-    ambient: false,
+    ambient: true,       // (she trots along everywhere: the ✋ is hers only when no door, person or thing is in reach. At the precinct's steps it said PET KNISH)
 };
 if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); else on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });       // (this module loads after boot)
 
