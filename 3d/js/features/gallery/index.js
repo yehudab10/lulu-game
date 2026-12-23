@@ -20,6 +20,7 @@ import { ArtSet } from "./make.js";
 import "./homes.js";
 import * as Street from "./street.js";
 import * as Market from "./market.js";
+import * as Rules from "./rules.js";
 import * as Sell from "./sell.js";
 import "./visitors.js";
 import { HUM } from "./hum.js";
@@ -51,5 +52,5 @@ ctx.art = {
     again: Hang.again, enter,
     /** Somebody takes a piece of hers off that place's wall (another feature's story): → { uid, id } | null. It opens ours: a clean square, the calls, and a way back. */
     steal(key, o = {}) { const q = Theft.steal(key, o.by === "plotz" ? "plotz" : "van"); return q ? { uid: q.u, id: q.id } : null; },
-    debug: { SWITCH, F, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, Crook, Theft, HUM, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
+    debug: { SWITCH, F, Rules, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, Crook, Theft, HUM, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
 };
