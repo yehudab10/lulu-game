@@ -150,7 +150,8 @@ async function open(rt, v, D) {
                 if (th) handOver({ from: th.hers ? rt.lulu : me.p, to: th.hers ? me.p : rt.lulu, thing: th.o, then: th.eat ? "eat" : "pocket" });
                 await rt.say(name, o.r, op);
                 apply(fx, r, name);
-                for (const x of fx.crowd ? all : []) { if (gone(rt)) return; if (x.line) await rt.say(x.name, x.line, { emoji: x.emoji, person: x.me }); }
+                for (const x of fx.crowd ? all : []) { if (gone(rt)) return; if (x.line) { faceShot(rt, x.me, [me].concat(all.map(y => y.me))); await rt.say(x.name, x.line, { emoji: x.emoji, person: x.me }); } }
+                if (fx.crowd && !gone(rt)) dissolve(() => { rt.camFn = null; rt.clearFades(); rt.updateCamera(0, true); }, { ms: 300 });
                 if (fx.plate && !gone(rt)) { hangPlate(rt); rt.bubble("They all have keys now. I didn't give anybody a key.", rt.lulu.obj, 3.4, { hold: true }); await rt.wait(3); }
             }
             if (!g.again) r.n = v.i + 1;
@@ -228,6 +229,20 @@ async function everybody(rt, D, c) {
     for (let k = 0; k < 4; k++) rt.burst({ x: l.x + (k % 2 ? 0.7 : -0.7), y: 1.9 + k * 0.15, z: l.z - 0.3 }, ["#F06292", "#FFD54F", "#4FC3F7", "#81C784", "#BA68C8"], 30, 2.6, 0.06);
     for (const f of [523, 659, 784]) tone(f, 0.18, "triangle", 0.12, 0, (f - 523) / 1400);
     return out;
+}
+/** One of them talks: the lens goes to their face, from whichever side nobody stands in the way (Lulu stood in front of her own mother). */
+function faceShot(rt, who, people) {
+    const cam = rt.set.camera, p = who.p.obj.position, l = rt.lulu.obj.position, to = Math.atan2(l.x - p.x, l.z - p.z), d = cam.aspect < 1 ? 2.1 : 1.8, tall = who.p.obj.userData.personKey === "dinaPerson" ? 0.98 : 1.32;
+    const others = [l].concat(people.filter(x => x !== who).map(x => x.p.obj.position));
+    let best = null, bs = -1;
+    for (const a of [0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
+        const c = { x: p.x + Math.sin(to + a) * d, z: p.z + Math.cos(to + a) * d }, q2 = { x: c.x, z: c.z }; rt.collide(q2, 0.2); if (Math.hypot(q2.x - c.x, q2.z - c.z) > 0.3) continue;
+        // (how much air there is between the line to the face and the nearest shoulder)
+        const air = Math.min(...others.map(o => { const k = Math.max(0, Math.min(1, ((o.x - c.x) * (p.x - c.x) + (o.z - c.z) * (p.z - c.z)) / (d * d))); return Math.hypot(o.x - c.x - (p.x - c.x) * k, o.z - c.z - (p.z - c.z) * k); }), 0.7) - Math.abs(a) * 0.05;
+        if (air > bs) { bs = air; best = c; }
+    }
+    if (!best) return;
+    dissolve(() => { if (gone(rt)) return; rt.camFn = () => { cam.position.set(best.x, tall + 0.22, best.z); cam.lookAt(p.x, tall - (cam.aspect < 1 ? 0.28 : 0.12), p.z); cam.updateMatrixWorld(); return true; }; rt.clearFades(); q(() => rt.fadePeople(0, true)); rt.updateCamera(0, true); }, { ms: 250 });
 }
 /** What they carried in behind their backs: balloons, and a cake on Mrs. Fefferkorn's folding table. There until she goes out. */
 function decorate(rt, at, D) {
