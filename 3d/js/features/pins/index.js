@@ -218,6 +218,8 @@ export function target(id = PS.ping) {
     // a place on the highway (a rest area, JFK)
     const m = lapM(p);
     if (m == null || !ctx.world.road) return null;
+    // (on the airport's own roads a place with a door of its own leads on to that door: "JFK" isn't the hotel)
+    if (p.arrive === "jfk" && ctx.airport && ctx.airport.inside && p.at) { let w = null; try { w = p.at(); } catch (e) { w = null; } if (w) return out("at", w.x, w.z, null, ""); }
     if (p.arrive === "jfk" && ctx.airport && ctx.airport.inside) return Object.assign(out("at", me.x, me.z, 0, ""), { arrived: true });
     const far = way(lapS(ctx.car.s), m).far;
     if (p.arrive === "rest" && ctx.exits && ctx.exits.inside && (far < 400 || far > LAP - 400)) return Object.assign(out("at", me.x, me.z, 0, ""), { arrived: true });

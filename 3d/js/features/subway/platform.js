@@ -8,7 +8,7 @@ import { SHARED } from "../together/rooms.js";
 import { input } from "../../input.js";
 import { kit } from "../abroad/kit.js";
 import * as SFX from "../town/sfx.js";
-import { railAt, railNow } from "../town/rail.js";
+import { railAt, railEta, railNow } from "../town/rail.js";
 import { hourNow } from "../../core/daytime.js";
 import { crowd, h01, part } from "./car.js";
 import { liveWindow } from "./window.js";
@@ -74,7 +74,9 @@ function tick(rt, dt) {
     let z = DOORS[0]; for (const q of DOORS) if (Math.abs(q - P.z) < Math.abs(z - P.z)) z = q; d.on.z = z;
     if (here && !d.leave && P.x < X0 + 0.55 && Math.abs(P.z - z) < 0.8 && (input.moveX || input.moveY)) board(rt);
     if (d.sat) { const q = d.bench; if (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.4) { d.sat = false; rt.luluPose = null; P.set(q.x - 0.8, 0, q.z); } else rt.luluPose = { sit: true }; } else if (rt.luluPose) rt.luluPose = null;
-    if (!d.said && d.t > 5 && !here) { d.said = true; rt.bubble(pick(T.wait), rt.lulu.obj, 2.8); }
+    if (!d.said && d.t > 5 && !here) { d.said = true; rt.bubble(pick(T.wait), rt.lulu.obj, 2.8); d.eta = d.t + 6; }
+    // (…and then how long, off the sign: a train every two minutes is a long time to look at rails)
+    if (d.eta && d.t > d.eta && !here && !d.leave) { const s = railEta(v.tr, v.zc, railNow()); d.eta = d.t + 28; if (Number.isFinite(s) && s > 8) rt.bubble((s < 75 ? T.eta.soon : T.eta.long).replace("{n}", Math.round(s / 10) * 10), rt.lulu.obj, 2.8); }
 }
 defineInterior({
     id: "subwayPlatform", needs: o => !!o.visit, name: "the platform", short: "the platform", emoji: "🚇", title: "THE PLATFORM", tagline: null,

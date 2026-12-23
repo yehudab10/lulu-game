@@ -7,7 +7,7 @@
 import { icon } from "./icons.js";
 const ESC = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const COIN = "💰";
-const NUM = "~?[\\d][\\d,.]*[kK]?";
+const NUM = "~?[\\d][\\d,.]*[kK]?(?:\\s?[–-]\\s?[\\d][\\d,.]*[kK]?)?";      // ("125–175 💰": a range is one price)
 // "(💰12 fine, no strike)", "(costs 💰45)", "(~💰40)", "(💰 500 coins)" — a bracket around ONE coin amount (an optional <small>)
 const RX_PAREN = new RegExp(`(?:<small>\\s*)?\\(([^()<]*?)([+−-]?)(?:${COIN}\\s?(${NUM})|(${NUM})\\s?${COIN})([^()<]*?)\\)(?:\\s*</small>)?`, "u");
 // "Buy it — 1,200 💰", "Rugelach · 💰3", "Sell — +40 💰" at the end

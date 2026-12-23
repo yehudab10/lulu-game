@@ -793,7 +793,7 @@ function resume(data) {
         rd.point(dr.s, dr.side * (Math.abs(dr.d) - 1.4), _p);
         F.pos.set(_p.x, 0.05, _p.z);
         F.lulu.obj.rotation.y = Math.atan2(-Math.cos(_p.h) * -dr.side, Math.sin(_p.h) * -dr.side);
-        if (!F.stepOut) bubble(F.lulu.obj, pick(L.FOOT_EXIT_QUIPS), 2.2);
+        if (!F.stepOut) bubble(F.lulu.obj, pick(F.car && F.car.key === "lulu" && Math.hypot(F.car.x - F.pos.x, F.car.z - F.pos.z) < 45 ? L.FOOT_EXIT_CAR : L.FOOT_EXIT_QUIPS), 2.2);
     }
     const stepOut = F.stepOut && kind === "interior"; F.stepOut = false;
     // (ci/doors: out of a door she pressed ✋ at — back where she stood, facing out; the road coords are only the fallback)
@@ -925,7 +925,7 @@ function frameYaw() {
 function walk(dt, P = {}) {
     const L1 = F.lulu;
     let mx = ctx.dialogOpen ? 0 : input.moveX, my = ctx.dialogOpen ? 0 : input.moveY;
-    const mag = Math.min(1, Math.hypot(mx, my));
+    let mag = Math.min(1, Math.hypot(mx, my));
     const running = input.boost || (input.device === "gamepad" && input.throttle > 0.5) || (input.device === "touch" && mag > 0.9);
     // the stick is relative to the CAMERA (up = away from it), as in any third-person game
     const h = F.frameYaw = frameYaw();
@@ -933,6 +933,10 @@ function walk(dt, P = {}) {
     let wx = fx * -my + rx * mx, wz = fz * -my + rz * mx;
     const wl = Math.hypot(wx, wz);
     if (wl > 1) { wx /= wl; wz /= wl; }
+    if (F.goDoor) {
+        const G = F.goDoor, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
+        if (mag > 0.15 || (G.t -= dt) <= 0 || gd < 0.15) F.goDoor = null; else { mag = 1; wx = gx / gd; wz = gz / gd; }
+    }
     // turned round at the edge of the fields (a goose, a dog, a sprinkler…): she runs back toward the road
     const shooed = B.steer(F, wx, wz, _st);
     if (shooed) { wx = _st.x; wz = _st.z; }
@@ -2211,7 +2215,9 @@ function interactables() {
     return out[0] || null;
 }
 
-/** A door just past its ✋ reach (≤ AHEAD.d m beyond it) that she's facing / walking toward → its label | null. */
+/** A door just past its ✋ reach (≤ AHEAD.d m beyond it) that she's facing / walking toward → { label, x, z } | null. Its name is on
+ *  the ✋ line, so the ✋ works too: she walks the last steps and goes in (goDoor). It was the first thing on a new player's screen,
+ *  "GO INSIDE", and pressing it did nothing. */
 const AHEAD = { d: 4.5, cos: 0.55 };
 function doorAhead() {
     const p = F.pos, y = F.lulu.obj.rotation.y, v = F.vel, sp0 = Math.hypot(v.x, v.z);
@@ -2226,7 +2232,7 @@ function doorAhead() {
         if (d > reach + AHEAD.d || d < 0.01 || c < AHEAD.cos) return;
         const sc = d * (1.3 - c);
         if (sc >= bd) return;
-        bd = sc; best = label;
+        bd = sc; best = { label, x, z };
     };
     for (const sp of spotList) {
         if (!sp.door && !sp.ahead) continue;           // (a door — or a spot that asks to be named the same way: the impound's loose panel)
@@ -2285,16 +2291,19 @@ function interact(P, dt = 1 / 60) {
     const coach = pr || ahead ? "" : coachHint();
     if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
     else if (F.coached) { F.coached = false; coachOff("tap"); }
-    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? ahead : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
+    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `${glyph("interact")} ${ahead.label}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
-        const has = !!pr, html = has ? `👉<small>${(pr.kind === "spot" && pr.ent.short) || HAND_WORD[pr.kind] || pr.kind.toUpperCase()}</small>` : `✋<small>HAND</small>`;
+        const has = !!(pr || ahead), html = has && !pr ? `👉<small>${HAND_WORD.enter || "ENTER"}</small>` : has ? `👉<small>${(pr.kind === "spot" && pr.ent.short) || HAND_WORD[pr.kind] || pr.kind.toUpperCase()}</small>` : `✋<small>HAND</small>`;
         if (handBtn.dataset.html !== html) {
             handBtn.dataset.html = html;
             handBtn.classList.toggle("has", has);
             handBtn.innerHTML = html;
         }
     }
+    // (she was sent to the door ahead: in it goes, unless the player took the stick back or something else is nearer)
+    if (F.goDoor && pr) { const go = F.goDoor; F.goDoor = null; if (pr.label === go.label) return doInteract(pr); }
+    if (P.interact && !pr && ahead) { F.goDoor = Object.assign({ t: 3 }, ahead); return; }
     if (!P.interact) return;
     B.engaged(F, pr ? pr.kind : "busk");     // doing something winds back the "get in a car already" clock
     if (!pr) { if (!homeQuiet()) busk(); return; }

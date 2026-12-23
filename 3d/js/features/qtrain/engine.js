@@ -232,7 +232,7 @@ export function makeLine(L) {
     const trainKey = tr => { const R = tr.prof; return L.id[0] + (R ? Math.floor((railNow() + R.off) / R.P) : 0); };
     const nameOf = id => (id === "home" ? "BROOKLYN" : stopOf(id).name);
     const station = s => { const f = ctx.subway && ctx.subway.far; return f && f.has(s) ? f : null; };
-    const label = () => (!spot ? "" : spot.now && !spot.now.length ? "🚇 GO IN" : spot.from === "home" ? L.ride.label : spot.to.length > 1 ? "🚇 RIDE THE Q" : spot.to[0] === "home" ? L.ride.homeLabel : "🚇 RIDE THE Q → " + nameOf(spot.to[0]));
+    const label = () => (!spot ? "" : spot.now && !spot.now.length ? "🚇 GO INTO THE STATION" : spot.from === "home" ? L.ride.label : spot.to.length > 1 ? "🚇 RIDE THE Q" : spot.to[0] === "home" ? L.ride.homeLabel : "🚇 RIDE THE Q → " + nameOf(spot.to[0]));
     async function act() {
         if (!spot || refused()) return;
         const { from, to: ways, now } = spot, s = from === "home" ? null : stopOf(from), far = now && station(s);
@@ -403,7 +403,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
     function luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); }
         else if (d.car) { d.holdK = (d.holdK || 0) + ((Math.abs(o.position.x) > 0.3 && Math.hypot(rt.vel.x, rt.vel.z) < 0.25 && d.v > 0.12 ? 1 : 0) - (d.holdK || 0)) * 0.15; hold(rt.lulu, d.holdK); } }
     defineInterior({
-        id: L.room.id, name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: L.room.tagline,
+        id: L.room.id, name: "the Q", short: "the Q", emoji: "🚇", title: "THE Q", tagline: () => (Q.to === "home" ? "Next stop: home" : L.room.tagline),
         model: "homesKit", models: ["npcMan", "npcWoman", "npcKid", "town_bochur"],
         music: "../story-relax.mp3", light: "indoor", sky: "#BFE3F7",
         cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,

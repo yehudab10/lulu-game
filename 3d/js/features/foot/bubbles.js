@@ -43,7 +43,7 @@ export const HUSH = [];
 export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = false } = {}) {
     if (!anchor || !text) return null;
     if (y === 2.05 && anchor.userData && anchor.userData.atHead) y = 0.22;      // (ci/polish-connect: a point already at head height — a whole person was added again: the line hung 4 m up, its tail at the sky)
-    if (HUSH.length && HUSH.some(f => { try { return f(anchor); } catch (e) { return false; } })) return null;
+    if (HUSH.length && HUSH.some(f => { try { return f(anchor, own); } catch (e) { return false; } })) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
     // (own: the answer to a choice SHE just made at a ✋ — never rationed, whatever was said a moment ago; it still takes the turn)

@@ -127,7 +127,7 @@ export function mezzHots(rt, { enterTube, watch }) {
             watch(r, true);
         } });
     // the lobby floor's own window spots (anyone) — between the lounge and the bridge's columns
-    for (const s of [-1, 1]) rt.hot({ id: "watch" + (s > 0 ? "R" : "L"), x: s * 8.6, z: MEZZ.bz + 0.75, r: 1.0, enabled: down, label: ic("plane", "Watch the planes"), action: r => watch(r, true) });
+    for (const s of [-1, 1]) rt.hot({ id: "watch" + (s > 0 ? "R" : "L"), x: s * 8.6, z: MEZZ.bz + 0.75, r: 1.0, enabled: down, label: () => ic("plane", rt.data.watch ? "Step back from the glass" : "Watch the planes"), action: r => watch(r, !r.data.watch) });
     D.mezz = { TABLE };
     void pick; void tone;
 }
