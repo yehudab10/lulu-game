@@ -3,6 +3,7 @@
 //      (what they have to say) · spoons.js (not paid: the silverware) · rules.js (pure) · data.js (numbers, lines) · props.js (cup, glasses…)
 //   2  A WHOLE RESTAURANT FOR ONE FRENCH FRY   fry.js + fry-data.js (the pizza shop: "Do you know who I am?")
 //   3  BUYING THE PLACE THAT ANNOYED HER   shop.js + shop-data.js (the storefronts' one-joke shops: an insult, a haggle, a contract, a rule)
+//   4  SUING EVERYBODY   suits.js + suit-data.js (Gimpel, Esq. by the courthouse; the hearings are places/courts.js cases)
 // Wages are a line on THE BILLS (ctx.highlife.addBill: Mr. Zeitlin pays, or doesn't); with highlife off they leave her pocket day by day.
 // Nothing here pays a coin. Dina's mode: none. Shabbos / Yom Tov: they're home. `?bigshot=0` off; tests &enable=…bigshot.
 //
@@ -10,6 +11,7 @@
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { TUNE, PEOPLE, SWITCH, BILL, UNPAID, CHAT, FOIL, PARTS, KOPPEL } from "./data.js";
 import { S, FORCE, LOG, live, holy, crew, along, today, drop, hire, note, pick, roll, fmt, herPos, nameOf, saveSoon, wallet, reset } from "./state.js";
+import { GIMPEL } from "./suit-data.js";
 import * as R from "./rules.js";
 import { C, say as sayAs, figOf, clear, want } from "./crew.js";
 import { V, dropCar } from "./car.js";
@@ -18,6 +20,7 @@ import { T, tick as talkTick, spot as talkSpot, offer, talk, doOne } from "./tal
 import { F as FR, tick as friendsTick, read as readWire, mine as myWire } from "./friends.js";
 import { FR as FRY_, line as fryLine } from "./fry.js";
 import { SH, canBuy, asks, tries, backFor, worth, rudeNow, mine as myShops } from "./shop.js";
+import { SU, spot as gimpelSpot, benchSpot, talk as gimpelTalk, goodOf, costOf, clearSuits } from "./suits.js";
 import { SP, spot as spoonSpot, took, clearSpoons, talk as spoonTalk } from "./spoons.js";
 
 // ── a played day: the wage, and what happens when nobody pays it ──
@@ -49,12 +52,12 @@ hook("tick", dt => {
 });
 
 on("boot", () => {
-    try { for (const s of [koppelSpot, spoonSpot, talkSpot]) ctx.foot.addSpot(s); } catch (e) { console.warn("[bigshot] spots", e); }
+    try { for (const s of [koppelSpot, spoonSpot, talkSpot, gimpelSpot, benchSpot]) ctx.foot.addSpot(s); } catch (e) { console.warn("[bigshot] spots", e); }
     try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill({ id: "bigshot",
         lines: () => (S.owed > 0 ? [[BILL(S.days), S.owed]] : []),
         rows: () => { const L = live() ? crew() : []; return L.length ? [["The people who follow you", `${fmt(R.wages(L))} a day: ${L.map(id => PEOPLE[id].short).join(", ")}`]] : []; },
         billed: () => { S.owed = 0; S.days = 0; saveSoon(); } }); } catch (e) { console.warn("[bigshot] bills", e); }
-    try { for (const town of ["midwood", "lakewood"]) ctx.pins.add({ id: "bigshot:" + town, name: KOPPEL.pin, icon: "🕴️", cat: "town", town, spot: "bank", good: KOPPEL.pinHint, hidden: () => !live() }); } catch (e) { console.warn("[bigshot] pin", e); }
+    try { for (const town of ["midwood", "lakewood"]) ctx.pins.add({ id: "bigshot:" + town, name: KOPPEL.pin, icon: "🕴️", cat: "town", town, spot: "bank", good: KOPPEL.pinHint, hidden: () => !live() }); for (const town of ["midwood", "lakewood"]) ctx.pins.add({ id: "bigshot:law:" + town, name: GIMPEL.pin, icon: "📎", cat: "town", town, spot: "court", good: GIMPEL.pinHint, hidden: () => !live() }); } catch (e) { console.warn("[bigshot] pin", e); }
 });
 
 const herself = id => { const f = figOf(id); return !!(f && f.placed && !C.rt); };
@@ -76,6 +79,6 @@ ctx.bigshot = {
     /** The stores she bought because somebody was rude: [{ id, town, rule, deal }]. */
     shops: () => myShops().map(id => ({ id, town: S.shops[id].town, rule: S.shops[id].rule, deal: S.shops[id].deal })),
     get open() { return T.next ? Object.assign({}, T.next) : null; },
-    debug: { S, C, V, T, KP, SP, R, FR, FRY: FRY_, fryLine, SH, canBuy, asks, tries, backFor, worth, rudeNow, friendsTick, readWire, myWire, FORCE, LOG, TUNE, SWITCH, PEOPLE, hire, drop, crew, newDay, offer, talk, doOne, koppelTalk, spoonTalk, took, want, dropCar, clearStand, clearSpoons,
-        days(n = 1) { for (let i = 0; i < n; i++) { S.played++; dayTick(); } saveSoon(); return S.played; }, reset() { reset(); clear(); dropCar(); clearStand(); clearSpoons(); T.next = null; T.idle = 0; T.first = true; } },
+    debug: { S, C, V, T, KP, SP, R, FR, FRY: FRY_, fryLine, SU, gimpelTalk, goodOf, costOf, SH, canBuy, asks, tries, backFor, worth, rudeNow, friendsTick, readWire, myWire, FORCE, LOG, TUNE, SWITCH, PEOPLE, hire, drop, crew, newDay, offer, talk, doOne, koppelTalk, spoonTalk, took, want, dropCar, clearStand, clearSpoons,
+        days(n = 1) { for (let i = 0; i < n; i++) { S.played++; dayTick(); } saveSoon(); return S.played; }, reset() { reset(); clear(); dropCar(); clearStand(); clearSpoons(); clearSuits(); T.next = null; T.idle = 0; T.first = true; } },
 };

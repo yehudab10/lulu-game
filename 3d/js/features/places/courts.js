@@ -184,7 +184,7 @@ async function step(f, s) {
         const i = Math.max(0, await dlgChoose(sp.name, c.text, c.options.map(o => o.label), { emoji: sp.emoji, color: sp.color }));
         check(f);
         H.choices.push(i);
-        if (c.echo !== false) await line(f, c.who, c.options[i].label.replace(/^\S+\s/, ""));
+        if (c.echo !== false) await line(f, c.who, c.options[i].label.replace(/^[^\p{L}\p{N}"'“…‹]+\s/u, ""));      // (the emoji in front, never her first word)
         for (const t of c.options[i].then || []) await step(f, t);
     }
 }
@@ -193,7 +193,9 @@ async function line(f, who, text) {
     H.speaker = who;
     shotOn(who);
     X.blip(H.seat[who] === "judge" ? "judge" : "lulu");
-    await dlgSay(sp.name, text, { emoji: sp.emoji, color: sp.color, auto: 0 });
+    // (whoever speaks has their own face in the box: it guessed at the nearest head — a juror's, over the judge's words)
+    const P = H.cast[who] || (H.faces && H.faces[who]);
+    await dlgSay(sp.name, text, { emoji: sp.emoji, color: sp.color, auto: 0, person: P && P.obj && P.obj.parent ? P : undefined });
     H.speaker = null;
     check(f);
 }

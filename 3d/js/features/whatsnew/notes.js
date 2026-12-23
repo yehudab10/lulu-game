@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "sue-a-bird", date: "2026-12-23", kind: "small", emoji: "🐦", title: "See you in court, bird", where: "bigshot:law:midwood",
+        text: "Gimpel, Esq. stands by the courthouse steps. A tree, a bird, two stars: he'll take any case. The bird has a very good lawyer." },
     { id: "rude-store", date: "2026-12-23", kind: "small", emoji: "🏷️", title: "He was rude. Buy the store",
         text: "Somebody behind a counter says the wrong thing? Ask what it costs. He stays. He's still rude. Now it's in his contract." },
     { id: "one-french-fry", date: "2026-12-23", kind: "small", emoji: "🍟", title: "The whole place, for one fry",

@@ -39,5 +39,11 @@ module.exports = {
       const out = []; for (let k = 0; k < 6; k++) { const u = R.unpaid(s, 2); if (!u.leave) break; out.push(u.leave); delete s[u.leave]; } return out.length === 4 && out[0] === "feitel"; })());
     t.check("the spoons cost her, whoever has them", T.spoons > 0 && D.UNPAID.a.length === 4 && D.UNPAID.a.filter(a => !a[2].cost && !a[2].wages).length === 2);
     t.check("a small room is hers alone, a hall lets two in, a room that isn't public lets nobody", R.roomFor(40) === 0 && R.roomFor(59) === 1 && R.roomFor(200) === 2 && R.roomFor(200, true) === 0);
+
+    // ── suing everybody ──
+    const Su = await imp("suit-data.js"), ids = Object.keys(Su.CASES), Q = id => Su.CASES[id].steps.filter(s => s && s.choose), lines = id => Su.CASES[id].steps.flatMap(s => Array.isArray(s) ? [s[1]] : s.choose ? s.choose.options.flatMap(o => [o.label, ...o.then.map(x => x[1])]) : []);
+    t.check("four cases: two questions each, three ways to answer, one of them good", ids.length === 4 && ids.every(id => Q(id).length === 2 && Q(id).every(s => s.choose.options.length === 3 && s.choose.options.filter(o => o.good).length === 1)));
+    t.check("every case costs her, however well she talks, and each has a ruling, a word from Gimpel, a tale", ids.every(id => Su.CASES[id].pay * (1 - Su.TUNE.late / 100 * 2) >= 30 && Su.RULING[id]("1") && Su.CASES[id].after.gimpel && Su.CASES[id].tale) && Object.values(Su.FEE).every(n => n > 0));
+    const long = ids.flatMap(lines).filter(w => w.length > 175); t.check("a line in court fits its box", !long.length, long.join(" | "));
   },
 };
