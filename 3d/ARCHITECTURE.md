@@ -7145,6 +7145,16 @@ Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25
 - Whoever gives such a mesh another index calls `reindexed(mesh, theOldOne)` (artblock/cut.js), and reads the old one only up to `geometry.userData.real`.
 - Whoever lifts a piece out by moving its corners does it through `kit.js › hideTagged` (it notes the piece on the mesh: `userData.lifted`), or the sort files it in the wrong place.
 - Any big merged mesh that stands still can ask for it: `watch(mesh)` right after it's built (its own `onBeforeRender` would be replaced). Never one whose vertices are moved by a shader.
+## A way out for a finger, raised ground, low ceilings (`ci/polish-away`)
+- **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
+- **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.
+- `ctx.foot.addFloor((x, z) => metres)`: raised ground she walks up onto (the red steps: `timessq/steps.js › heightAt`). `ctx.foot.addLid((x, z) => metres)`: a low ceiling outdoors the lens stays under (the farm's hayloft). 0 = nothing there. Both are world coordinates, asked every frame: keep them to a few sums.
+
+## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
+twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what
+can't be seen from here" is only `geometry.drawRange`: nothing is made twice, no draw is added. The list is [on walls, smallest first | casts a shadow, biggest
+first]: the camera takes a stretch out of the middle, the shadow pass (three's `onBeforeShadow`) the second half. Near (35 m) everything is drawn.
 - `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
   boxes) says so: `userData.glue` (Parts does it for `person()`).
 - `geo.js › sift / hidden / facing`: faces nobody can ever see are not built at all (inside a wall, under something on the ground, the back of the skyline).

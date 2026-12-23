@@ -109,6 +109,20 @@ Tests: `awaypress` (red on ca0cc7314 in every part), `everypress`, `realpress`.
 Seen, not fixed: a caption at a show may be as wide as the screen; the hotel desk's option text is small on an upright phone; `hotel` › "stuck inside the hotel's shell" went red once in four runs under load (its random spot 1.4, -9.1).
 **Traps:** in a test page a teleport inside the hotel (`position.set(x, 0, z)` with the lobby's bounds) puts her in the wrong part: use `rt.data.goRoom(rt)`. A press at Ben Gurion puts her in a real LINE: wait for it.
 
+## Step 14: can a finger get out again? (session 5; touch, upright + sideways)
+**The sweep:** all 58 room modes (`rt.runMode`) and every street scene (`ctx.foot.script`) in `features/` were read for how they end. Test `waysout`: the source (a mode left with "back" must say `up`) + a real press on the real button in each, both ways up.
+Fixed: no way out for a finger on stage, at her own show, at the comedy club's microphone, in the projection booth, at the bowling lane (ten frames!), in the street act; no way out for ANYBODY from a shift and a shoot at the Dent and from the city bus
+(walk off: nothing paid, nothing counted; the bus: 🔔 Hop off here). In any room LEAVE vanished as long as a ✋ ran on (shifts, classes, the seminar) though the pad's B worked: it comes back after a second.
+**In every room the ✋ was on the LEFT, beside the walking stick** (the car's column): now under the right thumb like on the street (`interiors/engine.js`, css). The arcade keeps its own.
+Read and left alone: jail + the prison (their ways out are the game), cards (Done), the coach (✋ sleeps to the end), the subway car (LEAVE = the next stop), short scenes that end by themselves (the pet show's rounds, darts, the dance floor, a wrap).
+**Times Square by night, played:** the red steps were hollow (she walked in under them, the whole picture dark red) → she climbs them; on an upright phone she sat on them behind the walking stick → in the picture. "One light on, on the whole block" under a hundred screens → the city has its own lines.
+**The subway by finger:** hall → tap in → platform → bench → train → inside, all by finger. The bench says "Stand up" while she sits.
+**The farm by finger, day + night:** upright the lens hung in the hayloft (all brown) → `addLid`. Yankel's list scrolls. Tests `redsteps`, `farmloft`.
+
+**NOT played yet:** the track under the platform and getting off at the other end; the farm's feed, brush, hens and petting (the ✋ only read, except Yankel); Phantom of the Kugel, the two other films, her part on stage played to its end, a night abroad, hold'em.
+Seen, not fixed: she walks through the people sitting on the red steps; the steps are dark at night (the real ones glow). Yankel's face is nearly black after dark.
+**A phone in my hand:** `scripts/looktest/finger.js` (`UP=1 CLOCK=21:30 PORT=7001 node …`, then POST a line of JS: `walk(x, z)`, `press(/re/)`, `btns()`, `shot("a")`): real touches on the real page, one page that stays open. Its first touch must land on the walking stick's ring.
+
 ## Job 3: the car whose place isn't a number
 Cause found with the trap (`SMOKE3D_NANTRAP=1` on any test, `scripts/lib/nantrap.js`): HER car had no place for a frame (unstuck puts it back at once), so `ctx.car.s` wasn't a number either, and whoever was sent "near her" in that frame got
 the same (`community/fleet.js › respond`: a Hatzalah car) and kept it for good. `core/driving.js › roadPos` now keeps her last road position. What takes HER car's place away outside a test is not known (the trap watches her car too).
@@ -131,7 +145,7 @@ somebody who's out changes over when nobody can see it (`avenue.js › unseen`).
 - `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
 
 ## Hand-over (2026-12-23): a fresh session goes on from here
-**State:** steps 1–13 done. (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
+**State:** steps 1–14 done; go on with step 14's "NOT played yet". (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**

@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Driveways, mailboxes, flower beds, a hoop over the garage, and somebody's slide in the middle of the lawn. Mind the scooter." },
     { id: "snow-lies", date: "2026-12-23", kind: "small", emoji: "❄️", title: "It snowed on everything",
         text: "When it snows, it stays: on the roofs, on the trees, on every parked minivan. The man with the newspaper finally went inside." },
+    { id: "red-steps", date: "2026-12-23", kind: "small", emoji: "🟥", title: "Climb the red steps",
+        text: "At Times Square-ish the big red steps are for climbing now. Go to the top, turn around, sit down. Everybody's in your picture." },
     { id: "this-way", date: "2026-12-23", kind: "small", emoji: "🧭", title: "It's that way",
         text: "Wherever you're headed, a little arrow by the distance shows which way. And when dinner's done, Ima has ideas for your evening." },
     { id: "bedtime", date: "2026-12-23", kind: "small", emoji: "🛏️", title: "Lulu goes to bed",
