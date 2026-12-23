@@ -34,6 +34,9 @@ module.exports = {
     await t.shot("phone-row");
     await tap("#biNew"); await t.frames(8);
     t.check("a whole sentence is there, with a price and DO IT; the game waits", await g(`!!document.querySelector(".bi-say") && !!document.querySelector("#biGo") && ctx.paused === true`), await text());
+    { const c = await coins(); for (let k = 0; k < 8; k++) { await t.tap(0); await t.frames(3); }
+      t.check("pressing on and on as it opens (the end of a talk) starts nothing and costs nothing", await coins() === c && await g(`ctx.bigidea.going().length === 0`));
+      await g(`(ctx.bigidea.debug.SC.close(), ctx.bigidea.open(), true)`); await t.frames(5); }
     t.check("somebody for it and somebody against it, with a line each", await g(`document.querySelectorAll(".bi-side.yes .bi-v").length >= 1 && document.querySelectorAll(".bi-side.no .bi-v").length >= 1`));
 
     // ── words and cards ──
