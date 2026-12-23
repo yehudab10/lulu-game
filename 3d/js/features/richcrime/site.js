@@ -38,7 +38,7 @@ export function give(fine, charges = [], opts = {}) {
 export function end(phase) {
     const s = svc(); if (!s) return;
     offDuty(true); S.svc = null; clearBits(); chip(); saveSoon();
-    note("end", { phase }); emit("richcrime:service", { phase, hours: s.hours, done: s.done, breaks: s.breaks });
+    note("end", { phase }); emit("richcrime:service", { phase, hours: s.hours, done: s.done, breaks: s.breaks, lola: !!(s.forLola || s.byLola) });
 }
 /** Buying herself out, at the table or on the phone. → the line, or "" (she can't) */
 export function payOut() {
@@ -64,7 +64,8 @@ export function at(a, inn, sp = W.sp) {
     return { x, z, h: Math.atan2(sp.nx, sp.nz) };
 }
 const spotHere = () => { try { return ctx.civic && ctx.civic.spot ? ctx.civic.spot("court") : null; } catch (e) { return null; } };
-function tablePlace() { for (const a of [-7, -8.5, -10, 9, 10.5, 12, -12, 14]) { const p = at(a, 3.1); if (p && at(a - 1, 3.1) && at(a + 1, 3.1)) return Object.assign(p, { a }); } const p = at(-7, 2.4) || { x: W.sp.x, z: W.sp.z, h: Math.atan2(W.sp.nx, W.sp.nz) }; return Object.assign(p, { a: -7 }); }
+function tablePlace() { for (const inn of [4.7, 4.2, 3.6, 3.1]) for (const a of [-7, -8.5, -10, 9, 10.5, 12, -12, 14]) { const p = at(a, inn); if (p && at(a - 1.4, inn) && at(a + 1.4, inn) && at(a, inn + 0.7)) return Object.assign(p, { a }); }      // (back by the grass: people walk past her, not through her)
+    const p = at(-7, 2.4) || { x: W.sp.x, z: W.sp.z, h: Math.atan2(W.sp.nx, W.sp.nz) }; return Object.assign(p, { a: -7 }); }
 
 // ── the table ──
 function signTex() {
@@ -83,6 +84,7 @@ function build(sp) {
     k.box(0.48, 0.04, 0.44, "#2E7D32", 0, 0.42, -0.06); k.box(0.48, 0.4, 0.04, "#2E7D32", 0, 0.74, -0.29, { rx: -0.12 }); for (const s of [-1, 1]) { k.box(0.028, 0.46, 0.028, "#B0BEC5", s * 0.23, 0.21, 0.12); k.box(0.028, 0.92, 0.028, "#B0BEC5", s * 0.23, 0.45, -0.29, { rx: -0.08 }); k.box(0.05, 0.03, 0.4, "#5D4037", s * 0.26, 0.63, -0.08); }
     k.box(0.24, 0.015, 0.32, "#8D6E4B", 0.2, 0.753, 0.62, { ry: 0.12 }); k.box(0.2, 0.006, 0.26, "#FFFFFF", 0.2, 0.765, 0.61, { ry: 0.12 }); k.box(0.07, 0.02, 0.03, "#B0BEC5", 0.215, 0.77, 0.48, { ry: 0.12, m: "shiny" });
     k.cyl(0.05, 0.05, 0.24, "#1565C0", -0.36, 0.865, 0.56); k.cyl(0.052, 0.052, 0.06, "#ECEFF1", -0.36, 1.0, 0.56, { m: "shiny" }); k.cyl(0.036, 0.03, 0.07, "#ECEFF1", -0.22, 0.78, 0.7); k.cyl(0.03, 0.03, 0.005, "#6D4C41", -0.22, 0.812, 0.7);
+    k.cyl(0.055, 0.065, 0.05, "#37474F", 0.5, 0.77, 0.45); k.cyl(0.045, 0.045, 0.13, "#FFE9A8", 0.5, 0.86, 0.45, { m: "glow" }); k.cyl(0.055, 0.055, 0.03, "#37474F", 0.5, 0.94, 0.45); k.torus(0.05, 0.007, "#37474F", 0.5, 0.96, 0.45, {}, Math.PI, 10);      // (the lantern: she sits there at night too)
     k.box(0.16, 0.05, 0.12, "#C9A66B", -0.03, 0.77, 0.74, { ry: 0.4 }); k.box(0.12, 0.02, 0.09, "#E2B874", -0.03, 0.8, 0.74, { ry: 0.4 });      // (something from home, in foil)
     // the rail: two vests, one on its hanger waiting
     for (const s of [-1, 1]) k.box(0.035, 1.62, 0.035, "#90A4AE", 1.38 + s * 0.42, 0.81, -0.1); k.box(0.9, 0.035, 0.035, "#90A4AE", 1.38, 1.62, -0.1); for (const s of [-1, 1]) k.box(0.035, 0.03, 0.5, "#90A4AE", 1.38 + s * 0.42, 0.02, -0.1);
@@ -218,7 +220,7 @@ async function signed() {
 css("richcrime", `.rc-chip { display: inline-flex; align-items: center; gap: 8px; background: rgba(43,27,46,.86); color: #fff; border-radius: 999px; padding: 4px 14px 4px 6px; font-weight: 700; font-size: 14px; }
 .rc-chip svg { width: 26px; height: 26px; } .rc-chip .rc-bar { width: 62px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; } .rc-chip .rc-bar i { display: block; height: 100%; background: #FF9100; transition: width .3s; }
 body.tv .rc-chip { font-size: 22px; } body.tv .rc-chip svg { width: 38px; height: 38px; }`);
-export const VEST_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 5l6 5h6l6-5 5 6-3 6v18H9V17l-3-6z" fill="#FF6D00" stroke="#3E1D00" stroke-width="2.4" stroke-linejoin="round"/><path d="M9.5 21h21M9.5 28h21" stroke="#E6FF3A" stroke-width="3.4"/><path d="M20 10v25" stroke="#3E1D00" stroke-width="2"/></svg>`;
+export const VEST_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 4h6c0 6 3 9 5 12 2-3 5-6 5-12h6c0 7 1 10 4 13v19H5V17c3-3 4-6 4-13z" fill="#FF6D00" stroke="#3E1D00" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 5v30M28 5v30" stroke="#E6FF3A" stroke-width="3.2"/><path d="M6.4 26h27.2" stroke="#E6FF3A" stroke-width="3.2"/><path d="M20 16v20" stroke="#3E1D00" stroke-width="2"/></svg>`;
 export function chip() {
     const s = svc(), show = !!(s && s.on && foot()); if (!show) { if (W.chip) { W.chip.remove(); W.chip = null; } return; }
     if (!W.chip || !W.chip.isConnected) { W.chip = document.createElement("div"); W.chip.className = "rc-chip"; H.hudSlot("center").appendChild(W.chip); H.objective(W.chip, { prio: H.OBJ.mission, id: "richcrimeVest", label: L.row }); }

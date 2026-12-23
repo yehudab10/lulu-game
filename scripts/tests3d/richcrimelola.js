@@ -1,14 +1,14 @@
 // 👯 LOLA, who looks almost like her: her offer, who she is to be, two of them on one block (somebody counts), what comes of her.
 const kit = require("../lib/richcrime.js");
 module.exports = {
-  name: "richcrimelola", viewport: { width: 390, height: 844 }, hasTouch: true, fast: process.argv.includes("--shots") ? false : undefined,
+  name: "richcrimelola", viewport: { width: 390, height: 844 }, hasTouch: true,
   query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,react,power,scandal,community,richcrime,pins,pets,banter,atmos,shabbos,seasons",
   save2d: { totalCoins: 900, cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const K = kit(t), { g, D, step, toOpts, pick, drain, said, pic, stand } = K; if (!await K.midwood()) return;
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), P = () => g(`(() => { const W = ${D}.W; return W.g && W.place ? { x: W.place.x, z: W.place.z, h: W.place.h, boss: !!W.boss, front: W.dir(0, 1.3) } : null; })()`);
-    await g(`(${D}.reset(), ${D}.FORCE.holy = false, true)`);
+    await g(`(${D}.reset(), ${D}.FORCE.holy = false, true)`); await K.hour(11);
 
     const c = await g(`(() => { const s = ctx.civic.spot("court"); return { x: s.x, z: s.z }; })()`); await stand(c.x, c.z);
     await step("Lola", async () => {

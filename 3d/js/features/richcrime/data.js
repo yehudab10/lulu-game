@@ -77,7 +77,7 @@ export const VEST_L = {
 
 // ══ 👯 LOLA ══ she looks almost like her.
 export const LOLA = {
-    price: 90, perHour: 7, again: 1.35,              // what she costs · dearer each time (she has expenses: she's you)
+    price: 40, perHour: 4, again: 1.3,               // what she costs · dearer each time (she has expenses: she's you)
     perPiece: 13,                                     // s of play for each hour she does
     sees: 15, secs: 6.5,                              // m from Lola while she works · s till somebody counts to two
     bluff: { sisters: 0.5, fake: 0.6, back: 0.35, less: 0.1, min: 0.1 },     // what still works, a little less each time

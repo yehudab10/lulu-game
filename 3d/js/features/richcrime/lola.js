@@ -5,6 +5,7 @@
 // After a few jobs SHE has hours to do, and asks for a Lulu.
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
+import { dissolve } from "../../core/transition.js";
 import { choose, say } from "../../core/dialog.js";
 import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
@@ -21,7 +22,7 @@ export const B = { p: null, x: 0, z: 0, home: null, to: null, bend: 0, sus: 0, h
 if (!S.lola || typeof S.lola !== "object") S.lola = { n: 0, turns: 0, free: 0, around: -1, met: 0, job: null };
 const L = S.lola, O = () => ({ emoji: T.emoji, color: T.color, person: B.p });
 export const working = () => !!L.job;
-const HAIR = ["#B5652B", "#8E4A22", "#5A3A22"];      // (the first time she got the hair wrong; by the third she's nearly there)
+const HAIR = ["#D9772B", "#A9531F", "#6E3F22"];      // (the first time she got the hair wrong; by the third she's nearly there)
 
 /** Her figure: the same Lulu, in almost the same clothes, in the wrong hair and a size up. */
 export function figure({ vest = false } = {}) {
@@ -67,7 +68,7 @@ onSecond(dt => {
 });
 export function finish(force = null) {
     const j = L.job, s = S.svc; if (!j) return ""; const f = force || lolaFate(j.how, roll(), L.n | 0); L.job = null; L.n = (L.n | 0) + 1; L.last = f;
-    if (s) end("done"); S.sheet.byLola = (S.sheet.byLola | 0) + 1; note("lola", { how: j.how, fate: f });
+    if (s) { s.byLola = 1; end("done"); } S.sheet.byLola = (S.sheet.byLola | 0) + 1; note("lola", { how: j.how, fate: f });
     if (f === "star") { letter(T.name, T.star, T.emoji, T.color); L.crown = 1; did("lolaStar", { kind: 2, trusted: 1 }, ["gold"]); }
     else if (f === "signs") { const n = tabOf(roll()); owe(n, "the pizza line"); letter(T.name, T.signs(n), T.emoji, T.color); L.around = S.played + LOLA.around; did("lolaSigns", { wild: 1 }, ["gold"]); }
     else if (f === "photo") { letter(T.name, T.photo, T.emoji, T.color); story(T.photoHead(herName().toUpperCase())); L.around = S.played + LOLA.around; }
@@ -77,10 +78,19 @@ export function finish(force = null) {
 }
 
 // ── two of them ──
+/** The two of them side by side in front of the table, faces to it: the picture is what Mrs. Wasserman sees. */
+function lineUp() {
+    const F = ctx.foot.debug.F, a = W.dir(-0.4, 1.75), b = W.dir(0.4, 1.75), h = W.place.h + Math.PI; if (!F) return;
+    dissolve(() => { F.pos.x = a.x; F.pos.z = a.z; F.h = h; if (F.lulu) { F.lulu.obj.position.set(a.x, F.lulu.obj.position.y, a.z); F.lulu.obj.rotation.y = h; } B.x = b.x; B.z = b.z; B.to = null; if (B.p) { B.p.obj.position.set(b.x, 0.05, b.z); B.p.obj.rotation.y = h; } B.shot = true; });
+}
+const _f = new THREE.Vector3(), _l = new THREE.Vector3();
+function shot() {
+    if (!B.shot || !W.g) return null; const up = innerHeight > innerWidth, a = W.dir(up ? -1.3 : -1.05, up ? -1.15 : -0.45), l = W.dir(0.02, 1.75); _f.set(a.x, up ? 1.75 : 1.7, a.z); _l.set(l.x, up ? 0.85 : 0.98, l.z); return { from: _f, look: _l, fov: up ? 60 : 50, rate: 60 };
+}
 async function caught() {
-    if (B.busy || W.busy || !L.job) return; B.busy = W.busy = true; W.up = true; const n = L.n | 0, boss = { emoji: VEST_L.emoji, color: VEST_L.color, person: W.boss };
+    if (B.busy || W.busy || !L.job) return; B.busy = W.busy = true; W.up = true; const n = L.n | 0, boss = { emoji: VEST_L.emoji, color: VEST_L.color, person: W.boss, framed: true };
     try {
-        tone(220, 0.4, "sawtooth", 0.05, 160); W.boss.act("look"); const i = await choose(VEST_L.boss, T.two, T.twoOpts, boss), what = ["sisters", "fake", "back"][Math.max(0, i)], ok = roll() < bluffP(what, L.blown | 0), me = ctx.foot.debug.F && ctx.foot.debug.F.lulu;
+        tone(220, 0.4, "sawtooth", 0.05, 160); lineUp(); W.boss.act("look"); const i = await choose(VEST_L.boss, T.two, T.twoOpts, boss), what = ["sisters", "fake", "back"][Math.max(0, i)], ok = roll() < bluffP(what, L.blown | 0), me = ctx.foot.debug.F && ctx.foot.debug.F.lulu;
         if (me) me.act(what === "back" ? "tiptoe" : what === "fake" ? "panic" : "hug"); if (B.p) B.p.act(what === "sisters" ? "hug" : "panic");
         W.boss.act(ok ? "nod" : "point"); await say(VEST_L.boss, T[what][ok ? "yes" : "no"], boss); L.blown = (L.blown | 0) + 1; note("two", { what, ok }); emit("richcrime:lola", { phase: "seen", how: ok ? what : "caught" });
         if (!ok) {
@@ -89,7 +99,7 @@ async function caught() {
         }
         if (what === "fake") { const s = S.svc, half = Math.ceil((s.hours - s.done) / 2); L.job = null; L.n = n + 1; s.hours = s.done + half; saveSoon(); put(""); B.gone = 1; hers("Half. I got caught and I got a DISCOUNT.", 3); return; }
         B.sus = -6;
-    } finally { B.busy = W.busy = false; W.up = false; }
+    } finally { B.busy = W.busy = false; W.up = false; B.shot = false; }
 }
 /** She needs a Lulu. → true when that was the whole conversation */
 async function turn() {
@@ -111,7 +121,7 @@ PLUG.tick = (dt, w, f) => {
         if (B.bend > 0) { B.bend -= dt; if (B.bend <= 0 && B.bit) { B.bit.removeFromParent(); B.bit = null; } }
         else if (!B.to) { for (let i = 0; i < 8 && !B.to; i++) { const q = at((Math.random() * 2 - 1) * 15 - W.place.a * 0.3, 1.9 + Math.random() * 1.2); if (q && Math.hypot(q.x - W.place.x, q.z - W.place.z) > 2.4) B.to = q; } }
         else { const dx = B.to.x - B.x, dz = B.to.z - B.z, m = Math.hypot(dx, dz); if (m < 0.25) { B.to = null; B.bend = 1.1; p.act("place", 0.9); } else { walk = 1.15; B.x += dx / m * Math.min(m, walk * dt); B.z += dz / m * Math.min(m, walk * dt); p.face(B.to.x, B.to.z, dt, 7); } }
-    } else if (d < 12 && f) p.face(f.x, f.z, dt, 5); else if (B.home) p.obj.rotation.y = B.home.h;
+    } else if (B.shot) p.obj.rotation.y = W.place.h + Math.PI; else if (d < 12 && f) p.face(f.x, f.z, dt, 5); else if (B.home) p.obj.rotation.y = B.home.h;
     p.obj.position.set(B.x, 0.05, B.z); if (d < 45) p.update(dt, { walk, talk: B.busy });
     if (!f || B.busy || ctx.dialogOpen) return;
     if (mode === "idle") { if ((B.saidT -= dt) <= 0 && d < 10 && d > 2 && !W.busy) { B.saidT = 26; p.act("wave"); ctx.foot.say(p.obj, pick(T.psst), 2.6, { y: 1.75 }); } return; }
@@ -120,6 +130,7 @@ PLUG.tick = (dt, w, f) => {
     if (B.sus > LOLA.secs) { B.sus = 0; caught(); }
 };
 on("boot", () => {
+    if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(shot);
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ r: 2.2, short: "TALK", pos: () => (B.p && B.mode === "idle" && !B.busy && !W.busy && ctx.foot.active ? { x: B.x, z: B.z } : null), label: () => `💬 ${T.name}`, act: () => { talk(); } });
     // (she is on friends' screens too, while she's out there being somebody: a field on Lulu's own update)
     try { if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("rc_lola", { model: "luluPerson", source: () => (B.p && B.p.obj.parent ? [{ x: B.x, z: B.z, h: B.p.obj.rotation.y }] : []) }); } catch (e) { /* alone */ }

@@ -57,6 +57,19 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    // ── 🐐 rich people's crimes (features/richcrime) ──
+    e("vestDone", "richcrime:service", x => x.phase === "done" && !x.lola, 2, "picked up litter in an orange vest", {
+        street: ["You're the one in the vest! My street has never been so clean. Do something else illegal!", "I dropped a cup yesterday and thought of you. I picked it up. I'm a changed woman."], ima: ["Mrs. Glick saw you on the avenue in an orange vest, bending. She said your posture was beautiful. I said thank you."],
+        food: ["You picked my napkins off the sidewalk. Personally. Sit, sit. Use a plate."], law: ["Mrs. Wasserman wrote 'satisfactory.' We framed the form. Nobody here has seen one."], hall: ["You did your hours? All of them? There's a stamp for that. I've never used it. It's still wet from 1994."],
+        shop: ["I'd offer you a bag, but I hear you bring your own."] }, { marks: { kind: 1, trusted: 1 }, saw: ["gold"] }),
+    e("lolaSigns", "richcrime:lola", x => x.phase === "done" && x.how === "signs", 2, "signed forty-one autographs in an orange vest", {
+        food: ["You bought pizza for the whole line! In a vest! You cried! Don't you remember? You were TALLER."], ima: ["You signed Mrs. Glick's grocery list. She's framing it. Since when do you dot your U with a heart?"], shop: ["You signed my window. I'm not washing it. It says 'Lolu.' Is that how you spell it?"] }, { marks: { wild: 1 }, saw: ["gold"] }),
+    e("lolaStar", "richcrime:lola", x => x.phase === "done" && x.how === "star", 2, "carried a couch up three flights", {
+        ima: ["You carried Mrs. Glick's COUCH? You can't carry a plate to the sink!"], street: ["You're so STRONG now! Come, I have a piano. It's a small piano."] }, { marks: { kind: 1 }, saw: ["gold"] }),
+    e("lolaPaper", "richcrime:lola", x => (x.phase === "done" && x.how === "photo") || (x.phase === "seen" && x.how === "caught"), 3, "got seen in two places at once", {
+        street: ["Which one are you?", "I saw the both of you. The other one says hello more."], ima: ["The Shmooze has you on page one TWICE. I bought two copies. One for each."], law: ["We have you on file two times now. Which one of you pays the parking tickets?"],
+        food: ["Table for one? Or are you… expecting yourself?"], hall: ["There are two of you? Then that's two forms."] }, { marks: { crooked: 1, wild: 1 }, saw: ["gold", "kvetchman"] }),
+
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],

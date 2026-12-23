@@ -10,7 +10,7 @@ ACC_SHAPES.set("rc_vest", (p, K) => {
     const c = p.color, lime = "#E6FF3A", body = [], armR = [], armL = [];
     // the vest: a loose shell, open at the neck, two bright bands round it and two over the shoulders
     body.push(K.part(K.sph(1, 18, 12), c, { y: 1.1, sx: 0.236, sy: 0.255, sz: 0.186 }));
-    for (const y of [1.17, 0.985]) body.push(K.part(K.tor(0.236, 0.017, Math.PI * 2, 5, 22), lime, { y, rx: Math.PI / 2, sz: 0.8 }));
+    for (const y of [1.17, 0.985]) body.push(K.part(K.tor(y > 1.1 ? 0.226 : 0.209, 0.017, Math.PI * 2, 5, 22), lime, { y, rx: Math.PI / 2, sy: 0.79 }));
     for (const s of [-1, 1]) for (const z of [0.168, -0.162]) body.push(K.part(K.box(0.036, 0.26, 0.016), lime, { x: s * 0.105, y: 1.2, z: z * 0.96, rz: -s * 0.12, rx: z > 0 ? -0.18 : 0.18 }));
     body.push(K.part(K.box(0.014, 0.36, 0.012), "#8A3B00", { y: 1.08, z: 0.186 }));
     // the stick (a grabber: a handle, the pole, two jaws)

@@ -2,14 +2,14 @@
 // courthouse; nobody turning up = a letter, then a warrant; paying the fine after all costs what is left of it.
 const kit = require("../lib/richcrime.js");
 module.exports = {
-  name: "richcrime", viewport: { width: 390, height: 844 }, hasTouch: true, fast: process.argv.includes("--shots") ? false : undefined,
+  name: "richcrime", viewport: { width: 390, height: 844 }, hasTouch: true,
   query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,react,power,scandal,community,richcrime,pins,pets,banter,atmos,shabbos,seasons",
   save2d: { totalCoins: 900, cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const K = kit(t), { g, D, step, toOpts, pick, drain, said, pic, stand } = K; if (!await K.midwood()) return;
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), P = () => g(`(() => { const W = ${D}.W; return W.g && W.place ? { x: W.place.x, z: W.place.z, h: W.place.h, boss: !!W.boss, front: W.dir(0, 1.3) } : null; })()`);
-    await g(`(${D}.reset(), ${D}.FORCE.holy = false, true)`);
+    await g(`(${D}.reset(), ${D}.FORCE.holy = false, true)`); await K.hour(11);
 
     await step("the trial", async () => {
       await g(`(ctx.law._dbg.FORCE.quietCourt = true, ctx.law._dbg.FORCE.verdict = "fine", ${D}.FORCE.rolls = [0.1], ctx.law.arrest(["RECKLESS DRIVING", "FLEEING THE SCENE"], { skipCinematic: true }))`);
