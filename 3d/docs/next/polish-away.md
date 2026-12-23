@@ -56,10 +56,12 @@ The hand-over said "what's left is mostly people". It wasn't: buildings + props 
 (ARCHITECTURE › Small pieces far off). `scripts/smooth/whatdraws.js`, 480 × 222, noon, street middle, both ways, thousands of triangles:
 | | before | this | this + polish-home's lighter figures (measured on a local merge) |
 |---|---|---|---|
-| Rothschild, MEDIUM | 450 / 336 | about 327 at worst | 273 / 264 |
-| Strauss, MEDIUM | 435 / 472 | about 324 at worst | 257 / 267 |
+| Rothschild, MEDIUM | 450 / 336 | 305–365 (swings with who walks by) | 273 / 264 |
+| Strauss, MEDIUM | 435 / 472 | 305–350 | 257 / 267 |
 | Rothschild, LOW | not measured before | 344 / 262 | 184 / 168 (goal 150: NOT there) |
 | Strauss, LOW | not measured before | 228 / 220 | 142 / 153 |
+The street itself (buildings, props, shadows): Tel Aviv about 290 → 200, Jerusalem about 290 → 185. **The goal (300 / 150) is NOT met on main yet**: MEDIUM needs polish-home's lighter
+people, Tel Aviv on LOW some 20–30 more off the street. Measure again once those are on main.
 Two mistakes the pictures caught, now in the test `lightstreets`: the houses lost their outer walls; people built of boxes lost their shadow, then their heads.
 
 ## Step 11: rooms + places, upright
@@ -69,8 +71,13 @@ Two mistakes the pictures caught, now in the test `lightstreets`: the houses los
 - Coney: the two bare lots behind the booths (`coney/garden.js`); the open lots counted as solid blocks and hid everybody on the boards.
 - Looked at upright and left alone: the arrivals, Manhattan, Times Square-ish, the hotel lounge, the yeshiva, the comedy cellar.
 
+## Found on the way
+- A traffic car without a position (NaN) stayed for good and threw her off the map from anywhere, on foot (`traffic.js`, `foot/index.js › trafficStep`). Fixed + a check in
+  `unstuck`. WHO gives a car such a place is not known: `scripts/lib/nantrap.js` names the code when it happens; the console says "a car without a place".
+- `townlaps` is red on plain main too (1–6 of 786 walkers elsewhere a lap on; polish-home's / newlook's). `unstuck`'s "one flat colour" near the rest area: a correct picture of open sand.
+
 ## Hand-over (2026-12-23): a fresh session goes on from here
-**State:** steps 1–9 are on `ci/polish-away`, sent to the coordinator to land. Nothing half-done is on the branch.
+**State:** steps 1–11 done. (The list below is from before steps 10 + 11: 1, 2, 4 and most of 5 are done.) Not PLAYED through, only looked at and tested: a whole show, a film, an arcade game, a hand at a table.
 **Pictures** (`3d/docs/qa/polish-away-*.jpg`): `night-before` / `night-after`, `arrive-timessq`, `arrive-israel` (Tel Aviv's first frame has been moved since: not photographed again), `jfk`, `gelt`, `sunset-before-after` (top before, bottom after), `sunset-beach-highway`. All sideways; **nothing here was looked at on a phone held upright**, nor on a real phone.
 
 **Left, best first**
