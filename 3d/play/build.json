@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "5a1551aaccc4b876",
+ "key": "79a4dabf9feff78a",
  "builds": [
   {
-   "at": 1798048027860,
+   "at": 1798048505401,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.48232dda55.js",
@@ -76,7 +76,7 @@
     "tamper-rules.423a518bbc.js",
     "phonestore-data.596bee63cb.js",
     "pets-store-adopt.bf527a78fd.js",
-    "apps-index.5ed1982b34.js",
+    "apps-index.d54d73776c.js",
     "purpose-tourjob.e93e0e573c.js",
     "campus-build.bdec2cd092.js",
     "pets-world.00fc9793f0.js",
@@ -109,8 +109,8 @@
     "app.9fe875f1fc.js",
     "net.b9c6a3e364.js",
     "phone.225d9e633c.js",
-    "rooms.908cefc89d.js",
     "names.e4d6ab168e.js",
+    "rooms.908cefc89d.js",
     "main.14f3caa2db.js"
    ]
   },
