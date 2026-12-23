@@ -67,7 +67,8 @@ export const input = {
     // + on foot: jump roll emote recentre
     pressed: {},
     // which device the player is using right now: "keyboard" | "gamepad" | "touch"
-    device: "keyboard",
+    // (a phone or a tablet from the first picture on: its title told people to press Enter until they had touched it once)
+    device: typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches && !/[?&]tv\b/.test(location.search) ? "touch" : "keyboard",
     padConnected: false, padName: "", padKind: "xbox", padIndex: -1,
     onDeviceChange: null,
     onPadChange: null,

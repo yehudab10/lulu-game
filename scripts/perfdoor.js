@@ -43,7 +43,7 @@ const HOOK = () => {
     await s.g(`(ctx.law.hold(99999), ctx.foot.start("droveOff", { noIntro: true }), true)`); await s.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000); await s.frames(140);
   }
   // (the shaders rooms share are asked for while she's out: interiors/roomkit.js. A player has been about for ten seconds before a second door)
-  if (!process.env.PD_COLD) { await s.L(`import("./js/features/interiors/roomkit.js").then(m => { window.__rk = m.KIT; }).catch(() => { window.__rk = { done: true }; })`); await s.until(`window.__rk.done || !window.__rk.on`, "the shared shaders", 120000).catch(() => { }); }
+  if (!process.env.PD_COLD) { await s.L(`import("./js/features/interiors/roomkit.js").then(m => { window.__rk = m.KIT; m.KIT.now = true; }).catch(() => { window.__rk = { done: true }; })`); await s.until(`window.__rk.done || !window.__rk.on`, "the shared shaders", 120000).catch(() => { }); }
   const R = { tier: TIER, cpu: CPU, when: new Date().toISOString(), rooms: {} }, save = () => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(R)); };
   const [part, parts] = (process.env.PD_PART || "1/1").split("/").map(Number);
   const ids = args.length ? args : (await s.g(`Object.keys(ctx.interiors).filter(k => ctx.interiors[k] && ctx.interiors[k].enter)`)).filter(k => !/^(salon|subwayHall|subwayPlatform|subwayTrack|subwayCar|petShow)$/.test(k)).filter((_, i) => i % parts === part - 1);

@@ -16,7 +16,7 @@ import { npcPatch } from "../lulu/npc.js";
 import { KITLIST } from "./kitlist.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomkit");
-export const KIT = { on: Q !== "0", lamps: 8, after: 4, every: 5, at: 0, made: 0, linked: 0, ms: 0, done: false };
+export const KIT = { on: Q !== "0", lamps: 8, after: 4, every: 5, at: 0, made: 0, linked: 0, ms: 0, done: false, now: false };      // (now: scripts/perfdoor.js doesn't wait for a quiet moment)
 
 // (three.js writes the lamp's sums out once for every lamp there is, black or not: 8 black ones cost 20 % of a room's picture here. Without
 //  lamp shadows — the game has none — they are written out one inside the other, so that the first made-up one ends it: those come last, and
@@ -38,7 +38,7 @@ function pad(scene) {
     return P;
 }
 /** The room is built: up to LAMPS lamps. */
-export function evenLamps(rt) { if (KIT.on && rt.set) rt.lampPads = pad(rt.set.scene); }
+export function evenLamps(rt) { if (KIT.on && rt.set && !rt.def.outdoor) rt.lampPads = pad(rt.set.scene); }
 /** One more came while she's inside: a made-up one makes room for it, the others go behind it. */
 export function lampCame(rt) { const P = rt.lampPads, l = P && P.pop(); if (!l) return; l.removeFromParent(); for (const q of P) rt.set.scene.add(q); }
 
@@ -130,7 +130,7 @@ function kitTick() {
     if (ctx.frames - t0 < KIT.after * 60 || ctx.frames % KIT.every) return;
     if (KIT.at < KITLIST.length) { try { ask(KITLIST[KIT.at]); } catch (e) { console.warn("[roomkit]", e); } KIT.at++; return; }
     if (KIT.linked < list.length) {
-        if (!quiet) return;
+        if (!quiet && !KIT.now) return;
         const o = list[KIT.linked], q = ctx.renderer.properties.get(o.material).programs, p = q && [...q.values()][0];
         if (p) { if (!p.isReady()) return; const t = performance.now(); p.getUniforms(); p.getAttributes(); try { draw(o); } catch (e) { console.warn("[roomkit]", e); } KIT.ms = Math.max(KIT.ms, performance.now() - t); }
         KIT.linked++; return;

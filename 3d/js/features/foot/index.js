@@ -2283,15 +2283,17 @@ on("moves:move", ({ id }) => { if (id === "roll" || id === "slide" || id === "va
 function interact(P, dt = 1 / 60) {
     walkIn(dt);
     if (!F || F.handoff || ctx.state !== "footRun") return;     // (she just walked in)
-    const pr = interactables();
+    const reach = interactables();
+    // (her very first start: how to walk comes first — "GO INSIDE" in the biggest button said the opposite of Ima. Pressed, it does what it always did)
+    const hush = !P.interact && !!ctx.firstStart && ctx.firstStart("still"), pr = hush ? null : reach;
     F.prompt = pr;
     F.nearT = (F.nearT || 0) - 1;
     if (F.nearT <= 0) { F.nearT = 8; F.near = (S.coach.perch || 0) < 3 ? nearLow() : ""; }
     // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
-    const ahead = pr ? null : doorAhead();
+    const ahead = pr || hush ? null : doorAhead();
     F.coachBtn = null;
-    const coach = pr || ahead ? "" : coachHint();
+    const coach = pr || ahead || hush ? "" : coachHint();
     if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
     else if (F.coached) { F.coached = false; coachOff("tap"); }
     H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `${glyph("interact")} ${ahead.label}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));

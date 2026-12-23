@@ -167,6 +167,12 @@ export const cam = {
         //  behind the free camera — core/seethrough.js; ci/camfix's door shot)
         if (opts && opts.see) { SEEF.f = ctx.frames; SEEF.who.copy(opts.see); SEEF.piv.copy(opts.see); SEEF.clip = null; SEEF.free = false; SEEF.cast = opts.cast || null; SEEF.castF = ctx.frames; }
     },
+    /** How far a lens can stand from `look` toward `from` before a town's wall is in the way (m; all the way where there are none). */
+    clear(look, from) {
+        _w.subVectors(from, look); const D = _w.length(), fn = carLine(); if (!fn || D < 0.01) return D;
+        let r = null; try { r = fn(look, _w.x / D, _w.y / D, _w.z / D, D); } catch (e) { r = null; }
+        return r == null ? D : Math.min(D, typeof r === "number" ? r : r.d);
+    },
     /** Third-person follow behind an object (on foot). yaw defaults to the object's heading. */
     follow(obj, { dist = 5.5, height = 2.6, look = 1.3, yaw = null, fov = 58 } = {}, dt = 1 / 60) {
         const camera = ctx.camera;
