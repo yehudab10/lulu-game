@@ -163,7 +163,7 @@ export const cam = {
         camera.updateProjectionMatrix();
         // (opts.see: the point the shot is about — her chest: leaves / hedges / poles between the lens and it are cut, as
         //  behind the free camera — core/seethrough.js; ci/camfix's door shot)
-        if (opts && opts.see) { SEEF.f = ctx.frames; SEEF.who.copy(opts.see); SEEF.piv.copy(opts.see); SEEF.clip = null; SEEF.free = false; }
+        if (opts && opts.see) { SEEF.f = ctx.frames; SEEF.who.copy(opts.see); SEEF.piv.copy(opts.see); SEEF.clip = null; SEEF.free = false; SEEF.cast = opts.cast || null; SEEF.castF = ctx.frames; }
     },
     /** Third-person follow behind an object (on foot). yaw defaults to the object's heading. */
     follow(obj, { dist = 5.5, height = 2.6, look = 1.3, yaw = null, fov = 58 } = {}, dt = 1 / 60) {
@@ -332,7 +332,9 @@ export const cam = {
         // off for every other shot (cutscenes, the title, Lulu's eyes). In a talk shot: toward the middle of the pair (ci/camfix)
         if (SEEF.f === ctx.frames && ctx.camera) { const ps = (tw > 0.3 || cam.postSeeOn) && cam.postSee; SEE.set(ctx.camera.position, ps ? cam.postSee : SEEF.who, ps ? cam.postSeeR || 0 : 0); } else SEE.off();
         // (ci/lookpass: a passer-by right at the lens on foot is left out of the picture — core/lensfolk.js; never a talk shot)
-        lensFolk(SEEF.f === ctx.frames && SEEF.free && ctx.camera && !(tw > 0.3 || cam.postSeeOn) ? ctx.camera.position : null, SEEF.who);
+        //  (…and, a scripted shot that names its people — opts.cast —: nobody walks through between the lens and them)
+        const cast = SEEF.castF === ctx.frames ? SEEF.cast : null;
+        lensFolk(SEEF.f === ctx.frames && (SEEF.free || cast) && ctx.camera && !(tw > 0.3 || cam.postSeeOn) ? ctx.camera.position : null, SEEF.who, cast);
     },
     /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
     post: null,

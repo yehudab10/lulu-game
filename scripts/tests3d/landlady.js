@@ -98,7 +98,13 @@ module.exports = {
     // ── 💎 Mrs. Luxenbaum ──
     const auction = async () => { await g(`(${D}.close(), ${D}.openRival("auction"), 1)`); await near(3.6); await t.until(`(__lulu3d.ctx.landlady.debug.W.p || []).length === 2`, "both of them", 20000); return g(`(() => { const o = ctx.landlady.open; return { id: o.home, v: o.value }; })()`); };
     const a = await auction(), c2 = await coins();
-    await g(`(${D}.talk(), 1)`);
+    await g(`(${D}.talk(), 1)`); await t.frames(45);
+    // (three people: Lulu was half out of an upright picture; and a speaker right at the lens, left out of the frame, was drawn as the wall behind them)
+    const three = await g(`(() => { ctx.camera.updateMatrixWorld(); return [ctx.foot.pos, ...${D}.W.p.map(c => c.p.obj.position)].map(o => { const q = ctx.camera.position.clone().set(o.x, 1.3, o.z).project(ctx.camera); return +q.x.toFixed(2); }); })()`);
+    t.check("the auction: all three of them are in the picture", three.every(x => Math.abs(x) < 0.9), JSON.stringify(three));
+    t.check("a speaker left out at the lens still has a face in their portrait", await t.L(`(async () => { const { portrait } = await import("./js/core/portrait.js"), ctx = __lulu3d.ctx, p = ctx.landlady.debug.W.p[1].p, L = []; p.obj.traverse(m => { if (m.isMesh) L.push([m, m.layers.mask]); });
+      const r = ctx.renderer, was = r.render; let drew = false; for (const [m] of L) m.layers.mask = 0; r.render = function (...a) { drew = L.every(([m]) => m.layers.mask === 1); return was.apply(this, a); };
+      try { portrait("Somebody", { person: { obj: p.obj, limbs: p.limbs } }); } finally { r.render = was; } const back = L.every(([m]) => m.layers.mask === 0); for (const [m, k] of L) m.layers.mask = k; return drew && back; })()`));
     let bids = 0; while (bids < 30 && await say(/^\W*Bid/)) { if (!bids) await t.shot("auction"); bids++; }
     await over();
     const paid = c2 - await coins();

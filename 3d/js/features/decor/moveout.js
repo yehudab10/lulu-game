@@ -121,7 +121,7 @@ export function build(rt, B) {
         col("boxes", bx0 - 0.3, bx0 + 1.3, bz0 - 0.3, bz0 + 0.3);
         sign(rt, ["LULU'S THINGS 📦", byDoor ? "FRAGILE — GOOD LUCK" : "FOR MY OWN PLACE"], { w: 0.9, h: 0.3, bg: "#FFF8E1", fg: "#6D4C41", font: 50 }, bx0 + 0.5, Math.min(1.2, 0.36 * Math.ceil(shown / 3)) + 0.22, bz0 + 0.23);
         M.boxes = shown; M.at = { x: bx0 + 0.5, z: bz0 - 0.75 };
-        rt.hot({ id: "boxes", x: M.at.x, z: M.at.z, r: 1.0, label: "📦 Your things", action: r => r.say("Lulu", boxLine(items), { emoji: "📦" }) });
+        rt.hot({ id: "boxes", x: M.at.x, z: M.at.z, r: 1.0, label: "📦 Look through your things", action: r => r.say("Lulu", boxLine(items), { emoji: "📦" }) });
     }
     // ── 1 · the realtor's flyer on the fridge (the fridge's front: KCX + 2.5, z ≈ bz + 0.8) ──
     if (vis("flyer")) M.props.push(sign(rt, ["🏡 MIDWOOD HOMES", "YOUR FUTURE", "STARTS HERE!"], { w: 0.34, h: 0.44, bg: "#E1F5FE", fg: "#01579B", font: 54 }, KCX + 2.38, 1.5, bz + 0.79));

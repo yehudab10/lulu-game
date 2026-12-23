@@ -23,8 +23,9 @@ const covers = (c, h, p) => {
 const inScene = o => { let p = o; while (p.parent) p = p.parent; return !!p.isScene; };
 const out = (o) => o.traverse(m => { if (m.isMesh || m.isSkinnedMesh || m.isSprite) { HID.push([m, m.layers.mask]); m.layers.mask = 0; } });
 const HID = [], _v = new THREE.Vector3();      // [mesh, its layers mask] pairs left out this frame
-/** Put back last frame's, then (cam + her given) leave out this frame's. → how many are out. */
-export function lensFolk(cam, her) {
+/** Put back last frame's, then (cam + her given) leave out this frame's. → how many are out.
+ *  cast: a scripted shot's people ([{ x, z }]: camera.js › cinematic's opts.cast): they stay, and nobody stands in front of any of them. */
+export function lensFolk(cam, her, cast = null) {
     for (const [m, mask] of HID) m.layers.mask = mask;
     HID.length = 0;
     if (!cam || !her) return 0;
@@ -34,7 +35,8 @@ export function lensFolk(cam, her) {
         if (String(o.userData.personKey || "").startsWith("luluPerson")) continue;
         o.getWorldPosition(_v);
         if (Math.hypot(_v.x - her.x, _v.z - her.z) < LENS_FOLK.near) continue;
-        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.gone && !covers(cam, her, _v)) continue;
+        if (cast && cast.some(q => Math.hypot(_v.x - q.x, _v.z - q.z) < 0.4)) continue;
+        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.gone && !covers(cam, her, _v) && !(cast && cast.some(q => covers(cam, q, _v)))) continue;
         out(o);
     }
     for (const r of PROPS) {

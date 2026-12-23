@@ -221,7 +221,7 @@ export const CAGE = {
     caught: 0.6,                    // (the sim) security walks her out into the cops' arms this often
     forget: 0.012,                   // the casino forgets slowly (security keeps her photo): − this alert a real day
     charge: "CASINO CAGE ROBBERY (COUNT NIGHT)",
-    btn: "🚪 The cage's side door",
+    btn: "🚪 Try the cage's side door",
     opts: ["👀 Case the cage", "🤫 The count cart (side door)", "🗣️ \"Gaming Commission. Surprise audit.\"", "🃏 Feivel owes the Don", "↩️ Not now"],
     fatL: ["*through the bars* …stacks. Count night. They're counting it ALL.", "The count cart's out. It's piled like a wedding cake."],
     thinL: ["Change for the slots. Not tonight — the count's another night.", "A float and Mr. Weintraub's crossword. Count night is when it's fat."],
@@ -367,7 +367,7 @@ export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8, breaki
 
 // ── lines (the game's voice: never a pop-up — the keeper, Lulu, the victim, people) ──
 export const LINES = {
-    tillBtn: "🧾 The till",
+    tillBtn: "🧾 Eye the till",
     caseBtn: "👀 Case the till",
     case: {
         // {till} = coins in it now, {who} = the keeper, {mood} = how alert he is

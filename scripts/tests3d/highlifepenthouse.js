@@ -118,8 +118,9 @@ module.exports = {
       if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "wallstGrill"`, "in the Grill", 60000)) {
         await t.frames(20);
         await g(`(() => { const r = __interiors.room; ctx.highlife.evening.diners(r); ctx.highlife.evening.sitDown(r, true); ctx.highlife.evening.folder(r, true); return true; })()`);
+        await t.frames(20);          // (measured on the same frame it caught her still standing, 0.86, or already down, 0.49: seated her hips are at 0.44–0.49 and the picture is right: on the chair, feet on the floor)
         const hy = await g(`(() => { const r = __interiors.room, H = r.lulu.bones && (r.lulu.bones.Hips || r.lulu.bones.Lap); if (!H) return null; const v = H.getWorldPosition(r.lulu.obj.position.clone()); return v.y; })()`);
-      t.check(`…ON the chair, among the diners (her lift ${await g(`ctx.highlife.evening.EV.seatY`)}; hips at ${hy == null ? "?" : hy.toFixed(2)} once seated)`, hy != null && hy >= 0.5 && await g(`!!__interiors.room.byId.hlCousin`));
+      t.check(`…ON the chair, among the diners (her lift ${await g(`ctx.highlife.evening.EV.seatY`)}; hips at ${hy == null ? "?" : hy.toFixed(2)} once seated)`, hy != null && hy >= 0.4 && hy < 0.75 && await g(`!!__interiors.room.byId.hlCousin`));
       t.check("Lulu sits at the round table, the cheque's folder in front of her", await g(`!!(__interiors.room.luluPose && __interiors.room.luluPose.sit && __interiors.room.data.hlFolder && __interiors.room.data.hlFolder.visible)`));
         await t.L(`import("./js/core/dialog.js").then(m => { for (let k = 0; k < 6 && m.isOpen(); k++) { m.dialogFastForward(); m.closeDialog(); } return true; })`);
         await t.frames(160); await t.shot("dinner-sideways");

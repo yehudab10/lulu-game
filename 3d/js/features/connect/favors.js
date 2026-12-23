@@ -6,7 +6,7 @@
 // A FAVOR: { id, room + who (the room's person: talk.js › VOICES), by (how the Map names them), tier (leads.js), pin (where to go) ·
 //   back (their own place, by town) · on + if: the event that does it · been(c): she had done it before anybody asked: never asked ·
 //   when(c) · ask: what they say · name, hint: the Map's two lines · said: what they say when she's back · did: "Lulu {did}" (the block
-//   hears it) · give: { boost } or { offer } (index.js › the effects). Never coins. }
+//   hears it; one thing at a time from one person) · give: { boost } or { offer } (index.js › the effects). Never coins. }
 // At most TUNE.open wait at once, each is asked once in a life, nobody nags. PURE (rows + picking): talkrules runs it in Node.
 export const TUNE = { open: 2, gap: 240, roll: 0.7 };      // waiting at once · s between two asks · how often a person who has one asks
 
@@ -44,6 +44,31 @@ export const FAVORS = [
         ask: "You fly to Israel? At the end of the shuk there's Kilo & Sons. Halva by the CARTON. Bring some home. Everybody here will buy.",
         name: "Halva by the carton", hint: "Kilo & Sons, the end of the shuk in Jerusalem; declare it at JFK",
         said: "I heard you brought it! By the CARTON! My wife ate one in the car. The BOX. Go to the back, they're making you a plate.", did: "brought halva home by the carton", give: { boost: "fed" } },
+    // ── the second thing (asked once the first one is over) + people with one of their own ──
+    { id: "bed", room: "lanes", by: "Sheldon at the Lanes", tier: 2, pin: "jfk:hotel", back: { midwood: "midwood:lanes" }, on: "hotel:sleep", been: c => c.stat("hotelNights") > 0,
+        ask: "My wife wants a night at the TKA Hotel. By the RUNWAY. I like quiet. Sleep there once. Tell me, does the bed shake?",
+        name: "Does the bed shake?", hint: "the TKA Hotel: sleep one night, tell Sheldon",
+        said: "It hums? Like a refrigerator? …I LOVE a refrigerator. I'm booking it. Next lane's on me. The shoes too.", did: "slept by the runway to see if the bed shakes", give: { offer: { kind: "waive", where: "lanes", max: 12, days: 14, say: "🎳 on Sheldon", wait: "a lane and shoes, on Sheldon" } } },
+    { id: "door", room: "police", by: "the desk officer", tier: 2, pin: "midwood:manhattanQ", back: { midwood: "midwood:precinct", lakewood: "lakewood:precinct" }, on: "subway:old", been: c => c.been("fv:door"),
+        ask: "My grandfather swept a station they closed in 1945. In the city, end of the Broadway platform, a little door. Knock three times.",
+        name: "The little door", hint: "the Q to Manhattan, the Broadway stop: the far end of the platform, three knocks",
+        said: "It's still CLEAN? …That was his whole life, that floor. Thank you. Your next small fine? I dropped it. Behind the radiator.", did: "found the station the desk officer's grandfather used to sweep", give: { offer: { kind: "waive", where: "police", max: 60, days: 14, say: "🚓 behind the radiator", wait: "one small fine, waived" } } },
+    { id: "lab", room: "phonestore", by: "Dovi at Kumquat", tier: 2, pin: "hw:campus", back: { midwood: "phonestore:kumquat" }, on: "campus:lab", if: e => e.in === true, been: c => c.been("fv:lab"),
+        ask: "There's a LAB at the Park. I'm not allowed. NOBODY's allowed. Somebody always leaves a badge at the Pith. I didn't say anything.",
+        name: "What's in the lab?", hint: "Kumquat Park: get into the lab wing and out again, then tell Dovi",
+        said: "You were IN there? What does it smell like? …Oranges and worry. I KNEW it. Wear my badge. The good one.", did: "got into the Kumquat lab and told Dovi what it smells like", give: { boost: "charm" } },
+    { id: "sign", room: "hospital", by: "the front desk at the hospital", tier: 2, pin: "hw:jfk", back: { midwood: "midwood:hospital", lakewood: "lakewood:hospital" }, on: "sem:sign", been: c => c.been("fv:sign"), when: c => c.been("israel"),
+        ask: "My niece is in Jerusalem for the year. She says the school is called Midreshet TEQUILA. Go look at the sign for me. Please.",
+        name: "Midreshet WHAT?", hint: "Jerusalem, across from the shuk: read the sign on the gate",
+        said: "It's a lady's NAME? She gave them the building? …I can breathe. Your next bill is on my desk. Under everything.", did: "went to Jerusalem and read a sign for a worried aunt", give: { offer: { kind: "waive", where: "hospital", max: 100, days: 30, say: "🏥 under the desk", wait: "one hospital bill, waived" } } },
+    { id: "card", room: "arcade", by: "the arcade", tier: 2, pin: "hw:jfk", back: { midwood: "midwood:arcade" }, on: "jlmdo:postcard", if: e => e.phase === "posted", been: c => c.been("fv:card"), when: c => c.been("israel"),
+        ask: "Nobody sends a postcard anymore. In Jerusalem there's still a mailbox! Send one to anybody. Tell me it went in.",
+        name: "One real postcard", hint: "Jerusalem: buy a postcard, write it, drop it in the mailbox",
+        said: "Did it make the sound? The CLUNK? …Ahh. That's the sound of somebody getting mail. Sit. I made kugel. I always made kugel.", did: "mailed a real postcard from Jerusalem", give: { boost: "fed" } },
+    { id: "hotdog", room: "shopsPizza", by: "the pizza man", tier: 1, pin: "midwood:coneyQ", back: EGGS, on: "coney:food", been: c => c.been("fv:hotdog"),
+        ask: "Frieda, at Coney Island. She sells hot dogs. People take a TRAIN for it. Buy something. Don't tell her I sent you.",
+        name: "Spying on Frieda", hint: "Coney Island: buy something at her stand, tell the pizza man",
+        said: "And there was a LINE? In the wind? With the seagulls? …I need a seagull. Eat, eat. You've been in the field.", did: "went to Coney Island to spy on Frieda's hot dogs", give: { boost: "fed" } },
 ];
 export const favorById = id => FAVORS.find(f => f.id === id) || null;
 export const backPin = (f, town) => f.back[town] || f.back.midwood || "";
@@ -54,7 +79,7 @@ export function pickFavor(o) {
     const here = FAVORS.filter(f => f.room === o.room), st = f => (o.book[f.id] || {}).st;
     const back = here.find(f => st(f) === "did");
     if (back) return { f: back, back: true };
-    if (o.ask === false || Object.values(o.book).filter(b => b.st !== "over").length >= TUNE.open) return null;
+    if (o.ask === false || here.some(f => st(f) === "asked") || Object.values(o.book).filter(b => b.st !== "over").length >= TUNE.open) return null;
     const ask = here.find(f => { try { return !st(f) && f.tier <= o.tier && !f.been(o.c) && (!f.when || !!f.when(o.c)); } catch (e) { return false; } });
     return ask ? { f: ask } : null;
 }

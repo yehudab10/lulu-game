@@ -64,7 +64,7 @@ LOBBY_BUILDERS.push((rt, B, I) => {
     B.box(0.45, 0.06, 0.45, "#455A64", x, 0.45, z); B.box(0.45, 0.45, 0.05, "#455A64", x, 0.68, z - 0.22);
     B.col("expChair", x - 0.25, x + 0.25, z - 0.27, z + 0.25);
     try { rt.person("expediter", "npcMan", { x, z: z + 0.02, ry: 0.6 }, { name: SL.expediter.name, colors: { Top: "#3E2723", Bottom: "#212121", Hair: "#212121" }, pose: { sit: true }, y: 0.05, faceLulu: false, collide: false }); } catch (e) { /* model */ }
-    rt.hot({ id: "expediter", x: x - 0.1, z: z + 0.75, who: "expediter", r: 0.7, label: `${SL.expediter.emoji} ${SL.expediter.name}`, action: r => expediter(r, I.town) });
+    rt.hot({ id: "expediter", x: x - 0.1, z: z + 0.75, who: "expediter", r: 0.7, label: `${SL.expediter.emoji} Talk to ${SL.expediter.name}`, action: r => expediter(r, I.town) });
     // the notice board: once she's seen it, the paving notice is the first thing she reads
     const board = rt.hots.find(h => h.id === "board");
     if (board) board.action = async r => {

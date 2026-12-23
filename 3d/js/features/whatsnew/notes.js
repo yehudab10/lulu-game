@@ -19,6 +19,7 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "car-lots", date: "2026-12-23", kind: "small", emoji: "🏎️", title: "Sal wants to show you around", where: "hw:mazelati",
         text: "Walk into Mazelati: coffee, a very big engine, opinions about your car. Then take one up to the Lookout. Don't scratch it." },
+    { id: "favors-more", date: "2026-12-23", kind: "small", emoji: "🚪", title: "The little door in the subway", text: "Six more people want something. One needs you to find a station that closed in 1945. Knock three times." },
     { id: "road-places", date: "2026-12-23", kind: "small", emoji: "🌉", title: "The highway has places now",
         text: "A tunnel that echoes, a bridge over Cholent Creek, a train overhead, and one very large pickle. Take the long way. Honk." },
     { id: "road-feel", date: "2026-12-23", kind: "small", emoji: "🚗", title: "Your car feels like a car",

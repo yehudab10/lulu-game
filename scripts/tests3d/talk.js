@@ -129,7 +129,8 @@ module.exports = {
     t.check("eggs picked: now the Map leads back to him", await g(`(() => { const h = ctx.talk.heard()[0]; return /^Tell/.test(h.name) && /:pizza$/.test(h.pin); })()`));
     const back = await pizza();
     t.check(`he hears it: "${back.slice(0, 50)}…", and she eats first`, /YOURSELF/.test(back) && await g(`ctx.perks.has("fed")`) && (await coins()) === cf);
-    t.check("…it's over, and the block knows", (await pizza()) === "" && await g(`!!ctx.talk.has("favor") && !ctx.talk.carrying().length`));
+    t.check("…it's over, and the block knows", await g(`!!ctx.talk.has("favor") && !ctx.talk.carrying().length`));
+    t.check("…the next time he wants something else (Frieda's hot dogs), and only once", /Frieda/.test(await pizza()) && (await pizza()) === "");
 
     // ── never in Dina's mode ──
     t.check("nothing in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = [ctx.talk.on, ctx.talk.tell("house"), ctx.talk.line("ima", { lead: true })]; ctx.G.mode = m; return !r[0] && !r[1] && !r[2]; })()`));

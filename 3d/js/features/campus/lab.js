@@ -51,7 +51,7 @@ CAFE_HOOKS.push(rt => {
     const card = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.09, 0.005, 0.13)), B); card.position.set(4.25, 0.765, -1.4); card.rotation.y = 0.4; rt.add(card);
     const strap = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.02, 0.004, 0.36)), rt.own(new THREE.MeshStandardMaterial({ color: "#ff8a3d" }))); strap.position.set(4.12, 0.764, -1.2); strap.rotation.y = 0.9; rt.add(strap);
     rt.data.badge = card; card.visible = strap.visible = !hasBadge();
-    rt.hot({ id: "badge", x: 4.0, z: -2.3, r: 1.1, label: "🪪 A badge left on the table", enabled: () => !hasBadge(), action: async r2 => {
+    rt.hot({ id: "badge", x: 4.0, z: -2.3, r: 1.1, label: "🪪 Take the badge left on the table", enabled: () => !hasBadge(), action: async r2 => {
         const i = await r2.choose("", "A Kumquat badge, face down. GIL · ENGINEERING. Gil is at the counter, arguing about orange.", ["🤏 Pocket it", "Leave it"], { emoji: "🪪", color: "#455a64" });
         if (i !== 0) return null;
         if (roll("borrow") < R.LEAK.borrowRisk) {
@@ -113,7 +113,7 @@ function buildLab(rt) {
     rt.person("eng1", "npcMan", { x: -4.6, z: -1.2, ry: -Math.PI / 2 }, { name: "Gil (engineering)", colors: { Top: "#f4f1ea", Bottom: "#37474f" } });
     rt.person("eng2", "npcWoman", { x: 4.4, z: 1.8, ry: Math.PI / 2 }, { name: "Dr. Hadas (the lab)", colors: { Top: "#f4f1ea", Bottom: "#263238" } });
     rt.every(9, 14, r2 => { const s = r2.byId[Math.random() < 0.5 ? "eng1" : "eng2"]; if (s && !r2.busy) r2.bubble(["Drop 4,112. Still fine. Drop 4,113…", "If it leaks, we ALL go to the Pith. Forever.", "Did anyone see my badge? I had it at lunch.", "Thinner. No. THINNER."][Math.floor(Math.random() * 4)], s.p.obj, 2.6); });
-    rt.hot({ id: "cloth", x: 0, z: -0.3, r: 1.3, label: () => (R.onPlinth(S(), week()) ? "🔬 The thing under the cloth" : "🔬 An empty plinth"), action: r2 => clothMenu(r2) });
+    rt.hot({ id: "cloth", x: 0, z: -0.3, r: 1.3, label: () => (R.onPlinth(S(), week()) ? "🔬 Look at the thing under the cloth" : "🔬 Look at the empty plinth"), action: r2 => clothMenu(r2) });
     rt.hot({ id: "gil", x: -3.4, z: -1.2, r: 1.2, who: "eng1", label: "💬 Talk to Gil", action: r2 => r2.say("Gil (engineering)", hasBadge() ? "Wait, you have a badge? …Huh. So do I. Somewhere. Have you seen it?" : "Visitors aren't allowed in here. Are you a visitor? You look like a visitor. I'm not good with faces.", { emoji: "🔬", color: "#455a64", person: r2.byId.eng1 }) });
 }
 async function clothMenu(rt) {
@@ -245,9 +245,9 @@ hook("hud", dt => {
 on("run:start", () => { if (LABF.moti) { LABF.moti.p.obj.removeFromParent(); LABF.moti = null; } });
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ r: 2.2, door: { w: 1.6 }, short: "GATE", pos: () => (LABF.api && LABF.api.campusOn() && herPos() ? gateAt() : null), label: () => (hasBadge() ? "🪪 The badge gate" : "🔒 The badge gate"), act: () => gate() });
-    ctx.foot.addSpot({ r: 2.6, door: true, short: "LAB", pos: () => (LABF.api && LABF.api.campusOn() && herPos() ? doorAt() : null), label: "🔬 The lab wing", act: () => labDoor() });
-    ctx.foot.addSpot({ r: 2.4, short: "MOTI", pos: () => (LABF.moti && herPos() ? { x: LABF.moti.p.obj.position.x, z: LABF.moti.p.obj.position.z } : null), label: () => (S().has ? "🕶️ Moti (Kvetchgadget)" : "🕶️ A guy in a parking lot"), act: () => moti() });
+    ctx.foot.addSpot({ r: 2.2, door: { w: 1.6 }, short: "GATE", pos: () => (LABF.api && LABF.api.campusOn() && herPos() ? gateAt() : null), label: () => (hasBadge() ? "🪪 Go through the badge gate" : "🔒 Try the badge gate"), act: () => gate() });
+    ctx.foot.addSpot({ r: 2.6, door: true, short: "LAB", pos: () => (LABF.api && LABF.api.campusOn() && herPos() ? doorAt() : null), label: "🔬 Go in the lab wing", act: () => labDoor() });
+    ctx.foot.addSpot({ r: 2.4, short: "MOTI", pos: () => (LABF.moti && herPos() ? { x: LABF.moti.p.obj.position.x, z: LABF.moti.p.obj.position.z } : null), label: () => (S().has ? "🕶️ Talk to Moti (Kvetchgadget)" : "🕶️ Talk to a guy in a parking lot"), act: () => moti() });
 });
 export function wireLab(api) { LABF.api = api; }
 export const labApi = {
