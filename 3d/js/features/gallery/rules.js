@@ -31,9 +31,27 @@ const pickW = (list, u) => { let s = u * list.reduce((n, r) => n + r.w, 0); for 
 /** One step of the art world: → { by, id, f } | null. artists: [ids], owns: a Set of the ones she has, R: () → 0…1. */
 export function step(artists, owns, R) { if (R() >= TUNE.chance) return null; const by = pickW(artists.map(a => ({ a, w: owns.has(a) ? TUNE.own : 1 })), R()).a, n = pickW(NEWS, R()); return { by, id: n.id, f: n.f }; }
 export const newAsk = (F, f) => clamp((F || 1) * f, TUNE.ask), newV = (v, f) => clamp((v || 1) * f, TUNE.v);
+/** The crooked side. `cap`: nobody pays more than this for a thing without papers (a copy, a stolen one), whatever it would be worth: that is what keeps it pocket money. */
+export const CROOK = {
+    copy: { share: 0.06, min: 150 },
+    pass: { share: 0.49, cap: 1500, p0: 0.25, dp: 0.2, life: 0.04, cool: 6, max: 0.9, fine: 900, back: 1.6 },      // p: he looks closely. Each one passed lately: +dp (a sixth step forgets one), each one ever: +life
+    swap: { hold: 3.4, hung: 0.12, hidden: 0.06, forget: 16 },
+    envelope: { n: 1200, p: 0.4, up: 1.25, down: 0.6 },
+    theft: { p: 0.035, gap: 25, least: 2000, back: [4, 12], ransom: 0.15 },
+    ins: { share: 0.05, steps: 40, pays: 0.8, here: 0.8, away: 0.35, again: 0.15, fine: 0.1 },
+};
+export const copyPrice = price => Math.max(CROOK.copy.min, round(price * CROOK.copy.share));
+export const noPapers = (price, u) => Math.floor(Math.min(price * CROOK.pass.share, CROOK.pass.cap) * (0.85 + 0.15 * u));
+/** The chance somebody looks closely now. lately: passed and not yet forgotten · ever: passed in all. */
+export const passP = (lately, ever) => Math.min(CROOK.pass.max, CROOK.pass.p0 + CROOK.pass.dp * lately + CROOK.pass.life * ever);
+export const cooled = (lately, steps) => Math.max(0, lately - Math.floor(steps / CROOK.pass.cool));
+export const fraudP = (away, claims) => Math.min(0.95, (away ? CROOK.ins.away : CROOK.ins.here) + CROOK.ins.again * claims);
+/** `n` copies made and passed, `wait` steps between two → her coins after it. */
+export function forge(n, wait, R, price = 3200) { let c = 0, late = 0, ever = 0; for (let i = 0; i < n; i++) { c -= copyPrice(price); if (R() < passP(late, ever)) c -= CROOK.pass.fine; else c += noPapers(price, R()); late++; ever++; late = cooled(late, wait); } return c; }
 const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 export const round = n => { const k = n >= 10000 ? 100 : n >= 1000 ? 50 : 5; return Math.max(1, Math.round(n / k) * k); };
 /** The snob's offer for a piece worth `worth`, at this step. */
+export const chance = h01;
 export const nuOffer = (worth, uid, stepNo) => Math.floor(worth * (TUNE.cut[0] + (TUNE.cut[1] - TUNE.cut[0]) * h01(`nu:${uid}:${stepNo}`)));
 export const rivalOffer = (worth, uid, stepNo) => Math.floor(worth * (TUNE.rival[0] + (TUNE.rival[1] - TUNE.rival[0]) * Math.pow(h01(`plotz:${uid}:${stepNo}`), 1.5)));
 export const eatV = (v, u) => clamp((v || 1) * (u < TUNE.eat.p ? TUNE.eat.up : TUNE.eat.down), TUNE.v);

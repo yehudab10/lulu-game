@@ -8,7 +8,7 @@ import { defineInterior } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { SHARED } from "../together/rooms.js";
 import { kit, shell, sign } from "../wallst/kit.js";
-import { ROOM, NAME, PIECE, PIECES, ARTISTS, POSTCARD, NU, GERSHON, TULLY, L } from "./data.js";
+import { ROOM, NAME, PIECE, PIECES, ARTISTS, POSTCARD, NU, GERSHON, TULLY, C, L } from "./data.js";
 import { ArtSet, outer } from "./make.js";
 import { S, has, take, places, loose, artOn } from "./own.js";
 import { Shot, stepAside } from "./lens.js";
@@ -17,6 +17,7 @@ import { slip } from "./slip.js";
 import { ask, mood, latest, sayNews, headline } from "./market.js";
 import { fromDesk, sellable } from "./sell.js";
 import * as Opening from "./opening.js";
+import { zlata, copyOf, swap } from "./crook.js";
 
 export const RM = { W: 20, D: 15, H: 4.4 };
 export const R = { rt: null, err: null, up: 1, force: {} };
@@ -65,7 +66,7 @@ function* steps(rt) {
     // ✋
     const near = i => { const p = PIECE[i.id], nx = Math.sin(i.ry), nz = Math.cos(i.ry), d = p.kind === "wall" ? 1.05 : (p.d || p.w) / 2 + 0.75; return { x: i.x + nx * d, z: i.z + nz * d }; };
     for (const i of A.items) { if (i.id === "bench") continue; const q = near(i), p = PIECE[i.id]; rt.hot({ id: "p:" + i.id, x: q.x, z: q.z, r: p.kind === "wall" ? 1.0 : 1.15, label: () => (has(i.id) && R.sold0.has(i.id) ? "🔴 Somebody bought this one. Me." : i.id === "ext" ? "Look at the fire extinguisher" : i.id === "ficus" ? "Look at the plant" : `Look at ${p.title}`), action: r => view(r, i) }); }
-    const b = A.items.find(i => i.id === "bench"); rt.hot({ id: "p:bench", x: b.x, z: b.z - 0.85, r: 1.2, label: () => (has("bench") ? "🔴 My bench" : "Sit down on the bench"), action: r => bench(r, b) }); rt.hot({ id: "nu", who: "nu", x: dx, z: dz - 0.95, r: 1.25, label: "💬 Mr. Nu", action: desk }); rt.hot({ id: "cards", x: dx - 2.1, z: dz - 0.8, r: 0.85, label: `💌 Postcards · ${POSTCARD.price} 💰`, action: postcards }); Opening.setup(rt, layout()); if (!S.kugel && !has("kugel") && Opening.OP.n == null && S.visits >= 1 && (R.force.tully || Math.random() < 0.6)) rt.wait(9).then(() => tully(rt)).catch(e => console.error("[gallery] tully", e)); rt.hot({ id: "gershon", who: "gershon", track: true, r: 1.1, label: "💬 The man in the scarf", action: r => r.say(GERSHON.name, pick(has("ext") ? L.gershonSold : L.gershon), { emoji: GERSHON.emoji, color: GERSHON.color, person: r.byId.gershon }) });
+    const b = A.items.find(i => i.id === "bench"); rt.hot({ id: "p:bench", x: b.x, z: b.z - 0.85, r: 1.2, label: () => (has("bench") ? "🔴 My bench" : "Sit down on the bench"), action: r => bench(r, b) }); rt.hot({ id: "nu", who: "nu", x: dx, z: dz - 0.95, r: 1.25, label: "💬 Mr. Nu", action: desk }); rt.hot({ id: "cards", x: dx - 2.1, z: dz - 0.8, r: 0.85, label: `💌 Postcards · ${POSTCARD.price} 💰`, action: postcards }); zlata(rt); Opening.setup(rt, layout()); if (!S.kugel && !has("kugel") && Opening.OP.n == null && S.visits >= 1 && (R.force.tully || Math.random() < 0.6)) rt.wait(9).then(() => tully(rt)).catch(e => console.error("[gallery] tully", e)); rt.hot({ id: "gershon", who: "gershon", track: true, r: 1.1, label: "💬 The man in the scarf", action: r => r.say(GERSHON.name, pick(has("ext") ? L.gershonSold : L.gershon), { emoji: GERSHON.emoji, color: GERSHON.color, person: r.byId.gershon }) });
     rt.every(9, 16, r => { const g = r.byId.gershon; if (g && g.p.idleClip) g.p.idleClip("nod"); }); rt.every(22, 36, r => { if (!ctx.dialogOpen && !r.busy && r.t > 14) r.bubble(pick(["*shh*", "It's about grief.", "Is this the art or the wall?", "I don't get it. I LOVE it.", "She's looking at the plant.", "My nephew does this. With his lunch."]), pick(R.look).rec.p.obj, 2.4); }, { first: 18 });
     rt.wait(1.1).then(() => { if (rt.disposed) return; S.visits = (S.visits | 0) + 1; saveSoon(); const n = rt.byId.nu; if (n) rt.bubble(S.own.some(o => !PIECE[o.id].post) && Math.random() < 0.5 ? pick(L.again) : S.visits === 1 ? "Nu." : pick(L.hello), n.p.obj, 2.4); if (S.visits < 3) rt.wait(4).then(() => { if (!rt.disposed && !ctx.dialogOpen) rt.bubble(pick(L.lulu), rt.lulu.obj, 2.8); }); });
 }
@@ -87,7 +88,7 @@ async function view(rt, it) {
     try {
         if (mine) { await rt.say(NU.name, pick(L.already), N_); return; }
         if (it.id === "ext") { await rt.say("Lulu", "Red. Heavy. It really holds the room.", { emoji: "💁‍♀️" }); await rt.say(NU.name, L.ext[0], N_); } if (it.id === "ficus") await rt.say(NU.name, L.ficus[0], N_);
-        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(odd ? p.title : `${p.title} · ${a.name}`, odd ? "You keep looking at it. It keeps being looked at." : it.id === "kugel" && S.kugel ? L.kugelNow : p.text, [L.ask, L.nod, L.walk], { emoji: "🎨", color: "#22222A" });
+        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(odd ? p.title : `${p.title} · ${a.name}`, odd ? "You keep looking at it. It keeps being looked at." : it.id === "kugel" && S.kugel ? L.kugelNow : p.text, (copyOf(it.id) && !S.swapped[it.id] ? [L.ask, L.nod, C.swap, L.walk] : [L.ask, L.nod, L.walk]), { emoji: "🎨", color: "#22222A" }); if (i === 2 && copyOf(it.id) && !S.swapped[it.id]) return await swap(rt, it.id); if (i === 0 && S.swapped[it.id] != null) return await rt.say("Lulu", C.own, { emoji: "💁‍♀️" });
         if (i === 1) { S.nods = (S.nods | 0) + 1; saveSoon(); if (rt.lulu.idleClip) rt.lulu.idleClip("nod"); await rt.say("", pick(L.nods), { emoji: "🧣" }); return; } if (i !== 0) return; if (odd) { await rt.say(NU.name, L[it.id][1], N_); } await price(rt, it);
     } finally { hideSlip(); shot.end(); if (!rt.disposed) { o.visible = true; o.position.x = keep.x; o.position.z = keep.z; o.rotation.y = keep.ry; } }
 }

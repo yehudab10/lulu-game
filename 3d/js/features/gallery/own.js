@@ -25,12 +25,14 @@ export function placeOf(rt) {
 /** Every place that is hers today: [{ key, name }] (a place whose list() fails says nothing about what it holds). */
 export function places() { const out = []; for (const p of PLACES) if (p.list) try { for (const q of p.list() || []) if (q && q.key) out.push(q); } catch (e) { console.error("[gallery] list", p.id, e); } return out; }
 
+/** Bought and paid for: not a copy, not one she swapped. */
+export const real = o => !o.fake && !o.hot;
 export const byU = u => S.own.find(o => o.u === u) || null;
 export const at = key => S.own.filter(o => o.k === key && !o.gone);
 /** Hers, and on nobody's wall. */
 export const loose = () => S.own.filter(o => !o.k && !o.gone);
-export const has = id => S.own.some(o => o.id === id);
-export const worthOf = o => (PIECE[o.id].post ? 0 : Math.round(o.paid * (o.v || 1)));
+export const has = id => S.own.some(o => o.id === id && real(o));
+export const worthOf = o => (PIECE[o.id].post || !real(o) ? 0 : Math.round(o.paid * (o.v || 1)));
 export function take(id, paid, more = {}) { const o = Object.assign({ u: ++S.n, id, paid, v: 1, k: null, van: 1, f: PIECE[id].kind === "wall" ? 1 : 0 }, more); S.own.push(o); saveSoon(); emit("gallery:bought", { id, price: paid, uid: o.u }); emit("stat", { id: "artBought", n: 1 }); return o; }
 const cm = v => Math.round(v * 100) / 100;
 export function hang(o, key, s) { const from = o.k; Object.assign(o, { k: key, van: 0, x: cm(s.x), y: cm(s.y || 0), z: cm(s.z), ry: Math.round(s.ry * 1000) / 1000 }); if (from !== key) S.hung = (S.hung | 0) + 1; saveSoon(); emit("gallery:hung", { uid: o.u, id: o.id, key }); }

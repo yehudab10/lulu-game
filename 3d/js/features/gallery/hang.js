@@ -57,12 +57,12 @@ const P2 = () => !!(HG.place && HG.place.guest);
 export function draw() {
     const rt = HG.rt; if (HG.set) { HG.set.dispose(); HG.set = null; } if (!rt || rt.disposed || !HG.place) return; const list = shown();
     rt.hots = rt.hots.filter(h => !String(h.id).startsWith("art:")); rt.cols = rt.cols.filter(c => !String(c.id).startsWith("art:"));
-    if (list.length) { HG.set = new ArtSet(list.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, eaten: !!o.e, lamp: true, uid: o.u }))); rt.set.add(HG.set.group); }
+    if (list.length) { HG.set = new ArtSet(list.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, eaten: !!o.e, copy: !!o.fake, lamp: true, uid: o.u }))); rt.set.add(HG.set.group); }
     for (const o of list) {
         const p = PIECE[o.id], nx = Math.sin(o.ry), nz = Math.cos(o.ry), out = p.kind === "wall" ? 0.8 : foot(o.id, 0).hz + 0.6; if (p.kind === "floor") { const f = foot(o.id, o.ry); rt.cols.push({ id: "art:" + o.u, x0: o.x - f.hx, x1: o.x + f.hx, z0: o.z - f.hz, z1: o.z + f.hz, on: true }); }
         rt.hot({ id: "art:" + (o.u != null ? o.u : o.id), x: o.x + nx * out, z: o.z + nz * out, r: p.kind === "wall" ? 1.05 : 1.2, label: () => (P2(o) ? `Look at ${p.title}` : `Look at my ${p.post ? "postcard" : p.title}`), enabled: () => !HG.carry, action: r => touch(r, o) });
     }
-    crate();
+    crate(); for (const f of DRAWN) try { f(rt, HG.place); } catch (e) { fail("drawn", e); }
 }
 /** The parcel by the door: what is hers and hangs nowhere. */
 function crate() {
@@ -80,7 +80,7 @@ export function choosePiece(rt, list, title) {
     return new Promise(res => {
         let got = null, open = true; const done = u => { if (!open) return; got = u; open = false; H.hideScreen(); };
         rt.runMode({
-            start() { H.showScreen(`<div class="art-pick"><h3>${title}</h3><div class="art-grid">${list.map(o => `<button class="art-card" data-u="${o.u}"><span class="pic"></span><span>${PIECE[o.id].title}</span></button>`).join("")}</div></div>`, [{ label: `Never mind ${glyph("back")}`, cls: "alt", action: () => done(null) }], { onBack: () => done(null), cls: "icons" }); const cards = [...H.screenCard().querySelectorAll(".art-card")]; for (const b of cards) b.addEventListener("click", () => done(+b.dataset.u)); let i = 0; const more = () => { const b = cards[i++]; if (!b || !open) return; const t = thumb(byU(+b.dataset.u).id); if (t) b.querySelector(".pic").innerHTML = `<img alt="" src="${t}">`; setTimeout(more, 0); }; more(); HG.open = done; },
+            start() { H.showScreen(`<div class="art-pick"><h3>${title}</h3><div class="art-grid">${list.map(o => `<button class="art-card" data-u="${o.u}"><span class="pic"></span><span>${PIECE[o.id].title}</span></button>`).join("")}</div></div>`, [{ label: `Never mind ${glyph("back")}`, cls: "alt", action: () => done(null) }], { onBack: () => done(null), cls: "icons" }); const cards = [...H.screenCard().querySelectorAll(".art-card")]; for (const b of cards) b.addEventListener("click", () => done(+b.dataset.u)); let i = 0; const more = () => { const b = cards[i++]; if (!b || !open) return; const t = thumb((list.find(o => o.u === +b.dataset.u) || {}).id); if (t) b.querySelector(".pic").innerHTML = `<img alt="" src="${t}">`; setTimeout(more, 0); }; more(); HG.open = done; },
             update(r, dt, P) { if (open && (!H.screenOpen() || !H.screenCard().querySelector(".art-pick"))) open = false; if (open) H.menuInput(P); return !open; },
             stop() { if (open) { open = false; H.hideScreen(); } HG.open = null; res(got); },
         });
@@ -141,7 +141,7 @@ function nail(rt, s) {
 }
 
 // ── a piece that hangs ──
-export const MORE = [];      // (later steps: fns(rt, o) → [{ label, act }] | null — sell it, its papers…)
+export const MORE = [], DRAWN = [];      // DRAWN: fns(rt, place) after the room's art was drawn (theft.js: the clean square)      // (later steps: fns(rt, o) → [{ label, act }] | null — sell it, its papers…)
 async function touch(rt, o) {
     const P = HG.place, p = PIECE[o.id], a = ARTISTS[p.by], floor = p.kind === "floor"; const L = rt.lulu.obj, was = { x: L.position.x, z: L.position.z, ry: L.rotation.y }, side = stepAside(rt, o, floor ? p.w : outer(o.id).w); if (!side && !floor) L.visible = false; if (rt.bubbles) rt.bubbles.clear(); const shot = new Shot(rt, () => o, { low: 0.45, side: 0.5 });
     const free = !P.guest && P.edit, rest = free ? loose() : [], rows = [["Leave it", null]]; if (free) { rows.unshift(["Take it down", "down"]); if (rest.length) rows.unshift(["Swap it", "swap"]); if (!floor) rows.unshift([o.f ? "Turn it right side up" : "Turn it upside down", "turn"]); rows.unshift([floor ? "Move it" : "Hang it somewhere else", "move"]); for (const f of MORE) try { for (const r of f(rt, o) || []) rows.splice(rows.length - 1, 0, [r.label, r.act]); } catch (e) { fail("more", e); } }

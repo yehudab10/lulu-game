@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "nu-gallery", date: "2026-12-23", kind: "big", emoji: "🎨", title: "Art, and a wall for it", where: "midwood:manhattanQ",
         text: "NU. opened on Broadway. The man won't say the price out loud. Buy a piece, and hang it anywhere you own. Mind which way is up." },
+    { id: "nu-mop", date: "2026-12-23", kind: "secret", emoji: "🪣", title: "The woman with the mop", hint: "Somebody at that gallery paints better than the gallery.",
+        text: "Zlata copies anything on NU.'s walls: hang it, pass it off, or swap it in while Mr. Nu reads. Thefts, an adjuster who looks." },
     { id: "known-at-home", date: "2026-12-23", kind: "small", emoji: "📌", title: "Everybody saw your picture",
         text: "Wanted? Ima heard, the pizza man heard, and Officer Knish brings the paper to your door. Offer him soup. He has a cold." },
     { id: "dreidel-store", date: "2026-12-23", kind: "small", emoji: "🖥️", title: "Dreidel sells computers", where: "dreidel",

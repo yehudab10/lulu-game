@@ -5938,6 +5938,10 @@ works only in a room that has one: she walks over (`way` = round the furniture),
 - **An evening there** (`opening.js`): `tonight()` = the evening's number or null, from the world's clock (`DAY_S`), so everybody's is the same; `OP.force` for tests (0 = none, n = that evening).
 - **A friend's walls** (`pals.js`): `ga` = `[place key, "<n base 36>,<x>,<y>,<z> cm,<ry/100>,<flags>", …]` in the party extras; `IDS` is append-only (the number is what travels). It fills in `guest()` for the built-in
   places; another feature's place gives its own `guest(rt)` → `{ key, pieces }` (`ctx.art.debug.Pals.unpack`).
+- **The crooked side.** A piece's marks: `fake: 1` (Zlata's copy) · `hot: 1` (swapped in the gallery) · `gone: { at, by, back }` (stolen from her; it keeps its `k` + place, `at()` skips it, `theft.js` draws the
+  clean square through `hang.js › DRAWN`) · `ins: step` (insured until). `own.js › real(o)` = neither fake nor hot: only those count as bought (`has`), have a worth, are stolen or insured. Everything delayed runs on
+  the event `gallery:step`. Charges are `data.js › CHARGES` through `ctx.law.addCharge / addWarrant`, stories `ctx.scandal.open({ who: "lulu" })`. Forced picks for tests: `Crook.CK.force` { pass, found, envelope, press,
+  fraud, theft, hold }.
 - `interior:enter` → `enter()` (draw, parcel, movers) · `interior:exit` → everything disposed · the `hud` hook ticks it. Events: see the contract.
 
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)

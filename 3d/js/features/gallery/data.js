@@ -78,6 +78,7 @@ for (const p of PIECES.filter(p => p.kind === "wall" && !p.solid)) PIECE["pc_" +
 export const NU = { name: "Mr. Anatole Nu", real: "Anshel Nussbaum", emoji: "🧐", color: "#37474F" };
 export const GERSHON = { name: "Gershon (just looking)", emoji: "🧣", color: "#8D6E63" };
 export const PLOTZ = { name: "Leopold Plotz III", emoji: "🎩", color: "#5E35B1" }, BLECH = { name: "Hortensia Blech", emoji: "📝", color: "#7A1F2B" }, TULLY = { name: "A man", emoji: "🍌", color: "#8D6E63" };
+export const ZLATA = { name: "Zlata (she waters the ficus)", short: "Zlata", emoji: "🪣", color: "#00796B" }, ADJ = { name: "Kalman Fingerhut, Nebech Mutual", emoji: "🔎", color: "#26A69A" };
 export const MOVERS = { a: "Motty", b: "Shmotty", emoji: "📦", color: "#5D7B3A" };
 
 export const L = {
@@ -125,11 +126,11 @@ export const L = {
     // the critic
     blechNone: ["Hortensia Blech. I review. I've reviewed your coat.", "I'm working. This is me working.", "Off the record? It's all walls."], deskNone: "She's quiet this week. It's the worst thing she does.",
     // the kugel is only human
-    tully: ["Is anybody eating this?", "*he eats it*", "It's a little dry."], tullyNu: ["Sir. That was Perel Nosh.", "…It's worth more now."], kugelNow: "Banana, noodle, egg, nail. A man from Yonkers ate it. The artist says it is finally finished.",
+    tully: ["Is anybody eating this?", "", "It's a little dry."], tullyNu: ["Sir. That was Perel Nosh.", "…It's worth more now."], kugelNow: "Banana, noodle, egg, nail. A man from Yonkers ate it. The artist says it is finally finished.",
     ateUp: "*on the phone, breathing* You ATE it? That's… that's a collaboration. It's worth nearly double. Don't brush your teeth.", ateDown: "You ate it. So what you have now is a nail. I sell those. Four coins.",
     // an opening
     openLabel: "🚪 NU. — an opening tonight", speech: ["Thank you for coming. Thank you for standing there.", b => `Tonight: ${b}. I won't explain it. I tried once. We lost a man.`, "There is one olive. Please. Look at it first."], olive: "Take the olive", oliveAte: ["You eat the olive. The room goes quiet. Somebody starts to clap.", "That was the centerpiece. It's in the catalog. It WAS in the catalog."], oliveGone: "There's a toothpick on a plate. People are photographing it.",
-    crowd: ["*a cup of warm seltzer*", "I love what it's NOT saying.", "Who's the artist? Is it the coat rack?", "I came for the olive.", "I hear he only paints on Tuesdays.", "It's giving Paramus.", "Don't look now. Actually, look now.", "Is there a bathroom? He said there's a POSITION on bathrooms."],
+    crowd: ["Is this seltzer warm on purpose?", "I love what it's NOT saying.", "Who's the artist? Is it the coat rack?", "I came for the olive.", "I hear he only paints on Tuesdays.", "It's giving Paramus.", "Don't look now. Actually, look now.", "Is there a bathroom? He said there's a POSITION on bathrooms."],
 };
 /** What the artists say, at their own opening. */
 export const ARTIST_SAYS = {
@@ -137,3 +138,30 @@ export const ARTIST_SAYS = {
     zilch: ["Lovely to see you. Is that the wall or a person?", "I'm told it's very dark. I'm told that about everything."], tzimmes: ["People ask, when will you paint something else? And I say, have you SEEN a carrot?", "My husband's outside. In the car. Since 2009."], shmuel: ["I'm nobody. Here's my card.", "How did you know it was me? The card? It's the card."], gantz: ["You're too close. Go to New Jersey. Now look.", "It's a refrigerator. Everybody says dot."],
     nosh: ["Did you eat? You look like you'd appreciate my work.", "The nail's the hard part. The nail has to believe in it."], kvass: ["Lose any socks? Take your time. I have photographs.", "They go somewhere. I've SEEN where."], hummel: ["Shh. …There. Did you hear? She's happy tonight.", "Yours at home makes a noise too. You should call it back."], stoop: ["Don't tell the hall I'm here. Any hall.", "That one's from a wedding. They're still standing. The couple."],
 };
+/** The crooked side (crook.js, theft.js). */
+export const C = {
+    hello: ["Move your feet.", "You're standing on wet.", "I've been here eleven years. He thinks my name is \"excuse me.\""],
+    spot: "You missed a spot", spotSay: ["That's not a spot. That's my signature.", "I look at these all day. With a mop, you have time. The hands on that one? A child. So I did it again, at home. Better. I fixed the elbows."],
+    ask: "You want one? I do anything on these walls. You bring nobody.", copy: "Make me a copy", nothing: "Just saying hello", which: "Which one?", price: (t, n) => `${t}. ${n}. Cash. It smells of floor cleaner for a week, that goes away.`,
+    ordered: "Come back when the floor's dry. It'll be in the bucket.", wet: "It's wet. The floor and the painting.", ready: t => `Here. ${t}. Don't thank me. Tell me it's better.`, better: "It IS better.", lulu: "It's… Zlata, it's better.", soldCopy: "You SOLD it? As HIS? …How much? I should raise my prices.",
+    // passing one
+    looks: ["He holds it to the light.", "He takes out a small glass.", "He smells it."], fine: ["…Yes. That's the hand. I'd know it anywhere."],
+    caughtNu: "This is not by them. This is BETTER than them. I've never been so insulted. Do you know what it says about the rest of the room?", caughtPlotz: "My insurance man looked at it. He said it's too good. I have never owned anything too good. The police are very interested in it. So am I.", noPapers: "No papers. So it's a different number.",
+    swap: "Swap in the copy", swapHint: "Hold it while he reads", seen: "What are you doing.", straight: "It was crooked!", straightOk: "…It IS crooked. It's meant to be. Step away.", swapDone: "The copy's on the wall. The real one's in the van. Motty didn't ask. Shmotty ASKED.", swapCaught: "TWO of them? Zlata! ZLATA, call somebody!", own: "That's MY copy. I'd be paying for my own copy.",
+    foundOut: "Mr. Nu: \"I looked at it for a week. The elbows are CORRECT. I called the police and then I sat down.\" They came for the real one.",
+    head: "LOCAL WOMAN SWAPS ART FOR BETTER ART. GALLERY OUTRAGED.", headForge: "FAKE FOUND ON BROADWAY. CRITICS PREFER IT.", headBlech: "BLECH TOOK AN ENVELOPE. \"I THOUGHT IT WAS A REVIEW COPY.\"",
+    envelope: n => `An envelope · ${n} 💰`, envelopeAsk: "For whom?", envelopeYes: "I haven't seen this. I'm putting it in my bag so I can go on not seeing it. Read me tomorrow.", envelopeNone: "You don't own anyone I could love.",
+    // the theft
+    gone: ["There was a picture there. There's a SQUARE there.", "Somebody took my art. They left the nail. Who leaves the NAIL?"], square: "The clean square", what: "A clean square where it hung. A nail. The wall is brighter there. It's almost art.", police: "Call the precinct", policeSay: "Officer Knish: \"What did it look like? …No, what did it look like if you're NORMAL?\" They'll look for it.", policeAgain: "They're looking. They have a drawing of it. The drawing's better.", claim: "Call Nebech Mutual", sure: n => `Nebech pays ${n}. Then it's theirs, if it turns up.`, leave: "Leave it", back: "Motty: \"We found it. It was in the van. It was ALWAYS in the van. Don't tell Shmotty I told you.\"", backPolice: "Officer Knish found it at a yard sale in Yonkers. They wanted six coins. Motty's bringing it.",
+    plotzHas: "That's a nice wall you have", plotzSay: t => `This? ${t}? I've had it for years. Since Tuesday. …You could buy it back.`, plotzPay: n => `Buy it back · ${n} 💰`, plotzPress: "I'm calling the police", plotzFold: "No need, no need. It was a loan. Between collectors. Your movers have it.", plotzNerve: "Call them. My grandfather WAS the police. It's in a safe place. My other wall.",
+    // the insurance
+    call: "Call somebody about it", callWho: "Who do I call?", callNu: "Mr. Nu: what's it worth?", callIns: n => `Nebech Mutual: insure it · ${n} 💰`, callStolen: "Nebech Mutual: it was stolen", insured: "Insured. Read page 40. Nobody has. We'd know.", never: "Never mind",
+    adj: ["Fingerhut. Nebech Mutual. I look at things.", "He measures the square. Then the nail. Then you.", "Where were you when it wasn't stolen? …When it WAS. I ask it both ways."], adjWhere: ["Out", "Right here", "In the bath"], adjAns: ["Out. Everybody's out. My whole job is people who were out.", "Right here. And you didn't notice a man with a fish portrait. I believe you. I've met people.", "In the bath. With the door open or closed? Don't answer. Page 40."],
+    paid: n => `${n}. Sign here. If it turns up it's ours. I hope it doesn't. I've seen the picture.`, fraudOut: "What's this parcel by the door? It says THIS SIDE UP. It's the wrong side up. …Ma'am, I found your painting.", fraudAway: "I made one call. It's hanging in another place of yours. With a LAMP on it. You left a lamp on it.",
+};
+export const CHARGES = [
+    { key: "ART FORGERY (IT WAS BETTER)", weight: 2, cop: ["The elbows were correct, ma'am. That's how we knew.", "It's a very good picture. You're under arrest."], lulu: ["It's an HOMAGE!", "I only fixed the hands!"], defense: "Your Honor, my client improved it.", court: [{ who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: the original. Exhibit B: the copy. The jury may keep Exhibit B." }, { who: "JUDGE", p: "judge", text: "The court prefers B. The court will not say that again." }] },
+    { key: "GRAND LARCENY (ONE PAINTING)", weight: 3, cop: ["You swapped it. In front of a man in a scarf.", "The one on the wall was too good. That's never happened there."], lulu: ["He was READING!", "I left them a nicer one!"], defense: "Your Honor, the gallery came out ahead.", court: [{ who: "BAILIFF", p: "bailiff", text: "The painting will take the stand. Which way is up?" }, { who: "JUDGE", p: "judge", text: "Leave it. It's better that way." }] },
+    { key: "INSURANCE FRAUD (A PARCEL BY THE DOOR)", weight: 2, cop: ["It was by the DOOR, ma'am. With your name on it.", "Mr. Fingerhut really looks."], lulu: ["I forgot I had it!", "It stole ITSELF!"], defense: "Your Honor, my client misplaced four feet of canvas.", court: [{ who: "PROSECUTOR", p: "prosecutor", text: "The claim says \"stolen.\" The parcel says \"Lulu.\"" }, { who: "JUDGE", p: "judge", text: "Page 40, counselor. Read it to her. Slowly." }] },
+    { key: "BRIBING A CRITIC", weight: 1, cop: ["She wrote that she wept. She doesn't have the ducts."], lulu: ["It was a thank-you card! A thick one!"], defense: "Your Honor, has anybody READ the reviews?", court: [{ who: "JUDGE", p: "judge", text: "The court gives this case two stars." }] },
+];
