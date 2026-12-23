@@ -38,3 +38,6 @@ Tests: `jewels`, `jewelsworn`, `jewelsstreet`, `jewelsrules`, `jewelsmoney`, `je
 
 **After the landing-1 review (fixed in landing 2):** a ring no longer counts as a new outfit for the cops or the van (`purpose/look.js › clothesKey`, checks in
 `purpose1` 4b/4c); 20,000+ coins of jewelry gives her away; what she says at the mirror is in the card (`.jw-bar .her`), never over her face.
+
+**Found on the way:** `together` failed about every second run: `openworld/ride.js` let a passenger out 0.6 s in when the driver's last packet still said "on foot"
+(reproduced on main without this branch). Fixed there (`RIDE.sat`), and `together` now forces the race. Her computer's raid is checked for real in `jewelscrook`.
