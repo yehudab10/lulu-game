@@ -80,9 +80,16 @@ async function body(t, pages) {
   // (which errand somebody runs is asked about once a second, by the doors that are open: both screens have asked)
   const T1 = await B.game(`ctx.time`), T2 = await g(`ctx.time`); await B.until(`__lulu3d.ctx.time > ${T1} + 4`, "B: 4 s in town", 60000); await A.until(`__lulu3d.ctx.time > ${T2} + 4`, "A: 4 s more", 60000);
   if (await A.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR.on)`, "A: the crowd", 60000) && await B.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR.on)`, "B: the crowd", 60000)) {
-    const ca = await g(`ctx.homes.debug.crowdShared(${T0 / 1000}, true)`), cb = await B.game(`ctx.homes.debug.crowdShared(${T0 / 1000}, true)`);
-    const ids = new Map(ca.walkers.map(w => [w[0], JSON.stringify(w)]));
-    const common = cb.walkers.filter(w => ids.has(w[0]));
+    // (features take their fronts just after a town stands, and an avenue walker picks her way by who's there: she's asked again about once a
+    //  second, and changes over when nobody can see it. So ≤ 10 s for B, who has only just arrived; then EVERY walker agrees. Before the fix they never did)
+    let ca, cb, ids, common;
+    for (let k = 0; k < 10; k++) {
+      const T1 = await g(`Math.round(ctx.worldClock.now())`) / 1000;
+      ca = await g(`ctx.homes.debug.crowdShared(${T1}, true)`); cb = await B.game(`ctx.homes.debug.crowdShared(${T1}, true)`);
+      ids = new Map(ca.walkers.map(w => [w[0], JSON.stringify(w)])); common = cb.walkers.filter(w => ids.has(w[0]));
+      if (common.every(w => ids.get(w[0]) === JSON.stringify(w))) break;
+      await B.frames(30); await A.frames(30);
+    }
     t.check(`the same walkers at the same town-local spots (${common.length} in common)`, common.length > 10 && common.every(w => ids.get(w[0]) === JSON.stringify(w)), JSON.stringify({ n: [ca.walkers.length, cb.walkers.length], differ: common.filter(w => ids.get(w[0]) !== JSON.stringify(w)).length, first: common.filter(w => ids.get(w[0]) !== JSON.stringify(w)).slice(0, 4).map(w => [ids.get(w[0]), JSON.stringify(w)]) }));
     // doors: the same ids (town:lx:lz) — door locks + porches key on them
     const da = await g(`ctx.homes.debug.HS.homes.slice(0, 8).map(h => h.id)`), db = await B.game(`ctx.homes.debug.HS.homes.slice(0, 8).map(h => h.id)`);

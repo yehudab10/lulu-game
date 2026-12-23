@@ -314,6 +314,8 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   in the road: `GU.uHwCut` (x, z, heading, half width) discards the ground plane there, the banks + water are meshes below it —
   one cut at a time. The tunnel: `ctx.landmarks.depth(s, d)` 0..1 → `ctx.atmos.indoorDim` (sun + sky light down, headlights on),
   `ctx.atmos.roof`, `A.setEcho`. `ctx.landmarks.walled(s)` = between walls: put no roadside there. Test `landmarks`.
+  `quiet.js` = three places for the lap's emptiest stretches (driven day + night, a picture every 200 m): the balloon field (9 980), the
+  drive-in whose film runs on the world's clock (12 900, `frameOf(g, t)` draws it), the lighthouse whose beam turns at night (15 080).
 * **🎥 Big things no lens may sit in** (`core/bigthings.js`, ci/polish-road 2026-12-23; test `lensbig`): the cameras know walls
   (foot's `cam.carClip` / `clipCam`) and traffic (`ctx.traffic.cars`); anything else that big — the freight train at the crossing,
   the tunnel's walls — says where it stands with `bigThing(() => boxes)` (or its own line test) and the chase cams, the look-behind

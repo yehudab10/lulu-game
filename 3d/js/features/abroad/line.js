@@ -46,7 +46,8 @@ export class Line {
         for (const h of this.hots) if (h.agent && !h.agent.gone) { h.x = h.agent.x; h.z = h.agent.z; }
         // out of her place?
         const L = rt.lulu.obj.position, me = this.here, off = Math.hypot(L.x - me.x, L.z - me.z);
-        if (off > LINES.leave) {
+        // (not while the game itself is still walking her to her place: she was told off for leaving a line she was only just joining)
+        if (off > LINES.leave && !rt.auto) {
             if (!this.warned) { this.warned = true; this.warnT = 6; rt.bubble(LINES_L.lineLeft, rt.lulu.obj, 2.4); }
             else if ((this.warnT -= dt) <= 0) { this.lose(); return; }
         } else if (off < 1.2) this.warned = false;

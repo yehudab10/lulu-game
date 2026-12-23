@@ -8,7 +8,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { LIST_HOOKS } from "../day/index.js";
 import { holyNow } from "../storefronts/hours.js";
 import { LEADS, pinOf } from "./leads.js";
-import { backPin } from "./favors.js";
+import { backPin, goPin } from "./favors.js";
 
 /** Tune here. */
 export const LIST = { newDays: 6, everyLater: 3, poor: 300 };      // her first 6 finished lists: a new place each day; later one day in 3
@@ -49,7 +49,7 @@ export function init() {
     const F = () => (live() && ctx.talk.carrying ? ctx.talk.carrying()[0] : null), fv = (k, or) => { const x = q(F); return x ? k(x) : or; };
     ctx.day.addItem("silly", { id: "favor", icon: "🫶", named: true, kind: "event", ev: "connect:favorStep", can: () => !!q(F),
         get short() { return fv(x => (x.did ? `Tell ${x.f.by}` : x.f.name), "A favor"); }, get text() { return fv(x => (x.did ? `Go and tell ${x.f.by}` : `${x.f.name} (${x.f.hint})`), "A favor for somebody"); },
-        get pin() { return fv(x => (x.did ? backPin(x.f, ctx.town && ctx.town.active ? ctx.town.id : "midwood") : x.f.pin), null); }, ima: "you promised somebody something, a promise is a promise" });
+        get pin() { return fv(x => (x.did ? backPin(x.f, ctx.town && ctx.town.active ? ctx.town.id : "midwood") : goPin(x.f, ctx.town && ctx.town.active ? ctx.town.id : "midwood")), null); }, ima: "you promised somebody something, a promise is a promise" });
     on("connect:favor", e => { if (e && e.st !== "asked") emit("connect:favorStep", {}); });
     LIST_HOOKS.job.push(d => {
         if (!live()) return null;

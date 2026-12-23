@@ -133,7 +133,7 @@ module.exports = {
     // ── 2. knock → answered → in as a guest ──
     await step("knock", async () => {
       await toDoor(0);
-      t.check("a front door is a ✋ spot", /THE .*S$/.test(await g(`(ctx.foot.debug.interactables() || {}).label || ""`)), await g(`(ctx.foot.debug.interactables() || {}).label`));
+      t.check("a front door is a ✋ spot", /KNOCK AT THE .*S'?$/.test(await g(`(ctx.foot.debug.interactables() || {}).label || ""`)), await g(`(ctx.foot.debug.interactables() || {}).label`));
       await g(`(${D}.force.knock = "meal", ctx.homes.knock(0))`);
       await t.until(`window.__ev.some(e => /homes:knock/.test(e))`, "knock: someone answers", 20000);
       for (let k = 0; k < 40 && !(await g(`L3.state === "interior"`)); k++) {

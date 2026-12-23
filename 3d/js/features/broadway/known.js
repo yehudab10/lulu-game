@@ -41,7 +41,7 @@ function plate(rt) {                   // a white plate, a steak with its bone, 
 }
 const _e = new THREE.Vector3();
 async function dine(rt) {
-    const T = tableFor(ctx.broadway.fame()); if (!T || rt.busy) return; const P = { emoji: "🤵", color: "#212121", person: rt.byId.maitre };
+    const T = tableFor(ctx.broadway.fame()); if (!T) return; const P = { emoji: "🤵", color: "#212121", person: rt.byId.maitre };
     if (await rt.choose(WHO, T.hi, [T.price ? `The steak · ${T.price} 💰` : "The steak, please", "Another time"], P) !== 0) return; if (T.price && !rt.pay(T.price)) return rt.say(WHO, "The potato alone is more than that. The potato has a waiting list.", P);
     const o = rt.lulu.obj, back = o.position.clone(), yaw = o.rotation.y, pl = plate(rt), cols = rt.cols.filter(c => /^booth/.test(c.id) && c.on); rt.busy = true;
     try {

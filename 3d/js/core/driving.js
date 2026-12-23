@@ -264,7 +264,10 @@ const tmpNear = {};
 /** Where the car is on the road: {s, d, h, absd, offroad 0..1, onShoulder}. */
 export function roadPos() {
     const { car, world } = ctx;
-    const near = world.road.nearest(car.pos.x, car.pos.z, car.s, tmpNear);
+    // (a frame in which her car has no place — a bad sum; features/unstuck puts her back at once — keeps the last road position it had:
+    //  whatever was sent for "near her" in that frame — a Hatzalah, a cruiser — got a place that isn't a number and kept it for good)
+    const fin = Number.isFinite(car.pos.x) && Number.isFinite(car.pos.z), s0 = Number.isFinite(car.s) ? car.s : 0;
+    const near = world.road.nearest(...(fin ? [car.pos.x, car.pos.z] : (p => [p.x, p.z])(world.road.point(s0, Number.isFinite(car.d) ? car.d : 0, {}))), s0, tmpNear);
     car.s = near.s; car.d = near.d;
     const absd = Math.abs(near.d);
     const onPaved = paved.length && absd > HALF_ROAD - 0.2 && !world.district && pavedAt(near.s, near.d) >= 2;
@@ -473,7 +476,10 @@ export function updateActors(dt, onFoot) {
 // ── attract mode (title screen): Lulu cruises down her lane on autopilot ──
 export function autopilot(dt) {
     const { car, world } = ctx;
-    const near = world.road.nearest(car.pos.x, car.pos.z, car.s, tmpNear);
+    // (a frame in which her car has no place — a bad sum; features/unstuck puts her back at once — keeps the last road position it had:
+    //  whatever was sent for "near her" in that frame — a Hatzalah, a cruiser — got a place that isn't a number and kept it for good)
+    const fin = Number.isFinite(car.pos.x) && Number.isFinite(car.pos.z), s0 = Number.isFinite(car.s) ? car.s : 0;
+    const near = world.road.nearest(...(fin ? [car.pos.x, car.pos.z] : (p => [p.x, p.z])(world.road.point(s0, Number.isFinite(car.d) ? car.d : 0, {}))), s0, tmpNear);
     car.s = near.s; car.d = near.d;
     const tgt = world.road.point(car.s + 16, 1.75, {});
     const want = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z);

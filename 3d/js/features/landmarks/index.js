@@ -13,6 +13,7 @@ import { rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import { SWITCH, MARKS, NEAR, TUNNEL, RIVER, TRAIN, HALF, SCRAPE, SIGNS, LINES, markOf } from "./data.js";
 import * as M from "./build.js";
+import * as Q3 from "./quiet.js";
 import { GU } from "../highwaylook/ground.js";
 import { bigThing } from "../../core/bigthings.js";
 
@@ -53,7 +54,7 @@ on("chunk:build", ({ chunk, world }) => {
             for (let d = w; d < NEAR.walls; d += 2.1) for (const sd of [1, -1]) for (const e of [a - 0.5, b + 0.5]) put(e + (river ? Math.sign(e - (a + b) / 2) * (0.5 + Math.abs(M.wander(d))) : 0), sd * d, 1.25);
         }
         // a pier / a trunk / a plinth
-        for (const id of ["viaduct", "wood", "pickle", "pot", "bagel"]) {
+        for (const id of ["viaduct", "wood", "pickle", "pot", "bagel", "drivein", "lighthouse"]) {
             const m = markOf(id), s0 = base + m.at, s1 = base + m.to;
             if (s1 + 20 < chunk.s0 || s0 - 20 > chunk.s1) continue;
             for (const [s, d, r] of solidOf(m, base)) put(s, d, r, id === "wood" ? "tree" : "wall");
@@ -63,7 +64,8 @@ on("chunk:build", ({ chunk, world }) => {
 const SOLID = new Map();
 function solidOf(m, base) {
     if (!SOLID.has(m.id)) {
-        const F = M.frame(ctx.world.highway), T = m.id === "wood" ? M.wood(F, m.at, m.to, true).trunks : m.id === "viaduct" ? [-1, 1].flatMap(k => [[0, k * 12, 1.9], [2.4, k * 12, 1.6], [-2.4, k * 12, 1.6], [0, k * 25, 3.6], [0, k * 38, 3.6]]) : [[0, m.d, 5.0]];
+        const F = M.frame(ctx.world.highway), T = m.id === "wood" ? M.wood(F, m.at, m.to, true).trunks : m.id === "viaduct" ? [-1, 1].flatMap(k => [[0, k * 12, 1.9], [2.4, k * 12, 1.6], [-2.4, k * 12, 1.6], [0, k * 25, 3.6], [0, k * 38, 3.6]]) : m.id === "drivein" ? [...[-10.8, -3.6, 3.6, 10.8].map(k => [0, m.d + k, 1.2]), [-30, m.d - 17, 4.2], [-44, m.d + 10.4, 0.4], [-44, m.d + 15.6, 0.4], ...Q3.DRIVEIN_CARS.flatMap(([a, o]) => [[a - 1.2, m.d - o, 1], [a + 1.2, m.d - o, 1]])]
+            : m.id === "lighthouse" ? [[0, m.d, 6.2], [-11, m.d + 1, 4.3], [9, m.d + 5, 1.2]] : [[0, m.d, 5.0]];
         SOLID.set(m.id, m.id === "wood" ? T : T.map(([s, d, r]) => [m.at + s, d, r]));
     }
     return SOLID.get(m.id).map(([s, d, r]) => [s + base, d, r]);
@@ -95,6 +97,9 @@ function build(m, base) {
         L.glare = [[a, 1], [b, -1]].map(([s]) => { const g = M.glare(), p = F.P(s, 0); g.position.set(p[0], 0, p[2]); g.rotation.y = F.h(s); r.meshes.push(g); return g; });
     } else if (m.id === "river") { r = M.river(F, a, b, L.low); L.cut = r.cut; }
     else if (m.id === "wind") { r = M.windfarm(F, a, b, L.low); L.blades = r.blades; L.hubs = r.hubs; }
+    else if (m.id === "drivein") { r = Q3.drivein(F, a, m.d); L.film = r.film; }
+    else if (m.id === "lighthouse") { r = Q3.lighthouse(F, a, m.d); L.beam = r.beam; L.lamp = r.lamp; }
+    else if (m.id === "balloons") { r = Q3.balloons(F, a); L.balloons = r.balloons; L.spots = r.spots; }
     else { r = M.giant(m.id, F, a, m.d); L.top = r.top; }
     for (const x of r.meshes) L.group.add(x);
     L.group.name = "landmark:" + m.id;
@@ -108,7 +113,7 @@ function drop(id) {
     if (!L) return;
     LIVE.delete(id);
     ctx.scene.remove(L.group);
-    L.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.name === "landmark-glare") o.material.dispose(); });
+    L.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.name === "landmark-glare") o.material.dispose(); if (/^landmark-(marquee|film|lit|beam)$/.test(o.name)) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     if (id === "river") GU.uHwCut.value.w = 0;
 }
 function stream(s) {
@@ -157,6 +162,7 @@ hook("prerender", (dt, cam) => {
     if (R) { const c = R.cut; GU.uHwCut.value.set(c.x, c.z, Math.atan2(c.fx, c.fz), RIVER.half); }
     const W = LIVE.get("wind");
     if (W) { W.hubs.forEach(([x, y, z], i) => W.blades.setMatrixAt(i, _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, 0.4, t * (0.7 + i * 0.05) + i * 1.3, "YXZ")), _o))); W.blades.instanceMatrix.needsUpdate = true; }
+    quiet(t, cam);
     const V = LIVE.get("viaduct");
     if (V) tickTrain(V);
     const T = LIVE.get("tunnel"), [s, d] = here();
@@ -168,6 +174,15 @@ hook("prerender", (dt, cam) => {
         g.visible = g.material.opacity > 0.01;
     }
 }, 30);
+/** The movie runs, the lamp turns, the balloons sway: one clock for everybody (friends watch the same second of the film). */
+function quiet(t, cam) {
+    const N = (ctx.atmos && ctx.atmos.night) || 0, D = LIVE.get("drivein"), H = LIVE.get("lighthouse"), A3 = LIVE.get("balloons");
+    const sky = ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on && ctx.mp.worldSky.on() && ctx.worldClock, T = sky ? (ctx.worldClock.now() / 1000) % 86400 : t;
+    if (D) { const f = D.film, k = Math.floor(T * 8); if (f.at !== k && Math.hypot(f.x - cam.position.x, f.z - cam.position.z) < 330) { f.at = k; Q3.frameOf(f.cv.getContext("2d"), k / 8); f.tex.needsUpdate = true; } }
+    if (H) { H.beam.visible = N > 0.05; H.beam.material.opacity = N * 0.2; H.lamp.rotation.y = T * 0.55; }
+    if (A3) { A3.spots.forEach(([x, y, z, k], i) => A3.balloons.setMatrixAt(i, _m.compose(_v.set(x + Math.sin(T * 0.31 + i) * 0.7, y + Math.sin(T * 0.5 + i * 1.7) * 0.5, z + Math.cos(T * 0.27 + i * 2) * 0.7), _q.setFromEuler(_e.set(Math.sin(T * 0.4 + i) * 0.03, i * 0.7, Math.cos(T * 0.36 + i) * 0.03, "YXZ")), _o2.setScalar(k)))); A3.balloons.instanceMatrix.needsUpdate = true; }
+}
+const _o2 = new THREE.Vector3(1, 1, 1);
 function setIn(k) {
     S.inTunnel = k < 0.002 ? 0 : k;
     if (ctx.atmos) { if (ctx.atmos.indoorDim) ctx.atmos.indoorDim(S.inTunnel * TUNNEL.dim); const roof = S.inTunnel > 0.05; if (roof !== !!S.roof) { S.roof = roof; ctx.atmos.roof(roof); } }
