@@ -103,5 +103,12 @@ module.exports = {
     await t.hold(7, 0);
     t.check("a car right on her bumper: the lens looks over it (it used to be squeezed in onto her head)", cam.back > 7 && cam.y > 2.9 && cam.y < 5, JSON.stringify(cam));
     await t.shot("bumper");
+    // a truck knocked sideways between them, right in front of the lens: in at once, not after a third of a second of flat colour
+    await place(2600, 1.75, 0);
+    await G(`(ctx.traffic.clear(), true)`); await t.frames(20);
+    await G(`(() => { const p = ctx.world.road.point(2595.1, 1.75, {}); ctx.traffic.add("truck", 2595.1, 1.75, 1, 0, { noNearMiss: true, ai: (dt, c) => { c.free = true; c.x = p.x; c.z = p.z; c.h = p.h + Math.PI / 2; c.speed = 0; } }); return true; })()`);
+    await t.frames(4);
+    const side = await G(`({ back: +Math.hypot(ctx.camera.position.x - ctx.car.pos.x, ctx.camera.position.z - ctx.car.pos.z).toFixed(2) })`);
+    t.check("a truck sideways between her and the lens: the lens is on her side of it within 4 frames", side.back < 3.6, JSON.stringify(side));
   },
 };

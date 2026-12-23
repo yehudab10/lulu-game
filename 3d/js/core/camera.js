@@ -503,7 +503,7 @@ function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
 //  a tree's leaves (the see-through cuts them: foot/jump.js camClip's `leaves`), a car crossing the line for a moment
 //  (it has to stay there TV_DWELL s first, unless the lens is inside it). Once in, the lens waits OUT_HOLD s of clear
 //  line before it eases back out while she's moving, and its climb over a wall (camfix2) eases instead of jumping.)
-const TV_DWELL = 0.3, OUT_HOLD = 0.7;
+const TV_DWELL = 0.3, OUT_HOLD = 0.7, TV_CLOSE = 2.5;
 // (ci/polish-road: in a CHASE there is always a cruiser on her bumper, and each one squeezed the lens in onto the back of her
 //  head — at 72 mph, when she most needs to see the road. Something as low as a car is looked OVER: the lens rises just
 //  enough, up to OVER_MAX m; a truck / a bus still brings it in)
@@ -532,11 +532,13 @@ function trafficClip(p, dx, dy, dz, D) {
             if (u > t0) t0 = u; if (v < t1) t1 = v;
         }
         if (t0 > t1) continue;
-        const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : 2.1;     // (a truck / a bus / an ambulance · a car)
+        const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : (sp.mass || 1) >= 1.7 ? 2.5 : 2.1;     // (a truck / a bus / an ambulance · a big SUV · a car)
         if (p.y + dy * t0 > top) continue;      // (the line passes over its roof)
         const up = (top + 0.12 - p.y) * D / Math.max(t0, 0.5) - dy * D;
         if (top < 3 && up <= OVER_MAX) { CAR.overTo = Math.max(CAR.overTo, up); continue; }
-        if (t1 >= D - 1e-3 && p.y + dy * D < top) CAR.tvIn = true;      // (the lens itself is inside it)
+        // (the lens itself is inside it — or right behind it, TV_CLOSE m: a truck knocked sideways between them after a spin was the
+        //  whole picture in one flat colour for the dwell; sweeproad3, ci/polish-road)
+        if (t1 >= D - TV_CLOSE && p.y + dy * D < top) CAR.tvIn = true;
         if (best == null || t0 < best) best = t0;
     }
     return best == null ? null : Math.max(1, best - 0.3);
