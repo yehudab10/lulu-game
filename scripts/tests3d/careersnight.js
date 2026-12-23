@@ -205,7 +205,7 @@ module.exports = {
         const o3 = await opts(160);
         if (n === 0 && tag === 1) {
           const B = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
-          t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)} o3=${JSON.stringify(o3)} beat=${await g(`${NC}.beat`)}); THE RULING: three picks`, o3.length === 3 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
+          t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)} o3=${JSON.stringify(o3)} beat=${await g(`${NC}.beat`)}); THE RULING: three picks (+ the envelope, on a night somebody offers one)`, o3.filter(x => !/· the envelope$/.test(x)).length === 3 && o3.length <= 4 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
         }
         if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);

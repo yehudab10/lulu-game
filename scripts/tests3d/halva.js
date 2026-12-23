@@ -31,8 +31,9 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "interior" && ${R} && ${R}.ready && ${R}.def.id === "terminal"`, "landed at JFK", 90000)) return;
     t.check("no light on anything over the sea once she's back", !/^(jlm|sherut)/.test(String(await g(`ctx.pins.current`))), String(await g(`ctx.pins.current`)));
     await t.frames(30); t.check("no distance on any line in a room", !/\d(\.\d)? mi|\d m\b/.test(await t.L(`(document.querySelector(".day-chip") || {}).textContent || ""`)));
-    await t.L(`import("./js/hud.js").then(H => H.prompt("🛂 Passport control · stamped · TKA 36 boards in 1:10 · Gate 18 · go to Gate 18"))`);
-    t.check("a long ✋ stays on an upright screen", await t.L(`(() => { const r = document.querySelector(".hud-slot.bottom .prompt").getBoundingClientRect(); return r.left >= 4 && r.right <= innerWidth - 4; })()`)); await t.L(`import("./js/hud.js").then(H => H.prompt(""))`);
+    // (put up and measured in one go: a frame later the game may have put its own ✋ there)
+    const long = await t.L(`import("./js/hud.js").then(H => { H.prompt("🛂 Passport control · stamped · TKA 36 boards in 1:10 · Gate 18 · go to Gate 18"); const e = document.querySelector(".hud-slot.bottom .prompt"), r = e && e.getBoundingClientRect(); H.prompt(""); return r && { l: Math.round(r.left), r: Math.round(r.right), w: innerWidth }; })`);
+    t.check("a long ✋ stays on an upright screen", !!long && long.r - long.l > 100 && long.l >= 4 && long.r <= long.w - 4, JSON.stringify(long));
     await g(`(${R}.hots.find(h => h.id === "tradeCustoms").action(${R}), true)`); await talk(`${TD}.S.where === "" && !ctx.dialogOpen`, /Declare/);
     t.check("declared: she knows whose it is", await heard("/Mr. Pinter won't believe it/")); r = await row();
     t.check("…and the Map says where it's bought", /Mr\. Pinter/.test(r.hint) && /:market$/.test(r.pin), JSON.stringify(r));
