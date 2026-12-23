@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "b783c9fd3f5f49ef",
+ "key": "af3b4bc3a79e6d8a",
  "builds": [
   {
-   "at": 1798038054111,
+   "at": 1798038944347,
    "files": [
     "core-kept.fb099b3737.js",
     "spatial.4bca1a16c3.js",
@@ -20,7 +20,7 @@
     "foot-lines.0ebf82700e.js",
     "core-talkcam.eced8ff757.js",
     "interiors-police.ca6d82a35e.js",
-    "dina-bus.64faa06a9a.js",
+    "dina-bus.a60931758d.js",
     "meta-portraits.da2e630c1a.js",
     "multiplayer-roommem.d79694e319.js",
     "play-ramps.4d6f2e1766.js",
@@ -60,7 +60,7 @@
     "casino-slots.972265245c.js",
     "hotel-dates.cd81c45dca.js",
     "hotel-plane.471c907b75.js",
-    "life-radio.1b765bee35.js",
+    "life-radio.a2fe8221f6.js",
     "crime-cart.a253a4bf21.js",
     "cityhall-story.bd01bf29e0.js",
     "cars-index.b5825b7760.js",
@@ -108,11 +108,11 @@
     "works-plot.30343a0f99.js",
     "bugreport-index.dba054ac8b.js",
     "connect-tales.c955be8399.js",
-    "app.e4f3ae49f2.js",
-    "rooms.908cefc89d.js",
+    "app.3db14979f3.js",
     "net.b9c6a3e364.js",
-    "names.e4d6ab168e.js",
+    "rooms.908cefc89d.js",
     "phone.225d9e633c.js",
+    "names.e4d6ab168e.js",
     "main.4c7a73d501.js"
    ]
   },

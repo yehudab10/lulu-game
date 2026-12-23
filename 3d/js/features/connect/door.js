@@ -8,6 +8,7 @@ import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { ensureModels } from "../../models.js";
 import { handOver } from "../../core/handover.js";
+import { dissolve } from "../../core/transition.js";
 import { Kit } from "../decor/props.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
@@ -182,11 +183,17 @@ function apply(fx, r, name) {
 // ── Chani's picture: on the wall of that house, until she washes it off ──
 async function scribble(rt, kid) {
     const s = spotOf(rt); if (!s) return;
-    await walk(rt, kid, s.x, s.z + 0.7);
-    if (gone(rt)) return;
-    kid.faceLulu = false; kid.p.obj.rotation.y = Math.PI;
-    for (let k = 0; k < 6; k++) { tone(500 + Math.random() * 300, 0.09, "sawtooth", 0.02, 420); await rt.wait(0.22); if (gone(rt)) return; }
-    S.marks[CUR.rec.id] = "crayon"; S.flags.crayon = 1; saveSoon(); hang(rt);
+    // (the lens goes with her: the two of them stood talking by the door and the drawing happened somewhere behind them)
+    const cam = rt.set.camera, lens = fn => dissolve(() => { rt.camFn = fn; if (!fn) rt.clearFades(); rt.updateCamera(0, true); }, { ms: 350 });
+    lens(() => { const up = cam.aspect < 1; cam.position.set(s.x + (up ? 1.5 : 1.3), up ? 1.75 : 1.5, s.z + (up ? 3.2 : 1.9)); cam.lookAt(s.x + 0.1, up ? 0.7 : 0.75, s.z + 0.3); cam.updateMatrixWorld(); return true; });
+    try {
+        await walk(rt, kid, s.x - 0.45, s.z + 0.62);
+        if (gone(rt)) return;
+        kid.faceLulu = false; kid.p.obj.rotation.y = Math.PI - 0.7;
+        for (let k = 0; k < 6; k++) { tone(500 + Math.random() * 300, 0.09, "sawtooth", 0.02, 420); await rt.wait(0.22); if (gone(rt)) return; }
+        S.marks[CUR.rec.id] = "crayon"; S.flags.crayon = 1; saveSoon(); hang(rt);
+        await rt.wait(1.6);
+    } finally { if (gone(rt)) rt.camFn = null; else lens(null); }
 }
 const spotOf = rt => { const V = rt.data && rt.data.V; return V && V.bz != null ? { x: V.lx + 1.3, z: V.bz } : null; };
 function hang(rt) {
