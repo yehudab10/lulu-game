@@ -265,5 +265,13 @@ export function addOwned(id) {
     return true;
 }
 
+/** What she's seen in, whichever Lulu she is (today's: named materials + hung shapes · the new one: a palette + the shapes in her one mesh): { top: the colour of her sleeves, extras: how many
+ *  shapes a coat and an extra add, bone: they follow her bones } */
+export function seen(obj) {
+    const d = obj.userData.doll, out = { top: null, extras: 0, bone: true };
+    if (d) { if (!d.look) return out; const s = d.look.parts.map(p => p[0]), P = d.U.luPal.value, a = obj.userData.outfitKey ? decode(obj.userData.outfitKey) : {}; out.top = "#" + P[a.outer ? 7 : 3].getHexString(); out.extras = (a.outer ? 1 : 0) + (a.acc ? 1 : 0); out.shapes = s; return out; }
+    obj.traverse(o => { if (o.userData && o.userData.outfit) { out.extras++; let b = o.parent; while (b && !b.isBone) b = b.parent; if (!b) out.bone = false; } if (o.isMesh && o.material && (o.userData.clBase || o.material).name === "Top" && !out.top) out.top = "#" + o.material.color.getHexString(); }); return out;
+}
+
 /** Tests / the shop: the colours an outfit gives (for checks), the geometry cache size. */
 export const wearDebug = { colorsOf, clean, mine, geoCache, redressMine, dressCar };
