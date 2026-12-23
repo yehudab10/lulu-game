@@ -45,10 +45,12 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = fal
     if (!anchor || !text) return null;
     if (y === 2.05 && anchor.userData && anchor.userData.atHead) y = 0.22;      // (ci/polish-connect: a point already at head height — a whole person was added again: the line hung 4 m up, its tail at the sky)
     if (HUSH.length && HUSH.some(f => { try { return f(anchor, own); } catch (e) { return false; } })) return null;
-    for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
     // (own: the answer to a choice SHE just made at a ✋ — never rationed, whatever was said a moment ago; it still takes the turn)
     const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) || own;
+    // (a rationed line, which nobody sees, never takes down one that is on the screen: her answer to a press was gone after a
+    //  frame when an idle remark of hers came right behind it — propsbag's chicken on Route 9)
+    for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float && (ok || live[i].el.classList.contains("calm-off"))) kill(i);
     el.className = "fbub " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
     // 🎬 its *stage directions* are played on the speaker, never written (core/showit.js) — even a rationed line's
     fill(el, stage(text, anchor, { el, mute: !ok }));

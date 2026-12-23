@@ -107,25 +107,52 @@ Every one can be started from 📱 💼 Jobs at any time, and "Another one" star
 | the Fixer's package | 52 s, 54 s | ~1.1 min (said 5) | 104 (129–153) | ~5,700 |
 | the Fixer's wheelman | 63 s, 98 s; busted once at 45 s | ~1.7 min (said 6) | 172 (279–374) | ~6,000 |
 | lose the Fixer's tail | 70 s is all it gives her (the test driver never lost it) | ~1.3 min (said 5) | 112 | ~5,200 |
-| the Parking Challenge, levels 1–4 | 124 s (the tests' own parker, 31 s a level) | ~3.2 min (said 5) | 370 | ~6,900 |
+| the Parking Challenge, levels 1–4 | 124 s (the tests' own parker, 31 s a level) | ~3.2 min (said 5) | 296 (was 370) | ~5,600 (was ~6,900) |
 
 The best honest hour in the game is ~2,000–2,200 (twelve good machines). So these are two to three times the best thing she can build,
 from the first day, with no capital.
 
-**The gentlest natural thinning (a proposal; nothing is changed).** Nobody who plays each once in a while should feel it:
+**Decided by the owner, 2026-12-23:** "Make the parking challenge slightly less and increase more potential for more money else where- I'm open
+to ideas as well". The Parking Challenge pays level × 20 + 12 a star (was × 25 + 15), a fifth less, flat: no slope on it. The other six are as
+they were.
 
-- Each go of the SAME job pays × 0.85 of the last, and each go of ANY of the seven × 0.93 (the same people see the same pink car). Half
+**NOT DECIDED: a natural thinning for the other six (a proposal; nothing is built).** Nobody who plays each once in a while should feel it:
+
+- Each go of the SAME job pays × 0.85 of the last, and each go of ANY of them × 0.93 (the same people see the same pink car). Half
   of it is forgotten in 15 minutes of play. Never under 0.3 of the pay for a go: it slopes, it never shuts.
-- One go of each, one after another (13 minutes): 84 % of today's pay on average. The first go of the day: all of it.
-- An hour of one job only: cab ~1,750, delivery ~2,500, getaway ~2,000, package ~2,400, wheelman ~2,350, tail ~1,750, parking ~3,000. All
-  seven in turn for an hour: ~3,200 (now ~5,800). Still the best hour for a good driver, no longer three of them.
+- One go of each, one after another (10 minutes): 86 % of today's pay on average. The first go of the day: all of it.
+- An hour of one job only: cab ~1,750, delivery ~2,500, getaway ~2,000, package ~2,400, wheelman ~2,350, tail ~1,750. All
+  six in turn for an hour: ~2,800 (now ~5,500). Still the best hour for a good driver, no longer three of them.
 - Said by people, not by a table. Cab: Dvorah, "Everybody's home already. I sent you EVERYBODY." Delivery: "Avenue M had two cholents
-  today. They're lying down." Parking: the attendant, "Lady, you've parked every car I have. The jar's looking thin." Getaway: "The bingo
+  today. They're lying down." Getaway: "The bingo
   hall hired a guard. He's eighty. He LOOKS at people." The Fixer: "You again? My people are starting to KNOW that car."
 - Where: one small helper (a sum that fades with played time, like `robbery/rules.js › tiredNow`) read by `hustle/jobs.js › finishJob`,
-  `underworld/fixer.js › earn` and `parking/index.js`. It makes some players' hour poorer, so it wants the owner's word first.
+  `underworld/fixer.js › earn`. It makes some players' hour poorer, so it wants the owner's word first.
+
+## A new job in the table (`scripts/money-benchmark.mjs`) — for ci/bigjobs, ci/earnown and whoever is next
+
+1. Keep the job's numbers and sums in a PURE file (`rules.js` / `data.js` / `pay.js`: no DOM, no `ctx`), so Node can import them. Never copy a
+   number into the table.
+2. **An honest job of a few minutes:** one line in `sideJobs()`: `add("group", "the line", pay, minutes, "honest", "what can go wrong")`.
+   `pay` = a go by a decent player, failures counted. `minutes` = played with the clock on (`ctx.time` before and after, the card and the walk
+   counted), not guessed: the guesses were up to four times too long. Held to ≥ 0.85 of an ordinary hour (894, ~15 coins a minute).
+   `"drive"` = printed, not held.
+3. **A business she builds** (it earns by her turning up): `row(group, line, who, perHour, capital, minutes of HER time, risk, src)` for lazy /
+   decent / excellent, and one line per size through `curves.push({ name, tot: [1, 2, 3… units] })`: that is the check that more never makes
+   less. Her own minutes must be in it: nothing pays unattended (golden rule 5).
+4. **A crooked job:** `three({ group, job, size, mins, days, clean, once, careful, careless, reckless, bust, src })`, coins A JOB:
+   `once` = the careful player's first; the other three = a long run (12–20 in a row) from your own `simulate({ who })`. `who` is
+   `robbery/players.js › WHO3`; heat, faces, clothes, a lawyer and the court are in `robbery/rules.js` and `law/held.js` to borrow.
+   `days` = played days between two by a careful player (it feeds the best mixed player). `crookedBand()` then holds it: careful ≥ 1.1 × the
+   honest coins of its minutes, once and in the long run, and ≤ 3 honest hours; careless about even or behind; reckless loses.
+   `size`: "small" (best clean < 298), "middle" (≤ 1,073), "big" (1,609–3,576); any other word = no size rule.
+5. `node scripts/money-benchmark.mjs` prints it all with the violations last; `SMOKE3D_ONLY=moneybench` holds it. **Watch the best mixed
+   player:** she is at +28 % / +29 % of what she was on 2026-12-23 morning (2,726 / 2,367), and the most allowed was a third. The table's own
+   check compares with and without the crook's week only, so compare with those two numbers by hand, or ask for a new ceiling.
 
 ## Decided
+
+- The Parking Challenge a fifth less, flat (the owner, above).
 
 - Nothing in the shops got dearer. The casino, lottery, cards: untouched. No betting surface changed (Marty's tip is the stock market's
   inside knowledge, as before: a crime with a tape).
