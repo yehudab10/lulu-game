@@ -26,6 +26,7 @@ import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock a
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 import { idleAt, hn } from "../../core/idles.js";
+import { AV, spawnAvenue, avenueAt, avenueTick } from "./avenue.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -125,6 +126,8 @@ export function startCrowd(T, def, homes, opts = {}) {
         const node = findNodes(models.homesStreet, "Prop_" + name)[0];
         if (node) { C.props[name] = new Rig(node, [], n, { name }); C.group.add(C.props[name].group); }
     }
+    // (🛍️ the avenue's people — avenue.js: what she bought, the phone she's looking at)
+    if (cfg.avenue) for (const [name, n] of [["ShopBag", 16], ["Phone", 6]]) { C.props[name] = new Rig(handProp(name), [], n, { name }); C.group.add(C.props[name].group); }
     C.lod = new LodCrowd(cfg.lod || 140); C.group.add(C.lod.im);
     C.nearCap = (cfg.near && cfg.near.max) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
@@ -168,6 +171,15 @@ export function startCrowd(T, def, homes, opts = {}) {
             if (i < must.length) type = must[i];
             addWalker(type, st, st.a0 + 6 + R() * (st.a1 - st.a0 - 12), R() < 0.5 ? 1 : -1, R() < 0.5 ? 1 : -1, R);
         }
+        // 🛍️ the shopping streets' own people, by the hour (avenue.js)
+        if (cfg.avenue) try {
+            const key = sharedTown() ? sharedRng : () => R;
+            spawnAvenue({ town: def.id, rng: key, scale, add: (look, type, AR) => {
+                if (!C.rigs[look]) return null;
+                const p = basePed({ kind: "walker", type, look, colors: colorsFor(look, AR), st: PL.STREETS[0], along: 0, dir: 1, side: 1, lat: 0, want: 0, rnd: AR(), lastNode: null, base: 1.2, errand: true });
+                C.peds.push(p); return p;
+            } });
+        } catch (e) { console.error("[homes] avenue", e); }
         // porches, lawns, driveways
         const pm = Object.entries(cfg.porchMix), pmW = pm.reduce((a, [, w]) => a + w, 0);
         const cap = Math.round(40 * scale);
@@ -251,8 +263,19 @@ function blockRing(b) {
     const pts = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]];
     return { pts, len: 2 * (X1 - X0 + Z1 - Z0), area: (b.x1 - b.x0) * (b.z1 - b.z0) };
 }
+/** The avenue's clock: the world's online, the game's own otherwise (it stops with the game). */
+const avenueClock = () => (sharedTown() || (ctx.party && ctx.party.active && ctx.worldClock) ? sharedClock() : ctx.time);
+/** What she carries: a paper bag from a shop, a phone (a few boxes, one draw each for the whole town). */
+function handProp(name) {
+    const g = new THREE.Group(), box = (w, h, d, y, z, color, x = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.8 })); m.position.set(x, y, z); g.add(m); };
+    if (name === "Phone") { box(0.075, 0.15, 0.014, 0.05, 0.03, "#263238"); box(0.062, 0.128, 0.004, 0.05, 0.02, "#B3E5FC"); return g; }
+    box(0.26, 0.28, 0.13, -0.27, 0, "#E9D8B4"); box(0.264, 0.07, 0.134, -0.27, 0, "#D81B60"); box(0.2, 0.09, 0.08, -0.1, 0, "#FAFAFA");
+    for (const x of [-0.07, 0.07]) box(0.014, 0.15, 0.014, -0.075, 0.05, "#C9B48A", x);
+    return g;
+}
 /** A walker's local pose on its ring at world time t (s). */
 function ringAt(p, t, o) {
+    if (p.av) return avenueAt(p, avenueClock(), o);
     if (p.blk.lane) {
         // up and down one street's sidewalk (the town's entry road: no block to go round)
         const L = p.blk, len = L.a1 - L.a0, x = (p.ph + p.base * t) / len, f = ((x % 2) + 2) % 2, dir = f < 1 ? 1 : -1;
@@ -321,6 +344,7 @@ function ringStep(p, dt, t) {
     toWorld(_rp.x, _rp.z, p);
     p.x += p.ox; p.z += p.oz;
     p.lh = wH(_rp.h);
+    if (p.av) p.base = _rp.v;
     p.speed = p.base;
 }
 const _tb = {}, _tb2 = {};
@@ -570,7 +594,7 @@ function addBike(st, along, dir, R) {
  *  along a curve at up to BIKE.catchK × its speed, turning at most BIKE.turn rad/s — main put it there on one frame.
  *  Without dt (a respawn, out of sight) it's simply put there. */
 export const BIKE = { catchK: 1.3, turn: 3.2, snap: 25 };
-const _bk = { x: 0, z: 0 };
+const _bk = { x: 0, z: 0 }, _av = { x: 0, z: 0 }, _avo = {};
 function bikePlace(p, dt) {
     const lane = p.dir * (3.5 * (p.st.lanes || 1) - 0.9);
     const pt = streetPoint(p.st, p.along, lane, _p);
@@ -638,12 +662,19 @@ export function tickCrowd(dt) {
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
     C.lod.begin();
-    let blobs = 0, leashes = 0, wt = 0;
+    let blobs = 0, leashes = 0, wt = 0, at = 0;
     const lpos = C.leash.geometry.attributes.position;
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
+        // 🛍️ the avenue's people: where the clock has them, whether they're out at this hour (avenue.js) — nothing while she's far
+        if (p.av && !p.stunt && (p.wasNear || p.avOn == null || (C.frame + i) % 4 === 0)) {
+            const r = p.blk, mid = r.len / 2;
+            toWorld(r.x + r.ux * mid, r.z + r.uz * mid, _av);
+            if (Math.hypot(_av.x - lp.x, _av.z - lp.z) > AV.far + mid) { p.vis = false; p.avOn = null; }
+            else { avenueAt(p, at || (at = avenueClock()), _avo); toWorld(_avo.x, _avo.z, _av); if (p.avOn === null) { p.x = _av.x; p.z = _av.z; p.h = wH(_avo.h); } avenueTick(p, _avo, _av.x, _av.z); }
+        }
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
-        const out = p.nightOnly ? nightOut
+        const out = p.av ? p.vis || !!p.stunt : p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
         p.out = !!out && !(p.show && !p.show());
         if (!p.out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
@@ -765,7 +796,7 @@ function drawNear(p, dt) {
     const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : p.go || 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
     const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
-        photo: p.pose === "photo" || p.photoT > 0, hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
+        photo: p.pose === "photo" || p.photoT > 0, phone: !!p.phone && walk <= 0.05 && !(p.chatT > 0), hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
         // the bike, the rider on it, the bag on the rack
         const bi = C.bike.add(p, null);
@@ -785,6 +816,8 @@ function drawNear(p, dt) {
             poseRig(brig, p.buddy, _body, { walk, talk: true }, p.phase + 1.3, p.t + 2);
         }
     }
+    const hand = pose.phone ? "Phone" : p.bagOn && !p.stunt && !pose.wave && !pose.point ? "ShopBag" : null;
+    if (hand && C.props[hand]) { const k = C.props[hand].add(p, null); if (k >= 0) { _m.compose(_v.set(0, -(HAND[p.look] || 0.47), 0.04), _q.identity(), _s.set(1, 1, 1)); C.props[hand].pose(k, "_rest", _m.premultiply(_arm)); } }
     // props: [name, "hand"] in the right hand, or [name, x, y, z] in the ped's frame
     for (const pr of p.props || []) {
         const R = C.props[pr[0]];
@@ -878,6 +911,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     let sway = 0;
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
+    if (o.phone) { armR = -1.25; armRz = -0.2; }
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) { const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
@@ -925,6 +959,7 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
+    if (o.phone) { armR = -0.72; armRz = -0.22; elbowR = 1.25; bodyX += 0.05; }
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) {
         const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w;

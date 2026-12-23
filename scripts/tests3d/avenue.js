@@ -1,0 +1,60 @@
+// 🛍️ The avenue keeps the hours (features/homes/avenue.js): a shopping street has its own people, by the hour.
+//   • Midwood + Lakewood: every row of shops has them; at half past five there are people by every one, at four in the morning hardly any
+//   • who's out follows the shops, Friday afternoon, Shabbos; school kids at a quarter past three, not at noon
+//   • where they are is the clock alone (the same twice), nobody walks through a wall, nobody jumps
+//   • nobody appears or vanishes in front of her; a door swings for whoever goes in or out
+//   • the line outside a food shop: one place apart, facing the door
+module.exports = {
+  name: "avenue",
+  query: "&enable=homes,town,atmos,foot,interiors,storefronts,seasons,shops",
+  save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
+  async run(t) {
+    const g = t.game;
+    await t.L(`import("./js/features/homes/avenue.js").then(m => { window.__av = m; })`);
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.freeze(true), window.__hr = h => (ctx.atmos.debug.time(ctx.daytime.clockFor(h)), 1), window.__pp = () => ctx.homes.debug.CR.peds.filter(p => p.av), true)`);
+    for (const town of ["midwood", "lakewood"]) {
+      if (await g(`ctx.town.active`)) { await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.leave("reset"), L3.setState("playing"), true)`); await t.frames(3); }
+      await g(`(__hr(17.5), ctx.town.load("${town}"), 1)`);
+      await t.until(`__lulu3d.ctx.town.loaded("${town}")`, `${town} models`, 90000);
+      await g(`(ctx.town.enter({ town: "${town}", speed: 0 }), true)`);
+      if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.homes.crowd().on`, `in ${town}`, 60000)) continue;
+      await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000);
+      const rows = await g(`(() => { const R = [...new Set(__pp().map(p => p.blk))]; window.__rows = R; return R.map(r => ({ key: r.key, len: +r.len.toFixed(0), doors: r.doors.length, n: __pp().filter(p => p.blk === r).length })); })()`);
+      const all = await g(`__av.rowsOf().length`);
+      t.check(`${town}: every row of shops has its own people`, rows.length >= (town === "midwood" ? 20 : 2) && rows.length === all && rows.every(r => r.n >= 3), `${rows.length} of ${all} rows, ${rows.reduce((s, r) => s + r.n, 0)} people`);
+      const bad = await g(`__av.blockedSteps(__pp())`);
+      t.check(`${town}: nobody's way goes through a wall`, bad.length === 0, `${bad.length} ${JSON.stringify(bad.slice(0, 3))}`);
+      // by the hour
+      const near = h => g(`(() => { __hr(${h}); return 1; })()`).then(async () => { const out = [];
+        for (let i = 0; i < Math.min(4, rows.length); i++) { const k = Math.floor(i * rows.length / 4);
+          await g(`(() => { const r = __rows[${k}], w = ctx.town.debug.world(r.x + r.ux * r.len / 2 + r.nx * (r.pave - 0.3), r.z + r.uz * r.len / 2 + r.nz * (r.pave - 0.3)), f = ctx.foot.pos; f.set(w.x, 0.05, w.z); ctx.foot.obj.position.copy(f); __pp().forEach(p => p.avOn = null); return 1; })()`);
+          await t.frames(8); out.push(await g(`__pp().filter(p => p.vis && Math.hypot(p.x - ctx.foot.pos.x, p.z - ctx.foot.pos.z) < 40).length`)); }
+        return out; });
+      const five = await near(17.5), night = await near(4);
+      t.check(`${town}: half past five — people by every row; four in the morning — hardly anyone`, five.every(n => n >= 4) && night.reduce((a, b) => a + b, 0) * 6 < five.reduce((a, b) => a + b, 0), `17:30 ${five} · 4:00 ${night}`);
+      if (town === "midwood") {
+        const kids = await near(12), kn = await g(`__pp().filter(p => p.vis && p.look === "kid" && p.av.at).length`); await near(16); const k2 = await g(`__pp().filter(p => p.vis && p.look === "kid" && p.av.at).length`);
+        t.check("the school kids: none at noon, out at four", kn === 0 && k2 > 0, `${kn} → ${k2} (${kids})`);
+      }
+    }
+    // the clock alone: one person, the same second twice; steps no longer than she walks
+    const pure = await g(`(() => { const P = __pp(), a = {}, b = {}; let same = true, jump = 0; for (const p of P.slice(0, 60)) { for (let k = 0; k < 40; k++) { const T = 1000 + k * 7.31; __av.avenueAt(p, T, a); __av.avenueAt(p, T, b); if (a.x !== b.x || a.z !== b.z) same = false; __av.avenueAt(p, T + 0.1, b); if (a.act !== "in" && b.act !== "in") jump = Math.max(jump, Math.hypot(a.x - b.x, a.z - b.z)); } } return { same, jump: +jump.toFixed(2) }; })()`);
+    t.check("where they are is the clock alone, and nobody jumps", pure.same && pure.jump < 0.3, JSON.stringify(pure));
+    // a line
+    const line = await g(`(() => { const D = { a: 20, n: -4, f: { state: "open" } }, r = __rows[0], T = __pp().map(p => p.av).find(a => a.trip.riders); if (!T) return null; const L = __av.AV.line, o = {}, at = [];
+      for (let i = 0; i < T.trip.riders; i++) { __av.tripAt(T.trip, 5000 + i * L.step, o); if (o.act === "wait") at.push(o.a); } at.sort((a, b) => a - b); return { riders: T.trip.riders, waiting: at.length, gaps: at.slice(1).map((a, i) => +(a - at[i]).toFixed(2)) }; })()`);
+    t.check("the line at a food shop: 3 or 4 waiting, one place apart", !!line && line.waiting >= 3 && line.gaps.every(x => Math.abs(x - 0.85) < 0.02), JSON.stringify(line));
+    // nobody pops in or out in front of her (while the hour goes round from five to nine)
+    await g(`(() => { window.__pops = []; const V = new ctx.THREE.Vector3(), F = new ctx.THREE.Frustum(), M = new ctx.THREE.Matrix4(); window.__watch = () => { F.setFromProjectionMatrix(M.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse)); for (const p of __pp()) { if (p.wv != null && p.wv !== p.vis) { const o = __av.avenueAt(p, ctx.time, {}); const c = ctx.camera.position, d = Math.hypot(p.x - c.x, p.z - c.z); if (o.n > p.blk.glass + 0.9 && d < 70 && F.containsPoint(V.set(p.x, 1, p.z))) __pops.push([p.type, p.vis, +o.n.toFixed(1), +d.toFixed(0)]); } p.wv = p.vis; } }; return 1; })()`);
+    for (let i = 0; i < 60; i++) { await g(`(__hr(17 + ${i} * 0.07), __watch(), 1)`); await t.frames(3); }
+    const pops = await g(`__pops`);
+    t.check("nobody appears or vanishes in front of her", pops.length === 0, `${pops.length} ${JSON.stringify(pops.slice(0, 4))}`);
+    // Friday afternoon, Shabbos
+    const share = await t.L(`[[10, 5], [12, 5], [15.5, 5], [17, 2]].map(([h, d]) => +__av.shareAt(h, d).toFixed(2))`);
+    t.check("Friday: busy in the morning, empty by half past three", share[0] > 0.9 && share[2] < 0.15 && share[3] > 0.9, share.join(" "));
+    await g(`(ctx.seasons.debug.date("2026-11-21T11:00"), 1)`); await t.frames(20);
+    t.check("Shabbos: nobody's shopping", await g(`(__pp().forEach(p => p.avOn = null), 1)`) && (await t.frames(8), await g(`__pp().filter(p => p.vis).length`)) === 0);
+  },
+};
