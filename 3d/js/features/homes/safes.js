@@ -287,7 +287,7 @@ function bragger(home) {
 export function leadText(s, to, from = null) {
     const F = factsOf(to);
     return s.replace(/\{name\}s\b/g, plural(to.name || "")).replace(/\{name\}/g, to.name || "").replace(/\{num\}/g, (F.houseno && F.houseno.num) || "").replace(/\{street\}/g, streetName(to))
-        .replace(/\{who\}/g, bragger(to)).replace(/\{from\}s\b/g, plural((from && from.name) || "neighbour")).replace(/\{from\}/g, (from && from.name) || "neighbour");
+        .replace(/\{who\}/g, bragger(to)).replace(/\{from\}s\b/g, plural((from && from.name) || "neighbor")).replace(/\{from\}/g, (from && from.name) || "neighbor");
 }
 /** The nearest house with a safe she could still crack (not this one, not emptied lately) → { home, say, note } | null. */
 export function leadFor(from, { r = 1e9, list = null } = {}) {

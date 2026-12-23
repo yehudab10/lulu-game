@@ -166,7 +166,8 @@ export function setPlan(def, at = null) {
         return Object.assign({}, sp, { st, rect: { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) } });
     }).filter(Boolean);
     PL.OCCLUDERS = PL.BLOCKS.filter(b => b.solid).map(b => blockRect(b, FRONT + 1.2))
-        .concat(PL.STRIPS.filter(sp => sp.st.axis !== "diag" && sp.solid !== false).map(sp => sp.rect));
+        .concat(PL.STRIPS.filter(sp => sp.st.axis !== "diag" && sp.solid !== false).map(sp => sp.rect))
+        .concat((def.occluders || []).map(([x0, x1, z0, z1]) => ({ x0, x1, z0, z1 })));      // (an open block's own rows, by hand: Coney's midway)
     // an ATTACHED town's approach: the interchange's cross road, from its T-junction to where the town's own drawn
     // street takes over — a street of the plan (she drives it on the town's road) that the build never draws (the
     // highway's interchange already did) and nothing else in town uses (no blocks, nodes, parking, people, drivers)

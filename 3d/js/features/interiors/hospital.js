@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { defineInterior, pool, pick, rand, randInt, GOLD, force } from "./engine.js";
+import { defineInterior, sliced, pool, pick, rand, randInt, GOLD, force } from "./engine.js";
 import { canvasPlane, drawLines, sfx, tone } from "./fx.js";
 import { dressHospital } from "./hospital-set.js";
 
@@ -133,7 +133,7 @@ export default defineInterior({
     bounds: { x0: -7.6, x1: 7.6, z0: -4.5, z1: 4.6 },
     cam: { dist: 7.3, height: 4.8 },
 
-    build(rt) {
+    build: sliced(function* (rt) {
         const set = rt.set, d = rt.data;
         set.hemi.color.set("#f2ffff"); set.hemi.intensity = 1.55;
         set.sun.color.set("#ffffff");
@@ -141,7 +141,7 @@ export default defineInterior({
         d.lamp = rt.pointLight("lamp", "#ffe082", 4, 5);
         d.amb = rt.pointLight("ambulance", "#ff1744", 0, 9);
         // 🏛️ set-dressed (ci/roomdress): floor lines, the sliding window, the triage bay, rails, a wheelchair — hospital-set.js
-        try { dressHospital(rt); } catch (e) { console.error("[hospital] dress", e); }
+        try { yield* dressHospital(rt); } catch (e) { console.error("[hospital] dress", e); }
         d.ambT = 0;
 
         // TV + eye chart + NOW SERVING board
@@ -229,7 +229,7 @@ export default defineInterior({
         rt.every(9, 16, rt => { rt.data.ambT = 2.4; tone(960, 0.3, "triangle", 0.04); }, { first: rand(4, 9) });
         d.nurse = null;
         rt.every(7, 13, rt => { if (!rt.data.nurse) spawnNurse(rt); }, { first: rand(4, 8) });
-    },
+    }),
 
     tick(rt, dt) {
         const d = rt.data, t = rt.t;

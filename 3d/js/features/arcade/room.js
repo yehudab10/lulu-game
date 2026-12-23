@@ -63,6 +63,19 @@ function carpet(rt) {
     return rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.1 }));
 }
 
+/** The ceiling: a planetarium's worth of glow-in-the-dark stars (it was a black hole over half of an upright phone). Its own light. */
+function stars(rt) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d"), R = rng(613), cols = ["#FF4F9A", "#6FE3FF", "#FFE14F", "#B388FF", "#ffffff"];
+    g.fillStyle = "#21184a"; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5; i++) { const x = 30 + R() * 196, y = 30 + R() * 196, r = 26 + R() * 30, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, i % 2 ? "rgba(120,70,190,.4)" : "rgba(60,90,190,.38)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 46; i++) { g.globalAlpha = 0.4 + R() * 0.5; g.fillStyle = cols[i % 5]; g.beginPath(); g.arc(8 + R() * 240, 8 + R() * 240, 0.7 + R() * 1.2, 0, 7); g.fill(); }
+    for (let i = 0; i < 7; i++) { const x = 20 + R() * 216, y = 20 + R() * 216, r = 4 + R() * 4, a0 = R() * 6; g.globalAlpha = 0.85; g.fillStyle = cols[i % 4]; g.beginPath(); for (let k = 0; k < 10; k++) { const a = a0 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; g[k ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+    g.globalAlpha = 0.9; g.fillStyle = "#F2A65A"; g.beginPath(); g.arc(178, 74, 11, 0, 7); g.fill(); g.strokeStyle = "#FFE1B0"; g.lineWidth = 2.5; g.beginPath(); g.ellipse(178, 74, 20, 5, -0.4, 0, 7); g.stroke(); g.globalAlpha = 1;
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.anisotropy = 4;
+    return rt.own(new THREE.MeshBasicMaterial({ map: t }));
+}
+
 /** V: the room's live parts (null when she's not in it). */
 export const V = { rt: null, cabs: {}, list: [], atlas: null, tickets: null, wall: null, people: {}, build: null, tick: null, dispose: null };
 
@@ -84,6 +97,7 @@ function build(rt) {
     K.box(W / 2 - DOOR.x - 0.7, CEIL, 0.2, WALLC, (DOOR.x + 0.7 + W / 2) / 2, CEIL / 2, ZFRONT);
     K.box(1.4, CEIL - 2.4, 0.2, WALLC, DOOR.x, (CEIL + 2.4) / 2, ZFRONT);
     K.box(W, 0.1, ZFRONT - ZBACK, CEILC, 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
+    { const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, ZFRONT - ZBACK)), stars(rt)); m.rotation.x = Math.PI / 2; m.position.set(0, CEIL - 0.002, (ZFRONT + ZBACK) / 2); m.name = "arcade_stars"; rt.add(m); }
     // the neon: two strips round the walls, the ceiling's light bars
     for (const [y, c] of [[2.95, "#FF4F9A"], [2.8, "#6FE3FF"]]) {
         for (const s of [-1, 1]) K.box(0.04, 0.05, ZFRONT - ZBACK - 0.6, c, s * (W / 2 - 0.12), y, (ZFRONT + ZBACK) / 2, { emissive: true });

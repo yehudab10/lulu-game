@@ -10,7 +10,7 @@
 import { ctx } from "../../core/ctx.js";
 import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 
-export function dressShopRoom(rt, kind, R) {
+export function* dressShopRoom(rt, kind, R) {
     const D = dresser(rt), low = D.low, pizza = kind === "pizza";
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
     if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
@@ -107,6 +107,7 @@ export function dressShopRoom(rt, kind, R) {
     // a cornice along both side walls (the back wall has its trim) + a high shelf of stock along the right wall
     D.cluster("cornice", { wall: true, cast: false });
     for (const sx of [-1, 1]) { D.box(0.1, 0.16, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.12), 2.88, 0); D.box(0.05, 0.05, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.1), 2.3, 0); }
+    yield "dress";
     // (three runs, each furniture-sized and NOT part of the wall: walked up to the right wall, the lens sat by the shelf and
     //  its tins came out huge — a run there fades like any piece at the lens)
     const SX = W / 2 - 0.2, SY = 2.48, seg = z => D.cluster("highShelf" + (z < -1.35 ? 0 : z < 0.15 ? 1 : 2), { cast: false });
@@ -115,6 +116,7 @@ export function dressShopRoom(rt, kind, R) {
         D.box(0.3, 0.04, z1 - z0 - 0.02, pizza ? "#6D4C41" : "#8D6E4F", SX, SY, (z0 + z1) / 2);
         D.box(0.05, 0.22, 0.05, "#3E2723", W / 2 - 0.09, SY - 0.12, (z0 + z1) / 2);
     }
+    yield "dress";
     // (each prop goes into the run it stands on: seg(z) before it)
     if (!low) {
         if (pizza) {
@@ -130,6 +132,7 @@ export function dressShopRoom(rt, kind, R) {
             for (let i = 0; i < 3; i++) { const z = 0.25 + i * 0.3; seg(z); D.cyl(0.075, 0.2, ["#F48FB1", "#6D4C41", "#FFF59D"][i], SX, SY + 0.12, z, { seg: 10 }); D.cyl(0.08, 0.03, "#B0BEC5", SX, SY + 0.235, z, { seg: 10 }); }
         }
     }
+    yield "dress";
     // a window onto the street by the door, on the right wall: the hour's sky + the houses across the way, a white frame
     const street = D.paint("streetWin", 300, 360, (g, w, h) => streetView(g, w, h, hour));
     D.decal(street, 1.1, 1.35, W / 2 - 0.075, 1.62, 2.65, { ry: -Math.PI / 2, lit: true });
@@ -138,6 +141,7 @@ export function dressShopRoom(rt, kind, R) {
     for (const dy of [-0.7, 0.7]) D.box(0.08, 0.07, 1.23, "#FAFAFA", W / 2 - 0.1, 1.62 + dy, 2.65);
     D.box(0.05, 1.35, 0.04, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65); D.box(0.05, 0.04, 1.1, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65);
     D.box(0.16, 0.05, 1.3, "#FAFAFA", W / 2 - 0.13, 0.92, 2.65);                       // the sill
+    yield "dress";
     // (the shop's gilt lettering faces the street: from inside, just its gold edge line along the glass)
     D.decal(D.paint("winGold", 256, 32, (g, w, h) => { g.fillStyle = pizza ? "#E8B04A" : "#C9A15B"; g.fillRect(0, h * 0.35, w, h * 0.3); }), 1.0, 0.04, W / 2 - 0.07, 1.25, 2.65, { ry: -Math.PI / 2, lit: true });
 
@@ -207,7 +211,9 @@ export function dressShopRoom(rt, kind, R) {
         text(g, pizza ? "COME IN · WE'RE HOT" : "COME IN · IT'S WARM", w / 2, h / 2 + 2, 30, "#9C8F86", { maxW: w * 0.84 });
     });
     D.decal(mat, 1.2, 0.72, 3.2, 0.014, 2.85, { rx: -Math.PI / 2 });
+    yield "dress";
     const out = D.finish();
+    yield "dress";
     // (the high shelf's runs fade whenever the lens has them nearer than her — over the lens, its tins came out huge)
     rt.set.scene.traverse(m => { if (m.isMesh && /^Dress_highShelf/.test(m.name)) m.userData.fadeNear = true; });
     return out;

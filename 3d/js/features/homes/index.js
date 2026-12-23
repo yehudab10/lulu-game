@@ -36,7 +36,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
-import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdStare, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders, crowdMark } from "./crowd.js";
+import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdStare, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders, crowdMark, crowdHomesNow } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, charm, debugSpot, addInside } from "./house.js";
 import { whoOf } from "./who.js";
 import { current as currentRoom } from "../interiors/engine.js";
@@ -683,7 +683,8 @@ ctx.homes = {
     claim(fn) { if (typeof fn !== "function") return () => { }; CLAIM.fns.push(fn); return () => { const k = CLAIM.fns.indexOf(fn); if (k >= 0) CLAIM.fns.splice(k, 1); }; },
     /** A claim changed (a house bought / sold / listed): the porch scenes follow on the next town visit, the ✋ at once. */
     refresh(force = false) { if (CR.on && ctx.town && ctx.town.active && (force === true || HS.crowdKey !== crowdKey())) {          // (real estate asks half a second after EVERY arrival: with nothing changed the whole street was swapped for other people in front of her)
-        stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } return true; },
+        // (…and when one home really changed hands only its own porch people go in: everybody else on the street carries on — crowd.js)
+        if (force === true) { stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } else { crowdHomesNow(crowdHomes()); HS.crowdKey = crowdKey(); } } return true; },
     /** The family moves out of door `id` for good (real estate bought them out) — saved; moveIn(id) undoes it. */
     moveOut(id, why = "sold") { if (!id) return false; (S.moved = S.moved || {})[id] = { at: Date.now(), why }; delete S.fam[id]; saveSoon(); emit("homes:moved", { id, out: true, why }); return true; },
     moveIn(id) { if (!id || !S.moved || !S.moved[id]) return false; delete S.moved[id]; saveSoon(); emit("homes:moved", { id, out: false }); return true; },

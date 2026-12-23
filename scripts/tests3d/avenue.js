@@ -10,7 +10,7 @@ module.exports = {
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
-    await t.L(`import("./js/features/homes/avenue.js").then(m => { window.__av = m; })`);
+    await t.L(`Promise.all([import("./js/features/homes/avenue.js"), import("./js/features/homes/crowd.js")]).then(([m, c]) => { window.__av = m; window.__crowd = c.C; })`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.freeze(true), window.__hr = h => (ctx.atmos.debug.time(ctx.daytime.clockFor(h)), 1), window.__pp = () => ctx.homes.debug.CR.peds.filter(p => p.av), true)`);
@@ -42,8 +42,15 @@ module.exports = {
         t.check("the school kids: none at noon, out at four", kn === 0 && k2 > 0, `${kn} → ${k2} (${kids})`);
       }
     }
+    // a house bought / claimed: the street doesn't start over (it did: every figure baked again, every walker somewhere else — ci/polish-home)
+    const rf = await g(`(() => { const P = [...window.__crowd.peds], a = P.filter(p => p.home).length, id = (P.find(p => p.home) || { home: {} }).home.id; const G = window.__crowd.group, off = id ? ctx.homes.claim(x => x === id ? "test" : null) : () => {}; ctx.homes.refresh(); const Q = window.__crowd.peds; off();
+      return { same: window.__crowd.group === G, walkers: P.filter(p => !p.home).every(p => Q.includes(p)), gone: !Q.some(p => p.home && p.home.id === id), left: P.length - Q.length, porch: a }; })()`);
+    t.check("a home changes hands: only its own porch empties, everybody else on the street stays where they are", rf.same && rf.walkers && rf.gone && rf.left > 0 && rf.left < 6, JSON.stringify(rf));
     // the clock alone: one person, the same second twice; steps no longer than she walks
     const pure = await g(`(() => { const P = __pp(), a = {}, b = {}; let same = true, jump = 0; for (const p of P.slice(0, 60)) { for (let k = 0; k < 40; k++) { const T = 1000 + k * 7.31; __av.avenueAt(p, T, a); __av.avenueAt(p, T, b); if (a.x !== b.x || a.z !== b.z) same = false; __av.avenueAt(p, T + 0.1, b); if (a.act !== "in" && b.act !== "in") jump = Math.max(jump, Math.hypot(a.x - b.x, a.z - b.z)); } } return { same, jump: +jump.toFixed(2) }; })()`);
+    // (…and everybody's every way ends where it begins: one that began at the row's far corner came back in the other lane, 1.1 m aside, once a lap)
+    const seam = await g(`(() => { let n = 0, worst = 0; const a = {}, b = {}; for (const p of __pp()) for (const T of [p.av.trip, ...(p.av.ways || []).map(w => w.trip)]) { __av.tripAt(T, 0, a); __av.tripAt(T, T.len - 1e-6, b); n++; worst = Math.max(worst, Math.hypot(a.a - b.a, a.n - b.n)); } return { n, worst }; })()`);
+    t.check("everybody's way ends where it begins", seam.n > 40 && seam.worst < 0.02, `${seam.n} ways, at most ${seam.worst.toFixed(2)} m apart`);
     t.check("where they are is the clock alone, and nobody jumps", pure.same && pure.jump < 0.3, JSON.stringify(pure));
     // a line
     const line = await g(`(() => { const D = { a: 20, n: -4, f: { state: "open" } }, r = __rows[0], T = __pp().map(p => p.av).find(a => a.trip.riders); if (!T) return null; const L = __av.AV.line, o = {}, at = [];
@@ -57,6 +64,16 @@ module.exports = {
           if (o.n > p.blk.glass + 0.9 && d < 70 && F1.containsPoint(V.set(p.x, 1, p.z))) { if (F && F.containsPoint(V)) __pops.push([p.type, p.vis, +o.n.toFixed(1), +d.toFixed(0)]); else __swept++; } } p.wv = p.vis; } F = F1; }; return 1; })()`);
     for (let i = 0; i < 360; i++) { await g(`(${i} % 6 || __hr(17 + ${i} / 6 * 0.07), __watch(), 1)`); await t.frames(1); }
     const seen = await g(`({ changes: __changes, swept: __swept })`);
+    // somebody who comes back into sight stands where the clock has them, from the first frame — not where they went out of sight a while
+    // ago (nobody moves the hidden: for a frame or two they stood there, in the middle of the picture for all anybody knew; ci/polish-home)
+    const stale = { n: 0, worst: 0, hid: 0 };
+    await g(`(() => { __hr(17.5); const r = [...new Set(__pp().map(p => p.blk))].sort((a, b) => b.len - a.len)[0], w = ctx.town.debug.world(r.x + r.ux * 2 + r.nx * r.pave * 0.6, r.z + r.uz * 2 + r.nz * r.pave * 0.6), f = ctx.foot.pos; f.set(w.x, 0.05, w.z); return 1; })()`); await t.frames(90);
+    for (let k = 0; k < 10; k++) {
+      await g(`(() => { window.__hid = __pp().filter(p => p.vis && !p.wasNear && !p.stunt); for (const p of __hid) { p.vis = false; p.x += 15; } return __hid.length; })()`).then(n => { stale.hid += n; }); await t.frames(1);
+      const r = await g(`(() => { const D = __hid.filter(p => p.vis).map(p => { const o = __av.avenueAt(p, ctx.time, {}), w = ctx.town.debug.world(o.x, o.z); return Math.hypot(p.x - w.x, p.z - w.z); }); return { n: D.length, worst: Math.max(0, ...D) }; })()`);
+      stale.n += r.n; stale.worst = Math.max(stale.worst, r.worst); await t.frames(8);
+    }
+    t.check("whoever comes back into sight stands where they are now, not where they were last seen", stale.n >= 8 && stale.worst < 1, `${stale.n} of ${stale.hid} people, at most ${stale.worst.toFixed(1)} m off`);
     t.check("(people do come and go meanwhile)", seen.changes >= 5, JSON.stringify(seen));
     const pops = await g(`__pops`);
     t.check("nobody appears or vanishes in front of her", pops.length === 0, `${pops.length} ${JSON.stringify(pops.slice(0, 4))}`);

@@ -105,7 +105,7 @@ addPlace({
         F.spots.push(spot);
         const part = n => spot.obj.getObjectByName(n);
         spot.inside = part("FarmInside");
-        spot.fan = part("FarmFan"); spot.roof = part("FarmRoof"); spot.glow = part("FarmGlow"); spot.shafts = part("FarmShafts"); spot.water = part("FarmWater");
+        spot.fan = part("FarmFan"); spot.roof = part("FarmRoof"); spot.glow = part("FarmGlow"); spot.shafts = part("FarmShafts"); spot.water = part("FarmWater"); spot.spill = part("FarmSpill");
         if (chunk && chunk.onAnimate) chunk.onAnimate((t, dt) => animate(spot, t, dt || 1 / 60));
     },
     host: spot => { const p = local(spot, STAND.yankel.x, STAND.yankel.z, {}); return { x: p.x, y: 1.8, z: p.z }; },
@@ -128,6 +128,7 @@ function animate(spot, t) {
     const night = (ctx.atmos && ctx.atmos.night) || 0, wet = (ctx.atmos && ctx.atmos.wet) || 0;
     if (spot.fan) spot.fan.rotation.z = -t * (0.9 + wet * 1.6);
     if (spot.glow) spot.glow.material.emissiveIntensity = 0.12 + night * 2.2;
+    if (spot.spill) { spot.spill.visible = night > 0.04; spot.spill.material.opacity = night * 0.6; }
     // (inside the barn: the roof's shade by day, lantern light at night — an unlit mesh, tinted)
     if (spot.inside) { const d = 1 - night; spot.inside.material.color.setRGB(0.3 + 0.38 * d, 0.24 + 0.42 * d, 0.14 + 0.5 * d); }
     if (barnLight && spot === liveDebug.L.spot) {
