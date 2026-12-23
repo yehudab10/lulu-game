@@ -34,8 +34,10 @@ export function getCase(id) {
     emit("phonestore:case", { id, price });
     return { ok: true, paid: price };
 }
-export const model = () => BY_ID[SV.model] || BY_ID.mini;
-export const can = k => !!R.abilities(SV)[k];
+/** Is her phone in a box somewhere (features/computer/raid.js)? Then the one in her hand is an old Mini from the drawer; hers stays hers in the save. */
+export const HELD = { fn: () => false };
+export const model = () => (HELD.fn() ? BY_ID.mini : BY_ID[SV.model] || BY_ID.mini);
+export const can = k => !HELD.fn() && !!R.abilities(SV)[k];
 export const caseHex = () => R.caseHex(SV);
 /** (tests) put the save back to a fresh one. */
 export function reset() { Object.assign(SV, R.blank()); saveSoon(); emit("phonestore:model", { id: SV.model }); }

@@ -5915,6 +5915,29 @@ say `.card.lphone`). `inert` things are not in the pad's ring (hud.js › focusa
 draw of an app's page, so a touch on a tab is back on the same card; `screen.js › bar()` draws them, their ids are in her save. One app RUNS at a time, as always. Which machine: `state.js › modelAt(place)`
 (hers on her own desks, none = a public one), its numbers in `rules.js › MODELS`; its look through `--lcb / --lcd` (the case), `big1 / big2` (the card's size), `data.js › WALLS` (the desktop).
 
+**THE SMALL DOOR TO THE RAID** (part d; for `ci/richcrime`, `ci/evil`, `ci/gallery`, `ci/jewels`, `ci/yacht` and whoever comes next). Something a player got away with can sit in her computer and one day bring two
+agents with a crate. Neither side needs the other; ask with `?.` and forget about it:
+
+```js
+ctx.computer?.evidence?.add({ what: "Three sets of books", weight: 2, by: "richcrime", fed: true });   // → bool
+on("computer:raid", ({ stage, ... }) => { … });
+```
+
+- `what`: a short note a person could read out, about something she DID (≤ 60 characters, plain words, no real person, nothing she typed or made, no app of hers). `weight` 1 (a small thing) … 4 (the biggest thing in your
+  feature); under 6 altogether nobody is interested. The same `what` again weighs half as much again, not twice. `by`: your feature's id. `fed`: a federal judge would read it (two of those + a very big case = Shlufy Pines).
+- A note fades by itself in 10 played days (30 minutes of play each). `evidence.answered(by)` when a court has already punished it: yours weigh half. `evidence.size()` → how much there is now.
+- Give a note when it HAPPENED, once; never every second, never for something honest. It returns false (and nothing is kept) in Dina's mode or with the switch off.
+- The event's `stage`: `word` (a neighbor was asked which floor) · `van` · `letter` · `knock` · `taken { size, took, phone, paid }` · `door` (she shut it in their faces) · `back { how: "time" | "lawyer" | "clerk" | "signed" }` · `cold` (they lost
+  interest) · `old` (nobody was ever home). `ctx.computer.raid` → `{ stage, away, left }`, read only.
+
+**The raid** (part d; `raid.js` the clock, the sources, the ways back · `raidscene.js` the knock · `raidpage.js` "Before they come" · `raidrooms.js` the evidence room + the toaster's label). `evidence.js` is the whole story as pure
+functions on one saved object (`P`): `add / roll / knock / wipe / getzel / decoy / find / take / clerk`; its dice are saved (`dice(P)`), a reload throws nothing again. `P.t` = seconds she has played. What is away is asked, never moved: `state.js › GONE.is(id)`
+(→ `onDesk()`, `carries()`, `modelAt`), `phonestore/state.js › HELD` (→ `model()` is the Mini, `can()` false; the save keeps hers), `phone/ui.js › HELD` (Apps, Camera, Radio not shown). `index.js › replace()` sets the desk in the room up again. The scene holds
+the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`: a close, still picture; wider on an upright phone); `carryOff()` is the one step that takes, fines and saves. Tests: `RT`, `P`, `tick` in `ctx.computer.debug.raid`, the hour through `BU.force.hour`.
+
+**Another program on a computer** (`programs.js`, for part c too): `ctx.computer.add({ id, show(), tile(), title(), render(el, api), back?(), stop?() })` puts a tile on the desktop and a page in the same window. It runs only while its page is open: `stop()` always comes.
+"Odd jobs" (`gigs.js`) and "Before they come" are the first two.
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.
@@ -7493,3 +7516,15 @@ Played before it: five days as the landlady of six houses = six mailboxes and no
 * **Party / golden rule 11**: her own business, solo (`live()` is off in a group), like connect. Nothing in Dina's mode.
 * **The talk's camera** (`hold`): from the street side, `TUNE.camSide` behind Lulu, both faces in the picture (the auction: straight across, all three); through `ctx.cam.cinematic(…, { see })`, so walls and hedges give way. Over their head as she walks up: a hail (`HAIL`), never the line they are about to say.
 * Tests: `landladyrules` (node, seconds: the data, 120 days, the auction's money), `landlady` (30 s, played).
+
+## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)
+* **Pure / not pure**: `data.js` (numbers, court), `rules.js` (the arithmetic + `simulate`) and the word files (`cure.js`, `holes.js`, `loans.js`, `aunts.js`, `geese.js`, `gesheft.js`) run in Node; `state.js` = the save (`S.runs[id]`, `S.after[id]`, `S.name`, `S.task`, `S.holes`) + helpers; `engine.js` = time, the till, the ends, `ctx.evil`; `front.js` the street; `room.js` the shop; `label.js` / `dig.js` / `couch.js` / `party.js` / `photo.js` the played work; `links.js` phone, court, secretary. `index.js` only imports (each file imports `engine.js`, so `ctx.evil.debug` is there).
+* **A beat** (`TUNE.beat` 60 s of play, any state she plays in, no dialog open) per open scheme: with stock → coins into the till, the investigator's file (`heat`), the customers' patience (`anger`), all × the dial; without → both cool a little. Chances come from `h01(seed | beat)`: a reload changes nothing. `stage(v)` 0–4 is what people SAY; no number of it is ever shown.
+* **Stock comes from her hands**: `worked(id, bonus)` = `TUNE.batch` beats ± how well she did it. `S.task` = the job she's out on (town-local coordinates: the town may stand somewhere else tomorrow), pinged as `midwood:evil_task`.
+* **The front**: a storefronts' "closed for good" front nobody reserved (`free()`, a fixed order), claimed with `walkIn: evilroom` + a plate over its sign (bigidea's way). For two played days after the end it says how it ended. Mr. Gesheft stands by the first free one.
+* **People**: `cast()` says who should stand there, `stand()` puts them (≤ 55 m), `talk(c)` runs `c.act` through core's dialog: the street's two-shot frames it. `r.visit` = a number (the scheme's own), `"t3"` (tenant 3 of realestate's TENANTS) or `"offer"`; `r.asks` = the notebook has a question.
+* **The ends** all go through `end(id, how)`: raid · mob · sold · closed · sorry → money, `S.name`, react, the paper, `evil:end`. Near the shop `finale` stages raid (she comes over, then a man on the beat) and mob (five customers, each with a piece of it). Every end must leave the door open to `sorry` until it is over.
+* **To add a scheme**: a word file with the same shape (`evilrules` checks it), a row in `SCHEMES` / `ORDER` / `SWITCH` / `TUNE.start` / `CHARGE` + `COURT`, `OUT[id]` (the sidewalk), `DRESS[id]` + `terms` (the room), `CARRY[id]`, and its work: out in the town `ctx.evil.debug.scenes[id] = { ready, start }`, in the shop a branch in room.js › `indoors` (a `rt.runMode` that says `up`, a hint line, → how well it went).
+* **Lines that hold**: grown-ups only, invented; the joke is on the villain and the small print; nothing holy; no how-to; no blood, no weapon; nobody's real wallet.
+* **Party parity / golden rule 11**: solo, her own business on her own save (like the landlady's tenants): off in a group's game; the holes and the signs are drawn for her only.
+* **Cost**: nothing open = one man within 55 m of one door. A front = a plate + one merged mesh; the room = the interiors dresser's few draws; no light is added on the street.

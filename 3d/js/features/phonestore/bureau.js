@@ -148,7 +148,11 @@ export function dropVan(why = "") {
     if (BU.van) log("vanGone", { why });
     BU.van = null; BU.agent = null; BU.spot = null;
 }
-const vanWanted = () => on_() && B().step === 2 && !holy() && !!homeSpot();
+/** features/computer/raid.js shares the van, the two agents and the calendar: van() → it wants the van down her block · busy() → a raid is under way or was just here: the Bureau's own knock waits · lines() → what the window says then. */
+export const SHARE = { van: () => false, busy: () => false, lines: () => null };
+/** The world as the Bureau sees it (and the raid). */
+export const WORLD = { holy, abroad, solo, hunted, hour };
+const vanWanted = () => on_() && (B().step === 2 || SHARE.van()) && !holy() && !abroad() && !!homeSpot();
 
 // the ✋ at the van's window: the florist lines (and the van has a good look at her)
 export const windowSpot = {
@@ -167,12 +171,12 @@ export const windowSpot = {
         BU.said++;
         log("window");
         emit("phonestore:bureauWindow", {});
-        say(BL.ruthie, BL.florist[(BU.said - 1) % BL.florist.length], who(BU.agent));
+        const W = SHARE.lines() || BL.florist; say(BL.ruthie, W[(BU.said - 1) % W.length], who(BU.agent));
     },
 };
 
 // ── the knock ──
-const FISHEL = { Top: "#8E9196", Bottom: "#4A4D52" }, RUTHIE = { Top: "#7D8086", Bottom: "#4A4D52", Hair: "#3E2723" };
+export const FISHEL = { Top: "#8E9196", Bottom: "#4A4D52" }, RUTHIE = { Top: "#7D8086", Bottom: "#4A4D52", Hair: "#3E2723" };
 /** A line's options: THIS agent's face in the box (the dialog would guess the nearest stranger), or no face at all. */
 const who = p => Object.assign({}, BL.say, p ? { person: p } : { noPerson: true });
 /** The two agents on her porch for the knock (Agent Feinkuchen + his clipboard, Agent Brack and her seeds), one each side. */
@@ -206,6 +210,7 @@ function atHome() {
     return d && p && Math.hypot(p.x - d.x, p.z - d.z) < (h.door ? 10 : 14) ? "porch" : "";
 }
 function knockReady() {
+    if (SHARE.busy()) return "";
     const where = atHome();
     return BR.knockNow(B(), { now: now(), hour: hour(), home: !!where, solo: solo(), hunted: hunted(), holy: holy(), abroad: abroad() }) ? where : "";
 }

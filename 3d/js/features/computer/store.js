@@ -11,7 +11,10 @@ import { openAt, nextOpen } from "../storefronts/hours.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { laptop, deskComputer, drawTop } from "./model.js";
-import { SV, R, buy, sell, putOnDesk } from "./state.js";
+import { SV, R, GONE, buy, sell, putOnDesk } from "./state.js";
+import { P, E, live as raidOn } from "./raid.js";
+import { RW } from "./raidwords.js";
+import { wallet, saveSoon } from "../../core/save.js";
 
 export const STORE = { id: "dreidelStore", hours: "0-4 10-20; 5 10-14; 6 20.5-24", f: null, force: null };
 const live = () => !!(ctx.computer && ctx.computer.on), pick = a => a[Math.floor(Math.random() * a.length)], NAME = "Getzel";
@@ -77,22 +80,28 @@ function build(rt) {
     const sign = canvasPlane(rt.set, 3.4, 0.8, (g, w, h) => { g.fillStyle = "#2F3670"; g.fillRect(0, 0, w, h); drawTop(g, h * 0.55, h * 0.5, h * 0.62); drawTop(g, w - h * 0.55, h * 0.5, h * 0.62); drawLines(g, "DREIDEL", w / 2, h * 0.42, h * 0.5, "#FFC62B"); drawLines(g, "EVERYTHING MUST GO (HOME WITH YOU)", w / 2, h * 0.82, h * 0.14, "#E9EBFA"); }, { px: 512, lit: true }); sign.mesh.position.set(0, 2.35, D / 2 - 0.03); sign.mesh.rotation.y = Math.PI; rt.add(sign.mesh);
     rt.pointLight("store", "#FFF4DC", 8, 13).position.set(0, 3.4, -0.6); rt.pointLight("counter", "#FFE7B0", 4, 7).position.set(0, 2.9, 1.4); for (const [n, l] of groups) bakeBoxes(rt, l, n === "shell");
     rt.person("getzel", "npcMan", { x: 0, z: 3.05, ry: Math.PI }, { name: NAME, colors: { Top: "#FFC62B", Bottom: "#2F3670" } }); kit.bell(); rt.data.did = false;
-    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.getzel; if (o && !rt.disposed) rt.bubble(pick(LN.hi), o.p.obj, 3); } });
+    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.getzel; if (o && !rt.disposed) rt.bubble(raidOn() && P.raids && P.t - P.last < 3 * E.DAY ? RW.getz.after : pick(LN.hi), o.p.obj, 4); } });
     rt.hot({ id: "getzel", x: 0, z: 1.35, r: 1.35, who: "getzel", label: "💬 Getzel", action: r => ask(r) }); rt.hot({ id: "tables", x: 0, z: -1.2, r: 1.3, label: "💻 Look at the computers", action: r => card(r) });
 }
 const who = rt => ({ emoji: "💻", color: "#4553A8", person: rt.byId.getzel });
 async function ask(rt) {
-    const o = who(rt), i = await rt.choose(NAME, pick(LN.ask), ["💻 A new one", "Sell you one of mine", "Which one is on my desk", "Which one is good?", "Not now"], o);
+    const o = who(rt), G = RW.getz, x = !raidOn() ? "" : P.held ? "back" : P.stage > 0 && !P.box ? "hold" : P.box && P.box.ids.length && !P.floor && !SV.own.some(id => !GONE.is(id) && R.BY_ID[id].where === "desk") ? "floor" : "", X = x === "floor" ? G.floor(E.WAYS.floor) : G[x];
+    const L = ["💻 A new one", "Sell you one of mine", "Which one is on my desk", "Which one is good?", "Not now"]; let i = await rt.choose(NAME, pick(LN.ask), x ? [X].concat(L.filter((t, n) => n !== 2)) : L, o); if (x) { if (i === 0) return raidRow(rt, x, o); if (i > 0) i = [0, 1, 3, 4][i - 1]; }
     if (i === 0) return card(rt); if (i === 1) return back(rt); if (i === 2) return desk(rt); if (i === 3) { rt.data.did = true; await rt.say(NAME, pick(LN.good), o); return rt.say(NAME, pick(LN.never), o); } return null;
 }
+/** 📦 While somebody is asking about her: he holds a box for a night (he may talk), gives it back, or lends her the one from the floor. */
+async function raidRow(rt, x, o) {
+    const G = RW.getz; rt.data.did = true; if (x === "hold") { await rt.say(NAME, G.holdSay, o); if (P.stage === 0 || P.box) return null; E.getzel(P); saveSoon(); return rt.say(NAME, G.ok, o); } if (x === "back") { P.held = ""; saveSoon(); return rt.say(NAME, G.backSay, o); }
+    if (!wallet.spend(E.WAYS.floor)) return rt.say(NAME, pick(LN.poor), o); P.floor = true; saveSoon(); kit.till(); return rt.say(NAME, G.floorSay, o);
+}
 async function back(rt) {
-    const o = who(rt), L = SV.own.filter(id => R.canSell(SV, id)).map(id => R.BY_ID[id]); if (!L.length) return rt.say(NAME, LN.none, o);
+    const o = who(rt), L = SV.own.filter(id => R.canSell(SV, id) && !GONE.is(id)).map(id => R.BY_ID[id]); if (!L.length) return rt.say(NAME, LN.none, o);
     const i = await rt.choose(NAME, "Which one? I'm sitting down.", L.map(m => `${m.name}: ${R.backFor(m.id)} 💰`).concat(["I'll keep them"]), o), m = L[i]; if (!m) return null;
     const j = await rt.choose(NAME, LN.back(m, R.backFor(m.id)), [`Sell it for ${R.backFor(m.id)} 💰`, "No, I'll keep it"], o); if (j !== 0) return null;
     const n = sell(m.id); if (!n) return null; rt.data.did = true; kit.till(); H.toast(`+${n} 💰`, "gold"); return rt.say(NAME, pick(LN.sold), o);
 }
 async function desk(rt) {
-    const o = who(rt), L = SV.own.map(id => R.BY_ID[id]).filter(m => m.where === "desk"); if (L.length < 2) return rt.say(NAME, LN.one, o);
+    const o = who(rt), L = SV.own.filter(id => !GONE.is(id)).map(id => R.BY_ID[id]).filter(m => m.where === "desk"); if (L.length < 2) return rt.say(NAME, LN.one, o);
     const i = await rt.choose(NAME, "Which one goes on your desk?", L.map(m => (SV.desk === m.id ? "✓ " : "") + m.name).concat(["Leave it"]), o), m = L[i]; if (!m || m.id === SV.desk) return null; putOnDesk(m.id); return rt.say(NAME, LN.put(m), o);
 }
 /** A computer as a little picture (the card's tile). */
