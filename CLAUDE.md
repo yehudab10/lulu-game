@@ -25,7 +25,8 @@ its web game over the air** from the stable channel (every green commit; `native
 The coin wallet/cars/etc. stay shared through the save (same
 `capacitor://localhost` origin as the old classic app).
 
-Served statically via GitHub Pages → **lulu.boats**. No framework, no bundler.
+Served statically via GitHub Pages → **lulu.boats**. No framework. The source is what you edit, serve and test; **players
+load the PACK** (`3d/play/`, made from `3d/js` by `scripts/pack.js`; `scripts/land.sh` builds it — never edit it by hand).
 
 ## 🚀 Deploy: always push straight to `main` (auto, no asking)
 
@@ -65,7 +66,7 @@ The fragment map (which `src/NN-*.js` holds what) is in **`src/README.md`**.
 ## 🕹️ 3D version — `3d/` (lulu.boats/3d)
 
 The whole game rebuilt in 3D (three.js r170 vendored in `3d/vendor/`, plain ES
-modules in `3d/js/`, no build step), with full **game-controller** support
+modules in `3d/js/`; no build step while you work: the pack for players is made at the landing), with full **game-controller** support
 (Gamepad API; PS5 DualSense glyphs, rumble, WebHID light bar/adaptive
 triggers), keyboard and touch, plus a TV/console layout. It never touches
 `game.js` or `src/`, but the **coin wallet, cars, items, hair, Avigail meter,

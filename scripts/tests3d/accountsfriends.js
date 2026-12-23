@@ -16,7 +16,7 @@ const HTTP = `http://127.0.0.1:${PORT}`;
 const Q = `&enable=multiplayer,party,openworld,foot,atmos,phone,friends&mpurl=${encodeURIComponent(URL)}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const POPS = `[...document.querySelectorAll(".toast, #banner:not(.hidden), #frChip, #owChip")].filter(e => e.offsetParent !== null).map(e => e.textContent).join(" | ")`;
-const letters = n => Array.from({ length: n }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("");
+const okName = require("../lib/okname.js");
 
 async function phone(t, label, store, skewMs = 0) {
   const browser = t.page.context().browser();
@@ -51,7 +51,7 @@ async function phone(t, label, store, skewMs = 0) {
   return P;
 }
 async function named(P, base) {
-  const n = (base + letters(5)).slice(0, 15);
+  const n = await okName(base, 5);
   const r = await P.game(`ctx.accounts.setName(${JSON.stringify(n)})`);
   if (!(r && r.ok)) P.nameWhy = JSON.stringify({ n, r });
   return r && r.ok ? n : null;
@@ -135,7 +135,7 @@ module.exports = {
       // (a fresh asker: C was already declined by A, and a declined ask stays a silent "sent")
       const Dx = { pid: Array.from({ length: 16 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[Math.floor(Math.random() * 32)]).join(""), sec: Array.from({ length: 32 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("") };
       const post = (p, b) => fetch(HTTP + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json());
-      await post("/acct/hello", Dx); await sleep(500); await post("/acct/name", { ...Dx, name: ("zz_test_D" + letters(5)).slice(0, 15) }); await sleep(500);
+      await post("/acct/hello", Dx); await sleep(500); await post("/acct/name", { ...Dx, name: await okName("zz_test_D", 5) }); await sleep(500);
       const nob = await post("/acct/ask", { ...Dx, to: nameA });
       t.check("'Nobody' → refused ('They aren't taking friend requests.')", nob && nob.why === "closed", JSON.stringify(nob));
       await A.game(`ctx.friends.setWho("everyone")`);

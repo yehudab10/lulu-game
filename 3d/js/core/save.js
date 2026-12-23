@@ -18,7 +18,7 @@ function readJSON(key) {
     try {
         const raw = localStorage.getItem(key);
         if (!raw) return null;
-        const o = JSON.parse(raw);
+        let o; try { o = JSON.parse(raw); } catch (e) { localStorage.setItem(key + "_bad", raw); return null; }     // (unreadable: kept aside, never just written over)
         return o && typeof o === "object" && !Array.isArray(o) ? o : null;
     } catch (e) { return null; }
 }
@@ -35,8 +35,39 @@ export const save3d = Object.assign({
 save3d.settings = Object.assign({ quality: "auto", vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "auto", hud: 1, hudMode: "full", chatter: "normal" }, save3d.settings || {});
 save3d.f = save3d.f || {};
 
+// ── one tab owns the save ──
+// save3d lives in this tab's memory and is written back whole: a second tab (or yesterday's, still open) would put its own old
+// copy over what she did in this one. So the tab she opened last owns it; an older one writes nothing more, and app.js stops it with
+// a card ("save:elsewhere"). The 2D save needs none of this: every write there reads it first.
+const TAB = "lulu3dTab", ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
+export const tab = { mine: true };
+let wake = null;          // loaded out of sight: what makes the save hers once she looks
+function lose() { if (!tab.mine) return; tab.mine = false; flushShared(); emit("save:elsewhere"); }
+/** Is the save still this tab's? (asked of the storage itself before every write: a sleeping tab hears of nothing) */
+export function ownSave() {
+    if (wake && !document.hidden) wake();       // (loaded out of sight, and nobody told us it came into view — an app's web view may not: never a tab that saves nothing)
+    if (tab.mine) try { const o = localStorage.getItem(TAB); if (o && o !== ME) lose(); } catch (e) { /* no storage: nothing to lose */ }
+    return tab.mine;
+}
+const takeSave = () => { try { localStorage.setItem(TAB, ME); } catch (e) { /* no storage */ } };
+window.addEventListener("storage", e => { if (e.key === TAB && e.newValue && e.newValue !== ME) lose(); });
+window.addEventListener("pageshow", e => { if (e.persisted) ownSave(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ownSave(); });
+// (opened behind another page, or loaded ahead by the browser: it's hers only once she looks at it — with what is saved by then)
+if (document.hidden || document.prerendering) {
+    const was = (() => { try { return localStorage.getItem(KEY3D); } catch (e) { return null; } })(); tab.mine = false;
+    const seen = wake = () => { if (document.hidden || document.prerendering) return; wake = null; document.removeEventListener("visibilitychange", seen); document.removeEventListener("prerenderingchange", seen);
+        let now = was; try { now = localStorage.getItem(KEY3D); } catch (e) { /* no storage */ }
+        if (now !== was) location.reload(); else { tab.mine = true; takeSave(); } };
+    document.addEventListener("visibilitychange", seen); document.addEventListener("prerenderingchange", seen);
+} else takeSave();
+
 let dirty = false;
-export function saveNow() { dirty = false; writeJSON(KEY3D, save3d); }
+export function saveNow() {
+    if (!ownSave()) return;
+    dirty = false; const s = JSON.stringify(save3d);
+    try { localStorage.setItem(KEY3D, s); } catch (e) { if (!saveNow.full) { saveNow.full = true; console.error("[save] the 3D save doesn't fit any more:", s.length, String(e && e.name)); } }
+}
 /** Coalesce frequent writes (called every frame is fine). */
 export function saveSoon() { dirty = true; }
 setInterval(() => { if (dirty) saveNow(); }, 1000);

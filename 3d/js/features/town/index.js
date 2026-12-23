@@ -415,6 +415,8 @@ function attachedAt(x, z, line = 4) {
 }
 
 // ── in / out ─────────────────────────────────────────────────────────────
+/** The town's own tick while she's in it. (Made out here: inside enter() it would hold on to the town it was made for.) */
+const whileIn = () => ({ foot: true, update: dt => { try { tick(dt); } catch (err) { console.error("[town] tick", err); } return S.active; } });
 function enterTown(e = null, opts = {}) {
     if (S.active) return false;
     const base = opts.entry ? opts.entry.def.base : e ? e.town : (opts.town ? TOWNS[opts.town] : townFor(0));
@@ -503,7 +505,7 @@ function enterTown(e = null, opts = {}) {
     else if (sharedTown()) sharedSeeded(def.id + ":life", () => startLife(T, def));
     else startLife(T, def);
     S.lifeShared = !party && sharedTown();
-    addActor({ foot: true, update: dt => { try { tick(dt); } catch (err) { console.error("[town] tick", err); } return S.active; } });
+    addActor(whileIn());
     // the trip bar becomes the street chip
     S.savedTrip = ctx.trip;
     // (a town's named squares — def.squares [{ name, x, z, r }] in local metres — win over the street she's on: in
@@ -654,6 +656,7 @@ function leaveTown(why = "highway", opts = {}) {
         gossip("leave", true);
     }
     emit("town:leave", { town: def.id, why, drove });
+    S.chunk = null;                   // (its functions hold the town that was: with it gone the town's ~40 MB can go too)
     return true;
 }
 /** On foot, leaving a town: put her on the kerb side of her (highway) car, standing still, with her road position from

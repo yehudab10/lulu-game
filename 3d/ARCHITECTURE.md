@@ -327,6 +327,20 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   Every number in `features/highwaylook/data.js`. `?highwaylook=0` = off. Test `highwaylook` (HWL_SHOTS=before|after,
   HWL_TIER, HWL_UPRIGHT: pictures `3d/docs/qa/highwaylook-*`).
 
+## What a player downloads: the pack (`scripts/pack.js` → `3d/play/`, `ci/polish-engine`)
+
+~1,420 script files (22 MB, 8.2 MB on the wire) were 71 % of everything a new player waited for. `scripts/pack.js` cuts the SAME modules, in
+the order the browser would run them, into ~100 chunks without comments and spaces (5.1 MB on the wire; names stay readable). Facts to know:
+* **Tests and `?src=1` load `3d/js` file by file**; players load the pack (`index.html` decides, `window.__lulu3dPack`). `?test&pack=1` = the
+  pack in a test page (don't `import("./js/…")` there: that would be a second copy of the module). Test `pack` plays what's live.
+* **Order is a promise:** the build stops if a file would run at another moment than in `3d/js`, or a chunk needs a later one.
+* **A change = one or two new chunks.** A cut stands after a file whose name's hash says so; the chunk's file name holds its content's hash; the
+  import map in `index.html` names today's. The worker (`sw.js`) keeps a chunk for good: a returning player downloads only what changed.
+* `import.meta.url` keeps pointing at the source file's place. A dynamic `import("./x.js")` works as before (its own chunk, asked for at the start).
+* The app has the same page and the same chunks (`copy-web.js` stages today's only).
+* **What every place costs:** `node scripts/perfplaces.js` (draws, triangles, memory, worst frame, what stays behind; the table of
+  2026-12-23 is in `3d/docs/next/polish-engine.md`; `--compare before.json after.json` for your own place).
+
 ## Graphics & performance (`js/core/quality.js`, `gfx.js`, `post.js`, `js/lod.js`)
 
 **A painted sheet nobody draws on again is packed: `packSheet(material, ctx.renderer)`** (`js/core/packtex.js`, `ci/smooth`): a worker turns the canvas into ASTC / BPTC, a quarter of the memory, letters as sharp; the canvas shows until then and stays on a device without the formats. Every canvas texture of 1024 × 1024 or more goes through it (test `smooth`). Two sheets never change over in one frame. `?packtex=0` = plain.

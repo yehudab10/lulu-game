@@ -54,12 +54,12 @@ async function startWorker() {
         I.registered = true;
         const ready = await navigator.serviceWorker.ready;
         if (!navigator.serviceWorker.controller && ready.active) ready.active.postMessage("claim");
-        // the worker's very first start: hand it the big files this start already downloaded (it keeps them, mostly
+        // the worker's very first start: hand it the big files + the game's chunks this start already downloaded (it keeps them, mostly
         // from the browser's own cache — so the NEXT start is the fast one)
         if (first) {
             const reg = ready;
             const keep = performance.getEntriesByType("resource").map(r => r.name)
-                .filter(u => u.startsWith(location.origin) && /\.(glb|mp3|ogg|png|jpg|webp)$|\/vendor\//i.test(new URL(u).pathname));
+                .filter(u => u.startsWith(location.origin) && /\.(glb|mp3|ogg|png|jpg|webp)$|\/vendor\/|\/play\/[\w-]+\.[0-9a-f]{10}\.js$/i.test(new URL(u).pathname));
             navigator.serviceWorker.addEventListener("message", m => { if (m.data && m.data.kept != null) I.kept = m.data.kept; });
             if (reg.active && keep.length) reg.active.postMessage({ keep });
         }

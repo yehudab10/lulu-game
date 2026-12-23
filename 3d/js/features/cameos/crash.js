@@ -94,7 +94,8 @@ const rollMood = () => { const r = Math.random(); return r < 0.25 ? "scared" : r
 
 // ── remember what the FINAL hit was ──────────────────────────────────────
 let lastCrash = null, lastCrashT = -99, lastDamage = null, cause = null;
-on("crash", e => { lastCrash = e; lastCrashT = ctx.time; if (e.car) e.__otherMph = Math.round((e.car.speed || 0) * MPH); e.__luluMph = Math.round(ctx.car.speed * MPH); });
+on("crash", e => { lastCrashT = ctx.time; if (e.car) e.__otherMph = Math.round((e.car.speed || 0) * MPH); e.__luluMph = Math.round(ctx.car.speed * MPH);
+    lastCrash = e.collider ? Object.assign({}, e, { collider: { kind: e.collider.kind } }) : e; });      // (only WHAT it was: a parked car's own collider would keep its whole town in memory until the next crash)
 on("damage", info => { lastDamage = { info, crash: ctx.time - lastCrashT < 0.25 ? lastCrash : null, t: ctx.time }; });
 on("run:start", () => { lastDamage = null; cause = null; });
 
