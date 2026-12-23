@@ -70,7 +70,8 @@ module.exports = {
       const sp = spots[0];
       await W.moved(t);
       await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${sp.x} + ${sp.nx} * 0.9, 0, ${sp.z} + ${sp.nz} * 0.9); F.vel.set(0, 0, 0); ctx.cam.free.yaw = Math.atan2(${-sp.nz}, ${sp.nx}); ctx.cam.free.pitch = 0.29; return true; })()`);
-      await t.frames(10);
+      // (put here from the looks INTO the wall above, the lens 0.9 m behind her: it takes two thirds of a second to ease out, and then stays out)
+      await t.frames(40);
       let minD = 99;
       await t.stick(0, -1);
       let why = null;

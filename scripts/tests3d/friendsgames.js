@@ -103,6 +103,8 @@ async function body(t, pages) {
 
   // ── KEEP: 🏁 a race from 👯 — both stay on their own runs ──
   const a0 = await A.game(RUN), b0 = await B.game(RUN);
+  for (const P of [A, B]) await P.L(`import("./js/core/ctx.js").then(m => { const c = m.ctx, H = window.__held = { n: 0, max: 0, at: null }; m.hook("prerender", () => { const G = c.openworld.game; if (!G || G.k !== "race" || G.ph !== "go" || !(c.party.clock() < G.t0)) return;
+    if (H.at == null) H.at = c.party.clock(); if (c.party.clock() - H.at < 700) return; H.n++; H.max = Math.max(H.max, Math.hypot(c.car.vx, c.car.vz)); }); })`);      // (0.7 s to come to a stand)
   const n1 = await startGame(t, A, B, "race");
   t.check("🏁 the race starts (A asked, B hopped in)", !!n1);
   if (n1) {
@@ -115,8 +117,10 @@ async function body(t, pages) {
     const g = await A.game(G_);
     t.check("…the finish is out in Lakewood, ≥ 200 m away", !!g.pin && Math.hypot(g.pin.x - a1.x, g.pin.z - a1.z) > 200, JSON.stringify(g.pin));
     // (before GO they're held on the spot: the brake alone is reverse at a standstill, and both rolled back out of town)
-    const held = []; for (let k = 0; k < 6 && await A.game(`ctx.party.clock() < ${G_}.t0`); k++) { await A.frames(10); held.push(...await Promise.all([A, B].map(P => P.game(`+Math.hypot(ctx.car.vx, ctx.car.vz).toFixed(1)`)))); }
-    t.check("3-2-1: both cars stand still until GO", held.length >= 2 && Math.max(...held) < 0.5, held.join(" "));
+    // (each page notes it itself, every frame from the start: on a slow machine the three seconds were over before the test had asked once)
+    await A.until(`ctx.party.clock() > ${G_}.t0`, "A: GO", 30000);
+    const held = await Promise.all([A, B].map(P => P.L(`window.__held`)));
+    t.check("3-2-1: both cars stand still until GO", held.every(h => h && h.n >= 2 && h.max < 0.5), JSON.stringify(held));
     await A.until(`ctx.party.clock() > ${G_}.t0 + 300`, "A: past GO", 30000);
     await A.game(`(ctx.openworld.debug.claim("owf", ${n1}, Math.round(ctx.party.clock())), true)`);
     await B.game(`(ctx.openworld.debug.claim("owf", ${n1}, Math.round(ctx.party.clock())), true)`);

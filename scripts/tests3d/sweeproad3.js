@@ -28,7 +28,7 @@ async function drive(t) {
     const C = m.ctx, DIR = ${DIR}, D = window.__drv = { on: false, v: 31, lane: DIR * 5.25, bumps: [], sunk: [], rear: 0, crashes: [], f: 0, lastV: null, maxY: 0, minY: 0, laneT: 0, hold: 0 };
     // (a pothole, a cone, a puddle: visible bumps that slow her on purpose — not "invisible")
     m.on("stat", e => { if (e && /pothole|cone|puddle|splash/i.test(e.id || "")) D.crashT = C.frames; });
-    m.on("crash", e => { D.crashT = C.frames; if (D.on) { const k = e.kind || (e.collider && e.collider.kind) || (e.actor && e.actor.kind) || "?";
+    m.on("crash", e => { D.crashT = C.frames; if (D.on) { const k = e.kind || (e.collider && e.collider.kind) || (e.actor && e.actor.kind) || e.source || "?";
       if (D.crashes.length && D.crashes[D.crashes.length - 1].kind === k && C.frames - D.lastCrashF < 20) { D.lastCrashF = C.frames; D.crashes[D.crashes.length - 1].n++; return; }
       D.lastCrashF = C.frames;
       const o = e.car; D.crashes.push({ s: Math.round(C.car.s), d: +C.car.d.toFixed(1), kind: k, fault: e.fault || null, imp: +(e.impact || 0).toFixed(1), n: 1, trail: D.trail ? D.trail.slice(-6) : null,

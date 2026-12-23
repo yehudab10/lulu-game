@@ -244,6 +244,7 @@ async function script(f) {
     l.obj.visible = false;
     X.doorThunk();
     await f.sleep(0.4);
+    check(f);      // (the scene can be left in that moment too: a friend's group ends, the title)
     cast.cop.obj.visible = false;
     X.doorThunk();
     // DRIVE to the station
