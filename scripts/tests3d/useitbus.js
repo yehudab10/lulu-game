@@ -143,4 +143,14 @@ async function body(t, pages) {
   const off = await g(`(() => { const s = ${BD}.B.shelters[1], F = ctx.foot.debug.F; return Math.hypot(s.x - F.pos.x, s.z - F.pos.z); })()`);
   t.check(`…by the second shelter (${off.toFixed(1)} m)`, off < 3, String(off));
   await t.shot("useit-bus-off");
+  // …and once more: between two stops a finger can ring and hop off (nobody is held on a bus — ci/polish-away)
+  if (!await A.until(`(() => { const b = ${BD}.busNow(); return !!b && b.stop === 1 && b.wait > 3; })()`, "the bus at stop 1 again", 400000)) return;
+  await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
+  await A.frames(6); await t.key("e");
+  if (!await A.until(`!!${BD}.B.riding && ctx.foot.debug.F.script && ctx.foot.debug.F.script.hand && ${BD}.busNow().stop < 0`, "A riding, between two stops", 60000)) return;
+  await t.L(`import("./js/input.js").then(m => (m.input.device = "touch", m.input.onDeviceChange && m.input.onDeviceChange("touch"), true))`); await A.frames(40);
+  const hop = await t.L(`(() => { const e = document.getElementById("tx_foot_hand"), q = e && e.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, says: /Hop off/.test(document.body.textContent) } : null; })()`);
+  t.check("between two stops: 🔔 Hop off here, a button for a finger", !!hop && hop.says, JSON.stringify(hop)); if (!hop) return;
+  await t.page.mouse.click(hop.x, hop.y);
+  t.check("…and she's off, on the sidewalk side", await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk" && ctx.foot.debug.F.lulu.obj.visible`, "A hops off", 5000));
 }

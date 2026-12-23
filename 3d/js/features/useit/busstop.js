@@ -6,6 +6,8 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
+import * as H from "../../hud.js";
+import { glyph } from "../../input.js";
 import { TT, loopAt, loopEta } from "../openworld/towntraffic.js";
 import { addUse, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 
@@ -128,9 +130,12 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
     U.busy = true;
     B.riding = { from: c.from, t: 0 };
     let t = 0, phase = "board", offT = 0, said = false;
-    const end = (o) => { o.visible = true; B.riding = null; U.busy = false; pose(0); };
+    const end = (o) => { H.prompt(""); o.visible = true; B.riding = null; U.busy = false; pose(0); };
+    // (between two stops she can ring and hop off at the kerb: nobody is held on a bus)
+    const hopOff = b => { phase = "off"; offT = t; H.prompt(""); cue("hiss"); const o = L.obj, d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0); B.riding.off = { x: d.x + (d.x - b.c.x) * 0.6, z: d.z + (d.z - b.c.z) * 0.6 }; };
     ctx.foot.script({
-        update(dt) {
+        get hand() { return phase === "ride"; },
+        update(dt, P = {}) {
             t += dt;
             const o = L.obj, b = busNow();
             if (!b) { end(o); return false; }                      // (the town went / the bus is gone: she's just where she is)
@@ -149,9 +154,10 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
                 o.position.set(b.c.x, 0, b.c.z); o.rotation.y = b.c.h;
                 L.update(dt, { sit: true });
                 if (!said && t > 2.5) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick(LRIDE), 2.4); }
+                if (t > 2 && !(b.stop >= 0)) { H.prompt(`${glyph("interact")} 🔔 Hop off here`); if (P.interact) { hopOff(b); return true; } } else H.prompt("");
                 // (off at the NEXT stop: the bus waiting at a stop that isn't the one she got on at)
                 if (b.stop >= 0 && b.stop !== c.from && b.wait > 1) {
-                    phase = "off"; offT = t;
+                    phase = "off"; offT = t; H.prompt("");
                     const d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0);
                     const sh = B.shelters[b.stop];      // (she walks over to that stop's shelter, onto the sidewalk / the mall)
                     B.riding.off = sh ? local(sh, 0.9, 0.4) : { x: d.x + (d.x - b.c.x) * 0.25, z: d.z + (d.z - b.c.z) * 0.25 };

@@ -80,4 +80,6 @@ export const SMALLTALK_KIDS = [["Trade you my ices.", "What flavor? …no."], ["
 export const STROLL = {
     any: ["Forty shops and I need the one that's closed.", "Something smells like onions. Good onions.", "Walk like you know where you're going.", "I should call Bubbe. …after this.", "Everybody's double-parked. EVERYBODY."],
     morning: ["Who is awake at this hour? And why is it me?", "The bakery's been up since four. Respect."], evening: ["The lights come on and suddenly it's a different street.", "I said I'd be home by seven. Which seven?"], night: ["Quiet. Even the geese are asleep. …are they?", "One light on, on the whole block. Somebody's making soup."],
+    // (the quiet night is Midwood's and Lakewood's: in the city that never turns a sign off she says this instead)
+    city: ["Everybody's in a hurry and nobody's going anywhere.", "I looked up. That's how they know I'm from Brooklyn."], cityNight: ["It's the middle of the night and I can read the back of a cereal box.", "Doesn't anybody here have a bedtime?"],
 };

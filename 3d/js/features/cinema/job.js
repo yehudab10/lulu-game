@@ -19,7 +19,7 @@ import { tub } from "./friends.js";
 const pick = L => L[Math.floor(Math.random() * L.length)], WANTS = ["ticket", "corn", "candy"], X = H.W / 2 - 0.75, Z = -11.9, AT = H.W / 2 - 2.78;
 const T = {
     ask: "You want to WORK? Here? Nobody's asked since 1974. He's still upstairs. No, he's fine.", slow: ["Again? It's quiet now. It pays what quiet pays.", "There's always something to sweep. It pays like sweeping."],
-    opts: ["Give me the apron", "About that sign outside…", "Never mind"], start: "They want what's over their heads. Give it to them. If they want two things, in ORDER. We're not animals.", up: "It STOPPED! You run! I'll wave at them!",
+    opts: ["Give me the apron", "About that sign outside…", "Never mind"], start: "They want what's over their heads. Give it to them. If they want two things, in ORDER. We're not animals.", up: "It STOPPED! You run! I'll wave at them!", off: "She's GOING. In the middle of the corn. Leave the apron, it's a rental.",
     end: [[0.85, "Nobody complained! I don't know what to do with myself."], [0.6, "Good. The lady with the hat wanted candy. She'll live."], [0, "They got SOMETHING. Something is also a thing."]], paid: n => `${n} coins. And the popcorn from the bottom.`,
     side: "Psst. No ticket. Eight coins, for YOU. He never counts.", sideOpts: ["Take the eight coins", "Sell him a ticket like a person"], caught: "I count. I ALWAYS count. It's the only thing I do sitting down. No pay today, and that's fifteen back.", sold: "He'll be back. He tries it with the popcorn too.",
     letter: p => `The letter? We HAD it. It wanted more money. ${p} coins: the letter, the ladder, and a plaque with your name on it. Spelled.`, letterOpts: p => [`Fix it · ${p} 💰`, "Leave it"], fixed: "It's UP! You can read it from the BUS! …And from now on you don't pay for a ticket. You're a letter.", poor: "It's a lot for one letter. That's what I said. In 1961.",
@@ -51,8 +51,11 @@ export async function shift(rt, B) {
     await new Promise(res => dissolve(() => { o.position.set(X, 0, Z); o.rotation.y = -Math.PI / 2; zel.position.set(X, 0, Z + 1.75); off = wear(rt.lulu, ["apron", ["cap", "#96202E"]]); uiRoot.classList.add("on", "job"); document.body.classList.add("dentshoot"); keys(...WANTS); res(); })); B.cap.say("Zelig", T.start, 4.2, "#FFE082");
     rt.camFn = r => { const c = r.set.camera, up = innerWidth < innerHeight, f = up ? 68 : 40; if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); } c.position.set(2.1, 2.15, -14.95); c.lookAt(up ? 4.3 : 4.62, up ? 1.0 : 1.32, Z); return true; };
     let i = 0, cur = null, t = AUTO.on ? 0.3 : 3.0, flash = 0; const N = JOB.people, next = () => { const p = P[i % 4], hard = i / N; cur = { p, i, want: hard > 0.35 && Math.random() < 0.45 ? [pick(WANTS), pick(WANTS)] : [pick(WANTS)], k: 0, left: 1, sec: JOB.patience[0] + (JOB.patience[1] - JOB.patience[0]) * hard, phase: "in", drawn: -1 }; st.cur = cur; if (cur.want.length > 1) cur.sec *= 1.35; i++; p.obj.visible = true; }, step = (q, x, z, dt, sp = 2.6) => { const ob = q.obj.position, dx = x - ob.x, dz = z - ob.z, d = Math.hypot(dx, dz); if (d < 0.05) return true; const m = Math.min(d, sp * dt); ob.x += dx / d * m; ob.z += dz / d * m; q.obj.rotation.y = Math.atan2(dx, dz); q.update(dt, { walk: sp }); return false; };
+    let walked = false;
     await rt.runMode({
+        up: "WALK OFF",
         update(r, dt, I) {
+            if (I.back) return (walked = true);
             r.luluPose = { walk: 0, idle: false }; B.cap.show(null, {}, 0, dt); if (flash > 0) flash -= dt; for (const q of Q.slice()) if (step(q.p, q.x, q.z, dt)) { q.p.obj.visible = false; Q.splice(Q.indexOf(q), 1); }
             gift.visible = flash > 0; if (flash > 0) gift.position.set(X - 0.4 - (0.42 - flash) * 3.2, 1.3 + 0.25 * Math.sin((0.42 - flash) * 7.5), Z);
             if (!cur) { want.visible = false; if ((t -= dt) <= 0) { if (i >= N) return !Q.length; if (!Q.some(q => q.p === P[i % 4])) { next(); cur.p.obj.position.set(-1.6, 0, Z + 0.6); } } EDGE.length = 0; return false; }
@@ -63,10 +66,11 @@ export async function shift(rt, B) {
             if (c.left <= 0) { SFX.shh && SFX.shh(); leave(true); } return false;
         }, stop(r) { r.luluPose = null; },
     });
-    keys(); uiRoot.classList.remove("on", "job"); const served = st.got / N; B.cap.say("Zelig", T.up, 1.6, "#FFE082"); let up = 0; const t0 = performance.now(), ok = AUTO.on ? !AUTO.fail : await thread(rt, B, () => performance.now() - t0 < 26000); for (const c of cols) c.on = false; up = ok ? 1 : 0;
+    keys(); uiRoot.classList.remove("on", "job"); const served = st.got / N; if (!walked) B.cap.say("Zelig", T.up, 1.6, "#FFE082"); let up = 0; const t0 = performance.now(), ok = walked ? false : AUTO.on ? !AUTO.fail : await thread(rt, B, () => performance.now() - t0 < 26000); for (const c of cols) c.on = false; up = ok ? 1 : 0;
     // a man who'd rather not have a ticket
-    st.k = 0.75 * served + 0.25 * up; const side = !AUTO.on && Math.random() < 0.5 ? await rt.choose("A man in a hurry", T.side, T.sideOpts, { emoji: "🤫" }) : AUTO.side ? 0 : 1; let caught = false; if (side === 0) { caught = Math.random() < risk(w.side); w.side++; w.at = Date.now(); }
+    st.k = 0.75 * served + 0.25 * up; const side = walked ? 1 : !AUTO.on && Math.random() < 0.5 ? await rt.choose("A man in a hurry", T.side, T.sideOpts, { emoji: "🤫" }) : AUTO.side ? 0 : 1; let caught = false; if (side === 0) { caught = Math.random() < risk(w.side); w.side++; w.at = Date.now(); }
     await new Promise(res => dissolve(() => { off(); rt.camFn = null; rt.luluPose = null; o.position.copy(was); o.rotation.y = ry; zel.position.copy(zw); G.removeFromParent(); for (const c of cols) c.on = true; document.body.classList.remove("dentshoot"); B.cap.clear(); res(); })); B.job = null; rt.busy = false;
+    if (walked) { B.lastShift = null; if (!rt.disposed) await rt.say(LL.who, T.off, { emoji: "💼", person: B.zelig }); return null; }      // (nothing served for nothing paid; the day's count stays)
     const m = mult(w.n); w.n++; w.all++; let pay = 0; const person = B.zelig, say = s => rt.say(LL.who, s, { emoji: "💼", person }); if (caught) { rt.pay(PRICE.bill); saveSoon(); await say(T.caught); } else { pay = payCareer(worth(st.k) + (side === 0 ? JOB.side : 0), "at the Dent", st.k > 0.4, m).n; S.corn += 6; saveSoon(); await say(T.end.find(q => st.k >= q[0])[1]); await say(T.paid(pay)); }
     emit("stat", { id: "dentShifts", n: 1 }); const res = { k: st.k, pay, caught, m }; emit("cinema:shift", res); B.lastShift = res; return res;
 }

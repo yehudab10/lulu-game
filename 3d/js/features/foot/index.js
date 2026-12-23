@@ -40,7 +40,7 @@ import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
+import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS, LIDS } from "./jump.js";
 import { freeSkeleton } from "../lulu/person.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -1425,7 +1425,7 @@ function footCamera(dt) {
     F.camY += ((F.ground || 0) + Math.max(0, (F.y || 0) - (F.ground || 0)) * 0.4 - F.camY) * Math.min(1, dt * 6);
     let dip = 0;
     if (F.landT > 0 && !save3d.settings.calm) dip = Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) * (0.04 + 0.1 * (F.landP || 0));
-    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
+    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, feet: Math.max(0, Math.min(F.ground || 0, F.camY)), auto: autoFollow(), clip: clipCam }, dt);
     return true;
 }
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
@@ -2955,6 +2955,10 @@ ctx.foot = {
     addFrame(fn) { FRAMES.push(fn); },
     /** 🚓 ci/robbery: when the cop's hand is on her — fn(charges, chase) → a promise (see caught()) to play a scene first, or null. */
     onCaught(fn) { if (typeof fn === "function" && !CAUGHT.includes(fn)) CAUGHT.push(fn); },
+    /** A low ceiling outdoors: fn(x, z) (world) → its height, 0 = none. The camera stays under it while she's under it. → remove(). */
+    addLid(fn) { LIDS.push(fn); return () => { const i = LIDS.indexOf(fn); if (i >= 0) LIDS.splice(i, 1); }; },
+    /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */
+    addFloor(fn) { FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's
