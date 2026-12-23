@@ -168,7 +168,7 @@ const doorSpot = {
         if (W.door && ctx.interiors.realestateHouse && ctx.interiors.realestateHouse.warm) ctx.interiors.realestateHouse.warm();
         return W.door ? W.at : null;      // (the nearest point of its doorway strip — ci/doors)
     },
-    label() { return W.door ? "🔑 YOUR HOUSE — GO IN" : null; },
+    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 YOUR HOUSE — GO IN" : null; },
     act() { if (W.door) goIn(W.door, "owner"); },
 };
 // her mailbox
@@ -644,9 +644,23 @@ ctx.realestate = {
     mortgagePlan: (price, down, term) => MG.plan(price, down, term),
     payToday: id => MG.payToday(id), payOff: id => MG.payOff(id),
     // ── rent + selling (stage 3) ──
-    tenant: id => RN.tenantOf(id), findTenant: id => RN.findTenant(id), tenantOut: id => RN.tenantOut(id), rentToday: () => RN.rentToday(),
+    tenant: id => RN.tenantOf(id), findTenant: (id, who) => RN.findTenant(id, who), tenantOut: id => RN.tenantOut(id), rentToday: () => RN.rentToday(),
     rentPile: id => (S.rent[id] ? S.rent[id].pile || 0 : 0), collectRent: id => RN.collect(id), quote: id => RN.quote(id), sell: id => RN.sell(id),
     enterOffice, viewing: id => { const r = lookup(id); return r ? viewing(r) : null; }, goIn: (id, mode = "owner") => { const r = lookup(id); return r ? goIn(r, mode) : false; },
+    /** Signed at a price somebody shouted (features/landlady's auction on the lawn): not at the realtor's, for whoever isn't
+     *  taken. → "" = hers · why not ("coins" | "taken" | "locked") */
+    async buyAt(id, n) {
+        const r = lookup(id), v = Math.round(n);
+        if (!r || !(v > 0) || registry.ownerOf(id) && !registry.ownerOf(id).auction) return "taken";
+        if (locked()) return "locked";
+        if (wallet.coins < v) return "coins";
+        const c = await SVR.claim(id);
+        if (!c.ok) return "taken";
+        if (!wallet.spend(v)) { if (c.server) SVR.release(id); return "coins"; }
+        if (finalize(r, v, "cash", { reg: !!c.server }).ok) return "";
+        wallet.add(v);
+        return "taken";
+    },
     buy: (id, opts) => { const r = lookup(id); return r ? buy(r, opts) : Promise.resolve(false); },
     debug: { W, S, contactHtml, GONE, MG, RN, PP, nearTen, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
         /** Buy a listed home for cash right now, no dialogue (tests). */

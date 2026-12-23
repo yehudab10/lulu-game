@@ -42,6 +42,8 @@ export function nameHouse(rec, mode, owner = null) {
     HOUSE_DEF.short = mode === "owner" ? "your house" : mode === "visit" ? `${owner}'s house` : "the house";
     HOUSE_DEF.title = mode === "owner" ? `🔑 ${rec.address.toUpperCase()} — YOURS` : mode === "visit" ? `🏠 ${String(owner).toUpperCase()}'S PLACE` : `🪧 FOR SALE — ${rec.address.toUpperCase()}`;
     HOUSE_DEF.tagline = mode === "owner" ? "home sweet (empty) home" : mode === "visit" ? `${rec.address} · friends over 👯` : `${rec.label} · ${fmt(API ? API.valueOf(rec) : rec.price)} 💰`;
+    const r = mode === "owner" && rec && S.rent[rec.id], tn = r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null;
+    if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} lives here`; HOUSE_DEF.short = "your tenant's house"; }
     if (ctx.interiors.realestateHouse) ctx.interiors.realestateHouse.name = HOUSE_DEF.name;
 }
 
@@ -63,7 +65,7 @@ function build(rt) {
     if (TT && TT.palette) wallM.color.set(TT.palette[0][1]);
     const B = rooms(rt, n, {
         floors: TT ? kinds.map(k => tf(k) || "#B58457") : n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
-        walls: owner ? (n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : TT && TT.palette ? (n === 3 ? [TT.palette[0][0], TT.palette[0][0], wallM] : [TT.palette[0][0], wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
+        walls: owner ? (!visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? [wallM] : n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : TT && TT.palette ? (n === 3 ? [TT.palette[0][0], TT.palette[0][0], wallM] : [TT.palette[0][0], wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
         door: li, doorDx: 1.3,
     });
     const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null, type: ty ? ty.id : null };
@@ -80,12 +82,21 @@ function build(rt) {
         const tn = !visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? TENANTS[S.rent[rec.id].tenant % TENANTS.length] : null;
         V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz;
         B.put("Rug", lx + 0.2, 0.3);
-        B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
+        if (!tn) B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
         B.put("FloorLamp", lx + 2.2, bz + 0.45, 0, 0.3, 0.3);
         if (!tn) movingBoxes(B, lx - 0.6, 0.9, 3, 2);
+        // somebody LIVES here (ci/polish-connect): their couch, table and beds, not her mattress and her boxes
+        if (tn) {
+            const sofa = n === 3 ? lx - 0.9 : lx + 1.25;      // (two rooms: the kitchen is the living room's left half)
+            B.put("Couch", sofa, bz + 0.75, 0, 2.2, 0.9); B.put("TV", lx + 2.5, 0.2, -Math.PI / 2, 1.4, 0.45);
+            B.put("BunkBed", bx - 1.6, bz + 0.6, 0, 2.0, 1.0); B.put("Bookcase", bx + 1.8, bz + 0.3, 0, 1.0, 0.45);
+            const pc = B.put("Picture", sofa + 0.2, bz + 0.02, 0); pc.position.y = 1.8;
+        }
         // her room: a mattress on the floor where the bed goes (until she places a bed), the shelf / nightstand spots
-        V.mattress = [B.box(1.1, 0.22, 2.0, "#ECEFF1", bx - 1.7, 0.11, -1.75), B.box(0.6, 0.12, 0.34, "#F8BBD0", bx - 1.7, 0.28, -2.45)];
-        B.col("bed", bx - 2.32, bx - 1.08, -2.8, -0.62);
+        if (!tn) {
+            V.mattress = [B.box(1.1, 0.22, 2.0, "#ECEFF1", bx - 1.7, 0.11, -1.75), B.box(0.6, 0.12, 0.34, "#F8BBD0", bx - 1.7, 0.28, -2.45)];
+            B.col("bed", bx - 2.32, bx - 1.08, -2.8, -0.62);
+        }
         if (!tn) movingBoxes(B, bx + 1.2, 0.9, 2, 5);
         // her FIRST own home: the pieces she'd picked at Ima's go up here by themselves, free (ci/moveout — roadmap 23)
         if (!visit && !tn && rec && !S.decor[rec.id] && ctx.moveout && ctx.moveout.seed && ctx.moveout.seed(rec.id, S.decor)) saveSoon();
@@ -101,8 +112,10 @@ function build(rt) {
             // a tenant lives here: their stuff everywhere, no redecorating (that's their home now)
             try {
                 rt.person("tenant", tn.key, { x: lx - 0.8, z: -0.4, ry: 0.4 }, { name: tn.name, colors: tn.colors, pose: {} });
-                rt.hot({ id: "tenant", who: "tenant", track: true, r: 1.5, label: () => `${tn.emoji} ${tn.name} (your tenant)`, action: r => r.say(tn.name, pick(tn.lines), { emoji: tn.emoji, person: r.byId.tenant }) });
-            } catch (e) { console.warn("[realestate] tenant", e); }
+                rt.hot({ id: "tenant", who: "tenant", track: true, r: 1.5, label: () => `💬 ${tn.name.replace(/ \(.*/, "")}`, action: r => r.say(tn.name, pick(tn.lines), { emoji: tn.emoji, person: r.byId.tenant }) });
+                // (what is going on with them: features/landlady stages it here and answers its ✋s)
+                if (ctx.landlady && ctx.landlady.room) ctx.landlady.room(rt, { id: rec.id, tenant: S.rent[rec.id].tenant % TENANTS.length, lx, bx, bz, kx, doorX: B.doorX, z1: D / 2, wallM, B });
+            } catch (e) { console.error("[realestate] tenant", e); }
         } else if (!visit && !(ctx.party && ctx.party.active)) {     // (decorating is solo — like features/decor)
             for (const id of DSLOTS) {
                 const sp = spotOf(id, bx), slot = slotById(id);
@@ -117,13 +130,15 @@ function build(rt) {
         }
         // her closet in her room (features/clothes) — the front corner, clear of the decorating spots and the boxes
         if (!visit && !tn) { try { if (ctx.clothes && ctx.clothes.placeCloset) ctx.clothes.placeCloset(rt, { x: bx + W / 2 - 0.33, z: 2.05, ry: -Math.PI / 2, col: B.col, where: "home" }); } catch (e) { console.error("[realestate] closet", e); } }
-        // a welcome card on the wall
-        const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
-        g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "bold 26px sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
-        const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
-        const p = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.5)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
-        p.position.set(lx - 0.2, 1.9, bz + 0.01); rt.add(p);
+        // a welcome card on the wall (hers: not over a tenant's couch)
+        if (!tn) {
+            const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
+            g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "bold 26px sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
+            const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
+            const p = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.5)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
+            p.position.set(lx - 0.2, 1.9, bz + 0.01); rt.add(p);
+        }
     } else {
         // the sellers' things, half packed
         B.put("Couch", lx - 0.6, bz + 0.75, 0, 2.2, 0.9);
@@ -163,7 +178,7 @@ function build(rt) {
     }
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
-    rt.wait(0.8).then(() => { if (!rt.disposed && owner) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(MINE.inside), rt.lulu.obj, 2.8); });
+    rt.wait(0.8).then(() => { if (!rt.disposed && owner && !V.tenant) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(MINE.inside), rt.lulu.obj, 2.8); });
 }
 
 /** The realtor's first line in a viewing, by the house's type (homes/types.js — what it was like when a family lived here). */
