@@ -830,7 +830,7 @@ function samplesOf(m, T) {
 function frontsOf(m) { const h = ctx.gfx.tier === "high"; m.userData.reach = h ? 1e9 : FRONTS_D.medium; m.userData.thrift = h ? 1 : 3; return h || !!m.userData.detail; }
 const _sw = {};
 function cullClusters(T, outside = false) {
-    const up = !!S.above, MD = up ? MAX_D_UP : outside ? MAX_D_OUT : MAX_D;
+    const up = !!S.above, MD = up ? MAX_D_UP : outside ? MAX_D_OUT : MAX_D, uk = up && ctx.gfx && ctx.gfx.T ? ctx.gfx.T.draw : 1;          // (from above: only as far as this phone's haze lets one see)
     const cam = toLocal(ctx.camera.position.x, ctx.camera.position.z, {});
     let shown = 0;
     for (const m of T.clusters) {
@@ -841,7 +841,7 @@ function cullClusters(T, outside = false) {
         // (the house fronts' dressing — shutters, planters, porch chairs: features/town/housefronts.js — only near, and
         //  not on LOW: it gets the fronts' free color tints and the walks + driveways only)
         const look = m.userData.townLook;
-        let vis = look === "fronts" ? d <= (FRONTS_D[ctx.gfx && ctx.gfx.tier] || 0) && frontsOf(m) : d <= (MD[look] || 250);
+        let vis = look === "fronts" ? d <= (FRONTS_D[ctx.gfx && ctx.gfx.tier] || 0) && frontsOf(m) : d <= (MD[look] || 250) * (look === "far" || look === "farglow" ? 1 : uk);
         if (vis && d > 24 && !up) {
             vis = false;
             for (const [px, pz] of samplesOf(m, T)) if (!sightBlocked(cam.x, cam.z, px, pz) && !(outside && S.att && hiddenByTown(toWorld(px, pz, _sw).x, _sw.z))) { vis = true; break; }
