@@ -4,7 +4,7 @@ const Q = typeof location !== "undefined" ? new URLSearchParams(location.search)
 export const SWITCH = { on: Q !== "0" };
 
 export const PRICE = { far: 260, round: 180, hall: 320 };          // (the coach is 12. That is the joke, and Hoch says it himself)
-/** Hers (own.js): the price, the fuel a trip, the hangar a PLAYED day, unpaid days until it is taken back. */
+/** Hers (own.js): the price, the fuel a trip, the hangar a PLAYED day (on THE BILLS, once a week), weeks behind (days, with the bills off) until it is taken back. */
 export const OWN = { price: 64000, fuel: { far: 60, round: 40, hall: 60 }, hangar: 320, lapse: 2, after: 2, color: "#EC407A", gold: 18000 };
 /** Gold (gold.js): a car plated and polished, what it does to the drive, how a cop and a thief see it; the toilet; the phone's case is a row of phonestore/data.js. */
 export const GOLD = { hex: "#EDBB3C", plate: 12000, polish: 150, toilet: 5000, top: 0.9, grip: 0.95, fade: 0.26, look: 1.3, thief: 0.6 };
@@ -44,7 +44,7 @@ export const L = {
         signed: "You signed. Against YOURSELF. …I don't know what to do now. Nobody ever signed so fast.", hoch: "You signed against us? …Is there room? Can I sign?", broke: "With what, buttons? Come back with coins.", quiet: "Double glass! I called my sister and I couldn't hear HER either. It's a miracle. I'm tearing it up.", yes: "UP? In THAT? …By the window? I could see into the Glicks' yard? Forty-one people can wait. I'm in favor.", later: "Take your time. The page has two sides." },
     own: { gild: n => `In gold, please · ${n.toLocaleString("en-US")} coins`, gilded: "Gold. So now I'm afraid of heights AND of birds.",
         ask: "Would you sell it?", pitch: n => `Sell it? To YOU? …${n.toLocaleString("en-US")} coins and I never have to look at it again. I'd still fly it. Somebody has to not look.`, yes: n => `Buy it · ${n.toLocaleString("en-US")} coins`, bought: "It's yours. I feel lighter. I feel… no. I still have to go up in it, don't I.", broke: "With that you could buy a chair. A low one. I recommend it.", have: "It's already yours. You want to buy it AGAIN? I'm not proud, I'll take it.",
-        row: n => `In the hangar at Hoch Air · ${n} coins a played day`, rowOwes: "The hangar hasn't been paid", owes: n => `The hangar wants ${n} coins and they've stopped saying please. One more day and they take the blades.`, gone: "They came for it. They took it down the stairs in PIECES. I held the door. I'm sorry. I'm a little bit not sorry." },
+        bill: n => `The helicopter's hangar · ${n} day${n === 1 ? "" : "s"}`, row: n => `In the hangar at Hoch Air · ${n} coins a played day`, rowOwes: "The hangar hasn't been paid", owes: n => `The hangar wants ${n} coins and they've stopped saying please. One more day and they take the blades.`, gone: "They came for it. They took it down the stairs in PIECES. I held the door. I'm sorry. I'm a little bit not sorry." },
     guest: { hot: n => `Go along with ${n}`, sit: ["The stool's free. It's a stool. It folds. Try not to be there when it folds.", "Two of you! Good. Two can not-tell-me what's down there."], bye: ["That was so LOUD. Do it again!", "My hair is a different hair."] },
     gold: {
         plate: "Gold plate", plateDesc: "The whole car, in the big bath. It'll be heavier. It'll be SO much heavier.", polish: "Polish the gold", polishDesc: "The old color's peeking out. Embarrassing for everybody.", shiny: "Any shinier and planes would land on it.",
