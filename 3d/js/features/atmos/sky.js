@@ -84,8 +84,8 @@ function write(p) {
     const u = ctx.world.sky.material.uniforms, L = ctx.lights, F = ctx.scene.fog;
     u.top.value.copy(p.top); u.mid.value.copy(p.mid); u.bottom.value.copy(p.bottom);
     if (F) { F.color.copy(p.fog); F.near = p.near; F.far = p.far; }
-    L.hemi.color.copy(p.hs); L.hemi.groundColor.copy(p.hg); L.hemi.intensity = p.hi;
-    L.sun.color.copy(p.sc); L.sun.intensity = p.si; L.sunOffset.copy(p.off);
+    L.hemi.color.copy(p.hs); L.hemi.groundColor.copy(p.hg); L.hemi.intensity = p.hi * (1 - S.indoor * 0.45);      // (S.indoor: she's in a road tunnel — features/landmarks)
+    L.sun.color.copy(p.sc); L.sun.intensity = p.si * (1 - S.indoor); L.sunOffset.copy(p.off);
     SIG[0] = L.hemi.intensity; SIG[1] = L.sun.intensity; SIG[2] = F ? F.far : 0; SIG[3] = u.top.value.r; SIG[4] = L.sunOffset.x; SIG[5] = u.bottom.value.g;
     sig = SIG;
 }

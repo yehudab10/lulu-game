@@ -144,7 +144,7 @@ function lookedTick(st, mode, own, looking, real) {
     if (!vis) { hideAll(); return; }     // an interior set / a menu-only scene: freeze, keep quiet
     weatherTick(S.dt);
     skyTick();
-    S.lightsOn = clamp(Math.max(smooth(0.18, 0.55, S.night), S.rain * 0.8, S.fog * 0.9, S.snow * 0.55));
+    S.lightsOn = clamp(Math.max(smooth(0.18, 0.55, S.night), S.rain * 0.8, S.fog * 0.9, S.snow * 0.55, S.indoor * 1.2));
     if (!shown) { shown = true; lifeShow(); }
     skyVisuals(S.dt);
     lightsTick(S.dt);
@@ -208,6 +208,8 @@ ctx.atmos = {
     roof(on) { S.roof = !!on; },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; },
+    /** Inside a road tunnel 0..1 (features/landmarks): the sun dims, the headlights come on. */
+    indoorDim(k) { S.indoor = Math.max(0, Math.min(1, k || 0)); },
     /** 💡 A place's own lamps: a flare + a pool of light each after dark, no draw call of their own (lights.js › addLamps). */
     addLamps,
     /** The world's current sky + light + weather (what the driving scene last showed) — see dress.js. */

@@ -13,6 +13,20 @@ export const UI_LEVEL = 1.8;
 let engine = null, wind = null, screech = null, hornNodes = null;
 let music = null, musicOn = true, muted = false;
 let noiseBuf = null;
+let echo = null;
+/** The world's sounds bounce (a road tunnel — features/landmarks): 0 = off, ~0.4 = a long tiled tube. Nothing is made until it's first used. */
+export function setEcho(k = 0) {
+    if (!ctx || (!echo && !(k > 0))) return;
+    if (!echo) {
+        const send = ctx.createGain(), d = ctx.createDelay(0.5), fb = ctx.createGain(), lp = ctx.createBiquadFilter();
+        send.gain.value = 0; d.delayTime.value = 0.115; fb.gain.value = 0.46; lp.type = "lowpass"; lp.frequency.value = 2100;
+        sfxBus.connect(send); send.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
+        echo = { send };
+    }
+    echo.send.gain.setTargetAtTime(Math.max(0, Math.min(0.6, k)), ctx.currentTime, 0.12);
+    echo.k = k;
+}
+export const echoNow = () => (echo ? echo.k || 0 : 0);
 
 export const audio = {
     get ready() { return !!ctx && ctx.state === "running"; },
