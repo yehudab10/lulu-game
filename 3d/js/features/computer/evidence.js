@@ -34,15 +34,15 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 /** Dice that don't change when she reloads: the n-th throw of this save. */
 export function dice(P) { let x = ((P.seed | 0) ^ Math.imul(P.n = (P.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, items: [], stage: 0, at: 0, last: -1e9, wiped: 0, held: "", decoy: "", box: null, floor: false, raids: 0, asked: false, gigs: { at: -1e9, k: 0, plays: 0 } });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, items: [], stage: 0, at: 0, last: -1e9, wiped: 0, held: "", decoy: "", box: null, floor: false, raids: 0, told: 0, word: "", asked: false, wait: 0, gigs: { at: -1e9, k: 0, plays: 0 } });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = s && typeof s === "object" && !Array.isArray(s) ? s : {};
     b.t = Math.max(0, num(o.t)); b.seed = num(o.seed, b.seed) | 0; b.n = Math.max(0, num(o.n) | 0); b.last = num(o.last, -1e9); b.at = clamp(num(o.at), 0, b.t); if (b.last > b.t) b.last = b.t;
     b.items = (Array.isArray(o.items) ? o.items : []).filter(i => i && typeof i === "object" && i.what).slice(-ET.max).map(i => ({ what: str(i.what, 60), w: clamp(num(i.w, 1), 0, 12), t: clamp(num(i.t), 0, b.t), fed: !!i.fed, by: str(i.by, 16), hid: !!i.hid }));
     b.stage = [0, 1, 2, 3].includes(o.stage) ? o.stage : 0; b.wiped = Math.max(0, num(o.wiped) | 0); b.held = o.held === "yes" || o.held === "told" ? o.held : ""; b.decoy = o.decoy === "latke" || o.decoy === "babka" ? o.decoy : "";
-    b.floor = !!o.floor; b.raids = Math.max(0, num(o.raids) | 0); b.asked = !!o.asked;
-    if (o.box && typeof o.box === "object") b.box = { until: clamp(num(o.box.until), 0, b.t + ET.away.max), ids: (Array.isArray(o.box.ids) ? o.box.ids : []).filter(x => typeof x === "string").slice(0, 8), phone: o.box.phone !== false, size: clamp(num(o.box.size), 0, 200), signed: !!o.box.signed };
+    b.floor = !!o.floor; b.raids = Math.max(0, num(o.raids) | 0); b.told = o.told ? 1 : 0; b.wait = clamp(num(o.wait), 0, b.t + DAY); b.asked = !!o.asked; b.word = o.word === "ask" || o.word === "said" ? o.word : "";
+    if (o.box && typeof o.box === "object" && !Array.isArray(o.box)) b.box = { until: clamp(num(o.box.until), 0, b.t + ET.away.max), ids: (Array.isArray(o.box.ids) ? o.box.ids : []).filter(x => typeof x === "string").slice(0, 8), phone: o.box.phone !== false, size: clamp(num(o.box.size), 0, 200), long: clamp(num(o.box.long, ET.away.max), 60, ET.away.max), signed: !!o.box.signed };
     const g = o.gigs && typeof o.gigs === "object" ? o.gigs : {}; b.gigs = { at: Math.min(b.t, num(g.at, -1e9)), k: Math.max(0, num(g.k)), plays: Math.max(0, num(g.plays) | 0) };
     return b;
 }
@@ -76,7 +76,7 @@ export function roll(P, o = {}) {
 /** The case is closed (whatever it ended with). */
 export function shut(P) { P.stage = 0; P.at = P.t; P.wiped = 0; P.held = ""; P.decoy = ""; }
 /** Do they knock now? o: { home, hour (null: no clock), quiet } */
-export const knock = (P, o) => P.stage === 3 && !!o.home && !o.quiet && !P.box && P.t - P.at >= ET.come * DAY && (o.hour == null || (o.hour >= ET.morning[0] && o.hour < ET.morning[1]));
+export const knock = (P, o) => P.stage === 3 && !!o.home && !o.quiet && !P.box && P.t - P.at >= ET.come * DAY && P.t >= (P.wait || 0) && (o.hour == null || (o.hour >= ET.morning[0] && o.hour < ET.morning[1]));
 
 // ── what she can do about it (each can go wrong) ──
 /** Wipe it. → { ok, gone } or { ok: false } (a file hid) */
@@ -89,6 +89,8 @@ export function getzel(P, r = dice(P)) { P.held = r < ET.getzel.bad ? "told" : "
 /** kind: "latke" (an old one of hers on the desk) | "babka" (a box with keys drawn on it). Whether it fools them is thrown at the desk, not before. */
 export function decoy(P, kind) { P.decoy = kind; }
 
+/** She shut the door: they come again tomorrow, and it goes in the file. */
+export function shutDoor(P) { P.wait = P.t + DAY * 0.8; add(P, { what: "A door closed on a clipboard", weight: 2, by: "raid" }); }
 /** The raid itself. o: { lawyer: 0…1 (how good), seen? (a throw) } → what they found and what it costs. Nothing of hers is changed here. */
 export function find(P, o = {}, r = dice(P)) {
     let n = size(P), took = true, fooled = false, told = false;
@@ -100,7 +102,7 @@ export function find(P, o = {}, r = dice(P)) {
 /** The fine on `total` (pocket + bank); off: 0…1 for coming quietly or a lawyer. */
 export function fine(bill, total, off = 0.25) { const t = Math.max(0, Math.floor(num(total))); if (!bill.pct) return 0; return Math.min(t, Math.round(clamp(Math.round(t * bill.pct), bill.min, bill.max) * (1 - clamp(num(off), 0, 0.9)))); }
 /** They carry it out: her things are in the box, the notes are theirs now. */
-export function take(P, f, ids) { P.box = { until: P.t + f.away, ids: f.took ? ids.slice() : [], phone: true, size: f.size, signed: false }; P.items = []; P.last = P.t; P.raids++; shut(P); return P.box; }
+export function take(P, f, ids) { P.box = { until: P.t + f.away, ids: f.took ? ids.slice() : [], phone: true, size: f.size, long: f.away, signed: false }; P.told = 0; P.items = []; P.last = P.t; P.raids++; shut(P); return P.box; }
 
 // ── getting it back ──
 export const left = P => (P.box ? Math.max(0, P.box.until - P.t) : 0);

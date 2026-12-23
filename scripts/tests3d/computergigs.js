@@ -1,0 +1,25 @@
+// 🕶️ ODD JOBS (roadmap 93 d): the tile is there only once the Fixer asked, and only on a computer of her own; three small games with ONE button at the right moment (a thumb on the
+// picture, the button, a key, the pad); the stake goes first, a win pays what the page said, a slip and closing the lid cost what they cost; it leaves a note; closed = nothing runs.
+module.exports = {
+  name: "computergigs", viewport: { width: 1280, height: 720 }, hasTouch: true,
+  query: "&enable=world,foot,phone,decor,usables,pins,apps,phonestore,town,interiors,computer,community&phonestore=1&raid=1&appstier=0",
+  save2d: { totalCoins: 1500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const H = require("../lib/computer.js")(t), W = require("../lib/raid.js")(t, H), { g, step } = H, G = "ctx.computer.debug.gigs", fit = async nm => { const f = await H.fits(); t.check(`${nm} fits`, f === "ok", f); await t.shot(nm); };
+    if (!await H.play()) return; await W.hour(13); await H.enter("luluHome"); await H.sit(); t.check("nobody asked her: no such tile", await H.n(`#lcApp [data-prog]`) === 0); await H.close(); await t.L(`import("./js/core/ctx.js").then(m => { m.emit("stat", { id: "uwJobs", n: 1 }); return true; })`); await g(`(${G}.asked(), true)`); t.check("after a job for the Fixer he writes", (await t.L(`import("./js/features/phone/inbox.js").then(m => m.shown().map(x => x.msg).join())`)).includes("Odd jobs"));
+    /** Play the one that is open: press only at the right moment (or the wrong one). */
+    const play = async (well = true) => { for (let i = 0; i < 400 && await g(`!!${G}.S.st`); i++) { if (await g(`${G}.good()`) === well) await t.L(`(() => { const c = document.querySelector(".gg-cv"); c.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true })); return true; })()`); await g(`(${G}.step(0.11), true)`); } await t.frames(4); };
+    const luck = v => g(`(() => { const D = ctx.computer.debug.raid; for (let s = 1; s < 9000; s++) { const x = D.E.dice({ seed: s, n: 0 }); if (${v} ? x < 0.05 : x > 0.95) { D.P.seed = s; D.P.n = 0; return x; } } })()`);
+    for (const [i, id] of ["mayor", "parking", "queue"].entries()) await step(id, async () => {
+      await H.sit(); await H.click(`#lcApp [data-prog="gigs"]`); if (!i) { t.check("three jobs, what each costs and pays", await H.n("#lcApp [data-gig]") === 3 && /Costs 40, pays 92/.test(await H.text())); await fit("jobs"); } const c = await H.coins(), row = await H.text(`#lcApp [data-gig="${id}"]`), [, stake, pay] = row.match(/Costs (\d+), pays (\d+)/).map(Number); await luck(1); await H.click(`#lcApp [data-gig="${id}"]`); t.check("the stake goes first", c - await H.coins() === stake); await t.frames(20); await g(`(${G}.step(0.9), true)`); await t.frames(8); await fit(id);
+      if (!i) { await H.size(390, 844); await fit(id + "-up"); await H.size(844, 390); await fit(id + "-side"); await H.size(1280, 720); } else { await H.size(390, 844); await fit(id + "-up"); await H.size(1280, 720); }
+      const n = (await W.P()).items.length; await play(true); t.check("played well and lucky: it pays what the page said", await H.coins() === c - stake + pay, `${c} ${stake} ${pay} ${await H.coins()}`); t.check("and her computer remembers", (await W.P()).items.length === n + 1); await fit(id + "-won"); await H.click("#lcApp [data-again]"); t.check("back at the jobs, the pot is thinner", await H.n("#lcApp [data-gig]") === 3 && !/pays 92\b/.test(await H.text()));
+      const c2 = await H.coins(); await H.click(`#lcApp [data-gig="${id}"]`); await g(`(${G}.step(0.4), true)`); await play(false); t.check("three slips: over, nothing back", await H.coins() < c2 && /−\d+/.test(await H.text("#lcApp .gg-end")) && await g(`${G}.S.st`) === null); if (!i) await t.shot("lost"); await H.close();
+    });
+    await step("one button, on everything", async () => {
+      await H.sit(); await H.click(`#lcApp [data-prog="gigs"]`); await luck(0); await H.click(`#lcApp [data-gig="mayor"]`); await g(`(${G}.step(0.4), true)`); const hits = () => g(`${G}.S.st ? ${G}.S.st.hits + ${G}.S.st.slips : -1`); let a = await hits(); await t.L(`document.querySelector("#ggAct").click()`); t.check("a mouse or a key on the button", await hits() === a + 1); a = await hits(); await t.tap(0); await t.frames(2); t.check("✕ on the pad: the button has the ring", await hits() === a + 1, `${a} ${await hits()}`);
+      const c = await H.coins(), n = (await W.P()).items.reduce((x, i) => x + i.w, 0); await H.close(); t.check("closing the lid in the middle is a miss: no coin back, a note, nothing runs any more", await H.coins() === c && (await W.P()).items.reduce((x, i) => x + i.w, 0) > n && await g(`${G}.S.st === null && ${G}.S.raf === 0`)); await H.leave();
+      await H.enter("cityhall"); await H.sit(); t.check("the public computer has no such tile", await H.n(`#lcApp [data-prog]`) === 0); await H.close();
+    });
+  },
+};
