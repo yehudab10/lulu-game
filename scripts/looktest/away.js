@@ -39,7 +39,7 @@ const P = {
   telaviv: { go: IL("telaviv"), q: "&abroad=il&town=telaviv", put: town(), at: [["arrive"], ["mid", 0, 0, 1.57], ["west", -80, 0, -1.57]] },
   airport: { go: async s => { await JFK(s); await FOOT(s); await s.g(jfkAt(-130, 140, 0)); await s.frames(40); }, put: jfkAt, at: [["kerb", -130, 150, 1.57], ["lot", -60, 110, 3.14], ["front", -100, 150, 3.14]] },
   terminal: { go: ROOM(`ctx.airport.debug.enterTerminal()`), put: inRoom, at: [["arrive"]] },
-  hotel: { go: ROOM(`ctx.hotel.enter()`, "hotelLobby"), put: inRoom, at: [["arrive"]] },
+  hotel: { go: ROOM(`ctx.interiors.hotelLobby.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`, "hotelLobby"), put: inRoom, at: [["arrive"]] },
   casino: { go: ROOM(`ctx.interiors.casino.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`, "casino"), put: inRoom, at: [["arrive"]] },
   arcade: { go: ROOM(`ctx.arcade.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`, "arcade"), put: inRoom, at: [["arrive"]] },
   cinema: { go: ROOM(`(ctx.cinema.debug.F.shut = false, ctx.cinema.enter())`), put: inRoom, at: [["arrive"], ["counter", 2.8, -11.6, 1.5]] },

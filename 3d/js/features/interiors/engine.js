@@ -222,6 +222,9 @@ function enterInterior(def, opts) {
         room.load();          // (couldn't build in place: the loading path, behind its fade)
         return true;
     }
+    // (…and one that still had to load: the same first picture behind its fade. Without this a phone's first visit began with the lens
+    //  in the door's wall, looking down on her head — ci/polish-away)
+    room.entryShot = true;
     setState("interior", { id: def.id, from: room.opts.from || "" });
     cur.load();
     return true;
