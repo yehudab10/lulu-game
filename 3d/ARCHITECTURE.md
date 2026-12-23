@@ -7119,6 +7119,9 @@ cells in its box whose shadow can fall into the picture, their second half only.
 `drawElements`; without it: from the first stretch to the last). From `TUNE.FAR` m on a cell comes from its FAR list: the same corners, those of one piece
 within 22 cm joined, its outline kept (behind the real list in the same index: `geometry.userData.real` = where the real one ends; rays stop there).
 Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25 → ~4k, 0.03 ms a frame, the same picture but for specks (test `blocksight`, pixel by pixel).
+- The house fronts' dressing (`housefronts.js`: shutters, flower boxes, awnings, and since 2026-12-23 hedges, mailboxes, toys, hoops) is drawn on MEDIUM too, up to 75 m
+  (`userData.reach`, `userData.thrift`: its small things go sooner). `frontGround(key)` = the walk to every front door + the driveway to every garage, on every tier.
+- Snow (`facade.js › SNOW_FRAG`, `carshape.js`): what looks up turns white with `ctx.atmos.snowCover`: roofs, crowns of trees, hedges, kerb cars; every tier.
 - Any big merged mesh that stands still can ask for it: `watch(mesh)` right after it's built (its own `onBeforeRender` would be replaced). Never one whose vertices are moved by a shader.
 - `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
   boxes) says so: `userData.glue` (Parts does it for `person()`).

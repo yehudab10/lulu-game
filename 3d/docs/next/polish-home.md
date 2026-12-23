@@ -12,7 +12,7 @@ first, and where it stands:
 | 5 | **Every room's camera** swept ~9,000 triangles with up to 73 rays every few frames | `fadeOccluders` × 60 in a house: 182 / 150 ms → **11 / 15 ms**, the same 189 hits of 189 | ✅ `core/raytree.js` |
 | 6 | **The first minute**: on her own porch 4 of 6 directions looked down at the siding; the hedge filled the bottom of an upright phone; "Pop into a shop" ticked by her own door; "say hi to 2 people" never counted anybody in a town; "A car. Any car. Please." next to her car | pictures | ✅ |
 | 7 | Walking into any room was one frame: 230–880 ms at a first visit, 60–300 at a second | landing 2 below | ✅ `interiors/slices.js` + a lighter dresser + instanced rays |
-| 8 | Lakewood on foot: played only by the numbers so far | | next |
+| 8 | **Lakewood by eye**: garages that opened onto grass, no path to any front door, bare lawns (what was made for them was drawn on HIGH only); snow on the grass and nowhere else; a man with a newspaper in the rain | pictures | ✅ landing 3 |
 | 9 | **Half of the street's triangles were outside the picture** (crowds, meters, pigeons, the City Hall protest: an InstancedMesh is drawn whole) | Avenue J 17:30: 106–117k of ~225k | ✅ `core/instcull.js` |
 | 10 | A few seconds after she came to town the whole crowd was thrown away and made again (every claim change did that): a hitch, everybody somewhere else | counted by ci/newlook | ✅ `crowd.js › crowdHomesNow`, test `avenue` |
 | 11 | 34 doors "2nd floor" with one line between them | | ✅ `storefronts/bell.js` |
@@ -88,16 +88,37 @@ for earlier since then, not timed again. Where the time went, and what helps eve
 * The far figure 161 → 93 triangles (its lids were inside the skirt and under the coat), so no second one past 40 m was needed.
 * The protest at City Hall: today's figures whole, thinned from 12 m, the far figure from 50.
 
+## Landing 3 (2026-12-23): the town's blocks cell by cell, Lakewood lived in, Tuvia comes to her
+**MEDIUM at half past five, 844×390, six views of three rows** (Avenue J, Kings Highway; exact, shadow pass included; traffic off):
+
+| | before (e32fa3346) | after |
+|---|--:|--:|
+| triangles | 148 144 157 193 202 175k | 105 96 102 129 125 132k |
+| of it the town's blocks | 67k | ~36k |
+| of it their shadows | 25k | ~4k |
+| draws | 197 131 133 180 180 166 | 193 131 129 173 172 166 |
+
+What is still over 120k in three of the six is people right next to her (a whole woman is 5.8k). Lakewood at midday: 50–90k with its lawns filled.
+* The same picture: cells alone 0–8 of 329,000 pixels differ, with the small pieces left out and the lighter lists far off 0–63 (test `blocksight`).
+* Everywhere that uses `town/detail.js` got it too: Tel Aviv's street 190–206 → 95k, Jerusalem's → 66k.
+* `core/thin.js`: her car's far copy 14.9 → 6.1k, a far police car 1,548 → 936, Lulu's shadow 6.7 → 3.1k. `core/instcull.js`: the sun's pass draws only the copies in its box.
+* The first version left out whole houses (two lists in one index joined the wrong way round): seen in a picture, not in a number. `blocksight` would catch it now.
+* 0.03 ms a frame here; a town's 190 blocks take ~0.6 s of sorting in all, 1.5 ms a frame, the nearest first. Not measured: a real phone.
+
+**Decided:** `towhome` was the game (Lakewood's kerbs are full, the next 20 m were 115 m off): Tuvia double-parks beside a gap for one car, at the road's edge on Route 9.
+homes' "peds scatter" was the test (in 3 of 45 tries it dropped her car onto something solid). The NEW MOVE card: seen both ways, nothing lies over it.
+**For ci/newlook:** the corner houses' side walls in Lakewood are one blank wall up to 9 m high right at the sidewalk (Lake Dr, 14th St, County Line Rd): windows or a vine would do.
+
 ## Next
-1. **MEDIUM is not under 120k yet.** What's in the 150–195k (measured): the town's own shapes 54–95k, **the shadow pass 27–48k**, the crowd 14–33k, Lulu 13k (half of it her shadow). In this order:
+1. *(Done in landing 3, kept for the numbers.)* **MEDIUM is not under 120k yet.** What's in the 150–195k (measured): the town's own shapes 54–95k, **the shadow pass 27–48k**, the crowd 14–33k, Lulu 13k (half of it her shadow). In this order:
    a. *The town's shadow*: 5–6 chunks of 60 × 80 m are cast whole into a box of ± 38 m. Give each "solid" chunk a shadow-only index (same vertices) with the pieces inside the box, rebuilt every ~6 m she walks (`town/kit.js › buildSteps` knows each piece's range while it merges). Guess: −10 to −20k. Same picture.
    b. *Her shadow* (`lulu/person.js › shadowCaster`, "LookShadow", 6.7k): a thinned copy; a shadow pixel is 7 cm on MEDIUM. −5k everywhere outdoors. Ask the new-Lulu session first.
    c. *Chunks past ~160 m* (up to 24k in the longest view): a second index on the same vertices with corners snapped to 0.35 m (≈ 2 px there).
    Not worth it: hiding what's behind buildings (3–10k: the chunks are too wide), dropping small pieces far off (~9k and you'd see it).
-2. **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
+2. *(Done in landing 3; the houses INSIDE are still to look at.)* **Lakewood by eye**: sideways looked at on Main St and County Line Rd at 8, 13, 17:30, 22:30: people by the hour, lit lamps, nothing broken. Still to do: upright, and the other streets.
 3. The new townspeople (ci/newlook) on MEDIUM on the avenue with the culler: their crowd is one merged mesh of its own that picks who's in view itself; numbers with them really on were not taken (they time the device first and stayed off here).
 4. `perfdoor` for all ~70 rooms, before → after, in one table (12 were measured).
-5. `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
+5. *(Done in landing 3.)* `towhome` is red on main (Tuvia's car stops 114.5 m from her, the door scene never plays): a player would notice. Ask polish-engine whether they took it.
 6. An intermittent NaN position under her on foot (error "reading 'base'", plan.js › fill): one cause fixed 2026-12-23 (The Dent's door had no along-the-wall direction). Seen once in `unstuck`'s random run too, where that wasn't shown to be the cause.
 7. The way OUT of a room is still one dissolve frame (not measured).
 
@@ -106,6 +127,7 @@ Red on main too, not from here (compared on plain main, 2026-12-23): `towhome` (
 "pets/rig: unknown animal chicken", not looked into).
 
 ## Sync log
+- 2026-12-23 — landing 3: detail.js by cells, thin.js, Lakewood, snow, towhome.
 - 2026-12-23 — the avenue: a way that began at a row's far corner jumped 1.1 m to the other lane once a lap (the 1-in-7 red of `avenue`); every way is checked now. The Dent's ✋ (red in `doors` on main).
 - 2026-12-23 — the person who popped up 30 m away on the avenue (the coordinator's find): somebody coming back into sight was drawn for a frame or two where they had last been seen (15 m off in the test, 0.1 now). `refresh()` joined with ci/newlook's.
 - 2026-12-23 — landing 2: rooms in slices, the culler, LOW's people, the bell, the crowd that started over, the NEW MOVE card after the move's word, American spelling (~100 lines in home's folders). `ctx.homes.refresh()` no longer rebuilds the crowd: a test that wants a new one calls `ctx.homes.debug.startCrowd()`.
