@@ -21,13 +21,14 @@ import { disposeObj, mats } from "../decor/props.js";
 import { keep } from "../../core/kept.js";
 import { tone } from "../interiors/fx.js";
 import { bigThing } from "../../core/bigthings.js";
-import { SWITCH, PRICE, OWN, HOCH, CREW, PERL, PLACES, FLY, ROOF, L } from "./data.js";
-import { SITES, JFK, HALLS, ROUND, inTown } from "./place.js";
+import { SWITCH, PRICE, OWN, HOCH, CREW, PERL, MORT, PLACES, FLY, ROOF, L } from "./data.js";
+import { SITES, JFK, MANHATTAN, SKY, HALLS, ROUND, inTown } from "./place.js";
 import { Bag } from "../works/parts.js";
 import { buildHeli, buildBase, buildField, buildStand, buildShoe, BASE } from "./model.js";
-import { between, around, hop } from "./path.js";
+import { between, around, hop, sky } from "./path.js";
+import { POSTS, openPosts, change, park, white, gone } from "./cloud.js";
 import { makeWash } from "./wash.js";
-import { R, start as takeOff, abort, hush } from "./fly.js";
+import { R, start as takeOff, abort, hush, detach } from "./fly.js";
 import * as Block from "./block.js";
 import * as Roof from "./roof.js";
 import * as Own from "./own.js";
@@ -55,7 +56,7 @@ function placer(town, exitS) {
 /** Where a site is, built or not: { town, kind, exitS, s, pad: {x, y, z, h, s}, w(x, y, z) → Vector3, h } */
 function siteAt(town, exitS) {
     if (town === "jfk") return standAt();
-    const D = SITES[town], P = D && placer(town, exitS); if (!P) return null; const o = P.w(D.x, D.z), h = P.h(D.h), c = Math.cos(h), s = Math.sin(h);
+    const D = SITES[town] || (town === "manhattan" ? MANHATTAN : null), P = D && placer(town, exitS); if (!P) return null; const o = P.w(D.x, D.z), h = P.h(D.h), c = Math.cos(h), s = Math.sin(h);
     const w = (x, y, z) => new THREE.Vector3(o.x + x * c + z * s, y, o.z - x * s + z * c), p = w(D.pad.x, D.pad.y, D.pad.z);
     return { town, kind: D.kind, exitS, s: exitS, h, at: o, w, pad: { x: p.x, y: p.y, z: p.z, h, s: exitS } };
 }
@@ -66,13 +67,13 @@ function standAt() {
 }
 /** The roof he may not land on in the town she's in. */
 function hallAt(town) { const D = HALLS[town], P = D && placer(town, C.exitS); if (!P) return null; const o = P.w(D.x, D.z), h = P.h(D.h), c = Math.cos(h), s = Math.sin(h), w = (x, y, z) => new THREE.Vector3(o.x + x * c + z * s, y, o.z - x * s + z * c), p = w(D.pad.x, D.pad.y, D.pad.z); return { town, kind: "ledge", exitS: C.exitS, s: C.exitS, h, at: o, w, front: D.front, ladder: [-7, 0, 16.8], pad: { x: p.x, y: p.y, z: p.z, h, s: C.exitS } }; }
-const HELI_H = { midwood: 0.55, lakewood: 2.6, jfk: 2.6 };         // (how it stands on its pad: on the roof half toward the street, in the field with its nose to the open side, away from the trees)
+const HELI_H = { midwood: 0.55, lakewood: 2.6, jfk: 2.6, manhattan: 2.6 };         // (how it stands on its pad: on the roof half toward the street, in the field with its nose to the open side, away from the trees)
 function build(town) {
     drop(); const T = siteAt(town, ctx.town.exitS != null ? ctx.town.exitS : C.exitS); if (!T) return; for (const m of Object.values(mats())) keep(m, "shared");
-    const g = T.group = T.kind === "roof" ? buildBase() : town === "jfk" ? buildStand() : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
+    const g = T.group = T.kind === "roof" ? buildBase() : town === "jfk" || town === "manhattan" ? buildStand({ pier: town === "manhattan" }) : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
     T.cols = []; for (const [x, z, r] of g.userData.solid) { const p = T.w(x, 0, z), c = wall(T, p.x, p.z, r); if (c) T.cols.push(c); }
     T.heli = buildHeli(); T.heli.paint(...Own.paint(S)); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
-    T.people = []; if (!shut()) { T.hoch = man(T, HOCH, ...(T.kind === "roof" ? [BASE.desk.x, 6.35, 0] : [-4.6, 6.4, 0.6])); capOf(T.hoch); if (town === "jfk") T.crew = man(T, PERL, -3.7, 8.2, 0.2); else if (T.kind === "field") { T.crew = man(T, CREW, -6.9, 3.6, 0.7); paddles(T.crew); } }
+    T.people = []; if (!shut()) { T.hoch = man(T, HOCH, ...(T.kind === "roof" ? [BASE.desk.x, 6.35, 0] : [-4.6, 6.4, 0.6])); capOf(T.hoch); if (town === "jfk") T.crew = man(T, PERL, -3.7, 8.2, 0.2); else if (town === "manhattan") T.crew = man(T, MORT, -5.2, 7.2, 0.4); else if (T.kind === "field") { T.crew = man(T, CREW, -6.9, 3.6, 0.7); paddles(T.crew); } }
     else if (T.group.userData.sign) T.shutUp = true;
     solid(T, true);
     if (g.userData.pool) { const q = g.userData.pool; T.pool = () => T.w(q.x, 0, q.z); }
@@ -107,10 +108,10 @@ function topOf(p, n) { p.obj.updateMatrixWorld(true); const v = new THREE.Vector
 /** The ground crew's two table-tennis paddles. */
 function paddles(p) { for (const [a, c] of [["Arm_L", "#D63A34"], ["Arm_R", "#1565C0"]]) { const n = p.limbs && p.limbs[a]; if (!n) continue; const m = new THREE.Group(), f = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 14).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: c })), k = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.03), new THREE.MeshLambertMaterial({ color: "#C79A63" })); f.position.y = -0.2; m.add(f, k); m.position.set(0, -0.52, 0.06); n.add(m); } }
 function drop() {
-    Block.dress(S, null); const T = C.site; if (!T) return; C.site = null; if (R.on && (R.on.from === T || R.on.to === T)) { if (R.on.heli === T.heli) { T.heli = null; T.people = T.people.filter(p => p !== R.on.hoch); } }
+    Block.dress(S, null); const T = C.site; if (!T) return; C.site = null; if (C.carry && T.heli === C.carry.heli) { T.heli = null; T.people = T.people.filter(p => p !== C.carry.hoch); } if (R.on && (R.on.from === T || R.on.to === T)) { if (R.on.heli === T.heli) { T.heli = null; T.people = T.people.filter(p => p !== R.on.hoch); } }
     for (const c of T.cols) c.r = 0; for (const c of T.hcols || []) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); if (T.up) T.up.obj.removeFromParent(); Roof.gone(); unshoe();
 }
-on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town]) { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } } });
+on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } } });
 on("town:leave", () => drop());
 on("run:start", () => { abort("reset"); });
 on("run:end", () => abort("reset"));
@@ -154,9 +155,14 @@ export function offers() {
         for (const [id, t] of [["far", "midwood"], ["lake", "lakewood"]]) { const e = [ctx.town.exitOf(t, T.exitS - LAP + 61), ctx.town.exitOf(t, T.exitS)].filter(q => q != null && q > 0 && Math.abs(q - T.exitS) < JFK.reach && ctx.town.placement(t, q)).sort((a, b) => Math.abs(a - T.exitS) - Math.abs(b - T.exitS))[0]; if (e != null) out.push({ id, label: lab(id, L.where.far(PLACES[t])), to: t, exitS: e, price: Own.cost(S, id) }); }
         return out;
     }
+    if (T.town === "manhattan") {          // (back through the cloud; or round the harbor)
+        const h = ctx.town.home, e = C.homeS != null ? C.homeS : h && h.exitS; if (e != null) out.push({ id: "manhattan", label: L.where.far(PLACES.midwood).replace(/\d+ coins$/, `${Own.cost(S, "manhattan")} coins`), to: "midwood", exitS: e, price: Own.cost(S, "manhattan"), sky: true });
+        out.push({ id: "round", label: lab("round", L.where.harbor), to: T.town, exitS: null, price: Own.cost(S, "round") }); return out;
+    }
     if (to && ctx.town.attached !== false && T.exitS != null) { const e = to === "lakewood" ? ctx.town.exitOf(to, T.exitS + 61) : ctx.town.exitOf(to, T.exitS - LAP + 61); ex = e != null && (to === "lakewood" ? e > T.exitS : e < T.exitS && e > 0) ? e : null; if (ex != null && !ctx.town.placement(to, ex)) ex = null; }
     if (ex != null) out.push({ id: "far", label: lab("far", L.where.far(PLACES[to])), to, exitS: ex, price: Own.cost(S, "far") });
     const J = ctx.town.attached !== false && T.exitS != null ? standAt() : null; if (J && Math.abs(J.s - T.exitS) < JFK.reach) out.push({ id: "jfk", label: lab("jfk", L.where.far(PLACES.jfk)), to: "jfk", exitS: J.exitS, price: Own.cost(S, "jfk") });
+    if (T.town === "midwood") for (const p of openPosts()) out.push({ id: p.id, label: lab("far", L.where.far(p.name || PLACES[p.id])).replace(/\d+ coins$/, `${Own.cost(S, p.id)} coins`), to: p.town, exitS: null, price: Own.cost(S, p.id), sky: true });
     out.push({ id: "round", label: lab("round", L.where.round), to: T.town, exitS: T.exitS, price: Own.cost(S, "round") }); if (HALLS[T.town]) out.push({ id: "hall", label: lab("hall", L.hall.offer(L.hall.where[T.town], PRICE.hall)), to: T.town, exitS: T.exitS, price: Own.cost(S, "hall") }); return out;
 }
 async function talk() {
@@ -179,17 +185,37 @@ export async function book(id, io = null) {
     const T = C.site, o = offers().find(q => q.id === id); if (!T || !o || R.on) return "Not today."; if (T.away) return L.hall.away; if (wallet.coins < o.price && !(ctx.bank && ctx.bank.canPay && ctx.bank.canPay(o.price))) return L.broke;
     if (io) await dlgSay(HOCH.name, pick(L.form), io); if (C.site !== T || !ctx.foot.active) return "";
     const r = buyExtra("chopper", o.id, o.price); if (!r.ok) return L.broke; S.spent += o.price; S.trips++; saveSoon(); emit("stat", { id: "chopperTrips", n: 1 }); tone(988, 0.08, "square", 0.05);
-    if (fly(o)) { if (o.id !== "hall" && ctx.mp && ctx.mp.event) try { ctx.mp.event("chopper", { t: T.town, id: o.id }); } catch (e) { /* alone */ } return ""; } return "Something's stuck. Not me. Come back in a minute.";
+    if (fly(o)) { if (o.id !== "hall" && !o.sky && ctx.mp && ctx.mp.event) try { ctx.mp.event("chopper", { t: T.town, id: o.id }); } catch (e) { /* alone */ } return ""; } return "Something's stuck. Not me. Come back in a minute.";
 }
 /** 👯 Somebody near has booked: for half a minute the ✋ by the desk says "go along with her" (one small event a trip). */
 on("mp:event", e => { if (e && e.k === "chopper" && !e.late && e.d && C.site && e.d.t === C.site.town && ["far", "round", "jfk", "lake"].includes(e.d.id)) C.call = { name: String((e.peer && e.peer.name) || "your friend").slice(0, 24), id: e.d.id, at: ctx.time }; });
 const calling = () => (C.call && C.site && !R.on && C.site.hoch && ctx.time - C.call.at < 26 && offers().some(o => o.id === C.call.id) ? C.call : null);
 function goAlong() { const c = calling(), o = c && offers().find(q => q.id === c.id); if (!o) return false; C.call = null; S.guest++; saveSoon(); return fly(o, c.name); }
 function fly(o, guest = "") {
-    const T = C.site, hall = o.id === "hall", round = o.id === "round" || hall, to = hall ? hallAt(T.town) : round ? T : siteAt(o.to, o.exitS); if (!to) return false; const P = T.town === "jfk" ? null : placer(T.town, T.exitS);
+    if (o.sky) return flySky(o); const T = C.site, hall = o.id === "hall", round = o.id === "round" || hall, to = hall ? hallAt(T.town) : round ? T : siteAt(o.to, o.exitS); if (!to) return false; const P = T.town === "jfk" ? null : placer(T.town, T.exitS);
     const over = hall ? HALLS[T.town].over.map(([x, z]) => P.w(x, z)) : null, path = hall ? hop(T.pad, over, to.pad, FLY) : round ? around(T.pad, ROUND[T.town].map(([x, z]) => P.w(x, z)), FLY) : between(ctx.world.highway, T.pad, to.pad, FLY); const home = T.town === "midwood" && ctx.town.spot && ctx.town.spot("luluHome");
     if (!round && o.to !== "jfk" && ctx.town.load) ctx.town.load(o.to); unshoe(); solid(T, false);
     return takeOff({ guest, from: T, to, path, round, heli: T.heli, hoch: T.hoch, wash: C.wash, homeAt: home ? { x: home.x, z: home.z } : null, done: landed });
+}
+
+/** Through the cloud: the first half ends in the white, the second begins there over the other town. */
+function flySky(o) {
+    const T = C.site, away = o.to !== "midwood", post = POSTS[away ? o.id : T.town], P = placer(T.town, T.exitS), pts = (away ? SKY.midwood : post.cloud.slice().reverse()).map(([x, z]) => P.w(x, z)), path = sky(T.pad, pts, false, FLY); if (away) C.homeS = T.exitS;
+    const e = pts[pts.length - 1], home = away && ctx.town.spot && ctx.town.spot("luluHome"); unshoe(); solid(T, false); ctx.town.load(o.to);
+    const ahead = () => (away ? ctx.town.prebuildFar(o.to, 4) : ctx.town.prebuild("midwood", o.exitS, 4));
+    return takeOff({ sky: "out", from: T, to: { town: o.to, kind: "cloud", pad: { x: e.x, y: 20, z: e.z, h: 0 } }, path, heli: T.heli, hoch: T.hoch, wash: C.wash, homeAt: home ? { x: home.x, z: home.z } : null, ahead, through: (r, ok) => through(r, o, T, post, ok), done: landed });
+}
+/** In the white: the towns change places (or, if the other one never stood up: back down where she came from, and her coins with her). */
+function through(r, o, T, post, ok) {
+    const back = !ok, to = back ? T.town : o.to, far = to !== "midwood", { heli, hoch, view } = r; C.carry = { heli, hoch }; detach(r);
+    try {
+        if (back) { wallet.add(o.price); S.spent -= o.price; saveSoon(); }
+        const W = far ? (x, z) => ({ x: post.origin.x + x, z: post.origin.z + z }) : placer("midwood", back ? T.exitS : o.exitS).w, c = far ? post.cloud : SKY.midwood.slice().reverse(), a = W(...c[0]), b = W(...c[1]), at = { x: a.x, z: a.z, h: Math.atan2(b.x - a.x, b.z - a.z) };
+        if (!back) { if (!change({ town: to, exitS: far ? null : o.exitS, at: () => at })) throw new Error("no town on the other side"); park(POSTS.manhattan.origin); }
+        const N = C.site; if (!N) throw new Error("no pad on the other side"); const path = sky(N.pad, c.slice().reverse().map(([x, z]) => W(x, z)), true, FLY); solid(N, false);
+        if (!takeOff({ sky: "in", from: { town: to, kind: "cloud", pad: { x: at.x, y: 0, z: at.z, h: at.h }, w: N.w }, to: N, path, heli, hoch, view, wash: C.wash, done: landed })) throw new Error("no second half"); arriveSite(); C.carry = null;
+        if (back) setTimeout(() => { if (R.on) say(hoch.obj, L.cloudBack, 5); }, 2600);
+    } catch (e) { console.error("[chopper] cloud", e); C.carry = null; gone(); document.body.classList.remove("ch-fly"); heli.dispose(); hoch.obj.removeFromParent(); if (ctx.onegame && ctx.onegame.home) ctx.onegame.home(); }
 }
 
 // ── afterwards ──
@@ -219,9 +245,9 @@ on("boot", () => {
     ctx.foot.addSpot({ r: 3.0, short: "TALK", pos: () => { const T = C.site; if (!T || R.on || !live()) return null; const p = T.hoch ? T.hoch.obj.position : T.w(BASE.desk.x, 0, 7.6); return { x: p.x, z: p.z }; }, label: () => (C.site && C.site.hoch ? L.hot : C.site && C.site.away ? "Hoch Air" : L.shut), act: talk });
     ctx.foot.addSpot({ r: 5.5, short: "GO ALONG", first: true, pos: () => (calling() ? C.site.w(-3.8, 0, C.site.kind === "roof" ? 9 : 7.4) : null), label: () => { const c = calling(); return c ? L.guest.hot(c.name) : null; }, act: goAlong });
     ctx.foot.addSpot({ r: 2.2, short: "PICK UP", first: true, pos: () => (C.shoe && !R.on ? { x: C.shoe.obj.position.x, z: C.shoe.obj.position.z } : null), label: () => L.shoeHot, act: wear });
-    ctx.foot.addSpot({ r: 2.4, short: "TALK", pos: () => { const T = C.site; return T && T.crew && !R.on ? { x: T.crew.obj.position.x, z: T.crew.obj.position.z } : null; }, label: () => (C.site && C.site.town === "jfk" ? L.perlHot : "Shimmy, ground crew"), act: () => { const T = C.site; if (T && T.town === "jfk") return void say(T.crew.obj, Math.random() < 0.2 ? L.perlJfk[0] : pick(L.perl), 5); if (T && T.crew) say(T.crew.obj, Math.random() < 0.34 ? L.crewTwo : pick(L.crewHello), 4.6); } });
+    ctx.foot.addSpot({ r: 2.4, short: "TALK", pos: () => { const T = C.site; return T && T.crew && !R.on ? { x: T.crew.obj.position.x, z: T.crew.obj.position.z } : null; }, label: () => ({ jfk: L.perlHot, manhattan: L.mortHot })[C.site && C.site.town] || "Shimmy, ground crew", act: () => { const T = C.site; if (T && T.town === "jfk") return void say(T.crew.obj, Math.random() < 0.2 ? L.perlJfk[0] : pick(L.perl), 5); if (T && T.town === "manhattan") return void say(T.crew.obj, pick(L.mort), 5); if (T && T.crew) say(T.crew.obj, Math.random() < 0.34 ? L.crewTwo : pick(L.crewHello), 4.6); } });
     addTouchButton({ id: "ch_view", emoji: "👁", label: "VIEW", action: "camera", visible: () => !!R.on && (R.on.phase === "fly" || R.on.phase === "land") });
-    if (ctx.pins && ctx.pins.add) for (const t of Object.keys(SITES)) { const p = inTown(t, t === "midwood" ? BASE.desk.x : 0, 8.6); try { ctx.pins.add({ id: `${t}:chopper`, town: t, local: [Math.round(p.x), Math.round(p.z)], cat: "town", icon: "🚁", name: "Hoch Air", sub: `a helicopter to ${PLACES[TO[t]]} or JFK`, good: () => "It goes up. It comes right back down." }); } catch (e) { console.error("[chopper] pin", e); } }
+    if (ctx.pins && ctx.pins.add) for (const t of Object.keys(SITES)) { const p = inTown(t, t === "midwood" ? BASE.desk.x : 0, 8.6); try { ctx.pins.add({ id: `${t}:chopper`, town: t, local: [Math.round(p.x), Math.round(p.z)], cat: "town", icon: "🚁", name: "Hoch Air", sub: t === "midwood" ? "a helicopter to Lakewood, JFK or Manhattan" : "a helicopter to Midwood or JFK", good: () => "It goes up. It comes right back down." }); } catch (e) { console.error("[chopper] pin", e); } }
 });
 
-ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk"], site: () => C.site, siteAt, offers, book, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, goAlong, calling, home: () => home(C.site) } };
+ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk", ...Object.keys(POSTS)], site: () => C.site, siteAt, offers, book, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, goAlong, calling, home: () => home(C.site) } };

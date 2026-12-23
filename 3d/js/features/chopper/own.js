@@ -6,7 +6,7 @@ import { buyExtra } from "../garage/buy.js";
 import { OWN, PRICE, GOLD, L } from "./data.js";
 
 /** What a trip costs her: the fare, or only the fuel. */
-export const cost = (S, id) => (S.mine ? OWN.fuel[id] : PRICE[id]);
+export const cost = (S, id) => (S.mine ? OWN.fuel[id] ?? 60 : PRICE[id] ?? PRICE.manhattan);
 /** → his line */
 export function buy(S) { if (S.mine) return L.own.have; if (wallet.coins < OWN.price || !buyExtra("chopper", "helicopter", OWN.price).ok) return L.own.broke; S.mine = 1; S.owing = 0; S.day = today(); S.spent += OWN.price; saveSoon(); emit("chopper:bought", { n: OWN.price }); return L.own.bought; }
 /** In gold. → his line */
