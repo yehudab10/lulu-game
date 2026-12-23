@@ -160,6 +160,7 @@ continuous one, where the car is something you use rather than the whole game. E
 | 100 | **🥂 The gala about herself** (owner, 2026-12-23, same: about the coordinator's list of what the obnoxiously rich do: "Choose from your list what to do if all. And then send out as many agents as u want to do them with all the rules of immersion"). `features/gala`, `ctx.gala`. A charity evening that costs 200,000 and raises 40: the hall, the ice sculpture of her that melts into somebody else, the seating chart as a played puzzle that starts a fistfight, the auction, her own speech, who came and who sent regrets; and **a birthday party for her car**, 400 guests and a band (not a wedding: a wedding is holy). | `ci/gala` — building |
 | 101 | **🛖 The bunker, and living forever** (owner, 2026-12-23, same: about the coordinator's list of what the obnoxiously rich do: "Choose from your list what to do if all. And then send out as many agents as u want to do them with all the rules of immersion"). `features/bunker`, `ctx.bunker`. **A doomsday bunker** under a lot upstate or in New Jersey, with a cellar, a bowling lane, a guest list, and everybody she left off it finding out; a drill, a false alarm, eleven people who won't leave. **Live-forever treatments**: ice baths, a guru, drips of something green, a face that doesn't move for two days, a birthday party where she turns 23 again. | `ci/bunker` — building |
 | 102 | **🚁 A helicopter for a six-minute trip, and gold everything** (owner, 2026-12-23, same: about the coordinator's list of what the obnoxiously rich do: "Choose from your list what to do if all. And then send out as many agents as u want to do them with all the rules of immersion"). `features/chopper`, `ctx.chopper`. Lands on roofs where it may and where it may not, blows the block about, is slower than the bus once she's found her shoes; neighbors with a petition, a pilot with a fear of heights. And **gold**: a gold-plated minivan (heavier, it shows), a gold phone, a toilet that greets her by name. | `ci/chopper` — building (plan `3d/docs/next/ci-chopper.md`) |
+| 103 | **💰 Jobs that pay what they're worth** (owner, 2026-12-23: "I feel like maybe some money jobs that currently don't make much or lose on average are too strict- they should maybe be better"). `ci/paywell`: the whole pay table honest and complete, the crooked jobs worth it for a careful player, the thin honest ones worth their minutes; golden rule 5 › Work played WELL pays. | IN PROGRESS since 2026-12-23 |
 
 **Deliberately NOT:** shooting / battle royale (tone + the 12+ rating — the cartoon chase humour is the strength);
 player-built worlds; a huge empty map (two rich towns and the road between them beat ten thin ones, and phones stay fast).
@@ -293,6 +294,13 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    feature's `data.js`, sized against what an honest hour of play earns), what is on offer is limited by the world (a
    budget that runs dry, a contractor who stops calling) and said by a person; never from another player's wallet;
    a test simulates a long run of takes and shows the expected value is not a free income.
+   **Work played WELL pays (the owner, 2026-12-23: "I feel like maybe some money jobs that currently don't make much or lose on
+   average are too strict- they should maybe be better") — this replaces "one careful job under the honest coins of its time, doing it
+   often loses":** a careful crook who prepares, spreads the jobs and lies low comes out clearly ahead over a long run, above
+   the honest minutes it costs (it's riskier); a careless one about even; a greedy or back-to-back one loses; a bust hurts but
+   doesn't eat several jobs' worth. Thin honest jobs pay for their minutes too. A sim checks those three players. Unchanged: nothing
+   free, unattended or skill-free, no hard caps, never another real player's wallet; the casino, lottery and cards keep their edge;
+   the dear things stay dear. `ci/paywell` (roadmap 103) goes through the whole table (`scripts/money-benchmark.mjs`).
 6. **Party mode** (🎉 multiplayer): everything a solo drive has should work in a
    party except Story mode (`journey`) and Dina's mode (`dina`). Personal things
    (your cops, your scenes) must never desync shared traffic or freeze friends;
