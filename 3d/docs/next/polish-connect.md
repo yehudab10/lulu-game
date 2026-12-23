@@ -169,15 +169,23 @@ item 10), her shop one after it. A row may say `none: true`: she hasn't got one.
 run) · `phonestore2` "back out" (not mine: 1 of 5 runs on clean main fails the same way: the test's own presses answer "Stay a bit"; here 2 of 3). The other ~740 files `affected.js` names (`core/portrait.js` is everybody's) were not run: the nightly's.
 **Trap:** a merge with a conflict in `notes.js`, and the commit was in the same command: markers in a commit (never pushed). Merge, look, guard, then commit.
 
-## NEXT JOB: Ima's list comes out for good (not started; brief written 2026-12-23)
-The owner, by way of the coordinator: "remove the imas list task, seems unnecessary and not sure it's what I want new players to see right away." The quick half (`day/index.js › LIST_ON`, test `nolist`) is the coordinator's landing. **Start from a main that has BOTH that and part 9** (a0b758bc).
-**Goes:** `day/index.js` (list, target, chip, column), `day/together.js`, `day/pay.js` (look who reads it first), `LIST_HOOKS`, `AFTER_DINNER`, `connect/list.js` (+ `initList` in talk.js), `purpose/week.js`, the errand in `purpose/gifts.js`, every `ctx.day.addItem` (market, shops, yeshiva/street, purpose, connect),
-the list view in `phone/inbox.js`, pins' `nextPlace`, the example app's `k.errands`, `scripts/money-benchmark.mjs`'s line, the kitchen's whiteboard (another joke), docs.
-**From part 9 it takes along:** `turn()`, the five new fun items, `cook`, `holy()` in `day/index.js`; in `restday` the list checks (Ima has no list, Monday's three things, five weeks of fun things). KEEP its shift + photo checks: `earn/shifts.js` and `earn/odd.js` rest on Shabbos by themselves.
-**Stays:** dinner with Ima (`houseHours`), favors + "You heard about" on the Map, tales about dinner, `.day-chip`'s CSS where parking and others use it, "a good day" if it can stand alone. `ctx.apps`' `day.errands` keeps its name (published apps may use it).
-**Read before cutting:** `apps/sdk.js`, `sdktable.js`, `earn/common.js`, `earn/shifts.js` (`nearest`), `careers/engine.js` + `farmwork.js`, `world/depart.js` (Ima's first words), `phone/inbox.js`, `buzz`, `cameras`, `impound`, `parking`, `dealers/drive.js`, `partners/lookout.js`, `clothes/closet.js`, `shops/guide.js` all name day or its chip.
-**Tests that name it** (move what else they guard): adhold awaytrip buzz clothes day dialogui earn earnplay earnshifts firstscreen firstten friendsjobs guests halva hudaway hudfit hudworst lookpass6goals market onegame purpose2 purpose2c purpose3 qa8 qaweekend restday sweeplogic talk.
-**Then** play a new save's first fifteen minutes as players have it. What is missing comes from the world (a person, a lit place, the Map), quietly, not in the first minute; no other list, no tracker, no pop-up.
+## PART 10 (2026-12-23): Ima's list is out for good
+The owner: "remove the imas list task, seems unnecessary and not sure it's what I want new players to see right away." No other to-do list, no tracker, no pop-up takes its place.
+**Gone:** `features/day` (the list, its chip, light, `together.js`, `pay.js`), `connect/list.js`, `purpose/week.js`, the errands other features gave it, the phone's list page, pins' `nextPlace`, needs.js' list half,
+the example app `k.errands`, the benchmark's list line, `earnShifts.nearest`, `OBJ.list` (a town's street name is `OBJ.trip`), the "put away until tomorrow" memory in `hud.js` (only the list used it), the home beat after the
+drive home (`worldHomeBeat`, `places.home.comeHome`: only the list started it).
+**Where the rest went:**
+- What hung on `day:home` hangs on the real dinner, `decor:dinner { healed, first }` (first = today's first): Fed (perks, purpose's gift week), connect's tale. Stat `homeDinners` once a day; earn's one-time first (60) instead of the list's two.
+- Ima's last word at the table is open to others: `ctx.houseHours.words` (`fn() → line | { line, then() } | ""`). In order: buzz (a habit, drunk, hungover; she used to TEXT it from across the table), connect's `sendOut()`
+  (her first six dinners: "You ate? Good. Now go bowling…", the place on the Map with its light; `leads.js › SEND`), else a word about a day without a siren.
+- At the door: "Good Shabbos" / "Good Yom Tov" (`depart.js › IMA.holy`), nobody nags about the car that day.
+- Mrs. Fruchter's shopping at Glatt Mahal hung on the list and could not be done without it. Here `market/list.js` asks `ctx.purpose.asks()`. **The coordinator fixed the same thing in their build (`askOpen("shop")`, `whose()`): when merging keep THEIRS, without Ima's half.**
+- `ctx.apps`: `day.errands` keeps its name and answers with the errands + favors she said yes to, or an empty list. `.day-chip` lives in `style3d.css`.
+- The kitchen's whiteboard says DAYS SINCE (Abba lost his keys: 0).
+- Old saves load: `day`, `purposeWeek`, `hudaway` stay in the save, nobody reads them (test `dinner` starts from one).
+**Tests:** new `dinner`; `nolist` says there is nothing left; `hudaway` plays the gesture on the Map's line; `restday`, `firstten`, `firstscreen`, `hudfit`, `hudworst`, `purpose2/2c/3`, `market`, `talk`… keep what they guarded besides the list.
+`day` and `lookpassbeam` went (only the list, only its light). **Not checked:** whether the light of the Map / a shift (`openworld/marks.js`) washes out a shop's front at night on HIGH as the list's did before it was tuned.
+**Test results:** at the end of this part (not in yet).
 
 ## HAND-OVER (for the next session)
 **Part 8's own leftovers:** items 9–12 above · visitors in a three-room house by eye (the kitchen is its own room there) · tenants' neighbors, a friend's visit (`together`) and the visitors don't know each other · more `again` reasons: the cop's

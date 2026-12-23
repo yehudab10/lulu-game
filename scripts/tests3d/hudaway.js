@@ -4,7 +4,7 @@
 // keyboard. A chase / a timed job never goes away; any other line is away only while its cause lasts.
 module.exports = {
   name: "hudaway",
-  query: "&enable=world,foot,banter,phone",
+  query: "&enable=world,foot,town,homes,banter,phone,pins,lanes,arcade",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   save2d: { totalCoins: 100, cruiseUnlocked: true },
@@ -14,28 +14,32 @@ module.exports = {
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "Cruise starts at home", 30000)) return;
     await t.frames(40);
-    await t.L(`import("./js/hud.js").then(H => { const e = document.createElement("div"); e.className = "day-chip"; e.innerHTML = "🛒 Mrs. Fruchter's shopping"; H.hudSlot("left").appendChild(e); H.objective(e, { prio: H.OBJ.errand, id: "errand1", icon: "🛒", label: "The shopping" }); window.__errand = e; return 1; })`);
-    await t.frames(10);
-    const chipOn = () => g(`(() => { const e = document.querySelector('[data-obj="errand1"]'); if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 4 && getComputedStyle(e).display !== "none" && !e.classList.contains("obj-away"); })()`);
-    t.check("an errand is on the objective line", await chipOn(), JSON.stringify(await g(`L3.H.objectives()`)));
-    t.check("…wearing the put-away mark (it can go)", await g(`document.querySelector('[data-obj="errand1"]').classList.contains("obj-canaway") && getComputedStyle(document.querySelector('[data-obj="errand1"]'), "::after").content !== "none"`));
+    // (a line players have: she tapped a place on her Map)
+    t.check("a tap on the Map: the way there", await g(`ctx.pins.ping("midwood:lanes", { from: "map" })`));
+    await t.frames(40);
+    const chipOn = () => g(`(() => { const e = document.querySelector('[data-obj="ping"]'); if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 4 && getComputedStyle(e).display !== "none" && !e.classList.contains("obj-away"); })()`);
+    t.check("its line is on the objective line", await chipOn(), JSON.stringify(await g(`L3.H.objectives()`)));
+    t.check("…wearing the put-away mark (it can go)", await g(`document.querySelector('[data-obj="ping"]').classList.contains("obj-canaway") && getComputedStyle(document.querySelector('[data-obj="ping"]'), "::after").content !== "none"`));
 
     // 1 · the tap: a real tap on the line puts it away
-    const r = await g(`(() => { const b = document.querySelector('[data-obj="errand1"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+    const r = await g(`(() => { const b = document.querySelector('[data-obj="ping"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
     await t.page.touchscreen.tap(r.x, r.y);
     await t.frames(20);
-    t.check("a tap on the line puts it away", !await chipOn() && (await g(`L3.H.objectives().away`)).includes("errand1"), JSON.stringify(await g(`L3.H.objectives()`)));
+    t.check("a tap on the line puts it away", !await chipOn() && (await g(`L3.H.objectives().away`)).includes("ping"), JSON.stringify(await g(`L3.H.objectives()`)));
     await t.frames(300);      // 10 s: nothing brings it back on its own
-    t.check("10 s later it's still away", !await chipOn() && await g(`L3.H.isAway("errand1")`));
+    t.check("10 s later it's still away", !await chipOn() && await g(`L3.H.isAway("ping")`));
 
     // 2 · "On my screen" (the controller / keyboard way, for every line): Show brings it back, Put away sends it off again
     const onScreen = async () => { await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("mine"), true)`); await t.frames(6); await t.L(`(document.querySelector('[data-pin="onscreen"]') || { click() {} }).click()`); await t.frames(4); };      // (ci/phone: a tool → 🔑 My stuff)
-    const press = async act => { const ok = await t.L(`(() => { const b = document.querySelector('.lp-onscreen [data-id="errand1"][data-act="${act}"]'); if (b) b.click(); return !!b; })()`); await t.frames(4); await g(`(ctx.phone.closePhone(), true)`); await t.frames(20); return ok; };
+    const press = async act => { const ok = await t.L(`(() => { const b = document.querySelector('.lp-onscreen [data-id="ping"][data-act="${act}"]'); if (b) b.click(); return !!b; })()`); await t.frames(4); await g(`(ctx.phone.closePhone(), true)`); await t.frames(20); return ok; };
     await onScreen(); if (t.shot) await t.shot("phone-onscreen");
     t.check("📱 › On my screen lists it with Show → the line is back", await press("show") && await chipOn());
     await onScreen();
     t.check("…with Put away → off the screen", await press("away") && !await chipOn());
-    await g(`(window.__errand.remove(), true)`);
+    // another place later is news; the light she asked for was never touched
+    await g(`(ctx.pins.clear(), true)`); await t.frames(20); await g(`(ctx.pins.ping("midwood:arcade", { from: "map" }), true)`); await t.frames(40);
+    t.check("another place on the Map: its line is there again", await chipOn());
+    await g(`(ctx.pins.clear(), true)`);
 
     // 7 · the urgent stays: a chase can't be put away; an ordinary line is away only while its cause lasts
     await g(`(() => { const H = L3.H; const a = document.createElement("div"); a.textContent = "🚨 TEST CHASE"; H.hudSlot("center").appendChild(a); H.objective(a, { prio: H.OBJ.chase, id: "testchase" });

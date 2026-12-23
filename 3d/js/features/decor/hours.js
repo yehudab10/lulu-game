@@ -90,9 +90,10 @@ const spoil = () => { bad = today(); };
 for (const ev of ["wreck", "law:arrest", "er:admit"]) on(ev, spoil);
 on("law:bust", e => { if (e && e.outcome !== "free") spoil(); });
 on("stat", e => { if (e && e.id === "camFlashes") spoil(); });
-function lastWord() {
+/** quiet: nobody had anything to say about her day, and she wasn't hurt ("not one siren" right after the robber was a mother who had not listened). */
+function lastWord(quiet) {
     for (const f of ctx.houseHours.words) { let w = null; try { w = f(); } catch (e) { console.error("[decor] last word", e); } if (w) return typeof w === "string" ? { line: w } : w; }
-    return bad !== today() && Math.random() < 0.5 ? { line: pick(GOOD) } : null;
+    return quiet && bad !== today() && Math.random() < 0.5 ? { line: pick(GOOD) } : null;
 }
 const SECONDS = ["More? Of course more. Who asks 'more?' You just hold out the plate.", "She's having seconds. Write it down, somebody."];
 
@@ -181,7 +182,7 @@ function dinner(rt, seat) {
                 const first = S.ate !== today();
                 if (first) { S.ate = today(); saveSoon(); }
                 if (S.day !== today() && ctx.G && ctx.G.hearts < ctx.G.maxHearts) { heal(1); healed = true; S.day = today(); saveSoon(); }
-                const w = first ? lastWord() : null;
+                const w = first ? lastWord(!about.length && !healed) : null;
                 if (healed) await say("ima", "There. NOW you have a color in your face.");
                 if (w) await say("ima", w.line); else if (!healed) await say("ima", pick(AFTER));
                 if (first) emit("stat", { id: "homeDinners", n: 1 });
