@@ -5,8 +5,7 @@
 //     on the same screen; 🏠 the home charger too (features/fuel, when it's there).
 //   • ORDER — a fixed price, no haggling, two taps (garage/buy.js: buyCar + one buyExtra per option); then the DELIVERY:
 //     the car rolls out of the showroom by itself ("Nobody was in it. This is normal.") and a software-update joke.
-//   • 🔑 TEST DRIVE from the screen: she's seated in it on the forecourt for EV_CONFIG.testSecs s of driving; then an
-//     "over-the-air update" turns it back into her own car, wherever she is.
+//   • 🔑 TEST DRIVE from the screen: up the highway to the Lookout and back to the lot (drive.js).
 //   • An owned Tushla: the same screen re-configures it (only new options cost anything) or puts her in it.
 //   Every number + name in data.js; a screen card (H.showScreen): a phone (portrait / landscape), the TV, a controller.
 import * as THREE from "three";
@@ -22,6 +21,7 @@ import { DS } from "./perks.js";
 import { schlep } from "./schlep.js";
 import { score10 } from "./lux.js";
 import { carsLive, deliverBought, forecourt, homeLine, slotFor } from "./deliver.js";
+import { startDrive, whyNot } from "./drive.js";
 import { thumbUrl } from "../../core/thumbs.js";
 import { carPic } from "../shops/carpic.js";
 
@@ -29,7 +29,7 @@ const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const GROUPS = ["paint", "wheels", "interior", "horn"];
 const NAMES = { paint: "Paint", wheels: "Wheels", interior: "Interior", horn: "Horn" };
-export const CF = { open: false, id: null, cfg: null, schlep: false, armed: false, msg: "", E: null, roll: null, td: null, log: [] };
+export const CF = { open: false, id: null, cfg: null, schlep: false, armed: false, msg: "", E: null, roll: null, log: [] };
 if (!DS.evCfg) DS.evCfg = {};
 if (!DS.evPaid) DS.evPaid = {};
 const opt = (g, id) => EV_CONFIG[g].find(o => o.id === id) || EV_CONFIG[g][0];
@@ -198,7 +198,7 @@ function paint(focus = null) {
     const orderLabel = own ? (tot ? (CF.armed ? `Tap again — ${fmt(tot)} 💰` : `Update — ${fmt(tot)} 💰`) : (inv.selectedSkin === id ? "✓ Driving it" : "🔑 Drive this one"))
         : (CF.armed ? `Tap again to order — ${fmt(tot)} 💰` : `Order — ${fmt(tot)} 💰`);
     const btns = [];
-    if (!own) btns.push({ label: `🔑 Test drive (${EV_CONFIG.testSecs} s)`, id: "tslTest", cls: "secondary", action: () => testDrive(id) });
+    if (!own) btns.push({ label: "🔑 Test drive to the Lookout", id: "tslTest", cls: "secondary", action: () => testDrive(id) });
     const fq = finQ();
     if (!fq) CF.fin = false;
     else btns.push({ label: CF.fin ? `🏦 Financed: ${fmt(fq.down)} 💰 down · ${fmt(fq.per)} a statement × ${fq.terms}` : `🏦 Finance the car — ${fmt(fq.down)} 💰 down`, id: "tslFin", cls: "secondary", action: () => { CF.fin = !CF.fin; CF.armed = false; CF.msg = CF.fin ? `Tushla Credit: ${fmt(fq.loan)} borrowed, a flat ${fmt(fq.fee)} fee, ${fmt(fq.per)} on each statement. No humans were involved.` : ""; paint("tslFin"); } });
@@ -226,13 +226,13 @@ function preview(cfg) {
     const E = CF.E && CF.E();
     if (!E) return;
     for (const c of E.cars) {
-        if (cfg && c.id === CF.id) { resetPaint(c); applyCfg(c.obj, cfg); c.previewed = true; }
-        else if (c.previewed) { resetPaint(c); applyCfg(c.obj, cfgOf(c.id)); c.previewed = false; }
+        if (cfg && c.id === CF.id) { c.show.dress(o => { resetPaint(c.id, o); applyCfg(o, cfg); }); c.previewed = true; }
+        else if (c.previewed) { c.show.dress(o => { resetPaint(c.id, o); applyCfg(o, cfgOf(c.id)); }); c.previewed = false; }
     }
 }
-function resetPaint(c) {
-    const sk = SKINS[c.id];
-    c.obj.traverse(o => { if (o.isMesh && o.material && o.material.userData.cfgOwn && /^Body(Light|Dark)?$/.test(o.material.name)) o.material.color.set(o.material.name === "Body" ? sk.body : o.material.name === "BodyLight" ? sk.light : sk.dark); });
+function resetPaint(id, model) {
+    const sk = SKINS[id];
+    model.traverse(o => { if (o.isMesh && o.material && o.material.userData.cfgOwn && /^Body(Light|Dark)?$/.test(o.material.name)) o.material.color.set(o.material.name === "Body" ? sk.body : o.material.name === "BodyLight" ? sk.light : sk.dark); });
 }
 function homeCharger() {
     const FU = ctx.fuel;
@@ -312,32 +312,17 @@ hook("hud", dt => {
     if (R.t > 4.5) { R.c.obj.visible = false; CF.roll = null; }        // (out of the door and off to her: the plinth's empty)
 });
 
-// ── 🔑 the test drive from the screen ──
+// ── 🔑 the test drive from the screen: up to the Lookout and back (drive.js), the car does the talking ──
 export function testDrive(id) {
     const E = CF.E && CF.E(), sp = E && E.at;
-    if (!sp || owns("car", id) || CF.td || !ctx.foot || !ctx.foot.drive) return false;
+    if (!sp || owns("car", id)) return false;
+    const no = whyNot("tushla");
+    if (no) { if (no.trim() && CF.open) { CF.msg = no; paint("tslTest"); } return false; }
     close();
-    const road = ctx.world.road.at(sp.s, {});
-    CF.td = { id, orig: ctx.car.skinKey, t: 0 };
-    const swap = () => { ctx.car.setSkin(id); ctx.foot.drive({ own: true, x: sp.x + Math.sin(road.h) * 0, z: sp.z, h: road.h, how: "testDrive" }); if (ctx.car.showDriver) ctx.car.showDriver(true); };
-    if (ctx.dissolve && !ctx.skipping) ctx.dissolve(swap); else swap();
-    H.toast(`🔑 Test drive: the ${EV_CARS[id].name} for ${EV_CONFIG.testSecs} seconds. (It's already watching you.)`, "", { key: "tslTest" });
-    emit("dealers:ev", { id, act: "test" });
+    if (!startDrive("tushla", id, sp, k => openConfig(k))) return false;
     CF.log.push({ ev: "test", id });
     return true;
 }
-hook("hud", dt => {
-    const T = CF.td;
-    if (!T) return;
-    if (ctx.state === "playing" && !ctx.paused) T.t += dt;
-    const over = T.t >= EV_CONFIG.testSecs || (ctx.foot && ctx.foot.active) || ctx.state === "title";
-    if (!over) return;
-    CF.td = null;
-    if (ctx.car && ctx.car.skinKey === T.id) ctx.car.setSkin(T.orig || inv.selectedSkin || "pink");
-    if (ctx.foot && ctx.foot.active && ctx.foot.repaintCar) ctx.foot.repaintCar();
-    H.toast("⬇️ Over-the-air update: your test drive has ended. The car is now… your car again.", "", { key: "tslTest" });
-    emit("dealers:ev", { id: T.id, act: "testEnd" });
-});
 
 export function close() {
     if (!CF.open) return;
