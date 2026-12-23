@@ -7,7 +7,7 @@
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { current } from "../interiors/engine.js";
+import { current, force } from "../interiors/engine.js";
 import { SHARE, WORLD, BU } from "../phonestore/bureau.js";
 import { HELD as PHONE_HELD } from "../phonestore/state.js";
 import { HELD as APPS_HELD } from "../phone/ui.js";
@@ -75,7 +75,6 @@ export function atDesk() { const rt = ctx.state === "interior" ? current() : nul
 
 export function tick(dt) {
     if (!live()) return; clock(dt); const q = quiet();
-    if (E.due(P) && !RT.busy) giveBack("time");
     const ev = RT.busy ? "" : E.roll(P, { quiet: q, theirs: safe(() => ctx.phonestore.bureau().step, 0) > 0 || BU.busy });
     if (ev) { saveSoon(); if (ev === "word") { P.word = "ask"; RT.wordT = 0; tell("word"); } else if (ev === "letter") { say(RW.letter); tell("letter"); } else if (ev === "cold") { say(RW.cold); tell("cold"); redesk(); } else if (ev === "old") { say(RW.old); tell("old"); redesk(); } else tell(ev); }
     if (P.stage === 1 && P.word === "ask" && !q) word(dt);
@@ -87,18 +86,20 @@ hook("hud", dt => { RT.t += dt || 0.033; if (RT.t < 1) return; const d = RT.t; R
 on("title", () => { RT.hour = null; });
 
 /** The door in their faces: out the back she goes, and the nice policeman is on the sidewalk (foot's own chase, law's own arrest). */
-let outside = 0;
-export function shutOut(rt) { E.shutDoor(P); saveSoon(); tell("door"); outside = 12; rt.bubble(RW.back, rt.lulu.obj, 2.4, { hold: true }); rt.wait(1.2).then(() => { if (!rt.disposed) rt.leave(); }); }
-hook("hud", dt => { if (!outside) return; outside = Math.max(0, outside - (dt || 0.033)); const F = ctx.foot; if (ctx.state === "footRun" && F && F.active && F.pos && F.phase === "walk" && F.startChase && safe(() => F.startChase({ x: F.pos.x + 8, z: F.pos.z + 5 }, { charges: [RW.shutCharge] }), false)) outside = 0; });
+let outside = 0, why0 = RW.shutCharge;
+/** Out of a room with a policeman behind her (the door shut on the Bureau, cookies that were seen, a crate that was). */
+export function runOut(rt, charge) { why0 = charge; outside = 12; const was = force.escape; force.escape = false; Promise.resolve(rt.leave()).finally(() => { force.escape = was; }); }
+export function shutOut(rt) { E.shutDoor(P); saveSoon(); tell("door"); rt.bubble(RW.back, rt.lulu.obj, 2.4, { hold: true }); rt.wait(1.2).then(() => { if (!rt.disposed) runOut(rt, RW.shutCharge); }); }
+hook("hud", dt => { if (!outside) return; outside = Math.max(0, outside - (dt || 0.033)); const F = ctx.foot; if (ctx.state === "footRun" && F && F.active && F.pos && F.phase === "walk" && F.startChase && safe(() => F.startChase({ x: F.pos.x + 8, z: F.pos.z + 5 }, { charges: [why0] }), false)) outside = 0; });
 
 // ── it is taken, it comes back ──
 /** They carry it out. f: evidence.js › find. */
-export function carryOff(f, paid) { E.take(P, f, SV.own); P.floor = false; saveSoon(); emit("phonestore:model", { id: "mini" }); emit("stat", { id: "computerRaids", n: 1 }); tell("taken", { size: Math.round(f.size), took: f.took, phone: true, paid }); }
+export function carryOff(f, paid) { E.take(P, f, SV.own); P.floor = false; saveSoon(); emit("phonestore:model", { id: "mini" }); emit("stat", { id: "computerRaids", n: 1 }); tell("taken", { size: Math.round(f.size), took: f.took, phone: true, paid }); setTimeout(() => { if (P.box) say(RW.where); }, 9000); }
 /** The desk in the room she is in is set up again (what stands on it has changed). */
 export function redesk() { safe(() => RT.place()); }
-/** how: "time" | "lawyer" | "clerk" | "signed" */
+/** how: "signed" | "lawyer" | "clerk" | "grab" */
 export function giveBack(how) {
-    if (!P.box) return false; E.home(P); saveSoon(); emit("phonestore:model", { id: safe(() => ctx.phonestore.model().id, "mini") }); redesk(); if (how === "time") say(RW.returned); else H.toast(RW.got, "gold", { key: "raidBack" }); tell("back", { how }); return true;
+    if (!P.box) return false; E.home(P); saveSoon(); emit("phonestore:model", { id: safe(() => ctx.phonestore.model().id, "mini") }); redesk(); H.toast(RW.got, "gold", { key: "raidBack" }); tell("back", { how }); return true;
 }
 /** A lawyer has the box sent home. i: his tier → { ok, line } */
 export function lawyerRow() { const n = 4 + (P.box ? P.box.size : 0) / 3; return LAWYER_TIERS.map((t, i) => ({ i, t, fee: Math.max(20, Math.round(lawyerFee(t, n) * E.WAYS.lawyer)) })); }
@@ -106,14 +107,23 @@ export function lawyer(i) {
     const x = lawyerRow()[i]; if (!P.box || !x) return { ok: false, line: "" }; if (!wallet.spend(x.fee)) return { ok: false, line: RW.law.poor }; const bad = E.dice(P) < x.t.blunder; saveSoon(); log("lawyer", { i, fee: x.fee, bad });
     if (bad) return { ok: false, line: RW.law.bad[P.n % 2] }; giveBack("lawyer"); return { ok: true, line: RW.law.ok(x.t.name) };
 }
-on("boot", () => { safe(() => ctx.phone.add({ kind: "person", id: "raidLawyer", order: 20, visible: () => live() && !!P.box, row: () => ({ icon: "🤵", color: "#455A64", title: RW.law.title, sub: RW.law.sub, badge: 1 }), render: drawLawyer })); });
+on("boot", () => { safe(() => ctx.phone.add({ kind: "person", id: "raidLawyer", order: 20, visible: () => live() && !!P.box, row: () => ({ icon: "🤵", color: "#455A64", title: RW.law.title, sub: RW.law.sub }), render: drawLawyer })); });
 function drawLawyer(el, api) {
     if (!P.box) { el.innerHTML = `<p class="lp-note">${RW.got}</p>`; return; }
     el.innerHTML = `<p class="lp-note">${RW.law.ask}</p>` + lawyerRow().map(x => `<button class="btn lp-row" data-raidlaw="${x.i}"><span class="lp-tx"><b>${x.t.name}</b><small>${x.t.tag.replace(" — ", ", ")}</small></span><span class="lp-meta">${x.fee} 💰</span></button>`).join("");
     el.querySelectorAll("[data-raidlaw]").forEach(b => b.addEventListener("click", () => { const r = lawyer(+b.dataset.raidlaw), t = api && api.toast ? api.toast : x => H.toast(x); t(r.line); if (r.ok) drawLawyer(el, api); }));
 }
+/** 📍 The way to the evidence room: the precinct nearest to her on this side of the ocean. → its pin | "" */
+export function precinct() { return safe(() => ctx.pins.list().filter(p => /:precinct$/.test(p.id)).map(p => ({ id: p.id, d: safe(() => ctx.pins.target(p.id).d, 1e9) })).sort((a, b) => a.d - b.d)[0].id, ""); }
+/** Why she can't go this minute (nothing is locked for good: it says when). "" = she can. */
+export const notNow = () => (WORLD.abroad() ? RW.way.abroad : WORLD.hunted() ? RW.way.hunted : "");
+// (the Bureau's message has the way under it, as long as something of hers is there)
+on("boot", () => { safe(() => ctx.phone.add({ kind: "notice", id: "raidWay", order: 33, visible: () => live() && !!P.box, thread: () => RW.where.thread, row: () => ({ icon: "📦", color: "#546E7A", title: RW.way.title, sub: notNow() || RW.way.sub }), render: (el, api) => {
+    const w = notNow(); el.innerHTML = `<button class="btn lp-row" data-raidway="1"${w ? " disabled" : ""}><span class="lp-tx"><b>${RW.way.go}</b><small>${w || RW.way.steps[P.box ? P.box.step : 0]}</small></span></button>`;
+    el.firstChild.addEventListener("click", () => { const id = precinct(); if (id && ctx.pins.ping(id, { from: "raid" })) { const t = api && api.toast ? api.toast : x => H.toast(x); t(RW.way.on); } }); } })); });
+
 /** What the empty desk says when she asks it. */
 export const why = () => (P.box && P.box.ids.length ? "box" : P.held ? "getzel" : "");
-export const raidInfo = () => ({ on: live(), stage: live() ? P.stage : 0, away: live() && !!P.box, left: live() ? Math.ceil(E.left(P)) : 0 });
-export const raidDebug = { P, RT, E, tick, giveBack, lawyer, lawyerRow, quiet, atDesk, word, carryOff, redesk, why };
+export const raidInfo = () => ({ on: live(), stage: live() ? P.stage : 0, away: live() && !!P.box });
+export const raidDebug = { precinct, notNow, runOut, P, RT, E, tick, giveBack, lawyer, lawyerRow, quiet, atDesk, word, carryOff, redesk, why };
 export { E, R };

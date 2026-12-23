@@ -18,6 +18,7 @@ import { jobPic } from "../phone/jobart.js";
 import { SHIFT, SHIFTS } from "./data.js";
 import { fams, payJob, thin } from "./common.js";
 import { holyNow } from "../storefronts/hours.js";
+import { current } from "../interiors/engine.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -132,6 +133,29 @@ async function offer(id) {
     if (r !== 0 || blocked(id)) return false;
     return start(id);
 }
+
+// ── "ask inside" (ci/polish-connect): the sign says so and the whole street tells a new player to walk in; inside there was nobody to ask ──
+/** The two shops the street sends her to: room → its shift. */
+const INSIDE = { shopsBakery: "bakery", shopsPizza: "pizza" };
+/** Where the card stands (on the end of the counter where nobody stands in line) and where she asks: the two rooms are one plan (shops/). */
+const ASK = { card: { x: -3.05, y: 1.12, z: -1.75 }, x: -3.0, z: -1.2, r: 0.85 };
+on("interior:enter", e => {
+    const id = e && INSIDE[e.id], rt = current();
+    if (!id || !rt || !rt.def || rt.def.id !== e.id || !live() || party() || !signAt(id)) return;
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: signTex(), side: THREE.DoubleSide }));
+    card.position.set(ASK.card.x, ASK.card.y + 0.13, ASK.card.z); card.rotation.x = -0.12; card.name = "ShiftCard"; rt.add(card);
+    rt.hot({ id: "earn:job", x: ASK.x, z: ASK.z, r: ASK.r, enabled: () => live() && !SH.cur && !holyNow(),
+        label: () => { const [a, b] = band(mult(id)); return `${SHIFTS[id].emoji} Ask about the job · ${a}–${b} 💰`; },
+        action: async r => {
+            const S = SHIFTS[id], who = r.byId.server, op = { emoji: S.emoji, person: who }, name = (who && who.name) || S.name, why = blocked(id);
+            if (why) return void await r.say(name, why, op);
+            const m = mult(id), [a, b] = band(m), i = await r.choose(name, `${m < 1 ? pick(SLOW) : S.ask} (${a}–${b} 💰 — the faster, the more.)`, ["✅ Take the shift", "Not now"], op);
+            if (i !== 0 || r.disposed) return;
+            r.leave();
+            const t0 = ctx.time, go = () => { if (ctx.time - t0 > 12) return; if (onFoot() && !ctx.dialogOpen) start(id); else setTimeout(go, 200); };
+            setTimeout(go, 300);
+        } });
+});
 
 /** The doors of one round (ci/polish-connect): three at random, in any order, could be 1,000 m of zigzag in 190 s: her first job ever,
  *  and nobody on foot could do it. Now they're in walking order (the next nearest), and a round fits in ~2/3 of the clock at her own
@@ -328,5 +352,7 @@ JOB_EXTRAS.push({
 ctx.earnShifts = {
     get cur() { const c = SH.cur; return c ? { id: c.id, n: c.n, of: SHIFTS[c.id].n, t: c.t, carrying: c.carrying, target: target(c) } : null; },
     left, start, offer,
+    /** Is there a job to ask about in this room now? (connect's talk.js: the person at the counter says so to somebody who never worked a shift) */
+    asks: room => !!INSIDE[room] && !party() && !blocked(INSIDE[room]),
     debug: { SH, ledger, signAt, end, nearSign, buildSigns, mult },
 };
