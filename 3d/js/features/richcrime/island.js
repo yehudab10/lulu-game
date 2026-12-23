@@ -36,7 +36,7 @@ function build(rt) {
         const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 26); const sea = new THREE.Mesh(own(new THREE.CircleGeometry(110, 48)), mat("#ffffff", { map: t, roughness: 0.25, metalness: 0.05 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.1; sea.name = "IslandSea"; sea.raycast = () => { }; rt.add(sea); D.sea = t;
         const sh = new THREE.Mesh(own(new THREE.RingGeometry(0.9, 1.5, 56)), mat("#8FE6DD", { transparent: true, opacity: 0.55, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(RX, RZ, 1); sh.position.y = -0.085; sh.raycast = () => { }; rt.add(sh);
         D.foam = [0, 1].map(i => { const m = new THREE.Mesh(own(new THREE.RingGeometry(1.0, 1.035, 64)), mat("#ffffff", { transparent: true, opacity: 0.8, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = -0.07 + i * 0.004; m.raycast = () => { }; rt.add(m); return m; }); }
-    const put = (k, x, z, name, o = {}) => { const g = k.build(name, { shadow: true }); g.position.set(x, hill(x, z) + (o.y || 0), z); g.rotation.y = o.ry || 0; g.traverse(m => { if (m.isMesh) own(m.geometry); }); rt.add(g); return g; };
+    const put = (k, x, z, name, o = {}) => { const g = k.build(name, { shadow: true }); g.position.set(x, hill(x, z) + (o.y || 0), z); g.rotation.y = o.ry || 0; g.traverse(m => { if (m.isMesh) own(m.geometry); }); g.userData.fadeWhole = true; rt.add(g); return g; };
     // the palm, leaning, three coconuts, a hammock nobody has ever slept in
     { const k = new Kit(); let x = 0, y = 0; for (let i = 0; i < 9; i++) { k.cyl(0.13 - i * 0.006, 0.15 - i * 0.006, 0.42, i % 2 ? "#A07B4F" : "#8E6A40", x, y + 0.2, 0, { rz: -0.08 - i * 0.022 }, 9); x += 0.032 + i * 0.012; y += 0.39; } for (let i = 0; i < 8; i++) { const a = i * 0.785, c = Math.cos(a), s = Math.sin(a); k.box(1.0, 0.03, 0.3, i % 2 ? "#3FA654" : "#348F48", x + c * 0.5, y + 0.12, s * 0.5, { ry: -a, rz: -0.12 }); k.box(0.95, 0.03, 0.2, i % 2 ? "#4DB863" : "#3FA654", x + c * 1.32, y - 0.16, s * 1.32, { ry: -a, rz: -0.6 }); } for (const [a, b] of [[0.14, 0.1], [-0.12, 0.12], [0.02, -0.15]]) k.ball(0.11, "#6D4A2A", x + a, y - 0.05, b); D.palm = put(k, PALM.x, PALM.z, "Palm"); col("palm", PALM.x, PALM.z, 0.28); }
     // THE MAILBOX: a big round-topped blue one, a flag, a slot with a door; and the sign
@@ -71,8 +71,13 @@ function build(rt) {
 /** He goes there and has a look, for a while. */
 function call(D, at, secs) { D.where = { x: at.x + 0.35, z: at.z + 0.3 }; D.busy = secs; }
 const far = (D, p) => Math.hypot(D.g.x - p.x, D.g.z - p.z);
+/** The lens on the mailbox's far side: it swings round to beside her, or she reads a mailbox that faded away in front of it. */
+function boxLens(rt) {
+    const p = rt.lulu.obj.position, c = rt.set.camera.position, dx = BOX.x - p.x, dz = BOX.z - p.z; if (!ctx.cam || !ctx.cam.free || (c.x - p.x) * dx + (c.z - p.z) * dz <= 0) return;
+    ctx.cam.free.recentre(Math.atan2(dx, dz) + 0.55);
+}
 async function box(rt) {
-    const D = rt.data.isle, I = S.isle; if (!D.paper) return D.hers(I ? L.read(I.name, I.n ? M.fmt(I.n) : 0) : "…", 4);
+    const D = rt.data.isle, I = S.isle; boxLens(rt); if (!D.paper) return D.hers(I ? L.read(I.name, I.n ? M.fmt(I.n) : 0) : "…", 4);
     if (far(D, rt.lulu.obj.position) < 1.9 && !(D.busy > 0 && D.sung > 0)) return D.hers(L.boxClose, 3);
     if (rt.lulu.act) rt.lulu.act("reach"); D.slot = 1; tone(240, 0.12, "square", 0.05, 160); await rt.wait(0.55); if (rt.disposed) return; D.paper = false; if (D.run) J.posted(D.bites); else if (I) { I.paper = "box"; saveSoon(); } D.up = 1; noise(0.12, 0.2, 900); tone(150, 0.3, "triangle", 0.12, 90);
     rt.burst({ x: BOX.x, y: 1.7, z: BOX.z }); D.hers(D.run ? RUN_L.posted : L.posted, 4.4); note("posted", { bites: D.bites }); if (!D.run) emit("richcrime:hidden", { phase: "posted", bites: D.bites }); D.goat && D.goat.pose("look");
