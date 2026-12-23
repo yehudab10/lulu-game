@@ -214,8 +214,9 @@ The heaviest look of each place (a town: every street both ways; a room: four di
 Never tried on a real phone. The seconds are software drawing on this machine; programs and draws are exact.
 
 ## Next
-* `sharedhwy` A1 (steamroller) + D (the bar's people) depend on the hour (coordinator, 14:46 UTC): D reads two screens one after the other, whoever walks in that ten-minute slot has moved (to be proven).
-* The nightly's red list.
+* ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
+* A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
+* The full run on main 51377391666 (f87c68345, started 16:07 UTC): its red list. It doesn't contain session 3's part (`90206aac5`): what is red there is older. The next one does, and it's a wide change.
 
 ## (done) From the coordinator (2026-12-23, 11:47 UTC): measure first, in this order
 **Taken by session 3, branch `ci/polish-engine3`**, with the nightly's red list. This session (batches 1–5) ends with batch 5.
