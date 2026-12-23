@@ -238,7 +238,7 @@ function startAtAlt(opts, a) {
 function drove() {
     const G = ctx.G, car = ctx.car;
     D.live = false;
-    HS.drives++; saveSoon();
+    HS.drives++; saveSoon(); D.droveAt = ctx.time;
     if (D.marker) D.marker.visible = false;
     G.lastS = car.s;
     G.hint = null;
@@ -578,6 +578,14 @@ export function comeHome(opts = {}) {
     setState("worldHomeBeat", opts);
     return true;
 }
+
+/** Her very first start, one thing at a time: "still" = she hasn't taken a step (the thumb shows her how; no ✋ is offered yet), "list" = Ima hasn't
+ *  read out her list yet (no goal line before she has). */
+ctx.firstStart = what => D.live && D.first && !D.left && (what === "still" ? !D.moved && D.t < 20 : D.t < 6.4);
+
+/** The first two minutes she ever drives: she's finding the pedals, and nobody on the block calls a missed stop sign in (it ended in handcuffs before
+ *  the first corner). Lulu still says what she just did; everything worse counts as always. */
+ctx.firstDrive = () => HS.drives <= 1 && D.droveAt != null && ctx.time - D.droveAt < 120;
 
 /** Test / debug: the home start's live state. */
 export const departInfo = () => ({

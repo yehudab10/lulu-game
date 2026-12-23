@@ -330,7 +330,7 @@ function roadTo(s) {
 }
 function chipTick() {
     const def = ctx.states[ctx.state];
-    if (!S.active || !def || !def.hud) { clearChip(); return; }
+    if (!S.active || !def || !def.hud || (ctx.firstStart && ctx.firstStart("list"))) { clearChip(); return; }
     const t = viaWayOut(target());
     const n = DAY.list.filter(isDone).length;
     // (a highway place from a town: its distance from the exit she took — hwS; a town target (home in Midwood) carries its own `far`)

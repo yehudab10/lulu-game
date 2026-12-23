@@ -70,6 +70,8 @@ module.exports = {
     t.check("❤️ the hearts are drawn (an SVG each), the emoji kept as text", hud.hearts >= 3 && /❤️/.test(hud.heartsText), JSON.stringify(hud));
     t.check("🟡 the coin pill shows the drawn coin", hud.coin);
     t.check("📱 the phone button + ❚❚ pause are drawn icons", hud.phone && hud.pause, JSON.stringify(hud));
+    // (on her very first start no ✋ is offered until she takes a step, or 20 s: world/depart.js › firstStart)
+    await t.until(`!(__lulu3d.ctx.firstStart && __lulu3d.ctx.firstStart("still"))`, "the first step is over", 30000); await t.frames(5);
     // (the foot layer writes its own prompt every frame: check whatever it says now — at the home start "👣 🏠 GO INSIDE")
     const pr = await t.L(`(() => { const p = document.querySelector("#slot-bottom .prompt"); return p ? { svgs: p.querySelectorAll("svg.ic").length, text: p.textContent } : null; })()`);
     t.check("✋ a prompt's emoji are drawn icons, its words stay", !!pr && pr.svgs >= 1 && /[A-Za-z]{3}/.test(pr.text), JSON.stringify(pr));

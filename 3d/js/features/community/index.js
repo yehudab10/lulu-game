@@ -108,7 +108,7 @@ on("town:enter", () => {
 on("town:leave", () => { endScene(); cancelHelp(); endShomrim("left"); clearLine(); CM.bySpot = null; });
 
 // crimes the Shomrim might see (they're always watching. ALWAYS.)
-on("town:stopSign", () => { if (inTown()) witness("RUNNING A STOP SIGN", 50, 0.2); });
+on("town:stopSign", () => { if (inTown() && !(ctx.firstDrive && ctx.firstDrive())) witness("RUNNING A STOP SIGN", 50, 0.2); });
 on("streets:carjack", () => { if (inTown()) witness("GRAND THEFT MINIVAN", 70, 0.45); });
 on("crash", e => {
     if (!inTown() || !e || !e.car || !e.car.data || ctx.state !== "playing") return;

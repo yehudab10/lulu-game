@@ -35,6 +35,7 @@ import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
 import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
+import { evenLamps, lampCame } from "./roomkit.js";
 export { sliced };
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
@@ -619,6 +620,7 @@ export class Room {
         else roll(() => def.build(this));
         yield "room";
         for (const fn of [frontWall, oneDraw, () => groundRoom(this, slow)]) { try { fn(this); } catch (e) { console.warn("[interiors] ground", def.id, e); } yield "floor"; }      // 🪑 what stands in it, darkens the floor (ground.js)
+        evenLamps(this);               // 💡 every room the same number of lamps → the same shaders (roomkit.js)
         if (slow) yield* askShaders(set);
         // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
         //  out with sharedLife: false)
@@ -799,7 +801,7 @@ export class Room {
         const q = save3d.settings.quality, pf = ctx.platform || {};
         const low = ctx.gfx ? ctx.gfx.tier === "low" : q === "low" || (q === "auto" && (pf.console || pf.tv));
         if (optional && low) return l;
-        this.set.add(l);
+        this.set.add(l); lampCame(this);
         this.lightsList.push(l);
         return l;
     }

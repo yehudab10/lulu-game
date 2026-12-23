@@ -112,6 +112,9 @@ function hook(mat, U, withNormal) {
     mat.customProgramCacheKey = () => withNormal ? "npcSkin3" : "npcSkinDepth3";
 }
 
+/** The same patch on a material nobody wears (features/interiors/roomkit.js asks for its shader ahead). */
+export const npcPatch = mat => hook(mat, { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector2() } }, true);
+
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
 class NpcPerson extends Person {
     constructor(template, B, scale) {

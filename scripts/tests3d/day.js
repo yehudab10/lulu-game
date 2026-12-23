@@ -21,6 +21,8 @@ module.exports = {
     await t.frames(40);
     const line = await g(`ctx.places.home.depart().line`);
     t.check("Ima reads out today's list at the door", /Today:/.test(line) || /RIGHT THERE|suitcase|all yours/.test(line), line);
+    // (on her very first start not before Ima has read her list out: world/depart.js › firstStart)
+    await t.until(`!(__lulu3d.ctx.firstStart && __lulu3d.ctx.firstStart("list"))`, "Ima has read out her list", 20000); await t.frames(3);
     t.check("the 📝 chip is on the HUD", /Ima's list 0\/3/.test(await g(`ctx.day.debug.chip()`)), await g(`ctx.day.debug.chip()`));
     await t.shot("list");
     // the list is on Lulu's 📱 too: a pinned note in Messages (it never adds an app of its own, and the phone stays
