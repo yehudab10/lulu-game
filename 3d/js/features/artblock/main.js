@@ -29,7 +29,7 @@ const base = new URL("../../../assets/artblock/", import.meta.url).href;
 function load() {
     if (AB.load) return AB.load;
     const small = ctx.gfx && ctx.gfx.tier === "low", t0 = performance.now();
-    const tex = squeeze(base + (small ? "atlas_lo.webp" : "atlas.webp"), ctx.renderer, { aniso: small ? 1 : 2, nearMip: small });
+    const tex = squeeze(base + (small ? "atlas_lo.webp" : "atlas.webp"), ctx.renderer, { aniso: small ? 1 : 2, nearMip: small, paint: "mask" });
     const kit = new GLTFLoader().loadAsync(base + "kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
     return (AB.load = Promise.all([tex, kit]).then(([map, k]) => { AB.loadMs = performance.now() - t0; return { map, kit: k, small }; }).catch(e => { AB.load = null; AB.err = e; AB.again = performance.now() + 30000; throw e; }));          // (no connection: today's street, another try in half a minute)
 }
@@ -39,8 +39,8 @@ const MID = new THREE.Vector3();
 function* start(T, L) {
     const t0 = performance.now(), plan = planOf(T), b = yield* buildSteps(T, plan, L.kit, { small: L.small });
     const group = new THREE.Group(); group.name = "Artblock"; group.visible = false;
-    const mat = AB.mat || (AB.mat = blockMaterial(L.map)), leaf = AB.leaf || (AB.leaf = blockMaterial(L.map, true)); U.signs.value = b.sheet; squeeze(b.sheet.image, ctx.renderer, { aniso: L.small ? 1 : 2, nearMip: L.small }).then(t => { if (AB.built !== b && !b.waiting) { t.dispose(); return; } const old = b.sheet; b.sheet = U.signs.value = t; if (old !== t) old.dispose(); }); b.waiting = true;
-    b.group = group; b.objs = b.piles.map((p, i) => { const o = new THREE.Mesh(p.g, i === 2 ? leaf : mat); o.name = "artblock:" + ["south", "north", "trees"][i]; o.receiveShadow = i < 2; o.matrixAutoUpdate = false; o.renderOrder = -2; group.add(o); return o; });      // (drawn first: it stands in front of most of the street, so what it hides is never shaded)
+    const mat = AB.mat || (AB.mat = blockMaterial(L.map)), leaf = AB.leaf || (AB.leaf = blockMaterial(L.map, true)); U.signs.value = b.sheet; squeeze(b.sheet.image, ctx.renderer, { aniso: L.small ? 1 : 2, nearMip: L.small, paint: "plain" }).then(t => { if (AB.built !== b && !b.waiting) { t.dispose(); return; } const old = b.sheet; b.sheet = U.signs.value = t; if (old !== t) old.dispose(); }); b.waiting = true;
+    b.group = group; b.objs = b.piles.map((p, i) => { const o = new THREE.Mesh(p.g, i === 2 ? leaf : mat); o.name = "artblock:" + ["south", "north", "trees"][i]; o.receiveShadow = i < 2; o.matrixAutoUpdate = false; o.renderOrder = -2; p.set(o); group.add(o); return o; });      // (drawn first: it stands in front of most of the street, so what it hides is never shaded)
     const cg = mergeGeometries(b.casters.map(g => { g.deleteAttribute("uv"); g.deleteAttribute("normal"); return g; }), false); for (const g of b.casters) g.dispose(); b.casters = null;
     const caster = b.caster = new THREE.Mesh(cg, new THREE.MeshBasicMaterial()); caster.name = "artblock:shadow"; caster.castShadow = true; caster.visible = false; caster.matrixAutoUpdate = false; group.add(caster);
     b.shadeMesh = makeShade(60); group.add(b.shadeMesh); yield;
@@ -94,7 +94,7 @@ function frame(dt) {
     if (AB.ready) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); cloudsFrame(AB.on && MID.x > BLOCK.x0 - 60 && MID.x < BLOCK.x1 + 60 && Math.abs(MID.z - BLOCK.z) < 60, dt || 0.016, !AB.on); }
     if (AB.ready) { cardsFrame(AB.on, AB.built.inside); AB.built.solid.frame(AB.on); }
     if (!AB.now) return;
-    U.time.value += dt || 0; { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; const c = f || (ctx.car && ctx.car.pos); if (c) U.her.value.set(c.x, 1.1, c.z); } U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0; U.wet.value = (ctx.atmos && ctx.atmos.wet) || 0;
+    U.time.value += dt || 0; { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; const c = f || (ctx.car && ctx.car.pos); if (c) U.her.value.set(c.x, 1.1, c.z); } U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0; U.snow.value = (ctx.atmos && ctx.atmos.snowCover) || 0; U.wet.value = (ctx.atmos && ctx.atmos.wet) || 0;
     const u = ctx.world && ctx.world.sky && ctx.world.sky.material.uniforms; if (u && u.mid) U.sky.value.copy(u.mid.value);
     follow(AB.built); shade(AB.built); if ((AB.lodT = (AB.lodT || 0) + 1) % 8 === 1) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); for (const p of AB.built.piles) p.lod(MID.x, MID.z); } if ((AB.hourT = (AB.hourT || 0) - (dt || 0)) <= 0) { AB.hourT = 2; for (const r of AB.built.rollers) r.shut = closedNow(r.F); } rollShutters(AB.built, F => AB.built.rollers.find(r => r.F === F).shut, dt || 0.016);
 }

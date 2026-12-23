@@ -85,11 +85,11 @@ function cloth(B, P, dt) {
     // each leg asks for the turn that keeps it behind the cloth; the skirt is a tube: the farther out to the side, the less room in front and behind
     const room = (x, m, w, r, t) => r * fz * Math.sqrt(Math.max(0.02, 1 - Math.min(1, (Math.abs(x - m) + 0.022 * fz) / w) ** 2)) - t * fz; let tF = -9, tB = 9, any = 9;
     for (const o of [0, 6]) { const a = Math.atan2(_k[o + 2], -_k[o + 1]), q = room(_k[o], C[6], C[4] * 0.212, RAD, 0.074), lift = 1 - 0.66 * st(0.5, 1.2, a); any = Math.min(any, a); tF = Math.max(tF, a - Math.atan(q * lift * (0.35 + 0.65 * up) / U)); tB = Math.min(tB, a + Math.atan(q * (0.35 + 0.65 * up) / U)); }
-    tF = tF > 0 ? tF : Math.min(0, any + 0.12); if (tB > 0) tB = any > 0 ? any * 1.06 : 0;
-    const sitF = (1 - 0.30 * st(0.4, 1.3, tF)) * (0.50 + 0.50 * up), sitB = (1 - 0.55 * st(0.2, 1.2, tB)) * (0.45 + 0.55 * up);
+    tF = tF > 0 ? tF : Math.min(0, any + 0.12); if (tB > 0) tB = any > 0 ? any * (0.55 + 0.51 * st(0.5, 1.2, any)) : 0;
+    const sitF = (1 - 0.30 * st(0.4, 1.3, tF)) * (0.62 + 0.38 * up), sitB = (1 - 0.46 * st(0.5, 1.3, tB)) * (0.62 + 0.38 * up);
     C[0] = tF > C[0] ? tF : C[0] + (tF - C[0]) * ease; C[1] = tB < C[1] ? tB : C[1] + (tB - C[1]) * ease;
     let pF = g, pB = g; if (up < 1) for (const o of [0, 6]) { const a = Math.atan2(_k[o + 5] - _k[o + 2], _k[o + 1] - _k[o + 4]); pF = o ? Math.max(pF, g * up + a * (1 - up)) : g * up + a * (1 - up); pB = o ? Math.min(pB, g * up + a * (1 - up)) : pF; }
-    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR, 0.060); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q * sitF - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + q * sitB - U * Math.sin(C[1])) / D, -1, 1))); }
+    for (const o of [3, 9]) { const q = room(_k[o], C[7], C[5] * 0.232, HEMR * sitF, 0.064), qb = room(_k[o], C[7], C[5] * 0.232, HEMR * sitB, 0.064); pF = Math.max(pF, Math.asin(cl((_k[o + 2] - q - U * Math.sin(C[0])) / D, -1, 1))); pB = Math.min(pB, Math.asin(cl((_k[o + 2] + qb - U * Math.sin(C[1])) / D, -1, 1))); }
     pF = Math.min(pF, 1.1); pB = Math.max(pB, -1.15); C[2] = pF > C[2] ? pF : C[2] + (pF - C[2]) * ease; C[3] = pB < C[3] ? pB : C[3] + (pB - C[3]) * ease;
     const put = (n, th, sx, sy, sz, by, ox, oy, oz, lean) => {          // person's frame = hips + pelvis turn · (o + turn(th) · scale · (v − (0, by, 0)))
         const c = Math.cos(th), s = Math.sin(th), o = n * 12, col = (x, y, z, k) => { rot(_cq, 0, x, y, z, _kv, 0); X[o + k] = _kv[0]; X[o + 4 + k] = _kv[1]; X[o + 8 + k] = _kv[2]; };
