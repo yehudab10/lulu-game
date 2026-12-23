@@ -408,7 +408,7 @@ function stepWalker(p, dt) {
 }
 
 /** Put a far-off walker / bike back on a sidewalk (street) 34–80 m from her, out of the way of the camera's middle. */
-function respawnNear(p, lp, _d) {
+export function respawnNear(p, lp, _d) {
     toLocalXZ(lp.x, lp.z);
     const cam = ctx.camera.position, fx = ctx.car ? Math.sin(ctx.car.h) : 0, fz = ctx.car ? Math.cos(ctx.car.h) : 1;
     for (let k = 0; k < 14; k++) {

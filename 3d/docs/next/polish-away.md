@@ -30,7 +30,29 @@ Triangles, MEDIUM, noon, every feature on, 844 × 390 (`scripts/smooth/draws.js 
 `airport/grounds.js` (forecourt, zebra, the Lost Suitcase, flags, waiting travellers, carts, the clipped JFK, flower beds, the night's light), the casino's back + sides dressed.
 
 ## Step 4: the crowd
-Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: a dozen on one spot).
+Nobody is put back at the very END of a street any more (`homes/crowd.js › respawnNear` held them there: 31 of 393 on one exact spot at the end of Gordon St, now 0).
 
 ## Step 5: the people in rooms
 Terminal 4½, the hotel lounge, the plane, Ben Gurion, the Stock Exchange floor and the campus hall fill up with homes' far figure (70 triangles, no arms, no face) five metres from her. `lodGeometry(fine)` is a 400-triangle one with arms, hands, eyes and shoes for rooms (LOW keeps the old). Terminal: 129k → 133k triangles. The greeters' signs no longer read backwards from behind.
+
+## Step 6: Manhattan
+- Gelt Street's 48 walkers were drawn in full 300 m behind her in Times Square-ish (`wallst/outside.js`): 480k → 320k triangles in the square.
+- The towers' street floor + Gelt Street's five buildings had blank walls on every side but the front: windows + piers (one box through the building does two sides).
+- The square has its own welcome sign.
+
+## Step 7: the sky
+Golden hour → sunset: the sky's fill goes lilac while the sun goes orange (`atmos/sky.js`, everywhere in the game). Both were orange: walls, paving, faces and shadows were one flat terracotta.
+
+## Step 8: a reason to come back to the beach
+`telaviv/fire.js`: a guitar round the fire; sit down and somebody tells a story, another one each evening (seven). Not on Shabbos, not in the rain, pays nothing.
+
+## Decided
+- The Sandy Shekel's dance floor stays as it was on Shabbos (`ci/telaviv`: "Tel Aviv stays open"); the new fire doesn't burn then.
+- The first look at a place runs once a save, five seconds, ends at a touch; no setting for it (`prefers-reduced-motion` skips it).
+
+## Left, best first
+1. A real phone: nobody has seen any of this on one. Numbers here are draws + triangles from a machine without a graphics chip.
+2. Jaffa Gate is now mostly people: 21 full bodies of 5,800 triangles each within 30 m (`homes/crowd.js › near`, jerusalem `max: 34`). Passed on to polish-home / newlook.
+3. Coney's forecourt between Surf Ave and the boards is a big bare floor when no lot stands on it.
+4. The casino, the hotel lobby, the theaters, the arcade, the yeshiva: looked at, not worked on.
+5. The farm at night: dark beyond the barn's lantern.

@@ -20,6 +20,7 @@ import * as H from "../../hud.js";
 import { PL, toWorld, toLocal, wH } from "../town/plan.js";
 import { Parts, person, SKIN, nearOnly } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
+import { fireTick, fireRests, fireGone, FS } from "./fire.js";
 import { solid, inTlv, herLocal } from "./index.js";
 import { Boards } from "./signs.js";
 import { boardAtlas, addSeat, tmats } from "./streets.js";
@@ -39,7 +40,6 @@ export const ML = {
     swim: ["I'm swimming in the Mediterranean! Bubbe, look! (She can't look.)", "Floating. Thinking about nothing. Tel Aviv does that."],
     far: ["📣 Lifeguard: “PINK HAIR! YES YOU! COME BACK IN, THAT'S CYPRUS!”", "📣 Lifeguard: “MA'AM! Further than the breakwater is the SEA'S business!”"],
     out: ["Sand in places sand shouldn't be. Worth it.", "Salty. Sunny. Sandy. Perfect."],
-    fire: ["Nobody asked my name. They just moved over.", "One guitar, four chords, eleven people who know different words.", "Somebody handed me a potato from the fire. Best meal in Israel."],
     farNight: ["Too dark to see where the sea ends. Back. Back back back."],
     pull: ["Three pull-ups on the Tayelet. In front of everyone. Iconic.", "The gym guys nodded at me. I'm one of them now."],
     shower: ["Rinsed! Mostly. There's always more sand.", "Cold shower, hot sand, zero regrets."],
@@ -133,6 +133,7 @@ export const beachMode = () => (nightNow() > 0.45 ? "night" : rainNow() ? "rain"
 /** Has this block of the sand packed up for the night yet? (each at its own moment of the dusk: the beach empties bit by bit) */
 function packed(m) { const c = m.userData.cell || [0, 0], h = Math.abs(Math.sin(c[0] * 12.9898 + c[1] * 78.233) * 43758.5453) % 1; return rainNow() || nightNow() > 0.22 + h * 0.3; }
 export const FIRE = { x: 34, z: 109 };
+const burning = () => beachMode() === "night" && !fireRests();
 
 // ── the piece ──
 const B = { built: false, wet: false, deep: false, slow: 1, said: { far: 0 }, ring: null, balls: null, pairs: [], sea: null, foam: [], mk: null, t: 0, hz: null, shower: null };
@@ -140,7 +141,8 @@ export function buildBeach(group) {
     const T = textures(), P = new Parts(), Bd = new Boards(boardAtlas()), own = [];
     // (P: what always stands there · S: the sunbeds · D: the day's people + open umbrellas + towels · F: umbrellas folded · E: the
     //  evening's people · Fl: the fire + the wall's line of light · L: the light they throw)
-    const S = new Parts(), D = new Parts(), F = new Parts(), E = new Parts(), Fl = new Parts(), L = new Patches();
+    const S = new Parts(), D = new Parts(), F = new Parts(), E = new Parts(), Fl = new Parts(), L = new Patches(), Lf = new Patches();
+    Lf.disc(FIRE.x, FIRE.z, 7.5, { k: 1.5, hex: "#ff9440" });
     const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
     // the Tayelet's paving (the whole street + its sidewalks), the sand, the wet sand
     flat(500, BEACH.PROM1 - BEACH.PROM0, 0, (BEACH.PROM0 + BEACH.PROM1) / 2, 0.075, new THREE.MeshStandardMaterial({ map: T.wave, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }));
@@ -258,17 +260,17 @@ export function buildBeach(group) {
         const sl = new THREE.ConeGeometry(1.4 * s, 5.5 * s, 3); sl.scale(1, 1, 0.12); sl.translate(x, 3.4 * s, z); P.add(sl, "#FAFAFA");
     }
     jaffa(P);
-    evening(E, Fl, L);
+    evening(E, Fl);
     // the sea wall's line of light, both sides (and what it throws on the promenade + the sand)
     for (let x = -BEACH.X; x < BEACH.X; x += 6) { if (inGap(x) || inGap(x + 6)) continue; for (const s of [-1, 1]) Fl.box(5.9, 0.05, 0.04, x + 3, 0.5, BEACH.WALL + s * 0.29, "#FFE2A8"); }
     for (let x = -BEACH.X, x0 = null; x <= BEACH.X; x += 6) { const gap = inGap(x) || inGap(x + 6) || x + 6 > BEACH.X; if (!gap && x0 == null) x0 = x; if (gap && x0 != null) { if (x - x0 > 6) L.strip(x0, BEACH.WALL, x, BEACH.WALL, 5.5, { k: 0.75 }); x0 = null; } }
     const meshes = P.build(group, tmats(), { cell: 90 }), M = tmats();
     const lens = () => ctx.camera && ctx.camera.position, day = D.build(group, M, { cell: 60 }), beds = S.build(group, M, { cell: 60 }), shut = F.build(group, M, { cell: 60 }), eve = E.build(group, M, { cell: 60 });
-    const seen = [nearOnly(beds, 170, lens), nearOnly(day, 170, lens, m => !packed(m)), nearOnly(shut, 170, lens, packed), nearOnly(eve, 170, lens, m => packed(m) && !rainNow())];
+    const seen = [nearOnly(beds, 170, lens), nearOnly(day, 170, lens, m => !packed(m)), nearOnly(shut, 170, lens, packed), nearOnly(eve, 170, lens, m => packed(m) && !rainNow() && !fireRests())];          // (nobody out there on Shabbos: no fire, no guitar)
     const fireMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FF9A3C"), emissiveIntensity: 0 });
     const flames = Fl.build(group, { solid: fireMat, flame: fireMat }, { cell: 90 }); for (const m of flames) m.castShadow = false;
-    const spill = L.build(group); own.push(fireMat, spill.material);
-    B.out = { day, shut, eve, beds, spill, flames, tick(n) { for (const f of seen) f(); fireMat.emissiveIntensity = n * (1.5 + 0.25 * Math.sin(B.t * 11) * Math.sin(B.t * 7.3)); spill.userData.night(n * (0.94 + 0.06 * Math.sin(B.t * 9))); for (const m of flames) if (/flame/.test(m.name)) m.visible = n > 0.4 && !rainNow(); } };
+    const spill = L.build(group), glow = Lf.build(group, { y: 0.08 }); own.push(fireMat, spill.material, glow.material);
+    B.out = { day, shut, eve, beds, spill, flames, tick(n) { for (const f of seen) f(); fireMat.emissiveIntensity = n * (1.5 + 0.25 * Math.sin(B.t * 11) * Math.sin(B.t * 7.3)); spill.userData.night(n); glow.userData.night(burning() ? n * (0.92 + 0.08 * Math.sin(B.t * 9) * Math.sin(B.t * 5.1)) : 0); for (const m of flames) if (/flame/.test(m.name)) m.visible = n > 0.4 && !rainNow() && !fireRests(); fireTick(B.dt || 0, burning(), FIRE, herLocal()); } };
     const boards = Bd.build(group);
     // the matkot balls (one instanced draw) + her ring on the water
     const bm = new THREE.MeshStandardMaterial({ color: "#FFEB3B", roughness: 0.5 });
@@ -288,19 +290,19 @@ export function buildBeach(group) {
         for (const o of own) { try { o.dispose(); } catch (e) { /* */ } }
         if (B.ring) B.ring.removeFromParent();
         if (HZ && B.hz != null) { HZ.on = B.hz; B.hz = null; }
-        endSwim(); B.built = false; B.balls = null; B.sea = null; B.foam = []; B.sandMats = null; B.out = null;
+        endSwim(); B.built = false; B.balls = null; B.sea = null; B.foam = []; B.sandMats = null; B.out = null; fireGone();
     } };
 }
 /** The beach after dark: a kumzitz round a fire, couples on the sand, feet in the water. */
-function evening(E, Fl, L) {
+function evening(E, Fl) {
     const { x: X, z: Z } = FIRE;
     for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; E.cyl(0.07, 0.08, 1.0, X + Math.cos(a) * 0.22, 0.32, Z + Math.sin(a) * 0.22, "#5D4037", 6, { rz: Math.cos(a) * 0.75, rx: -Math.sin(a) * 0.75 }); }
     for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9; E.sphere(0.14, X + Math.cos(a) * 0.72, 0.08, Z + Math.sin(a) * 0.72, "#7A746C", { seg: 5 }); }
     for (const [dx, dz, h, r, c] of [[0, 0, 1.15, 0.26, "#FF8A2B"], [0.16, 0.08, 0.8, 0.2, "#FFB13D"], [-0.15, 0.05, 0.75, 0.2, "#FF6D1F"], [0.02, -0.12, 0.6, 0.18, "#FFE07A"]]) Fl.cone(r, h, X + dx, 0.3 + h / 2, Z + dz, c, 6, "flame");
-    L.disc(X, Z, 7.5, { k: 1.5, hex: "#ff9440" });
+    
     // (the ring: eleven who know different words; one gap, on the town's side, is hers)
     for (let i = 0; i < 11; i++) { const a = Math.PI * 1.5 + (i + 1) * Math.PI * 2 / 12, r = 2.35 + (i % 2) * 0.25; person(E, X + Math.cos(a) * r, Z + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), { sit: true, y: -0.3, seed: 1500 + i * 3, skirt: i % 2 === 0, arms: i === 4 ? "guitar" : i === 7 ? "up" : "down" }); }
-    addSeat(X, Z - 2.45, 0, () => (beachMode() === "night" ? "🔥 SIT BY THE FIRE" : ""), "bench", { seat: -0.2, y: 0, when: () => beachMode() === "night" });
+    addSeat(X, Z - 2.45, 0, "🔥 SIT BY THE FIRE", "bench", { seat: -0.2, y: 0, when: burning });
     for (let i = 0; i < 15; i++) {
         const x = -214 + i * 30 + ((i * 17) % 9), z = 104 + ((i * 7) % 5) * 3;
         if (Math.abs(x - X) < 9 || (x > -156 && x < -114)) continue;
@@ -333,7 +335,7 @@ function jaffa(P) {
 const _b = new THREE.Object3D();
 function tick(dt) {
     B.t += dt;
-    if (B.out) B.out.tick(nightNow());
+    B.dt = dt; if (B.out) B.out.tick(nightNow());
     if (B.sandMats) { const k = ((ctx.atmos && ctx.atmos.night) || 0) * 0.75; for (const m of B.sandMats) m.emissiveIntensity = k; }
     const T = TEX;
     if (T) { T.sea.offset.x = (T.sea.offset.x + dt * 0.006) % 1; T.sea.offset.y = (T.sea.offset.y + dt * 0.004) % 1; T.foam.offset.x = (T.foam.offset.x + dt * 0.01) % 1; }
@@ -520,4 +522,4 @@ export function beachSpots() {
         if (ctx.foot.bounds.free) ctx.foot.bounds.free.push((x, z) => { if (!inTlv()) return false; const l = toLocal(x, z, {}); return l.z > BEACH.PROM0 - 4 && Math.abs(l.x) < 1500; });
     }
 }
-export const beachDebug = { B, BEACH, mode: beachMode, FIRE, MK, MS, swing, startMatkot, endSwim, wH };
+export const beachDebug = { B, BEACH, mode: beachMode, FIRE, FS, MK, MS, swing, startMatkot, endSwim, wH };

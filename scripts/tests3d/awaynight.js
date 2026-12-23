@@ -23,11 +23,19 @@ module.exports = {
     await put(196.4, 119.5); await t.frames(12);
     t.check("✋ matkot by day", /MATKOT/.test(await label()), await label());
 
-    await sky("night"); await put(34, 104); await t.frames(60);
+    await g(`(ctx.il.IL.force = { day: 2, hour: 22 }, true)`); await sky("night"); await put(34, 104); await t.frames(60);
     const n = await out();
     t.check("night: the day people have gone, the umbrellas are folded, the kumzitz is on, the light lies on the ground", n.mode === "night" && !n.day && n.shut && n.eve && n.fire && n.light && n.shops && !n.ball, JSON.stringify(n));
     await put(34, 106.5); await t.frames(12);
     t.check("✋ SIT BY THE FIRE", /FIRE/.test(await label()), await label());
+    // sit down: they tell her one, a line at a time, and the next evening another
+    await g(`(ctx.foot.debug.interactables().ent.act(), true)`);
+    const told = await t.until(`(__lulu3d.ctx.telaviv.debug.beach.FS.line >= 1)`, "somebody tells a story", 25000);
+    t.check("she sits down and the circle tells her a story", told, JSON.stringify(await g(`({ line: ${BD}.FS.line, sit: !!ctx.useit.sitting })`)));
+    await g(`(ctx.useit.debug.standUp(), true)`); await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.phase === "walk"`, "up again", 8000);
+    await g(`(ctx.il.IL.force = { day: 6, hour: 1 }, true)`); await t.frames(60); const sh = await out();
+    t.check("Shabbos (Israel's clock): no fire, no guitar, nobody round it", !sh.fire && !sh.eve, JSON.stringify(sh));
+    await g(`(ctx.il.IL.force = { day: 2, hour: 22 }, true)`);
     await put(196.4, 119.5); await t.frames(12);
     t.check("no matkot in the dark", !/MATKOT/.test(await label()), await label());
 
@@ -35,9 +43,12 @@ module.exports = {
     const r = await out();
     t.check("rain by day: the beach empties, nobody sits round a wet fire", r.mode === "rain" && !r.day && r.shut && !r.eve && !r.fire, JSON.stringify(r));
 
-    // the crowd put back near her never lands on one spot (it did, at the end of every street)
-    await sky("noon"); await put(0, 30); await t.frames(500);
-    const c = await t.L(`import("./js/features/homes/crowd.js").then(m => { const P = m.C.peds.filter(p => p.kind === "walker"); let best = 0; for (const p of P) best = Math.max(best, P.filter(q => Math.hypot(p.x - q.x, p.z - q.z) < 1.6).length); return { n: P.length, best }; })`);
-    t.check(`no pack of people on one spot (at most ${c.best} of ${c.n} within 1.6 m)`, c.n > 60 && c.best <= 5, JSON.stringify(c));
+    // the crowd put back near her never lands on the very end of a street (everybody who would have gone past it stood on ONE
+    // spot there and marched off in step)
+    await sky("noon"); await put(0, -15); await t.frames(30);          // (an end of Gordon St is 57 m from here)
+    const c = await t.L(`import("./js/features/homes/crowd.js").then(m => { const P = m.C.peds.filter(p => p.kind === "walker"), her = __lulu3d.ctx.foot.pos; let back = 0, end = 0; const at = {};
+      for (let k = 0; k < 3; k++) for (const p of P) { if (!m.respawnNear(p, her)) continue; back++; if (Math.min(Math.abs(p.along - p.st.a0 - 8), Math.abs(p.along - p.st.a1 + 8)) < 0.02) end++; }
+      return { n: P.length, back, end }; })`);
+    t.check(`nobody is put back on the very end of a street (${c.end} of ${c.back})`, c.back > 60 && c.end === 0, JSON.stringify(c));
   },
 };

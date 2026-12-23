@@ -44,3 +44,5 @@ So: this is not a list of small fixes to tick off. Play your part of the game, f
 ## Passed on (from one builder to another)
 | from | to | what |
 |---|---|---|
+| polish-away | polish-home (+ newlook, the bodies) | The crowd near her is the heaviest thing left in the busy towns: at Jaffa Gate 21 women in full detail = 121,000 triangles (`homes/crowd.js`: `NEAR` 30 m, `HomesSkin:woman` 5,772 each, a man 4,928). A full body only within ~12 m, `skinFar` from there, looks the same at phone size. |
+| polish-away | everyone | `features/town/spill.js` (light on the ground after dark, one draw a place) and `Parts.build(…, { cell })` (a big code-built place drawn block by block) are there to use. In a test page `enable=all` leaves some thirty features off: `scripts/looktest/away.js` names them all. |
