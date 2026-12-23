@@ -276,3 +276,20 @@ owner's hello every 5 minutes out in the world (+ ≤ 4 views of her own shops).
 it, releases it, and is deleted). **Rollback:** Cloudflare → Workers & Pages → lulu-shared-road → Deployments → the
 previous one → Rollback (the tables stay; nothing old reads them) — or `WORLD.shops = 0` and deploy.
 
+## 🌳 The Grove: apps players make (`apps.mjs`, roadmap 63 stage 3, added 2026-12-23 — golden rule 3, standing approval)
+
+`/apps/*` on the Board object. Players send in small apps (Pip, a text; never code), a reviewer says yes to that exact version, the
+others get it on their phones. The rules an app is held to are `3d/js/features/apps/groverules.js`, the same file the Workshop shows.
+
+- **Switches** (`world.mjs`), all shipped 0: `apps` (everything) · `appsIos` (the iPhone app too) · `appsPub` (new apps may be sent in).
+- **Reviewers**: by account, in `grove_staff`. `STAFF_SEED` in `apps.mjs` is empty: fill it in with exact usernames and a date (its
+  comment says how a name becomes an account, once). Whom it found: `GET /apps/log` has a `seeded` line for each (a username and a role). The admin appoints and removes QA reviewers inside the game.
+- **Routes**: `config list get log` (GET) · `mine text submit withdraw out keep report` · `review/queue get decide pull back` (reviewers) ·
+  `review/gone stop staff pause` (the admin). Her role and news of her apps ride on `/acct/hello` (`grove`), the DEV badge on `/acct/names` (`b`).
+- **Tables**: `grove_apps grove_vers grove_keeps grove_reports grove_makers grove_staff grove_log grove_meta`, made at the first call with the switch on.
+- **The numbers**: `CONFIG`, one table (24 KB an app, 3 versions kept, 5 or 10 apps a maker, 2,000 in all, 50 waiting).
+- **Requests a player**: none unless she opens Apps on her phone. Then one `config` an hour, one `list` per 10 minutes of looking, one `get`
+  and one `keep` for each app she takes.
+- **The log**: `/apps/log?after=N`, public and read-only: app ids, usernames, preset reasons, an app's name once it is approved. The workflow
+  `.github/workflows/app-log.yml` pulls it every 3 hours into the branch `app-log` (`scripts/app-log.mjs`). No key; nobody waits for it.
+- **Tests**: `node server/test-apps.mjs`. By hand: `APPS=1 APPS_STAFF='{"SomeName":"admin"}' node server/local-relay.js`.
