@@ -19,6 +19,8 @@ module.exports = {
 
     // (a fixed list, whatever the date: a lake photo, a job, a new place)
     await g(`(() => { const D = ctx.day.debug.DAY; D.list = ${JSON.stringify(DAY)}; D.prog = {}; D.home = false; ctx.day.debug.S.active = true; return true; })()`);
+    // (no goal line before Ima has read her list out: world/depart.js › firstStart, ci/polish-home)
+    await t.until(`!(__lulu3d.ctx.firstStart && __lulu3d.ctx.firstStart("list"))`, "Ima has read out her list", 20000);
     const aim = () => t.L(`(() => { const e = document.querySelector("#objLine .obj-aim"); return e ? parseFloat(e.style.getPropertyValue("--aim")) : null; })()`);
     await step("which way", async () => {
       await t.frames(10);

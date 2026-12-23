@@ -19,9 +19,10 @@ module.exports = {
     t.check("the first screen: no ✋ offered, no goal line", a.still && a.list && !a.prompt && !a.hand && !a.chip, JSON.stringify(a));
     await t.until(`!__lulu3d.ctx.firstStart("list")`, "Ima's list", 20000); await t.frames(20);
     t.check("…and the goal line once Ima has said it", await t.L(`!!document.querySelector(".day-chip")`));
-    // her first corner
-    const D = await t.L(`import("./js/features/community/shomrim.js").then(m => { const C = __lulu3d.ctx; return import("./js/core/save.js").then(s => { const HS = s.store("worldHome", {}); const w0 = C.firstDrive(); HS.drives = 1; return { w0, HS: HS.drives }; }); })`);
-    t.check("before she has driven there is no first drive", D.w0 === false, JSON.stringify(D));
+    // her first corner: a missed stop sign isn't called in while she finds the pedals; two minutes later it is (the dice held at "seen")
+    const D = await t.L(`import("./js/core/ctx.js").then(async m => { const C = __lulu3d.ctx, r = Math.random, chase = () => !!(C.community && C.community.debug && C.community.debug.CM && C.community.debug.CM.chase); const w0 = C.firstDrive();
+      C.foot.debug.F.home.onOwnCar(); const w1 = C.firstDrive(); Math.random = () => 0; m.emit("town:stopSign", { street: "Test St" }); const a = chase(); const t0 = C.time; C.time = t0 + 130; const w2 = C.firstDrive(); m.emit("town:stopSign", { street: "Test St" }); const b = chase(); C.time = t0; Math.random = r; return { w0, w1, a, w2, b, dbg: !!(C.community && C.community.debug && C.community.debug.CM) }; })`);
+    t.check("her first two minutes at the wheel: a missed stop sign isn't called in; after that it is", !D.w0 && D.w1 && !D.a && !D.w2 && D.b, JSON.stringify(D));
     const cards = await g(`(() => { const F = ctx.storefronts.debug.F, m = F.group && F.group.children.find(o => o.name === "storefronts"); if (!m) return null; const p = m.geometry.attributes.position, u = m.geometry.attributes.uv; let ok = 0, bad = 0;
       const L = F.list.filter(f => f.facade); for (let i = 0; i + 3 < p.count; i += 4) { const x = p.getX(i), z = p.getZ(i), dx = p.getX(i + 1) - x, dz = p.getZ(i + 1) - z; let b = null, bd = 1e9; for (const f of L) { const d = Math.hypot(f.facade.x - x, f.facade.z - z); if (d < bd) { bd = d; b = f; } }
         if ((dx * b.nz - dz * b.nx) * (u.getX(i + 1) - u.getX(i)) >= 0) ok++; else bad++; } return { ok, bad }; })()`);
