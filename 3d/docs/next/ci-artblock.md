@@ -137,6 +137,17 @@ Found on the way: a shader was built for her file's stand-in material and for to
 **Tests** (this machine, 2026-12-23, before main was merged in): switch OFF, 14 files green: `core platform banter play clothes clothesjfk lulu luluskeleton newlulu lulucarry luluperf cameos artblockcloth multiplayer` (`luluperf` was red once with three jobs on the machine, + 18.6 %, and green alone, − 2.6 %). Switch ON: `banter clothes clothesjfk law lulu luluskeleton lulucarry luluperf multiplayer newlulu cameos` green; `play` looked for the little driver's posable arms, taught to know either. After the merge: OFF `core platform play lulu luluskeleton newlulu firststart` green, ON `core play newlulu lulu clothes cameos skip firststart` green. NOT run: the rest of what `affected.js` names (all 793: `models.js` is everybody's).
 **To see her:** `lulu.boats/3d/?newlulu=1` once this is on main; from the branch: `npm run serve`.
 
+## HAND-OVER 2026-12-23, noon (the new Lulu, for the next session)
+**State:** on main and OFF (`PLAYERS = false`). Nothing is known to be broken with her on. She waits for the owner's yes, through the coordinator; then do "SWITCHING HER ON", in its order.
+**Tests on `686e35b0`:** OFF `core platform lulu luluskeleton clothes hotel party multiplayer whatsnew`, ON (`SMOKE3D_QUERY="&newlulu=1"`) `newlulu lulu luluskeleton clothes cameos hotel party`: all green. On `a3e681bd`, before the last changes, both ways: `core garage lulucarry law clothesjfk play foot houseitems useit dina fedprison banter platform artblockcloth luluperf` too. Never run: the rest of what `affected.js` names.
+**Never done:** a real phone.
+**Left, none of it in the way:**
+1. Nurse, judge, mayor, reporter and the cop with the cap are over 1,600 triangles at the middle level. Only if it costs nothing in looks: `uniforms.py`, today | lighter side by side, near and at 5 m.
+2. In the copies of her car she wears her own first clothes, not what she or a friend has on (as today's does). The garage and the party would gain most.
+3. In the salon her skirt's hem shows through the bottom of the cape at the reveal. The foils look black (as today's: shiny metal with nothing to mirror).
+4. The headset's cups sink into the big & bouncy.
+**How to look:** `scripts/lulu/game.js <case,…> <dir>`: `held` (all 24 things), `looks` (disguises, night, rain), `cars`, `garage`, `beach`, `salonall`, `dog`. The bare stage isn't enough: it missed the hotel's bed. Pictures by a test: `--shots`; an ON and an OFF run write the SAME file names, so give each its own worktree.
+
 ## SWITCHING HER ON (the plan; nothing of it happens before the owner's yes, which comes through the coordinator)
 **The switch:** `3d/js/features/lulu/index.js › PLAYERS = true`. `?newlulu=auto` = exactly what players would get, today · `?newlulu=1` = her, without asking the device · `?newlulu=0` = today's Lulu, for anybody, after the switch too.
 **Which devices: all of them, LOW too** (she's a few draws and a smaller download everywhere, and on LOW she holds less memory: the tables above), each with its own say:
