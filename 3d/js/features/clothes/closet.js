@@ -5,15 +5,33 @@
 // on her as she picks, 👗 Put it on (the same spin as the fitting room) and up to 3 saved looks.
 // placeCloset(rt, { x, z, ry, col, where }) — the rooms call it (one line each); `ry` = which way the doors face.
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, css, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { pick } from "../interiors/engine.js";
 import { openCard, cardTick, closeCard, cardOpen, cardSay } from "../shops/card.js";
 import { SLOTS, LULU, pieceById, BASE, OWN } from "./data.js";
 import { S, current, owns, wear, dress, clean } from "./wear.js";
-import { changeAnim, mirrorOn, walkPath } from "./stage.js";
+import { changeAnim, besideCard, walkPath } from "./stage.js";
 import { tagOf as limitedTag } from "./limited.js";
 import { garment } from "./art.js";
+
+// The card never stands in front of her: on a phone held upright (or any tall screen) it is the lower part, she the upper one; on its side, on a computer and a TV it is the right part, she the
+// left one (stage.js › besideCard frames her in what's left). Only the clothes scroll; the buttons are always in reach.
+css("closet-card", `
+.card.decor-card.shops-card.closet-card { display: flex; flex-direction: column; overflow: hidden; }
+body:has(.screen > .closet-card) .day-chip { visibility: hidden; }          /* (the day's list lay across her forehead) */
+.closet-card .dp.sp { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; } .closet-card .dp-head, .closet-card .menu { flex: none; }
+.card.decor-card.closet-card .sp-main { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 0; flex: 1 1 auto; } .closet-card .sp-hero { display: none; }
+.closet-card .sp-feat { flex: none; align-items: flex-start; } .closet-card .sp-feat .dp-desc { text-align: left; min-height: 2.6em; }
+.card.decor-card.shops-card.closet-card .sp-main > .dp-row { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 4px 3px 6px; grid-auto-rows: max-content; align-content: start; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (min-width: 561px) and (min-height: 461px) { .card.decor-card.shops-card.closet-card .menu { flex-wrap: nowrap; } .card.decor-card.shops-card.closet-card .menu .btn { width: auto; flex: 0 1 auto; } }
+@media (max-aspect-ratio: 1/1) { .card.decor-card.shops-card.closet-card { max-height: 47vh; } }
+@media (min-aspect-ratio: 1/1) {
+  body.decor-picking .screen:has(> .closet-card) { align-items: center; justify-content: flex-end; background: linear-gradient(90deg, rgba(43,27,46,0) 50%, rgba(43,27,46,.22)); }
+  .card.decor-card.shops-card.closet-card { width: min(54vw, 640px); max-height: 100%; } body.tv .card.decor-card.shops-card.closet-card { width: min(54vw, 1000px); } }
+@media (max-height: 460px) { .card.decor-card.shops-card.closet-card .menu { flex-wrap: nowrap; gap: 5px; } .card.decor-card.shops-card.closet-card .menu .btn { padding: 5px 9px; font-size: 12.5px; } }
+@media (max-width: 560px) { .card.decor-card.shops-card.closet-card .menu { flex-wrap: nowrap; gap: 5px; } .card.decor-card.shops-card.closet-card .menu .btn { padding: 7px 8px; font-size: 13px; } }
+`);
 
 export const MAX_LOOKS = 3;
 const W = 1.05, D = 0.55, H = 2.05;
@@ -56,7 +74,7 @@ export function closetTick(rt, dt) {
     const C = rt && rt.data && rt.data.closet;
     if (!C) return;
     C.open += (C.want - C.open) * Math.min(1, dt * 8);
-    for (const d of C.doors) d.pivot.rotation.y = d.s * C.open * 1.7;
+    for (const d of C.doors) d.pivot.rotation.y = d.s * C.open * (d.wide ? 3.05 : 1.7);
 }
 
 /** The card: tiles = the saved looks, then her pieces slot by slot (+ her own plain piece to take one off). */
@@ -66,9 +84,10 @@ async function openCloset(rt) {
     await walkPath(rt, C.spot.x, C.spot.z, 6);
     if (rt.disposed) return;
     C.want = 1;
-    // she turns to the camera (the room's front: the mirror), the open closet beside her
-    rt.faceTo = { x: C.spot.x, z: C.spot.z + 5 };
-    mirrorOn(rt, true);
+    // (a door that would swing in between her and the lens folds right back along the closet's front: the lens stands on her +z side)
+    for (const d of C.doors) { const at = d.pivot.getWorldPosition(new THREE.Vector3()), f = C.ry + d.s * 1.7, ex = at.x - d.s * Math.cos(f) * W / 2, ez = at.z + d.s * Math.sin(f) * W / 2; d.wide = Math.max(at.z, ez) > C.spot.z && Math.min(at.x, ex) < C.spot.x + 0.7 && Math.max(at.x, ex) > C.spot.x - 0.7; }
+    // she turns to the camera (the room's front: the mirror), the open closet beside her, in the part of the screen the card leaves free
+    const lensBack = besideCard(rt, () => (cardOpen() ? document.querySelector("#screenCard") : null));
     const before = current();
     let look = Object.assign({}, before), apply = false;
     const preview = () => dress(rt.lulu.obj, look);
@@ -96,10 +115,10 @@ async function openCloset(rt) {
     await rt.runMode({
         start() {
             openCard({
-                title: "👗 My closet", tiles, focus: tiles[0].id,
+                title: "👗 My closet", tiles, focus: tiles[0].id, cls: "closet-card",
                 buttons: [
                     { id: "on", label: "👗 Put it on", action: () => { apply = true; closeCard(true); } },
-                    { id: "save", label: () => (S.saved.length >= MAX_LOOKS ? "💾 Save look (replaces Look 1)" : "💾 Save this look"),
+                    { id: "save", label: () => (S.saved.length >= MAX_LOOKS ? "💾 Save (replaces 1)" : "💾 Save look"),
                         visible: () => Object.keys(look).length > 0, action: () => { saveLook(look); cardSay(`Saved as a look. ⭐`); } },
                 ],
             });
@@ -107,16 +126,17 @@ async function openCloset(rt) {
         update(r, dt, P) { return !cardTick(P); },
         stop() { if (cardOpen()) closeCard(true); },
     });
-    if (rt.disposed) return;
+    if (rt.disposed) { lensBack(); return; }
     if (apply && !sameLook(look, before)) {
         dress(rt.lulu.obj, before);
         await changeAnim(rt, () => wear(look, "closet"));
-        if (rt.disposed) return;
+        if (rt.disposed) { lensBack(); return; }
         rt.bubble(pick(LULU.changed), rt.lulu.obj, 2);
         await rt.wait(0.9);
+        if (rt.disposed) { lensBack(); return; }
     } else dress(rt.lulu.obj, before);          // (a preview she didn't keep: back to what she has on)
     C.want = 0;
-    mirrorOn(rt, false);
+    lensBack();
     rt.faceTo = null;
 }
 

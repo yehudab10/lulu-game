@@ -13,7 +13,7 @@ import { models, findNodes } from "../../models.js";
 import { save3d } from "../../core/save.js";
 import { textPlane } from "../../core/sets.js";
 import * as H from "../../hud.js";
-import { defineInterior, pick } from "../interiors/engine.js";
+import { defineInterior, pick, sliced } from "../interiors/engine.js";
 import { sfx } from "../interiors/fx.js";
 import { SLOTS, slotById, optOf, LINES } from "./data.js";
 import { buildOption, disposeObj, wallTex, couchCover, Kit, animate } from "./props.js";
@@ -51,7 +51,7 @@ const DEF = defineInterior({
     id: "luluHome", name: "Home", short: "home", emoji: "🏠", title: "🏠 HOME SWEET HOME", model: "homesKit",
     get tagline() { return tagline(); }, models: ["imaPerson", "dinaPerson", "lawAbba"], music: "../story-relax.mp3",
     light: "indoor", cam: { dist: 7.4, height: 5.8, lookY: 0.8, clampX: 2.6, open: { z1: 1.0 } }, walkSpeed: 3.5,
-    build, tick, dispose,
+    build: sliced(build), tick, dispose,
 });
 export const HOUSE_ID = DEF.id;
 
@@ -73,7 +73,8 @@ function ownMats(rt, obj, names) {
 }
 
 // ── build ────────────────────────────────────────────────────────────────
-function build(rt) {
+/** (in steps: each yield is where a frame may end — interiors/slices.js) */
+function* build(rt) {
     RT = rt;
     if (ctx.G) ctx.G.hint = null;           // (the home start's "walk to your car" hint isn't for in here)
     rt.root.visible = false;            // (the kit: pieces are cloned out of it)
@@ -108,6 +109,7 @@ function build(rt) {
         }
         box(0.12, 0.3, g1 - g0, trim, x, WALL - 0.15, (g0 + g1) / 2);
     });
+    yield "walls";
     // the front: a low cut-away wall with the front door in the living room
     parts.push([box(DOOR_X - 0.62 - X0, 0.5, 0.12, trim, (X0 + DOOR_X - 0.62) / 2, 0.25, D / 2), box(X1 - DOOR_X - 0.62, 0.5, 0.12, trim, (DOOR_X + 0.62 + X1) / 2, 0.25, D / 2)]);
     col("f1", X0 - 1, DOOR_X - 0.62, D / 2 - 0.12, D / 2 + 1);
@@ -120,6 +122,7 @@ function build(rt) {
     bakeBoxes(rt, shell, true);
     for (const pr of parts) { const m = bakeBoxes(rt, pr, false); if (m) m.userData.fadeOk = true; }       // (≤ 3 m runs: the camera may fade each)
 
+    yield "bake";
     // ── furniture ──
     // (nothing solid in a doorway, inside the front door or at Dina's door — interiors/clear.js)
     const zones = V.clearZones = doorZones({ xs: [X0 + W, X0 + 2 * W], g0, g1, doorX: DOOR_X, D })
@@ -164,6 +167,7 @@ function build(rt) {
     const part = V.part = partNow().id, TB = { x: KCX - 1.3, z: 0.9 };
     try { setTable(kg, TB, part); } catch (e) { console.error("[decor] table", e); }
     rt.add(kg.build("Kugel"));
+    yield "kitchen";
     // living room (the rug, the photo wall, the window: house-set.js)
     V.couch = put("Couch", LCX - 0.8, bz + 0.75, 0, 2.2, 0.9);
     V.couchM = ownMats(rt, V.couch, ["Fabric", "Cushion"]);
@@ -177,6 +181,7 @@ function build(rt) {
     const lamp = put("FloorLamp", LCX + 0.45, bz + 0.42, 0, 0.3, 0.3).position;
     put("Plant", LCX - 2.72, -0.95, 0, 0.4, 0.4);
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
+    yield "living";
     // Lulu's room: the nightstand, the shelf unit, the sign
     const fur = new Kit();
     fur.box(0.5, 0.5, 0.4, "#FAFAFA", RCX - 0.6, 0.27, -2.45);
@@ -194,6 +199,7 @@ function build(rt) {
     sign.position.set(RCX - 0.4, 2.35, -D / 2 + 0.01);
     rt.own(sign.material, sign.material.map);
     rt.add(sign);
+    yield "herroom";
     // the door to DINA'S ROOM (her mode's way in while its title tile is hidden — the owner, 2026-11-22): on the far
     // wall of Lulu's room, with her sign on it. ✋ → her bedroom (features/dina), and back out = home (onegame).
     const dd = kit("Door"); dd.position.set(X1 - 0.04, 0, DINA_DOOR_Z); dd.rotation.y = -Math.PI / 2; rt.add(dd);
@@ -208,20 +214,25 @@ function build(rt) {
     const low = ctx.gfx ? ctx.gfx.tier === "low" : save3d.settings.quality === "low";
     if (!low) { V.light = new THREE.PointLight("#FFE6C7", 4, 7, 1.6); V.light.position.set(RCX + 0.4, 2.3, 0.2); rt.add(V.light); rt.lightsList.push(V.light); }
 
+    yield "dina";
     // ── set dressing (ci/homedress): the kitchen's cabinets + fridge + table, the living room's photo wall, drapes,
     //    breakfront, bookcase, the trim everywhere (house-set.js) ──
     V.dinaSeat = { x: LCX - 1.55, z: -0.85 };
-    try { V.dress = dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], doorX: DOOR_X, rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
+    try { V.dress = yield* dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], doorX: DOOR_X, rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
 
+    yield "dress";
     // ── the way Ima keeps it (every slot's own first option — nobody decorates Ima's house) ──
     for (const s of SLOTS) if (s.where === "inside" || s.id === "door") show(s.id, s.opts[0].id);
+    yield "slots";
     // ── her boxes + the move-out hints (moveout.js) ──
     let said = null;
     try { said = ctx.moveout && ctx.moveout.build ? ctx.moveout.build(rt, { col, put, box, M, kit, RCX, LCX, KCX, D, W, WALL, X1, DOOR_X, bz: -D / 2 }) : null; } catch (e) { console.error("[decor] moveout", e); }
 
+    yield "moveout";
     // ── her closet (features/clothes): changing only — nothing here is decorated (on the far wall, front of Dina's door) ──
     try { if (ctx.clothes && ctx.clothes.placeCloset) ctx.clothes.placeCloset(rt, { x: X1 - 0.33, z: 0.62, ry: -Math.PI / 2, col, where: "ima" }); } catch (e) { console.error("[decor] closet", e); }
 
+    yield "closet";
     // ── people, by the hour (hours.js): Ima at the stove + Dina at the TV in the afternoon, everybody at the table at seven … ──
     let cast = null;
     try {
@@ -229,6 +240,7 @@ function build(rt) {
             tv: { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -2.3 }, life: { ima: imaLife, dina: dinaLife }, talk: { ima: talkIma, dina: talkDina } });
     } catch (e) { console.warn("[decor] people", e); }
 
+    yield "people";
     // ── the front door (no redecorate spots — roadmap 23) ──
     rt.hot({ id: "door", x: SPOTS.door.x, z: SPOTS.door.z, r: SPOTS.door.r, label: "🚪 Go out the front door", action: frontDoor });
     // ✋ the family house's things are usable too (features/usables via homes' mapping: sit on the couch, the fridge, the
@@ -239,6 +251,7 @@ function build(rt) {
         const dz = V.dress || {};
         houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: dz.phone || null, surf: { sink: dz.sink || { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
     } catch (e) { console.error("[decor] usables", e); }
+    yield "usables";
     // the fridge's door carries the collage (magnets, drawings, the week) + moveout's flyer / calendar, so they swing with it;
     // the TV is on (Dina's watching)
     try {
@@ -250,6 +263,7 @@ function build(rt) {
         }
         if (tv && tv.onUse && tv.state === 0 && (!cast || cast.tv)) { tv.state = 1; tv.onUse(rt, tv, 1, true); }
     } catch (e) { console.error("[decor] fridge / tv", e); }
+    yield "fridge";
     // Lulu: in through the front door
     rt.lulu.obj.position.set(DOOR_X, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;

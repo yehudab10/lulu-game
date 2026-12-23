@@ -16,6 +16,7 @@ import { FRONTS } from "./fronts.js";
 import { Patches } from "./spill.js";
 import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
+import { cullCopies } from "../../core/instcull.js";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
 import { models, findNodes, staticOf } from "../../models.js";
@@ -25,6 +26,7 @@ import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
+import { watch } from "./detail.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -650,11 +652,11 @@ export function* buildTownSteps(def) {
     own.push(signMesh.geometry, signMesh.material, sheet);
     T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
-    T.clusters = merged;
+    T.clusters = merged; watch(...merged);        // (small pieces far off: detail.js)
 
     // coins: one instanced mesh (world space)
     // (the road's coin — core/coin.js: a struck face, a milled edge, a glint; the geometry is shared, never disposed here)
-    T.coinMesh = new THREE.InstancedMesh(coinGeometry(), worldMaterials().coin, Math.max(1, T.coins.length));
+    T.coinMesh = cullCopies(new THREE.InstancedMesh(coinGeometry(), worldMaterials().coin, Math.max(1, T.coins.length)), { pad: 0.3 });
     T.coinMesh.castShadow = true;
     T.coinMesh.frustumCulled = false;
     own.push(T.coinMesh);

@@ -10,7 +10,7 @@
 //   title (html), head?() → html above the tiles (repainted on every focus / buy — the stats of a car),
 //   tiles: [{ id, icon, name, desc?() | desc, price?, state?() → "placed" | "owned" | "buy" | "none",
 //             tag?() → string (instead of the price / state chip), act?() (free press), buy?() → { ok, why } }],
-//   focus: tile id, onFocus?(id), buttons?: [{ id, label() | label, visible?() , action() }], onClose?() }
+//   focus: tile id, onFocus?(id), buttons?: [{ id, label() | label, visible?() , action() }], onClose?(), cls? (extra class on the card) }
 import { parse as parseLine } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
@@ -294,7 +294,7 @@ export function openCard(spec) {
     const buttons = (spec.buttons || []).map(b => ({ label: typeof b.label === "function" ? b.label(spec.tiles[cur].id) : b.label, cls: b.cls || "", action: () => { if (C.open) { b.action(C.focusId); paint(); } } }));
     buttons.push({ label: `Done ${glyph("back")}`, cls: "alt", action: () => closeCard() });      // (one primary per card: Done is the white one — ci/phoneui)
     document.body.classList.add("decor-picking");
-    C.card = H.showScreen(html, buttons, { onBack: () => closeCard(), focus: cur, cls: "decor-card shops-card icons" });      // ("icons": the drawn set swaps the card's emoji — ci/phoneui)
+    C.card = H.showScreen(html, buttons, { onBack: () => closeCard(), focus: cur, cls: "decor-card shops-card icons" + (spec.cls ? " " + spec.cls : "") });      // ("icons": the drawn set swaps the card's emoji — ci/phoneui)
     const btnEls = C.card.querySelectorAll(".menu .btn");
     (spec.buttons || []).forEach((b, i) => { if (btnEls[i]) btnEls[i].dataset.spbtn = b.id; });
     for (const b of C.card.querySelectorAll(".dp-opt")) b.addEventListener("click", () => press(b.dataset.opt, b));

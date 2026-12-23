@@ -57,8 +57,10 @@ module.exports = {
       t.check("the lot is gravel she drives on, the farm is grounds she walks, the road + the fields beside it are untouched", P.lot === 2 && P.yard === 1 && P.road === 0 && P.off === 0, JSON.stringify(P));
       t.check("the trees are kept off it; the highway's fence line has a hole there (her pen is 80 m out)", P.res && P.free);
       const B = await g(`(() => { const b = ctx.farm.debug.built(), o = ctx.farm.debug.F.spots[0].obj; return { tris: Object.values(b.tris).reduce((a, n) => a + n, 0), meshes: o.children.filter(c => c.isMesh).map(c => c.name), solid: b.solid.length }; })()`);
-      t.check("one model: the farm, the roof, the inside, the signs, the water, the glow, the shafts, the fan (8 draws)", ["FarmStatic", "FarmInside", "FarmRoof", "FarmSigns", "FarmWater", "FarmGlow", "FarmShafts", "FarmFan"].every(n => B.meshes.includes(n)), B.meshes.join());
+      t.check("one model: the farm, the roof, the inside, the signs, the water, the glow, the shafts, the fan, the light on the ground after dark (9 draws at night)", ["FarmSpill", "FarmStatic", "FarmInside", "FarmRoof", "FarmSigns", "FarmWater", "FarmGlow", "FarmShafts", "FarmFan"].every(n => B.meshes.includes(n)), B.meshes.join());
       t.check("inside the triangle budget (≤ 35,000)", B.tris <= 35000, `${B.tris} triangles, ${B.solid} colliders`);
+      const Nt = await g(`(() => { const sp = ctx.farm.debug.F.spots[0], b = ctx.farm.debug.built(), A = ctx.atmos.debug; return { lamps: b.solid.length, spill: !!sp.spill, dark: sp.spill.visible, night: ctx.atmos.night }; })()`);
+      t.check("by day nothing of its night light is drawn", Nt.spill && Nt.dark === (Nt.night > 0.04), JSON.stringify(Nt));
       t.check("on the 📱 Map", await g(`!ctx.pins || !!ctx.pins.get("hw:farm")`));
       const H = await g(`({ n: ctx.farm.plots().length, w: !!ctx.farm.plots()[0].world(), stand: ctx.farm.stand.x, sold: ctx.farm.sold(), at: !!ctx.farm.at(), lap: ctx.farm.lap })`);
       t.check("the farmer career's hooks: 12 plots (with a world spot), the stand, sold() = 0", H.n === 12 && H.w && typeof H.stand === "number" && H.sold === 0 && H.at && H.lap === 4650, JSON.stringify(H));

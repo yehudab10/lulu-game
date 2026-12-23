@@ -4,6 +4,7 @@
 //   mirrorOn(rt, on)       the mirror view: the room's own camera eases in close in front of her (no cut) and back
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
+import { input } from "../../input.js";
 import { sfx } from "../interiors/fx.js";
 import { ANIM } from "./data.js";
 
@@ -118,3 +119,29 @@ function mirrorOff() { if (CAM) { CAM.def.cam = CAM.cam; CAM = null; } }
 on("interior:exit", mirrorOff);
 on("state", ({ to }) => { if (to !== "interior") mirrorOff(); });
 export const mirrorShown = () => !!CAM;
+
+/** 🪞 THE MIRROR BESIDE A CARD: while a card is up, the lens stands in front of her and she fills the part of the screen the card leaves free (beside it on a phone on its side, above it on an
+ *  upright one). `card()` → the card's element. Drag on the picture / the right stick turns her round. → stop() (the room's own camera takes over again from where this one stood). */
+export function besideCard(rt, card) {
+    const cam = rt.set.camera, fov0 = cam.fov, at = rt.lulu.obj.position, TOP = 2.02, LOW = -0.06, MID = (TOP + LOW) / 2, to = new THREE.Vector3(), look = new THREE.Vector3(0, 0, 0);
+    if (rt.clearFades) rt.clearFades();          // (what the room's own camera had made see-through is solid again: this lens has nothing in its way)
+    let turn = 0, n = 0, fx = 0.5, fy = 0.5, sx = null, sy = 0, wantFov = fov0, dist = 3, drag = null, done = false;
+    const down = e => { if (!e.target.closest || !e.target.closest(".card")) drag = e.clientX; }, move = e => { if (drag == null) return; turn += (e.clientX - drag) * 0.012; drag = e.clientX; }, up = () => { drag = null; };
+    addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    const measure = () => {
+        const el = card(), w = innerWidth, h = innerHeight; let r = el && el.isConnected ? el.getBoundingClientRect() : null; if (!r || r.width < 40) r = { left: w, top: h };          // (no card any more: the whole picture is hers)
+        // the bigger of the free parts: left of the card, or above it
+        const side = r.left * h > r.top * w, fw = side ? r.left : w, fh = side ? h : r.top; fx = fw / 2 / w; fy = fh / 2 / h;
+        const tall = (TOP - LOW) / Math.max(0.2, fh / h * 0.94), wide = 1.15 / Math.max(0.1, fw / w) * h / w, span = Math.max(tall, wide);          // (how many metres the whole picture is high, at her)
+        const c = rt.camClip(to.set(at.x, at.y + 1.2, at.z), 0, 0.04, 1, Math.min(4.6, span / 2 / Math.tan(21 * Math.PI / 180))); dist = Math.max(1.9, c.d); wantFov = Math.min(80, 2 * Math.atan(span / 2 / dist) * 180 / Math.PI);
+    };
+    rt.camFn = (r, dt, snap) => {
+        if (n++ % 10 === 0) measure();
+        turn += (input.lookX || 0) * dt * 2.6; r.faceTo = { x: at.x + Math.sin(turn) * 5, z: at.z + Math.cos(turn) * 5 };
+        const k = snap ? 1 : 1 - Math.exp(-dt * 5); to.set(at.x, at.y + MID, at.z + dist); cam.position.lerp(to, k); look.set(cam.position.x, cam.position.y, cam.position.z - 5); rt.camLook.lerp(look, k); cam.lookAt(rt.camLook);
+        cam.fov += (wantFov - cam.fov) * k; const x = 0.5 - fx, y = 0.5 - fy; if (sx == null) sx = sy = 0; sx += (x - sx) * k; sy += (y - sy) * k;
+        cam.setViewOffset(innerWidth, innerHeight, sx * innerWidth, sy * innerHeight, innerWidth, innerHeight); cam.updateProjectionMatrix(); return true;
+    };
+    const stop = () => { if (done) return; done = true; for (const [k, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) removeEventListener(k, f); rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); };
+    return stop;
+}

@@ -23,7 +23,7 @@ import { save3d } from "../../core/save.js";
 
 const ATLAS = 2048, PAD = 6;
 const noRay = () => { };
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 const BOX = new THREE.BoxGeometry(1, 1, 1), PLANE = new THREE.PlaneGeometry(1, 1);
 const CYL = new Map();
 const cylGeo = seg => { if (!CYL.has(seg)) CYL.set(seg, new THREE.CylinderGeometry(1, 1, 1, seg)); return CYL.get(seg); };
@@ -35,14 +35,40 @@ export function lowTier() {
     return ctx.gfx ? ctx.gfx.tier === "low" : q === "low" || (q === "auto" && (pf.console || pf.tv));
 }
 
-/** A copy of g (a unit shape) placed by matrix m, every vertex the colour c. */
-function bake(g, m, c) {
-    const o = g.clone().applyMatrix4(m);
-    const n = o.attributes.position.count, col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-    o.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    o.deleteAttribute("uv");
-    return o;
+/** A shape with a taper (a cone, a flared pot), made once: rooms use the same few dozen again and again. */
+const CONE = new Map();
+function coneGeo(r2, r, seg) {
+    const k = r2 + "|" + r + "|" + seg; let g = CONE.get(k);
+    if (!g) { if (CONE.size > 300) CONE.clear(); CONE.set(k, g = new THREE.CylinderGeometry(r2, r, 1, seg)); }
+    return g;
+}
+/** [{ g, m, c }] — shapes, each placed by its matrix m in the colour c — as ONE geometry (position, normal, colour), written straight
+ *  into its arrays. (ci/polish-home: every little box was a geometry of its own first — cloned, moved, coloured, then merged
+ *  and thrown away: 25–40 ms of walking into a dressed room, now ~4. The same numbers.) */
+const _nm = new THREE.Matrix3();
+function bakeList(list) {
+    let nv = 0, ni = 0;
+    for (const { g } of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let v = 0, j = 0;
+    for (const { g, m, c } of list) {
+        const P = g.attributes.position, N = g.attributes.normal, p = P.array, q = N.array, e = m.elements, n = P.count, f = _nm.getNormalMatrix(m).elements, plain = !P.isInterleavedBufferAttribute && !P.normalized && !N.isInterleavedBufferAttribute && !N.normalized;
+        for (let i = 0, k = v * 3; i < n; i++, k += 3) {
+            const x = plain ? p[i * 3] : P.getX(i), y = plain ? p[i * 3 + 1] : P.getY(i), z = plain ? p[i * 3 + 2] : P.getZ(i);
+            pos[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+            const a = plain ? q[i * 3] : N.getX(i), b = plain ? q[i * 3 + 1] : N.getY(i), d = plain ? q[i * 3 + 2] : N.getZ(i);
+            const nx = f[0] * a + f[3] * b + f[6] * d, ny = f[1] * a + f[4] * b + f[7] * d, nz = f[2] * a + f[5] * b + f[8] * d, l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+            nor[k] = nx * l; nor[k + 1] = ny * l; nor[k + 2] = nz * l;
+            col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
+        }
+        const I = g.index;
+        if (I) { const t = I.array; for (let i = 0; i < I.count; i++) idx[j++] = v + t[i]; } else for (let i = 0; i < n; i++) idx[j++] = v + i;
+        v += n;
+    }
+    const G = new THREE.BufferGeometry();
+    G.setAttribute("position", new THREE.BufferAttribute(pos, 3)); G.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); G.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    G.setIndex(new THREE.BufferAttribute(idx, 1)); G.computeBoundingSphere();
+    return G;
 }
 function matrix(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
     _q.setFromEuler(_e.set(rx, ry, rz, "YXZ"));
@@ -62,22 +88,21 @@ export function dresser(rt) {
         return D;
     };
     D.cluster("main");
-    const put = (g, m, color) => { cur.geos.push(bake(g, m, _c.set(color))); D.pieces++; };
+    const put = (g, m, color) => { cur.geos.push({ g, m: m.clone(), c: new THREE.Color(color) }); D.pieces++; };
     /** A box w × h × d, its CENTRE at (x, y, z). opts: { ry, rx, rz } */
     D.box = (w, h, d, color, x, y, z, o = {}) => put(BOX, matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz), color);
     /** A box standing on y (its bottom at y). */
     D.block = (w, h, d, color, x, y, z, o = {}) => D.box(w, h, d, color, x, y + h / 2, z, o);
     /** A cylinder radius r, height h (along y unless rotated), centre (x, y, z). opts: { seg, rx, ry, rz, r2 (a cone's top) } */
     D.cyl = (r, h, color, x, y, z, o = {}) => {
-        const g = o.r2 != null ? new THREE.CylinderGeometry(o.r2, r, 1, o.seg || 10) : cylGeo(o.seg || 10);
+        const g = o.r2 != null ? coneGeo(o.r2, r, o.seg || 10) : cylGeo(o.seg || 10);
         put(g, matrix(x, y, z, o.r2 != null ? 1 : r, h, o.r2 != null ? 1 : r, o.rx, o.ry, o.rz), color);
-        if (o.r2 != null) g.dispose();
     };
     /** A sphere (an ellipsoid with sx / sy / sz). */
     D.sph = (r, color, x, y, z, o = {}) => put(SPH, matrix(x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1)), color);
 
     // ── the atlas: painted things ──
-    let canvas = null, g2 = null, sx = PAD, sy = PAD, rowH = 0, smear = null, s2 = null;
+    let canvas = null, g2 = null, sx = PAD, sy = PAD, rowH = 0;
     const rects = new Map();
     const quads = { paint: [], lit: [] };
     /** Paint a w × h px picture onto the room's atlas once (cached by key): draw(g, w, h) in local px. → its rect */
@@ -94,23 +119,6 @@ export function dresser(rt) {
         g2.save(); g2.translate(sx, sy); g2.beginPath(); g2.rect(0, 0, w, h); g2.clip();
         try { draw(g2, w, h); } catch (e) { console.error("[dress] paint", key, e); }
         g2.restore();
-        // (the edge pixels smeared outwards: no seam bleeding in from a neighbour at a distance) — on a small copy of just
-        // this picture + its gutter, then put back: drawing the 2048² atlas onto ITSELF copied the whole atlas on every one
-        // of the four smears (Ima's house: ~1 s in its first frame). Same pixels: 1:1 copies onto cleared pixels are exact
-        // and the copy holds every pixel the smears read (ci/perf-nolag: bit-identical atlas over 60 random pictures)
-        try {
-            const X = sx - PAD, Y = sy - PAD, W = w + PAD * 2, H = h + PAD * 2;
-            if (!smear) { smear = document.createElement("canvas"); s2 = smear.getContext("2d"); }
-            if (smear.width < W || smear.height < H) { smear.width = Math.max(smear.width, W); smear.height = Math.max(smear.height, H); }
-            s2.clearRect(0, 0, W, H);
-            s2.drawImage(canvas, X, Y, W, H, 0, 0, W, H);
-            s2.drawImage(smear, PAD, PAD, w, 1, PAD, PAD - PAD / 2, w, PAD / 2);
-            s2.drawImage(smear, PAD, PAD + h - 1, w, 1, PAD, PAD + h, w, PAD / 2);
-            s2.drawImage(smear, PAD, PAD - PAD / 2, 1, h + PAD, PAD - PAD / 2, PAD - PAD / 2, PAD / 2, h + PAD);
-            s2.drawImage(smear, PAD + w - 1, PAD - PAD / 2, 1, h + PAD, PAD + w, PAD - PAD / 2, PAD / 2, h + PAD);
-            g2.clearRect(X, Y, W, H);
-            g2.drawImage(smear, 0, 0, W, H, X, Y, W, H);
-        } catch (e) { /* (a tainted / zero-size canvas in a test) */ }
         sx += w + PAD; rowH = Math.max(rowH, h);
         rects.set(key, r);
         return r;
@@ -176,7 +184,7 @@ export function dresser(rt) {
             if (!C.geos.length) continue;
             let m = solid.get(C.rough);
             if (!m) solid.set(C.rough, m = rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.rough, metalness: 0.05 })));
-            const geo = rt.own(merged(C.geos));
+            const geo = rt.own(bakeList(C.geos));
             const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low, ray: C.ray });
             mesh.name = "Dress_" + C.name;
             meshes.push(mesh);
@@ -184,8 +192,20 @@ export function dresser(rt) {
         if (canvas && (quads.paint.length || quads.lit.length)) {
             // (only the part that's painted, packed by a worker: 21 MB on the graphics card → 5 or less, the same pixels — ci/smooth)
             const H = Math.min(ATLAS, Math.ceil((sy + rowH + PAD) / 64) * 64);
+            // (every picture's edge pixels smeared outwards — no seam bleeding in from a neighbour at a distance — in the copy, read from the
+            //  painted one: a canvas that is read and written in turn is copied whole by the browser each time, 16 MB, and that was
+            //  40 of them in a room: 20–60 ms of every walk in. The same pixels; ci/perf-nolag took the first four copies a picture
+            //  out, ci/polish-home the rest)
+            {
+                const c = document.createElement("canvas"); c.width = ATLAS; c.height = H; const g = c.getContext("2d"), E = PAD / 2; g.drawImage(canvas, 0, 0);
+                for (const { x, y, w, h } of rects.values()) {
+                    g.drawImage(canvas, x, y, w, 1, x, y - E, w, E); g.drawImage(canvas, x, y + h - 1, w, 1, x, y + h, w, E);
+                    g.drawImage(canvas, x, y, 1, h, x - E, y, E, h); g.drawImage(canvas, x + w - 1, y, 1, h, x + w, y, E, h);
+                    for (const [px, X] of [[x, x - E], [x + w - 1, x + w]]) for (const [py, Y] of [[y, y - E], [y + h - 1, y + h]]) g.drawImage(canvas, px, py, 1, 1, X, Y, E, E);
+                }
+                canvas.width = canvas.height = 1; canvas = c;
+            }
             if (H < ATLAS) {
-                const c = document.createElement("canvas"); c.width = ATLAS; c.height = H; c.getContext("2d").drawImage(canvas, 0, 0); canvas.width = canvas.height = 1; canvas = c;
                 for (const q of quads.paint.concat(quads.lit)) { const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (1 - uv.getY(i)) * ATLAS / H); }
             }
             const tex = new THREE.CanvasTexture(canvas), painted = [];
@@ -321,18 +341,16 @@ export function streetView(g, w, h, hour) {
 /** Merge plain-coloured box meshes a room already built (rt.add-ed) into ONE vertex-coloured mesh, taking the originals out
  *  (a box-built room: ~100 boxes → one draw). `wall`: the merged mesh is the room's shell to the camera (never faded). */
 export function bakeBoxes(rt, list, wall = false) {
-    const geos = [], c = new THREE.Color();
+    const geos = [];
     for (const o of list) {
         const m = o.material;
         if (!o.parent || !m || m.transparent || m.map || !m.color) continue;
         o.updateMatrix();
-        geos.push(bake(o.geometry, o.matrix, c.copy(m.color)));
+        geos.push({ g: o.geometry, m: o.matrix, c: m.color });
         o.parent.remove(o);
     }
     if (!geos.length) return null;
-    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
-    if (!g) return null;
-    g.computeBoundingSphere();
+    const g = bakeList(geos);
     const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
     mesh.receiveShadow = true; mesh.castShadow = !wall;
     mesh.matrixAutoUpdate = false; mesh.updateMatrix();
@@ -364,9 +382,7 @@ export function bakeGroup(rt, group) {
     const list = group.children.filter(o => o.isMesh && !o.children.length && o.material && o.material.color && !Array.isArray(o.material) && !o.material.transparent && !o.material.map
         && !(o.material.emissive && o.material.emissive.r + o.material.emissive.g + o.material.emissive.b > 0.001));
     if (list.length < 2) return null;
-    const c = new THREE.Color(), geos = list.map(o => { o.updateMatrix(); const g = bake(o.geometry, o.matrix, c.copy(o.material.color)); return g; });
-    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
-    if (!g) return null;
+    const g = bakeList(list.map(o => { o.updateMatrix(); return { g: o.geometry, m: o.matrix, c: o.material.color }; }));
     const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: list[0].material.roughness, metalness: list[0].material.metalness })));
     mesh.castShadow = list.some(o => o.castShadow); mesh.receiveShadow = true; mesh.name = "BakedThing";
     for (const o of list) group.remove(o);
