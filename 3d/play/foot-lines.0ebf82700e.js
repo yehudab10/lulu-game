@@ -89,7 +89,10 @@ Borrowing the next one.`,`No car, no problem.
 I want a NEW car. Free.`],parkingCrash:[`That's coming out of
 my deposit. On foot it is.`,`I'll just... leave that there.
 Walking now! 🚶‍♀️`,`Parking is HARD, okay?!
-Ugh. Find another.`],droveOff:[`Parked it. Stretching
+Ugh. Find another.`],noCar:[`No car. Two feet.
+Both mine.`,`On foot today.
+My shoes have opinions.`,`Okay, world.
+I'm walking.`],droveOff:[`Parked it. Stretching
 my legs. 🚶‍♀️`,`Bored of driving.
 Let's WALK a bit.`,`Pulled over. Time to
 find a BETTER ride.`,`I'll leave it here.

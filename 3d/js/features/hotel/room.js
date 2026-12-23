@@ -359,6 +359,7 @@ async function sleep(rt) {
     rt.busy = true;
     await rt.wait(1.6);
     if (rt.disposed) return;
+    try { if (ctx.atmos && ctx.atmos.sleepTill) ctx.atmos.sleepTill(7.6); } catch (e) { /* no sky */ }
     dissolve(() => {
         D.morning = true;
         if (D.view) D.view.redraw(0);

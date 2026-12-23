@@ -52,6 +52,36 @@ function shell(B, { X0, X1, Z0, Z1, H, floor, wall, ceil, trim, hole = null, fro
     }
 }
 /** A sign plane (its own texture; Hebrew right-to-left). */
+/** The picture over her bed: olive trees on the hills at evening | a sail on the sea. Painted, a few seconds of somebody's vacation. */
+function painting(rt, w, h, x, y, z, hills) {
+    const c = document.createElement("canvas"), W = c.width = 460, H = c.height = 240, g = c.getContext("2d"), band = (y0, amp, col, f, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= W; i += 6) g.lineTo(i, y0 + Math.sin(i * f + ph) * amp + Math.sin(i * f * 2.7 + ph) * amp * 0.3); g.lineTo(W, H); g.fill(); };
+    const sky = g.createLinearGradient(0, 0, 0, H * 0.7); (hills ? ["#7FA6C9", "#F3C78E", "#F8E3B4"] : ["#5DB7E8", "#BFE8F5", "#FFF3D6"]).forEach((q, i) => sky.addColorStop(i / 2, q)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#FFF2C4"; g.beginPath(); g.arc(W * 0.72, H * 0.36, 20, 0, 7); g.fill();
+    if (hills) {
+        band(118, 14, "#A9A6B8", 0.013, 1); band(146, 13, "#A3A06C", 0.017, 3); band(176, 10, "#8A8B4C", 0.014, 0.4); band(212, 6, "#C9A66B", 0.02, 2);
+        g.fillStyle = "#EFE0C0"; g.fillRect(96, 116, 52, 34); g.fillStyle = "#D8C49C"; g.fillRect(148, 122, 26, 28); g.fillStyle = "#5B6F8F"; for (const q of [106, 128]) { g.fillRect(q, 126, 9, 13); } g.fillStyle = "#B4552F"; g.beginPath(); g.moveTo(90, 117); g.lineTo(122, 98); g.lineTo(154, 117); g.fill();
+        for (const [q, r, k] of [[40, 186, 1], [214, 180, 0.8], [268, 196, 1.15], [340, 182, 0.85], [420, 200, 1.2]]) { g.strokeStyle = "#6B4E35"; g.lineWidth = 6 * k; g.beginPath(); g.moveTo(q, r + 26 * k); g.quadraticCurveTo(q - 7 * k, r + 10 * k, q + 2, r); g.stroke(); for (let i = 0; i < 9; i++) { g.fillStyle = ["#6F8052", "#8C9A68", "#5C6E47"][i % 3]; g.beginPath(); g.ellipse(q + Math.sin(i * 2.4) * 17 * k, r - 8 * k + Math.cos(i * 1.9) * 10 * k, 12 * k, 8 * k, 0, 0, 7); g.fill(); } }
+    } else {
+        g.fillStyle = "#2E8FBF"; g.fillRect(0, 128, W, H); for (let i = 0; i < 26; i++) { g.strokeStyle = i % 3 ? "#5DB3D6" : "#BFE8F5"; g.lineWidth = 3; const q = (i * 83) % W, r = 138 + (i * 37) % 70; g.beginPath(); g.moveTo(q, r); g.quadraticCurveTo(q + 14, r - 5, q + 30, r); g.stroke(); }
+        g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(180, 60); g.lineTo(180, 142); g.lineTo(128, 142); g.fill(); g.fillStyle = "#FF8A65"; g.beginPath(); g.moveTo(188, 74); g.lineTo(188, 142); g.lineTo(222, 142); g.fill(); g.fillStyle = "#7A3E25"; g.beginPath(); g.moveTo(120, 148); g.lineTo(230, 148); g.lineTo(212, 166); g.lineTo(140, 166); g.fill(); band(218, 5, "#F2D7A0", 0.02, 1);
+    }
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }))); m.position.set(x, y, z); rt.add(m); return m;
+}
+/** The three clocks' faces over the desk, each at its own city's hour, its name right under it (they were three empty rings). */
+function worldClocks(rt, names, x, z, bg, fg) {
+    const c = document.createElement("canvas"), W = 7.4, H = 1.35, k = 128; c.width = W * k; c.height = H * k;
+    const g = c.getContext("2d"), h0 = ST.ilHour(), off = { "NEW YORK": -7, "LONDON": -2, "PARIS": -1, "MIAMI": -7, "BROOKLYN": -7 };
+    names.slice(0, 3).forEach((n, i) => {
+        const cx = (W / 2 - 3 + i * 3) * k, cy = 0.46 * k, R = 0.38 * k, h = ((h0 + (off[n] || 0)) % 12 + 12) % 12, m = (h % 1) * 60;
+        g.fillStyle = "#FFFDF5"; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.strokeStyle = "#2B2B2B"; g.lineCap = "round";
+        for (let q = 0; q < 12; q++) { const a = q * Math.PI / 6, r0 = R * (q % 3 ? 0.84 : 0.74); g.lineWidth = q % 3 ? 2 : 5; g.beginPath(); g.moveTo(cx + Math.sin(a) * r0, cy - Math.cos(a) * r0); g.lineTo(cx + Math.sin(a) * R * 0.92, cy - Math.cos(a) * R * 0.92); g.stroke(); }
+        for (const [a, l, w] of [[h * Math.PI / 6, 0.48, 7], [m * Math.PI / 30, 0.74, 4]]) { g.lineWidth = w; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(a) * R * l, cy - Math.cos(a) * R * l); g.stroke(); }
+        g.fillStyle = bg; g.beginPath(); g.roundRect(cx - 1.05 * k, 0.98 * k, 2.1 * k, 0.33 * k, 8); g.fill(); g.fillStyle = fg; g.font = `800 ${0.21 * k}px Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, cx, 1.15 * k);
+    });
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, H)), rt.own(new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.8 }))); m.position.set(x, 3.6 + 0.46 - H / 2, z); rt.add(m); return m;
+}
 function sign(rt, lines, x, y, z, w, h, opts = {}, ry = 0) {
     const tex = rt.own(signTex(lines, w, h, opts));
     const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: opts.glow || 0.2 })));
@@ -127,11 +157,13 @@ function lobbyBuild(rt) {
         for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
     }
     // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
-    B.box(6.0, 1.1, 0.8, DESK.x, 0.55, DESK.z, grand ? "#4A2C1A" : "#FFFFFF"); B.box(6.2, 0.07, 0.95, DESK.x, 1.13, DESK.z, grand ? S.gold : "#90A4AE");
+    B.box(6.0, 1.1, 0.8, DESK.x, 0.55, DESK.z, grand ? "#4A2C1A" : "#FFFFFF"); B.box(6.2, 0.07, 0.95, DESK.x, 1.13, DESK.z, grand ? "#E9DFCB" : "#90A4AE");
+    if (grand) { for (const q of [-0.49, 0.49]) B.box(6.24, 0.09, 0.04, DESK.x, 1.13, DESK.z + q, S.gold); for (const q of [-3.11, 3.11]) B.box(0.04, 0.09, 1.0, DESK.x + q, 1.13, DESK.z, S.gold); }
     B.col("desk", DESK.x - 3.1, DESK.x + 3.1, DESK.z - 0.45, DESK.z + 0.45);
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { B.box(0.42, 0.34, 0.12, DESK.x - 1.1 + i * 0.44, 1.6 + j * 0.37, Z0 + 0.12, grand ? "#6D4C41" : "#ECEFF1"); if ((i + j) % 3) B.box(0.06, 0.12, 0.04, DESK.x - 1.1 + i * 0.44, 1.55 + j * 0.37, Z0 + 0.2, S.gold); }
-    ["JERUSALEM", "NEW YORK", "LONDON"].forEach((c, i) => { const x = DESK.x - 2.6 + i * 2.6 + (i === 1 ? 0 : (i ? 0.4 : -0.4)); B.cyl(0.38, 0.06, "#FFFDF5", x, 3.6, Z0 + 0.12, 20).rotation.x = Math.PI / 2; B.cyl(0.43, 0.04, S.gold, x, 3.6, Z0 + 0.1, 20).rotation.x = Math.PI / 2; });
-    sign(rt, [(P.info && P.info.clocks) || "JERUSALEM   ·   NEW YORK   ·   LONDON"], DESK.x, 3.0, Z0 + 0.14, 6.4, 0.3, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD"], font: 60 });
+    ["JERUSALEM", "NEW YORK", "LONDON"].forEach((c, i) => { const x = DESK.x - 3 + i * 3; B.cyl(0.38, 0.06, "#FFFDF5", x, 3.6, Z0 + 0.12, 20).rotation.x = Math.PI / 2; B.cyl(0.43, 0.04, S.gold, x, 3.6, Z0 + 0.1, 20).rotation.x = Math.PI / 2; });
+    worldClocks(rt, ((P.info && P.info.clocks) || "JERUSALEM   ·   NEW YORK   ·   LONDON").split("·").map(q => q.trim()), DESK.x, Z0 + 0.17, grand ? "#1F3B6B" : "#0277BD", grand ? "#E8C766" : "#FFFFFF");
+    { const o = new THREE.Object3D(); o.name = "NoClock"; rt.set.add(o); }        // (three of them hang here already: alive's own went over the keys)
     sign(rt, [P.name.toUpperCase(), P.he], DESK.x, 4.6, Z0 + 0.14, 5.6, 1.0, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD", grand ? "#F3E8D3" : "#455A64"], sizes: [1, 0.6], border: grand ? "#C9A227" : null, glow: 0.35 });
     // ── the lift: brass doors + the floor dial; the Shabbos lift's sign ──
     B.box(1.8, 2.6, 0.12, LIFT.x, 1.3, Z0 + 0.08, grand ? "#B08D3A" : "#B0BEC5"); B.box(0.04, 2.6, 0.14, LIFT.x, 1.3, Z0 + 0.1, "#5D4A1F");
@@ -228,7 +260,7 @@ async function deskTalk(rt, P) {
     if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "It's Shabbos — no money at the desk until it's out.", o);
     if (other && !(await otherBed(rt, P, who, o))) return;
     const R = P.rooms, keys = Object.keys(R), up = upgradeOffer(P);
-    const opts = keys.map(k => `Book ${R[k].name} · ${R[k].price}` + small(R[k].perks || (k === "suite" ? I.suiteSmall || "the longest Rested · everything a guest gets" : I.roomSmall || "sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · your day starts here")));
+    const opts = keys.map(k => `Book ${R[k].name.replace(/^(A|The) /, q => q.toLowerCase())} · ${R[k].price}` + small(R[k].perks || (k === "suite" ? I.suiteSmall || "the longest Rested · everything a guest gets" : I.roomSmall || "sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · your day starts here")));
     if (up && R.suite && R.room) opts.unshift(`The suite at the room's price · ${R.room.price}` + small(up.say || "someone put in a word"));
     opts.push("Maybe later");
     const i = await rt.choose(who, L.offer || "A room tonight?", opts, o);
@@ -410,7 +442,7 @@ function roomBuild(rt) {
         bb(BL + 0.2, 0.16, BW + 0.4, BL / 2, 2.62, 0, C.wood);
         for (const sg of [-1, 1]) bb(BL + 0.3, 0.35, 0.06, BL / 2, 2.45, sg * (BW / 2 + 0.12), C.drape);
         bb(0.06, 0.35, BW + 0.3, BL + 0.02, 2.45, 0, C.drape);
-    } else { B.box(1.3, 0.75, 0.05, bcx, 2.45, Z0 + 0.03, C.trim); B.box(1.15, 0.6, 0.06, bcx, 2.45, Z0 + 0.04, grand ? "#B7A17A" : "#4FC3F7"); }   // a painting over the bed
+    } else { B.box(1.3, 0.75, 0.05, bcx, 2.45, Z0 + 0.03, C.trim); painting(rt, 1.15, 0.6, bcx, 2.45, Z0 + 0.07, grand); }   // a painting over the bed (it was a plain square)
     B.col("bed", bcx - BW / 2 - 0.15, bcx + BW / 2 + 0.15, Z0, hz + BL + 0.1);
     // a wall clock on the left wall, hands on the world clock (features/alive: its own search for a free back wall finds
     // the window + the bed here, and the ceiling is too low for its fan — so the room was the one that never moved)
@@ -461,7 +493,7 @@ function roomBuild(rt) {
     d.wakeAt = { x: bcx + BW / 2 + 0.55, z: hz + BL - 0.3, ry: Math.PI };
     if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = d.wakeAt.ry; }
     else { rt.lulu.obj.position.set(suite ? -0.2 : 0.35, 0, Z0 + 3.4); rt.lulu.obj.rotation.y = Math.PI; }
-    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.95, r: 1.4, label: () => (P.view === "sea" ? "🌅 Step out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
+    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.95, r: 1.4, label: () => (rt.data.looking ? "Back inside" : P.view === "sea" ? "🌅 Step out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
     rt.hot({ id: "ilBed", x: bcx, z: hz + BL + 0.45, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ Look at the bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
     rt.hot({ id: "ilSafe", x: X0 + 1.2, z: wz + 0.45, r: 0.9, label: "🔐 Try the room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
     rt.hot({ id: "ilRoomDoor", x: 0.6, z: Z1 - 0.7, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Go down to the lobby (the Shabbos elevator)" : "🛗 Go down to the lobby"), action: r => r.leave() });
@@ -478,7 +510,7 @@ function viewTick(rt, dt, snap = false) {
     const d = rt.data, v = d.view;
     if (!v) return;
     d.nightT = (d.nightT || 0) - dt;
-    if (snap || d.nightT <= 0) { d.nightT = 2; v.setPhase(ST.isNight() ? "night" : ST.isDusk() ? "dusk" : "day"); }
+    if (snap || d.nightT <= 0) { d.nightT = 2; v.setPhase(d.morning ? "day" : ST.isNight() ? "night" : ST.isDusk() ? "dusk" : "day"); }
 }
 /** 🪟 The window shot: the lens AT the glass, looking out (any button / 6 s → back). */
 const LOOK = { secs: 6 };
@@ -497,7 +529,7 @@ function lookOut(rt, P) {
     };
     rt.lulu.obj.visible = false; rt.busy = true;
     rt.updateCamera(0, true);
-    const night = ST.isNight();
+    const night = ST.isNight() && !d.morning;
     rt.bubble(P.view === "sea" ? pick(LULU.sea) : pick(night ? LULU.windowNight : LULU.window), rt.lulu.obj, 3.2);
     emit("ilhotel:view", { place: P.id, view: P.view, night });
     note("view", { view: P.view, night });
@@ -523,6 +555,8 @@ async function sleep(rt, P) {
     await rt.wait(1.4);
     if (rt.disposed) return;
     const spot = d.wakeAt || { x: 0, z: 0, ry: 0 };
+    // (…and it IS morning: her own sky moves on. Online the sky is everybody's; the room keeps its morning until she goes out)
+    try { if (ctx.atmos && ctx.atmos.sleepTill) ctx.atmos.sleepTill(7.6); } catch (e) { /* no sky */ }
     dissolve(() => { d.morning = true; rt.lulu.obj.position.set(spot.x, 0, spot.z); rt.lulu.obj.rotation.y = spot.ry; if (d.view) d.view.setNight(false); rt.updateCamera(0, true); }, { ms: 900 });
     if (!d.morning) d.morning = true;
     ST.slept(P);

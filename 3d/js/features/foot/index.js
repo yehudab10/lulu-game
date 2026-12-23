@@ -314,6 +314,8 @@ function start(reason = "carWreck", opts = {}) {
 const CHOSE_FOOT = ["parked", "copWalk", "droveOff", "jailbreak", "discharged", "home", "knockout"];
 function introPool(reason, opts) {
     if (reason === "home") return [""];
+    // (no car at all — she wakes up abroad, walks out of a station: "I'll leave it here. Nobody'll notice" in the middle of Jerusalem)
+    if (reason === "droveOff" && opts.noCar) return L.FOOT_INTRO_LINES.noCar;
     if (reason === "knockout") return L.FOOT_INTRO_LINES.knockout;
     if (reason === "parked") return opts.crash ? L.FOOT_INTRO_LINES.parkingCrash : L.FOOT_INTRO_LINES.droveOff;
     if (reason === "copWalk") return L.FOOT_INTRO_LINES.copWalk;

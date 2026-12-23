@@ -87,7 +87,7 @@ export class Stage {
     set(t, dt) {
         const S = this.S, t0 = this.t, cut = !(t > t0 && t - t0 < 1.2); this.t = t; if (cut) dt = 0;
         const beat = this.beat = beatAt(S, t), D = this.D;
-        D.curtain(S.curT.at(t, _b).k, t); const L = S.lightT.at(t, this.L || (this.L = {})); 
+        { const k = S.curT.at(t, _b).k; D.curtain(k, t); this.shut = Math.min(1, (1 - k) / 0.4); } const L = S.lightT.at(t, this.L || (this.L = {})); 
         for (const id in this.P) { const o = this.P[id], v = o.p.track.at(MIS.pieceT(this, id, t), _b); o.w.position.set(v.x, SY + v.y, v.z); o.w.rotation.y = v.ry; let vis = true; for (const s of S.shows) { if (s.t > t) break; if (s.id === id) vis = s.on; } o.w.visible = vis && Math.abs(v.x) < 11.5 && v.y < 9; if (o.o.userData.tick) o.o.userData.tick(t, beat, this); }
         this.line = null; for (let i = S.says.length - 1; i >= 0; i--) { const s = S.says[i]; if (s.t <= t && t < s.t + s.d + (s.sung ? 0.15 : 0.35)) { this.line = s; break; } if (s.t < t - 9) break; }
         for (const id in this.A) this.actor(id, t, dt, beat, cut);
@@ -123,6 +123,9 @@ export class Stage {
         const sing = mine && line.sung && !line.all ? 0.02 * Math.abs(Math.sin(t * 9)) : 0;
         // (his own left is the house's right: a sidestep is along his shoulders)
         const c = Math.cos(a.ry), s = Math.sin(a.ry); o.position.set(v.x + c * dx - s * dz, SY + (v.y || 0) + hop + sing, v.z - s * dx - c * dz); o.rotation.y = a.ry + yaw; o.visible = Math.abs(v.x) < 8.9 && (v.y || 0) > -1.7;
+        // (the curtain comes in behind the footlights, half a meter in front of their noses: a step back as it closes, all of them, or the
+        //  Phantom's fork and the diva's gown stuck out through the closed velvet; whoever plays in FRONT of it stays there)
+        if (this.shut > 0 && o.position.z > H.pros + 0.4) o.position.z = Math.max(o.position.z, H.pros + 0.55 + 1.35 * this.shut);
         if (a.c.tick) a.c.tick(p, t, beat, this);
     }
     /** Where somebody's mouth is (the caption's little tail, a bubble). */

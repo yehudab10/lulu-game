@@ -69,6 +69,9 @@ export const SHOP = {
 };
 /** Lulu's own lines (bubbles over her). */
 export const LULU = {
+    gotFeed: ["One handful. Okay. Who's hungry?", "They saw it. They ALL saw it.", "A coin for this? The goat had better say thank you."],
+    feedGone: ["All gone! See? Empty. Stop looking at me.", "That's it. The restaurant is closed."],
+    gotBrush: ["Got the brush. Big Shprintza, we have an appointment.", "One brush. One very large cow."],
     feed: ["OK OK OK — one at a time!", "I am SO popular right now.", "That tickles! Whose tongue is that?!"],
     noCoin: ["A coin. I need ONE coin. I have zero coins.", "The machine wants a coin. Fair."],
     brush: ["Who's a clean cow. YOU'RE a clean cow.", "This brush has seen things."],

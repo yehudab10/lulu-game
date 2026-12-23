@@ -134,7 +134,7 @@ export const DRESS = {
         // the shoe shine throne
         const x = -4.35, z = -1.75; B.box(1.0, 0.3, 1.2, "#5D3A22", x, 0.15, z); B.box(0.8, 0.3, 0.8, "#6D4527", x - 0.08, 0.45, z); B.box(0.62, 0.14, 0.62, "#A11F2B", x - 0.12, 0.67, z); B.box(0.12, 0.95, 0.66, "#A11F2B", x - 0.42, 1.12, z); B.box(0.14, 0.1, 0.72, "#D9A441", x - 0.42, 1.62, z); for (const s of [-1, 1]) { B.box(0.6, 0.07, 0.08, "#D9A441", x - 0.12, 0.95, z + s * 0.36); B.box(0.1, 0.16, 0.14, "#D9A441", x + 0.42, 0.38, z + s * 0.17); B.box(0.26, 0.04, 0.12, "#D9A441", x + 0.44, 0.48, z + s * 0.17); }
         at(B.sign(["SHOE SHINE", "your shoes have seen things"], 0, 0, 0, 1.3, 0.36, { bg: "#5D3A22", fg: "#F3D27A", font: 76, border: "#D9A441" }), -X + 0.03, 1.95 + 0.42, z, Math.PI / 2); rt.cols.push({ id: "shine", x0: -X, x1: x + 0.55, z0: z - 0.65, z1: z + 0.65, on: true });
-        const k = ticker(rt, 4.2, 0.3, free); at(k.mesh, -0.25, 2.98, G.line + 0.05); B.box(4.36, 0.42, 0.08, "#26332C", -0.25, 2.98, G.line);
+        const k = ticker(rt, 4.2, 0.3, free); at(k.mesh, -0.25, 3.2, G.line + 0.21); B.box(4.36, 0.36, 0.08, "#26332C", -0.25, 3.2, G.line + 0.16);
         return dt => k.tick(dt);
     },
     /** Under the square: it couldn't stay dark down here either. */

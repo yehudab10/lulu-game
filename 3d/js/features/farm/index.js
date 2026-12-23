@@ -18,6 +18,7 @@
 //          farm:herded · farm:goose.  Stats: farmVisits, farmPets, farmFeeds.  3D save: "farm" (rules.js).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
+import { bigThing } from "../../core/bigthings.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { LAP, lapS, paved } from "../../world.js";
 import { models } from "../../models.js";
@@ -52,6 +53,13 @@ paved.push((s, d) => {
     if (u > FOOT.x1 + 2) return 0;
     return u < LOT.x1 && d < D_LOT ? 2 : 1;
 });
+// (Yankel's stand is a wall with an awning on it: behind it the lens stood out in front, and she was gone)
+bigThing(() => {
+    const sp = F.spots.length ? nearSpot(60) : null; if (!sp) return null;
+    if (sp !== _stand.sp) { const a = local(sp, STAND.x0, STAND.z0 + 0.2, {}), b = local(sp, STAND.x1, STAND.z1 + 0.5, {}), c = local(sp, STAND.x1, STAND.z0 + 0.2, {}); _stand.sp = sp; _stand.box = [{ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, h: Math.atan2(c.x - a.x, c.z - a.z), len: STAND.x1 - STAND.x0, half: (STAND.z1 - STAND.z0 + 0.3) / 2, top: 4.3 }]; }
+    return _stand.box;
+});
+const _stand = { sp: null, box: null };
 // (under the hayloft the lens stays under it too: upright, the whole picture was the loft's planks)
 on("boot", () => { if (ctx.foot && ctx.foot.addLid) ctx.foot.addLid((x, z) => { if (!F.spots.length) return 0; const sp = nearSpot(60); if (!sp) return 0; const p = toLocal(sp, x, z, _lid); return p.x > BARN.x0 && p.x < BARN.x1 && p.z > BARN.z0 && p.z < BARN.loftZ + 0.5 ? BARN.loft - 0.2 : 0; }); });
 on("boot", () => {
