@@ -151,7 +151,7 @@ import "./scandal/index.js";        // 📰 scandals (roadmap 67, ci/scandal): O
 import "./secretary/index.js";      // 🗂️ a secretary (roadmap 66, ci/scandal): City Hall's secretary is the person in the way (the mayor's calendar: a wait or the "scheduling fund"; a leaky one gossips; a sharp one sees you read the desk) + her own, hired when she's a boss (the calendar, the books, a leak)
 import "./bigidea/index.js";         // 📐 the big idea (roadmap 88, ci/bigidea): ideas as sentences of blocks, the people who answer, the towns' numbers
 import "./coneypark/index.js";       // 🎢 Coney Island's rides + games (roadmap 50, ci/coneypark): THE KRECHTZER, THE GANTZE WHEEL, the booths, the prize stand — each a group on its plot (ctx.coney.addAttraction); ?coneypark=1 = a test plot by the highway
-import "./artblock/index.js";     // 🎨 one block of Avenue J, done properly (roadmap 91, ci/artblock; OFF — `?artblock=1`): the art + motion trial; asleep = this one line
+import "./artblock/index.js";     // 🎨 one block of Avenue J, done properly + the new people in every US town (roadmap 91; `?artblock=0` = today's look)
 import "./ruckus/index.js";          // 💥 cartoon fighting (roadmap 90, ci/ruckus; ON, `?ruckus=0` off): hold the item button near somebody = a wind-up, let go = a hit; ten kinds of people answer; nobody hittable unless offered (people.js)
 import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci/works; ON, `?works=0` off): a ride of her own on Coney Island's empty plot — moves × themes, the building site, opening day, the box (ctx.works)
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

@@ -40,9 +40,9 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 |---|---|
 | 1. each device times itself | landed `e983194a`, OFF |
 | 2. street things solid | landed `d0363e7c` |
-| 3. the block live on MEDIUM + HIGH (LOW keeps today's) | landing |
-| 4. the new people in the towns | |
-| 5. the new Lulu (when she can wear everything) | |
+| 3. the block live on MEDIUM + HIGH (LOW keeps today's) | READY on `ci/newlook`, not on main: a permission check refused the push |
+| 4. the new people in the four US towns, MEDIUM + HIGH | READY on `ci/newlook`, same |
+| 5. the new Lulu (when she can wear everything) | not started; what it takes is below |
 
 **Step 1, decided:** the numbers and why are at the top of `check.js`. Not a GPU timer (iPhones have none) and no hidden extra renders (a missed frame each): her own frames, as she plays. A device that never gets the same view on both within three rounds keeps NEW, and looks again next time. It has only been tested with made-up frame times + a made-up clock in the real page; no real phone has run it yet.
 
@@ -61,6 +61,29 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 **Decided in step 3:** no note on the title beyond one small what's-new · the look first shows once the block has been out of the picture, so somebody who stands still sees today's until she turns away · `?artblock=1` keeps the panel, for the owner · her friends may see the other look on their own phone: only drawing differs, nothing is sent (a trunk is solid only for whoever sees it).
 **Found on the way, fixed:** a dog's lead (and anything a walker carries) ran off to the far end of town: the hand was given in the block's own coordinates. A kid on a scooter walked on it. Passers-by and kerb cars right at the lens filled the screen (today's step aside). A policeman or a raccoon standing on the block would have become a plain man. The self-check only timed her in the car (on foot the game's state is `footRun`).
 **Pictures:** `3d/docs/qa/artblock-live.jpg` (somebody else's sign, Shabbos, Chanukah, snow, rain, Friday before candles). **Tests:** 30 files on this machine (`runlocal`), all green but `smoothleak` once: it swings by ± 50 shapes on main without any of this too, and runs on LOW, where the block isn't loaded; green when run again.
+
+
+## Step 4: the people (2026-12-23)
+One view of a busy pavement, noon, MEDIUM, 844 × 390, one frame each way, shadow pass in (`towns.js`; who's in view differs a little between the two):
+| town | draws TODAY → NEW | triangles |
+|---|---|---|
+| Midwood, Avenue M | 203 → 195 | 282k → 259k |
+| Lakewood, Main St | 202 → 198 | 230k → 211k |
+| Coney, Surf Ave | 154 → 152 | 356k → 318k |
+| Manhattan, Broadway | 121 → 118 | 264k → 236k |
+
+Not measured: time (pairs), memory (38 bodies hold ~4.2 MB of vertices whoever is about; the block's 26 held ~2.8), HIGH, LOW, night, rain.
+**Decided:** plain townspeople only (`crowd.js › PLAIN`, `HAS`); new parts: dark glasses, a badge · LOW keeps today's people (it has the room for them in the numbers above, nobody has looked at it) · an e-bike rider keeps today's body (the seat, the pedals) · a hand that goes up lets go of its shopping bag · the self-check for the people waits while the block's own is running.
+**Seen, not done:** a bubbe's portrait in the dialogue box is framed a little low (`core/portrait.js` frames today's head) · today's and new figures stand side by side wherever a named character or a uniform is about · people still turn by swinging round.
+
+## Step 5: the new Lulu: what it takes (looked at, nothing built)
+Today's Lulu stays until ALL of it works; one Lulu per device, everywhere.
+1. **Where she is drawn:** on foot in the world (`lulu.js` does this, on the block only: `town.js` hands it `onBlock`) · every room and set (a scene of its own: `ctx.view`; needs a Folk there) · the closet + shop mirrors (`clothes/stage.js`, `shop.js`) · cutscenes · in the car (`car.driver`, its own small model) · the other players and friends (up to 7) · the portrait. `features/lulu/index.js`'s factory is the one place all but the car go through.
+2. **Hair:** every style in the salon (`luluHairStyle`) is a model of its own today, three of them skinned. The new body has one (`hairLulu`). Each needs a part in `people.py`, coloured by `hair`.
+3. **Clothes** (`clothes/data.js`): top, skirt, tights, shoes are colours: tights has no colour of its own in the new body yet (the legs are a fixed tint: they need a slot). Shapes, drawn in the OLD body's metres and hung on `Body` / `Arm_*`: coat, puffer, cardigan, robe; bag, big bag, coffee, shades, headband, scarf, pearls; + what other features register (`ACC_SHAPES`: uniforms). On an arm: works today through her own sockets. On the body: each has to be fitted (a scale + offset per shape, from pictures) or remade as a part.
+4. **What hangs on her:** `lulu.js` leaves her own sockets where they are, moved by her own skeleton: pet leads, held items, a stroller work as they do now (seen in `ci/artblock`; not tested one by one).
+5. **The skirt.** Its points come from hem corners that follow one thigh wholly. Tried on 2026-12-23: softer weights (`people.py › skirt_w`): the hem is calm, but the knees come through the front, in a walk too, so it was thrown away. Weights alone can't do both. Next to try: two bones of the skirt's own, front and back, that `moves.js` turns each frame to the foremost and the rearmost knee; the cloth weighted front / back instead of left / right. It is every new woman's skirt.
+**Then the table's steps 2–6** (Midwood's avenues, the rest of Midwood, Coney, Lakewood, Manhattan): estimates below, unchanged; the people's column is done.
 
 ---
 
