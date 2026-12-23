@@ -66,9 +66,9 @@ const keep = () => safe(() => JSON.parse(localStorage.getItem(KEY) || "{}"), {})
 const save = o => safe(() => localStorage.setItem(KEY, JSON.stringify(Object.assign(keep(), o))));
 /** The classroom's phone on loan (features/appschool) runs what she makes by hand, nothing else. */
 const lent = () => !!(H && H.loaned && H.loaned());
-/** What she reads before her first one. The owner (2026-12-23) wants no company's name in the game: it stands in privacy.html. The iPhone app
- *  keeps it, in one short sentence: Apple's rule 5.1.2(i) (say WHICH third party's AI gets what she types, and ask first). */
-export const noticeLine = iphone => "What you type goes to a computer far away, and it writes the app. It doesn't know your name." + (iphone ? " The computer is Anthropic's Claude." : "");
+/** The owner (2026-12-23): no disclaimer in the game, only "Don't type anything personal." under the box (who writes the app stands in privacy.html).
+ *  The iPhone app alone still asks once, in one sentence: Apple's rule 5.1.2(i) (say WHICH third party's AI gets what she types, and ask first). */
+export const askFirst = (iphone = inApp()) => (iphone && !keep().ok ? "What you type goes to Anthropic's Claude, and it writes the app." : "");
 /** Is there a "Describe it" on this phone right now? (unknown = no) */
 export const live = () => !!(DESCRIBE.on && !lent() && AI.cfg && base() && me());
 /** Ask the relay, once in a while: the folder calls it each time it is drawn. */
@@ -174,8 +174,8 @@ function pageHtml() {
             btn("Stop", "stop", "b-quiet") + `<p class="pa-t s-dim s-center">You can do something else. It will wait for you in Apps.</p>`;
     }
     if (M.named === false) return `<p class="pa-sec">Describe it</p><p class="pa-t">Pick a username first. Then come back and say what app you want.</p>` + btn("Back to Apps", "home", "b-primary");
-    if (!keep().ok) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the phone writes it</b><small>You get an app you can run and change</small></span></div>` +
-        `<p class="pa-t">${noticeLine(inApp())}</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
+    if (askFirst()) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the phone writes it</b><small>You get an app you can run and change</small></span></div>` +
+        `<p class="pa-t">${askFirst()}</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
     const from = d ? "Change " + d.name : "Describe your app"; let h = `<p class="pa-sec">${esc(from)}</p>` + (d && left !== 0 ? `<p class="pa-t s-dim">It stays the same app, with your change in it.</p>` : "");
     if (AI.note) h += `<div class="lp-card" id="paSaid"><b>${esc(AI.note)}</b></div>`;
     if (left === 0) {
@@ -189,7 +189,7 @@ function pageHtml() {
     }
     const egs = d ? pickN(CHANGES, 3, seed) : pickN(EGS, 3, seed);
     h += `<textarea class="pw-say nav" id="paSay" maxlength="${(AI.cfg && AI.cfg.wish) || 400}" rows="3" placeholder="${d ? "What should be different?" : "What should your app do?"}" enterkeyhint="done" autocapitalize="sentences">${esc(AI.text)}</textarea>`;
-    h += btn(d ? "Change it" : "Make it", "go", "b-primary");
+    h += `<p class="pa-t s-dim s-center" id="paOwn">Don't type anything personal.</p>` + btn(d ? "Change it" : "Make it", "go", "b-primary");
     h += `<p class="pa-sec">For example</p>` + egs.map(s => `<button class="btn pw-eg1" data-eg="${esc(s)}">${esc(s)}</button>`).join("");
     return h + (left != null ? `<p class="pa-t s-dim s-center" id="paLeft">${left} ${left === 1 ? "try" : "tries"} left today. One that doesn't work out is free.</p>` : "");
 }

@@ -47,9 +47,10 @@ module.exports = {
       await tap(`[data-new="say"]`); await wait(`/username first|personal/.test(document.getElementById("lpApp").textContent)`, "the page"); t.check("no username yet: it says so, plainly", /Pick a username first/.test(await body()));
       const me = await g(`({ pid: ctx.player.id(), sec: ctx.player.secret() })`), P = (p, b) => fetch(HTTP + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json());
       await P("/acct/hello", me); const nm = await P("/acct/name", { ...me, name: "KugelFan" }); t.check("(a username)", nm.ok, JSON.stringify(nm));
-      await newPage(); await tap(`[data-new="say"]`); await wait(`/computer far away/.test(document.getElementById("lpApp").textContent)`, "the notice");
-      t.check("before the first one: who reads it, and nothing personal", /goes to a computer far away/.test(await body()) && !/Anthropic|Claude/.test(await body()) && /Anthropic's Claude/.test(await g(`${PG}.AI.noticeLine(true)`)) && /Don't type anything personal/.test(await body()) && !await q("#paSay")); await t.shot("notice"); t.check("…and fits", !await fits(), await fits());
-      await tap(`[data-say="ok"]`); t.check("then the box, three examples to tap, and how many are left", !!await t.L(`!!document.querySelector("#paSay")`) && await t.L(`document.querySelectorAll("[data-eg]").length`) === 3 && /4 tries left today/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("box"); t.check("…and fits", !await fits(), await fits());
+      await newPage(); await tap(`[data-new="say"]`); await wait(`!!document.querySelector("#paSay")`, "the box");
+      t.check("no disclaimer in the game, one line under the box: nothing personal", /^Don't type anything personal\.$/.test(await q("#paOwn") || "") && !/Anthropic|Claude|computer far/.test(await body()));
+      t.check("the iPhone app alone asks once and says who writes it (Apple's 5.1.2)", /Anthropic's Claude/.test(await g(`${PG}.AI.askFirst(true)`)) && await g(`${PG}.AI.askFirst(false)`) === "");
+      t.check("the box, three examples to tap, and how many are left", !!await t.L(`!!document.querySelector("#paSay")`) && await t.L(`document.querySelectorAll("[data-eg]").length`) === 3 && /4 tries left today/.test(await q("#paLeft") || ""), await q("#paLeft")); await t.shot("box"); t.check("…and fits", !await fits(), await fits());
     });
     await step("a build", async () => {
       await tap(`[data-eg]`); t.check("an example fills the box", (await t.L(`document.querySelector("#paSay").value`)).length > 10);

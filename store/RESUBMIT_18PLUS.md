@@ -229,6 +229,6 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 2. **App Privacy**: Other User Content also covers "the sentence a player types to have an in-game app written": purpose *App Functionality*,
    **not linked** to the user (no name, number or device is sent with it), **not used for tracking**. It is shared with a third party (Anthropic).
 3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the iPhone app shows a screen before the first use that names Anthropic's
-   Claude, with "OK" and "Not now" (the website's says "a computer far away": owner, 2026-12-23; `describe.js › noticeLine`). Don't take the name out of the app. Nothing is sent before OK.
+   Claude, with "OK" and "Not now" (the website has no such screen: owner, 2026-12-23; `describe.js › askFirst`). Don't take the name out of the app. Nothing is sent before OK.
 4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
 5. **Ads**: the same rewarded ad as now, by her own tap, gives five more tries and never coins (`WORLD.appsAiAds`).
