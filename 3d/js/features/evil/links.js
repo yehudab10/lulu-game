@@ -38,4 +38,13 @@ on("evil:dial", e => {
     r.leak = 1; r.heat = Math.min(100, r.heat + 10); save(); log("leak", { id: e.id });
     try { ctx.phone.text({ from: `🗂️ ${m.name || "Your secretary"}`, emoji: "🗂️", color: "#6A4C93", thread: "evil:secretary", title: m.name || "Your secretary", need: true, msg: `Somebody very nice from ${SCHEMES[e.id].detective.of} called. We had a lovely talk! She asked what you do all day. I told her!` }); } catch (x) { /* */ }
 });
+/** 💻 What stays in her computer when she got away with it (features/computer › the small door to the raid; does nothing without it): sold or shut in time, once a scheme.
+ *  Everybody got their money back = nothing to find. A court that has dealt with it = answered. */
+const NOTE = { cure: "The real recipe: pickle juice", holes: "A map of the holes, with dates", loans: "Page nine, unglued", aunts: "The chart. It's a triangle", geese: "A list of the geese. One goose", cells: "A law, handwritten, still wet", balloons: "Two order books, one hedge", potatoes: "4,209 potatoes, by name", retreat: "31 sets of keys, in a list" };
+on("evil:end", e => {
+    if (e.how !== "sold" && e.how !== "closed") return;
+    const n = e.gross | 0; if (n < 150) return;
+    try { ctx.computer?.evidence?.add({ what: NOTE[e.id], weight: n > 900 ? 3 : n > 400 ? 2 : 1, by: "evil", fed: /^WIRE FRAUD/.test(CHARGE[e.id]) }); } catch (x) { console.warn("[evil] evidence", x); }
+});
+on("law:verdict", e => { const L = Object.values(CHARGE); if (e && (e.fine > 0 || /jail|guilty|fine/i.test(e.verdict)) && !/not|innocent|dismiss/i.test(e.verdict) && (e.charges || []).some(c => L.includes(c))) try { ctx.computer?.evidence?.answered("evil"); } catch (x) { /* no computer */ } });
 export { CHARGE };

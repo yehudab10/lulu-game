@@ -1,0 +1,41 @@
+// features/evil/balloons.js — 🎈 NEUTRAL BALLOONS, every word of it (pure). Two houses, one hedge, a feud about nothing, and one person who sells the ammunition to both. It's water.
+const M = "npcMan", W = "npcWoman", P = (key, name, Top, Bottom, Hair, open) => ({ key, name, colors: { Top, Bottom, Hair }, open });
+export const BALLOONS = {
+    id: "balloons", emoji: "🎈", icon: "balloon", name: "Neutral Balloons", pal: ["#E6F4FB", "#5E7C8A", "#0288D1"], plate: ["#01579B", "#FF8A80"],
+    pitch: "The Kvatches and the Plotzkers haven't spoken in nine years. It's about a hedge. You sell one side a water balloon. Then you walk across the street. …You see it? BEAUTIFUL.",
+    signs: ["NEUTRAL BALLOONS", "NEUTRAL BALLOONS", "THEY'RE FILLING THEIRS NOW", "HE CALLED YOU SHORT", "PEACE IS BAD FOR THE HEDGE"],
+    subs: ["for picnics", "we don't take sides", "we take BOTH sides", "we heard it from him. ask him", "now with a rope and a bucket"],
+    who: P(M, "Shmulik the Neutral", "#0288D1", "#37474F", "#4E342E"),
+    hi: ["I'm neutral. I hate them both exactly the same.", "Do you know what the feud's about? Nobody does. There was a lawnmower. Or a lawyer.", "I keep two order books. I keep them on separate shelves, so they don't start."],
+    empty: "Nobody's throwing anything. I heard one of them say \"good morning\" today. Over the HEDGE. Lulu. Do something.",
+    sells: ["Mrs. Kvatch took forty. For a \"birthday\". She was already wet.", "Mr. Plotzker wants to know what SHE bought. I said, I couldn't possibly. Forty.", "They want a bigger one. A bigger one than the other one's bigger one.", "He paid in wet coins. I dried them on her order."],
+    dial: ["Small ones. Round. My uncle has one in the bath.", "Family size. There's a handle.", "We tell each side what the other side said. We make up what the other side said.", "We sell him the balloon, and we sell her the umbrella, and we sell him what goes through umbrellas.", "It's not a balloon anymore. It's a WEATHER."],
+    work: { label: "Make the delivery", done: ["You're dry! Nobody's ever come back dry! Which side are you ON?", "Both houses? In one trip? They'll be at it till Thursday."], step: "delivery" },
+    turn: { label: "Sell them a peace treaty", ask: "I've been thinking about peace. We print a treaty. Very fancy. We sell it to both of them. On page two it says whose hedge it is. In HIS copy it's his. In HER copy…",
+        done: "{n} for the paper with the gold edge. They signed! They shook hands! Then they turned to page two. I've never sold so many balloons in an afternoon.", front: "TREATIES · WHILE THEY LAST", later: "The house across the street wants in. They don't have a hedge. I'm selling them a hedge." },
+    detective: { key: M, name: "Mr. Trocken", colors: { Top: "#F9A825", Bottom: "#455A64", Hair: "#5D4037" }, emoji: "☂️", of: "the Bureau of Puddles",
+        near: ["I'm from the Bureau of Puddles. It hasn't rained since Tuesday. I'm standing in a lake.", "I've been hit twice. Once from each side. The balloons had the same LABEL."],
+        ask: "Mr. Trocken, Bureau of Puddles. I found this on my hat. It says \"Neutral\". Would you call this neutral?",
+        a: ["\"It's a coincidence.\"", "\"I sell to both.\"", "\"Have a fruit basket.\""], r: ["A coincidence. Thirty-one coincidences. I'm going to wring them out and count them.", "To BOTH? You just SAY it? …I've been wet for nine days, and that's the first dry sentence I've heard.", "Grapes! …They look like very small balloons. I'm sorry. I'm not well. Thank you."], bad: "A melon. It's… it's full of WATER. You hollowed out a MELON. That goes in the file, when the file's dry." },
+    visitors: [
+        P(W, "Mrs. Kvatch", "#C62828", "#37474F", "#6D4C41", "You told me he said I'm loud. He says he never SAID that. I asked him. I asked him from my roof. He heard me fine!"),
+        P(M, "Mr. Plotzker", "#2E7D32", "#263238", "#9E9E9E", "I opened her treaty. It's MY hedge in mine. It's HER hedge in hers. You sold us the same hedge! We've been watering each other for a week!"),
+        P(M, "The mailman's brother", "#5C6BC0", "#263238", "#424242", "I cover the block for my brother. I delivered nine letters and a gas bill. They're soup. I delivered SOUP."),
+        P(W, "Mrs. Nass from the corner", "#00838F", "#455A64", "#4E342E", "I'm not in the feud! I live at the CORNER! I hung out my laundry on Sunday. It's been getting washed ever since."),
+        P(M, "Mr. Hecker the gardener", "#7CB342", "#4E342E", "#8D6E63", "That hedge was four feet tall. It's had so much water it's on the ROOF. It wants the attic."),
+        P(W, "Tzirel with the hair", "#D81B60", "#263238", "#212121", "I had my hair done. Two hours. I walked past the hedge. …THIS is what it looks like now. I look like a sad dog."),
+    ],
+    tenant: "You own the house I live in, and you sold the lady next door what came through my WINDOW! Do I call the landlord? You ARE the landlord! Bring a mop!",
+    again: { refund: "My coins, back, and DRY? …I should go tell him. No! I'm not talking to him. …I'll write him a note.", sorry: "You're sorry. Say it louder. He should hear it too. NOT for him! For ME!", blame: "I should have DUCKED? …You know who ducks? HE ducks! I'm telling everybody what you are!", sell: "A bigger one? …How big? …Does he have one? …Don't tell me. Give me two." },
+    letter: ["Dear Neighbor (Side A or Side B, please circle),", "We hear that you were hit. We're so sorry. The other side bought the deluxe.", "Your neighbor would like you to know nothing. We thought you should know that.", "This offer is the same as the one across the hedge. Theirs is bigger."],
+    song: ["♪ He said, she said, who can say?", "Buy a balloon and throw it that way!", "She said, he said, isn't it grand?", "I've got a coin in either hand! ♪"],
+    ends: {
+        raid: { plate: ["CLOSED TO DRY OUT", "Bureau of Puddles"], text: "Mr. Trocken put both order books on one table. They touched. He read them out, one line from each. By line four the whole block was laughing. At US.", scene: "Mr. Trocken opens the shop's back door. There's one balloon left. It's the size of a cow. He gives Lulu the string. He gives Mrs. Kvatch the pin." },
+        mob: { plate: ["BOTH SIDES TOOK IT", "together!"], text: "They came TOGETHER. The Kvatches and the Plotzkers. Arm in arm. They found out it was us. Nine years, and all it took was somebody to hate more. They took the hose, the shelves, everything. They SHARED it." },
+        sold: { plate: ["GLOBAL GRUDGE", "someone said something"], text: "Global Grudge bought us. They don't do balloons. They do \"what people say behind your back\". They already told me what YOU said. I didn't know you felt that way.", ask: "Hello! Global Grudge. Two customers who can never stop! {n} coins. And between us? The other buyer called you cheap. There's no other buyer. You see how it works?" },
+        closed: { plate: ["NO COMMENT", "on either side"], text: "I burned nothing, I told nobody, I put one order book in each river. I passed the hedge this morning. It was quiet. It was AWFUL." },
+        sorry: { plate: ["WE'RE SORRY", "he never called you short"], text: "You stood on the hedge and read out everything you'd made up. Then Mrs. Kvatch laughed. Then he laughed. They're having coffee. In the hedge. There's room, it's enormous." },
+    },
+    tale: "sold water balloons to both sides of the same hedge",
+};
+export const RUN = { hint: "Lean left and right. Watch the shadows", from: ["That's for the HEDGE!", "Tell him THIS!", "NINE YEARS!", "Short?! WHO'S short?!", "And your LAWNMOWER!"], hit: ["*splosh* I'm NEUTRAL!", "*splosh* I SOLD you that!", "*splosh* In my EAR!"], half: ["Forty for you. He said to say you throw like a noodle.", "One crate down. Now across the hedge."], done: ["Delivered. Both sides. I should get a medal. A wet one."] };

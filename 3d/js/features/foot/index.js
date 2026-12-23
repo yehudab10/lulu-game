@@ -919,6 +919,7 @@ function updateScript(dt, P) {
     scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
+    if (handBtn && sc.hand && sc.handWord) { const html = `👉<small>${sc.handWord}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 
@@ -927,9 +928,12 @@ function frameYaw() {
     const c = ctx.cam && ctx.cam.free;
     return c && F.camFree ? c.yaw : F.h;
 }
+/** A card is up (a letter from the bank, a till): the pad is the card's. Its own press must not ALSO be hers: "Done" on the bank's letter pressed
+ *  the mailbox behind it, and the stick walked her down the street behind the card. (3 frames on: the press that closed it; interact() feeds the card) */
+function cardUp() { if (H.screenOpen()) F.cardF = ctx.frames; return F.cardF != null && ctx.frames - F.cardF < 4; }
 function walk(dt, P = {}) {
-    const L1 = F.lulu;
-    let mx = ctx.dialogOpen ? 0 : input.moveX, my = ctx.dialogOpen ? 0 : input.moveY;
+    const L1 = F.lulu, still = ctx.dialogOpen || cardUp();
+    let mx = still ? 0 : input.moveX, my = still ? 0 : input.moveY;
     let mag = Math.min(1, Math.hypot(mx, my));
     const running = input.boost || (input.device === "gamepad" && input.throttle > 0.5) || (input.device === "touch" && mag > 0.9);
     // the stick is relative to the CAMERA (up = away from it), as in any third-person game
@@ -960,7 +964,7 @@ function walk(dt, P = {}) {
     B.limit(F, near, dt);        // safety net just inside the fence (the old far fence in the town / a party)
     if (near.s < 4 && road() !== ctx.world.highway) { F.pos.x += Math.sin(near.h) * (4 - near.s); F.pos.z += Math.cos(near.h) * (4 - near.s); }
     // the jump (jump.js): up, over, onto — and the landing
-    const canJump = !ctx.dialogOpen && !(F.buskT > 0) && !H.screenOpen();
+    const canJump = !still && !(F.buskT > 0);
     const was = F.air;
     const ev = airStep(F, dt, P, g, canJump);
     if (ev === "jump") jumped();
@@ -2300,6 +2304,9 @@ function interact(P, dt = 1 / 60) {
     warmAhead();
     walkIn(dt);
     if (!F || F.handoff || ctx.state !== "footRun") return;     // (she just walked in)
+    // (…and nobody else gives a street card its presses: with a pad or a keyboard the bank's letter could not be closed. A feature whose card runs
+    //  a script of its own is in another phase: nothing is pressed twice)
+    if (cardUp()) { H.prompt(""); F.goDoor = null; if (H.screenOpen()) H.menuInput(P); return; }
     const reach = interactables();
     // (her very first start: how to walk comes first — "GO INSIDE" in the biggest button said the opposite of Ima. Pressed, it does what it always did)
     const hush = !P.interact && !!ctx.firstStart && ctx.firstStart(), pr = hush ? null : reach;

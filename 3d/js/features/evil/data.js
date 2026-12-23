@@ -4,7 +4,7 @@
 // (it is pickle juice, a shovel and a couch); no blood, no weapon. The joke is on the villain and on the small print, never on whoever fell for it.
 
 /** THE SWITCH: `on` the whole thing (`?evil=0` off for a page) · one per scheme. */
-export const SWITCH = { on: true, cure: true, holes: true, loans: true, aunts: true, geese: true };
+export const SWITCH = { on: true, cure: true, holes: true, loans: true, aunts: true, geese: true, cells: true, balloons: true, potatoes: true, retreat: true };
 export const ID = "evil";
 export const TOWN = "midwood";
 
@@ -29,18 +29,21 @@ export const TUNE = {
     raid: { from: 30, p: 0.075, pow: 1.4 },       // the investigator's file → the chance a beat that he knocks; 100 = he knocks
     mob: { from: 40, p: 0.08, pow: 1.4 },         // the customers' patience → the chance a beat that they come all together
     offer: { from: 45, p: 0.03, share: 0.3, min: 150, max: 700, heat: 70 },       // somebody bigger wants to buy it
-    name: { heat: 0.3, fine: 0.3, shy: 0.16, offer: 0.5, other: 0.5, caught: 2, mob: 1, closed: 1, sold: 1, sorry: -2, fade: 5, max: 6 },      // her name stays: every next scheme's file grows faster. `shy`: fewer walk in, `offer`: nobody pays much for a shop with her name on it, `other`: one more scheme open at the same time. −1 per `fade` played days
-    raidBack: 0.55,       // what the court takes back at once: a share of what she already took out of the till (the customers get it)
-    fine: 320,            // …and what the case costs her in the end (law's own fine + a cell), for the long run's arithmetic only
+    // her name: how well known she is, in general and for THIS kind of business (each kind has its own). What it does to the next one: `heat` the file grows faster, `shy` fewer walk
+    // in, `offer` nobody pays much for a shop with her name on it, `other` one more scheme open at the same time. What each end adds [in general, for the kind]; giving it all
+    // back clears the kind and `sorry` in general. Having paid people back while it ran takes up to `paid` off that. It fades by itself: −1 per `fade` played days, per `fadeKind`.
+    name: { heat: 0.3, fine: 0.2, shy: 0.16, offer: 0.4, other: 0.7, ends: { raid: [0.6, 1.6], mob: [0.5, 1.6], closed: [0.25, 1], sold: [0.25, 1.2] }, sorry: 2, paid: 0.6, fade: 2, fadeKind: 3, max: 6 },
+    raidBack: 0.3,       // what the court takes back at once: a share of what she already took out of the till (the customers get it)
+    fine: 240,            // …and what the case costs her in the end (law's own fine + a cell), for the long run's arithmetic only
     sorry: 0.75,          // giving it all back: this share of everything it ever took (she can't find everybody)
-    visit: { every: 6, refund: 14, calm: 9, blame: 6, wait: 5 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience
+    visit: { every: 6, refund: 14, calm: 9, blame: 6, quiet: -1.5, tells: 2, tellsAll: 4 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience; and to the file: whoever got the money back says nothing (`quiet`), whoever didn't goes over to the one with the notebook (`tells`; blamed or sold another: `tellsAll`; left standing there till the next one comes: `tells`)
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
     truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
-    start: { cure: 220, holes: 260, loans: 320, aunts: 280, geese: 300 },
+    start: { cure: 220, holes: 260, loans: 300, aunts: 280, geese: 300, cells: 300, balloons: 240, potatoes: 300, retreat: 300 },
 };
 
 /** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */
-export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)", aunts: "WIRE FRAUD (A TRIANGLE OF AUNTS)", geese: "CHARITY FRAUD (ONE GOOSE)" };
+export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)", aunts: "WIRE FRAUD (A TRIANGLE OF AUNTS)", geese: "CHARITY FRAUD (ONE GOOSE)", cells: "UNLAWFUL LOCKING (WITH A PILLOW)", balloons: "SELLING TO BOTH SIDES (WATER)", potatoes: "HOARDING (EVERY POTATO)", retreat: "WIRE FRAUD (31 MINIVANS)" };
 export const COURT = [
     { key: CHARGE.cure, weight: 3,
         cop: ["The bottle said it cures EVERYTHING, your honor. The small print said: except what you have.", "We tested it. It's a pickle's bathwater."],
@@ -72,4 +75,28 @@ export const COURT = [
         arg: "my client raised awareness, your honor. Look around. Everybody here is now aware.",
         prosecutor: ["Four percent went to shoes. The shoes went to the pond. The rest went to a chair. It massages.", "The prosecution calls the goose. …The prosecution asks for a towel."],
         judge: ["Is that goose in my chair? Somebody get… no, leave her. She was here first. Proceed."] },
+    { key: CHARGE.cells, weight: 3,
+        cop: ["We found eleven people, your honor. The charge sheet said \"humming\". One of them was asleep. It said \"humming, quietly\".", "She tried to give me a ticket for knocking."],
+        lulu: ["They had PILLOWS!", "It was a hotel with a very strong door!"],
+        arg: "my client offered a warm bed, your honor, and simply forgot which side the handle goes on.",
+        prosecutor: ["The defendant locked a man up for sitting. He's in the back row. He's afraid to sit.", "Exhibit B: a mint. Four coins. It's been in evidence a week. It's now worth thirty."],
+        judge: ["Everybody in this room will please hum. …Good. Now arrest ME. Proceed."] },
+    { key: CHARGE.balloons, weight: 2,
+        cop: ["Both families bought from the same shop, your honor. On the same day. With the same bucket.", "I went to calm them down. I have a towel now. I bring it everywhere."],
+        lulu: ["I was NEUTRAL! It's in the NAME!", "I never threw anything! I only sold, carried and suggested!"],
+        arg: "my client was the only person on that block who got along with everybody.",
+        prosecutor: ["Nine years over a hedge, your honor. The defendant watered it.", "I'd like to read from both order books. I'll need two voices."],
+        judge: ["The Kvatches will sit on the left, the Plotzkers on the right, and nobody will touch the water jug. Proceed."] },
+    { key: CHARGE.potatoes, weight: 2,
+        cop: ["Four thousand, two hundred and nine, your honor. We counted. Then we got hungry. Four thousand, one hundred and sixty.", "She had a guard on the turnips too. We asked why. She said, \"In case.\""],
+        lulu: ["I LIKE potatoes!", "I was saving them! From OIL!"],
+        arg: "my client is a collector, your honor. Some people have stamps.",
+        prosecutor: ["The whole town stood there with a hot pan, your honor. A hot, empty pan.", "The prosecution would like to show the court a picture of one. The prosecution was charged for the picture."],
+        judge: ["My wife made them out of zucchini. ZUCCHINI. The court will now hear the defendant, and the defendant had better be good."] },
+    { key: CHARGE.retreat, weight: 3,
+        cop: ["Thirty-one minivans behind the shop, your honor. All locked. All very relaxed.", "The victims won't get angry. I tried. They breathed at me."],
+        lulu: ["They LET GO! It's the name of the CLASS!", "Nobody made them sign! I only slid it, very slowly, while they weren't looking!"],
+        arg: "my client's customers say they've never felt lighter, your honor, and they are correct by about two tons each.",
+        prosecutor: ["The defendant said \"close your eyes\". The defendant did not say \"for the next four pages\".", "Exhibit C is a pen, your honor. Please don't pick it up. You'll own a driveway."],
+        judge: ["The court will breathe in. The court will breathe out. The court has checked, and it still has its keys. Proceed."] },
 ];
