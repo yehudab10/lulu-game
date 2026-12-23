@@ -37,7 +37,7 @@ const BT = {
     pay: [[70, 90], [85, 110], [100, 130], [115, 150], [130, 170]],
     uniform: [
         { id: "bt_polo", slot: "top", color: "#26A69A", name: "Session polo", icon: "👕", line: "Teal. It has been bubbled on. It will be bubbled on again." },
-        { id: "bt_skirt", slot: "skirt", color: "#37474F", name: "Floor-time skirt", icon: "👗", line: "Long, grey, and good for sitting on a rug for forty minutes." },
+        { id: "bt_skirt", slot: "skirt", color: "#37474F", name: "Floor-time skirt", icon: "👗", line: "Long, gray, and good for sitting on a rug for forty minutes." },
         { id: "bt_shoes", slot: "shoes", color: "#ECEFF1", name: "Quiet sneakers", icon: "👟", line: "White. They come off at the door. Every door." },
         { id: "bt_kit", slot: "acc", shape: "career_bt", color: "#FFB300", name: "Lanyard, clipboard and the toy bag", icon: "📋", line: "A badge with her name on it, a clipboard with a pen on a string, and a bag that rattles." },
     ],

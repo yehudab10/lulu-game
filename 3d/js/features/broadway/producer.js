@@ -30,7 +30,7 @@ export function part(P) { const wrong = [...P.a, ...P.z].filter(r => r[0] === "s
 
 /** Rows at Bluma's (onstage.js › bluma asks). */
 export function extras(rt) {
-    const out = [], b = box(), p = running(); if (b > 0) out.push([`My show's box · 💰${fmt(b)}`, () => collect(rt)]); if (p) out.push(["My show…", () => mine(rt)]); else out.push(["I want my OWN show", () => pitch(rt)]); return out;
+    const out = [], b = box(), p = running(); if (b > 0) out.push([`My show's box · ${fmt(b)} 💰`, () => collect(rt)]); if (p) out.push(["My show…", () => mine(rt)]); else out.push(["I want my OWN show", () => pitch(rt)]); return out;
 }
 const say = (rt, t, e = "🎩") => rt.say(WHO, t, { emoji: e });
 export function take() { const b = box(); if (b > 0) { S.prod.got += b; addCoins(b, "her show's box"); saveSoon(); emit("broadway:box", { coins: b }); } return b; }
@@ -41,10 +41,10 @@ async function pitch(rt) {
     if (ctx.scandal && ctx.scandal.herHeat && ctx.scandal.herHeat() > 0.55) return say(rt, "With your name in the paper like THAT? The seats would get up and leave. Let it blow over. Then we'll talk.", "📰");
     const o = {}, w = Math.floor(Date.now() / M.WEEK), off = (w * 5 + (S.puts || 0)) % PLAYS.length, L = [0, 1, 2].map(i => PLAYS[(off + i) % PLAYS.length]); await say(rt, `So you want to lose money in PUBLIC. Come, I've got a drawer. ${HINT[M.mood(Date.now())]}`);
     let i = await rt.choose(WHO, L.map(P => `${P.title}: ${P.say}`).join(" "), [...L.map(P => P.title), "Not now"], { emoji: "📜" }); if (!L[i]) return; const P = L[i]; o.id = P.id;
-    i = await rt.choose(WHO, "Who's the lead?", [...M.LEADS.map(l => l.name + (l.cost ? ` · 💰${l.cost}` : "")), "Not now"], { emoji: "🌟" }); if (!M.LEADS[i]) return; o.lead = i; await say(rt, M.LEADS[i].say);
-    i = await rt.choose(WHO, "What's on the stage?", [...M.SETS.map(l => `${l.name} · 💰${fmt(l.cost)}`), "Not now"], { emoji: "🔨" }); if (!M.SETS[i]) return; o.set = i;
-    i = await rt.choose(WHO, "And who do we tell?", [...M.NOISE.map(l => l.name + (l.cost ? ` · 💰${l.cost}` : "")), "Not now"], { emoji: "📣" }); if (!M.NOISE[i]) return; o.noise = i;
-    const cost = M.costOf(o), again = before(); i = await rt.choose(WHO, `${P.title}. That's ${fmt(cost)}.${again ? " They've already seen a lot of you this week, I'm just saying." : ""} The critic from the Shmooze has row C. He likes an envelope. He also likes writing about envelopes.`, [`Open it · 💰${fmt(cost)}`, `…and an envelope for the critic · 💰${fmt(cost + M.ENVELOPE.cost)}`, "Not now"], { emoji: "🧾" }); if (!(i === 0 || i === 1)) return;
+    i = await rt.choose(WHO, "Who's the lead?", [...M.LEADS.map(l => l.name + (l.cost ? ` · ${l.cost} 💰` : "")), "Not now"], { emoji: "🌟" }); if (!M.LEADS[i]) return; o.lead = i; await say(rt, M.LEADS[i].say);
+    i = await rt.choose(WHO, "What's on the stage?", [...M.SETS.map(l => `${l.name} · ${fmt(l.cost)} 💰`), "Not now"], { emoji: "🔨" }); if (!M.SETS[i]) return; o.set = i;
+    i = await rt.choose(WHO, "And who do we tell?", [...M.NOISE.map(l => l.name + (l.cost ? ` · ${l.cost} 💰` : "")), "Not now"], { emoji: "📣" }); if (!M.NOISE[i]) return; o.noise = i;
+    const cost = M.costOf(o), again = before(); i = await rt.choose(WHO, `${P.title}. That's ${fmt(cost)}.${again ? " They've already seen a lot of you this week, I'm just saying." : ""} The critic from the Shmooze has row C. He likes an envelope. He also likes writing about envelopes.`, [`Open it · ${fmt(cost)} 💰`, `…and an envelope for the critic · ${fmt(cost + M.ENVELOPE.cost)} 💰`, "Not now"], { emoji: "🧾" }); if (!(i === 0 || i === 1)) return;
     if (!rt.pay(cost + (i ? M.ENVELOPE.cost : 0))) return say(rt, "With THAT? With that I can give you the curtain. Closed."); if (i) o.env = 1; return opening(rt, o);
 }
 const before = () => (S.opens || (S.opens = [])).filter(t => Date.now() - t < M.WEEK).length;
@@ -80,7 +80,7 @@ export function trick(id) {
 async function mine(rt) {
     const p = running(); if (!p) return; const P = row(p.id), d = M.days(p.at, Date.now()), i = await rt.choose(WHO, `${P.title}. Night ${d + 1}. ${d < 3 ? "They're still coming." : d < 8 ? "The back's a little empty. We call it airy." : "Last night there were nine. One was asleep. One was me."}`, [M.LEADS[p.lead].id === "me" ? "I'll go on tonight" : "Who else needs to know about this?", "The other paperwork…", "Not now"], { emoji: "🎩" });
     if (i === 0) { if (M.LEADS[p.lead].id !== "me") return say(rt, "Everybody who's coming knows. It's the others I can't reach."); mount(p); return Stage.goOn(rt, { show: "hers", rung: Math.max(2, Stage.car().r), part: part(P) }); }
-    if (i !== 1) return; const j = await rt.choose(WHO, "I don't know anything. I'm only going to list some things I don't know.", ["Print row C twice", "Sell out an empty house", `A box for somebody important · 💰${M.BOX.cost}`, "Not now"], { emoji: "🤫" });
+    if (i !== 1) return; const j = await rt.choose(WHO, "I don't know anything. I'm only going to list some things I don't know.", ["Print row C twice", "Sell out an empty house", `A box for somebody important · ${M.BOX.cost} 💰`, "Not now"], { emoji: "🤫" });
     if (j === 0 || j === 1) { const id = j ? "empty" : "fakes", r = trick(id); if (r.ok) return say(rt, j ? `A man I've never met bought every seat. Nobody came. Best audience we ever had. ${r.coins} for you.` : `Two Mr. Kleins in one chair. They're cousins now. ${r.coins} for you.`, "💰"); if (r.spared) return say(rt, "There was a man at the door with a badge. Then his PHONE rang, and he saluted it, and he left. Who do you know?!", "📞"); SFX.gong && SFX.gong(); return say(rt, `${j ? "They counted the coats. There were no coats." : "Two Mr. Kleins. Not cousins. Row C is a BOXING ring."} We're closed, there's a fine, it's ${fmt(r.cost)}, and you're in the paper.`, "🚨"); }
     if (j === 2) { if (!rt.pay(M.BOX.cost)) return say(rt, "A box costs what a box costs. Even for a favor."); if (roll() < M.BOX.seen) { shame("WHO WAS IN LULU'S BOX? THE CAPTAIN SAYS HE LIKES THE THEATER"); return say(rt, "He came. He laughed. He also got photographed. Tomorrow you're both on page one.", "📸"); } S.owed = 1; saveSoon(); if (ctx.law && ctx.law.wanted > 0 && !ctx.law.chasing && ctx.law.clearHeat) { S.owed = 0; ctx.law.clearHeat("🎭 The captain loved the second act. He's forgotten what he was looking for."); } return say(rt, `Captain Ostrow. Second act, he CRIED. ${S.owed ? "He says if anything ever comes up with the… counting, it'll get lost." : "He says he's forgotten what he was looking for."}`, "🎖️"); }
 }

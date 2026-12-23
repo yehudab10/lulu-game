@@ -152,7 +152,7 @@ function build(rt) {
     }
     // ── hotspots ──
     rt.hot({ id: "fridge", x: kx + 1.0, z: bz + 1.2, r: 1.0, label: "🧊 The fridge", action: r => r.say("Lulu", owner ? pick(["One pickle. My pickle. In MY fridge.", "Empty! Like my bank account. But in a fun way.", "It hums. We're friends now."]) : pick(["The sellers left a kugel. Is that… a sign? It's a sign.", "Seltzer, ketchup and one mysterious jar. A classic."]), { emoji: "🧊" }) });
-    rt.hot({ id: "window", x: lx - 2.2, z: bz + 0.9, r: 1.0, label: "🪟 Look out the window", action: r => r.say("Lulu", pick(["The neighbours are watching me look at them. Mutual. Healthy.", "A view of the street! And a man walking a very small dog. Charming.", rec && rec.nbLine ? "I can see the neighbours from here. Oh. OH. That's what she meant." : "Trees! A tree. One tree. Love it."]), { emoji: "🪟" }) });
+    rt.hot({ id: "window", x: lx - 2.2, z: bz + 0.9, r: 1.0, label: "🪟 Look out the window", action: r => r.say("Lulu", pick(["The neighbors are watching me look at them. Mutual. Healthy.", "A view of the street! And a man walking a very small dog. Charming.", rec && rec.nbLine ? "I can see the neighbors from here. Oh. OH. That's what she meant." : "Trees! A tree. One tree. Love it."]), { emoji: "🪟" }) });
     // ci/hometown's home start: "start my day here" (opt-in; the family house stays the default — dinner is at Ima's)
     if (owner && !visit && !V.tenant && rec && ctx.home && ctx.home.setStartAt) {
         const isBase = () => { const st = ctx.home.startAt; return !!(st && st.key === rec.id); };

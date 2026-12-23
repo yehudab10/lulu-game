@@ -18,7 +18,7 @@ import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { TENANTS } from "../realestate/data.js";
-import { PEOPLE, BLIMA, HANDYMAN, ASK, LAPSE, LEFT, SETTLED } from "./people.js";
+import { PEOPLE, BLIMA, HANDYMAN, ASK, LAPSE, LEFT, SETTLED, HAIL } from "./people.js";
 import { HER, MOVES, AUCTION, LAPSED, RUMOR } from "./rival.js";
 import { TUNE, blankHome, settle, pickNext, rivalMove, rivalLimit, rivalBid, overpaid, h01 } from "./rules.js";
 import { POSTS, OWNS } from "./posts.js";
@@ -250,7 +250,7 @@ const recOf = o => (o && String(o.home)[0] === "@" ? postRec(o.home) : o && ctx.
 function castOf(o) {
     if (o.kind === "rival") return o.id === "auction" ? [{ name: AUCTION.who, key: "npcWoman", colors: { Top: "#B71C1C", Bottom: "#263238", Hair: "#5D4037" }, hi: AUCTION.hi }, Object.assign({ hi: "" }, HER)] : [Object.assign({ hi: MOVES[o.id].hi }, HER)];
     const T = lookOf(who(o.home)), c = chapterOf(o.home);
-    return T && c ? [{ name: nameOf(who(o.home)), emoji: T.emoji, key: T.key, colors: T.colors, hi: c.porch }] : [];
+    return T && c ? [{ name: nameOf(who(o.home)), emoji: T.emoji, key: T.key, colors: T.colors, hi: HAIL[Math.floor(h01(`${o.home}|${o.id}`) * HAIL.length)] }] : [];
 }
 function dropPerson() { if (W.p) for (const c of W.p) c.p.obj.removeFromParent(); W.p = null; W.key = ""; W.at = null; }
 function stand() {
@@ -283,25 +283,27 @@ hook("prerender", dt => {
         if (i === 0 && !W.waved && d < 9 && !W.busy && !ctx.dialogOpen && c.c.hi) { W.waved = 1; ctx.foot.say(c.p.obj, c.c.hi, Math.max(3, c.c.hi.length / 17)); }
     }
 });
+const tall_ = () => (ctx.camera.aspect < 1 ? 52 : 46);
 /** Lulu stands still while they talk (the foot's own scene hold). */
 async function hold(at, fn) {
     if (W.busy || !ctx.foot || !ctx.foot.script) return;
     W.busy = true;
+    try { ctx.foot.clearSay(at.p.obj); } catch (e) { /* no bubble up */ }
     const sc = { done: false };
     const r = recOf(S.open), me = herPos();
     const ok = ctx.foot.script({
         update(dt, P, F) { if (F.lulu) { F.lulu.face(at.x, at.z, dt, 8); F.lulu.update(dt, { walk: 0 }); } return !sc.done; },
         // (both of them and the house, from the sidewalk: the free camera could be looking at the street, or sit in a hedge)
+        //  — from the street side, a little behind her: both faces in the picture, whichever way the two of them stand)
         camera(dt) {
-            const cam = ctx.camera; if (!r || !me) return false;
+            if (!r || !me) return false;
             if (!sc.cam) {
-                const look = new THREE.Vector3(), mx = (at.x + me.x) / 2, mz = (at.z + me.z) / 2, tall = cam.aspect < 1, s = (me.x - at.x) * r.ux + (me.z - at.z) * r.uz >= 0 ? 1 : -1, back = 1.5, along = tall ? 4.4 : 3.6;      // (along the sidewalk, never out where the cars are parked)
-                cam.getWorldDirection(look).multiplyScalar(6).add(cam.position);
-                sc.cam = { look, pos: new THREE.Vector3(mx + r.nx * back + r.ux * s * along, 1.95, mz + r.nz * back + r.uz * s * along), aim: new THREE.Vector3(mx - r.nx * 0.5, tall ? 0.75 : 0.95, mz - r.nz * 0.5) };
+                const tall = ctx.camera.aspect < 1, L3 = [at, me].concat((W.p || []).slice(1)), mx = L3.reduce((n, q) => n + q.x, 0) / L3.length, mz = L3.reduce((n, q) => n + q.z, 0) / L3.length, l = Math.hypot(me.x - at.x, me.z - at.z) || 1, px = (me.x - at.x) / l, pz = (me.z - at.z) / l;
+                const other = W.p && W.p[1], side = other ? 0 : TUNE.camSide;      // (the auction: three of them, so from straight across)
+                const o = -pz * r.nx + px * r.nz, k = Math.abs(o) > 0.25 ? Math.sign(o) : 1, back = (tall ? 4.7 : 3.5) + (other ? 0.9 : 0), c = Math.cos(side), s = Math.sin(side);
+                sc.cam = { pos: new THREE.Vector3(mx + (-pz * k * c + px * s) * back, tall ? 2.05 : 1.85, mz + (px * k * c + pz * s) * back), aim: new THREE.Vector3(mx, tall ? 0.7 : 0.95, mz), see: new THREE.Vector3(at.x, 1.2, at.z) };
             }
-            const k = 1 - Math.exp(-dt * 4);
-            cam.position.lerp(sc.cam.pos, k); sc.cam.look.lerp(sc.cam.aim, k); cam.lookAt(sc.cam.look);
-            if (ctx.cam && ctx.cam.state) ctx.cam.state.pos.copy(cam.position);
+            ctx.cam.cinematic(sc.cam.pos, sc.cam.aim, dt, 4, tall_(), { see: sc.cam.see });
             return true;
         },
         abort() { sc.done = true; },

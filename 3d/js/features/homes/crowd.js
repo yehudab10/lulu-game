@@ -438,21 +438,25 @@ function stepWalker(p, dt) {
 }
 
 /** Put a far-off walker / bike back on a sidewalk (street) 34–80 m from her, out of the way of the camera's middle. */
-function respawnNear(p, lp, _d) {
+export function respawnNear(p, lp, _d) {
     toLocalXZ(lp.x, lp.z);
     const cam = ctx.camera.position, fx = ctx.car ? Math.sin(ctx.car.h) : 0, fz = ctx.car ? Math.cos(ctx.car.h) : 1;
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 14; k++) {
         const st = PL.STREETS[Math.floor(RND() * PL.STREETS.length)];
         if (p.kind === "walker" && (st.walk - st.outer < 1.5 || noWalk(st))) continue;
         if (p.kind === "walker" && RND() > weightOf(st)) continue;          // (cfg.weights: a quieter street gets fewer back)
         const sc = streetCoords(st, _l.x, _l.z, {});
         if (Math.abs(sc.d) > TUNE.BACK[1]) continue;
         const off = (RND() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + RND() * (TUNE.BACK[1] - TUNE.BACK[0]));
-        const along = Math.max(st.a0 + 8, Math.min(st.a1 - 8, sc.along + off));
-        const side = RND() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? latFor(st) : 0;
+        // (past the street's end = not here: held AT the end, everybody sent back near it stood on one spot — a dozen people
+        //  marching in step at the end of every street she stood by, ci/polish-away)
+        const along = sc.along + off;
+        if (along < st.a0 + 8 || along > st.a1 - 8) continue;
+        const side = RND() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? latFor(st) + (RND() - 0.5) * 0.8 : 0;
         const pt = streetPoint(st, along, side * lat, _p), pw = toWorld(pt.x, pt.z, {}), wx = pw.x, wz = pw.z;
         const dl = Math.hypot(wx - lp.x, wz - lp.z);
         if (dl < TUNE.BACK[0] - 4 || dl > TUNE.BACK[1] + 12) continue;
+        if (p.kind === "walker" && C.peds.some(q => q !== p && Math.abs(q.x - wx) < 1.6 && Math.abs(q.z - wz) < 1.6)) continue;      // (nor on top of somebody)
         // not popping in right in front of the camera
         const cx = wx - cam.x, cz = wz - cam.z, cd = Math.hypot(cx, cz);
         if (cd < 50 && (cx * fx + cz * fz) / (cd || 1) > 0.5 && !sightBlocked(toLocal(cam.x, cam.z, _cl).x, _cl.z, pt.x, pt.z)) continue;

@@ -22,6 +22,7 @@ import { HALF_ROAD, SHOULDER, paved, pavedAt } from "../world.js";
 import { input, rumble, triggerRumble, glyph, setBrakePedal } from "../input.js";
 import * as A from "../audio.js";
 import * as H from "../hud.js";
+import { startModels } from "../models.js";
 
 export const MAX_HEARTS = 3;
 const SPEED_TRAP_MPH = 75;
@@ -60,6 +61,10 @@ export function resetRun(opts = {}) {
 
 /** Reset and start the 3-2-1 countdown. opts.mode = "cruise" | "story" | … */
 export function startRun(opts = {}) {
+    // (the title came up before the last few models were in — models.js › THE FIRST START. ▶ PLAY's gate has waited for all her street
+    //  needs; anything else started from the title — the Story Trip's Bubbe — waits for them here)
+    const late = ctx.state === "title" && opts.mode !== "cruise" && startModels();
+    if (late) { late.then(() => { if (ctx.state === "title") startRun(opts); }); return; }
     // (the run before this one ends here: Restart / a jail release bank it like quitting does)
     if (ctx.G.started && !ctx.G.ended) endRun("restart");
     resetRun(opts);

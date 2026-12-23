@@ -122,7 +122,7 @@ module.exports = {
         for (let i = 0; i < 40; i++) { await t.frames(1); if ((await curtain()).length) black++; }
         t.check(`${id}: going in shows no black curtain (${black} frames)`, black === 0);
         t.check(`${id}: inside city hall`, await inside());
-        t.check(`${id}: named for this town`, await room(`/${id === "lakewood" ? "LAKEWOOD CITY HALL" : "MIDWOOD BOROUGH HALL"}/.test(r.def.title)`));
+        t.check(`${id}: named for this town`, await room(`/${id === "lakewood" ? "LAKEWOOD CITY HALL" : "MIDWOOD CITY HALL"}/.test(r.def.title)`));
         await walkOut();
         t.check(`${id}: she's back on the street at city hall's own door`, await g(`(() => { const sp = ctx.cityhall.spot(), p = ctx.foot.pos; return !!sp && Math.hypot(sp.x - p.x, sp.z - p.z) < 7 && ctx.town.active; })()`));
         t.check(`${id}: no black curtain after`, (await curtain()).length === 0);

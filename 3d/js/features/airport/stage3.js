@@ -77,7 +77,7 @@ export function kerbPickup() {
             const p = A.debug.world(24, 193.5);
             if (p && isFinite(p.x) && isFinite(p.z)) return { x: p.x, z: p.z };
         }
-    } catch (e) { console.warn("[airport stage3] kerb", e); }
+    } catch (e) { console.warn("[airport stage3] curb", e); }
     return null;
 }
 

@@ -5,6 +5,7 @@
 //     the robbery she stopped, Ima about everything. Once per kind of person; news needs a moment to travel; it goes stale.
 //   • LEADS (leads.js): word of mouth. Somebody mentions a place she has never been → it goes on her 🗺️ Map (ctx.pins.discover),
 //     and the Map keeps the last few under "You heard about" until she's been.
+//   • FAVORS (favors.js): somebody in a room wants something from a place she's never been; she does it, tells them, they thank her.
 //  Where: 💬 SAY HI on the street · the person of the room she walks into (after connect's own rows) · Ima at home + at dinner ·
 //  a passer-by now and then (react's street line, its pace) · a caller on KVETCH 1450 · react's gossip (a deed with words).
 //  A tale costs nothing and pays nothing. Solo saves only; nothing in Dina's mode; `?talk=0` off; tests: &enable=…talk.
@@ -20,11 +21,12 @@ import { current } from "../interiors/engine.js";
 import { HOOKS as CROWD } from "../homes/crowd.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { TELL } from "../react/data.js";
-import { S as CS, C, debugLast, whenNear } from "./index.js";
+import { S as CS, C, debugLast, whenNear, thank } from "./index.js";
 import { TALES, byId, fill, fresh, pickTale } from "./tales.js";
 import { LEADS, leadById, pinOf, pickLead } from "./leads.js";
 import { init as initList } from "./list.js";
 import { pickStanding } from "./standing.js";
+import { FAVORS, TUNE as FT, pickFavor, carried, backPin } from "./favors.js";
 
 /** Tune here. */
 export const TUNE = {
@@ -45,10 +47,10 @@ export const TUNE = {
 const OFF = /[?&]talk=0/.test(location.search);
 if (!CS.talk || typeof CS.talk !== "object") CS.talk = {};
 const S = CS.talk;
-for (const [k, v] of Object.entries({ tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 })) if (S[k] == null || typeof S[k] !== typeof v || Array.isArray(v) !== Array.isArray(S[k])) S[k] = v;
+for (const [k, v] of Object.entries({ tales: [], told: {}, been: {}, stand: {}, favors: {}, hi: 0, rich: 0 })) if (S[k] == null || typeof S[k] !== typeof v || Array.isArray(v) !== Array.isArray(S[k])) S[k] = v;
 S.tales = S.tales.filter(r => r && byId(r.id));
 
-const K = { roomAt: -1e9, leadAt: -1e9, standAt: -1e9, last: null, log: [] };
+const K = { roomAt: -1e9, leadAt: -1e9, standAt: -1e9, favorAt: -1e9, last: null, log: [] };
 const now = () => Date.now();
 const live = () => !OFF && ctx.enabled("talk") && !(ctx.G && ctx.G.mode === "dina") && !/^dina/.test(ctx.state || "") && !(ctx.party && ctx.party.active);
 const roll = p => Math.random() < p;
@@ -109,11 +111,10 @@ function lead(kind, o = {}) {
     if (!p) return "";
     K.leadAt = ctx.time;
     const id = p.lead.id, pin = pinOf(p.lead, town), n = Object.keys(S.told).length;
-    let onMap = false;
-    try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); onMap = true; } } catch (e) { console.warn("[talk] pin", pin, e); }
+    const put = onMap(pin);
     S.told[id] = { at: now(), n: p.n + 1 }; saveSoon();
     note("lead", { id, kind, text: p.text, where: o.where || "" }); emit("talk:lead", { id, kind, where: o.where || "" });
-    return p.text + (onMap && n < 2 ? " I put it on your Map." : "");
+    return p.text + (put && n < 2 ? " I put it on your Map." : "");
 }
 /** Somebody who depends on her (a tenant, a customer, an employee…). → text | "" */
 function stand(kind, o = {}) {
@@ -124,6 +125,33 @@ function stand(kind, o = {}) {
     note("stand", { id: p.id, kind, text: p.text, where: o.where || "" }); emit("talk:said", { id: "stand:" + p.id, kind, where: o.where || "" });
     return p.text;
 }
+/** The person of this room has something for her (favors.js): they ask, or she's back and they want to hear. → text | "" */
+function favor(room, name, o = {}) {
+    const p = pickFavor({ room, book: S.favors, tier: tierNow(), c: LC, ask: !!o.ask && (o.force || (ctx.time - K.favorAt >= FT.gap && roll(FT.roll))) });
+    if (!p || (o.back && !p.back)) return "";
+    const f = p.f;
+    if (p.back) {
+        S.favors[f.id] = { st: "over", at: now() }; saveSoon();
+        thank(f.id, f.give, { name: name || f.by, line: `you ${f.did}`, place: "" });
+        note("favor", { id: f.id, st: "over", text: f.said }); emit("connect:favor", { id: f.id, st: "over", did: f.did });
+        return f.said;
+    }
+    K.favorAt = K.leadAt = ctx.time;
+    S.favors[f.id] = { st: "asked", at: now() }; saveSoon();
+    onMap(f.pin);
+    note("favor", { id: f.id, st: "asked", text: f.ask }); emit("connect:favor", { id: f.id, st: "asked" });
+    return f.ask;
+}
+const onMap = pin => { try { if (pin && ctx.pins && ctx.pins.get(pin)) { ctx.pins.discover(pin); return true; } } catch (e) { console.warn("[talk] pin", pin, e); } return false; };
+// (the moment itself, wherever it is; done before anybody asked = nobody asks)
+for (const f of FAVORS) on(f.on, e => {
+    if (!live() || (f.if && !f.if(e || {}))) return;
+    const b = S.favors[f.id];
+    S.been["fv:" + f.id] = 1; saveSoon();
+    if (!b || b.st !== "asked") return;
+    S.favors[f.id] = { st: "did", at: now() }; saveSoon();
+    note("favor", { id: f.id, st: "did" }); emit("connect:favor", { id: f.id, st: "did" });
+});
 /** What somebody of `kind` has to say to her right now: a tale first, else (o.lead) a lead. */
 function line(kind, o = {}) { return live() ? tale(kind, o) || (o.lead ? lead(kind, o) : "") : ""; }
 
@@ -172,11 +200,12 @@ on("earn:first", e => { if (e && /^(room|shop):/.test(e.key)) K.first = { key: e
 function voiceIn(rt, V) { for (const id of V[0]) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; } return null; }
 function speak(rt, V, t0, ima, force) {
     const L = debugLast();
-    if (!force && ((L && L.at >= t0) || (!ima && ctx.time - K.roomAt < TUNE.roomGap))) return "";       // (one person's one remark: connect's row had something better)
-    const who = voiceIn(rt, V);
+    const w0 = voiceIn(rt, V), back = w0 && favor(rt.def.id, w0.name, { back: true });      // (she's back with it: that can't wait for anything)
+    if (!force && !back && ((L && L.at >= t0) || (!ima && ctx.time - K.roomAt < TUNE.roomGap))) return "";       // (one person's one remark: connect's row had something better)
+    const who = w0;
     if (!who) return "";
     const room = rt.def.id, o = { room, here: V[2] ? `${ctx.town && ctx.town.active ? ctx.town.id : "midwood"}:${V[2]}` : "", where: room };
-    const t = (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
+    const t = back || (force || ima || roll(TUNE.roomTale) ? tale(V[1], o) : "") || favor(room, who.name, { ask: true }) || (ima || roll(TUNE.roomStand) ? stand(V[1], { where: room }) : "") || (roll(TUNE.roomLead) ? lead(V[1], o) : "");
     if (!t) return "";
     K.roomAt = ctx.time;
     try { rt.bubble(t, who.p.obj, secs(t), { hold: true }); } catch (x) { console.warn("[talk] bubble", x); }
@@ -210,8 +239,10 @@ on("boot", () => { try { initList(); } catch (e) { console.error("[talk] list", 
 function heard() {
     if (!live()) return [];
     const town = ctx.town && ctx.town.active ? ctx.town.id : "midwood";
-    return Object.entries(S.told).map(([id, t]) => ({ l: leadById(id), at: t.at })).filter(x => { try { return x.l && !x.l.done(LC); } catch (e) { return false; } })
-        .sort((a, b) => b.at - a.at).slice(0, TUNE.card).map(x => ({ id: x.l.id, name: x.l.name, hint: x.l.hint, pin: pinOf(x.l, town) }));
+    // (a favor she carries first; done: where they're waiting to hear)
+    const F = carried(S.favors).map(({ f, did }) => ({ id: "fv:" + f.id, name: did ? `Tell ${f.by}` : f.name, hint: did ? "you did it, they'll want to hear" : f.hint, pin: did ? backPin(f, town) : f.pin }));
+    return F.concat(Object.entries(S.told).map(([id, t]) => ({ l: leadById(id), at: t.at })).filter(x => { try { return x.l && !x.l.done(LC); } catch (e) { return false; } })
+        .sort((a, b) => b.at - a.at).slice(0, TUNE.card).map(x => ({ id: x.l.id, name: x.l.name, hint: x.l.hint, pin: pinOf(x.l, town) })));
 }
 css("talk", `
 .tk-head { display: flex; align-items: center; gap: 6px; }
@@ -235,11 +266,13 @@ MAP_EXTRAS.unshift({
 ctx.talk = {
     get on() { return live(); },
     line, tell, heard,
+    /** What she's doing for somebody → [{ f, did }] (favors.js). */
+    carrying: () => (live() ? carried(S.favors) : []),
     /** Is this news (the tale `id`, within `days`)? → its record | null */
     has(id, days = 5) { const r = S.tales.find(x => x.id === id); return r && now() - r.at < days * 86400000 ? r : null; },
     been: p => !!S.been[p],
     /** Has somebody of this kind a tale she hasn't heard from them yet? (nothing is said, nothing is marked) */
     waiting: kind => live() && !!tale(kind, { peek: true }),
-    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
-        reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, hi: 0, rich: 0 }); K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
+    debug: { S, K, TUNE, TALES, LEADS, VOICES, tale, lead, favor, FAVORS, tierNow, LC, stand, speak: (rt = current()) => (rt && VOICES[rt.def.id] ? speak(rt, VOICES[rt.def.id], now(), false, true) : ""),
+        reset() { Object.assign(S, { tales: [], told: {}, been: {}, stand: {}, favors: {}, hi: 0, rich: 0 }); K.favorAt = K.standAt = -1e9; K.roomAt = K.leadAt = -1e9; K.log.length = 0; K.last = null; saveSoon(); } },
 };

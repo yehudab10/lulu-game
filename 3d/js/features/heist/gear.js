@@ -160,14 +160,14 @@ export function flatTyres(dur = TG.flat) {
     else GEAR.flat.t = 0;
     ctx.G.noBoost = true;
     sfx.pop();
-    H.banner("<b>🛞 SPIKED!</b><small>flat tyres for a bit — no nitro</small>", 1800, { key: "heist:spikes", prio: 2 });
+    H.banner("<b>🛞 SPIKED!</b><small>flat tires for a bit — no nitro</small>", 1800, { key: "heist:spikes", prio: 2 });
     emit("heist:gear", { kind: "spikes", phase: "hit", via: "heist" });
 }
 function flatTick(dt) {
     const f = GEAR.flat;
     if (!f) return;
     f.t += dt;
-    if (f.t >= f.dur) { GEAR.flat = null; if (ctx.G) ctx.G.noBoost = f.noBoostWas; H.toast("🛞 Tyres are back!", "gold"); }
+    if (f.t >= f.dur) { GEAR.flat = null; if (ctx.G) ctx.G.noBoost = f.noBoostWas; H.toast("🛞 Tires are back!", "gold"); }
 }
 /** Is she slowed by spikes right now (ours or streets')? */
 export function isFlat() { return !!GEAR.flat || !!(ctx.streets && ctx.streets.flat); }

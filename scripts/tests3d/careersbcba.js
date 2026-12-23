@@ -94,15 +94,15 @@ module.exports = {
     const toBw = async (b, max = 40) => { for (let i = 0; i < max && await g(`${BW}.beat`) !== b; i++) { if (await hasOpts()) break; await next(); await t.frames(SHOTS ? 24 : 8); } };
 
     await step("the master's", async () => {
-      await useHot("registrar"); await pickOpt(/Enrol in a programme/);
+      await useHot("registrar"); await pickOpt(/Enroll in a program/);
       let o = await opts();
       t.check(`the catalogue has the Master's (${JSON.stringify(o)})`, o.some(x => /Master's in Behavior Analysis · 400/.test(x)));
-      await pickOpt(/Master's in Behavior Analysis/); await pickOpt(/Enrol · 400/);
+      await pickOpt(/Master's in Behavior Analysis/); await pickOpt(/Enroll · 400/);
       t.check(`without the certificate: one plain line, nothing charged (${(await dlgText()).slice(0, 60)})`, /for people with the certificate/.test(await dlgText()) && !await g(`${KO}.enrolled("abaMs")`));
       await closeAll();
       await g(`(() => { const sc = ${KD}.school(), t0 = ${D}.K.clock; sc.enrolled.abaCert = t0; for (const c of ["acro", "graph", "reinf", "ethics"]) sc.done[c] = { at: t0, grade: "A" }; sc.certs.abaCert = t0; return true; })()`);
       const c0 = await coins();
-      await useHot("registrar"); await pickOpt(/Enrol in a programme/); await pickOpt(/Master's in Behavior Analysis/); await pickOpt(/Enrol · 400/);
+      await useHot("registrar"); await pickOpt(/Enroll in a program/); await pickOpt(/Master's in Behavior Analysis/); await pickOpt(/Enroll · 400/);
       t.check(`with it: −400 (${c0} → ${await coins()}), enrolled, the first class named (${(await dlgText()).slice(0, 80)})`, await coins() === c0 - 400 && await g(`${KO}.enrolled("abaMs")`) && /Billing Codes/.test(await dlgText()));
       await closeAll();
       // one evening class, played (the hand-up kind, with the master's own slides)

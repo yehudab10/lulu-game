@@ -64,7 +64,7 @@ export const PLACES = {
     rug: { note: "a safe in the FLOOR, under the living-room rug", room: "living", peek: "🧶 Roll back the rug", line: "*rolls back the rug* …a little steel hatch in the floor. With a keypad. Fancy.", empty: ["*rolls back the rug* …floor. And a coin from 1987. Leaves it."] },
     fridgetop: { note: "a cookie tin with a padlock, on top of the fridge", room: "kitchen", peek: "🍪 Look on top of the fridge", line: "*on tiptoe* …a cookie tin. With a PADLOCK. Nobody padlocks cookies.", empty: ["*on tiptoe* …dust, and a birthday candle."] },
     cabinet: { note: "a cash box in the locked filing cabinet", room: "living", peek: "🗄️ Open a drawer", line: "*slides it open* …folders, folders… a CASH BOX. With little brass wheels.", empty: ["*slides it open* …folders. Just folders."] },
-    freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labelled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
+    freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labeled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
 };
 
 /** The inside clue spots (house.js surfaces): their label, and a nothing-to-see line for a house without a safe. */
@@ -138,7 +138,7 @@ export function takeOf(base, n, raw) {
 }
 
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
-export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
+export const KEEPSAKES = ["Bubbe's dentures, in a jar, labeled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
     "a lottery ticket from 2003 (\"just in case\")", "Abba's love letters. Forty of them. She closes the folder FAST.", "a coupon for 20 % off at the makolet. Expired. Treasured.",
     "a lock of hair from the first upsherin, in an envelope", "the warranty for the fridge, laminated", "a photo of the dog in a Purim costume (a hot dog)"];
 
@@ -161,10 +161,10 @@ export const TALK = {
         ask: ["*clipboard* Gas company! Routine check. I'll need… the meter. And your security details. For safety. Gas safety.", "Hi! Brooklyn Gas! We're updating our records — any new appliances? Safes? Gas-powered safes?"],
         miss: ["We're ELECTRIC.", "…the gas company wears a uniform. You're wearing pink.", "Funny, the gas company was here yesterday. Also in pink. Also YOU."] },
     survey: { label: "📋 \"Quick survey for the Kvetch!\"", odds: 0.3, best: { mom: 0.6, bubbe: 0.5 }, sus: 1,
-        ask: ["Quick survey for the Kvetch! Question one: what's your favourite date? Like on a calendar. Any special ones?", "Survey! Two minutes! What's the most important number in your life? For… science."],
+        ask: ["Quick survey for the Kvetch! Question one: what's your favorite date? Like on a calendar. Any special ones?", "Survey! Two minutes! What's the most important number in your life? For… science."],
         miss: ["I don't do surveys. Last time I did a survey I got a TIMESHARE.", "*closes the door a little* …two minutes is too many minutes."] },
     cousin: { label: "🧑‍🤝‍🧑 \"It's me — your long-lost cousin!\"", odds: 0.25, best: { bubbe: 0.75, zeidy: 0.75 }, sus: 1,
-        ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighbourhood… how's everyone? How's the family? Tell me all the dates!"],
+        ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighborhood… how's everyone? How's the family? Tell me all the dates!"],
         miss: ["…we don't HAVE an other side of the family.", "My cousins are all in Monsey. And they call first."] },
 };
 export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code (🍳 BASH.strike counts too)
@@ -207,7 +207,7 @@ export const LEAD = {
     // a neighbour's 💬 SAY HI with no safe of hers in the works: now and then names a real safe house close by
     neigh: ["The {name}s at {num}? They got a SAFE. Shmira Safes. The van was here a WEEK.", "You know the {name}s, {num} {street}? New safe. Mrs. {name} keeps saying \"don't tell anyone\" — to everyone.",
         "Between us: the {name}s at {num} have a safe. The installer parked on my lawn."],
-    neighNote: "🔎 A lead: the {name}s, {num} {street} — a safe (a neighbour says)",
+    neighNote: "🔎 A lead: the {name}s, {num} {street} — a safe (a neighbor says)",
     neighChance: 0.5,                                    // a SAY HI near a lead-able safe house (≤ 70 m): this often, once a real day a house
     neighR: 70,
 };

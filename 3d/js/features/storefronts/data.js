@@ -90,7 +90,7 @@ export const SHOPS = {
         act: { label: "🍣 A taste of the 'glatt California'", lines: ["Imitation crab. In a kosher place it's an imitation of an imitation. It's delicious.", "Sweet potato tempura roll. A classic. Like a kugel that went to Japan.", "A dab of wasabi. A big dab. She can see through time for a second."] },
         hours: "0-4 12-24; 5 11-14; 6 20.5-25", shabbos: "motzei", shut: "CLOSED — we open at noon (Motzei Shabbos: 40 minutes after havdala)" },
     "DISCOUNT KINGDOM": { sig: "deals", emoji: "🏷️", who: P(WOMAN, "Mrs. Rosen", { Top: "#ffb300", Bottom: "#5d4037" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
-        hi: ["Nothing is discounted. It's the NAME. It's branding.", "That's twenty off! Off of what? Off of more.", "Everything you see, we have in another colour. In the warehouse. Which is my sister's garage."],
+        hi: ["Nothing is discounted. It's the NAME. It's branding.", "That's twenty off! Off of what? Off of more.", "Everything you see, we have in another color. In the warehouse. Which is my sister's garage."],
         act: { label: "🔍 Browse the 'deals'", lines: ["A sign: 50% OFF. Underneath, a smaller sign: OF NOTHING.", "A toaster, a tallis bag, a lamp shaped like a fish. All the same price somehow.", "A price tag higher than the one at Avenue M Market. On the same thing. Proudly."] },
         hours: "0-4 10-20; 5 10-14", shut: "CLOSED — today's discount: 100%" },
     "GREENGROCER GARY": { emoji: "🥑", who: P(MAN, "Gary", { Top: "#558b2f", Bottom: "#33691e" }), pal: ["#f1f8e9", "#aed581", "#33691e"],
@@ -115,12 +115,12 @@ export const SHOPS = {
         act: { label: "🧦 Look in the lost-and-found", lines: ["Eleven thousand socks. One of them is hers. From 2019. She doesn't take it. It's happy here.", "A sock with a little embroidered Magen David. A sock with a dinosaur. A sock with a SECOND sock inside it.", "One glove. One mitten. One oven mitt. Dvora: 'We're branching out.'"] },
         hours: "0-4 0-24; 5 0-14; 6 20-24", shabbos: "motzei", shut: "CLOSED — the dryers are resting" },
     "PERL'S PARTY PLATTERS": { sig: "platters", list: "avem", sign: ["PERL'S PARTY PLATTERS", "serves 12 · feeds 40"], emoji: "🥗", who: P(WOMAN, "Perl", { Top: "#ef6c00", Bottom: "#4e342e" }), pal: ["#fff3e0", "#ffcc80", "#e65100"],
-        hi: ["A platter for a bris, a vort, a 'we're just having a few people over'. Same platter.", "It says serves 12. It's never served 12. It's served 40 and a neighbour.", "Fruit, fish, dips, a pineapple carved like a swan. The swan is extra."],
+        hi: ["A platter for a bris, a vort, a 'we're just having a few people over'. Same platter.", "It says serves 12. It's never served 12. It's served 40 and a neighbor.", "Fruit, fish, dips, a pineapple carved like a swan. The swan is extra."],
         act: { label: "🦢 Admire the pineapple swan", lines: ["The pineapple swan looks at her with dignity. Perl carved it in four minutes. She is a genius.", "'Can I order one?' 'You can't afford the swan,' Perl says kindly. 'Nobody can afford the swan.'", "Perl gives her a taste of the egg salad. It's the best egg salad in Brooklyn and Perl knows it."] },
         hours: "0-4 6-20; 5 6-13", shut: "CLOSED — catering a vort (they're always catering a vort)" },
     "TUTOR TOWN": { sig: "tutor", list: "avem", sign: ["TUTOR TOWN", "Gemara · SAT · parallel parking"], emoji: "📝", who: P(MAN, "Rabbi Doctor Stern", { Top: "#1a237e", Bottom: "#212121" }), pal: ["#e8eaf6", "#9fa8da", "#1a237e"],
         hi: ["We tutor everything. Gemara, chemistry, how to talk to your mother-in-law.", "Our parallel parking course has a 4% pass rate. In Brooklyn that's very high.", "The SAT? Easy. Finding parking for the SAT? That we can't teach."],
-        act: { label: "🚗 A free parallel-parking lesson", lines: ["He draws a diagram: two cars, a spot, and an arrow labelled 'PRAY'.", "'Mirror, signal, cut the wheel, and when in doubt — hazards.' He says this like a law of physics.", "'The secret,' he whispers, 'is to wait for someone to leave. Since 1962, nobody has.'"] },
+        act: { label: "🚗 A free parallel-parking lesson", lines: ["He draws a diagram: two cars, a spot, and an arrow labeled 'PRAY'.", "'Mirror, signal, cut the wheel, and when in doubt — hazards.' He says this like a law of physics.", "'The secret,' he whispers, 'is to wait for someone to leave. Since 1962, nobody has.'"] },
         hours: "0-4 15-24", shut: "CLOSED — tutoring starts after school (3 pm) and runs till the SAT is over" },
     "THE NOSH PIT": { sig: "nosh", list: "kh", sign: ["THE NOSH PIT", "snacks · nosh · more nosh"], emoji: "🍿", who: P(KID, "Yanky (Benny's nephew)", { Top: "#ff7043", Bottom: "#37474f" }), pal: ["#fff3e0", "#ffab91", "#d84315"],
         hi: ["Bissli! Bamba! A chocolate bar from a country you've never heard of!", "My uncle says I'm in charge. I'm eleven. I'm VERY in charge.", "We have the sour sticks. You know the ones. The ones that hurt."],
@@ -210,7 +210,7 @@ export const NAMED = {
 export const SOON = [
     "a store", "a FOURTH sushi place", "something with a long line", "nobody knows. not even us.", "another bank (no)",
     "a pizza place (the other pizza place is furious)", "a shop that sells only lulavs (in March)", "a gym (for the minivans)",
-    "your next favourite store", "a playground for adults (it's a bench)", "PARKING (just kidding)", "a store that's ALWAYS open (it's closed)",
+    "your next favorite store", "a playground for adults (it's a bench)", "PARKING (just kidding)", "a store that's ALWAYS open (it's closed)",
 ];
 /** The one long front kept for the bowling alley (another agent will build it): Midwood's Avenue M, the east end. */
 export const BOWLING = { town: "midwood", list: "avem", x0: 95, x1: 165, z0: -40, z1: -30, sign: ["COMING SOON: EAST MIDWOOD LANES", "strike while the iron is hot"],

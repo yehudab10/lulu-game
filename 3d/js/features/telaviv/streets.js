@@ -8,7 +8,8 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { toWorld, wH } from "../town/plan.js";
-import { Parts, mats, person } from "../jerusalem/geo.js";
+import { Parts, mats, person, nearOnly } from "../jerusalem/geo.js";
+import { Patches } from "../town/spill.js";
 import { solid, inTlv } from "./index.js";
 import { atlas, Boards } from "./signs.js";
 import { BOARDS } from "../town/towns/telaviv-lines.js";
@@ -56,7 +57,7 @@ export function addSeat(lx, lz, h, label, kind = "bench", o = {}) {
 function seatsHook() {
     if (seatsOn || !ctx.useit || !ctx.useit.seats) return;
     seatsOn = true;
-    ctx.useit.seats(() => (inTlv() ? SEATS : []));
+    ctx.useit.seats(() => (inTlv() ? SEATS.filter(s => !s.when || s.when()) : []));
 }
 
 const UMB = ["#FFFFFF", "#0288D1", "#FF7043", "#00897B", "#FBC02D", "#FFFFFF"];
@@ -89,7 +90,7 @@ function bench(P, x, z, h) {
 }
 
 // ── Rothschild's walk ──
-function rothschild(P, Bd) {
+function rothschild(P, Bd, Sm, L) {
     const Z0 = -337, Z1 = -128, HALF = 6.5;
     const gaps = [[-233, -217]];           // (Sheinkin crosses here)
     const inGap = z => gaps.some(([a, b]) => z > a && z < b);
@@ -104,11 +105,13 @@ function rothschild(P, Bd) {
         if (inGap(z) || Math.abs(z + 292) < 6 || Math.abs(z + 172) < 6) continue;
         for (const s of [-1, 1]) {
             ficus(P, s * 5.0, z, k++);
+            // (a string of little bulbs from tree to tree down both sides of the walk: the boulevard after dark)
+            if (Sm.bulbs && z + 9.5 < Z1 - 2 && !inGap(z + 9.5) && !inGap(z + 4.75)) for (let i = 0; i < 8; i++) { const u = i / 8; Sm.bulbs.sphere(0.075, s * 4.4, 3.55 - Math.sin(u * Math.PI) * 0.4, z + 9.5 * u, i % 3 ? "#FFE3A6" : "#FFD07A", { seg: 4 }); }
             // a bench between this tree and the next, facing the walk (every other gap: some are taken — people on them)
             const bz = z + 4.75;
             if (bz < Z1 - 2 && !inGap(bz)) {
-                bench(P, s * 3.95, bz, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-                if ((k + (s > 0 ? 1 : 0)) % 3 === 0) person(P, s * 3.85, bz, s > 0 ? -Math.PI / 2 : Math.PI / 2, { sit: true, y: 0.02, seed: 300 + k });
+                bench(Sm, s * 3.95, bz, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+                if ((k + (s > 0 ? 1 : 0)) % 3 === 0) person(Sm, s * 3.85, bz, s > 0 ? -Math.PI / 2 : Math.PI / 2, { sit: true, y: 0.02, seed: 300 + k });
                 else addSeat(s * 3.85, bz, s > 0 ? -Math.PI / 2 : Math.PI / 2, "🪑 SIT ON ROTHSCHILD");
             }
         }
@@ -120,16 +123,16 @@ function rothschild(P, Bd) {
         P.cyl(2.4, 2.1, 0.25, 0, 2.65, kz, "#FFFFFF", 14);
         P.cyl(0.4, 0.4, 0.6, 0, 3.05, kz, "#00695C", 8);
         Bd.add("kiosk", 2.6, 0.65, 0, 3.15, kz + 0.42, 0); Bd.add("kiosk", 2.6, 0.65, 0, 3.15, kz - 0.42, Math.PI);
-        solid(0, kz, 1.6, "kiosk");
-        for (const dz of [-4.2, 4.2, -7.0, 7.0]) cafeTable(P, (dz > 0 ? 0.3 : -0.3), kz + dz, 1 + ((i + Math.abs(dz)) | 0) % 3, 40 + i * 9 + Math.abs(dz) | 0, Math.abs(dz) < 5);
-        person(P, 0.0, kz + 1.6, 0, { seed: 70 + i, top: "#00695C" });                       // (in the queue)
-        person(P, 0.4, kz + 2.4, Math.PI, { seed: 71 + i, skirt: true });
+        solid(0, kz, 1.6, "kiosk"); L.disc(0, kz, 8.5, { k: 1 });
+        for (const dz of [-4.2, 4.2, -7.0, 7.0]) cafeTable(Sm, (dz > 0 ? 0.3 : -0.3), kz + dz, 1 + ((i + Math.abs(dz)) | 0) % 3, 40 + i * 9 + Math.abs(dz) | 0, Math.abs(dz) < 5);
+        person(Sm, 0.0, kz + 1.6, 0, { seed: 70 + i, top: "#00695C" });                       // (in the queue)
+        person(Sm, 0.4, kz + 2.4, Math.PI, { seed: 71 + i, skirt: true });
     });
 }
 
 // ── Dizengoff Square + its fountain ──
 const SQ = { x: 0, z: -110 };
-function square(P, Bd, group) {
+function square(P, Bd, group, Sm) {
     P.cyl(13.5, 13.5, 0.05, SQ.x, 0.055, SQ.z, "#E9E2D3", 36, FL);
     P.cyl(10.8, 10.8, 0.02, SQ.x, 0.085, SQ.z, "#CFC5B2", 36, FL);
     P.cyl(9.6, 9.6, 0.022, SQ.x, 0.09, SQ.z, "#E9E2D3", 36, FL);
@@ -142,14 +145,14 @@ function square(P, Bd, group) {
     for (let i = 0; i < 10; i++) {
         const a = i * Math.PI / 5 + Math.PI / 10, x = SQ.x + Math.sin(a) * 10.2, z = SQ.z + Math.cos(a) * 10.2;
         if (Math.abs(Math.sin(a)) < 0.2 || Math.abs(Math.cos(a)) < 0.2) continue;         // (the four ways in stay open)
-        bench(P, x, z, a + Math.PI);
-        if (i % 3 === 1) person(P, x - Math.sin(a) * 0.1, z - Math.cos(a) * 0.1, a + Math.PI, { sit: true, y: 0.02, seed: 500 + i });
+        bench(Sm, x, z, a + Math.PI);
+        if (i % 3 === 1) person(Sm, x - Math.sin(a) * 0.1, z - Math.cos(a) * 0.1, a + Math.PI, { sit: true, y: 0.02, seed: 500 + i });
         else addSeat(x - Math.sin(a) * 0.1, z - Math.cos(a) * 0.1, a + Math.PI, "🪑 SIT BY THE FOUNTAIN");
     }
     // the board on a low white wall at the square's south-east edge + people standing round, filming the show
     P.box(5.2, 1.1, 0.4, SQ.x + 9.4, 0.55, SQ.z + 9.4, "#FFFFFF", { ry: Math.PI / 4 });
     Bd.add("square", 4.4, 1.1, SQ.x + 9.4 - 0.15, 0.62, SQ.z + 9.4 - 0.15, Math.PI + Math.PI / 4);
-    for (let i = 0; i < 9; i++) { const a = -1.1 + i * 0.28, r = 6.2 + (i % 2) * 0.7; person(P, SQ.x + Math.sin(a) * r, SQ.z + Math.cos(a) * r, a + Math.PI, { seed: 520 + i, skirt: i % 3 === 0, arms: i === 4 ? "up" : "down" }); }
+    for (let i = 0; i < 9; i++) { const a = -1.1 + i * 0.28, r = 6.2 + (i % 2) * 0.7; person(Sm, SQ.x + Math.sin(a) * r, SQ.z + Math.cos(a) * r, a + Math.PI, { seed: 520 + i, skirt: i % 3 === 0, arms: i === 4 ? "up" : "down" }); }
     // the fountain's turning rings (their own little mesh, turned each frame) + the jets (pulsed)
     const R = new Parts(), cols = ["#E53935", "#FDD835", "#1E88E5", "#43A047", "#8E24AA", "#FB8C00"];
     for (let i = 0; i < 6; i++) {
@@ -220,12 +223,20 @@ export function buildStreets(group) {
     // the whole city stands on pale paving, not grass (under the streets' own surfaces)
     P.box(400, 0.02, 460, 0, 0.012, -170, "#D9D2C4");
     for (const s of [-1, 1]) P.box(1300, 0.02, 700, s * 850, 0.012, -280, "#D9D2C4");          // (the city beyond, under the skyline)
-    rothschild(P, Bd);
-    const sq = square(P, Bd, group);
-    dizengoffCafes(P);
+    // (Sm: the small things — people, benches, café tables —, left out of the picture past 150 m; L: the light on the ground)
+    const Sm = new Parts(), L = new Patches(), Bu = Sm.bulbs = new Parts();
+    rothschild(P, Bd, Sm, L);
+    for (const [a, b] of [[-335, -234], [-216, -130]]) L.strip(0, a, 0, b, 8.5, { k: 0.62 });
+    const sq = square(P, Bd, group, Sm);
+    L.disc(SQ.x, SQ.z, 13, { k: 0.55, hex: "#7fd4ff" });
+    dizengoffCafes(Sm);
     towers(P, G);
     const hcols = ctx.ilhotel ? [] : hoarding(P, Bd, def);
-    const meshes = P.build(group, tmats());
+    const meshes = P.build(group, tmats(), { cell: 90 }), small = Sm.build(group, tmats(), { cell: 60 });
+    const smallTick = nearOnly(small, 150, () => ctx.camera && ctx.camera.position);
+    const bulbMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FFD07A"), emissiveIntensity: 0.05 });
+    const bulbs = Bu.build(group, { solid: bulbMat }, { cell: 90 }); for (const m of bulbs) m.castShadow = false;
+    const spill = L.build(group, { y: 0.12 });
     const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FFD27A"), emissiveIntensity: 0 });
     const lit = G.build(group, { lit: litMat, solid: litMat });
     for (const m of lit) m.castShadow = false;
@@ -233,7 +244,7 @@ export function buildStreets(group) {
     seatsHook();
     let t = 0;
     return {
-        meshes, boards, sq,
+        meshes: meshes.concat(small), boards, sq,
         hoardingCols: hcols,
         tick(dt) {
             t += dt;
@@ -241,8 +252,9 @@ export function buildStreets(group) {
             const s = 0.85 + 0.2 * Math.sin(t * 2.3);
             sq.jets.scale.set(1, s, 1);
             const n = ctx.atmos ? ctx.atmos.night || 0 : 0;
+            smallTick(); bulbMat.emissiveIntensity = 0.05 + n * 1.7; spill.userData.night(n);
             litMat.emissiveIntensity = n * 1.6; litMat.color.setScalar(0.35 + n * 0.2);
         },
-        dispose() { SEATS.length = 0; litMat.dispose(); },
+        dispose() { SEATS.length = 0; litMat.dispose(); bulbMat.dispose(); spill.material.dispose(); },
     };
 }

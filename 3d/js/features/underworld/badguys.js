@@ -137,7 +137,7 @@ function drive(E, dt, c) {
                 E.chatT = rand(6, 9);
                 if (!E.said.first) { E.said.first = true; say(E, E.rival && !E.rival.fresh ? pick(GANG.again) : pick(GANG.lines), "angry"); later(1.4, () => lulu(fill(pick(GANG.lulu), { color: E.paint || "purple" }))); }
                 else if (E.kind !== "tail") say(E, pick(GANG.lines));
-                else lulu(pick(["They're still back there…", "Grey sedan. Sunglasses. Subtle.", "Lose them, Lulu!"]));
+                else lulu(pick(["They're still back there…", "Gray sedan. Sunglasses. Subtle.", "Lose them, Lulu!"]));
             }
             // every so often the gang pulls up ALONGSIDE for a few seconds (so she can actually see them), then drops back
             if (E.kind === "gang") {
@@ -405,6 +405,6 @@ export function chaverimFlat() {
     log("chaverim", {});
     let ok = false;
     try { ok = !!(ctx.community && ctx.community.request && ctx.community.request("fix", { byCall: true })); } catch (e) { ok = false; }
-    if (!ok) later(4, () => { if (ctx.streets && ctx.streets.repairTyres) ctx.streets.repairTyres("🔧 Chaverim swapped the tyre! A bracha on your wheels."); });
+    if (!ok) later(4, () => { if (ctx.streets && ctx.streets.repairTyres) ctx.streets.repairTyres("🔧 Chaverim swapped the tire! A bracha on your wheels."); });
     return ok;
 }

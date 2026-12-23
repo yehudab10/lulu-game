@@ -47,20 +47,57 @@ export class Parts {
             this.add(g, hex);
         }
     }
-    /** → the meshes (one per look), added to `group`; the caller disposes geometries + materials with dispose(). */
-    build(group, mats) {
+    /** → the meshes (one per look), added to `group`; the caller disposes geometries + materials with dispose().
+     *  `cell` (metres): one mesh per block of the ground instead of one for the whole place, so the camera and the sun's
+     *  shadow pass each leave out the blocks they can't see (ci/polish-away: Tel Aviv's one mesh was 230,000 triangles,
+     *  drawn twice a frame whichever way she looked). A block with next to nothing in it joins the block beside it. */
+    build(group, mats, { cell = 0 } = {}) {
         const out = [];
         for (const [look, list] of Object.entries(this.lists)) {
             if (!list.length) continue;
-            const g = mergeGeometries(list, false);
+            for (const part of cell ? blocks(list, cell) : [list]) {
+                const g = mergeGeometries(part, false);
+                const m = new THREE.Mesh(g, mats[look] || mats.solid);
+                m.castShadow = look === "solid"; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = "Jlm_" + look; m.userData.cell = part.cell || null;
+                group.add(m); out.push(m);
+            }
             for (const x of list) x.dispose();
-            const m = new THREE.Mesh(g, mats[look] || mats.solid);
-            m.castShadow = look === "solid"; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = "Jlm_" + look;
-            group.add(m); out.push(m);
         }
         this.lists = {};
         return out;
     }
+}
+/** The parts sorted into square blocks of the ground by where their middle stands → lists of parts. */
+const FEW = 500;                  // (triangles: a block with fewer isn't worth a draw of its own)
+function blocks(list, cell) {
+    const B = new Map();
+    for (const g of list) {
+        const p = g.attributes.position.array; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (let i = 0; i < p.length; i += 3) { if (p[i] < x0) x0 = p[i]; if (p[i] > x1) x1 = p[i]; if (p[i + 2] < z0) z0 = p[i + 2]; if (p[i + 2] > z1) z1 = p[i + 2]; }
+        // (something as wide as a block — a wall, a hill — would blow its block's bounds up: those share one of their own)
+        const wide = Math.max(x1 - x0, z1 - z0) > cell, i = Math.floor((x0 + x1) / 2 / cell), k = Math.floor((z0 + z1) / 2 / cell), key = wide ? "wide" : i + ":" + k;
+        let b = B.get(key); if (!b) B.set(key, b = { i, k, wide, n: 0, list: [] });
+        b.list.push(g); b.n += p.length / 9;
+    }
+    const all = [...B.values()], big = all.filter(b => b.n >= FEW && !b.wide);
+    if (!big.length) return [list];
+    const out = new Set(big);
+    for (const b of all) {
+        if (b.n >= FEW) { out.add(b); continue; }
+        let to = null, d = Infinity;
+        if (!b.wide) for (const q of big) { const e = Math.hypot(q.i - b.i, q.k - b.k); if (e < d) { d = e; to = q; } }
+        if (to && d < 1.5) to.list = to.list.concat(b.list); else out.add(b);
+    }
+    return [...out].map(b => { b.list.cell = b.wide ? null : [b.i, b.k]; return b.list; });
+}
+/** Small things (people, tables, sunbeds) nobody can make out from far off: → tick(), hides each mesh past `far` metres of the lens
+ *  (`show(mesh)` = whether they're out at all). Built with `cell`, so it goes block by block. */
+export function nearOnly(meshes, far, lens, show = () => true) {
+    const S = new THREE.Vector3(); let k = 0;
+    return () => {
+        if (k++ % 8) return; const c = lens();
+        for (const m of meshes) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); S.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld); m.visible = show(m) && (!c || S.distanceTo(c) < far + g.boundingSphere.radius); }
+    };
 }
 let MATS = null;
 /** The shared materials (made once, never disposed: every Jerusalem build uses them). */

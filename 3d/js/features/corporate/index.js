@@ -158,7 +158,7 @@ on("boot", () => {
     if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "BILLING FRAUD", name: "BILLING FRAUD (PAPER)", weight: 2,
         cop: ["Forty-five sessions? The notes say forty-one. You're coming with me.", "The auditor sends her regards. And a highlighter."],
         lulu: ["It was a ROUNDING error!", "The tablet said forty-five! …The tablet said forty."],
-        defense: "Your Honour, my client was confused by form 22-B. Everyone is confused by form 22-B." });
+        defense: "Your Honor, my client was confused by form 22-B. Everyone is confused by form 22-B." });
 });
 export function workDone(co, id, q) {
     SAVE.n.work = (SAVE.n.work | 0) + 1;
@@ -173,6 +173,8 @@ function frontHere() {
     if (!SF || !SF.debug || !SF.debug.F || !ctx.town || !ctx.town.active) return null;
     return SF.debug.F.list.find(f => f.st && f.st.reserved === "corporate" && f.door) || null;
 }
+/** A street door with the way it faces (n toward the street, u along it): landlady stands somebody in front of it. */
+const doorOf = f => ({ x: f.door.x, z: f.door.z, nx: f.nx, nz: f.nz, ux: f.ux, uz: f.uz });
 function claimTick() {
     const SF = ctx.storefronts, id = ctx.town && ctx.town.active ? ctx.town.id : null;
     if (CF.claimed && (!live() || CF.town !== id)) { try { SF && SF.release && SF.release(CF.claimed); } catch (e) { /* */ } CF.claimed = null; CF.front = null; }
@@ -185,7 +187,7 @@ function claimTick() {
         get walkIn() { return shut() ? null : { id: ROOM_ID }; },
         enter: () => enterOffice("aba", f),
     });
-    CF.claimed = f.id; CF.front = { x: f.door.x, z: f.door.z };
+    CF.claimed = f.id; CF.front = doorOf(f);
     if (!CF.pinned && f.dlx != null && ctx.pins && ctx.pins.add) {
         CF.pinned = true;
         try { ctx.pins.add({ id: "midwood:corp_aba", name: COMPANIES.aba.short + " ABA", icon: "⭐", cat: "town", town: "midwood", local: [+f.dlx.toFixed(1), +f.dlz.toFixed(1)], sub: L.pin }); } catch (e) { /* the registry's rules */ }
@@ -209,7 +211,7 @@ function claimTower() {
         get walkIn() { return null; },                       // (the floor is asked first: no walking straight in)
         enter: () => { pickFloor(f); return true; },
     });
-    CF.claimed2 = f.id; CF.front2 = { x: f.door.x, z: f.door.z };
+    CF.claimed2 = f.id; CF.front2 = doorOf(f);
     if (!CF.pinned2 && f.dlx != null && ctx.pins && ctx.pins.add) {
         CF.pinned2 = true;
         try { ctx.pins.add({ id: "midwood:corp_tower", name: "The Kugelman Building", icon: "🏢", cat: "town", town: "midwood", local: [+f.dlx.toFixed(1), +f.dlz.toFixed(1)], sub: "insurance · holdings · paving" }); } catch (e) { /* */ }
@@ -438,7 +440,7 @@ function shopsNow() {
     const name = x => String(x.shopName || x.name || "").replace(/[^\w '&.-]/g, "").slice(0, 22);
     let out = [];
     try { out = P.mine().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "Your shop", mine: true })); } catch (e) { out = []; }
-    try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbour's shop", mine: false }))); } catch (e) { /* */ }
+    try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbor's shop", mine: false }))); } catch (e) { /* */ }
     return out.filter(x => x.label);
 }
 // (ci/careers-world's family: ctx.careers.family.partner() → { member, talked, … } — read only; "talked" = she talked in court)

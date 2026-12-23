@@ -25,7 +25,7 @@ function paid(kind, pay, why, text, free = Infinity, less = "") {
     L.n++; L.coins += pay; saveSoon();
     const extra = payJob(pay, "earn:" + why);
     emit("earn:job", { kind: why, phase: "done", pay });
-    H.toast(`${text} +${pay} 💰${extra}`, "gold", { key: "earn:" + why, prio: 3 });
+    H.toast(`${text} +${pay} ${extra} 💰`, "gold", { key: "earn:" + why, prio: 3 });
 }
 
 // ── 👛 lost & found ──────────────────────────────────────────────────────

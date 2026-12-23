@@ -266,8 +266,8 @@ export function hideInfo() {
 }
 /** The HUD's "not hidden" line: why stopping HERE doesn't count (or "" when it does / she's moving). */
 const NOT_HIDDEN = {
-    lane: "🚫 not hidden — park at the kerb or get out of sight",
-    empty: "🚫 not hidden — an empty kerb: park between parked cars",
+    lane: "🚫 not hidden — park at the curb or get out of sight",
+    empty: "🚫 not hidden — an empty curb: park between parked cars",
     road: "🚫 not hidden — pull well off the road, out of sight",
     seen: "🚫 not hidden — they can see you from there · get out of sight",
 };
@@ -970,7 +970,7 @@ function updateChase(dt, controlsOn) {
     ch.hiding = ch.searching ? hide : "";
     if (ch.searching && !wasSearching && L.hint < 1 && ch.t > 2) {
         L.hint++;
-        H.toast(ctx.town && ctx.town.active ? "👀 They lost sight of you — park at the kerb between parked cars, or pull off the street, out of sight!"
+        H.toast(ctx.town && ctx.town.active ? "👀 They lost sight of you — park at the curb between parked cars, or pull off the street, out of sight!"
             : "👀 They lost sight of you — pull off & stop out of sight, or take an exit!", "pink", { key: "law:hint" });
     }
     // stopped somewhere that DOESN'T count (a travel lane, an empty kerb, in plain view): say so, once a run
@@ -1216,7 +1216,7 @@ function spawnPoster() {
     const b = cloneWithColors(models.lawBillboard);
     b.position.set(tmpP.x, 0, tmpP.z);
     b.rotation.y = facingRoad(h, side);
-    if (!posterMat) posterMat = new THREE.MeshStandardMaterial({ map: posterTexture(["WANTED", "LULU BRUCK", `REWARD 💰${400}`], "#F3E5C0", "#7A1F1A", true), roughness: 0.8 });
+    if (!posterMat) posterMat = new THREE.MeshStandardMaterial({ map: posterTexture(["WANTED", "LULU BRUCK", `REWARD ${400} 💰`], "#F3E5C0", "#7A1F1A", true), roughness: 0.8 });
     const face = findNodes(b, "Face")[0];
     if (face) face.traverse(o => { if (o.isMesh) o.material = posterMat; });
     const tex = mugshot();
@@ -1511,7 +1511,7 @@ export function hud() {
         info.bust = ch.bust; info.evade = ch.evade; info.blink = !ch.searching;
         info.evadeLabel = hid ? "THEY DRIVE PAST…" : "LOSING THEM…";
         info.hint = !ch.searching ? "break their line of sight" : hid ? "stay put — they're driving past"
-            : notHiddenHint() || (ctx.town && ctx.town.active ? "stay out of sight · park at the kerb · pull off the street" : "stay out of sight · pull off & stop · take an exit");
+            : notHiddenHint() || (ctx.town && ctx.town.active ? "stay out of sight · park at the curb · pull off the street" : "stay out of sight · pull off & stop · take an exit");
     } else if (lost) { info.tag = "😎 LOST 'EM"; info.cls = "lost"; info.hint = "keep it clean for a bit"; }
     else if (b) {
         if (b.phase === "called") { info.tag = "📞 REPORTED"; info.meters.push([1 - b.t / (b.delay || 10), "🚓 ON ITS WAY", "#FFB74D"]); info.hint = "switch cars, hide, or keep clean"; }

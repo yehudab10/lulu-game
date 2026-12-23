@@ -27,7 +27,7 @@ export default {
     shift: { mins: [6, 10], calls: [2, 3] },
     pay: [[80, 110], [110, 150], [140, 190], [170, 230], [200, 260]],
     uniform: [
-        { id: "rp_top", slot: "top", color: "#8D6E63", name: "Reporter's cardigan", icon: "📰", line: "Brown, cosy, a pen in every pocket. Two of the pens work." },
+        { id: "rp_top", slot: "top", color: "#8D6E63", name: "Reporter's cardigan", icon: "📰", line: "Brown, cozy, a pen in every pocket. Two of the pens work." },
         { id: "rp_skirt", slot: "skirt", color: "#4E342E", name: "Newsroom skirt", icon: "👗", line: "Long, brown, ink on the hem. Every reporter has ink on the hem." },
         { id: "rp_press", slot: "acc", shape: "career_reporter", color: "#455A64", name: "Press pass and camera", icon: "📷", line: "PRESS, in big letters. A camera round her neck. Yenta says flash is \"for amateurs\". Yenta uses flash." },
     ],
@@ -58,7 +58,7 @@ export default {
         { q: "📷 A photo: a pigeon sitting on the mayor's ribbon. The headline:", a: [["🐦 \"PIGEON OPENS BENCH; MAYOR LATE\"", 1], ["📄 \"Bird Seen\"", 0], ["🙃 \"Wednesday Happens\"", 0]] },
         { q: "📷 A photo: forty strollers outside the bakery. The headline:", a: [["🥖 \"RUGELACH RUSH: AVENUE J GRIDLOCK\"", 1], ["🍞 \"Bread Exists\"", 0], ["🛒 \"Some Strollers\"", 0]] },
         { q: "📷 A photo: a man asleep on the bus bench since Tuesday. The headline:", a: [["😴 \"LOCAL MAN 'JUST RESTING HIS EYES', DAY THREE\"", 1], ["🪑 \"Bench Used\"", 0], ["🚌 \"Bus Late Again\"", 0]] },
-        { q: "📷 A photo: a kugel the size of a car tyre. The headline:", a: [["🥧 \"BUBBE BREAKS RECORD; OVEN BREAKS\"", 1], ["🍽️ \"Food Made\"", 0], ["🛞 \"Tyre Found\"", 0]] },
+        { q: "📷 A photo: a kugel the size of a car tire. The headline:", a: [["🥧 \"BUBBE BREAKS RECORD; OVEN BREAKS\"", 1], ["🍽️ \"Food Made\"", 0], ["🛞 \"Tire Found\"", 0]] },
         { q: "📷 A photo: a parking spot, empty, on Avenue J, at noon. The headline:", a: [["🅿️ \"MIRACLE ON AVENUE J\"", 1], ["🚗 \"Spot\"", 0], ["🤷 \"Nothing To See\"", 0]] },
         { q: "📷 A photo: a cat in a shtreimel box. The headline:", a: [["🐈 \"CAT MOVES IN; NO RENT, NO REGRETS\"", 1], ["📦 \"Box Has Cat\"", 0], ["🔍 \"Unknown Object\"", 0]] },
     ],
@@ -76,7 +76,7 @@ export default {
           stage: { cast: "woman", idle: ["gab", "point", "look"], prop: "notes", lulu: { well: "write", okay: "nod", bad: "shrug" } },
           ask: "You're from the Shmooze? Write THIS down: the Weisses next door painted their door ORANGE. Orange! On our block!",
           opts: [
-            { t: "📝 \"How long has it been orange?\"", q: "well", say: "\"Since TUESDAY.\" She has photos. She has a timeline. She has a lot of feelings about orange.", story: "Door on our block turns orange; neighbours 'just asking questions'", fact: ["block", "trusted"] },
+            { t: "📝 \"How long has it been orange?\"", q: "well", say: "\"Since TUESDAY.\" She has photos. She has a timeline. She has a lot of feelings about orange.", story: "Door on our block turns orange; neighbors 'just asking questions'", fact: ["block", "trusted"] },
             { t: "📷 Photograph the door", q: "okay", say: "Click. It's very orange. That's the whole story, really.", story: "Orange door spotted. More at eleven" },
             { t: "🙄 \"It's just a door\"", q: "bad", say: "\"JUST A DOOR?\" She cancels her subscription. She doesn't have a subscription." },
             { t: "💵 Mr. Weiss pays you to drop it", q: "okay", bent: true, say: "Mr. Weiss leans over the fence with an envelope. The orange door never happened. Your notebook agrees." },

@@ -105,7 +105,7 @@ function make(focus) {
     U.page = "make"; const d = U.d, l = LINES[d.l], n = all().length;
     const html = `<div class="ad two"><div class="ad-wall" style="${glow(d)}"><canvas data-live width="768" height="384"></canvas></div>
       <div class="ad-r">${n > 1 ? row("pic", "The picture", `${all().findIndex(x => x[0] === d.kind && x[1] === d.pic) + 1} of ${n}`) : ""}${row("a", FIRST[d.a], "First word")}${row("b", SECOND[d.kind][d.b], "What you sell")}${row("l", l.t, l.crook ? NOTE[l.crook] : STY[l.s], !!l.crook)}
-      <div class="ad-sw">${PALS.map((p, i) => `<button class="ad-s${i === d.c ? " on" : ""}" id="adC_${i}" data-c="${i}" aria-label="Colours ${i + 1}" style="background:linear-gradient(135deg, ${p[0]} 50%, ${p[1]} 50%)"></button>`).join("")}</div>
+      <div class="ad-sw">${PALS.map((p, i) => `<button class="ad-s${i === d.c ? " on" : ""}" id="adC_${i}" data-c="${i}" aria-label="Colors ${i + 1}" style="background:linear-gradient(135deg, ${p[0]} 50%, ${p[1]} 50%)"></button>`).join("")}</div>
       <div class="ad-go"><button class="btn alt" id="adX">Leave</button><button class="btn primary" id="adGo">Choose a screen</button></div></div></div>`;
     const card = H.showScreen(html, [], { onBack: close, onPause: close, focus: focus || "adGo", cls: "ad-card icons" });
     card.querySelectorAll(".ad-b").forEach(b => b.addEventListener("click", () => { step(b.dataset.k, +b.dataset.by); U.t0 = performance.now() - (b.dataset.k === "l" ? 3300 : 400); ui("pick"); make(b.id); }));

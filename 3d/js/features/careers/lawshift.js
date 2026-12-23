@@ -122,7 +122,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
     } });
     const cast = da ? {
         client: { name: call.who.toUpperCase(), emoji: "🙂", color: "#00695C", seat: "petitioner", model: MODEL[st.cast] || MODEL.man, colors: st.colors || null },
-        defence: { name: "DEFENCE COUNSEL", emoji: "🧑‍💼", color: "#455A64", seat: "respCounsel" },
+        defence: { name: "DEFENSE COUNSEL", emoji: "🧑‍💼", color: "#455A64", seat: "respCounsel" },
         witness: { name: W.who.toUpperCase(), emoji: "🙂", color: "#6A1B9A", seat: "stand", model: MODEL[W.cast] || MODEL.man, colors: W.colors || null },
         lulu: { name: "LULU", emoji: "💁‍♀️", color: "#283593", seat: "gallery" },
     } : {
@@ -156,7 +156,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
         ["judge", call.ask],
         ["defence", call.def[0]],
         moment("open", "The People's opening, counsel?", call.open),
-        ["judge", "The defence may call its witness."],
+        ["judge", "The defense may call its witness."],
         ["witness", W.says[0]],
         ["witness", W.says[1]],
         moment("object", "That doesn't hold up. Do you object?", call.object.opts),
@@ -165,7 +165,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
     ] : [
         ["judge", call.ask],
         ["pros", call.pros[0]],
-        moment("open", "Counsel for the defence?", call.open),
+        moment("open", "Counsel for the defense?", call.open),
         ["judge", "The People may call their witness."],
         ["witness", W.says[0]],
         ["witness", W.says[1]],
@@ -232,7 +232,7 @@ function caseDef(call, town, dice, onDone, side = "", ex = null) {
         id: ex ? BAR_ID : CASE_ID, town: null, title: call.name.toUpperCase(), priority: 9, oneADay: false, solo: false, cast,
         label: ex ? `⚖️ The bar exam: ${call.name}` : `⚖️ Your case: ${call.name}`,
         available: () => (ex ? BAR.live : LW.active),
-        hearings: [{ title: ex ? "the bar's mock hearing" : da ? "for the People" : "legal aid, for the defence", steps }],
+        hearings: [{ title: ex ? "the bar's mock hearing" : da ? "for the People" : "legal aid, for the defense", steps }],
         // she's on her feet at the defence table (the scene seats "lulu" in the gallery by itself: moved here)
         setup(H, api) {
             // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving asks the world's camera,

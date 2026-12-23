@@ -113,8 +113,8 @@ export const PEOPLE = {
     ] },
     local: { name: "A proud local", key: "town_local", lines: [
         "It's not traffic. It's COMMUNITY.",
-        "Parking? Of course we have parking. It's called your neighbour's lawn.",
-        "Four hundred townhouses is a NEIGHBOURHOOD, not a problem.",
+        "Parking? Of course we have parking. It's called your neighbor's lawn.",
+        "Four hundred townhouses is a NEIGHBORHOOD, not a problem.",
         "Route 9 is moving. Spiritually.",
         "The buses are early! Yesterday's bus. But early!",
     ] },

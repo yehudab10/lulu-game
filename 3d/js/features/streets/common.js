@@ -117,9 +117,9 @@ function actx() {
     if (save3d.sound === false || ctx.skipping || !A.audio.ready) return null;
     try {
         if (!ac) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            ac = new AC();
-            out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+            const AC = A.sharedAudio();
+            ac = AC;
+            out = ac.createGain(); out.gain.value = 0.5; out.connect(A.sharedOut());
             const len = ac.sampleRate * 2;
             noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
             const d = noiseBuf.getChannelData(0);
@@ -171,7 +171,7 @@ export const sfx = {
     wood() { noise(0.18, 700, 0.3, "bandpass", 0, 1.2); tone(180, 0.12, "triangle", 0.1); noise(0.12, 900, 0.18, "bandpass", 0.07, 1.4); },
     metal() { tone(620, 0.3, "square", 0.05, 0, 410); tone(910, 0.25, "triangle", 0.05, 0.02, 700); noise(0.2, 1500, 0.2, "bandpass", 0, 0.8); },
     splat() { noise(0.25, 500, 0.25, "lowpass"); tone(120, 0.12, "sine", 0.12, 0, 60); },
-    rattle(dur = 0.9) { for (let i = 0; i < Math.floor(dur / 0.05); i++) noise(0.04, 1100 + (i % 3) * 300, 0.07, "bandpass", i * 0.05, 3); },
+    rattle(dur = 0.9) { for (let i = 0; i < Math.floor(dur / 0.05); i++) noise(0.04, 1100 + (i % 3) * 300, 0.18, "bandpass", i * 0.05, 3); },
     chaChing() { [988, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.09)); noise(0.12, 6000, 0.08, "highpass", 0.02); },
     sparkle() { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.16, "sine", 0.06, i * 0.06)); },
     hiss: () => loop(5200, "highpass", 0.5),

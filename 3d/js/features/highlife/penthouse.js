@@ -244,7 +244,7 @@ on("boot", () => {
             ctx.law.addCharge({ key: c, name: c, weight: id === "resShaft" ? 1 : 2,
                 cop: id === "penthouse" ? ["A building fund. With one donor. And one penthouse.", "The co-op board's president is cooperating. Loudly."] : [`${r.president.split(" (")[0]} is cooperating. Loudly.`, "An envelope. A door. An apartment. The court can count to three."],
                 lulu: ["It was for the LOBBY!", "I like buildings! I fund them!"],
-                defense: "Your Honour, my client merely supported a lobby. A very nice lobby. In an envelope.",
+                defense: "Your Honor, my client merely supported a lobby. A very nice lobby. In an envelope.",
                 court: [{ who: "PROSECUTOR", p: "prosecutor", text: id === "penthouse" ? "Exhibit A: an envelope marked BUILDING FUND. Exhibit B: no building work, anywhere, ever." : "Exhibit A: an envelope. Exhibit B: a key. The prosecution rests. Comfortably." },
                         { who: "JUDGE", p: "judge", text: "The court has seen the lobby. The court is not impressed. Order." }] });
         }

@@ -11,7 +11,7 @@ export const FIRSTS = {
     hustleDeliveries: { pay: 60, text: "Your first delivery" },
     hustleJobs: { pay: 50, text: "Your first side job" },
     dayDone: { pay: 60, text: "Ima's whole list, for the first time" },
-    homesFavours: { pay: 50, text: "Your first favour for the neighbours" },
+    homesFavours: { pay: 50, text: "Your first favor for the neighbors" },
     lanesGames: { pay: 60, text: "Your first game of bowling" },
     parkingChallenges: { pay: 60, text: "Your first Parking Challenge" },
     carWashes: { pay: 50, text: "Your first car wash" },
@@ -30,7 +30,7 @@ export const FIRSTS = {
     shopBakes: { pay: 60, text: "Your first batch from your own oven" },
     reBought: { pay: 80, text: "Your first home of your own" },
     dayGood: { pay: 50, text: "Your first good day" },
-    pets: { pay: 50, text: "Your first pet of a neighbourhood animal" },
+    pets: { pay: 50, text: "Your first pet of a neighborhood animal" },
     footChats: { pay: 50, text: "Your first chat on the street" },
     footInteriors: { pay: 50, text: "Your first walk inside on foot" },      // (any door on foot — a shop, the hotel, the Kollege)
     passengers: { pay: 50, text: "Your first hitchhiker" },
@@ -90,8 +90,8 @@ export const SHIFTS = {
     makolet: {
         spot: "makolet", emoji: "🛒", name: "Makolet shift", kind: "boxes", n: 4, secs: 110,
         blurb: "Carry 4 boxes from the truck into the shop.",
-        ask: "The truck came early again. Four boxes from the kerb to the door?",
-        go: "Four boxes. The truck's at the kerb.", tick: "Box in!", done: "All four. He says you lift like his brother-in-law. It's a compliment.",
+        ask: "The truck came early again. Four boxes from the curb to the door?",
+        go: "Four boxes. The truck's at the curb.", tick: "Box in!", done: "All four. He says you lift like his brother-in-law. It's a compliment.",
         late: "Too slow. The driver took the last box back. No pay this time.",
     },
     bakery: {
@@ -104,15 +104,15 @@ export const SHIFTS = {
     clothes: {
         spot: "clothes", emoji: "👗", name: "Clothes shop shift", kind: "boxes", n: 3, secs: 90,
         blurb: "Carry the new stock in from the van.",
-        ask: "The new season's here. In three boxes. On the pavement. Help?",
+        ask: "The new season's here. In three boxes. On the sidewalk. Help?",
         go: "Three boxes. Mind the hangers.", tick: "Box in!", done: "All in. She says the new season can start now.",
         late: "Too slow. The van left with the last box. No pay this time.",
     },
     realty: {
         spot: "realty", emoji: "🏘️", name: "Open house flyers", kind: "doors", n: 3, secs: 170, far: [25, 180],
         blurb: "Put open-house flyers through 3 doors.",
-        ask: "Open house on Sunday. Three doors. Smile at the neighbours, they're future buyers.",
-        go: "Three flyers. Look friendly.", tick: "Flyer in!", done: "Three doors. One neighbour asked the price. That's a lead!",
+        ask: "Open house on Sunday. Three doors. Smile at the neighbors, they're future buyers.",
+        go: "Three flyers. Look friendly.", tick: "Flyer in!", done: "Three doors. One neighbor asked the price. That's a lead!",
         late: "Out of time. Sunday's flyers are late now. No pay this time.",
     },
     cityhall: {

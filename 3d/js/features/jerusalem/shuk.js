@@ -7,6 +7,7 @@
 //   Vendors (a person each, only while she's close) call out and react; Friday morning is THE CRUSH (a merged crowd,
 //   louder); on Shabbos the shutters are down — all by ISRAEL'S clock (clock.js › shukState).
 import * as THREE from "three";
+import { Patches } from "../town/spill.js";
 import { serve } from "../shops/goods.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
@@ -40,7 +41,7 @@ export const SHUK = {
           hello: ["Rugelach! Chocolate! Still warm! Like my heart!", "Motek, taste. TASTE. You're too thin. Everyone's too thin."],
           buy: ["Eat in good health! Come back for the Shabbos box.", "I put in one extra. Don't tell my husband."], poor: ["Not enough? Take a crumb. Crumbs are on me."] },
         { id: "shuk_halva", good: "halva", board: 3, x: -50, s: -1, title: "🍯 Halva Kingdom", label: "🍯 THE HALVA KINGDOM", key: "npcMan", colors: { Top: "#B8860B", Bottom: "#212121", Hair: "#3E2723" },
-          hello: ["Halva! Forty flavours! Pistachio, coffee, chocolate, and one I can't explain!", "Taste from the knife, achoti — no charge for the knife."],
+          hello: ["Halva! Forty flavors! Pistachio, coffee, chocolate, and one I can't explain!", "Taste from the knife, achoti — no charge for the knife."],
           buy: ["With this halva you can talk anybody down. Trust me, I'm a halva man.", "Sweet like a deal. Go, bargain somewhere!"], poor: ["Short? I'll cut a thinner slice — no, I won't. Come back."] },
         { id: "shuk_spice", good: "zaatar", board: 2, x: -72, s: 1, title: "🌿 Spice Hill", label: "🌿 THE SPICE HILL", key: "npcWoman", colors: { Top: "#2E7D32", Bottom: "#5D4037", Hair: "#212121" },
           hello: ["Za'atar, sumac, cumin, hawaij — smell! Breathe! It's free to breathe!", "You want spice? You came to the right hill."],
@@ -91,7 +92,8 @@ export function buildShuk(group) {
     const L = lane();
     if (!L) return {};
     const frame = new Parts(), goods = new Parts(), shut = new Parts(), crowd = new Parts();
-    const M = mats();
+    // (its own paint: after dark the stalls stand in the light of their own bulbs, not in the blue of the night — tick)
+    const M = SH.mats = Object.assign({}, mats(), { solid: mats().solid.clone(), glow: mats().glow.clone() });
     const STEP = 3.4;
     let n = 0;
     // (ci/jerusalem2: fruit heaped in MOUNDS — a squashed sphere instanced a few hundred times in its colours, ONE draw)
@@ -145,12 +147,12 @@ export function buildShuk(group) {
     }
     for (const s of [-1, 1]) frame.box(L.x1 - L.x0, 0.06, half + 0.3, (L.x0 + L.x1) / 2, 6.45 + 0.0, L.z + s * (half / 2), s > 0 ? "#B0BEC5" : "#A7B4BA", { rx: s * 0.12 });
     // a few hanging lamps
-    for (let x = L.x0 + 4; x < L.x1; x += 12) { frame.cyl(0.01, 0.01, 1.2, x, 5.6, L.z, "#212121", 3); goods.cone(0.35, 0.3, x, 4.95, L.z, "#FFE082", 7, "glow"); }
+    for (let x = L.x0 + 4; x < L.x1; x += 12) { frame.cyl(0.01, 0.01, 1.2, x, 5.6, L.z, "#212121", 3); frame.cone(0.35, 0.3, x, 4.95, L.z, "#FFE082", 7, "glow"); }
     // strings of bulbs under the roof: two lines down the lane, sagging between the arches
     for (const zs of [-1.3, 1.3]) for (let x = L.x0; x < L.x1 - 0.5; x += 0.9) {
         const f = ((x - L.x0) % 8) / 8, y = 5.35 - Math.sin(f * Math.PI) * 0.45;
         frame.box(0.9, 0.015, 0.015, x + 0.45, y - 0.02, L.z + zs, "#212121");
-        goods.sphere(0.06, x, y - 0.08, L.z + zs, "#FFE7A3", { seg: 5, look: "glow" });
+        frame.sphere(0.06, x, y - 0.08, L.z + zs, "#FFE7A3", { seg: 4, look: "glow" });
     }
     // the entrance arch at Yaffo
     const ex = L.x1 + 0.6;
@@ -170,6 +172,12 @@ export function buildShuk(group) {
         im.matrixAutoUpdate = false; im.name = "Jlm_shukFruit"; im.castShadow = false; im.receiveShadow = true;
         group.add(im); g.goods.push(im); SH.fruitMat = im.material;
     }
+    // the bulbs' light on the lane + the counters' foot
+    const P = new Patches();
+    P.strip(L.x0, L.z, L.x1, L.z, L.front + 0.6, { k: 0.66 });
+    for (let x = L.x0 + 4; x < L.x1; x += 12) P.disc(x, L.z, 4.4, { k: 0.5 });
+    P.disc(L.x1 + 2, L.z, 6, { k: 0.7 });
+    SH.spill = P.build(group);
     // the boards: one atlas (Hebrew over English), one mesh
     g.boards = [boardsMesh(group, L, half)];
     SH.meshes = g; SH.built = true; SH.state = "";
@@ -273,6 +281,14 @@ const lulu = (text, sec = 3.2) => say(ctx.foot && ctx.foot.obj, text, sec);
 function tick(dt) {
     if (!SH.built || !inJlm()) return;
     applyState();
+    // after dark the bulbs light the stalls + the fruit (their own paint takes more of the light, and warmer: as the Wall's does)
+    const nt = (ctx.atmos && +ctx.atmos.night) || 0;
+    if (nt !== SH.nt) {
+        SH.nt = nt;
+        for (const m of [SH.mats.solid, SH.fruitMat, SH.boardMat]) if (m) m.color.setRGB(1 + nt * 2.3, 1 + nt * 1.45, 1 + nt * 0.3);
+        SH.mats.glow.emissiveIntensity = 0.35 + nt * 1.5;
+        if (SH.spill) SH.spill.userData.night(nt);
+    }
     const L = lane(), F = ctx.foot && ctx.foot.active ? ctx.foot.pos : null;
     if (!L) return;
     // is she in the lane? (local)
@@ -302,7 +318,8 @@ function dispose() {
     for (const id of Object.keys(SH.K)) dropVendor(id);
     if (cardOpen()) closeCard(true);
     if (SH.tex) SH.tex.dispose(); if (SH.boardMat) SH.boardMat.dispose(); if (SH.fruitMat) SH.fruitMat.dispose();
-    Object.assign(SH, { built: false, state: "", near: false, meshes: {}, tex: null, boardMat: null, group: null, cur: null });
+    if (SH.mats) { SH.mats.solid.dispose(); SH.mats.glow.dispose(); } if (SH.spill) SH.spill.material.dispose();
+    Object.assign(SH, { built: false, state: "", near: false, meshes: {}, tex: null, boardMat: null, group: null, cur: null, mats: null, spill: null, nt: -1 });
 }
 
 // ── buying: ✋ at a vendor → the one buy card (shops/card.js), its single good ──

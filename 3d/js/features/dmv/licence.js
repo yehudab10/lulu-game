@@ -94,7 +94,7 @@ export function verdict(e) {
     S.recs.push({ key: "c:" + (++S.seq), what, pts, at: now() });
     while (S.recs.length > 24) S.recs.shift();
     // (convicted of driving while suspended: one more day on it)
-    if (S.susp && (e.charges || []).some(c => String(c).includes("SUSPENDED LICENCE"))) S.susp.ends += 1;
+    if (S.susp && (e.charges || []).some(c => String(c).includes("SUSPENDED LICENSE"))) S.susp.ends += 1;
     saveSoon();
     note("points", { pts, what });
     return pts;

@@ -33,11 +33,13 @@ const RAW = [
     { t: 0.09, w: 0.2, top: "#4a95e0", mid: "#a8d4f5", bottom: "#e9f4ff", fog: "#dcecf6", near: 155, far: 630, hs: "#d9ecff", hg: "#628a47", hi: 1.3, sc: "#fff0d8", si: 2.5, el: 36, az: -140, night: 0, cl: "#ffffff", ce: "#ffffff", cei: 0.35 },
     Object.assign({ t: 0.18, w: 0, el: 58, az: -120, night: 0 }, NOON),
     Object.assign({ t: 0.31, w: 0.08, el: 40, az: -70, night: 0 }, NOON),
+    // (ci/polish-away: from golden to sunset the sky's fill (hs) goes to lilac while the sun goes orange: warm light, violet
+    //  shade. Both were orange: paving, walls, faces and their shadows all turned one flat terracotta.)
     // (ci/nightlight: a real GOLDEN HOUR — a long, low, deep-amber sun with warm fill — and a BLUE HOUR after sunset and
     //  before dawn: a deep-blue sky, a cool even light, the lamps already on; was a straight fade golden → purple → night)
-    { t: 0.41, w: 0.75, top: "#3a68c0", mid: "#f2b06c", bottom: "#ffd08c", fog: "#f2c48e", near: 135, far: 580, hs: "#ffd29c", hg: "#6d5a3a", hi: 1.18, sc: "#ffaa52", si: 2.6, el: 8.5, az: 24, night: 0, cl: "#ffe0b8", ce: "#ffa860", cei: 0.48 },
-    { t: 0.445, w: 0.85, top: "#33569c", mid: "#f39a58", bottom: "#ffbf6e", fog: "#eeae78", near: 128, far: 560, hs: "#ffc088", hg: "#5e4a38", hi: 1.08, sc: "#ff9838", si: 2.45, el: 5, az: 25, night: 0, cl: "#ffcfa0", ce: "#ff9a58", cei: 0.5 },
-    { t: 0.48, w: 0.92, top: "#29306e", mid: "#e2715d", bottom: "#ffae5e", fog: "#d98b6c", near: 115, far: 520, hs: "#ffa587", hg: "#4c3b4f", hi: 0.95, sc: "#ff7b3d", si: 1.7, el: 2.5, az: 26, night: 0.15, cl: "#ffb59a", ce: "#ff7a5c", cei: 0.5 },
+    { t: 0.41, w: 0.75, top: "#3a68c0", mid: "#f2b06c", bottom: "#ffd08c", fog: "#f2c48e", near: 135, far: 580, hs: "#efd0c2", hg: "#6d5a3a", hi: 1.18, sc: "#ffaa52", si: 2.6, el: 8.5, az: 24, night: 0, cl: "#ffe0b8", ce: "#ffa860", cei: 0.48 },
+    { t: 0.445, w: 0.85, top: "#33569c", mid: "#f39a58", bottom: "#ffbf6e", fog: "#eeae78", near: 128, far: 560, hs: "#cfb2cc", hg: "#5e4a3e", hi: 1.12, sc: "#ff9838", si: 2.45, el: 5, az: 25, night: 0, cl: "#ffcfa0", ce: "#ff9a58", cei: 0.5 },
+    { t: 0.48, w: 0.92, top: "#29306e", mid: "#e2715d", bottom: "#ffae5e", fog: "#d98b6c", near: 115, far: 520, hs: "#a48fd8", hg: "#4c3b4f", hi: 1.08, sc: "#ff7b3d", si: 1.7, el: 2.5, az: 26, night: 0.15, cl: "#ffb59a", ce: "#ff7a5c", cei: 0.5 },
     { t: 0.535, w: 1, top: "#0f1d55", mid: "#2c4692", bottom: "#6f78b8", fog: "#3a4676", near: 90, far: 470, hs: "#7088d0", hg: "#2a3052", hi: 0.9, sc: "#8fa6ff", si: 0.6, el: -6, az: 22, night: 0.65, cl: "#6474a6", ce: "#44548a", cei: 0.52 },
     Object.assign({ t: 0.6, w: 1, el: -30, az: 0, night: 1 }, NIGHT),
     Object.assign({ t: 0.83, w: 1, el: -25, az: -140, night: 1 }, NIGHT),
@@ -294,10 +296,13 @@ function layoutClouds(im, cover) {
             V2.set(p.x * big, p.y * big, p.z).applyQuaternion(Q4);
             const s = p.s * g * big;
             M4.compose(V3.set(cx + V2.x, cy + V2.y, cz + V2.z), Q4, V2.set(s * 1.35, s * 0.62, s));
-            im.setMatrixAt(n++, M4);
+            if (g > 0.001) im.setMatrixAt(n++, M4);
         }
     }
     im.instanceMatrix.needsUpdate = true;
+    // (only the clouds that are out: the others stood in the list shrunk to nothing, 8,000 triangles a frame on a fair day,
+    //  in every place under the sky — ci/polish-away)
+    im.count = n;
     im.userData.cover = cover;
 }
 

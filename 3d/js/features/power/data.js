@@ -35,7 +35,7 @@ export const RUNGS = [
 export const OPENS = {
     1: "the bartender pours \"the usual\"",
     2: "Captain Ostrow lets a small thing go (twice a week)",
-    3: "the mayor's office takes your calls (one favour a week)",
+    3: "the mayor's office takes your calls (one favor a week)",
     4: "people greet you by name · Sal shows you a car first",
     5: "a table is always held for you",
 };
@@ -127,7 +127,7 @@ export const SPONSOR = {
 export const DINNER = {
     // the speech that runs long: the host's lines (n = the honoree — her name; d = what the plaque says; P = the place)
     speech: [
-        (n, d, P) => `Ladies and gentlemen — please, sit, the soup is getting cold, it's FINE — tonight we honour ${n}.`,
+        (n, d, P) => `Ladies and gentlemen — please, sit, the soup is getting cold, it's FINE — tonight we honor ${n}.`,
         (n, d, P) => `When I first met ${n}, I thought: this is a person who will one day pay for a room. And here we are.`,
         (n, d, P) => `I have eleven more pages. I'll skip to page nine. *He does not skip to page nine.*`,
         (n, d, P) => `…and so, without further ado — the further ado was the last twenty minutes — ${P.room}, "${d}"!`,
@@ -234,7 +234,7 @@ export const JET_LINES = {
     notOn: "Overseas trips aren't open yet.",
     broke: n => `${n.toLocaleString("en-US")} coins. The jet runs on money. Mostly money.`,
     bought: "She's yours: N-LULU, in the hangar at JFK. Captain Bracha already put your name on the cushions.",
-    lapsed: "The leasing company took the jet back. Captain Bracha says it was an honour.",
+    lapsed: "The leasing company took the jet back. Captain Bracha says it was an honor.",
     upkeep: n => `The hangar billed ${n} coins for the jet today.`,
     rows: { fly: "✈️ Fly to Israel", home: "✈️ Fly home to JFK", charter: n => `✈️ Charter a jet to Israel · ${n.toLocaleString("en-US")} coins`, charterHome: n => `✈️ Charter a jet home · ${n.toLocaleString("en-US")} coins`, buy: n => `✈️ Buy a jet · ${n.toLocaleString("en-US")} coins`, nah: "Not now" },
     card: dir => (dir === "out" ? "N-LULU · JFK → TLV" : "N-LULU · TLV → JFK"),

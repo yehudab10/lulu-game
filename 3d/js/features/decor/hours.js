@@ -156,7 +156,7 @@ function dinner(rt, seat) {
                 else for (const [w, l] of pick(TABLE)) await say(w, l);
                 let healed = false;
                 if (S.day !== today() && ctx.G && ctx.G.hearts < ctx.G.maxHearts) { heal(1); healed = true; S.day = today(); saveSoon(); }
-                await say("ima", healed ? "There. NOW you have a colour in your face." : pick(AFTER));
+                await say("ima", healed ? "There. NOW you have a color in your face." : pick(AFTER));
                 emit("stat", { id: "homeDinners", n: 1 }); emit("decor:dinner", { healed });
             }
             D.ate++;

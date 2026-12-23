@@ -35,8 +35,8 @@ export const LEADS = [
         { say: { food: ["My eggs come from the farm off the highway, Kugel Acres. You could pick your own. You could bring ME some."] } }),
     L("gym", 1, "Pincus's Gym", "a ring, a rope, and Pincus yelling", "midwood:ruckusgym", c => c.stat("ringWins") > 0 || c.visits("ruckusgym") > 0,
         ["Somebody bothering you? Go see Pincus at the gym. He's seventy-nine. He's NEVER been bothered."]),
-    L("cityhall", 1, "Midwood Borough Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
-        ["You need a paper? Any paper? Borough Hall. Bring a book. Bring two books and a sandwich."]),
+    L("cityhall", 1, "City Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
+        ["You need a paper? Any paper? City Hall. Bring a book. Bring two books and a sandwich."]),
     L("bank", 1, "The bank", "an account, a card, and a pen on a chain", { midwood: "midwood:bank", lakewood: "lakewood:bank" }, c => c.stat("bankOpened") > 0 || c.visits("bank") > 0, ["You carry it all in your POCKET? Open an account! They give you a pen. You can't take the pen."]),
     L("ballroom", 1, "The Avenue M Ballroom", "one afternoon a week there's a family simcha", "family:hall", c => c.stat("purposeSimchas") > 0, ["There's a simcha at the Ballroom this week. Dress up! In that they'll hand you a tray."], { when: c => c.local() === "midwood" || c.town === "midwood" }),
     // ── tier 2: some money in her pocket ──
@@ -54,7 +54,7 @@ export const LEADS = [
     L("hotel", 2, "The TKA Hotel", "a room by the runway, and a pool", "jfk:hotel", c => c.stat("hotelVisits") > 0, ["There's a hotel at the airport where you swim and watch the planes. I went for one night. I live there now. In my mind."]),
     L("kumquat", 2, "Kumquat Park", "where the phones come from", "hw:campus", c => c.stat("campusVisits") > 0, ["You know the phone people have a whole PARK? Off the highway. Everybody's happy there. It's unsettling."]),
     L("israel", 2, "A flight to Israel", "a passport from City Hall first, then JFK", "hw:jfk", c => c.been("israel") || c.stat("abroadStamps") > 0,
-        ["You have an aunt in Jerusalem and you're standing HERE? Get a passport! Borough Hall, then the airport.", "My daughter's in Israel for the year. She says the falafel ruined her. In a good way."],
+        ["You have an aunt in Jerusalem and you're standing HERE? Get a passport! City Hall, then the airport.", "My daughter's in Israel for the year. She says the falafel ruined her. In a good way."],
         { say: { ima: ["Ruchie asks when you're coming to Jerusalem. Every Friday. I say 'soon.' I've been saying 'soon' since you were nine."] } }),
     L("clothes", 2, "New clothes", "people do look", { midwood: "midwood:clothes", lakewood: "lakewood:clothes" }, c => c.stat("clothesBought") > 0 || c.visits("clothesShop") > 0, ["Darling. The dress shop. I say it with love. The dress shop."]),
     // ── tier 3: she's doing well: what money is for ──

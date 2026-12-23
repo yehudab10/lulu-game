@@ -32,12 +32,12 @@ export const NEAR_TRAIN = { f: 0.8, spin: "The Q train goes by every 8 minutes. 
 export const NEAR_COPS = { f: 0.9, spin: "The precinct's right there. VERY safe block. Very… observed." };
 /** The neighbours (a per-house hash: ~1 in 3 houses has one) — × price + the realtor's line. */
 export const NEIGHBOURS = [
-    { id: "drummer", f: 0.9, line: "The neighbour plays the drums. Only on weekdays. And weekends. He's VERY dedicated." },
+    { id: "drummer", f: 0.9, line: "The neighbor plays the drums. Only on weekdays. And weekends. He's VERY dedicated." },
     { id: "kugel", f: 1.1, line: "Next door: Mrs. Rosenbaum. Her kugel won a ribbon. She brings it over. UNPROMPTED." },
-    { id: "rooster", f: 0.92, line: "The neighbours have a rooster. In Brooklyn. Nobody knows how. Alarm clock included!" },
+    { id: "rooster", f: 0.92, line: "The neighbors have a rooster. In Brooklyn. Nobody knows how. Alarm clock included!" },
     { id: "rebbetzin", f: 1.08, line: "The Rebbetzin lives across the street. Your Shabbos guests are basically guaranteed." },
     { id: "gnomes", f: 0.95, line: "The house next door has 112 lawn gnomes. They're part of the community now." },
-    { id: "chef", f: 1.12, line: "Your neighbour is a CATERER. Leftovers every Sunday. Trust me. TRUST me." },
+    { id: "chef", f: 1.12, line: "Your neighbor is a CATERER. Leftovers every Sunday. Trust me. TRUST me." },
     { id: "kids", f: 0.94, line: "Eleven kids next door. Never a dull moment. Never a quiet one either." },
 ];
 export const ROUND = 50;                  // prices round to this
@@ -131,7 +131,7 @@ export const PITCH = {
         "Open plan! The kitchen is the living room is the bedroom. Very modern. Very… one room.",
     ],
     townhouse: [
-        "A townhouse! You share a wall with the neighbours. Free heating. Free gossip.",
+        "A townhouse! You share a wall with the neighbors. Free heating. Free gossip.",
         "Two whole floors. The stairs are a feature. A cardio feature.",
         "Look at this light! There's a window. There's ANOTHER window. I'm getting emotional.",
     ],
@@ -197,7 +197,7 @@ export const OFFICE = {
         "Real estate is about TRUST, Lulu. Now trust me: buy the one with the yellow door.",
     ],
     owns: [
-        "My favourite client! How's the house? Still standing? Wonderful. That's what we promised.",
+        "My favorite client! How's the house? Still standing? Wonderful. That's what we promised.",
         "A homeowner! Look at you. All grown up. With a MAILBOX.",
     ],
     capped: "The town clerk is out of ink, sweetheart. No new deeds for you today. Not my rule! I'd sell you the whole block.",      // (only if the relay's switch is thrown: server/homes.mjs › cap)
@@ -244,8 +244,8 @@ export const BANK_LINES = {
     paper: [
         "Initial here. And here. Here. Here, here, here… and a blood sample. Kidding! (Not kidding. Kidding.)",
         "This form says you've read this form. This one says you've read THAT one. It's forms all the way down.",
-        "Sign here, date here, and here you write your mother's maiden name, your favourite kugel, and a haiku.",
-        "Form 27-B: 'I understand that the bank is not responsible for the neighbour's rooster.' Sign.",
+        "Sign here, date here, and here you write your mother's maiden name, your favorite kugel, and a haiku.",
+        "Form 27-B: 'I understand that the bank is not responsible for the neighbor's rooster.' Sign.",
     ],
     terms: "The bank takes your payment by itself, ONCE a day — only on days you play. Days you don't play? Nothing. We wait. We're patient. We're a bank.",
     done: [
@@ -272,11 +272,11 @@ export const BANK_TEXTS = {
 
 // ── tenants (stage 3): the realtor finds one; rent piles up in that home's mailbox (RENT caps it) ──
 export const TENANTS = [
-    { name: "Shmerel", emoji: "🎺", key: "npcMan", colors: { Top: "#6D4C41" }, line: "Rent's in the mailbox! Also I practise the shofar at 6 a.m. For Elul. It's ALWAYS Elul for me.", lines: ["Is it okay if I keep a goat? A small one. A mini-goat.", "The faucet drips in G-sharp. I've been composing."] },
+    { name: "Shmerel", emoji: "🎺", key: "npcMan", colors: { Top: "#6D4C41" }, line: "Rent's in the mailbox! Also I practice the shofar at 6 a.m. For Elul. It's ALWAYS Elul for me.", lines: ["Is it okay if I keep a goat? A small one. A mini-goat.", "The faucet drips in G-sharp. I've been composing."] },
     { name: "Mrs. Feigenbaum", emoji: "👵", key: "npcWoman", colors: { Top: "#8E24AA", Hair: "#BDBDBD" }, line: "Your rent, darling. Exact change. In a kugel tin. Return the tin.", lines: ["You look thin. Sit. Eat. It's YOUR house, I'm just living in it.", "I re-arranged the kitchen. It's better now. Don't argue."] },
     { name: "a yeshiva bochur", emoji: "📚", key: "npcMan", colors: { Top: "#FAFAFA", Bottom: "#212121" }, line: "Rent! On time! Mostly! My mother made me.", lines: ["I only eat cereal. Is that a lease violation?", "The basement is PERFECT for learning. And for napping. Mostly napping."] },
     { name: "the Kleins (newlyweds)", emoji: "💍", key: "npcWoman", colors: { Top: "#F48FB1" }, line: "We LOVE it here! Here's the rent! And a thank-you card! And a second card thanking you for the first card!", lines: ["We painted the bathroom 'Blush Kugel'. Hope that's okay!", "Our sheva brachos are next week. In your living room. You're invited!"] },
-    { name: "Dr. Gross (a dentist)", emoji: "🦷", key: "npcMan", colors: { Top: "#B3E5FC" }, line: "Rent. Also: you should floss. I can tell from here.", lines: ["Very quiet house. Excellent for teeth.", "I put a lollipop ban on the porch. For the neighbourhood's own good."] },
+    { name: "Dr. Gross (a dentist)", emoji: "🦷", key: "npcMan", colors: { Top: "#B3E5FC" }, line: "Rent. Also: you should floss. I can tell from here.", lines: ["Very quiet house. Excellent for teeth.", "I put a lollipop ban on the porch. For the neighborhood's own good."] },
     // (only ever ADD at the end: a save keeps the number. Who they are and what happens to them: features/landlady/people.js)
     { name: "Mr. Fruchter (drove the B49)", emoji: "🚌", key: "npcMan", colors: { Top: "#1565C0", Bottom: "#263238" }, line: "Rent! Exact change only. Force of habit.", lines: ["Kitchen! Next stop, living room. Hold on to the pole.", "Forty years I drove the B49. Now the house stays still and I can't sleep."] },
     { name: "Morah Shprintza (piano lessons)", emoji: "🎹", key: "npcWoman", colors: { Top: "#00695C", Hair: "#4E342E" }, line: "The rent, and an apology in advance. The recital is Sunday.", lines: ["It's only nineteen children. They come one at a time. Mostly.", "You have good hands. For piano. For anything. Sit up straight."] },
@@ -294,7 +294,7 @@ export const SELL_LINES = {
     ask: "Selling? Already? Okay. I'll find a buyer. I ALWAYS find a buyer. It's a gift. And a curse.",
     done: [
         "SOLD! To a lovely family from Monsey. They cried. I cried. The house didn't cry, it's a house.",
-        "SOLD! The buyer asked about the neighbours. I said 'they're FASCINATING'. Not a lie!",
+        "SOLD! The buyer asked about the neighbors. I said 'they're FASCINATING'. Not a lie!",
     ],
     rule: "My fee is 10 %. Commission, the lawyer, the lawyer's lawyer, and a little something for the sign guy.",
 };

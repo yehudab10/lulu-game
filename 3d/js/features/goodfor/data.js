@@ -20,7 +20,7 @@ export const USE = {
 
 export const L = {
     // 🏥
-    checkupHot: () => "🩺 A check-up · 15 (hearts to full)",
+    checkupHot: () => `🩺 A check-up, hearts to full · ${USE.checkup.price} 💰`,
     checkupDone: "🩺 Check-up (done today)",
     checkupAsk: "A check-up? Blood pressure, a lollipop, the works. 15 coins — you walk out with every heart.",
     checkupOk: ["*stethoscope* Hm. Hm! You're FINE. Go. Drive carefully. (You won't.)", "Say ahh. …Okay, stop saying ahh. You're good as new."],
@@ -28,8 +28,8 @@ export const L = {
     checkupAgain: "Again? You were here this morning. Even hypochondriacs take weekends.",
     poor: "That's {n} coins. You've got less. (The lollipop's still free.)",
     // 🚓
-    watchHot: "📋 Sign the Neighbourhood Watch sheet",
-    watchDone: "📋 The Neighbourhood Watch sheet (signed today)",
+    watchHot: "📋 Sign the Neighborhood Watch sheet",
+    watchDone: "📋 The Neighborhood Watch sheet (signed today)",
     watchOk: "*signs it* \"Lulu — Midwood — I WATCH.\" Pomerantz nods. The patrols will know her as one of the good ones. For a bit.",
     watchWanted: "Officer Pomerantz looks at the sheet. Then at her file. Then at the sheet. \"…Maybe next time, hon.\"",
     // 🏛️
@@ -78,7 +78,7 @@ export const LINES = [
     // this branch (index.js)
     [/:bank$/, "Rent a safe-deposit box → a 2nd stash for your things"],
     [/:cityhall$/, "Parking permit → your cars here aren't towed for a day · pay the impound"],
-    [/:precinct$/, "Sign the Neighbourhood Watch → cops notice you slower · settle charges"],
+    [/:precinct$/, "Sign the Neighborhood Watch → cops notice you slower · settle charges"],
     [/:hospital$/, "A check-up → every heart back (once a day)"],
     [/^hw:rest:/, "Stop the car a moment → a power nap: Rested (one crash forgiven)"],
     ["midwood:lanes", "Bowl a whole game → Charm: 10% off in shops"],

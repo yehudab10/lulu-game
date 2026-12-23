@@ -264,7 +264,7 @@ const L = {
     sdAsked: n => `🍽️ ${n} calls a sit-down. ✋ to sit.`,
     sdNo: { friend: "Only with a friend's family.", blocked: "Not with her.", don: "That's between Dons.", turf: "Both Dons have to say turf (📱).", ate: "\"We JUST ate.\" Tomorrow.", other: "Not now." },
     table: "🍽️ The sit-down",
-    sdRes: { won: (n, sp) => `🍽️ ${n} blinks first. The block is your colour again.${sp ? " +1 standing in the family." : ""}`, lost: n => `🍽️ You blinked. ${n}'s family paints the block. Next time.`, tie: () => "🍽️ Nobody blinks. Everybody eats. Nothing changes." },
+    sdRes: { won: (n, sp) => `🍽️ ${n} blinks first. The block is your color again.${sp ? " +1 standing in the family." : ""}`, lost: n => `🍽️ You blinked. ${n}'s family paints the block. Next time.`, tie: () => "🍽️ Nobody blinks. Everybody eats. Nothing changes." },
     unnamed: "Your family has no name yet",
     nameIt: "Pick a name", rename: "Next name",
     turfOnTxt: "Turf with friends' families: ON", turfOffTxt: "Turf with friends' families: off",

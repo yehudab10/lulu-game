@@ -96,7 +96,7 @@ on("boot", () => {
     if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "EXTORTION", name: "EXTORTION OF A BAKERY", weight: 3,
         cop: ["You threatened the RUGELACH?", "The baker's very upset. So are the rugelach."],
         lulu: ["I said it'd be a SHAME. That's not a threat. That's an opinion.", "I didn't touch the rugelach!"],
-        defense: "Your Honour, my client merely observed that the rugelach looked fragile." });
+        defense: "Your Honor, my client merely observed that the rugelach looked fragile." });
 });
 
 ctx.careers = {

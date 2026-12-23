@@ -154,7 +154,7 @@ function build(rt) {
     rt.hot({ id: "purpose:host", who: "host", track: true, r: 1.4, label: `🎉 Mazel tov, ${K.host.split(" ").pop()}!`,
         action: r => { const g = giftNow(), wk = thisWeek().week; const first = W.gave !== wk; if (first) { W.gave = wk; saveSoon(); }
             return r.say(K.host, g ? L.hostGift(g, K) : pick(K.noGift), Object.assign({ person: r.byId.host }, tag)); } });
-    rt.hot({ id: "purpose:bubbe", who: "bubbe", track: true, r: 1.5, label: "💜 Bubbe",
+    rt.hot({ id: "purpose:bubbe", who: "bubbe", track: true, r: 1.5, label: "💜 Talk to Bubbe",
         action: r => r.say("Bubbe", dressed("luxury") ? pick(L.bubbeMoney) : giftNow() ? L.bubbeGift(giftNow()) : pick(L.bubbe), Object.assign({ person: r.byId.bubbe }, tag)) });
     rt.hot({ id: "purpose:aunt", who: "aunt", track: true, r: 1.4, label: "💬 Tante Fraidy", action: r => r.say("Tante Fraidy", pick(L.aunt), Object.assign({ person: r.byId.aunt }, tag)) });
     rt.hot({ id: "purpose:food", x: SM - 0.3, z: bz + 1.45, r: 1.2, label: () => (W.fed === thisWeek().week ? "🍽️ The smorgasbord (you're full)" : "🍽️ The smorgasbord (🍽️ Fed)"),

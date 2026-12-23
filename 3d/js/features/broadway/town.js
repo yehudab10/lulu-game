@@ -44,7 +44,7 @@ export const force = { win: null };
 async function booth() {
     const o = state(), who = BOOTH.who; if (!o) return; if (holyNow()) return say(who, BOOTH.shut, { emoji: "🎟️" }); const title = SHOWS[o.P.show].title;
     // (whatever hasn't sold: the front goes fast, a box hardly ever comes back)
-    const T = TICKETS.filter(t => C.dice(o.P.n, "left:" + t.id) < (t.id === "back" ? 1 : t.id === "front" ? 0.55 : 0.18)), opts = T.map(t => `${t.name} · 💰${Math.ceil(t.price * HALF)}`);
+    const T = TICKETS.filter(t => C.dice(o.P.n, "left:" + t.id) < (t.id === "back" ? 1 : t.id === "front" ? 0.55 : 0.18)), opts = T.map(t => `${t.name} · ${Math.ceil(t.price * HALF)} 💰`);
     const i = await choose(who, o.t >= 0 ? BOOTH.on(title) : BOOTH.hi(title, perfAt(o.P.k)), [...opts, BOOTH.lotto, "Not now"], { emoji: "🎟️" });
     if (i === T.length) { const r = enterLotto(); return say(who, r === "again" ? BOOTH.again : BOOTH.in, { emoji: "🎩" }); } const t = T[i]; if (!t) return;
     if (!wallet.spend(Math.ceil(t.price * HALF))) return say(who, "That's not half. That's not even a third.", { emoji: "🎟️" }); giveTicket(o.P.n, t.id, "booth"); return say(who, `${t.name}, ${o.t >= 0 ? "right now" : perfAt(o.P.k)}. The Schmaltz is behind you to the left. The one with the bulbs. They all have bulbs. The one with a WOMAN shouting.`, { emoji: "🎟️" });

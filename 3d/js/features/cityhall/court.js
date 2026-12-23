@@ -44,7 +44,7 @@ export function addLienCase() {
                 { do: "gavel" },
                 ["judge", LC.judgeAsk],
                 { do: "luluToStand" },
-                { choose: { who: "lulu", text: "Your defence:", options: LC.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
+                { choose: { who: "lulu", text: "Your defense:", options: LC.defence.map(d => ({ label: d.label, then: [["judge", d.judge]] })) } },
                 { do: "ruling" },
                 { do: "gavel" },
                 { do: "luluToGallery" },

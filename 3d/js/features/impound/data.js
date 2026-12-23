@@ -71,7 +71,7 @@ export const L = {
     gatePay: "💰 Pay the release — {fee}", gateCityHall: "🏛️ I'll go to City Hall", gateLeave: "👋 Not now",
     broke: "You need {fee} coins and you have {have}. Don't worry — it'll be back at your house by tomorrow. We're not monsters. We're a tow yard.",
     paid: "Stamped, signed, copied in triplicate. Here's your car. Try not to see us again.",
-    rolled: "*the gate rattles open — your car rolls out to the kerb*",
+    rolled: "*the gate rattles open — your car rolls out to the curb*",
     // City Hall's Permits window
     winOpt: "🚗 Vehicle release — {fee} (in triplicate)", winAsk: "A vehicle release. Form VR-7, in triplicate. {fee} coins. Sign here, here, and… here.",
     winYes: "✍️ Sign ×3 — pay {fee}", winNo: "✖ Not now",
@@ -137,7 +137,7 @@ export const TL = {
         done: ["There she is. Park it somewhere legal, eh?", "All yours. Try not to see me again.", "Delivered. Five stars, tell your friends."],
     },
     awayLines: {
-        arrive: ["Tuvia's Towing! …oh. It's YOUR car. Awkward.", "Three days, the neighbours called. Rules are rules.", "Don't look at me like that, I just drive the truck."],
+        arrive: ["Tuvia's Towing! …oh. It's YOUR car. Awkward.", "Three days, the neighbors called. Rules are rules.", "Don't look at me like that, I just drive the truck."],
         work: ["Hook… chain… lift…", "If it helps, it's a very nice car.", "It's going to a good home. The impound."],
         done: ["See you at the lot! Or call me, I deliver.", "Bye-bye, pink car."],
     },

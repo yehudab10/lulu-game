@@ -184,8 +184,8 @@ module.exports = {
       //  answered its first option, and whether the options were out by the 6th look depended on the test clock's pace)
       const waitOpts = async () => { for (let i = 0; i < 60 && !(await opts()).length; i++) { if (!await g(`ctx.dialogOpen`)) await t.frames(2); else { await t.frames(2); if (i % 6 === 5 && !(await opts()).length && !await t.L(`import("./js/core/dialog.js").then(m => m.isChoiceOpen())`)) await t.tap(0); } } return opts(); };
       const menu = await waitOpts();
-      t.check(`window 1 ASKS what she came for (${menu.join(" | ")})`, menu.some(x => /licence back/.test(x)) && menu.some(x => /points/.test(x)) && menu.length >= 3);
-      await answer(/licence back/);
+      t.check(`window 1 ASKS what she came for (${menu.join(" | ")})`, menu.some(x => /license back/.test(x)) && menu.some(x => /points/.test(x)) && menu.length >= 3);
+      await answer(/license back/);
       await waitOpts();
       t.check("the fee card says it's short (the hardship form)", /hardship/.test(await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`)));
       await answer(/Pay/);

@@ -100,7 +100,7 @@ function parked() {
     const extra = payJob(VALET.pay, "earn:valet");
     emit("stat", { id: "earnValet", n: 1 });
     emit("earn:job", { kind: "valet", phase: "done", pay: VALET.pay });
-    H.toast(`🔑 ${pick(VALET.done)} +${VALET.pay} 💰${extra}`, "gold", { key: "earn:va", prio: 3 });
+    H.toast(`🔑 ${pick(VALET.done)} +${VALET.pay} ${extra} 💰`, "gold", { key: "earn:va", prio: 3 });
     // (out of the guest's car, onto the pavement: the walk back to the podium for the next one)
     if (ctx.foot && ctx.foot.start) ctx.foot.start("parked", { noIntro: true });
 }

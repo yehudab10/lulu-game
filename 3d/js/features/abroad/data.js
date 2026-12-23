@@ -173,7 +173,7 @@ export const L = {
     meal: "Your meal: KOSHER — double-wrapped, triple-sealed, a hechsher on the hechsher. Inside: chicken. Probably.",
     mealLulu: ["It took four minutes to unwrap. Worth it. Mostly.", "The rugelach is the best thing on the plane. Including the pilot."],
     mapLines: ["The little plane on the map has moved one pixel. Progress!", "The map says 'Time to destination: 9:47'. It said that an hour ago."],
-    neighbour: ["Your neighbour shows you 240 photos of his grandson. Every one is the same photo.", "Your neighbour asks if you know his cousin in Lakewood. You do. Of course you do."],
+    neighbour: ["Your neighbor shows you 240 photos of his grandson. Every one is the same photo.", "Your neighbor asks if you know his cousin in Lakewood. You do. Of course you do."],
     landingTLV: "Ladies and gentlemen, welcome to Ben Gurion! The local time is {time}. Please remain seated until… everyone is standing. Okay.",
     landingJFK: "Welcome to New York, where the local time is {time} and the line for a taxi is already forty minutes.",
     // Ben Gurion
@@ -188,7 +188,7 @@ export const L = {
     bgSec: { who: "Security", emoji: "🛂", color: "#37474F" },
     bgSecQ: ["Did anyone give you anything to carry? …A kugel? We'll allow it.", "Did you pack your own bag? You have no bag. Even better. Go."],
     imaPickup: { who: "Ima", emoji: "👩", color: "#AD1457" },
-    imaLines: ["MAMELE! You're home! You're thin! Did they feed you? They didn't feed you. Come, the car's outside.", "There she is! My world traveller! Your Bubbe called eleven times. Come, come, the minivan's double-parked."],
+    imaLines: ["MAMELE! You're home! You're thin! Did they feed you? They didn't feed you. Come, the car's outside.", "There she is! My world traveler! Your Bubbe called eleven times. Come, come, the minivan's double-parked."],
     imaSign: "WELCOME HOME MAMELE",
     deported: "The authorities would like you to enjoy the rest of your trip… at home. You're on the next flight. Your return ticket? Used up.",
     jetlag: "🥱 Jet lag — everything is a little slow for a few minutes.",
@@ -198,7 +198,7 @@ export const L = {
     },
     contactAbroad: "📍 You're in Israel — {name} picks up, but can't do anything from over there.",
     friendAway: "✈️ in Israel",
-    friendJoin: "{name} is overseas — fly there (📍 JFK pinned on your map)",
+    friendJoin: "{name} is overseas — fly there (📍 JFK pinned on your Map)",
     friendJoinThere: "{name} is back in America — you can't teleport across the ocean. Fly home first.",
     partyLeft: "👯 Your group stayed on the other side of the ocean — friends here can join you.",
 };

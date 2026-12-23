@@ -249,7 +249,7 @@ export function trigger(action) {
     else if (action === "nap") setState("dinaNap");
     else if (action === "snack") {
         if (wallet.coins < COOKIE_FEE) {
-            L.msg(`Need 💰${COOKIE_FEE} to play Cookie Catch`);
+            L.msg(`Need ${COOKIE_FEE} 💰 to play Cookie Catch`);
             Home.msgT = 1.8;
             sfx.deny();
         } else setState("dinaCookie");

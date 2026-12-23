@@ -201,7 +201,7 @@ export const TRUCK = {
     turned: ["HEY! That's the bank's! *TWEEEET*", "PUT THE SACK DOWN, MISS! *TWEEEET TWEEEET*"],
     noteHer: ["*slides a note across* It says GIVE ME A SACK. It says please.", "*holds up the note* Read it. Slowly. Out loud if you want."],
     noteOk: ["*reads it twice* …I don't get paid enough for this. *hands over a sack*", "*sighs* Take the small one. My back hurts anyway."],
-    noteNo: ["*reads it, laughs, blows the whistle* TWEEEEET!", "Ma'am, this is a TRUCK. With ARMOUR. *TWEEEET*"],
+    noteNo: ["*reads it, laughs, blows the whistle* TWEEEEET!", "Ma'am, this is a TRUCK. With ARMOR. *TWEEEET*"],
     noOne: ["Nobody to hand it to. He's inside.", "The note needs a reader. The reader's in the bank."],
     leave: ["*the truck pulls away* …next round, the next round day.", "*SCHLEPPER ARMORED rumbles off down the avenue*"],
 };
@@ -254,7 +254,7 @@ export const CLAIM = {
     charge: "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)",
     btn: "☂️ Call Nebech Mutual: \"We were ROBBED!\"",
     her: ["*on the phone, breathless* We were ROBBED! A man! A big man! With a… a big… face!", "Hello, Nebech? Robbed. Terrible. The till, the shelves, my nerves."],
-    paid: ["*a cheque in the mail slot by evening* Nebech Mutual regrets your loss. {n} coins.", "*the adjuster, bored* Sign here. And here. {n}. Next time lock the door."],
+    paid: ["*a check in the mail slot by evening* Nebech Mutual regrets your loss. {n} coins.", "*the adjuster, bored* Sign here. And here. {n}. Next time lock the door."],
     no: ["*the adjuster opens the till* …It's full, miss. The robber left the money? That's FRAUD.", "*the adjuster* Third robbery this month? Same big man? I'm calling it in."],
 };
 
@@ -564,10 +564,10 @@ export const COURT = [
         cop: ["A sack off the money truck, your honor. While the guard was inside.", "The driver saw her in the mirror. Walking. Like it was laundry."],
         lulu: ["It WAS laundry!", "The door was open! It said SCHLEPPER! I schlepped!"],
         arg: "my client found an unattended sack on a public sidewalk, your honor, and was looking for its owner. Westward.",
-        prosecutor: ["An ARMOURED truck, your honor. The armour is there for a reason. The reason is her.", "The defendant counted the guard's trips. She told the arresting officer so. Proudly."],
+        prosecutor: ["An ARMOURED truck, your honor. The armor is there for a reason. The reason is her.", "The defendant counted the guard's trips. She told the arresting officer so. Proudly."],
         judge: ["The money truck. In broad daylight. The court has to sit down. The court is sitting down. Proceed."] },
     { key: "CASINO CAGE ROBBERY (COUNT NIGHT)", weight: 5, fine: 2500,
-        cop: ["Count night, your honor. The cage. The eye in the sky has her in four colours.", "She told the cashier she was the Gaming Commission. The Commission is a very tall woman named Brenda."],
+        cop: ["Count night, your honor. The cage. The eye in the sky has her in four colors.", "She told the cashier she was the Gaming Commission. The Commission is a very tall woman named Brenda."],
         lulu: ["The house always wins! I was evening it out!", "I was AUDITING! Audits involve taking things!"],
         arg: "my client believes the house had won enough for one night, your honor, and acted out of a sense of balance.",
         prosecutor: ["The defendant robbed a casino. On count night. The one night they count.", "Exhibit A: the eye in the sky. Exhibit B: her, waving at it."],

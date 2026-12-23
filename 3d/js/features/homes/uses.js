@@ -26,7 +26,7 @@ export const USES = {
     ],
     book: [
         { id: "flip", label: "📖 Flip through a book", gesture: "look", sound: "page", lines: ["*flips* …a cookbook. Every page says \"ADD MORE SALT\" in pen.", "*flips* …a mystery. The butler did it. She checked the end."] },
-        { id: "tidy", label: "📚 Straighten the shelf", gesture: "place", sound: "page", lines: ["*straightens the books* …by colour. They'll never know. They'll KNOW."] },
+        { id: "tidy", label: "📚 Straighten the shelf", gesture: "place", sound: "page", lines: ["*straightens the books* …by color. They'll never know. They'll KNOW."] },
         { id: "dust", label: "🪶 Blow the dust off the top", gesture: "blow", sound: "rustle", lines: ["*pfff* …a cloud of dust. A cough somewhere in the house. Oops."], fx: "noise" },
     ],
     toy: [

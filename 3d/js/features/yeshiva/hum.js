@@ -5,16 +5,16 @@
 // back (1). Off when the game's sound is off; stops when she leaves.
 import { save3d } from "../../core/save.js";
 import { ctx as game } from "../../core/ctx.js";
-import { audio as coreAudio } from "../../audio.js";
+import { audio as coreAudio, sharedAudio, sharedOut } from "../../audio.js";
 
 const H = { ac: null, out: null, nodes: [], bands: [], want: 1, k: 1, t: 0, on: false, sylT: 0, vol: 0.05 };
 
 function actx() {
     if (save3d.sound === false || game.skipping || !coreAudio.ready) return null;
     if (!H.ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = sharedAudio();
         if (!AC) return null;
-        try { H.ac = new AC(); } catch (e) { return null; }
+        H.ac = AC;
     }
     if (H.ac.state === "suspended") H.ac.resume().catch(() => { });
     return H.ac;
@@ -25,7 +25,7 @@ export function start(vol = 0.05) {
     const a = actx();
     if (!a || H.on) return !!H.on;
     H.on = true; H.vol = vol; H.k = H.want = 1;
-    H.out = a.createGain(); H.out.gain.value = 0; H.out.connect(a.destination);
+    H.out = a.createGain(); H.out.gain.value = 0; H.out.connect(sharedOut());
     H.out.gain.linearRampToValueAtTime(vol, a.currentTime + 1.2);
     const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     let b = 0;

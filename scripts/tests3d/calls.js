@@ -52,7 +52,7 @@ module.exports = {
       t.check("…headed 'On the road'", /On the road/.test(home), home.slice(0, 80));
       await t.shot("phone-highway");
       await appOpen({ org: "shomrim" });
-      t.check("Shomrim off town: one line in their voice instead of an empty page", /NEIGHBOURHOOD/.test(await appText()), (await appText()).slice(0, 200));
+      t.check("Shomrim off town: one line in their voice instead of an empty page", /NEIGHBORHOOD/.test(await appText()), (await appText()).slice(0, 200));
       await appOpen({ org: "chaverim" });
       const chv = await appText();
       t.check("Chaverim on the highway: I'm stuck (a tow) + I'm out of gas", /I'm stuck/.test(chv) && /out of gas/.test(chv), chv.slice(0, 240));

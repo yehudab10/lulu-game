@@ -88,7 +88,7 @@ function render(focusId) {
     const coins = wallet.coins;
     const tiles = STICKER_KINDS.map((k, i) => {
         const poor = coins < k.cost, held = SB.held === k;
-        return `<button class="sb-tile${poor ? " poor" : ""}${held ? " held" : ""}" id="sbt${i}" data-i="${i}"><span class="em">${k.e}</span>💰${k.cost}</button>`;
+        return `<button class="sb-tile${poor ? " poor" : ""}${held ? " held" : ""}" id="sbt${i}" data-i="${i}"><span class="em">${k.e}</span>${k.cost} 💰</button>`;
     }).join("");
     const html = `<div class="sb">
         <div class="sb-head"><button class="sb-back" id="sbBack">◀ ${g("back")}</button><h2>📖 Dina's Sticker Book</h2><div class="sb-coins">💰 ${coins.toLocaleString()}</div></div>
@@ -168,7 +168,7 @@ function pick(i) {
         sfx.click();
     } else {
         SB.held = null; SB.placing = false;
-        say(`Need 💰${k.cost} for that one`, 1.8);
+        say(`Need ${k.cost} 💰 for that one`, 1.8);
         sfx.deny();
     }
     render("sbt" + i);
@@ -177,12 +177,12 @@ function pick(i) {
 export function place() {
     const k = SB.held;
     if (!k) return false;
-    if (!wallet.spend(k.cost)) { SB.held = null; SB.placing = false; say(`Need 💰${k.cost} for that one`, 1.8); sfx.deny(); render(); return false; }
+    if (!wallet.spend(k.cost)) { SB.held = null; SB.placing = false; say(`Need ${k.cost} 💰 for that one`, 1.8); sfx.deny(); render(); return false; }
     const st = { e: k.e, x: Math.round(SB.cx * 10) / 10, y: Math.round(SB.cy * 10) / 10, rot: +rand(-0.35, 0.35).toFixed(3), scale: +rand(0.9, 1.25).toFixed(3) };
     shared.update(s => { if (!Array.isArray(s.stickerBook)) s.stickerBook = []; s.stickerBook.push(st); });
     emit("stat", { id: "stickers", n: 1 });
     sfx.tone(700, 0.07, "sine", 0.16); sfx.tone(950, 0.08, "sine", 0.14, 0, 0.06);
-    say(`Pretty! 💰${wallet.coins} left`, 1.6);
+    say(`Pretty! ${wallet.coins} 💰 left`, 1.6);
     // keep the same sticker held if still affordable, else drop it
     if (wallet.coins < k.cost) { SB.held = null; SB.placing = false; }
     const i = STICKER_KINDS.indexOf(k);

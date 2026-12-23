@@ -73,7 +73,7 @@ export function stopBlocked() {
 export function stopNow() {
     if (stopBlocked()) return false;
     LC.note("stop", {}); LC.stat("stops");
-    return ctx.law.stop({ reason: CHARGE.name, charges: [CHARGE.name], beat: [["cop", "Licence and registration."], ["lulu", "…Does a library card count?"], ["cop", "Your licence is suspended. That's a court date."]] });
+    return ctx.law.stop({ reason: CHARGE.name, charges: [CHARGE.name], beat: [["cop", "License and registration."], ["lulu", "…Does a library card count?"], ["cop", "Your license is suspended. That's a court date."]] });
 }
 hook("update", dt => {
     // a booked road test: the first time she's at the wheel on the highway that day, the nearest course is marked

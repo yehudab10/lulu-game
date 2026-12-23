@@ -255,7 +255,7 @@ V.build = rt => {
     rt.hot({ id: "counter", x: COUNTER.x + 0.2, z: COUNTER.z - 0.85, r: 1.4, who: "sheldon", label: () => (G.game && order(G.game).next ? "🎳 Sheldon" : `🎳 A lane + shoes · ${TUNE.fee}`), action: r => counter(r) });
     rt.hot({ id: "snack", x: SNACK.x - 0.85, z: SNACK.z, r: 1.4, who: "rivky", label: () => (S.knishDay === today() ? "🥔 Rivky's snack bar" : `🥔 A knish · ${TUNE.knishPrice}`), action: r => snack(r) });
     rt.hot({ id: "trophy", x: CASE.x + 0.85, z: CASE.z, r: 1.3, label: () => (hasTrophy() && !S.trophy ? "🏆 Put the 1994 trophy back" : "🏆 The trophy case"), action: r => trophyCase(r) });
-    rt.hot({ id: "shimmy", x: laneX(1) - 0.9, z: 5.0, r: 1.1, who: "shimmy", track: true, label: () => `🥇 ${SHIMMY.short}`, action: r => shimmyTalk(r) });
+    rt.hot({ id: "shimmy", x: laneX(1) - 0.9, z: 5.0, r: 1.1, who: "shimmy", track: true, label: () => `🥇 Talk to ${SHIMMY.short}`, action: r => shimmyTalk(r) });
     for (let k = 1; k <= TUNE.lanes; k++) {
         rt.hot({ id: "lane" + k, x: laneX(k), z: APPROACH_Z + 1.0, r: 1.0, label: () => laneLabel(k), action: r => laneSpot(r, k),
             enabled: () => (G.game && G.game.lane === k) || !!joinable(k) });

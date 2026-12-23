@@ -26,38 +26,38 @@ export const TUNE = {
 export const CAM_POINTS = { pkwy: 2, school: 3 };
 /** Points per driving charge a court finds her guilty of (a substring of the charge; first match per charge). */
 export const POINTS = [
-    ["UNDER THE INFLUENCE", 6], ["HIT AND RUN", 6], ["SUSPENDED LICENCE", 4], ["RECKLESS", 5], ["EVADING", 5],
+    ["UNDER THE INFLUENCE", 6], ["HIT AND RUN", 6], ["SUSPENDED LICENSE", 4], ["RECKLESS", 5], ["EVADING", 5],
     ["RUNNING FROM THE LAW", 5], ["PASSING A STOPPED SCHOOL BUS", 5], ["RUNNING A RAILROAD GATE", 4], ["SPEEDING", 3],
     ["JOYRIDING", 3], ["VEHICULAR DESTRUCTION", 3], ["DESTROYING A POLICE CRUISER", 3], ["DOUBLE PARKING", 1], ["DRIVING WHILE FABULOUS", 1],
 ];
 /** The charge for driving on a suspended licence (the same words buzz's DUI suspension uses). */
 export const CHARGE = {
-    key: "SUSPENDED LICENCE", name: "DRIVING WITH A SUSPENDED LICENCE", weight: 2, nudge: "none",
-    cop: ["Your licence says SUSPENDED, Ms. Bruck. In capital letters. Laminated.", "The DMV says you don't drive. The DMV is never wrong. Slow, but never wrong."],
+    key: "SUSPENDED LICENSE", name: "DRIVING WITH A SUSPENDED LICENSE", weight: 2, nudge: "none",
+    cop: ["Your license says SUSPENDED, Ms. Bruck. In capital letters. Laminated.", "The DMV says you don't drive. The DMV is never wrong. Slow, but never wrong."],
     lulu: ["I was driving TO the DMV! …Eventually.", "It's a very small suspension. Barely suspended. Dangling."],
-    defense: "my client was on her way to the DMV, Your Honour. Have you SEEN the line? She needed a head start.",
+    defense: "my client was on her way to the DMV, Your Honor. Have you SEEN the line? She needed a head start.",
     court: [
-        { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: her licence. Exhibit B: the word SUSPENDED on it. The People rest." },
+        { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: her license. Exhibit B: the word SUSPENDED on it. The People rest." },
         { who: "JUDGE", p: "judge", text: "Ms. Bruck, the DMV is on Avenue K. Take a number. Take TWO." },
     ],
 };
 
 export const L = {
     who: { name: "the DMV", emoji: "🪪", color: "#1E4E8C" },
-    suspended: n => `🪪 Your licence is SUSPENDED (${n} points). Get it back at the DMV on Avenue K — or wait ${TUNE.wait} days. Until then: the coach, the Q, ⚡ AUTO, or a friend drives.`,
-    suspendedDui: `🪪 Your licence is SUSPENDED (a second DUI). Get it back at the DMV on Avenue K — or wait ${TUNE.wait} days.`,
-    warn: n => `🪪 You have ${n} points on your licence. At ${TUNE.limit} it's suspended. Points fade after ${TUNE.fade} days.`,
-    back: "🪪 Licence back! Drive like Ima's in the passenger seat.",
-    backByItself: "🪪 Your suspension is over. The DMV mailed the licence back. With a worse photo.",
-    drivingSuspended: ["My licence is suspended. If a cop stops me, that's court.", "Suspended licence… the coach, the Q, or a car that drives itself. Or I risk it.", "Technically I shouldn't be driving. Technically."],
+    suspended: n => `🪪 Your license is SUSPENDED (${n} points). Get it back at the DMV on Avenue K — or wait ${TUNE.wait} days. Until then: the coach, the Q, ⚡ AUTO, or a friend drives.`,
+    suspendedDui: `🪪 Your license is SUSPENDED (a second DUI). Get it back at the DMV on Avenue K — or wait ${TUNE.wait} days.`,
+    warn: n => `🪪 You have ${n} points on your license. At ${TUNE.limit} it's suspended. Points fade after ${TUNE.fade} days.`,
+    back: "🪪 License back! Drive like Ima's in the passenger seat.",
+    backByItself: "🪪 Your suspension is over. The DMV mailed the license back. With a worse photo.",
+    drivingSuspended: ["My license is suspended. If a cop stops me, that's court.", "Suspended license… the coach, the Q, or a car that drives itself. Or I risk it.", "Technically I shouldn't be driving. Technically."],
     permit: "Road test booked: I can drive to it. Any rest area's parking course.",
     // the 📱 row
-    rowTitle: "Driver's licence",
+    rowTitle: "Driver's license",
     rowOk: (n, fade) => (n ? `${n} point${n === 1 ? "" : "s"} · the next fades in ${fade} day${fade === 1 ? "" : "s"}` : "Clean. No points."),
     rowSusp: d => `SUSPENDED · the DMV, Avenue K · or ${d} day${d === 1 ? "" : "s"}`,
     rowTest: "Road test booked · any rest area's parking course",
     cardState: "STATE OF CONFUSION",
-    cardKind: "DRIVER LICENCE",
+    cardKind: "DRIVER LICENSE",
     cardName: "LULU BRUCK",
     cardClass: "CLASS P (PINK)",
     cardNone: "No points. The DMV is suspicious.",
@@ -66,7 +66,7 @@ export const L = {
     sign: ["DEPT. OF MOTOR VEHICLES", "midwood office · please be patient"],
     door: "🪪 ENTER THE DMV",
     doorShort: "DMV",
-    pass: ["The DMV. Abandon hope, all ye who take a number.", "I can feel the line from out here.", "Ima says she renewed her licence here in 1994. She's still waiting for the photo."],
+    pass: ["The DMV. Abandon hope, all ye who take a number.", "I can feel the line from out here.", "Ima says she renewed her license here in 1994. She's still waiting for the photo."],
     title: "🪪 THE DMV", tagline: "Take a number. Then take a seat. Then take a nap.",
     machine: "🎫 Take a number",
     ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} people ahead of me. In DMV time, that's a week.`,
@@ -90,12 +90,12 @@ export const L = {
         "You'd be amazed how many people fail the eye test because they're looking at their phone.",
     ],
     opt: {
-        back: "🪪 Get my licence back",
+        back: "🪪 Get my license back",
         quiz: "📝 Take the written test",
         road: "🚗 Book my road test",
         points: "📋 How many points have I got?",
         klass: "🎓 The points class",
-        photo: "📸 A new licence photo",
+        photo: "📸 A new license photo",
         chat: "💬 Just chatting",
         bye: "👋 That's all",
     },
@@ -110,8 +110,8 @@ export const L = {
     roadFirst: "Written test first. Desks on the right.",
     roadBooked: "Booked. You may drive yourself to the test — today only. Any rest area: the parking course, the START box, one bay.",
     roadAlready: "You're booked already. Any rest area. The man with the clipboard. Go, go.",
-    notSuspended: "Your licence is fine, sweetheart. Don't give me ideas.",
-    points: (n, fade) => (n ? `${n} point${n === 1 ? "" : "s"}. The oldest fades in ${fade} day${fade === 1 ? "" : "s"}. At ${TUNE.limit} you're walking.` : "Zero points. A clean licence. I'm almost moved."),
+    notSuspended: "Your license is fine, sweetheart. Don't give me ideas.",
+    points: (n, fade) => (n ? `${n} point${n === 1 ? "" : "s"}. The oldest fades in ${fade} day${fade === 1 ? "" : "s"}. At ${TUNE.limit} you're walking.` : "Zero points. A clean license. I'm almost moved."),
     klassNone: "No points to take off. Come back when you've been naughty.",
     // ci/freedom (golden rule 14): the class is once a week — the man in the waiting row has another way (licence.js › forge)
     cert: { ok: "‹ Okay, next week", buy: n => `🧾 The man in the waiting row sells "certificates" · ${n} 💰`,
@@ -121,12 +121,12 @@ export const L = {
         done: n => `*Mrs. Glick looks at the certificate. Looks at you. Looks at the certificate.* …${n} point${n === 1 ? "" : "s"} off. I didn't see a thing. I never see a thing.`,
         none: "No points to take off. Mendy's certificates won't help you there.",
         court: [
-            { who: "BAILIFF", p: "bailiff", text: "Your honor, the defendant's licence file has a… laminated points-class certificate." },
+            { who: "BAILIFF", p: "bailiff", text: "Your honor, the defendant's license file has a… laminated points-class certificate." },
             { who: "JUDGE", p: "judge", text: "Laminated. 'Signed: The Teacher.' …The points go back on. And FORGERY goes on the sheet for another day." }] },
     charge: "FORGERY (A DMV CERTIFICATE)",
     klassSoon: d => `You took the class already. Come back in ${d} day${d === 1 ? "" : "s"}. It's the same video.`,
     klass: [
-        ["THE VIDEO", "🎬 \"SAFE DRIVING, 1987.\" A man in a very large moustache brakes for a duck."],
+        ["THE VIDEO", "🎬 \"SAFE DRIVING, 1987.\" A man in a very large mustache brakes for a duck."],
         ["THE VIDEO", "🎬 \"Remember: the car in front of you is someone's Bubbe.\""],
         ["Lulu", "I've learned so much. Mostly about moustaches."],
     ],
@@ -146,7 +146,7 @@ export const L = {
     desk: "📝 The test desks",
     deskSay: "Three desks with three ancient screens. One says TEST IN PROGRESS. Since Tuesday.",
     waiting: [
-        { name: "Mr. Shapiro (B-019)", line: "B-019. The screen only calls A. I asked once. In 2011. I came in for a renewal. My licence has expired TWICE while I've been sitting here.", colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#9E9E9E" }, key: "npcMan" },
+        { name: "Mr. Shapiro (B-019)", line: "B-019. The screen only calls A. I asked once. In 2011. I came in for a renewal. My license has expired TWICE while I've been sitting here.", colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#9E9E9E" }, key: "npcMan" },
         { name: "Mrs. Rubin (B-022)", line: "I've knitted a scarf. Then a sweater. This is a blanket now. For my grandchildren. Who will also wait here.", colors: { Top: "#AD1457", Bottom: "#37474F", Hair: "#3E2723" }, key: "npcWoman" },
         { name: "Yossi (B-024)", line: "I brought a sandwich. Then another sandwich. I'm on dinner now.", colors: { Top: "#1565C0", Bottom: "#212121", Hair: "#212121" }, key: "npcMan" },
         { name: "Chaya Sara (B-027)", line: "My road test is at three. Three o'clock WHICH day, they didn't say.", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#4E342E" }, key: "npcWoman" },

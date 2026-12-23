@@ -67,7 +67,7 @@ export const WORK = [
         const s = who(rt, ["tova", "staff1", "staff2"]);
         const ask = b ? `The board's on the line. Profit this week: ${Math.round(b.profit)}. Reputation: ${Math.round(b.rep)}. What's the plan?` : "The board's on the line. What's the plan?";
         const q = await three(rt, api, s, ask,
-            ["Fix the battery, keep the price. Earn it back next year.", "A new colour. Same phone.", "Raise the price and call it 'Pro'."],
+            ["Fix the battery, keep the price. Earn it back next year.", "A new color. Same phone.", "Raise the price and call it 'Pro'."],
             { well: { costs: 500, rep: 4 }, okay: { income: 300 }, bad: { income: 900, rep: -7 } });
         if (q) await api.say(s.name, q === "well" ? "The board is… applauding? On a call? That's new." : q === "okay" ? "They'll buy it. They always buy it." : "The Shmooze has a headline already: KUMQUAT GOUGES. Also: KUMQUAT PRO.", { person: s.person });
         return q;

@@ -609,7 +609,7 @@ function rowHtml() {
         <span style="font-size:20px">${S.done[t.id] ? "✅" : t.icon}</span><span><b>${esc(t.name)}</b>${S.done[t.id] > 1 ? ` <small>×${S.done[t.id]}</small>` : ""}<br><small>${esc(t.where)}</small></span></div>`).join("");
     const pass = TASTES.map(t => `<span title="${esc(t.name)}" style="font-size:20px;opacity:${S.stamps[t.id] ? 1 : 0.25}">${t.icon}</span>`).join(" ");
     const bring = S.gifts.map(id => GIFTS[id] ? `${GIFTS[id].icon} ${esc(GIFTS[id].name)}` : "").filter(Boolean);
-    const card = S.card ? `<p><small>✉️ a postcard in her hand — the red postbox by the kiosk</small></p>` : "";
+    const card = S.card ? `<p><small>✉️ a postcard in her hand — the red mailbox by the kiosk</small></p>` : "";
     const list = S.list ? `<p><small>🧺 Ruchie's list: ${S.list.items.map(id => `${S.list.got[id] ? "✅" : "⬜"} ${id}`).join(" · ")} · ₪${S.list.purse} in her purse</small></p>` : "";
     return `<div style="padding:4px 8px"><b>${ROW.head}</b> <small>· ${ROW.done(count())}</small>${li}
         <p style="margin:8px 0 2px"><b>🛂 Tastes passport</b> ${pass}</p>${list}${card}

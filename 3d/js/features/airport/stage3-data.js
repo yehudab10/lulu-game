@@ -24,7 +24,7 @@ export const TUNE = {
 // ═══ 🚕 THE JFK TAXI RUN ═══════════════════════════════════════════════════
 export const TAXI_DEF = {
     emoji: "🚕", name: "JFK TAXI RUN", color: "#FFC107", from: "JFK DISPATCH", fromEmoji: "🛬",
-    blurb: `A traveller at ARRIVALS needs a ride to Lakewood or Midwood. A fixed fare (${PAY.taxi} 💰), ${PAY.taxiPerDay} runs a day.`,
+    blurb: `A traveler at ARRIVALS needs a ride to Lakewood or Midwood. A fixed fare (${PAY.taxi} 💰), ${PAY.taxiPerDay} runs a day.`,
 };
 /** The travellers. dest: [town, landmark spot (ctx.town.spot), what it's called]; alt: fallbacks if that spot isn't built. */
 export const FARES = [
@@ -34,7 +34,7 @@ export const FARES = [
         ride: [
             "So. The Goldbergs' daughter. Engaged. To a DENTIST. From BOCA. I knew before the Goldbergs did.",
             "Twelve hours on the plane, I sat next to a man from Monsey. By the time we landed I'd found him a shidduch AND a plumber.",
-            "Don't look now, but that car's driver — his cousin's wife's sister was my neighbour in 1987. Small world. Tiny.",
+            "Don't look now, but that car's driver — his cousin's wife's sister was my neighbor in 1987. Small world. Tiny.",
             "I'm not saying anything. I'm just SAYING.",
             "You know who else drives a pink car? Nobody. I'd know.",
         ],
@@ -46,7 +46,7 @@ export const FARES = [
         dest: ["midwood", "pizza", "the pizza shop"], alt: ["bakery", "bank"],
         hello: "A whole year in yeshiva in Yerushalayim. Two suitcases of seforim, one sock. Please — take me to a slice of New York pizza. I've been DREAMING of it.",
         ride: [
-            "The highways here are SO wide. In Yerushalayim this would be a whole neighbourhood. With a shuk on it.",
+            "The highways here are SO wide. In Yerushalayim this would be a whole neighborhood. With a shuk on it.",
             "My mother thinks I've grown. I haven't. I just stand up straighter now. Mussar.",
             "I learned the whole of Bava Kamma this year. Ask me anything about oxen. Anything. …Nobody ever asks about the oxen.",
             "Is it normal that everybody here drives? In Yerushalayim I just walked behind a falafel smell until I got somewhere.",
@@ -86,10 +86,10 @@ export const FARES = [
 ];
 export const TAXI = {
     dispatchText: [
-        "A traveller at ARRIVALS needs a ride into town. Got a car? It's in 💼 Jobs → ${name}.",
+        "A traveler at ARRIVALS needs a ride into town. Got a car? It's in 💼 Jobs → ${name}.",
         "Taxi line's around the block. Anybody with four wheels and a pulse — 💼 Jobs → ${name}.",
     ],
-    pickup: "Pull up at the ARRIVALS kerb",
+    pickup: "Pull up at the ARRIVALS curb",
     pickupLine: f => `🛬 Pick up ${f.name} at ARRIVALS`,
     toExit: (f, town) => `🛣️ ${f.name} → the ${town} exit`,
     toSpot: f => `📍 Drop ${f.name} at ${f.dest[2]}`,
@@ -98,11 +98,11 @@ export const TAXI = {
     capped: "JFK DISPATCH: \"That's your runs for today, hon — the meter's resting. Come back tomorrow!\"",
     // the terminal's arrivals door: a traveller asks for a ride (only while a taxi run can be offered)
     door: {
-        label: "🚕 A traveller needs a ride",
+        label: "🚕 A traveler needs a ride",
         ask: "Taxi? TAXI? Are you a taxi? You look like you have a car.",
         yes: "🚕 Sure — my car's outside",
         no: "🙅 Not today",
-        booked: "Wonderful! I'll be at the kerb by ARRIVALS — the one waving. Everybody's waving. I'll wave MORE.",
+        booked: "Wonderful! I'll be at the curb by ARRIVALS — the one waving. Everybody's waving. I'll wave MORE.",
         nope: "No? Fine. I'll wait for the shuttle. It comes every 20 minutes. Supposedly. Since Tuesday.",
     },
 };
@@ -110,7 +110,7 @@ export const TAXI = {
 // ═══ 🧳 THE LOST SUITCASE ══════════════════════════════════════════════════
 export const BAG = {
     who: "Mrs. Perl Shpilkes", emoji: "🧳", color: "#7B1FA2",
-    label: { ask: "😰 A very frazzled traveller", hunt: "😰 Mrs. Shpilkes (still frazzled)", give: "🧳 Give Mrs. Shpilkes her suitcase", done: "😌 Mrs. Shpilkes (un-frazzled)" },
+    label: { ask: "😰 A very frazzled traveler", hunt: "😰 Mrs. Shpilkes (still frazzled)", give: "🧳 Give Mrs. Shpilkes her suitcase", done: "😌 Mrs. Shpilkes (un-frazzled)" },
     hello: [
         "My suitcase! It's GONE! It came off the carousel and then it went… somewhere! Without me!",
         "Have you seen a suitcase? Pink. A pom-pom on the handle. A sticker that says FRAGILE: KUGEL.",
@@ -177,12 +177,12 @@ export const DOVID = {
         ["Dovid Dov", "*loudly* Never seen you before in my LIFE! *whispers* Tell Ima I'm eating."],
     ],
     fanAfter: ["WHO IS SHE?!", "Is she his DENTIST?!", "I want a pink car NOW."],
-    gift: "Here — gas money. Don't tell Ima I was in town, she'll make me eat a whole brisket in the car park.",
+    gift: "Here — gas money. Don't tell Ima I was in town, she'll make me eat a whole brisket in the parking lot.",
     noGift: "I'd give you gas money, but I spent all of it on airport pretzels. Tour life, Lulu. Tour life.",
     bye: "My car's here. Love you, don't tell anyone. Especially not the radio.",
     leaveAlone: "📢 The VIP has left the building. We still don't know who he was.",
     party: "The VIP carpet's empty — the board says his flight's delayed. (He hates crowds of FRIENDS.)",
-    radioLine: "Rumour: Dovid Dov was spotted at JFK with somebody in a pink jacket. Wildly unconfirmed.",
+    radioLine: "Rumor: Dovid Dov was spotted at JFK with somebody in a pink jacket. Wildly unconfirmed.",
 };
 
 // ═══ the bottom hint in the hall (foot's "find a car to borrow" doesn't belong in a terminal) ═══
