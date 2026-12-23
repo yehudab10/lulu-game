@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "aff186f6b56db370",
+ "key": "999d4451414d9717",
  "builds": [
   {
-   "at": 1798021617940,
+   "at": 1798021654422,
    "files": [
     "core-kept.abcdb78178.js",
     "spatial.fa2a650389.js",
@@ -105,14 +105,14 @@
     "coneypark-booths.5de775d863.js",
     "ruckus-toys.c21d851c2c.js",
     "works-plot.30343a0f99.js",
-    "bugreport-index.f69204bf4f.js",
+    "bugreport-index.f341321b06.js",
     "connect-tales.a5315dd0d2.js",
     "app.fc48f5b563.js",
-    "net.b9c6a3e364.js",
-    "rooms.908cefc89d.js",
     "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
-    "main.881af7f38e.js"
+    "net.b9c6a3e364.js",
+    "main.881af7f38e.js",
+    "rooms.908cefc89d.js"
    ]
   },
   {
