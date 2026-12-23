@@ -107,7 +107,7 @@ variable and the screen follows. There is nothing to "update" by hand.
 | `slider` | `slider speed, 0, 100, 5` | A bar with − / + for a number variable: lowest, highest, step. |
 | `pick` | `pick size, ["S", "M", "L"]` | A row of chips: the variable becomes the one she taps. |
 | `progress` | `progress done, total` | A bar, filled done / total (just one number = 0 to 1). |
-| `icon` | `icon "car", "#4A90D9"` | A big drawn picture on a coloured tile (the picture names: the list at the bottom). |
+| `icon` | `icon "car", "#4A90D9"` | A big drawn picture on a colored tile (the picture names: the list at the bottom). |
 | `space` | `space` | A little gap. |
 | `line` | `line` | A thin line across. |
 | `columns` | `columns 3 do … end` | Puts the things inside it side by side, that many across (a keypad, a board). |
@@ -157,8 +157,8 @@ uses, and can change her mind any time with the i button.
 
 | Call | Gives back | What it is | Example |
 |---|---|---|---|
-| `map.places([…])` | list of { id, name, kind, about, area, far } | The places on her Map (all of them, or one kind: "shops", "town", "help", "mine"). far is in metres. | `for each p in map.places("shops") do` |
-| `map.far(…)` | number (metres) or nothing | How far a place is along the way there. | `text map.far(p.id) .. " m"` |
+| `map.places([…])` | list of { id, name, kind, about, area, far } | The places on her Map (all of them, or one kind: "shops", "town", "help", "mine"). far is in meters. | `for each p in map.places("shops") do` |
+| `map.far(…)` | number (meters) or nothing | How far a place is along the way there. | `text map.far(p.id) .. " m"` |
 | `map.pinged()` | a place id or nothing | The place her ping is on. | `if map.pinged() == p.id then` |
 
 ### "Your cars" (group `cars`)
@@ -186,7 +186,7 @@ uses, and can change her mind any time with the i button.
 | Call | Gives back | What it is | Example |
 |---|---|---|---|
 | `record.stars()` | number (0 to 5) | How wanted she is right now. | `if record.stars() > 0 then` |
-| `record.points()` | { points, limit, suspended, daysLeft } | The points on her licence. | `text record.points().points .. " of " .. record.points().limit` |
+| `record.points()` | { points, limit, suspended, daysLeft } | The points on her license. | `text record.points().points .. " of " .. record.points().limit` |
 | `record.tickets()` | list of { where, fine, stage, mph, limit, owed } | Her speed-camera tickets. | `for each t in record.tickets() do` |
 | `record.bills()` | list of { what, amount, kind } | What she owes City Hall, bill by bill. | `text list.sum(record.bills(), "amount")` |
 
@@ -209,7 +209,7 @@ uses, and can change her mind any time with the i button.
 |---|---|---|---|
 | `job.roles()` | list of { role, name, rank, rankName, place, days, onShift } | The jobs she holds. rank goes 1 to 5; place is her workplace on the Map (map.ping it); days since she joined. | `for each j in job.roles() do` |
 | `job.shift()` | { role, place, calls, done, endsIn } or nothing | Her shift right now: how many calls, how many done, seconds left. Nothing when she's off. | `if job.shift() then` |
-| `job.calls()` | list of { id, kind, name, done, now, far, place } | The calls on her shift. now: the one she's on (far: metres to it). place: a Map place, or nothing for a house call. | `for each c in list.where(job.calls(), "done", false) do` |
+| `job.calls()` | list of { id, kind, name, done, now, far, place } | The calls on her shift. now: the one she's on (far: meters to it). place: a Map place, or nothing for a house call. | `for each c in list.where(job.calls(), "done", false) do` |
 | `job.ledger()` | { shifts, paid, cap, capLeft } | Her shifts and job pay today, and how much more the jobs can pay today. Looking only. | `text job.ledger().capLeft .. " left today"` |
 
 ### Things an app can DO (only from the player's own press, one a press)
@@ -263,7 +263,7 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 
 ## Picture names (for `icon`)
 
-`heart` `heart-empty` `heart-break` `coin` `coins` `star` `star-empty` `trophy` `phone` `pause` `foot` `run` `car` `hand` `map` `pin` `messages` `contacts` `friends` `jobs` `garage` `key` `home` `door` `bag` `fuel` `battery` `wrench` `badge` `siren` `cuffs` `clock` `calendar` `sun` `moon` `rain` `music` `gear` `back` `close` `check` `plus` `lock` `globe` `party` `gift` `camera` `plane` `bell` `dice` `cards` `chip` `ticket` `bolt` `flame` `horn` `video` `flag` `play` `info` `warn` `eye` `mail` `chart` `list` `book` `shield` `store` `food` `coffee` `bed` `sound` `mute` `user` `crown` `box` `bus` `bank` `hospital` `gavel` `cart` `tag` `search` `sparkle` `radio` `steer` `talk` `sit` `paw` `dance` `knock` `take` `give` `open` `walk` `roll` `jump` `up` `down` `next` `dot` `tree` `umbrella` `online` `cup` `bowling` `hat` `cop` `skip` `stuck` `nitro` `rocket` `pepper` `unlock` `smile` `banana` `swap` `road` `shoe` `city` `palette` `news` `tv` `pad` `scroll` `broom` `text` `parking` `dress` `candle` `drop` `stop` `boom` `bulb` `icecream` `trash` `save` `minus` `ball` `shades` `sock` `fish` `duck` `window` `scissors` `sign` `tractor` `knish` `bagel` `lollipop` `swim` `swirl` `polish` `sandwich` `sushi` `pot` `pickle` `platter` `jug` `chips` `woozy` `hangover` `drool` `sleepy` `shaky` `yawn` `muscle` `mugs` `brownie` `pill` `snail`
+`heart` `heart-empty` `heart-break` `coin` `coins` `star` `star-empty` `trophy` `phone` `pause` `foot` `run` `car` `hand` `map` `pin` `messages` `contacts` `friends` `jobs` `garage` `key` `home` `door` `bag` `fuel` `battery` `wrench` `badge` `siren` `cuffs` `clock` `calendar` `sun` `moon` `rain` `music` `gear` `back` `close` `check` `plus` `lock` `globe` `party` `gift` `camera` `plane` `bell` `dice` `cards` `chip` `ticket` `bolt` `flame` `horn` `video` `flag` `play` `info` `warn` `eye` `mail` `chart` `list` `book` `shield` `store` `food` `coffee` `bed` `sound` `mute` `user` `crown` `box` `bus` `bank` `hospital` `gavel` `cart` `tag` `search` `sparkle` `radio` `steer` `talk` `sit` `paw` `dance` `knock` `take` `give` `open` `walk` `roll` `jump` `up` `down` `next` `dot` `tree` `umbrella` `online` `cup` `bowling` `hat` `cop` `skip` `stuck` `nitro` `rocket` `pepper` `unlock` `smile` `banana` `swap` `road` `shoe` `city` `palette` `news` `tv` `pad` `scroll` `broom` `text` `parking` `dress` `candle` `drop` `snow` `crane` `stamp` `stop` `boom` `bulb` `icecream` `trash` `save` `minus` `ball` `shades` `sock` `fish` `duck` `window` `scissors` `sign` `tractor` `knish` `bagel` `lollipop` `swim` `swirl` `polish` `sandwich` `sushi` `pot` `pickle` `platter` `jug` `chips` `woozy` `hangover` `drool` `sleepy` `shaky` `yawn` `muscle` `mugs` `brownie` `pill` `snail`
 
 ## For whoever extends the game
 
