@@ -4,8 +4,9 @@
 //  runs it, a brass DIAL on the wall she turns with her own hand (more money, more victims, more risk, and the whole front shows it), a till she has to
 //  empty, and work only her own hands can do. Customers come back in person. Somebody with a notebook is measuring. And it ends, one of five ways.
 //
-//    data.js numbers + court · rules.js the arithmetic, pure · cure.js holes.js loans.js aunts.js geese.js gesheft.js every word · state.js the save + helpers
-//    front.js the shop in the street and whoever stands before it · room.js behind the door · label.js / dig.js / couch.js / party.js / photo.js what her hands do · links.js the
+//    data.js numbers + court · rules.js the arithmetic, pure · cure.js holes.js loans.js aunts.js geese.js cells.js balloons.js
+//    potatoes.js retreat.js gesheft.js every word · state.js the save + helpers
+//    front.js the shop in the street and whoever stands before it · room.js behind the door · label dig couch party photo tickets splash stack breathe .js what her hands do · links.js the
 //    phone's row, the court, who has heard · engine.js time, the till, the ends, the service
 //
 //  The TILL is not her pocket: whoever comes for her comes for the till. Golden rule 5 › Corruption may pay: evilrules' long run + money-benchmark.
@@ -18,4 +19,5 @@ import "./front.js";
 import "./room.js";
 import "./dig.js";
 import "./couch.js";
+import "./splash.js";
 import "./links.js";

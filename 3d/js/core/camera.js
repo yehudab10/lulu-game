@@ -298,16 +298,21 @@ export const cam = {
         // (measured from her HEAD — the pivot sits ~SWING.headUp below the top of it)
         if (clip && !own && !FREE.noLift) { const hz = cp * D, vy = sp * D + lift - SWING.headUp; if (hz * hz + vy * vy < SWING.head * SWING.head) lift = Math.max(lift, SWING.headUp + Math.sqrt(Math.max(0, SWING.head * SWING.head - hz * hz)) - sp * D); }
         return lift; };
-        let lift = liftAt(D), early = 0;
+        let lift = liftAt(D);
         // (…and it rises on the way in, for where the wall will have it a moment from now: it went up over her a whole metre in ONE frame,
         //  at some angles of a turn and not at others — "1.4 m, one run in five"; ci/polish-engine)
         if (clip && !own) {
-            const to = Math.max(lift, FREE.goD < D ? liftAt(FREE.goD) : 0), d = to - (FREE.lift || 0);
+            // (…but not when that place is under a roof the lens has to stay below: up first and pushed down again was a step of its own)
+            let ahead1 = FREE.goD < D ? liftAt(FREE.goD) : 0;
+            if (ahead1 > lift && clip.maxYAt) {
+                let my = null; try { my = clip.maxYAt(FREE.tgt.x - fx * cp * FREE.goD, FREE.tgt.z - fz * cp * FREE.goD); } catch (e) { my = null; }
+                if (my != null) ahead1 = Math.min(ahead1, Math.max(lift, my - FREE.tgt.y - sp * D));
+            }
+            const to = Math.max(lift, ahead1), d = to - (FREE.lift || 0);
             let up1 = snapped || fresh ? lift : (FREE.lift || 0) + clamp(d, -LIFT_MPS * dt, LIFT_MPS * dt);
             // (on its way up it still keeps HEAD_MIN from her head)
             const hz = cp * D, vy = sp * D + up1 - SWING.headUp;
             if (up1 < lift && hz * hz + vy * vy < HEAD_MIN * HEAD_MIN) up1 = Math.min(lift, SWING.headUp + Math.sqrt(Math.max(0, HEAD_MIN * HEAD_MIN - hz * hz)) - sp * D);
-            early = Math.max(0, up1 - lift);
             lift = FREE.lift = up1;
         } else FREE.lift = lift;
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
@@ -319,10 +324,18 @@ export const cam = {
         if (clip && clip.maxYAt && !own) {
             let my = null; try { my = clip.maxYAt(camera.position.x, camera.position.z); } catch (e) { my = null; }
             // (pinned in close behind her the "never in her hair" lift wins: the cap would bring the lens down into her head)
-            const cut = my != null && camera.position.y - early > my && D >= SWING.head ? camera.position.y - early - my : 0;      // (early: the rise over her that's on its way — a cap on it lets go too slowly, into her head)
+            // (…and so does the rise that's on its way: left out of the cap, the lens went up through the porch roof coming in past it. What the
+            //  cap holds back lets go slowly, so it never brings the lens nearer than HEAD_MIN to her head)
+            const cut = my != null && camera.position.y > my && D >= SWING.head ? camera.position.y - my : 0;
             FREE.capY = snapped || fresh ? cut : (FREE.capY || 0) + (cut - (FREE.capY || 0)) * Math.min(1, dt * (cut > (FREE.capY || 0) ? 14 : 5));      // (down quickly, up gently)
-            if (FREE.capY > 1e-3) camera.position.y = Math.max(FREE.tgt.y - 0.2, camera.position.y - FREE.capY);
+            // (the rise over her goes faster than the cap eases in: over the limit already, or about to be, the lens at least never climbs)
+            if (cut > 0 && !snapped && !fresh && FREE.wasY != null) FREE.capY = Math.max(FREE.capY, Math.min(cut, camera.position.y - FREE.wasY));
+            if (FREE.capY > 1e-3) {
+                const hz = cp * D, y0 = camera.position.y, clear = hz < HEAD_MIN ? FREE.tgt.y + SWING.headUp + Math.sqrt(HEAD_MIN * HEAD_MIN - hz * hz) : -Infinity;
+                camera.position.y = Math.max(FREE.tgt.y - 0.2, Math.min(y0, clear), y0 - FREE.capY);
+            }
         } else FREE.capY = 0;
+        if (!own) FREE.wasY = camera.position.y;
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small
@@ -589,6 +602,7 @@ function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
 //  a tree's leaves (the see-through cuts them: foot/jump.js camClip's `leaves`), a car crossing the line for a moment
 //  (it has to stay there TV_DWELL s first, unless the lens is inside it). Once in, the lens waits OUT_HOLD s of clear
 //  line before it eases back out while she's moving, and its climb over a wall (camfix2) eases instead of jumping.)
+const CAR_GRAZE = 2.5, CAR_IN = 30;      // (m: a shorter way in than this glides · m/s)
 const TV_DWELL = 0.3, OUT_HOLD = 0.7, TV_CLOSE = 2.5;
 // (ci/polish-road: in a CHASE there is always a cruiser on her bumper, and each one squeezed the lens in onto the back of her
 //  head — at 72 mph, when she most needs to see the road. Something as low as a car is looked OVER: the lens rises just
@@ -642,7 +656,12 @@ function carClip0(snapped, dt) {
     if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
     const moving = car.speed > 3;
     let lim = r == null ? 99 : typeof r === "number" ? r : r.d;
-    if (snapped || lim < CAR.clipD) { CAR.clipD = lim; CAR.hold = OUT_HOLD; }
+    if (snapped || lim < CAR.clipD) {
+        // (a corner of the terminal grazed on the way round the kerb took it 1.8 m nearer in ONE frame: a short way in is a quick glide, three
+        //  frames at most; a real wall across the line, or a lens that stands in something, is still a cut)
+        const was = Math.min(D, CAR.clipD), soft = !snapped && !CAR.tvIn && was - lim < CAR_GRAZE;
+        CAR.clipD = soft ? Math.max(lim, was - CAR_IN * dt) : lim; CAR.hold = OUT_HOLD;
+    }
     else if (lim > CAR.clipD + 1e-3) {
         // (clear again: hold a moment while she's moving — the next tree / car / post a second on mustn't pump it)
         CAR.hold = moving ? CAR.hold - dt : 0;
