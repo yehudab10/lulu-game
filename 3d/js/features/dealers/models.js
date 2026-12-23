@@ -50,6 +50,15 @@ function glassFront(g, W, H, zf, { x: dx, half, high }, opts, edge) {
 }
 /** What stands indoors: lit as if the lamps were on (no shadow falls on it, none comes off it). */
 function room(parts, mat) { const m = merged(parts, mat, "Inside"); m.castShadow = m.receiveShadow = false; return m; }
+/** A light ceiling indoors: a pale sheet, coffers between slim ribs, a glowing panel in every other one → parts for lit(). */
+function ceiling(I, W, D, H, zf, sheet, rib, glow, nx = 6, nz = 3) {
+    const y = H - 0.1, w = W - 0.8, d = D - 0.6, z0 = zf - 0.2;
+    const L = [[box(w, 0.05, d, 0, y, z0 - d / 2), sheet]];      // (lit too: no light ever reaches a ceiling's underside, it went brown)
+    for (let i = 0; i <= nx; i++) I.push([box(0.12, 0.14, d, -w / 2 + w * i / nx, y - 0.08, z0 - d / 2), rib]);
+    for (let k = 0; k <= nz; k++) I.push([box(w, 0.14, 0.12, 0, y - 0.08, z0 - d * k / nz), rib]);
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) if ((i + k) % 2 === 0) L.push([box(w / nx * 0.56, 0.04, d / nz * 0.56, -w / 2 + w * (i + 0.5) / nx, y - 0.05, z0 - d * (k + 0.5) / nz), glow]);
+    return L;
+}
 /** Bright things (lamps, ceiling strips): lit by themselves, day and night. */
 function lit(g, parts) { const m = merged(parts, new THREE.MeshBasicMaterial({ vertexColors: true }), "Lamps"); m.castShadow = m.receiveShadow = false; g.add(m); }
 /** A wall of drawn pictures: one texture, one plane a frame. rects: [x, y, w, h, u0, u1] on the plane at z. */
@@ -161,7 +170,7 @@ function furnishMazelati(g, P, S, { GOLD, WHITE, BLACK, RED }) {
         for (const [dx, dy, dz, r] of [[0, 2.15, 0, 0.55], [0.35, 1.9, 0.2, 0.38], [-0.32, 1.95, -0.2, 0.4]]) P.push([at(new THREE.SphereGeometry(r * k, 9, 7), x + dx, dy * k, z + dz), LEAF]);
     }
     // the light: two long strips under the roof, the desk lamp's shade, the chandelier's bulbs
-    const L = []; for (const x of [-7.5, 7.5]) L.push([box(5.5, 0.06, 0.16, x, H - 0.12, S.z0 - S.d / 2), "#FFE9BF"]);
+    const L = ceiling(P, S.w, S.d, H, S.z0, "#D9CFBB", GOLD, "#FFF0CC");
     L.push([cyl(0.17, 0.16, S.desk.x + 1.05, 1.4, S.desk.z - 0.2, 14), "#FFDFA0"]);
     for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + 0.3; L.push([cyl(0.05, 0.12, Math.cos(a) * 1.1, H - 1.38, S.z0 - S.d / 2 + Math.sin(a) * 1.1, 8), "#FFF2CE"]); }
     lit(g, L);
@@ -204,7 +213,7 @@ function furnishTushla(g, P, S, { WHITE, GREY, DARK, RED }) {
     const arm = merged([[box(0.34, 1.5, 0.34, 0, 0.75, 0), RED], [cyl(0.26, 0.5, 0, 1.55, 0, 14), DARK], [at(box(0.26, 0.26, 2.0, 0, 0, 0.95), 0, 1.6, 0, 0.12), RED], [at(cyl(0.16, 0.36, 0, 0, 0, 12), 0, 1.38, 1.95), DARK], [at(cyl(0.42, 0.24, 0, 0, 0, 18), 0, 1.0, 2.0, 0, 0, Math.PI / 2), "#1B1D20"], [at(cyl(0.27, 0.26, 0, 0, 0, 14), 0, 1.0, 2.0, 0, 0, Math.PI / 2), "#D7DCDF"]],
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.1 }), "Arm");
     arm.position.set(S.robot.x, 0.8, S.robot.z); g.add(arm);
-    lit(g, [-6, 0, 6].flatMap(x => [[box(0.12, 0.05, S.d - 1.6, x, H - 0.08, S.z0 - S.d / 2), "#FFFFFF"]]));
+    lit(g, ceiling(P, S.w, S.d, H, S.z0, "#DDE3E6", "#D5DBDE", "#FFFFFF", 6, 3));
     pictures(g, "Pictures", canvasTex(1024, 256, (c, w, h) => {
         c.fillStyle = "#101418"; c.fillRect(0, 0, w, h); const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "#1C2A3A"); gr.addColorStop(1, "#101418"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
         c.strokeStyle = "#3E6AE1"; c.lineWidth = 5; c.beginPath(); c.moveTo(560, 176); c.bezierCurveTo(610, 168, 620, 118, 690, 112); c.bezierCurveTo(770, 70, 850, 78, 900, 120); c.bezierCurveTo(950, 128, 985, 140, 985, 176); c.lineTo(560, 176); c.stroke();

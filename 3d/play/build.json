@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "fb8675993d37dcf3",
+ "key": "cda6bc08904e1da3",
  "builds": [
   {
-   "at": 1798015759963,
+   "at": 1798016383134,
    "files": [
     "core-kept.9d1c70c6f8.js",
     "spatial.fa2a650389.js",
@@ -53,8 +53,8 @@
     "friends-ui.b28b77371d.js",
     "calm-index.68c73fa268.js",
     "shops-goods.880edb2773.js",
-    "dealers-lot.6bb39061f4.js",
-    "arcade-data.a683730404.js",
+    "dealers-lot.4bd972a36d.js",
+    "arcade-data.434648abf6.js",
     "arcade-rules3.de0bfa5cb5.js",
     "airport-terminal.0e6ddb0bcd.js",
     "casino-slots.ecf351bfd8.js",
