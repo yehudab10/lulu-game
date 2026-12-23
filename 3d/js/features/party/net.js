@@ -32,6 +32,7 @@
 //                roster order. The old host steps down if it comes back.
 import { ctx, emit } from "../../core/ctx.js";
 import { shared } from "../../core/save.js";
+import { watch } from "../../core/line.js";
 
 const QS = new URLSearchParams(location.search);
 export const RELAY = (ctx.TEST && QS.get("mpurl")) || "wss://lulu-shared-road.lulu-boats-1f4cdd.workers.dev";
@@ -113,6 +114,15 @@ function srvSample(st, rtt, at) {
     for (const x of SV.samples) if (!best || x.rtt < best.rtt) best = x;
     SV.off = best.off; SV.rtt = best.rtt; SV.synced = true;
 }
+/** 📶 The line watched (core/line.js): friends are here and it says nothing for 5 s, or the phone changed networks → one ping; no answer → a new socket. */
+const LINE = watch({
+    open: () => !!N.sock && N.connected,
+    ask() { SV.piAt = now(); SV.piWall = Date.now(); SV.sent++; rawSend({ t: "pi", n: "p" + (++SV.piN) }); },
+    dead() { const s = N.sock; N.backoff = 500; onClose(); N.reconnectAt = 0; try { s.onclose = s.onmessage = null; s.close(); } catch (e) { /* gone */ } },
+    closed() { if (N.want) { N.backoff = 500; N.reconnectAt = 0; } },
+});
+export const lineInfo = () => ({ asks: LINE.asks, deaths: LINE.deaths });
+const company = () => { for (const p of N.players.values()) if (!p.left) return true; return false; };
 function srvPing(t) {
     if (!N.connected || (SV.piAt && t - SV.piAt < 3000) || t < SV.nextAt) return;
     SV.piAt = t; SV.piWall = Date.now(); SV.sent++;
@@ -189,6 +199,7 @@ function onMessage(ev) {
     let m;
     try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (!m || !m.t) return;
+    LINE.heard(m.t === "po");
     if (m.t === "h") {
         N.rid = m.id; N.connected = true; N.connectedAt = now(); N.everConnected = true; N.backoff = 500; N.attempts = 0;
         N.byRid.clear();
@@ -489,6 +500,8 @@ export function tick() {
     for (const [uid, p] of N.players) {
         if ((p.left && t - p.leftAt > 30000) || t - p.lastRecv > 90000) { N.players.delete(uid); emit("party:player", { p, gone: true }); }
     }
+    if (!N.connected) return;
+    LINE.tick(company() && !document.hidden ? 5000 : 0);
     if (!N.connected) return;
     srvPing(t);
     electHost(t);

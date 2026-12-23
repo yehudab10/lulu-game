@@ -16,6 +16,11 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 | **▶ PLAY is there at once** (batch 3, table below): on the loading screen; a tap is kept until her street is ready | could be tapped after 38.5 → 2.3 s (slow 4G, CPU 4× slower, LOW; MEDIUM 42 → 2.3; the app 7.3 → 0.6) |
 | **Her street is whole when she walks out**: ▶ PLAY waited for the town's houses only; the crowd, Ima, the bus stop and her car's other builds came when they came | on a slow line up to 130 models still on the way at the start → none of hers |
 | **A dropped line is no dead end**: a lost file is asked for again; the title used to stop at "check your connection and refresh" | test `firststart` |
+| **Sound works on an iPhone after a while too, and nothing shouts or whispers** (batch 3) | 23 features each opened a sound engine of their own → one. The salon's breaking glass −17 → −27 LUFS, a splash −22 → −28, a grudge's horn −22.5 → −25; the community's, the town's, the payphone's sounds +3…+10 dB: they were under the music (`scripts/soundmix.js`) |
+| **A phone stays cool in a pause and in the 📱** (batch 3) | the world was drawn 60 times a second behind the menu → not at all, the picture stands (alone; with others about as before) |
+| **A phone that leaves its Wi-Fi keeps its friends** (batch 4, `core/line.js`) | a silent line: 65 s in the shared world, for ever in a group → 4 s when the phone says so, ~9 s when it doesn't |
+| **The camera on foot doesn't pop or rock beside a house** (batch 4, `core/camera.js`, test `glidewall`) | a wall coming between: 2–3.6 m nearer in ONE frame → at most ~1 m, begun a third of a second before; on her own lot it rocked every five frames and ended in her hair → it stands still in the clear; a glide with a wall on its way jumped halfway → cuts at once |
+| **New cars don't pop into their shine** (batch 4, `core/gfx.js › shine`, test `newpaint`) | every car stood dull for up to 1.5 s, then popped, its shader compiled twice; her own pink car was red when a game began → right in its first picture |
 
 ### The first start, before → after (2026-12-23, `node scripts/smooth/firststart.js`, seconds from opening the page, a new visitor)
 | | ▶ PLAY can be tapped | title | in the game at home |
@@ -51,8 +56,8 @@ Ten commits in a row on main (2026-12-22/23), each packed and stored as git stor
 1. **The nightly run on main (starts 08:23 UTC)**: its red list. It's the first over everything of Dec 22 + 23, the pack included. Known flakes, already fixed: `friendsui` + `accountsfriends` (a random name the filter refuses), `cameos` › story + skip (30 % ER). Known, old: `towntraffic` Midwood, a police car 1.98 m from the city bus (limit 2.0), 1 time in 2.
 2. ~~The title's models~~ and 3. ~~the script in two halves~~: done / decided against, above.
 4. The rooms the measuring script can't open by itself (salon, subway hall / platform / track / car): they need their own way in. And the petstore keeps 2–3 MB after the second visit (`left` in the table).
-5. Not looked at yet: do friends see the same thing in the new places (subway, theater, cinema, Coney Island)? Is the sound mixed (levels side by side, clicks)? What does a dropped connection do in the middle of something? Draws while the game is paused (heat, battery).
-6. The rare camera jump after an arrest (`qafriends` with `QAF_ARRESTS=9`): not started.
+5. Friends in the new places: every one has its two-page test from its builder (`subwayfriends`, `broadwayfriends`, `cinemafriends`, `comedyfriends`, `coneyfriends`, `coneyparkpals`, `timessqfriends`, `timessqball`): read them in the nightly. Not done: by eye, LOW next to MEDIUM. The sound mix, a dropped line, the draws in a pause: done, above. Loops (rain, engine, siren, the plane) aren't in `soundmix.js` yet.
+6. The camera jump after an arrest: three causes found and cured in `core/camera.js` (the table). The arrest itself (`qafriends`, `QAF_ARRESTS=9`) hasn't been run nine times since.
 
 ## Every place, what it costs (`node scripts/perfplaces.js`, 2026-12-23)
 The heaviest look of each place (a town: every street both ways; a room: four directions), shadow pass included. `again` = the longest frame of the second visit, `left` = MB on the card after the second visit against the first (0 = nothing piles up). LOW + MEDIUM were measured before the shader and Midwood fixes above, HIGH after them: compare `again` within one level only.

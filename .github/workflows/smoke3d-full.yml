@@ -94,6 +94,7 @@ jobs:
           SMOKE3D_ONLY: ${{ matrix.group }}
           SMOKE3D_FAST: ${{ inputs.clock == 'fast' && '1' || inputs.clock == 'slow' && '0' || '' }}
           SMOKE3D_TIMES: smoke-times/times-${{ strategy.job-index }}.json
+          SMOKE3D_STOP_MIN: "130"  # (of the job's 150: the last file ends, and the machine still says what was red and what it didn't play)
           SMOKE3D_TOURS: "0"       # (the files' own picture tours are for whoever builds the thing: scripts/smoke3d.js)
           SMOKE3D_PROF: "1"        # (a PROF line per file: boot / draws / game step — where the time goes)
         run: node scripts/smoke3d.js --shots
