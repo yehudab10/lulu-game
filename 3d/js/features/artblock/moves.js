@@ -117,8 +117,9 @@ export class Pose {
 const HANG = 38 * Math.PI / 180, _lq = new Float32Array(4);
 function lay(Q, b, x, z, w) { const cx = Math.cos(x / 2), sx = Math.sin(x / 2), cz = Math.cos(z / 2), sz = Math.sin(z / 2), e = b * 4; _lq[0] = sx * cz; _lq[1] = -sx * sz; _lq[2] = cx * sz; _lq[3] = cx * cz; const g = Q[e] * _lq[0] + Q[e + 1] * _lq[1] + Q[e + 2] * _lq[2] + Q[e + 3] * _lq[3] < 0 ? -w : w; let l = 0; for (let k = 0; k < 4; k++) { Q[e + k] = Q[e + k] * (1 - w) + _lq[k] * g; l += Q[e + k] ** 2; } l = 1 / (Math.sqrt(l) || 1); for (let k = 0; k < 4; k++) Q[e + k] *= l; }
 function limbs(Q, A) {
-    const w = Math.min(1, A.w); for (let b = 0; b <= I.head; b++) lay(Q, b, b >= I.spine1 && b !== I.head ? A.lean || 0 : 0, 0, w);
-    for (const [s, sg] of [["L", 1], ["R", -1]]) { const a = A["arm" + s] || 0, z = (A["arm" + s + "z"] || 0) - sg * HANG, el = a - (A.elbow || 0), g = A["leg" + s] || 0, k = g + (A.knee || 0); lay(Q, I["clav" + s], A.lean || 0, 0, w); lay(Q, I["arm" + s], a, z, w); for (const n of ["fore", "hand", "fing"]) lay(Q, I[n + s], el, z, w); lay(Q, I["thigh" + s], g, 0, w); for (const n of ["calf", "foot", "toe"]) lay(Q, I[n + s], k, 0, w); }
+    const w = Math.min(1, A.w), arms = A.legs === false; for (let b = arms ? I.spine1 : 0; b <= I.head; b++)          // (legs: false = the arms and the bend of the back alone, over a clip's legs)
+        lay(Q, b, b >= I.spine1 && b !== I.head ? A.lean || 0 : 0, 0, w);
+    for (const [s, sg] of [["L", 1], ["R", -1]]) { const a = A["arm" + s] || 0, z = (A["arm" + s + "z"] || 0) - sg * HANG, el = a - (A["elbow" + s] != null ? A["elbow" + s] : A.elbow || 0), g = A["leg" + s] || 0, k = g + (A["knee" + s] != null ? A["knee" + s] : A.knee || 0); lay(Q, I["clav" + s], A.lean || 0, 0, w); lay(Q, I["arm" + s], a, z, w); for (const n of ["fore", "hand", "fing"]) lay(Q, I[n + s], el, z, w); if (arms) continue; lay(Q, I["thigh" + s], g, 0, w); for (const n of ["calf", "foot", "toe"]) lay(Q, I[n + s], k, 0, w); }
 }
 const _a = new Float32Array(3), _b = new Float32Array(3);
 /** Two-bone reach: the hand to a point (the person's frame), the elbow down and out. */
