@@ -75,8 +75,8 @@ export function addLine(kind, what, amount, extra = {}) {
     return b;
 }
 
-function text(msg, quiet = false) {
-    const o = { from: TL.from, emoji: TL.emoji, color: TL.color, msg, thread: "City Hall", dur: 5 };
+function text(msg, quiet = false, about = "") {
+    const o = { from: TL.from, emoji: TL.emoji, color: TL.color, msg, thread: "City Hall", dur: 5, about };
     try {
         if (quiet && ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post(o);
         else if (ctx.phone && ctx.phone.text) ctx.phone.text(o);
@@ -102,7 +102,7 @@ export function newDay(d) {
         const b = addLine("tax", `🏠 Property tax — ${r.address}`, n, { home: r.id });
         try { if (RE() && RE().addBill) RE().addBill(r.id, { what: `🏛️ Property tax: ${n} coins`, amount: n, from: "cityhall", ref: b.ref }); } catch (e) { /* none */ }
     }
-    if (billed) { text(TL.bill(billed, rows.length), true); stat("cityhallTaxBilled", billed); }
+    if (billed) { text(TL.bill(billed, rows.length, owed()), true, "tax"); stat("cityhallTaxBilled", billed); }
     emit("cityhall:day", { d, homes: rows.length, billed });          // (fees.js: the porch licence)
     log("day", { d, played: L.played, billed, owed: owed() });
     lateCheck();
@@ -111,17 +111,18 @@ export function newDay(d) {
 /** The letter + the lien, from the oldest unpaid TAX bill. */
 export function lateCheck() {
     const tax = unpaid().filter(b => b.kind === "tax");
+    if (!tax.length) try { for (const k of ["tax", "taxLetter", "taxLien"]) ctx.phone.inbox.forget("City Hall", k); } catch (e) { /* no phone */ }      // (paid: "please pay" isn't true any more)
     if (!tax.length) {
         if (L.lien && !L.lien.lifted) { L.lien.lifted = L.played; text(TL.lifted); emit("cityhall:lien", { phase: "lifted" }); log("lien", { phase: "lifted" }); }
         L.letter = false;
         return;
     }
     const late = L.played - Math.min(...tax.map(b => b.at));
-    if (late >= TAX.letterAt && !L.letter) { L.letter = true; text(TL.letter(owed())); stat("cityhallLetters"); emit("cityhall:letter", { owed: owed() }); log("letter", { owed: owed() }); }
+    if (late >= TAX.letterAt && !L.letter) { L.letter = true; text(TL.letter(owed()), false, "taxLetter"); stat("cityhallLetters"); emit("cityhall:letter", { owed: owed() }); log("letter", { owed: owed() }); }
     if (late >= TAX.lienAt && (!L.lien || L.lien.lifted)) {
         const fee = addLine("lien", "📬 Lien processing fee", TAX.lienFee);
         L.lien = { at: L.played, fee: fee.ref, n: (L.lien ? L.lien.n || 0 : 0) + 1, ruled: false };
-        text(TL.lien(owed(), TAX.lienFee));
+        text(TL.lien(owed(), TAX.lienFee), false, "taxLien");
         stat("cityhallLiens");
         emit("cityhall:lien", { phase: "filed", owed: owed() });
         log("lien", { phase: "filed", owed: owed() });

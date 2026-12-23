@@ -147,7 +147,7 @@ export const LINES = {
 export const LIST = {
     id: "glattmahal", icon: "🛒", short: "The shopping",
     text: "Ima's shopping at Glatt Mahal (the supermarket in town)",
-    ima: "do the Thursday-night shopping at Glatt Mahal — the list is on your phone, and NO extra Bamba",
+    get ima() { return `do the ${new Date().getDay() === 4 ? "Thursday-night " : ""}shopping at Glatt Mahal, the list is on your phone, and NO extra Bamba`; },
     // (any three cost MORE than the list item pays — features/day PAY.item 25 — so the shopping is a sink: golden rule 5)
     things: [
         { id: "challah", icon: "🍞", name: "Two challahs", price: 10 }, { id: "chicken", icon: "🍗", name: "A chicken (for Shabbos)", price: 16 },

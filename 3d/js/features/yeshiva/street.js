@@ -142,7 +142,7 @@ on("boot", () => {
     }
     if (ctx.meta && ctx.meta.addBadge) ctx.meta.addBadge({ id: "lsd", icon: "👀", name: STARE.badge.name, desc: STARE.badge.desc, test: S => ((S.stats && S.stats.lsdPeak) || 0) >= 1 });
     // Ima's list: the forgotten lunch (an errand — when today's list has it, delivering Yossi's lunch ticks it; the list pays its own small, capped reward)
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: "yeshivaLunch", icon: "🥪", text: "Take Yossi's forgotten lunch to the big yeshiva (row nine)", kind: "event", ev: "yeshiva:lunch" });
+    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: "yeshivaLunch", short: "Yossi's lunch", icon: "🥪", ima: "take Yossi his lunch, row nine, his mother called me TWICE", text: "Take Yossi's forgotten lunch to the big yeshiva (row nine)", kind: "event", ev: "yeshiva:lunch" });
 });
 // ✋ STARE BACK is the lowest-priority ✋ there is: never near a door (the doors' ✋ must stay the doors'), only when she has been standing still
 const idle = { x: 0, z: 0, t: 0 };

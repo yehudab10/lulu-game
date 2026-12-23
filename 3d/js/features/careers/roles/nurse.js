@@ -41,6 +41,7 @@ const NURSE = {
         wait: d => `Your license comes in ${d} day${d === 1 ? "" : "s"}. A reference letter would speed it up.`,
         refSkip: "A reference letter! Then we don't need to wait. Welcome.",
         clockIn: "The board's lit up. House calls first.",
+        clockInHome: "The board's lit up. Bed four first. He's right behind you.",
         clockOut: "Go home and sit down. Feet up.",
         promoted: r => ({
             2: "Nurse Lulu. A real badge. With your real name. Spelled right!",

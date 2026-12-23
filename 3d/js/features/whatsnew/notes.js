@@ -22,6 +22,8 @@ export const NOTES = [
         text: "Look out of the plane, open your meal, find yourself on the map. And at JFK somebody runs at you with a sign. It's Ima." },
     { id: "sababa-balcony", date: "2026-12-23", kind: "small", emoji: "🌅", title: "A balcony on the sea",
         text: "The Sababa Sands in Tel Aviv has a real balcony now. There's a lemonade out there. Stay for the sunset. People clap." },
+    { id: "at-the-door", date: "2026-12-23", kind: "small", emoji: "🚪", title: "Somebody's at the door",
+        text: "Got a place of your own? People come over. Next door brings a cake. Ima isn't checking anything. Hide the crayons." },
     { id: "farm-handful", date: "2026-12-23", kind: "small", emoji: "🌾", title: "A handful at the farm", where: "hw:farm",
         text: "The feed at Kugel Acres comes in a paper cone now. Hold it up and count to three. They can see it from the pond." },
     { id: "king-dovid-night", date: "2026-12-23", kind: "small", emoji: "🛎️", title: "Good morning, Jerusalem",
