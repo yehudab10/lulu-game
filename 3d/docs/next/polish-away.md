@@ -57,3 +57,7 @@ Golden hour → sunset: the sky's fill goes lilac while the sun goes orange (`at
 3. Coney's forecourt between Surf Ave and the boards is a big bare floor when no lot stands on it.
 4. The casino, the hotel lobby, the theaters, the arcade, the yeshiva: looked at, not worked on.
 5. The farm at night: dark beyond the barn's lantern.
+
+## Step 9: the sky weighs what's in it
+Our drifting clouds (`atmos/sky.js › layoutClouds`) were 132 puffs a frame in every outdoor place, whatever the weather: on a fair day 102 of them shrunk to nothing. Now `count` = the ones that are out: 10,560 → 2,400 triangles on a clear day, everywhere.
+JFK's FULL test (`airport`, not `AIRPORT_PART=perf`: a part alone reads 2–3k low): main 135.8k, this branch before the clouds 140.1k, limit 137.5k.

@@ -18,6 +18,7 @@ module.exports = {
     await sky("noon"); await put(30, 80); await t.frames(60);
     const M = await g(`(() => { const a = []; ctx.telaviv.debug.TA.group.traverse(o => { if (o.isMesh && o.name === "Jlm_solid") a.push(o.geometry.attributes.position.count / 3); }); return { n: a.length, max: Math.max(...a), sum: a.reduce((x, y) => x + y, 0) }; })()`);
     t.check(`the city's props are many blocks, not one mesh (${M.n}, the biggest ${M.max} triangles of ${M.sum})`, M.n > 20 && M.max < 40000, JSON.stringify(M));
+    const sky0 = await g(`(() => { let n = 0; ctx.scene.traverse(o => { if (o.isInstancedMesh && o.userData.cover !== undefined && o.userData.list) n = o.count; }); return n; })()`);
     const d = await out();
     t.check("noon: the sunbathers are out, the umbrellas open, no fire, no lamplight on the ground", d.mode === "day" && d.day && !d.shut && !d.eve && !d.fire && !d.light && !d.shops && d.ball, JSON.stringify(d));
     await put(196.4, 119.5); await t.frames(12);
@@ -41,6 +42,8 @@ module.exports = {
 
     await sky("noon", 1); await put(30, 80); await t.frames(60);
     const r = await out();
+    const sky1 = await g(`(() => { let im = null; ctx.scene.traverse(o => { if (o.isInstancedMesh && o.userData.cover !== undefined && o.userData.list) im = o; }); const a = im.instanceMatrix.array; let nil = 0; for (let i = 0; i < im.count; i++) if (Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]) < 1e-3) nil++; return { n: im.count, nil, of: im.instanceMatrix.count }; })()`);
+    t.check("the sky draws the clouds that are out, none shrunk to nothing (more of them in the rain)", sky1.nil === 0 && sky1.n > 40 && sky1.n > sky0, JSON.stringify([sky0, sky1]));
     t.check("rain by day: the beach empties, nobody sits round a wet fire", r.mode === "rain" && !r.day && r.shut && !r.eve && !r.fire, JSON.stringify(r));
 
     // the crowd put back near her never lands on the very end of a street (everybody who would have gone past it stood on ONE

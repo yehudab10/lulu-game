@@ -296,10 +296,13 @@ function layoutClouds(im, cover) {
             V2.set(p.x * big, p.y * big, p.z).applyQuaternion(Q4);
             const s = p.s * g * big;
             M4.compose(V3.set(cx + V2.x, cy + V2.y, cz + V2.z), Q4, V2.set(s * 1.35, s * 0.62, s));
-            im.setMatrixAt(n++, M4);
+            if (g > 0.001) im.setMatrixAt(n++, M4);
         }
     }
     im.instanceMatrix.needsUpdate = true;
+    // (only the clouds that are out: the others stood in the list shrunk to nothing, 8,000 triangles a frame on a fair day,
+    //  in every place under the sky — ci/polish-away)
+    im.count = n;
     im.userData.cover = cover;
 }
 
