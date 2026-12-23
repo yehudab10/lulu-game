@@ -1,4 +1,4 @@
-// 🎥 A GLIDE WITH A WALL ON ITS WAY CUTS AT ONCE (core/camera.js › applyBlend; ci/polish-engine): it used to set off and jump halfway (seen
+// 🎥 A GLIDE WITH A WALL ON ITS WAY GOES ROUND HER OR CUTS AT ONCE, NEVER HALFWAY (core/camera.js › applyBlend; ci/polish-engine, ci/polish-road): it used to set off and jump halfway (seen
 // one time in nine after an arrest, when a friend is let out of the car beside a house). On foot in Midwood, in front of her own house and
 // beside it: the picture is put at 16 places round her and glides home from each. Whatever stands between, after the first frame there is
 // no jump left in it; where nothing stands between it really glides. And at her own house the picture stands still when it has room (it rocked,
