@@ -83,7 +83,8 @@ under 25. Needs two reads in `apps/sdktable.js` + `sdk.js` (`cars.fuel` a number
 board where nothing moves. On the canvas instead, if Pip has one by then.
 
 **Lesson 7, make it nice, give it away** picture, color, looks; the Pip tab appears for the first time: "the same thing, written down", change one word there.
-Then `ctx.apps`' publish button when the Grove is on (it doesn't exist here yet: ask the Grove's session for the name), else Yanky keeps it on his phone.
+Then `ctx.apps.publish(id)` when `ctx.apps.canPublish` (the Grove; it only opens the "Send it" page, SHE sends it; it says no while a lesson is
+on that app, so end the lesson first), else Yanky keeps it on his phone.
 
 **What both readers couldn't do** belongs in 4–7 as small moments: take a step out, move one up, a second button, back to zero.
 
@@ -96,3 +97,21 @@ counter does (`lessons.js › look().count`); from then on a phone stands on his
 **The computer (roadmap 93, decided 2026-12-23):** apps will be made at a computer, tested and used on the phone. The lessons are ready to move: `data.js › PLACE` holds
 the words that name the place, how it opens and closes, and the class of the box; the pages measure the box they are in (`PLACE.low`), never the screen.
 **"Describe it"** (`ci/appdescribe`): the lessons go on teaching by hand; the last one may mention it once it's on.
+
+## Hand-over (2026-12-23), for whoever builds step 2
+
+**Read:** this file · ARCHITECTURE › Learning to make an app · `lessons.js` (its header is the whole format) · `coach.js › now(d)` (what the bar says and why).
+
+**Beside the Grove and "Describe it":** an app in the middle of a lesson is changed by her own hand only. `workshop.js › coached(d)` (`WS.coached`) is the one question:
+no Grove strip, no "Change it", no send page, and something "Describe it" was already writing for it lands beside it. The phone on loan has neither (`grovenet.js › GATE`,
+`describe.js › lent()`). A draft with `les` keeps its `g / gs / ai / fresh` like any other. Test: `appschoolgrove`.
+
+**Add a lesson:** a row in `LESSONS` (its own first app, `from`, `need`, beats, `bye`, `yanky`, `hello`) + an app good for something. The page, the shelf, the badge's count,
+"Next: …" and the room follow by themselves; the shelf (`room.js › fillShelf`) has room for three pots: make it longer or two rows. `appschoolrules` counts the lessons.
+Then play it by thumb in `appschool.js`, look at it upright and sideways, and give the PICTURES ALONE to a fresh reader: both times that found what no test had.
+
+**Traps:** a beat's `done` looks at the app, so a beat that is true from the start is skipped in silence · an animation class on a card hides the orange ring (`as-new` + `as-glow`)
+· after the step she was asked for is in, the page goes back to the cards by itself · words with quotes or `{}` must survive (`toWords` / `toPip`) · in a test the phone can't open
+while somebody is speaking · `S.good` is the last text that had everything: "Put it back".
+
+**Not tested yet:** a real phone, how long lesson 1 takes a person, two players in the greenhouse, the badge on the wall, the TV layout, the iPhone app.
