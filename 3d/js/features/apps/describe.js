@@ -2,6 +2,8 @@
 // wants, the relay (server/appsai.mjs) has it written in Pip, and it lands as an ordinary draft in her Workshop, running. "Change it" does the
 // same to a draft she has. The Workshop owns the drafts and the pages; this file owns one page (NAV.page "say") and the talk with the relay.
 //
+// `draw(el)` fills whatever box it is given, any width; the way back is `back()`, called by whoever owns the box. Players read "tries", never "builds" (the owner).
+//
 // NOTHING SHOWS while the relay's switch is off, on an old relay, or in Dina's mode (there are no Apps there). Her sentence goes to the relay
 // when she presses the button, and is kept nowhere: not in the save, not in storage. Before her first use one screen says who reads it.
 // She may put the phone away: the relay goes on, this file fetches it, the draft waits in the folder with "New" on it. A reload finds it too
@@ -94,9 +96,9 @@ function whyLine(r) {
         case "rate": return "That was quick. Try again in a little while.";
         case "cant": return r.say || "The phone can't make that one. Try another idea.";
         case "hard": return "I couldn't make that one. Say it another way?";
-        case "stopped": return "Stopped. It didn't use a build.";
-        case "busy": return "Something went wrong on our side. It didn't use a build. Try again.";
-        case "gone": return "That one got lost. It didn't use a build. Try again.";
+        case "stopped": return "Stopped. It didn't use up a try.";
+        case "busy": return "Something went wrong on our side. It didn't use up a try. Give it another go.";
+        case "gone": return "That one got lost. It didn't use up a try. Give it another go.";
         case "offline": return "No connection right now. Everything else in Apps works without one.";
         case "off": return "Describe it is resting right now. You can still start from an app that works.";
     }
@@ -148,8 +150,8 @@ export async function watchAd() {
         how = app ? await ctx.ads.watchForBuild(t.j.t, !!AI.cfg.ads.ssv) : await WEB.watch();
         if (how === "watched") {
             let d = await req("ad/done", { t: t.j.t }); for (let i = 0; i < 6 && (d.j.soon || d.j.why === "fast"); i++) { await new Promise(z => setTimeout(z, 2000)); d = await req("ad/done", { t: t.j.t }); }
-            if (typeof d.j.left === "number") AI.me = Object.assign({}, AI.me, d.j); say = d.j.ok && !d.j.soon ? `Thank you. ${n} more builds are yours.` : d.j.soon ? "Your builds will be here in a moment." : "That ad didn't count. Sorry about that.";
-        } else say = how === "early" ? "You closed it early, so there are no new builds this time." : "No ad right now. Try again later.";
+            if (typeof d.j.left === "number") AI.me = Object.assign({}, AI.me, d.j); say = d.j.ok && !d.j.soon ? `Thank you. ${n} more tries are yours.` : d.j.soon ? "Your tries will be here in a moment." : "That ad didn't count. Sorry about that.";
+        } else say = how === "early" ? "You closed it early, so there are no new tries this time." : "No ad right now. Try again later.";
     } catch (e) { say = "No ad right now. Try again later."; }
     AI.ads = ""; AI.note = say; redraw({ top: true }); return how === "watched";
 }
@@ -157,26 +159,26 @@ export async function watchAd() {
 // ── the page ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const btn = (label, what, cls = "") => `<button class="btn pa-btn ${cls}" data-say="${what}">${esc(label)}</button>`;
 function lineNow() { const J = AI.job; if (!J) return ""; if (J.step > 0) return FIXING[Math.min(FIXING.length - 1, Math.floor((Date.now() - (J.fixAt || Date.now())) / 9000))]; const k = Math.floor((Date.now() - J.t0) / 5500); return k < WAITS.length ? WAITS[k] : WAITS[WAITS.length - 1]; }
-function line() { const b = document.getElementById("paWait"); if (!b || !AI.job) return; const s = lineNow(); if (b.textContent !== s) { b.style.opacity = 0; setTimeout(() => { b.textContent = lineNow(); b.style.opacity = 1; }, 220); } const m = document.getElementById("paWaitS"), secs = Math.floor((Date.now() - AI.job.t0) / 1000), w = secs < 60 ? "It usually takes less than a minute." : "This one takes a little longer. You can put the phone away."; if (m && m.textContent !== w) m.textContent = w; }
-let ticking = 0;
+function line() { const b = BOX && BOX.querySelector("#paWait"); if (!b || !AI.job) return; const s = lineNow(); if (b.textContent !== s) { b.style.opacity = 0; setTimeout(() => { b.textContent = lineNow(); b.style.opacity = 1; }, 220); } const m = BOX.querySelector("#paWaitS"), secs = Math.floor((Date.now() - AI.job.t0) / 1000), w = secs < 60 ? "It usually takes less than a minute." : "This one takes a little longer. You don't have to wait here."; if (m && m.textContent !== w) m.textContent = w; }
+let ticking = 0, BOX = null;          // (BOX: what the page was last drawn into. The phone today, a computer's screen tomorrow: nothing here asks which)
 function pageHtml() {
     const N = H.NAV, d = N.id ? WS.byId(N.id) : null, M = AI.me || {}, left = typeof M.left === "number" ? M.left : null;
     if (AI.job) {
-        const c = AI.job.draft && WS.byId(AI.job.draft); clearInterval(ticking); ticking = setInterval(() => { if (!AI.job || !document.getElementById("paWait")) { clearInterval(ticking); return; } line(); }, 500);
+        const c = AI.job.draft && WS.byId(AI.job.draft); clearInterval(ticking); ticking = setInterval(() => { if (!AI.job || !BOX || !BOX.isConnected) { clearInterval(ticking); return; } line(); }, 500);
         return `<p class="pa-sec">${c ? "Changing " + esc(c.name) : "Writing your app"}</p><div class="pw-wait"><span class="pw-desk"><i><u></u><u></u><u></u><u></u></i>${UI.tile(c ? c.glyph : "sparkle", c ? c.colour : "#E8833A", "w")}</span><b id="paWait" aria-live="polite">${esc(lineNow())}</b><small id="paWaitS">It usually takes less than a minute.</small></div>` +
-            btn("Stop", "stop", "b-quiet") + `<p class="pa-t s-dim s-center">You can put the phone away. It will wait for you in Apps.</p>`;
+            btn("Stop", "stop", "b-quiet") + `<p class="pa-t s-dim s-center">You can do something else. It will wait for you in Apps.</p>`;
     }
     if (M.named === false) return `<p class="pa-sec">Describe it</p><p class="pa-t">Pick a username first. Then come back and say what app you want.</p>` + btn("Back to Apps", "home", "b-primary");
     if (!keep().ok) return `<p class="pa-sec">Before the first one</p><div class="pa-hero">${UI.tile("talk", "#7A6FD6", "c", "lg")}<span><b>Say it, and the phone writes it</b><small>You get an app you can run and change</small></span></div>` +
         `<p class="pa-t">What you type here is sent to Anthropic's Claude, a computer program that writes the app. Your name isn't sent with it.</p><p class="pa-t s-bold">Don't type anything personal.</p>` + btn("OK, let's make one", "ok", "b-primary") + btn("Not now", "home", "b-quiet");
-    const from = d ? "Change " + d.name : "Describe your app"; let h = `<p class="pa-sec">${esc(from)}</p>`;
+    const from = d ? "Change " + d.name : "Describe your app"; let h = `<p class="pa-sec">${esc(from)}</p>` + (d && left !== 0 ? `<p class="pa-t s-dim">It stays the same app, with your change in it.</p>` : "");
     if (AI.note) h += `<div class="lp-card" id="paSaid"><b>${esc(AI.note)}</b></div>`;
     if (left === 0) {
         const ad = adState();
-        h += `<p class="pa-t s-big s-center">That's all your builds for today</p><p class="pa-t s-center">${AI.cfg.free} new ones come at ${esc(hour(M.at))}.</p>`;
+        h += `<p class="pa-t s-big s-center">That's all your tries for today</p><p class="pa-t s-center">${AI.cfg.free} new ones come at ${esc(hour(M.at))}.</p>`;
         if (AI.ads) h += `<p class="pa-t s-dim s-center">Getting the ad…</p>`;
-        else if (ad === "ready") h += `<button class="btn lp-row pa-row" data-say="ad">${UI.tile("play", "#58B368", "ad")}<span class="lp-tx"><b>Watch an ad for ${AI.cfg.perAd} more builds</b><small>${M.ads} more ${M.ads === 1 ? "ad" : "ads"} today</small></span></button>`;
-        else if (ad === "busy") h += `<p class="pa-t s-dim s-center">You can watch an ad for ${AI.cfg.perAd} more. Finish what you're doing first.</p>`;
+        else if (ad === "ready") h += `<button class="btn lp-row pa-row" data-say="ad">${UI.tile("play", "#58B368", "ad")}<span class="lp-tx"><b>Watch an ad for ${AI.cfg.perAd} more tries</b><small>${M.ads} more ${M.ads === 1 ? "ad" : "ads"} today</small></span></button>`;
+        else if (ad === "busy") h += `<p class="pa-t s-dim s-center">You can watch an ad for ${AI.cfg.perAd} more tries. Finish what you're doing first.</p>`;
         else if (ad === "none") h += `<p class="pa-t s-dim s-center">No ad right now.</p>`;
         return h + btn(d ? "Back to the app" : "Start from an app that works", d ? "draft" : "new", "b-quiet");
     }
@@ -184,11 +186,11 @@ function pageHtml() {
     h += `<textarea class="pw-say nav" id="paSay" maxlength="${(AI.cfg && AI.cfg.wish) || 400}" rows="3" placeholder="${d ? "What should be different?" : "What should your app do?"}" enterkeyhint="done" autocapitalize="sentences">${esc(AI.text)}</textarea>`;
     h += btn(d ? "Change it" : "Make it", "go", "b-primary");
     h += `<p class="pa-sec">For example</p>` + egs.map(s => `<button class="btn pw-eg1" data-eg="${esc(s)}">${esc(s)}</button>`).join("");
-    return h + (left != null ? `<p class="pa-t s-dim s-center" id="paLeft">${left} ${left === 1 ? "build" : "builds"} left today. One that doesn't work out is free.</p>` : "");
+    return h + (left != null ? `<p class="pa-t s-dim s-center" id="paLeft">${left} ${left === 1 ? "try" : "tries"} left today. One that doesn't work out is free.</p>` : "");
 }
 export function draw(el) {
     const N = H.NAV, d = N.id ? WS.byId(N.id) : null, of = N.id || "new"; if (AI.of !== of) { AI.of = of; AI.text = ""; }
-    const box = document.createElement("div"); box.className = "pa"; box.style.setProperty("--pc", d ? UI.colourOf(d.colour, d.id) : "#7A6FD6"); box.innerHTML = pageHtml(); el.appendChild(box);
+    const box = document.createElement("div"); box.className = "pa"; box.style.setProperty("--pc", d ? UI.colourOf(d.colour, d.id) : "#7A6FD6"); box.innerHTML = pageHtml(); el.appendChild(box); BOX = box;
     const read = () => { const t = box.querySelector("#paSay"); if (t) AI.text = t.value; };
     box.addEventListener("input", read);
     for (const ev of ["keydown", "keyup", "keypress"]) box.addEventListener(ev, e => { if (!e.target || e.target.id !== "paSay") return; e.stopPropagation(); if (ev === "keydown" && (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey))) { e.preventDefault(); e.target.blur(); } });

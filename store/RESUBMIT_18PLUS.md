@@ -234,4 +234,4 @@ It is off until the owner has connected the server to his Anthropic account. Who
 3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the game shows a screen before the first use that names Anthropic's
    Claude, with "OK" and "Not now". Nothing is sent before OK.
 4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
-5. **Ads**: the same rewarded ad as now, by her own tap, gives five more builds and never coins (`WORLD.appsAiAds`).
+5. **Ads**: the same rewarded ad as now, by her own tap, gives five more tries and never coins (`WORLD.appsAiAds`).
