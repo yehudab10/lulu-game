@@ -7,7 +7,7 @@
 // broadcast [key, id, n] (the owner checks the id is on her list, and bump()'s own once-a-day rules hold).
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { DAYX } from "./index.js";
+import { DAYX, LIST_ON } from "./index.js";
 
 const T = { key: "", own: false, by: "", seen: "", chip: null, chipText: "", home: false, endAt: 0, pubT: 0, pub: "" };
 const P = () => ctx.party;
@@ -121,7 +121,7 @@ on("party:status", e => { if (!(e && e.want) && T.key) stop(); });
 
 let reg = false;
 function register() {
-    if (reg || !ctx.group || !ctx.group.invitable) return reg;
+    if (!LIST_ON || reg || !ctx.group || !ctx.group.invitable) return reg;
     ctx.group.invitable({ id: "day.list", icon: "📝", title: "Ima's list together", blurb: "Do today's list together, then come home for dinner.", max: 4, canStart: why, start });
     return (reg = true);
 }
