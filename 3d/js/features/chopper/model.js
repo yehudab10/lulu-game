@@ -148,11 +148,40 @@ export function buildField() {
     b.box(0.6, 0.06, 0.55, "#4CAF50", -6.9, 0.45, 2.6); b.box(0.6, 0.6, 0.06, "#66BB6A", -6.9, 0.78, 2.3, { rx: -0.15 }); for (const s of [-1, 1]) { b.beam([-6.9 + s * 0.28, 0, 2.85], [-6.9 + s * 0.28, 0.46, 2.35], 0.04, "#CFD8DC"); b.beam([-6.9 + s * 0.28, 0, 2.35], [-6.9 + s * 0.28, 0.46, 2.85], 0.04, "#CFD8DC"); }
     g.add(b.build("HochFieldBody"));
     const m = padMark(5.2, "MORE OR LESS HERE"); m.position.y = 0.115; g.add(m);
-    const p = new Bag(); for (const s of [-1, 1]) p.box(0.12, 2.5, 0.12, "#6E4B30", s * 1.55 + 4.4, 1.25, 20.4); g.add(p.build("HochFieldPosts"));
+    const p = new Bag(); for (const s of [-1, 1]) p.box(0.12, 2.5, 0.12, "#6E4B30", s * 1.55 + 4.4, 1.25, 20.4); p.box(3.66, 1.41, 0.05, "#165F5D", 4.4, 1.95, 20.455); g.add(p.build("HochFieldPosts"));
     const sg = board(3.6, 1.35, 640, (q, w, h) => { q.fillStyle = "#1F7A78"; q.beginPath(); q.roundRect(2, 2, w - 4, h - 4, 22); q.fill(); q.strokeStyle = "#FFD54F"; q.lineWidth = 6; q.beginPath(); q.roundRect(11, 11, w - 22, h - 22, 16); q.stroke(); words(q, "HOCH AIR", w / 2, h * 0.27, 62, "#FFD54F", w * 0.8); words(q, "LAKEWOOD INTERNATIONAL", w / 2, h * 0.55, 44, "#FFF6DC", w * 0.86); words(q, "through the trees. mind the trees.", w / 2, h * 0.8, 28, "#BFE6E4", w * 0.84); });
     sg.position.set(4.4, 1.95, 20.49); g.add(sg);
     g.userData.pool = { x: px, z: pz, r: 1.8 }; g.userData.solid = [[px, pz, 1.8], [-6.9, 2.6, 0.5], [2.85, 20.4, 0.2], [5.95, 20.4, 0.2]];
     return g;
+}
+
+/** At JFK: the "private terminal". A slab, a carpet, a rope that keeps nobody out, a chair that is the lounge, a pretzel under a glass bell. Out is +z. */
+export function buildStand() {
+    const g = new THREE.Group(); g.name = "HochStand"; const b = new Bag();
+    b.cyl(6.3, 6.5, 0.1, "#8D929B", 0, 0.05, 0, {}, 40); b.box(2.3, 0.05, 9.6, "#8E1F2F", 1.6, 0.04, 11.2); for (const s of [-1, 1]) b.box(0.12, 0.055, 9.6, "#E6C15A", 1.6 + s * 1.04, 0.042, 11.2);
+    // the ropes: brass posts either side of the carpet, a velvet sag between
+    const post = (x, z) => { b.cyl(0.2, 0.22, 0.05, "#C9A23F", x, 0.03, z, {}, 14); b.cyl(0.035, 0.035, 0.95, "#E6C15A", x, 0.5, z, {}, 8); b.ball(0.075, "#F3D67A", x, 1.0, z, {}, 10); };
+    const sag = (x0, z0, x1, z1) => { let p = [x0, 0.9, z0]; for (let i = 1; i <= 6; i++) { const u = i / 6, q = [x0 + (x1 - x0) * u, 0.9 - Math.sin(u * Math.PI) * 0.3, z0 + (z1 - z0) * u]; b.beam(p, q, 0.055, "#7B1626"); p = q; } };
+    for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) post(1.6 + s * 1.5, 7.0 + i * 2.6); for (let i = 0; i < 3; i++) sag(1.6 + s * 1.5, 7.0 + i * 2.6, 1.6 + s * 1.5, 9.6 + i * 2.6); }
+    // the lounge: a parasol, one armchair somebody threw out, a side table with the pretzel, a potted palm
+    const lx = -6.6, lz = 7.4; b.box(4.2, 0.04, 3.2, "#5B7F6B", lx, 0.03, lz); b.box(4.3, 0.035, 3.3, "#E6C15A", lx, 0.025, lz);
+    b.box(1.0, 0.34, 0.9, "#C2185B", lx - 0.7, 0.34, lz); b.box(1.0, 0.8, 0.24, "#AD1457", lx - 0.7, 0.72, lz - 0.42, { rx: -0.12 }); for (const s of [-1, 1]) b.box(0.2, 0.32, 0.92, "#AD1457", lx - 0.7 + s * 0.56, 0.58, lz); b.box(0.34, 0.03, 0.26, "#FFF59D", lx - 0.45, 0.53, lz + 0.2, { ry: 0.4 });
+    b.cyl(0.3, 0.3, 0.04, "#6E4B30", lx + 0.45, 0.6, lz + 0.1, {}, 16); b.cyl(0.04, 0.04, 0.58, "#6E4B30", lx + 0.45, 0.3, lz + 0.1, {}, 8); b.cyl(0.2, 0.2, 0.03, "#FFFFFF", lx + 0.45, 0.635, lz + 0.1, {}, 16); b.torus(0.085, 0.03, "#8D5524", lx + 0.45, 0.67, lz + 0.1, { rx: Math.PI / 2 });
+    b.ball(0.2, "#DFF3FA", lx + 0.45, 0.66, lz + 0.1, { m: "glass", sy: 1.15 }, 12);
+    b.cyl(0.035, 0.035, 2.9, "#ECEFF1", lx - 1.75, 1.45, lz - 0.9, {}, 8); b.cone(2.0, 0.62, "#1F7A78", lx - 1.0, 2.75, lz - 0.5, {}, 10); b.cone(1.28, 0.42, "#FFF1D6", lx - 1.0, 2.88, lz - 0.5, {}, 10); b.beam([lx - 1.75, 2.75, lz - 0.9], [lx - 1.0, 2.8, lz - 0.5], 0.05, "#ECEFF1");
+    b.cyl(0.3, 0.22, 0.5, "#E6C15A", lx + 1.75, 0.28, lz - 1.1, {}, 14); b.cyl(0.05, 0.07, 1.0, "#7A5A3A", lx + 1.75, 0.95, lz - 1.1, {}, 7); for (let i = 0; i < 7; i++) { const a = i * 0.9; b.box(0.13, 0.03, 0.95, i % 2 ? "#3F8F46" : "#4CA653", lx + 1.75 + Math.sin(a) * 0.42, 1.48, lz - 1.1 + Math.cos(a) * 0.42, { ry: a, rx: 0.42 }); }
+    // her desk: a music stand with a list on it
+    b.beam([-3.5, 0, 9.0], [-3.5, 1.0, 9.0], 0.05, "#2B2D34"); b.box(0.52, 0.36, 0.03, "#2B2D34", -3.5, 1.12, 9.0, { rx: 0.5 }); b.box(0.42, 0.28, 0.02, "#FFFDF5", -3.5, 1.13, 8.982, { rx: 0.5 });
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.39; b.ball(0.09, "#9BE8A8", Math.cos(a) * 5.6, 0.14, Math.sin(a) * 5.6, { m: "glow" }, 6); }
+    b.cyl(0.05, 0.07, 4.2, "#E8EEF2", 6.8, 2.1, -4.4, {}, 8); g.add(b.build("HochStandBody", { shadow: true }));
+    const m = padMark(5.2, "PRIVATE"); m.position.y = 0.115; m.rotation.z = Math.PI;          // (read by whoever comes down on it)
+    g.add(m);
+    const p = new Bag(); for (const s of [-1, 1]) p.box(0.14, 2.7, 0.14, "#C9A23F", 6.4 + s * 2.3, 1.35, 15.4); p.box(5.06, 1.56, 0.06, "#165F5D", 6.4, 2.1, 15.45); g.add(p.build("HochStandPosts"));
+    const sg = board(5.0, 1.5, 768, (q, w, h) => { q.fillStyle = "#1F7A78"; q.beginPath(); q.roundRect(2, 2, w - 4, h - 4, 22); q.fill(); q.strokeStyle = "#FFD54F"; q.lineWidth = 6; q.beginPath(); q.roundRect(11, 11, w - 22, h - 22, 16); q.stroke(); words(q, "HOCH AIR", w / 2, h * 0.28, 66, "#FFD54F", w * 0.8); words(q, "PRIVATE TERMINAL ½", w / 2, h * 0.56, 46, "#FFF6DC", w * 0.86); words(q, "BY APPOINTMENT, OR IF YOU SHOUT", w / 2, h * 0.82, 26, "#FFF6DC", w * 0.84); });
+    sg.position.set(6.4, 2.1, 15.49); g.add(sg); g.userData.sign = sg;
+    const sock = windsock(); sock.position.set(6.8, 4.1, -4.4); g.add(sock); g.userData.sock = sock;
+    g.userData.solid = [[lx - 0.7, lz, 0.75], [lx + 0.45, lz + 0.1, 0.35], [lx + 1.75, lz - 1.1, 0.4], [-3.5, 9.0, 0.3], [4.1, 15.4, 0.2], [8.7, 15.4, 0.2], [6.8, -4.4, 0.25]];
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) g.userData.solid.push([1.6 + s * 1.5, 7.0 + i * 1.3, 0.24]); return g;
 }
 
 /** A lady's shoe, about 26 cm, into a bag. */

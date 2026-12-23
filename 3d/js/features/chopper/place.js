@@ -8,6 +8,9 @@ export const SITES = {
     midwood: { kind: "roof", x: 105.5, z: -19, h: -Math.PI / 2, pad: { x: -1.6, y: 6.96, z: -2.2 } },
     lakewood: { kind: "field", x: -38.5, z: 191, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 } },
 };
+/** Hoch's stand at JFK, on the lawn between the bottom fence and the car park (the airport's own frame, f along · r away from the road; its front is
+ *  toward the terminal). `reach`: no further from there than this by air (the next lap's airport is not this one). */
+export const JFK = { kind: "field", f: 76, r: 86, pad: { x: 0, y: 0.11, z: 0 }, reach: 13500, near: 700 };
 /** The roof it may not land on: the town's wedding hall (flat, 9.72 m; its front is +z of this frame, where Officer Blum waits). `over`: the corners on the way. */
 export const HALLS = {
     midwood: { kind: "ledge", x: 130, z: -80, h: 0, pad: { x: 0, y: 9.74, z: 0 }, front: [-3.4, 17.6], over: [[92, 60], [104, 178], [40, 262], [-120, 240], [-214, 120], [-150, -30], [10, -130]] },

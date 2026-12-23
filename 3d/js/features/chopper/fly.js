@@ -175,7 +175,7 @@ function follow(r, dt) {
 }
 /** The town she is going to must stand before she gets there (and the one she left be let go): build it in slices, slow down if it isn't ready. */
 function hold(r, left) {
-    r.wait = false; const T = ctx.town, id = r.to.town; if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
+    r.wait = false; const T = ctx.town, id = r.to.town; if (id === "jfk") { r.wait = left < 700 && !(ctx.airport && ctx.airport.ready); return; } if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
     if (left < 5200 && !(T.active)) { const ok = T.prebuild(id, r.to.exitS, left < 1500 ? 9 : 3); r.wait = !ok && left < 700; }
 }
 
@@ -186,7 +186,7 @@ function beats(r, dt, q) {
     if (r.homeAt && t > 5 && Math.hypot(r.homeAt.x - r.heli.obj.position.x, r.homeAt.z - r.heli.obj.position.z) < 95) once(r, "home", () => lulu(r, pick(L.home), 4));
     if (!r.round) {
         if (u > 0.17 && !ctx.dialogOpen) once(r, "ask", () => ask(r)); if (u > 0.32) once(r, "traffic", () => hoch(r, pick(L.traffic), 4.4));
-        const jfk = ctx.airport && ctx.airport.at ? airport() : null; if (jfk && Math.hypot(jfk.x - q.x, jfk.z - q.z) < 620) once(r, "jfk", () => hoch(r, pick(L.jfk), 4.6));
+        if (r.from.town === "jfk") { if (t > 6) once(r, "jfk", () => hoch(r, pick(L.jfkUp), 4.6)); } const jfk = r.to.town !== "jfk" && r.from.town !== "jfk" && ctx.airport && ctx.airport.at ? airport() : null; if (jfk && Math.hypot(jfk.x - q.x, jfk.z - q.z) < 620) once(r, "jfk", () => hoch(r, pick(L.jfk), 4.6));
         if (u > 0.52 && !r.slept) once(r, "take", () => { r.held = FLY.held; r.roll = 0; r.rv = Math.random() < 0.5 ? -0.1 : 0.1; r.viewT = 0; hoch(r, pick(L.take), 4); r.howT = 0; how(r, L.howHold); });
         if (u > 0.86) once(r, "bus", () => hoch(r, pick(L.bus), 4.4));
     } else if (u > 0.36 && !ctx.dialogOpen) once(r, "ask", () => ask(r));
@@ -241,7 +241,7 @@ export function sheet(r) { const g = new THREE.SphereGeometry(1, 16, 9, 0, Math.
 /** Where she can stand if it ends in the air: in front of Hoch's place in the town under her, else beside the highway — never in somebody's kitchen. */
 function ground(r) {
     const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "ledge" ? S.w(...S.ladder) : S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);
-    if (T && T.active) return r.F.pos; const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
+    if (T && T.active) return r.F.pos; const J = [r.to, r.from].find(s => s.town === "jfk" && Math.hypot(s.pad.x - r.F.pos.x, s.pad.z - r.F.pos.z) < 220); if (J) return J.w(1.2, 0, 9.2); const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
 }
 /** Something ended it (another scene, a reset): she stands on the ground under her, at the pad she left if she hadn't gone anywhere. */
 function stop(r, why) { if (R.on !== r) return; const o = r.me.obj; if (r.phase === "walk" || r.phase === "board" || r.phase === "spool" || r.phase === "lift") o.position.set(r.home.x, 0, r.home.z); else { const q = ground(r); o.position.set(q.x, 0, q.z); } r.gone = why; clean(r); if (r.done) r.done(null); }
