@@ -102,7 +102,7 @@ full, and everything else in one line. Never cut one of THOSE to save space: lea
 Lulu's Road Trip 2.1: a 3D open-world comedy for adults (18+). These notes cover what 2.5.19's left out. Nothing is hidden; test tools are locked off. No login. No in-app purchases: coins are earned in play only, never bought, sold or cashed out.
 
 GETTING AROUND
-Tracking prompt at launch. PLAY: you start on foot at home, Midwood. Stick = walk; hand button = interact. GET IN the pink car: highway exits lead to towns, the airport (Exit 12). Phone: Map, Friends, Messages. Pause: settings, "I'm stuck".
+Tracking prompt at launch. PLAY: you start on foot at home, Midwood. GET IN the pink car: highway exits lead to towns, the airport (Exit 12). Phone: Map, Friends, Messages. Pause: settings, "I'm stuck".
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Hold'em, Bagel Drop (peg board), Wheel of Kugel, a private high-card table.
@@ -111,24 +111,23 @@ SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - STOCKS: Phone > My stuff > Stocks: a broker trades shares of made-up companies (no real company, ticker or price) for coins, with fees. A player may list her in-game shop (ticker from a list); others buy its shares. Coins never pass between players.
 
 ALCOHOL, MADE-UP SUBSTANCES (cartoon)
-Bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: hospital; driving tipsy: a traffic stop, court.
+Bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: hospital, a traffic stop, court.
 
 CONTENT
 Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, heists: bank, ATM, armored truck, casino; insurance fraud, smuggling, chases, jail, court, mafia jobs, blackmail, stock-market fraud, neighbors' secrets), parody talk radio, political satire. "The Kvell Method" spoofs pyramid schemes (no religion). No blood, sexual content or realistic weapons.
 SLAPSTICK FIGHTING: punch, box (no bets), toss pies, fire pickles, a kugel cannon, drop a piano on adult cartoon passers-by, crooks, police: they get up, hit back. No injury, death; never children, animals. Friends may box if both agree each time (default off). Gentle mode.
-Also: jobs, shops, homes, a bank, pets, a farm.
 
 USER CONTENT
 - USERNAME (optional), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.
 - NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign; same filter; 3 reports replace its text.
 - PET NAMES: same filter; 3 reports remove one.
-- PLAYER SHOPS: a player sets prices within limits; others buy with coins; no typed text. FARM PENS: a player's animals (names from a list) stay while she's away.
-- APPS WORKSHOP: mini-apps in a toy language on her phone; no network/device access; not shared. After a notice + OK, a typed wish goes to Anthropic's Claude, which writes one.
+- PLAYER SHOPS: a player sets prices within limits; others buy with coins; no typed text. FARM PENS: animals named from a list.
+- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write as plain text in a toy language (source viewable; no network/device access, coins or links). Word filter, then a reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone. After notice + OK, a typed wish goes to Anthropic's Claude; it writes one.
 - WALL NOTES: a short note left in the Western Wall; never shown to others.
 - No chat, voice, photos, links; 8 preset gestures.
 
 ONLINE PLAY
-Players online share one world, labelled by username; they can't rob each other. PLAYER LAW (Settings, off by default): a player may let player police, DAs and judges act on what the game caught her doing; she can report it. Friends (both agree) do jobs together, share a wanted level and a cell, pay each other's bail. Casino players share one roulette wheel. Players elect or recall a mayor. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it and her notes from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
+Players online share one world, labelled by username; they can't rob each other. PLAYER LAW (Settings, off by default): a player may let player police, DAs and judges act on what the game caught her doing; she can report it. Friends (both agree) do jobs together and share a cell. Players elect or recall a mayor. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it and her notes from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
 
 ADS
 Google AdMob. Full-screen only at a stop in play (every second knock-out; at most once a jail stay), never while driving. Optional: 50 coins after a knock-out; 5 more app wishes.
@@ -137,23 +136,9 @@ UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
 ```
 
-### The Grove (apps that players make for each other): swap these lines in on the day it is switched on
+### The Grove (apps that players make for each other): SWITCHED ON 2026-12-23
 
-Built 2026-12-23 (roadmap 63 stage 3), switched off on the server until the coordinator turns it on. The note above is true while it is
-off. **Once it is on, make these changes in the note above, which is what gets pasted** (it is then 3,985 of Apple's 4,000
-characters). It is content that users make, the kind of thing App Review asks about (guidelines 1.2, 1.2.1 and 4.7):
-
-- Replace: `- APPS WORKSHOP: mini-apps in a toy language on the in-game phone; no network/device access; not shared.`
-  With: `- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write as plain text in a toy language (source viewable; no network/device access, coins or links). Word filter, then our reviewer approves each version before others see it. Report, hide a maker; 3 reports hide an app; we can pull one from every phone.`
-- Replace: `comic effects and a cost: hospital; driving tipsy: a traffic stop, court.`
-  With: `comic effects and a cost: hospital, a traffic stop, court.`
-- Take out: `Also: jobs, shops, homes, a bank (coins), pets, a farm.`
-- Replace: `do jobs together, share a wanted level and a cell, pay each other's bail.`
-  With: `do jobs together and share a cell.`
-- Replace: `FARM PENS: a player's animals (names from a list) stay while she's away.`
-  With: `FARM PENS: animals named from a list.`
-- Take out: `Stick = walk; hand button = interact.`
-- Take out: `Casino players share one roulette wheel.`
+The notes above have it. Still to do by hand in App Store Connect:
 
 **App Privacy**, the row *User Content → Other User Content*, add: "the small apps a player writes and sends in for other players, which
 of those apps she keeps, and a report she makes about one".

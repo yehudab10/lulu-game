@@ -22,7 +22,7 @@ console.log("🌳 the Grove — switched off");
 { const Q = await nodeSql(":memory:"), off = make(Q, { on: () => false }), h = (p, m = "GET") => off.handle(p, m, {}, "1");
   check("deployed off: config says so, everything else 503, no tables made", (await h("/apps/config")).body.off === 1 && (await h("/apps/list")).status === 503 && (await h("/apps/submit", "POST")).status === 503 && (await h("/apps/log")).body.off === 1 && !Q("SELECT name FROM sqlite_master WHERE name LIKE 'grove%'").length);
   check("…and nothing rides on a hello, no badge, a deleted account is fine", off.extra("A".repeat(16)) === null && off.badgeOf("A".repeat(16)) === "" && off.releaseAll("A".repeat(16)) === undefined);
-  check("the three switches ship 0", WORLD.apps === 0 && WORLD.appsIos === 0 && WORLD.appsPub === 0); check("nobody is a reviewer in the code", Array.isArray(STAFF_SEED) && STAFF_SEED.length === 0); }
+  check("the three switches are there, on or off by the coordinator's hand", ["apps", "appsIos", "appsPub"].every((k) => WORLD[k] === 0 || WORLD[k] === 1)); check("every reviewer in the code has a role and a date long past: a name taken later gets nothing", Array.isArray(STAFF_SEED) && STAFF_SEED.every((x) => ["admin", "qa"].includes(x.role) && x.before > 0 && x.before < Date.UTC(2026, 11, 20)) && STAFF_SEED.filter((x) => x.role === "admin").length <= 1); }
 
 const A = await account("Avigail"), B = await account("Bluma"), BOSS = await account("BossLady"), QA = await account("Checker"), N = await account("");
 const kids = []; for (let i = 0; i < 9; i++) kids.push(await account("Neighbor" + "ABCDEFGHI"[i]));
