@@ -108,8 +108,8 @@ def wool(w, h):
     return grey(v, .04), np.ones((h, w))
 
 
-def velour(w, h):
-    X, Y = grid(w, h); n = noise(w, h, 5, 4, 91, 3); q = .5 + .5 * np.sin(X * .10 + 6 * n + Y * .02); v = .66 + .34 * q ** 1.4 + .05 * (noise(w, h, 110, 60, 92, 1) - .5); return grey(v, .10), np.ones((h, w))
+def velour(w, h):          # a short nap, brushed downward: fine streaks, no patches (its sheen is the shader's)
+    X, Y = grid(w, h); n = noise(w, h, 46, 7, 91, 2); f = noise(w, h, 120, 60, 92, 1); q = .5 + .5 * np.sin(X / w * 2 * math.pi * 6 + .5 * np.sin(Y / 40)); v = .84 + .07 * (n - .5) + .06 * (f - .5) + .07 * (q - .5); return grey(v, .10), np.ones((h, w))
 
 
 def quilt(w, h):

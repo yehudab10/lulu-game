@@ -4,6 +4,7 @@
 //   • wear(look) picks the shapes and leaves out what a layer hides (nothing hidden is sent); the made-up geometry is shared by every Lulu dressed the same way, whatever the colours.
 //   • her colours and her face live in the material (one per Lulu, all on one shader): changing a colour or blinking costs nothing.
 import * as THREE from "three";
+import { unpack } from "./unpack.js";
 export const DIR = "trial/lulu/", STRIDE = { P: 8, N: 4, T: 4, C: 4, K: 4, J: 4, W: 4 };
 const SHAPES = new Map(), WAIT = new Map(), GEO = new Map(), KEEP = 10;
 /** One shape's file → its levels: typed arrays + { bit: [from, how many corners' numbers] } */
@@ -16,7 +17,7 @@ const file = (s, l) => (l ? s : s + ".near");
 export const has = (s, l = 1) => SHAPES.has(file(s, l));
 export function loadShape(s, l = 1) {
     const f = file(s, l); if (SHAPES.has(f)) return Promise.resolve(SHAPES.get(f));
-    if (!WAIT.has(f)) WAIT.set(f, fetch(DIR + f + ".bin").then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.arrayBuffer(); }).then(b => { const x = parseShape(b); SHAPES.set(f, x); return x; }).finally(() => WAIT.delete(f)));
+    if (!WAIT.has(f)) WAIT.set(f, fetch(DIR + f + ".bin").then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.arrayBuffer(); }).then(unpack).then(b => { const x = parseShape(b); SHAPES.set(f, x); return x; }).finally(() => WAIT.delete(f)));
     return WAIT.get(f);
 }
 export const loadShapes = (l, level = 1) => Promise.all(l.map(s => loadShape(s, level)));

@@ -87,16 +87,17 @@ The card's memory with block AND people, MEDIUM, on the block (`memory.js`): tex
 **The numbers** (bare stage, 844 × 390, software drawing: only the ratio means anything, pairs scatter by ± 10 %; she at the middle level, 4.4 m from the camera, friends at middle / far; 9 pairs):
 | outfit | draws, her + her shadow | triangles, her + her shadow | frame, one Lulu (ms) | with six friends: draws | triangles | frame (ms) | download KB |
 |---|---|---|---|---|---|---|---|
-| own | 12 → 2 | 13448 → 6580 | 20.5 → 21 (× 0.89; empty 12.2) | 84 → 14 | 94136 → 41956 | 53.1 → 39.6 (× 0.75) | 251 → 303 |
-| club | 13 → 2 | 13640 → 8176 | 20.1 → 18.7 (× 0.93; empty 12.1) | 91 → 14 | 95480 → 48928 | 53.7 → 41.4 (× 0.78) | 251 → 336 |
-| vort | 13 → 2 | 15060 → 8776 | 20.9 → 19.1 (× 0.92; empty 12) | 91 → 14 | 105420 → 54672 | 55.8 → 43 (× 0.78) | 251 → 373 |
-| puffer | 14 → 2 | 14932 → 9780 | 20.4 → 19.8 (× 0.97; empty 12.3) | 98 → 14 | 104524 → 59900 | 55.3 → 47.8 (× 0.85) | 251 → 362 |
-| camel | 13 → 2 | 14608 → 8780 | 20.8 → 21.3 (× 1; empty 13) | 91 → 14 | 102256 → 56164 | 52.7 → 51.4 (× 0.96) | 251 → 408 |
-| robe | 13 → 2 | 13892 → 7212 | 19.8 → 20.2 (× 1.05; empty 12.3) | 91 → 14 | 97244 → 46108 | 51.6 → 43.8 (× 0.84) | 251 → 322 |
-| gelt | 13 → 2 | 13484 → 9508 | 20.2 → 19.8 (× 0.97; empty 12.4) | 91 → 14 | 94388 → 60644 | 56.8 → 49.7 (× 0.86) | 251 → 382 |
-| trench | 13 → 2 | 14608 → 10592 | 19.5 → 21.1 (× 1.07; empty 13.4) | 91 → 14 | 102256 → 67664 | 51 → 51 (× 1.01) | 251 → 476 |
+| own | 12 → 2 | 13448 → 6580 | 19.6 → 17.6 (× 0.9; empty 11.4) | 84 → 14 | 94136 → 41956 | 51.9 → 38.3 (× 0.73) | 251 → 195 |
+| club | 13 → 2 | 13640 → 8112 | 19.4 → 17.8 (× 0.92; empty 11.7) | 91 → 14 | 95480 → 48528 | 51.4 → 39.8 (× 0.78) | 251 → 205 |
+| vort | 13 → 2 | 15060 → 9520 | 20.6 → 19.2 (× 0.94; empty 11.8) | 91 → 14 | 105420 → 58392 | 53.6 → 42.5 (× 0.8) | 251 → 220 |
+| puffer | 14 → 2 | 14932 → 9580 | 19.1 → 18.3 (× 0.97; empty 11.8) | 98 → 14 | 104524 → 58548 | 52.4 → 43.2 (× 0.83) | 251 → 213 |
+| camel | 13 → 2 | 14608 → 8408 | 18.3 → 18.3 (× 1; empty 11.7) | 91 → 14 | 102256 → 53944 | 47.8 → 42 (× 0.88) | 251 → 229 |
+| robe | 13 → 2 | 13892 → 7268 | 18.1 → 18.4 (× 1.03; empty 11.7) | 91 → 14 | 97244 → 46444 | 46.5 → 40.6 (× 0.88) | 251 → 198 |
+| gelt | 13 → 2 | 13484 → 9508 | 20.2 → 19.7 (× 0.97; empty 11.5) | 91 → 14 | 94388 → 60644 | 51.3 → 43.2 (× 0.84) | 251 → 215 |
+| trench | 13 → 2 | 14608 → 10028 | 18 → 19.1 (× 1.06; empty 11.6) | 91 → 14 | 102256 → 64356 | 47.9 → 44.5 (× 0.93) | 251 → 245 |
 
-Not better: the download (+ 50 to + 225 KB for one outfit; today's clothes are drawn by code and cost none) and the card's memory (her picture, 5.3 MB plain, 1.3 packed; today's Lulu has none). One Lulu alone is level in time here, not faster: a chip that pays per draw should gain more, not measured. Close up (the near level) she has about as many triangles as today, or up to 1.4 × in the puffer.
+After the coordinator's notes (2026-12-23): the shapes' files are deflated (`unpack.js`: the browser's own unpacker, or forty lines for an old Safari; both give the same bytes for all 100 files), so an outfit is now a SMALLER download than today's Lulu; the close-up shapes come on top, only when she is seen close. Her picture is packed on the device (~1.3 MB instead of 5.3, worked out; this machine's chip lacks the format). Close up, the puffer outfit draws 1.2 x today's triangles (1.3 x with her shadow; was 1.4). One Lulu alone is level in time here, not faster. Pearls are a string, the velour has no patches, both salon styles looked at with camel, trench and robe.
+
 **In the game behind `?newlulu=1`** (OFF for players; `lulu/index.js › NEW`): `newlulu.js` makes a `LookPerson` as today's (same bones, sockets, poses, gestures) whose drawing is a `Doll`. Seen working in the running game: on foot, the closet, the shops, the fitting room, the window's dummy (no face), the dialogue portrait. Blinks, talks, smiles, laughs, shuts her eyes (`tickDoll`, from the pose she's in). The level follows how big she is in the picture. Her picture is packed on the device (`squeeze.js`), half size on LOW, where her material is also the cheaper one.
 - **All 49 shop pieces and all the prize pieces have a shape** (45 shapes); both salon styles (a third of today's corners); 17 job uniforms: their shapes, drawn for today's body, are fitted to hers in code and go into the same one mesh (`newlulu.js › uniform`). They look as they do today, not better: remaking them is part of the wardrobe step.
 - `clothes/wear.js › dress()` hands over to `obj.userData.dress` when she's the new one; `seen(obj)` tells what either Lulu has on (tests use it). Colours by name (salon, a disguise): `doll.paint("Hair").color.set(c)`.
@@ -108,7 +109,7 @@ Not better: the download (+ 50 to + 225 KB for one outfit; today's clothes are d
 1. The owner's answer on the sheet (through the coordinator); then what he wants changed, the uniforms remade, `limited.js` pieces checked one by one.
 2. Not looked at: the car (`lulu_car*.glb`, a model of its own, not begun), the salon itself, the mirrors, friends on a real relay, cutscenes, the bed, swimming, falling, holding things (a stroller, a lead, a tray, the gestures of `houseitems`), a disguise (`community/by.js`), night and rain. One nib of a skirt can show at a coat's hem on a seat (`own` skirt under the camel).
 3. Tests that look for today's eleven meshes under `SMOKE3D_QUERY="&newlulu=1"`: `lulu` (5 checks), `luluskeleton` (1). `newlulu` is hers.
-4. Numbers in the running game (LOW, MEDIUM, alternated pairs), memory (`scripts/artblock/memory.js`), the packed picture on a chip that has the format: none of it measured. A lighter download: the `.bin` files are not squeezed (a server that zips them would halve them).
+4. Numbers in the running game (LOW, MEDIUM, alternated pairs), memory (`scripts/artblock/memory.js`), the packed picture on a chip that has the format: none of it measured.
 5. Going live: move `3d/trial/lulu/` into `3d/assets/`, `doll.js › DIR`, `NEW.on`; drop `luluskin.py`, `lulu_new*.glb`, `artblock/lulu.js`; FEATURES.md, ARCHITECTURE, a what's-new note.
 **Tests** (this machine, 2026-12-23): with the switch on: `clothes`, `clothesjfk`, `lulucarry`, `newlulu` green, `lulu` + `luluskeleton` red as in 3. With it off: `clothes`, `lulu`, `luluskeleton`, `lulucarry`, `artblockcloth` green; `artblockpeople` swings ("they change behind her back": red on `2d104f3` too, before any of this, green on this branch when run again). NOT run: everything else `affected.js` names; the branch isn't merged with today's main.
 **To see her:** `lulu.boats/3d/?newlulu=1` once this is on main; from the branch: `npm run serve`.
