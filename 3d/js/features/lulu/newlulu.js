@@ -17,6 +17,8 @@ const picture = () => map, getPicture = () => coming || (coming = squeeze(DIR + 
 export const preload = hair => Promise.all([loadShapes([...lookOf({}).parts, ...lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: HAIRS[hair] ? hair : "sheitel" }).parts].map(p => p[0]).filter((s, i, l) => l.indexOf(s) === i)), new Promise(r => { const f = () => (ctx.renderer ? r(getPicture()) : setTimeout(f, 30)); f(); })]);
 /** Her model has just come: it gets the material she'll be drawn with (over a dot of a picture), so the warm-up builds HER shader in the background, not one for the file's own stand-in */
 export function dressBase(root) { const soft = !!(ctx.gfx && ctx.gfx.tier === "low"), dot = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dot.colorSpace = THREE.SRGBColorSpace; dot.needsUpdate = true; root.traverse(o => { if (o.isSkinnedMesh) { o.material = material(dot, soft); o.receiveShadow = !soft; o.castShadow = true; } }); }
+/** (she was only timed: her picture leaves the card again) */
+export const dropPicture = () => { if (map) map.dispose(); map = coming = null; };
 export const pictureNow = () => map;
 export const ready = () => !!map && lookOf({}).parts.every(p => has(p[0]));
 /** key "luluPerson_bouncy" → "bouncy" */

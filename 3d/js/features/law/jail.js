@@ -89,6 +89,7 @@ function extShow() {
 }
 function showDriverExt(on) {
     if (ext.driver) ext.driver.visible = on;
+    if (on && ctx.lulu && ctx.lulu.inCar && ctx.clothes) ctx.lulu.inCar.dress(ext.lcar, ctx.clothes.encode(ctx.clothes.current()), ctx.car.hairStyle, true);          // (in what she walked out in)
     for (const h of ext.hairs) h.visible = on && h.name.startsWith("Hair_" + (ctx.car.hairStyle || "sheitel"));
 }
 

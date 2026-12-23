@@ -39,7 +39,7 @@ const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
 // Notes of the update the app is about to switch to (incoming() below) — the ones this copy's notes.js doesn't have.
 let INCOMING = [];
 const allNotes = () => (INCOMING.length ? [...INCOMING, ...NOTES] : NOTES);
-const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult) && (!n.web || !isNative()));      // (`web: true`: not in the iPhone app)  // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
+const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult) && (!n.web || !isNative()) && (!n.her || (ctx.lulu && ctx.lulu.look === "new")));      // (`web: true`: not in the iPhone app)  // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {

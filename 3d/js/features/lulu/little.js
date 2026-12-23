@@ -2,15 +2,17 @@
 // model, some of them baked into one mesh (multiplayer/ghosts.js), so nobody skinned can sit in them. Instead: ONCE, the real one (newlulu.js) is sat at the wheel, both hands on it, and what she
 // looks like then is written down as plain meshes in the car's own metres, named as the old ones are (Skin, Shirt, Hair…): hair colors, paints, hairdos and the baking all work on them unchanged.
 // The car she drives herself keeps its own model: driver.js seats the real one there.
+// And in what she really WEARS (carWear): the same sitting, once for each outfit and hairdo about (a friend's come as ids: d.x.ot), kept while they're among the last few. She stays plain meshes: a baked car
+// is still one mesh, only its corners differ. Until an outfit's shapes are here she sits in her own clothes, as somebody on foot does.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models, modelClips } from "../../models.js";
 import { newLulu, ready, pictureNow } from "./newlulu.js";
 import { loadShapes, has } from "./doll.js";
 import { lookOf, HAIRS } from "./wardrobe.js";
-import { freeSkeleton } from "./person.js";
 const NECK = new THREE.Vector3(0.38, 1.375, -0.36), HANDS = [{ x: 0.51, y: 1.05, z: 0.18, w: 1, lean: 0, left: true }, { x: 0.25, y: 1.05, z: 0.18, w: 1, lean: 0, left: false }], SEAT = 0.72;
 const NAMES = ["Own", "Skin", "Hair", "Shirt", "Bottom", "Tights", "Shoes", "Coat", "Extra"], EYES = [0, 640, 200, 112], MOUTH = [0, 752, 96, 80];
+const SITTERS = new Map(), WORN = new Map(), MADE = new Set(), KEEP = 12, levelNow = () => (ctx.gfx && ctx.gfx.tier === "high" ? 1 : 2);
 const TEMPLATES = new Map(), PIECES = new Map(), MATS = new Map(); let pic = null, asked = false;
 const S = 512;
 /** her picture, small, as numbers (it may be packed on the card: drawn once and read back) → (u, v) → [r, g, b, a], linear */
@@ -42,18 +44,56 @@ function writeDown(p, look, face) {
     }
     return out;
 }
-function group(name, parts, look) {
-    const g = new THREE.Group(); g.name = name;
-    for (const [s, o] of Object.entries(parts)) { const geo = new THREE.BufferGeometry(), f = (k, l) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(l), 3)); f("position", o.p); f("normal", o.n); f("color", o.c); geo.setIndex(o.i); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, mat(NAMES[s], +s ? look.pal[s - 1] : "#ffffff")); m.castShadow = true; m.name = name + "_" + NAMES[s]; g.add(m); }
-    return g;
+const shape = o => { const geo = new THREE.BufferGeometry(), f = (k, l) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(l), 3)); f("position", o.p); f("normal", o.n); f("color", o.c); geo.setIndex(o.i); geo.computeBoundingSphere(); return geo; };
+const NOT_HERE = new Set(["legs", "coffee", "pocketbook"]);          // (under the seat; or in a hand that is on the wheel)
+const NOTHING = shape({ p: [], n: [], c: [], i: [] });          // (a hair's color slot this outfit leaves out: the glasses pushed up in it)
+const shapes = parts => Object.fromEntries(Object.entries(parts).map(([s, o]) => [s, shape(o)]));
+const mesh = (name, s, geo, look) => { const m = new THREE.Mesh(geo, mat(NAMES[s], +s ? look.pal[s - 1] : "#ffffff")); m.castShadow = true; m.name = name + "_" + NAMES[s]; m.userData.slot = +s; return m; };
+function group(name, geos, look) { const g = new THREE.Group(); g.name = name; g.userData.hers = name; for (const [s, geo] of Object.entries(geos)) g.add(mesh(name, s, geo, look)); return g; }
+/** the real one at the wheel in this hairdo, kept for the next outfit */
+function sitter(hair) {
+    let p = SITTERS.get(hair); if (p) return p; p = newLulu(models.luluBase, modelClips("luluBase"), "luluPerson_" + hair, { outfit: false }); const hold = new THREE.Group(), m = new THREE.Matrix4(), v = new THREE.Vector3(); hold.add(p.obj); p.groundAt = null;
+    for (let i = 0; i < 2; i++) p.update(0, { sit: true }); p.obj.updateMatrixWorld(true); m.copy(p.obj.matrixWorld).invert(); p.obj.position.copy(NECK).sub(v.setFromMatrixPosition((p.bones.Neck || p.bones.Head).matrixWorld).applyMatrix4(m)); p.obj.updateMatrixWorld(true); for (const h of HANDS) p.reachOut(h); p.snap(); p.handOff(); SITTERS.set(hair, p); return p;
 }
-/** her at the wheel in the shapes of a level → { body, sheitel, bouncy, avigail } (made once; ~20 ms) */
+/** what she has on in this look, sat, at a level: { body, hair } = { color slot: shape } each */
+function sat(p, l, level, only) {
+    const d = p.doll, hair = HAIRS[l.hair], out = {}; if (d.level !== level) d.lod(level); p.obj.updateMatrixWorld(true); p.cloth(0.03); p.obj.updateMatrixWorld(true);
+    for (const part of only || ["body", "hair"]) { d.wear({ ...l, parts: l.parts.filter(([s]) => (part === "body" ? s !== hair && !NOT_HERE.has(s) : s === hair)) }); d.mesh.skeleton.update(); out[part] = shapes(writeDown(p, l, part === "body")); } return out;
+}
+/** her at the wheel in her own clothes in the shapes of a level → { body, sheitel, bouncy, avigail } (made once; ~20 ms) */
 function piecesAt(level) {
-    if (PIECES.has(level)) return PIECES.get(level); const p = newLulu(models.luluBase, modelClips("luluBase"), "luluPerson", { outfit: false }), d = p.doll, hold = new THREE.Group(), out = {}, m = new THREE.Matrix4(), v = new THREE.Vector3(); hold.add(p.obj); p.groundAt = null; d.lod(level);
-    for (let i = 0; i < 2; i++) p.update(0, { sit: true }); p.obj.updateMatrixWorld(true); m.copy(p.obj.matrixWorld).invert(); p.obj.position.copy(NECK).sub(v.setFromMatrixPosition((p.bones.Neck || p.bones.Head).matrixWorld).applyMatrix4(m)); p.obj.updateMatrixWorld(true); for (const h of HANDS) p.reachOut(h); p.snap(); p.handOff(); p.obj.updateMatrixWorld(true); p.cloth(0.03); p.obj.updateMatrixWorld(true);
-    for (const h of ["body", ...Object.keys(HAIRS)]) { const l = lookOf({}, { hair: h === "body" ? "sheitel" : h }), hair = l.parts[1][0]; d.wear({ ...l, parts: l.parts.filter(([s]) => (h === "body" ? s !== hair && s !== "legs" && s !== "flats" : s === hair)) }); d.mesh.skeleton.update(); out[h] = group(h === "body" ? "Driver" : "Hair_" + h, writeDown(p, l, h === "body"), l); }
-    d.free(); freeSkeleton(p.obj); PIECES.set(level, out); return out;
+    if (PIECES.has(level)) return PIECES.get(level); const out = {};
+    for (const h of Object.keys(HAIRS)) { const p = sitter(h), l = lookOf({}, { hair: h }); p.obj.userData.dress({}); const q = sat(p, l, level, h === "sheitel" ? null : ["hair"]); if (q.body) out.body = group("Driver", q.body, l); out[h] = group("Hair_" + h, q.hair, l); }
+    PIECES.set(level, out); return out;
 }
+// ── in what she wears ──
+const keyOf = (ot, hair) => ot + "|" + hair, bare = ot => !ot || !/[^,]/.test(ot); let lastMade = -1e9;
+/** → { look, body, hair } of an outfit, or null: its shapes are on their way, or another one was made a moment ago (`now`: made whatever was) */
+function worn(ot, hair, now) {
+    const k = levelNow() + keyOf(ot, hair); let w = WORN.get(k); if (w) { WORN.delete(k); WORN.set(k, w); return w; } const o = ctx.clothes.decode(ot), need = lookOf(o, { hair }).parts.map(p => p[0]).filter(s => !has(s)), t = performance.now();
+    if (need.length) { if (t - (worn.asked.get(k) || -1e9) > 8000) { worn.asked.set(k, t); loadShapes(need).catch(e => console.warn("[lulu] a friend's clothes", e)); } return null; }
+    if (!now && t - lastMade < 90) return null;          // (six friends at once: one a moment, not one long stop)
+    const p = sitter(hair); if (p.doll.level !== levelNow()) p.doll.lod(levelNow()); ctx.clothes.dress(p.obj, o); const look = p.doll.look; w = { look, ...sat(p, look, levelNow()) }; lastMade = performance.now(); w.ms = lastMade - t; WORN.set(k, w); MADE.add(k); worn.asked.delete(k);
+    if (WORN.size > KEEP) { const [old, x] = WORN.entries().next().value; WORN.delete(old); for (const g of [...Object.values(x.body), ...Object.values(x.hair)]) g.dispose(); }          /* (still on somebody? then the card simply takes it again) */ return w;
+}
+worn.asked = new Map();
+/** (ctx.lulu.inCar: party/remote.js, multiplayer/ghosts.js, the garage, the jail's kerb) */
+export const carWear = {
+    /** could she be drawn in this outfit now? Asked every frame: fetches and makes what is missing. */
+    ready: (ot, hair) => { if (bare(ot)) return true; const h = HAIRS[hair] ? hair : "sheitel"; return MADE.has(levelNow() + keyOf(ot, h)) || !!sure(() => worn(ot, h)); },
+    /** dress the Lulu in a copy of her car (ot = clothes' compact form, "" = her own) → the color of her sleeve, or null: not yet, ask again */
+    dress(model, ot, hair, now = false) {
+        const h = HAIRS[hair] ? hair : "sheitel"; return sure(() => {
+            const seat = []; model.traverse(o => { if (o.userData.hers) seat.push(o); }); if (!seat.length) return null; const P = piecesAt(levelNow()), own = bare(ot), w = own ? { look: lookOf({}, { hair: h }) } : worn(ot, h, now || MADE.has(levelNow() + keyOf(ot, h))); if (!w) return null;
+            for (const g of seat) {
+                if (g.userData.hers === "Driver") { for (const m of [...g.children]) g.remove(m); if (own) for (const m of P.body.children) g.add(m.clone()); else for (const [s, geo] of Object.entries(w.body)) g.add(mesh("Driver", s, geo, w.look)); }
+                else { const st = g.userData.hers.slice(5), from = Object.fromEntries(P[st].children.map(m => [m.userData.slot, m.geometry])); for (const m of g.children) m.geometry = (own || st !== h ? from[m.userData.slot] : w.hair[m.userData.slot]) || NOTHING; }          // (her hair keeps its own meshes: their color is the salon's)
+            }
+            return w.look.parts.some(([s]) => s === "camel" || s === "wool" || s === "trench" || s === "puffer" || s === "robe" || s === "cardigan") ? w.look.pal[6] : w.look.pal[2];
+        });
+    },
+    debug: () => ({ worn: [...WORN].map(([k, w]) => [k, Math.round(w.ms)]), made: MADE.size }),
+};
 /** Is everything here to make her with? (Asked for the first time: the hairdos she doesn't wear are fetched.) */
 function can() {
     if (!ready() || !models.luluBase || !ctx.renderer) return false; const l = Object.values(HAIRS); if (l.every(h => has(h))) return true;
@@ -67,4 +107,4 @@ export const carWithHer = (build, fine) => sure(() => {
     if (old.length < 2) return null; for (const o of old) { const g = G[o.name.startsWith("Driver") ? "body" : "sheitel"].clone(true); g.visible = o.visible; o.parent.add(g); o.removeFromParent(); } TEMPLATES.set(build, t); return t;
 });
 /** a salon hairdo for a car's head (models.cameos_hairBouncy…), on the new one's; null = not yet */
-export const hairForCar = style => sure(() => piecesAt(ctx.gfx && ctx.gfx.tier === "high" ? 1 : 2)[style] || null);
+export const hairForCar = style => sure(() => piecesAt(levelNow())[style] || null);

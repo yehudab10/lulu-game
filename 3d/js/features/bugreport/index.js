@@ -98,6 +98,7 @@ export function details() {
     const at = tryGet(() => ctx.atmos.info(), null), day = tryGet(() => ctx.seasons.day(), null);
     L.push(`world: ${at ? `clock ${num(at.clock)} (${at.phase}) · weather ${tryGet(() => ctx.atmos.weather, "?")}` : "clock ?"}${day ? ` · day ${day.key}${day.main ? " " + day.main : ""}` : ""} · coins ${tryGet(() => wallet.coins, "?")} · friends ${tryGet(() => (ctx.mp && ctx.mp.connected ? `online (${ctx.mp.room || "?"}, ${ctx.mp.riders || 0} around)` : "offline"), "?")} · wanted ${tryGet(() => ctx.law.wanted, "?")}${tryGet(() => (ctx.law.chasing ? " (chase)" : ""), "")} · 18+ ${tryGet(() => !!ctx.adult, "?")}`);
     L.push(`device: ${innerWidth}×${innerHeight} @${num(devicePixelRatio)} · ${input.device}${input.padConnected ? " + pad" : ""} · graphics ${tryGet(() => (ctx.gfx ? `${ctx.gfx.setting}/${ctx.gfx.tier}` : "?"), "?")} · ${tryGet(() => (matchMedia("(display-mode: standalone)").matches ? "installed · " : ""))}${clip(navigator.userAgent.replace(/Mozilla\/5\.0 |AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) /g, ""), 110)}`);
+    const her = tryGet(() => ctx.lulu.report(), ""); if (her) L.push(her);          // (which Lulu this device draws, and why: lulu/device.js; "" while the new one is off)
     // (ci/presence) 👯 the friends check — when she has friends: why a friend shows as "not playing"
     const fc = tryGet(() => (ctx.friends && ctx.friends.checkText && ctx.friends.list.length ? ctx.friends.checkText({ names: false }) : ""), "");
     if (fc) L.push(...fc.split("\n").slice(0, 14));
