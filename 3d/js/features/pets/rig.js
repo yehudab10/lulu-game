@@ -18,6 +18,7 @@
 //   animalDef(id, look) · clipsOf(id) · KIT (debug)
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { boxRay } from "../../core/raytree.js";
 import { CLIPS, KEYS, blankPose } from "./clips.js";
 
 const DEFS = new Map();
@@ -504,7 +505,7 @@ class Animal {
         this.sk = built.sk; this.dim = built.dim;
         const mesh = new THREE.SkinnedMesh(built.geo, material());
         mesh.add(this.sk.root); mesh.bind(new THREE.Skeleton(this.sk.list));
-        mesh.castShadow = this.tier !== "low"; mesh.receiveShadow = false; mesh.frustumCulled = true; mesh.name = "animalMesh";
+        mesh.castShadow = this.tier !== "low"; mesh.receiveShadow = false; mesh.frustumCulled = true; mesh.name = "animalMesh"; mesh.raycast = boxRay;
         this.group.add(mesh); this.mesh = mesh; this.wear = wear || null;
         this.tris = built.geo.index.count / 3;
         if (old) { this.group.remove(old); old.geometry.dispose(); old.skeleton.dispose(); }

@@ -67,13 +67,16 @@ export const input = {
     // + on foot: jump roll emote recentre
     pressed: {},
     // which device the player is using right now: "keyboard" | "gamepad" | "touch"
-    device: "keyboard",
+    // (a phone or a tablet from the first picture on: its title told people to press Enter until they had touched it once)
+    device: typeof matchMedia === "function" && matchMedia("(hover: none) and (pointer: coarse)").matches && !/[?&]tv\b/.test(location.search) ? "touch" : "keyboard",
+    guessed: true,          // nothing has been pressed yet: `device` is a guess, and a controller that's there already wins (core/screens.js › title)
     padConnected: false, padName: "", padKind: "xbox", padIndex: -1,
     onDeviceChange: null,
     onPadChange: null,
 };
 
 function setDevice(d) {
+    input.guessed = false;
     if (input.device !== d) {
         input.device = d;
         if (input.onDeviceChange) input.onDeviceChange(d);

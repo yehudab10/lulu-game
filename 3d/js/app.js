@@ -335,6 +335,17 @@ function placeSun(p) {
     sun.target.position.copy(_sp);
 }
 
+/** The world, drawn as every frame draws it. LOW pulls the fog in to match its shorter draw distance (whoever set the fog this frame keeps their numbers). */
+function paintWorld() {
+    const fog = scene.fog, k = gfx.T.draw, fn = fog ? fog.near : 0, ff = fog ? fog.far : 0, pull = fog && k < 1;
+    if (pull) { fog.near = fn * k; fog.far = ff * k; }
+    (post || renderer).render(scene, camera);
+    if (pull) { fog.near = fn; fog.far = ff; }
+}
+/** The picture as it is now once more, onto the canvas (core/transition.js holds it): with the glow of HIGH and the nearer fog of LOW,
+ *  or the held picture is another one than the frame before it. */
+ctx.repaint = () => { const v = ctx.view; if (!v) paintWorld(); else if (!v.hold) (post || renderer).render(v.scene, v.camera); };
+
 /** Draw the frame. `draw` false (only ?test's fast clock, core/testclock.js): everything a frame does but the draw
  *  call itself — the LODs, the prerender hooks, gfx, audio, the touch buttons. */
 function present(dt, draw = true) {
@@ -355,14 +366,7 @@ function present(dt, draw = true) {
         updateLods(camera);
         runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)
         gfxFrame(dt, camera);           // contact shadows, wind, reflections, exposure (core/gfx.js)
-        // LOW pulls the fog in to match its shorter draw distance (whoever set the fog this frame keeps their numbers)
-        const fog = scene.fog, k = gfx.T.draw;
-        let fn = 0, ff = 0;
-        if (draw) {
-            if (fog && k < 1) { fn = fog.near; ff = fog.far; fog.near = fn * k; fog.far = ff * k; }
-            (post || renderer).render(scene, camera);
-            if (fog && k < 1) { fog.near = fn; fog.far = ff; }
-        }
+        if (draw) paintWorld();
     }
     holdShaders(renderer);              // (a compiled shader outlives the room it was made for — core/kept.js)
     // positional audio follows the camera that just rendered (silent behind a set, paused or skipping)

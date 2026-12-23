@@ -235,8 +235,8 @@ function buildLook() {
     const quad = (cx, cy, cz, ux, uz, nx, nz, w, h, cellI) => {
         const b = pos.length / 3, u0 = cellI / CN + 0.004, u1 = (cellI + 1) / CN - 0.004;
         for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-            // (the model's +X along the street is −u: the card reads left-to-right from the street)
-            pos.push(cx - ux * a * w / 2 + nx * 0.03, cy + c * h / 2, cz - uz * a * w / 2 + nz * 0.03);
+            // (left to right as somebody on the street reads it, whichever way this row's u runs: half the rows had their words mirrored)
+            pos.push(cx + nz * a * w / 2 + nx * 0.03, cy + c * h / 2, cz - nx * a * w / 2 + nz * 0.03);
         }
         uv.push(u0, 0, u1, 0, u1, 1, u0, 1);
         idx.push(b, b + 1, b + 2, b, b + 2, b + 3);

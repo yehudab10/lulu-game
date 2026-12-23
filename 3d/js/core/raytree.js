@@ -118,3 +118,15 @@ export function instHits(mesh, rc, hits) {
         _h.length = 0;
     }
 }
+
+// ── one that bends: an animal ──
+const _bx = new THREE.Box3();
+/** mesh.raycast for a skinned mesh small enough that its box will do. three.js bends every corner of it on the processor for every ray that
+ *  comes near: the pet shop's twenty animals took the room's camera 40–100 ms a frame. */
+export function boxRay(rc, hits) {
+    const g = this.geometry; if (g.boundingBox === null) g.computeBoundingBox();
+    _inv.copy(this.matrixWorld).invert(); _ray.copy(rc.ray).applyMatrix4(_inv); _bx.copy(g.boundingBox);
+    if (!_ray.intersectBox(_bx, _p)) return;
+    const point = _p.clone().applyMatrix4(this.matrixWorld), distance = rc.ray.origin.distanceTo(point);
+    if (distance >= rc.near && distance <= rc.far) hits.push({ distance, point, object: this });
+}

@@ -48,6 +48,7 @@ const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace(SPEC, `if
     }`);
 
 /** Patch one of a room's own materials (once: a room's model keeps its materials from visit to visit). */
+export const shade = m => patch(m);
 const patchable = m => !!m && m.isMeshStandardMaterial && !m.userData.ground && !m.transparent;
 function patch(m) {
     if (!patchable(m)) return;
