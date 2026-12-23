@@ -7020,13 +7020,14 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
 
-## One block of Avenue J (`features/artblock/`, roadmap 91, `ci/artblock` — OFF, `?artblock=1`)
+## One block of Avenue J (`features/artblock/`, roadmap 91 — ON for MEDIUM + HIGH since 2026-12-23; `?artblock=0 / 1 / check`)
 
-The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, `main.js` is imported, and the pictures + models (`3d/assets/artblock/`,
-1.8 MB, NOT in the app: `copy-web.js` stages a fixed list of folders) are fetched when she is in Midwood. Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
+The new look of one block, and the people on it. `index.js` = the switch (`SWITCH.on`, `.tiers`: LOW keeps today's street); on, `main.js` is imported, and the pictures + models
+(`3d/assets/artblock/`, 1.8 MB) are fetched when she is in Midwood, at a level that gets it, on a device whose note doesn't say "today". Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
 * **It touches nobody's files.** `cut.js` swaps the INDEX of the town's merged clusters for one without the triangles that stand in the block's places; `crowd.js`
   steps in front of the crowd's figure pools (`homes/crowd.js › C.rigs`) and of people spawned one by one (`lulu/npc.js › NPC.live`); `cards.js` takes the flat
   shutters out of the storefronts' card mesh; the doors copy the town's door matrices, the kerb cars follow `T.pcars`. The town's own colliders, spots and ids are never written. `ctx.artblock.flip(false)` = TODAY, all of it back.
+* **For whoever hangs something on a shopfront here** (a shop's sign, FOR LEASE, a poster): put it where the town's own sign / wall is, + 6 cm, as before: the new front keeps those planes (its sign is 2 cm behind yours). Look: `scripts/artblock/live.js signs`.
 * **One material** (`material.js`): atlas × the shop's colour (atlas alpha = how much of it a texel takes) × occlusion baked in the vertices, plain Lambert. Per vertex
   `aks` = kind, slot, how much of the shops' own light falls there after dark. A shop window is a flat quad with a ROOM worked out per pixel from one picture.
 * **One mesh a side** (`block.js › Pile`): each piece is a slice of the index: near, far ("thin" = the same corners, fewer triangles) or not at all; `move(it, matrix)` for a door or a shoved car.
@@ -7035,6 +7036,7 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
   small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
   A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
   26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
+* **What the crowd holds** hangs from `_arm` (`homes/crowd.js`): `crowd.js › handOf` answers with the new body's own hand, in the WORLD, turned as the old arm would be. Look: `scripts/artblock/held.js`.
 * **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
   her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
 * **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
