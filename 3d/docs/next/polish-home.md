@@ -53,7 +53,7 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
   face and goes first, mine became `ctx.blocktalk` (overheard, children, doors, the dinner table, herself). `ctx.talk.waiting(kind)` is new.
 
 ## Landing 2 (2026-12-23): doors without a hitch, streets at half the weight
-**Walking into a room** (this machine, no graphics chip, two runs side by side; `node scripts/perfdoor.js`, `--compare`): the longest frame, first visit → second visit.
+**Walking into a room** (this machine, no graphics chip, two or three runs side by side, so ± 20 %; `node scripts/perfdoor.js`, `--compare`): the longest frame, first visit → second visit.
 
 | room | before | after |
 |---|--:|--:|
@@ -66,8 +66,9 @@ A one-joke shop: 35–38 meshes, 26–33k triangles.
 | the yeshiva | – · ~345 of build alone | 89 · 78 |
 
 What is left of it is the ✋'s own frame: the street drawn once more for the held picture and read back (60–100 ms HERE, where reading back waits for a software
-renderer; a phone's chip does that in its stride: not measured). The room is on screen about as soon as before at a second visit, ~20 % later at a
-first one on this machine (shaders compile beside the game instead of in its way). Where the time went, and what helps every visit on every device:
+renderer; a phone's chip does that in its stride: not measured). The room itself is on screen ~15 % later at a second visit
+(432 → 497 ms, four rooms) and ~30 % later at a first (2.0 → 2.6 s) on this machine, where one processor plays the graphics chip too; the shaders are asked
+for earlier since then, not timed again. Where the time went, and what helps every visit on every device:
 * **the dresser's sheet** (`interiors/dress.js`): each painted picture was read back from the 2048² sheet for its edges, so the browser copied all 16 MB, 10–40 times a room. Edges are smeared once at the end. Ima's house 134 → 58 ms, the precinct 95 → 33.
 * **the dresser's shapes**: each little box was a geometry of its own first; now written straight into the merged arrays (bit for bit the same).
 * **the camera's rays at things drawn many times** (the yeshiva's 101 hats): 300 → ~30 ms at the door, and the same saving every few frames inside (`core/raytree.js › instHits`).
