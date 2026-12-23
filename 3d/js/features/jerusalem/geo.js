@@ -3,14 +3,47 @@
 // material (`solid` / `glow`). A few draw calls for a whole district; nothing per frame.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+const RAW = typeof location !== "undefined" && new URLSearchParams(location.search).get("sift") === "0";      // (?sift=0: everything, to compare)
+import { watch } from "../town/detail.js";
 
 const _c = new THREE.Color();
+/** 🙈 The triangles nobody can ever see, taken out of a piece without an index (ci/polish-away: they were a third of Israel's).
+ *  keep(p, i, ny, nx, nz) → stays? (p: positions, i: the triangle's first number, n: which way it faces) */
+export function sift(g, keep) {
+    if (RAW) return g;
+    const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 9, stay = [];
+    for (let t = 0; t < n; t++) if (keep(P, t * 9, N[t * 9 + 1], N[t * 9], N[t * 9 + 2])) stay.push(t);
+    if (stay.length === n) return g;
+    for (const [k, a] of Object.entries(g.attributes)) { const w = a.itemSize * 3, out = new Float32Array(stay.length * w); stay.forEach((t, j) => out.set(a.array.subarray(t * w, t * w + w), j * w)); g.setAttribute(k, new THREE.BufferAttribute(out, a.itemSize)); }
+    return g;
+}
+/** What lies on the ground: no undersides, and of something as flat as a line of paint only its top. */
+function grounded(g) {
+    g.computeBoundingBox(); const b = g.boundingBox, lo = b.min.y, hi = b.max.y; g.boundingBox = null; if (lo > 0.16 || lo < -1) return g;
+    const flat = hi < 0.2 && hi - lo < 0.03;
+    return sift(g, (p, i, ny) => flat ? ny > 0.5 : ny > -0.9 || p[i + 1] > 0.16);
+}
+/** A block's pieces against its solid boxes ([x0, x1, y0, y1, z0, z1]…): a triangle with all three corners INSIDE one (4 mm and more: the
+ *  box's own faces stay) is in a wall; the ends of a bar thinner than 7 cm go too. */
+export function hidden(g, solids) {
+    const E = -0.004;
+    return sift(g, (p, i) => {
+        for (const s of solids) { let k = 0; while (k < 9 && p[i + k] > s[0] - E && p[i + k] < s[1] + E && p[i + k + 1] > s[2] - E && p[i + k + 1] < s[3] + E && p[i + k + 2] > s[4] - E && p[i + k + 2] < s[5] + E) k += 3; if (k === 9) return false; }
+        const w = a => Math.max(p[i + a], p[i + 3 + a], p[i + 6 + a]) - Math.min(p[i + a], p[i + 3 + a], p[i + 6 + a]);
+        return Math.max(w(0), w(1), w(2)) > 0.07;
+    });
+}
+/** Scenery round a place she can't leave ([x0, x1, z0, z1]): only the sides that face somewhere she can stand (up to 12 m high). */
+export function facing(g, [x0, x1, z0, z1], top = 12) {
+    return sift(g, (p, i, ny, nx, nz) => { const x = nx > 0 ? x1 : x0, z = nz > 0 ? z1 : z0, y = ny > 0 ? top : 0; return (x - p[i]) * nx + (y - p[i + 1]) * ny + (z - p[i + 2]) * nz > 0; });
+}
 export class Parts {
     constructor() { this.lists = {}; this.tris = 0; }
     /** Add geometry g (already placed) in colour `hex` to list `look`. */
     add(g, hex, look = "solid") {
         if (g.index) g = g.toNonIndexed();
-        g.deleteAttribute("uv");
+        g.deleteAttribute("uv"); grounded(g);
+        if (!g.attributes.position.count) return g;
         _c.set(hex);
         const n = g.attributes.position.count, col = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
@@ -59,7 +92,7 @@ export class Parts {
                 const g = mergeGeometries(part, false);
                 const m = new THREE.Mesh(g, mats[look] || mats.solid);
                 m.castShadow = look === "solid"; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = "Jlm_" + look; m.userData.cell = part.cell || null;
-                group.add(m); out.push(m);
+                group.add(m); out.push(m); watch(m);
             }
             for (const x of list) x.dispose();
         }

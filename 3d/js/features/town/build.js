@@ -25,6 +25,7 @@ import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
+import { watch } from "./detail.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -650,7 +651,7 @@ export function* buildTownSteps(def) {
     own.push(signMesh.geometry, signMesh.material, sheet);
     T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
-    T.clusters = merged;
+    T.clusters = merged; watch(...merged);        // (small pieces far off: detail.js)
 
     // coins: one instanced mesh (world space)
     // (the road's coin — core/coin.js: a struck face, a milled edge, a glint; the geometry is shared, never disposed here)

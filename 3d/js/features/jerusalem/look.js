@@ -12,9 +12,10 @@
 import { ctx } from "../../core/ctx.js";
 import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
-import { Parts, mats } from "./geo.js";
+import { Parts, mats, facing } from "./geo.js";
 import { solid } from "./index.js";
 
+const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
 export const LK = { stats: null };
 const LEAF = ["#5E7D3A", "#6B8A44", "#557236", "#73914C"];
 const FLOWER = ["#C2185B", "#D81B60", "#AD1457", "#F06292", "#FFFFFF"];
@@ -33,6 +34,7 @@ export function buildLook(group) {
     beyond(F, n);
     hills(F, n);
     LK.stats = { n, tris: Math.round(P.tris + G.tris), far: Math.round(FS.reduce((s, p) => s + p.tris, 0)) };
+    for (const p of FS) for (const k in p.lists) p.lists[k] = p.lists[k].map(g => facing(g, SEEN)).filter(g => g.attributes.position.count);      // (the far side of a far house)
     const far = FS.flatMap(p => p.build(group, mats(), { cell: 260 }));
     for (const m of far) { m.castShadow = false; m.receiveShadow = false; m.name = "Jlm_beyond"; }
     // (the strings over Ben Yehuda: their own glow, brighter as it gets dark, and their light on the stones below)
