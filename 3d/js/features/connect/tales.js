@@ -43,7 +43,19 @@ const TENANT = { earplugs: "bought a whole block earplugs", bochurim: "gave elev
     fourcoins: "framed four coins nobody could explain", meeting: "ended a meeting that started on Tuesday", gerald: "saved a pothole named Gerald", line: "listened to a whole line of people at City Hall", potatolulu: "got a statue of {herself} made of potatoes",
     fanclub: "found out {she} had a fan club", gutter: "sent {her} own fan club bowling", jackets: "put {her} own face on nine pink jackets" };
 const FIXED = { drip: "faucet", fuse: "lights", goat: "goat", crib: "crib", paint: "walls" };
+/** What her people get up to (features/bigshot: bigshot:beat { tale }). */
+const PEOPLE_ = { stroller: "had {her} bodyguard search a stroller, and say sorry to it", junior: "made a baby Junior Security", pigeon: "walked {her} bodyguard past a pigeon, holding his sleeve", pigeonLoud: "told the whole avenue {her} bodyguard is scared of pigeons",
+    guardguard: "hired a bodyguard for {her} bodyguard", sip: "let the man who carries {her} drink have a sip", leonard: "bought the cup man a cup that says Leonard", cuphat: "has a man with a drink on his head", cuphatHer: "walks around with a drink on {her} head", sorryPincus: "yelled 'sorry' at Mr. Pincus across the avenue",
+    feitelCried: "sent a man who laughs for a living to cry with somebody", realLaugh: "explained a kugel joke to a grown man, slowly", feitelSpy: "sent {her} laugher to laugh at Avigail at the wrong time", spot: "got a parking spot for a man with no car", flowerpot: "stepped aside a second before the flowerpot",
+    inspector: "had a building inspector following {her} since October", inspectorHome: "sent a building inspector home to his family", race: "had two men race down the block, one with a full cup", bridge: "has a bodyguard who is almost a bridge" };
 export const TALES = [
+    // ── 🕴️ the people who walk behind her (features/bigshot) ──
+    e("bigshotFour", "bigshot:hire", x => x.n === 4, 2, "walks around with four men and a cup", {
+        street: ["I saw you with four men behind you. My husband said, 'That's somebody.' I said, 'That's LULU.'", "Is it true one of them only LAUGHS? What does that pay?"], ima: ["Four men are following you. Are they eating? Bring them. Not all at once."],
+        food: ["You need a table for one, or for one and the gentlemen?"], bar: ["Your friend in the suit checked my stools. ALL of them. He passed two."], hall: ["Is that one with you? The gray one? He's been in our hallway since October."], shop: ["Your people can wait outside. The one with the cup can come in. He looks thirsty."],
+        money: ["Four salaries, and one of them holds a soda. I don't judge. I add."] }, { marks: { wild: 1 }, saw: ["gold", "rubin"] }),
+    e("bigshotBeat", "bigshot:beat", x => !!PEOPLE_[x.tale], 2, "{n}", {}, { v: x => ({ n: PEOPLE_[x.tale] }) }),
+    e("bigshotSpoons", "bigshot:spoons", x => x.end === "kept" || x.end === "shomrim", 2, "{n}", { ima: ["We don't talk about the spoons in this house. We talk about them in the driveway."] }, { v: x => ({ n: x.end === "kept" ? "let {her} own staff keep {her} mother's spoons" : "had {her} mother's spoons brought home with a siren" }) }),
     // ── 🫱 her houses and the people in them (features/landlady) ──
     e("landladyFix", "landlady:done", x => !!FIXED[x.id], 1, "went and fixed a tenant's {n} {herself}", {
         street: ["My landlord hasn't seen my faucet since the wedding. YOU went with a wrench. Do you have anything free?"], ima: ["You fixed a tenant's {n}? With your HANDS? The one in our bathroom has been waiting since Purim."],

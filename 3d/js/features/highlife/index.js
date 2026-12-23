@@ -100,12 +100,16 @@ export function dayTick() {
 }
 
 // ══ 🧾 THE BILLS ════════════════════════════════════════════════════════════════════════════════════════════════════
-export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: (n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : []).concat(PH.lines(), S.tab.map(x => [x[0], x[1]])) }; }
+/** 🪝 Another feature's standing cost, a line on the week's statement: { id, lines() → [[label, n]…] so far this week, billed() once it has been
+ *  written, rows?() → [[label, sub]…] on Mr. Zeitlin's card } (features/bigshot: the people who follow her). */
+export const BILLS = [];
+export function addBill(b) { const i = BILLS.findIndex(x => x.id === b.id); if (i >= 0) BILLS[i] = b; else BILLS.push(b); }
+export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: (n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : []).concat(PH.lines(), BILLS.flatMap(b => b.lines()), S.tab.map(x => [x[0], x[1]])) }; }
 /** The week's statement: Zeitlin pays it from her coins if he can; if not, she falls behind and people act. */
 export function bill() {
     S.stmt = S.played;
     const st = R.statement(keeps());
-    S.legs = 0; SU.billLine(); PH.billed(); S.tab = [];
+    S.legs = 0; SU.billLine(); PH.billed(); S.tab = []; for (const b of BILLS) { try { b.billed(); } catch (e) { console.warn("[highlife] bill", b.id, e); } }
     if (st.sum <= 0 && !S.owing) { saveSoon(); return st; }
     S.owing += st.sum;
     const covered = wallet.coins >= S.owing && wallet.spend(S.owing);
@@ -162,6 +166,7 @@ function zeitRender(el) {
     for (const w of S.words) if (!w.done) rows.push(["A city contract", "pending"]);
     for (const d of EV.st().deals) if (!d.done) rows.push([d.kind === "cousin" ? "Cousin Shloimy's ice" : d.kind === "place" ? `A placement in ${d.co}` : "The pickle merger", `${fmt(d.n)}`]);
     for (const x of S.tab) rows.push([x[0], `${fmt(x[1])} on the next statement`]);
+    for (const b of BILLS) if (b.rows) rows.push(...b.rows());
     if (AP.pending()) rows.push(["Shlep Leasing", "a man at the gate with a tug"]);
     if (rows.length) h += rows.map(r => `<div class="btn lp-row nonav" style="pointer-events:none"><span class="lp-tx"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span></div>`).join("");
     else h += `<p class="lp-empty">${esc(L.nothing)}</p>`;
@@ -190,7 +195,7 @@ if (typeof setInterval === "function") setInterval(() => {
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "zeitlin", icon: AC.emoji, name: AC.name, tag: AC.tag, color: AC.color, render: zeitRender,
-            when: () => live() && (jetOwned() || SU.kept() || PH.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0) });
+            when: () => live() && (jetOwned() || SU.kept() || PH.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0 || BILLS.some(b => b.lines().length > 0 || (b.rows && b.rows().length > 0))) });
     } catch (e) { console.warn("[highlife] contact", e); }
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { console.warn("[highlife] charges", e); }
 });
@@ -206,7 +211,7 @@ ctx.highlife = {
     evening: EV.api, table: TB.api, party: PT.api, lease: AP.api, street: ST.api,
     /** power's private gate asks first (the leasing company's man) → true when he took over */
     apron: () => AP.gate(),
-    owe, tab,
+    owe, tab, addBill,
     debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
         on(v = true) { SWITCH.on = !!v; },
         /** (tests) her coins now */
