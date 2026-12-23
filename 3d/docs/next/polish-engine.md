@@ -216,7 +216,26 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
-* The full run on main 51377391666 (f87c68345, started 16:07 UTC): its red list. It doesn't contain session 3's part (`90206aac5`): what is red there is older. The next one does, and it's a wide change.
+* **The full run on main 51377391666** (f87c68345, 2026-12-23 16:07 UTC). It doesn't contain session 3's part: what is red there is older. When this was
+  written 4 of its 16 machines were done (all four with reds), 12 still ran: read those too. Each red alone, on that commit and on today's main:
+
+| file | what it is | state |
+|---|---|---|
+| jlmtram | offline the trams run on the device's clock, the test rushed ahead of it | test on `fast: "real"`, green. Once, "the swept box is clear" found one nameless thing at z −93, x 3.8, y 1.9; not seen again, the check says what it is now |
+| doorexits-friendsil | she is set down in front of the King Dovid's steps since 9ce76a81, 6.6 m from the wall | measured from there, same 3.5 m; green |
+| lookpass3dressing | houses have a front wall with windows since 260733a1 | back panes = back windows, front ≥ 1, one draw; green |
+| nightlight | it read the screen after whatever was drawn next: a room being made ready draws one hidden pixel | waits for the picture itself; green |
+| arcade, arcade2 | the 51st draw: the wall clock's hands | one draw (in 90206aac5); green |
+| corporate | green alone on f87c68345 | once, under load? not explained |
+| phonestore | "back out" timed out | green alone on this branch; not tried on f87c68345 |
+| **qa15** | City Hall: closed windows, "ENTER at the door", stuck inside; 13 checks | NOT LOOKED AT: start here, it may be real |
+| **coneyparkmp2** | two friends' race on two lanes: one lane missing, her points not on the other screen | not looked at |
+| **qafriends2** | the guest can't get back in; `room` is null | not looked at |
+| animalslocals ("the train he's on"), animalsherdmp (3.58 m, limit 3), showit (89.6 %, limit 90), qatown (camera 1.77 m, limit 4.5) | | not looked at |
+| hudaway | known (coordinator) | |
+
+* The first full run WITH session 3's part: it changes `app.js`, `core/warm.js`, `models.js`, `party/net.js`. What would be mine: townspeople in the old figure (`shaders`),
+  a picture that stays standing at a race's start (`ctx.picture.stats()`), a light added after `"lights"`, a face or a photo without its glow.
 
 ## (done) From the coordinator (2026-12-23, 11:47 UTC): measure first, in this order
 **Taken by session 3, branch `ci/polish-engine3`**, with the nightly's red list. This session (batches 1–5) ends with batch 5.
