@@ -1,0 +1,54 @@
+// 🔎 OF A TOWN'S BLOCK, ONLY WHAT IS IN THE PICTURE (features/town/detail.js › cells) + lighter copies (core/thin.js), ci/polish-home.
+//   • Avenue J at rush hour and Lakewood's Main St at noon, both ways: the same picture as with the blocks drawn whole, pixel by pixel; with small pieces
+//     left out and the lighter lists far off, all but a few specks of it — and never a house missing (that was the first version's bug)
+//   • the street and its shadows at a fraction of the triangles; on a card that can't draw several stretches at once too
+//   • a ray (the camera's, a tap) still meets the same walls at the same place
+//   • a thinned shape keeps its size, its posts and its colours; a hand is never joined to a hip
+module.exports = {
+  name: "blocksight",
+  viewport: { width: 844, height: 390 },
+  fast: false,          // (it compares pictures)
+  query: "&enable=homes,town,atmos,foot,interiors,storefronts,shops,life,ruckus,streets",
+  save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game;
+    const own = await t.L(`Promise.all([import("three"), import("./js/core/thin.js")]).then(([T, { thin }]) => {
+      const tri = q => (q.index ? q.index.count : q.attributes.position.count) / 3, box = q => { q.computeBoundingBox(); const s = q.boundingBox.getSize(new T.Vector3()); return [s.x, s.y, s.z].map(v => +v.toFixed(2)); };
+      const ball = new T.SphereGeometry(1, 48, 32), small = thin(ball, 0.25), o = { ball: [tri(ball), tri(small)], size: [box(ball), box(small)] };
+      const hand = new T.BoxGeometry(0.1, 0.1, 0.1), n = hand.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = i % 2; sw[i * 4] = 1; } hand.setAttribute("skinIndex", new T.BufferAttribute(si, 4)); hand.setAttribute("skinWeight", new T.BufferAttribute(sw, 4));
+      const h = thin(hand, 5, { by: "bone" }); o.bones = new Set([...Array(h.attributes.position.count).keys()].map(i => h.attributes.skinIndex.getX(i))).size; return o; })`);
+    t.check(`a ball of ${own.ball[0]} triangles is one of ${own.ball[1]}, the same size`, own.ball[1] < own.ball[0] / 3 && own.ball[1] > 40 && own.size[0].every((v, i) => Math.abs(v - own.size[1][i]) < 0.25), JSON.stringify(own));
+    t.check("corners that hang on two bones stay two", own.bones === 2, String(own.bones));
+
+    await t.L(`Promise.all([import("./js/features/town/detail.js"), import("three")]).then(([D, T]) => { window.D = D; const C = __lulu3d.ctx, r = C.renderer, gl = r.getContext(), U = D.TUNE, K = U.K, FAR = U.FAR, none = v => ({ low: v, medium: v, high: v });
+      const by = {}, o = r.renderBufferDirect; r.renderBufferDirect = function (cam, s, q, m, ob, gr) { const n0 = r.info.render.triangles; o.call(r, cam, s, q, m, ob, gr); if (ob.userData.townLook) by.t = (by.t || 0) + r.info.render.triangles - n0; };
+      const shot = (on, k, far, multi = true) => { Object.assign(U, { on, K: k ? K : none(1e-9), FAR: far ? FAR : none(1e9), MULTI: multi }); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, a = new Uint8Array(w * h * 4); by.t = 0; r.render(C.scene, C.camera); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); Object.assign(U, { on: true, K, FAR, MULTI: true }); return { a, tris: by.t, all: r.info.render.triangles }; };
+      const diff = (x, y) => { let n = 0; for (let i = 0; i < x.a.length; i += 4) if (Math.max(Math.abs(x.a[i] - y.a[i]), Math.abs(x.a[i + 1] - y.a[i + 1]), Math.abs(x.a[i + 2] - y.a[i + 2])) > 8) n++; return n; };
+      window.__sight = () => { shot(false, 0, 0); const whole = shot(false, 0, 0), again = shot(false, 0, 0), cells = shot(true, 0, 0), all = shot(true, 1, 1), old = shot(true, 1, 1, false); return { px: whole.a.length / 4, noise: diff(whole, again), cells: diff(whole, cells), all: diff(whole, all), old: diff(whole, old), tris: [whole.tris, cells.tris, all.tris, old.tris], pic: all.all }; };
+      window.__rays = () => { const M = [...D.debug.LIVE].filter(m => m.visible && m.userData.detail && m.userData.townLook === "solid"), rc = new T.Raycaster(), p = C.camera.position, out = []; for (let i = 0; i < 24; i++) { rc.set(p, new T.Vector3(Math.sin(i / 24 * 6.283), 0.02, Math.cos(i / 24 * 6.283)).normalize()); const h = rc.intersectObjects(M, false)[0]; out.push(h ? +h.distance.toFixed(3) : 0); } return out; };
+      return true; })`);
+    await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.freeze(true), true)`);
+    for (const [town, hour, most] of [["midwood", 17.5, 52000], ["lakewood", 12, 45000]]) {
+      await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(${hour})), ctx.town.load("${town}"), true)`); await t.until(`__lulu3d.ctx.town.loaded("${town}")`, town, 180000);
+      await g(`(ctx.town.active && ctx.town.leave("warp"), true)`); await t.frames(5); await g(`(ctx.town.enter({ town: "${town}", speed: 0 }), true)`);
+      if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "${town}" && !__lulu3d.ctx.town.transitioning`, "in " + town, 90000)) return;
+      await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000);
+      await t.L(`import("./js/features/homes/avenue.js").then(a => { const r = a.rowsOf().sort((x, y) => y.doors.length - x.doors.length)[0]; if (!r) return; const w = __lulu3d.ctx.town.debug.world(r.x + r.ux * r.len / 2 + r.nx * r.pave * .55, r.z + r.uz * r.len / 2 + r.nz * r.pave * .55), w2 = __lulu3d.ctx.town.debug.world(r.x + r.ux * (r.len / 2 + 1) + r.nx * r.pave * .55, r.z + r.uz * (r.len / 2 + 1) + r.nz * r.pave * .55), f = __lulu3d.ctx.foot.pos; f.set(w.x, f.y, w.z); window.__h = Math.atan2(w2.x - w.x, w2.z - w.z); })`);
+      const was = await g(`__rays()`);
+      t.check(`${town}: its blocks are in order soon after she's there`, await t.until(`!window.D.debug.busy && [...window.D.debug.LIVE].some(m => m.userData.detail)`, "sorted", 60000));
+      let whole = 0, now = 0;
+      for (const dir of [0, 1]) {
+        await g(`(ctx.foot.debug.F.lulu.obj.rotation.y = ctx.cam.free.yaw = window.__h + ${dir} * Math.PI, 1)`); await t.frames(24); const p = await g(`__sight()`), s = JSON.stringify(p); whole += p.tris[0] / 2; now += p.tris[2] / 2;
+        t.check(`${town}, way ${dir + 1}: only the cells in view (and in the sun's box): the same picture`, p.noise === 0 && p.cells <= 2, s);
+        t.check(`${town}, way ${dir + 1}: without what's too small to see, lighter far off: ${p.all} specks of ${p.px}`, p.all < p.px * 0.0006 && p.old < p.px * 0.0006, s);
+        t.check(`${town}, way ${dir + 1}: a card without multi-draw sends less than the whole too`, p.tris[3] <= p.tris[0] * 0.95 && p.tris[2] <= p.tris[3], s);
+        t.check(`${town}, way ${dir + 1}: the whole picture is ${Math.round(p.pic / 1000)}k triangles (its goal: 120k; people come and go)`, p.pic < 160000, s);
+      }
+      t.check(`${town}: the street and its shadows ${Math.round(whole / 1000)}k → ${Math.round(now / 1000)}k triangles`, now < whole * 0.65 && now < most, `${Math.round(whole)} → ${Math.round(now)}`);
+      await t.frames(4); const rays = await t.L(`(() => { const a = __rays(); const T = [...window.D.debug.LIVE].filter(m => m.userData.detail); return { a, whole: T.every(m => m.geometry.drawRange.start === 0 && m.geometry.drawRange.count === m.userData.detail.all) }; })()`);
+      t.check(`${town}: a ray meets walls all round, and every block is whole for whoever else looks`, rays.a.filter(x => x > 0).length > 8 && rays.whole, JSON.stringify([was, rays]));
+    }
+  },
+};

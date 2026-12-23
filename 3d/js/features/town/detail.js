@@ -16,7 +16,7 @@ import { ctx, hook } from "../../core/ctx.js";
 import { forgetTree } from "../../core/raytree.js";
 
 const OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("detail") === "0";
-export const TUNE = { on: !OFF, K: { low: 0.004, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5, CELL: 14, GAP: 40, FAR: { low: 70, medium: 100, high: 170 }, DOT: 0.22 };
+export const TUNE = { on: !OFF, K: { low: 0.004, medium: 0.0027, high: 0.0014 }, FROM: 35, SHADOW: 0.24, SLICE: 1.5, CELL: 14, GAP: 40, FAR: { low: 70, medium: 100, high: 170 }, DOT: 0.22, MULTI: true };
 // (K: a piece goes when its size (m) is under K × its distance · FROM: nothing goes nearer than this · SLICE: ms a frame for sorting
 //  GAP: two stretches with fewer triangles than this between them are drawn as one · FAR: from here on a cell is drawn from its FAR list:
 //  the same corners, but those of one piece closer together than DOT m are one — a round tree, a car's wheel arch; a piece keeps its outline)
@@ -91,9 +91,9 @@ function* sortSteps(mesh) {
     if (gone.has(g)) return null;
     g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g);
     const D = (mesh.userData.detail = { all: m, sun, n: N, num, box });
-    mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on) draw(r, mesh, g, viewRanges(mesh, D, cam)); };
-    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on) draw(r, mesh, g, sunRanges(mesh, D, sunCam, cam)); };
-    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = null; g.drawRange.start = 0; g.drawRange.count = m; };
+    mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on) { ready(r); draw(g, viewRanges(mesh, D, cam)); } };
+    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on) { ready(r); draw(g, sunRanges(mesh, D, sunCam, cam)); } };
+    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = 0; g.drawRange.start = 0; g.drawRange.count = m; };
     g.drawRange.count = m;
     return D;
 }
@@ -143,7 +143,7 @@ function add(a, z) {
 }
 let farFrom = 100;
 const stepAt = d => { let i = -1; const least = d < TUNE.FROM ? 0 : d * (TUNE.K[ctx.gfx ? ctx.gfx.tier : "medium"] || TUNE.K.medium); while (i + 1 < STEPS.length && STEPS[i + 1] <= least) i++; return i; };
-function addCell(D, o, i, d) { if (d >= farFrom && D.num[o + F] >= 0) add(D.num[o + F], D.num[o + F + 1 + Math.max(0, i)]); else if (i < 0) add(D.num[o], D.num[o + 3]); else add(D.num[o + 4 + i * 2], D.num[o + 5 + i * 2]); }
+function addCell(D, o, i, d) { if (d >= farFrom && D.num[o + F] >= 0 && multi) add(D.num[o + F], D.num[o + F + 1 + Math.max(0, i)]); else if (i < 0) add(D.num[o], D.num[o + 3]); else add(D.num[o + 4 + i * 2], D.num[o + 5 + i * 2]); }
 function viewRanges(mesh, D, cam) {
     rn = 0; farFrom = TUNE.FAR[ctx.gfx ? ctx.gfx.tier : "medium"] || 100; sides(mesh, cam); const eye = cam.isPerspectiveCamera ? _c.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_i.copy(mesh.matrixWorld).invert()) : null, b = D.box;
     for (let k = 0, o = 0, q = 0; k < D.n; k++, o += W, q += 6) {
@@ -179,22 +179,24 @@ export function rangesAt(mesh, d) {
 
 // ── and drawing them: three.js asks for one stretch (drawRange, as long as all of them together: its counts stay true); the call to
 //    the card is swapped for the stretches themselves ──
-let PEND = null, cnt = new Int32Array(64), off = new Int32Array(64);
+let PEND = 0, multi = true, cnt = new Int32Array(64), off = new Int32Array(64);
 const GL = new WeakMap();
-function draw(renderer, mesh, g, n) {
-    const Q = g.drawRange; let sum = 0; for (let i = 0; i < n; i++) sum += R[i * 2 + 1] - R[i * 2];
-    PEND = null; if (n < 2) { Q.start = n ? R[0] : 0; Q.count = sum; return; }
-    const gl = renderer.getContext(); let x = GL.get(gl); if (x === undefined) GL.set(gl, x = patch(gl));
-    if (!x) { Q.start = R[0]; Q.count = R[n * 2 - 1] - R[0]; return; }
-    if (n > cnt.length) { cnt = new Int32Array(n * 2); off = new Int32Array(n * 2); }
-    const by = g.index.array.BYTES_PER_ELEMENT; for (let i = 0; i < n; i++) { cnt[i] = R[i * 2 + 1] - R[i * 2]; off[i] = R[i * 2] * by; }
-    Q.start = 0; Q.count = sum; PEND = n;
+/** This card's way of drawing several stretches in one call (asked once a renderer). */
+function ready(renderer) {
+    const gl = renderer.getContext(); let x = GL.get(gl);
+    if (!x) {
+        GL.set(gl, x = { ext: gl.getExtension("WEBGL_multi_draw") }); const one = gl.drawElements, me = x;
+        if (x.ext) gl.drawElements = function (mode, count, type, at) { if (PEND) me.ext.multiDrawElementsWEBGL(mode, cnt, 0, type, off, 0, PEND); else one.call(gl, mode, count, type, at); };
+        if (gl.canvas && gl.canvas.addEventListener) gl.canvas.addEventListener("webglcontextrestored", () => { me.ext = gl.getExtension("WEBGL_multi_draw"); });
+    }
+    multi = !!x.ext && TUNE.MULTI;
 }
-function patch(gl) {
-    let x = gl.getExtension("WEBGL_multi_draw"); const one = gl.drawElements; if (!x) return null;
-    if (gl.canvas && gl.canvas.addEventListener) gl.canvas.addEventListener("webglcontextrestored", () => { x = gl.getExtension("WEBGL_multi_draw"); });
-    gl.drawElements = function (mode, count, type, at) { if (PEND) x.multiDrawElementsWEBGL(mode, cnt, 0, type, off, 0, PEND); else one.call(gl, mode, count, type, at); };
-    return x;
+function draw(g, n) {
+    const Q = g.drawRange; PEND = 0;
+    if (n < 2 || !multi) { Q.start = n ? R[0] : 0; Q.count = n ? R[n * 2 - 1] - R[0] : 0; return; }
+    if (n > cnt.length) { cnt = new Int32Array(n * 2); off = new Int32Array(n * 2); }
+    const by = g.index.array.BYTES_PER_ELEMENT; let sum = 0; for (let i = 0; i < n; i++) { sum += cnt[i] = R[i * 2 + 1] - R[i * 2]; off[i] = R[i * 2] * by; }
+    Q.start = 0; Q.count = sum; PEND = n;
 }
 /** The next one to put in order: the nearest to the lens. */
 function nearest() {
