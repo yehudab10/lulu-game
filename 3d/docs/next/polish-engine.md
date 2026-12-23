@@ -217,7 +217,7 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
 * **The full run on main 51377391666** (f87c68345, 2026-12-23 16:07 UTC). It doesn't contain session 3's part: what is red there is older. When this was
-  written 4 of its 16 machines were done (all four with reds), 12 still ran: read those too. Each red alone, on that commit and on today's main:
+  written it had just finished: 48 files red. Looked at so far (the whole rest is the second table below; nothing there was re-run alone):
 
 | file | what it is | state |
 |---|---|---|
@@ -234,29 +234,59 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | animalslocals ("the train he's on"), animalsherdmp (3.58 m, limit 3), showit (89.6 %, limit 90), qatown (camera 1.77 m, limit 4.5) | | not looked at |
 | hudaway | known (coordinator) | |
 
+**The rest of that run's red list** (each alone on main `f21244d22`, then with the repair, `ci/polish-engine4`) (checks red, the first of them):
 
-### Session 4 (2026-12-23, `ci/polish-engine4`): the same run's red list, each alone on main `f21244d22` (untouched copy), then with the repair
-| file | what it was | what was done |
-|---|---|---|
-| **sweepplaces** | GAME: out of the cinema she stood with her nose to its wall, the lens behind her: a room that gives no road door never turned her round | `foot/index.js › resume`: back where she pressed the ✋, facing the street, for every room; green |
-| **roomuse** | GAME: walking off from the jukebox the lens whipped back a metre a frame (over 100° round her) | `interiors/engine.js`: at most `SHOT.spin` 3.6 rad/s; green |
-| **lookpass6walk** | GAME: coming in past the porch the lens rose ahead of time (batch 5) and went up through the porch roof. TEST: "inside a wall" was the open end of the driveway, she stands as deep herself | `core/camera.js`: it never climbs toward a roof it has to stay under, nor past its cap; the test compares the lens with her |
-| **sweeproad3** | GAME: knocked across the line and nearly stopped, she faced a van in its own lane, and it was "their fault" (her speed decided which way she was going) | `traffic.js`: nearly stopped, the way she FACES decides. The things it hit without a name have one in the test's list now. A lap is 47 minutes: see below |
-| **airport** | GAME: a corner of the terminal grazed on the way out took the driving lens 1.78 m nearer in one frame | `core/camera.js › carClip0`: a way in shorter than 2.5 m glides at 30 m/s; a real wall still cuts |
-| **qafriends** | GAME (only a line in the console): the arrest's script went on for a moment after the scene had been left | `law/arrest.js`: asks once more |
-| manhattandrive | TEST: its driver had left and right mixed up at every start and took a 120 m slip at 80 mph | the sign right, 45 mph on the way out; green |
-| roll2 | TEST: the car is 0.7 s away, and between three questions and the press it had hit her | read and pressed in one go |
-| propsbag | TEST: somebody strolled past the spot, and with a neighbor in reach the press offers it to them, as it should; her line was asked for after its two seconds | alone on the street; asked at once; green |
-| halva | TEST: "70 m" is the pin's own chip, not the list's; the room wrote its own ✋ over the test's | the list's chip alone; put up and measured in one go; green |
-| cardoors | TEST: the moment she walks was read some frames later | noted in the step itself; green |
-| doorexits-midwood | TEST: how long the kid's family stays (18–40 s) was drawn before the test shortened it, and it waited 30 | shortened before she goes in; green |
-| arcadetouch | TEST: the hoops' picture was measured while the lens still glided over | 45 frames more |
-| qatown | TEST: put beside the houses with the lens still squeezed by the check before | waits until it's out (0.7 s), then it stays at 6.5 m |
-| arrestfix | a slow van in her lane held the driver on rails back; green alone | an empty road: the check is about the road |
-| friendsgames | TEST: the speeds were read ten frames after the clock, now and then past GO | clock and car in one look |
-| qafriends2 | TEST: it pressed ✋ in the very frame she stepped out, when there was nothing to press; green alone | waits for the ✋ |
-| perf | TIMING: a second page on HIGH had two minutes to load beside a first one at 0.8 s a frame | six minutes |
-| realdoors, lookpass5jump, qa14, dealers, unstuck, animalsherdmp | green alone on main | timing, or repaired since (unstuck: batch 4) |
+| file | n | first red check | what it was → what was done (session 4) |
+|---|--:|---|---|
+| airport | 2 | pushing the runway fence = the joke (Officer Segal rolls up on his Segway) | GAME: a corner of the terminal grazed on the way out took the driving lens 1.78 m nearer in one frame → `core/camera.js › carClip0`: a way in shorter than 2.5 m glides at 30 m/s; a real wall still cuts |
+| animalsherdmp | 1 | the same herd on both screens while they run (5 of 6 within 3 m, every look)  (worst 3.58 m over 14 looks, moved 12.1 m) | green alone on main → timing, or repaired since (unstuck: batch 4) |
+| animalslocals | 1 | the train he's on  (timed out in state footRun @ frame 10420) | not looked at yet |
+| artblockpeople | 2 | a new device: today's people first, and no block in this town  ({"on":false,"five":0,"free":38,"had":0,"asked":null,"five0":[["sti | not looked at yet |
+| artpass | 3 | the objective line ends in a distance chip ({"dist":null,"vis":"","h":0}) | TEST: a new player's line is empty since Ima's list is gone; it read whichever bubble came last → a pin of her own, the bubble it asked for. NOT PROVEN YET |
+| bankjob | 1 | …and on the host's screen the job's off (a quiet line, no pop-up) | GAME: "The bank job's off" stood for two frames (a chip goes out unless it is said again every frame), and three other endings said nothing → `heist/crew.js › sayOff`: four seconds, every ending; the test on the real-time clock. NOT PROVEN YET |
+| cardoors | 1 | OUT: walking as fast as before (≤ 0.75 s)  (0.9) | TEST: the moment she walks was read some frames later → noted in the step itself; green |
+| coneyleaks | 1 | materials stay flat  (8 → 33) | not looked at yet |
+| coneyparkmp2 | 3 | the same race, two lanes (2 + 0)  ([{"lane":2,"n":8},{"lane":0,"n":7}]) | green alone on main: timing |
+| dealers | 1 | Tushla + Full Schlep Driving: no jump glitch  (f652 footRun: Lulu moved 14.5 m in one frame [22.5,0.1,15873.6]→[8.1,0.1,15875.5] ( | green alone on main → timing, or repaired since (unstuck: batch 4) |
+| doorexits-midwood | 1 | midwood: the ladle: thrown out by the pizza man — the room put her out by itself | TEST: how long the kid's family stays (18–40 s) was drawn before the test shortened it, and it waited 30 → shortened before she goes in; green |
+| friendsgames | 1 | 3-2-1: both cars stand still until GO | TEST: the speeds were read ten frames after the clock, now and then past GO → clock and car in one look |
+| halva | 1 | test threw  (page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect') | TEST: "70 m" is the pin's own chip, not the list's; the room wrote its own ✋ over the test's → the list's chip alone; put up and measured in one go; green |
+| hudaway | 2 | 📝 Ima's list is on the objective line  ({"main":[],"badges":[],"away":[],"phone":true,"full":0}) | ci/polish-connect's |
+| lookpass6walk | 1 | up: …and by the porch roof the lens stays under its height (the slab above the picture, not in it)  (1 of 51 looks: 25) | GAME: coming in past the porch the lens rose ahead of time (batch 5) and went up through the porch roof. TEST: "inside a wall" was the open end of the driveway, she stands as deep herself → `core/camera.js`: it never climbs toward a roof it has to stay under, nor past its cap; the test compares the lens with her |
+| lookpassprompt | 1 | the ✋ prompt on foot: never on her, a button, the stick, a bubble or the objective line (8 spots, upright + sideways) | not looked at yet |
+| lottery | 1 | the 🎟️ view in the 📱  (timed out in state footRun @ frame 569) | not looked at yet |
+| manhattandrive | 1 | her wheels on asphalt the whole way out (sampled every second)  ([[11058,55.4]]) | TEST: its driver had left and right mixed up at every start and took a 120 m slip at 80 mph → the sign right, 45 mph on the way out; green |
+| nolag | 1 | a mesh added a frame before it shows: no shader compiled in the frame that draws it  (1 programs linked) | not looked at yet |
+| perf | 2 | the friend joins from the link | TIMING: a second page on HIGH had two minutes to load beside a first one at 0.8 s a frame → six minutes |
+| poseperf | 1 | the pose step leaves next to nothing behind (178.6 bytes a person a frame; 126.4 without the idle layer's clips)  (update people.j | green alone on main |
+| propsbag | 3 | rugelach when she's hurt: the first press only holds it out  ({"verb":"ARM:GIVE","target":"neighbour"}) | TEST: somebody strolled past the spot, and with a neighbor in reach the press offers it to them, as it should; her line was asked for after its two seconds → alone on the street; asked at once; green |
+| qa15 | 13 | lakewood mayor in · permits closed: the closed window — the next clerk covers it "for the coffee fund" (−5; 2062 → 2037) | done by the coordinator |
+| qafriends | 1 | no page errors  ([law flow] TypeError: Cannot read properties of null (reading 'obj') | GAME (only a line in the console): the arrest's script went on for a moment after the scene had been left → `law/arrest.js`: asks once more |
+| qafriends2 | 2 | guest: guest back in  (timed out in footRun @ frame 2029) | TEST: it pressed ✋ in the very frame she stepped out, when there was nothing to press; green alone → waits for the ✋ |
+| qatown | 1 | walking along the houses, the camera stays back behind her (≥ 4.5 m)  (1.77) | TEST: put beside the houses with the lens still squeezed by the check before → waits until it's out (0.7 s), then it stays at 6.5 m |
+| realdoors | 1 | walking in at REALTOR's doorway opens its door  ([{"ev":"open","t":72.03,"i":272,"why":"shopper","amt":1}]) | green alone on main → timing, or repaired since (unstuck: batch 4) |
+| roll2 | 3 | …the touch 🤸 button's label says DODGE + it's lit | TEST: the car is 0.7 s away, and between three questions and the press it had hit her → read and pressed in one go |
+| roomsign | 2 | walk 1: "Find a car to borrow" is on the objective line, with a drawn car (null)  (null) | ci/polish-connect's |
+| roomuse | 1 | 🎥 she walks off mid-use: the shot lets go (off) and the camera glides, no snap (≤ 0.86 m a frame) | GAME: walking off from the jukebox the lens whipped back a metre a frame (over 100° round her) → `interiors/engine.js`: at most `SHOT.spin` 3.6 rad/s; green |
+| safefind | 1 | walked 30 houses: 10 with a safe · the peek reachable 30 · shown 29 · stickers + the van + every block  (midwood Kessler: at the p | GAME: the plumber stands on the safe's hiding place all day and his ✋ covered it → `pull` on that hot-spot (`interiors/engine.js › findNear`). NOT PROVEN YET |
+| showit | 1 | ≥ 90 % of the directions are known by verb / sound / manner / label (89.6 %)  (["the 100 cup lights up","mashing buttons","a slice | not looked at yet |
+| storefronts | 2 | lakewood: the FOR LEASE fronts listed  (timed out in state footRun @ frame 1185) | not looked at yet |
+| subwayleaks | 2 | in the car  (timed out in state interior @ frame 858) | red alone on main too: she never gets "in the car"; being looked at |
+| sweepplaces | 1 | midwood-dent: …facing out (-1)  ({"dist":1.4,"n":1.4,"face":-1,"town":true,"car":[2,-5949.2]}) | GAME: out of the cinema she stood with her nose to its wall, the lens behind her: a room that gives no road door never turned her round → `foot/index.js › resume`: back where she pressed the ✋, facing the street, for every room; green |
+| sweeproad3 | 1 | drive: traffic never drives into her hard enough to cost a heart (their fault) on an ordinary lap  ([{"s":13903,"d":-0.6,"kind":"v | GAME: knocked across the line and nearly stopped, she faced a van in its own lane, and it was "their fault" (her speed decided which way she was going) → `traffic.js`: nearly stopped, the way she FACES decides. The things it hit without a name have one in the test's list now. A lap is 47 minutes: see below |
+| trade | 3 | slice 2: a case of Frosted Shmakes packed in her Shlepper at home ({"n":2,"where":""}) | not looked at yet |
+| unstuck | 1 | rest area: she's at one, on the highway  ({"RS":14370,"s":499946.46357889473,"d":1.75,"town":true}) | green alone on main → timing, or repaired since (unstuck: batch 4) |
+| worksleaks | 1 | five rides built and torn down again leave nothing: geometry 0 → 32, textures 1 → 4, materials 27 → 41 | red alone on main too, but geometry stays 0 → 0 there: textures 2 → 5; being looked at |
+
+Not in that run's list, on the coordinator's:
+
+| file | what it was → what was done |
+|---|---|
+| arcadetouch | TEST: the hoops' picture was measured while the lens still glided over → 45 frames more |
+| arrestfix | a slow van in her lane held the driver on rails back; green alone → an empty road: the check is about the road |
+| lookpass5jump | green alone on main → timing, or repaired since (unstuck: batch 4) |
+| qa14 | green alone on main → timing, or repaired since (unstuck: batch 4) |
+
 
 * The first full run WITH session 3's part: it changes `app.js`, `core/warm.js`, `models.js`, `party/net.js`. What would be mine: townspeople in the old figure (`shaders`),
   a picture that stays standing at a race's start (`ctx.picture.stats()`), a light added after `"lights"`, a face or a photo without its glow.
