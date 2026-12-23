@@ -19,6 +19,12 @@ Every number is from a machine WITHOUT a graphics chip: bytes, draws and triangl
 * ▶ PLAY's freeze (~2 s here) is the software graphics driver: not chased.
 * `core/onedraw.js` stays off: the owner compares on his phone first (`lulu.boats/3d/?onedraw=ab`). Its extra triangles come from cars half in the picture; the cure: sort a model's parts front to back, give the draw only the range from the first to the last part in view (`onBeforeRender` → `geometry.drawRange`).
 
+## What the pack adds to the repo
+Ten commits in a row on main (2026-12-22/23), each packed and stored as git stores it: the first pack 5.0 MB once; after that 1–12 of the 103 chunks change, **56 KB in the middle, 153 KB on average** (the largest, a merge of a whole branch: 808 KB). Main's first-parent line had 56 commits touching `3d/js` in the last 24 h; if every one were a landing with its own pack that is ~8.5 MB a day, ~250 MB a month. Really it's less: a pack is made once a landing, not once a commit. The repo is ~2.2 GB on GitHub already, so the pack isn't what fills it today.
+* **How to look:** `git log --since='1 month' --format= --name-only -- 3d/play | sort -u | wc -l`, and the repo's size (`gh api repos/yehudab10/lulu-game --jq .size`, KB).
+* **If it gets out of hand** (say > 100 MB a month): build the pack where the site is published, not in the repo. A GitHub workflow runs `scripts/pack.js` and publishes the result to Pages; `3d/play/` leaves git. That changes how lulu.boats is published (a repo setting) and how the app's updates find their files (they are pinned to a commit), so it's the owner's word and a job of its own. A smaller step before that: names shortened in the pack (7 % less), or bigger landings.
+* **Chunks of older builds** stay for a day after a newer build took their place, at least 3 of them (`KEEP_H`, `KEEP`): a page opened before a landing can still ask for one. They cost room on the site, not in git's history.
+
 ## Left, best first
 1. The nightly run's red list.
 2. HIGH in the table (`PP_TIER=high PP_PART=1/3 …`).
