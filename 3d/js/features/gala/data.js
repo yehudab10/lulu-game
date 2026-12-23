@@ -141,6 +141,8 @@ export const L = {
     van: "It isn't here. I have a van. It smells of lilies and one salmon. Get in.",
     ready: "They're in the lobby since four. They're eating the plants. Shall we?", readyOpts: ["Go in", "In a minute"],
     holy: "Today? Today nobody plans anything. Today I sleep. Shhh.",
+    // friends of her group
+    visit: n => `${n}'s evening is on! You're on the list. I put you on the list just now. Go in, there's a chair with your name. It says FRIENDS.`, visitRow: n => `Go in to ${n}'s evening`, guest: "You're with {name}? Sit, sit. By the stage. The chicken's behind you.", guestEnd: "That's it, that's the evening! Take a swan!", seat: "💺 Sit at the friends' table",
     // the chart
     chart: "The chart. Everybody sits somewhere. Three to a table. If two of them shouldn't, you'll hear about it. Everybody will.",
     chartHint: { touch: "Drag a face to a table. Tap one to hear about them.", other: "" },

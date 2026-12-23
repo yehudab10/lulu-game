@@ -1,6 +1,6 @@
 # ci/gala: the gala about herself (roadmap 100)
 
-`3d/js/features/gala/`, `ctx.gala`, `data.js › SWITCH`, `?gala=0` off. Solo until landing 4; nothing in Dina's mode, on Shabbos or on Yom Tov.
+`3d/js/features/gala/`, `ctx.gala`, `data.js › SWITCH`, `?gala=0` off. Nothing in Dina's mode, on Shabbos or on Yom Tov.
 
 ## What a player does
 Mrs. Tischler (a clipboard, no sleep) stands by the kitchen door of the Avenue M Ballroom in Midwood. She sells Lulu an evening in
@@ -38,3 +38,9 @@ Lulu's honor: a silly cause, a hall, food, a band, Lulu in ice. Half now; the re
 ## Log
 - 2026-12-23: landings 1 + 2 built together (planner, chart, carpet, dinner, Mimi, speech, auction, fight / almost / nothing, bill, paper, memory, tales, lead). LOW ≈ 157k triangles / 100 draws in the biggest hall, before that 225k.
 - 2026-12-23: landing 3 built: the car's birthday (`party.js`, `life.js`). LOW ≈ 170k triangles / 132 draws with 400 guests and three copies of the car.
+- 2026-12-23: landing 4 built: friends of her group at the gala (`friends.js`, test `galafriends`: two pages). No server change.
+
+## Hand-over
+All four parts are built and ON. Ideas nobody has started: the yacht's deck as a hall (a `HALLS` row + ci/yacht's word), bigshot's entourage
+walking in behind her on the carpet (`gala:open`), friends at the car's birthday (same pattern as `friends.js`), the portrait she bought
+from herself on her wall (`ctx.art`). Not measured on a real phone: the hall with 40 guests and the 400.

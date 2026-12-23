@@ -14,6 +14,7 @@ import { S, live, holy, book, bookParty, enter, payBill } from "./index.js";
 import { PL, GIFTS } from "./party-data.js";
 import { owned, nameOf, fileOf } from "./life.js";
 import { priceOf } from "./party.js";
+import * as FR from "./friends.js";
 import { NG } from "./night.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fmt = n => Math.round(n).toLocaleString("en-US");
@@ -35,6 +36,8 @@ export async function talk() {
     if (W.busy) return; W.busy = true;
     try {
         if (holy()) return void await tell(L.holy);
+        // (a friend of her group has an evening on: that first; hers is still there underneath)
+        const E = FR.evenings(); if (E.length) { const i = await ask(L.visit(E[0].name), E.slice(0, 3).map(o => L.visitRow(o.name)).concat(["Something about ME", "‹ Not today"])); if (i < 0 || i > Math.min(3, E.length)) return; if (i < Math.min(3, E.length)) { const o = FR.evenings().find(x => x.uid === E[i].uid); if (o) { FR.come(o); go(); } return; } }
         if (S.owed > 0) { const n = S.owed, i = await ask(L.owed(fmt(n)), L.owedOpts(fmt(n))); if (i === 1) { await new Promise(r => dissolve(r)); payBill(0, "sink"); S.owed = 0; await tell(L.sink); } else if (i === 0) { if (wallet.coins < n) return void await tell(L.broke); S.owed = 0; payBill(n, "paid"); } else return; }
         if (S.cur || S.party) { const i = await ask(L.ready, L.readyOpts); if (i === 0) go(); return; }
         const i = await ask(L.pitch[S.n ? 1 : 0], [L.pitchOpts[0], fileOf().party ? PL.rowAgain : PL.row, L.pitchOpts[1], L.pitchOpts[2]]); if (i === 1) return void await carTalk(); if (i !== 0 && i !== 2) return; if (i === 2) { await tell(L.cost); }

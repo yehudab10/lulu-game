@@ -7,7 +7,7 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { dissolve } from "../../core/transition.js";
 import { portrait } from "../../core/portrait.js";
 import { defineInterior } from "../interiors/engine.js";
-import { tone } from "../interiors/fx.js";
+import { tone, canvasPlane } from "../interiors/fx.js";
 import { wear } from "../broadway/onstage.js";
 import { thinSkin } from "../homes/skinrig.js";
 import { applause, crowdLaugh, babble, SFX } from "../broadway/sound.js";
@@ -15,12 +15,13 @@ import { snd } from "../ruckus/sound.js";
 
 import { ROOM, L, PLANNER, CAUSES, SPEECH, ROOMSAYS, HALLS, BANDS, ICES, TABLES, BID } from "./data.js";
 import * as R from "./rules.js";
-import { RM, BOX, AT, STAGE, MIC, ICE, buildHall, crowdTick, seatAt, low } from "./hall.js";
+import { RM, BOX, AT, STAGE, MIC, ICE, buildHall, crowdTick, seatAt, low, text } from "./hall.js";
 import { chart, closeChart } from "./chart.js";
 import { makeIce } from "./ice.js";
 import { fight } from "./fight.js";
 import { auction, hideBid } from "./auction.js";
 import { mimi } from "./mimi.js";
+import * as FR from "./friends.js";
 import { S, who, settle, payBill, note } from "./index.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], C = CAUSES.reduce((o, c) => (o[c.id] = c, o), {});
@@ -34,7 +35,7 @@ const up = () => innerHeight > innerWidth;
 css("gala", `body.ga-show #stickZone, body.ga-show .touch-hand { opacity: 0 !important; pointer-events: none !important; }`);
 // ── the room ──
 function build(rt) {
-    const p = S.cur; if (!p) return; const c = cause(p.cause), B = rt.data.ga = { p, phase: "chart", mood: { laugh: 0, clap: 0, fright: 0, hush: 0, shown: 0 }, guests: new Map(), move: [], shot: null, t: 0, ice: null, settled: false, speech: {}, talked: {} }; NG.rt = rt;
+    const G = FR.FR.guest, p = G ? Object.assign({}, G.plan, R.relations(G.plan.ids)) : S.cur; if (!p) return; const c = cause(p.cause), B = rt.data.ga = { p, guest: G, phase: "chart", mood: { laugh: 0, clap: 0, fright: 0, hush: 0, shown: 0 }, guests: new Map(), move: [], shot: null, t: 0, ice: null, settled: false, speech: {}, talked: {} }; NG.rt = rt;
     const hall = HALLS.find(h => h.id === p.hall) || HALLS[0], few = 1 - 0.16 * Math.max(0, p.regrets.length - 1); B.Q = buildHall(rt, Object.assign({ causeShort: c.short }, p), Math.round(hall.s * few));
     // the twelve: real people, out of sight until they arrive
     for (const id of p.ids) { const w = who(id), q = rt.person("ga:" + id, w.key, { x: 0, z: -20, ry: 0 }, { name: w.name, colors: w.colors, collide: false, faceLulu: false }); q.gid = id; q.fam = !!w.fam; q.who = w; q.stunt = true; q.p.obj.visible = false; if (w.wear && w.wear.length && !w.fam) { try { rt.own({ dispose: wear(q.p, w.wear) }); } catch (e) { /* plain */ } } B.guests.set(id, q); }
@@ -47,6 +48,8 @@ function build(rt) {
     // the cakes, and her in ice
     cakes(rt); const k = (ICES.find(i => i.id === p.ice) || ICES[0]).k; try { B.ice = makeIce(p.melt, k); B.ice.g.position.set(ICE.x, 0.5, ICE.z); B.ice.g.rotation.y = 2.5; rt.add(B.ice.g); } catch (e) { fail("ice", e); }
     hots(rt, B);
+    if (FR.inGroup()) theirTable(rt, B, rt.data.ga.Q.look); if (G) { chairs(B); for (const q of B.guests.values()) sit(B, q); B.mood.shown = 1; B.music = 1; B.melt = 0.2; B.meltIn = 200; B.phase = "visit"; mutter(rt, B); pl.p.obj.position.set(1.1, 0, -5.4); rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed) rt.bubble(L.guest.replace("{name}", G.name), pl.p.obj, 3.6, { hold: true }); } }); return; }
+    FR.heard(name => { const D = B.fight && B.fight.D; if (!D || D.ph !== "cloud" || !D.inside.length) return; D.hot.action(name); });
     rt.timers.push({ once: true, t: NG.fast ? 0.1 : 0.9, gate: false, fn: () => { if (!rt.disposed) begin(rt).catch(e => fail("begin", e)); } });
 }
 const wearOn = (rt, q, list) => { if (low()) shade(q, false); try { rt.own({ dispose: wear(q.p, list) }); } catch (e) { /* plain */ } };
@@ -83,7 +86,8 @@ function tick(rt, dt) {
     if (B.ice) { if (B.phase !== "chart" && B.melt < 1) B.melt = Math.min(1, B.melt + dt / B.meltIn); B.ice.set(B.melt || 0); B.ice.tick(dt); }
     if (B.music) band(B, dt);
     if (B.fight && B.fight.tick) B.fight.tick(dt);
-    if (B.mimi) B.mimi.tick(dt); else if (B.phase === "dinner" && !NG.force.noMimi) { try { B.mimi = mimi(rt, { send: (q, path, v, then) => send(B, q, path, v, then), flowers: B.Q.flowers, blooms: B.Q.blooms, phase: () => B.phase }); rt.timers.push({ once: true, t: 5, gate: false, fn: () => { if (!rt.disposed && B.mimi) B.mimi.start(); } }); } catch (e) { B.mimi = { tick() { }, took: [], stop() { } }; fail("mimi", e); } }
+    if (B.guest) follow(rt, B, dt);
+    if (B.mimi) B.mimi.tick(dt); else if (B.phase === "dinner" && !B.guest && !NG.force.noMimi) { try { B.mimi = mimi(rt, { send: (q, path, v, then) => send(B, q, path, v, then), flowers: B.Q.flowers, blooms: B.Q.blooms, phase: () => B.phase }); rt.timers.push({ once: true, t: 5, gate: false, fn: () => { if (!rt.disposed && B.mimi) B.mimi.start(); } }); } catch (e) { B.mimi = { tick() { }, took: [], stop() { } }; fail("mimi", e); } }
 }
 /** The band: six songs, five of them the same one, faster. */
 const TUNE = [0, 4, 7, 4, 5, 9, 7, 5, 4, 7, 5, 4, 2, 5, 4, 0], BASS = [0, 0, 5, 0, 7, 5, 0, 0];
@@ -126,7 +130,7 @@ async function faces(rt, B) {
 }
 
 async function carpet(rt, B) {
-    const p = B.p, w = waiter(rt, B); B.phase = "carpet"; B.skip = false; B.meltIn = 150; B.melt = 0; chairs(B); note("carpet", {}); emit("gala:open", { cause: p.cause, hall: p.hall }); p.started = true; saveSoon();
+    const p = B.p, w = waiter(rt, B); B.phase = "carpet"; B.skip = false; B.meltIn = 150; B.melt = 0; chairs(B); note("carpet", {}); FR.publish(p); emit("gala:open", { cause: p.cause, hall: p.hall }); p.started = true; saveSoon();
     if (NG.force.seated) { for (const q of B.guests.values()) sit(B, q); B.mood.shown = 1; B.music = 1; shot(rt, null); B.phase = "dinner"; mutter(rt, B); return; }          // (tests + pictures: straight to the table)
     let done = false; const mode = rt.runMode({ up: "SIT THEM DOWN", update(r, dt, Pr) { if (Pr.back && !ctx.dialogOpen) B.skip = true; return done; } });
     await new Promise(r => dissolve(() => { const o = rt.lulu.obj; o.position.set(1.95, 0, -7.0); o.rotation.y = -2.3; rt.faceTo = null; const pl = rt.byId.planner.p.obj; pl.position.set(-5.2, 0, -5.0); pl.rotation.y = 1.9; rt.byId.photo.p.obj.position.set(-1.75, 0, -10.2); B.music = 1; shot(rt, [-3.9, 1.6, -6.0], [1.3, 1.02, -7.95], 44, true); r(); })); const face = B.guests; await w(0.9);
@@ -146,18 +150,18 @@ async function carpet(rt, B) {
     if (rt.disposed) return; await rt.say(PLANNER.name, L.dinner, Object.assign({ person: pl }, P)); if (rt.disposed) return; const o = rt.lulu.obj; o.position.set(0, 0, -4.3); o.rotation.y = 0; shot(rt, null); try { ctx.cam.free.recentre(0); } catch (e) { /* */ } B.phase = "dinner"; note("dinner", {}); mutter(rt, B);
 }
 /** Dinner: what people say to their plates (and to whom they shouldn't). */
-function mutter(rt, B) { B.mut = (B.mut || 0) + 1; rt.every(3.4, 5.6, r => { if (B.phase !== "dinner" || r.busy) return; const L0 = r.lulu.obj.position, near = [...B.guests.values()].filter(q => !q.stunt).sort((a, b) => dist(a, L0) - dist(b, L0)).slice(0, 5), q = pick(near); if (q) { r.bubble(grumble(B, q) || pick(q.who.eat), q.p.obj, 2.9); q.p.act(pick(["eat", "gab", "nod", "drink"])); } }, { first: 1.6, gate: false }); }
+function mutter(rt, B) { B.mut = (B.mut || 0) + 1; rt.every(3.4, 5.6, r => { if (!/dinner|visit/.test(B.phase) || r.busy) return; const L0 = r.lulu.obj.position, near = [...B.guests.values()].filter(q => !q.stunt).sort((a, b) => dist(a, L0) - dist(b, L0)).slice(0, 5), q = pick(near); if (q) { r.bubble(grumble(B, q) || pick(q.who.eat), q.p.obj, 2.9); q.p.act(pick(["eat", "gab", "nod", "drink"])); } }, { first: 1.6, gate: false }); }
 const dist = (q, o) => Math.hypot(q.p.obj.position.x - o.x, q.p.obj.position.z - o.z);
 const J = B => R.judge(B.p.ids, B.p.seat, B.p.feuds, B.p.likes);
 /** Somebody next to the wrong person says so under his breath. */
 function grumble(B, q) { const j = J(B), f = j.bad.find(f => f.a === q.gid || f.b === q.gid); if (f) return `*to the salad* ${f.a === q.gid ? f.say[0] : f.say[1]}`; const g = j.grumps.find(g => g.id === q.gid); return g ? pick([`Whose idea was this table?`, `Is it me, or is it ${TABLES[g.t].name}?`]) : null; }
 
 function hots(rt, B) {
-    const at = () => B.phase === "dinner"; rt.hot({ id: "gaPlan", x: 0.9, z: -5.4, r: 1.5, who: "planner", label: L.back, enabled: () => B.phase === "chart" && !!B.faces, action: r => { r.busy = false; return begin(r); } });
-    AT.forEach(([x, z], t) => rt.hot({ id: "gaT" + t, x: x * 0.52, z, r: 1.35, label: L.table, enabled: at, action: r => ask(r, B, t) }));
+    const at = () => B.phase === "dinner", here = () => /dinner|visit/.test(B.phase); rt.hot({ id: "gaPlan", x: 0.9, z: -5.4, r: 1.5, who: "planner", label: L.back, enabled: () => B.phase === "chart" && !!B.faces, action: r => { r.busy = false; return begin(r); } });
+    AT.forEach(([x, z], t) => rt.hot({ id: "gaT" + t, x: x * 0.52, z, r: 1.35, label: L.table, enabled: here, action: r => ask(r, B, t) }));
     rt.hot({ id: "gaMic", x: MIC.x, z: STAGE.z - 0.9, r: 1.5, label: L.mic, enabled: at, action: r => speech(r, B) });
-    rt.hot({ id: "gaIce", x: ICE.x + 0.9, z: ICE.z - 0.9, r: 1.3, label: L.iceL, enabled: () => at() || B.phase === "after", action: r => { const k = B.melt < 0.34 ? 0 : B.melt < 0.75 ? 1 : 2; return r.say("Somebody with a glass", fill(pick(L.iceSay[k]), { name: who(B.p.melt).name }), { emoji: "🧊", noPerson: true }); } });
-    rt.hot({ id: "gaBand", x: B.band.x, z: B.band.z, r: 1.3, label: L.bandL, enabled: at, action: r => { B.music = B.music > 1 ? 1 : 2; return r.say("The band", pick(L.band), { emoji: "🎺", person: r.byId.band0 }); } });
+    rt.hot({ id: "gaIce", x: ICE.x + 0.9, z: ICE.z - 0.9, r: 1.3, label: L.iceL, enabled: () => here() || B.phase === "after", action: r => { const k = B.melt < 0.34 ? 0 : B.melt < 0.75 ? 1 : 2; return r.say("Somebody with a glass", fill(pick(L.iceSay[k]), { name: who(B.p.melt).name }), { emoji: "🧊", noPerson: true }); } });
+    rt.hot({ id: "gaBand", x: B.band.x, z: B.band.z, r: 1.3, label: L.bandL, enabled: here, action: r => { B.music = B.music > 1 ? 1 : 2; return r.say("The band", pick(L.band), { emoji: "🎺", person: r.byId.band0 }); } });
 }
 /** ✋ a table: somebody there tells her how it's going. */
 async function ask(rt, B, t) {
@@ -165,13 +169,34 @@ async function ask(rt, B, t) {
     const line = id === "ima" && k < 3 ? L.foil[k - 1] : grumble(B, q) || pick(W.eat); await rt.say(W.name, line.replace(/^\*to the salad\* /, ""), { emoji: "🍽️", person: q });
 }
 
+// ── 👯 a friend's evening, and the table for friends ──
+const FT = { x: 1.7, z: 6.7 }, FS = [[-1.0, 0.45], [1.0, 0.45], [-0.62, -0.95], [0.62, -0.95], [0, -1.12], [0, 1.1]];
+/** A small table by the stage with a card on it: whoever of her group is here sits down there (a real chair, everybody sees it). */
+function theirTable(rt, B, Lk) {
+    const M = c => rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 })), cl = M(Lk.cloth), gold = M(Lk.trim), add = (g, m, x, y, z) => { const o = new THREE.Mesh(rt.own(g), m); o.position.set(FT.x + x, y, FT.z + z); rt.add(o); return o; }; add(new THREE.CylinderGeometry(0.62, 0.7, 0.73, 20), cl, 0, 0.385, 0); add(new THREE.CylinderGeometry(0.26, 0.26, 0.01, 14), gold, 0, 0.756, 0); for (const [x, z] of FS) { add(new THREE.BoxGeometry(0.38, 0.05, 0.38), gold, x, 0.445, z); add(new THREE.BoxGeometry(0.3, 0.42, 0.3), gold, x, 0.21, z).scale.set(0.8, 1, 0.8); const b = add(new THREE.BoxGeometry(0.4, 0.46, 0.04), gold, x * 1.19, 0.72, z * 1.19); b.rotation.y = Math.atan2(-x, -z); }
+    const card = canvasPlane(rt.set, 0.42, 0.24, (g, w, h) => { g.fillStyle = "#FFF8EA"; g.fillRect(0, 0, w, h); text(g, "LULU'S", w / 2, h * 0.32, h * 0.34, "#E91E63", w - 16); text(g, "FRIENDS", w / 2, h * 0.7, h * 0.34, "#2B1B2E", w - 16); }, { px: 256, double: true }); card.mesh.position.set(FT.x, 0.88, FT.z); card.mesh.rotation.y = Math.PI; rt.add(card.mesh); rt.cols.push({ id: "friends", x0: FT.x - 0.6, x1: FT.x + 0.6, z0: FT.z - 0.6, z1: FT.z + 0.6, on: true });
+    rt.hot({ id: "gaSit", x: FT.x, z: FT.z - 1.0, r: 1.8, label: L.seat, enabled: () => /dinner|visit/.test(B.phase) && !B.fight, action: async r => {
+        const o = r.lulu.obj, M_ = FR.friendsIn(), s = FS.find(([x, z]) => !M_.some(m => Math.hypot(m.x - FT.x - x, m.z - FT.z - z) < 0.45)) || FS[0]; o.position.set(FT.x + s[0], 0.02, FT.z + s[1]); o.rotation.y = Math.atan2(-s[0], -s[1]); r.faceTo = null; r.luluPose = { sit: true }; if (!B.friend) { B.friend = true; note("friendsTable", { n: M_.length }); } let eat = 3;
+        await r.runMode({ up: true, orbit: true, update(_, dt, Pr) { if ((eat -= dt) < 0) { eat = 4 + Math.random() * 4; r.lulu.act(pick(["eat", "drink", "clap"])); } r.luluPose = { sit: true }; return !!Pr.back || !!B.fight || !/dinner|visit/.test(B.phase); } }); if (r.disposed) return; r.luluPose = null; o.position.set(FT.x + s[0] * 1.6, 0, FT.z + s[1] * 1.6);
+    } });
+}
+/** At a friend's: what happens there happens here (her words, the two who stand up, the end). */
+function follow(rt, B, dt) {
+    if ((B.fT = (B.fT || 0) - dt) > 0 || B.phase === "after") return; B.fT = 0.4; const n = FR.now(); if (!n) { if ((B.quiet = (B.quiet | 0) + 1) > 12) { B.phase = "after"; rt.bubble(L.guestEnd, rt.byId.planner.p.obj, 3.4, { hold: true }); home(rt, B); } return; } B.quiet = 0; if (n.n === (B.seenAct | 0) || !n.n || B.fight) return; const first = B.seenAct == null; B.seenAct = n.n; if (first && n.k !== "e" && n.k !== "f") return;
+    if (n.k === "s") { const k = ["open", "mid", "end"][n.a[0] | 0], q = k && SPEECH[k][n.a[1] | 0]; if (!q) return; const m = FR.friendsIn().find(x => x.uid === B.guest.uid); rt.bubble(fill(q[1], { c: cause(B.p.cause).name }), new THREE.Vector3(m ? m.x : MIC.x, STAGE.y + 1.9, m ? m.z : MIC.z), 4.6, { hold: true }); const Q = [...B.guests.values()].filter(x => !x.stunt), z = pick(Q); rt.timers.push({ once: true, t: 3, gate: false, fn: () => { if (rt.disposed || B.fight) return; if (q[0] === "them") { applause(2, 0.3); B.mood.clap = 1; } else B.mood.laugh = 0.7; if (z) rt.bubble(pick(ROOMSAYS[q[0]]), z.p.obj, 2.2); } }); }
+    else if (n.k === "f") theirFight(rt, B, n.a).catch(e => fail("their fight", e)); else if (n.k === "e") { B.phase = "after"; if (n.a[0] === "boring") rt.bubble(L.boring[0], pick([...B.guests.values()]).p.obj, 2); rt.timers.push({ once: true, t: 5, gate: false, fn: () => { if (!rt.disposed) { rt.bubble(L.guestEnd, rt.byId.planner.p.obj, 3.4, { hold: true }); home(rt, B); } } }); }
+}
+async function theirFight(rt, B, [a, b, kind]) {
+    const p = B.p; if (!p.ids.includes(a) || !p.ids.includes(b) || !/^(spat|brawl)$/.test(kind)) return; const V = { kind, spark: Object.assign({ say: ["…", "…"] }, p.feuds.find(f => (f.a === a && f.b === b) || (f.a === b && f.b === a)) || { a, b, say: ["You still have my cake on you.", "I'm keeping it. It's EVIDENCE."] }, { t: p.seat[p.ids.indexOf(a)] }) };
+    B.fight = { V }; await rt.wait(0.1); const N = B.fight = fighters(rt, B, V, R.brawlers(p.ids, p.seat, J(B), V)); N.pulled = FR.pulled; rt.busy = true; try { await fight(rt, N); } finally { B.fight = null; if (!rt.disposed) { shot(rt, null); rt.busy = false; } }
+}
 // ── 🎤 her speech ──
 const SAYS = { open: ["Thank you for coming to see me", "I know everybody in this room", "It isn't about me. It's about…"], mid: ["When I was little…", "Some of you haven't talked for years…", "Every day, somewhere…"], end: ["To the woman in the ice!", "Say one nice thing to each other", "About that envelope…"] };
 async function speech(rt, B) {
     const p = B.p, c = cause(p.cause), w = waiter(rt, B), o = rt.lulu.obj, sp = B.speech = {}; B.phase = "speech"; B.skip = false; B.mood.hush = 1; note("speech", {});
     await new Promise(r => dissolve(() => { o.position.set(MIC.x, STAGE.y + BOX, MIC.z); o.rotation.y = Math.PI; rt.faceTo = null; rt.lock = true; shot(rt, [MIC.x + 1.3, 1.95, 6.7], [MIC.x + 0.2, up() ? 1.3 : 1.18, MIC.z], 40, true); r(); })); snd("squeak"); await w(0.7);
     for (const [i, k] of ["open", "mid", "end"].entries()) {
-        const n = NG.force.speech ? SPEECH[k].findIndex(s => s[0] === NG.force.speech[i]) : await rt.choose("Lulu", L.speech[k], SAYS[k], { emoji: "🎤", person: rt.lulu }); if (rt.disposed) return; const [tag, line] = SPEECH[k][n < 0 ? 0 : n]; sp[tag] = (sp[tag] | 0) + 1; rt.luluPose = { talk: true }; if (rt.lulu.act) rt.lulu.act(["wave", "point", "bow"][i]);
+        const n = NG.force.speech ? SPEECH[k].findIndex(s => s[0] === NG.force.speech[i]) : await rt.choose("Lulu", L.speech[k], SAYS[k], { emoji: "🎤", person: rt.lulu }); if (rt.disposed) return; const [tag, line] = SPEECH[k][n < 0 ? 0 : n]; sp[tag] = (sp[tag] | 0) + 1; FR.act("s", i, Math.max(0, n)); rt.luluPose = { talk: true }; if (rt.lulu.act) rt.lulu.act(["wave", "point", "bow"][i]);
         if (!NG.fast) await rt.say("Lulu", fill(line, { c: c.name }), { emoji: "🎤", person: rt.lulu }); if (rt.disposed) return; rt.luluPose = null;
         // the room: a table that heard itself in it
         const j = J(B), hot = tag === "them" && j.bad.find(f => !(who(f.a).fam || who(f.b).fam)), t = hot ? hot.t : (i * 2 + p.ids.length + n) % 4; look(rt, t); const Q = p.ids.filter((_, s) => p.seat[s] === t).map(id => B.guests.get(id)), q = hot ? B.guests.get(hot.a) : pick(Q);
@@ -187,13 +212,15 @@ async function hammer(rt, B) {
 function look(rt, t) { const [x, z] = AT[t], s = Math.sign(x); const k = up() ? 1.3 : 1; shot(rt, [x - s * 3.4 * k, 2.15 * (up() ? 1.12 : 1), z - 2.5 * k], [x, up() ? 0.95 : 0.82, z], 42); }
 
 // ── what the chart was worth ──
+/** What fight.js needs to know of this room. */
+function fighters(rt, B, V, list) { const p = B.p; return { V, list, rec: id => B.guests.get(id), mood: B.mood, band: B.band, shot: (e, l, f) => { shot(rt, e, l, f); if (!e) try { const o = rt.lulu.obj; o.position.set(0.1, 0, Math.min(8.2, B.fight.D.z + 4.4)); o.rotation.y = Math.PI; ctx.cam.free.yaw = Math.PI; } catch (x) { /* */ } }, louder: () => { B.music = 2; const b = rt.byId.band0; if (b) rt.bubble(pick(L.louderSay), b.p.obj, 2.2, { hold: true }); snd("bell"); }, seatOf: id => seatAt(p.seat[p.ids.indexOf(id)], B.chair.get(id)), bystander: () => { const Q = [...B.guests.values()].filter(q => !q.stunt && !q.fam && !(V.spark && (q.gid === V.spark.a || q.gid === V.spark.b))); return Q.length ? pick(Q) : null; } }; }
 async function verdict(rt, B) {
     const p = B.p, w = waiter(rt, B), j = J(B), V = R.verdict(j, B.speech), rnd = R.dice(p.seed ^ 0x3c), res = { V, pulled: 0, hers: false, inIt: [] }; B.res = res; B.phase = "verdict"; note("verdict", { kind: V.kind });
     // a scene at the family's table first: with food, not fists
     if (V.scene) { look(rt, V.scene.t); for (const [k, id] of [[0, V.scene.a], [1, V.scene.b]]) { const q = B.guests.get(id); q.p.act(k ? "flinch" : "point"); rt.bubble(V.scene.say[k], q.p.obj, 2.8, { hold: true }); await w(2.7); if (rt.disposed) return; } }
     if (V.kind === "spat" || V.kind === "brawl") {
-        rt.busy = true; const pl = rt.byId.planner; rt.bubble(fill(L.spark, { t: ["one", "two", "three", "four"][V.spark.t] }), pl.p.obj, 1.8); const list = R.brawlers(p.ids, p.seat, j, V), N = B.fight = { V, list, rec: id => B.guests.get(id), mood: B.mood, band: B.band, shot: (e, l, f) => { shot(rt, e, l, f); if (!e) try { const o = rt.lulu.obj; o.position.set(0.1, 0, Math.min(8.2, B.fight.D.z + 4.4)); o.rotation.y = Math.PI; ctx.cam.free.yaw = Math.PI; } catch (x) { /* */ } }, louder: () => { B.music = 2; const b = rt.byId.band0; if (b) rt.bubble(pick(L.louderSay), b.p.obj, 2.2, { hold: true }); snd("bell"); }, seatOf: id => seatAt(p.seat[p.ids.indexOf(id)], B.chair.get(id)), bystander: () => { const Q = [...B.guests.values()].filter(q => !q.stunt && !q.fam && !(V.spark && (q.gid === V.spark.a || q.gid === V.spark.b))); return Q.length ? pick(Q) : null; } };
-        emit("gala:fight", { a: V.spark.a, b: V.spark.b, kind: V.kind }); const F = await fight(rt, N); if (rt.disposed) return; Object.assign(res, F); B.fight = null; shot(rt, null); rt.busy = true; await w(0.8);
+        rt.busy = true; const pl = rt.byId.planner; rt.bubble(fill(L.spark, { t: ["one", "two", "three", "four"][V.spark.t] }), pl.p.obj, 1.8); const list = R.brawlers(p.ids, p.seat, j, V), N = B.fight = fighters(rt, B, V, list);
+        emit("gala:fight", { a: V.spark.a, b: V.spark.b, kind: V.kind }); FR.act("f", V.spark.a, V.spark.b, V.kind); const F = await fight(rt, N); if (rt.disposed) return; Object.assign(res, F); B.fight = null; shot(rt, null); rt.busy = true; await w(0.8);
     } else if (V.kind === "brink") {
         look(rt, V.spark.t); const a = B.guests.get(V.spark.a), b = B.guests.get(V.spark.b); a.p.act("point"); rt.bubble(V.spark.say[0], a.p.obj, 2.4, { hold: true }); await w(2.4); rt.bubble(V.spark.say[1], b.p.obj, 2.4, { hold: true }); await w(2.6); B.mood.hush = 1; await w(1.0); a.p.act("sigh"); rt.bubble(L.brink[0], a.p.obj, 2.2, { hold: true }); await w(2.2); b.p.act("thanks"); rt.bubble(L.brink[1 + (p.seed & 1)], b.p.obj, 2.4, { hold: true }); await w(1.2); applause(3, 0.4); B.mood.clap = 1.5; await w(1.6);
     } else {
@@ -205,7 +232,7 @@ async function verdict(rt, B) {
 
 // ── 🧾 the little more ──
 async function theBill(rt, B, rnd) {
-    const p = B.p, V = B.res.V, c = cause(p.cause), pl = rt.byId.planner, o = rt.lulu.obj, w = waiter(rt, B); B.phase = "bill"; rt.busy = true; await new Promise(r => dissolve(() => { o.position.set(0.1, 0, -4.2); o.rotation.y = 0.4; pl.p.obj.position.set(1.15, 0, -3.3); pl.p.obj.rotation.y = -2.2; const m = rt.byId.causeman.p.obj; m.position.set(-1.1, 0, -2.9); m.rotation.y = 2.5; shot(rt, null); try { ctx.cam.free.recentre(0.4); } catch (e) { /* */ } r(); }));
+    const p = B.p, V = B.res.V, c = cause(p.cause), pl = rt.byId.planner, o = rt.lulu.obj, w = waiter(rt, B); B.phase = "bill"; FR.act("e", V.kind); rt.busy = true; await new Promise(r => dissolve(() => { o.position.set(0.1, 0, -4.2); o.rotation.y = 0.4; pl.p.obj.position.set(1.15, 0, -3.3); pl.p.obj.rotation.y = -2.2; const m = rt.byId.causeman.p.obj; m.position.set(-1.1, 0, -2.9); m.rotation.y = 2.5; shot(rt, null); try { ctx.cam.free.recentre(0.4); } catch (e) { /* */ } r(); }));
     const gone = B.mimi ? B.mimi.took.length : 0, n = R.raised(p.seed, B.speech, B.bids ? B.bids.sum : 0), bill = R.bill(p, V.kind, p.seed, gone); B.bill = bill; const say = (t, x = {}) => rt.say(PLANNER.name, t, Object.assign({ person: pl }, P, x));
     await say(L.bill); if (rt.disposed) return; let i = NG.fast ? 0 : await rt.choose(PLANNER.name, `${bill.due.toLocaleString("en-US")} coins.`, L.billOpts(bill.due.toLocaleString("en-US")), Object.assign({ person: pl }, P)); if (rt.disposed) return;
     if (i === 1) { for (let k = 0; k < bill.rows.length; k += 3) { await say(bill.rows.slice(k, k + 3).map(r => `${r[0]}: ${r[1].toLocaleString("en-US")}`).join(" · ")); if (rt.disposed) return; } }
@@ -218,9 +245,9 @@ async function theBill(rt, B, rnd) {
 function home(rt, B) { let i = 0; for (const q of B.guests.values()) { if (q.stunt) continue; const k = i++; rt.timers.push({ once: true, t: 3 + k * 1.5, gate: false, fn: () => { if (rt.disposed || q.stunt) return; if (k % 3 === 0) rt.bubble(pick(["Lovely. Where's my coat?", "I took a swan. I took two.", "Same time next year? No? Good."]), q.p.obj, 2.2); send(B, q, wayTo({ x: q.p.obj.position.x, z: q.p.obj.position.z }).reverse().concat([[0, -13.2]]), 1.6, () => { q.p.obj.visible = false; }); } }); } }
 
 defineInterior({
-    id: ROOM, name: "The Gala", short: "the gala", emoji: "🥂", title: "🥂 AN EVENING FOR LULU", tagline: "in honor of Lulu, by Lulu", needs: () => !!S.cur,
+    id: ROOM, name: "The Gala", short: "the gala", emoji: "🥂", title: "🥂 AN EVENING FOR LULU", tagline: "in honor of Lulu, by Lulu", needs: () => !!(S.cur || FR.FR.guest), privateHome: true,
     model: "gala_kit", models: ["npcMan", "npcWoman", "imaPerson", "avigailPerson", "luluPerson"], music: "../story-relax.mp3", light: "indoor", sky: "#1A1016", ceil: RM.H - 0.3, cam: { dist: 5.4, height: 2.7 },
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
-    dispose(rt) { closeChart(); hideBid(); document.body.classList.remove("ga-show"); const B = rt.data.ga; NG.rt = null; if (!B) return; try { if (B.mimi) B.mimi.stop(); unthin(rt); } catch (e) { /* gone */ } try { if (B.fight && B.fight.stopFight) B.fight.stopFight(); } catch (e) { /* gone */ } for (const k of ["man", "woman"]) if (B.Q && B.Q.H[k] && B.Q.H[k].dispose) B.Q.H[k].dispose(); if (B.ice) B.ice.dispose(); rt.data.ga = null; if (B.phase !== "chart" && B.phase !== "charting" && !B.settled) { const b = R.bill(B.p, "left", B.p.seed); payBill(b.due, "left"); settle({ kind: "left", n: R.raised(B.p.seed, B.speech), cost: b.total, mem: {} }); } },
+    dispose(rt) { closeChart(); hideBid(); FR.heard(null); { const b0 = rt.data.ga; if (b0 && b0.guest) FR.gone(); else FR.publish(null); } document.body.classList.remove("ga-show"); const B = rt.data.ga; NG.rt = null; if (!B) return; try { if (B.mimi) B.mimi.stop(); unthin(rt); } catch (e) { /* gone */ } try { if (B.fight && B.fight.stopFight) B.fight.stopFight(); } catch (e) { /* gone */ } for (const k of ["man", "woman"]) if (B.Q && B.Q.H[k] && B.Q.H[k].dispose) B.Q.H[k].dispose(); if (B.ice) B.ice.dispose(); rt.data.ga = null; if (!B.guest && B.phase !== "chart" && B.phase !== "charting" && !B.settled) { const b = R.bill(B.p, "left", B.p.seed); payBill(b.due, "left"); settle({ kind: "left", n: R.raised(B.p.seed, B.speech), cost: b.total, mem: {} }); } },
 });
 export { begin, speech, carpet, J };

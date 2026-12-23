@@ -4,7 +4,8 @@
 //    data.js every word + number · rules.js pure (who's asked, who can't sit with whom, a quiet evening always exists, the bill) ·
 //    street.js Mrs. Tischler · hall.js the room · chart.js the seating chart · night.js the evening, act by act · fight.js · ice.js
 //    party.js 🎂 a birthday party for her car (party-data.js the words, life.js the car's file)
-//  Only sinks. Solo; nothing in Dina's mode, on Shabbos / Yom Tov. `?gala=0` off; tests: &enable=…gala.
+//    friends.js 👯 her group at a table (d.x.ga, no server change)
+//  Only sinks. Nothing in Dina's mode, on Shabbos / Yom Tov. `?gala=0` off; tests: &enable=…gala.
 //  ctx.gala = { on, enter(), cur, last, debug } · events gala:open / fight / done { kind, a, b, cause, n, cost, pulled } / car { key, name, end, age } → connect/tales.js
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, setState } from "../../core/ctx.js";
@@ -18,6 +19,7 @@ import * as Night from "./night.js";
 import * as Party from "./party.js";
 import { life, nameOf, ageOf, fileOf, owned, facts } from "./life.js";
 import { PL, PROOM } from "./party-data.js";
+import * as Friends from "./friends.js";
 import { street } from "./street.js";
 
 const OFF = /[?&]gala=0/.test(location.search);
@@ -25,7 +27,7 @@ export const S = store("gala", { v: 1, day: null, played: 0, n: 0, last: null, o
 for (const [k, d] of [["mem", {}], ["wait", []]]) if (!S[k] || typeof S[k] !== "object") S[k] = d;
 export const LOG = [], F = { holy: null };
 export const note = (k, d) => { LOG.push(Object.assign({ k }, d)); if (LOG.length > 80) LOG.shift(); };
-export const live = () => SWITCH.on && !OFF && ctx.enabled("gala") && !(ctx.G && ctx.G.mode === "dina") && !/^dina/.test(ctx.state || "") && !(ctx.party && ctx.party.active);
+export const live = () => SWITCH.on && !OFF && ctx.enabled("gala") && !(ctx.G && ctx.G.mode === "dina") && !/^dina/.test(ctx.state || "");
 export const holy = () => (F.holy != null ? F.holy : holyNow());
 export const played = () => S.played;
 const fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -34,7 +36,7 @@ const fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor
 /** Her two tenants tonight: real ones (features/landlady) first, else two from the block. */
 function tenants() { const L_ = []; try { const h = ctx.landlady && ctx.landlady.debug && ctx.landlady.debug.S.homes; for (const k in h || {}) if (TENANTS[h[k].who] && !TENANTS[h[k].who].only) L_.push(h[k].who); } catch (e) { /* no houses */ } for (const k of [0, 1, 5, 8]) if (L_.length < 2 && !L_.includes(k)) L_.push(k); return L_.slice(0, 2); }
 export function who(id) {
-    if (id !== "@1" && id !== "@2") return CAST[id] || CAST.plusone; const n = (S.cur && S.cur.ten ? S.cur.ten : tenants())[id === "@1" ? 0 : 1], Q = TENANTS[n] || TENANTS[0], nm = Q.name.replace(/ \(.*/, "").replace(/^a /, "The "), h = n | 0;
+    if (id !== "@1" && id !== "@2") return CAST[id] || CAST.plusone; const n = (Friends.FR.guest ? Friends.FR.guest.plan.ten : S.cur && S.cur.ten ? S.cur.ten : tenants())[id === "@1" ? 0 : 1], Q = TENANTS[n] || TENANTS[0], nm = Q.name.replace(/ \(.*/, "").replace(/^a /, "The "), h = n | 0;
     return { name: nm[0].toUpperCase() + nm.slice(1), short: nm, key: Q.key, colors: Object.assign({ Bottom: "#263238", Hair: "#5D4037" }, Q.colors), wear: Q.key === "npcMan" ? [["cap", ["#6D4C41", "#33691E", "#455A64"][h % 3]]] : [["flower", "#F06292"]], hi: TENANT.hi, eat: TENANT.eat, no: TENANT.no };
 }
 /** Who she really has to do with (they're asked first). */
@@ -60,7 +62,7 @@ export function partyDone(r) {
 }
 /** Into the hall. at: where she comes out again (a street door). */
 export function enter(at = null, from = "foot") {
-    const R0 = S.cur ? ROOM : PROOM, I = ctx.interiors && ctx.interiors[R0]; if (!I || !live() || !(S.cur || S.party) || holy()) return false; let door = null; if (at) try { const n = ctx.world.road.nearest(at.x, at.z, ctx.car.s, {}); door = { id: R0, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; } catch (e) { /* no road here */ }
+    const R0 = S.cur || Friends.FR.guest ? ROOM : PROOM, I = ctx.interiors && ctx.interiors[R0]; if (!I || !live() || !(S.cur || S.party || Friends.FR.guest) || holy()) return false; let door = null; if (at) try { const n = ctx.world.road.nearest(at.x, at.z, ctx.car.s, {}); door = { id: R0, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; } catch (e) { /* no road here */ }
     if (S.cur && S.cur.started) Object.assign(S.cur, { started: false });          // (the evening broke off — a reload: they're all standing in the lobby again)
     if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(R0, door); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: R0, from }); return true;
 }
@@ -87,10 +89,10 @@ const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.tod
 export function newDay(d = today()) { if (S.day === d) return; if (S.day != null) S.played++; S.day = d; if (!holy()) { const due = S.wait.filter(w => w.at <= S.played); S.wait = S.wait.filter(w => w.at > S.played); for (const w of due.slice(-2)) morning(w); } saveSoon(); }
 on("run:start", () => { if (live()) newDay(); });
 if (typeof setInterval === "function") setInterval(() => { try { if (live() && ctx.G && (ctx.state === "footRun" || ctx.state === "playing")) newDay(); } catch (e) { /* */ } }, 15000);
-on("boot", () => { if (SWITCH.on && !OFF) street(); });
+on("boot", () => { if (SWITCH.on && !OFF) { street(); Friends.wire(ROOM); } });
 life(S, () => S.played, live);
 
 ctx.gala = {
     get on() { return live(); }, enter, book, get cur() { return S.cur; }, get party() { return S.party; }, bookParty, car: k => ({ age: ageOf(k), file: Object.assign({}, fileOf(k)) }), get last() { return S.last; },
-    debug: { Party, PG: Party.PG, facts, owned, CAST, S, LOG, F, R, Night, NG: Night.NG, SWITCH, who, known, settle, morning, newDay, L, PLANNER, CAUSES, pick, err: () => Night.NG.err || Party.PG.err, days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? today() : S.day) + 1); return S.played; } },
+    debug: { Friends, Party, PG: Party.PG, facts, owned, CAST, S, LOG, F, R, Night, NG: Night.NG, SWITCH, who, known, settle, morning, newDay, L, PLANNER, CAUSES, pick, err: () => Night.NG.err || Party.PG.err, days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? today() : S.day) + 1); return S.played; } },
 };
