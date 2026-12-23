@@ -38,8 +38,8 @@ Pick the block she sees most (storefronts, sidewalk, a kerb with parked cars, tr
 
 | step | state |
 |---|---|
-| 1. each device times itself | built + tested, OFF |
-| 2. street things solid | next |
+| 1. each device times itself | landed `e983194a`, OFF |
+| 2. street things solid | built + tested, OFF |
 | 3. the block live (MEDIUM + HIGH; LOW if the numbers say so) | |
 | 4. the new people in the towns | |
 | 5. the new Lulu (when she can wear everything) | |

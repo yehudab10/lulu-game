@@ -9,7 +9,8 @@ import { TIERS, forceTier } from "../../core/quality.js";
 import { BLOCK } from "./data.js";
 import { blockMaterial, U } from "./material.js";
 import { cutSteps, applyCut } from "./cut.js";
-import { buildSteps, planOf, insideFronts, follow, unfollow, rollShutters } from "./block.js";
+import { takeSolid } from "./solid.js";
+import { PROPS, buildSteps, planOf, insideFronts, follow, unfollow, rollShutters } from "./block.js";
 import { cardsFrame, cardsOff, closedNow } from "./cards.js";
 import { squeeze, SQ } from "./squeeze.js";
 import { takeLulu } from "./lulu.js";
@@ -57,7 +58,7 @@ function* start(T, L) {
     T.root.add(group); group.updateMatrixWorld(true); yield;
     const folk = b.folk = new Folk({ near: L.body.near, far: L.body.far, moves: L.moves, map: L.pmap }, L.small ? 18 : 26, U); folk.mesh.renderOrder = -3; group.add(folk.mesh); b.frame = group.matrixWorld.clone().invert(); b.frame.userYaw = -Math.atan2(group.matrixWorld.elements[8], group.matrixWorld.elements[10]);
     const v = new THREE.Vector3(); b.inside = (x, z) => { v.set(x, 0, z).applyMatrix4(b.frame); return v.x > BLOCK.x0 - 5 && v.x < BLOCK.x1 + 5 && Math.abs(v.z - BLOCK.z) < 13; };
-    b.waiting = false; AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
+    b.solid = takeSolid(T, PROPS, group.matrixWorld); b.waiting = false; AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
 }
 function show() { if (!AB.group) return; const v = AB.on; AB.group.visible = v; applyCut(AB.cuts, v); kerbCars(v); if (AB.built.crowd) AB.built.crowd.set(v); if (AB.built.locals) AB.built.locals.set(v); if (AB.built.lulu) AB.built.lulu.set(v && AB.newLulu); }
 /** The block's kerb cars in (TODAY) or out of (NEW) the town's near-car list. */
@@ -82,7 +83,7 @@ export function flip(v = !AB.on) { AB.on = v; show(); onShow(AB.now); return v; 
 function stop() {
     AB.job = null; AB.ready = false; onShow(false); cardsOff(); cloudsOff();
     if (AB.group) { applyCut(AB.cuts, false); if (AB.T) kerbCars(false); AB.group.traverse(o => { if (o.material && (o.material === AB.mat || o.material === AB.leaf)) o.material = null; }); AB.group.removeFromParent(); freeTree(AB.group); } AB.T = null;
-    if (AB.built) { if (AB.built.crowd) AB.built.crowd.undo(); if (AB.built.locals) AB.built.locals.undo(); if (AB.built.lulu) AB.built.lulu.drop(); AB.built.folk.dispose(); AB.built.sheet.dispose(); } U.signs.value = null; AB.group = AB.built = null; AB.cuts = [];
+    if (AB.built) { AB.built.solid.drop(); if (AB.built.crowd) AB.built.crowd.undo(); if (AB.built.locals) AB.built.locals.undo(); if (AB.built.lulu) AB.built.lulu.drop(); AB.built.folk.dispose(); AB.built.sheet.dispose(); } U.signs.value = null; AB.group = AB.built = null; AB.cuts = [];
     if (AB.load) { AB.load.then(L => { L.map.dispose(); L.pmap.dispose(); for (const n of [...Object.values(L.kit), ...Object.values(L.body)]) n.geometry.dispose(); }); AB.load = null; }
     for (const k of ["mat", "leaf"]) if (AB[k]) { AB[k].dispose(); AB[k] = null; }
 }
@@ -101,7 +102,7 @@ function frame(dt) {
     if (AB.ready && HC.on && !(AB.built.crowd && AB.built.rigs === HC.rigs)) { AB.built.rigs = HC.rigs; AB.built.crowd = takeCrowd(AB.built.folk, AB.built.inside, AB.built.frame); AB.built.crowd.set(AB.on); }
     if (AB.ready) { const b = AB.built; if (!b.locals) { b.locals = takeFolk(b.folk, b.inside, b.frame); b.locals.set(AB.on); } b.locals.frame(dt || 0); if (!b.lulu) { b.lulu = takeLulu(b.folk, b.inside, b.frame); b.lulu.set(AB.on && AB.newLulu); } b.lulu.frame(dt || 0); if (b.crowd) b.crowd.frame(dt); b.folk.end(); }
     if (AB.ready) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); cloudsFrame(AB.on && MID.x > BLOCK.x0 - 60 && MID.x < BLOCK.x1 + 60 && Math.abs(MID.z - BLOCK.z) < 60, dt || 0.016, !AB.on); }
-    if (AB.ready) cardsFrame(AB.on, AB.built.inside);
+    if (AB.ready) { cardsFrame(AB.on, AB.built.inside); AB.built.solid.frame(AB.on); }
     if (!AB.now) return;
     U.time.value += dt || 0; { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; const c = f || (ctx.car && ctx.car.pos); if (c) U.her.value.set(c.x, 1.1, c.z); } U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0; U.wet.value = (ctx.atmos && ctx.atmos.wet) || 0;
     const u = ctx.world && ctx.world.sky && ctx.world.sky.material.uniforms; if (u && u.mid) U.sky.value.copy(u.mid.value);
