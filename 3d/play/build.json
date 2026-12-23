@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "5bd0b7b977b15745",
+ "key": "b73b65fa3628b25b",
  "builds": [
   {
-   "at": 1798063039769,
+   "at": 1798063455763,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.a7f0e7db33.js",
@@ -108,15 +108,15 @@
     "gallery-own.bb5510b2a7.js",
     "gallery-street.7b92ea1bb2.js",
     "bugreport-index.d513448c3a.js",
-    "evil-stack.dd3207ce2f.js",
+    "evil-stack.e38776b120.js",
     "landlady-people.f2a2a2c5a7.js",
     "connect-tales.9227fd83d7.js",
     "app.ee4a873666.js",
+    "net.45bf7febb2.js",
+    "phone.225d9e633c.js",
     "rooms.540eebdac4.js",
     "pieces.6852d47bed.js",
-    "phone.225d9e633c.js",
     "names.e4d6ab168e.js",
-    "net.45bf7febb2.js",
     "main.26c5b95cd1.js"
    ]
   },
