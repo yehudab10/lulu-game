@@ -12,7 +12,7 @@ export const SIGNS = {
     tubeLimit: ["TUNNEL · SPEED LIMIT 40 · NO LANE CHANGES"],
     noPeds: ["NO PEDESTRIANS", "NO BICYCLES", "NO EXCUSES"],
     timesSq: ["FUTURE HOME OF", "TIMES SQUARE-ISH", "opening: soon™ · lights: many"],
-    midtown: ["BROADWAY", "MIDTOWN — UNDER CONSTRUCTION", "(the theatre district is rehearsing)"],
+    midtown: ["BROADWAY", "MIDTOWN — UNDER CONSTRUCTION", "(the theater district is rehearsing)"],
     hoarding: ["COMING SOON", "probably a bank"],
     park: ["DEAD BATTERY PARK", "est. a long time ago · still no charge"],
     green: ["KUGEL GREEN"],

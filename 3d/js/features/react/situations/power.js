@@ -13,10 +13,10 @@ export const ROWS = [
       ask: "My nephew Shmerel bid on the paving contract. You're on the Board's good side. One word from you? And that parking thing of yours stays… lost.",
       choices: [
           { key: "yes", label: "🤝 \"Consider it done\"", say: "THAT'S my girl. Shmerel paves like an angel. A slow angel.", flags: { mayor: "yes" }, marks: { crooked: 2 } },
-          { key: "no", label: "🤗 \"I'd rather not, Your Honour\"", stance: "kind",
+          { key: "no", label: "🤗 \"I'd rather not, Your Honor\"", stance: "kind",
             ok: { say: "No hard feelings! (There are feelings. Small ones. Paved over.)", flags: { mayor: "no" } },
             no: { say: "…I'll remember that. I remember EVERYTHING. Ask my wife.", flags: { mayor: "no" } } },
-          { key: "bribe", label: "🫵 \"That's a bribe, Your Honour\"", stance: "blunt",
+          { key: "bribe", label: "🫵 \"That's a bribe, Your Honor\"", stance: "blunt",
             ok: { say: "A BRIBE? It's a… favour. A favour with a hat on. Forget I called.", flags: { mayor: "no" } },
             no: { say: "Who said bribe? Did you hear bribe? Nobody said bribe. Goodbye.", flags: { mayor: "no" } } },
       ] },

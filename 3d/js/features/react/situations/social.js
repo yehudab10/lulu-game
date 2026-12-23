@@ -44,7 +44,7 @@ export const ROWS = [
       hook: F => `Psst. Got a minute? It's about ${n_(F.secret().about)}.`,
       ask: F => `You heard something about ${n_(F.secret().about)}. Don't make the face — I can tell. Spill.`,
       choices: [
-          { key: "kept", label: "🤐 \"Heard nothing\"", say: "Nothing. Sure. Nothing is my favourite thing to hear. (It isn't.)", secret: "kept", owe: { $from: 1 } },
+          { key: "kept", label: "🤐 \"Heard nothing\"", say: "Nothing. Sure. Nothing is my favorite thing to hear. (It isn't.)", secret: "kept", owe: { $from: 1 } },
           { key: "tell", label: "🗣️ Tell them", say: F => `NO. ${n_(F.secret().about)}? Oh, I'm going to enjoy this.`, secret: "told", marks: { wild: 1, trusted: -1 } },
           { key: "warn", label: "🤗 Go warn them instead", say: "Warn them? What are you, a saint? Fine, fine. Keep your secrets.", secret: "warned", owe: { $about: 1 }, marks: { trusted: 1 }, witness: ["$about"] },
           { key: "use", label: "😏 Keep it — and let them know you know", say: "Ooh. You're a dangerous one. I like you. I'm scared of you, but I like you.", secret: "used", owe: { $about: 1 }, marks: { crooked: 1, feared: 1 }, witness: ["$about"] },

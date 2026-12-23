@@ -71,12 +71,12 @@ export const RECIPES = {
     pesachPrep: {
         kerb: 0.35,
         ima: () => "Pesach cleaning! 🧹 If you find chametz in the car, it's YOURS to deal with.",
-        lulu: () => "🧹 Every kerb in town is piled high. Pesach cleaning is a contact sport.",
+        lulu: () => "🧹 Every curb in town is piled high. Pesach cleaning is a contact sport.",
     },
     erevPesach: {
         groups: ["chametz"], burn: 0.25,
         ima: () => "Erev Pesach! 🔥 Abba's taking the last of the chametz to the burning. Everything else is KOSHER FOR PESACH. Don't touch anything.",
-        lulu: () => "🔥 The whole neighbourhood's out burning their chametz. The fire department's here too. Of course they are.",
+        lulu: () => "🔥 The whole neighborhood's out burning their chametz. The fire department's here too. Of course they are.",
     },
     pesach: { windows: "candles", ima: () => "Chag Kasher V'Sameach! 🫓 Matzah, matzah, and — surprise — more matzah." },
     lagBaomer: {

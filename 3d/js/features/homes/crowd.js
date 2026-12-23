@@ -221,6 +221,16 @@ export function startCrowd(T, def, homes, opts = {}) {
     C.stats.peds = C.peds.length;
     return true;
 }
+/** Which homes are lived in has changed (one bought, sold, claimed): the porch people of a home that isn't any more go in, everybody else on
+ *  the street carries on. (ci/polish-home: it stopped the crowd and started another: every figure baked again, every walker
+ *  somewhere else, a few seconds after she had come to town, because the family's house and hers say so then.) → how many went in */
+export function crowdHomesNow(homes) {
+    const ids = new Set(homes.map(h => h.id)), stays = p => !p.home || p.home.id == null || ids.has(p.home.id), n = C.peds.length;
+    C.homes = homes; C.peds = C.peds.filter(stays); C.stats.peds = C.peds.length;
+    if (C.kids) C.kids = C.kids.filter(stays);
+    for (const a of C.anchors) if (a.ped && !stays(a.ped)) { a.ped = null; a.t = 0; }
+    return n - C.peds.length;
+}
 export function stopCrowd() {
     if (C.kidsLoop) { try { C.kidsLoop.stop(); } catch (e) { /* gone */ } C.kidsLoop = null; }
     for (const r of Object.values(C.rigs)) r.dispose();

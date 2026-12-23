@@ -50,7 +50,7 @@ const ROOMS = {
                 "The bunk's great. Better than my couch. Don't tell my wife.",
                 "Feldman lets me do the crossword. I'm stuck on 'speed limit', six letters.",
                 "They let me out Thursdays for bingo. I always win. I think they rig it. For me."] },
-            { id: "coffee", x: 4.0, z: -2.2, label: "☕ The coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tyre. A warm tyre.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
+            { id: "coffee", x: 4.0, z: -2.2, label: "☕ The coffee machine", emoji: "☕", color: "#5d4037", lines: ["*gurgle* It smells like a tire. A warm tire.", "A sticky note: 'DECAF IS A LIE'.", "It's been brewing since the Clinton administration."] },
             { id: "board", x: 1.6, z: -2.6, label: "📋 The MOST WANTED board", emoji: "📋", color: "#bf360c", lines: ["#2: Whoever keeps honking at the geese.", "#3: A minivan with 'BABY ON BOARD' and no baby. Suspicious.", "#1 is a photo of a very slow truck. 'WANTED: TO MOVE OVER'."] },
         ],
     },

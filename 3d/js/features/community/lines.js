@@ -164,7 +164,7 @@ export const NOTHING_BY = {
     chaverim: "\"You're on FOOT. We fix cars. …Want us to look at your shoes?\"",
     hatzalah: "\"Not a scratch? Then why are you calling? …Eat something.\"",
     shomrim: "\"Nothing suspicious? In LAKEWOOD? Keep looking. It's out there.\"",
-    shomrimRoad: "\"Shomrim patrols the NEIGHBOURHOOD. This is a highway. …Call us from town. We're ALWAYS in town.\"",
+    shomrimRoad: "\"Shomrim patrols the NEIGHBORHOOD. This is a highway. …Call us from town. We're ALWAYS in town.\"",
     police: NOTHING,
 };
 /** What the dispatcher says when she calls (in a town / out on the road). Lines name the town (common.js local()). */

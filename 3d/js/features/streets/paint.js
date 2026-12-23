@@ -307,7 +307,7 @@ registerState("streetsPaint", {
             updateDriving(dt, {}, false, { steer: clamp(-diff * 2.6, -1, 1), throttle: car.speed < 11 ? 0.6 : 0, brake: 0, handbrake: false, analog: true });
             if (car.s > g.s + HALF + 4.5 || P.tt > 3.2) {
                 B.inDoor = 0.06;
-                luluSays(pick(["Ooh, I LOVE this colour!", "New car, who dis?", "Officer? Never met her."]), true);
+                luluSays(pick(["Ooh, I LOVE this color!", "New car, who dis?", "Officer? Never met her."]), true);
                 setState("playing");
             }
         }

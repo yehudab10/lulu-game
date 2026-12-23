@@ -664,7 +664,7 @@ if (typeof document !== "undefined") document.addEventListener("click", e => {
 // ── 📱 the group chat pin (read-only, mutable — "put it away": never a pop-up, no badge buzz) ──
 function chatHtml() {
     const M = chatNow();
-    const head = `<div class="lp-note">🥯 <b>${esc(SO.CHAT.name)}</b> · the neighbourhood group chat (read-only — you were added by your mother)</div>`;
+    const head = `<div class="lp-note">🥯 <b>${esc(SO.CHAT.name)}</b> · the neighborhood group chat (read-only — you were added by your mother)</div>`;
     const body = M.length ? M.map(m => { const P = person(m.who); return `<button class="btn lp-row rx-chat"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${esc(m.text)}</small></span></button>`; }).join("")
         : `<p class="lp-empty">Nobody's talking about you. Yet.</p>`;
     return head + body + `<button class="btn lp-row" id="rxMute"><span class="lp-tx"><b>${S.mute ? "Unmute the group" : "🔕 Mute the group"}</b><small>${S.mute ? "it'll show in Messages again" : "it goes away from Messages; Who knows you keeps a way back"}</small></span></button>`;

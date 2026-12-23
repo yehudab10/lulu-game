@@ -53,13 +53,13 @@ export const COP_BARK = ["END OF THE ROAD, LULU!", "PULL OVER!", "Nowhere to run
 
 // PAINT & PRAY (Moishe runs it)
 export const PAINT_HELLO = [
-    "Welcome to Paint & Pray! You paint, I pray the cops are colour-blind.",
-    "New colour, new you, no questions. Questions cost extra.",
+    "Welcome to Paint & Pray! You paint, I pray the cops are color-blind.",
+    "New color, new you, no questions. Questions cost extra.",
     "Drive in, hold still, think innocent thoughts.",
     "Another 'misunderstanding'? Sit tight, sweetheart.",
 ];
 export const PAINT_DONE = [
-    "Fresh coat! Your own MOTHER wouldn't recognise it.",
+    "Fresh coat! Your own MOTHER wouldn't recognize it.",
     "Like it never happened. Which, officially, it didn't.",
     "That'll be a mitzvah — and the coins. Mostly the coins.",
     "Drive safe! Or at least drive AWAY.",
@@ -75,7 +75,7 @@ export const PAINT_COLORS = [
     { name: "Lime Alibi", body: "#9CCC65", light: "#DCEDC8", dark: "#558B2F" },
     { name: "Bubbe's Plum", body: "#8E24AA", light: "#CE93D8", dark: "#4A148C" },
     { name: "Sunset Orange", body: "#FB8C00", light: "#FFCC80", dark: "#E65100" },
-    { name: "Grey-Matter Grey", body: "#78909C", light: "#B0BEC5", dark: "#37474F" },
+    { name: "Gray-Matter Gray", body: "#78909C", light: "#B0BEC5", dark: "#37474F" },
 ];
 
 // smashable props
@@ -101,7 +101,7 @@ export const FAMILY_TEXTS = [
     { from: "Avigail", emoji: "💅", msg: "omg are u on the NEWS rn?? 📺 the helicopter angle is NOT flattering" },
     { from: "Heshy", emoji: "🏊", msg: "Bro. Was that you on the highway? With the cops? Legend. Also don't tell Ima I said that." },
     { from: "Uncle Burry", emoji: "🧔", msg: "Kid, I know a guy who paints cars. Paint & Pray. Tell Moishe I sent you." },
-    { from: "Ima", emoji: "👩", msg: "The neighbours are asking why there's a fruit stand on our lawn. Lulu. LULU." },
+    { from: "Ima", emoji: "👩", msg: "The neighbors are asking why there's a fruit stand on our lawn. Lulu. LULU." },
 ];
 
 // Shmuel's Chop Shop

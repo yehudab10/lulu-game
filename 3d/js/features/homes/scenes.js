@@ -107,7 +107,7 @@ export const SCENES = {
         hush: 0.55,
         caught: { boy: "play", girl: "play" },
         ambient: { "*kid": ["*SKREEEEK*", "*scraaape* ...that was a B.", "*SKREEE-onk* Morah says I'm IMPROVING."], mom: ["Beautiful, sweetie! ...*covers ears*", "From the TOP. Gently. GENTLY."],
-            dad: ["I'm so proud. *muffled*", "The neighbours called. They also said beautiful."], bubbe: ["Like Itzhak Perlman! ...if he was in pain."], dog: ["*howls along*"], cat: ["*leaves the room*"] },
+            dad: ["I'm so proud. *muffled*", "The neighbors called. They also said beautiful."], bubbe: ["Like Itzhak Perlman! ...if he was in pain."], dog: ["*howls along*"], cat: ["*leaves the room*"] },
         squeak: true,
         stage(S) {
             const kid = S.cast.find(k => k === "boy" || k === "girl");
@@ -530,7 +530,7 @@ export const SCENES = {
         door: { who: ["dad", "mom", "bubbe", "zeidy"], lines: [["Chag sameach! \"Kol dichfin\" — all who are hungry, come and eat! We MEAN it. Come in!"]], invite: true },
         caught: { "*": "shabbosGuest" },
         task: "afikoman",
-        guest: ["Chag sameach! You're just in time for the four questions. Mendy's been practising for WEEKS.", "Have more matzah. Pesach is a marathon, not a sprint.", "The afikoman's hidden somewhere. The kids are VERY motivated."],
+        guest: ["Chag sameach! You're just in time for the four questions. Mendy's been practicing for WEEKS.", "Have more matzah. Pesach is a marathon, not a sprint.", "The afikoman's hidden somewhere. The kids are VERY motivated."],
         treat: "a piece of shmurah matzah and charoses (Bubbe's recipe)",
         cholent: "none",
         ambient: { dad: ["And so we tell the story... ALL of it.", "Who's leaning? Everybody lean!"], zeidy: ["When we left Mitzrayim— well, not ME personally—"], "*kid": ["Ma nishtana halaila hazeh...!", "Did the cup go down? I think the cup went DOWN!"], bubbe: ["Eat slowly, it's matzah, it's not going anywhere."] },

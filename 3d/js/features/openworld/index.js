@@ -740,7 +740,7 @@ const X = {
         emit("stat", { id: "owSnaps", n: 1 });
     },
 };
-const SNAP_LINES = ["For the group chat.", "Bubbe will want a print.", "That's going on the fridge.", "Ugh, my eyes were closed. Good enough.", "Influencer behaviour."];
+const SNAP_LINES = ["For the group chat.", "Bubbe will want a print.", "That's going on the fridge.", "Ugh, my eyes were closed. Good enough.", "Influencer behavior."];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /** Every rAF (paused or not): the host's clock checks, entering / leaving games, results, markers. */

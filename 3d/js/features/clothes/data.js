@@ -207,7 +207,7 @@ SHOPS.jfk = {
     poor: ["Ah. You're a little short. A little a lot. Come back when you've sold a house."],
     owned: ["You already own this! You have taste AND money. Rare."],
     tried: ["The fitting room has velvet walls. Also a chair. Also a smaller chair for the bag."],
-    other_lines: ["I'll take one in every colour. My jet has a closet.", "Is this duty free? …It's NOT? Then I'll take two, out of spite.",
+    other_lines: ["I'll take one in every color. My jet has a closet.", "Is this duty free? …It's NOT? Then I'll take two, out of spite.",
         "I'm on a layover. Nine hours. I've bought four coats."],
     counter: { label: "💬 Chat at the counter", sign: "MAISON DE GELT\nno refunds · no exchanges\nno touching the bag" },
     wall2: { label: "🖼️ The price list", lines: ["A price list in gold ink. The prices are also in gold ink. Ima would faint.",

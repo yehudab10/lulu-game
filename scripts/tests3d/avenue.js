@@ -10,7 +10,7 @@ module.exports = {
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
-    await t.L(`import("./js/features/homes/avenue.js").then(m => { window.__av = m; })`);
+    await t.L(`Promise.all([import("./js/features/homes/avenue.js"), import("./js/features/homes/crowd.js")]).then(([m, c]) => { window.__av = m; window.__crowd = c.C; })`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.freeze(true), window.__hr = h => (ctx.atmos.debug.time(ctx.daytime.clockFor(h)), 1), window.__pp = () => ctx.homes.debug.CR.peds.filter(p => p.av), true)`);
@@ -42,6 +42,10 @@ module.exports = {
         t.check("the school kids: none at noon, out at four", kn === 0 && k2 > 0, `${kn} → ${k2} (${kids})`);
       }
     }
+    // a house bought / claimed: the street doesn't start over (it did: every figure baked again, every walker somewhere else — ci/polish-home)
+    const rf = await g(`(() => { const P = [...window.__crowd.peds], a = P.filter(p => p.home).length, id = (P.find(p => p.home) || { home: {} }).home.id; const G = window.__crowd.group, off = id ? ctx.homes.claim(x => x === id ? "test" : null) : () => {}; ctx.homes.refresh(); const Q = window.__crowd.peds; off();
+      return { same: window.__crowd.group === G, walkers: P.filter(p => !p.home).every(p => Q.includes(p)), gone: !Q.some(p => p.home && p.home.id === id), left: P.length - Q.length, porch: a }; })()`);
+    t.check("a home changes hands: only its own porch empties, everybody else on the street stays where they are", rf.same && rf.walkers && rf.gone && rf.left > 0 && rf.left < 6, JSON.stringify(rf));
     // the clock alone: one person, the same second twice; steps no longer than she walks
     const pure = await g(`(() => { const P = __pp(), a = {}, b = {}; let same = true, jump = 0; for (const p of P.slice(0, 60)) { for (let k = 0; k < 40; k++) { const T = 1000 + k * 7.31; __av.avenueAt(p, T, a); __av.avenueAt(p, T, b); if (a.x !== b.x || a.z !== b.z) same = false; __av.avenueAt(p, T + 0.1, b); if (a.act !== "in" && b.act !== "in") jump = Math.max(jump, Math.hypot(a.x - b.x, a.z - b.z)); } } return { same, jump: +jump.toFixed(2) }; })()`);
     t.check("where they are is the clock alone, and nobody jumps", pure.same && pure.jump < 0.3, JSON.stringify(pure));

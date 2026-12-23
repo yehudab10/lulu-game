@@ -42,7 +42,7 @@ export const CONTEXTS = [
         lines: ["*the lampshade goes on* — \"A LAMP! Best costume on the block!\" A Bubbe gives her a hamantasch. For the LAMP.", "*Purim lamp* — three kids follow her chanting \"LAMP! LAMP!\""] },
     // 🍂 the blower clears a family's front walk (they owe her a favour — the walk gets messy again with the next wind)
     { id: "blowerWalk", label: "🍂 Clear their front walk", fx: "DRY", items: ["blower"], where: "street", near: "porch", do: "clearWalk",
-        lines: ["*VRRRM* — the {family}' walk, spotless. A voice from the window: \"Lulu?! …the LEAVES! Gone! You're an angel.\"", "*blows the {family}' steps clean* — Mr. {fam1} comes out in his slippers. \"Now THAT'S a neighbour.\""] },
+        lines: ["*VRRRM* — the {family}' walk, spotless. A voice from the window: \"Lulu?! …the LEAVES! Gone! You're an angel.\"", "*blows the {family}' steps clean* — Mr. {fam1} comes out in his slippers. \"Now THAT'S a neighbor.\""] },
     // 🍂 after the rain: blow-dry herself (the rain flies off — she's dry, the street laughs)
     { id: "blowerDry", label: "🍂 Blow-dry yourself", fx: "DRY", items: ["blower"], where: "street", when: "wet", do: "line",
         lines: ["*points the blower at herself* — *FWOOSH* …dry. Mostly. Her hair is now a SCULPTURE.", "*VRRRM* — the rain flies off her in a spray. A man under an awning: \"…can I borrow that?\""] },
@@ -53,7 +53,7 @@ export const CONTEXTS = [
     { id: "trophyPlate", label: "🏆 Read the plate", fx: "SHOW", items: ["trophy"], where: "street", near: "plate", do: "readPlate", lines: ["*reads the plate*"] },
     // 🛒 Gelt Street's carts (wallst): the broom sweeps round a cart (the vendors remember) · a cold seltzer for the vendor
     { id: "broomCart", label: "🧹 Sweep round {vendor}'s cart", fx: "SWEEP", items: ["broom"], where: "street", near: "vendor", do: "cartSweep",
-        lines: ["*sweeps round {vendor}'s cart* — \"Look at this! A girl with a BROOM on Gelt Street! The bankers walk past the mess for YEARS.\"", "*sweeps the kerb by the cart* — {vendor} leans over: \"For that? The next one's with a SMILE. A big one.\""] },
+        lines: ["*sweeps round {vendor}'s cart* — \"Look at this! A girl with a BROOM on Gelt Street! The bankers walk past the mess for YEARS.\"", "*sweeps the curb by the cart* — {vendor} leans over: \"For that? The next one's with a SMILE. A big one.\""] },
     { id: "seltzerCart", label: "🍾 A cold seltzer for {vendor}", fx: "GIVE", items: ["seltzer"], where: "street", near: "vendor", do: "cartSeltzer",
         lines: ["*pours {vendor} a seltzer* — \"Since SIX I'm yelling! You're a lifesaver. …don't tell the coffee cart.\"", "*a spritz of seltzer in a paper cup* — {vendor}: \"Ahh. THAT'S Brooklyn water. You're all right, kid.\""] },
     // 🧴 Kugel Acres (farm): mist the tilled beds — Yankel nods
@@ -68,7 +68,7 @@ export const CONTEXTS = [
     { id: "foodPigeons", label: "{e} Feed the pigeons", fx: "CRUMBS", items: ["rugelach", "kugel"], where: "street", near: "pigeons", do: "feedPigeons", consume: true,
         lines: ["*crumbles the {item}* — forty pigeons arrive from NOWHERE. She is their queen now.", "*one crumb* …the pigeons have formed a LINE. An orderly line. In Brooklyn."] },
     { id: "blowerPile", label: "🍂 Blow the leaf pile", fx: "BLOW", items: ["blower"], where: "street", near: "leafPile", do: "kickPile",
-        lines: ["*VRRRRM* — the neighbour's raked pile is now the WHOLE street's pile. Sorry, Mr. Feldman!"] },
+        lines: ["*VRRRRM* — the neighbor's raked pile is now the WHOLE street's pile. Sorry, Mr. Feldman!"] },
     { id: "pinPile", label: "🪵 Flatten the leaf pile", fx: "BONK", items: ["rollingpin"], where: "street", near: "leafPile", do: "kickPile",
         lines: ["*rolls the leaf pile flat* …a leaf pancake. Nobody asked for a leaf pancake."] },
     { id: "blowerProtest", label: "🍂 Blow their flyers", fx: "BLOW", items: ["blower"], where: "street", near: "protest", do: "line",
@@ -80,7 +80,7 @@ export const CONTEXTS = [
     { id: "panLatke", label: "🍳 Flip a latke", fx: "FLIP", items: ["pan"], where: "street", near: "stall", when: "chanukah", do: "line",
         lines: ["*FLIP* — a latke, off the stall's griddle, a perfect double turn, back in the pan. The stall lady: \"…you're HIRED.\""] },
     { id: "broomPesach", label: "🧹 Sweep for Pesach", fx: "SWEEP", items: ["broom"], where: "street", when: "pesachPrep", do: "line",
-        lines: ["*sweeps the kerb for Pesach* — every Bubbe on the block nods. One brings her a second broom. \"For the CORNERS.\""] },
+        lines: ["*sweeps the curb for Pesach* — every Bubbe on the block nods. One brings her a second broom. \"For the CORNERS.\""] },
     { id: "chickenChani", label: "🐔 Squeak for Chani", fx: "SQUEAK", items: ["chicken"], where: "street", near: "fayge", do: "line",
         lines: ["*SQUEAK* — Chani laughs so hard she falls over. \"AGAIN!\" (Fayge: \"…you're babysitting tonight. You did this.\")"] },
     { id: "challahFriday", label: "🍞 Give Fayge the challah", fx: "GIVE", items: ["challah"], where: "street", near: "fayge", when: "friday", do: "line", consume: true,

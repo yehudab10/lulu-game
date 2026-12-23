@@ -54,7 +54,7 @@ export const KEEP_BY = {
     plumber: ["forty spare keys, every one labelled \"SPARE\"", "a golden plunger. A TROPHY. \"Plumber of the Year, 2011\""],
     electrician: ["a fuse from 1952 in a velvet box", "a sketch of the house's wiring that only he understands"],
     contractor: ["the deed to a parking spot", "a drawing: \"the extension — PHASE 9\""],
-    accountant: ["receipts. Sorted. By COLOUR.", "a framed tax refund cheque for $3.12"],
+    accountant: ["receipts. Sorted. By COLOR.", "a framed tax refund check for $3.12"],
     teacher: ["a shoebox of confiscated yo-yos", "an apple from a student. Wax. Twenty years old."],
     musicTeacher: ["a tuning fork in a velvet case", "a recital program from 1988: \"…and on piano, a very nervous Rivky\""],
     weddingBand: ["a set list: every song is \"Od Yishama\"", "a business card from every hall in Brooklyn"],
