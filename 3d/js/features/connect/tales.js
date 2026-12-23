@@ -76,6 +76,12 @@ export const TALES = [
     e("bunkerCousin", "bunker:cousin", x => x.how === "bath", 2, "put {her} cousin Hershel in the only bathroom", {
         street: ["Your cousin Hershel lives in your BATHTUB? He told me himself. He's very happy. He says the acoustics."], ima: ["Hershel called. From the bath. He says people knock. He's never had so many visitors."] }, { saw: ["gold"], marks: { kind: 1 } }),
     e("bunkerNapkin", "bunker:sold", x => x.how === "on", 1, "honored a napkin", { shop: ["A man bought a bed in your hole on a NAPKIN and you let him in? Do you take napkins here too? No reason."] }, { saw: ["gold"], marks: { kind: 1, trusted: 1 } }),
+    // ── 🖼️ the art gallery on Broadway (features/gallery) ──
+    e("artBought", "gallery:bought", x => x.price >= 2000 && !["ext", "ficus", "bench"].includes(x.id), 2, "bought a painting from that place with the potato", {
+        ima: ["{n} coins for a PICTURE? Your cousin draws. She draws for FREE. She draws on the wall, but still.", "You bought art. Fine. It's nice to have something to dust."], street: ["Is it true what you paid for that picture? My husband paints. He paints garages. He'd do you a garage."],
+        food: ["You paid {n} for a painting? Here. A napkin. I spilled on it myself. For you, four."], money: ["Art. We have a column for that. It's called \"other.\""], bar: ["Somebody says you bought a picture upside down. No, YOU were fine. The picture."] }, { v: x => ({ n: Math.round(x.price).toLocaleString("en-US") }), not: ["nuGallery"] }),
+    e("artExt", "gallery:bought", x => x.id === "ext", 2, "bought a gallery's fire extinguisher as art", {
+        ima: ["A fire extinguisher. For three thousand. We have one. It's under the sink. It's ALSO red."], law: ["The gallery on Broadway has no fire extinguisher. They say it's in your living room. With a lamp on it."], street: ["You bought the fire extinguisher?! …I always liked that one."] }, { not: ["nuGallery"] }),
     // ── 😈 her terrible businesses (features/evil): what the street saw of them ──
     e("evilRaid", "evil:end", x => x.how === "raid", 3, "ran {name} until somebody came with a notebook", {
         street: ["That was YOU? I bought two! I gave one to my mother-in-law! …Is it bad that I'd buy a third?"], ima: ["A lady with a notebook was here. She asked what my daughter does. I said, she's in BUSINESS. She wrote it down.", "You had a shop, and you didn't tell me, and it was a CRIME. The shop I could have told Mrs. Glick about."],
@@ -293,6 +299,12 @@ export const TALES = [
     s("cooked", "homeCooked", 1, "cooked a real supper", { ima: ["You COOKED? And nobody called the fire department? I'm so proud I could sit down."], street: ["What were you cooking? I smelled it from my porch. I stood there. For a while."] }),
     e("dayHome", "decor:dinner", x => !!x.first, 1, "sat down to dinner with {her} family", { street: ["Your mother told me: you came home for DINNER. Sat down. Ate. My son eats over the sink."], food: ["Your mother was in. She says you had supper at home last night. She said it to everybody on the line."] }, { saw: ["ima", "rubin"], marks: {} }),
     s("simcha", "purposeSimchas", 1, "danced at the family simcha", { street: ["You danced at the simcha! They had to move a TABLE!"], ima: ["Everybody asked who's the girl who danced. I said, that's mine. I took credit for the feet."] }, { saw: ["gold"], marks: {} }),
+    // ── 📦 the raid (features/computer/raid.js) ──
+    e("raided", "computer:raid", x => x.stage === "taken", 3, "had the Bureau carry {her} computer out of the house", {
+        street: ["They took your computer in a CRATE? I saw the crate. I said to my husband, that's a good crate.", "Two agents, one toaster. The whole block is hiding its blenders."], shop: ["I heard they labeled a toaster. I put mine in the closet. Just until it's over."],
+        food: ["They came to you at breakfast? With a crate? And your mother gave them SOUP? That's a woman."], bar: ["Quiet week for you, huh. No computer. Read a book. We have one. It's holding up the table."],
+        law: ["The Bureau, huh. They labeled our coffee machine once. We never got over it."], money: ["We saw nothing on your account about a computer. Officially. Unofficially: a TOASTER?"] }, { saw: ["ima"], not: ["luluHome"] }),
+    e("raidDoor", "computer:raid", x => x.stage === "door", 2, "shut the door on two agents and a crate", { street: ["You shut the door on them? On their FACE? They stood there with the crate for ten minutes. I brought out chairs."], bar: ["You closed the door on the Bureau. Sit. No, that stool. That's the good stool."] }, { not: ["luluHome"] }),
     s("shabbos", "shabbosMade", 2, "made it home before candle-lighting", { ima: ["You came home on TIME for Shabbos. I looked at the clock. I looked at you. I looked at the clock."] }),
 ];
 

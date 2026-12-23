@@ -43,7 +43,9 @@ module.exports = {
     const stand = (x, z) => g(`(() => { const f = ctx.foot.pos; f.set(${x}, 0.05, ${z}); ctx.foot.obj.position.copy(f); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
     const ped = `(ctx.homes.debug.CR.peds || []).filter(p => p.type !== "dog" && p.kind !== "bike" && p.x != null)`;
     const byPed = async () => { const p = await g(`(() => { const p = ${ped}.sort((a, b) => Math.hypot(a.x - ctx.foot.pos.x, a.z - ctx.foot.pos.z) - Math.hypot(b.x - ctx.foot.pos.x, b.z - ctx.foot.pos.z))[0]; return p ? [p.x + 3.5, p.z + 1] : null; })()`); if (p) await stand(...p); return !!p; };
-    const shown = txt => g(`[...document.querySelectorAll(".fbub")].some(b => !b.classList.contains("calm-off") && b.textContent.includes(${JSON.stringify(txt)}))`);
+    /** Everybody within 12 m is somewhere else (the crowd's own list: they stroll on from there). */
+    const alone = () => g(`(() => { const f = ctx.foot.pos; for (const p of ctx.homes.debug.CR.peds || []) if (p.x != null && Math.hypot(p.x - f.x, p.z - f.z) < 12) { p.x += 60; } return true; })()`);
+    const shown = txt => g(`[...document.querySelectorAll(".fbub")].some(b => !b.classList.contains("calm-off") && b.textContent.toLowerCase().includes(${JSON.stringify(txt.toLowerCase())}))`);
 
     await step("the hand chip", async () => {
       await g(`(${D}.clear(), true)`); await t.frames(8);
@@ -62,10 +64,11 @@ module.exports = {
       const r = await g(`${I}.use()`);
       const line = await g(`(ctx.foot.say = ctx.foot.__s0, (window.__said[0] || "").replace(/\\*[^*]*\\*/g, "").replace(/^[\\s—…]+/, "").trim().slice(0, 14))`);
       await t.frames(3);
+      const said = !!line && await shown(line), up = await g(`[...document.querySelectorAll(".fbub")].map(b => b.className + ": " + b.textContent)`);      // (now: four more questions to the page and its two seconds are over)
       t.check("SQUEAK", r && r.verb === "SQUEAK", JSON.stringify(r));
       t.check("…the people near her turn to look (not just a line)", (await g(`${D}.R.lastStare && ${D}.R.lastStare.n`)) > 0 && (await g(`${ped}.some(p => p.lookAtT > 0 && (p.pointT > 0 || p.waveT > 0))`)), JSON.stringify(await g(`${D}.R.lastStare`)));
       t.check("…the block remembers (a react deed)", (await g(`ctx.react.debug.S.deeds.length`)) === d0 + 1 && (await g(`ctx.react.debug.S.deeds.slice(-1)[0].k`)) === "prop:squeak");
-      t.check("…her line is SHOWN (answers her press — never rationed away)", !!line && await shown(line), line);
+      t.check("…her line is SHOWN (answers her press — never rationed away)", said, line + " · " + JSON.stringify(up));
       await t.frames(8); await shot("2-chicken-stare");
       await g(`${I}.use()`);
       t.check("…a second squeak the same day isn't a second deed", (await g(`ctx.react.debug.S.deeds.length`)) === d0 + 1);
@@ -87,7 +90,8 @@ module.exports = {
 
     await step("a loss takes a second press", async () => {
       await g(`(${D}.clear(), ${I}.add("rugelach", null, false), ctx.G.hearts = Math.max(1, ctx.G.maxHearts - 1), true)`);
-      await stand(0, 0); await t.frames(2);
+      // (alone on the street: somebody strolled past (0, 0), and with a neighbor in reach the press offers it to THEM, as it should)
+      await stand(0, 0); await alone(); await t.frames(2);
       const a = await g(`${I}.use()`);
       await t.frames(8);
       t.check("rugelach when she's hurt: the first press only holds it out", a && a.verb === "ARM:EAT" && (await g(`${I}.bag`)).length === 1, JSON.stringify(a));

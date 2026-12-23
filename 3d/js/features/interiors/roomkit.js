@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
 import { TC } from "../../core/testclock.js";
 import { makeSet } from "../../core/sets.js";
+import { keep } from "../../core/kept.js";
 import { shade } from "./ground.js";
 import { npcPatch } from "../lulu/npc.js";
 import { KITLIST } from "./kitlist.js";
@@ -79,7 +80,7 @@ export function specOf(o, m) {
 let dot = null;
 /** A mesh nobody sees that asks for that shader. */
 export function twin(s) {
-    if (!dot) { dot = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dot.needsUpdate = true; }
+    if (!dot) { dot = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dot.needsUpdate = true; keep(dot, "roomkit"); }
     const m = s.t === "s" ? new THREE.MeshStandardMaterial() : new THREE.MeshBasicMaterial();
     m.side = s.side; m.vertexColors = !!s.vc; m.transparent = !!s.tr; if (s.bl != null) m.blending = s.bl; if (s.at) m.alphaTest = 0.5;
     if (s.tm === 0) m.toneMapped = false; if (s.fog === 0) m.fog = false; if (s.flat) m.flatShading = true;
@@ -146,7 +147,7 @@ function kitTick() {
         if (p) { if (!p.isReady()) return; const t = performance.now(); p.getUniforms(); p.getAttributes(); try { draw(o); } catch (e) { console.warn("[roomkit]", e); } KIT.ms = Math.max(KIT.ms, performance.now() - t); }
         KIT.linked++; return;
     }
-    for (const o of list) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
+    for (const o of list) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.skeleton) o.skeleton.dispose(); }      // (a skeleton has a small texture of its own)
     list.length = 0; if (set) set.dispose(); set = null;
     const M = MORE.shift(); if (M) { LIST = M.specs; spots = M.spots; day = M.day; KIT.at = KIT.linked = 0; } else { LIST = NONE; KIT.done = true; }
 }
