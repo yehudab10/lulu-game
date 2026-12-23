@@ -53,7 +53,12 @@ answers · City Hall in both towns · American spelling in 215 files, tests' pat
 old and new sentence) · lift → elevator · ‹ is the one way back · "Tops + coats · 5" read as a price, now (5).
 **A second-hour player:** leads told her a place exists; nobody WANTED anything from there. `connect/favors.js`: eight favors, on the Map and Ima's list.
 
+**Tests (2026-12-23):** the close set, 137 files: 134 green at once; `appslang` = the apps manual, written again (green); `highlifepenthouse` passed alone;
+`abroadstow` failed one run in three on main too (the test's half ticket), fixed, 5 of 5. The set ran on 87a0a29a; after it only spelling,
+`scripts/american.js` + the guard, the manual and that test. **Not judged by eye:** Mrs. Zilber's later answers, the `storefront` owner, the auction's new camera.
+
 ## HAND-OVER (for the next session)
+Not on main yet: `scripts/land.sh` was refused by the session's permission check; the coordinator has the commit. Start from `main` once it's in.
 **How it works:** connect = `tales.js` what she did · `leads.js` where she's never been · `favors.js` who needs something from there · `standing.js` who
 depends on her · `list.js` Ima's list · `talk.js` the engine (`TUNE`, `VOICES`) · `data.js` rows with a consequence. Landlady = `people.js` / `posts.js` /
 `rival.js` the words, `rules.js` the numbers, `jobs.js` the hands-on, `index.js` the engine. Nothing pays coins.
