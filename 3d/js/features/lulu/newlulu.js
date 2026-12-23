@@ -36,7 +36,7 @@ export function newLulu(template, clips, key, opts, dresser) {
 }
 /** → her model for a picture: close-up shapes, standing easily, the skirt hung */
 export async function still(template, clips, key, colors) {
-    const p = newLulu(template, clips, key, { colors }, colors && colors.Top ? null : ctx.clothes ? ctx.clothes.dress : null), d = p.doll; await loadShapes((d.look || lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: p.hair, colors })).parts.map(q => q[0]).filter(q => !q.startsWith("job:")), 0);
+    const p = newLulu(template, clips, key, { colors }, colors && colors.Top ? null : ctx.clothes ? ctx.clothes.dress : null), d = p.doll; await loadShapes((d.look || lookOf(ctx.clothes ? ctx.clothes.current() : {}, { hair: p.hair, colors })).parts.map(q => q[0]).filter(q => !q.startsWith("job:") && !q.startsWith("jw:")), 0);
     await new Promise(r => setTimeout(r, 0)); d.lod(0); d.face(0, 8); p.obj.updateMatrixWorld(true); p.cloth(0.03); return p.obj;
 }
 // ── every frame, before she is drawn ──
