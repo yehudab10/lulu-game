@@ -227,7 +227,9 @@ const SRC = String.raw`
             // (where her car + the vehicles near the lens stood: a flat picture is usually one of them — along / across the line her car faces)
             const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h), rel = o => [+((o.x - c.pos.x) * fx + (o.z - c.pos.z) * fz).toFixed(1), +((o.x - c.pos.x) * fz - (o.z - c.pos.z) * fx).toFixed(1)];
             const near = ((ctx.traffic && ctx.traffic.cars) || []).map(v => ({ k: v.kind, at: rel(v), h: +(v.h - c.h).toFixed(2), hit: v.hit ? 1 : 0, vis: v.obj && v.obj.visible ? 1 : 0 })).filter(v => Math.hypot(v.at[0], v.at[1]) < 20);
-            return ", car " + JSON.stringify({ at: P(c.pos), s: Math.round(c.s), d: +(c.d || 0).toFixed(1), h: +c.h.toFixed(2), v: +c.speed.toFixed(1), ride: (ctx.rides && ctx.rides.id) || "", cam: rel(camP) }) + " near " + JSON.stringify(near); })() + ")", "flat");
+            return ", car " + JSON.stringify({ at: P(c.pos), s: Math.round(c.s), d: +(c.d || 0).toFixed(1), h: +c.h.toFixed(2), v: +c.speed.toFixed(1), ride: (ctx.rides && ctx.rides.id) || "", cam: rel(camP) }) + " near " + JSON.stringify(near) + " looking at " + (() => {
+              // (what it is: the thing in the middle of the picture, by its name in the scene)
+              try { const r = new Q.T.Raycaster(); r.setFromCamera(new Q.T.Vector2(0, 0), ctx.camera); r.far = 400; const h = r.intersectObjects(ctx.scene.children, true).find(x => { for (let o = x.object; o; o = o.parent) if (!o.visible) return false; return true; }); if (!h) return "nothing"; let o = h.object, n = o.name; while (o.parent && o.parent !== ctx.scene) { o = o.parent; n = (o.name || o.type) + ">" + n; } return n + " at " + h.distance.toFixed(1) + " m"; } catch (e) { return "?"; } })(); })() + ")", "flat");
       }
     }
     // Lulu / the car hidden while she has control

@@ -14,6 +14,7 @@ import * as A from "../../audio.js";
 import { SWITCH, MARKS, NEAR, TUNNEL, RIVER, TRAIN, HALF, SCRAPE, SIGNS, LINES, markOf } from "./data.js";
 import * as M from "./build.js";
 import { GU } from "../highwaylook/ground.js";
+import { bigThing } from "../../core/bigthings.js";
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("landmarks") : null;
 export const ON = SWITCH && Q !== "0";
@@ -67,6 +68,21 @@ function solidOf(m, base) {
     }
     return SOLID.get(m.id).map(([s, d, r]) => [s + base, d, r]);
 }
+
+// (no lens inside the hill / through the bridge's side — spun round in there the chase cam would swing out through the wall)
+const _nn = {};
+bigThing(null, (p, dx, dy, dz, D) => {
+    if (!LIVE.has("tunnel") || !ctx.car || !lapWorld()) return null;
+    const m = markOf("tunnel"), x = lapS(ctx.car.s);
+    if (x < m.at - 20 || x > m.to + 20) return null;
+    const R = ctx.world.highway;
+    for (let t = 0.6; t <= D; t += 0.6) {
+        R.nearest(p.x + dx * t, p.z + dz * t, ctx.car.s, _nn);
+        const q = lapS(_nn.s);
+        if (q > m.at - 0.5 && q < m.to + 0.5 && (Math.abs(_nn.d) > TUNNEL.wall - 0.45 || p.y + dy * t > TUNNEL.top - 0.5)) return Math.max(1, t - 0.6);
+    }
+    return null;
+});
 
 // ── building + letting go ──
 function build(m, base) {

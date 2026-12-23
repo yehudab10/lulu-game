@@ -61,6 +61,8 @@ export function startRide(uid) {
     if (E.zoneOfPeer(p) !== E.zone()) E.warpToFriend(uid);
     RIDE.uid = uid; RIDE.t = 0; RIDE.lost = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
     E.setRide(uid);
+    // (into her friend's car: the picture glides over to it, too — it jumped 8–10 m in one frame; ci/polish-road)
+    if (ctx.cam && ctx.cam.blend && ctx.state === "playing") ctx.cam.blend(0.6, seenAt);
     hideCar(true);
     H.banner(`<b>🚗 Riding with ${E.nameOf(uid)}</b><small>${glyph("interact")} hop out · honk to wave</small>`, 2600, { key: "ow", prio: 2 });
     tone(523, 0.1, "triangle", 0.14, 784);
@@ -73,7 +75,14 @@ export function startRide(uid) {
 function outCam() {
     const cam = ctx.cam, c = ctx.camera && ctx.camera.position, P = ctx.car.pos;
     if (!cam) return;
-    if (cam.blend && c && Math.hypot(c.x - P.x, c.z - P.z) < 40) cam.blend(0.6); else cam.snap();
+    if (cam.blend && c && Math.hypot(c.x - P.x, c.z - P.z) < 40) cam.blend(0.6, seenAt); else cam.snap();
+}
+let seenV = null;
+/** Where she is this frame: the car she's in, her feet. */
+function seenAt() {
+    const F = ctx.foot && ctx.foot.active && ctx.foot.pos, p = F || ctx.car.pos;
+    seenV = seenV || ctx.camera.position.clone();
+    return seenV.set(p.x, 1.2, p.z);
 }
 export function stopRide(quiet = false, opts = {}) {
     const uid = RIDE.uid;

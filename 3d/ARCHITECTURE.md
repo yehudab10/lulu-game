@@ -314,6 +314,11 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   in the road: `GU.uHwCut` (x, z, heading, half width) discards the ground plane there, the banks + water are meshes below it —
   one cut at a time. The tunnel: `ctx.landmarks.depth(s, d)` 0..1 → `ctx.atmos.indoorDim` (sun + sky light down, headlights on),
   `ctx.atmos.roof`, `A.setEcho`. `ctx.landmarks.walled(s)` = between walls: put no roadside there. Test `landmarks`.
+* **🎥 Big things no lens may sit in** (`core/bigthings.js`, ci/polish-road 2026-12-23; test `lensbig`): the cameras know walls
+  (foot's `cam.carClip` / `clipCam`) and traffic (`ctx.traffic.cars`); anything else that big — the freight train at the crossing,
+  the tunnel's walls — says where it stands with `bigThing(() => boxes)` (or its own line test) and the chase cams, the look-behind
+  button, scene shots (`cam.cinematic`), a friend's cam and the foot cam all stay on her side of it. Building something taller than a car
+  that stands or drives where she drives, and that isn't a traffic car? Register it. `ctx.cam.rig` = who holds the lens now.
 * **🚗 How it drives** (ci/polish-road 2026-12-23; test `roadfeel`): `car.step(ctl, env)` — `ctl.fine` (a person steers:
   `steerCurve`, full stick = the tires' limit at any speed; bots / scenes leave it off and keep the raw wheel angle) · `env.wet`
   (`WET`: longer braking, softer bends) · the body on springs (`SPRING`, `car.jolt(ix, iz)` for a knock; the wheels stay on the
@@ -3261,7 +3266,7 @@ Refael's cars (≈ 225 over a lifetime; at 0 he doesn't want it), the call-in od
 The same for the 🔑 VALET (`earn/valet.js › stolen`): past `VALET.lose` from the hall she is still driving the guest's car —
 the captain texts, `ctx.law.callIn("GRAND THEFT AUTO")`, no pay, `react.did("valetcar")`, and his podium won't hand her keys
 for 12 real hours (`bannedLine()`, said at the podium); the night's cap is his line too (`VALET.full`). Test `earnvalet`.
-The EV test drive (dealers/config.js) keeps its "over-the-air update": the car itself says no — a reason in the world.
+The dealers' test drives (dealers/drive.js) work the same way: kept past the Lookout, the car is called in as stolen.
 
 **🚪 Duck into a shop (ci/freedom, golden rule 14 — `storefronts/refuge.js`).** A cop on foot after her used to shut every
 shop door ("Not with the police right behind her!"). Now ✋ at an OPEN one-joke shop (label "… — DUCK IN?") brings its OWNER
@@ -3366,7 +3371,14 @@ certain cars"). Both stand at **lap metre 800** (`data.js` › `LAP_M`), once a 
 **Mazelati of Monsey** ("hand-built in Monsey, Italy"): a `world/places.js` pull-off on the right (d 30; `reserve` 766–834,
 `paved` 2 for the forecourt), a code-built glass showroom (`models.js` › `dealers_mazelati`: one merged vertex-coloured
 mesh + the glass + the fascia; `SHOW` = its layout), four cars on pedestals out front (real car clones + the kit, spawned
-only within ~110 m of her — `index.js`) and Sal Mazel at the door. The cars are new car ids registered at import into
+only within ~110 m of her — `index.js`; `showcar.js`: a car on show is baked into ~4 meshes, `show.dress(fn)` repaints the real
+parts and bakes again: 824 → 325 draws at Tushla, 836 → 355 at Mazelati on MEDIUM) and Sal Mazel. **The lots are places**
+(ci/polish-road 2026-12-23, test `dealerslot`): both showrooms are furnished (the "Inside" mesh) behind sliding doors (`lot.js`:
+walls with a doorway, `doors`, `inLot`); Sal walks (`sal.js`): out to meet her with a line about what she drove up in (`cameAs`,
+`SAL.came`), a word by each thing (`SAL.floor`), ✋ an espresso, ✋ the engine. **The test drive** (`drive.js`, both lots, `TRIP`): from
+Sal's menu / the tablet, up to the Lookout (lap 2 400) with Sal beside her or the car talking; stop there → talk price or back to the
+lot; a bump = 100 coins; a clean one = one more patience in the haggle; 700 m past it + 25 s → called in as stolen (`ctx.law.callIn`).
+Her own car stays as the hostage (no car of hers here → no drive). Event `dealers:drive { id, phase, why, clean }`. The cars are new car ids registered at import into
 `car.js` › `SKINS` (stats over Uncle Refael's best + `nitro`, `perks`, `kit: "mazelati"`) and `garage/data.js` ›
 `SKIN_SHOP` / `SKIN_KEYS` (price, flavour, `where`); `car.js` › `KITS[sk.kit](model, anchors, sk)` hangs a few parts on the
 one convertible (a hood ornament, chrome). Old clients don't know the ids and draw the pink car; the classic 2D game falls
@@ -3394,8 +3406,7 @@ one big white screen — the model, then PAINT · WHEELS · INTERIOR · HORN (`d
 wears the choice at once, `applyCfg`), the add-ons (⚡ Full Schlep Driving, 🏠 the home charger when features/fuel is
 there), the price updating live; ORDER = a fixed price, two taps (`buyCar` + one `buyExtra` per option, paid once per car,
 saved in `DS.evCfg` / `DS.evPaid`; her Tushla wears it — `KITS.tushla` is wrapped); the DELIVERY: the car rolls out of the
-showroom by itself + a software-update joke; 🔑 TEST DRIVE from the screen: seated in it on the forecourt for
-`EV_CONFIG.testSecs` s of driving, then an "over-the-air update" makes it her own car again; 💨 Whoopee Mode is a PG horn)
+showroom by itself + a software-update joke; 🔑 TEST DRIVE from the screen: to the Lookout and back (`drive.js`); 💨 Whoopee Mode is a PG horn)
 and the founder, Reb Zev Volt, who posts too much (toasts while she's there). **⚡ Full Schlep Driving** (`schlep.js`, the
 numbers in `data.js` › `SUB`): 100 coins per 30 REAL days, "renews in N days"; cancel any time (it runs to the end of
 what she paid); at the end it renews once if not cancelled and she has the coins, else it lapses quietly — never a debt
