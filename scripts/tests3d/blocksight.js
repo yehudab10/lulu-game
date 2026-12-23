@@ -50,6 +50,10 @@ module.exports = {
       await t.L(`import("./js/features/homes/avenue.js").then(a => { const r = a.rowsOf().sort((x, y) => y.doors.length - x.doors.length)[0]; if (!r) return; const w = __lulu3d.ctx.town.debug.world(r.x + r.ux * r.len / 2 + r.nx * r.pave * .55, r.z + r.uz * r.len / 2 + r.nz * r.pave * .55), w2 = __lulu3d.ctx.town.debug.world(r.x + r.ux * (r.len / 2 + 1) + r.nx * r.pave * .55, r.z + r.uz * (r.len / 2 + 1) + r.nz * r.pave * .55), f = __lulu3d.ctx.foot.pos; f.set(w.x, f.y, w.z); window.__h = Math.atan2(w2.x - w.x, w2.z - w.z); })`);
       const was = await g(`__rays()`);
       t.check(`${town}: its blocks are in order soon after she's there`, await t.until(`!window.D.debug.busy && [...window.D.debug.LIVE].some(m => m.userData.detail)`, "sorted", 60000));
+      // (every triangle of every block lies in the box of the cell it was put in: whatever doesn't goes missing from some corner of the street)
+      const strays = `(() => { const out = []; let blocks = 0, n = 0; for (const m of window.D.debug.LIVE) { const d = m.userData.detail; if (!d) continue; blocks++; const g = m.geometry, I = g.index.array, p = g.attributes.position.array.slice(), W = d.num.length / d.n; for (const q of m.userData.lifted || []) p.set(q.saved, q.start * 3);
+        for (let k = 0; k < d.n; k++) { let bad = 0, far = 0, at = null; for (let i = d.num[k * W]; i < d.num[k * W + 3]; i++) for (let a = 0; a < 3; a++) { const v = p[I[i] * 3 + a], e = Math.max(d.box[k * 6 + a] - v, v - d.box[k * 6 + 3 + a]); if (e > 0.01) { bad++; if (e > far) { far = e; at = I[i]; } } } if (bad) { n += bad; if (out.length < 6) out.push([m.userData.townLook, m.name, "cell " + k + "/" + d.n, bad, +far.toFixed(1), "corner " + at, [...d.box.subarray(k * 6, k * 6 + 6)].map(x => +x.toFixed(1)), at == null ? 0 : [...p.subarray(at * 3, at * 3 + 3)].map(x => +x.toFixed(1)), "lifted " + (m.userData.lifted ? m.userData.lifted.size : 0)]); } } } return { blocks, n, out }; })()`, astray = await t.L(strays);
+      t.check(`${town}: every triangle of its ${astray.blocks} blocks is in the box of its cell`, astray.n === 0 && astray.blocks > 20, JSON.stringify(astray).slice(0, 1500));
       let whole = 0, now = 0;
       for (const dir of [0, 1]) {
         await g(`(ctx.foot.debug.F.lulu.obj.rotation.y = ctx.cam.free.yaw = window.__h + ${dir} * Math.PI, 1)`); await t.frames(24); const p = await g(`__sight()`), s = JSON.stringify(p); if (p.cells && process.env.SIGHT_DUMP) for (const [k, u] of Object.entries(await g(`window.__pics`))) require("fs").writeFileSync(`${process.env.SIGHT_DUMP}-${town}${dir + 1}-${k}.png`, Buffer.from(u.split(",")[1], "base64"));      // (SIGHT_DUMP=path/prefix: what differs)
@@ -58,6 +62,17 @@ module.exports = {
         t.check(`${town}, way ${dir + 1}: without what's too small to see, lighter far off: ${p.all} specks of ${p.px}`, p.all < p.px * 0.0006 && p.old < p.px * 0.0006, s);
         t.check(`${town}, way ${dir + 1}: a card without multi-draw sends less than the whole too`, p.tris[3] <= p.tris[0] * 0.95 && p.tris[2] <= p.tris[3], s);
         t.check(`${town}, way ${dir + 1}: the whole picture is ${Math.round(p.pic / 1000)}k triangles (its goal: 120k; people come and go)`, p.pic < 160000, s);
+      }
+      // ── features/artblock takes its block out of these meshes and puts it back, whenever it likes: also in the middle of a sort ──
+      if (town === "midwood") {
+        await t.L(`import("./js/features/artblock/main.js").then(m => { window.AB = m; })`);
+        if (await t.until(`window.AB.AB.ready`, "the new block is built", 60000)) for (const [on, wait] of [[true, 0], [false, 1], [true, 1]]) {
+          await t.L(`(window.AB.flip(${on}), 1)`); if (!wait) { await t.frames(1); await t.L(`(window.AB.flip(${!on}), 1)`); await t.frames(1); await t.L(`(window.AB.flip(${on}), 1)`); }
+          await t.until(`!window.D.debug.busy`, "in order again", 60000); await t.frames(4); const st = await t.L(strays), p = await g(`__sight()`);
+          t.check(`the block ${on ? "NEW" : "TODAY"}${wait ? "" : ", flipped three times in a row"}: everything is where it was put`, st.n === 0 && st.blocks > 100, JSON.stringify(st).slice(0, 900));
+          t.check(`the block ${on ? "NEW" : "TODAY"}: nothing is missing from the picture`, p.noise === 0 && p.cells === 0, JSON.stringify(p));
+        }
+        await t.L(`(window.AB.flip(false), 1)`); await t.until(`!window.D.debug.busy`, "and back", 60000);
       }
       t.check(`${town}: the street and its shadows ${Math.round(whole / 1000)}k → ${Math.round(now / 1000)}k triangles`, now < whole * 0.65 && now < most, `${Math.round(whole)} → ${Math.round(now)}`);
       await t.frames(4); const rays = await t.L(`(() => { const a = __rays(); const T = [...window.D.debug.LIVE].filter(m => m.userData.detail); return { a, whole: T.every(m => m.geometry.drawRange.start === 0 && m.geometry.drawRange.count === m.userData.detail.all) }; })()`);

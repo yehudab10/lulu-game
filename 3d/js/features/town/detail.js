@@ -9,6 +9,8 @@
 //   mesh.userData.reach (m): no cell farther than this · mesh.userData.thrift: its small things go sooner (× K, from 14 m on).
 //   The sun's shadow pass draws the cells inside its box whose shadow falls into the picture, and of them what throws a shadow one would
 //   miss (SHADOW m and more).
+//   reindexed(mesh)   somebody else gave it another list of triangles (features/artblock cuts its block out of the town's): it is put in order
+//                     again, and drawn whole until then. (A list that isn't ours is never drawn by our numbers: whole walls went missing.)
 // Nothing is made twice, nothing is remade, nothing is sent again; one draw a mesh as before (WEBGL_multi_draw: several stretches of a list in one
 // call. A device without it draws from the first of them to the last). Whoever else looks at the mesh (a ray) sees all of it.
 // OFF for one page: ?detail=0. In use: the towns' blocks (build.js), the code-built places (jerusalem/geo.js › Parts.build).
@@ -35,7 +37,7 @@ function* sortSteps(mesh) {
     //  speck in the wrong place, and back at its kerb it was missing from far off and threw no shadow)
     const P = g.attributes.position, p = P.array.slice(), n = P.count, st = P.isInterleavedBufferAttribute ? 0 : 3; if (!st) return null;
     if (mesh.userData.lifted) for (const q of mesh.userData.lifted) p.set(q.saved, q.start * 3);
-    const I = g.index ? g.index.array : null, m = I ? I.length : n; if (m < 900) return null;
+    const idx0 = g.index, I = idx0 ? idx0.array : null, m = I ? I.length : n; if (m < 900) return null;
     // the corners that are in one place are one corner
     const size = 1 << Math.ceil(Math.log2(n * 2)), head = new Int32Array(size).fill(-1), up = new Int32Array(n), id = new Int32Array(n);
     for (let i = 0; i < n; i++) {
@@ -93,11 +95,12 @@ function* sortSteps(mesh) {
     }
     if (far.length) { const all = new out.constructor(m + far.length); all.set(out); all.set(far, m); out = all; g.userData.real = m; }
     if (gone.has(g)) return null;
-    g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g);
-    const D = (mesh.userData.detail = { all: m, sun, n: N, num, box });
-    mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on) { ready(r); draw(g, viewRanges(mesh, D, cam)); } };
-    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on) { ready(r); draw(g, sunRanges(mesh, D, sunCam, cam)); } };
-    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = 0; g.drawRange.start = 0; g.drawRange.count = m; };
+    if (g.index !== idx0) { reindexed(mesh); return null; }          // (it got another list while this one was put in order: once more)
+    g.setIndex(new THREE.BufferAttribute(out, 1)); forgetTree(g); if (idx0) aside(g, idx0);
+    const D = (mesh.userData.detail = { all: m, sun, n: N, num, box, index: g.index }), ours = () => g.index === D.index || (reindexed(mesh), false);
+    mesh.onBeforeRender = (r, sc, cam) => { if (TUNE.on && ours()) { ready(r); draw(g, viewRanges(mesh, D, cam)); } };
+    mesh.onBeforeShadow = (r, ob, cam, sunCam) => { if (TUNE.on && ours()) { ready(r); draw(g, sunRanges(mesh, D, sunCam, cam)); } };
+    mesh.onAfterRender = mesh.onAfterShadow = () => { PEND = 0; if (g.index === D.index) { g.drawRange.start = 0; g.drawRange.count = m; } };
     g.drawRange.count = m;
     return D;
 }
@@ -116,13 +119,21 @@ function fewer(p, list, a, z, b, A, to) {
     for (let i = a; i < z; i++) { const v = list[i], s = spot(v), h = knot.get(s)[0], k = kind(v, s), e = kin.get(k), d = Math.hypot(p[v * 3] - p[h * 3], p[v * 3 + 1] - p[h * 3 + 1], p[v * 3 + 2] - p[h * 3 + 2]); if (e === undefined || d < e[1] - 1e-4) kin.set(k, [v, d]); }
     for (let i = a; i < z; i += 3) { const u = list[i], v = list[i + 1], w = list[i + 2], s = spot(u), t = spot(v), r = spot(w); if (s === t || t === r || s === r) continue; to.push(kin.get(kind(u, s))[0], kin.get(kind(v, t))[0], kin.get(kind(w, r))[0]); }
 }
-const gone = new WeakSet(), LIVE = new Set(), TODO = [];
+const gone = new WeakSet(), LIVE = new Set(), TODO = [], ASIDE = new WeakMap();
 let job = null;
+/** (three.js lets go of the list a shape has when it's disposed, not of those it had: they are handed to it then) */
+function aside(g, list) { let L = ASIDE.get(g); if (!L) ASIDE.set(g, L = new Set()); L.add(list); }
+export function reindexed(mesh, was = null) {
+    const g = mesh.geometry; if (!LIVE.has(mesh)) return;
+    if (was) aside(g, was); PEND = 0; mesh.userData.detail = undefined; delete g.userData.real; g.drawRange.start = 0; g.drawRange.count = Infinity; forgetTree(g);
+    mesh.onBeforeRender = mesh.onBeforeShadow = mesh.onAfterRender = mesh.onAfterShadow = () => { };
+    if (!TODO.includes(mesh)) TODO.push(mesh);
+}
 export function watch(...meshes) {
     if (TUNE.on) for (const m of meshes) {
         if (!m || !m.isMesh || m.isInstancedMesh || LIVE.has(m)) continue;
         LIVE.add(m); TODO.push(m);
-        m.geometry.addEventListener("dispose", () => { gone.add(m.geometry); LIVE.delete(m); });
+        m.geometry.addEventListener("dispose", () => { const g = m.geometry; gone.add(g); LIVE.delete(m); let i = 0; for (const a of ASIDE.get(g) || []) if (a !== g.index) g.attributes["aside" + i++] = a; ASIDE.delete(g); });
     }
 }
 

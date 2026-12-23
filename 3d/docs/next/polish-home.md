@@ -105,6 +105,9 @@ What is still over 120k in three of the six is people right next to her (a whole
 * The first version left out whole houses (two lists in one index joined the wrong way round): seen in a picture, not in a number. `blocksight` would catch it now.
 * A kerb car near her is lifted out of its block (all its corners on one point). A block sorted at that moment filed it as a speck: back at its kerb it was missing from
   far off and threw no shadow. Came and went; found because `blocksight` asks for 0 different pixels, not "a few". The sort now reads where lifted things stand.
+* **`features/artblock` swaps the triangle list of the same blocks** (it cuts its stretch of Avenue J out of them, and puts it back). Whichever came last won: whole shop walls
+  went missing about one run in three, and the first `detail.js` (on main since polish-away's landing) has the same clash. Now a swap says so (`reindexed`), a sort that was
+  overtaken starts over, and a list that isn't ours is drawn whole. For ci/newlook: three small changes in `artblock/cut.js`.
 * 0.03 ms a frame here; a town's 190 blocks take ~0.6 s of sorting in all, 1.5 ms a frame, the nearest first. Not measured: a real phone.
 
 **The houses inside** (all seven kinds, sideways + upright): the wall she comes in through was nothing at all, a beige backdrop as soon as she turned round: now a wall with the
