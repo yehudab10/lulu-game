@@ -57,6 +57,12 @@ export const TALES = [
     e("landladyPeace", "landlady:done", x => x.id === "peace", 3, "made peace with Mrs. Luxenbaum", {
         street: ["Blima Luxenbaum smiled at me. On the STREET. What did you do to her?"], ima: ["Mrs. Luxenbaum called. She said you're a mensch. I said, I know, I made her."], hall: ["The Luxenbaum complaints stopped. We had a person just for that. He's painting now."] }, { marks: { kind: 2 }, saw: ["gold", "rubin", "feldman"] }),
 
+    // ── 🖼️ the art gallery on Broadway (features/gallery) ──
+    e("artBought", "gallery:bought", x => x.price >= 2000 && !["ext", "ficus", "bench"].includes(x.id), 2, "bought a painting from that place with the potato", {
+        ima: ["{n} coins for a PICTURE? Your cousin draws. She draws for FREE. She draws on the wall, but still.", "You bought art. Fine. It's nice to have something to dust."], street: ["Is it true what you paid for that picture? My husband paints. He paints garages. He'd do you a garage."],
+        food: ["You paid {n} for a painting? Here. A napkin. I spilled on it myself. For you, four."], money: ["Art. We have a column for that. It's called \"other.\""], bar: ["Somebody says you bought a picture upside down. No, YOU were fine. The picture."] }, { v: x => ({ n: Math.round(x.price).toLocaleString("en-US") }), not: ["nuGallery"] }),
+    e("artExt", "gallery:bought", x => x.id === "ext", 2, "bought a gallery's fire extinguisher as art", {
+        ima: ["A fire extinguisher. For three thousand. We have one. It's under the sink. It's ALSO red."], law: ["The gallery on Broadway has no fire extinguisher. They say it's in your living room. With a lamp on it."], street: ["You bought the fire extinguisher?! …I always liked that one."] }, { not: ["nuGallery"] }),
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],
