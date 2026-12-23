@@ -522,7 +522,8 @@ function pickOption(i) {
 function advance() {
     if (!cur) return;
     if (cur.typing) { finishTyping(); return; }
-    if (cur.options) { pickOption(cur.focus); return; }
+    // (a press meant to hurry the words along, landing just as the last letter does: it isn't an answer. The sherut left with her that way)
+    if (cur.options) { if (cur.fresh != null && cur.t - cur.fresh < 0.22) return; pickOption(cur.focus); return; }
     ui("next");
     const r = cur.resolve, keep = cur.keep;
     if (!keep) close(); else cur = null;
@@ -539,7 +540,7 @@ export function dialogUpdate(dt, P) {
         cur.shown = Math.min(cur.full.length, cur.shown + dt * 55);
         const n = Math.floor(cur.shown);
         if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); }
-        if (cur.shown >= cur.full.length) finishTyping();
+        if (cur.shown >= cur.full.length) { finishTyping(); if (cur && cur.options) cur.fresh = cur.t; }
     }
     if (cur.options && !cur.typing) {
         if (P.up || P.navLeft) setFocus(cur.focus - 1);

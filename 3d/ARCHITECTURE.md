@@ -4944,6 +4944,11 @@ wing — drawn only then; `CABIN.window`), `CB.viewMix()` for tests. Tests `abro
 the passport, the whole trip, missing a flight, turned back when wanted, 0 coins gets home, a reload abroad, Dina) +
 `abroadmp.js` (two pages: JOIN across the ocean refused both ways, allowed within one).
 
+## A dinner at a table (`features/dinner/`)
+`dinner(rt, "kitchen" | "window")` is one async run: talk → salads → main → tea → bill; every eating part is a room mode whose ✋ is one bite (`eating`: fork to the plate → `food.left(id, k)` → mouth), so the food on the
+table is the state. A room mode may say `prompt` (a string or a function): the engine writes it by the ✋ while the mode runs. Her chair is a frame (`at(C, u, f)`: u to her right, f away from her): plates, the waiter's place and the three lenses
+(`LENS`) are written in it, so a new table is one row in `TABLES`. A question's first row can't be picked in the first 0.22 s after its words finished by themselves (`core/dialog.js › fresh`).
+
 ## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
 **One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,
 suite, from, extra })` pays through `buyExtra(cfg.shop…)` (never below 0), sets the key + checkout (`cfg.checkoutHour` on

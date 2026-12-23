@@ -349,7 +349,7 @@ function frame(on) { if (port.classList.contains("on") !== on) port.classList.to
 // seat backs for the whole flight); AT the window; over her tray; at the seat-back map. From her seat: [eye x, y, z, at x, y, z, fov] ──
 const LENS = {
     seat: { up: [-1.55, 1.82, 0.42, 0.0, 0.93, 0.1, 54], wide: [-1.6, 1.68, 0.86, 0.1, 0.98, 0.34, 46] },
-    meal: { up: [-0.78, 1.72, 0.4, -0.04, 0.84, 0.04, 62], wide: [-0.72, 1.55, 0.42, -0.02, 0.86, 0.04, 50] },
+    meal: { up: [-0.8, 1.74, 0.41, -0.04, 0.95, 0.04, 66], wide: [-0.72, 1.55, 0.42, -0.02, 0.86, 0.04, 50] },
     map: { up: [-0.1, 1.08, 0.1, -0.54, 0.95, 0.0, 78], wide: [-0.1, 1.06, 0.1, -0.54, 0.93, 0.0, 46] },      // (her own eyes: she isn't in it)
 };
 const CV = new THREE.Vector3(), CL = new THREE.Vector3(), CT = new THREE.Vector3();
