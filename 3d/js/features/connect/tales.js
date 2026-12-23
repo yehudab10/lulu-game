@@ -83,6 +83,15 @@ export const TALES = [
         food: ["You're the one who returns plates! I have four trays out in this neighborhood. FOUR. Could you talk to people?"] }, { marks: { kind: 1, trusted: 1 }, saw: ["rubin"] }),
     e("guestNoPlate", "guests:tale", x => x.id === "guestNoPlate", 1, "kept the neighbor's plate", {
         street: ["I'd invite you in for cake, but I hear plates go in and they don't come out."], food: ["For you, a paper plate. It's nothing personal. I heard about the blue flowers."], ima: ["What did you do with that woman's PLATE, Lulu? Her mother is ninety-one."] }, { marks: { crooked: 1 }, saw: ["rubin"] }),
+    e("guestPet", "guests:tale", x => x.id === "guestPet", 1, "got Mr. Pressburger to talk to an animal", {
+        street: ["Pressburger is SMILING. At a WINDOW. What did you do to him?"], ima: ["Mr. Pressburger likes your pet? He doesn't like ME, and I brought him kugel."] }),
+    e("repo", "bank:loan", x => x.phase === "repo", 2, "had {her} car taken back by the bank", {
+        street: ["They came for your car with a HOOK. On a Tuesday. In front of everybody. I waved. I didn't know what else to do."],
+        ima: ["A truck took your car. The driver said good morning. PAY, Lulu, before he says good night."],
+        money: ["The car's with the dealer. It's comfortable. Catch up, and it comes home. We're not animals."], food: ["You WALKED here? Sit. Whoever loses a car gets a chair."] }),
+    e("carPaid", "bank:loan", x => x.phase === "paidOff" && /^car/.test(x.id || ""), 2, "paid off {her} car", {
+        street: ["You paid off your CAR? I'm fifty-eight and I've never met anybody. Can I touch the hood?"], ima: ["Paid off! The whole car! Down to the little mats! I told Mrs. Glick before you got here."],
+        money: ["Paid in full. We rang the little bell. We don't have a bell. Gitty said 'ding'."] }),
     e("guestCrayon", "guests:done", x => x.id === "fayge" && x.i === 0, 1, "let her niece draw on the wall", {
         ima: ["Chani drew you on a WALL? When you were two you drew your father on the car. He drove it like that for a year."] }),
 
