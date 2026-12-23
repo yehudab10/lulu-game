@@ -15,6 +15,7 @@ import * as Lot from "./lot.js";
 import * as Climb from "./climb.js";
 import * as Talk from "./mendy.js";
 import * as Room from "./room.js";
+import * as Walls from "./walls.js";
 import * as Word from "./word.js";
 import * as List from "./list.js";
 import * as Drill from "./drill.js";
@@ -52,6 +53,8 @@ function knock(n) {
 }
 on("boot", () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const s of spots) ctx.foot.addSpot(s); ctx.foot.addSpot(Word.spot); Lot.LIVE.push(Word.tick);
     try { ctx.pins.add({ id: "lakewood:bunker", name: "Lower Lakewood", icon: "🛖", cat: "town", town: "lakewood", local: [10, -58], get sub() { return SV.own ? "your hatch · Mendy digs" : "bunkers · the gate is on top"; }, hidden: () => !live() }); } catch (e) { /* no pins */ }
+    // 🖼️ her own walls down there take a picture (features/gallery). The show bunker is Mendy's; while everybody's down there nobody hangs anything
+    try { if (ctx.art && ctx.art.addPlace) ctx.art.addPlace({ id: "bunker", room: ROOM, key: () => (live() && SV.own && !Room.CUR.show ? "bunker:main" : null), list: () => (SV.own ? [{ key: "bunker:main", name: "the bunker" }] : []), edit: () => !Room.CUR.drill, avoid: () => Object.values(Walls.ARCH).map(A => ({ x0: A.s * Walls.W - 0.5, x1: A.s * Walls.W + 0.5, z0: A.z - Walls.AW - 0.6, z1: A.z + Walls.AW + 0.6 })) }); } catch (e) { console.error("[bunker] art", e); }
 });
 let near = 0; hook("hud", dt => { near -= dt || 0.03; if (near > 0) return; near = 1; if (foot() && S.group && S.dist < 24 && ctx.interiors[ROOM]) ctx.interiors[ROOM].warm(); });
 
@@ -63,5 +66,5 @@ ctx.bunker = {
     has: id => live() && !!SV.own && SV.parts.includes(id), enter,
     /** 💧 Living forever: is her face holding still · how old she is these days (0 = nobody asks) */
     get still() { return Still.still(); }, get age() { return Still.alive() ? FD.ageNow(Still.FS) : 0; },
-    debug: { FD, Still, Avenue, Clinic, FS: Still.FS, SWITCH, SV, LS, S, F, R, Lot, Word, List, Drill, Climb, Talk, Room, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
+    debug: { FD, Still, Avenue, Clinic, FS: Still.FS, SWITCH, SV, LS, S, F, R, Lot, Word, List, Drill, Climb, Talk, Room, Walls, spots, saveSoon, build: Lot.build, reset() { Object.assign(SV, R.blank()); Object.assign(LS, R.blankList()); Word.gone(); saveSoon(); if (S.group) Lot.build(); } },
 };

@@ -76,6 +76,19 @@ export const TALES = [
     e("bunkerCousin", "bunker:cousin", x => x.how === "bath", 2, "put {her} cousin Hershel in the only bathroom", {
         street: ["Your cousin Hershel lives in your BATHTUB? He told me himself. He's very happy. He says the acoustics."], ima: ["Hershel called. From the bath. He says people knock. He's never had so many visitors."] }, { saw: ["gold"], marks: { kind: 1 } }),
     e("bunkerNapkin", "bunker:sold", x => x.how === "on", 1, "honored a napkin", { shop: ["A man bought a bed in your hole on a NAPKIN and you let him in? Do you take napkins here too? No reason."] }, { saw: ["gold"], marks: { kind: 1, trusted: 1 } }),
+    // ── 💧 the clinic with a waterfall (features/bunker, step 4) ──
+    e("foreverStill", "bunker:still", () => true, 2, "paid to have a face that doesn't move", {
+        ima: ["Mrs. Glick asked me if you're angry at her. I said no. She said, then why did she LOOK at me like that? Two days, Lulu."], street: ["I waved at you the other day. You gave me NOTHING. I went home and thought about my life."], shop: ["You were in with the face. I gave you a discount. I thought you were negotiating."],
+        money: ["When you came in with that face we approved everything. We were afraid."] }, { saw: ["gold", "rubin"], marks: { wild: 1 }, not: ["foreverish", "evenlonger"] }),
+    e("foreverAge", "bunker:birthday", x => x.age === 23, 2, "turned 23. Again", {
+        ima: ["Twenty-three. I have a daughter who's twenty-three, and she's OLDER than you were on Sunday."], street: ["Mazel tov on your twenty-three! I've been thirty-nine since the bridge was one lane."], food: ["I heard twenty-three candles, and they lit up AGAIN? Three times? What do they put in there? I want some for the ovens."] }, { saw: ["gold"], marks: { wild: 1 }, not: ["foreverish", "evenlonger"] }),
+    e("foreverNo", "bunker:birthday", x => x.age === 18, 2, "paid for a birthday and stayed eighteen", {
+        ima: ["You told them the truth, at your own party, with a cake in front of you. That's MY daughter."], street: ["They offered you twenty-three and you said no, eighteen? With witnesses? I'd have taken it."] }, { saw: ["gold"], marks: { kind: 1 }, not: ["foreverish", "evenlonger"] }),
+    e("foreverOld", "bunker:birthday", x => x.age === 104, 2, "is a hundred and four", {
+        ima: ["A hundred and four, she tells them. So who am I? The BABY?"], street: ["You're a hundred and four? You carry it beautifully. What do you eat?", "I gave you my seat. Then I thought, wait."], hall: ["We have a letter for people who turn a hundred. You're four years late. Sign here."] }, { saw: ["gold", "rubin"], marks: { wild: 1 }, not: ["foreverish", "evenlonger"] }),
+    e("foreverSoup", "bunker:truth", () => true, 3, "got two brothers back together over soup", {
+        street: ["The Wasserfall boys crossed the avenue. For each other. NINE years. Over split pea.", "You told him it was SOUP? I've been paying a hundred and forty for that. …Can I still get it in the arm?"], ima: ["Mrs. Wasserfall called me and cried. Then she gave me the recipe. Then she called back and changed it."],
+        food: ["People come in now and ask is my soup medical. It is NOT medical. It's better."] }, { saw: ["gold", "rubin"], marks: { kind: 2 }, not: ["foreverish", "evenlonger"] }),
     // ── 🖼️ the art gallery on Broadway (features/gallery) ──
     e("artBought", "gallery:bought", x => x.price >= 2000 && !["ext", "ficus", "bench"].includes(x.id), 2, "bought a painting from that place with the potato", {
         ima: ["{n} coins for a PICTURE? Your cousin draws. She draws for FREE. She draws on the wall, but still.", "You bought art. Fine. It's nice to have something to dust."], street: ["Is it true what you paid for that picture? My husband paints. He paints garages. He'd do you a garage."],
