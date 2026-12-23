@@ -37,10 +37,11 @@ const live = [];   // { el, anchor (Object3D | Vector3), y, until, t0, float }
 const _v = new THREE.Vector3();
 
 /** Pin a speech bubble above `anchor` (a person's obj or a Vector3) for `secs`. One per anchor.
- *  opts.own: it answers a ✋ choice she just made (always shown — use it for that only, never for flavour). */
+ *  opts.own: it answers a ✋ choice she just made (always shown — use it for that only, never for flavour).
+ *  opts.edge: heard even when the speaker is out of the picture: it waits at the edge on their side, its tail toward them. */
 /** Quiet moments (ci/kotel: at the Wall): fn(anchor) → true = no bubble over that anchor now (foot's hushSay). */
 export const HUSH = [];
-export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = false } = {}) {
+export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = false, edge = false } = {}) {
     if (!anchor || !text) return null;
     if (y === 2.05 && anchor.userData && anchor.userData.atHead) y = 0.22;      // (ci/polish-connect: a point already at head height — a whole person was added again: the line hung 4 m up, its tail at the sky)
     if (HUSH.length && HUSH.some(f => { try { return f(anchor, own); } catch (e) { return false; } })) return null;
@@ -53,7 +54,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = fal
     fill(el, stage(text, anchor, { el, mute: !ok }));
     popSrc(el);
     root.appendChild(el);
-    const b = { el, anchor, y, until: now() + secs, t0: now(), float: false };
+    const b = { el, anchor, y, edge, until: now() + secs, t0: now(), float: false };
     live.push(b);
     return b;
 }
@@ -123,7 +124,8 @@ export function updateBubbles(dt, camera) {
         //  sideways kept the bubble at the top edge — it used to blink off and on as the camera swung, and every blink read
         //  as a new pop-up; ci/calmfoot. Once shown, a little more slack before it hides.)
         const shown = b.el.style.display !== "none", lim = shown ? 1.45 : 1.2;
-        if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > lim || _v.y < -lim || _v.y > 2.4) {
+        if (b.edge) { if (_v.z > 1 || _v.z < -1) _v.set(_v.x > 0 ? -2 : 2, 0.2, 0); }      // (behind the lens the picture is mirrored)
+        else if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > lim || _v.y < -lim || _v.y > 2.4) {
             b.off = (b.off || 0) + dt;
             if (!shown || b.off > 0.5 || _v.z > 1 || _v.z < -1) b.el.style.display = "none";     // (a shown bubble holds its place for a moment: no blink)
             continue;

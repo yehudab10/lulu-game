@@ -62,32 +62,32 @@ export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
 
 // ── people you can talk to on foot (jokes about them, affectionately) ──
 export const PEOPLE = {
-    appguy: { name: "Guy with an app idea", key: "town_agent", colors: { Tie: "#00897B" }, lines: [
+    appguy: { name: "The guy with an app idea", key: "town_agent", colors: { Tie: "#00897B" }, lines: [
         "Okay so hear me out: it's like Uber, but for hummus. I have the logo. I don't have anything else.",
         "We're pre-seed. Pre-pre-seed. We're at the seed's grandparents.",
         "You're American? Do you know any investors? Does your Bubbe invest? Bubbes love apps.",
         "This is my office. This bench. The wifi comes from that café. Please don't tell the café.",
     ] },
-    dogmom: { name: "Dog with more followers than you", key: "npcWoman", colors: { Top: "#F8BBD0", Bottom: "#FFFFFF" }, lines: [
+    dogmom: { name: "The dog with more followers than you", key: "npcWoman", colors: { Top: "#F8BBD0", Bottom: "#FFFFFF" }, lines: [
         "He's got 40k followers. I have 312. He's the brand. I'm the… person who holds the leash.",
         "Don't look him in the eye, he's working. He's doing a sponsored walk.",
         "His name is Shnitzel. He's a sabra — prickly on the outside, sweet on the inside, scared of pigeons.",
     ] },
-    lifeguard: { name: "Lifeguard on the megaphone", key: "town_brooklyn", colors: { Top: "#D32F2F", Hat: "#FFFFFF" }, lines: [
+    lifeguard: { name: "The lifeguard on the megaphone", key: "town_brooklyn", colors: { Top: "#D32F2F", Hat: "#FFFFFF" }, lines: [
         "MA'AM! THE MAN IN THE BLUE HAT! YES YOU! COME BACK IN, THAT'S CYPRUS!",
         "Black flag no, white flag yes, red flag ask me. I'm always here. I'm always on this megaphone.",
         "Sunscreen! I say it every hour. Nobody listens. Then at four o'clock, everybody is a tomato.",
     ] },
-    surfer: { name: "Surfer waiting for a wave", key: "npcMan", colors: { Top: "#26A69A", Bottom: "#1565C0" }, lines: [
+    surfer: { name: "The surfer waiting for a wave", key: "npcMan", colors: { Top: "#26A69A", Bottom: "#1565C0" }, lines: [
         "The waves are coming. Any minute. Since Tuesday.",
         "The Mediterranean is like a bathtub, sister. A very big, very salty bathtub.",
     ] },
-    sherutTlv: { name: "Sherut driver with opinions", key: "town_brooklyn", colors: { Top: "#FFEB3B", Hat: "#5D4037" }, lines: [
+    sherutTlv: { name: "The sherut driver with opinions", key: "town_brooklyn", colors: { Top: "#FFEB3B", Hat: "#5D4037" }, lines: [
         "Jerusalem? We go when it's full. Get in, you make it fuller.",
         "Highway 1, forty-five minutes. Fifty with traffic. Two hours with my cousin's opinions.",
         "In Jerusalem they walk slow. In Tel Aviv they scoot fast. Me? I sit. It's a good job.",
     ] },
-    tourist: { name: "Tourist with a selfie stick", key: "npcMan", colors: { Top: "#FF7043", Bottom: "#8D6E63" }, lines: [
+    tourist: { name: "The tourist with a selfie stick", key: "npcMan", colors: { Top: "#FF7043", Bottom: "#8D6E63" }, lines: [
         "Can you take a picture? No — with the SEA. And the sunset. And me. And my wife. Where's my wife?",
         "Is it always this sunny? We came from Toronto. I don't understand any of this.",
     ] },

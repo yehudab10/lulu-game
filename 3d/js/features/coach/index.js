@@ -217,7 +217,18 @@ function buildProps(sp) {
     const bs = lc(0, -1.15);
     sp.seat = { x: bs.x, z: bs.z, rot, kind: "bench", id: SEAT_BENCH + (CO.town === "lakewood" ? 1 : 0), label: "🚌 SIT AND WAIT FOR THE COACH",
         first: "coachStop", firstText: "Your first wait for the Mazel Trails",
-        onSit: (b, Lp) => { if (Lp && Math.random() < 0.6) { const nx = next(CO.town); say(Lp.obj, service() !== "ok" ? L.noService : nx.boarding ? "It's HERE. Why am I sitting?" : `Next coach in ${fmt(nx.in - TIMES.dwell)}. Allegedly.`, 2.6); } } };
+        // (from the street side: sat down under a roof with three walls, she was behind one of them)
+        cam: { from: Object.assign(lc(2.4, 3.6), { y: 2.0 }), look: Object.assign(lc(-0.5, -0.9), { y: 1.15 }) },
+        // (always said, and again as it gets close: up to four minutes on a bench with nothing on the screen looked broken)
+        onSit: (b, Lp) => { if (!Lp) return; const nx = next(CO.town), left = nx.in - TIMES.dwell, own = { own: true };
+            const tell = (t, sec = 3) => { try { ctx.foot.say(Lp.obj, t, sec, own); } catch (e) { /* */ } };
+            if (service() !== "ok") return tell(L.noService);
+            if (nx.boarding) return tell("It's HERE. Why am I sitting?");
+            tell(`The board says ${fmt(left)}. Boards lie, but nicely.`, 4);
+            const still = f => () => { const q = ctx.useit && ctx.useit.sitting; if (q && CO.stop === sp && Math.hypot(q.x - bs.x, q.z - bs.z) < 1) f(); };
+            for (const [at, t] of [[60, "One minute. I'm not getting up to check."], [12, "I hear it! That's either a coach or my stomach."]]) if (left > at + 10) setTimeout(still(() => tell(t)), (left - at) * 1000);
+            setTimeout(still(() => { tell("It's here! Up, up, up."); ctx.useit.getUp(); }), left * 1000 + 1500);      // (…and she's on her feet with ✋ BOARD in reach)
+        } };
     ctx.scene.add(g);
     CO.props = { g, can, tex, board, t2 };
     paint(true);

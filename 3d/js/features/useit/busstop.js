@@ -12,7 +12,7 @@ import { addUse, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 // seat ids for other screens (ctx.foot.pose props are 0–4095): the stops' seats, the bus itself
 export const SEAT_STOP = 3600, SEAT_BUS = 3700;
 const B = { key: null, shelters: [], asked: false, lastT: 0, riding: null };
-const LSIT = ["Next bus in {t}. Allegedly.", "Line 18. Every few minutes. In theory.", "Bus stop people-watching. Elite.", "{t}. I can wait. I'm patient. I'm not patient."];
+const LSIT = ["Next bus in {t}. Allegedly.", "Line 18, in {t}. In theory.", "{t} of people-watching. Elite.", "{t}. I can wait. I'm patient. I'm not patient."];
 const LRIDE = ["Free ride! The People's Bus.", "Window seat. Living the dream.", "Next stop: wherever this goes."];
 const LOFF = ["Thanks, driver!", "My stop! …I think.", "That was the nicest five minutes of my day."];
 const _w = {}, _la = {};
@@ -55,7 +55,8 @@ function ensure() {
         const sh = { k, obj, tt, can, tex, x: p.x, z: p.z, rot, last: "" };
         const seat = local(sh, 0, -1.15);
         sh.seat = { x: seat.x, z: seat.z, rot, kind: "bench", id: SEAT_STOP + k, label: "🚏 SIT AT THE BUS STOP", first: "busStop", firstText: "Your first wait at a bus stop",
-            onSit: (b, L) => { if (L && ctx.foot.say && Math.random() < 0.7) ctx.foot.say(L.obj, pick(LSIT).replace("{t}", fmt(eta(k))), 2.6); } };
+            cam: { from: Object.assign(local(sh, 2.4, 3.6), { y: 2.0 }), look: Object.assign(local(sh, -0.5, -0.9), { y: 1.15 }) },      // (from the street: she was behind the shelter's back wall)
+            onSit: (b, L) => { if (L && ctx.foot.say) ctx.foot.say(L.obj, pick(LSIT).replace("{t}", fmt(eta(k))), 3, { own: true }); } };
         B.shelters.push(sh);
     });
     paint(true);

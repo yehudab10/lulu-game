@@ -557,7 +557,7 @@ function waitingText() { return live() && S.wait && S.wait.ch === "text" ? S.wai
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "react", order: 56, visible: () => !!waitingText(),
+        ctx.phone.addPin({ id: "react", order: 56, visible: () => !!waitingText(), thread: () => { const w = waitingText(); return w ? "react:" + w.who : ""; },
             row: () => { const w = waitingText(), P = person(w ? w.who : ""); return { icon: P.icon, color: P.color, title: `${P.name} wants a word`, sub: w ? w.line : "", badge: 1 }; },
             render(el) {
                 const w = waitingText();

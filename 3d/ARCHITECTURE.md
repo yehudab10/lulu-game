@@ -918,6 +918,8 @@ shows the card for a line answering something she just did, never during an acti
 friends' requests / asks to join. Home screen: 👯 Friends · 🗺️ Map · 💼 Jobs · 💬 Messages · 📞 Contacts · 📻 Radio ·
 📸 Camera. An app with `home: false` is opened from another app (📍 Nearby from Friends, 🎨 Paint & Pray from a Jobs
 row while she's wanted).
+**Which way** (ci/polish-connect): `at: () => ({ x, z }) | null` puts a small arrow beside the line's distance (`hud.js › aimTick`, up = the way the
+lens looks). A job with a light over its goal passes `at: () => beaconAt(key)` (`openworld/marks.js`). A line that says how far without it leaves her guessing.
 
 **🫳 Put it away — THE ONE GESTURE (`ci/hudaway`, 2026-12-06 — the owner: "the player may not want to do imas list or xyz
 yet it's there on the screen and seems impossible to remove"; hud.js › PUT IT AWAY):** every chip registered with
@@ -2071,6 +2073,7 @@ unread badges on the app + the corner button; tapping the bubble opens its threa
 Events: `phone:open` {app} · `phone:close` {how} · `phone:app` {app} · `phone:text` {from, thread, msg}.
 The story map opened from the phone (`ctx.journey.openMap({ from: "phone" })`) sits OVER the live run (frozen without
 `setState`, like photo mode); ○ returns to it exactly, and picking a chapter ends that run first.
+A notice that is the ANSWER to a text she got says so: `thread: () => key` (the chat's key). Then it has no row of its own; its buttons stand under that chat.
 
 **World memory (memory):** a capped record in `save3d.f.memory` (≤ 6 grudges, ≤ 6 queued texts, ≤ 8 records per
 logged kind, ≤ 16 kinds, ≤ 5 paint colours) paid off in later runs, never on the HUD: the grudge car is a plain

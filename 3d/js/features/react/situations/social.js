@@ -39,15 +39,16 @@ export const ROWS = [
       ] },
 
     // ── 🤫 she heard something about someone; the one who'd want it asks ──
+    // (the answers SAY what she knows and about whom: overheard once in passing, "Tell them" meant nothing by the time somebody asked)
     { id: "secretAsk", chain: "secrets", who: F => F.secret().wants, where: "text", weight: 3, once: false, cooldown: 60,
       when: F => !!F.secret(),
       hook: F => `Psst. Got a minute? It's about ${n_(F.secret().about)}.`,
       ask: F => `You heard something about ${n_(F.secret().about)}. Don't make the face — I can tell. Spill.`,
       choices: [
           { key: "kept", label: "🤐 \"Heard nothing\"", say: "Nothing. Sure. Nothing is my favorite thing to hear. (It isn't.)", secret: "kept", owe: { $from: 1 } },
-          { key: "tell", label: "🗣️ Tell them", say: F => `NO. ${n_(F.secret().about)}? Oh, I'm going to enjoy this.`, secret: "told", marks: { wild: 1, trusted: -1 } },
-          { key: "warn", label: "🤗 Go warn them instead", say: "Warn them? What are you, a saint? Fine, fine. Keep your secrets.", secret: "warned", owe: { $about: 1 }, marks: { trusted: 1 }, witness: ["$about"] },
-          { key: "use", label: "😏 Keep it — and let them know you know", say: "Ooh. You're a dangerous one. I like you. I'm scared of you, but I like you.", secret: "used", owe: { $about: 1 }, marks: { crooked: 1, feared: 1 }, witness: ["$about"] },
+          { key: "tell", label: F => `🗣️ Tell: ${F.secret().short}`, say: F => `NO. ${n_(F.secret().about)}? Oh, I'm going to enjoy this.`, secret: "told", marks: { wild: 1, trusted: -1 } },
+          { key: "warn", label: F => `🤗 Go warn ${n_(F.secret().about)}`, say: "Warn them? What are you, a saint? Fine, fine. Keep your secrets.", secret: "warned", owe: { $about: 1 }, marks: { trusted: 1 }, witness: ["$about"] },
+          { key: "use", label: F => `😏 Tell only ${n_(F.secret().about)}: "I know"`, say: "Ooh. You're a dangerous one. I like you. I'm scared of you, but I like you.", secret: "used", owe: { $about: 1 }, marks: { crooked: 1, feared: 1 }, witness: ["$about"] },
       ] },
 
     // ── 🤝 she owes them one, and they call it in (saying no costs) ──

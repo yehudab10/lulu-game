@@ -880,6 +880,9 @@ body.tv #objLine .obj-main > .obj-canaway { padding-right: 32px !important; } bo
 /* ci/artpass: the distance as a small chip at the end of the line (hud.js › distChips) */
 #objLine .obj-dist { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(43, 27, 46, .1);
   font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
+/* …and which way it is (hud.js › aimTick): the pings' dart, turned with the lens */
+#objLine .obj-aim .obj-dist::after, #objLine .obj-aim .dc-far::after { content: ""; display: inline-block; width: 12px; height: 14px; margin-left: 5px; vertical-align: -2px;
+  background: #E91E63; clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); transform: rotate(var(--aim, 0deg)); transform-origin: 50% 55%; }
 #objLine .obj-badges:empty { display: none; }
 .obj-badge { pointer-events: auto; border: none; display: inline-flex; align-items: center; gap: 3px; height: 30px; min-width: 30px; padding: 0 7px;
     border-radius: 999px; background: rgba(43, 27, 46, 0.78); color: #fff; font: 700 15px var(--font); box-shadow: var(--shadow); line-height: 1; cursor: pointer; }
