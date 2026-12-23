@@ -116,14 +116,14 @@ Bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an ener
 CONTENT
 Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, heists: bank, ATM, armored truck, casino; insurance fraud, smuggling, chases, jail, court, mafia jobs, blackmail, stock-market fraud, neighbors' secrets), parody talk radio, political satire. "The Kvell Method" spoofs pyramid schemes (no religion). No blood, sexual content or realistic weapons.
 SLAPSTICK FIGHTING: punch, box (no bets), toss pies, fire pickles, a kugel cannon, drop a piano on adult cartoon passers-by, crooks, police: they get up, hit back. No injury, death; never children, animals. Friends may box if both agree each time (default off). Gentle mode.
-Also: jobs, shops, homes, a bank (coins), pets, a farm.
+Also: jobs, shops, homes, a bank, pets, a farm.
 
 USER CONTENT
 - USERNAME (optional), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.
-- NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign all see; same filter; 3 reports replace its text.
-- PET NAMES: up to 14 characters, same filter; shown once our server accepts it. 3 reports remove it.
+- NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign; same filter; 3 reports replace its text.
+- PET NAMES: same filter; 3 reports remove one.
 - PLAYER SHOPS: a player sets prices within limits; others buy with coins; no typed text. FARM PENS: a player's animals (names from a list) stay while she's away.
-- APPS WORKSHOP: mini-apps in a toy language on the in-game phone; no network/device access; not shared.
+- APPS WORKSHOP: mini-apps in a toy language on her phone; no network/device access; not shared. After a notice + OK, a typed wish goes to Anthropic's Claude, which writes one.
 - WALL NOTES: a short note left in the Western Wall; never shown to others.
 - No chat, voice, photos, links; 8 preset gestures.
 
@@ -131,7 +131,7 @@ ONLINE PLAY
 Players online share one world, labelled by username; they can't rob each other. PLAYER LAW (Settings, off by default): a player may let player police, DAs and judges act on what the game caught her doing; she can report it. Friends (both agree) do jobs together, share a wanted level and a cell, pay each other's bail. Casino players share one roulette wheel. Players elect or recall a mayor. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it and her notes from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
 
 ADS
-Google AdMob. Full-screen only at a stop in play (every second knock-out; at most once a jail stay), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
+Google AdMob. Full-screen only at a stop in play (every second knock-out; at most once a jail stay), never while driving. Optional: 50 coins after a knock-out; 5 more app wishes.
 
 UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
@@ -221,17 +221,14 @@ the farm added on 2026-12-13 (`features/pets`, `features/pets/store`, `features/
 
 ---
 
-## ✍️ "Describe it" (apps written from a sentence): what to change ON THE DAY IT IS SWITCHED ON (`WORLD.appsAi`, not before)
+## ✍️ "Describe it" (apps written from a sentence): SWITCHED ON 2026-12-23 (`WORLD.appsAi`, `appsAiAds`)
 
-It is off until the owner has connected the server to his Anthropic account. Whoever switches it on does these in the same landing (the notes block in D is nearly full: 3,995 of
-4,000, so its PET NAMES line has to give room; count again):
+The notes block in D has it (points 1 and 5). Still to do by hand in App Store Connect: point 2.
 
-1. **Notes for review**, instead of the line that begins "- PET NAMES":
-   `- PET NAMES: same filter. APP WRITER: after a notice, a typed wish goes to Anthropic's Claude; it writes a mini-app.`
-   (15 characters more: it fits once the Grove's changes above are in, 3,985 + 15 = 4,000. Before them, take a few words out of another line.)
+1. **Notes for review**: done, in the APPS WORKSHOP line and under ADS.
 2. **App Privacy**: Other User Content also covers "the sentence a player types to have an in-game app written": purpose *App Functionality*,
    **not linked** to the user (no name, number or device is sent with it), **not used for tracking**. It is shared with a third party (Anthropic).
-3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the game shows a screen before the first use that names Anthropic's
-   Claude, with "OK" and "Not now". Nothing is sent before OK.
+3. **Guideline 5.1.2(i)** (say so and ask before sharing with a third-party AI): the iPhone app shows a screen before the first use that names Anthropic's
+   Claude, with "OK" and "Not now" (the website has no such screen: owner, 2026-12-23; `describe.js › askFirst`). Don't take the name out of the app. Nothing is sent before OK.
 4. **Age rating**: nothing changes. What the writer makes stays in her own phone unless a reviewer lets it into the Grove.
 5. **Ads**: the same rewarded ad as now, by her own tap, gives five more tries and never coins (`WORLD.appsAiAds`).

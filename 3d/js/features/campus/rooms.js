@@ -29,7 +29,7 @@ export const ROOMS = { store: "campusStore", atrium: "campusAtrium", cafe: "camp
 for (const id of Object.values(ROOMS)) SHARED[id] = () => "kumquat";
 
 /** A room kit: the door at the front (z = −D/2), Lulu a step in, facing in. */
-function kit(name, D) {
+export function kit(name, D) {
     if (models[name]) return;
     const g = new THREE.Group(); g.name = name;
     const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(0, 0, -D / 2 + 0.2); g.add(d);
@@ -38,7 +38,7 @@ function kit(name, D) {
 }
 
 /** The shell every room shares: a tiled floor, three walls, a glass front with the doorway, light strips. → helpers */
-function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", strips = true, frontGlass = true, shine = true }) {
+export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", strips = true, frontGlass = true, shine = true }) {
     const mats = new Map(), groups = new Map();
     let grp = "shell";
     const M = (c, o) => { const k = c + (o ? JSON.stringify(o) : ""); if (!mats.has(k)) mats.set(k, rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {})))); return mats.get(k); };
@@ -73,7 +73,7 @@ function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", 
     return { M, box, group, col, bake };
 }
 /** A drawn sign (canvas) on a wall. */
-function sign(rt, w, h, x, y, z, ry, draw, lit = true) {
+export function sign(rt, w, h, x, y, z, ry, draw, lit = true) {
     const p = canvasPlane(rt.set, w, h, draw, { px: 512, lit });
     p.mesh.position.set(x, y, z); p.mesh.rotation.y = ry; rt.add(p.mesh);
     return p;
@@ -168,7 +168,7 @@ function buildStore(rt) {
         });
         if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
-    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 Look at the apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : ctx.appschool && ctx.appschool.on ? "Apps on Kumquat phones. There's a space at the end: YOURS HERE. Under it, in pencil: \"ask Mrs. Kern, in the greenhouse\"." : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
     // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
     sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
         g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);
@@ -280,7 +280,7 @@ async function askTova(rt) {
         ["🎤 The keynote", "💼 Working here", "🗺️ What's where", "Not now"], S);
     if (i === 0) return rt.say(TOVA, sh.on ? "It's on now — the dome by the plaza. Slip in at the back, nobody will notice. Everybody will notice." : `Next keynote ${inWords(sh.inSec)}, in the dome by the plaza.`, S);
     if (i === 1) { const d = openDesk(rt); if (d) return d; return rt.say(TOVA, "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The elevator needs a badge. So: soon.", S); }
-    if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The lab's on the left, behind the hedge. Don't go in the lab.", S);
+    if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The greenhouse on the plaza is Mrs. Kern: she teaches people to make apps. The lab's on the left, behind the hedge. Don't go in the lab.", S);
     return null;
 }
 defineInterior({

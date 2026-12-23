@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "79a4dabf9feff78a",
+ "key": "398681cab4afb789",
  "builds": [
   {
-   "at": 1798048505401,
+   "at": 1798051231504,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.48232dda55.js",
@@ -74,13 +74,13 @@
     "highlife-index.0409fbcdab.js",
     "farm-animals.ee78eb3466.js",
     "tamper-rules.423a518bbc.js",
-    "phonestore-data.596bee63cb.js",
+    "phonestore-data.2d5a79803e.js",
     "pets-store-adopt.bf527a78fd.js",
-    "apps-index.d54d73776c.js",
+    "apps-index.e97013923e.js",
     "purpose-tourjob.e93e0e573c.js",
-    "campus-build.bdec2cd092.js",
-    "pets-world.00fc9793f0.js",
-    "animals-parrot.ab3dc11e0f.js",
+    "campus-build.bb7b650bdc.js",
+    "pets-world.a7bbe436c8.js",
+    "animals-parrot.2ed234e74b.js",
     "careers-kollege-klass.d43ea0e5d7.js",
     "corporate-rules.a6afb40311.js",
     "corporate-share.188b067220.js",
@@ -104,14 +104,14 @@
     "coneypark-booths.ee2a9f29de.js",
     "ruckus-toys.53d7ec96aa.js",
     "works-plot.479be5750d.js",
-    "bugreport-index.98be4fe31c.js",
-    "connect-tales.1271a21dd9.js",
-    "app.9fe875f1fc.js",
-    "net.b9c6a3e364.js",
-    "phone.225d9e633c.js",
+    "bugreport-index.51d1afc6f6.js",
+    "connect-tales.9598e39665.js",
+    "app.6665a5a26a.js",
     "names.e4d6ab168e.js",
-    "rooms.908cefc89d.js",
-    "main.14f3caa2db.js"
+    "phone.225d9e633c.js",
+    "main.14f3caa2db.js",
+    "net.b9c6a3e364.js",
+    "rooms.908cefc89d.js"
    ]
   },
   {

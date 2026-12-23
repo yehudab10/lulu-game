@@ -68,6 +68,7 @@ export const L = {
     hi: [
         "Welcome to Kumquat! Everything here is white. Don't touch the walls.",
         "Hi! I'm a Maven. It's like a genius, but my mother says it.",
+        "You can make your own apps, you know. Mrs. Kern, the greenhouse at Kumquat Park. She taught the people who taught me.",
         "Looking to upgrade? Of course you are. Everyone's looking to upgrade.",
     ],
     bye: ["Thank you for shopping at Kumquat! Your receipt is in your heart.", "Enjoy the phone! Don't drop it. You'll drop it."],

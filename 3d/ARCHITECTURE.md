@@ -5895,6 +5895,23 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
 
 **HER PEN IS THERE WHEN SHE ISN'T (2026-12-13, the owner: "Do the server changes"):** `pens.js` tells the relay what is in her pen (`rules.js › toRow`: kind, picked-name index, the day — no free text; `POST /farm/pen`, on a change and once a real day she visits) and asks who else keeps one (`POST /farm/pens` → ≤ 6, friends first; cached 5 min; `server/farmpens.mjs` is the coordinator's). `live.js › syncNeighbours` draws them in the SIX NEIGHBOURS' PENS along the back lane (`data.js › NEIGH`, yards `nb0…nb5`, built in `build.js › neighbours`; 3 on LOW) on the herd engine, grown by the VIEWER's day, with "<username>'s pen" painted on the board (`nbBoard`); an empty pen has bare planks. A player who is at the farm live is never drawn twice (her animals are in the big pen). Looking + petting only — no coins, no eggs. NO ANSWER (offline, 404, 5xx, the kill switch, no account) = exactly the farm before. Tests: `farmrules` (row rules, the cap K), `farm` › neighbours (no answer ×4, the cap, looking only), `farmmp` › AWAY (two players against the local relay). Pictures `3d/docs/qa/farm-pens-*.png`.
 
+## Learning to make an app (`features/appschool/`, roadmap 82, `ci/appschool`)
+
+A teacher beside the Workshop, not a second Workshop. Three marked hooks in `features/apps`, all optional (nothing plugged in = apps as they were):
+
+- `steps.js › FRIENDLY` (filled by `friendly.js › plug()`): `say(node, vars)` a card's chip + words · `fields(model, card)` / `write(model, card, F)` its
+  blanks and the line they make · `toWords` / `toPip` words with a variable in them (`Lost {count} times`) · `last` "inside" goes after what is there.
+  A card nobody touched is written back exactly as it was (`appschoolrules` proves it on every app we ship). More ready-made steps go into `NEW`.
+- `workshop.js › COACH` (filled by `coach.js`): `on(d)` is a lesson running on this draft · `before / bar / drawn / click` round each draw · `keep / tabs / steps`
+  what is shown · `home / start / tap / page` the rows in the folder and the page of lessons · `loan()` · `room(fin)` a lesson ended while she is in the greenhouse.
+- `index.js`: `apps:press { id, rt }` (she pressed something in a running app), the page `"school"`, a draft with `les` uses none of her places.
+
+A LESSON (`lessons.js`, pure) = `{ id, name, app (its own first app), from (the lesson whose app it goes on with), need(c), beats, bye, yanky }`; a BEAT waits until
+`done(c)` is true of the app (`look(ast)` + the page + the running app) and says what it says by where she is: on the list, on the card, on "Add a step", in Try.
+After every draw and every press `now(d)` walks on past everything the app already answers. Add a lesson = add a row; its text ≤ 150 letters a line, one new idea,
+and an app at the end that is good for something. Saved in `store("appschool")`: `met · loan · done · apps { lesson: draft id } · at { les, i, draft, good }`.
+Multiplayer: the greenhouse is one shared room (`SHARED`), 0 messages; the shelf and the lessons are her own.
+
 ## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)
 
 🍊 The phone maker's campus at its own exit (the owner, 2026-12-20: "…the Apple parody company be somewhere… a huge

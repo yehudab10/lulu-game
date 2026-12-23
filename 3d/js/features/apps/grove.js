@@ -156,7 +156,8 @@ export function init(H) {
         if (NAV.page === "send" && H.onScreen()) go({ top: true }); return r;
     }
     /** Go to the send page of a draft. */
-    function openSend(id) { WS.load(); const d = WS.byId(id); if (!d) return false; H.stopApp(); NAV.page = "send"; NAV.id = id; V.note = null; V.sure = ""; V.pick = false; if (N.ready()) N.mine().then(() => soft("send")); return true; }
+    function openSend(id) { WS.load(); const d = WS.byId(id); if (!d) return false; if (WS.coached(d)) return WS.open(d.id);          // (in the middle of a lesson: the lesson first)
+        H.stopApp(); NAV.page = "send"; NAV.id = id; V.note = null; V.sure = ""; V.pick = false; if (N.ready()) N.mine().then(() => soft("send")); return true; }
 
     // ── the Grove ──
     const shown = L => { const g = G(); return L.filter(a => !g.hid.includes(a.id) && !g.hm.includes(a.m)); };

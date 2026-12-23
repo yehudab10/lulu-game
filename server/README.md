@@ -291,7 +291,7 @@ own rules and a try-out that presses every button (`features/apps/tryout.js`), s
   `[appsai] the question was refused (set 401)` in the Worker's log: the Console's History tab has the reason. The secret `ANTHROPIC_API_KEY` works too,
   when there are no ids.
 - **The address is part of the identity**: if the relay ever moves, `ISSUER` in `relay-id.mjs` and the issuer in the Console change together.
-- **Switches**, all shipped 0: `appsAi` · `appsAiAds` (an ad for more builds, iPhone app) · `appsAiWebAds` (the website's) · `appsAiSsv` (an iPhone ad
+- **Switches** (`appsAi` + `appsAiAds` on since 2026-12-23, the other two 0; `appsAi: 2` = a trial: games are told it is off, the endpoints work): `appsAi` · `appsAiAds` (an ad for more builds, iPhone app) · `appsAiWebAds` (the website's) · `appsAiSsv` (an iPhone ad
   counts only on Google's own signed call to `/appsai/ad/ssv`; needs the owner's step in AdMob first).
 - **The numbers** (`CONFIG`, one table): 20 builds a day an account (5 on its first day), an ad = 5 more, 4 ads a day, 40 at the very most · 20 misses a
   day (a build that comes to nothing is free, asking forever isn't) · 20 an hour an address · 6 at once · **$5 a day, $60 a month**: the worst price

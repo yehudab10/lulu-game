@@ -24,6 +24,8 @@ export function parkOpen() {
     return openAt(HOURS.open);
 }
 
+/** A door with hours of its own (features/appschool's greenhouse: `open()` + `shut` = what its sign says) — the others keep the park's. */
+export const doorOpen = D => (D.open ? !!D.open() : parkOpen());
 let api = null;            // index.js hands us { nearSpot, local, campusOn }
 export function wireDoors(a) { api = a; }
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || null;
@@ -41,7 +43,7 @@ function frame(D) {
 function enter(D) {
     const F = frame(D);
     if (!F || !ctx.foot || ctx.state !== "footRun") return;
-    if (!parkOpen()) return shutLine(D);
+    if (!doorOpen(D)) return shutLine(D);
     const road = ctx.world && (ctx.world.highway || ctx.world.road);
     let door = null;
     if (road && road.nearest) { const n = road.nearest(F.x, F.z, F.sp.s, {}); door = { s: n.s, d: n.d + 1.4, side: 1 }; }
@@ -53,7 +55,7 @@ function shutLine(D) {
     DOOR_STATE.said = ctx.time + 3;
     const holy = (LIFE.force.shut != null ? LIFE.force.shut : holyNow());
     const o = ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.obj;
-    const line = holy ? "Locked. A sign: CLOSED FOR SHABBOS / YOM TOV. Even the phones are resting." : "Locked. A sign: OPEN 7 AM – 8 PM. The glass box sleeps.";
+    const line = D.shut ? D.shut() : holy ? "Locked. A sign: CLOSED FOR SHABBOS / YOM TOV. Even the phones are resting." : "Locked. A sign: OPEN 7 AM – 8 PM. The glass box sleeps.";
     if (o && ctx.foot.say) ctx.foot.say(o, line, 2.6);
     emit("campus:shut", { room: D.room });
 }
@@ -64,11 +66,11 @@ on("boot", () => {
         const spot = {
             r: 2.6, door: true, short: "ENTER",
             pos: () => (api && api.campusOn() && herPos() ? frame(D) : null),
-            label: () => (parkOpen() ? `🚪 ${D.name}` : `🔒 ${D.name} — closed`),
+            label: () => (doorOpen(D) ? `🚪 ${D.name}` : `🔒 ${D.name} — closed`),
             act: () => enter(D),
         };
         // (walked into only while it's open: a getter, read every time — ci/doors' rule)
-        Object.defineProperty(spot, "walkIn", { get: () => (parkOpen() ? { id: D.room } : null) });
+        Object.defineProperty(spot, "walkIn", { get: () => (doorOpen(D) ? { id: D.room } : null) });
         ctx.foot.addSpot(spot);
     }
 });

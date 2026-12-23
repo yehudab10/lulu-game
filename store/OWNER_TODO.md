@@ -133,7 +133,7 @@ The game now has slapstick fighting (features/ruckus). In **App Store Connect â†
 
 ## "Describe it": the phone writes an app from a sentence (your word, 2026-12-23)
 
-Everything is built and switched off. **It needs one thing from you: tell Anthropic that Lulu's server is yours.** About 5 minutes, once. There is
+**DONE 2026-12-23: connected, tried on the real server, switched on.** (Kept for the next time; the issuer URL must have NO slash at the end.) About 5 minutes, once. There is
 **no key** to copy, keep or lose: the server signs in as itself, with a pass that lasts minutes. The words on the buttons are from Anthropic's guide
 (read 2026-12-23); if a field is called something slightly different, go by what it asks for.
 
