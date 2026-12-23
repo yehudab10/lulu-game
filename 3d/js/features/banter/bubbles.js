@@ -183,6 +183,7 @@ export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "", own = fa
     if (!b) b = npc.find(n => !n.on);
     if (!b) { b = npc[0]; for (const n of npc) if (n.t / n.dur > b.t / b.dur) b = n; }   // oldest goes
     const ok = bubbleOk(dur, { text, who: typeof target === "object" ? target : null }) || own;     // (own: it answers what SHE just did / warns her — never rationed)
+    if (!ok && b.on && !b.el.classList.contains("calm-off")) { stage(text, target, { mute: true }); return b.target === target ? b : null; }      // (a rationed line never takes down one that is on the screen: only its gesture is played)
     b.el.className = "bn-b bn-npc " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js)
     const sp = stage(text, target, { el: b.inner, mute: !ok });          // 🎬 core/showit.js
     fill(b.inner, sp); if (sp.manner) b.el.classList.add("si-" + sp.manner);
