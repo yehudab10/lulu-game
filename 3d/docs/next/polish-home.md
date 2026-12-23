@@ -232,6 +232,30 @@ already connected began on touch: `input.guessed`), `uisound` once, green alone.
 comparison with a hole made on purpose sees 186,000. The check stays at 0; a red run now prints `why` (does a wider edge cure it, or did something in the street move).
 **Looked at and left:** walking through a doorway sideways the partition hides half of her for a second; upright a room's upper third is plain ceiling.
 
+## Landing 5 (2026-12-23): a sea, people who see her, the last slow doors
+**The slow doors were real, not noise** (each run twice or three times, kit on beside `?roomkit=0`): the shul 1.4–1.8 s with the shared shaders, 1.0 without. `node scripts/roomkit.js
+--check` said why: not ONE of its thirteen shaders was a shared one. The shul, the yeshiva and Schmaltz switched their sun's shadow off, the terminal had a fog that began behind its far wall:
+each a set of shaders of its own, and longer ones since landing 4. Now `flatSun(set)`, no fog, and Schmaltz's own list is asked for as she comes up to it (`stageLights`).
+
+| first visit, on screen after (ms, no graphics chip; one run after) | before | after |
+|---|--:|--:|
+| shul | 1361 · 1777 | 793 |
+| Schmaltz | 1986 · 2442 | 1186 |
+| the terminal | 2138 · 2023 | 754 |
+| the school | not run again here (landing 4: 2298) | 845 |
+| the beach | 1566 · 1439 (1355 without the kit: it was never one of the shared ones, it stands in daylight with a fog) | not measured since its rebuild |
+
+**The people right next to her:** nobody saw her, and she walked through them. `homes/aside.js`: they go round, step back, look up. Lines only when she runs into them, once a person in 25 s.
+On Avenue J at half past five the closest anybody walking came to her was 0.68 m in 238 frames (she walking), 0.82 standing still.
+**The beach:** she came in with her back to the sea, the lifeguard stood walled in a red box with his hair out of the roof and watched the boardwalk, every chair faced away from the water. All turned round.
+A sea with waves in one shader (the game's thread moved 1,891 corners a frame before), a shore, dunes and beach houses behind the boardwalk, a mother, her boy, a zaidy. She can wade in to the ankles.
+**Lakewood (and Midwood):** the bank, the hospital, the precinct, the shul and City Hall stood behind lawn: a walk to each; the shops' paving goes right up to the glass and across the gaps; no
+lamppost in front of a front door (`town/build.js › PAVE_PUBLIC`, `T.entries`).
+
+**Not done:** MEDIUM's weight with people right next to her (a whole woman is still 5.8k); Lakewood was only looked at (16 places, noon, five and night, on foot), not played for a while and
+not driven; its shul's door is one flat dark panel (`town_yeshiva`'s Door box: one instanced box, `town/doors.js` swings it); the beach was not seen at real night (the sky was still at sunset).
+**Never measured: a real phone**, the sea's shader above all.
+
 ## Next (hand-over, 2026-12-23: for the session that goes on from landing 3)
 Landing 3 is commit 8711df78 (this branch); the coordinator lands it. Start from main once it's there.
 
@@ -285,6 +309,7 @@ goes (1 in 3) needs six runs, not one. Test on a clean checkout (`git worktree`)
 (What was worked out for the triangles before landing 3, and turned down: hiding what's behind buildings, 3–10k: the chunks are too wide.)
 
 ## Sync log
+- 2026-12-23 — landing 5: aside.js, beach-sea.js, flatSun, the walks to the public doors.
 - 2026-12-23 — landing 3: detail.js by cells, thin.js, Lakewood, snow, towhome.
 - 2026-12-23 — the avenue: a way that began at a row's far corner jumped 1.1 m to the other lane once a lap (the 1-in-7 red of `avenue`); every way is checked now. The Dent's ✋ (red in `doors` on main).
 - 2026-12-23 — the person who popped up 30 m away on the avenue (the coordinator's find): somebody coming back into sight was drawn for a frame or two where they had last been seen (15 m off in the test, 0.1 now). `refresh()` joined with ci/newlook's.

@@ -461,6 +461,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     frames, linked beside the game, and drawn once unseen (a driver finishes a shader at its first draw) only when nobody would see a long frame: the title,
     ❚❚, a conversation, she stands still. **New kinds of materials in rooms:** `RK_PART=1/3 node scripts/roomkit.js` (three parts), then `--write`; `--check [room…]`
     says what a room still has to make itself. `?roomkit=0` = off. Test `roomkit`.
+    What a room must not do to stay in it: `set.sun.castShadow = false` (say `flatSun(set)`: the same picture, the shared shaders), a `fog` of its own indoors, more than
+    8 point lamps, a SpotLight. A room that needs one of those lists its own (`stageLights: { spots, specs }`, the list from `node scripts/roomkit.js --check <room>`) and they're asked for on her way there.
   * `core/raytree.js › boxRay`: `mesh.raycast` for a small thing that BENDS (an animal): three.js bends every corner on the processor for each of the camera's rays.
   * **Only the copies in the picture (`core/instcull.js`, ci/polish-home).** three.js draws an InstancedMesh whole or not at all: half of
     Midwood's triangles at rush hour were crowds, meters, pigeons and a protest behind her. Around every draw of the world each registered mesh hands
