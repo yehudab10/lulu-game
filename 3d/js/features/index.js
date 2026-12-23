@@ -161,6 +161,7 @@ import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci
 import "./arrivals/index.js";     // 🧳 arriving somewhere (ci/polish-away; `?arrivals=0` off): the first look at every place away from home + what she says when she is back
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
+import "./evil/index.js";          // 😈 really evil ways to make money (roadmap 98, ci/evil; `?evil=0` off): a man by an empty shop sells her the key to a terrible business; a dial for greed, a till, customers who come back, and an end (ctx.evil)
 import "./landlady/index.js";      // 🫱 her houses have people in them: a tenant's story a chapter at a time (fix the drip yourself, decide on the doorstep), and Mrs. Luxenbaum, who wants it all (visits, auctions on the lawn; it ends)
 import "./gala/index.js";          // 🥂 the gala about herself (roadmap 100): a planner, the seating chart as a puzzle on the real tables, the night, the fight, the bill (ctx.gala)
 import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)

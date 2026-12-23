@@ -249,7 +249,7 @@ function wireHome(el, n) {
     el.firstChild.addEventListener("click", e => {
         if (wayTap(e.target) || (COACH.tap && COACH.tap(e.target) === true)) return;
         const o = e.target.closest("[data-open]"), i = e.target.closest("[data-info]"), d = e.target.closest("[data-draft]");
-        const l = e.target.closest("[data-lost]");
+        const l = e.target.closest("[data-lost]"), pg = e.target.closest("[data-prog]"); if (pg && SEAT) { NAV.page = "prog"; NAV.id = pg.dataset.prog; return API.refresh({ top: true }); }
         if (e.target.closest("[data-grove]")) { GR.openGrove(); API.refresh({ top: true }); } else if (e.target.closest("[data-review]")) RV.openQueue(); else if (l) GR.fetchBack(l.dataset.lost);
         else if (d && moved() && !seated()) runMine(d.dataset.draft);
         else if (d) { if (d.dataset.draft === "new") WS.newPage(); else if (d.dataset.draft === "say") SAY.open(null); else WS.open(d.dataset.draft); API.refresh({ top: true }); }
@@ -275,7 +275,7 @@ function drawDesktop(el) {
     let h = `<div class="pa lc-home"><div class="lc-gos">`;
     if (SAY.live() || SAY.AI.job) h += big(`data-draft="say"`, "talk", "#E8833A", "Describe it", SAY.AI.job ? "Writing one now…" : "Say what app you want");
     if (u < c) h += big(`data-draft="new"`, "plus", "#7A6FD6", n ? "New app" : "Make an app", "Start from one that works");
-    h += COACH.tile ? COACH.tile(big) : "";
+    h += COACH.tile ? COACH.tile(big) : ""; if (SEAT && SEAT.progs) h += SEAT.progs.tiles(big);          // (what else is on a computer: features/computer/programs.js)
     if (r) h += big(`data-review="1"`, "shield", "#5C6BC0", "Review", q ? q + " waiting" : "Nothing waiting", q);
     h += `</div>`;
     const cell = d => `<button class="btn pa-app" data-draft="${esc(d.id)}">${UI.tile(d.glyph, d.colour, d.id)}${d.fresh ? `<i class="pw-new">New</i>` : d.ok ? GR.mark(d) : `<i class="pw-bang">!</i>`}<small>${esc(d.name)}</small></button>`;
@@ -354,12 +354,13 @@ function renderDesk(el, arg) {
     if (NAV.page === "school" && COACH.page && COACH.page(el, arg)) return;
     if (["make", "new", "say"].includes(NAV.page) && WS.draw(el)) return park();
     if (NAV.page === "info" && REG.get(NAV.id)) return drawInfo(el);
-    stopApp(); el.classList.remove("lc-fill"); NAV.page = "home"; drawDesktop(el);
+    stopApp(); if (NAV.page === "prog" && SEAT.progs && SEAT.progs.draw(el, NAV.id, API)) return; if (SEAT.progs) SEAT.progs.stop(); el.classList.remove("lc-fill"); NAV.page = "home"; drawDesktop(el);
 }
 /** ○ / ‹ : a screen back inside the app → the folder → (false) the phone's own home. */
 function back(api) {
     API = api || API;
     if (NAV.page === "school") { goHome(); return true; }
+    if (NAV.page === "prog") { if (SEAT && SEAT.progs && SEAT.progs.back(NAV.id)) return true; goHome(); return true; }
     if (GR.back() || RV.back()) return true;
     if (NAV.page === "make" || NAV.page === "new" || NAV.page === "say") return WS.back();
     if (NAV.page === "app" && RUN.rt) {
@@ -435,7 +436,7 @@ ctx.apps = {
         tabs, toTab, closeTab,
         render, back,
         /** What her window says on top. */
-        title: () => { const d = NAV.page === "make" && WS.byId(NAV.id); return d ? d.name : { new: "New app", say: "Describe it", school: "Mrs. Kern", send: "Send it in", review: "Review", rev: "Review", info: "About" }[NAV.page] || ""; },
+        title: () => { if (NAV.page === "prog" && SEAT && SEAT.progs) return SEAT.progs.title(NAV.id); const d = NAV.page === "make" && WS.byId(NAV.id); return d ? d.name : { new: "New app", say: "Describe it", school: "Mrs. Kern", send: "Send it in", review: "Review", rev: "Review", info: "About" }[NAV.page] || ""; },
     },
     /** The apps she is making: [{ id, name, ok, grove: null | "wait" | "live" | "fix" | "down" }] */
     drafts: () => (live() || moved() ? WS.list() : []),
