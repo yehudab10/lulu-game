@@ -4,7 +4,7 @@ export const SWITCH = { on: true };
 
 /** Where it lies, in Coney Island's own metres: the stern's middle. The bow points down the beach (+x), +z is the open sea. */
 export const BERTH = { x: -48, z: 172 };
-export const NEIGHBOR_AT = { x: -30, z: 222 };
+export const NEIGHBOR_AT = { x: -44, z: 236 };
 export const KNOTKIN_AT = { x: -56.5, z: 122 };
 
 /** What each ship costs, and what it eats (a played week of 7 nights, on Mr. Zeitlin's statement). */
@@ -22,7 +22,7 @@ export const WHO = {
     shifra: { name: "Shifra", key: "npcWoman", emoji: "🥂", color: "#6A1B9A", colors: { Top: "#6A1B9A", Bottom: "#1A237E", Hair: "#4E342E" } },
 };
 export const SIGN = { shop: ["KNOTKIN YACHTS", "previously owned by people who learned"], price: ["LOOKING IS FREE", "everything after looking is not"], gang: ["MIND THE OCEAN", "it's on both sides"], towed: ["TOWED", "by the harbor · bring money"] };
-export const NAMES = ["Gefilte Ship", "Oy Vessel", "Knot My Problem", "Sea Kugel", "The Wet Mistake", "Ship Happens-ish", "Vey Too Big", "Pier Pressure"];
+export const NAMES = ["Gefilte Ship", "Oy Vessel", "Knot My Problem", "Sea Kugel", "The Wet Mistake", "Unsinkable-ish", "Vey Too Big", "Pier Pressure"];
 
 const n = x => Math.round(x).toLocaleString("en-US");
 export const L = {
@@ -73,7 +73,7 @@ export const L = {
     viewHers: ["That's HER. With the hair. That's her boat. Look at her walking around like she didn't do it.", "Excuse me, is that yours? Could you turn it sideways? The thin way?", "Young lady! You parked in front of the OCEAN!", "She's very nice, I hear. It's only the boat we can't stand."],
     hersSay: ["…It looked smaller at night.", "I'm so sorry. I'll think small thoughts at it.", "It has a pool!", "You're all invited! …Not all at once."],
     // ── THE BILLS ──
-    bill: { dock: k => `The yacht · the dock (${k} night${k === 1 ? "" : "s"})`, crew: "The yacht · Captain Fishbein and the crew", fuel: k => `The yacht · fuel (${k} trip${k === 1 ? "" : "s"})`, card: "The yacht" },
+    bill: { dock: k => `The yacht · the dock (${k} night${k === 1 ? "" : "s"})`, crew: "The yacht · Captain Fishbein and the crew", fuel: k => `The yacht · fuel (${k} trip${k === 1 ? "" : "s"})`, repairs: "The yacht · paint, pier, pride", card: "The yacht" },
     from: { captain: "Captain Fishbein", harbor: "The Harbor" },
     behind1: "The harbor sent a man about the dock. He was polite. He measured the ship. I didn't like how he measured.",
     crewGone: "With respect, we're not paid, so we went. Motty took the towels. All forty. He says they're his by now. I took the steering wheel's little cover. The ship is still tied. Probably.",
@@ -93,4 +93,33 @@ export const ROOM_SAY = {
     landSale: ["You can see all of Coney Island from here. It's looking back.", "From here it's a beautiful view. From there, I'm told, less."],
     port: ["A fish. He looked in first.", "It's half water, half sky. It can't make up its mind. Me neither.", "Somebody wrote WASH ME. On the OUTSIDE. How?"],
     pics: ["It's crooked. No. The ship is crooked. The picture's fine.", "It came with the ship. It wants you to know that.", "Painted from life. You can tell. Everybody's angry."],
+};
+
+/** At sea. */
+export const SEA_SAY = {
+    cast: ["Untie it! No, the OTHER rope. That's Motty's laundry.", "Clear the pier! Clear the beach! Clear Brooklyn!", "Easy out. Easy. She turns like a rumor: slowly, and then everybody's hurt."],
+    lulu: { start: ["I'm DRIVING it. I'm driving a BUILDING.", "Which one's the brake? …Captain? Which one's the brake?"], gate: ["Through the middle! Did you SEE that?", "Threaded it!", "Like parking on 13th Avenue!"], view: ["Everybody on the wheel is looking at us. Hi, everybody on the wheel!", "It turns! Eventually! It TURNS!"] },
+    gate: ["Between the buoys. That's what they're for. Beautiful.", "I had my eyes closed. Did we make it?", "Forty years, I never went BETWEEN them. I didn't know you could."],
+    missed: ["The buoy was the other way. All the way the other way.", "We'll say we meant it. That's most of sailing."],
+    halfway: "That's Manhattan. We don't dock there. They want a deposit on the ocean.",
+    lady: "There's the green lady. She's been holding that ice cream since 1886.",
+    edge: ["Past here is Portugal. We don't have the soup for Portugal. Turning.", "That's as far as the fuel goes and still likes us."],
+    hit: {
+        pier: ["That was the PIER. The pier was there first!", "We moved the pier. It's a better pier now. Shorter."],
+        light: ["That's a LIGHTHOUSE. It's the one thing out here with a LIGHT on it."],
+        rocks: ["Rocks! They're free, but the paint isn't."], beach: ["That's sand. We're on sand. We're a very expensive sandcastle."],
+        neighbor: ["That's HIS ship! He'll be delighted. He's been waiting for a conversation."], any: ["That sound was a number."],
+    },
+    free: "Sid pulled us off with the tug. He didn't say anything. He took a picture.",
+    fisher: ["HEY! I had a BITE!", "There goes the pier. There goes my chair.", "Watch where you're going! You've got a CAPTAIN!"],
+    horn: ["That's every car alarm in Brooklyn. Listen. You can hear Ocean Parkway.", "Beautiful. My mother in Borough Park just called to say she heard it.", "Again? Go on. They're already awake."],
+    hornLulu: ["Oh no. Oh NO. …Can I do it again?", "That was ME!", "Sorry, Brooklyn!"],
+    beach: ["TURN IT OFF!", "My alarm! That's MY alarm!", "The BABY was SLEEPING! The whole BLOCK was sleeping!"],
+    calm: ["Morning.", "Nice wall.", "No hurry.", "You've got a lot of windows to wash.", "I had one of those.", "Big, isn't it. The water."],
+    calmLulu: ["He didn't even spill his TEA.", "How is he in FRONT of us again?", "Are you okay?! …He's okay. He's more okay than me."],
+    calmCaptain: "Him again. Doesn't look up. Doesn't look DOWN. What's he so happy about?",
+    home: ["I'll park it. It's not parking. It's apologizing, slowly.", "Sit, sit. The last hundred feet is my job. It's in the contract, under 'screaming'."],
+    done: { clean: ["Not one scratch. I don't know what to do with my face.", "Nobody screamed. I'll write to my mother."], some: n => `A scratch. ${n === 1 ? "One" : n} of them. In the business we call that 'character', and the paint shop calls it a boat payment.`, lots: ["We hit most of it. What we didn't hit, waved.", "The good news is, the anchor is fine."] },
+    bill: n => `The paint comes to ${n.toLocaleString("en-US")}. It goes on the bill.`,
+    how: { touch: "Stick: steer · up is faster · drag to look", pad: "Left stick: steer, up is faster · {honk} horn · {camera} view · {back} take her in", keys: "Arrows: steer, up is faster · H: horn · C: view · Backspace: take her in" },
 };

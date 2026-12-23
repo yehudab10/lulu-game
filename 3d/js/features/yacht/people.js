@@ -51,10 +51,10 @@ function table(root) {
     boat(-0.72, 0.18, 0.8, "#F7F7F2"); boat(-0.05, 0.2, 1.1, "#FF4FA3"); P.box(0.9, 0.03, 0.3, 0.72, 0.85, 0.16, "#5B100C"); boat(0.72, 0.16, 1.5, "#22314A");
     P.cyl(0.13, 0.13, 0.3, -0.95, 0.98, -0.18, "#B9E3C6", 12, { look: "shiny" }); P.cyl(0.14, 0.14, 0.04, -0.95, 1.15, -0.18, "#C9A227", 12, { look: "shiny" }); P.box(0.34, 0.02, 0.24, 0.1, 0.84, -0.18, "#FFFFFF"); P.box(0.34, 0.02, 0.24, 0.3, 0.845, -0.24, "#F5F0E0", { ry: 0.3 }); P.cyl(0.05, 0.04, 0.11, -0.4, 0.89, -0.2, "#ECEFF1", 9);
     // the umbrella, the board, a chair
-    P.cyl(0.035, 0.035, 2.5, 1.3, 1.25, -0.35, "#ECEFF1", 6); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = new THREE.ConeGeometry(1.5, 0.5, 8, 1, true, a, Math.PI / 4); q.translate(0.5, 2.6, -0.2); P.add(q, k % 2 ? "#FFFFFF" : "#1E5A8A"); } P.box(0.9, 0.04, 0.04, 0.9, 2.42, -0.28, "#ECEFF1");
+    P.cyl(0.035, 0.035, 2.5, 1.45, 1.25, -1.3, "#ECEFF1", 6); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = new THREE.ConeGeometry(1.5, 0.5, 8, 1, true, a, Math.PI / 4); q.translate(0.5, 2.6, -0.2); P.add(q, k % 2 ? "#FFFFFF" : "#1E5A8A"); } P.box(1.45, 0.04, 0.04, 0.98, 2.42, -0.75, "#ECEFF1", { ry: 0.86 });
     P.box(2.6, 0.72, 0.06, 0, 0.42, 0.62, "#0E3B5E"); for (const s of [-1.1, 1.1]) P.box(0.08, 0.3, 0.3, s, 0.1, 0.55, "#5D4037"); P.build(g, M);
     const Bd = KN.B = new Boards({ shop: { bg: "#0E3B5E", lines: SIGN.shop, fg: ["#FFD54F", "#BFE3F7"], border: "#FFD54F" }, price: { bg: "#FFFFFF", lines: SIGN.price, fg: ["#C62828", "#37474F"], border: "#1E5A8A" } });
-    Bd.add("shop", 2.5, 0.63, 0, 0.42, 0.66, 0); Bd.add("price", 1.5, 0.375, 0, 2.05, -0.62, 0); Bd.build(g); { const q = new Parts(); q.box(1.56, 0.42, 0.03, 0, 2.05, -0.65, "#1E5A8A"); q.cyl(0.03, 0.03, 1.9, -0.7, 0.95, -0.66, "#ECEFF1", 5); q.cyl(0.03, 0.03, 1.9, 0.7, 0.95, -0.66, "#ECEFF1", 5); q.build(g, M); }
+    Bd.add("shop", 2.5, 0.63, 0, 0.42, 0.66, 0); Bd.add("price", 1.5, 0.375, 0, 2.05, -1.62, 0); Bd.build(g); { const q = new Parts(); q.box(1.56, 0.42, 0.03, 0, 2.05, -1.65, "#1E5A8A"); q.cyl(0.03, 0.03, 1.9, -0.7, 0.95, -1.66, "#ECEFF1", 5); q.cyl(0.03, 0.03, 1.9, 0.7, 0.95, -1.66, "#ECEFF1", 5); q.build(g, M); }
     // the duck, until somebody buys her
     KN.duck = duck(M); KN.duck.position.set(0.62, 0.85, -0.2); g.add(KN.duck); KN.duck.visible = !S.duck;
     const c = ctx.coney, q = (x, z, r) => { const w = c.toWorld(K.x + x, K.z + z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall" }) : null; };
@@ -121,3 +121,11 @@ addPiece("opinions", () => ({ tick(dt, t, p) {
     if (own && Math.random() < 0.5) setTimeout(() => luluSays(next("hs", L.hersSay), 2.6), 3600);
 } }));
 Object.assign(ctx.yacht.debug, { PP, showDuck, get KN() { return KN; }, bar });
+
+// ══ the empty berth: a buoy with the harbor's notice on it, and what she makes of that ══
+addPiece("towed", b => {
+    if (b.who.kind !== "none" || !b.root) return {}; const g = new THREE.Group(), P = new Parts(); g.position.set(BERTH.x + 5, 0, BERTH.z); P.cyl(0.8, 1.1, 0.8, 0, 0.3, 0, "#F4511E", 12); P.cyl(0.06, 0.06, 2.4, 0, 1.6, 0, "#ECEFF1", 6); P.build(g, b.M);
+    const Bd = new Boards({ t: { bg: "#F4511E", lines: SIGN.towed, fg: ["#FFFFFF", "#FFE0B2"], border: "#FFFFFF" } }); Bd.add("t", 2.6, 0.65, -0.08, 2.6, 0, -Math.PI / 2); Bd.add("t", 2.6, 0.65, 0.08, 2.6, 0, Math.PI / 2); Bd.build(g); b.root.add(g);
+    const off = action({ id: "towed", u: -7.6, v: 0, y: 0, r: 2.6, always: true, label: "READ THE HARBOR'S SIGN", act: () => luluSays(next("towed", L.towedSay), 3.4) });
+    return { tick(dt, t) { g.position.y = Math.sin(t * 1.2) * 0.12; g.rotation.set(Math.sin(t) * 0.06, 0, Math.cos(t * 0.8) * 0.06); }, dispose() { off(); g.removeFromParent(); g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); Bd.tex.dispose(); Bd.mat.dispose(); } };
+});

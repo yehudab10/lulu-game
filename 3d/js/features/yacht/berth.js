@@ -20,7 +20,7 @@ export const addPiece = (name, build) => PIECES.push({ name, build });
 export const OTHERS = [];
 export function whose() {
     if (B.force.who) return B.force.who;
-    if (mine() && !S.towed) return { kind: "mine", tier: S.own, name: S.name, paint: "lulu" };
+    if (mine() && !S.towed) return { kind: "mine", tier: S.own, name: S.name, paint: "lulu", crew: !S.crewGone };
     for (const f of OTHERS) { let r = null; try { r = f(); } catch (e) { r = null; } if (r) return Object.assign({ kind: "friend", paint: "lulu" }, r); }
     if (S.towed) return { kind: "none" };
     return { kind: "broker", tier: 0, name: "FOR SALE", paint: "broker" };
@@ -87,6 +87,8 @@ function keep(F) {
     const p = F.pos, u = p.x - WX, v = p.z - WZ;
     if (!B.R || B.away || !inZone(u, v)) { B.last = null; return; }
     if (!B.last) { const y = F.y || 0, g = floorAt(B.R, u, v, y); if (ok(B.R, u, v, y)) { B.last = { u, v, y: g }; return; } const q = nearestSpot(B.R, u, v, y); if (!q) return; B.last = { u: q.u, v: q.v, y: floorAt(B.R, q.u, q.v, y) || 0 }; move(F, q); return; }
+    // (a script — a seat, a dance — hands her back at the height of the street: she's on a ship)
+    if ((F.y || 0) < B.last.y - 0.9 && !F.air) { F.y = F.ground = B.last.y; F.vy = 0; if (F.lulu) F.lulu.obj.position.y = F.y; }
     const l = B.last, q = Math.hypot(u - l.u, v - l.v) > 4 ? null : walk(B.R, l.u, l.v, u, v, l.y); if (!q) { B.last = null; return; }
     if (Math.abs(q.u - u) + Math.abs(q.v - v) > 1e-5) { if (F.vel) { if (q.u !== u) F.vel.x *= 0.2; if (q.v !== v) F.vel.z *= 0.2; } move(F, q); }
     const g = floorAt(B.R, q.u, q.v, l.y); B.last = { u: q.u, v: q.v, y: g == null ? l.y : g };
@@ -96,7 +98,7 @@ on("boot", () => {
     if (!ctx.foot || !ctx.foot.addFloor) return;
     ctx.foot.addFloor((x, z) => {
         if (!B.R || B.away) return 0; const u = x - WX, v = z - WZ; if (u < -9 || u > 160 || v < -9 || v > 9) return 0;
-        const F = FOOT(), y = F ? F.y || 0 : 0; if (F && Math.abs(F.pos.x - x) + Math.abs(F.pos.z - z) < 1e-4) { const h = floorAt(B.R, u, v, B.last ? B.last.y + 0.2 : y); return h == null ? 0 : h; }
+        const F = FOOT(), y = F ? F.y || 0 : 0; if (F && Math.abs(F.pos.x - x) + Math.abs(F.pos.z - z) < 1e-4) { const l = B.last, h = floorAt(B.R, u, v, l ? l.y + 0.2 : y); return h != null ? h : l && Math.hypot(u - l.u, v - l.v) < 1.5 ? l.y : 0; }          // (a step over the edge, before keep() below takes it back: the deck goes on under it)
         return y > 0.3 ? solidAt(B.S || SHIPS[0], B.R, u, v, y) : 0;
     });
     if (ctx.foot.addLid) ctx.foot.addLid((x, z) => { const F = B.S && !B.away && ctx.yacht.aboard && FOOT(); return F ? lidAt(x - WX, z - WZ, F.y || 0) : 0; });
