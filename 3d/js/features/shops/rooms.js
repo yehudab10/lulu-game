@@ -157,7 +157,7 @@ function* build(rt, kind) {
     // (the hot in front of the server first: the room's "who's behind the counter" checks find that one)
     [m, ...ids.map((_, i) => i).filter(i => i !== m)].forEach(i => {
         const id = ids[i], gd = kit.goodOf(id), x = gx0 + (i - (n - 1) / 2) * gap;
-        rt.hot({ id: i === 0 ? "counter" : "good:" + id, x, z: cz + 0.95, who: "server", r: 0.6,
+        rt.hot({ id: i === 0 ? "counter" : "good:" + id, x, z: cz + 0.95, who: "server", r: 0.9,
             label: () => { const o = kit.offer(kind, gd); return o.sold ? `${gd.icon} ${gd.name} — sold out` : gd.def && gd.def.heal && ctx.G && ctx.G.shopsSnack ? `${gd.icon} ${gd.name} — you're full` : `${gd.icon} ${gd.name} · ${o.price ? o.price + " 💰" : "FREE"}${o.special ? " ⭐" : ""}`; },
             action: () => openMenu(rt, R, kind, id) });
     });

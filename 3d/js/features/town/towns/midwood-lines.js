@@ -139,27 +139,27 @@ export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
 
 // ── people you can talk to on foot ───────────────────────────────────────
 export const PEOPLE = {
-    driver: { name: "Car-service guy", key: "town_mw_driver", lines: [
+    driver: { name: "The car-service guy", key: "town_mw_driver", lines: [
         "Car service! Five minutes!",
         "He's around the corner. Which corner? A corner. Brooklyn has many.",
         "I drove a guy to Lakewood once. He came back with a lawn. I don't know how.",
         "Flat rate to JFK. Flat rate to Lakewood: double, plus therapy.",
         "You want a ride? I'm double-parked. I'm ALWAYS double-parked. It's my office.",
     ] },
-    bubby: { name: "Bubby on the bench", key: "town_mw_bubby", lines: [
+    bubby: { name: "The bubby on the bench", key: "town_mw_bubby", lines: [
         "Sit, sit. You came from LAKEWOOD? Sorry for your loss.",
         "This bench? Mine since 1994. The city just doesn't know yet.",
         "In my day Ocean Parkway had horses. Now it has my Buick. Same speed.",
         "You look thin. Go to Avenue J. Bring me a rugelach. Bring yourself two.",
     ] },
-    roaster: { name: "Proud Brooklynite", key: "town_brooklyn", lines: [
+    roaster: { name: "The proud Brooklynite", key: "town_brooklyn", lines: [
         "You came from LAKEWOOD? Sorry for your loss.",
         "Lakewood guy says 'we have a driveway.' Cute. I have one too. Shared by three houses and a dumpster.",
         "In Lakewood they say 'the city' like dragons live here. It's Avenue M. There's a bakery.",
         "Brooklyn: walk to six shuls, four pizza stores and the Q. Lakewood: drive to Route 9 and sit.",
         "Lakewood traffic? Cute. Come see Kings Highway at 1 pm on a Sunday.",
     ] },
-    cousin: { name: "Cousin who moved to Lakewood", key: "town_local", colors: { Vest: "#5D4037" }, lines: [
+    cousin: { name: "The cousin who moved to Lakewood", key: "town_local", colors: { Vest: "#5D4037" }, lines: [
         "I moved to Lakewood. I have a LAWN now. I don't know what to do with it. I just look at it.",
         "Brooklyn? You pay a million dollars for a house that touches two other houses.",
         "Where do you PARK here? Oh. You don't. You just… live in the car.",
@@ -170,19 +170,19 @@ export const PEOPLE = {
         "They have pizza in Lakewood too. It's called 'driving back to Brooklyn'.",
         "Is this the line for the pizza or the line for the line?",
     ] },
-    bakery: { name: "Erev-Shabbos shopper", key: "town_mom", colors: { Top: "#00695C" }, lines: [
+    bakery: { name: "The shopper with a list", key: "town_mom", colors: { Top: "#00695C" }, lines: [
         "Is this the line for the bakery or the fish store? …Yes.",
-        "Erev Shabbos, 2:58. The challah line has its own zip code.",
+        "Two fifty-eight. The challah line has its own zip code.",
         "Out of rugelach. Out of babka. Out of patience. Come back Sunday.",
         "The florist sold out of everything except one cactus and good wishes.",
     ] },
-    asp: { name: "Waiting out alternate side", key: "npcMan", colors: { Top: "#8D6E63", Bottom: "#37474F", Hair: "#212121" }, lines: [
+    asp: { name: "The man waiting out alternate side", key: "npcMan", colors: { Top: "#8D6E63", Bottom: "#37474F", Hair: "#212121" }, lines: [
         "I'm not parked. I'm WAITING. Legally that's different. Spiritually, also different.",
         "The sweeper came by already. The sign says I wait till ten. The sign and I have a complicated relationship.",
         "Who moved my car? …Oh. The sweeper did. Spiritually.",
         "Alternate side is suspended for a holiday! We celebrate by double-parking anyway.",
     ] },
-    commuter: { name: "Waiting for the Q", key: "npcWoman", colors: { Top: "#FCCC0A" }, lines: [
+    commuter: { name: "The woman waiting for the Q", key: "npcWoman", colors: { Top: "#FCCC0A" }, lines: [
         "Next Q in 2 minutes. That was 11 minutes ago. The sign is an optimist.",
         "The B? On a Sunday? Sweetheart, the B is a weekday rumor.",
         "Delays because of a train ahead of us. Which is delayed by a train ahead of IT. Trains all the way down.",
@@ -197,7 +197,7 @@ export const PEOPLE = {
         "Our shul's parking lot is a 1987 Buick. Very exclusive.",
         "Kiddush is at the other shtiebel. Don't tell this shtiebel.",
     ] },
-    mechanic: { name: "Coney Island Ave mechanic", key: "town_brooklyn", colors: { Top: "#455A64", Hat: "#1565C0" }, lines: [
+    mechanic: { name: "The Coney Island Ave mechanic", key: "town_brooklyn", colors: { Top: "#455A64", Hat: "#1565C0" }, lines: [
         "If your car makes a noise, I already fixed it. Twice. Pay me for the second time.",
         "Pink? Bold. Brooklyn respects bold. Brooklyn also keys bold.",
         "Lakewood cars come in here with grass in the tires. GRASS.",

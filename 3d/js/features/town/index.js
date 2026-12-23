@@ -655,7 +655,7 @@ function leaveTown(why = "highway", opts = {}) {
     }
     if (why === "reset") dropAllBuilt();
     if (why === "highway") {
-        H.banner(`<b>🛣️ BACK ON THE HIGHWAY</b><small>${def.name} is behind you. For now.</small>`, 2200, { key: "town", prio: 2, sign: true });
+        H.banner(`<b>🛣️ ON THE HIGHWAY</b><small>${def.name} is behind you. For now.</small>`, 2200, { key: "town", prio: 2, sign: true });
         luluSay("leave", true);
         gossip("leave", true);
     }

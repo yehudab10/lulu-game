@@ -59,7 +59,7 @@ export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
 
 // ── people you can talk to on foot (affectionate: the jokes are about them, not about anything holy) ──
 export const PEOPLE = {
-    guide: { name: "Tour guide with a flag", key: "town_agent", colors: { Tie: "#1565C0" }, lines: [
+    guide: { name: "The tour guide with a flag", key: "town_agent", colors: { Tie: "#1565C0" }, lines: [
         "Group! GROUP! Matching hats, people, that's what the hats are FOR!",
         "On your left: three thousand years of history. On your right: a falafel stand. Ten minutes for both.",
         "Shira? Where's Shira? Somebody find Shira. Every group has a Shira.",
@@ -70,27 +70,27 @@ export const PEOPLE = {
         "We've had four iced coffees today. It's a Ben Yehuda thing. It's a tradition. Since Tuesday.",
         "My Israeli cousin says I talk like a tourist. I AM a tourist. A tourist with a LOT of feelings.",
     ] },
-    busker: { name: "Busker with a guitar", key: "town_brooklyn", colors: { Top: "#6A1B9A", Hat: "#212121" }, lines: [
+    busker: { name: "The busker with a guitar", key: "town_brooklyn", colors: { Top: "#6A1B9A", Hat: "#212121" }, lines: [
         "Requests? I know every Carlebach song and one Beatles song. The one Beatles song is a Carlebach song now.",
         "Tips go in the case. Compliments go in the case. Business cards go in the case. It's a big case.",
         "I came here for a semester in 1998.",
     ] },
-    sherut: { name: "Sherut driver with opinions", key: "town_brooklyn", colors: { Top: "#ECEFF1", Hat: "#5D4037" }, lines: [
+    sherut: { name: "The sherut driver with opinions", key: "town_brooklyn", colors: { Top: "#ECEFF1", Hat: "#5D4037" }, lines: [
         "Airport? The sherut goes when it's full. It's never full. It's a philosophy.",
         "Don't take Begin, take Herzl. Don't take Herzl, take Begin. Okay, take nothing, walk, you're young.",
         "My cousin is in Brooklyn. Flatbush. You know him? Moshe? Tall? Everybody knows Moshe.",
     ] },
-    bochur: { name: "Lakewood bochur on his year", key: "town_bochur", lines: [
+    bochur: { name: "The Lakewood bochur on his year", key: "town_bochur", lines: [
         "I'm here for the year. Which year? It's my third year of my year.",
         "My mother sends a care package every week. It's mostly peanut butter. They HAVE peanut butter here.",
         "You're from Midwood? I'm from Lakewood. Don't tell anyone we talked.",
     ] },
-    savta: { name: "Savta on the bench", key: "town_mom", colors: { Top: "#8D6E63" }, lines: [
+    savta: { name: "The savta on the bench", key: "town_mom", colors: { Top: "#8D6E63" }, lines: [
         "Sit, motek. You came from America? You look thin. Everybody from America looks thin.",
         "My grandson is a pilot. My other grandson is a pilot. The third one is 'finding himself'. He's in India.",
         "In my day the tram was a donkey. Also slow. Also full.",
     ] },
-    commuter: { name: "Waiting for the tram", key: "npcMan", colors: { Top: "#455A64", Bottom: "#263238" }, lines: [
+    commuter: { name: "The man waiting for the tram", key: "npcMan", colors: { Top: "#455A64", Bottom: "#263238" }, lines: [
         "Next tram in two minutes. The sign says so. The sign doesn't lie. The sign exaggerates.",
         "You need a Rav-Kav card. Everybody needs a Rav-Kav card. Nobody knows where to get one.",
     ] },

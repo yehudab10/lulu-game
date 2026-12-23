@@ -1264,6 +1264,7 @@ export function hudSlot(name) {
  *  see it); a tail with a number, a picture or markup (a price, a lock, a name) stays on screen. ci/artpass */
 export function promptWords(html) {
     const m = /^([\s\S]*?\S) — ([^<>\d]*)$/.exec(String(html));
+    if (m && (m[1].match(/[“”"]/g) || []).length % 2) return html;      // (somebody's own words stay whole: the watch man's ✋ read just "Psst)
     if (!m || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}💰🔒]/u.test(m[2]) || m[2].length > 60) return html;
     return `${m[1]}<span class="ic-vh"> — ${m[2]}</span>`;
 }
