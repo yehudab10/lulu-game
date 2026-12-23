@@ -45,6 +45,8 @@ export function seen(AB) {
     const T = AB.T, c = ctx.camera; if (!T || !T.root.visible) return false; M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).multiply(AB.group.matrixWorld); F.setFromProjectionMatrix(M);
     V.copy(c.position).applyMatrix4(AB.built.frame); return DV.box.containsPoint(V) || F.intersectsBox(DV.box);
 }
+/** A moment that counts: in the car or on foot, nothing on top. */
+const calm = () => /^(playing|footRun)$/.test(ctx.state) && !ctx.paused && !ctx.dialogOpen && !ctx.hold && !ctx.skipping && !document.hidden;
 /** What she's looking at, and how: only frames with the same key are compared. */
 export function keyOf(AB) { ctx.camera.getWorldDirection(D).transformDirection(AB.built.frame); return `${ctx.foot && ctx.foot.active ? "foot" : "car"}|${Math.abs(D.x) > 0.7 ? "along" : "across"}|${ctx.atmos && ctx.atmos.night > 0.5 ? "night" : "day"}|${Math.round(gfx.pixelRatio * 5) / 5}`; }
 

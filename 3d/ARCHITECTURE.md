@@ -7036,6 +7036,8 @@ The new look of one block, and the people on it. `index.js` = the switch (`SWITC
   small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
   A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
   26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
+* **Who gets a new body** (`crowd.js › fits`): plain townspeople (`npcMan`…, `town_*`, the mail carrier…) whose every painted part the new wardrobe has. A name (Ima, Heshy), a policeman, a costume, an animal: today's figure, whole. A new garment: `people.py › PARTS` (at the END), then `python3 3d/blender/assets_artblock.py --only bodies` (needs `pip install bpy`; keeps `moves.bin`'s list of parts in step), then `HAS` + `readModel`.
+* **Right at the lens** (`core/lensfolk.js`, `core/seethrough.js`): the new bodies step out of the picture with the old ones (`lensOut`), kerb cars + street things thin out, a lamp post between the lens and her too (`Pile.add(…, { see })`).
 * **What the crowd holds** hangs from `_arm` (`homes/crowd.js`): `crowd.js › handOf` answers with the new body's own hand, in the WORLD, turned as the old arm would be. Look: `scripts/artblock/held.js`.
 * **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
   her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
