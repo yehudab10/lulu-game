@@ -111,6 +111,9 @@ function carBox(p, x, z, h, D, reach) {
 /** 🪜 Raised ground she can walk up onto (Times Square-ish's red steps): fn(x, z) → its height there in metres, 0 = the street. ctx.foot.addFloor. */
 export const FLOORS = [];
 const floorAt = (x, z) => { let h = 0; for (const f of FLOORS) h = Math.max(h, f(x, z) || 0); return h; };
+/** …and low ceilings outdoors (the farm's hayloft): fn(x, z) → how high it hangs there, 0 = the sky. The lens stays under it while she does. ctx.foot.addLid. */
+export const LIDS = [];
+const lidAt = (x, z) => { let h = 0; for (const f of LIDS) { const q = f(x, z) || 0; if (q && (!h || q < h)) h = q; } return h; };
 const FLOOR_UP = 0.7;          // m a frame may lift (or drop) her on it: a slow phone's long frame climbs the same steps
 
 /**
@@ -206,6 +209,7 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     if (h2 < 1e-4) return D;
     // (raised ground — the red steps — is solid under the lens too)
     if (FLOORS.length && floorAt(tgt.x + dx * D, tgt.z + dz * D) + floorAt(tgt.x + dx * D * 0.5, tgt.z + dz * D * 0.5) > 0) for (let s = 0.6; s < D; s += 0.3) if (tgt.y + dy * s < floorAt(tgt.x + dx * s, tgt.z + dz * s) + CAM_PAD) { D = Math.max(0.6, s - 0.3); break; }
+    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); if (h0 && tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) break; if (tgt.y + dy * s > h - 0.3) { D = Math.max(0.6, s - 0.3); break; } } }
     const wdx = dx, wdz = dz;      // (the world direction: the town blocks below turn dx / dz into the town's frame)
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is

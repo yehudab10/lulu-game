@@ -7110,6 +7110,11 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
 
+## A way out for a finger, raised ground, low ceilings (`ci/polish-away`)
+- **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
+- **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.
+- `ctx.foot.addFloor((x, z) => metres)`: raised ground she walks up onto (the red steps: `timessq/steps.js › heightAt`). `ctx.foot.addLid((x, z) => metres)`: a low ceiling outdoors the lens stays under (the farm's hayloft). 0 = nothing there. Both are world coordinates, asked every frame: keep them to a few sums.
+
 ## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
 A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
 twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what

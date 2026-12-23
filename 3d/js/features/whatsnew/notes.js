@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-23 ──
+    { id: "red-steps", date: "2026-12-23", kind: "small", emoji: "🟥", title: "Climb the red steps",
+        text: "At Times Square-ish the big red steps are for climbing now. Go to the top, turn around, sit down. Everybody's in your picture." },
     { id: "hotel-tidy", date: "2026-12-23", kind: "small", emoji: "🛎️", title: "Doris found the keys",
         text: "The TKA Hotel got its posters up and its carpets lit. And somebody finally answers the cockpit door. Go knock." },
     { id: "road-nights", date: "2026-12-23", kind: "small", emoji: "🎬", title: "A movie in the desert",
