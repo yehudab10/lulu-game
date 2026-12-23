@@ -129,7 +129,7 @@ wrong was never the build, it was how late a room SHOWED at a first visit: the s
 * a shader is made for a number of lamps, and rooms have 0–8 of them: each room's shaders were its own. Now all rooms share one set, and the shared ones are made ahead (ARCHITECTURE › The shaders rooms share).
 * the pet shop: the camera's rays bent its twenty animals corner by corner, 1.7 s at the door and at every visit, 40–100 ms a frame inside: now 0.5 ms.
 * the held picture was drawn without HIGH's glow and LOW's nearer fog: a jump in the frame she pressed ✋. It is the same picture now, and it never stops moving.
-The way out was measured for the first time: one frame of 35–120 ms, nothing else. Nothing to fix. Rooms are let go again: shapes + pictures on the card come back to where they were.
+The way out was measured for the first time: one frame of 35–120 ms, nothing else. Nothing to fix. Memory after a visit: the pictures on the card go back to where they were (24 → 24–37 over 25 rooms); the shapes of a room's own model stay, like every loaded model's (about 10–30 a room, once, not at every visit). In MB: not measured.
 Still slow at a first visit: Schmaltz (its two spotlights make its shaders its own), the terminal, the beach, the shul, the school, the bar: what's left is their pictures going to the card. **Not measured: a real phone.**
 
 | room | 1st visit: longest frame | on screen after | 2nd: longest | on screen after | out, 1st · 2nd |
@@ -223,6 +223,9 @@ Still slow at a first visit: Schmaltz (its two spotlights make its shaders its o
 - A fifth of Midwood's shop windows had their cards mirrored (33 fronts of 165): OPEN, FOR LEASE, COMING SOON.
 - **Her own house** had no street wall inside: landing 3 gave every house one but hers. Windows, curtains, coats, her drawings; the street through an open front door (every house).
 - Upright, the goal line ran through the radio's name.
+- Seventeen doors fetched their room only when pressed, so a first visit went black (all of Gelt Street's, the theater's, The Dent, the Potato Cellar): `foot/index.js › warmAhead`
+  asks for every door's now; a spot that isn't walked straight into says `room: id`.
+- The beach's cabana (passed on by newlook-lulu): she lies on the lounger, seen from beside her head, both ways.
 Tests `roomkit`, `firstscreen` new.
 **Looked at and left:** walking through a doorway sideways the partition hides half of her for a second; upright a room's upper third is plain ceiling.
 
