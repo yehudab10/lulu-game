@@ -283,8 +283,8 @@ others get it on their phones. The rules an app is held to are `3d/js/features/a
 
 - **Switches** (`world.mjs`), all shipped 0: `apps` (everything) · `appsIos` (the iPhone app too) · `appsPub` (new apps may be sent in).
 - **Reviewers**: by account, in `grove_staff`. `STAFF_SEED` in `apps.mjs` is empty: fill it in with exact usernames and a date (its
-  comment says how a name becomes an account, once). The admin appoints and removes QA reviewers inside the game.
-- **Routes**: `config list get log` (GET) · `mine submit withdraw out keep report` · `review/queue get decide pull back` (reviewers) ·
+  comment says how a name becomes an account, once). Whom it found: `GET /apps/log` has a `seeded` line for each (a username and a role). The admin appoints and removes QA reviewers inside the game.
+- **Routes**: `config list get log` (GET) · `mine text submit withdraw out keep report` · `review/queue get decide pull back` (reviewers) ·
   `review/gone stop staff pause` (the admin). Her role and news of her apps ride on `/acct/hello` (`grove`), the DEV badge on `/acct/names` (`b`).
 - **Tables**: `grove_apps grove_vers grove_keeps grove_reports grove_makers grove_staff grove_log grove_meta`, made at the first call with the switch on.
 - **The numbers**: `CONFIG`, one table (24 KB an app, 3 versions kept, 5 or 10 apps a maker, 2,000 in all, 50 waiting).

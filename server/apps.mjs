@@ -20,7 +20,7 @@
 //
 //   GET   /apps/config?have=a1.2,a7.1   switches, limits, which of these came down / have a newer version        /apps/list?by=new|top&q=&p=
 //         /apps/get?id=   one app with its text                                                                 /apps/log?after=N
-//   POST  { pid, sec, … }   mine · submit · withdraw · out · keep · report
+//   POST  { pid, sec, … }   mine · text · submit · withdraw · out · keep · report
 //         review/queue · review/get · review/decide · review/pull · review/back          (qa + admin)
 //         review/gone · review/stop · review/staff · review/pause                        (admin)
 import { LIMITS } from "../3d/js/features/apps/lang.js";
@@ -63,7 +63,7 @@ export function createApps(q, opts = {}) {
     q("CREATE TABLE IF NOT EXISTS grove_apps (id TEXT PRIMARY KEY, owner TEXT, st TEXT, v INTEGER DEFAULT 0, top INTEGER DEFAULT 0, nkey TEXT DEFAULT '', meta TEXT DEFAULT '', keeps INTEGER DEFAULT 0, backs INTEGER DEFAULT 0, why TEXT DEFAULT '', made INTEGER, at INTEGER DEFAULT 0, news INTEGER DEFAULT 0)");
     q("CREATE INDEX IF NOT EXISTS grove_apps_at ON grove_apps (st, at)"); q("CREATE INDEX IF NOT EXISTS grove_apps_top ON grove_apps (st, keeps)"); q("CREATE INDEX IF NOT EXISTS grove_apps_owner ON grove_apps (owner)");
     // st: "wait" · "ok" · "no" sent back · "off" she took it back
-    q("CREATE TABLE IF NOT EXISTS grove_vers (id TEXT, v INTEGER, st TEXT, nkey TEXT, meta TEXT, src TEXT, notes TEXT DEFAULT '[]', at INTEGER, done INTEGER DEFAULT 0, why TEXT DEFAULT '', note TEXT DEFAULT '', PRIMARY KEY (id, v))");
+    q("CREATE TABLE IF NOT EXISTS grove_vers (id TEXT, v INTEGER, st TEXT, nkey TEXT, meta TEXT, src TEXT, notes TEXT DEFAULT '[]', at INTEGER, done INTEGER DEFAULT 0, why TEXT DEFAULT '', note TEXT DEFAULT '', ln INTEGER DEFAULT 0, PRIMARY KEY (id, v))");
     q("CREATE INDEX IF NOT EXISTS grove_vers_st ON grove_vers (st, at)");
     q("CREATE TABLE IF NOT EXISTS grove_keeps (id TEXT, pid TEXT, at INTEGER, c INTEGER, PRIMARY KEY (id, pid))"); q("CREATE INDEX IF NOT EXISTS grove_keeps_pid ON grove_keeps (pid)");
     q("CREATE TABLE IF NOT EXISTS grove_reports (id TEXT, pid TEXT, why TEXT, at INTEGER, PRIMARY KEY (id, pid))"); q("CREATE INDEX IF NOT EXISTS grove_reports_pid ON grove_reports (pid, at)");
@@ -88,8 +88,8 @@ export function createApps(q, opts = {}) {
       seeded = clock();
       for (const s of seeds) {
         const k = "seed:" + s.role + ":" + String(s.name).toLowerCase(); if (!["admin", "qa"].includes(s.role) || !(s.before > 0) || meta(k)) continue;
-        const h = opts.holderOf ? opts.holderOf(s.name) : null; if (!h || !(h.made < s.before) || !(h.named < s.before)) continue;
-        q("INSERT OR REPLACE INTO grove_staff (pid, role, at) VALUES (?, ?, ?)", h.pid, s.role, clock()); set(k, 1); staff.set(h.pid, s.role);
+        const h = opts.holderOf ? opts.holderOf(s.name) : null; if (!h || h.name !== s.name || !(h.made < s.before) || !(h.named < s.before)) continue;
+        q("INSERT OR REPLACE INTO grove_staff (pid, role, at) VALUES (?, ?, ?)", h.pid, s.role, clock()); set(k, 1); staff.set(h.pid, s.role); log("seeded", { u: h.name, why: s.role });          // (that's how the coordinator sees whom it found: /apps/log, a name and a role)
       }
     }
     return staff.get(pid) || "";
@@ -125,7 +125,7 @@ export function createApps(q, opts = {}) {
     const M = makerRow(pid), L = q("SELECT * FROM grove_apps WHERE owner = ? AND st <> 'gone' ORDER BY made", pid), S = standing(L.filter((r) => r.v && ["live", "hidden"].includes(r.st)).length, L.reduce((n, r) => n + (["live", "hidden"].includes(r.st) ? r.keeps : 0), 0));
     return { rules: M ? 1 : 0, stop: M && M.stop ? 1 : 0, seen: M ? M.seen : 0, max: maxOf(pid), rank: S.rank, apps: L.map((r) => {
       const t = r.top ? ver(r.id, r.top) : null, f = t || (r.v ? ver(r.id, r.v) : null);
-      return Object.assign({ id: r.id, st: r.st, v: r.v, k: r.keeps, why: r.why, news: r.news }, face(J(r.v ? r.meta : (f && f.meta) || "{}", {})), t && t.st !== "off" ? { last: { v: t.v, st: t.st, at: t.at, why: t.why, note: t.note, n: J(t.meta, {}).name } } : {});
+      return Object.assign({ id: r.id, st: r.st, v: r.v, k: r.keeps, why: r.why, news: r.news }, face(J(r.v ? r.meta : (f && f.meta) || "{}", {})), t && t.st !== "off" ? { last: { v: t.v, st: t.st, at: t.at, why: t.why, note: t.note, ln: t.ln, n: J(t.meta, {}).name } } : {});
     }) };
   }
   const outN = (pid) => q("SELECT COUNT(*) AS n FROM grove_apps WHERE owner = ? AND st = 'live'", pid)[0].n, maxOf = (pid) => (outN(pid) >= cfg.plusAt ? cfg.perMakerPlus : cfg.perMaker);
@@ -140,7 +140,7 @@ export function createApps(q, opts = {}) {
     const now = clock();
     if (path === "/apps/config" && method === "GET") {
       if (!on()) return ok({ v: cfg.v, off: 1 });
-      schema(); const down = [], up = {};
+      schema(); roleOf(""); const down = [], up = {};
       for (const x of String(query.have || "").split(",").slice(0, cfg.have)) {
         const [id, v] = x.split("."), r = get(id); if (!r) continue;
         if (r.st === "pulled" || r.st === "gone") down.push(r.id); else if (r.st === "live" && r.v > (Number(v) || 0)) up[r.id] = r.v;
@@ -149,7 +149,7 @@ export function createApps(q, opts = {}) {
     }
     if (path === "/apps/log" && method === "GET") {
       if (!on()) return ok({ v: cfg.v, off: 1, list: [] });
-      schema(); const after = Math.max(0, Math.floor(Number(query.after)) || 0), L = q("SELECT * FROM grove_log WHERE seq > ? ORDER BY seq LIMIT ?", after, cfg.logPage);
+      schema(); roleOf(""); const after = Math.max(0, Math.floor(Number(query.after)) || 0), L = q("SELECT * FROM grove_log WHERE seq > ? ORDER BY seq LIMIT ?", after, cfg.logPage);
       return ok({ v: cfg.v, era: meta("era"), last: (q("SELECT MAX(seq) AS n FROM grove_log")[0] || {}).n || 0, list: L.map((r) => ({ s: r.seq, t: r.t, k: r.k, id: r.id, v: r.v, u: r.u, by: r.w, why: r.why, n: r.n, c: r.c })) });
     }
     if (!on()) return { status: 503, body: { ok: false, why: "off" } };
@@ -169,6 +169,7 @@ export function createApps(q, opts = {}) {
     if (path.startsWith("/apps/review/")) return review(path.slice(13), body, pid, now);
 
     if (path === "/apps/mine") { const m = mine(pid); if (body.seen && m.rules) q("UPDATE grove_makers SET seen = ? WHERE pid = ?", now, pid); return ok(Object.assign({ ok: true, now }, m)); }
+    if (path === "/apps/text") { const r = get(body.id), t = r && r.owner === pid ? ver(r.id, r.top) : null, u = t && t.st === "off" ? ver(r.id, r.v) : t; return u ? ok({ ok: true, v: u.v, src: u.src }) : no("gone"); }          // (her own latest text: another phone, a lost draft)
     if (path === "/apps/submit") return submit(body, pid, ip, now);
     const r = get(body.id); if (!r || r.st === "gone") return no("gone");
     const hers = r.owner === pid;
@@ -251,7 +252,8 @@ export function createApps(q, opts = {}) {
     if (what === "queue") {
       const L = q("SELECT v.id AS id, v.v AS v, v.at AS at, v.meta AS meta, a.owner AS owner, a.v AS live FROM grove_vers v JOIN grove_apps a ON a.id = v.id WHERE v.st = 'wait' ORDER BY v.at LIMIT 60").map((x) => Object.assign({ id: x.id, v: x.v, at: x.at, kind: x.live ? "update" : "new", o: nameOf(x.owner), mine: x.owner === pid ? 1 : 0 }, face(J(x.meta, {}))));
       const H = q("SELECT * FROM grove_apps WHERE st = 'hidden' LIMIT 30").map((r) => Object.assign(card(r), { kind: "reports", mine: r.owner === pid ? 1 : 0 }));
-      return ok({ ok: true, now, role, pause: isPaused() ? 1 : 0, n: L.length + H.length, list: H.concat(L), count: { live: q("SELECT COUNT(*) AS n FROM grove_apps WHERE st = 'live'")[0].n, bytes: q("SELECT COALESCE(SUM(LENGTH(src)), 0) AS n FROM grove_vers")[0].n }, ...(boss ? { qa: q("SELECT pid FROM grove_staff WHERE role = 'qa'").map((x) => nameOf(x.pid)).filter(Boolean) } : {}) });
+      return ok({ ok: true, now, role, pause: isPaused() ? 1 : 0, n: L.length + H.length, list: H.concat(L), count: { live: q("SELECT COUNT(*) AS n FROM grove_apps WHERE st = 'live'")[0].n, bytes: q("SELECT COALESCE(SUM(LENGTH(src)), 0) AS n FROM grove_vers")[0].n }, down: q("SELECT * FROM grove_apps WHERE st = 'pulled' ORDER BY news DESC LIMIT 20").map((r) => Object.assign(card(r), { kind: "pulled", why: r.why, mine: r.owner === pid ? 1 : 0 })),
+        staff: q("SELECT pid, role, at FROM grove_staff ORDER BY at").map((x) => ({ n: nameOf(x.pid), role: x.role, at: x.at })).filter((x) => x.n) });
     }
     if (what === "pause") { if (!boss) return no("boss"); set("pause", body.on ? "1" : "0"); paused = null; log(body.on ? "paused" : "open", { by: me }); return ok({ ok: true, pause: body.on ? 1 : 0 }); }
     if (what === "staff" || what === "stop") {
@@ -263,10 +265,10 @@ export function createApps(q, opts = {}) {
     }
     const r = get(body.id); if (!r || r.st === "gone") return no("gone"); const hers = r.owner === pid, u = nameOf(r.owner), name = J(r.meta, {}).name || "";
     if (what === "get") {
-      let t = ver(r.id, r.st === "hidden" || body.live ? r.v : r.top); if (t && t.st === "off") t = ver(r.id, r.v); if (!t) return no("gone"); const was = r.v && t.v !== r.v ? ver(r.id, r.v) : null;
+      let t = ver(r.id, r.st === "hidden" || body.live || r.st === "pulled" ? r.v : r.top); if (r.st === "pulled" && r.top > r.v) { const w = ver(r.id, r.top); if (w && w.st === "wait") t = w; } if (t && t.st === "off") t = ver(r.id, r.v); if (!t) return no("gone"); const was = r.v && t.v !== r.v ? ver(r.id, r.v) : null;
       return ok({ ok: true, app: Object.assign({ id: r.id, v: t.v, st: r.st, vst: t.st, at: t.at, o: u, k: r.keeps, kind: r.st === "hidden" ? "reports" : was ? "update" : "new", mine: hers ? 1 : 0, src: t.src, was: was ? was.src : "", notes: J(t.notes, []), rep: reports(r.id, now), past: q("SELECT v, why FROM grove_vers WHERE id = ? AND st = 'no' ORDER BY v DESC LIMIT 2", r.id) }, face(J(t.meta, {}))) });
     }
-    if (hers) return no("yours");          // (nobody decides about her own app, the admin included)
+    if (hers && !boss) return no("yours");          // (a reviewer never decides about her own app; the admin may, and the log says so)
     const note = body.note ? noteOf(body.note) : ""; if (note === null) return no("note");
     if (what === "decide") {
       const t = ver(r.id, Math.floor(Number(body.v)) || 0); if (!t || t.st !== "wait" || t.v !== r.top) return no("gone");
@@ -274,8 +276,8 @@ export function createApps(q, opts = {}) {
         if (r.st === "hidden") return no("review");          // (first the reports, then the new version)
         q("UPDATE grove_vers SET st = 'ok', done = ? WHERE id = ? AND v = ?", now, r.id, t.v);
         q("UPDATE grove_apps SET st = 'live', v = ?, nkey = ?, meta = ?, at = ?, why = '' WHERE id = ?", t.v, t.nkey, t.meta, now, r.id);
-        log("yes", { id: r.id, v: t.v, u, by: me, n: J(t.meta, {}).name });
-      } else { q("UPDATE grove_vers SET st = 'no', why = ?, note = ?, done = ? WHERE id = ? AND v = ?", why, note, now, r.id, t.v); log("no", { id: r.id, v: t.v, u, by: me, why, n: name }); }
+        log(hers ? "yesown" : "yes", { id: r.id, v: t.v, u, by: me, n: J(t.meta, {}).name });
+      } else { q("UPDATE grove_vers SET st = 'no', why = ?, note = ?, ln = ?, done = ? WHERE id = ? AND v = ?", why, note, Math.max(0, Math.min(4000, Math.floor(Number(body.ln)) || 0)), now, r.id, t.v); log("no", { id: r.id, v: t.v, u, by: me, why, n: name }); }
       news(r, now); trim(get(r.id)); touched(); return ok({ ok: true });
     }
     if (what === "pull") { if (!["live", "hidden"].includes(r.st)) return no("gone"); q("UPDATE grove_apps SET st = 'pulled', why = ? WHERE id = ?", why, r.id); news(r, now); log("pulled", { id: r.id, v: r.v, u, by: me, why, n: name }); touched(); return ok({ ok: true }); }
