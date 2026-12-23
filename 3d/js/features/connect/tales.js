@@ -70,6 +70,14 @@ export const TALES = [
         street: ["Which one are you?", "I saw the both of you. The other one says hello more."], ima: ["The Shmooze has you on page one TWICE. I bought two copies. One for each."], law: ["We have you on file two times now. Which one of you pays the parking tickets?"],
         food: ["Table for one? Or are you… expecting yourself?"], hall: ["There are two of you? Then that's two forms."] }, { marks: { crooked: 1, wild: 1 }, saw: ["gold", "kvetchman"] }),
 
+    e("isleOut", "richcrime:hidden", x => x.phase === "found" && x.how !== "tax", 3, "bought an island with a goat on it", {
+        street: ["An ISLAND? I don't have a second bathroom.", "Is the goat taking tenants?"], ima: ["You bought an island. With what? With WHAT, Lulu? …Is there a kitchen?"], food: ["Our best customer has an island. I'm putting the goat on the wall. We asked for a photo. He ate it."],
+        law: ["We don't do islands. That's a man named Ziffer. He's very nice. That's what's scary."], money: ["I hear there's a branch we don't know about. With a goat. Is he hiring?"], hall: ["You'd need form 60 for an island. We have one. The goat ate the other."],
+        travel: ["We don't fly to yours. There's no landing strip. There's a goat."] }, { marks: { crooked: 1, wild: 1 }, saw: ["gold", "kvetchman"] }),
+    e("islePaid", "richcrime:hidden", x => x.phase === "settled" && x.how === "pay", 2, "walked up to the tax man and just paid", {
+        money: ["You PAID? By yourself? On the sidewalk? We've been telling it to the trainees."], ima: ["You paid what you owe. Out loud. I told the whole block. I told people who don't live on the block."], law: ["Ziffer came by. He was HUMMING. What did you do to him?"],
+        hall: ["You're the one with the sticker! Can I see it? …It's smaller than I thought."] }, { marks: { trusted: 2 }, saw: ["gold"] }),
+
     // ── 🚪 at her own door (guests.js) ──
     e("guestParty", "guests:tale", x => x.id === "guestParty", 3, "had a surprise party and suspected nothing", {
         street: ["I was at your party! By the window. I was the coat. The coat was me. It was a full house."], ima: ["The whole STREET was in your house. And you had clean towels. I checked. I cried a little into one."],

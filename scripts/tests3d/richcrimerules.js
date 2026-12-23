@@ -19,6 +19,14 @@ module.exports = {
     for (const f of [40, 90, 160, 300]) { const c = R.costs(f); t.check(`a fine of ${f}: the vest costs nothing, Lola costs coins (${Math.round(c.lola)}) — neither pays`, c.vest === 0 && c.lola > 0); }
     t.check("…she is worth a thought on a big fine, never on a small one, and never twice as good", R.costs(300).lola < 300 && R.costs(60).lola > 60 && R.costs(300, "quiet", 4).lola > R.costs(300).lola * 1.5);
 
+    // ── 🐐 the island ──
+    { let q = 7; const u = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, N = 1500; let most = 0; const avg = [];
+        for (const n of [500, 2000, 10000, 60000]) for (const days of [1, 5, 15, 40]) for (const how of ["pay", "deny"]) { let sum = 0; for (let i = 0; i < N; i++) { const b = R.simIsle(n, days, u, { how }); most = Math.max(most, b / n); sum += b; } avg.push(sum / N / n); }
+        t.check(`🐐 hidden money never comes home bigger: at best ${(most * 100).toFixed(1)} %, on average ${(100 * avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)} %`, most < 0.9 && avg.every(a => a < 0.9)); }
+    t.check("🐐 the more and the longer, the likelier it comes out; a leaky secretary and a goat full of paper help", R.dayP({ n: 20000, days: 3 }) > R.dayP({ n: 500, days: 3 }) && R.dayP({ n: 2000, days: 12 }) > R.dayP({ n: 2000, days: 1 }) && R.dayP({ n: 2000, days: 3, leak: 0.7 }) > R.dayP({ n: 2000, days: 3 }) && R.dayP({ n: 2000, days: 3, goat: true }) > R.dayP({ n: 2000, days: 3 }) && R.dayP({ n: 0, days: 30 }) === 0);
+    { const c = {}; for (let i = 0; i < 4000; i++) { const w = R.outHow(i / 4000, { leak: 0.6 }); c[w] = (c[w] | 0) + 1; } t.check(`🐐 five ways out (${JSON.stringify(c)})`, Object.keys(c).length === 5); t.check("🐐 a goat who has the paper can't eat it again", ![...Array(400)].some((_, i) => R.outHow(i / 400, { goat: true }) === "ate")); }
+    t.check("💼 paying up costs less than a judge does", [500, 2000, 20000].every(h => h - R.taxOn(h) > R.afterCourt(h, true))); t.check("💼 every other way gets worse, never to nothing", ["deny", "envelope", "goat"].every(w => R.wayP(w, 0) > R.wayP(w, 2) && R.wayP(w, 30) > 0 && R.wayP(w, 0) < 0.6));
+
     // ── the words ──
     const lines = [], walk = (o, k) => { if (typeof o === "string") lines.push([k, o]); else if (typeof o === "function") { try { const s = o(9, 9, "x"); (Array.isArray(s) ? s : [s]).forEach(x => typeof x === "string" && lines.push([k, x])); } catch (e) { /* needs more */ } } else if (o && typeof o === "object") for (const q of Object.keys(o)) walk(o[q], k + "." + q); };
     for (const k of Object.keys(D)) walk(D[k], k);
