@@ -8,6 +8,11 @@ export const SITES = {
     midwood: { kind: "roof", x: 105.5, z: -19, h: -Math.PI / 2, pad: { x: -1.6, y: 6.96, z: -2.2 } },
     lakewood: { kind: "field", x: -38.5, z: 191, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 } },
 };
+/** The roof it may not land on: the town's wedding hall (flat, 9.72 m; its front is +z of this frame, where Officer Blum waits). `over`: the corners on the way. */
+export const HALLS = {
+    midwood: { kind: "ledge", x: 130, z: -80, h: 0, pad: { x: 0, y: 9.74, z: 0 }, front: [-3.4, 17.6], over: [[92, 60], [104, 178], [40, 262], [-120, 240], [-214, 120], [-150, -30], [10, -130]] },
+    lakewood: { kind: "ledge", x: 187, z: 178, h: Math.PI, pad: { x: 0, y: 9.74, z: 0 }, front: [-3.4, 17.6], over: [[-8, 264], [110, 318], [262, 300], [296, 190], [252, 60], [196, 100]] },
+};
 /** A point of a site's frame → the town's own meters. */
 export function inTown(id, x, z) { const S = SITES[id], c = Math.cos(S.h), s = Math.sin(S.h); return { x: S.x + x * c + z * s, z: S.z - x * s + z * c }; }
 /** "Once around": over which corners of the town (its own meters), from the pad and back to it. */
