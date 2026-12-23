@@ -18,7 +18,7 @@
 // instanced figures, ✋ SAY HI, scatter, fights and looks: no draw call of their own (the bag and the phone are two more props).
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { PL, toLocal, segmentBlocked } from "../town/plan.js";
+import { PL, toLocal, toWorld, segmentBlocked } from "../town/plan.js";
 import { holyNow, openAt, worldNow } from "../storefronts/hours.js";
 import { rowOf, stateOf } from "../storefronts/index.js";
 
@@ -238,8 +238,8 @@ export function spawnAvenue({ add, rng, scale = 1, town = "" }) {
     return made;
 }
 
-const _o = {}, _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = {};
-let fr = -1;
+const _o = {}, _s = {}, _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = {};
+let fr = -1, _t = 0;      // (_t: the avenue's clock, as avenueAt was last asked)
 /** Could she be seen at world x, z? (in the lens, nearer than 85 m) */
 function inView(x, z) {
     const cam = ctx.camera;
@@ -249,18 +249,25 @@ function inView(x, z) {
     for (const d of [0, 2.5]) for (const [a, b] of d ? [[d, 0], [-d, 0], [0, d], [0, -d]] : [[0, 0]]) if (_f.containsPoint(_v.set(x + a, 1, z + b))) return true;
     return false;
 }
+/** Nobody would see p go from where she is to where trip T has her now. */
+function unseen(p, T) {
+    const t = _t;
+    return [p.av.trip, T].every(q => { tripAt(q, t + p.av.ph, _s); const r = p.blk; toWorld(r.x + r.ux * _s.a + r.nx * _s.n, r.z + r.uz * _s.a + r.nz * _s.n, _w); return _s.act === "in" || !inView(_w.x, _w.z); });
+}
 /** Is this one of the people who are out at this hour? */
 export function wanted(p) {
     const N = now(), A = p.av;
     if (N.holy) return false;
     // (which way they go is settled while nobody can see them)
-    if (A.ways && !p.avOn) { const w = A.ways.find(x => x.ds.every(openNow)); if (w) { A.trip = w.trip; A.ds = w.ds; } }
+    // (…also of somebody who's out already: a shop opened or shut since she set off. Two friends who came into town at different times
+    //  kept her on two different ways for good: `townlaps`)
+    if (A.ways) { const w = A.ways.find(x => x.ds.every(openNow)); if (w && w.trip !== A.trip && (!p.avOn || unseen(p, w.trip))) { A.trip = w.trip; A.ds = w.ds; } }
     if (A.at) { const L = N.day === 5 && A.fri ? A.fri : N.day === 6 ? [] : A.at; return L.some(([a, b]) => between(N.h, a, b)) && A.ds.every(openNow); }
     return A.keep < N.share && A.ds.every(openNow);
 }
 /** Her place at time t, in the town's LOCAL frame → o { x, z, h } (crowd.js's ring walkers' way) + the step she's on. */
 export function avenueAt(p, t, o) {
-    const r = p.blk, A = p.av;
+    const r = p.blk, A = p.av; _t = t;
     tripAt(A.trip, t + A.ph, _o);
     o.x = r.x + r.ux * _o.a + r.nx * _o.n; o.z = r.z + r.uz * _o.a + r.nz * _o.n;
     if (A.c) { _o.ha = A.c[0] - _o.a; _o.hn = A.c[1] - _o.n; }

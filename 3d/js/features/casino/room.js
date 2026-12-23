@@ -17,7 +17,7 @@ import { bagelBuild } from "./bagel.js";
 import { wheelBuild } from "./wheel.js";
 
 /** The buffet's counter (its middle). */
-export const BUFFET = { x: 8.55, z: -5.4 };
+export const BUFFET = { x: 8.55, z: -5.9 };
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
 export const CAGE = { x: -8.6, z: 0 };
