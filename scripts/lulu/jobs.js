@@ -1,0 +1,12 @@
+// every job's whole uniform, as its role gives it (features/careers/roles, corporate/roles.js, finance/roles.js): { the drawn piece's colour, top / skirt / shoes [id, colour] }, for the stage (the features themselves need the whole game)
+const INK = "#1B1B1B";
+module.exports = {
+    cop: { name: "Police officer", color: "#1F2A6B", top: ["cop_shirt", "#1F2A6B"], skirt: ["cop_skirt", "#141B4A"], shoes: ["cop_shoes", "#111111"] }, nurse: { name: "Nurse", color: "#E53935", top: ["rn_scrubs", "#26A69A"], skirt: ["rn_skirt", "#00796B"], shoes: ["rn_shoes", "#ECEFF1"] },
+    farmer: { name: "Farmer", color: "#E3C462", top: ["farm_shirt", "#C0392B"], skirt: ["farm_skirt", "#3F5F8A"], shoes: ["farm_boots", "#6B4F33"] }, clerk: { name: "Clerk", color: "#C62828", top: ["ck_cardigan", "#8D6E63"], skirt: ["ck_skirt", "#455A64"], shoes: ["ck_shoes", "#4E342E"] },
+    attendant: { name: "Arcade attendant", color: "#FFE14F", top: ["at_vest", "#AD1457"], skirt: ["at_skirt", "#311B92"], shoes: ["at_shoes", "#212121"] }, lawyer: { name: "Lawyer", color: "#5D4037", top: ["lw_blazer", "#1F2A44"], skirt: ["lw_skirt", "#2E3440"], shoes: ["lw_shoes", "#15161C"] },
+    judge: { name: "Night Court judge", color: "#FFFFFF", top: ["jd_robe", "#17171C"], skirt: ["jd_skirt", "#17171C"], shoes: ["jd_shoes", "#15161C"] }, bt: { name: "Behavior technician", color: "#FFB300", top: ["bt_polo", "#26A69A"], skirt: ["bt_skirt", "#37474F"], shoes: ["bt_shoes", "#ECEFF1"] },
+    bcba: { name: "Supervisor (BCBA)", color: "#5E35B1", top: ["bc_cardi", "#7E57C2"], skirt: ["bc_skirt", "#37474F"], shoes: ["bc_shoes", "#3E2723"] }, mafia: { name: "The Family", color: "#6A1B9A", top: ["mf_top", "#6A1B9A"], skirt: ["mf_skirt", "#4A148C"], shoes: ["mf_shoes", "#FAFAFA"] },
+    guru: { name: "Guru", color: "#263238", top: ["kv_top", "#00897B"], skirt: ["kv_skirt", "#004D40"] }, advisor: { name: "City Hall advisor", color: "#C62828", top: ["ad_top", "#283593"], skirt: ["ad_skirt", "#1A237E"] }, reporter: { name: "Reporter", color: "#455A64", top: ["rp_top", "#8D6E63"], skirt: ["rp_skirt", "#4E342E"] },
+    candidate: { name: "Candidate", color: "#C62828", top: ["mc_top", "#1565C0"] }, mayor: { name: "Mayor", color: "#E0B84A", top: ["my_top", "#263238"] }, fin: { name: "Gelt Street", color: "#C9A646", top: ["fin_broker_blazer", "#1B5E20"], skirt: ["fin_broker_skirt", "#263238"], shoes: ["fin_broker_shoes", INK] },
+    corp: { name: "The office", color: "#F2B705", top: ["corp_blazer", "#1E3A5F"], skirt: ["corp_skirt", "#37474F"], shoes: ["corp_shoes", "#212121"] },
+};

@@ -1,10 +1,11 @@
 // features/lulu/newlulu.js — THE NEW LULU IN THE GAME (?newlulu=1; OFF for players): a person like today's skinned one (person.js: the same bones, sockets, poses, gestures), drawn by a
 // Doll (doll.js) instead of eleven named meshes. Here: how she's made, dressed (clothes/wear.js calls obj.userData.dress), how near she is, her blinking and talking, and what a job's
-// uniform (ACC_SHAPES, drawn for today's body) becomes on hers.
+// uniform nobody has modelled for her (ACC_SHAPES, drawn for today's body; wardrobe.js › JOB has the ones with a shape of their own) becomes on hers.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Doll, loadShapes, has, addShape, DIR } from "./doll.js";
-import { lookOf, HAIRS } from "./wardrobe.js";
+import { lookOf, HAIRS, jobShape } from "./wardrobe.js";
+import { pieceById } from "../clothes/data.js";
 import { lookPerson } from "./person.js";
 import { clothOf } from "./cloth.js";
 import { squeeze } from "../artblock/squeeze.js";
@@ -22,7 +23,7 @@ export function newLulu(template, clips, key, opts, dresser) {
     const { scale = 1, outfit } = opts, colors = opts.colors ? { ...opts.colors } : {}, soft = !!(ctx.gfx && ctx.gfx.tier === "low"), p = lookPerson(template, clips, { scale, outfit: false, doll: true }), obj = p.obj, mesh = obj.getObjectByProperty("isSkinnedMesh", true), d = new Doll(mesh, picture(), soft), hair = hairOf(key);
     mesh.receiveShadow = !soft; mesh.castShadow = true; mesh.frustumCulled = false; p.shadow = mesh; p.isNew = true; p.doll = obj.userData.doll = d; p.cloth = clothOf(obj); p.hair = hair;
     if (colors.Eye && colors.Eye === colors.Skin) d.blank = true;          // (a shop window's dummy has no face)
-    obj.userData.dress = (o, extra) => { const l = lookOf(o, { hair, colors }); if (extra) uniform(l, extra, o); obj.userData.hem = l.hem; if (!d.look && l.parts.some(q => !has(q[0]))) d.wear({ ...lookOf({}, { colors }), pal: l.pal }); d.wear(l)          /* (never nobody: her own clothes until the files are here) */.catch(e => console.error("[lulu] dress", e)); };
+    obj.userData.dress = (o, extra) => { const l = lookOf(o, { hair, colors }); if (extra && !jobShape(pieceById(o.acc))) uniform(l, extra, o); obj.userData.hem = l.hem; obj.userData.carries = l.carries; if (!d.look && l.parts.some(q => !has(q[0]))) d.wear({ ...lookOf({}, { colors }), pal: l.pal }); d.wear(l)          /* (never nobody: her own clothes until the files are here) */.catch(e => console.error("[lulu] dress", e)); };
     if (dresser && outfit !== false && !colors.Top) dresser(obj, outfit); else obj.userData.dress({});
     // (a feature that looks for her hair's material to change its colour — the salon, a friend's look — gets the colour itself)
     d.paint = name => { const c = d.U.luPal.value[AT[name]] || NOPE; return { name, color: { set(v) { if (v == null) delete colors[name]; else colors[name] = "#" + c.set(v).getHexString(); const l = d.look; if (l && AT[name]) { const q = lookOf({}, { hair, colors }).pal[AT[name] - 1]; if (name === "Hair" || name === "Skin") l.pal[AT[name] - 1] = q; c.set(name === "Hair" || name === "Skin" ? q : colors[name] || l.pal[AT[name] - 1]); } return this; }, getHexString: () => c.getHexString() } }; };

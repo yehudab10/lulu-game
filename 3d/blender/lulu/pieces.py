@@ -267,6 +267,8 @@ def loafers(m):          # velvet, a satin edge, a gold bar across, a small heel
 def coat_ys(m, keys, rows):          # (a row where the skirt under it begins: wardrobe.js › HIDES)
     ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1)
     if ys[-1] < .385: ys[1 + np.abs(ys[1:-1] - .397).argmin()] = .397
+    M = getattr(m, "marks", None)          # (uniforms.py: rows it must have, however few: the shoulders keep their round, the opening ends where it ends)
+    if M: ys = np.array(sorted({*ys[np.abs(ys[:, None] - M).min(1) > .012], ys[0], ys[-1], *M}, reverse=True))
     return ys
 
 
@@ -382,7 +384,7 @@ ROBE = [(1.372, .070, .066, -.006), (1.350, .110, .084, -.006), (1.318, .160, .1
 
 @shape
 def robe(m):          # floor-length velour: folds from the yoke, satin bands down the front, at the collar and the wide cuffs, a gold zip
-    f = lambda a, y, t: .017 * S(.25, 1, t) * math.cos(9 * a); sh = Shell(ROBE); skirt = lambda p: torso_w(p); P = m.ring(ROBE, 36, "velour", OUTER, skirt, rows=16, shape=f, fuzz=1.0, gloss=.10); h = P[-1]; U = [h * [.988, 1, .988] + [0, .002, 0]] + [np.stack([h[:, 0] * k, np.full(len(h), .105 + d), h[:, 2] * k], 1) for k, d in ((.88, .045), (.5, .085), (0, .09))]; m.sheet(U, lambda i, j: (.5, .5), cloth_w, "silk", OUTER, wrap=True, tint="#a08a96")
+    f = lambda a, y, t: .017 * S(.25, 1, t) * math.cos(9 * a); sh = Shell(ROBE); skirt = lambda p: torso_w(p); P = m.ring(ROBE, 36, "velour", OUTER, skirt, ys=coat_ys(m, ROBE, 16), shape=f, fuzz=1.0, gloss=.10); h = P[-1]; U = [h * [.988, 1, .988] + [0, .002, 0]] + [np.stack([h[:, 0] * k, np.full(len(h), .105 + d), h[:, 2] * k], 1) for k, d in ((.88, .045), (.5, .085), (0, .09))]; m.sheet(U, lambda i, j: (.5, .5), cloth_w, "silk", OUTER, wrap=True, tint="#a08a96")
     wide = [(-.056, .018, .018), (-.044, .050, .048), (-.012, .072, .070), (.04, .078, .076), (.14, .070, .072), (.26, .070, .074), (.36, .078, .084), (.395, .082, .088)]; sleeves(m, "velour", OUTER, prof=wide, fuzz=1.0, gloss=.10, n=14); lite = "#e8cd9c"
     for s, sg in SIDES: m.tube([(sg * .221, y, .004) for y in (.918, .914, .884, .868, .872)], [(.074, .080), (.086, .092), (.090, .096), (.088, .094), (.060, .064)], 14, "silk", NONE, arm_w(s), half=True, v=(.6, .9), gloss=.6, tint=lite)
     necktube(m, [(1.418, .064, .062, -.003), (1.424, .074, .072, -.003), (1.40, .080, .077, -.004), (1.372, .088, .080, -.005), (1.350, .110, .086, -.006)], "silk", NONE, bit="all", gloss=.6, tint=lite, v=(.3, .5)); ys = [1.36] + ys_of(m, ROBE, 16, 1.36)
@@ -622,7 +624,7 @@ def salon_hair(m, file, tris):
             a = a + 2 if back and a < 0 else a; key = (v, round(a, 4))
             if key not in at: at[key] = m.corner(V[v], N[v], uv_at("hair", (a + 1) / 3, np.clip((1.88 - V[v][1]) / .80, 0, 1)), (1, 1, 1), (HAIR, CLOTH, .45, 0), head_w(V[v]))
             q.append(at[key])
-        m.I.append(tuple(q)); m.B.append("hair")
+        m.I.append(tuple(q)); m.B.append("tower" if max(V[v][1] for v in t) > 1.775 and file.endswith("avigail.glb") else "hair")          # (what goes up under a hat: wardrobe.js)
     n = m.cols(18); th = np.linspace(-PI, PI, n + 1); k = 1.045; top = HR[1] * k; R = m.rows(6); P = []          # (her own hair under it, close to the head)
     for i in range(R + 1):
         r = []
@@ -646,8 +648,12 @@ def topshades(m):          # pushed up into her hair, as she always has them
     m.tube([HC + [x, .226 + y, .140] for x, y in ((-.020, 0), (0, .005), (.020, 0))], [(.004, .005)] * 3, 5, "plain", NONE, on("Head"), front=(0, 1, 0), tint="#2a2028", gloss=.9)
 
 
+# ── what the jobs wear: uniforms.py (it uses everything above) ──
+sys.modules.setdefault("pieces", sys.modules[__name__]); import uniforms
+
+
 # ── out ──────────────────────────────────────────────────────────────────────────────────────────
-SLOT = {**{k: "top" for k in ("lanes", "crewtop", "blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("lightup", "flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", "bouncy": "hair", "avigail": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
+SLOT = {**{k: "top" for k in ("lanes", "crewtop", "flannel", "blouse", "buttondown", "silk", "cable", "turtle")}, **{k: "skirt" for k in ("aline", "tennis", "navypleat", "satin", "straight", "couture")}, **{k: "shoes" for k in ("lightup", "flats", "sneakers", "sensible", "loafers")}, "legs": "legs", "head": "head", "sheitel": "hair", "bouncy": "hair", "avigail": "hair", **{k: "outer" for k in ("camel", "wool", "trench", "puffer", "cardigan", "robe")}}
 STAND = {"head": "head", "hair": "sheitel", "top": "blouse", "skirt": "aline", "legs": "legs", "shoes": "flats"}          # (what shades a piece: herself in her own clothes)
 
 
@@ -677,7 +683,7 @@ def build(name, q): m = Piece(q); SHAPES[name](m); return m
 STOOD = {}
 def _stand(s): STOOD.update(s)
 def one(n):
-    L = [build(n, q) for q in (1.0, .6, .38)]; sl = SLOT.get(n, "acc"); over = [v for k, v in STOOD.items() if k != sl and not (sl == "outer" and k == "top") and not (n == "robe" and k in ("skirt", "legs"))]; aos = [occlusion(m, over, rays=48 if i == 0 else 32) for i, m in enumerate(L)]; b = write(os.path.join(OUT, n + ".bin"), n, L[1:], aos[1:]) + write(os.path.join(OUT, n + ".near.bin"), n, L[:1], aos[:1]); return "%-11s %5d %5d %5d tris  %4d KB" % (n, *(len(m.I) for m in L), b // 1024), b
+    L = [build(n, q) for q in (1.0, .6, .38)]; sl = SLOT.get(n, "acc"); over = [v for k, v in STOOD.items() if k != sl and not (sl == "outer" and k == "top") and not (n == "robe" and k in ("skirt", "legs")) and k not in uniforms.BARE.get(n, ())]; aos = [occlusion(m, over, rays=48 if i == 0 else 32) for i, m in enumerate(L)]; b = write(os.path.join(OUT, n + ".bin"), n, L[1:], aos[1:]) + write(os.path.join(OUT, n + ".near.bin"), n, L[:1], aos[:1]); return "%-11s %5d %5d %5d tris  %4d KB" % (n, *(len(m.I) for m in L), b // 1024), b
 
 
 def main():

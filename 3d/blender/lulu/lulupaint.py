@@ -15,7 +15,7 @@ CELL = {
     "hair": (0, 384, 512, 160), "head": (512, 384, 512, 256), "skin": (0, 544, 128, 96), "sneaker": (128, 544, 192, 96), "shoe": (320, 544, 192, 96),
     "eyes": (0, 640, 200, 112), "mouth": (0, 752, 96, 80),
     "bowling": (0, 832, 192, 192), "crew": (192, 832, 192, 192), "shawl": (384, 832, 192, 192), "crepe": (576, 832, 192, 192), "cashmere": (768, 832, 192, 192),
-    "none": (1002, 642, 20, 108), "label": (960, 832, 64, 96), "neon": (960, 928, 64, 96),
+    "none": (1002, 642, 20, 108), "label": (960, 832, 64, 96), "neon": (960, 928, 64, 96), "cards": (960, 752, 64, 80),
 }
 EYES, MOUTHS = 5, 10
 
@@ -229,6 +229,15 @@ def label(w, h):          # the LANES shirt: her name on the pocket (Sheldon spe
 def neon(w, h): return letters(w, h, ["#311b92", ("D & B", h * .34, 22, "#6fe3ff"), ("CREW", h * .68, 20, "#ff6bb0")])
 
 
+def cards(w, h, ss=10):          # what is printed on a job's cards: PRESS · HELLO I'M / THRIVING (its band takes the piece's colour) · a badge with her picture · a sheet with signatures
+    from PIL import ImageFont
+    im = Image.new("RGB", (w * ss, h * ss), "#fffdf6"); d = ImageDraw.Draw(im); font = lambda z: next((ImageFont.truetype(p, int(z * ss)) for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf") if os.path.exists(p)), None) or ImageFont.load_default(int(z * ss)); R = lambda x0, y0, x1, y1, c: d.rectangle([x0 * ss, y0 * ss, x1 * ss, y1 * ss], fill=c); E = lambda x0, y0, x1, y1, c: d.ellipse([x0 * ss, y0 * ss, x1 * ss, y1 * ss], fill=c); T = lambda x, y, z, t, c: d.text((x * ss, y * ss), t, font=font(z), fill=c, anchor="mm")
+    T(32, 8, 17, "PRESS", "#1d2733"); R(0, 16, 64, 26, "#ffffff"); T(32, 21, 8.6, "HELLO I'M", "#3a2a30"); T(32, 32, 10.6, "THRIVING", "#2b2329")
+    R(2, 41, 26, 66, "#bfe0f2"); E(5, 43, 23, 64, "#8b5a2b"); R(5, 53, 23, 65, "#8b5a2b"); R(7, 63, 21, 66, "#4a5f9c"); E(8, 47, 20, 63, "#ffd2b0"); E(7.6, 45.5, 20.4, 51.5, "#8b5a2b"); [E(x - 1.1, 54, x + 1.1, 57.4, "#2b1a1e") for x in (11.4, 16.6)]; E(12.4, 58.8, 15.6, 60.6, "#d63042"); T(14, 71.2, 8.8, "LULU", "#2b2329"); R(0, 38, 28, 39.4, "#d8d4cc")
+    for i in range(6): y = 45 + i * 6; R(31, y + 1.4, 61, y + 2.0, "#a9b4c4"); d.line([((33 + q * .5) * ss, (y - .3 + 1.7 * math.sin(q * (1.1 + .23 * i) + i) * math.cos(q * .37 + i)) * ss) for q in range(0, 34 + (i * 13) % 20)], fill=("#27408b", "#2b2329", "#8e1b3a")[i % 3], width=int(.9 * ss))
+    a = np.zeros((h, w)); a[16:26] = 1; return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(float) / 255, a
+
+
 def shawl(w, h):          # a woven border: the travel wrap, the trench's lining
     rgb, al = cashmere(w, h); X, Y = grid(w, h); a = sm(6, 4, np.abs((X % 48) - 24)) * .8 + sm(6, 4, np.abs((Y % 48) - 24)) * .8; b = sm(1.6, .8, np.abs((X % 48) - 6)) + sm(1.6, .8, np.abs((Y % 48) - 6)); q = np.clip(b, 0, 1)[..., None] * .8; rgb = rgb * (1 - .16 * np.clip(a, 0, 1.4))[..., None]; return rgb * (1 - q) + np.array([.96, .86, .62]) * q, al * (1 - q[..., 0])
 
@@ -236,7 +245,7 @@ def shawl(w, h):          # a woven border: the travel wrap, the trench's lining
 def sheet():
     A = np.zeros((S, S, 4)); A[..., :3] = .5
     def put(name, k, rgb, al): x, y, w, h = CELL[name]; x += k * w; A[y:y + h, x:x + w, :3] = np.clip(rgb, 0, 1); A[y:y + h, x:x + w, 3] = np.clip(al, 0, 1)
-    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, crew=crew, shawl=shawl, crepe=crepe, cashmere=cashmere, label=label, neon=neon).items(): put(n, 0, *f(*CELL[n][2:]))
+    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, crew=crew, shawl=shawl, crepe=crepe, cashmere=cashmere, label=label, neon=neon, cards=cards).items(): rgb, al = f(*CELL[n][2:]); put(n, 0, rgb, np.maximum(al, .12))          # (never quite clear: the device that packs the picture loses the colour of a clear pixel, and a name tag came out black)
     for k in range(EYES): put("eyes", k, *eyes(k))
     for k in range(MOUTHS): put("mouth", k, *mouth(k))
     return (A * 255 + .5).astype(np.uint8)
