@@ -1,0 +1,44 @@
+# ci/bigjobs — somebody has a very big problem, and regulars (roadmap 104)
+
+The owner, 2026-12-23: "Make the parking challenge slightly less and increase more potential for more money else where- I'm open
+to ideas as well". The parking half is `ci/paywell`. This is the bigger HONEST money: something to look forward to and get good at.
+
+## Landing A: THE BIG JOB (`features/bigjobs/`)
+
+Now and then a PERSON comes up to Lulu on the street with one big silly problem. She plays it with her own hands, 12–25 minutes,
+in steps. How WELL it goes is the pay: flop ~350, decent ~1,200, excellent 2,000–2,600. Nothing can be lost by trying honestly.
+
+**When** (supply, never a timer on the screen): somebody needs it. The first one comes on her second played day (or after 40 played
+minutes). After a job the next person hears about her 5–8 played days later (sooner after a job people talk about, later after a flop).
+She may say "not now": they wait at their spot (a pin on the Map, one text) for three played days, then somebody's cousin did it.
+Nobody works or asks on Shabbos / Yom Tov. Dina's mode: nothing. Abroad: nothing. A job in progress is saved step by step.
+
+| job | who | her hands | the crooked road |
+|---|---|---|---|
+| 🎹 THE PIANO | Mrs. Perlstein, the grandmother's piano, Lakewood → a fifth floor in Midwood | tow it down the highway (it plays at every bump, the tuning suffers), then five flights in a cutaway of the house: push, balance, rest on the landings, neighbors with opinions, stairs or the window | a man with the same piano, no grandmother in it |
+| 🥘 A WEDDING FOR 400 | the bride's mother, the caterer fled | fetch what a wedding needs from people in town who all have a condition, then serve three courses in the hall with her own two hands | the caterer's locked truck is right there |
+| 📄 THE ONLY COPY | a nervous author, 900 pages, a gust of wind | catch the chapters on the street, get three back from people who are READING them, put them in order at a Manhattan printer's | write the missing chapter herself |
+| 👩‍🏫 ELEVEN TEACHERS | a principal at Coney Island, one head short eleven times | find them by what people say, then walk them back in a line: they wander off | a woman who will be Mrs. Katz for 40 coins |
+
+- **Pay** (`rules.js › payOf(q)`, pure): one curve for all four, q = 0…1 from what she did. Said by the person who pays, never a table.
+- **Later**: `connect/tales.js` rows, a line from the person when she passes, the thing itself stays in the world where it can.
+- **Second time round**: another person, another twist (editions in `data.js`), so a job isn't the same twice in a row.
+- **Friends** (rule 11): her job is her own business; the trailer, the teachers and the pages are drawn for people near her where the
+  existing `ctx.mp.showMine` can carry them (≤ 3 things); the rooms are private. Nothing new on the wire.
+- **Money**: `scripts/tests3d/bigjobsrules.js` = the sim (careful / careless / lazy) + rows for `scripts/money-benchmark.mjs`.
+
+## Landing B: REGULARS (`features/regulars/`)
+
+Six people with names whom she already serves in the jobs that exist (cab, delivery, valet, shift, an order in her shop). Served well
+they ask for HER, tip more, bring a cousin; forgotten or treated badly they are insulted and say so. A story each, a chapter at a time.
+Up to +40 % on an ordinary job, only while she keeps treating them well. No menu, no pop-up: they say it, or a text.
+
+## Decided
+
+- Supply is counted in played days, like realestate / highlife / gala do, so no clock runs while she's away.
+- Two jobs can't be on at once: a person has two hands.
+- The scenes are rooms on the interiors engine (stairwell, hall, printer) and the living street (pages, teachers, the tow).
+
+## Hand-over
+
+(kept current below)
