@@ -118,6 +118,30 @@ function loop(rt, kind, at) {
     return o;
 }
 
+const BX = new THREE.Box3(), CLOCK_R = 0.25;
+/** Where a room's clock hangs: the middle of the back wall, or the next free piece of it. (It hung in front of whatever was in the
+ *  middle: over half the menu of the plane's bar, on a window's post.) A free piece = flat wall behind the whole face and no
+ *  sign / menu / poster / screen under it. → { point, n } | null (then the walls are full: no clock) */
+function clockWall(rt, cx, cz, painted = false) {
+    const signs = [], y = 2.25, b = rt.bounds; let loose = null, big = 0;
+    // (painted: a whole wall drawn on one canvas — the Dent's — is a wall, not a sign. Only where nothing else is free: a movie screen is as big)
+    rt.set.scene.traverse(o => { if (!o.isMesh || !o.userData.keepClear) return; BX.setFromObject(o);
+        if (Math.max(BX.max.x - BX.min.x, BX.max.z - BX.min.z) * (BX.max.y - BX.min.y) > 12) { big++; if (painted) return; } signs.push(BX.clone()); });
+    // (the back wall first, then the two side walls: dir = the way to the wall, along = the way along it)
+    for (const [dx, dz] of [[0, -1], [-1, 0], [1, 0]]) {
+        const wall = (a, yy) => { const w = cast(rt, O.set(cx + (dz ? a : 0), yy, cz + (dx ? a : 0)), D.set(dx, 0, dz), 14); return w && -(w.n.x * dx + w.n.z * dz) > 0.7 ? { point: w.point.clone(), n: w.n.clone(), at: w.point.x * dx + w.point.z * dz } : null; };
+        for (const a of [0, -0.6, 0.6, -1.2, 1.2, -1.9, 1.9, -2.7, 2.7]) {
+            if (dz ? cx + a < b.x0 + 0.1 || cx + a > b.x1 - 0.1 : cz + a < b.z0 + 0.1 || cz + a > b.z1 - 0.1) continue;
+            const w = wall(a, y); if (!w) continue;
+            const p = w.point, R = CLOCK_R, ex = dx ? 0.4 : R, ez = dz ? 0.4 : R;
+            if (signs.some(q => q.min.x < p.x + ex && q.max.x > p.x - ex && q.min.y < y + R && q.max.y > y - R && q.min.z < p.z + ez && q.max.z > p.z - ez)) continue;
+            if ([[-R, 0], [R, 0], [0, R], [0, -R]].every(([u, v]) => { const q = wall(a + u, y + v); return q && Math.abs(q.at - w.at) < 0.03; })) return w;
+            if (!loose && dz) loose = w;          // (nothing flat anywhere: a free spot on the back wall, as it always was)
+        }
+    }
+    return loose || (big && !painted ? clockWall(rt, cx, cz, true) : null);
+}
+
 function autoLoops(rt) {
     if (!ALIVE.on || ALIVE.SKIP.has(rt.def.id) || (rt.data.alive && rt.data.alive.auto)) return;
     (rt.data.alive || (rt.data.alive = { loops: [] })).auto = true;
@@ -127,8 +151,8 @@ function autoLoops(rt) {
     const b = rt.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
     const out = [];
     if (!hasClock) {
-        const w = cast(rt, O.set(cx, 2.25, cz), D.set(0, 0, -1), 14);
-        if (w && w.n.z > 0.7) {
+        const w = clockWall(rt, cx, cz);
+        if (w) {
             const ry = Math.atan2(w.n.x, w.n.z);
             loop(rt, "clock", { x: w.point.x + w.n.x * 0.025, y: w.point.y, z: w.point.z + w.n.z * 0.025, ry });
             out.push("clock");

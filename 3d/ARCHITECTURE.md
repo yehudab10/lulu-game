@@ -497,7 +497,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
     The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
     a real GPU copies it, unmeasurable here). A room / town's textures upload in its first frame (16 MB atlases).
 * **Rooms (`ci/glowup`, 2026-12-21).** At the end of `Room.build`, in this order: `frontWall(rt)` → `oneDraw(rt)` →
-  `groundRoom(rt)`. *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
+  `groundRoom(rt)`. (A room in several parts, the TKA Hotel, swaps `rt.bounds`: the picture is taken again where she is; `userData.moves` on a thing
+  that rolls about keeps its shadow out of it. A mode she SITS in says `up: true`: a GET UP button for a finger.) *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
   crowds) is patched once — NOT in the door's frame: the shaded shaders are compiled on stand-ins in the background and the
   materials patched when those are ready (`prepare`), at strength 0, then all of it eases in — to read one small R8 picture of what covers the floor: it darkens the
   albedo by `dark · cover(x, z) · a falloff with height`, takes light surfaces down by `white` and deepens the others by `colour`. No

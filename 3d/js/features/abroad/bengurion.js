@@ -296,8 +296,9 @@ async function gate(rt) {
         await rt.say(L.gate.who, fill(pick(r.ok ? L.early.ok : L.early.no), { group: r.group }), o);
         if (!r.ok || rt.disposed) return;
     }
-    await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o);
-    if (rt.disposed) return;
+    TK.HOLD.k = st.f.k;
+    try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o); } catch (e) { TK.HOLD.k = null; throw e; }
+    if (rt.disposed) { TK.HOLD.k = null; return; }
     TK.advance("boarded");
     note("board", { k: st.f.k });
     emit("abroad:board", { k: st.f.k, dir: "back" });
