@@ -33,6 +33,31 @@ Fix: let `talk.js › speak` wait until that floater is gone. **Not judged:** th
 every other room in `talk.js › VOICES`; all of them sideways except pizza + home; `shares`, `star`, `theBoss`, `storeOwner` in play.
 **Next:** 6 (more rich play), and playing the far places upright for the same "said from across the room" flaw.
 
+## HAND-OVER (2026-12-23, for the next session)
+Part 1 = 33983cc21: the coordinator lands it (don't rebase or rewrite it). Start from the newest `main` once it is there.
+
+**How it works, in one minute** (all in `features/connect/`): `tales.js` what she did (event / counter → lines per kind of person) ·
+`leads.js` places she's never been · `standing.js` people who depend on her · `list.js` Ima's list · `talk.js` the engine, all the
+timing numbers in `TUNE`, who speaks in which room in `VOICES` · `data.js` rows with a consequence (`c.tale(id)`). Nothing pays coins.
+Tests: `talkrules` (node, seconds), `talk` (~2 min), then `connected,react,day,homes,multiplayer`.
+
+**Left, best first**
+1. "First time here +25" lies over the line on a first visit (City Hall worst): let `speak` wait for the floater to go.
+2. Every other room by eye, upright AND sideways: the bank + the Lanes first, then all of `VOICES`. Walk her in, don't teleport her
+   (a teleport 2 m in front of the teller / Sheldon lands in the queue / inside a thing). Check the person ids in `VOICES` really
+   exist: `corpOffice` (`frontdesk`, `reception`) is a guess; its staff ids come from `corporate/staff.js`.
+3. `storeOwner`, `theBoss`, `shares`, `star` in standing.js: read from the code, never seen said. Set each up the way the `talk` test does
+   for tenant / machine / loan / pet. The KVETCH 1450 caller: never heard.
+4. **Rich play** (the question still open): lines are not enough. Ideas, none started: a tenant's dripping faucet she can really
+   go and fix; her shop, her machines and her office using each other; a big buy that opens a door somewhere else.
+5. **More to join up** (`scripts/connect-map.mjs --dead`): airport, hotel, campus, trade, farm, soldiers, the subway's characters have few or no
+   tales with a consequence. A headline: scandal / the Shmooze's front page doesn't know the tales yet.
+6. Friends: like connect, the talk is off in a party (`live()`); a friend's news brought up by a passer-by would be worth it.
+
+**Traps met:** hiding the pause menu's "Classic 2D friends" breaks joining a friend's room mid-run · never chain commit / push after a
+merge with `;` (d6c7be83b has conflict markers in notes.js, fixed in 7130d566c) · a bubble anchor already at head height needs
+`userData.atHead` · `careers2` is red when the clerk's random form has a fifth answer (test wants four; also on main).
+
 ## 3. Decided
 - No pop-up, no menu, no new phone row: a line is said by somebody standing there. A place somebody mentions goes on the Map.
 - A tale is only about what somebody could have SEEN: an unseen crime is never brought up.
