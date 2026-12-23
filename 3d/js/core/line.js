@@ -30,7 +30,7 @@ export function watch({ ask, dead, open, closed }) {
             if (!open()) return;
             const t = Date.now();
             if (askAt) { frames++; if (t - askAt > ANSWER_MS && frames >= FRAMES) { askAt = 0; W.deaths++; dead(); } }
-            else if (quietMs && heardAt && t - heardAt > quietMs * gap) W.poke();
+            else if (quietMs && heardAt && !(typeof document !== "undefined" && document.hidden) && t - heardAt > quietMs * gap) W.poke();
         },
     };
     all.add(W);

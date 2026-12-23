@@ -910,7 +910,7 @@ export function tick(dt, me) {
         onClose(stale, null);
         stale.close();
     }
-    LINE.tick(!document.hidden && peerCount() > 0 ? 20000 : 0);      // (they send every second or so, even standing still; the 25 s heartbeat covers being alone)
+    LINE.tick(peerCount() > 0 ? 20000 : 0);      // (they send every second or so, even standing still; the 25 s heartbeat covers being alone)
     if (MP.want && (!MP.sock || MP.sock.readyState >= 2) && MP.clock >= MP.reconnectAt) openSocket();
     if (sockOpen()) { MP.pingT += dt; if (MP.pingT >= 25) { MP.pingT = 0; pingRelay(); } }
     if (MP.connected && MP.quickPings > 0 && !MP.piAt && MP.clock >= MP.quickAt) { MP.quickPings--; MP.quickAt = MP.clock + 0.4; pingRelay(); }   // 🌍 step 1

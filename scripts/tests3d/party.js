@@ -109,10 +109,12 @@ async function netChecks(t) {
   const src = fs.readFileSync(path.join(__dirname, "..", "..", "3d", "js", "features", "party", "net.js"), "utf8")
     .replace(`import { ctx, emit } from "../../core/ctx.js";`, `const ctx = { TEST: true, enabled: () => true }; const emit = (n, p) => { const f = globalThis.__partyNetLog; if (f) f(n, p); };`)
     .replace(`import { shared } from "../../core/save.js";`, `const shared = { get: () => ({ mpName: "Kugel Kid" }), update: () => {} };`)
+    .replace(`from "../../core/line.js"`, `from "./line.mjs"`)      // (the real one, beside it)
     .replace(`const QS = new URLSearchParams(location.search);`, `const QS = new URLSearchParams("?test&mpurl=${URL}");`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "partynet-"));
   const file = path.join(dir, "net.mjs");
   fs.writeFileSync(file, src);
+  fs.copyFileSync(path.join(__dirname, "..", "..", "3d", "js", "core", "line.js"), path.join(dir, "line.mjs"));
   const url = pathToFileURL(file).href;
   const [X, Y, Z] = [await import(url + "?x"), await import(url + "?y"), await import(url + "?z")];
   const all = [X, Y, Z];

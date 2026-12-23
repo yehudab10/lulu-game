@@ -501,7 +501,7 @@ export function tick() {
         if ((p.left && t - p.leftAt > 30000) || t - p.lastRecv > 90000) { N.players.delete(uid); emit("party:player", { p, gone: true }); }
     }
     if (!N.connected) return;
-    LINE.tick(company() && !document.hidden ? 5000 : 0);
+    LINE.tick(company() ? 5000 : 0);
     if (!N.connected) return;
     srvPing(t);
     electHost(t);
