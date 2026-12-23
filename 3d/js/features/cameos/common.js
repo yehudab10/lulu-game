@@ -9,6 +9,7 @@ import { save3d, shared, wallet, flushShared } from "../../core/save.js";
 import { models, ensureModels, cloneWithColors, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { facingRoad } from "../../world.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 
 // ── spawn tuning (same numbers as src/01b-spawn-tuning.js) ───────────────
 //   first: [min,max] s before the first try · every: [min,max] s between tries · chance per try
@@ -285,9 +286,9 @@ function audio() {
     if ((save3d.sound === false || ctx.skipping)) return null;
     try {
         if (!ac) {
-            const AC = window.AudioContext || window.webkitAudioContext;
+            const AC = sharedAudio();
             if (!AC) return null;
-            ac = new AC(); out = ac.createGain(); out.gain.value = 0.7; out.connect(ac.destination);
+            ac = AC; out = ac.createGain(); out.gain.value = 0.7; out.connect(sharedOut());
         }
         if (ac.state === "suspended") ac.resume().catch(() => {});
         return ac;
@@ -315,7 +316,7 @@ export function noise(dur = 0.3, vol = 0.2, freq = 900, delay = 0) {
 export const sfx = {
     womp() { tone(392, 0.32, "sawtooth", 0.09, 370); tone(349, 0.32, "sawtooth", 0.09, 330, 0.34); tone(311, 0.7, "sawtooth", 0.1, 240, 0.68); },
     knock() { for (let i = 0; i < 3; i++) { tone(140, 0.07, "square", 0.22, 90, i * 0.22); noise(0.05, 0.18, 600, i * 0.22); } },
-    splash() { noise(0.7, 0.32, 1800); tone(523, 0.12, "triangle", 0.2); tone(392, 0.18, "triangle", 0.2, 0, 0.13); },
+    splash() { noise(0.7, 0.2, 1800); tone(523, 0.12, "triangle", 0.2); tone(392, 0.18, "triangle", 0.2, 0, 0.13); },
     sting() { tone(660, 0.12, "sine", 0.2, 880); },
     coin() { tone(988, 0.08, "square", 0.08); tone(1319, 0.14, "square", 0.08, 0, 0.07); },
     snip() { noise(0.05, 0.14, 4000); },
@@ -324,7 +325,7 @@ export const sfx = {
     beep() { tone(880, 0.1, "sine", 0.06); },
     thud() { tone(90, 0.18, "square", 0.14); noise(0.15, 0.2, 300); },
     siren() { tone(740, 0.16, "sine", 0.12, 1100); tone(1100, 0.16, "sine", 0.12, 740, 0.2); tone(740, 0.16, "sine", 0.1, 1100, 0.42); },
-    glass() { noise(0.6, 0.35, 6000); tone(2400, 0.2, "triangle", 0.05, 1800); },
+    glass() { noise(0.6, 0.1, 6000); tone(2400, 0.2, "triangle", 0.05, 1800); },
 };
 
 // ── camera helper for sets ───────────────────────────────────────────────

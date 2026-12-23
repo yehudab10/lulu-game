@@ -170,12 +170,12 @@ hook("hud", () => {
 }, -50);
 on("state", () => { if (chipState.text !== null) setChip(null); if (beacon && beacon.parent) setBeacon(null); });
 
-// ── a tiny synth (its own context, like streets'; Sound off = silent) ──
+// ── a tiny synth (audio.js › sharedAudio; Sound off = silent) ──
 let ac = null, out = null;
 function actx() {
     if (save3d.sound === false || ctx.skipping || !A.audio.ready) return null;
     try {
-        if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); out = ac.createGain(); out.gain.value = 0.45; out.connect(ac.destination); }
+        if (!ac) { const AC = A.sharedAudio(); ac = AC; out = ac.createGain(); out.gain.value = 0.6; out.connect(A.sharedOut()); }
         if (ac.state === "suspended") ac.resume().catch(() => {});
     } catch (e) { return null; }
     return ac;

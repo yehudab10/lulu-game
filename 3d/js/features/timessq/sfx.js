@@ -1,11 +1,12 @@
 // features/timessq/sfx.js — the square's own sounds: a crowd's roar, the count, the horns and the bell at midnight, the hum of too many people.
-// A tiny synth on its own context (as features/town/sfx.js); quiet while skipping, in tests or with Sound off.
+// A tiny synth (audio.js › sharedAudio); quiet while skipping, in tests or with Sound off.
 import { ctx } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
+import { sharedAudio, sharedOut } from "../../audio.js";
 let ac = null, out = null, buf = null, bed = null;
 function audio() {
     if (save3d.sound === false || ctx.skipping || ctx.TEST) return null;
-    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !ctx.timessq || !ctx.timessq.in(60)) return null; try { ac = new AC(); } catch (e) { return null; } out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination); buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (!ac) { const AC = sharedAudio(); if (!AC || !ctx.timessq || !ctx.timessq.in(60)) return null; ac = AC; out = ac.createGain(); out.gain.value = 0.5; out.connect(sharedOut()); buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     if (ac.state === "suspended") ac.resume().catch(() => {});
     return ac.state === "running" ? ac : null;
 }
