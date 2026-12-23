@@ -13,7 +13,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "purpose1",
   viewport: process.env.P1_LAND ? { width: 844, height: 390 } : { width: 390, height: 844 },
-  query: "&enable=world,foot,town,interiors,realestate,decor,law,houseitems,cars,garage,phone,homes,perks,market,seasons,clothes,connect,dealers,shops,atmos,playershops,purpose",
+  query: "&enable=world,foot,town,interiors,realestate,decor,law,houseitems,cars,garage,phone,homes,perks,market,seasons,clothes,connect,dealers,shops,atmos,playershops,purpose,jewels",
   save2d: { totalCoins: 60000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -117,6 +117,13 @@ module.exports = {
         await enter();
         await g(`(ctx.clothes.wear(ctx.clothes.current(), "closet"), true)`);
         t.check("…the same clothes back on: nothing changed, still wanted", (await g(`ctx.law.wanted`)) > 0);
+        // (4b) 💎 …with jewelry on, too; one ring put on or taken off is no new look; the Bureau's van sees her clothes, not her rings
+        await g(`(ctx.jewels.give("r1"), ctx.jewels.give("n1"), ctx.jewels.putOn("n1"), true)`); await enter(); const k0 = await g(`${P}.lookKey()`);
+        await g(`(ctx.clothes.wear(ctx.clothes.current(), "closet"), true)`); t.check("💎 the same clothes back on, a necklace on: still wanted", (await g(`ctx.law.wanted`)) > 0);
+        await g(`(ctx.jewels.putOn("r1"), ctx.jewels.takeOff("n"), ctx.clothes.wear(ctx.clothes.current(), "closet"), true)`); t.check("…one ring on, a necklace off: still no new look, for the cops and for the van", (await g(`ctx.law.wanted`)) > 0 && k0 === await g(`${P}.lookKey()`));
+        // (4c) a tiara gives her away whatever she changes into; off with it, change again: then it works
+        await g(`(ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await enter(); await g(`(ctx.clothes.wear({ top: "lk_blouse", skirt: "lk_navy" }, "closet"), true)`); t.check("…under a tiara a new outfit fools nobody", (await g(`ctx.law.wanted`)) > 0);
+        await g(`(ctx.jewels.takeOff("h"), ctx.jewels.takeOff("r"), ctx.clothes.wear({ top: "jfk_silk", skirt: "lk_navy" }, "closet"), true)`); t.check("…without it, it does", (await g(`ctx.law.wanted`)) === 0, String(await g(`ctx.law.wanted`)));
       } else t.check("(a second warrant made her wanted again)", false, String(w2));
       await g(`(ctx.law.clearHeat(""), ctx.clothes.wear({}, "closet"), true)`);
       // (5) no warrant, but the phone store's Bureau has its van down her block (roadmap 59 (c)) → purpose:disguise "bureau",

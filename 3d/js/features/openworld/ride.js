@@ -59,7 +59,7 @@ export function startRide(uid) {
         if (ctx.foot.active) return "Can't hop in right now";
     }
     if (E.zoneOfPeer(p) !== E.zone()) E.warpToFriend(uid);
-    RIDE.uid = uid; RIDE.t = 0; RIDE.lost = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
+    RIDE.uid = uid; RIDE.t = 0; RIDE.sat = false; RIDE.lost = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
     E.setRide(uid);
     // (into her friend's car: the picture glides over to it, too — it jumped 8–10 m in one frame; ci/polish-road)
     if (ctx.cam && ctx.cam.blend && ctx.state === "playing") ctx.cam.blend(0.6, seenAt);
@@ -176,7 +176,11 @@ hook("update", (dt, P) => {
     if (ctx.law && ctx.law.hold) ctx.law.hold(1);        // (never her ticket / chase: she isn't driving)
     if ((P.interact || P.roll) && RIDE.t > 0.6) { stopRide(); return; }
     // the driver parked and walked off / went inside: she's let out at the kerb
-    if (p && ((p.x && Array.isArray(p.x.f)) || p.m === 7) && RIDE.t > 0.6) { stopRide(); return; }
+    // (…once they've been seen AT the wheel: hop in the moment they drive off and the last word from them still says "on
+    //  foot" — she was thrown out 0.6 s later, her friend gone; three seconds of it and they really are)
+    const walks = !!(p && ((p.x && Array.isArray(p.x.f)) || p.m === 7));
+    if (p && !walks) RIDE.sat = true;
+    if (walks && RIDE.t > (RIDE.sat ? 0.6 : 3)) { stopRide(); return; }
     H.prompt(`${glyph("interact")} 🚪 Hop out`);
     hideCar(true);
     if (p && E.zoneOfPeer(p) !== E.zone()) {             // they took the exit: come along
