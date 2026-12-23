@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "d398cad6af098df2",
+ "key": "a42d43f603875af2",
  "builds": [
   {
-   "at": 1798024051929,
+   "at": 1798025800068,
    "files": [
     "core-kept.9d1c70c6f8.js",
     "spatial.dc42b1e97e.js",
@@ -31,7 +31,7 @@
     "exits-index.69ea620e50.js",
     "memory-talk.724a37c7e5.js",
     "world-index.04c096121c.js",
-    "town-life.94e5827d0e.js",
+    "town-life.fd31a04420.js",
     "town-towns-jerusalem-lines.35fcabab81.js",
     "town-exit.867f7f04c2.js",
     "community-help.1692c01a41.js",
@@ -109,11 +109,11 @@
     "bugreport-index.2da245feed.js",
     "connect-tales.a5315dd0d2.js",
     "app.7b2d9d4191.js",
-    "names.e4d6ab168e.js",
-    "net.b9c6a3e364.js",
     "rooms.908cefc89d.js",
-    "main.12a7d2f36f.js",
-    "phone.225d9e633c.js"
+    "net.b9c6a3e364.js",
+    "names.e4d6ab168e.js",
+    "phone.225d9e633c.js",
+    "main.12a7d2f36f.js"
    ]
   },
   {
