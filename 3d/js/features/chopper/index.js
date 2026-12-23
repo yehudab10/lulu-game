@@ -27,7 +27,7 @@ import { Bag } from "../works/parts.js";
 import { buildHeli, buildBase, buildField, buildShoe, BASE } from "./model.js";
 import { between, around, hop } from "./path.js";
 import { makeWash } from "./wash.js";
-import { R, start as takeOff, abort } from "./fly.js";
+import { R, start as takeOff, abort, hush } from "./fly.js";
 import * as Block from "./block.js";
 import * as Roof from "./roof.js";
 import * as Own from "./own.js";
@@ -60,7 +60,7 @@ function siteAt(town, exitS) {
 }
 /** The roof he may not land on in the town she's in. */
 function hallAt(town) { const D = HALLS[town], P = D && placer(town, C.exitS); if (!P) return null; const o = P.w(D.x, D.z), h = P.h(D.h), c = Math.cos(h), s = Math.sin(h), w = (x, y, z) => new THREE.Vector3(o.x + x * c + z * s, y, o.z - x * s + z * c), p = w(D.pad.x, D.pad.y, D.pad.z); return { town, kind: "ledge", exitS: C.exitS, s: C.exitS, h, at: o, w, front: D.front, ladder: [-7, 0, 16.8], pad: { x: p.x, y: p.y, z: p.z, h, s: C.exitS } }; }
-const HELI_H = { midwood: 0.55, lakewood: -0.5 };         // (how it stands on its pad: a little turned, the open side to the street)
+const HELI_H = { midwood: 0.55, lakewood: 2.6 };         // (how it stands on its pad: on the roof half toward the street, in the field with its nose to the open side, away from the trees)
 function build(town) {
     drop(); const T = siteAt(town, ctx.town.exitS != null ? ctx.town.exitS : C.exitS); if (!T) return; for (const m of Object.values(mats())) keep(m, "shared");
     const g = T.group = T.kind === "roof" ? buildBase() : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
@@ -173,7 +173,7 @@ function fly(o, guest = "") {
 // ── afterwards ──
 function landed(q) {
     const T = C.site, F = footF(); if (!T || !T.heli) { const h = R.last; if (h) h.dispose(); }
-    if (q && q.how === "roof" && T) return stuck(T, q.to); if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; if (q.how === "perfect" || q.how === "pool") S[q.how]++; saveSoon();
+    if (q && q.how === "roof" && T) return stuck(T, q.to); if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; if (ctx.foot.clearSay && T && T.hoch) ctx.foot.clearSay(T.hoch.obj); if (q.how === "perfect" || q.how === "pool") S[q.how]++; saveSoon();
     if (T && T.town === "midwood" && T.kind === "roof" && !S.told && ctx.phone && ctx.phone.text) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 9000); }
     if (q.how === "guest") return void setTimeout(() => say(me, pick(L.guest.bye), 3.4), 900);
     if (q.how === "perfect") return void setTimeout(() => say(me, pick(L.shoeKept), 3.2), 900); if (T && F) dropShoe(T, F);
@@ -193,7 +193,7 @@ function unshoe() { if (C.shoe) { disposeObj(C.shoe.obj); C.shoe = null; } }
 function wear() { if (!C.shoe) return; unshoe(); S.shoes++; saveSoon(); tone(520, 0.1, "triangle", 0.08); tone(780, 0.12, "triangle", 0.07, 0, 0.09); const me = ctx.foot.person; if (me) say(me.obj, C.site && C.site.town === "lakewood" && Math.random() < 0.5 ? L.shoeBus : pick(L.shoeOn), 3.6); emit("chopper:shoed", {}); }
 
 on("boot", () => {
-    if (!SWITCH.on || !ctx.foot || !ctx.foot.addSpot) return; Own.phone(S); hookSeat(); Block.hookSpots();
+    if (!SWITCH.on || !ctx.foot || !ctx.foot.addSpot) return; Own.phone(S); hookSeat(); Block.hookSpots(); if (ctx.foot.hushSay) ctx.foot.hushSay(hush);
     ctx.foot.addSpot({ r: 3.0, short: "TALK", pos: () => { const T = C.site; if (!T || R.on || !live()) return null; const p = T.hoch ? T.hoch.obj.position : T.w(BASE.desk.x, 0, 7.6); return { x: p.x, z: p.z }; }, label: () => (C.site && C.site.hoch ? L.hot : C.site && C.site.away ? "Hoch Air" : L.shut), act: talk });
     ctx.foot.addSpot({ r: 5.5, short: "GO ALONG", first: true, pos: () => (calling() ? C.site.w(-3.8, 0, C.site.kind === "roof" ? 9 : 7.4) : null), label: () => { const c = calling(); return c ? L.guest.hot(c.name) : null; }, act: goAlong });
     ctx.foot.addSpot({ r: 2.2, short: "PICK UP", first: true, pos: () => (C.shoe && !R.on ? { x: C.shoe.obj.position.x, z: C.shoe.obj.position.z } : null), label: () => L.shoeHot, act: wear });

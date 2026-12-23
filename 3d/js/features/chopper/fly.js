@@ -20,7 +20,11 @@ export const R = { on: null };                            // the trip she is on,
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ"), _o = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const tall = () => ctx.camera.aspect < 1;
-const say = (who, t, s = 3.4, y = 0) => { try { if (who && t) ctx.foot.say(who, t, s, y ? { own: true, y } : { own: true }); } catch (e) { /* no bubbles here */ } };
+/** One voice at a time up here: a line of his takes hers away and the other way round, and the street below isn't heard at all (hush). */
+let ours = false;
+const say = (who, t, s = 3.4, y = 0) => { const r = R.on; try { if (!who || !t) return; if (r && ctx.foot.clearSay) ctx.foot.clearSay(who === r.hoch.obj ? r.me.obj : r.hoch.obj); ours = true; ctx.foot.say(who, t, s, y ? { own: true, y } : { own: true }); } catch (e) { /* no bubbles here */ } finally { ours = false; } };
+/** The town's own lines (a protest, a street she "walks" down) have nothing to say to somebody who is over it: from her seat to her feet on the ground. */
+export const hush = () => !!R.on && !ours && R.on.phase !== "walk" && R.on.phase !== "out";
 
 /** o: { from (site), to (site), path, heli, hoch (person), round, wash, done(result) } — a site = { town, kind, group, pad: {x,y,z,h}, w(x, y, z) } */
 export function start(o) {
@@ -244,17 +248,19 @@ function stop(r, why) { if (R.on !== r) return; const o = r.me.obj; if (r.phase 
 export const abort = why => { if (R.on) stop(R.on, why); };
 
 // ── the lens ──
+/** In the field it stands on the open side, never among the trees along the street. */
+const OPEN = up => (up ? [-14, 4.4, 1.2] : [-11.5, 3.5, 0.6]);
 function lens(r, dt) {
     const cam = ctx.camera, p = r.heli.obj.position, up = tall(); r.viewT += dt; let fov = up ? 68 : 54, k = 5;
     if (r.phase === "walk") {
-        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.w(-7.5, 2.7, up ? 13 : 10.5)); _l.copy(r.me.obj.position).lerp(p, 0.5); _l.y += 1.1; }
+        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.w(...OPEN(up))); _l.copy(r.me.obj.position).lerp(p, 0.3); _l.y += 1.1; }
         k = 2.6;
     } else if (r.phase === "board" || r.phase === "spool") { _v.set(3.4, 2.5, up ? 9.2 : 7.2).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.75, 0.2).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 46; k = 3; }
-    else if (r.phase === "lift") { const a = r.h0 + 2.5, d = up ? 21 : 17; _v.set(p.x + Math.sin(a) * d, r.from.pad.y + 4.5 + r.t * 1.4, p.z + Math.cos(a) * d); _l.copy(p); _l.y += 1.4; k = 2.4; }
+    else if (r.phase === "lift") { const a = r.h0 + 2.5, d = up ? 21 : 17; if (r.from.kind === "field") _v.copy(r.from.w(up ? -13 : -11, 3.6 + r.t * 1.2, up ? -13 : -10)); else _v.set(p.x + Math.sin(a) * d, r.from.pad.y + 4.5 + r.t * 1.4, p.z + Math.cos(a) * d); _l.copy(p); _l.y += 1.4; k = 2.4; }
     else if (r.phase === "land") { const a = r.lensYaw == null ? (r.lensYaw = r.to.kind === "field" ? r.to.pad.h : r.h) : r.lensYaw, d = up ? 15 : 13;          // (the field: from the open side, never out of the trees)
          if (r.view === 2) return eyes(r, dt); _v.set(r.pt.x - Math.sin(a) * d, p.y + (up ? 12.5 : 10), r.pt.z - Math.cos(a) * d); _l.set(r.pt.x + r.lx * 0.5, r.pt.y + (p.y - r.pt.y) * 0.35, r.pt.z + r.lz * 0.5); fov = up ? 66 : 56; k = 3; }
-    else if (r.phase === "down") { _v.set(4.2, 2.6, up ? 9.4 : 7.6).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.6, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 48; k = 2.6; }
-    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(up ? 5.5 : 6.6, 3.0, up ? 17 : 14.5)); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
+    else if (r.phase === "down") { if (r.to.kind === "field") { const a = r.downA == null ? (r.downA = clear(r)) : r.downA, d = up ? 10.2 : 8.6; _v.set(p.x + Math.sin(a) * d, p.y + 2.6, p.z + Math.cos(a) * d); } else _v.set(4.2, 2.6, up ? 9.4 : 7.6).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.6, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 48; k = 2.6; }
+    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(...OPEN(up))); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
     else {
         if (r.wokeT != null && (r.wokeT -= dt) < 0) { r.wokeT = null; hoch(r, pick(L.woke), 4); }
         // the look around: right stick / drag, coming home when it's let go
@@ -273,6 +279,8 @@ function lens(r, dt) {
     if (r.snap) { r.c.copy(_v); r.l.copy(_l); r.snap = false; } else { r.c.lerp(_v, Math.min(1, dt * k)); r.l.lerp(_l, Math.min(1, dt * k * 1.3)); }
     cam.position.copy(r.c); _l.copy(r.l); return put(r, cam, fov, dt);
 }
+/** Which way round it to stand so that both of them are seen and no tree is between: the nearest to its nose that keeps to the open side. */
+function clear(r) { const S = r.to, p = r.heli.obj.position; for (const k of [0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.7]) { const a = r.h + k, x = p.x + Math.sin(a) * 9.5 - S.at.x, z = p.z + Math.cos(a) * 9.5 - S.at.z; if (x * Math.sin(S.h) + z * Math.cos(S.h) < 3.5) return a; } return S.h + Math.PI; }
 /** Out of her own eyes: over the dash and down. */
 function eyes(r, dt) {
     const cam = ctx.camera, up = tall(), land = r.phase === "land"; r.heli.obj.updateMatrixWorld(true); cam.position.set(HELI.seatX * 0.8, HELI.floor + 1.38, HELI.seatZ + 0.5).applyMatrix4(r.heli.tilt.matrixWorld);
