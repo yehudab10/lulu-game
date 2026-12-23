@@ -10,6 +10,8 @@ import { Parts, person, mats, glow, nightK, Boards, tile, seeded } from "./kit.j
 import { WALK, SAND, SEA, PIER, STATION, ORIGIN, PLOTS, onSandLot, toWorld, toLocal } from "./layout.js";
 import { C, addPiece, solid, farOff, here, winter, tier, hour, herLocal } from "./index.js";
 import { SEA_SAY } from "./data.js";
+import { garden } from "./garden.js";
+import { Patches } from "../town/spill.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const SEATS = [];
@@ -168,6 +170,9 @@ function build(root) {
 
     // ── the terminal: brick + green steel, three great arches, the name, a Q standing up on the platform ──
     terminal(P, Bd, root);
+    // the lots behind the booths: tables, trees, two carts, bulbs (garden.js) + the light those bulbs throw
+    const light = new Patches(), up = (a, b, c) => { const g = new THREE.BufferGeometry(), s = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0; g.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...(s ? b : c), ...(s ? c : b)], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); return g; };
+    garden({ P, dressed, solid, addSeat, string, pole, w, low, light, triangle: up }); S.spill = light.build(root, { y: 0.1 });
     P.build(root, M, { cell: 60 }); Bd.build(root);
     if (ctx.coney.debug.sitters) ctx.coney.debug.sitters = S.sit;
     glow(M); hands();
@@ -208,7 +213,7 @@ function hands() {
 }
 function tick(dt, t, p) {
     const k = nightK();
-    glow(S.M); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
+    glow(S.M); if (S.spill) S.spill.userData.night(k); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
     const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
     S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
     // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)

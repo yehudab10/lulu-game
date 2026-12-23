@@ -7084,6 +7084,18 @@ a friend and a phone that dropped frames see the same picture, and a test can ju
 - **Big code-built places go block by block:** `jerusalem/geo.js › Parts.build(group, mats, { cell })`; small things (people, tables, sunbeds) through `nearOnly(meshes, far, lens, show)`. One mesh for a whole city is drawn whole, twice (the sun's shadow), whichever way she looks.
 - **JFK's grounds** (`features/airport/grounds.js`): the forecourt, the Lost Suitcase, flags, carts, the clipped JFK: three meshes in the airport's own frame; its solid pieces are `SOLID` (plan.js puts them with the terminal's).
 
+## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
+A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
+twice (the sun's shadow pass draws the mesh too). `watch(mesh)` puts a mesh's loose pieces in order of size ONCE, 1.5 ms a frame; after that "leave out what
+can't be seen from here" is only `geometry.drawRange`: nothing is made twice, no draw is added. The list is [on walls, smallest first | casts a shadow, biggest
+first]: the camera takes a stretch out of the middle, the shadow pass (three's `onBeforeShadow`) the second half. Near (35 m) everything is drawn.
+- `TUNE.K` a tier: a piece goes when its size is under K × its distance. `?detail=0` off. What belongs together though it doesn't touch (a person built of
+  boxes) says so: `userData.glue` (Parts does it for `person()`).
+- `geo.js › sift / hidden / facing`: faces nobody can ever see are not built at all (inside a wall, under something on the ground, the back of the skyline).
+  `?sift=0` builds them, to compare. A house's own walls must stay: test `lightstreets`.
+- What a street is made of: `node scripts/smooth/whatdraws.js telaviv Rothschild medium`.
+- A town whose block is open ground says `blocks: { "0,0": { solid: false } }` and lists what does stand on it: `occluders: [[x0, x1, z0, z1]]` (Coney).
+
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
 * **The clock is the ride** — `kit.js › now(id)`: the world's clock online (a group's without it, her own offline) + a small offset per ride. `clock(id, period, on(), group, r)` registers a ride; `hurry(id, s)` moves it on only while no other player is within r metres (she never waits for a train nobody else waits for); as soon as somebody is, a ride she isn't on runs a bit fast until it's back on the shared clock. A connection lost or found mid-ride changes the offset, never the train under her. `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.

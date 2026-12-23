@@ -27,11 +27,14 @@ const JFK = async s => {
 const jfkAt = (f, r, h) => PUT(`ctx.airport.debug.world(${f}, ${r})`, 0, 0, `ctx.airport.debug.G().F.yaw(${Math.cos(h).toFixed(3)}, ${Math.sin(h).toFixed(3)})`);
 const ROOM = (go, id) => async s => { await RUN(s); await FOOT(s); await s.g(`(${go}, true)`); await s.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready${id ? ` && window.__interiors.room.def.id === "${id}"` : ""}`, "in the room " + id); };
 const inRoom = (x, z, h) => `(() => { const r = window.__interiors.room; r.lulu.obj.position.set(${x}, 0, ${z}); r.lulu.obj.rotation.y = ${h}; if (ctx.cam.free) ctx.cam.free.yaw = ${h}; ctx.cam.snap && ctx.cam.snap(); return true; })()`;
+// any room by its name: ROOMID=<id> (what `ctx.interiors` calls it) → node away.js room …
+const ANY = process.env.ROOMID || "";
 const LOCAL = f => (x, z, h) => PUT(`(() => { const D = ctx.${f}.debug, sp = D.F ? D.F.spots[0] : D.C.spots[0]; return D.local(sp, ${x}, ${z}, {}); })()`, x, z, h);
 const TOWNID = id => async s => { await RUN(s); await s.g(`(ctx.town.load("${id}"), true)`); await s.until(`__lulu3d.ctx.town.loaded("${id}")`, id); await s.g(`ctx.town.enter({ town: "${id}", speed: 0 })`); await s.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "into " + id); await FOOT(s); };
 
 // place: { go, put(x, z, h) → code, at: [[name, x, z, heading]…] (null = where she arrives), q }
 const P = {
+  ...(ANY ? { [ANY]: { go: ROOM(`ctx.interiors.${ANY}.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`), put: inRoom, at: [["arrive"]] } } : {}),
   manhattan: { go: Q("manhattan"), put: town(), at: [["arrive"], ["broadway", -78, 60, 0], ["gelt", -20, 0, 1.57]] },
   timessq: { go: Q("timessq"), put: town(), at: [["arrive"], ["bowtie", -78.25, 262, 0], ["back", -78.25, 300, 3.14]] },
   coney: { go: Q("coney", "coney"), put: town(), at: [["arrive"], ["boards", -14, 86, 1.4], ["boardsW", -14, 86, -1.4], ["surf", 0, 10, 1.57]] },
@@ -39,13 +42,13 @@ const P = {
   telaviv: { go: IL("telaviv"), q: "&abroad=il&town=telaviv", put: town(), at: [["arrive"], ["mid", 0, 0, 1.57], ["west", -80, 0, -1.57]] },
   airport: { go: async s => { await JFK(s); await FOOT(s); await s.g(jfkAt(-130, 140, 0)); await s.frames(40); }, put: jfkAt, at: [["kerb", -130, 150, 1.57], ["lot", -60, 110, 3.14], ["front", -100, 150, 3.14]] },
   terminal: { go: ROOM(`ctx.airport.debug.enterTerminal()`), put: inRoom, at: [["arrive"]] },
-  hotel: { go: ROOM(`ctx.hotel.enter()`, "hotelLobby"), put: inRoom, at: [["arrive"]] },
+  hotel: { go: ROOM(`ctx.interiors.hotelLobby.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`, "hotelLobby"), put: inRoom, at: [["arrive"]] },
   casino: { go: ROOM(`ctx.interiors.casino.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`, "casino"), put: inRoom, at: [["arrive"]] },
   arcade: { go: ROOM(`ctx.arcade.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`, "arcade"), put: inRoom, at: [["arrive"]] },
   cinema: { go: ROOM(`(ctx.cinema.debug.F.shut = false, ctx.cinema.enter())`), put: inRoom, at: [["arrive"], ["counter", 2.8, -11.6, 1.5]] },
   broadway: { go: ROOM(`ctx.broadway.enter()`), put: inRoom, at: [["arrive"], ["office", 5.2, -15.6, 1.5]] },
   comedy: { go: ROOM(`ctx.comedy.enter()`), put: inRoom, at: [["arrive"]] },
-  yeshiva: { go: ROOM(`ctx.yeshiva.enter()`, "yeshiva"), put: inRoom, at: [["arrive"]] },
+  yeshiva: { go: ROOM(`ctx.interiors.yeshiva.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) })`, "yeshiva"), put: inRoom, at: [["arrive"]] },
   lakewood: { go: TOWNID("lakewood"), put: (x, z, h) => PUT(`(() => { const p = ctx.yeshiva.spot(); return { x: p.x + p.nx * ${x} + p.ux * ${z}, z: p.z + p.nz * ${x} + p.uz * ${z} }; })()`, 0, 0, `Math.atan2(-ctx.yeshiva.spot().nx, -ctx.yeshiva.spot().nz) + ${h}`), at: [["yeshiva", 16, 5, 0]] },
   farm: { go: async s => { await ROAD(4620)(s); await s.until(`__lulu3d.ctx.farm.debug.F.spots.length`, "the farm"); await FOOT(s); }, put: LOCAL("farm"), at: [["gate", 0, -26, 3.14], ["yard", 10, -44, 3.14], ["far", 30, -60, 1.57]] },
   campus: { go: async s => { await ROAD(2720)(s); await s.until(`__lulu3d.ctx.campus.debug.C.spots.length`, "the park"); await FOOT(s); }, put: LOCAL("campus"), at: [["lot", 0, -26, 3.14], ["plaza", 0, -56, 3.14]] },

@@ -18,6 +18,14 @@ module.exports = {
     await g(`(ctx.atmos.debug.time("noon"), true)`); await put(-14, 86, 1.4); await t.frames(20);
     const n = await g(`(() => { const r = __lulu3d.renderer.info.render; return { calls: r.calls, tris: r.triangles }; })()`);
     t.check("inside the look budget (≤ 260 draws, ≤ 400k triangles)", n.calls <= 260 && n.tris <= 400000, JSON.stringify(n));
+    // 🌳 the lots behind the booths (garden.js): seats there, clear of every plot and of the shops; the light under the bulbs comes on after dark
+    const G = await g(`(() => { const S = ctx.coney.debug.shore, L = S.SEATS.map(s => Object.assign({ label: s.label }, ctx.coney.toLocal(s.x, s.z))), A = L.filter(s => /picnic|tree/.test(s.label)); return { n: A.length, bad: A.filter(s => ctx.coney.plots().some(p => Math.abs(s.x - p.x) < p.w / 2 && Math.abs(s.z - p.z) < p.d / 2) || (s.x < -10 && s.z < 26)).length }; })()`);
+    t.check("somewhere to sit behind the booths, none of it on a plot or in a shop", G.n >= 30 && G.bad === 0, JSON.stringify(G));
+    const see = await t.L(`import("./js/features/town/plan.js").then(m => ({ across: m.sightBlocked(20, 5, 24, 84), shops: m.sightBlocked(-60, 5, -60, 84) }))`);
+    t.check("from Surf Ave she sees the people on the boards across the open lot; the row of shops does hide them", see.across === false && see.shops === true, JSON.stringify(see));
+    const spill = () => g(`(() => { let v = null; ctx.scene.traverse(o => { if (o.name === "nightSpill" && o.parent && o.parent.name !== "Town:coney") v = v || o.visible; }); return v; })()`);
+    const day = await spill(); await g(`(ctx.atmos.debug.time("night"), true)`); await t.frames(20); const dark = await spill(); await g(`(ctx.atmos.debug.time("noon"), true)`);
+    t.check("the light under the bulbs: not by day, there after dark", day === false && dark === true, JSON.stringify({ day, dark }));
     if (!await go(6)) return;
     t.check("a summer day builds", !(await g(`ctx.coney.debug.C.err`)) && !(await g(`ctx.coney.winter()`)), await g(`ctx.coney.debug.C.err`));
     await pic("up-summer", -4, 97, -0.4, "noon");

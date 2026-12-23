@@ -1086,7 +1086,7 @@ function trafficStep(dt) {
     if (F.phase === "intro" || F.phase === "knock" || F.phase === "arrest" || F.phase === "script" || F.phase === "getin") return;
     for (const c of T.cars) {
         const dx0 = c.x - F.pos.x, dz0 = c.z - F.pos.z;
-        if (dx0 * dx0 + dz0 * dz0 > 64) continue;
+        if (!(dx0 * dx0 + dz0 * dz0 <= 64)) continue;          // (this way round: a car without a place is nowhere near her)
         if (F.y > 0.05 && (F.y > carTop(c) || standable(c))) continue;     // she's above it / up on it (collideStatic's boxes)
         if (standable(c) && F.phase === "walk") continue;
         const sp = c.hit ? Math.hypot(c.vx, c.vz) : c.speed;

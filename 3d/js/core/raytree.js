@@ -10,6 +10,8 @@ import * as THREE from "three";
 
 const TREES = new WeakMap(), LEAF = 6;
 export const TREE_MIN = 24;
+/** Its triangles were put in another order, once (features/town/detail.js): a new tree at the next ray. */
+export function forgetTree(g) { TREES.delete(g); }
 const PAD = 1e-3;        // (a flat mesh's box has no thickness; a ray along a seam: the triangles decide, never the box)
 
 export function rayTree(g, mat) {

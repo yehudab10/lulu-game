@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
 import { Geo } from "./geo.js";
+import { Patches } from "../town/spill.js";
 import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN, NEIGH } from "./data.js";
 import { PLATES } from "./herd-data.js";
 
@@ -525,10 +526,10 @@ function yardsAndProps(G, T, GL, S) {
     fenceRun(G, S, LOT.x0, LOT.z0 - 0.5, -5.2, LOT.z0 - 0.5, true); fenceRun(G, S, 5.2, LOT.z0 - 0.5, LOT.x1, LOT.z0 - 0.5, true);
     fenceRun(G, S, FOOT.x0 + 1, 35.2, LOT.x0, 35.2, true); fenceRun(G, S, LOT.x1, 35.2, FOOT.x1 - 1, 35.2, true);
     fenceRun(G, S, LOT.x0, 35.2, LOT.x0, LOT.z0 - 0.5, true); fenceRun(G, S, LOT.x1, 35.2, LOT.x1, 12.4, true);
-    // the gate arch: two tall posts + a beam + the petting-zoo board
-    for (const x of [-5.2, 5.2]) { G.box(x - 0.18, x + 0.18, 0, 3.6, LOT.z0 - 0.68, LOT.z0 - 0.32, COL.post); S.solid.push([x, LOT.z0 - 0.5, 0.35, "prop"]); }
-    G.box(-5.6, 5.6, 3.45, 3.7, LOT.z0 - 0.66, LOT.z0 - 0.34, COL.woodDark);
-    T.face([-2.4, 2.45, LOT.z0 - 0.3], [2.4, 2.45, LOT.z0 - 0.3], [2.4, 3.4, LOT.z0 - 0.3], [-2.4, 3.4, LOT.z0 - 0.3], uvOf("zoo"), true);
+    // the gate arch (ARCH: high enough that a phone held upright's camera comes in under the board behind her): two tall posts + a beam + the petting-zoo board
+    for (const x of [-5.2, 5.2]) { G.box(x - 0.18, x + 0.18, 0, ARCH, LOT.z0 - 0.68, LOT.z0 - 0.32, COL.post); S.solid.push([x, LOT.z0 - 0.5, 0.35, "prop"]); }
+    G.box(-5.6, 5.6, ARCH - 0.15, ARCH + 0.1, LOT.z0 - 0.66, LOT.z0 - 0.34, COL.woodDark);
+    T.face([-2.4, ARCH - 1.15, LOT.z0 - 0.3], [2.4, ARCH - 1.15, LOT.z0 - 0.3], [2.4, ARCH - 0.2, LOT.z0 - 0.3], [-2.4, ARCH - 0.2, LOT.z0 - 0.3], uvOf("zoo"), true);
     // two posts in the gateway: people walk through, a car doesn't
     const bollard = (x, z) => { G.prim("cyl", x, 0, z, 0, 0.16, 0.95, 0.16, COL.post); G.prim("cyl", x, 0.95, z, 0, 0.19, 0.08, 0.19, COL.white); S.solid.push([x, z, 0.3, "prop"]); };
     for (const x of [-3.5, -1.75, 0, 1.75, 3.5]) bollard(x, LOT.z0 - 0.5);
@@ -610,6 +611,32 @@ function yardsAndProps(G, T, GL, S) {
     G.box(30.6, 33, 0.42, 0.5, 13.3, 13.9, COL.woodLight); G.box(30.6, 33, 0.5, 1.0, 13.3, 13.38, COL.woodLight); for (const x of [30.8, 32.8]) G.box(x - 0.06, x + 0.06, 0, 0.45, 13.35, 13.85, COL.woodDark); S.solid.push([31.2, 13.6, 0.45, "bench"], [32.4, 13.6, 0.45, "bench"]);
     for (const [x, z, r2] of [[54, 3, 0.3], [52.2, 4.6, 1.2]]) { haybale(G, x, 0.75, z, r2, true); S.solid.push([x, z, 0.9, "prop"]); }
 }
+const ARCH = 4.95;
+/** 🌙 The farm after dark (ci/polish-away): what its lights throw on the ground, two strings of bulbs from the gate arch to the barn,
+ *  a lantern by every gate she can walk through. → the light on the ground (one additive mesh: town/spill.js). */
+function afterDark(G, GL, S) {
+    const L = new Patches(), z0 = LOT.z0 - 0.5, zb = BARN.z1 + 0.1;
+    for (const [x, y, z] of S.lamps) if (z > 0) L.disc(x, z, y > 4 ? 8 : 5, { k: 0.95 });          // (the barn's own lamp: in the doors' light)
+    // out of the open barn doors, down the apron · the side windows
+    L.front({ x: 0, z: BARN.z1, nx: 0, nz: 1, ux: 1, uz: 0, w: BARN.door * 2, d: 11, k: 0.42 });
+    for (const s of [-1, 1]) for (const z of [-8, -14, -20]) L.front({ x: s > 0 ? BARN.x1 : BARN.x0, z, nx: s, nz: 0, ux: 0, uz: 1, w: 2.4, d: 5, k: 0.75 });
+    // the strings of bulbs, and the way in under them
+    for (const s of [-1, 1]) {
+        const at = k => [s * (5.2 + 2.2 * k), ARCH + 0.02 - Math.sin(k * Math.PI) * 0.8, z0 + (zb - z0) * k];
+        for (let i = 0; i < 4; i++) G.stick(...at(i / 4), ...at((i + 1) / 4), 0.025, "#2a2a2a");
+        for (let i = 1; i < 10; i++) { const [x, y, z] = at(i / 10); GL.prim("ico0", x, y - 0.12, z, i, 0.1, 0.12, 0.1, i % 3 ? COL.lamp : "#ffb35c"); }
+    }
+    for (let i = 0; i < 13; i++) GL.prim("ico0", -5 + i * 10 / 12, ARCH + 0.2, z0 + 0.12, i, 0.1, 0.1, 0.1, i % 3 ? COL.lamp : "#ffb35c");
+    L.strip(0, z0 - 1, 0, z0 + 1.5, 6, { k: 0.45 }); L.strip(0, z0 + 2, 0, zb + 3, 6, { k: 0.34 });
+    // the lanterns: on the post beside each gate
+    const lantern = (x, z) => {
+        G.box(x - 0.07, x + 0.07, 0, 1.75, z - 0.07, z + 0.07, COL.post); G.box(x - 0.15, x + 0.15, 2.06, 2.12, z - 0.15, z + 0.15, "#3a3a3a");
+        GL.box(x - 0.09, x + 0.09, 1.75, 2.06, z - 0.09, z + 0.09, COL.lamp); L.disc(x, z, 4.6, { k: 0.8, seg: 10 }); S.solid.push([x, z, 0.2, "prop"]);
+    };
+    for (const id of ["sheep", "chick", "cow", "plots", "pen"]) { const [x, z, hw, axis] = YARDS[id].gate, o = hw + 0.75; if (axis === "z") lantern(x + (x > (YARDS[id].x0 + YARDS[id].x1) / 2 ? 0.45 : -0.45), z - o); else lantern(x - o, z + 0.45); }
+    for (const x of [-6.4, 11.9, 41]) lantern(x, NEIGH.z1 + 1.2);
+    return L;
+}
 
 // ── the model ────────────────────────────────────────────────────────────────────────────────────────────────────
 let BUILT = null;
@@ -625,6 +652,7 @@ export function buildFarm() {
         else T.face([xa, 1.5, z + 0.8], [xa, 1.5, z - 0.8], [xa, 2.1, z - 0.8], [xa, 2.1, z + 0.8], uv);
         I.box(Math.min(xa + sgn * 0.02, xa + sgn * 0.08), Math.max(xa + sgn * 0.02, xa + sgn * 0.08), 1.42, 2.16, z - 0.86, z + 0.86, COL.woodDark);
     });
+    const dark = afterDark(G, GL, S);          // (last: it takes nothing from the dice the rest is drawn with)
     const group = new THREE.Group(); group.name = "KugelAcres";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.94 }, o)), { name: o.name });
@@ -636,6 +664,7 @@ export function buildFarm() {
     mesh("FarmGlow", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, emissive: "#ffcf7a", emissiveIntensity: 0.15, roughness: 0.6 }), { name: "FarmGlow" }));
     const sh = mesh("FarmShafts", SH, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }), { name: "FarmShafts" }));
     sh.receiveShadow = false; sh.renderOrder = 3;
+    dark.build(group, { y: 0.1, name: "FarmSpill" });
     const fan = mesh("FarmFan", millFan(), flat({ name: "FarmFan", side: THREE.DoubleSide }), true);
     fan.position.set(MILL.x, MILL.h + 0.36, MILL.z + 1.15);
     BUILT = { group, solid: S.solid, lamps: S.lamps, penPlate: S.penPlate, nbPlates: S.nbPlates, tris: { static: G.tris, roof: R.tris, inside: I.tris, signs: T.tris, glow: GL.tris, shafts: SH.tris } };

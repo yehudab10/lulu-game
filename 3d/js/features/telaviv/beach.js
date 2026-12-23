@@ -266,7 +266,7 @@ export function buildBeach(group) {
     for (let x = -BEACH.X, x0 = null; x <= BEACH.X; x += 6) { const gap = inGap(x) || inGap(x + 6) || x + 6 > BEACH.X; if (!gap && x0 == null) x0 = x; if (gap && x0 != null) { if (x - x0 > 6) L.strip(x0, BEACH.WALL, x, BEACH.WALL, 5.5, { k: 0.75 }); x0 = null; } }
     const meshes = P.build(group, tmats(), { cell: 90 }), M = tmats();
     const lens = () => ctx.camera && ctx.camera.position, day = D.build(group, M, { cell: 60 }), beds = S.build(group, M, { cell: 60 }), shut = F.build(group, M, { cell: 60 }), eve = E.build(group, M, { cell: 60 });
-    const seen = [nearOnly(beds, 170, lens), nearOnly(day, 170, lens, m => !packed(m)), nearOnly(shut, 170, lens, packed), nearOnly(eve, 170, lens, m => packed(m) && !rainNow() && !fireRests())];          // (nobody out there on Shabbos: no fire, no guitar)
+    const seen = [nearOnly(beds, 170, lens), nearOnly(day, () => (ctx.gfx && ctx.gfx.tier === "low" ? 125 : 170), lens, m => !packed(m)), nearOnly(shut, 170, lens, packed), nearOnly(eve, 170, lens, m => packed(m) && !rainNow() && !fireRests())];          // (nobody out there on Shabbos: no fire, no guitar)
     const fireMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FF9A3C"), emissiveIntensity: 0 });
     const flames = Fl.build(group, { solid: fireMat, flame: fireMat }, { cell: 90 }); for (const m of flames) m.castShadow = false;
     const spill = L.build(group), glow = Lf.build(group, { y: 0.08 }); own.push(fireMat, spill.material, glow.material);
