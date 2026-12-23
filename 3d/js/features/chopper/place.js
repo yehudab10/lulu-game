@@ -3,6 +3,7 @@ import { SWITCH } from "./data.js";
 import { ORIGIN } from "../manhattan/data.js";
 import { ORIGIN as CONEY } from "../coney/layout.js";
 import { BERTH } from "../yacht/data.js";
+import { PAD } from "../yacht/decks.js";
 /** The gap in the houses on E 34th St's east side, Avenue M → L (block 4,0's west face; town/build.js › clearings). Off = the houses stay. */
 export const chopperClearing = o => (SWITCH.on ? [Object.assign({ block: "4,0", face: "w", w: 22, d: 19, spot: "chopperLot" }, o)] : []);
 /** Where each site's middle is in its town (the town's own meters) and which way its front (+z) looks: Hoch Air's lot, front to E 34th St ·
@@ -17,11 +18,10 @@ export const JFK = { kind: "field", f: 76, r: 86, pad: { x: 0, y: 0.11, z: 0 }, 
 /** Manhattan's edge: the bare strip between the river and West St, front to the street. No road goes there from here as she flies: `cloud` is the way in from
  *  the cloud over the harbor (cloud.js; the town's own meters), the skyline on her right all along. */
 export const MANHATTAN = { id: "manhattan", town: "manhattan", origin: ORIGIN, kind: "field", x: -274, z: -178, h: Math.PI / 2, pad: { x: 0, y: 0.11, z: 0 }, see: [0, -20], cloud: [[560, -800], [380, -640], [170, -520], [-60, -455], [-250, -395], [-345, -290]] };
-/** The H on her own ship off Coney Island (features/yacht: u 46 from the stern, on the roof behind the wheel; only the two longer ships have one). Its front is
- *  toward the wheel: `walk` is the way there past the wheel's desk (the site's own frame), `stand` where she ends (the ship's u, v, y), `hoch` where he waits.
- *  In over the beach, never over Mr. Langer's. */
-export const YACHT = { id: "yacht", town: "coney", origin: CONEY, kind: "deck", x: BERTH.x + 46, z: BERTH.z, h: -Math.PI / 2, pad: { x: 0, y: 8.12, z: 0 }, floor: 8, walk: [[2.35, 8.1, 6], [2.35, 8, 9.6], [2.35, 8, 13], [0.6, 8, 14.8]], stand: [31.2, 0.6, 8], hoch: [3.3, 13.4, 0.3],
-    see: [20, 40], cloud: [[660, 560], [520, 400], [380, 250], [260, 165], [150, 138], [70, 146]] };
+/** The H on her own ship off Coney Island (features/yacht/pad.js owns it: ctx.yacht.pad says when it's there, `off` is where she stands after). Its front is toward the
+ *  wheel. He waits in the lawn chair on the roof (`hoch`). In from the sea over the bow: the rides are on the beach side, Mr. Langer's masts further out. */
+export const YACHT = { id: "yacht", town: "coney", origin: CONEY, kind: "deck", x: BERTH.x + PAD.u, z: BERTH.z + PAD.v, h: -Math.PI / 2, pad: { x: 0, y: PAD.y + 0.02, z: 0 }, floor: 8, walk: [[2.4, 8, 4.8], [2.3, 8, 7.6]], hoch: [PAD.chair.v, PAD.u - PAD.chair.u, Math.PI / 2],
+    see: [20, 60], cloud: [[720, 330], [550, 250], [400, 204], [260, 184], [130, 175]] };
 /** Midwood's way up into it: over Lulu's house, along the Q, out by the far corner. */
 export const SKY = { midwood: [[92, 60], [66, 190], [-50, 268], [-190, 236], [-300, 120], [-330, -60]] };
 /** The roof it may not land on: the town's wedding hall (flat, 9.72 m; its front is +z of this frame, where Officer Blum waits). `over`: the corners on the way. */

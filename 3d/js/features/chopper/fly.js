@@ -38,16 +38,18 @@ export function start(o) {
     if (r.sky === "in") { const q = r.path.at(FLY.skyIn, {}); r.phase = "fly"; r.s = FLY.skyIn; r.ft = r.path.tAt(r.s); r.h = q.h; r.heli.obj.position.set(q.x, q.y, q.z); r.heli.obj.rotation.set(0, q.h, 0); r.heli.setSpin(1); r.viewT = 99; puffs(r.path, FLY.skyIn - 60); }
     const ok = ctx.foot.script({ get hand() { return !!r.press; }, handWord: L.eyesShort, noPickups: true, get footY() { return Math.min(4, r.footY); }, update: (dt, P) => step(r, dt, P || {}), camera: dt => lens(r, dt), abort: why => stop(r, why || "abort") });
     if (!ok) { R.on = null; return false; }
-    r.back = r.hoch.obj.parent; document.body.classList.add("ch-fly"); if (r.sky === "in") { if (ctx.town && ctx.town.above) ctx.town.above(true); return true; }
+    r.back = r.hoch.obj.parent; document.body.classList.add("ch-fly"); stick("FLY"); if (r.sky === "in") { if (ctx.town && ctx.town.above) ctx.town.above(true); return true; }
     if (ctx.cutscene) ctx.cutscene.begin(r.scene); emit("chopper:board", { from: r.from.town, to: r.to.town });
     return true;
 }
 /** Inside the cloud: this walk is over, the trip isn't (index.js begins the other half of it with the same two people in the same seats). */
 export function detach(r) { if (R.on !== r) return; R.on = null; H.prompt(""); unring(r); if (ctx.town && ctx.town.above) ctx.town.above(false); }
+/** What it says under the stick on a phone (foot writes WALK there). */
+function stick(t) { const e = document.querySelector("#stickZone span"); if (e && (t !== "WALK" || e.textContent === "FLY")) e.textContent = t; }
 /** The way she walks to the door: [who goes first] a list of world points (y too). In the field it is a few steps. */
 function legsOf(o) {
     const S = o.from, out = [];
-    if (S.kind === "roof") for (const p of STAIRS) out.push(S.w(p[0], p[1], p[2])); else if (S.kind === "deck") for (const p of S.post.walk.slice().reverse()) out.push(S.w(...p));
+    if (S.kind === "roof") for (const p of STAIRS) out.push(S.w(p[0], p[1], p[2]));
     return out;
 }
 /** Where she sits in it: at the stick, or (going along with a friend) on the folding stool. */
@@ -242,11 +244,11 @@ function touch(r) {
 }
 function exitPlan(r) {
     r.heli.obj.updateMatrixWorld(true); r.o1 = r.me.obj.position.clone(); r.o2 = r.hoch.obj.position.clone(); const S = r.to, a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(0.6, 0, 4.4).applyMatrix4(r.heli.obj.matrixWorld), g = S.pad.y; a.y = b.y = nose.y = g;
-    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else if (S.kind === "deck") { const way = S.post.walk.map(p => S.w(...p)); r.p1 = [a, ...way]; r.p2 = [b, nose, ...way.slice(0, 3), S.w(S.post.hoch[0], S.post.floor, S.post.hoch[1])]; } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
+    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else if (S.kind === "deck") { const way = S.post.walk.map(p => S.w(...p)); r.p1 = [a, ...way]; r.p2 = [b, nose, S.w(S.post.hoch[0], S.post.floor, S.post.hoch[1])]; } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
     r.w1 = { i: 1 }; r.w2 = { i: 1 }; r.me.obj.visible = true; if (ctx.town && ctx.town.above) ctx.town.above(false); r.snap = false;
 }
 function clean(r) {
-    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); gone(); near(NEAR); unring(r); show(null); if (r.sheet) { r.sheet.removeFromParent(); r.sheet.geometry.dispose(); r.sheet.material.dispose(); r.sheet = null; } if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
+    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); stick("WALK"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); gone(); near(NEAR); unring(r); show(null); if (r.sheet) { r.sheet.removeFromParent(); r.sheet.geometry.dispose(); r.sheet.material.dispose(); r.sheet = null; } if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
     r.heli.setSpin(0); r.heli.tilt.rotation.set(0, 0, 0); r.heli.tilt.position.y = 0; const o = r.me.obj; o.visible = true; o.position.y = 0; o.rotation.set(0, o.rotation.y, 0); const F = r.F; F.pos.set(o.position.x, 0, o.position.z); r.hoch.idleOn = true; r.hoch.obj.visible = true; r.hoch.obj.rotation.set(0, r.hoch.obj.rotation.y, 0);
     if (ctx.cam) { if (ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(o.rotation.y); if (ctx.cam.blend) ctx.cam.blend(0.7); }
 }
@@ -273,7 +275,7 @@ const NEAR = 0.1;
 /** From up here the ground is hundreds of meters off, and with the game's own near plane (0.1) the harbor and the land under it fight for the same pixels:
  *  nothing is close to the lens in the air, so the plane moves out — less with her own eyes (the dash) — and comes home with her. */
 function near(v) { const c = ctx.camera; if (Math.abs(c.near - v) > 0.001) { c.near = v; c.updateProjectionMatrix(); } }
-/** On the ship: from over the water on the side away from the beach, under the edge of the wheel's roof. */
+/** On the ship: from over the water on the side away from the beach. */
 const DECK = up => (up ? [14, 10.8, 8.5] : [11.5, 10.2, 8.5]);
 function lens(r, dt) {
     near(r.phase === "fly" || r.phase === "cloud" ? (r.view === 2 ? 0.3 : 1) : NEAR);

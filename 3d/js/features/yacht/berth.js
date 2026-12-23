@@ -150,7 +150,5 @@ export function scene(shots, sec, tick = null) {
         if (!good) { if (tick) tick(sec + 1, 0); res(); }
     });
 }
-/** 🚁 The H on the two longer ships (features/chopper comes down on it): is hers there with one on it · is it lying at the berth · put her on a deck. */
-ctx.yacht.deck = { open: () => live() && mine() && !S.towed && S.own >= 1, here: () => !!(B.ship && !B.away && B.who && B.who.kind === "mine"), put };
 Object.assign(ctx.yacht.debug, { B, put, her, toWorld, refresh, near, acts: B.acts, scene, WX, WZ, get hit() { return hit; }, err: () => B.err });
 export { figure, DOOR, TABLE };

@@ -47,7 +47,7 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 
 **Step 3, gold (on the branch, test `choppergold`; not landed):** the car, the toilet, the phone's case. And the helicopter itself, once it's hers (18,000).
 
-**Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`, `chopperyacht`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor, the H on her own yacht (`ctx.yacht.deck`, one small service added in `yacht/berth.js`).
+**Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`, `chopperyacht`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor, the H on her own yacht (`ctx.yacht.pad`, the yacht session's half).
 
 ## Left, in this order
 1. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).

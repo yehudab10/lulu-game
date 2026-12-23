@@ -26,7 +26,7 @@ import { SITES, JFK, SKY, HALLS, ROUND, inTown } from "./place.js";
 import { Bag } from "../works/parts.js";
 import { buildHeli, buildBase, buildField, buildStand, buildShoe, BASE } from "./model.js";
 import { between, around, hop, sky } from "./path.js";
-import { POSTS, openPosts, postIn, change, park, white, gone } from "./cloud.js";
+import { POSTS, openPosts, postIn, pad, change, park, white, gone } from "./cloud.js";
 import { makeWash } from "./wash.js";
 import { R, start as takeOff, abort, hush, detach } from "./fly.js";
 import * as Block from "./block.js";
@@ -135,11 +135,11 @@ hook("tick", dt => {
     for (const p of T.people) {
         if (flying && p === R.on.hoch) continue; p.obj.visible = d < 120; if (!near) continue;
         const h = p.obj.position, dx = me.x - h.x, dz = me.z - h.z, close = Math.hypot(dx, dz) < 7; if (p.lookAt && close) p.lookAt(me.x, me.z, 0.4);
-        if (p === T.crew && flying && R.on.phase === "land") { p.update(dt, { cheer: true }); const s = Math.sin(t * 5); if (p.limbs.Arm_L) { p.limbs.Arm_L.rotation.z += s * 0.5; p.limbs.Arm_R.rotation.z -= s * 0.5; } } else p.update(dt, { sit: T.kind === "roof" && p === T.hoch, talk: !!C.talking && p === T.hoch });
+        if (p === T.crew && flying && R.on.phase === "land") { p.update(dt, { cheer: true }); const s = Math.sin(t * 5); if (p.limbs.Arm_L) { p.limbs.Arm_L.rotation.z += s * 0.5; p.limbs.Arm_R.rotation.z -= s * 0.5; } } else p.update(dt, { sit: T.kind !== "field" && p === T.hoch, talk: !!C.talking && p === T.hoch });
     }
     if (C.shoe) { C.shoe.t += dt; C.shoe.obj.position.y = 0.03 + Math.abs(Math.sin(C.shoe.t * 2.4)) * 0.05; C.shoe.obj.rotation.y += dt * 0.9; }
     try { Block.tick(dt); Roof.tick(dt); } catch (e) { if (!C.err) { C.err = String(e); console.error("[chopper] block", e); } }
-    if (T.kind === "deck" && !flying && ctx.yacht && ctx.yacht.deck && !ctx.yacht.deck.here() && (T.lost = (T.lost || 0) + dt) > 1) { drop(); return void Own.text(L.deckGone); }          // (she took the ship out, or lost it: he doesn't wait in the air)
+    if (T.kind === "deck" && !flying && !(pad() && pad().at()) && (T.lost = (T.lost || 0) + dt) > 1) { drop(); if (!shut()) Own.text(L.deckGone); return; }          // (she took the ship out, or lost it, or it's Shabbos: he doesn't wait in the air)
     if (T.away && !flying && ctx.time > T.away && Math.hypot(me.x - T.heli.obj.position.x, me.z - T.heli.obj.position.z) > 60) home(T);
     if (!flying && C.wash) C.wash.tick(dt, t, T.pad.x, T.pad.z, 0, 0);
 });
@@ -222,7 +222,7 @@ function through(r, o, T, post, ok) {
 
 // ── afterwards ──
 function landed(q) {
-    const T = C.site, F = footF(); if (T && T.kind === "deck" && ctx.yacht && ctx.yacht.deck) ctx.yacht.deck.put(...T.post.stand, -Math.PI / 2); if (!T || !T.heli) { const h = R.last; if (h) h.dispose(); }
+    const T = C.site, F = footF(); if (T && T.kind === "deck" && !(pad() && pad().arrive()) && ctx.coney && ctx.coney.go) ctx.coney.go("boardwalk");          // (the ship was towed under them? then the boardwalk) if (!T || !T.heli) { const h = R.last; if (h) h.dispose(); }
     if (q && q.how === "roof" && T) return stuck(T, q.to); if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; if (ctx.foot.clearSay && T && T.hoch) ctx.foot.clearSay(T.hoch.obj); if (q.how === "perfect" || q.how === "pool") S[q.how]++; saveSoon();
     if (T && T.town === "midwood" && T.kind === "roof" && !S.told && ctx.phone && ctx.phone.text) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 9000); }
     if (q.how === "guest") return void setTimeout(() => say(me, pick(L.guest.bye), 3.4), 900);
