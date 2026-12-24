@@ -583,6 +583,7 @@ async function scanner(rt, chutzpah) {
     } else {
         await step(["BEEP BEEP!", "…a bobby pin. ONE bobby pin. The machine is very sensitive today."]);
     }
+    if (!rt.disposed && ctx.computer && ctx.computer.scan) await ctx.computer.scan(rt, step, trayRide);          // (💻 "laptops out of the bag": features/computer/carry.js, only with one in her bag)
     d.scan.step = 2;
     if (chutzpah && !rt.disposed) {
         await step(D.LINE.beepChutzpah);

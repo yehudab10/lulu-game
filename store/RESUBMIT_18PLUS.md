@@ -224,3 +224,5 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
+
+- **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.

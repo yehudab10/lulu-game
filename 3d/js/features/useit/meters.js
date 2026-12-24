@@ -105,3 +105,7 @@ addUse({ id: "meter", short: "METER", label: c => (paidNow(c.m.key) ? "🪙 TOP 
 
 if (ctx.useit) ctx.useit.meterPaid = meterPaid;
 export const meterDebug = { M, METER, ensure, spot, meterPaid, plan };
+
+/** For features/computer/nudnik.js: the meters of the town she's in ({ key, x, z, nx, nz }), and a coin in one of them. */
+ctx.useit.meters = () => (ensure() ? M.list : []);
+ctx.useit.payMeter = (key, secs = METER.secs) => { M.paid.set(key, Math.max(ctx.time, M.paid.get(key) || 0) + secs); recolor(); };
