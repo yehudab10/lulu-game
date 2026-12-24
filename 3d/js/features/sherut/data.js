@@ -18,8 +18,11 @@ export const ROUTES = {
 };
 
 export const DRIVER = { id: "driver", name: "Shabtai", key: "npcMan", colors: { Top: "#5C7F9A", Bottom: "#2B2F36", Hair: "#8A8A8A" } };
-/** Shabbos (Israel's clock): Shabtai rests; his neighbor takes the van. */
-export const DRIVER7 = { id: "driver", name: "George", key: "npcMan", colors: { Top: "#8A6A4A", Bottom: "#2B2F36", Hair: "#4A3A2E", Kippah: "#4A3A2E" }, ask: ["Shabtai rests today. I don't, so I drive. Where to?", "It's quiet today. I like it. Where to?"], start: "Shabtai said: drive slowly, say nothing, and don't touch his seat. I moved his seat." };
+/** Shabbos + Yom Tov by Israel's clock: the van stands under its cover, nobody drives, nothing is paid; the day goes by and she's there. */
+export const REST = {
+    label: "🕯️ THE VAN IS RESTING", ask: "The van is under its cover. Nobody's driving today, and nobody minds. Where would you like to be when it's over?",
+    card: { shabbos: ["It's Shabbos.", "You sat. You sang. Three stars came out."], yomtov: ["It's Yom Tov.", "You sat. You sang. The day took its time."] },
+};
 /** The people of the line. Each has a line for handing money forward, one for getting on, one for being right. `item` = what's on their knees. */
 export const PEOPLE = {
     tova: { name: "Tova", key: "npcWoman", colors: { Top: "#8E3A50", Bottom: "#5B3A66", Hair: "#5D2E1F" }, item: "purse", looks: "a lady with a purse the size of a suitcase", go: "Is that seat taken? It isn't. I'm in it." },

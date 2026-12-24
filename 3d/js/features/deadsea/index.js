@@ -120,10 +120,10 @@ on("boot", () => {
     if (!SWITCH.on) return;
     const A = abroadS(); if (dbg() && A) A.at = TOWN;
     if (ctx.abroad && ctx.abroad.addDestination) ctx.abroad.addDestination({ id: TOWN, name: NAME, emoji: "🧂", line: ON_CARD, go: () => go(), start: () => go() });
-    if (ctx.sherut && ctx.sherut.stop) ctx.sherut.stop({ id: TOWN, name: NAME, emoji: "🧂", line: "all the way down", land: "desert", go: () => go() });          // (il-road's real ride: she rides it here)
+    if (ctx.sherut && ctx.sherut.stop) ctx.sherut.stop({ id: TOWN, name: NAME, emoji: "🧂", line: "all the way down", land: ["desert", "sea"], go: () => go() });          // (il-road's real ride: she rides it here)
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ id: "deadseaBus", r: 2.8, short: "RIDE",
         pos() { const p = herLocal(); if (!p || !ctx.abroad || Math.hypot(p.x - STOP.spot.x, p.z - STOP.spot.z) > 6) return null; return toWorld(STOP.spot.x, STOP.spot.z); },
-        label: () => "🚐 SHERUT · UP", act: () => ride() });
+        label: () => (ctx.sherut && ctx.sherut.on && ctx.sherut.rest() ? ctx.sherut.label() : "🚐 SHERUT · UP"), act: () => ride() });
     const b = ctx.foot && ctx.foot.bounds;
     if (b && b.free) b.free.push((x, z) => { if (!here()) return false; const l = toLocal(x, z); return l.z < 40 && l.z > -200 && Math.abs(l.x) < 130; });
     const P = ctx.pins;

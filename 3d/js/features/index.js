@@ -108,6 +108,7 @@ import "./abroad/index.js";         // ✈️ Israel from JFK, stage 1 (roadmap 
 import "./goodfor/index.js";       // 📍 what each place is good for: a line per place on the 📱 🗺️ Map + new uses (🩺 a check-up, 📋 the Neighbourhood Watch, 🅿️ a parking permit, 🔐 a safe-deposit box, 🎳 a game → charm, ☕ the yeshiva's coffee room, 💤 a rest-area nap)
 import "./jerusalem/index.js";     // ✈️ Jerusalem (roadmap 49 stage 2): the town abroad's code-built pieces (Ben Yehuda, the shuk, the Old City) + Israel's clock (ctx.il); ?abroad=il&town=jerusalem until stage 1
 import "./sherut/index.js";        // 🚐 the sherut she really rides (roadmap 110): the van between Israel's places, the tenth passenger, the fares, the arguments; ctx.sherut.stop / go; ?sherut=0
+import "./rental/index.js";        // 🚗 the worst rental car in Israel + the road south (roadmap 110): Shuki, 41 scratches, the drive, The Milk run; ?rental=0
 import "./km101/index.js";         // 🐪 Kilometer 101 (roadmap 110): the desert rest stop on the sherut's line: twenty salads, The Milk, Salim, Madam the camel; ?km101=0
 import "./telaviv/index.js";       // ✈️ Tel Aviv (roadmap 49 stage 3): the town abroad's code-built pieces (Rothschild's walk, Dizengoff Square, the Tayelet, the beach + the sea, swimming, matkot, scooters) + the Jerusalem ⇄ Tel Aviv sherut; ?abroad=il&town=telaviv
 import "./ilstreet/index.js";      // 🧆 Israel's streets (roadmap 109, ci/il-street; `?falafel=0` `?ilshops=0` `?ilweather=0` off): the falafel war on Yaffo, a few real shops behind painted doors, one flake of snow

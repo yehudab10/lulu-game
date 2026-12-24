@@ -26,7 +26,7 @@ one: three people stand about near the stop, she's told what the tenth looks lik
 ## 3. THE RENTAL (`features/rental/`) — last; how the road stands on the engine is written here before it's built.
 
 ## Log
-- 2026-12-24: the sherut built + tested (`sherut`, `sherutfriends`).
+- 2026-12-24: the sherut landed; Kilometer 101 and the rental built + tested (`km101`, `ilroadleaks`, `rental`, `rentalrules`).
 
 ## How the rental's road stands on the engine (decided before building, 2026-12-24)
 - **Its own scene, its own state, the game's own car.** The road is not a town and not the highway: both would bring exits, chases, fuel, law and
@@ -45,3 +45,4 @@ one: three people stand about near the stop, she's told what the tenth looks lik
   and has something to say. She can go back for the car.
 - **Camels** cross in front; they always win: she's stopped softly before one is ever touched. Nobody is hurt; a bump is a scratch.
 - **Coins**: rent + gas out; THE MILK RUN in (crates of The Milk north, kept cold and whole; buyers fill up, so the price goes down). Sim + a benchmark row.
+- Shabbos rule (coordinator): nobody drives, a quiet free card everywhere (sherut, rental, Km 101); nap eyes shut + neighbor in the picture; bubbles off the hearts; `israeltrip` = one trip played from the flight.

@@ -25,10 +25,11 @@ import { SWITCH, ROOM, ID, NAME, PRICE, WHO, VISITORS, REGULARS, L } from "./dat
 import { build as place, tick as placeTick, GUESTS, MILK, RUG, VAN, CAMEL, CHAIR } from "./place.js";
 import { meal, handTick, beforeLeave } from "./meal.js";
 import { S, X } from "./state.js";
+import { keepClear } from "../sherut/clear.js";
 
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("km101") === "0") SWITCH.on = false;
 const pick = a => a[Math.floor(Math.random() * a.length)];
-export function shut() { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
+export function shut() { if (X.shut == null && ctx.sherut && ctx.sherut.rest) return ctx.sherut.rest(); const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
 SHARED[ROOM] = () => "101";
 const as = (rt, id) => { const w = WHO[id] || VISITORS[id] || PEOPLE[id]; return { emoji: w.emoji || "💬", color: w.color || w.colors.Top, person: rt.byId[id] }; };
 
@@ -52,6 +53,7 @@ function build(rt) {
         ["k_cuc", "k_hum", "k_oli", "k_beet"].slice(0, 3).forEach((k, q) => d.food.put("g:" + i + k, { x: t.x + s * 0.42 + (q - 1) * 0.02, y: 0.78, z: t.z + (q - 1) * 0.28, r: 0.1, kind: ["k_cuc", "k_hum", "k_beet", "k_corn", "k_pic", "k_tah"][(i + q) % 6], k: 0.4 + ((i * 3 + q) % 4) * 0.2, rim: "#EADFC2" }));
     });
     if (d.closed) { rt.byId.moshiko.p.obj.position.set(6.2, 0, 1.4); rt.byId.moshiko.p.obj.rotation.y = 2.2; }
+    keepClear(rt, ["#kmBelt.on", "#kmGive.on"]);
     // what moves on her table: the ring round the plate she means, a fork, the jug; Moshiko's tray
     const M = o => rt.own(new THREE.MeshStandardMaterial(o)), mesh = (g, m, to = null) => { const o = new THREE.Mesh(rt.own(g), m); (to || rt).add(o); return o; };
     d.ring = mesh(new THREE.TorusGeometry(0.142, 0.012, 6, 26), rt.own(new THREE.MeshBasicMaterial({ color: "#FF4F9A" }))); d.ring.rotation.x = Math.PI / 2; d.ring.visible = false;
@@ -68,9 +70,10 @@ function build(rt) {
     rt.hot({ id: "milk", x: MILK.x + 1.4, z: MILK.z, r: 1.4, who: "mazal", label: "🥛 Ask for The Milk", enabled: () => !d.closed, action: milk });
     rt.hot({ id: "tea", x: RUG.x - 1.0, z: RUG.z + 0.7, r: 1.6, who: "salim", label: "🫖 Sit with Salim", enabled: () => !d.C, action: tea });
     rt.hot({ id: "camel", x: CAMEL.x - 0.1, z: CAMEL.z + 1.5, r: 1.6, label: "🐪 Say hello to Madam", enabled: () => !d.C, action: hello });
-    rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: L.van, action: go2 });
+    rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: () => (ctx.sherut && ctx.sherut.rest && ctx.sherut.rest() ? "🕯️ THE VAN IS RESTING" : L.van), action: go2 });
     rt.askLeave = async () => { if (d.C || rt.busy) return; rt.busy = true; try { await go2(rt); } finally { rt.busy = false; } };
     rt.lulu.obj.position.set(VAN.x + 3.2, 0, VAN.z - 3.2); rt.lulu.obj.rotation.y = Math.PI * 0.8;
+    if (ctx.rental && ctx.rental.dress101) { try { ctx.rental.dress101(rt); } catch (e) { console.error("[km101] rental", e); } }      // (her rental, parked outside)
     // Salim said it already; the guests eat, somebody says something
     rt.every(9, 15, r => { const ids = r.people.filter(q => q.pose.sit && q.id !== "salim").map(q => q.id); if (!ids.length || r.busy) return; const id = pick(ids), w = VISITORS[id]; r.bubble(w ? pick(w.say) : REGULARS[id], r.byId[id].p.obj, 3.2); });
     rt.wait(1.8).then(() => { if (!rt.disposed && !rt.busy) rt.bubble(pick(L.arrive), rt.lulu.obj, 3); });
@@ -82,7 +85,7 @@ async function go2(rt) { if (ctx.rental && ctx.rental.leave101 && ctx.rental.lea
 
 // ── 🥛 Ask for The Milk: bite the corner, hold ✋ to squeeze, let go before it bursts ──
 async function milk(rt) {
-    const d = rt.data, P = as(rt, "mazal"), name = WHO.mazal.name; const i = await rt.choose(name, L.milk[S.drank ? 1 : 0], L.milkRows(PRICE.milk, S.milk).concat("Not now"), P); if (rt.disposed || i < 0 || i > 1) return;
+    const d = rt.data, P = as(rt, "mazal"), name = WHO.mazal.name; if (ctx.rental && ctx.rental.milk101 && await ctx.rental.milk101(rt, P)) return; if (rt.disposed) return; const i = await rt.choose(name, L.milk[S.drank ? 1 : 0], L.milkRows(PRICE.milk, S.milk).concat("Not now"), P); if (rt.disposed || i < 0 || i > 1) return;
     if (!rt.pay(PRICE.milk)) return rt.say(name, L.milkPoor, P);
     handOver({ from: rt.byId.mazal.p, to: rt.lulu, thing: () => { const m = d.bag.children[0].clone(); m.scale.setScalar(0.8); return m; }, then: "pocket" }); await rt.wait(0.9); if (rt.disposed) return;
     if (i === 1) { S.milk++; saveSoon(); emit("km101:milk", { home: true, n: S.milk }); return rt.say(name, L.toGo, P); }

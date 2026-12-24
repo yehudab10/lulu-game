@@ -173,7 +173,7 @@ function intercity(to) {
     const d = DEST.find(x => x.id === to);
     if (!d || !region.abroad || dina() || inBG() || S.at === to) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
-    const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(d.fare != null ? d.fare : INTERCITY.fare, wallet.coins | 0));
+    const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(ctx.sherut && ctx.sherut.on && ctx.sherut.rest() ? 0 : d.fare != null ? d.fare : INTERCITY.fare, wallet.coins | 0));
     if (pay > 0) wallet.spend(pay);
     S.at = to; saveSoon();
     IC.n++; IC.last = { from: from ? from.id : "", to, pay, t: Date.now() };

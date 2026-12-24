@@ -4,10 +4,11 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
 import { wallet } from "../../core/save.js";
 import { ensureModels } from "../../models.js";
+import { current } from "../interiors/engine.js";
 import { spawnPerson } from "../../core/people.js";
 import { toWorld } from "../town/plan.js";
-import { FARE, PEOPLE, NOT_ME, L, CITY } from "./data.js";
-import { S, R, itemMesh, driver } from "./cabin.js";
+import { FARE, PEOPLE, NOT_ME, L, CITY, DRIVER, REST } from "./data.js";
+import { S, R, itemMesh, rest } from "./cabin.js";
 import { mats } from "../jerusalem/geo.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -25,18 +26,22 @@ export function drop() { for (const q of HUNT.list) { q.p.obj.removeFromParent()
 export function choices(from) {
     const D = (ctx.abroad && ctx.abroad.destinations()) || [], st = ctx.sherut.stops();
     const out = D.filter(d => d.id !== from && (CITY[d.id] || st.some(s => s.id === d.id && (!s.near || s.near.includes(from))))).map(d => ({ id: d.id, name: d.name, emoji: d.emoji, line: CITY[d.id] ? "" : d.line || "", fare: d.fare != null ? d.fare : FARE.price }));
+    const car = ctx.rental && ctx.rental.choice && ctx.rental.choice(); if (car) out.unshift(car);
     return out.concat(from === "benGurion" ? [] : [{ id: "benGurion", name: "Ben Gurion airport", emoji: "✈️", line: "your flight home", fare: 0 }]);
 }
 export const ASK = { busy: false, last: "" };
 /** "Where to?" → she's off, or she's looking for the tenth. From a place without a stop of its own: ask(who's talking). */
-export async function ask(who = driver().name) {
+export async function ask(who = DRIVER.name) {
     const from = ctx.abroad.at; if (ASK.busy || !from || R.cur) return "";
     ASK.busy = true;
     try {
+        // (Shabbos, Yom Tov: no driver, no fare, no tenth passenger; the day passes and she's where she wanted to be)
+        if (rest()) { drop(); const C = choices(from).filter(c => c.id !== "rental"), i = await choose("", REST.ask, C.map(c => c.name).concat("Not now"), { emoji: "🕯️" }), c = C[i]; if (!c) return (ASK.last = "no"); return (ASK.last = ctx.sherut.go(c.id) ? c.id : ""); }
         if (HUNT.on && HUNT.got) { const to = HUNT.to; return (ASK.last = ctx.sherut.go(to) ? to : ""); }
         const C = choices(from), O = { emoji: "🚐", color: "#C98A1E" };
-        const i = await choose(who, pick(driver().ask || (S.n > 1 ? L.again : L.ask)), C.map(c => `${c.name}<small>${c.line ? c.line + " · " : ""}${c.fare ? c.fare + " 💰" : "free with your ticket"}</small>`).concat("Not now"), O);
+        const i = await choose(who, pick(S.n > 1 ? L.again : L.ask), C.map(c => `${c.name}<small>${c.line ? c.line + " · " : ""}${c.fare ? c.fare + " 💰" : c.id === "rental" ? "it's waiting" : "free with your ticket"}</small>`).concat("Not now"), O);
         const c = C[i]; if (!c) return (ASK.last = "no");
+        if (c.id === "rental") { const r = current(); if (r) { r.opts.exit = () => ctx.rental.resume(); r.leave(); } else ctx.rental.resume(); return (ASK.last = "rental"); }
         if (c.id !== "benGurion" && short(from)) {
             const near = await cast(from); if (near) {
                 const j = await choose(who, fill(pick(L.short), { who: PEOPLE[near.ten].looks }), [L.shortRows[0], `${L.shortRows[1]} · ${FARE.empty} 💰`, L.shortRows[2]], O);
@@ -71,7 +76,7 @@ export function askOne(q = near()) {
     HUNT.got = q.id; HUNT.walk = q; say1(PEOPLE[q.id].go, q.p.obj); emit("sherut:ten", { id: q.id, asked: HUNT.list.filter(x => x.asked).length }); return true;
 }
 /** What the van's ✋ says. */
-export const label = () => (HUNT.on ? (HUNT.got ? "🚐 " + L.label.in : "🚐 WE'RE NINE · " + "WHERE TO?") : "");
+export const label = () => (rest() ? REST.label : HUNT.on ? (HUNT.got ? "🚐 " + L.label.in : "🚐 WE'RE NINE · " + "WHERE TO?") : "");
 hook("hud", dt => {
     if (!HUNT.on) return;
     if (town() !== HUNT.town || !ctx.foot || !ctx.foot.active) { if (ctx.state === "footRun" || ctx.state === "playing" || town() !== HUNT.town) drop(); return; }

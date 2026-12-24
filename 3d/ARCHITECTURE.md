@@ -1455,6 +1455,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
+| rental | **on** | Her own drive in a scene of its own: the others don't see it (it is no place of the shared world; nobody could be hurt by it either). Shuki's lot is shared until she has a car on it; Kilometer 101 is shared. |
 | km101 | **on** | One place for everybody there (golden rule 11); guests by the hour, the same for all; each her own meal, tea and milk. |
 | sherut | **on** | A public room (golden rule 11): the ride's key carries from, to, when it left and its seed, so somebody getting on for the same place in its first 40 % joins that van: the same people in it, seats side by side. The talk, the change and the fare are each player's own. No new message. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
@@ -5030,6 +5031,8 @@ off (`?sherut=0`, or a test page without `sherut`) = the old card.
 - **Outside** (`outside.js`): each kind of thing is one instanced draw that wraps round; what comes up ahead belongs to the land she's coming into. ~45 draws in
   all (a street in Tel Aviv: 100+). To add a land: a row in `LANDS`, its things in `KINDS`, what glows at night in `LIT`.
 - **The tenth passenger** (`street.js`): every other ride from a street by day; three people stand about, each holding what they're known by.
+- **Shabbos / Yom Tov** (`ctx.sherut.rest()`, Israel's clock): no ride, no fare, no tenth passenger, no "different driver". `quiet(from, to)` = one short card (`transit(…, "stars")`), then she's there. Whatever drives in Israel asks `rest()` first; tests force it with `ctx.sherut.debug.R.force.rest`.
+- Asleep: `nap.js` shuts her eyes (both dolls), `cabin.js › shoulder` sits a neighbor beside her; `keepClear` keeps bubbles off the HUD's corners.
 - Coins: a sink. 25 paid; three people's change all right = 5 of them back, never more than she paid. Tests `sherut`, `sherutfriends`.
 
 ## Kilometer 101 (`features/km101/`, roadmap 110, `ci/il-road`)
@@ -5037,6 +5040,18 @@ An outdoor room of the interiors engine (`outdoor: true`: the sky she left), put
 still into one merged mesh (~35 draws the whole place); `CHAIR`, `TABLE`, `CAMEL`, `HATCH`… are its positions. `rt.walkNpc(id, [[x, z]…], heading)` walks somebody.
 The meal is one `async` script (`meal.js › meal`) with a `runMode` inside; `bringing()` runs beside it and only looks at `m.over`. `m.watch` = he can see her.
 Its way out is `ctx.sherut.ask()`; with a rental parked outside `ctx.rental.leave101(rt)` answers first. Shared: everybody there (`SHARED.km101`); the meal is her own.
+
+## The rental + the road south (`features/rental/`, roadmap 110, `ci/il-road`)
+Neither the highway nor a town: both would bring exits, chases, fuel, law and the lap's metres along. `drive.js` registers the state `rentalDrive` with a scene of its
+own (`core/sets.js`) and a SECOND `PlayerCar` (`car.js`: the same physics, springs, skids, stick curve); `start({ s, dir, d, onStop })` builds, `stop()` disposes all of it.
+`ctx.car`, `ctx.world` and `ctx.G` are not used: a highway feature never sees this drive. Its dash is its own (`#rdHud`), the touch pad is the game's.
+- **The road** (`road.js`): `at(s, d)` → a point + the way south; `nearest(x, z, hint)` → `{ s, d, h }`. d is metres to the RIGHT of somebody driving south. `AT` = where things
+  are, `Road.cols` = circles she can't drive through. The land uses the sherut's `KINDS` / `LANDS` / `LIT`; each kind is one instanced draw, refilled every 30 m.
+- **A happening on the road**: `D.ev.<id>` = it has been; `chain([[who, line], …])` queues talk, `speak()` says it now, `D.hot` = what the hand would mean this moment.
+- **Her car's story** is `S.out` (null = none out): `{ s, dir, gas, hits, camel, cam, ins, dep, photos, crates, bags, cold, mirror, at, gone }`, saved every 5 s. `S.at` of
+  features/abroad is `"road"` while she's on it or on the lot (`ctx.abroad.addBed` starts her there again).
+- **Other places**: `ctx.rental.dress101 / leave101 / milk101` are what Kilometer 101 asks; `ctx.rental.choice()` = her car as a row of the sherut's "where to?", so it is never lost.
+- **Numbers** are `rules.js` (pure): the desk, the gas, the milk, `PLAYERS` + `hours()` for the sim (`rentalrules`) and `scripts/money-benchmark.mjs`.
 
 ## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
 **One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,

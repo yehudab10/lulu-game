@@ -95,8 +95,10 @@ async function atHatch(rt, m, fast) {
 }
 const untasted = m => m.plates.filter(p => p.s && !p.tasted && p.k > 0).length;
 export const leftovers = m => m.plates.filter(p => p.s && p.k > 0.02).length;
-/** The next plate worth pointing at: an untasted one, nearest. */
-function next(m) { const c = m.plates[m.sel] || TABLE; let b = -1, best = 99; m.plates.forEach((p, i) => { if (p.lemon || p.tasted || p.k <= 0.02) return; const k = Math.hypot(p.x - c.x, p.z - c.z); if (k < best) { best = k; b = i; } }); if (b >= 0) m.sel = b; }
+/** Is there anything on it? An empty plate gets no ring and no words. */
+const has = (m, p) => !!p && (p.lemon ? m.lemon > 0 : p.k > 0.02);
+/** The next plate worth pointing at: an untasted one, nearest; none left = one with something still on it (the lemonade only when she picks it). */
+function next(m) { const c = m.plates[m.sel] || TABLE; let b = -1, best = 99; m.plates.forEach((p, i) => { if (p.lemon || !has(m, p)) return; const k = Math.hypot(p.x - c.x, p.z - c.z) + (p.tasted ? 10 : 0); if (k < best) { best = k; b = i; } }); if (b >= 0) m.sel = b; }
 /** The stick moves the ring to the plate in that direction (up on the screen = away from her = −x; right on the screen = her left = … the lens looks at her). */
 function steer(m, sx, sz) { const c = m.plates[m.sel]; if (!c) return; let b = -1, best = 99; m.plates.forEach((p, i) => { if (i === m.sel || (!p.lemon && p.k <= 0.02) || (p.lemon && !m.lemon)) return; const dx = p.x - c.x, dz = p.z - c.z, l = Math.hypot(dx, dz), dot = (dx * sx + dz * sz) / (l || 1); if (dot > 0.6 && l * (2 - dot) < best) { best = l * (2 - dot); b = i; } }); if (b >= 0) { m.sel = b; tone(760, 0.03, "triangle", 0.04); } }
 
@@ -106,12 +108,12 @@ function eating(rt, m) {
     const click = () => { m.wantGive = true; }; give.innerHTML = `${CAMEL_SVG}<span>Slip it to Madam</span>`; give.onclick = click; document.addEventListener("pointerdown", down, true);
     return rt.runMode({
         up: "ENOUGH",
-        prompt: () => { const p = m.plates[m.sel]; return m.bite || m.give || !p ? "" : p.lemon ? "Drink the lemonade" : (p.tasted ? (p.k > 0.02 ? "Finish the " : "Taste the ") : "Taste the ") + p.s.name; },
+        prompt: () => { const p = m.plates[m.sel]; return m.bite || m.give || !has(m, p) ? "" : p.lemon ? "Drink the lemonade" : (p.tasted ? "Finish the " : "Taste the ") + p.s.name; },
         update(r, dt, P) {
             m.t += dt; if (P.back) { m.quit = true; return true; }
             const sx = input.moveX || 0, sy = input.moveY || 0; held -= dt; if (Math.hypot(sx, sy) > 0.55) { if (held <= 0) { steer(m, sy, sx); held = 0.24; } } else held = 0;
-            const p = m.plates[m.sel], cook = rt.byId.moshiko, canGive = p && p.s && p.tasted && p.k > 0.02 && !m.bite && !m.give;
-            give.classList.toggle("on", !!canGive); give.classList.toggle("eye", m.watch); d.ring.visible = !!p; if (p) d.ring.position.set(p.x, TOP + 0.004, p.z);
+            if (!m.bite && !m.give && !has(m, m.plates[m.sel])) next(m); const p = m.plates[m.sel], cook = rt.byId.moshiko, canGive = p && p.s && p.tasted && p.k > 0.02 && !m.bite && !m.give;
+            give.classList.toggle("on", !!canGive); give.classList.toggle("eye", m.watch); d.ring.visible = !!p && (has(m, p) || !!m.bite || !!m.give); if (p) d.ring.position.set(p.x, TOP + 0.004, p.z);
             if (!m.bite && !m.give && p) {
                 if (canGive && (m.wantGive || P.item || P.fire)) { m.give = { t: 0, p }; tone(300, 0.08, "sine", 0.05); }
                 else if (P.interact || P.confirm || tapAt === m.sel) { if (p.lemon) { if (m.lemon) { m.lemon--; m.bite = { t: 0, p }; } } else if (p.k > 0.02) m.bite = { t: 0, p }; }

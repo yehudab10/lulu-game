@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Parts, person, mats, Boards, tile, seeded, nightK } from "../coney/kit.js";
 import { nearOnly } from "../jerusalem/geo.js";
+import { cover } from "../sherut/model.js";
 import { Patches } from "../town/spill.js";
 import { SHORE, SHOWER, MUD, KIOSK, TOWER, STOP, UMBRELLAS, BUOY, ORIGIN, toWorld } from "./layout.js";
 import { addPiece, solid, tier } from "./index.js";
@@ -135,6 +136,8 @@ function build(root) {
     const cliff = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: THREE.DoubleSide })); cliff.name = "DeadSea_cliffs"; cliff.matrixAutoUpdate = false; root.add(cliff);
     // ── drops that never stop falling from the middle shower ──
     S.drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 5, 4), new THREE.MeshBasicMaterial({ color: "#D8F3FF" }), 40); S.drops.frustumCulled = false; S.drops.name = "DeadSea_shower"; root.add(S.drops);
+    // (ci/il-road: under its cloth on Shabbos + Yom Tov, nobody at the wheel)
+    { const Q = new Parts(); cover(Q, 0, 0); for (const g of Object.values(Q.lists).flat()) { g.rotateY(Math.PI / 2); g.translate(BX, 0, BZ); } S.cloth = Q.build(root, M); S.clothT = 0; }
     const still = P.build(root, M, { cell: 60 }), folk = D.build(root, M, { cell: 60 });
     S.near = nearOnly(folk, () => (tier() === "low" ? 75 : 130), () => ctx.camera && ctx.camera.position);
     const L = new Patches(); L.disc(KIOSK.x, KIOSK.z - 2.4, 6, { k: 1.1, hex: "#ffcf8a" }); L.disc(SX, SZ, 4.5, { k: 0.9, hex: "#cfeaff" }); S.spill = L.build(root);
@@ -147,6 +150,7 @@ const _o = new THREE.Object3D();
 /** How hard the shower runs: 0 = a drip, 1 = on (eyes.js, mud.js). */
 export const FLOW = { k: 0 };
 function tick(dt, t) {
+    if ((S.clothT -= dt) <= 0) { S.clothT = 1; const v = !!(ctx.sherut && ctx.sherut.on && ctx.sherut.rest()); for (const m of S.cloth) if (m.visible !== v) m.visible = v; }
     tickWater(dt); S.near();
     const k = nightK(); S.B.night(k); S.M.salt.emissiveIntensity = 0.24 - 0.17 * k; S.spill.userData.night(k);
     const n = S.drops.count, on = FLOW.k > 0.5;

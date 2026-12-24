@@ -27,7 +27,7 @@ export const LANDS = {
 /** kind → { n: slots, near / far: metres from the road's middle, s: size range, make(Parts), both? } */
 const T = "#7A5A3A";
 /** What glows in them after dark (a second draw of the same places). */
-const WARM = "#FFD58A", LIT = {
+const WARM = "#FFD58A"; export const LIT = {
     block: A => { for (const [x, y] of [[-4, 2.4], [1.5, 5.4], [4.6, 5.4], [-2, 8.4], [3, 11.4], [-5, 11.4]]) { A.box(1.5, 0.9, 0.1, x, y, 5.72, WARM); A.box(0.1, 0.9, 1.5, x > 0 ? 6.72 : -6.72, y, x * 0.8, WARM); } },
     tower: A => { for (let i = 0; i < 26; i++) A.box(1.6, 1.3, 17.5, -7 + (i * 5) % 15, 7 + ((i * 7) % 9) * 6, 0, i % 3 ? WARM : "#CFE6FF"); },
     house: A => { for (const x of [-2.6, 2.6]) A.box(1.2, 1.0, 0.1, x, 1.8, 3.6, WARM); }, stoneHouse: A => { for (const [x, y] of [[-3.6, 2.2], [3.6, 2.2], [0, 5.6]]) A.box(1.2, 2.0, 0.1, x, y + 0.2, 4.62, WARM); },

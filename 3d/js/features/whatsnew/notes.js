@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-24 ──
     { id: "falafel-war", date: "2026-12-24", kind: "big", emoji: "🧆", title: "Two brothers, one falafel", where: "ilf:s",
       text: "Two stands in Jerusalem haven't spoken in 19 years. Work for one. Or both. New shop doors are open too, and watch the sky." },
+    { id: "shuki-rental", date: "2026-12-24", kind: "small", emoji: "🚗", title: "Forty-one scratches",
+      text: "Shuki in Tel Aviv rents out a car. Sort of. Take pictures first. The road goes south, and the camels go first." },
     { id: "il-rowa", date: "2026-12-24", kind: "small", emoji: "🏖️", title: "Row A, by the water",
       text: "Sell seats on a free beach in Tel Aviv. If the inspector doesn't buy it, Sergeant Mizrahi has tea, questions and a hungry judge." },
     { id: "window-four", date: "2026-12-24", kind: "small", emoji: "🪟", title: "Ask who's last", where: "jlm:misrad",
