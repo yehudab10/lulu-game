@@ -76,7 +76,7 @@ export function finish(q = null) {
     const s = S.st; if (!s) return null; stopLoop(); S.st = null; const r = G.end(S.run, S.g, q == null ? G.quality(s) : q); if (r.pay) wallet.add(r.pay); evidence.add(Object.assign({ by: "gigs" }, r.note)); saveSoon(); S.res = r; emit("computer:gig", { id: S.g.id, win: r.win, pay: r.pay, stake: S.g.stake });
     if (r.win) { tone(523, 0.1, "triangle", 0.09); tone(659, 0.1, "triangle", 0.09, 0, 0.1); tone(784, 0.18, "triangle", 0.09, 0, 0.2); } else tone(220, 0.3, "triangle", 0.08, 110); if (S.api && CS.open && S.el && S.el.isConnected) S.api.refresh({ top: true }); return r;
 }
-add({ id: "gigs", show: () => live() && P.asked && !!CS.m && !quiet(), tile: () => ({ icon: "shades", color: "#455A64", title: GW.title, small: GW.small }), title: () => (S.g && (S.st || S.res) ? S.g.name : GW.title),
+add({ id: "gigs", inside: () => !!(ctx.weave && ctx.weave.jobs), show: () => live() && P.asked && !!CS.m && !quiet() && !(ctx.weave && ctx.weave.cold && ctx.weave.cold()), tile: () => ({ icon: "shades", color: "#455A64", title: GW.title, small: GW.small }), title: () => (S.g && (S.st || S.res) ? S.g.name : GW.title),
     back() { if (S.st) { finish(0); S.res = null; } else if (!S.res) return false; S.res = null; S.api.refresh({ top: true }); return true; },
     stop() { if (S.st) { const a = S.api; S.api = null; finish(0); S.api = a; } stopLoop(); S.res = null; S.el = null; },
     render(el, api) {

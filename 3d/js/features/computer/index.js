@@ -14,6 +14,7 @@
 //   PART (d)   evidence.js (what it remembers + the case; pure) · raid.js (the world's side) · raidscene.js (the knock) · raidpage.js (Before they come) · raidrooms.js (the
 //              evidence room, the toaster's label) · raidwords.js (every line) · gigrules.js + gigs.js (Odd jobs) · programs.js (what else is on the desktop)
 //   PART (c)   books.js: Books, Gelt Street, Mail (a bigger window on what the phone already has)
+//   kukker.js  the browser: the town's own sites (features/weave)
 //   screen.js  the wide screen: a menu card like the phone (finger, mouse, keys, pad), the game paused behind it;  style.js  its look
 //
 //  Nobody is shut out: every player has the laptop from the first minute, and there is a computer for everybody in the greenhouse, both City Halls, the Kollege,
@@ -46,6 +47,7 @@ import "./raidpage.js";
 import { roomsDebug } from "./raidrooms.js";
 import { gigsDebug } from "./gigs.js";
 import { wire as wireBooks, booksDebug } from "./books.js";
+import { kukkerDebug, site } from "./kukker.js";
 
 const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.apps && ctx.apps.on && !ctx.apps.held && !(ctx.G && ctx.G.mode === "dina");
 // her own home (features/realestate): hers to live in, not a viewing, a visit or a tenant's
@@ -122,8 +124,10 @@ ctx.computer = {
     evidence, get raid() { return raidInfo(); },
     /** Another program for the desktop (programs.js): { id, show(), tile(), render(el, api), back?(), stop?() } */
     add: addProgram,
+    /** A site on KUKKER, the one browser (kukker.js; roadmap 117): a place of the town's, not a row per feature. */
+    site,
     owned: () => SV.own.slice(), model: () => onDesk(), carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
-    debug: { raid: raidDebug, rooms: roomsDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
+    debug: { raid: raidDebug, rooms: roomsDebug, gigs: gigsDebug, books: booksDebug, kukker: kukkerDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 wireLap(live);
 // 🔑 My stuff: the laptop in her bag (a phone without Apps has this way in)

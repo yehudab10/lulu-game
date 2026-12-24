@@ -254,6 +254,8 @@ async function script(f, data) {
         pool.push(BUST_TACTICS.find(t => t.id === "honest"));
         // (features/react: pull rank / say what she really thinks — decided by the officer's nature + the facts, no dice)
         if (ctx.react && ctx.react.on) for (const s of ctx.react.stances("trafficCop", { only: ["rank", "truth"] })) pool.splice(pool.length - 1, 0, { id: "react:" + s.id, label: `${s.icon} ${s.label}`, react: s.id });
+        // (features/weave: a card in her bag with somebody else's name on it; its own odds, its own words)
+        const card = ctx.weave && ctx.weave.card ? ctx.weave.card() : null; if (card) pool.splice(pool.length - 1, 0, card);
         st.talking = false;
         const i = await ask(f, "lulu", "How do you play this, Lulu?", pool.map(t => t.label));
         tactic = pool[i] || pool[0];
@@ -268,7 +270,7 @@ async function script(f, data) {
             const odds = tactic.free * (how === "good" ? WINDOW.good : how === "bad" ? WINDOW.bad : 1);
             outcome = FORCE.bustOutcome || (Math.random() < odds ? "free" : "ticket");
             const match = COP_SCENES.filter(s => s.outcome === outcome && s.tactic === tactic.id);
-            scene = pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
+            scene = tactic.scene ? tactic.scene(outcome) : pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
         }
     }
     for (const [who, text] of scene.lines) {
