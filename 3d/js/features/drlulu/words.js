@@ -2,7 +2,7 @@
 // THE LINE (3d/docs/next/DARK.md): chins, ears, eyebrows, foreheads, cheeks, hair and a smile. Nothing else of a person is ever mentioned here. Clay only: hands, a rolling pin, a wet towel.
 const M = "npcMan", W = "npcWoman", P = (key, name, Top, Bottom, Hair) => ({ key, name, colors: Object.assign({ Top, Bottom }, Hair ? { Hair } : {}) });
 export const FACES = {
-    id: "faces", emoji: "🩺", icon: "mask", name: "Dr. Lulu", own: true, pal: ["#DFF1EE", "#6E8F8B", "#00897B"], plate: ["#00574B", "#E0F7F2"],
+    id: "faces", emoji: "🩺", icon: "mask", name: "Dr. Lulu", own: true, fixed: true, pal: ["#DFF1EE", "#6E8F8B", "#00897B"], plate: ["#00574B", "#E0F7F2"],
     pitch: "Faces. People don't like theirs. You've got two hands and a bucket of clay. A white coat, a diploma from a cereal box, and nobody asks what you're a doctor OF.",
     signs: ["DR. LULU", "DR. LULU, FACES", "DR. LULU! FACES!", "NEW FACES NOW", "YOUR FACE IS WRONG"],
     subs: ["a second opinion about your chin", "chins · ears · eyebrows", "extra eyebrows with everything", "buy two chins, wear one", "come in before somebody sees you"],
@@ -40,6 +40,12 @@ export const FACES = {
         sorry: { plate: ["WE'RE SORRY", "you looked fine before"], text: "I gave them all their money back at the door, and I told every one of them, \"You looked fine before.\" Six of them cried. Two of them really did look fine before." },
     },
     tale: "makes people new faces out of clay, and she isn't a doctor of anything",
+};
+FACES.locked = "Locked. There's a note: \"Ask Mr. Gesheft for the key. He's by an empty shop. He's always by an empty shop.\"";
+/** 👯 A friend in the chair. */
+export const PAL = {
+    pick: "Sit, sit. What did you bring? A picture, a dream, a vegetable?", wait: "Hold still. The doctor's washing her hands", yes: n => `🩺 ${n} is coming to sit in your chair`, come: n => `🩺 ${n} wants to do your face. Go to Dr. Lulu on the avenue`,
+    good: ["That's ME? I'd vote for me.", "I look like I've got a lawyer. I LOVE it."], bad: ["Is there a mirror that lies? Bring that one.", "We're still friends. My face isn't. But we are."], left: "They got up! With half a chin! …I'll finish it anyway. It's a principle.", doctorLeft: "🩺 The doctor stepped out. You've still got your own face",
 };
 export const CHARGE = "FACES WITHOUT A LICENSE (CLAY)";
 export const COURT = { key: CHARGE, weight: 2,
