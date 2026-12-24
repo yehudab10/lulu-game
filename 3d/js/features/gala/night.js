@@ -150,7 +150,7 @@ async function carpet(rt, B) {
     if (rt.disposed) return; await rt.say(PLANNER.name, L.dinner, Object.assign({ person: pl }, P)); if (rt.disposed) return; const o = rt.lulu.obj; o.position.set(0, 0, -4.3); o.rotation.y = 0; shot(rt, null); try { ctx.cam.free.recentre(0); } catch (e) { /* */ } B.phase = "dinner"; note("dinner", {}); mutter(rt, B);
 }
 /** Dinner: what people say to their plates (and to whom they shouldn't). */
-function mutter(rt, B) { B.mut = (B.mut || 0) + 1; rt.every(3.4, 5.6, r => { if (!/dinner|visit/.test(B.phase) || r.busy) return; const L0 = r.lulu.obj.position, near = [...B.guests.values()].filter(q => !q.stunt).sort((a, b) => dist(a, L0) - dist(b, L0)).slice(0, 5), q = pick(near); if (q) { r.bubble(grumble(B, q) || pick(q.who.eat), q.p.obj, 2.9); q.p.act(pick(["eat", "gab", "nod", "drink"])); } }, { first: 1.6, gate: false }); }
+function mutter(rt, B) { B.mut = (B.mut || 0) + 1; rt.every(3.4, 5.6, r => { if (!/dinner|visit/.test(B.phase) || r.busy) return; const L0 = r.lulu.obj.position, near = [...B.guests.values()].filter(q => !q.stunt).sort((a, b) => dist(a, L0) - dist(b, L0)).slice(0, 5), q = pick(near.filter(q => q !== B.mutBy)) || near[0]; if (q) { B.mutBy = q; q.grum = (q.grum | 0) + 1; r.bubble((q.grum % 3 === 1 && grumble(B, q)) || pick(q.who.eat), q.p.obj, 2.9); q.p.act(pick(["eat", "gab", "nod", "drink"])); } }, { first: 1.6, gate: false }); }
 const dist = (q, o) => Math.hypot(q.p.obj.position.x - o.x, q.p.obj.position.z - o.z);
 const J = B => R.judge(B.p.ids, B.p.seat, B.p.feuds, B.p.likes);
 /** Somebody next to the wrong person says so under his breath. */

@@ -87,6 +87,12 @@ export const TENANT = {
     no: "I'm waiting for the plumber. I've been waiting since you bought the building.",
 };
 
+/** …and two people from the block, for somebody who owns no house (they told a girl who lives at her mother's that she was their landlady). */
+export const BLOCK = {
+    hi: ["I'm from the block! I don't know why I'm invited. I'm not asking. I brought a bag for the rolls.", "I wore the good shoes. They're the only shoes. They're good.", "I've seen you park. I said, that girl will have an evening one day. Or a hearing."],
+    eat: ["Nobody asked me who I am yet. I'm on my third plate.", "I'm taking a roll home. And that roll's friend."],
+    no: "I'd come, but if I leave, I lose my parking spot.",
+};
 /** WHO CAN'T SIT WITH WHOM: [a, b, why (the planner), what a says, what b says back]. @1 / @2 = her two tenants. */
 export const FEUDS = [
     ["ostrow", "zalman", "The Captain has a file on him. He has a file on the file.", "I know what's in your cannoli, Zalman.", "Ricotta. And four of your parking tickets."],
@@ -186,7 +192,7 @@ export const SPEECH = {
     mid: [["me", "When I was little I had nothing. A bike. A room. Another bike. Look at me now."], ["them", "Some of you haven't talked for years. Some of you should keep it up. But eat together first."], ["cause", "Every day, somewhere, {c}. You laugh. I laughed too. Then I saw the invoice."]],
     end: [["me", "So raise a glass. To the woman in the ice."], ["them", "So turn to whoever's next to you and say one nice thing. It can be short."], ["cause", "So put something in the envelope. Not a button. We had buttons last time."]],
 };
-export const ROOMSAYS = { me: ["Is it over?", "She's very… tall, in ice.", "I also had a bike."], them: ["That's… nice. I don't like it.", "He looked at me. He almost smiled. I'm leaving.", "I'm not crying. It's the horseradish."], cause: ["What's it for again?", "I gave a button. A GOOD button.", "How do you even wash it?"] };
+export const ROOMSAYS = { me: ["Is it over?", "She's very… calm, in ice.", "I also had a bike."], them: ["That's… nice. I don't like it.", "He looked at me. He almost smiled. I'm leaving.", "I'm not crying. It's the horseradish."], cause: ["What's it for again?", "I gave a button. A GOOD button.", "How do you even wash it?"] };
 
 /** The Shmooze, the next morning. */
 export const PAPER = {
