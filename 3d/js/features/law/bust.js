@@ -177,10 +177,10 @@ registerState("lawBust", {
 });
 
 /** → "good" | "bad" | "kept" (no officer at her window: as always, "") */
-async function moment(f, id, show = false) {
+async function moment(f, id, show = false, o = {}) {
     if (!cast.cop || !st) return "";
     st.talking = false;
-    const p = WIN.start(id, cast.cop, { half: ctx.car.driver && ctx.car.driver.visible ? null : st.half || 0.95, show });
+    const p = WIN.start(id, cast.cop, { half: ctx.car.driver && ctx.car.driver.visible ? null : st.half || 0.95, show, flip: !!o.flip });
     await f.until(() => p.done, 14);
     const how = p.how; WIN.stop(); check(f);
     return how;
@@ -216,6 +216,17 @@ async function script(f, data) {
     // 3 — the outcome (2D odds: 10% impound · ~22% let off · the rest booked)
     const forced = !!(data.charges && data.charges.length) || data.fugitive;
     let outcome, scene, tactic = null;
+    // ☂️ (features/insure: "and your insurance card, please" — now and then; a ticket, the tow or a laminated lunch menu come of it)
+    const paper = !forced && ctx.insure && ctx.insure.stop ? await ctx.insure.stop({ moment: (id, show, o) => moment(f, id, show, o), line: async (who, text) => { st.talking = who === "cop"; await line(f, who, text, { auto: COP_LINE_DUR + text.length / 55 }); st.talking = false; }, ask: (text, rows) => { st.talking = false; return ask(f, "lulu", text, rows); } }) : null;
+    check(f);
+    if (paper && paper.arrest) { st.keepCop = true; X.wompWomp(); law.arrest(paper.arrest, { fromBust: true }); return; }
+    if (paper && paper.tow) {
+        UI.header(""); UI.caption(paper.title, paper.sub); X.wompWomp(); rumble(0.6, 0.5, 300, true); emit("law:bust", { outcome: "walk", reason: rt, tactic: "insure" });
+        await f.sleep(1.9, true); check(f); UI.caption("");
+        ctx.cars.impounded(null, "tow"); restoreRoad(); endUnit();
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("copWalk"); else release();
+        return;
+    }
     if (!forced && (FORCE.bustOutcome ? FORCE.bustOutcome === "walk" : Math.random() < 0.10)) {
         outcome = "walk";
         scene = pick(COP_SCENES.filter(s => s.outcome === "walk"));
@@ -267,7 +278,7 @@ async function script(f, data) {
             // 🪟 she does it, while he writes (window.js): the right moment, the wrong one, or she keeps it to herself and comes clean
             const how = await moment(f, tactic.id);
             if (how === "kept") tactic = BUST_TACTICS.find(t => t.id === "honest");
-            const odds = tactic.free * (how === "good" ? WINDOW.good : how === "bad" ? WINDOW.bad : 1);
+            const odds = (paper && paper.mul || 1) * tactic.free * (how === "good" ? WINDOW.good : how === "bad" ? WINDOW.bad : 1);
             outcome = FORCE.bustOutcome || (Math.random() < odds ? "free" : "ticket");
             const match = COP_SCENES.filter(s => s.outcome === outcome && s.tactic === tactic.id);
             scene = tactic.scene ? tactic.scene(outcome) : pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));

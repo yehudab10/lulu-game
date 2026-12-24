@@ -10,6 +10,7 @@
 //  ctx.art = { on, addPlace(p), places(), owned(), at(key), worth(key?), mount(group, key), again(), enter(), debug }
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, setState } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
 import { holyNow, worldNow } from "../storefronts/hours.js";
 import { SWITCH, ROOM, SPOT, HOURS, PIECE, L } from "./data.js";
 import * as Own from "./own.js";
@@ -52,5 +53,8 @@ ctx.art = {
     again: Hang.again, enter,
     /** Somebody takes a piece of hers off that place's wall (another feature's story): → { uid, id } | null. It opens ours: a clean square, the calls, and a way back. */
     steal(key, o = {}) { const q = Theft.steal(key, o.by === "plotz" ? "plotz" : "van"); return q ? { uid: q.u, id: q.id } : null; },
+    /** ☂️ window 2 (features/insure): the pictures Nebech would take, and all of them at once, at theft.js's price and terms */
+    insurable: () => Own.S.own.filter(o => !o.gone && !PIECE[o.id].post && Own.real(o) && o.paid >= 500 && !(o.ins > Own.S.steps)).map(o => ({ id: o.u, premium: Theft.premium(o) })),
+    insureAll() { for (const x of ctx.art.insurable()) Own.byU(x.id).ins = (Own.S.steps | 0) + Rules.CROOK.ins.steps; saveSoon(); },
     debug: { SWITCH, F, Rules, S: Own.S, Own, Hang, Walls, Room, Market, Sell, Pals, Opening, Crook, Theft, HUM, HG: Hang.HG, R: Room.R, spot, door, shut, err: () => Hang.HG.err || Room.R.err || Street.W.err },
 };

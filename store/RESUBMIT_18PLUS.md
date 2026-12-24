@@ -244,3 +244,7 @@ One plain sentence for the notes: "A cartoon dinner-party story for adults: stra
 ## 🧳 Gone, and very happy (roadmap 113)
 
 One plain sentence for the notes: "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
+
+## ☂️ Nebech Mutual, window 2 (roadmap 112)
+
+One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."
