@@ -6,7 +6,7 @@ import { Bag } from "../works/parts.js";
 import { disposeObj } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { PIANO as D } from "./data.js";
-import { S, live, pick, saveSoon, note as log, oops } from "./state.js";
+import { S, live, holy, pick, saveSoon, note as log, oops } from "./state.js";
 import { note, crash } from "./music.js";
 import { knock } from "./rules.js";
 
@@ -50,7 +50,7 @@ const road = t => { if (ctx.time < T.sayT) return; T.sayT = ctx.time + 7; try { 
 const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 let ph = 0;
 function tick(dt) {
-    const j = job(); if (!live() || !j || !/^(tow)$/.test(j.step)) { if (T.g && !(j && /^(load|hitch)$/.test(j.step))) drop(); return; }
+    const j = job(); if (!live() || holy() || !j || !/^(tow)$/.test(j.step)) { if (T.g && !(j && /^(load|hitch)$/.test(j.step))) drop(); return; }
     if (ctx.view || !ctx.car) return; if (!T.g) { build(); T.x = 1e9; }
     const pk = ctx.foot && ctx.foot.active ? ctx.foot.parkedCar : null, drives = !(ctx.foot && ctx.foot.active);
     if (!drives && !pk) { T.g.visible = T.x < 1e8; return; } T.g.visible = true;
