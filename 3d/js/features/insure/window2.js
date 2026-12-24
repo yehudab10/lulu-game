@@ -68,7 +68,8 @@ export function pageFor(c) {
     const bag = others.concat(FILL.map((t, i) => [h(i + 5), t]).sort((x, y) => x[0] - y[0]).slice(0, 7).map(x => x[1])).map((t, i) => [h(i + 40), t]).sort((x, y) => x[0] - y[0]).map(x => x[1]); bag.splice(1 + h(99) % (bag.length - 1), 0, a.yes); return { no: a.no, yes: a.yes, lines: bag.map((t, i) => [i * 3 + 2 + h(i + 70) % 3, t]) };
 }
 async function argue(rt, F, two, c) {
-    const P = pageFor(c); await fein(rt, `${c.what[0].toUpperCase()}${c.what.slice(1)}. ${fmt(c.cost)}. ${P.no}`); if (rt.disposed) return; let tries = 0, how = "";
+    const P = pageFor(c); let w = ""; try { w = (ctx.weave && ctx.weave.claimed && ctx.weave.claimed(c)) || ""; } catch (e) { console.warn("[insure] weave", e); } if (typeof w === "string" && w) { await fein(rt, w); if (rt.disposed) return; }          // (features/weave: she sent the form from her computer; a line, never a coin)
+    await fein(rt, `${c.what[0].toUpperCase()}${c.what.slice(1)}. ${fmt(c.cost)}. ${P.no}`); if (rt.disposed) return; let tries = 0, how = "";
     while (!how && !rt.disposed) {
         const got = await paper(rt, F, { head: L.paper.head, title: L.paper.page, lines: P.lines, foot: L.paper.foot, no: P.no, offer: R.offer(c.n), start: tries ? PP.at : 0 }); if (rt.disposed) return;
         if (got === -1) how = "offer"; else if (P.lines[got][1] === P.yes) how = "argued"; else { sfx.deny(); if (rt.byId[FEIN.id]) rt.byId[FEIN.id].p.act("no"); await fein(rt, pick(L.wrong)); if (++tries > 2) how = "lost"; }
