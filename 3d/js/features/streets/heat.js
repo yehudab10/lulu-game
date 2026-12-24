@@ -136,10 +136,10 @@ hook("update", (dt, P, controlsOn) => {
     if (law && law.chasing && law.wanted >= 3 && live() && !(ctx.town && ctx.town.active)) {
 
         HEAT.nextT -= dt;
-        if (HEAT.nextT <= 0 && !HEAT.blocks.length && ctx.car.speed > 8) {
+        if (HEAT.nextT <= 0 && !HEAT.blocks.length && ctx.car.speed > 8 && law.onHighway !== false) {      // (not while she's in a lot / at JFK: law/tactics.js)
             HEAT.nextT = rand(20, 28) - (law.wanted - 3) * 3;
             if (models[K("barrier")] && models[K("spikes")]) spawnRoadblock(rand(260, 300));
-            else need(["barrier", "spikes", "copPerson"]).then(() => { if (ctx.law && ctx.law.chasing && ctx.state === "playing") spawnRoadblock(rand(260, 300)); }).catch(e => console.error("[streets] roadblock", e));
+            else need(["barrier", "spikes", "copPerson"]).then(() => { if (ctx.law && ctx.law.chasing && ctx.law.onHighway !== false && ctx.state === "playing") spawnRoadblock(rand(260, 300)); }).catch(e => console.error("[streets] roadblock", e));
 
         }
     } else if (!(law && law.chasing)) HEAT.nextT = Math.max(HEAT.nextT, 6);
@@ -165,11 +165,11 @@ function removeStrip(st) {
     ctx.scene.remove(st.obj);
 }
 function checkStrips() {
-    const car = ctx.car;
+    const car = ctx.car, over = ((ctx.play && ctx.play.jump && ctx.play.jump.y) || 0) > 0.3;      // (in the air: over it, not on it)
     for (const st of HEAT.spikes) {
         // Lulu: any wheel over the strip as she crosses its line
         const crossed = st.prevS < st.s && car.s >= st.s || st.prevS > st.s && car.s <= st.s;
-        if (crossed && !st.hit && Math.abs(car.d - st.d) < 1.8 + 0.9 && ctx.state === "playing") { st.hit = true; puncture(); }
+        if (crossed && !st.hit && !over && Math.abs(car.d - st.d) < 1.8 + 0.9 && ctx.state === "playing") { st.hit = true; puncture(); }
         st.prevS = car.s;
         // a cruiser on her tail rides over it too
         for (const c of ctx.traffic.cars) {

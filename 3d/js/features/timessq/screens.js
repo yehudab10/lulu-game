@@ -93,7 +93,7 @@ void main() {
             if (uQuiet < 0.5) { float sw = fract(vUv.x * 0.6 + vUv.y * 0.25 - t * 0.11 - h1(sd)); g += vec3(0.22) * smoothstep(0.035, 0.0, abs(sw - 0.5)); }
             #endif
         }
-        g += vec3(0.9) * max(0.0, 1.0 - (uT - vE.x) * 2.2) * step(0.0, uT - vE.x);        // (a new picture arrives with a blink)
+        g += vec3(0.14) * max(0.0, 1.0 - (uT - vE.x) * 2.2) * step(0.0, uT - vE.x);        // (a new picture arrives with a soft blink: never a white one, a third of the square changes at once)
         g = mix(g, vec3(1.0), uFlash * 0.6);
         // the little lamps it is made of, near enough to see them; a dark rim
         #ifndef LITE

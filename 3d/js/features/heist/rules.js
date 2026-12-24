@@ -2,7 +2,8 @@
 // a bank job played WELL is worth her evening, once and over a long run (she cased it, lies low, changes the car, has a lawyer);
 // one a day is about even or behind; one after another LOSES: every cop is at a bank door, and what's on file goes back.
 // scripts/tests3d/heistrules.js runs it; scripts/money-benchmark.mjs prints it.
-import { BAR, HEIST, PLANS, CHASE } from "./data.js";
+import { BAR, HEIST, PLANS, CHASE, INSIDE } from "./data.js";
+import { fullOf } from "./playrules.js";
 import { PLAYERS } from "../robbery/players.js";
 
 /** A small seeded random (mulberry32). */
@@ -11,9 +12,9 @@ export function rng(seed) {
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 /** The clean take for a plan at a town's bank with `lost` bags bounced out (the same sum as job.js › take). */
-export function takeOf(town, plan, lost = 0, stars = plan.stars) {
+export function takeOf(town, plan, lost = 0, stars = plan.stars, full = 1) {
     const base = HEIST.base[town] || HEIST.base.lakewood;
-    return Math.round((base * plan.mul * (1 - HEIST.bagLost * lost) + HEIST.heatBonus * Math.max(1, stars)) / 5) * 5;
+    return Math.round((base * plan.mul * (1 - HEIST.bagLost * lost) * full + HEIST.heatBonus * Math.max(1, stars)) / 5) * 5;
 }
 /** What the court takes when she's booked with the heist on the sheet: `onFile` back × restitution + the fine. */
 export const courtOf = onFile => Math.round(HEIST.restitution * Math.max(0, onFile)) + HEIST.fine;
@@ -49,10 +50,12 @@ export function simulate({ careers = 4000, jobs = 1, plan = "classic", town = "m
             if (j) { onFile = traced(onFile, days); hot = Math.min(3, Math.max(0, hot - days / (CHASE.days / 2))); }
             let d = 0;
             if (onFile > 0 && r() < later) d -= booked();
-            if (r() < Math.min(0.92, bustOf(P.stars, who) + CHASE.again * hot)) d -= booked();
+            const calm = r() < INSIDE.calm[who][P.id], stars = calm ? 0 : P.stars;       // (🎭 how it went in the room: play.js)
+            if (r() < INSIDE.gave[who]) { /* handed it back: nothing paid, nothing on file; the banks remember */ }
+            else if (r() < Math.min(0.92, bustOf(stars, who) + CHASE.again * hot)) d -= booked();
             else {
-                let lost = 0; for (let b = 0; b < 2; b++) if (r() < CHASE.bag) lost++;
-                const n = takeOf(town, P, lost); d += n; onFile += n; maxClean = Math.max(maxClean, n);
+                let lost = 0; for (let b = 0; b < PLANS.indexOf(P); b++) if (r() < CHASE.bag) lost++;
+                const n = takeOf(town, P, lost, stars || 1, fullOf(hot)); d += n; onFile += n; maxClean = Math.max(maxClean, n);
             }
             hot = Math.min(3, hot + 1);
             perJob[j] += d; net += d;

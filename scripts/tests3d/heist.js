@@ -1,9 +1,9 @@
 // 🏦 Heist (features/heist): banks, cartoon robberies, Lulu's own cartoon heist, road snatchers, the cops' gear.
 //   • a bank in each town (town data `uses.bank` → heist_bank + its sign), its interior (teller line, napping
-//     guard, vault door) on foot → 🔍 case the vault → pick a plan
+//     guard, vault door) on foot → 🔍 case the vault → now or later
 //   • foil a robbery: box in the getaway car in Lakewood (pays, no chase on Lulu), ram it on the highway
 //     (3 rams, a cruiser shows up), ✋ tackle the robber on foot
-//   • the heist: pull up at the bank → the ⏭ job cutscene → a ★★★ chase with the heist charge → a clean escape
+//   • the heist (the room itself: tests bankplay, bankplay2): pull up at the bank → she gets out → a ★★★ chase with the heist charge → a clean escape
 //     pays (+ a warrant on file); a second job → caught → jail → court with the heist charge + courtroom lines
 //   • a moped snatch is CAPPED and catching him refunds it (+ a bonus); a honk dodges one
 //   • a thief drives off in her parked car → ✋ yank him out → she gets back in her own car
@@ -122,10 +122,10 @@ module.exports = {
       console.log("   PERF heist bank interior", JSON.stringify(ip));
       t.check("perf: the interior draws in a sane number of calls", ip.calls < 160, String(ip.calls));
       await t.shot("bank-interior");
-      // 🔍 case the vault → 🏎️ THE CLASSIC
+      // 🔍 case the vault → get ready first, she drives herself
       await g(`(() => { const r = window.__interiors.room; const h = r.hots.find(h => h.id === "vault"); r.lulu.obj.position.set(h.x, 0, h.z + 0.5); r.use(h); return true; })()`);
-      await talk(`!!__lulu3d.ctx.heist.plan`, "casing the vault → a plan", /CLASSIC/, 80);
-      t.check("casing the vault sets the plan (town + THE CLASSIC)", await g(`!!ctx.heist.plan && ctx.heist.plan.town === "lakewood" && ctx.heist.plan.plan.id === "classic"`));
+      await talk(`!!__lulu3d.ctx.heist.plan`, "casing the vault → the job is on", /Get ready first|I'll park/, 80);
+      t.check("casing the vault puts the job on (this town's bank)", await g(`!!ctx.heist.plan && ctx.heist.plan.town === "lakewood"`));
       await talk(`!document.querySelector("#dialog .opt") && !(window.__interiors.room && window.__interiors.room.busy)`, "the plan line finishes", null, 30);
       await t.shot("bank-cased");
       await g(`(window.__interiors.room.leave(), true)`);
@@ -139,13 +139,12 @@ module.exports = {
       if (!await town("lakewood")) return;
       if (!await g(`!!ctx.heist.plan`)) await g(`(${HD}.bypass(true), ctx.heist.planHeist("lakewood", "classic"), ${HD}.bypass(false), true)`);
       await atBank(9, false, 0);
-      await t.until(`__lulu3d.state === "heistJob"`, "pulling up out front starts the job (heistJob)", 6000);
-      t.check("the job cutscene plays in town", await g(`ctx.town.active && L3.state === "heistJob"`));
-      await t.frames(90);
-      await t.shot("job-stickup");
-      await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.law.chasing`, "out with the bags → a chase", 30000);
+      await t.until(`__lulu3d.state === "footRun"`, "pulling up out front: she gets out (no cutscene)", 9000);
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(3); if (await st() !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(2); }
+      t.check("out with two bags, the button pressed", await g(`${HD}.skipRoom(2, 3, { full: 1 })`));
+      await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.law.chasing`, "in the car with the bags → a chase", 30000);
       t.check("the chase carries the heist charge", await g(`${LD}.L.chase && ${LD}.L.chase.reason === "BANK HEIST (WITH A BANANA)"`), await g(`${LD}.L.chase && ${LD}.L.chase.reason`));
-      t.check("…with ★★★ (THE CLASSIC)", await g(`ctx.law.wanted >= 3`), String(await g(`ctx.law.wanted`)));
+      t.check("…with the room's ★★★", await g(`ctx.law.wanted >= 3`), String(await g(`ctx.law.wanted`)));
       t.check("the job is in its getaway", await g(`ctx.heist.job && ctx.heist.job.phase === "getaway"`));
       await t.frames(20);
       await t.shot("job-getaway");
@@ -159,8 +158,8 @@ module.exports = {
       t.check("…a real score (ci/crimepay: ~2–4 honest hours of ~950, once)", after - before >= 1700 && after - before <= 3800, String(after - before));
       t.check("…and the take is ON FILE with the warrant (the court takes it back if she's booked for it)", await t.L(`import("./js/features/heist/job.js").then(m => m.S.onFile)`) === after - before);
       t.check("…and the warrant goes on file", await g(`ctx.law.warrants.some(w => /BANK HEIST/.test(w))`));
-      t.check("one heist a run: the vault won't take another plan", await g(`!ctx.heist.planHeist("lakewood", "classic")`));
-      t.check("…and a cooldown is stored", await g(`ctx.heist.cooldownLeft() > 0`));
+      t.check("a second job the same run may be tried (the vault is emptier, the banks are hot: rules, not a wall)", await g(`ctx.heist.planHeist("lakewood", "classic")`)); await g(`(${HD}.dropPlan(), true)`);
+      t.check("…a crew's vault keeps its time lock", await g(`ctx.heist.cooldownLeft() > 0`));
       await t.frames(30);
     });
 
@@ -258,9 +257,8 @@ module.exports = {
     await step("heist caught", async () => {
       if (!await town("lakewood")) return;
       await g(`(ctx.law.clearHeat(), ${HD}.bypass(true), ctx.heist.planHeist("lakewood", "loud"), true)`);
-      t.check("THE LOUD ONE is a plan", await g(`ctx.heist.plan && ctx.heist.plan.plan.id === "loud"`));
-      await atBank(9, false, 0);
-      await t.until(`__lulu3d.state === "heistJob"`, "the second job starts", 6000);
+      await atBank(9, false, 0); await t.until(`__lulu3d.state === "footRun"`, "she gets out for the second one", 9000); await g(`(ctx.foot.end("test"), true)`); await t.frames(3); if (await st() !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(2); }
+      await g(`(ctx.law.hold(0), ${HD}.skipRoom(3, 4), true)`); t.check("three bags = the loud take", await g(`ctx.heist.job && ctx.heist.job.plan.id === "loud"`));
       await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.law.chasing`, "the loud getaway", 30000);
       t.check("THE LOUD ONE starts at ★★★★", await g(`ctx.law.wanted >= 4`), String(await g(`ctx.law.wanted`)));
       await g(`(ctx.law.arrest(${LD}.L.chase.charges.slice()), true)`);

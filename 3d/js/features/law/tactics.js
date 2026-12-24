@@ -23,8 +23,12 @@ export function leadFor(kind) {
     const car = ctx.car, D = travelDir(), [a, b] = TEAM.near[kind];
     return L.units.find(u => u.car && !u.car.hit && u.mode === "chase" && (u.car.s - car.s) * D > a && (u.car.s - car.s) * D < b) || null;
 }
+/** Is she on the highway itself (its lanes or shoulders)? In a rest area's lot, on a ramp, at JFK "up her road" is a road she isn't on:
+ *  a roadblock, a waiting cruiser, a dog, a missile or a spike strip there would stand on the highway, for nobody. (A town: its own rules.) */
+export const onHighway = () => !(ctx.town && ctx.town.active) && !!ctx.car && Math.abs(ctx.car.d) < 10.5;
 /** Send a dog / a missile: from the cruiser ahead of her, else from one waiting up the road. → the unit it comes from. */
 export function send(kind) {
+    if (!onHighway()) return null;
     const lead = leadFor(kind);
     if (lead) { RELEASE[kind](lead); return lead; }
     const waiting = L.units.find(u => u.post && !u.post.done && u.car);
@@ -125,8 +129,14 @@ export function overlap(a, b, out) {
 const _o = {};
 const vel = c => (c.hit ? [c.vx, c.vz] : [Math.sin(c.h) * c.speed, Math.cos(c.h) * c.speed]);
 function spin(c, vx, vz) { c.hit = true; c.hitT = 0; c.vx = vx; c.vz = vz; c.spinV = (Math.random() < 0.5 ? -1 : 1) * rand(2.5, 4); }
+/** Somebody else's cars in the same chase (the Shomrim): fn() → traffic cars. Two of anybody's are two cars. */
+export const ALONGSIDE = [];
+const pack = [];
 function untangle() {
-    const U = L.units;
+    pack.length = 0;
+    for (const u of L.units) if (u.car) pack.push(u);
+    for (const fn of ALONGSIDE) { try { for (const c of fn() || []) if (c) pack.push({ car: c }); } catch (e) { console.error("[law] alongside", e); } }
+    const U = pack;
     for (let i = 0; i < U.length; i++) {
         const a = U[i].car;
         if (!a) continue;
@@ -151,6 +161,16 @@ function untangle() {
                 const back = a.speed > b.speed ? a : b, other = back === a ? b : a;
                 if (!back.hit) back.speed = Math.max(0, Math.min(back.speed, (other.hit ? 0 : other.speed) + 0.5));
             }
+        }
+        // …and squeezing past somebody's car he scrapes along it, not through it (a real crash with traffic is cops.js's business)
+        if (!a.free || a.hit) continue;
+        for (const o of ctx.traffic.cars) {
+            if (o.hit || o === a || Math.abs(o.x - a.x) > 5 || Math.abs(o.z - a.z) > 5 || pack.some(q => q.car === o)) continue;
+            const deep = overlap(a, o, _o);
+            if (deep <= 0) continue;
+            const [avx, avz] = vel(a), [ovx, ovz] = vel(o);
+            if ((avx - ovx) * _o.x + (avz - ovz) * _o.z > 5) continue;
+            a.x -= _o.x * deep; a.z -= _o.z * deep; a.obj.position.x = a.x; a.obj.position.z = a.z;
         }
     }
 }

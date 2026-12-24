@@ -124,8 +124,11 @@ async function body(t, guests) {
   await Hp.until(`ctx.heist.debug.crew.C.lead.done.driver === 1`, "the driver parked out front → ✓ on the leader's book", 20000);
   t.check("host: the vault's ✋ = 🔓 Crack the vault", /Crack the vault/.test(await g(HOT("vault"))), await g(HOT("vault")));
   await g(USE("vault"));
-  for (let i = 0; i < 12 && !await g(`ctx.heist.debug.crew.C.lead.done.vault === 1`); i++) { await t.tap(0); await t.frames(20); }
-  t.check("host: cracking the vault (✋ + the lines) counts", await g(`ctx.heist.debug.crew.C.lead.done.vault === 1`));
+  // (by hand, as alone: the dial, then the door while the guard snores; the bot turns and pulls)
+  await t.frames(6); t.check("host: at the dial, her own hand on it (seen by the camera, no three lines of text)", await g(`!!window.__interiors.room.mode && window.__interiors.room.mode.id === "bankDial"`));
+  await g(`(() => { const r = window.__interiors.room, k = ctx.heist.debug.play.K.know[ctx.town.id].combo; r.pullTest = "any"; let i = 0; r.dialBot = setInterval(() => { const F = r.data.fit, n = F ? F.bulbs.filter(b => b.material.color.g > 0.9).length : 0; r.dialTest = n < 3 ? k[n] : null; }, 15); return true; })()`);
+  await Hp.until(`ctx.heist.debug.crew.C.lead && ctx.heist.debug.crew.C.lead.done.vault === 1`, "host: the vault is open", 90000);
+  t.check("host: cracking the vault by hand counts", await g(`ctx.heist.debug.crew.C.lead.done.vault === 1`));
   const alarm = await Hp.until(`ctx.heist.debug.crew.C.mine && ctx.heist.debug.crew.C.mine.ph === "getaway"`, "the alarm", 20000)
     && await A.until(`ctx.heist.debug.crew.C.mine && ctx.heist.debug.crew.C.mine.ph === "getaway"`, "guest: the alarm", 20000);
   t.check("every part done → THE ALARM on both screens", alarm);

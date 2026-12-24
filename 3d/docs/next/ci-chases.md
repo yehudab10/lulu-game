@@ -49,8 +49,8 @@ this slice it is 8 of 10, the same as by day.
 5. **Friends** (test `chasesfriends`, two real pages): in a group the friend sees the chasing cruisers, the one waiting up the road, all three of the
    roadblock's, a cruiser spinning out, and the helicopter coming, over her and leaving, each where it really is; no stars or hearts for the
    friend. On the existing update: `x.cp` is up to 6 poses (was 3), `x.hc` is the helicopter; no extra messages. Not drawn for a friend: the
-   helicopter's light, the dogs and missiles, the barricades, spikes and officers of a roadblock. Strangers get the waiting cruiser, the
-   roadblock's cruisers and the helicopter through `ctx.mp.showMine` (3 things at most, within 110 m): that path is not tested with two pages.
+   helicopter's light, the dogs, the missiles and the officers of a roadblock. Strangers get the waiting cruiser, the
+   roadblock's cruisers and the helicopter through `ctx.mp.showMine` (3 things at most, within 110 m): test `chasesstrangers`.
 
 ### 5 stars, tuned (the careful driver of the bot, escapes)
 
@@ -66,10 +66,29 @@ At night the helicopter was simply slower than she is (34 m/s against her 38), s
 Tried and dropped: a wider searchlight (it filled half her picture and changed nothing). Batches of 20 swing from 9 to 15: change nothing on
 less than 80 runs.
 
-## Not looked at
+## Slice 3: the places not looked at before
 
-Shomrim and the bank getaway as a player sees them, guards in rooms, the impound's man, JFK's roads, rain, two friends both being chased.
-The road-ragers and gang cars were read: they stay away when she drives down the lap, so fault 1 does not touch them.
+Real faults, fixed:
+
+| What was wrong | How to see it (before) | Now |
+|---|---|---|
+| Stopped in a rest area or driving through JFK, 190 m from the highway, she got ROADBLOCK AHEAD and SPIKE STRIP TOSSED, and they went up on the highway | 5 stars, a rest area's lot | nothing goes up on a road she isn't on (`ctx.law.onHighway`) |
+| Six metres up in the Roadster the dog bit her, the missile hit, the net caught her and the spikes flattened her tires | Tushla Luftmensch, 4 stars, hold LIFT | all four pass under her (any ramp jump too) |
+| Two Shomrim cars drove inside each other (76 of 750 steps), and cruisers through town cars they squeezed past | Lakewood, a stop sign | cars to each other (`ctx.law.alongside(fn)`); a real crash with traffic is as before |
+
+Friends now also see a roadblock's barricades and spikes (`x.rb` on the existing update, at most 16 numbers, only near a roadblock). They are
+scenery there: a friend drives through them.
+
+Looked at, nothing wrong: rain by day and night, the bank job's net / spikes / flat tires, the Shomrim leading, the Roadster's chase, a
+minivan's, JFK's roads (the dog on her bumper there is the airport guard's Rex, on purpose), two friends chased at once (each has her own cops,
+sees the other's, one ending leaves the other's alone). Strangers see the waiting cruiser, the roadblock's cruisers and the helicopter where they
+are (test `chasesstrangers`); their helicopter's rotor stands still, because those figures are drawn as one piece.
+
+5 stars after it, careful driver: 26 of 48 by day, 32 of 48 at night: no change beyond noise.
+
+## Still open
+
+A real phone (the edge glow on an old one). A friend does not see the dogs, the missiles, the officers or the helicopter's light.
 
 Pictures: three small ones in `ci-chases-pics/` (the roadblock ahead of her down the lap, a cop looking for her, the dog on the bumper). More: run
 `chases` / `chasesfriends` with `--shots` → `smoke-shots/3d-chases-*.png` (not in the repo).

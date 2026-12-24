@@ -29,12 +29,13 @@ import * as H from "../../hud.js";
 import { HEIST, PLANS, JOB } from "./data.js";
 import { J, S as JS, blocked } from "./job.js";
 import { current } from "../interiors/engine.js";
+import { crackByHand } from "./play.js";
 import { seatOf as rideSeat } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
 
 const INVITE_S = ctx.TEST ? 40 : 20;       // an invitation made AT the vault stays open this long (party seconds)
 const MEET_S = ctx.TEST ? 240 : 180;       // getting everyone to the bank: after this, whoever's there goes in (or it's off)
-const ROLES_S = ctx.TEST ? 120 : 60;       // …and the inside part, before the alarm goes anyway
+const ROLES_S = ctx.TEST ? 120 : 110;       // …and the inside part, before the alarm goes anyway
 const DRIVER_R = 32;                       // m from the bank's door: "parked out front" for the crew's driver (the kerb either side)
 const RIDE_WAIT = 12;                      // s the driver waits out front for the crew to hop in before the cops come for her
 const RESULT_S = 420;                      // a getaway with no result after this long: the job's off for whoever hasn't reported
@@ -52,7 +53,6 @@ const STORIES = ["My cousin's goat ate my bank card. The WHOLE card. Do you have
     "I need to open an account for my pet rock. He's very responsible. Never spends anything.",
     "Is it true the vault is haunted? My Bubbe says a ghost withdraws exactly $3 every Tuesday.",
     "Can I pay in kugel? It's a family recipe. It's VERY valuable. Ask anyone in Lakewood."];
-const CRACK = ["*click*… *click*…", "Left… left… RIGHT… a little more…", "*CLUNK!* It's open! Nobody breathe."];
 
 const C = { lead: null, mine: null, paid: new Set(), host: { seen: new Set(), n: new Map() }, sent: "", sendT: 0, hereSent: "", hereT: 0, pinged: "" };
 // C.lead (I'm the leader): { id, plan, town, ph: "meet" | "inside" | "getaway" | "done", until, open, crew: [uid], roles: {uid: role},
@@ -130,9 +130,8 @@ export async function vaultAct(rt) {
     }
     if (j.ph === "meet" && on.leader === me()) { if (j.crew.length > 1) goInside(); return; }
     if (j.ph === "inside" && C.mine && C.mine.role === "vault" && !j.done.includes("vault")) {
-        rt.data.open = true;
-        for (const l of CRACK) { await rt.say("Lulu", l, { emoji: "🔓", color: "#2E7D32" }); if (rt.disposed) return; }
-        roleDone("vault");
+        // (by hand, as she does alone: the dial, then the door; the talker's story and the guard's snore cover for her)
+        if (await crackByHand(rt, ctx.town.id)) roleDone("vault");
         return;
     }
     await rt.say("Lulu", "Nice vault. Very… vaulty.", { emoji: "🔒" });
@@ -148,9 +147,9 @@ export function roleLabel(role) {
 export async function roleAct(rt, role) {
     if (!roleLabel(role)) return;
     if (role === "talker") {
-        await rt.say("Lulu", pick(STORIES), { emoji: "🗣️", color: "#E91E63" });
+        const T = rt.byId.teller; await rt.say("Lulu", pick(STORIES), { emoji: "🗣️", color: "#E91E63" });
         if (rt.disposed) return;
-        await rt.say("The Teller", pick(["…A GOAT form?", "Ma'am. Ma'am. MA'AM.", "Let me get my manager. And a glass of water.", "Is… is the rock here with you?"]), { emoji: "🏦" });
+        await rt.say("The Teller", pick(["…A GOAT form?", "Ma'am. Ma'am. MA'AM.", "Let me get my manager. And a glass of water.", "Is… is the rock here with you?"]), { emoji: "🏦", person: T }); if (rt.disposed) return; if (T) { T.p.act("look", 3); T.p.obj.rotation.y = Math.PI; }
     } else {
         await rt.say("Lulu", pick(["All clear. Unless that's a cop. No — a mailman. All clear.", "👀 Eyes on the street. Nobody move. Except you guys. Move.", "Lookout reporting: one pigeon, suspicious."]), { emoji: "👀" });
     }

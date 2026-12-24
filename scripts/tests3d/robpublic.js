@@ -126,7 +126,8 @@ async function body(t, pages) {
   t.check("PLACE: freed once it's over", await C.until(`!${P}.heldByOther("lakewood", "bank")`, "C: free", 15000));
   await C.game(`(ctx.heist.debug.bypass(true), ctx.heist.planHeist("lakewood", "classic", "debug"), true)`);
   await C.game(`(() => { const sp = ctx.town.spot("bank"); ctx.car.place(sp.x + (sp.nx || 0) * 6, sp.z + (sp.nz || 0) * 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
-  t.check("PLACE: …and C's heist starts (and claims the bank)", await C.until(`!!ctx.heist.job`, "C: heist", 10000)
+  await C.until(`ctx.state === "footRun"`, "C: she gets out", 10000); await C.game(`(ctx.heist.debug.enterBank(), true)`);
+  t.check("PLACE: …and C's heist starts (and claims the bank)", await C.until(`!!ctx.heist.job`, "C: heist", 60000)
     && await B.until(`(c => !!(c && c.d && c.d.k === "job"))(ctx.mp.claims().get("rob:lakewood:bank"))`, "B: C's job claim", 8000));
   // ── ENDS (ci/streetshare): how it ended reaches everyone there. C's bank job is pulled off → A + B (in town) see it
   //    on their chip, through the relay (the place's claim carries `end`, then it's dropped)
@@ -136,7 +137,7 @@ async function body(t, pages) {
     const ok = await X.until(`!!(${P}.S.saw && /GOT AWAY WITH IT/.test(${P}.S.saw.title))`, `${l}: sees C pulled it off`, 10000);
     t.check(`ENDS: ${l} sees C pulled off her bank job (her chip, not a pop-up)`, ok, JSON.stringify(await X.game(`${P}.S.saw`)));
   }
-  await C.game(`(ctx.heist.job && (ctx.heist.debug.J.job = null), L3.state !== "playing" && L3.setState("playing"), true)`);
+  await C.game(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`); await C.until(`ctx.state === "footRun"`, "C: out again", 20000); await C.game(`(ctx.heist.debug.J.job = null, ctx.foot.end("test"), L3.state !== "playing" && L3.setState("playing"), true)`);
   // …a street robbery near her that she DIDN'T have on her chip (she was busy): caught → who got him; another: got away
   const ends = await B.L(`import("./js/core/ctx.js").then(m => { const C = __lulu3d.ctx, P = C.heist.debug.pub, me = C.car.pos, out = {};
       P.S.saw = null; P.S.on = null;
