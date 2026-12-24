@@ -12,7 +12,7 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function sane(s) {
     const o = Object.assign(blank(), s && typeof s === "object" ? s : {}); o.talk = clamp(num(o.talk), 0, 100); o.step = clamp(num(o.step) | 0, 0, 5); for (const k of ["day", "mins", "met", "kal", "zev", "meet"]) o[k] = Math.max(0, num(o[k])); o.last = num(o.last, -99);
     for (const k of ["facts", "letters", "ends"]) if (!Array.isArray(o[k])) o[k] = []; for (const k of ["sus", "said"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
-    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
+    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved', 'bag', 'photo']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
 }
 const push = (S, f) => { S.facts.push(f); while (S.facts.length > T.facts) S.facts.shift(); return f; };
 /** Somebody is gone. → the fact | null (the town has noticed that one already) */

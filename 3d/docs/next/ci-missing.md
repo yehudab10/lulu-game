@@ -22,9 +22,10 @@
 
 ## Done
 - Everybody's week, and for two (`two.js`): one asks Kalman, one watches his hands.
+- Slice 3, first half: the name in the paper (the suitcase lady), the photograph on the Tayelet.
 - Slice 1: the steps, the talk, the paper, the lookalike. Slice 2: the Bureau of Whereabouts + the board, solving it.
 
 ## Left
-- Slice 3: a man from Avenue J on vacation in Tel Aviv recognizes somebody; the photograph; the postcard; the rugelach; the paper's name for "whoever is behind it" on somebody innocent; more ends.
+- The postcard and the rugelach as played scenes; more ends.
 - With `ctx.hands` (ci/manyhands, not on main yet): the town's one big board, everybody there pins a string together (id "missing:board:" + the week).
 - `reactrules` is red on main without this branch too (a feature uses the name Mrs. Birnbaum a second time).
