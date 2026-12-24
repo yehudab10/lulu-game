@@ -47,7 +47,7 @@ module.exports = {
         const rows = [...document.querySelectorAll("#lpApp .pin-row")]; if (!rows.length) return null;
         const first = rows[0];
         const sub = r => { const s = r.querySelector(".lp-tx small"); if (!s) return ""; let x = ""; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (!n.parentElement.closest(".ic-vh")) x += n.textContent; return x.trim(); };
-        return { first: first.dataset.pin, rows: rows.length, drawn: rows.filter(r => r.querySelector(".lp-av svg, .lp-av .ic")).length,
+        return { first: first.dataset.pin, rows: rows.length, drawn: rows.filter(r => r.querySelector(".lp-av svg, .lp-av .ic")).length, not: rows.filter(r => !r.querySelector(".lp-av svg, .lp-av .ic")).map(r => r.dataset.pin + " " + (r.querySelector(".lp-av") || {}).textContent),
           emojiStart: rows.map(sub).filter(x => /^\\p{Extended_Pictographic}/u.test(x)).slice(0, 3) };
       })()`);
       t.check(`${shape}: Map — the list doesn't start with a charger (her house / next stop / shops first)`, !!p && !/charger|charge/.test(p.first), JSON.stringify(p));
