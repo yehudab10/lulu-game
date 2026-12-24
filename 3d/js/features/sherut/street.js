@@ -6,8 +6,8 @@ import { wallet } from "../../core/save.js";
 import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { toWorld } from "../town/plan.js";
-import { FARE, PEOPLE, NOT_ME, L, CITY, DRIVER } from "./data.js";
-import { S, R, itemMesh } from "./cabin.js";
+import { FARE, PEOPLE, NOT_ME, L, CITY } from "./data.js";
+import { S, R, itemMesh, driver } from "./cabin.js";
 import { mats } from "../jerusalem/geo.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -29,13 +29,13 @@ export function choices(from) {
 }
 export const ASK = { busy: false, last: "" };
 /** "Where to?" → she's off, or she's looking for the tenth. From a place without a stop of its own: ask(who's talking). */
-export async function ask(who = DRIVER.name) {
+export async function ask(who = driver().name) {
     const from = ctx.abroad.at; if (ASK.busy || !from || R.cur) return "";
     ASK.busy = true;
     try {
         if (HUNT.on && HUNT.got) { const to = HUNT.to; return (ASK.last = ctx.sherut.go(to) ? to : ""); }
         const C = choices(from), O = { emoji: "🚐", color: "#C98A1E" };
-        const i = await choose(who, pick(S.n > 1 ? L.again : L.ask), C.map(c => `${c.name}<small>${c.line ? c.line + " · " : ""}${c.fare ? c.fare + " 💰" : "free with your ticket"}</small>`).concat("Not now"), O);
+        const i = await choose(who, pick(driver().ask || (S.n > 1 ? L.again : L.ask)), C.map(c => `${c.name}<small>${c.line ? c.line + " · " : ""}${c.fare ? c.fare + " 💰" : "free with your ticket"}</small>`).concat("Not now"), O);
         const c = C[i]; if (!c) return (ASK.last = "no");
         if (c.id !== "benGurion" && short(from)) {
             const near = await cast(from); if (near) {

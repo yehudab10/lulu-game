@@ -14,13 +14,16 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { Outside } from "./outside.js";
 import { minibus } from "./model.js";
-import { ROOM, FARE, RIDE, DRIVER, PEOPLE, L, GAGS } from "./data.js";
+import { ROOM, FARE, RIDE, DRIVER as SHABTAI, DRIVER7, PEOPLE, L, GAGS } from "./data.js";
 import { SCENES } from "./scenes.js";
 
 export const S = store("sherut", { n: 0, naps: 0, mem: {}, like: {}, seen: {} });
 /** The ride she's on: { key, seed, from, to, name, lands, time, pay, t0, tenth, landed(): the far end is up, off(): she's there }. */
 export const R = { cur: null, rt: null, force: {}, log: [] };
 SHARED[ROOM] = () => (R.cur ? R.cur.key : null);
+/** Who is at the wheel now. */
+export const driver = () => (ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() ? DRIVER7 : SHABTAI);
+let DRIVER = SHABTAI;
 const pick = a => a[Math.floor(Math.random() * a.length)], STOP = { nap: true };
 const h01 = key => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 
@@ -102,10 +105,10 @@ function van(rt) {
 }
 function build(rt) {
     const d = rt.data, C = R.cur, set = rt.set, low = !!(ctx.gfx && ctx.gfx.tier === "low"); R.rt = rt;
-    const n = (ctx.atmos && ctx.atmos.night) || 0; Object.assign(d, { t: Math.max(0, C.t || 0), k: n, v: 0, shot: "", said: 0, quiet: 0, nap: false, done: false, busy: 0, low });
+    const n = (ctx.atmos && ctx.atmos.night) || 0; Object.assign(d, { t: Math.max(0, C.t || 0), time: C.time, k: n, v: 0, shot: "", said: 0, quiet: 0, nap: false, done: false, busy: 0, low });
     d.solid = rt.own(mats().solid.clone());
     const dusk = 1 - Math.abs(n - 0.4) / 0.4; set.hemi.color.set(n > 0.45 ? "#FFE8C4" : "#FFF8EA"); set.hemi.groundColor.set("#C9BCA0"); set.hemi.intensity = n > 0.45 ? 1.25 : 1.75; set.sun.intensity = n > 0.45 ? 0.25 : 1.5; set.sun.color.set(dusk > 0.3 && n < 0.8 ? "#FFC48A" : "#FFF2DA"); set.sun.position.set(9, 10, 3); set.sun.castShadow = false;
-    van(rt);
+    DRIVER = driver(); van(rt);
     d.out = new Outside(rt, { lands: C.lands, k: n, dusk: Math.max(0, dusk), low, seed: Math.floor(h01(C.key) * 90000) });
     // the van from the street: only in the picture from outside
     { const A = new Parts(); minibus(A, 0, 0, 0); const g = new THREE.Group(); for (const m of A.build(g, mats())) rt.own(m.geometry); g.position.y = -0.62; g.visible = false; rt.set.add(g); d.van = g; }
@@ -150,7 +153,7 @@ async function script(rt) {
     const d = rt.data, C = R.cur, until = async u => { while (d.t / d.time < u) await pause(rt, 0.25); };
     d.time = C.time; d.busy = 0; await Promise.resolve();
     shot(d, "road"); await pause(rt, 3.4); shot(d, "her");
-    await line(rt, "driver", pick(L.start[C.from] || L.start.any));
+    await line(rt, "driver", DRIVER.start || pick(L.start[C.from] || L.start.any));
     if (C.tenth && rt.byId[C.tenth]) await line(rt, C.tenth, PEOPLE[C.tenth].go);
     // somebody remembers her
     const old = d.ids.filter(id => S.mem[id] && id !== C.tenth); if (S.mem.driver) old.push("driver");
