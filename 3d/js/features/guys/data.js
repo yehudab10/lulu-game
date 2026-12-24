@@ -29,9 +29,9 @@ export const GUYS = [
         asks: "A new group. Forty-one people, one bathroom. I need you to count them. Every five minutes.",
         owesLine: ["There she is! She brought back ALL of them! Nobody brings back all of them!", "I owe you one. Say my name to an inspector and watch him look for his flag."],
         evenLine: ["Even! Beautiful! Follow the flag!", "You did me one, I did you one. On your left: friendship."],
-        sourLine: ["On your left, a wall. On your right, somebody I don't know.", "*holds the flag up between the two of you*"] },
+        sourLine: ["On your left, a bakery. On your right, somebody I don't know.", "*holds the flag up between the two of you*"] },
     { id: "ruchie", name: "Dodah Ruchie", emoji: "🧕", color: "#AD1457", at: "Shivtei Israel Street", pin: "ilhotel:jerusalem:ruchie", does: ["judge", "inspector"], feuds: ["ganz"],
-        knows: "The judge? I know his mother. He was a biter. I don't say that to everybody.",
+        knows: "The judge? I know her mother. She was a biter. I don't say that to everybody.",
         feud: "Mrs. Ganz has had my honey cake recipe since Pesach. She says it's HERS. I say nothing. For an hour, if you have an hour.",
         asks: "The pot, mammele. My big pot. She'll never bring it back by herself. Go get it, and don't eat what she gives you.",
         owesLine: ["Family doesn't owe. But YOU, I owe. Don't tell Ima I said it.", "The soup got there HOT. I heard. I hear everything. I owe you one."],
@@ -72,12 +72,12 @@ export const NOBODY = { id: "nobody", name: "Avrum", emoji: "🤷", color: "#607
 /** What the one at the door says. {g} the guy · {k} the keeper · {v} the guy who has the guy. */
 export const SAY = {
     ok: ["{g}? OUR {g}? Why didn't you say so? *something opens*", "You're {g}'s girl! Come in, come in. Not you, sir. HER.", "{g} called you 'the only serious person in the city.' Sit."],
-    never: ["{g}. Fine. What's his wife's name? …Take your time. …So you don't know {g}.", "I know a {g}. HE doesn't know YOU. I just asked him. He's right there.", "Everybody knows {g}! What does he look like? …'Regular'? {g}?!"],
-    cold: ["I called {g}. He says you're very nice. That's not a favor. That's a review.", "{g} says hello back. That's all he says. Hello isn't a permit."],
-    twice: ["{g}? Again? He's not a bus. You don't take him twice.", "I called {g}. He was quiet for a long time. Then he said, 'AGAIN?'"],
+    never: ["{g}. Fine. What's {g}'s mother's name? …Take your time. …So you don't know {g}.", "I know a {g}. {g} doesn't know YOU. I just asked. Over there, by the plant.", "Everybody knows {g}! What does he look like? …'Regular'? {g}?!"],
+    cold: ["I called {g}. 'Very nice girl,' I hear. That's not a favor. That's a review.", "{g} says hello back. That's all. Hello isn't a permit."],
+    twice: ["{g}? Again? {g} isn't a bus. You don't take {g} twice.", "I called {g}. It was quiet for a long time. Then I heard, 'AGAIN?'"],
     feud: ["{g}?! You come in here and say {g}?! I haven't spoken to {g} since the business with the thing!", "In this room we don't say {g}. Now I have to wash the desk."],
-    wrong: ["{g}'s a good guy. He's not the guy.", "{g}? What does {g} have to do with this?"],
-    sour: ["I called {g}. He said 'Who?' and hung up. He KNOWS who.", "{g} says he never heard of you. He said it for ten minutes."],
+    wrong: ["{g}'s a good person. The wrong good person.", "{g}? What does {g} have to do with this?"],
+    sour: ["I called {g}. 'Who?' And a click. {g} KNOWS who.", "{g} never heard of you. I heard about it for ten minutes."],
 };
 /** …and the guy himself, when it wasn't his door. */
 export const VIA = ["I'm not the guy. I'm the guy who has the guy. Talk to {v}.", "Not me. {v}. Don't say I sent you. Say {v}'s OTHER friend sent you.", "For that you need {v}. {v} doesn't know it yet."];
@@ -91,7 +91,7 @@ export const RING = {
     coming: ["Good. Bring your hands.", "I knew it. I told everybody. Come."],
     later: ["One minute? In THIS country? Fine. I'll sit on it. It's a figure of speech. I'm sitting on it.", "Next in line! Mazel tov. I'll hold it up with my head."],
     wrong: ["Wrong number. …I see. …I'm looking at your PICTURE on my phone, Lulu.", "I hear the line. I hear the kettle. I hear GEULA. Wrong number, she says."],
-    nag: ["It's {g}. I'm still here. So is IT.", "It's {g}. My neighbor asked who I'm waiting for. I didn't say. He guessed.", "It's {g}. I'm not calling to say anything. I'm calling so you'll know I'm not saying anything."],
+    nag: ["It's {g}. I'm still here. So is IT.", "It's {g}. My neighbor asked who I'm waiting for. I didn't say. The whole building guessed.", "It's {g}. I'm not calling to say anything. I'm calling so you'll know I'm not saying anything."],
     gaveUp: "It's {g}. Somebody else came. A stranger. She was very nice. That's all. Be well.",
     mid: ["\"{g}! Not NOW!\"", "\"Of course he's calling. Of course NOW.\""],
 };
@@ -103,8 +103,8 @@ export const DONE = {
 };
 /** How things stand, for 📞 Contacts (his face and one sentence; never a count). */
 export const ROW = { title: "People you know there", sub: "Somebody always has a guy",
-    owes: "{g} owes you one. He'll say so himself.", debt: "{g} opened a door for you. He's waiting for you to come.",
-    sour: "{g} isn't speaking to you. Do something for him.", even: "You and {g} are even.", met: "You've met. That's all it is, so far." };
+    owes: "{g} owes you one. You'll hear about it.", debt: "{g} opened a door for you, and is waiting for you to come.",
+    sour: "{g} isn't speaking to you. Somebody should do something nice.", even: "You and {g} are even.", met: "You've met. That's all it is, so far." };
 /** Bubbe has an opinion (home, 📱). */
 export const BUBBE = { zvika: "ZVIKA? With the board? He proposed to my cousin in 1961. With a DICE. She said no. She still has the dice.",
     moti: "A guide? Moti? He once took my friend Pesha around the wrong CITY for an hour. She bought a magnet anyway. A good guide.",

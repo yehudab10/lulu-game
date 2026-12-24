@@ -65,7 +65,7 @@ function build(rt) {
     rt.hot({ id: "sit", x: CHAIR.x - 0.1, z: CHAIR.z + 1.5, r: 1.5, label: "🪑 Sit down", enabled: () => !d.closed && !d.C, action: r => meal(r) });
     rt.hot({ id: "moshiko", x: 0.9, z: -3.1, r: 1.5, who: "moshiko", label: () => (d.closed ? "Talk to Moshiko" : "🍽️ Ask for lunch"), enabled: () => !d.C && Math.hypot(rt.byId.moshiko.p.obj.position.x - 0.9, rt.byId.moshiko.p.obj.position.z + 4) < 1, action: r => meal(r) });
     if (d.closed) rt.hot({ id: "shut", x: 6.2, z: 2.2, r: 1.5, who: "moshiko", label: "Talk to Moshiko", action: r => r.say(WHO.moshiko.name, L.shut, as(r, "moshiko")) });
-    rt.hot({ id: "milk", x: MILK.x + 1.4, z: MILK.z, r: 1.4, who: "mazal", label: "🥛 The Milk", enabled: () => !d.closed, action: milk });
+    rt.hot({ id: "milk", x: MILK.x + 1.4, z: MILK.z, r: 1.4, who: "mazal", label: "🥛 Ask for The Milk", enabled: () => !d.closed, action: milk });
     rt.hot({ id: "tea", x: RUG.x - 1.0, z: RUG.z + 0.7, r: 1.6, who: "salim", label: "🫖 Sit with Salim", enabled: () => !d.C, action: tea });
     rt.hot({ id: "camel", x: CAMEL.x - 0.1, z: CAMEL.z + 1.5, r: 1.6, label: "🐪 Say hello to Madam", enabled: () => !d.C, action: hello });
     rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: () => (ctx.sherut && ctx.sherut.rest && ctx.sherut.rest() ? "🕯️ THE VAN IS RESTING" : L.van), action: go2 });
@@ -81,7 +81,7 @@ function build(rt) {
 /** Where to? The driver by the van (a car of hers when the rental brought her: features/rental). */
 async function go2(rt) { if (ctx.rental && ctx.rental.leave101 && ctx.rental.leave101(rt)) return; if (rt.data.owe > 0) await beforeLeave(rt); if (!rt.disposed && ctx.sherut) await ctx.sherut.ask(); }
 
-// ── 🥛 The Milk: bite the corner, hold ✋ to squeeze, let go before it bursts ──
+// ── 🥛 Ask for The Milk: bite the corner, hold ✋ to squeeze, let go before it bursts ──
 async function milk(rt) {
     const d = rt.data, P = as(rt, "mazal"), name = WHO.mazal.name; if (ctx.rental && ctx.rental.milk101 && await ctx.rental.milk101(rt, P)) return; if (rt.disposed) return; const i = await rt.choose(name, L.milk[S.drank ? 1 : 0], L.milkRows(PRICE.milk, S.milk).concat("Not now"), P); if (rt.disposed || i < 0 || i > 1) return;
     if (!rt.pay(PRICE.milk)) return rt.say(name, L.milkPoor, P);

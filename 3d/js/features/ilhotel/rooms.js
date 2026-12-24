@@ -227,7 +227,11 @@ function lobbyBuild(rt) {
     rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
     rt.hot({ id: "ilBuffet", x: BUF.x - 1.2, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
     rt.hot({ id: "ilPiano", x: PIANO.x + 1.4, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
-    rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, action: r => r.leave() });
+    // (ci/il-office: Shimon of the King Dovid has a favor to ask, or owes her one — features/guys)
+    rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, async action(r) {
+        const G = P.id === "jerusalem:kingdovid" && ctx.guys && ctx.guys.biz ? ctx.guys : null, fav = G && G.biz("shimon"), hi = G ? G.greet("shimon") : "", o = { emoji: "🚪", color: "#8D1B1B", person: r.byId.doorman }; if (!fav && !hi) return r.leave();
+        const i = await r.choose("Shimon (the doorman)", hi || "Going out, madam?", fav ? ["Go out", fav.label] : ["Go out"], o); if (r.disposed) return; if (fav && i === 1) { if (await fav.act({ say: r.say.bind(r), choose: r.choose.bind(r), o }) && !r.disposed) r.leave(); return; } if (i === 0) r.leave();
+    } });
     rt.every(9, 16, r => { const L = (I.lines && I.lines.guests) || []; if (L.length && !r.busy) r.bubble(pick(L), r.lulu.obj, 3.2); }, { first: 7 });
     rt.every(14, 22, r => { const L = (I.lines && I.lines.doorman) || []; if (L.length && d.door) r.bubble(pick(L), d.door.p.obj, 3); }, { first: 4 });
     if (sh) rt.every(10, 16, r => r.bubble(pick(["Shabbat shalom!", "Gut Shabbos!", "Kids — NOT in the elevator!", "Who took my seat? I was sitting here since 1987."]), r.lulu.obj, 2.6), { first: 3 });
