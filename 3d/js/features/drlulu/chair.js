@@ -12,6 +12,7 @@ import { wear } from "./face.js";
 import { CHAIR } from "./words.js";
 
 export const CH = { x: -2.2, z: 0.85, y: 0.1 }, HINT = "Pull the face till it's the picture", HINT_PAD = "Hold and pull the face till it's the picture";
+const WIDE = { chin: 0.35, top: 0.42, hair: 0.6, smile: 0.12 };      // how far to each side of its middle a place can be taken
 const pick = a => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), H3 = [0, 0, 0];
 
@@ -41,7 +42,7 @@ export async function shape(rt, c, q, F, o = {}) {
     const pic = o.card === false ? null : canvasPlane(rt.set, 0.44, 0.55, () => { }, { px: 280, lit: true }); let shot = null;
     if (pic) { shot = (o.snap || photograph)(rt, o.photo || c, want); pic.redraw && 0; const m = pic.mesh.material, tex = new THREE.CanvasTexture(shot); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; rt.own(tex); m.map = tex; if (m.emissiveMap) m.emissiveMap = tex; m.needsUpdate = true; rt.add(pic.mesh); pic.mesh.rotation.y = Math.PI; }
     const ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.036, 0.0075, 8, 24)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFFFFF", toneMapped: false, depthTest: false, transparent: true }))); ring.renderOrder = 9; ring.visible = false; rt.add(ring);
-    const S = { t: 0, z: null, side: 0, warm: 0, pulls: 0, went: 0, cur: { x: 0.35, y: -0.2 }, pad: false, down: false, over: 0, said: {}, sayT: 0, sneeze: c.sneeze ? 7 + c.sneeze * 16 : 0, ah: 0, quit: false, tap: 0, press: false, last: null, f, want, F, look: new THREE.Vector3(), dirty: true, squeak: 0 };
+    const S = { zones, t: 0, z: null, side: 0, warm: 0, pulls: 0, went: 0, cur: { x: 0.35, y: -0.2 }, pad: false, down: false, over: 0, said: {}, sayT: 0, sneeze: c.sneeze ? 7 + c.sneeze * 16 : 0, ah: 0, quit: false, tap: 0, press: false, last: null, f, want, F, look: new THREE.Vector3(), dirty: true, squeak: 0 };
     rt.data.clay = S; q.p.idleOn = false; const staged = rt.staged; rt.staged = true;
     const mouth = new THREE.Object3D(); rt.add(mouth);
     const C = new THREE.Vector3(), from = new THREE.Vector3(), look = new THREE.Vector3(); headWorld(F, [0, 0.05, 0], C); const rad = F.frame.r;
@@ -56,13 +57,14 @@ export async function shape(rt, c, q, F, o = {}) {
     rt.camFn = lens;
     // ── the finger ──
     const holds = {}, spotOf = z => { holdAt(z, shown, H3); (holds[z] || (holds[z] = { u: [0, 0, 0], v: new THREE.Vector3(), p: new THREE.Vector3() })).u = H3.slice(); headWorld(F, H3, holds[z].v); holds[z].p.copy(holds[z].v).project(cam); return holds[z]; };
-    /** The place nearest to a point of the screen (px), or null when that's nobody's face. */
-    const near = (x, y) => { let b = null, bd = 0.62; for (const z of zones) { const h = spotOf(z), d = Math.hypot((h.p.x + 1) / 2 * innerWidth - x, (1 - h.p.y) / 2 * innerHeight - y) * S.perPx * (/brow|smile/.test(z) ? 0.85 : 1); if (d < bd) { bd = d; b = z; } } return b; };
-    const grab = (z, ux) => { S.z = z; S.side = /brow/.test(z) ? cl((ux - holds[z].u[0]) * (/L$/.test(z) ? -1 : 1) / 0.215, -1, 1) : ux < 0 ? -1 : 1; S.went = 0; S.squeak = 0; tone(190, 0.09, "sine", 0.09, 240); if (rt.lulu.act && S.pulls === 0) say(pick(CHAIR.sit)); };
-    const move = (dx, dy) => { const w = pull(f, S.z, dx, dy, S.side, 1 + S.warm * 0.9); S.went += w; S.dirty = true; if ((S.squeak += w) > 0.22) { S.squeak = 0; tone(150 + 260 * Math.random(), 0.07, "sine", 0.07, 120 + 300 * Math.random()); noise(0.05, 0.03, 700); } };
+    /** The place nearest to a point: at(h) → [dx, dy] from a hold, in head units. The chin, the forehead and the hair are broad: they can be taken by an end. null = nobody's face. */
+    const nearest = (at, max) => { let b = null, bd = max; for (const z of zones) { const [x, y] = at(spotOf(z)), d = Math.hypot(Math.max(0, Math.abs(x) - (WIDE[z] || 0)), y) * (/brow|smile/.test(z) ? 0.85 : 1); if (d < bd) { bd = d; b = z; S.rel = x; } } return b; };
+    const near = (x, y) => nearest(h => [(x - (h.p.x + 1) / 2 * innerWidth) * S.perPx, -(y - (1 - h.p.y) / 2 * innerHeight) * S.perPx], 0.62), nearCur = () => nearest(h => [S.cur.x - h.u[0], S.cur.y - h.u[1]], 0.7);
+    const grab = z => { S.z = z; S.side = /brow/.test(z) ? cl(S.rel * (/L$/.test(z) ? -1 : 1) / 0.215, -1, 1) : Math.abs(S.rel) < 0.17 ? 0 : S.rel < 0 ? -1 : 1;      // (taken in the middle: whichever way she pulls, it gets wider)
+        S.went = 0; S.squeak = 0; tone(190, 0.09, "sine", 0.09, 240); if (rt.lulu.act && S.pulls === 0) say(pick(CHAIR.sit)); };
+    const move = (dx, dy) => { if (!S.side && !/[LR]$/.test(S.z) && dx) S.side = dx < 0 ? -1 : 1; const w = pull(f, S.z, dx, dy, S.side, 1 + S.warm * 0.9); S.went += w; S.dirty = true; if ((S.squeak += w) > 0.22) { S.squeak = 0; tone(150 + 260 * Math.random(), 0.07, "sine", 0.07, 120 + 300 * Math.random()); noise(0.05, 0.03, 700); } };
     const drop = () => { if (!S.z) return; if (S.went > 0.05) { S.pulls++; const k = S.z.replace(/[LR]$/, ""); if (!S.said[k] && CHAIR.pull[k] && S.sayT < S.t) { S.said[k] = 1; say(pick(CHAIR.pull[k])); } tone(300, 0.06, "sine", 0.06, 170); if (ctx.G && /^(Hold and p|P)ull the face/.test(ctx.G.hint || "")) ctx.G.hint = ""; } S.z = null; };
-    const ux = x => (x - (cx() + 1) / 2 * innerWidth) * S.perPx, cx = () => _w.copy(C).project(cam).x;
-    const pd = e => { if (S.over || ctx.dialogOpen || (e.target && e.target.closest && e.target.closest("button"))) return; const z = near(e.clientX, e.clientY); if (!z) return; S.down = true; S.pad = false; S.last = [e.clientX, e.clientY]; grab(z, ux(e.clientX)); e.preventDefault(); e.stopPropagation(); };
+    const pd = e => { if (S.over || ctx.dialogOpen || (e.target && e.target.closest && e.target.closest("button"))) return; const z = near(e.clientX, e.clientY); if (!z) return; S.down = true; S.pad = false; S.last = [e.clientX, e.clientY]; grab(z); e.preventDefault(); e.stopPropagation(); };
     const pm = e => { if (S.over) return; if (!S.down) { if (e.pointerType === "mouse") { S.hover = near(e.clientX, e.clientY); S.pad = false; } return; } if (S.z) move((e.clientX - S.last[0]) * S.perPx, -(e.clientY - S.last[1]) * S.perPx); S.last = [e.clientX, e.clientY]; e.stopPropagation(); };
     const pu = () => { if (S.down) { S.down = false; drop(); } };
     const EV = [["pointerdown", pd], ["pointermove", pm], ["pointerup", pu], ["pointercancel", pu]]; for (const [n, h] of EV) addEventListener(n, h, true);
@@ -76,7 +78,7 @@ export async function shape(rt, c, q, F, o = {}) {
             const mx = input.moveX || 0, my = input.moveY || 0, on = Math.hypot(mx, my) > 0.15, held = !!input.interactHeld;
             if (!S.over && !S.down) {
                 if (on || held) S.pad = S.pad || on;
-                if (S.pad && held) { if (!S.z && !S.press) { let b = null, bd = 0.7; for (const z of zones) { const h = spotOf(z), d = Math.hypot(h.u[0] - S.cur.x, h.u[1] - S.cur.y); if (d < bd) { bd = d; b = z; } } S.press = true; S.tap = S.t; if (b) grab(b, S.cur.x); } if (S.z && on) { move(mx * dt * 0.62, -my * dt * 0.62); S.cur.x = holds[S.z].u[0]; S.cur.y = holds[S.z].u[1]; } }
+                if (S.pad && held) { if (!S.z && !S.press) { const b = nearCur(); S.press = true; S.tap = S.t; if (b) grab(b); } if (S.z && on) { move(mx * dt * 0.62, -my * dt * 0.62); S.cur.x = holds[S.z].u[0]; S.cur.y = holds[S.z].u[1]; } }
                 else { if (S.z) { const quick = S.t - S.tap < 0.3 && S.went < 0.03; drop(); if (quick && S.pulls > 0) S.finish = true; } S.press = false; if (S.pad && on) { S.cur.x = cl(S.cur.x + mx * dt * 1.5, -1.35, 1.35); S.cur.y = cl(S.cur.y - my * dt * 1.5, -1.5, 1.6); } }
             }
             // warm hands
@@ -88,7 +90,7 @@ export async function shape(rt, c, q, F, o = {}) {
             let move_ = 0; for (let i = 0; i < N; i++) { vel[i] += (f[i] - shown[i]) * 420 * Math.min(dt, 0.033); vel[i] *= Math.exp(-dt * 17); shown[i] = cl(shown[i] + vel[i] * Math.min(dt, 0.033), -1.12, 1.12); move_ += Math.abs(vel[i]) * 0.02 + Math.abs(f[i] - shown[i]); }
             if (S.dirty || move_ > 0.004) { F.set(shown, o.rows || 1); S.dirty = false; }
             // her hand, and the ring that says where it would take hold
-            const z = S.z || (S.over ? null : S.pad ? (() => { let b = null, bd = 0.7; for (const k of zones) { const h = spotOf(k), d = Math.hypot(h.u[0] - S.cur.x, h.u[1] - S.cur.y); if (d < bd) { bd = d; b = k; } } return b; })() : S.hover);
+            const z = S.z || (S.over ? null : S.pad ? nearCur() : S.hover);
             ring.visible = !!z; if (z) { const h = spotOf(z); ring.position.copy(h.v); ring.position.z -= 0.03; ring.scale.setScalar(S.z ? 0.8 : 1 + Math.sin(S.t * 6) * 0.07); ring.material.color.setRGB(1, 1 - S.warm * 0.55, S.z ? 0.35 : 1); }
             const hp = z && spotOf(z).v, B = S.h || (S.h = { x: C.x - 0.35, y: C.y - 0.35, z: C.z - 0.3, w: 1, lean: 0.12, left: true }), e = 1 - Math.exp(-dt * 12); if (hp) { B.x += (hp.x - 0.03 - B.x) * e; B.y += (hp.y - B.y) * e; B.z += (hp.z - 0.05 - B.z) * e; } else { B.x += (C.x - 0.33 - B.x) * e * 0.4; B.y += (C.y - 0.4 - B.y) * e * 0.4; B.z += (C.z - 0.3 - B.z) * e * 0.4; } B.w = S.over ? Math.max(0, B.w - dt * 3) : 1; rt.lulu.hand = B;
             if (S.over) return (S.over += dt) > 0.35;

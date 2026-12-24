@@ -58,8 +58,8 @@ export function bend(tag, x, y, z, f, out) {
 }
 /** A point on an eyebrow: s = −1 | 1, t = −1 (toward the middle) … 1 (outside), row = 0 the real one, 1… the ones that were sold with it. → out (its middle line) */
 export function brow(s, t, row, f, out) {
-    const i = s < 0 ? 6 : 8, h = (f[i] * (1 - t) + f[i + 1] * (1 + t)) / 2, x = s * (0.4 + t * 0.215), y = 0.375 + (1 - t * t) * 0.05 + h * 0.17 * (h > 0 ? 1 : 0.55) + row * 0.17;
-    bend(TAG.skin, x, Math.min(y, 0.9), front(x, Math.min(y, 0.9)), f, out); out[2] += 0.035; return out;
+    const i = s < 0 ? 6 : 8, h = (f[i] * (1 - t) + f[i + 1] * (1 + t)) / 2, x = s * (0.4 + t * 0.215), y = 0.375 + (1 - t * t) * 0.05 + h * 0.17 * (h > 0 ? 1 : 0.55) + row * 0.15;
+    bend(TAG.skin, x, Math.min(y, 0.9), front(x, Math.min(y, 0.9)), f, out); out[2] += 0.035 + (row ? 0.1 + row * 0.03 : 0); return out;      // (the ones nobody asked for go on over the hair)
 }
 /** Where a hand takes hold of each place (the finger goes to the nearest one). */
 const AT = { chin: [0, -0.97, 0.35, 0], earL: [-1.05, 0, 0, 2], earR: [1.05, 0, 0, 2], top: [0, 0.6, 0.75, 0], cheekL: [-0.72, -0.28, 0.6, 0], cheekR: [0.72, -0.28, 0.6, 0], hair: [0, 1.12, 0.2, 1], smile: [0, -0.447, 0.95, 3] };

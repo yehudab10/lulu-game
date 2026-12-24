@@ -13,6 +13,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { models } from "../../models.js";
+import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { canvasPlane, tone } from "../interiors/fx.js";
 import "../evil/index.js";
@@ -61,7 +62,7 @@ Object.assign(FACES, {
     comes(r) { if (r.askHide) { r.askHide = 0; return "hide"; } const id = (r.back || []).shift(); return id && byId(id) ? "f" + id : r.seenVisits % FACES.visitors.length; },
     /** Whoever came back has the face she gave them. */
     whoIs(v) {
-        if (v === "hide") return { key: "npcMan", name: "Two men with a photograph", colors: { Top: "#424242", Bottom: "#212121", Hair: "#212121" }, emoji: "🖼️", open: "Afternoon. We're looking for this man. He owes us money, a ladder, and an apology.", talk: looking };
+        if (v === "hide") return { key: "npcMan", name: "Two men with a photograph", colors: { Top: "#424242", Bottom: "#212121", Hair: "#212121" }, emoji: "🖼️", open: "Afternoon. We're looking for this man. He owes us money, a ladder, and an apology.", talk: looking, dress: p => { const q = spawnPerson("npcMan", { colors: { Top: "#4E342E", Bottom: "#212121", Hair: "#5D4037" } }), u = p.update.bind(p); q.obj.position.set(0.72, 0, -0.18); q.obj.rotation.y = -0.25; p.obj.add(q.obj); p.update = (dt, o) => { q.update(dt, {}); return u(dt, o); }; } };
         if (typeof v !== "string" || v[0] !== "f") return null; const row = byId(+v.slice(1)); if (!row) return null; const c = person(row);
         return { key: c.key, name: c.name, colors: c.colors, emoji: "😤", open: ({ bad: "Look at me. No. LOOK at me. My own dog asked for identification.", drop: "It's coming DOWN, Doctor! I've got it in a scarf! What did you put in this, SOUP?" })[c.mood] || "It's not what I showed you. I showed you a picture. This is… a different picture.", dress: p => wear(p, c.f, { rows: c.rows, colors: c.colors, template: models[c.key] }) };
     },
@@ -149,5 +150,5 @@ ctx.drlulu = {
     get on() { return live() && SWITCH.faces !== false; },
     wear: (p, f, o = {}) => wear(p, typeof f === "string" ? C.unpack(f) : f, o), make: C.make, pack: C.pack, unpack: C.unpack,
     faces: () => out().map(person),
-    debug: { S, R, C, FACES, STORY, CH, DBG, person, guest, next, shape, photograph, headWorld, keep, out, wear, walkers: null },
+    debug: { S, R, C, FACES, STORY, CH, DBG, person, byId, guest, next, shape, photograph, headWorld, keep, out, wear, walkers: null },
 };
