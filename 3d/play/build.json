@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "ce7f36f6667b26d9",
+ "key": "d3e16933581b2d75",
  "builds": [
   {
-   "at": 1798100854419,
+   "at": 1798101123239,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.c755946f01.js",
@@ -34,7 +34,7 @@
     "world-index.c69cc94ae7.js",
     "town-life.6246eeb7b9.js",
     "manhattan-data.1de0bb19d6.js",
-    "deadsea-layout.87fc0f0345.js",
+    "deadsea-layout.05d4af4e36.js",
     "rides-common.00ca33efd5.js",
     "community-help.f0f7f59155.js",
     "homes-crowd.fb6ad1c93f.js",
@@ -71,8 +71,8 @@
     "abroad-region.3a06681196.js",
     "jerusalem-clock.8eff67ddb4.js",
     "sherut-index.0bc4158778.js",
-    "ilhotel-data.52b6a76596.js",
-    "sem-index.b56b4c8642.js",
+    "ilhotel-data.81e48f4d13.js",
+    "sem-index.33eb9f8e2d.js",
     "highlife-index.d02595a182.js",
     "farm-animals.0b1a0fa410.js",
     "tamper-rules.beea673949.js",
@@ -126,12 +126,12 @@
     "bigshot-state.6263f946fc.js",
     "misrad-lines.d704238f7e.js",
     "app.50d18a30b2.js",
-    "pieces.6852d47bed.js",
-    "phone.225d9e633c.js",
-    "main.26c5b95cd1.js",
-    "rooms.540eebdac4.js",
     "names.e4d6ab168e.js",
-    "net.45bf7febb2.js"
+    "rooms.540eebdac4.js",
+    "net.45bf7febb2.js",
+    "phone.225d9e633c.js",
+    "pieces.6852d47bed.js",
+    "main.26c5b95cd1.js"
    ]
   },
   {

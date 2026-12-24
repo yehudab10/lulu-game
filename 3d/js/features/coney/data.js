@@ -63,7 +63,7 @@ export const STAND = {
         cold: { name: "Lemonade", price: 4, boost: "coffee", mins: 6, bites: 3 },
     },
     bite: 2.6,          // s between bites while she holds it
-    hello: ["Next! That's you, pink hair. What are we having?", "Hungry? Good. Skinny? Not on my boardwalk.", "I heard your stomach from the clock. Talk to me."],
+    hello: ["Next! That's you, pink shoes. What are we having?", "Hungry? Good. Skinny? Not on my boardwalk.", "I heard your stomach from the clock. Talk to me."],
     busy: ["Finish what's in your hand first, sweetheart. I'm not going anywhere."],
     serve: { frank: ["One with everything. If a gull asks, you never met me."], knish: ["Square. The way they're supposed to be. Careful, it's lava."], hot: ["Two hands. Blow on it. You're blue."], cold: ["Extra ice. It's free, it's ice."] },
     broke: ["You're short, sweetheart. Go find your purse, I'll find you a bun."],

@@ -63,7 +63,7 @@ export const PAPER = {
 };
 export const GUARD = {
     name: "Shuka (the lifeguard)",
-    far: ["📣 “LADY WITH THE PINK HAIR! You have left the beach! The beach is BEHIND you!”", "📣 “PINK! That's far enough! Past the buoy is just more of the same!”"],
+    far: ["📣 “LADY IN THE TURQUOISE! You have left the beach! The beach is BEHIND you!”", "📣 “TURQUOISE! That's far enough! Past the buoy is just more of the same!”"],
     paper: ["📣 “MISS! Finish the article and COME BACK!”"],
     rope: ["📣 “Hold the rope! Don't help! When people help, it takes longer!”"],
     stand: ["📣 “DON'T STAND! Nobody has ever stood!”"],
