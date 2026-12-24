@@ -5,6 +5,7 @@ const H = require("../lib/hungry.js");
 module.exports = Object.assign(H.setup("hungry"), {
   async run(t) {
     const { g, D, HG, RT, B, W, snap, tapDlg, err, until, inside, stage, out, Z, Z2, near } = await H.start(t);
+    t.check("the house is a place in the list of the vanished from the first moment", await g(`!!ctx.gone.place("seconds")`));
     // ── on the street ──
     await near(); await t.until(`${W}ctx.hungry.debug.street.p`, "Mr. Swain", 30000); await near(); await t.frames(6); const lab = await g(`ctx.foot.spots().filter(s => s.short === "DINNER").map(s => { try { return s.pos() ? s.label() : ""; } catch (e) { return ""; } }).join()`); t.check("Mr. Swain stands by the pizza place with a dome", /Swain/.test(lab), lab);
     await g(`(${HG}.fast = true, ${HG}.test = { sit: true, take: 0, hold: true }, ctx.foot.spots().find(s => s.short === "DINNER").act(), true)`); if (!await until(`${W}ctx.state === "interior" && !!${W}${RT} && !!${W}${B}`, "she says yes, and she's in", 60000)) return;
@@ -20,6 +21,6 @@ module.exports = Object.assign(H.setup("hungry"), {
     if (!await until(`!${W}ctx.hungry.cur`, "the envelope", 60000)) return; await out(); const c1 = await g(`L3.wallet.coins`), L1 = await g(`ctx.hungry.last`); t.check("home with the envelope", c1 >= 690 && c1 < 760 && L1.how === "interval" && L1.gone.length === 3 && new Set(L1.gone.map(x => x.how)).size === 3, c1 + JSON.stringify(L1.gone)); t.check("music and light are the world's again", await t.L(`!document.body.classList.contains("lulu-interior")`));
 
     // ── the day after; one envelope a save ──
-    await g(`(${D}.newDay(1), ${D}.newDay(2), true)`); t.check("the paper, the house, Ima", await g(`${D}.LOG.filter(l => l.k === "text").length`) >= 3); await stage("after", { gone: Z2 }); await until(`!${W}ctx.hungry.cur`, "again", 60000); await out(); t.check("no second envelope", await g(`L3.wallet.coins`) <= c1, String(await g(`L3.wallet.coins`))); t.check("nothing threw", !await g(`${D}.err()`), String(await g(`${D}.err()`)));
+    await g(`(${D}.newDay(1), ${D}.newDay(2), true)`); { const G = await g(`ctx.gone.all("hungry").map(e => [e.id, e.place])`); t.check("the list knows them: two still at dinner, Mr. Zelnik out by a door that opens his way", G.length === 3 && G.filter(e => e[1] === "seconds").length === 2 && G.some(e => e[0] === "hungry:zelnik" && e[1] !== "seconds"), JSON.stringify(G)); } t.check("the paper, the house, Ima", await g(`${D}.LOG.filter(l => l.k === "text").length`) >= 3); await stage("after", { gone: Z2 }); await until(`!${W}ctx.hungry.cur`, "again", 60000); await out(); t.check("no second envelope", await g(`L3.wallet.coins`) <= c1, String(await g(`L3.wallet.coins`))); t.check("nothing threw", !await g(`${D}.err()`), String(await g(`${D}.err()`)));
   },
 });

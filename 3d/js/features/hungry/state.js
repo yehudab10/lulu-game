@@ -21,14 +21,21 @@ export const isRich = () => { try { return !!(ctx.power && ctx.power.on && ctx.p
 export function begin() { S.cur = { step: "arrive", seed: (Math.random() * 1e9) | 0, gone: [], trust: {}, soup: null, sp: null, vote: null }; S.n++; saveSoon(); note("begin", {}); emit("hungry:begin", {}); return S.cur; }
 
 const text = (from, emoji, msg, color) => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${emoji} ${from}`, emoji, color, msg, thread: "hungry:" + from, title: from, need: true, dur: 4.6 }); } catch (e) { /* no phone */ } note("text", { from, msg }); };
+/** Our place in that list (at boot too: before features/gone looks whether everybody's place still exists). */
+export function ourPlace() { try { const G = ctx.gone; if (G && G.addPlace && !G.place("seconds")) G.addPlace("seconds", { name: "a dinner that isn't over", region: "us", room: true }); } catch (e) { /* no list */ } }
+/** Into the list of everybody who has vanished (features/gone): at the house (its own room, nobody stands there yet), or somewhere she can meet them. */
+function hide(c, place) {
+    if (!c || c.host) return; try { const G = ctx.gone; if (!G || !G.add) return; ourPlace();
+        G.add(Object.assign({ id: "hungry:" + c.id, name: c.name, key: c.key, colors: c.colors, by: "hungry", why: "Was excused from a dinner.", place }, place === "seconds" ? {} : NEWS.zelnikOut)); } catch (e) { console.warn("[hungry] gone", e); }
+}
 /** how: "interval" (she sat through the evening) · "excused" (the chute) · "left" (the coat). */
 export function settle(how) {
     const c = S.cur; if (!c) return; S.cur = null; S.last = { how, day: S.played, gone: c.gone, trust: c.trust, soup: c.soup, vote: c.vote, seed: c.seed }; if (how === "interval") S.ch = Math.max(S.ch, 1); if (how === "excused") S.back = S.played + 1;
     S.wait.push({ at: S.played + 1, how, zelnik: c.gone.some(g => g.id === "zelnik") && !S.told }); if (c.gone.length) S.told = 1; saveSoon();
-    for (const g of c.gone) { const p = byId(g.id); if (p.host) continue; try { if (ctx.gone && ctx.gone.add) ctx.gone.add({ id: "hungry:" + p.id, name: p.name, look: { key: p.key, colors: p.colors, wear: p.wear }, why: "excused from a dinner", by: "hungry", where: "dinner" }); } catch (e) { /* no list yet */ } }
+    for (const g of c.gone) hide(byId(g.id), "seconds");
     const kind = c.soup && c.soup.gave && c.soup.gave.length ? 1 : 0, saw = c.sp && c.sp.seen && c.sp.seen.length; try { if (ctx.react && ctx.react.did) ctx.react.did("hungry:" + how, { trusted: kind ? 1 : saw ? -1 : 0, wild: 1 }, ["gold"], "hungry"); } catch (e) { /* no react */ }
     const last = c.gone[c.gone.length - 1]; emit("stat", { id: "hungryEvenings", n: 1 }); emit("hungry:done", { how, n: c.gone.length, a: c.gone[0] ? byId(c.gone[0].id).short : "", b: last ? byId(last.id).short : "", gave: !!kind, own: !!(c.sp && c.sp.owned), planted: !!(c.sp && c.sp.where && !["lulu", "tray"].includes(c.sp.where)) }); note("done", { how });
 }
-function morning(w) { if (w.zelnik) text("The Midwood Shmooze", "🗞️", `${NEWS.zelnik.head}. ${NEWS.zelnik.say}`, "#37474F"); text(HOUSE.name, HOUSE.emoji, NEWS.house[w.how], HOUSE.color); text("Ima", "🥘", NEWS.ima[w.how], "#AD1457"); }
+function morning(w) { if (w.zelnik) hide(byId("zelnik"), "tlv-corn"); if (w.zelnik) text("The Midwood Shmooze", "🗞️", `${NEWS.zelnik.head}. ${NEWS.zelnik.say}`, "#37474F"); text(HOUSE.name, HOUSE.emoji, NEWS.house[w.how], HOUSE.color); text("Ima", "🥘", NEWS.ima[w.how], "#AD1457"); }
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
 export function newDay(d = today()) { if (S.day === d) return; if (S.day != null) S.played++; S.day = d; if (!holy()) { const due = S.wait.filter(w => w.at <= S.played); S.wait = S.wait.filter(w => w.at > S.played); for (const w of due.slice(-1)) morning(w); } saveSoon(); }

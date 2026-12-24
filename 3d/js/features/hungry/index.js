@@ -10,7 +10,7 @@
 import { ctx, on, setState } from "../../core/ctx.js";
 import { SWITCH, ROOM, CAST } from "./data.js";
 import * as R from "./rules.js";
-import { S, LOG, F, live, holy, begin, settle, newDay, isHungry } from "./state.js";
+import { S, LOG, F, live, holy, begin, settle, newDay, isHungry, ourPlace } from "./state.js";
 import { HG, storyDebug } from "./story.js";
 import { WAYS, vanish } from "./vanish.js";
 import { street, talk, W } from "./street.js";
@@ -20,7 +20,7 @@ export function enter(at = null) {
     const I = ctx.interiors && ctx.interiors[ROOM]; if (!I || !live() || holy() || !S.cur) return false; let door = null; if (at) try { const n = ctx.world.road.nearest(at.x, at.z, ctx.car.s, {}); door = { id: ROOM, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; } catch (e) { /* no road here */ }
     if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(ROOM, door); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: ROOM, from: "foot" }); return true;
 }
-on("boot", () => { if (SWITCH.on) { street(); try { if (ctx.pins && ctx.pins.add) ctx.pins.add({ id: "hungry:swain", name: "Mr. Swain, with a silver dome", icon: "🍽️", cat: "town", town: "midwood", spot: "pizza", sub: "a dinner, if you're hungry" }); } catch (e) { /* no map */ } } });
+on("boot", () => { if (SWITCH.on) { ourPlace(); street(); try { if (ctx.pins && ctx.pins.add) ctx.pins.add({ id: "hungry:swain", name: "Mr. Swain, with a silver dome", icon: "🍽️", cat: "town", town: "midwood", spot: "pizza", sub: "a dinner, if you're hungry" }); } catch (e) { /* no map */ } } });
 
 ctx.hungry = {
     get on() { return live(); }, enter, get cur() { return S.cur ? JSON.parse(JSON.stringify(S.cur)) : null; }, get last() { return S.last; }, get chapter() { return S.ch; },

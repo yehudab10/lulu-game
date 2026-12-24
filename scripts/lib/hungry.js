@@ -1,7 +1,7 @@
 // The house called Seconds, for its tests (hungry, hungryways, hungryshots): into Midwood on foot, straight to a step, on until something is true.
 const path = require("path"), SHOTS = process.env.HUNGRY_SHOTS || "", UP = !!process.env.HUNGRY_UP;
 exports.SHOTS = SHOTS; exports.UP = UP;
-exports.setup = (name, shots = false) => ({ name, viewport: shots && UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, fast: !shots, query: "&enable=town,foot,interiors,hungry,lulu,ruckus,broadway",
+exports.setup = (name, shots = false) => ({ name, viewport: shots && UP ? { width: 390, height: 844 } : { width: 844, height: 390 }, fast: !shots, query: "&enable=town,foot,interiors,hungry,gone,lulu,ruckus,broadway",
   save2d: { totalCoins: 90, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.HUNGRY_TIER || (shots ? "medium" : "low") }, f: { meta: { tutorialDone: true } } } });
 exports.start = async function start(t, shots = false) {
     const SHOTS = shots, g = t.game, D = "ctx.hungry.debug", HG = `${D}.HG`, RT = `${HG}.rt`, B = `${RT}.data.hg`, W = "__lulu3d."; let n = 0;

@@ -87,6 +87,7 @@ export const L = {
 /** 🕵️ Paper, phone, Ima, after. */
 export const NEWS = {
     zelnik: { head: "NINE THOUSAND DOORS, NO ZELNIK", say: "The inventor of the left-handed door hasn't been home. Neighbors say the door was open. On the wrong side." },
+    zelnikOut: { newName: "Menashe Left", first: ["You! From the soup! …Shh. I'm Menashe Left now.", "They put me at a table that NEVER ENDS. Course nine, there was a door. It opened the wrong way. MY way.", "The others? Still eating. Don't tell them it's good here."], again: ["I sell corn. From the left.", "If you see a silver dome, you never saw me."] },
     ima: { interval: "You were out to dinner and you came home HUNGRY? What kind of a house is that? I'm bringing kugel. Who's Nochum?", excused: "Your sleeve smells like laundry and you have soup in a napkin. I'm not asking. I'm asking. What happened?", left: "Mrs. somebody says you left a dinner in the middle without a coat. You have a coat? You left a COAT?" },
     house: { interval: "Thank you for coming. Your chair misses you. Evening two is being laid.", excused: "You were excused. We hope you enjoyed being here. Did you enjoy it here? Please circle one: Yes.", left: "We have your coat. It isn't yours. We have it anyway." },
 };
