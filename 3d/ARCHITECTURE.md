@@ -7865,6 +7865,8 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
 - **The street** (`walkers.js`) uses the avenue's rows (`homes/avenue.js › rowsOf`); nobody appears inside the picture; nothing runs without a face she made.
 - **The boss** (`features/bossnap/play.js`) happens inside corporate's room: its people are borrowed (`ST.people[id].busy`) and given back in `finally`; his own `post` poses him after the engine does (sleep, nod, both arms aimed at
   two springs `N.A` / `N.B` in the plane in front of him, u right / v up in metres). Each thing to do is one `rt.runMode`; dialogs run between them. Filming: `ctx.bossnap.debug.play(rt, co)`, `asleep(co)`, `S.co = {}`.
+- **For two** (tests with two pages: `drlulupals`, `bossnaptwo`, `bossnapleft`; `scripts/lib/drlulupair.js`). Both games keep each player's own copy of the room and send only what the other can't work out: `pal.js` the face's twenty
+  letters; `duo.js` two hands, a step number, a count of coughs / nods, a digit a decision. `play.js › meet()` is the only waiting: both reach the step, or one is gone (5 s without a word) and `DUO.both()` is true from then on.
 - `ctx.drlulu.debug`: pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
 
 ## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)

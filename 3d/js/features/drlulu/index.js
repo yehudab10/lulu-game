@@ -7,7 +7,7 @@
 //    clay.js the twenty numbers, pure · face.js them on a real person · chair.js her hands · rules.js the money, pure · words.js every word · people.js who sits down + the three
 //    stories, pure · look.js the clinic drawn · walkers.js everybody she made, out in the avenue
 //
-//  Solo; nothing in Dina's mode; shut on Shabbos / Yom Tov (all evil's). `?drlulu=0` off (nobody sells it; an open one stays).
+//  Her own story in a place that's everybody's: net.js (others see her faces) · pal.js (a friend in the chair). Nothing in Dina's mode; shut on Shabbos / Yom Tov (all evil's). `?drlulu=0` off (nobody sells it; an open one stays).
 //  ctx.drlulu = { on, wear(person, face, o), make, pack, unpack, faces(), recognized(name) → 0…1, debug } · events drlulu:face { q, kind, name, v } · stats drFaces, drGood
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, emit } from "../../core/ctx.js";

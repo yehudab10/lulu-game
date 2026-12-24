@@ -1,8 +1,12 @@
 # ci/drlulu — DR. LULU, NO LICENSE + THE BOSS WON'T WAKE UP (roadmap 115; the shared plan is DARK.md)
 
+## One world (2026-12-24, the second landing)
+The clinic is a PLACE: one door for everybody (`SCHEMES.faces.fixed`, `front.js › fixed`), its sign up without a key. The faces she made ride on her update (`drlulu/net.js`: `d.dl` / `d.x.dl`, ≤ 2 × ~40 bytes, checked on arrival). A friend in the chair (`pal.js`, 👯 › Missions `drlulu.chair`; `d.x.dlo` / `dlg`; no coins; it washes off). The boss for two (`bossnap/duo.js`, `bossnap.two`; `d.x.bn` / `bv`; one envelope split, the asker's books, the friend keeps her turn). Whoever is left finishes alone. No relay change. Evil's schemes now also run in a group's open world (they were off in any group; a group's GAME still turns them off).
+
 ## HOOKS (for ci/weave and the others)
 **Events** `drlulu:face { q 0–1, v wow|good|ok|bad|awful, kind ""|hide|half|famous, name, fix }` · `bossnap:done { co, how love|fine|caught, picks, dinner, name, sir, company }` · evil's own for the shop: `evil:open|dial|end { id: "faces", … }`. **Stats** `drFaces`, `drGood`, `bossNaps`.
 **API** `ctx.drlulu { on, wear(person, face, { rows, colors, template }) → { set, drop }, make({ chin: [a, b], … }), pack, unpack, faces() → everybody out there: { id, name, key, colors, f, q, v, mood, days, kind } }` · `ctx.bossnap { on, sponsor → the company's name or null }`.
+**For two** events `drlulu:pal { with, q, role doctor|patient }` · `bossnap:helped { co, how, with }` · stat `drPals`.
 **Ends** Dr. Lulu: evil's five (raid, mob, sold, closed, sorry); her people keep their faces after all of them. Fleck: hidden / told on (`S.st.hide.told`), then `ctx.gone` id `drlulu:fleck`. Dr. Fine: matched (the Board backs off) / not. Goldie Glick: walks about as Lulu. The boss: loved it / puzzled / found out; a day later he has read it.
 **Saved** `lulu3dSave.f.drlulu { faces: [[id, seed, kind, 20 letters, rows, dial, day, q 0–100, met, sent]], n, good, best, st, coat }` · `f.bossnap { co: { <company>: { day, n, how, good } }, dinner, letter }` · the open shop is evil's `runs.faces`.
 **Charge** `FACES WITHOUT A LICENSE (CLAY)` (the town's, not federal). **Clothes** `dr_coat`.
@@ -19,7 +23,7 @@
 ## Hand-over (2026-12-24)
 Both slices are built, ON. Evil got small optional hooks for a scheme that brings its own things (ARCHITECTURE › Dr. Lulu); `lulu/npc.js` got `ownBake` (one person's own figure).
 ## Left
-- **Friends (DARK.md › one world):** both slices are solo; a friend beside her sees nothing broken. Next slice: 8 = a friend on the bench or in the chair (it washes off), her front seen by others; 10 = one is the arms, the other the voice.
 - The other branches' ends of the calls: a chin for the late Lulu (`ctx.drlulu.wear` works on lib_people grown-ups, not on Lulu's own model), `ctx.bossnap.sponsor` for the dinner, Nebech insuring the hands.
-- The boss with somebody else in the room (friends): solo, a friend sees him sitting there.
+- Two friends in one office who are NOT playing the meeting together: the watcher sees her friend walk about, but her own boss at his own desk (corporate's people are each screen's own).
+- The clinic has no life of its own for strangers: they see the front, the sign and the faces, not each other's customers.
 - A wide sheitel in clay reads as a bonnet; the times a face / a meeting takes in the benchmark are estimates.
