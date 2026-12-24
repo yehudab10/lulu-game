@@ -30,7 +30,7 @@ export async function soup(X) {
     const { rt, B } = X, T = B.T, gone = X.S.gone.map(g => g.id), O = R.order(gone), P = B.pot = pot(rt, B), w = B.waiters[0], wp = w.p.obj;
     for (const id of O) T.place(id, true); w.p.obj.visible = true; w.stunt = false;
     let cur = "edna"; const cart = { x: 3.2, z: 9.6 }, put = () => { P.g.position.set(cart.x, 0, cart.z); const s = Math.sign(cart.x) || 1; wp.position.set(cart.x + s * 0.05, 0, cart.z + 0.62); wp.rotation.y = Math.PI; }; put();
-    const view = (r, tall) => { const s = seatOf(cur), sd = Math.sign(s.x) || 1; return cur === "lulu" ? { eye: tall ? [-0.55, 2.35, -1.55] : [-1.15, 2.0, -1.25], look: tall ? [0.3, 0.72, 1.0] : [0.35, 0.8, 1.05], fov: tall ? 58 : 48 } : { eye: tall ? [-sd * 3.0, 2.9, s.z - 2.3] : [-sd * 2.6, 2.35, s.z - 2.0], look: [sd * 1.0, 0.95, s.z], fov: tall ? 62 : 48 }; };
+    const view = (r, tall) => { const s = seatOf(cur), sd = Math.sign(s.x) || 1; return cur === "lulu" ? { eye: tall ? [-0.35, 1.95, 3.15] : [-0.5, 1.6, 2.75], look: tall ? [0.32, 0.86, 0.6] : [0.36, 0.92, 0.5], fov: tall ? 56 : 46 } : { eye: tall ? [-sd * 3.0, 2.9, s.z - 2.3] : [-sd * 2.6, 2.35, s.z - 2.0], look: [sd * 1.0, 0.95, s.z], fov: tall ? 62 : 48 }; };
     X.film.shot(view, { inS: 0.7, rate: 2.2 }); await X.house(L.soup.rule);
     const go = async (id, s) => { cur = id; const [x, z] = cartAt(id), far = Math.sign(x) !== Math.sign(cart.x) || id === "lulu"; B.cartWalk = 1; X.tw(cart, { x, z }, far ? s * 1.3 : s, "inOut", put); await X.wait(far ? s * 1.3 : s); B.cartWalk = 0; };
     const b0 = R.before(gone), talk = new Set(["tannen", "edna", "malka", "lazer", "perel", "rivka"]); let left = R.POT;

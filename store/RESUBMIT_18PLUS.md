@@ -224,3 +224,7 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
+
+## 🍽️ A dinner called Seconds (roadmap 114)
+
+One plain sentence for the notes: "A cartoon dinner-party story for adults: strangers who owe money play polite table games in a mansion, losers disappear in silly ways (a silver dome, a rolled-up carpet) and turn out to be fine; nobody is hurt, there is no violence and no betting."

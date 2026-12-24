@@ -53,9 +53,9 @@ export function buildRoom(rt) {
     for (const [x, z, s] of [[-4.6, -9.6, 1], [4.4, -11.2, -1]]) { B("#5C2A45", x - 1.0, x + 1.0, 0.12, 0.44, z - 0.4, z + 0.4); B("#6E3453", x - 1.0, x + 1.0, 0.44, 0.95, s > 0 ? z - 0.45 : z + 0.25, s > 0 ? z - 0.25 : z + 0.45); for (const e of [-1, 1]) B("#6E3453", x + e * 1.0 - 0.12, x + e * 1.0 + 0.12, 0.12, 0.66, z - 0.42, z + 0.42); K.col("sofa" + x, x - 1.1, x + 1.1, z - 0.45, z + 0.45); }
     C(wood, BELL.x, BELL.z, 0.05, 0.22, 0, 0.95, 12); C(wood, BELL.x, BELL.z, 0.26, 0.26, 0.95, 1.0, 16); C(gold, BELL.x, BELL.z, 0.045, 0.16, 1.03, 1.2, 14); C(gold, BELL.x, BELL.z, 0.025, 0.025, 1.2, 1.29, 8); K.col("bell", BELL.x - 0.22, BELL.x + 0.22, BELL.z - 0.22, BELL.z + 0.22);
     // ── the doors' frame ──
-    K.group("door"); for (const s of [-1, 1]) B(gold, s * 1.2 - 0.1, s * 1.2 + 0.1, 0, 2.75, -D / 2, -D / 2 + 0.2); B(gold, -1.3, 1.3, 2.62, 2.8, -D / 2, -D / 2 + 0.22);
+    K.group("door"); B("#0B0A18", -1.6, 1.6, 0, 3, -D / 2 - 1.6, -D / 2 - 1.5); B("#0B0A18", -1.6, 1.6, -0.04, 0, -D / 2 - 1.6, -D / 2); for (const s of [-1, 1]) B("#0B0A18", s * 1.55 - 0.05, s * 1.55 + 0.05, 0, 3, -D / 2 - 1.6, -D / 2); for (const s of [-1, 1]) B(gold, s * 1.2 - 0.1, s * 1.2 + 0.1, 0, 2.75, -D / 2, -D / 2 + 0.2); B(gold, -1.3, 1.3, 2.62, 2.8, -D / 2, -D / 2 + 0.22);
     // ── chandeliers made of forks ──
-    K.group("service"); B("#241620", -W / 2, -W / 2 + 0.06, 0, 2.5, -10.1, -8.7); B(gold, -W / 2, -W / 2 + 0.1, 2.5, 2.6, -10.2, -8.6); for (const z of [-10.15, -8.65]) B(gold, -W / 2, -W / 2 + 0.1, 0, 2.5, z - 0.05, z + 0.05);
+    K.group("service"); B("#0A0508", -W / 2, -W / 2 + 0.06, 0, 2.5, -10.1, -8.7); B(gold, -W / 2, -W / 2 + 0.1, 2.5, 2.6, -10.2, -8.6); for (const z of [-10.15, -8.65]) B(gold, -W / 2, -W / 2 + 0.1, 0, 2.5, z - 0.05, z + 0.05);
     K.group("top"); for (const z of [-7.2, 5.1]) { C("#8C7A4A", 0, z, 0.02, 0.02, H - 1.5, H, 6); C(gold, 0, z, 0.72, 0.72, H - 1.56, H - 1.5, 22); for (let k = 0; k < 16; k++) { const a = k * 0.3927, x = Math.cos(a) * 0.72, zz = z + Math.sin(a) * 0.72; C("#E6E9EE", x, zz, 0.012, 0.012, H - 2.05, H - 1.5, 5); B("#E6E9EE", x - 0.045, x + 0.045, H - 2.12, H - 2.04, zz - 0.012, zz + 0.012); } }
     const n0 = (rt.built || []).length; K.bake(); const top = (rt.built || []).slice(n0).pop();
 
@@ -94,12 +94,16 @@ export function buildRoom(rt) {
     // ── light: low and warm at the table, brighter where they eat ──
     const S = rt.set; T.light0 = { hemi: S.hemi.intensity, sun: S.sun.intensity, fill: S.fill.intensity, key: S.keyLevel };
     T.main = rt.pointLight("main", "#FFD9A0", 30, 15, 1.4); T.main.position.set(0, 3.5, 5.1); T.gala = rt.pointLight("glass", "#FFDf9A", 26, 9, 1.4); T.gala.position.set(0, 4.7, G + 0.55); T.fire = rt.pointLight("fire", "#FF9447", 20, 13, 1.5); T.fire.position.set(W / 2 - 1.5, 1.2, FIRE.z);
+    /** Which half of the room the big light hangs over: the table, or the parlor. */
+    T.over = z => { T.main.position.set(0, z < 0 ? 4.1 : 3.5, z); };
     T.mood = k => { S.hemi.intensity = T.light0.hemi * (0.2 + 0.5 * k); S.sun.intensity = T.light0.sun * 0.25 * k; S.fill.intensity = T.light0.fill * (0.35 + 0.65 * k); S.keyLevel = T.light0.key * (0.12 + 0.5 * k); T.main.intensity = 30 * (0.25 + 0.75 * k); T.k = k; }; T.mood(1);
     /** Every flame in the house at once, theirs too. */
     T.dark = on => { T.I.flame.visible = !on; T.fl.visible = T.f2.visible = !on; T.fire.visible = T.gala.visible = !on; T.signK = on ? 0.05 : 1; for (const k of ["man", "woman"]) if (T.H[k]) T.H[k].group.visible = !on; };
     const fl = T.fl = new THREE.Mesh(own(new THREE.ConeGeometry(0.3, 0.75, 9)), own(new THREE.MeshBasicMaterial({ color: "#FFB04A", toneMapped: false }))); fl.position.set(W / 2 - 0.75, 0.6, FIRE.z); rt.add(fl); const f2 = T.f2 = new THREE.Mesh(own(new THREE.ConeGeometry(0.17, 0.5, 8)), own(new THREE.MeshBasicMaterial({ color: "#FFF0B0", toneMapped: false }))); f2.position.set(W / 2 - 0.86, 0.45, FIRE.z + 0.05); rt.add(f2);
     // the clock's face: five to eight
     T.clock = sign(rt, 0.62, 0.62, -W / 2 + 0.53, 2.25, CLOCK.z, Math.PI / 2, (g, w) => { const c = w / 2; g.fillStyle = "#4E2F22"; g.fillRect(0, 0, w, w); g.fillStyle = "#FFF6E0"; g.beginPath(); g.arc(c, c, w * 0.46, 0, 7); g.fill(); g.lineWidth = w * 0.03; g.strokeStyle = gold; g.stroke(); g.strokeStyle = "#2A1A20"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = w * 0.018; g.beginPath(); g.moveTo(c + Math.sin(a) * w * 0.36, c - Math.cos(a) * w * 0.36); g.lineTo(c + Math.sin(a) * w * 0.41, c - Math.cos(a) * w * 0.41); g.stroke(); } for (const [a, l, lw] of [[-Math.PI / 6, 0.33, 0.026], [Math.PI * 2 * (7 + 55 / 60) / 12, 0.22, 0.04]]) { g.lineWidth = w * lw; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(a) * w * l, c - Math.cos(a) * w * l); g.stroke(); } }, true, 256);
+
+    T.clock.mesh.name = "ClockOfTheSet";          // (features/alive hangs a clock with the right time in every room without one)
 
     // ── the people behind the glass ──
     T.H = crowd(rt, 13, "hungry"); T.eaters = []; const n = low() ? 9 : 14; for (let i = 0; i < n; i++) T.eaters.push({ x: -5.6 + (i + 0.5) * 11.2 / n, z: G + 1.42, y: 2.45, woman: i % 2 === 1, c: { top: new THREE.Color(i % 2 ? ["#7B1FA2", "#B71C1C", "#00695C", "#283593"][(i >> 1) % 4] : "#17131B"), hair: new THREE.Color(["#EDEAE4", "#8D8D8D", "#3B2314", "#C77B3B"][Math.floor(hash(i, 2) * 4)]), bot: new THREE.Color("#17131B") }, ph: hash(i, 5) * 6 });
@@ -128,7 +132,7 @@ export function roomTick(rt, T, dt, t) {
 /** 🧺 The napkin room, under the house: a mountain of napkins, sheets on a line, the end of a chute. */
 function laundry(rt, T) {
     const g = T.nap = new THREE.Group(), b = new Bag(), X = 0; g.position.set(NAP.x, 0, NAP.z); g.visible = false;
-    b.box("#8C9AA3", -4, 4, -0.05, 0, -4, 4).box("#A9BAC2", -4, 4, 0, 4, 3.6, 3.75).box("#9AABB4", -4.1, -4, 0, 4, -4, 3.7).box("#9AABB4", 4, 4.1, 0, 4, -4, 3.7).box("#5E6E77", -0.7, 0.7, 2.3, 3.5, 3.45, 3.62).box("#1E262B", -0.55, 0.55, 2.4, 3.4, 3.42, 3.5).box("#7D5A3C", -1.5, 1.5, 0, 0.55, 0.9, 3.0);
+    b.box("#A98F78", -4, 4, -0.05, 0, -4, 4).box("#D9C3A8", -4, 4, 0, 4, 3.6, 3.75).box("#CDB598", -4.1, -4, 0, 4, -4, 3.7).box("#CDB598", 4, 4.1, 0, 4, -4, 3.7).box("#5E6E77", -0.7, 0.7, 2.3, 3.5, 3.45, 3.62).box("#1E262B", -0.55, 0.55, 2.4, 3.4, 3.42, 3.5).box("#7D5A3C", -1.5, 1.5, 0, 0.55, 0.9, 3.0);
     for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 1.15 * Math.sqrt(hash(i, 3)); b.slab(["#FFFFFF", "#F3EDE2", "#FFF8EA", "#F8DCE4"][i % 4], X + Math.cos(a) * r * 1.1, 0.6 + (1.15 - r) * 0.5 + hash(i, 4) * 0.1, 1.95 + Math.sin(a) * r * 0.75, 0.42, 0.05, 0.36, hash(i, 6) - 0.5, a, hash(i, 7) - 0.5); }
     for (const [x, c] of [[-3.2, "#FFFFFF"], [-2.1, "#F8DCE4"], [2.5, "#FFFFFF"], [3.4, "#EAF3F7"]]) b.box(c, x - 0.48, x + 0.48, 1.1, 2.7, 0.2, 0.23); b.cyl("#5D4037", 0, 2.72, 0.215, 0.012, 8, { rz: Math.PI / 2, seg: 6 });
     b.box("#6A4231", -4, -3.92, 0, 2.2, -1.9, -0.9).ball("#C9A24A", -3.9, 1.05, -1.05, 0.05); g.add(b.mesh(T.own)); rt.add(g);

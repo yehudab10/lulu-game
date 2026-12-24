@@ -77,10 +77,10 @@ export async function vanish(rt, B, q, how, { film, wait, seated = false, line =
 /** The picture of it: them, whole, and what happens to them; from across the table when they sit, from the front when they stand. */
 function frame(V) {
     return (rt, tall) => {
-        const o = V.q.p.obj, seen = o.visible && o.position.z > -30, x = V.follow || !V.seated && seen ? o.position.x : V.at.x, z = V.follow || !V.seated && seen ? o.position.z : V.at.z, up = V.lift && seen ? Math.min(3.4, o.position.y) : 0; if (V.walk && !seen) { const w = V.walk[0].p.obj.position; return { eye: [2.6, 2.5, -2.4], look: [Math.max(-6.4, w.x), 1.0, w.z], fov: tall ? 72 : 54 }; }
+        const o = V.q.p.obj, seen = o.visible && o.position.z > -30, x = V.follow || !V.seated && seen ? o.position.x : V.at.x, z = V.follow || !V.seated && seen ? o.position.z : V.at.z, up = V.lift && seen ? Math.min(3.4, o.position.y) : 0; if (V.walk && !seen) { const w = V.walk[0].p.obj.position; return { eye: [Math.max(-2.4, w.x + 3.6), 4.3, RUG.z - 4.6], look: [Math.max(-6.4, w.x), 0.7, w.z], fov: tall ? 66 : 52 }; }
         if (V.follow) return { eye: [x * 0.4 - 3.4 * Math.sign(x || 1), 2.6, z - 4.0], look: [x, 0.8, z], fov: tall ? 66 : 50 };
         if (V.seated) { const s = Math.sign(V.at.x) || 1; return { eye: tall ? [x - s * 4.6, 2.3, z - 2.4] : [x - s * 4.4, 2.05, z - 1.9], look: [x + s * 0.1, 1.35 + up, z], fov: tall ? 64 : 48 }; }
-        return { eye: tall ? [x + 1.2, 2.1, z - 5.2] : [x + 1.6, 1.9, z - 4.6], look: [x, 1.25 + up, z], fov: tall ? 62 : 50 };
+        return { eye: tall ? [x * 0.8 + 0.5, 4.5, z - 3.9] : [x * 0.8 + 1.1, 3.9, z - 3.7], look: [x, 0.85 + up, z], fov: tall ? 58 : 48 };
     };
 }
 export { HEAD, seatOf };

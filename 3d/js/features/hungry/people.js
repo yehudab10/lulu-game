@@ -48,8 +48,8 @@ export function peopleTick(rt, B, dt, fast) {
 /** The bibs, on whoever is there (and on her). */
 export function bibs(rt, B) {
     const I = B.T.I.bib; let i = 0; const put = p => { const b = p.limbs.Body || p.obj; b.updateWorldMatrix(true, false); I.setMatrixAt(i++, b.matrixWorld); };
-    for (const q of B.Q.values()) if (q.p.obj.visible && !q.noBib && i < 12) put(q.p);
-    if (B.bibbed && rt.lulu.obj.visible && !B.noLulu) put(rt.lulu); const n = i; for (; i < 13; i++) I.setMatrixAt(i, _m.makeScale(0.0001, 0.0001, 0.0001)); I.count = Math.max(1, n); I.instanceMatrix.needsUpdate = true;
+    for (const q of B.Q.values()) if (q.p.obj.visible && !q.noBib && !(q.camA < 0.6) && i < 12) put(q.p);
+    if (B.bibbed && rt.lulu.obj.visible && !(rt.selfFaded && rt.selfA < 0.6) && !B.noLulu) put(rt.lulu); const n = i; for (; i < 13; i++) I.setMatrixAt(i, _m.makeScale(0.0001, 0.0001, 0.0001)); I.count = Math.max(1, n); I.instanceMatrix.needsUpdate = true;
 }
 /** Fifteen real people in one room: a few steps off each is drawn with a lighter copy of the same figure (made one a frame, thrown away with the room). */
 const THIN = { low: 3.2, medium: 6.0 };
