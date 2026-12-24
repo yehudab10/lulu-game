@@ -232,6 +232,11 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 
 **`poseperf` on GitHub's machines (217–219 bytes for 94 here)**: not a leak. The engine had left `Person.update` half optimised there, and half-optimised code boxes its numbers; `SMOKE3D_JSFLAGS=--no-turbofan` shows the same picture here. The test has the pose functions compiled for good before it measures; the limits (110 / 60) stand, and a planted leak of one small object a frame is red.
 
+## After each landing: LOW, before → after (`node scripts/smooth/visit.js <rooms> 4`, in both trees)
+| landing | a frame | what visits 2 → 4 leave |
+|---|---|---|
+| 118 her laptops (5b7908c3) | `phonestore` 63 → 66 draws, 28.6 → 35.3k triangles; `luluHome` 85 → 86 draws | nothing: textures, buffers, listeners flat. Read, not measured: the Nudnik's screen, the billboard's picture |
+
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
