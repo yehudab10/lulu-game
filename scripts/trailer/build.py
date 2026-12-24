@@ -91,7 +91,7 @@ def strip(id_):
         strips[id_] = L
     return strips[id_]
 def lut(gr): x = np.arange(256) / 255; y = np.clip(x * gr.get("gain", 1), 0, 1) ** (1 / gr.get("gamma", 1)); return (y * 255 + 0.5).astype(np.uint8)
-enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "17", "-maxrate", "14M", "-bufsize", "20M",
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "13",
     "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
 for c in cuts:
     n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
@@ -106,3 +106,7 @@ for c in cuts:
             P_ = strip(id_); bb, rgb, al = P_[min(k, len(P_) - 1)]; o = min(1, left / 5); x0, y0, x1, y1 = bb; r = im[y0:y1, x0:x1].astype(np.float32); im[y0:y1, x0:x1] = (r + (rgb - r) * al * o + 0.5).astype(np.uint8)
         enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(" ", OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")
+if not DRAFT:      # the file people get: two passes, under 40 MB (the one above is the master)
+    fin = os.path.join(ROOT, "trailer", f"lulu-trailer-{shape}.mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
+    v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{shape}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "copy", "-map_metadata", "-1", "-movflags", "+faststart", fin], check=True); print(" ", fin, round(os.path.getsize(fin) / 1e6, 1), "MB,", rate, "kbit/s")

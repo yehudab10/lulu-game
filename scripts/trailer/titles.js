@@ -13,9 +13,9 @@ const css = `@font-face{font-family:Fredoka;src:url(data:font/woff2;base64,${fon
 .big b{color:#FFC62B}.tag{font-size:${tall ? 62 : 56}px;line-height:1;color:#2b1b2e;background:#FFF8EE;border-radius:999px;padding:18px 40px 20px;box-shadow:0 8px 0 rgba(43,27,46,.9),0 18px 40px rgba(20,8,30,.35)}
 .card{font-size:${tall ? 118 : 132}px;line-height:1.02;color:#FFF8EE}
 .logo{display:inline-flex;flex-direction:column;align-items:flex-start}
-.l1{font-size:${tall ? 300 : 270}px;line-height:.86;letter-spacing:.01em;color:#FF3D8B;transform:rotate(-4deg);text-shadow:${ring(11, "#fff")},${ring(6, "#fff")},0 20px 0 #fff,0 27px 0 #AD1457,0 31px 0 #AD1457,0 46px 60px rgba(20,8,30,.4)}
-.l2{margin:26px 0 0 26px;font-size:${tall ? 118 : 106}px;line-height:1;letter-spacing:.08em;color:#fff;background:#2b1b2e;padding:16px 44px 22px;border-radius:32px;transform:rotate(-4deg) skewX(-6deg);box-shadow:0 11px 0 #120a18,0 28px 50px rgba(20,8,30,.35)}
-.l3{position:relative;margin:-22px -46px 0 0;align-self:flex-end;font-size:${tall ? 58 : 52}px;padding:6px 32px;background:#FFC62B;color:#2b1b2e;transform:rotate(8deg);box-shadow:0 8px 0 #C99A12;letter-spacing:.1em;border-radius:999px}
+.l1{font-size:${tall ? 280 : 270}px;line-height:.86;letter-spacing:.01em;color:#FF3D8B;transform:rotate(-4deg);text-shadow:${ring(11, "#fff")},${ring(6, "#fff")},0 20px 0 #fff,0 27px 0 #AD1457,0 31px 0 #AD1457,0 46px 60px rgba(20,8,30,.4)}
+.l2{margin:26px 0 0 26px;font-size:${tall ? 110 : 106}px;line-height:1;letter-spacing:.08em;color:#fff;background:#2b1b2e;padding:16px 44px 22px;border-radius:32px;transform:rotate(-4deg) skewX(-6deg);box-shadow:0 11px 0 #120a18,0 28px 50px rgba(20,8,30,.35)}
+.l3{position:relative;margin:-58px ${tall ? 70 : 62}px 0 0;align-self:flex-end;font-size:${tall ? 58 : 52}px;padding:6px 32px;background:#FFC62B;color:#2b1b2e;transform:rotate(8deg);box-shadow:0 8px 0 #C99A12;letter-spacing:.1em;border-radius:999px}
 .play{font-size:${tall ? 84 : 74}px;line-height:1;color:#fff;background:#E91E63;border-radius:44px;padding:28px 56px 34px;box-shadow:0 12px 0 #AD1457,0 30px 60px rgba(20,8,30,.4)}.play b{color:#FFE7A8}`;
 const html = t => t.kind === "logo" ? `<div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>` : `<div class="${t.kind || "big"}">${(tall && t.tall) || t.text}</div>`;
 (async () => {

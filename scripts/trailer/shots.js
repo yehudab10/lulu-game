@@ -114,7 +114,8 @@ const SHOTS = {
   } },
   // a net ("A NET?! Who am I, a FISH?!": hers, heist/gear.js)
   net: { dur: 3.2, async setup(s) {
-    await H.pursuit(s, 6900, 29, true); 
+    await H.pursuit(s, 6900, 29, true); if (s.tall) await s.css("#banterBubbles{transform:translateY(120px)}");      /* (upright her line is docked at the very top, where a phone's own bar is) */
+    
     await H.at(s, 0.1, `ctx.heist.gear.fireNet(null, { sure: true })`); await H.at(s, 0.2, `window.__r1 = Math.random; Math.random = () => 0.05`); await H.at(s, 2.2, `Math.random = window.__r1`);
     await H.cam(s, s.tall ? [{ t: 0, p: [-2.4, 1.7, 7.4], l: [0.1, 1.5, 0], f: 50 }, { t: 3.2, p: [-1.7, 1.5, 6.4], l: [0.05, 1.45, 0], f: 50 }] : [{ t: 0, p: [-3.0, 1.5, 6.4], l: [0.2, 1.3, -2], f: 44 }, { t: 5, p: [-1.8, 1.2, 5.0], l: [0.2, 1.0, 0], f: 44 }], H.CAR);
   } },
