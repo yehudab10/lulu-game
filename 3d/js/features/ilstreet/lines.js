@@ -91,7 +91,7 @@ export const SPY = {
     twice: { s: ["He sent YOU to ME? I'm— touched. I'm FURIOUS. Here. Tell him it's cinnamon. TELL him."], r: ["He paid you to read my handwriting? …Was it legible? Take this. Tell him I use rosewater."] },
 };
 export const SWAP = {
-    offer: { s: ["You know what I'd love? One morning. ONE. Where people walk up to HIM and get ME.", "The boards are only on hooks. I never said that. The street's empty after eleven."],
+    offer: { s: ["You know what I'd love? One morning. ONE. Where people walk up to HIM and get ME.", "The boards are only on hooks. I never said that. And at night nobody looks up. They look at their phones."],
         r: ["The boards hang on two hooks each. Four hooks. Ninety seconds. I timed a similar… hook.", "I'm not asking. I'm describing hooks."] },
     yes: "🌙 Hooks. Got it.", no: "I'm not touching the signs",
     off: "TAKE THE SIGN DOWN", on: "HANG IT HERE", hint: "Only when the street's not looking", seen: ["HEY! What are you doing with that SIGN?", "I SEE you! Everybody sees you! It's a STREET!"],

@@ -20,6 +20,8 @@ import { createRequire } from "module";
 import * as E from "../3d/js/features/earn/data.js";
 import * as CD from "../3d/js/features/careers/data.js";
 import * as CR from "../3d/js/features/careers/rules.js";
+import * as FFR from "../3d/js/features/ilstreet/rules.js";
+import { SHIFT as FFS, SIDE as FFX, OWN as FFO } from "../3d/js/features/ilstreet/data.js";
 import { ROLES } from "../3d/js/features/careers/roles/index.js";
 import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
@@ -240,6 +242,8 @@ export function sideJobs() {
     add("rides", "the ice cream truck (a stop, 4 cones)", 4 * CONE, 0.6, "honest", "none");
     add("homes", "neighbors' favors (one, on average)", avg(["mail", "dish", "groceries", "glasses", "babysit"].map(k => FAVORS[k].pay)), 2, "honest", `full up to ${FAVOR_CAP} a day, then small change`);
     add("purpose", "the lost tour in Jerusalem", mid(TOURJOB.pay), 4.5, "honest", "lose them = nothing");
+    add("ilstreet", "a falafel shift in Jerusalem", (FFR.honestShift("careful") + FFR.honestShift("careless")) / 2, FFS.mins, "honest", "an order handed back comes out of it");
+    add("ilstreet", "a shift at her own falafel stand", (FFR.ownRun("careful") + FFR.ownRun("careless")) / 2, FFO.mins, "honest", `the stand is ${FFO.third}; leftovers, the pitch, the inspector`);
     add("earn", "a photo for the paper", mid(E.PHOTO.pay), 3, "honest", "none");
     add("earn", "a family errand", mid(E.FAMILY.pay), 4, "honest", "none");
     add("earn", "the wedding valet (one car)", E.VALET.pay, 1.1, "honest", "driving off with it is theft");
@@ -455,6 +459,10 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term; a take`, "careful", careful.per, 0, 3, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
             three({ group: "careers", job: "graft (a take at her desk)", size: "small", mins: 3, days: 5, clean: Math.max(...Object.values(GRF.TAKES).map(x => x.pay)), once: each * (1 - 0.08) - 0.08 * GRF.HEAT.fine, careful: careful.per, careless: careless.per, reckless: greedy.per, bust: `the traceable part back + ${GRF.HEAT.fine}; twice = out of office`, src: "sim:careers/graft.simulate" });
         }
+        // 🧆 the falafel war's side business (ilstreet/rules.js › sideRun): secrets carried between the brothers, one job on average
+        { const L = Object.fromEntries([["careful", "careful"], ["careless", "careless"], ["reckless", "greedy"]].map(([k, w]) => [k, FFR.sideRun(w, ED.decent[1]).perJob])), once = FFX.spy - FFR.foundChance(0) * (FFX.spy + FFX.sorry + FFX.mendMins * ED.decent[1] / 60);
+            row("ilstreet", "secrets between the falafel brothers, one and then two honest shifts; a secret", "careful", L.careful, 0, 1.2, "comes out = every coin of it back + flowers for their mother", "sim:ilstreet/rules.sideRun");
+            three({ group: "ilstreet", job: "the falafel brothers' secrets", size: "small", mins: 1.2, days: 1, clean: FFX.spy, once, ...L, bust: "all she made on the side back, banned till it's mended", src: "sim:ilstreet/rules.sideRun" }); }
         ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
         const side = sideJobs();

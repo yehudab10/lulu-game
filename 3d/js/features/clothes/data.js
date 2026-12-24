@@ -109,6 +109,11 @@ export const PIECES = [
 // 🎳 earned, never sold (features/lanes: a first 200+ game at East Midwood Lanes) — `prize`: not on any shop's rack
 PIECES.push({ id: "lanes_shirt", slot: "top", shop: "prize", prize: true, price: 0, color: "#B71C1C", brand: "East Midwood Lanes", name: "The LANES bowling shirt", icon: "🎳",
     line: "Earned, not bought: a 200 game. Sheldon stitched her name on the pocket himself. Spelled it wrong. Kept it." });
+// 🇮🇱 earned, never sold (features/ilstreet, ci/il-street): the coat the zipper doctor's patients left her · the optician's frames, no lenses
+PIECES.push({ id: "il_puffer", slot: "outer", shape: "puffer", shop: "prize", prize: true, price: 0, color: "#00897B", brand: "Dr. Tzippora", name: "The coat nobody picked up", icon: "🧥",
+    line: "In recovery since 2009. The zipper is perfect. The zipper is a MIRACLE." },
+{ id: "il_frames", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#6D4C41", brand: "Menashe Optics", name: "Menashe's frames", icon: "👓",
+    line: "No lenses. Perfect eyes. She just likes the attention. See you soon." });
 // 🕹️ earned with tickets at Dovid & Bubbe's prize counter (features/arcade) — `prize`: not on any shop's rack, never for coins
 
 PIECES.push(
