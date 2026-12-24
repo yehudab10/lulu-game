@@ -2,7 +2,7 @@
 // the locals stop (handoff.js); and what she had on her decides whether anybody writes it down. Quiet and clean, or quiet and unseen: nothing at all.
 import { ctx, on, hook } from "../../core/ctx.js";
 import { L } from "../law/cops.js";
-import { EASY } from "./data.js";
+import { EASY, HAND_L } from "./data.js";
 import { lapWorld } from "../../world.js";
 import * as R from "./rules.js";
 import { S, live, stateNow, abroad, holy, solo, way, lulu, note, pick, emit, saveSoon } from "./state.js";
@@ -19,7 +19,8 @@ export function fact(k, what, w, o = {}) {
 }
 /** She is over: from → to, by "road" | "tunnel" | "air". */
 export function crossed(from, to, how, at = null) {
-    const ch = how === "road" ? L.chase : null, charges = ch ? ch.charges.slice() : [], stars = ch ? ch.heat : 0, fed = federal(charges), known = !!ch || (ctx.law && (ctx.law.reported || ctx.law.warrants.length > 0));
+    const ch = how === "air" ? null : L.chase || (how === "tunnel" && C.chase && ctx.time - C.chase.t < 2 ? C.chase : null),          // (the town at the other end has already ended it when the tunnel says so)
+        charges = ch ? ch.charges.slice() : [], stars = ch ? ch.heat : 0, fed = federal(charges), known = !!ch || (ctx.law && (ctx.law.reported || ctx.law.warrants.length > 0));
     const w = R.weigh({ stars, federal: fed.length > 0, hot: known ? hot() : 0, car: C.car && !!(ctx.foot && ctx.foot.vehicle) });
     S.cross++;
     let ev = ""; const writes = known && !holy() && !abroad() && solo();
@@ -29,10 +30,11 @@ export function crossed(from, to, how, at = null) {
         if (S.stage && w.serious) C.easy = 7;
     }
     note("cross", { from, to, how, stars, w: w.w, got: ev });
-    if (ch && at) stopAtLine(at, way(), to);
+    if (ch && at) stopAtLine(at, way(), to); else if (L.chase) ctx.law.handOver("line", { say: HAND_L.river, grace: 10 });
     emit("feds:cross", { from, to, how, serious: w.serious, stars, charges, opened: ev === "open" });
 }
 hook("update", dt => {
+    if (L.chase) C.chase = { charges: L.chase.charges.slice(), heat: L.chase.heat, t: ctx.time };
     if (!live() || !ctx.car || !lapWorld()) { C.s = null; return; }
     const st = stateNow(), s = ctx.car.s, road = ctx.state === "playing" && !ctx.world.district;
     if (road && C.s != null && C.st && st && st !== C.st && Math.abs(s - C.s) < 40) { const at = nearest(s), was = C.st; C.st = st; C.s = s; crossed(was, st, "road", at); }
@@ -44,11 +46,11 @@ hook("update", dt => {
 on("foot:crime", e => { if (e && e.seen && (e.charges || []).some(c => /GRAND THEFT/.test(c))) C.car = true; });
 on("streets:carjack", e => { if (e && e.witnessed) C.car = true; });
 // the tunnel under the river from New Jersey, the helicopter: another way over
-let was = ""; on("town:enter", e => { const to = stateNow(); if (live() && e && e.town === "manhattan" && was === "NJ") crossed("NJ", "NY", "tunnel"); was = to || was; });
-hook("hud", () => { if (ctx.state === "playing" && !ctx.world.district) was = stateNow() || was; });
+// (the Hollandaise Tunnel is the one from New Jersey: features/manhattan says which mouth, and which way)
+on("manhattan:tunnel", e => { if (live() && e && e.id === "b") crossed(e.dir === "in" ? "NJ" : "NY", e.dir === "in" ? "NY" : "NJ", "tunnel"); });
 on("chopper:up", e => { C.air = e && ctx.feds ? stateNow() : ""; });
 on("chopper:down", () => { const to = stateNow(); if (live() && C.air && to && to !== C.air) crossed(C.air, to, "air"); C.air = ""; });
 // what a job was worth comes a moment after they lose her (heist's own word)
 on("heist:job", e => { if (e && e.phase === "escaped" && e.pay && C.loot && C.loot.f && ctx.time - C.loot.t < 3) { C.loot.f.loot = Math.round(e.pay); saveSoon(); note("loot", { n: e.pay }); } });
-on("run:start", () => { C.s = null; C.st = ""; C.car = false; C.easy = 0; });
+on("run:start", () => { C.s = null; C.chase = null; C.st = ""; C.car = false; C.easy = 0; });
 export const crossDebug = { C, crossed, fact };

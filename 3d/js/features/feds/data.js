@@ -19,9 +19,10 @@ export const BOARD = {
 };
 
 /** The locals at the stripe. stay: s they stand there arguing · again: this near the line on their side and they have her back · foot: on foot. */
-export const HAND = { stay: 130, brake: 13, gone: 520, again: 60, foot: 16, glance: [0.25, 1.9], shield: 3.6, grace: 10 };
+export const HAND = { stay: 130, brake: 13, gone: 520, again: 60, foot: 16, glance: [0.2, 1.35], shield: 3.6, grace: 10 };
 export const HAND_L = {
     banner: to => `They can't follow you into ${STATES[to]}!`,
+    river: "Not under the RIVER! That's somebody else's river!",
     again: "🚨 SHE'S BACK! ON OUR SIDE!",
     // two officers with a line between them: A stands in the state she left, B in the state she is in
     argue: [
@@ -57,8 +58,8 @@ export const OFFICE = { name: "The Line Office", card: "INTERSTATE LINE OFFICE\n
 /** The gray car (m, m/s, s). limit: it never goes faster. */
 export const CAR = { limit: 29, behind: 24, spawn: 84, lost: 300, stop: 26, again: [50, 90], ahead: 300, off: 8.3, kerb: [12, 70, 130], fooled: 240, near: 8 };
 export const VISIT = { from: 17, gap: 3.4, give: 60, bye: 30 };
-/** THE BOX. lead: how far up the road the slow ones are · v: their speed · slow: how hard they brake once she's in · lat: how fast they move over (she is quicker) · in / rear: she's in the box when the front is this near and the back too. */
-export const BOX = { lead: 250, v: 22, slow: 2.3, lat: 1.5, front: 24, rear: 17, rearV: 7, held: 1.4, still: 2.2, past: 26, far: 190, long: 75, room: 900, herald: 6, cars: [2, 3, 3] };
+/** THE BOX. meet: she hangs back and they slow down for her, to this at the slowest · lead: how far up the road the slow ones are · v: their speed · slow: how hard they brake once she's in · lat: how fast they move over (she is quicker) · in / rear: she's in the box when the front is this near and the back too. */
+export const BOX = { lead: 190, v: 22, meet: 9, slow: 2.8, lat: [1.9, 1.2, 1.3], front: 24, rear: 17, rearV: 7, held: 1, still: 2.2, past: 26, far: 190, long: 75, room: 900, herald: 6, cars: [2, 3, 3], lanes: [1.75, 5.25, 8.4] }          // (the third one takes the shoulder);
 export const CHARGE = "FLIGHT ACROSS A STATE LINE";
 /** Food she can hand to Dott (features/houseitems ids; never the challah). */
 export const FOOD = ["kugel", "rugelach", "pie"];
@@ -83,10 +84,10 @@ export const OL = {
     blameOk: "*looks at the photo, looks at you, looks at the photo* …She does look different, Lyne. This one's TALLER.", blameOk2: "We're looking for a shorter person. Apologies. Here is a pen.",
     blameNo: "The photo has your name on your license plate. It says LULU.", blameNo2: "It's a very clear plate.",
     lawAsk: "Of course. Which one?", lawNo: "‹ Never mind the lawyer", lawOk: "We'll take that page out. And that page. …Dott, that's the whole folder.", lawLess: "Fine. Fewer pages. Still pages.",
-    ate: "*already chewing* Oh, that's good. Lyne, taste this. …Listen. When you see three gray cars in front of you, all with a blinker on, don't get between them. I didn't say that. My mouth was full.",
+    ate: "*already chewing* Oh, that's good. Lyne, taste this. …Listen. When you see three gray cars in front of you, all with a blinker on, don't get between them. They come over to whatever side you're on. SLOWLY. I didn't say that. My mouth was full.",
     ateL: "Dott. Is that a snack or evidence?",
     noAns: "No. Not today.", noAns2: "We do that on a different day.", walk: "She walked off. Is she allowed to walk off?", walkL: "It's a sidewalk.",
-    herald: ["Three gray cars. Three blinkers. That's not traffic. That's a MEETING.", "Why is everybody in front of me so polite?"], tip: "That's what Dott meant. DON'T get between them!",
+    herald: ["Three gray cars. Three blinkers. That's not traffic. That's a MEETING.", "Why is everybody in front of me so polite?"], tip: "That's what Dott meant! They come over to my side… so I'll show them one, and take the OTHER.",
     horn: ["Hello. Kindly slow down with us.", "Please don't pass. It upsets Lyne.", "This is a federal forty-nine miles an hour."],
     sandwich: "And one BEHIND me. I'm the tuna.",
     away: ["We can't go faster than that. It's posted.", "Let her go. The paperwork for a U-turn is eleven pages.", "Well. She signaled. I'll give her that."],
