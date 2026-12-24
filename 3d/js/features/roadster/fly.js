@@ -169,7 +169,7 @@ hook("hud", dt => {
     const me = ready(), J = jump(), car = ctx.car; face(me); if (!me || !J) { if (jets) jets.up.visible = jets.back.visible = false; return; }
     const G = ctx.G, T = F.T, up = !!J.pilot, blow = up && T.burning, hard = !up && car.accelLong > 9 && input.throttle > 0.5; G.boost = T.air; document.body.classList.toggle("luft-low", T.air < 0.24);
     // (her one hint: when the middle of the screen has been empty for a second and a half: never on a town's WELCOME, the day's card, a move)
-    if (S && !S.hint && !S.flights && car.vF > 9 && !ctx.paused && (F.free = middleFree() ? (F.free || 0) + dt : 0) > 1.5) { S.hint = 1; saveSoon(); H.toast(input.device === "touch" ? L.hintTouch : L.hint(glyph("boost").replace(/<[^>]*>/g, "")), "gold", { key: "roadster", prio: 1 }); }
+    if (S && !S.hint && ctx.roadster.mine && !S.flights && car.vF > 9 && !ctx.paused && (F.free = middleFree() ? (F.free || 0) + dt : 0) > 1.5) { S.hint = 1; saveSoon(); H.toast(input.device === "touch" ? L.hintTouch : L.hint(glyph("boost").replace(/<[^>]*>/g, "")), "gold", { key: "roadster", prio: 1 }); }
     if (ctx.paused) { voice({ hiss: 0, whine: 0, speed: 0 }); return; }
     // what it blows: under it, behind it
     if (!jets) jets = makeJets(); if (jets.up.parent !== car.model) { car.model.add(jets.up); car.model.add(jets.back); }

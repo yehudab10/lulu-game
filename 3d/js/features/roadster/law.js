@@ -24,6 +24,7 @@ const cop = (t, sub = "") => H.banner(`<b>${t}</b>${sub ? `<small>${sub}</small>
 /** A cop has had his look. air: it was up. → "permit" | "paper" | "warn" | "chase" | "" */
 export function looked(air, unit = null) {
     const p = S.permit === PAPERS.permit.stamps, high = J().y > LAW.permitTop || F.over > LAW.permitTop; W.quiet = ctx.time + LAW.again;
+    if (S.hot && ctx.law.chasing) return "chase";
     if (S.hot) { const r = ctx.law.startChase && ctx.law.startChase(NL.charge.key, { msg: `🚨 ${pick(NL.charge.cop)}`, heat: 1, unit: unit && unit.car ? unit : undefined }) ? "chase" : ""; note("hot", air); return r; }      // (off the floor, and still looked for: no paper helps)
     if (p && !(air && high)) { if (Math.random() < 0.5) cop(pick(COP.ok.permit)); note("permit", air); return "permit"; }
     if (!p && S.paper) {
