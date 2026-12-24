@@ -47,6 +47,8 @@ ctx.art = {
     owned: () => Own.S.own.filter(o => !o.gone).map(o => { const p = PIECE[o.id]; return { uid: o.u, id: o.id, title: p.title, artist: p.by, kind: p.kind, w: p.w, h: p.h, paid: o.paid, worth: Own.worthOf(o), place: o.k }; }),
     at: key => ctx.art.owned().filter(o => o.place === key),
     worth: (key = null) => Own.S.own.filter(o => !o.gone && (!key || o.k === key)).reduce((n, o) => n + Own.worthOf(o), 0),
+    /** The alarm over the door is asleep (features/computer: the Nudnik): good for her next swap. */
+    lull: Crook.lull, get lulled() { return !!Own.S.lull; },
     /** Draw what hangs under `key` into any group (its own metres): → { refresh(), tick(dt, her), dispose() } */
     mount(group, key) { let set = null; const api = { refresh() { if (set) set.dispose(); set = null; const l = Own.artOn() ? Own.at(key) : []; if (l.length) { set = new ArtSet(l.map(o => ({ id: o.id, x: o.x, y: o.y, z: o.z, ry: o.ry, flip: !!o.f, eaten: !!o.e, lamp: true }))); group.add(set.group); } }, tick(dt, her) { if (set) set.tick(dt, her); }, dispose() { if (set) set.dispose(); set = null; } }; api.refresh(); return api; },
     /** Who owns the room she's in changed: look again. */

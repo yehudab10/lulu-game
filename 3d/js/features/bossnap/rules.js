@@ -8,6 +8,7 @@ export const T = {
     spill: 2.6,                              // faster than this, the coffee is on the guest
     lift: { secs: 11, g: 2.1, push: 3.4, fall: 0.62 },
     pay: { love: 130, fine: 70, caught: 0 },
+    mins: 3,                                 // what a meeting takes, sleeves to thank-you (measured: tests3d/bossnappace)
 };
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 /** One arm: h = { u, v, du, dv } in front of him (right, up, metres), pulled toward (u, v). */

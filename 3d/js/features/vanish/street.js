@@ -115,7 +115,7 @@ async function show() {
     await scene(async sc => {
         await tell(c.a, SHOW.wait, { framed: true }); sc.shot = tall => (tall ? { side: 2.1, mid: 0.62, y: 1.4, ly: 1.12, fov: 46 } : { side: 1.75, mid: 0.62, y: 1.4, ly: 1.24, fov: 40 }); if (ctx.foot.lulu && ctx.foot.lulu.act) ctx.foot.lulu.act("give"); hang(sc); if (A.p) A.p.act("look"); await tell(c.a, pick(SHOW.look), { framed: true }); if (sc.cut) return;
         sc.shot = null; const g = R.grade(j.q), fl = R.flaw(j.shot); let won = false;
-        if (g === "great" || g === "good") { const seen = ["plate", "shoe", "plant", "window", "chair", "frame"].filter(k => j.shot.good.includes(k)); await tell(c.a, fill(g === "great" && seen.length ? SHOW.sees[seen[j.tries % Math.min(2, seen.length)]] : pick(SHOW.good), nm), { framed: true }); }
+        if (g === "great" || g === "good") { const seen = ["umbrella", "plate", "plant", "window", "chair", "frame"].filter(k => j.shot.good.includes(k)); await tell(c.a, fill(g === "great" && seen.length ? SHOW.sees[seen[j.tries % Math.min(2, seen.length)]] : pick(SHOW.good), nm), { framed: true }); }
         else { await tell(c.a, fl ? SHOW.seen[fl] : SHOW.so, { framed: true }); if (g === "so") { const i = await choose("Lulu", "Say something.", SHOW.argue, Object.assign({}, ME, { framed: true })); if (sc.cut || i < 0) return; if (i < 2) { won = roll() < R.ARGUE; await tell(c.a, won ? SHOW.won[i] : SHOW.lost[0], { framed: true }); } } else await tell(c.a, SHOW.bad, { framed: true }); }
         if (sc.cut) return; const n = R.paid(g, won); if (n) { if (A.p) A.p.act("give"); await tell(c.a, pick(SHOW.pay), { framed: true }); } done(n, g);
     }, { end: unhang });

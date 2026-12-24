@@ -7,7 +7,7 @@
 //    clay.js the twenty numbers, pure · face.js them on a real person · chair.js her hands · rules.js the money, pure · words.js every word · people.js who sits down + the three
 //    stories, pure · look.js the clinic drawn · walkers.js everybody she made, out in the avenue
 //
-//  Solo; nothing in Dina's mode; shut on Shabbos / Yom Tov (all evil's). `?drlulu=0` off (nobody sells it; an open one stays).
+//  Her own story in a place that's everybody's: net.js (others see her faces) · pal.js (a friend in the chair). Nothing in Dina's mode; shut on Shabbos / Yom Tov (all evil's). `?drlulu=0` off (nobody sells it; an open one stays).
 //  ctx.drlulu = { on, wear(person, face, o), make, pack, unpack, faces(), recognized(name) → 0…1, debug } · events drlulu:face { q, kind, name, v } · stats drFaces, drGood
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, emit } from "../../core/ctx.js";
@@ -30,7 +30,7 @@ import { CH, shape, photograph, headWorld } from "./chair.js";
 
 if (/^(0|off)$/.test(new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("drlulu") || "")) SWITCH.faces = false;
 /** faces: everybody she has made, newest last: [id, seed, kind, twenty letters, rows, dial, day (real), how close 0…100, met] · n made · good · st: which stories have been told and how. */
-export const S = store("drlulu", { faces: [], n: 0, good: 0, best: 0, st: {}, coat: 0 });
+export const S = store("drlulu", { faces: [], n: 0, good: 0, best: 0, st: {}, coat: 0, mine: null });
 if (!Array.isArray(S.faces)) S.faces = []; if (!S.st || typeof S.st !== "object") S.st = {};
 export const today = () => { try { return ctx.realestate.today(); } catch (e) { return Math.floor(Date.now() / 864e5); } };
 export const DBG = { force: {}, scene: null };
@@ -78,9 +78,9 @@ function build(rt, r, { Dz, tell, restock }) {
     Dz.cluster("chartframe", { wall: true }); Dz.decal(paint, 0.6, 0.82, -4.2 + 0.075, 1.85, 1.75, { ry: Math.PI / 2 }); Dz.finish();
     const dip = d.dip = canvasPlane(rt.set, 0.86, 0.6, (g, w, h) => LOOK.diploma(g, w, h, !!r.turn), { px: 400, lit: true }); dip.mesh.position.set(-2.55, 2.62, 3.3 - 0.06); dip.mesh.rotation.y = Math.PI; rt.add(dip.mesh);
     try { ctx.clothes.dress(rt.lulu.obj, Object.assign({}, ctx.clothes.current(), { outer: "dr_coat" })); } catch (e) { /* as she is */ }
-    d.bench = []; d.off = []; sitBench(rt);
+    d.bench = []; d.off = []; if (d.visit) { ctx.drlulu.debug.pal?.visitorRoom(rt); return; } sitBench(rt);
     d.own = dt => { const key = (d.r.wait || []).join(); if (key !== d.key && !d.busy && !rt.busy) sitBench(rt); for (const w of d.off) stroll(rt, w, dt); d.off = d.off.filter(w => !w.gone); if (d.r.turn && !d.framed) { d.framed = 1; dip.redraw(); } };
-    rt.hot({ id: "evilWork", x: CH.x + 0.2, z: CH.z - 0.95, r: 1.05, label: () => ((d.r.wait || []).length ? FACES.work.label : "Look at the chair"), action: q => next(q) });
+    rt.hot({ id: "evilWork", x: CH.x + 0.2, z: CH.z - 0.95, r: 1.05, label: () => (ctx.drlulu.debug.pal?.waiting() ? "Do your friend's face" : (d.r.wait || []).length ? FACES.work.label : "Look at the chair"), action: q => (ctx.drlulu.debug.pal?.waiting() ? ctx.drlulu.debug.pal.doctor(q) : next(q)) });
 }
 const SEAT = i => ({ x: 3.68, z: -1.45 - i * 0.7, ry: -Math.PI / 2 });
 function put(rt, id, c, at, sit) { const q = rt.person(id, c.key, at, { name: c.name, colors: c.colors, pose: sit ? { sit: true } : {}, faceLulu: false, collide: false, y: at.y || 0 }); q.clay = wear(q.p, c.start || c.base, { rows: c.fix ? c.rows : 1, colors: c.colors, template: models[c.key] }); return q; }

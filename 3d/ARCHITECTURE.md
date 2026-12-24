@@ -6079,6 +6079,7 @@ above finds the metal); `openBag(arg, id)` opens the one she used last. A carrie
 **Two systems, one set of pages.** `MODELS[].sys` picks the frame: `screen.js` draws Dreidel's, `kumquat.js › frame / home / button` Kumquat's; the card has `.sys-dreidel` or `.sys-kumquat` with `--sy-a` / `--sy-ink`. `home()` takes the desktop the Apps folder drew apart and lays the SAME
 buttons out again (the page element stays: its listener is on it). A program needs nothing special; it must not count on the wallpaper. Another maker = a `sys`, a frame, a model.
 
+**The gallery's alarm** (`nudnikalarm.js`, no coins; `ctx.art.lull()` / `ctx.art.lulled`, saved in the gallery's store): awake, a swap Mr. Nu catches RINGS and Yankel the guard runs in (`gallery/crook.js › ring`; he stays, and the looks come quicker); asleep, her NEXT swap has a longer warning, nothing rings and nobody is called, once. Event `gallery:alarm`. What a stranger sees of each machine: test `nudnikseen`; the alarm: `nudnikalarm`.
 **The Nudnik's inside** (`nudnikrules.js`, pure): `board(id, { seed, floor, lock })` → `turn(s, c)` / `step(s, dt)` (what happened is in `s.ev`), `plan()` proves a way exists, `play()` + `simulate()` are the robots. A new target = a row in `TARGETS` (`g` = what is different inside) + `ctx.computer.nudnik.add({ id, near(p) → { key, x, z }, done(n, deep, at) })`
 + its lines in `nudnikwords.js` (`of`, `psst`, `heart`) + colors in `nudnikscreen.js › LOOK`. Tune money only with `nudnikrules` open: `T.deep` decides who loses. Events `nudnik:in { target, deep }`, `nudnik:out { target, how, pay }`, `nudnik:taken { by }`. `ctx.computer.nudnik` = { owned, inBag, take(how), heard(by), add, signs, debug }. `signs.list()` → the town's billboards `{ id, i, x, z, h, y, w, tall }` (h = the way it looks), `signs.say(i, { title, line, secs })` = what one says on THIS screen for a while (for features/hands and whoever has bigger plans for a sign).
 
@@ -7265,13 +7266,14 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 
 ## The late Lulu (`features/latelulu/`, roadmap 112, `ci/latelulu`)
 
-* (The FIRST version, off for players; being rebuilt on `ctx.estate`.)
-* **One record, nothing moved.** `store("late")` is the whole story; every other save is only read. A feature that holds something of hers asks `ctx.late?.door?.("home")` / `ctx.late?.gone` at its door and
-  gives a person's or a paper's answer. Never remove, lock or copy anything into the record. `latesave` compares the save before / after; a new kind of thing she owns goes into its list.
-* **The steps** (`index.js`): policy → gone → evening → heard → visit → cheque → rich → an end. `back(how, n)` is the only way out: it takes `n` coins (never below 0), clears the record, takes the costume off.
-  The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice. The switch off with a story running = `back("off", 0)` at boot.
-* **To stage it** (films, tests): `Object.assign(ctx.late.debug.S, { step, tier, sus, tash })`, `ctx.late.debug.street.enter("lateRoom" | "lateEvening")`, swan.js `cast()` with `SW.force.auto = "raya"`, rooms.js `RT.force`
-  { mirror, speech: "auto", visit: "auto", fast, n }.
+* **One write.** `index.js › leave(way)` is the only door out: it works out `sus` (`sums.js › start`), then `ctx.estate.take({ keep, hold })` empties the save and `hold` writes the snapshot + `step = "gone"` in the same save. `back(how, n)`
+  is the only door in: before the envelope `estate.undo` (to the letter), after it `estate.back` (trouble whole, a name by half) and whatever wasn't bid for is let go of on the relay too (`estate.letGo`).
+* **The steps:** policy → gone → evening → heard → visit → cheque → rich (as long as she likes) → an end. The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice.
+* **Something outside the save also knows it's hers** (the property registry, a shop on the relay)? Ask `ctx.estate.away(id)` before you hand it back, and answer `letGo` there. A listed company isn't in the estate: real players hold it.
+* **A new way to go:** a row in `sums.js › WAYS`, a scene that ends in `leave("yours")` with `S.witness` set, and its row where she finds it. The file refuses the same way or witness twice (`used`).
+* **A line about her while she's gone:** the `say` in estate/map.js + a room in `town.js › PLACES`. Lines only.
+* **To stage it** (films, tests): `ctx.late.debug` { S, M, leave, back, things, newDay, street.enter("lateRoom" | "lateEvening"), town }, swan.js `cast()` with `SW.force.auto = "raya"`, rooms.js `RT.force`
+  { mirror, speech: "auto", visit: "auto", fast, n }, auction.js `AU.force` { max, bid: "all" | "none", fast }.
 
 ## The jeweler, and jewelry on Lulu (`features/jewels/`, roadmap 97, `ci/jewels`)
 
@@ -7925,6 +7927,9 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
 - **The street** (`walkers.js`) uses the avenue's rows (`homes/avenue.js › rowsOf`); nobody appears inside the picture; nothing runs without a face she made.
 - **The boss** (`features/bossnap/play.js`) happens inside corporate's room: its people are borrowed (`ST.people[id].busy`) and given back in `finally`; his own `post` poses him after the engine does (sleep, nod, both arms aimed at
   two springs `N.A` / `N.B` in the plane in front of him, u right / v up in metres). Each thing to do is one `rt.runMode`; dialogs run between them. Filming: `ctx.bossnap.debug.play(rt, co)`, `asleep(co)`, `S.co = {}`.
+- **For two** (tests with two pages: `drlulupals`, `bossnaptwo`, `bossnapleft`; `scripts/lib/drlulupair.js`). Both games keep each player's own copy of the room and send only what the other can't work out: `pal.js` the face's twenty
+  letters; `duo.js` two hands, a step number, a count of coughs / nods, a digit a decision. `play.js › meet()` is the only waiting: both reach the step, or one is gone (5 s without a word) and `DUO.both()` is true from then on.
+- **Lulu's own face** (`drlulu/mine.js`): `ctx.drlulu.mine(face, { mins, rows })`. `face.js › wear` knows her three figures: the one-mesh Doll (`doll.own(fn)`: her own copy of the geometry, bent where a point IS, tag `hers`, because her eyes and mouth are let into the head), the skinned rig (by material), the plain one. It goes out as `d.dm` (strangers) and `d.x.dm` (friends). In a talk a person with `cheat` (rad) turns that much more toward the lens (`core/talkcam.js`): the walkers do, their face is the point.
 - `ctx.drlulu.debug`: pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
 
 ## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)
@@ -8036,7 +8041,7 @@ One thing in the world that whoever is there can put her hands on; one person ca
 * **A getaway** (`getaway.js`): a car standing still within 110 m of somebody with cops on her tail (`d.ch`, or law's crew for a friend) gets the horn as BLOCK; it rides on `d.mh` under its own key. On the chased one's screen each cruiser within 13 m of that car stands `rules.js › holdFor` seconds, once a car
   (`law/cops.js`: `u.heldT`). The blocker's own risk, on her own screen: `riskOf` (20 %, + 12 a time that day) → a one-star chase. No coins; no other player is ever held.
 * **Several laptops, one sign** (`sign.js`, on `ctx.computer.nudnik.signs`; nothing without it): only while another player is near or already typing, only with a Nudnik in her bag. 0 messages but the end's; the billboard changes on each screen for itself; a trace in each one's own file, no coins. Test `handssign`.
-* Tests: `handsgetaway` · `handsrules` (Node) · `hands` (alone) · `handskinds` (each moment) · `handsmp` (three strangers) · `handsroom` (a room; `HR=friends`: a group) · `handssix` (six round one couch on LOW: 85 draws + 30k triangles for five more Lulus, as anywhere; the couch itself 3 draws; 0.08 ms a frame). `ctx.hands.debug`: `pilot(3)` plays by itself, `MO.force = { kind, at: true, i, n }` puts one at the i-th kerb.
+* Tests: `handsgetaway` · `handsrules` (Node) · `hands` (alone) · `handskinds` (each moment) · `handsmp` (three strangers) · `handsroom` (a room; `HR=friends`: a group) · `handssix` (six round one couch on LOW: 85 draws + 30k triangles for five more Lulus, as anywhere; the couch itself 3 draws; 0.08 ms a frame) · `handspad` (a wide screen, the controller only) · `handsslow` (a friend whose line is a second late and dies for six). `ctx.hands.debug`: `pilot(3)` plays by itself, `MO.force = { kind, at: true, i, n }` puts one at the i-th kerb.
 
 ## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)
 * **Pure first** (`rules.js`, Node test `guysrules`): a record a person, `outcome(rec, guy, door, keeper, all)` → ok · never · cold · twice · feud · wrong · sour, `helped` → owes · paid · peace, `due(debt, now, worst)` = when he calls. The clock is played seconds in Israel (`S.t`).
