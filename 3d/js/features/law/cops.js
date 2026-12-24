@@ -1009,7 +1009,8 @@ export function escape(how = "lost", msg = "") {
     endChase("escaped");
     UI.say("Lost 'em! 😎", "green");
     const sub = msg || (how === "hid" ? "they drove right past you 🤫" : how === "town" ? "they never saw you take the exit" : "");
-    H.banner(`<b>😎 LOST 'EM!</b><small>${sub || (ch.heat > 1 ? `${ch.heat}★ heat shaken off` : "Back to cruising")}</small>`, 2200);
+    if (how === "line") UI.say(msg, "green");          // (features/feds: they stopped at the state line; no card over the picture, she's looking back at them)
+    else H.banner(`<b>😎 LOST 'EM!</b><small>${sub || (ch.heat > 1 ? `${ch.heat}★ heat shaken off` : "Back to cruising")}</small>`, 2200);
     X.lost();
     addScore(500 * ch.heat, "escape");
     stat("escapes2", 1);
@@ -1029,7 +1030,7 @@ export function endChase(result = "ended") {
     }
     removeChopper();
     X.sirenOff();
-    emit("cop:chase", { active: false, result, reason: ch.reason });
+    emit("cop:chase", { active: false, result, reason: ch.reason, charges: ch.charges.slice(), heat: ch.heat });
 }
 
 /** She's been run down: hand over to the pull-over scene. */
