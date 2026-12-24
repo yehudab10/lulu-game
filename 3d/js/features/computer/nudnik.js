@@ -18,7 +18,7 @@ import { buyExtra } from "../garage/buy.js";
 import * as G from "./nudnikrules.js";
 import * as SC from "./nudnikscreen.js";
 import * as MATE from "./nudnikmates.js";
-import * as DOORS from "./nudnikdoors.js";
+import * as ALARM from "./nudnikalarm.js";
 import { NW, BAILA } from "./nudnikwords.js";
 
 const Q = typeof location !== "undefined" ? (location.search.match(/[?&]nudnik=([^&]*)/) || [])[1] : "";
@@ -57,9 +57,8 @@ function warm(a) { if (F.maven) F.maven.remove(); const m = F.maven = new Actor(
 add({ id: "payroll", near(p) { const d = byDoor(safe(() => ctx.corp.officeDoor("paving"), null), p); return d && d.town === town() ? { key: `payroll:${town()}`, x: d.x, z: d.z, y: 1.6 } : null; }, done(n, deep) { if (deep) safe(() => ctx.corp.effect("paving", { rep: -1 }, "a payroll that counts wrong")); } });
 /** The city's speed cameras: it looks at a pigeon for a while (tampering's own flag: nobody gets a ticket from it, she or anybody). */
 add({ id: "cam", near(p) { let b = null, m = 5; for (const s of safe(() => ctx.tamper.sites(), [])) { if (s.kind !== "lens") continue; const q = Math.hypot(s.x - p.x, s.z - p.z); if (q < m && !safe(() => ctx.tamper.flag("blind", s.x, s.z), null)) { m = q; b = { key: "cam:" + s.id.replace(/[^\w.-]/g, "."), x: s.x, z: s.z, y: 3, site: s.id }; } } return b; }, done(n, deep, a) { if (deep) F.camRes = safe(() => ctx.tamper.raise(a.site, { force: true, via: "phone" }), "?"); } });
-// (a garage door, the gallery's alarm: nudnikdoors.js)
-add({ id: "garage", near(p) { const g = DOORS.nearGarage(p); return g ? Object.assign({ key: "garage:" + g.home.replace(/[^\w.-]/g, "."), y: 1.5 }, g) : null; }, done(n, deep, a) { if (deep) DOORS.open(a, true); } });
-add({ id: "alarm", near: p => DOORS.nearAlarm(p), done(n, deep) { if (deep) DOORS.lull(); } });
+// (the gallery's alarm: nudnikalarm.js)
+add({ id: "alarm", near: p => ALARM.nearAlarm(p), done(n, deep) { if (deep) ALARM.lull(); } });
 /** The one she's standing by. */
 export function target() { const p = her(); if (!p || !town()) return null; for (const d of PLACES) { const a = safe(() => d.near(p), null); if (a) return Object.assign(a, { id: d.id, def: d }); } return null; }
 
@@ -78,7 +77,7 @@ export function go(a = target()) {
 /** While she plays it stays in her hand, for everybody who looks. */
 const lend = id => safe(() => ctx.houseitems.lend(id));
 /** Somebody else talked to a machine here: the same picture, no coins in it for this player. */
-function show(t, q) { if (DOORS.show(t, q)) return; if (t === "cam") return; /* (no coins in it; its flag is everybody's already: tamper) */ if (t === "board") { const L = safe(() => ctx.town.def.billboards, []), i = L.findIndex(b => { const w = ctx.town.plan.world(b.x, b.z); return Math.hypot(w.x - q.x, w.z - q.z) < 3; }); if (i >= 0) { F.guest = { town: town(), i, until: (ctx.time || 0) + 120 }; face(); } return; } spill({ x: q.x, z: q.z, y: 1.1 }, 40); tone(880, 0.09, "triangle", 0.05, 1200); }
+function show(t, q) { if (ALARM.show(t, q)) return; if (t === "therm") { const k = kumquat(); if (k) { warm(k); return; } } if (t === "cam") return; /* (no coins in it; its flag is everybody's already: tamper) */ if (t === "board") { const L = safe(() => ctx.town.def.billboards, []), i = L.findIndex(b => { const w = ctx.town.plan.world(b.x, b.z); return Math.hypot(w.x - q.x, w.z - q.z) < 3; }); if (i >= 0) { F.guest = { town: town(), i, until: (ctx.time || 0) + 120 }; face(); } return; } spill({ x: q.x, z: q.z, y: 1.1 }, 40); tone(880, 0.09, "triangle", 0.05, 1200); }
 /** Coins jump out of it (drawn, not counted: what she carries out is paid once, above). */
 function spill(a, n) { const fx = ctx.car && ctx.car.fx; if (!fx || !fx.burst) return; for (let i = 0; i < Math.min(4, 1 + n / 20); i++) setTimeout(() => safe(() => fx.burst(a.x, a.y || 1.1, a.z, 12, 3, [1, 0.8, 0.25], 0.4, 0.7)), i * 160); }
 
@@ -145,7 +144,7 @@ export async function talk() {
 // ── the button, the whisper, the clock ──
 addTouchButton({ id: "nk_go", emoji: "🤖", label: "PSST", action: "item", visible: () => F.can });
 export function wire(alive) {
-    F.live = alive; DOORS.wire(live); MATE.wire(live, show, carried); const HI = ctx.houseitems; safe(() => ctx.fedprison.tag("GETTING A MACHINE TO TALK")); safe(() => ctx.law.addCharge(Object.assign({ key: "GETTING A MACHINE TO TALK", weight: 3, nudge: "hurt" }, NW.charge)));
+    F.live = alive; ALARM.wire(live); MATE.wire(live, show, carried); const HI = ctx.houseitems; safe(() => ctx.fedprison.tag("GETTING A MACHINE TO TALK")); safe(() => ctx.law.addCharge(Object.assign({ key: "GETTING A MACHINE TO TALK", weight: 3, nudge: "hurt" }, NW.charge)));
     if (HI && HI.addCarry) HI.addCarry({ id: "nudnik", on: () => carried() && onFoot(), emoji: "🤖", name: NW.name, make: hand, plan() { const a = quiet() ? null : target(); return a ? { label: "🤖 " + NW.talk(NW.of[a.id] || a.def.name), short: NW.short } : { label: "🤖 " + NW.away, short: "AWAY" }; }, use() { const a = quiet() ? null : target(); if (!a) return "away"; go(a); return ""; } });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ id: "baila", r: 2.5, first: true, short: "LOOK", pos: () => (F.z && F.z.p && !F.busy && onFoot() && !ctx.dialogOpen ? F.z.p.obj.position : null), label: () => "🔧 " + BAILA.label, act() { talk().catch(e => { F.busy = false; console.error("[nudnik]", e); }); return true; } });
     safe(() => ctx.phone.add({ kind: "owned", id: "nudnik", order: 61, head: NW.name, headIcon: "🤖", visible: has, row: () => ({ icon: "🤖", color: "#6D7F63", title: NW.name, sub: NW.sub[P.at] }), render: page })); pin();
@@ -160,6 +159,6 @@ hook("hud", dt => {
     const a = onFoot() && carried() && !quiet() && ctx.foot.phase === "walk" && !ctx.dialogOpen && !ctx.paused ? target() : null; F.can = !!a && !safe(() => ctx.houseitems.inHand, false) && !safe(() => ctx.foot.debug.F.chase, null); if ((F.psst -= 0.4) < 0 && a && F.near !== a.key) { F.near = a.key; F.psst = 40; herSay("🤖 " + pick(NW.psst[a.id] || NW.psst.meter), 3.4); } if (!a) F.near = null;
 });
 on("town:leave", () => { if (F.face) { F.face.m.removeFromParent(); F.face = null; } if (F.table) { F.table.removeFromParent(); F.table = null; } });
-export const nudnikDebug = { G, P, F, SC, SWITCH, target, go, buy, taken, move, talk, baila, face, heard, price, BAT, PLACES, quiet, model, evening, MATE, DOORS, signs, payoff };
+export const nudnikDebug = { G, P, F, SC, SWITCH, target, go, buy, taken, move, talk, baila, face, heard, price, BAT, PLACES, quiet, model, evening, MATE, ALARM, signs, payoff };
 /** ctx.computer.nudnik */
 export const api = { get owned() { return has(); }, get inBag() { return carried(); }, take: how => taken(["stop", "raid", "caught", "jfk"].includes(how) ? how : "stop"), heard, add, signs, debug: nudnikDebug };

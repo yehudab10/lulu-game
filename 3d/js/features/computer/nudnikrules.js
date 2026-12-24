@@ -8,13 +8,12 @@
 export const N = 1, E = 2, S = 4, W = 8, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], bit = d => 1 << d, opp = d => (d + 2) & 3, turnMask = (m, n = 1) => { n &= 3; return ((m << n) | (m >> (4 - n))) & 15; };
 const SHAPE = { I: N | S, L: N | E, T: N | E | S, X: 15 };
 
-/** What she can talk into something. g: what is different inside (bolts: pipes that don't turn · warm: hot pipes hurry the light, cold ones slow it · guest: somebody else is after the same crumbs · eye: a lamp goes from side to side, and while the light is in it the vacuum runs · gears: a pipe in the first or the third column turns the one to its right with it · hush: every turn makes a noise, and too much of it brings the vacuum a step · blink: the lights go out) · n: how many a town has · fed: always a federal note · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
+/** What she can talk into something. g: what is different inside (bolts: pipes that don't turn · warm: hot pipes hurry the light, cold ones slow it · guest: somebody else is after the same crumbs · eye: a lamp goes from side to side, and while the light is in it the vacuum runs · hush: every turn makes a noise, and too much of it brings the vacuum a step · blink: the lights go out) · n: how many a town has · fed: always a federal note · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
 export const TARGETS = {
     meter: { name: "The parking meter", n: 10, g: "plain", w: 4, h: 5, crumbs: 3, base: 9, crumb: 3, weight: 0.5, note: "A parking meter that gave change" },
     vend: { name: "Shloimy's vending machine", n: 2, g: "bolts", w: 4, h: 6, crumbs: 4, base: 14, crumb: 4, weight: 0.75, note: "A vending machine that was generous" },
     therm: { name: "Kumquat's thermostat", g: "warm", w: 5, h: 5, crumbs: 4, base: 15, crumb: 5, weight: 0.75, n: 1, note: "A store that got very warm" },
     payroll: { name: "The paving company's payroll", g: "guest", w: 5, h: 6, crumbs: 5, base: 21, crumb: 6, weight: 1.25, n: 1, fed: true, note: "A payroll that counted one person twice" },
-    garage: { name: "The garage door", g: "gears", w: 4, h: 6, crumbs: 0, base: 0, crumb: 0, weight: 0.75, floors: 1, note: "A garage door that opened by itself" },
     alarm: { name: "The gallery's alarm", g: "hush", w: 5, h: 6, crumbs: 0, base: 0, crumb: 0, weight: 1.25, floors: 1, fed: true, note: "An alarm that fell asleep" },
     cam: { name: "The speed camera", g: "eye", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.75, floors: 1, note: "A camera that looked away" },
     board: { name: "The billboard", g: "blink", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.5, floors: 1, note: "A billboard with a different face on it" },
@@ -69,11 +68,9 @@ export function board(id, o = {}) {
 const near = (s, c, d) => { const x = c % s.w + DIR[d][0], y = Math.floor(c / s.w) + DIR[d][1]; return x < 0 || y < 0 || x >= s.w || y >= s.h ? -1 : y * s.w + x; };
 /** Which way out of a pipe for something that came in by `from`: straight on, else to its right, else to its left, else back. */
 export function exit(m, from) { for (const d of [opp(from), (from + 3) & 3, (from + 1) & 3]) if (m & bit(d)) return d; return from; }
-/** The pipe that turns with this one (gears), or −1. */
-export const mate = (s, c) => (s.g === "gears" && (c % s.w) % 2 === 0 && c % s.w + 1 < s.w && !s.tiles[c + 1].fixed ? c + 1 : -1);
 /** She turns a pipe (a quarter, clockwise). → bool */
 export function turn(s, c) {
-    const q = s.tiles[c]; if (s.state !== "run" || !q || q.fixed) return false; const L = s.light, one = i => { s.tiles[i].m = turnMask(s.tiles[i].m); if (L.c === i) { L.from = (L.from + 1) & 3; L.to = (L.to + 1) & 3; } }; one(c); s.turns++; const m = mate(s, c); if (m >= 0) one(m); if (s.g === "hush") s.noise += T.hush.turn;          // (the light rides along in whichever turned)
+    const q = s.tiles[c]; if (s.state !== "run" || !q || q.fixed) return false; const L = s.light; q.m = turnMask(q.m); s.turns++; if (L.c === c) { L.from = (L.from + 1) & 3; L.to = (L.to + 1) & 3; } if (s.g === "hush") s.noise += T.hush.turn;          // (the light rides along)
     return true;
 }
 /** Where the light will go if nothing is turned: [cell…] (for the dotted line). */
