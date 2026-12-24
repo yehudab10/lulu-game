@@ -58,7 +58,6 @@ export async function scene(rt, D) {
         box = crate(rt); box.position.set(0, 0.86, 0.42); Q.r.p.obj.add(box); Q.r.carry = () => { const l = Q.r.p.limbs; for (const a of ["Arm_L", "Arm_R"]) if (l[a]) l[a].rotation.x = -1.25; };
         look(din.x, 1.25, din.z); rap();
         // she decides at the door
-        const first = ctx.weave && ctx.weave.knock ? ctx.weave.knock() : ""; if (first) { await say("f", first); if (!ok()) return; }
         let cut = 0.25, skill = 0; const i = await rt.choose(RW.fishel, RW.knock, RW.door, Object.assign({ person: Q.f }, FACE)); if (i < 0 || !ok()) return;
         if (i === 2) { await say("f", RW.shut); if (!ok()) return; shutOut(rt); return; }
         if (i === 1) {
@@ -66,6 +65,7 @@ export async function scene(rt, D) {
             if (!T.length) await say("f", RW.broke); else { const j = await rt.choose(RW.fishel, RW.lawyerAsk, T.map(x => `🤵 ${x.t.name} · ${RW.tag(x.fee, Math.round(E.ET.lawyer * x.t.mitig * 100))}`).concat([RW.never]), Object.assign({ person: Q.f }, FACE)); if (j < 0 || !ok()) return; if (T[j]) { chargeCoins(T[j].fee); skill = T[j].t.mitig; cut = 0.25 + skill * 0.25; await rt.say(T[j].t.name, pick(T[j].t.says), { emoji: "🤵", color: T[j].t.accent || "#455A64", noPerson: true }); } } if (!ok()) return;
         }
         const f = E.find(P, { lawyer: skill, cut: ctx.weave && ctx.weave.hidden ? ctx.weave.hidden() : 0 }), notes = P.items.slice().sort((a, b) => E.weigh(P, b) - E.weigh(P, a)).slice(0, 2).map(x => x.what);
+        const first = ctx.weave && ctx.weave.knock ? ctx.weave.knock() : ""; if (first) { await say("f", first); if (!ok()) return; }
         await say("f", RW.file(notes)); if (!ok()) return; if (f.told) { await say("r", RW.told); if (!ok()) return; }
         // Feinkuchen and the toaster (in another house: whatever stands there with a cord)
         const T = thing(rt, home, din), at = q => q.p.obj.position; const inF = go(din.x, T.at[0]).concat(home ? [[-5.9, -0.7]] : [], [T.at]), inR = go(din.x, desk.x); await Promise.race([Promise.all([stroll(rt, Q.f, inF, 2.3), stroll(rt, Q.r, inR, 1.8)]), rt.wait(1.5)]); if (!ok()) return;
@@ -76,7 +76,7 @@ export async function scene(rt, D) {
         const px = D.P.at ? D.P.at[0] : D.P.x, pz = D.P.at ? D.P.at[2] : D.P.z; shot(rt, (px + desk.x) / 2, 1.15, (pz + desk.z) / 2, 1, -0.32); if (home && at(Q.r).x < 4.6) jump(Q.r, [4.6, 0.6]); await stroll(rt, Q.r, [[desk.x, desk.z + 0.35 * Math.sign(-pz || 1)]], 1.5); if (!ok()) return; turn(Q.r, px, pz);
         const gone = !rt.data.computer || P.held; if (gone) { await say("r", RW.emptyDesk); await say("l", RW.whereLulu); await say("f", RW.whereAnd); }
         else { const babka = P.decoy === "babka"; await say("r", P.decoy ? (f.fooled ? (babka ? RW.foolBabka : RW.foolWarm) : babka ? RW.babka1 : RW.cold1) : pick([RW.onIt, RW.heavy])); }
-        if (!ok()) return;
+        if (!ok()) return; if (!gone && ctx.weave && ctx.weave.hidden && ctx.weave.hidden() > 0) { await say("r", RW.thin); if (!ok()) return; }
         // carried out: the computer into the crate, the case, the bill, the save — one step
         // (the case is as big as what she HAS: with a ship at the pier and forty coins in her purse she paid seven. What her purse and the bank can't cover goes on Mr. Zeitlin's statement)
         const bank = ctx.bank && ctx.bank.balance ? ctx.bank.balance | 0 : 0, own = (ctx.roadster && ctx.roadster.mine ? [{ name: "a car that says it isn't a car", paid: 0 }] : []).concat(ctx.bank && ctx.bank.things ? ctx.bank.things() : []), cars = ctx.bank && ctx.bank.worth ? ctx.bank.worth().cars : 0, tab = !!(ctx.highlife && ctx.highlife.on && ctx.highlife.tab), bill = E.fine(f.bill, (wallet.coins | 0) + bank + (tab ? cars + own.reduce((a, x) => a + x.paid, 0) : 0), cut), paid = bill > 0 ? levyCoins(bill) : 0, later = tab ? bill - paid : 0; if (later > 0) ctx.highlife.tab(RW.tabLine, later); done = true; carryOff(f, paid);

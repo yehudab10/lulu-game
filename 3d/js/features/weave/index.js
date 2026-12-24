@@ -44,13 +44,19 @@ on("boot", () => { safe(() => ctx.phone.add({ kind: "notice", id: "weaveAsk", or
 } })); safe(() => { for (const c of COURT) ctx.law.addCharge(c); }); safe(() => ctx.fedprison.tag("ANSWERING AN AD")); });
 
 // ── the clock ──
+/** "Drive around. A phone will ring by the road.": it does, as soon as nothing else stands there; until then he waits. */
+let ringing = false;
+async function rings() {
+    const h = ctx.hustle; if (ringing || !h || !h.offer || h.job || h.marker || holy()) return; ringing = true; const id = ["uw_package", "uw_tail"][S.n % 2];
+    try { const m = await h.offer(id, "marker"); if (m && m.jobId === id) { S.drive = 0; saveSoon(); note("rings", { id }); } } catch (e) { oops("rings", e); } finally { ringing = false; }
+}
 let acc = 0, keep = 0, calm = 0, day = -1;
 export function tick(sec) {
     S.t += sec * F.fast; if (holy() || abroad()) return; const d = Math.floor(S.t / R.DAY); if (day < 0) day = d; else if (d !== day) { day = d; if (R.bookDay(S, roll()) === "found") { S.book = ""; saveSoon(); letter("Ima", L.book.found, "👩", "#E91E63"); emit("weave:book", { where: "found" }); } asks(); }
     town(sec);
     if (S.ask && S.t - S.ask.t > R.T.ask.wait) { S.ask = null; R.later(S, "answer", 0, "none"); }
     if ((calm -= sec * F.fast) > 0 || hunted() || ctx.dialogOpen) return; const x = R.due(S); if (x) { calm = 90; saveSoon(); note("due", { id: x.id, v: x.v }); try { (DUE[x.id] || (() => {}))(x.v); } catch (e) { oops("due " + x.id, e); } }
-    if (S.drive && ctx.state === "playing" && ctx.G && ctx.G.mode === "cruise" && !ctx.engaged()) { S.drive = 0; safe(() => ctx.hustle.offer(["uw_package", "uw_tail"][S.n % 2], "marker")); }
+    if (S.drive && ctx.state === "playing" && ctx.G && ctx.G.mode === "cruise" && !ctx.engaged()) rings();
 }
 hook("hud", dt => { acc += dt || 0.016; if (acc < 1) return; const s = acc; acc = 0; if (!live() || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return; try { tick(s); } catch (e) { oops("tick", e); } if ((keep += s) > 25) { keep = 0; saveSoon(); } });
 
@@ -62,7 +68,7 @@ on("homes:exit", e => {
 // ── the raid: an address where nobody lives, a book that isn't there ──
 /** They go to the mailbox first (or they know about the mailbox): once a raid, whether she had the address before their letter or ran for it after. They write when they would have been at hers. */
 function mail() {
-    const K = kase(); if (!live() || !K || K.P.stage !== 3 || !S.addr || S.told.mail) return; const ok = R.mailbox(S, roll()); S.told.mail = 1; S.told.cactus = ok ? 1 : 0; note("mailbox", { ok }); emit("weave:paper", { kind: "addr", phase: ok ? "worked" : "failed" });
+    const K = kase(); if (!live() || !K || K.P.stage !== 3 || !S.addr || S.told.mail) return; const ok = R.mailbox(S, roll()); S.told.mail = 1; if (ok) S.told.cactus = 1; else delete S.told.cactus; note("mailbox", { ok }); emit("weave:paper", { kind: "addr", phase: ok ? "worked" : "failed" });
     if (ok) K.P.wait = K.P.t + R.T.addr.wait * K.E.DAY; R.later(S, "mail", ok ? R.T.addr.write : R.T.addr.know, ok ? "ok" : ""); saveSoon();
 }
 on("weave:paper", e => { if (e && e.kind === "addr" && e.phase === "buy") mail(); });

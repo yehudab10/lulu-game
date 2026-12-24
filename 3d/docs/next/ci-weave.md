@@ -58,6 +58,11 @@ Desk at Ima's → the ad → out of the front door → 300 m on foot to the cart
 ## Money
 Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that matters is the odd jobs + the flower instead of a raid. At its best the flower makes raids never happen, so `weaverules` holds the ceiling: the odd jobs with no raid ever: ordinary hands 338 an hour, very good 760, perfect 1,042, and since every flower shuts them for three played hours, a perfect player ends near 950 against 900 honest ones. (The first version of this check used made-up raid numbers and proved nothing.)
 
+### Played after 977da846c (each has a kept test now)
+- **Tel Aviv** (`weavegone`): Feivel behind the juice cart, by his own words; he said his job in the third person → first person.
+- **The raid with the mailbox** (`weave`, by eye upright): the agents wrote "we came by, we waited" twenty seconds after "we'll come in the morning", and a reload lost it → it comes 0.35 of a day later, from the save; at her door they say it too; an address bought AFTER their letter counts, one mailbox a raid. The second book hidden in the flour: "The books on it are so clean. And there's flour on the keys."
+- **The drive** (`weavedrive`): "Drive around. A phone will ring" was lost on a reload and when another job stood there → saved, and he waits.
+
 ## Left
 - When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
 - Then who NOTICES the late Lulu (its HOOKS: `ctx.late.gone`, `late:gone / back / paid`): her mailbox is a dead woman's (condolences, spam, a bill), her page on EVERYBODY, "you remind me of somebody", the closed file.
