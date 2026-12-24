@@ -9,8 +9,8 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-trailer-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` · `-tall.mp4` | **Five minutes** | wide · upright · upright, small, **for a WhatsApp status** · the short one, 30 s |
 | `lulu-slow-game-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The slow game** | wide · upright · **WhatsApp** |
 | `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
-| `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (85 s · the short one 50 s) | wide · upright · upright, short |
-| `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (83 s · the short one 55 s) | wide · upright · upright, short |
+| `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (79 s · the short one 53 s) | wide · upright · upright, short |
+| `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (80 s · the short one 55 s) | wide · upright · upright, short |
 | `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
 WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
