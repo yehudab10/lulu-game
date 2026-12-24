@@ -47,7 +47,8 @@ function begin(rt, j, m) {
     const p = CR.p = { rt, id: j.id, t0: j.t0, t: 0, eye: 0, pressed: false, since: 0, copS: C.pressed, cop: null, bags: 0, camera: false, words: W.eye.none, busy: {}, act: 0, hots: [], n: 0, told: {}, over: false };
     p.t = clock(p); glass(p, true); const S = rt.spots, H = o => { const h = rt.hot(o); p.hots.push(h); return h; }, free = () => !p.over && !rt.mode && !(m.role === "vault" && !done(p, "vault"));
     H({ id: "crewDesk", x: S.window.x, z: S.window.z, r: 1.6, label: "🪙 Pay in pennies", enabled: free, action: () => { p.desk = 0.8; } });
-    { const D = rt.spots.door; H({ id: "crewDoor", x: D.x + 0.9, z: D.z, r: 1.7, pull: 1, label: "🚪 Mind the door", enabled: free, action: () => { p.mind = 0.8; } }); }
+    p.three = j.crew.length > 2;          // (the door is a pair of hands more: with two nobody extra comes)
+    if (p.three) { const D = rt.spots.door; H({ id: "crewDoor", x: D.x + 0.9, z: D.z, r: 1.7, pull: 1, label: "🚪 Mind the door", enabled: free, action: () => { p.mind = 0.8; } }); }
     p.gone = {}; p.come = 0; p.new = []; p.copT = R.copAt(p.id); need(["npcWoman", "npcMan", "copPerson"]);
     while (R.comesAt(p.id, p.come) < p.t - 1) p.come++; if (p.copT + R.DOORS.look < p.t) p.copIn = { at: p.copT, off: true };          // (in late: whoever came before is not coming again)
     for (const id of LINE) if (rt.byId[id]) H({ id: "crewLine" + id, who: id, track: true, r: 1.5, label: () => "🗣️ Turn them round", enabled: () => free() && !(p.busy[id] > p.t + 6), action: () => chat(p, id) });
@@ -131,7 +132,7 @@ function newcomer(p, id, key, colors, name) { const rt = p.rt; let q = rt.byId[i
 const leaves = (p, id) => go(p, id, [[-5.6, 2.8], AT], 1.9, q => { q.p.obj.visible = false; });
 /** Every frame, on every screen: the same people at the same moment (playrules.js › comesAt, copAt); whether the door is minded is in the crew's word (busy "door"). */
 function door(p, all, dt) {
-    move(p, dt); const D = R.DOORS, minded = t => (all.door || 0) > t;
+    if (!p.three) return; move(p, dt); const D = R.DOORS, minded = t => (all.door || 0) > t;
     if (p.t >= R.comesAt(p.id, p.come) && Math.abs(p.t - p.copT - 2) < 9) p.come++;          // (never in the policeman's way)
     if (p.t >= R.comesAt(p.id, p.come) && !p.pressed) { const n = p.come++, id = "crewNew" + (n % 3), q = newcomer(p, id, n % 2 ? "npcMan" : "npcWoman", { Top: ["#AED581", "#FFB74D", "#9FA8DA"][n % 3], Shirt: ["#AED581", "#FFB74D", "#9FA8DA"][n % 3] }, "A customer"); if (q) { p.new = p.new.filter(x => x.id !== id); p.new.push({ id, n, at: p.t, in: false, until: 1e9, off: false }); go(p, id, STEP, 1.8); } }
     for (const n of p.new) {
