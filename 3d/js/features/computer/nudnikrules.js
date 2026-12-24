@@ -10,19 +10,19 @@ const SHAPE = { I: N | S, L: N | E, T: N | E | S, X: 15 };
 
 /** What she can talk into something. g: what is different inside · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
 export const TARGETS = {
-    meter: { name: "The parking meter", g: "plain", w: 4, h: 5, crumbs: 3, base: 18, crumb: 6, weight: 0.5, note: "A parking meter that gave change" },
-    vend: { name: "Shloimy's vending machine", g: "bolts", w: 4, h: 6, crumbs: 4, base: 24, crumb: 7, weight: 0.75, note: "A vending machine that was generous" },
+    meter: { name: "The parking meter", g: "plain", w: 4, h: 5, crumbs: 3, base: 8, crumb: 3, weight: 0.5, note: "A parking meter that gave change" },
+    vend: { name: "Shloimy's vending machine", g: "bolts", w: 4, h: 6, crumbs: 4, base: 11, crumb: 4, weight: 0.75, note: "A vending machine that was generous" },
     board: { name: "The billboard", g: "blink", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.5, floors: 1, note: "A billboard with a different face on it" },
 };
 export const T = {
     price: 1900, dearer: 1.25, food: 4,          // Baila's price · each new one after one was taken · what it eats before it works (it wants a snack)
     speed: 1.15, head: 9, vac: 0.62, lose: 2.6, learn: 0.72, near: 0.45,          // cells a second, the light · seconds before the vacuum comes in · cells a second, the vacuum · how long a turned pipe holds it up, each time × learn
     deep: { pay: 1.45, head: 0.65, vac: 1.35, crumbs: 1, max: 5 },          // each floor further down: more to take, less of a start, a quicker vacuum
-    lock: { head: 0.94, vac: 1.05, pay: 0.9, max: 8, fade: 0.5 },          // a place she has been in buys a better lock; it forgets half of it in a played day
-    pot: { keep: 0.96, floor: 0.35, refill: 16 },                           // the town's machines have less and less in them, and fill up again while she plays (coins a played day are not capped, only thinner)
-    caught: { fine: 45, deep: 35, weight: 2.5, cop: 0.55 },                  // what it costs when the vacuum has it (a repair bill, never more than she has) · how often a policeman was already on his way
+    lock: { head: 0.94, vac: 1.05, pay: 0.9, max: 8, fade: 0.35 },          // a place she has been in buys a better lock; it forgets half of it in a played day
+    pot: { keep: 0.98, floor: 0.35, refill: 40 },                           // the town's machines have less and less in them, and fill up again while she plays (coins a played day are not capped, only thinner)
+    caught: { fine: 30, deep: 35, weight: 2.5, cop: 0.32 },                  // what it costs when the vacuum has it (a repair bill, never more than she has) · how often a policeman was already on his way
     help: 9,                                                                  // how often it "helps", from the second floor on
-    bag: { stop: 0.35, raid: 0.5 },                                          // a policeman at the window finds it · two agents find it under the bed
+    bag: { stop: 0.35, raid: 0.5 },                                          // they look in her bag at the booking desk · two agents find it under the bed
     day: 1800,
 };
 export const lockOf = (P, key) => { const l = P.locks[key]; return l ? l.n * Math.pow(T.lock.fade, Math.max(0, P.t - l.t) / T.day) : 0; };
@@ -139,9 +139,10 @@ export const WHO = {
     greedy: { tap: 0.55, think: 1.2, slip: 0.12, crumbs: 9, brave: 2, floors: 9, late: 1 },
 };
 /** Minutes a job takes besides the board: walking to the next machine, looking round. */
+export const LIFE = 10;          // hours of play a careful one lasts her before somebody looks in her bag (an assumption): what it cost her, spread over them
 export const WALK = 0.75, LOSS = { cop: 0.3, take: 1900, fed: 160 };          // what a policeman who was sent costs on average: how often he gets her, the machine, the rest of it
 /** n players, `mins` minutes each. → { perMin, mean, best, jobs, caught, won } */
-export function simulate({ who = "careful", n = 200, mins = 60, ids = ["meter", "vend"], places = 8, force = null }) {
+export function simulate({ who = "careful", n = 200, mins = 60, ids = ["meter", "vend"], places = 10, force = null }) {
     const o = Object.assign({}, WHO[who], force || {}); let sum = 0, best = -1e9, jobs = 0, got = 0, won = 0, time = 0;
     for (let p = 0; p < n; p++) { const P = blank(p * 131 + 7), R = rng(p * 977 + 5); let c = 0; for (let m = 0; m < mins;) {
         const id = ids[Math.floor(R() * ids.length)], key = id + ":" + Math.floor(R() * places), run = begin(P, id, key); let deep = 0, end = "", sec = 0; c -= T.food; jobs++;
