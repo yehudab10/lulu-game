@@ -9,5 +9,9 @@
 6. `ctx.drlulu { on, wear(person, face), blank, faces(), debug }` for the others (a new chin for the late Lulu).
 **Slice 2, the boss.** `features/bossnap/`: in the Kugelman Building / Gold Star. He says "four days", he's out, he snores, he's fine. Her hands in his sleeves (stick / finger = an arm each), the nod on a string of his tie, the voice, the pen, the coffee, the elevator; a table of people who want to believe. What he "decides" goes through `ctx.corp.effect` into the books, and the market hears it like everybody. He wakes up: loves it / finds out / she does it again.
 **Lines.** No word or picture of the one thing DARK.md forbids; no cutting, needles, blood, bodies; grown-ups only; shut on Shabbos; not in Dina's mode; solo.
+## Hand-over (2026-12-24)
+Both slices are built, ON. Evil got small optional hooks for a scheme that brings its own things (ARCHITECTURE › Dr. Lulu); `lulu/npc.js` got `ownBake` (one person's own figure).
 ## Left
-everything
+- The other branches' ends of the calls: `ctx.gone.add` (Fleck), a chin for the late Lulu (`ctx.drlulu.wear` works on lib_people grown-ups, not on Lulu's own model), `ctx.bossnap.sponsor` for the dinner, Nebech insuring the hands.
+- The boss with somebody else in the room (friends): solo, a friend sees him sitting there.
+- A wide sheitel in clay reads as a bonnet; the times a face / a meeting takes in the benchmark are estimates.

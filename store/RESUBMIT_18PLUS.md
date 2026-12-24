@@ -224,3 +224,8 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
+
+## 🩺💤 Dr. Lulu and the sleeping boss (roadmap 115)
+
+Nothing of a new kind. **Dr. Lulu, no license**: a comedy shop where the player reshapes cartoon faces (chin, ears, eyebrows, cheeks, hair, smile) by hand as if they were modelling clay; no medical procedure, tool or claim is shown.
+**The boss won't wake up**: a comedy scene where the player moves the arms of a boss who fell asleep by himself and speaks for him in a business meeting; no substance is involved and nobody is harmed.

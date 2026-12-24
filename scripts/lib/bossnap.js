@@ -16,6 +16,7 @@ exports.whole = async (t, o) => {
   while (guard++ < 700 && await g(`${N}.mode === "table"`)) {
     const s = await g(`(() => { const n = ${N}, T = n.task; return { k: T && T.kind, i: T && T.i, over: T && T.over, snore: n.snore > 0, bob: n.bob, A: [n.A.u, n.A.v], B: [n.B.u, n.B.v], apart: T && T.apart, dlg: !!ctx.dialogOpen, late: T && T.late }; })()`);
     if (s.dlg) { await t.L(`__napLift()`); await talk(`!__lulu3d.ctx.dialogOpen`, o.pick || /ALL|All of it|Take out|second printer/i); continue; }
+    if (o.bad && s.k && !seen.size) { seen.add(s.k); await t.frames(12); await shot("table"); }
     if (o.bad || !s.k || s.over) { if (s.snore && !o.bad) await t.tap(0); else await t.frames(3); continue; }
     if (!seen.has(s.k)) { seen.add(s.k); await t.frames(6); if (s.k !== "nod") await t.L(`__napHand("${s.k === "coffee" ? "B" : "A"}", ${s.k === "shake" ? "-0.45, 1.0" : "0.1, 1.05"})`); await t.frames(6); await shot(s.k); }
     if (s.snore) { await t.tap(0); continue; } if (s.k === "nod") { if (s.bob < 0.3) await t.tap(0); else await t.frames(2); continue; }

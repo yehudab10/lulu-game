@@ -7861,7 +7861,9 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
   the same mesh: still one draw. A plain five-limb person works too. `set(face)` again = a new shape, ~2,000 vertices on the CPU, only when it changes.
 - **The chair** (`chair.js › shape`) owns `rt.camFn` and a room mode. Pointer: the nearest place to the finger, in head units (`S.perPx`); broad places can be taken by an end; taken in the middle, sideways = wider.
 - **The street** (`walkers.js`) uses the avenue's rows (`homes/avenue.js › rowsOf`); nobody appears inside the picture; nothing runs without a face she made.
-- `ctx.drlulu.debug`: `call`-able pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
+- **The boss** (`features/bossnap/play.js`) happens inside corporate's room: its people are borrowed (`ST.people[id].busy`) and given back in `finally`; his own `post` poses him after the engine does (sleep, nod, both arms aimed at
+  two springs `N.A` / `N.B` in the plane in front of him, u right / v up in metres). Each thing to do is one `rt.runMode`; dialogs run between them. Filming: `ctx.bossnap.debug.play(rt, co)`, `asleep(co)`, `S.co = {}`.
+- `ctx.drlulu.debug`: pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
 
 ## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)
 * **Pure / not pure**: `data.js` (numbers, court), `rules.js` (the arithmetic + `simulate`) and the word files (`cure.js`, `holes.js`, `loans.js`, `aunts.js`, `geese.js`, `cells.js`, `balloons.js`, `potatoes.js`, `retreat.js`, `gesheft.js`) run in Node; `state.js` = the save (`S.runs[id]`, `S.after[id]`, `S.name`, `S.task`, `S.holes`) + helpers; `engine.js` = time, the till, the ends, `ctx.evil`; `front.js` the street; `room.js` the shop; the played work: out in the town `dig.js` `couch.js` `splash.js`, in the shop `label.js` `party.js` `photo.js` `tickets.js` `stack.js` `breathe.js`; `links.js` phone, court, secretary. `index.js` only imports (each file imports `engine.js`, so `ctx.evil.debug` is there).
