@@ -18,3 +18,8 @@ exports.up = P => P.until(`[...${H}.MO.up.values()].some(M => M.h$ && M.h$.pose)
 /** She pulls by herself from now on: 3 on the beat · 1 whenever · 0 only stands there. */
 exports.play = (P, q = 3) => P.game(`${H}.pilot(${q})`);
 exports.H = H;
+/** A real hand on the fake controller: ✕ / A on the beat (`late` s off it), or when her corner sinks. No pilot: every press goes through the pad. stop() = hands off the pad. */
+exports.padPlay = (P, late = 0) => P.L(`(() => { const H = __lulu3d.ctx.hands, R = H.debug.R; let last = null, down = 0; window.__padOn = true; window.__presses = 0; const tick = () => { if (!window.__padOn) { __btn(0, 0); return; } requestAnimationFrame(tick); if (down > 0) { if (--down === 0) __btn(0, 0); return; } const M = H.debug.V.me; if (!M) return; const T = M.T; let go = false;
+  if (T.kind === "carry") go = M.lvl < 0.62 && M.t > 0.4; else { const o = T.hands.map(h => h.grip).sort((a, b) => a - b), B = R.beat(T.kind, H.clock(), Math.max(0, o.indexOf(M.grip)), o.length || 1); if (last !== B.n && B.off > ${late} - 0.08 && B.off < ${late} + 0.12 && M.t > 0.4) { last = B.n; go = true; } } if (go) { __btn(0, 1); down = 3; window.__presses++; } }; tick(); return true; })()`);
+exports.padOff = P => P.L(`(window.__padOn = false, __btn(0, 0), true)`);
+exports.tap = async (P, i) => { await P.L(`(__btn(${i}, 1), true)`); await P.frames(4); await P.L(`(__btn(${i}, 0), true)`); await P.frames(6); };
