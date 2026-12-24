@@ -178,6 +178,22 @@ class Heli {
     dispose() { this.obj.removeFromParent(); }
 }
 
+const BLOCK_MODELS = ["streets_barrier", "streets_spikes"];
+function blockTick(w, rb) {
+    const key = rb ? rb.join() : "";
+    if (w.rbKey === key) return;
+    if (rb && BLOCK_MODELS.some(m => !models[m])) { ensureModels(BLOCK_MODELS).catch(() => { }); return; }
+    w.rbKey = key;
+    for (const o of w.rbObj || []) o.removeFromParent();
+    w.rbObj = [];
+    if (rb) for (let i = 0; i < rb.length; i += 4) {
+        const o = cloneWithColors(models[BLOCK_MODELS[rb[i] ? 1 : 0]], null);
+        o.position.set(rb[i + 1] / 10, 0.01, rb[i + 2] / 10); o.rotation.y = rb[i + 3] / 1000;
+        o.userData.blockKind = rb[i] ? "spikes" : "barrier";
+        ctx.scene.add(o); w.rbObj.push(o);
+    }
+}
+
 let tagCache = new Map();
 function tagFor(uid) {
     let t = tagCache.get(uid);
@@ -200,7 +216,7 @@ export function tick(dt, sameWorld, nameOf) {
         const here = !!x && sameWorld(p) && fresh(p, 8000);
         const pc = here && Array.isArray(x.pc) ? x.pc : null, cp = here && Array.isArray(x.cp) ? x.cp : null;
         const away = here && p.m === 7;
-        if (!w) { if (!pc && !cp && !away && !(here && x.hc)) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
+        if (!w) { if (!pc && !cp && !away && !(here && (x.hc || x.rb))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
         // 🚗 the parked car
         if (pc && pc.length >= 3) {
             if (!w.parked) w.parked = new ParkedCar();
@@ -246,6 +262,8 @@ export function tick(dt, sameWorld, nameOf) {
         const hc = here && Array.isArray(x.hc) && x.hc.length === 4 && x.hc.every(Number.isFinite) ? x.hc : null;
         if (hc && !w.heli) { if (models.lawChopper) w.heli = new Heli(); else ensureModels(["lawChopper"]).catch(() => { }); }
         if (w.heli) w.heli.tick(dt, hc);
+        // 🚧 their roadblock's barricades + spikes: you'd drive into thin air that stops THEM
+        blockTick(w, here && Array.isArray(x.rb) && x.rb.length <= 16 && x.rb.length % 4 === 0 && x.rb.every(Number.isFinite) ? x.rb : null);
         // 🏷 inside somewhere: the nametag over their parked car / the door they went in
         const tag = (away || (w.tag && w.tag.sp.visible)) ? tagFor(uid) : null;
         if (tag) {
@@ -269,6 +287,7 @@ function dropWorld(uid, w) {
     if (w.parked) w.parked.dispose();
     for (const pu of w.cops) pu.dispose();
     if (w.heli) w.heli.dispose();
+    blockTick(w, null);
     const t = tagCache.get(uid);
     if (t) { t.dispose(); tagCache.delete(uid); }
     W.delete(uid);
@@ -278,6 +297,7 @@ export function hideAll() {
     for (const w of W.values()) {
         if (w.parked) w.parked.root.visible = false;
         if (w.heli) w.heli.tick(0, null);
+        blockTick(w, null);
         for (const pu of w.cops) { pu.obj.visible = false; if (pu.snd) pu.snd = pu.snd.stop() || null; }
     }
     for (const t of tagCache.values()) t.sp.visible = false;
