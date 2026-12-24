@@ -82,6 +82,6 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 7. Each says only what SHE keeps busy and until when, in the group's snapshot. Two play two parts each; somebody leaves: her part is free for the others.
 - The coordinator's four: every part is a thing her hands do, nobody ever waits (a quiet desk: the teller asks HER something) · the eye can be read in the room itself (the guard's head, the line turning round), not only on the HUD ·
   the vault's line dies: the take is never lost, the last known state goes on and the leader counts · upright phone from slice a on.
-- Slices: a) eye + desk + vault for two · b) door + wheel for three · c) bags, reconnects. `bankplay*`, `bankjob`, `bankfriends` stay green.
+- Slices: **a) eye + desk + vault for two: built (`heist/crewroom.js`, test `bankcrew`)** · b) door + wheel for three · c) bags, reconnects. `bankplay*`, `bankjob`, `bankfriends` stay green.
 
-**3. A test that delivers the room note before the end** (`endIf`, the coordinator's fix), once their landing is merged here.
+**3. A test that delivers the room note before the end** (`endIf`, the coordinator's fix): done, in `hands`.

@@ -3818,6 +3818,9 @@ inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, one p
 inside the bank the same two lines under the room's name — `.heist-room`): what we're doing, my part, each friend's
 part, who we're waiting for. ❚❚ › Leave the bank job (`hjl`) any time; nobody left = it's off for the leader too.
 The vault's own invitation (in the lobby, `INVITE_S`) still works for friends standing there. Test `bankjob`.
+*The crew's room* (`heist/crewroom.js`, ci/manyhands, slice a): everybody in the bank has eyes, ONE shared eye (`playrules.js › noticing` × `CREW.slow`) opens while somebody is at the vault. The desk: pennies on the beat, she drops them, the teller asks HER
+things; the line: turned round for `CREW.line` s. A driver who has parked comes in and helps. Sync without a message: `d.x.hb` = [job, act, eye %, pressed, "who is busy until when"] in the group's snapshot, ≤ 4 a second; the vault's screen counts the eye, silent for 4 s → the leader's goes on from the last
+number. It reads in the room too (heads, the line turning round, the guard's snore: the crew's clock). The button isn't the end: `CREW.pressed` s more; a vault that never opened = the drawer's worth (`CREW.drawer`), never more than before. Test `bankcrew` (`BC=button`: the other half).
 
 **Robberies in the shared world (heist/public.js, ci/crimefix):** out in EVERYONE (not a 🎉 party — that's heist/party.js)
 a town robbery is still one player's, but the relay's claims (`ctx.mp.claim`, MULTIPLAYER.md › Step 4) referee who's

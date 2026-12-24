@@ -5,11 +5,13 @@
 //   One screen counts the eye: the vault's (it's her mischief). Not heard from for 4 s → the leader's goes on from the last number. Everybody else shows it: on the HUD, and in the room itself: heads
 //   turn, then the line turns round, the guard stops snoring.
 //   The button doesn't end it: PRESS_S more, then out (crew.js › the alarm). Never a policeman in the room, nothing taken from anybody.
+import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import * as R from "./playrules.js";
 import { W } from "./playdata.js";
 import { pick, sfx } from "./common.js";
 import { hud } from "./play.js";
+import { Film } from "../interiors/filmcam.js";
 import { mateFigure } from "../together/rooms.js";
 import { tone } from "../interiors/fx.js";
 import * as RING from "../hands/hud.js";
@@ -37,13 +39,13 @@ export const live = rt => !!(CR.p && CR.p.rt === rt);
 /** This screen's own copy of the job, while she's in the bank and the crew is inside. j: crew.js › parse · m: her part. */
 function begin(rt, j, m) {
     const p = CR.p = { rt, id: j.id, t0: j.t0, t: 0, eye: 0, pressed: false, since: 0, copS: C.pressed, cop: null, bags: 0, camera: false, words: W.eye.none, busy: {}, act: 0, hots: [], n: 0, told: {}, over: false };
-    p.t = clock(p); const S = rt.spots, H = o => { const h = rt.hot(o); p.hots.push(h); return h; }, free = () => !p.over && !rt.mode && !(m.role === "vault" && !done(p, "vault"));
+    p.t = clock(p); glass(p, true); const S = rt.spots, H = o => { const h = rt.hot(o); p.hots.push(h); return h; }, free = () => !p.over && !rt.mode && !(m.role === "vault" && !done(p, "vault"));
     H({ id: "crewDesk", x: S.window.x, z: S.window.z, r: 1.6, label: "🪙 Pay in pennies", enabled: free, action: () => { p.desk = 0.8; } });
     for (const id of LINE) if (rt.byId[id]) H({ id: "crewLine" + id, who: id, track: true, r: 1.5, label: () => "🗣️ Turn them round", enabled: () => free() && !(p.busy[id] > p.t + 6), action: () => chat(p, id) });
 }
 let jNow = null, mNow = null;
 const done = (p, role) => !!(jNow && jNow.done.includes(role));
-export function end() { const p = CR.p; if (!p) return; CR.p = null; p.over = true; RING.hide(); if (p.el) p.el.remove(); if (!p.rt.disposed) { for (const h of p.hots) { const i = p.rt.hots.indexOf(h); if (i >= 0) p.rt.hots.splice(i, 1); } if (p.rt.data.alarm) p.rt.data.alarm.intensity = 0; for (const id of LINE.concat("teller")) { const q = p.rt.byId[id]; if (q) { q.pose = Object.assign({}, q.rest || {}); q.want = null; } } } }
+export function end() { const p = CR.p; if (!p) return; CR.p = null; p.over = true; RING.hide(); glass(p, false); if (p.film) p.film.drop(); if (p.pile) p.pile.removeFromParent(); if (p.el) p.el.remove(); if (!p.rt.disposed) { for (const h of p.hots) { const i = p.rt.hots.indexOf(h); if (i >= 0) p.rt.hots.splice(i, 1); } if (p.rt.data.alarm) p.rt.data.alarm.intensity = 0; for (const id of LINE.concat("teller")) { const q = p.rt.byId[id]; if (q) { q.pose = Object.assign({}, q.rest || {}); q.want = null; } } } }
 
 /** One frame, from crew.js on every screen of the crew (rt = the bank she's in, or null: the driver outside still hears how it goes). */
 export function tick(rt, j, m, dt) {
@@ -76,6 +78,7 @@ function figureOf(p, uid) { if (uid === me()) return p.rt.lulu; try { return mat
 function room(p, eyes, vaultUid, dt) {
     const rt = p.rt, V = figureOf(p, vaultUid), at = V ? V.obj.position : { x: 4.9, z: -3.2 }, level = p.pressed ? 3 : p.eye >= 0.7 ? 2 : p.eye >= 0.35 ? 1 : 0;
     for (const id of LINE) { const q = rt.byId[id]; if (!q) continue; const looks = eyes.some(e => e.id === id); if (looks && level >= 1) q.p.lookAt(at.x, at.z, 0.6); if (looks && level >= 2) q.p.face(at.x, at.z, dt, 4); else if (!(p.all[id] > p.t)) { const w = rt.spots.window; q.p.face(w.x, w.z - 2, dt, 3); } else { const m = figureOf(p, p.by && p.by[id]); if (m) q.p.face(m.obj.position.x, m.obj.position.z, dt, 5); } }
+    if (p.by && p.by.teller && p.by.teller !== me() && p.all.teller > p.t) { p.theirs = (p.theirs || 0) + dt; pile(p).count = Math.max(p.pile.count, Math.min(60, Math.round(p.theirs / C.beat))); }
     const T = rt.byId.teller; if (T && !(p.all.teller > p.t)) { if (level >= 1 && eyes.some(e => e.id === "teller")) T.p.lookAt(at.x, at.z, 0.6); } else if (T) { const w = rt.spots.window; T.p.lookAt(w.x, w.z, 0.6); }
     // the guard's snore is everybody's (the crew's clock): the vault door moves under it. Wide open, he holds his breath
     const [per, len] = R.VAULT.snore, sn = p.t % per < len && level < 3; if (sn && !p.snoring && rt.byId.guard) rt.bubble(level === 2 ? "hhn… hm?" : seeded("zz", ["Hhhnnnnnk…", "*SNOOOORE*", "Hhhnnk… ma…"]), rt.byId.guard.p.obj, len - 0.2, { color: "#1F3A5F" }); p.snoring = sn;
@@ -87,21 +90,28 @@ const busy = (p, id, s) => { p.busy[id] = Math.max(p.busy[id] || 0, p.t + s); (p
 
 // ── what her hands do ──
 async function chat(p, id) { const rt = p.rt; rt.lulu.act("point"); lulu(p, pick(L.line), 2.4); busy(p, id, C.line); const q = rt.byId[id]; q.p.face(rt.lulu.obj.position.x, rt.lulu.obj.position.z, 1, 100); q.p.act("look"); emit("heist:crewroom", { ev: "line", who: id }); await rt.wait(1.1); if (!p.over) say(p, id, L.lineBack[id], 2.4); }
+/** The pane in front of the teller is painted solid; while the crew is in it's glass, so whoever is at the desk is in the picture with her. on = true / false (as it was). */
+function glass(p, on) { if (on) { p.panes = []; p.rt.root.traverse(o => { if (o.isMesh && o.material && o.material.name === "GlassBank") { p.panes.push([o, o.material, o.castShadow]); const m = p.rt.own(o.material.clone()); m.transparent = true; m.opacity = 0.16; m.depthWrite = false; o.material = m; o.castShadow = false; } }); } else for (const [o, m, c] of p.panes || []) { o.material = m; o.castShadow = c; } }
+/** What's on the counter: her pennies, in crooked little towers (one draw). The others see hers too, as many as she says. */
+function pile(p) { if (p.pile) return p.pile; const S = p.rt.spots.window, g = p.rt.own(new THREE.CylinderGeometry(0.055, 0.055, 0.017, 12)), m = p.rt.own(new THREE.MeshStandardMaterial({ color: "#C8743C", metalness: 0.25, roughness: 0.4 })), im = new THREE.InstancedMesh(g, m, 60), M = new THREE.Matrix4();
+    for (let i = 0; i < 60; i++) { const c = i % 6, k = Math.floor(i / 6); M.makeTranslation(S.x - 0.42 + c * 0.17 + Math.sin(i * 7.1) * 0.012, 1.262 + k * 0.018, COUNTER(p) + (c % 2) * 0.13 + Math.cos(i * 5.3) * 0.012); im.setMatrixAt(i, M); } im.count = 0; im.frustumCulled = false; p.rt.add(im); return (p.pile = im); }
+const COUNTER = p => p.rt.spots.window.z - 0.72;
+const DESK = p => (rt, tall) => { const S = p.rt.spots.window; return { eye: [S.x + (tall ? 0.95 : 1.25), 1.95, S.z - (tall ? 2.35 : 2.2)], look: [S.x - (tall ? 0.02 : 0.15), 1.12, S.z - 0.1], fov: tall ? 62 : 50 }; };          // (from the teller's side: her face, the pennies, the line behind her)
 /** 🪙 One penny at a time, on the beat. On it: the teller's eyes stay on the counter; beside it: a penny rolls off (she looks for it: a moment more, once in a while). Every so often the teller asks something: ✋ = an answer. */
 function pennies(p) {
     const rt = p.rt, S = rt.spots.window; let t = 0, last = -1, n = 0, ask = 0, back = false, q = 0, qT = 0; lulu(p, pick(L.pennies), 3); rt.lulu.obj.position.set(S.x, 0, S.z); rt.lulu.obj.rotation.y = Math.PI; busy(p, "teller", 5);
-    RING.show("push", "PENNY", () => { back = true; });
+    const P0 = pile(p), film = p.film || (p.film = new Film(rt)); film.shot(DESK(p), { inS: 0.5, outS: 0.6 }); RING.show("push", "PENNY", () => { back = true; });
     return rt.runMode({ id: "crewDesk", tap: true, orbit: true, prompt: "", update(r, dt, P) {
         t += dt; if (p.over || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt;
         if (press && last !== b && t > 0.4) {
-            last = b; n++; const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act("place"); tone(good ? 1900 + (n % 5) * 90 : 700, 0.05, "square", 0.05, 1200);
+            last = b; n++; p.paid = (p.paid || 0) + 1; P0.count = Math.min(60, p.paid); const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act("place"); tone(good ? 1900 + (n % 5) * 90 : 700, 0.05, "square", 0.05, 1200);
             if (ask > 0) { ask = 0; busy(p, "teller", C.spill); lulu(p, L.says[p.askI % L.says.length], 2.4); emit("heist:crewroom", { ev: "answer" }); }
             else if (good) busy(p, "teller", C.penny); else if (!(p.spillT > p.t)) { p.spillT = p.t + 14; busy(p, "teller", C.spill); lulu(p, pick(L.spill), 2.2); }
             if (n % C.ask === 0) { p.askI = (p.askI == null ? Math.floor(Math.random() * 4) : p.askI + 1); ask = 3.2; say(p, "teller", L.asks[p.askI % L.asks.length], 3); } else if (good && n % 4 === 2) lulu(p, pick(L.count), 1.8);
         }
         if (ask > 0 && (ask -= dt) <= 0) p.busy.teller = Math.min(p.busy.teller || 0, p.t + 1);          // (no answer: she looks up)
         const left = Math.max(0, (p.all.teller || 0) - p.t); RING.tick({ near: Math.max(0, 1 - Math.abs(off) / (C.beat / 2)), q: qT > 0 ? q : 0, word: ask > 0 ? "ANSWER" : "PENNY", lvl: 0, p: Math.min(1, left / 12), who: left > 0 ? "The teller is counting" : "The teller looks up!" }); return false;
-    }, stop() { RING.hide(); } });
+    }, stop() { RING.hide(); film.cut(); } });
 }
 /** At the vault (play.js › crackByHand): what she's doing there, for the eye. 0 nothing · 1 the dial · 2 the door. */
 export const acting = a => { if (CR.p) CR.p.act = a; };

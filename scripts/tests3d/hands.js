@@ -20,6 +20,12 @@ module.exports = {
     const gap = await g(`(() => { const M = [...${H}.MO.up.values()][0], F = ctx.foot.debug.F.pos, c = Math.cos(M.h), s = Math.sin(M.h), dx = F.x - M.x, dz = F.z - M.z; return { her: +(dx * s + dz * c).toFixed(2), side: +(dx * c - dz * s).toFixed(2), van: +M.B.group.children[0].position.z.toFixed(2) }; })()`); t.check("the van rolled out ahead of her, she isn't in it", gap.van > 1.9 && gap.her < gap.van - 2.4, JSON.stringify(gap));
     t.check("it was her", await g(`__ev.some(e => e[0] === "hands:done" && e[2] === true && e[3] === 1)`), await g(`JSON.stringify(__ev.slice(-3))`)); t.check("nothing left to do there", await label() === "" && await g(`!document.querySelector(".mhands") && ctx.foot.phase === "walk"`));
     const key = await g(`[...${H}.MO.up.keys()][0]`); await g(`(${H}.clear("${key}"), 1)`); await t.frames(40); t.check("she comes back: it's still out", await g(`(() => { const M = ${H}.MO.up.get("${key}"); return !!M && M.done && !M.h$; })()`));
+    // the room's note comes before the end itself (a loaded machine, a slow phone): with her hands in it she is THERE, not late; somebody who only walked by is late
+    for (const [n, helps] of [[71, true], [72, false]]) {
+      await K.force(A, "pothole", 40, n); await K.stand(A, 0, -3.1); await K.up(A); await t.frames(20); const k = await g(`[...${H}.MO.up.keys()][0]`), th = `ctx.hands.get("moment:${k}")`; if (helps) { await g(`${th}.join()`); await t.until(`__lulu3d.${th}.p > 0.25`, "she works at it", 60000); }
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__late = null; const off = m.on("hands:moment", e => { window.__late = { late: !!e.late, mine: !!e.mine }; }); m.emit("mp:note", { k: "x", d: { hd: "${k}" }, by: "other", until: 0, mine: false }); return true; })`); await t.frames(5); const e = await g(`__late`);
+      t.check(helps ? "the note first, her hands on it: she was there" : "the note first, she never touched it: it was done before her", helps ? e && !e.late && e.mine : e && e.late && !e.mine, JSON.stringify(e)); await t.frames(60); await g(`(${H}.clear("${k}"), 1)`);
+    }
     await g(`(${H}.MO.force = { rest: true }, 1)`); await t.frames(60); t.check("Shabbos: nobody needs a push", await g(`${H}.MO.up.size === 0 && ${H}.now().length === 0`));
     t.check("Dina's mode has none of it", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = ctx.hands.on; ctx.G.mode = m; return !r; })()`));
   },

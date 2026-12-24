@@ -343,11 +343,13 @@ function roomLine(t1, t2) {
     let rt = null;
     try { rt = current(); } catch (e) { rt = null; }
     const ex = rt && rt.def && rt.def.id === "bank" && rt.extraEl;
+    if (!ex || !t1) { const c = document.querySelector(".heist-chip"); if (c && c.style.visibility) c.style.visibility = ""; }
     if (C.roomEl && (!ex || C.roomEl.parentElement !== ex || !t1)) { C.roomEl.remove(); C.roomEl = null; }
     if (!ex || !t1) return;
     if (!C.roomEl) { C.roomEl = document.createElement("div"); C.roomEl.className = "int-meter heist-room"; ex.appendChild(C.roomEl); }
     const html = `${t1}${t2 ? `<div style="font-weight:600;font-size:.86em;opacity:.92;margin-top:3px">${t2}</div>` : ""}`;
     if (C.roomEl.dataset.h !== html) { C.roomEl.dataset.h = html; C.roomEl.innerHTML = html; }
+    { const c = document.querySelector(".heist-chip"); if (c) c.style.visibility = "hidden"; }          // (in the bank the room says it: not twice on one phone)
 }
 function memberTick(dt) {
     // 👯 › Missions said yes on this screen: take the leader's job once it shows up
