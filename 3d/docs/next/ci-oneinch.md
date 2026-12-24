@@ -35,6 +35,6 @@ at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman
 - If a real player already owns Mr. Grubman's house: he lives in the next one on the same list, her progress comes along.
 
 ## Left
-- When `ctx.hands` (ci/manyhands) is on main: the dish lift in the basement jams and everybody leans on it (`push`, id `oneinch:lift`, 4 grips, need ~30; never a gate).
+- When `ctx.hands` (ci/manyhands) is on main: the dish lift in the basement jams and everybody leans on it (`push`, id `"oneinch:lift:" + instance + ":" + how often it has jammed for the host` (an id is ONE turn, the same on every screen), 4 grips 0.32 m clear of the colliders, need ~30; never a gate).
 - A friend who follows her INTO Mr. Grubman's house sees his things where they were in the friend's own story (her inches aren't sent).
 - The front of Tunkel's differs for a player only when one of her own evil businesses already sits in that dead shop.
