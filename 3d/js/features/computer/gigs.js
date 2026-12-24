@@ -12,7 +12,7 @@ import { GW } from "./raidwords.js";
 import { P, live, evidence, quiet } from "./raid.js";
 import * as G from "./gigrules.js";
 
-const W = 640, HH = 300, ICON = { mayor: "badge", parking: "parking", queue: "friends" }, S = { g: null, run: null, st: null, res: null, raf: 0, last: 0, api: null, el: null };
+const W = 640, HH = 300, ICON = { mayor: "badge", parking: "parking", queue: "friends" }, S = { shown: {}, g: null, run: null, st: null, res: null, raf: 0, last: 0, api: null, el: null };
 css("gigs", `
 .gg-list { display: grid; gap: 10px; } .gg-cv { display: block; width: 100%; aspect-ratio: ${W} / ${HH}; border-radius: 18px; box-shadow: inset 0 0 0 3px rgba(43, 27, 46, .16), 0 4px 0 rgba(43, 27, 46, .14); touch-action: manipulation; cursor: pointer; }
 .lphone .btn.gg-act { min-height: 64px; font-size: 20px; justify-content: center; border-radius: 20px; transition: transform .08s; } .lphone .btn.gg-act:active { transform: translateY(3px) scale(.98); }
@@ -70,7 +70,7 @@ export function step(dt) { const s = S.st; if (s) heard(G.step(s, dt)); }
 export function press() { const s = S.st; if (s) heard(G.press(s)); }
 const bar = () => { const b = S.el && S.el.querySelector(".gg-bar"), s = S.st; if (b && s) b.innerHTML = Array.from({ length: s.goal }, (_, i) => `<b class="${i < s.hits ? "on" : ""}"></b>`).join("") + `<em>${UI.esc(s.line || "")}</em>`; };
 export function start(id) {
-    const g = G.BY[id]; if (!g || S.st || quiet()) return false; if (!wallet.spend(g.stake)) { if (S.api) S.api.toast(GW.poor); return false; } S.g = g; S.run = G.begin(P, g); S.res = null; S.st = Object.assign(G.fresh(g, P.n), { hurt: 0, line: "" }); saveSoon(); emit("stat", { id: "oddJobs", n: 1 }); ui("open"); return true;
+    const g = G.BY[id]; if (!g || S.st || quiet()) return false; if (!wallet.spend(g.stake)) { if (S.api) S.api.toast(GW.poor); return false; } S.g = g; S.run = G.begin(P, g); if (S.shown[g.id]) S.run.pay = Math.min(S.run.pay, S.shown[g.id]); S.shown = {};   /* (what the page said: the pot fills up a little while she reads) */ S.res = null; S.st = Object.assign(G.fresh(g, P.n), { hurt: 0, line: "" }); saveSoon(); emit("stat", { id: "oddJobs", n: 1 }); ui("open"); return true;
 }
 export function finish(q = null) {
     const s = S.st; if (!s) return null; stopLoop(); S.st = null; const r = G.end(S.run, S.g, q == null ? G.quality(s) : q); if (r.pay) wallet.add(r.pay); evidence.add(Object.assign({ by: "gigs" }, r.note)); saveSoon(); S.res = r; emit("computer:gig", { id: S.g.id, win: r.win, pay: r.pay, stake: S.g.stake });
@@ -86,7 +86,7 @@ add({ id: "gigs", inside: () => !!(ctx.weave && ctx.weave.jobs), show: () => liv
             el.querySelector(".gg-cv").addEventListener("pointerdown", e => { e.preventDefault(); press(); }); const b = el.querySelector("#ggAct"); let at = 0; b.addEventListener("pointerdown", () => { at = performance.now(); press(); }); b.addEventListener("click", () => { if (performance.now() - at > 600) press(); at = 0; }); api.focus("#ggAct"); S.last = performance.now(); S.raf = requestAnimationFrame(frame); return;
         }
         if (S.res) { const r = S.res, id = S.g.id; el.innerHTML = `<div class="pa gg-end"><canvas class="gg-cv" width="${W * 2}" height="${HH * 2}"></canvas><big class="${r.win ? "" : "no"}">${r.win ? GW.fee(r.pay) : "−" + S.g.stake}</big><p class="pa-t">${r.win ? GW.won[id] : GW.lost[id]}</p><p class="lp-note">${r.win ? GW.left : GW.gone(S.g.stake)}</p><button class="btn pa-btn b-primary" data-again="1">${GW.again}</button></div>`; still(el.querySelector(".gg-cv"), id, r.win); el.querySelector("[data-again]").addEventListener("click", () => { S.res = null; api.refresh({ top: true }); }); return; }
-        el.innerHTML = `<div class="pa"><p class="lp-note">${GW.head}</p><div class="gg-list">${G.GIGS.map(g => `<button class="btn lp-row pa-row" data-wide="1" data-gig="${g.id}">${UI.tile(ICON[g.id], g.color, g.id)}<span class="lp-tx"><b>${g.name}</b><small>${GW.stake(g.stake)}, ${GW.pay(G.pays(P, g))}</small></span></button>`).join("")}</div></div>`;
+        el.innerHTML = `<div class="pa"><p class="lp-note">${GW.head}</p><div class="gg-list">${G.GIGS.map(g => `<button class="btn lp-row pa-row" data-wide="1" data-gig="${g.id}">${UI.tile(ICON[g.id], g.color, g.id)}<span class="lp-tx"><b>${g.name}</b><small>${GW.stake(g.stake)}, ${GW.pay(S.shown[g.id] = G.pays(P, g))}</small></span></button>`).join("")}</div></div>`;
         el.querySelector(".gg-list").addEventListener("click", e => { const b = e.target.closest("[data-gig]"); if (b && start(b.dataset.gig)) api.refresh({ top: true }); });
     } });
 /** The Fixer asks once she has done a job of his (features/underworld). */

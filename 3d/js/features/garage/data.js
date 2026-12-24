@@ -18,6 +18,8 @@ export const SKIN_SHOP = {
     ninja:  { price: 2500, flavor: "Silent, sleek, and good at absolutely everything.", stripe: "#E91E63" },
 };
 export const SKIN_KEYS = Object.keys(SKINS);
+/** What she PAID for a car of hers: the lot's price, unless its own feature knows better (PAID[id] = () => coins): a stolen one is worth nothing on any list, one in a crate what the crate cost. */
+export const PAID = {}, carPaid = k => (PAID[k] ? PAID[k]() : SKIN_SHOP[k] ? SKIN_SHOP[k].price : 0);
 /** The 4 stats in display order (2D SKIN_STAT_ROWS). */
 export const STAT_ROWS = [["TOP SPEED", "top"], ["ACCELERATION", "acc"], ["HANDLING", "grip"], ["BRAKES", "brake"]];
 /** 2D statFill: map a 0.7..1.4 multiplier to a 0..1 bar. */

@@ -40,6 +40,11 @@
 | Mr. Grubman (`ctx.oneinch`) | the Back Pages, EVERYBODY › You | "DID SOMEBODY MOVE MY HOUSE?" from the second inch on · he measured her photo | done |
 | Many Hands, her own articles, everything on the news board (`careers/newsboard › page()`) | the Shmooze's page on KUKKER | the same page one the whole town reads, with its picture | done |
 | a friend on foot beside the man with the flower | the walk (`street.js › company`) | an audience: he talks 1.4 x as long before he looks round; nothing is sent, nobody can spoil it (`ctx.hands` wants a thing that stands still) | done |
+| Nebech Mutual (`ctx.insure`, `ctx.weave.claimed(c)`) | the Back Pages → window 2 → her evidence | "NEBECH MUTUAL WOULD LIKE TO KNOW WHAT HAPPENED": wind, like that already, a goose; Mrs. Feinprint has read it. Two different stories: she reads out both, and it is a note | done; she says it once ci/latelulu's window 2 is on main |
+| Lou Lewis (`ctx.late.page()`) | EVERYBODY | his own page, their words; reading it is no sign-in | done; the same |
+| THE DARK ROUND, all eight → `ctx.missing` | what people say in the street | each story gives the town one theory, all wrong: "Nobody left. The HOUSES are moving." (`dark-data.js › THEORY`) | done |
+| bossnap, late, hungry, oneinch, drlulu, the flower → Tunkel's basement | a letter from Local 12, each once, only after she has been down there | "You moved a boss around with your own two arms. We've been asking for a window for nine years. When are you free?" | done |
+| `drlulu` → `gone` | somebody she hasn't met yet behind a cart in Israel | wears the chin of Dr. Lulu's worst customer, and says whose it was (`dark.js › second`: a long chin, never the top of the head, a hat goes there) | done |
 | Dr. Lulu's awful face (`drlulu:face`) → the false card | the Back Pages, her window | "FOUND: ONE CHIN": with a card in her purse she takes it along; one officer long it helps (+0.12, never past the 0.72 of a perfect card): "Same chin. That's a LOT of chin." or "Your chin is on my shoe." | done |
 | the late Lulu (`ctx.late.gone`, `late:gone`, `late:back`) | EVERYBODY, the Bureau, Mr. Presser | her page is a page about her (214 people miss her; who writes = whom she met); opened on her OWN desk it is a sign-in: once a played day `ctx.late.noticed(0.5)`, at City Hall it isn't · the Bureau closes her folder, there was cake, and opens it again when she is back · Presser knows the name Lou Lewis from 1991 | built, tested with a stand-in; asleep till ctx.late is on main |
 | the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done, all six (the billboard and the camera pay nothing: it goes by how she left, not by the coins) |
@@ -72,9 +77,12 @@ Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying b
 
 - **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
 
+## Who hears whom, 2026-12-24 (`connect-map.mjs` over the dark round)
+Before `dark.js` only vanish asked about another of the eight (missing); everybody shared `ctx.gone` and the paper, nothing else. Still deaf to each other, if somebody wants a next one: Mr. Grubman ↔ vanish (his house, once it's hers,
+is a place for somebody who has to go) · the late Lulu's auction ↔ Mr. Swain's silver · a sleeping boss ↔ Dr. Lulu (eyes that look awake) · Mr. Swain ↔ Tunkel (who caters). Each needs a door in one of their own files: ask the owner of it.
+
 ## Left (the hand-over, 2026-12-24 evening)
 - **Wakes up by itself when it lands** (each an optional call): Tunkel's ad (`ctx.kugel`), the week's theories (`ctx.missing.theories()`), what the estate takes of weave's save (`ctx.late.leave` + their map's line `weave`). `weavelate` checks the last two once they exist.
-- **A claim started on KUKKER, argued at window 2**: needs a door in `features/insure/window2.js` (ci/latelulu's file): ask them for one optional call, like `ctx.weave.claimed()`.
 - ci/latelulu's own wishes: the loser of the mansion or a man on `ctx.gone`'s list at the same evening; Dr. Lulu's face for Lou; the auction's buyers.
 - EVERYBODY in Lakewood and what it knows about shops · KUKKER in Israel: only the directory, and there is nobody in it yet.
 - KUKKER's colors by `--sy-a` / `--sy-ink` when ci/laptops' three machines are the frame · polish-connect's leftovers · islands without a row yet: `node scripts/connect-map.mjs`, then one row in `saw-data.js`.

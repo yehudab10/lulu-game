@@ -1,7 +1,7 @@
 // features/weave/links.js — 🧵 THE THREADS: what one story does in another (roadmap 117, round 2; the table: 3d/docs/next/ci-weave.md). Every line here is an optional call: a story that isn't in the
 // game, or is switched off, is simply never mentioned, and each of them works without this file. Nothing pays, nothing pops up: it is an ad, a line on a page, a note, a letter a day later.
 import { ctx, on } from "../../core/ctx.js";
-import { ADS, BLANKET, LOOK, GONE, NOTE, LATE } from "./links-data.js";
+import { ADS, BLANKET, LOOK, GONE, NOTE, LATE, FORM } from "./links-data.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay, kase, size } from "./state.js";
 import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
@@ -67,6 +67,16 @@ export const lateLetter = k => { if (k === "late" ? !late() : late()) return; if
 // ── the islands ── what she did in a place nobody else mentions, on somebody's page (saw-data.js)
 SAW.forEach(([ev, , is], i) => on(ev, e => { if (!live() || (is && !safe(() => is(e || {}), false))) return; const id = `${ev}:${i}`; if (S.saw[S.saw.length - 1] === id) return; S.saw = R.sawIt(S.saw, id); saveSoon(); }));
 export const sawLine = key => { const id = R.sawBy(S.saw, key), r = id && SAW.find(([ev], i) => `${ev}:${i}` === id); return r ? r[1] : ""; };
+// ── features/insure: the form ── for the newest claim that waits at window 2
+const waits = () => safe(() => (ctx.insure.on && ctx.insure.debug.S.claims.slice(-1)[0]) || null, null), formFor = c => (c && S.form && S.form.id === c.id ? S.form : null);
+ad({ id: "x_form", head: FORM.head, get body() { return formFor(waits()) ? FORM.again : FORM.body; }, sign: FORM.sign, opts: FORM.opts, when: () => { const c = waits(), f = formFor(c); return !!c && !(f && f.was >= 0); },
+    go: k => { const c = waits(), f = formFor(c); if (!c || !(k >= 0 && k < FORM.opts.length)) return ""; S.form = { id: c.id, k, was: f && f.k !== k ? f.k : -1 }; saveSoon(); emit("weave:form", { id: c.id, n: f ? 2 : 1 }); return S.form.was >= 0 ? FORM.twice : FORM.sent; } });
+/** insure/window2.js: the claim c is being opened. → what she says about the form, or "" (it didn't start on the computer) */
+export function claimed(c) {
+    const f = live() && formFor(c); if (!f) return ""; S.form = null; saveSoon(); note("claimed", f); if (f.was >= 0) { evidence(FORM.note, 1); return FORM.two(FORM.opts[f.was], FORM.opts[f.k]); } return FORM.says[f.k];
+}
+/** Who Lou Lewis is, in his own words (features/latelulu), or null. */
+export const louPage = () => (late() ? safe(() => ctx.late.page(), null) || null : null);
 // ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
 let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k] || /^paper:/.test(l.id)) continue;   /* (the paper is on the Shmooze's own page: not a letter a day as well) */ T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
 export const linksDebug = { town, late, away, pageOf, tellOn, corner, ADS, GONE };

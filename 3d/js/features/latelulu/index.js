@@ -82,9 +82,9 @@ const rightCar = () => { try { const s = shared.get(), own = s.ownedSkins || ["p
 /** The moment somebody saw it: her name goes, and what she didn't keep back. One write: the snapshot is in the save with everything it was taken from. */
 export function leave(way = "swan", { lost = "", x = 0 } = {}) {
     if (S.step !== "policy" || !S.pol || !E()) return false; const T = things(), O = owed(), hid = new Set(S.hid.filter(id => id !== lost && !(way === "ship" && id === "yacht"))), used = S.file.ways.includes(way) || S.file.wits.includes(S.witness);
-    S.sus += M.start({ f: S.pol.face, n: S.file.n, way, who: S.pol.who, hid: T.hid, sold: T.sold, used }); Object.assign(S, { way, x, night: 0, slept: false, pays: 0, got: 0, days: 0, loud: 0, debts: O.debts, fresh: O.fresh, sold: T.sold });
+    const stolen = !!lost && !!(ctx.roadster && ctx.roadster.stolen && ctx.roadster.stolen(lost.split(":").pop())); S.sus += M.start({ f: S.pol.face, n: S.file.n, way, who: S.pol.who, hid: T.hid, sold: T.sold, used, stolen }); Object.assign(S, { way, x, night: 0, slept: false, pays: 0, got: 0, days: 0, loud: 0, debts: O.debts, fresh: O.fresh, sold: T.sold });
     E().take({ keep: hid, hold(r) { S.snap = r.snap; const g = new Set(r.left); if (lost) { S.snap.took = S.snap.took.filter(id => id !== lost); const l = S.snap.s2.ownedSkins, k = lost.split(":").pop(); if (l) S.snap.s2.ownedSkins = l.filter(q => q !== k); if (S.snap.s2.selectedSkin === k) S.snap.s2.selectedSkin = "pink"; } S.lots = T.all.filter(x => g.has(x.id) && x.id !== lost && x.worth > 0).map(x => ({ id: x.id, name: x.name, worth: x.worth, got: "" })); S.step = "gone"; } });
-    rightCar(); note("leave", { way, sus: S.sus, lots: S.lots.length }); emit("late:step", { step: "gone" }); H.setCoins(wallet.coins); chip(); return true;
+    if (stolen) letter("Mr. Zweifel, Nebech Mutual", L.stolenCar, "🔎", "#455A64"); rightCar(); note("leave", { way, stolen, sus: S.sus, lots: S.lots.length }); emit("late:step", { step: "gone" }); H.setCoins(wallet.coins); chip(); return true;
 }
 /** The file remembers how, and who saw it. */
 export const filed = () => { if (!S.way) return; S.file.n++; S.file.ways.push(S.way); if (S.witness) S.file.wits.push(S.witness); S.way = ""; };

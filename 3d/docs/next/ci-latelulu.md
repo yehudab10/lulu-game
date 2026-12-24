@@ -35,6 +35,8 @@
 
 **Switched on 2026-12-25** (`latelulu/data.js › SWITCH`). Off again = everything as before she went, for whoever is in the middle, and what Nebech paid goes back.
 
+**Insured, staged, taken back (2026-12-25, `sums.js › rounds`, twenty rounds):** Nebech's car and ship policies pay for repairs, never for a thing that's gone, so they only cost her. Nothing in the game lets her take a sold lot back; if somebody builds it, the buyer has to know her at least one time in eight (`mustKnow`), or it beats just staging. What WAS open: a car off Tushla's floor counted for 240,000 on the lawyer's list, and a glass necklace for the real one's price. Now what she took or had copied is worth 0 everywhere (`garage/data.js › PAID`), and a stolen car in the sea is six more in Mr. Zweifel's file (`latestolen`).
+
 **Tests:** `insurespot` (the drip, by hand) · `lateways` · `latelots` · `latequiet` · `latelinks` · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
 
 ---

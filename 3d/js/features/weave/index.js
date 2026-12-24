@@ -4,7 +4,7 @@
 //    data.js every word · rules.js the numbers, pure · state.js her save
 //    everybody.js / pages.js / shmooze.js the three sites on KUKKER (features/computer/kukker.js) · clip.js the attachment, by hand · otherbook.js the second book
 //    street.js what follows on a corner: Mr. Presser's cart, the odd ads, the man in the mustache, the walk with the flower · index.js what comes later, who reads her card, the court
-//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), knock(), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
+//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), knock(), claimed(claim), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
 //  Nothing here pays a coin. Nothing in Dina's mode, abroad (KUKKER's directory works, the corners don't), on Shabbos / Yom Tov. `?weave=0` off.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -15,15 +15,16 @@ import { ad, pagesDebug } from "./pages.js";
 import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
+import { local, darkDebug } from "./dark.js";
 import { streetDebug, X } from "./street.js";
-import { homeLetter, lateLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
+import { homeLetter, lateLetter, claimed, blanket, blanketSold, town, linksDebug } from "./links.js";
 
 // ── later ── a letter a day, never two at once
 const DUE = {
     chair: () => letter("Spatz", L.chair.later, "🪑", "#7B5E2A"), couch: v => { if (v === "job") S.told.guard = 1; const c = L.couch.later[v] || L.couch.later.sit; letter(c.from, c.msg, c.from === "Ima" ? "👩" : "🛋️", "#AD1457"); },
     clip: () => bureau(L.flower.clip), tape: v => { bureau(v === "heard" ? L.flower.heard : L.flower.kugel); if (v === "heard") evidence("The word MICROPHONE, on a microphone", 3, true); },
     street: () => { const f = L.flower.street; letter(f.from, f.msg, "🕶️", "#455A64"); }, print: v => { const P = L.printed[v]; if (P) letter("Yenta Kvetchman", P, "📰", "#37474F"); printed(v); }, looked: v => { const [fam, n] = v.split("|"); letter("EVERYBODY", L.lookedMsg(`The ${fam}`, +n || 1), "👥", "#5C6BC0"); },
-    mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
+    local, mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
     answer: v => { bureau(L.ask[v] || L.ask.none); if (v === "book") evidence("The other book, attached", 3, true); if (v === "none") evidence("A letter nobody answered", 1); },
 };
 // ── the Bureau writes for a page (one letter, answered at a computer with the clip) ──
@@ -94,6 +95,6 @@ ctx.weave = {
     get jobs() { return live() && !abroad() && !holy(); },
     /** Who walks round City Hall at night since the couch (computer/gigs.js: the mayor's screensaver). */
     get guard() { return live() && S.told.guard ? L.guard : ""; },
-    card, alias, cold: () => live() && R.cold(S), knock, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
-    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
+    card, alias, cold: () => live() && R.cold(S), knock, claimed, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
+    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, dark: darkDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
 };
