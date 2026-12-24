@@ -11,7 +11,7 @@ from before (main 1649465a) and is red there, except: the roadblock going UP the
 | 1 | Driving DOWN the lap, the roadblock went up 280 m BEHIND her, under a banner that said ROADBLOCK AHEAD | far carriageway, 3 stars, 20 s | ahead of her both ways, the gap and the spikes on her side |
 | 2 | Dogs and missiles appeared in the middle of an empty road (23 of 23 in the measured chases) | 3 stars and up | a cruiser waits on the shoulder up the road, lights on, and lets them go when she is close; or the cruiser already ahead of her does. Once she is past, it joins in if they are a car short |
 | 3 | Cruisers drove through each other and through wrecks (up to 2.1 m deep; two sat inside each other for half a minute) | 4 stars, slow driver | two cars are two cars: a bump shoves, a fast one spins both (a cop pile-up) |
-| 4 | The cop on foot ran straight through a block of houses | Midwood, be round a corner from him | he follows her footsteps, or runs round the block; parked cars and hedges push him out |
+| 4 | The cop on foot ran straight through a block of houses, and through her own parked car (that half: slice 2) | Midwood, be round a corner from him | he follows her footsteps, or runs round the block; parked cars and hedges push him out |
 | 5 | He gave up by walking AT her, then vanished in front of her | get 32 m away on foot | looks after her, turns, walks back the way he came, gone only far off or out of sight |
 | 6 | The helicopter appeared over her head and blinked out; if she bailed out of the car it hung frozen in the sky | 5 stars | flies in from up the road, climbs away with its light off, and keeps flying while she is on foot |
 | 7 | In town the first cruiser appeared on the empty street in front of her (40 of 40 at Ocean Parkway's end) | Midwood, any chase | from behind her or round a corner |
@@ -19,7 +19,7 @@ from before (main 1649465a) and is red there, except: the roadblock going UP the
 | 9 | The K9 dog vanished the moment it bit | 3 stars | hangs on the bumper for two seconds, hops off to the side, wags |
 | 10 | Down the lap, a hidden trap recognised a wanted driver from the wrong side; a fugitive's trap pulled out facing up the lap | far carriageway | both follow her direction |
 
-## Is it still fair?
+## Is it still fair? (slice 1 alone; the numbers that count now are under slice 2)
 
 `streets.debug.sim` (the getaway bot), escapes out of 10, before → after. "Before" already has the searchlight that works.
 
@@ -35,15 +35,44 @@ each other can't sit three deep on her, and she sees where a dog or a missile co
 **The searchlight fix alone:** 5 stars at night, careful, was 5 of 8 with the broken light and 3 of 10 with the working one; with
 this slice it is 8 of 10, the same as by day.
 
-## Seen, not faults, worth doing (slice 2)
+## Slice 2: seeing them, hearing them, hiding from them
 
-1. At 1 to 3 stars a fast driver never SEES a cop: they are all behind her and the camera looks ahead. A chase of ten seconds can pass
-   with an empty road. A red and blue glow at the edge of the picture on the side the nearest cruiser is on, stronger as it closes in.
-2. The cruisers say nothing. A radio line now and then, about what is really happening (the pile-up, the lost car, the dog).
-3. LOST 'EM comes as a number filling up. The cruiser that drives past her hiding place could slow down, look, and go on.
+1. **The cop behind her** (`law/glow.js`). At 1 to 3 stars a fast driver never SAW a cop: they are behind her and the camera looks ahead.
+   Now the light of the nearest lit cruiser that is out of the picture falls on its edge, on the side it is on, stronger as it closes in.
+   Red and blue change over about once a second (no strobe), and hold still for anybody who asked for less motion. No light in the scene.
+2. **Their radio** (`law/data.js › RADIO`): the flat captions (COP DOWN, MORE UNITS, Back to cruising) became what they say to each other.
+   Same places, same number of them: nothing new pops up.
+3. **Hiding** (`law/tactics.js › lookAround`): a searching cruiser that comes by rolls past, brakes just ahead of her, has a look
+   ("Hello? Anybody?") and drives on, and only then is it LOST 'EM. Only from further off than it could see her, so hiding is as safe as
+   before. After an escape they drive off up the road with the lights out (they used to pull over and park beside her). In a town: as before.
+4. The bank job's spike strip had fault 1 too (behind her, down the lap): fixed.
+5. **Friends** (test `chasesfriends`, two real pages): in a group the friend sees the chasing cruisers, the one waiting up the road, all three of the
+   roadblock's, a cruiser spinning out, and the helicopter coming, over her and leaving, each where it really is; no stars or hearts for the
+   friend. On the existing update: `x.cp` is up to 6 poses (was 3), `x.hc` is the helicopter; no extra messages. Not drawn for a friend: the
+   helicopter's light, the dogs and missiles, the barricades, spikes and officers of a roadblock. Strangers get the waiting cruiser, the
+   roadblock's cruisers and the helicopter through `ctx.mp.showMine` (3 things at most, within 110 m): that path is not tested with two pages.
 
-## Not looked at yet
+### 5 stars, tuned (the careful driver of the bot, escapes)
 
-The other pursuers (road-ragers, gang cars, Shomrim, the bank getaways, guards in rooms, the impound's man), JFK's roads, rain, and a
-friend's screen during these chases. The waiting cruiser is a chase unit like the others, so friends should get it through the same
-channel; that is not tested.
+| | 4 stars | 5 stars |
+|---|---|---|
+| day | 37 of 48 | 24 of 48 |
+| night | 40 of 48 | 51 of 80 |
+
+Careless and reckless drivers: 0 of 20 each at 5 stars, day and night (on main: 0 or 1 of 10).
+At night the helicopter was simply slower than she is (34 m/s against her 38), so its light was off her most of the time. Now `TUNE.chopperSpeed`
+0.98: it keeps up with her engine, not with her nitro; by day it sees 62 m, not 120 (at 120 it never let go: 17 of 48 chases had no end after
+90 s). At 5 stars the cruisers also see further, look for longer and are replaced sooner; two of them have to meet harder before they spin out.
+Tried and dropped: a wider searchlight (it filled half her picture and changed nothing). Batches of 20 swing from 9 to 15: change nothing on
+less than 80 runs.
+
+## Not looked at
+
+Shomrim and the bank getaway as a player sees them, guards in rooms, the impound's man, JFK's roads, rain, two friends both being chased.
+The road-ragers and gang cars were read: they stay away when she drives down the lap, so fault 1 does not touch them.
+
+Pictures: three small ones in `ci-chases-pics/` (the roadblock ahead of her down the lap, a cop looking for her, the dog on the bumper). More: run
+`chases` / `chasesfriends` with `--shots` → `smoke-shots/3d-chases-*.png` (not in the repo).
+
+**For other features:** `ctx.law.handOver(result, { say, grace })` ends a pursuit where it stands (a line the local cops do not cross, another
+agency taking over): they stop, lights out, no LOST 'EM; it returns `{ reason, charges, heat, t, seen, last }` or null. Filing warrants is the caller's.
