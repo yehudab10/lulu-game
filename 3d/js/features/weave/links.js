@@ -7,10 +7,11 @@ import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
-const T = S.told;
+const T = S.told, READY = { tunkel: false };
 // ── ads ──
 const simple = (id, when) => { const a = ADS[id]; ad({ id: "x_" + id, head: a.head, body: a.body, sign: a.sign, when, go: () => a.say + (a.pin && ping(a.pin) ? " It's on your Map." : "") }); };
-simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
+// (WAITS for the new Tunkel's, ci/oneinch: DARK.md's line about what must never add up)
+if (READY.tunkel) simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
 simple("swain", () => ctx.hungry && ctx.hungry.on && !ctx.hungry.cur && !ctx.hungry.last);
 ad({ id: "x_collar", head: ADS.collar.head, body: ADS.collar.body, get sign() { return ADS.collar.sign(corner() || "somewhere"); }, when: () => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.offer && corner()), go: () => { safe(() => { const c = ctx.vanish.debug.CORNERS[ctx.vanish.debug.S.offer.corner % ctx.vanish.debug.CORNERS.length]; if (Number.isFinite(c.x)) { ctx.pins.add({ id: "weave:collar", name: "Somebody with his collar up", icon: "🧥", cat: "town", town: "midwood", local: [c.x, c.z], sub: "whisper" }); ping("weave:collar"); } }); return ADS.collar.say; } });
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
@@ -28,7 +29,7 @@ export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (S.told.gate) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (READY.tunkel && safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (S.told.gate) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──

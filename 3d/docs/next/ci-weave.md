@@ -29,7 +29,7 @@
 | the other book | Books, the raid, Ima, Dreidel | 30 % less to find; the challah has a book in it | done |
 | the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | done |
 | `ctx.gone` (every dark story) | EVERYBODY › "Out of the office" | an auto-reply says where to look ("there is corn here"); no face, never a notice that somebody is missing; once she has met them she can TELL, and they come home and write to her | done |
-| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | ready, wakes up when it lands |
+| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | WAITS for its new version (links.js › READY) |
 | Seconds (`ctx.hungry`) | the Back Pages, EVERYBODY | "DINNER, NO CHARGE. Twelve chairs." · somebody in evening clothes | ready |
 | the hitwoman (`ctx.vanish`) | the Back Pages, her computer, the raid | the client's ad with his corner · a picture of a room with one shoe in it | ready |
 | Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |

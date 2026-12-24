@@ -15,8 +15,8 @@ export const LOOK = {
 };
 /** The ones who left (features/gone): EVERYBODY has their auto-reply, and nothing else. NEVER a notice about somebody missing: no "missing", no "last seen", no face, no poster (the coordinator, 2026-12-24). */
 export const GONE = {
-    sec: "Out of the office", sub: "Auto-reply", by: { weave: "Gone into a quieter business.", vanish: "Gone somewhere with a balcony.", hungry: "At a dinner. Still at the dinner.", drlulu: "New face, new address.", kugel: "Just finishing one plate.", latelulu: "On a boat.", other: "Out for milk." },
-    hint: { il: p => `“Thank you for writing! I can't answer now, my hands are full. There is ${p} here, and a LOT of sun. Don't write again. Kisses.”`, us: () => "“Thank you for writing! I can't answer now, my hands are wet. It smells of onions here and we have a UNION. Don't write again.”" }, thing: { corn: "corn", juice: "an orange", hats: "a hat, forty of the same hat", flowers: "a flower", tea: "a glass of tea", socks: "a sock" },
+    sec: "Out of the office", sub: "Auto-reply", by: { weave: "Gone into a quieter business.", vanish: "Gone somewhere with a balcony.", hungry: "At a dinner. Still at the dinner.", drlulu: "New face, new address.", kugel: "Out.", latelulu: "On a boat.", other: "Out for milk." },
+    hint: { il: p => `“Thank you for writing! I can't answer now, my hands are full. There is ${p} here, and a LOT of sun. Don't write again. Kisses.”`, us: () => "“Thank you for writing! I can't answer now, I'm closer than you think and I'm very relaxed. Don't write again.”" }, thing: { corn: "corn", juice: "an orange", hats: "somebody trying on a hat", flowers: "a flower", tea: "a glass of tea", socks: "a sock" },
     known: n => `You know where they are. They asked you not to say. They're ${n} now.`, tell: "Answer: “I know where”", sure: "They asked you not to. Send it anyway", told: "Sent. To EVERYBODY. That's the name of the place.",
     home: n => ({ from: n, msg: "You TOLD them? I had a HAT. I had a tan coming. I'm home. My mother-in-law is making soup. I'm not angry. I'm writing it down." }),
 };
