@@ -9,6 +9,7 @@ import { how } from "../coneypark/kit.js";
 import { R as FLY_ON } from "../chopper/fly.js";
 import { FLY, HOCH } from "../chopper/data.js";
 import { HELI } from "../chopper/model.js";
+import { portrait } from "../../core/portrait.js";
 import { STOOL } from "../chopper/show.js";
 import { SKY } from "./data.js";
 import * as R from "./rules.js";
@@ -31,7 +32,10 @@ on("boot", () => {
 });
 /** → "" she's on her way | why not */
 export async function go(id, cost, T = ctx.chopper.site()) {
-    await ensureModels([M.key]); const p = spawnPerson(M.key, { colors: M.colors }); p.obj.name = "Outwork_nervous"; p.obj.position.set(STOOL.x, HELI.floor + 0.04 + STOOL.y, STOOL.z); T.heli.tilt.add(p.obj);
+    await ensureModels([M.key]); const p = spawnPerson(M.key, { colors: M.colors }); p.obj.name = "Outwork_nervous";
+    // (his picture for the box, before he climbs in: in there the cabin is between the lens and his face)
+    try { const o = ctx.foot.person.obj; p.obj.position.copy(T.w(-4.4, 0, 13.5)); p.obj.rotation.y = T.h; ctx.scene.add(p.obj); p.update(0.016, {}); p.obj.updateMatrixWorld(true); const was = o.visible; o.visible = false; const cv = portrait(M.name, { person: p }); o.visible = was; NP.face = cv ? `<img alt="" src="${cv.toDataURL("image/png")}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">` : NP.face; } catch (e) { fail("face", e); }
+    p.obj.rotation.set(0, 0, 0); p.obj.position.set(STOOL.x, HELI.floor + 0.04 + STOOL.y, STOOL.z); T.heli.tilt.add(p.obj);
     NP.on = { p, id, cost, heli: T.heli, f: 0.35, t: 0, sayT: 0, talk: 0, asked: 0, want: null, got: 0, wants: 0, round: id === "round" }; const why = await ctx.chopper.book(id); if (why || !FLY_ON.on) { over(); return why || "Not today."; }
     FLY_ON.on.rider = NP.on; log("sky", { id }); return "";
 }
@@ -41,7 +45,7 @@ const speak = (q, t, s = 3.4) => { q.sayT = s + 2.2; const r = FLY_ON.on; if (r)
 const PLAN = { far: [["talk", 0.27], ["low", 0.4], ["talk", 0.72], ["side", 0.8]], round: [["talk", 0.14], ["low", 0.5], ["talk", 0.72]] };
 const WANT = { low: { good: r => r.sy < -7, need: 3 }, side: { good: r => Math.abs(r.sx) > 10, need: 3 } };
 async function ask(q, r) {
-    const A = SKY.talk[q.asked++ % SKY.talk.length]; r.viewT = 0; const L = A.a.slice().sort(() => Math.random() - 0.5), i = await choose(M.name, A.q, L.map(x => x[0]), face(M)); if (NP.on !== q || FLY_ON.on !== r) return;
+    const A = SKY.talk[q.asked++ % SKY.talk.length]; r.viewT = 0; const L = A.a.slice().sort(() => Math.random() - 0.5), i = await choose(M.name, A.q, L.map(x => x[0]), Object.assign(NP.face ? { face: NP.face, portrait: false } : {}, face(M))); if (NP.on !== q || FLY_ON.on !== r) return;
     const a = L[Math.max(0, i)]; q.talk += { good: 1, plain: 0.5, bad: 0 }[a[1]]; q.f = cl(q.f + { good: -0.25, plain: -0.05, bad: 0.2 }[a[1]]); speak(q, a[2], 4.2); log("skyTalk", { a: a[1] });
 }
 hook("tick", dt => {

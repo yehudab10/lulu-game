@@ -22,5 +22,7 @@ exports.kit = t => {
   K.has = re => t.L(`__lulu3d.ctx.dialogOpen && [...document.querySelectorAll("#dialog button")].some(b => ${re}.test(b.textContent))`);
   K.answer = async (re, n = 40) => { let hit = false; for (let i = 0; i < n; i++) { if (await K.has(re)) { hit = true; await t.click(re); await t.frames(8); } else if (hit) return true; else if (await t.L(`import("./js/core/dialog.js").then(m => m.isChoiceOpen())`)) await t.frames(6); else { await t.tap(0); await t.frames(6); } } return hit; };
   K.over = async (n = 40) => { for (let i = 0; i < n && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(8); } };
+  /** Read whatever is said until a page expression holds. */
+  K.readTill = async (expr, n = 200) => { for (let i = 0; i < n && !(await t.L(`!!(${expr})`)); i++) { if (await g(`!!ctx.dialogOpen`)) await t.tap(0); await t.frames(8); } };
   return K;
 };

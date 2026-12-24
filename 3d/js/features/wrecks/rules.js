@@ -91,11 +91,12 @@ export const wayCost = w => WAYCOST[w] || 0;
 // ── THE LONG RUN ──
 /** careful: listens, does every job the way the ONE person wants it, paints to the corners, bargains in their language, one wreck when it comes.
  *  careless: half the jobs, whatever is nearest, sells to whoever says something first.
- *  greedy: paint over it, a broomstick, no furniture to speak of, back to back (doesn't wait: pays more for a house nobody is selling yet). */
+ *  greedy: paint over it, a broomstick, no furniture to speak of, back to back (doesn't wait: pays more for a house nobody is selling yet).
+ *  mins: careful's were played, first word to coins, on the game's clock (scripts/tests3d/ownclock.js: 10–11 min by somebody who knows the house; a first one takes longer); the others' in proportion. */
 export const PLAYERS = {
-    careful: { does: 0.97, coat: [0.88, 1], listens: 1, cover: 0, haggle: ["good", "good", "plain"], rush: 0, mins: 18, thumb: 0.06 },
-    careless: { does: 0.74, coat: [0.55, 0.9], listens: 0.4, cover: 0.2, haggle: ["plain", "bad", "good"], rush: 0, mins: 12, thumb: 0.3 },
-    greedy: { does: 0.45, coat: [0.3, 0.6], listens: 0.1, cover: 1, haggle: ["plain", "bad"], rush: 1, mins: 8, thumb: 0.4 },
+    careful: { does: 0.97, coat: [0.88, 1], listens: 1, cover: 0, haggle: ["good", "good", "plain"], rush: 0, mins: 11, thumb: 0.06 },
+    careless: { does: 0.74, coat: [0.55, 0.9], listens: 0.4, cover: 0.2, haggle: ["plain", "bad", "good"], rush: 0, mins: 8, thumb: 0.3 },
+    greedy: { does: 0.45, coat: [0.3, 0.6], listens: 0.1, cover: 1, haggle: ["plain", "bad"], rush: 1, mins: 5, thumb: 0.4 },
 };
 /** One wreck by a policy: → { net, price, spent, back } */
 export function play(P, seed, hot, u) {
