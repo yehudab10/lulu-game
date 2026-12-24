@@ -219,7 +219,7 @@ const bigslowshort = toStop(slowkeep(bigslow, { boom: 2, pursuit: 1.25, coaster:
 const said = { zoom: { tall: [1.25, 0.4, 0.38], wide: [1.3, 0.5, 0.45] } };
 const ENDNIGHT = sec => Object.assign(END(sec), { shot: "awaynight", grade: { gamma: 1.2, gain: 1.08, sat: 1.05 } });
 const bignobody = [
-  { shot: "nvan", from: 0.3, bars: 1.75, snd: -10, hit: 1, bed: 1, grade: { sat: 0.85, gamma: 1.25, gain: 1.05 } },
+  { shot: "jvan", from: 0.3, bars: 1.75, snd: -10, hit: 1, bed: 1, grade: { sat: 0.92, gamma: 1.35, gain: 1.12 } },
   card(1.25, [["g1", 0.05, 99]]),
   { shot: "nbank", from: 0.3, bars: 1.25, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.35, gain: 1.1 } },
   card(1, [["n2", 0.05, 99]]),
@@ -262,10 +262,10 @@ const bignobody = [
   ENDNIGHT(5.0),
 ];
 const pick = (list, want) => want.map(([k, more]) => { const c = list.find(c => c.shot === k || (c.words && c.words[0] && c.black && c.words[0][0] === k)); if (!c) throw new Error("no such cut: " + k); return Object.assign({}, c, more); });
-const bignobodyshort = pick(bignobody, [["nvan", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["tiara", { bars: 0.85 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 3 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
+const bignobodyshort = pick(bignobody, [["jvan", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["tiara", { bars: 0.85 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 3 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
   ["n7", { bars: 1.5 }], ["nyc", { bars: 1, song: GROOVE + 8 * BAR }], ["pickles", { bars: 1 }], ["swap", { bars: 1 }], ["river", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["g6"], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7"], ["awaynight", { sec: 5.0 }]]);
 /** The two big films never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
-const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"]];
+const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];
 (() => {
   const of = l => new Set(l.filter(c => c.shot).map(c => c.shot)), A = of([...bigslow, ...bigslowshort]), B = of([...bignobody, ...bignobodyshort]), both = [...A].filter(k => B.has(k)), twins = TWINS.filter(([a, b]) => (A.has(a) && B.has(b)) || (A.has(b) && B.has(a)));
   if (both.length || twins.length) throw new Error("the two big films share pictures: " + [...both, ...twins.map(t => t.join(" / "))].join(", "));

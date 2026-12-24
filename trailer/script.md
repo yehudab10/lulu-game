@@ -63,7 +63,7 @@ The same sleepy start, the same BOOM, the same last joke.
 
 ## 5 · The game nobody asked for, BIG (crime, power, family)
 
-Night, sirens, Ima's minivan · **YOU KNOW GTA.** · the bank, by night · **THIS IS THAT.** · the vault · **BUT JEWISH.** · Don Zalman · **SHE ANSWERS TO NOBODY.** · "Did you eat?" · **STEAL ANYTHING.** · the closed
+Night, sirens, Ima's minivan down Avenue J, under the train · **YOU KNOW GTA.** · the bank, by night · **THIS IS THAT.** · the vault · **BUT JEWISH.** · Don Zalman · **SHE ANSWERS TO NOBODY.** · "Did you eat?" · **STEAL ANYTHING.** · the closed
 pickle shop · **SHE BUILT AN EMPIRE.** (a floor on a crane, the jet, the tiara, the penthouse, the ship) · **SHE MADE ENEMIES.** (at her own gala: "I know everybody in this room. And I still invited you.") · **THEY CAME
 FOR HER.** (the Bureau: "This is a crate." "Come in. Wipe your feet.") · **FACE JUSTICE.** (the judge, Bubbe) · **SHE DID HER TIME.** *(It was a Tuesday.)* · **NO RULES.** *(some rules.)* · a helicopter over
 Manhattan, pickles, a painting swapped while the guard reads, the stock exchange, the cousin rowing a bathtub, the gala's brawl, her jet from inside, the bunker's round door · *(one moment.)* · the Roadster
