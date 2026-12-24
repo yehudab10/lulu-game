@@ -68,9 +68,10 @@ export function initAir(F) {
 
 // ── the height-aware push-out (replaces foot's flat collideStatic) ──────────────────────────
 const _g = { ground: 0, over: 0, kind: "" };
+// (every test here is written so that a thing WITHOUT a place — NaN, a person not stood anywhere yet — is nowhere near her: "d2 >= rr" let it through and lost HER place)
 function pushC(p, x, z, r) {
     const dx = p.x - x, dz = p.z - z, rr = r + JUMP.R, d2 = dx * dx + dz * dz;
-    if (d2 >= rr * rr || d2 < 1e-8) return false;
+    if (!(d2 < rr * rr) || d2 < 1e-8) return false;
     const d = Math.sqrt(d2);
     p.x = x + dx / d * rr; p.z = z + dz / d * rr;
     return true;
@@ -78,7 +79,7 @@ function pushC(p, x, z, r) {
 /** A circle with a height: push her out unless she's above it; note it as ground if she's over a standable one. */
 function lowCircle(p, x, z, r, top, stand, reach, kind) {
     const dx = p.x - x, dz = p.z - z, rr = r + JUMP.R, d2 = dx * dx + dz * dz;
-    if (d2 >= rr * rr) return;
+    if (!(d2 < rr * rr)) return;
     if (top == null || top > reach) { pushC(p, x, z, r); return; }
     if (top > _g.over) { _g.over = top; _g.kind = kind; }
     if (stand && d2 < (r + JUMP.feet) * (r + JUMP.feet) && top > _g.ground) _g.ground = top;     // (her feet reach a bit past her middle)
@@ -89,7 +90,7 @@ function carBox(p, x, z, h, D, reach) {
     const ox = p.x - x, oz = p.z - z;
     let al = ox * fx + oz * fz, ac = ox * -fz + oz * fx;
     const R = JUMP.R;
-    if (Math.abs(al) > D.len + R || Math.abs(ac) > D.w + R) return;
+    if (!(Math.abs(al) <= D.len + R && Math.abs(ac) <= D.w + R)) return;
     const box = (a0, a1, w, top) => {
         const mid = (a0 + a1) / 2, half = (a1 - a0) / 2;
         const pa = half + R - Math.abs(al - mid), pc = w + R - Math.abs(ac);
@@ -129,7 +130,7 @@ export function collideAll(F, extra) {
         for (const c of ch.colliders) {
             if (c.off) continue;
             const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + JUMP.R;
-            if (dx > rr || dx < -rr || dz > rr || dz < -rr) continue;
+            if (!(dx <= rr && dx >= -rr && dz <= rr && dz >= -rr)) continue;
             const top = topOf(c);
             lowCircle(p, c.x, c.z, c.r, top, c._lowS, reach, c.kind);
         }

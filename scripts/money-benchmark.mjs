@@ -63,6 +63,7 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as ILB from "../3d/js/features/ilbeach/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
 import * as RCD from "../3d/js/features/richcrime/data.js";
@@ -390,6 +391,15 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const go = 1 - LAB.LEAK.caughtRisk * 0.7, sim = (sales, gapDays, players) => LAB.simulate({ sales, gapDays, players, rng: ROB.rng(81) }) * go;
             three({ group: "campus", job: "the leak (Moti)", size: "big", mins: 45, days: 56, clean: LAB.LEAK.base, once: LAB.ev(0) * go, careful: sim(12, 56, 1500), careless: sim(24, 14, 1500), reckless: sim(52, 7, 800), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "sim:campus/labrules.simulate" });
+        }
+        // 🏖️ the beach chairs in Tel Aviv (roadmap 108; ilbeach/rules.js › PLAYERS, "greedy" = our reckless): an hour on the sand, setting up, the fines, the chairs his truck
+        //  takes and the afternoon at Mizrahi's in it. days: she has to fly there (a trip a week); once: the first hour, her first dozen chairs bought out of it
+        {
+            const dice = () => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; }, of = (w, h) => ILB.simulate(w, h, dice()), L = { careful: of("careful", 400).per, careless: of("careless", 400).per, reckless: of("greedy", 400).per }, legal = of("legal", 400).per;
+            row("ilbeach", "beach chairs in Tel Aviv: a dozen, reads people, the lifeguard's friend", "careful", L.careful, 0, 60, "two hats missed = chairs, a fine, an afternoon at the station", "sim:ilbeach/rules.PLAYERS"); row("ilbeach", "beach chairs in Tel Aviv: one row, with a paper from Window 4", "decent", legal, 0, 60, "none", "sim:ilbeach/rules.PLAYERS");
+            row("ilbeach", "beach chairs in Tel Aviv: forty of them, whatever price", "crooked", L.reckless, 0, 60, "the birthday is too big to hide", "sim:ilbeach/rules.PLAYERS");
+            const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
+            three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s

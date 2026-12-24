@@ -571,7 +571,7 @@ is based on an older `main`: merge `origin/main` into it first
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
 | `ci/il-office` | 🪟 Window 4, and I know a guy (roadmap 107) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-office.md`. | 2026-12-24: started |
-| `ci/il-trouble` | 🚓 The station and the judge, and the beach chair boss (roadmap 108) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-trouble.md`. | 2026-12-24: started |
+| `ci/il-trouble` | 🚓 The station and the judge, and the beach chair boss (roadmap 108) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-trouble.md`. | 2026-12-24: both built, handed to the coordinator for landing (the station `ctx.iltrouble.caught`, the beach `ctx.ilbeach`) |
 | `ci/il-street` | 🧆 The falafel war, real shops, one flake (roadmap 109) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-street.md`. | 2026-12-24: started |
 | `ci/il-road` | 🚐 The sherut, Kilometer 101, the worst rental car (roadmap 110) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-road.md`. | 2026-12-24: the sherut done (`ctx.sherut`); next Kilometer 101, then the rental |
 | `ci/il-sea` | 🧂 The Dead Sea, and an apartment on paper (roadmap 111) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-sea.md`. | 2026-12-24: both parts done (12 the Dead Sea, 11 the apartment on paper) |
@@ -947,6 +947,9 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 | Midwood | E 34th St, block 4,0 west face (Avenue M → L), a 22 × 19 m clearing (the two houses in the gap go) | 🚁 Hoch Air: a code-built two-storey building with the pad on its roof (`features/chopper`) — only while its SWITCH is on | `ci/chopper` |
 | Lakewood | the grass behind the trees on Route 9's far side, local x −31 … −46, z 183 … 199 | 🚁 the landing field (a painted H, a wading pool; no building, no tree moves) | `ci/chopper` |
 | Midwood | Avenue L, block 1,1 south face (E 8th → Coney Island Ave, across Avenue L from Midwood General; replaces the houses on that face — first claimed Coney Island Ave 1,2 e, moved off the store row so no player shop's front goes) | 🛒 Glatt Mahal supermarket (`uses.market`) — only while `features/market` SWITCH is on | `ci/supermarket` |
+| Jerusalem | Yaffo St's south side, local x −10, z 158 … 184 (the stone house between City Hall and the King Dovid: a doorway set against it, no building moved) | 🚓 the police station (`features/iltrouble/front.js`) — only while its SWITCH is on | `ci/il-trouble` |
+| Jerusalem | the shuk's Yaffo end, local (−9, −159), 5 × 3 m, only while she owes crates | 🧽 Shimon's crates (`features/iltrouble/scrub.js`) | `ci/il-trouble` |
+| Tel Aviv | Gordon Beach's sand, local x −62 … 62, between the Tayelet's wall and the wet sand | 🏖️ her rows of chairs, Nachum's towels (`features/ilbeach`) | `ci/il-trouble` |
 
 
 ### One world: what the client needs from the wire (ci/friends → ci/oneserver, 2026-11-27)
