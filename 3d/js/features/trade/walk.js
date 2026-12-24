@@ -25,19 +25,21 @@ function shleppers(rt, n) {
     return out;
 }
 
-/** o: { from, to: {x, z}, officer (a crowd record: x, z, faceTo, talkT), desk: {x, z} (what he looks at when he doesn't), bags, cam }
+/** o: { from, to: {x, z}, officer (a crowd record: x, z, faceTo, talkT), desk: {x, z} (what he looks at when he doesn't), bags, cam(look, between) }
  *  → { how: "past" | "back", factor } */
 export async function walkPast(rt, o) {
     if (WALK.force != null) return { how: "past", factor: WALK.force };
     const F = film(rt), me = rt.lulu.obj, off = o.officer, len = Math.hypot(o.to.x - o.from.x, o.to.z - o.from.z), ux = (o.to.x - o.from.x) / len, uz = (o.to.z - o.from.z) / len;
-    const P = WALK.on = { d: 0, pace: 0, sus: 0, look: false, asked: false, t: 0, st: 0, how: "" }, top = len / 3.4, was = off ? { f: off.faceTo, t: off.talkT } : null;
+    const P = WALK.on = { off, len, d: 0, pace: 0, sus: 0, look: false, asked: false, t: 0, st: 0, how: "" }, top = len / 3.4, was = off ? { f: off.faceTo, t: off.talkT } : null;
     const bags = shleppers(rt, Math.max(1, Math.min(3, o.bags || 1)));
     const place = () => { me.position.x = o.from.x + ux * P.d; me.position.z = o.from.z + uz * P.d; bags.forEach((b, i) => { b.position.set(me.position.x - ux * (0.62 + i * 0.5), Math.abs(Math.sin(P.d * 9 + i)) * 0.015, me.position.z - uz * (0.62 + i * 0.5)); b.rotation.set(-0.12, Math.atan2(ux, uz), Math.sin(P.d * 7 + i) * 0.03); }); };
     const see = v => { P.look = v; P.st = 0; if (off) { off.faceTo = v ? me.position : o.desk; off.talkT = v ? 0.6 : 0; } if (v) { tone(520, 0.08, "sine", 0.05); say(any(L.up), 1.1); } };
     const say = (t, sec) => { if (off) rt.bubble(t, new THREE.Vector3(off.x, 1.95, off.z), sec, { hold: true }); };
+    // (a look for the lens at `pos`: the bearing half way between her and his head, so both stay in the picture all the way)
+    const between = (pos, y) => () => { const u = p => { const x = p.x - pos[0], z = p.z - pos[2], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }, a = u(me.position), b = u(off || o.to); return [pos[0] + (a[0] + b[0]) * 2, y, pos[2] + (a[1] + b[1]) * 2]; };
     let next = W.first, hint = null;
     try {
-        F.to(o.cam(() => [(me.position.x * 2 + (off ? off.x : o.to.x)) / 3, 1.05, (me.position.z * 3 + (off ? off.z : o.to.z)) / 4]), { k: 4 });
+        F.to(o.cam(() => [(me.position.x * 2 + (off ? off.x : o.to.x)) / 3, 1.05, (me.position.z * 3 + (off ? off.z : o.to.z)) / 4], between), { k: 4 });
         if (ctx.G) { hint = ctx.G.hint; ctx.G.hint = null; }          // (the hall's own controls line: not under hers)
         await rt.walkTo(o.from.x, o.from.z, 2.4); if (rt.disposed) return { how: "back", factor: 1 };
         see(false);

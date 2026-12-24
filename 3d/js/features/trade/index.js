@@ -272,7 +272,7 @@ async function customsDesk(rt, officer) {
         // 🟩 she walks it (walk.js): turning back = she'll declare after all, and he asks again
         const D = rt.spot("arrivalsTalk") || { x: -2, z: -3.6 }, x = D.x + CUSTOMS.desk.dx, z = D.z + CUSTOMS.desk.dz;
         const w = await walkPast(rt, { from: { x: x - 2.7, z: z - 1.05 }, to: { x: x + 1.9, z: z - 1.05 }, officer, desk: { x, z: z - 0.1 }, bags: eqBags(ways[k]), who: CUSTOMS.officer, sp: o,
-            cam: look => ({ pos: [x + 3.7, 1.75, z - 0.75], look, fov: 40, up: { pos: [x + 3.75, 1.8, z - 0.8], look, fov: 50 } }) });      // (from where she's going: her face, the bags, him beside the way)
+            cam: (look, between) => { const at = [x + 4.6, 3.0, z - 0.7], up = [x + 5.4, 3.4, z - 0.8]; return { pos: at, look: between(at, 1.6), fov: 34, up: { pos: up, look: between(up, 1.2), fov: 50 } }; } });      // (from where she's going, over the travellers' heads: her face, the bags, his whole face)
         if (rt.disposed) return;
         if (w.how === "back") { await rt.say("Lulu", L.walk.changed, { emoji: "💁‍♀️" }); return rt.disposed ? undefined : customsDesk(rt, officer); }
         const r = green(ways[k], w.factor); if (r.caught && ways[k] === "manifest") await rt.say(CUSTOMS.officer, L.manifestRead, o); await greenSay(rt, r, o); return; }
