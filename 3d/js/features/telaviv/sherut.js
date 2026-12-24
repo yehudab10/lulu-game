@@ -5,7 +5,8 @@
 import { ctx } from "../../core/ctx.js";
 import { choose } from "../../core/dialog.js";
 import { PL, toWorld } from "../town/plan.js";
-import { Parts, mats, person } from "../jerusalem/geo.js";
+import { Parts, mats } from "../jerusalem/geo.js";
+import { minibus } from "../sherut/model.js";
 import { Boards } from "./signs.js";
 import { boardAtlas } from "./streets.js";
 import { INTERCITY } from "../abroad/data.js";
@@ -29,29 +30,6 @@ function local() {
     return _l;
 }
 const fare = () => INTERCITY.fare;
-
-/** The minibus: a high yellow box with a dark window band, a sloped nose, wheels, the roof sign (local; nose toward +z). */
-function minibus(P, x, z, ry) {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    const at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
-    const box = (w, h, d, dx, y, dz, hex, look) => { const [px, pz] = at(dx, dz); P.box(w, h, d, px, y, pz, hex, { ry, look }); };
-    box(2.05, 1.55, 6.2, 0, 1.25, 0, "#FDD835");                      // the body
-    box(2.07, 0.12, 6.22, 0, 0.5, 0, "#424242");                     // the rocker strip
-    box(2.08, 0.62, 5.0, 0, 1.62, -0.35, "#263238", "shiny");        // the side windows' band
-    box(1.86, 0.62, 0.08, 0, 1.6, 3.12, "#37474F", "shiny");         // the windscreen
-    box(1.95, 0.5, 0.7, 0, 0.82, 3.35, "#FBC02D");                   // the nose
-    box(1.7, 0.18, 0.06, 0, 0.72, 3.71, "#9E9E9E");                  // the grille
-    for (const sx of [-0.72, 0.72]) box(0.32, 0.14, 0.04, sx, 0.98, 3.71, "#FFF8E1", "glow");
-    box(2.0, 0.1, 6.0, 0, 2.06, 0, "#F9A825");                       // the roof
-    box(0.9, 0.3, 0.3, 0, 2.26, 2.4, "#212121");                     // the roof sign's box
-    box(0.03, 1.5, 0.9, -1.04, 1.2, 1.9, "#E0E0E0");                 // the sliding door's line (kerb side = −x)
-    for (const [dx, dz] of [[-0.95, 2.1], [0.95, 2.1], [-0.95, -2.1], [0.95, -2.1]]) {
-        const [px, pz] = at(dx, dz);
-        P.cyl(0.38, 0.38, 0.26, px, 0.38, pz, "#212121", 10, { rz: Math.PI / 2, ry });
-    }
-    // two passengers already in (the window band hides the rest) + the driver
-    for (const [dx, dz, sd] of [[0.45, 1.2, 3], [-0.45, -0.6, 8], [-0.5, 2.6, 11]]) { const [px, pz] = at(dx, dz); person(P, px, pz, ry, { sit: true, seed: sd, y: 0.55 }); }
-}
 
 /** A city's stop → { tick?, dispose? } (the bus + the board; the ✋ is the one spot below). */
 export function buildStop(id) {
@@ -81,6 +59,7 @@ const CITY = { telaviv: "Tel Aviv", jerusalem: "Jerusalem" };
 export async function ride() {
     const S = STOPS[here()];
     if (!S || ASK.busy || !ctx.abroad) return "";
+    if (ctx.sherut && ctx.sherut.on) return ctx.sherut.ask();          // (ci/il-road: the ride itself, its other stops, the tenth passenger)
     ASK.busy = true;
     try {
         const i = await choose("Sherut driver", "Where to? I go when I'm full. I'm full when you get in.", [
@@ -124,7 +103,7 @@ export function sherutSpot() {
             const w = toWorld(S.bus.x - 1.7, S.bus.z + 1.9, {});
             return { x: w.x, z: w.z };
         },
-        label: () => `${SHERUT_LINES[here()] || "🚐 SHERUT"} · ✈ AIRPORT`,
+        label: () => (ctx.sherut && ctx.sherut.on && ctx.sherut.label && ctx.sherut.label()) || `${SHERUT_LINES[here()] || "🚐 SHERUT"} · ✈ AIRPORT`,
         act() { ride(); },
     };
 }

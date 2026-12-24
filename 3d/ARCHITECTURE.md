@@ -1451,6 +1451,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
+| sherut | **on** | A public room (golden rule 11): the ride's key carries from, to, when it left and its seed, so somebody getting on for the same place in its first 40 % joins that van: the same people in it, seats side by side. The talk, the change and the fare are each player's own. No new message. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | landmarks | **on** (the same for everyone) | Fixed lap metres + the train on the world clock: 0 messages. Colliders are the same on every screen; the tunnel's light + echo are each player's own |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
@@ -4992,6 +4993,22 @@ the passport, the whole trip, missing a flight, turned back when wanted, 0 coins
 `dinner(rt, "kitchen" | "window")` is one async run: talk → salads → main → tea → bill; every eating part is a room mode whose ✋ is one bite (`eating`: fork to the plate → `food.left(id, k)` → mouth), so the food on the
 table is the state. A room mode may say `prompt` (a string or a function): the engine writes it by the ✋ while the mode runs. Her chair is a frame (`at(C, u, f)`: u to her right, f away from her): plates, the waiter's place and the three lenses
 (`LENS`) are written in it, so a new table is one row in `TABLES`. A question's first row can't be picked in the first 0.22 s after its words finished by themselves (`core/dialog.js › fresh`).
+
+## The sherut (`features/sherut/`, roadmap 110, `ci/il-road`)
+City to city in Israel is a ride in a van, not a black card. `features/abroad` keeps the ways in (`intercity(to)`, `sherut()` to Ben Gurion, the
+airport's curb): each pays / saves `S.at` first (a page closed on the way starts where she was going), then calls `ctx.sherut.ride({ from, to, pay })`;
+off (`?sherut=0`, or a test page without `sherut`) = the old card.
+- **A place on the line** (Kilometer 101, the Dead Sea): `ctx.sherut.stop({ id, name, emoji, line, land, secs, near, fare, go, start })`. `go()` stands her
+  there on foot; `land` = what the last stretch looks like (`outside.js › LANDS`; an array is played in order); `near` = the cities that offer it. It
+  registers with `ctx.abroad.addDestination` itself. From such a place: `ctx.sherut.ask("who's talking")` = "where to?".
+- **The room** (`cabin.js`): `script()` is the whole ride, one `await` after another; `pause()` throws `STOP` when she naps or leaves, so nothing has to
+  check. The ride's clock (`d.t`) stands while she's asked something. `view()` = every shot. `castOf(seed, tenth, lands)` = who is aboard + which
+  scenes they can play, the same for everybody in the van; `ride()` tries 14 seeds and takes the one newest to her.
+- **To add an argument**: one row in `scenes.js` (its people must be in `data.js › PEOPLE`; `mem` is said the next time she meets that person).
+- **Outside** (`outside.js`): each kind of thing is one instanced draw that wraps round; what comes up ahead belongs to the land she's coming into. ~45 draws in
+  all (a street in Tel Aviv: 100+). To add a land: a row in `LANDS`, its things in `KINDS`, what glows at night in `LIT`.
+- **The tenth passenger** (`street.js`): every other ride from a street by day; three people stand about, each holding what they're known by.
+- Coins: a sink. 25 paid; three people's change all right = 5 of them back, never more than she paid. Tests `sherut`, `sherutfriends`.
 
 ## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
 **One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,

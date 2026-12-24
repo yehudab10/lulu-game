@@ -158,8 +158,9 @@ const inBG = () => { const r = current(); return !!(r && r.def && r.def.id === "
 function sherut() {
     if (!region.abroad || inBG()) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
-    S.at = "benGurion"; BG.arriving = false; saveSoon();
+    IC.at = S.at; S.at = "benGurion"; BG.arriving = false; saveSoon();
     note("sherut", {});
+    if (ctx.sherut && ctx.sherut.on && ctx.sherut.ride({ from: IC.at, to: "benGurion", pay: 0 })) return true;          // (ci/il-road: she rides it — features/sherut)
     transit(() => enterRoom("benGurion", { exit: () => { } }), "🚐 → Ben Gurion", "the sherut · Kol Chai, 24/7");
     return true;
 }
@@ -170,12 +171,13 @@ function intercity(to) {
     const d = DEST.find(x => x.id === to);
     if (!d || !region.abroad || dina() || inBG() || S.at === to) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
-    const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(INTERCITY.fare, wallet.coins | 0));
+    const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(d.fare != null ? d.fare : INTERCITY.fare, wallet.coins | 0));
     if (pay > 0) wallet.spend(pay);
     S.at = to; saveSoon();
     IC.n++; IC.last = { from: from ? from.id : "", to, pay, t: Date.now() };
     note("intercity", IC.last);
     emit("abroad:intercity", IC.last);
+    if (ctx.sherut && ctx.sherut.on && ctx.sherut.ride({ from: IC.last.from, to, pay })) return true;          // (ci/il-road: she rides it — features/sherut)
     const sub = fill(INTERCITY.sub, { from: from ? from.name : "here", to: d.name, fare: pay ? `−${pay} 💰` : INTERCITY.free });
     transit(() => arrive(() => d.go()).then(ok => { if (!ok) startAbroad(); }), `🚐 → ${d.emoji || ""} ${d.name}`, sub, 1.6);
     return true;
