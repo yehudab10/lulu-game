@@ -79,7 +79,7 @@ async function nachum() {
     const o = { emoji: NACHUM.emoji, color: NACHUM.color, person: B.nach && B.nach.p }; V.busy = true;
     try {
         if (S.deal) { await say(NACHUM.name, pick(NACHUM.partner), o); return; } const i = await choose(NACHUM.name, NACHUM.hi[S.told.nachum ? 1 : 0], NACHUM.opts, o); S.told.nachum = 1;
-        if (i === 0) { S.nach = Math.max(-4, S.nach - 1); await say(NACHUM.name, NACHUM.off[0], o); } else if (i === 1) { if (S.own - chairsOut() - V.carry < 1) { await say(NACHUM.name, "Which one? They're all sold. I counted.", o); return; } S.own--; S.nach = 4; V.dirty = true; if (B.nach) B.nach.pose = { sit: true }; await say(NACHUM.name, NACHUM.gift[0], o); log("gift"); } else if (i === 2) { S.deal = 1; S.nach = 4; await say(NACHUM.name, NACHUM.split[0], o); log("deal"); } save();
+        if (i === 0) { S.nach = Math.max(-4, S.nach - 1); await say(NACHUM.name, NACHUM.off[0], o); } else if (i === 1) { if (S.own - chairsOut() - V.carry < 1 || S.own <= TUNE.chair.start) { await say(NACHUM.name, "Which one? They're all sold. I counted.", o); return; } S.own--; S.nach = 4; V.dirty = true; if (B.nach) B.nach.pose = { sit: true }; await say(NACHUM.name, NACHUM.gift[0], o); log("gift"); } else if (i === 2) { S.deal = 1; S.nach = 4; await say(NACHUM.name, NACHUM.split[0], o); log("deal"); } save();
     } finally { V.busy = false; }
 }
 /** Towels on her empty chairs, whenever she's looking the other way. */
