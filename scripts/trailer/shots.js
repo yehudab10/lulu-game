@@ -38,7 +38,7 @@ const H = {
     await H.run(s); await H.sky(s, "noon"); await s.g(`(ctx.law.hold(0), ctx.traffic.config && (ctx.traffic.config.enabled = false), ctx.traffic.clear(), true)`);
     await H.road(s, m - 150, v); await H.auto(s, v); await s.g(`(ctx.law.startChase("SPEEDING", { heat: 2 }), true)`); if (net) { for (let i = 0; i < 40 && !(await s.g(`!!ctx.heist.gear.fireNet(null, {})`)); i++) await s.frames(3); await s.frames(190); await H.road(s, m - 150, v); } await s.frames(150);
     const line = `(() => { const U = ctx.law._dbg.L.units.filter(u => u.car), G = ${JSON.stringify(gap)}; U.forEach((u, i) => { const [b, d] = G[i % G.length], p = ctx.world.road.point(ctx.car.s - b, d, {}); u.car.x = p.x; u.car.z = p.z; u.car.h = p.h; u.car.s = ctx.car.s - b; u.car.d = d; u.car.speed = ${v}; }); return U.length; })()`;
-    console.log("    cruisers", await s.g(line)); await s.frames(6); await s.g(line); await H.noCoins(s);
+    console.log("    cruisers", await s.g(line)); await s.frames(6); await s.g(line); await H.noCoins(s); await H.upd(s, `const c = ctx.law._dbg.L.chase; if (c) c.bust = 0;`);      // (they stay behind her as long as the shot runs)
   },
   CAR: `() => ({ x: ctx.car.pos.x, y: 0, z: ctx.car.pos.z, h: ctx.car.h })`,
   HELM: `() => { const q = ctx.foot.obj.position; return { x: q.x, y: 0, z: q.z, h: ctx.yacht.debug.B.ship.rotation.y }; }`,
@@ -106,7 +106,7 @@ const SHOTS = {
   } },
   // four minutes later: a pink car, and what's behind it
   chase: { dur: 3.2, async setup(s) {      // past the cruisers, up to her
-    await H.pursuit(s, 5010, 31, false, [[9.5, 1.75], [18, 5.2]]);
+    await H.pursuit(s, s.tall ? 6750 : 5010, 31, false, [[9.5, 1.75], [18, 5.2]]);
     await H.cam(s, s.tall ? [{ t: 0, p: [3.9, 1.2, -17.5], l: [-0.6, 1.0, -8.5], f: 58 }, { t: 1.1, p: [4.6, 1.1, -6], l: [-0.4, 1.0, -6], f: 60 }, { t: 2.1, p: [3.6, 1.2, 5.4], l: [0, 1.15, -0.8], f: 56 }, { t: 3.2, p: [2.7, 1.2, 6.9], l: [0, 1.2, -1.2], f: 52 }] : [{ t: 0, p: [3.5, 1.0, -15], l: [-0.6, 0.9, -8.5], f: 50 }, { t: 1.1, p: [3.7, 0.9, -5], l: [-0.4, 0.9, -5.5], f: 48 }, { t: 2.1, p: [3.5, 0.95, 3.4], l: [0, 0.95, -1.4], f: 46 }, { t: 3.2, p: [3.0, 1.0, 4.9], l: [0, 1.0, -1.6], f: 44 }], H.CAR);
   } },
   // the same chase as she sees it: the game with its stars and its buttons
@@ -231,7 +231,7 @@ const SHOTS = {
     await H.gold(s); await H.home(s, { time: 0.95, weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.frames(150);
     const w = [I.x + 0.3 * Math.cos(I.h) + Math.sin(I.h) * 8.6, I.z - 0.3 * Math.sin(I.h) + Math.cos(I.h) * 8.6], v = [-Math.sin(I.h) * 1.7, -Math.cos(I.h) * 1.7];
     await s.g(`(() => { const L = ctx.foot.debug.F.lulu; let k = 0; return ctx.foot.script({ noPickups: true, update(dt) { k += T.on ? dt : 0; L.obj.position.set(${w[0]} + ${v[0]} * k, 0.03, ${w[1]} + ${v[1]} * k); L.obj.rotation.y = ${I.h + Math.PI}; L.update(dt, { walk: 1.7 }); return true; } }); })()`); await s.frames(8); await H.winter(s, 0.42);
-    await H.cam(s, s.tall ? [{ t: 0, p: [-3.4, 1.7, 18.6], l: [-3.5, 3.3, 0], f: 62 }, { t: 2.6, p: [-3.3, 1.7, 17.8], l: [-3.4, 3.2, 0], f: 62 }] : [{ t: 0, p: [-3.2, 1.3, 15.2], l: [-3.1, 2.0, 0], f: 46 }, { t: 2.6, p: [-2.9, 1.3, 14.2], l: [-2.9, 2.0, 0], f: 46 }], H.fix(I));
+    await H.cam(s, s.tall ? [{ t: 0, p: [-3.0, 1.7, 18.8], l: [-3.1, 3.3, 0], f: 67 }, { t: 2.6, p: [-2.95, 1.7, 18.2], l: [-3.05, 3.2, 0], f: 67 }] : [{ t: 0, p: [-3.2, 1.3, 15.2], l: [-3.1, 2.0, 0], f: 46 }, { t: 2.6, p: [-2.9, 1.3, 14.2], l: [-2.9, 2.0, 0], f: 46 }], H.fix(I));
   } },
   // the last picture: away, into the evening
   away: { dur: 6.2, async setup(s) {

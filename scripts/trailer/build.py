@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); WORK = os.environ.get("TRAILER_WORK", os.path.join(ROOT, ".trailer-work"))
-cut = next((k for k in ("tall", "story") if k in sys.argv), "wide"); shape = "wide" if cut == "wide" else "tall"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080)      # (story = the whole wide cut from the upright takes); FPS, SR = 30, 48000
+cut = next((k for k in ("tall", "story") if k in sys.argv), "wide"); shape = "wide" if cut == "wide" else "tall"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000      # (story = the whole wide cut from the upright takes)
 E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[cut]
 CUES = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'"([\w.]+)":\s*\[\s*([\d.]+),\s*([\d.]+)\]', open(os.path.join(ROOT, "3d/js/features/hustle/voicecues.js")).read())}
 t = 0.0
@@ -117,3 +117,7 @@ if not DRAFT:      # the file people get: two passes, under 40 MB (the one above
     fin = os.path.join(ROOT, "trailer", f"lulu-trailer-{cut}.mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
     v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{cut}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "copy", "-map_metadata", "-1", "-movflags", "+faststart", fin], check=True); print(" ", fin, round(os.path.getsize(fin) / 1e6, 1), "MB,", rate, "kbit/s")
+    if cut == "story":      # (WhatsApp: under 16 MB, a plain profile, and it will be pressed once more over there: 720 wide is what a status keeps)
+        wa = fin.replace(".mp4", "-whatsapp.mp4"); r = int(14.6 * 8000 / TOTAL - 128)
+        v = ["-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "slower", "-b:v", f"{r}k", "-maxrate", f"{int(r * 1.6)}k", "-bufsize", f"{r * 2}k", "-profile:v", "main", "-level", "3.1", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, "pass-wa"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", wa], check=True); print(" ", wa, round(os.path.getsize(wa) / 1e6, 1), "MB,", r, "kbit/s")
