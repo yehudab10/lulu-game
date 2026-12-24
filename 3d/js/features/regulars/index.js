@@ -67,7 +67,8 @@ export function newDay(d = today()) {
     if (S.day === d) return; if (S.day != null) S.played++; S.day = d; saveSoon(); if (holy() || !live()) return; let said = 0;
     for (const id of IDS) { const r = S.who[id]; if (!r) continue; const how = R.dayPassed(r, S.played); if (how && !said++) text(id, how === "gone" ? PEOPLE[id].gone : PEOPLE[id].alone); }
     // (one of them asks for her, by name, now and then)
-    if (!said && S.played - S.asked >= R.TUNE.asks) { const c = IDS.filter(id => S.who[id] && S.who[id].bond >= 1 && !S.who[id].gone && !S.who[id].cross); if (c.length) { const id = c[S.played % c.length]; S.ask = { id, day: S.played }; S.asked = S.played; S.who[id].wait = 0; text(id, pick(PEOPLE[id].asks)); } } saveSoon();
+    if (!said && S.played - S.asked >= R.TUNE.asks) { const c = IDS.filter(id => S.who[id] && S.who[id].bond >= 1 && !S.who[id].gone && !S.who[id].cross); if (c.length) { const id = c[S.played % c.length]; S.ask = { id, day: S.played }; S.asked = S.played; S.who[id].wait = 0; const q = S.who[id], n = q.q = (q.q | 0) + 1; text(id, PEOPLE[id].asks[(n - 1) % PEOPLE[id].asks.length]);          // (in turn: the same words twice running are a machine)
+        } } saveSoon();
 }
 if (typeof setInterval === "function") setInterval(() => { try { if (!live() || ctx.paused || !ctx.G || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return; newDay(); for (const id in S.who) if (S.who[id].wait > 0) S.who[id].wait -= 5; } catch (e) { oops("clock", e); } }, 5000);
 on("boot", () => {

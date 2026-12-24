@@ -29,7 +29,7 @@ export const PEOPLE = {
             { t: "Howard didn't make it.", q: "…You heard about Howard.", a: ["I'm so sorry", "Who's Howard?"] },
             { t: "I backed into my own driveway. My wife came out in her robe. We didn't say anything. We just looked at it.", q: "Who came out, when I backed in?", a: ["Your wife", "The police"] },
             { t: "I can park now. Anywhere. I don't need you. *holds out the keys* I like the way you say 'good evening.'" }] },
-    motche: { name: "Motche Returns", emoji: "🧾", color: "#5D4037", key: "npcMan", colors: { Top: "#C0A060", Bottom: "#4E342E", Hair: "#424242" }, wear: ["cap"], kinds: ["shift", "order"], at: { town: "midwood", local: [-10.5, 237.9], face: [0, 1] }, sub: "he brings things back",
+    motche: { name: "Motche Returns", emoji: "🧾", color: "#5D4037", key: "npcMan", colors: { Top: "#7C8B3A", Bottom: "#4E342E", Hair: "#424242" }, wear: ["cap"], kinds: ["shift", "order"], at: { town: "midwood", local: [-10.5, 237.9], face: [0, 1] }, sub: "he brings things back",
         first: "Motche here. You were behind the counter. You didn't sigh. Everybody sighs. I'm by the pizza shop, deciding.",
         asks: ["It's Motche. Are you on today? I have something to bring back. I don't have it YET.", "Motche. I only return things to you now. I hope that's a compliment."], alone: "It's Motche. The new boy asked for a receipt. I had to sit down.", gone: "I've stopped returning things. I have eleven blenders. It's your fault, a little.",
         tip: ["Motche leaves something in the jar, then takes the receipt", "Motche: 'For not sighing.'"], idle: ["I'm not returning it. I'm VISITING it.", "Do you take back a haircut?"], cousin: "My cousin EXCHANGES. It's a different discipline. I sent him to you.",

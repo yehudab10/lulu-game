@@ -71,7 +71,7 @@ function build() {
     const me = place(lulu(true), POS.lulu);
     set.add(me.obj);
     // the jury (two rows of the jury box, facing the well)
-    const TOPS = ["#E57373", "#64B5F6", "#81C784", "#FFD54F", "#BA68C8", "#4DB6AC", "#FF8A65", "#A1887F", "#90A4AE", "#F06292"];
+    const TOPS = ["#E57373", "#64B5F6", "#81C784", "#FFD54F", "#BA68C8", "#4DB6AC", "#FF8A65", "#5E8C7A", "#90A4AE", "#F06292"];
     const HAIR = ["#3E2723", "#212121", "#8D6E63", "#D7CCC8", "#5D4037", "#E0C068"];
     const jurors = [];
     [[5.85, 0.07], [7.4, 0.52]].forEach(([x, y], row) => {
