@@ -105,6 +105,6 @@ function camera(dt) {
 function over(me, F, how) {
     const s = SW; if (!s.on) return; s.on = false; s.last = { how, who: s.who, seals: s.seals, ph: s.ph }; s.free(); hush(false); me.obj.visible = true; me.obj.rotation.set(0, Math.PI, 0); s.b2 = s.b3 = s.b4 = s.caught = false; s.hat = null; s.straw = null; s.wet = null; s.near = null; note("swanOver", s.last);
     // (under the pier with the bag, or back where she stood: cut off in the water = nobody's gone yet, the policy waits)
-    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
+    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, way: "swan", seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
 }
 on("title", () => { if (SW.on) { const F = ctx.foot && ctx.foot.debug.F; SW.on = false; SW.free(); hush(false); void F; } }); on("coney:gone", () => { if (SW.on) { SW.on = false; SW.free(); hush(false); } }); void BERTH; void FORCE;
