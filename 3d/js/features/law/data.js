@@ -75,7 +75,8 @@ export const BUST_TACTICS = [
 // 🪟 …and then she does it, at the window (window.js, ci/seenplay). beats: s he writes · looks · writes · looks · writes (then the ticket's full).
 // good / bad: × the tactic's odds for the right moment / while he writes (somebody who hits it two times in three gets the old odds)
 export const WINDOW = { beats: [1.5, 1.1, 1.2, 1.0, 0.9], good: 1.12, bad: 0.76,
-    wait: "Wait. He's writing.", now: { any: "Now", snack: "Now. Offer it", bribe: "Now. Slip it", family: "Now. Show him Bubbe", tears: "Now. Sniffle", honest: "Now. Hand it over", charm: "Now. Smile", sass: "Now. Say it", shabbos: "Now. Look at the sun" },
+    wait: "Wait. He's writing.", now: { any: "Now", snack: "Now. Offer it", bribe: "Now. Slip it", family: "Now. Show him Bubbe", tears: "Now. Sniffle", honest: "Now. Hand it over", charm: "Now. Smile", sass: "Now. Say it", shabbos: "Now. Look at the sun", insLibrary: "Now. Look honest" },
+    flipWait: "Wait. He's looking.", flipNow: "Now. While he's writing", flipSees: "Let me see that a little closer.",
     writes: ["L… U… L… how many U's?", "…pink. Very pink.", "…and signed."], looks: ["Hm?", "What's that?", "…yes?"],
     busy: ["In a minute, ma'am.", "I'm WRITING.", "Hands in the vehicle."], kept: ["…never mind.", "…nothing, officer."] };
 export const COP_PULLOVER = ["License & reg!", "Step out!", "Been DRINKING?!", "It was ONE lechaim!",
