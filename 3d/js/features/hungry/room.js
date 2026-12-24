@@ -135,7 +135,7 @@ export function roomTick(rt, T, dt, t) {
     for (const k of ["man", "woman"]) if (T.H[k]) T.H[k].begin();
     const far = low();
     T.eaters.forEach((e, i) => {
-        const rig = T.H[e.woman ? "woman" : "man"] || T.H.man; if (!rig) return; const k = rig.add(i, T.near && e.own ? e.own : e.c, far && !(T.near && e.late)); if (k < 0) return;
+        const rig = T.H[e.woman ? "woman" : "man"] || T.H.man; if (!rig) return; const k = rig.add(T.near && e.own ? i + 100 : i, T.near && e.own ? e.own : e.c, far && !(T.near && e.late)); if (k < 0) return;
         const chew = Math.max(0, Math.sin(t * 1.4 + e.ph * 3)) * (1 - T.look), yay = T.party || e.up ? 1 : 0, armR = yay ? -2.7 + Math.sin(t * 9 + e.ph) * 0.3 : -0.55 - chew * 0.95; _m.compose(_v.set(e.x, e.y - 0.4 + (e.up ? 0.4 : 0), e.z), q3(0, Math.PI, 0), _s.set(1, 1, 1));
         if (rig.skinned) { const st = e.up ? 0 : 1; Object.assign(_o, { sit: st, legL: -1.5 * st, legR: -1.5 * st, kneeL: 1.45 * st, kneeR: 1.45 * st, bodyX: 0.05 + T.look * 0.12, headX: chew * 0.14 + T.look * 0.3, headZ: Math.sin(t * 0.5 + i * 2) * 0.05 * (1 - T.look), armL: yay ? -2.6 : e.late && !T.look ? -0.55 - Math.max(0, Math.sin(t * 3 + e.ph) * Math.sin(t * 0.4 + e.ph)) * 1.6 : -0.55, armR, armLz: 0, armRz: 0, elbowL: 0.9, elbowR: 0.9 + chew * 0.8 }); rig.posePerson(k, _m, _o); return; }
         rig.pose(k, "Body", _m, q3(0.05, 0, 0), _dp.set(0, 0, 0)); for (const g of ["Leg_L", "Leg_R"]) rig.pose(k, g, _m, q3(-1.5, 0, 0)); rig.pose(k, "Arm_L", _m, q3(-0.55, 0, 0)); rig.pose(k, "Arm_R", _m, q3(armR, 0, 0)); if (rig.parts._rest) rig.pose(k, "_rest", _m);
