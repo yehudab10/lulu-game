@@ -51,10 +51,10 @@ export const open = S => S.facts.filter(f => f.k === "gone" && !f.back).reverse(
 // ── the week, the same for everybody (the world's calendar + a seed; nothing is sent, nobody's save decides) ──
 /** Whom the town talks about this week: its own people. by: which kind of place they're really in (where()). */
 export const FOLK = [
-    { id: "fishgrund", name: "Yankel Fishgrund", key: "npcMan", colors: { Top: "#8E24AA", Hair: "#5D4037" }, by: "vanish", t: "owe" }, { id: "zwick", name: "Perel Zwick", key: "npcWoman", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#6D4C41" }, by: "hungry", t: "committee", lady: 1 },
+    { id: "fishgrund", name: "Yankel Fishgrund", key: "npcMan", colors: { Top: "#8E24AA", Hair: "#5D4037" }, by: "vanish", t: "owe" }, { id: "zwick", name: "Breindy Zwick", key: "npcWoman", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#6D4C41" }, by: "hungry", t: "committee", lady: 1 },
     { id: "kashe", name: "Tuvia Kashe", key: "npcMan", colors: { Top: "#C0392B", Hair: "#212121" }, by: "kugel", t: "argue" }, { id: "brisk", name: "Golda Brisk", key: "npcWoman", colors: { Top: "#F9A825", Bottom: "#37474F", Hair: "#3E2723" }, by: "vanish", t: "argue", lady: 1 },
     { id: "tabak", name: "Nosson Tabak", key: "npcMan", colors: { Top: "#2E7D32", Hair: "#9E9E9E" }, by: "hungry", t: "owe" }, { id: "pfau", name: "Henny Pfau", key: "npcWoman", colors: { Top: "#D81B60", Bottom: "#212121", Hair: "#B23A2E" }, by: "kugel", t: "committee", lady: 1 },
-    { id: "lokshin", name: "Berish Lokshin", key: "npcMan", colors: { Top: "#1565C0", Hair: "#6D4C41" }, by: "vanish", t: "committee" }, { id: "stoll", name: "Feivel Stoll", key: "npcMan", colors: { Top: "#EF6C00", Hair: "#424242" }, by: "kugel", t: "owe" },
+    { id: "lokshin", name: "Zushe Lokshin", key: "npcMan", colors: { Top: "#1565C0", Hair: "#6D4C41" }, by: "vanish", t: "committee" }, { id: "stoll", name: "Feivel Stoll", key: "npcMan", colors: { Top: "#EF6C00", Hair: "#424242" }, by: "kugel", t: "owe" },
 ];
 /** day: days since 1970 (the world's date). → { w: the week, from Sunday, d: 0 Sunday … 6 Shabbos } */
 export const weekOf = day => ({ w: Math.floor((day - 3) / 7), d: (((day - 3) % 7) + 7) % 7 });

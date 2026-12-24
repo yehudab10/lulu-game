@@ -6,7 +6,7 @@ export const SWITCH = { on: true };                      // `?missing=0` off for
 export const TUNE = { town: "midwood", day: 25, wake: 6, far: 62, line: 0.4, near: 9, sayGap: 16, hire: 90, stay: 120, back: 2, wait: 4 };      // day: minutes of play that make a day (or the calendar) · wake: minutes till the first small thing · hire / stay: coins
 /** Local metres in Midwood; h: the way it faces (0 = toward the street on the north side). */
 export const AT = {
-    spot: { x: -56, z: 240.45, h: 0 }, order: { x: -36.2, z: 237.5, h: 0 }, mail: { x: -43.2, z: 236.72, h: 0 }, kalman: { x: -47.6, z: 238.6, h: 1.1 },
+    spot: { x: -62.5, z: 240.45, h: 0 }, order: { x: -36.2, z: 237.5, h: 0 }, mail: { x: -43.2, z: 236.72, h: 0 }, kalman: { x: -47.6, z: 238.6, h: 1.1 },
     watch: { x: -24.5, z: 237.7, h: 1.3 }, watch2: { x: -25.4, z: 238.9, h: 1.3 }, zev: { x: -17.6, z: 238.2, h: 0.3 }, meet: { x: -56, z: 251.6, h: Math.PI },
     look: { x: 30.5, z: 238.2, h: 0 }, door: { x: 67, z: 237.6 },
 };
