@@ -30,6 +30,8 @@ import { HEIST, PLANS, JOB } from "./data.js";
 import { J, S as JS, blocked } from "./job.js";
 import { current } from "../interiors/engine.js";
 import { crackByHand } from "./play.js";
+import * as ROOM from "./crewroom.js";
+import { CREW as CREWR } from "./playrules.js";
 import { seatOf as rideSeat } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
 
@@ -85,11 +87,11 @@ function pubArr() {
     const L = C.lead;
     if (!L) return null;
     return [L.id, L.ph, L.plan, L.town, L.crew.join(","), L.crew.map(u => L.roles[u] || "").join(","), Object.keys(L.done).join(","),
-        L.crew.map(u => L.res[u] || "").join(","), Math.round(L.until), L.crew.map(u => (L.here[u] ? 1 : 0)).join(","), L.open ? 1 : 0];
+        L.crew.map(u => L.res[u] || "").join(","), Math.round(L.until), L.crew.map(u => (L.here[u] ? 1 : 0)).join(","), L.open ? 1 : 0, Math.round(L.t0 || 0)];
 }
 const parse = a => ({ id: a[0], ph: a[1], plan: PLANS.find(p => p.id === a[2]) || PLANS[1], town: a[3], crew: String(a[4] || "").split(",").filter(Boolean),
     roles: String(a[5] || "").split(","), done: String(a[6] || "").split(",").filter(Boolean), res: String(a[7] || "").split(","), until: +a[8] || 0,
-    here: String(a[9] || "").split(",").map(x => x === "1"), open: !!a[10] });
+    here: String(a[9] || "").split(",").map(x => x === "1"), open: !!a[10], t0: +a[11] || 0 });
 const roleOf = (j, u) => { const i = j.crew.indexOf(u); return i >= 0 ? j.roles[i] || "" : ""; };
 const driverOf = j => { const i = j.roles.indexOf("driver"); return i >= 0 ? j.crew[i] : null; };
 
@@ -154,6 +156,7 @@ export async function roleAct(rt, role) {
         await rt.say("Lulu", pick(["All clear. Unless that's a cop. No — a mailman. All clear.", "👀 Eyes on the street. Nobody move. Except you guys. Move.", "Lookout reporting: one pigeon, suspicious."]), { emoji: "👀" });
     }
     roleDone(role);
+    if (role === "talker" && ROOM.CR.p) ROOM.CR.p.desk = 0.8;          // (and her hands go on: crewroom.js)
 }
 
 // ── starting it: from 👯 › Missions (everyone who said yes is in, roles at once) or at the vault ──
@@ -180,7 +183,7 @@ function goInside() {
     L.crew = L.crew.filter(u => u === me() || members().includes(u));
     if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Nobody's left in your crew."); emit("heist:crew", { phase: "off", id: L.id }); return; }
     assign();
-    L.open = false; L.ph = "inside"; L.until = now() + ROLES_S * 1000;
+    L.open = false; L.ph = "inside"; L.t0 = now(); L.until = now() + ROLES_S * 1000;
     emit("heist:crew", { phase: "inside", id: L.id, crew: L.crew.slice() });
 }
 /** Everyone where their part starts: the inside roles in the bank, the driver in a car in the bank's town. */
@@ -201,7 +204,9 @@ function leaderTick() {
         else if (!L.open && t >= L.until) { if (L.here[me()] && L.crew.some(u => u !== me() && L.here[u])) goInside(); else { L.ph = "done"; C.mine = null; clearMarks(); sayOff("Not everyone made it to the bank."); emit("heist:crew", { phase: "off", id: L.id }); } }
     } else if (L.ph === "inside") {
         const need = L.crew.map(u => L.roles[u]);
-        if (need.every(r => L.done[r]) || t >= L.until) { L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
+        // (the button in the bank: the crew has this long to be done — crewroom.js)
+        if (!L.pressed && ROOM.pressedFor() > 0) { L.pressed = 1; L.until = Math.min(L.until, t + CREWR.pressed * 1000); }
+        if (need.every(r => L.done[r]) || t >= L.until) { L.vaultOpen = !!L.done.vault; L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
     } else if (L.ph === "getaway") {
         const all = L.crew.every(u => L.res[u]);
         if (all || t >= L.until) { for (const u of L.crew) if (!L.res[u]) L.res[u] = "gone"; settle(); }
@@ -214,7 +219,7 @@ function settle() {
     L.ph = "done"; L.settling = true;
     const plan = PLANS.find(p => p.id === L.plan) || PLANS[1];
     const base = HEIST.base[L.town] || HEIST.base.lakewood;
-    const take = Math.round((base * plan.mul + HEIST.heatBonus * plan.stars) / 5) * 5;
+    const take = Math.round((base * plan.mul + HEIST.heatBonus * plan.stars) * (L.vaultOpen === false ? CREWR.drawer : 1) / 5) * 5;       // (the vault never opened: what was in the drawer)
     const res = L.crew.map(u => L.res[u] || "gone");
     ctx.party.sendEvent("hjo", L.id, L.crew, res, take);
     emit("heist:crew", { phase: "settle", id: L.id, take, res });
@@ -307,6 +312,7 @@ function lineInside(j, m) {
     const role = ROLE[m.role] || ROLE.lookout, done = j.done.includes(m.role);
     const rest = j.crew.filter((u, i) => u !== me() && !j.done.includes(j.roles[i]));
     if (!done) return [`${role.emoji} Your part: ${role.task}`, others(j, (u, r) => ROLE[r] ? `${name(u)} is ${j.done.includes(r) ? "done ✓" : ROLE[r].doing}.` : "")];
+    if (rest.length && (!j.done.includes("vault"))) return [m.role === "driver" && !inBank() ? "🏎️ Parked. Now come in and keep them busy!" : "🪙 Keep them busy: the teller, the line", `${rest.map(u => `${name(u)} is ${ROLE[roleOf(j, u)].doing}`).join(". ")}.`];
     return [`✓ Your part's done`, rest.length ? `Waiting for ${rest.map(u => `${name(u)} (${ROLE[roleOf(j, u)].doing})`).join(" and ")}.` : "Here comes the alarm…"];
 }
 function lineGetaway(j, m) {
@@ -316,6 +322,7 @@ function lineGetaway(j, m) {
     if (m.role === "driver") {
         const seat = seatOf(me());
         const want = j.crew.filter(u => u !== me() && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
+        if (!m.chased && onFoot()) return ["🏎️ Back to your car!", want.length ? `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out too.` : "Quick!"];
         if (!seat && want.length && !m.chased) return ["🏎️ Wait out front!", `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out to your car.`];
         return ["🏎️ Lose the cops!", seat ? `${name(seat)}'s in your car. Shake them and you both get a share.` : "Shake them and you get your share."];
     }
@@ -352,13 +359,14 @@ function memberTick(dt) {
         }
     }
     const m = C.mine;
-    if (!m) return;
+    if (!m) { ROOM.tick(null, null, null, dt); return; }
     const p = m.leader === me() ? null : ctx.party.peer(m.leader);
     const a = m.leader === me() ? pubArr() : (p && p.x && Array.isArray(p.x.hj) ? p.x.hj : null);
     // the leader left / stopped publishing: the job's off (my chase, if any, stays my own — no pay)
     if (!a || (m.leader !== me() && (!members().includes(m.leader) || !fresh(p)))) { off(`${m.leader === me() ? "" : name(m.leader)} called it off`); return; }
     const j = parse(a);
     if (j.id !== m.id) { off(""); return; }
+    ROOM.tick(inBank() ? current() : null, j, m, dt);
     if (j.ph === "done" && !m.result && m.ph !== "getaway") { off(`${name(m.leader)} called it off`); return; }
     const i = j.crew.indexOf(me());
     if (i < 0 && j.ph !== "meet") { off(""); return; }
@@ -390,7 +398,8 @@ function memberTick(dt) {
             // the driver waits out front for the crew to hop in (or RIDE_WAIT s); the others get a moment to reach the car
             const seat = m.role === "driver" && seatOf(me());
             const wantRide = m.role !== "driver" && drv && !seatOf(drv);
-            if (m.role === "driver" ? (seat || m.gT > RIDE_WAIT) : (!wantRide || m.gT > RIDE_WAIT)) m.chased = crewChase(j, m);
+            const walking = m.role === "driver" ? onFoot() || ctx.state === "interior" : !!(wantRide && ctx.party.remoteCar && (r => r && r.shown && r.foot)(ctx.party.remoteCar(drv))), wait = walking ? RIDE_WAIT + 18 : RIDE_WAIT;          // (the driver came in to help: she needs a moment to be back at the wheel)
+            if (m.role === "driver" ? (seat || m.gT > wait) : (!wantRide || m.gT > wait)) m.chased = crewChase(j, m);
         }
         // shook them (a car chase that ended, or the cop on foot gave up): no chase of any kind for 3 s = got away
         const chasing = !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || !!(ctx.foot && ctx.foot.chasing);
@@ -551,7 +560,7 @@ hook("hud", dt => { if (!ctx.paused) crewTick(dt); });
 // (inside the bank the HUD hook runs too — interiors have hud: true)
 on("party:status", e => { if (e && e.want === false) { C.lead = null; C.mine = null; C.host.seen.clear(); C.host.n.clear(); } });
 export const crewDebug = {
-    C, MAX_TAKE, ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
+    room: ROOM.roomDebug, C, MAX_TAKE, ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
     line: () => { const m = C.mine, on = crewOn(); if (!m || !on) return null; const j = parse(on.a); return j.ph === "meet" ? lineMeet(j, m) : j.ph === "inside" ? lineInside(j, m) : j.ph === "getaway" ? lineGetaway(j, m) : null; },
     done: role => roleDone(role), result: r => report(r), settle: () => settle(),
     get on() { const o = crewOn(); return o ? Object.assign({ leader: o.leader }, parse(o.a)) : null; },
