@@ -99,7 +99,7 @@ HOOK.tell = async T => {
     if (await T.say(fill(B.tellYes[0], f)) < 0) return; const j = await T.ask(B.tellYes[1], B.tellOpts.map(t => fill(t, f))); if (j === 1) { await T.say(B.tellSecret); S.ends.push("secret"); R.calm(S, "", 1); saveSoon(); emit("missing:solved", { id: f.id, how: "secret" }); return; }
     const pay = !S.paid; if (pay) { S.paid = 1; wallet.add(R.Q.solved); H.toast(`+${R.Q.solved} 💰`, "gold", { key: "missing" }); } await T.say(pay ? B.tellTruth.replace("{c}", R.Q.solved) : B.tellTruth2); S.talk = Math.max(0, S.talk - 20); S.news = { how: "solved", of: f, d: S.day }; S.solved = { d: S.day, name: f.name }; if (q()) fin("solved", 0, -6, f, "solved"); R.settle(S, false); S.ends.push("solved"); saveSoon(); emit("missing:solved", { id: f.id, how: "told" });
 };
-Object.assign(K.news, { solved: B.solvedNews, found: B.giveNews, home: "{N} HOME FOR ONE DAY, YELLS AT ALL" });
+Object.assign(K.news, { board: "WHOLE AVENUE PULLS STRING. IT'S AN ELEVATOR.", solved: B.solvedNews, found: B.giveNews, home: "{N} HOME FOR ONE DAY, YELLS AT ALL" });
 
 const run = fn => { if (Z.busy) return; Z.busy = true; Promise.resolve().then(fn).catch(e => { Z.err = Z.err || String((e && e.stack) || e).slice(0, 500); oops("quiet", e); shut(""); }).finally(() => { Z.busy = false; }); };
 let t0 = 0;

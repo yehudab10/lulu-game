@@ -10,7 +10,7 @@ export const blank = () => ({ v: 1, talk: 0, step: 0, day: 0, dkey: null, mins: 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 /** Whatever an old save holds → a whole state. */
 export function sane(s) {
-    const o = Object.assign(blank(), s && typeof s === "object" ? s : {}); o.talk = clamp(num(o.talk), 0, 100); o.step = clamp(num(o.step) | 0, 0, 5); for (const k of ["day", "mins", "met", "kal", "zev", "meet"]) o[k] = Math.max(0, num(o[k])); o.last = num(o.last, -99);
+    const o = Object.assign(blank(), s && typeof s === "object" ? s : {}); o.talk = clamp(num(o.talk), 0, 100); o.step = clamp(num(o.step) | 0, 0, 5); for (const k of ["day", "mins", "met", "kal", "zev", "meet", "board"]) o[k] = Math.max(0, num(o[k])); o.last = num(o.last, -99);
     for (const k of ["facts", "letters", "ends"]) if (!Array.isArray(o[k])) o[k] = []; for (const k of ["sus", "said"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
     o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved', 'bag', 'photo', 'rug']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
 }

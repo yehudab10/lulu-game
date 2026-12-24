@@ -82,9 +82,9 @@ const knock = () => (live() && S.told.cactus ? L.cactus : "");
 /** law/bust.js: one more thing she can do at her window: the tactic (its odds are how straight the card is), or null. */
 function card() {
     const c = live() && !holy() ? R.card(S) : null; if (!c) return null; const fill = t => t.replace(/\{n\}/g, c.name).replace(/\{N\}/g, c.name.toUpperCase());
-    return { id: "weaveCard", label: L.stop.label(c.name), free: R.passP(c), name: c.name, scene: out => { const k = out === "free" ? "ok" : "bad"; return { outcome: out, title: fill(L.stop[k + "Title"]), lines: L.stop[k].map(([w, t]) => [w, fill(t)]) }; } };
+    return { id: "weaveCard", label: L.stop.label(c.name), free: R.passP(c, S.spare), name: c.name, scene: out => { const k = out === "free" ? "ok" : "bad"; return { outcome: out, title: fill(L.stop[k + "Title"]), lines: L.stop[S.spare ? (k === "ok" ? "chinOk" : "chinBad") : k].map(([w, t]) => [w, fill(t)]) }; } };
 }
-on("law:bust", e => { if (!e || e.tactic !== "weaveCard" || !S.name) return; const ok = e.outcome === "free"; R.shown(S, ok); saveSoon(); note("shown", { ok }); emit("weave:paper", { kind: "name", phase: ok ? "passed" : "caught" }); if (!ok) { evidence("Lunch meat with a name on it", 2); safe(() => ctx.law.addWarrant(["A NAME THAT WASN'T HERS"])); } });
+on("law:bust", e => { if (!e || e.tactic !== "weaveCard" || !S.name) return; const ok = e.outcome === "free"; R.shown(S, ok); S.spare = 0; /* (a chin is good for one officer) */ saveSoon(); note("shown", { ok }); emit("weave:paper", { kind: "name", phase: ok ? "passed" : "caught" }); if (!ok) { evidence("Lunch meat with a name on it", 2); safe(() => ctx.law.addWarrant(["A NAME THAT WASN'T HERS"])); } });
 /** The Line Office: "it was somebody else", and here is a card that says who. → { p: how much likelier, say } | null; it is used once more. */
 function alias() { const c = live() ? R.card(S) : null; if (!c) return null; R.shown(S, true); saveSoon(); emit("weave:paper", { kind: "name", phase: "line" }); return { p: R.T.blame * (0.4 + 0.6 * c.q), say: L.line.replace("{n}", c.name) }; }
 

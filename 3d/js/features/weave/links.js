@@ -5,16 +5,18 @@ import { ADS, BLANKET, LOOK, GONE, NOTE, LATE } from "./links-data.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay, kase, size } from "./state.js";
 import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
+import { SAW } from "./saw-data.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
 const T = S.told;
 // ── ads ──
 const simple = (id, when) => { const a = ADS[id]; ad({ dark: a.dark, id: "x_" + id, head: a.head, body: a.body, sign: a.sign, when, go: () => a.say + (a.pin && ping(a.pin) ? " It's on your Map." : "") }); };
 simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
+simple("inch", () => ctx.oneinch && ctx.oneinch.on && (ctx.oneinch.moves | 0) >= 2 && !ctx.oneinch.end);
 simple("swain", () => ctx.hungry && ctx.hungry.on && !ctx.hungry.cur && !ctx.hungry.last);
 ad({ id: "x_collar", dark: 1, head: ADS.collar.head, body: ADS.collar.body, get sign() { return ADS.collar.sign(corner() || "somewhere"); }, when: () => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.offer && corner()), go: () => { safe(() => { const c = ctx.vanish.debug.CORNERS[ctx.vanish.debug.S.offer.corner % ctx.vanish.debug.CORNERS.length]; if (Number.isFinite(c.x)) { ctx.pins.add({ id: "weave:collar", name: "Somebody with his collar up", icon: "🧥", cat: "town", town: "midwood", local: [c.x, c.z], sub: "whisper" }); ping("weave:collar"); } }); return ADS.collar.say; } });
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
-ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { S.chin = ""; saveSoon(); return ADS.chin.say; } });
+ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { const v = S.name && !S.spare; S.chin = ""; if (v) S.spare = 1; saveSoon(); return v ? ADS.chin.take : ADS.chin.say; } });
 
 simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.owned && kase() && size() >= 2, false));
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
@@ -29,7 +31,7 @@ export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (safe(() => ctx.oneinch.on && ctx.oneinch.moves >= 2, false)) L.push(LOOK.inch); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──
@@ -62,6 +64,9 @@ export function lateRead(mine) { if (!late() || !mine || S.t - (S.done.latePage 
 on("late:gone", () => { if (!live()) return; S.ask = null; S.later = S.later.filter(x => !["mail", "answer", "lateBack", "lateOpen"].includes(x.id)); R.later(S, "late", 0.4); saveSoon(); });
 on("late:back", () => { if (!live()) return; S.later = S.later.filter(x => x.id !== "late"); delete S.done.latePage; delete T.lou; R.later(S, "lateBack", 0.15); R.later(S, "lateOpen", 0.8); saveSoon(); });
 export const lateLetter = k => { if (k === "late" ? !late() : late()) return; if (k === "lateBack") letter(LATE.back.from, LATE.back.msg, "👥", "#5C6BC0"); else letter("Bureau of Beeps", k === "late" ? LATE.bureau : LATE.folder); };
+// ── the islands ── what she did in a place nobody else mentions, on somebody's page (saw-data.js)
+SAW.forEach(([ev, , is], i) => on(ev, e => { if (!live() || (is && !safe(() => is(e || {}), false))) return; const id = `${ev}:${i}`; if (S.saw[S.saw.length - 1] === id) return; S.saw = R.sawIt(S.saw, id); saveSoon(); }));
+export const sawLine = key => { const id = R.sawBy(S.saw, key), r = id && SAW.find(([ev], i) => `${ev}:${i}` === id); return r ? r[1] : ""; };
 // ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
 let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k] || /^paper:/.test(l.id)) continue;   /* (the paper is on the Shmooze's own page: not a letter a day as well) */ T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
-export const linksDebug = { away, pageOf, tellOn, corner, ADS, GONE };
+export const linksDebug = { town, late, away, pageOf, tellOn, corner, ADS, GONE };

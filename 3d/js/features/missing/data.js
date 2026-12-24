@@ -184,3 +184,9 @@ export const RU = {
     came: "Wait. Something came. To \"the girl with the good eye\", care of the bakery. I didn't read it. I'll read it to you.",
     card: { warm: "THAT was it. I ate it by the water with my eyes closed. For one minute I was in line behind Mrs. Glick and she was telling me about her knee. Then I opened them. It's good here. Send the knee my regards.", dishes: "THAT was it. I ate it standing up, by the good sink, before anybody could give an opinion. I\'ve got my own apron now. I\'m very quick with a ladle. Don\'t tell them. Tell them I\'m IMPOSSIBLE to replace.", dinner: "THAT was it. They serve everything here, on gold, with a little hat on it. Nobody has THAT. I hid it in my sleeve. I'm laughing as I write this. Nobody knows why." },
 };
+/** 📌 The town's one big board (townboard.js). Things only: never a face, never a name. */
+export const TB = {
+    at: { x: -21.5, z: 254.1, h: 0 }, label: "📌 HELP WITH THE STRING", word: "PASS", how: "Take the string, pass it on",
+    cards: [["THE COUCH", "#8E24AA", 120, 120, -0.06], ["A SANDWICH", "#F0A840", 330, 170, 0.05], ["CURTAINS", "#2E7D32", 150, 380, 0.04], ["A PICKLE", "#7CB342", 360, 400, -0.07], ["A DOORMAT", "#A1744A", 700, 160, 0.06], ["A DOORKNOB", "#FBC02D", 900, 130, -0.04], ["THE LONG COUCH", "#5E35B1", 660, 400, -0.05], ["HALF A SANDWICH", "#FFB74D", 880, 380, 0.07]],
+    drawn: "Everybody pull! …It's a picture. It's… an ELEVATOR. It's always the elevator.", found: "It's an ELEVATOR. Naturally. …Wait. There's something stuck BEHIND the board.", saw: "They pulled the string tight, and it's an elevator. They're all very proud.",
+};

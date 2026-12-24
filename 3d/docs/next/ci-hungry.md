@@ -31,6 +31,9 @@ Trailer moments: `ctx.hungry.debug.stage("thirteen" | "soup" | "spoon" | "after"
 ## Slice 2, built (2026-12-24)
 Evening two (carry · forks · toast · the last two), the truth, dessert, the win; twelve ways to vanish; the paper, Ima and the house after each end; everybody out and somewhere (`OUT`). Leaving in the middle keeps the evening at its step (`S.keep`). `rules.js` knows several players. Real hands tested (`hungryhands`). New events: `hungry:carry / forks / toast / dessert / out`; `hungry:done.how` also `won` / `dessert`, `ctx.hungry.end`.
 
+## Slice 3, built (2026-12-24)
+`guest.js`: the white card, a place behind the glass, the gift, somebody new at the back; tell · eat · take the lever; her evening, the take, the knock. Saved: `S.host` { heat, day, n } | null, `S.shut` (a played day), `S.cur.side` "guest" | "host". Ends: `guest` · `told` · `hosted` · `raided`. The sim is in `money-benchmark.mjs`.
+
 ## Left
-- Slice 3: the guest's side, the best chair (a gamble, a sim), feds / scandal when she tells.
+- **Friends at one table** (up to four, all said yes; one host): `rules.js` is ready (`round`, `votes`), nothing is wired. Seats for them at the foot, their own bowls / picks, whoever is left can finish; `ctx.hands` for the door or the trolley.
 - For friends at one table: `ci/manyhands` offers `ctx.hands.open(…)` (contract `3d/docs/next/ci-manyhands.md` on its branch, not on main yet): everybody's hands on the house's door, kind "count", id `hungry:door:<table>`; null without it, so the solo way out stays.

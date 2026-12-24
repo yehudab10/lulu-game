@@ -21,6 +21,7 @@ import { shape, CH } from "./chair.js";
 import { spawnPerson } from "../../core/people.js";
 import { personKey } from "../party/remote.js";
 import { mine } from "./mine.js";
+import { taken } from "./bench.js";
 import { S } from "./index.js";
 
 const RE = /^[0-9a-zA-Z]{20}$/;
@@ -70,7 +71,7 @@ export async function doctor(rt) {
 }
 // ── the friend's side ──
 export function visitorRoom(rt) {
-    const v = rt.data.visit; if (J.role === "hands") { putH([v.uid, 0, pack(blank())]); rt.hot({ id: "palHands", x: CH.x + 1.0, z: CH.z - 0.75, r: 1.2, enabled: () => !J.sit && !J.busy && ready(v.uid), label: "Do the other half", action: q => half(q, v.uid) }); return; } putG([v.uid, -1, 0]); rt.hot({ id: "palChair", x: CH.x + 0.2, z: CH.z - 0.95, r: 1.05, enabled: () => !J.sit, label: "Sit in the chair", action: q => sit(q, v.uid) });
+    const v = rt.data.visit; if (J.role === "hands") { putH([v.uid, 0, pack(blank())]); rt.hot({ id: "palHands", x: CH.x + 1.0, z: CH.z - 0.75, r: 1.2, enabled: () => !J.sit && !J.busy && ready(v.uid), label: "Do the other half", action: q => half(q, v.uid) }); return; } putG([v.uid, -1, 0]); rt.hot({ id: "palChair", x: CH.x + 0.2, z: CH.z - 0.95, r: 1.05, enabled: () => !J.sit && !taken(rt), label: "Sit in the chair", action: q => sit(q, v.uid) });
 }
 export async function sit(rt, uid) {
     const v0 = Math.floor(Math.random() * WANTS.length), three = [0, 1, 2].map(i => (v0 + i * 5) % WANTS.length), i = await rt.choose(FACES.who.name, PAL.pick, three.map(k => WANTS[k].cap).concat("‹ Not yet"), { emoji: "🩺", color: FACES.pal[2], person: rt.byId.boss }); if (i < 0 || i > 2 || rt.disposed) return;

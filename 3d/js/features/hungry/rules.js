@@ -59,7 +59,7 @@ export function votes(st) {
         const c = T[v]; let s = r() * 0.6;
         const i = (SORE[v] || []).indexOf(t); if (i >= 0) s += 1.5 - i * 0.5;
         if (isP(t)) { const q = trustOf(t)[v] || 0, hers = t === actor; s += 0.7 - q * 0.9; if (hers && (st.seen || []).includes(v)) s += 2.6; if (hers && st.owned) s += c.kind > 0 ? -1.4 : 0.9; else if (st.spoon === t) s += c.how === "nice" ? 2.4 : 3; if (hers && (st.told || []).includes(v) && !st.owned) s -= c.kind > 0 ? 0.8 : 0; }
-        else { if (st.spoon === t && !st.owned) s += c.how === "nice" ? 1.8 : 3; if (st.blamed && st.blamed[t] && (trustOf(actor)[v] || 0) >= 0) s += 0.8 * Math.min(3, st.blamed[t]); if (T[t].host) s -= 9; }
+        else { if (st.spoon === t && !st.owned) s += c.how === "nice" ? 1.8 : 3; if (st.blamed && st.blamed[t] && (trustOf(actor)[v] || 0) >= 0) s += 0.8 * Math.min(3, st.blamed[t]); if (T[t].host) s -= 9; if (st.envy && st.envy[t]) s += st.envy[t]; }
         for (const p of players) if (picks[p] === t && t !== v) { const q = trustOf(p)[v] || 0; if (q >= 2) s += 2.2; else if (q === 1) s += 0.9; }
         return s;
     };
@@ -98,6 +98,20 @@ export function forks(alive, who, she, they, trust = {}) { if (she && they) retu
 export const toasted = (alive, seed = 1) => { const r = dice(seed * 17 + 3); return alive.filter(i => !T[i].host).map(i => [i, r()]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]); };
 /** right of n: she knew who they were. */
 export const knew = (right, n) => right * 2 > n;
+
+// ── 🥂 the other side of the glass ──
+/** What a guest may send down, and what it does to whoever gets it (nobody likes the one who's liked upstairs; soup is shared round). */
+export const GIFTS = { umbrella: 1.6, sock: 1.1, salt: 0.7, soup: -1.4 };
+/** Six strangers: who can't stand whom tonight, before anything comes down. */
+export const moods = (ids, seed) => { const r = dice(seed * 7 + 5); return Object.fromEntries(ids.map(i => [i, r() * 2.4])); };
+/** 🎩 She runs the evening: HOST.cut a person excused, the potatoes first; every one more is remembered by more people, and it cools slowly. */
+export const HOST = { cut: 450, potatoes: 300, heat: [0.04, 0.07, 0.12, 0.2], cool: 0.12, fine: 1500, max: 4 };
+export const heatOf = n => HOST.heat.slice(0, n).reduce((a, b) => a + b, 0);
+/** The evening's sum: n excused, heat before, u = the dice (0…1). → { take, heat, raid, pay (what the law takes) } */
+export function hosted(n, heat, u) { const take = n * HOST.cut, h = Math.min(0.95, heat + heatOf(n)), raid = n > 0 && u < h; return { take, heat: raid ? 0 : h, raid, pay: raid ? take + HOST.fine : 0 }; }
+export const cooled = (heat, days) => Math.max(0, heat - HOST.cool * Math.max(0, days));
+/** A long run of evenings: n a time, one every `every` played days (0 = again the same day). → coins an evening */
+export function hostSim({ n, every, runs = 4000, evenings = 12, seed = 5 }) { const r = dice(seed); let sum = 0; for (let k = 0; k < runs; k++) { let h = 0; for (let e = 0; e < evenings; e++) { h = cooled(h, every); const o = hosted(n, h, r()); sum += o.take - HOST.potatoes - o.pay; h = o.heat; } } return sum / runs / evenings; }
 
 // ── 🕳️ how somebody vanishes: their own way if it's still free, never one twice ──
 export const WAYS = ["dome", "tongs", "carpet", "trap", "lights", "chairOff", "mail", "clock", "door", "dumb", "paint", "cholent"];
