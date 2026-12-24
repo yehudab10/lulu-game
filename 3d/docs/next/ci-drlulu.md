@@ -12,6 +12,7 @@
 ## Hand-over (2026-12-24)
 Both slices are built, ON. Evil got small optional hooks for a scheme that brings its own things (ARCHITECTURE › Dr. Lulu); `lulu/npc.js` got `ownBake` (one person's own figure).
 ## Left
-- The other branches' ends of the calls: `ctx.gone.add` (Fleck), a chin for the late Lulu (`ctx.drlulu.wear` works on lib_people grown-ups, not on Lulu's own model), `ctx.bossnap.sponsor` for the dinner, Nebech insuring the hands.
+- **Friends (DARK.md › one world):** both slices are solo; a friend beside her sees nothing broken. Next slice: 8 = a friend on the bench or in the chair (it washes off), her front seen by others; 10 = one is the arms, the other the voice.
+- The other branches' ends of the calls: a chin for the late Lulu (`ctx.drlulu.wear` works on lib_people grown-ups, not on Lulu's own model), `ctx.bossnap.sponsor` for the dinner, Nebech insuring the hands.
 - The boss with somebody else in the room (friends): solo, a friend sees him sitting there.
 - A wide sheitel in clay reads as a bonnet; the times a face / a meeting takes in the benchmark are estimates.

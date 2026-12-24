@@ -143,7 +143,7 @@ async function looking(id, c, { ask, tell }) {
     else if (hid) await tell(c, i === 2 ? "Like ME? …Now that you say it. Moishe. Look at me. Where were you on Tuesday?" : "Yeah. Didn't think so. Ask that fella on the bench, Moishe. …He says he never saw him either. Nice man. Nice chin.");
     else { r.heat = Math.min(100, r.heat + 5); await tell(c, "Uh huh. And who's the fella on your bench with a newspaper upside down and Zalman's EARS? …We'll wait outside."); }
     const row = byId(h.id); if (row && (i === 1 || !hid)) { S.faces.splice(S.faces.indexOf(row), 1); saveSoon(); }
-    if (row) try { const p = person(row); ctx.gone?.add?.({ id: "drlulu:fleck", name: p.name, look: { key: p.key, colors: p.colors, face: row[3] }, why: "owed six people money and a ladder", by: "drlulu" }); } catch (e) { /* nobody keeps that list */ }
+    if (row) try { const p = person(row); ctx.gone?.add?.({ id: "drlulu:fleck", name: p.name, key: p.key, colors: p.colors, why: "owed six people money and a ladder", by: "drlulu" }); } catch (e) { /* nobody keeps that list */ }
 }
 
 ctx.drlulu = {

@@ -2,7 +2,7 @@
 const { base, kit } = require("../lib/evil.js"), { desk } = require("../lib/drlulu.js");
 module.exports = Object.assign(base(), {
   name: "drlulustories",
-  query: base().query + ",drlulu,clothes",
+  query: base().query + ",drlulu,clothes,gone",
   async run(t) {
     const K = kit(t), g = t.game, D = "ctx.drlulu.debug", X = "__interiors.room.data.clay", R = `${K.D}.S.runs.faces`; await K.boot(); let H;
     const { call, done } = desk(t, K); await K.open("faces"); await K.enter("faces"); await t.frames(20);
@@ -17,6 +17,6 @@ module.exports = Object.assign(base(), {
     H = await call("famous"); await t.shot("famous"); await H.perfect(); await done(H); const gg = await g(`(() => { const s = ${D}.S.st.famous, p = s && ${D}.person(${D}.byId(s.id)); return p && [s.q, p.colors.Hair]; })()`); t.check(`Goldie Glick goes home as Lulu (${gg})`, gg && gg[0] >= 80 && gg[1] === "#8B5A2B");
     await K.leave(); await K.at(1.4, 2.6, K.front("faces"), 30); await t.shot("men");
     t.check("the two men are at the door", await t.until(`${K.D.replace("ctx", "__lulu3d.ctx")}.front.F.people.some(p => p.key.startsWith("v:faces:hide"))`, "there", 15000));
-    t.L(`(__lulu3d.ctx.evil.debug.front.talk(__lulu3d.ctx.evil.debug.front.F.people.find(p => p.key.startsWith("v:faces:hide"))), true)`); await t.frames(10); t.check("she can say she never saw him", await K.answer(/Never saw/)); await K.over(); t.check("…and they believe her", await g(`${R}.visit == null && ${D}.S.st.hide.ask === 3`));
+    t.L(`(__lulu3d.ctx.evil.debug.front.talk(__lulu3d.ctx.evil.debug.front.F.people.find(p => p.key.startsWith("v:faces:hide"))), true)`); await t.frames(10); t.check("she can say she never saw him", await K.answer(/Never saw/)); await K.over(); t.check("Mr. Fleck has vanished, and he is fine (ctx.gone)", await g(`!!ctx.gone && !!ctx.gone.get("drlulu:fleck")`)); t.check("…and they believe her", await g(`${R}.visit == null && ${D}.S.st.hide.ask === 3`));
   },
 });
