@@ -26,4 +26,4 @@ one: three people stand about near the stop, she's told what the tenth looks lik
 ## 3. THE RENTAL (`features/rental/`) — last; how the road stands on the engine is written here before it's built.
 
 ## Log
-- 2026-12-24: started.
+- 2026-12-24: the sherut built + tested (`sherut`, `sherutfriends`).
