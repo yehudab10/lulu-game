@@ -152,7 +152,8 @@ ctx.party = {
     presenceOf(uid) { if (!uid || uid === N.uid) { const a = PS.myPresence(); return { mode: a[0], icon: a[1], label: a[2] }; } return PS.presenceOf(N.players.get(uid)); },
     /** One short badge for a friend ("🚶‍♀️", "🍺", "🚨★★"…; "" while just driving). */
     presenceBadge: uid => PS.presenceBadge(N.players.get(uid)),
-    /** A per-feature extras key in my snapshots (d.x[k]; null removes it). Keep it tiny. */
+    /** A per-feature extras key in my snapshots (d.x[k]; null removes it). Keep it tiny, and YOURS: whoever sets a key another feature sets wipes it (the
+     *  police helicopter took "hc" from the side jobs for two, and no friend was paid any more). Test wirekeys. */
     setX: (k, v) => NET.setX(k, v),
     /** A shared party traffic car leaves the traffic for good (carjacked): gone for everyone, a local car on this screen. */
     claimTraffic: c => claimTraffic(c),
@@ -1718,8 +1719,8 @@ function publishExtras(m, foot) {
     NET.setX("v", v && v.kind ? [v.kind, v.color || 0] : null);
     const cops = inRun && m !== 7 && ctx.law && ctx.law.partyUnits ? ctx.law.partyUnits() : null;
     NET.setX("cp", cops && cops.length ? cops : null);
-    NET.setX("hc", inRun && m !== 7 && ctx.law && ctx.law.partyChopper ? ctx.law.partyChopper() : null);      // (🚁 …and the helicopter over her)
-    NET.setX("rb", inRun && m !== 7 && ctx.law && ctx.law.partyBlock ? ctx.law.partyBlock() : null);      // (🚧 …and what stands across the road for her)
+    NET.setX("hx", inRun && m !== 7 && ctx.law && ctx.law.partyChopper ? ctx.law.partyChopper() : null);      // (🚁 …and the helicopter over her)
+    NET.setX("bx", inRun && m !== 7 && ctx.law && ctx.law.partyBlock ? ctx.law.partyBlock() : null);      // (🚧 …and what stands across the road for her)
     const ws = inRun && ctx.law ? ctx.law.wanted | 0 : 0;
     NET.setX("ws", ws > 0 ? ws : null);
     NET.setX("at", here ? [Math.round(car.pos.x * 10), Math.round(car.pos.z * 10)] : null);
