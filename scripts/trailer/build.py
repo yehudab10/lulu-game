@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); WORK = os.environ.get("TRAILER_WORK", os.path.join(ROOT, ".trailer-work"))
-cut = next((k for k in ("tall", "story", "slowup", "slow") if k in sys.argv), "wide"); shape = "wide" if cut in ("wide", "slow") else "tall"; NAME = {"slow": "lulu-slow-game-wide", "slowup": "lulu-slow-game-story"}.get(cut, f"lulu-trailer-{cut}"); DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000      # (story = the whole wide cut from the upright takes)
+cut = next((k for k in ("tall", "story", "slowup", "slow", "nobodyup", "nobody") if k in sys.argv), "wide"); shape = "wide" if cut in ("wide", "slow", "nobody") else "tall"; NAME = {"slow": "lulu-slow-game-wide", "slowup": "lulu-slow-game-story", "nobody": "lulu-nobody-asked-wide", "nobodyup": "lulu-nobody-asked-story"}.get(cut, f"lulu-trailer-{cut}"); DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000      # (story = the whole wide cut from the upright takes)
 E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[cut]
 CUES = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'"([\w.]+)":\s*\[\s*([\d.]+),\s*([\d.]+)\]', open(os.path.join(ROOT, "3d/js/features/hustle/voicecues.js")).read())}
 t = 0.0
@@ -32,7 +32,7 @@ for a, b in zip(starts, starts[1:]):
     stop = next((c["t0"] for c in cuts if c.get("stop") and c["t0"] > a["t0"]), None)
     nxt = next((c["t0"] for c in cuts if c["t0"] > a["t0"] and "bars" not in c), None)          # (a cut in seconds has no song under it: silence, a street at night)
     for e in (stop, nxt):
-        if e is not None and a.get("bars") is not None: end = min(end, e)
+        if e is not None and a.get("bars") is not None and e > a["t0"]: end = min(end, e)
     seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"]) * SR)]; tail = 0.12 if stop and abs(end - stop) < 1e-6 else 0.03
     if tail > 0.1: seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"] + 0.35) * SR)]; tail = 0.33        # (the stop: its last hit rings into the horn)
     put(music, fade(seg, 0.003, tail if b or stop else 0.4), a["t0"])
@@ -40,6 +40,16 @@ tune = np.zeros((N, 2)); small = [c for c in cuts if "tiny" in c]      # (hold m
 for c in small:
     run = cuts[cuts.index(c):]; k = next((i for i, q in enumerate(run) if not q.get("pane")), len(run)); d = sum(q["len"] for q in run[:k]) - run[k - 1].get("hush", 0); o = load(os.path.join(ROOT, "3d/assets/music/office.mp3"), c["tiny"], d)
     o = sosfilt(butter(2, [520, 2700], "band", fs=SR, output="sos"), o.mean(1)); o = np.tanh(o * 3) / 3; o *= 0.045 / np.sqrt((o ** 2).mean()); put(tune, fade(np.stack([o, o], 1), 0.05, 0.012), c["t0"])
+def down(a, d):      # the song an octave lower: its samples at half speed, the top taken off
+    x = song[int(a * SR):int((a + d / 2) * SR)]; i = np.arange(len(x) * 2 - 2) / 2; j = i.astype(int); f_ = (i - j)[:, None]; return x[j] * (1 - f_) + x[j + 1] * f_
+if any("hit" in c for c in cuts):
+    ir = np.random.default_rng(5).standard_normal((int(1.8 * SR), 2)) * np.exp(-np.arange(int(1.8 * SR)) / (0.42 * SR))[:, None]; ir = sosfilt(butter(2, 900, "low", fs=SR, output="sos"), ir, axis=0); ir /= np.sqrt((ir ** 2).sum(0))
+    hit = fade(sosfilt(butter(2, 1100, "low", fs=SR, output="sos"), down(58.575, 0.9), axis=0), 0.002, 0.5); hit = np.concatenate([hit, np.zeros((int(1.8 * SR), 2))]); wet = np.stack([fftconvolve(hit[:, k], ir[:, k])[:len(hit)] for k in (0, 1)], 1); t_ = np.arange(len(hit)) / SR
+    boom = (np.sin(2 * np.pi * (38 * t_ + 9 * (1 - np.exp(-t_ * 9)))) * np.exp(-t_ * 3.2))[:, None]; hit = hit / np.abs(hit).max() * 0.5 + wet / np.abs(wet).max() * 0.28 + boom * 0.5
+    for c in cuts:
+        if "hit" in c: put(tune, hit * 0.95 * c["hit"], c["t0"])
+    for c in [c for c in cuts if "bed" in c]:
+        e_ = next((q["t0"] + q["len"] for q in cuts if q.get("bedEnd")), TOTAL); b_ = sosfilt(butter(4, 260, "low", fs=SR, output="sos"), down(64.111, e_ - c["t0"]), axis=0); b_ *= 0.05 / np.sqrt((b_ ** 2).mean()); put(tune, fade(b_, 1.2, 0.08), c["t0"])
 voice2 = np.zeros((N, 2)); MSG = load(os.path.join(WORK, "msg.wav"), 0, 1.0); MSG = fade(MSG * 0.5 / np.abs(MSG).max(), 0.001, 0.2)
 VOX = load(os.path.join(ROOT, "3d/assets/voice/lines.mp3")); bp = lambda lo, hi, o=2: butter(o, [lo, hi], "band", fs=SR, output="sos")
 for c in cuts:
@@ -110,7 +120,7 @@ def pane(im, e=0.0):
 def shake(im, i):      # (the bang: the picture itself jumps, for a third of a second)
     a = 26 / S * np.exp(-i / 3.2); dx, dy = int(round(a * np.sin(i * 2.4 + 1))), int(round(a * np.cos(i * 3.1))); m = int(28 / S); q = np.pad(im, ((m, m), (m, m), (0, 0)), "edge"); return q[m + dy:m + dy + h, m + dx:m + dx + w]
 for c in cuts:
-    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
+    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([0, 0, 0] if c["black"] == "#000" else [20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
     for i, im in enumerate(src):
         if L is not None:
             im = L[im]; k = gr.get("sat", 1)
@@ -132,7 +142,7 @@ if not DRAFT:      # the file people get: two passes, under 40 MB (the one above
     fin = os.path.join(ROOT, "trailer", NAME + ".mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
     v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{cut}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "copy", "-map_metadata", "-1", "-movflags", "+faststart", fin], check=True); print(" ", fin, round(os.path.getsize(fin) / 1e6, 1), "MB,", rate, "kbit/s")
-    if cut in ("story", "slowup"):      # (WhatsApp: under 16 MB, a plain profile, and it will be pressed once more over there: 720 wide is what a status keeps)
+    if cut in ("story", "slowup", "nobodyup"):      # (WhatsApp: under 16 MB, a plain profile, and it will be pressed once more over there: 720 wide is what a status keeps)
         wa = fin.replace(".mp4", "-whatsapp.mp4"); r = int(14.6 * 8000 / TOTAL - 128)
         v = ["-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "slower", "-b:v", f"{r}k", "-maxrate", f"{int(r * 1.6)}k", "-bufsize", f"{r * 2}k", "-profile:v", "main", "-level", "3.1", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, "pass-wa"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", wa], check=True); print(" ", wa, round(os.path.getsize(wa) / 1e6, 1), "MB,", r, "kbit/s")

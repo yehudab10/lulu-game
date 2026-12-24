@@ -365,7 +365,7 @@ const SHOTS = {
   // home again: snow, everything she came back with, and Ima in the doorway
   back: { dur: 5.2, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
     await H.gold(s); await H.home(s, { time: 0.95, weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.g(`(() => { for (const id of ["mw_camel"]) { const D = ctx.clothes; if (D.debug.wear.addOwned) D.debug.wear.addOwned(id); D.wear(Object.assign({}, D.current(), { outer: id })); } return JSON.stringify(ctx.clothes.current()); })()`).then(x => console.log("    wears", x));
-    await s.frames(160); await H.winter(s); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
+    await s.L(`import("./js/features/world/home.js").then(m => { const p = m.home.people.ima; __T.upd.push(() => { p.action = null; }); if (p.act) p.act = () => 0; return Object.keys(p).join(); })`).then(k => console.log('    ima', k)); await s.frames(160); await H.winter(s); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
     await H.cam(s, s.tall ? [{ t: 0, p: [0.72, 1.92, -1.2], l: [-0.4, 1.22, 3.4], f: 55 }, { t: 2.2, p: [0.7, 1.88, -0.95], l: [-0.35, 1.25, 3.4], f: 54 }, { t: 5.2, p: [0.62, 1.75, 0.5], l: [0.25, 1.3, 3.2], f: 46 }] : [{ t: 0, p: [1.1, 1.9, -0.75], l: [-0.9, 1.15, 3.4], f: 50 }, { t: 6, p: [0.7, 1.7, 0.7], l: [-0.35, 1.25, 3.4], f: 44 }], H.fix(I));
   } },
   // …and Ima, who isn't worried
