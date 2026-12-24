@@ -8,7 +8,8 @@
 //   const off = bigThing(null, (p, dx, dy, dz, D) => metres | null)          or its own line test (a tunnel's bent walls)
 //
 //   bigClip(p, dx, dy, dz, D) → how far from p the lens may stand along the line (≥ 1 m), null = nothing in the way
-//   withBig(clip) → the same clip (its own props kept) that knows the big things too
+//   withBig(clip) → the same clip (its own props kept) that knows the big things too (its answer says `big`: come in at once,
+//   never glide through it)
 const LIVE = new Set();
 const PAD = 0.35, MIN = 1;
 
@@ -58,7 +59,7 @@ export function withBig(clip) {
     if (!w) {
         w = (p, dx, dy, dz, D) => {
             const r = clip(p, dx, dy, dz, D), b = bigClip(p, dx, dy, dz, D);
-            return b != null && (r == null || b < (typeof r === "number" ? r : r.d != null ? r.d : r.leaves)) ? { d: b, noLift: true } : r;
+            return b != null && (r == null || b < (typeof r === "number" ? r : r.d != null ? r.d : r.leaves)) ? { d: b, noLift: true, big: true } : r;
         };
         WRAP.set(clip, Object.assign(w, clip));
     }
