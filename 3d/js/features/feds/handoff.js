@@ -7,7 +7,7 @@ import { ensureModels, models } from "../../models.js";
 import { say } from "../../core/dialog.js";
 import { lapWorld } from "../../world.js";
 import { input } from "../../input.js";
-import { L, endChase } from "../law/cops.js";
+import { L } from "../law/cops.js";
 import * as HUD from "../../hud.js";
 import { HAND as T, HAND_L as W } from "./data.js";
 import { live, herPos, pick, note, way } from "./state.js";
@@ -32,8 +32,7 @@ export function stopAtLine(at, D, to) {
     const units = chasers().sort((a, b) => (b.car.s - a.car.s) * D), ch = L.chase, G = ctx.G;
     const S = H.scene = { at, D, to, t: 0, units: [], a: null, b: H.wait && H.wait.p, bc: H.wait && H.wait.car, lines: pick(W.argue), i: 0, sayT: 1.2, charges: ch ? ch.charges.slice() : [], heat: ch ? ch.heat : 1, over: false };
     H.wait = null;
-    // (law's own way to end a pursuit that somebody else takes over; older law: its plain ending)
-    if (ctx.law.handOver) ctx.law.handOver("line", { grace: T.grace }); else { endChase("line"); L.grace = Math.max(L.grace, T.grace); }
+    ctx.law.handOver("line", { grace: T.grace });          // (law's own way to end a pursuit somebody else takes over)
     HUD.toast("🪧 " + W.banner(to), "green", { key: "feds:line" });
     let row = 0;
     for (const u of units) {

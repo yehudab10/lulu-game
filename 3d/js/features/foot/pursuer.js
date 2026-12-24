@@ -12,6 +12,9 @@ import { collideAll, carBox, carDims } from "./jump.js";
 const STEP = 0.6, KEEP = 160, R = 0.32;
 const _body = { pos: { x: 0, z: 0 }, y: 0, s: 0, parked: [] };
 
+/** A car standing in the road (her own, the one she got out of, too): he goes round it like anybody. */
+const stands = c => (c.hit ? Math.hypot(c.vx, c.vz) : c.speed) < 0.6;
+const keyOf = (F, c) => (c.data && c.data.footStub ? (F.car ? F.car.key : "lulu") : c.kind);
 /** Is the way from (ax, az) to (bx, bz) clear for somebody walking? Houses, a town's blocks, parked cars, anything solid. */
 export function wayClear(F, ax, az, bx, bz) {
     const T = ctx.town;
@@ -29,6 +32,7 @@ export function wayClear(F, ax, az, bx, bz) {
         for (const c of ch.colliders) if (!c.off && Math.abs(c.x - mx) < reach + c.r && Math.abs(c.z - mz) < reach + c.r && hits(c.x, c.z, c.r)) return false;
     }
     for (const p of F.parked) if (Math.abs(p.x - mx) < reach && Math.abs(p.z - mz) < reach) for (const k of [-1.4, 0, 1.4]) if (hits(p.x + Math.sin(p.h) * k, p.z + Math.cos(p.h) * k, 0.9)) return false;
+    for (const c of ctx.traffic.cars) if (stands(c) && Math.abs(c.x - mx) < reach && Math.abs(c.z - mz) < reach) for (const k of [-1.4, 0, 1.4]) if (hits(c.x + Math.sin(c.h) * k, c.z + Math.cos(c.h) * k, 0.9)) return false;
     return true;
 }
 /** Out of whatever he's in (her own push-out, for his body). */
@@ -37,8 +41,8 @@ export function pushClear(F, o) {
     b.pos.x = o.position.x; b.pos.z = o.position.z; b.y = 0; b.s = F.s; b.parked = F.parked;
     collideAll(b, (p, reach) => {
         for (const c of ctx.traffic.cars) {
-            if (Math.abs(c.x - p.x) > 5 || Math.abs(c.z - p.z) > 5 || c.speed > 1) continue;
-            const D = carDims(/cop/.test(c.kind) ? "cop" : c.kind);
+            if (!stands(c) || Math.abs(c.x - p.x) > 5 || Math.abs(c.z - p.z) > 5) continue;
+            const D = carDims(keyOf(F, c));
             if (D) carBox(p, c.x, c.z, c.h, D, reach);
         }
     });
@@ -105,13 +109,21 @@ export function target(F, ch, dt) {
 export function stride(F, ch, x, z, v, dt) {
     const o = ch.p.obj, dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz);
     if (d < 0.01) return;
-    const px = o.position.x, pz = o.position.z, k = Math.min(d, v * dt) / d;
-    o.position.x += dx * k; o.position.z += dz * k;
+    const px = o.position.x, pz = o.position.z, step = Math.min(d, v * dt);
+    let ux = dx / d, uz = dz / d;
+    // (something right in front of him: along it, to one side — the other side if that got him nowhere)
+    if (ch.dodge > 0) { ch.dodge -= dt; const q = ch.side || (ch.side = 1), a = ux + uz * 1.8 * q, b = uz - ux * 1.8 * q, l = Math.hypot(a, b); ux = a / l; uz = b / l; }
+    o.position.x += ux * step; o.position.z += uz * step;
     if (!(ch.squeeze > 0)) pushClear(F, o); else ch.squeeze -= dt;
-    // (stuck: hardly a step's worth of ground in the last second — jittering in a corner counts too)
+    if (d > 1.2 && !(ch.dodge > 0) && Math.hypot(o.position.x - px, o.position.z - pz) < step * 0.5) ch.dodge = 0.35;
+    // (nowhere in a whole second — jittering in a corner counts too: the other side; nowhere again: he squeezes through)
     ch.markT = (ch.markT || 0) + dt;
-    if (!ch.mark) ch.mark = { x: px, z: pz };
-    if (ch.markT > 1) { if (Math.hypot(o.position.x - ch.mark.x, o.position.z - ch.mark.z) < v * 0.2 && d > 1.2) ch.squeeze = 0.7; ch.markT = 0; ch.mark.x = o.position.x; ch.mark.z = o.position.z; }
+    if (!ch.mark) ch.mark = { x: px, z: pz, n: 0 };
+    if (ch.markT > 1) {
+        const M = ch.mark;
+        if (Math.hypot(o.position.x - M.x, o.position.z - M.z) < v * 0.2 && d > 1.2) { ch.side = -(ch.side || 1); if (++M.n > 1) { ch.squeeze = 0.7; M.n = 0; } } else M.n = 0;
+        ch.markT = 0; M.x = o.position.x; M.z = o.position.z;
+    }
 }
 /** He's done with her: round he turns, and off the way he came, till she can't see him go. */
 export function walkOff(F, ch) {

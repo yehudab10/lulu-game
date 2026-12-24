@@ -129,13 +129,14 @@ export function laySpikes(ahead = rand(TG.spikeAhead[0], TG.spikeAhead[1]), d = 
     if (!models.heistSpikes) { need(["heistSpikes"]); return false; }
     const car = ctx.car;
     const lane = d != null ? d : (Math.abs(car.d) > 3.5 ? Math.sign(car.d) * 5.25 : Math.sign(car.d || 1) * 1.75);
-    const s = car.s + ahead;
+    // (her way: down the lap "in front of her" is −s — it used to land behind her there)
+    const D = ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1, s = car.s + D * ahead;
     const p = pt(s, lane);
     const obj = cloneWithColors(models.heistSpikes);
     obj.position.set(p.x, 0.01, p.z);
     obj.rotation.y = p.h;
     ctx.scene.add(obj);
-    GEAR.strip = { s, d: lane, obj, prevS: car.s, t: 0, hit: false };
+    GEAR.strip = { s, D, d: lane, obj, prevS: car.s, t: 0, hit: false };
     H.banner("<b>🚓 SPIKE STRIP TOSSED!</b><small>change lanes — or it's a flat</small>", 1800, { key: "heist:spikes", prio: 2 });
     emit("heist:gear", { kind: "spikes", phase: "lay", s, d: lane });
     return true;
@@ -148,7 +149,7 @@ function stripTick(dt) {
     const crossed = (st.prevS < st.s && car.s >= st.s) || (st.prevS > st.s && car.s <= st.s);
     if (crossed && !st.hit && Math.abs(car.d - st.d) < 2.6 && ctx.state === "playing") { st.hit = true; flatTyres(); }
     st.prevS = car.s;
-    if (car.s - st.s > 40 || st.t > 30) { if (st.obj.parent) st.obj.parent.remove(st.obj); GEAR.strip = null; }
+    if ((car.s - st.s) * (st.D || 1) > 40 || st.t > 30) { if (st.obj.parent) st.obj.parent.remove(st.obj); GEAR.strip = null; }
 }
 export function flatTyres(dur = TG.flat) {
     GEAR.spikes++;

@@ -1,7 +1,8 @@
 // 🚓 Chases, measured in the world (ci/chases): a roadblock stands AHEAD of her both ways round the lap; a dog and a missile come from a cruiser she can see;
 // two cruisers never drive through each other; the helicopter flies in and flies off; the first cruiser in town doesn't appear in front of her; the cop on
-// foot runs round a house, not through it, and walks away when he gives up.  CHASES_PART=road,sky,town,foot plays one of them.
-const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,town,foot").split(",");
+// foot runs round a house, not through it, and walks away when he gives up.  the cop behind her lights the edge of the picture on his side; one that comes by
+// her hiding place looks, says so and drives on, and only then has she lost them.  CHASES_PART=road,sky,see,town,foot plays one of them.
+const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,see,town,foot").split(",");
 module.exports = {
   name: "chases", viewport: { width: 844, height: 390 }, query: "&enable=law,streets,town,atmos,foot,moves,unstuck",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
@@ -17,6 +18,8 @@ module.exports = {
         await t.hold(7, 1); await t.until(`(__lulu3d.ctx.world.dir || 1) === ${dir}`, `she's driving ${dir > 0 ? "up" : "down"} the lap`, 15000); await t.hold(7, 0);
         const b = await g(`(() => { const S = ctx.streets.debug, M = S.HEAT, n = M.blocks.length; ctx.law.hold(9); window.__rb = window.__rb || null; return import("./js/features/streets/heat.js").then(m => { const k = m.spawnRoadblock(280); return k && { gap: (k.s - ctx.car.s) * ${dir}, lane: k.gap * ${dir}, strip: k.spikes ? (k.spikes.s - k.s) * ${dir} : 0, cops: k.cops.length }; }); })()`);
         t.check(`driving ${dir > 0 ? "up" : "down"} the lap the roadblock is ahead of her, the gap on her side, the spikes before it`, !!b && b.gap > 200 && b.lane > 0 && b.strip < 0, JSON.stringify(b));
+        const sp = await g(`import("./js/features/heist/gear.js").then(async m => { m.laySpikes(60); for (let i = 0; i < 40 && !m.GEAR.strip; i++) { await new Promise(r => setTimeout(r, 100)); m.laySpikes(60); } const q = m.GEAR.strip; return q && (q.s - ctx.car.s) * ${dir}; })`);
+        t.check(`…and so is a spike strip tossed in front of her (${sp && sp.toFixed(0)} m)`, sp > 20, String(sp));
         await t.frames(10); await t.shot(`roadblock-${dir > 0 ? "up" : "down"}`);
         await start();
       }
@@ -33,6 +36,9 @@ module.exports = {
       await start();
     }
     if (PART.includes("sky")) {
+      await g(`(ctx.law.hold(999), ${D}.ensureChopper(), true)`); await t.until(`!!__lulu3d.ctx.law._dbg.L.chopper || !!__lulu3d.ctx.models || true`, "asked for"); await t.until(`(__lulu3d.ctx.law._dbg.ensureChopper(), !!__lulu3d.ctx.law._dbg.L.chopper)`, "the helicopter", 60000);
+      const q0 = await t.L(`import("./js/features/law/cops.js").then(m => { const X = __lulu3d.ctx, L = X.law._dbg.L; m.removeChopper(); X.streets.debug.play(12); m.ensureChopper(); const c = L.chopper; m.removeChopper(); X.streets.debug.play(1); const p = c.g.position; const r = [p.x, p.y, p.z]; X.streets.debug.play(12); return { r, in: !!c.g.parent }; })`);
+      t.check("called off in the very moment it's sent, it still flies off as a real thing", q0.r.every(Number.isFinite) && q0.r[1] > 30 && !q0.in, JSON.stringify(q0));
       const far = `(() => { const c = window.__ch, p = ctx.car.pos; return { d: Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z), y: c.g.position.y, in: !!c.g.parent, light: c.cone.visible }; })()`;
       await g(`(ctx.law.hold(999), ${D}.ensureChopper(), true)`); await t.until(`!!__lulu3d.ctx.law._dbg.L.chopper`, "the helicopter", 60000); await g(`(window.__ch = ${D}.L.chopper, true)`); await t.frames(1);
       const a = await g(far); t.check(`the helicopter comes from far off, high (${a.d.toFixed(0)} m, ${a.y.toFixed(0)} m up)`, a.d > 110 && a.y > 35, JSON.stringify(a)); await t.frames(30); await t.shot("chopper-in");
@@ -40,6 +46,27 @@ module.exports = {
       await g(`(import("./js/features/law/cops.js").then(m => m.removeChopper()), true)`); await t.frames(40); const c = await g(far);
       t.check("called off, its light goes out and it climbs away", c.in && !c.light && c.y > b.y + 1, JSON.stringify([b, c])); await t.shot("chopper-off");
       await t.until(`!window.__ch.g.parent`, "…and it's gone in the end", 20000); const e = await g(far); t.check(`…out of sight, not over her head (${e.d.toFixed(0)} m, ${e.y.toFixed(0)} m up)`, e.d > 120 && e.y > 60, JSON.stringify(e));
+    }
+    if (PART.includes("see")) {
+      await start(); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await t.hold(7, 1); await t.frames(60); await g(`(ctx.law.startChase("SPEEDING", { heat: 1 }), true)`);
+      await t.L(`import("./js/features/law/glow.js").then(m => { window.__G = m; return true; })`);
+      // (a cruiser behind her, to the right / the left / far off: ds m back, d the lane)
+      await t.L(`import("./js/core/ctx.js").then(m => { m.hook("update", () => { if (window.__put) window.__put(); }); return true; })`);
+      const at = async (ds, d) => { await g(`(() => { const u = ${D}.L.units.find(u => u.mode === "chase" && u.car), k = ctx.car; window.__put = () => { if (u.car) Object.assign(u.car, { x: k.pos.x - Math.sin(k.h) * ${ds} - Math.cos(k.h) * ${d}, z: k.pos.z - Math.cos(k.h) * ${ds} + Math.sin(k.h) * ${d}, h: k.h, speed: k.speed }); }; return true; })()`); await t.frames(40); return t.L(`__G.state()`); };
+      const far = await at(80, 0), r = await at(16, 5), l = await at(16, -5);
+      t.check("a cruiser behind her, out of the picture, lights its edge; nearer = stronger; right is right and left is left", far.on && far.k < r.k - 0.2 && r.x > 0.6 && l.x < 0.4, JSON.stringify([far, r, l])); await t.shot("glow"); await t.L(`(window.__put = null, true)`);
+      // she pulls off well out of their way and stops; the cruiser comes up the road
+      await t.hold(7, 0);
+      const w = await g(`(() => { const L = ${D}.L, c = ctx.car, u = L.units.find(u => u.mode === "chase" && u.car), R = ctx.world.road, s0 = c.s, p = R.point(s0, 21, {}), q = R.point(s0 - 125, 1.75, {}); const hold = () => { c.place(p.x, p.z, p.h); c.vx = c.vz = 0; }; hold(); Object.assign(u.car, { x: q.x, z: q.z, h: q.h, s: s0 - 125, d: 1.75, speed: 30, hit: false }); L.chase.last = { s: s0 - 60, d: 1.75, h: q.h, v: 30, t: ctx.time };
+        let looked = 0, lost = null, was = null, slow = 99, seen = 0, end = 0; ctx.streets.debug.play(30, tt => { hold(); if (!u.car) return false; const ds = u.car.s - s0; if (L.chase && u.lookT > 0) { looked++; was = ds; } if (L.chase && Math.abs(ds) < 25) slow = Math.min(slow, u.car.speed); if (L.chase && L.chase.seen && tt > 1) seen++; if (!L.chase && lost == null) lost = [+tt.toFixed(1), Math.round(ds), looked]; end = ds; return ds < 130; });
+        return { looked, at: was, lost, slow: +slow.toFixed(1), seen, end: Math.round(end), speed: u.car ? u.car.speed : -1, lit: __G.state().on }; })()`);
+      t.check("one comes by her hiding place, stops just ahead of her for a look and does not see her", w.looked > 20 && w.at > 5 && w.at < 24 && !w.seen, JSON.stringify(w));
+      t.check("LOST 'EM comes only after he's had his look, and he drives on out of there", !!w.lost && w.lost[2] === w.looked && w.end > 100, "");
+    }
+    if (PART.includes("see")) {
+      await start(); await g(`(ctx.law.hold(0), ${D}.L.grace = 0, ctx.law.startChase("SPEEDING", { heat: 3, charges: ["SPEEDING", "HONKING"] }), true)`); await t.frames(20);
+      const h = await g(`(() => { const f = ctx.law.handOver("line", { say: "That's as far as I go." }), L = ${D}.L; ctx.streets.debug.play(2); return { f, on: ctx.law.chasing, lit: L.units.some(u => u.car && u.siren && u.mode === "chase"), lost: !!L.lost, again: ctx.law.handOver() }; })()`);
+      t.check("a pursuit handed over: they stop, lights out, no LOST 'EM, and the file goes on with her charges", !!h.f && h.f.heat === 3 && h.f.charges.includes("HONKING") && !h.on && !h.lit && !h.lost && h.again === null, JSON.stringify(h));
     }
     const midwood = async () => { await g(`(ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000); await g(`(ctx.town.active || ctx.town.enter({ town: "midwood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.state === "playing"`, "in Midwood", 30000); await t.frames(10); };
     if (PART.includes("town")) {
@@ -49,6 +76,10 @@ module.exports = {
     }
     if (PART.includes("foot")) {
       await midwood(); await g(`(ctx.foot.start("parked", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
+      // her own car stands between them: he goes round it
+      const pc = await g(`(() => { const F = ctx.foot.debug.F, c = F.car && F.car.stub; if (!c) return { none: 1 }; const f = [Math.sin(c.h), Math.cos(c.h)], S = 7; F.pos.x = c.x + f[0] * S; F.pos.z = c.z + f[1] * S; ctx.foot.startChase({ x: c.x - f[0] * S, z: c.z - f[1] * S }, { charges: ["JAYWALKING"] }); const ch = F.chase, o = ch.p.obj.position; let inside = 0, steps = 0, near = 99;
+        ctx.streets.debug.play(6, () => { if (F.chase !== ch || !ctx.foot.debug.F) return false; steps++; F.pos.x = c.x + f[0] * S; F.pos.z = c.z + f[1] * S; const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx * f[0] + dz * f[1]) < 1.9 && Math.abs(dx * f[1] - dz * f[0]) < 0.75) inside++; near = Math.min(near, Math.hypot(o.x - F.pos.x, o.z - F.pos.z)); return near > 2.8; }); F.chase && (ctx.scene.remove(ch.p.obj), F.chase = null); return { inside, steps, near: +near.toFixed(1) }; })()`);
+      t.check(`her parked car between them: he runs round it, not through it (${pc.inside} of ${pc.steps} steps inside), and gets there`, pc.inside === 0 && pc.near < 3, JSON.stringify(pc));
       // he's on the avenue, she's round the corner on the side street (the houses between them): she runs up the side, round the back
       const r = await g(`(() => { const T = ctx.town, P = T.plan, F = ctx.foot.debug.F, L = P.local(F.pos.x, F.pos.z, {}); let B = null, bd = 1e9;
         for (const b of P.OCCLUDERS) { if (b.x1 - b.x0 < 25 || b.z1 - b.z0 < 40) continue; const d = Math.hypot((b.x0 + b.x1) / 2 - L.x, (b.z0 + b.z1) / 2 - L.z); if (d < bd) { bd = d; B = b; } }
