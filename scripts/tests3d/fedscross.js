@@ -1,0 +1,30 @@
+// 🌉🚁 The other ways over the line (ci/feds), really gone through: the wheel held into the Hollandaise Tunnel from New Jersey and back out of it, and Captain Hoch's flight from Midwood to
+// Lakewood. With hot money on her and her name on file = a line in the case file; clean = nothing. A chase doesn't follow under the river. FEDSCROSS_PART=tunnel,air
+const PART = (process.env.FEDSCROSS_PART || "tunnel,air").split(",");
+module.exports = {
+  name: "fedscross", viewport: { width: 844, height: 390 }, hasTouch: true, query: "&enable=world,foot,town,homes,atmos,law,manhattan,openworld,robbery,fedprison,chopper,storefronts,feds&chopper=1",
+  save2d: { totalCoins: 3000, cruiseUnlocked: true }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game, D = "ctx.feds.debug", last = () => g(`(() => { const x = ${D}.LOG.filter(q => q.ev === "cross").pop(); return { x: x || null, f: ctx.feds.file, st: ctx.feds.state, chase: ctx.law.chasing }; })()`);
+    const load = hot => g(`(${D}.reset(), ${D}.FORCE.holy = false, ctx.law.addWarrant(["GRAND THEFT AUTO"]), ctx.rob.debug.S.hot = ${hot}, true)`);
+    await g(`(L3.startRun({ mode: "cruise", quick: true, s: 11400 }), true)`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000); await g(`(ctx.law.hold(99999), ctx.atmos.debug.time("noon"), ctx.atmos.debug.weather("clear", 0, true), ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    if (PART.includes("tunnel")) {
+      await g(`(ctx.manhattan.debug.copyNear("b", ctx.manhattan.mouths.b.lap), true)`); await t.frames(30);
+      const into = async () => { await g(`(() => { const F = ctx.manhattan.debug.copyNear("b", ctx.manhattan.mouths.b.lap).F, at = u => F.pt(u, 51.75, {}), c = ctx.car, p = at(70), q = at(80), h = Math.atan2(q.x - p.x, q.z - p.z); c.place(p.x, p.z, h); const n = ctx.world.road.nearest(p.x, p.z, ctx.manhattan.mouths.b.lap, {}); c.s = n.s; c.d = n.d; c.vx = Math.sin(h) * 14; c.vz = Math.cos(h) * 14; ctx.cam.snap(); window.__u = 80; if (!window.__held) { window.__held = 1; import("./js/core/ctx.js").then(m => m.hook("controls", ctl => { if (!window.__aim) return; const a = window.__aim(), c = ctx.car, e = Math.atan2(a.x - c.pos.x, a.z - c.pos.z) - c.h; ctl.steer = Math.max(-1, Math.min(1, -Math.atan2(Math.sin(e), Math.cos(e)) * 2.6)); ctl.throttle = c.speed < 17 ? 1 : 0; ctl.brake = 0; }, 200)); }
+        window.__aim = () => { let u = window.__u; for (let i = 0; i < 40; i++) { const k = F.pt(u, 51.75, {}); if (Math.hypot(k.x - c.pos.x, k.z - c.pos.z) > 11) break; u += 1; } window.__u = u; return F.pt(u, 51.75, {}); }; return true; })()`); };
+      await load(400); await into(); await t.frames(5); await g(`(ctx.law.hold(0), ctx.law._dbg.L.grace = 0, ctx.law.startChase("GRAND THEFT AUTO", { heat: 3 }), true)`); const st0 = await g(`ctx.feds.state`);
+      await t.until(`__lulu3d.ctx.manhattan.in()`, "the wheel held, into the tube", 90000); await g(`(window.__aim = null, true)`); await t.frames(5); const a = await last();
+      t.check("from New Jersey, under the river, to New York: the chase stays behind", st0 === "NJ" && !!a.x && a.x.how === "tunnel" && a.x.from === "NJ" && a.x.to === "NY" && !a.chase && a.st === "NY", JSON.stringify([st0, a.x, a.chase, a.st])); t.check("three stars and hot money through the tunnel: a case", a.f.stage === 1 && a.f.facts.length === 1, JSON.stringify(a.f)); await t.shot("tube");
+      // and back out, clean
+      await g(`(ctx.law.hold(99999), ctx.law.standDown(), true)`); await load(0); await g(`(() => { const O = ctx.manhattan.origin, c = ctx.car, x = O.x - 980, z = O.z + 131.75, h = -Math.PI / 2; c.place(x, z, h); const n = ctx.world.road.nearest(x, z, c.s, {}); c.s = n.s; c.d = n.d; c.vx = -12; c.vz = 0; ctx.cam.snap(); return true; })()`); await t.hold(7, 1);
+      await t.until(`!__lulu3d.ctx.manhattan.in() && !__lulu3d.ctx.town.active`, "out of it again", 60000); await t.hold(7, 0); await t.frames(5); const b = await last(); t.check("back to New Jersey with clean pockets: one crossing, nothing written", !!b.x && b.x.to === "NJ" && b.x.how === "tunnel" && b.f.cross === 1 && b.f.stage === 0 && !b.f.facts.length && b.st === "NJ", JSON.stringify([b.x, b.f.cross, b.st]));
+    }
+    if (PART.includes("air")) {
+      const R = "ctx.chopper.debug.R.on"; await g(`(ctx.town.load("midwood"), ctx.town.load("lakewood"), true)`); if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood", 90000)) return;
+      await g(`(ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active`, "in Midwood", 60000); await g(`(ctx.foot.start("droveOff"), ctx.chopper.debug.C.force.shut = false, ctx.chopper.debug.C.force.storm = false, true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.phase === "walk" && !!__lulu3d.ctx.chopper.site()`, "on foot at Hoch Air", 60000);
+      await load(400); await g(`(() => { const T = ctx.chopper.site(), w = T.w(-5.4, 0, 9.2), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); return true; })()`); await t.frames(10);
+      if (!t.check("she books Lakewood", await g(`ctx.chopper.book("far").then(r => r === "")`))) return; await t.until(`__lulu3d.${R} && __lulu3d.${R}.phase === "fly"`, "up", 90000);
+      for (let i = 0; i < 200 && await g(`!!ctx.chopper.flying`); i++) { await t.frames(40); if (await g(`!!ctx.dialogOpen`)) { if (await t.L(`document.querySelectorAll("#dialog .opt").length`) > 0) await t.L(`(document.querySelector("#dialog .opt").click(), true)`); else await t.tap(0); } }
+      await t.until(`__lulu3d.state === "footRun"`, "down in Lakewood", 60000); await t.frames(20); const c = await last(); t.check("by helicopter it's a crossing too, once, with what she had on her", !!c.x && c.x.how === "air" && c.x.from === "NY" && c.x.to === "NJ" && c.f.cross === 1 && c.f.sure === 1.5 && c.st === "NJ", JSON.stringify([c.x, c.f.cross, c.f.sure, c.st]));
+    }
+  } };

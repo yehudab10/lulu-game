@@ -79,4 +79,4 @@ export function unpark() { if (!G.kerb) return; G.kerb.obj.removeFromParent(); G
 export function dropAll() { for (const c of [...G.all]) gone(c); G.tail = null; unpark(); }
 on("run:start", () => { G.all.clear(); LAMPS.clear(); G.tail = null; G.wait = 20; unpark(); });
 on("town:leave", unpark); on("title", unpark);
-on("boot", () => { try { if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("feds_car", { model: "sedan", colors: { Paint: "#8A9197" }, source: () => (G.kerb ? [{ x: G.kerb.x, z: G.kerb.z, h: G.kerb.h }] : []) }); } catch (e) { /* alone */ } });
+on("boot", () => { try { if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("feds_gray", { traffic: true, model: "sedan", colors: { Paint: "#8A9197" } }); if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("feds_car", { model: "sedan", colors: { Paint: "#8A9197" }, source: () => (G.kerb ? [{ x: G.kerb.x, z: G.kerb.z, h: G.kerb.h }] : []) }); } catch (e) { /* alone */ } });
