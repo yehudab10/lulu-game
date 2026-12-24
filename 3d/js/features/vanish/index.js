@@ -23,7 +23,7 @@ function clock(dt) { if (!live() || ctx.paused || !/^(footRun|playing|interior)$
 let slow = 0;
 on("boot", () => {
     if (!SWITCH.on) return; if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(Street.spot);
-    hook("hud", dt => { dt = dt || 1 / 60; try { Street.tick(dt); Street.frame(dt); if ((slow += dt) >= 2) { clock(slow); slow = 0; } } catch (e) { oops("tick", e); } });
+    hook("hud", dt => { dt = dt || 1 / 60; try { Street.tick(dt); Street.frame(dt); Street.seenTick(dt); if ((slow += dt) >= 2) { clock(slow); slow = 0; } } catch (e) { oops("tick", e); } });
 });
 if (ctx.addActivity) ctx.addActivity("vanish", () => V.busy || !!(Room.X.rt && !Room.X.rt.disposed));
 void roll;

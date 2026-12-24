@@ -37,7 +37,7 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 - **Room for 24.** The one she met longest ago moves on (`gone:back`, `how: "moved on"`), then whoever has been away longest. Saved, healed on load, the same after a reload.
 - **See it**: a page with `&enable=…gone`, then `ctx.gone.debug.sample()` puts somebody at every place; `ctx.gone.debug.V.force = { holy: false, hour: 12 }`. Tests: `gonerules` (Node), `gone`, `gonehome`;
   a test page in a town: `scripts/lib/vanish.js`.
-- **Holds**: a grown-up who went because they wanted to. Nobody died, nobody was taken. Shabbos: the cart stands, nobody's at it. Hers alone (a friend sees no cart). Nothing in Dina's mode.
+- **Holds**: a grown-up who went because they wanted to. Nobody died, nobody was taken. Shabbos: the cart stands, nobody's at it. The cart is the world's, with a keeper who minds it; the vanished person in it is hers (a friend beside her sees the keeper). Nothing in Dina's mode.
 
 ## Slice 2: the business (`features/vanish/`)
 - **Played:** the letter → the corner → she's frightening (three tries) → upstairs: nine things to do or put back, by hand → the camera → the client looks at the real picture → paid. Then she can meet them in Israel.

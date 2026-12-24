@@ -9,7 +9,7 @@ import * as H from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
 import { dress } from "../gone/carts.js";
 import * as R from "./rules.js";
-import { CASES, CORNERS, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE } from "./data.js";
+import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE } from "./data.js";
 import { S, F, V, live, here, free, her, holy, W, yaw, pick, fill, face, ME, say, choose, herSay, text, coins, line, pin, roll, log, oops, saveSoon, emit } from "./state.js";
 
 export const A = { who: "", p: null, at: null, hum: 4, sc: null, enter: null };           // who: "client" | "target"
@@ -28,6 +28,14 @@ export function frame(dt) {
     if (V.busy || d > 13 || ctx.dialogOpen) return; if ((A.hum -= dt) > 0) return; A.hum = 9 + Math.random() * 5;
     if (A.who === "client") { if (S.offer) { ctx.foot.say(p.obj, ASK.hint, 3); p.act("whisper"); } } else if (job() && job().step === "find") { ctx.foot.say(p.obj, C().t.hum, 3.6); p.act("gab"); }
 }
+// ── 👀 a friend beside her sees whoever she's talking to (one small event when it starts, one when it ends): never an empty spot ──
+const SEEN = new Map(), PLACED = () => [...CORNERS, ...ORDER.map(id => CASES[id].t)];
+function share(on) { const w = wanted(), i = w ? PLACED().indexOf(w.at) : -1, c = ORDER.indexOf((S.job || S.offer || {}).c); if (on ? i < 0 || c < 0 : false) return; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("vanwith", on ? { k: w.k === "client" ? 0 : 1, c, i } : { x: 1 }); } catch (e) { /* alone */ } }
+const unsee = k => { const v = SEEN.get(k); if (v) { if (v.p) v.p.obj.removeFromParent(); SEEN.delete(k); } };
+/** From a friend's side: k 0 = the client, 1 = the one who goes · c: whose case · i: where. Numbers only, looked up here. */
+export function heard(id, d) { unsee(id); if (!d || d.x || !SWITCH.on || !(ctx.town && ctx.town.active && ctx.town.id === "midwood")) return; const c = CASES[ORDER[d.c | 0]], at = PLACED()[d.i | 0]; if (!c || !at) return; const who = d.k ? c.t : c.a; if (A.p && A.name === who.name && A.at === at) return; const v = { p: null, t: 150 }; SEEN.set(id, v); ensureModels([who.key]).then(() => { if (SEEN.get(id) !== v) return; const p = v.p = spawnPerson(who.key, { colors: who.colors }), q = W(at.x, at.z); if (!d.k) dress(p, ["shades"]); p.obj.position.set(q.x, 0.05, q.z); p.obj.rotation.y = yaw(at.h); ctx.scene.add(p.obj); }).catch(e => oops("seen", e)); }
+export const seenTick = dt => { for (const [k, v] of SEEN) { if ((v.t -= dt) <= 0) unsee(k); else if (v.p) v.p.update(dt, {}); } };
+on("mp:event", e => { if (e && e.k === "vanwith") heard(String((e.peer && (e.peer.id || e.peer.name)) || "?"), e.d); });
 let t = 0;
 export function tick(dt) {
     if ((t -= dt) > 0) return; t = 0.3; if (!live()) { if (A.p) drop(); line(""); pin(null); return; } stand();
@@ -47,7 +55,7 @@ async function scene(fn, o = {}) {
         abort() { sc.on = false; sc.cut = true; },
     });
     if (!ok) { V.busy = false; A.sc = null; return false; } SIDE.s = clearSide(q, nx, nz);
-    try { await fn(sc); } catch (e) { oops("scene", e); } finally { sc.on = false; A.sc = null; V.busy = false; H.prompt(""); if (o.end) o.end(); } return !sc.cut;
+    share(true); try { await fn(sc); } catch (e) { oops("scene", e); } finally { sc.on = false; A.sc = null; V.busy = false; share(false); H.prompt(""); if (o.end) o.end(); } return !sc.cut;
 }
 const SIDE = { s: 1 };
 /** The side of the two with nothing in the lens's way. */
@@ -56,7 +64,7 @@ const tell = (d, x, more) => say(d.name, x, face(d, A.p, more)), me = (x, more) 
 
 // ── "psst" ──
 async function offer() {
-    const o = S.offer, c = C(); if (!o) return; V.busy = true; o.met = 1; saveSoon();
+    const o = S.offer, c = C(); if (!o) return; V.busy = true; o.met = 1; saveSoon(); share(true);
     try {
         for (const x of c.a.pitch) if (await tell(c.a, x) < 0) return; const left = [0, 1, 2, 3];
         for (let n = 0; n < 5; n++) {
@@ -65,7 +73,7 @@ async function offer() {
             if (k === 3) { await me(LULU.no); await tell(c.a, pick(ASK.no)); S.offer = null; S.next = S.played + R.gap(roll()); log("no", { c: o.c }); saveSoon(); return; }
             await tell(c.a, fill(ASK.go[0], { t: c.t.name, a: c.t.at[0].toUpperCase() + c.t.at.slice(1) })); S.job = { c: o.c, corner: o.corner, step: "find", paid: TUNE.half, nerve: 0, fix: {}, tries: 0 }; S.offer = null; coins(TUNE.half); if (A.p) A.p.act("give"); saveSoon(); log("yes", { c: o.c }); emit("vanish:job", { c: o.c }); herSay(pick(LULU.yes), 4); return;
         }
-    } finally { V.busy = false; }
+    } finally { V.busy = false; share(false); }
 }
 
 // ── 😠 she tries to be frightening ──
@@ -126,5 +134,5 @@ function what() {
 export const spot = { r: 3, first: true, short: "TALK", pos: () => { try { return what() ? W(A.at.x, A.at.z) : null; } catch (e) { oops("spot", e); return null; } }, label: () => { const w = what(); return w ? w.label : ""; }, act: () => { const w = what(); if (w) Promise.resolve(w.act()).catch(e => { V.busy = false; oops("act", e); }); return true; } };
 /** Somebody writes: they've heard about her. */
 export function send(c, k = null) { S.offer = { c, corner: k == null ? S.n % CORNERS.length : k, day: S.played, met: 0 }; saveSoon(); const p = corner().name; text(TEXT.from, TEXT.emoji, TEXT.color, fill(S.n ? TEXT.more[(S.n - 1) % TEXT.more.length] : TEXT.first, { p })); log("offer", { c }); }
-on("town:leave", () => { if (A.sc) { A.sc.on = false; A.sc.cut = true; if (A.sc.end) A.sc.end(-1); } drop(); unhang(); }); on("title", () => { drop(); unhang(); V.busy = false; line(""); });
-export const debug = { offer, scare, show, what, drop, scene, print: () => print };
+on("town:leave", () => { if (A.sc) { A.sc.on = false; A.sc.cut = true; if (A.sc.end) A.sc.end(-1); } drop(); unhang(); for (const k of [...SEEN.keys()]) unsee(k); }); on("title", () => { drop(); unhang(); V.busy = false; line(""); });
+export const debug = { SEEN, heard, offer, scare, show, what, drop, scene, print: () => print };
