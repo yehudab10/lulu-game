@@ -4,11 +4,11 @@
 /** How fast each pair of eyes fills the room's one eye (a second, at full mischief). */
 export const EYES = { teller: 0.045, camera: 0.03, line: 0.016, guard: 0.06, guest: 0.02 };
 /** What she's doing: 0 = like anybody in a bank. bags: carried in the open. */
-export const ACT = { none: 0, snoop: 0.5, dial: 1, pull: 1.1, bags: [0, 0.3, 0.55, 1] };
+export const ACT = { none: 0, snoop: 0.5, dial: 1, pull: 1.1, bags: [0, 0.25, 0.45, 1] };
 export const DRAIN = 0.022;                       // the eye closes again while there is nothing to see (a second)
 export const LOOKS = { "": 1, cleaner: 0.35, inspector: 0.5 };      // who she seems to be: how much of it people notice
 /** Seconds somebody is taken care of. */
-export const BUSY = { question: 45, again: 16, note: 20, ahead: 40, film: 32, form: 30, ima: 55, hum: 40, wheel: 14, sandwich: 26, bagel: 48, robber: 30 };
+export const BUSY = { question: 65, again: 25, note: 20, ahead: 60, film: 32, form: 30, ima: 55, hum: 40, wheel: 14, sandwich: 26, bagel: 48, robber: 30 };
 /** The policeman: s after the button. hot: the banks are waiting for her. early: gone before this = nobody had time to call for more. */
 export const COP = { s: 44, hot: 30, robber: 34, early: 20, look: 13 };
 export const VAULT = { numbers: 40, near: 7, hold: 0.3, spin: 13, pull: 4.4, snore: [3.8, 2.1], wake: 0.42 };
@@ -16,7 +16,7 @@ export const SPEED = [1, 0.84, 0.66, 0.5];        // how fast she walks with 0 �
 export const RUN_V = 3.9;                         // m/s: faster than this looks like running
 export const CALM_S = 2.5;                        // s without running before the door = she walked out
 /** Outside with nobody the wiser: s until they count the drawer, m from the bank that is far enough. */
-export const QUIET = { count: 38, near: 120, far: 190 };
+export const QUIET = { count: 38, near: 110, far: 150 };
 export const CUT = 0.15;                          // Shmulik's
 export const PLAN_OF = [null, "quiet", "classic", "loud"];
 
@@ -40,7 +40,7 @@ export function starsOf(o) {
     return Math.max(0, Math.min(5, n));
 }
 /** How full the vault is: every job of the last days left less in it (rules.js › heatOf 0 … 3). Never empty. */
-export const fullOf = heat => (heat < 0.3 ? 1 : Math.max(0.35, 1 / (1 + 0.3 * heat)));
+export const fullOf = heat => (heat < 0.3 ? 1 : Math.max(0.35, 1 / (1 + 0.5 * heat)));
 /** How far apart two numbers are on the dial. */
 export const apart = (a, b, n = VAULT.numbers) => { const d = Math.abs(((a - b) % n + n) % n); return Math.min(d, n - d); };
 /** Are these shoes a cleaner's / an inspector's? Quiet colors are; pink, red and gold are not. */

@@ -136,7 +136,7 @@ async function doDial(p) {
     if (p.bags) { await rt.say("Lulu", W.vault.hands, { emoji: "💰" }); return; }
     if (p.inHand) { lulu(p, W.vault.noHands, 1.8); }
     dropHands(p, true); p.act = "dial"; showVault(rt, { left: p.left, found: p.dial.found, marks: marks(p) });
-    if (!p.did.dial) { p.did.dial = 1; lulu(p, W.vault.turn, 2.4); }
+    if (!p.did.dial) { p.did.dial = 1; lulu(p, known(p.o.town) < 3 && K.seen < 3 ? W.first.numbers : W.vault.turn, 3); }
     const ok = await dial(rt, p.dial, p.film, { clunk: n => { if (n < 3) lulu(p, W.vault.clunk[n - 1], 1.4); } });
     p.act = ""; if (!on(rt)) return; if (ok) { lulu(p, W.vault.clunk[2], 1.8); emit("heist:step", { step: "dial", town: p.o.town }); }
     if (ok && !p.over && !ctx.dialogOpen) await doPull(p);
@@ -158,7 +158,7 @@ function wearBags(p) {
 export function setBags(p, n) { p.bags = Math.max(0, Math.min(3, n)); wearBags(p); }
 async function takeBag(p) {
     const rt = p.rt; dropHands(p, true); rt.lulu.act("take"); sfx.rip(); await rt.wait(0.45); if (!on(rt) || p.left <= 0) return;
-    p.left--; setBags(p, p.bags + 1); showVault(rt, { left: p.left, found: 3, marks: marks(p) }); sfx.pop(); lulu(p, W.vault.greed[p.bags - 1], 2.6); emit("heist:step", { step: "bag", n: p.bags, town: p.o.town });
+    p.left--; setBags(p, p.bags + 1); showVault(rt, { left: p.left, found: 3, marks: marks(p) }); sfx.pop(); lulu(p, W.vault.greed[p.bags - 1], 2.6); if (K.seen < 3 && !p.did.fbag) { p.did.fbag = 1; setTimeout(() => { if (on(rt) && p.bags) lulu(p, W.first.bag, 3.4); }, 3000); } emit("heist:step", { step: "bag", n: p.bags, town: p.o.town });
 }
 async function putBack(p) { const rt = p.rt; rt.lulu.act("place"); await rt.wait(0.35); if (!on(rt) || !p.bags) return; p.left++; setBags(p, p.bags - 1); showVault(rt, { left: p.left, found: 3, marks: marks(p) }); lulu(p, W.vault.putBack, 2); }
 
@@ -225,6 +225,8 @@ export function tick(rt, dt) {
     const p = PL.p; if (!p || p.rt !== rt || rt.disposed) return;
     const d = rt.data, L = rt.lulu.obj.position, sp = Math.hypot(rt.vel.x, rt.vel.z);
     G.move(p, dt);
+    // (the room's own walk-out wants a brisk step: with bags in her hands she hasn't got one, and stood in the doorway for good)
+    { const D = rt.spots.door, v = rt.out ? rt.vel.x * rt.out.x + rt.vel.z * rt.out.z : 0; if (D && rt.outArmed && !p.over && !rt.busy && !rt.mode && !rt.leaving && !ctx.dialogOpen && v > 0.3 && Math.hypot(L.x - D.x, L.z - D.z) < 0.9) { rt.walkOut = true; rt.leave(); return; } }
     // he snores: a breath in (cover for a heavy door), a breath out
     { const [per, len] = R.VAULT.snore, k = rt.t % per; const was = p.snoring; p.snoring = !p.guard.up && k < len; if (p.snoring && !was) { rt.bubble(pick(["Hhhnnnnnk…", "*SNOOOORE*", "Hhhnnk… ma…"]), rt.byId.guard.p.obj, len - 0.2, { color: "#1F3A5F" }); if (p.act === "pull") rt.byId.guard.p.idleClip("nod"); } }
     if (p.balloon) p.balloon.rotation.z = Math.sin(rt.t * 2.1) * 0.12; if (p.up) p.up.rotation.z = Math.sin(rt.t * 1.3) * 0.08;
@@ -233,6 +235,8 @@ export function tick(rt, dt) {
     p.t += dt;
     const act = p.act || (p.open && !p.pressed && L.x > 2.6 && L.z < -1.6 ? "snoop" : "none"), who = watchers(p), v = R.noticing(act, who, p.look, p.bags) + (sp > R.RUN_V && p.bags ? 0.02 : 0);
     const eyes = v > 0 ? who.filter(w => !w.busy) : []; p.words = !eyes.length ? W.eye.none : eyes.length > 2 ? W.eye.many : (s => s[0].toUpperCase() + s.slice(1))(eyes.map(w => W.who[w.id]).join(" and "));
+    // (her first few jobs: who is it that's looking, and what would help? she says it to herself, once each)
+    if (K.seen < 3 && !p.pressed && v > 0 && p.eye > 0.14 && p.t - (p.hintT || -9) > 5) { const w = eyes.slice().sort((a, b) => R.EYES[b.kind] - R.EYES[a.kind]).find(e => W.first[e.kind] && !p.did["f" + e.kind]); if (w) { p.did["f" + w.kind] = 1; p.hintT = p.t; lulu(p, W.first[w.kind], 3.6); } }
     if (!p.pressed) {
         const was = p.eye; p.eye = Math.max(0, Math.min(1, p.eye + v * dt));
         for (const [at, l] of [[0.4, W.feel.some], [0.75, W.feel.more]]) if (was < at && p.eye >= at) { const w = eyes.find(e => e.kind === "line") || eyes.find(e => e.id !== "camera"); if (w) { const q = rt.byId[w.id]; q.p.lookAt(L.x, L.z, 4); bub(p, w.id, pick(w.kind === "line" ? (Math.random() < 0.4 ? W.line.moving : l) : l), 2.6); } }

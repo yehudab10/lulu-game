@@ -40,3 +40,10 @@ empty vault and a guard who is up (no more "one a run" and 20 minutes for the so
 - Nobody is ever threatened. The note says rugelach. No child is in the bank. Nothing about who banks: the joke is the bank, the line, the paper.
 - After hours needs the back door she found on a visit; the front stays open for ordinary business as always.
 - The room camera is `interiors/filmcam.js` (any room may use it).
+
+## Played with the stick only (2026-12-24, tests bankwalk + bankwalk2)
+
+A whole job from the street to the drive away: about 110 to 120 s for a bot that never reads or gets lost; think 3 to 5 minutes for a person.
+Every ✋ is reachable. What it found, fixed: a gentle push of the stick didn't turn the dial · with bags she was too slow to walk out of the door
+· distractions were over before a slow dial was · Shmulik parked across the street behind a row of cars (now double-parked where she comes
+out) · nobody told a first-timer why the eye opens (her first three jobs she says it herself). Not tried: a real person.

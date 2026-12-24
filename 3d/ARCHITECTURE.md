@@ -4540,7 +4540,7 @@ dial or keys; the room behind is drawn first (`renderOrder` −20) and capped by
 less in the vault. The solo job has no counter and no timer any more (`soloBlocked`); `blocked()` is the crew's. *Reload:* nothing of a job is saved but
 `K.mid` (she thinks she dreamed it). `heist:inside` = the facts of a job, once (for a case file, the paper). **`interiors/filmcam.js` › `Film`** = a room's
 camera for a moment, for any room: `film.shot((rt, tall) => ({ eye, look, fov }), { secs })`, eased from and back to the room's own camera. Tests `bankplay` (careful,
-start to finish), `bankplay2` (caught, talked out, given back, blamed, hidden, disguised), `bankplay3` (each bank's own way, what she wears), `bankjob` (two players), `heistrules`; helper `scripts/lib/bankplay.js`.
+start to finish), `bankplay2` (caught, talked out, given back, blamed, hidden, disguised), `bankplay3` (each bank's own way, what she wears), `bankwalk` (a whole job with the stick and the buttons only, nothing teleported; `BW_WIDE=0` upright; the walker is in the helper), `bankwalk2` (after hours, out the back, Shmulik, the state line), `bankjob` (two players), `heistrules`; helper `scripts/lib/bankplay.js`.
 
 **Rest areas (exits):** a service plaza off the highway every ~7 km in Cruise and Story (`REST` in `exits/index.js`), planned
 ≥ 2 km ahead and slid clear of the town's interchanges, pull-in places, big reserved stretches and (Story) the family stops.

@@ -75,8 +75,8 @@ export function dial(rt, st, film, hooks = {}) {
         update(r, dt, In) {
             place(rt, stand.dial); rt.lulu.hand = H; if (In.back || rt.kick) return true;
             if (rt.dialTest != null) { v = 0; dv += Math.sign(((rt.dialTest - st.at + N * 1.5) % N) - N / 2) * Math.min(dt * 14, apart(rt.dialTest, st.at)); }
-            const x = Math.abs(input.moveX) > 0.15 ? input.moveX : 0, was = st.at;
-            v += (x * VAULT.spin * (0.25 + 0.75 * Math.abs(x)) - v) * Math.min(1, dt * (x ? 3.2 : 14)); let step = v * dt + dv; if (Math.abs(dv) > 0) dv = 0;
+            const x = Math.abs(input.moveX) > 0.03 ? input.moveX : 0, was = st.at;
+            v += (x * VAULT.spin * (0.5 + 0.5 * Math.abs(x)) - v) * Math.min(1, dt * (x ? 3.2 : 14)); let step = v * dt + dv; if (Math.abs(dv) > 0) dv = 0;
             st.at += step; if (!x && !drag && rt.dialTest == null) st.at += (Math.round(st.at) - st.at) * Math.min(1, dt * 12);
             const n0 = Math.floor(was + 0.5), n1 = Math.floor(st.at + 0.5), off = apart(st.at, target()), near = Math.max(0, 1 - off / VAULT.near);
             if (n0 !== n1) { tone(620 + near * 620, 0.028 + near * 0.02, "square", 0.018 + near * 0.05); if (off < 0.75) { tone(240, 0.09, "triangle", 0.13); buzz(0.5, 60); } }
