@@ -1,6 +1,6 @@
 // features/latelulu/data.js — 🌊 THE LATE LULU: who and every word. THE LINES (3d/docs/next/DARK.md): an ACCIDENT she stages, a swim, a mustache; nobody who loves her ever grieves (Ima knows in ten
 // seconds); an evening with bad speeches and good food, nothing holy anywhere near it. "Late" is the joke: she is, she always was.
-export const SWITCH = { on: true };          // `?latelulu=0` off for a page
+export const SWITCH = { on: false };         // `?latelulu=1` on for a page (being rebuilt as a system: 3d/docs/next/ci-latelulu.md)
 export const ALIAS = "Lou Lewis", ROOM = "lateRoom", EVENING = "lateEvening";
 export const ZW = { id: "zweifel", name: "Mr. Zweifel, Nebech Mutual", short: "Mr. Zweifel", model: "npcMan", colors: { Top: "#455A64", Bottom: "#212121", Hair: "#9E9E9E" }, wear: [["bowler", "#7C9A92", "#4E6660"], ["tash", "#B0A18C"]], emoji: "🔎", color: "#455A64" };
 export const PINNY = { id: "zoltan", name: "Zoltan, downstairs", short: "Zoltan", emoji: "🥒", color: "#33691E" };

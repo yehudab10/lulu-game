@@ -7237,8 +7237,17 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   moment is while he writes. The card itself: `ctx.insure.drawCard(g, w, h, "insHers" | "insIma" | "insDealer" | "insBerel" | "insLibrary")`.
 * **`paper(rt, F, d)`** (window2.js) is a paper on a counter: `big` = she signs it, `lines` = she reads it under the glass. The camera is film.js.
 
+## The estate (`features/estate/`, roadmap 112, `ci/latelulu`)
+
+* **Your feature saves something about her?** One line in `estate/map.js`: `yourKey: { dies: { trouble: "fields", debt, bad, name, job }, estate: { field: "map" | "list:<id>" | "list" | "one" }, follows: "fields keyed like the
+  estate's", rest: "hers" | "world", say: "one line somebody says" }`. No line = it stays hers. A thing with a new kind of price: a row in `items.js › KINDS`. Then `node scripts/estate-map.mjs`.
+* **`core/save.js › blanks`** is what every namespace looks like empty (the defaults each `store(id, defaults)` was asked with): a field that dies goes back to that, so pass real defaults.
+* **In place.** `take` / `undo` / `back` change the saved objects themselves and never swap them, because features hold on to theirs. Something you worked out from them (a sign, a figure, a cache) is redone on `estate:changed`.
+* **`audit(before, after, left)`** must come back empty for every road through the story: nothing changed that isn't on the lawyer's list, nothing on it still there.
+
 ## The late Lulu (`features/latelulu/`, roadmap 112, `ci/latelulu`)
 
+* (The FIRST version, off for players; being rebuilt on `ctx.estate`.)
 * **One record, nothing moved.** `store("late")` is the whole story; every other save is only read. A feature that holds something of hers asks `ctx.late?.door?.("home")` / `ctx.late?.gone` at its door and
   gives a person's or a paper's answer. Never remove, lock or copy anything into the record. `latesave` compares the save before / after; a new kind of thing she owns goes into its list.
 * **The steps** (`index.js`): policy → gone → evening → heard → visit → cheque → rich → an end. `back(how, n)` is the only way out: it takes `n` coins (never below 0), clears the record, takes the costume off.
