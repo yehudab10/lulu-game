@@ -68,7 +68,7 @@ async function zev() {
     try {
         for (const t of ZL.speech) if (await dlg(ZEV.name, t, o) === -1) return; clap(2.5); const i = await choose(ZEV.name, ZL.ask, [ZL.yes, ZL.no], o); if (i == null || i < 0) return;
         if (i === 0) { await dlg(ZEV.name, ZL.car, o); V.busy = false; if (start()) return; }
-        await dlg(ZEV.name, ZL.nobody, o); V.grade = Math.random() < 0.5 ? "ok" : "hard"; await dlg(ZEV.name, "It already happened. You blinked. We have it recorded.", o); await sale();
+        await dlg(ZEV.name, ZL.nobody, o); V.grade = Math.random() < 0.5 ? "ok" : "hard"; await dlg(ZEV.name, ZL.robot, o); await sale();
     } finally { V.busy = false; V.talker = ""; }
 }
 const clap = s => { V.clapT = ctx.time + s; try { (sfx.cheer || sfx.clap || (() => {}))(); } catch (e) { /* quiet */ } };

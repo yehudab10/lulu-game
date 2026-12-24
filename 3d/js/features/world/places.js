@@ -122,6 +122,7 @@ function canVisit() {
     if (ctx.party && ctx.party.active && !ctx.party.inWorld) return false;     // (with friends: a party run or 🌍 on her own run)
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return false;
     if (ctx.foot && ctx.foot.active) return false;
+    if (ctx.roadster && ctx.roadster.away) return false;          // (driving off with the thing from under the tarp: nobody shows her round)
     return true;
 }
 function clearPrompt() { if (V.prompt) { H.prompt(""); V.prompt = false; } }

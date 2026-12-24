@@ -107,10 +107,12 @@ export function go() {
     if (ctx.dissolve && !ctx.skipping) ctx.dissolve(swap); else swap(); N.away = { t: 0, filled };
 }
 hook("hud", dt => {
-    const a = N.away; if (!a || ctx.state !== "playing" || ctx.car.skinKey !== ID) return; if (!a.t) F.T.air = a.filled ? 1 : NIGHT.empty; a.t += dt; if (a.t < 0.12) return; N.away = null; if (ctx.law && ctx.law.startChase) ctx.law.startChase(NL.charge.key, { msg: NL.msg, heat: NIGHT.chaseHeat }); emit("roadster:night", { phase: "away", filled: a.filled });
+    const a = N.away; if (!a || ctx.state !== "playing" || ctx.car.skinKey !== ID) return; if (!a.t) F.T.air = a.filled ? 1 : NIGHT.empty; a.t += dt; if (a.x == null) { a.x = ctx.car.pos.x; a.z = ctx.car.pos.z; } if (a.t < 20 && !(Math.hypot(ctx.car.pos.x - a.x, ctx.car.pos.z - a.z) > 26 && ctx.car.speed > 5)) return; N.away = null;      // (once she is on her way: standing on the lot isn't a place to hide)
+    if (ctx.law && ctx.law.startChase) ctx.law.startChase(NL.charge.key, { msg: NL.msg, heat: NIGHT.chaseHeat }); emit("roadster:night", { phase: "away", filled: a.filled });
 });
 
 // ── hot, and taken back ──
+export const away = () => !!N.away;
 export const hot = () => !!(S && S.hot && mine());
 export function cool() { S.hot = 0; saveSoon(); }
 let ct = 0; hook("tick", dt => { if (!S || (ct -= dt) > 0) return; ct = 5; if (S.taken && ctx.state !== "jail" && !(ctx.law && ctx.law.chasing) && ["playing", "footRun"].includes(ctx.state)) back(); if (hot() && today() - S.hot >= NIGHT.hot) { cool(); H.toast(`🛸 ${NL.mine}`, "gold", { key: "roadster" }); } });

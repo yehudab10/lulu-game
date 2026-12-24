@@ -21,7 +21,7 @@ import { initLaw, lawDebug } from "./law.js";
 import { initPapers, stamp, drawer } from "./papers.js";
 import { initGet, mine, tiles, getDebug } from "./get.js";
 import { initEvening, eveningDebug } from "./evening.js";
-import { initNight, nightDebug, locked } from "./night.js";
+import { initNight, nightDebug, locked, away } from "./night.js";
 import { initField, inField, fieldDebug } from "./field.js";
 
 // (always registered, the switch off or not: a save that owns one keeps its car)
@@ -30,7 +30,7 @@ SKIN_SHOP[ID] = { price: CAR.price, flavor: CAR.flavor, stripe: CAR.stripe, wher
 
 const S = store("roadster", { v: 1, how: "", met: 0, asked: 0, saw: 0, crate: 0, tank: "", nuts: null, permit: 0, stampDay: 0, paper: null, papers: 0, tickets: 0, flights: 0, best: 0, soft: 0, bad: 0, spent: 0, told: 0, field: 0, fields: 0, eve: 0, hot: 0, taken: 0, nightFail: 0 });
 ctx.roadster = {
-    get on() { return SWITCH.on; }, get mine() { return SWITCH.on && mine(); }, get flying() { const J = ctx.play && ctx.play.jump; return !!(J && J.pilot); }, tiles, friend, inField, get locked() { return SWITCH.on && locked(); }, get papers() { return S.permit >= 3 ? "permit" : S.paper ? S.paper.kind : ""; },
+    get on() { return SWITCH.on; }, get mine() { return SWITCH.on && mine(); }, get flying() { const J = ctx.play && ctx.play.jump; return !!(J && J.pilot); }, tiles, friend, inField, get locked() { return SWITCH.on && locked(); }, get away() { return away(); }, get papers() { return S.permit >= 3 ? "permit" : S.paper ? S.paper.kind : ""; },
     debug: { S, ID, fly: flyDebug, law: lawDebug, get: getDebug, field: fieldDebug, evening: eveningDebug, night: nightDebug, stamp: d => stamp(S, d), drawer: k => drawer(S, k) },
 };
 on("boot", () => { initFly(S); initLaw(S); if (!SWITCH.on) return; initPapers(S, mine); initGet(S); initField(S); initEvening(S); initNight(S); });
