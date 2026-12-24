@@ -25,6 +25,7 @@ function thing(id) {
         k.fillStyle = "#F5C9A8"; k.beginPath(); k.arc(w / 2, h * 0.45, 25, 0, 7); k.fill(); k.fillStyle = "#B39DDB"; k.beginPath(); k.arc(w / 2, h * 0.36, 28, Math.PI, 0); k.fill(); k.fillStyle = "#333"; k.beginPath(); k.arc(w / 2 - 9, h * 0.45, 3, 0, 7); k.arc(w / 2 + 9, h * 0.45, 3, 0, 7); k.fill();
     }); else if (id === "tears") { const t = M(new THREE.IcosahedronGeometry(0.08, 0), { color: "#FFFFFF" }); t.scale.set(1, 0.7, 0.8); }
     else if (id === "honest") card(0.2, 0.13, (k, w, h) => { k.fillStyle = "#90CAF9"; k.fillRect(0, 0, w, h); k.fillStyle = "#F5C9A8"; k.fillRect(10, 22, 36, 44); k.fillStyle = "#5D4037"; k.fillRect(10, 18, 36, 14); txt(k, "LULU", 86, 34, 22, "#0D47A1"); k.fillStyle = "#1565C0"; k.fillRect(56, 52, 58, 5); k.fillRect(56, 64, 42, 5); });
+    else if (id.startsWith("ins") && ctx.insure) card(0.2, 0.13, (k, w, h) => ctx.insure.drawCard(k, w, h, id));          // ☂️ (features/insure: the insurance card, or something like one)
     g.scale.setScalar(1.45);          // (read on a phone, from the other side of the car)
     return g.children.length ? { g, own } : null;
 }
@@ -40,10 +41,11 @@ const drop = o => { if (!o) return; o.g.removeFromParent(); for (const x of o.ow
 const at = (l, y, f, out) => { const c = ctx.car, s = Math.sin(c.h), k = Math.cos(c.h); return out.set(c.pos.x + k * l + s * f, y, c.pos.z - s * l + k * f); };
 
 /** Start it: id = the tactic's, cop = the officer (a Person), half = half the width of a closed car she's in (null = her own).
+ *  flip: true = the right moment is while he's WRITING (a card he shouldn't look at: features/insure).
  *  show: true = just the hand-over (a deal that's already struck). → the play; `done` when it's over, `how` "good" | "bad" | "kept". */
-export function start(id, cop, { half = null, show = false } = {}) {
+export function start(id, cop, { half = null, show = false, flip = false } = {}) {
     stop();
-    const T = thing(id), B = show ? null : pad(), P = PLAY.on = { id, cop, half, show, t: 0, st: 0, step: 0, look: false, how: "", done: false, end: 0, T, B, from: new THREE.Vector3() };
+    const T = thing(id), B = show ? null : pad(), P = PLAY.on = { id, cop, half, show, flip, t: 0, st: 0, step: 0, look: false, how: "", done: false, end: 0, T, B, from: new THREE.Vector3() };
     if (T) { T.g.visible = false; ctx.scene.add(T.g); }
     if (B && cop.limbs && cop.limbs.Arm_L) { B.g.position.set(0.02, -0.46, 0.08); B.g.rotation.x = 1.0; cop.limbs.Arm_L.add(B.g); }
     P.el = document.createElement("div"); P.el.className = "prompt law-moment in"; P.el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:max(26px,env(safe-area-inset-bottom));z-index:30;pointer-events:none"; P.el.style.display = "none"; document.body.appendChild(P.el);
@@ -76,10 +78,10 @@ export function tick(dt, pr = {}) {
     }
     if (P.end) {      // ── it's decided: into his hand, or back in
         P.end += dt; words(P, "");
-        if (P.how === "good" && P.T) {
+        if ((P.how === "good" || P.flip && P.how === "bad") && P.T) {
             const u = ease(Math.min(1, P.end / 0.5)); if (P.end - dt <= 0.02) { cop.act("give"); P.from.copy(P.T.g.position); }
             _w.set(co.x - Math.sin(ctx.car.h + 1.2) * 0.25, 1.12, co.z - Math.cos(ctx.car.h + 1.2) * 0.25); P.T.g.position.lerpVectors(P.from, _w, u);
-            if (P.end > 0.62 && !P.gone) { P.gone = true; cop.act(P.id === "snack" ? "eat" : P.id === "bribe" ? "pocket" : P.id === "honest" || P.id === "family" ? "look" : "give"); }
+            if (P.end > 0.62 && !P.gone) { P.gone = true; cop.act(P.id === "snack" ? "eat" : P.id === "bribe" ? "pocket" : P.id === "honest" || P.id === "family" || P.id.startsWith("ins") ? "look" : "give"); }
         } else if (P.T) { at(1.02 - 0.6 * ease(Math.min(1, P.end / 0.4)), 1.18, -0.2, P.T.g.position); if (P.end > 0.4) P.gone = true; }
         if (P.end > 1.05) P.done = true;
         return;
@@ -91,9 +93,10 @@ export function tick(dt, pr = {}) {
     const look = i % 2 === 1;
     if (look !== P.look || !P.step) { P.step = i + 1; P.look = look; if (look) { cop.act("nod"); UI.bubble("cop", cop.obj, any(WINDOW.looks), { y: 1.95, sec: 0.9 }); X.blip("cop"); } else UI.bubble("cop", cop.obj, WINDOW.writes[Math.min(i >> 1, WINDOW.writes.length - 1)], { y: 1.95, sec: 1.1 }); }
     if (!look && cop.acting !== "write") cop.act("write");
-    words(P, look ? WINDOW.now[P.id] || WINDOW.now.any : WINDOW.wait);
+    words(P, P.flip ? (look ? WINDOW.flipWait : WINDOW.flipNow) : look ? WINDOW.now[P.id] || WINDOW.now.any : WINDOW.wait);
     if (pr.interact || pr.confirm || P.tap) {
-        P.tap = false; P.how = look ? "good" : "bad"; P.end = 0.001; rumble(look ? 0.2 : 0.5, 0.3, 120, true);
-        if (!look) { cop.act("no"); UI.bubble("cop", cop.obj, any(WINDOW.busy), { y: 1.95, sec: 1.2 }); X.deny && X.deny(); }
+        const right = look !== P.flip; P.tap = false; P.how = right ? "good" : "bad"; P.end = 0.001; rumble(right ? 0.2 : 0.5, 0.3, 120, true);
+        if (P.flip && !right) UI.bubble("cop", cop.obj, WINDOW.flipSees, { y: 1.95, sec: 1.2 });
+        else if (!right) { cop.act("no"); UI.bubble("cop", cop.obj, any(WINDOW.busy), { y: 1.95, sec: 1.2 }); X.deny && X.deny(); }
     }
 }
