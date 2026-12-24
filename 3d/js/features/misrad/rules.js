@@ -13,7 +13,7 @@ export const TUNE = {
     answer: 11,                           // s after "Next!" before somebody else gets up instead of her
     speak: 5.5,                           // s she has to say something when somebody goes up out of turn
     cuts: [2, 3], gap: [13, 21],          // how many try it in one line, and how far apart
-    lies: 0.5,                            // of the people who come back "I was here": how many never were
+    lies: 0.5,                            // of the people who come back "I was here": how likely it's somebody who never was
     trust: 3,                             // what the room thinks of her: 3 a person, 0 nobody backs her
 };
 export const die = seed => { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
@@ -27,6 +27,7 @@ export class Line {
         this.r = r; const a = shuffle(r, cast);
         this.order = a.slice(0, n); this.rest = a.slice(n);        // (rest: they're after her, or only came to sit where it's warm)
         this.away = n >= 3 && this.rest.length ? this.rest.pop() : null;      // somebody who is really before her, and is out
+        this.out = n >= 3 && this.rest.length > 1 ? this.rest.pop() : null;    // …and somebody who is out too, and never was in the line at all
         this.in = false; this.trust = TUNE.trust; this.at = null; this.behind = null; this.calls = 0; this.wrongUps = 0;
         this.awayAt = this.away ? 1 + Math.floor(r() * (n - 1)) : -1;        // (he goes back in after this many have been served)
         this.served = [];
@@ -45,14 +46,14 @@ export class Line {
     slept() { const i = this.order.indexOf(LULU); if (i < 0) return null; if (this.order.length > i + 1) [this.order[i], this.order[i + 1]] = [this.order[i + 1], this.order[i]]; else if (this.rest.length) this.order.splice(i, 0, this.rest.shift()); return this.order[i]; }
     /** She got up when it wasn't her turn. The first time they laugh; after that she starts over behind everybody. → "laugh" | "back" */
     tooEarly() { this.wrongUps++; if (this.trust > 0) this.trust--; if (this.wrongUps < 2) return "laugh"; this.toBack(); return "back"; }
-    toBack() { const i = this.order.indexOf(LULU); if (i >= 0) this.order.splice(i, 1); while (this.order.length < 3 && this.rest.length) this.order.push(this.rest.shift()); this.behind = this.order[this.order.length - 1] || null; this.order.push(LULU); }
+    toBack(n = 3) { const i = this.order.indexOf(LULU); if (i >= 0) this.order.splice(i, 1); while (this.order.length < n && this.rest.length) this.order.push(this.rest.shift()); this.behind = this.order[this.order.length - 1] || null; this.order.push(LULU); }
     /** Somebody walks up to the window. → { id, kind, fair } | null · kind: "question" (only a question) · "back" (I was here, I went to move the car)
      *  · fair: true = it really is their place, and she'd be wrong to say a word. */
     cut() {
         if (!this.in || this.hers) return null;
         if (this.away && this.served.length >= this.awayAt) { const id = this.away; this.away = null; return { id, kind: "back", fair: true }; }
-        if (!this.rest.length) return null;
-        const id = this.rest.shift(); return { id, kind: this.r() < TUNE.lies ? "back" : "question", fair: false };
+        if (this.out && this.r() < TUNE.lies) { const id = this.out; this.out = null; return { id, kind: "back", fair: false }; }
+        return this.rest.length ? { id: this.rest.shift(), kind: "question", fair: false } : null;
     }
     /** What came of it. spoke: did she say something? → "sent" (he goes and sits) · "shame" (she was wrong) · "through" (nobody stopped him) ·
      *  "fine" (it was his place and she knew it) · "alone" (she was right, and nobody backed her: he goes through) */
@@ -62,6 +63,8 @@ export class Line {
         if (this.trust <= 0) { this.order.unshift(c.id); return "alone"; }
         this.trust = Math.min(TUNE.trust, this.trust + 1); this.rest.push(c.id); return "sent";
     }
+    /** The window sent her away: she's out of the line, n others are in it, and she has to ask again. `more`: people who came back in with another form. */
+    leave(n, more = []) { const i = this.order.indexOf(LULU); if (i >= 0) this.order.splice(i, 1); this.in = false; this.behind = null; this.rest.push(...more); while (this.order.length < n && this.rest.length) this.order.push(this.rest.shift()); }
     /** She takes somebody else's place (they're leaving, or she asked nicely): she stands where they stood. */
     swap(id) { const i = this.order.indexOf(id), j = this.order.indexOf(LULU); if (i < 0 || (j >= 0 && j < i)) return false; if (j >= 0) this.order.splice(j, 1); this.order[i] = LULU; this.in = true; this.behind = i ? this.order[i - 1] : null; return true; }
 }
