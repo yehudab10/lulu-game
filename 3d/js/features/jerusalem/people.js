@@ -123,6 +123,7 @@ export function standers(R) {
         const x = -K.x + 6 + R() * (K.x * 2 - 12), z = K.z0 + 8 + R() * (OC.part - K.z0 - 12);
         add(x, z, (R() - 0.5) * 0.5, { quiet: true, look: i === 4 ? "kid" : undefined, top: pick(R, TOP) });
     }
+    for (const fn of MORE) { try { fn(add, R); } catch (e) { console.error("[jerusalem] more people", e); } }
     return out;
 }
 // (the shuk lane's geometry — shuk.js › lane(), repeated here so the crowd can spawn before the stalls are built)
@@ -133,6 +134,9 @@ function shukLane() {
     const yaf = PL.byName["Yaffo St"], agr = PL.byName["Agrippas St"];
     return { z: st.c, x0: st.a0 + (agr ? agr.outer : 6) + 1, x1: st.a1 - (yaf ? yaf.outer : 6) - 1.5, front: st.outer + 0.9 };
 }
+// (ci/il-street: another feature's own people in the same crowd — the falafel stands' queues: fn(add, R); add(x, z, heading, { show, look, lines… }))
+const MORE = [];
+export function addMore(fn) { MORE.push(fn); }
 addStanders("jerusalem", standers);
 // 🚦 walkers wait at the trackway's edge while a tram is coming (or passing) — crowd.js › HOLDS (ci/jlm3)
 export function tramHold(lx, lz) {

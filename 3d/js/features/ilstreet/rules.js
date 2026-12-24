@@ -57,9 +57,9 @@ export const moveLead = (lead, side, by) => cl(lead + side * by, -LEAD.max, LEAD
 // ── 👤👤👤 the three players ──
 function rng(s) { return () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0; let t = s ^ (s >>> 13); t = Math.imul(t, 3266489917); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; }; }
 const HAND = {          // (how well the hands do: the balls caught, a topping remembered, a thing thrown in that he didn't ask for, how fast)
-    careful: { ball: 0.95, top: 0.96, extra: 0.02, quick: 0.8 },
-    careless: { ball: 0.7, top: 0.72, extra: 0.16, quick: 0.55 },
-    greedy: { ball: 0.7, top: 0.72, extra: 0.16, quick: 0.9 },
+    careful: { ball: 0.95, top: 0.96, extra: 0.02, quick: 0.8, shout: 0.8 },
+    careless: { ball: 0.7, top: 0.72, extra: 0.16, quick: 0.55, shout: 0.35 },
+    greedy: { ball: 0.7, top: 0.72, extra: 0.16, quick: 0.9, shout: 0.5 },
 };
 function serve(who, k, R) {
     const h = HAND[who], o = makeOrder(k, R), got = { balls: 0, tops: {} };
@@ -70,7 +70,7 @@ function serve(who, k, R) {
 /** Coins of one honest shift, the n-th of her day, on average. */
 export function honestShift(who, n = 0, runs = 3000, seed = 11) {
     const R = rng(seed); let c = 0;
-    for (let i = 0; i < runs; i++) c += shiftPay(Array.from({ length: SHIFT.line }, (_, k) => serve(who, k, R)), n);
+    for (let i = 0; i < runs; i++) c += shiftPay(Array.from({ length: SHIFT.line + (R() < HAND[who].shout ? 1 : 0) + (R() < HAND[who].shout ? 1 : 0) }, (_, k) => serve(who, k, R)), n);
     return c / runs;
 }
 /** An hour of honest shifts (the h-th of the day). */

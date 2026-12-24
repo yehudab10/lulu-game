@@ -21,6 +21,7 @@ export const SWITCH = { falafel: true, shops: true, weather: true };
 export const STANDS = {
     s: { id: "s", x: 13.45, z: 50.2, nx: -1, nz: 0, rx: 0, rz: 1 },
     r: { id: "r", x: -13.45, z: 53.4, nx: 1, nz: 0, rx: 0, rz: -1 },
+    o: { id: "o", x: -121.0, z: -154.8, nx: 1, nz: 0, rx: 0, rz: -1 },          // (the OLD stand on Agrippas, behind its shutter: hers, if she opens it)
 };
 /** Their mother's chair: outside her building on Agrippas (the emptiest street), under the shutter of the OLD stand. */
 export const SAVTA = { x: -118.2, z: -150, face: Math.PI / 2 };
@@ -29,13 +30,13 @@ export const SAVTA = { x: -118.2, z: -150, face: Math.PI / 2 };
 export const TUBS = ["tahini", "salad", "pickle", "cabbage", "harissa", "chips"];
 
 export const SHIFT = {
-    line: 7,                    // customers in a shift
+    line: 6,                    // customers in a shift (two more if she out-shouts the other side)
     free: 10,                   // shifts a real day before the street has eaten (then earn's own slope: each one a little thinner)
-    wage: 7, tip: 7,            // coins a served customer: the wage + up to `tip` for getting it right and fast
-    redo: 5,                    // an order handed back: the brother takes the pita out of her pay
-    clean: 14,                  // every order right
+    wage: 6, tip: 6,            // coins a served customer: the wage + up to `tip` for getting it right and fast
+    redo: 4,                    // an order handed back: the brother takes the pita out of her pay
+    clean: 12,                  // every order right
     back: 0.45,                 // below this score the customer hands it back
-    mins: 4.2,                  // a shift with the walk and the talking (the money table)
+    mins: 2.6,                  // a shift with the walk and the talking (the money table)
 };
 /** What the crooked road pays and costs. Found out = the brother wants back EVERY coin she made on the side since the last
  *  time it blew over (`dirty`), and she's out until it's mended. */
@@ -51,10 +52,10 @@ export const SIDE = {
 /** Her own stand: the losing brother's, bought (he sits down for the first time in nineteen years), or a third one between them. */
 export const OWN = {
     third: 650, buy: 900, bossAt: 4,        // a brother sells once he's this far behind
-    cost: 4, rent: 12, wages: 0, base: 9, fair: 13, slope: 0.9, cap: 10,      // a portion's cost · the pitch · customers at the fair price
+    cost: 4, rent: 14, wages: 0, base: 9, fair: 13, slope: 0.9, cap: 10,      // a portion's cost · the pitch · customers at the fair price
     prices: [10, 13, 16, 20], stocks: [6, 9, 14, 20], tip: 4,
     recipe: 1,                  // …customers more with the good tahini
-    mins: 4.6, inspector: 0.2, fine: 110,
+    mins: 3.2, inspector: 0.2, fine: 110,
 };
 /** Who's winning: −5 (Rafi) … +5 (Shmulik). A good shift moves it, a night's work moves it a lot; the queues show it. */
 export const LEAD = { max: 5, shift: 0.7, duel: 0.35, swap: 2.4, recipe: 1.2, drift: 0.25 };
