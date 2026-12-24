@@ -7,6 +7,7 @@ import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { addGoneSign } from "../storefronts/assign.js";
+import { FILL_SIGN } from "../storefronts/data.js";
 import { tone, noise } from "../interiors/fx.js";
 import { Bag, Sheet, words, TAU } from "../bunker/kit.js";
 import { ROOM, CELLAR, TAG, TOWN, STREET, SIGN, SIGN2, ZIL, Z, T, PEDS, HER, CREW, crewById } from "./data.js";
@@ -15,9 +16,10 @@ import { CUR } from "./room.js";
 
 export const V = { id: null, f: null, g: null, sheet: null, key: "", cols: [], zil: null, peds: [], next: 4, out: 0, busy: false, hail: 0, humT: 0, fail: "", town: null, dist: 1e9 };
 const SF = () => ctx.storefronts, P2 = Math.PI / 2;
+// (the town's sign sheet is full: the front keeps its old CLOSED cell there, and his board hangs over it from here)
 /** One of her own terrible businesses is in there already (features/evil keeps the front's id): we take the next one. */
 const hers = id => { try { const E = ctx.evil && ctx.evil.debug && ctx.evil.debug.S; return !!E && [...Object.values(E.runs || {}), ...Object.values(E.after || {})].some(r => r && r.front === id); } catch (e) { return false; } };
-addGoneSign((f, memo) => { if (!live() || f.town !== TOWN || f.list !== STREET || memo.kugel || hers(`${f.town}:${f.i}`)) return null; memo.kugel = true; return { tag: TAG, lines: SIGN.lines, style: SIGN.style }; });
+addGoneSign((f, memo) => { if (!live() || f.town !== TOWN || f.list !== STREET || memo.kugel || hers(`${f.town}:${f.i}`)) return null; memo.kugel = true; return { tag: TAG, lines: FILL_SIGN.midwood.gone }; });
 
 /** Front-local → the world: x along the shops, z out to the street. */
 export const at = (x, z) => { const f = V.f, a = Math.atan2(f.nx, f.nz); return { x: f.door.x + Math.cos(a) * x + Math.sin(a) * z, z: f.door.z - Math.sin(a) * x + Math.cos(a) * z }; };
@@ -52,7 +54,7 @@ function build() {
     const cx = 3.9, cz = 2.35; b.box(0.46, 0.04, 0.44, "#4F7F9A", cx, 0.46, cz); b.box(0.46, 0.4, 0.04, "#4F7F9A", cx + 0.0, 0.82, cz + 0.22); for (const s of [-0.21, 0.21]) { b.beam([cx + s, 0, cz - 0.2], [cx + s, 1.02, cz + 0.24], 0.03, "#C3CED0"); b.beam([cx + s, 0, cz + 0.24], [cx + s, 0.46, cz - 0.2], 0.03, "#C3CED0"); } b.cyl(0.05, 0.06, 0.24, "#C65B5B", cx + 0.42, 0.12, cz, {}, 10); if (dark) { b.box(0.2, 0.02, 0.27, "#5E4B8B", cx, 0.5, cz, { ry: 0.3 }); }
     if (dark && !rest()) b.box(0.95, 0.05, 0.02, "#FFB85A", 0, 0.05, 0.03, { m: "glow" });
     g.add(b.build("TunkelsStuff", { shadow: true }));
-    if (S.end === "told" || S.end === "own") { const L = SIGN2[S.end], st = (ctx.town.stores || []).filter(q => q.anchor).sort((q, r) => Math.hypot(q.x - V.f.door.x, q.z - V.f.door.z) - Math.hypot(r.x - V.f.door.x, r.z - V.f.door.z))[0], A = st && Math.hypot(st.anchor.x - V.f.door.x, st.anchor.z - V.f.door.z) < 9 ? st.anchor : null; const Wd = A ? 7.4 : 4, lx = A ? (A.x - V.f.door.x) * Math.cos(face()) - (A.z - V.f.door.z) * Math.sin(face()) : 0, lz = A ? (A.x - V.f.door.x) * Math.sin(face()) + (A.z - V.f.door.z) * Math.cos(face()) : 0; sh.add(Wd, A ? 1.1 : 0.6, lx, (A ? A.y : 3.1) - 0.03, lz + 0.1, 0, (c, W, H) => { c.fillStyle = "#2B1A17"; c.fillRect(0, 0, W, H); c.strokeStyle = "#F2B84B"; c.lineWidth = H * 0.05; c.strokeRect(H * 0.07, H * 0.07, W - H * 0.14, H * 0.86); words(c, L[0], W / 2, H * 0.4, H * 0.46, "#F2B84B", W * 0.92); words(c, L[1], W / 2, H * 0.76, H * 0.22, "#FFF6E0", W * 0.9); }, { px: 66 }); }
+    { const L = SIGN2[S.end] || SIGN.lines, st = (ctx.town.stores || []).filter(q => q.anchor).sort((q, r) => Math.hypot(q.x - V.f.door.x, q.z - V.f.door.z) - Math.hypot(r.x - V.f.door.x, r.z - V.f.door.z))[0], A = st && Math.hypot(st.anchor.x - V.f.door.x, st.anchor.z - V.f.door.z) < 9 ? st.anchor : null; const Wd = A ? 7.4 : 4, lx = A ? (A.x - V.f.door.x) * Math.cos(face()) - (A.z - V.f.door.z) * Math.sin(face()) : 0, lz = A ? (A.x - V.f.door.x) * Math.sin(face()) + (A.z - V.f.door.z) * Math.cos(face()) : 0; sh.add(Wd, A ? 1.1 : 0.6, lx, (A ? A.y : 3.1) - 0.03, lz + 0.1, 0, (c, W, H) => { c.fillStyle = "#2B1A17"; c.fillRect(0, 0, W, H); c.strokeStyle = "#F2B84B"; c.lineWidth = H * 0.05; c.strokeRect(H * 0.07, H * 0.07, W - H * 0.14, H * 0.86); words(c, L[0], W / 2, H * 0.4, H * 0.46, "#F2B84B", W * 0.92); words(c, L[1], W / 2, H * 0.76, H * 0.22, "#FFF6E0", W * 0.9); }, { px: 66 }); }
     g.add(sh.mesh(0.16)); ctx.scene.add(g); const C = (x, z, r) => { const q = at(x, z), c = ctx.town.addCollider ? ctx.town.addCollider({ x: q.x, z: q.z, r, kind: "prop" }) : null; if (c) V.cols.push(c); }; C(3.9, 2.4, 0.42); C(0.98, 1.35, 0.32); if (p.of.includes("bike") || p.more) C(-1.8, 0.8, 0.5); if (p.of.includes("bike2")) C(-3.5, 0.8, 0.6); if (p.of.includes("cart")) C(2.15, 0.45, 0.35);
 }
 function drop() { for (const c of V.cols) c.off = true; V.cols.length = 0; if (V.sheet) { V.sheet.dispose(); V.sheet = null; } if (V.g) { V.g.removeFromParent(); V.g.traverse(o => { if (o.isMesh && o.userData.ownGeometry) o.geometry.dispose(); }); V.g = null; } }
