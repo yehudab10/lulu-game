@@ -36,6 +36,8 @@ export const NOTES = [
       text: "They say Lulu makes people disappear. (It was one couch.) Watch your messages, and bring a camera." },
     { id: "dr-lulu", date: "2026-12-24", kind: "small", emoji: "🩺", title: "The doctor is in. Sort of",
       text: "Mr. Gesheft has a white coat for you. Faces are clay: pull a chin, lift an eyebrow. Then say hello to them on the avenue. For weeks." },
+    { id: "seconds-with-friends", date: "2026-12-24", kind: "small", emoji: "🥄", title: "Bring friends to dinner", where: "hungry:swain",
+        text: "Up to four friends at one table. One pot, one cake, one silver spoon, and somebody's friend has just walked behind her." },
     { id: "nobody-leaves-hungry", date: "2026-12-24", kind: "small", emoji: "🍽️", title: "Nobody leaves hungry", where: "hungry:swain",
         text: "A man in tails thinks you look hungry. Twelve strangers, one pot of soup, people eating behind glass. Don't touch the bread." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",

@@ -44,7 +44,7 @@ export function hands(rt, B, o = { S: S.cur, on: () => !!S.cur }) {
         /** The voice of the house: a small bell, then very polite. */
         async house(t) { await X.calm(); tone(1046, 0.9, "sine", 0.05, 1040); babble(t, { f: 128, size: 1.15 }, Math.min(3, t.length / 16)); return X.say(HOUSE.name, t, HO); },
         bub(id, t, s = 2.6) { const q = B.Q.get(id); if (q && t && q.p.obj.visible) { rt.bubble(t, q.p.obj, s, { hold: true }); if (q.c && !/^\*/.test(t)) { q.gab = s * 0.7; babble(t, { f: q.c.f, size: 1 }, s * 0.7); } } },
-        lulu(t, s = 2.6) { rt.bubble(t, rt.lulu.obj, s, { hold: true }); },
+        lulu(t, s = 2.6) { if (t) rt.bubble(t, rt.lulu.obj, s, { hold: true }); },
         async mode(m) { await X.calm(); return rt.runMode(m); },
         async cut(fn) { await X.calm(); await new Promise(r => (B.fast ? (fn(), r()) : dissolve(() => { if (!rt.disposed) fn(); r(); }))); await X.calm(); },
         free(on) { rt.lock = !on; if (on) { X.film.cut(); rt.luluPose = null; } },

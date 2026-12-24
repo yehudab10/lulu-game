@@ -57,7 +57,7 @@ export function tick(dt) {
             const left = t.left.filter(u => u === FR.me || (id0(c) ? readyOf(u) : alive(u, n))); d = [left.reduce((m, u) => m | (1 << idx(u)), 0), t.all.map(u => (c.who.includes(u) ? (I[u] != null && left.includes(u) ? I[u] : c.none(u)) : 0))];
         }
     }
-    if (!d) return; t.dec[c.id] = d; t.left = t.left.filter(u => d[0] & (1 << idx(u))); c.closed = {}; for (const u of c.who) { const v = d[1][idx(u)]; c.closed[u] = v == null || !c.ok(v) ? c.none(u) : v; } push(); note("round", { id: c.id, left: t.left.length }); c.res(c.closed);
+    if (!d) return; t.dec[c.id] = d; { const ks = Object.keys(t.dec); if (ks.length > 4) delete t.dec[ks[0]]; } t.left = t.left.filter(u => d[0] & (1 << idx(u))); c.closed = {}; for (const u of c.who) { const v = d[1][idx(u)]; c.closed[u] = v == null || !c.ok(v) ? c.none(u) : v; } push(); note("round", { id: c.id, left: t.left.length }); c.res(c.closed);
 }
 const id0 = c => c.id === "a", alive = (u, n) => u === FR.me || !!rowOf(u) || (FR.t.seen[u] && n - FR.t.seen[u] < STALE);
 /** The others closed a round without her (she was away too long). */
