@@ -109,4 +109,5 @@ const B = {
     await two(s, [{ t: 0, p: [2.2, 1.4, -7.4], l: [0, 2.4, 6], f: 56 }, { t: 1.4, p: [3.4, 0.6, -6.4], l: [0, 2.0, 5], f: 60 }, { t: 2.8, p: [4.6, 0.3, 4.2], l: [0, 1.9, 0], f: 60 }, { t: 4, p: [2.0, 0.7, 7.6], l: [0, 2.2, -4], f: 58 }], [{ t: 0, p: [1.8, 1.4, -8.4], l: [0, 3.4, 6], f: 68 }, { t: 1.4, p: [2.8, 0.7, -7.4], l: [0, 3.0, 5], f: 72 }, { t: 2.8, p: [4.2, 0.4, 5], l: [0, 2.8, 0], f: 70 }, { t: 4, p: [1.8, 0.8, 8.8], l: [0, 3.4, -4], f: 68 }], `() => ({ x: ctx.car.pos.x, y: (T.jy || 0) * 0.85, z: ctx.car.pos.z, h: 0 })`); } },
 };
 Object.defineProperties(SHOTS, Object.getOwnPropertyDescriptors(Object.fromEntries(Object.entries(B)))); for (const k in B) Object.defineProperty(SHOTS, k, { enumerable: true, configurable: true, value: B[k] });
+Object.defineProperty(SHOTS, "K", { value: { by, two, mv, quiet, bare, push, LIFT, HERS, ZERO, H } });
 module.exports = SHOTS;

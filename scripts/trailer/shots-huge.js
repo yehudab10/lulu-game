@@ -1,0 +1,43 @@
+// 🎬 The new stories, for the two HUGE films (2026-12-24): the bank played inside, the feds, Seconds, Dr. Lulu, the boss who won't wake up, the hitwoman who can't,
+// the night watch, Tunkel's, one inch a night, many hands, the Nudnik, window 2. Each is reached by the game's own test (bytest.js); by() = the game goes on alone from
+// there, on() = the test keeps playing while we film. Same shape as shots.js.
+const BT = require("./bytest.js"), SHOTS = require("./shots-big.js"), { by, two, mv, quiet, bare, push, LIFT, HERS, ZERO } = SHOTS.K;
+/** The test goes on playing under our camera (or the game's own: cam = none). */
+const on = (file, label, dur, cam, { env = {}, more = {}, after, n } = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.on(s, file, label, { env, n }); await quiet(s); if (after) await after(s); await cam(s); } });
+/** …from the first frame where the game says so. */
+const when = (file, code, dur, cam, { env = {}, more = {}, after } = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.driven(s, file, code, { env }); await quiet(s); if (after) await after(s); await cam(s); } });
+/** The same with the game's own box left in the picture (a joke is in it). */
+const said = (file, label, dur, env = {}, more = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.until(s, file, label, { env }); await LIFT(s); } });
+const game = async s => { await s.g(`(T.cam = null, 1)`); }, HG = part => ({ env: { HUNGRY_SHOTS: "1", HUNGRY_PART: part } }), noon = `(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), 1)`;
+const EVE = async s => { await s.g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("dusk"), ctx.atmos.debug.freeze(true), 1)`); await s.frames(30); };
+const B = {
+  // ── the slow game ──
+  boss: on("bossnap", "shake", 4.4, s => push(s, s.tall ? 0.7 : 0.1, s.tall ? 1.3 : 0.5, 4.4, s.tall ? -0.05 : 0)),
+  // (our hand on the clay: the chin comes down, further than anybody asked, and springs back)
+  drface: by("drlulu", "chair", 4, s => push(s, s.tall ? 0.1 : 0.12, s.tall ? 0.24 : 0.36, 4), { after: async s => { await SHOTS.K.H.upd(s, `const S = window.__interiors.room.data.clay, k = t < 0.4 ? 0 : t < 1.9 ? (t - 0.4) / 1.5 : t < 2.05 ? 1 - (t - 1.9) / 0.15 * 1.5 : -0.5 * Math.cos((t - 2.05) * 16) * Math.exp(-(t - 2.05) * 2.6), e = k > 0 ? k * k * (3 - 2 * k) : k; S.f[1] = -1.0 * e; S.f[0] = 0.8 * Math.max(0, -e)`); } }),
+  kugel: by("kugel", "served", 3.6, s => push(s, 0.05, 0.5, 3.6, 0, s.tall ? 0 : 0.1), { env: { KUGEL_PART: "dinner" } }),
+  dishes: on("kugel", "wash", 3.4, s => push(s, s.tall ? 0 : 0.18, s.tall ? 0.02 : 0.2, 3.4, 0, s.tall ? 0 : -0.1), { env: { KUGEL_PART: "cellar" } }),
+  inch: when("oneinch", `ctx.oneinch.debug.Inside.I.st && ctx.oneinch.debug.Inside.I.st.x > 0.02`, 3.6, game),
+  flip: when("handskinds", `(h => h && h.p > 0.8)(ctx.hands.debug.THINGS.values().next().value)`, 3.6, s => push(s, s.tall ? 0.2 : 1.6, s.tall ? 0.5 : 2.2, 3.6, 0, s.tall ? -0.9 : -0.4), { env: { HK: "flipped" }, after: async s => { await s.g(noon); await bare(s); } }),
+  // (which line lies under the glass is ours to choose: it is one of the page's own)
+  print2: { dur: 3.4, get open() { process.env.INSURE_SHOTS = "1"; return BT.openOf("insure"); }, async setup(s) { await BT.until(s, "insure", "insure-page1-up"); await s.L(`import("/3d/js/features/insure/window2.js").then(W => { const st = W.PP.mode, L = st.d.lines, i = Math.min(4, L.length - 1); L[i][1] = "Kugel is not a safety device."; L[i - 2] && (L[i - 2][1] = "A goose is not a witness."); st.to = i - 2; window.__p2 = { st, i }; return 1; })`); await s.frames(40); await bare(s); await SHOTS.K.H.upd(s, `__p2.st.to = t < 1.0 ? __p2.i - 2 : __p2.i`); await push(s, s.tall ? 0.05 : 0.02, s.tall ? 0.1 : 0.12, 3.4, 0, s.tall ? 0 : -0.05); } },
+  // ── the game nobody asked for ──
+  bkwalk: { dur: 3.6, get open() { return BT.openOf("bankplay"); }, async setup(s) { await BT.driven(s, "bankplay", `ctx.heist.debug.play.p && ctx.heist.debug.play.p.t > 0.4`, { hold: true }); await quiet(s);
+    console.log("    bank", await s.g(`(() => { const r = window.__interiors.room, h = r.hots.find(h => h.id === "vault" || h.id === "jDial"), o = r.lulu.obj.position; T.v = { x: h.x, z: h.z }; T.o = { x: o.x, z: o.z }; return JSON.stringify([o, h.x, h.z, r.bounds]); })()`));
+    const k = s.tall ? 66 : 54; await s.g(`(() => { const a = T.o, b = T.v, d = Math.hypot(b.x - a.x, b.z - a.z), u = [(b.x - a.x) / d, (b.z - a.z) / d], o = window.__interiors.room.lulu.obj; o.rotation.y = Math.atan2(u[0], u[1]); T.cam = t => { const e = Math.min(1, t / 3.6), q = e * e * (3 - 2 * e), m = -2.0 + q * 1.5, sd = 0.55; return { p: [a.x + u[0] * m + u[1] * sd, 1.95, a.z + u[1] * m - u[0] * sd], l: [b.x, 1.5, b.z], f: ${k}, r: 0 }; }; return 1; })()`); } },
+  bkdial: when("bankplay", `ctx.heist.debug.play.p && ctx.heist.debug.play.p.act === "dial" && ctx.heist.debug.play.p.dial.found >= 1`, 4, game),
+  bkopen: when("bankplay", `ctx.heist.debug.play.p && ctx.heist.debug.play.p.act === "pull" && ctx.heist.debug.play.p.door.pull > 0.5`, 5, game),
+  fedsmen: by("feds", "walkup", 3.4, s => two(s, mv(3.4, { p: [1.5, 0.9, 3.6], l: [0, 1.35, -0.4], f: 46 }, { p: [0.9, 0.95, 2.7], l: [0, 1.4, -0.4], f: 44 }), mv(3.4, { p: [1.0, 1.0, 3.3], l: [0, 1.5, -0.4], f: 60 }, { p: [0.6, 1.0, 2.7], l: [0, 1.5, -0.4], f: 60 }), `() => { const A = ctx.feds.debug.office.A.two, a = A[0].p.obj, b = A[1].p.obj; return { x: (a.position.x + b.position.x) / 2, y: 0, z: (a.position.z + b.position.z) / 2, h: a.rotation.y }; }`), { env: { FEDS_PART: "visit" }, after: async s => { await bare(s); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), 1)`); await s.frames(4); } }),
+  hitphoto: said("vanishroom", "print", 3.4),
+  corn: by("gone", "corn", 4, s => two(s, mv(3.4, { p: [1.3, 1.7, 4.0], l: [0, 1.3, 0], f: 48 }, { p: [0.7, 1.7, 3.2], l: [0, 1.35, 0], f: 46 }), mv(3.4, { p: [0.9, 1.7, 4.4], l: [0, 1.5, 0], f: 56 }, { p: [0.5, 1.7, 3.6], l: [0, 1.5, 0], f: 54 }), `(() => { const o = ctx.gone.debug.V.up["tlv-corn"].folk[0].p.obj, q = { x: o.position.x, y: 0, z: o.position.z, h: o.rotation.y }; return () => q; })()`), { after: async s => { await s.g(noon); await bare(s); await s.g(`(() => { const o = ctx.gone.debug.V.up["tlv-corn"].folk[0].p, F = ctx.foot.debug.F, h = o.obj.rotation.y, x = o.obj.position.x + Math.sin(h) * 1.2 - Math.cos(h) * 2.2, z = o.obj.position.z + Math.cos(h) * 1.2 + Math.sin(h) * 2.2; F.pos.set(x, F.pos.y, z); F.lulu.obj.position.set(x, F.pos.y, z); F.h = Math.atan2(o.obj.position.x - x, o.obj.position.z - z); F.lulu.obj.rotation.y = F.h; T.wv = o; return 1; })()`); await SHOTS.K.H.upd(s, `if (!T.w0 && t > 1.2) { T.w0 = 1; T.wv.act && T.wv.act("wave"); }`); await s.frames(20); } }),
+  board: by("nudnikcaught", "payoff-sideways", 2.4, s => push(s, s.tall ? 3.5 : 1.5, s.tall ? 4.6 : 3.2, 2.4), { after: bare }),
+  hgtable: by("hungryshots", /hg-table00/, 3.6, s => push(s, 0, 4.2, 3.6), HG("table")),
+  hgsoup: by("hungryshots", /hg-soup05/, 3.6, game, HG("soup")),
+  hgpoint: by("hungryshots", /hg-point05/, 3.6, game, HG("point")),
+  hgcarry: on("hungryshots", /hg-carry06/, 4, game, HG("carry")),
+  hgforks: by("hungryshots", /hg-forks05/, 3.6, s => push(s, s.tall ? 0.1 : 0.4, s.tall ? 0.5 : 0.9, 3.6, 0, s.tall ? -0.3 : 0), HG("forks")),
+  hgduck: { dur: 3.4, get open() { Object.assign(process.env, HG("truth").env); return BT.openOf("hungryshots"); }, async setup(s) { await BT.until(s, "hungryshots", /hg-truth04/); await quiet(s); await push(s, 0.1, 0.5, 3.4); } },
+  hgcake: by("hungryshots", /hg-truth26/, 4, game, HG("truth")),
+};
+for (const k in B) Object.defineProperty(SHOTS, k, { enumerable: true, configurable: true, value: B[k] });
+module.exports = SHOTS;
