@@ -8,7 +8,7 @@ export const T = {
     baitFrom: 2,                                                         // this much in her computer → one of the ads is the Bureau's
     price: { name: 90, plain: 35, addr: 80 },
     // a name that isn't hers: the chance that nobody looks twice. q: how straight she pressed it (0…1) · wear: a time it was shown
-    pass: { base: 0.18, q: 0.5, plain: -0.16, wear: 0.1, lo: 0.05, hi: 0.72 },
+    pass: { chin: 0.12, base: 0.18, q: 0.5, plain: -0.16, wear: 0.1, lo: 0.05, hi: 0.72 },
     blame: 0.22,                                                         // the Line Office: "it was somebody else", with a card that says so
     addr: { p: [0.75, 0.5, 0.3], wait: 0.9, write: 0.35, know: 0.12 },   // the agents go to the mailbox first · how many days it buys
     cold: 6 * DAY,                                                       // how long the street remembers a flower
@@ -26,12 +26,12 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function dice(S) { let x = ((S.seed | 0) ^ Math.imul(S.n = (S.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 export const h01 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", boss: "", nud: "", drive: 0, paid: 0 });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", spare: 0, boss: "", nud: "", drive: 0, paid: 0 });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = obj(s) ? s : {};
     for (const k of ["t", "n", "hall", "addrs", "helped", "cold", "owes"]) b[k] = Math.max(0, num(o[k])); b.seed = num(o.seed, b.seed) | 0; b.asked = num(o.asked, -1e9);
-    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.nud = str(o.nud, 12); b.drive = o.drive ? 1 : 0; b.paid = Math.max(0, num(o.paid));
+    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.spare = o.spare ? 1 : 0; b.nud = str(o.nud, 12); b.drive = o.drive ? 1 : 0; b.paid = Math.max(0, num(o.paid));
     if (obj(o.looks)) for (const k of Object.keys(o.looks).slice(-T.looks)) { const r = o.looks[k]; if (obj(r)) b.looks[str(k, 40)] = { n: clamp(num(r.n, 1), 1, 99), t: clamp(num(r.t), 0, b.t), fam: str(r.fam, 40), hit: r.hit ? 1 : 0 }; }
     if (obj(o.meet) && o.meet.id) b.meet = { id: str(o.meet.id, 20), t: num(o.meet.t), v: str(o.meet.v, 20) };
     if (obj(o.done)) for (const k of Object.keys(o.done).slice(-40)) b.done[k] = num(o.done[k]);
@@ -64,7 +64,7 @@ export function page(S, rows, evidence = 0) {
 
 // ── a name on a card ──
 /** The chance that it passes. c: { q, used, plain } */
-export const passP = c => clamp(T.pass.base + T.pass.q * clamp(num(c.q), 0, 1) + (c.plain ? T.pass.plain : 0) - T.pass.wear * num(c.used), T.pass.lo, T.pass.hi);
+export const passP = (c, chin = 0) => clamp(T.pass.base + T.pass.q * clamp(num(c.q), 0, 1) + (c.plain ? T.pass.plain : 0) + (chin ? T.pass.chin : 0) - T.pass.wear * num(c.used), T.pass.lo, T.pass.hi);
 export const card = S => (S.name ? { q: S.name.q, used: S.name.used, plain: !!nameOf(S.name.id).plain, name: nameOf(S.name.id).name } : null);
 /** Shown once more. ok: it passed. A card that didn't pass is gone. */
 export function shown(S, ok) { if (!S.name) return; if (ok) S.name.used++; else S.name = null; }

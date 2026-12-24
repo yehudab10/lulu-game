@@ -14,7 +14,7 @@ simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kug
 simple("swain", () => ctx.hungry && ctx.hungry.on && !ctx.hungry.cur && !ctx.hungry.last);
 ad({ id: "x_collar", dark: 1, head: ADS.collar.head, body: ADS.collar.body, get sign() { return ADS.collar.sign(corner() || "somewhere"); }, when: () => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.offer && corner()), go: () => { safe(() => { const c = ctx.vanish.debug.CORNERS[ctx.vanish.debug.S.offer.corner % ctx.vanish.debug.CORNERS.length]; if (Number.isFinite(c.x)) { ctx.pins.add({ id: "weave:collar", name: "Somebody with his collar up", icon: "🧥", cat: "town", town: "midwood", local: [c.x, c.z], sub: "whisper" }); ping("weave:collar"); } }); return ADS.collar.say; } });
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
-ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { S.chin = ""; saveSoon(); return ADS.chin.say; } });
+ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { const v = S.name && !S.spare; S.chin = ""; if (v) S.spare = 1; saveSoon(); return v ? ADS.chin.take : ADS.chin.say; } });
 
 simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.owned && kase() && size() >= 2, false));
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });

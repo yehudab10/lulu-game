@@ -8,7 +8,7 @@ export const ADS = {
 /** Somebody noticed what the Nudnik did (by its target; the coordinator: no gate, no garage door). */
     nudnik: { meter: ["TO WHOEVER SPOKE TO MY METER", "It gave me the time back. An hour and ten minutes. I didn't know what to do with it. I sat in the car."], vend: ["ABOUT SHLOIMY'S MACHINE", "It says thank you now. It didn't use to say thank you. My husband gets his pretzels there twice a day, for the company."], board: ["ABOUT THE BILLBOARD", "It looked at me. I waved. It was nice. Please leave it like that."],
         therm: ["IT IS SO WARM IN KUMQUAT", "I went in to look at a phone. I stayed for supper. Whoever did that: my mother is ninety, does it also work at her place?"], cam: ["THE SPEED CAMERA IS IN LOVE", "With a pigeon. I drove by eleven times to look. It never looked at me once."], payroll: ["WHO IS STEVE?", "He gets paid every week at the paving company. Nobody has met him. He sent a card."], sign: "A neighbor", say: "“It was YOU? I'm not telling. Do my mother's.”" },
-    chin: { head: "FOUND: ONE CHIN", body: n => `It used to be ${n}'s. Nobody asked for the new one either.`, sign: "Will trade for eyebrows", say: "“Too late. It answers to its own name now.”" },
+    chin: { head: "FOUND: ONE CHIN", body: n => `It used to be ${n}'s. Nobody asked for the new one either.`, sign: "Will trade for eyebrows", say: "“Too late. It answers to its own name now.”", take: "“Take it. It goes with a card that isn't yours. Hold it on with your thumb.”" },
 };
 /** Who else has been looking at her on EVERYBODY. */
 export const LOOK = {
