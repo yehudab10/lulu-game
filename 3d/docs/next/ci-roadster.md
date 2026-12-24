@@ -37,7 +37,18 @@ wedge, open on top (her sheitel didn't fit under the roof), ten brass nozzles, a
 - The body is a KIT (`car.js › KITS.luftmensch`) that swaps the convertible's body and wheels: every place that draws her car gets it.
 - Price 240,000 (the dearest car until now: 38,000; the best honest hour in the benchmark: about 2,100).
 
+- A bad landing costs a heart (so a dent), never coins. No daily limit anywhere: the tank, the cops and the ground limit her.
+- Nothing about it can be sold back or traded in (no dealer buys cars), so there is no way round to coins.
+
 ## Steps
 
-1. The car, the flying, the law, two ways to get it (the broom · the crate), papers at City Hall, the talk of the town.
-2. The show-floor heist, the launch evening, the closed field where it may fly.
+1. **Built 2026-12-24, ON:** the car, the flying, the law, two ways to get it (the broom 240,000 · the crate 150,000 + a tank + ten nozzles), papers at City Hall
+   (honest: 3 stamps, 60,000 · a boat 1,800, a helicopter 5,200, a lawnmower 700), what people say (`connect/tales.js`, `standing.js`, Sal, Hoch, Ima), friends see it fly.
+2. **Next:** the show-floor prototype (a real job with a way to fail), the launch evening for people with too much money, a closed field where it may fly.
+
+## Not done / know this
+
+- The insurance man only has a line; there is no policy for it. The raid, thieves and the impound treat it like any dear car (no scene of its own).
+- On a phone held sideways LIFT sits over HONK, where NITRO was: one thumb can't hold GAS and LIFT. Up there the car keeps its speed, so it flies, but a bigger LIFT is worth trying on a real phone.
+- About 10 draws more than the convertible (the body has more kinds of paint) and about 8,000 triangles fewer, on LOW, same spot.
+- Never heard or felt on a real device: the sound, the rumble, the DualSense triggers were only written.
