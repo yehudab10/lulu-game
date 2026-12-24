@@ -5010,6 +5010,8 @@ off (`?sherut=0`, or a test page without `sherut`) = the old card.
 - **Outside** (`outside.js`): each kind of thing is one instanced draw that wraps round; what comes up ahead belongs to the land she's coming into. ~45 draws in
   all (a street in Tel Aviv: 100+). To add a land: a row in `LANDS`, its things in `KINDS`, what glows at night in `LIT`.
 - **The tenth passenger** (`street.js`): every other ride from a street by day; three people stand about, each holding what they're known by.
+- **Shabbos / Yom Tov** (`ctx.sherut.rest()`, Israel's clock): no ride, no fare, no tenth passenger, no "different driver". `quiet(from, to)` = one short card (`transit(…, "stars")`), then she's there. Whatever drives in Israel asks `rest()` first; tests force it with `ctx.sherut.debug.R.force.rest`.
+- Asleep: `nap.js` shuts her eyes (both dolls), `cabin.js › shoulder` sits a neighbor beside her; `keepClear` keeps bubbles off the HUD's corners.
 - Coins: a sink. 25 paid; three people's change all right = 5 of them back, never more than she paid. Tests `sherut`, `sherutfriends`.
 
 ## Kilometer 101 (`features/km101/`, roadmap 110, `ci/il-road`)

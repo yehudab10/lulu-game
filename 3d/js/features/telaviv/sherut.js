@@ -6,7 +6,7 @@ import { ctx } from "../../core/ctx.js";
 import { choose } from "../../core/dialog.js";
 import { PL, toWorld } from "../town/plan.js";
 import { Parts, mats } from "../jerusalem/geo.js";
-import { minibus } from "../sherut/model.js";
+import { minibus, cover } from "../sherut/model.js";
 import { Boards } from "./signs.js";
 import { boardAtlas } from "./streets.js";
 import { INTERCITY } from "../abroad/data.js";
@@ -48,7 +48,9 @@ export function buildStop(id) {
             const w = toWorld(S.bus.x, S.bus.z + dz, {});
             cols.push(ctx.town.addCollider({ x: w.x, z: w.z, r: 1.15, kind: "sherut" }));
         }
-        return { meshes, boards, cols };
+        // (ci/il-road: under its cover on Shabbos + Yom Tov, nobody at the wheel)
+        const Cv = new Parts(); cover(Cv, S.bus.x, S.bus.z); const cloth = Cv.build(group, mats()), resting = () => !!(ctx.sherut && ctx.sherut.on && ctx.sherut.rest()); for (const m of cloth) m.visible = resting(); let k = 0;
+        return { meshes, boards, cols, cloth, tick() { if (k++ % 30) return; const v = resting(); for (const m of cloth) if (m.visible !== v) m.visible = v; } };
     };
 }
 

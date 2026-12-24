@@ -42,5 +42,8 @@ module.exports = {
     // the bench, five times on and off the road: nothing left behind
     const mem = []; for (let i = 0; i < 5; i++) { await g(`(ctx.rental.S.out = { s: 4300, dir: 1, gas: 1, hits: 0, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "road", gone: true }, ${X}.road(), true)`); if (!await driving()) return; await t.frames(6); mem.push(await g(`[ctx.renderer.info.memory.geometries, ctx.renderer.info.memory.textures]`)); await g(`(${X}.stop(), 1)`); await t.frames(3); }
     t.check("five times on and off the road: nothing left behind", mem[4][0] - mem[1][0] <= 4 && mem[4][1] - mem[1][1] <= 3, JSON.stringify(mem));
+    // Shabbos comes in while she's on the road: the car stops where it is, the day passes at Kilometer 101; it can't be driven or filled, nothing is paid
+    await g(`(ctx.rental.S.out = { s: 1500, dir: 1, gas: 0.5, hits: 0, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "road", gone: true }, ${X}.road(), true)`); if (!await driving()) return; const c9 = await coins(); await g(`(ctx.sherut.debug.R.force.rest = true, ctx.km101.debug.X.shut = null, 1)`); if (!await room("km101")) return; await t.frames(10);
+    t.check("Shabbos on the road: a quiet card, Kilometer 101, nothing paid", await coins() === c9 && await g(`ctx.abroad.at`) === "km101" && await g(`${R}.data.closed && !${R}.hots.find(h => h.id === "pump").enabled(${R}) && !ctx.rental.choice()`)); await g(`(ctx.sherut.debug.R.force.rest = null, ctx.km101.debug.X.shut = false, ${R}.opts.exit = () => 0, ${R}.leave(), 1)`); await t.frames(30);
   },
 };

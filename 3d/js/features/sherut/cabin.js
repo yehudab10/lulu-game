@@ -14,16 +14,16 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { Outside } from "./outside.js";
 import { minibus } from "./model.js";
-import { ROOM, FARE, RIDE, DRIVER as SHABTAI, DRIVER7, PEOPLE, L, GAGS } from "./data.js";
+import { shutEyes } from "./nap.js";
+import { ROOM, FARE, RIDE, DRIVER, PEOPLE, L, GAGS } from "./data.js";
 import { SCENES } from "./scenes.js";
 
 export const S = store("sherut", { n: 0, naps: 0, mem: {}, like: {}, seen: {} });
 /** The ride she's on: { key, seed, from, to, name, lands, time, pay, t0, tenth, landed(): the far end is up, off(): she's there }. */
 export const R = { cur: null, rt: null, force: {}, log: [] };
 SHARED[ROOM] = () => (R.cur ? R.cur.key : null);
-/** Who is at the wheel now. */
-export const driver = () => (ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() ? DRIVER7 : SHABTAI);
-let DRIVER = SHABTAI;
+/** Shabbos or Yom Tov, by Israel's clock: nobody drives and nothing is paid (the coordinator, 2026-12-24). */
+export function rest() { if (R.force.rest != null) return R.force.rest; const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
 const pick = a => a[Math.floor(Math.random() * a.length)], STOP = { nap: true };
 const h01 = key => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 
@@ -108,7 +108,7 @@ function build(rt) {
     const n = (ctx.atmos && ctx.atmos.night) || 0; Object.assign(d, { t: Math.max(0, C.t || 0), time: C.time, k: n, v: 0, shot: "", said: 0, quiet: 0, nap: false, done: false, busy: 0, low });
     d.solid = rt.own(mats().solid.clone());
     const dusk = 1 - Math.abs(n - 0.4) / 0.4; set.hemi.color.set(n > 0.45 ? "#FFE8C4" : "#FFF8EA"); set.hemi.groundColor.set("#C9BCA0"); set.hemi.intensity = n > 0.45 ? 1.25 : 1.75; set.sun.intensity = n > 0.45 ? 0.25 : 1.5; set.sun.color.set(dusk > 0.3 && n < 0.8 ? "#FFC48A" : "#FFF2DA"); set.sun.position.set(9, 10, 3); set.sun.castShadow = false;
-    DRIVER = driver(); van(rt);
+    van(rt); keepClear(rt);
     d.out = new Outside(rt, { lands: C.lands, k: n, dusk: Math.max(0, dusk), low, seed: Math.floor(h01(C.key) * 90000) });
     // the van from the street: only in the picture from outside
     { const A = new Parts(); minibus(A, 0, 0, 0); const g = new THREE.Group(); for (const m of A.build(g, mats())) rt.own(m.geometry); g.position.y = -0.62; g.visible = false; rt.set.add(g); d.van = g; }
@@ -153,7 +153,7 @@ async function script(rt) {
     const d = rt.data, C = R.cur, until = async u => { while (d.t / d.time < u) await pause(rt, 0.25); };
     d.time = C.time; d.busy = 0; await Promise.resolve();
     shot(d, "road"); await pause(rt, 3.4); shot(d, "her");
-    await line(rt, "driver", DRIVER.start || pick(L.start[C.from] || L.start.any));
+    await line(rt, "driver", pick(L.start[C.from] || L.start.any));
     if (C.tenth && rt.byId[C.tenth]) await line(rt, C.tenth, PEOPLE[C.tenth].go);
     // somebody remembers her
     const old = d.ids.filter(id => S.mem[id] && id !== C.tenth); if (S.mem.driver) old.push("driver");
@@ -226,7 +226,25 @@ async function fares(rt) {
 }
 
 // ── 😴 ──
-export function nap(rt = R.rt) { const d = rt && rt.data; if (!d || d.nap || d.done) return false; d.nap = true; S.naps++; saveSoon(); shot(d, "sleep"); if (rt.bubbles) rt.bubbles.clear(); rt.bubble(pick(L.napping), rt.lulu.obj, 3, { hold: true }); emit("sherut:nap", {}); return true; }
+export function nap(rt = R.rt) { const d = rt && rt.data; if (!d || d.nap || d.done) return false; d.nap = true; S.naps++; saveSoon(); shot(d, "sleep"); shoulder(rt); if (rt.bubbles) rt.bubbles.clear(); rt.bubble(pick(L.napping), rt.lulu.obj, 3, { hold: true }); emit("sherut:nap", {}); return true; }
+
+/** Whoever sat across the aisle slides over to the seat beside her: that's the shoulder she sleeps on (not when a friend sits there). */
+function shoulder(rt) {
+    const d = rt.data, s = PLACES[1], q = rt.byId[d.ids[0]], M = ctx.together && ctx.together.mates ? ctx.together.mates() : []; if (!q || d.seat.x !== PLACES[0].x || M.some(m => Math.abs(m.x - s.x) < 0.3 && Math.abs(m.z - s.z) < 0.35)) return;
+    d.beside = q.id; q.seat = s; q.p.obj.position.set(s.x, 0, s.z); if (q.item) q.item.position.set(s.x, SEAT + 0.15, s.z + 0.3); if (d.cake) d.cake.visible = false;
+}
+/** Asleep: her eyes shut, her head down and over toward the shoulder; awake, all of it back. */
+function sleep(rt, dt) {
+    const d = rt.data, o = rt.lulu.obj, on = d.nap || d.dozing; d.sink = (d.sink || 0) + ((on ? 1 : 0) - (d.sink || 0)) * Math.min(1, dt * 2.6); if (!on && !d.asleep) return;
+    d.asleep = shutEyes(rt.lulu, on, x => rt.own(x)); const br = Math.sin(d.t * 0.35) * 0.012; o.rotation.z = d.sink * ((d.beside ? 0.17 : 0.06) + br); o.rotation.x = d.sink * 0.1; if (!on) { o.rotation.z = o.rotation.x = 0; }
+}
+/** What people say never lies under the hearts, the coins or the phone: past the room's own rule, a bubble that still touches a corner slides sideways off it. */
+function keepClear(rt) {
+    const B = rt.bubbles, up = B.update.bind(B), X = new THREE.Vector3(); let k = 0, rects = []; B.update = dt => {
+        up(dt); const cam = rt.set.camera, box = r => { return r && r.width > 4 ? { x0: r.left / innerWidth * 2 - 1, x1: r.right / innerWidth * 2 - 1, y0: 1 - r.bottom / innerHeight * 2, y1: 1 - r.top / innerHeight * 2 } : null; };
+        if (k++ % 10 === 0) rects = H.hudRects().slice().map(box).filter(Boolean); const H1 = rects; for (const b of B.list) { for (const h of H1) { const q = B.box(b, cam); if (!q || q.x1 < h.x0 || q.x0 > h.x1 || q.y1 < h.y0 || q.y0 > h.y1) continue; const left = h.x0 + h.x1 < 0, by = left ? h.x1 + 0.03 - q.x0 : h.x0 - 0.03 - q.x1; X.setFromMatrixColumn(cam.matrixWorld, 0); b.sp.position.addScaledVector(X, by * q.hh * cam.aspect); } }
+    };
+}
 
 // ── the lens ──
 const E = new THREE.Vector3(), A = new THREE.Vector3(), P0 = new THREE.Vector3(), A0 = new THREE.Vector3(), _v = new THREE.Vector3();
@@ -240,7 +258,7 @@ function view(d, rt, tall) {
         case "bus": return [0.02, 1.62, 2.35, 0.08, 1.0, -0.6, tall ? 80 : 62];
         case "out": return [s.x - 0.95, 1.5, s.z - 0.62, s.x + 0.9, 1.22, s.z + 0.72, tall ? 74 : 62];
         case "right": return [0.32, 1.52, s.z - 0.55, -1.3, 1.16, s.z + 0.95, tall ? 76 : 64];
-        case "sleep": return [s.x - 0.72, 1.42, s.z + 0.92, s.x - 0.02, 1.02, s.z, tall ? 58 : 48];
+        case "sleep": return tall ? [s.x - 0.42, 1.5, s.z + 1.62, s.x - 0.3, 1.0, s.z, 62] : [s.x - 0.42, 1.5, s.z + 1.42, s.x - 0.24, 1.3, s.z, 58];
         default: return [-0.26, 1.54, s.z + (tall ? 1.5 : 1.28), s.x + (tall ? -0.12 : 0.08), 1.08, s.z - 0.1, tall ? 66 : 54];
     }
 }
@@ -258,7 +276,7 @@ function lens(rt, dt, snap) {
     // inside or outside; whoever sits right at the lens isn't in the picture
     if (d.van.visible !== out) { d.van.visible = out; for (const o of d.inside) if (o) o.visible = !out; }
     if (rt.root) rt.root.visible = false;
-    for (const q of [...rt.people, { p: rt.lulu, seat: d.seat, me: true }]) { const o = q.p.obj, near = !out && q.id !== d.whoId && Math.hypot(o.position.x - E.x, o.position.z + 0.05 - E.z) < 0.86; const vis = !out && !near && !q.gone; if (o.visible !== vis) o.visible = vis; if (q.item && q.item.visible !== vis) q.item.visible = vis; }
+    for (const q of [...rt.people, { p: rt.lulu, seat: d.seat, me: true }]) { const o = q.p.obj, near = !out && q.id !== d.whoId && !(d.shot === "sleep" && (q.me || q.id === d.beside)) && Math.hypot(o.position.x - E.x, o.position.z + 0.05 - E.z) < 0.86; const vis = !out && !near && !q.gone; if (o.visible !== vis) o.visible = vis; if (q.item && q.item.visible !== vis) q.item.visible = vis; }
     return true;
 }
 
@@ -272,11 +290,11 @@ function tick(rt, dt) {
     if (!talk && !(d.busy && u > 0.93) && !(u >= 1)) d.t += dt * (d.nap ? RIDE.nap : 1) * (R.force.clock || 1);
     const going = d.done ? 0 : u < 0.95 ? 1 : 0.45; d.v += (going - d.v) * Math.min(1, dt * (d.nap ? 3 : 0.8)); d.out.tick(dt, 24 * d.v * (d.nap ? 2.2 : 1), Math.min(1, u));
     d.wheel.rotation.z = Math.sin(d.t * 0.9) * 0.22; d.dog.rotation.x = Math.sin(d.t * 5.2) * 0.22 * d.v; d.dog.rotation.z = Math.sin(d.t * 3.3) * 0.1 * d.v;
-    post(rt); if (d.nap) rt.luluPose = { sit: true };
+    post(rt); sleep(rt, dt); if (d.nap) rt.luluPose = { sit: true };
     // a friend's seat: whoever / whatever was there makes room; she slides along if hers is taken
     if ((d.mateT = (d.mateT || 0) - dt) < 0) {
         d.mateT = 0.5; const M = ctx.together && ctx.together.mates ? ctx.together.mates() : [], on = s => M.some(m => Math.abs(m.x - s.x) < 0.3 && Math.abs(m.z - s.z) < 0.35);
-        if (d.cake) d.cake.visible = !out(d) && !on(PLACES[1]) && d.seat.x !== PLACES[1].x; if (d.sack) d.sack.visible = !out(d) && !on(PLACES[2]);
+        if (d.cake) d.cake.visible = !out(d) && !d.beside && !on(PLACES[1]) && d.seat.x !== PLACES[1].x; if (d.sack) d.sack.visible = !out(d) && !on(PLACES[2]);
         if (on(d.seat) && Math.random() < 0.6) { const f = PLACES.find(s => !on(s)); if (f) { d.seat.x = f.x; d.seat.z = f.z; } }
     }
     if (!d.done && u >= 1 && d.ready && !talk && !d.busy && (d.over || d.nap || u > 1.2)) arrive(rt);
@@ -289,5 +307,5 @@ async function arrive(rt) {
 defineInterior({
     id: ROOM, name: "the sherut", short: "the sherut", emoji: "🚐", title: "🚐 THE SHERUT", tagline: () => (R.cur ? "next stop: " + R.cur.name : ""),
     model: "homesKit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "day", sky: "#CBE6F3", cam: { fixed: true }, noWalkOut: true, sharedLife: false, needs: () => !!R.cur,
-    build(rt) { try { rt.root.visible = false; build(rt); } catch (e) { console.error("[sherut] build", e); } }, tick, luluPost: post, dispose(rt) { if (R.rt === rt) R.rt = null; },
+    build(rt) { try { rt.root.visible = false; build(rt); } catch (e) { console.error("[sherut] build", e); } }, tick, luluPost: post, dispose(rt) { if (R.rt === rt) R.rt = null; if (rt.lulu) { shutEyes(rt.lulu, false); rt.lulu.obj.rotation.set(0, 0, 0); } },
 });

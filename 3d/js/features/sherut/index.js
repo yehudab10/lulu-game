@@ -7,17 +7,18 @@
 //  The ways in stay features/abroad's: intercity(to), sherut() (→ Ben Gurion), the kerb at Ben Gurion → each calls ctx.sherut.ride().
 //
 //  ctx.sherut = { on, go(to), ask(name?), stop({ id, name, emoji, line, land, secs, near, go | at, start, fare }), stops(), ride(o), label(), riding, debug }
-//  Events: sherut:ride { phase: "on" | "off", from, to } · sherut:scene · sherut:side · sherut:fares · sherut:nap · sherut:ten
+//  Events: sherut:ride { phase: "on" | "off", from, to } · sherut:scene · sherut:side · sherut:fares · sherut:nap · sherut:ten · sherut:rest
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
-import { transit, enterRoom, arrive } from "../abroad/kit.js";
+import { transit as card, enterRoom, arrive } from "../abroad/kit.js";
 import { region, S as AB } from "../abroad/region.js";
 import { friends } from "../together/where.js";
-import { SWITCH, ROOM, RIDE, CITY, ROUTES, PEOPLE, L } from "./data.js";
-import { S, R, castOf, newness, nap, deal } from "./cabin.js";
+import { SWITCH, ROOM, RIDE, CITY, ROUTES, PEOPLE, L, REST } from "./data.js";
+import { S, R, castOf, newness, nap, deal, rest } from "./cabin.js";
 import { ask, label, HUNT, drop, streetDebug } from "./street.js";
+const transit = (next, line, sub, hold, mark = "road") => card(next, line, sub, hold, mark);
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams("");
 if (Q.get("sherut") === "0") SWITCH.on = false;
@@ -50,7 +51,7 @@ function someonesVan(from, to, time) {
 }
 /** She's getting on: from → to, what she paid. The van, then that place. → true when it set off */
 function ride({ from, to, pay = 0, tenth = null } = {}) {
-    if (!isOn() || R.cur || !to) return false;
+    if (!isOn() || R.cur || !to) return false; if (rest()) return quiet(from, to);
     const st = STOPS.get(to) || STOPS.get(from), D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false;
     from = from || "telaviv"; const lands = landsOf(from, to), time = st ? st.secs || RIDE.stop : bg || from === "benGurion" ? RIDE.airport : RIDE.city, t10 = tenth || HUNT.got || null;
     const F = someonesVan(from, to, time); let c;
@@ -61,15 +62,20 @@ function ride({ from, to, pay = 0, tenth = null } = {}) {
     transit(() => { Promise.resolve(enterRoom(ROOM, { exit: off })).then(ok => { if (ok === false && R.cur) off(); }); }, `🚐 → ${R.cur.name}`, L.card.on, 0.7);
     return true;
 }
+/** Shabbos, Yom Tov: a short quiet card, and she is where she wanted to be. Free. */
+function quiet(from, to) {
+    const D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false; drop(); const [a, b] = REST.card[ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() || R.force.rest ? "shabbos" : "yomtov"]; emit("sherut:rest", { from, to });
+    transit(() => { if (bg) return void enterRoom("benGurion", { exit: () => { } }); arrive(() => D.go()).then(ok => { if (!ok) ctx.abroad.startAbroad(); }); }, a, b, 3.4, "stars"); return true;
+}
 function off() {
     const C = R.cur; if (!C) return; R.cur = null;
     const there = () => { emit("sherut:ride", { phase: "off", from: C.from, to: C.to }); };
-    if (C.to === "benGurion") return transit(() => { enterRoom("benGurion", { exit: () => { } }); there(); }, `✈️ ${C.name}`, L.card.off, 0.5);
+    if (C.to === "benGurion") return transit(() => { enterRoom("benGurion", { exit: () => { } }); there(); }, `✈️ ${C.name}`, L.card.off, 0.5, "");
     const D = (ctx.abroad.destinations() || []).find(q => q.id === C.to);
     transit(() => arrive(() => D.go()).then(ok => {
         if (!ok) return void ctx.abroad.startAbroad(); there();
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, pick(C.slept ? L.woke.any : L.out), 3);
-    }), `${(D && D.emoji) || "🚐"} ${C.name}`, L.card.off, 0.5);
+    }), `${(D && D.emoji) || "🚐"} ${C.name}`, L.card.off, 0.5, "");
 }
 /** Off to `to` from wherever she is abroad — a street, a place's own scene, a room (she walks out of it first). → true when it set off */
 function go(to) {
@@ -91,6 +97,6 @@ on("title", reset); on("run:start", reset);
 
 ctx.sherut = {
     get on() { return isOn(); }, get riding() { return R.cur ? { from: R.cur.from, to: R.cur.to } : null; },
-    go, stop, stops: () => [...STOPS.values()], ask, label, ride, nameOf,
+    go, stop, rest, stops: () => [...STOPS.values()], ask, label, ride, nameOf,
     debug: { S, R, STOPS, SWITCH, HUNT, street: streetDebug, castOf, newness, nap, deal, landsOf, off },
 };

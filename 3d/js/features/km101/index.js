@@ -28,7 +28,7 @@ import { S, X } from "./state.js";
 
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("km101") === "0") SWITCH.on = false;
 const pick = a => a[Math.floor(Math.random() * a.length)];
-export function shut() { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
+export function shut() { if (X.shut == null && ctx.sherut && ctx.sherut.rest) return ctx.sherut.rest(); const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
 SHARED[ROOM] = () => "101";
 const as = (rt, id) => { const w = WHO[id] || VISITORS[id] || PEOPLE[id]; return { emoji: w.emoji || "💬", color: w.color || w.colors.Top, person: rt.byId[id] }; };
 
@@ -68,7 +68,7 @@ function build(rt) {
     rt.hot({ id: "milk", x: MILK.x + 1.4, z: MILK.z, r: 1.4, who: "mazal", label: "🥛 The Milk", enabled: () => !d.closed, action: milk });
     rt.hot({ id: "tea", x: RUG.x - 1.0, z: RUG.z + 0.7, r: 1.6, who: "salim", label: "🫖 Sit with Salim", enabled: () => !d.C, action: tea });
     rt.hot({ id: "camel", x: CAMEL.x - 0.1, z: CAMEL.z + 1.5, r: 1.6, label: "🐪 Say hello to Madam", enabled: () => !d.C, action: hello });
-    rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: L.van, action: go2 });
+    rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: () => (ctx.sherut && ctx.sherut.rest && ctx.sherut.rest() ? "🕯️ THE VAN IS RESTING" : L.van), action: go2 });
     rt.askLeave = async () => { if (d.C || rt.busy) return; rt.busy = true; try { await go2(rt); } finally { rt.busy = false; } };
     rt.lulu.obj.position.set(VAN.x + 3.2, 0, VAN.z - 3.2); rt.lulu.obj.rotation.y = Math.PI * 0.8;
     if (ctx.rental && ctx.rental.dress101) { try { ctx.rental.dress101(rt); } catch (e) { console.error("[km101] rental", e); } }      // (her rental, parked outside)

@@ -138,7 +138,7 @@ export const PARK = { k101: { s: AT.k101, r: 40, d0: 5.4, d1: 26 }, lot: { s: 4,
 function parkAt(D) { for (const [id, q] of Object.entries(PARK)) if (Math.abs(D.s - q.s) < q.r && D.d > q.d0 && D.d < q.d1) return id; return ""; }
 
 function update(dt, P) {
-    const D = X.D, O = OUT(); if (!D || !O) return; if (D.bench) { D.bench.me.update(dt, { sit: true }); D.benchCam && D.benchCam(); A.updateEngine(0, 0, 0, 0, false, false); if (D.sitT > 0 && (D.sitT -= dt) <= 0) { const r = D.sitR; D.sitR = null; r && r(); } return; } const car = D.car; D.t += dt; if (D.done) { P = {}; }
+    const D = X.D, O = OUT(); if (!D || !O) return; if (!D.done && !D.bench && ctx.sherut && ctx.sherut.rest && ctx.sherut.rest()) { D.done = true; H.prompt(""); ctx.rental.quiet(); return; } if (D.bench) { D.bench.me.update(dt, { sit: true }); D.benchCam && D.benchCam(); A.updateEngine(0, 0, 0, 0, false, false); if (D.sitT > 0 && (D.sitT -= dt) <= 0) { const r = D.sitR; D.sitR = null; r && r(); } return; } const car = D.car; D.t += dt; if (D.done) { P = {}; }
     // the controls, on the game's own handling
     const dry = O.gas <= -GAS.reserve / GAS.tank, ctl = { steer: clamp(input.steer * (save3d.settings.steerSens || 1), -1, 1), throttle: D.done || dry ? 0 : input.throttle, brake: D.done ? 1 : input.brake, hold: D.done || D.hold > 0, handbrake: input.handbrake && !D.done, analog: input.device !== "keyboard", fine: true, pull: CAR.pull };
     if (ctl.brake > 0.1 && car.vF < 0.6 && !D.rev0) { D.stopT = (D.stopT || 0) + dt; if (D.stopT < 0.5) ctl.hold = true; } else D.stopT = ctl.brake > 0.1 ? D.stopT : 0;

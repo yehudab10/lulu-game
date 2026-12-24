@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Parts, mats } from "../jerusalem/geo.js";
 import { camel, carGeo, PAINT, KINDS } from "../sherut/outside.js";
-import { minibus } from "../sherut/model.js";
+import { minibus, cover } from "../sherut/model.js";
 import { sign } from "../wallst/kit.js";
 import { L } from "./data.js";
 
@@ -60,6 +60,7 @@ export function build(rt) {
     for (let i = 0; i < 13; i++) { const a = i / 13 * 6.28 + 0.2, r = 120 + R() * 60; put("mesa", Math.cos(a) * r, Math.sin(a) * r, 1.0 + R() * 0.9, R() * 6); }
     // the van that waits
     const V = new Parts(); minibus(V, 0, 0, 0); for (const l of Object.values(V.lists)) for (const g of l) { g.rotateY(Math.PI / 2); g.translate(VAN.x, 0, VAN.z); } for (const k in V.lists) (A.lists[k] || (A.lists[k] = [])).push(...V.lists[k]);
+    if (rt.data.closed) { const Q1 = new Parts(); cover(Q1, 0, 0); for (const g of Object.values(Q1.lists).flat()) { g.rotateY(Math.PI / 2); g.translate(VAN.x, 0, VAN.z); (A.lists.solid = A.lists.solid || []).push(g); } }
     rt.cols.push({ id: "van", x0: VAN.x - 3.6, x1: VAN.x + 3.9, z0: VAN.z - 1.2, z1: VAN.z + 1.2, on: true });
     const glow = d.glow = rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FF8A45"), emissiveIntensity: 0.7 }));
     own(A.build(root, M)); own(G.build(root, { solid: glow }));

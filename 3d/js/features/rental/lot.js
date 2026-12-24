@@ -54,10 +54,12 @@ function build(rt) {
     void carGeo;
 }
 async function out(rt) { if (S.out && S.out.gone) return desk(rt); if (S.out) { const i = await rt.choose(SHUKI.name, "You've got my key in your hand.", [LOT.keysRow, "Give the key back"], as(rt)); if (rt.disposed || i < 0) return; if (i === 0) return go(rt); refund(rt, S.out.dep); S.out = null; saveSoon(); } X.leave = "city"; rt.leave(); }
-function go(rt) { S.out.gone = true; saveSoon(); X.leave = "drive"; rt.leave(); }
+const resting = async rt => { if (!(ctx.sherut && ctx.sherut.rest && ctx.sherut.rest())) return false; await rt.say(SHUKI.name, "Not today. Today nobody drives and nobody pays. Come, sit. After the stars.", as(rt)); return true; };
+async function go(rt) { if (await resting(rt)) return; S.out.gone = true; saveSoon(); X.leave = "drive"; rt.leave(); }
 function refund(rt, n) { if (n > 0) { wallet.add(n); H.toast(`+${n} 💰`, "gold"); tone(880, 0.12, "triangle", 0.08); } }
 
 async function rent(rt) {
+    if (await resting(rt)) return;
     const P = as(rt), n = SHUKI.name; for (;;) { const i = await rt.choose(n, LOT.hello[S.n ? 1 : 0], LOT.rows(RENT.price, RENT.deposit), P); if (rt.disposed || i < 0 || i === 2) return; if (i === 0) break; await rt.say(n, LOT.wrong[(rt.data.w = (rt.data.w | 0) + 1) % 3], P); if (rt.disposed) return; }
     if (wallet.coins < RENT.price + RENT.deposit) return rt.say(n, LOT.broke, P); rt.pay(RENT.price + RENT.deposit);
     const O = { s: 8, dir: 1, gas: GAS.start, hits: 0, cam: 0, ins: false, dep: RENT.deposit, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "lot", gone: false, t: Date.now() }; S.out = O; S.n++; saveSoon();
@@ -90,7 +92,7 @@ export async function back(rt) {
 export const playT = () => (ctx.guys && ctx.guys.debug && ctx.guys.debug.S && ctx.guys.debug.S.t) || Date.now() / 1000;
 /** Shuki finds scratch forty-two. What she did at the start, whom she knows and what she brought decide what it costs. */
 export async function desk(rt) {
-    const O = S.out, P = as(rt), n = SHUKI.name; if (!O || rt.data.desk) return; rt.data.desk = true; let dep = O.dep, k = O.scr; if (k == null) { k = O.scr = Math.floor(Math.random() * 41); saveSoon(); }
+    const O = S.out, P = as(rt), n = SHUKI.name; if (!O || rt.data.desk || await resting(rt)) return; rt.data.desk = true; let dep = O.dep, k = O.scr; if (k == null) { k = O.scr = Math.floor(Math.random() * 41); saveSoon(); }
     const seen = O.photos.includes(k), rows = [], add = (id, t) => rows.push({ id, t }); if (O.photos.length) add("photo", LOT.deskRows.photo); add("argue", LOT.deskRows.noPhoto); if (K101.milk) add("milk", LOT.deskRows.milk); if (ctx.guys && ctx.guys.on && ctx.guys.drop) add("favor", LOT.deskRows.favor); if (O.camel) add("camel", LOT.deskRows.camel); add("pay", LOT.deskRows.pay(RENT.scratch42));
     let ok = false; for (let guard = 0; guard < 6 && !ok; guard++) {
         const i = await rt.choose(n, LOT.desk(42 + S.wall % 7), rows.map(r => r.t), P); if (rt.disposed) return; const r = rows[Math.max(0, i)] || rows[rows.length - 1];

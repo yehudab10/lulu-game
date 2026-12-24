@@ -7,7 +7,7 @@ export const SHUKI = { name: "Shuki", key: "npcMan", colors: { Top: "#D98A3A", B
 
 export const LOT = {
     title: "SHUKI'S RENTAL", tag: "the car is included",
-    street: "🚗 RENT A CAR FROM SHUKI", shut: "Shabbos. The car rests. It rests all week, but today it's official. Come tomorrow night.", streetAsk: "You want a car? I HAVE a car. It's not here. Come, I'll take you, it's two minutes. It's not two minutes.", streetRows: ["Take me there", "Not now"],
+    street: "🚗 RENT A CAR FROM SHUKI", rest: ["It's a day of rest.", "You left the car where it stood. You sat. You sang. The stars came out."], streetAsk: "You want a car? I HAVE a car. It's not here. Come, I'll take you, it's two minutes. It's not two minutes.", streetRows: ["Take me there", "Not now"],
     hello: ["Welcome! You'll love the car. Don't slam the door. Don't close the door.", "You came back! You liked the car? No? Then why... never mind. Welcome!"],
     out: "You're back! And the CAR is back! Both! Mazal, I won a bet with myself.",
     rows: (p, dep) => [`Rent the car · ${p + dep} 💰<small>${dep} of it is a deposit. You get it back. In theory</small>`, "What's wrong with it?", "Not now"],

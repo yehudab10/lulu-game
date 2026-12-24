@@ -3,6 +3,10 @@
 import { person } from "../jerusalem/geo.js";
 
 /** The minibus: a high yellow box with a dark window band, a sloped nose, wheels, the roof sign (local; nose toward +z). */
+/** Its cover, for Shabbos + Yom Tov: a grey cloth over all of it, tied at the bottom. */
+export function cover(P, x, z) {
+    P.box(2.34, 1.72, 6.5, x, 1.32, z, "#B9B4A6"); P.box(2.2, 0.3, 6.2, x, 2.28, z, "#C4BFB1"); P.box(2.2, 0.95, 1.0, x, 0.92, z + 3.45, "#B9B4A6"); for (const s of [-1, 1]) for (let i = 0; i < 7; i++) P.box(0.07, 1.5, 0.16, x + s * 1.18, 1.25, z - 2.8 + i * 0.94, i % 2 ? "#A8A395" : "#C9C4B6"); P.box(2.4, 0.07, 6.6, x, 0.62, z, "#7E7A6E");
+}
 export function minibus(P, x, z, ry) {
     const c = Math.cos(ry), s = Math.sin(ry);
     const at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
