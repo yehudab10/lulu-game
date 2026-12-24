@@ -64,8 +64,8 @@ async function pop() {
     for (const k of ["hot", "sweet", "carry"]) if (j.got[k] !== "hall") { j.got[k] = "hall"; j.how[k] = 0; } j.crook = 1; saveSoon(); herSay(X.got, 4); log("truck", { caught: 0 });
 }
 export function wire() {
-    for (const k of IDS) spot({ id: "wed:" + k, r: 2.3, pos: () => (W.who[k] && W.who[k].p && !W.who[k].walk ? W.who[k].p.obj.position : null), label: () => "Talk to " + D.things[k].who.name, act: () => thing(k) });
-    spot({ id: "wedBoss", r: 2.4, pos: () => (job() && W.boss && W.boss.p ? W.boss.p.obj.position : null), label: () => { const j = job(); return j && IDS.some(k => /^(arms|car)$/.test(j.got[k])) ? "Bring it in" : j && j.step === "serve" ? "Back to the kitchen" : "Talk to " + askOf("wedding", j ? j.ed : 0).name; }, act: () => (job().step === "serve" ? enterRoom("bjWedding", hall()) : boss()) });
+    for (const k of IDS) spot({ id: "wed:" + k, r: 2.3, person: true, pos: () => (W.who[k] && W.who[k].p && !W.who[k].walk ? W.who[k].p.obj.position : null), label: () => "Talk to " + D.things[k].who.name, act: () => thing(k) });
+    spot({ id: "wedBoss", r: 2.4, person: true, pos: () => (job() && W.boss && W.boss.p ? W.boss.p.obj.position : null), label: () => { const j = job(); return j && IDS.some(k => /^(arms|car)$/.test(j.got[k])) ? "Bring it in" : j && j.step === "serve" ? "Back to the kitchen" : "Talk to " + askOf("wedding", j ? j.ed : 0).name; }, act: () => (job().step === "serve" ? enterRoom("bjWedding", hall()) : boss()) });
     spot({ id: "wedTruck", r: 1.6, first: false, short: "TRUCK", pos: () => (job() && job().step === "get" && !job().truck && W.truck ? W.truck.back : null), label: () => "The caterer's truck", act: pop });
     on("crash", e => { const j = job(); if (!j || j.step !== "get" || ctx.state !== "playing" || !(e && e.impact > 5) || !IDS.some(k => j.got[k] === "car")) return; j.dent++; saveSoon(); try { ctx.banter.say(pick(D.dent)); } catch (x) { /* quiet */ } });
 }

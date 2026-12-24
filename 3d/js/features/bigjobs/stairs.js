@@ -90,10 +90,10 @@ function hang(rt, B, dt) {
 }
 function frame(rt, B, cut = false) {
     const T = tall(); if (B.top === 2) { B.lens.rate = 1.1; B.lens.set(T ? [0.4, FH * 2.5, 21.5] : [0, FH * 3.1, 15.5], [0.3, FH * (T ? 2.45 : 3.1), -1], T ? 52 : 40, cut); return; }
-    if (B.top) { B.lens.rate = 2.4; B.lens.set(T ? [1.0, FH * 4 + 1.7, 9.4] : [1.0, FH * 4 + 1.55, 6.6], [1.0, FH * 4 + 1.25, -0.6], T ? 50 : 42, cut); return; }
+    if (B.top) { B.lens.rate = 2.4; B.lens.set(T ? [1.7, FH * 4 + 1.9, 12.2] : [1.0, FH * 4 + 1.55, 6.6], [T ? 1.7 : 1.0, FH * 4 + (T ? 0.9 : 1.25), -0.6], T ? 50 : 42, cut); return; }
     if (B.talk) { const x = B.talk.x, y = B.talk.y, d = Math.sign(x); B.lens.rate = 3.2; B.lens.set(T ? [x - d * 2.7, y + 1.75, 4.6] : [x - d * 2.9, y + 1.7, 4.2], [x + d * (T ? 0.1 : 0.35), y + (T ? 0.85 : 1.0), -1.4], T ? 50 : 38, cut); return; }        // (from the inner side: past Lulu's shoulder, not through her)
-    if (B.hang) { B.lens.rate = 2.6; B.lens.set(T ? [WX + 0.5, B.y + 1.7, 11.5] : [WX + 0.4, B.y + 1.2, 9.4], [WX + 0.5, B.y + 1.0, 0], T ? 54 : 42, cut); return; }
-    B.lens.rate = 2.6; B.lens.set(T ? [B.x * 0.62, B.y + 2.2, 12.6] : [B.x * 0.45, B.y + 1.9, 9.6], [B.x * 0.62, B.y + (T ? 1.5 : 1.15), 0], T ? 50 : 42, cut);
+    if (B.hang) { B.lens.rate = 2.6; B.lens.set(T ? [WX + 1.2, B.y + 1.9, 16.5] : [WX + 0.4, B.y + 1.2, 9.4], [WX + (T ? 1.2 : 0.5), B.y + (T ? 0.7 : 1.0), 0], T ? 52 : 42, cut); return; }
+    B.lens.rate = 2.6; B.lens.set(T ? [B.x * 0.84, B.y + 2.2, 12.8] : [B.x * 0.45, B.y + 1.9, 9.6], [B.x * (T ? 0.84 : 0.62), B.y + (T ? 1.5 : 1.15), 0], T ? 50 : 42, cut);
 }
 function tick(rt, dt) {
     const B = rt.data.bj; if (!B) return; pose(rt, B, dt); frame(rt, B); B.i += dt;

@@ -1,4 +1,5 @@
 // features/bigjobs/state.js — 💼 her save, the played day, and the small things every part of a big job uses.
+import { HUSH, clearFor } from "../foot/bubbles.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
@@ -34,8 +35,14 @@ export const dist = (p, x, z) => (p ? Math.hypot(p.x - x, p.z - z) : 1e9);
 export const inTown = id => !!(ctx.town && ctx.town.active && !ctx.town.transitioning && ctx.town.id === id);
 
 // ── words ──
-export const herSay = (t, sec = 0) => { try { if (t && ctx.foot && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, t, sec || Math.max(2.2, t.length / 17), { own: true }); } catch (e) { /* not on foot */ } };
-export const heSays = (p, t, sec = 0) => { try { if (p && t) ctx.foot.say(p.obj, t, sec || Math.max(2.6, t.length / 16), { own: true }); } catch (e) { /* not on foot */ } };
+// (one line at a time: the next one takes the last one's place, whoever said it, and hers goes when Lulu has walked off)
+let said = null;
+function show(obj, t, sec, who) { if (said && said.b) said.b.until = 0; clearFor(ctx.foot.obj); const b = ctx.foot.say(obj, t, sec, { own: true }); said = b ? { b, obj, who, end: ctx.time + sec } : null; }
+export const talking = () => !!said && ctx.time < said.end;
+HUSH.push((anchor, own) => !own && talking());          // (idle remarks, hers or a passer-by's, wait till it's been read)
+export function hushFar() { if (!said) return; if (ctx.time > said.end) { said = null; return; } const p = said.obj && said.obj.position; if (said.who === "them" && p && me() && dist(me(), p.x, p.z) > 15) { said.b.until = 0; said = null; } }
+export const herSay = (t, sec = 0) => { try { if (t && ctx.foot && ctx.foot.obj) show(ctx.foot.obj, t, sec || Math.max(2.2, t.length / 17), "her"); } catch (e) { /* not on foot */ } };
+export const heSays = (p, t, sec = 0) => { try { if (p && t) show(p.obj, t, sec || Math.max(2.6, t.length / 16), "them"); } catch (e) { /* not on foot */ } };
 const opts = who => ({ emoji: who.emoji || "💼", color: who.color || "#6D4C41", person: who.p || undefined });
 export const tell = (who, t) => say(who.name, t, opts(who));
 export const ask = (who, t, list) => choose(who.name, t, list, opts(who));
