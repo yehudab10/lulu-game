@@ -13,7 +13,7 @@ import { Film } from "../interiors/filmcam.js";
 import { tone, noise } from "../interiors/fx.js";
 import { babble } from "../broadway/sound.js";
 import { snd } from "../ruckus/sound.js";
-import { ROOM, HOUSE, SWAIN, L, L2, N, KNOWN, byId } from "./data.js";
+import { ROOM, HOUSE, SWAIN, L, L2, N, KNOWN, CAST, CAST2, byId } from "./data.js";
 import * as R from "./rules.js";
 import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low, moveUp } from "./room.js";
 import { cast, alive, sitAt, toParlor, send, peopleTick, bibs, lighter, unthin, SPOTS } from "./people.js";
@@ -22,6 +22,7 @@ import { soup } from "./soup.js";
 import { spoon, slip, own, askedBy, label as spoonLabel } from "./spoon.js";
 import * as E2 from "./evening2.js";
 import { truth } from "./dessert.js";
+import { guest, host } from "./guest.js";
 import { S, note, settle } from "./state.js";
 
 const GONE = "hungry:gone", pick = a => a[Math.floor(Math.random() * a.length)], fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
@@ -57,14 +58,15 @@ function hands(rt, B) {
 // ── the room ──
 function build(rt) {
     if (!S.cur) return; const B = rt.data.hg = { rt, step: S.cur.step, phase: "", trash: [], sp: null, van: null, bibbed: S.cur.step !== "arrive", get fast() { return HG.fast; }, get test() { return HG.test; } }; HG.rt = rt;
-    const T = B.T = buildRoom(rt), gone = S.cur.gone.map(g => g.id); cast(rt, B, gone);
-    for (const g of S.cur.gone) { const c = byId(g.id); T.behind(c); T.candle(g.id, false, false); T.place(g.id, false); T.chair(g.id, { s: 0 }); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
+    const T = B.T = buildRoom(rt), gone = S.cur.gone.map(g => g.id); cast(rt, B, gone, S.cur.side ? CAST2 : undefined); const rowOf = id => (S.cur.side && CAST2.find(c => c.id === id)) || byId(id);
+    if (S.cur.side) for (const c of CAST) if (!CAST2.some(x => x.id === c.id)) { T.chair(c.id, { s: 0 }); T.candle(c.id, false, false); T.place(c.id, false); }
+    for (const g of S.cur.gone) { const c = rowOf(g.id); T.behind(c); T.candle(g.id, false, false); T.place(g.id, false); T.chair(g.id, { s: 0 }); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
     T.doors(0); hots(rt, B); const X = B.X = hands(rt, B); rt.askLeave = () => leaveAsk(rt, B, X); try { A.setMusicMuffle(0.72); } catch (e) { /* no sound */ }
     if (B.step === "arrive") { rt.lulu.obj.position.set(0, 0, -13.0); T.doors(1); } else { rt.lulu.obj.position.set(0, 0, -9.8); }
     rt.hintFirst = false; rt.lock = true; rt.timers.push({ once: true, t: HG.fast ? 0.05 : 0.35, gate: false, fn: () => run(X).catch(e => fail("story", e)) });
 }
 async function run(X) {
-    const F = { arrive, thirteen, soup: soupStep, parlor, spoon: spoonStep, after, second: Y => E2.second(Y, K), carry: Y => E2.carry(Y, K), forks: Y => E2.forks(Y, K), toast: Y => E2.toast(Y, K), last: Y => E2.last(Y, K), truth: Y => truth(Y, K) }; for (;;) { X.ok(); const s = S.cur.step, f = F[s]; if (!f) return; const next = await f(X); if (!next) return; X.step(next); }
+    const F = { arrive, thirteen, soup: soupStep, parlor, spoon: spoonStep, after, second: Y => E2.second(Y, K), carry: Y => E2.carry(Y, K), forks: Y => E2.forks(Y, K), toast: Y => E2.toast(Y, K), last: Y => E2.last(Y, K), truth: Y => truth(Y, K), guest: Y => guest(Y, K), host: Y => host(Y, K) }; for (;;) { X.ok(); const s = S.cur.step, f = F[s]; if (!f) return; const next = await f(X); if (!next) return; X.step(next); }
 }
 
 // ── 🚪 she comes in ──
