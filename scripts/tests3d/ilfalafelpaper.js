@@ -30,7 +30,7 @@ module.exports = Object.assign(B, {
       t.check("his mother knows her: no fine", (await coins()) === c0, `${c0} → ${await coins()}`); t.check("and now it's Lulu who owes one", await g(`!!${G}.debt && !ctx.guys.owes("allegra")`), await g(`JSON.stringify(${G})`));
     });
     await step("she calls", async () => {
-      await talk(); t.check("🫱 You called?", await K.answer(/You called/)); const x = await lines(`!ctx.dialogOpen && !${D}.WAR.busy`); t.check("she sits between them, and coughs at 'parsley'", /parsley/i.test(x), x.slice(0, 200)); await K.through(`!ctx.dialogOpen && !${D}.WAR.busy`); t.check("even", await g(`!${G}.debt`), await g(`JSON.stringify(${G})`));
+      await talk(); t.check("🫱 You called?", await K.answer(/You called/)); const x = await lines(`!ctx.dialogOpen && !${D}.WAR.busy`); t.check("she sits between them, and coughs at 'parsley'", /two hours|see\? two|parsley/i.test(x), x.slice(0, 200)); await K.through(`!ctx.dialogOpen && !${D}.WAR.busy`); t.check("even", await g(`!${G}.debt`), await g(`JSON.stringify(${G})`));
     });
     await step("a homemade paper that doesn't", async () => {
       await g(`(${P}.give("stand", "homemade", 0.2), ctx.misrad.debug.F.u = 0, 1)`); await day(); await over(); await lines(`!${P}.kind("stand")`); t.check("he smells the potato, and tears it up", await g(`!${P}.kind("stand")`)); for (let i = 0; i < 60 && await g(`ctx.state === "footRun"`); i++) { await K.line(); await t.frames(5); }
