@@ -49,7 +49,7 @@ function someonesVan(from, to, time) {
     }
     return null;
 }
-/** She's getting on: from → to, what she paid. The van, then that place. → true when it set off */
+/** She's getting on: from → to, what she paid. Where she's going is where she is from now on (`S.at`), whoever called: a page closed on the way starts there. The van, then that place. → true when it set off */
 function ride({ from, to, pay = 0, tenth = null } = {}) {
     if (!isOn() || R.cur || !to) return false; if (rest()) return quiet(from, to);
     const st = STOPS.get(to) || STOPS.get(from), D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false;
@@ -57,14 +57,14 @@ function ride({ from, to, pay = 0, tenth = null } = {}) {
     const F = someonesVan(from, to, time); let c;
     if (F) c = Object.assign({}, F);
     else { let best = null; for (let i = 0; i < 14; i++) { const seed = String(Math.floor(Math.random() * 1e6)), n = newness(seed, t10, lands); if (!best || n > best.n) best = { seed, n }; } const t0 = now(); c = { seed: best.seed, t0, t: 0, tenth: t10, key: keyOf(from, to, t0, best.seed, t10) }; }
-    drop(); R.cur = Object.assign(c, { from, to, name: nameOf(to), lands, time, pay, landed: () => (bg || STOPS.has(to) || !ctx.town || !ctx.town.towns || !ctx.town.towns[to] ? true : ctx.town.prebuildFar(to, 4)) });
+    drop(); AB.at = to; R.cur = Object.assign(c, { from, to, name: nameOf(to), lands, time, pay, landed: () => (bg || STOPS.has(to) || !ctx.town || !ctx.town.towns || !ctx.town.towns[to] ? true : ctx.town.prebuildFar(to, 4)) });
     S.n++; saveSoon(); emit("sherut:ride", { phase: "on", from, to });
     transit(() => { Promise.resolve(enterRoom(ROOM, { exit: off })).then(ok => { if (ok === false && R.cur) off(); }); }, `🚐 → ${R.cur.name}`, L.card.on, 0.7);
     return true;
 }
 /** Shabbos, Yom Tov: a short quiet card, and she is where she wanted to be. Free. */
 function quiet(from, to) {
-    const D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false; drop(); const [a, b] = REST.card[ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() || R.force.rest ? "shabbos" : "yomtov"]; emit("sherut:rest", { from, to });
+    const D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false; drop(); AB.at = to; saveSoon(); const [a, b] = REST.card[ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() || R.force.rest ? "shabbos" : "yomtov"]; emit("sherut:rest", { from, to });
     transit(() => { if (bg) return void enterRoom("benGurion", { exit: () => { } }); arrive(() => D.go()).then(ok => { if (!ok) ctx.abroad.startAbroad(); }); }, a, b, 3.4, "stars"); return true;
 }
 function off() {
