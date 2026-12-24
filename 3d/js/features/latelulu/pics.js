@@ -7,6 +7,7 @@ import { SKINS, wearBody } from "../../car.js";
 import { buildShip } from "../yacht/hull.js";
 import { SHIPS } from "../yacht/decks.js";
 import { buildHeli } from "../chopper/model.js";
+import { paint } from "../chopper/own.js";
 import { S } from "./index.js";
 
 /** Her car in its paint, standing, nobody in it. */
@@ -19,10 +20,14 @@ export function photo(id, ready) {
     try {
         if (k === "2d" && f === "ownedSkins" && models.lulu) return thumbUrl("late:car:" + sub, () => carCopy(sub), { px: 384, yaw: 0.75, elev: 0.3 }, ready);
         if (k === "yacht") { const t = was("yacht", "own") | 0; return thumbUrl("late:ship:" + t, () => buildShip(SHIPS[t], { paint: "lulu", name: was("yacht", "name") || "" }), { px: 384, yaw: 2.2, elev: 0.25, dispose: free }, ready); }
-        if (k === "chopper") return thumbUrl("late:heli", () => { const h = buildHeli({}); return h.isObject3D ? h : h.g || h.obj; }, { px: 384, yaw: 0.8, elev: 0.25 }, ready);
+        if (k === "chopper") { const gilt = was("chopper", "gilt") ? 1 : 0; return thumbUrl("late:heli" + gilt, () => { const h = buildHeli(); h.paint(...paint({ mine: 1, gilt })); return h.obj; }, { px: 384, yaw: 0.8, elev: 0.25 }, ready); }
         if (k === "jewels" && ctx.jewels && ctx.jewels.picture) return ctx.jewels.picture(sub, ready) || "";
     } catch (e) { console.warn("[late] picture", id, e); } return "";
 }
+/** The part of a picture that has something in it → a canvas (a thumbnail leaves a lot of air round a long ship and a thin necklace). */
+export function crop(m) { const c = document.createElement("canvas"), w = c.width = m.width, h = c.height = m.height, g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(m, 0, 0); let x0 = w, y0 = h, x1 = 0, y1 = 0; const d = g.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 <= x0 || y1 <= y0) return m; const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext("2d").drawImage(m, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o; }
+/** What it lies on: velvet for a jewel, a bit of sky for the rest. */
+export function ground(g, id, x, y, w, h) { const s = g.createLinearGradient(0, y, 0, y + h); for (const [k, c] of id.startsWith("jewels") ? [[0, "#3A2350"], [1, "#24143A"]] : [[0, "#A9D8F2"], [0.72, "#E4F4FB"], [0.73, "#CDB98F"], [1, "#BFA878"]]) s.addColorStop(k, c); g.fillStyle = s; g.beginPath(); g.roundRect(x, y, w, h, h * 0.06); g.fill(); }
 const box = (g, c, x, y, w, h, r = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
 /** By hand, in a 100 × 70 box: a house, a paper with a stamp, a shop, a machine, a picture, a jet, a box with a bow. */
 export function sketch(g, id, x, y, w, h) {

@@ -10,6 +10,8 @@ const q = f => { try { return f(); } catch (e) { console.warn("[late] link", e);
 // ── missing ──
 on("late:gone", e => { q(() => { const M = ctx.missing; if (!M || !M.on || !M.heard) return; M.heard({ id: "late:lulu:" + (S.file.n | 0), name: "Lulu", lady: 1, by: "latelulu", key: "npcWoman", colors: { Top: "#4FC3F7", Bottom: "#1A237E", Hair: "#8B5A2B" } }); M.clue(T.clue[e && e.way] || T.clue.swan, { w: 2, name: "Lulu", on: T.blame, by: "latelulu" }); note("missing", {}); }); });
 on("late:back", e => { q(() => { const M = ctx.missing; if (!M || !M.on || !M.home) return; M.home("late:lulu:" + Math.max(0, (S.file.n | 0) - (e && e.paid ? 1 : 0)), "walked in"); M.calm(T.calm, 3); }); });
+/** What Kalman and the meeting say about her while she is late → [[who, line]], by the way she went. */
+export function talk(k) { if (!gone() || holy()) return []; const l = T.talk[k]; if (!l) return []; const w = T.talk.way[S.way || (S.file.ways[S.file.ways.length - 1]) || "swan"] || T.talk.way.swan; return l.map(([who, t]) => [who, t.replace("{w}", w[0]).replace("{o}", w[1])]); }
 // ── weave ──
 /** (for features/weave's EVERYBODY, which draws the pages) Who she is on KUKKER today → { name, sub, looks: [[who, what]] } | null = herself. */
 export const page = () => (gone() ? { name: T.page.name, sub: T.page.sub, looks: T.page.looks.filter(x => !x[2] || x[2](S)).map(x => [x[0], x[1]]) } : null);

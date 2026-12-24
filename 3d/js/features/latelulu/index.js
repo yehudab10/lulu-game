@@ -29,6 +29,10 @@ const BLANK = () => ({ v: 2, step: "", sus: 0, tash: 0.5, night: 0, slept: false
 export const S = store("late", BLANK());
 if (S.v !== 2) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, BLANK()); }
 for (const [k, v] of Object.entries(BLANK())) if (v && typeof v === "object" && (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k]) !== Array.isArray(v))) S[k] = v;
+// (a damaged save: nobody is ever stuck in the middle of being late. Gone without the snapshot, or without a policy = she's here)
+for (const k of ["wr", "th"]) S[k] = S[k].filter(Number.isFinite); for (const k of ["sus", "night", "pays", "got", "debts", "fresh", "loud", "x"]) if (!Number.isFinite(S[k])) S[k] = 0; for (const k of ["ways", "wits"]) if (!Array.isArray(S.file[k])) S.file[k] = []; if (!Number.isFinite(S.file.n)) S.file.n = S.file.ways.length;
+if (!S.pol || typeof S.pol !== "object" || !Number.isFinite(S.pol.face)) S.pol = null; if (!S.snap || typeof S.snap !== "object" || !S.snap.f || !S.snap.s2 || !Array.isArray(S.snap.took)) S.snap = null;
+if (!["", "policy", "gone", "evening", "heard", "visit", "cheque", "rich"].includes(S.step) || (S.step && !S.pol) || (S.step && S.step !== "policy" && !S.snap)) S.step = "";
 export const FORCE = {}, LOG = [];          // (tests: roll, holy)
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev }, d)); if (LOG.length > 60) LOG.shift(); };
 export const roll = k => (FORCE[k] != null ? FORCE[k] : FORCE.roll != null ? FORCE.roll : Math.random());

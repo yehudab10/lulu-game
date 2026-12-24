@@ -27,13 +27,15 @@
 - THE SAME WAY NEVER WORKS TWICE, but nobody says no: window 2 sells it, shows her the photos in the file, and he is as good as sure (94 %).
 - THE CAR IS REALLY GONE: "I'm alive!" gives everything back except that car. The ship is on the list even if a cousin "has" it.
 
-**To switch it on:** `latelulu/data.js › SWITCH.on = true`, and this note in `whatsnew/notes.js`:
-```
-    { id: "late-lulu", date: "2026-12-24", kind: "big", emoji: "🌊", title: "The late Lulu",
-      text: "Always late. Now it's official. Insure yourself, borrow a swan, grow a mustache, then bid for your own ship. What's sold is sold." },
-```
+**To film it** (all on `ctx.late.debug`; first `Object.assign(S, { step: "policy", sus: 0, hid: [], pol: { face: 98000, price: 3430, who: "glick", n: 0 } })`)
+- the car off the ramp: on Coney's sand on foot, `ways.start("car", { car: ways.cars()[0] })`; `ways.WY.force.auto = true` plays it by itself (sneak → wait → roll → fly → saw → coat).
+- the ship that comes home alone: she owns one and it lies at the pier, `ways.start("ship")`, `force.auto` too (tie → float → home → saw → coat).
+- the evening: `leave("swan")`, `S.step = "evening"`, `street.enter("lateEvening", street.hall())`, ✋ the seat; `rooms.js › RT.force = { speech: "auto" }`.
+- the auction: the same room with `S.step = "rich"` and lots left; `auction.js › AU.force.bid = "all" | "none"`.
 
-**Tests:** `insurespot` (the drip, by hand) · `lateways` · `latelinks` · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
+**Switched on 2026-12-25** (`latelulu/data.js › SWITCH`). Off again = everything as before she went, for whoever is in the middle, and what Nebech paid goes back.
+
+**Tests:** `insurespot` (the drip, by hand) · `lateways` · `latelots` · `latequiet` · `latelinks` · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
 
 ---
 ## The first version's notes
