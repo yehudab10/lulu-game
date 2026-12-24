@@ -3,6 +3,8 @@
 //  disappearing. Make it more of like a mystery"). Plan, lines, HOOKS: 3d/docs/next/ci-missing.md. It keeps what the TOWN knows about ctx.gone's people: one number
 //  (the talk), the facts behind it, whom it suspects. The town is nosy, never grieving; nobody was hurt; every theory is wrong.
 //    rules.js pure (Node test `missingrules`) · data.js every word + place · state.js her save · this: the events, the day, the talk, the paper, ctx.missing
+//    THE WEEK IS EVERYBODY'S (rules.js › townStep / whoIs, from the world's date: who the town talks about, how far it has got, the lookalike, the agents; 0 messages); HERS is what
+//    the town makes of her (S.talk, the facts, whom it suspects), what she found out and did. In a group only the shared half speaks.
 //    street.js what stands on Avenue J at each step (the chair, the order, Kalman, the watch, the meeting) · look.js THE LOOKALIKE
 //  ctx.missing = { on, step, talk, facts(), suspects(), sheIs(), clue(what, o), calm(how, w), theory(t), paper(), letters(), line(where), debug }
 //    quiet.js the Bureau looking into it, the board, and solving it
@@ -14,7 +16,7 @@ import { HOOKS as CROWD } from "../homes/crowd.js";
 import { CHAT_EXTRA } from "../react/index.js";
 import * as NB from "../careers/newsboard.js";
 import { SWITCH, TUNE, K, B } from "./data.js";
-import { ctx, emit, saveSoon, R, L, fill, S, F, LOG, ERR, note, oops, roll, live, holy, solo, inTown, next, anybody } from "./state.js";
+import { ctx, emit, saveSoon, R, L, fill, S, F, LOG, ERR, note, oops, roll, live, holy, grouped, inTown, next, shared, anybody, town, who, wday } from "./state.js";
 
 // ── what it hears ──
 function noticed(e) { if (!live()) return; const g = ctx.gone && ctx.gone.get ? ctx.gone.get(e.id) : null, f = R.gone(S, Object.assign({}, e, g || {})); if (!f) return; note("gone", { id: e.id }); saveSoon(); }
@@ -25,54 +27,61 @@ function catchUp() { if (!live() || S.v2 || !ctx.gone || !ctx.gone.all) return; 
 
 // ── the day ──
 const dkey = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
-const stepped = was => { if (S.step === was) return; note("step", { step: S.step, was }); emit("missing:step", { step: S.step, was }); if (S.step === 5) S.meet = 0; };
-export const DAY = [];                                          // (look.js: what happens to him overnight)
+const stepped = was => { if (S.step !== was) note("step", { step: S.step, was }); };
+let seenStep = null;
+export const DAY = [];
 export function newDay() { const was = S.step; R.day(S); S.mins = 0; S.dkey = dkey(); for (const f of DAY) try { f(); } catch (e) { oops("night", e); } saveSoon(); stepped(was); return S.day; }
 let t5 = 0;
 hook("hud", dt => {
     if ((t5 += dt || 0.016) < 5) return; const sec = t5; t5 = 0; if (!live() || ctx.paused || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return;
-    try { if (S.dkey == null) S.dkey = dkey(); S.mins += sec / 60; if (S.step === 0 && S.talk >= R.T.up[1] && S.mins >= TUNE.wake) { R.settle(S); saveSoon(); stepped(0); } if (S.mins >= TUNE.day || (S.dkey !== dkey() && S.mins > 1)) newDay(); } catch (e) { oops("clock", e); }
+    try { const n = town(); if (seenStep !== n) { const was = seenStep; seenStep = n; if (was != null) emit("missing:step", { step: n, was }); } if (S.dkey == null) S.dkey = dkey(); S.mins += sec / 60; if (S.step === 0 && S.talk >= R.T.up[1] && S.mins >= TUNE.wake) { R.settle(S); saveSoon(); stepped(0); } if (S.mins >= TUNE.day || (S.dkey !== dkey() && S.mins > 1)) newDay(); } catch (e) { oops("clock", e); }
 });
 
 // ── what people say ──
 const EXTRA = [];
-/** One line for `where`: street · hi · door · chat (or "": nothing to say). */
-export function line(where) {
-    if (!live() || !solo() || holy() || !(S.facts.length || S.solved)) return ""; const f = anybody(), O = [], put = (k, l, w = 1) => { for (let i = 0; i < w; i++) O.push([k, l]); };
-    if (where === "door") return S.step >= 4 ? next("door", L.door) : "";
-    if (S.omen && f) { S.omen = 0; saveSoon(); const o = S.facts.find(x => x.id === (S.look && S.look.of.id)) || f; return fill(K.omen, o); }       // (he's coming: said once, and she can know it)
-    if (S.better) { const b = S.better.how; S.better = null; saveSoon(); return fill(L.better, f, "", { b }); }
-    if (S.step < 2 && !(S.solved && S.day - S.solved.d < 4)) return ""; if (f) { put("talk", L.talk, 2); put("tr" + f.t, [L.traitQ[f.t]]); } if (S.solved && S.day - S.solved.d < 4) return fill(next("solved", B.solvedSay), S.solved); const c = S.facts.filter(x => x.k === "clue" && S.day - x.d < 6).pop();
-    if (c) put("clue", [L.they.replace("{w}", c.what)], 2); if (S.step >= 3) put("theory", L.theory.concat(EXTRA), 4); if (R.sheIs(S) >= 2) put("her", L.her, 2);
-    let t = ""; for (let i = 0; i < 4; i++) { const p = O[Math.floor(roll() * O.length) % O.length]; if (!p) return ""; t = fill(next(p[0], p[1]), f); if (t !== S.said.last) break; } S.said.last = t; saveSoon(); return t;
+/** The town's talk of the week: the same words for everybody at the same moment. */
+function talkOf(key) { const n = town(), f = who(); if (R.omenDay(wday()) && n) { const t = shared(key + "o", [K.omen, ...L.talk]); return fill(t, f); } if (n < 2) return ""; const O = L.talk.concat([L.traitQ[f.t]], n >= 3 ? L.theory : []); return fill(shared(key, O), f); }
+/** What it says to HER: about people of hers, what was left behind, how they look at her. */
+function hers() {
+    const f = anybody(), O = []; if (S.better) { const b = S.better.how; S.better = null; saveSoon(); return fill(L.better, f, "", { b }); } if (S.solved && S.day - S.solved.d < 4 && roll() < 0.5) return fill(next("solved", B.solvedSay), S.solved);
+    const c = S.facts.filter(x => x.k === "clue" && S.day - x.d < 6).pop(); if (c) O.push(["clue", [L.they.replace("{w}", c.what)]]); if (f && S.step >= 1) O.push(["mine", L.talk], ["mt" + f.t, [L.traitQ[f.t]]]); if (EXTRA.length) O.push(["extra", EXTRA]); if (R.sheIs(S) >= 2) O.push(["her", L.her], ["her", L.her]);
+    for (let i = 0; i < 4 && O.length; i++) { const p = O[Math.floor(roll() * O.length) % O.length], t = fill(next(p[0], p[1]), f); if (t !== S.said.last) { S.said.last = t; saveSoon(); return t; } } return "";
 }
+/** One line for `where`: street · hi · door (or "": nothing to say). */
+export function line(where) {
+    if (!live() || holy()) return ""; if (where === "door") return doorSlow() ? next("door", L.door) : ""; const h = grouped() || roll() < 0.45 ? "" : hers(); return h || talkOf(where) || (grouped() ? "" : hers());
+}
+const doorSlow = () => live() && inTown() && !holy() && (town() >= 4 || (!grouped() && R.sheIs(S) >= 2));
+const talks = () => live() && !holy() && inTown() && (town() >= 2 || (R.omenDay(wday()) && town() > 0) || (!grouped() && (S.step >= 1 || !!S.better || R.sheIs(S) >= 2)));
 on("boot", () => {
     setTimeout(() => {
-        const prev = CROWD.sayHi; CROWD.sayHi = (p, town) => { try { if (town === TUNE.town && p.look !== "kid" && (S.omen || S.solved || S.step >= 2) && roll() < TUNE.line + S.step * 0.04) { const t = line("hi"); if (t) { p.chatT = Math.max(p.chatT || 0, t.length / 17); return t; } } } catch (e) { oops("hi", e); } return prev ? prev(p, town) : null; };
-        const rd = ctx.hustle && ctx.hustle.radio; if (rd && rd.topical) rd.topical(st => { const id = (st && st.id) || st; if (S.step < 2 || !live() || !solo() || !/kvetch|talk/i.test(String(id)) || roll() > 0.3) return null; const f = anybody(); return f ? fill(next("radio", L.radio), f) : null; });
+        const prev = CROWD.sayHi; CROWD.sayHi = (p, id) => { try { if (id === TUNE.town && p.look !== "kid" && talks() && roll() < TUNE.line) { const t = line("hi"); if (t) { p.chatT = Math.max(p.chatT || 0, t.length / 17); return t; } } } catch (e) { oops("hi", e); } return prev ? prev(p, id) : null; };
+        const rd = ctx.hustle && ctx.hustle.radio; if (rd && rd.topical) rd.topical(st => { const id = (st && st.id) || st; if (!live() || holy() || town() < 2 || !/kvetch|talk/i.test(String(id)) || roll() > 0.3) return null; return fill(shared("radio", L.radio), who()); });
         catchUp();
     }, 80);
-    try { if (ctx.react && ctx.react.addLine) ctx.react.addLine({ get line() { return line("street"); }, when: () => live() && solo() && !holy() && inTown() && !!S.facts.length && !!(S.omen || S.step >= 2 || (S.solved && S.day - S.solved.d < 4)) }); } catch (e) { oops("street", e); }          // (asked is not said: only the line itself uses a word up)
+    try { if (ctx.react && ctx.react.addLine) ctx.react.addLine({ get line() { return line("street"); }, when: talks }); } catch (e) { oops("street", e); }          // (asked is not said: only the line itself uses a word up)
 });
-CHAT_EXTRA.push(d => { const f = R.open(S)[0]; return live() && f && S.step >= 2 ? [{ day: d, who: ["grossman", "feldman", "gold"][S.day % 3], text: fill(L.chat[S.day % L.chat.length], f) }] : []; });
+CHAT_EXTRA.push(d => { const w = wday(); return live() && !holy() && town() >= 2 ? [{ day: d, who: ["grossman", "feldman", "gold"][w % 3], text: fill(L.chat[w % L.chat.length], who()) }] : []; });
 
 // ── the Shmooze ──
-/** What the paper has to say about it today: { head, by, body } | null. What the lookalike did is news for two days. */
+const fresh = () => (!grouped() && S.news && S.day - S.news.d <= 1 ? S.news : null);
+/** What the paper has to say about it today: { head, by, body } | null: the week's, for everybody; what SHE did is her own copy's front page for two days. */
 export function paper() {
-    if (!live() || holy()) return null; const f = R.open(S)[0], n = S.news && S.day - S.news.d <= 1 ? S.news : null; if (!n && (S.step < 3 || !f)) return null; const of = f || (n && n.of), list = L.paper[S.step] || L.paper[3];
-    return { head: n ? fill(K.news[n.how], n.of) : fill(list[S.day % list.length], of), by: L.by, body: fill(L.col, of || {}) };
+    if (!live() || holy()) return null; const f = who(), n = fresh(), k = town(); if (!n && k < 3) return null; const list = L.paper[k] || L.paper[3];
+    return { head: n ? fill(K.news[n.how], n.of) : fill(list[wday() % list.length], f), by: L.by, body: fill(L.col, (n && n.of) || f) };
 }
-if (NB.FRONT) NB.FRONT.unshift(() => { const p = paper(); return p && ((S.news && S.day - S.news.d <= 1) || S.day % 2 === 0) ? { head: p.head, by: p.by, column: false } : null; });          // (every other day the front page is somebody else's)
+if (NB.FRONT) NB.FRONT.unshift(() => { const p = paper(); return p && (fresh() || wday() % 2 === 0) ? { head: p.head, by: p.by, column: false } : null; });          // (every other day the front page is somebody else's)
 const letters = () => { const p = paper(), A = S.letters.map(x => Object.assign({}, x)); if (p) A.push({ id: "paper:" + S.day, from: "The Avenue J Shmooze", subject: p.head, body: p.body }); return A; };
 
 ctx.missing = {
-    get on() { return live(); }, get step() { return live() ? S.step : 0; }, get talk() { return live() ? Math.round(S.talk) : 0; }, facts: () => JSON.parse(JSON.stringify(S.facts)), suspects: () => (live() ? R.suspects(S) : []), sheIs: () => (live() ? R.sheIs(S) : 0),
+    get on() { return live(); }, /** The town's step this week (everybody's), and who it talks about. */ get step() { return live() && !holy() ? town() : 0; }, who: () => (live() ? Object.assign({}, who()) : null), get hers() { return live() ? S.step : 0; }, get talk() { return live() ? Math.round(S.talk) : 0; }, facts: () => JSON.parse(JSON.stringify(S.facts)), suspects: () => (live() ? R.suspects(S) : []), sheIs: () => (live() ? R.sheIs(S) : 0),
     clue(what, o = {}) { if (!live()) return null; const f = R.clue(S, what, o); if (!f) return null; saveSoon(); note("clue", { what }); emit("missing:clue", { what: f.what, w: f.w, on: f.on }); return Object.assign({}, f); },
     calm(how, w = 1) { if (!live()) return 0; const was = S.step; R.calm(S, how, w); R.settle(S, false); saveSoon(); stepped(was); return S.talk; },
     theory(t) { if (typeof t === "string" && t.trim() && !EXTRA.includes(t)) EXTRA.push(t.trim().slice(0, 160)); }, paper, letters, line,
-    /** Seconds longer a front door takes to open (homes' knock). */ doorWait: () => (live() && solo() && inTown() && S.step >= 4 ? 1.4 : 0),
+    /** Seconds longer a front door takes to open (homes' knock). */ doorWait: () => (doorSlow() ? 1.4 : 0),
     debug: { S, F, R, LOG, SWITCH, TUNE, newDay, err: () => ERR.last, reset() { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, R.blank()); S.v2 = 1; saveSoon(); },
         days(n = 1) { for (let i = 0; i < n; i++) newDay(); return S.step; },
-        /** Stage a moment for a page or a film: small · talk · paper · watch · meeting · look. */
-        stage(what) { if (!R.open(S).length && ctx.gone) ctx.gone.add({ id: "stage:herschel", name: "Herschel Pomerantz", key: "npcMan", colors: { Top: "#8E24AA", Hair: "#5D4037" }, by: "stage", place: "tlv-corn" }); const k = { small: 1, talk: 2, paper: 3, watch: 4, meeting: 5, look: 1 }[what] || 1, was = S.step; S.talk = R.T.up[k] + 6; S.step = k; S.meet = 0; if (what === "look") { S.look = null; S.looks = []; S.lookDay = -99; S.day += 2; ctx.missing.debug.come(); } saveSoon(); stepped(was); return S.step; } },
+        /** The world's day on which the town is at `k` (for a page or a film). */ dayAt(k, look = 0) { let d = wday(); for (let i = 0; i < 80; i++) { const x = d - (((d - 3) % 7) + 7) % 7 + i; if (R.townStep(x) === k && (!look || R.lookDay(x))) return x; } return d; },
+        /** Stage a moment for a page or a film: small · talk · paper · watch · meeting · look · omen. */
+        stage(what) { const k = { small: 1, talk: 2, paper: 3, watch: 4, meeting: 5, look: 3, omen: 0 }[what]; F.wday = k ? ctx.missing.debug.dayAt(k, what === "look") : ctx.missing.debug.dayAt(5) - 0; if (!k) while (!R.omenDay(F.wday)) F.wday--; S.meet = S.zev = 0; if (what === "look") S.look = null; saveSoon(); return town(); } },
 };

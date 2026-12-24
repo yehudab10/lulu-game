@@ -6,31 +6,38 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { Kit } from "../decor/props.js";
 import { B, K, TUNE } from "./data.js";
-import { ctx, emit, wallet, saveSoon, R, S, L, F, fill, note, oops, live, out, inTown, me, free, dist, at, next, bubble, roll } from "./state.js";
+import { ctx, emit, wallet, saveSoon, R, S, L, F, fill, note, oops, live, out, inTown, me, free, dist, at, next, bubble, roll, shared, town, who as who_ } from "./state.js";
 import { Somebody, HOOK } from "./street.js";
 import { DAY } from "./index.js";
+import { clean } from "../gone/rules.js";
 
 export const Z = { folk: {}, busy: false, board: null, sayT: 5, err: "" };
-const q = () => (S.q && S.q.st === 1 ? S.q : null), known = () => !!(S.q && S.q.saw && S.q.saw.known), open = () => !!q() && out();
+const near_ = () => town() >= R.Q.from, q = () => (S.q && S.q.st === 1 ? S.q : null), known = () => !!(S.q && S.q.saw && S.q.saw.known), open = () => near_() && out();
 const rowOf = f => { try { return ctx.gone && ctx.gone.get ? ctx.gone.get(f.id) : null; } catch (e) { return null; } };
 /** Somebody she has really met where they are: she can say where, send a ticket, or "find" them. */
 const met = () => R.open(S).find(f => { const g = rowOf(f); return g && g.found && !g.keep; }) || null;
-const fin = (how, talk, lulu, f, news) => { const was = S.step; R.qEnd(S, how, talk, lulu); if (news) S.news = { how: news, of: f, d: S.day }; R.settle(S, false); S.ends.push("q:" + how); saveSoon(); note("bureau", { how }); emit("missing:bureau", { how }); if (S.step !== was) emit("missing:step", { step: S.step, was }); };
+const fin = (how, talk, lulu, f, news) => { R.qEnd(S, how, talk, lulu); if (news) S.news = { how: news, of: f, d: S.day }; R.settle(S, false); S.ends.push("q:" + how); saveSoon(); note("bureau", { how }); emit("missing:bureau", { how }); };
 
-DAY.push(() => { if (!live()) return; if (R.qOpen(S)) { note("bureau", { how: "open" }); emit("missing:bureau", { how: "open" }); return; } if (S.home && S.day > S.home.d) { S.home = null; } const w = R.qDay(S); if (w && S.q) S.q.say = w; });
+DAY.push(() => { if (!live()) return; if (S.home && S.day > S.home.d) { S.home = null; } const w = R.qDay(S); if (w && S.q) S.q.say = w; });
 
 // ── who stands there ──
 /** The pastry with no bite in it, on its little plate; the wrench that has never met a pipe. */
 const holds = (build, x, y, z) => p => { const k = new Kit(); build(k); const m = k.build("Missing_held"); m.position.set(x, y, z); p.obj.add(m); };
 const HOLD = { quill: holds(k => { k.cyl(0.15, 0.11, 0.02, "#FFFFFF", 0, 0, 0, {}, 16); k.torus(0.062, 0.035, "#D8953F", 0, 0.045, 0, { rx: Math.PI / 2 }, Math.PI * 1.25, 12); }, 0.02, 1.0, 0.42), stroh: holds(k => { k.box(0.045, 0.34, 0.03, "#CFD8DC", 0, 0, 0); k.torus(0.06, 0.02, "#ECEFF1", 0, 0.21, 0, {}, Math.PI * 1.5, 12); }, 0.3, 0.98, 0.28) };
 const plumber = () => { try { const h = ctx.town.spot("luluHome"), d = h.door || h, nx = h.nx || 0, nz = h.nz || 0; return { x: d.x + nx * 5 - nz * 3, z: d.z + nz * 5 + nx * 3, h: Math.atan2(nx, nz) + 0.6 }; } catch (e) { return null; } };
-const FOLK = { quill: { on: () => open(), who: B.quill, place: () => at(B.at.eat) }, stroh: { on: () => open() && R.qStage(S) >= 1, who: B.stroh, place: plumber }, home: { on: () => out() && !!S.home, who: null, place: () => at(B.at.home) } };
-const whoHome = () => { const f = S.home; return { name: f.name, emoji: f.lady ? "🙋‍♀️" : "🙋‍♂️", color: "#00897B", key: f.key || (f.lady ? "npcWoman" : "npcMan"), colors: f.colors && Object.keys(f.colors).length ? f.colors : null }; };
+const FOLK = { quill: { on: () => open(), who: B.quill, place: () => at(B.at.eat) }, stroh: { on: () => open(), who: B.stroh, place: plumber }, home: { on: () => out() && !!S.home, who: null, place: () => at(B.at.home) } };
+const whoHome = (f = S.home) => { return { name: f.name, emoji: f.lady ? "🙋‍♀️" : "🙋‍♂️", color: "#00897B", key: f.key || (f.lady ? "npcWoman" : "npcMan"), colors: f.colors && Object.keys(f.colors).length ? f.colors : null }; };
 function stand() {
-    const m = inTown() ? me() : null; for (const id in FOLK) { const d = FOLK[id], a = Z.folk[id], w = a ? a.pos || a.place() : null; if (a && (!m || (!d.on() && dist(m, w) > 22) || dist(m, w) > TUNE.far + 12) && !Z.busy) { a.down(); delete Z.folk[id]; } else if (!a && m && d.on()) { const p = d.place(); if (p && dist(m, p) < TUNE.far) Z.folk[id] = new Somebody(d.who || whoHome(), () => p, { turn: id === "home", built: HOLD[id] }); } if (Z.folk[id]) Z.folk[id].up(); }
+    const m = inTown() ? me() : null; tellFriends(); if (m && open() && R.qOpen(S, town())) { saveSoon(); note("bureau", { how: "open" }); emit("missing:bureau", { how: "open" }); } for (const id in FOLK) { const d = FOLK[id], a = Z.folk[id], w = a ? a.pos || a.place() : null; if (a && (!m || (!d.on() && dist(m, w) > 22) || dist(m, w) > TUNE.far + 12) && !Z.busy) { a.down(); delete Z.folk[id]; } else if (!a && m && d.on()) { const p = d.place(); if (p && dist(m, p) < TUNE.far) Z.folk[id] = new Somebody(d.who || whoHome(id === "guest" ? NOTE.guest : S.home), () => p, { turn: id === "home" || id === "guest", built: HOLD[id] }); } if (Z.folk[id]) Z.folk[id].up(); }
 }
 export function clear() { for (const id in Z.folk) { Z.folk[id].down(); delete Z.folk[id]; } shut(""); }
 const talker = (id, name) => { const w = FOLK[id].who || whoHome(), a = Z.folk[id], o = { emoji: w.emoji, color: w.color, person: a && a.p }; const n = name || (known() ? w.real || w.name : w.name); return { say: (t, f, x) => say(n, fill(t, f, "", x), o), ask: (t, l, f) => choose(n, fill(t, f), l, o), act: g => a && a.act(g) }; };
+
+// ── somebody of HERS, home for a day: other players near see them too (one room note, no ✋: they yell at everybody) ──
+const NOTE = { k: "", at: -1e12, guest: null };
+function tellFriends() { try { const m = ctx.mp; if (!m || !m.note || !m.memoryOn || !m.memoryOn()) return; const id = ctx.player && ctx.player.id ? ctx.player.id() : "", k = id && m.memKey ? m.memKey("mh", id) : ""; if (!k) return; if (S.home && inTown()) { if (NOTE.k !== k || Date.now() - NOTE.at > 1200000) { NOTE.k = k; NOTE.at = Date.now(); m.note(k, { n: S.home.name, k: S.home.key, c: S.home.colors || {} }, 1800000); } } else if (NOTE.k && !S.home) { m.unnote(NOTE.k); NOTE.k = ""; } } catch (e) { oops("note", e); } }
+on("mp:note", e => { if (!e) return; if (e.left) { NOTE.at = -1e12; NOTE.guest = null; } if (typeof e.k !== "string" || !e.k.startsWith("mh:") || e.mine) return; NOTE.guest = e.d ? clean({ name: e.d.n, key: e.d.k, colors: e.d.c }) : null; });
+FOLK.guest = { on: () => out() && !!NOTE.guest && !S.home, who: null, place: () => at(B.at.home) };
 
 // ── the board ──
 css("missing-board", `.mq-w { width: min(560px, 100%); } @media (orientation: portrait) { #screen .card.mq-card { display: block; } .mq-card .menu { margin-top: 8px; } } .mq { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.02; border-radius: 14px; overflow: hidden; background: #D2A56D radial-gradient(circle, #B98850 1.2px, transparent 1.6px) 0 0 / 17px 15px; box-shadow: inset 0 0 0 9px #8D6239; }
@@ -64,16 +71,16 @@ async function board() { const how = await peek(); if (how !== "caught" || !q())
 
 // ── talking to them ──
 async function quill() {
-    const T = talker("quill"), o = q(); if (!o) return; o.saw.eat = 1; if (!known() && !o.saw.board) { const i = await T.ask(B.quillAsk, B.quillOpts); if (i === 0) o.saw.odd = 1; saveSoon(); if (i === 0 || i === 1) await T.say(B.quillA[i]); return; }
+    const T = talker("quill"), o = q(); if (!o) return void await T.say(B.closed); o.saw.eat = 1; if (!known() && !o.saw.board) { const i = await T.ask(B.quillAsk, B.quillOpts); if (i === 0) o.saw.odd = 1; saveSoon(); if (i === 0 || i === 1) await T.say(B.quillA[i]); return; }
     if (!known()) { if (await T.say(B.know[0]) < 0) return; o.saw.known = 1; saveSoon(); if (await talker("quill").say(B.know[1]) < 0) return; } return office("quill");
 }
-async function stroh() { const T = talker("stroh"), o = q(); if (!o) return; if (known()) return office("stroh"); o.saw.pipe = 1; saveSoon(); const i = await T.ask(B.strohAsk, B.strohOpts); if (i === 0 || i === 1) await T.say(B.strohA[i]); if (o.saw.odd && !o.saw.told && i >= 0) { o.saw.told = 1; saveSoon(); await say("Lulu", B.notice, { emoji: "🤔", color: "#E91E63" }); } }
+async function stroh() { const T = talker("stroh"), o = q(); if (!o) return void await T.say(B.closed); if (known()) return office("stroh"); o.saw.pipe = 1; saveSoon(); const i = await T.ask(B.strohAsk, B.strohOpts); if (i === 0 || i === 1) await T.say(B.strohA[i]); if (o.saw.odd && !o.saw.told && i >= 0) { o.saw.told = 1; saveSoon(); await say("Lulu", B.notice, { emoji: "🤔", color: "#E91E63" }); } }
 /** What she tells them. */
-async function office(who) {
-    const T = talker(who), o = q(), f = met(); if (o.say === "back") { const was = o.was || "lift"; o.say = ""; saveSoon(); if (await T.say(B.leadBack[was]) < 0) return; } if (o.say === "visit") { for (const t of B.visit) if (await T.say(t) < 0) return; }
+async function office(id) {
+    const T = talker(id), o = q(), f = met(); if (o.say === "back") { const was = o.was || "lift"; o.say = ""; saveSoon(); if (await T.say(B.leadBack[was]) < 0) return; } if (o.say === "visit") { for (const t of B.visit) if (await T.say(t) < 0) return; }
     const O = B.asks.map((t, i) => [t, i ? R.LEADS[i - 1] : "half"]).filter(([, k]) => k === "half" || (!o.lead && !(o.tried || []).includes(k))); if (f) O.push([fill(B.give, f), "give"], [fill(B.home, f, "", { c: R.Q.home }), "home"], [fill(B.credit, f), "credit"]); O.push([B.bye, ""]);
     const i = await T.ask(B.ask, O.map(x => x[0])), k = i < 0 ? "" : O[i][1]; note("office", { k }); if (!k) { if (i >= 0) { await T.say(B.byeA); if (o.say === "visit") await found(T); } return; }
-    if (k === "half") { const proof = S.truth && S.truth.have.length >= 2; if (await T.say(B.half) < 0) return; T.act(proof ? "nod" : "write"); await T.say(proof ? B.halfYes : B.halfNo); if (proof) fin("half", -8, -3); else { R.near(S, -0.5); saveSoon(); if (o.say === "visit") await found(T); } return; }
+    if (k === "half") { const proof = S.truth && S.truth.id === who_().id && S.truth.have.length >= 2; if (await T.say(B.half) < 0) return; T.act(proof ? "nod" : "write"); await T.say(proof ? B.halfYes : B.halfNo); if (proof) fin("half", -8, -3); else { R.near(S, -0.5); saveSoon(); if (o.say === "visit") await found(T); } return; }
     if (R.LEADS.includes(k)) { R.qLead(S, k); o.was = k; o.tried = (o.tried || []).concat(k); o.say = ""; saveSoon(); await T.say(B.leadA[k]); return; }
     if (k === "give") { await T.say(B.giveA, f); fin("give", -6, 0, f, "found"); ctx.gone.back(f.id, "found"); return; }
     if (k === "home") { if (wallet.coins < R.Q.home) return void await T.say("*looks in your hand* The Bureau doesn't lend."); wallet.spend(R.Q.home); H.toast(`−${R.Q.home} 💰`, "red", { key: "missing" }); S.home = Object.assign({}, f, { d: S.day }); await T.say(B.homeA, f); const g = S.facts.find(x => x.id === f.id && x.k === "gone"); if (g) g.back = 1; fin("home", -26, -4, f, "home"); return; }
@@ -85,22 +92,22 @@ async function found(T) { const f = R.open(S).find(x => { const g = rowOf(x); re
 async function home() { const T = talker("home"), f = S.home; if (!S.home.met) { S.home.met = 1; saveSoon(); await T.say(B.homeAsk, f); } else await T.say(next("homeS", B.homeSay), f); }
 
 // ── solving it: what each thing has to say (street.js asks) ──
-HOOK.clue = async k => { if (!live() || S.step < 1) return; const f = R.theCase(S); if (!f || S.truth.have.includes(k)) return; const t = B.clue[R.where(f)][k]; if (!t || !R.learn(S, k)) return; saveSoon(); note("truth", { k, n: S.truth.have.length }); const n = Math.min(4, S.truth.have.length); if (k !== "kalman") { await say("Lulu", fill(t, f), { emoji: "🔎", color: "#E91E63" }); } else return { t: fill(t, f), n }; await say("Lulu", B.clueIt.replace("{k}", B.clueN[n - 1]), { emoji: "🔎", color: "#E91E63" }); };
-HOOK.canTell = () => (live() && R.canTell(S) ? fill(B.tell, R.theCase(S)) : "");
+HOOK.clue = async k => { if (!live() || town() < 1) return; const f = R.theCase(S, who_()); if (!f || S.truth.have.includes(k)) return; const t = B.clue[R.where(f)][k]; if (!t || !R.learn(S, k, f)) return; saveSoon(); note("truth", { k, n: S.truth.have.length }); const n = Math.min(4, S.truth.have.length); if (k !== "kalman") { await say("Lulu", fill(t, f), { emoji: "🔎", color: "#E91E63" }); } else return { t: fill(t, f), n }; await say("Lulu", B.clueIt.replace("{k}", B.clueN[n - 1]), { emoji: "🔎", color: "#E91E63" }); };
+HOOK.canTell = () => (live() && R.canTell(S, who_()) ? fill(B.tell, who_()) : "");
 HOOK.tell = async T => {
-    const f = R.theCase(S), ks = Object.keys(B.tellA), i = await T.ask(B.tellQ, ks.map(k => B.tellA[k])); if (i < 0) return; const r = R.tell(S, ks[i]); saveSoon(); note("tell", { r }); if (r !== "right") return void await T.say(B.tellNo);
+    const f = who_(), ks = Object.keys(B.tellA), i = await T.ask(B.tellQ, ks.map(k => B.tellA[k])); if (i < 0) return; const r = R.tell(S, ks[i], f); saveSoon(); note("tell", { r }); if (r !== "right") return void await T.say(B.tellNo);
     if (await T.say(fill(B.tellYes[0], f)) < 0) return; const j = await T.ask(B.tellYes[1], B.tellOpts.map(t => fill(t, f))); if (j === 1) { await T.say(B.tellSecret); S.ends.push("secret"); R.calm(S, "", 1); saveSoon(); emit("missing:solved", { id: f.id, how: "secret" }); return; }
-    const pay = !S.paid; if (pay) { S.paid = 1; wallet.add(R.Q.solved); H.toast(`+${R.Q.solved} 💰`, "gold", { key: "missing" }); } await T.say(pay ? B.tellTruth.replace("{c}", R.Q.solved) : B.tellTruth2); const was = S.step; const g = S.facts.find(x => x.id === f.id && x.k === "gone"); if (g) g.back = 1; S.talk = Math.max(0, S.talk - 30); S.news = { how: "solved", of: f, d: S.day }; S.solved = { d: S.day, name: f.name }; if (q()) fin("solved", 0, -6, f, "solved"); R.settle(S, false); S.ends.push("solved"); saveSoon(); emit("missing:solved", { id: f.id, how: "told" }); if (S.step !== was) emit("missing:step", { step: S.step, was });
+    const pay = !S.paid; if (pay) { S.paid = 1; wallet.add(R.Q.solved); H.toast(`+${R.Q.solved} 💰`, "gold", { key: "missing" }); } await T.say(pay ? B.tellTruth.replace("{c}", R.Q.solved) : B.tellTruth2); S.talk = Math.max(0, S.talk - 20); S.news = { how: "solved", of: f, d: S.day }; S.solved = { d: S.day, name: f.name }; if (q()) fin("solved", 0, -6, f, "solved"); R.settle(S, false); S.ends.push("solved"); saveSoon(); emit("missing:solved", { id: f.id, how: "told" });
 };
 Object.assign(K.news, { solved: B.solvedNews, found: B.giveNews, home: "{N} HOME FOR ONE DAY, YELLS AT ALL" });
 
 const run = fn => { if (Z.busy) return; Z.busy = true; Promise.resolve().then(fn).catch(e => { Z.err = Z.err || String((e && e.stack) || e).slice(0, 500); oops("quiet", e); shut(""); }).finally(() => { Z.busy = false; }); };
 let t0 = 0;
-hook("prerender", dt => { dt = Math.min(0.1, dt || 0.016); try { if ((t0 -= dt) <= 0) { t0 = 0.4; stand(); } for (const id in Z.folk) Z.folk[id].tick(dt); if ((Z.sayT -= dt) <= 0) { Z.sayT = 3; const m = me(); if (m && free() && !Z.busy) for (const id in Z.folk) { const a = Z.folk[id]; if (a.p && dist(m, a.pos) < 8) { const t = id === "home" ? fill(next("homeS", B.homeSay), S.home) : id === "quill" ? next("qS", B.quillSay) : next("sS", B.strohSay); a.act(id === "home" ? "point" : id === "quill" ? "look" : "fiddle"); bubble(a.p, t); Z.sayT = 15; break; } } } } catch (e) { oops("quiet", e); } });
+hook("prerender", dt => { dt = Math.min(0.1, dt || 0.016); try { if ((t0 -= dt) <= 0) { t0 = 0.4; stand(); } for (const id in Z.folk) Z.folk[id].tick(dt); if ((Z.sayT -= dt) <= 0) { Z.sayT = 3; const m = me(); if (m && free() && !Z.busy) for (const id in Z.folk) { const a = Z.folk[id]; if (a.p && dist(m, a.pos) < 8) { const t = id === "home" || id === "guest" ? fill(next("homeS", B.homeSay), id === "home" ? S.home : NOTE.guest) : id === "quill" ? shared("qS", B.quillSay) : shared("sS", B.strohSay); a.act(id === "home" ? "point" : id === "quill" ? "look" : "fiddle"); bubble(a.p, t); Z.sayT = 15; break; } } } } catch (e) { oops("quiet", e); } });
 on("town:leave", () => { Z.busy = false; clear(); }); on("title", () => { Z.busy = false; clear(); });
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return; const sp = (id, pos, label, act, r = 2.1, short = "TALK") => ctx.foot.addSpot({ id: "missing:" + id, r, first: true, short, pos: () => { try { return !Z.busy && free() ? pos() : null; } catch (e) { return null; } }, label, act() { run(act); return true; } }), P = id => Z.folk[id] && Z.folk[id].pos;
-    sp("quill", () => (q() ? P("quill") : null), () => (known() ? B.label.quill2 : B.label.quill), quill); sp("stroh", () => (q() ? P("stroh") : null), () => (known() ? B.label.stroh2 : B.label.stroh), stroh); sp("home", () => (S.home ? P("home") : null), () => fill(B.label.home, S.home), home);
-    sp("board", () => (open() && inTown() && R.qStage(S) >= 2 ? at(B.at.board) : null), () => B.label.board, board, 2.2, "PEEK");
-    Object.assign(ctx.missing.debug, { Z, quiet: { boardHtml, peek, shut, clear, met, file(near = 1, days = 2) { S.q = { st: 1, d: S.day, o: S.day - days, near, saw: {}, lead: "", ld: -9, md: -9, how: "" }; saveSoon(); return S.q; } } });
+    sp("quill", () => (open() ? P("quill") : null), () => (known() ? B.label.quill2 : B.label.quill), quill); sp("stroh", () => (open() ? P("stroh") : null), () => (known() ? B.label.stroh2 : B.label.stroh), stroh); sp("home", () => (S.home ? P("home") : null), () => fill(B.label.home, S.home), home);
+    sp("board", () => (q() && town() >= 4 && out() && inTown() ? at(B.at.board) : null), () => B.label.board, board, 2.2, "PEEK");
+    Object.assign(ctx.missing.debug, { Z, NOTE, quiet: { boardHtml, peek, shut, clear, met, file(near = 1, days = 0) { S.q = { st: 1, d: S.day, o: S.day - days, near, saw: {}, lead: "", ld: -9, md: -9, how: "" }; saveSoon(); return S.q; } } });
 });

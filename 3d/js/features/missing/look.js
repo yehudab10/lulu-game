@@ -9,9 +9,9 @@ import { Kit, disposeObj } from "../decor/props.js";
 import { dress } from "../gone/carts.js";
 import { PL } from "../town/plan.js";
 import { AT, K, LOOK, TUNE } from "./data.js";
-import { ctx, emit, wallet, saveSoon, R, S, fill, note, oops, live, out, inTown, me, free, dist, at, next, bubble, roll } from "./state.js";
+import { ctx, emit, wallet, saveSoon, R, S, fill, note, oops, live, out, inTown, me, free, dist, at, next, bubble, roll, shared, town, who, wday } from "./state.js";
 import { Somebody } from "./street.js";
-import { DAY } from "./index.js";
+import "./index.js";
 
 /** who stands along the sidewalk and looks: x, z, the way they look (0 = the street), how far they turn. */
 const EYES = [[38, 237.1, 0.15], [44.2, 239.2, Math.PI], [50.4, 237.1, -0.2], [57.2, 239.2, Math.PI]], GOAL = { x: AT.door.x - 2.2, z: 238.2 };
@@ -19,14 +19,13 @@ const FACES = [{ name: "A neighbor", emoji: "🧐", color: "#5E35B1", key: "npcW
 export const Q = { him: null, crowd: [], eyes: [], mode: "", busy: false, wrong: 0, wear: 2, sayT: 3, ladders: null, t: 0, err: "" };
 const f = () => S.look && S.look.of, F_ = (t, x) => fill(t, f(), S.look ? S.look.m : "", x), st = () => (S.look ? S.look.st : "");
 
-// ── he comes, he waits, he goes ──
-export function come(now = true) { const of = R.lookFor(S); if (!of) return null; const L_ = of.lady ? LOOK.f : LOOK.m; S.look = { st: now ? "in" : "due", of: { id: of.id, name: of.name, lady: of.lady, key: of.key, colors: of.colors, t: of.t }, m: L_[S.looks.length % L_.length], d: S.day, min: S.mins }; S.looks.push(of.id); S.lookDay = S.day; if (!now) S.omen = 1; saveSoon(); emit("missing:look", { phase: S.look.st, how: "" }); note("look", { st: S.look.st }); return S.look; }
-function arrive() { if (st() !== "due") return; S.look.st = "in"; S.look.d = S.day; S.omen = 0; saveSoon(); emit("missing:look", { phase: "in", how: "" }); }
-function ends(how, stays = "") {
-    const was = S.step; R.out(S, how); S.news = { how, of: S.look.of, d: S.day }; S.look.how = how; S.look.d = S.day; S.look.st = stays || "over"; if (how === "helped" || how === "truth") { const g = S.facts.find(x => x.k === "gone" && x.id === S.look.of.id); if (g) g.look = 1; } if (how === "hired" || how === "paid") { const g = S.facts.find(x => x.k === "gone" && x.id === S.look.of.id); if (g) g.back = 1; }
-    R.settle(S, false); S.ends.push(how); while (S.ends.length > 12) S.ends.shift(); saveSoon(); note("end", { how }); emit("missing:look", { phase: "end", how }); emit("stat", { id: "missingLook", n: 1 }); if (S.step !== was) emit("missing:step", { step: S.step, was });
+// ── this week's man: the same for everybody (rules.js › whoIs, lookDay); what happens between him and HER is S.look ──
+const here = () => live() && town() > 0 && R.lookDay(wday());
+export function turn() {
+    const f_ = who(), l = S.look; if (l && l.week === f_.w) return; if (l && l.st === "stuck") { R.out(S, "ruined"); S.news = { how: "ruined", of: l.of, d: S.day }; S.ends.push("ruined"); saveSoon(); note("end", { how: "ruined" }); emit("missing:look", { phase: "end", how: "ruined" }); }          // (she left him with the ladders all week)
+    if (!here()) { if (l) { S.look = null; saveSoon(); } return; } const L_ = f_.lady ? LOOK.f : LOOK.m; S.look = { st: "in", week: f_.w, of: { id: f_.id, name: f_.name, lady: f_.lady, key: f_.key, colors: f_.colors, t: f_.t }, m: L_[((f_.w % 3) + 3) % 3], d: S.day }; saveSoon(); emit("missing:look", { phase: "in", how: "" });
 }
-DAY.push(() => { const l = S.look; if (!l) { if (live()) come(false); return; } const n = S.day - l.d; if (l.st === "due") arrive(); else if (l.st === "in" && n >= TUNE.wait) ends("left"); else if (l.st === "stuck" && n >= TUNE.wait) ends("ruined"); else if (l.st === "stays" && n >= 8) l.st = "over"; if (l.st === "over" && n >= 1) S.look = null; });
+function ends(how, stays = "") { R.out(S, how); S.news = { how, of: S.look.of, d: S.day }; S.look.how = how; S.look.st = stays || how; R.settle(S, false); S.ends.push(how); while (S.ends.length > 12) S.ends.shift(); saveSoon(); note("end", { how }); emit("missing:look", { phase: "end", how }); emit("stat", { id: "missingLook", n: 1 }); }
 
 // ── who stands there ──
 const himWho = () => ({ name: S.look.m, emoji: S.look.of.lady ? "🙎‍♀️" : "🙎‍♂️", color: "#3949AB", key: S.look.of.key || (S.look.of.lady ? "npcWoman" : "npcMan"), colors: Object.keys(S.look.of.colors || {}).length ? S.look.of.colors : null });
@@ -49,7 +48,7 @@ function eyesUp() {
         const fan = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#FFB300", transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide })), w = at({ x, z, h }); fan.renderOrder = 3; fan.scale.setScalar(r); fan.position.set(w.x, 0.19, w.z); fan.name = "Missing_eyes"; ctx.scene.add(fan); Q.eyes.push({ a, fan, x: w.x, z: w.z, h0: w.h, h: w.h, r, half, m: 0, off: false, i });
     });
 }
-async function start() { const i = await choose(S.look.m, F_(K.wearQ), [f().lady ? "Very big sunglasses" : K.wear[0], K.wear[1], K.wear[2]], { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); if (!Q.him || !Q.him.p) return; Q.wear = i < 0 ? 2 : i; if (Q.wear < 2) dress(Q.him.p, [Q.wear ? "straw" : f().lady ? "shades" : "mustache"]); await tell(Q.wear === 0 && f().lady ? "*sunglasses* How's that? …Why is everybody looking MORE?" : K.wearA[Q.wear]); if (!Q.him) return; Q.mode = "walk"; Q.wrong = 0; drop(Q.crowd); eyesUp(); Q.him.walk = { to: () => me() || Q.him.pos, stop: 1.15, speed: 4.4 }; chip(F_(K.goal)); bubble(ctx.foot.obj, F_(K.hint), 6, true); note("walk", { wear: Q.wear }); }
+async function start() { const i = await choose(S.look.m, F_(K.wearQ), [f().lady ? "Very big sunglasses" : K.wear[0], K.wear[1], K.wear[2]], { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); if (!Q.him || !Q.him.p) return; Q.wear = i < 0 ? 2 : i; if (Q.wear < 2) dress(Q.him.p, [Q.wear ? "straw" : f().lady ? "shades" : "mustache"]); await tell(Q.wear === 0 && f().lady ? "*sunglasses* How's that? …Why is everybody looking MORE?" : K.wearA[Q.wear]); if (!Q.him) return; Q.mode = "walk"; Q.wrong = 0; drop(Q.crowd); eyesUp(); Q.him.walk = { to: () => me() || Q.him.pos, stop: 1.15, speed: 4.4 }; chip(F_(K.goal)); bubble(ctx.foot.obj, F_(K.hint), 6, true); note("walk", { wear: Q.wear }); try { if (ctx.mp && ctx.mp.event && ctx.mp.connected) ctx.mp.event("mswalk", {}); } catch (e) { /* nobody near */ } }
 const tell = t => say(S.look.m, F_(t), { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p });
 function looking(dt) {
     const h = Q.him && Q.him.pos, m = me(); if (!h || !m) return; Q.t += dt; let far = dist(h, m) > 14;
@@ -85,6 +84,7 @@ async function stuck() {
     if (i === 0) { await say("Everybody", F_(K.truth[0]), { emoji: "👥", color: "#5E35B1" }); if (Q.him) Q.him.act("eat"); await tell(K.truth[1]); ends("truth"); clear(); } else if (i === 1) { if (wallet.coins < TUNE.stay) return void await tell(K.broke); wallet.spend(TUNE.stay); H.toast(`−${TUNE.stay} 💰`, "red", { key: "missing" }); await tell(K.stay); ends("paid", "stays"); clear(); } else { await tell(K.ruin); ends("ruined"); clear(); }
 }
 async function talk() {
+    const af = K.after[st()]; if (af) return void await tell(next("af" + st(), af));
     if (st() === "stays") return void await tell(next("happy", K.happy)); if (st() === "stuck") return stuck(); if (st() !== "in") return;
     if (!S.look.met) { S.look.met = 1; saveSoon(); for (const t of K.ask) if (await tell(t) < 0) return; } const i = await choose(S.look.m, "One bagel. That's all. What do I DO?", K.opts.map(t => F_(t, { c: TUNE.hire })), { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); note("chose", { i });
     if (i === 0) await start(); else if (i === 1) await hire(); else if (i === 2) await told(); else if (i === 3) await tell(K.later);
@@ -93,18 +93,20 @@ const run = fn => { if (Q.busy) return; Q.busy = true; Promise.resolve().then(fn
 
 let t0 = 0;
 function stand() {
-    if (st() === "due" && S.mins - (S.look.min || 0) >= 8) arrive(); if (Q.busy) return; const m = inTown() && out() && me(), here = m && /^(in|stuck|stays)$/.test(st()) && dist(m, at(AT.look)) < TUNE.far;
-    if (Q.mode === "walk") { if (!m) clear(); return; } if (here) { if (Q.him && Q.st !== st()) clear(); gather(); } else if (Q.him && (!m || dist(m, Q.him.pos || at(AT.look)) > 20 || !/^(in|stuck|stays)$/.test(st()))) clear();
+    if (Q.busy) return; if (Q.mode === "walk") { if (!inTown() || !out() || !me()) clear(); return; } turn(); const m = inTown() && out() && me(), on_ = m && !!S.look && dist(m, at(AT.look)) < TUNE.far;
+    if (on_) { if (Q.him && (Q.st !== st() || Q.week !== S.look.week)) clear(); Q.week = S.look.week; gather(); } else if (Q.him && (!m || !S.look || dist(m, Q.him.pos || at(AT.look)) > 20)) clear();
 }
 hook("prerender", dt => {
     dt = Math.min(0.1, dt || 0.016); try {
         if ((t0 -= dt) <= 0) { t0 = 0.4; stand(); } if (Q.him) Q.him.tick(dt); for (const c of Q.crowd) c.tick(dt); for (const e of Q.eyes) e.a.tick(dt); if (Q.mode === "walk" && !Q.busy && !ctx.dialogOpen && !ctx.paused) looking(dt);
-        if (Q.him && Q.him.p && !Q.busy && !Q.mode && st() === "in" && (Q.sayT -= dt) <= 0 && me() && dist(me(), Q.him.pos) < 13 && free()) { Q.sayT = 4.2; Q.k = ((Q.k | 0) + 1) % 2; const a = Q.k ? Q.crowd[Math.floor(roll() * Q.crowd.length)] : Q.him; if (a && a.p) { a.act(Q.k ? "point" : "shrug"); bubble(a.p, F_(next(Q.k ? "lkC" : "lkH", Q.k ? K.crowd : K.him)), 3.4); } }
+        if (Q.him && Q.him.p && !Q.busy && !Q.mode && st() === "in" && (Q.sayT -= dt) <= 0 && me() && dist(me(), Q.him.pos) < 13 && free()) { Q.sayT = 4.2; Q.k = ((Q.k | 0) + 1) % 2; const a = Q.k ? Q.crowd[Math.floor(roll() * Q.crowd.length)] : Q.him; if (a && a.p) { a.act(Q.k ? "point" : "shrug"); bubble(a.p, F_(shared(Q.k ? "lkC" : "lkH", Q.k ? K.crowd : K.him, 4)), 3.4); } }
     } catch (e) { oops("look", e); }
 });
+/** A friend (or a stranger) near me is walking him past everybody: one line, over their head. */
+on("mp:event", e => { try { if (!e || e.k !== "mswalk" || !live() || !me()) return; if (Q.sawAt && ctx.time - Q.sawAt < 60) return; Q.sawAt = ctx.time; const p = e.peer || {}, n = String(p.name || "Somebody").slice(0, 24); note("friendwalk", { n }); if (!ctx.dialogOpen) bubble(ctx.foot.obj, K.seen.replace("{p}", n), 4); } catch (x) { oops("friend", x); } });
 on("town:leave", () => { clear(); Q.busy = false; }); on("title", () => { clear(); Q.busy = false; });
 on("boot", () => {
     if (ctx.addActivity) ctx.addActivity("missinglook", () => Q.mode === "walk" || Q.mode === "act"); if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ id: "missing:look", r: 2.6, first: true, short: "TALK", pos: () => (Q.him && Q.him.p && !Q.busy && !Q.mode && free() ? Q.him.pos : null), label: () => (S.look ? F_(st() === "in" && S.look.met ? K.label2 : K.label) : ""), act() { run(talk); return true; } });
-    Object.assign(ctx.missing.debug, { Q, look: { come, arrive, clear, talk, EYES, GOAL, AT, rot: () => PL.ROT }, come: () => come(true) });
+    ctx.foot.addSpot({ id: "missing:look", r: 2.6, first: true, short: "TALK", pos: () => (Q.him && Q.him.p && !Q.busy && !Q.mode && free() ? Q.him.pos : null), label: () => (S.look ? F_((st() === "in" && !S.look.met) || /^(stays|stuck)$/.test(st()) ? K.label : K.label2) : ""), act() { run(talk); return true; } });
+    Object.assign(ctx.missing.debug, { Q, look: { turn, clear, talk, EYES, GOAL, AT, rot: () => PL.ROT } });
 });

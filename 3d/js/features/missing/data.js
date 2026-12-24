@@ -19,7 +19,7 @@ export const WHO = {
     chair: { name: "Mrs. Birenbaum", emoji: "📋", color: "#6A1B9A", key: "npcWoman", colors: { Top: "#6A1B9A", Bottom: "#212121", Hair: "#BDBDBD" }, wear: ["specs"] },
 };
 /** The lookalikes: they come from Cleveland, one after another. */
-export const LOOK = { m: ["Baruch Kugler", "Mr. Sender Plotz", "Yudel Fine"], f: ["Bryna Kugler", "Mrs. Sheva Plotz", "Yocheved Fine"] };
+export const LOOK = { m: ["Baruch Kugler", "Mr. Sender Lampert", "Yudel Fine"], f: ["Bryna Kugler", "Mrs. Sheva Lampert", "Yocheved Fine"] };
 
 export const L = {
     // ── step 1: things. {n} somebody who's gone ──
@@ -52,6 +52,7 @@ export const L = {
     watchSay: ["Shh. He's chewing.", "He switched hands. Write that down.", "Every day a sandwich. WHO eats every day?", "I shined it on him. He said thank you. That's what they SAY."], zevSay: ["Is it the tuna? I can go back to egg.", "They've been looking at me since lunch.", "I waved. They wrote it down."],
     watchAsk: "Neighborhood watch. Two people, one flashlight. That man has been standing there with a SANDWICH, and people are disappearing. We don't believe in coincidence. What do you think?",
     watchOpts: ["That's a man with a sandwich", "Have you looked in his bag?", "Maybe you should watch the bakery"], watchA: ["…He IS holding it like a sandwich. *whispers* Lazer. We may have a sandwich.", "The BAG! Lazer, she's good. We never looked in the BAG!", "The bakery. Where the line is SHORT. *grabs the flashlight* …Why is it so warm in there? We're going to need cake."],
+    zevDone: ["We share the lunch now. They take notes on the PICKLE.", "She holds the flashlight, I hold the sandwich. It's nice to be watched by friends."],
     zevAsk: "Excuse me. Do I look like somebody? Two people have been shining a light on my lunch. I sell doorknobs. I've never made anybody disappear. I can't make a doorknob disappear. I have FOUR THOUSAND.",
     zevOpts: ["Eat with me, over there, next to them", "Keep your head down", "‹ I have to go"], zevGood: ["Next to them? *sits down* Hello. I'm Zev. Tuna?", "…He offered us HALF. *lowers the flashlight* Nobody who takes people away gives you HALF."], zevBad: "Down. Good. *chews at the ground* …They're writing AGAIN.",
     // ── step 5: the meeting ──
@@ -60,6 +61,7 @@ export const L = {
     meetQ: "And YOU, Lulu? You're out all day. You see everybody. So: who is it?", meetOpts: ["Me. It's me.", "Maybe they just wanted to go somewhere", "The elevator. Obviously."],
     meetA: { me: ["*silence* …YOU? You can't PARK. *everybody laughs till somebody needs water*", "*nobody laughs* …She said it like it was a joke. Didn't she? Say it was a joke."], went: ["Go somewhere? From HERE? *thinks* …With WHOM? *thinks harder* …Is it warm there?"], lift: ["THANK you. *writes* The elevator. All in favor? …It's unanimous. Somebody tell the elevator."] },
     meetEnd: "Meeting closed. Nobody did it, everybody's sorry, and somebody took my pen. NOBODY LEAVES. …All right, leave.",
+    meetOn: "Still going. It's about the minutes of the last hour. Nobody agrees who coughed.",
     labels: { kalman: "💬 A MAN ARGUING WITH NOBODY", kalman2: "💬 KALMAN", watch: "🔦 THE NEIGHBORHOOD WATCH", zev: "💬 A MAN WITH A SANDWICH", meet: "🪑 SIT DOWN AT THE MEETING" },
 };
 /** The lookalike. {n} who he looks like · {m} his own name · {t} what everybody says about {n}. */
@@ -92,7 +94,9 @@ export const K = {
     stuck: ["They've put me on the parking committee. I don't have a CAR here. I haven't had a bagel. I've got four ladders. And YOU told them it was me.", "Fix it. Please. Or tell me what {he} pays in RENT."],
     stuckOpts: ["EVERYBODY! I was wrong. He's from Cleveland", "Stay {n} a little longer ({c} 💰)", "Good luck with the ladders"], truth: ["*everybody* …Cleveland? *a very long silence* So whose dishes did I wash?", "*with a bagel in each hand* You're a terrible person who did a nice thing. Or the other way around. I'll think about it on the train."],
     stay: "*counts it* …All right. But I'm voting NO on the bus stop.", ruin: "Good luck? GOOD LUCK? You know who I'm going to talk to? The NEWSPAPER. They've been very interested in me.",
-    // afterwards
+    // he's in town till Thursday, whatever happened (and for everybody): what he says to HER after
+    after: { helped: ["*wipes his mouth* I had another one. And another one. Don't tell Cleveland.", "A man yelled at me and I said \"Lampshades!\" and he APOLOGIZED. You taught me that."], mobbed: ["I'm on two committees. I voted against myself.", "They brought me a roll. A ROLL. I said thank you. I'm from Cleveland."], exposed: ["They want to see my license every hour now. I had it laminated.", "It's all right. I was never good at being rude. My brother is."], truth: ["They all shook my hand. One of them took back his ladder. I miss it.", "I forgive you. I said I'd think about it, and I thought about it."], ruined: ["*holds up the Shmooze* Page one. My mother's framing it.", "I don't talk to people who point."] },
+    seen: "{p} is walking a man past everybody. Is that…? No. Is it?",
     happy: ["Lulu! They made me CHAIRMAN. I yelled at a man about a ladder and it was MY ladder. I'm never going home.", "I sent the lampshades to my brother. Here I'm somebody. I'm somebody ELSE. But I'm somebody!"],
     news: { helped: "MAN IS SOMEBODY ELSE. HAS BAGEL.", mobbed: "HE'S BACK! HE'S NOT! HE'S GONE AGAIN!", hired: "{N} IS BACK, AND WORSE THAN EVER", exposed: "WHO PAID A LAMPSHADE MAN TO BE {N}?", told: "HE'S BACK! \"I'M NOT,\" SAYS {N}", truth: "WE APOLOGIZE TO CLEVELAND", paid: "{N} VOTES NO ON BUS STOP", ruined: "\"A GIRL IN PINK POINTED AT ME,\" SAYS LAMPSHADE MAN", left: "HE CAME FOR A BAGEL. HE LEFT WITH FOUR LADDERS." },
 };
@@ -111,12 +115,13 @@ export const B = {
     names: { lift: "THE ELEVATOR", clev: "CLEVELAND", zev: "SANDWICH MAN", her: "PINK GIRL?" },
     // she talks to them
     know: ["*puts the pastry down* …How long have you known?", "The pastry. It's always the pastry. We're the Bureau of Whereabouts. We don't look FOR people. We just like to know where they ARE."],
-    ask: "Four grown-ups stopped picking up their mail. Nobody complained. That's what's strange: nobody COMPLAINED. So. Do you know anything?", asks: ["They went because they wanted to", "Look into the elevator", "Look into Cleveland", "Look into the man with the sandwich"], bye: "‹ I don't know anything", byeA: "That's what everybody says. In exactly that voice.",
+    ask: "Some grown-ups stopped picking up their mail. Nobody complained. That's what's strange: nobody COMPLAINED. So. Do you know anything?", asks: ["They went because they wanted to", "Look into the elevator", "Look into Cleveland", "Look into the man with the sandwich"], bye: "‹ I don't know anything", byeA: "That's what everybody says. In exactly that voice.",
     half: "WANTED to? *writes* Can you show me one thing that says so?", halfYes: "*reads the postcard twice* \"The pickles here are different.\" …Nobody who's in trouble writes about PICKLES. *closes the folder* We were never here. I'll take the pastry.", halfNo: "\"She says so.\" *underlines it* I'll put it next to your picture.",
     leadA: { lift: "The ELEVATOR. Stroh! Bring the long ladder and the short questions.", clev: "Cleveland. *sighs* It's always Cleveland.", zev: "The sandwich. We thought so. NOBODY likes tuna that much." }, leadBack: { lift: "We rode the elevator for two days. It goes up. Then it goes down. Who told us… oh. YOU did.", clev: "We've been to Cleveland. Everybody was home.", zev: "He gave us each a doorknob. He's the nicest man we ever followed. Why did you send us to him?" },
     give: "I'll tell you where {n} is", giveA: "*writes an address* …{He} sells WHAT? By the SEA? *looks at the pastry* …Is it warm?", giveNews: "{N}, FOUND: \"I WAS NEVER LOST, I WAS BUSY\"", home: "{n} will come home. For one day ({c} 💰)", homeA: "One day is enough. If somebody can come home, they can also NOT come home. That's just being a grown-up. *closes the folder*",
     homeSay: ["I'm on VACATION! From YOU! All of YOU!", "Who took my chair? …Put the coat BACK. I'm leaving again at six.", "Thirty years I argue with Kalman, I'm gone a minute and he found somebody BETTER?"], homeAsk: "You sent me a ticket so I'd come and be yelled at. For one day. …It's nice. I'd forgotten how LOUD they love you. My plane's at six.",
     credit: "I found {n}. All by myself.", creditA: ["YOU found him? *a small medal, out of a drawer that's full of small medals* And {c} coins. The Bureau thanks you.", "…How did you know where to LOOK?"], creditNo: "Another one? You're VERY good at finding people. *takes out a fresh piece of string*",
+    closed: "*eats, slowly, a real bite* We were never here. I'm only here for the pastry. It turns out it's GOOD.",
     visit: ["Miss? You're in the middle of our board. We thought it's only polite to say it in person.", "We're not accusing. We have a chair, a folder and half a pastry."], visitOver: "Then we'll find one ourselves. *looks at a postcard with a magnifying glass* …\"Orange.\" That narrows it down.",
     // what's true, in pieces
     clue: {
@@ -128,4 +133,15 @@ export const B = {
     tell: "I know where {n} is", tellQ: "You KNOW? *puts down his whole opinion* …Where?", tellA: { warm: "Somewhere warm. On purpose", dishes: "In a basement, washing dishes", dinner: "In a very big house, after dinner", lift: "In the elevator" }, tellNo: "That's the stupidest thing I ever heard. *thinks* …And I've been to every meeting. Look again.",
     tellYes: ["…On PURPOSE? *sits down on nothing, gets up again* …Good for {him}. The IDIOT. Good for {him}!", "What do we tell everybody?"], tellOpts: ["The truth: {he}'s fine, leave {him} be", "Nothing. It stays with us"], tellTruth: "I'll tell them. They'll hear it wrong. *already walking* …The neighborhood had a tin for whoever finds out. It was for a bench. Take it. ({c} 💰)", tellTruth2: "I'll tell them. They'll hear it wrong. The tin's empty, by the way. You emptied it.", tellSecret: "With US. *zips his mouth* I'll tell NOBODY. I'll argue about it with myself.",
     solvedNews: "SOLVED! IT WAS THE ELEVATOR ALL ALONG", solvedSay: ["Did you hear? They found out! It was the ELEVATOR. I always said.", "Kalman says {n} is \"fine\". You know what that means. ELEVATOR."],
+};
+/** 👯 Two of them: one asks, one watches his face (two.js). */
+export const D2 = {
+    goal: { ask: "Ask Kalman on Avenue J (your friend watches his face)", watch: "Go to Kalman on Avenue J and watch his face" }, wait: "Wait for your friend by Kalman",
+    brief: { ask: "I ask, my friend looks at his hands. He can't fib with his HANDS.", watch: "I only watch. When Kalman fibs, his hand goes to his CAP. When he means it, he forgets he has hands." },
+    ask: ["Two of you? With NOTEBOOKS? …Fine. Ask.", "Another one. I've got till my soup.", "Last one. Then it's MY turn to ask, and I won't."],
+    qs: [{ q: "When did you last see {him}?", a: "Tuesday. {He} said it was Wednesday. We argued till Thursday." }, { q: "Did {he} take anything along?", a: "A small suitcase. And my good opinion about pickles." }, { q: "Did {he} say where?", a: "{He} said, \"You'll never guess.\" So I didn't." }],
+    fib: ["*his hand goes up and straightens his cap. It was straight.*", "*he takes his cap off, looks into it, puts it back*", "*two fingers on the brim, just for a second*"], true: ["*his hands hang there like two gloves*", "*he points at the sky with both hands, to make a point*", "*he's so busy being right that he drops his keys*"],
+    call: ["He means it", "He's fibbing"], said: ["*my friend nods* He means it.", "*my friend tugs at a cap that isn't there* He's FIBBING."], look: "Look at your friend: is Kalman fibbing?", watch: "Watch his hands…", alone: "*it's only you now, and you didn't see his hands* …So? You believe me?", left: "My friend's gone. Well. I'll come back and ask him myself.",
+    yes: ["…All RIGHT. How did you KNOW? *hands over a napkin with something on it*", "*looks from one to the other* You two should be on a committee. Here, this was in the pocket.", "Enough! Take it! I was keeping it for somebody who ASKS."], no: ["HA! Wrong! *delighted* Next!", "WRONG. Oh, this is a good day.", "No! No! *wipes his eyes* I haven't been misunderstood like this in WEEKS."],
+    know: "Three things on one napkin. I think I KNOW. I'll tell Kalman myself.", some: "It's something. The rest is lying around on the avenue: a chair, a sandwich, a mail slot.",
 };
