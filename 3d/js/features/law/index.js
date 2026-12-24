@@ -188,7 +188,7 @@ on("crash", e => {
     if (!copSees(p.x, p.z, 70)) return;
     // (mid-chase: never an automatic bust — law.struck piles the charges on and the chase carries on)
     if (ctx.car.speed * MPH > 45 && ctx.G.invT <= 0) law.struck(["HIT AND RUN", "RECKLESS ENDANGERMENT"]);
-    else beginChase("RECKLESS ENDANGERMENT", { msg: "🚨 BUSTED!" });
+    else beginChase("RECKLESS ENDANGERMENT", { msg: "🚨 PULL OVER!" });
 });
 
 // ── the jumpsuit survives a skin change ──────────────────────────────────

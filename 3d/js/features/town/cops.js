@@ -17,7 +17,7 @@
 import { ctx } from "../../core/ctx.js";
 import { PL, LANE, toLocal, toWorld, lH, streetOfS, streetPoint, streetCoords, nodesAround, nodeAlong, pathNodes, segmentBlocked, blocked, sharedStreet } from "./plan.js";
 
-const _a = {}, _b = {}, _c = {}, _p = {};
+const _a = {}, _b = {}, _c = {}, _p = {}, _q = {};
 
 export function blocksSight(ax, az, bx, bz) {
     toLocal(ax, az, _a); toLocal(bx, bz, _b);
@@ -85,25 +85,32 @@ export function copSpawn(how, takePatrol) {
     const pat = takePatrol && takePatrol();
     if (pat) return pat;
     toLocal(car.pos.x, car.pos.z, _b);
-    const want = how === "first" ? [35, 70] : how === "search" ? [120, 200] : [70, 130];
-    let best = null, bs = -1e9;
-    for (const st of PL.STREETS) {
-        for (let a = st.a0 + 8; a < st.a1 - 8; a += 9) {
-            if (st.cross.some(cc => Math.abs(cc.a - a) < 10)) continue;
-            const p = streetPoint(st, a, 0, _p);
-            const dist = Math.abs(p.x - _b.x) + Math.abs(p.z - _b.z);
-            if (dist < want[0] || dist > want[1]) continue;
-            const hidden = segmentBlocked(p.x, p.z, _b.x, _b.z);
-            const score = (how === "first" ? 0 : hidden ? 40 : 0) - Math.abs(dist - (want[0] + want[1]) / 2) * 0.3 + Math.random() * 12;
-            if (score > bs) {
-                bs = score;
-                // face toward her along this street
+    const lh = lH(car.h), hx = Math.sin(lh), hz = Math.cos(lh);
+    const look = want => {
+        let best = null, bs = -1e9;
+        for (const st of PL.STREETS) {
+            for (let a = st.a0 + 8; a < st.a1 - 8; a += 9) {
+                if (st.cross.some(cc => Math.abs(cc.a - a) < 10)) continue;
+                const p = streetPoint(st, a, 0, _p);
+                const dist = Math.abs(p.x - _b.x) + Math.abs(p.z - _b.z);
+                if (dist < want[0] || dist > want[1]) continue;
+                // (where the car itself will stand: its lane, facing her along this street)
                 streetCoords(st, _b.x, _b.z, _c);
-                const dir = _c.along > a ? 1 : -1;
-                best = { s: st.base + a, d: dir * LANE, dir };
+                const dir = _c.along > a ? 1 : -1, q = streetPoint(st, a, dir * LANE, _q);
+                const hidden = segmentBlocked(q.x, q.z, _b.x, _b.z), front = (p.x - _b.x) * hx + (p.z - _b.z) * hz > dist * 0.3;
+                // (the first one comes up BEHIND her or round a corner: it used to appear on the empty street in front of her)
+                const plain = front && !hidden, score = (hidden ? (how === "first" ? 60 : 40) : plain ? -30 : how === "first" ? 60 : 0) - Math.abs(dist - (want[0] + want[1]) / 2) * 0.3 + Math.random() * 12;
+                if (score > bs) {
+                    bs = score;
+                    best = { s: st.base + a, d: dir * LANE, dir, plain };
+                }
             }
         }
-    }
+        return best;
+    };
+    let best = look(how === "first" ? [35, 70] : how === "search" ? [120, 200] : [70, 130]);
+    // (nothing out of her sight that near — the end of a long avenue: from further off, round a corner)
+    if (!best || best.plain) { const far = look([70, 260]); if (far && (!best || !far.plain)) best = far; }
     return best;
 }
 

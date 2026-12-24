@@ -22,6 +22,7 @@ import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
 import { SPAWN, SPEEDING_MPH, APB_FAST, COP_PULLOVER, WARN_LINES, BOLO_MSG, LOOK_MSG } from "./data.js";
+import * as Team from "./tactics.js";
 import { rand, pick, clamp, S, stat, patchLockup, clearLockup, fugitiveStars } from "./rules.js";
 
 registerModels({ lawBillboard: "law_billboard", lawK9: "law_k9", lawMissile: "law_missile", lawChopper: "law_chopper" });
@@ -113,7 +114,7 @@ export function luluTop() {
 }
 
 const tmpP = {}, tmpN = {}, tmpQ = {};
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _w = {};
 
 // ── light bars ───────────────────────────────────────────────────────────
 let glowTex = null;
@@ -291,6 +292,7 @@ function addUnit(s, d, dir, speed, opts = {}) {
     });
     u.car = car;
     u.rig = rig(car.obj);
+    for (const q of [u.rig.sr, u.rig.sb]) q.scale.setScalar(2.4);       // (pooled: the last one may have been a waiting cruiser, tactics.js)
     setRig(u.rig, false, 0);
     car.onCrash = e => onCopCrash(u, e);
     L.units.push(u);
@@ -386,7 +388,8 @@ function steerUnit(dt, c, u) {
         lv = ch.last.v; ls = ch.last.s + D * ch.last.v * Math.min(ctx.time - ch.last.t, 20); ld = clamp(ch.last.d, -5.25, 5.25);
     }
     if (u.bolo) {                               // a call-in: one unlit cruiser prowls up the road looking for her car
-        tD = D * (c.d * D > 3.5 ? 5.25 : 1.75); vT = TUNE.boloSpeed;      // (her side's lanes: the far ones down the lap) u.vmax = route ? 14 : TUNE.boloSpeed;
+        tD = D * (c.d * D > 3.5 ? 5.25 : 1.75); vT = TUNE.boloSpeed;      // (her side's lanes: the far ones down the lap)
+        u.vmax = route ? 14 : TUNE.boloSpeed;
         if (route) { const err = route.gap - 6; vT = B ? clamp(4 + route.gap * 0.5, 4, TUNE.prowl) : clamp(lv + err * 0.9, 0, 14); }
     } else if (u.mode === "chase") {
         u.pitT -= dt;
@@ -424,7 +427,7 @@ function steerUnit(dt, c, u) {
     if (u.mode === "chase" || u.mode === "haul") {
         const fx = Math.sin(c.h), fz = Math.cos(c.h);
         for (const o of ctx.traffic.cars) {
-            if (o === c || o.hit || (o.data && o.data.law)) continue;
+            if (o === c || (!o.hit && o.data && o.data.law)) continue;      // (each other: tactics.js › untangle)
             const dx = o.x - c.x, dz = o.z - c.z;
             const lon = dx * fx + dz * fz, lat = -dx * fz + dz * fx;
             // a car Lulu just rattled with a near miss: the cruiser only reacts at the last moment
@@ -433,7 +436,12 @@ function steerUnit(dt, c, u) {
 
                 const alt = [o.d - 3.5, o.d + 3.5].filter(x => Math.abs(x) <= 5.4).sort((a, b) => Math.abs(a - tD) - Math.abs(b - tD));
                 if (alt.length) tD = alt[0];
-                if (lon < 9 && o.dir * D > 0) vT = Math.min(vT, o.speed + 1);
+                if (lon < 9 && o.hit) vT = Math.min(vT, 9);          // (a wreck: round it, slowly)
+                else if (lon < 9 && o.dir * D > 0) vT = Math.min(vT, o.speed + 1);
+            }
+            if (o.hit) {        // a wreck is still a car: he bounces off it, he doesn't drive through it
+                if (!(o.data && o.data.law)) { const deep = Team.overlap(c, o, _w); if (deep > 0) { c.x -= _w.x * deep; c.z -= _w.z * deep; c.speed = Math.min(c.speed, 6); } }
+                continue;
             }
             if (Math.hypot(dx, dz) < 2.1 && o.immune) {      // a 🎉 party's shared car never spins on one screen only: the cruiser bounces off it
                 c.hit = true; c.hitT = 0; c.vx = -fx * c.speed * 0.25; c.vz = -fz * c.speed * 0.25; c.spinV = (Math.random() < 0.5 ? -1 : 1) * 3;
@@ -714,7 +722,7 @@ export function beginChase(reason, opts = {}) {
     if (!L.chase.charges.length) L.chase.charges.push(L.chase.reason);
     if (opts.unit) { opts.unit.slot = "rear"; if (opts.unit.mode !== "chase") toChase(opts.unit, "rear"); opts.unit.hunter = false; opts.unit.siren = true; }
     else spawnChaser("rear", "first");
-    H.banner(`<b>${opts.msg || "🚨 BUSTED!"}</b><small>${L.chase.reason} · floor it to get away!</small>`, 2200);
+    H.banner(`<b>${opts.msg || "🚨 PULL OVER!"}</b><small>${L.chase.reason} · floor it to get away!</small>`, 2200);
     X.whoop();
     rumble(0.5, 0.7, 400, true);
     ctx.G.shake = Math.max(ctx.G.shake || 0, 0.4);
@@ -923,6 +931,7 @@ function updateChase(dt, controlsOn) {
     // reinforcements by heat: 1 · 2 · 2 · 3 · 4 cruisers
     const want = [0, 1, 2, 2, 3, 4][ch.heat];
     const units = L.units.filter(u => u.mode === "chase" && u.car);
+    ch.want = want;
     ch.reinfT -= dt;
     if (units.length < want && ch.reinfT <= 0 && units.length < 4) {
         const taken = new Set(units.map(u => u.slot));
@@ -931,8 +940,8 @@ function updateChase(dt, controlsOn) {
         ch.reinfT = TUNE.reinforce;
     }
     // 3★+ the K9 dogs, 4★+ the missiles — only while they can see her, and dodgeable
-    if (ch.heat >= 3 && !ch.searching) { ch.k9T -= dt; if (ch.k9T <= 0) { ch.k9T = rand(8, 12) - (ch.heat - 3) * 1.5; if (ctx.enabled("law")) spawnK9(); } }
-    if (ch.heat >= 4 && !ch.searching) { ch.mslT -= dt; if (ch.mslT <= 0) { ch.mslT = rand(9, 13) - (ch.heat - 4) * 2; if (ctx.enabled("law")) fireMissile(); } }
+    if (ch.heat >= 3 && !ch.searching) { ch.k9T -= dt; if (ch.k9T <= 0) { ch.k9T = rand(8, 12) - (ch.heat - 3) * 1.5; if (ctx.enabled("law")) Team.send("k9"); } }
+    if (ch.heat >= 4 && !ch.searching) { ch.mslT -= dt; if (ch.mslT <= 0) { ch.mslT = rand(9, 13) - (ch.heat - 4) * 2; if (ctx.enabled("law")) Team.send("missile"); } }
     if (ch.heat >= 5) ensureChopper();
 
     // BUSTED meter: a cruiser on top of her while she's slow (or boxed in)
@@ -1089,7 +1098,7 @@ function updateRandom(dt, controlsOn) {
         const p = car().pos;
         const pu = L.units.find(u => u.car && !u.car.hit && u.mode === "patrol" && Math.hypot(u.car.x - p.x, u.car.z - p.z) < TUNE.warrantRange
             && clearLine(u.car.x, u.car.z, u.car.s, u.car));
-        const seen = pu || L.traps.find(t => !t.gone && car().s - t.s > -45 && car().s - t.s < 8);
+        const seen = pu || L.traps.find(t => !t.gone && (car().s - t.s) * travelDir() > -45 && (car().s - t.s) * travelDir() < 8);
         if (seen) {
             L.wantedSpot += dt * (speeding() ? 2 : 1) * copMul("copLook");
             if (L.wantedSpot > TUNE.warrantSee) {
@@ -1138,8 +1147,8 @@ function updateFugitive(dt, controlsOn) {
             if (wl >= 3 && Math.random() < (wl >= 4 ? 0.7 : 0.2)) { toChase(u, "rear"); u.hunter = true; u.siren = false; }
         }
     }
-    if (wl >= 3 && !L.chase) { f.k9T -= dt; if (f.k9T <= 0) { f.k9T = Math.max(2.2, rand(4.5, 7) - wl * 0.4); spawnK9(); } }
-    if (wl >= 4 && !L.chase) { f.mslT -= dt; if (f.mslT <= 0) { f.mslT = Math.max(2.4, rand(4, 6) - (wl - 4) * 0.7); fireMissile(); } }
+    if (wl >= 3 && !L.chase) { f.k9T -= dt; if (f.k9T <= 0) { f.k9T = Math.max(2.2, rand(4.5, 7) - wl * 0.4); Team.send("k9"); } }
+    if (wl >= 4 && !L.chase) { f.mslT -= dt; if (f.mslT <= 0) { f.mslT = Math.max(2.4, rand(4, 6) - (wl - 4) * 0.7); Team.send("missile"); } }
     if (wl >= 5) ensureChopper();
     if (L.chase || L.grace > 0) { f.spot = Math.max(0, f.spot - dt); return; }
     // RECOGNISED → a chase she gets a real shot at out-running
@@ -1163,7 +1172,7 @@ function updateFugitive(dt, controlsOn) {
 }
 function trapToChaseFug(t) {
     t.gone = true; t.obj.remove(t.cop);
-    const u = addUnit(t.s, t.d, 1, 0, { mode: "chase" });
+    const u = addUnit(t.s, t.d, travelDir(), 0, { mode: "chase" });
     Object.assign(u.car, { free: true, x: t.x, z: t.z, h: t.h });
     beginChase("ESCAPE FROM CUSTODY", { msg: "🚨 RECOGNIZED — DRIVE!", unit: u });
 }
@@ -1243,26 +1252,52 @@ function spawnPoster() {
 }
 
 // ── K9 dogs ──────────────────────────────────────────────────────────────
-export function spawnK9() {
+/** from: the cruiser it jumps out of (tactics.js sends it); without one, the nearest cruiser ahead. */
+export function spawnK9(from = null) {
     if (!models.lawK9) { ensureCopModels(); return; }
     const road = ctx.world.road, car = ctx.car;
     // loosed from a cruiser up ahead if there is one, else from the roadside
     const D = travelDir();      // (down the lap "up ahead" is −s, her lanes the far side's)
-    const lead = L.units.find(u => u.car && (u.car.s - car.s) * D > 20 && (u.car.s - car.s) * D < 140);
+    const lead = from && from.car ? from : Team.leadFor("k9");
     let s = lead ? lead.car.s - D * 3 : car.s + D * rand(70, 95), d = lead ? lead.car.d : D * pick([1.75, 5.25, -1.75]);
     const dog = cloneWithColors(models.lawK9);
     dog.scale.setScalar(1.25);
     ctx.scene.add(dog);
     const legs = ["Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"].map(n => findNodes(dog, n)[0]).filter(Boolean);
     const tail = findNodes(dog, "Tail")[0], head = findNodes(dog, "Head")[0];
-    let t = 0, barkT = rand(0.3, 0.9), hit = false;
+    let t = 0, barkT = rand(0.3, 0.9), hit = false, bite = 0, off = 0;
     X.bark();
     UI.say("🐕 K9 LOOSE!", "gold");
-    const threat = { kind: "k9", s, d };
+    const threat = { kind: "k9", s, d, from: lead };
     L.threats.add(threat);
+    // got the bumper: he hangs on to it, paws paddling, for a couple of seconds, then hops off to the side and stands there
+    // wagging, very pleased (he used to vanish the moment he bit)
+    const holdOn = dt => {
+        bite += dt;
+        const fx = Math.sin(car.h), fz = Math.cos(car.h);
+        if (bite < 2.2 && ctx.state === "playing") {
+            const sway = Math.sin(t * 11) * 0.16;
+            dog.position.set(car.pos.x + fx * 2.95 + fz * sway, 0.16 + Math.abs(Math.sin(t * 13)) * 0.1, car.pos.z + fz * 2.95 - fx * sway);
+            dog.rotation.set(-0.22, car.h + Math.PI + sway, 0);
+            legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 22 + i * 1.6) * 0.9; });
+            if (head) head.rotation.x = Math.sin(t * 20) * 0.14;
+        } else {
+            if (!off) { off = 1e-3; dog.userData.from = dog.position.clone(); dog.userData.side = (car.d >= 0 ? -1 : 1) * D; dog.userData.h = car.h; bite = Math.max(bite, 2.2); }
+            off += dt;
+            const k = Math.min(1, off / 0.45), h = dog.userData.h, o = dog.userData.from, w = dog.userData.side * 3.1 * k, go = 5 * k;      // (a hop to the emptier side of the road, clear of her wheels)
+            dog.position.set(o.x + Math.cos(h) * w + Math.sin(h) * go, Math.sin(Math.PI * k) * 0.9, o.z - Math.sin(h) * w + Math.cos(h) * go);
+            dog.rotation.set(0, h + Math.PI, 0);
+            legs.forEach(l => { l.rotation.x *= 0.8; });
+            if (head) head.rotation.x = 0;
+        }
+        if (tail) tail.rotation.x = Math.sin(t * 18) * 0.6;
+        return !(off > 1 && Math.hypot(dog.position.x - car.pos.x, dog.position.z - car.pos.z) > 45) && off < 12;
+    };
     addActor({
+        foot: true,          // (she bails out: it carries on — it used to hang frozen in the air)
         update(dt) {
             t += dt;
+            if (hit) return holdOn(dt);
             s -= D * 9 * dt;
             // soft homing, and it commits to a line in the last few metres — a late lane change shakes the dog
             if ((s - car.s) * D > 18) d += (car.d - d) * Math.min(1, 0.55 * dt);
@@ -1276,13 +1311,13 @@ export function spawnK9() {
             if (head) head.rotation.x = Math.sin(t * 9) * 0.08;
             barkT -= dt;
             if (barkT <= 0) { barkT = rand(0.6, 1.2); if (Math.abs(car.s - s) < 60) X.bark(); }
-            return !hit && (car.s - s) * D < 40;
+            return (car.s - s) * D < 40;
         },
         dispose() { ctx.scene.remove(dog); L.threats.delete(threat); },
         collide(pc) {
             const dx = dog.position.x - pc.pos.x, dz = dog.position.z - pc.pos.z;
             if (hit || dx * dx + dz * dz > 1.9 * 1.9 || ctx.G.invT > 0) return null;
-            hit = true;
+            hit = true; L.threats.delete(threat);
             // below 5★ the dog just hangs off the bumper: it slows her down (the cruisers close in), no heart
             const heat = L.chase ? L.chase.heat : 5;
             UI.say(heat >= 5 ? "🐕 CHOMP!" : "🐕 CHOMP! It's got the bumper!", "red");
@@ -1293,11 +1328,12 @@ export function spawnK9() {
 }
 
 // ── cop missiles ─────────────────────────────────────────────────────────
-export function fireMissile() {
+/** from: the cruiser that fires it (tactics.js sends it), else the nearest cruiser ahead. */
+export function fireMissile(from = null) {
     if (!models.lawMissile) { ensureCopModels(); return; }
     const road = ctx.world.road, car = ctx.car;
     const D = travelDir();
-    const lead = L.units.find(u => u.car && (u.car.s - car.s) * D > 20 && (u.car.s - car.s) * D < 160);
+    const lead = from && from.car ? from : Team.leadFor("missile");
     let s = lead ? lead.car.s - D * 3 : car.s + D * rand(110, 130), d = lead ? lead.car.d : D * pick([1.75, 5.25]);
     const m = cloneWithColors(models.lawMissile);
     m.scale.setScalar(1.3);
@@ -1305,9 +1341,12 @@ export function fireMissile() {
     let t = 0, hit = false;
     X.missileLaunch();
     UI.say("🚀 INCOMING!", "red");
-    const threat = { kind: "missile", s, d };
+    const threat = { kind: "missile", s, d, from: lead };
+    // (off the cruiser's roof: a puff there, so she sees WHERE it came from)
+    if (lead) { car.fx.burst(lead.car.x, 1.9, lead.car.z, 14, 3, [0.85, 0.85, 0.88], 1.3, 1.1); }
     L.threats.add(threat);
     addActor({
+        foot: true,          // (she bails out: it carries on — it used to hang frozen in the air)
         update(dt) {
             t += dt;
             s -= D * 22 * dt;
@@ -1316,7 +1355,7 @@ export function fireMissile() {
 
             road.point(s, d, tmpQ);
             const h = road.at(s).h + (D > 0 ? Math.PI : 0);
-            m.position.set(tmpQ.x, 1.0 + Math.sin(t * 7) * 0.05, tmpQ.z);
+            m.position.set(tmpQ.x, 1.0 + Math.sin(t * 7) * 0.05 + (lead ? 0.9 * Math.max(0, 1 - t * 1.6) : 0), tmpQ.z);
             m.rotation.set(0, h, Math.sin(t * 9) * 0.3);   // nose (+Z after export) points back down the road at Lulu
             if (Math.random() < 0.8) car.fx.emit(tmpQ.x - Math.sin(h) * 1.1, 1.0, tmpQ.z - Math.cos(h) * 1.1, (Math.random() - 0.5), 0.6, (Math.random() - 0.5), 0.45, 0.5, [1, 0.55 + Math.random() * 0.3, 0.15]);
             return !hit && (car.s - s) * D < 30;
@@ -1338,6 +1377,7 @@ export function fireMissile() {
 // ── the chopper (5★) ─────────────────────────────────────────────────────
 export function ensureChopper() {
     if (L.chopper || !models.lawChopper) { if (!models.lawChopper) ensureCopModels(); return; }
+    if (leaving) { L.chopper = leaving; leaving.gone = 0; leaving = null; return; }      // (it was on its way home: it turns back)
     const g = cloneWithColors(models.lawChopper);
     g.rotation.order = "YXZ";
     const r = rig(g);
@@ -1352,23 +1392,29 @@ export function ensureChopper() {
     const pool = new THREE.Mesh(washGeo, new THREE.MeshBasicMaterial({ map: glow(), color: "#fff6c8", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(10);
     ctx.scene.add(g, cone, pool);
-    const ch = { g, r, rotor, tail, cone, pool, coneMat, t: 0, x: ctx.car.pos.x, z: ctx.car.pos.z - 40, thumpT: 0, poolX: ctx.car.pos.x, poolZ: ctx.car.pos.z };
+    const ch = { g, r, rotor, tail, cone, pool, coneMat, t: 0, thumpT: 0, gone: 0, hi: 26,
+        // it comes in from up the road, high, and swings in behind her (it used to appear over her head)
+        x: ctx.car.pos.x + Math.sin(ctx.car.h) * 170 + Math.cos(ctx.car.h) * 55, z: ctx.car.pos.z + Math.cos(ctx.car.h) * 170 - Math.sin(ctx.car.h) * 55, yaw: ctx.car.h + Math.PI };
+    ch.poolX = ch.x; ch.poolZ = ch.z;
     L.chopper = ch;
     H.banner(`<b>🚁 POLICE AIR UNIT</b><small>They've got eyes in the sky!</small>`, 2000);
     addActor({
+        foot: true,          // (she bails out: it carries on — it used to hang frozen in the air)
         update(dt) {
-            if (L.chopper !== ch) return false;
+            if (L.chopper !== ch) return flyOff(ch, dt);
             ch.t += dt;
             const car = ctx.car;
             const tx = car.pos.x - Math.sin(car.h) * 8 + Math.cos(ch.t * 0.4) * 6, tz = car.pos.z - Math.cos(car.h) * 8;
             // it's quick, but flat out (or on nitro) she can outrun it
             let mx = (tx - ch.x) * Math.min(1, dt * 1.6), mz = (tz - ch.z) * Math.min(1, dt * 1.6);
-            const step = Math.hypot(mx, mz), vmax = luluTop() * TUNE.chopperSpeed * dt;
+            const step = Math.hypot(mx, mz), coming = ch.t < 4 && Math.hypot(tx - ch.x, tz - ch.z) > 45, vmax = (coming ? 62 : luluTop() * TUNE.chopperSpeed) * dt;
             if (step > vmax) { mx *= vmax / step; mz *= vmax / step; }
             ch.x += mx; ch.z += mz;
-            const y = 21 + Math.sin(ch.t * 1.3) * 1.2;
+            ch.hi *= Math.exp(-1.3 * dt);
+            const y = (ch.y = 21 + ch.hi + Math.sin(ch.t * 1.3) * 1.2);
+            ch.yaw += wrapAngle((coming ? Math.atan2(tx - ch.x, tz - ch.z) : car.h) - ch.yaw) * Math.min(1, dt * 2.4);
             g.position.set(ch.x, y, ch.z);
-            g.rotation.set(0.12, car.h, Math.sin(ch.t * 0.9) * 0.06);   // nose (+Z) leans into the chase
+            g.rotation.set(coming ? 0.24 : 0.12, ch.yaw, Math.sin(ch.t * 0.9) * 0.06);   // nose (+Z) leans into the chase
             if (rotor) rotor.rotation.y += dt * 38;
             if (tail) tail.rotation.x += dt * 50;
             setRig(r, true, ctx.time * 1.4);
@@ -1384,6 +1430,7 @@ export function ensureChopper() {
             pool.position.set(px, 0.08, pz);
             // a faint shaft by day, a proper spotlight cone at night
             const night = nightness();
+            cone.visible = pool.visible = true;
             coneMat.opacity = 0.035 + 0.2 * night;
             pool.material.opacity = 0.22 + 0.6 * night;
 
@@ -1398,10 +1445,26 @@ export function ensureChopper() {
             if (ch.thumpT <= 0) { ch.thumpT = 0.09; if (!ch.sp) X.rotorThump(0.5); }
             return true;
         },
-        dispose() { if (ch.sp) ch.sp = ch.sp.stop(); ctx.scene.remove(g, cone, pool); cone.geometry.dispose(); coneMat.dispose(); pool.material.dispose(); if (L.chopper === ch) L.chopper = null; },
+        dispose() { if (ch.sp) ch.sp = ch.sp.stop(); ctx.scene.remove(g, cone, pool); cone.geometry.dispose(); coneMat.dispose(); pool.material.dispose(); if (L.chopper === ch) L.chopper = null; if (leaving === ch) leaving = null; },
     });
 }
-export function removeChopper() { L.chopper = null; }
+/** Called off: the light goes out and it climbs away (it used to blink out of the sky). Nothing sees her from it any more. */
+let leaving = null;
+function flyOff(ch, dt) {
+    ch.gone += dt; ch.t += dt;
+    const { g, rotor, tail, cone, pool } = ch, v = Math.min(46, 8 + ch.gone * 14);
+    ch.yaw += dt * 0.55 * Math.min(1, ch.gone);
+    ch.x += Math.sin(ch.yaw) * v * dt; ch.z += Math.cos(ch.yaw) * v * dt; ch.y += Math.min(13, ch.gone * 5) * dt;
+    ch.hi = ch.y - 21;
+    g.position.set(ch.x, ch.y, ch.z); g.rotation.set(0.2, ch.yaw, -0.18);
+    if (rotor) rotor.rotation.y += dt * 38;
+    if (tail) tail.rotation.x += dt * 50;
+    setRig(ch.r, false, 0);
+    cone.visible = pool.visible = false;
+    if (ch.gone > 9) { if (leaving === ch) leaving = null; return false; }
+    return true;
+}
+export function removeChopper() { if (L.chopper) { leaving = L.chopper; leaving.gone = 0; } L.chopper = null; }
 
 // ── per-frame (from hooks.update) ────────────────────────────────────────
 export function update(dt, P, controlsOn) {
@@ -1419,6 +1482,7 @@ export function update(dt, P, controlsOn) {
     updateBolo(dt, controlsOn);
     if (L.chase) updateChase(dt, controlsOn);
     updateFugitive(dt, controlsOn);
+    Team.update();
     updateRandom(dt, controlsOn);
     // the siren follows the nearest lit cruiser
     let loud = 0, closing = 0;
@@ -1533,7 +1597,7 @@ export function hud() {
 /** Clear the road side of the law (new run / title). Traffic + actors are cleared by core. */
 export function resetRunState() {
     L.chase = null; L.units.length = 0; L.traps.length = 0; L.spawnT = {}; L.grace = 0; L.apbCool = 22;
-    L.wantedSpot = 0; L.wantedPatrolT = rand(TUNE.warrantPatrol[0] * 0.5, TUNE.warrantPatrol[1] * 0.5); L.pending = null; L.radar = 0; L.chopper = null; L.flavourT = rand(35, 60); L.threats.clear();
+    L.wantedSpot = 0; L.wantedPatrolT = rand(TUNE.warrantPatrol[0] * 0.5, TUNE.warrantPatrol[1] * 0.5); L.pending = null; L.radar = 0; L.chopper = null; leaving = null; L.flavourT = rand(35, 60); L.threats.clear();
     L.sus = 0; L.susT = -99; L.bolo = null; L.lowKey = false; L.lowKeyT = -99; L.lost = null; L.hint = 0; L.hint2 = 0;
 
     X.sirenOff();
