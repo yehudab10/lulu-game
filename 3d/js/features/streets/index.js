@@ -24,7 +24,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { setControlRow } from "../../core/screens.js";
 import { registerKind } from "../../traffic.js";
 import { live, need, flushCrimes, PROP_KINDS, models } from "./common.js";
-import { bot, sim } from "./lab.js";
+import { bot, sim, play } from "./lab.js";
 import { J, RIDES, BIG_CAM, force, jackSpot, currentRide, canBail, bail, bailHint, startJack, nearestCandidate, jackable } from "./jack.js";
 import { HEAT, spawnRoadblock, layStrip, puncture, repairTyres } from "./heat.js";
 import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn, restoreProp, keepSpray, propAt, jiggleProp } from "./props.js";
@@ -107,6 +107,6 @@ ctx.streets = {
     chop: { request: chopRequest, get job() { return CHOP.job; } },
     /** Test knobs: { reaction: "fist"|"yell"|"chase"|"call", jack: true (spot without the gate), bail: true } */
     force,
-    debug: { bot, sim, J, HEAT, PROPS, PAINT, CHOP, loadProps, garageAhead, chopShopAhead, addLooseProp, PROP_KINDS, nearestCandidate, debrisCount, geysersOn, models },
+    debug: { bot, sim, play, J, HEAT, PROPS, PAINT, CHOP, loadProps, garageAhead, chopShopAhead, addLooseProp, PROP_KINDS, nearestCandidate, debrisCount, geysersOn, models },
 
 };

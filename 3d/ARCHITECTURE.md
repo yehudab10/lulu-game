@@ -6628,6 +6628,16 @@ answering off). The local relay: `CIVIC=1` on (else `WORLD.civic`), `CIVIC_HOLY=
 facts, endorse, coins, quiet } · `debug.campaign.CP.force.pick` · `debug.debate.DB.force` { hour, pick } ·
 `debug.office.OF.force` { pick, found, played, now, talkEvery }. On a test page stage 4 is on only with `&enable=…careersmayor`.
 
+### 🚓 Chases: the cops as a team — `ci/chases`
+
+`law/cops.js` drives each cruiser; `law/tactics.js` is about all of them. `send("k9" | "missile")` is how a chase lets one loose: from
+the cruiser ahead of her, else `post()` puts one on her shoulder 250–280 m up the road (`u.post`, mode `park`) that releases it at `TEAM.at`
+and then joins or stays behind. `spawnK9(from)` / `fireMissile(from)` take the cruiser; `L.threats` entries carry `from`. `untangle()` runs
+every frame over `L.units` (oriented boxes; `overlap(a, b, out)`). Actors a chase owns (dog, missile, helicopter) are `foot: true`: they go on
+when she bails out. `foot/pursuer.js` is the cop on foot: her footsteps as a trail, `wayClear`, round a town block's corners, `walkOff`.
+Anything new that runs after her on foot should use its `stride()`. Direction: `travelDir()` (+1 up the lap, −1 down); nothing about "ahead"
+may be written as `car.s + n`. `streets.debug.play(sec, each, seed)` plays any stretch without drawing, for tests.
+
 ### ⚖️ Player law (stage 5) + 🕴️ the blocks (stage 6) — `ci/careers` part 4 (plan §8, §12, §19)
 
 **Player law** (`plaw.js` pure — Node: `careersplawrules`; `pvp.js` live; the relay's `/civic/plaw/*` in `server/civic.mjs`

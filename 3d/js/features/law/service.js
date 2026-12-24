@@ -162,7 +162,7 @@ export const law = {
         if (x == null) { x = ctx.car.pos.x; z = ctx.car.pos.z; }
         if (!copSees(x, z, r)) return false;
         if (arrest) return law.arrest([charge]);
-        return law.startChase(charge, { msg: "🚨 BUSTED!", at: { x, z } });
+        return law.startChase(charge, { msg: "🚨 PULL OVER!", at: { x, z } });
     },
     /** Lulu is driving a cruiser: pull over the car ahead (the 2D copStop). */
     pullOver() { return pullOverFn ? pullOverFn() : false; },

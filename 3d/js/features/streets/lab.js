@@ -96,6 +96,18 @@ function simStep(dt) {
     if (cur && cur.world !== false && !ctx.view && ctx.world) ctx.world.update(dt, ctx.car.s, ctx.car.pos);
 }
 
+/** Any stretch of the game, played synchronously without drawing (a chase in town, on foot, down the lap): `sec` seconds,
+ *  each(t) after every step (return false = stop), the dice seeded. → the seconds played. */
+export function play(sec, each = null, seed = 1) {
+    const realRandom = Math.random, wasPaused = ctx.paused, dt = 1 / 30;
+    Math.random = mulberry32(seed * 7919);
+    ctx.paused = true;
+    let t = 0;
+    try { while (t < sec) { simStep(dt); t += dt; if (each && each(t) === false) break; } }
+    finally { Math.random = realRandom; ctx.paused = wasPaused; }
+    return t;
+}
+
 function mulberry32(a) {
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -158,6 +170,7 @@ export function sim(opts = {}) {
         for (let i = 0; i < maxT * 30; i++) {
             simStep(dt);
             out.t += dt;
+            if (opts.each) opts.each(out.t);
             const ch = L.chase;
             if (ch) {
                 out.maxHeat = Math.max(out.maxHeat, ch.heat);
