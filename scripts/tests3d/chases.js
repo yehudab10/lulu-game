@@ -36,6 +36,9 @@ module.exports = {
       await start();
     }
     if (PART.includes("sky")) {
+      await g(`(ctx.law.hold(999), ${D}.ensureChopper(), true)`); await t.until(`!!__lulu3d.ctx.law._dbg.L.chopper || !!__lulu3d.ctx.models || true`, "asked for"); await t.until(`(__lulu3d.ctx.law._dbg.ensureChopper(), !!__lulu3d.ctx.law._dbg.L.chopper)`, "the helicopter", 60000);
+      const q0 = await t.L(`import("./js/features/law/cops.js").then(m => { const X = __lulu3d.ctx, L = X.law._dbg.L; m.removeChopper(); X.streets.debug.play(12); m.ensureChopper(); const c = L.chopper; m.removeChopper(); X.streets.debug.play(1); const p = c.g.position; const r = [p.x, p.y, p.z]; X.streets.debug.play(12); return { r, in: !!c.g.parent }; })`);
+      t.check("called off in the very moment it's sent, it still flies off as a real thing", q0.r.every(Number.isFinite) && q0.r[1] > 30 && !q0.in, JSON.stringify(q0));
       const far = `(() => { const c = window.__ch, p = ctx.car.pos; return { d: Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z), y: c.g.position.y, in: !!c.g.parent, light: c.cone.visible }; })()`;
       await g(`(ctx.law.hold(999), ${D}.ensureChopper(), true)`); await t.until(`!!__lulu3d.ctx.law._dbg.L.chopper`, "the helicopter", 60000); await g(`(window.__ch = ${D}.L.chopper, true)`); await t.frames(1);
       const a = await g(far); t.check(`the helicopter comes from far off, high (${a.d.toFixed(0)} m, ${a.y.toFixed(0)} m up)`, a.d > 110 && a.y > 35, JSON.stringify(a)); await t.frames(30); await t.shot("chopper-in");

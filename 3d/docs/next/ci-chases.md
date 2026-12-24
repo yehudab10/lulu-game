@@ -19,7 +19,7 @@ from before (main 1649465a) and is red there, except: the roadblock going UP the
 | 9 | The K9 dog vanished the moment it bit | 3 stars | hangs on the bumper for two seconds, hops off to the side, wags |
 | 10 | Down the lap, a hidden trap recognised a wanted driver from the wrong side; a fugitive's trap pulled out facing up the lap | far carriageway | both follow her direction |
 
-## Is it still fair?
+## Is it still fair? (slice 1 alone; the numbers that count now are under slice 2)
 
 `streets.debug.sim` (the getaway bot), escapes out of 10, before → after. "Before" already has the searchlight that works.
 
@@ -46,13 +46,30 @@ this slice it is 8 of 10, the same as by day.
    ("Hello? Anybody?") and drives on, and only then is it LOST 'EM. Only from further off than it could see her, so hiding is as safe as
    before. After an escape they drive off up the road with the lights out (they used to pull over and park beside her). In a town: as before.
 4. The bank job's spike strip had fault 1 too (behind her, down the lap): fixed.
-5. Friends now get the waiting cruiser in the same field as the others. Read in the code, not tried with two players.
+5. **Friends** (test `chasesfriends`, two real pages): in a group the friend sees the chasing cruisers, the one waiting up the road, all three of the
+   roadblock's, a cruiser spinning out, and the helicopter coming, over her and leaving, each where it really is; no stars or hearts for the
+   friend. On the existing update: `x.cp` is up to 6 poses (was 3), `x.hc` is the helicopter; no extra messages. Not drawn for a friend: the
+   helicopter's light, the dogs and missiles, the barricades, spikes and officers of a roadblock. Strangers get the waiting cruiser, the
+   roadblock's cruisers and the helicopter through `ctx.mp.showMine` (3 things at most, within 110 m): that path is not tested with two pages.
 
-Escapes out of 14 with slice 2: careful 13 (4 stars day), 10 (5 day, one more got away through Paint & Pray), 8 (5 night); careless 6, 0, 5; reckless 9, 0, 1.
+### 5 stars, tuned (the careful driver of the bot, escapes)
+
+| | 4 stars | 5 stars |
+|---|---|---|
+| day | 37 of 48 | 24 of 48 |
+| night | 40 of 48 | 51 of 80 |
+
+Careless and reckless drivers: 0 of 20 each at 5 stars, day and night (on main: 0 or 1 of 10).
+At night the helicopter was simply slower than she is (34 m/s against her 38), so its light was off her most of the time. Now `TUNE.chopperSpeed`
+0.98: it keeps up with her engine, not with her nitro; by day it sees 62 m, not 120 (at 120 it never let go: 17 of 48 chases had no end after
+90 s). At 5 stars the cruisers also see further, look for longer and are replaced sooner; two of them have to meet harder before they spin out.
+Tried and dropped: a wider searchlight (it filled half her picture and changed nothing). Batches of 20 swing from 9 to 15: change nothing on
+less than 80 runs.
 
 ## Not looked at
 
-Shomrim and the bank getaway as a player sees them, guards in rooms, the impound's man, JFK's roads, rain, two friends in one chase.
+Shomrim and the bank getaway as a player sees them, guards in rooms, the impound's man, JFK's roads, rain, two friends both being chased.
 The road-ragers and gang cars were read: they stay away when she drives down the lap, so fault 1 does not touch them.
 
-Pictures: `ci-chases-pics/` (before / after of the roadblock, the helicopter arriving, the waiting cruiser, the dog, the glow, the look).
+Pictures: three small ones in `ci-chases-pics/` (the roadblock ahead of her down the lap, a cop looking for her, the dog on the bumper). More: run
+`chases` / `chasesfriends` with `--shots` → `smoke-shots/3d-chases-*.png` (not in the repo).

@@ -63,6 +63,12 @@ on("boot", () => {
     ctx.world.config.speedTraps = false;
     // 🛣️ online, now and then a cruiser in the world's shared traffic (the same on every screen; cops.js sharedPatrols)
     if (ctx.party && ctx.party.addTrafficKind) ctx.party.addTrafficKind("cop", 0.035, () => !!(ctx.party.worldRoad && ctx.party.worldRoad()) && ctx.enabled("law"));
+    // (strangers near her: the chasing cruisers are drawn from her heat (multiplayer/ghosts.js); these three stand / fly where they really are)
+    if (ctx.mp && ctx.mp.showMine) {
+        ctx.mp.showMine("law_post", { model: "cop", bar: true, source: () => L.units.filter(u => u.post && u.car && u.siren).map(u => ({ x: u.car.x, z: u.car.z, h: u.car.h })) });
+        ctx.mp.showMine("law_heli", { model: "lawChopper", bar: true, y: 21, source: () => (L.chopper ? [{ x: L.chopper.x, z: L.chopper.z, h: L.chopper.yaw }] : null) });
+        ctx.mp.showMine("streets_rbcop", { traffic: true, bar: true });
+    }
     ensureCopModels();   // the officer, K9, missile, chopper, billboard — small, loaded in the background
 });
 

@@ -14,7 +14,7 @@ import { RADIO } from "./data.js";
 
 /** ahead: where a waiting cruiser stands when it's sent (m up her road) · at: how close she is when it lets go · side: the
  *  shoulder (|d|) · near: a chasing cruiser already ahead of her within this does it instead · crash: m/s apart that spins both. */
-export const TEAM = { ahead: [250, 280], at: { k9: 88, missile: 122 }, side: 7.9, near: { k9: [20, 140], missile: [20, 160] }, crash: 9 };
+export const TEAM = { ahead: [250, 280], at: { k9: 88, missile: 122 }, side: 7.9, near: { k9: [20, 140], missile: [20, 160] }, crash: 13 };
 const RELEASE = { k9: spawn => spawnK9(spawn), missile: spawn => fireMissile(spawn) };
 
 const chasing = () => L.units.filter(u => u.car && u.mode === "chase");

@@ -442,7 +442,7 @@ function encTick(dt, show) {
         keep.add(w.key);
         const at = w.g.obj.position, tx = at.x + w.e[1] / 10, tz = at.z + w.e[2] / 10, h = w.e[3] / 100;
         const o = P.obj, k = P.placed ? Math.min(1, dt * 6) : 1;
-        o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k; o.position.y = 0;
+        o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k; o.position.y = (ENC_REG.get(kind).y || 0);      // (y: a thing in the air)
         let dh = ((h - o.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         o.rotation.y += P.placed ? dh * Math.min(1, dt * 5) : dh;
         P.placed = true;

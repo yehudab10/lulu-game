@@ -64,8 +64,8 @@ export const config = { traps: true, patrols: true, apb: true };
 export const TUNE = {
     copSpeed: [0, 0.92, 0.92, 0.94, 0.98, 1.0],   // cruiser top speed × Lulu's unboosted top, by stars
     copAccel: 9,                                  // m/s² off the line, fading toward the top (like her engine)
-    sight: [0, 75, 90, 105, 120, 135],            // m a cruiser can spot her (× 0.75 at night)
-    search: [0, 6.5, 7, 8, 9.5, 11],              // s out of sight before they give up
+    sight: [0, 75, 90, 105, 120, 165],            // m a cruiser can spot her (× 0.75 at night)
+    search: [0, 6.5, 7, 8, 9.5, 14],              // s out of sight before they give up
 
 
 
@@ -73,9 +73,10 @@ export const TUNE = {
     offRoad: 11,                                  // |d| where the line of sight cuts through roadside trees / houses
     heatEvery: 40,                                // s of being SEEN before another star (not while hidden)
     pitFrom: 3,                                   // PIT manoeuvres from 3★
-    reinforce: 6,                                 // s between reinforcements
-    chopperSight: 120,                            // m the chopper sees her by day (at night: only in its spotlight)
-    chopperSpeed: 0.86,                           // × Lulu's top: flat out (or nitro) she can outrun it
+    reinforce: [0, 6, 6, 6, 6, 3.5],              // s between reinforcements, by stars
+    nightAir: 0.08,                               // …how much the dark shortens a cruiser's sight with the helicopter up (else 0.25)
+    chopperSight: 62,                             // m the chopper sees her by day (at night: only in its spotlight)
+    chopperSpeed: 0.98,                           // × Lulu's top: it keeps up with her engine; on nitro she leaves it (and its light) behind
     // hiding: stopped (≤ 4 m/s) while they SEARCH, tucked away — in a rest-area lot, well off the asphalt and out of
     // view, or in a town at the kerb among parked cars / off the street surface and out of every cruiser's line of
     // sight (see hideInfo). A travel lane is never a hiding place.
@@ -915,7 +916,8 @@ function unitSees(u, heat, night, hidden = false) {
     if (!c || c.hit) return false;
     const car = ctx.car, d = Math.hypot(car.pos.x - c.x, car.pos.z - c.z);
     if (hidden) return d < TUNE.hideClose;      // (behind the bushes / between parked cars: only right up close)
-    if (d > TUNE.sight[clamp(Math.round(heat), 1, 5)] * (1 - 0.25 * night)) return false;
+    // (the dark hides her — less so with a helicopter over her head telling them where to look)
+    if (d > TUNE.sight[clamp(Math.round(heat), 1, 5)] * (1 - (L.chopper ? TUNE.nightAir : 0.25) * night)) return false;
     return d < 22 || clearLine(c.x, c.z, c.s, c);
 }
 function chopperSees(night) {
@@ -943,11 +945,11 @@ function updateChase(dt, controlsOn) {
         const taken = new Set(units.map(u => u.slot));
         const slot = SLOTS.find(s => !taken.has(s) && (s !== "front" || ch.heat >= 4) && (s !== "side" || ch.heat >= 4)) || "rear2";
         spawnChaser(slot, ch.searching ? "search" : "seen");
-        ch.reinfT = TUNE.reinforce;
+        ch.reinfT = TUNE.reinforce[clamp(Math.round(ch.heat), 1, 5)];
     }
     // 3★+ the K9 dogs, 4★+ the missiles — only while they can see her, and dodgeable
     if (ch.heat >= 3 && !ch.searching) { ch.k9T -= dt; if (ch.k9T <= 0) { ch.k9T = rand(8, 12) - (ch.heat - 3) * 1.5; if (ctx.enabled("law")) Team.send("k9"); } }
-    if (ch.heat >= 4 && !ch.searching) { ch.mslT -= dt; if (ch.mslT <= 0) { ch.mslT = rand(9, 13) - (ch.heat - 4) * 2; if (ctx.enabled("law")) Team.send("missile"); } }
+    if (ch.heat >= 4 && !ch.searching) { ch.mslT -= dt; if (ch.mslT <= 0) { ch.mslT = rand(9, 13) - (ch.heat - 4) * 3; if (ctx.enabled("law")) Team.send("missile"); } }
     if (ch.heat >= 5) ensureChopper();
 
     // BUSTED meter: a cruiser on top of her while she's slow (or boxed in)
@@ -1403,7 +1405,7 @@ export function ensureChopper() {
     const pool = new THREE.Mesh(washGeo, new THREE.MeshBasicMaterial({ map: glow(), color: "#fff6c8", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(10);
     ctx.scene.add(g, cone, pool);
-    const ch = { g, r, rotor, tail, cone, pool, coneMat, t: 0, thumpT: 0, gone: 0, hi: 26,
+    const ch = { g, r, rotor, tail, cone, pool, coneMat, t: 0, thumpT: 0, gone: 0, hi: 26, y: 47,
         // it comes in from up the road, high, and swings in behind her (it used to appear over her head)
         x: ctx.car.pos.x + Math.sin(ctx.car.h) * 170 + Math.cos(ctx.car.h) * 55, z: ctx.car.pos.z + Math.cos(ctx.car.h) * 170 - Math.sin(ctx.car.h) * 55, yaw: ctx.car.h + Math.PI };
     ch.poolX = ch.x; ch.poolZ = ch.z;
@@ -1475,6 +1477,8 @@ function flyOff(ch, dt) {
     if (ch.gone > 9) { if (leaving === ch) leaving = null; return false; }
     return true;
 }
+/** The helicopter in the sky now: over her, or flying home. */
+export const airUnit = () => L.chopper || leaving;
 export function removeChopper() { if (L.chopper) { leaving = L.chopper; leaving.gone = 0; } L.chopper = null; }
 
 // ── per-frame (from hooks.update) ────────────────────────────────────────

@@ -1716,8 +1716,9 @@ function publishExtras(m, foot) {
     NET.setX("pc", pk ? [Math.round(pk.x * 10), Math.round(pk.z * 10), Math.round(wrapAngle(pk.h) * 1000), pk.key === "lulu" ? 0 : pk.key, pk.paint || 0, pk.wrecked ? 1 : 0] : null);
     const v = F && !foot && !F.active ? F.vehicle : null;
     NET.setX("v", v && v.kind ? [v.kind, v.color || 0] : null);
-    const cops = inRun && m !== 7 && ctx.law && ctx.law.partyUnits ? ctx.law.partyUnits(3) : null;
+    const cops = inRun && m !== 7 && ctx.law && ctx.law.partyUnits ? ctx.law.partyUnits() : null;
     NET.setX("cp", cops && cops.length ? cops : null);
+    NET.setX("hc", inRun && m !== 7 && ctx.law && ctx.law.partyChopper ? ctx.law.partyChopper() : null);      // (🚁 …and the helicopter over her)
     const ws = inRun && ctx.law ? ctx.law.wanted | 0 : 0;
     NET.setX("ws", ws > 0 ? ws : null);
     NET.setX("at", here ? [Math.round(car.pos.x * 10), Math.round(car.pos.z * 10)] : null);
