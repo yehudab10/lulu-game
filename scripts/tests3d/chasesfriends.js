@@ -35,6 +35,12 @@ async function body(t, guests) {
   t.check("the friend sees the cruiser waiting up the road where it really stands", !!post && near(S, post), JSON.stringify([post, S.length]));
   t.check(`…and the roadblock's cruisers (${P.b.filter(b => near(S, b)).length} of ${P.b.length})`, P.b.length === 3 && P.b.every(b => near(S, b)), JSON.stringify([P.b, S.filter(q => q.k === "cop")]));
   t.check("…and the one behind her", P.u.some(u => u.m === "chase" && near(S, u, 8)), JSON.stringify(P.u)); await A.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "3d-chasesfriends-friend.png") }).catch(() => { });
+  // …what stands across the road for her: the barricades and the spikes, where they stand
+  const mine = await g(`(() => { const b = ctx.streets.debug.HEAT.blocks[0]; return b ? { bar: b.barriers.filter(q => q.state === "idle").map(q => [q.x, q.z]), sp: b.spikes ? [b.spikes.x, b.spikes.z] : null } : null; })()`);
+  await A.until(`ctx.party.players && true`, "…", 5000); await A.frames(30);
+  const his = await A.L(`(() => { const out = []; for (const o of __lulu3d.ctx.scene.children) if (o.visible && o.userData && o.userData.blockKind) out.push([o.userData.blockKind, o.position.x, o.position.z]); return out; })()`);
+  const has = (k, p) => his.some(q => q[0] === k && Math.hypot(q[1] - p[0], q[2] - p[1]) < 0.5);
+  t.check(`the friend sees the ${mine ? mine.bar.length : 0} barricades and the spike strip of the roadblock where they stand`, !!mine && mine.bar.length === 2 && mine.bar.every(p => has("barrier", p)) && !!mine.sp && has("spikes", mine.sp), JSON.stringify([mine, his]));
   // two cruisers crash into each other: they spin on her friend's screen too
   await g(`(() => { const L = ${D}.L, U = L.units.filter(u => u.car && u.mode === "chase"), a = U[0]; window.__spin = a; a.car.hit = true; a.car.hitT = 0; a.car.vx = a.car.vz = 0; a.car.spinV = 5; return true; })()`);
   const hs = []; for (let i = 0; i < 6; i++) { await A.frames(6); const q = await g(`({ x: __spin.car.x, z: __spin.car.z })`), o = (await A.L(`__see()`)).filter(o => o.k === "cop").sort((a, b) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z))[0]; if (o) hs.push(o.h); }
@@ -43,6 +49,13 @@ async function body(t, guests) {
   await g(`(${D}.ensureChopper(), true)`); await H.until(`!!ctx.law._dbg.L.chopper`, "the helicopter", 30000); await H.frames(150); await A.until(`window.__see().some(o => o.k === "heli")`, "the friend sees the helicopter", 30000); await A.frames(60);
   const c = await g(`(() => { const o = ${D}.L.chopper; return { x: o.x, y: o.y, z: o.z }; })()`), e = (await A.L(`__see()`)).find(o => o.k === "heli");
   t.check("…over the same spot, up in the air", !!e && Math.hypot(e.x - c.x, e.z - c.z) < 15 && e.y > 14, JSON.stringify([c, e])); await A.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "3d-chasesfriends-heli.png") }).catch(() => { });
+  // both chased at once: each has her own cops, sees the other's, and one ending leaves the other's alone
+  await A.game(`(ctx.law.hold(0), ${D}.L.grace = 0, ctx.law.startChase("HONKING", { heat: 2 }), true)`); await A.frames(60); await H.frames(60);
+  const hu = await g(`${D}.L.units.filter(u => u.car && u.mode === "chase").map(u => ({ x: u.car.x, z: u.car.z }))`), au = await A.game(`${D}.L.units.filter(u => u.car && u.mode === "chase").map(u => ({ x: u.car.x, z: u.car.z }))`);
+  await t.L(`import("./js/features/law/cops.js").then(() => { const ctx = __lulu3d.ctx; window.__cops = () => ctx.scene.children.filter(o => { if (!o.visible || ctx.traffic.cars.some(c => c.obj === o)) return false; let f = 0; o.traverse(q => { if (q.isMesh && q.material && q.material.name === "LightRed") f = 1; }); return f; }).map(o => ({ k: "cop", x: o.position.x, z: o.position.z })); return true; })`);
+  const onH = await t.L(`__cops()`), onA = await A.L(`__see()`);
+  t.check(`both chased at once: she sees her friend's cruisers and the friend hers (${au.filter(u => near(onH, u, 9)).length} of ${au.length}, ${hu.filter(u => near(onA, u, 9)).length} of ${hu.length})`, au.length > 0 && hu.length > 0 && au.some(u => near(onH, u, 9)) && hu.some(u => near(onA, u, 9)), JSON.stringify([hu, au]));
+  await A.game(`(ctx.law.handOver("ended"), true)`); await A.frames(20); t.check("the friend's chase over, hers goes on", await g(`ctx.law.chasing`) && await A.game(`!ctx.law.chasing`));
   await g(`(import("./js/features/law/cops.js").then(m => m.endChase("ended")), true)`);
   t.check("called off, it flies away and is gone on the friend's screen too", await A.until(`!window.__see().some(o => o.k === "heli")`, "gone", 60000));
   t.check("none of it is the friend's trouble: no stars, no heart lost", await A.game(`!ctx.law.chasing`) && await A.game(`ctx.G.hearts`) === hearts0);

@@ -1,10 +1,10 @@
 // 🚓 Chases, measured in the world (ci/chases): a roadblock stands AHEAD of her both ways round the lap; a dog and a missile come from a cruiser she can see;
 // two cruisers never drive through each other; the helicopter flies in and flies off; the first cruiser in town doesn't appear in front of her; the cop on
 // foot runs round a house, not through it, and walks away when he gives up.  the cop behind her lights the edge of the picture on his side; one that comes by
-// her hiding place looks, says so and drives on, and only then has she lost them.  CHASES_PART=road,sky,see,town,foot plays one of them.
-const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,see,town,foot").split(",");
+// her hiding place looks, says so and drives on, and only then has she lost them.  CHASES_PART=road,sky,see,off,town,foot plays one of them.
+const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,see,off,town,foot").split(",");
 module.exports = {
-  name: "chases", viewport: { width: 844, height: 390 }, query: "&enable=law,streets,town,atmos,foot,moves,unstuck",
+  name: "chases", viewport: { width: 844, height: 390 }, query: "&enable=law,streets,town,atmos,foot,moves,unstuck,exits,community",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, start = async () => { await g(`(L3.startRun({ mode: "cruise", quick: true, s: 5200 }), true)`); await t.until(`__lulu3d.state === "playing"`, "driving", 60000); await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.weather("clear"), true)`); };
@@ -68,10 +68,24 @@ module.exports = {
       const h = await g(`(() => { const f = ctx.law.handOver("line", { say: "That's as far as I go." }), L = ${D}.L; ctx.streets.debug.play(2); return { f, on: ctx.law.chasing, lit: L.units.some(u => u.car && u.siren && u.mode === "chase"), lost: !!L.lost, again: ctx.law.handOver() }; })()`);
       t.check("a pursuit handed over: they stop, lights out, no LOST 'EM, and the file goes on with her charges", !!h.f && h.f.heat === 3 && h.f.charges.includes("HONKING") && !h.on && !h.lit && !h.lost && h.again === null, JSON.stringify(h));
     }
+    if (PART.includes("off")) {
+      // stopped in a rest area's lot in a 5★ chase: nothing goes up on the highway she isn't on
+      await start();
+      const o = await g(`import("./js/features/heist/gear.js").then(G => { const r = (ctx.exits.rests || [])[0], s = r.s + 20, p = ctx.world.highway.point(s, 24, {}), L = ${D}.L, H = ctx.streets.debug.HEAT, out = { on: 0, off: 0 }; ctx.world.prebuild && ctx.world.prebuild(s);
+        const run = (d, key) => { const q = ctx.world.highway.point(s, d, {}); ctx.car.place(q.x, q.z, q.h); L.grace = 0; L.hold = 0; ctx.law.startChase("SPEEDING", { heat: 5 }); L.chase.k9T = L.chase.mslT = 0.5; H.nextT = 0.5; G.GEAR.spikeT = 0.5; G.GEAR.strip = null; let n = 0;
+          ctx.streets.debug.play(6, () => { ctx.car.place(q.x, q.z, q.h); ctx.car.vx = Math.sin(q.h) * 9; ctx.car.vz = Math.cos(q.h) * 9; ctx.G.hearts = 3; if (!L.chase) return false; L.chase.bust = 0; L.chase.evade = 0; L.chase.tipT = ctx.time + 1; n = Math.max(n, H.blocks.length + L.units.filter(u => u.post).length + (G.GEAR.strip ? 1 : 0)); }); out[key] = n; ctx.law.handOver("x"); };
+        run(24, "off"); run(1.75, "on"); return out; })`);
+      t.check(`in a rest area's lot no roadblock, waiting cruiser or spikes go up on the highway for nobody (${o.off}); on the road they do (${o.on})`, o.off === 0 && o.on >= 2, JSON.stringify(o));
+    }
     const midwood = async () => { await g(`(ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000); await g(`(ctx.town.active || ctx.town.enter({ town: "midwood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.state === "playing"`, "in Midwood", 30000); await t.frames(10); };
     if (PART.includes("town")) {
       await midwood();
       const q = await g(`(() => { const c = ctx.car, bad = []; for (let i = 0; i < 40; i++) { const s = ctx.town.copSpawn("first", false), p = ctx.world.road.point(s.s, s.d, {}), dx = p.x - c.pos.x, dz = p.z - c.pos.z, d = Math.hypot(dx, dz), f = (dx * Math.sin(c.h) + dz * Math.cos(c.h)) / d; if (f > 0.5 && !ctx.town.blocksSight(p.x, p.z, c.pos.x, c.pos.z)) bad.push(Math.round(d)); } return bad; })()`);
+      // the Shomrim and two cruisers on one street: nobody inside anybody
+      const sh = await g(`(() => { const C = ctx.community; if (!C || !C.debug.CM.loaded) return { none: 1 }; const CM = C.debug.CM, L = ${D}.L, T = window.__T, o = {}; C.debug.force.noHold = true; CM.shCool = 0; if (!C.shomrim("RUNNING A STOP SIGN", { withCops: 0 })) return { no: 1 }; L.grace = 0; L.hold = 0; ctx.law.startChase("RUNNING A STOP SIGN", { heat: 2 });
+        const cars = () => CM.chase ? CM.chase.units.map(V => V.car).concat(L.units.map(u => u.car)).filter(Boolean) : []; let k = 0; for (const c of cars()) { c.x = ctx.car.pos.x - Math.sin(ctx.car.h) * (9 + k * 1.2); c.z = ctx.car.pos.z - Math.cos(ctx.car.h) * (9 + k * 1.2); c.h = ctx.car.h; k++; }
+        let deep = 0, steps = 0, n = 0; ctx.streets.debug.play(8, tt => { if (L.chase) L.chase.bust = 0; if (tt < 1) return; const U = cars(); n = Math.max(n, U.length); steps++; for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) if (T.overlap(U[i], U[j], o) > 0.5) deep++; }); C.debug.reset(); ctx.law.handOver("x"); return { deep, steps, n }; })()`);
+      t.check(`the Shomrim's cars and the cruisers never sit inside each other (${sh.n} cars, ${sh.deep} of ${sh.steps} steps)`, sh.n >= 3 && sh.deep <= 2, JSON.stringify(sh));
       t.check("in town the first cruiser comes from behind her or round a corner, never out of the air in front of her (40 tries)", !q.length, JSON.stringify(q));
     }
     if (PART.includes("foot")) {

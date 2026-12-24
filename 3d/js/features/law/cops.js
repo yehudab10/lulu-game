@@ -1264,6 +1264,8 @@ function spawnPoster() {
     UI.say("🪧 WANTED: LULU", "red");
 }
 
+/** How high her wheels are off the road (a ramp, the Roadster): what runs along the ground, or flies at bumper height, passes under her. */
+const upInAir = () => (ctx.play && ctx.play.jump && ctx.play.jump.y) || 0;
 // ── K9 dogs ──────────────────────────────────────────────────────────────
 /** from: the cruiser it jumps out of (tactics.js sends it); without one, the nearest cruiser ahead. */
 export function spawnK9(from = null) {
@@ -1329,7 +1331,7 @@ export function spawnK9(from = null) {
         dispose() { ctx.scene.remove(dog); L.threats.delete(threat); },
         collide(pc) {
             const dx = dog.position.x - pc.pos.x, dz = dog.position.z - pc.pos.z;
-            if (hit || dx * dx + dz * dz > 1.9 * 1.9 || ctx.G.invT > 0) return null;
+            if (hit || dx * dx + dz * dz > 1.9 * 1.9 || ctx.G.invT > 0 || upInAir() > 1.2) return null;
             hit = true; L.threats.delete(threat);
             // below 5★ the dog just hangs off the bumper: it slows her down (the cruisers close in), no heart
             const heat = L.chase ? L.chase.heat : 5;
@@ -1375,7 +1377,7 @@ export function fireMissile(from = null) {
         },
         collide(pc) {
             const dx = m.position.x - pc.pos.x, dz = m.position.z - pc.pos.z;
-            if (hit || dx * dx + dz * dz > 2.0 * 2.0 || ctx.G.invT > 0) return null;
+            if (hit || dx * dx + dz * dz > 2.0 * 2.0 || ctx.G.invT > 0 || upInAir() > 1.8) return null;
 
             hit = true;
             X.boom();
