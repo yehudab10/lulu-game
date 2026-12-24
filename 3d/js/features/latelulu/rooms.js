@@ -13,10 +13,11 @@ import { buildHall, crowdTick, seatAt, STAGE, MIC, RM } from "../gala/hall.js";
 import { wear } from "../broadway/onstage.js";
 import { L, ROOM, EVENING, ZW, PINNY, SPEECH, TESTS } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, step, noticed, back, alive, alivePrice, pick, roll, note, look, tash, tilt, hush, letter, FORCE, W, COAT, cap, provenPrice } from "./index.js";
+import { S, live, holy, step, noticed, back, alive, alivePrice, pick, roll, note, look, tash, tilt, hush, letter, FORCE, W, COAT, cap, lap, provenPrice } from "./index.js";
 import * as M from "./sums.js";
 import { auction, waiting } from "./auction.js";
 import { morning } from "./town.js";
+import { newFace } from "./links.js";
 import { arrest } from "./counter.js";
 import { EV, publish, rowOf, keptFace, leave } from "./friends.js";
 
@@ -77,7 +78,7 @@ export async function visit(rt) {
         const o = rt.lulu.obj; o.position.set(0.3, 0, 0.55); o.rotation.y = Math.PI; const z = rt.person(ZW.id, ZW.model, { x: 0, z: -2.6, ry: 0 }, { name: ZW.short, colors: ZW.colors, collide: false }); try { rt.own({ dispose: wear(z.p, ZW.wear) }); } catch (e) { /* no hat */ }
         const zs = (t, s = 2.4) => rt.bubble(t, z.p.obj, s, { hold: true }), F = film(rt); F.to({ pos: [2.35, 1.6, 0.1], look: [-0.15, 1.15, -0.35], fov: 52, up: { pos: [-1.35, 1.8, -2.35], look: [0.28, 1.0, 0.1], fov: 60 } }, { k: 4 }); for (let t = 0; t < 1.5 && !rt.disposed; t += 0.05) { z.p.obj.position.z = -2.6 + 1.55 * Math.min(1, t / 1.3); z.pose = { walk: t < 1.3 ? 1.2 : 0 }; await rt.wait(0.05); } z.pose = {};
         for (const t of L.visitHello) { await rt.say(ZW.name, t, { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; } if (Math.abs(S.tash) > 0.3 && !S.met.crooked) { S.met.crooked = 1; noticed(1, "tash"); await rt.say(ZW.name, "Your mustache is going somewhere, Mr. Lewis. Are you?", { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; }
-        const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), set = mix(mix(TESTS.filter(x => !x.j)).slice(0, 4).concat(mix(TESTS.filter(x => x.j)).slice(0, 2))), e = bar(`<p></p><i><u></u></i><button>${L.jumpBtn}</button>`), P0 = e.querySelector("p"), U = e.querySelector("u"); let hit = false; e.querySelector("button").addEventListener("pointerdown", q => { q.preventDefault(); hit = true; });
+        const nf = newFace(); if (nf) { await rt.say(ZW.name, nf, { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; } const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), set = mix(mix(TESTS.filter(x => !x.j)).slice(0, 4).concat(mix(TESTS.filter(x => x.j)).slice(0, 2))), e = bar(`<p></p><i><u></u></i><button>${L.jumpBtn}</button>`), P0 = e.querySelector("p"), U = e.querySelector("u"); let hit = false; e.querySelector("button").addEventListener("pointerdown", q => { q.preventDefault(); hit = true; });
         V.set = set; for (const [i, T] of set.entries()) {
             V.i = i; V.t = T; P0.innerHTML = `“${T.t}”<small>${L.visitHow}</small>`; z.p.act(pick(["point", "look", "write"])); hit = false; let t = 0, jumped = false; const len = RT.force.fast ? 0.7 : 3.0 + T.t.length * 0.012;
             await rt.runMode({ up: false, prompt: "", update(r, dt, P) { t += dt; U.style.width = `${Math.max(0, 1 - t / len) * 100}%`; if (RT.force.visit && t > len * 0.4) { if (RT.force.visit === "auto" ? T.j : !T.j) jumped = true; } if ((hit || P.interact || P.confirm) && t > 0.35) jumped = true; return jumped || t > len; } }); if (rt.disposed) { e.remove(); return; }
@@ -109,7 +110,7 @@ async function help(rt) { for (const t of L.things.slice(0, 2)) { await rt.say("
 function program() { const s2 = shared.get().stats || {}, done = new Set(); return SPEECH.map((x, k) => [Math.random(), k, x]).filter(q => !q[2].if || q[2].if(s2)).sort((a, b) => a[0] - b[0]).filter(q => !done.has(q[2].who) && done.add(q[2].who)).slice(0, RT.force.n || 6).map(q => q[1]); }
 /** 🎤 They talk, she eats. Something outrageous → a forkful before it's out. */
 export async function speeches(rt) {
-    const E = rt.data.late; if (!E || E.on || S.step !== "evening") return; E.on = true; rt.lock = true; const o = rt.lulu.obj, F = film(rt); o.position.set(SEAT.x, 0.02, SEAT.z); o.rotation.y = 0; rt.luluPose = { sit: true };
+    const E = rt.data.late; if (!E || E.on || S.step !== "evening") return; E.on = true; rt.lock = true; const knees = lap(rt.lulu); const o = rt.lulu.obj, F = film(rt); o.position.set(SEAT.x, 0.02, SEAT.z); o.rotation.y = 0; rt.luluPose = { sit: true };
     const e = bar(`<p></p><button>${L.evEat}</button>`), P0 = e.querySelector("p"); let ate = false; e.querySelector("button").addEventListener("pointerdown", q => { q.preventDefault(); ate = true; }); const nums = E.list || (E.list = program()), list = nums.map(k => SPEECH[k]);
     const wide = { pos: [SEAT.x + 1.1, 1.75, SEAT.z - 2.0], look: [1.4, 1.5, 3.5], fov: 50, up: { pos: [SEAT.x + 0.9, 2.1, SEAT.z - 2.7], look: [1.9, 1.2, 3], fov: 60 } }, her2 = { pos: [SEAT.x - 1.25, 1.5, SEAT.z + 2.3], look: [SEAT.x, 1.15, SEAT.z + 0.1], fov: 40, up: { pos: [SEAT.x - 0.8, 1.6, SEAT.z + 2.9], look: [SEAT.x, 0.95, SEAT.z + 0.1], fov: 48 } };
     const speakShot = { pos: [MIC.x + 1.5, STAGE.y + 1.75, MIC.z - 3.3], look: [MIC.x + 0.1, STAGE.y + 1.25, MIC.z], fov: 40, up: { pos: [MIC.x + 1.2, STAGE.y + 1.8, MIC.z - 3.9], look: [MIC.x, STAGE.y + 1.05, MIC.z], fov: 46 } };
@@ -131,7 +132,7 @@ export async function speeches(rt) {
         const im = rt.person("ima", "npcWoman", { x: SEAT.x + 0.85, z: SEAT.z, ry: 0, y: 0.02 }, { name: "Ima", colors: { Top: "#AD1457", Bottom: "#4A148C", Hair: "#5D4037" }, collide: false, pose: { sit: true } }); F.to({ pos: [SEAT.x - 0.5, 1.55, SEAT.z + 2.7], look: [SEAT.x + 0.42, 1.1, SEAT.z], fov: 42, up: { pos: [SEAT.x + 0.1, 1.65, SEAT.z + 3.7], look: [SEAT.x + 0.43, 0.85, SEAT.z], fov: 50 } }, { k: 4 }); for (const [who, t] of L.ima) { await rt.say(who === "ima" ? "Ima" : "Lulu", t, who === "ima" ? { emoji: "👩‍🍳", color: "#AD1457", person: im } : LU); if (rt.disposed) return; }
         const z = rt.person(ZW.id, ZW.model, { x: SEAT.x - 1.15, z: SEAT.z + 0.9, ry: 1.9 }, { name: ZW.short, colors: ZW.colors, collide: false }); try { rt.own({ dispose: wear(z.p, ZW.wear) }); } catch (x) { /* */ } if (Math.abs(S.tash) > 0.45 && !S.met.crooked) { S.met.crooked = 1; noticed(1, "tash"); } for (const [, t] of L.zw) { await rt.say(ZW.name, t, { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; }
         note("evening", { blurts: E.blurts, sus: S.sus, covered: E.covered | 0 }); step("heard"); await rt.say("Lulu", L.evOut, LU);
-    } finally { rt.luluPose = null; publish(9, null); e.remove(); if (!rt.disposed) { F.off(); rt.lock = false; o.position.set(SEAT.x - 1.3, 0, SEAT.z - 0.4); } E.on = false; }
+    } finally { knees(); rt.luluPose = null; publish(9, null); e.remove(); if (!rt.disposed) { F.off(); rt.lock = false; o.position.set(SEAT.x - 1.3, 0, SEAT.z - 0.4); } E.on = false; }
 }
 /** 👯 The friend in the next chair: the same speeches at the same moment as Lou's, a straight face, a cough. Lou leaves in the middle: it's over for her too, nothing stuck. */
 async function visitor(rt) {

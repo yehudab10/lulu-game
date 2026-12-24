@@ -76,6 +76,8 @@ const letters = () => { const p = paper(), A = S.letters.map(x => Object.assign(
 ctx.missing = {
     get on() { return live(); }, /** The town's step this week (everybody's), and who it talks about. */ get step() { return live() && !holy() ? town() : 0; }, who: () => (live() ? Object.assign({}, who()) : null), get hers() { return live() ? S.step : 0; }, get talk() { return live() ? Math.round(S.talk) : 0; }, facts: () => JSON.parse(JSON.stringify(S.facts)), suspects: () => (live() ? R.suspects(S) : []), sheIs: () => (live() ? R.sheIs(S) : 0),
     clue(what, o = {}) { if (!live()) return null; const f = R.clue(S, what, o); if (!f) return null; saveSoon(); note("clue", { what }); emit("missing:clue", { what: f.what, w: f.w, on: f.on }); return Object.assign({}, f); },
+    /** (features/latelulu) somebody the list doesn't have: the town noticed → the fact | null · and they walked in again. */
+    heard(w) { if (!live()) return null; const f = R.gone(S, w); if (f) { note("gone", { id: w.id }); saveSoon(); } return f; }, home(id, how) { if (live() && R.back(S, id, how)) saveSoon(); },
     calm(how, w = 1) { if (!live()) return 0; const was = S.step; R.calm(S, how, w); R.settle(S, false); saveSoon(); stepped(was); return S.talk; },
     theory(t) { if (typeof t === "string" && t.trim() && !EXTRA.includes(t)) EXTRA.push(t.trim().slice(0, 160)); }, paper, letters, line,
     /** Seconds longer a front door takes to open (homes' knock). */ doorWait: () => (doorSlow() ? 1.4 : 0),
