@@ -132,7 +132,7 @@ function build() {
         SF().claim(f.id, claim); F.claimed.push(f.id);
         F.group.add(plate(f, [X.signs[r.greed - 1], X.subs[r.greed - 1]], X.plate, LEG[r.greed]));
         if (r.turn) { const b = board(1.7, 0.42, 400, (g, w, h) => { g.fillStyle = "#FFEB3B"; g.fillRect(0, 0, w, h); g.fillStyle = "#212121"; g.textAlign = "center"; g.textBaseline = "middle"; let s = h * 0.5; do g.font = `700 ${s}px Fredoka, Arial`; while (g.measureText(X.turn.front).width > w * 0.92 && --s > 8); g.fillText(X.turn.front, w / 2, h / 2); }), p = at(f, 0, 0.12); b.position.set(p.x, 2.62, p.z); b.rotation.y = Math.atan2(f.nx, f.nz); F.group.add(b); }
-        put(f, (k, g) => OUT[id](k, r.greed, g, r)); solid(f, 1.95, 0.5); solid(f, -1.9, 0.5);
+        put(f, (k, g) => (X.out || OUT[id])(k, r.greed, g, r)); solid(f, 1.95, 0.5); solid(f, -1.9, 0.5);
     }
     for (const id in S.after) {
         const a = S.after[id], f = byId(a.front), X = SCHEMES[id]; if (!f || !f.door || !X || SF().debug.F.claims.has(f.id)) continue;
@@ -180,7 +180,7 @@ function ownHole(dt) {
 
 // ── who stands there ──
 /** Whose turn it is: one of the scheme's own, or ("t" + number) somebody who also pays her rent. */
-const who = (X, v) => { const T = typeof v === "string" && v[0] === "t" ? TENANTS[+v.slice(1)] : null; return T ? { key: T.key, name: T.name, colors: T.colors, emoji: T.emoji, open: X.tenant } : X.visitors[(+v || 0) % X.visitors.length]; };
+const who = (X, v) => { if (X.whoIs && X.whoIs(v)) return X.whoIs(v); const T = typeof v === "string" && v[0] === "t" ? TENANTS[+v.slice(1)] : null; return T ? { key: T.key, name: T.name, colors: T.colors, emoji: T.emoji, open: X.tenant } : X.visitors[(+v || 0) % X.visitors.length]; };
 /** Everybody who should be standing in the avenue now: { key, W (who), f, u, d, hi, act, busy } */
 function cast() {
     const L = [];
@@ -206,6 +206,7 @@ function stand() {
         const p = spawnPerson(c.W.key, { colors: c.W.colors }), q = at(c.f, c.u, c.d);
         p.obj.position.set(q.x, 0.02, q.z); p.obj.rotation.y = Math.atan2(c.f.nx, c.f.nz); p.obj.name = "Evil_" + c.key.split(":")[0]; ctx.scene.add(p.obj);
         if (c.W === GESHEFT) hat(p);
+        if (c.W.dress) c.W.dress(p);
         if (c.key.startsWith("det:")) notebook(p);
         F.people.push({ key: c.key, W: c.W, p, x: q.x, z: q.z, act: c.act, hi: c.hi, said: 0, waits: c.waits });
     }
@@ -265,8 +266,9 @@ async function gesheft(c) {
 /** Somebody who paid is standing there. */
 async function visitor(id, v, c) {
     const r = S.runs[id], X = SCHEMES[id], n = TUNE.visit.refund; if (!r) return;
+    if (v.talk) { await tell(c, v.open); return v.talk(id, c, { ask, tell }); }
     await tell(c, v.open);
-    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine", aunts: "You didn't believe hard enough", geese: "You didn't care enough", cells: "You were walking like you did it", balloons: "You should have ducked", potatoes: "You should have bought in the spring", retreat: "You're holding on too tight" }[id], { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan", aunts: "What you need is my seminar", geese: "What you need is a plaque", cells: "What you need is a loyalty card", balloons: "What you need is a bigger one", potatoes: "What you need is a subscription", retreat: "What you need is a second retreat" }[id], "‹ One second"]);
+    const keys = ["refund", "sorry", "blame", "sell"], i = await ask(c, "So? What are you going to do about it?", [`Here's your money back · ${n} 💰`, "I'm really sorry", { cure: "You're holding the bottle wrong", holes: "You should drive around", loans: "You should have read page nine", aunts: "You didn't believe hard enough", geese: "You didn't care enough", cells: "You were walking like you did it", balloons: "You should have ducked", potatoes: "You should have bought in the spring", retreat: "You're holding on too tight" }[id] || X.blame, { cure: "What you need is a cure for the cure", holes: "What you need is a spare spare", loans: "What you need is another loan", aunts: "What you need is my seminar", geese: "What you need is a plaque", cells: "What you need is a loyalty card", balloons: "What you need is a bigger one", potatoes: "What you need is a subscription", retreat: "What you need is a second retreat" }[id] || X.sell, "‹ One second"]);
     if (i < 0 || i > 3) return;
     const how = keys[i];
     if (how === "refund" && !wallet.spend(n)) { await tell(c, "With WHAT? Your pocket's as empty as the bottle. …Now I feel bad for YOU. That's the worst part."); return; }
@@ -313,7 +315,7 @@ export function carryOff(id) {
     const f = frontOf(id), X = SCHEMES[id]; if (!f || !f.door) return;
     X.visitors.slice(0, 5).forEach((v, i) => {
         if (!models[v.key]) return;
-        const p = spawnPerson(v.key, { colors: v.colors }), [c, w, h] = CARRY[id][i], k = new Kit(); k.box(w, h, 0.4, c, 0, 0, 0); k.box(w * 0.86, 0.05, 0.42, "#FFF8E1", 0, h * 0.22, 0);
+        const p = spawnPerson(v.key, { colors: v.colors }), [c, w, h] = (X.carry || CARRY[id])[i], k = new Kit(); k.box(w, h, 0.4, c, 0, 0, 0); k.box(w * 0.86, 0.05, 0.42, "#FFF8E1", 0, h * 0.22, 0);
         const o = k.build("Loot", { shadow: true }); o.position.set(0, 1.35 + h / 2 + 0.35, 0.12); p.obj.add(o); p.obj.visible = false; ctx.scene.add(p.obj);
         F.march.push({ p, t: -i * 1.5, f, i, gone: false });
     });

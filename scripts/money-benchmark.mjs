@@ -45,6 +45,7 @@ import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as GIG from "../3d/js/features/computer/gigrules.js";
+import * as NUD from "../3d/js/features/computer/nudnikrules.js";
 import { blank as gigBlank } from "../3d/js/features/computer/evidence.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
 import { PAY as HUSTLE, TUNE as HTUNE } from "../3d/js/features/hustle/data.js";
@@ -66,6 +67,9 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as NAP from "../3d/js/features/bossnap/rules.js";
+import * as DRL from "../3d/js/features/drlulu/rules.js";
+import * as VAN from "../3d/js/features/vanish/rules.js";
 import * as ILB from "../3d/js/features/ilbeach/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RENTAL from "../3d/js/features/rental/rules.js";
@@ -413,6 +417,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
             three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
+        // 🧳 gone, and very happy (roadmap 113; vanish/rules.js › PLAYERS): each of the five clients comes once in a save, ~9 min of her hands each (an estimate, not measured); the ticket, the refunds, "for the shock" in it
+        for (const [w, k] of [["excellent", "careful"], ["lazy", "careless"], ["crooked", "greedy"]]) { let q = 7, mins = 9; row("vanish", `makes five people disappear: ${k} (each once in a save)`, w, VAN.simulate(k, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647) * 60 / mins, 0, mins, "the client finds out, and wants it back", "sim:vanish/rules.PLAYERS"); }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s
         //  each by their own timers, and the way there), ten people who come back, opening and closing it: an estimate, not a stopwatch
@@ -422,6 +428,13 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
+        // 🩺 Dr. Lulu (roadmap 115): an hour of faces by her own hands (drlulu/rules.js › PLAYERS), over three hours in a row; a face ≈ 75 s with the talking (an estimate)
+        {
+            const DR = Object.fromEntries(Object.entries(DRL.PLAYERS).map(([k, p]) => [k, DRL.simulate(p, { hours: 3, careers: 120 })])), day = DRL.simulate(DRL.PLAYERS.careful, { hours: 8, careers: 40 }).per;
+            row("drlulu", "faces out of clay, good hands, an hour", "careful", DR.careful.per, 0, 60, "none, if the doors shut when the ruler comes", "sim:drlulu/rules.PLAYERS"); row("drlulu", "…eight hours of it (the town fills up with faces)", "careful", day, 0, 60, "the same", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, so-so hands, a second pair of eyebrows for everybody", "decent", DR.careless.per, 0, 60, "the Board, the customers", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, watery clay, four pairs of eyebrows", "crooked", DR.greedy.per, 0, 60, `a bust: ${Math.round(DR.greedy.bust)}`, "sim:drlulu/rules.PLAYERS");
+        }
+        // 💤 the boss's nap (roadmap 115): an envelope a boss, three bosses, each every four real days (bossnap/rules.js › T.pay): ~8 min
+        row("bossnap", "a sleeping boss's meeting, done well (three bosses, each every 4 days)", "careful", NAP.T.pay.love, 3 / NAP.T.days, 8, "found out: nothing, and the company's name", "bossnap/rules.T.pay");
         // 💎 Karatnik's two crooked roads (roadmap 97; jewels/rules.js › crook + PLAY): the coat's glass passed as real, a piece out of his case.
         //  CROOK_MINS: the way there, the look, the counter and Velvel's shack: an estimate, not a stopwatch
         for (const [road, job, bust] of [["glass", "the coat's glass, sold as real", `the glass; a fine up to ${JWR.N.pass.max}; he remembers`], ["case", "a piece out of the jeweler's case", `the piece + ${JWR.N.lift.fine} in court (a lawyer brings some back) + his door`]]) {
@@ -449,6 +462,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const sit = o => { const r = GIG.simulate(Object.assign({ blank: gigBlank, n: 800, mins: 20 }, o)); return r.mean / Math.max(1e-9, r.jobs); }, careful = sit({ q: 0.85 });
             three({ group: "computer", job: "an odd job for the Fixer", size: "small", mins: GIG.GT.mins, days: 1 / 25, clean: Math.max(...GIG.GIGS.map(x => x.win - x.stake)), once: sit({ q: 0.85, mins: 2 }), careful, careless: sit({ q: 0.65 }), reckless: sit({ q: 0.4, greedy: true }), bust: "the stake; every job leaves a note on her computer: the crate", src: "sim:computer/gigrules.simulate" });
+        }
+        // 🤖 the Nudnik (roadmap 118; its own robots, nudnikrules.js): a machine on average, the walk to it and what a policeman costs on average counted in. The machine itself (1,900) is a row of its own below: a long evening, its price spread over the LIFE of one
+        {
+            const mins = 1.3, a = (who, m = 60) => { const r = NUD.simulate({ who, n: 60, mins: m }); return r.perMin * mins; };
+            three({ group: "nudnik", job: "a machine that talks", size: "small", mins, days: 1 / 25, clean: NUD.TARGETS.vend.base + NUD.TARGETS.vend.crumbs * NUD.TARGETS.vend.crumb, once: a("careful", 5), careful: a("careful", 240), careless: a("careless"), reckless: a("greedy"), bust: "a bill of 45 and up, a federal note, sometimes a policeman: then the machine too", src: "sim:computer/nudnikrules.simulate" });
+            row("nudnik", "the same, the 1,900 for the machine counted in", "careful", a("careful", 240) - NUD.T.price / NUD.LIFE / 60 * mins, 0, mins, `the price over ${NUD.LIFE} hours of play (an assumption)`, "sim:computer/nudnikrules.simulate");
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news

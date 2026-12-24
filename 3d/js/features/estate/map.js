@@ -69,6 +69,8 @@ export const MAP = {
     connect: { dies: { name: "known offer", bad: "refuse" } }, cityhall: { dies: { name: "metMayor ribbons" }, say: "City Hall shut on the wrong day by mistake." },
     hotel: { dies: { name: "comps stay" }, say: "Lou took her stool. He says she'd want that." }, ruckus: { dies: { bad: "mem" } },
     insure: { dies: { job: "pol claims", bad: "file", trouble: "fake" }, say: "Every policy she had ended at noon. The one ON her began." },
+    vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
+    hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
     // ── hers always: her room at Ima's, what she wears, her phone, her pets, what she learned, what she saw (each with nothing to divide) ──

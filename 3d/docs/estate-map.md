@@ -176,11 +176,15 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | rental | `rental` |  |  | the rest |  |  |
 | onpaper | `onpaper` |  |  | the rest |  | A flat in Tel Aviv, on paper. Nobody could find the building to divide it. |
 | gone | `gone` |  |  |  | the rest |  |
+| drlulu | `drlulu` |  |  | the rest |  |  |
+| bossnap | `bossnap` |  |  | the rest |  |  |
+| vanish | `vanish` | job: next, offer, job · trouble: trouble, files |  | the rest |  | Somebody asked for the lady who makes people disappear. She's better than anybody thought. |
 | insure | `insure` | job: pol, claims · bad: file · trouble: fake |  | the rest |  | Every policy she had ended at noon. The one ON her began. |
 | latelulu | `late` |  |  | the rest |  |  |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |
 | goodfor | `goodfor` |  |  | the rest |  |  |
+| hungry | `hungry` |  |  | the rest |  | An invitation came for her anyway. Cream paper. It knew the new address. |
 | ilhotel | `ilhotel` |  |  | the rest |  |  |
 | lottery | `lottery` |  |  | the rest |  |  |
 | netping | `netping` |  |  |  | the rest |  |
@@ -191,4 +195,4 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | telaviv | `telaviv` |  |  | the rest |  |  |
 | telaviv | `tlvFire` |  |  | the rest |  |  |
 
-**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate.
+**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate (reads careers).

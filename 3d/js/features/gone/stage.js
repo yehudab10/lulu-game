@@ -7,7 +7,9 @@ import * as H from "../../hud.js";
 import { PL, toWorld, toLocal } from "../town/plan.js";
 import { drop } from "../jerusalem/geo.js";
 import * as R from "./rules.js";
-import { PLACES, TALK, NAMES } from "./data.js";
+import { PLACES, TALK, NAMES, KEEPERS, KEEPER } from "./data.js";
+import { spawnPerson } from "../../core/people.js";
+import { ensureModels } from "../../models.js";
 import { cartOf } from "./carts.js";
 import { S, live, get, found, spawn, ready, HANDLE } from "./index.js";
 
@@ -27,16 +29,18 @@ function build(id) {
 }
 function clear(id) { const u = V.up[id]; if (!u) return; for (const f of u.folk) f.p.obj.removeFromParent(); drop(u.cart); for (const c of u.cols) c.r = 0.001; delete V.up[id]; }
 function man(id) {                                             // (who's there, and who should be)
-    const u = V.up[id], P = PLACES[id], rows = working(P) ? R.at(S.list, id).slice(0, low() ? 1 : R.PER) : [], want = rows.map(e => e.id + e.key).join("|"); if (want === u.want || V.busy) return; u.want = want;
+    const u = V.up[id], P = PLACES[id], rows = working(P) ? R.at(S.list, id).slice(0, low() ? 1 : R.PER) : [], want0 = rows.map(e => e.id + e.key).join("|"), kp = !rows.length && working(P) ? KEEPERS[id] : null, want = kp ? "keeper" : want0; if (want === u.want || V.busy) return; u.want = want;
     for (const f of u.folk) f.p.obj.removeFromParent(); u.folk = [];
-    rows.forEach((e, i) => ready(e.id).then(ok => { if (!ok || V.up[id] !== u || u.want !== want) return; const p = spawn(e.id); if (!p) return; const q = stand(P, i, rows.length), w = toWorld(q.x, q.z, {}); p.obj.position.set(w.x, 0.05, w.z); p.obj.rotation.y = P.h + PL.ROT; ctx.scene.add(p.obj); p.idleRole = "clerk"; u.folk.push({ id: e.id, p, x: q.x, z: q.z, t: 1.5 + i * 2 }); }).catch(err => console.error("[gone] stand", err)));
+    if (kp) { ensureModels([kp[0]]).then(() => { if (V.up[id] !== u || u.want !== want) return; put(u, P, "", spawnPerson(kp[0], { colors: { Top: kp[1], Bottom: kp[2], Hair: kp[3] } }), stand(P, 0, 1), 1.5); }).catch(err => console.error("[gone] keeper", err)); return; }
+    rows.forEach((e, i) => ready(e.id).then(ok => { if (!ok || V.up[id] !== u || u.want !== want) return; const p = spawn(e.id); if (p) put(u, P, e.id, p, stand(P, i, rows.length), 1.5 + i * 2); }).catch(err => console.error("[gone] stand", err)));
 }
+function put(u, P, id, p, q, t) { const w = toWorld(q.x, q.z, {}); p.obj.position.set(w.x, 0.05, w.z); p.obj.rotation.y = P.h + PL.ROT; ctx.scene.add(p.obj); p.idleRole = "clerk"; u.folk.push({ id, p, x: q.x, z: q.z, t }); }
 function tick(dt) {
     const l = live() && ctx.town && ctx.town.active ? her() : null;
     for (const id in V.up) for (const f of V.up[id].folk) { const near = l && Math.hypot(l.x - f.x, l.z - f.z); if (near == null || near > 45) continue; if (near < 6 && ctx.foot.pos) f.p.glance(ctx.foot.pos.x, ctx.foot.pos.z, 1.2); if (!V.busy && (f.t -= dt) <= 0) { f.t = 4 + Math.random() * 5; const a = PLACES[id].act; if (a && near > 3) f.p.act(a); } f.p.update(dt, {}); }
     if ((V.t -= dt) > 0) return; V.t = 0.4;
     if (!l) { if (!(ctx.town && ctx.town.active) || !live()) for (const id in V.up) clear(id); return; }
-    for (const id in PLACES) { const P = PLACES[id]; if (P.room) continue; const d = P.town === ctx.town.id ? Math.hypot(l.x - P.x, l.z - P.z) : 1e9, any = S.list.some(e => e.place === id); if (V.up[id]) { if (d > FAR || (!any && d > 14)) clear(id); else man(id); } else if (any && d < NEAR) { build(id); man(id); } }
+    for (const id in PLACES) { const P = PLACES[id]; if (P.room) continue; const d = P.town === ctx.town.id ? Math.hypot(l.x - P.x, l.z - P.z) : 1e9, any = !!KEEPERS[id] || S.list.some(e => e.place === id); if (V.up[id]) { if (d > FAR || !any) clear(id); else man(id); } else if (any && d < NEAR) { build(id); man(id); } }
 }
 hook("hud", dt => { try { tick(dt || 1 / 60); } catch (e) { console.error("[gone]", e); } });
 on("town:leave", () => { for (const id in V.up) clear(id); }); on("title", () => { for (const id in V.up) clear(id); V.busy = false; });
@@ -52,9 +56,14 @@ export async function talk(id, io = {}) {
         if (await they(pick(TALK.hawk, e.n)) < 0) return true; if (await me(pick(TALK.lulu, e.n)) < 0) return true; found(id); for (const t of e.first.length ? e.first : [pick(TALK.first, e.n)]) if (await they(t) < 0) return true; if (P.does && await they(e.job || P.does) < 0) return true;
         const i = await ask(e.newName, TALK.ask, TALK.opts, o); if (i >= 0) await they(pick(i === 0 ? TALK.never : i === 1 ? TALK.how : TALK.asking, e.n)); return true;
     }
-    found(id); const s = P.sells, line = fill(pick(e.again.length ? e.again : TALK.again, e.met), e); if (!s) { await they(line); return true; }
-    const i = await ask(e.newName, line, [fill(TALK.buy, e).replace("{s}", s.name).replace("{c}", s.price), TALK.bye[0]], o); if (i !== 0) return true;
-    if (wallet.coins < s.price) { await they(pick(TALK.broke)); return true; } wallet.spend(s.price); H.toast(`−${s.price} 💰`, "red", { key: "gone" }); saveSoon(); if (io.person && io.person.act) io.person.act("give"); if (ctx.foot && ctx.foot.lulu && ctx.foot.lulu.act) ctx.foot.lulu.act("eat"); try { if (ctx.perks && ctx.perks.give) ctx.perks.give(s.perk, { mins: s.mins, from: e.newName }); } catch (err) { /* no boosts */ } await they(pick(TALK.sold)); return true;
+    found(id); return sell(P, e.newName, fill(pick(e.again.length ? e.again : TALK.again, e.met), e), { they, ask, o, person: io.person });
+}
+/** Whoever only minds the cart. */
+const keeper = w => { const n = w.P.as[w.lady ? 1 : 0].toLowerCase().replace(/^\w/, c => c.toUpperCase()), o = { emoji: "🛒", color: "#6D4C41", person: w.f.p }; return sell(w.P, n, pick(KEEPER.say), { they: t => say(n, t, o), ask: choose, o, person: w.f.p }); };
+async function sell(P, name, line, { they, ask, o, person }) {
+    const s = P.sells; if (!s) { await they(line); return true; }
+    const i = await ask(name, line, [TALK.buy.replace("{s}", s.name).replace("{c}", s.price), TALK.bye[0]], o); if (i !== 0) return true;
+    if (wallet.coins < s.price) { await they(pick(TALK.broke)); return true; } wallet.spend(s.price); H.toast(`−${s.price} 💰`, "red", { key: "gone" }); saveSoon(); if (person && person.act) person.act("give"); if (ctx.foot && ctx.foot.lulu && ctx.foot.lulu.act) ctx.foot.lulu.act("eat"); try { if (ctx.perks && ctx.perks.give) ctx.perks.give(s.perk, { mins: s.mins, from: name }); } catch (err) { /* no boosts */ } await they(pick(TALK.sold)); return true;
 }
 ctx.gone.talk = talk;
 
@@ -62,10 +71,10 @@ ctx.gone.talk = talk;
 const SP = { at: -1, w: null };
 function what() {
     if (!live() || V.busy || ctx.dialogOpen || !ctx.foot || ctx.foot.phase !== "walk" || (ctx.law && ctx.law.chasing)) return null; const l = her(); if (!l) return null; let b = null, bd = 2.6;
-    for (const id in V.up) for (const f of V.up[id].folk) { const d = Math.hypot(l.x - f.x, l.z - f.z); if (d < bd) { const e = get(f.id); if (e) { bd = d; b = { f, e, P: PLACES[id] }; } } } return b;
+    for (const id in V.up) for (const f of V.up[id].folk) { const d = Math.hypot(l.x - f.x, l.z - f.z); if (d < bd) { const e = f.id ? get(f.id) : null; if (e || !f.id) { bd = d; b = { f, e, P: PLACES[id], lady: e ? e.lady : R.lady(KEEPERS[id][0]) }; } } } return b;
 }
 const now = () => { if (ctx.time !== SP.at) { SP.at = ctx.time; try { SP.w = what(); } catch (e) { SP.w = null; console.error("[gone] spot", e); } } return SP.w; };
-export const spot = { r: 2.8, short: "TALK", pos: () => { const w = now(); return w ? toWorld(w.f.x, w.f.z, {}) : null; }, label: () => { const w = now(); return w ? `💬 ${w.e.found ? w.e.newName.toUpperCase() : w.P.as[w.e.lady ? 1 : 0]}` : ""; },
-    act: async () => { const w = now(); SP.at = -1; if (!w) return; V.busy = true; try { await talk(w.f.id, { person: w.f.p }); } catch (e) { console.error("[gone] talk", e); } finally { V.busy = false; } } };
+export const spot = { r: 2.8, short: "TALK", pos: () => { const w = now(); return w ? toWorld(w.f.x, w.f.z, {}) : null; }, label: () => { const w = now(); return w ? `💬 ${w.e && w.e.found ? w.e.newName.toUpperCase() : w.P.as[w.lady ? 1 : 0]}` : ""; },
+    act: async () => { const w = now(); SP.at = -1; if (!w) return; V.busy = true; try { await (w.e ? talk(w.f.id, { person: w.f.p }) : keeper(w)); } catch (e) { console.error("[gone] talk", e); } finally { V.busy = false; } } };
 on("boot", () => { S.list = R.heal(S.list, PLACES, NAMES); if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
 Object.assign(ctx.gone.debug, { V, spot, what, talk, working, tick });
