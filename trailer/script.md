@@ -1,4 +1,4 @@
-# Three films for Lulu's Road Trip 2.0
+# The films for Lulu's Road Trip 2.0
 
 The footage is the real game, filmed frame by frame. The speech bubbles, the voices and the sound effects are the game's own. Titles, captions, Ima's text cards and the
 end card are laid over it in the edit. Ima's voice is in none of them. Every film ends with the same words: **Download it on the App Store today · or visit
@@ -9,6 +9,8 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-trailer-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` · `-tall.mp4` | **Five minutes** | wide · upright · upright, small, **for a WhatsApp status** · the short one, 30 s |
 | `lulu-slow-game-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The slow game** | wide · upright · **WhatsApp** |
 | `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
+| `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (85 s · the short one 50 s) | wide · upright · upright, short |
+| `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (83 s · the short one 55 s) | wide · upright · upright, short |
 | `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
 WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
@@ -42,6 +44,29 @@ Night, rain, sirens · **YOU KNOW THAT GAME.** *With the cars. And the crime.* �
 else, we don't discuss." · **SHE ANSWERS TO NOBODY.** · Ima, by text: "Did you eat?" · **STEAL ANYTHING.** · the pickle shop's sign: "CLOSED — even pickles keep Shabbos" · **FACE JUSTICE.** · the judge:
 "A case like THIS in MY court?!" · Bubbe, from the gallery: "She didn't EAT today! Mercy!" · **NO RULES.** *(some rules.)* · Ima's minivan with the police behind it, pickles, the piano, the
 coaster, the Roadster · **THE GAME NOBODY ASKED FOR.** *We made it anyway.* · **NOT FOR KIDS.** *Your mother will also have questions.*
+
+## 4 · The slow game, BIG
+
+The same sleepy start, the same BOOM, the same last joke. Forty cuts, and two new turns:
+
+- **First burst**: the Roadster over the traffic · "Obey the speed limit." (the police) · the coaster · "Collect coins." (the bank) · Broadway · "A relaxing driving game." (the brawl) · "Buy a little
+  fruit." (Jerusalem's market) · her own swinging ship · "Help your neighbors." (the couch) · a desert island with a goat · "Be kind to animals." (a pigeon the size of a person, in court: "Coo.") · Ima's
+  minivan, chased · the Q · "Meet new people." (the Bureau of Beeps at her door: "This is a crate.") · a night helicopter over Manhattan · "Enjoy the music." (the piano)
+- **It apologises.** The small picture is back. "Sorry about that." "Back to driving."
+- **Second burst**: "Drive safely in the rain." (a storm, eight police cars, a helicopter with a searchlight) · her jet · the vault ("Nap time 2:15–2:45") · "Watch your speed." (the Roadster through the hoops, over
+  the kugel carts) · a parade down the avenue · "Settle things calmly." (the boxing ring) · the stock exchange · pickles · a beach at sunset · "Get some fresh air." (the federal prison yard) · the farm ·
+  "Take public transport." (a knight in seltzer cans) · the penthouse · her ship · "Stay in your lane."
+- **The music stops. 3. 2. 1.** Times Square at midnight.
+- 25 miles an hour, eight police cars. "Obey the speed limit."
+
+## 5 · The game nobody asked for, BIG
+
+**YOU KNOW GTA.** · the bank, by night · **THIS IS THAT.** · the vault · **BUT JEWISH.** · Don Zalman · **SHE ANSWERS TO NOBODY.** · "Did you eat?" · **STEAL ANYTHING.** · the closed pickle shop · **SHE BUILT AN EMPIRE.** (the
+exchange, the jet, the penthouse, the ship, the goat) · **SHE MADE ENEMIES.** (the pigeon, in court: "Coo.") · **THEY CAME FOR HER.** (the Bureau: "Come in. Wipe your feet.") · **FACE JUSTICE.** (the judge, Bubbe) · **SHE DID
+HER TIME.** *(It was a Tuesday.)* · **NO RULES.** *(some rules.)* · then everything, up to the storm · *(one moment.)* · the Roadster goes UP · **JEWISH GTA.** *(no relation.)* · **THE GAME NOBODY ASKED FOR.** *We made it anyway.*
+· **NOT FOR KIDS.** *Your mother will also have questions.*
+
+The three letters are a comparison in our own lettering: no logo, no lettering style, no music, no footage of theirs, and *(no relation.)* says the rest.
 
 ## Music and sound
 
