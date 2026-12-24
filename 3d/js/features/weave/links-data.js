@@ -1,7 +1,7 @@
 // features/weave/links-data.js — 🧵 THE THREADS between the dark stories and the rest of the town, the words (roadmap 117, round 2). No imports. links.js knows when; a story that isn't in the game yet simply never comes up.
 /** Ads another story puts in the Back Pages. pin: where it leads. */
 export const ADS = {
-    tunkel: { head: "SUPPER IS GETTING COLD", body: "To my husband, who went out for kugel: finish chewing and come home. To everybody else: is the kugel THAT good? Somebody go and check.", sign: "Mrs. Z., on the folding chair, Kings Highway", pin: "midwood:tunkels", say: "“Go in. Eat. COUNT.”" },
+    tunkel: { head: "SUPPER IS GETTING COLD", body: "To my husband, who went out for kugel: finish chewing and come home. To everybody else: is the kugel THAT good? Somebody go and check.", sign: "Mrs. Z., on the folding chair, Kings Highway", pin: "midwood:tunkels", say: "“Go in. Eat. And then come out and tell me it isn't better than MINE.”" },
     swain: { dark: 1, head: "DINNER, NO CHARGE", body: "Twelve chairs. Come hungry. Nobody has ever complained afterwards.", sign: "Mr. Swain, silver dome, by the pizza", pin: "hungry:swain", say: "“You wrote so quickly. You ARE hungry.”" },
     collar: { head: "SOMEBODY SHOULD GO AWAY", body: "Nicely. Far. I heard there's a girl who once moved a couch.", sign: at => `Collar up, ${at}` , say: "“Don't write. WHISPER.”" },
     baila: { dark: 1, head: "COMPUTER, SLIGHTLY OPINIONATED", body: "Two stores wouldn't sell it. Two stores also let me go. It runs. It runs its MOUTH.", sign: "Baila, a folding table, after dark", say: "“Come after dark. Bring a sweater. It gets hot, but only on one side.”", pin: "baila" },

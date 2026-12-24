@@ -7,11 +7,10 @@ import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
-const T = S.told, READY = { tunkel: false };
+const T = S.told;
 // ── ads ──
 const simple = (id, when) => { const a = ADS[id]; ad({ dark: a.dark, id: "x_" + id, head: a.head, body: a.body, sign: a.sign, when, go: () => a.say + (a.pin && ping(a.pin) ? " It's on your Map." : "") }); };
-// (WAITS for the new Tunkel's, ci/oneinch: DARK.md's line about what must never add up)
-if (READY.tunkel) simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
+simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
 simple("swain", () => ctx.hungry && ctx.hungry.on && !ctx.hungry.cur && !ctx.hungry.last);
 ad({ id: "x_collar", dark: 1, head: ADS.collar.head, body: ADS.collar.body, get sign() { return ADS.collar.sign(corner() || "somewhere"); }, when: () => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.offer && corner()), go: () => { safe(() => { const c = ctx.vanish.debug.CORNERS[ctx.vanish.debug.S.offer.corner % ctx.vanish.debug.CORNERS.length]; if (Number.isFinite(c.x)) { ctx.pins.add({ id: "weave:collar", name: "Somebody with his collar up", icon: "🧥", cat: "town", town: "midwood", local: [c.x, c.z], sub: "whisper" }); ping("weave:collar"); } }); return ADS.collar.say; } });
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
@@ -21,7 +20,7 @@ simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.o
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
 const nud = () => ADS.nudnik[S.nud] || null;
 ad({ id: "x_nudnik", get head() { return nud() ? nud()[0] : "A NEIGHBOR"; }, get body() { return nud() ? nud()[1] : ""; }, sign: ADS.nudnik.sign, when: () => !!nud(), go: () => { S.nud = ""; saveSoon(); return ADS.nudnik.say; } });
-on("nudnik:out", e => { if (live() && e && e.pay > 0 && Array.isArray(ADS.nudnik[e.target])) { S.nud = e.target; T.nudnik = 1; saveSoon(); } });
+on("nudnik:out", e => { if (live() && e && e.how === "out" && Array.isArray(ADS.nudnik[e.target])) { S.nud = e.target; T.nudnik = 1; saveSoon(); } });
 /** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
 on("computer:stolen", () => { if (!live() || S.book || !crooked()) return; S.told.blanket = 1; R.later(S, "blanket", 0.25); R.later(S, "blanketSold", 3); saveSoon(); note("blanket", {}); });
 on("computer:found", () => { if (!S.told.blanket) return; delete S.told.blanket; S.later = S.later.filter(x => !/^blanket/.test(x.id)); saveSoon(); herSay(BLANKET.back); });
@@ -30,7 +29,7 @@ export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (READY.tunkel && safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──

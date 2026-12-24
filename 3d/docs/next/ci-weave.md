@@ -29,7 +29,7 @@
 | the other book | Books, the raid, Ima, Dreidel | 30 % less to find; the challah has a book in it | done |
 | the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | done |
 | `ctx.gone` (every dark story) | EVERYBODY › "Out of the office" | an auto-reply says where to look ("there is corn here"); no face, never a notice that somebody is missing; once she has met them she can TELL, and they come home and write to her | done |
-| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | WAITS for its new version (links.js › READY) |
+| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | awake (its new version is clean); comes up when ctx.kugel is on main |
 | Seconds (`ctx.hungry`) | the Back Pages, EVERYBODY | "DINNER, NO CHARGE. Twelve chairs." · somebody in evening clothes | ready |
 | the hitwoman (`ctx.vanish`) | the Back Pages, her computer, the raid | the client's ad with his corner · a picture of a room with one shoe in it | ready |
 | Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |
@@ -37,7 +37,7 @@
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
 | the late Lulu (`ctx.late.gone`, `late:gone`, `late:back`) | EVERYBODY, the Bureau, Mr. Presser | her page is a page about her (214 people miss her; who writes = whom she met); opened on her OWN desk it is a sign-in: once a played day `ctx.late.noticed(0.5)`, at City Hall it isn't · the Bureau closes her folder, there was cake, and opens it again when she is back · Presser knows the name Lou Lewis from 1991 | built, tested with a stand-in; asleep till ctx.late is on main |
-| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done; thermostat, camera and Steve when they land |
+| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done, all six (the billboard and the camera pay nothing: it goes by how she left, not by the coins) |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
