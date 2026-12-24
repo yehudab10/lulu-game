@@ -72,10 +72,12 @@ export function saveNow() {
 export function saveSoon() { dirty = true; }
 setInterval(() => { if (dirty) saveNow(); }, 1000);
 
+/** What each namespace looks like when it's empty: every key's default as its feature first asked for it (features/estate puts a key back to it). */
+export const blanks = {};
 /** A feature's private save namespace, created with defaults on first use. */
 export function store(id, defaults = {}) {
-    const cur = save3d.f[id] || {};
-    for (const k of Object.keys(defaults)) if (!(k in cur)) cur[k] = structuredClone(defaults[k]);
+    const cur = save3d.f[id] || {}, b = blanks[id] || (blanks[id] = {});
+    for (const k of Object.keys(defaults)) { if (!(k in b)) b[k] = structuredClone(defaults[k]); if (!(k in cur)) cur[k] = structuredClone(defaults[k]); }
     save3d.f[id] = cur;
     return cur;
 }

@@ -159,6 +159,7 @@ on("interior:enter", ({ id }) => {
     h.action = r => teller(r, chat);
 });
 async function teller(rt, chat) {
+    if (ctx.late && ctx.late.gone) return rt.say(bankOf(townId()).teller, ctx.late.debug.L.bank, { emoji: "🏦", person: rt.byId.teller });          // 🌊 (features/latelulu: that account is very sorry)
     const town = townId(), B = bankOf(town), who = rt.byId.teller;
     const opts = { emoji: "🏦", color: B.tellerColor, person: who };
     const sayT = l => rt.say(B.teller, l, opts), chooseT = (q, o) => rt.choose(B.teller, q, o, opts);
