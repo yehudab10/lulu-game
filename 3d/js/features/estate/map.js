@@ -6,6 +6,8 @@
 //   hers    stays, always (rest: "hers", the default)                 world   isn't about her: a clock, a town's number, somebody else's (rest: "world")
 //
 // A NEW FEATURE THAT SAVES SOMETHING ABOUT HER: add one line here. No line = it stays (safe), and `estatemap` lists it as unanswered. `say` = the lawyer's or a neighbour's one line about it.
+// `has` = the field that says there IS such a thing (0 counts as none, unless `zero`: her ship is number 0, 1 or 2).
+// `when` = the field that says there is something to tell (feds: her file is opened).
 // What comes back if she does (rules.js › BACK): trouble, debt and bad come back whole; a name comes back in part, by people; a job and what was sold don't.
 const W = { rest: "world" }, H = { rest: "hers" };
 
@@ -15,7 +17,7 @@ export const MAP = {
     courts: { dies: { trouble: "cases" }, say: "The case of the City against Lulu will not be heard." },
     dmv: { dies: { trouble: "recs susp warned forged" }, say: "Her points died with her. The photo they kept." },
     fedprison: { dies: { trouble: "term priors tip carpet", bad: "informed", name: "contacts fame" }, say: "Bunk 14 has a new name on it." },
-    feds: { dies: { trouble: "*" }, say: "The board with the string is down. Somebody kept the string." },
+    feds: { dies: { trouble: "*" }, when: "stage", say: "The board with the string is down. Somebody kept the string." },
     finance: { dies: { trouble: "caught ban tickets heat ponzi", job: "fund" }, say: "The SEC sent a card." },
     guests: { dies: { trouble: "law" } },
     heist: { dies: { trouble: "onFile fileAt" }, say: "The sketch came down from the wall. It never looked like her." },
@@ -29,7 +31,7 @@ export const MAP = {
     memory: { dies: { trouble: "poster", bad: "grudges" }, say: "Her enemies feel a little silly now." },
 
     // ── money she owes, money she has ──
-    bank: { dies: { debt: "book called repoAt" }, estate: { acct: "one" }, say: "The account is frozen. The teller cried, then asked for a form." },
+    bank: { dies: { debt: "book called repoAt" }, estate: { acct: "one" }, has: "acct.open", say: "The account is frozen. The teller cried, then asked for a form." },
     fuel: { dies: { debt: "iou tab" }, say: "Chaverim tore up the note." },
     gala: { dies: { debt: "owed" } }, impound: { dies: { debt: "slip" } }, trade: { dies: { debt: "owe", trouble: "heat heatAt" }, say: "Her suitcase is hers. What customs is owed died at the counter." },
     appschool: { dies: { debt: "loan" } }, shopsLift: { dies: { bad: "watch", debt: "owe" } },
@@ -40,7 +42,7 @@ export const MAP = {
     // ── the estate ──
     realestate: { estate: { owned: "map" }, dies: { debt: "bills mortgage" }, follows: "rent decor days", say: "The homes. People already asked about the kitchen." },
     landlady: { follows: "homes", of: "realestate", say: "The tenants got a new landlord. He fixed the pipe. They hate him." },
-    yacht: { estate: { own: "one", name: "one", paid: "one", nights: "one", trips: "one", repairs: "one", dents: "one", crewGone: "one", towed: "one", since: "one" }, has: "own", say: "The ship." },
+    yacht: { estate: { own: "one", name: "one", paid: "one", nights: "one", trips: "one", repairs: "one", dents: "one", crewGone: "one", towed: "one", since: "one" }, has: "own", zero: true, say: "The ship." },
     chopper: { estate: { mine: "one", gilt: "one" }, has: "mine", dies: { debt: "owing", bad: "noise petition feld" }, say: "The helicopter. Nobody in the family can fly it. Two want it." },
     power: { estate: { jet: "one" }, has: "jet.owned", dies: { name: "spent mayor captain ribbon rung", bad: "scandal" }, say: "The mayor said a few warm words and gave her table away." },
     jewels: { estate: { own: "map" }, say: "The jewels. This is where the family stopped being polite." },
@@ -51,10 +53,10 @@ export const MAP = {
     route: { estate: { machines: "list:id", loose: "list" }, say: "The vending machines. They still owe a woman a seltzer." },
     wrecks: { estate: { mine: "map" }, say: "A house that's falling down. Nobody fought over it." },
     evil: { estate: { runs: "map" }, dies: { bad: "name kinds", job: "task" }, say: "\"Businesses\", the lawyer read, and took off his glasses." },
-    ipo: { estate: { listed: "one", road: "one", pend: "one" }, has: "listed", say: "The company opened lower. Then higher. That hurt." },
+    ipo: { rest: "hers", say: "The company is on the exchange, so it belongs to whoever is awake. The shareholders voted not to notice." },          // (real players hold it: the relay's ledger, not hers to divide)
     works: { estate: { lots: "map" }, dies: { name: "pow" }, say: "What she built stands. Whose it is, that's another matter." },
     bigidea: { estate: { runs: "list:id" }, rest: "world", say: "Her ideas. Somebody already had them." },
-    campus: { estate: { lab: "one" }, has: "lab", say: "The start-up is pivoting." },
+    campus: { dies: { trouble: "lab" }, say: "The lab on campus changed the lock back. It was the good lock." },
 
     // ── who she is in town ──
     careers: { dies: { job: "roles shift past civic", bad: "conv" }, say: "Her desk is taken. He moved the plant." },

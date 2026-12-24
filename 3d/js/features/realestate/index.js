@@ -619,6 +619,8 @@ ctx.realestate = {
     registry,
     /** Her homes everywhere: [{ id, town, address, kind, label, paid, day, … }]. */
     owned: () => registry.listFor(null),
+    /** (features/estate) sold under the hammer: the world's registry lets go of it too. */
+    letGo: id => SVR.release(id),
     owns: id => registry.mine(id),
     /** 🏠 Go there: to the front door of home `id` she owns (goto.js) → "" (on her way) | the line why not. */
     goTo: id => GOTO.goHome(id),

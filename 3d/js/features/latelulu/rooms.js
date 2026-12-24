@@ -13,7 +13,9 @@ import { buildHall, crowdTick, seatAt, STAGE, MIC, RM } from "../gala/hall.js";
 import { wear } from "../broadway/onstage.js";
 import { L, ROOM, EVENING, ZW, PINNY, SPEECH, TESTS } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, step, noticed, back, alive, alivePrice, pick, roll, note, look, tash, tilt, hush, letter, FORCE, W, COAT, cap } from "./index.js";
+import { S, live, holy, step, noticed, back, alive, alivePrice, pick, roll, note, look, tash, tilt, hush, letter, FORCE, W, COAT, cap, provenPrice } from "./index.js";
+import * as M from "./sums.js";
+import { auction, waiting } from "./auction.js";
 import { arrest } from "./counter.js";
 import { EV, publish, rowOf, keptFace, leave } from "./friends.js";
 
@@ -61,11 +63,11 @@ export async function sleep(rt) {
     await rt.say("Lulu", pick(L.bedDay), LU); if (rt.disposed) return;
     if (S.step === "gone") { for (const t of L.invite) { await rt.say("Lulu", t, LU); if (rt.disposed) return; } step("evening"); return; }
     if (S.step === "heard") { step("visit"); return visit(rt); }
-    if (S.step === "rich" || S.step === "cheque") { const i = S.step === "rich" ? S.days++ : -1; saveSoon(); if (i >= 0 && i < L.fine.length) { await rt.say("A postcard", L.fine[i], { emoji: "✉️", color: "#6D4C41" }); if (i >= R.N.tired - 1 && !rt.disposed) { await rt.say("Somebody on the stairs", L.fineEnd, { emoji: "🧺", color: "#6D4C41" }); if (rt.disposed || S.step !== "rich") return; const n = back("fine", alivePrice()); H.toast(`−${fmt(n)}`, "red"); await rt.say("Lulu", L.fineSay, LU); } } }
+    if (S.step === "rich" || S.step === "cheque") { const i = S.step === "rich" ? S.days++ : -1; saveSoon(); if (i >= 0 && i < L.fine.length) { await rt.say("A postcard", L.fine[i], { emoji: "✉️", color: "#6D4C41" });  } }
 }
 async function suitcase(rt) {
-    const rich = S.step === "rich", n = alivePrice(), i = await rt.choose("Lulu", rich ? L.caseAsk.rich(S.pays) : L.caseAsk.gone, [L.caseRows.alive(n)].concat(rich ? [L.caseRows.story, L.caseRows.give] : [], L.caseRows.stay), LU); if (rt.disposed) return;
-    if (i === 0) { alive(); me(rt, pick(L.aliveOut), 3.4); return; } if (rich && (i === 1 || i === 2)) return rt.say("Lulu", "Window 2. The Kugelman Building. In my own face.", LU);
+    const rich = S.step === "rich", n = alivePrice(), i = await rt.choose("Lulu", rich ? L.caseAsk.rich(S.pays) : L.caseAsk.gone, (rich ? [L.caseRows.story, L.caseRows.give] : [L.caseRows.alive(n)]).concat(L.caseRows.stay), LU); if (rt.disposed) return;
+    if (!rich && i === 0) { alive(); me(rt, pick(L.aliveOut), 3.4); return; } if (rich && (i === 0 || i === 1)) return rt.say("Lulu", "Window 2. The Kugelman Building. In my own face.", LU);
 }
 /** 🔎 Mr. Zweifel stands there and says things. A stranger jumps when it's about HIM. Lulu jumps when it's about her. */
 export async function visit(rt) {
@@ -80,8 +82,8 @@ export async function visit(rt) {
             await rt.runMode({ up: false, prompt: "", update(r, dt, P) { t += dt; U.style.width = `${Math.max(0, 1 - t / len) * 100}%`; if (RT.force.visit && t > len * 0.4) { if (RT.force.visit === "auto" ? T.j : !T.j) jumped = true; } if ((hit || P.interact || P.confirm) && t > 0.35) jumped = true; return jumped || t > len; } }); if (rt.disposed) { e.remove(); return; }
             const right = jumped === T.j; if (jumped) { rt.lulu.act("flinch"); rumble(0.4, 0.4, 120); } me(rt, pick(right ? (T.j ? L.her.good : L.her.calm) : jumped ? L.her.jumped : L.her.stiff), 1.7); if (!right) { V.miss++; noticed(R.N.visit.miss, "visit"); sfx.deny(); } else tone(660, 0.05, "sine", 0.05, 760); await rt.wait(0.7); if (rt.disposed) { e.remove(); return; } zs(pick(right ? L.zwGood : L.zwBad), 1.5); z.p.act(right ? "write" : "nod"); await rt.wait(RT.force.fast ? 0.1 : 1.3); if (rt.disposed) { e.remove(); return; }
         }
-        e.remove(); const p = R.provesAt(S.sus, V.miss), caught = roll("visit") < p; note("visit", { miss: V.miss, sus: S.sus, p, caught }); for (const t of caught ? L.visitNo : [pick(L.visitOk)]) { await rt.say(ZW.name, t, { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; }
-        F.off(); if (caught) { back("caught", R.costs.early(wallet.coins)); rt.lock = false; arrest(rt); return; } step("cheque"); for (let t = 0; t < 1.6 && !rt.disposed; t += 0.05) { z.p.obj.rotation.y = Math.PI; z.p.obj.position.z = -1.05 - 2.2 * Math.min(1, t / 1.5); z.pose = { walk: 1.3 }; await rt.wait(0.05); } if (!rt.disposed) z.p.obj.visible = false; letter("Nebech Mutual", L.chequeLetter[0], "☂️", "#00897B"); if (!rt.disposed) { rt.lock = false; await rt.say("Lulu", L.chequeLetter[1], LU); }
+        e.remove(); const p = M.proves(S.sus), caught = roll("visit") < p; note("visit", { miss: V.miss, sus: S.sus, p, caught }); for (const t of caught ? L.visitNo : [pick(L.visitOk)]) { await rt.say(ZW.name, t, { emoji: ZW.emoji, color: ZW.color, person: z }); if (rt.disposed) return; }
+        F.off(); if (caught) { back("early", provenPrice()); rt.lock = false; arrest(rt); return; } step("cheque"); for (let t = 0; t < 1.6 && !rt.disposed; t += 0.05) { z.p.obj.rotation.y = Math.PI; z.p.obj.position.z = -1.05 - 2.2 * Math.min(1, t / 1.5); z.pose = { walk: 1.3 }; await rt.wait(0.05); } if (!rt.disposed) z.p.obj.visible = false; letter("Nebech Mutual", L.chequeLetter[0], "☂️", "#00897B"); if (!rt.disposed) { rt.lock = false; await rt.say("Lulu", L.chequeLetter[1], LU); }
     } finally { RT.vis = null; if (!rt.disposed) rt.lock = false; document.querySelectorAll(".late-bar").forEach(e => e.remove()); }
 }
 
@@ -98,7 +100,7 @@ function evening(rt) {
     const P = rt.person("bean", "npcMan", { x: TX + 1.9, z: TZ + 0.35, ry: 0.4, y: 0.05 }, { name: "Somebody", colors: { Top: "#8D6E63", Bottom: "#37474F" }, pose: { sit: true }, collide: false }); void P;
     // the picture of her on the stage: laughing, crooked, forty percent too big
     sign(rt, 1.7, 2.1, 1.9, STAGE.y + 1.35, STAGE.z + 1.7, Math.PI, (c, w, h) => { c.fillStyle = "#C9A24A"; c.fillRect(0, 0, w, h); c.fillStyle = "#FCE4EC"; c.fillRect(w * 0.07, h * 0.06, w * 0.86, h * 0.72); const x = w / 2, y = h * 0.42, r = w * 0.21; c.fillStyle = "#8B5A2B"; c.beginPath(); c.ellipse(x, y + r * 0.35, r * 1.42, r * 1.75, 0, 0, 7); c.fill(); c.fillStyle = "#4FC3F7"; c.beginPath(); c.ellipse(x, h * 0.8, r * 1.5, r * 0.95, 0, Math.PI, 0); c.fill(); c.fillStyle = "#F7CFB0"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#8B5A2B"; c.beginPath(); c.arc(x, y - r * 0.35, r * 1.02, Math.PI * 1.02, Math.PI * 1.98); c.fill(); c.fillStyle = "#1A1A1A"; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * r * 0.36, y, r * 0.12, 0, 7); c.fill(); } c.strokeStyle = "#B71C4B"; c.lineWidth = r * 0.12; c.beginPath(); c.arc(x, y + r * 0.15, r * 0.45, 0.25, Math.PI - 0.25); c.stroke(); c.fillStyle = "#3E2723"; c.textAlign = "center"; c.font = `900 ${h * 0.085}px ${face}`; c.fillText("LULU", x, h * 0.88); c.font = `700 ${h * 0.05}px ${face}`; c.fillText("she was late", x, h * 0.955); }, true);
-    rt.hot({ id: "seat", x: SEAT.x, z: SEAT.z - 0.7, r: 1.4, label: () => (EV.guest ? "SIT DOWN NEXT TO LOU" : "SIT DOWN, AT THE BACK"), action: r => (EV.guest ? visitor(r) : speeches(r)).catch(e => console.error("[late] speeches", e)) }); if (!EV.guest && S.step === "evening") { E.list = program(); publish(-1, E.list); } rt.hot({ id: "help", x: TX, z: TZ - 0.95, r: 1.2, label: L.thing, action: r => help(r) });
+    rt.hot({ id: "seat", x: SEAT.x, z: SEAT.z - 0.7, r: 1.4, label: () => (EV.guest ? "SIT DOWN NEXT TO LOU" : waiting() ? L.auctionSeat : "SIT DOWN, AT THE BACK"), action: r => (EV.guest ? visitor(r) : waiting() ? auction(r, SEAT, bar) : speeches(r)).catch(e => console.error("[late] speeches", e)) }); if (!EV.guest && S.step === "evening") { E.list = program(); publish(-1, E.list); } rt.hot({ id: "help", x: TX, z: TZ - 0.95, r: 1.2, label: L.thing, action: r => help(r) });
     rt.lulu.obj.position.set(0, 0, -RM.D / 2 + 1.6);
 }
 async function help(rt) { for (const t of L.things.slice(0, 2)) { await rt.say("Lulu", t, LU); if (rt.disposed) return; } const i = await rt.choose("Lulu", L.things[2], L.thingRows, LU); if (rt.disposed) return; if (i === 0) { noticed(1, "lamp"); return rt.say("Lulu", L.lamp, LU); } return rt.say("Lulu", L.lampNo, LU); }

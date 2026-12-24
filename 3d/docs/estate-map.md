@@ -112,13 +112,13 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | arcade | `arcade` |  |  | the rest |  |  |
 | secrets | `secrets` |  |  | the rest |  |  |
 | corporate | `corporate` | trouble: heat, takes, caught · job: job, stub |  | the rest |  | HR filled out her exit interview for her. |
-| campus | `campus` |  | lab | the rest |  | The start-up is pivoting. |
+| campus | `campus` | trouble: lab |  | the rest |  | The lab on campus changed the lock back. It was the good lock. |
 | robbery | `robbery` | trouble: hot, seenAt, knows, seized |  | the rest |  |  |
 | fedprison | `fedprison` | trouble: term, priors, tip, carpet · bad: informed · name: contacts, fame |  | the rest |  | Bunk 14 has a new name on it. |
 | manhattan | `manhattan` | trouble: marks, notices · name: pass, passUses |  | the rest |  |  |
 | stocks | `stocks` |  | h | the rest |  | The shares. |
 | finance | `finance` | trouble: caught, ban, tickets, heat, ponzi · job: fund |  | the rest |  | The SEC sent a card. |
-| ipo | `ipo` |  | listed, road, pend | the rest |  | The company opened lower. Then higher. That hurt. |
+| ipo | `ipo` |  |  | the rest |  | The company is on the exchange, so it belongs to whoever is awake. The shareholders voted not to notice. |
 | highlife | `highlife` | trouble: heat, heatAt, cases · debt: owing, behind, repoDue, tab, stmt | stakes | the rest |  |  |
 | route | `route` |  | machines, loose | the rest |  | The vending machines. They still owe a woman a seltzer. |
 | trade | `trade` | debt: owe · trouble: heat, heatAt |  | the rest |  | Her suitcase is hers. What customs is owed died at the counter. |

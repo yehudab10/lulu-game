@@ -16,7 +16,7 @@ import { WHO, BERTH } from "../yacht/data.js";
 import * as SND from "../yacht/sound.js";
 import { L } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, step, noticed, pick, note, says, look, hush, FORCE } from "./index.js";
+import { S, live, holy, leave, noticed, pick, note, says, look, hush, FORCE } from "./index.js";
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => { k = cl(k, 0, 1); return k * k * (3 - 2 * k); }, DECK = 0.1, HUT = { x: -84, z: 140.5 }, SHORE = { x: -84, z: 151 };          // (the striped hut on the sand west of the pier: the bag is behind its door)
 /** Who's out there: where they are, how far they see, how long they look and look away. */
@@ -87,7 +87,7 @@ function tick(dt, P, me, F) {
         return true;
     }
     if (s.ph === "pier") {
-        o.position.set(ORIGIN.x + HUT.x, 0.08, ORIGIN.z + HUT.z + 2.1); o.rotation.set(0, 0.25 + Math.sin(s.pt) * 0.06, 0); if (s.pt > 3.1 && !s.b2) { s.b2 = true; says(L.under[1], 3.2); me.act("reach"); } if (s.pt > 4.9 && !s.b3) { s.b3 = true; step("gone"); look(me); SND.tone(520, 0.12, "triangle", 0.08, 780); } if (s.pt > 6.6 && !s.b4) { s.b4 = true; says(L.lou[0], 3.4); }
+        o.position.set(ORIGIN.x + HUT.x, 0.08, ORIGIN.z + HUT.z + 2.1); o.rotation.set(0, 0.25 + Math.sin(s.pt) * 0.06, 0); if (s.pt > 3.1 && !s.b2) { s.b2 = true; says(L.under[1], 3.2); me.act("reach"); } if (s.pt > 4.9 && !s.b3) { s.b3 = true; leave("swan"); look(me); SND.tone(520, 0.12, "triangle", 0.08, 780); } if (s.pt > 6.6 && !s.b4) { s.b4 = true; says(L.lou[0], 3.4); }
         me.update(dt, {}); if (s.pt > (s.force.auto ? 5.4 : 10) || (s.b4 && s.pt > 7.4 && act)) { over(me, F, "gone"); return false; } return true;
     }
     return false;
@@ -105,6 +105,6 @@ function camera(dt) {
 function over(me, F, how) {
     const s = SW; if (!s.on) return; s.on = false; s.last = { how, who: s.who, seals: s.seals, ph: s.ph }; s.free(); hush(false); me.obj.visible = true; me.obj.rotation.set(0, Math.PI, 0); s.b2 = s.b3 = s.b4 = s.caught = false; s.hat = null; s.straw = null; s.wet = null; s.near = null; note("swanOver", s.last);
     // (under the pier with the bag, or back where she stood: cut off in the water = nobody's gone yet, the policy waits)
-    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = R.TIERS[S.tier] ? R.TIERS[S.tier].sus : 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
+    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
 }
 on("title", () => { if (SW.on) { const F = ctx.foot && ctx.foot.debug.F; SW.on = false; SW.free(); hush(false); void F; } }); on("coney:gone", () => { if (SW.on) { SW.on = false; SW.free(); hush(false); } }); void BERTH; void FORCE;
