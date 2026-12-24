@@ -22,14 +22,14 @@ export const MOVES = {
     clerk: { cost: 400, nudge: 0.08, risk: 0.35, stage: "vote" },
 };
 export const TAKES = {
-    contract: { pay: 90, heat: 0.10, lever: { roads: 0.8 } },
-    skim: { pay: 60, heat: 0.07, lever: { permits: 0.85 } },
-    permit: { pay: 40, heat: 0.05, lever: {} },
+    contract: { pay: 190, heat: 0.10, lever: { roads: 0.8 } },
+    skim: { pay: 140, heat: 0.07, lever: { permits: 0.85 } },
+    permit: { pay: 95, heat: 0.05, lever: {} },
 };
 /** Heat cools a little each played day (the town forgets slowly); a take adds its own. Capped at 0.9. */
-export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1,
-    trail: 0.1,            // (see below)
-    fine: 120 };           // (ci/careers part 5 — the crimepay sizing, the coordinator's open question: FOUND = what's still traceable
+export const HEAT = { cool: 0.035, cap: 0.9, clawback: 1.0, perDay: 1,
+    trail: 0.12,            // (see below)
+    fine: 260 };           // (ci/careers part 5 — the crimepay sizing, the coordinator's open question: FOUND = what's still traceable
                            //  back + this fine (the town's auditor: "official misconduct"), never below 0. Measured on 4,000 terms
                            //  of 28 played days: a take now and then (1 day in 5) keeps ≈ +60 a term — pocket money far under the
                            //  951 honest hour; a take EVERY day loses ≈ −150; three a day ≈ −215: a gamble with a real bust,

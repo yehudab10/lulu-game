@@ -98,10 +98,10 @@ on("boot", () => setTimeout(tipTick, 2000));
 const backOf = n => { try { const W = ctx.rob.debug && ctx.rob.debug.R && ctx.rob.debug.R.washed; if (W) return W(n, SCHEMES.sal.rate); } catch (e) { /* */ } return Math.floor(n * SCHEMES.sal.rate); };
 const salOpen = () => live() && !!S.plans.sal && !S.informed.includes("sal") && !!(ctx.rob && ctx.rob.live) && (ctx.rob.hot | 0) > 0;
 export async function salAct(D) {
-    const n = ctx.rob.hot | 0, uses = S.sal.uses | 0;
+    const n = ctx.rob.hot | 0, uses = R.salUses(S.sal.uses | 0, S.sal.at);      // (the books rest while she leaves them alone)
     if (n <= 0) return;
     const r = R.salWash(n, uses, roll("sal"));
-    S.sal.uses = uses + 1; saveSoon();
+    S.sal.uses = uses + 1; S.sal.at = Date.now(); saveSoon();
     if (r.ok) {
         const w = ctx.rob.wash(SCHEMES.sal.rate, "sal");
         r.back = w ? w.back | 0 : 0;                                   // (robbery's own wash: its big-load taper included)
@@ -119,7 +119,7 @@ on("boot", () => {
     const add = () => {
         if (!ctx.underworld || !ctx.underworld.velvelRow) return false;
         ctx.underworld.velvelRow({ id: "fpSal",
-            label: () => (salOpen() ? SCHEME_LINES.sal.row(ctx.rob.hot | 0, backOf(ctx.rob.hot | 0), R.salRisk(S.sal.uses | 0)) : null),
+            label: () => (salOpen() ? SCHEME_LINES.sal.row(ctx.rob.hot | 0, backOf(ctx.rob.hot | 0), R.salRisk(R.salUses(S.sal.uses | 0, S.sal.at))) : null),
             act: D => salAct(D) });
         return true;
     };

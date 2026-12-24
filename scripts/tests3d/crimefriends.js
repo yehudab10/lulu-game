@@ -156,7 +156,7 @@ async function body(t, guests) {
   t.check("…the cut is on the lookout's own jaywalking ledger (his cap)", await g(`ctx.crime.paidToday("jaywalk")`) === 2);
   t.check("…his line says so (no pop-up)", /\+2 your cut/.test(await g(`(document.querySelector(".lookout-chip") || {}).textContent || ""`)));
   // the lookout already at his cap: he gets nothing, she keeps it all
-  await A.game(day(0)); await g(day(12));
+  await A.game(day(0)); await g(day(72));
   const pa2 = await coins(A), ph2 = await coins(Hp);
   await A.game(`ctx.crime.debug.pay("jaywalk", 10, 12)`);
   await A.until(`${LK}.W.held.size === 0`, "guest: the capped cut settled", 30000);

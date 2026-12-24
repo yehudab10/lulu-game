@@ -4,7 +4,7 @@
 // one wanted level, caught together → the same cell, court as co-defendants, a jailbreak for two.
 //
 //   🎲 DOUBLE DARE    both get a ⚠️ warning / a chase for the SAME thing (a stop sign, a speed trap…) within dareMs + dareR
-//                     of each other → "DOUBLE DARE!" — PAY.dare.pot split between them (15 💰 each for two), ≤ 3 a real day
+//                     of each other → "DOUBLE DARE!" — PAY.dare.pot split between them (half each for two), ≤ 3 a real day
 //   🚗 FLAG & GRAB    one ✋ FLAGS DOWN a car (the party's claim, 🚕 hail) and a friend JACKS it within grabMs → partners;
 //                     the flagger can 🚗 HOP IN beside her (features/together) — PAY.grab.pot split, ≤ 2 a run each
 //   🔔 RING & SNEAK   a friend is sneaking around inside a house; at its door the menu offers "🔔 Ring the bell — cover for
@@ -25,15 +25,11 @@ import { input, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { thin } from "../earn/data.js";
 import "./missions.js";
+import { PAY } from "./pay.js";
 import { cover as lookoutCover, myLookout, lookoutDebug, shareOut } from "./lookout.js";     // 👀 the lookout (ci/crime-friends)          // 👯 › Missions: the crimes for two as invitations (ctx.group.invitable)
 
 const TM = ctx.TEST ? 3 : 1;
-export const PAY = {
-    dare: { pot: 30, perDay: 3, name: "🎲 DOUBLE DARE" },
-    grab: { pot: 30, perRun: 2, name: "🚗 FLAG & GRAB" },
-    ring: { pot: 20, perRun: 2, name: "🔔 RING & SNEAK" },
-    peel: { pot: 0, perRide: 3, name: "🍌 GETAWAY PEELS" },
-};
+export { PAY } from "./pay.js";
 export const TUNE = { dareMs: 6000 * TM, dareR: 40, grabMs: 20000 * TM, grabR: 25, ringSec: 12, ringMs: 90000 * TM, peelMax: 3 };
 
 const S = store("partners", { day: "", dare: 0, jobs: 0, coins: 0 });

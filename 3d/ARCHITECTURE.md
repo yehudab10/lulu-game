@@ -1240,7 +1240,8 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   CLUSTERS only: dress one cluster per table / shelf run, never one across the room); `WALLEASE` — stopped facing a wall
   within 1 m, the camera eases 0.62 rad toward the open side, the side picked once and held until she moves off, never by
   a door, never while the player looks round (`?wallease=0` = before). A partition merged into a room's shell can't fade —
-  give it its own mesh (`userData.fadeOk = true, wallLike = false`; the shul's). Test `lookpass3roomcam`.
+  give it its own mesh (`userData.fadeOk = true, wallLike = false`; the shul's). One thing in several meshes (a lid, a flag
+  that move): `group.userData.fadeWhole = true` and it fades as one (the island's mailbox). Test `lookpass3roomcam`.
 - **🎥 Talk shots outdoors see trees** (ci/camfix): the street two-shot's cheap score adds `cam.lineBlock(lens, face)` —
   foot's colliders (`foot/jump.js › lineBlock`: a tree's trunk, its crown — a pine's starts low —, a crown right beside
   the lens, a pole, a car at the kerb) — and tries wider bearings out toward the sidewalk (`TALK.anglesOut`, ≤ `rOut` m).
@@ -1647,7 +1648,8 @@ and keep working sensibly when another feature is missing.
 | `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
 | `ctx.farm` | farm | 🐐 Kugel Acres (`features/farm/`, behind `data.js › SWITCH`, `?farm=1`): `on` · `at(max)` → the copy she's near `{ s, x, z, rot, toWorld, toLocal }` · `inside(x, z)` · `plots()` (12 empty beds: the farmer career's) · `stand` · `sold()` (coins the stand paid today) · `sell()` · `pen()` · `canAddChick()` / `addChick({ from })` (the pet store's hook) · `drawn` (the animal kit is there). Events `farm:live` · `farm:pet` · `farm:feed` · `farm:brush` · `farm:eggs` · `farm:sold` · `farm:animal` · `farm:cat` · `farm:nibble` · `farm:scatter` · `farm:herded` · `farm:goose`; stats `farmVisits` / `farmPets` / `farmFeeds`; 3D save `farm` (her pen: `rules.js`). See § Kugel Acres. |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
-| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `addEntry("cage", { id, label(), approach })` (another feature's way into a big job; robbery rolls, writes, sends the cops) · `countIn()` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
+| `ctx.law.escrow(n, charges)` · `ctx.law.holds(charge)` · `ctx.law.held` | law | ⚖️ `held.js` (ci/paywell): coins a feature's clawback took at `law:booked`, HELD until `law:verdict` (which now carries `lawyer: bool`): dismissed → all back, a fine with a lawyer → half (`COURT_BACK`), else gone; bail / a jailbreak leaves them there and `holds(charge)` says that charge was already taken for. Users: robbery, heist. Emits `law:heldBack { n, of, verdict }` |
+| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `addEntry("cage", { id, label(), approach })` (another feature's way into a big job; robbery rolls, writes, sends the cops) · `countIn()` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery · (ci/paywell) `debug.careful` = `careful.js`: `lookNow()` (her clothes + hair + disguise as one key), `caseDone(key)` / `isCased(key)`, `watch(id)` / `watched(id)`, `alertOf(key)`, `oddsLine(p)`, `streetPay(way, take)`, `advice()` |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
 0.3 s) landed — emit `crash` with `x, z` (or a `collider` / `car`) before calling `damage()` and the dent goes
@@ -2356,6 +2358,15 @@ doing (an emote): set `person.over = pose` every frame it lasts, never a second 
 (`CUFFED`; a `cuffs()` group sits at (0, 0.86, 0.2)). `act("stroke", 0, low)` crouches, `low` 0…1. Nothing is allocated a frame:
 keep it so (`poseperf`). A bone the skinned Lulu's clips drive and a layer turns belongs in `driven` (the mixer writes a bone only when
 its value changed). Others see 15 = crouching to stroke, 16 = hands together. Tests `posemotion`; strips from the side `posepics`.
+
+**👗 A modest sit (ci/evil, `core/lap.js`; the owner's standing rule: clothes are always modest):** whoever sits in a skirt keeps it over her
+knees, from every side. One formula for the townspeople however they are drawn: the cloth lies on the lap to the knee and falls from it, the
+thighs under it fold into the knee (nothing left to come out), and the lap stays with her hips when she turns or leans. In a shader:
+`LAP_GLSL` (`lulu/npc.js`, `homes/skinrig.js`, `homes/rig.js`); the five-limb rig: `SeatedSkirt` swaps shared seated shapes in (`person.lap`,
+≤ 6 steps a model, kept as `seated`). No triangle and no draw more. `homes/rig.js` reads a sit off the legs' own angle: nobody has to call
+`rig.sit()`. Lulu has bones for it (`lulu/person.js` › the lap: Lap, Hem, Tuck; the new one its cloth, `doll.js`), the `artblock` bodies a cloth of
+their own. **A new woman's model:** legs in `Tights` / `Skin`, the skirt a part of the Body down past the knee, and she's covered. **Never lay a
+lap of your own over somebody.** The guard: `scripts/tests3d/modestsit.js` + `modestsitnew.js` (`lib/modest.js`: legs painted, sixty lenses).
 
 **A hand to a point (ci/glowup4, `core/people.js` › A HAND TO A POINT):** `person.hand = { x, y, z (world), w 0…1, lean, left, soft }` turns
 one arm to that point on top of any pose, on all three rigs (the skinned Lulu's elbow bends: `lulu/person.js › reachOut`); null = her own again.
@@ -3397,7 +3408,7 @@ going on round her; the lot itself is closed to other cars): the crew sets out t
 parked cars — real clones, dents on their bodywork —, the security cameras on the sidewalk with their lasers, a cone in the bay
 4+, a stray shopping cart 6+, a pedestrian 5+ who waits for her and then steps round, cars cutting through from the gap between
 the semis 7+ who stop for her, Sasquatch on the sidewalk at 10), popping in with a puff; the attendant whistles. Scoring exactly
-2D (★★★ no contact · ★★ no car touched · ★ dinged; level × 25 + 15/★; a hard hit / the pedestrian / a car cutting through /
+2D (★★★ no contact · ★★ no car touched · ★ dinged; level × 20 + 12/★; a hard hit / the pedestrian / a car cutting through /
 the clock → CRASH, −1 of 3 lives, the grandpa). **Between levels no card**: the attendant holds up a board (a sprite: the stars +
 coins / CRASH) + one toast, and she pulls out into the lane and stops (a beacon) — the crew re-sets the course round her for
 the next level (the START box is for level 1). After 10 / the last life: the board shows the run + one line, and she's in `playing` again. Driving out of the course or
@@ -7640,7 +7651,7 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
 * **Stock comes from her hands**: `worked(id, bonus)` = `TUNE.batch` beats ± how well she did it. `S.task` = the job she's out on (town-local coordinates: the town may stand somewhere else tomorrow), pinged as `midwood:evil_task`.
 * **The front**: a storefronts' "closed for good" front nobody reserved (`free()`, a fixed order), claimed with `walkIn: evilroom` + a plate over its sign (bigidea's way). For two played days after the end it says how it ended. Mr. Gesheft stands by the first free one.
 * **People**: `cast()` says who should stand there, `stand()` puts them (≤ 55 m), `talk(c)` runs `c.act` through core's dialog: the street's two-shot frames it. `r.visit` = a number (the scheme's own), `"t3"` (tenant 3 of realestate's TENANTS) or `"offer"`; `r.asks` = the notebook has a question.
-* **The wares** (`room.js › restock`): the shop's goods are meshes of their own, set out again the moment her hands have made something. Seated women get a lap (`skirt.js`).
+* **The wares** (`room.js › restock`): the shop's goods are meshes of their own, set out again the moment her hands have made something.
 * **Her name** (`rules.js › known / nameAfter / lieLow`, `S.name` + `S.kinds[id]`): in general and per KIND; it makes the next one's file grow faster and fewer walk in. Paying people back while it runs takes up to 60 % off, played days let it fade, giving it all back clears that kind. Whoever isn't paid goes over to the one with the notebook (`TUNE.visit.tells`). Mr. Gesheft says when a kind is too hot.
 * **Money, three players** (`rules.js › PLAYERS`, the owner 2026-12-23: losing on average is "too strict"): twelve in a row, a scheme: careful +810, careless +14, greedy −659. Change a number → `evilrules` says which of the three it broke.
 * **The ends** all go through `end(id, how)`: raid · mob · sold · closed · sorry → money, `S.name`, react, the paper, `evil:end`. Near the shop `finale` stages raid (she comes over, then a man on the beat) and mob (five customers, each with a piece of it). Every end must leave the door open to `sorry` until it is over.

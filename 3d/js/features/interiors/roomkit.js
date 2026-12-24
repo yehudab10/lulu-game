@@ -57,7 +57,7 @@ const MAPS = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap",
 export function specOf(o, m) {
     const own = k => Object.prototype.hasOwnProperty.call(m, k), g = o.geometry, a = g && g.attributes;
     if (!a || !a.position || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial || o.isBatchedMesh || o.morphTargetInfluences) return null;
-    const npc = own("customProgramCacheKey") && m.customProgramCacheKey() === "npcSkin3";
+    const npc = own("customProgramCacheKey") && /^npcSkin\d/.test(m.customProgramCacheKey());
     if (!npc && (own("onBeforeCompile") || own("customProgramCacheKey")) && !m.userData.ground) return null;
     const s = { t: m.isMeshStandardMaterial ? "s" : "b", side: m.side };
     const maps = MAPS.filter(k => m[k]); if (maps.length) s.maps = maps;

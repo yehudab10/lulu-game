@@ -191,7 +191,8 @@ const _v = new THREE.Vector3();
 export function bubble(text, target, { t = 2.4, y = 2.3, cls = "" } = {}) {
     const calm = bubbleOk(t, { text, who: target && typeof target === "object" ? target : null }) ? "" : " calm-off";            // (the pop-up budget, hud.js: flavour bubbles are rationed)
     const sp = stage(text, target, { mute: !!calm });                     // 🎬 *directions* played, never written (core/showit.js)
-    for (const b of bubbles) if (b.target === target) { b.t = 0; b.dur = t; b.el.className = "re-bub " + cls + calm; fill(b.el, sp); popSrc(b.el); return b; }
+    // (…and a rationed line never takes down one that is on the screen)
+    for (const b of bubbles) if (b.target === target && !b.mark) { if (calm && !b.el.classList.contains("calm-off")) return b; b.t = 0; b.dur = t; b.el.className = "re-bub " + cls + calm; fill(b.el, sp); popSrc(b.el); return b; }
     const el = document.createElement("div");
     el.className = "re-bub " + cls + calm;
     fill(el, sp);

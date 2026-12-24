@@ -8,6 +8,7 @@ import { rumble } from "../../input.js";
 import { TILL, WAYS, LINES, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, tillHere, log } from "./index.js";
+import { alertOf, caseDone, oddsLine } from "./careful.js";
 import { kidNear, pocketDebug } from "./pocket.js";
 import { linger, herSay, objSay, wait, choose, beat, faceTo } from "./kit.js";
 
@@ -42,10 +43,13 @@ export async function menu(a) {
     const i = await choose("🧾 " + who + "'s till", [LINES.caseBtn, WAYS.sneak.label, WAYS.talk.label, WAYS.stickup.label, "↩️ Not now"]);
     if (i < 0 || i === 4) return "";
     if (i === 0) {
-        const n = tillHere(PLACE, key), alert = R.alertNow(S.places[key]);
-        herSay(fill(pick(n >= 35 ? LINES.case.full : n >= 18 ? LINES.case.mid : LINES.case.thin), { till: Math.round(n / 5) * 5, who }), 3);
+        const n = tillHere(PLACE, key), alert = alertOf(key);
+        caseDone(key);
+        herSay(fill(pick(n >= 150 ? LINES.case.full : n >= 75 ? LINES.case.mid : LINES.case.thin), { till: Math.round(n / 5) * 5, who }), 3);
         await wait(3.2);
         herSay(fill(pick(alert > 0.15 ? lineOf("alert", LINES.case.alert) : lineOf("calm", LINES.case.calm)), { who }), 3);
+        await wait(3.1);
+        herSay(oddsLine(riskNow(WAYS.sneak.risk, key, 0)), 3);
         return "case";
     }
     if (kidNear(a.p.x, a.p.z) || pocketDebug.nearHoly(a.p.x, a.p.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: PLACE }); return "kid"; }
@@ -92,7 +96,7 @@ export async function menu(a) {
             herSay(pick(LINES.stickup.always), 2.4);
             await wait(2.2);
             done(got, take);
-            copOutside([W.charge]);
+            copOutside([W.charge], { late: true });
             return "ok";
         }
         objSay(k, pick(lineOf("bonkLine", ["A NOTE? At MY counter? *grabs a kugel pan*", "*reads it* …HA! *swings the kugel pan*"])), 2.6);

@@ -40,7 +40,7 @@ function pairTest(name, part, { offset = 0, coins = 500, enable = "" } = {}) {
 
 async function setup(t, guests, Q0) {
   const g = t.game, Hp = hostPage(t);
-  t.check("ctx.partners service", await g(`!!${PZ} && typeof ${PZ}.ring === "function" && ${PZ}.PAY.dare.pot === 30`));
+  t.check("ctx.partners service", await g(`!!${PZ} && typeof ${PZ}.ring === "function" && ${PZ}.PAY.dare.pot > 0`));
   await t.game(`L3.startRun({ mode: "cruise", quick: true })`);     // (▶ PLAY first, then 📱 👯 › Play with a friend — the title has no Friends tile any more)
   await t.until(`["playing", "footRun"].includes(__lulu3d.ctx.state)`, "▶ PLAY: her run starts", 120000);
   await t.game(`(ctx.party.hostRoam(), true)`);
@@ -88,15 +88,15 @@ async function dares(k) {
   const dareOk = await Promise.all([Hp.until(`${PZ}.debug.S.dare >= 1`, "host: DOUBLE DARE", 30000), A.until(`${PZ}.debug.S.dare >= 1`, "guest: DOUBLE DARE", 30000)]);
   if (dareOk.every(Boolean)) {
     const dh = (await coins(Hp)) - h0, dg = (await coins(A)) - g0;
-    t.check(`DOUBLE DARE pays the pot split: 15 + 15 (host +${dh}, guest +${dg})`, dh === 15 && dg === 15);
+    t.check(`DOUBLE DARE pays the pot split: 25 + 25 (host +${dh}, guest +${dg})`, dh === 25 && dg === 25);
   }
   // no wall (ci/limits): 3 a day at the full pot, then the pot shrinks gently (earn's thin, 0.8) — the 4th pays 0.8 of the usual
   await calm(); await all(p => p.game(`(${PZ}.debug.S.dare = 3, true)`)); await all(p => p.frames(10));
   h0 = await coins(Hp); g0 = await coins(A);
   await warn(Hp, "HONKING AT A SHUL"); await warn(A, "HONKING AT A SHUL");
   const fourth = await Hp.until(`${PZ}.debug.S.dare >= 4`, "host: the 4th DOUBLE DARE", 30000), fourthG = await A.until(`${PZ}.debug.S.dare >= 4`, "guest: the 4th DOUBLE DARE", 30000); await all(p => p.frames(20));
-  t.check(`…past 3 a real day the pot shrinks a little (the 4th: 12 of the usual 15 — never nothing; +${(await coins(Hp)) - h0})`, fourth && (await coins(Hp)) - h0 === 12);
-  t.check(`…and her friend is paid the same thinner share (+${(await coins(A)) - g0})`, fourthG && (await coins(A)) - g0 === 12);
+  t.check(`…past 3 a real day the pot shrinks a little (the 4th: 20 of the usual 25 — never nothing; +${(await coins(Hp)) - h0})`, fourth && (await coins(Hp)) - h0 === 20);
+  t.check(`…and her friend is paid the same thinner share (+${(await coins(A)) - g0})`, fourthG && (await coins(A)) - g0 === 20);
   // the same thing twice in a row is ONE dare (the warning, then the chase for it): nothing more
   await calm(); await all(p => p.frames(10));
   h0 = await coins(Hp); const n0 = await g(`${PZ}.debug.S.dare`);
@@ -127,7 +127,7 @@ async function dares(k) {
   const grab = await Promise.all([Hp.until(`${PZ}.debug.R.grab >= 1`, "host: FLAG & GRAB", 30000), A.until(`${PZ}.debug.R.grab >= 1`, "guest: FLAG & GRAB", 30000)]);
   if (!grab.every(Boolean)) t.check("FLAG & GRAB: why not", false, JSON.stringify(await g(`({ why: ${PZ}.debug.R.why, flags: [...${PZ}.debug.R.flags.entries()], me: ctx.car.pos })`)));
   if (grab.every(Boolean)) t.check("FLAG & GRAB done: the plan's line goes on both screens", (await Promise.all(both.map(p => p.game(`!${PZ}.plan.M.on`)))).every(Boolean));
-  if (grab.every(Boolean)) t.check(`FLAG & GRAB: 15 + 15 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 15 && (await coins(A)) - g0 === 15);
+  if (grab.every(Boolean)) t.check(`FLAG & GRAB: 25 + 25 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 25 && (await coins(A)) - g0 === 25);
   const crewG = await Promise.all(both.map(p => p.until(`!!${CR}.current() && ${CR}.current().why === "FLAG & GRAB"`, `${p.label}: partners for the FLAG & GRAB`, 40000)));
   if (crewG.every(Boolean)) t.check("…and they're partners (one crew)", true);
 
@@ -191,16 +191,17 @@ async function crew(k) {
   const jc = await Promise.all(both.map(p => p.until(`!!${CR}.current() && /BANK HEIST/.test(${CR}.current().why)`, `${p.label}: the bank crew are partners`, 40000)));
   if (jc.every(Boolean)) t.check("…one crew for the job", true);
   await A.game(`ctx.party._debug.place(520, -1.75, 0)`);      // (not beside her when she's caught: stopping beside her = cuffed too)
+  await Hp.L(`import("./js/core/save.js").then(m => (m.wallet.spend(Math.max(0, m.wallet.coins - 300)), true))`);      // (less in her pocket than the court's fine)
   const bank0 = await coins(Hp);
   await g(`ctx.law.arrest(["BANK HEIST (WITH A BANANA)"], { skipCinematic: true })`);
   if (await Hp.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "busted")`, "host: law:crew busted", 30000)) t.check("the arrested member's screen reports busted", true);
   await A.game(`(() => { const L = ${D}.L; L.units.length = 0; if (L.chase) { L.chase.reinfT = 1e9; L.chase.evade = 0.99; } return true; })()`);
   if (await A.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "ok")`, "guest: law:crew ok (she got away)", 60000)) t.check("the member who got away reports ok", true);
   const { CELL, press, court } = await wayOut(k);
-  // Player law off. A bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 1,000, never into debt), so a wallet
-  //     of ~500 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
+  // Player law off. A bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 500, never into debt), so a wallet
+  //     of 300 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
   if (!await press(Hp, CELL, "the cell")) return;
-  t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 1000 && (await coins(Hp)) === 0);
+  t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 500 && (await coins(Hp)) === 0);
   t.check("…so bail is out of reach, and the card says so", await g(`document.querySelector("#lawBail").classList.contains("locked") && /can't make bail/.test(document.querySelector("#lawBail").textContent)`));
   await t.L(`document.querySelector("#lawBail").click()`); await Hp.frames(10);
   t.check("…pressing it leaves her in the cell, the card still up", await g(CELL));
@@ -277,7 +278,7 @@ async function ring(k) {
     console.log("   RING diag host", JSON.stringify(await g(nd)), JSON.stringify(await g(`(() => { const R = ${PZ}.debug.R; return { rang: R.rang, ring: R.ring }; })()`)));
     console.log("   RING diag guest", JSON.stringify(await A.game(nd)), JSON.stringify(await A.game(`(() => { const R = ${PZ}.debug.R; return { rung: R.rung, ring: R.ring }; })()`)));
   }
-  if (ring.every(Boolean)) t.check(`RING & SNEAK out clean: 10 + 10 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 10 && (await coins(A)) - g0 === 10);
+  if (ring.every(Boolean)) t.check(`RING & SNEAK out clean: 20 + 20 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 20 && (await coins(A)) - g0 === 20);
 }
 
 module.exports = { pairTest, dares, crew, together, ring };

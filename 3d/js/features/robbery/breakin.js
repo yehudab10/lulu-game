@@ -8,7 +8,7 @@
 import { ctx, on } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
-import { BREAKIN, SWITCH, LINES } from "./data.js";
+import { BREAKIN, SWITCH, LINES, CASE } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, pick, fill, townId, record, status, rollWrong, log } from "./index.js";
 import { buildRegister, kidsHere } from "./till.js";
@@ -27,7 +27,7 @@ on("boot", () => {
 function dress(rt, info) {
     if (!on_() || rt.data.robTill) return;
     const id = info.id || "shop";
-    rt.data.robTill = Object.assign(buildRegister(rt, AT), { place: "store", store: id });
+    rt.data.robTill = Object.assign(buildRegister(rt, AT), { place: "store", store: id, since: ctx.time || 0 });
     rt.hot({ id: "robDrawer", x: AT.hx, z: AT.hz, r: 0.75,
         label: () => (on_() ? BREAKIN.btn : null),
         enabled: () => on_() && !RB.job,
@@ -44,7 +44,7 @@ export async function drawerMenu(rt, id, force = null) {
     RB.job = { place: key, way: "breakin", t: Date.now() };
     try {
         if (rt.lulu.act) rt.lulu.act("reach");
-        const loud = i === 1;
+        const loud = i === 1, looked = RB.force.watched != null ? RB.force.watched : !!T && (ctx.time || 0) - (T.since || 0) >= CASE.tail * 2;      // (she stood in the dark and listened first)
         rt.bubble(pick(loud ? BREAKIN.forceHer : BREAKIN.quietHer), rt.lulu.obj, 2);
         if (loud) rumble(0.6, 0.6, 260, true);
         if (T) T.want = 1;
@@ -56,7 +56,7 @@ export async function drawerMenu(rt, id, force = null) {
         S.robbed[key] = { at: Date.now(), day: today };
         const B = ctx.storefronts && ctx.storefronts.breakIn;
         // the quiet way may trip it anyway; the loud way always does
-        const p = R.clamp(BREAKIN.quiet + BREAKIN.perStatus * status(), 0, 0.9);
+        const p = R.clamp(BREAKIN.quiet + BREAKIN.perStatus * status() - (looked ? CASE.off : 0), 0.05, 0.9);
         const trip = loud || rollWrong(p);
         if (trip && B && B.alarm) B.alarm(loud ? "cashbox" : "drawer");
         const take = d.drawer + (loud ? d.box : 0);

@@ -20,12 +20,18 @@ import { store, saveSoon, shared, wallet } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
 import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
-import { HEIST, PLANS, JOB, TUNE, BANK } from "./data.js";
+import { HEIST, PLANS, JOB, TUNE, BANK, CHASE } from "./data.js";
+import { heatOf, traced, courtOf } from "./rules.js";
 import { models, need, live, rand, pick, inTown, onFoot, distTo, stat, best, remember, luluSays, hold,
     setChip, setBeacon, fmtM, sfx, confetti, burst } from "./common.js";
 import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace, endPlace } from "./public.js";
 
-export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0, onFile: 0 });
+export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0, onFile: 0, fileAt: 0, recent: [] });
+if (!Array.isArray(S.recent)) S.recent = [];
+/** How hot the banks are about her (0–3: her bank jobs of the last days, cooling while she lies low). */
+export const bankHeat = () => heatOf(S.recent);
+/** What the court could still trace of her clean takes (it goes cold day by day — rules.js › traced). */
+export const onFile = () => traced(S.onFile | 0, S.fileAt ? (Date.now() - S.fileAt) / 86400000 : 0);
 export const J = { plan: null, job: null, done: false, tipT: 0, tipping: false, bypass: false };
 
 export const planById = id => PLANS.find(p => p.id === id) || PLANS[1];
@@ -94,7 +100,7 @@ export function startJob() {
     const p = J.plan, sp = bankSpot();
     if (!p || !sp || J.job) return false;
     const town = ctx.town.id;
-    J.job = { town, plan: p.plan, bags: HEIST.bags, lost: 0, t: 0, phase: "inside", stars: 0, maxStars: 0, door: sp, pulledT: 0 };
+    J.job = { town, plan: p.plan, cased: p.via === "inside" && bankHeat() < CHASE.hotAt, bags: HEIST.bags, lost: 0, t: 0, phase: "inside", stars: 0, maxStars: 0, door: sp, pulledT: 0 };
     J.plan = null;
     setChip(null); setBeacon(null);
     setState("heistJob", { job: J.job });
@@ -214,23 +220,35 @@ function finish(job) {
     job.phase = "getaway";
     setState("playing");
     const plan = job.plan;
-    if (ctx.law && ctx.law.startChase) {
-        ctx.law.startChase(HEIST.warrant, { heat: plan.stars, msg: `🚨 ${"★".repeat(plan.stars)} BANK ROBBERY!`, charges: [HEIST.warrant] });
-        job.stars = job.maxStars = ctx.law.wanted || plan.stars;
-    }
+    // (she cased it and the banks are calm: a few seconds' head start before the first siren; else they're already there)
+    if (job.cased) { job.phase = "head"; job.headT = CHASE.head; luluSays(JOB.head, true); } else sirens(job);
     if (plan.nitro && ctx.G) ctx.G.boost = 1;
     H.banner(JOB.go, 2600, { key: "heist:job", prio: 3 });
     setTimeout(() => { if (J.job === job) luluSays(pick(JOB.lulu), true); }, 1800);
     stat("heistJobs", 1);
+    S.recent = S.recent.filter(t => Date.now() - t < CHASE.days * 86400000); S.recent.push(Date.now());
     S.jobs++; S.lastJob = Date.now(); saveSoon();
     J.done = true;
 }
+
+/** The chase starts: the plan's stars, one more while the banks are hot about her. */
+function sirens(job) {
+    const plan = job.plan, stars = Math.min(5, plan.stars + (bankHeatBefore() >= CHASE.hotAt ? 1 : 0));
+    job.phase = "getaway";
+    if (ctx.law && ctx.law.startChase) {
+        ctx.law.startChase(HEIST.warrant, { heat: stars, msg: `🚨 ${"★".repeat(stars)} BANK ROBBERY!`, charges: [HEIST.warrant] });
+        job.stars = job.maxStars = ctx.law.wanted || stars;
+    }
+}
+// (this job is on the list already once the sirens go: how hot they were before it)
+const bankHeatBefore = () => Math.max(0, bankHeat() - (S.recent.length && Date.now() - S.recent[S.recent.length - 1] < 60000 ? 1 : 0));
 
 // ── the getaway ─────────────────────────────────────────────────────────
 function getawayTick(dt) {
     const job = J.job;
     if (!job || job.phase === "inside") return;
     job.t += dt;
+    if (job.phase === "head") { if ((job.headT -= dt) <= 0 && ctx.state === "playing") sirens(job); else return; }
     if (ctx.law && ctx.law.chasing) { job.stars = ctx.law.wanted; job.maxStars = Math.max(job.maxStars, job.stars); job.phase = "getaway"; }
     if (job.phase === "pulled") {
         // pulled over and NOT arrested: she talked her way out (or floored it — that's a new chase)
@@ -256,7 +274,7 @@ function paid(job, how) {
     const n = take(job);
     addCoins(n, "heist:job");
     if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([HEIST.warrant]);
-    S.clean++; S.best = Math.max(S.best || 0, n); S.onFile = (S.onFile | 0) + n; saveSoon();      // (on file with the warrant — ci/crimepay)
+    S.clean++; S.best = Math.max(S.best || 0, n); S.onFile = onFile() + n; S.fileAt = Date.now(); saveSoon();      // (on file with the warrant — ci/crimepay)
     stat("heistJobsClean", 1); best("heistBestPay", n);
     sfx.yay();
     H.banner(JOB.paid(n, Math.max(1, job.maxStars)), 3400, { key: "heist:job", prio: 3 });
@@ -276,7 +294,7 @@ function failed(job, why) {
 }
 on("cop:chase", e => {
     const job = J.job;
-    if (!job || !e || e.active !== false || job.phase === "inside") return;
+    if (!job || !e || e.active !== false || job.phase === "inside" || job.phase === "head") return;      // (head: her own chase hasn't begun)
     const r = e.result;
     if (r === "busted") { job.phase = "pulled"; job.pulledT = 0; return; }
     if (r === "arrest") return;                           // (law:arrest follows)
@@ -289,10 +307,13 @@ on("law:arrest", () => { if (J.job) failed(J.job, "busted"); });
  *  × restitution + the court's fine, from her wallet as far as it goes (never into debt). → what was taken */
 export function clawback(charges) {
     if (!(charges || []).some(c => c && c.startsWith("BANK HEIST"))) return 0;
-    const want = Math.round(HEIST.restitution * Math.max(0, S.onFile | 0)) + HEIST.fine;
+    const file = onFile(), again = !!(ctx.law && ctx.law.holds && ctx.law.holds(HEIST.warrant));       // (out on bail, booked again: the fine's with the court already)
+    if (again && !file) return 0;
+    const want = courtOf(file) - (again ? HEIST.fine : 0);
     S.onFile = 0; saveSoon();
     const n = Math.min(want, wallet.coins | 0);
     if (n <= 0 || !wallet.spend(n)) return 0;
+    try { if (ctx.law && ctx.law.escrow) ctx.law.escrow(n, [HEIST.warrant]); } catch (e) { /* no law */ }      // (held until the verdict: law/held.js)
     try { H.toast(JOB.claw(n), "red", { prio: 3, key: "heistClaw" }); } catch (e) { /* no hud */ }
     emit("heist:claw", { n, want });
     return n;

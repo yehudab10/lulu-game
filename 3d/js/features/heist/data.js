@@ -16,9 +16,9 @@ export const ID = "heist";
 // every HEIST.cooldownMin minutes — 3–6 clean heists for the Ninja, not one. A snatcher never takes more
 // than SNATCH.capFrac of the wallet, capped at SNATCH.cap coins, and catching him refunds it all + a bonus.
 export const PAY = {
-    foil: [55, 80],          // stopping a getaway car (rams / a PIT / boxing it in)
-    foilClean: 20,           // …without losing a heart doing it
-    tackle: 35,              // …on foot: a flying tackle before he reaches the car (on top of foil)
+    foil: [80, 115],         // stopping a getaway car (rams / a PIT / boxing it in)
+    foilClean: 25,           // …without losing a heart doing it
+    tackle: 45,              // …on foot: a flying tackle before he reaches the car (on top of foil)
     snatchBonus: 15,         // caught the moped snatcher: the coins back + this
     snatchBonusDay: 3,       // …that bonus in full this many times a REAL day; past it × thinOf (ci/limits — "you again? the cops know you by name")
     carBonus: 20,            // yanked the car thief out of her car: + this
@@ -32,7 +32,7 @@ export const thinOf = (n, free) => thin(n, free);
 export const THIN_LINE = ["The shopkeeper: \"YOU again? We passed the hat — it's a small hat today.\"", "\"Hero of the block AGAIN? The block's run out of thank-you money. Here's what's left.\"", "The cop, writing it up: \"Lulu. Of course. The reward fund's thin today, kid.\""];
 /** THE BAR (ci/crimepay): earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps it within 10 %),
  *  and what a bust's time costs her in those coins (the arrest + court's scene; a federal charge's camp — features/fedprison). */
-export const BAR = { hour: 950, arrest: 0.05, camp: 0.7 };
+export const BAR = { hour: 900, arrest: 0.05, camp: 0.7 };
 export const HEIST = {
     // the take before the plan's multiplier and lost bags — CLEAN coins, a real score ONCE: ~2–4 honest hours (ci/crimepay;
     // was 360 / 420 when "an honest hour" was guessed at ~200). Rare by the world: one bank a run, the cooldown, the bank remembers.
@@ -47,15 +47,24 @@ export const HEIST = {
     warrant: "BANK HEIST (WITH A BANANA)",
     // ⚖️ THE COURT (ci/crimepay — a bust hurts in proportion to the take): booked with BANK HEIST on the sheet → every clean
     // take still ON FILE (since she was last booked for it) goes back × restitution + the court's fine, from her wallet as
-    // far as it goes (never into debt; job.js › clawback). A clean getaway is hers only until that warrant comes up.
-    restitution: 1,
-    fine: 1000,
+    // far as it goes (never into debt; job.js › clawback), and the court HOLDS it till the verdict (law/held.js: a lawyer).
+    // ci/paywell (the owner 2026-12-23: "too strict"): a bust hurts, it doesn't take several jobs' worth — half of what they can
+    // still trace, and the trail goes cold: `cold` of it every real day she lies low (rules.js › traced).
+    restitution: 0.5,
+    fine: 500,
+    cold: 0.12,
 };
 /** 🚓 THE CHASE, priced (ci/crimepay — the smallest honest sim of the getaway, heist/rules.js › simulate): the chance a getaway
  *  ends in a bust by the plan's ★ (law's own escalation: faster cruisers, longer searches, reinforcements every 6 s — more
  *  stars, worse odds), the chance a hard crash bounces a bag out, and the chance she is booked again some later day while
  *  the warrant's on file (a pull-over, another job: the court then takes the take back). Estimates for a decent driver. */
-export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.25 };
+export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.25,
+    // 🧠 what a careful player changes (rules.js › simulate): she cased the bank from the inside and parked where the way out is
+    // clear (− this from the bust), and drives another car / wears other clothes after — the warrant finds her this much
+    // less. again: every bank job in the last days adds this to the next one's odds (a cop at every bank door: job.js › heatOf).
+    care: 0.1, again: 0.12, laterCare: 0.4, mins: 30, days: 7,
+    hotAt: 0.3,              // this hot and they are waiting: a job in the last ~2 days (a star more, no head start)
+    head: 3.5 };             // s: she cased it (a plan made inside) → that long out of the door before the first siren
 /** The getaway plans (picked after casing the bank). stars = the chase's heat at the door. */
 export const PLANS = [
     { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
@@ -190,6 +199,10 @@ export const JOB = {
             "Walk in with something FESTIVE, walk out with the bags. Let it ring and the tip's yours."] },
     caseLines: ["The guard naps from 2:15 to 2:45. It says so ON THE SIGN.", "The vault's on a timer. The timer's a kitchen timer.", "The silent alarm is Bubbe's old hearing aid. It whistles.", "Teller window three: 'BACK IN 5 MIN.' Since 2009."],
     planAsk: "📝 Bank cased! Pull a cartoon heist? (totally optional — sirens, stars, the works)",
+    // how the banks are about her today — her own words, after the casing (job.js › bankHeat)
+    calm: ["Nobody's thinking about bank robbers today. Except me.", "Sleepy guard, sleepy street. The getaway's clear both ways. I checked."],
+    hot: ["There's a cop at every bank door since last time. One star more, easily. I should give it a few days.", "They doubled the guard. The second one is AWAKE. Better next week."],
+    head: "*the alarm's still clearing its throat* GO!",
     nah: "😇 Nah — I'm a good girl",
     nahLine: ["Good. Ima would DIE.", "Just here for the lollipop. Honest."],
     onBanner: "<b>💰 THE JOB IS ON</b><small>get in a car and pull up out front of the bank</small>",

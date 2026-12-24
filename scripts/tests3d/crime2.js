@@ -104,13 +104,13 @@ module.exports = {
       const c2 = await coins();
       await t.until(`!${OU}.MONTE.shift`, "the shift ends", 60000);
       const sh = await coins() - c2;
-      t.check(`a shift of marks pays the cut (+${sh}, ≤ 8)`, sh > 0 && sh <= 8, JSON.stringify((await g(`${C}.log.filter(e => e.ev === "monte").slice(-3)`))));
+      t.check(`a shift of marks pays the cut (+${sh}, ≤ 54)`, sh > 0 && sh <= 54, JSON.stringify((await g(`${C}.log.filter(e => e.ev === "monte").slice(-3)`))));
       t.check("Yanky remembers a partner", await g(`${C}.SAVE.mem.yanky.mood === "partner"`));
       // report: 911 → a beat cop → nabbed → paid once
       const c3 = await coins();
       await press(`ctx.dialogOpen`); await answer(/Report/, `${C}.log.some(e => e.ev === "monte" && e.phase === "reported")`, 400);
       const rp = await coins() - c3;
-      t.check(`report: a beat cop nabs Yanky → a thank-you (+${rp})`, rp === 8);
+      t.check(`report: a beat cop nabs Yanky → a thank-you (+${rp})`, rp === 35);
       t.check("Yanky remembers the snitch", await g(`${C}.SAVE.mem.yanky.mood === "snitch"`));
       let r = await W.report(t); W.log(r);
       W.check(t, "the cups table", r, ["nan", "flat", "underground", "teleport", "lulu-jump"]);
@@ -134,7 +134,7 @@ module.exports = {
       t.check("one a day", (await coins()) === c1);
       await g(`(${O}.WATCH.talkT = 30, true)`);
       await press(`ctx.dialogOpen`); await answer(/Report/, `${C}.log.some(e => e.ev === "watch" && e.phase === "reported")`, 400);
-      t.check(`report → nabbed → +6 (${c1} → ${await coins()})`, (await coins()) - c1 === 6);
+      t.check(`report → nabbed → +30 (${c1} → ${await coins()})`, (await coins()) - c1 === 30);
       await g(`(${C}.rebuild(), true)`);
       const Q = await g(`({ x: ${O}.WATCH.guy.x, z: ${O}.WATCH.guy.z })`);
       await footAt(Q.x + 20, Q.z);
@@ -176,7 +176,7 @@ module.exports = {
       await footAt(D.x + 0.6, D.z + 0.2);
       await t.frames(3);
       t.check("✋ RETURN at the family's door", await press(`${O}.PORCH.E && ${O}.PORCH.E.phase === "done"`));
-      t.check(`the family's thanks: +6 (${c0} → ${await coins()})`, (await coins()) - c0 === 6);
+      t.check(`the family's thanks: +38 (${c0} → ${await coins()})`, (await coins()) - c0 === 38);
       t.check("…and the household hears who brought it back (crime:porch → features/homes)", (await t.L(`window.__porch.some(e => e.phase === "back")`)));
       await g(`${O}.dropPorch()`);
       // 📞 Shomrim
@@ -186,7 +186,7 @@ module.exports = {
       const c1 = await coins();
       await g(`${O}.porchShomrim()`);
       t.check("📞 a Shomer runs him down and brings it back", await t.until(`${OU}.PORCH.E && ${OU}.PORCH.E.phase === "done"`, "the Shomer", 30000));
-      t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 3);
+      t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 18);
       await g(`${O}.dropPorch()`);
       // let him go
       await stand(22);

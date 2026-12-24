@@ -281,19 +281,19 @@ module.exports = {
       // a cut (no sting) → +6 once
       const c1 = await coins();
       if (await press(`ctx.dialogOpen`)) { await answer(1); await drain(); }
-      t.check(`🤝 a cut: +6 (${c1} → ${await coins()})`, await coins() - c1 === 6);
+      t.check(`🤝 a cut: +45 (${c1} → ${await coins()})`, await coins() - c1 === 45);
       if (await press(`ctx.dialogOpen`)) { await answer(1); await drain(); }
-      t.check(`…only once (${await coins()})`, await coins() - c1 === 6);
+      t.check(`…only once (${await coins()})`, await coins() - c1 === 45);
       // 📸 the photo → step 2
       if (await press(`ctx.dialogOpen`)) { await answer(0); await drain(); }
       t.check("📸 the photo → evidence", await g(`${CH}.story.state("lakewood").step === 2`));
-      // the phone: the paper → +10, exposed, crew gone, the mayor's line changes; the day cap (15) leaves room for 9
+      // the phone: the paper → +60, exposed, crew gone, the mayor's line changes; the day cap (120) leaves room for all of it
       const c2 = await coins();
       const html = await t.L(`(() => { const el = document.createElement("div"); document.body.appendChild(el); window.__chEl = el; __lulu3d.ctx.cityhall.contactRender(el); return el.textContent; })()`);
       t.check("📞 City Hall offers the photo to the paper / I.A. / hush", /Kvetch/.test(html) && /Internal Affairs/.test(html));
       await t.L(`__chEl.querySelector('[data-story="lakewood:0"]').click()`);
       const paid = await coins() - c2;
-      t.check(`📰 the paper: exposed, paid within the day cap (+${paid}: 6 + ${paid} ≤ 15)`, paid === 9 && await g(`${CH}.story.state("lakewood").how === "paper"`));
+      t.check(`📰 the paper: exposed, paid within the day cap (+${paid}: 45 + ${paid} ≤ 120)`, paid === 60 && await g(`${CH}.story.state("lakewood").how === "paper"`));
       t.check("…the crew is gone", await g(`!${CH}.story.ST.crew`));
       await t.L(`(__chEl.remove(), true)`);
       // a sting: Midwood's crew, sting forced → arrested for bribery

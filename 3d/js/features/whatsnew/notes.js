@@ -21,6 +21,10 @@ export const NOTES = [
     { id: "very-big-problem", date: "2026-12-24", kind: "small", emoji: "🎹", title: "Somebody has a very big problem",
         text: "Now and then a person runs up to you with one. A piano. Eleven lost teachers. It takes a while, and it pays by how well you do it." },
     // ── 2026-12-23 ──
+    { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
+        text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
+    { id: "look-twice", date: "2026-12-23", kind: "small", emoji: "🧥", title: "Look twice, change once",
+        text: "A little mischief goes better with a plan: look first, change your clothes after, sit still a few days. A good lawyer helps." },
     { id: "gala-about-you", date: "2026-12-23", kind: "small", emoji: "🥂", title: "A gala, about you", where: "gala:planner",
         text: "Mrs. Tischler on Avenue M will honor you, for a price. Seat twelve people who can't stand each other. Mind the cake." },
     { id: "car-birthday", date: "2026-12-23", kind: "small", emoji: "🎂", title: "A birthday for your car", where: "gala:planner",

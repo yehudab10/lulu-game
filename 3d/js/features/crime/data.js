@@ -2,22 +2,24 @@
 import { slope } from "../earn/data.js";
 export const ID = "crime";
 
-/** What each crime pays and its cap (AGENTS golden rule 5: nothing repeatable for free). Per REAL day = the device's date. */
+/** What each crime pays and its day's full amount (AGENTS golden rule 5: nothing repeatable for free). Per REAL day = the device's
+ *  date. ci/paywell (the owner 2026-12-23: "too strict"): a kind played to its day's full amount is ~4 minutes of ducking and
+ *  timing with a cop about — so it pays a little more than those minutes at an honest job (~60), never a wage of its own. */
 export const PAY = {
-    cart: { base: 4, perM: 1 / 12, perScatter: 2, maxRide: 15, ridesPerDay: 2, name: "🛒 SHOPPING-CART JOYRIDE" },
-    jaywalk: { from: 2, each: 2, perDay: 12, name: "🚶‍♀️ JAYWALKING SPREE" },
-    park: { perHonk: 1, maxStop: 8, order: 3, perDay: 16, name: "🅿️ DOUBLE-PARKING EMPIRE" },
+    cart: { base: 12, perM: 1 / 4, perScatter: 6, maxRide: 60, ridesPerDay: 2, name: "🛒 SHOPPING-CART JOYRIDE" },
+    jaywalk: { from: 2, each: 9, perDay: 72, name: "🚶‍♀️ JAYWALKING SPREE" },
+    park: { perHonk: 4, maxStop: 32, order: 12, perDay: 76, name: "🅿️ DOUBLE-PARKING EMPIRE" },
     // ── stage 2: crime that isn't hers ──
     monte: { bet: 0, playsPerDay: 3,      // (bet 0 — ci/streetshare: a no-stake street gag, never a coin in or out)
-         report: 8, shill: 2, shillMax: 8, heat: 4, name: "🥄 FIND THE KUGEL" },
-    watch: { price: 6, buysPerDay: 1, report: 6, name: "⌚ THE COAT OF WATCHES" },
-    porch: { back: 6, perDay: 12, shomrim: 3, keep: 4, keepPerDay: 4, name: "📦 THE PORCH PIRATE" },
+         report: 35, shill: 9, shillMax: 54, heat: 4, name: "🥄 FIND THE KUGEL" },
+    watch: { price: 6, buysPerDay: 1, report: 30, name: "⌚ THE COAT OF WATCHES" },
+    porch: { back: 38, perDay: 76, shomrim: 18, keep: 30, keepPerDay: 45, name: "📦 THE PORCH PIRATE" },
     // ── stage 3 ──
-    tags: { all: 12, perDay: 12, heat: 3, name: "🏷️ THE MATTRESS-TAG RING" },
-    herring: { pay: 8, perDay: 8, name: "🐟 THE KIDDUSH HEIST" },
-    air: { sale: 2, perDay: 10, permit: 4, name: "🌬️ AUTHENTIC AIR" },
+    tags: { all: 72, perDay: 72, heat: 3, name: "🏷️ THE MATTRESS-TAG RING" },
+    herring: { pay: 64, perDay: 64, name: "🐟 THE KIDDUSH HEIST" },
+    air: { sale: 13, perDay: 65, permit: 12, name: "🌬️ AUTHENTIC AIR" },
     // corruption: a ticket, a "donation", hush money, Internal Affairs' thank-you (each character once — then they're gone)
-    ticket: 10, sweetFail: 12, donation: 5, hush: 8, hushPerDay: 8, ia: 10, iaPerDay: 20, cut: 4, cutPerDay: 8,
+    ticket: 10, sweetFail: 12, donation: 5, hush: 45, hushPerDay: 45, ia: 40, iaPerDay: 80, cut: 24, cutPerDay: 48,
 };
 
 /** 🐢 Shrinking returns (ci/limits, golden rule 14 › No hard limits + › More never makes less): a kind pays in full up to its
