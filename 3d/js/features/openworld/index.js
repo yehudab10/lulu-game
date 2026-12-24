@@ -243,6 +243,9 @@ function goToFriend0(t) {
     }
     if (!t) return "no friend";
     if (ctx.state !== "playing" && ctx.state !== "footRun") return "state " + ctx.state;
+    // (✈️ ci/il-office: overseas her cars stay in America — the cut below goes through one: it left it parked on Yaffo, and her in it when
+    //  the climb-out was missed. There a friend is joined on foot, from on foot)
+    if (ctx.region && ctx.region.abroad) return besideAbroad(t);
     if (onFoot()) {
         if (ctx.foot.phase && ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
         // (a ride she borrowed and got out of stays where it stands, a parked car — it vanished into thin air: ci/fixes6)
@@ -252,6 +255,40 @@ function goToFriend0(t) {
     }
     if (t.zone) { if (!warpTo(t, t.foot ? 8 : 14)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
     else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
+    return true;
+}
+/** ✈️ Beside friend t in one of Israel's places, on foot all the way (her own city's streets or another's). → true once on her way */
+const IL = { busy: false, said: "" };
+function besideAbroad(t) {
+    const nm = nameOf(t.uid);
+    if (!t.zone || !(ctx.town.towns[t.zone] && ctx.town.towns[t.zone].region)) {          // (at the airport, on the road between two places: nowhere to stand yet; the join tries for ~20 s)
+        if (IL.said !== t.uid) { IL.said = t.uid; H.toast(`🚐 ${HUD.esc(nm)} is on the way somewhere. Try again when they get there.`, "pink", { prio: 2 }); }
+        return "on the road";
+    }
+    if (IL.busy) return "going";
+    if (onFoot() && ctx.foot.phase && ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
+    IL.busy = true; IL.said = "";
+    const line = t.door ? `${nm}'s in there! 👋` : `There's ${nm}! 👋`;
+    ctx.town.load(t.zone).then(() => {
+        if (!roam()) return;                                                                 // (the group was left while the place was loading)
+        dissolve(() => {
+            const a = t.door ? 0 : (t.h || 0) + Math.PI, x = t.x + Math.sin(a) * (t.door ? 0 : 1.8), z = t.z + Math.cos(a) * (t.door ? 0 : 1.8), T = ctx.town;
+            if (zone() !== t.zone) {
+                if (onFoot() && ctx.foot.end) ctx.foot.end("friend");
+                if (T.active) T.leave("reset");
+                if (ctx.state !== "playing") setState("playing");
+                if (!T.enter({ town: t.zone, at: { x, z, h: t.h || 0 }, speed: 0 })) { H.toast(`🚧 Couldn't get to ${HUD.esc(nm)}. Try again in a moment.`, "red"); return; }
+                if (ctx.abroad && ctx.abroad.standsIn) ctx.abroad.standsIn(t.zone);
+            }
+            if (!onFoot()) ctx.foot.start("droveOff", { noCar: true, noIntro: true, line, at: { x, z }, face: Math.atan2(t.x - x, t.z - z) });
+            ctx.car.place(x + 900, z + 1400, 0);                                             // (the car she would drive: far out of sight, as every place there does it)
+            const p = onFoot() && ctx.foot.pos; if (p) p.set(x, p.y || 0, z);
+            if (ctx.cam) ctx.cam.snap();
+            if (roam()) ctx.party.respawned();
+            sparkle(x, z); emit("openworld:warp", { zone: t.zone });
+            if (t.door) besideDoor(t.door); else besideFriend(t.uid);
+        });
+    }).catch(e => { console.error("[openworld] join abroad", e); H.toast(`🚧 Couldn't get to ${HUD.esc(nm)}. Try again in a moment.`, "red"); }).finally(() => { IL.busy = false; });
     return true;
 }
 // (ci/friendsfix: inside a room the party sends no pose (mode 7) and so no town — she went in before the group started →

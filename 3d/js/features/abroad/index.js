@@ -249,6 +249,8 @@ ctx.abroad = {
     /** …and straight into the tube from behind the card: { way: "on" | "off" (landing: out of the plane, up to the terminal), f, seat, next, line, sub } */
     bridge: o => bridgeWalk(o),
     /** Where she is abroad: "benGurion" | a destination id | "" (America). */
+    /** She was taken to a friend in another place there (features/openworld › besideAbroad): that's where she is now, also after a reload. */
+    standsIn(id) { if (!region.abroad || !DEST.some(d => d.id === id)) return false; S.at = id; saveSoon(); return true; },
     get at() { return region.abroad ? S.at || "benGurion" : ""; },
     /** The kerb's places (stage 2+): { id, name, emoji, line, go() (from the kerb: start her there), start() (a run that
      *  begins abroad there) } — Ben Gurion's sherut lists them. */
