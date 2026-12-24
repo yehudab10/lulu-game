@@ -1,0 +1,31 @@
+// 🕯️ EIN KVETCH AROUND SHABBOS, by Israel's own clock (not the van's test switch): down from Tel Aviv and up to the airport on Shabbos with a quiet card and no
+// fare, out of the airport to the sea, a ride that Shabbos catches on the road still gets there, and after havdala the van drives again.
+module.exports = {
+  name: "deadseashabbos", viewport: { width: 390, height: 844 },
+  query: "&enable=town,useit,foot,homes,unstuck,atmos,deadsea,telaviv,jerusalem,sherut,ilhotel,interiors,perks,abroad&abroad=il&town=telaviv",
+  save2d: { totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game, clock = (day, hour) => g(`(ctx.il.IL.force = { day: ${day}, hour: ${hour}, month: 11 }, true)`), coins = () => g(`import("/3d/js/core/save.js").then(m => m.wallet.coins)`), where = () => g(`JSON.stringify([ctx.abroad.at, ctx.town.id, ctx.state, ctx.foot.phase, !!ctx.sherut.riding])`);
+    const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent).join(" | ")`), sea = `__lulu3d.ctx.deadsea.in() && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !__lulu3d.ctx.sherut.riding`;
+    const hit = async re => { for (let i = 0; i < 20 && await t.L(`[...document.querySelectorAll("#dialog .opt")].some(b => ${re}.test(b.textContent))`) && await g(`ctx.dialogOpen`); i++) { await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog .opt")].find(b => b.style.visibility !== "hidden" && ${re}.test(b.textContent)))`); await t.frames(10); } };          // (the words type out first: again until it's answered)
+    const pick = async (js, re) => { await g(`(${js}, true)`); await t.until(`__lulu3d.ctx.dialogOpen && document.querySelectorAll("#dialog .opt").length > 1`, "where to", 9000); await t.frames(60); const q = await opts(); await hit(re); return q; };
+    await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "in Tel Aviv", 120000)) return;
+    await g(`(ctx.sherut.debug.street.force = false, ctx.law && ctx.law.hold && ctx.law.hold(900), window.__rides = 0, ctx.on ? 0 : 0, true)`);
+    await clock(6, 12); t.check("Shabbos by the clock: the van rests", await g(`ctx.sherut.rest() && ctx.il.shabbosIL()`));
+    const q1 = await pick(`ctx.sherut.ask()`, /Ein Kvetch/); t.check("Tel Aviv, Shabbos: Ein Kvetch is on the card, no price", /Ein Kvetch/.test(q1) && !/💰|₪/.test(q1), q1); await t.frames(40); await t.shot("card"); t.check("down there, no van", await t.until(sea, "at the sea", 90000) && await g(`ctx.abroad.at`) === "deadsea", await where());
+    await t.frames(100); const lab = await g(`ctx.sherut.label()`); t.check("the van is under its cloth, and says so", await g(`ctx.deadsea.debug.SH.cloth.every(m => m.visible)`), lab); await t.shot("covered");
+    t.check("the kiosk's shut and nothing's sold; the sea is open", await g(`!!ctx.deadsea.shut()`));
+    const q2 = await pick(`ctx.deadsea.debug.ride()`, /Ben Gurion/); t.check("with no coins, on Shabbos: up to the airport", await t.until(`(() => { const r = window.__interiors.room; return r && r.def.id === "benGurion" && r.ready && __lulu3d.state === "interior"; })()`, "at Ben Gurion", 90000) && await g(`ctx.abroad.at`) === "benGurion", q2 + " " + await where()); await t.frames(20);
+    // the airport's curb, Shabbos
+    const said = []; await g(`(() => { const r = window.__interiors.room, h = (r.hotspots || r.hots).find(q => q.id === "bgKerb"); r.data.stamped = true; h.action(r); return true; })()`); await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => /Ein Kvetch/.test(b.textContent))`, "the curb asks", 8000); await t.frames(40); await hit(/Ein Kvetch/); let rode = false;
+    for (let i = 0; i < 60 && !(await t.L(sea)); i++) { rode = rode || await g(`!!ctx.sherut.riding`); if (await g(`ctx.dialogOpen`)) { said.push(await t.L(`document.querySelector("#dialog").textContent`)); await t.tap(0); } await t.frames(20); }
+    t.check("from the airport to the sea: no van drove", await t.until(sea, "at the sea again", 60000) && !rode && await g(`ctx.abroad.at`) === "deadsea", await where()); t.check("nobody at the curb says get in", !/Yalla|get in|shortcut/.test(said.join()), [...new Set(said)].join(" || ").slice(0, 400));
+    // Friday, a minute before candles: she's on the road when Shabbos comes in
+    await clock(5, 12); t.check("Friday noon: the van drives", await g(`!ctx.sherut.rest()`)); await g(`import("/3d/js/core/save.js").then(m => { m.wallet.coins = 300; return 1; })`); await pick(`ctx.deadsea.debug.ride()`, /Tel Aviv/); if (!await t.until(`__lulu3d.ctx.sherut.riding && __lulu3d.state === "interior"`, "riding up", 60000)) return; await clock(5, 23); t.check("Shabbos came in on the road", await g(`ctx.sherut.rest() && !!ctx.sherut.riding`)); await t.frames(20); await g(`(ctx.sherut.debug.nap(), true)`);
+    t.check("she still gets there", await t.until(`__lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !__lulu3d.ctx.sherut.riding`, "Tel Aviv", 120000) && await g(`ctx.abroad.at`) === "telaviv", await where());
+    // the question is up when Shabbos comes in
+    await clock(5, 12); const c0 = await coins(); await g(`(ctx.sherut.ask(), true)`); await t.until(`document.querySelectorAll("#dialog .opt").length > 1`, "where to", 9000); await t.frames(60); await clock(5, 23); await hit(/Ein Kvetch/); for (let i = 0; i < 12 && await g(`ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(12); }
+    t.check("asked before, answered after: a card, not a van", await t.until(sea, "at the sea", 90000), await where()); t.check("and nothing paid", await coins() === c0, String(await coins() - c0));
+    await clock(6, 22); await t.frames(100); t.check("havdala: the cloth is off, the van drives", await g(`!ctx.sherut.rest() && ctx.deadsea.debug.SH.cloth.every(m => !m.visible)`)); t.check("nothing threw", !(await g(`ctx.deadsea.debug.C.err`)), await g(`ctx.deadsea.debug.C.err`));
+  },
+};

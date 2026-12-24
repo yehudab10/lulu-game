@@ -9,6 +9,7 @@
 // Its look (ci/israel1b): the welcome banner hung across the hall (ברוכים הבאים · WELCOME TO ISRAEL, both faces, drawn
 // right-to-left), Jerusalem-stone courses on the walls, the long sloping arrivals ramp down the back wall, palms in planters,
 // the round skylight over the fountain, TKA's arrivals board — all in the one baked mesh but the banner, the board, the water.
+import { REST } from "../sherut/data.js";
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { models } from "../../models.js";
@@ -177,7 +178,7 @@ function build(rt) {
     }
     rt.hot({ id: "bgGreeters", x: 0.4, z: 1.6, r: 1.6, label: () => (CO.box() && d.stamped ? fill(COURIER.handLabel, { to: CO.box().to }) : "🎈 Look at the crowd with balloons"),
         action: async r => { if (CO.box() && d.stamped) { const p = d.A.courier; if (p) { p.talkT = 99; p.faceTo = r.lulu.obj.position; } await CO.deliver(r); if (p) { p.talkT = 0; p.faceTo = null; } return; } return r.say("Lulu", pick(L.bgHall), { emoji: "🎈" }); } });
-    rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => `🚐 Get a ride at the curb · ${destLine()}`, action: r => kerb(r) });
+    rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => (ctx.sherut && ctx.sherut.on && ctx.sherut.rest() ? ctx.sherut.label() : `🚐 Get a ride at the curb · ${destLine()}`), action: r => kerb(r) });
     rt.hot({ id: "bgDesk", x: DESK.x, z: DESK.z + 1.1, r: 1.4, label: () => `🎫 TKA · ${statusHere()}`, action: r => desk(r) });
     rt.hot({ id: "bgSec", x: SEC.x, z: SEC.z + 0.2, r: 1.2, label: "🛂 Go through security", action: r => security(r) });
     rt.hot({ id: "bgGate", x: GATE.x - 1.1, z: GATE.z, r: 1.4, label: () => `🛫 Gate C4 · ${statusHere()}`, action: r => gate(r) });
@@ -224,6 +225,9 @@ async function kerb(rt) {
     const o = SAY(L.bgKerb), D = ctx.abroad ? ctx.abroad.destinations() : [];
     if (!rt.data.stamped) return rt.say("Lulu", "Passport control first. They're very nice. Very fast. Very loud.", { emoji: "🛂" });
     if (!D.length) return rt.say(L.bgKerb.who, pick(L.bgKerbNone), o);
+    // (Shabbos, Yom Tov: the van rests here too. Nobody says "get in": the same quiet question as at every stop, then the card)
+    const quiet = !!(ctx.sherut && ctx.sherut.on && ctx.sherut.rest()), Dq = quiet ? D.filter(x => x.id !== "rental") : D;
+    if (quiet) { const j = await rt.choose("", REST.ask, Dq.map(x => x.name).concat("Not now"), { emoji: "🕯️" }), to = Dq[j]; if (rt.disposed || !to) return; note("kerb", { to: to.id }); rt.opts.exit = () => { if (!ctx.sherut.ride({ from: "benGurion", to: to.id, pay: 0 })) ctx.abroad.startAbroad(); }; rt.leave(); return; }
     const i = await rt.choose(L.bgKerb.who, "Where to, motek?", D.map(x => `${x.emoji || "🚐"} ${x.name}${x.line ? " · " + x.line : ""}`).concat(["‹ Not yet"]), o);
     if (rt.disposed || i < 0 || i >= D.length) return;
     await rt.say(L.bgKerb.who, fill(L.bgKerbGo, { name: D[i].name }), o);
