@@ -263,6 +263,15 @@ const SRC = String.raw`
 })()`;
 
 module.exports = {
+  /** 🫳 a till / a drawer in a room is played (features/robbery/tillplay.js): n fistfuls with ✋, hands off while somebody looks, then she walks off (B). */
+  async fists(t, n = 4) {
+    const warn = `[...document.querySelectorAll("[class*=bub]")].some(b => /^(Hm|…huh|Who's there|…a car|.?headlights|Somebody's coming down)/.test(b.textContent))`;
+    for (let i = 0; i < 400 && await t.L(`__lulu3d.state === "interior" && !!__interiors.room.mode`); i++) {
+      if (await t.L(`/Hands off|Down!/.test((document.querySelector(".prompt") || {}).textContent || "") || ${warn}`)) { await t.frames(3); continue; }
+      if (n-- <= 0) { await t.tap(1); await t.frames(6); return; }
+      await t.tap(0); await t.frames(16);
+    }
+  },
   // (+ the device clock pinned to a Wednesday noon: on a real Friday afternoon Ima's door ask turns a home start into the
   //  Erev Shabbos Rush, which ends at Bubbe's — a sweep's route must not depend on the day it runs)
   async install(t) { const r = await t.L(SRC); await t.L(`(__lulu3d.ctx.shabbos && __lulu3d.ctx.shabbos.debug && __lulu3d.ctx.shabbos.debug.date("2026-11-18T12:00"), true)`); return r; },

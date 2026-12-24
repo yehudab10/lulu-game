@@ -71,7 +71,7 @@ module.exports = {
       t.check("✋ the same till menu (case · sneak · talk · note · not now)", await waitOpt(`/Case the till/`, "the menu") && (await opts()).length === 5);
       await pic("bakery-menu");
       await g(`(${RB}.RB.force.roll = false, true)`);
-      await pickOpt(`/back to turn/`);
+      await pickOpt(`/back to turn/`); await t.until(`!!__interiors.room.mode && __interiors.room.data.robTill.want === 1`, "the play", 8000); await W.fists(t);
       await t.until(`__lulu3d.ctx.rob.hot > 0`, "the take", 12000);
       t.check(`🔥 the bakery sneak: +${await g(`ctx.rob.hot`)} hot`, await g(`ctx.rob.hot`) > 0 && (await ev()).some(e => /rob:job:.*bakery@midwood.*"way":"sneak"/.test(e)));
       await t.frames(60);
@@ -194,7 +194,7 @@ module.exports = {
       await pic("drawer-menu");
       await g(`(${RB}.RB.force.roll = false, true)`);
       const hd = await g(`ctx.rob.hot`);
-      await pickOpt(`/quietly/`);
+      await pickOpt(`/quietly/`); await t.until(`!!__interiors.room.mode`, "the play", 8000); await W.fists(t);
       await t.until(`__lulu3d.ctx.rob.hot > ${hd}`, "the drawer's take", 12000);
       t.check(`🤫 quietly: +${await g(`ctx.rob.hot`) - hd} hot, no alarm`, await g(`ctx.rob.hot`) > hd && !(await g(`ctx.storefronts.breakIn.inside().alarm`)));
       await t.frames(30); await pic("drawer-quiet");
@@ -206,7 +206,8 @@ module.exports = {
       // forced: always loud → the cop on the step, BURGLARY → the caught scene (go quietly → the arrest)
       t.check("🔨 another shop", await inBack(shut[1], false));
       const hf = await g(`ctx.rob.hot`);
-      const f1 = await g(`import("./js/features/robbery/breakin.js").then(M => M.breakinDebug.drawerMenu(__interiors.room, ${JSON.stringify(shut[1])}, 1))`);
+      await g(`(import("./js/features/robbery/breakin.js").then(M => M.breakinDebug.drawerMenu(__interiors.room, ${JSON.stringify(shut[1])}, 1)).then(v => { window.__f1 = v; }), true)`);
+      await t.until(`!!__interiors.room.mode`, "the play", 8000); await W.fists(t, 3); await t.until(`!!window.__f1`, "the box open", 12000); const f1 = await g(`window.__f1`);
       t.check(`🔨 the cash box forced (${f1}): more (+${await g(`ctx.rob.hot`) - hf}), and the alarm rings`, f1 === "force" && await g(`ctx.storefronts.breakIn.inside().alarm`) && (await ev()).some(e => /storefronts:breakin:.*"phase":"alarm"/.test(e)));
       await pic("drawer-alarm");
       await g(`(__interiors.room.leave(), true)`);

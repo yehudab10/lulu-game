@@ -43,3 +43,6 @@ fixer's jobs, the porch pirate, the jeweler's case, Kalman's island, Night Court
 Not touched on purpose: cards and casino tables, Dina's mode, driving, the bank (ci/bankjob), chases (ci/chases), the feds (ci/feds).
 
 ## Slices
+
+**Slice 1, the till** (row 1; pizza, bakery, a shut shop's drawer): done. Money: `robberyrules` + `moneybench` green; careful a job
+sneak 77 → 77, inspector 68 → 77, note 98 → 99; careless and back-to-back still lose. The makolet's street till still has the old menu.

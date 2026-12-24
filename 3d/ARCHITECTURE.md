@@ -6938,6 +6938,14 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   touched. The ✋ asks (rule 13): case · sneak · talk · note · not now. The camera frames the register through the room's
   own `rt.useShot`. The sneak turns the keeper's back by wrapping his `post` for the beat. Seen → the cop on the beat
   outside (`copOutside(charges)` → `ctx.foot.startChase` as she steps out, shops' lift pattern).
+- **The till, played** (`tillplay.js`, ci/seenplay): `till.js › job` only asks and writes down; `grab` / `ask` / `note` / `ladle` (and
+  `dark` for `breakin.js`) are the play, as modes on the room (`rt.runMode`, ✋ + B). Money stays in `rules.js`: `handRisk(p, i)` splits
+  the job's one risk over the fistfuls (HANDS.n of them = exactly p), `handTake` the take, `askRisk` the inspector's answer; the sim
+  plays them too (`players.js`: `fists`, `slip`, `reads`, `ducks`). `RB.force.roll` is asked at every fistful, `force.ask` picks the
+  question; tests press for real with `qawatch.js › fists(t, n)`. The bakery's register has a stand of its own past the glass case.
+- **A room filmed like a scene** (`interiors/film.js`, ci/seenplay): `const F = film(rt); F.to({ pos, look, fov, up: {…} }, { k }); … F.off()`:
+  the lens glides there from the picture on screen, holds through modes, bubbles and choices (`rt.camFn` + `rt.staged`: the rig and the
+  talk camera stand down) and hands back without a cut. `up` = a phone held upright; `look` may be a function.
 - **A pocket on the street** (`pocket.js`): one ambient foot spot; `ctx.homes.pedNear(x, z, r, ok)` (homes/crowd.js ›
   `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
   instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /

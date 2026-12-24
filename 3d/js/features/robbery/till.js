@@ -187,7 +187,7 @@ async function job(rt, place, way, k, who) {
     }
 
     if (way === "talk") {
-        const A = await PLAY.ask(rt, place, { k, at: SPOT[place], p, who });
+        const A = await PLAY.ask(rt, place, { k, p, who });
         try {
             if (rt.disposed) return;
             if (!rollWrong(A.p)) {

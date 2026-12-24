@@ -98,7 +98,7 @@ module.exports = {
     await g(`(${RB}.RB.force.roll = false, true)`);
     await useTill(); await pickOpt(`/back to turn/`);
     t.check("🤫 the sneak: the drawer slides out", await t.until(`__interiors.room.data.robTill.want === 1`, "the drawer", 6000));
-    await t.frames(4); await t.shot("sneak-drawer");
+    await t.frames(4); await t.shot("sneak-drawer"); await W.fists(t);
     await t.until(`__lulu3d.ctx.rob.hot > 0`, "the take", 10000);
     const hot1 = await g(`ctx.rob.hot`);
     t.check(`🔥 the take is HOT money (${hot1}), the wallet untouched (golden rule 5)`, hot1 > 0 && hot1 <= till0 && await coins() === W0);
@@ -112,6 +112,8 @@ module.exports = {
     // 3 ── the inspector con, seen through → the cop outside
     await g(`(${RB}.RB.force.roll = true, true)`);
     await useTill(); await pickOpt(`/inspector/i`);
+    t.check("🗣️ he asks the inspector one question, three answers", await waitOpt(`/Since 1979|By hand/`, "his question") && (await opts()).length === 3);
+    await pickOpt(`/Since Tuesday|Defrosted/`);
     await tapLines(`ctx.state === "footRun"`);
     t.check("🗣️ seen through: she's out of the door", await t.until(`__lulu3d.state === "footRun"`, "out of the door", 30000));
     t.check("🚓 the cop on the beat runs after her — IMPERSONATING AN INSPECTOR", await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).includes("IMPERSONATING AN INSPECTOR")`, "the cop", 10000));

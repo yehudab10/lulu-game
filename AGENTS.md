@@ -570,6 +570,7 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/seenplay` | 🎥 SHE'S IN THE PICTURE, DOING IT (owner 2026-12-24): the elsewhere of `ci/bankjob`: the ranked list + slices in `3d/docs/next/ci-seenplay.md`; shared: `interiors/film.js` | in progress 2026-12-24 |
 | `ci/chases` | 🚓 EVERY CHASE, LOOKED AT (owner 2026-12-24): faults first, then fun — `law/cops.js`, `law/tactics.js`, `foot/pursuer.js`, `streets/heat.js`. Findings + numbers `3d/docs/next/ci-chases.md`. | 2026-12-24: slice 1 (ten real faults, test `chases`) built, with the coordinator; slice 2 (seeing the cops behind her, radio lines, the other pursuers) next |
 | `ci/il-trouble` | 🚓 The station and the judge, and the beach chair boss (roadmap 108) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-trouble.md`. | 2026-12-24: both on main, finished (the station `ctx.iltrouble.caught`, the beach `ctx.ilbeach`) |
 | `ci/il-office` | 🪟 Window 4, and I know a guy (roadmap 107): the office, five ways to a permit, seven people's favors, one chair and errands — plan + hand-over `3d/docs/next/ci-il-office.md`. | 2026-12-24: built and tested on the branch, handed to the coordinator to land |

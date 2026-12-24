@@ -2,7 +2,7 @@
 // the bakery: fistfuls while he's at his oven, hands off while he looks, walking off when SHE has had enough; caught by the wrist
 // and the three ways out of it; the inspector's question with its answer on the wall; the note, the ladle and a duck. And she's
 // IN THE PICTURE for all of it: her head and the register on screen, her face turned to the lens' side.
-// TILL_PICS=<dir> saves pictures (both phone shapes); TILL_ONLY=pizza|bakery plays one room.
+// TILL_PICS=<dir> saves pictures (both phone shapes); TILL_ONLY=pizza|bakery|dark plays one part.
 const W = require("../lib/qawatch.js"), path = require("path");
 const PICS = process.env.TILL_PICS || "", ONLY = process.env.TILL_ONLY || "";
 module.exports = {
@@ -55,9 +55,8 @@ module.exports = {
       const h0 = await g(`ctx.rob.hot`);
       t.check(P("✋ at the register is the till"), await way(`/back to turn/`) === "robTill");
       t.check(P("the drawer is open and it's hers to play"), await t.until(`${RT}.mode && ${RT}.data.robTill.want === 1`, "the play", 8000));
-      const at0 = await g(`${RT}.byId.server.p.obj.position.x`);
       await t.frames(80);
-      t.check(P("he went to his work, his back to her"), await g(`Math.abs(${RT}.byId.server.p.obj.position.x - ${at0}) > 0.5 || ${RT}.byId.server.p.obj.position.x < -2`));
+      t.check(P("he went to his work, his back to her"), await g(`(q => Math.abs(q.p.obj.position.x - q.home.x) > 0.5 && Math.cos(q.p.obj.rotation.y) < 0.5)(${RT}.byId.server)`));
       let peeked = false, F = null;
       for (let i = 0; i < 900 && !(await g(`!!window.__got4`)); i++) {
         const s = await t.L(`(document.querySelector(".prompt") || {}).textContent || ""`);
@@ -90,8 +89,8 @@ module.exports = {
 
       // 3 ── the inspector: the answer is on the wall
       await enter(place); await force({ roll: false, ask: 0 }); const h2 = await g(`ctx.rob.hot`);
-      await way(`/inspector/i`); await waitOpt(place === "pizza" ? `/1979/` : `/but Shabbos/`, "his question"); await t.frames(30); await snap(place + "-ask");
-      await pickOpt(place === "pizza" ? `/1979/` : `/but Shabbos/`);
+      await way(`/inspector/i`); await waitOpt(place === "pizza" ? `/1979/` : `/Every morning/`, "his question"); await t.frames(30); await snap(place + "-ask");
+      await pickOpt(place === "pizza" ? `/1979/` : `/Every morning/`);
       t.check(P("the right answer: he pays the inspector"), await t.until(`${D}.S.hot > ${h2} && !${D}.RB.job`, "paid", 12000) && (await log("ask")).right);
 
       // 4 ── the note: he pays (and always a warrant) · or the ladle, and she ducks
@@ -102,5 +101,21 @@ module.exports = {
       t.check(P("…and out, with nothing"), await t.until(`__lulu3d.state === "footRun"`, "out", 15000));
       t.check(P("she stands straight again"), await g(`ctx.foot.obj.scale.y > 0.98`));
     }
+    if (ONLY && ONLY !== "dark") return;
+    // 5 ── 🌙 a shut shop at 3 am: the drawer a few bills at a time, down when headlights cross the room; she may stop with half
+    await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-24T03:00"), true))`);
+    await g(`(ctx.foot.dropChase && ctx.foot.dropChase(), ${RB}.RB.outside = null, ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), true)`); await force({ roll: false, hour: 3 }); await t.until(`!__lulu3d.ctx.foot.chasing`, "no chase", 12000); await t.frames(4);
+    const id = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)[0]`);
+    await g(`(() => { const b = ctx.storefronts.breakIn.backAt(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(id)})), F = ctx.foot.debug.F; F.pos.set(b.x, 0.05, b.z); F.phase = "walk"; return true; })()`); await t.frames(6);
+    await g(`(ctx.storefronts.debug.BI.force = false, ctx.storefronts.debug.backSpot.act(), true)`);
+    t.check("dark: in through the back", await t.until(`__lulu3d.state === "interior" && window.__interiors && ${RT} && ${RT}.ready && !!${RT}.hots.find(h => h.id === "robDrawer")`, "inside", 60000));
+    const h3 = await g(`ctx.rob.hot`); await t.frames(20);
+    await g(`(() => { const rt = ${RT}, h = rt.hots.find(x => x.id === "robDrawer"); rt.lulu.obj.position.set(h.x, 0, h.z - 0.3); rt.use(h); return true; })()`);
+    await waitOpt(`/quietly/`, "the drawer's menu"); await pickOpt(`/quietly/`); await t.until(`!!${RT}.mode`, "the play", 8000); await t.frames(20); await t.tap(0); await t.frames(16);
+    const F5 = await framed(); t.check(`dark: her face and the drawer in the picture (${JSON.stringify(F5)})`, F5.ok); await snap("dark-grab");
+    t.check("dark: headlights: she's down behind the counter", await t.until(`/Down!/.test(((document.querySelector(".prompt") || {}).textContent || "")) && ${RT}.lulu.obj.scale.y < 0.8`, "headlights", 15000)); await snap("dark-lights");
+    await t.until(`!/Down!/.test(((document.querySelector(".prompt") || {}).textContent || ""))`, "dark again", 6000); await t.tap(0); await t.frames(16); await t.tap(1);
+    t.check("dark: she stops with a part of it", await t.until(`${D}.S.hot > ${h3} && !${D}.RB.job`, "the take", 9000));
+    const K = await log("dark"); t.check(`dark: two handfuls, no alarm (${JSON.stringify(K)})`, K && K.n === 2 && !K.rang && !(await g(`!!ctx.storefronts.breakIn.inside().alarm`)));
   },
 };
