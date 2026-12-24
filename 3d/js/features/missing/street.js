@@ -58,7 +58,7 @@ function stand() {
 /** What they say by themselves, one at a time, when she's near. */
 function chatter() {
     const m = me(); if (!m || V.busy || ctx.dialogOpen || !free()) return; const P = V.ppl, near = id => P[id] && P[id].p && dist(m, P[id].pos) < TUNE.near; let a = null, t = "";
-    if (near("m_head")) { const x = shared("m", L.meet); a = P["m_" + x[0]]; t = x[1]; } else if (near("lazer") || near("zev")) { V.wt ^= 1; a = V.wt ? P.lazer : P.zev; t = V.wt ? shared("watch", L.watchSay) : fed() ? next("zevD", L.zevDone) : shared("zevS", L.zevSay); } else if (near("kalman")) { a = P.kalman; t = shared("kal", L.kal); if (a) a.act(roll() < 0.5 ? "point" : "shrug"); }
+    if (near("m_head")) { const X = aboutHer("meet"), x = X.length && (V.wh ^= 1) ? X[V.wx = ((V.wx | 0) + 1) % X.length] : shared("m", L.meet); a = P["m_" + x[0]]; t = x[1]; } else if (near("lazer") || near("zev")) { V.wt ^= 1; a = V.wt ? P.lazer : P.zev; t = V.wt ? shared("watch", L.watchSay) : fed() ? next("zevD", L.zevDone) : shared("zevS", L.zevSay); } else if (near("kalman")) { const X = aboutHer("kalman"); a = P.kalman; t = X.length && (V.wh ^= 1) ? X[0][1] : shared("kal", L.kal); if (a) a.act(roll() < 0.5 ? "point" : "shrug"); }
     if (a && a.p && t) { a.say(t); V.sayT = TUNE.sayGap; }
 }
 let t0 = 0;
@@ -70,15 +70,17 @@ const talkAs = (id, a) => { const w = WHO[id], o = { emoji: w.emoji, color: w.co
 /** She looks at a thing: Lulu says what it is. */
 async function look(id) { const f = who(); const o = V.props[id]; if (o) await say("Lulu", fill(next(id, L[id]), f), { emoji: "🤔", color: "#E91E63" }); note("look", { id }); if (o && HOOK.clue) await HOOK.clue(id); }
 /** Kalman: argue with him, that's all he wants. */
+/** (features/latelulu) While the town thinks Lulu is gone: what they say about HER, to the man in the raincoat → [[who, line]] (her own story: in a group everybody hears the shared one besides). */
+const aboutHer = k => { try { return (ctx.late && ctx.late.talk && ctx.late.talk(k)) || []; } catch (e) { return []; } };
 async function kalman() {
-    const a = V.ppl.kalman, T = talkAs("kalman", a), first = !S.kal, f = who(); if (await T.say(first ? fill(L.kalAsk, f) : L.kalAgain) < 0) return; const q = L.kalQ[S.kal % L.kalQ.length], flip = S.kal % 2, list = flip ? q.a.slice().reverse() : q.a, sure = HOOK.canTell ? HOOK.canTell() : "", i = await T.ask(q.q, list.concat(sure || [], L.kalOpts)); if (i < 0 || i === (sure ? 3 : 2)) return; if (sure && i === 2) return HOOK.tell(T);
+    const a = V.ppl.kalman, T = talkAs("kalman", a), first = !S.kal, f = who(); if (await T.say(first ? fill(L.kalAsk, f) : L.kalAgain) < 0) return; for (const [, t] of aboutHer("kalman")) { if (a) a.act("point"); if (await T.say(t) < 0) return; } const q = L.kalQ[S.kal % L.kalQ.length], flip = S.kal % 2, list = flip ? q.a.slice().reverse() : q.a, sure = HOOK.canTell ? HOOK.canTell() : "", i = await T.ask(q.q, list.concat(sure || [], L.kalOpts)); if (i < 0 || i === (sure ? 3 : 2)) return; if (sure && i === 2) return HOOK.tell(T);
     S.kal++; const right = list[i] === q.a[0]; if (a) a.act(right ? "laugh" : "sigh"); if (right && S.kalD !== wday()) { S.kalD = wday(); R.calm(S, "", 1); } saveSoon(); note("kalman", { right }); await T.say(right ? next("kalY", L.kalYes) : L.kalNo[0]); if (right && HOOK.clue) { const c = await HOOK.clue("kalman"); if (c) await T.say(c.t); }
 }
 async function watch() { const T = talkAs("fruma", V.ppl.fruma); const i = await T.ask(L.watchAsk, L.watchOpts); if (i < 0) return; if (i === 1) R.suspect(S, "zev", 2); else R.calm(S, i === 2 ? "the watch found babka" : "", 1); saveSoon(); note("watch", { i }); await T.say(L.watchA[i]); }
 async function zev() { const T = talkAs("zev", V.ppl.zev); if (fed()) return void await T.say(next("zevD", L.zevDone)); const i = await T.ask(L.zevAsk, L.zevOpts); if (i === 0) { if (V.ppl.zev) V.ppl.zev.walk = { to: () => { const w = at({ x: AT.watch.x + 1.1, z: AT.watch.z + 0.5 }); return w; }, speed: 1.6, stop: 0.2 }; await T.say(L.zevGood[0]); if (V.ppl.zev) V.ppl.zev.act("give"); await talkAs("fruma", V.ppl.fruma).say(L.zevGood[1]); R.suspect(S, "zev", -12); R.calm(S, "the watch has a new member, and he brings sandwiches", 1); S.zev = wday(); setTimeout(() => { const z = V.ppl.zev; if (z && z.p) z.walk = { to: at(AT.zev), speed: 1.5, then: () => { } }; }, 7000); note("zev", { ok: 1 }); } else if (i === 1) { R.suspect(S, "zev", 1); await T.say(L.zevBad); } saveSoon(); }
 /** Everybody accuses everybody, then it's her turn. */
 async function meet() {
-    if (S.meet === wday()) return void await talkAs("head", V.ppl.m_head).say(L.meetOn); if (await talkAs("head", V.ppl.m_head).say(L.meetAsk) < 0) return; for (const [who, t] of L.meet.slice(0, 4)) { const a = V.ppl["m_" + who]; if (a) a.act("point"); if (await talkAs(who, a).say(t) < 0) return; }
+    if (S.meet === wday()) return void await talkAs("head", V.ppl.m_head).say(L.meetOn); if (await talkAs("head", V.ppl.m_head).say(L.meetAsk) < 0) return; for (const [who, t] of L.meet.slice(0, 4).concat(aboutHer("meet"))) { const a = V.ppl["m_" + who]; if (a) a.act("point"); if (await talkAs(who, a).say(t) < 0) return; }
     const T = talkAs("head", V.ppl.m_head), i = await T.ask(L.meetQ, L.meetOpts), k = ["me", "went", "lift"][i]; if (!k) return; const sure = R.sheIs(S) >= 2; if (k === "me") R.suspect(S, "lulu", sure ? 2 : -3);
     await T.say(k === "me" ? L.meetA.me[sure ? 1 : 0] : L.meetA[k][0]); await T.say(L.meetEnd); S.meet = wday(); S.talk = Math.max(0, S.talk - 20); R.settle(S, false); saveSoon(); note("meet", { k });
 }
@@ -89,5 +91,5 @@ on("boot", () => {
     for (const id of ["spot", "order", "mail"]) ctx.foot.addSpot(Object.assign(spot(id, () => (V.props[id] ? V.props[id].position : null), () => L.look[id], () => look(id), id === "spot" ? 2 : 1.7), { short: "LOOK", first: id === "spot" }));
     ctx.foot.addSpot(spot("kalman", () => P("kalman"), () => (S.kal ? L.labels.kalman2 : L.labels.kalman), kalman)); ctx.foot.addSpot(spot("watch", () => P("fruma"), () => L.labels.watch, watch)); ctx.foot.addSpot(spot("zev", () => P("zev"), () => L.labels.zev, zev));
     ctx.foot.addSpot(spot("meet", () => (meeting() && V.props.circle ? at({ x: AT.meet.x, z: AT.meet.z - 1 }) : null), () => L.labels.meet, meet, 2.6));
-    Object.assign(ctx.missing.debug, { V, clear, FOLK });
+    Object.assign(ctx.missing.debug, { V, clear, FOLK, kalman, meet });
 });

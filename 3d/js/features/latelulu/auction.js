@@ -10,7 +10,7 @@ import { STAGE, MIC } from "../gala/hall.js";
 import { sign } from "../wallst/kit.js";
 import { L, WHO, AUCTION as T } from "./data.js";
 import * as M from "./sums.js";
-import { photo, sketch } from "./pics.js";
+import { photo, sketch, crop, ground } from "./pics.js";
 import { S, live, holy, noticed, pick, roll, note, lap } from "./index.js";
 
 export const AU = { on: null, force: {} };          // (tests: force.max = his last word 0…1 · force.bid = "all" | "none" · force.fast)
@@ -26,9 +26,9 @@ export async function auction(rt, SEAT, bar) {
     try {
         F.to(stage, { k: 3 }); P.innerHTML = `<b>${T.who}:</b> “${pick(T.hello)}”`; man.pose = { talk: true }; await wait(3); if (rt.disposed) return;
         const list = S.lots.filter(l => !l.got), shown = list.slice(0, SHOWN), rest = list.slice(SHOWN);
-        const IMG = {}, load = (l, u) => { if (!u || (IMG[l.id] && IMG[l.id].src === u)) return; const m = new Image(); m.onload = () => { IMG[l.id] = m; if (A.lot === l && A.redraw) A.redraw(); }; m.src = u; }; for (const l of shown) load(l, photo(l.id, u => load(l, u)));
+        const SRC = {}, IMG = A.pics = {}, load = (l, u) => { if (!u || SRC[l.id] === u) return; const m = new Image(); m.onload = () => { try { IMG[l.id] = crop(m); } catch (e) { IMG[l.id] = m; } if (A.lot === l && A.redraw) A.redraw(); }; SRC[l.id] = u; m.src = u; }; for (const l of shown) load(l, photo(l.id, u => load(l, u)));
         for (const [i, lot] of shown.entries()) {
-            A.i = i; A.lot = lot; if (card) card.removeFromParent && card.removeFromParent(); const c = sign(rt, 2.5, 1.58, MIC.x + 1.95, STAGE.y + 1.25, MIC.z - 0.3, Math.PI, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.fillStyle = "#8a5a2b"; g.fillRect(0, 0, w, h * 0.2); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `800 ${h * 0.13}px Fredoka, Arial, sans-serif`; g.fillText(`LOT ${i + 1}`, w / 2, h * 0.15); const m = IMG[lot.id], bh = h * 0.56; if (m) { const k = Math.min(w * 0.86 / m.width, bh / m.height); g.drawImage(m, w / 2 - m.width * k / 2, h * 0.21 + (bh - m.height * k) / 2, m.width * k, m.height * k); } else sketch(g, lot.id, w / 2 - bh * 100 / 140, h * 0.22, bh * 100 / 70, bh); g.fillStyle = "#3E2723"; g.font = `900 ${h * 0.15}px Fredoka, Arial, sans-serif`; g.fillText(lot.name, w / 2, h * 0.93, w * 0.92); }, true); card = c && (c.mesh || c); A.redraw = () => { try { if (c.redraw) c.redraw(); } catch (e) { /* gone */ } };
+            A.i = i; A.lot = lot; if (card) card.removeFromParent && card.removeFromParent(); const c = sign(rt, 2.5, 1.58, MIC.x + 1.95, STAGE.y + 1.25, MIC.z - 0.3, Math.PI, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.fillStyle = "#8a5a2b"; g.fillRect(0, 0, w, h * 0.2); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `800 ${h * 0.13}px Fredoka, Arial, sans-serif`; g.fillText(`LOT ${i + 1}`, w / 2, h * 0.15); const m = IMG[lot.id], bh = h * 0.56; if (m) { ground(g, lot.id, w * 0.06, h * 0.22, w * 0.88, bh); const k = Math.min(w * 0.8 / m.width, bh * 0.86 / m.height); g.drawImage(m, w / 2 - m.width * k / 2, h * 0.22 + (bh - m.height * k) / 2, m.width * k, m.height * k); } else sketch(g, lot.id, w / 2 - bh * 100 / 140, h * 0.22, bh * 100 / 70, bh); g.fillStyle = "#3E2723"; g.font = `900 ${h * 0.15}px Fredoka, Arial, sans-serif`; g.fillText(lot.name, w / 2, h * 0.93, w * 0.92); }, true); card = c && (c.mesh || c); A.redraw = () => { try { if (c.redraw) c.redraw(); } catch (e) { /* gone */ } };
             const top = M.last(lot.worth, AU.force.max ?? roll("bid" + i)), who = pick(T.neighbors); let price = M.opens(lot.worth), mine = false, beat = 0, t = 0, his = price; P.innerHTML = `<b>${T.lot(i + 1, shown.length)}: ${esc(lot.name)}.</b> ${T.open(fmt(price))}`; F.to(stage, { k: 6 }); await wait(1.8); if (rt.disposed) return; F.to(back, { k: 6 }); B.style.visibility = ""; hand = false;
             const next = () => up(price), paint = () => { const n = next(); B.textContent = mine ? T.yours : wallet.coins >= n ? T.raise(fmt(n)) : T.short; B.disabled = mine || wallet.coins < n; }; paint();
             await rt.runMode({ up: false, prompt: "", update(r, dt, q) {

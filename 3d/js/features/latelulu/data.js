@@ -1,6 +1,6 @@
 // features/latelulu/data.js — 🌊 THE LATE LULU: who and every word. THE LINES (3d/docs/next/DARK.md): an ACCIDENT she stages, a swim, a mustache; nobody who loves her ever grieves (Ima knows in ten
 // seconds); an evening with bad speeches and good food, nothing holy anywhere near it. "Late" is the joke: she is, she always was.
-export const SWITCH = { on: false };         // ready; the coordinator plays it first and switches it on. `?latelulu=1` on, `?latelulu=0` off for a page (it freezes a story in the middle; only the game's own switch, here, gives everything back)
+export const SWITCH = { on: true };          // on since 2026-12-25. `?latelulu=0` freezes a story for a page; only this switch, off, gives everything back
 export const ALIAS = "Lou Lewis", ROOM = "lateRoom", EVENING = "lateEvening";
 export const ZW = { id: "zweifel", name: "Mr. Zweifel, Nebech Mutual", short: "Mr. Zweifel", model: "npcMan", colors: { Top: "#455A64", Bottom: "#212121", Hair: "#9E9E9E" }, wear: [["bowler", "#7C9A92", "#4E6660"], ["tash", "#B0A18C"]], emoji: "🔎", color: "#455A64" };
 export const PINNY = { id: "zoltan", name: "Zoltan, downstairs", short: "Zoltan", emoji: "🥒", color: "#33691E" };
@@ -130,6 +130,11 @@ export const WAY = {
 /** 🕸️ In the other stories (links.js). */
 export const LINK = {
     blame: "a man from Scranton", clue: { swan: "a swan came back by itself, and it looked pleased", car: "a car went into the sea and the driver was a hat", ship: "a ship came home alone and blew its own horn" }, calm: "Lulu walked into Nebech Mutual and asked who took her parking spot", door: "somebody new",
+    talk: {
+        way: { swan: ["the swan", "a WHALE"], car: ["the hat", "the KUGEL"], ship: ["the ship", "the CAPTAIN"] },
+        kalman: [["kalman", "And now LULU. They say it was {w}. I say {o}. She'd have said I'm wrong. She'd have said it so LOUD."]],
+        meet: [["kalman", "And Lulu? LULU! I accuse {w}!"], ["fruma", "She parked in front of my house for a YEAR. Now it's empty. I don't like it empty. I accuse whoever took her."], ["lazer", "I accuse HIM. The man in the raincoat. Who IS he? …He has her shoes."]],
+    },
     page: { name: "Lou Lewis", sub: "Scranton. Sells things. To people. Has always been here.", looks: [["Nebech Mutual, second floor", "Has looked at your page nineteen times today. Has liked nothing."], ["Mrs. Glick", "\"What a FAMILIAR young man.\""], ["Avigail", "\"Nice raincoat. My friend had shoes like that. EXACTLY like that.\""], ["Ima", "\"Eat something, Lou.\""], ["A man in a bowler hat", "Is standing outside your page.", s => s.sus > 6]] },
     face: "*He looks for a long time.* I know everybody's chin in this file, Mr. Lewis. I don't know this chin. …That's a relief. And a disappointment.",
 };

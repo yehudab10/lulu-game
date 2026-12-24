@@ -2,16 +2,16 @@
 //   what she's worth → the policy (a slope, no top number) · how she went → × 1 / 2 / 3 · who collects → his share and his character · what she hid or sold just before → the file · again → the same file
 // One number, `sus`, is what the file has against her. A careful first time is the great score; a careful second comes out about even; after that it's a hobby.
 export const N = {
-    face: { k: 1300, pow: 0.385, poor: 6000 },            // 1,300 × worth^0.385, less for somebody with nothing: 20,000 → ~45,000 · 700,000 → ~230,000 · 5,000,000 → ~490,000 (and how she went: × 1, 2, 3)
+    face: { k: 1300, pow: 0.385, poor: 6000, rich: 0.085, from: 400000 },            // 1,300 × worth^0.385, less for somebody with nothing: 20,000 → ~45,000 · 700,000 → ~230,000 · 5,000,000 → ~490,000 (and how she went: × 1, 2, 3)
     premium: 0.035,                                       // of the policy, once (she may go from the next day she plays)
     days: 7,                                              // her worth is the LOWEST of the last seven days she played: borrowed for an afternoon counts for nothing
     again: [1, 0.16, 0.075], fade: 0.7,                     // the policy the 1st, 2nd, 3rd time; every one after that × 0.7
     againPremium: 1.6, againSus: 2.2, newLife: 150,                             // …and what the old file adds, each time
-    big: [[150000, 1], [500000, 1.5], [900000, 2]],         // for that much, a second man reads it
+    big: { from: 100000, top: 900000, sus: 2, second: 150000 },          // the more it pays, the more eyes on it (evenly up to 900,000); from 150,000 Mr. Zweifel stands up when she signs
     hide: { free: 0.06, sus: 18, pow: 1.15 },             // the share of her things she kept back: a little is human
     sell: { free: 0.25, sus: 5 },                         // the share she sold in the last weeks before
     prove: { base: 0.012, step: 0.085, from: 2.8, max: 0.94 },
-    fine: { share: 0.4, max: 400000 },                     // proven: the money goes back, and this
+    fine: { share: 0.4, max: 1e9 },                     // proven: the money goes back, and this
     debtDays: 14,                                         // a loan younger than this many played days goes back out of the policy, twice
     back: { fee: 0.1 },                                   // coming back with a story: a finder's fee on what they paid
     auction: { open: 0.35, lo: 0.6, hi: 1.05, estate: 0.5 },           // where a lot opens, what the last neighbour would pay, and how much of the money reaches the one who collects (the auctioneer, the taxes, "a little something for the family")
@@ -23,16 +23,16 @@ export const carX = price => Math.round((1.2 + 0.8 * Math.min(1, Math.max(0, pri
 /** Who collects: cut = his share · sus = how it looks · gift = the chance he "thought it was a gift" and keeps half. */
 export const WHO = { lou: { cut: 0, sus: 4.5, gift: 0 }, glick: { cut: 0.12, sus: 0, gift: 0 }, avigail: { cut: 0.16, sus: -1, gift: 0.15 }, gelt: { cut: 0.25, sus: -3, gift: 0 } };
 
-const cl = (v, a, b) => Math.max(a, Math.min(b, v)), whole = n => Math.max(0, Math.round(Number(n) || 0)), nice = n => { const s = n >= 100000 ? 5000 : n >= 10000 ? 1000 : 100; return Math.round(n / s) * s; };
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), whole = n => Math.max(0, Math.round(Number(n) || 0)), nice = n => { const s = n >= 1000000 ? 5000 : n >= 100000 ? 1000 : n >= 10000 ? 250 : 50; return Math.round(n / s) * s; };
 /** Her worth over the days she played: the lowest of the last seven (fewer = as many as there are). */
 export const steady = list => (list && list.length ? Math.min(...list.slice(-N.days).map(whole)) : 0);
 /** The policy on her, before how she went. n = how many times she has been gone already. */
-export const face = (worth, n = 0) => { const w = whole(worth); return nice(N.face.k * Math.pow(w, N.face.pow) * (w / (w + N.face.poor)) * (N.again[n] ?? N.again[2] * Math.pow(N.fade, n - 2))); };
+export const face = (worth, n = 0) => { const w = whole(worth); return nice((N.face.k * Math.pow(w, N.face.pow) * (w / (w + N.face.poor)) + N.face.rich * Math.max(0, w - N.face.from)) * (N.again[n] ?? N.again[2] * Math.pow(N.fade, n - 2))); };
 export const premium = (f, n = 0) => whole(f * N.premium * Math.pow(N.againPremium, n));
 export const pays = (f, way, x = 0) => whole(f * (x || (WAYS[way] || WAYS.swan).x));
 /** What the file has against her before anybody noticed anything: hid, sold = shares (0…1) of what she had; used = the way or the witness was in the file already. */
 export function start({ f = 0, n = 0, way = "swan", who = "lou", hid = 0, sold = 0, used = 0 } = {}) {
-    return N.big.filter(([a]) => pays(f, way) >= a).reduce((m, [, s]) => Math.max(m, s), 0) + n * N.againSus + WAYS[way].sus + WHO[who].sus + N.hide.sus * Math.pow(Math.max(0, hid - N.hide.free), N.hide.pow) + N.sell.sus * Math.max(0, sold - N.sell.free) + (used ? 40 : 0);
+    return N.big.sus * cl(Math.log(Math.max(1, pays(f, way)) / N.big.from) / Math.log(N.big.top / N.big.from), 0, 1) + n * N.againSus + WAYS[way].sus + WHO[who].sus + N.hide.sus * Math.pow(Math.max(0, hid - N.hide.free), N.hide.pow) + N.sell.sus * Math.max(0, sold - N.sell.free) + (used ? 40 : 0);
 }
 export const proves = sus => cl(N.prove.base + N.prove.step * Math.max(0, sus - N.prove.from), 0, N.prove.max);
 /** Who gets what of the money: debts first (a fresh loan twice), then his share. → { debts, cut, hers } */
@@ -48,9 +48,12 @@ export const STYLES = {      // seen: what people noticed on the way · keep: ho
     careful: { seen: [0, 2], hid: 0.1, sold: 0.35, buys: 0.6, who: "glick" }, careless: { seen: [2, 6], hid: 0.3, sold: 0.3, buys: 0.6, who: "avigail" }, greedy: { seen: [5, 10], hid: 0.75, sold: 0.2, buys: 0.2, who: "lou" } };
 /** The way a careful Lulu of that size goes: with the thing she can afford to lose. thing = what it cost her. */
 const GOES = { new: [{ way: "swan" }, { way: "car", x: 1.25, thing: 150 }], ordinary: [{ way: "car", x: 1.7, thing: 1500 }, { way: "swan" }], comfortable: [{ way: "car", x: 2, thing: 2500 }, { way: "swan" }], big: [{ way: "ship" }, { way: "car", x: 2, thing: 5000 }], biggest: [{ way: "ship" }, { way: "car", x: 2, thing: 5000 }] };          // (the same way never works twice: after that it is a swan and a car)
+const KEYS = Object.keys(SIZES), FROM = [0, 5000, 50000, 300000, 2000000];
+/** Any worth between the five: what a player of that size has in things, how she goes. */
+export function sizeOf(w) { const A = KEYS.map(k => SIZES[k]), u = v => Math.log(Math.max(1, v)); let i = 0; while (i < A.length - 2 && w > A[i + 1].worth) i++; const a = A[i], b = A[i + 1], k = cl((u(w) - u(a.worth)) / (u(b.worth) - u(a.worth)), 0, 1), mix = f => a[f] + (b[f] - a[f]) * k; return { worth: w, things: mix("things"), easy: mix("easy"), as: KEYS[FROM.filter(q => w >= q).length - 1] }; }
 /** One time through, against staying home. → coins and things, before / after */
 export function play(size, style, n, R, o = {}) {
-    const Z = SIZES[size], Y = STYLES[style], go = (GOES[size] || [])[n] || {}, way = o.way || go.way || "swan", thing = o.thing ?? go.thing ?? 0, x = o.x || go.x || 0, who = o.who || Y.who, T = Z.worth * Z.things * (n ? 0.15 : 1),          /* (who has been through an auction keeps her worth in coins the next time) */ f = face(o.worth ?? Z.worth, n), paid = pays(f, way, x), hid = o.hid ?? Y.hid, sold = Math.min(1 - hid, o.sold ?? Y.sold);
+    const Z = typeof size === "number" ? sizeOf(size) : SIZES[size], Y = STYLES[style], go = (GOES[Z.as || size] || [])[n] || {}, way = o.way || go.way || "swan", thing = o.thing ?? go.thing ?? 0, x = o.x || go.x || 0, who = o.who || Y.who, T = Z.worth * Z.things * (n ? 0.15 : 1),          /* (who has been through an auction keeps her worth in coins the next time) */ f = face(o.worth ?? Z.worth, n), paid = pays(f, way, x), hid = o.hid ?? Y.hid, sold = Math.min(1 - hid, o.sold ?? Y.sold);
     const sus = start({ f, n, way, who, hid, sold, used: o.used }) + Y.seen[0] + R() * (Y.seen[1] - Y.seen[0]);
     const lossSell = T * (Math.min(sold, Z.easy) * 0.03 + Math.max(0, sold - Z.easy) * 0.3), left = T * Math.max(0, 1 - hid - sold), costs = premium(f, n) + n * N.newLife + (WAYS[way].cost || 0) + 4 * 30 + thing;
     if (R() < proves(sus)) return { net: -(costs + lossSell + fine(paid) + left * 0.25), caught: true, paid };              // (proven: her things come back, but the auctioneer keeps his quarter)

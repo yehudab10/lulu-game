@@ -28,7 +28,7 @@ async function sellLife(rt, F, two) {
     // (one file for all of her. Nobody says no: she says what is in it, and the price says the rest)
     if (S.file.n) { zweifel(rt); await fein(rt, L.file(S.file.n, S.file.ways.map(w => L.fileWay[w]).filter(Boolean))); if (rt.disposed) return; await zsay(rt, pick(L.fileZ)); if (rt.disposed) return; }
     const P = offer(); for (const t of L.pitch) { await fein(rt, t); if (rt.disposed) return; } if (P.days < M.N.days) await fein(rt, L.young(P.days)); if (rt.disposed) return; if (P.face < 500) return fein(rt, L.worthless);
-    if (M.pays(P.face, "swan") >= M.N.big[0][0]) { zweifel(rt); await fein(rt, L.warnBig); if (rt.disposed) return; }
+    if (M.pays(P.face, "swan") >= M.N.big.second) { zweifel(rt); await fein(rt, L.warnBig); if (rt.disposed) return; }
     const ids = Object.keys(WHO), k = await rt.choose(FEIN.name, L.worth(P.face, P.price), ids.map(id => WHO[id].row).concat(L.tierNo), O(rt)), who = ids[k]; if (!who || rt.disposed) return; await fein(rt, WHO[who].say); if (rt.disposed) return;
     if (wallet.coins < P.price) { sfx.deny(); return fein(rt, L.poor); }
     const yes = await paper(rt, F, { head: "NEBECH MUTUAL", title: "POLICY: HER, LOST", big: L.small, price: `${P.face.toLocaleString("en-US")} coins, to ${WHO[who].short}, for ${P.price.toLocaleString("en-US")}` }); F.to(two, { k: 5 }); if (!yes || rt.disposed || !wallet.spend(P.price)) return; H.setCoins(wallet.coins);

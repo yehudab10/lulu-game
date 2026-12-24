@@ -7266,6 +7266,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 
 ## The late Lulu (`features/latelulu/`, roadmap 112, `ci/latelulu`)
 
+* **On** since 2026-12-25 (`data.js › SWITCH`). A test page has it only with `&enable=…latelulu…`. A damaged record = she's here (index.js cleans it at boot).
 * **One write.** `index.js › leave(way)` is the only door out: it works out `sus` (`sums.js › start`), then `ctx.estate.take({ keep, hold })` empties the save and `hold` writes the snapshot + `step = "gone"` in the same save. `back(how, n)`
   is the only door in: before the envelope `estate.undo` (to the letter), after it `estate.back` (trouble whole, a name by half) and whatever wasn't bid for is let go of on the relay too (`estate.letGo`).
 * **The steps:** policy → gone → evening → heard → visit → cheque → rich (as long as she likes) → an end. The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice.
