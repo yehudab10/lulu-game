@@ -119,12 +119,17 @@ async function open({ query = "", enable = "all", bloom = true, w = 1920, h = 10
 async function film(s, { dur, dir, every = 1, from = 0, sound = true }) {
   fs.mkdirSync(dir, { recursive: true });
   await s.L(`(__T.t = -1/30, __T.on = true, __seed(11), 1)`);
-  const n = Math.round(dur * 30), t0 = Date.now(); let k = 0;
+  const n = Math.round(dur * 30), t0 = Date.now(); let k = 0, step = code => s.L(code);
+  if (s.rec) {      // (a test drives: it asks for its next frame, we take the picture, it reads the game, and so on)
+    let ask = null, got = null; s.stepTest = () => new Promise(done => { ask = done; if (got) { const g = got; got = null; g(); } });
+    step = async code => { if (!ask) await new Promise(r => { got = r; if (s.go) { const g = s.go; s.go = null; g(); } }); const done = ask; ask = null; const r = await s.L(code); s.after = done; return r; };
+  }
   await s.page.screenshot({ type: "jpeg", quality: 30 });      // (the first one after a resize is slow)
   for (let i = 0; i < n; i++) {
     const draw = i >= from && i % every === 0;
-    await s.L(`(__at(${PRE} + ${i} / 30), __T.frame(1, 1000 / 30, ${draw}))`);
+    await step(`(__at(${PRE} + ${i} / 30), __T.frame(1, 1000 / 30, ${draw}))`);
     if (draw) { await s.page.screenshot({ type: "jpeg", quality: 96, path: path.join(dir, String(k++).padStart(5, "0") + ".jpg") }); await s.L(`__lulu3d.afterShot && __lulu3d.afterShot()`); }
+    if (s.after) { const d = s.after; s.after = null; d(); }
     if (i === 30 || i === 1) console.log(`    ${path.basename(dir)}: frame ${i}/${n}, ${((Date.now() - t0) / 1000 / (i + 1)).toFixed(2)} s each`);
   }
   if (sound) try {

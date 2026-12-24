@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 🎬 Looking for the angle: one setup, many stills. node scripts/trailer/peek.js <shot> [wide|tall] [--t 0.5,2] [--q high] '<cams>' ['<js to run first>']
 //   cams = "x,y,z>x,y,z,fov; …" measured from the shot's own origin (T.org, set by H.cam); "" = the shot's own camera at those times. → <work>/peek-<shot>.jpg
-const path = require("path"), { execFileSync } = require("child_process"), fs = require("fs"), { open, ROOT } = require("./rig.js"), SHOTS = require("./shots.js");
+const path = require("path"), { execFileSync } = require("child_process"), fs = require("fs"), { open, ROOT } = require("./rig.js"), SHOTS = require("./shots-big.js");
 const A = process.argv.slice(2), opt = n => { const i = A.indexOf(n); if (i < 0) return null; return A.splice(i, 2)[1]; }, times = (opt("--t") || "0").split(",").map(Number), q = opt("--q") || "medium", out = opt("--out");
 const id = A[0], tall = A.includes("tall"), rest = A.slice(1).filter(a => !["wide", "tall"].includes(a)), S = SHOTS[id], WORK = process.env.TRAILER_WORK || path.join(ROOT, ".trailer-work");
 const cams = (rest[0] || "").split(";").filter(Boolean).map(c => { const [p, l] = c.split(">").map(x => x.split(",").map(Number)); return { t: 0, p, l: l.slice(0, 3), f: l[3] || 45 }; });

@@ -4,7 +4,7 @@
 //   full      every frame at 1920×1080 / 1080×1920 (HIGH graphics) → <work>/<shape>-<shot>/, encoded to <work>/<shape>-<shot>.mp4 + .wav, frames deleted
 // The shots are data: shots.js. TRAILER_WORK = where the pictures go (default: .trailer-work beside the repo's files, never committed).
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
-const { open, film, ROOT } = require("./rig.js"), SHOTS = require("./shots.js");
+const { open, film, ROOT } = require("./rig.js"), SHOTS = require("./shots-big.js");
 const A = process.argv.slice(2), block = A.includes("--block"), tall = A.includes("tall"), arg = n => { const i = A.indexOf(n); return i < 0 ? null : A[i + 1]; };
 const WORK = process.env.TRAILER_WORK || path.join(ROOT, ".trailer-work"), EVERY = +arg("--every") || 10;
 const ids = A[0] === "all" ? Object.keys(SHOTS) : A[0].split(",");
