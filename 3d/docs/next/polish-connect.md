@@ -243,9 +243,14 @@ the coach 575 s, the farm 901 s. From 637 s to 888 s she stood before the Big Id
 
 ## PART 13 (2026-12-24): the new places, played by somebody with 200 coins and by somebody who owns all of it
 
-Two saves, the same walks (200 s each): Avenue M, Kings Hwy, Broadway; a weekday at 4:30, an evening, a Friday night. "Lines" = bubbles over anybody's head she could read.
+Two saves, the same walks (200 s each, one walk per cell): Avenue M, Kings Hwy, Broadway; a weekday at 4:30, an evening, a Friday night. "Lines" = bubbles over anybody's head she could read.
 
-@@TABLE@@
+| | Avenue M | Kings Hwy | Broadway (124 s) |
+|---|---|---|---|
+| new, 200 coins | 14 | 12 | 5 |
+| three million coins, owns nothing | 13 | 12 | – |
+| owns everything | 15 | 18 | 10 |
+| Friday night | 10 | 9 | – |
 
 **The calm budget holds on the street** (a line every 13–17 s, one or two of them to HER). What nagged was elsewhere:
 - **Feitel** (bigshot) said the line for "I want a word" every 16 s until she talked to him: three times down Kings Hwy. Now twice, then he only waves.
