@@ -128,7 +128,7 @@ export function tick(dt) {
     if (near && !paused) S.play += dt; birthdayTick(dt, l);
     if ((slow += dt) < 0.25) return; const s = slow; slow = 0; const open = beachOpen();
     // who's here: Zalman by day, Nachum once she has a chair
-    if (near && open) { if (!B.zal || !FK.list.includes(B.zal)) { B.zal = add({ key: "npcMan", colors: { Shirt: "#FFCC80", Pants: "#6D4C41", Hair: "#ECEFF1" } }, LOT.zalman.x, LOT.zalman.z, -0.5, true); if (B.zal) B.zal.pose = { sit: true }; } if (S.met && (!B.nach || !FK.list.includes(B.nach))) { B.nach = add({ key: "npcMan", colors: { Shirt: "#00838F", Pants: "#455A64", Hair: "#212121" } }, LOT.nachum.x, LOT.nachum.z, Math.PI, true); if (B.nach && S.nach >= 4 && !S.deal) B.nach.pose = { sit: true }; } }
+    if (near && open) { if (!B.zal || !FK.list.includes(B.zal)) { B.zal = add({ key: "npcMan", colors: { Shirt: "#FDD835", Pants: "#6D4C41", Hair: "#ECEFF1" } }, LOT.zalman.x, LOT.zalman.z, -0.5, true); if (B.zal) B.zal.pose = { sit: true }; } if (S.met && (!B.nach || !FK.list.includes(B.nach))) { B.nach = add({ key: "npcMan", colors: { Shirt: "#00838F", Pants: "#455A64", Hair: "#212121" } }, LOT.nachum.x, LOT.nachum.z, Math.PI, true); if (B.nach && S.nach >= 4 && !S.deal) B.nach.pose = { sit: true }; } }
     else { if (B.zal) { drop(B.zal); B.zal = null; } if (B.nach) { drop(B.nach); B.nach = null; } }
     if (!open && (V.open || chairsOut() || V.carry) && !inspecting()) { closeUp("dusk"); return; } if ((V.open || chairsOut()) && (l.x < -45 || l.x > 95 || l.z < 34)) { closeUp("left"); return; } if (paused || inspecting()) return;
     for (const w of V.slots) if (w && w.who && !w.who.going && !w.who.wait && S.play > w.who.until) { w.who.going = 1; V.dirty = true; }
