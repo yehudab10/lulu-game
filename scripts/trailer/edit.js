@@ -219,7 +219,7 @@ const bigslowshort = toStop(slowkeep(bigslow, { boom: 2, pursuit: 1.25, coaster:
 const said = { zoom: { tall: [1.25, 0.4, 0.38], wide: [1.3, 0.5, 0.45] } };
 const ENDNIGHT = sec => Object.assign(END(sec), { shot: "awaynight", grade: { gamma: 1.2, gain: 1.08, sat: 1.05 } });
 const bignobody = [
-  { shot: "jvan", from: 0.3, bars: 1.75, snd: -10, hit: 1, bed: 1, grade: { sat: 0.92, gamma: 1.35, gain: 1.12 } },
+  { shot: "jvan", from: 1.0, bars: 1.7, snd: -10, hit: 1, bed: 1, grade: { sat: 0.92, gamma: 1.35, gain: 1.12 } },
   card(1.25, [["g1", 0.05, 99]]),
   { shot: "nbank", from: 0.3, bars: 1.25, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.35, gain: 1.1 } },
   card(1, [["n2", 0.05, 99]]),
