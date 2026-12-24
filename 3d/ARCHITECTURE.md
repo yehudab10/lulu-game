@@ -1444,9 +1444,9 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feature | in a party | how / why |
 |---|---|---|
 | onpaper 📄 | **personal** | The lot is in every player's Tel Aviv; what stands on it is her own save (her deal, her building), like her house: a friend beside her sees his own hole. 0 messages. |
-| deadsea 🧂 | **personal** (the place: the same for everybody) | Ein Kvetch is a town like any other: friends meet there on foot and see her sit in the water where she floats (her foot code, 0 messages). The regulars, the voices, the mud on her and her eyes are her own screen's: friends don't see the mud yet. |
 | ilbeach 🏖️ | **personal**, with a friend's hands | Her chairs, customers, coins and inspector are hers alone, 0 messages (friends see her walk the sand, not the rows). A friend standing among her rows during a birthday puts hats on whoever is beside them and gives her four more seconds. |
 | iltrouble 🚓 | **personal** | Her own case: the station is entered alone (friends see her walk in and out of the door on Yaffo, and the crates / errands as her own walking), 0 messages. |
+| deadsea 🧂 | **personal** (the place: the same for everybody) | Ein Kvetch is a town like any other: friends meet there on foot and see her sit in the water where she floats (her foot code, 0 messages). The regulars, the voices, the mud on her and her eyes are her own screen's: friends don't see the mud yet. |
 | bunker 🛖 | **personal** (the lot: the same for everybody) | The lot is town scenery, 0 messages. What she owns, her hatch and the room under it are hers alone, like her house: friends see her walk up and climb in, not the inside. |
 | 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
 | comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
@@ -7228,7 +7228,7 @@ Switch `data.js › SWITCH` (`?onpaper=0` off; tests `&enable=…onpaper…`). T
 - **`site.js`** rebuilds the lot whenever `keyOf(p)` changes; `raise(f)` hangs the new floor from the crane, `topple()` takes the seventh off. Other files add ✋ with `MORE` + `ACTS`.
 - **Her flat** (`flat.js`, room `onpaperFlat`): telaviv's `beds` row with `owner: "onpaper"` on ilhotel's stays engine (like sem's bunk). Faults she let pass are in the room.
 - **The committee** (`vaad.js`): one job a day, `task()`; `G.force.vaad` / `.day` / `.shut` / `.u` for tests. Asks `ctx.guys` (Mazal owes her one; door "contractor") and `ctx.misrad` ("building").
-- Money: `simulate(PLAYERS.x)`; `money-benchmark › onpaper`. Tests `onpaperrules`, `onpaper`, `onpapertouch`, `onpaperleaks`.
+- Money: `simulate(PLAYERS.x)`; `money-benchmark › onpaper`. Tests `onpaperrules`, `onpaper`, `onpaperpaths`, `onpapertouch`, `onpaperleaks`.
 
 ## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
 

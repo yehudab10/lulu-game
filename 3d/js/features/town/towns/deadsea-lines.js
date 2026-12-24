@@ -8,8 +8,8 @@ export const LULU = {
 };
 export const GROUP = { from: "EIN KVETCH FLOATERS (41)", emoji: "🧂", color: "#00838F" };
 export const GOSSIP = {
-    enter: ["pink hair at the beach. somebody tell her about the eyes. no. let her learn", "new girl. dry. we give it ten minutes"],
-    leave: ["pink hair left. there is salt on the bench in the shape of her"],
+    enter: ["pink shoes at the beach. somebody tell her about the eyes. no. let her learn", "new girl. dry. we give it ten minutes"],
+    leave: ["pink shoes left. there is salt on the bench in the shape of her"],
     honk: [], cops: [], stopSign: [], crash: [], jack: [], sidewalk: [], geese: [], oneway: [], asp: [], train: [],
 };
 export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
