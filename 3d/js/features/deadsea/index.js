@@ -19,6 +19,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { freeTree } from "../../core/kept.js";
 import { choose } from "../../core/dialog.js";
 import { PIECES, pieceById } from "../clothes/data.js";
+import { freeSkeleton } from "../lulu/person.js";
 import { dress } from "../clothes/wear.js";
 import { SWITCH, TOWN, NAME, ON_CARD, SAY, SWIM } from "./data.js";
 import { ORIGIN, SHORE, SPOTS, STOP, toWorld, toLocal } from "./layout.js";
@@ -32,6 +33,11 @@ export const S = store("deadsea", { floats: 0, stings: 0, best: 0, statues: 0, d
 export const C = { root: null, pieces: [], parts: [], t: 0, err: null, force: {}, swim: false, dry: 0, going: false };
 export const shut = () => (C.force.shut != null ? !!C.force.shut : !!(ctx.il && ctx.il.shabbosIL && (typeof ctx.il.shabbosIL === "function" ? ctx.il.shabbosIL() : ctx.il.shabbosIL)));
 export const today = () => { const d = ctx.il && ctx.il.now ? new Date(ctx.il.now()) : new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** One of the beach's people leaves for good: out of the picture, skeleton and skin given back. */
+export function gone(p) {
+    p.obj.removeFromParent(); try { freeSkeleton(p.obj); } catch (e) { /* */ }
+    p.obj.traverse(o => { if (o.isMesh && o.name === "NpcSkin") { o.material.dispose(); if (o.customDepthMaterial) o.customDepthMaterial.dispose(); } });
+}
 export function solid(x, z, r, kind = "wall") { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null; }
 const _l = { x: 0, z: 0 };
 /** Her place in the beach's frame, on foot here — else null. */

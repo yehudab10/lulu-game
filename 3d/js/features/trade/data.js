@@ -17,6 +17,8 @@ export const GOODS = {
     dates:  { icon: "🌴", name: "a crate of Shmedjool dates", short: "date crate", kg: 4, buy: 70, supply: 10, spoil: 5, brk: 0 },
     silver: { icon: "🥈", name: "a silver-plate candy dish by Ezra Kesef, silversmith", short: "Kesef candy dish", kg: 1, buy: 220, supply: 6, spoil: 0, brk: 0 },
     glass:  { icon: "🏺", name: "a hand-painted vase from Hadar's kiln", short: "Hadar vase", kg: 2, buy: 110, supply: 7, spoil: 0, brk: 0.07 },
+    // (🧂 ci/il-sea: sold by Gershon at the Dead Sea's kiosk, never by Kilo — `sea: true`)
+    mud:    { icon: "🏺", name: "a crate of Dead-ish Sea mud (24 jars)", short: "mud crate", kg: 6, buy: 65, supply: 10, spoil: 0, brk: 0, sea: true },
     // ── home → Israel (slice 2): what the cousins ask for — sold at Glatt Mahal ("if it's not here, you don't need it") ──
     cereal: { icon: "🥣", name: "a case of Frosted Shmakes (12 boxes)", short: "Frosted Shmakes case", kg: 3, buy: 30, supply: 16, spoil: 0, brk: 0, us: true },
     vits:   { icon: "💊", name: "a family jar of Gummy-Vits (the big one)", short: "Gummy-Vits jar", kg: 1, buy: 26, supply: 12, spoil: 0, brk: 0, us: true },
@@ -53,7 +55,7 @@ export const GREEN = { base: 0.17, perBag: 0.02, file: 0.15, heat: 0.15, heatK: 
 //   totals all rise; see 3d/docs/next/ci-trade.md › A)
 export const BUYERS = {
     pinter: { name: "Mr. Pinter", at: "Glatt Mahal", emoji: "🛒", color: "#2E7D32", room: "market", hot: "manager",
-        wants: { halva: 165, puff: 125, zaatar: 115, dates: 190 }, depth: 3, half: 1 },
+        wants: { halva: 165, puff: 125, zaatar: 115, dates: 190, mud: 130 }, depth: 3, half: 1 },
     chef:   { name: "Chef Baruch", at: "the Gevaldik Grill", emoji: "🥩", color: "#6D4C41", room: "wallstGrill", hot: "maitreTalk",
         wants: { zaatar: 145, dates: 200, halva: 150 }, depth: 2, half: 1 },
     faivel: { name: "Faivel", at: "the Gevaldik Grill", emoji: "🤵", color: "#37474F", room: "wallstGrill", hot: "maitreTalk",

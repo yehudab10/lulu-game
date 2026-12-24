@@ -2,6 +2,7 @@
 import { ctx } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { GOODS, STOCK, KIT } from "../shops/data.js";
+import { choose, say as dsay } from "../../core/dialog.js";
 import { FROM } from "../perks/data.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
@@ -14,9 +15,23 @@ for (const [id, g] of Object.entries(D.goods)) GOODS[id] = g;
 STOCK[ID] = { goods: ["dsPop", "dsToast", "il_mud"], special: ["dsPop"] };
 KIT.hours[ID] = { all: "0-6 0-24" }; KIT.keeper[ID] = { buy: D.buy, poor: D.poor, enter: D.hello }; FROM[ID] = D.from;
 
-export function open() {
-    if (!here() || cardOpen() || !ctx.foot.script) return false;
+let busy = false;
+/** 🧳 With a Shlepper of hers (features/trade) he also sells by the crate: into her trade bags, sold at home (Mr. Pinter's cosmetics shelf). */
+async function crates() {
+    const T = ctx.trade && ctx.trade.seller, c = D.crates, o = { emoji: "🏺", color: "#4DB6AC" };
+    for (let k = 0; k < 30; k++) {
+        const i = await choose(D.who, c.q(T.room), [c.crate(T.price("mud")), c.done], o); if (i !== 0) return;
+        const why = T.buy("mud"); if (why) { await dsay(D.who, c[why] || c.away, o); return; }
+        H.toast("🏺 A crate of mud, into your Shlepper", "gold", { prio: 3, key: "tradeBuy" }); await dsay(D.who, c.yes[0], o);
+    }
+}
+export async function open() {
+    if (busy || !here() || cardOpen() || !ctx.foot.script) return false;
     if (shut()) { say(D.closed, 3); return false; }
+    if (ctx.trade && ctx.trade.on && ctx.trade.seller && ctx.trade.seller.bags > 0) {
+        busy = true; let i = 0; try { i = await choose(D.who, D.crates.ask, [D.crates.cold, D.crates.crate(ctx.trade.seller.price("mud")), D.crates.done], { emoji: "🍦", color: "#4DB6AC" }); if (i === 1) await crates(); } finally { busy = false; }
+        if (i !== 0) return false;
+    }
     const lk = toWorld(KIOSK.x, KIOSK.z), ok = ctx.foot.script({
         update(dt, P, F) { if (F.lulu) { F.lulu.face(lk.x, lk.z, dt, 6); F.lulu.update(dt, { walk: 0 }); } return cardTick(P); }, abort() { if (cardOpen()) closeCard(true); } });
     if (!ok) return false;

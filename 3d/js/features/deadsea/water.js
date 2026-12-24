@@ -67,7 +67,7 @@ void main(){
 #include <colorspace_fragment>
 }`,
     });
-    const g = new THREE.PlaneGeometry(1700, 880, 1, 12); g.rotateX(-Math.PI / 2); g.translate(0, 0.06, SHORE - 440);
+    const g = new THREE.PlaneGeometry(1700, 880, 34, 20); g.rotateX(-Math.PI / 2); g.translate(0, 0.06, SHORE - 440);
     W.sea = new THREE.Mesh(g, sea); W.sea.name = "DeadSea_water"; W.sea.matrixAutoUpdate = false; root.add(W.sea);
     // the far shore (at the lens' own place each frame: it is as far off as the sky)
     const hg = new THREE.CylinderGeometry(870, 870, 190, 72, 1, true, Math.PI - 2, 4); hg.translate(0, 75, 0);

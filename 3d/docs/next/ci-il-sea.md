@@ -1,0 +1,16 @@
+# ci/il-sea — the Dead Sea, and an apartment on paper (roadmap 111): plan + hand-over
+
+The owner, 2026-12-24, of the list of ideas: "Tbh I like 6-17. And yes money is allowed to be made there." Shared plan: `ISRAEL2.md`.
+
+## 12 · THE DEAD SEA — done (landing 1)
+What and where: ARCHITECTURE › The Dead Sea, FEATURES › deadsea. Decisions:
+- A stand-alone town, not a room: real sky, evening, friends, foot, the map. Sea at −z so the evening sun lights the hills across the water.
+- One function draws the sky, the hills and the mirror. No second render, 2 draws, the same on LOW.
+- JUMP and ROLL keep their buttons (stand, roll): nothing new to learn, and the thumb already knows where they are.
+- Nobody writes down that the lady with the hat is always right. She's pink, she says "mamele", she's every third voice.
+- The mud on her face is a grey-green clay mask with clean eyes and mouth. It must never read as a skin colour: keep it so.
+- No coins for floating, mud or statues. The way to make money of it is the crate of mud in the suitcase trade (its own appetite at Mr. Pinter's; traderules holds the ceiling).
+Not done: friends see her sit in the water, not lie; they don't see the mud. The regulars are each player's own.
+
+## 11 · AN APARTMENT ON PAPER — next (landing 2)
+Tel Aviv. `features/onpaper/`. See below as it grows.

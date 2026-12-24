@@ -42,13 +42,14 @@ function build(root) {
     }, 1, 1);
     web.colorSpace = THREE.NoColorSpace;
     S.water = buildWater(root, web); S.web = web;
-    const flat = (wd, d, x, z, y, mat, name) => { const g = new THREE.PlaneGeometry(wd, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); return m; };
+    // (in short pieces: a plane this wide in two triangles loses so much depth precision that the grass comes up through the sand — world.js › ground)
+    const flat = (wd, d, x, z, y, mat, name) => { const g = new THREE.PlaneGeometry(wd, d, wd > 100 ? 40 : 1, d > 60 ? 6 : 2); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); return m; };
     // ── the grit, and the crust that is half land and half salt ──
     const grit = tile(256, 256, (g, W, H) => { g.fillStyle = "#D8C3A0"; g.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { const v = R(); g.fillStyle = v < 0.45 ? "rgba(150,118,84,.35)" : v < 0.8 ? "rgba(255,246,228,.5)" : "rgba(116,88,64,.3)"; g.fillRect(R() * W, R() * H, 1 + R() * 2.5, 1 + R() * 2); } }, 420, 10);
-    flat(1700, 42, 0, -26, 0.04, new THREE.MeshStandardMaterial({ map: grit, roughness: 1 }), "DeadSea_grit");
-    flat(1700, 160, 0, 86, 0.012, new THREE.MeshStandardMaterial({ color: "#D8C3A0", roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), "DeadSea_back");
+    flat(1700, 46, 0, -28, 0.04, new THREE.MeshStandardMaterial({ map: grit, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), "DeadSea_grit");
+    flat(1700, 160, 0, 86, 0.012, new THREE.MeshStandardMaterial({ color: "#D8C3A0", roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }), "DeadSea_back");
     const crust = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 128; const g = c.getContext("2d");
-        for (let i = 0; i < 900; i++) { const y = Math.pow(R(), 1.0) * 128, k = 1 - Math.abs(y - 74) / 78, r = 3 + R() * 9; if (R() > k * 0.95) continue; g.fillStyle = `rgba(${246 + R() * 9 | 0},${244 + R() * 9 | 0},${238 + R() * 10 | 0},${0.35 + 0.6 * k})`; g.beginPath(); g.ellipse(R() * 512, y, r * 1.5, r * 0.8, R() * 3, 0, 7); g.fill(); }
+        for (let i = 0; i < 900; i++) { const y = Math.pow(R(), 1.0) * 128, k = Math.max(0, 1 - Math.abs(y - 66) / 56), r = 3 + R() * 9; if (R() > k * 0.95) continue; g.fillStyle = `rgba(${246 + R() * 9 | 0},${244 + R() * 9 | 0},${238 + R() * 10 | 0},${0.35 + 0.6 * k})`; g.beginPath(); g.ellipse(R() * 512, y, r * 1.5, r * 0.8, R() * 3, 0, 7); g.fill(); }
         const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
     const cm = new THREE.MeshStandardMaterial({ map: crust, transparent: true, roughness: 0.75, color: "#EDE6DC", depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
     const cr = flat(720, 8, 0, SHORE + 1.0, 0.085, cm, "DeadSea_crust"); cr.renderOrder = 1;
@@ -156,5 +157,5 @@ function tick(dt, t) {
     S.drops.instanceMatrix.needsUpdate = true;
 }
 export function register() {
-    addPiece("shore", root => { build(root); return { tick, dispose() { S.water.dispose(); S.web.dispose(); SEATS.length = 0; BUMPS.length = 0; FLOW.k = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; Object.assign(S, { M: null, B: null, spill: null, lamps: [], hz: null, drops: null, near: null, water: null, web: null }); } }; });
+    addPiece("shore", root => { build(root); return { tick, dispose() { S.water.dispose(); S.web.dispose(); for (const m of Object.values(S.M || {})) m.dispose(); SEATS.length = 0; BUMPS.length = 0; FLOW.k = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; Object.assign(S, { M: null, B: null, spill: null, lamps: [], hz: null, drops: null, near: null, water: null, web: null }); } }; });
 }

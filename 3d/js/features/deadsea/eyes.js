@@ -18,7 +18,7 @@ import { clean } from "./mud.js";
 
 export const E = { on: false, ph: "", t: 0, x: 0, z: 0, h: 0, sp: 0, open: 1, blinkT: 0, voiceT: 0, vi: 0, told: [], hist: [], bumps: 0, hitT: 0, dripT: 0, last: null, el: null, walk: 0, arm: 0 };
 css("deadsea-eyes", `
-.ds-eyes{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden;opacity:0;transition:opacity .25s}
+.ds-eyes{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
 .ds-eyes.on{opacity:1}
 .ds-eyes i{position:absolute;left:-10%;right:-10%;height:58%;background:linear-gradient(var(--d),#7d3326 0,#a34a35 55%,rgba(206,104,76,.96) 80%,rgba(238,160,124,.0) 100%)}
 .ds-eyes i.u{--d:180deg;top:0;transform-origin:50% 0;border-radius:0 0 50% 50%/0 0 22% 22%}
@@ -30,11 +30,13 @@ css("deadsea-eyes", `
 .ds-voices small{display:block;font-size:.56em;font-weight:600;opacity:.85;color:#fff}
 @keyframes dsv{0%{opacity:0;scale:.7}9%{opacity:1;scale:1.08}16%{scale:1}80%{opacity:1}100%{opacity:0;scale:.98}}
 @media (prefers-reduced-motion:reduce){@keyframes dsv{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}}`);
-function dom(on) {
+function dom(on, now = false) {
     if (on && !E.el) {
         const a = document.createElement("div"); a.className = "ds-eyes" + (tier() === "low" ? "" : " blur"); a.innerHTML = "<b></b><i class='u'></i><i class='l'></i>";
-        const v = document.createElement("div"); v.className = "ds-voices"; document.body.append(a, v); E.el = { a, v, u: a.querySelector(".u"), l: a.querySelector(".l"), b: a.querySelector("b") }; requestAnimationFrame(() => a.classList.add("on"));
-    } else if (!on && E.el) { const { a, v } = E.el; E.el = null; a.classList.remove("on"); setTimeout(() => { a.remove(); v.remove(); }, 300); }
+        // (behind the hearts and the thumb's buttons: those she can always find)
+        const v = document.createElement("div"); v.className = "ds-voices"; const hud = document.getElementById("hud"); if (hud && hud.parentNode) hud.parentNode.insertBefore(a, hud); else document.body.append(a); document.body.append(v);
+        E.el = { a, v, u: a.querySelector(".u"), l: a.querySelector(".l"), b: a.querySelector("b") }; requestAnimationFrame(() => a.classList.add("on"));
+    } else if (!on && E.el) { const { a, v } = E.el; E.el = null; a.classList.remove("on"); const off = () => { a.remove(); v.remove(); }; if (now) off(); else setTimeout(off, 300); }
 }
 /** open 0 = shut tight … 1 = she sees */
 function lids(o) { if (!E.el) return; const k = 1 - o; E.el.u.style.transform = `translateY(${(-100 * (1 - k)).toFixed(1)}%)`; E.el.l.style.transform = `translateY(${(100 * (1 - k)).toFixed(1)}%)`; E.el.b.style.opacity = Math.min(1, k * 1.25).toFixed(2); }
@@ -68,12 +70,12 @@ function voice() {
 export function sting(at) {
     const F = F_(); if (E.on || !F || !ctx.foot.script) return false;
     Object.assign(E, { on: true, ph: "rope", t: 0, x: at.x, z: at.z, h: Math.PI, sp: 0, open: 1, blinkT: 2.4, voiceT: 0.6, vi: 0, told: [], hist: [], histT: 0, bumps: 0, hitT: 0, dripT: 0, walk: 0, arm: 0, auto: false, seed: (S.stings | 0) % 5, landX: Math.max(-46, Math.min(48, at.x)) });
-    const ok = ctx.foot.script({ hand: true, handWord: "", noPickups: true, update, abort: stop });
+    const ok = ctx.foot.script({ hand: true, handWord: "FEEL", noPickups: true, update, abort: stop });
     if (!ok) { E.on = false; return false; }
     S.stings = (S.stings | 0) + 1; saveSoon(); dom(true); say(pick(STING.hit), 3); tone(700, 0.5, "sawtooth", 0.05, 320); emit("deadsea:sting", { ev: "in" });
     return true;
 }
-function stop() { E.on = false; E.ph = ""; FLOW.k = 0; dom(false); H.prompt(""); const F = F_(); if (F && F.lulu) { F.lulu.obj.rotation.x = F.lulu.obj.rotation.z = 0; F.lulu.obj.position.y = 0.05; } }
+function stop(why) { E.on = false; E.ph = ""; FLOW.k = 0; dom(false, !!why); H.prompt(""); const F = F_(); if (F && F.lulu) { F.lulu.obj.rotation.x = F.lulu.obj.rotation.z = 0; F.lulu.obj.position.y = 0.05; } }
 const near = () => Math.hypot(E.x - SHOWER.x, E.z - (SHOWER.z - 0.3));
 function update(dt, P = {}, F) {
     const L = F.lulu; dt = Math.min(dt, 0.05); E.t += dt;
@@ -104,7 +106,7 @@ function update(dt, P = {}, F) {
         if ((E.histT += dt) > 0.5) { E.histT = 0; E.hist.push(way(E.x, E.z, yaw())); if (E.hist.length > 5) E.hist.shift(); }
         if ((E.voiceT -= dt) < 0 && !E.auto) { E.voiceT = 1.35; voice(); }
         const d = near(); if ((E.dripT -= dt) < 0) { E.dripT = 0.55; tone(1250 + 500 * Math.random(), 0.05, "sine", Math.min(0.09, 0.5 / (4 + d * d * 0.12)), 700); }
-        const at = d < K.reach; H.prompt(at ? "✋ " + STING.label.replace("🚿 ", "") : ""); if (F.script) F.script.handWord = at ? "PULL" : "";
+        const at = d < K.reach; H.prompt(at ? "✋ " + STING.label.replace("🚿 ", "") : ""); if (F.script) F.script.handWord = at ? "PULL" : "FEEL";
         if (at && (P.interact || E.auto)) { E.ph = "shower"; E.t = 0; E.took = E.took || 0; FLOW.k = 1; H.prompt(""); tone(420, 0.1, "square", 0.05, 300); E.v0 = E.told.length; if (E.el) E.el.v.textContent = ""; }
         E.took = (E.took || 0) + dt; E.arm = 1;
     } else if (E.ph === "shower") {

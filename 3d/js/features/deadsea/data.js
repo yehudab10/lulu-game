@@ -166,6 +166,8 @@ export const KIOSK = {
     hello: ["Ice, toast, mud. That's the menu. That's also the smell.", "You're wet. Don't lean. …You leaned."],
     buy: ["Enjoy. The salt is included.", "Eat fast. It's thirty-eight degrees. In your hand it's soup."],
     poor: ["No money? The shade is free. That side."],
+    crates: { ask: "Cold, or by the crate?", cold: "Something from the counter", crate: p => `A crate of mud, 24 jars · ${p} 💰`, q: n => `Twenty-four jars, six kilos. I dig it myself. I dig it with a spoon. You have room for ${n} kilos.`,
+        yes: ["There. Don't tip it. If you tip it, it's just a beach."], full: "Your bag is full. Take something out. Not the mud.", poor: "For a crate you need money. For one jar also.", away: "Your bags aren't with you. Mud waits. It's waited so far.", packed: "Your bags came full from America. Sell what's in them first. Then we'll talk mud.", done: "‹ That's all" },
     closed: "Shabbos. The shutter is down and Gershon is in the shade of it.",
 };
 export const HOST = {

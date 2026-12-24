@@ -4,11 +4,10 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
-import { freeSkeleton } from "../lulu/person.js";
 import { say as dsay, choose } from "../../core/dialog.js";
 import { tone } from "../interiors/fx.js";
 import { FLOATERS, CLUES, CLUE } from "./data.js";
-import { S, addPiece, pick, today, shut } from "./index.js";
+import { S, addPiece, pick, today, shut, gone } from "./index.js";
 import { toWorld } from "./layout.js";
 import * as PH from "./physics.js";
 import { lay } from "./pose.js";
@@ -75,7 +74,7 @@ export function register() {
                 f.p.update(dt, { walk: 0, idle: false }); lay(f.p, w.x, w.z, B, { read: f.def.paper ? 1 : 0, t: B.t });
                 if ((f.ripT -= dt * (0.3 + Math.hypot(B.vx, B.vz) * 2)) < 0) { f.ripT = 1.6; if (her && Math.hypot(her.x - B.x, her.z - B.z) < 22) rip(w.x, w.z, 0.35); }
             }
-        }, dispose() { for (const f of L.list) { f.p.obj.removeFromParent(); try { freeSkeleton(f.p.obj); } catch (e) { /* */ } } L.list = []; for (const o of own) o.dispose(); } };
+        }, dispose() { for (const f of L.list) { gone(f.p); } L.list = []; for (const o of own) o.dispose(); } };
     });
 }
 export const peopleDebug = { L, chapter };

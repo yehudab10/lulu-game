@@ -10,10 +10,9 @@ import * as H from "../../hud.js";
 import { input } from "../../input.js";
 import { tone } from "../interiors/fx.js";
 import { spawnPerson } from "../../core/people.js";
-import { freeSkeleton } from "../lulu/person.js";
 import { MUDN as K, MUD, KIOSK } from "./data.js";
 import { MUD as PIT, SHOWER, toWorld } from "./layout.js";
-import { S, addPiece, herLocal, F_, say, pick, tier, here, shut, today, swim, C } from "./index.js";
+import { S, addPiece, herLocal, F_, say, pick, tier, here, shut, today, swim, C, gone } from "./index.js";
 import { FLOW } from "./shore.js";
 import { limb } from "./pose.js";
 
@@ -173,7 +172,7 @@ export function register() {
     addPiece("mud", () => {
         const LOOK = [["npcMan", { Top: "#FF7043", Bottom: "#EFEBE9", Hair: "#8D6E63" }, [-14, -13], 0.5], ["npcWoman", { Shirt: "#7E57C2", Skirt: "#37474F", Hair: "#5D4037" }, [-9, -12], 2.4], ["npcMan", { Top: "#26A69A", Bottom: "#5D4037", Hair: "#212121" }, [-24, -12], -1.6]];
         M.view = []; if (!shut()) for (const [key, colors, home, a] of LOOK) { let p = null; try { p = spawnPerson(key, { colors }); } catch (e) { continue; } if (!p) continue; p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; }); ctx.scene.add(p.obj); M.view.push({ p, x: home[0], z: home[1], home, a, mode: "home", cool: 0, runT: 0, jump: 0 }); }
-        return { tick, dispose() { if (M.on) end(); M.cov.fill(0); M.dry = 0; M.drying = false; overlay(false); for (const m of Object.values(MATS)) m.dispose(); MATS = {}; for (const v of M.view) { v.p.obj.removeFromParent(); try { freeSkeleton(v.p.obj); } catch (e) { /* */ } } M.view = []; } };
+        return { tick, dispose() { if (M.on) end(); M.cov.fill(0); M.dry = 0; M.drying = false; overlay(false); for (const m of Object.values(MATS)) m.dispose(); MATS = {}; for (const v of M.view) { gone(v.p); } M.view = []; } };
     });
     const f = ctx.foot; if (!f || !f.addSpot) return;
     if (f.bounds && f.bounds.slow) f.bounds.slow.push(slow);
