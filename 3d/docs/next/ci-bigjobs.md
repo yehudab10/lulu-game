@@ -53,4 +53,12 @@ Up to +40 % on an ordinary job, only while she keeps treating them well. No menu
 - Not drawn for other players: the trailer with the piano, the pages in the wind (code-built, `showMine` wants a model).
 - Pictures: `node scripts/looktest/bigjobs.js side|up <dir> <stairs|door|pivot|dark|hoist|teachers[,line|all]|pages|reader|printer|shopfront|wedding|tow|strap|kitchen|stairsdoor> [tier]`.
 
-**Next: landing B** (regulars).
+**Landing B is built, ON** (2026-12-24; `features/regulars/`, `?regulars=0` off): six people, five chapters each.
+
+- They hang on the events the jobs already send (`hustle:end`, `earn:job`): no job, no pay and no slope was changed.
+- A tip is 10 to 40 % of what the job paid; the same person needs something again after 35 minutes of play (25 with a cousin).
+- The money table's best mixed player with A and B in: 3,498 → 3,735 at 1 h a day (+6.8 %), 3,268 → 3,497 at 2 h (+7.0 %), 3,061 → 3,241 at
+  4 h (+5.9 %). `moneybench` now fails past +15 %. An hour of nothing but cab fares: +20 % careful, +6 % careless, +4 % lazy.
+- On the street they come before the parked car next to them (`first`), so they stand by the shop fronts, away from doors.
+
+**Ideas left:** a third telling of each big job · regulars in Lakewood · the trailer and the pages drawn for people near her.

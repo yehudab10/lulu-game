@@ -2,7 +2,7 @@
 const path = require("path"), lib = require("./lib.js");
 (async () => {
   const [shape = "side", out = ".", what = "stairs", tier = "medium"] = process.argv.slice(2), up = shape === "up", W = new Set(what.split(","));
-  const v = await lib.open({ quality: tier, viewport: up ? { width: 390, height: 844 } : { width: 844, height: 390 }, scale: 1, touch: true, enable: "town,foot,interiors,bigjobs,lulu,pins,phone,homes,coney,coneypark,manhattan,gala,atmos,life" });
+  const v = await lib.open({ quality: tier, viewport: up ? { width: 390, height: 844 } : { width: 844, height: 390 }, scale: 1, touch: true, enable: "town,foot,interiors,bigjobs,regulars,lulu,pins,phone,homes,coney,coneypark,manhattan,gala,atmos,life" });
   const { page, g, L, frames, until } = v, D = "ctx.bigjobs.debug", t0 = Date.now();
   const snap = async n => { await page.screenshot({ type: "jpeg", quality: 82, path: path.join(out, `bj-${n}-${shape}.jpg`) }); console.log(n, Math.round((Date.now() - t0) / 1000) + "s"); };
   const tap = async (n = 0) => { await L(`(() => { const o = document.querySelectorAll("#dialog .opt"); if (o.length) o[Math.min(${n}, o.length - 1)].click(); else document.getElementById("dialog").click(); return 1; })()`); await frames(5); };
@@ -57,6 +57,11 @@ const path = require("path"), lib = require("./lib.js");
       if (W.has("strap")) { await g(`(${D}.take("piano"), 1)`); const c = await g(`(() => { const P = ctx.town.plan.world(97, 243); return [P.x, P.z]; })()`); await at(c[0], c[1], 0); await until(`__lulu3d.${D}.TOW.g`, "trailer", 30000); const T = await g(`(() => { const T = ${D}.TOW, k = ${D}.PARTS.piano.piano_.kerb; return { x: T.x, z: T.z, h: T.h, ox: k.ox, oz: k.oz }; })()`); await g(`(Object.assign(ctx.bigjobs.job, { step: "load", tied: [true, true, false, false] }), 1)`); await at(T.x + T.ox * 5.2 - Math.sin(T.h) * 3, T.z + T.oz * 5.2 - Math.cos(T.h) * 3, Math.atan2(-T.ox + Math.sin(T.h) * 0.5, -T.oz + Math.cos(T.h) * 0.5)); await frames(40); await snap("strap"); }
       if (W.has("kitchen")) { await g(`(${D}.take("wedding"), Object.assign(ctx.bigjobs.job.got, { sweet: "arms" }), 1)`); const c = await g(`(() => { const P = ctx.town.plan, p = P.world(115, -53.5); return [p.x, p.z, P.wh(2.5)]; })()`); await at(...c); await frames(40); await snap("kitchen"); }
       if (W.has("stairsdoor")) { await g(`(${D}.take("piano"), Object.assign(ctx.bigjobs.job, { step: "up" }), 1)`); const c = await g(`(() => { const P = ctx.town.plan, p = P.world(-27.5, -52); return [p.x, p.z, P.wh(0.35)]; })()`); await at(...c); await frames(40); await snap("stairsdoor"); }
+    }
+    if (W.has("regulars")) {
+      const R = "ctx.regulars.debug", P = await L(`import("/3d/js/features/regulars/data.js").then(m => Object.entries(m.PEOPLE).map(([id, p]) => [id, p.at.local, p.at.face]))`); await lib.toMidwood(v, ["Avenue J", 200, 1.75]); await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true }), ${R}.F.holy = false, ${R}.days(1), 1)`);
+      await g(`(() => { for (const id in ${R}.PEOPLE) ${R}.S.who[id] = Object.assign(${R}.R.blank(), { met: 1, jobs: 2, ch: 1 }); return 1; })()`); for (const [id, [x, z], [, nz]] of P) { await g(`(() => { const P = ctx.town.plan, w = P.world(${x + 0.9}, ${z + nz * 2.0}), F = ctx.foot.debug.F, a = P.wh(${nz > 0 ? Math.PI + 0.45 : 0.45}); F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = F.h = F.camYaw = a; ctx.cam.free.yaw = a; ctx.cam.snap(); return 1; })()`); await frames(24); await snap("reg-" + id); }
+      await g(`(ctx.foot.spots().find(s => s.id === "regular:zucker").act(), 1)`); await until(`document.querySelectorAll("#dialog .opt").length`, "asks", 20000); await frames(20); await snap("reg-ask"); console.log("err", await g(`${R}.err()`));
     }
   } catch (e) { console.log("FAILED", e.message); await snap("failed").catch(() => 0); }
   console.log("err", await g(`${D}.err()`), v.errors.slice(0, 4)); await v.close();

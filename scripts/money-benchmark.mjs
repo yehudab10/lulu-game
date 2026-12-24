@@ -25,6 +25,8 @@ import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
 import * as BIG from "../3d/js/features/bigjobs/rules.js";
+import * as REG from "../3d/js/features/regulars/rules.js";
+import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
 import { PEN } from "../3d/js/features/farm/data.js";
 import * as SD from "../3d/js/features/homes/safes-data.js";
 import * as HD from "../3d/js/features/heist/data.js";
@@ -251,15 +253,18 @@ export function sideJobs() {
 // ── 🏆 THE BEST MIXED PLAYER: `hours` played hours in one real day, every minute on the best thing left — the excellent route
 //    (5 machines + the cart, its minutes an hour), earn's best jobs as they thin, the career's shifts, and (after) a careful
 //    crook's week of jobs, one bank job a week (the bank remembers), each with its days of lying low. → coins a played hour
-export function mixedDay(crooked, route, hours = 1) {
+//    regulars: true = old friends (features/regulars) tip her 40 % on a job of their kind, each as often as they need something
+const REG_KIND = { delivery: "box", valet: "valet", shift: "shift", ride: "ride" };
+export function mixedDay(crooked, route, hours = 1, regulars = false) {
     const P = PLAYER.excellent, st = { n: {} };
     let mins = 60 * hours - route.min * hours, coins = route.coins * hours;
-    const crook = (crooked || []).slice();
+    const crook = (crooked || []).slice(), left = Object.values(REGULARS).map(p => ({ kinds: p.kinds, n: Math.ceil(hours * 3600 / REG.TUNE.cousin) }));
     while (mins > 0) {
         let best = null;
         for (const k of P.kinds) { const m = PACE.earn[k], pay = Math.max(1, Math.round(band(JOBS[k].pay, 1) * multOf(k, st))); if (!best || pay / m > best.pay / best.m) best = { k, m, pay }; }
         for (const c of crook) if (c.perDay > 0 && c.coins / c.mins > best.pay / best.m) best = { c, m: c.mins * c.perDay, pay: c.coins * c.perDay };
-        const f = Math.min(1, mins / best.m); coins += best.pay * f; mins -= best.m;
+        const f = Math.min(1, mins / best.m), friend = regulars && best.k ? left.find(p => p.n > 0 && p.kinds.includes(REG_KIND[best.k])) : null; coins += best.pay * f; mins -= best.m;
+        if (friend) { friend.n--; coins += best.pay * f * REG.TUNE.tip[3]; }
         if (best.c) crook.splice(crook.indexOf(best.c), 1); else st.n[best.k] = (st.n[best.k] || 0) + 1;
     }
     return coins / hours;
@@ -447,7 +452,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         const crookWeek = crooked.filter(c => !c.old && c.careful > 0 && !/envelope|atm|^truck/.test(c.job) && !/classic|quiet/.test(c.job) && c.size !== "wash" && c.group !== "careers").map(c => ({ coins: c.careful, mins: c.mins, perDay: 1 / c.days }));
         { const t = crooked.find(c => c.job === "truck"); if (t) crookWeek.push({ coins: t.careful, mins: t.mins, perDay: 1 / t.days }); }
         const rt = { coins: R.all.perHour, min: R.all.minPerHour };
-        const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)) }));
+        const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)), ...(() => { let q = 104729; const y = BIG.simYear("careful", 4000, () => (q = (q * 16807) % 2147483647) / 2147483647), big = { coins: y.perJob, mins: y.minsPerJob, perDay: y.jobs / 4000 }; return { big: Math.round(mixedDay(crookWeek.concat([big]), rt, h)), reg: Math.round(mixedDay(crookWeek.concat([big]), rt, h, true)) }; })() }));
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
         return { rows, curves, floors, crooked, side, mixed, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
@@ -474,6 +479,7 @@ export function violations(B) {
     // pen: it grows) and the open mic (paid in being known too, and broadwayrules / comedy hold a perfect hour of it under an honest one) ≥ half
     for (const j of B.side || []) if (j.tag === "honest" && j.perHour < (j.group === "comedy" ? 0.5 : 0.85) * B.bar) v.push({ rule: "honest but thin", line: `${j.group} › ${j.line}`, n: j.perHour, bar: B.bar });
     for (const r of B.rows) if (/^(route|playershops|farm)$/.test(r.group) && /^(decent|any)$/.test(r.who) && r.mins > 0 && r.perHour * 60 / r.mins < 0.5 * B.bar) v.push({ rule: "honest but thin", line: `${r.group} › ${r.line}`, n: Math.round(r.perHour * 60 / r.mins), bar: B.bar });
+    for (const m of B.mixed || []) if (m.reg > m.crook * 1.15) v.push({ rule: "the big jobs + the regulars raise the best mixed player by more than 15 %", line: `${m.hours} h a day`, n: m.reg, bar: m.crook });
     for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
     return v;
 }
@@ -521,6 +527,7 @@ function print(A, Bk) {
     for (const c of A.crooked || []) { const bad = crookedBand(c, A.bar), q = x => (x == null ? "—" : Math.round(x)); console.log(c.old ? `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins || 60, 5)}${pad(Math.round((c.mins || 60) * A.bar / 60), 8)}${pad(c.clean, 7)}${pad(q(c.once), 7)}   (${c.old}: 12 in a row ${q(c.farm)})  ${c.bust}${bad.length ? "  ✗" : ""}` : `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins, 5)}${pad(q(c.honest), 8)}${pad(q(c.clean), 7)}${pad(q(c.once), 7)}${pad(q(c.careful), 9)}${pad(q(c.careless), 9)}${pad(q(c.reckless), 9)}  ${c.bust}${bad.length ? "  ✗ " + bad[0] : ""}`); }
     console.log("\nTHE BEST MIXED PLAYER (excellent route + cart + the best jobs, coins a played hour; honest only → with a careful crook's week):");
     for (const m of A.mixed) console.log(`   ${m.hours} played h a real day: ${m.honest} → ${m.crook} (+${Math.round((m.crook / m.honest - 1) * 100)} %)`);
+    console.log("   …with the big jobs, and then the regulars too (roadmap 104; 10 to 15 % more at most):"); for (const m of A.mixed) console.log(`   ${m.hours} h: ${m.crook} → ${m.big} → ${m.reg} (+${((m.reg / m.crook - 1) * 100).toFixed(1)} %)`);
     console.log("\ncurves (golden rule 14 › More never makes less):");
     A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
     for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {
