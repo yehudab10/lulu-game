@@ -55,7 +55,15 @@ export function quietShoes(hex) {
 export const CREW = { slow: 0.42, pressed: 24, line: 26, penny: 4.4, spill: 9, beat: 0.95, good: 0.22, ask: 7, drawer: 0.4 };
 /** Everybody's word about who is taken care of, put together: the latest "until" wins (s on the crew's clock). maps: [{ id: until }] → { id: until } */
 export const mergeBusy = maps => { const o = {}; for (const m of maps) for (const k in m || {}) if (Number.isFinite(m[k]) && m[k] > (o[k] || 0)) o[k] = m[k]; return o; };
-const KEYS = { teller: "t", line0: "a", line1: "b", line2: "c", guard: "g", camera: "m" }, NAMES = Object.fromEntries(Object.entries(KEYS).map(([a, b]) => [b, a]));
+const KEYS = { teller: "t", line0: "a", line1: "b", line2: "c", guard: "g", camera: "m", door: "d" }, NAMES = Object.fromEntries(Object.entries(KEYS).map(([a, b]) => [b, a]));
 /** → "t2f.a31": who, until when (whole seconds, base 36). Only what is still going on. */
 export const packBusy = (m, t) => Object.keys(m).filter(k => KEYS[k] && m[k] > t).map(k => KEYS[k] + Math.min(46655, Math.round(m[k])).toString(36)).join(".");
-export function unpackBusy(s, t, most = 90) { const o = {}; if (typeof s !== "string" || s.length > 60) return o; for (const x of s.split(".")) { const m = /^([tabcgm])([0-9a-z]{1,3})$/.exec(x); if (m) o[NAMES[m[1]]] = Math.min(t + most, parseInt(m[2], 36)); } return o; }
+export function unpackBusy(s, t, most = 90) { const o = {}; if (typeof s !== "string" || s.length > 60) return o; for (const x of s.split(".")) { const m = /^([tabcgmd])([0-9a-z]{1,3})$/.exec(x); if (m) o[NAMES[m[1]]] = Math.min(t + most, parseInt(m[2], 36)); } return o; }
+// the door and the wheel (slice b): who comes when is a pure function of the job's id and the crew's clock, so every screen sees the same people
+/** come: somebody wants in every so often (s) · turn: how long after they step in it's decided · stay: how long they look round when nobody stopped them · hold: what one good word at the door keeps shut (s) ·
+ *  cop: one visit, when and how long he looks · copEye: how much more the vault is worth to him · maid: Malka at the kerb: first, every, how long she gives · back / away: m from the bank's door */
+export const DOORS = { first: 9, come: 15, turn: 2.6, stay: 26, hold: 5.2, cop: [30, 14], look: 9, short: 2.4, copEye: 0.11, maid: { first: 12, every: 30, wait: 9, away: 45, fine: 10 } };
+const d01 = (id, n) => { let h = Math.imul((id | 0) ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(n + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+/** The n-th customer steps in at (s). */ export const comesAt = (id, n) => DOORS.first + n * DOORS.come + d01(id, n) * 5;
+/** The policeman puts his head in at (s). */ export const copAt = id => DOORS.cop[0] + d01(id, 77) * DOORS.cop[1];
+/** Malka's n-th round (s). */ export const maidAt = (id, n) => DOORS.maid.first + n * DOORS.maid.every + d01(id, 40 + n) * 6;
