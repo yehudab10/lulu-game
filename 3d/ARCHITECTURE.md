@@ -7877,6 +7877,7 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
   two springs `N.A` / `N.B` in the plane in front of him, u right / v up in metres). Each thing to do is one `rt.runMode`; dialogs run between them. Filming: `ctx.bossnap.debug.play(rt, co)`, `asleep(co)`, `S.co = {}`.
 - **For two** (tests with two pages: `drlulupals`, `bossnaptwo`, `bossnapleft`; `scripts/lib/drlulupair.js`). Both games keep each player's own copy of the room and send only what the other can't work out: `pal.js` the face's twenty
   letters; `duo.js` two hands, a step number, a count of coughs / nods, a digit a decision. `play.js › meet()` is the only waiting: both reach the step, or one is gone (5 s without a word) and `DUO.both()` is true from then on.
+- **Lulu's own face** (`drlulu/mine.js`): `ctx.drlulu.mine(face, { mins, rows })`. `face.js › wear` knows her three figures: the one-mesh Doll (`doll.own(fn)`: her own copy of the geometry, bent where a point IS, tag `hers`, because her eyes and mouth are let into the head), the skinned rig (by material), the plain one. It goes out as `d.dm` (strangers) and `d.x.dm` (friends). In a talk a person with `cheat` (rad) turns that much more toward the lens (`core/talkcam.js`): the walkers do, their face is the point.
 - `ctx.drlulu.debug`: pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
 
 ## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)

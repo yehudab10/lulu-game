@@ -423,13 +423,13 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
-        // 🩺 Dr. Lulu (roadmap 115): an hour of faces by her own hands (drlulu/rules.js › PLAYERS), over three hours in a row; a face ≈ 75 s with the talking (an estimate)
+        // 🩺 Dr. Lulu (roadmap 115): an hour of faces by her own hands (drlulu/rules.js › PLAYERS), over three hours in a row; a face ≈ 45 s with the talking (measured: tests3d/drlulupace)
         {
             const DR = Object.fromEntries(Object.entries(DRL.PLAYERS).map(([k, p]) => [k, DRL.simulate(p, { hours: 3, careers: 120 })])), day = DRL.simulate(DRL.PLAYERS.careful, { hours: 8, careers: 40 }).per;
             row("drlulu", "faces out of clay, good hands, an hour", "careful", DR.careful.per, 0, 60, "none, if the doors shut when the ruler comes", "sim:drlulu/rules.PLAYERS"); row("drlulu", "…eight hours of it (the town fills up with faces)", "careful", day, 0, 60, "the same", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, so-so hands, a second pair of eyebrows for everybody", "decent", DR.careless.per, 0, 60, "the Board, the customers", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, watery clay, four pairs of eyebrows", "crooked", DR.greedy.per, 0, 60, `a bust: ${Math.round(DR.greedy.bust)}`, "sim:drlulu/rules.PLAYERS");
         }
-        // 💤 the boss's nap (roadmap 115): an envelope a boss, three bosses, each every four real days (bossnap/rules.js › T.pay): ~8 min
-        row("bossnap", "a sleeping boss's meeting, done well (three bosses, each every 4 days)", "careful", NAP.T.pay.love, 3 / NAP.T.days, 8, "found out: nothing, and the company's name", "bossnap/rules.T.pay");
+        // 💤 the boss's nap (roadmap 115): an envelope a boss, three bosses, each every four real days (bossnap/rules.js › T.pay, T.mins: measured)
+        row("bossnap", "a sleeping boss's meeting, done well (three bosses, each every 4 days)", "careful", NAP.T.pay.love, 3 / NAP.T.days, NAP.T.mins, "found out: nothing, and the company's name", "bossnap/rules.T.pay");
         // 💎 Karatnik's two crooked roads (roadmap 97; jewels/rules.js › crook + PLAY): the coat's glass passed as real, a piece out of his case.
         //  CROOK_MINS: the way there, the look, the counter and Velvel's shack: an estimate, not a stopwatch
         for (const [road, job, bust] of [["glass", "the coat's glass, sold as real", `the glass; a fine up to ${JWR.N.pass.max}; he remembers`], ["case", "a piece out of the jeweler's case", `the piece + ${JWR.N.lift.fine} in court (a lawyer brings some back) + his door`]]) {
