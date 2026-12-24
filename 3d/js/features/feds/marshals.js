@@ -32,8 +32,10 @@ export function marshalTick(sec) {
 }
 // ── he's already there ──
 function plate(p, col) { const k = new Kit(); k.cyl(0.15, 0.11, 0.025, "#FAFAFA", 0, 0, 0, {}, 16); k.box(0.13, 0.05, 0.1, col, 0, 0.035, 0); const o = k.build("feds_plate"), a = p.limbs && p.limbs.Arm_L; if (a) { o.position.set(0, -0.52, 0.12); a.add(o); } return o; }
+/** This is between grown-ups: whoever is a child in the room isn't there today. */
+function noKids(rt) { for (const o of rt.people) if (/kid|child|boy|girl/i.test(`${o.p.key || ""} ${o.id} ${o.name}`)) { o.p.obj.visible = false; o.collide = false; o.gone = true; } }
 async function sit(id) {
-    const P = PLACES[id], rt = current(); if (!P || !rt || rt.def.id !== id) return; await ensureModels(["npcMan", "npcWoman"]); if (rt.disposed || current() !== rt || !models.npcMan || X.who) return;
+    const P = PLACES[id], rt = current(); if (!P || !rt || rt.def.id !== id) return; if (!P.home) noKids(rt); await ensureModels(["npcMan", "npcWoman"]); if (rt.disposed || current() !== rt || !models.npcMan || X.who) return;
     const ima = P.home && rt.byId && rt.byId.ima, door = rt.spots.door || { x: 0, z: 0 }, b = rt.bounds || { x0: -4, x1: 4, z0: -4, z1: 4 };
     // (at Ima's: by the stove. Anywhere else: ahead of her as she walks in, a step to the side, where the first look falls, and away from whoever is in line: this is between grown-ups)
     const me = rt.lulu && rt.lulu.obj ? rt.lulu.obj.position : door; let at = ima ? placeNear(rt, { x: ima.home.x + 0.9, z: ima.home.z + 1.2 }) : null;
