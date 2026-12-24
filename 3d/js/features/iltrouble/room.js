@@ -92,7 +92,7 @@ function build(rt) {
     rt.hot({ id: "backdoor", x: AT.back.x, z: AT.back.z - 0.6, r: 0.85, label: () => (inCake(rt) ? "Slip out" : "The back door"), action: q => (inCake(q) ? q.data.slip && q.data.slip() : q.bubble(held() ? "Everybody in the room just looked at me. EVERYBODY. The plant looked at me." : "Locked. There's a note: \"we know\".", q.lulu.obj, 3)) });
     rt.hot({ id: "seeds", x: 2.3, z: 1.1, r: 0.7, label: "Sunflower seeds", enabled: r => !inCake(r), action: async q => { q.lulu.act && q.lulu.act("eat"); tone(1800, 0.03, "square", 0.05); await q.wait(0.9); tone(1500, 0.03, "square", 0.05); q.bubble(pick(SEEDS), q.byId.miz.p.obj, 4.2); } });
     // the room's own small life
-    rt.every(9, 17, q => { if (q.busy || q.mode || inCake(q) || ctx.dialogOpen) return; const c = q.byId.clerk.p; if (c.act) c.act("write"); for (let i = 0; i < 6; i++) tone(1300 + Math.random() * 300, 0.02, "square", 0.025, 0, i * 0.11); if (Math.random() < 0.4) q.bubble(pick(["…and one for the cabinet.", "…and one for the OTHER cabinet.", "How do you spell \"allegedly\"? Three times?"]), c.obj, 2.8); }, { first: 5, mine: true });
+    rt.every(9, 17, q => { if (q.busy || q.mode || inCake(q) || ctx.dialogOpen || shabbos()) return; const c = q.byId.clerk.p; if (c.act) c.act("write"); for (let i = 0; i < 6; i++) tone(1300 + Math.random() * 300, 0.02, "square", 0.025, 0, i * 0.11); if (Math.random() < 0.4) q.bubble(pick(["…and one for the cabinet.", "…and one for the OTHER cabinet.", "How do you spell \"allegedly\"? Three times?"]), c.obj, 2.8); }, { first: 5, mine: true });
 }
 async function visit(rt) {
     const o = { emoji: MIZ.emoji, color: MIZ.color, person: rt.byId.miz };

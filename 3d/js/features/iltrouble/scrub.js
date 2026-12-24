@@ -77,7 +77,7 @@ export function start() {
             H.prompt(sc.done || sc.slide ? "" : sc.wet < 0.3 ? `${glyph("interact")} Dip the brush` : sc.i === 0 && sc.total < 1.2 && S.n < 3 ? (input.device === "touch" ? "Scrub it with your finger" : `${glyph("move")} Scrub`) : "");
             if (P.back && sc.t > 0.5) { quit("left"); return false; } return true;
         },
-        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 3.3 : 2.75; from.set(p.x + p.nx * b, tall ? 1.95 : 1.6, p.z + p.nz * b); look.set(p.x, tall ? 0.62 : 0.72, p.z); ctx.cam.cinematic(from, look, dt, 5, tall ? 54 : 44); return true; },
+        camera(dt) { const tall = ctx.camera.aspect < 1, b = tall ? 3.1 : 2.3; from.set(p.x + p.nx * b, tall ? 1.95 : 1.6, p.z + p.nz * b); look.set(p.x, tall ? 0.62 : 0.72, p.z); ctx.cam.cinematic(from, look, dt, 5, tall ? 54 : 44); return true; },
         abort() { if (G.sc) quit("abort"); },
     });
     if (!ok) quit("no"); return ok;
