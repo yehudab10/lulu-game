@@ -146,6 +146,8 @@ function finish(T, late) {
     const mine = T.tally.helped(ME), people = T.tally.helpers().map(u => ({ uid: u, me: u === ME, name: u === ME ? "" : nameOf(T.key, u) || T.names.get(u) || "Somebody", w: +T.tally.of(u).toFixed(1) })), r = { id: T.id, kind: T.kind, mine, n: Math.max(people.length, 1), people, late: !!late, figures: BODY.drawn(T.key) };
     if (V.me && V.me.T === T) leave("done", true); try { if (T.o.done) T.o.done(r); } catch (e) { console.error("[hands] done " + T.id, e); } emit("hands:done", r);
 }
+/** The room's note says it's done (moments.js) before the end itself got here: somebody who has her hands in it was there, not late. → was it still going, with her in it */
+const endIf = id => { const T = THINGS.get(String(id)); if (!T || T.over || !T.tally.helped(ME)) return false; finish(T, false); return true; };
 N.onEnd = key => { for (const T of THINGS.values()) if (T.key === key && !T.over) finish(T, false); };
 
 // ── every frame: who's at it, how far it is, everybody at her corner ──
@@ -157,7 +159,7 @@ function tick(dt) {
     for (const T of [...THINGS.values()]) {
         if (T.o.rt && T.o.rt.disposed) { T.rm = null; shut(T); continue; }
         if (T.want > 0) { T.want -= dt; if (join(T)) T.want = 0; }          // (a room is busy until its ✋ is over: she takes hold right after)
-        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) finish(T, false);
+        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) { if (T.tally.helped(ME) && !on.some(h => h.uid < ME && T.tally.helped(h.uid))) sayEnd(T.key); finish(T, false); }          // (the last pull came over the wire: one of those still at it says it's done)
         const goal = T.over ? 1 : T.tally.p; T.p += (goal - T.p) * Math.min(1, dt * (T.over ? 3.5 : 2.2)); if (goal - T.p < 0.0005) T.p = goal; T.pose = poseAt(T.o, T.p);
         _hands.length = 0; const me = V.me && V.me.T === T ? V.me : null; if (me) _hands.push({ uid: ME, me: true, name: "", grip: me.grip, q: T.kind === "carry" ? Math.min(1, me.lvl) * 9 : me.q });
         if (!T.over) for (const h of on) { if (h.grip >= T.max) continue; const g = _hands.some(x => x.grip === h.grip) || on.some(x => x !== h && x.grip === h.grip && x.uid < h.uid) ? R.gripFor(h.uid, h.grip, on.filter(x => x !== h).concat(me ? [{ uid: ME, grip: me.grip }] : []), T.max) : h.grip; if (g >= 0) _hands.push({ uid: h.uid, me: false, name: h.name, grip: g, q: h.q, mp: h.mp, pt: h.pt, rid: h.rid }); }
@@ -170,7 +172,7 @@ hook("tick", dt => { if (!live() || ctx.paused) return; tick(dt || 1 / 60); }, -
 on("title", () => { for (const T of [...THINGS.values()]) shut(T); });
 
 ctx.hands = {
-    get on() { return live(); }, open, get: id => { const T = THINGS.get(String(id)); return T ? T.handle : null; }, wire: () => (live() ? wireNow() : null), clock,
+    get on() { return live(); }, open, get: id => { const T = THINGS.get(String(id)); return T ? T.handle : null; }, wire: () => (live() ? wireNow() : null), clock, endIf,
     /** She lets go of whatever it is. */ let: () => leave("asked", true), get busy() { return V.me ? V.me.T.id : null; },
     debug: { pilot: q => { V.pilot = q; return true; }, V, N, ME, R, THINGS, HUD: HUD.debug, SWITCH, join: (id, i) => { const T = THINGS.get(id); return T ? join(T, i) : false; } },
 };

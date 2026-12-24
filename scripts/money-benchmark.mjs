@@ -67,6 +67,7 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as OIR from "../3d/js/features/oneinch/rules.js";
 import * as NAP from "../3d/js/features/bossnap/rules.js";
 import * as DRL from "../3d/js/features/drlulu/rules.js";
 import * as VAN from "../3d/js/features/vanish/rules.js";
@@ -378,6 +379,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             for (const who of WHO3) L[who] = HR.simulate({ plan: plan.id, who, jobs: 20, careers: 1500, seed: 22 }).per;
             row("heist", `the bank job (${plan.id}), played well — one a week, a job on average`, "careful", L.careful, 0, HD.CHASE.mins, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★ (less once it's cased); on file till it goes cold; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
             three({ group: "heist", job: `the bank job (${plan.id})`, size: "big", mins: HD.CHASE.mins, days: HD.CHASE.days, clean: once.maxClean, once: once.firstJob, ...L, bust: `half of what's on file + ${HD.HEIST.fine} (a lawyer brings some back) + the camp on a jail verdict`, src: "sim:heist/rules.simulate" });
+        }
+        // 📏 one inch a night (features/oneinch): one house, once in a save: what she saves on the deed, less the evenings he saw her
+        {
+            const O = OIR.three(600), c = O.careful, u = O.careful.mins;
+            for (const k of ["careful", "careless", "reckless"]) row("oneinch", `Mr. Grubman's house, ${k}: ${O[k].nights} nights (once in a save)`, k === "careful" ? k : "crooked", O[k].coins, 0, O[k].mins, "he knows: no deed; seen = the court's", "sim:oneinch/rules.three");
+            three({ group: "oneinch", job: "an inch a night, one house", size: "evening", mins: Math.round(u), days: Math.round(c.nights), clean: OIR.saving(9000), once: c.coins, careful: c.coins, careless: O.careless.coins, reckless: O.reckless.coins, bust: "no deed, a truce, and what the court takes", src: "sim:oneinch/rules.three" });
         }
         // 📄 an apartment on paper (features/onpaper, Tel Aviv): one building after another by its own three buyers ("greedy" = our reckless); a floor a real day at most
         {

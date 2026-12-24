@@ -13,6 +13,7 @@ import { S, F, V, LOG, live, holy, fill, text, log, oops, roll, saveSoon } from 
 import * as Street from "./street.js";
 import * as Room from "./room.js";
 import * as After from "./after.js";
+import * as Pair from "./pair.js";
 
 Street.A.enter = Room.enter; Street.A.settle = After.settle; Street.A.clue = After.clue;
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
@@ -21,16 +22,16 @@ export function newDay(d = today()) {
     if (S.day === d) return; if (S.day != null) S.played++; S.day = d; const o = S.offer; if (o && !holy()) { const old = S.played - o.day, p = CORNERS[o.corner % CORNERS.length].name; if (old >= TUNE.waits) { S.offer = null; S.next = S.played + 1; text(TEXT.from, TEXT.emoji, TEXT.color, TEXT.gone); log("gone", { c: o.c }); } else if (old === 1 && !o.met) text(TEXT.from, TEXT.emoji, TEXT.color, fill(TEXT.late, { p })); } After.day(); saveSoon();
 }
 function clock(dt) { if (!live() || ctx.paused || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return; newDay(); S.mins += dt / 60; if (holy() || (ctx.region && ctx.region.abroad) || (ctx.law && ctx.law.chasing) || (ctx.engaged && ctx.engaged())) return; if (R.due(S, S.mins)) { const c = R.nextCase(S.done); if (c) Street.send(c); } }
-let slow = 0;
+let slow = 0, quick = 0;
 on("boot", () => {
     if (!SWITCH.on) return; if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(Street.spot);
-    hook("hud", dt => { dt = dt || 1 / 60; try { Street.tick(dt); Street.frame(dt); Street.seenTick(dt); if ((slow += dt) >= 2) { clock(slow); slow = 0; } } catch (e) { oops("tick", e); } });
+    hook("hud", dt => { dt = dt || 1 / 60; try { Street.tick(dt); Street.frame(dt); Street.seenTick(dt); if ((quick += dt) >= 0.25) { Pair.tick(quick); quick = 0; } if ((slow += dt) >= 2) { clock(slow); slow = 0; } } catch (e) { oops("tick", e); } });
 });
 if (ctx.addActivity) ctx.addActivity("vanish", () => V.busy || !!(Room.X.rt && !Room.X.rt.disposed));
 void roll;
 
 ctx.vanish = {
     get on() { return live(); }, get job() { return S.job ? { c: S.job.c, step: S.job.step } : null; }, get offer() { return S.offer ? { c: S.offer.c } : null; }, get done() { return S.done.slice(); },
-    debug: { S, F, V, LOG, R, CASES, CORNERS, TUNE, SWITCH, Street, Room, After, newDay, holy, err: () => V.err, reset() { Object.assign(S, { next: null, offer: null, job: null, done: [], files: [], trouble: null, n: 0, made: 0 }); saveSoon(); },
+    debug: { S, F, V, LOG, R, CASES, CORNERS, TUNE, SWITCH, Street, Room, After, Pair, newDay, holy, err: () => V.err, reset() { Object.assign(S, { next: null, offer: null, job: null, done: [], files: [], trouble: null, n: 0, made: 0 }); saveSoon(); },
         /** Tests + pictures: at a step of case c. */ at(c, step = "find", o = {}) { S.offer = null; S.job = Object.assign({ c, corner: 0, step, paid: TUNE.half, nerve: 1, fix: {}, tries: 0 }, o); saveSoon(); return S.job; }, send: Street.send, enter: Room.enter },
 };
