@@ -27,15 +27,20 @@
 | the flower | the raid, underworld, odd jobs, connect, **gone** | the case closes; the Fixer is allergic; the man who talked presses socks in Jerusalem | done |
 | the Shmooze | scandal, connect's tales, react | the tip, by hand; page six is what the street says about her; the wrong page | done |
 | the other book | Books, the raid, Ima, Dreidel | 30 % less to find; the challah has a book in it | done |
-| the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | a letter; the game doesn't know him yet |
-| Nebech's counter (`ctx.insure`) | KUKKER | a claim on the computer, argued at the window | when `ci/latelulu` lands |
-| the hitwoman's clients (`ci/vanish`) | the Back Pages (`ctx.weave.ad`), EVERYBODY | "somebody made my cousin disappear, very professional" | when it lands |
-| Dr. Lulu's faces | the false name (a new chin passes better), EVERYBODY's portraits | | when it lands |
-| Tunkel's (`ci/oneinch`) | the Back Pages, Mrs. Zilberquit on EVERYBODY (IN 14, OUT 0) | | when it lands |
-| Seconds (`ci/hungry`) | an ad without an address, the feds' board | | when it lands |
+| the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | done |
+| `ctx.gone` (every dark story) | EVERYBODY › "Nobody has seen them lately" | their page is still there; a picture somebody posted says where to look; once she has met them she can TELL, and they come home and write to her | done |
+| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "MISSING: ONE HUSBAND. Went for kugel in 2019." · Local 12 liked your picture | ready, wakes up when it lands |
+| Seconds (`ctx.hungry`) | the Back Pages, EVERYBODY | "DINNER, NO CHARGE. Twelve chairs." · somebody in evening clothes | ready |
+| the hitwoman (`ctx.vanish`) | the Back Pages, her computer, the raid | the client's ad with his corner · a picture of a room with one shoe in it | ready |
+| Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |
+| the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
+| Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
+
+All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
 ## Money
 Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that could make the odd jobs free (jobs + the flower instead of a raid) is in `weaverules`: far under an honest hour, because the flower shuts the odd jobs for three played hours and the next man looks more often.
 
 ## Left
-- Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · The night guard in the odd job's picture. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.
+- After each of the five lands: play it with the threads in one page, a second consequence each (a false chin for the false name; a claim started on KUKKER and argued at window 2; the late Lulu's own page on EVERYBODY: "214 people miss her").
+- Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.
