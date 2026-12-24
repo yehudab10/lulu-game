@@ -315,7 +315,7 @@ wedding (four errands by car, 24 plates: 1,070) · Mrs. Nachman and Bashie (reme
 **Looked at and right:** the raid takes the computers and the phone and nothing else; the sign way costs nothing; Perel is at the door of a kept house; the tenants and "She OWNS now" on the street.
 
 **Not played:** the raid's other three ways by eye (lawyer, cookies, walking out: `computerevidence` plays them) · the bad ends of the crooked businesses by eye · a regular's fifth chapter · friends · second tellings (`ed: 1`) of the big jobs.
-**Not happy with:** the wait for a Q train on the platform (up to two minutes by the sign, longer than the ride) · leaving a house you fixed, the lens stands in her neck for a moment · two people of a brawl may still talk over each other.
+**Not happy with:** the wait for a Q train on the platform (up to two minutes by the sign, longer than the ride) · two people of a brawl may still talk over each other.
 
 ## HAND-OVER (for the next session)
 **After part 16:** its "not played" and "not happy with" · **after part 15:** the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.

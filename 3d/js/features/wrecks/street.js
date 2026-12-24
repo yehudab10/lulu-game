@@ -168,7 +168,8 @@ export function go(r, o = {}) {
 }
 function out() {
     const r = F.visit; F.visit = null; F.key = ""; const f = ctx.foot && ctx.foot.pos; if (!r || !f) return;
-    f.set(r.ap.x + r.nx * 0.4, 0.05, r.ap.z + r.nz * 0.4); if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, axes(r), 0); } if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
+    f.set(r.ap.x + r.nx * 1.9, 0.05, r.ap.z + r.nz * 1.9);          // (down the walk: right at the door the wall pushed the lens into her neck)
+    if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, axes(r), 0); } if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
 }
 
 // ── the tick ──
