@@ -8,6 +8,7 @@ import { spawnPerson } from "../../core/people.js";
 import { ensureModels } from "../../models.js";
 import { say, choose } from "../../core/dialog.js";
 import { Parts, person as figure } from "../coney/kit.js";
+import { Kit, disposeObj } from "../decor/props.js";
 import { how } from "../coneypark/kit.js";
 import { addPiece, put, B } from "../yacht/berth.js";
 import { BK } from "../yacht/broker.js";
@@ -49,7 +50,7 @@ function board(P) {
     { const K = new Parts(); for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, u = 6 + Math.floor(i / 2) * 1.9, y = (u < 17 ? Y.main : Y.upper) + 1.9 + (i % 3) * 0.16; K.sphere(0.24, u, y, s * (u < 17 ? 6.0 : 4.8), TOPS[i % 9], { look: "shiny", seg: 8 }); K.box(0.012, 0.9, 0.012, u, y - 0.65, s * (u < 17 ? 6.0 : 4.8), "#ECEFF1"); } K.box(1.5, 0.05, 0.7, 14.9, Y.main + 0.8, -0.3, "#FFFFFF"); for (const s of [-1, 1]) K.box(0.06, 0.8, 0.6, 14.9 + s * 0.65, Y.main + 0.4, -0.3, "#8D6E63"); K.cyl(0.24, 0.2, 0.26, 14.9, Y.main + 0.95, -0.3, "#90A4AE", 12, { look: "shiny" }); K.cyl(0.2, 0.2, 0.02, 14.9, Y.main + 1.08, -0.3, "#F9A825", 12); K.build(g, B.M); }
     const W = P.host; PT.host = null; ensureModels([W.key, "npcMan", "npcWoman"]).then(() => {
         if (PT.g !== g) return; const stand = (key, colors, [u, v, y], h) => { const p = spawnPerson(key, { colors, role: "clerk" }); p.obj.position.set(u, y, v); p.obj.rotation.y = h; g.add(p.obj); return p; };
-        PT.host = stand(W.key, W.colors, HOST, -Math.PI / 2); PT.him = stand("npcMan", { Top: "#212121", Bottom: "#212121", Hair: "#5D4037" }, COUPLE, Math.PI / 2); PT.she = stand("npcWoman", { Top: "#F8BBD0", Bottom: "#AD1457", Hair: "#3E2723" }, [COUPLE[0] + 1.1, COUPLE[1], COUPLE[2]], -Math.PI / 2);
+        PT.host = stand(W.key, W.colors, HOST, -Math.PI / 2); PT.him = stand("npcMan", { Top: "#212121", Bottom: "#212121", Hair: "#5D4037" }, COUPLE, Math.PI / 2); PT.she = stand("npcWoman", { Top: "#AD1457", Bottom: "#AD1457", Hair: "#3E2723" }, [COUPLE[0] + 1.1, COUPLE[1], COUPLE[2]], -Math.PI / 2);
     }).catch(e => fail("guests", e));
 }
 /** For a moment the lens is down there with them: the man and his answer, the deck that dances. The ship keeps its course by itself for as long. */
@@ -58,14 +59,23 @@ function closer(q, secs, at = "couple") { q.shot = secs; q.shotAt = at; q.st = 0
     if (PT.on !== q || !B.ship || (q.shot -= dt) < 0) { SL.shot = null; if (ctx.cam.blend) ctx.cam.blend(0.6); return false; } q.st += dt; const up = cam.aspect < 1, s = q.st * 0.12;
     if (q.shotAt === "couple") { _c.set(COUPLE[0] + (up ? 1.6 : 1.9) - s, Y.fly + 1.8, (up ? 6.0 : 4.6) - s); _l.set(COUPLE[0] + 0.3, Y.fly + 1.05, COUPLE[1] - 0.2); } else { _c.set(21.5 - s, Y.main + 5.2, up ? 8.5 : 6.6); _l.set(13.2, Y.main + 1, 0); } B.ship.updateMatrixWorld(true); B.ship.localToWorld(_c); B.ship.localToWorld(_l); cam.position.copy(_c); cam.up.set(0, 1, 0); cam.lookAt(_l); const f = up ? 70 : 46; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } return true;
 }; }
-function ashore() { SL.shot = null; for (const k of ["host", "him", "she"]) { gone(PT[k]); PT[k] = null; } if (PT.g) { PT.g.removeFromParent(); PT.g.traverse(m => { if (m.geometry && !m.userData.shared) m.geometry.dispose(); }); PT.g = null; } PT.sway = []; PT.on = null; how(""); }
+/** Down on one knee, as it's done: one knee on the deck and its foot behind, the other foot flat in front. (A townsperson's leg is one piece: his own two are put away for as long.) k: 0 … 1 */
+function kneel(p, k, ring) {
+    const L = p.limbs || {}; if (!L.Leg_L || !L.Leg_R) return;
+    if (!p.knee) { p.obj.updateMatrixWorld(true); const v = p.obj.worldToLocal(L.Leg_L.getWorldPosition(new THREE.Vector3())), H = v.y, x = Math.max(0.08, Math.abs(v.x)), h = H / 2, n = new Kit(), c = "#212121", s = "#0E0E0E";
+        n.box(0.15, h + 0.1, 0.17, c, -x, h / 2 + 0.09, 0); n.box(0.14, 0.14, h + 0.02, c, -x, 0.08, -h / 2); n.box(0.13, 0.2, 0.09, s, -x, 0.1, -h - 0.06);
+        n.box(0.15, 0.16, h + 0.06, c, x, h + 0.04, h / 2); n.box(0.14, h, 0.15, c, x, h / 2 + 0.04, h); n.box(0.15, 0.09, 0.27, s, x, 0.045, h + 0.07); const g = n.build("Knee"); p.obj.add(g); p.knee = { g, drop: h - 0.08 };
+        const r = new Kit(); r.torus(0.035, 0.009, "#FFC107", 0, 0, 0, { m: "shiny" }); r.ball(0.018, "#E1F5FE", 0, 0.045, 0, { m: "glow" }, 6); p.knee.ring = r.build("Ring"); p.knee.ring.position.set(0, -0.5, 0.07); if (L.Arm_R) L.Arm_R.add(p.knee.ring); }
+    const q = p.knee, down = k > 0.45; p.obj.position.y = COUPLE[2] - q.drop * k; q.g.position.y = q.drop * k; q.g.visible = down; L.Leg_L.visible = L.Leg_R.visible = !down; q.ring.visible = down && ring; if (L.Arm_R && k > 0) L.Arm_R.rotation.x += (-1.45 - L.Arm_R.rotation.x) * k;
+}
+function ashore() { SL.shot = null; if (PT.him && PT.him.knee) { disposeObj(PT.him.knee.g); disposeObj(PT.him.knee.ring); PT.him.knee = null; } for (const k of ["host", "him", "she"]) { gone(PT[k]); PT[k] = null; } if (PT.g) { PT.g.removeFromParent(); PT.g.traverse(m => { if (m.geometry && !m.userData.shared) m.geometry.dispose(); }); PT.g = null; } PT.sway = []; PT.on = PT.said = null; how(""); }
 
 on("yacht:cast", ({ own }) => { const P = PT.next; PT.next = null; if (PT.g) ashore(); if (!P || !own || !B.ship) return; try { board(P); } catch (e) { fail("board", e); } PT.on = { P, t: 0, gate: 0, ask: null, green: 0, q: { horn: 0, soup: 0, kneel: 0, dance: 0 }, said: {}, sayT: 5.5, hits: 0, horns: 0 }; log("cast", { id: P.id }); });
 on("yacht:hit", () => { const q = PT.on; if (q) { q.hits++; q.green = Math.min(1, q.green + 0.22); q.sayT = 0; sick(q); if (q.ask && q.ask.id === "kneel") end(q, false); } });
 on("yacht:horn", () => { const q = PT.on; if (!q) return; if (q.ask && q.ask.id === "horn") end(q, true); });
 
 /** One of them says something, and the captain lets them. */
-function speak(who, t, s = 3.6) { const p = who && who.obj ? who.obj : PT.sway[who | 0]; if (!p) return; try { ctx.foot.say(p, t, s, who && who.obj ? { own: true } : { own: true, y: 2.1 }); } catch (e) { /* */ } SL.sayT = Math.max(SL.sayT, s + 0.6); if (PT.on) PT.on.sayT = s + 1.4; }
+function speak(who, t, s = 3.6) { const p = who && who.obj ? who.obj : PT.sway[who | 0]; if (!p) return; try { if (PT.said && PT.said !== p) ctx.foot.clearSay(PT.said); PT.said = p; ctx.foot.say(p, t, s, who && who.obj ? { own: true } : { own: true, y: 2.1 }); } catch (e) { /* */ } SL.sayT = Math.max(SL.sayT, s + 0.6); if (PT.on) PT.on.sayT = s + 1.4; }
 const sick = q => { q.sayT = 6; speak(Math.floor(Math.random() * 3), pick(BOAT.sick.filter(x => x !== q.lastSick)), 3.2); };
 /** They want something: what it is, how long she has, how it's going. */
 const ASKS = {
@@ -84,7 +94,8 @@ addPiece("outwork", () => ({ tick(dt, t) {
     const q = PT.on, K = SL.K; if (!q) return; if (!SL.on) return; q.t += dt; q.sayT -= dt;
     // they move with it, and against it
     const lean = K.turnRate * 1.6; PT.sway.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.6 + i * 2) * 0.03 + lean * 0.35; g.position.y = SPOTS[i * 3][2] + (q.ask && q.ask.id === "dance" ? Math.abs(Math.sin(t * 5 + i)) * 0.12 : Math.abs(Math.sin(t * 1.9 + i)) * 0.02); });
-    const kn = q.ask && q.ask.id === "kneel"; for (const [p, pose] of [[PT.host, { talk: q.sayT > 1.4, wave: q.ask && !kn }], [PT.him, { sit: !!(kn || q.knelt === 2) }], [PT.she, { cheer: q.knelt === 2 }]]) if (p) p.update(dt, pose);
+    const kn = q.ask && q.ask.id === "kneel"; for (const [p, pose] of [[PT.host, { talk: q.sayT > 1.4, wave: q.ask && !kn }], [PT.him, {}], [PT.she, { cheer: q.knelt === 2 }]]) if (p) p.update(dt, pose);
+    if (PT.him) { const to = kn || q.knelt === 2 ? 1 : 0; q.kn = (q.kn || 0) + (to - (q.kn || 0)) * Math.min(1, dt * 6); if (q.kn > 0.01 || PT.him.knee) kneel(PT.him, q.kn < 0.01 ? 0 : q.kn, kn); }
     if (SL.phase !== "sail") return;
     if (!q.said.hi && q.t > 5.5) { q.said.hi = 1; speak(PT.host, q.P.hi, 4.6); }
     // the stomachs: hard over and holding it there (not in the dance: that's what it's for)

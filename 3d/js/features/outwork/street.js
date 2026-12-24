@@ -12,10 +12,13 @@ export const F = { people: [], busy: false, t: 0 };
 const herPos = () => (ctx.state === "footRun" && ctx.foot && ctx.foot.active ? ctx.foot.pos : null);
 const scripted = () => { const f = ctx.foot.debug.F; return !f || f.phase === "script"; };
 function drop(keep) { F.people = F.people.filter(p => { if (keep.has(p.key)) return true; p.p.obj.removeFromParent(); return false; }); }
+// (F.here: seconds she has been walking about here. Nobody appears out of the air beside her: she paid for a wreck and in the same second a woman with a clipboard
+//  stood on the lawn and talked over her. She is there when Lulu comes out of a door, drives up or walks back)
+const OK = new Set();
 function stand() {
-    if (F.busy) return; const me = herPos(), L = me && live() && !holy() && ctx.town.active && !scripted() ? CAST.flatMap(f => { try { return f() || []; } catch (e) { fail("cast", e); return []; } }).filter(c => Math.hypot(c.x - me.x, c.z - me.z) < 55) : []; drop(new Set(L.map(c => c.key)));
+    if (F.busy) return; const me = herPos(); if (!me || !F.last || Math.hypot(me.x - F.last.x, me.z - F.last.z) > 25) F.here = 0; else F.here = (F.here || 0) + 0.7; F.last = me && { x: me.x, z: me.z }; const L = me && live() && !holy() && ctx.town.active && !scripted() ? CAST.flatMap(f => { try { return f() || []; } catch (e) { fail("cast", e); return []; } }).filter(c => Math.hypot(c.x - me.x, c.z - me.z) < 55) : []; drop(new Set(L.map(c => c.key))); for (const k of OK) if (!L.some(c => c.key === k)) OK.delete(k); for (const c of L) if (F.here <= 1.6 || Math.hypot(c.x - me.x, c.z - me.z) >= 18) OK.add(c.key);          // (once allowed, allowed: the model may still be on its way)
     for (const c of L) {
-        if (F.people.some(p => p.key === c.key)) continue; if (!models[c.W.key]) { ensureModels([c.W.key]).catch(() => null); continue; }
+        if (F.people.some(p => p.key === c.key) || !OK.has(c.key)) continue; if (!models[c.W.key]) { ensureModels([c.W.key]).catch(() => null); continue; }
         const p = spawnPerson(c.W.key, { colors: c.W.colors }); p.obj.position.set(c.x, 0.02, c.z); p.obj.rotation.y = c.h; p.obj.name = "Outwork_" + c.key.split(":")[0]; ctx.scene.add(p.obj); if (c.dress) try { c.dress(p); } catch (e) { fail("dress", e); } F.people.push(Object.assign(c, { p, said: 0 }));
     }
 }
