@@ -20,7 +20,12 @@ module.exports = {
     // ── the source ──
     const BACK = /\b(P|Pr|Pin|I|Pd)\.back\b/, modes = chunks("runMode"), held = modes.filter(m => BACK.test(m.s) && !/\bup: /.test(m.s) && !/^(arcade|clothes)[\\/]/.test(m.f));      // (the arcade has its own STEP AWAY; a curtain and a paid bag last a second)
     t.check(`every room mode left with "back" has a button for a finger (${modes.length} modes)`, modes.length > 40 && !held.length, held.map(m => m.f + ":" + m.at).join(" "));
-    /* (their own buttons: earn = crewhand.js › crewOff) */ const mine = /^(coneypark|works|broadway|exits|earn)[\\/]/, st = chunks("foot.script").filter(m => BACK.test(m.s) && !mine.test(m.f) && !(/\btap: \(\) => true/.test(m.s) && /\bP\.interact\b/.test(m.s))); t.check(`…and every street scene (or a tap anywhere ends it)`, !st.length, st.map(m => m.f + ":" + m.at).join(" "));
+    // (…a tap anywhere ends it; or walking off does: the stick is always under her thumb, and the scene listens to it beside "back"; or the scene's own file
+    //  puts a "back" button on the screen: earn's is crewhand.js › crewOff. Pressed by a finger, both ways up: here, and Israel's in waysoutjlm / waysouttlv)
+    const mine = /^(coneypark|works|broadway|exits|earn)[\\/]/, src = {}, file = m => (src[m.f] = src[m.f] || fs.readFileSync(path.join(F0, m.f), "utf8"));
+    const taps = m => /\btap: \(\) => true/.test(m.s) && /\bP\.interact\b/.test(m.s), button = m => mine.test(m.f) || /addTouchButton\(\{[^}]*action: "back"/.test(file(m));
+    const walks = m => { const or = /\bP\.back \|\| ([^{}]*?)\) *[&{]/.exec(m.s); return !!or && (/input\.moveX/.test(or[1]) || (/\bgo\b/.test(or[1]) && /\bgo = Math\.hypot\(input\.moveX/.test(m.s))); };
+    const st = chunks("foot.script").filter(m => BACK.test(m.s) && !taps(m) && !walks(m) && !button(m)); t.check(`…and every street scene (its own button, or walking off, or a tap anywhere)`, !st.length, st.map(m => m.f + ":" + m.at).join(" "));
     // ── the button: there, in the picture, on top, both ways up ──
     const touch = () => t.L(`import("./js/input.js").then(m => (m.input.device = "touch", m.input.onDeviceChange && m.input.onDeviceChange("touch"), true))`);
     const at = id => t.L(`(() => { const e = document.getElementById("${id}"); if (!e || !e.offsetWidth) return null; const q = e.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, o = document.elementFromPoint(x, y); return { x, y, w: Math.round(q.width), in: q.x >= 0 && q.y >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, top: !!o && (o === e || e.contains(o)), over: o && (o.id || o.className), says: e.textContent }; })()`);
