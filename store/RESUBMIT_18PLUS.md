@@ -229,3 +229,5 @@ house, the room on the right, ✋ at the desk), or the public computer in either
 
 Nothing of a new kind. **Dr. Lulu, no license**: a comedy shop where the player reshapes cartoon faces (chin, ears, eyebrows, cheeks, hair, smile) by hand as if they were modelling clay; no medical procedure, tool or claim is shown.
 **The boss won't wake up**: a comedy scene where the player moves the arms of a boss who fell asleep by himself and speaks for him in a business meeting; no substance is involved and nobody is harmed.
+
+- **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.

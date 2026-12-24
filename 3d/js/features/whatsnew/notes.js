@@ -22,6 +22,8 @@ export const NOTES = [
       text: "Mr. Gesheft has a white coat for you. Faces are clay: pull a chin, lift an eyebrow. Then say hello to them on the avenue. For weeks." },
     { id: "boss-nap", date: "2026-12-24", kind: "small", emoji: "💤", title: "Those are my hands",
       text: "The boss fell asleep, and his biggest meeting is in the elevator. Sit behind him. Your arms, his sleeves. Try upstairs in Midwood." },
+    { id: "laptop-along", date: "2026-12-24", kind: "small", emoji: "💻", title: "Take your laptop along", where: "dreidel",
+        text: "It opens on a bench, or on the hood of your car. Don't drive off with it there. And Kumquat makes computers now, with one button." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",
       text: "“Nothing to declare” is a walk now, bags and all. Not too fast. Pulled over? Hand it out of the window when they look up." },
     { id: "lock-by-hand", date: "2026-12-24", kind: "small", emoji: "🐈", title: "Who's there? Meow.",
