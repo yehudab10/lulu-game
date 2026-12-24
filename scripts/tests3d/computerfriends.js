@@ -20,9 +20,9 @@ module.exports = {
       // (standing there she turns to whoever comes by, her friend too, and a bench behind her isn't offered: she turns to it and sits at once, like a player would)
       for (let i = 0; i < 4 && !await A.game(`!!ctx.useit.sitting`); i++) { await A.game(`(() => { const P = ctx.foot.pos, b = ctx.useit.debug.seatsNear(P.x, P.z, 8)[0], F = ctx.foot.debug.F; F.lulu.obj.rotation.y = Math.atan2(b.x - P.x, b.z - P.z); return true; })()`); await A.frames(1); await t.key("e"); await A.frames(20); }
       if (!await A.until(`!!ctx.useit.sitting`, "A sits", 15000)) return; await A.frames(30);
-      t.check("nothing on her lap yet", await B.game(`ctx.computer.debug.lap.LAP.by.size`) === 0); t.check("she opens it", await A.game(`ctx.computer.debug.openBag()`)); t.check("B sees it on her lap", !!await B.until(`ctx.computer.debug.lap.LAP.by.size === 1`, "the laptop on A's lap", 20000));
-      t.check("…on HER figure, and only the picture every new one has", await B.game(`(() => { const o = [...ctx.computer.debug.lap.LAP.by.values()][0], rc = ctx.party.remoteCar("${ua}"); return o.fig === rc.walker.obj && !!o.fig.getObjectByName("LapLaptop"); })()`) && await B.game(`JSON.stringify(ctx.party.peer("${ua}").x.lt)`) === "1");
-      await A.game(`ctx.computer.close()`); t.check("closed: gone on B's screen", !!await B.until(`ctx.computer.debug.lap.LAP.by.size === 0`, "gone", 20000));
+      const LAPB = `!!ctx.party.remoteCar("${ua}").walker.obj.getObjectByName("LapLaptop")`; t.check("nothing on her lap yet", !await B.game(LAPB)); t.check("she opens it", await A.game(`ctx.computer.debug.openBag()`)); t.check("B sees it on her lap", !!await B.until(LAPB, "the laptop on A's lap", 20000));
+      t.check("…and it is the one she has: only its name travels", await B.game(`ctx.party.peer("${ua}").x.hi[1]`) === "lapo_togo", JSON.stringify(await B.game(`ctx.party.peer("${ua}").x`)).slice(0, 300));
+      await A.game(`ctx.computer.close()`); t.check("closed: gone on B's screen", !!await B.until("!" + LAPB.slice(2), "gone", 20000));
     } finally { relay.kill(); if (B && B.page) await B.page.close().catch(() => { }); }
   },
 };
