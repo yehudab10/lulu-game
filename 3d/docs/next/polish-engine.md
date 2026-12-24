@@ -232,6 +232,8 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 
 **`poseperf` on GitHub's machines (217–219 bytes for 94 here)**: not a leak. The engine had left `Person.update` half optimised there, and half-optimised code boxes its numbers; `SMOKE3D_JSFLAGS=--no-turbofan` shows the same picture here. The test has the pose functions compiled for good before it measures; the limits (110 / 60) stand, and a planted leak of one small object a frame is red.
 
+**The 82 files that never ran**: played on 24 December, all green but two. `smooth` counted the shader it spoils itself; `sweeproad3` blamed an ambulance for a hit in the 2.2 s when nothing can cost a heart. **Not explained**: `sweeproad3`, lap 1 of 2: "the camera moved 6.7 m in one frame" near s 10600 (JFK), the car not; lap 2 and three short drives there were calm. `qawatch` now writes down the car, the clip, the state and who stood near.
+
 ## After each landing: LOW, before → after (`node scripts/smooth/visit.js <rooms> 4`, in both trees)
 | landing | a frame | what visits 2 → 4 leave |
 |---|---|---|
