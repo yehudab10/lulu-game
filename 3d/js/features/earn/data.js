@@ -140,6 +140,12 @@ export const LOST = { perDay: 3, pay: [50, 100], every: [30, 70], ahead: [12, 40
 /** 🔧 LEND THE CREW A HAND: a repair crew at work near her (features/repairs) → ✋ → a hand for a tip, once per job. */
 export const CREW = { perDay: 3, pay: [50, 75], r: 4, floor: 0.015,      // (floor: a hand takes ~20 s — its floor ≈ 1 coin, ≤ an honest hour)
    
+    // 🫳 played (crewhand.js, ci/seenplay): `beats` heaves with the crew, one every `every` s, the ✋ good within `win` s of the shout;
+    // `clean` of them on the beat = the whole pay range, fewer = the lower half of it
+    beats: 4, every: 1.25, win: 0.34, clean: 3,
+    word: "HEAVE", ready: "With the crew…", shout: ["And… HUP!", "HUP!", "One more! HUP!", "Last one… HUP!"],
+    off: ["My BOOTS!", "That was a good hat.", "The hole's over HERE, kid."], left: "I just remembered. I have a thing.",
+    slow: ["Enthusiastic. Not good, but enthusiastic. Here.", "You moved some dirt. Mostly onto Mendy. Here."],
     lines: ["Hold this. No, the OTHER end. Thanks, kid.", "Finally, someone who listens. Here, for your trouble.", "You've got good hands. Ever think about plumbing?"] };
 /** 📸 PHOTOS FOR THE PAPER: a card in 📱 💼 Jobs — the local paper wants a photo of a place in town; snap it (📱 📸 within
  *  `r` m of it) → pay. perDay a real day; the place changes each day. */

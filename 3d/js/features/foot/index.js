@@ -40,6 +40,7 @@ import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
+import { dropCrumb, target as chaseGoal, stride, walkOff } from "./pursuer.js";
 import { clearYaw, JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock, FLOORS, LIDS } from "./jump.js";
 import { freeSkeleton } from "../lulu/person.js";
 
@@ -1909,15 +1910,17 @@ function updateChase(dt) {
     }
     const ch = F.chase, o = ch.p.obj;
     ch.t += dt;
+    dropCrumb(F, ch);
     if (ch.ruckus) { if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }          // (💥 features/ruckus has him: in the air, or on his back)
     // (ci/robbery: his hand is on her shoulder — a CAUGHT hook is playing its scene; or he's shaken off for a moment)
     if ((ch.held || ch.holdT > 0) && !ch.giveUp) { if (!ch.held) ch.holdT -= dt; if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.p.face(F.pos.x, F.pos.z, dt, 8); ch.p.update(dt, { walk: 0 }); ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }
     if (ch.giveUp) {
         if (ch.lg) { ch.lg = 0; lungeClear(ch); }       // (given up mid-lunge / mid-sprawl: he's on his feet to walk off)
+        // (he stands there a moment, hands up, out of breath, looking after her — then he walks back the way he came: pursuer.js)
         ch.giveUp -= dt;
-        o.position.x -= Math.sin(o.rotation.y) * -2 * dt; o.position.z -= Math.cos(o.rotation.y) * -2 * dt;
-        ch.p.update(dt, { walk: 1.2 });
-        if (ch.giveUp <= 0) { lungeClear(ch); ctx.scene.remove(o); F.chase = null; }
+        ch.p.face(F.pos.x, F.pos.z, dt, 3);
+        ch.p.update(dt, { walk: 0 });
+        if (ch.giveUp <= 1.1) { lungeClear(ch); F.chase = null; walkOff(F, ch); }
         return;
     }
     // (features/houseitems: a BONK spun his hat / a kugel on the pavement — he stops for a moment, looking)
@@ -1949,10 +1952,10 @@ function updateChase(dt) {
     const speed = stunned ? 0 : Math.min(6.9, 6.0 + F.level * 0.06);
     const dx = F.pos.x - o.position.x, dz = F.pos.z - o.position.z, dist = Math.hypot(dx, dz);
     if (dist > 0.01 && F.phase !== "knock" && !stunned) {
-        const k = Math.min(dist, speed * dt) / dist;
-        o.position.x += dx * k; o.position.z += dz * k;
-    }
-    ch.p.face(F.pos.x, F.pos.z, dt, 8);
+        const go = chaseGoal(F, ch, dt);
+        stride(F, ch, go.x, go.z, speed, dt);
+        ch.p.face(go.x, go.z, dt, 8);
+    } else ch.p.face(F.pos.x, F.pos.z, dt, 8);
     ch.p.update(dt, { walk: speed, point: Math.sin(ch.t * 3) > 0.3 });
     ch.dist = dist;
     ch.tauntT -= dt;
@@ -1983,7 +1986,7 @@ function startFootChase(from) {
     if (x == null) { rd.point(F.s - 26, F.d, _p); x = _p.x; z = _p.z; }
     p.obj.position.set(x, 0.05, z);
     ctx.scene.add(p.obj);
-    F.chase = { p, t: 0, escapeT: 0, tauntT: 1.6, dist: 30 };
+    F.chase = { p, t: 0, escapeT: 0, tauntT: 1.6, dist: 30, from: { x, z } };
     bubble(p.obj, pick(L.FOOT_CHASE_TAUNTS), 1.8, { cls: "cop" });
     floater(F.lulu.obj, "🚓 A cop's after you — RUN! 🏃‍♀️", "#FF5252", 2);
     A.sfxSiren(1.2);

@@ -18,6 +18,8 @@ import { TUNE } from "./data.js";
 import { models, cloneWithColors, need, live, rand, clamp, pt, onFoot, stat, sfx, burst, luluSays, pick } from "./common.js";
 
 const TG = TUNE.gear;
+/** How high she is off the road (a ramp, the Roadster): a strip or a net on the ground is under her. */
+const upInAir = () => (ctx.play && ctx.play.jump && ctx.play.jump.y) || 0;
 export const GEAR = { netT: rand(5, 8), spikeT: rand(10, 16), flight: null, netted: null, strip: null, flat: null, hint: 0, nets: 0, spikes: 0, drop: [] };
 const _a = new THREE.Vector3();
 
@@ -74,7 +76,7 @@ function flightTick(dt) {
     if (k < 1) return;
     GEAR.flight = null;
     const car = ctx.car, d = Math.hypot(car.pos.x - f.to.x, car.pos.z - f.to.z);
-    if (d < TG.netHit && ctx.state === "playing") netted(f.obj);
+    if (d < TG.netHit && ctx.state === "playing" && !(upInAir() > 2)) netted(f.obj);
     else {
         // a miss: it flops onto the asphalt and lies there a moment
         f.obj.position.y = 0.02; f.obj.rotation.set(0, f.obj.rotation.y, 0); f.obj.scale.setScalar(0.9);
@@ -129,13 +131,14 @@ export function laySpikes(ahead = rand(TG.spikeAhead[0], TG.spikeAhead[1]), d = 
     if (!models.heistSpikes) { need(["heistSpikes"]); return false; }
     const car = ctx.car;
     const lane = d != null ? d : (Math.abs(car.d) > 3.5 ? Math.sign(car.d) * 5.25 : Math.sign(car.d || 1) * 1.75);
-    const s = car.s + ahead;
+    // (her way: down the lap "in front of her" is −s — it used to land behind her there)
+    const D = ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1, s = car.s + D * ahead;
     const p = pt(s, lane);
     const obj = cloneWithColors(models.heistSpikes);
     obj.position.set(p.x, 0.01, p.z);
     obj.rotation.y = p.h;
     ctx.scene.add(obj);
-    GEAR.strip = { s, d: lane, obj, prevS: car.s, t: 0, hit: false };
+    GEAR.strip = { s, D, d: lane, obj, prevS: car.s, t: 0, hit: false };
     H.banner("<b>🚓 SPIKE STRIP TOSSED!</b><small>change lanes — or it's a flat</small>", 1800, { key: "heist:spikes", prio: 2 });
     emit("heist:gear", { kind: "spikes", phase: "lay", s, d: lane });
     return true;
@@ -146,9 +149,9 @@ function stripTick(dt) {
     st.t += dt;
     const car = ctx.car;
     const crossed = (st.prevS < st.s && car.s >= st.s) || (st.prevS > st.s && car.s <= st.s);
-    if (crossed && !st.hit && Math.abs(car.d - st.d) < 2.6 && ctx.state === "playing") { st.hit = true; flatTyres(); }
+    if (crossed && !st.hit && !(upInAir() > 0.3) && Math.abs(car.d - st.d) < 2.6 && ctx.state === "playing") { st.hit = true; flatTyres(); }
     st.prevS = car.s;
-    if (car.s - st.s > 40 || st.t > 30) { if (st.obj.parent) st.obj.parent.remove(st.obj); GEAR.strip = null; }
+    if ((car.s - st.s) * (st.D || 1) > 40 || st.t > 30) { if (st.obj.parent) st.obj.parent.remove(st.obj); GEAR.strip = null; }
 }
 export function flatTyres(dur = TG.flat) {
     GEAR.spikes++;
@@ -191,7 +194,7 @@ hook("update", (dt, P, controlsOn) => {
         }
         if (gearOn(TG.spikeStars) && !(ctx.town && ctx.town.active && !heistOn())) {
             GEAR.spikeT -= dt;
-            if (GEAR.spikeT <= 0) { GEAR.spikeT = rand(TG.spikeEvery[0], TG.spikeEvery[1]); if (!ctx.law.searching && ctx.car.speed > 8) laySpikes(); }
+            if (GEAR.spikeT <= 0) { GEAR.spikeT = rand(TG.spikeEvery[0], TG.spikeEvery[1]); if (!ctx.law.searching && ctx.car.speed > 8 && ((ctx.town && ctx.town.active) || ctx.law.onHighway !== false)) laySpikes(); }      // (in a lot / at JFK there is no lane of hers to lay it across: law/tactics.js)
         }
     } catch (e) { console.error("[heist gear]", e); }
 });

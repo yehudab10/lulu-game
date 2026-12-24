@@ -43,6 +43,9 @@ export const GREEN = { base: 0.17, perBag: 0.02, file: 0.15, heat: 0.15, heatK: 
     //   the other ways past: Shimmy "knows a guy" (a cut of what she paid; his guy waves it through — fewer stops, her face
     //   warms up slower) · the mislabeled box (Kilo sells a box marked BOOKS: up to 10 kg in it isn't declared at the red
     //   desk; the rest is — books don't clink: he looks twice) · her jet's own stand (fewer eyes; the hold counts its kilos in Shlepper-loads)
+    // 🟩 the walk itself (walk.js, ci/seenplay): × the odds, clean … bad: a walk with a slip or two ≈ 1. press / drop: what a ✋ adds to her pace, what she
+    //  loses a second; band: walking like a person; notice: suspicion a second out of it WHILE he looks; reads / looks: s of paper, s of her; most: s till he comes over
+    walk: { clean: 0.9, bad: 1.35, press: 0.3, drop: 0.42, band: [0.3, 0.74], notice: 0.85, first: 1.2, reads: [1.3, 2.2], looks: 1.3, most: 22 },
     ways: { broker: { mul: 0.5, cut: 0.08, heat: 0.5 }, box: { mul: 1.3, kg: 10, price: 15 }, jet: { mul: 0.8 },
         // (fedprison's Hershy Tarif: ONE manifest a plan made inside. Rarely stopped; but a forged paper is always the federal charge)
         manifest: { mul: 0.45, fine: 2, federal: true } } };
@@ -103,6 +106,11 @@ export const STALL = {
     poor: ["The money first, motek. Then the halva. That's the whole system."],
 };
 export const L = {
+    walk: { back: "TURN BACK", step: "Walk", slow: "Don't stop now. Walk", good: "Walk normal", fast: "Too fast. Walk NORMAL",
+        up: ["*looks up*", "Mm.", "Good evening."], ask: ["Long flight?", "Heavy bags?", "Late, no?"],
+        // (what she says, what it adds to his interest, what he says)
+        answers: [["\"Very. Good night.\"", -0.08, "Good night."], ["\"Just socks. So many socks.\"", 0.14, "…Socks."], ["\"What bags? Oh, THESE bags. Funny story!\"", 0.32, "I like stories."]],
+        changed: "Actually… I do have something to declare." },
     stallQ: (kg, cap) => cap ? `By the carton. Your bags: ${kg} of ${cap} kg. What do you want?` : "By the carton. …And you'll carry it in what, your pockets? A Shlepper — 23 kilos, unbreakable, almost.",
     bag: n => n ? `👝 Another Shlepper · ${BAGS.price} 💰 (the airline charges a little more for each one)` : `👝 A Shlepper bag · ${BAGS.price} 💰`,
     row: (g, p) => `${g.icon} ${g.short} · ${p} 💰 · ${g.kg} kg`,

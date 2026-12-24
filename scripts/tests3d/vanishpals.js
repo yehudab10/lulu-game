@@ -1,0 +1,17 @@
+// 👯 A FRIEND BESIDE HER (features/vanish + gone): two pages on the LOCAL relay. A talks to somebody with a collar: B sees him, and sees him go when they're done; nothing of A's story is B's.
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js"), { base } = require("../lib/vanish.js");
+const PORT = 29000 + ((process.pid + 173) % 20000), URL = `ws://127.0.0.1:${PORT}`, M = base("midwood"), Q = M.query.replace("enable=", "enable=multiplayer,together,") + `&mpurl=${encodeURIComponent(URL)}`, D = "ctx.vanish.debug", put = (P, x, z) => (P.L ? P.L.bind(P) : c => P.page.evaluate(c))(`import("./js/features/iltrouble/state.js").then(m => m.putHer(${x}, ${z}, -1.57))`);
+module.exports = Object.assign(M, {
+  name: "vanishpals", query: Q, save2d: Object.assign({}, M.save2d, { mpName: "Collar Pal A" }),
+  async run(t) {
+    const relay = await startRelay(PORT); setWallCap(4 * 60000); let B = null;
+    try {
+      const A = hostPage(t); A.game = t.game; B = await guestPage(t, "B", Object.assign({}, M.save2d, { mpName: "Collar Pal B" }), Q, undefined, M.save3d); await B.until(`window.__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
+      for (const P of [A, B]) { await P.game(`(L3.startRun({ mode: "cruise", quick: true }), ctx.town.load("midwood"), true)`); await P.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood", 60000); await P.game(`(ctx.town.active && ctx.town.id === "midwood" || ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 }), true)`); await P.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in Midwood", 60000); await P.game(`(ctx.foot.active || ctx.foot.start("parked", { noIntro: true, drivable: true }), ${D}.reset(), ${D}.F.holy = false, ${D}.S.next = 99, true)`); if (!await P.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.mp._debug.connected`, `${P.label || "A"}: on foot, online`, 90000)) return; }
+      await A.game(`(${D}.send("hum", 0), 1)`); await put(A, -89.8, -70); await put(B, -89.4, -66); if (!await A.until(`Object.values(__lulu3d.ctx.mp._debug.peers).some(p => p.onScreen && p.m === 1)`, "A sees B", 40000)) return; await A.until(`!!__lulu3d.ctx.vanish.debug.Street.A.p`, "the collar", 20000); await t.frames(20);
+      t.check("B has no letter and no collar of B's own", await B.game(`!ctx.vanish.offer && !${D}.Street.A.p`)); await A.game(`(${D}.Street.spot.act(), 1)`); t.check("A talks: B sees whom she's talking to", await B.until(`[...__lulu3d.ctx.vanish.debug.Street.debug.SEEN.values()].some(v => v.p)`, "seen", 15000)); await t.shot("pals");
+      await A.game(`(ctx.vanish.debug.F.fast = true, 1)`); for (let i = 0; i < 40 && await A.game(`!!ctx.dialogOpen`); i++) { await t.L(`import("./js/core/dialog.js").then(m => (m.isChoiceOpen() ? m.closeDialog() : m.dialogFastForward(), 1))`); await t.frames(6); } t.check("…and he's gone from B's street when they're done", await B.until(`__lulu3d.ctx.vanish.debug.Street.debug.SEEN.size === 0`, "gone", 15000)); t.check("A's offer still stands, B still has none", await A.game(`!!ctx.vanish.offer`) && await B.game(`!ctx.vanish.offer`)); for (const P of [A, B]) t.check("no errors", !(await P.game(`${D}.err()`)), await P.game(`${D}.err()`));
+    } catch (e) { t.check("threw", false, String(e && e.stack || e).slice(0, 400)); }
+    finally { if (B) { t.check("B: no page errors", !B.errors.length, B.errors.slice(0, 3).join(" | ").slice(0, 400)); try { await B.page.close(); } catch (e) { /* */ } } relay.kill(); }
+  },
+});

@@ -57,7 +57,7 @@ module.exports = {
       await g(`(${RB}.RB.force.roll = false, ${RB}.S.robbed = {}, true)`);
       await useTill(); await pickOpt(`/back to turn/`);
       await t.until(`__interiors.room.data.robTill.want === 1`, "the drawer", 8000);
-      await t.frames(14); await snap("sneak", side);
+      await t.frames(14); await snap("sneak", side); await require("../lib/qawatch.js").fists(t);
       await t.until(`!__lulu3d.ctx.rob.debug.RB.job`, "done", 15000); await t.frames(60);
     }
     // the note handed over

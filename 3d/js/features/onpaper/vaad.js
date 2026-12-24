@@ -6,7 +6,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { say as dsay, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { input } from "../../input.js";
+import { input, addTouchButton } from "../../input.js";
 import { tone } from "../interiors/fx.js";
 import { freeTree } from "../../core/kept.js";
 import { Parts, mats } from "../coney/kit.js";
@@ -34,6 +34,7 @@ async function b3() {
 }
 // ── 🛗 the elevator: the crank turns, the cab slides, a floor is a floor ──
 export const LF = { on: false, y: 0, v: 0, ok: 0, say: 0 };
+addTouchButton({ id: "vaadOff", emoji: "↩️", label: "LEAVE IT", action: "back", visible: () => (LF.on || TK.on) && ctx.state === "footRun" && !ctx.dialogOpen });
 const liftY = f => (f - 1) * SITE.FH + 1.25;
 export function lift() {
     const V = SITE.SITE; if (!V.lift || LF.on || !ctx.foot.script) return false; const cab = V.lift, top = N, at = SITE.world(SITE.BX / 2 + 0.6, 0, 4.4), from = SITE.world(9.5, 7.2, 19), look = SITE.world(3.4, 6.2, 0); Object.assign(LF, { on: true, y: 2.52, v: 0, ok: 0, say: 0.4, t: 0, roof: false }); cab.position.y = liftY(LF.y);

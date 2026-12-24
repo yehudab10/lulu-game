@@ -30,7 +30,7 @@ export const FRONT = [];
 export function page() {
     const n = live("reporter") ? S().news : null, last = Array.isArray(n) && n.length ? n[n.length - 1] : null;
     if (last && now() - (last.at || 0) < WEEK) return { head: String(last.text).toUpperCase(), by: "by Lulu", column: rank("reporter") >= 3 };
-    for (const fn of FRONT) { let p = null; try { p = fn(); } catch (e) { p = null; } if (p && p.head) return { head: String(p.head).toUpperCase(), by: p.by || "by Yenta Kvetchman", column: !!p.column }; }
+    for (const fn of FRONT) { let p = null; try { p = fn(); } catch (e) { p = null; } if (p && p.head) return { head: String(p.head).toUpperCase(), by: p.by || "by Yenta Kvetchman", column: !!p.column, pic: p.pic || null }; }
     return { head: STOCK[dayKey() % STOCK.length], by: "by Yenta Kvetchman", column: false };
 }
 const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SHABBOS"];
@@ -63,12 +63,16 @@ function draw(c, p) {
     y += 22;
     // the picture: a pigeon on a kerb (a few shapes, the paper's own little drawing)
     const px = 40, py = y, pw = W / 2 - 50, ph = Math.max(110, H - py - 34);
+    // (a real picture of the day: features/hands)
+    if (p.pic) { g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip(); const k = Math.max(pw / p.pic.width, ph / p.pic.height); g.filter = "grayscale(0.55) contrast(1.05)"; g.drawImage(p.pic, px + (pw - p.pic.width * k) / 2, py + (ph - p.pic.height * k) / 2, p.pic.width * k, p.pic.height * k); g.restore(); }
+    else {
     g.fillStyle = "#D9D2C0"; g.fillRect(px, py, pw, ph);
     g.fillStyle = "#8E8E8E"; g.fillRect(px, py + ph * 0.78, pw, ph * 0.22);
     g.fillStyle = "#6E7B8B"; g.beginPath(); g.ellipse(px + pw * 0.5, py + ph * 0.6, pw * 0.22, ph * 0.17, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.arc(px + pw * 0.68, py + ph * 0.42, ph * 0.1, 0, Math.PI * 2); g.fill();
     g.fillStyle = "#E0A030"; g.beginPath(); g.moveTo(px + pw * 0.76, py + ph * 0.42); g.lineTo(px + pw * 0.84, py + ph * 0.45); g.lineTo(px + pw * 0.76, py + ph * 0.47); g.fill();
     g.fillStyle = "#1B1B1B"; g.beginPath(); g.arc(px + pw * 0.7, py + ph * 0.4, 3, 0, Math.PI * 2); g.fill();
+    }
     // the columns of text: grey rules
     g.fillStyle = "#9A9486";
     for (let k = 0; k < 2; k++) {
@@ -121,7 +125,7 @@ hook("hud", dt => {
     const at = live("reporter") && ctx.town && ctx.town.active && ctx.town.id === "midwood" ? spot() : null;
     if (!at || !p || Math.hypot(at.x - p.x, at.z - p.z) > NEAR + (NB.obj ? 30 : 0)) { if (NB.obj) drop(); return; }
     if (!NB.obj) build(at);
-    const pg = page(), key = JSON.stringify(pg) + dayKey();
+    const pg = page(), key = JSON.stringify(pg) + dayKey() + (pg.pic ? pg.pic.src.length : "");
     if (key !== NB.key) { NB.key = key; draw(NB.canvas, pg); NB.tex.needsUpdate = true; NB.stats.drawn++; }
 });
 on("town:leave", drop);

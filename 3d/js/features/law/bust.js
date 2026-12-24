@@ -15,10 +15,11 @@ import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
 import { L, setRig, endChase, driveUnit, spatialSirens, pullDAt, travelDir } from "./cops.js";
-import { COP_SCENES, BUST_TACTICS, COP_LINE_DUR, COP_STOP_SCENES } from "./data.js";
+import { WINDOW, COP_SCENES, BUST_TACTICS, COP_LINE_DUR, COP_STOP_SCENES } from "./data.js";
 import { pick, rand, S } from "./rules.js";
 import { runFlow, check, line, ask, person, walkTo, quietRoad, restoreRoad, V } from "./scene.js";
 import { law, FORCE } from "./service.js";
+import * as WIN from "./window.js";
 
 const tmp = {}, tmpB = {};
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4();
@@ -104,7 +105,8 @@ export function talkShot(dt, cop) {
         }
     }
     const [l1, f1] = st && st.side || [L, F]; at(l1, f1);
-    ctx.cam.cinematic(_a, _b, dt, 2.4, 44);
+    // (🪟 while she does it: their two faces and the hand between them)
+    ctx.cam.cinematic(_a, _b, dt, 2.4, WIN.PLAY.on && open ? (tall ? 49 : 34) : 44);
 }
 
 function reasonText(reason, charges, fugitive) {
@@ -138,6 +140,7 @@ registerState("lawBust", {
     exit(next) {
         if (flow) flow.kill();
         flow = null;
+        WIN.stop();
         UI.hideAll();
         A.duckMusic(0.32);
         if (next !== "lawArrest") {
@@ -161,7 +164,8 @@ registerState("lawBust", {
         }
         // (she watches him come, and looks at him while they talk)
         if (ctx.banter && ctx.banter.listen) ctx.banter.listen(dt, cop ? cop.obj.position : null, st.phase === "talk" && /^lulu/i.test(DLG.open ? DLG.name : ""));
-        if (flow) flow.tick(dt, P);
+        WIN.tick(dt, P);
+        if (flow) flow.tick(dt, WIN.PLAY.on ? {} : P);
         X.sirenUpdate(dt, spatialSirens() ? 0 : 0.18, 0, "wail");
     },
     camera(dt) {
@@ -172,6 +176,15 @@ registerState("lawBust", {
     },
 });
 
+/** → "good" | "bad" | "kept" (no officer at her window: as always, "") */
+async function moment(f, id, show = false, o = {}) {
+    if (!cast.cop || !st) return "";
+    st.talking = false;
+    const p = WIN.start(id, cast.cop, { half: ctx.car.driver && ctx.car.driver.visible ? null : st.half || 0.95, show, flip: !!o.flip });
+    await f.until(() => p.done, 14);
+    const how = p.how; WIN.stop(); check(f);
+    return how;
+}
 async function script(f, data) {
     const u = data.unit, car = ctx.car;
     // 1 — the cruiser eases up right behind her
@@ -203,6 +216,17 @@ async function script(f, data) {
     // 3 — the outcome (2D odds: 10% impound · ~22% let off · the rest booked)
     const forced = !!(data.charges && data.charges.length) || data.fugitive;
     let outcome, scene, tactic = null;
+    // ☂️ (features/insure: "and your insurance card, please" — now and then; a ticket, the tow or a laminated lunch menu come of it)
+    const paper = !forced && ctx.insure && ctx.insure.stop ? await ctx.insure.stop({ moment: (id, show, o) => moment(f, id, show, o), line: async (who, text) => { st.talking = who === "cop"; await line(f, who, text, { auto: COP_LINE_DUR + text.length / 55 }); st.talking = false; }, ask: (text, rows) => { st.talking = false; return ask(f, "lulu", text, rows); } }) : null;
+    check(f);
+    if (paper && paper.arrest) { st.keepCop = true; X.wompWomp(); law.arrest(paper.arrest, { fromBust: true }); return; }
+    if (paper && paper.tow) {
+        UI.header(""); UI.caption(paper.title, paper.sub); X.wompWomp(); rumble(0.6, 0.5, 300, true); emit("law:bust", { outcome: "walk", reason: rt, tactic: "insure" });
+        await f.sleep(1.9, true); check(f); UI.caption("");
+        ctx.cars.impounded(null, "tow"); restoreRoad(); endUnit();
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("copWalk"); else release();
+        return;
+    }
     if (!forced && (FORCE.bustOutcome ? FORCE.bustOutcome === "walk" : Math.random() < 0.10)) {
         outcome = "walk";
         scene = pick(COP_SCENES.filter(s => s.outcome === "walk"));
@@ -221,6 +245,7 @@ async function script(f, data) {
             for (const [who, text] of r.lines) await say(who, text);
             st.talking = false;
             if (r.outcome !== "refuse") {
+                await moment(f, "bribe", true);          // (the fund's envelope really changes hands)
                 UI.header("");
                 UI.caption(r.title, r.sub);
                 if (r.outcome === "free") X.lost(); else X.wompWomp();
@@ -240,6 +265,8 @@ async function script(f, data) {
         pool.push(BUST_TACTICS.find(t => t.id === "honest"));
         // (features/react: pull rank / say what she really thinks — decided by the officer's nature + the facts, no dice)
         if (ctx.react && ctx.react.on) for (const s of ctx.react.stances("trafficCop", { only: ["rank", "truth"] })) pool.splice(pool.length - 1, 0, { id: "react:" + s.id, label: `${s.icon} ${s.label}`, react: s.id });
+        // (features/weave: a card in her bag with somebody else's name on it; its own odds, its own words)
+        const card = ctx.weave && ctx.weave.card ? ctx.weave.card() : null; if (card) pool.splice(pool.length - 1, 0, card);
         st.talking = false;
         const i = await ask(f, "lulu", "How do you play this, Lulu?", pool.map(t => t.label));
         tactic = pool[i] || pool[0];
@@ -248,9 +275,13 @@ async function script(f, data) {
             outcome = FORCE.bustOutcome || (r.ok ? "free" : "ticket");
             scene = { title: r.title, lines: r.lines };
         } else {
-            outcome = FORCE.bustOutcome || (Math.random() < tactic.free ? "free" : "ticket");
+            // 🪟 she does it, while he writes (window.js): the right moment, the wrong one, or she keeps it to herself and comes clean
+            const how = await moment(f, tactic.id);
+            if (how === "kept") tactic = BUST_TACTICS.find(t => t.id === "honest");
+            const odds = (paper && paper.mul || 1) * tactic.free * (how === "good" ? WINDOW.good : how === "bad" ? WINDOW.bad : 1);
+            outcome = FORCE.bustOutcome || (Math.random() < odds ? "free" : "ticket");
             const match = COP_SCENES.filter(s => s.outcome === outcome && s.tactic === tactic.id);
-            scene = pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
+            scene = tactic.scene ? tactic.scene(outcome) : pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
         }
     }
     for (const [who, text] of scene.lines) {

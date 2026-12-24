@@ -71,7 +71,7 @@ module.exports = {
       t.check("✋ the same till menu (case · sneak · talk · note · not now)", await waitOpt(`/Case the till/`, "the menu") && (await opts()).length === 5);
       await pic("bakery-menu");
       await g(`(${RB}.RB.force.roll = false, true)`);
-      await pickOpt(`/back to turn/`);
+      await pickOpt(`/back to turn/`); await t.until(`!!__interiors.room.mode && __interiors.room.data.robTill.want === 1`, "the play", 8000); await W.fists(t);
       await t.until(`__lulu3d.ctx.rob.hot > 0`, "the take", 12000);
       t.check(`🔥 the bakery sneak: +${await g(`ctx.rob.hot`)} hot`, await g(`ctx.rob.hot`) > 0 && (await ev()).some(e => /rob:job:.*bakery@midwood.*"way":"sneak"/.test(e)));
       await t.frames(60);
@@ -105,7 +105,8 @@ module.exports = {
     // (the crowd is seeded: walk up to the nearest grown-up out on the street first — part 1's way)
     for (let i = 0; i < 6 && !(await g(`!!${near}`)); i++) { await g(`(() => { const me = ctx.foot.pos, C = ctx.homes.debug.CR; let b = null, bd = 1e9; for (const p of C.peds) { if (!p.out || p.kind !== "walker" || !["man", "woman", "shopper", "bochur"].includes(p.type)) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < bd) { bd = d; b = p; } } if (!b) return false; const F = ctx.foot.debug.F; F.pos.set(b.x - Math.sin(b.h) * 6, 0.05, b.z - Math.cos(b.h) * 6); F.phase = "walk"; return true; })()`); await t.frames(20); }
     const toMark = `(() => { const m = ${near}; if (!m) return null; const F = ctx.foot.debug.F; F.pos.set(m.x - Math.sin(m.h) * 1.1, 0.05, m.z - Math.cos(m.h) * 1.1); F.phase = "walk"; return m; })()`;
-    await g(`(${RB}.RB.force.roll = false, true)`);
+    // (no kid of the town's happens to pass while the con is looked at: the rule about kids has its own check below)
+    await g(`(${RB}.RB.force.roll = false, window.__nearC = ctx.homes.near, ctx.homes.near = () => [], true)`);
     const hc = await g(`ctx.rob.hot`);
     const c1 = await g(`(() => { const m = ${toMark}; return m ? import("./js/features/robbery/pocket.js").then(M => M.con(m)) : "none"; })()`);
     t.check(`👛 "you dropped this!" → a finder's fee, hot (${c1}, +${await g(`ctx.rob.hot`) - hc})`, c1 === "paid" && await g(`ctx.rob.hot`) > hc);
@@ -114,7 +115,7 @@ module.exports = {
     const c2 = await g(`(() => { const m = ${toMark}; return m ? import("./js/features/robbery/pocket.js").then(M => M.con(m)) : "none"; })()`);
     t.check(`🥒 seen through ("a pickle with a zipper") → a cop (${c2})`, c2 === "cop" && await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).includes("FRAUD (THE DROPPED WALLET)")`, "the cop", 10000));
     await endChase();
-    await g(`(${RB}.RB.force.react = null, true)`);
+    await g(`(${RB}.RB.force.react = null, ctx.homes.near = window.__nearC, true)`);
     // the ✋ behind someone now ASKS (lift · the wallet bit · not now)
     await g(toMark); await t.frames(2);
     const lab = await g(`import("./js/features/robbery/pocket.js").then(M => M.pocketSpot.pos() ? M.pocketSpot.label() : "")`);
@@ -182,7 +183,7 @@ module.exports = {
     const inBack = async (fid, alarm) => {
       const b = await g(`ctx.storefronts.breakIn.backAt(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(fid)}))`);
       await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${b.x}, 0.05, ${b.z}); F.phase = "walk"; return true; })()`); await t.frames(6);
-      await g(`(${BI}.force = ${alarm}, ctx.storefronts.debug.backSpot.act(), true)`);
+      await g(`(${BI}.force = ${alarm}, ctx.storefronts.debug.backSpot.act(), true)`); await W.lock(t);
       return t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && !!__interiors.room.hots.find(h => h.id === "robDrawer")`, "inside, the drawer", 60000);
     };
     if (shut.length >= 2) {
@@ -194,7 +195,7 @@ module.exports = {
       await pic("drawer-menu");
       await g(`(${RB}.RB.force.roll = false, true)`);
       const hd = await g(`ctx.rob.hot`);
-      await pickOpt(`/quietly/`);
+      await pickOpt(`/quietly/`); await t.until(`!!__interiors.room.mode`, "the play", 8000); await W.fists(t);
       await t.until(`__lulu3d.ctx.rob.hot > ${hd}`, "the drawer's take", 12000);
       t.check(`🤫 quietly: +${await g(`ctx.rob.hot`) - hd} hot, no alarm`, await g(`ctx.rob.hot`) > hd && !(await g(`ctx.storefronts.breakIn.inside().alarm`)));
       await t.frames(30); await pic("drawer-quiet");
@@ -206,7 +207,8 @@ module.exports = {
       // forced: always loud → the cop on the step, BURGLARY → the caught scene (go quietly → the arrest)
       t.check("🔨 another shop", await inBack(shut[1], false));
       const hf = await g(`ctx.rob.hot`);
-      const f1 = await g(`import("./js/features/robbery/breakin.js").then(M => M.breakinDebug.drawerMenu(__interiors.room, ${JSON.stringify(shut[1])}, 1))`);
+      await g(`(import("./js/features/robbery/breakin.js").then(M => M.breakinDebug.drawerMenu(__interiors.room, ${JSON.stringify(shut[1])}, 1)).then(v => { window.__f1 = v; }), true)`);
+      await t.until(`!!__interiors.room.mode`, "the play", 8000); await W.fists(t, 3); await t.until(`!!window.__f1`, "the box open", 12000); const f1 = await g(`window.__f1`);
       t.check(`🔨 the cash box forced (${f1}): more (+${await g(`ctx.rob.hot`) - hf}), and the alarm rings`, f1 === "force" && await g(`ctx.storefronts.breakIn.inside().alarm`) && (await ev()).some(e => /storefronts:breakin:.*"phase":"alarm"/.test(e)));
       await pic("drawer-alarm");
       await g(`(__interiors.room.leave(), true)`);

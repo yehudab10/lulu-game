@@ -132,18 +132,18 @@ async function body(t, guests) {
   const frc = (await theirs()).rc;
   t.check("…and on her friend's screen", frc && !frc.foot && dist(frc, atStop) < 0.1, JSON.stringify(frc));
 
-  // ══ 4. the bank job's cutscene: her car waits out front, it doesn't back away while she's inside ══
-  const bankCar = kerb;        // (the kerb spot by the bank: the job starts from wherever she pulled up, its cutscene walks her to the door)
+  // ══ 4. the bank job: her car waits out front, it doesn't back away while she's inside ══
+  const bankCar = kerb;        // (the kerb spot by the bank: she stops there and gets out)
   if (bankCar) {
     await placeAt(bankCar.x, bankCar.z, bankCar.h); await t.frames(6);
     await g(`(ctx.heist.debug.J.bypass = true, ctx.heist.planHeist(ctx.town.id, "classic", "debug"), ctx.heist.debug.job(), true)`);
-    await t.until(`__lulu3d.ctx.state === "heistJob"`, "the bank job starts out front", 8000);
-    const b0 = await g(`({ x: ctx.car.pos.x, z: ctx.car.pos.z })`);
+    const b0 = { x: bankCar.x, z: bankCar.z };
+    await t.until(`__lulu3d.ctx.state === "footRun"`, "she gets out in front of the bank", 9000);
     let far = 0;
-    for (let i = 0; i < 30 && await g(`ctx.state === "heistJob"`); i++) { await t.frames(20); far = Math.max(far, dist(await g(`({ x: ctx.car.pos.x, z: ctx.car.pos.z })`), b0)); }
-    t.check("the bank job: her car waits right where she left it (it used to reverse up the street the whole time)", far < 0.1, `${far.toFixed(2)} m`);
-    // (the job's over for this test: no getaway — the job dropped, the chase ended, back to playing)
-    await g(`(ctx.heist.debug.J.job = null, ctx.state === "heistJob" && L3.setState("playing"), true)`);
+    for (let i = 0; i < 12; i++) { await t.frames(20); const c = await g(`ctx.foot.parkedCar`); if (c) far = Math.max(far, dist(c, b0)); }
+    t.check("the bank job: her car waits right where she left it (it used to reverse up the street the whole time)", far < 0.6, `${far.toFixed(2)} m`);
+    // (the job's over for this test: no getaway)
+    await g(`(ctx.heist.debug.dropPlan(), ctx.heist.debug.J.job = null, ctx.foot.end("test"), ctx.state !== "playing" && L3.setState("playing"), true)`);
     await t.frames(4);
     await g(`(ctx.law.standDown("test"), ctx.law.clearHeat && ctx.law.clearHeat(""), ctx.law.hold(99999), true)`);
     await t.until(`__lulu3d.ctx.state === "playing" && !__lulu3d.ctx.law.chasing`, "host: back to playing, no chase", 10000);

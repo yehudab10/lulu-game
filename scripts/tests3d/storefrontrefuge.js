@@ -117,9 +117,9 @@ module.exports = {
       const k3 = shut[2] || shut[0];
       await toBack(k3);
       const blab = await g(`(ctx.storefronts.debug.backSpot.label() || "")`);
-      t.check(`🚪 beside a shut shop: ✋ TRY THE BACK (${blab})`, /TRY THE BACK/.test(blab));
+      t.check(`🚪 beside a shut shop: ✋ TRY THE SIDE DOOR (${blab})`, /TRY THE SIDE DOOR/.test(blab));
       await g(`(${BI}.force = true, true)`);
-      await g(`(ctx.storefronts.debug.backSpot.act(), true)`);
+      await g(`(ctx.storefronts.debug.backSpot.act(), true)`); await require("../lib/qawatch.js").lock(t);
       t.check("…she jimmies it (a beat), then she's inside — dark, nobody behind the counter", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && !__interiors.room.byId.owner`, "inside through the back", 60000));
       const ins = await g(`ctx.storefronts.breakIn.inside()`);
       t.check(`…the hook knows: inside() = ${JSON.stringify(ins && { id: ins.id, alarm: ins.alarm })}, and onEnter ran for whoever builds on it`, !!ins && ins.alarm === true && await t.L(`window.__hooked`) === 1);
@@ -135,7 +135,7 @@ module.exports = {
       await g(`(ctx.foot.dropChase(), true)`);
       await t.until(`!__lulu3d.ctx.foot.debug.F.chase`, "that cop walks off", 10000);
       await toBack(k3);
-      await g(`(${BI}.force = false, ctx.storefronts.debug.backSpot.act(), true)`);
+      await g(`(${BI}.force = false, ctx.storefronts.debug.backSpot.act(), true)`); await require("../lib/qawatch.js").lock(t);
       await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready`, "inside again (quiet)", 60000);
       await g(`(window.__interiors.room.leave(), true)`);
       for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }

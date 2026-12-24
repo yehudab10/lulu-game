@@ -172,6 +172,8 @@ const SRC = String.raw`
     if (Q.last && dF === 1 && !cutNear && !Q.last.view && !cur.view) {
       const d = (a, b) => a && b ? Math.hypot(a.x - b.x, a.z - b.z) : 0;
       const df = d(cur.foot, Q.last.foot), dc = d(cur.car, Q.last.car), dk = cur.cam.distanceTo(Q.last.cam);
+      // (what was going on, so a jump seen once can be told apart: the car, the wall's clip, who drives the lens, what stood near)
+      const camWhy = (dc, cd, ccd) => { try { const k = ctx.car, n = v => +(+v).toFixed(1); return " {car " + JSON.stringify(P(car)) + " moved " + n(dc) + ", s " + n(k.s) + " h " + n(k.h) + " v " + n(k.speed) + ", clip " + n(cd) + "/" + n(ccd) + ", mode " + ctx.cam.mode + ", state for " + n(ctx.stateT) + " s, hearts " + ctx.G.hearts + ", near: " + ctx.traffic.cars.filter(c => Math.hypot(c.x - car.x, c.z - car.z) < 18).map(c => c.kind + "@" + n(c.x) + "," + n(c.z) + (c.hit ? "!" : "")).slice(0, 5).join(" ") + "}"; } catch (e) { return ""; } };
       if (cur.foot && Q.last.foot && df > Q.opts.footJump) flag("jump", "Lulu moved " + df.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.foot)) + "→" + JSON.stringify(P(cur.foot)) +
         " (phase " + F.phase + ", s " + (+F.s).toFixed(1) + ", d " + (+F.d).toFixed(1) + ", town " + !!(ctx.town && ctx.town.active) + ", road " + (ctx.world.road === ctx.world.highway ? "highway" : "district") + ")", "jump:foot");
       if (st === "playing" && Q.last.st === "playing" && dc > Q.opts.carJump * rt) flag("jump", "the car moved " + dc.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.car)) + "→" + JSON.stringify(P(cur.car)), "jump:car");
@@ -180,7 +182,7 @@ const SRC = String.raw`
       //  whatever stands between — anywhere)
       Q.swoopF = dk > Q.opts.camJump * rt ? (Q.swoopF || 0) + 1 : 0;
       if (Q.swoopF >= 4) flag("jump", "the camera swoops (" + Q.swoopF + " frames at > " + Q.opts.camJump + " m a frame) " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)), "jump:swoop");
-      if (dk > Q.opts.camJump * rt && !cutscene) flag("jump", "the camera moved " + dk.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)), "jump:cam");
+      if (dk > Q.opts.camJump * rt && !cutscene) flag("jump", "the camera moved " + dk.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)) + camWhy(dc, cd, ccd), "jump:cam");
     }
     Q.last = cur;
     const ctl = control();
@@ -263,6 +265,27 @@ const SRC = String.raw`
 })()`;
 
 module.exports = {
+  /** 🤏 a pocket in a shop room (features/shops/liftplay.js): "away" = ✋ once he's turned, "look" = ✋ while he looks, "leave" = B */
+  async pocket(t, when = "away") {
+    const w = `((document.querySelector(".prompt") || {}).textContent || "")`; await t.until(`/Eyes on you|Now\\. Pocket it/.test(${w})`, "the wait", 10000);
+    await t.until(when === "away" ? `/Now\\. Pocket it/.test(${w})` : `/Eyes on you/.test(${w})`, when, 10000); await t.tap(when === "leave" ? 1 : 0); await t.frames(3);
+  },
+  /** 🔑 a lock worked by feel (features/foot/lockplay.js): ✋ when it glints ("NOW") till it's open. → the rattles she made */
+  async lock(t, n = 300) {
+    const cur = `(window.__lk && window.__lk.cur)`; await t.L(`import("./js/features/foot/lockplay.js").then(m => { window.__lk = m.lockDebug; return true; })`);
+    await t.until(`!!${cur} && ${cur}.S.phase === "work"`, "at the lock", 12000); let r = 0;
+    for (let i = 0; i < n && await t.L(`!!${cur}`); i++) { if (await t.L(`/NOW/.test((document.querySelector(".prompt") || {}).textContent || "")`)) { await t.tap(0); await t.frames(6); } else await t.frames(2); r = await t.L(`${cur} ? ${cur}.S.rattles : ${r}`); }
+    return r;
+  },
+  /** 🫳 a till / a drawer in a room is played (features/robbery/tillplay.js): n fistfuls with ✋, hands off while somebody looks, then she walks off (B). */
+  async fists(t, n = 4) {
+    const warn = `[...document.querySelectorAll("[class*=bub]")].some(b => /^(Hm|…huh|Who's there|…a car|.?headlights|Somebody's coming down)/.test(b.textContent))`;
+    for (let i = 0; i < 400 && await t.L(`__lulu3d.state === "interior" && !!__interiors.room.mode`); i++) {
+      if (await t.L(`/Hands off|Down!/.test((document.querySelector(".prompt") || {}).textContent || "") || ${warn}`)) { await t.frames(3); continue; }
+      if (n-- <= 0) { await t.tap(1); await t.frames(6); return; }
+      await t.tap(0); await t.frames(16);
+    }
+  },
   // (+ the device clock pinned to a Wednesday noon: on a real Friday afternoon Ima's door ask turns a home start into the
   //  Erev Shabbos Rush, which ends at Bubbe's — a sweep's route must not depend on the day it runs)
   async install(t) { const r = await t.L(SRC); await t.L(`(__lulu3d.ctx.shabbos && __lulu3d.ctx.shabbos.debug && __lulu3d.ctx.shabbos.debug.date("2026-11-18T12:00"), true)`); return r; },

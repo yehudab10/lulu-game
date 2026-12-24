@@ -45,6 +45,7 @@ import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as GIG from "../3d/js/features/computer/gigrules.js";
+import * as NUD from "../3d/js/features/computer/nudnikrules.js";
 import { blank as gigBlank } from "../3d/js/features/computer/evidence.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
 import { PAY as HUSTLE, TUNE as HTUNE } from "../3d/js/features/hustle/data.js";
@@ -66,7 +67,12 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as OIR from "../3d/js/features/oneinch/rules.js";
+import * as NAP from "../3d/js/features/bossnap/rules.js";
+import * as DRL from "../3d/js/features/drlulu/rules.js";
+import * as VAN from "../3d/js/features/vanish/rules.js";
 import * as ILB from "../3d/js/features/ilbeach/rules.js";
+import * as HND from "../3d/js/features/hands/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RENTAL from "../3d/js/features/rental/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
@@ -74,6 +80,7 @@ import * as RCD from "../3d/js/features/richcrime/data.js";
 import { WHO3, PLAYERS as P3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 import { ownRows, ownMixed } from "./earnown-rows.mjs";
+import * as INS from "../3d/js/features/insure/rules.js";
 
 const require = createRequire(import.meta.url);
 
@@ -373,6 +380,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("heist", `the bank job (${plan.id}), played well — one a week, a job on average`, "careful", L.careful, 0, HD.CHASE.mins, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★ (less once it's cased); on file till it goes cold; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
             three({ group: "heist", job: `the bank job (${plan.id})`, size: "big", mins: HD.CHASE.mins, days: HD.CHASE.days, clean: once.maxClean, once: once.firstJob, ...L, bust: `half of what's on file + ${HD.HEIST.fine} (a lawyer brings some back) + the camp on a jail verdict`, src: "sim:heist/rules.simulate" });
         }
+        // 📏 one inch a night (features/oneinch): one house, once in a save: what she saves on the deed, less the evenings he saw her
+        {
+            const O = OIR.three(600), c = O.careful, u = O.careful.mins;
+            for (const k of ["careful", "careless", "reckless"]) row("oneinch", `Mr. Grubman's house, ${k}: ${O[k].nights} nights (once in a save)`, k === "careful" ? k : "crooked", O[k].coins, 0, O[k].mins, "he knows: no deed; seen = the court's", "sim:oneinch/rules.three");
+            three({ group: "oneinch", job: "an inch a night, one house", size: "evening", mins: Math.round(u), days: Math.round(c.nights), clean: OIR.saving(9000), once: c.coins, careful: c.coins, careless: O.careless.coins, reckless: O.reckless.coins, bust: "no deed, a truce, and what the court takes", src: "sim:oneinch/rules.three" });
+        }
         // 📄 an apartment on paper (features/onpaper, Tel Aviv): one building after another by its own three buyers ("greedy" = our reckless); a floor a real day at most
         {
             const O3 = Object.fromEntries(Object.entries(ONP.PLAYERS).map(([k, P]) => [k, ONP.simulate(P, { runs: 200 })])), c = O3.careful;
@@ -403,6 +416,9 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         }
         // 🥛 The Milk run in Israel (features/rental, roadmap 110): Kilometer 101 → the city in the rental, by its own players (rules.js › PLAYERS)
         for (const w of ["lazy", "decent", "excellent", "greedy"]) { const H = RENTAL.hours(w, 2); H.forEach((c, i) => row("israel", `the Milk run, ${RENTAL.PLAYERS[w].crates} crate${RENTAL.PLAYERS[w].crates > 1 ? "s" : ""} at a time · hour ${i + 1}`, w, c, RENTAL.RENT.price + RENTAL.RENT.deposit + RENTAL.PLAYERS[w].crates * RENTAL.MILK.crate, 60, "bags burst, milk warms, the city has had enough", "sim:rental/rules.hours")); }
+        // 🙌 many hands (roadmap 120; hands/rules.js › share): EVERY moment there is in one town in an hour (two each ten minutes), the first hour of a day and the eighth. The same each, alone or six of them, on one phone or two
+        { const h = (a, n) => Array.from({ length: n }, (_, i) => HND.share(a + i)).reduce((x, y) => x + y, 0); row("hands", "every moment that needs hands · hour 1", "excellent", h(0, 12), 0, 14, "none", "sim:hands/rules.share"); row("hands", "every moment that needs hands · hour 8", "excellent", h(84, 12), 0, 14, "none", "sim:hands/rules.share");
+            curves.push({ name: "hands › moments in a day", tot: [1, 2, 4, 8, 12, 24, 48].map(n => h(0, n)) }); floors.push({ line: "hands › a moment at the floor", each: HND.share(999), perHour: HND.share(999) * 12 }); }
         // 🏖️ the beach chairs in Tel Aviv (roadmap 108; ilbeach/rules.js › PLAYERS, "greedy" = our reckless): an hour on the sand, setting up, the fines, the chairs his truck
         //  takes and the afternoon at Mizrahi's in it. days: she has to fly there (a trip a week); once: the first hour, her first dozen chairs bought out of it
         {
@@ -412,6 +428,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
             three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
+        // 🧳 gone, and very happy (roadmap 113; vanish/rules.js › PLAYERS): each of the five clients comes once in a save, ~9 min of her hands each (an estimate, not measured); the ticket, the refunds, "for the shock" in it
+        for (const [w, k] of [["excellent", "careful"], ["lazy", "careless"], ["crooked", "greedy"]]) { let q = 7, mins = 9; row("vanish", `makes five people disappear: ${k} (each once in a save)`, w, VAN.simulate(k, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647) * 60 / mins, 0, mins, "the client finds out, and wants it back", "sim:vanish/rules.PLAYERS"); }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s
         //  each by their own timers, and the way there), ten people who come back, opening and closing it: an estimate, not a stopwatch
@@ -421,6 +439,13 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
         }
+        // 🩺 Dr. Lulu (roadmap 115): an hour of faces by her own hands (drlulu/rules.js › PLAYERS), over three hours in a row; a face ≈ 45 s with the talking (measured: tests3d/drlulupace)
+        {
+            const DR = Object.fromEntries(Object.entries(DRL.PLAYERS).map(([k, p]) => [k, DRL.simulate(p, { hours: 3, careers: 120 })])), day = DRL.simulate(DRL.PLAYERS.careful, { hours: 8, careers: 40 }).per;
+            row("drlulu", "faces out of clay, good hands, an hour", "careful", DR.careful.per, 0, 60, "none, if the doors shut when the ruler comes", "sim:drlulu/rules.PLAYERS"); row("drlulu", "…eight hours of it (the town fills up with faces)", "careful", day, 0, 60, "the same", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, so-so hands, a second pair of eyebrows for everybody", "decent", DR.careless.per, 0, 60, "the Board, the customers", "sim:drlulu/rules.PLAYERS"); row("drlulu", "faces, watery clay, four pairs of eyebrows", "crooked", DR.greedy.per, 0, 60, `a bust: ${Math.round(DR.greedy.bust)}`, "sim:drlulu/rules.PLAYERS");
+        }
+        // 💤 the boss's nap (roadmap 115): an envelope a boss, three bosses, each every four real days (bossnap/rules.js › T.pay, T.mins: measured)
+        row("bossnap", "a sleeping boss's meeting, done well (three bosses, each every 4 days)", "careful", NAP.T.pay.love, 3 / NAP.T.days, NAP.T.mins, "found out: nothing, and the company's name", "bossnap/rules.T.pay");
         // 💎 Karatnik's two crooked roads (roadmap 97; jewels/rules.js › crook + PLAY): the coat's glass passed as real, a piece out of his case.
         //  CROOK_MINS: the way there, the look, the counter and Velvel's shack: an estimate, not a stopwatch
         for (const [road, job, bust] of [["glass", "the coat's glass, sold as real", `the glass; a fine up to ${JWR.N.pass.max}; he remembers`], ["case", "a piece out of the jeweler's case", `the piece + ${JWR.N.lift.fine} in court (a lawyer brings some back) + his door`]]) {
@@ -448,6 +473,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const sit = o => { const r = GIG.simulate(Object.assign({ blank: gigBlank, n: 800, mins: 20 }, o)); return r.mean / Math.max(1e-9, r.jobs); }, careful = sit({ q: 0.85 });
             three({ group: "computer", job: "an odd job for the Fixer", size: "small", mins: GIG.GT.mins, days: 1 / 25, clean: Math.max(...GIG.GIGS.map(x => x.win - x.stake)), once: sit({ q: 0.85, mins: 2 }), careful, careless: sit({ q: 0.65 }), reckless: sit({ q: 0.4, greedy: true }), bust: "the stake; every job leaves a note on her computer: the crate", src: "sim:computer/gigrules.simulate" });
+        }
+        // 🤖 the Nudnik (roadmap 118; its own robots, nudnikrules.js): a machine on average, the walk to it and what a policeman costs on average counted in. The machine itself (1,900) is a row of its own below: a long evening, its price spread over the LIFE of one
+        {
+            const mins = 1.3, a = (who, m = 60) => { const r = NUD.simulate({ who, n: 60, mins: m }); return r.perMin * mins; };
+            three({ group: "nudnik", job: "a machine that talks", size: "small", mins, days: 1 / 25, clean: NUD.TARGETS.vend.base + NUD.TARGETS.vend.crumbs * NUD.TARGETS.vend.crumb, once: a("careful", 5), careful: a("careful", 240), careless: a("careless"), reckless: a("greedy"), bust: "a bill of 45 and up, a federal note, sometimes a policeman: then the machine too", src: "sim:computer/nudnikrules.simulate" });
+            row("nudnik", "the same, the 1,900 for the machine counted in", "careful", a("careful", 240) - NUD.T.price / NUD.LIFE / 60 * mins, 0, mins, `the price over ${NUD.LIFE} hours of play (an assumption)`, "sim:computer/nudnikrules.simulate");
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news
@@ -497,7 +528,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)), own: Math.round(mixedDay([...crookWeek, ...ownMixed(h)], rt, h)), ...(() => { let q = 104729; const y = BIG.simYear("careful", 4000, () => (q = (q * 16807) % 2147483647) / 2147483647), big = { coins: y.perJob, mins: y.minsPerJob, perDay: y.jobs / 4000 }; return { big: Math.round(mixedDay(crookWeek.concat([big]), rt, h)), reg: Math.round(mixedDay(crookWeek.concat([big]), rt, h, true)), all: Math.round(mixedDay([...crookWeek, big, ...ownMixed(h)], rt, h, true)) }; })() }));
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
-        return { rows, curves, floors, crooked, side, mixed, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
+        return { rows, curves, floors, crooked, side, mixed, insurance: insuranceYears(), bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
     });
 }
 const cum = a => a.reduce((o, x) => (o.push((o.length ? o[o.length - 1] : 0) + x), o), []);
@@ -507,6 +538,14 @@ export function homes(B) {
     const pick = (g, re) => B.rows.filter(r => r.group === g && re.test(r.line)).sort((a, b) => b.perHour - a.perHour)[0];
     const lines = [pick("earn", /grinder/), pick("careers", /grinder/), pick("route", /\+ the Gelt Street cart/), pick("route", /excellent: 12/), pick("trade", /suitcase, 1 trip/), pick("trade", /jet.*1 trip/), pick("realestate", /^10 houses/), pick("playershops", /keen/)].filter(Boolean);
     return lines.map(r => ({ line: `${r.group} › ${r.line}`, perHour: r.perHour, capital: r.capital, hours: ORDER.map(id => ({ id, price: RES[id].price, h: Math.round((RES[id].price + r.capital) / Math.max(1, r.perHour)) })) }));
+}
+
+// ── ☂️ insurance: a year of it, by how she drives and what she has (roadmap 112) ──
+export function insuranceYears(years = 200) {
+    const mean = f => { const o = {}; for (let s = 1; s <= years; s++) for (const [k, v] of Object.entries(f(s))) o[k] = (o[k] || 0) + v / years; for (const k in o) o[k] = Math.round(o[k]); return o; }, out = [];
+    for (const [who, prices] of [["clean", [0]], ["usual", [600]], ["wild", [2500, 900]]]) { const y = h => mean(s => INS.carYear(who, h, { seed: s * 77 + 5, prices })), a = y("insured"), n = y("none"), f = y("fake"); out.push({ line: `car, a ${who} driver`, premiums: a.premiums, paid: a.paid, costs: [a.premiums - a.paid + a.loss, n.loss + n.tickets + n.others, f.loss + f.tickets + f.others] }); }
+    for (const [line, k, b, p, cost] of [["a home of 20,000", "home", INS.base.home([20000]), 0.35, 240], ["the ship of 240,000", "ship", INS.base.ship(240000), 0.4, 900]]) { const r = mean(s => INS.thingYear(k, b, p, cost, { seed: s })); out.push({ line, premiums: r.premiums, paid: r.paid, costs: [r.premiums - r.paid + r.loss, r.loss] }); }
+    return out;
 }
 
 // ── the rules (scripts/tests3d/moneybench.js runs these) ──
@@ -525,6 +564,7 @@ export function violations(B) {
     for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
     for (const m of B.mixed || []) if (m.all > m.crook * 1.25) v.push({ rule: "the big jobs, the regulars and what she owns together raise the best mixed player by more than a quarter", line: `${m.hours} h a day`, n: m.all, bar: m.crook });
     for (const m of B.mixed || []) if (m.own > m.crook * (1 + OWN_RISE)) v.push({ rule: "what she owns lifts the best mixed player by more than ~15 %", line: `${m.hours} h a day`, n: m.own, bar: m.crook });
+    for (const y of B.insurance || []) if (y.paid >= y.premiums) v.push({ rule: "insurance pays more than it costs", line: y.line, n: y.paid, bar: y.premiums });
     return v;
 }
 /** A crooked line against the honest coins of its minutes (ci/paywell — THE THREE PLAYERS): → why it is out of its band ([] = in).
@@ -575,6 +615,8 @@ function print(A, Bk) {
     for (const m of A.mixed) console.log(`   ${m.hours} played h a real day: ${m.honest} → ${m.crook} (+${Math.round((m.crook / m.honest - 1) * 100)} %) → ${m.own} (+${((m.own / m.crook - 1) * 100).toFixed(1)} %)`);
     console.log("   …with the big jobs, and then the regulars too (roadmap 104; 10 to 15 % more at most):"); for (const m of A.mixed) console.log(`   ${m.hours} h: ${m.crook} → ${m.big} → ${m.reg} (+${((m.reg / m.crook - 1) * 100).toFixed(1)} %)`);
     console.log("   …and everything together:"); for (const m of A.mixed) console.log(`   ${m.hours} h: ${m.crook} → ${m.all} (+${((m.all / m.crook - 1) * 100).toFixed(1)} %)`);
+    console.log("\n☂️ NEBECH MUTUAL (features/insure — a sink with a use; 52 PLAYED weeks, the mean of 200 years): what a year costs her with a policy · without one · on Berel's card");
+    for (const y of A.insurance) console.log(`   ${padE(y.line, 38)} ${y.costs.map(c => pad(c, 7)).join(" ·")}   premiums ${pad(y.premiums, 6)} · paid back ${pad(y.paid, 6)} (${Math.round(y.paid / y.premiums * 100)} %)`);
     console.log("\ncurves (golden rule 14 › More never makes less):");
     A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
     for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {

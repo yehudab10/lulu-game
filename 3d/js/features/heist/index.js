@@ -5,15 +5,17 @@
 //               the interiors engine's "bank" (teller line, napping guard, vault door, lollipops) → 🔍 case the vault
 //   robbery.js  🦸‍♀️ foil a robbery: at a town's bank / shop or the highway's KOSHER QUIK-MART — ram / PIT / box in
 //               the getaway car, or ✋ tackle the robber on foot. Cops collar him; they never chase HER for helping
-//   job.js      💰 Lulu's own heist (opt-in): case it (inside, or Shmulik's payphone tip) → a plan → the ⏭ job
-//               cutscene ("a stick-up… of RUGELACH!") → a law chase with the heist charge → paid + a warrant,
-//               or caught → law's jail + court. One a run, HEIST.cooldownMin minutes apart
+//   job.js      💰 Lulu's own heist (opt-in): look around inside (or Shmulik's payphone tip) → now or later → THE JOB, PLAYED IN THE
+//               ROOM (play.js: who is looking; guests.js: the people; vault.js: the dial + the door; playdata.js / playrules.js) → what
+//               happened in there decides the chase → paid + a warrant, or caught → law's jail + court
 //   snatch.js   🛵 the moped snatcher (capped, recoverable) + 🚗 the car thief (foot's parked car; always recovered)
 //   gear.js     🕸️ the cops' stun net + 🚓 the cartoon spike strip (high-star chases)
 //   data.js     every number + line (the coin-economy notes are at its top)
 //
 // ctx.heist = { job, plan, busy(except), planHeist(town, plan), robbery(opts), snatch(mode), carTheft(), gear, store, debug }
-// Events: heist:robbery {phase: staged|start|foiled|escaped, where, how, pay} · heist:job {phase: tip|plan|start|escaped|busted|failed}
+// Events: heist:robbery {phase: staged|start|foiled|escaped, where, how, pay} · heist:job {phase: tip|plan|inside|start|escaped|busted|failed|gaveback|off}
+//         heist:look {town, what} (on a visit) · heist:step {step} (in the room: question|note|forty|wheel|guardup|cleaner|inspector|camera|dial|open|bag|alarm|by|hide|blamed|run)
+//         heist:inside {town, bags 0–3, stars 0–5, exit front|back|crowd|escort, night, look, named, filmed, guest, gave…} the facts of a job, once, as she steps out
 //         heist:snatch {phase: approach|dodged|grab|caught|lost, n} · heist:theft {phase: warn|stopped|stolen|recovered|ditched}
 //         heist:gear {kind: net|spikes, phase}
 // Stats: heistFoils heistTackles heistJobs heistJobsClean heistBusted heistCased heistBankVisits heistLollipops
@@ -25,11 +27,12 @@
 import { ctx, on } from "../../core/ctx.js";
 import { live, beaconAt } from "./common.js";
 import { R, stage, schedNow, cleanup as endRobbery } from "./robbery.js";
-import { J, S, setPlan, dropPlan, startJob, offerTip, cooldownLeft } from "./job.js";
+import { J, S, setPlan, dropPlan, startJob, skipRoom, offerTip, cooldownLeft } from "./job.js";
 import { SN, CT, snatch, carTheft, endSnatch, endTheft, guardOf, guardLabel, guardTable, animalStops, gooseGuards } from "./snatch.js";
 import { GEAR, fireNet, laySpikes, ripNet, flatTyres, isFlat } from "./gear.js";
 import { enterBank, bankDef } from "./bank.js";
 import { partyDebug } from "./party.js";
+import { playDebug } from "./play.js";
 import { crewDebug } from "./crew.js";
 import { pubDebug } from "./public.js";
 import "./missions.js";          // 👯 › Missions: the bank job as an invitation (ctx.group.invitable)
@@ -65,6 +68,10 @@ ctx.heist = {
         /** The robbery scheduler's next tick, now (true when one was staged). */
         schedRobbery: schedNow,
         job: () => startJob(),
+        /** 🎭 the played job (play.js): see(), start, press…; PL.force = { guest, comeAt, shoes, jacket } */
+        play: playDebug,
+        /** Skip the room: outside with `bags` and the room's `stars` (the getaway's tests). */
+        skipRoom,
         dropPlan,
         tip: () => offerTip(),
         snatch: mode => snatch(mode),

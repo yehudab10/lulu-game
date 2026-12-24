@@ -213,6 +213,33 @@ The heaviest look of each place (a town: every street both ways; a room: four di
 
 Never tried on a real phone. The seconds are software drawing on this machine; programs and draws are exact.
 
+## The nightly of 2026-12-24 (run 51617979890 on 1d426bcd0: 949 files ran, 33 red, 82 never ran)
+**What a player had** (fixed in the game)
+| red | what it was |
+|---|---|
+| `friendsjobs` 15 for 5 | a friend riding along on a side job was paid NOTHING: the police helicopter (05fae7f2, that same day) wrote its state under the same party key (`hc`) and wiped the share every frame. Three more keys had two owners (`rb` `pc` `ga`). Each has its own now; new test `wirekeys` stops the next one |
+| `leakstown` | the block's washing + newspapers were never freed (`chopper/block.js`); and `core/instcull.js`' list held every mesh nobody had disposed, with its whole town behind it. The list holds nobody any more (weak) |
+| `skintops` | two tops the colour of skin (the kiosk at the Dead Sea, Eli) |
+| `reactrules` | Mrs. Birnbaum was two people; the bunker's KNOCK label threw without a plot |
+| `lookpass6phone` | the row without a picture was Getzel's plane, not Ima |
+| `alive` | nothing moved on Shuki's lot: the rope of flags swings |
+| `idlelife` | people standing about: the hands drift a touch more (4.9° of 5°) |
+| `showit` | words it didn't know |
+
+**The test was wrong or raced the game** (the check stays as strict): `lookpass3bubble` `shoppers` `useitbus` `pets` `atmos` `roomground` `timessqlook` (people DO cross: the light keeps the wall's clock, the wait counted frames) `artblockpeople` `coneyparkmp2` `gallery2` (the machine said one command twice) `life2` (the test stood her in a building) `exits` (`exitAhead`, a test's tool, put an exit over a rest area) `robbery2` (a kid passed) `robpublic` `computermake`.
+
+**Two machines stopped at 150 minutes** (159546859219: `accountsfriends` hung; 159546859334: `sweeproad3` took over 70 minutes), and 82 files behind them never ran. `scripts/smoke3d.js` gives a file 20 minutes there, or 2.5× what it took before; then it is red ("no answer in N minutes"), the browser starts again and the rest run. Longest files first.
+
+**`poseperf` on GitHub's machines (217–219 bytes for 94 here)**: not a leak. The engine had left `Person.update` half optimised there, and half-optimised code boxes its numbers; `SMOKE3D_JSFLAGS=--no-turbofan` shows the same picture here. The test has the pose functions compiled for good before it measures; the limits (110 / 60) stand, and a planted leak of one small object a frame is red.
+
+**The 82 files that never ran**: played on 24 December, all green but two. `smooth` counted the shader it spoils itself; `sweeproad3` blamed an ambulance for a hit in the 2.2 s when nothing can cost a heart. **Not explained**: `sweeproad3`, lap 1 of 2: "the camera moved 6.7 m in one frame" near s 10600 (JFK), the car not; lap 2 and three short drives there were calm. `qawatch` now writes down the car, the clip, the state and who stood near.
+
+## After each landing: LOW, before → after (`node scripts/smooth/visit.js <rooms> 4`, in both trees)
+| landing | a frame | what visits 2 → 4 leave |
+|---|---|---|
+| 118 her laptops (5b7908c3) | `phonestore` 63 → 66 draws, 28.6 → 35.3k triangles; `luluHome` 85 → 86 draws | nothing: textures, buffers, listeners flat. Read, not measured: the Nudnik's screen, the billboard's picture |
+| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. NOT measured: the boss who won't wake up (`bossnap`), the carts on the street (`gone`) |
+
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.

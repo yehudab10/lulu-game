@@ -319,6 +319,7 @@ async function intake(f) {
     await f.sleep(1.0, false);
     snap();
     await f.sleep(0.8);
+    check(f);                 // (she may have been let out in the meantime)
     st.pose.profile = true;   // turn to the side…
     await f.sleep(0.5);
     snap();

@@ -29,14 +29,19 @@ const _v = new THREE.Vector3();
 const LANES = [-5.25, -1.75, 1.75, 5.25];
 
 // ── roadblocks ──────────────────────────────────────────────────────────
+/** Which way she's driving the lap: +1 up, −1 down (law's travelDir). */
+const roadDir = () => (ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1);
 /** Put a roadblock `ahead` metres up the road. opts: { gap (lane d left open), spikes: bool }. */
 export function spawnRoadblock(ahead = 280, opts = {}) {
     if (!models.cop) return null;
     const car = ctx.car, rd = ctx.world.road, T2 = ctx.traffic;
-    const s = car.s + ahead;
-    const gap = opts.gap != null ? opts.gap : pick([1.75, 5.25]);
+    // (her way: down the lap — the far carriageway — "up the road" is −s and her lanes are the far side's. It used to go
+    //  up 280 m BEHIND her there, with the banner saying AHEAD)
+    const D = roadDir();
+    const s = car.s + D * ahead;
+    const gap = opts.gap != null ? opts.gap : D * pick([1.75, 5.25]);
     const h = rd.at(s, tmp).h;
-    const blk = { s, gap, units: [], cops: [], spikes: null, t: 0, said: false, barriers: [] };
+    const blk = { s, gap, D, units: [], cops: [], spikes: null, t: 0, said: false, barriers: [] };
     const party = !!(ctx.party && ctx.party.active && ctx.G && ctx.G.mode === "party");
     // cruisers across every lane but the gap, nosed in at an angle like they skidded to a stop
     // (a party: on the two shoulders instead — the shared traffic can't stop for them)
@@ -54,8 +59,8 @@ export function spawnRoadblock(ahead = 280, opts = {}) {
     }
     // barricades on both shoulders (smashable), officers behind the cars
     for (const side of [-1, 1]) {
-        rd.point(s + (party ? 9 : 1.5), side * 7.9, tmpB);
-        const b = addLooseProp("barrier", tmpB.x, tmpB.z, h + Math.PI + (side > 0 ? 0.15 : -0.15));
+        rd.point(s + D * (party ? 9 : 1.5), side * 7.9, tmpB);
+        const b = addLooseProp("barrier", tmpB.x, tmpB.z, h + (D > 0 ? Math.PI : 0) + (side > 0 ? 0.15 : -0.15) * D);
 
         if (b) blk.barriers.push(b);
     }
@@ -63,14 +68,14 @@ export function spawnRoadblock(ahead = 280, opts = {}) {
         for (const d of [gap > 0 ? 8.6 : -8.6, gap > 0 ? -2.6 : 2.6]) {
             const p = spawnPerson("copPerson");
             p.obj.rotation.order = "YXZ";
-            rd.point(s + 4.5, d, tmpB);
+            rd.point(s + D * 4.5, d, tmpB);
             p.obj.position.set(tmpB.x, 0.05, tmpB.z);
             ctx.scene.add(p.obj);
             blk.cops.push({ p, dive: null, d });
         }
     }
-    if (opts.spikes !== false) blk.spikes = layStrip(s - 7, gap);
-    if (party && opts.spikes !== false) blk.spikes2 = layStrip(s - 7, gap > 3.5 ? 1.75 : 5.25);   // her other lane too: the gap is the shoulder
+    if (opts.spikes !== false) blk.spikes = layStrip(s - D * 7, gap);
+    if (party && opts.spikes !== false) blk.spikes2 = layStrip(s - D * 7, D * (Math.abs(gap) > 3.5 ? 1.75 : 5.25));   // her other lane too: the gap is the shoulder
     HEAT.blocks.push(blk);
     addActor({
         update(dt) { return updateBlock(blk, dt); },
@@ -107,11 +112,12 @@ function updateBlock(blk, dt) {
             npcSays(o, pick(["WHOA!", "SHE'S NOT STOPPING!", "MOVE MOVE MOVE!"]), { always: true });
         }
     }
-    if (!blk.said && car.s > blk.s - 70 && ctx.state === "playing") {
+    const rel = (car.s - blk.s) * blk.D;      // (her way: < 0 = still ahead of her)
+    if (!blk.said && rel > -70 && ctx.state === "playing") {
         blk.said = true;
         if (blk.cops[0]) npcSays(blk.cops[0].p.obj, pick(T.COP_BARK), { cls: "cop", always: true });
     }
-    return car.s < blk.s + 140 && car.s > blk.s - 900;
+    return rel < 140 && rel > -900;
 }
 function removeBlock(blk) {
     const i = HEAT.blocks.indexOf(blk);
@@ -130,10 +136,10 @@ hook("update", (dt, P, controlsOn) => {
     if (law && law.chasing && law.wanted >= 3 && live() && !(ctx.town && ctx.town.active)) {
 
         HEAT.nextT -= dt;
-        if (HEAT.nextT <= 0 && !HEAT.blocks.length && ctx.car.speed > 8) {
+        if (HEAT.nextT <= 0 && !HEAT.blocks.length && ctx.car.speed > 8 && law.onHighway !== false) {      // (not while she's in a lot / at JFK: law/tactics.js)
             HEAT.nextT = rand(20, 28) - (law.wanted - 3) * 3;
             if (models[K("barrier")] && models[K("spikes")]) spawnRoadblock(rand(260, 300));
-            else need(["barrier", "spikes", "copPerson"]).then(() => { if (ctx.law && ctx.law.chasing && ctx.state === "playing") spawnRoadblock(rand(260, 300)); }).catch(e => console.error("[streets] roadblock", e));
+            else need(["barrier", "spikes", "copPerson"]).then(() => { if (ctx.law && ctx.law.chasing && ctx.law.onHighway !== false && ctx.state === "playing") spawnRoadblock(rand(260, 300)); }).catch(e => console.error("[streets] roadblock", e));
 
         }
     } else if (!(law && law.chasing)) HEAT.nextT = Math.max(HEAT.nextT, 6);
@@ -159,11 +165,11 @@ function removeStrip(st) {
     ctx.scene.remove(st.obj);
 }
 function checkStrips() {
-    const car = ctx.car;
+    const car = ctx.car, over = ((ctx.play && ctx.play.jump && ctx.play.jump.y) || 0) > 0.3;      // (in the air: over it, not on it)
     for (const st of HEAT.spikes) {
         // Lulu: any wheel over the strip as she crosses its line
         const crossed = st.prevS < st.s && car.s >= st.s || st.prevS > st.s && car.s <= st.s;
-        if (crossed && !st.hit && Math.abs(car.d - st.d) < 1.8 + 0.9 && ctx.state === "playing") { st.hit = true; puncture(); }
+        if (crossed && !st.hit && !over && Math.abs(car.d - st.d) < 1.8 + 0.9 && ctx.state === "playing") { st.hit = true; puncture(); }
         st.prevS = car.s;
         // a cruiser on her tail rides over it too
         for (const c of ctx.traffic.cars) {

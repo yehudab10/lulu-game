@@ -8,7 +8,7 @@
 //  • friends' world layer (THIS screen draws them):
 //      🚗 the car a walking friend left behind (d.x.pc: world x/z ×10, heading ×1000,
 //         model key + paint for a borrowed ride, wrecked) — hazards blinking
-//      🚓 the cruisers chasing a friend (d.x.cp: up to 3 poses, world x/z ×10 + heading):
+//      🚓 the cruisers chasing a friend (d.x.cp: up to 6 poses, world x/z ×10 + heading; hc: the helicopter, + its height):
 //         puppet cop cars with law's flashing light bar + a located siren, interpolated
 //         ~200 ms in the past between snapshots
 //      🏷 a friend who's inside somewhere (m = 7, d.x.at): their nametag over the door /
@@ -150,10 +150,48 @@ class Puppet {
     }
     push(t, x, z, h) {
         if (this.b && t <= this.b.t) return;
+        if (this.b && Math.hypot(x - this.b.x, z - this.b.z) > 30) this.a = this.b = null;      // (another cruiser took this place in the list: there at once, it doesn't slide across the road)
         this.a = this.b || { t: t - 140, x, z, h };
         this.b = { t, x, z, h };
     }
     dispose() { if (this.snd) { try { this.snd.stop(); } catch (e) { /* gone */ } } this.obj.removeFromParent(); }
+}
+
+/** The helicopter over a friend: eased to where they say it is; gone (it has flown off) = hidden. */
+class Heli {
+    constructor() {
+        this.obj = cloneWithColors(models.lawChopper, null); this.obj.visible = false; ctx.scene.add(this.obj);
+        this.rotor = findNodes(this.obj, "Rotor")[0]; this.tail = findNodes(this.obj, "TailRotor")[0];
+        this.bar = ctx.law && ctx.law.lightBar ? ctx.law.lightBar(this.obj) : null; this.on = false;
+    }
+    tick(dt, hc) {
+        const o = this.obj;
+        if (!hc) { o.visible = this.on = false; return; }
+        const k = this.on ? Math.min(1, dt * 5) : 1, x = hc[0] / 10, z = hc[1] / 10, y = Math.max(5, Math.min(200, hc[3] / 10));
+        o.position.x += (x - o.position.x) * k; o.position.z += (z - o.position.z) * k; o.position.y += (y - o.position.y) * k;
+        o.rotation.y += wrapAngle(hc[2] / 1000 - o.rotation.y) * k;
+        o.visible = this.on = true;
+        if (this.rotor) this.rotor.rotation.y += dt * 38;
+        if (this.tail) this.tail.rotation.x += dt * 50;
+        if (this.bar) this.bar.set(true, ctx.time);
+    }
+    dispose() { this.obj.removeFromParent(); }
+}
+
+const BLOCK_MODELS = ["streets_barrier", "streets_spikes"];
+function blockTick(w, rb) {
+    const key = rb ? rb.join() : "";
+    if (w.rbKey === key) return;
+    if (rb && BLOCK_MODELS.some(m => !models[m])) { ensureModels(BLOCK_MODELS).catch(() => { }); return; }
+    w.rbKey = key;
+    for (const o of w.rbObj || []) o.removeFromParent();
+    w.rbObj = [];
+    if (rb) for (let i = 0; i < rb.length; i += 4) {
+        const o = cloneWithColors(models[BLOCK_MODELS[rb[i] ? 1 : 0]], null);
+        o.position.set(rb[i + 1] / 10, 0.01, rb[i + 2] / 10); o.rotation.y = rb[i + 3] / 1000;
+        o.userData.blockKind = rb[i] ? "spikes" : "barrier";
+        ctx.scene.add(o); w.rbObj.push(o);
+    }
 }
 
 let tagCache = new Map();
@@ -178,7 +216,7 @@ export function tick(dt, sameWorld, nameOf) {
         const here = !!x && sameWorld(p) && fresh(p, 8000);
         const pc = here && Array.isArray(x.pc) ? x.pc : null, cp = here && Array.isArray(x.cp) ? x.cp : null;
         const away = here && p.m === 7;
-        if (!w) { if (!pc && !cp && !away) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
+        if (!w) { if (!pc && !cp && !away && !(here && (x.hx || x.bx))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
         // 🚗 the parked car
         if (pc && pc.length >= 3) {
             if (!w.parked) w.parked = new ParkedCar();
@@ -192,7 +230,7 @@ export function tick(dt, sameWorld, nameOf) {
             for (const b of w.parked.haz) b.visible = on;
         } else if (w.parked) w.parked.root.visible = false;
         // 🚓 the cruisers on their tail
-        const n = cp ? Math.min(3, Math.floor(cp.length / 3)) : 0;
+        const n = cp ? Math.min(6, Math.floor(cp.length / 3)) : 0;
         if (cp && p.q !== w.seq && models.cop) {
             w.seq = p.q;
             const t = p.samples && p.samples.length ? p.samples[p.samples.length - 1].t : clock() - 60;
@@ -220,6 +258,12 @@ export function tick(dt, sameWorld, nameOf) {
                 if (!pu.snd || !pu.snd.alive) pu.snd = AU.spatial.loop("siren", pu.obj, { gain: 0.6 });
             } else if (pu.snd) { pu.snd = pu.snd.stop() || null; }
         }
+        // 🚁 the police helicopter over them
+        const hc = here && Array.isArray(x.hx) && x.hx.length === 4 && x.hx.every(Number.isFinite) ? x.hx : null;
+        if (hc && !w.heli) { if (models.lawChopper) w.heli = new Heli(); else ensureModels(["lawChopper"]).catch(() => { }); }
+        if (w.heli) w.heli.tick(dt, hc);
+        // 🚧 their roadblock's barricades + spikes: you'd drive into thin air that stops THEM
+        blockTick(w, here && Array.isArray(x.bx) && x.bx.length <= 16 && x.bx.length % 4 === 0 && x.bx.every(Number.isFinite) ? x.bx : null);
         // 🏷 inside somewhere: the nametag over their parked car / the door they went in
         const tag = (away || (w.tag && w.tag.sp.visible)) ? tagFor(uid) : null;
         if (tag) {
@@ -242,6 +286,8 @@ export function tick(dt, sameWorld, nameOf) {
 function dropWorld(uid, w) {
     if (w.parked) w.parked.dispose();
     for (const pu of w.cops) pu.dispose();
+    if (w.heli) w.heli.dispose();
+    blockTick(w, null);
     const t = tagCache.get(uid);
     if (t) { t.dispose(); tagCache.delete(uid); }
     W.delete(uid);
@@ -250,6 +296,8 @@ function dropWorld(uid, w) {
 export function hideAll() {
     for (const w of W.values()) {
         if (w.parked) w.parked.root.visible = false;
+        if (w.heli) w.heli.tick(0, null);
+        blockTick(w, null);
         for (const pu of w.cops) { pu.obj.visible = false; if (pu.snd) pu.snd = pu.snd.stop() || null; }
     }
     for (const t of tagCache.values()) t.sp.visible = false;

@@ -72,6 +72,13 @@ export const BUST_TACTICS = [
     { id: "sass",    label: "😤 Sass him",                free: 0.06 },
     { id: "honest",  label: "😇 Come clean",              free: 0.12 },
 ];
+// 🪟 …and then she does it, at the window (window.js, ci/seenplay). beats: s he writes · looks · writes · looks · writes (then the ticket's full).
+// good / bad: × the tactic's odds for the right moment / while he writes (somebody who hits it two times in three gets the old odds)
+export const WINDOW = { beats: [1.5, 1.1, 1.2, 1.0, 0.9], good: 1.12, bad: 0.76,
+    wait: "Wait. He's writing.", now: { any: "Now", snack: "Now. Offer it", bribe: "Now. Slip it", family: "Now. Show him Bubbe", tears: "Now. Sniffle", honest: "Now. Hand it over", charm: "Now. Smile", sass: "Now. Say it", shabbos: "Now. Look at the sun", insLibrary: "Now. Look honest" },
+    flipWait: "Wait. He's looking.", flipNow: "Now. While he's writing", flipSees: "Let me see that a little closer.",
+    writes: ["L… U… L… how many U's?", "…pink. Very pink.", "…and signed."], looks: ["Hm?", "What's that?", "…yes?"],
+    busy: ["In a minute, ma'am.", "I'm WRITING.", "Hands in the vehicle."], kept: ["…never mind.", "…nothing, officer."] };
 export const COP_PULLOVER = ["License & reg!", "Step out!", "Been DRINKING?!", "It was ONE lechaim!",
     "Define 'drunk'...", "I'm FINE officer!", "Blow into this.", "Eyes on the road!",
     "Where's the FIRE?", "You a race car?", "Slow your TUCHUS!", "Registration. NOW."];
@@ -349,6 +356,15 @@ export const APB_SLOW = ["🚨 APB ON A PINK CAR!", "🚓 SOMEONE CALLED IT IN!"
 export const REASON_CHARGES = {
     borrowed: "GRAND THEFT AUTO", steamroller: "VEHICULAR DESTRUCTION", railroad: "RUNNING A RAILROAD GATE",
     busStop: "PASSING A STOPPED SCHOOL BUS", crossingGuard: "BLOWING PAST A CROSSING GUARD", reckless: "RECKLESS ENDANGERMENT",
+};
+/** 📻 What's on their radio when something happens in a chase: instead of the old flat captions, never one more. Short (a phone's edge). */
+export const RADIO = {
+    pile: ["💥 \"That was you.\" \"That was YOU.\"", "💥 \"Nobody tell the captain.\"", "💥 \"I just had it washed!\""],
+    down: ["💥 \"I'm fine. The car's not.\"", "💥 \"Go on without me.\"", "💥 \"It's a rental!\""],
+    more: ["\"Send everybody.\"", "\"Everybody! Put down the bagels!\"", "\"She's STILL going?\""],
+    lost: ["📻 \"How do you lose a whole car?\"", "📻 \"I blinked.\"", "📻 \"Check the trees.\" \"Which trees?\""],
+    gone: ["📻 \"We'll say she left the state.\"", "📻 \"So. Lunch?\"", "📻 \"I never liked running anyway.\"", "📻 \"Write down: it was foggy.\""],
+    look: ["Hello? Anybody?", "…Just a bush.", "I'll say I looked.", "Nope. Nobody here."],
 };
 // ── heat: warnings, call-ins (BOLO), shaking them ────────────────────────
 export const WARN_LINES = {

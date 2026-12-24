@@ -21,6 +21,7 @@ import { ctx, on, hook, setState, addMenuItem, MPH } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
+import * as Glow from "./glow.js";
 import { L, update, hud, resetRunState, beginChase, endChase, copNear, copSees, endBolo, changeLook, escape, startFugitive, endFugitive, prisonClothes, ensureCopModels, activeUnits,
     spawnTrap, spawnPatrol, spawnK9, fireMissile, ensureChopper, spook, hideInfo } from "./cops.js";
 import { jailDebug } from "./jail.js";
@@ -62,6 +63,12 @@ on("boot", () => {
     ctx.world.config.speedTraps = false;
     // 🛣️ online, now and then a cruiser in the world's shared traffic (the same on every screen; cops.js sharedPatrols)
     if (ctx.party && ctx.party.addTrafficKind) ctx.party.addTrafficKind("cop", 0.035, () => !!(ctx.party.worldRoad && ctx.party.worldRoad()) && ctx.enabled("law"));
+    // (strangers near her: the chasing cruisers are drawn from her heat (multiplayer/ghosts.js); these three stand / fly where they really are)
+    if (ctx.mp && ctx.mp.showMine) {
+        ctx.mp.showMine("law_post", { model: "cop", bar: true, source: () => L.units.filter(u => u.post && u.car && u.siren).map(u => ({ x: u.car.x, z: u.car.z, h: u.car.h })) });
+        ctx.mp.showMine("law_heli", { model: "lawChopper", bar: true, y: 21, source: () => (L.chopper ? [{ x: L.chopper.x, z: L.chopper.z, h: L.chopper.yaw }] : null) });
+        ctx.mp.showMine("streets_rbcop", { traffic: true, bar: true });
+    }
     ensureCopModels();   // the officer, K9, missile, chopper, billboard — small, loaded in the background
 });
 
@@ -141,7 +148,7 @@ on("state", ({ from, to, data }) => {
     if (LAW_STATES.has(to) && to !== "lawStop" && !LAW_STATES.has(from) && !(data && (data.resume || data.serve))) captureRide(from);
     // a car chase never follows her into a minigame, an interior or on foot
     if (L.chase && !DRIVING.has(to) && !LAW_STATES.has(to)) endChase("left");
-    if (!DRIVING.has(to)) UI.wantedHud(null);
+    if (!DRIVING.has(to)) { UI.wantedHud(null); Glow.update(1, []); }
     if (!DRIVING.has(to) && !LAW_STATES.has(to)) X.sirenOff();
 });
 
@@ -188,7 +195,7 @@ on("crash", e => {
     if (!copSees(p.x, p.z, 70)) return;
     // (mid-chase: never an automatic bust — law.struck piles the charges on and the chase carries on)
     if (ctx.car.speed * MPH > 45 && ctx.G.invT <= 0) law.struck(["HIT AND RUN", "RECKLESS ENDANGERMENT"]);
-    else beginChase("RECKLESS ENDANGERMENT", { msg: "🚨 BUSTED!" });
+    else beginChase("RECKLESS ENDANGERMENT", { msg: "🚨 PULL OVER!" });
 });
 
 // ── the jumpsuit survives a skin change ──────────────────────────────────

@@ -31,27 +31,29 @@ module.exports = {
 
     // ── IN ──
     t.check("a customer starts down the sidewalk toward its door", await g(`${SD}.start(${JSON.stringify(shop.id)}, "in", 1)`));
-    const sIn = await g(`(() => { const s = ${SD}.SP.list[${SD}.SP.list.length - 1]; return { vis: s.p.obj.visible, d: Math.hypot(s.p.obj.position.x - ${shop.x}, s.p.obj.position.z - ${shop.z}) }; })()`);
+    const sIn = await g(`(() => { const s = window.__mine = ${SD}.SP.list[${SD}.SP.list.length - 1]; return { vis: s.p.obj.visible, d: Math.hypot(s.p.obj.position.x - ${shop.x}, s.p.obj.position.z - ${shop.z}) }; })()`);
     t.check(`…starting ${sIn.d.toFixed(1)} m off along the sidewalk, not at the door`, sIn.d > 8, JSON.stringify(sIn));
     let opened = false, gone = false;
     for (let k = 0; k < 60 && !gone; k++) {
       await t.frames(10);
       opened = opened || await g(`ctx.doors.debug.D.log.slice(window.__dl0 || 0).some(e => e.ev === "open" && e.why === "shopper" && e.i === ${shop.i})`).catch(() => false) || await t.L(`__lulu3d.ctx.doors.debug.D.log.slice(window.__dl0).some(e => e.ev === "open" && e.why === "shopper" && e.i === ${shop.i})`);
       if (k === 14) await t.shot("shoppers-walks-in");
-      gone = await g(`${SD}.SP.list.length === 0`);
+      gone = await g(`!${SD}.SP.list.includes(window.__mine)`);      // (HER, not "nobody at all": the shops send customers of their own by the clock)
     }
     t.check("…the shop's door swings open for her", opened);
     t.check("…and she goes in (gone, inside)", gone);
 
     // ── OUT ──
-    await t.L(`(window.__dl0 = __lulu3d.ctx.doors.debug.D.log.length, true)`);
+    // (the door is shut again first: one still open from the last customer isn't opened a second time. By the clock, not by the log's length: it keeps 40 lines)
+    await t.until(`(s => !s || s.target === 0)(__lulu3d.ctx.doors.debug.D.live.get(${shop.i}))`, "the door shuts behind her", 20000);
+    await t.L(`(window.__dt0 = __lulu3d.ctx.time - 0.02, true)`);
     t.check("someone comes out of the shop", await g(`${SD}.start(${JSON.stringify(shop.id)}, "out", -1)`));
-    const o0 = await g(`(() => { const s = ${SD}.SP.list[0]; return { vis: s.p.obj.visible, opened: s.opened }; })()`);
+    const o0 = await g(`(() => { const s = window.__mine = ${SD}.SP.list[${SD}.SP.list.length - 1]; return { vis: s.p.obj.visible, opened: s.opened }; })()`);
     t.check("…hidden inside until the door opens (no pop-in)", !o0.vis || o0.opened, JSON.stringify(o0));
     await t.frames(40);
     await t.shot("shoppers-steps-out");
-    const o1 = await g(`(() => { const s = ${SD}.SP.list[0]; if (!s) return null; const l = Math.hypot(${shop.nx}, ${shop.nz}) || 1; const out = ((s.p.obj.position.x - ${shop.x}) * ${shop.nx} + (s.p.obj.position.z - ${shop.z}) * ${shop.nz}) / l; return { vis: s.p.obj.visible, out: +out.toFixed(2) }; })()`);
-    const opened2 = await t.L(`__lulu3d.ctx.doors.debug.D.log.slice(window.__dl0).some(e => e.ev === "open" && e.why === "shopper" && e.i === ${shop.i})`);
+    const o1 = await g(`(() => { const s = window.__mine; if (!${SD}.SP.list.includes(s)) return null; const l = Math.hypot(${shop.nx}, ${shop.nz}) || 1; const out = ((s.p.obj.position.x - ${shop.x}) * ${shop.nx} + (s.p.obj.position.z - ${shop.z}) * ${shop.nz}) / l; return { vis: s.p.obj.visible, out: +out.toFixed(2) }; })()`);
+    const opened2 = await t.L(`__lulu3d.ctx.doors.debug.D.log.some(e => e.t >= window.__dt0 && e.ev === "open" && e.why === "shopper" && e.i === ${shop.i})`);
     t.check("…the door opened and she's out on the sidewalk, walking off", opened2 && !!o1 && o1.vis && o1.out > 0.5, JSON.stringify({ opened2, o1 }));
 
     // ── PLAN + BUDGET ──

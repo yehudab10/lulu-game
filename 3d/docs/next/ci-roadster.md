@@ -45,7 +45,7 @@ wedge, open on top (her sheitel didn't fit under the roof), ten brass nozzles, a
 1. **Built 2026-12-24, ON:** the car, the flying, the law, two ways to get it (the broom 240,000 · the crate 150,000 + a tank + ten nozzles), papers at City Hall
    (honest: 3 stamps, 60,000 · a boat 1,800, a helicopter 5,200, a lawnmower 700), what people say (`connect/tales.js`, `standing.js`, Sal, Hoch, Ima), friends see it fly.
 2. **Built 2026-12-24, ON:**
-   - **Getzel's field** (`field.js`, lap metre 9130): the closed place where it may fly. Hoops, carts, a pole, a cross, a clock, the barn's board. Pays nothing.
+   - **Getzel's field** (`field.js`, lap metre 10230): the closed place where it may fly. Hoops, carts, a pole, a cross, a clock, the barn's board. Pays nothing.
    - **The launch evening** (`evening.js`): 2,500 to get in (or the kugel story), she flies the carts, the landing sets what the other three will pay. Averages of the highest rival over 400 draws: bad 144,000 · hard 160,000 · fine 189,000 · like butter 229,000.
    - **The night shift** (`night.js`): the door, the eyes, the tank, the hum, the chase; hot for six days or a 9,000 plate; booked with it = gone. Three looks (one, within three days of a failed night) = the alarm and a cop on foot.
    - One thumb for GAS + LIFT; her hint and a landing's word wait for an empty middle; a thief gets breathed on; the ocean = the rope; a friend's lens rises with the car.

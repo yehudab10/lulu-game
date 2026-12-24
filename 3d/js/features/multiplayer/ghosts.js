@@ -442,7 +442,7 @@ function encTick(dt, show) {
         keep.add(w.key);
         const at = w.g.obj.position, tx = at.x + w.e[1] / 10, tz = at.z + w.e[2] / 10, h = w.e[3] / 100;
         const o = P.obj, k = P.placed ? Math.min(1, dt * 6) : 1;
-        o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k; o.position.y = 0;
+        o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k; o.position.y = (ENC_REG.get(kind).y || 0);      // (y: a thing in the air)
         let dh = ((h - o.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         o.rotation.y += P.placed ? dh * Math.min(1, dt * 5) : dh;
         P.placed = true;
@@ -453,7 +453,7 @@ function encTick(dt, show) {
 function encClear() { for (const P of ENC.values()) P.obj.removeFromParent(); ENC.clear(); }
 /** Every ghost with its peer: fn(id, peer, ghost) — read-only (features/pets/net.js draws each player's pet beside her). */
 export function eachGhost(fn) { for (const id in ghosts) { const g = ghosts[id], p = MP.peers[id]; if (g && p) fn(id, p, g); } }
-export const encDebug = () => [...ENC.entries()].map(([k, P]) => ({ key: k, kind: P.kind, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) }));
+export const encDebug = () => [...ENC.entries()].map(([k, P]) => ({ key: k, kind: P.kind, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1), y: +P.obj.position.y.toFixed(1) }));
 
 /** Where a shown ghost's name tag is on screen (client px) + its half size, or null. */
 export function tagOnScreen(id) {

@@ -31,7 +31,7 @@ async function drive(t) {
     m.on("crash", e => { D.crashT = C.frames; if (D.on) { const k = e.kind || (e.collider && e.collider.kind) || (e.actor && e.actor.kind) || e.source || "?";
       if (D.crashes.length && D.crashes[D.crashes.length - 1].kind === k && C.frames - D.lastCrashF < 20) { D.lastCrashF = C.frames; D.crashes[D.crashes.length - 1].n++; return; }
       D.lastCrashF = C.frames;
-      const o = e.car; D.crashes.push({ s: Math.round(C.car.s), d: +C.car.d.toFixed(1), kind: k, fault: e.fault || null, imp: +(e.impact || 0).toFixed(1), n: 1, trail: D.trail ? D.trail.slice(-6) : null,
+      const o = e.car; D.crashes.push({ s: Math.round(C.car.s), d: +C.car.d.toFixed(1), kind: k, fault: e.fault || null, imp: +(e.impact || 0).toFixed(1), n: 1, safe: C.G.invT > 0, trail: D.trail ? D.trail.slice(-6) : null,
         them: o ? { dir: o.dir, v: +(o.speed || 0).toFixed(1), d: +(o.d || 0).toFixed(1), rel: Math.round(o.s - C.car.s), beh: (o.data && o.data.beh) || "", ai: !!o.ai, h: +(Math.cos(o.h - C.car.h)).toFixed(2) } : null }); } });
     m.hook("controls", (ctl, dt) => {
       if (!D.on || C.state !== "playing" || (C.town && C.town.active)) return;
@@ -138,7 +138,8 @@ async function drive(t) {
   // (a heart-costing hit only: road-ragers ram her on purpose; a siren ambulance nudges her to pull over)
   // (also not the road's DESIGNED hazards — roadevents/drivers.js' texting drifters and drunk drivers wander across the centre line on purpose
   //  and cameos/crash.js stages the aftermath: main's run hit "a truck, beh texting, oncoming, d -0.5, 5 m ahead of her at d 1.2")
-  const rear = D.crashes.filter(c => c.fault === "them" && c.imp > 6.5 && c.kind !== "cop" && !/^underworld_/.test(c.kind) && !(c.them && /texting|drunk/.test(c.them.beh || "")));
+  // (`safe`: the 2.2 s after a real hit cost her a heart, when nothing can cost another: she had driven into the roadworks and was thrown at an ambulance going by)
+  const rear = D.crashes.filter(c => c.fault === "them" && c.imp > 6.5 && !c.safe && c.kind !== "cop" && !/^underworld_/.test(c.kind) && !(c.them && /texting|drunk/.test(c.them.beh || "")));
   t.check("drive: traffic never drives into her hard enough to cost a heart (their fault) on an ordinary lap", rear.length === 0, JSON.stringify(rear.slice(0, 6)));
   if (DOWN) t.check("drive: down the lap no road-rager / gang car is sent (they're driven for the other carriageway)", uwFree === 0 && uwCar === 0, `eligible ${uwFree}×, cars ${uwCar}`);
   t.check("drive: the trip bar always names where she's heading", trips.size > 2 && ![...trips].some(x => !x.trim()), [...trips].join(" | ").slice(0, 400));

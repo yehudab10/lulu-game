@@ -4,12 +4,13 @@
 //   ctx.law.wanted                     — heat 0–5 (chase stars / fugitive stars / 1 with open warrants)
 // plus: chasing · fugitive · warrants · addWarrant()/addWanted() · clearHeat() · copNear() · report() · pullOver() · hold() · config
 // and resumeDriving(), which every "you're free" exit uses to put Lulu back on the road.
+import { handOver, onHighway, ALONGSIDE } from "./tactics.js";
 import { ctx, setState, hook } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { L, config, TUNE, beginChase, endChase, copNear, copSees, startFugitive, endFugitive, prisonClothes, rig, setRig,
-    notice, callIn, endBolo, changeLook, escape, spawnTrap } from "./cops.js";
+    notice, callIn, endBolo, changeLook, escape, spawnTrap, airUnit } from "./cops.js";
 import { REASON_CHARGES, CHARGE_DIALOGUE, CHARGE_DEFENSE, CHARGE_WEIGHT } from "./data.js";
 import { S, addWanted, clearLockup, fugitiveStars, bump } from "./rules.js";
 
@@ -162,7 +163,7 @@ export const law = {
         if (x == null) { x = ctx.car.pos.x; z = ctx.car.pos.z; }
         if (!copSees(x, z, r)) return false;
         if (arrest) return law.arrest([charge]);
-        return law.startChase(charge, { msg: "🚨 BUSTED!", at: { x, z } });
+        return law.startChase(charge, { msg: "🚨 PULL OVER!", at: { x, z } });
     },
     /** Lulu is driving a cruiser: pull over the car ahead (the 2D copStop). */
     pullOver() { return pullOverFn ? pullOverFn() : false; },
@@ -185,21 +186,41 @@ export const law = {
      * For a 🎉 party's friends: up to n LIT cruisers near her (chasing / pulling her over / hauling her in),
      * as one flat int array [x×10, z×10, heading×1000, …] in world space (party/presence.js draws them as puppets).
      */
-    partyUnits(n = 3) {
+    partyUnits(n = 6) {
         const p = ctx.car && ctx.car.pos;
-        if (!p || !L.units.length) return null;
-        const list = [];
-        for (const u of L.units) {
-            const c = u.car;
-            if (!c || !u.siren || !(u.mode === "chase" || u.mode === "pull" || u.mode === "haul")) continue;
-            const d = Math.hypot(c.x - p.x, c.z - p.z);
-            if (d < 170 && Number.isFinite(c.x) && Number.isFinite(c.h)) list.push({ c, d });
-        }
+        if (!p) return null;
+        const list = [], add = c => { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < 170 && Number.isFinite(c.x) && Number.isFinite(c.h)) list.push({ c, d }); };
+        // (…or waiting for her up the road: tactics.js)
+        for (const u of L.units) if (u.car && u.siren && (u.mode === "chase" || u.mode === "pull" || u.mode === "haul" || u.mode === "line" || u.post)) add(u.car);          // (line: stopped at the state line, features/feds)
+        for (const c of ctx.traffic.cars) if (c.data && (c.data.streetsBlock && L.chase || c.data.fedsLine)) add(c);      // (her roadblock's cruisers: streets/heat.js)
         if (!list.length) return null;
-        const out = [];                    // (in the units' own order: a friend's puppet #i stays the same cruiser)
-        for (const { c } of list.slice(0, n)) out.push(Math.round(c.x * 10), Math.round(c.z * 10), Math.round(c.h * 1000) % 6283);
+        // (the nearest n, in their own order: a friend's puppet #i stays the same cruiser as long as it can)
+        const far = list.length > n ? list.map(q => q.d).sort((a, b) => a - b)[n - 1] : Infinity, out = [];
+        for (const { c, d } of list) if (d <= far && out.length < n * 3) out.push(Math.round(c.x * 10), Math.round(c.z * 10), ((Math.round(c.h * 1000) % 6283) + 6283) % 6283);
         return out;
     },
+    /** Her roadblock's barricades + spike strips within sight, for a friend beside her (scenery on their screen): [kind 0 barricade · 1 spikes, x×10, z×10, heading×1000, …] or null. */
+    partyBlock() {
+        const H0 = ctx.streets && ctx.streets.debug && ctx.streets.debug.HEAT, p = ctx.car && ctx.car.pos;
+        if (!H0 || !H0.blocks.length || !p) return null;
+        const out = [], add = (k, x, z, h) => { if (Math.hypot(x - p.x, z - p.z) < 170 && [x, z, h].every(Number.isFinite)) out.push(k, Math.round(x * 10), Math.round(z * 10), ((Math.round(h * 1000) % 6283) + 6283) % 6283); };
+        for (const b of H0.blocks.slice(0, 1)) {
+            for (const q of b.barriers) if (q.state === "idle") add(0, q.x, q.z, q.ry);
+            for (const st of [b.spikes, b.spikes2]) if (st) add(1, st.x, st.z, st.obj.rotation.y);
+        }
+        return out.length ? out : null;
+    },
+    /** The police helicopter over her, for the others' screens (coming, over her, on its way home): [x×10, z×10, heading×1000, height×10] or null. */
+    partyChopper() {
+        const c = airUnit();
+        return c && [c.x, c.z, c.yaw, c.y].every(Number.isFinite) ? [Math.round(c.x * 10), Math.round(c.z * 10), ((Math.round(c.yaw * 1000) % 6283) + 6283) % 6283, Math.round(c.y * 10)] : null;
+    },
+    /** Other cars that chase her with the cops (community's Shomrim): fn() → traffic cars; they and the cruisers keep out of each other. */
+    alongside(fn) { if (typeof fn === "function") ALONGSIDE.push(fn); },
+    /** Is she on the highway's own lanes / shoulders (not a lot, a ramp, JFK, a town)? Only there can something stand "up the road". */
+    get onHighway() { return onHighway(); },
+    /** The pursuit ends here / somebody else takes it over (a line the local cops don't cross): tactics.js. → what they had on her, or null. */
+    handOver: (result, opts) => handOver(result, opts),
     /** Every cop car + parked speed trap within r m of (x, z), world (features/phonestore: the 7 Pro's 📱 Map layer — read only):
      *  [{ x, z, h, kind: "unit" | "trap", chase }] */
     near(x, z, r = 400) {

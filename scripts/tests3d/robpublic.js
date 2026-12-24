@@ -97,13 +97,15 @@ async function body(t, pages) {
 
   // ── FIRST: B and C both catch him now ──
   const pot = await g(`ctx.heist.robbery.pot`);
+  // (what the screens say is written down as it's said: on a slow machine the line had come and gone before the test looked)
+  for (const X of [B, C]) await X.game(`(() => { window.__said = ""; const look = () => { for (const e of document.querySelectorAll("[class*=toast]")) if (/already caught him/.test(e.textContent)) window.__said = e.textContent; }; new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true }); return true; })()`);
   await Promise.all([B.game(`(${P}.caught("ram"), true)`), C.game(`(${P}.caught("ram"), true)`)]);
   await B.until(`${P}.S.log.length > 0`, "B: answered", 10000);
   await C.until(`${P}.S.log.length > 0`, "C: answered", 10000);
   const lb = await B.game(`${P}.S.log[0]`), lc = await C.game(`${P}.S.log[0]`);
   t.check("FIRST: exactly one of the two was first", !!lb && !!lc && (lb.ok !== lc.ok), JSON.stringify({ lb, lc }));
   const [W, L] = lb.ok ? [B, C] : [C, B];
-  t.check("FIRST: the late one is told plainly", await L.until(`[...document.querySelectorAll("[class*=toast]")].some(e => /already caught him/.test(e.textContent))`, "late line", 6000));
+  t.check("FIRST: the late one is told plainly", await L.until(`!!window.__said`, "late line", 6000));
   t.check("A: her robbery ends — caught by a stranger", await A.until(`!ctx.heist.robbery || ctx.heist.robbery.phase === "foiled" && ctx.heist.robbery.how === "stranger"`, "A: foiled", 10000));
   await A.frames(20);
   const sp = (await g(`ctx.heist.debug.pub.split(${pot}, true)`));
@@ -126,7 +128,8 @@ async function body(t, pages) {
   t.check("PLACE: freed once it's over", await C.until(`!${P}.heldByOther("lakewood", "bank")`, "C: free", 15000));
   await C.game(`(ctx.heist.debug.bypass(true), ctx.heist.planHeist("lakewood", "classic", "debug"), true)`);
   await C.game(`(() => { const sp = ctx.town.spot("bank"); ctx.car.place(sp.x + (sp.nx || 0) * 6, sp.z + (sp.nz || 0) * 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
-  t.check("PLACE: …and C's heist starts (and claims the bank)", await C.until(`!!ctx.heist.job`, "C: heist", 10000)
+  await C.until(`ctx.state === "footRun"`, "C: she gets out", 10000); await C.game(`(ctx.heist.debug.enterBank(), true)`);
+  t.check("PLACE: …and C's heist starts (and claims the bank)", await C.until(`!!ctx.heist.job`, "C: heist", 60000)
     && await B.until(`(c => !!(c && c.d && c.d.k === "job"))(ctx.mp.claims().get("rob:lakewood:bank"))`, "B: C's job claim", 8000));
   // ── ENDS (ci/streetshare): how it ended reaches everyone there. C's bank job is pulled off → A + B (in town) see it
   //    on their chip, through the relay (the place's claim carries `end`, then it's dropped)
@@ -136,7 +139,7 @@ async function body(t, pages) {
     const ok = await X.until(`!!(${P}.S.saw && /GOT AWAY WITH IT/.test(${P}.S.saw.title))`, `${l}: sees C pulled it off`, 10000);
     t.check(`ENDS: ${l} sees C pulled off her bank job (her chip, not a pop-up)`, ok, JSON.stringify(await X.game(`${P}.S.saw`)));
   }
-  await C.game(`(ctx.heist.job && (ctx.heist.debug.J.job = null), L3.state !== "playing" && L3.setState("playing"), true)`);
+  await C.game(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`); await C.until(`ctx.state === "footRun"`, "C: out again", 20000); await C.game(`(ctx.heist.debug.J.job = null, ctx.foot.end("test"), L3.state !== "playing" && L3.setState("playing"), true)`);
   // …a street robbery near her that she DIDN'T have on her chip (she was busy): caught → who got him; another: got away
   const ends = await B.L(`import("./js/core/ctx.js").then(m => { const C = __lulu3d.ctx, P = C.heist.debug.pub, me = C.car.pos, out = {};
       P.S.saw = null; P.S.on = null;

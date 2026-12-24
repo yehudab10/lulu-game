@@ -83,14 +83,16 @@ function build(rt) {
     B.box(X1 - X0, 0.2, Z1 - Z0, "#F4ECDC", 0, WALL + 0.1, 0);                     // the ceiling
     B.box(X1 - X0, 0.3, 1.4, "#FFFFFF", 0, WALL - 0.15, Z0 + 1.2);
     B.col("back", X0 - 1, X1 + 1, Z0 - 0.5, Z0 + 0.1);
-    // the long sloping arrivals ramp down the back wall (what the hall is known for): a stone deck + its parapet + piers
+    // the long sloping arrivals ramp down the back wall (what the hall is known for): a stone deck + its parapet, closed with stone below;
+    // it keeps close to the wall: the first booth's officer stands before it, not in it
     {
         const xa = X0 + 0.2, ya = 3.1, xb = -0.6, yb = 0.04, len = Math.hypot(xb - xa, yb - ya), a = Math.atan2(yb - ya, xb - xa);
-        const deck = B.box(len, 0.16, 0.9, "#E4D3B0", (xa + xb) / 2, (ya + yb) / 2, Z0 + 0.5); deck.rotation.z = a;
-        const par = B.box(len, 0.85, 0.14, "#DCC69C", (xa + xb) / 2, (ya + yb) / 2 + 0.5, Z0 + 0.97); par.rotation.z = a;
-        const cap = B.box(len, 0.06, 0.2, "#F1E6CF", (xa + xb) / 2, (ya + yb) / 2 + 0.95, Z0 + 0.97); cap.rotation.z = a;
-        for (const x of [-9.4, -7.0, -4.6]) { const y = ya + (x - xa) * (yb - ya) / (xb - xa); B.box(0.4, y, 0.4, "#D6BF93", x, y / 2, Z0 + 0.5); }
-        B.col("ramp", -5.0, -0.3, Z0 - 0.2, Z0 + 1.1);
+        const deck = B.box(len, 0.16, 0.56, "#E4D3B0", (xa + xb) / 2, (ya + yb) / 2, Z0 + 0.28); deck.rotation.z = a;
+        const par = B.box(len, 0.85, 0.14, "#DCC69C", (xa + xb) / 2, (ya + yb) / 2 + 0.5, Z0 + 0.58); par.rotation.z = a;
+        const cap = B.box(len, 0.06, 0.2, "#F1E6CF", (xa + xb) / 2, (ya + yb) / 2 + 0.95, Z0 + 0.58); cap.rotation.z = a;
+        const fill = B.box(xb - xa, 1, 0.5, "#D6BF93", (xa + xb) / 2, 0, Z0 + 0.28), v = fill.geometry.attributes.position;
+        for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) < 0 ? 0 : v.getX(i) < 0 ? ya : yb);
+        B.col("ramp", xa, -0.3, Z0 - 0.2, Z0 + 0.72);
     }
     // the round fountain hall's skylight (the ceiling's bright disc) + the water falling from it into a stone basin
     const FX = -8.4, FZ = 3.0;
@@ -207,7 +209,9 @@ async function passport(rt, i) {
             if (rt.disposed) return;
             await CO.customs(rt, o);
             if (rt.disposed) return;
-            await runTripHooks("customs", rt, { at: "tlv", sp: o });     // (🧳 features/trade: what's in her Shleppers)
+            const lane = d.gate[i]; if (lane) lane.on = false;          // (🟩 trade's "nothing to declare" is walked: past his booth)
+            await runTripHooks("customs", rt, { at: "tlv", sp: o, officer: who, booth: { from: { x: PC.x - 1.2, z: z - 0.2 }, to: { x: PC.x + 3.0, z: z - 0.2 }, desk: { x: PC.x, z: z + 0.6 },
+                cam: (look, between) => { const at = [PC.x + 4.8, 2.5, z + 1.7], up = [PC.x + 5.4, 2.55, z + 1.9]; return { pos: at, look: between(at, 1.5), fov: 36, up: { pos: up, look: between(up, 1.35), fov: 54 } }; } } });
             if (rt.disposed) return;
             d.stamped = true; setLanes(d, true);
             emit("stat", { id: "abroadStampsTLV", n: 1 });
@@ -215,7 +219,7 @@ async function passport(rt, i) {
             rt.burst(new THREE.Vector3(PC.x, 1.3, z - 0.6), ["#0D47A1", "#FFFFFF"], 8, 1.2, 0.05);
             await rt.say(L.bg.who, L.bgStamp, o);
             if (who) { who.talkT = 0; who.faceTo = null; }
-            if (!rt.disposed) rt.walkTo(PC.x + 1.6, z + 0.1, 2);
+            if (!rt.disposed && rt.lulu.obj.position.x < PC.x + 1.5) rt.walkTo(PC.x + 1.6, z + 0.1, 2);
         },
         onLost: () => { d.line = null; } });
     await d.line.join();

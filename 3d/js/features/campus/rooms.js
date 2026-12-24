@@ -128,9 +128,10 @@ function buildStore(rt) {
         const ph = phoneObj(p.finish[0], i); ph.rotation.set(-0.38, 0, 0); holder.add(ph); rt.add(holder);
         rt.data.phones[p.id] = { obj: holder, y0: 1.03, lift: 0, spin: 0 };
     });
-    for (let i = 0; i < 8; i++) { const p = PH[(i % 3) + 1]; if (!p) break; const ph = phoneObj(p.finish[0], i + 2), h = new THREE.Group(); h.position.set(2.85 + ((i & 1) ? 0.25 : -0.25), 0.935, tz0 + 0.35 + (i >> 1) * 0.95 + (i & 1) * 0.35); h.rotation.set(-Math.PI / 2, 0, (i & 1) ? 0.25 : -0.2); h.add(ph); rt.add(h); }
+    const PC = ctx.computer && ctx.computer.on && ctx.computer.shelf;
+    for (let i = 0; i < (PC ? 4 : 8); i++) { const p = PH[(i % 3) + 1]; if (!p) break; const ph = phoneObj(p.finish[0], i + 2), h = new THREE.Group(); h.position.set(2.85 + ((i & 1) ? 0.25 : -0.25), 0.935, tz0 + 0.35 + (i >> 1) * 0.95 + (i & 1) * 0.35); h.rotation.set(-Math.PI / 2, 0, (i & 1) ? 0.25 : -0.2); h.add(ph); rt.add(h); }
     // the hero phone on a turntable at the end of the demo table (it turns all day)
-    { const tt = new THREE.Group(); tt.position.set(2.85, 0.92, 1.25);
+    { const tt = new THREE.Group(); tt.position.set(3.25, 0.92, PC ? -0.5 : 1.25);
       tt.add(new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 20)), S.M("#ECEFF1", { metalness: 0.3, roughness: 0.3 })));
       const hero = phoneObj((PH[PH.length - 1] || { finish: ["#c9a86a"] }).finish[0], 7); hero.position.y = 0.13; tt.add(hero);
       rt.add(tt); rt.data.turntable = tt; }
@@ -189,6 +190,7 @@ function buildStore(rt) {
     rt.every(10, 16, r2 => { const s = r2.byId.tourist; if (s && !r2.busy) r2.bubble(pick(["*click* Got the tiny Rafi.", "Is the real lawn this green? It's this green.", "I came all the way from Monsey for this."]), s.p.obj, 2.4); });
     const cards = ctx.phonestore && ctx.phonestore.cards;
     rt.hot({ id: "phones", x: -1.75, z: -0.4, r: 1.5, label: "📱 Look at the phones", enabled: () => !!cards, action: r2 => cards.phones(r2) });
+    if (PC) PC(rt);
     rt.hot({ id: "maven", x: 0, z: 2.25, r: 1.3, who: "maven", label: "🍊 Talk to Noa", action: r2 => askMaven(r2) });
     rt.hot({ id: "demo", x: 1.75, z: -1.2, r: 1.2, label: "📱 Try a demo phone", action: r2 => { tone(880, 0.05, "sine", 0.06); return r2.say("", pick(DEMO), { emoji: "📱", color: ORANGE }); } });
     // the accessories wall (shop-kit goods: the shops' buy card + ci/freedom's 🤏 Pocket it through its own engine)
@@ -199,8 +201,10 @@ function buildStore(rt) {
 async function askMaven(rt) {
     const o = rt.byId.maven, cards = ctx.phonestore && ctx.phonestore.cards, S = { emoji: "🍊", color: ORANGE, person: o };
     const sh = showAt(keyClock(), isShut());
-    const i = await rt.choose("Noa the Maven", pick(["Welcome to the mothership! What can I do for you?", "Hi! Phone, case, or the tour?", "What brings you to the campus?"]),
-        ["📱 A new phone", "🎨 A case", "🎤 When's the keynote?", "Not now"], S);
+    const X = ctx.computer && ctx.computer.on && ctx.computer.mavenRows ? ctx.computer.mavenRows() : [], T = ["📱 A new phone", "🎨 A case", "🎤 When's the keynote?", "Not now"]; T.splice(2, 0, ...X.map(x => x[0]));
+    let i = await rt.choose("Noa the Maven", pick(["Welcome to the mothership! What can I do for you?", "Hi! Phone, case, or the tour?", "What brings you to the campus?"]),
+        T, S);
+    if (X[i - 2]) return X[i - 2][1](rt); if (i > 1) i -= X.length;
     if (i === 0 && cards) return cards.phones(rt);
     if (i === 1 && cards) return cards.cases(rt);
     if (i === 2) return rt.say("Noa the Maven", sh.on ? "It's on RIGHT NOW. The dome, across the plaza. Run!" : `The next one's ${inWords(sh.inSec)}. The dome across the plaza. Get there early — the good seats go to the cousins.`, S);

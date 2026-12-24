@@ -168,7 +168,9 @@ function myPose() {
     me.ec = !(ctx.party && ctx.party.active) ? encounterCars(foot) : null;       // (on foot too: measured from where she walks)
     // 🐾 her pet (features/pets/net.js › mine: null when she has none with her) — everyone near her draws it
     { let pe = null; try { pe = ctx.pets && ctx.pets.wireNow ? ctx.pets.wireNow() : null; } catch (e) { pe = null; } me.pe = pe; }
+    { let dl = null; try { dl = ctx.drlulu && ctx.drlulu.wireNow ? ctx.drlulu.wireNow() : null; } catch (e) { dl = null; } me.dl = dl; try { me.dm = ctx.drlulu && ctx.drlulu.mineWire ? ctx.drlulu.mineWire() : null; } catch (e) { me.dm = null; } }
     { let az = null; try { az = ctx.animals && ctx.animals.wire ? ctx.animals.wire() : null; } catch (e) { az = null; } me.az = az; }      // (🐑 the loose animals she is moving: features/animals)
+    me.mh = ctx.hands && ctx.hands.wire ? ctx.hands.wire() : null;          // (🙌 her hands on something several people hold: features/hands)
     // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
     { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
     // 🎡 at the casino: when she walked in + the roulette spin she has a bet on (features/casino/roulette.js — who draws the shared wheel's number)
@@ -528,6 +530,7 @@ on("world:resting", e => {
     H.toast(`🌙 Online play is resting until ${t}. You can keep playing.`, "", { prio: 1, key: "worldResting" });
 });
 ctx.mp.event = (k, d) => N.sendRel(k, d);
+ctx.mp.flush = n => N.flush(n);          // (my state now, not at the next beat: features/hands, as her hands go on)
 /** Connected, and in the room of the place she's in (not still hopping there: an event sent on the way is heard by the last
  *  place's players only). true too when rooms don't go by place. */
 ctx.mp.inPlace = () => !!MP.connected && (MP.roomKind === "friend" || !WC.flag("place") || !MP.me || (MP.roomKind === "place" && baseOf(MP.room) === roomFor(MP.me.w)));
