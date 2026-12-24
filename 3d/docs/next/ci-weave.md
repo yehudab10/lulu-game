@@ -37,6 +37,9 @@
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
 | THE ISLANDS (`saw-data.js`, 28 rows on 26 events: cinema, comedy, broadway, arcade, farm, coney, coneypark, subway, dinner, gallery, jewels, petstore, landlady, secretary, gala, yacht, chopper, animals, misrad, rental, ilbeach, km101, deadsea, sherut) | EVERYBODY › a family's page | somebody there posted what they saw her do; the last five things, on about every other page; a new place = one row | done |
+| Mr. Grubman (`ctx.oneinch`) | the Back Pages, EVERYBODY › You | "DID SOMEBODY MOVE MY HOUSE?" from the second inch on · he measured her photo | done |
+| Many Hands, her own articles, everything on the news board (`careers/newsboard › page()`) | the Shmooze's page on KUKKER | the same page one the whole town reads, with its picture | done |
+| a friend on foot beside the man with the flower | the walk (`street.js › company`) | an audience: he talks 1.4 x as long before he looks round; nothing is sent, nobody can spoil it (`ctx.hands` wants a thing that stands still) | done |
 | Dr. Lulu's awful face (`drlulu:face`) → the false card | the Back Pages, her window | "FOUND: ONE CHIN": with a card in her purse she takes it along; one officer long it helps (+0.12, never past the 0.72 of a perfect card): "Same chin. That's a LOT of chin." or "Your chin is on my shoe." | done |
 | the late Lulu (`ctx.late.gone`, `late:gone`, `late:back`) | EVERYBODY, the Bureau, Mr. Presser | her page is a page about her (214 people miss her; who writes = whom she met); opened on her OWN desk it is a sign-in: once a played day `ctx.late.noticed(0.5)`, at City Hall it isn't · the Bureau closes her folder, there was cake, and opens it again when she is back · Presser knows the name Lou Lewis from 1991 | built, tested with a stand-in; asleep till ctx.late is on main |
 | the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done, all six (the billboard and the camera pay nothing: it goes by how she left, not by the coins) |
@@ -64,16 +67,15 @@ Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying b
 ### Played after 977da846c (each has a kept test now)
 - **Tel Aviv** (`weavegone`): Feivel behind the juice cart, by his own words; he said his job in the third person → first person.
 - **The raid with the mailbox** (`weave`, by eye upright): the agents wrote "we came by, we waited" twenty seconds after "we'll come in the morning", and a reload lost it → it comes 0.35 of a day later, from the save; at her door they say it too; an address bought AFTER their letter counts, one mailbox a raid. The second book hidden in the flour: "The books on it are so clean. And there's flour on the keys."
+- **Jerusalem** (`weavejlm`): Mr. Presser behind the socks on Agrippas.
 - **The drive** (`weavedrive`): "Drive around. A phone will ring" was lost on a reload and when another job stood there → saved, and he waits.
 
 - **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
 
 ## Left (the hand-over, 2026-12-24 evening)
 - **Wakes up by itself when it lands** (each an optional call): Tunkel's ad (`ctx.kugel`), the week's theories (`ctx.missing.theories()`), what the estate takes of weave's save (`ctx.late.leave` + their map's line `weave`). `weavelate` checks the last two once they exist.
-- **Waits for `ctx.hands`** (ci/manyhands): a friend distracts whoever is talking to the flower (`street.js › stroll`), or turns the roller while she holds the card (`pressCard`).
 - **A claim started on KUKKER, argued at window 2**: needs a door in `features/insure/window2.js` (ci/latelulu's file): ask them for one optional call, like `ctx.weave.claimed()`.
 - ci/latelulu's own wishes: the loser of the mansion or a man on `ctx.gone`'s list at the same evening; Dr. Lulu's face for Lou; the auction's buyers.
 - EVERYBODY in Lakewood and what it knows about shops · KUKKER in Israel: only the directory, and there is nobody in it yet.
 - KUKKER's colors by `--sy-a` / `--sy-ink` when ci/laptops' three machines are the frame · polish-connect's leftovers · islands without a row yet: `node scripts/connect-map.mjs`, then one row in `saw-data.js`.
-- Not played: Mr. Presser as "Shimshon Straight" in Jerusalem (the same code as Feivel in Tel Aviv, which is).
-- The money (perfect hands, never raided: 5 to 16% above honest) waits for the coordinator's word.
+- The money (perfect hands, never raided: 5 to 16% above honest) is fine: the coordinator, 2026-12-24.

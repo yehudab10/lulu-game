@@ -8,12 +8,13 @@ export const ADS = {
 /** Somebody noticed what the Nudnik did (by its target; the coordinator: no gate, no garage door). */
     nudnik: { meter: ["TO WHOEVER SPOKE TO MY METER", "It gave me the time back. An hour and ten minutes. I didn't know what to do with it. I sat in the car."], vend: ["ABOUT SHLOIMY'S MACHINE", "It says thank you now. It didn't use to say thank you. My husband gets his pretzels there twice a day, for the company."], board: ["ABOUT THE BILLBOARD", "It looked at me. I waved. It was nice. Please leave it like that."],
         therm: ["IT IS SO WARM IN KUMQUAT", "I went in to look at a phone. I stayed for supper. Whoever did that: my mother is ninety, does it also work at her place?"], cam: ["THE SPEED CAMERA IS IN LOVE", "With a pigeon. I drove by eleven times to look. It never looked at me once."], payroll: ["WHO IS STEVE?", "He gets paid every week at the paving company. Nobody has met him. He sent a card."], sign: "A neighbor", say: "“It was YOU? I'm not telling. Do my mother's.”" },
+    inch: { head: "DID SOMEBODY MOVE MY HOUSE?", body: "Or is it me? The couch says it's me. I measured the couch. Now the couch isn't talking to me either.", sign: "Mr. Grubman, with a tape measure", pin: "midwood:grubman", say: "“You don't know anything? Good. GOOD. Neither does the couch.”" },
     chin: { head: "FOUND: ONE CHIN", body: n => `It used to be ${n}'s. Nobody asked for the new one either.`, sign: "Will trade for eyebrows", say: "“Too late. It answers to its own name now.”", take: "“Take it. It goes with a card that isn't yours. Hold it on with your thumb.”" },
 };
 /** Who else has been looking at her on EVERYBODY. */
 export const LOOK = {
     glass: ["A man with a magnifying glass", "He looked at your claim. Then he looked at your ceiling."], dome: ["Somebody in evening clothes", "Between courses."], collar: ["Somebody with his collar up", "“Is she as good as they say?”"],
-    vacuum: ["A gray vacuum cleaner", "It went over your page twice. It hummed."], dishes: ["Local 12", "They liked your picture. It's a little wet."], board: ["The Board of Faces", "They zoomed in."], boss: n => [n, "He would like to know what he said."],
+    vacuum: ["A gray vacuum cleaner", "It went over your page twice. It hummed."], inch: ["Mr. Grubman", "He measured your photo. It was wider yesterday."], dishes: ["Local 12", "They liked your picture. It's a little wet."], board: ["The Board of Faces", "They zoomed in."], boss: n => [n, "He would like to know what he said."],
 };
 /** The ones who left (features/gone): EVERYBODY has their auto-reply, and nothing else. NEVER a notice about somebody missing: no "missing", no "last seen", no face, no poster (the coordinator, 2026-12-24). */
 export const GONE = {
