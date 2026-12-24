@@ -15,6 +15,7 @@ import { ad, pagesDebug } from "./pages.js";
 import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
+import { local, darkDebug } from "./dark.js";
 import { streetDebug, X } from "./street.js";
 import { homeLetter, lateLetter, claimed, blanket, blanketSold, town, linksDebug } from "./links.js";
 
@@ -23,7 +24,7 @@ const DUE = {
     chair: () => letter("Spatz", L.chair.later, "🪑", "#7B5E2A"), couch: v => { if (v === "job") S.told.guard = 1; const c = L.couch.later[v] || L.couch.later.sit; letter(c.from, c.msg, c.from === "Ima" ? "👩" : "🛋️", "#AD1457"); },
     clip: () => bureau(L.flower.clip), tape: v => { bureau(v === "heard" ? L.flower.heard : L.flower.kugel); if (v === "heard") evidence("The word MICROPHONE, on a microphone", 3, true); },
     street: () => { const f = L.flower.street; letter(f.from, f.msg, "🕶️", "#455A64"); }, print: v => { const P = L.printed[v]; if (P) letter("Yenta Kvetchman", P, "📰", "#37474F"); printed(v); }, looked: v => { const [fam, n] = v.split("|"); letter("EVERYBODY", L.lookedMsg(`The ${fam}`, +n || 1), "👥", "#5C6BC0"); },
-    mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
+    local, mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
     answer: v => { bureau(L.ask[v] || L.ask.none); if (v === "book") evidence("The other book, attached", 3, true); if (v === "none") evidence("A letter nobody answered", 1); },
 };
 // ── the Bureau writes for a page (one letter, answered at a computer with the clip) ──
@@ -95,5 +96,5 @@ ctx.weave = {
     /** Who walks round City Hall at night since the couch (computer/gigs.js: the mayor's screensaver). */
     get guard() { return live() && S.told.guard ? L.guard : ""; },
     card, alias, cold: () => live() && R.cold(S), knock, claimed, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
-    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
+    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, dark: darkDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
 };
