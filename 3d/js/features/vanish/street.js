@@ -9,7 +9,8 @@ import * as H from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
 import { dress } from "../gone/carts.js";
 import * as R from "./rules.js";
-import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE, AFTER } from "./data.js";
+import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE, AFTER, PAIR } from "./data.js";
+import { PR, can, ask as askFriend, split, guestAt, guestLine, guestLabel } from "./pair.js";
 import { S, F, V, live, here, free, her, holy, W, yaw, pick, fill, face, ME, say, choose, herSay, text, coins, line, pin, roll, log, oops, saveSoon, emit } from "./state.js";
 
 export const A = { who: "", p: null, at: null, hum: 4, sc: null, enter: null };           // who: "client" | "target"
@@ -38,7 +39,7 @@ export const seenTick = dt => { for (const [k, v] of SEEN) { if ((v.t -= dt) <= 
 on("mp:event", e => { if (e && e.k === "vanwith") heard(String((e.peer && (e.peer.id || e.peer.name)) || "?"), e.d); });
 let t = 0;
 export function tick(dt) {
-    if ((t -= dt) > 0) return; t = 0.3; if (!live()) { if (A.p) drop(); line(""); pin(null); return; } stand();
+    if ((t -= dt) > 0) return; t = 0.3; if (!live()) { if (A.p) drop(); line(""); pin(null); return; } stand(); if (PR.guest) { const w = guestAt(); pin(w, w ? w.at : ""); return line(ctx.state === "interior" ? "" : guestLine(), () => { const q = guestAt(); return q ? W(q.x, q.z) : null; }); }
     const c = C(), j = job(), tr = S.trouble; if (S.offer) pin(corner(), "Somebody with a collar"); else if (!j && tr) pin(corner(), c.a.name); else if (j) pin(j.step === "show" ? corner() : c.t, j.step === "show" ? c.a.name : c.t.name); else pin(null);
     if (!j && tr && !S.offer && !holy()) line(fill(AFTER.line, { a: c.a.name, p: corner().name }), () => (here() && S.trouble ? W(corner().x, corner().z) : null)); else line(!j || holy() || ctx.state === "interior" ? "" : j.step === "find" ? fill(LINE.find, { t: c.t.name, a: c.t.at }) : j.step === "scene" ? fill(LINE.scene, { t: c.t.name }) : fill(LINE.show, { c: c.a.name }), () => { if (!here() || !job()) return null; const q = job().step === "show" ? corner() : c.t; return W(q.x, q.z); });
 }
@@ -121,17 +122,21 @@ async function show() {
 }
 /** It's over: paid, the file goes in the drawer. */
 export function done(n, g) {
-    const j = job(); if (!j) return; coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); { const fl = R.flaw(j.shot || { good: [1, 2], bad: [] }); if (fl && R.grade(j.q) !== "great" && A.clue) A.clue(AFTER.sloppy[fl], j.c, fl === "him" ? 2 : 1); } S.files.push({ c: j.c, corner: j.corner, place: j.place, q: j.q, day: S.played, paid: j.paid + n }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
+    const j = job(); if (!j) return; n = split(n); coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); { const fl = R.flaw(j.shot || { good: [1, 2], bad: [] }); if (fl && R.grade(j.q) !== "great" && A.clue) A.clue(AFTER.sloppy[fl], j.c, fl === "him" ? 2 : 1); } S.files.push({ c: j.c, corner: j.corner, place: j.place, q: j.q, day: S.played, paid: j.paid + n }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
     emit("vanish:done", { c: j.c, g, n, client: CASES[j.c].a.name, name: CASES[j.c].t.name, place: j.place }); emit("stat", { id: "vanished", n: 1 }); herSay(pick(LULU.after), 4.5);
 }
 
 // ── ✋ ──
 function what() {
-    if (!here() || !free() || !A.p) return null; const l = her(); if (!l || Math.hypot(l.x - A.at.x, l.z - A.at.z) > 2.9) return null; const j = job(), c = C();
+    if (!here() || !free()) return null; const l = her(), ga = guestAt(); if (ga) return l && Math.hypot(l.x - ga.x, l.z - ga.z) < 3.4 ? { at: ga, label: guestLabel(), act: () => { if (A.enter) A.enter(); } } : null; if (!A.p) return null; if (!l || Math.hypot(l.x - A.at.x, l.z - A.at.z) > 2.9) return null; const j = job(), c = C();
     if (A.who === "client") return S.offer ? { label: ASK.label, act: offer } : !j && S.trouble ? { label: AFTER.label[S.trouble.kind], act: () => A.settle(scene, A) } : { label: SHOW.label, act: show };
-    return j.step === "find" ? { label: SCARE.label(c.t.name.toUpperCase()), act: scare } : { label: PLAN.label, act: () => { if (A.enter) A.enter(); } };
+    return j.step === "find" ? { label: SCARE.label(c.t.name.toUpperCase()), act: scare } : { label: PLAN.label, act: up };
 }
-export const spot = { r: 3, first: true, short: "TALK", pos: () => { try { return what() ? W(A.at.x, A.at.z) : null; } catch (e) { oops("spot", e); return null; } }, label: () => { const w = what(); return w ? w.label : ""; }, act: () => { const w = what(); if (w) Promise.resolve(w.act()).catch(e => { V.busy = false; oops("act", e); }); return true; } };
+/** Up the stairs; with friends about, the one who goes asks whether she brought somebody for the camera. */
+async function up() {
+    if (can()) { V.busy = true; let i = 0; try { i = await choose(C().t.name, PAIR.ask, PAIR.opts, face(C().t, A.p)); } finally { V.busy = false; } if (i < 0) return; if (i === 1) { const no = askFriend(); H.toast(no || PAIR.asked, "", { prio: 2 }); return; } } if (A.enter) A.enter();
+}
+export const spot = { r: 3, first: true, short: "TALK", pos: () => { try { const w = what(), q = w && (w.at || A.at); return q ? W(q.x, q.z) : null; } catch (e) { oops("spot", e); return null; } }, label: () => { const w = what(); return w ? w.label : ""; }, act: () => { const w = what(); if (w) Promise.resolve(w.act()).catch(e => { V.busy = false; oops("act", e); }); return true; } };
 /** Somebody writes: they've heard about her. */
 export function send(c, k = null) { S.offer = { c, corner: k == null ? S.n % CORNERS.length : k, day: S.played, met: 0 }; saveSoon(); const p = corner().name; text(TEXT.from, TEXT.emoji, TEXT.color, fill(S.n ? TEXT.more[(S.n - 1) % TEXT.more.length] : TEXT.first, { p })); log("offer", { c }); }
 on("town:leave", () => { if (A.sc) { A.sc.on = false; A.sc.cut = true; if (A.sc.end) A.sc.end(-1); } drop(); unhang(); for (const k of [...SEEN.keys()]) unsee(k); }); on("title", () => { drop(); unhang(); V.busy = false; line(""); });
