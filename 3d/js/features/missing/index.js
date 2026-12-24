@@ -78,6 +78,7 @@ ctx.missing = {
     clue(what, o = {}) { if (!live()) return null; const f = R.clue(S, what, o); if (!f) return null; saveSoon(); note("clue", { what }); emit("missing:clue", { what: f.what, w: f.w, on: f.on }); return Object.assign({}, f); },
     calm(how, w = 1) { if (!live()) return 0; const was = S.step; R.calm(S, how, w); R.settle(S, false); saveSoon(); stepped(was); return S.talk; },
     theory(t) { if (typeof t === "string" && t.trim() && !EXTRA.includes(t)) EXTRA.push(t.trim().slice(0, 160)); }, paper, letters, line,
+    /** This week's three theories, the same for everybody (all wrong) → [{ by, text }]: for a page on her computer. */ theories: () => { if (!live() || holy() || town() < 3) return []; const w = who().w, by = ["Mrs. B., Avenue J", "A man in line", "Nobody, but I live here"]; return by.map((b, i) => ({ by: b, text: fill(L.theory[(w * 5 + i * 5) % L.theory.length], who()) })); },
     /** Seconds longer a front door takes to open (homes' knock). */ doorWait: () => (doorSlow() ? 1.4 : 0),
     debug: { S, F, R, LOG, SWITCH, TUNE, newDay, err: () => ERR.last, reset() { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, R.blank()); S.v2 = 1; saveSoon(); },
         days(n = 1) { for (let i = 0; i < n; i++) newDay(); return S.step; },

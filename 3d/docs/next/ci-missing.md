@@ -16,6 +16,7 @@
   `on` = whom it points at (`"lulu"`, or a name). `what` is said by people after "They say …": `"somebody left through the window with one shoe"`.
 - **`calm(how, w)`** the town has something better to think about (w 1–3). `how` completes "Never mind that now, …": `"there's a goat in the bank"`.
 - **read**: `on` · `step` 0–5 (the town's, the same for everybody) · `who()` this week's somebody · `hers` 0–5 · `talk` 0–100 · `facts()` · `suspects()` → `[{ who, n }]`, most suspected first · `sheIs()` 0–3, how much they look at Lulu · `paper()` → `{ head, by, body }` or null · `letters()` → `[{ id, from, subject, body }]` for the computer's mailbox.
+- **`theories()`** → this week's three, `[{ by, text }]`, the same for everybody, from step 3 on.
 - **`theory(text)`** adds one to what people say (wrong, please).
 - **events**: `missing:bureau { how }` · `missing:solved { id, how }` · `missing:step { step, was }` · `missing:clue { what, w, on }` · `missing:look { phase, how }`.
 - **debug**: `ctx.missing.debug.stage("small" | "talk" | "paper" | "watch" | "meeting" | "look" | "omen")` stages each moment for a page or the trailer.

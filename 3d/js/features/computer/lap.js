@@ -1,9 +1,8 @@
 // features/computer/lap.js — 💻 a laptop of hers, taken along: open it anywhere she can SIT — a bench or any seat outdoors (features/useit), a chair or a couch in a room (features/usables),
 // the car with its wheels standing still — or STAND IT ON something: the hood of her own parked car. Just standing there it says what it needs. It lies on her lap while it is open; friends
-// outdoors see it there too (one key on the update her party already sends: x.lt). Where a laptop is when it's closed: carry.js. Nothing runs while nobody has one open but one look every
-// half a second in a party.
+// and strangers see it there too (houseitems' field). Where a laptop is when it's closed: carry.js. Nothing runs while it is shut.
 import * as THREE from "three";
-import { ctx, hook } from "../../core/ctx.js";
+import { ctx } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { laptop } from "./model.js";
 import { SV, R, bag, carries } from "./state.js";
@@ -11,10 +10,13 @@ import { CS, open as openScreen, canOpen } from "./screen.js";
 
 const safe = (fn, d) => { try { const v = fn(); return v == null ? d : v; } catch (e) { return d; } };
 let live = () => false;
+/** What everybody else sees goes with the field her hand items use (friends and strangers, 0 messages): "laptop_<id>" closed under her arm (carry.js), "lapo_<id>" open on her knees, "lapt_<id>" open on something in front of her. */
+const SHOW = { lapo: [0, 0.6, 0.36], lapt: [0, 0.86, 0.72] }, lend = id => safe(() => ctx.houseitems.lendWorn(id || null));
+export function wireShow() { const HI = ctx.houseitems; if (HI && HI.addWorn) for (const m of R.MODELS) if (m.goes) for (const k of Object.keys(SHOW)) HI.addWorn(`${k}_${m.id}`, () => { const g = new THREE.Group(), C = make(m.id); C.light(true); C.lid.rotation.x = C.open; C.g.rotation.y = Math.PI; C.g.position.set(...SHOW[k]); g.add(C.g); return g; }); }
 export const wire = fn => { live = fn; };
 /** carry.js answers: a thing to stand it on, near her → { put(C, id) → off(), done(id) } | null · closed(id, where): she shut the lid. */
 export const STREET = { top: () => null, closed: () => {} };
-const LAP = { mine: null, by: new Map(), t: 0, sent: 0, force: null }, LT = ["togo", "l16", "slice", "zest"];          // (what x.lt means: its place here + 1. Add at the end only)
+const LAP = { mine: null };
 /** Why it can't be opened here: "" (it can) · "none" (she has none) · "stand" · "moving" · "busy". phone: asked from her phone, which is on screen. */
 export function bagWhy(phone = false) {
     if (!live() || !carries()) return "none"; if (CS.open || (!phone && !canOpen(true))) return "busy";
@@ -34,19 +36,8 @@ const figure = () => (ctx.state === "interior" ? safe(() => current().lulu.obj, 
 /** id: which of those in her bag (the one she used last) */
 export function openBag(arg = null, id = bag()[0]) {
     if (bagWhy() || !bag().includes(id)) return false; const m = R.BY_ID[id], sits = ctx.state !== "footRun" || !!safe(() => ctx.useit.sitting, null), top = sits ? null : STREET.top(), fig = figure(), st = R.sticker(SV, id).id; SV.cur = id;
-    if (top) LAP.mine = top.put(id, st); else if (fig) LAP.mine = put(fig, id, st); share(LT.indexOf(id) + 1);
+    if (top) LAP.mine = top.put(id, st); else if (fig) LAP.mine = put(fig, id, st); lend((top ? "lapt_" : "lapo_") + id);
     const done = () => { away(); if (top) top.done(id); else STREET.closed(id, ctx.state); }, ok = openScreen(arg, done, m, true); if (!ok) away(); return ok;
 }
-function away() { if (LAP.mine) { LAP.mine.off(); LAP.mine = null; } share(0); }
-function share(v) { if (LAP.sent === v) return; LAP.sent = v; safe(() => ctx.party && ctx.party.active && ctx.party.setX && ctx.party.setX("lt", v || null)); }
-/** Friends who have one open: on their laps on this screen. */
-function friends() {
-    const P = ctx.party, on = new Set();
-    if (P && P.active && P.members) for (const uid of P.members()) {
-        if (uid === P.uid) continue; const q = safe(() => P.peer(uid), null), id = q && q.x ? LT[(q.x.lt | 0) - 1] : null, rc = id ? safe(() => P.remoteCar(uid), null) : null; if (!rc || !rc.shown || !rc.foot || !rc.walker) continue;
-        on.add(uid); const o = LAP.by.get(uid); if (o && o.fig === rc.walker.obj && o.id === id) continue; if (o) o.l.off(); LAP.by.set(uid, { fig: rc.walker.obj, id, l: put(rc.walker.obj, id) });
-    }
-    for (const [uid, o] of LAP.by) if (!on.has(uid)) { o.l.off(); LAP.by.delete(uid); }
-}
-hook("hud", dt => { LAP.t -= dt || 0.033; if (LAP.t > 0) return; LAP.t = 0.5; if (LAP.sent && !CS.open) away(); if ((ctx.party && ctx.party.active) || LAP.by.size) friends(); });
-export const lapDebug = { LAP, put, friends, THREE, make };
+function away() { if (LAP.mine) { LAP.mine.off(); LAP.mine = null; } lend(null); }
+export const lapDebug = { LAP, put, THREE, make };
