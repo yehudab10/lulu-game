@@ -99,7 +99,8 @@ function prop(id = bag()[0] || "togo") { const k = id + R.sticker(SV, id).id; if
 const seat = () => safe(() => ctx.useit.debug.pickSeat(), null);
 export function wire(live) {
     W.live = live; const HI = ctx.houseitems; if (!HI || !HI.addCarry) return;
-    HI.addCarry({ id: "laptop", key: () => "laptop", on: () => live() && carries() && onFoot(), emoji: "💻", get name() { return name(bag()[0] || "togo"); }, make: () => prop(),
+    for (const m of R.MODELS) if (m.goes) HI.addHeld("laptop_" + m.id, () => prop(m.id));
+    HI.addCarry({ id: "laptop", key: () => "laptop_" + (bag()[0] || "togo"), on: () => live() && carries() && onFoot(), emoji: "💻", get name() { return name(bag()[0] || "togo"); }, make: () => prop(),
         plan: () => (sits() ? { label: "💻 " + CW.open, short: "OPEN" } : STREET.top() ? { label: "💻 " + CW.hood, short: "OPEN" } : seat() ? { label: "💻 " + CW.sit, short: "SIT" } : { label: "💻 " + CW.away, short: "AWAY" }),
         use() { if (sits() || STREET.top()) { HI.hold(""); openBag(null); return ""; } const s = seat(); if (s) { ctx.useit.debug.sit(Object.assign({}, s)); W.openSat = 2.6; HI.hold(""); return ""; } return "away"; } });
 }
@@ -119,20 +120,20 @@ on("boot", () => {
 
 // ── 🧤 Zundel's blanket, Avenue J ──
 export const ZAT = { town: "midwood", local: [54.5, 236.3], face: [0, 1] };
-/** He is there with something of hers on it, and not on Shabbos. */
+/** He is there for everybody, at the same spot, whatever she lost; not on Shabbos. Hers lies on it only on her own screen: the story is hers, the blanket is the world's. */
 function blanket() {
-    const id = lost().find(x => inside(x).k === "sold"), want = W.live() && !!id && town() === ZAT.town && !(W.force.holy != null ? W.force.holy : holyNow());
+    const id = lost().find(x => inside(x).k === "sold") || "", want = W.live() && town() === ZAT.town && !(W.force.holy != null ? W.force.holy : holyNow());
     if (!want) { if (W.z) { W.z.remove(); W.z = null; } if (W.blanket) { W.blanket.off(); W.blanket = null; } return; }
     if (!W.z) W.z = new Actor(Object.assign({ name: CW.z.name, emoji: "🧤", color: "#8D6E63", key: "npcMan", colors: { Top: "#8D6E63", Bottom: "#3E2723", Hair: "#9E9E9E" }, wear: ["cap"], far: 80 }, ZAT));
     const w = ctx.town.plan.world(ZAT.local[0], ZAT.local[1]), p = her(), near = p && Math.hypot(w.x - p.x, w.z - p.z) < 80; if (W.blanket && (!near || W.blanket.id !== id)) { W.blanket.off(); W.blanket = null; } if (!near || W.blanket) return;
     const g = new THREE.Group(), K = new Kit(); K.box(1.9, 0.02, 1.1, "#B5473C", 0, 0.012, 0).box(1.9, 0.021, 0.12, "#F2C14E", 0, 0.013, 0.42).box(1.9, 0.021, 0.12, "#F2C14E", 0, 0.013, -0.42).cyl(0.05, 0.09, 0.2, "#5C6BC0", -0.72, 0.12, -0.1).cyl(0.07, 0.15, 0.13, "#FFF3E0", -0.72, 0.28, -0.1).box(0.1, 0.05, 0.1, "#3E2723", -0.38, 0.045, -0.18).cyl(0.025, 0.04, 0.12, "#D4AF37", -0.38, 0.13, -0.18).cyl(0.06, 0.03, 0.09, "#D4AF37", -0.38, 0.235, -0.18).box(0.13, 0.03, 0.18, "#26A69A", 0.62, 0.037, 0.2, { ry: 0.5 }).box(0.04, 0.03, 0.1, "#26A69A", 0.7, 0.037, 0.09, { ry: 0.2 }).cyl(0.09, 0.09, 0.05, "#90A4AE", 0.68, 0.047, -0.24);
-    const C = make(id, R.sticker(SV, id).id), tag = textPlane([`${R.blanketPrice(id)}`, "FOUND. LEGALLY."], { w: 0.3, h: 0.18, bg: "#FFF9E8", fg: "#4E342E", font: 60 }); C.g.position.set(0.08, 0.03, 0.06); C.g.rotation.y = 0.15; tag.rotation.x = -0.5; tag.position.set(0.1, 0.12, 0.34); g.add(K.build("ZundelBlanket"), C.g, tag);
+    const C = id ? make(id, R.sticker(SV, id).id) : { g: new THREE.Group(), off() {} }, tag = textPlane([id ? `${R.blanketPrice(id)}` : "ONE GLOVE", "FOUND. LEGALLY."], { w: 0.3, h: 0.18, bg: "#FFF9E8", fg: "#4E342E", font: 60 }); C.g.position.set(0.08, 0.03, 0.06); C.g.rotation.y = 0.15; tag.rotation.x = -0.5; tag.position.set(0.1, 0.12, 0.34); g.add(K.build("ZundelBlanket"), C.g, tag);
     const f = ctx.town.plan.world(ZAT.local[0], ZAT.local[1] + 1.15), q = ctx.town.plan.world(ZAT.local[0], ZAT.local[1] + 2); g.position.set(f.x, 0.02, f.z); g.rotation.y = Math.atan2(q.x - f.x, q.z - f.z); ctx.scene.add(g);
     W.blanket = { id, g, off() { C.off(); g.removeFromParent(); g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); if (tag.material.map) tag.material.map.dispose(); tag.material.dispose(); } };
 }
 async function zundel() { try { await deal(); } finally { W.busy = false; if (W.z) W.z.talking = false; } }
 async function deal() {
-    const id = W.blanket && W.blanket.id, a = W.z, o = { emoji: "🧤", color: "#8D6E63", person: a && a.p }, Z = CW.z; if (!id || W.busy) return; W.busy = true; a.talking = true; const n = R.blanketPrice(id);
+    const id = W.blanket && W.blanket.id, a = W.z, o = { emoji: "🧤", color: "#8D6E63", person: a && a.p }, Z = CW.z; if (W.busy) return; W.busy = true; a.talking = true; if (!id) return void await say(Z.name, Z.other[SV.said.z = ((SV.said.z | 0) + 1) % Z.other.length], o); const n = R.blanketPrice(id);
     const i = await choose(Z.name, pick(Z.hi), [Z.mine, Z.buy(n), Z.run, Z.no], o);
     if (i === 0) { const q = R.lidAsk(SV, id, roll("lid")), j = await choose(Z.name, Z.ask, q.list.map(x => x.name), o); if (j < 0) return; if (j !== q.right) return void await say(Z.name, pick(Z.wrong), o); found(id, "proved"); return void await say(Z.name, pick(Z.right), o); }
     if (i === 1) { if (!wallet.spend(n)) return void await say(Z.name, Z.poor, o); found(id, "bought"); return void await say(Z.name, Z.bought, o); }

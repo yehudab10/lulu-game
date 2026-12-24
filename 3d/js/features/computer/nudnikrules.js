@@ -77,7 +77,7 @@ export function step(s, dt) {
         if (L.k >= 1) { const n = near(s, L.c, L.to); if (n >= 0 && s.tiles[n].m & bit(opp(L.to))) { L.from = opp(L.to); L.c = n; L.k = 0; L.wait = false; s.trail.push([n, L.from]); } else { if (!(s.tiles[L.c].m & bit(L.to))) L.k = 0.5; L.wait = true; break; } }
     }
     // the vacuum: along the way the light took; where a pipe no longer leads there it turns about
-    const Z = s.vac; if (Z.d < 0) { if (s.trail.length && s.t >= Z.head) { Z.d = 0; s.ev.push("vac"); } return; }
+    const Z = s.vac; dt *= s.slow || 1; if (Z.d < 0) { if (s.trail.length && s.t >= Z.head) { Z.d = 0; s.ev.push("vac"); } return; }
     if (Z.stuck > 0) { Z.stuck -= dt; return; }
     const i = Math.floor(Z.d), nx = Z.d + Z.v * dt, a = s.trail[i], b = s.trail[i + 1]; if (b && Math.floor(nx) > i && !Z.cut.has(i)) { Z.cut.add(i); const out = opp(b[1]); if (!(s.tiles[a[0]].m & bit(out)) || !(s.tiles[b[0]].m & bit(b[1]))) { Z.stuck = T.lose * Math.pow(T.learn, Z.tries++); Z.d = i + 0.999; s.ev.push("cut"); return; } }
     Z.d = nx; const D = s.trail.length - 1 + Math.min(1, L.k); if (D - Z.d < T.near) { s.state = "caught"; s.ev.push("caught"); }
@@ -86,6 +86,8 @@ export function step(s, dt) {
 function help(s) { s.helpAt = s.t + T.help; const been = new Set(s.trail.map(x => x[0])), L = s.tiles.map((q, i) => i).filter(i => !s.tiles[i].fixed && !been.has(i)); if (!L.length) return; const c = L[(Math.abs(s.seed * 31) + Math.floor(s.t * 7)) % L.length]; s.tiles[c].m = turnMask(s.tiles[c].m); s.helped = c; s.ev.push("help"); }
 /** The billboard's bulbs: out for a moment, now and then (she can turn in the dark, and not see what). */
 export const dark = s => s.g === "blink" && s.t > 2 && s.t % 4.2 > 3;
+/** Somebody whistled (a friend who keeps watch): it stops and listens. */
+export const listen = (s, sec) => { if (s.vac.d >= 0 && s.state === "run") s.vac.stuck = Math.max(s.vac.stuck, sec); };
 /** How near it is: 0 (not there yet) … 1 (on her heels). */
 export const breath = s => (s.vac.d < 0 ? 0 : Math.max(0.05, Math.min(1, 1 - (s.trail.length - 1 + s.light.k - s.vac.d) / 7)));
 /** What she has in hand on this floor. */

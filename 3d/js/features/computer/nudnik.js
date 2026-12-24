@@ -2,7 +2,7 @@
 // TOWN, on the spot, a few steps away: nudnikrules.js is the inside of a machine and the money, nudnikscreen.js what she sees, nudnikwords.js every line, this file the world round it:
 //   Baila's folding table on Kings Hwy after dark · carrying it (the 🎒 chip, My stuff, under her bed) · what it can talk to, and what happens there · the bill, the policeman on his way, and the day
 //   somebody looks in her bag: then it's gone for good, with a federal charge of its own
-// Never another player, their coins or their things; never a hospital, a school, a shul, somebody poor, a betting place. Cartoon machines of cartoon companies and the city's meters. Not on Shabbos, abroad, in a party, in Dina's mode.
+// Never another player, their coins or their things; never a hospital, a school, a shul, somebody poor, a betting place. Cartoon machines of cartoon companies and the city's meters. Not on Shabbos, abroad, in Dina's mode. With friends and strangers about: nudnikmates.js.
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -17,6 +17,7 @@ import { Actor } from "../bigjobs/street.js";
 import { buyExtra } from "../garage/buy.js";
 import * as G from "./nudnikrules.js";
 import * as SC from "./nudnikscreen.js";
+import * as MATE from "./nudnikmates.js";
 import { NW, BAILA } from "./nudnikwords.js";
 
 const Q = typeof location !== "undefined" ? (location.search.match(/[?&]nudnik=([^&]*)/) || [])[1] : "";
@@ -28,7 +29,7 @@ const safe = (fn, d) => { try { const v = fn(); return v == null ? d : v; } catc
 export const live = () => SWITCH.on && F.live();
 const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos), her = () => (onFoot() ? ctx.foot.pos : null), herSay = (t, s = 3) => safe(() => ctx.foot.say(ctx.foot.obj, t, s));
 /** Nothing of it moves now. */
-export const quiet = () => !live() || (F.force.holy != null ? F.force.holy : holyNow()) || !!safe(() => ctx.region.abroad, false) || !!(ctx.party && ctx.party.active) || !!(ctx.G && ctx.G.tutorial);
+export const quiet = () => !live() || (F.force.holy != null ? F.force.holy : holyNow()) || !!safe(() => ctx.region.abroad, false) || !!(ctx.G && ctx.G.tutorial);
 export const has = () => live() && P.own, carried = () => has() && P.at === "bag";
 const law = o => safe(() => ctx.computer.evidence.add(Object.assign({ by: "nudnik" }, o)));
 
@@ -50,19 +51,23 @@ export function target() { const p = her(); if (!p || !town()) return null; for 
 export function go(a = target()) {
     if (!a || F.busy || quiet() || !carried()) return "no"; const n = G.T.food; if (!wallet.spend(n)) { herSay(NW.hungry); return "food"; }
     const run = G.begin(P, a.id, a.key), t = G.TARGETS[a.id], o = ctx.foot.obj; saveSoon(); if (o) { o.rotation.y = Math.atan2(a.x - o.position.x, a.z - o.position.z); safe(() => ctx.foot.person.act("tap")); } P.ins++;
-    const ok = SC.open({ id: a.id, name: t.name, P, run,
+    const ok = SC.open({ id: a.id, name: t.name, P, run, help: MATE.help, helper: MATE.MW.helper,
         heart: deep => { log("heart", { id: a.id, deep }); emit("nudnik:in", { target: a.id, deep }); },
-        caught() { const c = G.caught(P, run, roll("cop")), bill = Math.min(c.bill, Math.max(0, wallet.coins | 0)); if (bill) wallet.spend(bill); law({ what: NW.evCaught, weight: c.weight, fed: true }); saveSoon(); F.cop = c.cop ? { x: a.x, z: a.z } : null; log("caught", { id: a.id, bill, cop: c.cop }); emit("nudnik:out", { target: a.id, how: "caught", pay: -bill }); emit("stat", { id: "nudnikCaught", n: 1 }); return { lines: [NW.caught.lost, bill ? NW.caught.bill(bill) : NW.caught.free].concat(c.cop ? [NW.caught.cop] : []) }; },
-        done(pay, deep) { const n = G.done(P, run, deep); if (n) wallet.add(n); if (deep) { law({ what: t.note, weight: t.weight * deep, fed: deep > 1 }); if (a.def.done) safe(() => a.def.done(n, deep, a)); emit("stat", { id: "nudnikIns", n: 1 }); } saveSoon(); log("out", { id: a.id, n, deep }); emit("nudnik:out", { target: a.id, how: deep ? "out" : "left", pay: n }); if (n) { spill(a, n); H.toast(`+${n} 💰`, "gold", { key: "nudnik" }); } setTimeout(() => herSay(pick(deep ? NW.left : NW.nothing)), 700); },
-        closed(c) { if (c && F.cop) { const q = F.cop; F.cop = null; setTimeout(() => safe(() => ctx.foot.startChase({ x: q.x + 11, z: q.z + 7 }, { charges: [NW.charge.name] })), 500); } } });
-    if (!ok) { wallet.add(n); P.ins--; return "busy"; } return "";
+        caught() { MATE.end(0, 0, a); const c = G.caught(P, run, roll("cop")), bill = Math.min(c.bill, Math.max(0, wallet.coins | 0)); if (bill) wallet.spend(bill); law({ what: NW.evCaught, weight: c.weight, fed: true }); saveSoon(); F.cop = c.cop ? { x: a.x, z: a.z } : null; log("caught", { id: a.id, bill, cop: c.cop }); emit("nudnik:out", { target: a.id, how: "caught", pay: -bill }); emit("stat", { id: "nudnikCaught", n: 1 }); return { lines: [NW.caught.lost, bill ? NW.caught.bill(bill) : NW.caught.free].concat(c.cop ? [NW.caught.cop] : []) }; },
+        done(pay, deep) { const n = MATE.end(G.done(P, run, deep), deep, a); if (n) wallet.add(n); if (deep) { law({ what: t.note, weight: t.weight * deep, fed: deep > 1 }); if (a.def.done) safe(() => a.def.done(n, deep, a)); emit("stat", { id: "nudnikIns", n: 1 }); } saveSoon(); log("out", { id: a.id, n, deep }); emit("nudnik:out", { target: a.id, how: deep ? "out" : "left", pay: n }); if (n) { spill(a, n); H.toast(`+${n} 💰`, "gold", { key: "nudnik" }); } setTimeout(() => herSay(pick(deep ? NW.left : NW.nothing)), 700); },
+        closed(c) { lend(null); if (c && F.cop) { const q = F.cop; F.cop = null; setTimeout(() => safe(() => ctx.foot.startChase({ x: q.x + 11, z: q.z + 7 }, { charges: [NW.charge.name] })), 500); } } });
+    if (!ok) { wallet.add(n); P.ins--; return "busy"; } MATE.begin(a); lend("nudnik"); return "";
 }
+/** While she plays it stays in her hand, for everybody who looks. */
+const lend = id => safe(() => ctx.houseitems.lend(id));
+/** Somebody else talked to a machine here: the same picture, no coins in it for this player. */
+function show(t, q) { if (t === "board") { const L = safe(() => ctx.town.def.billboards, []), i = L.findIndex(b => { const w = ctx.town.plan.world(b.x, b.z); return Math.hypot(w.x - q.x, w.z - q.z) < 3; }); if (i >= 0) { F.guest = { town: town(), i, until: (ctx.time || 0) + 120 }; face(); } return; } spill({ x: q.x, z: q.z, y: 1.1 }, 40); tone(880, 0.09, "triangle", 0.05, 1200); }
 /** Coins jump out of it (drawn, not counted: what she carries out is paid once, above). */
 function spill(a, n) { const fx = ctx.car && ctx.car.fx; if (!fx || !fx.burst) return; for (let i = 0; i < Math.min(4, 1 + n / 20); i++) setTimeout(() => safe(() => fx.burst(a.x, a.y || 1.1, a.z, 12, 3, [1, 0.8, 0.25], 0.4, 0.7)), i * 160); }
 
 // ── her face on the billboard, for a played day ──
 function face() {
-    const f = P.face, want = f && live() && f.town === town() && P.t - f.t < G.T.day, k = want ? f.town + f.i : ""; if (F.face && F.face.k === k) return; if (F.face) { F.face.m.removeFromParent(); F.face.m.geometry.dispose(); F.face.m.material.map.dispose(); F.face.m.material.dispose(); F.face = null; } if (!want) return; const b = safe(() => ctx.town.def.billboards[f.i], null); if (!b) return;
+    const own = P.face && P.t - P.face.t < G.T.day && P.face.town === town(), f = own ? P.face : F.guest && F.guest.until > (ctx.time || 0) ? F.guest : null, want = f && live() && f.town === town(), k = want ? f.town + f.i : ""; if (F.face && F.face.k === k) return; if (F.face) { F.face.m.removeFromParent(); F.face.m.geometry.dispose(); F.face.m.material.map.dispose(); F.face.m.material.dispose(); F.face = null; } if (!want) return; const b = safe(() => ctx.town.def.billboards[f.i], null); if (!b) return;
     const c = document.createElement("canvas"); c.width = 768; c.height = 344; const g = c.getContext("2d"); g.fillStyle = "#FFD6E8"; g.fillRect(0, 0, 768, 344); g.fillStyle = "#FF8FBF"; for (let i = 0; i < 16; i++) { g.save(); g.translate(230, 180); g.rotate(i * Math.PI / 8); g.fillRect(0, -16, 620, 32); g.restore(); } g.lineWidth = 7; g.strokeStyle = "#2b1b2e"; g.lineJoin = "round"; const F2 = (col, fn) => { g.fillStyle = col; g.beginPath(); fn(); g.closePath(); g.fill(); g.stroke(); };
     F2("#6B3A22", () => g.ellipse(230, 190, 128, 138, 0, 0, 7)); F2("#FFD9B8", () => g.ellipse(230, 205, 92, 100, 0, 0, 7)); F2("#6B3A22", () => { g.moveTo(134, 190); g.quadraticCurveTo(150, 84, 236, 92); g.quadraticCurveTo(320, 90, 326, 190); g.quadraticCurveTo(286, 130, 226, 138); g.quadraticCurveTo(168, 140, 134, 190); }); for (const x of [196, 266]) { F2("#fff", () => g.ellipse(x, 202, 15, 20, 0, 0, 7)); g.fillStyle = "#2b1b2e"; g.beginPath(); g.arc(x + 3, 206, 9, 0, 7); g.fill(); } g.fillStyle = "rgba(233,30,99,.35)"; for (const x of [168, 292]) { g.beginPath(); g.arc(x, 236, 17, 0, 7); g.fill(); } g.beginPath(); g.arc(230, 238, 34, 0.25, Math.PI - 0.25); g.stroke();
     for (const [x, y] of [[152, 92], [308, 92]]) F2("#E91E63", () => { g.moveTo(x, y); g.lineTo(x - 34, y - 22); g.lineTo(x - 34, y + 22); g.lineTo(x, y); g.lineTo(x + 34, y - 22); g.lineTo(x + 34, y + 22); }); g.fillStyle = "#2b1b2e"; g.textAlign = "center"; g.font = "800 82px Fredoka, Arial"; g.fillText("LULU!", 560, 160); g.font = "700 34px Fredoka, Arial"; g.fillText("no reason", 560, 216); g.font = "600 22px Fredoka, Arial"; g.fillText("(paid for by nobody)", 560, 262);
@@ -112,7 +117,7 @@ export async function talk() {
 // ── the button, the whisper, the clock ──
 addTouchButton({ id: "nk_go", emoji: "🤖", label: "PSST", action: "item", visible: () => F.can });
 export function wire(alive) {
-    F.live = alive; const HI = ctx.houseitems; safe(() => ctx.fedprison.tag("GETTING A MACHINE TO TALK")); safe(() => ctx.law.addCharge(Object.assign({ key: "GETTING A MACHINE TO TALK", weight: 3, nudge: "hurt" }, NW.charge)));
+    F.live = alive; MATE.wire(live, show, carried); const HI = ctx.houseitems; safe(() => ctx.fedprison.tag("GETTING A MACHINE TO TALK")); safe(() => ctx.law.addCharge(Object.assign({ key: "GETTING A MACHINE TO TALK", weight: 3, nudge: "hurt" }, NW.charge)));
     if (HI && HI.addCarry) HI.addCarry({ id: "nudnik", on: () => carried() && onFoot(), emoji: "🤖", name: NW.name, make: hand, plan() { const a = quiet() ? null : target(); return a ? { label: "🤖 " + NW.talk(NW.of[a.id] || a.def.name), short: NW.short } : { label: "🤖 " + NW.away, short: "AWAY" }; }, use() { const a = quiet() ? null : target(); if (!a) return "away"; go(a); return ""; } });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ id: "baila", r: 2.5, first: true, short: "LOOK", pos: () => (F.z && F.z.p && !F.busy && onFoot() && !ctx.dialogOpen ? F.z.p.obj.position : null), label: () => "🔧 " + BAILA.label, act() { talk().catch(e => { F.busy = false; console.error("[nudnik]", e); }); return true; } });
     safe(() => ctx.phone.add({ kind: "owned", id: "nudnik", order: 61, head: NW.name, headIcon: "🤖", visible: has, row: () => ({ icon: "🤖", color: "#6D7F63", title: NW.name, sub: NW.sub[P.at] }), render: page })); pin();
@@ -127,6 +132,6 @@ hook("hud", dt => {
     const a = onFoot() && carried() && !quiet() && ctx.foot.phase === "walk" && !ctx.dialogOpen && !ctx.paused ? target() : null; F.can = !!a && !safe(() => ctx.houseitems.inHand, false) && !safe(() => ctx.foot.debug.F.chase, null); if ((F.psst -= 0.4) < 0 && a && F.near !== a.key) { F.near = a.key; F.psst = 40; herSay("🤖 " + pick(NW.psst[a.id] || NW.psst.meter), 3.4); } if (!a) F.near = null;
 });
 on("town:leave", () => { if (F.face) { F.face.m.removeFromParent(); F.face = null; } if (F.table) { F.table.removeFromParent(); F.table = null; } });
-export const nudnikDebug = { G, P, F, SC, SWITCH, target, go, buy, taken, move, talk, baila, face, heard, price, BAT, PLACES, quiet, model, evening };
+export const nudnikDebug = { G, P, F, SC, SWITCH, target, go, buy, taken, move, talk, baila, face, heard, price, BAT, PLACES, quiet, model, evening, MATE };
 /** ctx.computer.nudnik */
 export const api = { get owned() { return has(); }, get inBag() { return carried(); }, take: how => taken(["stop", "raid", "caught", "jfk"].includes(how) ? how : "stop"), heard, add, debug: nudnikDebug };

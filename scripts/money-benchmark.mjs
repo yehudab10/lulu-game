@@ -45,6 +45,7 @@ import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as GIG from "../3d/js/features/computer/gigrules.js";
+import * as NUD from "../3d/js/features/computer/nudnikrules.js";
 import { blank as gigBlank } from "../3d/js/features/computer/evidence.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
 import { PAY as HUSTLE, TUNE as HTUNE } from "../3d/js/features/hustle/data.js";
@@ -448,6 +449,11 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const sit = o => { const r = GIG.simulate(Object.assign({ blank: gigBlank, n: 800, mins: 20 }, o)); return r.mean / Math.max(1e-9, r.jobs); }, careful = sit({ q: 0.85 });
             three({ group: "computer", job: "an odd job for the Fixer", size: "small", mins: GIG.GT.mins, days: 1 / 25, clean: Math.max(...GIG.GIGS.map(x => x.win - x.stake)), once: sit({ q: 0.85, mins: 2 }), careful, careless: sit({ q: 0.65 }), reckless: sit({ q: 0.4, greedy: true }), bust: "the stake; every job leaves a note on her computer: the crate", src: "sim:computer/gigrules.simulate" });
+        }
+        // 🤖 the Nudnik (roadmap 118; its own robots, nudnikrules.js): a machine on average, the walk to it and what a policeman costs on average counted in. Buying it (1,900, dearer each time) comes off first
+        {
+            const mins = 1.3, a = (who, m = 60) => { const r = NUD.simulate({ who, n: 60, mins: m }); return r.perMin * mins; };
+            three({ group: "nudnik", job: "a machine that talks", size: "small", mins, days: 1 / 25, clean: NUD.TARGETS.vend.base + NUD.TARGETS.vend.crumbs * NUD.TARGETS.vend.crumb, once: a("careful", 5), careful: a("careful"), careless: a("careless"), reckless: a("greedy"), bust: "a bill of 45 and up, a federal note, sometimes a policeman: then the machine too", src: "sim:computer/nudnikrules.simulate" });
         }
         // 🏛️ fedprison's schemes (plotted inside, paid outside): each against the road she'd take without it — Sal's books a Velvel visit
         //  (~10 min a wash of 1,000 hot, a wash a week / every 3 days / one after another), Marty's tip a buy held over the news
