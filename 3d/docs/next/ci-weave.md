@@ -36,11 +36,11 @@
 | the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
-| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | "It opens by itself now. Please come and do the garage." · a gray vacuum went over her page | ready: waits for its gate / garage slice |
+| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done; thermostat, camera and Steve when they land |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
-| the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page | ready |
+| the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page; the week's three theories under the Back Pages' ads | ready |
 
 ## Two players side by side (DARK.md, "one world")
 - **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the chair and the couch stand there for everybody (0 messages; the man on the couch is of her story).

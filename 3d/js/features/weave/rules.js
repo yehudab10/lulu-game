@@ -26,12 +26,12 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function dice(S) { let x = ((S.seed | 0) ^ Math.imul(S.n = (S.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 export const h01 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", boss: "", paid: 0 });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", boss: "", nud: "", paid: 0 });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = obj(s) ? s : {};
     for (const k of ["t", "n", "hall", "addrs", "helped", "cold", "owes"]) b[k] = Math.max(0, num(o[k])); b.seed = num(o.seed, b.seed) | 0; b.asked = num(o.asked, -1e9);
-    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.paid = Math.max(0, num(o.paid));
+    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.nud = str(o.nud, 12); b.paid = Math.max(0, num(o.paid));
     if (obj(o.looks)) for (const k of Object.keys(o.looks).slice(-T.looks)) { const r = o.looks[k]; if (obj(r)) b.looks[str(k, 40)] = { n: clamp(num(r.n, 1), 1, 99), t: clamp(num(r.t), 0, b.t), fam: str(r.fam, 40), hit: r.hit ? 1 : 0 }; }
     if (obj(o.meet) && o.meet.id) b.meet = { id: str(o.meet.id, 20), t: num(o.meet.t), v: str(o.meet.v, 20) };
     if (obj(o.done)) for (const k of Object.keys(o.done).slice(-40)) b.done[k] = num(o.done[k]);

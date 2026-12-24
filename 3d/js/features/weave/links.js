@@ -19,8 +19,9 @@ ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin
 
 simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.owned && kase() && size() >= 2, false));
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
-simple("gate", () => !!S.told.gate);
-on("nudnik:out", e => { if (live() && e && e.pay > 0 && /gate|garage/.test(e.target) && !S.told.gate) { S.told.gate = 1; saveSoon(); } });
+const nud = () => ADS.nudnik[S.nud] || null;
+ad({ id: "x_nudnik", get head() { return nud() ? nud()[0] : "A NEIGHBOR"; }, get body() { return nud() ? nud()[1] : ""; }, sign: ADS.nudnik.sign, when: () => !!nud(), go: () => { S.nud = ""; saveSoon(); return ADS.nudnik.say; } });
+on("nudnik:out", e => { if (live() && e && e.pay > 0 && Array.isArray(ADS.nudnik[e.target])) { S.nud = e.target; T.nudnik = 1; saveSoon(); } });
 /** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
 on("computer:stolen", () => { if (!live() || S.book || !crooked()) return; S.told.blanket = 1; R.later(S, "blanket", 0.25); R.later(S, "blanketSold", 3); saveSoon(); note("blanket", {}); });
 on("computer:found", () => { if (!S.told.blanket) return; delete S.told.blanket; S.later = S.later.filter(x => !/^blanket/.test(x.id)); saveSoon(); herSay(BLANKET.back); });
@@ -29,7 +30,7 @@ export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (READY.tunkel && safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (S.told.gate) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (READY.tunkel && safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──
