@@ -101,11 +101,11 @@ export async function voice(who, { night = false, force = null } = {}) {
 }
 
 /** Beside the door, a little out: the bearing from which nothing stands before her face or her hand. */
-function pick(o, hand, head, y0, i) {
-    const D = LOCK.dist[i], look = hand.clone().lerp(head, 0.55); look.y = y0 + (i ? 1.0 : 1.18);
+export function pick(o, hand, head, y0, i, angles = LOCK.angles, D = LOCK.dist[i]) {
+    const look = hand.clone().lerp(head, 0.55); look.y = y0 + (i ? 1.0 : 1.18);
     const me = ctx.foot && ctx.foot.obj, solids = solidNear(new THREE.Vector3(o.x, y0 + 1, o.z), 5, [me]), d = new THREE.Vector3(), c = ctx.camera.position;
     let best = null;
-    LOCK.angles.forEach((deg, n) => {
+    angles.forEach((deg, n) => {
         const a = deg * Math.PI / 180, dx = o.nx * Math.cos(a) - o.nz * Math.sin(a), dz = o.nz * Math.cos(a) + o.nx * Math.sin(a), from = new THREE.Vector3(look.x + dx * D, y0 + 1.55, look.z + dz * D);
         let lim = D; for (const p of [head, hand, look]) { d.subVectors(from, p); const l = d.length(); d.divideScalar(l); const r = rayLim(solids, p, d, l); if (r < l - 0.05) lim = Math.min(lim, r * D / l); }
         const cost = (lim >= D - 0.05 ? 0 : 20 - lim * 4) + n * 0.12 + Math.hypot(from.x - c.x, from.z - c.z) * 0.05;
