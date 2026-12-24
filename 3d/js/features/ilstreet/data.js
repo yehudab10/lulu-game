@@ -60,4 +60,4 @@ export const OWN = {
 /** Who's winning: −5 (Rafi) … +5 (Shmulik). A good shift moves it, a night's work moves it a lot; the queues show it. */
 export const LEAD = { max: 5, shift: 0.7, duel: 0.35, swap: 2.4, recipe: 1.2, drift: 0.25 };
 /** What each of them eats up of her day: the street empties on Shabbos; hours by Israel's sky. */
-export const HOURS = { open: 9, close: 22.5 };
+export const HOURS = { open: 7, close: 23.5 };

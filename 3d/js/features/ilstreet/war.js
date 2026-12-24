@@ -343,7 +343,12 @@ const talkSpot = id => ({
     act: () => { talk(id); },
 });
 const maSpot = { r: 2.0, short: "TALK", pos() { if (!free() || !WAR.ppl.m) return null; const w = toWorld(MA.x + 1.1, MA.z, {}); return { x: w.x, z: w.z }; }, label: () => (FW.ma ? "TALK TO SAVTA MAZAL" : "SAY HELLO"), act: () => { mother(); } };
-export const SPOTS = { s: talkSpot("s"), r: talkSpot("r"), m: maSpot, signS: signSpot("s"), signR: signSpot("r"), page: pageSpot };
+/** Shut: the counter says so, unless the night has something else for her there. */
+const shutSpot = id => ({
+    r: 2.1, short: "LOOK", pos() { if (!free() || open() || (!holy() && (SPOTS[id === "s" ? "signS" : "signR"].pos() || (id === "s" && SPOTS.page.pos())))) return null; const l = loc(id, -0.3, 2.6), w = toWorld(l.x, l.z, {}); return { x: w.x, z: w.z }; },
+    label: () => (holy() ? "SHUT · SHABBAT SHALOM" : `CLOSED · opens ${HOURS.open} am`), act: () => lulu(pick(T.MENU.shut[holy() ? "holy" : "night"]), 3),
+});
+export const SPOTS = { s: talkSpot("s"), r: talkSpot("r"), m: maSpot, signS: signSpot("s"), signR: signSpot("r"), page: pageSpot, shutS: shutSpot("s"), shutR: shutSpot("r") };
 on("boot", () => {
     if (!SWITCH.falafel) return;
     if (ctx.foot && ctx.foot.addSpot) for (const s of Object.values(SPOTS)) ctx.foot.addSpot(s);

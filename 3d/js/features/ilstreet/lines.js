@@ -47,7 +47,7 @@ export const TUB = { tahini: "tahini", salad: "salad", pickle: "pickles", cabbag
 // ── the two of them, a chapter at a time (told after a shift; n = the shifts she's done for him) ──
 export const MEET = {
     s: ["You! Pink! You eat HERE, or you eat what HE makes!", "Shmulik Abutbul. That's my name on four signs. The painter had a sale.", "Him? Across the tracks? There's nobody across the tracks. There's a… a wall. A wall that sells falafel."],
-    r: ["Good afternoon. Three balls, fifty-one grams, one napkin. That's the whole speech.", "Rafi. The sign says The Other because that's what he called me. I had it framed. Then I had it lit.", "I don't discuss the person across the tracks. He opens at nine-oh-four. Not that I look."],
+    r: ["Good afternoon. Three balls, fifty-one grams, one napkin. That's the whole speech.", "Rafi. The sign says The Other because that's what he called me. I had it framed. Then I had it lit.", "I don't discuss the person across the tracks. He opens at seven-oh-four. Not that I look."],
 };
 export const TALE = {
     s: [
@@ -73,7 +73,7 @@ export const MENU = {
     state: { up: { s: ["Listen to that line! That's not a line, that's a PARADE!", "He's got a cat over there. ONE customer. The cat."], r: ["Up eleven percent. I allowed myself a second napkin.", "He's shouting more and selling less. I have a graph."] },
         down: { s: ["It's the tourists. It's the weather. It's HIM.", "I gave a man a pita for free and he said 'maybe tomorrow'."], r: ["It's quiet. I like quiet. I like it less than I thought.", "The cat sat on my scale. Four kilos. It's the best sale I had today."] },
         even: { s: ["Even! EVEN! Nineteen years and we're EVEN!"], r: ["Fifty-fifty. To the ball. I counted his."] } },
-    shut: { night: { s: "Closed. Even I close. Come at nine.", r: "Closed. Nine o'clock. He'll be four minutes late." } },
+    shut: { night: ["Closed. Even falafel sleeps.", "The oil's still warm. The brothers aren't."], holy: ["Shut. Two shutters down, side by side. For one day they match."] },
     tired: { s: "One more? The whole street already ate, mami. It'll be a thin one.", r: "We can. But by my numbers this street is full. Expect less." },
     poor: "Half price today. Pay me with your face.",
 };
