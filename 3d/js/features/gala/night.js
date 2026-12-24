@@ -161,7 +161,7 @@ function hots(rt, B) {
     AT.forEach(([x, z], t) => rt.hot({ id: "gaT" + t, x: x * 0.52, z, r: 1.35, label: L.table, enabled: here, action: r => ask(r, B, t) }));
     rt.hot({ id: "gaMic", x: MIC.x, z: STAGE.z - 0.9, r: 1.5, label: L.mic, enabled: at, action: r => speech(r, B) });
     rt.hot({ id: "gaIce", x: ICE.x + 0.9, z: ICE.z - 0.9, r: 1.3, label: L.iceL, enabled: () => here() || B.phase === "after", action: r => { const k = B.melt < 0.34 ? 0 : B.melt < 0.75 ? 1 : 2; return r.say("Somebody with a glass", fill(pick(L.iceSay[k]), { name: who(B.p.melt).name }), { emoji: "🧊", noPerson: true }); } });
-    rt.hot({ id: "gaBand", x: B.band.x, z: B.band.z, r: 1.3, label: L.bandL, enabled: here, action: r => { B.music = B.music > 1 ? 1 : 2; return r.say("The band", pick(L.band), { emoji: "🎺", person: r.byId.band0 }); } });
+    rt.hot({ id: "gaBand", x: B.band.x, z: B.band.z, r: 1.3, label: L.bandL, enabled: here, action: r => { B.music = B.music > 1 ? 1 : 2; return r.say("The band", pick(L.bandSays), { emoji: "🎺", person: r.byId.band0 }); } });
 }
 /** ✋ a table: somebody there tells her how it's going. */
 async function ask(rt, B, t) {

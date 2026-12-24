@@ -159,7 +159,7 @@ export const L = {
     dinner: "Everybody's down. When you're ready, there's a microphone. No hurry. They're only here for you.",
     mic: "🎤 Say a few words", table: "🍽️ How is everybody?", iceL: "🧊 Look at yourself", imaL: "🥘 Ask Ima what's in the foil", bandL: "🎺 Ask the band for something",
     foil: ["It's a kugel. And a small kugel. And a kugel in case. Don't tell the caterer. I told the caterer.", "I brought eleven forks from home. Theirs look tired."],
-    band: ["We know what you want! It's the same one, but faster!", "The tuba has a solo. We couldn't stop him."],
+    bandSays: ["We know what you want! It's the same one, but faster!", "The tuba has a solo. We couldn't stop him."],
     iceSay: [["It's you! It has your nose! He charged for the nose.", "You look cold. You look rich and cold."], ["You're dripping, dear. The hat is new. Did you have a hat?", "It's still you. From the side. From far."], ["That's not you any more. That's {name}.", "People are congratulating it. They're congratulating {name}."]],
     // her speech
     speech: { open: "First, the first thing.", mid: "And now, the middle.", end: "And to finish:" },

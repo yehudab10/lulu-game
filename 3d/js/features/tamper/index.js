@@ -1061,7 +1061,7 @@ ctx.tamper = {
         log("traced", { kind: s.kind, site: s.id });
         return true;
     },
-    on(v = true) { SWITCH.on = !!v; },
+    turn(v = true) { SWITCH.on = !!v; },
     /** 📞 the noise complaint (the 📱 row does this). → "go" | "cop" | "deaf" | "busy" | "" */
     call: () => callNoise(),
     /** (tests) every flag over now. */

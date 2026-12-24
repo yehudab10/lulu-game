@@ -73,7 +73,7 @@ export async function scene(rt, D) {
         if (home && rt.byId.ima) { await say("ima", RW.imaToaster); if (!ok()) return; }
         // Brack at the desk
         const px = D.P.at ? D.P.at[0] : D.P.x, pz = D.P.at ? D.P.at[2] : D.P.z; shot(rt, (px + desk.x) / 2, 1.15, (pz + desk.z) / 2, 1, -0.32); if (home && at(Q.r).x < 4.6) jump(Q.r, [4.6, 0.6]); await stroll(rt, Q.r, [[desk.x, desk.z + 0.35 * Math.sign(-pz || 1)]], 1.5); if (!ok()) return; turn(Q.r, px, pz);
-        const gone = !rt.data.computer || P.held; if (gone) { await say("r", RW.where); await say("l", RW.whereLulu); await say("f", RW.whereAnd); }
+        const gone = !rt.data.computer || P.held; if (gone) { await say("r", RW.emptyDesk); await say("l", RW.whereLulu); await say("f", RW.whereAnd); }
         else { const babka = P.decoy === "babka"; await say("r", P.decoy ? (f.fooled ? (babka ? RW.foolBabka : RW.foolWarm) : babka ? RW.babka1 : RW.cold1) : pick([RW.onIt, RW.heavy])); }
         if (!ok()) return;
         // carried out: the computer into the crate, the case, the bill, the save — one step
