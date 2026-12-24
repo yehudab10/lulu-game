@@ -15,7 +15,7 @@ export const TUNE = {
     come: { base: 24, per: 0.38, min: 9, tired: 220 },
     chair: { start: 2, first: 40, price: 16, more: 0.3 }, umbrellas: 70, cart: 90, drink: 6,
     eyes: { base: 0.02, chair: 0.0045, size: 0.00055, sold: 0.002, after: 5, drink: 30, kind: 6, trap: 45, towel: 5 },
-    insp: { secs: 20, warn: 8, asks: 2, fine: 12, perChair: 2, big: 20, bigPer: 3, takes: 0.25 },
+    insp: { arms: 3.5, secs: 20, warn: 8, asks: 2, fine: 12, perChair: 2, big: 20, bigPer: 3, takes: 0.25 },
     paper: { rows: 1 },
     sim: { place: 4.5, talk: 13, station: 210 },              // (the long run: s of her hands a chair, a sale, an afternoon at Mizrahi's)
 };
@@ -31,6 +31,8 @@ export const TYPES = {
     zeide: { w: 2, pay: 0, n: [1, 1], likes: "front", loud: 12, free: true, key: "npcMan", colors: { Shirt: "#607D8B", Pants: "#5D4037", Hair: "#ECEFF1" }, name: "An old man who's been here since before the sand", ask: ["In '58 I carried this beach here in a bucket. What are you charging me for, my own bucket?", "It's a free beach. I voted for it to be a free beach. I'm waiting to hear what you say."], yes: ["Nu. THAT'S a person. *louder* SHE'S A PERSON! LEAVE HER ALONE!", "I'll tell everybody it's a nice row. I'll also tell them it's free. We'll see."], no: ["PAY? For the SAND? PEOPLE! COME SEE! SHE'S SELLING THE SAND!"] },
     socks: { w: 1, pay: 15, n: [1, 1], likes: "front", loud: 0, trap: true, key: "npcMan", colors: { Shirt: "#66BB6A", Pants: "#8D6E63", Hair: "#424242" }, name: "A man in a flowered shirt and black socks", ask: ["Hello, fellow… beach person. How much would you say you CHARGE? Approximately? For the record?", "I am here to swim. In the sea. As one does. What does a chair… cost? Speak toward the flower."], yes: ["Interesting. *writes on his hand*", "I'll think about it. Do you spell \"Row\" with a W?"], no: ["For free? …Huh. That's not what it says in the complaint."] },
 };
+/** How she says a price: high · fair · low. */
+export const ASKS = ["The sign says", "The price", "Friend's price"];
 export const LULU = {
     first: ["Two chairs. One sea. I'm basically a hotel.", "It's six in the morning and I own a ROW."], place: ["There. Facing the water. Like it was born there.", "A little to the left. A little… PERFECT."], rope: ["A rope! Now it's not sand. Now it's a SECTION.", "Row {r}. There was no Row {r} before me."],
     sold: ["Enjoy! The sea's included!", "Somebody PAID me. To sit. On a BEACH.", "Right this way! Mind the rope!"], walked: ["Their loss. It's a very good chair.", "Fine! The sand's free! Sit in the FREE part!"], full: ["Not enough chairs together. I need more chairs. I always need more chairs."],

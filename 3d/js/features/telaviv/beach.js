@@ -38,7 +38,7 @@ export const BEACH = {
 export const ML = {
     wade: ["SO warm. The Mediterranean is a BATH.", "Okay the sea is perfect. Nobody tell Brooklyn."],
     swim: ["I'm swimming in the Mediterranean! Bubbe, look! (She can't look.)", "Floating. Thinking about nothing. Tel Aviv does that."],
-    far: ["📣 Lifeguard: “PINK HAIR! YES YOU! COME BACK IN, THAT'S CYPRUS!”", "📣 Lifeguard: “MA'AM! Further than the breakwater is the SEA'S business!”"],
+    far: ["📣 Lifeguard: “YOU WITH THE HAIR! YES YOU! COME BACK IN, THAT'S CYPRUS!”", "📣 Lifeguard: “MA'AM! Further than the breakwater is the SEA'S business!”"],
     out: ["Sand in places sand shouldn't be. Worth it.", "Salty. Sunny. Sandy. Perfect."],
     farNight: ["Too dark to see where the sea ends. Back. Back back back."],
     pull: ["Three pull-ups on the Tayelet. In front of everyone. Iconic.", "The gym guys nodded at me. I'm one of them now."],

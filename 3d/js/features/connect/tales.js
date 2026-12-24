@@ -292,6 +292,11 @@ export const TALES = [
         ima: ["In a wading pool, Lulu. There was a DUCK in it."], law: ["A helicopter in a wading pool. I looked for the form. There's a form for the duck."], any: ["Was that you, in the pool? With the helicopter? The duck is fine. People were asking."] }),
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
         street: ["The seagull took it right out of your hand! I have it on video. Slow motion."], food: ["I heard about the seagull. This one I'm wrapping double."], ima: ["A BIRD ate your lunch? Sit down. I made too much anyway."] }),
+    // 🧂 (ci/il-sea)
+    e("deadseaEyes", "deadsea:sting", x => x.ev === "out", 1, "got the Dead Sea in {her} eyes", {
+        street: ["You put your FACE in? In THAT sea? My cousin did that. He still squints at soup."], food: ["I heard about your eyes. I'm not putting pepper on this one."], ima: ["The Dead Sea! In your EYES! I told you. I wasn't there, but I told you."] }),
+    e("deadseaBoo", "deadsea:mud", x => x.ev === "boo", 2, "stood very still, covered in mud, and scared a tour group", {
+        street: ["There's a tour group that won't go near statues any more. That was you?"], ima: ["Mrs. Fruchter's nephew was in Israel. A statue yelled at him. It had your SHOES."] }),
     s("coneySun", "coneySunsets", 1, "stayed for the sunset at Coney", { ima: ["Mrs. Fruchter saw you on the boardwalk at sunset, sitting quietly. She called to ask if you're sick."] }),
 
     // ── 🎭 the stage, the screen, the mic ──

@@ -24,8 +24,8 @@ export const LULU = {
 };
 export const GROUP = { from: "BOARDWALK REGULARS (62)", emoji: "🎡", color: "#0277BD" };
 export const GOSSIP = {
-    enter: ["girl with pink hair got off the Q. at the LAST stop. on purpose", "new pink hair on the boardwalk. the seagulls have noticed"],
-    leave: ["pink hair went back on the Q. took half the beach home in her shoes"],
+    enter: ["girl with pink shoes got off the Q. at the LAST stop. on purpose", "new pink shoes on the boardwalk. the seagulls have noticed"],
+    leave: ["pink shoes went back on the Q. took half the beach home in her shoes"],
     honk: [], cops: [], stopSign: [], crash: [], jack: [], sidewalk: [], geese: [], oneway: [], asp: [], train: [],
 };
 export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [

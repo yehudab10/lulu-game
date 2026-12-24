@@ -9,7 +9,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models, ensureModels } from "../../models.js";
 import { tone, noise } from "../interiors/fx.js";
 import { SCRUB, MIZ, WAYS } from "./data.js";
-import { S, V, save, log, pick, fill, inJlm, free, herSay, tire, text } from "./state.js";
+import { S, V, save, log, pick, fill, inJlm, free, herSay, tire, text, floor, answerLater } from "./state.js";
 import { spotWorld } from "./go.js";
 
 const CW = 1.05, CH = 0.62, GX = 21, GY = 12;
@@ -42,7 +42,7 @@ function stand() {
     G.stand = k.build("IlCrates", { shadow: true }); G.stand.position.set(p.x, 0.05, p.z); G.stand.rotation.y = p.yaw; ctx.scene.add(G.stand);
     if (!G.man) ensureModels(["npcMan"]).then(() => { if (!G.stand || G.man || !models.npcMan) return; const m = G.man = spawnPerson("npcMan", { colors: { Shirt: "#ECE6D8", Top: "#ECE6D8", Pants: "#37474F", Bottom: "#37474F", Hair: "#BDBDBD" } }); m.obj.position.set(p.x - Math.cos(p.yaw) * 2.3 + p.nx * 0.3, 0.05, p.z + Math.sin(p.yaw) * 2.3 + p.nz * 0.3); m.obj.rotation.y = p.yaw + 0.5; ctx.scene.add(m.obj); }).catch(() => { });
 }
-const talk = (t, s = 3.4) => { if (G.man) ctx.foot.say(G.man.obj, t, s, { own: true }); };
+const talk = (t, s = 3.4) => { if (!G.man) return; floor(s); ctx.foot.say(G.man.obj, t, s, { own: true }); };
 
 export function start() {
     if (!need() || G.sc || !free()) return false; const p = spotWorld(), C = S.case, sc = G.sc = { i: C.all - C.left, wet: 1, cur: { x: 0.5, y: 0.5 }, down: false, dip: 0, done: 0, t: 0, off: 0, hint: 0, total: 0 };
@@ -83,7 +83,7 @@ export function start() {
     if (!ok) quit("no"); return ok;
 }
 function finish() {
-    const C = S.case; S.case = null; tire("scrubbed"); log("free", { how: "scrubbed" }); talk(pick(SCRUB.done), 5); setTimeout(() => herSay(pick(SCRUB.hers), 3.4), 2600); H.toast("🧽 The crates are done", "gold", { key: "iltrouble" }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, 0, i * 0.1));
+    const C = S.case; S.case = null; tire("scrubbed"); log("free", { how: "scrubbed" }); talk(pick(SCRUB.done), 5); answerLater(pick(SCRUB.hers), 3.4, 5.2); H.toast("🧽 The crates are done", "gold", { key: "iltrouble" }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, 0, i * 0.1));
     emit("iltrouble:free", { how: "scrubbed", kind: C.kind, cost: C.cost }); emit("stat", { id: "ilStationOut", n: 1 }); G.key = "?";
 }
 const spot = { r: 2.6, first: true, short: "SCRUB", pos: () => (need() && inJlm() && !G.sc && free() ? spotWorld() : null), label: () => `🧽 SCRUB THE CRATES · ${S.case.left} left`, act: () => start() };

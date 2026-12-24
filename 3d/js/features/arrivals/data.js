@@ -66,6 +66,17 @@ export const PLACES = [
             rain: ["Rain in Tel Aviv. Everyone's acting like it's never happened before."],
             pet: ["{pet}, this city has more dogs than chairs. You'll fit right in."],
         } },
+    // 🧂 (ci/il-sea)
+    { id: "deadsea", here: inTown("deadsea"), at: c => c.town.debug.PL.ORIGIN,
+        shot: { secs: 5, from: [[-14, 2.2, -14], [-6, 5.5, -20]], look: [[4, 1.6, -60], [10, 9, -200]], fov: 58, face: Math.PI },
+        say: {
+            first: ["That's not a sea. That's a mirror somebody forgot to pick up."],
+            again: ["Still flat. Still salty. Still here. Same.", "Hello, sea. I brought the same body as last time. Do your thing."],
+            night: ["The stars are in the water. ALL of them."],
+            rain: ["It's raining on the Dead Sea. Four people ran out to see it."],
+            pet: ["No, {pet}. You drink that, we're both sorry."],
+            famous: ["Nobody asked for a picture. They're all lying down."],
+        } },
     { id: "farm", here: c => !!(c.farm && c.farm.on && c.farm.inFarm && c.farm.inFarm()), at: () => null, shot: null, wait: 1.2,
         say: {
             again: ["Same mud. Same goats. Same smell. I missed all of it.", "They heard the car. Listen to that. That's a welcome."],
