@@ -89,6 +89,9 @@ module.exports = {
     };
     await says("a tenant", `(() => { const id = "midwood:1:1"; __f.realestate.owned[id] = { id, town: "midwood", address: "1 Test St", kind: "house", paid: 1, day: 1 }; __f.realestate.rent[id] = { tenant: 0, since: 1, pile: 0 }; })()`, "street", /landlady/i);
     await g(`(delete __f.realestate.owned["midwood:1:1"], delete __f.realestate.rent["midwood:1:1"], true)`);
+    await says("a house she fixed with her own hands and kept", `(() => { const id = "midwood:1:2"; __f.realestate.owned[id] = { id, town: "midwood", address: "2 Test St", street: "Test St", kind: "house", paid: 1, day: 1, via: "wreck" }; })()`, "street", /Test St/);
+    await g(`(delete __f.realestate.owned["midwood:1:2"], true)`);
+    { const L = await g(`ctx.realestate.lettersOf([1, 2, 3].map(() => ({ what: "🏛️ Property tax: 7 coins", amount: 7, from: "cityhall" })))`); t.check(`three times the same letter is one line: "${L.slice(0, 60)}"`, (L.match(/Property tax/g) || []).length === 1 && /21 coins/.test(L) && /City Hall/.test(L), L); }
     await says("a snack from her machine", `__f.route.machines.push({ id: 1, spot: "hospital", items: 0, cash: 0 })`, "street", /machine/i);
     await g(`(__f.route.machines.length = 0, true)`);
     await says("the teller, about her loan", `(__f.bank.book.loans = { test: { id: "test" } })`, "money", /loan/i);

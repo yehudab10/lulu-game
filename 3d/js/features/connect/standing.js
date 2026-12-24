@@ -68,6 +68,17 @@ export const STANDING = [
         "That's YOUR helicopter? Every time it goes over, my kugel falls. Fly higher. Or eat flatter kugel.",
         "My husband waves at your helicopter. He thinks it's the news. Wave back once. It would mean so much to him."],
         ima: ["I heard you go over at four o'clock. I know it was you. You came back for your sweater."] } },
+    // ── a house that falls down, and what she makes of it ──
+    { id: "herWreck", has: () => ctx.wrecks && ctx.wrecks.on && Object.values(ctx.wrecks.mine || {}).map(w => ({ street: w.street }))[0], say: { any: [
+        "You bought the one on {street}? My cat went in there in March. She's orange, and she's not sorry.",
+        "I live next to your wreck. Something in there coughs at night. I cough back. It's manners."],
+        food: ["You're the one with the house with no floor? Eat sitting down. While you can."], ima: ["They tell me you bought a house with a pigeon in it. Is he paying?"],
+        money: ["A house without a ceiling. Upstairs we call that a yard."], hall: ["We wrote to your lawn on {street}. It hasn't answered. The lawn gets a second letter."] } },
+    { id: "fixedOne", has: () => homes().filter(h => h.via === "wreck").map(h => ({ street: h.street }))[0], say: { any: [
+        "I walk past the house you fixed on {street}. I slow down. It has a STRAIGHT DOOR. I tell people.",
+        "You kept the one on {street}! For years I said 'I live by the wreck.' Now how do they find me?"],
+        ima: ["Mrs. Glick came to see that house you fixed. She looked for something wrong for twenty minutes. She found a magnet."],
+        money: ["You bought it for nothing, and now it's worth something. We have a word for that upstairs. The word is 'how?'"] } },
     { id: "herLuft", has: () => ctx.roadster && ctx.roadster.mine && true, say: { any: [
         "Your thing is parked by my window again. It hums in B flat. My canary answers. They're close now.",
         "When you go up in that, do you look in people's windows? …The yellow kitchen is mine. Was it tidy?"],

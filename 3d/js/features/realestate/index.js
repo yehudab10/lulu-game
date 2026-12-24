@@ -383,6 +383,13 @@ async function buy(rec, opts = {}) {
     return true;
 }
 
+/** What lies in the mailbox, in one breath: six times the same letter is one line (it read "Property tax: 7 coins" six times over). */
+export function lettersOf(bills) {
+    const by = new Map(); for (const b of bills) { const k = String(b.what).replace(/[\d,.]+/g, "#"), g = by.get(k) || { what: b.what, n: 0, sum: 0 }; g.n++; g.sum += +b.amount || 0; by.set(k, g); }
+    const L = [...by.values()].map(g => (g.n > 1 && g.sum ? `${g.what.replace(/:.*$/, "")}, ${g.n} of them, ${fmt(g.sum)} coins together` : g.what)), city = bills.some(b => b.from === "cityhall") ? " City Hall takes it at the window. It takes everything at the window." : "";
+    return `📬 ${bills.length} letter${bills.length === 1 ? "" : "s"}: ${L.join(". ")}.${city}`;
+}
+
 // ── her mailbox ──────────────────────────────────────────────────────────
 async function mailbox(rec) {
     if (W.busy || !ctx.foot || !ctx.foot.script) return;
@@ -397,9 +404,9 @@ async function mailbox(rec) {
         else if (RN.tenantOf(rec.id) && RN.rentFree(rec.id)) { const tn = RN.tenantOf(rec.id); await say(tn.name, RN.rentWord(rec.id), { emoji: tn.emoji }); return; }      // (features/bigidea: apartments are free here now)
         else if (RN.tenantOf(rec.id)) H.toast(RENT_LINES.empty, "", { key: "re:rent" });
         const bills = (S.bills[rec.id] || []).filter(b => !b.paid);
-        const line = bills.length ? `📬 ${bills.length} letter${bills.length === 1 ? "" : "s"}: ${bills.map(b => b.what).join(", ")}.`
+        const line = bills.length ? lettersOf(bills)
             : pick(["📬 Her name on a mailbox. LULU. In LETTERS. She takes a photo. Then three more.", "📬 Empty! Except for a flyer: 'WE BUY HOUSES — CASH!' Lulu: 'I KNOW. I just did.'", "📬 A takeout menu, a coupon for kugel, and a letter for the people who lived here before. Classic."]);
-        if (!got || bills.length) await say("📬 " + rec.address, line, { emoji: "📬" });
+        if (!got || bills.length) await say(rec.address, line, { emoji: "📬" });
     } finally { sc.done = true; W.busy = false; }
 }
 
@@ -606,6 +613,7 @@ hook("hud", dt => {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.realestate = {
+    lettersOf,
     /** The registry (claim / release / ownerOf / listFor / onChange / addSource) — see registry.js. */
     registry,
     /** Her homes everywhere: [{ id, town, address, kind, label, paid, day, … }]. */
