@@ -68,4 +68,6 @@ export function wire() {
     spot({ id: "wedBoss", r: 2.4, person: true, pos: () => (job() && W.boss && W.boss.p ? W.boss.p.obj.position : null), label: () => { const j = job(); return j && IDS.some(k => /^(arms|car)$/.test(j.got[k])) ? "Bring it in" : j && j.step === "serve" ? "Back to the kitchen" : "Talk to " + askOf("wedding", j ? j.ed : 0).name; }, act: () => (job().step === "serve" ? enterRoom("bjWedding", hall()) : boss()) });
     spot({ id: "wedTruck", r: 1.6, first: false, short: "TRUCK", pos: () => (job() && job().step === "get" && !job().truck && W.truck ? W.truck.back : null), label: () => "The caterer's truck", act: pop });
     on("crash", e => { const j = job(); if (!j || j.step !== "get" || ctx.state !== "playing" || !(e && e.impact > 5) || !IDS.some(k => j.got[k] === "car")) return; j.dent++; saveSoon(); try { ctx.banter.say(pick(D.dent)); } catch (x) { /* quiet */ } });
+    // (…and forty cakes that come down out of the sky have come down)
+    on("roadster:land", e => { const j = job(); if (!j || j.step !== "get" || !e || !/^(hard|bad)$/.test(e.g) || !IDS.some(k => j.got[k] === "car")) return; j.dent++; saveSoon(); try { ctx.banter.say(pick(D.dent)); } catch (x) { /* quiet */ } });
 }

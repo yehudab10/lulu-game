@@ -53,7 +53,7 @@ export async function talk(id) {
     const p = PEOPLE[id], r = rec(id), a = A[id], o = { emoji: p.emoji, color: p.color, person: a && a.p }, act = g => { try { if (a && a.p) a.p.act(g); } catch (e) { /* gone */ } }; if (W.busy) return; W.busy = true; if (a) a.talking = true;
     try {
         if (r.cross || r.gone) { const names = L.names(p.name), at = S.played % 3, list = names.slice(1); list.splice(at, 0, names[0]); const i = await choose(p.name, L.cross(p.name), list, o), ok = list[i] === p.name; if (ok) { R.madeUp(r, S.played); act("nod"); } else act("shrug"); saveSoon(); note("sorry", { id, ok }); await say(p.name, ok ? L.ok : L.no, o); return; }
-        r.day = S.played; if (!R.hasNews(r, p.ch.length)) { saveSoon(); await say(p.name, pick(p.idle), o); return; }
+        r.day = S.played; if (!R.hasNews(r, p.ch.length)) { saveSoon(); const L2 = p.luft && ctx.roadster && ctx.roadster.mine ? p.luft.concat(p.idle) : p.idle, k = r.said = (r.said | 0) + 1; await say(p.name, L2[(k - 1) % L2.length], o); return; }
         const was = r.ch ? p.ch[r.ch - 1] : null;
         if (was) { const list = was.a.slice(), right = list[0]; if ((S.played + r.ch) % 2) list.reverse(); list.push(L.who); const i = await choose(p.name, was.q, list, o); if (i < 0) return; const ok = list[i] === right, how = R.answered(r, ok); saveSoon(); act(ok ? "hop" : "shrug"); note("asked", { id, ok }); await say(p.name, list[i] === L.who ? L.whoHurt : pick(how === "warm" ? L.warm : L.hurt), o); if (!ok) return; }
         const c = p.ch[r.ch]; await say(p.name, c.t, o); r.ch++; saveSoon(); emit("regulars:chapter", { id, ch: r.ch }); note("chapter", { id, ch: r.ch });

@@ -292,8 +292,33 @@ Played: the piano (Mrs. Perlstein found her on the sidewalk; straps, a bit of to
 
 **Not played:** the other three big jobs · the regulars · a wreck kept and rented, taxes on it · the film · the parade (she needs three cars) · the big gala · the raid with evidence she earned · the whole highway with the trailer · friends.
 
+## PART 16 (2026-12-24): the rest of the big jobs, a wreck kept, the film, the parade, the big gala, the raid (ci/connect16)
+
+Played by touch at 844×390 and 390×844, from 225 coins where a player would have that: the teachers (18 min, 10 of 11 home, the hired one caught: 1,190) · the pages + the printer (Q train both ways it goes, press by touch, 2,050) · the
+wedding (four errands by car, 24 plates: 1,070) · Mrs. Nachman and Bashie (remembered, insulted, made up) · a wreck bought, kept, rented (69 a day), its tenant's wall, the mailbox · the film · the parade with three cars, once badly, once well · the gold room gala
+(162,000, a brawl) · three crooked businesses → eight points of evidence → word, van, letter, knock → the evidence room.
+**Moved by hand:** which big job comes next, the played days, the wreck's repairs (part 15 did them), the regulars' jobs, the customers' clock of the crooked businesses, three cars, the gala's coins, the ship + diamond, the raid's days.
+
+**Found and fixed**
+- **The teachers' goal line led to a 99¢ store** (`spot: "kh"` is a row of shops, not the station). The Q to Coney, and on foot the Q to Manhattan for the printer.
+- **Six chapters "in the wind" were caught in seven seconds:** they all hung around her head. Now along the whole block, over her head in a gust; about a minute, and jumping helps.
+- **Four pickpockets in a quarter of an hour at Coney, one in the middle of the principal's story:** she is busy while asked, with a line of teachers behind her, and for four minutes after each step.
+- **The first teacher stood between Lulu and the lens.** Two by two, to her sides.
+- "9 of 9 · somebody's reading the rest"; "Some of them ate" after 24 plates of 24; the same sentence five times in one walk (`state.js › pick` keeps a memory); the same text twice from a regular.
+- **A shirt the color of skin** (`#A1887F`: one passer-by in eleven, plus a few with names). Test `skintops` reads every top in the game.
+- **The film, upright: the telephone, the neighbor and the window were outside the picture,** and he heard them anyway.
+- **The parade never showed her cars** on a phone. · **The gala's chart** said "Nobody's holding a fork wrong" over two lightnings, beside an empty box.
+- **Net worth was homes + cars.** A ship for 240,000 counted for nothing, for her standing in town and for the Bureau: with a ship at the pier and forty coins the raid cost seven.
+- **LIFT with the piano on the hook:** the car flew, the trailer stayed on the road. It flies now, and lands on a chord.
+- The mailbox read the same tax letter six times over; two shelves' ends cut off upright in the evidence room.
+
+**Looked at and right:** the raid takes the computers and the phone and nothing else; the sign way costs nothing; Perel is at the door of a kept house; the tenants and "She OWNS now" on the street.
+
+**Not played:** the raid's other three ways by eye (lawyer, cookies, walking out: `computerevidence` plays them) · the bad ends of the crooked businesses by eye · a regular's fifth chapter · friends · second tellings (`ed: 1`) of the big jobs.
+**Not happy with:** the wait for a Q train on the platform (up to two minutes by the sign, longer than the ride) · leaving a house you fixed, the lens stands in her neck for a moment · two people of a brawl may still talk over each other.
+
 ## HAND-OVER (for the next session)
-**After part 15:** the "not played" lists of parts 14 + 15 · the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
+**After part 16:** its "not played" and "not happy with" · **after part 15:** the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.

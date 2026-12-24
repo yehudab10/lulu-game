@@ -112,6 +112,7 @@ export const PIANO = {
     road: ["Was that a B flat?", "It knows the road. It's doing the next bar.", "Shh. This is the good part.", "The car behind me is clapping. Or honking. In time.", "It's resting. It has a union.", "I think it wants the window open.", "That man waved. At the PIANO.", "This one's sad. Or it's a hill."], every: 88, at: 230,
     waiting: "The lady in 4A heard it's coming. She put on EARRINGS. Don't answer me, you're driving.",
     knock: ["Sorry! Sorry. I'm talking to the PIANO.", "That chord isn't in the song.", "Something in there just retired.", "Oy. That was the high notes."],
+    fly: ["It's FLYING. Three movers said no, and it can FLY.", "It's doing the high part. It never did the HIGH part."], landed: ["It landed on a chord. All of it.", "*bonggg* …It wants to go again."],
     pop: ["A strap went! Slowly. SLOWLY.", "*twang* …That wasn't the piano."],
     // the man with the same piano
     fishel: { name: "Fishel", emoji: "🕶️", color: "#4E342E", colors: { Top: "#4E342E", Bottom: "#212121", Hair: "#1B1B1B" }, wear: [["bowler", "#3E2723"]],

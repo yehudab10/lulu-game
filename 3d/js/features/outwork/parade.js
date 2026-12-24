@@ -36,6 +36,7 @@ CAST.push(() => {
 });
 async function marshal(c) {
     const L = cars(), t = tired("parade"); await tell(c, t || PARADE.hello[0]); if (L.length < 3) { await tell(c, PARADE.few(L.length)); return; }
+    if (L.some(k => SKINS[k] && SKINS[k].luft)) await tell(c, PARADE.luft);
     const i = await ask(c, PARADE.ask(L.length, worth("parade", { extra: L.length - 3 })), [PARADE.yes, PARADE.no]); if (i !== 0) return; begin(c.p.obj.position.clone());
 }
 
