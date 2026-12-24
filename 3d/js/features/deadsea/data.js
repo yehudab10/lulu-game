@@ -6,7 +6,7 @@ export const SWITCH = { on: true };
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\b(deadsea|all)\b/.test(Q) || /[?&]town=deadsea\b/.test(Q);
 export const TOWN = "deadsea", NAME = "Ein Kvetch";
-export const ON_CARD = "the sherut · all the way down";
+export const ON_CARD = "all the way down";
 
 /** 🌊 THE FLOAT (float.js › step, pure). Metres, seconds, radians. */
 export const FLOAT = {

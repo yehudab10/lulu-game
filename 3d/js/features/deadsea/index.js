@@ -8,7 +8,7 @@
 //   mud.js     🏺 mud by hand, she dries, walks like a statue, frightens somebody, rinses
 //   people.js  the four who float there every day, the crossword · kiosk.js  the lowest kiosk on earth, the bed's words
 //  The ground is a stand-alone town (town/towns/deadsea.js) at its own far origin. Getting there: Ben Gurion's kerb and every
-//  city's sherut (ctx.abroad.addDestination); ctx.sherut.stop when the real ride is in.
+//  city's sherut (ctx.abroad.addDestination + ctx.sherut.stop: she rides it, features/sherut).
 //
 //  ctx.deadsea = { on, in(), go(spot?), toWorld, toLocal, swim (has she the swim dress on), shut(), debug }
 //  Events: deadsea:in · deadsea:float {ev} · deadsea:sting {ev} · deadsea:mud {ev} · deadsea:clue · Stats: dsFloats · dsShowers · dsStatues
@@ -120,7 +120,7 @@ on("boot", () => {
     if (!SWITCH.on) return;
     const A = abroadS(); if (dbg() && A) A.at = TOWN;
     if (ctx.abroad && ctx.abroad.addDestination) ctx.abroad.addDestination({ id: TOWN, name: NAME, emoji: "🧂", line: ON_CARD, go: () => go(), start: () => go() });
-    if (ctx.sherut && ctx.sherut.stop) ctx.sherut.stop({ id: TOWN, name: NAME, at: { town: TOWN, x: STOP.spot.x, z: STOP.spot.z } });          // (il-road's real ride)
+    if (ctx.sherut && ctx.sherut.stop) ctx.sherut.stop({ id: TOWN, name: NAME, emoji: "🧂", line: "all the way down", land: "desert", go: () => go() });          // (il-road's real ride: she rides it here)
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ id: "deadseaBus", r: 2.8, short: "RIDE",
         pos() { const p = herLocal(); if (!p || !ctx.abroad || Math.hypot(p.x - STOP.spot.x, p.z - STOP.spot.z) > 6) return null; return toWorld(STOP.spot.x, STOP.spot.z); },
         label: () => "🚐 SHERUT · UP", act: () => ride() });
@@ -143,7 +143,7 @@ export async function ride() {
     if (asking || !ctx.abroad) return "";
     asking = true;
     try {
-        if (ctx.sherut && ctx.sherut.go && ctx.sherut.ask) return await ctx.sherut.ask(TOWN);
+        if (ctx.sherut && ctx.sherut.on && ctx.sherut.ask) return await ctx.sherut.ask("Sherut driver");
         const to = ctx.abroad.destinations().filter(d => d.id !== TOWN);
         const i = await choose("Sherut driver", "Going up? From here there is only up.", [...to.map(d => `${d.emoji || "🚐"} ${d.name}`), "✈️ Ben Gurion airport<small>your flight home</small>", "‹ Not now"], { emoji: "🚐", color: "#F9A825" });
         if (i >= 0 && i < to.length) { ctx.abroad.intercity(to[i].id); return to[i].id; }

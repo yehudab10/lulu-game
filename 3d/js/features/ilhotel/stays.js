@@ -62,9 +62,9 @@ export function placesOf(def) {
 export const goodLine = P => (P.info && P.info.good) || GOOD[P.kind] || GOOD.hotel;
 
 // ── Israel's clock (ctx.il — features/jerusalem/clock.js; ctx.region's as a fallback) ──
-//  The hour in the hotel = the hour of the sky over the street outside (the game's day), so the window, the clocks, the breakfast and the door
-//  agree: by Israel's real clock it was night in the lobby and noon on the step. (Shabbos + the checkout stay on the real calendar.)
-export function ilHour() { const F = ctx.il && ctx.il.IL && ctx.il.IL.force; if (!(F && F.hour != null)) { const h = hourNow(); if (h != null) return h; } if (ctx.il && ctx.il.ilHour) return ctx.il.ilHour(); const d = new Date(Date.now() + CFG.offsetH * 3600000); return d.getHours() + d.getMinutes() / 60; }
+//  The hour in the hotel = the hour of the sky over the street outside (ctx.il.ilHour says it for all of Israel: jerusalem/clock.js), so the
+//  window, the clocks, the breakfast and the door agree. (Shabbos + the checkout stay on the real calendar.)
+export function ilHour() { if (ctx.il && ctx.il.ilHour) return ctx.il.ilHour(); const s = hourNow(); if (s != null) return s; const d = new Date(Date.now() + CFG.offsetH * 3600000); return d.getHours() + d.getMinutes() / 60; }
 export const isNight = () => { const h = ilHour(); return h >= NIGHT.from || h < NIGHT.to; };
 /** The hour before night (Israel's): the sunset — a view that has one (the sea) shows it. */
 export const isDusk = () => { const h = ilHour(); return h >= NIGHT.dusk && h < NIGHT.from; };
