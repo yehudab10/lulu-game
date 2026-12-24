@@ -4538,7 +4538,7 @@ dial or keys; the room behind is drawn first (`renderOrder` −20) and capped by
 `ima` / `friend` (the teller) / `robber`, never the same twice running. *Each bank's own way* (`furniture` by town): Lakewood's drive-thru tube (`sendTube`: a bag out of her hands; it waits in lane nine, `job.js › laneNine`, picked up on foot or from the car; left behind = lost) · Midwood's bagels (`takeBagel` / `giveBagel`: whoever gets one has something to do). *With friends* the crew's vault is the same dial and door by hand (`play.js › crackByHand`, called by `crew.js`; no eye, no policeman, the crew's own clock; no new message). *Bags:* 1 / 2 / 3 = the quiet / classic / loud plan of `data.js`; `starsOf()` gives the stars.
 *Money:* only `rules.js`; `data.js › INSIDE` is how the played room comes out for the sim's three players; `fullOf(heat)`: soon after a job there is
 less in the vault. The solo job has no counter and no timer any more (`soloBlocked`); `blocked()` is the crew's. *Reload:* nothing of a job is saved but
-`K.mid` (she thinks she dreamed it). `heist:inside` = the facts of a job, once (for a case file, the paper). **`interiors/film.js` › `Film`** = a room's
+`K.mid` (she thinks she dreamed it). `heist:inside` = the facts of a job, once (for a case file, the paper). **`interiors/filmcam.js` › `Film`** = a room's
 camera for a moment, for any room: `film.shot((rt, tall) => ({ eye, look, fov }), { secs })`, eased from and back to the room's own camera. Tests `bankplay` (careful,
 start to finish), `bankplay2` (caught, talked out, given back, blamed, hidden, disguised), `bankplay3` (each bank's own way, what she wears), `bankjob` (two players), `heistrules`; helper `scripts/lib/bankplay.js`.
 

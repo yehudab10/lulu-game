@@ -39,4 +39,4 @@ empty vault and a guard who is up (no more "one a run" and 20 minutes for the so
 - Pulling up out front with the job on: she gets out and walks in herself. No cutscene left.
 - Nobody is ever threatened. The note says rugelach. No child is in the bank. Nothing about who banks: the joke is the bank, the line, the paper.
 - After hours needs the back door she found on a visit; the front stays open for ordinary business as always.
-- The room camera is `interiors/film.js` (any room may use it).
+- The room camera is `interiors/filmcam.js` (any room may use it).

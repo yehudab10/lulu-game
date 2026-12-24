@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { ctx, emit, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { tween } from "../../core/tween.js";
-import { Film } from "../interiors/film.js";
+import { Film } from "../interiors/filmcam.js";
 import { tone, noise } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { pick, sfx, need, stat, prop } from "./common.js";
