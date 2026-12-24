@@ -27,11 +27,11 @@ export function show(kind, word, leave) {
     document.body.appendChild(el); K = { ring: el.querySelector(".ring"), hoop: el.querySelector(".ring i"), word: el.querySelector(".ring b"), lvl: el.querySelector(".lvl i"), bar: el.querySelector(".bar i"), who: el.querySelector(".who"), txt: {} };
     set("word", word); const b = el.querySelector("button"); b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); leave(); }); for (const n of ["pointerdown", "touchstart"]) b.addEventListener(n, e => e.stopPropagation(), { passive: true });
 }
-const set = (k, v) => { if (K.txt[k] !== v) { K.txt[k] = v; K[k].textContent = v; } };
+const set = (k, v) => { if (K.txt[k] !== v) { K.txt[k] = v; K[k].textContent = v; if (k === "word") K.word.style.fontSize = String(v).length > 6 ? Math.max(9, Math.floor(100 / String(v).length)) + "px" : ""; } };          // (a long word gets smaller, it stays inside the ring)
 /** near: 0 far from the beat … 1 on it · q: how her last pull was (0 = none lately) · word: what the middle says. */
 export function tick({ near, q, word, lvl, p, who }) {
     if (!el) return; K.hoop.style.transform = `scale(${(1 + (1 - near) * 0.75).toFixed(3)})`; K.hoop.style.opacity = (0.25 + 0.75 * near).toFixed(2); const c = "ring" + (q ? " q" + q : ""); if (K.txt.c !== c) K.ring.className = K.txt.c = c;
     set("word", word); K.lvl.style.bottom = `${(Math.min(1, lvl) * 84).toFixed(1)}%`; const w = Math.round(p * 200) / 2; if (K.txt.p !== w) { K.txt.p = w; K.bar.style.width = w + "%"; } set("who", who);
 }
 export function hide() { if (el) el.remove(); el = null; }
-export const debug = { get el() { return el; } };
+export const debug = { get el() { return el; }, tick: o => tick(o) };
