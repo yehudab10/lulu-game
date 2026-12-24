@@ -16,6 +16,7 @@ import * as R from "./rules.js";
 import { S, live, holy, step, noticed, back, alive, alivePrice, pick, roll, note, look, tash, tilt, hush, letter, FORCE, W, COAT, cap, provenPrice } from "./index.js";
 import * as M from "./sums.js";
 import { auction, waiting } from "./auction.js";
+import { morning } from "./town.js";
 import { arrest } from "./counter.js";
 import { EV, publish, rowOf, keptFace, leave } from "./friends.js";
 
@@ -59,7 +60,7 @@ export async function sleep(rt) {
     if (S.step === "evening") return rt.say("Lulu", L.inviteDo, LU); if (S.step === "visit") return rt.say("Lulu", L.bedBusy, LU); if (holy()) return rt.say("Lulu", "Shabbos in a mustache. I'll just lie here. Quietly.", LU);
     if (!wallet.spend(R.N.night)) await rt.say(PINNY.name, L.bedBroke, { emoji: PINNY.emoji, color: PINNY.color }); else H.setCoins(wallet.coins); if (rt.disposed) return;
     const o = rt.lulu.obj, F = film(rt); F.to({ pos: [BED.x + 1.7, 2.1, BED.z - 1.5], look: [BED.x, 0.6, BED.z + 0.4], fov: 50, up: { pos: [BED.x + 1.9, 2.4, BED.z - 1.9], look: [BED.x, 0.5, BED.z + 0.4], fov: 58 } }, { k: 3 }); const was = o.position.clone(), ry = o.rotation.y; o.position.set(BED.x - 0.75, 0.62, BED.z + 0.3); o.rotation.set(-Math.PI / 2, 0, Math.PI / 2, "YXZ"); rt.lock = true;
-    await rt.wait(RT.force.fast ? 0.3 : 2.4); if (rt.disposed) return; rt.lock = false; o.rotation.set(0, ry, 0); o.position.copy(was); F.off(); S.night++; saveSoon(); if (Math.abs(S.tash) > 0.3 && S.car !== S.night) { /* a crooked one costs her where people look at it: the evening, the visit */ }
+    await rt.wait(RT.force.fast ? 0.3 : 2.4); if (rt.disposed) return; rt.lock = false; o.rotation.set(0, ry, 0); o.position.copy(was); F.off(); S.night++; saveSoon(); morning(); if (Math.abs(S.tash) > 0.3 && S.car !== S.night) { /* a crooked one costs her where people look at it: the evening, the visit */ }
     await rt.say("Lulu", pick(L.bedDay), LU); if (rt.disposed) return;
     if (S.step === "gone") { for (const t of L.invite) { await rt.say("Lulu", t, LU); if (rt.disposed) return; } step("evening"); return; }
     if (S.step === "heard") { step("visit"); return visit(rt); }
