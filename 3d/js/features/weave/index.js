@@ -16,14 +16,14 @@ import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
 import { streetDebug, X } from "./street.js";
-import { homeLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
+import { homeLetter, lateLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
 
 // ── later ── a letter a day, never two at once
 const DUE = {
     chair: () => letter("Spatz", L.chair.later, "🪑", "#7B5E2A"), couch: v => { if (v === "job") S.told.guard = 1; const c = L.couch.later[v] || L.couch.later.sit; letter(c.from, c.msg, c.from === "Ima" ? "👩" : "🛋️", "#AD1457"); },
     clip: () => bureau(L.flower.clip), tape: v => { bureau(v === "heard" ? L.flower.heard : L.flower.kugel); if (v === "heard") evidence("The word MICROPHONE, on a microphone", 3, true); },
     street: () => { const f = L.flower.street; letter(f.from, f.msg, "🕶️", "#455A64"); }, print: v => { const P = L.printed[v]; if (P) letter("Yenta Kvetchman", P, "📰", "#37474F"); printed(v); }, looked: v => { const [fam, n] = v.split("|"); letter("EVERYBODY", L.lookedMsg(`The ${fam}`, +n || 1), "👥", "#5C6BC0"); },
-    mail: v => bureau(v ? L.mailbox : L.mailbox0), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
+    mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
     answer: v => { bureau(L.ask[v] || L.ask.none); if (v === "book") evidence("The other book, attached", 3, true); if (v === "none") evidence("A letter nobody answered", 1); },
 };
 // ── the Bureau writes for a page (one letter, answered at a computer with the clip) ──

@@ -36,6 +36,7 @@
 | the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
+| the late Lulu (`ctx.late.gone`, `late:gone`, `late:back`) | EVERYBODY, the Bureau, Mr. Presser | her page is a page about her (214 people miss her; who writes = whom she met); opened on her OWN desk it is a sign-in: once a played day `ctx.late.noticed(0.5)`, at City Hall it isn't · the Bureau closes her folder, there was cake, and opens it again when she is back · Presser knows the name Lou Lewis from 1991 | built, tested with a stand-in; asleep till ctx.late is on main |
 | the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done; thermostat, camera and Steve when they land |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
@@ -66,7 +67,6 @@ Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying b
 - **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
 
 ## Left
-- When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
-- Then who NOTICES the late Lulu (its HOOKS: `ctx.late.gone`, `late:gone / back / paid`): her mailbox is a dead woman's (condolences, spam, a bill), her page on EVERYBODY, "you remind me of somebody", the closed file.
+- ci/latelulu's map has the line for the save `weave` already. Theirs still to weave: the loser of the mansion at the same evening, Dr. Lulu's face for Lou, the auction's buyers.
 - After each of the five lands: play it with the threads in one page, a second consequence each (a false chin for the false name; a claim started on KUKKER and argued at window 2; the late Lulu's own page on EVERYBODY: "214 people miss her").
 - Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.
