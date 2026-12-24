@@ -9,7 +9,7 @@ module.exports = Object.assign(base({ viewport: { width: 390, height: 844 } }), 
     for (const seed of [11, 4242, 90210]) {
       await g(`(${R}.wait = [${seed}], ${R}.stock = 1, ${R}.heat = 0, __interiors.room.data.key = "x", __interiors.room.data.clay = null, 1)`); await t.until(`__interiors.room.data.bench.length === 1 && String(__interiors.room.data.bench[0].w) === "${seed}" && !__interiors.room.busy`, "bench", 15000);
       const t0 = await T(); await K.hot("evilWork"); let human = await talk(`${X} && __interiors.room.mode`); const H = await require("../lib/drlulu.js").hands(t); let pulls = 0;
-XX g(`${X}.want.reduce((n, v, i) => n + (Math.abs(v - __interiors.room.data.bench[0].c.base[i]) > 0.2 ? 1 : 0), 0)`); await H.perfect(1, 1); pulls = await g(`${X}.pulls`); human += pulls * 1.6 * 1.15 + 1.2; await H.perfect(1, 1); const more = await g(`${X}.pulls`) - pulls; human += more * 1.6 * 1.15 + 1.2; await H.finish(); human += await talk(`!__interiors.room.busy && !${R}.wait.length`);
+      await H.perfect(1, 1); pulls = await g(`${X}.pulls`); human += pulls * 1.6 * 1.15 + 1.2; await H.perfect(1, 1); const more = await g(`${X}.pulls`) - pulls; human += more * 1.6 * 1.15 + 1.2; await H.finish(); human += await talk(`!__interiors.room.busy && !${R}.wait.length`);
       const s = await T() - t0 + human; rows.push({ s, pulls: pulls + more });
     }
     const mean = rows.reduce((n, r) => n + r.s, 0) / rows.length / 60; console.log("   ", JSON.stringify(rows.map(r => ({ s: Math.round(r.s), pulls: r.pulls }))), `→ ${mean.toFixed(2)} min a face`);
