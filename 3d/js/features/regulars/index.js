@@ -8,7 +8,7 @@
 //  ctx.regulars = { on, list(), debug } · events regulars:met { id } · regulars:tip { id, n } · regulars:chapter { id, ch } · regulars:end { id }.
 //  `?regulars=0` off; tests: &enable=…regulars,bigjobs. The people on the street are bigjobs' Actor (features/bigjobs/street.js).
 // ─────────────────────────────────────────────────────────────────────────
-import { overCar } from "../foot/overcar.js";
+import { overCar } from "../bigjobs/overcar.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";

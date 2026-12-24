@@ -5,7 +5,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { spawnPerson } from "../../core/people.js";
 import { ensureModels, models } from "../../models.js";
 import { wear } from "../broadway/onstage.js";
-import { overCar } from "../foot/overcar.js";
+import { overCar } from "./overcar.js";
 import { TUNE, L, JOBS } from "./data.js";
 import { S, live, holy, onFoot, free, me, dist, inTown, askOf, at, dirOf, heSays, herSay, hushFar, tell, ask, text, pin, begin, offerNow, note, oops, drop, saveSoon, line } from "./state.js";
 
