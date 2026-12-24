@@ -362,10 +362,10 @@ export function carryOver(B, id, m, day) {
 }
 
 // ── NET WORTH (roadmap 58 stands on it): what she has, at what she paid; no market invented ──
-/** w = { coins, banked, held, debt, homes: [paid], cars: [paid], score } → { coins, banked, debt, score, tier, homes, cars, net } */
+/** w = { coins, banked, held, debt, homes: [paid], cars: [paid], things: [paid] (a ship, a helicopter, stones, pictures, a house that's falling down), score } → { …, net } */
 export function worth(w = {}) {
     const coins = whole(w.coins), banked = whole(w.banked) + whole(w.held), debt = whole(w.debt);
-    const homes = (w.homes || []).reduce((a, p) => a + whole(p), 0), cars = (w.cars || []).reduce((a, p) => a + whole(p), 0);
+    const homes = (w.homes || []).reduce((a, p) => a + whole(p), 0), cars = (w.cars || []).reduce((a, p) => a + whole(p), 0), things = (w.things || []).reduce((a, p) => a + whole(p), 0);
     const sc = w.score == null ? null : w.score;
-    return { coins, banked, debt, score: sc, tier: sc == null ? "" : tierOf(sc), homes, cars, net: coins + banked + homes + cars - debt };
+    return { coins, banked, debt, score: sc, tier: sc == null ? "" : tierOf(sc), homes, cars, things, net: coins + banked + homes + cars + things - debt };
 }

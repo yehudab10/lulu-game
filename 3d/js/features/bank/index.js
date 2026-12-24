@@ -249,7 +249,7 @@ ctx.bank = {
     hold, held, get heldUntil() { return held() ? S.hold.until : 0; },
     // ── cards (landing 2) ──
     offerable: CA.offerable, charge: CA.charge, canPay: CA.canPay, payWith: CA.payWith, setPayWith: CA.setPayWith, applyFor: CA.applyFor, offerAt: CA.offerAt,
-    addCard: CA.addCard, payBill: CA.payBill, redeem: CA.redeem, lounge: CA.lounge, readMail: CA.readMail, worth: CA.worth,
+    addCard: CA.addCard, payBill: CA.payBill, redeem: CA.redeem, lounge: CA.lounge, readMail: CA.readMail, worth: CA.worth, things: CA.things,
     get owed() { return live() ? CA.owedCards() : 0; },
     cards: () => (live() ? Object.values(S.book.cards).map(c => Object.assign({ name: (CA.defOf(c.id) || {}).name }, c)) : []),
     get statement() { return live() && S.book.stmt ? Object.assign({ left: R.stmtLeft(S.book) }, S.book.stmt) : null; },

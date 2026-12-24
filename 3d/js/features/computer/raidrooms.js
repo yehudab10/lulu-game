@@ -56,7 +56,7 @@ export async function stamps(rt) {
 }
 /** The shelf: six boxes, one of them warm. The first she opens is never hers. */
 export async function shelf(rt) {
-    const V = rt.data.evidence, ME = 2, open = new Set(); let tries = 0; const c = clerk(rt), was = c && c.p.obj.position.clone(); V.bars.visible = false; if (c) c.p.obj.position.set(CAGE.x + 0.9, 0, CAGE.z + 0.35); look(rt, [CAGE.x, 1.72, CAGE.z - 1.15], [CAGE.x, 1.42, CAGE.z + 0.88], true);
+    const V = rt.data.evidence, ME = 2, open = new Set(); let tries = 0; const c = clerk(rt), was = c && c.p.obj.position.clone(); V.bars.visible = false; if (c) c.p.obj.position.set(CAGE.x + 0.9, 0, CAGE.z + 0.35); look(rt, [CAGE.x, 1.72, CAGE.z - (rt.set.camera.aspect < 1 ? 1.95 : 1.15)], [CAGE.x, rt.set.camera.aspect < 1 ? 1.05 : 1.42, CAGE.z + 0.88], true);          // (upright a step back: the boxes at both ends were half out of the picture)
     try { while (still(rt)) {
         const T = L.boxes.map((b, i) => i).filter(i => !open.has(i)).slice(0, 6), show = tries ? T : T.slice(0, 4), i = await rt.choose(L.who, L.shelfAsk[Math.min(tries, L.shelfAsk.length - 1)], show.map(k => L.boxes[k][0]), opts(rt)); if (i < 0 || !still(rt)) return; let k = show[i]; tries++;
         // (she guessed right at once: he hands her the one beside it. It's that kind of a shelf.)
