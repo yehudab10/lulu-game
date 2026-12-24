@@ -47,7 +47,7 @@ export const VERBS = {
     cry: "cry cries crying sob sobs sobbing sniffle sniffles weep weeps wail wails",
     rock: "rock rocks rocking sway sways swaying shuckle shuckles davens daven wag wags",
     // the ones that already were in people.js (houseitems)
-    take: "take takes taking grab grabs grabbing pick picks lift lifts hefts heft catch catches snatch snatches steal steals hold-up claim claims",
+    take: "take takes taking grab grabs grabbing grip grips hup pick picks lift lifts hefts heft catch catches snatch snatches steal steals hold-up claim claims",
     give: "give gives hand hands offer offers pass passes present presents slide slides bring brings wheel wheels cart pour pours",
     toss: "throw throws toss tosses fling flings chuck chucks sail sails fly flies",
     eat: "eat eats eating bite bites chomp chew chews munch munches nibble nibbles taste tastes spoonful crumb cherry cherries pancakes fork sandwich coke",
@@ -72,7 +72,7 @@ export const SOUNDS = {
     click: "click clicks clicked clack clacks tick ticks tock tap-tap snap snaps flicker flickers lights",
     clink: "clink clinks clinking ting tink twang plink plinks chime chimes",
     thud: "thud thuds thump thumps thwump thwumps thunk thunks clunk clunks bonk bonks bump bumps bang bangs thwack whack crash crashes slam slams stamp stamps staaamp stomp stomps foomp knock knocks plop plops flop-sound bam boom",
-    crunch: "crunch crunches crunching crack cracks rip rips rrip riiip rrrriiiip rrrip rrrrip tear tears snip scrape scraaape scrapes crackle crackles static crinkle crinkles rattle rattles",
+    crunch: "crunch crunches crunching crack cracks rip rips rrip riiip rrrriiiip rrrip rrrrip tear tears snip scrape scraaape scrapes crackle crackles static crinkle crinkles rattle rattles rustle rustles",
     snore: "snore snores snoring snorrrk zzz zzzz snort snorts",
     squeak: "squeak squeaks squeeeak squeeak skreeek skreee-onk screech screeches squawk squawks quack quacks creak creaks skreek skrek skreeek squeal squeals seagull seagulls noises waah wah waaah woo",
     splash: "splash splashes sploosh kersplash drip drips blub bloop glug gurgle gurgles flush flushes slosh sloshes squelch squelches",
@@ -80,7 +80,7 @@ export const SOUNDS = {
     beep: "beep beeps beeeeep bzzt buzz buzzes ding dings ding-dong bong bongs bell bells ring-ring whistle whistles",
     whoosh: "whoosh whooshes fwoosh fssst psssht pssht psst hiss hisses hissss hisssss whiff whirr vapour fizz fizzes fizzle fizzles",
     honk: "honk honks hooonk vrrrrm vrrrm vroom kkrrt roar roars sputter sputters",
-    burp: "burp burps hic hiccup hiccups kof kaff cough coughs coughing sneeze sneezes sneezing wheeze wheezes achoo",
+    burp: "burp burps hic hiccup hiccups kof kaff cough coughs coughing throat sneeze sneezes sneezing wheeze wheezes achoo",
     pop: "pop pops zip zzzip",
     bark: "bark barks woof woofs growl growls howl howls hooowwls mrrrowr meow meows",
 };
