@@ -58,13 +58,14 @@ export function votes(st) {
     const feel = (v, t) => {
         const c = T[v]; let s = r() * 0.6;
         const i = (SORE[v] || []).indexOf(t); if (i >= 0) s += 1.5 - i * 0.5;
-        if (isP(t)) { const q = trustOf(t)[v] || 0, hers = t === actor; s += 0.7 - q * 0.9; if (hers && (st.seen || []).includes(v)) s += 2.6; if (hers && st.owned) s += c.kind > 0 ? -1.4 : 0.9; else if (st.spoon === t) s += c.how === "nice" ? 2.4 : 3; if (hers && (st.told || []).includes(v) && !st.owned) s -= c.kind > 0 ? 0.8 : 0; }
+        if (isP(t)) { const q = trustOf(t)[v] || 0, hers = t === actor; s += 0.7 - q * 0.9; if ((st.seenBy ? st.seenBy[t] || [] : hers ? st.seen || [] : []).includes(v)) s += 2.6; if (st.seenBy && st.blamed && st.blamed[t]) s += 0.8 * Math.min(3, st.blamed[t]); if (hers && st.owned) s += c.kind > 0 ? -1.4 : 0.9; else if (st.spoon === t) s += c.how === "nice" ? 2.4 : 3; if (hers && (st.told || []).includes(v) && !st.owned) s -= c.kind > 0 ? 0.8 : 0; }
         else { if (st.spoon === t && !st.owned) s += c.how === "nice" ? 1.8 : 3; if (st.blamed && st.blamed[t] && (trustOf(actor)[v] || 0) >= 0) s += 0.8 * Math.min(3, st.blamed[t]); if (T[t].host) s -= 9; if (st.envy && st.envy[t]) s += st.envy[t]; }
         for (const p of players) if (picks[p] === t && t !== v) { const q = trustOf(p)[v] || 0; if (q >= 2) s += 2.2; else if (q === 1) s += 0.9; }
         return s;
     };
     const cast = (v, t) => { by[v] = t; n[t] = (n[t] || 0) + 1; };
     for (const p of players) if (picks[p] && picks[p] !== p) cast(p, picks[p]);
+    for (const p of st.aprons || []) if (all.includes(picks[p])) cast(p, picks[p]);          // (excused friends still have a finger)
     for (const v of A.filter(v => T[v].how !== "sheep").concat(A.filter(v => T[v].how === "sheep"))) {
         let best = null, bs = -1e9; for (const t of all) { if (t === v) continue; const s = feel(v, t) + (T[v].how === "sheep" ? (n[t] || 0) * 0.55 : 0); if (s > bs) { bs = s; best = t; } }
         cast(v, best);
@@ -116,6 +117,25 @@ export function hostSim({ n, every, runs = 4000, evenings = 12, seed = 5 }) { co
 // ── 🕳️ how somebody vanishes: their own way if it's still free, never one twice ──
 export const WAYS = ["dome", "tongs", "carpet", "trap", "lights", "chairOff", "mail", "clock", "door", "dumb", "paint", "cholent"];
 export function wayOf(id, used) { const w = T[id] && T[id].vanish; if (WAYS.includes(w) && !used.includes(w)) return w; return WAYS.slice(1).find(x => !used.includes(x)) || WAYS[1 + used.length % (WAYS.length - 1)]; }
+
+// ── 👯 friends at one table: every screen has the same inputs, so every screen has the same evening (friends.js) ──
+/** Who isn't there tonight, so that they are twelve with the friends. */
+export const absent = n => ["zelnik", "krantz", "tamar", "shmelke"].slice(0, Math.max(1, Math.min(4, n)));
+/** The minute before the plates go, everybody at once. bowls after the pot · gaves: { player: { to: ladles } }. A friend's gift can be passed on. → { b, gave: { player: { to: what really went } } } */
+export function shared(bowls, gaves, players) {
+    const b = Object.assign({}, bowls), left = {}, gave = {}; for (const p of players) { gave[p] = {}; left[p] = Object.entries(gaves[p] || {}).filter(([to, n]) => to !== p && b[to] != null && n > 0).sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
+    for (let k = 0, on = true; on && k < 6; k++) { on = false; for (const p of players) for (const r of left[p]) { const m = Math.min(r[1], b[p] || 0, CAP - b[r[0]]); if (m > 1e-6) { give(b, r[0], m, p); r[1] -= m; gave[p][r[0]] = (gave[p][r[0]] || 0) + m; on = true; } } }
+    return { b, gave };
+}
+/** …and the kind ones after them. → [[from, to, n]], done to b */
+export function moved(b, gave) { const out = [], did = new Set(); for (const p of Object.keys(gave).sort()) for (const to of Object.keys(gave[p]).sort()) if (gave[p][to] > 0.12) for (const [f, t, n] of followers(b, to)) if (!did.has(f)) { did.add(f); const m = give(b, t, n, f); if (m > 0) out.push([f, t, m]); } return out; }
+/** Whose pocket it's in. rows: { player: { n: how often it has been moved, w, owned, seen, blame } }: the last move counts; nobody has moved it = `first`. */
+export function pocket(rows, first) { let best = { n: 0, w: first, owned: false }; for (const p of Object.keys(rows).sort()) { const r = rows[p]; if (r && r.w && (r.n > best.n || (r.n === best.n && r.owned))) best = { n: r.n, w: r.w, owned: !!r.owned }; } return best; }
+/** One dessert, as many forks as there are friends. picks: { player: "share" | "take" }. → { out: [ids], how: "all" | "one" | "forks", taker } */
+export function dessertOf(left, picks, alive, trust = {}) {
+    const T_ = left.filter(p => picks[p] === "take"); if (!T_.length) return { out: [worst(alive, trust, [])].filter(Boolean), how: "all", taker: null };
+    if (T_.length === 1 && left.length > 1) return { out: left.filter(p => p !== T_[0]), how: "one", taker: T_[0] }; return { out: T_, how: "forks", taker: null };
+}
 
 /** The one envelope a save has. */
 export const envelope = paid => (paid ? 0 : N.envelope);
