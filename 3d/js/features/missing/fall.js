@@ -1,18 +1,18 @@
 // features/missing/fall.js — 📷 THINGS THAT FALL THROUGH, and 🧳 THE NAME IN THE PAPER.
 // THE SUITCASE LADY: from step 3 the Shmooze has a name for "whoever is behind it". It landed on Gittel, who sells suitcases on Avenue J, and nobody buys one any more. Lulu can open them in front of everybody
 // (three, one at a time, and whatever is in there has to be explained), say it was her, or let it be. She stands there for everybody; what Lulu did about it is her own.
-// THE PHOTOGRAPH: Monday to Thursday Heshy from Avenue J is on vacation on the Tayelet, taking pictures. If somebody of HERS is behind the corn cart, they're in the background. She can stand in the way: he counts, he
+// THE PHOTOGRAPH: Monday to Thursday Heshy from Lakewood is on vacation in Midwood, taking pictures of Avenue J. If somebody of HERS is hiding behind the umbrella table, they're in the background. She can stand in the way: he counts, he
 // presses, and what's in the picture is what the lens saw (rules.js › seen, the same as the eyes on the avenue).
 import * as THREE from "three";
 import { on, hook } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import { Kit, disposeObj } from "../decor/props.js";
-import { PL, toWorld } from "../town/plan.js";
+import { toWorld } from "../town/plan.js";
 import { N3 } from "./data.js";
-import { ctx, emit, saveSoon, R, S, F, fill, note, oops, live, out, inTown, me, free, dist, at, next, shared, bubble, town, who, wday } from "./state.js";
+import { ctx, emit, saveSoon, R, S, fill, note, oops, out, inTown, me, free, dist, at, next, shared, bubble, town, who, wday } from "./state.js";
 import { Somebody } from "./street.js";
 
-export const X = { g: null, bags: null, h: null, cam: null, busy: false, mode: "", t: 0, shots: 0, bad: 0, n: 0, sayT: 4, err: "", hour: null };
+export const X = { g: null, bags: null, h: null, cam: null, busy: false, mode: "", t: 0, shots: 0, bad: 0, n: 0, sayT: 4, err: "" };
 const o_ = (w, a) => ({ emoji: w.emoji, color: w.color, person: a && a.p });
 const run = fn => { if (X.busy) return; X.busy = true; Promise.resolve().then(fn).catch(e => { X.err = X.err || String((e && e.stack) || e).slice(0, 400); oops("fall", e); }).finally(() => { X.busy = false; }); };
 
@@ -27,17 +27,16 @@ async function gittel() {
 }
 
 // ── the photograph ──
-const H_ = N3.heshy, CORN = () => (ctx.gone && ctx.gone.place ? ctx.gone.place("tlv-corn") : null);
-const tlv = () => !!(ctx.town && ctx.town.active && !ctx.town.transitioning && ctx.town.id === "telaviv");
-const ilOut = () => { try { const h = X.hour != null ? X.hour : ctx.il.ilHour(); return !(F.holy != null ? F.holy : ctx.il.shabbosIL()) && h >= 9 && h < 20; } catch (e) { return false; } };
-const there = () => live() && tlv() && ilOut() && R.lookDay(wday()) && !!CORN();
-const spot = () => { const c = CORN(), d = 6.4, x = c.x + Math.sin(c.h) * d, z = c.z + Math.cos(c.h) * d, w = toWorld(x, z, {}); return { x: w.x, z: w.z, h: c.h + Math.PI + PL.ROT }; };
-const behind = () => { try { return ctx.gone.at("tlv-corn")[0] || null; } catch (e) { return null; } };
-const cart = () => { const c = CORN(), w = toWorld(c.x, c.z, {}); return { x: w.x, z: w.z }; };
+const H_ = N3.heshy, PLACE = "mw-table", CART = () => (ctx.gone && ctx.gone.place ? ctx.gone.place(PLACE) : null);
+const there = () => out() && inTown() && R.lookDay(wday()) && !!CART();
+/** Down the sidewalk from the umbrella table, looking along it. */
+const spot = () => { const c = CART(); return at({ x: c.x + 6.6, z: c.z - 0.5, h: -Math.PI / 2 }); };
+const behind = () => { try { return ctx.gone.at(PLACE)[0] || null; } catch (e) { return null; } };
+const cart = () => { const c = CART(), w = toWorld(c.x, c.z, {}); return { x: w.x, z: w.z }; };
 function lens() { const p = spot(), g = new THREE.BufferGeometry(), n = 10, half = 0.42, v = [0, 0, 0], ix = []; for (let k = 0; k <= n; k++) { const q = -half + 2 * half * k / n; v.push(Math.sin(q), 0, Math.cos(q)); } for (let k = 1; k <= n; k++) ix.push(0, k, k + 1); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#4FC3F7", transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); m.position.set(p.x, 0.2, p.z); m.scale.setScalar(7.4); m.rotation.y = p.h; m.renderOrder = 3; m.name = "Missing_lens"; ctx.scene.add(m); return m; }
 function unlens() { if (X.cam) { X.cam.removeFromParent(); X.cam.geometry.dispose(); X.cam.material.dispose(); X.cam = null; } X.mode = ""; }
-/** What the lens sees now: "them" (whoever is behind the cart) · "her" (Lulu in the way) · "sea". */
-export function frame() { const p = X.cam && X.cam.position, m = me(); if (!p || !m) return "sea"; const eye = { x: p.x, z: p.z, h: X.cam.rotation.y, r: 8.5, half: 0.42 }, c = cart(); return R.seen(eye, c, m) ? "them" : R.seen(eye, c) ? "her" : "sea"; }
+/** What the lens sees now: "them" (whoever is behind the cart) · "her" (Lulu in the way) · "street". */
+export function frame() { const p = X.cam && X.cam.position, m = me(); if (!p || !m) return "street"; const eye = { x: p.x, z: p.z, h: X.cam.rotation.y, r: 8.5, half: 0.42 }, c = cart(); return R.seen(eye, c, m) ? "them" : R.seen(eye, c) ? "her" : "street"; }
 async function heshy() {
     const e = behind(), T = t => say(H_.name, fill(t, e || who()), o_(H_, X.h)); if (!e) return void await T(next("hesh0", N3.sea)); if (S.photo && S.photo.id === e.id) return void await T(next("hesh1", S.photo.how === "clean" ? N3.clean2 : N3.seen2));
     if (await T(N3.photo) < 0) return; const i = await choose(H_.name, N3.photoQ, N3.photoO, o_(H_, X.h)); if (i !== 0) { if (i === 1) await T(N3.photoNo); return; } X.cam = lens(); X.mode = "shoot"; X.t = -1.2; X.shots = X.bad = X.n = 0; bubble(ctx.foot.obj, fill(N3.hint, e), 5, true); note("photo", { st: "go" });

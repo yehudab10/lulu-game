@@ -71,7 +71,7 @@ export function paper() {
     return { head: n ? fill(K.news[n.how], n.of) : fill(list[wday() % list.length], f), by: L.by, body: fill(L.col, (n && n.of) || f) };
 }
 if (NB.FRONT) NB.FRONT.unshift(() => { const p = paper(); return p && (fresh() || wday() % 2 === 0) ? { head: p.head, by: p.by, column: false } : null; });          // (every other day the front page is somebody else's)
-const letters = () => { const p = paper(), A = S.letters.map(x => Object.assign({}, x)); if (p) A.push({ id: "paper:" + S.day, from: "The Avenue J Shmooze", subject: p.head, body: p.body }); return A; };
+const letters = () => { const p = paper(), A = S.letters.map(x => Object.assign({}, x)); if (p) A.push({ id: "paper:" + S.day, from: "The Avenue J Shmooze", subject: p.head, body: `${p.head}. ${p.body}` }); return A; };
 
 ctx.missing = {
     get on() { return live(); }, /** The town's step this week (everybody's), and who it talks about. */ get step() { return live() && !holy() ? town() : 0; }, who: () => (live() ? Object.assign({}, who()) : null), get hers() { return live() ? S.step : 0; }, get talk() { return live() ? Math.round(S.talk) : 0; }, facts: () => JSON.parse(JSON.stringify(S.facts)), suspects: () => (live() ? R.suspects(S) : []), sheIs: () => (live() ? R.sheIs(S) : 0),
