@@ -99,7 +99,7 @@ function whump() { tone(70, 0.28, "sine", 0.2, 38); rumble(0.55, 0.6, 180, true)
 
 hook("controls", ctl => {
     if (!hers()) { F.prev = F.down = false; return; }
-    const held = !!input.boost || F.tap, press = held && !F.prev; F.prev = held; F.down = held; F.tap = false; if (press) lift();
+    const held = !!input.boost || F.tap || !!F.slide, press = held && !F.prev; F.prev = held; F.down = held; F.tap = false; if (press) lift();
 }, 6);
 
 // ── where it may come down ──
@@ -129,8 +129,18 @@ const ground = () => { const c = groundColor(), k = 1 - 0.6 * ((ctx.atmos && ctx
 const groundColor = () => (ctx.atmos && ctx.atmos.snowCover > 0.3 ? [0.96, 0.97, 1] : ctx.atmos && ctx.atmos.wet > 0.4 ? [0.75, 0.83, 0.9] : [0.86, 0.83, 0.76]);
 /** The air hits the road: a ring runs out from under the car. */
 function puff(n, y = 0) { const c = ctx.car, col = ground(), k = Math.max(0.2, 1 - y / 5.5); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (5 + Math.random() * 4) * k; c.fx.emit(c.pos.x + Math.cos(a) * 1.3, 0.42, c.pos.z + Math.sin(a) * 1.6, Math.cos(a) * v + c.vx * 0.35, 0.7 * k, Math.sin(a) * v + c.vz * 0.35, 0.5 * k + 0.25, 0.6, col); } }
-css("roadster", `body.luft-on #hud .boost, body.luft-on:not(.touch):not(.hud-clean) #hud .boost-label { display: block !important; } body.luft-on #tBoost { display: flex !important; background: linear-gradient(180deg, #FFFFFF, #DDEBF5); color: #1D3347; } body.luft-on.luft-low #tBoost { background: linear-gradient(180deg, #FFE9D6, #FFC08A); } body.luft-on #boostFill { background: linear-gradient(90deg, #8FD3FF, #FFFFFF) !important; } body.luft-on.luft-low #boostFill { background: #FF8A3D !important; }`);
+css("roadster", `body.luft-on #hud .boost, body.luft-on:not(.touch):not(.hud-clean) #hud .boost-label { display: block !important; } @media (min-aspect-ratio: 1/1) { body.touch.luft-on #tBoost { grid-column: 3; grid-row: 1; width: clamp(64px, 9.6vw, 92px); height: 62px; border-radius: 20px 20px 8px 8px; } body.touch.luft-on .tbtn.gas { grid-row: 2 / span 2; align-self: stretch; height: auto; min-height: 80px; border-radius: 8px 8px 20px 20px; } } @media (max-aspect-ratio: 1/1) { body.touch.luft-on #tBoost { position: static; grid-column: 2; grid-row: 3; width: 92px; height: 58px; border-radius: 20px 20px 8px 8px; } body.touch.luft-on .tbtn.gas { grid-row: 4; height: 84px; border-radius: 8px 8px 20px 20px; } body.touch.luft-on .tbtn.brake { grid-row: 3 / span 2; } } body.touch.luft-on #tBoost small { font-size: 11px; }
+body.luft-on #tBoost { display: flex !important; background: linear-gradient(180deg, #FFFFFF, #DDEBF5); color: #1D3347; } body.luft-on.luft-low #tBoost { background: linear-gradient(180deg, #FFE9D6, #FFC08A); } body.luft-on #boostFill { background: linear-gradient(90deg, #8FD3FF, #FFFFFF) !important; } body.luft-on.luft-low #boostFill { background: #FF8A3D !important; }`);
 const ICON = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9.6 8 6h6l6 3.2v2.6H3z" fill="#fff" stroke="#2b1b2e" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.5 14.2v5M12 14.2v7M17.500 14.200v5" stroke="#4aa8ff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const showing = q => { const e = document.querySelector(q); if (!e || e.classList.contains("hidden")) return false; const s = getComputedStyle(e); return e.offsetWidth > 4 && s.visibility !== "hidden" && +s.opacity > 0.05; };
+const middleFree = () => !showing("#banner") && !showing(".meta-streak") && !showing("#mvCall") && !document.querySelector("#toasts > *");
+/** One thumb for both (a phone): LIFT is the top of the GAS pedal. Slide up from GAS: both. Slide back: only gas. */
+function slide() {
+    const g = document.getElementById("tGas"), l = document.getElementById("tBoost"); if (!g || !l) return; let id = null;
+    const over = y => { const r = l.getBoundingClientRect(); return F.face && r.height > 4 && y < r.bottom + 4; }, set = v => { if (F.slide === v) return; F.slide = v; l.classList.toggle("down", v); if (v) F.tap = true; };
+    g.addEventListener("pointerdown", e => { if (!F.face) return; id = e.pointerId; try { g.setPointerCapture(id); } catch (x) { /* a made-up finger */ } });
+    g.addEventListener("pointermove", e => { if (e.pointerId === id) set(over(e.clientY)); }); for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) g.addEventListener(ev, e => { if (e.pointerId === id) { id = null; set(false); } });
+}
 function seat(onn) { const c = ctx.camera; if (!c || F.seat === onn) return; if (onn) { F.near = c.near; c.near = 0.43; } else if (F.near) c.near = F.near; F.seat = onn; c.updateProjectionMatrix(); }
 // the big screen, live, while she looks at it: how high, how much air, and what it thinks of that
 let scr = null;
@@ -147,7 +157,7 @@ function face(onn) {
     if (tb) { if (onn) { F.btn0 = tb.innerHTML; F.aria0 = tb.getAttribute("aria-label"); tb.innerHTML = `${ICON}<small>${L.lift}</small>`; tb.setAttribute("aria-label", "Lift off"); } else if (F.btn0 != null) { tb.innerHTML = F.btn0; tb.setAttribute("aria-label", F.aria0 || "Nitro"); F.btn0 = null; } }
     if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = onn ? L.chip + " " : "NITRO "; if (ctx.G) { if (onn) F.boost0 = ctx.G.boost; else ctx.G.boost = F.boost0 || 0.35; } if (!onn) { seat(false); screen(false, 0); document.body.classList.remove("luft-low"); voice(null); if (ctx.car) ctx.car.aloft = false; }
 }
-on("boot", () => { const tb = document.getElementById("tBoost"); if (tb) for (const ev of ["touchstart", "pointerdown"]) tb.addEventListener(ev, () => { if (F.face) F.tap = true; }, { passive: true }); });
+on("boot", () => { slide(); const tb = document.getElementById("tBoost"); if (tb) for (const ev of ["touchstart", "pointerdown"]) tb.addEventListener(ev, () => { if (F.face) F.tap = true; }, { passive: true }); });
 hook("update", (dt, P, onn) => {
     if (!hers()) return; const J = jump(), car = ctx.car; if (!J) return; car.aloft = !!J.pilot && J.y > 0.15;
     if (J.air) return; const T = F.T, sz = S && S.tank === "seltzer", kind = sz ? SELTZER : null; fill(T, dt, { speed: car.vF, brake: input.brake, k: dry() ? 0 : kind ? kind.fill : 1 }); if (kind) T.air = Math.min(kind.size, T.air);
@@ -156,7 +166,8 @@ hook("update", (dt, P, onn) => {
 hook("hud", dt => {
     const me = ready(), J = jump(), car = ctx.car; face(me); if (!me || !J) { if (jets) jets.up.visible = jets.back.visible = false; return; }
     const G = ctx.G, T = F.T, up = !!J.pilot, blow = up && T.burning, hard = !up && car.accelLong > 9 && input.throttle > 0.5; G.boost = T.air; document.body.classList.toggle("luft-low", T.air < 0.24);
-    if (S && !S.hint && !S.flights && car.vF > 9 && !ctx.paused) { S.hint = 1; saveSoon(); H.toast(L.hint(input.device === "touch" ? L.lift : glyph("boost").replace(/<[^>]*>/g, "")), "gold", { key: "roadster", prio: 1 }); }
+    // (her one hint: when the middle of the screen has been empty for a second and a half: never on a town's WELCOME, the day's card, a move)
+    if (S && !S.hint && !S.flights && car.vF > 9 && !ctx.paused && (F.free = middleFree() ? (F.free || 0) + dt : 0) > 1.5) { S.hint = 1; saveSoon(); H.toast(input.device === "touch" ? L.hintTouch : L.hint(glyph("boost").replace(/<[^>]*>/g, "")), "gold", { key: "roadster", prio: 1 }); }
     if (ctx.paused) { voice({ hiss: 0, whine: 0, speed: 0 }); return; }
     // what it blows: under it, behind it
     if (!jets) jets = makeJets(); if (jets.up.parent !== car.model) { car.model.add(jets.up); car.model.add(jets.back); }
