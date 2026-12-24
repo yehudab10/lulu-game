@@ -1,5 +1,5 @@
 // features/wrecks/show.js — 🪧 WHO COMES: three people who put their heads in while she works, one after another; and the open house, where they walk through the rooms and talk about
-// what is really there. Then she sells to one of them, in their own language, or to cousin Getzel, or to nobody. Mr. Pinsky, too, when the wrong wall went.
+// what is really there. Then she sells to one of them, in their own language, or to cousin Fishel, or to nobody. Mr. Pinsky, too, when the wrong wall went.
 import { ctx } from "../../core/ctx.js";
 import { tone } from "../interiors/fx.js";
 import { COLORS, THINGS, SLOTS, JOBS, TUNE } from "./data.js";
@@ -75,9 +75,9 @@ async function pop(rt, d, b) {
 async function sign(rt, d, r) {
     if (d.touring) return; const me = { emoji: "🪧", color: "#C2185B", person: { p: rt.lulu, pose: {} } };
     if (holy()) { rt.bubble(HER.holy, rt.lulu.obj, 3); return; } const g = R.getzel(r, S.hot), L = left(r);
-    const i = await rt.choose("Lulu", L.length ? pick(["It's not finished. It's never finished. It's a HOUSE.", "There's still a list. The list knows where I am."]) : "It's ready. I'm not. It's ready.", ["Put out OPEN HOUSE", `Call cousin Getzel · ${fmt(g)} 💰, he doesn't look`, "I'm keeping this one", "‹ Not yet"], me);
+    const i = await rt.choose("Lulu", L.length ? pick(["It's not finished. It's never finished. It's a HOUSE.", "There's still a list. The list knows where I am."]) : "It's ready. I'm not. It's ready.", ["Put out OPEN HOUSE", `Call cousin Fishel · ${fmt(g)} 💰, he doesn't look`, "I'm keeping this one", "‹ Not yet"], me);
     if (i === 0) return tour(rt, d, r);
-    if (i === 1) { const j = await rt.choose(GETZEL.name, pick(GETZEL.hi), [`Sold · ${fmt(g)} 💰`, "‹ Look at it first, Getzel"], { emoji: GETZEL.emoji, color: GETZEL.color }); if (j !== 0) return; await rt.say(GETZEL.name, GETZEL.done, { emoji: GETZEL.emoji, color: GETZEL.color }); return sold(rt, d, "getzel", g); }
+    if (i === 1) { const j = await rt.choose(GETZEL.name, pick(GETZEL.hi), [`Sold · ${fmt(g)} 💰`, "‹ Look at it first, Fishel"], { emoji: GETZEL.emoji, color: GETZEL.color }); if (j !== 0) return; await rt.say(GETZEL.name, GETZEL.done, { emoji: GETZEL.emoji, color: GETZEL.color }); return sold(rt, d, "getzel", g); }
     if (i === 2) { const K = R.kept(r), j = await rt.choose("Lulu", `Mine. In the realtor's book it's worth ${fmt(K.worth)} now, and somebody would pay good rent to live here.`, ["It's mine", "‹ No, somebody should have it"], me); if (j !== 0) return; d.over = 1; const why = await keep(d.id); if (why) { d.over = 0; rt.bubble("The town clerk says somebody else has papers for this door. It's a sale or nothing.", rt.lulu.obj, 4); return; } party(rt); rt.bubble(HER.keep, rt.lulu.obj, 3.4); await rt.wait(3); if (!rt.disposed) rt.leave(); }
 }
 function party(rt) { const p = rt.lulu.obj.position; for (let i = 0; i < 3; i++) rt.wait(i * 0.3).then(() => { if (!rt.disposed) rt.burst({ x: p.x + (i - 1) * 0.6, y: 2, z: p.z }); }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, "triangle", 0.11, 0, i * 0.11)); if (rt.lulu.act) rt.lulu.act("cheer", 1.4); }

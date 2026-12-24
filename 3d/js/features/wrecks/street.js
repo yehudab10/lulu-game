@@ -156,7 +156,7 @@ const doorSpot = {
         if (h.st === "mine") go(h.r);
         else if (h.st === "friend") { if (h.w.inside) go(h.r, { friend: h.w }); else herSay(`${h.w.who} bought THAT? …I want one.`, 3); }
         else if (h.st === "offer") herSay(pick(["I can see the kitchen. I can see THROUGH the kitchen.", "There's something in there and it's looking out.", "It's dark, it's wet, and something is ticking. I love it."]), 3.2);
-        else { const B = h.w.b === "getzel" ? null : BUYERS[h.w.b]; tone(180, 0.07, "square", 0.08); tone(180, 0.07, "square", 0.08, 0, 0.18); setTimeout(() => { if (onFoot()) ctx.foot.say(ctx.foot.obj, B ? (h.w.ok === 0 ? "(from inside) \"Is it her? Tell her we're NOT HOME. Tell her it's raining. IN HERE.\"" : `(from inside) "${B.door}"`) : "Getzel sold it already. He still hasn't looked at it.", 4.4, { own: true }); }, 500); }
+        else { const B = h.w.b === "getzel" ? null : BUYERS[h.w.b]; tone(180, 0.07, "square", 0.08); tone(180, 0.07, "square", 0.08, 0, 0.18); setTimeout(() => { if (onFoot()) ctx.foot.say(ctx.foot.obj, B ? (h.w.ok === 0 ? "(from inside) \"Is it her? Tell her we're NOT HOME. Tell her it's raining. IN HERE.\"" : `(from inside) "${B.door}"`) : "Fishel sold it already. He still hasn't looked at it.", 4.4, { own: true }); }, 500); }
     },
 };
 /** In. o: { friend } hers to look at · { fix } she's back about the ceiling */

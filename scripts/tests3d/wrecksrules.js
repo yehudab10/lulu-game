@@ -22,7 +22,7 @@ module.exports = {
     // ── whom for ──
     let other = 0, mine = 0; for (let i = 0; i < 200; i++) { const r = R.blank("x", "t" + i), b = r.buyers[0], c = r.buyers[1], B = R.bestFor(r, b); Object.assign(r.ways, B.ways); r.kept = B.kept; r.out = r.junk.filter(k => !B.kept.includes(k)); for (const m of D.ROOMS) r.paint[m] = [B.color, 1]; r.put = B.put; mine += R.offer(r, b); other += R.offer(r, c); }
     t.check(`the same house: ${Math.round(mine / 200)} from the one it was made for, ${Math.round(other / 200)} from somebody else`, mine > other * 1.25);
-    t.check("cousin Getzel never pays more than somebody who looks and likes it, and a house nobody touched sells at a loss", (() => { for (let i = 0; i < 200; i++) { const r = R.blank("x", "g" + i); if (R.getzel(r) >= r.ask || r.buyers.some(b => R.offer(r, b, { haggle: "good" }) > r.ask + 250)) return false; } return true; })());
+    t.check("cousin Fishel never pays more than somebody who looks and likes it, and a house nobody touched sells at a loss", (() => { for (let i = 0; i < 200; i++) { const r = R.blank("x", "g" + i); if (R.getzel(r) >= r.ask || r.buyers.some(b => R.offer(r, b, { haggle: "good" }) > r.ask + 250)) return false; } return true; })());
     // ── cover-ups ──
     const r = R.blank("x", "cover"); r.kind = 0; r.ways = { carpet: "wood", wall: "broom", leak: "painted", lights: "steady" }; r.marks = { carpet: 1, wall: 1, leak: 1, lights: 1 };
     t.check("paint over a leak looks almost dry at the open house, and isn't: kept, it's worth what it is", R.jobQ(r, "leak") === 0.85 && R.jobQ(r, "leak", null, true) === 0 && R.covers(r).length === 2 && R.pBack(1) > 0.5 && R.pBack(2) > R.pBack(1) && R.pBack(0) === 0);
