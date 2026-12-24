@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { ctx, on, emit, registerState, setState } from "../../core/ctx.js";
 import { models, ensureModels, cloneWithColors, findNodes } from "../../models.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { person, lulu, walkTo, cuffs, disposeCuffs } from "../law/scene.js";
@@ -122,6 +122,7 @@ export function showImpounded(on) {
     const sk = SKINS[(ctx.impound && ctx.impound.held && ctx.impound.held.key) || ctx.car.skinKey] || SKINS.pink;
     const o = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
     for (const n of [...findNodes(o, "Driver"), ...findNodes(o, "Hair_")]) n.visible = false;
+    wearBody(o, (ctx.impound && ctx.impound.held && ctx.impound.held.key) || ctx.car.skinKey);
     if (sp.car) {
         // (a roadside yard — Trooper Post 13's, roadside.js: its own bay)
         o.position.set(sp.car.x, 0, sp.car.z); o.rotation.y = sp.car.h;

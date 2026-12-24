@@ -27,7 +27,7 @@
 // events cars:change { key, kind } · cars:getin { key } · cars:tow { key, why, town }
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { findNodes, models } from "../../models.js";
 import { LAP, lapS } from "../../world.js";
 import { registerKind, kindSpec } from "../../traffic.js";
@@ -224,14 +224,15 @@ function paint(c, k) {
     for (const n of [...findNodes(c.obj, "Driver"), ...findNodes(c.obj, "Hair_")]) n.visible = false;
 }
 function spawn(k, w) {
-    if (!kindSpec(KIND)) registerKind(KIND, { len: 4.4, halfW: 0.95, circles: [1.15, -1.15], r: 0.95, mass: 3, model: "lulu" });
+    const kind = SKINS[k] && SKINS[k].luft ? KIND + "_luft" : KIND;      // (features/roadster: a body of its own, so a pool of its own)
+    if (!kindSpec(kind)) registerKind(kind, { len: 4.4, halfW: 0.95, circles: [1.15, -1.15], r: 0.95, mass: 3, model: "lulu" });
     const rd = ctx.world && ctx.world.road;
     if (!rd) return null;
     const near = rd.nearest(w.x, w.z, ctx.car ? ctx.car.s : 0, {});
-    const c = T().add(KIND, near.s, near.d, near.d >= 0 ? 1 : -1, 0, { ai: hold, data: { carsKey: k, carsPose: { x: w.x, z: w.z, h: w.h } }, noNearMiss: true, immune: true, keep: true });
+    const c = T().add(kind, near.s, near.d, near.d >= 0 ? 1 : -1, 0, { ai: hold, data: { carsKey: k, carsPose: { x: w.x, z: w.z, h: w.h } }, noNearMiss: true, immune: true, keep: true });
     c.free = true; c.x = w.x; c.z = w.z; c.h = w.h;
     T().place(c, 0);
-    paint(c, k);
+    wearBody(c.obj, k); paint(c, k);
     emit("cars:prop", { key: k, obj: c.obj });              // (features/carcare dresses it: dirt, dents)
     const p = { c, key: k };
     p.rm = ctx.foot && ctx.foot.addSpot ? ctx.foot.addSpot({

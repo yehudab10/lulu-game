@@ -46,6 +46,7 @@ on("boot", () => { const w = ctx.world; if (w && w.reserve) for (const s of EV_A
 function walls(spot) {
     const S = EVSHOW, C = S.chassis, G = S.bags, T = [[S.tablet.x, S.tablet.z, 0.4], [S.robot.x, S.robot.z, 0.75], [9.3, -5.4, 0.8], [-10.1, -4.4, 0.45], [G.x - 1.1, G.z, 0.6], [G.x + 0.6, G.z - 0.8, 0.6], [G.x + 1.1, G.z + 0.9, 0.55]];
     for (const x of [-1.6, 0, 1.6]) T.push([C.x + x, C.z, 1.05]);
+    if (ctx.roadster && ctx.roadster.on) T.push(...ctx.roadster.debug.get.SOLID);          // (ci/roadster: the tarp)
     return lotWalls(spot, S, T);
 }
 addPlace({

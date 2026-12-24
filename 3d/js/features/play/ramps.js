@@ -61,6 +61,9 @@ export const J = {
     spin: 0, spinV: 0, steerIn: 0, pitch: 0, roll: 0, vx: 0, vz: 0, bumped: false,
     leaps: 0, land: 0, landPow: 0, slow: 0, ts: 1, k: 0, dirty: false, lastU: 0, ramp: null,
     jumps: 0, lastAir: 0, lastSpin: 0, lastClean: true,
+    // 🛸 (ci/roadster) a car with thrusters: who steers the height while she's up — { step(dt, ground, controlsOn), controls(ctl), top(collider) → m, roof(car, top),
+    //  pitch, roll, down({ v, airT, clean }) }; null = an ordinary jump. It ends at the touchdown
+    pilot: null, lens: null,
 };
 
 const hit = { r: null, u: 0 };
@@ -84,7 +87,7 @@ function nearRamp(s) {
 export function resetJump() {
     restoreColliders();
     Object.assign(J, { y: 0, vy: 0, air: false, onRamp: false, airT: 0, apex: false, spin: 0, spinV: 0, steerIn: 0,
-        pitch: 0, roll: 0, bumped: false, leaps: 0, land: 0, slow: 0, ts: 1, k: 0, ramp: null });
+        pitch: 0, roll: 0, bumped: false, leaps: 0, land: 0, slow: 0, ts: 1, k: 0, ramp: null, pilot: null, lens: null });
     J.dirty = true;
     applyVisual();
 }
@@ -104,6 +107,7 @@ hook("update", (dt, P, controlsOn) => {
             // ballistic: keep the take-off velocity (no grip in the air), unless something hit her
             if (J.bumped) { J.vx = car.vx; J.vz = car.vz; J.bumped = false; }
             else { car.vx = J.vx; car.vz = J.vz; }
+            if (J.pilot) { J.airT += dt; J.pilot.step(dt, g, controlsOn); if (J.y <= g && J.vy < 0) touchdown(g); applyVisual(dt); return; }
             J.vy -= GRAV * dt;
             J.y += J.vy * dt;
             J.airT += dt;
@@ -171,6 +175,7 @@ function touchdown(g) {
     sfx.land(J.landPow);
     rumble(0.35 + 0.45 * Math.min(1, J.landPow), 0.8, 230, true);
     G.shake = Math.max(G.shake || 0, 0.25 * J.landPow);
+    if (J.pilot) { const p = J.pilot; J.pilot = null; p.down({ v: impactV, airT, clean }); return; }
     if (airT < 0.4 && !full) return;                       // just a hop
     SAVE.jumps++;
     stat("stuntJumps", 1);
@@ -222,11 +227,11 @@ function applyVisual(dt = 0) {
     // pitch: nose up on the kicker, follows the arc in the air, levels near the ground
     let want = 0;
     if (J.onRamp && J.ramp) want = -Math.atan(rampSlope(J.lastU));
-    else if (J.air) want = clamp(-J.vy * 0.035, -0.4, 0.38);
+    else if (J.air) want = J.pilot ? J.pilot.pitch : clamp(-J.vy * 0.035, -0.4, 0.38);
     const maxP = Math.asin(Math.min(1, (J.y + 0.03) / 1.5));      // never dig a bumper into the road
     J.pitch += (want - J.pitch) * Math.min(1, dt * (J.onRamp ? 18 : 6));
     J.pitch = clamp(J.pitch, -maxP, maxP);
-    J.roll += ((J.air ? clamp(J.spinV * 0.025, -0.25, 0.25) : 0) - J.roll) * Math.min(1, dt * 6);
+    J.roll += ((J.air ? J.pilot ? J.pilot.roll : clamp(J.spinV * 0.025, -0.25, 0.25) : 0) - J.roll) * Math.min(1, dt * 6);
     SQ.y = 1; SQ.xz = 1;
     if (J.land > 0) {
         J.land = Math.max(0, J.land - dt / 0.75);
@@ -271,6 +276,7 @@ function updateShadow() {
 // ── controls in the air: the wheel spins her instead of steering ─────────
 hook("controls", ctl => {
     if (!J.air) return;
+    if (J.pilot) { J.pilot.controls(ctl); suppressColliders(); return; }
     J.steerIn = ctl.steer;
     ctl.steer = 0; ctl.brake = 0; ctl.handbrake = false;
     suppressColliders();
@@ -279,7 +285,7 @@ hook("controls", ctl => {
 // roadside obstacles lower than she is flying don't count (restored on landing)
 const TOPS = { tree: 6.5, house: 7, pole: 8.2, sign: 4.4, cop: 1.6, playTruck: 3.4 };
 const offList = [];
-const topOf = c => (c.top != null ? c.top : TOPS[c.kind] != null ? TOPS[c.kind] : 1.3);
+const topOf = c => (J.pilot && J.pilot.top(c) != null ? J.pilot.top(c) : c.top != null ? c.top : TOPS[c.kind] != null ? TOPS[c.kind] : 1.3);
 function suppressColliders() {
     const car = ctx.car;
     for (let i = offList.length - 1; i >= 0; i--) {
@@ -327,6 +333,7 @@ on("boot", () => {
             const dx = c.x - player.pos.x, dz = c.z - player.pos.z;
             if (dx * dx + dz * dz > 100) return null;
             if (J.y > vehicleTop(c)) { leapfrog(c, dx, dz); return null; }
+            if (J.pilot && J.pilot.roof(c, vehicleTop(c), dx, dz)) return null;      // (she comes down ON it: a bounce, not a crash)
         }
         return orig.call(this, c, player);
     };
@@ -351,7 +358,7 @@ hook("hud", dt => {
     if (st !== "playing" && st !== "wrecked") { J.k = 0; return; }
     const want = J.air || J.onRamp ? 1 : 0;
     if (!ctx.paused) J.k += (want - J.k) * Math.min(1, dt * (want ? 6 : 2.4));   // (the hud hook runs while paused too: hold still)
-    if (J.k < 0.003 && J.y < 0.003) { J.k = 0; return; }
+    if (J.k < 0.003 && J.y < 0.003) { J.k = 0; J.lens = null; return; }
     const camera = ctx.camera, car = ctx.car;
     if (ctx.cam && ctx.cam.mode === 2) {
         // Lulu's eyes: ride the car model itself (lift, pitch and the spin) — level if "calm screen" is on
@@ -364,14 +371,16 @@ hook("hud", dt => {
         return;
     }
     const e = J.air ? Math.sin(clamp(J.airT / Math.max(0.35, J.airPred), 0, 1) * Math.PI) : 0;
-    const sw = save3d.settings.calm ? 0 : e * clamp(J.airPred, 0, 1.3);
+    const sw = save3d.settings.calm || J.pilot ? 0 : e * clamp(J.airPred, 0, 1.3);
     camera.getWorldDirection(_dir);
     _look.copy(camera.position).addScaledVector(_dir, 9);
     const fx = Math.sin(car.h), fz = Math.cos(car.h), rx = -Math.cos(car.h), rz = Math.sin(car.h);
     const K = J.k;
     camera.position.x += (rx * 3.4 * sw - fx * 1.6 * sw) * K;
     camera.position.z += (rz * 3.4 * sw - fz * 1.6 * sw) * K;
-    camera.position.y += (J.y * 0.85 + 0.9 * sw) * K;
+    // (a pilot — features/roadster: the lens stays lower than she does, so there's air to see under the car, and closer; J.lens = how far it goes up with her)
+    if (J.lens != null) { const o = J.lens > 0.3 ? 2.1 : 0.7; camera.position.x += (fx * 2 + rx * o) * K; camera.position.z += (fz * 2 + rz * o) * K; }
+    camera.position.y += (J.y * (J.lens != null ? J.lens : 0.85) + 0.9 * sw) * K;
     _tgt.set(car.pos.x, J.y + 0.9, car.pos.z);
     _look.lerp(_tgt, K * 0.8);
     camera.lookAt(_look);

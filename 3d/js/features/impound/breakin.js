@@ -18,7 +18,7 @@ import * as H from "../../hud.js";
 import { TUNE, CHARGE, AID, L } from "./data.js";
 import { tone } from "../interiors/fx.js";
 import { cloneWithColors } from "../../models.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { kerbAt } from "../places/out.js";
 
 const K = TUNE;
@@ -439,7 +439,7 @@ function startDrive(R, F, how = "keys") {
     if (!Fr || !sp || !real) return;
     const k = sp.kerbAt ? sp.kerbAt(3) : kerbAt(sp, 3);
     const key = ctx.impound.held && ctx.impound.held.key, sk = SKINS[key] || SKINS.pink;
-    const car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
+    const car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); wearBody(car, key);
     car.position.copy(real.position); car.rotation.y = real.rotation.y;
     ctx.scene.add(car);
     real.visible = false;

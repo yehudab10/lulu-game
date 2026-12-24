@@ -285,7 +285,7 @@ function wrongTick(dt) {
     const road = ctx.world && ctx.world.road, rh = road && road.at ? road.at(car.s, _rt).h : car.h;
     const up = Math.sin(car.h) * Math.sin(rh) + Math.cos(car.h) * Math.cos(rh) >= 0;
     const against = up ? car.d < TUNE.wrong.d : car.d > -TUNE.wrong.d;
-    const on = against && car.vF > TUNE.wrong.minV && Math.abs(car.d) < 7.2;
+    const on = against && car.vF > TUNE.wrong.minV && Math.abs(car.d) < 7.2 && !car.aloft;      // (aloft: features/roadster, over them isn't against them)
     if (on) {
         W.t += dt;
         keepAlive(0.9);

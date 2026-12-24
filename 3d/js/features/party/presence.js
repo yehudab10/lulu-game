@@ -16,6 +16,7 @@
 //  The highway's world coordinates are the same on every screen (the road is built from
 //  one fixed seed) and a town sits at the same exit for everyone in 🌍 Free Roam, so
 //  these extras are plain world x/z — no frame conversion, ~20 bytes each.
+import { wearBody } from "../../car.js";
 import * as THREE from "three";
 import { ctx, wrapAngle } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes, ensureModels } from "../../models.js";
@@ -123,7 +124,7 @@ class ParkedCar {
         if (k === this.key) return true;
         let obj = null;
         if (key === "lulu") {
-            obj = cloneWithColors(models.lulu, R.skinColors(skin));
+            obj = wearBody(cloneWithColors(models.lulu, R.skinColors(skin)), skin);
             for (const n of [...findNodes(obj, "Driver"), ...findNodes(obj, "Hair_")]) n.visible = false;
         } else if (models[key]) obj = cloneWithColors(models[key], paint ? { Paint: paint } : null);
         else { ensureModels([key]).catch(() => { }); return false; }

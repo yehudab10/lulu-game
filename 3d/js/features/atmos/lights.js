@@ -383,7 +383,7 @@ function trafficLamps(cam, lights) {
     }
 }
 export function lightsTick(dt) {
-    const car = ctx.car, cam = S.camPos;
+    const car = ctx.car, cam = S.camPos, upY = (ctx.play && ctx.play.jump && ctx.play.jump.y) || 0;      // (her lamps go up with her: a ramp, features/roadster)
     windowScanT -= dt;
     if (windowScanT <= 0) {
         windowScanT = 3; scanWindows();
@@ -400,20 +400,20 @@ export function lightsTick(dt) {
     if (lights > 0.01 && !onFoot && car.obj.visible) {
         const L = lightPoints(models.lulu);
         const braking = car.taillights && car.taillights[0] ? car.taillights[0].emissiveIntensity > 3 : false;
-        for (const p of L.head) { toWorld(p, car.pos.x, car.pos.z, car.h, V1); glows.add(V1.x, V1.y, V1.z, 0.55, HEAD[0], HEAD[1], HEAD[2], lights * 1.1); }
-        for (const p of L.tail) { toWorld(p, car.pos.x, car.pos.z, car.h, V1); glows.add(V1.x, V1.y, V1.z, braking ? 0.5 : 0.34, TAIL[0], TAIL[1], TAIL[2], lights * (braking ? 1.6 : 0.8)); }
+        for (const p of L.head) { toWorld(p, car.pos.x, car.pos.z, car.h, V1); glows.add(V1.x, V1.y + upY, V1.z, 0.55, HEAD[0], HEAD[1], HEAD[2], lights * 1.1); }
+        for (const p of L.tail) { toWorld(p, car.pos.x, car.pos.z, car.h, V1); glows.add(V1.x, V1.y + upY, V1.z, braking ? 0.5 : 0.34, TAIL[0], TAIL[1], TAIL[2], lights * (braking ? 1.6 : 0.8)); }
         // the beam on the road: weaker where the journey's own beams already show (the Strip)
         const beam = lights * (1 - S.baseNight * 0.55) * (S.fp ? 0.75 : 1);
         const fx = Math.sin(car.h), fz = Math.cos(car.h);
         const dh = car.h - ctx.world.road.at(car.s, P0).h;
-        pools.add(car.pos.x + fx * 14.5, car.pos.z + fz * 14.5, car.h, 1, 4.6, 13, WARM_HEAD[0], WARM_HEAD[1], WARM_HEAD[2], beam * 0.44,   // (ci/nightlight: 0.36 → 0.44, the road ahead reads)
+        pools.add(car.pos.x + fx * 14.5, car.pos.z + fz * 14.5, car.h, 1, 4.6, 13, WARM_HEAD[0], WARM_HEAD[1], WARM_HEAD[2], beam * 0.44 / (1 + upY * 0.45),   // (ci/nightlight: 0.36 → 0.44, the road ahead reads)
            
             car.d - Math.sin(dh) * 14.5, dh);
     }
     if (spot) {
         const on = lights > 0.01 && !onFoot && car.obj.visible !== false;
         const fx = Math.sin(car.h), fz = Math.cos(car.h);
-        spot.position.set(car.pos.x + fx * 1.9, 1.05, car.pos.z + fz * 1.9);
+        spot.position.set(car.pos.x + fx * 1.9, 1.05 + upY, car.pos.z + fz * 1.9);
         spot.target.position.set(car.pos.x + fx * 24, 0, car.pos.z + fz * 24);
         spot.target.updateMatrixWorld();
         spot.intensity = on ? lights * 55 : 0;

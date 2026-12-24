@@ -399,8 +399,9 @@ function bodyCard(f, t) {
                     return { ok: true };
                 } },
             ...goldTiles(c, art, cardSay, redress),
+            ...(ctx.roadster ? ctx.roadster.tiles(art) : []),          // (ci/roadster: the crate, the nozzles)
         ],
-        focus: c.dents > 1 ? "all" : c.dents ? "one" : "gold",
+        focus: ctx.roadster && ctx.roadster.tiles(art).some(q => q.id === "lawnmower") ? "lawnmower" : c.dents > 1 ? "all" : c.dents ? "one" : "gold",
     };
 }
 // 🛞 the tires

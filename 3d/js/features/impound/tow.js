@@ -15,7 +15,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes } from "../../models.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { TOW, TL } from "./data.js";
 import { toLocal, lH } from "../town/plan.js";
 import { LAP } from "../../world.js";
@@ -84,7 +84,7 @@ export function buildRig(skin) {
     if (models.lulu) {
         const car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
         for (const n of [...findNodes(car, "Driver"), ...findNodes(car, "Hair_")]) n.visible = false;
-        car.traverse(o => { if (o.isMesh) o.castShadow = false; });
+        wearBody(car, skin); car.traverse(o => { if (o.isMesh) o.castShadow = false; });
         g.add(car);
         g.userData.towCar = car;
     }

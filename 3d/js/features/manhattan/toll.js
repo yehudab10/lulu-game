@@ -21,6 +21,7 @@ export const LINES = {
         ran: ["Oh, you did NOT. Camera saw that, hon.", "I'll remember that car. I remember EVERY car."] },
 };
 
+const OVER = ["There's no price for OVER! …I'm asking my supervisor.", "Eight is for THROUGH! What are you, a pigeon?"];
 /** Each frame on the lap: the booth in front of her, the arms, the lights. `copies`: mouth.js' live copies. */
 export function tickToll(dt, copies, shutNow) {
     const car = ctx.car;
@@ -56,10 +57,15 @@ export function tickToll(dt, copies, shutNow) {
     // through: the arm drops behind her
     if (a.want === 1 && a.by !== "npc" && at.u > P.arms + 5 && !a.broken) { a.closeAt = performance.now() + 1200; a.asked = false; light.material.color.set("#D32F2F"); }
     // through a CLOSED arm, at speed: it snaps up and stays up
-    if (a.open < 0.3 && !a.broken && at.u > P.arms - 0.2 && at.u < P.arms + 2.5 && v > 3) {
+    if (a.open < 0.3 && !a.broken && at.u > P.arms - 0.2 && at.u < P.arms + 2.5 && v > 3 && !(car.aloft && ctx.play.jump.y > 1.3)) {
         a.broken = true; a.want = 1; TOLLS.ran++; TOLLS.last = { id: at.id, how: "ran", lane: i };
         sayAt(pick(L.ran), c.heads[Math.min(i, c.heads.length - 1)], { who: L.who, cls: "angry" });
         emit("manhattan:toll", { id: at.id, how: "ran" });
         ranArm(c);
+    }
+    // 🛸 OVER it (features/roadster): the arm never moved. The camera did
+    if (a.open < 0.3 && car.aloft && ctx.play.jump.y > 1.3 && at.u > P.arms - 0.2 && at.u < P.arms + 2.5 && !(a.overT > performance.now())) {
+        a.overT = performance.now() + 20000; TOLLS.last = { id: at.id, how: "over", lane: i }; sayAt(pick(OVER), c.heads[Math.min(i, c.heads.length - 1)], { who: L.who, cls: "angry" });
+        emit("manhattan:toll", { id: at.id, how: "over" }); ranArm(c, true);
     }
 }
