@@ -5,7 +5,7 @@ import { L, ROOM, EVENING } from "./data.js";
 import "./rooms.js";
 import "./swan.js";
 import "./counter.js";
-import "./friends.js";
+import { evenings, come, leave } from "./friends.js";
 
 const D = { room: null, hall: null, town: "" };
 /** The shop's front (it moves with the street: looked up once a visit); the stairs are a step beside its door. */
@@ -24,7 +24,9 @@ on("town:enter", () => { D.room = null; }); on("town:leave", () => { D.room = nu
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
     ctx.foot.addSpot({ pos: () => (gone() ? room() : null), r: 1.7, label: () => `🥒 ${L.door}`, act: () => enter(ROOM, room()) });
-    ctx.foot.addSpot({ pos: () => (tonight() ? hall() : null), r: 2.0, label: () => `🎤 ${L.evDoor}`, act: () => enter(EVENING, hall()) });
+    ctx.foot.addSpot({ pos: () => (tonight() ? hall() : null), r: 2.0, label: () => `🎤 ${L.evDoor}`, act: () => { leave(); return enter(EVENING, hall()); } });
+    // (a friend's evening is on: the same front, and she sits down next to Lou)
+    let E = null; ctx.foot.addSpot({ pos: () => { if (tonight() || !(ctx.party && ctx.party.active)) return null; E = evenings()[0] || null; return E ? hall() : null; }, r: 2.0, label: () => `🎤 ${L.evVisit(E ? E.name : "")}`, act: () => { if (!E) return false; come(E); return enter(EVENING, hall()); } });
 });
 export const streetDebug = { room, hall, enter, tonight };
 ctx.late.debug.street = streetDebug;

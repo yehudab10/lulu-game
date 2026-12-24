@@ -14,5 +14,5 @@
 - Slice 1: Nebech Mutual, `6405d3c6`. Slice 2: the late Lulu, solo, whole; friends see Lou on foot.
 - Changed in the building: there is nothing under Coney's pier (it lies on the water), so the bag waits behind a striped beach hut; no real days to wait, a night in the rented bed is the clock; the phone stays (it holds "I'm alive!", settings and friends), what's closed is her own front doors and the bank's teller; her own car drives, but somebody waves at it.
 - The costume is a mustard raincoat, a denim bucket hat and a mustache. Not a dark coat with a wide hat (with her long hair it looked like a joke about Hasidim), not a red cap (a plumber somebody else owns).
-- Left: a friend at the memorial evening who has to keep a straight face (DARK.md, one world, 4), with a two-page test; `ctx.gone` / Dr. Lulu's chin / the vanish scene for Mr. Zweifel once those are on main.
+- The friend at the evening is built (`friends.js`, `latefriends`: two pages). Left: `ctx.gone` / Dr. Lulu's chin / the vanish scene for Mr. Zweifel once those are on main.
 - To film it: ARCHITECTURE › The late Lulu › To stage it.
