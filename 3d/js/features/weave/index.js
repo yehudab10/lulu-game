@@ -5,7 +5,7 @@
 //    everybody.js / pages.js / shmooze.js the three sites on KUKKER (features/computer/kukker.js) · clip.js the attachment, by hand · otherbook.js the second book
 //    street.js what follows on a corner: Mr. Presser's cart, the odd ads, the man in the mustache, the walk with the flower · index.js what comes later, who reads her card, the court
 //  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
-//  Nothing here pays a coin. Nothing in Dina's mode, in a group, abroad (KUKKER's directory works, the corners don't), on Shabbos / Yom Tov. `?weave=0` off.
+//  Nothing here pays a coin. Nothing in Dina's mode, abroad (KUKKER's directory works, the corners don't), on Shabbos / Yom Tov. `?weave=0` off.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
 import { SWITCH, L, COURT } from "./data.js";

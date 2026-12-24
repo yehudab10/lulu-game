@@ -163,15 +163,20 @@ async function flower(who) {
     if (i === 1) { const bad = R.warned(S, roll()); R.later(S, "tape", 0.25, bad ? "heard" : "kugel"); saveSoon(); emit("weave:flower", { on: who, phase: "told" }); did("told", { trusted: 1 }); for (const t of T.said[who]) if (await tell(who, t, "nod") < 0) return; X.gone[who] = 1; return; }
     const how = await stroll(who); if (how === "left") return; if (how === "caught") { S.flower = null; S.cold = S.t + R.T.cold; evidence("A flower that was no help", 2, true); saveSoon(); R.later(S, "street", 0.3); X.gone[who] = 1; emit("weave:flower", { on: who, phase: "caught" }); did("flower", { crooked: -1 }); return; }
     const K = kase(); if (K) safe(() => { K.E.answered(K.P); K.E.shut(K.P); }); R.heard(S); R.later(S, "clip", 0.12); R.later(S, "street", 0.5); X.gone[who] = 1; saveSoon(); emit("weave:flower", { on: who, phase: "heard" }); emit("stat", { id: "flowersWorn", n: 1 }); did("flower", { trusted: -1 });
-    // (he had to leave town in a hurry: features/gone knows where to)
-    safe(() => ctx.gone.add({ id: "weave:" + who, name: WHO[who].name, look: { key: WHO[who].key, colors: WHO[who].colors }, why: "a flower that listened", by: "weave" }));
+    leftTown(who);
 }
+/** He had to leave town in a hurry (features/gone): a cart in Israel, a mustache, a sillier name, until the street has forgotten the flower. */
+function leftTown(who) { const G = L.gone[who], w = WHO[who]; safe(() => ctx.gone.add({ id: "weave:" + who, name: w.name, key: w.key, colors: w.colors, by: "weave", why: G.why, place: G.place, newName: G.newName, job: G.job, first: G.first, again: G.again, keep: true })); }
 const SCENE = { presser, chair, couch, again };
 export async function talk(who) {
     if (X.busy || X.sc || !A[who]) return; X.busy = true; A[who].talking = true;
     try { if (S.flower && S.flower.on === who) await flower(who); else if (who === "fishel") { if (S.meet) await bait(); } else if (who === "presser") await presser(); else if (S.meet && SCENE[S.meet.id]) await SCENE[S.meet.id](); } catch (e) { oops("talk " + who, e); } finally { X.busy = false; if (A[who]) A[who].talking = false; }
 }
-let t = 0; hook("hud", dt => { if ((t -= dt || 0.016) > 0) return; t = 0.5; try { people(); } catch (e) { oops("people", e); } });
+/** The street has forgotten: whoever left over it is home again. */
+function home() { if (!R.cold(S)) for (const r of safe(() => ctx.gone.all("weave"), [])) safe(() => ctx.gone.back(r.id, "home")); }
+let t = 0; hook("hud", dt => { if ((t -= dt || 0.016) > 0) return; t = 0.5; try { people(); home(); } catch (e) { oops("people", e); } });
 on("town:leave", () => { uncart(); for (const k in A) unprop(A[k]); }); on("title", uncart);
+// (golden rule 11: whoever stands near her sees somebody there too, not Lulu talking to the air)
+on("boot", () => { for (const m of ["npcMan", "npcWoman"]) safe(() => ctx.mp.showMine("weave_" + m, { model: m, colors: WHO[m === "npcMan" ? "presser" : "tova"].colors, source: () => Object.keys(A).filter(k => WHO[k].key === m && A[k].p).slice(0, 1).map(k => { const o = A[k].p.obj; return { x: o.position.x, z: o.position.z, h: o.rotation.y }; }) })); });
 on("boot", () => { for (const k of Object.keys(WHO)) safe(() => ctx.foot.addSpot({ id: "weave:" + k, get r() { return overCar(2.2); }, first: true, short: "TALK", pos: () => (A[k] && A[k].p && !X.busy && !X.sc && !X.gone[k] && !ctx.dialogOpen && onFoot() && !hunted() && inTown() ? A[k].p.obj.position : null), label: () => L.label(WHO[k].name), act: () => { talk(k); return true; } })); });
 export const streetDebug = { A, X, F, talk, people, wanted, pressCard, stroll, stretch, WALK, PRESS, wait, letter };

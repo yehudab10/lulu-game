@@ -20,8 +20,8 @@ export const pick = a => { const was = LAST.get(a); let i = Math.floor(Math.rand
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const holy = () => (F.holy != null ? !!F.holy : safe(holyNow, false));
 export const abroad = () => !!safe(() => ctx.region.abroad, false);
-/** Hers alone: off in a group's game (nobody else's save may answer for it). */
-export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(ctx.party && ctx.party.active) && !(ctx.G && ctx.G.tutorial);
+/** The corners are the world's, the story is hers (DARK.md): it runs in a group too; the raid's own part rests there by itself. */
+export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(ctx.G && ctx.G.tutorial);
 export const inTown = (id = "midwood") => !!(ctx.town && ctx.town.active && !ctx.town.transitioning && ctx.town.id === id);
 export const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos) && ctx.foot.phase === "walk" && !ctx.view;
 export const hunted = () => !!((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing));

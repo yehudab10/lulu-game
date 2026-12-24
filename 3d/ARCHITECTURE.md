@@ -6005,6 +6005,13 @@ After every draw and every press `now(d)` walks on past everything the app alrea
 and an app at the end that is good for something. Saved in `store("appschool")`: `met · loan · done · apps { lesson: draft id } · at { les, i, draft, good }`.
 Multiplayer: the greenhouse is one shared room (`SHARED`), 0 messages; the shelf and the lessons are her own.
 
+## The connector (`features/weave/`, roadmap 117, `ci/weave`)
+- One save (`weave`), one clock (`t` = seconds she has PLAYED). `rules.js` is pure; `state.js` has the small helpers (`evidence`, `letter`, `kase()` = the raid's `{ P, E }` or null). What follows later is a row in `S.later` (`R.later(S, id, days, v)` → `index.js › DUE`): one letter at a time, 90 s apart, never in a talk or a chase.
+- A site: `ctx.computer.site({ id, order, name, line, url, color, art, show?, badge?, render(el, api), back?, stop?, full? })`. An ad: `ctx.weave.ad({ id, head, body, sign, when?(), go() → a line })`. A row only a computer's Books has: `computer/books.js › MORE`.
+- Another feature asks, never the other way round: `ctx.weave?.card?.()` (a bust tactic with its own odds and its own scene), `alias()`, `cold()`, `hidden()` (0…0.3, the share of the evidence that lies somewhere else).
+- One world: the corners and their people stand at fixed places, whoever they wait for is hers; a player nearby sees somebody there (`mp.showMine`, 0 messages). In a group it runs, the raid's part rests (features/computer).
+- A hands-on scene is one `foot.script` with a way out for a finger (`weaveStop`), a stick and B; a stroll looks ahead once for signposts (`stretch`).
+
 ## Her computer (`features/computer/`, roadmap 93, `ci/computer`)
 
 One set of app pages, TWO BOXES. `features/apps` draws its pages into whatever box is open: the phone (`#lpApp`) or a computer's screen (`#lcApp`). It never

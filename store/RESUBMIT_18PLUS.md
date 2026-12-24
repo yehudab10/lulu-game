@@ -224,3 +224,8 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
+
+## 🕸️ KUKKER, a made-up browser (roadmap 117)
+
+On every computer in the game: three invented sites of the game's own town (a directory of cartoon families, joke ads, the local paper). No real site, no internet, no text by other players. It leads to short cartoon scenes on a street
+corner: a silly false name on a card, an agent in a fake mustache, a flower that is a microphone. Nothing shows how anything real is done, and nothing in it pays.
