@@ -19,7 +19,7 @@ export const BOARD = {
 };
 
 /** The locals at the stripe. stay: s they stand there arguing · again: this near the line on their side and they have her back · foot: on foot. */
-export const HAND = { stay: 130, brake: 13, gone: 520, again: 60, foot: 16, glance: [0.25, 1.9], shield: 3.6 };
+export const HAND = { stay: 130, brake: 13, gone: 520, again: 60, foot: 16, glance: [0.25, 1.9], shield: 3.6, grace: 10 };
 export const HAND_L = {
     banner: to => `They can't follow you into ${STATES[to]}!`,
     again: "🚨 SHE'S BACK! ON OUR SIDE!",
@@ -73,7 +73,7 @@ export const OL = {
     munch: ["*chewing* Don't look. She's looking.", "It isn't a stakeout. It's lunch.", "The blinker? It's been on since 2009. We don't talk about it.", "Eleven feet, four inches. Write it down."],
     walkup: ["Miss Bruck? Two minutes. Dott has a stopwatch.", "Excuse me. Hello. Government.", "We would run, but there's a form for running."],
     hiOwn: "You came to US. Nobody comes to us. Dott, write down that she came to us.",
-    hi: "Good afternoon. Agent Lyne. This is Agent Dott. The Line Office. We care about one thing only.",
+    hi: "{hi}. Agent Lyne. This is Agent Dott. The Line Office. We care about one thing only.",
     hi2: "Lines. She means lines. Hi! …Are you going to finish that? No? You don't have anything? Okay.",
     knows: n => n === 1 ? "We have one item. Lyne laminated it." : `We have ${n} items. Lyne laminated them.`,
     item: (f, from, to) => `${f.what[0]}${f.what.slice(1).toLowerCase()}. It was in ${from}, and then it was in ${to}. It's the "and then" we don't like.`,
@@ -87,11 +87,12 @@ export const OL = {
     ateL: "Dott. Is that a snack or evidence?",
     noAns: "No. Not today.", noAns2: "We do that on a different day.", walk: "She walked off. Is she allowed to walk off?", walkL: "It's a sidewalk.",
     herald: ["Three gray cars. Three blinkers. That's not traffic. That's a MEETING.", "Why is everybody in front of me so polite?"], tip: "That's what Dott meant. DON'T get between them!",
-    horn: ["Good afternoon. Kindly slow down with us.", "Please don't pass. It upsets Lyne.", "This is a federal forty-nine miles an hour."],
+    horn: ["Hello. Kindly slow down with us.", "Please don't pass. It upsets Lyne.", "This is a federal forty-nine miles an hour."],
+    sandwich: "And one BEHIND me. I'm the tuna.",
     away: ["We can't go faster than that. It's posted.", "Let her go. The paperwork for a U-turn is eleven pages.", "Well. She signaled. I'll give her that."],
     got: "…and THAT'S how you don't get invited to a government traffic jam.", tired: "Your file has been moved to a drawer. The drawer sticks. Please don't cross anything for a while. Agent Lyne. (Dott says hi. Dott says also the thing with noodles was very good.)",
     cold: "We are closing your file. Nothing has happened in it. Dott is a little sad. The Line Office.",
-    calm: "Good afternoon. You are doing zero miles an hour. That's very good. Please turn off the car.", calm2: "Hi, Lulu! …Sorry. Hello, person.",
+    calm: "{hi}. You are doing zero miles an hour. That's very good. Please turn off the car.", calm2: "Hi, Lulu! …Sorry. Hello, person.",
     calmAsk: "There's a bus, and it has a schedule. Shall we?", come: "\"Okay. Okay. I'm coming.\"", calmFood: "\"Dott, there's food in the back.\"", calmNo: "\"I want it written down that you were polite.\"",
     calmYes: "Thank you. Watch your head. Dott, her seat belt.", calmPolite: "It will be written down. Under 'polite.' It's a short column.", calmAte: "Where? WHERE? In the back back or the… oh, there's a DISH.", calmAte2: "Dott! You're blocking the… Dott, that was the car KEY you put down.",
     court: { key: CHARGE, name: CHARGE, weight: 3,

@@ -1,5 +1,6 @@
 // features/feds/graycar.js — 🚗 THE GRAY CAR: a sedan with a surveyor's tripod on the roof and a blinker that never stops. On the highway it stays behind her at the
 // limit (never over it: go faster and it's gone, for a while); in a town it stands at a kerb, two people eating in it, ✋ to walk up. One at a time.
+import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { registerKind } from "../../traffic.js";
 import { models, cloneWithColors } from "../../models.js";
@@ -19,7 +20,9 @@ export function dress(obj) {
     const k = new Kit(); for (const [x, c] of [[-0.12, "#FBC02D"], [0, "#F9A825"], [0.12, "#FBC02D"]]) k.cyl(0.035, 0.05, 1.7, c, x, 1.55, -0.25, { rx: Math.PI / 2 }, 6);
     k.box(0.34, 0.12, 0.24, "#C62828", 0, 1.57, 0.68); k.box(0.62, 0.05, 0.07, "#37474F", 0, 1.49, -0.75); k.box(0.62, 0.05, 0.07, "#37474F", 0, 1.49, 0.2);
     obj.add(k.build("feds_tripod"));
-    const b = new Kit(); for (const z of [2.17, -2.2]) b.box(0.2, 0.1, 0.06, "#FFA000", -0.68, 0.66, z, { m: "glow" });
+    // (on its right corners, measured on whatever body the sedan has today: a lamp you can see from behind, and a small one on the roof rack's end)
+    const at = obj.position.clone(), q = obj.quaternion.clone(); obj.position.set(0, 0, 0); obj.quaternion.identity(); obj.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(obj); obj.position.copy(at); obj.quaternion.copy(q);
+    const b = new Kit(), w = (bb.max.x - bb.min.x) / 2; for (const z of [bb.max.z + 0.01, bb.min.z - 0.01]) b.box(0.3, 0.15, 0.06, "#FFA000", -w * 0.78, 0.72, z, { m: "glow" }); b.box(0.12, 0.12, 0.12, "#FFA000", -0.36, 1.52, -0.75, { m: "glow" });
     const lamp = b.build("feds_blinker"); obj.add(lamp); obj.userData.fedsDress = lamp; return lamp;
 }
 export function add(s, d, dir, speed, ai, data = {}) {

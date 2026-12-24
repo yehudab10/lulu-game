@@ -9,7 +9,7 @@ import { LAP, lapS } from "../../world.js";
 import { ensureModels, models } from "../../models.js";
 import { BOX as T, CAR, CHARGE, LYNE, DOTT, OL } from "./data.js";
 import * as R from "./rules.js";
-import { S, way, onHighway, lulu, pick, note, emit, saveSoon, letter } from "./state.js";
+import { S, hello, way, onHighway, lulu, pick, note, emit, saveSoon, letter } from "./state.js";
 import { nearest } from "./stateline.js";
 import { add, dropAll } from "./graycar.js";
 import { body, snack, stage, closeFile } from "./agents.js";
@@ -52,6 +52,7 @@ hook("update", (dt, P, controlsOn) => {
     b.t += dt; const me = ctx.car, D = b.D, alive = b.front.filter(c => ctx.traffic.cars.includes(c)), up = alive.filter(c => !c.hit); if (!up.length) return end("broke");
     const gaps = up.map(c => (c.s - me.s) * D), g = Math.min(...gaps), rear = b.back && !b.back.hit && ctx.traffic.cars.includes(b.back) ? (me.s - b.back.s) * D : 1e9, ahead = Math.max(...gaps);
     if (!b.said && g < 190) { b.said = 1; lulu(S.tip ? OL.tip : pick(OL.herald)); }
+    if (!b.sand && rear < 32 && g < 60 && b.t > 4) { b.sand = 1; lulu(OL.sandwich); }
     let near = 0, bd = 1e9; b.front.forEach((c, i) => { const q = Math.abs(c.d - me.d); if (!c.hit && q < bd) { bd = q; near = i; } }); b.cover = near;
     if (g < 60 && g > -5 && (b.hornT -= dt) <= 0) { b.hornT = 5.5; speak(b.front[near], pick(OL.horn)); }
     if (ahead < -T.past) return end("past"); if (g < T.far * 0.7) b.near = 1; if (b.near && g > T.far || rear > 1e8 && b.t > 12 || (b.t > 20 && g > 120 && me.speed < 4)) return end("away"); if (b.t > T.long && !b.shut) return end("long");
@@ -65,21 +66,21 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 registerState("fedsCalm", {
     hud: false, touch: false, pausable: true, driving: true,
     enter(d = {}) { const c = B.calm = { cars: (d.cars || []).filter(Boolean), two: null, t: 0, asked: false }; ctx.cam.blend(0.7); ensureModels(["npcMan", "npcWoman"]).then(() => { if (B.calm !== c) return; const me = ctx.car, sn = Math.sin(me.h), cs = Math.cos(me.h);
-        c.two = [[LYNE, 1.55, 0.35], [DOTT, 2.0, -0.75]].map(([who, l, f]) => { const p = body(who), x = me.pos.x + cs * l + sn * f, z = me.pos.z - sn * l + cs * f; p.obj.position.set(x + cs * 3 - sn * 3, 0, z - sn * 3 - cs * 3); ctx.scene.add(p.obj); return { who, p, x, z }; }); }).catch(() => {}); },
+        c.two = [[LYNE, 1.55, 0.35], [DOTT, -1.6, 0.25]].map(([who, l, f]) => { const p = body(who), x = me.pos.x + cs * l + sn * f, z = me.pos.z - sn * l + cs * f; p.obj.position.set(x + cs * Math.sign(l) * 1.4 - sn * 4, 0, z - sn * Math.sign(l) * 1.4 - cs * 4); ctx.scene.add(p.obj); return { who, p, x, z }; }); }).catch(() => {}); },
     exit() { const c = B.calm; B.calm = null; if (!c) return; for (const m of c.two || []) m.p.obj.removeFromParent(); for (const q of c.cars) { q.keep = false; q.ai = (dt, x) => { x.speed = Math.min(CAR.limit, x.speed + 3 * dt); x.s += x.dir * x.speed * dt; }; } },
     update(dt) {
         const c = B.calm; if (!c) return; c.t += dt; updateDriving(dt, {}, false, { steer: 0, throttle: 0, brake: 0.3, handbrake: false, analog: true, hold: true }); let there = !!c.two;
         for (const m of c.two || []) { const o = m.p.obj.position, d = Math.hypot(m.x - o.x, m.z - o.z); if (d > 0.12) { there = false; const h = Math.atan2(m.x - o.x, m.z - o.z), v = Math.min(d / dt, 1.7); o.x += Math.sin(h) * v * dt; o.z += Math.cos(h) * v * dt; m.p.obj.rotation.y += wrap(h - m.p.obj.rotation.y) * Math.min(1, dt * 8); m.p.update(dt, { walk: v }); } else { m.p.face(ctx.car.pos.x, ctx.car.pos.z, dt, 5); m.p.update(dt, {}); } }
         if (!c.asked && (there || c.t > 7)) { c.asked = true; talk(c).catch(e => { console.error("[feds] window", e); free(); }); }
     },
-    camera(dt) { const me = ctx.car, sn = Math.sin(me.h), cs = Math.cos(me.h), tall = ctx.camera.aspect < 1, L = -0.4, F = tall ? 5.4 : 4.3; ctx.cam.cinematic(_v.set(me.pos.x + cs * L + sn * F, 1.85, me.pos.z - sn * L + cs * F), _w.set(me.pos.x + cs * 0.95, 1.12, me.pos.z - sn * 0.95), dt, 2.4, 46); return true; },
+    camera(dt) { const me = ctx.car, sn = Math.sin(me.h), cs = Math.cos(me.h), tall = ctx.camera.aspect < 1, L = tall ? 0.5 : -0.4, F = tall ? 7.4 : 4.3; ctx.cam.cinematic(_v.set(me.pos.x + cs * L + sn * F, 1.85, me.pos.z - sn * L + cs * F), _w.set(me.pos.x + cs * (tall ? 0.15 : 0.6), 1.05, me.pos.z - sn * (tall ? 0.15 : 0.6)), dt, 2.4, 46); return true; },
 });
 function free() { if (ctx.state === "fedsCalm") { ctx.G.invT = Math.max(ctx.G.invT || 0, 3); setState("playing"); } }
 /** The sheet: the federal charge, then what crossed with her. */
 export const sheet = () => [CHARGE, ...new Set(S.facts.slice().sort((a, b) => b.loot - a.loot).map(f => f.what).filter(w => w && w !== CHARGE && /[A-Z]/.test(w) && !/^A CAR|^HOT/.test(w)))].slice(0, 4);
 async function talk(c) {
     const O = who => { const m = (c.two || []).find(q => q.who === who); return Object.assign({ emoji: who.emoji, color: who.color, framed: true }, m ? { person: m.p } : { noPerson: true }); }, act = (who, a) => { const m = (c.two || []).find(q => q.who === who); if (m) m.p.act(a); };
-    act(LYNE, "nod"); if (await say(LYNE.name, OL.calm, O(LYNE)) < 0 || B.calm !== c) return; act(DOTT, "wave"); if (await say(DOTT.name, OL.calm2, O(DOTT)) < 0 || B.calm !== c) return;
+    act(LYNE, "nod"); if (await say(LYNE.name, OL.calm.replace("{hi}", hello()), O(LYNE)) < 0 || B.calm !== c) return; act(DOTT, "wave"); if (await say(DOTT.name, OL.calm2, O(DOTT)) < 0 || B.calm !== c) return;
     const rows = [["come", OL.come], ["note", OL.calmNo]]; if (snack()) rows.splice(1, 0, ["food", OL.calmFood]);
     const i = await choose(LYNE.name, OL.calmAsk, rows.map(r => r[1]), O(LYNE)), k = (rows[i] || rows[0])[0]; if (B.calm !== c) return;
     if (k === "food") { ctx.houseitems.take(snack()); act(DOTT, "panic"); await say(DOTT.name, OL.calmAte, O(DOTT)); act(LYNE, "facepalm"); await say(LYNE.name, OL.calmAte2, O(LYNE)); if (B.calm !== c) return; const r = R.escaped(S); emit("feds:box", { phase: "escaped", how: "food", tired: r === "tired" }); stage("escaped"); return free(); }

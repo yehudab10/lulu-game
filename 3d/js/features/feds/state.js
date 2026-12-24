@@ -38,6 +38,8 @@ export function stateNow() {
     return ctx.car && Number.isFinite(ctx.car.s) ? stateAt(lapS(ctx.car.s)) : "";
 }
 export const looks = () => { const P = ctx.purpose; try { return { look: P && P.lookKey ? P.lookKey() : "", car: P && P.carKey ? P.carKey() : "" }; } catch (e) { return { look: "", car: "" }; } };
+/** What Lyne says first, by the game's hour. */
+export const hello = () => { let h = null; try { h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* no clock */ } if (h == null) h = ctx.atmos && ctx.atmos.night > 0.5 ? 20 : 14; return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 18 ? "Good afternoon" : "Good evening"; };
 /** Which way she drives the lap: +1 up, -1 down. */
 export const way = () => (ctx.world && ctx.world.dir === -1 ? -1 : 1);
 /** Lulu says it (over her head, or at the wheel); never in the middle of something else. */

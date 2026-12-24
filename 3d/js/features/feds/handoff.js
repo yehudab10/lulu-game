@@ -1,12 +1,14 @@
-// features/feds/handoff.js — 🚓 THE LOCALS STOP AT THE LINE. A chase that reaches the stripe is over for them (law's own escape("line")): every cruiser
+// features/feds/handoff.js — 🚓 THE LOCALS STOP AT THE LINE. A chase that reaches the stripe is over for them (law's handOver): every cruiser
 // brakes with its nose at the paint, one slides over it and has to back up, two officers get out, the other state's trooper is already there with his
 // coffee, and they argue about whose problem she is. She can stop and watch, walk up (✋), or drive back over it, and then they have her again.
 import { ctx, on, hook } from "../../core/ctx.js";
 import { spawnPerson } from "../../core/people.js";
 import { ensureModels, models } from "../../models.js";
 import { say } from "../../core/dialog.js";
+import { lapWorld } from "../../world.js";
 import { input } from "../../input.js";
-import { L, escape } from "../law/cops.js";
+import { L, endChase } from "../law/cops.js";
+import * as HUD from "../../hud.js";
 import { HAND as T, HAND_L as W } from "./data.js";
 import { live, herPos, pick, note, way } from "./state.js";
 import { nearest, local } from "./stateline.js";
@@ -18,7 +20,7 @@ const chasers = () => L.units.filter(u => u.car && !u.car.hit && u.mode === "cha
 function waiting(at, D) {
     if (H.wait || H.scene || !models.cop) return;
     const w = H.wait = { s: at.s, D, car: null, p: null };
-    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true } });
+    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true, partyLocal: true } });
     ensureModels(["copPerson"]).then(() => { if (H.wait !== w || !models.copPerson) return; w.p = officer(at.s, D * 9.7, D * 1.6, { Top: "#5D7B4F" }); w.p.act("drink"); }).catch(() => {});
 }
 function officer(s, d, along, colors) { const p = spawnPerson("copPerson", colors ? { colors } : {}), q = local(s, d, along); p.obj.position.set(q.x, 0.02, q.z); p.obj.name = "fedsOfficer"; ctx.scene.add(p.obj); p.at = q; return p; }
@@ -30,7 +32,9 @@ export function stopAtLine(at, D, to) {
     const units = chasers().sort((a, b) => (b.car.s - a.car.s) * D), ch = L.chase, G = ctx.G;
     const S = H.scene = { at, D, to, t: 0, units: [], a: null, b: H.wait && H.wait.p, bc: H.wait && H.wait.car, lines: pick(W.argue), i: 0, sayT: 1.2, charges: ch ? ch.charges.slice() : [], heat: ch ? ch.heat : 1, over: false };
     H.wait = null;
-    escape("line", W.banner(to));
+    // (law's own way to end a pursuit that somebody else takes over; older law: its plain ending)
+    if (ctx.law.handOver) ctx.law.handOver("line", { grace: T.grace }); else { endChase("line"); L.grace = Math.max(L.grace, T.grace); }
+    HUD.toast("🪧 " + W.banner(to), "green", { key: "feds:line" });
     let row = 0;
     for (const u of units) {
         const c = u.car, over = (c.s - at.s) * D > -1; if (Math.abs(c.s - at.s) > 260) continue;
@@ -90,7 +94,7 @@ function tick(dt) {
 async function talk() { const S = H.scene; if (!S || !S.b || ctx.dialogOpen) return; S.b.act("shrug"); await say("Trooper", W.hers[S.to][(S.tk = (S.tk || 0) + 1) % 2], { person: S.b, emoji: "👮", color: "#5D7B4F" }); }
 
 hook("update", dt => {
-    if (!live()) return;
+    if (!live() || !lapWorld()) return;
     if (H.wait && H.wait.p) H.wait.p.update(dt, {});
     if (L.chase && ctx.state === "playing" && !ctx.world.district) { const D = way(), at = nearest(ctx.car.s), g = at.gap * D; if (g > 20 && g < 480) waiting(at, D); else if (H.wait && (g > 700 || H.wait.D !== D)) dropWait(); }
     else if (H.wait && !L.chase) dropWait();

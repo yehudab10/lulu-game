@@ -9,7 +9,7 @@ import { LAWYER_TIERS } from "../law/data.js";
 import { lawyerFee, chargeCoins, levyCoins } from "../law/rules.js";
 import { LYNE, DOTT, OL, VISIT as V, STATES, FOOD, CAR } from "./data.js";
 import * as R from "./rules.js";
-import { S, walking, herPos, looks, lulu, pick, note, roll, saveSoon, emit, wallet, letter, hunted } from "./state.js";
+import { S, hello, walking, herPos, looks, lulu, pick, note, roll, saveSoon, emit, wallet, letter, hunted } from "./state.js";
 import { G, unpark } from "./graycar.js";
 
 export const A = { two: null, busy: false, bye: 0, wait: 0, sayT: 0, asked: false, tries: 0 };
@@ -30,7 +30,7 @@ export async function visit(own = false) {
     const off = () => { A.busy = false; if (S.closed !== id || !S.stage) return "gone"; R.refused(S, roll); A.bye = 0.01; stage("walked"); if (ctx.foot && A.two) { ctx.foot.say(A.two[1].p.obj, OL.walk, 2.6); setTimeout(() => { if (A.two && ctx.foot) ctx.foot.say(A.two[0].p.obj, OL.walkL, 2.4); }, 2200); } return "walked"; };
     try {
         S.known |= 1; S.spot = S.spot || looks(); emit("feds:visit", { own });
-        if (!await L(LYNE, own ? OL.hiOwn : OL.hi, own ? "write" : "nod")) return off(); if (!await L(DOTT, OL.hi2, "wave")) return off();
+        if (!await L(LYNE, own ? OL.hiOwn : OL.hi.replace("{hi}", hello()), own ? "write" : "nod")) return off(); if (!await L(DOTT, OL.hi2, "wave")) return off();
         const F = S.facts.slice(-3); if (!await L(LYNE, OL.knows(S.facts.length), "open")) return off();
         for (const f of F.slice(-2)) if (f.from && !await L(LYNE, OL.item(f, STATES[f.from], STATES[f.to]), "point")) return off();
         let fed = false, law = false;

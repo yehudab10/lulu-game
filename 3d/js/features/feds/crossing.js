@@ -3,6 +3,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { L } from "../law/cops.js";
 import { EASY } from "./data.js";
+import { lapWorld } from "../../world.js";
 import * as R from "./rules.js";
 import { S, live, stateNow, abroad, holy, solo, way, lulu, note, pick, emit, saveSoon } from "./state.js";
 import { nearest } from "./stateline.js";
@@ -32,7 +33,7 @@ export function crossed(from, to, how, at = null) {
     emit("feds:cross", { from, to, how, serious: w.serious, stars, charges, opened: ev === "open" });
 }
 hook("update", dt => {
-    if (!live() || !ctx.car) { C.s = null; return; }
+    if (!live() || !ctx.car || !lapWorld()) { C.s = null; return; }
     const st = stateNow(), s = ctx.car.s, road = ctx.state === "playing" && !ctx.world.district;
     if (road && C.s != null && C.st && st && st !== C.st && Math.abs(s - C.s) < 40) { const at = nearest(s), was = C.st; C.st = st; C.s = s; crossed(was, st, "road", at); }
     C.s = road ? s : null; C.st = st;
