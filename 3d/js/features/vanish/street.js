@@ -9,14 +9,14 @@ import * as H from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
 import { dress } from "../gone/carts.js";
 import * as R from "./rules.js";
-import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE } from "./data.js";
+import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE, AFTER } from "./data.js";
 import { S, F, V, live, here, free, her, holy, W, yaw, pick, fill, face, ME, say, choose, herSay, text, coins, line, pin, roll, log, oops, saveSoon, emit } from "./state.js";
 
 export const A = { who: "", p: null, at: null, hum: 4, sc: null, enter: null };           // who: "client" | "target"
-const job = () => S.job, C = () => CASES[(S.job || S.offer || {}).c], corner = () => CORNERS[((S.job || S.offer || {}).corner | 0) % CORNERS.length];
+const job = () => S.job, C = () => CASES[(S.job || S.offer || S.trouble || {}).c], corner = () => CORNERS[((S.job || S.offer || S.trouble || {}).corner | 0) % CORNERS.length];
 const drop = () => { if (A.p) A.p.obj.removeFromParent(); A.p = null; A.who = ""; A.at = null; };
 /** Who should be standing where, now. */
-function wanted() { if (!here()) return null; if (S.offer) return { k: "client", d: C().a, at: corner() }; const j = job(); if (!j) return null; return j.step === "show" ? { k: "client", d: C().a, at: corner() } : { k: "target", d: C().t, at: C().t }; }
+function wanted() { if (!here()) return null; if (S.offer || (S.trouble && !S.job)) return { k: "client", d: C().a, at: corner() }; const j = job(); if (!j) return null; return j.step === "show" ? { k: "client", d: C().a, at: corner() } : { k: "target", d: C().t, at: C().t }; }
 function stand() {
     const w = wanted(), l = her(); if (!w || !l) { if (A.p && !V.busy) drop(); return; } const d = Math.hypot(l.x - w.at.x, l.z - w.at.z); if (A.p && (A.who !== w.k || A.name !== w.d.name || d > 85) && !V.busy) drop();
     if (A.p || d > 65) return; if (!models[w.d.key]) { ensureModels([w.d.key]).catch(() => {}); return; }
@@ -30,7 +30,7 @@ export function frame(dt) {
 }
 // ── 👀 a friend beside her sees whoever she's talking to (one small event when it starts, one when it ends): never an empty spot ──
 const SEEN = new Map(), PLACED = () => [...CORNERS, ...ORDER.map(id => CASES[id].t)];
-function share(on) { const w = wanted(), i = w ? PLACED().indexOf(w.at) : -1, c = ORDER.indexOf((S.job || S.offer || {}).c); if (on ? i < 0 || c < 0 : false) return; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("vanwith", on ? { k: w.k === "client" ? 0 : 1, c, i } : { x: 1 }); } catch (e) { /* alone */ } }
+function share(on) { const w = wanted(), i = w ? PLACED().indexOf(w.at) : -1, c = ORDER.indexOf((S.job || S.offer || S.trouble || {}).c); if (on ? i < 0 || c < 0 : false) return; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("vanwith", on ? { k: w.k === "client" ? 0 : 1, c, i } : { x: 1 }); } catch (e) { /* alone */ } }
 const unsee = k => { const v = SEEN.get(k); if (v) { if (v.p) v.p.obj.removeFromParent(); SEEN.delete(k); } };
 /** From a friend's side: k 0 = the client, 1 = the one who goes · c: whose case · i: where. Numbers only, looked up here. */
 export function heard(id, d) { unsee(id); if (!d || d.x || !SWITCH.on || !(ctx.town && ctx.town.active && ctx.town.id === "midwood")) return; const c = CASES[ORDER[d.c | 0]], at = PLACED()[d.i | 0]; if (!c || !at) return; const who = d.k ? c.t : c.a; if (A.p && A.name === who.name && A.at === at) return; const v = { p: null, t: 150 }; SEEN.set(id, v); ensureModels([who.key]).then(() => { if (SEEN.get(id) !== v) return; const p = v.p = spawnPerson(who.key, { colors: who.colors }), q = W(at.x, at.z); if (!d.k) dress(p, ["shades"]); p.obj.position.set(q.x, 0.05, q.z); p.obj.rotation.y = yaw(at.h); ctx.scene.add(p.obj); }).catch(e => oops("seen", e)); }
@@ -39,8 +39,8 @@ on("mp:event", e => { if (e && e.k === "vanwith") heard(String((e.peer && (e.pee
 let t = 0;
 export function tick(dt) {
     if ((t -= dt) > 0) return; t = 0.3; if (!live()) { if (A.p) drop(); line(""); pin(null); return; } stand();
-    const c = C(), j = job(); if (S.offer) pin(corner(), "Somebody with a collar"); else if (j) pin(j.step === "show" ? corner() : c.t, j.step === "show" ? c.a.name : c.t.name); else pin(null);
-    line(!j || holy() || ctx.state === "interior" ? "" : j.step === "find" ? fill(LINE.find, { t: c.t.name, a: c.t.at }) : j.step === "scene" ? fill(LINE.scene, { t: c.t.name }) : fill(LINE.show, { c: c.a.name }), () => { if (!here() || !job()) return null; const q = job().step === "show" ? corner() : c.t; return W(q.x, q.z); });
+    const c = C(), j = job(), tr = S.trouble; if (S.offer) pin(corner(), "Somebody with a collar"); else if (!j && tr) pin(corner(), c.a.name); else if (j) pin(j.step === "show" ? corner() : c.t, j.step === "show" ? c.a.name : c.t.name); else pin(null);
+    if (!j && tr && !S.offer && !holy()) line(fill(AFTER.line, { a: c.a.name, p: corner().name }), () => (here() && S.trouble ? W(corner().x, corner().z) : null)); else line(!j || holy() || ctx.state === "interior" ? "" : j.step === "find" ? fill(LINE.find, { t: c.t.name, a: c.t.at }) : j.step === "scene" ? fill(LINE.scene, { t: c.t.name }) : fill(LINE.show, { c: c.a.name }), () => { if (!here() || !job()) return null; const q = job().step === "show" ? corner() : c.t; return W(q.x, q.z); });
 }
 
 // ── a scene on the pavement: she's held, the lens stands where it's told ──
@@ -121,14 +121,14 @@ async function show() {
 }
 /** It's over: paid, the file goes in the drawer. */
 export function done(n, g) {
-    const j = job(); if (!j) return; coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); S.files.push({ c: j.c, place: j.place, q: j.q, day: S.played }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
+    const j = job(); if (!j) return; coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); S.files.push({ c: j.c, corner: j.corner, place: j.place, q: j.q, day: S.played, paid: j.paid + n }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
     emit("vanish:done", { c: j.c, g, n, client: CASES[j.c].a.name, name: CASES[j.c].t.name, place: j.place }); emit("stat", { id: "vanished", n: 1 }); herSay(pick(LULU.after), 4.5);
 }
 
 // ── ✋ ──
 function what() {
     if (!here() || !free() || !A.p) return null; const l = her(); if (!l || Math.hypot(l.x - A.at.x, l.z - A.at.z) > 2.9) return null; const j = job(), c = C();
-    if (A.who === "client") return S.offer ? { label: ASK.label, act: offer } : { label: SHOW.label, act: show };
+    if (A.who === "client") return S.offer ? { label: ASK.label, act: offer } : !j && S.trouble ? { label: AFTER.label[S.trouble.kind], act: () => A.settle(scene, A) } : { label: SHOW.label, act: show };
     return j.step === "find" ? { label: SCARE.label(c.t.name.toUpperCase()), act: scare } : { label: PLAN.label, act: () => { if (A.enter) A.enter(); } };
 }
 export const spot = { r: 3, first: true, short: "TALK", pos: () => { try { return what() ? W(A.at.x, A.at.z) : null; } catch (e) { oops("spot", e); return null; } }, label: () => { const w = what(); return w ? w.label : ""; }, act: () => { const w = what(); if (w) Promise.resolve(w.act()).catch(e => { V.busy = false; oops("act", e); }); return true; } };

@@ -42,8 +42,13 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 ## Slice 2: the business (`features/vanish/`)
 - **Played:** the letter → the corner → she's frightening (three tries) → upstairs: nine things to do or put back, by hand → the camera → the client looks at the real picture → paid. Then she can meet them in Israel.
 - **Money:** 90 now + 150 on a good picture (75 or an argument on a so-so one, nothing on a bad one) − 90 for the ticket. Each of the five clients comes ONCE in a save, so the most it can ever pay is 5 × 240 = 1,200 (750 with tickets): nothing repeats.
-  **Not true yet:** sending somebody to Avenue J for free costs her nothing. That is the greedy road, and it only gets its price with slice 3. No sim in the benchmark yet for the same reason.
+  What comes after is in it too (`rules.js › simulate`, benchmark group `vanish`): careful +139 a client, careless +19, greedy −30. The hourly figure in the benchmark uses 9 minutes a client, an estimate nobody has measured.
 - **See it:** `&enable=…gone,vanish`, `ctx.vanish.debug.send("hum")` (a client writes), `.at("hum", "scene")` + `.enter()` (straight upstairs), `.F.holy = false`. For the trailer: `Room.X.vf` (yaw, pitch, `snap()`).
 - **For the store notes:** "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
 - **What's new, when the coordinator picks the day:** "They say Lulu makes people disappear. (It was one couch.) Watch your messages, and bring a camera."
-- **Left:** the client who books Tel Aviv · somebody writes home · a refund · making two people up · too many in one city, the marshals, the front page · connect / Ima / Shmooze lines · the sim.
+
+## Slice 3: what comes after (`after.js`)
+- For five played days a file may come back, one at a time: he books a vacation in the very town (`trip`), he buys an umbrella from a mustache he knows (`seen`, Avenue J), a third one in the same town and somebody writes home (`card`).
+- At the corner: the truth (they phone, two people speak again, 40 "for the shock"), a lie (even odds; caught = half back), the money back. Over there: warn them and they move. Nothing for two played days: he finds out, all of it back (+ 30 for the umbrellas), the front page (`ctx.scandal`).
+- The talk of the town: `connect/tales.js` › `vanished`, `vanishedPeace`.
+- **Left:** the part for two (one stages, one takes the picture) · the marshals (their file is about crossing a state line; nothing here does) · Ima writing by herself.

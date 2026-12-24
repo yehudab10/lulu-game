@@ -66,6 +66,7 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as VAN from "../3d/js/features/vanish/rules.js";
 import * as ILB from "../3d/js/features/ilbeach/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RENTAL from "../3d/js/features/rental/rules.js";
@@ -412,6 +413,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
             three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
+        // 🧳 gone, and very happy (roadmap 113; vanish/rules.js › PLAYERS): each of the five clients comes once in a save, ~9 min of her hands each (an estimate, not measured); the ticket, the refunds, "for the shock" in it
+        for (const [w, k] of [["excellent", "careful"], ["lazy", "careless"], ["crooked", "greedy"]]) { let q = 7, mins = 9; row("vanish", `makes five people disappear: ${k} (each once in a save)`, w, VAN.simulate(k, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647) * 60 / mins, 0, mins, "the client finds out, and wants it back", "sim:vanish/rules.PLAYERS"); }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s
         //  each by their own timers, and the way there), ten people who come back, opening and closing it: an estimate, not a stopwatch
