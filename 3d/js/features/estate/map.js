@@ -72,10 +72,8 @@ export const MAP = {
     vanish: { dies: { job: "offer", trouble: "trouble" }, rest: "hers", say: "A man with a collar waited at a corner. Then he heard, and took his hat off, and went home and TALKED to his partner." },          // (who she's sent away and a job she's in the middle of: hers, it waits)
     insure: { dies: { job: "pol claims", bad: "file", trouble: "fake" }, say: "Every policy she had ended at noon. The one ON her began." },
     weave: { dies: { name: "looks boss", trouble: "name addr ask", bad: "cold", debt: "owes" }, estate: { book: "one" }, has: "book", say: "Her profile is still up. It has more visitors than when she wrote in it." },
-    missing: { dies: { trouble: "sus" }, rest: "world", say: "They took her name off the board and put her picture on it." },
-    vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
-    kugel: { rest: "hers", say: "Her table at the kugel place is still held. The man who hums set it for a gentleman with a mustache. He didn't ask." },
+    kugel: { rest: "hers", say: "The kugel place has a new customer, a gentleman with a mustache. He ordered what she always orders. The man who hums didn't ask." },
     oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
@@ -89,8 +87,6 @@ export const MAP = {
     coney: H, coneypark: H, comedy: H, cinema: H, broadway: H, dinner: H, foot: H, parking: H, parkingFriends: H, heistPub: W, bankjob: H, storefrontsBack: H, hotelGates: H, airport: H, airport3: H, coach: H,
     community: H, family: H, purposeGifts: H, purposeKitchen: H, purposeAsks: H, purposeSimcha: H, perks: H, goodfor: H, carcare: H, cars: H, seasons: H, exits: H, sherut: H, dealers: H, shops3: { rest: "hers", say: "A punch card with nine holes. Nobody took it. They should have." },
     timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
-    // (the dark stories of 2026-12-24: hers until ci/latelulu has gone through them one by one)
-    kugel: H, oneinch: H, hands: H,
     // ── the world's, the game's: clocks, settings, what was read ──
     arrivals: W, atmos: W, cameosInsurance: W, animals: W, blocktalk: W, broadwayKnown: W, earn: W, gone: W, heistFoot: W, heistSnatch: W, home: W, househours: W, market: W, netping: W, onegameBus: W, pins: W, shops: W, shopsChop: W,
     soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W,
