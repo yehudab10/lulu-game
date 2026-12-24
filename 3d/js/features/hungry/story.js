@@ -58,7 +58,7 @@ function hands(rt, B) {
 function build(rt) {
     if (!S.cur) return; const B = rt.data.hg = { rt, step: S.cur.step, phase: "", trash: [], sp: null, van: null, bibbed: S.cur.step !== "arrive", get fast() { return HG.fast; }, get test() { return HG.test; } }; HG.rt = rt;
     const T = B.T = buildRoom(rt), gone = S.cur.gone.map(g => g.id); cast(rt, B, gone);
-    for (const g of S.cur.gone) { const c = byId(g.id); T.behind(c); T.candle(g.id, false); T.place(g.id, false); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
+    for (const g of S.cur.gone) { const c = byId(g.id); T.behind(c); T.candle(g.id, false, false); T.place(g.id, false); T.chair(g.id, { s: 0 }); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
     T.doors(0); hots(rt, B); const X = B.X = hands(rt, B); rt.askLeave = () => leaveAsk(rt, B, X); try { A.setMusicMuffle(0.72); } catch (e) { /* no sound */ }
     if (B.step === "arrive") { rt.lulu.obj.position.set(0, 0, -13.0); T.doors(1); } else { rt.lulu.obj.position.set(0, 0, -9.8); }
     rt.hintFirst = false; rt.lock = true; rt.timers.push({ once: true, t: HG.fast ? 0.05 : 0.35, gate: false, fn: () => run(X).catch(e => fail("story", e)) });
@@ -87,8 +87,8 @@ async function excused(X, id, how, o = {}) {
     const { rt, B, film } = X, T = B.T, q = B.Q.get(id), c = byId(id); T.look = 1; try { A.setMusic(""); } catch (e) { /* quiet already */ } film.shot(o.see || seeThem(B, q), { rate: 3 }); for (const p of B.Q.values()) if (p !== q) p.p.lookAt(q.p.obj.position.x, q.p.obj.position.z, 12);
     await X.house(fill(L.thanks, { who: c.name })); await vanish(rt, B, q, how, { film, wait: s => X.wait(s), seated: !!o.seated, line: c.out, fast: B.fast }); X.ok();
     S.cur.gone.push({ id, how, at: B.step }); S.cur.trust[id] = 0; note("gone", { id, how }); saveSoon(); T.behind(c); emit("hungry:gone", { id, how, name: c.name });
-    // the plate is cleared, the candle put out
-    if (o.seated) { film.shot((r, tall) => { const p = T.bowlPos(id), s = Math.sign(p.x); return { eye: [p.x - s * (tall ? 1.5 : 1.7), 1.75, p.z - 1.3], look: [p.x + s * 0.4, 0.8, p.z], fov: tall ? 58 : 46 }; }, { rate: 3 }); await X.wait(1.0); T.candle(id, false); noise(0.3, 0.09, 3000); await X.wait(0.9); T.place(id, false); tone(1250, 0.2, "triangle", 0.06, 1200); await X.wait(0.7); T.chair(id); } else { T.candle(id, false); T.place(id, false); }
+    // their place is cleared, all of it (docs/next/DARK.md, the lines: nothing is kept for somebody who's gone)
+    if (o.seated) { film.shot((r, tall) => { const p = T.bowlPos(id), s = Math.sign(p.x); return { eye: [p.x - s * (tall ? 1.5 : 1.7), 1.75, p.z - 1.3], look: [p.x + s * 0.4, 0.8, p.z], fov: tall ? 58 : 46 }; }, { rate: 3 }); await X.wait(1.0); T.place(id, false); T.candle(id, false, false); tone(1250, 0.2, "triangle", 0.06, 1200); await X.wait(0.7); } else { T.candle(id, false, false); T.place(id, false); }
     const near = alive(B).filter(i => i !== "nochum").sort((a, b) => dz(B, a, q) - dz(B, b, q)), a = near[S.cur.gone.length % 3], b = near[3] || near[near.length - 1]; film.shot(o.after || tableShot, { rate: 1.6 }); X.bub(a, (c.key === "npcWoman" ? L.hushHer : L.hush)[S.cur.gone.length % 4], 2.6); await X.wait(2.3); if (b) X.bub(b, byId(b).miss || "…", 3.0); await X.wait(2.6); T.look = 0; try { A.setMusic("../story-relax.mp3"); } catch (e) { /* */ }
 }
 const dz = (B, id, q) => Math.abs(seatOf(id).z - seatOf(q.cid).z) + (Math.sign(seatOf(id).x) === Math.sign(seatOf(q.cid).x) ? 0 : 0.5);

@@ -225,6 +225,21 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
 
+- **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.
+
+## 🩺💤 Dr. Lulu and the sleeping boss (roadmap 115)
+
+Nothing of a new kind. **Dr. Lulu, no license**: a comedy shop where the player reshapes cartoon faces (chin, ears, eyebrows, cheeks, hair, smile) by hand as if they were modelling clay; no medical procedure, tool or claim is shown.
+**The boss won't wake up**: a comedy scene where the player moves the arms of a boss who fell asleep by himself and speaks for him in a business meeting; no substance is involved and nobody is harmed.
+
 ## 🍽️ A dinner called Seconds (roadmap 114)
 
 One plain sentence for the notes: "A cartoon dinner-party story for adults: strangers who owe money play polite table games in a mansion, losers disappear in silly ways (a silver dome, a rolled-up carpet) and turn out to be fine; nobody is hurt, there is no violence and no betting."
+
+## 🧳 Gone, and very happy (roadmap 113)
+
+One plain sentence for the notes: "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
+
+## ☂️ Nebech Mutual, window 2 (roadmap 112)
+
+One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."

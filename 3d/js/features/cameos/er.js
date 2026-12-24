@@ -528,7 +528,7 @@ async function care(e, opt, alive) {
     else if (opt.gift === "pepper") { shared.update(s => { s.pepperSpray = (s.pepperSpray || 0) + 1; }); gift = "🌶️ +1 pepper spray"; }
     if (gift) emit("cameos:gift", { id: opt.gift });
     e.result = { bill, paid, claim, claimMsg, heartGain, hearts, complication, gift, discount: e.discount, opt };
-    if (paid) { A.sfxBump(); H.toast(`🧾 −${paid} 💰 medical bill`, "red"); }
+    if (paid) { A.sfxBump(); H.toast(`🧾 −${paid} 💰 medical bill`, "red"); emit("er:paid", { paid, reason: e.reason || "" }); }
     updateChips(e);
     e.speaker = "tammy";
     await say("Nurse Tammy", e.tammyCare, TAMMY);
