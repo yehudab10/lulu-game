@@ -23,7 +23,7 @@ import { stack } from "./stack.js";
 import { breathe } from "./breathe.js";
 
 const DOOR = { x: 0, z: -3.1 }, W = 8.4, D = 6.6, HT = 3.1;
-export const ROOM = "evilroom", CUR = { id: "cure" };
+export const ROOM = "evilroom", CUR = { id: "cure", visit: null };
 function kit() { const g = new THREE.Group(); g.name = "EvilRoomKit"; for (const [n, z] of [["Spot_door", DOOR.z], ["Spot_lulu", DOOR.z + 1.0]]) { const o = new THREE.Object3D(); o.name = n; o.position.set(DOOR.x, 0, z); g.add(o); } return g; }
 models.evil_roomkit = models.evil_roomkit || kit();
 const shade = (hex, f) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, f); return "#" + c.getHexString(); };
@@ -102,7 +102,7 @@ function restock(rt) {
     const Ds = dresser(rt), n = (rt.built || []).length, c = rt.cols.length; (SCHEMES[d.evil].dress || DRESS[d.evil])(Ds, d.r, d.r.greed, SCHEMES[d.evil].pal[2]); Ds.finish(); d.wares = { meshes: rt.built.slice(n), cols: rt.cols.slice(c) };
 }
 function build(rt) {
-    const id = CUR.id, X = SCHEMES[id], r = S.runs[id] || R.blank(id, "x"), [wall, wood, acc] = X.pal, Dz = dresser(rt), d = rt.data;
+    const id = CUR.id, X = SCHEMES[id], r = (!CUR.visit && S.runs[id]) || Object.assign(R.blank(id, "x"), CUR.visit ? { greed: CUR.visit.greed || 2 } : {}), [wall, wood, acc] = X.pal, Dz = dresser(rt), d = rt.data;
     d.evil = id; d.r = r;
     rt.bounds = { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 }; rt.cols.length = 0;
     const col = (n, x0, x1, z0, z1) => rt.cols.push({ id: n, x0, x1, z0, z1, on: true });
@@ -153,6 +153,8 @@ function build(rt) {
     rt.hot({ id: "evilDial", x: W / 2 - 0.7, z: DIAL.z - 0.8, r: 0.95, label: () => `Turn the dial · ${WORDS[d.r.greed % 5].toLowerCase()}`, action: q => turnDial(q, id) });
     rt.hot({ id: "evilHorn", x: -3.0, z: -1.5, r: 0.9, label: "Play the company song", action: q => song(q, X) });
     rt.hot({ id: "evilTerms", x: -3.6, z: 0.25, r: 0.75, label: "Read the terms", action: q => { q.bubble(pick(["\"You are now a member.\" Of WHAT?", "It gets smaller. And smaller. The last line's just a dot. The dot costs three coins.", "I wrote this. I can't read it. That's how you know it's legal."]), q.lulu.obj, 3.4); } });
+    d.visit = CUR.visit;
+    if (d.visit) rt.hots.length = 0;          // (a friend's shop: her till, her dial, her troubles)
     if (X.build) X.build(rt, r, { Dz: dresser(rt), tell, restock });
     else if (INDOORS[id]) rt.hot({ id: "evilWork", x: INDOORS[id][0], z: INDOORS[id][1], r: 0.95, label: X.work.label, action: q => indoors(q, id, tell) });
     else if (id !== "cure") rt.hot({ id: "evilWork", x: 2.7, z: 0.35, r: 0.85, label: X.work.label, action: q => goWork(q, id, tell) });
@@ -261,14 +263,14 @@ export const DEF = defineInterior({
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 }, cam: { dist: 6.4, height: 4.0 },
     build(rt) {
         // (whichever door she's at: walked in without a press, the engine asks here first)
-        const F = ctx.evil.debug.front, open = ctx.evil.running(); if (F && ctx.foot && ctx.foot.pos) { const b = open.slice().sort((a, c) => F.dist(a) - F.dist(c))[0]; if (b && F.dist(b) < 12) CUR.id = b; }
-        if (!S.runs[CUR.id] && open.length) CUR.id = open[0];
+        const F = ctx.evil.debug.front, open = ctx.evil.running(); if (!CUR.visit && F && ctx.foot && ctx.foot.pos) { const b = open.slice().sort((a, c) => F.dist(a) - F.dist(c))[0]; if (b && F.dist(b) < 12) CUR.id = b; }
+        if (!CUR.visit && !S.runs[CUR.id] && open.length) CUR.id = open[0];
         const X = SCHEMES[CUR.id]; DEF.name = DEF.short = X.name; DEF.title = `${X.emoji} ${X.name.toUpperCase()}`; build(rt);
     },
     tick(rt, dt) {
         const d = rt.data; if (d.turn) d.turn(dt); if (d.goose) d.goose.tick(dt); if (d.own) d.own(dt);
         const c = rt.byId.cust; if (c && d.r) c.p.obj.visible = !rt.mode && d.r.stock > 0;
-        if (d.r && !S.runs[d.evil] && !rt.busy && !rt.leaving && !ctx.dialogOpen && !d.over) { d.over = true; rt.leave(); }      // (it ended while she was in here)
+        if (d.r && !d.visit && !S.runs[d.evil] && !rt.busy && !rt.leaving && !ctx.dialogOpen && !d.over) { d.over = true; rt.leave(); }      // (it ended while she was in here)
     },
 });
 ctx.evil.debug.room = { CUR, DEF, ROOM, live };

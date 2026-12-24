@@ -26,12 +26,12 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function dice(S) { let x = ((S.seed | 0) ^ Math.imul(S.n = (S.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 export const h01 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", boss: "", paid: 0 });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", boss: "", nud: "", paid: 0 });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = obj(s) ? s : {};
     for (const k of ["t", "n", "hall", "addrs", "helped", "cold", "owes"]) b[k] = Math.max(0, num(o[k])); b.seed = num(o.seed, b.seed) | 0; b.asked = num(o.asked, -1e9);
-    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.paid = Math.max(0, num(o.paid));
+    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.nud = str(o.nud, 12); b.paid = Math.max(0, num(o.paid));
     if (obj(o.looks)) for (const k of Object.keys(o.looks).slice(-T.looks)) { const r = o.looks[k]; if (obj(r)) b.looks[str(k, 40)] = { n: clamp(num(r.n, 1), 1, 99), t: clamp(num(r.t), 0, b.t), fam: str(r.fam, 40), hit: r.hit ? 1 : 0 }; }
     if (obj(o.meet) && o.meet.id) b.meet = { id: str(o.meet.id, 20), t: num(o.meet.t), v: str(o.meet.v, 20) };
     if (obj(o.done)) for (const k of Object.keys(o.done).slice(-40)) b.done[k] = num(o.done[k]);
@@ -58,7 +58,7 @@ export const looked = (S, key) => { const r = S.looks[key]; return r && S.t - r.
 // ── the Back Pages ── rows: [{ id, bait, when }] that may run now → the ones on the page. The same page for a whole played day; whatever she has answered moves to the back.
 export function page(S, rows, evidence = 0) {
     const day = Math.floor(S.t / T.turn), rank = r => (r.first ? -9 : 0) + (S.done[r.id] != null ? 2 + S.done[r.id] / 1e7 : 0) + h01(`${S.seed}:${day}:${r.id}`), sort = L => L.slice().sort((a, b) => rank(a) - rank(b));
-    const bait = evidence >= T.baitFrom ? sort(rows.filter(r => r.bait)).slice(0, 1) : [], L = sort(rows.filter(r => !r.bait)).slice(0, T.ads - bait.length).concat(bait);
+    const bait = evidence >= T.baitFrom ? sort(rows.filter(r => r.bait)).slice(0, 1) : [], all = sort(rows.filter(r => !r.bait)), dark = all.filter(r => r.dark && !r.first).slice(0, 1), L = all.filter(r => r.first || !r.dark || dark.includes(r)).slice(0, T.ads - bait.length).concat(bait);          // (one crooked ad beside the names and the bait: the rest are only odd)
     return L.sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || h01(day + a.id) - h01(day + b.id));
 }
 
@@ -84,12 +84,6 @@ export function warned(S, r = dice(S)) { S.flower = null; S.owes = 1; return r <
 
 // ── the other book ── a played day: → "" | "found"
 export const bookDay = (S, r = dice(S)) => (S.book === "flour" && r < T.book.find ? "found" : "");
-
-/** COMBINATIONS (golden rule 5): does the flower make the odd jobs free? h hours of odd jobs, played well, a sensible raid's cost, with and without the flower. rate: coins an hour the jobs make · grow: evidence an hour · raid: what one costs. → [without, with] coins */
-export function combo({ hours = 60, rate, grow, raid, line = 6 }) {
-    const run = flower => { let c = 0, ev = 0, off = 0, helped = 0; for (let m = 0; m < hours * 60; m++) { if (m < off) { ev = Math.max(0, ev - 0.02); continue; } c += rate / 60; ev += grow / 60; if (ev >= line) { if (flower && Math.pow(0.8, helped) > 0.35) { helped++; ev *= 0.5; off = m + T.cold / 60; } else { c -= raid; ev = 0; off = m + 30; } } } return c; };
-    return [run(false), run(true)];
-}
 
 /** The card on the roller: it wants to turn (st: { t, a, v, wob, seed }), she pushes against it, -1…1. */
 export const PRESS = { len: 6.4, fall: 1.3, wind: 1.5, push: 3.4, damp: 2.6, max: 0.85, free: 0.12 };

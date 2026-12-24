@@ -35,7 +35,8 @@ export const fmt = n => Math.round(n).toLocaleString("en-US");
 export const fill = (t, v = {}) => String(t || "").replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
 export const holy = () => (EV.force.holy != null ? EV.force.holy : (() => { try { return holyNow(); } catch (e) { return false; } })());
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
-const inGame = () => { try { return !!(ctx.party && ctx.party.active); } catch (e) { return false; } };
+// (a group's GAME: a race, a trip. Friends out in the open world together each have their own shop: DARK.md › one world)
+const inGame = () => { try { return !!(ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming)); } catch (e) { return false; } };
 /** Hers alone (golden rule 11's exception): off in a group's game, like the landlady's tenants. */
 export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !inGame() && !(ctx.G && ctx.G.tutorial);
 export const inTown = () => live() && !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);

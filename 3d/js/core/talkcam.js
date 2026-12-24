@@ -703,7 +703,7 @@ function run(env, camera, dt) {
         const camA = Math.atan2(C.x - A.x, C.z - A.z), camB = Math.atan2(C.x - B.x, C.z - B.z);
         turn(env.lulu, toB + clamp(wrapAngle(camA - toB), -TALK.cheat, TALK.cheat), fw);
         const PQ = S.partner, pose = PQ && PQ.pose;
-        if (!(pose && (pose.sit || pose.lie))) turn(objOf(PQ), toA + clamp(wrapAngle(camB - toA), -TALK.cheat, TALK.cheat), fw);
+        if (!(pose && (pose.sit || pose.lie))) { const c = TALK.cheat + ((PQ && PQ.cheat) || 0); turn(objOf(PQ), toA + clamp(wrapAngle(camB - toA), -c, c), fw); }      // (person.cheat: rad more, for somebody whose face is the point: drlulu/walkers.js)
         // (an instanced crowd figure: it turns itself — its spot's face(x, z) — toward the same cheated heading)
         if (PQ && PQ.spot && PQ.face && want) { const y = toA + clamp(wrapAngle(camB - toA), -TALK.cheat - TALK.cheatSpot, TALK.cheat + TALK.cheatSpot); try { PQ.face(B.x + Math.sin(y) * 2, B.z + Math.cos(y) * 2); } catch (e) { /* gone */ } }
     }
