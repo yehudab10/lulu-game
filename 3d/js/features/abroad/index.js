@@ -102,7 +102,9 @@ on("boot", () => {
     er.admit = function (reason) { if (region.abroad && !dina()) return medic(reason); return orig.apply(this, arguments); };
     er.admit.__abroad = true;
 });
-/** Trouble abroad is ONE rule: caught → home on the next flight, the return ticket forfeited (no second court system). */
+/** 🚓 ci/il-trouble: trouble abroad ends at the station on Yaffo (features/iltrouble › caught); the flight home, the return ticket
+ *  forfeited, is the LAST resort — the station's own, or everybody's while that feature is off. */
+export function trouble(o = {}) { return region.abroad ? (ctx.iltrouble && ctx.iltrouble.caught && ctx.iltrouble.caught(o)) || deport(o.what || "law") : false; }
 function deport(why = "law") {
     if (!region.abroad) return false;
     const f = TK.deport();
@@ -121,8 +123,8 @@ hook("runStart", (G, opts) => {
     if (ctx.party && ctx.party.active) return;
     G.introStart = () => startAbroad();
 }, -120);
-// caught abroad → the next flight home
-on("law:arrest", () => { if (region.abroad) setTimeout(() => deport("law"), 0); });
+// caught abroad → the station (trouble() above)
+on("law:arrest", e => { if (region.abroad) setTimeout(() => trouble({ what: String(((e && e.charges) || []).slice(0, 2).join(" and ") || "running from a policeman").toLowerCase() }), 0); });
 // she crossed the ocean: a 🎉 group stays on its side (the party room is per region — features/party/net.js)
 on("region", e => {
     try { if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
@@ -236,7 +238,7 @@ ctx.abroad = {
     get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
     passport: () => TK.passport(),
     onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
-    landed, startAbroad, deport,
+    landed, startAbroad, deport, trouble,
     /** 🛫 THE ONE WAY ONTO A PLANE (bridge.js; JFK's gate 18, Ben Gurion's C4 — business / the private jet reuse it): from a gate
      *  room `rt`, she walks `o.walk` ([[x, z]…]: the podium → the door), then down the jet bridge; at the plane's door `o.next()`
      *  runs behind the travel card (e.g. () => enterRoom("tkaCabin")). o: { f (the flight), seat, walk, next, line, sub, door }.
@@ -256,7 +258,7 @@ ctx.abroad = {
     sherut,
     /** Where she sleeps abroad (ci/ilhotel): fn(at — the destination id she's in, card — the black card's words or null) →
      *  true when it started her run in its bed (it shows the card itself); anything else = the destination's start. */
-    addBed(fn) { if (typeof fn === "function" && !BEDS.includes(fn)) BEDS.push(fn); },
+    addBed(fn, first = false) { if (typeof fn === "function" && !BEDS.includes(fn)) { if (first) BEDS.unshift(fn); else BEDS.push(fn); } },
     /** features/bank (card points): can her economy ticket go up to business now? (booked / checked in, before boarding) */
     canUpgrade() { if (!S.ticket || S.ticket.cls !== "economy") return false; const p = TK.status().phase; return p !== "none" && p !== "open" && p !== "boarded" && p !== "missed"; },
     /** …and do it (both legs, no coins either way). → true when it went up */
