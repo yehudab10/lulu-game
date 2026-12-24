@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "806a35daaddf2eb1",
+ "key": "c5937d54f6a01905",
  "builds": [
   {
-   "at": 1798152280472,
+   "at": 1798152377361,
    "files": [
     "core-kept.11384e2854.js",
     "spatial.1cc7f7df52.js",
@@ -112,7 +112,7 @@
     "jewels-box.1a1570979e.js",
     "ipo-rules.ed7e66b2d6.js",
     "feds-marshals.75e5997f3f.js",
-    "connect-tales.c7adf844d9.js",
+    "connect-tales.b81ba132bd.js",
     "richcrime-data.62fa45039d.js",
     "bigidea-people.f73be2d726.js",
     "bigidea-fronts.d2fa67a94c.js",
@@ -124,15 +124,16 @@
     "gallery-paint.16a4e2cadc.js",
     "gallery-street.17fb2327cd.js",
     "latelulu-counter.4eece406db.js",
-    "bugreport-index.10742b3725.js",
+    "bugreport-index.a7f25f152c.js",
     "ilbeach-rules.859dc525f3.js",
     "evil-stack.e8920b9b9c.js",
     "wrecks-room.aa83bb8f83.js",
     "kugel-index.fc377a2c18.js",
     "outwork-boat.8914f2ed30.js",
     "landlady-rules.15d33e1b37.js",
-    "hungry-people.0813b8533c.js",
-    "bigjobs-printer.32fd6b5578.js",
+    "hungry-people.ecc840e5bc.js",
+    "hungry-friends.c7e2c55721.js",
+    "bigjobs-printer.d89320906c.js",
     "bigshot-state.77fc698426.js",
     "misrad-lines.d0d1ef8b49.js",
     "hands-moments.57b7ef5896.js",
@@ -142,8 +143,8 @@
     "net.c925bbbf63.js",
     "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
-    "main.a97386ac22.js",
-    "pieces.6852d47bed.js"
+    "pieces.6852d47bed.js",
+    "main.a97386ac22.js"
    ]
   },
   {
