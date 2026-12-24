@@ -23,7 +23,8 @@ const chairGone = async V => { if (!V.seated) return; const k = { y: 0 }; tone(1
 /** Out of the chair, away from the table. */
 async function up(V) { if (!V.seated) return; await back(V, 0.7); V.seated = false; V.q.pose = {}; V.q.stunt = true; V.q.p.obj.position.y = 0; V.seated = true; await chairGone(V); V.seated = false; }
 /** They walk there by themselves, round the table. */
-async function walkTo(V, x, z) { await up(V); const o = V.q.p.obj.position, side = o.x < 0 ? -2.7 : 2.7, P = []; if (o.z > -0.5) P.push([side, o.z], [side, -0.9]); P.push([x, z]); await send(V.B, V.q, P, 2.6); V.q.stunt = true; V.at.x = x; V.at.z = z; }
+async function walkTo(V, x, z) { await up(V); const o = V.q.p.obj.position, side = o.x < 0 ? -2.7 : 2.7, P = []; if (V.cam) { const d = Math.hypot(x - o.x, z - o.z); if (d > 3) { o.x = x + (o.x - x) / d * 2.4; o.z = z + (o.z - z) / d * 2.4; } }          // (the picture is already where they're going: nobody watches a wall)
+     if (o.z > -0.5) P.push([side, o.z], [side, -0.9]); P.push([x, z]); await send(V.B, V.q, P, 2.6); V.q.stunt = true; V.at.x = x; V.at.z = z; }
 /** …and into the wall there (s: which wall). */
 async function walkIn(V, x, z, s) { const c0 = V.cam; if (!c0) V.cam = tall => ({ eye: [x - s * 4.0, 2.4, z - 3.0], look: [x, 1.1, z], fov: tall ? 62 : 48 }); await walkTo(V, x - s * 0.9, z); V.q.p.act("look"); if (V.line) V.say(V.line, 1.5); await V.wait(1.0); await send(V.B, V.q, [[x + s * 0.7, z]], 1.5); gone(V); }
 /** Something flat against a side wall, facing the room: draw(bag, width, height) stands on the floor. */

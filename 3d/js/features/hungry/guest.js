@@ -17,14 +17,14 @@ import { alive, sitAt } from "./people.js";
 import { vanish } from "./vanish.js";
 import { S, settleUp, heat, note } from "./state.js";
 
-const Y = 2.45, GZ = RM.glass, HER = { x: 1.9, z: GZ + 0.36 }, fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)), pick = a => a[Math.floor(Math.random() * a.length)], row = id => CAST2.find(c => c.id === id);
-/** From behind her shoulder, down through the glass. */
-const down = (r, tall) => (tall ? { eye: [3.1, Y + 2.15, GZ + 0.95], look: [0.35, 0.9, 5.2], fov: 66 } : { eye: [3.5, Y + 1.95, GZ + 0.95], look: [0.3, 0.9, 5.0], fov: 52 }), beside = (r, tall) => ({ eye: [-0.9, Y + 1.7, GZ + 0.34], look: [2.3, Y + 1.15, GZ + 0.55], fov: tall ? 66 : 50 });
+const Y = 2.45, GZ = RM.glass, HER = { x: 1.66, z: GZ + 0.36 }, fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)), pick = a => a[Math.floor(Math.random() * a.length)], row = id => CAST2.find(c => c.id === id);
+/** Down through the glass · the two of them from outside, with the whole dinner behind them. */
+const down = (r, tall) => (tall ? { eye: [0.75, Y + 2.0, GZ + 0.8], look: [0.05, 0.75, 4.4], fov: 60 } : { eye: [0.75, Y + 1.75, GZ + 0.85], look: [0.25, 0.8, 4.6], fov: 50 }), beside = (r, tall) => (tall ? { eye: [2.25, Y + 1.75, GZ - 3.3], look: [2.4, Y + 1.05, GZ + 0.6], fov: 56 } : { eye: [2.1, Y + 1.6, GZ - 2.7], look: [2.2, Y + 1.12, GZ + 0.6], fov: 44 });
 
 async function scene(X) {
     const { rt, B } = X, T = B.T; X.film.pad = 6; B.bibbed = false; await X.cut(() => {
         T.length(moveUp(alive(B))); for (const id of alive(B)) { T.chair(id); T.place(id, true); T.soup(id, 0.7); T.candle(id, true); sitAt(B, id); } T.chair("lulu", { s: 0 }); T.place("lulu", false); T.candle("lulu", false, false); T.over(3.2); T.mood(0.95); T.near = 1; T.gala.intensity = 26; B.swain.p.obj.position.set(2.6, 0, 7.4); B.swain.p.obj.rotation.y = -2.4;
-        rt.lock = true; rt.luluPose = null; rt.lulu.obj.rotation.y = Math.PI + 0.25; rt.lulu.obj.position.set(HER.x, Y, HER.z); rt.def.luluPost = r => { if (B.phase === "up") r.lulu.obj.position.set(HER.x, Y, HER.z); }; B.phase = "up"; if (!B.lady) { const w = B.lady = rt.person("hg:pearls", "npcWoman", { x: HER.x + 1.0, z: HER.z + 0.05, ry: Math.PI - 0.5 }, { name: L.van.name, colors: { Top: "#4A148C", Bottom: "#4A148C", Hair: "#EDEAE4" }, y: Y, collide: false, faceLulu: false }); const b = new Bag(); for (let i = 0; i < 12; i++) b.ball("#FFF8EA", Math.sin(i * 0.5236) * 0.125, 1.33 - Math.cos(i * 0.5236) * 0.03, 0.03 + Math.cos(i * 0.5236) * 0.13, 0.024, { seg: 7 }); (w.p.limbs.Body || w.p.obj).add(b.mesh(T.own)); }
+        rt.lock = true; rt.luluPose = null; rt.lulu.obj.rotation.y = Math.PI + 0.25; rt.lulu.obj.position.set(HER.x, Y, HER.z); rt.def.luluPost = r => { if (B.phase === "up") r.lulu.obj.position.set(HER.x, Y, HER.z); }; B.phase = "up"; if (!B.lady) { const w = B.lady = rt.person("hg:pearls", "npcWoman", { x: HER.x + 1.16, z: HER.z + 0.05, ry: Math.PI - 0.5 }, { name: L.van.name, colors: { Top: "#4A148C", Bottom: "#4A148C", Hair: "#EDEAE4" }, y: Y, collide: false, faceLulu: false }); const b = new Bag(); for (let i = 0; i < 12; i++) b.ball("#FFF8EA", Math.sin(i * 0.5236) * 0.125, 1.33 - Math.cos(i * 0.5236) * 0.03, 0.03 + Math.cos(i * 0.5236) * 0.13, 0.024, { seg: 7 }); (w.p.limbs.Body || w.p.obj).add(b.mesh(T.own)); }
         X.film.shot(beside, { inS: 0.01, hard: true, rate: 2 });
     });
 }
