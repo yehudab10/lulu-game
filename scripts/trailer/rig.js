@@ -24,7 +24,7 @@ function installEar({ sr, len, seed }) {
   window.__seed = n => { a = n | 0; };
   const ac = new OfflineAudioContext(2, Math.ceil(sr * len), sr); let t = 0.02;
   Object.defineProperty(ac, "state", { get: () => "running" }); Object.defineProperty(ac, "currentTime", { get: () => t });
-  ac.resume = async () => { }; ac.suspend = async () => { }; window.__lulu3dAC = ac; window.__at = x => { t = x; };
+  ac.resume = async () => { }; ac.suspend = async () => { }; window.__lulu3dAC = ac; window.__earAt = x => { t = x; };
   const P = AudioScheduledSourceNode.prototype, s0 = P.start, B = AudioBufferSourceNode.prototype, b0 = B.start, e0 = P.stop;
   P.start = function (...x) { return s0.apply(this, x.length ? x : [t]); };
   B.start = function (...x) { return b0.apply(this, x.length ? x : [t]); };
@@ -127,7 +127,7 @@ async function film(s, { dur, dir, every = 1, from = 0, sound = true }) {
   await s.page.screenshot({ type: "jpeg", quality: 30 });      // (the first one after a resize is slow)
   for (let i = 0; i < n; i++) {
     const draw = i >= from && i % every === 0;
-    await step(`(__at(${PRE} + ${i} / 30), __T.frame(1, 1000 / 30, ${draw}))`);
+    await step(`(__earAt(${PRE} + ${i} / 30), __T.frame(1, 1000 / 30, ${draw}))`);
     if (draw) { await s.page.screenshot({ type: "jpeg", quality: 96, path: path.join(dir, String(k++).padStart(5, "0") + ".jpg") }); await s.L(`__lulu3d.afterShot && __lulu3d.afterShot()`); }
     if (s.after) { const d = s.after; s.after = null; d(); }
     if (i === 30 || i === 1) console.log(`    ${path.basename(dir)}: frame ${i}/${n}, ${((Date.now() - t0) / 1000 / (i + 1)).toFixed(2)} s each`);

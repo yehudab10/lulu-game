@@ -48,6 +48,10 @@ const TITLES = {
   q12: { kind: "strip", text: "Buy a little fruit.", y: 0.88, yTall: 0.755 },
   q13: { kind: "strip", text: "Settle things calmly.", y: 0.88, yTall: 0.755 },
   q14: { kind: "strip", text: "Watch your speed.", y: 0.88, yTall: 0.755 },
+  q17: { kind: "strip", text: "Stop for lunch.", y: 0.88, yTall: 0.755 },
+  q18: { kind: "strip", text: "Take a day off.", y: 0.88, yTall: 0.755 },
+  q19: { kind: "strip", text: "Give way to others.", y: 0.88, yTall: 0.755 },
+  q20: { kind: "strip", text: "Mind the crosswalk.", y: 0.88, yTall: 0.755 },
   q16: { kind: "strip", text: "Meet new people.", y: 0.12, yTall: 0.2 },
   g1: { kind: "film", text: "YOU KNOW GTA.", tall: "YOU KNOW<br>GTA.", y: 0.5, yTall: 0.48 },
   g2: { kind: "film", text: "SHE BUILT AN EMPIRE.", tall: "SHE BUILT<br>AN EMPIRE.", y: 0.5, yTall: 0.48 },
@@ -167,6 +171,8 @@ const nobody = [
 // ── 😴 THE SLOW GAME, BIG: it bursts open, it apologises, it bursts open again — and midnight is the biggest hit ──
 const NY = { gamma: 1.45, gain: 1.25, sat: 1.12 }, ST = { gamma: 1.35, gain: 1.15, sat: 1.12 }, CO = { gamma: 1.22, gain: 1.06, sat: 1.02 }, SQ = { gamma: 1.12, gain: 1.05, sat: 1.05 }, FL = { gamma: 1.02, gain: 1.06, sat: 1.28 }, PU = { gamma: 1.2, gain: 1.08, sat: 1.08 }, RO = { gamma: 1.02, gain: 1.03, sat: 1.18 };
 const END = (sec, a = 0.75) => ({ shot: "away", from: 0.1, sec, snd: -10, words: [["logo", 0.05, 99], ["store", BAR * a, 99], ["visit", BAR * (a + 0.5), 99]], song: LAST - 2.5 * BAR });
+const DESERT = { gamma: 1.06, sat: 1.1 }, NYF = { gamma: 1.25, gain: 1.12, sat: 1.1 }, SHUK = { gamma: 1.25, gain: 1.1, sat: 1.12 };
+const FALSEEND = [pane("slow2", 0.2, 1.35, [["p5", 0.1, 9]], { stop: true, tiny: TUNE + 5.2, snd: -30 }), pane("slow1", 0.4, 1.55, [["p6", 0.05, 9]], { snd: -30, hush: 0.55 })];
 const bigslow = [
   pane("slow1", 0.1, 1.9, [["p1", 0.2, 9]], { tiny: TUNE }),
   pane("slow2", 0.55, 2.5, [["p2", 0.15, 9]]),
@@ -174,38 +180,30 @@ const bigslow = [
   pane("slow4", 0.2, 2.1, [["p4", 0.1, 9]], { hush: 0.7 }),
   { shot: "boom", from: 0, bars: 2.5, snd: 1, song: BOOM, burst: 0.3 },
   { shot: "pursuit", from: 0.4, bars: 1.5, snd: -5, words: [["q2", 0.1, 9]], grade: PU },
-  { shot: "coaster", from: 1.35, bars: 1, snd: 0, grade: CO },
-  { shot: "bank", from: 0.25, bars: 1.5, snd: -2, words: [["q3", 0.1, 9]] },
-  { shot: "stage", from: 0.1, bars: 0.75, snd: -4 },
-  { shot: "gala", from: 0.1, bars: 1.75, snd: -1, words: [["q1", 0.3, 9]] },
-  { shot: "shuk", from: 0.1, bars: 1.5, snd: 0, grade: { gamma: 1.25, gain: 1.1, sat: 1.12 }, words: [["q12", 0.1, 9]] },
-  { shot: "ride", from: 0.8, bars: 0.75, snd: 0 },
+  { shot: "coaster", from: 0.9, bars: 1.5, snd: 0, words: [["q1", 0.1, 9]], grade: CO },
+  { shot: "chairs", from: 0.3, bars: 1.75, snd: 0, words: [["q3", 0.1, 9]] },
+  { shot: "stage", from: 0.1, bars: 1, snd: -4 },
+  { shot: "camel", from: 0.4, bars: 1.75, snd: 0, words: [["q17", 0.1, 9]], grade: DESERT },
   { shot: "couch", from: 1.0, bars: 1.5, snd: -2, words: [["q5", 0.1, 9]] },
-  { shot: "isle", from: 1.0, bars: 1.25, snd: -2 },
+  { shot: "ride", from: 0.8, bars: 1, snd: 0 },
+  { shot: "float", from: 0.4, bars: 1.75, snd: 0, words: [["q18", 0.1, 9]] },
   { shot: "bird", from: 0.1, bars: 1.5, snd: 0, words: [["q9", 0.1, 9]] },
-  { shot: "nvan", from: 1.1, bars: 1.25, snd: -4, grade: { sat: 0.95, gamma: 1.3, gain: 1.08 } },
-  { shot: "qtrain", from: 0.1, bars: 0.75, snd: -4 },
-  { shot: "raid", from: 0.2, bars: 1.75, snd: 0, words: [["q16", 0.1, 9]] },
-  { shot: "nyc", from: 0.5, bars: 1.25, snd: -6, grade: NY },
+  { shot: "isle", from: 1.0, bars: 1.25, snd: -2 },
+  { shot: "knight", from: 0.4, bars: 1.5, snd: 0, words: [["q8", 0.05, 9]] },
+  { shot: "shuk", from: 0.1, bars: 1.5, snd: 0, grade: SHUK, words: [["q12", 0.1, 9]] },
+  { shot: "camels", from: 0.2, bars: 1.75, snd: -2, grade: DESERT, words: [["q19", 0.1, 9]] },
   { shot: "piano", from: 0.2, bars: 1.75, snd: 0, words: [["q6", 0.1, 9]] },
-  pane("slow2", 0.2, 1.35, [["p5", 0.1, 9]], { stop: true, tiny: TUNE + 5.2, snd: -30 }),
-  pane("slow1", 0.4, 1.55, [["p6", 0.05, 9]], { snd: -30, hush: 0.55 }),
-  { shot: "storm", from: 0.05, bars: 2, snd: -2, song: HIT, burst: 0.3, grade: ST, words: [["q11", 0.45, 9]] },
-  { shot: "jet", from: 0.8, bars: 1, snd: -4 },
-  { shot: "cabin", from: 0.8, bars: 0.75, snd: -2 },
-  { shot: "vault", from: 0.8, bars: 1, snd: 0 },
+  ...FALSEEND,
+  { shot: "storm", from: 0.05, bars: 2.25, snd: -2, song: HIT, burst: 0.3, grade: ST, words: [["q11", 0.45, 9]] },
   { shot: "hoops", from: 0.5, bars: 2, snd: -2, grade: RO, words: [["q14", 0.1, 9]] },
   { shot: "carts", from: 1.2, bars: 1.25, snd: -2, grade: RO },
-  { shot: "parade", from: 0.1, bars: 1.25, snd: 0 },
-  { shot: "gym", from: 1.6, bars: 1.25, snd: 0, words: [["q13", 0.05, 9]] },
-  { shot: "exchange", from: 1.6, bars: 0.75, snd: -2 },
-  { shot: "pickles", from: 0.75, bars: 1, snd: 0 },
-  { shot: "beach", from: 0.1, bars: 1, snd: -2 },
-  { shot: "yard", from: 0.4, bars: 1.25, snd: 0, words: [["q10", 0.05, 9]] },
-  { shot: "farm", from: 0.6, bars: 0.5, snd: 0 },
-  { shot: "knight", from: 0.4, bars: 1.25, snd: 0, words: [["q8", 0.05, 9]] },
-  { shot: "pent", from: 0.7, bars: 0.75, snd: 0, grade: { gamma: 1.15, gain: 1.06, sat: 1.1 } },
-  { shot: "boat", from: 0.3, bars: 1.5, snd: -3 },
+  { shot: "snow", from: 0.6, bars: 1.75, snd: 0, words: [["q10", 0.05, 9]] },
+  { shot: "parade", from: 0.1, bars: 1.5, snd: 0 },
+  { shot: "gym", from: 1.4, bars: 1.5, snd: 0, words: [["q13", 0.05, 9]] },
+  { shot: "sheep", from: 0.4, bars: 1.25, snd: 0, words: [["q20", 0.05, 9]] },
+  { shot: "qtrain", from: 0.1, bars: 1, snd: -4 },
+  { shot: "farm", from: 0.6, bars: 0.75, snd: 0 },
+  { shot: "beach", from: 0.1, bars: 1.25, snd: -2 },
   { shot: "fly", from: 0.2, bars: 2, snd: -2, grade: FL, words: [["q7", 0.4, 9]] },
   // a breath: three, two, one
   { shot: "ball", from: 0.33, sec: 2.97, snd: 4, stop: true, grade: SQ },
@@ -213,15 +211,17 @@ const bigslow = [
   pane("convoy", 0.3, 3.3, [["p2", 0.4, 9]], { stop: true, tiny: TUNE + 9.3, snd: -99 }),
   END(5.0),
 ];
-const slowkeep = (list, cutBars, drop) => list.filter((c, i) => !drop.includes(c.shot) || c.pane).map(c => c.shot in cutBars && !c.pane && !c.sec ? Object.assign({}, c, { bars: cutBars[c.shot] }) : c);
 // (the second half ends on the song's own dead stop, whatever is in it)
-const toStop = list => { const i = list.findIndex(c => c.shot === "storm"), j = list.findIndex(c => c.shot === "ball"); list[i] = Object.assign({}, list[i], { song: STOP - list.slice(i, j).reduce((n, c) => n + c.bars, 0) * BAR }); return list; };
-toStop(bigslow);
-const bigslowshort = toStop( slowkeep(bigslow, { boom: 2, pursuit: 1.25, bank: 1.25, gala: 1.5, couch: 1.25, bird: 1.25, piano: 1.25, storm: 1.75, hoops: 1.5, parade: 1, gym: 1, fly: 1.5 }, ["coaster", "stage", "shuk", "ride", "isle", "exchange", "beach", "knight", "farm", "pent", "yard", "boat", "nyc", "vault", "cabin", "pickles", "nvan", "qtrain", "raid", "carts"]));
-// ── 🎬 THE GAME NOBODY ASKED FOR, BIG ──
+const toStop = (list, from, to) => { const i = list.findIndex(c => c.shot === from), j = list.findIndex((c, n) => n > i && to(c)); list[i] = Object.assign({}, list[i], { song: STOP - list.slice(i, j).reduce((n, c) => n + c.bars, 0) * BAR }); return list; };
+toStop(bigslow, "storm", c => c.shot === "ball");
+/** A shorter cut: the panes, titles and the end card stay; want = the shots that stay, with their new length in bars. */
+const slowkeep = (list, want) => list.filter(c => c.pane || c.sec || want[c.shot]).map(c => c.pane || c.sec ? c : Object.assign({}, c, c.shot === "ball" ? {} : { bars: want[c.shot] }));
+const bigslowshort = toStop(slowkeep(bigslow, { boom: 2, pursuit: 1.25, coaster: 1.25, chairs: 1.5, camel: 1.5, couch: 1.25, float: 1.5, bird: 1.25, piano: 1.25, storm: 1.75, hoops: 1.5, snow: 1.25, gym: 1, fly: 1.5, ball: 2.5 }), "storm", c => c.shot === "ball");
+// ── 🎬 THE GAME NOBODY ASKED FOR, BIG: crime, power, family, the neighborhood. No picture of the slow game's is in it (the check is below) ──
 const said = { zoom: { tall: [1.25, 0.4, 0.38], wide: [1.3, 0.5, 0.45] } };
+const ENDNIGHT = sec => Object.assign(END(sec), { shot: "awaynight", grade: { gamma: 1.2, gain: 1.08, sat: 1.05 } });
 const bignobody = [
-  { shot: "nchase", from: 0.2, bars: 1.75, snd: -10, hit: 1, bed: 1, grade: { sat: 0.85, gamma: 1.08, gain: 0.92 } },
+  { shot: "nvan", from: 0.3, bars: 1.75, snd: -10, hit: 1, bed: 1, grade: { sat: 0.85, gamma: 1.25, gain: 1.05 } },
   card(1.25, [["g1", 0.05, 99]]),
   { shot: "nbank", from: 0.3, bars: 1.25, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.35, gain: 1.1 } },
   card(1, [["n2", 0.05, 99]]),
@@ -233,13 +233,13 @@ const bignobody = [
   card(0.85, [["n5", 0.05, 99]]),
   { shot: "closed", from: 0.3, sec: 2.8, snd: 4, zoom: { tall: [1.4, 0.44, 0.44], wide: [1.4, 0.44, 0.45] }, grade: { gamma: 1.45, gain: 1.12, sat: 0.9 }, hit: 0.7 },
   card(1, [["g2", 0.05, 99]]),
-  { shot: "exchange", from: 1.6, bars: 0.75, snd: -3, hit: 0.6, grade: NOIR },
+  { shot: "crane", from: 0.5, bars: 1, snd: -2, hit: 0.6, grade: NOIR },
   { shot: "jet", from: 0.8, bars: 0.75, snd: -4, hit: 0.6, grade: NOIR },
+  { shot: "tiara", from: 0.4, bars: 1, snd: -3, hit: 0.6, grade: { sat: 0.85 } },
   { shot: "pent", from: 0.7, bars: 0.75, snd: -3, hit: 0.6, grade: NOIR },
   { shot: "boat", from: 0.8, bars: 1, snd: -3, hit: 0.6, grade: NOIR },
-  { shot: "isle", from: 1.0, bars: 1, snd: -2, hit: 0.6, grade: NOIR },
   card(0.85, [["g3", 0.05, 99]]),
-  { shot: "bird", from: 0.1, bars: 1.5, snd: 3, hit: 1, grade: NOIR },
+  { shot: "speech", from: 0.3, sec: 3.2, snd: 0, hit: 1, grade: NOIR },
   card(0.85, [["g4", 0.05, 99]]),
   { shot: "raid", from: 0.2, sec: 2.8, snd: 3, hit: 1, grade: NOIR },
   card(0.85, [["n6", 0.05, 99]]),
@@ -248,27 +248,30 @@ const bignobody = [
   card(1.6, [["g5", 0.05, 99], ["g5b", BAR * 0.75, 99]]),
   { shot: "yard", from: 0.4, bars: 1, snd: 0, hit: 0.7, grade: NOIR },
   card(1.6, [["n7", 0.05, 99], ["n7b", BAR * 0.8, 99]], { bedEnd: true }),
-  { shot: "nvan", from: 1.1, bars: 1.25, snd: -4, song: GROOVE + 2 * BAR, grade: { sat: 0.95, gamma: 1.3, gain: 1.08 } },
+  { shot: "nyc", from: 0.5, bars: 1.25, snd: -6, song: GROOVE, grade: NY },
   { shot: "pickles", from: 0.75, bars: 1.25, snd: 0 },
-  { shot: "gym", from: 1.9, bars: 1, snd: 0 },
-  { shot: "piano", from: 0.35, bars: 1.25, snd: 0 },
-  { shot: "nyc", from: 0.5, bars: 1, snd: -6, grade: NY },
-  { shot: "coaster", from: 1.35, bars: 0.75, snd: 0, grade: CO },
-  { shot: "parade", from: 0.1, bars: 1, snd: 0 },
-  { shot: "ride", from: 0.8, bars: 0.75, snd: 0 },
-  { shot: "pursuit", from: 1.2, bars: 1, snd: -5, grade: PU },
-  { shot: "carts", from: 1.2, bars: 1.25, snd: -2, grade: RO },
-  { shot: "hoops", from: 0.6, bars: 1.25, snd: -2, grade: RO },
-  { shot: "storm", from: 0.05, bars: 2, snd: -2, grade: ST },
+  { shot: "swap", from: 0.4, bars: 1.25, snd: 0 },
+  { shot: "exchange", from: 1.6, bars: 1, snd: -2 },
+  { shot: "river", from: 0.3, bars: 1.25, snd: 0 },
+  { shot: "coat", from: 0.3, bars: 1, snd: 0 },
+  { shot: "gala", from: 0.1, bars: 1.5, snd: -1 },
+  { shot: "cabin", from: 0.8, bars: 0.75, snd: -2 },
+  { shot: "hatch", from: 0.6, bars: 1.75, snd: 0 },
   card(1, [["g6", 0.12, 99]], { stop: true, bars: undefined, sec: 1.15, hit: undefined }),
-  { shot: "boom", from: 0.05, bars: 2.5, snd: 1, song: STOP - 2.5 * BAR },
+  { shot: "nyfly", from: 0.1, bars: 2.5, snd: 1, song: STOP - 2.5 * BAR, grade: NYF },
   card(1.9, [["g7", 0.05, 99], ["g7b", BAR * 0.8, 99]], { stop: true, bars: undefined, sec: 2.5 }),
   card(1.9, [["n8", 0.05, 99], ["n8b", BAR * 0.85, 99]], { bars: undefined, sec: 2.6 }),
   card(1.9, [["n9", 0.05, 99], ["n9b", BAR * 0.8, 99]], { bars: undefined, sec: 2.7 }),
-  END(5.0),
+  ENDNIGHT(5.0),
 ];
-const pick = (list, want) => want.map(([k, more]) => Object.assign({}, list.find(c => c.shot === k || (c.words && c.words[0] && c.black && c.words[0][0] === k)), more));
-const bignobodyshort = pick(bignobody, [["nchase", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["pent"], ["boat", { bars: 0.75 }], ["isle", { bars: 0.75 }], ["g3"], ["bird", { bars: 1.25 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
-  ["n7", { bars: 1.5 }], ["nvan", { bars: 1, song: GROOVE + 8 * BAR }], ["gym", { bars: 1 }], ["piano", { bars: 1 }], ["parade", { bars: 0.75 }], ["hoops", { bars: 1.25 }], ["storm", { bars: 1.75 }], ["g6"], ["boom", { bars: 2, song: STOP - 2 * BAR }], ["g7"], ["away", { sec: 5.0 }]]);
+const pick = (list, want) => want.map(([k, more]) => { const c = list.find(c => c.shot === k || (c.words && c.words[0] && c.black && c.words[0][0] === k)); if (!c) throw new Error("no such cut: " + k); return Object.assign({}, c, more); });
+const bignobodyshort = pick(bignobody, [["nvan", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["tiara", { bars: 0.85 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 3 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
+  ["n7", { bars: 1.5 }], ["nyc", { bars: 1, song: GROOVE + 8 * BAR }], ["pickles", { bars: 1 }], ["swap", { bars: 1 }], ["river", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["g6"], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7"], ["awaynight", { sec: 5.0 }]]);
+/** The two big films never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
+const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"]];
+(() => {
+  const of = l => new Set(l.filter(c => c.shot).map(c => c.shot)), A = of([...bigslow, ...bigslowshort]), B = of([...bignobody, ...bignobodyshort]), both = [...A].filter(k => B.has(k)), twins = TWINS.filter(([a, b]) => (A.has(a) && B.has(b)) || (A.has(b) && B.has(a)));
+  if (both.length || twins.length) throw new Error("the two big films share pictures: " + [...both, ...twins.map(t => t.join(" / "))].join(", "));
+})();
 module.exports = { bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
 if (require.main === module) console.log(JSON.stringify(module.exports));
