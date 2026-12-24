@@ -7,7 +7,7 @@ module.exports = Object.assign(base(), {
   async run(t) {
     const K = kit(t), g = t.game, D = K.D, RT = K.RT, coins = () => g(`L3.wallet.coins`); await K.boot();
     // ── heard, not listed ──
-    const id = await K.fall(`o.ask = 2000; o.buyers = ["ghost", "cry", "modern"]; o.kind = 0; o.ways = { carpet: "shag", wall: "walls", leak: "drip", lights: "flicker" }`);
+    const id = await K.fall(`o.ask = 2000; o.buyers = ["ghost", "cry", "modern"]; o.kind = 0; o.ways = { carpet: "shag", wall: "walls", leak: "drip", lights: "flicker", pigeon: "pigeon" }`);
     t.check("a real front door of the town, and nobody lives behind it now", !!id && await g(`ctx.homes.livedIn("${id}") === false && ctx.realestate.isListed === undefined && !ctx.realestate.listings().some(r => r.id === "${id}")`));
     t.check("nobody else can buy or auction that door", await g(`!!ctx.realestate.ownerOf("${id}") && !ctx.realestate.ownerOf("${id}").me && !ctx.realestate.owns("${id}")`));
     t.check("the Map says nothing until she has heard of it", await g(`!ctx.pins.list().some(p => p.id === "midwood:wreck")`));
