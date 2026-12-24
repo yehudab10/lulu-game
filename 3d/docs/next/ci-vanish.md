@@ -11,6 +11,13 @@
 8. Money: careful pays an honest hour's worth, careless about even, greedy loses; a sim in the benchmark.
 9. Everyone is a grown-up and goes because they want to. No weapon, no threat, no blood, no body.
 
+## HOOKS
+- **Events:** `gone:add / found / back` (below) · `vanish:job { c }` she said yes · `vanish:glad { c }` the target is delighted · `vanish:gone { c, name, newName, place }` they've left · `vanish:done { c, g: great|good|so|bad, n, client, name, place }` the client paid (or didn't) · `vanish:after { c, how, client, name }`, how = `peace talked half refund moved found`.
+- **API:** `ctx.gone` (below) · `ctx.vanish` { on, job { c, step }, offer { c }, done [cases] }. `c` = `hum minutes ladder carrot endings`. A client from elsewhere (her computer): `ctx.vanish.debug.send(c)` is what the letter does today; say if you need it as API.
+- **Ends of the story:** each case once; the picture great/good (paid), so (half or argued), bad (nothing); then nothing, or one of the six `how`s. `home` in a file = another feature ended their hiding.
+- **Saved** (`f.vanish`): played days, the offer, the job (what's done to the room, the picture), the files, the open trouble. `f.gone.list`.
+- **Calls it makes, all optional:** `ctx.missing.clue(text, { w, about, on: "lulu" })` for a sloppy picture and for a client who found out by himself. The front page, the marshals and "who's behind it" are `ci/missing`'s: nothing here opens a scandal. A person is `keep` while a file about them is open.
+
 ## `ctx.gone`: the contract (for ci/latelulu, ci/hungry, ci/drlulu, ci/oneinch, ci/nightred)
 
 ```js
@@ -49,6 +56,6 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 
 ## Slice 3: what comes after (`after.js`)
 - For five played days a file may come back, one at a time: he books a vacation in the very town (`trip`), he buys an umbrella from a mustache he knows (`seen`, Avenue J), a third one in the same town and somebody writes home (`card`).
-- At the corner: the truth (they phone, two people speak again, 40 "for the shock"), a lie (even odds; caught = half back), the money back. Over there: warn them and they move. Nothing for two played days: he finds out, all of it back (+ 30 for the umbrellas), the front page (`ctx.scandal`).
+- At the corner: the truth (they phone, two people speak again, 40 "for the shock"), a lie (even odds; caught = half back), the money back. Over there: warn them and they move. Nothing for two played days: he finds out, all of it back (+ 30 for the umbrellas).
 - The talk of the town: `connect/tales.js` › `vanished`, `vanishedPeace`.
-- **Left:** the part for two (one stages, one takes the picture) · the marshals (their file is about crossing a state line; nothing here does) · Ima writing by herself.
+- **Left:** the part for two (one stages, one takes the picture) · Ima writing by herself.

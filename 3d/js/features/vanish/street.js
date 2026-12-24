@@ -121,7 +121,7 @@ async function show() {
 }
 /** It's over: paid, the file goes in the drawer. */
 export function done(n, g) {
-    const j = job(); if (!j) return; coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); S.files.push({ c: j.c, corner: j.corner, place: j.place, q: j.q, day: S.played, paid: j.paid + n }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
+    const j = job(); if (!j) return; coins(n); if (!S.done.includes(j.c)) S.done.push(j.c); { const fl = R.flaw(j.shot || { good: [1, 2], bad: [] }); if (fl && R.grade(j.q) !== "great" && A.clue) A.clue(AFTER.sloppy[fl], j.c, fl === "him" ? 2 : 1); } S.files.push({ c: j.c, corner: j.corner, place: j.place, q: j.q, day: S.played, paid: j.paid + n }); while (S.files.length > 24) S.files.shift(); S.n++; S.job = null; S.next = S.played + R.gap(roll()); saveSoon(); log("done", { c: j.c, g, n });
     emit("vanish:done", { c: j.c, g, n, client: CASES[j.c].a.name, name: CASES[j.c].t.name, place: j.place }); emit("stat", { id: "vanished", n: 1 }); herSay(pick(LULU.after), 4.5);
 }
 

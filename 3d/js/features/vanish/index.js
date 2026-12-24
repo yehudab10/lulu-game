@@ -14,7 +14,7 @@ import * as Street from "./street.js";
 import * as Room from "./room.js";
 import * as After from "./after.js";
 
-Street.A.enter = Room.enter; Street.A.settle = After.settle;
+Street.A.enter = Room.enter; Street.A.settle = After.settle; Street.A.clue = After.clue;
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
 /** A new day she plays: somebody who has waited too long has talked it over. */
 export function newDay(d = today()) {
