@@ -16,6 +16,7 @@ import { toWorld, toLocal, PL } from "../town/plan.js";
 import { drawLines } from "../town/kit.js";
 import { RAIL, railNow } from "../town/rail.js";
 import { SLOW } from "../foot/bounds.js";
+import { LK } from "../jerusalem/look.js";
 import { crowdNotice, crowdMark } from "../homes/crowd.js";
 import { SWITCH } from "./data.js";
 import { skyAt, flakeAt, snowDay, ilDay } from "./sky.js";
@@ -51,7 +52,7 @@ function manGeo(r = 1) {
     ball(0.1 * r, 0.08 * r); ball(0.072 * r, 0.21 * r); for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(0.01 * r, 5, 4); g.translate(s * 0.022 * r, 0.225 * r, 0.066 * r); add(g, "#212121"); const q = new THREE.BoxGeometry(0.11 * r, 0.008 * r, 0.008 * r); q.rotateZ(s * 0.5); q.translate(s * 0.12 * r, 0.13 * r, 0); add(q, "#5D4037"); } const n = new THREE.ConeGeometry(0.012 * r, 0.05 * r, 5); n.rotateX(Math.PI / 2); n.translate(0, 0.21 * r, 0.09 * r); add(n, "#EF6C00"); const out = mergeGeometries(parts, false); for (const g of parts) g.dispose(); return out;
 }
 function dress() {
-    if (SN.man) return; const at = [], Y = PL.byName && PL.byName["Yaffo St"]; if (!Y) return; for (const s of [-1, 1]) for (let z = -254 + (s > 0 ? 8 : 0), k = 0; z < 226; z += 16, k++) if (k % 2 && Math.abs(z) > 14) at.push([s * 6.4 + (k % 4 ? 0.62 : -0.6), 0.71, z + ((k * 5) % 3 - 1) * 0.55, s > 0 ? -1.57 : 1.57]); for (const x of [24, 44, 64, 84, 100]) at.push([x + 0.8, 0.64, 0.8, 0.4]);
+    if (SN.man) return; const at = [], Y = PL.byName && PL.byName["Yaffo St"]; if (!Y) return; LK.planters.forEach(([x, z], k) => at.push([x + (k % 2 ? 0.52 : -0.5), 0.71, z + (k % 3 - 1) * 0.5, x > 0 ? -1.57 : 1.57])); for (const x of [24, 44, 64, 84, 100]) at.push([x + 0.8, 0.64, 0.8, 0.4]);
     const g = SN.group = new THREE.Group(); g.name = "IlSnow"; g.position.set(PL.ORIGIN.x, 0, PL.ORIGIN.z); g.rotation.y = PL.ROT; ctx.scene.add(g); SN.man = new THREE.InstancedMesh(manGeo(1), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), at.length); SN.man.frustumCulled = false; SN.man.userData.at = at; SN.man.userData.s = -1; g.add(SN.man);
     const cv = document.createElement("canvas"); cv.width = 512; cv.height = 384; const x = cv.getContext("2d"); x.fillStyle = "#FFF59D"; x.fillRect(0, 0, 512, 384); x.strokeStyle = "#C62828"; x.lineWidth = 16; x.strokeRect(8, 8, 496, 368); drawLines(x, FL.board, 512, 384, ["#C62828", "#C62828", "#2b1b2e", "#C62828"], [88, 78, 30, 52]); const tex = SN.tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const RL = PL.def && PL.def.rail, zs = RL ? RL.stations.map(q => q.z) : [];
     const bg = new THREE.PlaneGeometry(1.3, 0.98), parts = []; for (const z of zs) for (const s of [-1, 1]) { const q = bg.clone(); q.rotateY(s > 0 ? Math.PI / 2 : -Math.PI / 2); q.translate(s * 0.86, 1.75, z + 3.2); parts.push(q); } bg.dispose(); if (parts.length) { SN.board = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); SN.board.visible = false; g.add(SN.board); } for (const q of parts) q.dispose(); g.updateMatrixWorld(true);
