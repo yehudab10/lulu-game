@@ -20,11 +20,17 @@ export function theirs() {
     return d.role === "arms" ? { step: int(a[2], 0, 99), coughs: int(a[3], 0, 999), nods: int(a[4], 0, 999), push: int(a[5], -100, 100) / 100, says: typeof a[6] === "string" ? a[6].slice(0, 6) : "" }
         : { step: int(a[2], 0, 99), kind: KINDS[int(a[3], 0, 5)], i: int(a[4], 0, 9), A: [int(a[5], -200, 200) / 100, int(a[6], 0, 300) / 100], B: [int(a[7], -200, 200) / 100, int(a[8], 0, 300) / 100], doubt: int(a[9], 0, 50), snores: int(a[10], 0, 999), lean: int(a[11], -200, 200) / 100, fell: int(a[12], 0, 99), done: int(a[13], 0, 99) };
 }
+export const MODES = ["", "ride", "table", "out", "lift"]; const mode = N => Math.max(0, MODES.indexOf(N.mode)), cm = v => Math.round(v * 100);
+/** What somebody sends about him, whoever it's for (seen.js), or null; one arm out of it. */
+export const raw = u => { const q = x(u), a = q && q.bn; return Array.isArray(a) && a.length === 15 && typeof a[0] === "string" && typeof a[1] === "string" ? a : null; };
+export const arm = (a, i) => [int(a[i], -200, 200) / 100, int(a[i + 1], 0, 300) / 100];
+/** Her own scene, for a friend who's only looking on (N, or null: over). */
+export function show(N) { const T = N && N.task, a = N ? ["", N.co, 0, T ? KINDS.indexOf(T.kind) : 0, T ? T.i : 0, N.A ? cm(N.A.u) : 0, N.A ? cm(N.A.v) : 0, N.B ? cm(N.B.u) : 0, N.B ? cm(N.B.v) : 0, 0, 0, 0, 0, 0, mode(N)] : null, s = JSON.stringify(a); if (s === D.shown) return; D.shown = s; try { P().setX("bn", a); } catch (e) { /* left */ } }
 /** Every frame of the scene, from play.js. N: its state. */
 export function tick(N, dt) {
     const d = D.on; if (!d) return; if (!d.gone) { if (theirs()) D.dead = 0; else if ((D.dead += dt) > (d.met ? 5 : 20)) { d.gone = true; try { P().setX(d.role === "arms" ? "bn" : "bv", null); } catch (e) { /* left */ } H.toast(L.duo.gone(name(d.uid)), ""); return; } if (theirs()) d.met = true; }
     if ((D.t -= dt) > 0) return; D.t = 0.1; const c = v => Math.round(v * 100), T = N.task;
-    const a = d.role === "arms" ? [d.uid, d.co, d.step, T ? KINDS.indexOf(T.kind) : 0, T ? T.i : 0, N.A ? c(N.A.u) : 0, N.A ? c(N.A.v) : 0, N.B ? c(N.B.u) : 0, N.B ? c(N.B.v) : 0, N.doubt, N.snores | 0, c(N.a.a), N.a.fell | 0, d.done] : [d.uid, d.co, d.step, d.coughs, d.nods, c(d.push), d.says];
+    const a = d.role === "arms" ? [d.uid, d.co, d.step, T ? KINDS.indexOf(T.kind) : 0, T ? T.i : 0, N.A ? c(N.A.u) : 0, N.A ? c(N.A.v) : 0, N.B ? c(N.B.u) : 0, N.B ? c(N.B.v) : 0, N.doubt, N.snores | 0, c(N.a.a), N.a.fell | 0, d.done, mode(N)] : [d.uid, d.co, d.step, d.coughs, d.nods, c(d.push), d.says];
     const s = JSON.stringify(a); if (s !== D.sent) { D.sent = s; try { if (d.role === "arms") P().setX("bn", a); else P().setX("bv", a); } catch (e) { /* left */ } }
 }
 export function begin(role, uid, co) { D.dead = 0; D.sent = ""; D.t = 0; return (D.on = { role, uid, co, step: 0, done: 0, coughs: 0, nods: 0, push: 0, says: "", gone: false, met: false }); }
