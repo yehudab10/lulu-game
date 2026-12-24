@@ -32,6 +32,10 @@ export const pick = a => a[Math.floor(Math.random() * a.length)];
 export const W = (x, z) => toWorld(x, z, {});
 export const herLocal = () => (onFoot() && PL.ORIGIN ? toLocal(ctx.foot.pos.x, ctx.foot.pos.z, {}) : null);
 export const herSay = (t, sec = 2.8) => { try { if (ctx.foot && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, t, sec, { own: true }); } catch (e) { /* not on foot */ } };
+/** 🤫 Somebody here is talking (sec): Lulu's own small talk + the town's hello wait their turn (index.js › the hush). */
+export const floor = sec => { V.floor = Math.max(V.floor || 0, S.play + sec); try { if (ctx.foot && ctx.foot.clearSay && ctx.foot.obj) ctx.foot.clearSay(ctx.foot.obj); } catch (e) { /* */ } };
+/** …and what she says back, once they've finished. */
+export const answerLater = (t, sec, after) => { V.reply = { t, sec, at: S.play + after }; };
 export const text = o => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text(Object.assign({ need: true, dur: 5 }, o)); } catch (e) { console.warn("[iltrouble] text", e); } };
 /** The hour at home, as people say it ("3 in the morning"), and whether Ima would be asleep. */
 export const homeHour = () => { const h = V.force.homeHour != null ? V.force.homeHour : (() => { try { return ((ctx.il.ilHour() - 7) % 24 + 24) % 24; } catch (e) { return 12; } })(), k = Math.floor(h), n = k % 12 || 12; return { h, asleep: h >= 23 || h < 6.5, say: `${n} ${k < 5 ? "at night" : k < 12 ? "in the morning" : k < 17 ? "in the afternoon" : k < 21 ? "in the evening" : "at night"}` }; };

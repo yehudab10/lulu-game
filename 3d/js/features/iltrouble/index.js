@@ -18,6 +18,7 @@ import { ID, SWITCH, LOT, RIDE, MOODS, PIN, TEXTS, TUNE } from "./data.js";
 import * as R from "./rules.js";
 import { S, V, save, log, pick, live, inJlm, free, herLocal, tire, weary, stage, shabbos, text, W, herSay } from "./state.js";
 import { goStation, toStreet } from "./go.js";
+import { luluSay } from "../town/life.js";
 import { DEF, ROOM } from "./room.js";
 import { held } from "./ask.js";
 import { debug as scrub } from "./scrub.js";
@@ -56,18 +57,22 @@ on("soldiers:cool", e => { if (e && e.third && live() && !S.case && !shabbos()) 
 // she flew home with something open: it's still there next time, and they're a little hurt
 on("region", e => { if (!e || e.id !== "us") return; if (S.case || S.vouch) { tire("skipped"); log("flew"); if (S.case) emit("iltrouble:free", { how: "flew", kind: S.case.kind, cost: S.case.cost }); } S.case = null; S.vouch = null; save(); });
 on("iltrouble:free", e => { if (e && e.how === "slipped") V.scarf = 75; });
+// one voice at a time: while Mizrahi or Shimon has the floor nothing she'd only say to herself shows; the town's hello, if that's what it was, comes after
+on("town:enter", () => { V.hello = S.play + 8; });
+on("boot", () => { if (ctx.foot && ctx.foot.hushSay) ctx.foot.hushSay((a, own) => { if (own || !(S.play < (V.floor || 0)) || !ctx.foot.obj || a !== ctx.foot.obj) return false; if (S.play < (V.hello || 0)) V.owed = 1; return true; }); });
+const voices = () => { if (S.play < (V.floor || 0)) return; if (V.reply && S.play >= V.reply.at) { const r = V.reply; V.reply = null; herSay(r.t, r.sec); V.floor = S.play + r.sec; return; } if (V.owed && !V.reply && free() && !scrub.G.sc) { V.owed = 0; if (inJlm()) luluSay("enter", true); } };
 let slow = 0;
 hook("hud", dt => {
     if (!live()) return; const onIt = ctx.state === "footRun" && !ctx.paused; if (onIt) S.play += dt; if ((slow += dt) < 0.4) return; const step = slow; slow = 0;
     try {
         // (gone in the middle of it some other way — the sherut from her phone, a friend's group: that's walking out on them)
         if (S.case && !S.case.wait && (S.case.phase === "ask" || S.case.phase === "ways") && !V.rt && !V.going && (onIt || ctx.state === "interior") && (V.out = (V.out || 0) + step) > 3) { V.out = 0; const c = S.case; S.case = null; S.slip = { case: { what: c.what, kind: c.kind, cost: c.cost, who: c.who, where: c.where }, at: S.play }; tire("slipped"); log("gone"); emit("iltrouble:free", { how: "slipped", kind: c.kind, cost: c.cost }); }
-        vouchTick();
+        voices(); vouchTick();
         if (V.scarf && onIt && (V.scarf -= step) <= 0) { V.scarf = 0; text(TEXTS.slip); }
         if (V.call && onIt && (V.call -= step) <= 0) { if (free()) { V.call = 0; if (!caught({ what: "running into half of Yaffo", kind: "bump", who: "Two very tired nineteen-year-olds" })) V.call = 0; } else V.call = 1.5; }
     } catch (err) { console.error("[iltrouble]", err); }
 });
-on("title", () => { V.going = 0; V.out = 0; V.call = 0; V.scarf = 0; V.busy = false; });
+on("title", () => { V.floor = 0; V.reply = null; V.owed = 0; V.going = 0; V.out = 0; V.call = 0; V.scarf = 0; V.busy = false; });
 
 ctx.iltrouble = {
     get on() { return live(); }, caught, get held() { return !!S.case; }, get wanted() { return !!S.slip; }, get visits() { return S.n; }, get slips() { return S.slips; },
