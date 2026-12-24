@@ -53,6 +53,7 @@ css("il-falafel", `
 #ffHint { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 37; pointer-events: none; background: rgba(29,21,48,.82); color: #fff; padding: 8px 15px; border-radius: 999px; font: 700 15px var(--font); white-space: nowrap; transition: opacity .3s; }
 body.touch #ffDuel { bottom: max(17%, 96px); }
 body.touch #ffHint { bottom: max(96px, env(safe-area-inset-bottom)); }
+@media (max-width: 560px) { body.touch #ffHint { bottom: 262px; } body.touch #ffDuel { bottom: 262px; } }
 #ffHint small { font-weight: 600; opacity: .85; } #ffBar { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); width: min(240px, 56vw); height: 14px; border-radius: 999px; background: rgba(29,21,48,.72); z-index: 38; overflow: hidden; border: 3px solid #FFF8EE; pointer-events: none; } #ffBar i { display: block; height: 100%; width: 0; background: #ffc62b; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { #ffDuel span { transition: none; } }
 `);

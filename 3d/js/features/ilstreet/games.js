@@ -18,7 +18,7 @@ import { SS } from "./shopsave.js";
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), V = new THREE.Vector3();
 export const AUTO = { on: null };                // (tests: hands that see what the player sees)
 css("il-games", `#ilgBar { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 38; pointer-events: none; background: rgba(29,21,48,.82); color: #fff; padding: 9px 16px; border-radius: 999px; font: 700 15px var(--font); white-space: nowrap; }
-body.touch #ilgBar { bottom: max(104px, env(safe-area-inset-bottom)); }`);
+body.touch #ilgBar { bottom: max(104px, env(safe-area-inset-bottom)); } @media (max-width: 560px) { body.touch #ilgBar { bottom: 262px; } }`);
 let bar = null;
 const hint = t => { if (!t) { if (bar) bar.remove(); bar = null; return; } if (!bar) { bar = document.createElement("div"); bar.id = "ilgBar"; document.body.appendChild(bar); } if (bar.textContent !== t) bar.textContent = t; };
 const touch = () => input.device === "touch";
