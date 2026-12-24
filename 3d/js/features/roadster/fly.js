@@ -11,6 +11,7 @@ import * as H from "../../hud.js";
 import { keep } from "../../core/kept.js";
 import { tone } from "../interiors/fx.js";
 import { callout } from "../moves/common.js";
+import { resetJump } from "../play/ramps.js";
 import { PL, toLocal } from "../town/plan.js";
 import { mouthAt } from "../manhattan/mouth.js";
 import { GRID, MOUTH } from "../manhattan/data.js";
@@ -181,7 +182,8 @@ hook("hud", dt => {
     const want = save3d.settings.calm || !(ctx.cam && ctx.cam.mode !== 2) ? 0 : Math.max(0, Math.min(1, (car.accelLong - 6) / 18)); F.kick += (want - F.kick) * Math.min(1, dt * (want > F.kick ? 7 : 2.2));
     if (F.kick > 0.01) { const c = ctx.camera; if (!(ctx.town && ctx.town.active)) { c.getWorldDirection(_d); c.position.addScaledVector(_d.setY(0).normalize(), -1.5 * F.kick); } if (F.fov == null || Math.abs(c.fov - F.fov) > 0.01) c.fov += 7 * F.kick * Math.min(1, dt * 6); F.fov = c.fov; c.updateProjectionMatrix(); }
 }, -20);
-on("state", ({ to }) => { const d = ctx.states[to]; if (!d || !d.driving) { F.T.burning = false; F.down = false; if (ctx.car) ctx.car.aloft = false; } });
+const UP_OK = new Set(["playing", "wrecked", "playPhoto"]);       // (a picture of it in the air is allowed)
+on("state", ({ to }) => { if (!UP_OK.has(to)) { const J = jump(); if (J && J.pilot) { resetJump(); F.over = 0; } face(false); } const d = ctx.states[to]; if (!d || !d.driving) { F.T.burning = false; F.down = false; if (ctx.car) ctx.car.aloft = false; } });
 hook("runStart", () => { F.T = newTank(); F.over = 0; F.safe = null; if (ctx.car) ctx.car.aloft = false; });
 /** Somebody else's: the four cones under her copy while it's up (one draw; the same cones as hers, a paint of its own). */
 const THEIRS = new WeakMap();

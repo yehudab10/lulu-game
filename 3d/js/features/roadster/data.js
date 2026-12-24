@@ -83,3 +83,5 @@ export const HALL = {
     rows: { boat: p => `A boat · ${pr(p)} coins`, copter: p => `A helicopter · ${pr(p)} coins`, mower: p => `A lawnmower · ${pr(p)} coins` },
     sold: { boat: "Congratulations on your boat. It works best in the rain. Everything looks like a boat in the rain.", copter: "Congratulations on your helicopter. If they ask about the blades: it's shy. Show it when you've been UP.", mower: "Congratulations on your lawnmower. Nobody ever stopped a lawnmower for going slowly. Go slowly." },
 };
+/** What the car seems to say to a thief: a sound. */
+export const THIEF = ["*PFFFFFFFFFFF*", "*it breathes out, all ten at once, and his hat goes over a hedge*"];

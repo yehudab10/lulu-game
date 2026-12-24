@@ -4,7 +4,8 @@
 import { ctx, on, hook, emit, pick, MPH } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { CHARGES, COP, LAW, PAPERS } from "./data.js";
+import { tone } from "../interiors/fx.js";
+import { CHARGES, COP, ID, LAW, PAPERS, THIEF } from "./data.js";
 import { F, hers, ready } from "./fly.js";
 
 export const W = { t: 0, look: 0, quiet: 0, seen: new WeakSet(), force: { roll: null }, log: [] };
@@ -47,5 +48,11 @@ hook("tick", dt => {
 // over a cruiser's roof in a chase: he can't do that
 on("stat", e => { if (e && e.id === "leapfrogs" && J().pilot && ctx.law && ctx.law.chasing) emit("roadster:overcop", {}); });
 on("roadster:roof", e => { const p = ctx.car.pos; if (e.car && /cop/.test(String(e.car.kind || ""))) { if (ctx.law && ctx.law.struck) ctx.law.struck(["PARKING ON A POLICEMAN", CHARGES.air.key]); return; } if (ctx.law && ctx.law.copSees && ctx.law.copSees(p.x, p.z, 60)) mail("Parking, briefly, on a car", LAW.mail.roof); });
+// a thief with his hand on the door (features/heist: a car this dear has an alarm): this one breathes out
+on("heist:theft", e => {
+    if (!e || e.phase !== "alarm" || !ctx.car || ctx.car.skinKey !== ID || !ctx.foot || !ctx.foot.active) return; const c = ctx.foot.debug.F && ctx.foot.debug.F.car && ctx.foot.debug.F.car.stub; S.thieves = (S.thieves || 0) + 1; saveSoon(); if (!c) return;
+    for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 5; ctx.car.fx.emit(c.x + Math.cos(a), 0.45, c.z + Math.sin(a) * 1.4, Math.cos(a) * v, 0.9, Math.sin(a) * v, 0.8, 0.9, [0.95, 0.97, 1]); }
+    tone(52, 0.6, "sine", 0.2, 30); try { ctx.foot.say(c.obj, pick(THIEF), 3.6, { own: true }); } catch (x) { /* she's gone */ } emit("roadster:thief", {});
+});
 export const lawDebug = { W, looked, doubt, mail };
 export { hers };
