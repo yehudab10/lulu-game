@@ -33,7 +33,7 @@ const WARM = "#FFD58A", LIT = {
     house: A => { for (const x of [-2.6, 2.6]) A.box(1.2, 1.0, 0.1, x, 1.8, 3.6, WARM); }, stoneHouse: A => { for (const [x, y] of [[-3.6, 2.2], [3.6, 2.2], [0, 5.6]]) A.box(1.2, 2.0, 0.1, x, y + 0.2, 4.62, WARM); },
     tent: A => { A.box(3.0, 1.4, 0.1, 0, 0.75, 2.98, "#FFB45A"); }, green: A => { A.cyl(2.5, 2.5, 24.1, 5.4, 0, 0, "#F2C7E8", 9, { rx: Math.PI / 2 }); }, pole: A => { A.box(0.7, 0.1, 0.3, -1.8, 7.72, 0, "#FFE9B0"); },
 };
-const KINDS = {
+export const KINDS = {
     block: { n: 26, near: 17, far: 46, face: true, make: A => { A.box(13, 13, 11, 0, 6.5, 0, "#F1EEE4"); for (let y = 2.4; y < 12; y += 3) { A.box(13.3, 1.0, 11.3, 0, y, 0, "#7F9DAA"); A.box(5.5, 0.9, 1.5, -3, y - 1.1, 5.9, "#DDD8CA"); } A.box(1.8, 1.1, 1.8, 3, 13.8, 0, "#D9D4C6"); A.box(1.7, 0.1, 1.0, -2.4, 13.6, 1.2, "#2B4460", { rx: 0.6 }); A.cyl(0.4, 0.4, 1.2, -2.4, 14.1, 0.2, "#EDEDED", 8, { rz: Math.PI / 2 }); } },
     tower: { n: 8, near: 70, far: 120, make: A => { A.box(17, 58, 17, 0, 29, 0, "#9DBCCB"); for (let y = 4; y < 57; y += 6) A.box(17.3, 1.0, 17.3, 0, y, 0, "#DDE7EA"); } },
     palm: { n: 16, near: 8.5, far: 15, make: A => { A.cyl(0.16, 0.24, 6, 0, 3, 0, "#8B6B45", 6); for (let i = 0; i < 8; i++) { const a = i * 0.785; A.box(0.5, 0.07, 2.6, Math.sin(a) * 1.15, 6.0, Math.cos(a) * 1.15, i % 2 ? "#5E8F3E" : "#76A84C", { rx: 0.38, ry: a }); } } },
@@ -55,18 +55,22 @@ const KINDS = {
     pole: { n: 12, near: 7.6, far: 7.7, even: true, make: A => { A.cyl(0.07, 0.1, 8, 0, 4, 0, "#8D8F8C", 6); A.box(2.2, 0.1, 0.12, -0.9, 7.9, 0, "#8D8F8C"); A.box(0.6, 0.12, 0.26, -1.8, 7.8, 0, "#D8D8CC"); } },
 };
 /** Any car from a van's window (nose +z); painted by its instance's colour where it is white. */
-const carGeo = () => geo(A => { A.box(1.8, 0.62, 4.2, 0, 0.62, 0, "#FFFFFF"); A.box(1.55, 0.55, 2.1, 0, 1.15, -0.2, "#33434D"); A.box(1.5, 0.1, 1.9, 0, 1.45, -0.2, "#FFFFFF"); for (const x of [-0.82, 0.82]) for (const z of [-1.3, 1.3]) A.cyl(0.33, 0.33, 0.22, x, 0.33, z, "#1C1C1E", 8, { rz: Math.PI / 2 }); A.box(1.5, 0.14, 0.05, 0, 0.75, 2.12, "#FFF6CF"); A.box(1.5, 0.14, 0.05, 0, 0.75, -2.12, "#D8372B"); });
-const PAINT = ["#F4F4F2", "#F4F4F2", "#D9DBDC", "#B9C0C4", "#C8402E", "#2F5F9E", "#E8E4D4", "#4A4F55"];
+export const carGeo = () => geo(A => { A.box(1.8, 0.62, 4.2, 0, 0.62, 0, "#FFFFFF"); A.box(1.55, 0.55, 2.1, 0, 1.15, -0.2, "#33434D"); A.box(1.5, 0.1, 1.9, 0, 1.45, -0.2, "#FFFFFF"); for (const x of [-0.82, 0.82]) for (const z of [-1.3, 1.3]) A.cyl(0.33, 0.33, 0.22, x, 0.33, z, "#1C1C1E", 8, { rz: Math.PI / 2 }); A.box(1.5, 0.14, 0.05, 0, 0.75, 2.12, "#FFF6CF"); A.box(1.5, 0.14, 0.05, 0, 0.75, -2.12, "#D8372B"); });
+export const PAINT = ["#F4F4F2", "#F4F4F2", "#D9DBDC", "#B9C0C4", "#C8402E", "#2F5F9E", "#E8E4D4", "#4A4F55"];
 /** The camel: he stands by the road and has seen all of this before. */
 export const camelGeo = () => geo(A => camel(A));
-export function camel(A, { sit = false } = {}) {
+export function camel(A, { sit = false, part = "" } = {}) {
     const c = "#C99A5E", d = "#B4854B", y = sit ? -0.95 : 0;
-    A.sphere(0.78, 0, 1.75 + y, 0, c, { sy: 0.85, seg: 9 }); A.box(0.95, 0.9, 1.7, 0, 1.72 + y, 0, c); A.sphere(0.5, 0, 2.4 + y, -0.05, d, { sy: 1.05, seg: 8 });
-    if (!sit) for (const x of [-0.32, 0.32]) for (const z of [-0.7, 0.7]) { A.cyl(0.15, 0.1, 1.4, x, 0.72, z, c, 6); A.cyl(0.16, 0.18, 0.12, x, 0.06, z, "#8E6A3E", 6); } else for (const x of [-0.42, 0.42]) for (const z of [-0.5, 0.6]) A.box(0.28, 0.26, 0.9, x, 0.14, z, d);
-    A.cyl(0.18, 0.26, 1.1, 0, 2.05 + y, 1.15, c, 7, { rx: 0.95 }); A.cyl(0.15, 0.19, 0.95, 0, 2.75 + y, 1.5, c, 7, { rx: 0.12 });
-    A.box(0.34, 0.36, 0.5, 0, 3.25 + y, 1.65, c); A.box(0.3, 0.24, 0.42, 0, 3.14 + y, 2.02, "#D8AE76"); A.box(0.24, 0.03, 0.05, 0, 3.1 + y, 2.24, "#7A5A36");
-    for (const x of [-1, 1]) { A.box(0.08, 0.14, 0.06, x * 0.2, 3.5 + y, 1.5, d); A.sphere(0.07, x * 0.175, 3.33 + y, 1.82, "#241A12", { seg: 6 }); A.box(0.06, 0.05, 0.16, x * 0.185, 3.41 + y, 1.82, d); }
-    A.cyl(0.03, 0.05, 0.8, 0, 1.6 + y, -0.95, d, 5, { rx: -0.25 });
+    if (part !== "head") {
+        { const g = new THREE.SphereGeometry(1, 12, 9); g.scale(0.6, 0.62, 1.12); g.translate(0, 1.72 + y, 0); A.add(g, c); const h = new THREE.SphereGeometry(1, 10, 7); h.scale(0.4, 0.52, 0.56); h.translate(0, 2.25 + y, -0.08); A.add(h, d); }
+        if (!sit) for (const x of [-0.32, 0.32]) for (const z of [-0.7, 0.7]) { A.cyl(0.15, 0.1, 1.4, x, 0.72, z, c, 6); A.cyl(0.16, 0.18, 0.12, x, 0.06, z, "#8E6A3E", 6); } else for (const x of [-0.42, 0.42]) for (const z of [-0.5, 0.6]) A.box(0.28, 0.26, 0.9, x, 0.14, z, d);
+        A.cyl(0.03, 0.05, 0.8, 0, 1.6 + y, -0.95, d, 5, { rx: -0.25 });
+    }
+    if (part !== "body") {
+        A.cyl(0.18, 0.26, 1.1, 0, 2.05 + y, 1.15, c, 8, { rx: 0.95 }); A.cyl(0.15, 0.19, 0.95, 0, 2.75 + y, 1.5, c, 8, { rx: 0.12 });
+        A.box(0.34, 0.36, 0.5, 0, 3.25 + y, 1.65, c); A.box(0.3, 0.24, 0.42, 0, 3.14 + y, 2.02, "#D8AE76"); A.box(0.24, 0.03, 0.05, 0, 3.1 + y, 2.24, "#7A5A36"); for (const x of [-0.07, 0.07]) A.box(0.04, 0.05, 0.03, x, 3.2 + y, 2.23, "#7A5A36");
+        for (const x of [-1, 1]) { A.box(0.08, 0.14, 0.06, x * 0.2, 3.5 + y, 1.5, d); A.sphere(0.07, x * 0.175, 3.33 + y, 1.82, "#241A12", { seg: 6 }); A.box(0.07, 0.06, 0.2, x * 0.185, 3.4 + y, 1.82, d); A.box(0.05, 0.02, 0.2, x * 0.2, 3.36 + y, 1.86, "#4A3420"); }
+    }
 }
 function signPicture(i) {
     const c = document.createElement("canvas"); c.width = 512; c.height = 208; const g = c.getContext("2d"), [he, en, km] = SIGNS[i % SIGNS.length];

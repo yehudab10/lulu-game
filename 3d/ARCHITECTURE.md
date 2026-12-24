@@ -1453,6 +1453,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
+| km101 | **on** | One place for everybody there (golden rule 11); guests by the hour, the same for all; each her own meal, tea and milk. |
 | sherut | **on** | A public room (golden rule 11): the ride's key carries from, to, when it left and its seed, so somebody getting on for the same place in its first 40 % joins that van: the same people in it, seats side by side. The talk, the change and the fare are each player's own. No new message. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | landmarks | **on** (the same for everyone) | Fixed lap metres + the train on the world clock: 0 messages. Colliders are the same on every screen; the tunnel's light + echo are each player's own |
@@ -5015,6 +5016,12 @@ off (`?sherut=0`, or a test page without `sherut`) = the old card.
 - **The tenth passenger** (`street.js`): every other ride from a street by day; three people stand about, each holding what they're known by.
 - Coins: a sink. 25 paid; three people's change all right = 5 of them back, never more than she paid. Tests `sherut`, `sherutfriends`.
 
+## Kilometer 101 (`features/km101/`, roadmap 110, `ci/il-road`)
+An outdoor room of the interiors engine (`outdoor: true`: the sky she left), put on the line with `ctx.sherut.stop`. `place.js` builds everything that stands
+still into one merged mesh (~35 draws the whole place); `CHAIR`, `TABLE`, `CAMEL`, `HATCH`… are its positions. `rt.walkNpc(id, [[x, z]…], heading)` walks somebody.
+The meal is one `async` script (`meal.js › meal`) with a `runMode` inside; `bringing()` runs beside it and only looks at `m.over`. `m.watch` = he can see her.
+Its way out is `ctx.sherut.ask()`; with a rental parked outside `ctx.rental.leave101(rt)` answers first. Shared: everybody there (`SHARED.km101`); the meal is her own.
+
 ## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
 **One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,
 suite, from, extra })` pays through `buyExtra(cfg.shop…)` (never below 0), sets the key + checkout (`cfg.checkoutHour` on
@@ -7775,17 +7782,6 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
 * **Add a person** = a row in `data.js › PEOPLE`: `kinds` (cab · food · box · valet · shift · ride · order), `at` (a town's own metres, on a sidewalk), five chapters `{ t, q, a: [right, wrong] }` where `q` asks the NEXT time about this one. **Add a kind of job**: emit `earn:job { kind, phase: "done", pay }` and name it in `index.js › EARN`.
 * Words come out in three places only: one toast with the tip, 💬 Messages (at most one a played day), and the person at ✋.
 
-## Window 4 (`features/misrad/`, roadmap 107, `ci/il-office`)
-* **Pure first** (`rules.js`, Node test `misradrules`): `Line` = the real order nobody can see (`ask / join / call / serve / cut / settle / swap / leave`); `caughtP(q, n, geula)` = a homemade stamp's odds; `ERRAND`, `payOf`, `slopeOf`, `simErrands` = the money.
-* **The room** (`room.js`: one Bag + the wallst shell, ~55–65 draws) and **what happens in it** (`office.js › Office`): `win.st` = gap · walk · serve · hers · lulu (she's at it) · wait (he holds it for her). `busy` (a dialog, a mode, `hold`) stops the line, never the walkers. Her file is `S.file` { paper, two, four, fake, q, extra, ok, no2, no4, how }; `S.errand` = the client she goes in as.
-* **Add somebody to the line** = a row in `lines.js › CAST` and a thing by the same id in `props.js`. **Add a paper** = a row in `data.js › PAPERS`; its owner calls `ctx.misrad.want(paper, who)` and later `check(paper)`.
-* Tests' hands: `ctx.misrad.debug.OX` { auto 0…1, speed, cut }, `debug.F.u` = the die.
-
-## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)
-* **Pure first** (`rules.js`, Node test `guysrules`): a record a person, `outcome(rec, guy, door, keeper, all)` → ok · never · cold · twice · feud · wrong · sour, `helped` → owes · paid · peace, `due(debt, now, worst)` = when he calls. The clock is played seconds in Israel (`S.t`).
-* **A person's own menu** asks `ctx.guys.biz(id)` → { label, act(io) } | null and `ctx.guys.greet(id)` (what he says first): `jerusalem/do.js`, `sem/index.js`, `dinner/room.js`, `ilhotel/rooms.js`, `ctx.ruchieBiz`. **Add a job** = a row in `jobs-data.js › JOBS` (kind stairs · carry · post).
-* Another feature's worst moment: `ctx.guys.waiting(true)` → id, then `await ctx.guys.ring(id)` → "coming" · "later" · "wrong".
-
 ## The station (`features/iltrouble/`, roadmap 108, `ci/il-trouble`)
 Trouble in Israel has one door: `ctx.iltrouble.caught(o)` opens a CASE (`S.case`, saved) and `go.js` drives her to the room `ilstation` behind abroad's travel card, from the street or out of any
 room. `held()` = the case is in phase `ask` / `ways`: the room is locked (`def.locked`). Phases: `ask` (the questions) → `ways` (the menu; she may get up and look round) → closed, or `scrub`
@@ -7801,3 +7797,13 @@ umbrella, towel, hat: one draw each) + the rope (one mesh, rebuilt when the set 
 - `V.eye` 0…100 (never shown: the megaphone says it) → `whistle()`. `V.insp` = the visit; `endParty()` always clears it. `closeUp(how)` = pack · dusk · left · busted.
 - `telaviv/beach.js › KEEP` = stretches the umbrellas stay out of. The sand draws in front of the city's paving (polygonOffset).
 - Cost (LOW, looking down the beach): without the feature 58 draws / 45k triangles; her stretch empty 58 / 36k; twelve to sixteen chairs with a queue 69 / 55k; forty chairs, umbrellas and 34 people 65 / 55k.
+## Window 4 (`features/misrad/`, roadmap 107, `ci/il-office`)
+* **Pure first** (`rules.js`, Node test `misradrules`): `Line` = the real order nobody can see (`ask / join / call / serve / cut / settle / swap / leave`); `caughtP(q, n, geula)` = a homemade stamp's odds; `ERRAND`, `payOf`, `slopeOf`, `simErrands` = the money.
+* **The room** (`room.js`: one Bag + the wallst shell, ~55–65 draws) and **what happens in it** (`office.js › Office`): `win.st` = gap · walk · serve · hers · lulu (she's at it) · wait (he holds it for her). `busy` (a dialog, a mode, `hold`) stops the line, never the walkers. Her file is `S.file` { paper, two, four, fake, q, extra, ok, no2, no4, how }; `S.errand` = the client she goes in as.
+* **Add somebody to the line** = a row in `lines.js › CAST` and a thing by the same id in `props.js`. **Add a paper** = a row in `data.js › PAPERS`; its owner calls `ctx.misrad.want(paper, who)` and later `check(paper)`.
+* Tests' hands: `ctx.misrad.debug.OX` { auto 0…1, speed, cut }, `debug.F.u` = the die.
+
+## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)
+* **Pure first** (`rules.js`, Node test `guysrules`): a record a person, `outcome(rec, guy, door, keeper, all)` → ok · never · cold · twice · feud · wrong · sour, `helped` → owes · paid · peace, `due(debt, now, worst)` = when he calls. The clock is played seconds in Israel (`S.t`).
+* **A person's own menu** asks `ctx.guys.biz(id)` → { label, act(io) } | null and `ctx.guys.greet(id)` (what he says first): `jerusalem/do.js`, `sem/index.js`, `dinner/room.js`, `ilhotel/rooms.js`, `ctx.ruchieBiz`. **Add a job** = a row in `jobs-data.js › JOBS` (kind stairs · carry · post).
+* Another feature's worst moment: `ctx.guys.waiting(true)` → id, then `await ctx.guys.ring(id)` → "coming" · "later" · "wrong".

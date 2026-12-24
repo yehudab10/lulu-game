@@ -570,8 +570,8 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
-| `ci/il-office` | 🪟 Window 4, and I know a guy (roadmap 107): the office, five ways to a permit, seven people's favors, one chair and errands — plan + hand-over `3d/docs/next/ci-il-office.md`. | 2026-12-24: built and tested on the branch, handed to the coordinator to land |
 | `ci/il-trouble` | 🚓 The station and the judge, and the beach chair boss (roadmap 108) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-trouble.md`. | 2026-12-24: both built, handed to the coordinator for landing (the station `ctx.iltrouble.caught`, the beach `ctx.ilbeach`) |
+| `ci/il-office` | 🪟 Window 4, and I know a guy (roadmap 107): the office, five ways to a permit, seven people's favors, one chair and errands — plan + hand-over `3d/docs/next/ci-il-office.md`. | 2026-12-24: built and tested on the branch, handed to the coordinator to land |
 | `ci/il-street` | 🧆 The falafel war, real shops, one flake (roadmap 109) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-street.md`. | 2026-12-24: started |
 | `ci/il-road` | 🚐 The sherut, Kilometer 101, the worst rental car (roadmap 110) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-road.md`. | 2026-12-24: the sherut done (`ctx.sherut`); next Kilometer 101, then the rental |
 | `ci/il-sea` | 🧂 The Dead Sea, and an apartment on paper (roadmap 111) — plan `3d/docs/next/ISRAEL2.md`; its own notes `3d/docs/next/ci-il-sea.md`. | 2026-12-24: started |
