@@ -443,7 +443,8 @@ async function knock(home, sc) {
     sc.knock = true; sc.t = 0;
     for (let k = 0; k < 3; k++) tone(170, 0.07, "triangle", 0.18, 0, k * 0.18);
     emit("stat", { id: "homesKnocks", n: 1 });
-    await waitGame(sc, 1.3);
+    const slow = ctx.missing && ctx.missing.doorWait ? ctx.missing.doorWait() : 0;          // (🔎 people are disappearing: a door takes longer, and asks who it is)
+    await waitGame(sc, 1.3 + slow);
     const rec = S.fam[home.key];
     const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
     const scn = (HS.doorScene && HS.doorScene.key === home.key && HS.doorScene.sc) || sceneNow(home);
@@ -471,6 +472,7 @@ async function knock(home, sc) {
     // a family that likes her says her NAME
     if (kind && byName(rec, home) && outcome !== "again_bad" && outcome !== "sleepy") lines = [pick(GREET_BY_NAME).replace("{who}", "Lulu")].concat(lines);
     else if (kind && outcome !== "again_bad" && outcome !== "sleepy" && !KINDS[kind].animal && ctx.blocktalk && Math.random() < 0.6) { const l = ctx.blocktalk.line("door"); if (l) lines = [l].concat(lines); }      // (🗣️ the whole block knows: memory/talk.js)
+    if (kind && slow && outcome !== "sleepy" && !KINDS[kind].animal && KINDS[kind].adult) { const l = ctx.missing.line("door"); if (l) lines = [l].concat(lines); }
     // …and the package (features/crime's porch pirate) — said once
     if (kind && rec && rec.pkg && outcome !== "sleepy") { lines = [PKG_LINE[rec.pkg]].concat(lines); rec.pkg = null; saveSoon(); }
     const who = kind ? (home.names[kind] || `The ${plural(home.name)}`) : "🏠";
