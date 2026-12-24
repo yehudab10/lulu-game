@@ -20,6 +20,10 @@ export const NOTES = [
     // ── 2026-12-24 ──
     { id: "laptop-along", date: "2026-12-24", kind: "small", emoji: "💻", title: "Take your laptop along", where: "dreidel",
         text: "It opens on a bench, or on the hood of your car. Don't drive off with it there. And Kumquat makes computers now, with one button." },
+    { id: "dr-lulu", date: "2026-12-24", kind: "small", emoji: "🩺", title: "The doctor is in. Sort of",
+      text: "Mr. Gesheft has a white coat for you. Faces are clay: pull a chin, lift an eyebrow. Then say hello to them on the avenue. For weeks." },
+    { id: "nobody-leaves-hungry", date: "2026-12-24", kind: "small", emoji: "🍽️", title: "Nobody leaves hungry", where: "hungry:swain",
+        text: "A man in tails thinks you look hungry. Twelve strangers, one pot of soup, people eating behind glass. Don't touch the bread." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",
       text: "“Nothing to declare” is a walk now, bags and all. Not too fast. Pulled over? Hand it out of the window when they look up." },
     { id: "lock-by-hand", date: "2026-12-24", kind: "small", emoji: "🐈", title: "Who's there? Meow.",

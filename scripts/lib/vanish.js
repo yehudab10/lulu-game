@@ -11,7 +11,7 @@ exports.kit = (t, town = "telaviv") => {
   };
   /** In front of a place of ctx.gone, looking at whoever is there. */
   K.before = async (id, back = 1.5) => { const p = await g(`ctx.gone.place("${id}")`); await K.put(p.x + Math.sin(p.h) * back, p.z + Math.cos(p.h) * back, p.h + Math.PI, 24); return p; };
-  K.up = (id, n = 1) => t.until(`(${W}gone.debug.V.up["${id}"] || { folk: [] }).folk.length >= ${n}`, id, 20000);
+  K.up = (id, n = 1) => t.until(`(${W}gone.debug.V.up["${id}"] || { folk: [] }).folk.filter(f => f.id).length >= ${n}`, id, 20000);
   K.label = () => g(`ctx.gone.debug.spot.label()`); K.act = async () => { await g(`(ctx.gone.debug.spot.act(), 1)`); await t.frames(6); };
   return K;
 };
