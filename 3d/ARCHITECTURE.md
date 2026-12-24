@@ -3378,7 +3378,7 @@ date") < KNOCK.soft`) → "Fine, FINE… {fee} for the trouble" and "💸 COME I
 
 **🚪 In through the back (ci/freedom — `storefronts/backdoor.js`; split with ci/robbery: this is the WAY IN, they own what is
 taken).** A CLOSED shop (never on Shabbos / Yom Tov) has a second ✋ beside its front (`backAt(front)`: past its edge along
-the street) — "🚪 TRY THE BACK". The beat (`ctx.foot.script`, 1.3 s): the reach (pose 12 for friends), the jiggle, the click.
+the street) — "🚪 TRY THE SIDE DOOR". The beat (played since ci/seenplay: Robbery › A lock worked by feel): the reach (pose 12 for friends), the jiggle, the click.
 The ALARM: `BACK.alarm` + `BACK.more` × her recent break-ins (`store("storefrontsBack").n`, − a little a played day) −
 `BACK.quiet` for a shop whose owner is a soft touch today (afterhours' `opens`), clamped `BACK.min … BACK.max`. Inside: the
 storefront room DARK (`enter(front, { after, dark })` → room.js `CUR.dark`: no owner, no bell, the lights down, a night
@@ -6946,6 +6946,10 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **A room filmed like a scene** (`interiors/film.js`, ci/seenplay): `const F = film(rt); F.to({ pos, look, fov, up: {…} }, { k }); … F.off()`:
   the lens glides there from the picture on screen, holds through modes, bubbles and choices (`rt.camFn` + `rt.staged`: the rig and the
   talk camera stand down) and hands back without a cut. `up` = a phone held upright; `look` may be a function.
+- **A lock worked by feel, outdoors** (`foot/lockplay.js`, ci/seenplay): `makeLock({ x, z, y, nx, nz, locked, pins, onLocked, onRattle })`
+  runs INSIDE the owner's `ctx.foot.script` (`tap: true`): `tick(dt, P, F)` until it has a `res` (`open` · `back` · what the owner ended it
+  with), `camera(dt)` = the lens beside the door from which nothing solid stands before her face or hand (`pick()`, also `earn/crewhand.js`),
+  `pause(v)` while somebody talks; `voice(who, …)` = the "who's there?". Users: homes' `tryHandle`, storefronts' `tryBack`. Tests: `qawatch.js › lock(t)`.
 - **A pocket on the street** (`pocket.js`): one ambient foot spot; `ctx.homes.pedNear(x, z, r, ok)` (homes/crowd.js ›
   `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
   instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /

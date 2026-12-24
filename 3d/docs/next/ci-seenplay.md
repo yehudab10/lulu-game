@@ -46,3 +46,9 @@ Not touched on purpose: cards and casino tables, Dina's mode, driving, the bank 
 
 **Slice 1, the till** (row 1; pizza, bakery, a shut shop's drawer): done. Money: `robberyrules` + `moneybench` green; careful a job
 sneak 77 → 77, inspector 68 → 77, note 98 → 99; careless and back-to-back still lose. The makolet's street till still has the old menu.
+
+**Slice 2, the lock** (row 2): done. Houses' "Try the door" and a shut shop's side door share `foot/lockplay.js`. No coins move in a house;
+the shop's alarm: three clean clicks × 0.9, each rattle + 0.16 (robbery's sim plays it: careful 0 rattles, careless 1, reckless 2).
+A window was always a free way into a house, so a lock that can be worked gives nothing new. Row 18's corridor lock can use the same.
+
+**Slice 3, lending the crew a hand** (row 3): done. Pay 50-75 as before for 3 of 4 on the beat, 50-63 for less.
