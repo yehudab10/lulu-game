@@ -132,6 +132,7 @@ const leaves = (p, id) => go(p, id, [[-5.6, 2.8], AT], 1.9, q => { q.p.obj.visib
 /** Every frame, on every screen: the same people at the same moment (playrules.js › comesAt, copAt); whether the door is minded is in the crew's word (busy "door"). */
 function door(p, all, dt) {
     move(p, dt); const D = R.DOORS, minded = t => (all.door || 0) > t;
+    if (p.t >= R.comesAt(p.id, p.come) && Math.abs(p.t - p.copT - 2) < 9) p.come++;          // (never in the policeman's way)
     if (p.t >= R.comesAt(p.id, p.come) && !p.pressed) { const n = p.come++, id = "crewNew" + (n % 3), q = newcomer(p, id, n % 2 ? "npcMan" : "npcWoman", { Top: ["#AED581", "#FFB74D", "#9FA8DA"][n % 3], Shirt: ["#AED581", "#FFB74D", "#9FA8DA"][n % 3] }, "A customer"); if (q) { p.new = p.new.filter(x => x.id !== id); p.new.push({ id, n, at: p.t, in: false, until: 1e9, off: false }); go(p, id, STEP, 1.8); } }
     for (const n of p.new) {
         if (n.off) continue;
@@ -145,8 +146,8 @@ function door(p, all, dt) {
 }
 /** 🚪 She stands in the door: a word on the beat keeps it shut; when it's the policeman the word is for him. */
 function minds(p) {
-    const rt = p.rt, S = rt.spots.door; let t = 0, last = -1, n = 0, back = false, q = 0, qT = 0; rt.lulu.obj.position.set(S.x + 1.35, 0, S.z + 0.55); rt.lulu.obj.rotation.y = -Math.PI / 2; busy(p, "door", 4); const film = p.film || (p.film = new Film(rt));
-    film.shot((r, tall) => ({ eye: [S.x + (tall ? 4.6 : 4.2), 2.1, S.z + (tall ? 0.9 : 1.7)], look: [S.x + 0.6, 1.15, S.z + 0.1], fov: tall ? 58 : 46 }), { inS: 0.5, outS: 0.6 }); RING.show("push", "SORRY", () => { back = true; });
+    const rt = p.rt, S = rt.spots.door; let t = 0, last = -1, n = 0, back = false, q = 0, qT = 0; rt.lulu.obj.position.set(-4.35, 0, 2.8); rt.lulu.obj.rotation.y = -Math.PI / 2; busy(p, "door", 4); const film = p.film || (p.film = new Film(rt));
+    film.shot((r, tall) => ({ eye: [tall ? -2.7 : -3.2, 1.8, 4.3], look: [-5.0, tall ? 0.95 : 1.05, 2.7], fov: tall ? 64 : 52 }), { inS: 0.5, outS: 0.6 }); RING.show("push", "SORRY", () => { back = true; });
     return rt.runMode({ id: "crewDoor", tap: true, orbit: true, prompt: "", update(r, dt, P) {
         t += dt; if (p.over || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt; const cop = p.copLooks, some = p.new.some(x => !x.off && !x.in);
         if (press && last !== b && t > 0.4) { last = b; n++; const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act(cop ? "point" : n % 3 ? "no" : "shrug"); tone(good ? 520 : 240, 0.07, "triangle", 0.07, good ? 700 : 200); if (good) busy(p, "door", R.DOORS.hold); if (cop && !p.toldCop) { p.toldCop = 1; lulu(p, pick(L.toCop), 2.6); } else if (some && !(p.sorryT > p.t)) { p.sorryT = p.t + 4; lulu(p, pick(L.sorry), 2.4); } }
