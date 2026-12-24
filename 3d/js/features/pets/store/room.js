@@ -300,7 +300,7 @@ function build(rt) {
     const apron = { Top: LOOK.teal, Bottom: "#3A3A4A" };
     rt.person("clerk", "npcWoman", { x: C.clerk.x, z: C.clerk.z, ry: Math.PI }, { name: L.clerk, colors: apron, role: "clerk" });
     rt.person("groomer", "npcWoman", { x: LAY.groom.who.x, z: LAY.groom.who.z, ry: Math.PI * 0.85 }, { name: L.groomer, colors: { Top: LOOK.coral, Bottom: "#37474F" } });
-    rt.person("vet", "npcMan", { x: LAY.vet.who.x, z: LAY.vet.who.z, ry: Math.PI * 1.1 }, { name: L.vet, colors: { Top: "#FFFFFF", Bottom: "#455A64" } });
+    rt.person("vet", "npcMan", { x: LAY.vet.who.x, z: LAY.vet.who.z, ry: Math.PI * 1.1 }, { name: L.vetName, colors: { Top: "#FFFFFF", Bottom: "#455A64" } });
     rt.person("kid", "npcWoman", { x: 3.0, z: -2.45, ry: Math.PI }, { name: "a girl who has asked for a puppy every day since Sukkos", colors: { Top: "#F48FB1", Bottom: "#5C6BC0" }, scale: 0.72 });
     kit.bell();
     rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.clerk; if (o && !rt.disposed) kit.react(o.p, "petstore", "enter", t => rt.bubble(t, o.p.obj, 3.0), { enter: L.hi }); } });

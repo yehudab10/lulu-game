@@ -87,6 +87,9 @@ module.exports = {
         const p = R.machine("t" + i, "fresh", "x:precinct", 0); p.box = 200; R.settle(p, "precinct", D * 20, env); if (p.box < 200) b++;
         const r = R.machine("g" + i, "fresh", "x:hospital", 0); r.rival = "undercut"; R.settle(r, "hospital", D * 20, env); if (r.jam) gum++; }
       return a > 30 && b < a && gum > 10; })`));
+    // (his price had the same name as the sentence on his sign: hers beside him sold NaN, 2026-12-24)
+    const beside = await t.L(`${RU}.then(R => { const env = { hourAt: () => 13, holyAt: () => false }, sell = rival => { const m = R.machine("b", "fresh", "x:hospital", 0); m.stock = 60; if (rival) m.rival = rival; const o = R.settle(m, "hospital", 75000 * 8, env); return [o.sold, m.box, m.carry]; }; return [sell(""), sell("calm"), sell("undercut")]; })`);
+    t.check("rules: beside Big Shloimy she sells, only less; and least once he has put up his sign", beside.flat().every(Number.isFinite) && beside[0][0] > beside[1][0] && beside[1][0] >= beside[2][0] && beside[2][0] > 0, JSON.stringify(beside));
     t.check("rules: the cut comes off the top, flat rent from the box; the landlord raises it after a busy week (not before)", await t.L(`${RU}.then(R => {
       const m = R.machine("r", "fresh", "x:hospital", 0); m.rent = R.rentOf("hospital"); m.box = 100; const c = R.collect(m);
       const f = R.machine("f", "fresh", "x:cityhall", 0); f.rent = R.rentOf("cityhall"); f.box = 50; f.owed = 30; const cf = R.collect(f);

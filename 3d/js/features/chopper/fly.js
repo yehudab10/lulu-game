@@ -198,7 +198,7 @@ function hold(r, left) {
 // ── what happens on the way ──
 function beats(r, dt, q) {
     const u = r.s / r.path.len, t = r.ft; r.gust = 0;
-    if (t > 2.2 && r.sky !== "in") once(r, "luluUp", () => lulu(r, pick(L.luluUp), 4));
+    if (t > 2.2 && r.sky !== "in") once(r, "luluUp", () => lulu(r, pick({ midwood: L.luluUp, manhattan: L.luluHarbor }[r.from.town] || L.luluElse), 4));
     if (r.homeAt && t > 5 && Math.hypot(r.homeAt.x - r.heli.obj.position.x, r.homeAt.z - r.heli.obj.position.z) < 95) once(r, "home", () => lulu(r, pick(L.home), 4));
     if (r.sky === "in") { const w = r.to.town; if (r.s > FLY.skyIn + 150) once(r, "out", () => hoch(r, pick(L.cloudOut[w] || L.cloudOut.manhattan), 4)); if (r.s > FLY.skyIn + 370) once(r, "see", () => lulu(r, pick(L.luluSky[w] || L.luluUp), 4)); }
     else if (!r.round && !r.sky) {

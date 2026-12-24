@@ -13,7 +13,7 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { TENANTS } from "../realestate/data.js";
-import { SWITCH, ROOM, CAST, TENANT, CAUSES, PAPER, TEXT, PLANNER, L, T, MIMI } from "./data.js";
+import { SWITCH, ROOM, CAST, TENANT, BLOCK, CAUSES, PAPER, TEXT, PLANNER, L, T, MIMI } from "./data.js";
 import * as R from "./rules.js";
 import * as Night from "./night.js";
 import * as Party from "./party.js";
@@ -35,9 +35,11 @@ const fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor
 // ── who they are ──
 /** Her two tenants tonight: real ones (features/landlady) first, else two from the block. */
 function tenants() { const L_ = []; try { const h = ctx.landlady && ctx.landlady.debug && ctx.landlady.debug.S.homes; for (const k in h || {}) if (TENANTS[h[k].who] && !TENANTS[h[k].who].only) L_.push(h[k].who); } catch (e) { /* no houses */ } for (const k of [0, 1, 5, 8]) if (L_.length < 2 && !L_.includes(k)) L_.push(k); return L_.slice(0, 2); }
+/** Does this one really rent from her? */
+const rents = n => { try { return !Friends.FR.guest && Object.values(ctx.landlady.debug.S.homes || {}).some(h => h.who === n); } catch (e) { return false; } };
 export function who(id) {
-    if (id !== "@1" && id !== "@2") return CAST[id] || CAST.plusone; const n = (Friends.FR.guest ? Friends.FR.guest.plan.ten : S.cur && S.cur.ten ? S.cur.ten : tenants())[id === "@1" ? 0 : 1], Q = TENANTS[n] || TENANTS[0], nm = Q.name.replace(/ \(.*/, "").replace(/^a /, "The "), h = n | 0;
-    return { name: nm[0].toUpperCase() + nm.slice(1), short: nm, key: Q.key, colors: Object.assign({ Bottom: "#263238", Hair: "#5D4037" }, Q.colors), wear: Q.key === "npcMan" ? [["cap", ["#6D4C41", "#33691E", "#455A64"][h % 3]]] : [["flower", "#F06292"]], hi: TENANT.hi, eat: TENANT.eat, no: TENANT.no };
+    if (id !== "@1" && id !== "@2") return CAST[id] || CAST.plusone; const n = (Friends.FR.guest ? Friends.FR.guest.plan.ten : S.cur && S.cur.ten ? S.cur.ten : tenants())[id === "@1" ? 0 : 1], Q = TENANTS[n] || TENANTS[0], nm = Q.name.replace(/ \(.*/, "").replace(/^a /, "The "), h = n | 0, W = rents(n) ? TENANT : BLOCK;
+    return { name: nm[0].toUpperCase() + nm.slice(1), short: nm, key: Q.key, colors: Object.assign({ Bottom: "#263238", Hair: "#5D4037" }, Q.colors), wear: Q.key === "npcMan" ? [["cap", ["#6D4C41", "#33691E", "#455A64"][h % 3]]] : [["flower", "#F06292"]], hi: W.hi, eat: W.eat, no: W.no };
 }
 /** Who she really has to do with (they're asked first). */
 function known() {
@@ -67,6 +69,9 @@ export function enter(at = null, from = "foot") {
     if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(R0, door); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: R0, from }); return true;
 }
 export function payBill(n, how) { const t = Math.min(wallet.coins, n); if (t > 0) { wallet.spend(t); H.toast(`−${fmt(t)} 💰`, "red"); } if (how === "sink") S.plates++; else S.owed = Math.max(0, (S.owed | 0) + (n - t)); saveSoon(); note("pay", { n, t, how }); return t; }
+
+// ── 🧾 what she still owes Mrs. Tischler goes on THE BILLS (features/highlife); till that statement it's Mrs. Tischler who asks (pay her, or wash the plates) ──
+on("boot", () => { try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill({ id: "gala", lines: () => (S.owed > 0 ? [["The evening · Mrs. Tischler", S.owed]] : []), rows: () => (S.owed > 0 ? [["The evening · Mrs. Tischler", `${fmt(S.owed)} on the next statement`]] : []), billed() { S.owed = 0; saveSoon(); } }); } catch (e) { console.warn("[gala] bills", e); } });
 
 // ── it's over: what stays ──
 const text = (from, emoji, msg, color = "#6A1B9A") => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${emoji} ${from}`, emoji, color, msg, thread: "gala:" + from, title: from, need: true, dur: 4.6 }); } catch (e) { /* no phone */ } note("text", { from, msg }); };

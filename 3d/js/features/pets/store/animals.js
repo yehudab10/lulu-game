@@ -41,7 +41,7 @@ export function make(speciesId, lookId, opts = {}) {
     const o = an.group;
     let px = null, py = 0, pz = 0, key = "", fluffed = false;
     return {
-        obj: o, an, species: speciesId, look: look.id, plan: an.plan,
+        obj: o, an, species: speciesId, lookId: look.id, plan: an.plan,
         update(dt, st = {}) {
             const g = st.gait || "idle";
             let v = st.mps != null ? st.mps : 0;

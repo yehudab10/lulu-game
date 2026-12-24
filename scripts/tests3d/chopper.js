@@ -21,6 +21,7 @@ module.exports = {
     t.check("the fare is taken (260)", await coins() === c0 - 260);
     await t.frames(70); await shot("stairs"); await t.until(`${R}.w1.i >= 3`, "at the top", 30000); await t.frames(20); await shot("roof");
     await phase("board", "at the door"); await t.frames(30); await phase("spool"); await t.frames(60); await shot("seat"); await phase("lift"); await t.frames(110); await shot("lift"); await phase("fly");
+    t.check("up here she is busy: nobody robs, rings or stops her", await g(`ctx.engaged()`) === "flight");
     await t.frames(60); await shot("town"); const M = await g(`(i => ({ y: ctx.chopper.debug.R.on.heli.obj.position.y, len: ctx.chopper.debug.R.on.path.len, dur: ctx.chopper.debug.R.on.path.dur }))()`);
     t.check(`it is a trip of its own: ${Math.round(M.len)} m in ${Math.round(M.dur)} s`, M.len > 7000 && M.dur > 110 && M.dur < 190);
     const seen = { out: 0, back: 0, low: 999, high: 0, town: "" }; let asked = false, n = 0, hold = false;

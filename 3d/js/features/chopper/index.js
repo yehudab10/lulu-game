@@ -139,6 +139,9 @@ function arriveSite() {
 hook("tick", dt => { if ((C.dayT = (C.dayT || 0) - dt) > 0) return; C.dayT = 5; if (live() && S.mine && !ctx.paused && (ctx.state === "playing" || ctx.state === "footRun")) Own.day(S); });
 on("chopper:lost", () => { if (C.site && C.site.heli) C.site.heli.paint(...Own.paint(S)); });
 on("boot", () => { try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill(Own.keeper(S)); } catch (e) { console.warn("[chopper] bills", e); } });
+// ── from her first step up the stairs till she's down again she is busy: nobody rings, robs or stops her up there (a pickpocket took 30 coins from her belt over Avenue K) ──
+ctx.addActivity("flight", () => !!R.on);
+on("chopper:board", () => { try { const T = ctx.underworld && ctx.underworld.thief; if (T && T.phase === "approach") T.foil("wary"); } catch (e) { /* nobody there */ } });
 // ── every frame she's near ──
 let sock = 0, look = 0;
 hook("tick", dt => {

@@ -305,11 +305,11 @@ export async function groom(rt) {
     const o = rt.byId.groomer; if (o) rt.bubble(pick(L.groom.done), o.p.obj, 3.0);
 }
 export async function checkup(rt) {
-    const f = await service(rt, { who: "vet", name: L.vet, lines: L.vet, price: TUNE.vet, doing: "vet", spot: LAY.vet.table, y: 0.9, furry: false, play: exam });
+    const f = await service(rt, { who: "vet", name: L.vetName, lines: L.vet, price: TUNE.vet, doing: "vet", spot: LAY.vet.table, y: 0.9, furry: false, play: exam });
     if (!f || !f.a) return;
     const o = rt.byId.vet, two = pick(L.vet.done), opt = { color: LOOK.teal, person: o };
-    await rt.say(L.vet, two[0], opt);
-    await rt.say(L.vet, two[1], opt);
+    await rt.say(L.vetName, two[0], opt);
+    await rt.say(L.vetName, two[1], opt);
     if (pets().petted) pets().petted(f.pet && f.pet.id);
 }
 /** The wash: up into the tub, suds, a shake — and out twice the size. */

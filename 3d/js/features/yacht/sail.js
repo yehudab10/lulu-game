@@ -22,6 +22,7 @@ import { BK } from "./broker.js";
 import * as SND from "./sound.js";
 
 export const SL = { on: false, K: null, M: null, g: null, view: 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, log: [], auto: false, others: [], force: {}, phase: "" };
+ctx.addActivity("sail", () => SL.on);          // (at the wheel she is busy: nobody robs, rings or stops her out there)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const _v = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
 const cap = () => PP.list.captain && PP.list.captain.p && PP.list.captain.p.obj;
