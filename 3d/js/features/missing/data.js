@@ -40,6 +40,10 @@ export const L = {
         "Every one of them had a couch. Think about it. Do YOU have a couch?", "It's a club. You disappear, and then you get a newsletter.", "Somebody very rich invited them to dinner, and nobody knows how to say \"it's getting late\".", "They moved to New Jersey and they're ashamed.", "It's the mattress store. Nobody's ever seen anybody come out with a mattress."],
     they: "They say {w}. I didn't see it. I saw somebody who saw it.",
     her: ["…and who was there EVERY time? I'm not pointing. This is just how my arm hangs.", "Oh. It's you. I was just going. Away from here.", "Lulu! We were just talking about… bread."],
+    // the other stories' people
+    feeds: { dinner: "there's a dinner up on the hill where nobody ever gets as far as dessert", dishes: "somebody came up from Tunkel's basement in an apron, and wants the table by the window" },
+    // …to somebody with a mustache, while they think Lulu's the one who's gone (she's standing right there)
+    late: ["You never met Lulu? She couldn't PARK. I say it with love. Four feet from the curb. With LOVE.", "Lulu owed me a coffee. Or I owed her one. I'm saying she owed me.", "She'd have LIKED you. She liked everybody with a bad mustache.", "They say she went out for a swim. In those SHOES.", "Now it's quiet on this street. I open the window and nobody's honking. I hate it."],
     better: "Never mind that now: {b}.", door: ["*through the door* Who is it? …Say something only Lulu would say.", "*two locks, a chain, a refrigerator being moved* …One minute. I'm counting us.", "*an eye in the peephole* Step back. Turn around. …All right, it's your bag."],
     // ── the paper ──
     by: "by Yenta Kvetchman",

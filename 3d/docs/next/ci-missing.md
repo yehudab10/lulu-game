@@ -27,5 +27,5 @@
 - Slice 1: the steps, the talk, the paper, the lookalike. Slice 2: the Bureau of Whereabouts + the board, solving it.
 
 ## Left
-- `ctx.late?.gone` (ci/latelulu, off for now): the town tells her tales about herself (its line in `features/estate/map.js` is in).
+- Listened to already, and asleep until they are on main: `kugel:freed` (Tunkel's), `ctx.late.gone` (the late Lulu). Seconds feeds it through `hungry:gone / done` (two people an evening at most).
 - With `ctx.hands` (ci/manyhands, not on main yet): the town's one big board, everybody there pins a string together (id "missing:board:" + the week).
