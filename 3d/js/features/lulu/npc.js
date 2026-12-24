@@ -46,6 +46,7 @@ function release(p) {
     if (!B || p.released) return;
     p.released = true;
     if (--B.users > 0) return;
+    if (B.own) { B.geo.dispose(); for (const k of ["mid", "far"]) if (B[k]) { B[k].dispose(); B[k] = null; } return; }          // (one person's own figure: nobody else will ever want it)
     IDLE.push(B); kept(B, true);
     while (IDLE.length > IDLE_MAX) {
         const o = IDLE.shift();
@@ -54,6 +55,13 @@ function release(p) {
         o.geo.dispose();
         if (o.mid) o.mid.dispose(); if (o.far) o.far.dispose();
     }
+}
+/** One person's OWN figure (features/drlulu: a face made by hand): geo instead of the shared bake; the far figures are made from it. → undo() */
+export function ownBake(p, geo) {
+    const was = p.bake, gone = p.released; release(p); p.released = false;
+    p.bake = { geo, nodes: was.nodes, sphere: true, own: true, users: 1 }; p.tier = "geo"; p.obj.children[0].geometry = geo;
+    if (gone) NPC.live.add(p);
+    return () => { if (p.bake.geo === geo) release(p); };
 }
 function drop(p) {
     NPC.live.delete(p);
