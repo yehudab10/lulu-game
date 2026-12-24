@@ -138,7 +138,7 @@ ctx.life = {
     get sounds() { return soundsOn(); },
     set sounds(v) { SAVE.sounds = !!v; saveSoon(); if (!v) { ambienceStop(); puffsHide(); } },
     info() {
-        return { on: L.on, foot: L.foot, town: L.town, townId: L.townId, season: L.season, night: +L.night.toFixed(2), wet: +L.wet.toFixed(2), rain: +L.rain.toFixed(2),
+        return { on: L.on, foot: L.foot, town: L.town, townId: L.townId, season: L.season, dark: +L.night.toFixed(2), wet: +L.wet.toFixed(2), rain: +L.rain.toFixed(2),
             sounds: soundsOn(), steps: Object.assign({ n: stats.steps, kinds: Object.assign({}, stats.stepKinds) }, stepInfo()),
             puddles: puddleInfo(), wind: windInfo(), ambience: ambienceInfo(),
             splashes: stats.splashes, carSplashes: stats.carSplashes, soaked: stats.soaked, flyersRead: stats.read, pilesKicked: stats.kicked,

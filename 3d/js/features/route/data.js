@@ -20,7 +20,7 @@ export const HOUR_MS = DAY_S * 1000 / 24;          // one game hour in real ms (
 
 /** The machines Mottel sells. hold = items it takes; jam = the chance a sale jams it (dented ones are… dented). */
 export const MACHINES = {
-    dented: { name: "a dented machine", price: 650, hold: 36, jam: 0.012, look: "dented" },
+    dented: { name: "a dented machine", price: 650, hold: 50, jam: 0.009, look: "dented" },
     fresh:  { name: "a new machine", price: 1500, hold: 80, jam: 0.003, pay: 0.8, look: "fresh" },       // pay: a card reader + a cold door — people pay this much more for the same snack
 };
 /** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
@@ -34,6 +34,10 @@ export const TRUNK = { by: { pink: 8, purple: 8, orange: 6, blue: 12, green: 8, 
 /** 🏪 More choice in one lobby: a second machine beside hers ADDS sales (people like choosing) and splits the rest — the lobby's
  *  people × (1 + choice + choice·keep + …), so the lobby's total rises a little with each machine, never falls. */
 export const LOBBY = { choice: 0.35, keep: 0.8 };
+/** 👋 REGULARS (ci/paywell — one machine was barely worth the drive): a machine SHE turned up at (collected / filled it herself,
+ *  within `days` game days) has people who know her and wait for it: + `first` of its lobby's people at her first machine, × `keep`
+ *  for each next one (she can only know so many lobbies by heart). Nobody turns up → no regulars; the helper has none. */
+export const REGULARS = { days: 2, first: 0.9, keep: 0.75 };
 /** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
 export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
 
@@ -108,7 +112,7 @@ export const SHLOIMY = {
     deal: "Fine. FINE. The spot's yours. Don't come crying when the surgeons want Bamblers at four in the morning.",
     poor: "That's not cash. That's an insult with coins in it.",
     gummed: "Gum. In the coin slot. Pink. Somebody chews Shloimy's brand.",
-    undercut: "He's put a sign on his machine: EVERYTHING 3. In red. Underlined twice.",
+    undercutSays: "He's put a sign on his machine: EVERYTHING 3. In red. Underlined twice.",
 };
 /** The machine man. */
 export const MOTTEL = {
@@ -145,6 +149,7 @@ export const LINES = {
     raiseLine: "I see the coins, I see the line at the machine. The rent goes up. That's not greed, that's arithmetic.",
     unplug: (who, owed) => `${who} unplugged it: ${owed} owed in rent. "Pay me and it's yours again."`,
     collected: n => `+${n} from the box.`,
+    regular: ["The machine lady! I waited for you. I could've bought upstairs. I waited.", "A line. An actual line. \"She always has the orange ones,\" somebody whispers.", "\"You came yourself,\" says a man with exact change. \"The other one sends a nephew.\""],
     noStock: "No cases in your car. Mottel's at Glatt Mahal's dock.",
     placed: (who, where) => `${who} shakes on it. Mottel's truck pulls up, and there it is: your machine, at ${where}.`,
     ask: "🥤 ASK ABOUT A SPOT",

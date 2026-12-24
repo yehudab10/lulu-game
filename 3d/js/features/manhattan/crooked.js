@@ -131,9 +131,9 @@ on("honk", () => {
     }, 1100);
 });
 /** 4. after running an arm (toll.js): the notice + the call-in. */
-export function ranArm(c) {
+export function ranArm(c, over = false) {
     mailNotice(c.m.name);
-    callIn(`📞 The ${c.m.short} toll called it in: a pink car ran the arm.`);
+    callIn(`📞 The ${c.m.short} toll called it in: ${over ? "something white went OVER the arm" : "a pink car ran the arm"}.`);
 }
 export const passApi = {
     /** ci/finance etc.: hand her a pass — "own" (bought: still pays by mail) or "borrowed" (a crooked one). */

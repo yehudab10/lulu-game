@@ -205,7 +205,7 @@ export const FIXER = {
         "Got work for you. Payphone, mile ahead. Ring ring. 🕶️",
         "You want to make some coins? Payphone. Up ahead. Don't tell your mother. 🕶️",
     ],
-    tooHot: "You're too hot, kid. Lay low a while. I'll call YOU. 🕶️",
+    tooHot: "You're too hot, kid. New coat, quiet week. I'll call YOU. 🕶️",
     cool: "Heat's off. The phone works again, if you know what I mean. 🕶️",
     pickup: { package: "📦 Pick up the package at the dead drop", wheelman: "🧤 Pick up Fingers Feivel behind Kosher Kingdom", tail: "🕶️ Lose the gray sedan!" },
     deliver: "📦 Deliver it — don't shake it",

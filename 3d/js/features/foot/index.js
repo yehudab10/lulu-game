@@ -26,7 +26,7 @@ import { updateActors, addCoins, heal, resetRun, knockout as runKnockout } from 
 import { models, registerModels, ensureModels, cloneWithColors, findNodes, fullOf } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { registerKind, kindSpec } from "../../traffic.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { LANES_OURS } from "../../world.js";
 import { input, glyph, addTouchButton, rumble } from "../../input.js";
 import * as A from "../../audio.js";
@@ -334,12 +334,14 @@ function makeCarStub(pos, h, { drivable, ai = null, hazards = true }) {
     const key = shell ? (!models[shell.key] && fk && models[fk] ? fk : shell.key) : "lulu";
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink;
     const colors = shell ? shell.colors : { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark };
-    const kind = "foot_wreck_" + key;
+    const luft = !shell && sk.luft;          // (features/roadster: a body of its own, so a pool of its own)
+    const kind = "foot_wreck_" + key + (luft ? "_luft" : "");
     if (!kindSpec(kind)) registerKind(kind, { len: 4.4, halfW: 0.95, circles: [1.15, -1.15], r: 0.95, mass: 3, model: key });
     const near = rd.nearest(pos.x, pos.z, ctx.car.s, {});
     const c = T.add(kind, near.s, near.d, near.d >= 0 ? 1 : -1, 0, { ai: ai || ((dt, cc) => { cc.speed = 0; }), data: { footStub: true }, noNearMiss: true });
     c.free = true; c.x = pos.x; c.z = pos.z; c.h = h;
     T.place(c, 0);
+    if (luft) wearBody(c.obj, ctx.car.skinKey);
     c.obj.traverse(o => {
         if (!o.isMesh || !colors || !colors[o.material.name]) return;
         if (!o.userData.footOwn) { o.material = o.material.clone(); o.userData.footOwn = true; }

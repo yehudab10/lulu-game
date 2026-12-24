@@ -20,7 +20,7 @@ module.exports = {
   name: "airport",
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
-  query: "&enable=airport,foot,atmos",
+  query: "&enable=airport,foot,atmos,chopper",          // (🚁 Hoch's stand is on its lawn for every player)
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -243,6 +243,7 @@ module.exports = {
       await g(`(() => { const p = ctx.airport.debug.world(128, 232), F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.vel.set(0, 0, 0); ctx.cam.snap(); return true; })()`);
       await t.frames(6); await W.reset(t);
       const into = await A(128, 260);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__tries = 0; m.on("stat", e => { if (e && e.id === "airportFenceTries") window.__tries++; }); return true; })`);
       let maxR = 0;
       for (let k = 0; k < 140; k += 4) {
         await g(`(() => { const F = ctx.foot.debug.F, dx = ${into.x} - F.pos.x, dz = ${into.z} - F.pos.z, L = Math.hypot(dx, dz) || 1; const fy = ctx.foot.frameYaw, fx = Math.sin(fy), fz = Math.cos(fy), rx = -fz, rz = fx; __pad.axes[0] = (dx * rx + dz * rz) / L; __pad.axes[1] = -(dx * fx + dz * fz) / L; return true; })()`);
@@ -252,6 +253,7 @@ module.exports = {
       }
       t.check(`the runway fence stops her (she never gets past r ${LY.LAND.r1}: max ${maxR.toFixed(1)})`, maxR < LY.LAND.r1 - 0.2, maxR.toFixed(2));
       t.check("pushing the runway fence = the joke (Officer Segal rolls up on his Segway)", await g(`!!ctx.airport.debug.jokePhase()`) && (await evs()).some(e => /airport:fence:\{"variant":\d/.test(e)), (await evs()).filter(e => /fence/.test(e)).join(" "));
+      const tries = await t.L(`window.__tries`); t.check(`…on her first push, not the second (${tries})`, tries === 1);
       for (let k = 0; k < 160; k += 4) { await t.stick(0, 0); await t.frames(4); if (await g(`ctx.airport.debug.jokePhase() === "talk"`)) break; }
       await t.shot("fence-joke");
       await t.until(`!__lulu3d.ctx.airport.debug.jokePhase()`, "the guard says his piece and rolls away", 120000);

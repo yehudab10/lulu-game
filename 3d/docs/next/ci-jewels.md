@@ -45,3 +45,12 @@ Tests: `jewels`, `jewelsworn`, `jewelsstreet`, `jewelsrules`, `jewelsmoney`, `je
 **After the landing, the same corner (friends):** a warp to a friend lines her up at `openworld/index.js › townSpot` (behind them; ahead if there's no room; never folded
 back into town: that was 50 – 100 m where Lakewood's way in meets Route 9; and it faces the town's WORLD heading). `ride.js › FAR` (90 m, was 40): a driver who stopped while
 her screen heard nothing for two seconds is glided back to, not snapped to. Tests: `warpspot` (every street of two towns), `qafriends` 3b + 5 + 5b (both forced; `QAF_HITS=n` loops the hit).
+
+**Work played WELL pays (golden rule 5, the owner 2026-12-23):** the two crooked roads, coins a job (9 minutes = 134 honest; the minutes are an estimate, not a stopwatch):
+
+| road | careful, once | careful, 15 in a row | careless | reckless | before |
+|---|---|---|---|---|---|
+| the coat's glass sold as real | 648 | 625 | -180 | -816 | he missed it 12 in 100, halving each time, for ever |
+| a piece out of his case | 677 | 672 | 134 | -310 | 22 % of its price, worse each time, for ever |
+
+His memory, the light, the drops and the cooling are numbers in `rules.js › N`; what differs between the players is `PLAY`. The biggest single win went DOWN (a passed watch: 4,125 -> 1,350): no papers, one drawer.

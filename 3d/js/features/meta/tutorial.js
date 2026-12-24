@@ -29,6 +29,7 @@ const touch = () => input.device === "touch";
 //   • WHERE: the driving steps (GAS, STEER, BRAKE) where her first drive is — the street outside home; the highway steps
 //     (NITRO, HONK) only once she's on the highway. Only the first part is "the lesson" (G.tutorial: exits / jobs / cops
 //     wait for it — ≤ ~45 s, as before); the highway tips never block anything.
+const flies = () => !!(ctx.car && ctx.car.stats && ctx.car.stats.luft && ctx.G && ctx.G.evCar);      // (features/roadster: that control is LIFT)
 const STEPS = [
     { id: "gas", where: "town", word: "Gas", coach: "gas", target: "tGas", key: "gas", wait: 1.0, timeout: 14,
       a: () => touch() ? "Hold GAS to go" : `Hold ${g("gas")} to go`, b: "" },
@@ -36,8 +37,8 @@ const STEPS = [
       a: () => touch() ? "Drag the STEER stick" : `${g("steer")} to steer`, b: "" },
     { id: "brake", where: "town", word: "Brake", coach: "gas", target: "tBrake", key: "brake", wait: 4.0, timeout: 12,
       a: () => touch() ? "BRAKE to slow down" : `${g("brake")} to brake`, b: "hold it when stopped to reverse." },
-    { id: "boost", where: "highway", word: "Nitro", coach: "tap", target: "tBoost", key: "boost", wait: 3.0, timeout: 12,
-      a: () => `Tap ${g("boost")} for a blast of NITRO`, b: "" },
+    { id: "boost", where: "highway", get word() { return flies() ? "Lift" : ctx.G && ctx.G.evCar ? "Auto" : "Nitro"; }, coach: "tap", target: "tBoost", key: "boost", wait: 3.0, timeout: 12,
+      a: () => flies() ? `Hold ${g("boost")} to go up` : `Tap ${g("boost")} for a blast of NITRO`, b: "" },
     { id: "honk", where: "highway", word: "Honk", coach: "tap", target: "tHonk", key: "honk", wait: 6.0, timeout: 10,
       a: () => `${g("honk")} honks`, b: "" },
 ];

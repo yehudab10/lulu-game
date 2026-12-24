@@ -241,7 +241,59 @@ the coach 575 s, the farm 901 s. From 637 s to 888 s she stood before the Big Id
 **A repossession**, by the bank's own clock (24 played days, broke): the letters, the tow, the car at Refael's lot, the statement, paid off, the car home. The tow truck itself is never seen: it happens between two days.
 **Seen by eye:** Mendy's whole visit, the statement, the card on the counter, the question, the first shift from inside. **Not looked at:** the pizza shop's card (same room plan), any of it sideways.
 
+## PART 13 (2026-12-24): the new places, played by somebody with 200 coins and by somebody who owns all of it
+
+Two saves, the same walks (200 s each, one walk per cell): Avenue M, Kings Hwy, Broadway; a weekday at 4:30, an evening, a Friday night. "Lines" = bubbles over anybody's head she could read.
+
+| | Avenue M | Kings Hwy | Broadway (124 s) |
+|---|---|---|---|
+| new, 200 coins | 14 | 12 | 5 |
+| three million coins, owns nothing | 13 | 12 | – |
+| owns everything | 15 | 18 | 10 |
+| Friday night | 10 | 9 | – |
+
+**The calm budget holds on the street** (a line every 13–17 s, one or two of them to HER). What nagged was elsewhere:
+- **Feitel** (bigshot) said the line for "I want a word" every 16 s until she talked to him: three times down Kings Hwy. Now twice, then he only waves.
+- **The Gevaldik Grill's** invitation came again every three days and every copy lay there unread: nine unread in two weeks, five of them the same sentence. One matter, one letter (`about: "invite"` / `"statement"`), gone when the table is; and `inbox.post` never keeps the same unread words twice, whoever sends them.
+- **The helicopter's hangar** was charged only while she stood within reach of Hoch Air's lot (the tick returned before it, without a site), silently, and lost after two unpaid DAYS. It's a line on THE BILLS now, like the yacht and her men.
+- **A player with three million** heard about the arcade, the movies and the train, like the one with 200: word of mouth went strictly from the cheapest up. From tier 3 on every second tip is the dearest she hasn't had.
+- **Nobody talked at** Karatnik's and NU.; the jewels', the helicopter's purchase and the art thief's events were heard by nobody. Now they are (FEATURES › connect › THE BIG THINGS TOO).
+- Two Getzels (the computer store; the pictures under the Dent): cousins now, one line. Two Mendys (the bank's; the bunker's) and two Zalmens are left alone: it's Brooklyn.
+- Shabbos: Gesheft, Koppel and his men, Mrs. Tischler and the stores rest; the walk is quiet. The new player with 200 coins: Gesheft's "psst" and people calling her somewhere she can afford; she looked, she didn't try to buy anything.
+
+**Not played:** a gala, the yacht at sea, the raid, the island and the bunker from the inside (each was played by the session that built it) · friends · sideways.
+
+## PART 14 (2026-12-24): the rest of the new places, bought in play
+
+A save with 20,000 coins, everything through the ✋ and the talk; one page upright, one sideways. Played from end to end: a small gala (seats left to Mrs. Tischler, speech, auction, the cake, the bill, the paper + Ima next morning) · plot 4, the way down, the list, the drill (leaf blower told) · the helicopter to Manhattan, round the harbor, home, to JFK · the yacht for sale taken out by finger, sideways · the raid and the evidence room (up to the stamp) · Forever-ish (ice, drip, hat).
+
+**Found and fixed**
+- **Two things with one name in one object: twelve of them.** JavaScript keeps the last. The vet was called "[object Object]"; a vending machine beside Big Shloimy's sold NaN (his price 3 had become the sentence on his sign); the band's question at the gala was two of the band's lines; the raid's "the desk is empty" was a letter; three clothes counters had no color. `scripts/dupkeys.js`, run by `guard.js` (check 8), finds them in 3 s with the parser inside Node.
+- **In the air a pickpocket took 30 coins from her** and somebody brought them back at 300 m. Flying and sailing are activities now (`ctx.addActivity("flight" | "sail")`); a thief on his way gives up when she boards.
+- **Lower Lakewood's sign** stood between her and the lens exactly where the Map leads her (a screen full of the letter D), and she could walk through it. Both signs and the trailer are walls (`camWall`).
+- **Over Manhattan's harbor, from Lakewood and from JFK** she saw Ima's laundry and the end of the Avenue: lines by where she took off.
+- **At the gala** two neighbors told a girl with no house she was their landlady (`BLOCK` / `TENANT`), and the same guest told the salad the same thing four times.
+- **The bills:** what she still owes Mrs. Tischler is a line on Mr. Zeitlin's next statement; what Karatnik holds is a ROW on his card with the price and the days left, never a line: whether it comes home is her choice.
+
+**Not played:** a big gala and the car's birthday · the yacht bought (240,000), her own ship from the H · the helicopter bought · Even Longer, the jar, the birthday · the shelf in the evidence room, the lawyer, the decoys · with friends · the raid's evidence was put in by hand, not earned.
+
+## PART 15 (2026-12-24): tonight's jobs, found and bought in play
+
+Played: the piano (Mrs. Perlstein found her on the sidewalk; straps, a bit of towing, four flights, 1,960 coins) · a wreck from the first crack to the couple who love doors (bought 2,050, sold 2,090 with half the jobs done: 565 behind, as meant) · the yacht bought (240,000) and the Flamenbaums' fiftieth on it · the helicopter bought (64,000) and Mr. Bibber flown to Lakewood · a walk through Lakewood.
+
+**Found and fixed**
+- **The piano was in Midwood because she closed the game** (perfect tune, full pay, no drive). The trailer counts how far it was towed (`piano.js › rolled`, `FAR` 3,000 m): less, and suddenly in Midwood → it's with Yossel, straps on, and he writes.
+- **Leaning on a parked car** was a "crash" every frame: 2 % of the tuning each, all of it in two seconds. Found by the big jobs' own session the same night; theirs stayed (`tow.js › bump`).
+- **A robbery took the goal line** while she backed up to the piano: at a big job (within 110 m of where it goes on, or driving with it) and in the parade she is busy (`ctx.engaged()`: `bigjob`, `parade`).
+- **The film's scout** stood on the lawn in the second she paid for a wreck, and talked over her: outwork's people are there when she arrives, never out of the air within 18 m.
+- The goal line after the fourth strap says "Bring the car"; opening the wires in a wreck shows its 60 coins like every other job.
+
+**Looked at and right:** they know her other things (tales for all of it; the yacht's fuel + paint and the hangar on one bill), Mr. Bibber + Hoch take turns talking, Mrs. Wolf's skirt on the suitcase.
+
+**Not played:** the other three big jobs · the regulars · a wreck kept and rented, taxes on it · the film · the parade (she needs three cars) · the big gala · the raid with evidence she earned · the whole highway with the trailer · friends.
+
 ## HAND-OVER (for the next session)
+**After part 15:** the "not played" lists of parts 14 + 15 · the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.

@@ -1,6 +1,6 @@
 // features/bunker/rules.js — what a bunker is, as numbers and flags. Pure: node runs it (scripts/tests3d/bunkerrules.js).
 import { PARTS, PART, PRICE } from "./data.js";
-import { GUESTS, EXTRA, TENANT, ROOM_FOR } from "./people.js";
+import { GUESTS, EXTRA, TENANT, WITH, ROOM_FOR } from "./people.js";
 
 export const blank = () => ({ v: 1, own: "", plot: 0, at: 0, parts: [], seen: [], pf: "", drip: false, bulb: true, met: 0, visits: 0, films: 0, scope: 0, cans: 0, best: 0, ima: false, spent: 0 });
 /** A save from anywhere → one this version can use. */
@@ -39,7 +39,7 @@ export const total = how => (how === "used" ? PRICE.used + PRICE.drip : PRICE.ha
 
 // ── 📋 the guest list (step 2) ──
 /** What the list keeps: on [ids] · signed (how often) · tell { id: "on" | "off" | "out" } (they know, and haven't said it to her yet) · mood { id: −1 … 2 } · did { krantz, hershel, table, text } · names { tenant ids: name } · seen (visitors at the hatch so far) */
-export const blankList = () => ({ on: [], signed: 0, tell: {}, mood: {}, did: {}, names: {}, seen: 0, at: 0 });
+export const blankList = () => ({ on: [], signed: 0, tell: {}, mood: {}, did: {}, names: {}, seen: 0, at: 0, drills: 0, stay: {}, asked: 0 });
 export function cleanList(l) {
     const b = blankList(); if (!l || typeof l !== "object") return b; for (const k in b) if (typeof l[k] !== typeof b[k] || l[k] === null || Array.isArray(l[k]) !== Array.isArray(b[k])) l[k] = b[k];
     l.on = [...new Set(l.on)].filter(id => typeof id === "string" && guest(id, l)); let n = ROOM_FOR - 1; l.on = l.on.filter(id => (n -= bedsOf(id, l)) >= 0 || (n += bedsOf(id, l), false)); return l;
@@ -65,3 +65,14 @@ export function squeeze(l, id, off = "") { if (l.on.includes(id)) return true; c
 export const could = (l, id) => { const L = l.on.filter(o => o !== "pfeffer" && bedsOf(o, l) > 0 && bedsOf(o, l) + freeBeds(l) >= bedsOf(id, l)), kin = o => (guest(o, l).kin ? 1 : 0); return L.sort((a, b) => kin(a) - kin(b)); };
 /** The names on the eleven beds, bed 1 = hers. */
 export function plates(l) { const out = ["LULU"]; for (const id of l.on) { const g = guest(id, l); for (let i = 0; i < bedsOf(id, l); i++) out.push(id === "ima" ? ["IMA", "ABBA"][i] : id === "fayge" ? ["FAYGE", "ASH", "CHANI"][i] : (g.short || g.name).replace(/^(Mrs?\. |The |Cousin |Officer |Yenta )/, "").replace(/ \(.*$/, "").toUpperCase()); } while (out.length < ROOM_FOR) out.push(""); return out.slice(0, ROOM_FOR); }
+
+// ── 🚨 the drill (step 3) ──
+/** Everybody who really comes down: the list, and who comes with them. */
+export function bodies(l, max = 10) { const out = []; for (const id of l.on) { const g = guest(id, l); if (!g) continue; out.push(g); if (WITH[id]) out.push(WITH[id]); } const need = out.filter(g => !Object.values(WITH).includes(g)); return (out.length > max ? need.concat(out.filter(g => !need.includes(g))) : out).slice(0, max); }
+export const drillOk = l => bodies(l).length >= 4 && !Object.keys(l.stay).length;
+/** The evening's incidents: n of them, about people who are there, no person twice in a row, others than last time (by how many drills there were). */
+export function plan(list, on, parts, k, n = 5) { const L = list.map(i => ({ i, who: i.who(on) })).filter(q => q.who && (!q.i.part || parts.includes(q.i.part))), out = []; for (let j = 0; j < L.length && out.length < n; j++) { const q = L[(j * 5 + k * 3) % L.length]; if (!out.includes(q)) out.push(q); } for (const q of L) if (out.length < n && !out.includes(q)) out.push(q); return out; }
+/** Who stays, and why (three; the ways she has to get them out depend on what's been dug). Never family: Ima has supper on. */
+export function stayers(l, parts) { const who = l.on.filter(id => { const g = guest(id, l); return g && !g.kin && id !== "pfeffer"; }), why = ["film", "bowl", "can"].filter(h => parts.includes({ film: "cinema", bowl: "lane", can: "kugel" }[h])).concat(["view", "ask"]), pick = who.slice(-3), out = {}; pick.forEach((id, i) => { out[id] = why[i] || "ask"; }); return out; }
+/** One of them is talked up the ladder. → their id or "" */
+export function coax(l, how) { const id = Object.keys(l.stay).find(q => l.stay[q] === how); if (!id) return ""; delete l.stay[id]; return id; }

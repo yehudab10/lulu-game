@@ -25,6 +25,7 @@ export function cameAs(c, now = ctx.time) {
     if (now - c.t > 240) return "walk";
     if (c.ride) return SAL.came[c.ride] ? c.ride : "borrowed";
     if (LUX_IDS.includes(c.key)) return "ours";
+    if (c.key === "tushla_luft") return "luft";
     if (EV_IDS.includes(c.key)) return "tushla";
     if (c.dents >= 2) return "dents";
     if (c.dirt >= 0.6) return "dirty";
@@ -56,7 +57,7 @@ export function salTick(dt, sal, sp, busy) {
         if (Math.hypot(her.x - V.x, her.z - V.z) < (inCar ? 6.5 : 5.5) && V.quiet <= 0) {
             V.met = true; V.quiet = 6.5; V.mode = "tour";
             const as = cameAs(CAME); V.from = as;
-            sayAt(pick(SAL.came[as]), sal.obj, { who: SAL.name, dur: 4.6 }); if (sal.act) sal.act(as === "ours" ? "clap" : as === "tushla" ? "facepalm" : "wave");
+            sayAt(pick(SAL.came[as]), sal.obj, { who: SAL.name, dur: 4.6 }); if (sal.act) sal.act(as === "ours" ? "clap" : as === "tushla" || as === "luft" ? "facepalm" : "wave");
         }
     } else {
         V.mode = "tour";

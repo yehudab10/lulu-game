@@ -97,7 +97,7 @@ module.exports = {
       await t.frames(20);
       await t.shot("parked");
       const w1 = await coins();
-      t.check("level 1 pays 1×25 + 15 per ★ to the shared wallet", w1 - w0 === 25 + 15 * stars, `${w0} → ${w1} (${stars} ★)`);
+      t.check("level 1 pays 1×20 + 12 per ★ to the shared wallet", w1 - w0 === 20 + 12 * stars, `${w0} → ${w1} (${stars} ★)`);
       const s3 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2"))`);
       t.check("shared save: best level 1, the stars added, a perfect park counted only for ★★★",
         s3.parkingBestLevel === 1 && s3.parkingTotalStars === stars && (s3.parkingPerfectRuns || 0) === (stars === 3 ? 1 : 0), JSON.stringify([s3.parkingBestLevel, s3.parkingTotalStars, s3.parkingPerfectRuns]));

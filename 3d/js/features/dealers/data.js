@@ -92,6 +92,7 @@ export const SAL = {
         other: ["That's a nice car. It gets you here. That's all I ask of a car: get here.", "I saw you park. The car cried a little. Come, meet something that loves you."],
         ours: ["You came back in HER! Look how she shines. Family! Come in, come in!", "A Mazelati drives onto my lot and I stand up straighter. Welcome home."],
         tushla: ["Shh. You hear that? Nothing. That's the problem with it. We don't say its name here.", "From ACROSS the road?! It's fine. I'm fine. Park it where I can't see it."],
+        luft: ["What is THAT. No. Don't tell me. My cat fainted. I don't have it with me, and she fainted at home.", "Two seats, no roof, no salesman, no SHAME. …How much? HOW much? I have to sit in something Italian."],
         dirty: ["Is that a color or is that dirt? Don't tell me. Don't touch the white one.", "You drove here through a cholent? Come. We don't judge. The CARS judge."],
         dents: ["Oy, who did this to you? To the car, I mean. You look wonderful.", "I count the dents, I count the reasons to buy. We're at a very good number."],
         bus: ["You came in a BUS. Is anybody still ON it?", "Forty seats! And you want to trade that for two? I like your thinking."],

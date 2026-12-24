@@ -23,7 +23,7 @@ import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY, TRUNK, HELPER, PITCH } from "./data.js";
+import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, REGULARS, HOUR_MS, MOTTEL, LINES, SHLOIMY, TRUNK, HELPER, PITCH } from "./data.js";
 import { SKINS } from "../../car.js";
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
@@ -61,11 +61,12 @@ const share = m => R.lobbyShare(S.machines.filter(o => o.spot === m.spot).length
 export function settleAll() {
     const t = now();
     helperWork(t);
+    const standing = S.machines.filter(m => m.spot);      // (in the order she put them up: her first machines are the ones she knows by heart)
     for (const m of S.machines) {
         if (!m.spot) continue;
         if (m.off) { m.at = t; continue; }
         const goose = !!(ctx.animals && ctx.animals.guards && ctx.animals.guards("machine", m.id));      // (nobody touches the box; one customer in six thinks better of it)
-        const o = R.settle(m, spotOf(m.spot), t, Object.assign({ noTheft: !!thieves.own || goose }, ENV), share(m) * (goose ? 0.85 : 1));
+        const o = R.settle(m, spotOf(m.spot), t, Object.assign({ noTheft: !!thieves.own || goose }, ENV), share(m) * (goose ? 0.85 : 1), R.regularsOf(standing.indexOf(m)));
         if (o.robbed) { log(`🦹 Someone jimmied the box at ${placeName(m)} · −${fmt(o.robbed)}`); emit("route:rob", { id: m.id, n: o.robbed }); }
         if (o.gum) log(`${SHLOIMY.emoji} ${SHLOIMY.gummed} (${placeName(m)})`);
         if (o.jammed) { log(`${SPOTS[spotOf(m.spot)].emoji} Jammed at ${placeName(m)}.`); emit("route:jam", { id: m.id }); }
@@ -74,6 +75,7 @@ export function settleAll() {
     }
     saveSoon();
 }
+const standingAt = m => S.machines.filter(o => o.spot).indexOf(m);
 const TOWN_NAME = { lakewood: "Lakewood", midwood: "Midwood", manhattan: "Gelt Street" };
 
 // ── 🧑‍🔧 the helper (slice 4): does the rounds every evening on the shared clock (rules.js › helperWalk, worked out when she
@@ -371,7 +373,7 @@ export async function askSpot(id) {
         log(`${P.emoji} A machine at ${placeName(m)}`);
         redraw();
         await say(who, LINES.placed(P.who, P.name), op);
-        if (m.rival) { log(`${SHLOIMY.emoji} ${SHLOIMY.undercut}`); herSay(SHLOIMY.undercut, 3.2); }
+        if (m.rival) { log(`${SHLOIMY.emoji} ${SHLOIMY.undercutSays}`); herSay(SHLOIMY.undercutSays, 3.2); }
         return true;
     } finally { busy = false; }
 }
@@ -413,15 +415,16 @@ export async function talkMachine(m) {
                 const ok = R.whack(m, whacks++);
                 await say("", ok ? LINES.freed : LINES.still, op);
             } else if (a === "collect") {
-                const c = R.collect(m);
+                const c = R.collect(m), known = m.by && now() - m.by < REGULARS.days * 24 * HOUR_MS; m.by = now();      // (👋 she turned up herself: her regulars)
                 if (c.take > 0) addCoins(c.take, "route");
                 emit("route:collect", { id: m.id, take: c.take, cut: c.cut, flat: c.flat });
                 emit("stat", { id: "routeCollects", n: 1 }); if (c.take > 0) emit("stat", { id: "routeCoins", n: c.take });
                 log(`${P.emoji} +${fmt(c.take)} from ${placeName(m)}${c.cut ? ` (${fmt(c.cut)} to ${P.who})` : ""}${c.flat ? ` (${fmt(c.flat)} rent)` : ""}`);
-                herSay(LINES.collected(fmt(c.take)), 1.8);
+                // (👋 a regular who waited for her: a line, never a box to tap away)
+                if (known && standingAt(m) < 4 && Math.random() < 0.4) herSay(`+${fmt(c.take)}. ${pick(LINES.regular)}`, 3.4); else herSay(LINES.collected(fmt(c.take)), 1.8);
                 if (R.maybeRaise(m, spotOf(m.spot), now())) { log(`${P.emoji} ${P.who} raised the rent`); emit("route:raise", { id: m.id }); await say(`${P.who} · ${P.role}`, LINES.raiseLine, { emoji: P.emoji, color: "#455A64" }); }
             } else if (a === "refill") {
-                const r = R.refill(m, S.car); S.car -= r.used;
+                const r = R.refill(m, S.car); S.car -= r.used; m.by = now();
                 emit("route:refill", { id: m.id, items: r.items, favour: r.favour });
                 herSay(r.favour ? `+${r.items} in. ${r.favour} to the desk.` : `+${r.items} in.`, 1.8);
             } else if (a === "down" || a === "up") {

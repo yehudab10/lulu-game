@@ -13,6 +13,7 @@ import { FLY, LAND, WASH, HOCH, L } from "./data.js";
 import { HELI, STAIRS } from "./model.js";
 import { smooth } from "./path.js";
 import { chop } from "./sound.js";
+import { puffs, white, gone } from "./cloud.js";
 import { show, mine, STOOL } from "./show.js";
 mine.trip = () => R.on;
 
@@ -33,13 +34,18 @@ export function start(o) {
         phase: "walk", t: 0, s: 0, sx: 0, sy: 0, vx: 0, vy: 0, view: 0, viewT: 0, yaw: 0, pitch: 0, lean: 0, roll: 0, tiltX: 0, said: new Set(), beat: 0, low: 0, held: 0, hopT: 0, slept: false, how: "", me, F,
         c: new THREE.Vector3(), l: new THREE.Vector3(), snap: true, h: o.heli.obj.rotation.y, footY: 0, home: { x: F.pos.x, z: F.pos.z }, legs: legsOf(o), leg: 0,
     }, o);
-    r.scene = "chopperWalk";
+    r.scene = "chopperWalk"; if (r.sky) r.slept = true;
+    if (r.sky === "in") { const q = r.path.at(FLY.skyIn, {}); r.phase = "fly"; r.s = FLY.skyIn; r.ft = r.path.tAt(r.s); r.h = q.h; r.heli.obj.position.set(q.x, q.y, q.z); r.heli.obj.rotation.set(0, q.h, 0); r.heli.setSpin(1); r.viewT = 99; puffs(r.path, FLY.skyIn - 60); }
     const ok = ctx.foot.script({ get hand() { return !!r.press; }, handWord: L.eyesShort, noPickups: true, get footY() { return Math.min(4, r.footY); }, update: (dt, P) => step(r, dt, P || {}), camera: dt => lens(r, dt), abort: why => stop(r, why || "abort") });
     if (!ok) { R.on = null; return false; }
-    if (ctx.cutscene) ctx.cutscene.begin(r.scene); r.back = r.hoch.obj.parent;
-    document.body.classList.add("ch-fly"); emit("chopper:board", { from: r.from.town, to: r.to.town });
+    r.back = r.hoch.obj.parent; document.body.classList.add("ch-fly"); stick("FLY"); if (r.sky === "in") { if (ctx.town && ctx.town.above) ctx.town.above(true); return true; }
+    if (ctx.cutscene) ctx.cutscene.begin(r.scene); emit("chopper:board", { from: r.from.town, to: r.to.town });
     return true;
 }
+/** Inside the cloud: this walk is over, the trip isn't (index.js begins the other half of it with the same two people in the same seats). */
+export function detach(r) { if (R.on !== r) return; R.on = null; H.prompt(""); unring(r); if (ctx.town && ctx.town.above) ctx.town.above(false); }
+/** What it says under the stick on a phone (foot writes WALK there). */
+function stick(t) { const e = document.querySelector("#stickZone span"); if (e && (t !== "WALK" || e.textContent === "FLY")) e.textContent = t; }
 /** The way she walks to the door: [who goes first] a list of world points (y too). In the field it is a few steps. */
 function legsOf(o) {
     const S = o.from, out = [];
@@ -96,7 +102,7 @@ const PH = {
     walk(r, dt) {
         if (!r.w1) { r.heli.obj.updateMatrixWorld(true); r.w1 = { i: 0 }; r.w2 = { i: 0 }; const a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(-0.4, 0, 4.2).applyMatrix4(r.heli.obj.matrixWorld); r.p1 = [...r.legs, a]; r.p2 = [...r.legs, nose, b]; r.hoch.idleOn = false; }
         const a = along(r.me, r.p1, r.w1, 3.5, dt), b = r.t > 1.1 ? along(r.hoch, r.p2, r.w2, r.legs.length ? 3.3 : 2.6, dt) : false;
-        if (r.legs.length) { if (r.t > 2.6) once(r, "climb", () => hoch(r, pick(L.climb), 4.2)); if (r.w2.i >= 4) once(r, "roof", () => hoch(r, pick(L.roof), 3)); }
+        if (r.legs.length && r.from.kind === "roof") { if (r.t > 2.6) once(r, "climb", () => hoch(r, pick(L.climb), 4.2)); if (r.w2.i >= 4) once(r, "roof", () => hoch(r, pick(L.roof), 3)); }
         if (r.w1.i >= r.p1.length - 1 && !a) r.near = true;
         if ((a && b) || r.t > 22) { r.b1 = r.me.obj.position.clone(); r.b2 = r.hoch.obj.position.clone(); r.snap = true; go(r, "board"); }
     },
@@ -127,21 +133,24 @@ const PH = {
         beats(r, dt, q);
         r.sx = clamp(r.sx + (r.vx + (r.gust || 0)) * dt, -FLY.side, FLY.side); r.sy = clamp(r.sy + r.vy * dt, -FLY.vert, FLY.vert);
         r.low = Math.max(0, r.low - dt); r.lowK = (r.lowK || 0) + ((r.low > 0 ? 1 : 0) - (r.lowK || 0)) * Math.min(1, dt * 0.9); r.hopT = Math.max(0, r.hopT - dt);
+        if (r.sky) { if (through(r, dt, left)) return; }
         const y = q.y + r.sy * lim - Math.max(0, q.y - FLY.low) * r.lowK * lim + (r.hopT > 0 ? Math.sin(r.hopT * 5) * 2.4 * Math.min(1, r.hopT) : 0);
         r.h = q.h; const rx = -Math.cos(q.h), rz = Math.sin(q.h), off = r.sx * lim; r.heli.obj.position.set(q.x + rx * off, Math.max(y, r.to.pad.y + 6), q.z + rz * off);
         lean(r, dt, clamp(0.05 + (A.vAt(r.s) / FLY.v) * 0.12, 0, 0.2), 0, q.bank + r.vx * 0.017 + r.roll + (r.hopT > 0 ? Math.sin(r.hopT * 9) * 0.16 : 0)); fly(r, dt); wash(r, dt, 0);
         // 😌 the long way made short
-        const can = !r.guest && !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
+        const can = !r.guest && !r.rider && !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
         if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working)
         if (can && P.interact) nap(r);
         if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); if (!r.guest) how(r, r.to.kind === "ledge" ? L.howRoof : L.how); hoch(r, pick(r.to.kind === "ledge" ? L.hall.land : L.land[r.to.town] || L.land.midwood), 4); }
     },
+    /** All white, and nobody can see anything: the other half is being put there (index.js › through). */
+    cloud(r, dt) { white(1); fly(r, dt); },
     /** Straight above the letter: she holds it there while it sinks. */
     land(r, dt) {
         const u = clamp(r.t / LAND.t, 0, 1), mx = r.guest ? 0 : clamp(input.moveX || 0, -1, 1), my = r.guest ? 0 : clamp(input.moveY || 0, -1, 1), a = r.a0 + r.t * 0.55, k = r.guest ? 0 : LAND.wind * (0.5 + u);
         // (up on the stick is away from the lens, whichever way it looks)
         const yaw = r.lensYaw == null ? r.h : r.lensYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), ax = (fx * my - fz * mx) * LAND.push + Math.sin(a) * k, az = (fz * my + fx * mx) * LAND.push + Math.cos(a * 1.3) * k;
-        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
+        r.lvx += (ax - r.lvx * 0.9) * dt; r.lvz += (az - r.lvz * 0.9) * dt; r.lx += r.lvx * dt; r.lz += r.lvz * dt; const d = Math.hypot(r.lx, r.lz), m = r.to.kind === "field" ? LAND.max : r.to.kind === "deck" ? 1.6 : LAND.pad; if (d > m) { r.lx *= m / d; r.lz *= m / d; r.lvx *= 0.5; r.lvz *= 0.5; }
         const base = r.pt.y, y = r.hy + (base - r.hy) * smooth(u) , p = r.heli.obj.position; p.set(r.pt.x + r.lx, Math.max(base, y), r.pt.z + r.lz); r.vx = mx * 10; r.vy = my * 6; lean(r, dt, clamp((fx * r.lvx + fz * r.lvz) * 0.03, -0.12, 0.12), 0, clamp((-Math.cos(r.h) * r.lvx + Math.sin(r.h) * r.lvz) * 0.05, -0.16, 0.16)); fly(r, dt); wash(r, dt, smooth(u * 1.4)); aim(r, u);
         if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); } if (u > 0.55) once(r, "wind2", () => emit("chopper:wind", { x: r.pt.x, z: r.pt.z, r: WASH.r }));
         if (u >= 1) touch(r);
@@ -168,6 +177,13 @@ function shade(r) {
 }
 function wash(r, dt, k) { const p = r.heli.obj.position, S = r.phase === "land" || r.phase === "down" ? r.to : r.from, g = S.kind === "field" ? 0 : S.pad.y; if (r.wash) r.wash.tick(dt, ctx.time, p.x, p.z, g, p.y - g < WASH.high ? k * clamp(1.25 - (p.y - g) / WASH.high, 0, 1) : 0); }
 
+/** Into the cloud (→ true: she is in it, this half is over), or out of it. */
+function through(r, dt, left) {
+    if (r.sky === "in") { white(1 - clamp((r.s - FLY.skyIn) / 170, 0, 1)); if (r.s > FLY.skyIn + 420 && !r.clear) { r.clear = true; gone(); } return false; }
+    if (left < 760 && !r.puffs) { r.puffs = true; puffs(r.path, r.path.len - FLY.skyB - 20); } white(clamp((FLY.skyA - left) / (FLY.skyA - FLY.skyB), 0, 1)); if (left < FLY.skyA - 60) once(r, "white", () => hoch(r, pick(L.cloudIn), 4));
+    if (left > FLY.skyB) return false; r.s = r.path.len - FLY.skyB; r.ft = r.path.tAt(r.s); r.inT = (r.inT || 0) + dt; if (r.inT > 6) once(r, "wait", () => hoch(r, pick(L.cloudWait), 5));
+    if (ctx.dialogOpen || (r.inT < 1.4) || (!r.ready && r.inT < FLY.skyWait)) return false; go(r, "cloud"); queueMicrotask(() => { if (R.on === r) r.through(r, !!r.ready); }); return true;
+}
 /** Along with a friend: it goes where hers goes (her copy, as this screen sees it), and carries on by itself if she is lost on the way. → how fast time runs */
 function follow(r, dt) {
     const l = mine.lead; if (!l || ctx.time - l.at > 2) { r.sx *= 1 - Math.min(1, dt * 0.5); return 1; } const s = r.path.near(l.x, l.z, r.s), q = r.path.at(r.s, _o), rx = -Math.cos(q.h), rz = Math.sin(q.h), off = clamp((l.x - q.x) * rx + (l.z - q.z) * rz, -FLY.side, FLY.side);
@@ -175,21 +191,22 @@ function follow(r, dt) {
 }
 /** The town she is going to must stand before she gets there (and the one she left be let go): build it in slices, slow down if it isn't ready. */
 function hold(r, left) {
-    r.wait = false; const T = ctx.town, id = r.to.town; if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
+    r.wait = false; if (r.sky) { if (r.sky === "out" && !r.ready) { try { r.ready = r.ahead(); } catch (e) { r.ready = false; if (!r.err) { r.err = true; console.error("[chopper] ahead", e); } } r.wait = !r.ready && left < 900; } return; } const T = ctx.town, id = r.to.town; if (id === "jfk") { r.wait = left < 700 && !(ctx.airport && ctx.airport.ready && ctx.chopper.site() && ctx.chopper.site().town === "jfk"); return; } if (!T || !T.prebuild) return; if (T.active && T.id === id) return;
     if (left < 5200 && !(T.active)) { const ok = T.prebuild(id, r.to.exitS, left < 1500 ? 9 : 3); r.wait = !ok && left < 700; }
 }
 
 // ── what happens on the way ──
 function beats(r, dt, q) {
     const u = r.s / r.path.len, t = r.ft; r.gust = 0;
-    if (t > 2.2) once(r, "luluUp", () => lulu(r, pick(L.luluUp), 4));
+    if (t > 2.2 && r.sky !== "in") once(r, "luluUp", () => lulu(r, pick({ midwood: L.luluUp, manhattan: L.luluHarbor }[r.from.town] || L.luluElse), 4));
     if (r.homeAt && t > 5 && Math.hypot(r.homeAt.x - r.heli.obj.position.x, r.homeAt.z - r.heli.obj.position.z) < 95) once(r, "home", () => lulu(r, pick(L.home), 4));
-    if (!r.round) {
+    if (r.sky === "in") { const w = r.to.town; if (r.s > FLY.skyIn + 150) once(r, "out", () => hoch(r, pick(L.cloudOut[w] || L.cloudOut.manhattan), 4)); if (r.s > FLY.skyIn + 370) once(r, "see", () => lulu(r, pick(L.luluSky[w] || L.luluUp), 4)); }
+    else if (!r.round && !r.sky) {
         if (u > 0.17 && !ctx.dialogOpen) once(r, "ask", () => ask(r)); if (u > 0.32) once(r, "traffic", () => hoch(r, pick(L.traffic), 4.4));
-        const jfk = ctx.airport && ctx.airport.at ? airport() : null; if (jfk && Math.hypot(jfk.x - q.x, jfk.z - q.z) < 620) once(r, "jfk", () => hoch(r, pick(L.jfk), 4.6));
+        if (r.from.town === "jfk") { if (t > 6) once(r, "jfk", () => hoch(r, pick(L.jfkUp), 4.6)); } const jfk = r.to.town !== "jfk" && r.from.town !== "jfk" && ctx.airport && ctx.airport.at ? airport() : null; if (jfk && Math.hypot(jfk.x - q.x, jfk.z - q.z) < 620) once(r, "jfk", () => hoch(r, pick(L.jfk), 4.6));
         if (u > 0.52 && !r.slept) once(r, "take", () => { r.held = FLY.held; r.roll = 0; r.rv = Math.random() < 0.5 ? -0.1 : 0.1; r.viewT = 0; hoch(r, pick(L.take), 4); r.howT = 0; how(r, L.howHold); });
         if (u > 0.86) once(r, "bus", () => hoch(r, pick(L.bus), 4.4));
-    } else if (u > 0.36 && !ctx.dialogOpen) once(r, "ask", () => ask(r));
+    } else if (u > (r.sky ? 0.24 : 0.36) && !ctx.dialogOpen) once(r, "ask", () => ask(r));
     // the stick is hers alone: it wants to lie on its side, she holds it up
     if (r.held > 0) {
         r.held -= dt; const f = Math.sin(ctx.time * 0.9) * 0.24 + Math.sin(ctx.time * 2.1) * 0.12; r.rv += (r.roll * 0.62 + f - (input.moveX || 0) * -0.95 - r.rv * 1.1) * dt; r.roll = clamp(r.roll + r.rv * dt, -FLY.tip - 0.1, FLY.tip + 0.1); r.gust = r.roll * 12;
@@ -227,11 +244,11 @@ function touch(r) {
 }
 function exitPlan(r) {
     r.heli.obj.updateMatrixWorld(true); r.o1 = r.me.obj.position.clone(); r.o2 = r.hoch.obj.position.clone(); const S = r.to, a = doorOf(r, 1, new THREE.Vector3()), b = doorOf(r, -1, new THREE.Vector3()), nose = new THREE.Vector3(0.6, 0, 4.4).applyMatrix4(r.heli.obj.matrixWorld), g = S.pad.y; a.y = b.y = nose.y = g;
-    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
+    if (S.kind === "roof") { const down = STAIRS.slice().reverse().slice(1).map(p => S.w(p[0], p[1], p[2])); r.p1 = [a, ...down]; r.p2 = [b, nose, ...down]; } else if (S.kind === "ledge") { r.p1 = [a, S.w(-6, g, 9.2)]; r.p2 = [b]; hoch(r, L.hall.stay, 4.4); } else if (S.kind === "deck") { const way = S.post.walk.map(p => S.w(...p)); r.p1 = [a, ...way]; r.p2 = [b, nose, S.w(S.post.hoch[0], S.post.floor, S.post.hoch[1])]; } else { r.p1 = [a, S.w(2.4, 0, 6.6), S.w(1.2, 0, 9.2)]; r.p2 = [b, S.w(-3.4, 0, 6.2)]; }
     r.w1 = { i: 1 }; r.w2 = { i: 1 }; r.me.obj.visible = true; if (ctx.town && ctx.town.above) ctx.town.above(false); r.snap = false;
 }
 function clean(r) {
-    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); unring(r); show(null); if (r.sheet) { r.sheet.removeFromParent(); r.sheet.geometry.dispose(); r.sheet.material.dispose(); r.sheet = null; } if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
+    R.on = null; R.last = r.heli; document.body.classList.remove("ch-fly"); stick("WALK"); if (ctx.cutscene) ctx.cutscene.end(r.scene); H.prompt(""); chop(0); gone(); near(NEAR); unring(r); show(null); if (r.sheet) { r.sheet.removeFromParent(); r.sheet.geometry.dispose(); r.sheet.material.dispose(); r.sheet = null; } if (SH) SH.visible = false; if (ctx.town && ctx.town.above) ctx.town.above(false);
     r.heli.setSpin(0); r.heli.tilt.rotation.set(0, 0, 0); r.heli.tilt.position.y = 0; const o = r.me.obj; o.visible = true; o.position.y = 0; o.rotation.set(0, o.rotation.y, 0); const F = r.F; F.pos.set(o.position.x, 0, o.position.z); r.hoch.idleOn = true; r.hoch.obj.visible = true; r.hoch.obj.rotation.set(0, r.hoch.obj.rotation.y, 0);
     if (ctx.cam) { if (ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(o.rotation.y); if (ctx.cam.blend) ctx.cam.blend(0.7); }
 }
@@ -241,7 +258,7 @@ export function sheet(r) { const g = new THREE.SphereGeometry(1, 16, 9, 0, Math.
 /** Where she can stand if it ends in the air: in front of Hoch's place in the town under her, else beside the highway — never in somebody's kitchen. */
 function ground(r) {
     const T = ctx.town, S = T && T.active ? [r.to, r.from].find(s => s.town === T.id) : null; if (S) return S.kind === "ledge" ? S.w(...S.ladder) : S.kind === "roof" ? S.w(-2, 0, 12.6) : S.w(1.2, 0, 9.2);
-    if (T && T.active) return r.F.pos; const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
+    if (T && T.active) return r.F.pos; const J = [r.to, r.from].find(s => s.town === "jfk" && Math.hypot(s.pad.x - r.F.pos.x, s.pad.z - r.F.pos.z) < 220); if (J) return J.w(1.2, 0, 9.2); const n = ctx.world.highway.nearest(r.F.pos.x, r.F.pos.z, ctx.car.s, {}); return ctx.world.highway.point(n.s, n.d < 0 ? -10 : 10, {});
 }
 /** Something ended it (another scene, a reset): she stands on the ground under her, at the pad she left if she hadn't gone anywhere. */
 function stop(r, why) { if (R.on !== r) return; const o = r.me.obj; if (r.phase === "walk" || r.phase === "board" || r.phase === "spool" || r.phase === "lift") o.position.set(r.home.x, 0, r.home.z); else { const q = ground(r); o.position.set(q.x, 0, q.z); } r.gone = why; clean(r); if (r.done) r.done(null); }
@@ -250,17 +267,28 @@ export const abort = why => { if (R.on) stop(R.on, why); };
 // ── the lens ──
 /** In the field it stands on the open side, never among the trees along the street. */
 const OPEN = up => (up ? [-14, 4.4, 1.2] : [-11.5, 3.5, 0.6]);
+/** Coming out of the cloud the lens turns some way toward the city, so it is in the picture when she shouts about it (a tall screen is narrow: further). */
+function toward(r, dt, up) {
+    if (!r.see) return 0; const p = r.heli.obj.position, on = r.s > FLY.skyIn + 60 && r.path.len - r.s > 170, m = up ? 0.85 : 0.4, w = on ? clamp(wrap(Math.atan2(r.see.x - p.x, r.see.z - p.z) - r.h), -m, m) : 0; r.turn = (r.turn || 0) + (w - (r.turn || 0)) * Math.min(1, dt * 0.9); return r.turn;
+}
+const NEAR = 0.1;
+/** From up here the ground is hundreds of meters off, and with the game's own near plane (0.1) the harbor and the land under it fight for the same pixels:
+ *  nothing is close to the lens in the air, so the plane moves out — less with her own eyes (the dash) — and comes home with her. */
+function near(v) { const c = ctx.camera; if (Math.abs(c.near - v) > 0.001) { c.near = v; c.updateProjectionMatrix(); } }
+/** On the ship: from over the water on the side away from the beach. */
+const DECK = up => (up ? [14, 10.8, 8.5] : [11.5, 10.2, 8.5]);
 function lens(r, dt) {
+    near(r.phase === "fly" || r.phase === "cloud" ? (r.view === 2 ? 0.3 : 1) : NEAR);
     const cam = ctx.camera, p = r.heli.obj.position, up = tall(); r.viewT += dt; let fov = up ? 68 : 54, k = 5;
     if (r.phase === "walk") {
-        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.w(...OPEN(up))); _l.copy(r.me.obj.position).lerp(p, 0.3); _l.y += 1.1; }
+        const S = r.from; if (S.kind === "roof") { const o = r.me.obj.position, onRoof = o.y > S.pad.y - 0.6; if (onRoof) { _v.copy(S.w(-7.6, S.pad.y + 3.4, 5.4)); _l.copy(o).lerp(p, 0.4); _l.y += 1.0; } else { _v.copy(S.w(up ? 15.5 : 14.5, 3.4 + o.y * 0.86, up ? 9.5 : 6.4)); _l.set(o.x, o.y + 1.0, o.z); } } else { _v.copy(S.kind === "deck" ? S.w(...DECK(up)) : S.w(...OPEN(up))); _l.copy(r.me.obj.position).lerp(p, 0.3); _l.y += 1.1; }
         k = 2.6;
     } else if (r.phase === "board" || r.phase === "spool") { _v.set(3.4, 2.5, up ? 9.2 : 7.2).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.75, 0.2).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 46; k = 3; }
     else if (r.phase === "lift") { const a = r.h0 + 2.5, d = up ? 21 : 17; if (r.from.kind === "field") _v.copy(r.from.w(up ? -13 : -11, 3.6 + r.t * 1.2, up ? -13 : -10)); else _v.set(p.x + Math.sin(a) * d, r.from.pad.y + 4.5 + r.t * 1.4, p.z + Math.cos(a) * d); _l.copy(p); _l.y += 1.4; k = 2.4; }
     else if (r.phase === "land") { const a = r.lensYaw == null ? (r.lensYaw = r.to.kind === "field" ? r.to.pad.h : r.h) : r.lensYaw, d = up ? 15 : 13;          // (the field: from the open side, never out of the trees)
          if (r.view === 2) return eyes(r, dt); _v.set(r.pt.x - Math.sin(a) * d, p.y + (up ? 12.5 : 10), r.pt.z - Math.cos(a) * d); _l.set(r.pt.x + r.lx * 0.5, r.pt.y + (p.y - r.pt.y) * 0.35, r.pt.z + r.lz * 0.5); fov = up ? 66 : 56; k = 3; }
     else if (r.phase === "down") { if (r.to.kind === "field") { const a = r.downA == null ? (r.downA = clear(r)) : r.downA, d = up ? 10.2 : 8.6; _v.set(p.x + Math.sin(a) * d, p.y + 2.6, p.z + Math.cos(a) * d); } else _v.set(4.2, 2.6, up ? 9.4 : 7.6).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0, 1.6, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 62 : 48; k = 2.6; }
-    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(...OPEN(up))); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
+    else if (r.phase === "out") { const o = r.me.obj.position, S = r.to; if (S.kind === "roof" && o.y < S.pad.y - 0.5) _v.copy(S.w(up ? 15.5 : 14.5, 3.0 + o.y * 0.86, up ? 11 : 8)); else if (S.kind === "deck") _v.copy(S.w(...DECK(up))); else if (S.kind !== "field") _v.copy(S.w(-7.4, S.pad.y + 3.6, S.kind === "ledge" ? -4 : 5.6)); else _v.copy(S.w(...OPEN(up))); _l.set(o.x, o.y + 1.1, o.z); k = 2.4; }
     else {
         if (r.wokeT != null && (r.wokeT -= dt) < 0) { r.wokeT = null; hoch(r, pick(L.woke), 4); }
         // the look around: right stick / drag, coming home when it's let go
@@ -270,7 +298,7 @@ function lens(r, dt) {
         const inside = r.view === 1 || (r.view === 0 && r.viewT < 6.5 && r.ft > 5) || (r.view === 0 && (r.held > 0 && r.held > FLY.held - 5));
         if (inside !== r.inside) { r.inside = inside; r.cutK = 0; } r.cutK = Math.min(1, (r.cutK || 0) + dt * 0.7);
         if (inside) { _v.set(0.5 + r.yaw * 3.2, 2.35 - r.pitch * 1.6, up ? 7.2 : 5.3).applyMatrix4(r.heli.obj.matrixWorld); _l.set(0.02, 1.62, 0).applyMatrix4(r.heli.obj.matrixWorld); fov = up ? 60 : 50; }
-        else { const a = r.h + r.yaw, d = up ? 16 : 12.5; _v.set(p.x - Math.sin(a) * d - Math.cos(a) * 2.2, p.y + 5.4 + r.pitch * 7, p.z - Math.cos(a) * d + Math.sin(a) * 2.2); _l.set(p.x + Math.sin(a) * 9, p.y + (up ? -1.2 : 0.7) - r.pitch * 3, p.z + Math.cos(a) * 9); fov = up ? 72 : 60; }
+        else { const a = r.h + r.yaw + toward(r, dt, up), d = up ? 16 : 12.5; _v.set(p.x - Math.sin(a) * d - Math.cos(a) * 2.2, p.y + 5.4 + r.pitch * 7, p.z - Math.cos(a) * d + Math.sin(a) * 2.2); _l.set(p.x + Math.sin(a) * 9, p.y + (up ? -1.2 : 0.7) - r.pitch * 3, p.z + Math.cos(a) * 9); fov = up ? 72 : 60; }
         // (it goes at 60 m a second: the lens keeps its place beside it, and only its own moves are eased)
         _w.copy(p); _v.sub(_w); _l.sub(_w); if (r.snap || !r.rel) { r.c.copy(_v); r.l.copy(_l); r.snap = false; r.rel = true; } else { const q = Math.min(1, dt * (1.4 + 5 * r.cutK)); r.c.lerp(_v, q); r.l.lerp(_l, q); }
         cam.position.copy(r.c).add(_w); _l.copy(r.l).add(_w); return put(r, cam, fov, dt);

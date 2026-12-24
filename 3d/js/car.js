@@ -23,6 +23,14 @@ export const SKINS = {
  *  adds a few small parts to a car whose skin says `kit: "<name>"`. The same convertible underneath: cheap on phones. */
 export const KITS = {};
 
+/** A COPY of her car with a body of its own (a skin marked `luft`: features/roadster): the kit put on once. Plain cars: nothing. For whoever clones models.lulu
+ *  and only paints it (a parked one, a towed one). */
+export function wearBody(obj, key) {
+    const sk = SKINS[key]; if (!obj || !sk || !sk.luft || !KITS[sk.kit] || obj.userData.luft) return obj;
+    const a = {}; obj.traverse(o => { if (o.name && o.name.startsWith("Anchor_")) a[o.name.slice(7).replace(/\d+$/, "")] = o; });
+    try { KITS[sk.kit](obj, a, sk); } catch (e) { console.error("[car] body", key, e); } return obj;
+}
+
 /** The skin selected in the 2D game (same origin → same localStorage). */
 export function skinFrom2D() {
     try {
@@ -179,7 +187,11 @@ export class PlayerCar {
         this.syncObject();
     }
 
-    get speed() { return Math.hypot(this.vx, this.vz); }
+    /** (aloft — features/roadster: up in the air she hasn't "stopped" anywhere, whatever is underneath: no pump, no pull-in, no getting out) */
+    get speed() { const v = Math.hypot(this.vx, this.vz); return this.aloft && v < 3.2 ? 3.2 : v; }
+    /** Slow her down (or up) along the way she's already going: a crowd, a flooded street, a pothole. (There was only the getter: those three threw
+     *  an error on every frame, and nobody was ever slowed.) */
+    set speed(v) { const s = Math.hypot(this.vx, this.vz); if (!(s > 1e-3) || !Number.isFinite(v)) return; const k = Math.max(0, Math.abs(v)) / s; this.vx *= k; this.vz *= k; this.vF *= k; this.vR *= k; }
     forward(out = new THREE.Vector3()) { return out.set(Math.sin(this.h), 0, Math.cos(this.h)); }
 
     /**

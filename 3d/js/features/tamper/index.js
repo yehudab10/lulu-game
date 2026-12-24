@@ -993,7 +993,7 @@ function clampCars(dt, t) {
         let cap = Infinity;
         for (const f of floods) if (Math.hypot(L.x - f.lx, L.z - f.lz) < f.r) { const X = TM.fx.get(f); cap = Math.min(cap, X && X.frozen ? hc.iceMax : hc.herMax); }
         for (const f of jams) { const X = TM.fx.get(f); if (X && Math.hypot(L.x - X.site.node.x, L.z - X.site.node.z) < f.r * 0.75) cap = Math.min(cap, jc.herMax); }
-        if (Math.abs(s) > cap) ctx.car.speed = Math.sign(s) * cap;
+        if (s > cap) ctx.car.speed = Math.max(cap, s - 26 * dt);      // (like a hard brake, not like a wall)
     }
 }
 
@@ -1061,7 +1061,7 @@ ctx.tamper = {
         log("traced", { kind: s.kind, site: s.id });
         return true;
     },
-    on(v = true) { SWITCH.on = !!v; },
+    turn(v = true) { SWITCH.on = !!v; },
     /** 📞 the noise complaint (the 📱 row does this). → "go" | "cop" | "deaf" | "busy" | "" */
     call: () => callNoise(),
     /** (tests) every flag over now. */

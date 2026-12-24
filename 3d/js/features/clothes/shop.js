@@ -84,7 +84,7 @@ function build(rt) {
 
     // the counter (back left) + the saleswoman behind it + the till
     const cx = COUNTER.x, cz = -D / 2 + 0.6;
-    box(2.8, 1.0, 0.7, M(R.counter), cx, 0.5, cz);
+    box(2.8, 1.0, 0.7, M(R.counterColor), cx, 0.5, cz);
     box(2.95, 0.07, 0.82, trim, cx, 1.03, cz);
     box(0.4, 0.26, 0.32, M("#37474F"), cx + 0.8, 1.2, cz);
     col("counter", cx - 1.45, cx + 1.45, -D / 2, cz + 0.4);
@@ -118,7 +118,7 @@ function build(rt) {
         const items = stock.filter(p => gr.slots.includes(p.slot));
         if (!items.length) continue;
         if (gr.table) {
-            box(1.7, 0.08, 0.9, M(R.counter), gr.x, 0.82, gr.z);
+            box(1.7, 0.08, 0.9, M(R.counterColor), gr.x, 0.82, gr.z);
             box(1.5, 0.78, 0.7, M(R.trim), gr.x, 0.39, gr.z);
             items.forEach((p, i) => {
                 const x = gr.x - 0.6 + (i % 4) * 0.4, z = gr.z - 0.2 + Math.floor(i / 4) * 0.4;
@@ -265,7 +265,7 @@ function useThings(rt, box, cyl, col, M, R) {
     const U = ctx.usables;
     if (!U || !U.attach) return;
     const bx = W / 2 - 0.42, bz = 0.55;
-    box(0.5, 0.42, 1.7, M(R.counter), bx, 0.21, bz);
+    box(0.5, 0.42, 1.7, M(R.counterColor), bx, 0.21, bz);
     box(0.52, 0.08, 1.74, M(R.curtain, { roughness: 0.95 }), bx, 0.46, bz);
     col("bench", bx - 0.27, bx + 0.27, bz - 0.88, bz + 0.88);
     for (const [k, dz] of [[0, -0.42], [1, 0.42]]) U.attach(rt, { id: "bench" + k, kind: "sit", what: "bench", x: bx - 0.75, z: bz + dz, r: 0.65, seat: { x: bx - 0.02, z: bz + dz, ry: -Math.PI / 2 }, col: "bench" });

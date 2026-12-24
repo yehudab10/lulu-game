@@ -285,7 +285,9 @@ export function updateGhosts(dt, me, show) {
         g.seenAt = MP.clock; g.mark = true;
         if (g.tagName !== p.name) { g.nt.set(p.name || "Rider", (SKINS[p.sk] || SKINS.pink).body, {}); g.tagName = p.name; }
         g.obj.visible = true; g.shown = true; p.onScreen = true; shown++;
-        g.obj.position.set(at.x, 0, at.z);
+        // (up in the air: features/roadster — eased between two updates)
+        if (p.jy || g.jy) { g.jy = (g.jy || 0) + ((p.jy || 0) - (g.jy || 0)) * 0.16; if (!p.jy && g.jy < 0.03) g.jy = 0; if (ctx.roadster && g.body) ctx.roadster.friend(g.obj, g.jy); }
+        g.obj.position.set(at.x, g.jy || 0, at.z);
         g.obj.rotation.y = at.h;
         p.drawnX = at.x; p.drawnZ = at.z;          // (where she's drawn on THIS screen — a honk scatters the pigeons there: life/pigeons.js)
         p.drawnMps = at.mps || 0; p.drawnFoot = p.m === 1;     // (…and running / driving fast through a flock scatters it: ctx.mp.drawnPeers)

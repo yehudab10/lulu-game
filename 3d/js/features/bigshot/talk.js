@@ -18,7 +18,7 @@ export function offer(force) {
     if (T.next || holy() || !crew().length) return T.next;
     const b = force ? { id: force, who: R.beat(force).who === "*" ? crew()[0] : R.beat(force).who } : R.nextBeat(S.crew, S.last, S.n);
     if (!b) return null;
-    T.next = b; T.waved = false; T.idle = 0; note("offer", b);
+    T.next = b; T.waved = false; T.told = 0; T.idle = 0; note("offer", b);
     // (he has already talked to somebody else: it is in the paper before he owns up)
     if (b.id === "sold" && !S.crew[b.who].done.includes("sold")) { try { ctx.power.scandal({ head: HEADLINES[b.who], size: 1, src: "bigshot" }); } catch (e) { /* no paper */ } }
     return b;
@@ -30,7 +30,7 @@ export function tick(dt) {
     if (T.next && (!S.crew[T.next.who] || (R.beat(T.next.id).with && !S.crew[R.beat(T.next.id).with]))) T.next = null;
     const f = T.next && usable(T.next.who);
     if (f && !C.busy && !ctx.dialogOpen) {
-        if ((T.wave = (T.wave || 0) - dt) <= 0) { T.wave = T.waved ? 16 : 1.2; if (T.waved || C.still > 0.4) { T.waved = true; f.p.act("wave", 1.3); sayAs(f, R.beat(T.next.id).wave, 4); } }
+        if ((T.wave = (T.wave || 0) - dt) <= 0) { T.wave = T.waved ? 16 : 1.2; if (T.waved || C.still > 0.4) { T.waved = true; f.p.act("wave", 1.3); if ((T.told = (T.told || 0) + 1) === 1 || T.told === 5) sayAs(f, R.beat(T.next.id).wave, 4); } }      // (he says it twice, a minute apart; after that it's only the hand: it was every 16 s all the way down Kings Hwy)
     }
 }
 

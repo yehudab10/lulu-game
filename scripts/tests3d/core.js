@@ -33,6 +33,8 @@ module.exports = {
     await t.stick(0);
     const s1 = await t.game(`ctx.car.s`);
     t.check("RT drives the car down the road", s1 - s0 > 40, `${(s1 - s0).toFixed(0)} m, ${(await t.game(`ctx.car.speed * 2.237`)).toFixed(0)} mph`);
+    const slow = await t.game(`(() => { const c = ctx.car, h = Math.atan2(c.vx, c.vz), v = c.speed, vF = c.vF; c.speed = v / 2; const r = [v, c.speed, Math.abs(Math.atan2(c.vx, c.vz) - h), c.vF / vF]; c.speed = v; return r; })()`);
+    t.check("her speed can be set (a crowd, a flood, a pothole slow her): half of it, the same way", slow[0] > 2 && Math.abs(slow[1] - slow[0] / 2) < 0.01 && slow[2] < 1e-6 && Math.abs(slow[3] - 0.5) < 1e-6, slow.map(x => x.toFixed(2)).join(" "));
     await t.shot("chase");
 
     // nitro

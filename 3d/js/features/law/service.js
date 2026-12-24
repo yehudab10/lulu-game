@@ -155,6 +155,8 @@ export const law = {
     copNear(x, z, r = 40) { return !!copNear(x, z, r); },
     /** Can a cop actually SEE (x, z) — within r, clear line of sight (≤ 15 m always)? */
     copSees(x, z, r = 45) { return !!copSees(x, z, r); },
+    /** …which one: the unit / the trap, or null (features/roadster: one cop looks once). */
+    whoSees(x, z, r = 45) { return copSees(x, z, r); },
     /** A crime happened at (x, z): a cop who SAW it gives chase (or arrests on the spot). */
     report(charge, { x, z, arrest = false, r = 60 } = {}) {
         if (x == null) { x = ctx.car.pos.x; z = ctx.car.pos.z; }

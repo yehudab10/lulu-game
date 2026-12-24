@@ -15,7 +15,7 @@ import { ctx, on, registerState, setState, emit } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes, registerModels, ensureModels } from "../../models.js";
 import { makeSet, textPlane } from "../../core/sets.js";
 import { wallet } from "../../core/save.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { glyph, rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
@@ -70,7 +70,7 @@ function buildExt() {
     set.add(cruiser);
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink;
     const lcar = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
-    set.add(lcar);
+    wearBody(lcar, ctx.car.skinKey); set.add(lcar);
     const driver = findNodes(lcar, "Driver")[0], hairs = findNodes(lcar, "Hair_");
     ext = { set, station, cruiser, crig, lcar, driver, hairs, courtSign, shot: new Shot(set.camera), skin: ctx.car.skinKey };
     return ext;

@@ -587,6 +587,7 @@ function step(rc, p, dt, road, cam) {
     rc.vx = fx * o.vs + rx * o.vd; rc.vz = fz * o.vs + rz * o.vd;
     rc.v.root.position.set(tmpP.x, rc.foot && rc.footY > 0 ? 0 : Math.max(0, o.y), tmpP.z);          // (on foot her height is her feet's — animateWalker puts her there: with this one too she stood twice as high, on the red steps and on a ship's deck)
     rc.v.root.rotation.y = h;
+    if (!rc.foot && rc.v.skin === "tushla_luft" && ctx.roadster) ctx.roadster.friend(rc.v.root, o.y);          // (🛸 her thrusters)
     const accel = dt > 0 ? (o.vs - prevSpeed) / dt : 0;
     const honk = !!(o.f & 4);
     if (rc.foot) animateWalker(rc, dt, sp, o, honk);

@@ -87,6 +87,12 @@ export const TENANT = {
     no: "I'm waiting for the plumber. I've been waiting since you bought the building.",
 };
 
+/** …and two people from the block, for somebody who owns no house (they told a girl who lives at her mother's that she was their landlady). */
+export const BLOCK = {
+    hi: ["I'm from the block! I don't know why I'm invited. I'm not asking. I brought a bag for the rolls.", "I wore the good shoes. They're the only shoes. They're good.", "I've seen you park. I said, that girl will have an evening one day. Or a hearing."],
+    eat: ["Nobody asked me who I am yet. I'm on my third plate.", "I'm taking a roll home. And that roll's friend."],
+    no: "I'd come, but if I leave, I lose my parking spot.",
+};
 /** WHO CAN'T SIT WITH WHOM: [a, b, why (the planner), what a says, what b says back]. @1 / @2 = her two tenants. */
 export const FEUDS = [
     ["ostrow", "zalman", "The Captain has a file on him. He has a file on the file.", "I know what's in your cannoli, Zalman.", "Ricotta. And four of your parking tickets."],
@@ -159,7 +165,7 @@ export const L = {
     dinner: "Everybody's down. When you're ready, there's a microphone. No hurry. They're only here for you.",
     mic: "🎤 Say a few words", table: "🍽️ How is everybody?", iceL: "🧊 Look at yourself", imaL: "🥘 Ask Ima what's in the foil", bandL: "🎺 Ask the band for something",
     foil: ["It's a kugel. And a small kugel. And a kugel in case. Don't tell the caterer. I told the caterer.", "I brought eleven forks from home. Theirs look tired."],
-    band: ["We know what you want! It's the same one, but faster!", "The tuba has a solo. We couldn't stop him."],
+    bandSays: ["We know what you want! It's the same one, but faster!", "The tuba has a solo. We couldn't stop him."],
     iceSay: [["It's you! It has your nose! He charged for the nose.", "You look cold. You look rich and cold."], ["You're dripping, dear. The hat is new. Did you have a hat?", "It's still you. From the side. From far."], ["That's not you any more. That's {name}.", "People are congratulating it. They're congratulating {name}."]],
     // her speech
     speech: { open: "First, the first thing.", mid: "And now, the middle.", end: "And to finish:" },
@@ -186,7 +192,7 @@ export const SPEECH = {
     mid: [["me", "When I was little I had nothing. A bike. A room. Another bike. Look at me now."], ["them", "Some of you haven't talked for years. Some of you should keep it up. But eat together first."], ["cause", "Every day, somewhere, {c}. You laugh. I laughed too. Then I saw the invoice."]],
     end: [["me", "So raise a glass. To the woman in the ice."], ["them", "So turn to whoever's next to you and say one nice thing. It can be short."], ["cause", "So put something in the envelope. Not a button. We had buttons last time."]],
 };
-export const ROOMSAYS = { me: ["Is it over?", "She's very… tall, in ice.", "I also had a bike."], them: ["That's… nice. I don't like it.", "He looked at me. He almost smiled. I'm leaving.", "I'm not crying. It's the horseradish."], cause: ["What's it for again?", "I gave a button. A GOOD button.", "How do you even wash it?"] };
+export const ROOMSAYS = { me: ["Is it over?", "She's very… calm, in ice.", "I also had a bike."], them: ["That's… nice. I don't like it.", "He looked at me. He almost smiled. I'm leaving.", "I'm not crying. It's the horseradish."], cause: ["What's it for again?", "I gave a button. A GOOD button.", "How do you even wash it?"] };
 
 /** The Shmooze, the next morning. */
 export const PAPER = {

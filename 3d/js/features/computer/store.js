@@ -20,7 +20,8 @@ export const STORE = { id: "dreidelStore", hours: "0-4 10-20; 5 10-14; 6 20.5-24
 const live = () => !!(ctx.computer && ctx.computer.on), pick = a => a[Math.floor(Math.random() * a.length)], NAME = "Getzel";
 export const shopOpen = () => (STORE.force != null ? STORE.force : openAt(STORE.hours));
 const LN = {
-    hi: ["COMPUTERS! …Sorry. It's a big room and I'm by myself.", "Welcome to Dreidel! You spin it, you win it. You pay for it, but you win it."],
+    hi: ["COMPUTERS! …Sorry. It's a big room and I'm by myself.", "Welcome to Dreidel! You spin it, you win it. You pay for it, but you win it.",
+        "You're looking for the Getzel with the CAMERA? Under the movie theater? My cousin. Our bubbe had one name and she used it."],
     ask: ["Talk to me. What are we computing?", "What'll it be? They're all great. That's not a promise, that's a mood."],
     never: ["Me? I never used one. A baker doesn't eat bread. …He does? Huh.", "My nephew says they do something with numbers. Good boy. Expensive boy."],
     good: ["Every one of them does everything. The dear ones do it with more room.", "You make apps? Four open at once, on The Kugel. I saw it. I didn't understand it. I cried."],

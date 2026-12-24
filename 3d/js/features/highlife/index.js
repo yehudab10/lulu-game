@@ -56,9 +56,9 @@ export const heat = k => R.cool(S.heat[k] || 0, S.played - (S.heatAt[k] | 0), FA
 export function warm(k) { S.heat[k] = heat(k) + 1; S.heatAt[k] = S.played; saveSoon(); }
 
 export const jetOwned = () => { try { return !!(ctx.power && ctx.power.jet && ctx.power.jet.jet.owned); } catch (e) { return false; } };
-/** Post a letter (a 📱 row — never a pop-up). */
-export function letter(from, msg, emoji = "✉️", color = "#37474F", thread = from) {
-    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from, emoji, color, msg, thread, need: true }); } catch (e) { /* no phone */ }
+/** Post a letter (a 📱 row — never a pop-up). about: one matter, one letter (the new one takes the old one's place). */
+export function letter(from, msg, emoji = "✉️", color = "#37474F", thread = from, about = "") {
+    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post(Object.assign({ from, emoji, color, msg, thread, need: true }, about ? { about } : {})); } catch (e) { /* no phone */ }
     note("letter", { from, msg });
 }
 /** Take a fine: what she has now; the REST goes on Mr. Zeitlin's statement as debt (no silent cap — the bills' people act on
@@ -120,7 +120,7 @@ export function bill() {
     if (covered) S.owing = 0;
     const b = R.behindAfter(S.behind, covered);
     S.behind = b.behind;
-    letter(AC.name, L.statement(st.sum, covered), AC.emoji, AC.color, AC.thread);
+    letter(AC.name, L.statement(st.sum, covered), AC.emoji, AC.color, AC.thread, "statement");
     if (!covered) {
         each("behind", b.behind);
         if (b.walk && SU.kept()) SU.drop();
@@ -219,7 +219,7 @@ ctx.highlife = {
     /** Something of hers was sold to cover what she owes: n comes off it (never below 0). */
     settle(n) { const k = Math.min(S.owing | 0, Math.max(0, Math.round(n) || 0)); S.owing = (S.owing | 0) - k; if (!S.owing) S.behind = 0; saveSoon(); return k; },
     owe, tab, addKeep, addBill: addKeep,
-    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
+    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine, zeit: zeitRender,
         on(v = true) { SWITCH.on = !!v; },
         /** (tests) her coins now */
         purse: () => wallet.coins,

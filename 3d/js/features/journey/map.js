@@ -13,7 +13,7 @@ import { shared } from "../../core/save.js";
 import { endRun } from "../../core/driving.js";
 import { makeSet } from "../../core/sets.js";
 import { models, ensureModels, cloneWithColors, instanced } from "../../models.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import { canvasTex } from "../../world.js";
 import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
@@ -209,7 +209,7 @@ function buildSet() {
     // Lulu's car, parked at the NEXT stop
     const skin = SKINS[ctx.car.skinKey] || SKINS.pink;
     M.car = cloneWithColors(models.lulu, { Body: skin.body, BodyLight: skin.light, BodyDark: skin.dark });
-    M.car.scale.setScalar(0.3);
+    wearBody(M.car, ctx.car.skinKey); M.car.scale.setScalar(0.3);
     set.add(M.car);
     const glow = new THREE.Mesh(set.own(new THREE.CircleGeometry(1.4, 24).rotateX(-Math.PI / 2)),
         set.own(new THREE.MeshBasicMaterial({ color: "#FFE69A", transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })));

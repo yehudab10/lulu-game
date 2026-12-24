@@ -1,0 +1,22 @@
+// 🫶 REGULARS, pure (features/regulars/rules.js + data.js, ci/bigjobs), in Node, seconds: never more than 40 % on top of a job, only for somebody who goes by and
+// remembers · hurt and made up · nobody is a faucet · six people, five chapters each, every question answerable from the chapter before.
+module.exports = {
+  name: "regularsrules", viewport: { width: 640, height: 400 }, query: "",
+  async run(t) {
+    const path = require("path"), url = require("url"), imp = f => import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", f)).href);
+    const R = await imp("regulars/rules.js"), D = await imp("regulars/data.js"), die = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    // ── the tip ──
+    const r = R.blank(); t.check("a stranger tips a tenth, an old friend 40 %, never more", R.tipOf(r, 100) === 10 && R.tipOf(Object.assign(R.blank(), { bond: 3 }), 100) === 40 && R.tipOf(Object.assign(R.blank(), { bond: 9 }), 100) === 40); t.check("no job, no tip", R.tipOf(Object.assign(R.blank(), { bond: 3 }), 0) === 0);
+    R.served(r, 100, 1); t.check("they don't need something every minute", !R.wants(r) && r.jobs === 1 && r.met === 1); t.check("a chapter for a job, never for just standing there", R.hasNews(r, 5) && (r.ch++, !R.hasNews(r, 5)));
+    R.answered(r, true); R.answered(r, true); t.check("remembering makes a friend; the third time there's a cousin", R.answered(r, true) === "warm" && r.bond === 3 && r.cousin === 1); t.check("forgetting hurts, and there's no tip till it's put right", R.answered(r, false) === "hurt" && R.tipOf(r, 100) === 0 && (R.madeUp(r, 2), R.tipOf(r, 100) === 30));
+    const q = Object.assign(R.blank(), { met: 1, bond: 2, day: 0 }); t.check("days without a word: hurt first, then they use the other girl, then she can say sorry", R.dayPassed(q, 5) === "" && R.dayPassed(q, 6) === "alone" && R.dayPassed(q, 12) === "gone" && !R.wants(q) && (R.madeUp(q, 12), R.wants(q)));
+    // ── the players ──
+    const Y = {}; for (const k of ["careful", "careless", "lazy"]) Y[k] = R.sim(k, 400, die(3)); const pc = k => (Y[k].share * 100).toFixed(1) + " %"; t.check(`an hour of cab fares pays ${pc("careful")} more for a careful one, ${pc("careless")} careless, ${pc("lazy")} lazy`, Y.careful.share > 0.1 && Y.careful.share <= 0.2 && Y.careful.share > 2 * Y.careless.share && Y.lazy.share < Y.careless.share && Y.lazy.share < 0.05);      // (lazy never goes by, but she did the jobs: a stranger's tenth now and then)
+    const busy = R.sim("careful", 400, die(3), { perHour: 16 }); t.check("twice the jobs: more tips in all, a smaller share of them", busy.tips >= Y.careful.tips && busy.share < Y.careful.share);
+    // (six of them, each at most once in 25 minutes, 40 % of a 120 job; the best mixed player makes 3,498 an hour, and she isn't doing side jobs all of it)
+    const top = 6 * 60 / (R.TUNE.cousin / 60) * 0.4 * 120; t.check(`all six at their best can't add more than ${Math.round(top)} an hour of nothing but side jobs`, top < 0.2 * 3498 + 1);
+    // ── the people ──
+    const P = Object.entries(D.PEOPLE); t.check("six people, five chapters each", P.length === 6 && P.every(([, p]) => p.ch.length === 5)); t.check("every chapter but the last is asked about the next time, with one right answer", P.every(([, p]) => p.ch.every((c, i) => c.t && (i === 4 || (c.q && c.a.length === 2 && c.a[0] !== c.a[1]))))); t.check("each has a way in, a place, and something to say when she's away", P.every(([, p]) => p.kinds.length && p.at.local.length === 2 && p.first && p.asks.length === 2 && p.alone && p.gone && p.cousin && p.idle.length === 2 && p.tip.length === 2)); const kinds = new Set(P.flatMap(([, p]) => p.kinds)); t.check("every kind of job has somebody", ["cab", "food", "box", "valet", "shift", "ride", "order"].every(k => kinds.has(k)), [...kinds].join());
+    const lines = [], walk = o => { if (typeof o === "string") lines.push(o); else if (typeof o === "function") lines.push(...[].concat(o("Bashie")).map(String)); else if (o && typeof o === "object") Object.values(o).forEach(walk); }; walk(D); t.check(`${lines.length} lines, none a speech`, lines.every(s => s.length <= 190), lines.filter(s => s.length > 190).join(" | ")); const nope = /\b(god|bless|pray|torah|rabbi|kill|colour|favour|neighbour)\b/i; t.check("nothing holy, American English", !lines.some(s => nope.test(s)), lines.filter(s => nope.test(s)).join(" | "));
+  },
+};

@@ -1190,7 +1190,12 @@ ctx.town = {
     allowState(name) { TOWN_OK.add(name); },
     /** 🚁 She sees the towns from above (features/chopper): every block is drawn as far as its look reaches, and crossing a town's
      *  edge anywhere, high over the fields, is no cut. Whoever turns it on turns it off again. */
-    above(on) { S.above = !!on; },
+    get fromAbove() { return !!S.above; },
+    above(on) {
+        S.above = !!on;
+        // (its water lies 2 cm over the ground: too little to tell apart from hundreds of meters up, so up there it lies higher)
+        for (const w of (S.active && S.T && S.T.waters) || []) { w.position.y = on ? 0.4 : 0; w.updateMatrix(); }
+    },
     /**
      * Build the attached town `id` at the interchange `exitS` AHEAD of a warp, in slices (~ms per call) — features/places
      * builds the nearest town while she sits in a cell / the ER (a set), so walking out into it is no long frame.

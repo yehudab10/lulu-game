@@ -184,6 +184,7 @@ function myPose() {
       if (a !== me.lastA) { if (a === 8 || a === 3) N.flush(1); me.lastA = a; } }
     // her car as she sees it: the skin she's in NOW (the hello only has the one she joined with), a Tushla's configuration,
     // its condition (car care: dirt, dents) — read with the look, every couple of seconds
+    { const J = car && car.aloft && !me.foot && ctx.play && ctx.play.jump; me.jy = J && J.y > 0.2 ? Math.round(J.y * 10) : 0; }
     if (!me.carAt || performance.now() - me.carAt > 2000) {
         me.carAt = performance.now();
         const k = car && car.skinKey;

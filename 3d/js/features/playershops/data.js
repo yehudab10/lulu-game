@@ -171,7 +171,7 @@ export const HEARING = {
 // door. Pay = units × cost × mult × her reputation + a fee; what it cost her came from Feldman's (the sink). Deadlines in
 // REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
 export const ORDERS = {
-    dayProfit: 450,              // all orders together: full PROFIT (pay − what the units cost) up to this a real day; past it
+    dayProfit: 700,              // all orders together: full PROFIT (pay − what the units cost) up to this a real day; past it
     unit: 150,                   //   past it each `unit` of profit keeps 0.8 of the last (earn's gentle slope, a floor, never nothing — ci/limits)
     haggle: "It's late in the day — they haggle. Your regulars already have theirs.",      // said on an order past the day's full-margin ones
     late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
@@ -196,10 +196,10 @@ export const ORDERS = {
             done: "The cook's assistant takes the trays and says 'finally'. Somewhere, a hundred and fifty bochurim stop being hungry." },
     },
     // 🚪 standing orders: households in her shop's town (homes' lived-in doors) — the same 2 things, every day
-    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,      // (perDay: full-margin ones a day; past it ½ the margin each — ci/limits)
+    standing: { perDay: 3, n: 2, mult: 1.95, fee: 34, mins: 40,      // (perDay: full-margin ones a day; past it ½ the margin each — ci/limits)
         lines: ["The {fam}' usual: two of your {good}. They pay on the porch.", "The {fam} want their {good} again. 'Same as always,' they say. They say that a lot."] },
     // ⏱️ special orders: a set number by a set time (real minutes); early = full pay, late = SPECIAL.late of it
-    special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 15, mins: [20, 40],
+    special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 55, mins: [20, 40],
         lines: ["{n} {good} for a bris at the {fam}'. In {m} minutes. A bris does not wait.", "{n} {good} for the {fam}' simcha. In {m} minutes — the guests are already parking.",
             "The {fam} need {n} {good}. In {m} minutes. Don't ask why. They didn't say."] },
     // 🧺 the Friday stall / a seasonal market: neighbours' PRE-ORDERS — a fixed list at a fixed price, collected at her

@@ -52,9 +52,9 @@ module.exports = {
       const AL = sim.alone;
       t.check(`sim: a route left ENTIRELY to the helper decays — nothing in the till after week 2 (${AL.excellent.weeklies.map(w => w.join("/")).join(" · ")}); he quits or leaves town with it`, ["decent", "excellent"].every(k => AL[k].weeklies.every(w => w.slice(2).every(x => x <= 0))) && AL.excellent.perHour < sim.helped.excellent[11].perHour / 2);
       const worst = sim.neglect.map(r => r.net);
-      t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 36 && r.net < r.N * 36 * 4));
+      t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 50 && r.net < r.N * 50 * 4));
       const O = sim.ops;
-      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–5× earn's best honest hour (250)`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1250);
+      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≤ 1.5 × earn's decent honest hour (894)`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1341);
       t.check(`sim: the excellent operator's 20 cases are a car she can buy (${O.excellent.car}: the Kugeltruck), not a sim-only van; in the wagon ${O.excellentWagon.perHour}`, O.excellent.car === "tushla_kugel" && O.excellentWagon.perHour > O.decent.perHour);
       const CT = sim.carts;
       t.check(`sim: the Gelt Street cart is the best played minute in the feature (${CT.excellent.perPlayedMin} a minute of the line vs the machines' ${O.excellent.perWorkMin} a minute of rounds; Midwood ${CT.decent.perPlayedMin})`, CT.excellent.perPlayedMin > O.excellent.perWorkMin && CT.excellent.perPlayedMin > CT.decent.perPlayedMin && CT.lazy.perHour < CT.decent.perHour);
@@ -87,6 +87,9 @@ module.exports = {
         const p = R.machine("t" + i, "fresh", "x:precinct", 0); p.box = 200; R.settle(p, "precinct", D * 20, env); if (p.box < 200) b++;
         const r = R.machine("g" + i, "fresh", "x:hospital", 0); r.rival = "undercut"; R.settle(r, "hospital", D * 20, env); if (r.jam) gum++; }
       return a > 30 && b < a && gum > 10; })`));
+    // (his price had the same name as the sentence on his sign: hers beside him sold NaN, 2026-12-24)
+    const beside = await t.L(`${RU}.then(R => { const env = { hourAt: () => 13, holyAt: () => false }, sell = rival => { const m = R.machine("b", "fresh", "x:hospital", 0); m.stock = 60; if (rival) m.rival = rival; const o = R.settle(m, "hospital", 75000 * 8, env); return [o.sold, m.box, m.carry]; }; return [sell(""), sell("calm"), sell("undercut")]; })`);
+    t.check("rules: beside Big Shloimy she sells, only less; and least once he has put up his sign", beside.flat().every(Number.isFinite) && beside[0][0] > beside[1][0] && beside[1][0] >= beside[2][0] && beside[2][0] > 0, JSON.stringify(beside));
     t.check("rules: the cut comes off the top, flat rent from the box; the landlord raises it after a busy week (not before)", await t.L(`${RU}.then(R => {
       const m = R.machine("r", "fresh", "x:hospital", 0); m.rent = R.rentOf("hospital"); m.box = 100; const c = R.collect(m);
       const f = R.machine("f", "fresh", "x:cityhall", 0); f.rent = R.rentOf("cityhall"); f.box = 50; f.owed = 30; const cf = R.collect(f);
@@ -142,7 +145,7 @@ module.exports = {
     t.check(`✋ at her machine: "${await label()}"`, /MY MACHINE/.test(await label()));
     g(`(ctx.route.debug.talkMachine(ctx.route.S.machines[0]), true)`);
     await click(/Refill/); await t.frames(4);
-    t.check("refilled from her car: 36 in (a dented one holds 36), 4 left in the car", await g(`ctx.route.S.machines[0].stock === 36 && ctx.route.S.car === 4`));
+    t.check("refilled from her car: all 40 in (a dented one holds 50)", await g(`ctx.route.S.machines[0].stock === 40 && ctx.route.S.car === 0`));
     await click(/^Done/); await t.frames(10);
     await put(hs.q.x + hs.nx * 2.6 + hs.nz * 0.9, hs.q.z + hs.nz * 2.6 - hs.nx * 0.9, Math.atan2(-hs.nx, -hs.nz));
     await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(40);
@@ -160,7 +163,7 @@ module.exports = {
     // ── hours pass on the shared clock (she's anywhere): it sells, worked out when she comes back ──
     await g(`(${D}.ENV.force = { hour: 13, holy: false }, ctx.route.S.machines[0].jam = false, ctx.route.S.machines[0].at -= 75000 * 5, ctx.route.settleAll(), true)`);
     const m = await g(`(() => { const m = ctx.route.S.machines[0]; return { sold: m.sold, box: m.box, stock: m.stock }; })()`);
-    t.check(`five game hours at lunchtime: it sold ${m.sold} (box ${m.box}, ${m.stock} left)`, m.sold > 3 && m.box === m.sold * 4 && m.stock <= 36 - m.sold);
+    t.check(`five game hours at lunchtime: it sold ${m.sold} (box ${m.box}, ${m.stock} left)`, m.sold > 3 && m.box === m.sold * 4 && m.stock <= 40 - m.sold);
     const c1 = await coins();
     g(`(ctx.route.debug.talkMachine(ctx.route.S.machines[0]), true)`);
     await click(/Collect/); await t.frames(4);

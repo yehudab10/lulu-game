@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes, ensureModels } from "../../models.js";
-import { SKINS } from "../../car.js";
+import { SKINS, wearBody } from "../../car.js";
 import * as H from "../../hud.js";
 import { HORNS, DECOR, inv, syncInv } from "../garage/data.js";
 import { buyHorn, buyDecor, owns } from "../garage/buy.js";
@@ -41,7 +41,7 @@ function showDisplay(decorId) {
         const sk = SKINS[ctx.car.skinKey] || SKINS.pink;
         B.car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
         for (const n of [...findNodes(B.car, "Driver"), ...findNodes(B.car, "Hair_")]) n.visible = false;
-        B.car.position.set(B.at.x, 0, B.at.z);
+        wearBody(B.car, ctx.car.skinKey); B.car.position.set(B.at.x, 0, B.at.z);
         B.car.rotation.y = B.at.h;
         B.car.name = "BlingDisplayCar";
         ctx.scene.add(B.car);

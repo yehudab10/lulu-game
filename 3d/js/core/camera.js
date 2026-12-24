@@ -653,13 +653,14 @@ function carClip0(snapped, dt) {
     let tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
     CAR.tvT = tv != null ? CAR.tvT + dt : 0;
     if (tv != null && !snapped && !CAR.tvIn && CAR.tvT < TV_DWELL) tv = null;      // (passing through the line: not yet)
-    if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
+    if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true, big: !!(r && r.big) };
     const moving = car.speed > 3;
     let lim = r == null ? 99 : typeof r === "number" ? r : r.d;
     if (snapped || lim < CAR.clipD) {
         // (a corner of the terminal grazed on the way round the kerb took it 1.8 m nearer in ONE frame: a short way in is a quick glide, three
-        //  frames at most; a real wall across the line, or a lens that stands in something, is still a cut)
-        const was = Math.min(D, CAR.clipD), soft = !snapped && !CAR.tvIn && was - lim < CAR_GRAZE;
+        //  frames at most; a real wall across the line, or a lens that stands in something, is still a cut. A big thing always is one: the glide
+        //  went through the freight train's boxcar, 2 or 3 frames inside it; lensbig)
+        const was = Math.min(D, CAR.clipD), soft = !snapped && !CAR.tvIn && !(r && r.big) && was - lim < CAR_GRAZE;
         CAR.clipD = soft ? Math.max(lim, was - CAR_IN * dt) : lim; CAR.hold = OUT_HOLD;
     }
     else if (lim > CAR.clipD + 1e-3) {
@@ -741,11 +742,12 @@ function updateCamera(dt) {
     if (cfg.fp) {
         // Lulu's eyes: ride along in the driver's seat, with the car's pitch and roll
         car.tilt.updateMatrixWorld(true);
-        _v.set(0.38, 1.68, -0.06);
+        const eye = car.stats && car.stats.eye;       // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster)
+        if (eye) _v.set(0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
         car.tilt.localToWorld(_v);
         camera.position.copy(_v);
         const yaw = car.h + st.lookYaw + back;
-        _w.set(Math.sin(yaw), -0.035 - st.lookPitch * 0.6, Math.cos(yaw));
+        _w.set(Math.sin(yaw), (eye ? eye[2] * (portrait ? 0 : 1) : -0.035) - st.lookPitch * 0.6, Math.cos(yaw));
         _w.applyAxisAngle(_axis.set(Math.sin(car.h), 0, Math.cos(car.h)), -car.roll * 1.2);
         camera.up.set(-Math.cos(car.h) * car.roll * 1.2, 1, Math.sin(car.h) * car.roll * 1.2).normalize();
         camera.lookAt(_v.add(_w));
