@@ -14,7 +14,7 @@ import { TUNE, KOBI, MAZAL, BUYER, NAME, GONE } from "./data.js";
 import { signs } from "./rules.js";
 
 export const LOT = "almostTower", FH = 3.1, BX = 13, BZ = 8.4, B0 = -2.6;          // (a floor's height, the building's footprint, its middle)
-export const AT = { kobi: [6.5, 10.3], booth: [9.6, 7.2], poster: [-6.6, 8.2], cols: [[-4.4, 5.4], [-2.2, 5.4], [0, 5.4]], mazal: [12.2, 10.4], buyer: [-10.4, 9.9], door: [2.4, 2.4], board: [4.6, 2.0], car: [-13.2, 13.4] };
+export const AT = { kobi: [6.5, 10.3], booth: [9.6, 7.2], poster: [-6.6, 8.2], cols: [[-0.7, 5.4], [1.4, 5.4], [3.5, 5.4]], mazal: [12.2, 10.4], buyer: [-10.4, 9.9], door: [2.4, 2.4], board: [4.6, 2.0], car: [-13.2, 13.4] };
 const V = { g: null, M: null, B: null, own: [], folk: {}, crew: [], cols: [], crane: null, hook: null, top: null, topY: 0, key: "", rise: 0, dust: 0, lift: null, t: 0, solids: [], frame: null, chalk: null };
 export const SITE = V;
 const _v = new THREE.Vector3();
@@ -69,7 +69,7 @@ export function build(p, home = null) {
         // the mixer, the cat beside it, bags, a wheelbarrow
         P.cyl(0.62, 0.42, 1.1, 5.4, 1.0, 4.6, "#F57C00", 10, { rx: 0.7 }); P.box(0.9, 0.5, 0.7, 5.4, 0.3, 4.6, "#455A64"); P.sphere(0.17, 6.5, 0.2, 4.9, "#5D4037", { seg: 7 }); P.sphere(0.12, 6.5, 0.42, 5.02, "#5D4037", { seg: 7 }); for (const q of [-0.07, 0.07]) P.cone(0.04, 0.09, 6.5 + q, 0.56, 5.02, "#5D4037", 4); solid(5.4, 4.6, 0.9);
         for (let i = 0; i < 6; i++) P.box(0.7, 0.2, 0.45, 8.2 + (i % 2) * 0.75, 0.16 + (i >> 1) * 0.2, 3.6, i % 3 ? "#D7CCC8" : "#BCAAA4"); solid(8.6, 3.6, 0.8);
-        // three columns to knock on
+        // three columns to knock on (in the hoarding's gap: behind the poster the lens could not see them)
         V.cols = AT.cols.map(([x, z]) => { P.box(0.62, 2.7, 0.62, x, 1.35, z, "#B9B4AB"); P.box(0.78, 0.14, 0.78, x, 0.1, z, "#98938A"); for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) P.cyl(0.02, 0.02, 0.7, x + a, 3.0, z + b, "#8D4B2B", 4); solid(x, z, 0.45); return { x, z, shake: 0 }; });
         // his booth: a glass box, the model with its tiny trees; the suitcase when it's time
         const [bx, bz] = AT.booth; P.box(4.4, 0.12, 2.9, bx, 0.1, bz + 1.8, "#8D6E63"); P.box(4.6, 0.14, 3.1, bx, 2.62, bz + 1.8, "#E65100"); for (const [a, b] of [[-2.1, 0.45], [2.1, 0.45], [-2.1, 3.15], [2.1, 3.15]]) P.box(0.1, 2.5, 0.1, bx + a, 1.35, bz + b, "#ECEFF1");
@@ -78,7 +78,7 @@ export function build(p, home = null) {
         P.box(0.9, 0.06, 0.5, bx - 1.2, 0.72, bz + 1.0, "#5D4037"); P.box(0.46, 0.45, 0.46, bx - 1.2, 0.35, bz + 0.45, "#37474F");
         if (s.bags) { P.box(0.75, 0.55, 0.28, bx - 1.6, 0.44, bz + 2.6, "#7B1FA2"); P.box(0.3, 0.06, 0.06, bx - 1.6, 0.76, bz + 2.6, "#4A148C"); P.box(0.5, 0.4, 0.24, bx - 0.9, 0.37, bz + 2.7, "#00838F"); }
         if (p && p.gone) Bd.add("gone", 1.1, 0.5, bx - 1.2, 1.1, bz + 1.3, 0);
-        Bd.add("hat", 2.4, 0.6, 3.6, 1.5, 8.02, 0); P.box(2.5, 0.7, 0.05, 3.6, 1.5, 7.97, "#111111"); P.box(0.08, 1.4, 0.08, 3.6, 0.7, 7.95, "#6D4C41");
+        Bd.add("hat", 1.9, 0.48, 6.3, 1.7, 8.19, 0); P.box(2.0, 0.58, 0.05, 6.3, 1.7, 8.14, "#111111");
         for (let i = 0; i < f; i++) storey(P, i * FH, i >= f - 2, i, false);
         for (const [x, z, r] of f ? [[-4.5, B0, 3], [0, B0, 3.6], [4.5, B0, 3]] : [[0, B0, 4.6], [-5, B0, 3], [5, B0, 3]]) solid(x, z, r);
     } else {
