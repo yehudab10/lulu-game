@@ -47,7 +47,7 @@ export function buildRoom(rt) {
     for (let i = 0; i < 16; i++) { const x = -5.8 + i * 0.773; C("#FFFFFF", x, G + 0.86, 0.13, 0.1, 3.2, 3.225, 12); C(["#C98A4B", "#8E2446", "#6B8E3A", "#E8C766"][i % 4], x, G + 0.86, 0.05, 0.08, 3.225, 3.275, 8); C("#D7F0F7", x + 0.28, G + 0.75, 0.034, 0.02, 3.2, 3.36, 6); }
     for (let i = 0; i < 26; i++) C(["#8E2446", "#7A1D3B"][i % 2], -6.2 + i * 0.496, D / 2 - 0.1, 0.24, 0.26, 2.45, 5.9, 7);
     const pane = B(own(new THREE.MeshStandardMaterial({ color: "#BFE3F2", roughness: 0.06, metalness: 0.3, transparent: true, opacity: 0.13, depthWrite: false })), -6.4, 6.4, 2.5, 5.46, G - 0.01, G + 0.01, true); pane.castShadow = pane.receiveShadow = false; pane.userData.keepClear = true;
-    // ── the table, the tall chair ──
+    // ── the table, the trolley ──
     K.group("table");
     const cl = new Bag(); cl.box("#F7F1E6", -TB.x, TB.x, 0.16, TB.y - 0.01, TB.z0, TB.z1).box("#FFFDF7", -TB.x - 0.02, TB.x + 0.02, TB.y - 0.03, TB.y, TB.z0 - 0.02, TB.z1 + 0.02).box("#6A1B3A", -0.22, 0.22, TB.y, TB.y + 0.006, TB.z0, TB.z1); const cloth = cl.mesh(own); cloth.receiveShadow = true; cloth.castShadow = !low(); cloth.name = "HgTable"; rt.add(cloth);
     const dishes = [3.2, 5.8].map(z => { const j = new Bag(); j.cyl(gold, 0, 0.025, 0, 0.16, 0.05, { r2: 0.19, seg: 16 }); for (let k = 0; k < 6; k++) j.cyl(["#8E2446", "#C9A24A", "#6B8E3A"][k % 3], Math.cos(k * 1.047) * 0.11, 0.085, Math.sin(k * 1.047) * 0.11, 0.05, 0.07, { r2: 0.032, seg: 12 }); const m = j.mesh(own); m.position.set(0, TB.y, z); rt.add(m); return m; });
