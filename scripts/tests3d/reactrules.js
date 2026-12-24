@@ -229,7 +229,9 @@ module.exports = {
         if (/^The /.test(n)) continue;                    // a role ("The officer"), not a name
         const first = /^(Mr\.|Mrs\.|Officer|Yenta) /.test(n) ? n : n.split(" ")[0];
         const re = new RegExp(`name: "${first.replace(/[.]/g, "\\.")}\\b`);
-        if (re.test(text)) clash.push(`${r.id} "${n}"`);
+        // (somebody who says `cast: "<this id>"` beside her name IS this person, as the big idea's people are: Mrs. Birnbaum next door, in the bunker)
+        const same = new RegExp(`cast: "${r.id}", name: "${first.replace(/[.]/g, "\\.")}\\b`, "g");
+        if (re.test(text.replace(same, ""))) clash.push(`${r.id} "${n}"`);
       }
       t.check(`no invented name is one the game already gives someone (${rows.filter(r => r.src.startsWith("new")).map(r => r.name).join(", ")})${clash.length ? " — clash: " + clash.join(", ") : ""}`, clash.length === 0);
       // the old names are gone from every line react says
