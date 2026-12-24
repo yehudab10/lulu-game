@@ -67,6 +67,7 @@ import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
 import * as ILB from "../3d/js/features/ilbeach/rules.js";
+import * as HND from "../3d/js/features/hands/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RENTAL from "../3d/js/features/rental/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
@@ -403,6 +404,9 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         }
         // 🥛 The Milk run in Israel (features/rental, roadmap 110): Kilometer 101 → the city in the rental, by its own players (rules.js › PLAYERS)
         for (const w of ["lazy", "decent", "excellent", "greedy"]) { const H = RENTAL.hours(w, 2); H.forEach((c, i) => row("israel", `the Milk run, ${RENTAL.PLAYERS[w].crates} crate${RENTAL.PLAYERS[w].crates > 1 ? "s" : ""} at a time · hour ${i + 1}`, w, c, RENTAL.RENT.price + RENTAL.RENT.deposit + RENTAL.PLAYERS[w].crates * RENTAL.MILK.crate, 60, "bags burst, milk warms, the city has had enough", "sim:rental/rules.hours")); }
+        // 🙌 many hands (roadmap 120; hands/rules.js › share): EVERY moment there is in one town in an hour (two each ten minutes), the first hour of a day and the eighth. The same each, alone or six of them, on one phone or two
+        { const h = (a, n) => Array.from({ length: n }, (_, i) => HND.share(a + i)).reduce((x, y) => x + y, 0); row("hands", "every moment that needs hands · hour 1", "excellent", h(0, 12), 0, 14, "none", "sim:hands/rules.share"); row("hands", "every moment that needs hands · hour 8", "excellent", h(84, 12), 0, 14, "none", "sim:hands/rules.share");
+            curves.push({ name: "hands › moments in a day", tot: [1, 2, 4, 8, 12, 24, 48].map(n => h(0, n)) }); floors.push({ line: "hands › a moment at the floor", each: HND.share(999), perHour: HND.share(999) * 12 }); }
         // 🏖️ the beach chairs in Tel Aviv (roadmap 108; ilbeach/rules.js › PLAYERS, "greedy" = our reckless): an hour on the sand, setting up, the fines, the chairs his truck
         //  takes and the afternoon at Mizrahi's in it. days: she has to fly there (a trip a week); once: the first hour, her first dozen chairs bought out of it
         {

@@ -76,11 +76,11 @@ const STREET = {
     spot: T => (ctx.foot && ctx.foot.addSpot ? ctx.foot.addSpot(spotOf(T)) : null), say: (p, t, s) => ctx.foot.say(p.obj, t, s),
     start: (M, word) => ctx.foot.script({ tap: true, hand: true, handWord: word, netAnim: 0, update: (dt, P, F) => step(M, dt, P, F), abort: () => { if (V.me === M) leave("abort", true); } }),
     look: (w, a) => { if (ctx.foot.faceClear) ctx.foot.faceClear({ x: w.x, y: 0, z: w.z }, w.h + a); },
-    stand(M, dt, x, z, w, F) { F.pos.x = x; F.pos.z = z; F.vel.set(0, 0, 0); F.h = w.h; if (w.y || F.y) F.y = F.ground = w.y; F.lulu.obj.position.set(x, w.y, z); }, after: (p, dt, v) => p.update(dt, { walk: v }),
+    stand(M, dt, x, z, w, F) { F.pos.x = x; F.pos.z = z; F.vel.set(0, 0, 0); F.h = w.h; M.y = w.y; F.lulu.obj.position.set(x, w.y, z); }, after: (p, dt, v) => p.update(dt, { walk: v }),
 };
 const roomHost = rt => ({
     rt, free: () => !rt.disposed && rt.ready && !rt.mode && !rt.busy && !rt.lock && !rt.leaving && !ctx.dialogOpen, pos: () => rt.lulu.obj.position, her: () => (rt.disposed ? null : rt.lulu), say: (p, t, s) => { if (rt.bubbles) rt.bubbles.say(t, p.obj, s); },
-    spot(T) { const h = rt.hot({ id: "hands:" + T.id, x: 0, z: 0, r: T.o.reach || 1.3, label: () => T.o.label || "HELP", enabled: () => { if (!live() || T.over || V.me || (T.o.can && !T.o.can())) return false; const n = nearGrip(T, rt.lulu.obj.position); if (!n) return false; h.x = n.w.x; h.z = n.w.z; return true; }, action: () => { join(T); } }); return () => { const i = rt.hots.indexOf(h); if (i >= 0) rt.hots.splice(i, 1); }; },
+    spot(T) { const h = rt.hot({ id: "hands:" + T.id, x: 0, z: 0, r: T.o.reach || 1.3, label: () => T.o.label || "HELP", enabled: () => { if (!live() || T.over || V.me || (T.o.can && !T.o.can())) return false; const n = nearGrip(T, rt.lulu.obj.position); if (!n) return false; h.x = n.w.x; h.z = n.w.z; return true; }, action: () => { T.want = 1; } }); return () => { const i = rt.hots.indexOf(h); if (i >= 0) rt.hots.splice(i, 1); }; },
     start(M) { rt.runMode({ tap: true, prompt: "", update: (r, dt, P) => !step(M, dt, P, null), stop: () => { if (V.me === M) leave("abort", true); } }); return true; },
     look: () => { }, stand(M, dt, x, z, w) { rt.lulu.obj.position.x = x; rt.lulu.obj.position.z = z; rt.vel.set ? rt.vel.set(0, 0, 0) : (rt.vel.x = rt.vel.z = 0); }, after() { /* the room moves her itself */ },
 });
@@ -97,7 +97,7 @@ function join(T, want = null) {
 }
 function publish(M) { const T = M.T, on = onIt(T.key), here = new Set(on.map(h => h.uid)), rest = []; for (const [u, w] of T.tally.w) if (u !== ME && !here.has(u)) rest.push([u, w]); setMine({ key: T.key, uid: ME, grip: M.grip, w: M.w, q: T.kind === "carry" ? Math.min(1, M.lvl) * 9 : M.q, rest }); }
 function leave(why, quiet = false) {
-    const M = V.me; if (!M) return; V.me = null; HUD.hide(); BODY.letGo(M.T.host.her());
+    const M = V.me; if (!M) return; V.me = null; HUD.hide(); BODY.letGo(M.T.host.her()); if (M.y > 0.02 && !M.T.o.rt && ctx.foot.debug.F) { const F = ctx.foot.debug.F; F.y = F.ground = M.y; }          // (on a ramp: foot takes her off the ground's own height again)
     publish(M); V.linger = [M.T.key, performance.now() + 3200];              // (her last number stays on her updates for a moment: nobody misses it)
     if (!quiet && why === "back") say(pickOf(L.off), 2.2, M.T); emit("hands:off", { id: M.T.id, why });
 }
@@ -154,6 +154,7 @@ function tick(dt) {
     const C = clock();
     for (const T of [...THINGS.values()]) {
         if (T.o.rt && T.o.rt.disposed) { T.rm = null; shut(T); continue; }
+        if (T.want > 0) { T.want -= dt; if (join(T)) T.want = 0; }          // (a room is busy until its ✋ is over: she takes hold right after)
         const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) finish(T, false);
         const goal = T.over ? 1 : T.tally.p; T.p += (goal - T.p) * Math.min(1, dt * (T.over ? 3.5 : 2.2)); if (goal - T.p < 0.0005) T.p = goal; T.pose = poseAt(T.o, T.p);
         _hands.length = 0; const me = V.me && V.me.T === T ? V.me : null; if (me) _hands.push({ uid: ME, me: true, name: "", grip: me.grip, q: T.kind === "carry" ? Math.min(1, me.lvl) * 9 : me.q });

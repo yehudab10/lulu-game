@@ -26,8 +26,8 @@ function cheer(r, m) {
     setTimeout(() => {
         for (const p of figs) if (p !== near) p.act(glad, glad === "dance" ? 4 : 0); if (!r.mine || !F || !F.lulu || ctx.foot.debug.F !== F || F.phase !== "walk") { if (near) near.act(glad); return; }
         if (!near) { F.lulu.act(glad, glad === "dance" ? 4 : 0); return; }
-        near.obj.getWorldPosition(b); let t = 0, hit = false; near.act("highfive"); F.lulu.act("highfive");
-        ctx.foot.script({ netAnim: 0, update(dt) { t += dt; const o = F.lulu.obj, w = Math.atan2(b.x - o.position.x, b.z - o.position.z); o.rotation.y += Math.atan2(Math.sin(w - o.rotation.y), Math.cos(w - o.rotation.y)) * Math.min(1, dt * 14); F.h = w; F.vel.set(0, 0, 0); F.lulu.update(dt, { walk: 0 }); if (!hit && t > 0.5) { hit = true; tone(900, 0.05, "square", 0.12, 400); emit("hands:five", {}); } if (t > 1.05) { F.lulu.act(glad, glad === "dance" ? 4 : 0); near.act(glad, glad === "dance" ? 4 : 0); return false; } return true; } });
+        near.obj.getWorldPosition(b); let t = 0, hit = false; const y = F.y; near.act("highfive"); F.lulu.act("highfive");
+        ctx.foot.script({ netAnim: 0, update(dt) { t += dt; const o = F.lulu.obj, w = Math.atan2(b.x - o.position.x, b.z - o.position.z); o.rotation.y += Math.atan2(Math.sin(w - o.rotation.y), Math.cos(w - o.rotation.y)) * Math.min(1, dt * 14); F.h = w; F.vel.set(0, 0, 0); F.lulu.update(dt, { walk: 0 }); F.y = F.ground = y; if (!hit && t > 0.5) { hit = true; tone(900, 0.05, "square", 0.12, 400); emit("hands:five", {}); } if (t > 1.05) { F.lulu.act(glad, glad === "dance" ? 4 : 0); near.act(glad, glad === "dance" ? 4 : 0); return false; } return true; } });
     }, 260);
 }
 
