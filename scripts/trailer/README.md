@@ -8,7 +8,8 @@ node scripts/trailer/peek.js  net wide --t 0.5,2 '3,1.5,6>0,1,0,44; -3,1,5>0,1,0
 node scripts/trailer/film.js  net wide --block      # sparse + small: a contact sheet (about a minute)
 scripts/trailer/run.sh 3 "wide" chopper home …      # full takes, three at a time (~2 s a picture each in software WebGL)
 node scripts/trailer/titles.js wide                 # the words on screen
-python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <work>/film-wide.mp4
+scripts/trailer/run.sh 1 "wide" msg && cp $TRAILER_WORK/wide-msg.wav $TRAILER_WORK/msg.wav   # the message sound (once; the build needs it)
+python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <work>/film-wide.mp4, and trailer/lulu-trailer-wide.mp4
 ```
 
 | file | what |
@@ -22,5 +23,7 @@ python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <w
 
 - `TRAILER_WORK` = where takes go (default `.trailer-work/`, ignored by git). Frames are deleted once a take is encoded.
 - **The game changed?** Film that shot again (`film.js <shot> wide`), then `build.py`. A new trailer = new rows in `shots.js` + a new list in `edit.js`.
+- Three cuts: `wide` (58 s), `story` (the same cut from the upright takes; also writes a small copy for WhatsApp) and `tall` (30 s, upright). Titles for the
+  last two: `titles.js tall`.
 - Every speech bubble is a line the game says itself. All other lines are hushed (`window.__talk` lets one through).
 - `?enable=all` is not enough for some features: the rig names every one.
