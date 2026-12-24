@@ -74,7 +74,7 @@ export function go(a = target()) {
 /** While she plays it stays in her hand, for everybody who looks. */
 const lend = id => safe(() => ctx.houseitems.lend(id));
 /** Somebody else talked to a machine here: the same picture, no coins in it for this player. */
-function show(t, q) { if (t === "board") { const L = safe(() => ctx.town.def.billboards, []), i = L.findIndex(b => { const w = ctx.town.plan.world(b.x, b.z); return Math.hypot(w.x - q.x, w.z - q.z) < 3; }); if (i >= 0) { F.guest = { town: town(), i, until: (ctx.time || 0) + 120 }; face(); } return; } spill({ x: q.x, z: q.z, y: 1.1 }, 40); tone(880, 0.09, "triangle", 0.05, 1200); }
+function show(t, q) { if (t === "cam") return; /* (no coins in it; its flag is everybody's already: tamper) */ if (t === "board") { const L = safe(() => ctx.town.def.billboards, []), i = L.findIndex(b => { const w = ctx.town.plan.world(b.x, b.z); return Math.hypot(w.x - q.x, w.z - q.z) < 3; }); if (i >= 0) { F.guest = { town: town(), i, until: (ctx.time || 0) + 120 }; face(); } return; } spill({ x: q.x, z: q.z, y: 1.1 }, 40); tone(880, 0.09, "triangle", 0.05, 1200); }
 /** Coins jump out of it (drawn, not counted: what she carries out is paid once, above). */
 function spill(a, n) { const fx = ctx.car && ctx.car.fx; if (!fx || !fx.burst) return; for (let i = 0; i < Math.min(4, 1 + n / 20); i++) setTimeout(() => safe(() => fx.burst(a.x, a.y || 1.1, a.z, 12, 3, [1, 0.8, 0.25], 0.4, 0.7)), i * 160); }
 
