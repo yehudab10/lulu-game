@@ -13,13 +13,13 @@ export const FIELD = {
 export const fieldTime = r => +(r.t + r.miss * FIELD.miss + r.carts * FIELD.cart + (FIELD.land[r.land] != null ? FIELD.land[r.land] : 0) + (r.off > FIELD.cross.r ? FIELD.off : 0)).toFixed(1);
 export const FL = {
     name: "Getzel's Field", sub: "nothing flies here", sign: ["GETZEL'S FIELD", "NOTHING FLIES · RIGHT"], barn: "NOTHING FLIES HERE", who: "Getzel", emoji: "👨‍🌾",
-    hi: ["It says nothing flies here. That's so nobody comes to look. Go! Fly! Around the carts, through the hoops, down on the cross.", "The police don't come in here. They came in once. The cow sat on the car."],
+    hi: ["It says nothing flies here. That's so nobody comes to look. Go! Fly! Around the carts, through the hoops, down on the X.", "The police don't come in here. They came in once. The cow sat on the car."],
     other: ["That one stays down. I can tell. I had one that stayed down.", "Lovely car. Does it do anything? Mine did something. Once."],
     walk: ["In '94 I flew from here to there. *points at the barn* You can still see where.", "The cow doesn't look up any more. She's seen it."],
     go: ["GO! Mind the kugel!", "GO! Up is up!", "GO! The chicken did it in thirty-six!"], hoop: ["THROUGH!", "Through the middle!", "Like a thread!"], missed: ["That was a hoop. It's still a hoop.", "Around isn't through."], cart: ["MY KUGEL!", "That one was potato!"],
-    over: "Over five carts. The kugel didn't even get cold.", cross: { soft: "On the cross, and she never stopped chewing.", ok: "Down! On the cross! In one piece!", hard: "On the cross. In the cross. We'll paint it again.", bad: "The cross is flat now. It was flat before.", far: "The cross is over THERE. It's painted. It's big.", drove: "You DROVE there. On the ground. Like a tractor." },
+    over: "Over five carts. The kugel didn't even get cold.", cross: { soft: "On the X, and the cow never stopped chewing.", ok: "Down! On the X! In one piece!", hard: "On the X. Through the X. We'll paint it again.", bad: "The X is flat now. It was flat before.", far: "The X is over THERE. It's painted. It's big.", drove: "You DROVE there. On the ground. Like a tractor." },
     best: "THE BEST YET! I'm writing it on the barn! With a W!", beat: n => `Faster than ${n}. I'll have to tell them.`, slow: "Not bad. The chicken was faster. The chicken was running away.", record: "Faster than ME. In '94. …Don't tell my wife you saw me cry.",
-    chip: (t, a, n) => [`${t} s`, a < n ? `hoop ${a + 1} of ${n}` : "down on the cross"],
+    chip: (t, a, n) => [`${t} s`, a < n ? `hoop ${a + 1} of ${n}` : "down on the X"],
 };
 
 // ── the launch evening ──

@@ -1,4 +1,4 @@
-// 🛩️ Getzel's Field (features/roadster/field.js): the course flown by a rule on the controller (hoops, over the kugel carts, round the pole, onto the cross); a cart tips and stands up again;
+// 🛩️ Getzel's Field (features/roadster/field.js): the course flown by a rule on the controller (hoops, over the kugel carts, round the pole, onto the X); a cart tips and stands up again;
 // the police don't look; five times there and gone without a leak; no coin.
 module.exports = {
   name: "roadsterfield", viewport: { width: 844, height: 390 }, query: "&enable=roadster,dealers,moves,play,foot,cars,carcare,town,atmos,law,garage,world,impound,places,cityhall,fuel",

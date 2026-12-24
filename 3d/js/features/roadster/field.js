@@ -1,5 +1,5 @@
 // features/roadster/field.js — 🛩️ GETZEL'S FIELD: the one place where it may fly. An old airstrip beside the highway (a fixed lap metre, the same for everybody): five hoops,
-// five kugel carts, a turn round a pole, a cross to come down on, a cow. Drive in, over the line, and the clock runs. No police (the cow). It pays nothing: a time on the barn.
+// five kugel carts, a turn round a pole, a painted X to come down on, a cow. Drive in, over the line, and the clock runs. No police (the cow). It pays nothing: a time on the barn.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
@@ -36,7 +36,7 @@ function flat() {
     for (let u = Q.u0 + 14; u < Q.u1 - 8; u += 22) P.push([quad(u, u + 0.22, 18, 34, 0.045, 1), D], [quad(u + 9, u + 9.22, 40, 56, 0.045, 1), D]);      // (slabs)
     for (let u = -108; u < 100; u += 15) { P.push([quad(u, u + 5, Q.laneA - 0.18, Q.laneA + 0.18, 0.05, 1), W], [quad(u, u + 5, Q.laneB - 0.18, Q.laneB + 0.18, 0.05, 1), W]); }
     for (let i = 0; i < 16; i++) for (let k = 0; k < 2; k++) P.push([quad(Q.start + k * 1.1, Q.start + (k + 1) * 1.1, 18 + i, 19 + i, 0.052, 1), (i + k) % 2 ? "#23262B" : W]);
-    const x = Q.cross; for (const [r, c, y] of [[x.r, "#E2574C", 0.052], [x.r - 1.5, W, 0.056], [x.r - 3, "#E2574C", 0.06]]) P.push([new THREE.CircleGeometry(r, 28).rotateX(-Math.PI / 2).translate(x.u, y, x.d).toNonIndexed(), c]); P.push([quad(x.u - 5, x.u + 5, x.d - 0.7, x.d + 0.7, 0.066, 1), W], [quad(x.u - 0.7, x.u + 0.7, x.d - 5, x.d + 5, 0.066, 1), W]);
+    const x = Q.cross; for (const [r, c, y] of [[x.r, "#E2574C", 0.052], [x.r - 1.5, W, 0.056], [x.r - 3, "#E2574C", 0.06]]) P.push([new THREE.CircleGeometry(r, 28).rotateX(-Math.PI / 2).translate(x.u, y, x.d).toNonIndexed(), c]); const X = g => g.translate(-x.u, 0, -x.d).rotateY(Math.PI / 4).translate(x.u, 0, x.d); P.push([X(quad(x.u - 5, x.u + 5, x.d - 0.7, x.d + 0.7, 0.066, 1)), W], [X(quad(x.u - 0.7, x.u + 0.7, x.d - 5, x.d + 5, 0.066, 1)), W]);
     for (const [u, a] of [[118, 1], [128, 1]]) for (let i = 0; i < 6; i++) P.push([quad(u + 7 - i, u + 8 - i, 26 + a * i * 0.9 - 0.5, 26 + a * i * 0.9 + 0.6, 0.05, 1), "#F2B93B"]);
     return P;
 }
@@ -100,7 +100,7 @@ function go() { if (B.carts) B.carts.reset(); Object.assign(R, { on: true, t: 0,
 export function stop() { if (!R.on) return; R.on = false; chip(false); colors(); }
 function finish(land, off) {
     const r = { t: R.t, miss: R.miss, carts: R.carts, land, off, hits: [...R.hit] }, T = fieldTime(r), was = S.field || 0, best = !was || T < was; r.total = T; R.last = r; stop(); colors(); S.fields = (S.fields || 0) + 1; if (best) { S.field = T; sheet(); } saveSoon();
-    const far = off > Q.cross.r, extra = [r.miss ? `${r.miss} hoop${r.miss > 1 ? "s" : ""} missed` : "every hoop", r.carts ? "kugel everywhere" : "", far ? "beside the cross" : "on the cross"].filter(Boolean).join(" · "); H.banner(`<b>${T.toFixed(1)} s</b><small>${extra}</small>`, 3200, { key: "luftfield", prio: 2 });
+    const far = off > Q.cross.r, extra = [r.miss ? `${r.miss} hoop${r.miss > 1 ? "s" : ""} missed` : "every hoop", r.carts ? "kugel everywhere" : "", far ? "beside the X" : "on the X"].filter(Boolean).join(" · "); H.banner(`<b>${T.toFixed(1)} s</b><small>${extra}</small>`, 3200, { key: "luftfield", prio: 2 });
     say(FL.cross[land === "drove" ? "drove" : far ? "far" : land === "lost" ? "bad" : land] || FL.cross.ok, 3.6); const beat = Q.rivals.filter(n => T < n[1] && !(was && was < n[1])).sort((a, b) => a[1] - b[1])[0]; setTimeout(() => say(best && beat && beat[1] === Q.rivals[0][1] ? FL.record : best && beat ? FL.beat(beat[0]) : best && was ? FL.best : FL.slow, 4), 3900 / Math.max(0.2, ctx.timeScale || 1));
     if (best) { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "triangle", 0.09, 0, i * 0.09)); rumble(0.4, 0.5, 300); } emit("roadster:field", { phase: "done", t: T, best }); emit("stat", { id: "luftFields", n: 1 });
 }
