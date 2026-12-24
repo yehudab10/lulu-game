@@ -10,9 +10,11 @@ import { Bag, board, words } from "../works/parts.js";
 import { mates } from "../together/rooms.js";
 import * as R from "./rules.js";
 import * as M from "./state.js";
-import { PAPERS } from "./data.js";
+import { PAPERS as OWN } from "./data.js";
 import { CAST, LAST, DUDI, BELLA, GEULA, TEA, TALK, PLACE, ROOM as RL, EXTRA, POTATO } from "./lines.js";
 
+/** The paper a file is about: one of hers, or what somebody hired her for. */
+const PAPERS = new Proxy(OWN, { get: (o, k) => (k === "errand" ? { name: (M.S.errand || {}).what || "somebody's paper", row: (M.S.errand || {}).what ? `For ${M.S.errand.first}: ${M.S.errand.what}` : "", fee: 0, ask: "And you are…? No, you're not. But it says here that you are." } : o[k]) });
 const pick = M.pick, she = d => d.key === "npcWoman", cap = s => s[0].toUpperCase() + s.slice(1), LULU = R.LULU;
 const O = d => ({ emoji: d.emoji || "🪑", color: d.color || (d.colors && d.colors.Top) || "#6D4C41" });
 /** tests + pictures: auto = 0…1 how well the hand games go · speed = how fast the line moves · cut = false: nobody tries it */
@@ -143,7 +145,7 @@ export class Office {
     }
     /** Which paper is it about? (what somebody sent her for first; the chair is always there) → the file */
     async form(o, who = DUDI.name) {
-        const rt = this.rt, keys = Object.keys(PAPERS).filter(p => !M.has(p) && (M.S.wants[p] || p === "chair")); if (!keys.length) { await rt.say(who, DUDI.none, o); return null; }
+        const rt = this.rt, E = M.S.errand, keys = Object.keys(PAPERS).filter(p => !M.has(p) && (M.S.wants[p] || p === "chair")); if (E && !E.done) keys.unshift("errand"); if (!keys.length) { await rt.say(who, DUDI.none, o); return null; }
         const i = await rt.choose(who, who === DUDI.name ? pick(DUDI.hello) : "Which form?", keys.map(k => PAPERS[k].row).concat(["‹ Nothing yet"]), o); if (rt.disposed || !(i >= 0 && i < keys.length)) return null; const p = keys[i];
         M.S.file = { paper: p, two: 0, four: 0, fake: 0, q: 1, extra: pick(["form", "photo", "mother", "pen"]), ok: 0, no2: 0, no4: 0, how: "", t: 0 }; M.saveSoon(); await rt.say(who, who === DUDI.name ? PAPERS[p].ask : `${cap(PAPERS[p].name)}. Eleven questions. Nine of them are "why."`, o); this.card(); emit("misrad:file", { paper: p }); return M.S.file;
     }
@@ -153,6 +155,10 @@ export class Office {
         const rt = this.rt; this.hold = 1; this.clear(); this.win.st = "lulu"; try {
             if (this.persona) { const P = this.persona; this.persona = null; for (const k of ["mother", "street"]) { const all = R.shuffle(Math.random, (k === "mother" ? PLACE.mothers : PLACE.streets).filter(x => x !== P[k])).slice(0, 2).concat([P[k]]).sort(); const i = await rt.choose(DUDI.name, PLACE.ask[k].replace("{full}", P.full), all, o); if (rt.disposed) return; if (all[i] !== P[k]) { await rt.say(DUDI.name, DUDI.wrongName, o); emit("misrad:notyou", {}); return this.away(2, false); } } await rt.say(DUDI.name, DUDI.rightName, o); if (rt.disposed) return; }
             if (!this.file && !await this.form(o)) return; if (rt.disposed) return; const f = this.file;
+            if (f.paper === "errand" && !f.who) {                     // (it isn't her paper: who is she today? A wrong answer costs time, and the client hears of it)
+                const P = M.S.errand.persona; for (const k of ["mother", "street"]) for (;;) { const all = R.shuffle(Math.random, (k === "mother" ? PLACE.mothers : PLACE.streets).filter(x => x !== P[k])).slice(0, 2).concat([P[k]]).sort(), i = await rt.choose(DUDI.name, PLACE.ask[k].replace("{full}", P.full), all, o); if (rt.disposed) return; if (all[i] === P[k]) break; M.S.errand.wrong++; await rt.say(DUDI.name, "It says something else here. …Think. It's YOU we're talking about.", o); if (rt.disposed) return; }
+                f.who = 1; M.saveSoon(); await rt.say(DUDI.name, DUDI.rightName, o); if (rt.disposed) return;
+            }
             if (f.two && f.four) { if (f.fake && !await this.lamp(o)) return; return rt.disposed ? null : this.extra(o); }
             if (f.no2) { const i = await rt.choose(DUDI.name, pick(DUDI.again2), [DUDI.together, "‹ I'll go ask her again"], o); if (rt.disposed) return; if (i === 0) { await this.three(o); if (rt.disposed) return; f.how = "together"; return this.extra(o); } return this.away(2); }
             f.no4 = 1; M.saveSoon(); await rt.say(DUDI.name, pick(DUDI.ask2), o); if (!rt.disposed) this.away(3);
@@ -174,9 +180,9 @@ export class Office {
     async finish(o) {
         const rt = this.rt, f = this.file; if (!f) { this.fetch = null; this.win.st = "gap"; this.win.t = 1; return; } if (f.extra === "pen" && this.pen === 1) { this.pen = 2; f.ok = 1; await rt.say(DUDI.name, EXTRA.pen.ok, o); if (rt.disposed) return; } if (!f.ok) return rt.say(DUDI.name, DUDI.extra[f.extra], o);
         this.hold = 1; try {
-            const P = PAPERS[f.paper], i = await rt.choose(DUDI.name, DUDI.fee.replace(/\{n\}/g, P.fee), [`Pay · ${P.fee} 💰`, "‹ Not now"], o); if (rt.disposed) return; if (i !== 0 || !rt.pay(P.fee)) { await rt.say(DUDI.name, DUDI.broke, o); this.fetch = null; this.gap(1); return; }
-            const fake = !!f.fake, how = f.how || (fake ? "potato" : "geula"); M.give(f.paper, fake ? "homemade" : "real", f.q); M.S.file = null; M.S.done++; M.saveSoon(); this.fetch = null; this.card(); for (const k of [0, 0.35]) rt.wait(k).then(() => { tone(90, 0.16, "sine", 0.3, 50); noise(0.09, 0.12, 500); }); rt.byId.dudi.p.act("give");
-            await rt.say(DUDI.name, pick(DUDI.done), o); if (rt.disposed) return; const L = rt.lulu.obj.position; rt.burst(new THREE.Vector3(L.x, 1.7, L.z), undefined, 26, 2.6, 0.06); [523, 659, 784, 1047].forEach((n, k) => tone(n, 0.2, "triangle", 0.1, 0, k * 0.1)); rt.lulu.act("show"); for (const q of Object.values(this.q)) if (!q.mv) q.p.act("clap"); this.room(pick(RL.clap)); this.me(fake ? "I have a permit. It's a little bit starchy." : "A real paper. With two stamps. I'm going to frame it. I'm going to frame the FRAME.", 4); emit("misrad:done", { paper: f.paper, fake, how }); this.gap(3);
+            const P = PAPERS[f.paper], i = !P.fee ? 0 : await rt.choose(DUDI.name, DUDI.fee.replace(/\{n\}/g, P.fee), [`Pay · ${P.fee} 💰`, "‹ Not now"], o); if (rt.disposed) return; if (P.fee && (i !== 0 || !rt.pay(P.fee))) { await rt.say(DUDI.name, DUDI.broke, o); this.fetch = null; this.gap(1); return; }
+            const fake = !!f.fake, how = f.how || (fake ? "potato" : "geula"); if (f.paper === "errand") { Object.assign(M.S.errand, { done: 1, fake: fake ? 1 : 0, q: f.q }); } else M.give(f.paper, fake ? "homemade" : "real", f.q); M.S.file = null; M.S.done++; M.saveSoon(); this.fetch = null; this.card(); for (const k of [0, 0.35]) rt.wait(k).then(() => { tone(90, 0.16, "sine", 0.3, 50); noise(0.09, 0.12, 500); }); rt.byId.dudi.p.act("give");
+            await rt.say(DUDI.name, pick(DUDI.done), o); if (rt.disposed) return; const L = rt.lulu.obj.position; rt.burst(new THREE.Vector3(L.x, 1.7, L.z), undefined, 26, 2.6, 0.06); [523, 659, 784, 1047].forEach((n, k) => tone(n, 0.2, "triangle", 0.1, 0, k * 0.1)); rt.lulu.act("show"); for (const q of Object.values(this.q)) if (!q.mv) q.p.act("clap"); this.room(pick(RL.clap)); this.me(f.paper === "errand" ? `One paper for ${M.S.errand.first}. Out, before they find something else.` : fake ? "I have a permit. It's a little bit starchy." : "A real paper. With two stamps. I'm going to frame it. I'm going to frame the FRAME.", 4); emit("misrad:done", { paper: f.paper, fake, how }); this.gap(3);
         } finally { this.hold = 0; if (this.win.st === "wait" && !this.fetch) this.gap(2); }
     }
     async window2() {

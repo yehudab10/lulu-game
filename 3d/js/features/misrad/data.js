@@ -10,6 +10,8 @@ export const PAPERS = {
     building: { name: "a building permit", short: "BUILDING", row: "A building permit", fee: 80, ask: "One floor, or one floor and we'll see? Write 'one floor.' Everybody writes 'one floor.'" },
     chair: { name: "a permit for one chair", short: "ONE CHAIR", row: "A permit for one chair", fee: 15, ask: "One chair. On the sidewalk. Facing the sun. …I've worked here nineteen years. Nobody ever asked me for something I understood." },
 };
+/** What other people send her in for, once she has the chair (their paper is theirs: it never lands in her folder). */
+export const ERRANDS = ["a paper that says his balcony was always there", "a permit to repaint a door the same color", "a certificate that her cat is one cat", "a form to cancel a form", "permission to whistle before nine", "a paper that says he's the tall brother", "a permit for a bigger mailbox", "a copy of the copy they lost", "a letter that proves she's from here", "a license for a very quiet drum"];
 /** Somebody told her where to go (📱, once a paper). {w} who · {p} the paper */
 export const WANT = { text: "{w} is right. For {p} you go to City Hall, on Yaffo Street. Window 4. Don't ask who's first. Ask who's LAST.", from: "Dodah Ruchie", emoji: "🧕", color: "#AD1457" };
 /** Somebody looks at a homemade one. */

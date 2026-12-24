@@ -13,6 +13,7 @@ import * as R from "./rules.js";
 import { ROOM } from "./room.js";
 import { OX } from "./office.js";
 import { DOOR } from "./lines.js";
+import { CH } from "./chair.js";
 
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
 css("misrad", `.mis-form { filter: drop-shadow(0 4px 0 rgba(43,27,46,.35)); transform: rotate(3deg); } .mis-new { animation: misStamp .32s cubic-bezier(.2,.8,.2,1); transform-box: fill-box; transform-origin: center; } @keyframes misStamp { from { scale: 2.4; opacity: 0; } }
@@ -49,5 +50,5 @@ ctx.misrad = {
     has: p => M.live() && M.has(p), want: M.want, check: M.check,
     papers: { kind: M.kind, give: M.give, tear: M.tear, name: M.nameOf, all: () => Object.keys(PAPERS) },
     hours, enter, back: () => setState("footRun", { resume: "interior" }),
-    debug: { S: M.S, F: M.F, R, PAPERS, OX, reset() { Object.assign(M.S, { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0 }); M.saveSoon(); } },
+    debug: { S: M.S, F: M.F, R, PAPERS, OX, CH, reset() { Object.assign(M.S, { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0, errand: null, client: null, wait: 0, day: "", today: 0, earned: 0, sat: "", met: 0 }); M.saveSoon(); } },
 };
