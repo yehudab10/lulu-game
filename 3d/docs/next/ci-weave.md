@@ -43,7 +43,7 @@ All "ready" rows were tried against the five branches merged together (2026-12-2
 | the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page | ready |
 
 ## Two players side by side (DARK.md, "one world")
-- **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the couch and the chair are only on her own screen (left: show them).
+- **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the chair and the couch stand there for everybody (0 messages; the man on the couch is of her story).
 - **KUKKER** is one player's screen; friends see the laptop on her lap. EVERYBODY reads the same families and the same dice for everybody; whom she looked up is hers.
 - **The raid, evidence, the flower's price** are hers alone; nothing passes between players, and nothing pays, so two together make no faucet.
 - **`ctx.gone`** is hers alone (a friend sees the cart, nobody at it): agrees with the shop corners, but two players in one place see two different truths about the same person of a story. To check with each story as it lands.
