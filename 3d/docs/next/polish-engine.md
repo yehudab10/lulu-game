@@ -245,6 +245,7 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | 119 the meeting on chairs + the two federal agents + a cart, all at once on Avenue J (`scripts/smooth/street.js`) | +18 draws, +31k triangles (75 → 93, no street over budget) | ten times there and away: textures flat; **the cart left ~0.1 MB a visit** (what its keeper wears was never freed): fixed, `gone/carts.js › undress` |
 | 117 Mr. Presser and his cart (`weave`) | +6 draws, +6.3k triangles | flat over ten |
 | 116 Tunkel's Hot Kugel · the basement | 37 draws, 30.1k · **124 → 45** on the first visit, 64.3k | flat over nine (textures, listeners) |
+| 114 Seconds, evening two and dessert (97111e526) | the walk 67 draws, 93.5k triangles (the most of the new rooms; a street of Midwood is 80–110k) · the forks 58, 87.5k · the truth 34, 58.1k; first visit = later ones | textures and listeners flat (the walk over ten visits, the others five) |
 | **the first room of a session, any room** | people put away on the streets filled the budget of one-draw people (38 of 40, 23 of them hidden): the guests fell back to 16 draws each for the whole visit. The cap counts who is drawn now (`lulu/npc.js`, test `npcbudget`): the basement 124 → 45, the boss's office 159 → 128 | – |
 | 120 six Lulus round one couch (`handssix`) | five more = +61 draws, +34k (74 → 135; the couch itself 3) | not measured |
 | `perfplaces.js` picks the heaviest street of each run: "Midwood on foot 202 → 285" was E 15th St against Avenue J, not a slowdown | | |
