@@ -861,11 +861,11 @@ export function scoresList() {
 //     traffic: true → her own ctx.traffic cars of that kind are shown (not shared / claimed / law's / spawner cars)
 //     source() → [{ x, z, h }] for things that aren't traffic cars (a tow truck on a hook, a job's prop…)
 //     model / colors → what the puppet is (default: the traffic kind's model); bar: true → a flashing light bar
-export const ENC_REG = new Map(), ENC_MAX = 64;
+export const ENC_REG = new Map(), ENC_MAX = 128;
 export function showMine(kind, def = {}) {
     if (typeof kind !== "string" || !/^[a-z0-9_]{1,24}$/.test(kind)) return false;
     // (a guard against a runaway loop of registrations, not a budget: a kind costs one source() call per update. It was 40
-    //  and FULL — 16 tow_car_<skin> + 4 earn riders + 4 career callers… — so the last ones in were silently never shown:
+    //  and FULL (64 was, too, on 2026-12-24) — 16 tow_car_<skin> + 4 earn riders + 4 career callers… — so the last ones in were silently never shown:
     //  the careers' bubbe caller, and anything after it. A refusal now says so.)
     if (!ENC_REG.has(kind) && ENC_REG.size >= ENC_MAX) { console.error(`[mp] showMine("${kind}") refused: the table of shown kinds is full (${ENC_MAX})`); return false; }
     ENC_REG.set(kind, Object.assign({ traffic: !def.source }, def));

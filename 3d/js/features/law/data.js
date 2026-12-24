@@ -350,6 +350,15 @@ export const REASON_CHARGES = {
     borrowed: "GRAND THEFT AUTO", steamroller: "VEHICULAR DESTRUCTION", railroad: "RUNNING A RAILROAD GATE",
     busStop: "PASSING A STOPPED SCHOOL BUS", crossingGuard: "BLOWING PAST A CROSSING GUARD", reckless: "RECKLESS ENDANGERMENT",
 };
+/** 📻 What's on their radio when something happens in a chase: instead of the old flat captions, never one more. Short (a phone's edge). */
+export const RADIO = {
+    pile: ["💥 \"That was you.\" \"That was YOU.\"", "💥 \"Nobody tell the captain.\"", "💥 \"I just had it washed!\""],
+    down: ["💥 \"I'm fine. The car's not.\"", "💥 \"Go on without me.\"", "💥 \"It's a rental!\""],
+    more: ["\"Send everybody.\"", "\"Everybody! Put down the bagels!\"", "\"She's STILL going?\""],
+    lost: ["📻 \"How do you lose a whole car?\"", "📻 \"I blinked.\"", "📻 \"Check the trees.\" \"Which trees?\""],
+    gone: ["📻 \"We'll say she left the state.\"", "📻 \"So. Lunch?\"", "📻 \"I never liked running anyway.\"", "📻 \"Write down: it was foggy.\""],
+    look: ["Hello? Anybody?", "…Just a bush.", "I'll say I looked.", "Nope. Nobody here."],
+};
 // ── heat: warnings, call-ins (BOLO), shaking them ────────────────────────
 export const WARN_LINES = {
     trap: ["📡 CLOCKED — WARNING!", "📡 RADAR WARNING!"],
