@@ -9,7 +9,7 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-trailer-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` · `-tall.mp4` | **Five minutes** | wide · upright · upright, small, **for a WhatsApp status** · the short one, 30 s |
 | `lulu-slow-game-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The slow game** | wide · upright · **WhatsApp** |
 | `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
-| `lulu-trailer-still.png` | a picture (from the first version of film one) | 1920 × 1080 |
+| `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
 WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
 
