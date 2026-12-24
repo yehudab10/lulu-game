@@ -241,7 +241,25 @@ the coach 575 s, the farm 901 s. From 637 s to 888 s she stood before the Big Id
 **A repossession**, by the bank's own clock (24 played days, broke): the letters, the tow, the car at Refael's lot, the statement, paid off, the car home. The tow truck itself is never seen: it happens between two days.
 **Seen by eye:** Mendy's whole visit, the statement, the card on the counter, the question, the first shift from inside. **Not looked at:** the pizza shop's card (same room plan), any of it sideways.
 
+## PART 13 (2026-12-24): the new places, played by somebody with 200 coins and by somebody who owns all of it
+
+Two saves, the same walks (200 s each): Avenue M, Kings Hwy, Broadway; a weekday at 4:30, an evening, a Friday night. "Lines" = bubbles over anybody's head she could read.
+
+@@TABLE@@
+
+**The calm budget holds on the street** (a line every 13–17 s, one or two of them to HER). What nagged was elsewhere:
+- **Feitel** (bigshot) said the line for "I want a word" every 16 s until she talked to him: three times down Kings Hwy. Now twice, then he only waves.
+- **The Gevaldik Grill's** invitation came again every three days and every copy lay there unread: nine unread in two weeks, five of them the same sentence. One matter, one letter (`about: "invite"` / `"statement"`), gone when the table is; and `inbox.post` never keeps the same unread words twice, whoever sends them.
+- **The helicopter's hangar** was charged only while she stood within reach of Hoch Air's lot (the tick returned before it, without a site), silently, and lost after two unpaid DAYS. It's a line on THE BILLS now, like the yacht and her men.
+- **A player with three million** heard about the arcade, the movies and the train, like the one with 200: word of mouth went strictly from the cheapest up. From tier 3 on every second tip is the dearest she hasn't had.
+- **Nobody talked at** Karatnik's and NU.; the jewels', the helicopter's purchase and the art thief's events were heard by nobody. Now they are (FEATURES › connect › THE BIG THINGS TOO).
+- Two Getzels (the computer store; the pictures under the Dent): cousins now, one line. Two Mendys (the bank's; the bunker's) and two Zalmens are left alone: it's Brooklyn.
+- Shabbos: Gesheft, Koppel and his men, Mrs. Tischler and the stores rest; the walk is quiet. The new player with 200 coins: Gesheft's "psst" and people calling her somewhere she can afford; nothing asks for money she hasn't got.
+
+**Not played:** a gala, the yacht at sea, the raid, the island and the bunker from the inside (each was played by the session that built it) · friends · sideways.
+
 ## HAND-OVER (for the next session)
+**After part 13:** the owner's evening in Lakewood · Mrs. Tischler's bill (`S.owed`) is still asked for by her alone, not on THE BILLS · Karatnik's loan has its own nine days and letter · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
