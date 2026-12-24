@@ -58,7 +58,7 @@ function over(M, r) {
     try { if (M.B.done) M.B.done(r, M); } catch (e) { console.error("[hands] done " + M.m.id, e); } emit("hands:moment", Object.assign({ moment: M.m.id, key: M.key, x: M.x, z: M.z }, r)); MO.log.push({ ev: "done", key: M.key, n: r.n, mine: r.mine });
 }
 function clear(key) { const M = MO.up.get(key); if (!M) return; MO.up.delete(key); if (M.h$) M.h$.close(); for (const f of M.folk) if (f.p) f.p.obj.removeFromParent(); for (const c of M.cols) c.r = 0.001; if (M.B && M.B.drop) M.B.drop(M); else if (M.B && M.B.group) drop(M.B.group); }
-on("mp:note", e => { const k = e && e.d && e.d.hd; if (typeof k !== "string" || k.length > 40) return; mark(k); const M = MO.up.get(k); if (M && !M.done) over(M, { id: M.id, mine: false, n: 1, people: [], late: true, figures: [] }); });
+on("mp:note", e => { const k = e && e.d && e.d.hd; if (typeof k !== "string" || k.length > 40) return; mark(k); const M = MO.up.get(k); if (M && !M.done && !ctx.hands.endIf(M.id)) over(M, { id: M.id, mine: false, n: 1, people: [], late: true, figures: [] }); });
 
 function tick(dt) {
     for (const M of MO.up.values()) { M.t += dt; if (M.done) M.doneT = (M.doneT || 0) + dt; for (const f of M.folk) if (f.p) { if (ctx.foot && ctx.foot.active && ctx.foot.pos && Math.hypot(ctx.foot.pos.x - M.x, ctx.foot.pos.z - M.z) < 7) f.p.glance(ctx.foot.pos.x, ctx.foot.pos.z, 1.2); f.p.update(dt, f.pose || {}); } if (M.B && M.B.tick) try { M.B.tick(dt, M); } catch (e) { console.error("[hands] tick " + M.m.id, e); } }
