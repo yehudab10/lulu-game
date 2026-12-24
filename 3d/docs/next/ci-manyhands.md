@@ -65,6 +65,6 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 | with | what | who builds | stands |
 |---|---|---|---|
 | ci/laptops | several laptops on one enormous sign | here: `features/hands/sign.js` | built, ON |
-| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
+| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they: `kugel/lift.js` | built, ON |
 | ci/hungry · ci/drlulu · ci/missing | the door · the sleeping boss · the board | they | offered, no answer yet |
 | nobody | the getaway | here: `getaway.js` | built, ON |
