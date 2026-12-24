@@ -1,21 +1,31 @@
 // features/oneinch/friends.js — 👯 ONE KEEPS WATCH AT THE WINDOW (DARK.md › Friends can JOIN). She asks from inside the house (ctx.group.invitable); a friend who said yes stands by the
 // big window that doesn't close. In it: him, asleep or not quite. When he turns over she whistles, and he thinks it's a bird. A whistle for nothing is a bird too many.
-//   hers:   d.x.oi = [the door, how close he is to noticing 0…100, 0 asleep · 1 up · 2 he has seen her]
+//   hers:   d.x.oi = [the door, how close he is to noticing 0…100, 0 asleep · 1 up · 2 he has seen her, what stands where: "l0:10,k8:-7" (room, thing, tenths of an inch)]
 //   theirs: d.x.ow = [her uid, whistles so far]              No relay change; the watcher's own story isn't touched, and nobody is paid.
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { tone, noise } from "../interiors/fx.js";
 import { board } from "../works/parts.js";
-import { FRI } from "./data.js";
-import { S, live, onFoot, herSay } from "./state.js";
+import { FRI, THINGS } from "./data.js";
+import { S, live, onFoot, herSay, VIEW, INCH } from "./state.js";
+import { I } from "./inside.js";
 import { at } from "./street.js";
 
 export const G = { watch: null, n: 0, sent: "", t: 0, got: new Map(), w: null, st: "", cool: 0, asked: false };
 const party = () => { try { return !!(ctx.party && ctx.party.active); } catch (e) { return false; } };
 const peer = uid => { const p = ctx.party.peer(uid); return p && p.x && ctx.party.fresh(p, 8000) ? p.x : null; };
-export const decode = a => (Array.isArray(a) && a.length === 3 && typeof a[0] === "string" && /^midwood:-?\d{1,4}:-?\d{1,4}$/.test(a[0]) && Number.isInteger(a[1]) && a[1] >= 0 && a[1] <= 100 && [0, 1, 2].includes(a[2]) ? { id: a[0], m: a[1] / 100, st: a[2] } : null);
+const RM = { living: "l", kitchen: "k", dining: "d", kids: "i" }, MR = Object.fromEntries(Object.entries(RM).map(([a, b]) => [b, a])), TH = Object.keys(THINGS);
+/** Every inch in the house as one short text, and back. */
+export const pack = at_ => Object.entries(at_).map(([k, n]) => { const [r, t] = k.split(":"); return RM[r] && TH.includes(t) && Math.round(n * 10) ? `${RM[r]}${TH.indexOf(t)}:${Math.round(n * 10)}` : ""; }).filter(Boolean).slice(0, 14).join(",");
+export const unpack = s => { const o = {}; if (typeof s !== "string" || s.length > 120) return o; for (const q of s.split(",")) { const m = /^([lkdi])(\d{1,2}):(-?\d{1,2})$/.exec(q); if (m && TH[+m[2]] && Math.abs(+m[3]) <= 40) o[`${MR[m[1]]}:${TH[+m[2]]}`] = +m[3] / 10; } return o; };
+export const decode = a => (Array.isArray(a) && a.length === 4 && typeof a[0] === "string" && /^midwood:-?\d{1,4}:-?\d{1,4}$/.test(a[0]) && Number.isInteger(a[1]) && a[1] >= 0 && a[1] <= 100 && [0, 1, 2].includes(a[2]) ? { id: a[0], m: a[1] / 100, st: a[2], at: unpack(a[3]) } : null);
 const visit = () => { const rt = current(), V = rt && rt.data.V; return rt && rt.ready && !rt.disposed && V && V.home && V.home.key === S.id && V.home.oneinch && V.mode !== "guest" ? { rt, V } : null; };
+/** The house is about to be built: is a friend in there already? Then everything stands where SHE left it. */
+hook("homesVisit", V => { VIEW.uid = null; VIEW.at = null; if (!party() || !live() || !V.home || V.home.key !== S.id) return; for (const uid of ctx.party.members()) { if (uid === ctx.party.uid) continue; const o = decode((peer(uid) || {}).oi); if (o && o.id === S.id) { VIEW.uid = uid; VIEW.at = o.at; return; } } });
+on("interior:exit", e => { if (e && e.id === "home") { VIEW.uid = null; VIEW.at = null; } });
+/** …and it goes on moving while I watch. */
+function follow() { const o = decode((peer(VIEW.uid) || {}).oi); if (!o || o.id !== S.id) return; VIEW.at = o.at; for (const q of I.P) { const n = o.at[q.key] || 0; if (Math.abs(n - q.n) < 0.05) continue; const d = (n - q.n) * INCH; q.n = n; q.p.o.position[q.ax] += d; q.p[q.ax] += d; q.col[q.ax + "0"] += d; q.col[q.ax + "1"] += d; } }
 const canStart = () => (!live() ? "Not today." : !visit() || S.end ? "Ask from inside his house. Quietly." : "");
 on("boot", () => { try { ctx.group.invitable({ id: "oneinch.watch", icon: "🪟", title: "Keep watch at the window", blurb: "A friend's in there moving a couch one inch. If he turns over, whistle.", max: 2, canStart, start({ me, by }) { if (me === by || !live()) return; G.watch = { uid: by, name: ctx.party.displayName(by) || "Your friend", since: performance.now(), met: 0 }; G.n = 0; herSay(FRI.go.replace("{who}", G.watch.name), 4); } }); } catch (e) { /* no friends */ } });
 
@@ -36,8 +46,8 @@ function done(line) { G.watch = null; window_(null, 0); if (line) herSay(line, 3
 
 hook("hud", dt => {
     dt = dt || 0.03; G.cool -= dt; if ((G.t -= dt) > 0) return; G.t = 0.2; if (!party()) { if (G.watch) done(""); G.sent = ""; G.got.clear(); return; }
-    const v = live() ? visit() : null, r = v && v.V.res.find(q => q.kind === "dad"), a = v && r ? [S.id, Math.round(Math.max(0, Math.min(1, r.meter)) * 100), v.V.spotted ? 2 : r.sleep ? 0 : 1] : null, b = G.watch ? [G.watch.uid, G.n] : null, k = JSON.stringify([a, b]); if (k !== G.sent) { G.sent = k; try { ctx.party.setX("oi", a); ctx.party.setX("ow", b); } catch (e) { /* not connected */ } }
-    if (v) for (const uid of ctx.party.members()) { if (uid === ctx.party.uid) continue; const w = (peer(uid) || {}).ow; if (!Array.isArray(w) || w[0] !== ctx.party.uid || !Number.isInteger(w[1])) continue; const was = G.got.get(uid); G.got.set(uid, w[1]); if (was != null && w[1] > was) bird(v); else if (was == null) v.rt.bubble(FRI.there.replace("{who}", ctx.party.displayName(uid) || "Somebody"), v.rt.lulu.obj, 3); } else G.got.clear();
+    const v = live() ? visit() : null, r = v && v.V.res.find(q => q.kind === "dad"), a = v && r && !VIEW.uid ? [S.id, Math.round(Math.max(0, Math.min(1, r.meter)) * 100), v.V.spotted ? 2 : r.sleep ? 0 : 1, pack(S.at)] : null, b = G.watch ? [G.watch.uid, G.n] : null, k = JSON.stringify([a, b]); if (k !== G.sent) { G.sent = k; try { ctx.party.setX("oi", a); ctx.party.setX("ow", b); } catch (e) { /* not connected */ } }
+    if (VIEW.uid && v) follow(); else if (v) for (const uid of ctx.party.members()) { if (uid === ctx.party.uid) continue; const w = (peer(uid) || {}).ow; if (!Array.isArray(w) || w[0] !== ctx.party.uid || !Number.isInteger(w[1])) continue; const was = G.got.get(uid); G.got.set(uid, w[1]); if (was != null && w[1] > was) bird(v); else if (was == null) v.rt.bubble(FRI.there.replace("{who}", ctx.party.displayName(uid) || "Somebody"), v.rt.lulu.obj, 3); } else G.got.clear();
     if (!G.watch) return; const o = theirs(); if (!o) { if (G.watch.met && performance.now() - G.watch.met > 5000) done(FRI.out); else if (!G.watch.met && performance.now() - G.watch.since > 60000) done(""); return; }
     G.watch.met = performance.now(); const h = onFoot() ? recOf(o.id) : null; window_(h && h.ap ? h : null, o.st === 2 ? 2 : o.m > 0.2 ? 1 : o.st === 1 ? 2 : 0);
 }); void noise; void THREE;

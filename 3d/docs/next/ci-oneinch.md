@@ -2,7 +2,7 @@
 
 ## HOOKS (for ci/weave and everybody else)
 **The kugel, `ctx.kugel`** = `{ on, end ("" · "quiet" · "told" · "own"), knows (she has been downstairs), below (names still at the sink), debug }`. Events: `kugel:went { n }` (somebody walked in) ·
-`ate { n }` · `saw` (Mr. Hersh led away) · `paid { n }` · `clue { id: hats | names | shoe, n }` · `key` · `caught` (at night, and fed) · `down { n }` · `plate { id, left, by? }` · `freed { id, name, washed }` ·
+`ate { n }` · `saw` (Mr. Hersh led away) · `paid { n }` · `clue { id: umbrellas | recipe | names | tie, n }` · `key` · `caught` (at night, and fed) · `down { n }` · `plate { id, left, by? }` · `freed { id, name, washed }` ·
 `hush` / `secret` (she kept quiet: to him / to the neighbor) · `told { broke? }` · `bought { n }` · `read`. Stat `kugelAte`. Saved `store("kugel")`: met, days, ate, saw, clues, down, end, out (freed ids), left (bills), washed.
 People: Mr. Tunkel, Mrs. Zilberquit, Bluma Tepper, Mr. Vogel, Mrs. Krepl, Pinkas, the Zlatkin brothers, Mr. Hersh. `ctx.gone` place **`kugel-basement`** (a room, up to 3 shown). Pin `midwood:tunkels`.
 **The inch, `ctx.oneinch`** = `{ on, end ("" · "sells" · "bought" · "likes" · "wise"), moves, door (real estate's id), debug }`. Events: `oneinch:heard` · `move { key, name, x, ok, nicer, n, tonight }` · `sugar` · `seen` ·
@@ -13,8 +13,8 @@ at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman
 1. **Slice A, `features/kugel/` → `ctx.kugel`:** TUNKEL'S, a real front in Midwood. People walk in, nobody walks out; their bikes and umbrellas stay outside, more every day she comes by.
 2. Mrs. Zilberquit on a folding chair keeps a notebook (IN 14, OUT 0) and has a theory about the meat. It stays hers.
 3. By day she can sit and eat. The kugel is wonderful, Mr. Tunkel hums, the bill is terrible. She sees a man who can't pay walk through the kitchen door with him.
-4. At night, by the side door: a dark kitchen, a freezer, a grinder, a rack of hats with dates. He hums: she may move. He stops: she'd better not. The key hangs on his apron.
-5. The basement: a sink, bunk beds, a union, a newsletter. The door is a PULL. Nobody is locked in; they're embarrassed. `ctx.gone?.at?.("kugel")` can be at the sink.
+4. At night, by the side door: a dark kitchen, a freezer, a grinder, a recipe. He hums: she may move. He stops: she'd better not. The key hangs on his apron.
+5. The basement: a sink, hammocks, a union, a newsletter. The door is a PULL. Nobody is locked in; they're embarrassed. `ctx.gone?.at?.("kugel")` can be at the sink.
 6. What she can do: pay one's bill · wash (plates by hand, against a bill, never coins) · keep quiet for a table for life · tell the street · take the place over and hear why he did it. The street looks and talks differently after each.
 7. Money: only sinks. Nothing pays coins.
 8. **Slice B, `features/oneinch/` → `ctx.oneinch`:** one stable door in Midwood, Mr. Grubman, a landlord who has it coming. In at night on homes' own engine, one thing one inch, out.
@@ -34,7 +34,9 @@ at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman
 - **For two, built:** dishes side by side (`kugel/friends.js`: asked from her sink; the friend's plates come off HER bill, a count in the snapshot, ≤ 1 per 1.1 s) and the lookout (`oneinch/friends.js`: he's in the window, asleep or not quite; a whistle in time is a bird, one for nothing wakes him a little). The friend's own story is never touched, nobody is paid, she may leave first. Test `darkfriends` (two pages).
 - If a real player already owns Mr. Grubman's house: he lives in the next one on the same list, her progress comes along.
 
+## Tested by hand-like input
+- `kugel` parts `finger` (a finger rubs the plate clean) and `onfoot` (she walks the night kitchen herself, no teleports); `darkfriends`: a friend inside Mr. Grubman's sees the couch where SHE left it, and sees it move again.
+
 ## Left
 - When `ctx.hands` (ci/manyhands) is on main: the dish lift in the basement jams and everybody leans on it (`push`, id `"oneinch:lift:" + instance + ":" + how often it has jammed for the host` (an id is ONE turn, the same on every screen), 4 grips 0.32 m clear of the colliders, need ~30; never a gate).
-- A friend who follows her INTO Mr. Grubman's house sees his things where they were in the friend's own story (her inches aren't sent).
 - The front of Tunkel's differs for a player only when one of her own evil businesses already sits in that dead shop.

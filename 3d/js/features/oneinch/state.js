@@ -43,7 +43,9 @@ export function household() {
     h.oneinch = true; h.name = "Grubman"; h.cast = ["dad"]; h.names = { dad: GRUB.name }; h.colors = Object.assign({}, h.colors, { dad: GRUB.home }); h.traits = []; h.dark = false; h.scenes = SCENES; h.scene = () => (S.end === "likes" ? "grubGuest" : night() ? (R.guard(S).sits ? "grubSits" : R.guard(S).up ? "grubUp" : "grubNight") : "grubDay"); h.nudge = (room, name, p) => nudge(room, name, p); return true;
 }
 /** (homes/house.js asks this as it puts a piece down: it stands where she left it.) p: { x, z, ry, rect } → a moved copy */
-export function nudge(room, name, p) { const n = S.at[`${room}:${name}`]; if (!n || !p.rect) return p; const ax = axis(p.ry), d = n * INCH, q = Object.assign({}, p, { rect: Object.assign({}, p.rect), was: { x: p.x, z: p.z } }); q[ax] += d; q.rect[ax + "0"] += d; q.rect[ax + "1"] += d; return q; }
+/** A friend's visit in this very house: her inches, not mine (friends.js fills it as the house is built). */
+export const VIEW = { uid: null, at: null };
+export function nudge(room, name, p) { const n = (VIEW.at || S.at)[`${room}:${name}`]; if (!n || !p.rect) return p; const ax = axis(p.ry), d = n * INCH, q = Object.assign({}, p, { rect: Object.assign({}, p.rect), was: { x: p.x, z: p.z } }); q[ax] += d; q.rect[ax + "0"] += d; q.rect[ax + "1"] += d; return q; }
 export const INCH = 0.13, axis = ry => (Math.abs(Math.cos(ry || 0)) > 0.5 ? "x" : "z");
 const SCENES = {
     grubNight: { id: "grubNight", emoji: "😴", name: "Mr. Grubman, asleep", when: () => 0, dad: "dressed", heard: ["Snoring. Slow. Very sure of itself.", "Somebody is asleep in there, exactly in the middle of his couch."], knock: { sleepy: 1 }, lights: "dim", hush: 0.13, stage(q) { q.place("dad", q.A.couchLie, { lie: true, sleep: true }); }, ambient: { dad: ["(asleep) Forty years… not one chair…", "(asleep) Seven foot three…"] } },

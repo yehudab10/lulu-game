@@ -8,7 +8,7 @@ import { tone, noise } from "../interiors/fx.js";
 import { Film } from "../interiors/filmcam.js";
 import { board, words } from "../works/parts.js";
 import { THINGS, HER, FRI } from "./data.js";
-import { S, R, live, night, INCH, axis, pick, did, next, saveSoon } from "./state.js";
+import { S, R, live, night, INCH, axis, VIEW, pick, did, next, saveSoon } from "./state.js";
 
 export const I = { rt: null, V: null, film: null, P: [], sugar: null, busy: false };
 const mine = V => !!V && V.home && V.home.key === S.id && V.home.oneinch;
@@ -19,7 +19,7 @@ on("homes:spotted", e => { if (e && e.key === S.id && live() && !S.end) { const 
 function dress(rt, V) {
     I.rt = rt; I.V = V; I.film = new Film(rt, { ceil: (V.wall || 2.8) - 0.12, pad: 0.1 }); I.P = []; I.sugar = null; I.busy = false; const g = R.guard(S), seen = new Set();
     for (const p of V.pieces || []) {
-        const T = THINGS[p.name], key = `${p.room}:${p.name}`; if (!T || seen.has(key) || !p.room) continue; seen.add(key); const q = { p, key, T, n: S.at[key] || 0, ax: axis(p.ry), col: rt.cols.filter(c => c.id === p.name && c.on && Math.abs((c.x0 + c.x1) / 2 - p.x) < 0.2 && Math.abs((c.z0 + c.z1) / 2 - p.z) < 0.2)[0] || null }; if (!q.col) continue; I.P.push(q);
+        const T = THINGS[p.name], key = `${p.room}:${p.name}`; if (!T || seen.has(key) || !p.room) continue; seen.add(key); const q = { p, key, T, n: (VIEW.at || S.at)[key] || 0, ax: axis(p.ry), col: rt.cols.filter(c => c.id === p.name && c.on && Math.abs((c.x0 + c.x1) / 2 - p.x) < 0.2 && Math.abs((c.z0 + c.z1) / 2 - p.z) < 0.2)[0] || null }; if (!q.col) continue; I.P.push(q);
         q.x0 = p.x - (q.ax === "x" ? q.n * INCH : 0); q.z0 = p.z - (q.ax === "z" ? q.n * INCH : 0); if (q.n) mark(rt, q, g.chalk);
     }
     // after dark there's a lamp and whatever comes in from the street
@@ -27,7 +27,7 @@ function dress(rt, V) {
     // the sugar: round the thing that has gone the furthest
     if (g.sugar && !S.end) { const q = I.P.slice().sort((a, b) => Math.abs(b.n) - Math.abs(a.n))[0]; if (q && q.n) { const r = Math.hypot(q.col.x1 - q.col.x0, q.col.z1 - q.col.z0) / 2 + 0.42, G = new THREE.RingGeometry(r - 0.09, r + 0.09, 46), m = own(rt, new THREE.Mesh(G, new THREE.MeshStandardMaterial({ color: "#FFFFFF", emissive: "#FFFFFF", emissiveIntensity: 0.35, roughness: 1, transparent: true, opacity: 0.92 }))); m.rotation.x = -Math.PI / 2; m.position.set(q.p.x, 0.022, q.p.z); m.name = "Sugar"; m.userData.fadeOk = false; I.sugar = { x: q.p.x, z: q.p.z, r, q, hit: 0 }; } }
     if (g.sits || S.end === "likes") sign(rt, V, S.end === "likes" ? ["PLEASE WAIT", "it does it when it wants"] : ["DO NOT", "MOVE"]);
-    if (V.mode === "guest" || S.end) return;
+    if (V.mode === "guest" || S.end || VIEW.uid) return;          // (in a friend's night: hers to move)
     for (const q of I.P) { const at = stand(q); rt.hot({ id: "oi_" + q.key, x: at.x, z: at.z, r: 0.95, pull: 0.35, label: () => (S.tonight ? `📏 …and ${q.T.name}, an inch` : `📏 ${q.T.name[0].toUpperCase() + q.T.name.slice(1)}. One inch`), enabled: () => !S.end && !I.busy && !V.spotted && !(V.roll), action: () => push(rt, q) }); }
     try { if (ctx.party && ctx.party.active) { const d = rt.spots.door; rt.hot({ id: "oi_friend", x: d.x - 0.9, z: d.z - 0.3, r: 0.8, label: FRI.ask, action: () => { const why = ctx.group.offer("oneinch.watch"); rt.bubble(why || FRI.asked, rt.lulu.obj, 3); } }); } } catch (e) { /* alone */ }
     rt.timers.push({ once: true, t: 2.8, gate: false, fn: () => { if (!rt.disposed && !rt.busy && !V.spotted) rt.bubble(S.moves ? HER.push : HER.first, rt.lulu.obj, 3); } }); rt.every(0.16, 0.16, () => watch(rt, V), { gate: false, mine: true, first: 0.5 });
