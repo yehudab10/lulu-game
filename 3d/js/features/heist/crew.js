@@ -32,7 +32,7 @@ import { current } from "../interiors/engine.js";
 import { crackByHand } from "./play.js";
 import * as ROOM from "./crewroom.js";
 import * as WHEEL from "./crewwheel.js";
-import { CREW as CREWR } from "./playrules.js";
+import { BAGS, CREW as CREWR } from "./playrules.js";
 import { seatOf as rideSeat } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
 
@@ -241,7 +241,9 @@ function leaderTick() {
         const need = L.crew.map(u => L.roles[u]);
         // (the button in the bank: the crew has this long to be done — crewroom.js)
         if (!L.pressed && ROOM.pressedFor() > 0) { L.pressed = 1; L.until = Math.min(L.until, t + CREWR.pressed * 1000); }
-        if (need.every(r => L.done[r]) || t >= L.until) { L.vaultOpen = !!L.opened; L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
+        // (the vault's open: the bags go from hand to hand first, never longer than this; playrules.js › BAGS)
+        if (L.opened && !L.bagT) L.bagT = t; const bags = L.opened && !L.bagged && ctx.hands && ctx.hands.on && t - L.bagT < BAGS.most * 1000;
+        if ((need.every(r => L.done[r]) && !bags) || t >= L.until) { L.vaultOpen = !!L.opened; L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
     } else if (L.ph === "getaway") {
         const all = L.crew.every(u => L.res[u]);
         if (all || t >= L.until) { for (const u of L.crew) if (!L.res[u]) L.res[u] = "gone"; settle(); }
@@ -349,6 +351,7 @@ function lineMeet(j, m) {
 function lineInside(j, m) {
     const role = ROLE[m.role] || ROLE.lookout, done = j.done.includes(m.role);
     const rest = j.crew.filter((u, i) => u !== me() && !j.done.includes(j.roles[i]));
+    if (j.opened) return inBank() ? ["💰 The vault's open! Pass the bags", "Take hold anywhere between the vault and the door."] : ["🏎️ It's open! Stay right there", "They're passing the bags out."];
     if (!done) return [`${role.emoji} Your part: ${role.task}`, others(j, (u, r) => ROLE[r] ? `${name(u)} is ${j.done.includes(r) ? "done ✓" : ROLE[r].doing}.` : "")];
     if (rest.length && (!j.done.includes("vault"))) { if (C.wheel) return C.wheel; const three = j.crew.length > 2; return [m.role === "driver" && !inBank() ? (three ? "🏎️ At the wheel: keep it warm, keep it there" : "🏎️ Parked. Now come in and keep them busy!") : m.role === "lookout" && three ? "🚪 Mind the door, or keep them busy" : (three ? "🪙 Keep them busy: the teller, the line, the door" : "🪙 Keep them busy: the teller, the line"), `${rest.map(u => `${name(u)} is ${ROLE[roleOf(j, u)].doing}`).join(". ")}.`]; }
     return [`✓ Your part's done`, rest.length ? `Waiting for ${rest.map(u => `${name(u)} (${ROLE[roleOf(j, u)].doing})`).join(" and ")}.` : "Here comes the alarm…"];
@@ -521,6 +524,7 @@ function off(why) {
  *  for two frames and nobody ever read it. crewTick says it again while offT lasts.) */
 function sayOff(why) { C.offWhy = why; C.offT = 4; setChip("💰 The bank job's off", why, null, "#9E9E9E"); }
 C.seenRes = new Map();
+on("heist:crewroom", e => { const m = C.mine; if (!e || e.ev !== "bags" || !m || m.id !== e.id) return; if (C.lead) C.lead.bagged = 1; else ctx.party.broadcast("hjb", m.leader, m.id); });
 
 // ── the wire ─────────────────────────────────────────────────────────────────────────────
 on("party:bc", ({ p, k, a }) => {
@@ -533,6 +537,7 @@ on("party:bc", ({ p, k, a }) => {
         else gone(L, p.uid, "left");
     }
     else if (k === "hjd" && L && a[0] === me() && a[1] === L.id && (a[2] === "vault" ? L.ph === "inside" || L.ph === "getaway" : L.ph === "inside" && L.roles[p.uid] === a[2])) { L.done[a[2]] = 1; if (a[2] === "vault") L.opened = L.vaultOpen = true; }          // (the vault: also a word that came late)
+    else if (k === "hjb" && L && a[0] === me() && a[1] === L.id && L.opened && L.crew.includes(p.uid)) L.bagged = 1;
     else if (k === "hjt" && a[0] === me() && C.mine && C.mine.id === a[1] && C.mine.leader === p.uid && C.mine.last) takeOver(C.mine, parse(C.mine.last), "left");
     else if (k === "hjx") {
         if (["ok", "busted"].includes(a[2])) C.seenRes.set(p.uid, a[2]);

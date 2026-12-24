@@ -67,3 +67,8 @@ const d01 = (id, n) => { let h = Math.imul((id | 0) ^ 0x2545F491, 0x9E3779B1) ^ 
 /** The n-th customer steps in at (s). */ export const comesAt = (id, n) => DOORS.first + n * DOORS.come + d01(id, n) * 5;
 /** The policeman puts his head in at (s). */ export const copAt = id => DOORS.cop[0] + d01(id, 77) * DOORS.cop[1];
 /** Malka's n-th round (s). */ export const maidAt = (id, n) => DOORS.maid.first + n * DOORS.maid.every + d01(id, 40 + n) * 6;
+// the bags (slice c): the vault's open, everybody inside hands them along to the door, then the alarm. need: s for one good pair of hands · most: the alarm doesn't wait longer · it changes nothing about the take
+export const BAGS = { n: 3, need: 9, most: 15 };
+/** Where the hands stand, from the vault to the door. */ export const CHAIN = [[2.3, -1.1], [-0.2, 1.25], [-2.6, 2.3], [-5.1, 2.8]];
+/** Bag k (0…n-1) at progress p: { x, z, hop } along the chain. */
+export function bagAt(k, p) { const u = Math.max(0, Math.min(1, p * (1 + (BAGS.n - 1) * 0.25) - k * 0.25)) * (CHAIN.length - 1), i = Math.min(CHAIN.length - 2, Math.floor(u)), f = u - i, a = CHAIN[i], b = CHAIN[i + 1]; return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, hop: Math.sin(f * Math.PI) }; }

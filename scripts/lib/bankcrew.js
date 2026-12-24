@@ -1,6 +1,6 @@
 // 🏦👯 A crew of two or three in Midwood's bank with the job begun (tests bankline*, on the LOCAL relay, phones upright): A leads and has the vault, B the car, C the talking.
 const { startRelay, guestPage, hostPage, setWallCap } = require("./party3d.js");
-const PORT = 28500 + (process.pid % 20000), Q = `&enable=party,foot,town,atmos,openworld,heist,friends,together,law&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, PHONE = { width: 390, height: 844 };
+const PORT = 28500 + (process.pid % 20000), Q = `&enable=party,foot,town,atmos,openworld,heist,friends,together,law,hands&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, PHONE = { width: 390, height: 844 };
 const SV = (n, s) => ({ totalCoins: 100, ownedSkins: ["pink", "blue"], selectedSkin: s, mpName: n, cruiseUnlocked: true, cruisePlayed: true }), S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } }, CD = "ctx.heist.debug.crew", RM = `${CD}.room`, WH = `${CD}.wheel.W`;
 const USE = id => `(() => { const rt = window.__interiors.room, h = rt.hots.find(x => x.id === "${id}"); if (!h || (h.enabled && !h.enabled(rt))) return false; rt.use(h); return true; })()`;
 /** Her line, really dead: closed, and no new one until up(). */

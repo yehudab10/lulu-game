@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import * as R from "./playrules.js";
 import { W } from "./playdata.js";
-import { pick, sfx, models, need } from "./common.js";
+import { pick, sfx, models, need, prop } from "./common.js";
 import { hud } from "./play.js";
 import { go, move } from "./guests.js";
 import { Film } from "../interiors/filmcam.js";
@@ -34,6 +34,7 @@ export const L = {
     inn: ["Hello-hello! What a nice quiet bank! …What's that lady doing?", "I'll just look around. I love to look around."],
     cop: "Good afternoon! Everything all right in here?", copOff: "Oh! My sandwich! …Thank you, miss!", copBye: "All quiet. Good. I'll be at the bakery.",
     toCop: ["Officer! Somebody's double-parked by the BAKERY!", "Officer, your shoe's untied. BOTH of them."], psst: "👮 Policeman! Hold still!",
+    bags: ["It's OPEN! Everybody take a bag!", "Pass it! PASS it! Don't look inside, PASS it!"],
     pressed: "I pressed it. It's a VERY quiet button. It isn't.",
 };
 const clock = p => (ctx.party.clock() - p.t0) / 1000, me = () => ctx.party.uid;
@@ -45,7 +46,7 @@ export const live = rt => !!(CR.p && CR.p.rt === rt);
 /** This screen's own copy of the job, while she's in the bank and the crew is inside. j: crew.js › parse · m: her part. */
 function begin(rt, j, m) {
     const p = CR.p = { rt, id: j.id, t0: j.t0, t: 0, eye: 0, pressed: false, since: 0, copS: C.pressed, cop: null, bags: 0, camera: false, words: W.eye.none, busy: {}, act: 0, hots: [], n: 0, told: {}, over: false };
-    p.t = clock(p); glass(p, true); const S = rt.spots, H = o => { const h = rt.hot(o); p.hots.push(h); return h; }, free = () => !p.over && !rt.mode && !(m.role === "vault" && !done(p, "vault"));
+    p.t = clock(p); glass(p, true); const S = rt.spots, H = o => { const h = rt.hot(o); p.hots.push(h); return h; }, free = () => !p.over && !p.bagsOn && !rt.mode && !(m.role === "vault" && !done(p, "vault"));
     H({ id: "crewDesk", x: S.window.x, z: S.window.z, r: 1.6, label: "🪙 Pay in pennies", enabled: free, action: () => { p.desk = 0.8; } });
     p.three = j.crew.length > 2;          // (the door is a pair of hands more: with two nobody extra comes)
     if (p.three) { const D = rt.spots.door; H({ id: "crewDoor", x: D.x + 0.9, z: D.z, r: 1.7, pull: 1, label: "🚪 Mind the door", enabled: free, action: () => { p.mind = 0.8; } }); }
@@ -55,7 +56,7 @@ function begin(rt, j, m) {
 }
 let jNow = null, mNow = null;
 const done = (p, role) => !!(jNow && jNow.done.includes(role));
-export function end() { const p = CR.p; if (!p) return; CR.p = null; p.over = true; RING.hide(); glass(p, false); if (p.film) p.film.drop(); if (p.pile) p.pile.removeFromParent(); for (const n of p.new || []) { const q = p.rt.byId && p.rt.byId[n.id]; if (q) q.p.obj.visible = false; } { const q = p.rt.byId && p.rt.byId.crewCop; if (q) q.p.obj.visible = false; } if (p.el) p.el.remove(); if (!p.rt.disposed) { for (const h of p.hots) { const i = p.rt.hots.indexOf(h); if (i >= 0) p.rt.hots.splice(i, 1); } if (p.rt.data.alarm) p.rt.data.alarm.intensity = 0; for (const id of LINE.concat("teller")) { const q = p.rt.byId[id]; if (q) { q.pose = Object.assign({}, q.rest || {}); q.want = null; } } } }
+export function end() { const p = CR.p; if (!p) return; CR.p = null; p.over = true; RING.hide(); glass(p, false); if (p.film) p.film.drop(); if (p.pile) p.pile.removeFromParent(); if (p.chain) p.chain.close(); if (p.bagsIm) p.bagsIm.removeFromParent(); if (p.bagsOn && p.rt.data) p.rt.data.open = false; for (const n of p.new || []) { const q = p.rt.byId && p.rt.byId[n.id]; if (q) q.p.obj.visible = false; } { const q = p.rt.byId && p.rt.byId.crewCop; if (q) q.p.obj.visible = false; } if (p.el) p.el.remove(); if (!p.rt.disposed) { for (const h of p.hots) { const i = p.rt.hots.indexOf(h); if (i >= 0) p.rt.hots.splice(i, 1); } if (p.rt.data.alarm) p.rt.data.alarm.intensity = 0; for (const id of LINE.concat("teller")) { const q = p.rt.byId[id]; if (q) { q.pose = Object.assign({}, q.rest || {}); q.want = null; } } } }
 
 /** One frame, from crew.js on every screen of the crew (rt = the bank she's in, or null: the driver outside still hears how it goes). */
 export function tick(rt, j, m, dt) {
@@ -69,6 +70,7 @@ export function tick(rt, j, m, dt) {
     const counts = m.role === "vault" || (!S.vault && (m.leader === me())); p.counts = counts;
     if (counts) { if (!p.pressed) { p.eye = Math.max(0, Math.min(1, p.eye + v * dt)); if (p.eye >= 1) press(p); } } else if (S.auth) { p.eye += (S.auth.eye - p.eye) * Math.min(1, dt * 6); if (S.auth.pressed && !p.pressed) press(p); }
     if (p.copLooks) p.words = act ? "The policeman hears it!" : "The policeman's looking";
+    if (j.opened && !p.bagsOn) bags(p, j);
     if (p.pressed) { p.since += dt; if (rt.data.alarm) rt.data.alarm.intensity = Math.sin(rt.t * 5) > 0 ? 4 : 0.5; }
     room(p, eyes, vaultUid, dt); if (p.desk > 0) { p.desk -= dt; if (!rt.busy && !rt.mode) { p.desk = 0; pennies(p); } } if (p.mind > 0) { p.mind -= dt; if (!rt.busy && !rt.mode) { p.mind = 0; minds(p); } } hud(p); publish([j.id, p.act, Math.round(p.eye * 100), p.pressed ? 1 : 0, R.packBusy(p.busy, p.t)], dt);
 }
@@ -115,7 +117,7 @@ function pennies(p) {
     const rt = p.rt, S = rt.spots.window; let t = 0, last = -1, n = 0, ask = 0, back = false, q = 0, qT = 0; lulu(p, pick(L.pennies), 3); rt.lulu.obj.position.set(S.x, 0, S.z); rt.lulu.obj.rotation.y = Math.PI; busy(p, "teller", 5);
     const P0 = pile(p), film = p.film || (p.film = new Film(rt)); film.shot(DESK(p), { inS: 0.5, outS: 0.6 }); RING.show("push", "PENNY", () => { back = true; });
     return rt.runMode({ id: "crewDesk", tap: true, orbit: true, prompt: "", update(r, dt, P) {
-        t += dt; if (p.over || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt;
+        t += dt; if (p.over || p.bagsOn || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt;
         if (press && last !== b && t > 0.4) {
             last = b; n++; p.paid = (p.paid || 0) + 1; P0.count = Math.min(60, p.paid); const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act("place"); tone(good ? 1900 + (n % 5) * 90 : 700, 0.05, "square", 0.05, 1200);
             if (ask > 0) { ask = 0; busy(p, "teller", C.spill); lulu(p, L.says[p.askI % L.says.length], 2.4); emit("heist:crewroom", { ev: "answer" }); }
@@ -125,6 +127,14 @@ function pennies(p) {
         if (ask > 0 && (ask -= dt) <= 0) p.busy.teller = Math.min(p.busy.teller || 0, p.t + 1);          // (no answer: she looks up)
         const left = Math.max(0, (p.all.teller || 0) - p.t); RING.tick({ near: Math.max(0, 1 - Math.abs(off) / (C.beat / 2)), q: qT > 0 ? q : 0, word: ask > 0 ? "ANSWER" : "PENNY", lvl: 0, p: Math.min(1, left / 12), who: left > 0 ? "The teller is counting" : "The teller looks up!" }); return false;
     }, stop() { RING.hide(); film.cut(); } });
+}
+// ── 💰 the bags: from hand to hand to the door (ctx.hands, a chain) ──
+/** The vault is open: whatever anybody was doing is over; the ✋ is anywhere along the way. */
+function bags(p, j) {
+    p.bagsOn = true; p.act = 0; if (p.rt.data.doorTo == null) p.rt.data.open = true;          // (the vault stands open on every screen: bank.js swings it)
+    if (!ctx.hands || !ctx.hands.on) return; const rt = p.rt, C2 = R.CHAIN, im = p.bagsIm = new THREE.Group(), B = Array.from({ length: R.BAGS.n }, () => { const b = prop("MoneyBag"); im.add(b); return b; }); rt.add(im);
+    if (rt.lulu) lulu(p, L.bags[mNow && mNow.role === "vault" ? 0 : 1], 2.8); const put = q => { for (let k = 0; k < R.BAGS.n; k++) { const b = R.bagAt(k, q); B[k].position.set(b.x + (k - 1) * 0.12, 0.8 + b.hop * 0.4, b.z + 0.42); } }; put(0);
+    p.chain = ctx.hands.open({ id: "bankbags:" + j.id, kind: "chain", need: R.BAGS.need, max: C2.length, rt, reach: 2.6, label: "💰 Pass the bags", word: "PASS", at: { x: 0, y: 0, z: 0, h: 0 }, grips: C2.map(c => ({ x: c[0], z: c[1], h: 0 })), draw: s => { put(s.p); const on = !!(p.chain && p.chain.mine); if (on !== !!p.chainShot) { p.chainShot = on; const f = p.film || (p.film = new Film(rt)); if (on) f.shot((r, tall) => ({ eye: [-7.4, 3.3, 4.5], look: [-1.6, tall ? 0.5 : 0.8, 1.35], fov: tall ? 62 : 50 }), { inS: 0.5, outS: 0.6 }); else f.cut(); } }, done: () => { emit("heist:crewroom", { ev: "bags", id: j.id }); } });
 }
 // ── 🚪 the door: people want in, once a policeman ──
 const AT = [-7.0, 2.8], STEP = [[-5.6, 2.8]], LOOKS = [[-4.4, 2.2], [-2.6, 2.9], [-5.0, 3.6]];
@@ -150,8 +160,8 @@ function minds(p) {
     const rt = p.rt, S = rt.spots.door; let t = 0, last = -1, n = 0, back = false, q = 0, qT = 0; rt.lulu.obj.position.set(-4.35, 0, 2.8); rt.lulu.obj.rotation.y = -Math.PI / 2; busy(p, "door", 4); const film = p.film || (p.film = new Film(rt));
     film.shot((r, tall) => ({ eye: [tall ? -2.7 : -3.2, 1.8, 4.3], look: [-5.0, tall ? 0.95 : 1.05, 2.7], fov: tall ? 64 : 52 }), { inS: 0.5, outS: 0.6 }); RING.show("push", "SORRY", () => { back = true; });
     return rt.runMode({ id: "crewDoor", tap: true, orbit: true, prompt: "", update(r, dt, P) {
-        t += dt; if (p.over || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt; const cop = p.copLooks, some = p.new.some(x => !x.off && !x.in);
-        if (press && last !== b && t > 0.4) { last = b; n++; const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act(cop ? "point" : n % 3 ? "no" : "shrug"); tone(good ? 520 : 240, 0.07, "triangle", 0.07, good ? 700 : 200); if (good) busy(p, "door", R.DOORS.hold); if (cop && !p.toldCop) { p.toldCop = 1; lulu(p, pick(L.toCop), 2.6); } else if (some && !(p.sorryT > p.t)) { p.sorryT = p.t + 4; lulu(p, pick(L.sorry), 2.4); } }
+        t += dt; if (p.over || p.bagsOn || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt; const cop = p.copLooks, some = p.new.some(x => !x.off && !x.in);
+        if (press && last !== b && t > 0.4) { last = b; n++; const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act(cop ? "point" : n % 3 ? "no" : "shrug"); tone(good ? 520 : 240, 0.07, "triangle", 0.07, good ? 700 : 200); if (good) busy(p, "door", R.DOORS.hold); if (cop && !p.toldCop && p.t > p.copIn.at + 1.9) { p.toldCop = 1; lulu(p, pick(L.toCop), 2.6); } else if (some && !(p.sorryT > p.t)) { p.sorryT = p.t + 4; lulu(p, pick(L.sorry), 2.4); } }
         const left = Math.max(0, (p.all.door || 0) - p.t); RING.tick({ near: Math.max(0, 1 - Math.abs(off) / (C.beat / 2)), q: qT > 0 ? q : 0, word: cop ? "OFFICER" : "SORRY", lvl: 0, p: Math.min(1, left / 8), who: cop ? "A policeman!" : some ? "Somebody wants in" : left > 0 ? "Nobody gets in" : "The door's open!" }); return false;
     }, stop() { RING.hide(); film.cut(); } });
 }
@@ -159,4 +169,4 @@ function minds(p) {
 export const acting = a => { if (CR.p) CR.p.act = a; };
 export const crewQuiet = () => (CR.p ? CR.p.snoring : null);
 on("title", end);
-export const roomDebug = { CR, L, end, see: () => { const p = CR.p; return p && { door: +Math.max(0, (p.all && p.all.door || 0) - p.t).toFixed(1), inn: (p.new || []).filter(n => n.in).length, come: p.come, cop: p.copIn ? (p.copIn.off ? "off" : "in") : "", eye: +p.eye.toFixed(2), pressed: p.pressed, since: +p.since.toFixed(1), act: p.act, counts: !!p.counts, busy: Object.fromEntries(Object.entries(p.all || {}).map(([k, v]) => [k, +(v - p.t).toFixed(0)]).filter(x => x[1] > 0)), lvl: p.lvl || 0, words: p.words, t: +p.t.toFixed(1) }; }, bot: v => { if (CR.p) CR.p.bot = v; } };
+export const roomDebug = { CR, L, end, see: () => { const p = CR.p; return p && { bags: p.chain ? +p.chain.p.toFixed(2) : p.bagsOn ? 1 : 0, door: +Math.max(0, (p.all && p.all.door || 0) - p.t).toFixed(1), inn: (p.new || []).filter(n => n.in).length, come: p.come, cop: p.copIn ? (p.copIn.off ? "off" : "in") : "", eye: +p.eye.toFixed(2), pressed: p.pressed, since: +p.since.toFixed(1), act: p.act, counts: !!p.counts, busy: Object.fromEntries(Object.entries(p.all || {}).map(([k, v]) => [k, +(v - p.t).toFixed(0)]).filter(x => x[1] > 0)), lvl: p.lvl || 0, words: p.words, t: +p.t.toFixed(1) }; }, bot: v => { if (CR.p) CR.p.bot = v; } };
