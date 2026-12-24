@@ -40,7 +40,7 @@ import { build } from "./model.js";
 import { placeOf, nearest, words, around } from "./places.js";
 import { CS, open as openScreen, close, back, canOpen, api, TOP } from "./screen.js";
 import { SV, R, GONE, onDesk, buy, sell, putOnDesk, carries, modelAt } from "./state.js";
-import { bagWhy, openBag, lapDebug, wire as wireLap } from "./lap.js";
+import { bagWhy, openBag, lapDebug, wire as wireLap, wireShow } from "./lap.js";
 import { wire as wireCarry, thief, scan, page as laptopsPage, move as moveLaptop, says, carryDebug, W as LOST } from "./carry.js";
 import { wire as wireNudnik, api as nudnikApi } from "./nudnik.js";
 import { bag } from "./state.js";
@@ -141,7 +141,7 @@ ctx.computer = {
 wireLap(live);
 on("boot", () => { try { wireBooks(); } catch (e) { console.error("[computer] books", e); } });
 // 🎒 the hand chip · 🔑 My stuff: her laptops, where each one is (a phone without Apps has this way in)
-on("boot", () => { try { wireCarry(live); wireNudnik(live); } catch (e) { console.error("[computer] carry", e); } });
+on("boot", () => { try { wireShow(); wireCarry(live); wireNudnik(live); } catch (e) { console.error("[computer] carry", e); } });
 const goers = () => SV.own.filter(id => R.BY_ID[id].goes);
 on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "laptop", order: 60, head: "My laptops", headIcon: "💻", visible: () => live() && goers().length > 0, row: () => { const g = goers().find(id => R.gone(SV, id)), id = g || bag()[0] || goers()[0]; return { icon: "💻", color: R.BY_ID[id].dark, title: goers().length > 1 && !g ? "My laptops" : R.BY_ID[id].name, sub: says(id), badge: g ? "!" : null }; }, render: laptopsPage }); } catch (e) { console.error("[computer] my stuff", e); } });
 // the lessons follow (appschool/data.js › PLACE)
