@@ -68,7 +68,12 @@ Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying b
 
 - **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
 
-## Left
-- ci/latelulu's map has the line for the save `weave` already. Theirs still to weave: the loser of the mansion at the same evening, Dr. Lulu's face for Lou, the auction's buyers.
-- After each of the five lands: play it with the threads in one page, a second consequence each (a false chin for the false name; a claim started on KUKKER and argued at window 2; the late Lulu's own page on EVERYBODY: "214 people miss her").
-- Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.
+## Left (the hand-over, 2026-12-24 evening)
+- **Wakes up by itself when it lands** (each an optional call): Tunkel's ad (`ctx.kugel`), the week's theories (`ctx.missing.theories()`), what the estate takes of weave's save (`ctx.late.leave` + their map's line `weave`). `weavelate` checks the last two once they exist.
+- **Waits for `ctx.hands`** (ci/manyhands): a friend distracts whoever is talking to the flower (`street.js › stroll`), or turns the roller while she holds the card (`pressCard`).
+- **A claim started on KUKKER, argued at window 2**: needs a door in `features/insure/window2.js` (ci/latelulu's file): ask them for one optional call, like `ctx.weave.claimed()`.
+- ci/latelulu's own wishes: the loser of the mansion or a man on `ctx.gone`'s list at the same evening; Dr. Lulu's face for Lou; the auction's buyers.
+- EVERYBODY in Lakewood and what it knows about shops · KUKKER in Israel: only the directory, and there is nobody in it yet.
+- KUKKER's colors by `--sy-a` / `--sy-ink` when ci/laptops' three machines are the frame · polish-connect's leftovers · islands without a row yet: `node scripts/connect-map.mjs`, then one row in `saw-data.js`.
+- Not played: Mr. Presser as "Shimshon Straight" in Jerusalem (the same code as Feivel in Tel Aviv, which is).
+- The money (perfect hands, never raided: 5 to 16% above honest) waits for the coordinator's word.

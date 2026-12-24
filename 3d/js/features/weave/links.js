@@ -68,4 +68,4 @@ SAW.forEach(([ev, , is], i) => on(ev, e => { if (!live() || (is && !safe(() => i
 export const sawLine = key => { const id = R.sawBy(S.saw, key), r = id && SAW.find(([ev], i) => `${ev}:${i}` === id); return r ? r[1] : ""; };
 // ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
 let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k] || /^paper:/.test(l.id)) continue;   /* (the paper is on the Shmooze's own page: not a letter a day as well) */ T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
-export const linksDebug = { away, pageOf, tellOn, corner, ADS, GONE };
+export const linksDebug = { town, late, away, pageOf, tellOn, corner, ADS, GONE };
