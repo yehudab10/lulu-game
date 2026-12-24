@@ -47,6 +47,8 @@ function prop(k, a) {
 const unprop = a => { const p = a && a.prop; if (!p) return; a.prop = null; p.g.removeFromParent(); disposeObj(p.g); if (p.man) p.man.obj.removeFromParent(); };
 hook("prerender", dt => { const a = A.tova, p = a && a.prop; if (!p || !p.man) return; dt = Math.min(0.1, dt || 0.016); const o = p.man.obj.position; if (p.up) { p.up += dt; if (p.up > 1) { o.y = 0.02; const f = Math.min(1, p.up - 1) * 1.5; o.x += Math.cos(p.h) * f * dt; o.z -= Math.sin(p.h) * f * dt; p.man.obj.rotation.y = p.h + Math.PI / 2; p.man.update(dt, { walk: f }); return; } } p.man.update(dt, { sit: p.up < 0.6 }); });
 function people() {
+    // (she wrote to him again before he had walked off: he is back, mustache and all)
+    const again_ = S.meet && adOf(S.meet.id); if (again_ && X.gone[again_.who] && !X.busy) { delete X.gone[again_.who]; const a = A[again_.who]; if (a) { unprop(a); a.remove(); delete A[again_.who]; } }
     const w = wanted(), m = me(); for (const k in X.gone) { const a = A[k]; if (!a || !a.p || !m || dist(m, a.at) > 34) delete X.gone[k]; }
     for (const k of w) if (!A[k]) { const d = WHO[k]; A[k] = new Actor(Object.assign({}, d, d.at, k === "fishel" ? { built: mustache } : {})); }
     for (const k in A) if (!w.has(k) && !X.sc && !X.busy) { unprop(A[k]); A[k].remove(); delete A[k]; }
