@@ -1,6 +1,6 @@
 // features/latelulu/data.js — 🌊 THE LATE LULU: who and every word. THE LINES (3d/docs/next/DARK.md): an ACCIDENT she stages, a swim, a mustache; nobody who loves her ever grieves (Ima knows in ten
 // seconds); an evening with bad speeches and good food, nothing holy anywhere near it. "Late" is the joke: she is, she always was.
-export const SWITCH = { on: false };         // `?latelulu=1` on for a page (being rebuilt as a system: 3d/docs/next/ci-latelulu.md)
+export const SWITCH = { on: true };          // `?latelulu=0` off for a page (it freezes a story in the middle; only the game's own switch, here, gives everything back)
 export const ALIAS = "Lou Lewis", ROOM = "lateRoom", EVENING = "lateEvening";
 export const ZW = { id: "zweifel", name: "Mr. Zweifel, Nebech Mutual", short: "Mr. Zweifel", model: "npcMan", colors: { Top: "#455A64", Bottom: "#212121", Hair: "#9E9E9E" }, wear: [["bowler", "#7C9A92", "#4E6660"], ["tash", "#B0A18C"]], emoji: "🔎", color: "#455A64" };
 export const PINNY = { id: "zoltan", name: "Zoltan, downstairs", short: "Zoltan", emoji: "🥒", color: "#33691E" };
@@ -82,10 +82,10 @@ export const WHO = {
     lou: { short: "Cousin Lou", name: "Lou", emoji: "🥸", row: "My cousin Lou, from Scranton. He has a mustache", say: "A cousin nobody's met, with a mustache. All of it to him. …I'm writing it down. I'm not asking." },
     glick: { short: "Mrs. Glick", name: "Mrs. Glick", emoji: "👵", row: "Mrs. Glick next door. Honest. Slow. An eighth of it", say: "She'll count it three times. Out loud. She'll be short one and count again.",
         collect: ["*Mrs. Glick puts her bag on the counter. It takes a while.* \"I'm here about the girl. She was a careful driver.\"", "I've never typed this many zeros. Mrs. Glick is checking them with her finger."], cut: n => `I took ${c(n)}. For the bus, for the walk, for my nerves. The rest is in the soup pot. Don't cook in it.` },
-    avigail: { short: "Avigail", name: "Avigail", emoji: "💅", row: "Avigail. Quick. A fifth of it, and she has to remember it's not a gift", say: "Your best friend? Your worst friend? …I'll write \"friend\".",
+    avigail: { short: "Avigail", name: "Avigail", emoji: "💅", row: "Avigail. She cries well. A sixth of it, and she has to remember it's not a gift", say: "Your best friend? Your worst friend? …I'll write \"friend\".",
         collect: ["*Avigail is already crying. She's very good.* \"We were like SISTERS.\"", "I've never typed this many zeros. Avigail asks if it comes in a nicer envelope."], cut: n => `I kept ${c(n)}. For the crying. That was REAL mascara.`, gift: n => `Wait, it wasn't a GIFT? I bought things. With ${c(n)} of it. …You look great as a man, by the way.` },
-    gelt: { short: "Mr. Gelt", name: "Mr. Gelt", emoji: "🎩", row: "Mr. Gelt. Nobody asks Mr. Gelt anything. Two fifths of it", say: "Mr. Gelt! Then nobody will ask. Nobody asks him what time it is.",
-        collect: ["*Mr. Gelt doesn't sit. A chair is brought anyway.* \"She was like a daughter to me. I met her twice.\"", "I've never typed this many zeros. Mr. Gelt has. He's bored."], cut: n => `Two fifths. ${c(n)}. You'll say it's a lot. Then you'll think about who else you could've asked.` },
+    gelt: { short: "Mr. Gelt", name: "Mr. Gelt", emoji: "🎩", row: "Mr. Gelt. Nobody asks Mr. Gelt anything. A quarter of it", say: "Mr. Gelt! Then nobody will ask. Nobody asks him what time it is.",
+        collect: ["*Mr. Gelt doesn't sit. A chair is brought anyway.* \"She was like a daughter to me. I met her twice.\"", "I've never typed this many zeros. Mr. Gelt has. He's bored."], cut: n => `A quarter. ${c(n)}. You'll say it's a lot. Then you'll think about who else you could've asked.` },
 };
 /** 🔨 The auction. */
 export const AUCTION = {
@@ -93,4 +93,16 @@ export const AUCTION = {
     man: n => `The man with the mustache says ${n}!`, other: (w, n) => `${w} says ${n}!`, going: ["Going once…", "Going twice. Don't scratch, sir, that costs."], sold: n => `SOLD, ${n}!`,
     toHer: ["You bought your own thing. You waved at yourself.", "The mustache wins. People clap. For YOUR stuff.", "Hello again. We've met."], toThem: w => `${w} is holding it already. By the wrong end.`, neighbors: ["Mrs. Glick", "Refael from the parking lot", "Sol from the bar", "The other baker", "Captain Murray", "A man who came for the kugel"],
     box: n => `And ${n} more thing${n === 1 ? "" : "s"}, in a box. The box goes to the man who already picked it up.`, money: n => `${n}. Half of what the hammer said. The other half is called "the family". Don't ask which family.`,
+};
+/** 🏙️ The town without her (town.js). */
+export const TOWN = {
+    police: ["\"LULU\" is stamped CLOSED. Knish stamped it eleven times. Then he sat down.", "Quiet, since she's gone. Too quiet. I miss the paperwork."], court: ["Her seat in the hallway? We had it recovered."], bank: ["She always wanted to pay with a story. We accepted two of them."],
+    bar: ["That stool? It was somebody's. Now it's Lou's. You're a Lou? Then it's yours.", "What'll it be, stranger? She'd have had the thing with the umbrella."], office: ["That desk is free. It's the good one. It has her gum."],
+    city: ["You're new in town. The mayor doesn't know you. That'll be Tuesday."], dmv: ["Take a number. The lady who used to scream at us isn't coming. It's not the same."],
+    shop: ["Stranger? Then it's the regular price. She had a better one. She never knew.", "One coin more for people I don't know. I don't know you."], realty: ["Looking for a house? One lady's just opened up. All of them."], hospital: ["You look healthy. We had one who came twice a week."],
+    any: ["You remind me of somebody.", "Did we meet? You have a very familiar… everything.", "Nice coat. I knew a girl who'd have said something about that coat."],
+    street: ["You remind me of somebody. Louder, though.", "New in town? You missed her. Everybody just missed her.", "It's easier to cross the street now. I don't like it.", "I found a parking spot today. Right away. I stood there and I was sad."],
+    tales: [{ t: "She once outran nine police cars. In reverse. My cousin saw it.", if: s => (s.escapes | 0) + (s.chasesEscaped | 0) > 0 }, { t: "She had a ship, that girl! Or she rented one. Or she waved at one.", if: s => (s.yachts | 0) > 0 }, { t: "She bought a house just to have somewhere to be late to.", if: s => (s.homesBought | 0) > 0 },
+        { t: "She drove a carpool once. Nobody got where they were going. The kids still ask for her." }, { t: "She owed me nine coins. I tell people ninety." }, { t: "She was seven feet tall, that Lulu. You're about her size. No, she was bigger." }, { t: "They say it was a swan. I say a swan doesn't do that by itself." }, { t: "I taught her to park. Don't tell anybody." },
+        { t: "She honked at a parade once. The parade moved." }],
 };

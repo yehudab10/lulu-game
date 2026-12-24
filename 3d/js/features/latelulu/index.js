@@ -8,7 +8,7 @@
 // with an older save) every door is as it was, because nothing ever moved. scripts/tests3d/lateluluSave checks the whole save before and after.
 // ctx.late = { on, gone, step, sus, look(p), door(what), alive(how), debug } · events late:step { step } · late:gone { witness } · late:paid { n } · late:back { how, n, days }
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { store, saveSoon, wallet } from "../../core/save.js";
+import { store, saveSoon, wallet, shared } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { wear } from "../broadway/onstage.js";
@@ -71,12 +71,14 @@ export const offer = () => { const n = S.file.n, f = M.face(worthNow(), n); retu
 /** Everything she'd leave, and the share of it she keeps back / turned into coins in the last played days. */
 export function things() { const all = E() ? E().list() : [], hid = new Set(S.hid), T = sum(all); return { all, hid: T ? sum(all.filter(x => hid.has(x.id))) / T : 0, sold: T || S.th.length ? Math.max(0, 1 - T / Math.max(1, T, ...S.th)) : 0 }; }
 function owed() { const B = (E().debug.saves().f.bank || {}), L = Object.values((B.book && B.book.loans) || {}), left = l => Math.max(0, (l.total || 0) - (l.paid || 0)); const fresh = L.filter(l => (B.played | 0) - (l.opened | 0) < M.N.debtDays).reduce((n, l) => n + left(l), 0); return { debts: Math.max(0, (E().worth().debt | 0) - fresh), fresh }; }
+/** The car under her is one that is hers (the golden one is on a list now; or it's back). */
+const rightCar = () => { try { const s = shared.get(), own = s.ownedSkins || ["pink"], k = own.includes(s.selectedSkin) ? s.selectedSkin : "pink"; if (ctx.car && ctx.car.setSkin && !own.includes(ctx.car.skinKey) && !(ctx.G && ctx.G.borrowed)) ctx.car.setSkin(k); } catch (e) { console.warn("[late] car", e); } };
 /** The moment somebody saw it: her name goes, and what she didn't keep back. One write: the snapshot is in the save with everything it was taken from. */
 export function leave(way = "swan") {
     if (S.step !== "policy" || !S.pol || !E()) return false; const T = things(), O = owed(), hid = new Set(S.hid), used = S.file.ways.includes(way) || S.file.wits.includes(S.witness);
     S.sus += M.start({ f: S.pol.face, n: S.file.n, way, who: S.pol.who, hid: T.hid, sold: T.sold, used }); Object.assign(S, { way, night: 0, slept: false, pays: 0, got: 0, days: 0, loud: 0, debts: O.debts, fresh: O.fresh, sold: T.sold });
     E().take({ keep: hid, hold(r) { S.snap = r.snap; const g = new Set(r.left); S.lots = T.all.filter(x => g.has(x.id) && x.worth > 0).map(x => ({ id: x.id, name: x.name, worth: x.worth, got: "" })); S.step = "gone"; } });
-    note("leave", { way, sus: S.sus, lots: S.lots.length }); emit("late:step", { step: "gone" }); H.setCoins(wallet.coins); chip(); return true;
+    rightCar(); note("leave", { way, sus: S.sus, lots: S.lots.length }); emit("late:step", { step: "gone" }); H.setCoins(wallet.coins); chip(); return true;
 }
 /** The file remembers how, and who saw it. */
 export const filed = () => { if (!S.way) return; S.file.n++; S.file.ways.push(S.way); if (S.witness) S.file.wits.push(S.witness); S.way = ""; };
@@ -100,7 +102,7 @@ export function back(how, n = 0) {
     const was = S.step, paidUp = PAIDUP(); if (!was) return 0; const days = S.night, wasGone = GONE.has(was);
     if (wasGone && how !== "alive" && how !== "off") filed(); if (S.snap && E()) { if (paidUp && how !== "off") { E().letGo(S.snap.took.filter(id => !S.lots.some(l => l.id === id && l.got))); E().back(S.snap); } else E().undo(S.snap); }
     const took = Math.min(wallet.coins, Math.max(0, Math.round(n))); if (took > 0) wallet.spend(took); H.setCoins && H.setCoins(wallet.coins);
-    Object.assign(S, { step: "", sus: 0, night: 0, slept: false, car: -1, pays: 0, got: 0, pol: wasGone && how !== "alive" ? null : was === "policy" && how !== "alive" ? S.pol : null, hid: [], way: "", snap: null, lots: [], debts: 0, fresh: 0, loud: 0, after: wasGone ? 10 : S.after }); saveSoon(); chip();
+    rightCar(); Object.assign(S, { step: "", sus: 0, night: 0, slept: false, car: -1, pays: 0, got: 0, pol: wasGone && how !== "alive" ? null : was === "policy" && how !== "alive" ? S.pol : null, hid: [], way: "", snap: null, lots: [], debts: 0, fresh: 0, loud: 0, after: wasGone ? 10 : S.after }); saveSoon(); chip();
     for (const q of [...W.on.keys()]) unlook(q); note("back", { how, took, was }); if (wasGone) { emit("late:back", { how, n: took, days, paid: paidUp }); emit("stat", { id: "lateLulu", n: 1 }); } return took;
 }
 /** "I'm alive!", before anybody paid anybody: one press, everything as it was. After the envelope it's a walk to window 2. */

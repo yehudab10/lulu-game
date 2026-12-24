@@ -6,6 +6,7 @@ import "./rooms.js";
 import "./swan.js";
 import { waiting } from "./auction.js";
 import "./counter.js";
+import { townDebug } from "./town.js";
 import { evenings, come, leave } from "./friends.js";
 
 const D = { room: null, hall: null, town: "" };
@@ -30,4 +31,4 @@ on("boot", () => {
     let E = null; ctx.foot.addSpot({ pos: () => { if (tonight() || !(ctx.party && ctx.party.active)) return null; E = evenings()[0] || null; return E ? hall() : null; }, r: 2.0, label: () => `🎤 ${L.evVisit(E ? E.name : "")}`, act: () => { if (!E) return false; come(E); return enter(EVENING, hall()); } });
 });
 export const streetDebug = { room, hall, enter, tonight };
-ctx.late.debug.street = streetDebug;
+ctx.late.debug.street = streetDebug; ctx.late.debug.town = townDebug;

@@ -7248,13 +7248,14 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 
 ## The late Lulu (`features/latelulu/`, roadmap 112, `ci/latelulu`)
 
-* (The FIRST version, off for players; being rebuilt on `ctx.estate`.)
-* **One record, nothing moved.** `store("late")` is the whole story; every other save is only read. A feature that holds something of hers asks `ctx.late?.door?.("home")` / `ctx.late?.gone` at its door and
-  gives a person's or a paper's answer. Never remove, lock or copy anything into the record. `latesave` compares the save before / after; a new kind of thing she owns goes into its list.
-* **The steps** (`index.js`): policy → gone → evening → heard → visit → cheque → rich → an end. `back(how, n)` is the only way out: it takes `n` coins (never below 0), clears the record, takes the costume off.
-  The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice. The switch off with a story running = `back("off", 0)` at boot.
-* **To stage it** (films, tests): `Object.assign(ctx.late.debug.S, { step, tier, sus, tash })`, `ctx.late.debug.street.enter("lateRoom" | "lateEvening")`, swan.js `cast()` with `SW.force.auto = "raya"`, rooms.js `RT.force`
-  { mirror, speech: "auto", visit: "auto", fast, n }.
+* **One write.** `index.js › leave(way)` is the only door out: it works out `sus` (`sums.js › start`), then `ctx.estate.take({ keep, hold })` empties the save and `hold` writes the snapshot + `step = "gone"` in the same save. `back(how, n)`
+  is the only door in: before the envelope `estate.undo` (to the letter), after it `estate.back` (trouble whole, a name by half) and whatever wasn't bid for is let go of on the relay too (`estate.letGo`).
+* **The steps:** policy → gone → evening → heard → visit → cheque → rich (as long as she likes) → an end. The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice.
+* **Something outside the save also knows it's hers** (the property registry, a shop on the relay)? Ask `ctx.estate.away(id)` before you hand it back, and answer `letGo` there. A listed company isn't in the estate: real players hold it.
+* **A new way to go:** a row in `sums.js › WAYS`, a scene that ends in `leave("yours")` with `S.witness` set, and its row where she finds it. The file refuses the same way or witness twice (`used`).
+* **A line about her while she's gone:** the `say` in estate/map.js + a room in `town.js › PLACES`. Lines only.
+* **To stage it** (films, tests): `ctx.late.debug` { S, M, leave, back, things, newDay, street.enter("lateRoom" | "lateEvening"), town }, swan.js `cast()` with `SW.force.auto = "raya"`, rooms.js `RT.force`
+  { mirror, speech: "auto", visit: "auto", fast, n }, auction.js `AU.force` { max, bid: "all" | "none", fast }.
 
 ## The jeweler, and jewelry on Lulu (`features/jewels/`, roadmap 97, `ci/jewels`)
 

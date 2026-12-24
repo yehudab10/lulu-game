@@ -18,8 +18,8 @@ export const N = {
 };
 /** How she went: × the policy, what it adds to the file, what thing of hers it takes (gone for good; its own policy pays for part). */
 export const WAYS = { swan: { x: 1, sus: 0, cost: 60 }, car: { x: 1, sus: 0, thing: "car" }, elevator: { x: 1, sus: 1 }, ship: { x: 2, sus: 1.5, thing: "ship" }, chopper: { x: 3, sus: 3, thing: "chopper" } };
-/** Who collects: cut = his share · nights = how long he takes · sus = how it looks · gift = the chance he "thought it was a gift" and keeps half. */
-export const WHO = { lou: { cut: 0, nights: 1, sus: 2.5, gift: 0 }, glick: { cut: 0.12, nights: 3, sus: 0, gift: 0 }, avigail: { cut: 0.2, nights: 1, sus: 0, gift: 0.15 }, gelt: { cut: 0.4, nights: 1, sus: -1, gift: 0 } };
+/** Who collects: cut = his share · sus = how it looks · gift = the chance he "thought it was a gift" and keeps half. */
+export const WHO = { lou: { cut: 0, sus: 4.5, gift: 0 }, glick: { cut: 0.12, sus: 0, gift: 0 }, avigail: { cut: 0.16, sus: -1, gift: 0.15 }, gelt: { cut: 0.25, sus: -3, gift: 0 } };
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), whole = n => Math.max(0, Math.round(Number(n) || 0)), nice = n => { const s = n >= 100000 ? 5000 : n >= 10000 ? 1000 : 100; return Math.round(n / s) * s; };
 /** Her worth over the days she played: the lowest of the last seven (fewer = as many as there are). */

@@ -7,6 +7,9 @@ import { save3d, blanks, shared, saveNow, flushShared } from "../../core/save.js
 import { MAP, MAP2 } from "./map.js";
 import * as R from "./rules.js";
 import { nameOf, worthOf } from "./items.js";
+import { fresh as careersBlank } from "../careers/rules.js";
+
+blanks.careers = careersBlank();          // (the one namespace that isn't made by store(): careers/engine.js cleans save3d.f.careers itself)
 
 const q = (fn, d) => { try { const v = fn(); return v == null ? d : v; } catch (e) { return d; } };
 const OUT = [];
