@@ -82,7 +82,7 @@ const got = () => { const e = $(".nk-got"), n = X.run.take + G.worth(X.o.P, X.s,
 function frame(now) { X.raf = 0; if (!X.on || !X.el || !X.el.isConnected) return; const dt = Math.min(0.05, Math.max(0, (now - X.last) / 1000)); X.last = now; tick(dt); if (X.on && X.s && X.s.state === "run") X.raf = requestAnimationFrame(frame); }
 /** dt seconds inside (the tests call it too). */
 export function tick(dt) {
-    const s = X.s; if (!s || s.state !== "run") return; const was = s.light.wait, len = s.trail.length; G.step(s, dt); for (const e of s.ev.splice(0)) hear(e, s); if (X.s !== s || !X.on) return; draw(); if (s.trail.length !== len) hint();
+    const s = X.s; if (!s || s.state !== "run") return; const was = s.light.wait, len = s.trail.length, h = X.o.help && X.o.help(); s.slow = h ? h.slow : 1; if (h && h.name) say(X.o.helper(h.name)); if (h && h.whistle) { G.listen(s, 1.5); tone(1400, 0.14, "sine", 0.06, 1900); } G.step(s, dt); for (const e of s.ev.splice(0)) hear(e, s); if (X.s !== s || !X.on) return; draw(); if (s.trail.length !== len) hint();
     if (s.light.wait && !was) X.waitT = s.t; if (s.light.wait && s.t - Math.max(X.say, X.waitT || 0) > 3.2) say(pick(NW.wait)); if (s.state === "run" && G.breath(s) > 0.72 && s.t - X.nearSaid > 5) { X.nearSaid = s.t; say(pick(NW.near)); tone(95, 0.2, "sawtooth", 0.05, 70); }
 }
 function hear(e, s) {

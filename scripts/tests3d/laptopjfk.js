@@ -1,0 +1,15 @@
+// 💻🛫 Laptops out of the bag (roadmap 118): JFK's real security line with a laptop and the Nudnik in her bag. The BEEP-O-MATIC has a talk with the one, the other goes in a gray tray and has to be told from Mr. Adler's.
+module.exports = {
+  name: "laptopjfk", viewport: { width: 640, height: 360 }, query: "&enable=airport,foot,interiors,computer,apps,phone,phonestore,houseitems,world,atmos&phonestore=1&appstier=1",
+  save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const H = require("../lib/computer.js")(t), { g } = H, R = "window.__interiors.room", N = "ctx.computer.nudnik.debug", C = "ctx.computer.debug.carry"; if (!await H.play()) return;
+    for (const talk of ["lets it go", "keeps it"]) {
+      await g(`(ctx.computer.owned().includes("togo") || ctx.computer.buy("togo"), ${N}.P.own = true, ${N}.P.at = "bag", ${C}.W.force.toaster = ${talk === "keeps it" ? 0.9 : 0.1}, ctx.airport.debug.enterTerminal(), true)`); if (!await t.until(`__lulu3d.state === "interior" && ${R} && ${R}.def.id === "terminal" && ${R}.ready`, "the terminal", 60000)) return; await t.frames(20); await g(`(window.__seen = [], ${R}.hots.find(h => h.id === "line").action(${R}), true)`); const seen = new Set(); let done = false;
+      for (let i = 0; i < 700 && !done; i++) {
+        const s = await t.L(`(() => { const d = document.querySelector("#dialog.open"), o = d ? [...d.querySelectorAll(".opt")] : []; if (d) window.__seen.push(d.textContent); if (o.length > 1) { const mine = __lulu3d.ctx.computer.debug.R.sticker(__lulu3d.ctx.computer.debug.SV, "togo").name, b = o.find(x => /Bubbe/.test(x.textContent)) || o.find(x => /Duck/.test(x.textContent)) || o.find(x => /toaster/.test(x.textContent)) || o.find(x => x.textContent.includes(mine)); if (b) { b.click(); b.click(); return b.textContent; } } else if (d) d.click(); return ""; })()`); if (s) seen.add(s.trim().slice(0, 24)); await t.frames(4); done = await g(`!!(${R}.data.scan && ${R}.data.scan.done)`);
+      }
+      const lid = await g(`ctx.computer.debug.R.sticker(ctx.computer.debug.SV, "togo").name`), all = await t.L(`window.__seen.join(" ")`); t.check(`${talk}: through the line to the end`, done, [...seen].join(" | ")); t.check(`${talk}: laptops out of the bag, and she knows hers`, /Laptops out of the bag/.test(all) && seen.has(lid.slice(0, 24)) && await g(`ctx.computer.where("togo")`) === "bag", [/Laptops out of the bag/.test(all), lid, await g(`ctx.computer.where("togo")`), (all.match(/.{60}tray.{90}/) || [""])[0]].join(" · ")); t.check(`${talk}: the machine and the Nudnik had a word`, /conversation with my machine/.test(all)); t.check(talk === "keeps it" ? "it stays at JFK, for good" : "a toaster, all right: she keeps it", await g(`ctx.computer.nudnik.owned`) === (talk !== "keeps it")); await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out", 20000); await t.frames(10);
+    }
+  },
+};
