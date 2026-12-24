@@ -52,7 +52,7 @@ const wide = [
   { shot: "rain", from: 0.1, bars: 1, snd: 0, grade: { gamma: 1.08, sat: 1.1 } },
   { black: true, bars: 1, words: [["four", 0, 9]] },
   { shot: "chase", from: 0.1, bars: 2, snd: -5, say: [["cop.pink", 0.12, "horn"]] },
-  { shot: "play", from: 1.9, bars: 1, snd: -6 },
+  { shot: "play", from: 0.75, bars: 1, snd: -6 },
   { shot: "net", from: 0.1, bars: 2, snd: -5 },
   { shot: "fry", from: 0.1, bars: 2, snd: 2, words: [["tEat", 0.05, 1.4]] },
   { shot: "gala", from: 0.1, bars: 1.5, snd: -1 },
