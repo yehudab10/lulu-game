@@ -18,6 +18,8 @@ import { S, FORCE, live, holy, offers, price, sell, stopPolicy, settle, card, pi
 /** the counter: x0 … x1, its middle z; she stands on the door's side (−z) */
 export const AT2 = { x0: -4.55, x1: -2.95, z: -2.35, top: 1.05 };
 const CX = (AT2.x0 + AT2.x1) / 2, PW = 0.40, PH = 0.56, PZ = AT2.z - 0.02, Y = AT2.top + 0.004, fmt = n => `${Math.round(n).toLocaleString("en-US")} 💰`;
+/** More business at the window (features/latelulu): fn(rt, F, two) → [[label, run]] — joins her one menu. */
+export const EXTRA = [];
 export const PP = { mode: null, force: {} };          // (tests: force.sign / force.lines = decided at once)
 const inside = () => FORCE.hour != null || !!inNow("nebech", "recep");
 
@@ -45,7 +47,7 @@ export async function window2(rt) {
     const me = rt.lulu.obj; me.position.set(CX + 0.12, 0, AT2.z - 0.78); me.rotation.y = 0;
     try {
         for (let first = true; !rt.disposed; first = false) {
-            const rows = S.claims.slice(0, 3).map(c => [L.rowClaim(c.what), () => argue(rt, F, two, c)]); rows.push([L.rowNew, () => policy(rt, F, two)]); if (Object.keys(S.pol).length || !first) rows.push([L.rowMine, () => mine(rt)]);
+            const rows = S.claims.slice(0, 3).map(c => [L.rowClaim(c.what), () => argue(rt, F, two, c)]); rows.push([L.rowNew, () => policy(rt, F, two)]); for (const f of EXTRA) try { rows.push(...f(rt, F, two)); } catch (e) { console.error("[insure] extra", e); } if (Object.keys(S.pol).length || !first) rows.push([L.rowMine, () => mine(rt)]);
             const i = await rt.choose(FEIN.name, first ? pick(S.claims.length ? L.helloClaim : L.hello) : "Anything else? I have until five, and a sandwich.", rows.map(r => r[0]).concat(L.rowNo), O(rt, FEIN)); if (!rows[i] || rt.disposed) return; await rows[i][1]();
         }
     } finally { F.off(); }

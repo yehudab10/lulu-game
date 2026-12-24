@@ -10,10 +10,11 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { priceOf } from "../garage/buy.js";
-import { SWITCH, L, KIND, CHARGE } from "./data.js";
+import { SWITCH, L, KIND, CHARGE, SPOT } from "./data.js";
 import * as R from "./rules.js";
 import { drawCard } from "./art.js";
 import { stop } from "./stop.js";
+import * as SPT from "./spot.js";
 
 const Q = typeof location !== "undefined" ? location.search : "", QP = new URLSearchParams(Q).get("insure");
 if (QP === "1" || QP === "on") SWITCH.on = true; if (QP === "0" || QP === "off") SWITCH.on = false;
@@ -113,17 +114,18 @@ on("shops:buy", e => { if (!e || e.kind !== "car" || !live()) return; S.dealer =
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 on("boot", () => {
     try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { console.warn("[insure] charge", e); }
-    try { if (ctx.phone && ctx.phone.add) { let arm = ""; const T = L.row; ctx.phone.add({ kind: "owned", id: "nebech", order: 72, visible: () => live() && (Object.keys(S.pol).length > 0 || S.claims.length > 0 || (card() === "none" && S.told >= 2) || (card() === "ima" && S.told >= 1)),
+    try { if (ctx.phone && ctx.phone.add) { let arm = ""; const T = L.row; ctx.phone.add({ kind: "owned", id: "nebech", order: 72, visible: () => live() && (!!S.spot || Object.keys(S.pol).length > 0 || S.claims.length > 0 || (card() === "none" && S.told >= 2) || (card() === "ima" && S.told >= 1)),
         row: () => { const k = Object.keys(S.pol), w = k.reduce((n, q) => n + S.pol[q].price, 0); return { icon: "☂️", color: "#00897B", title: T.title, sub: S.claims.length ? T.claims(S.claims.length) : k.length ? `${k.map(q => KIND[q].name.replace("My ", "")).join(", ")} · ${w} 💰 a week` : card() === "ima" ? T.ima(Math.max(0, S.ima - S.days)) : T.none, badge: S.claims.length || undefined }; },
         render: function page(el, api) {
             const again = () => page(el, api); let h = `<p class="lp-note">☂️ ${esc(L.row.where)}</p>`; if (!S.pol.car) h += `<p class="lp-fine">${esc(card() === "ima" ? T.ima(Math.max(0, S.ima - S.days)) : T.none)}</p>`;
+            if (S.spot) { const q = homes().find(x => x.id === S.spot.id); if (q) h += `<button class="btn lp-row" data-super="1"><span class="lp-av">💧</span><span class="lp-tx"><b>${esc(SPOT.phone(q.a))}</b><small>${esc(SPOT.phoneSub(SPT.superPrice()))}</small></span></button>`; }
             for (const c of S.claims) h += `<button class="btn lp-row" data-half="${c.id}"><span class="lp-av">🧾</span><span class="lp-tx"><b>${esc(T.half(R.offer(c.n)))}</b><small>${esc(c.what)}. ${esc(T.argue)}</small></span></button>`;
             for (const [k, p] of Object.entries(S.pol)) h += `<button class="btn lp-row" data-stop="${k}"><span class="lp-av">${KIND[k].icon}</span><span class="lp-tx"><b>${esc(KIND[k].name)}: ${p.price} 💰 a week</b><small>${esc(arm === k ? T.sure : T.drop)}</small></span></button>`;
-            el.innerHTML = h; el.querySelectorAll("[data-half]").forEach(b => b.addEventListener("click", () => { const c = S.claims.find(q => q.id === +b.dataset.half); if (c) { H.toast(`+${settle(c, "offer")} 💰`, "gold"); again(); } })); el.querySelectorAll("[data-stop]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.stop; if (arm !== k) arm = k; else { arm = ""; stopPolicy(k); } again(); }));
+            el.innerHTML = h; el.querySelectorAll("[data-super]").forEach(b => b.addEventListener("click", () => { H.toast(SPT.sendSuper() ? SPOT.sent : SPOT.poor); again(); })); el.querySelectorAll("[data-half]").forEach(b => b.addEventListener("click", () => { const c = S.claims.find(q => q.id === +b.dataset.half); if (c) { H.toast(`+${settle(c, "offer")} 💰`, "gold"); again(); } })); el.querySelectorAll("[data-stop]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.stop; if (arm !== k) arm = k; else { arm = ""; stopPolicy(k); } again(); }));
         } }); } } catch (e) { console.warn("[insure] phone", e); }
 });
 
 ctx.insure = {
-    get on() { return live(); }, card, covers, policy: k => S.pol[k] || null, claim, dent, dentPaid, sell, price, drawCard, stop,
+    get on() { return live(); }, spotIn: (rt, at) => SPT.spotIn(rt, at), card, covers, policy: k => S.pol[k] || null, claim, dent, dentPaid, sell, price, drawCard, stop,
     debug: { S, SWITCH, FORCE, LOG, R, newDay, settle, stopPolicy, offers, homes, base, letter, L },
 };

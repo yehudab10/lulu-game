@@ -225,6 +225,11 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
 
+## 🕸️ KUKKER, a made-up browser (roadmap 117)
+
+On every computer in the game: three invented sites of the game's own town (a directory of cartoon families, joke ads, the local paper). No real site, no internet, no text by other players. It leads to short cartoon scenes on a street
+corner: a silly false name on a card, an agent in a fake mustache, a flower that is a microphone. Nothing shows how anything real is done, and nothing in it pays.
+
 - **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.
 
 ## 🩺💤 Dr. Lulu and the sleeping boss (roadmap 115)
@@ -243,3 +248,13 @@ One plain sentence for the notes: "Somebody pays Lulu to make a person disappear
 ## ☂️ Nebech Mutual, window 2 (roadmap 112)
 
 One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."
+
+## 🔎 Where is everybody? (roadmap 119): one plain sentence
+
+The neighbors in the cartoon town notice that some grown-ups have moved away without telling anyone, gossip about it with silly wrong theories, and mistake a visitor for one of them; nobody is hurt, taken or in danger, nothing is bet, and finding out where one of them went pays a small sum of game coins once.
+---
+
+## 🌊 The late Lulu (roadmap 112): NOT in the game yet, only when it is switched on
+
+- **The late Lulu** (add this line only when it is switched on): a comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache, and hears what the neighbors say. Nobody dies or is hurt,
+  there is no self-harm in it or hinted at, and her family knows at once that she is fine.

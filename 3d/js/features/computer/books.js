@@ -34,25 +34,28 @@ css("computerbooks", `
 `);
 
 /** Two panes, or one of them. list / page: fn(box) · sel: is a page picked · api: the program's own */
-function panes(el, sel, list, page) {
+export function panes(el, sel, list, page) {
     const two = el.clientWidth >= WIDE; el.innerHTML = `<div class="pa bk${two ? " two" : ""}">${two || !sel ? `<div class="bk-l"></div>` : ""}${two || sel ? `<div class="bk-r"></div>` : ""}</div>`;
     const l = el.querySelector(".bk-l"), r = el.querySelector(".bk-r"); if (l) { list(l); const o = l.querySelector(".on"); if (o && two) l.scrollTop = Math.max(0, o.offsetTop - l.offsetTop - l.clientHeight / 2); } if (r) page(r); return two;
 }
-const pickable = (box, attr, fn) => box.addEventListener("click", e => { const b = e.target.closest(`[data-${attr}]`); if (b) { ui("pick"); fn(b.dataset[attr]); } });
+export const pickable = (box, attr, fn) => box.addEventListener("click", e => { const b = e.target.closest(`[data-${attr}]`); if (b) { ui("pick"); fn(b.dataset[attr]); } });
 /** What a phone page gets here instead of the phone: "close" puts the laptop away (it wants her outside), "refresh" draws the page again. */
 const pageApi = (api, draw) => ({ close: () => close(), back: () => api.back(), refresh: () => { draw(); H.refreshFocus(true); }, focus: api.focus, toast: api.toast, open: (id, arg) => { close(); setTimeout(() => safe(() => ctx.phone.openPhone(id, arg)), 60); } });
-const row = (attr, id, on, av, t, sub, end = "") => `<button class="btn lp-row${on ? " on" : ""}" data-${attr}="${esc(id)}">${av}<span class="lp-tx"><b>${esc(t)}</b><small class="lp-one">${esc(sub || "")}</small></span>${end}</button>`;
-const el0 = () => document.getElementById("lcApp"), twoNow = () => safe(() => el0().clientWidth >= WIDE, false);
+export const row = (attr, id, on, av, t, sub, end = "") => `<button class="btn lp-row${on ? " on" : ""}" data-${attr}="${esc(id)}">${av}<span class="lp-tx"><b>${esc(t)}</b><small class="lp-one">${esc(sub || "")}</small></span>${end}</button>`;
+export const el0 = () => document.getElementById("lcApp"), twoNow = () => safe(() => el0().clientWidth >= WIDE, false);
 
 // ── 📒 Books ──
-export const things = () => pinsOf("owned").filter(([p, r]) => BUSINESS.includes(p.id) && !r.none).sort((a, b) => BUSINESS.indexOf(a[0].id) - BUSINESS.indexOf(b[0].id));
+/** Rows only a computer has (features/weave: the other book): { id, show(), row(), render(el, api) } */
+export const MORE = [];
+export const things = () => mine_().concat(MORE.filter(m => safe(() => m.show(), false)).map(m => [m, m.row()]));
+const mine_ = () => pinsOf("owned").filter(([p, r]) => BUSINESS.includes(p.id) && !r.none).sort((a, b) => BUSINESS.indexOf(a[0].id) - BUSINESS.indexOf(b[0].id));
 // (a wallet and no bank account is not a book yet)
 add({ id: "books", show: () => mine() && things().some(([p]) => p.id !== "bank" || safe(() => ctx.bank.open, false)), title: () => L.books, tile: () => ({ icon: "book", color: "#2F7D4A", title: L.books, small: L.booksSub(things().length) }), stop() { V.books = null; V.page = ""; },
     back() { if (V.books && !twoNow()) { V.books = null; el0() && V.api.refresh({ top: true }); return true; } return false; },
     render(el, api) {
         V.api = api; V.page = "books"; const T = things(); if (V.books && !T.some(([p]) => p.id === V.books)) V.books = null; if (!V.books && el.clientWidth >= WIDE && T.length) V.books = T[0][0].id;
         panes(el, V.books, l => { l.innerHTML = T.map(([p, r]) => row("bk", p.id, p.id === V.books, tileAv(r.icon, r.color || "#78909C"), p.head || r.title || p.id, r.sub, r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : "")).join(""); pickable(l, "bk", id => { V.books = id; api.refresh({ top: !twoNow() }); api.focus(`[data-bk="${id}"]`); }); },
-            r => { const p = V.books && pinById(V.books); if (!p) return; const draw = () => { r.innerHTML = ""; try { p.render(r, pageApi(api, draw)); } catch (e) { console.error("[computer] books " + p.id, e); r.innerHTML = `<p class="lp-empty">This page closed itself.</p>`; } }; draw(); });
+            r => { const p = V.books && (MORE.find(m => m.id === V.books) || pinById(V.books)); if (!p) return; const draw = () => { r.innerHTML = ""; try { p.render(r, pageApi(api, draw)); } catch (e) { console.error("[computer] books " + p.id, e); r.innerHTML = `<p class="lp-empty">This page closed itself.</p>`; } }; draw(); });
     } });
 
 // ── 📈 Gelt Street ──
