@@ -105,6 +105,7 @@ module.exports = {
     });
 
     await step("JFK: the green lane, Shimmy, the box (slice 3)", async () => {
+      await t.L(`import("./js/features/trade/walk.js").then(m => { m.WALK.force = 1; return true; })`);   // (the walk itself: tradewalk.js)
       await g(`(window.__tradeHome = JSON.stringify(${TD}.S.home), true)`);
       const load = (n, id = "silver", paid = 220) => g(`(${TD}.S.carry = Array.from({ length: ${n} }, () => ({ g: "${id}", paid: ${paid}, day: ${TD}.S.played })), ${TD}.S.where = "arrive", ${TD}.S.owe = 0, true)`);
       const hots = await g(`__interiors.room ? __interiors.room.hots.map(h => h.id) : []`);

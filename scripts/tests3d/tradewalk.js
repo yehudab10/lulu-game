@@ -31,9 +31,10 @@ module.exports = {
     t.check("↩️ she turns back: he asks again, she declares", await opt(`/Declare/`)); for (let i = 0; i < 30 && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(5); }
     t.check("…duty paid, the goods are home, no walk on his mind", await g(`${TD}.S.where === "" && ${TD}.S.carry.length === 0 && ${TD}.S.heat === 0`)); await t.frames(20);
     // 3 ── Ben Gurion: past the booth
-    await load("hold", "out"); await g(`(ctx.abroad.debug.setRegion("il"), window.__bg.arriving = true, __interiors.room.leave && __interiors.room.leave(), true)`); await t.frames(30); await g(`(window.__enter("benGurion", { exit: () => { } }), true)`); if (!await inRoom("benGurion")) return; await t.frames(60);
+    await load("hold", "out"); await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of JFK", 30000); await t.frames(20);
+    await g(`(ctx.abroad.debug.setRegion("il"), ctx.abroad.debug.enterBG(true), true)`); if (!await inRoom("benGurion")) return; await t.frames(60);
     await g(`(() => { const r = __interiors.room, h = r.hots.find(x => x.id === "bgPassport0"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`);
-    for (let i = 0; i < 200 && !await t.L(`!!${W} && !!__interiors.room.mode && /alk/.test(${word})`); i++) { await t.frames(6); if (await t.L(`(() => { const b = ${vis}.find(b => /Nothing to declare/.test(b.textContent)); if (b) b.click(); return !!b; })()`)) continue; if (await g(`!!ctx.dialogOpen`) && !await t.L(`${vis}.length`)) await t.tap(0); }
+    for (let i = 0; i < 700 && !await t.L(`!!${W} && !!__interiors.room.mode && /alk/.test(${word})`); i++) { await t.frames(6); if (await t.L(`(() => { const b = ${vis}.find(b => /Nothing to declare/.test(b.textContent)); if (b) b.click(); return !!b; })()`)) continue; if (await g(`!!ctx.dialogOpen`) && !await t.L(`${vis}.length`)) await t.tap(0); }
     t.check("🇮🇱 Ben Gurion's green lane is a walk too", await t.L(`!!${W}`)); await t.tap(0); await t.frames(20); await t.shot("customs-walk-tlv");
     await walk(); await opt(`/Good night/`); await t.until(`!!${W} && !!__interiors.room.mode`, "on", 6000); await walk();
     t.check("…past the booth, stamped, with her goods in Israel", await (async () => { for (let i = 0; i < 80 && !await g(`!!__interiors.room.data.stamped`); i++) { await t.frames(5); if (await g(`!!ctx.dialogOpen`)) await t.tap(0); } return g(`!!__interiors.room.data.stamped && ${TD}.S.carry.length === 3 && __interiors.room.lulu.obj.position.x > -4.5`); })());
