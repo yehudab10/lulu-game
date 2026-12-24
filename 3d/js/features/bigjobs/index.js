@@ -33,14 +33,14 @@ on("boot", () => {
     hook("hud", dt => {
         if ((t -= dt || 0.016) > 0) return; t = 0.2;
         try {
-            const id = live() && S.job ? S.job.id : ""; if (was && was !== id) { PARTS[was].clear(); if (!S.job) { line(""); pin(null); } } was = id;
+            const id = live() && S.job && !holy() ? S.job.id : ""; if (was && was !== id) { PARTS[was].clear(); line(""); pin(null); } was = id;          // (Shabbos, Yom Tov: everybody has gone home; it keeps)
             if (id && PARTS[id]) PARTS[id].tick(0.2);
         } catch (e) { oops("job", e); }
     });
-    hook("prerender", dt => { const p = live() && S.job && PARTS[S.job.id]; if (p && p.frame) try { p.frame(Math.min(0.05, dt || 0.016)); } catch (e) { oops("frame", e); } });
+    hook("prerender", dt => { const p = live() && S.job && PARTS[S.job.id]; if (p && p.frame && !holy()) try { p.frame(Math.min(0.05, dt || 0.016)); } catch (e) { oops("frame", e); } });
     // (the job she's on, from anywhere: what's next, and a way to give it back)
     try {
-        ctx.phone.add({ kind: "notice", id: "bigjob", visible: () => live() && !!S.job, row() { const j = S.job, w = askOf(j.id, j.ed); return { icon: JOBS[j.id].emoji, color: w.color, title: w.name + ": " + JOBS[j.id].name.toLowerCase(), sub: L.row.sub }; },
+        ctx.phone.add({ kind: "notice", id: "bigjob", visible: () => live() && !!S.job, row() { const j = S.job, w = askOf(j.id, j.ed); return { icon: JOBS[j.id].emoji, color: w.color, title: w.name + ": " + JOBS[j.id].name.toLowerCase(), sub: holy() ? L.row.holy : L.row.sub }; },
             render(el, api) { const j = S.job; el.textContent = ""; if (!j) return; const p = document.createElement("p"); p.textContent = document.querySelector(".bj-chip") ? document.querySelector(".bj-chip").dataset.t || "" : ""; const b = document.createElement("button"); b.className = "btn alt"; b.textContent = "Give the job back"; b.onclick = () => { drop(); if (api && api.back) api.back(); }; el.append(p, b); } });
     } catch (e) { /* no phone */ }
 });

@@ -41,4 +41,16 @@ Up to +40 % on an ordinary job, only while she keeps treating them well. No menu
 
 ## Hand-over
 
-(kept current below)
+**Landing A is built, ON** (2026-12-24): all four jobs, each with two tellings; `?bigjobs=0` turns it off.
+
+- The sim (`bigjobsrules`, 20,000 played days a player): careful ~2,270 a job in 17 min, one every 5.6 played days · decent ~1,320 ·
+  careless ~680 (still ahead of the honest minutes) · lazy ~360. The best mixed player (3,498 an hour at 1 h a day with `ci/paywell` in):
+  +6.6 %; at 4 h a day under 2 %. The crooked shortcuts: the other piano ~280 on average, the caterer's truck about −33 (it saves the
+  driving), a hired Mrs. Katz about even. `scripts/money-benchmark.mjs` has the rows (group `bigjobs`), read from the same rules.
+- The minutes (`rules.js › MINUTES`) are added up from the clocks of the played parts and the way there, not one stopwatch run.
+- Nobody gets stuck: after a slip the count gets slower and the window wider (stairs), the landings and the rope the same.
+- A job keeps over Shabbos / Yom Tov: everybody has gone home, the line and the pin come back afterwards.
+- Not drawn for other players: the trailer with the piano, the pages in the wind (code-built, `showMine` wants a model).
+- Pictures: `node scripts/looktest/bigjobs.js side|up <dir> <stairs|door|pivot|dark|hoist|teachers[,line|all]|pages|reader|printer|shopfront|wedding|tow|strap|kitchen|stairsdoor> [tier]`.
+
+**Next: landing B** (regulars).

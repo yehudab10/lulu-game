@@ -87,7 +87,7 @@ export const L = {
     busy: "One thing at a time. Look at your hands. You have two.",
     holy: "Not today. It'll keep.",
     drop: { ask: "You want out?", opts: ["Keep going", "I can't do it"], said: { piano: "I understand. The florist said the same thing.", teachers: "I'll keep counting. It's soothing.", pages: "That's how the book ends too, actually.", wedding: "Fine. I'll tell them the soup is a concept." } },
-    row: { sub: "tap to see what's next" },
+    row: { sub: "tap to see what's next", holy: "it'll keep till after Shabbos" },
 };
 
 // ══ 🎹 the piano ══
@@ -116,7 +116,7 @@ export const PIANO = {
 
 // ══ the stairs ══ (stairs.js) four flights to the fifth floor. Each landing: a neighbor, and something to decide.
 export const STAIRS = {
-    steps: 13, beat: 1.12, win: 0.2, perfect: 0.085,
+    steps: 16, beat: 1.12, win: 0.2, perfect: 0.085,
     movers: { getzel: { name: "Shia", colors: { Top: "#1E88E5", Bottom: "#263238", Hair: "#5D4037" }, wear: [["cap", "#1565C0"]] } },
     hi: "I'm Shia, from the first floor. I pull, you push. On THREE. Not on two. Last time it was on two, and I have a different knee now.",
     hint: "Push when the ring closes on the piano",
