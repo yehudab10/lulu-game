@@ -170,7 +170,11 @@ export class Office {
     async lamp(o) {
         const rt = this.rt, f = this.file; await rt.say(DUDI.name, pick(DUDI.lamp), o); if (rt.disposed) return false; const bad = M.roll() < R.caughtP(f.q, 0, false);
         if (!bad) { await rt.say(DUDI.name, DUDI.passed, o); return !rt.disposed; }
-        f.two = f.four = f.fake = 0; M.S.forged = 1; M.S.torn++; M.saveSoon(); this.card(); this.potato = 0; tone(160, 0.6, "sawtooth", 0.08, 80); await rt.say(DUDI.name, pick(DUDI.caught), o); if (rt.disposed) return false; await rt.say(GEULA.name, GEULA.scratch, Object.assign(O(GEULA), { person: rt.byId.geula })); this.line.trust = 0; emit("misrad:potato", { how: "caught" }); try { ctx.react && ctx.react.did && ctx.react.did("potatoStamp", { crooked: 1 }, [], "street"); } catch (e) { /* no react */ } if (!rt.disposed) this.away(3); return false;
+        f.two = f.four = f.fake = 0; M.S.forged = 1; M.S.torn++; M.saveSoon(); this.card(); this.potato = 0; tone(160, 0.6, "sawtooth", 0.08, 80); await rt.say(DUDI.name, pick(DUDI.caught), o); if (rt.disposed) return false; await rt.say(GEULA.name, GEULA.scratch, Object.assign(O(GEULA), { person: rt.byId.geula })); this.line.trust = 0; emit("misrad:potato", { how: "caught" }); try { ctx.react && ctx.react.did && ctx.react.did("potatoStamp", { crooked: 1 }, [], "street"); } catch (e) { /* no react */ } if (rt.disposed) return false;
+        // (once is a joke; twice in a day and Dudi calls the station: features/iltrouble)
+        const d = new Date().toDateString(), n = M.S.spudDay === d ? (M.S.spuds | 0) + 1 : 1; M.S.spudDay = d; M.S.spuds = n; M.saveSoon();
+        if (n >= 2 && ctx.abroad && ctx.abroad.trouble) { await rt.say(DUDI.name, DUDI.again, o); if (rt.disposed) return false; emit("misrad:potato", { how: "station" }); if (ctx.abroad.trouble({ what: "a stamp carved from a potato", kind: "paper", who: "Dudi", cost: 90 })) return false; }
+        this.away(3); return false;
     }
     /** What's missing at the very end. */
     async extra(o) {

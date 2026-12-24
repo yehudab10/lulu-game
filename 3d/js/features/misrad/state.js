@@ -12,7 +12,7 @@ import * as R from "./rules.js";
 }
 /** papers: { stand: { kind: "real" | "homemade", q, n, at } } · wants: { stand: who } · torn: how often one was torn up · visits, done: errands · geula: what she
  *  thinks of her (−2 … 3, never shown) · file: what she is in the middle of (it keeps when she walks out) */
-export const S = store("misrad", { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0, errand: null, client: null, wait: 0, day: "", today: 0, earned: 0, sat: "", met: 0 });
+export const S = store("misrad", { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0, errand: null, client: null, wait: 0, day: "", today: 0, earned: 0, sat: "", met: 0, spudDay: "", spuds: 0 });
 for (const k of ["papers", "wants"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
 export const F = { u: null, fast: false };                 // tests: u = the die
 export const roll = () => (F.u != null ? F.u : Math.random());
