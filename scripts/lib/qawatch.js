@@ -263,6 +263,27 @@ const SRC = String.raw`
 })()`;
 
 module.exports = {
+  /** 🤏 a pocket in a shop room (features/shops/liftplay.js): "away" = ✋ once he's turned, "look" = ✋ while he looks, "leave" = B */
+  async pocket(t, when = "away") {
+    const w = `((document.querySelector(".prompt") || {}).textContent || "")`; await t.until(`/Eyes on you|Now\\. Pocket it/.test(${w})`, "the wait", 10000);
+    await t.until(when === "away" ? `/Now\\. Pocket it/.test(${w})` : `/Eyes on you/.test(${w})`, when, 10000); await t.tap(when === "leave" ? 1 : 0); await t.frames(3);
+  },
+  /** 🔑 a lock worked by feel (features/foot/lockplay.js): ✋ when it glints ("NOW") till it's open. → the rattles she made */
+  async lock(t, n = 300) {
+    const cur = `(window.__lk && window.__lk.cur)`; await t.L(`import("./js/features/foot/lockplay.js").then(m => { window.__lk = m.lockDebug; return true; })`);
+    await t.until(`!!${cur} && ${cur}.S.phase === "work"`, "at the lock", 12000); let r = 0;
+    for (let i = 0; i < n && await t.L(`!!${cur}`); i++) { if (await t.L(`/NOW/.test((document.querySelector(".prompt") || {}).textContent || "")`)) { await t.tap(0); await t.frames(6); } else await t.frames(2); r = await t.L(`${cur} ? ${cur}.S.rattles : ${r}`); }
+    return r;
+  },
+  /** 🫳 a till / a drawer in a room is played (features/robbery/tillplay.js): n fistfuls with ✋, hands off while somebody looks, then she walks off (B). */
+  async fists(t, n = 4) {
+    const warn = `[...document.querySelectorAll("[class*=bub]")].some(b => /^(Hm|…huh|Who's there|…a car|.?headlights|Somebody's coming down)/.test(b.textContent))`;
+    for (let i = 0; i < 400 && await t.L(`__lulu3d.state === "interior" && !!__interiors.room.mode`); i++) {
+      if (await t.L(`/Hands off|Down!/.test((document.querySelector(".prompt") || {}).textContent || "") || ${warn}`)) { await t.frames(3); continue; }
+      if (n-- <= 0) { await t.tap(1); await t.frames(6); return; }
+      await t.tap(0); await t.frames(16);
+    }
+  },
   // (+ the device clock pinned to a Wednesday noon: on a real Friday afternoon Ima's door ask turns a home start into the
   //  Erev Shabbos Rush, which ends at Bubbe's — a sweep's route must not depend on the day it runs)
   async install(t) { const r = await t.L(SRC); await t.L(`(__lulu3d.ctx.shabbos && __lulu3d.ctx.shabbos.debug && __lulu3d.ctx.shabbos.debug.date("2026-11-18T12:00"), true)`); return r; },

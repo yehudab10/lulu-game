@@ -44,7 +44,7 @@ module.exports = {
       await t.L(`(() => { const b = document.querySelector('#screenCard .dp-opt[data-opt="kqbuds"]'); b && b.click(); return true; })()`); await t.frames(3);
       const seen0 = await g(`${LF}.S.seen`), c0 = await coins();
       await g(`(${LF}.RUN.force = true, true)`);
-      await t.L(`(() => { const b = document.querySelector('[data-spbtn="lift"]'); b.click(); return true; })()`);
+      await t.L(`(() => { const b = document.querySelector('[data-spbtn="lift"]'); b.click(); return true; })()`); await require("../lib/qawatch.js").pocket(t);
       const asked = await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /Run for it/.test(b.textContent))`, "Noa stands between her and the door", 8000);
       const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
       t.check("seen: Noa stands between her and the door — pay / put it back / run", asked && o.some(x => /Pay for it/.test(x)) && o.some(x => /Put it back/.test(x)) && (await g(`${LF}.S.seen`)) === seen0 + 1, JSON.stringify(o));

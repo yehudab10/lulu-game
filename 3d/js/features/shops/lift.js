@@ -14,6 +14,7 @@
 //   • word: ctx.react.did("shoplift", { crooked }, witnesses) · stats shopsLifted / shopsLiftedSeen · event shops:lift
 //     { place, id, seen } (+ shops:liftEnd { place, id, kept }).
 // Hosts (counter.js, rooms.js) pass their keeper, how he says a line, the rack (to take the good off it) and the camera.
+import { waitTurn, turnMult, dash } from "./liftplay.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -218,18 +219,21 @@ function give(place, gd) {
 // away). Not seen: hers; he counts the counter a moment later. The same odds, debt and court charge as the street.
 /**
  * opts = { place, gd, keeper: "server" (the room's person id), name (his name), slot (goods.js slot of the good) }
- * → Promise<"kept" | "paid" | "back" | "ran" | "">
+ * → Promise<"left" | "kept" | "paid" | "back" | "ran" | "">
  */
 export async function liftInRoom(rt, opts) {
     const { place, gd } = opts;
     if (!rt || rt.disposed || !gd || RUN.on || RUN.pending) return "";
     const force = opts.force != null ? opts.force : RUN.force;
-    const p = chance(place), seen = force != null ? !!force : Math.random() < p;
     const k = rt.byId && rt.byId[opts.keeper || "server"], kp = k && k.p, slot = opts.slot || null;
     const who = opts.name || (k && k.name) || "The man behind the counter";
-    // the reach (her hand to the counter), the good gone from its spot, a whistle
-    if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
-    await rt.wait(0.35);
+    // 🤏 she waits till he looks away (liftplay.js), or she thinks better of it
+    const G = await waitTurn(rt, k, slot);
+    try {
+    if (rt.disposed) return "";
+    if (G.how !== "took") { RUN.log.push({ place, ev: "left" }); rt.bubble(pick(LIFT.play.left), rt.lulu.obj, 2.2); return "left"; }
+    const p = Math.max(LIFT.min, Math.min(LIFT.max, chance(place) * turnMult(G.turns))), seen = G.saw || (force != null ? !!force : Math.random() < p);
+    await rt.wait(0.25);
     if (slot) { slot.pod.visible = false; slot.gone = true; }
     tone(1200, 0.05, "sine", 0.04); tone(1800, 0.04, "sine", 0.03, 0, 0.04);
     rt.bubble(pick(LIFT.her), rt.lulu.obj, 1.4);
@@ -269,8 +273,10 @@ export async function liftInRoom(rt, opts) {
     RUN.outside = { charges: [LIFT.charge], t: 0 };
     rt.bubble(pick(LIFT.room.ran), kp ? kp.obj : rt.lulu.obj, 2.4, { own: true });
     RUN.log.push({ place, ev: "ran" });
-    rt.leave();
+    await dash(rt, G.F);
+    if (!rt.disposed) rt.leave();
     return "ran";
+    } finally { G.restore(); }
 }
 // (she ran out of a room: a beat after she's on the step, the cop is there — the same pattern as storefronts/refuge.js)
 function outsideTick(dt) {

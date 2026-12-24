@@ -305,6 +305,9 @@ export const LIFT = {
         black: ["You owe me for a {name}. A van has a memory. Pay up, then we're friends again."],
     },
     settled: ["Okay. Paid. We're good. …I'm still watching you.", "Settled. And the punch card? Torn up. Start again, like a person."],
+    // (inside a room it's played: liftplay.js. first / look / away: s till he turns away, that he looks, that he's turned; turn: × the odds
+    //  on his first, second, third turn: about 1 on average, so waiting is worth something and hurrying costs)
+    play: { first: 1.3, look: [1.5, 2.3], away: 1.7, turn: [1.1, 0.95, 0.85], wait: "Wait. Eyes on you.", now: "Now. Pocket it", leave: "LEAVE IT", busy: ["…hm hm hm…", "Where did I put the…", "*checks the back*"], left: ["…No. I'm better than this. Today.", "*puts her hand back in her own pocket*"] },
     // (inside a room: he stands between her and the door)
     room: {
         ask: "The {name}? {price} coins. Pay for it, put it back, or I call the police. Your choice, gonif.",
