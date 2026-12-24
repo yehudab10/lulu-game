@@ -11,5 +11,12 @@
 9. **Files**: data (words) · rules (pure) · room · people · scenes · soup · spoon · vanish · story (steps, save) · street · index. Tests `hungryrules`, `hungry`.
 10. **Slice 1**: Swain, arrival, thirteen, soup, spoon, three vanishings, the envelope, leaving, losing, resume. **Slice 2**: rounds 3–5, the truth, dessert, the win. **Slice 3**: guest, chair, aftermath. LOW: 12 people thinned, crowd instanced.
 
+## Slice 1, built (2026-12-24)
+Mr. Swain, the arrival, thirteen at the table, the soup, the parlor, the spoon, everybody points, the envelope; five ways to vanish (sitting and standing), leaving (150), her own napkin chute, resume at every step; tales, a lead, a Map pin, the paper, Ima, `ctx.gone?.add`. One "small" note (`nobody-leaves-hungry`; three "big" ones already stand on 12-24: the coordinator picks the day).
+Measured on LOW, upright: 45 draws / 69k triangles in the parlor, 55 / 86k in the ring with everybody in it.
+Trailer moments: `ctx.hungry.debug.stage("thirteen" | "soup" | "spoon" | "after", { gone: [{ id, how }] })`.
+
 ## Left
-Everything after slice 1.
+- Slice 2: evening two. CARRY, ONE DESSERT TWO FORKS, THE TOAST; seven more ways to vanish (the names in `data.js › CAST.vanish` are already meant for them: chairOff, mail, clock, door, dumb, paint + the lake of cholent); the truth behind the glass; Mr. Abish; dessert; the win (its purse needs a line in `scripts/money-benchmark.mjs`).
+- Slice 3: the guest's side, the best chair (a gamble, a sim), feds / scandal when she tells.
+- Until then Mr. Swain says evening two is being laid.
