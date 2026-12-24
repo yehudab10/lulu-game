@@ -74,7 +74,7 @@ async function play(rt) {
 function reward(rt, id, k, first) {
     const give = (b, mins) => { try { ctx.perks.give(b, { from: SHOPS[id].en.split(" · ")[0].toLowerCase(), mins }); } catch (e) { /* no boosts */ } };
     if (k > 0) { if (id === "hummus") give("fed"); if (id === "socket") give("coffee"); if (id === "optics") give("lowkey"); if (id === "plants" || id === "zipper" || id === "buttons") give("charm", 8); }
-    const wear = { zipper: "il_puffer", optics: "il_frames" }[id]; if (k === 2 && wear && ctx.clothes && ctx.clothes.give && ctx.clothes.give(wear)) H.toast("In your closet: " + (wear === "il_puffer" ? "The coat nobody picked up" : "Menashe's frames"), "gold", { prio: 3, key: "ilshop" });
+    const wear = { zipper: "il_puffer", optics: "il_frames" }[id]; if (k === 2 && wear && ctx.clothes && ctx.clothes.give && ctx.clothes.give(wear)) H.toast("In your closet: " + (wear === "il_puffer" ? "The coat nobody picked up" : "Zerach's frames"), "gold", { prio: 3, key: "ilshop" });
     if (first && ["hummus", "buttons", "plants"].includes(id) && !SS.home.includes(id) && !(SS.given || {})[id]) { SS.home.push(id); saveSoon(); H.toast({ hummus: "A jar of hummus for Ima", buttons: "A button for Ima's gray coat", plants: "A little cactus, coming home" }[id], "pink", { prio: 2, key: "ilshop" }); }
 }
 

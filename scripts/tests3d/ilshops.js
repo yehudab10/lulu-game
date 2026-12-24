@@ -24,7 +24,7 @@ module.exports = {
     });
     await shop("hummus", async () => { t.check("fed; her plate is on his wall; a jar for Ima", await g(`ctx.perks.has("fed") && ${D}.SS.home.includes("hummus")`)); });
     await shop("zipper", async () => { t.check("the coat nobody picked up is in her closet", await g(`ctx.clothes.owns("il_puffer")`)); });
-    await shop("optics", async () => { t.check("Menashe's frames, and a low profile", await g(`ctx.clothes.owns("il_frames") && ctx.perks.has("lowkey")`)); });
+    await shop("optics", async () => { t.check("Zerach's frames, and a low profile", await g(`ctx.clothes.owns("il_frames") && ctx.perks.has("lowkey")`)); });
     await step("a finger wipes the plate", async () => {
       await go("hummus"); await g(`(${D}.AUTO.on = null, ${R}.busy = false, window.__ev.length = 0, ${D}.rooms.play(), 1)`); await t.frames(24); const c = await g(`(() => { const r = ${R}, p = (x, z) => { const v = r.set.camera.position.clone().set(-1.7 + x * 0.4, 0.83, 0.3 + z * 0.4).project(r.set.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }; const o = []; for (let a = 0; a < 6.283 * 4.4; a += 0.42) { const q = Math.max(0.03, 0.86 - a / 6.283 * 0.21); o.push(p(Math.cos(a) * q, Math.sin(a) * q)); } return o; })()`);
       await t.page.mouse.move(c[0][0], c[0][1]); await t.page.mouse.down(); for (const p of c) { await t.page.mouse.move(p[0], p[1]); await t.frames(3); } await t.page.mouse.up(); await t.frames(10); await t.key("e"); for (let i = 0; i < 30 && !await t.L(`window.__ev.length`); i++) await t.frames(12); const e = await t.L(`window.__ev[0] || {}`); await hear(); t.check(`one finger, round and round: ${Math.round((e.q || 0) * 100)} %`, e.q > 0.6, JSON.stringify(e)); await leave();
