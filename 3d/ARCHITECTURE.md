@@ -6975,8 +6975,9 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   the roll: `start(id, cop, { half, show })`, `tick(dt, pr)` from the stop's own update, `stop()` on every way out (also when somebody else takes the
   stop over: `ctx.law.handOver` is untouched). Result `good` / `bad` / `kept` → `WINDOW.good` / `.bad` on `tactic.free`; `kept` = the honest tactic. `show` =
   only shown (a deal already made). Tests: `PLAY.force`. Her arm = banter's gesture `"offer"`.
-- **A walk past somebody's desk** (`trade/walk.js`, ci/seenplay): `walkPast(rt, { from, to, officer, desk, bags, who, sp, ask, cam })` → `{ how: "past" |
-  "back", factor, sus }`, a `rt.runMode` + `film.js` lens; abroad's `customs` trip hook passes `officer` and `booth` for it. Tests: `WALK.force = 1` = no walk.
+- **A walk past somebody's desk** (`trade/walk.js`, ci/seenplay): `walkPast(rt, { from, to, officer, desk, bags, who, sp, ask, cam(look, between) })` → `{ how: "past" |
+  "back", factor, sus }`, a `rt.runMode` + `film.js` lens; abroad's `customs` trip hook passes `officer` and `booth` for it. `between(pos, y)` = a look that keeps her
+  and the officer both in the frame; `tradewalk` checks both faces (in the picture, nothing before them) in both shapes. Tests: `WALK.force = 1` = no walk.
 - **A pocket on the street** (`pocket.js`): one ambient foot spot; `ctx.homes.pedNear(x, z, r, ok)` (homes/crowd.js ›
   `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
   instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /

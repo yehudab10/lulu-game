@@ -183,7 +183,7 @@ module.exports = {
         ids: Object.keys(P.IL_GOODS), rows: Object.keys(P.IL_GOODS).every(id => S.GOODS[id] && S.GOODS[id].price > 0 && !S.GOODS[id].perk && typeof S.GOODS[id].cant === "function"),
         stall: K.SHUK.vendors.some(v => v.id === "shuk_home") && S.STOCK.shuk_home.goods.length === Object.keys(P.IL_GOODS).length && !!K.shukDebug.SPOTS.shuk_home,
         kiosk: P.IL_STALL.kiosk.every(id => N.NIGHT.places.tlv_kiosk.day.includes(id)),
-        home: Object.entries(S.STOCK).filter(([pl, st]) => pl !== "shuk_home" && !/^tlv_/.test(pl) && (st.goods || []).some(id => P.IL_GOODS[id])).map(x => x[0]),
+        home: Object.entries(S.STOCK).filter(([pl, st]) => pl !== "shuk_home" && !/^(tlv_|ds_)/.test(pl) && (st.goods || []).some(id => P.IL_GOODS[id])).map(x => x[0]),
         holy: Object.values(P.IL_GOODS).some(x => /mezuz|tefill|siddur|kippa|tallis|candle|kotel|menorah/i.test(x.name)) }))`);
       t.check(`seven goods, each a shop row with a price and no boost (${rows.ids.length})`, rows.ids.length === 7 && rows.rows);
       t.check("Tzvika's stall is a vendor in the shuk with all seven and his own ✋", rows.stall);
