@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { say, choose } from "../../core/dialog.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, addTouchButton } from "../../input.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { tone, noise } from "../interiors/fx.js";
@@ -23,7 +23,7 @@ import { FLAKE, skyAt, flakeAt, snowDay, ilDay } from "./sky.js";
 import { FL } from "./flakelines.js";
 import { SS } from "./shopsave.js";
 
-export const SN = { force: null, phase: null, k: 0, U: { value: 0 }, mats: [], todo: [], man: null, boards: [], flake: null, ppl: [], bags: null, slipT: 9, talkT: 4, busy: false, heldAt: 0, helped: 0, textT: 0, said: {}, n: null, wasTram: false, rode: null };
+export const SN = { force: null, phase: null, k: 0, U: { value: 0 }, mats: [], todo: [], man: null, boards: [], flake: null, ppl: [], bags: null, slipT: 9, talkT: 4, busy: false, heldAt: 0, helped: 0, textT: 0, said: {}, n: null, wasTram: false, rode: null, rolling: false };
 if (!SS.flake) SS.flake = { seen: 0, caught: 0, head: 0, nose: 0, text: "", home: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), now = () => { const w = ctx.mp && ctx.mp.worldSky; return w && w.on() && ctx.worldClock ? ctx.worldClock.now() : Date.now(); };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem"), dina = () => !!(ctx.G && ctx.G.mode === "dina"), holy = () => { try { return !!ctx.il.shabbosIL(); } catch (e) { return false; } };
@@ -89,11 +89,12 @@ function scenes(dt, p, on1) {
         for (const [k, colors, du, dn] of C.who) { const q = spawnPerson(k, { colors }), v = toWorld(a[0] - Math.sign(a[0]) * dn, a[1] + du, {}); q.obj.position.set(v.x, 0, v.z); const f = toWorld(C.id === "men" ? Math.sign(a[0]) * 7.2 : 0, a[1], {}); q.obj.rotation.y = Math.atan2(f.x - v.x, f.z - v.z); q.obj.name = "IlSnow_" + C.id; bagFeet(q.obj); ctx.scene.add(q.obj); S.p.push(q); }
         if (C.id === "men") { const g = S.extra = new THREE.Group(), b = toWorld(Math.sign(a[0]) * 7.25, a[1], {}); const box = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.7), new THREE.MeshStandardMaterial({ color: "#C62828", roughness: 0.6 })); box.position.y = 0.31; g.add(box); const m = S.man = new THREE.Mesh(manGeo(1.7), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); m.position.y = 0.62; m.scale.setScalar(SN.helped ? 1.25 : 0.7); m.rotation.y = Math.atan2(w.x - b.x, w.z - b.z); g.add(m); g.position.set(b.x, 0, b.z); ctx.scene.add(g); } SN.ppl.push(S); break; }
 }
+addTouchButton({ id: "snowOff", emoji: "↩️", label: "LEAVE IT", action: "back", visible: () => !!SN.rolling && ctx.state === "footRun" && !ctx.dialogOpen });
 /** ☃️ The head: hold to roll it — too little and it's a potato, too much and it's half the city's snow. */
 function roll(S) {
     return new Promise(done => {
         const F = ctx.foot.debug.F, L = F.lulu, ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), new THREE.MeshStandardMaterial({ color: "#F7FAFF", roughness: 0.9 })), el = document.createElement("div"); el.id = "ilHold"; el.innerHTML = `<span>${FL.men.hold}</span><div><i></i></div>`; el.querySelector("div").style.background = "linear-gradient(90deg, rgba(29,21,48,.75) 0 58%, #43c463 58% 82%, #ff4b4b 82%)"; document.body.appendChild(el); ctx.scene.add(ball); const bar = el.querySelector("i"); let k = 0, was = false, t = 0; bar.style.cssText = "width:4px;background:#fff;position:relative;border-radius:0";
-        const end = v => { el.remove(); ball.removeFromParent(); ball.geometry.dispose(); ball.material.dispose(); L.hand = null; done(v); };
+        SN.rolling = true; const end = v => { SN.rolling = false; el.remove(); ball.removeFromParent(); ball.geometry.dispose(); ball.material.dispose(); L.hand = null; done(v); };
         if (!ctx.foot.script({ hand: true, handWord: "roll", noPickups: true, update(dt, P) { t += dt; const held = input.interactHeld || (SN.auto && k < 0.7); if (held) { was = true; k = Math.min(1, k + dt / 2.6); if (Math.random() < dt * 9) tone(240 + k * 200, 0.05, "sine", 0.03); } bar.style.left = k * 100 + "%"; const o = L.obj, a = o.rotation.y; ball.position.set(o.position.x + Math.sin(a) * 0.42, 1.02, o.position.z + Math.cos(a) * 0.42); ball.scale.setScalar(0.35 + k * 0.95); ball.rotation.x += held ? dt * 6 : 0; L.face(S.w.x + (S.extra.position.x - S.w.x), S.extra.position.z, dt, 6); L.hand = { x: ball.position.x, y: 1.05, z: ball.position.z, w: 1, lean: 0.08 }; L.update(dt, { walk: 0 }); if ((was && !held && k > 0.12) || k >= 1 || t > 20) { end(k); return false; } if (P && P.back) { P.back = false; end(-1); return false; } return true; }, abort() { end(-1); } })) end(-1);
     });
 }

@@ -11,7 +11,7 @@ import { tone } from "../interiors/fx.js";
 
 css("il-sneak", `#ilHold { position: fixed; left: 50%; bottom: 26%; transform: translateX(-50%); z-index: 38; pointer-events: none; text-align: center; color: #fff; font: 700 15px var(--font); }
 #ilHold div { width: min(240px, 56vw); height: 14px; margin: 6px auto 0; border-radius: 999px; background: rgba(29,21,48,.75); border: 3px solid #FFF8EE; overflow: hidden; } #ilHold i { display: block; height: 100%; width: 0; background: #ffc62b; }
-#ilHold span { background: rgba(29,21,48,.82); padding: 6px 14px; border-radius: 999px; white-space: nowrap; } #ilHold.warn div { border-color: #ff4b4b; }`);
+#ilHold span { background: rgba(29,21,48,.82); padding: 6px 14px; border-radius: 999px; white-space: nowrap; } body.touch #ilHold { bottom: 37%; } #ilHold.warn div { border-color: #ff4b4b; }`);
 
 /** His round: both sidewalks by the stands, over the tracks at each end (town metres). */
 const ROUND = [[9.7, 34], [9.7, 70], [-9.7, 70], [-9.7, 36]];
