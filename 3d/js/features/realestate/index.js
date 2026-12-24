@@ -252,6 +252,7 @@ function enterOffice() {
 /** Into a house (a viewing or her own): foot's handoff → the interiors engine; out = back on her front path. */
 let INSIDE = null;
 function goIn(rec, mode, owner = null) {
+    if (mode === "owner" && ctx.late && ctx.late.door && ctx.late.door("home")) return true;          // 🌊 (features/latelulu: there's a paper on it, for now)
     if (!ctx.foot || !ctx.foot.handoff || !ctx.interiors.realestateHouse) return false;
     nameHouse(rec, mode, owner);
     INSIDE = rec;

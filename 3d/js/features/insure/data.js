@@ -96,3 +96,16 @@ export const FILL = ["A goose is not a witness.", "Mazel tov is not a signature.
 export const CHARGE = { key: "INSURANCE CARD (IT WAS A MENU)", name: "INSURANCE CARD (IT WAS A MENU)", weight: 1,
     cop: ["You handed an officer of the law a lunch menu. Laminated.", "The policy number is the price of the soup, ma'am."], lulu: ["It's a FULL-coverage soup!", "Berel said nobody turns it over!"],
     defense: "Your Honor, my client was insured. Against hunger.", court: [{ who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: an insurance card. Exhibit A, the other side: barley, split pea, ask about the fish." }, { who: "JUDGE", p: "judge", text: "Is the split pea still on? …The court is only asking." }] };
+
+/** 💧 The spot, while it's still a spot (spot.js). */
+export const SPOT = {
+    hot: "💧 Look at the spot", rowDo: "Do it myself. How hard can water be", rowSuper: n => `Send the super · ${n} 💰`, rowNo: "It's a small spot", stop: "Leave it",
+    ask: ["It's a small spot. It has a drip. The drip has a rhythm. I'm starting to like the song.", "The super says leave it to him. The spot says leave it to nobody.", "It got bigger since I came in. Or I got closer."],
+    poor: "I can't afford the super. The spot can wait. The spot has nothing else going on.", sent: "He's coming between nine and five. He didn't say of which year.", left: "Good. We looked at each other. That was the important part.",
+    bucket: "The bucket goes under the drip. Not next to it.", nut: "There's a nut. It turns one way or the other. On a ceiling everything is backwards.",
+    slower: ["It slowed down. It heard you.", "Slower. Don't say anything, don't breathe.", "One more. The wrench is nodding."], faster: ["It's faster. That's the other direction of good.", "Now it's a rhythm section."],
+    dry: ["Quiet. Real quiet.", "It stopped. You both can't believe it."], burst: ["It came off. In your hand. Put it back.", "That was a shower. You paid for the house, showers are included."], wet: ["MY HAIRBAND!", "It's fine! It's clean! It's not clean!", "Why is it WARM?"],
+    fixed: ["I fixed a pipe. Me. I'm putting it on a card.", "Done. If anybody asks, I always knew which way it turns."], fixedWet: ["Fixed. I'm wet, the wall is wet, and I've never been so proud.", "It's fixed. The bucket is mostly me."],
+    superCame: n => `"I was standing in the door the whole time. It was beautiful. ${n}."`, superFree: "\"I was standing in the door the whole time. Keep your money. I got it on video.\"",
+    superDone: "The super: \"It was a nut. Two seconds. I stayed an hour so you'd feel it was worth it.\"", phone: a => `There's a spot on the ceiling at ${a}`, phoneSub: n => `Send the super now: ${n} 💰. Or go home and look at it yourself, that's free`,
+};
