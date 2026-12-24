@@ -30,3 +30,4 @@ Trailer moments: `ctx.hungry.debug.stage("thirteen" | "soup" | "spoon" | "after"
 - Slice 2: evening two. CARRY, ONE DESSERT TWO FORKS, THE TOAST; seven more ways to vanish (the names in `data.js › CAST.vanish` are already meant for them: chairOff, mail, clock, door, dumb, paint + the lake of cholent); the truth behind the glass; Mr. Abish; dessert; the win (its purse needs a line in `scripts/money-benchmark.mjs`).
 - Slice 3: the guest's side, the best chair (a gamble, a sim), feds / scandal when she tells.
 - Until then Mr. Swain says evening two is being laid.
+- For friends at one table: `ci/manyhands` offers `ctx.hands.open(…)` (contract `3d/docs/next/ci-manyhands.md` on its branch, not on main yet): everybody's hands on the house's door, kind "count", id `hungry:door:<table>`; null without it, so the solo way out stays.

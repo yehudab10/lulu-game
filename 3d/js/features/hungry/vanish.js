@@ -20,6 +20,16 @@ const gone = V => { V.q.p.obj.visible = false; V.q.p.obj.position.set(0, 0, -40)
 /** The empty chair goes back to its place. */
 const chairHome = V => { if (V.seated) V.T.chair(V.q.cid); };
 
+/** Out of the chair, away from the table. */
+async function up(V) { if (!V.seated) return; await back(V, 0.7); V.seated = false; V.q.pose = {}; V.q.stunt = true; V.q.p.obj.position.y = 0; chairHomeOf(V); await V.wait(0.3); }
+const chairHomeOf = V => V.T.chair(V.q.cid);
+/** They walk there by themselves, round the table. */
+async function walkTo(V, x, z) { await up(V); const o = V.q.p.obj.position, side = o.x < 0 ? -2.7 : 2.7, P = []; if (o.z > -0.5) P.push([side, o.z], [side, -0.9]); P.push([x, z]); await send(V.B, V.q, P, 2.6); V.q.stunt = true; V.at.x = x; V.at.z = z; }
+/** …and into the wall there (s: which wall). */
+async function walkIn(V, x, z, s) { const c0 = V.cam; if (!c0) V.cam = tall => ({ eye: [x - s * 4.0, 2.4, z - 3.0], look: [x, 1.1, z], fov: tall ? 62 : 48 }); await walkTo(V, x - s * 0.9, z); V.q.p.act("look"); if (V.line) V.say(V.line, 1.5); await V.wait(1.0); await send(V.B, V.q, [[x + s * 0.7, z]], 1.5); gone(V); }
+/** Something flat against a side wall, facing the room: draw(bag, width, height) stands on the floor. */
+function panel(V, x, z, s, draw) { const b = new Bag(); draw(b, 1.05, 2.15); const m = b.mesh(V.T.own), g = new THREE.Group(); g.add(m); g.position.set(x, 0, z); g.rotation.y = -s * Math.PI / 2; V.rt.add(g); return g; }
+
 export const WAYS = {
     // ── 🍽️ served: a silver dome comes down over them, waits, goes up again. On the chair there's a mint. ──
     async dome(V) {
@@ -63,6 +73,37 @@ export const WAYS = {
         const T = V.T, k0 = T.k; await V.wait(0.5); tone(70, 0.3, "square", 0.1, 40); T.mood(0); T.dark(true); await V.wait(0.7); if (V.line) V.say(V.line, 1.3); noise(0.25, 0.14, 1800); await V.wait(0.9); tone(330, 0.12, "triangle", 0.06, 220); await V.wait(0.6); const b = new Bag(), o = V.q.p.obj; b.cyl("#4E2F22", 0, 0.9, 0, 0.028, 1.7, { seg: 8 }).cyl("#4E2F22", 0, 0.04, 0, 0.24, 0.05, { seg: 14 }).ball(gold, 0, 1.78, 0, 0.05); for (let i = 0; i < 4; i++) b.slab("#4E2F22", Math.cos(i * 1.57) * 0.12, 1.6, Math.sin(i * 1.57) * 0.12, 0.24, 0.03, 0.03, 0, -i * 1.57, 0.5);
         b.slab("#FFFFFF", 0, 1.22, 0.09, 0.27, 0.3, 0.012, -0.1).slab("#8E2446", 0, 1.095, 0.105, 0.27, 0.025, 0.012, -0.1); const st = b.mesh(T.own); st.position.set(o.position.x, V.seated ? 0 : 0, o.position.z); st.rotation.y = o.rotation.y; if (V.seated) T.chair(V.q.cid, { s: 0 }); gone(V); V.rt.add(st); V.B.trash.push(st); T.dark(false); T.mood(k0); tone(880, 0.05, "square", 0.05); await V.wait(1.4);
     },
+    // ── 🪑 the chair has somewhere to be: it backs out, turns, and drives off through the service door. ──
+    async chairOff(V) {
+        const sat = V.seated; if (!sat) { V.seated = true; V.q.pose = { sit: true }; V.q.stunt = true; both(V, V.at); tone(300, 0.2, "triangle", 0.08, 200); await V.wait(0.6); } await back(V, 1.1); const k = { x: V.at.x, z: V.at.z, a: V.q.p.obj.rotation.y }, o = V.q.p.obj, put = () => { o.position.set(k.x, 0.03, k.z); o.rotation.y = k.a; V.T.chair(V.q.cid, { x: k.x, z: k.z, ry: k.a }); };
+        V.cam = tall => ({ eye: [k.x + 3.4, 2.9, k.z - 2.6], look: [k.x, 0.9, k.z], fov: tall ? 62 : 50 }); const hum = async s => { for (let i = 0; i < s * 5; i++) { tone(74 + (i % 2) * 6, 0.2, "sawtooth", 0.035, 80); await V.wait(0.2); } }; const go = async (x, z, s) => { V.tw(k, { a: Math.atan2(x - k.x, z - k.z) }, 0.4, "inOut", put); await V.wait(0.42); V.tw(k, { x, z }, s, "inOut", put); await hum(s); };
+        const lane = V.at.x < 0 ? -2.7 : 2.7; if (k.z > -1) { await go(lane, k.z, 0.5); await go(lane, -1.8, 1.8); if (lane > 0) await go(-2.7, -1.8, 1.2); } if (V.line) V.say(V.line, 2.2); snd("bell"); await go(-5.8, -9.4, 2); await go(-9.4, -9.4, 1.2); gone(V); V.T.chair(V.q.cid, sat ? {} : {}); V.seated = sat;
+    },
+    // ── 📦 mailed: four sides and a lid, a stamp, and a little pull on the string. ──
+    async mail(V) {
+        await up(V); const { x, z } = V.at, g = new THREE.Group(), wood = "#C49A6C", side = (px, pz, ry) => { const b = new Bag(); b.box(wood, -0.55, 0.55, 0, 2.0, -0.03, 0.03).box("#A87E50", -0.55, 0.55, 0.25, 0.37, 0.03, 0.05).box("#A87E50", -0.55, 0.55, 1.6, 1.72, 0.03, 0.05); const h = new THREE.Group(); h.add(b.mesh(V.T.own)); h.position.set(px, 0, pz); h.rotation.set(Math.PI / 2, ry, 0, "YXZ"); g.add(h); return h; }, S = [side(0, 0.55, 0), side(0.55, 0, Math.PI / 2), side(-0.55, 0, -Math.PI / 2), side(0, -0.55, Math.PI)]; g.position.set(x, 0, z); V.rt.add(g);
+        for (const h of S) { V.tw(h.rotation, { x: 0 }, 0.28, "in"); await V.wait(0.34); snd("thud"); } if (V.line) V.say(V.line, 2.0, g); const lb = new Bag(); lb.box(wood, -0.6, 0.6, 2.0, 2.06, -0.6, 0.6).box("#E53935", 0.1, 0.42, 2.06, 2.07, 0.05, 0.4).box("#FFFFFF", 0.14, 0.38, 2.07, 2.075, 0.09, 0.36); const lid = lb.mesh(V.T.own); lid.position.y = 2.4; g.add(lid); V.tw(lid.position, { y: 0 }, 0.6, "in"); await V.wait(0.65); snd("knock", 1); gone(V); await V.wait(0.7);
+        V.cam = tall => ({ eye: [g.position.x + 2.6, 2.7, g.position.z - 3.8], look: [g.position.x, 1.0, g.position.z], fov: tall ? 62 : 50 }); tone(140, 1.6, "sawtooth", 0.03, 120); if (z > -1) { V.tw(g.position, { z: -1.9 }, 1.5, "inOut"); await V.wait(1.5); } V.tw(g.position, { x: -10, z: -9.4 }, 2.4, "in"); await V.wait(2.4); g.removeFromParent();
+    },
+    // ── 🕰️ the clock that stopped has room in it. It strikes one. ──
+    async clock(V) { await walkIn(V, -6.55, -5.0, -1); for (const w of [0, 0.02]) tone(196, 1.8, "sine", 0.16, 194, w); await V.wait(1.5); },
+    // ── 🚪 a door that wasn't there, and isn't there again. ──
+    async door(V) {
+        const D = panel(V, 7.44, -1.2, 1, (b, w, h) => b.box("#C9A24A", -w / 2 - 0.1, w / 2 + 0.1, 0, h + 0.1, -0.03, 0).box("#0A0508", -w / 2, w / 2, 0, h, 0, 0.02)), L = panel(V, 7.4, -1.2, 1, (b, w, h) => b.box("#7A2E4A", -w / 2, w / 2, 0, h, 0, 0.05).ball("#C9A24A", w / 2 - 0.12, 1.05, 0.08, 0.05)); D.scale.y = L.scale.y = 0.001; V.cam = tall => ({ eye: [3.2, 2.4, -4.6], look: [7.0, 1.1, -1.2], fov: tall ? 62 : 48 }); tone(520, 1.0, "sine", 0.05, 780); V.tw(D.scale, { y: 1 }, 0.8, "out"); V.tw(L.scale, { y: 1 }, 0.8, "out"); await V.wait(1.1); SFX.creak(); V.tw(L.position, { z: -1.2 - 1.0 }, 0.6, "inOut"); await V.wait(0.5);
+        await walkIn(V, 7.05, -1.2, 1); V.tw(L.position, { z: -1.2 }, 0.5, "in"); await V.wait(0.55); snd("knock", 1); await V.wait(0.5); V.tw(D.scale, { y: 0.001 }, 0.6, "in"); V.tw(L.scale, { y: 0.001 }, 0.6, "in"); await V.wait(0.8); D.removeFromParent(); L.removeFromParent();
+    },
+    // ── 🛎️ the dumbwaiter: it's for plates, but it's strong. ──
+    async dumb(V) { const D = panel(V, 7.44, -3.4, 1, (b, w, h) => b.box("#C9A24A", -w / 2 - 0.08, w / 2 + 0.08, 0.1, h + 0.08, -0.03, 0).box("#0A0508", -w / 2, w / 2, 0.18, h, 0, 0.02)), S = panel(V, 7.4, -3.4, 1, (b, w, h) => b.box("#8D9AA5", -w / 2, w / 2, 0.18, h, 0, 0.04).box("#C9A24A", -0.2, 0.2, 0.4, 0.46, 0.04, 0.07)); S.position.y = 1.9; V.cam = tall => ({ eye: [3.2, 2.3, -6.4], look: [7.0, 1.1, -3.4], fov: tall ? 62 : 48 }); snd("bell"); await walkIn(V, 7.05, -3.4, 1); V.tw(S.position, { y: 0 }, 0.35, "in"); await V.wait(0.4); SFX.clank(); for (let i = 0; i < 6; i++) { tone(120 + i * 22, 0.14, "square", 0.04); await V.wait(0.17); } snd("bell"); await V.wait(0.6); D.removeFromParent(); S.removeFromParent(); },
+    // ── 🖼️ they're asked to stand by a portrait. The portrait turns round. ──
+    async paint(V) {
+        const P = panel(V, -7.38, -1.4, -1, (b, w, h) => b.box("#C9A24A", -w / 2 - 0.12, w / 2 + 0.12, 0, h + 0.12, -0.03, 0.03).box("#6D8A6A", -w / 2, w / 2, 0.12, h, 0.03, 0.045).ball("#F0C8A0", 0, 1.35, 0.05, 0.2, { sz: 0.12 }).box("#17131B", -0.3, 0.3, 0.12, 1.12, 0.045, 0.06).box("#5D4037", -w / 2, w / 2, 0.12, h, -0.045, -0.03)); V.cam = tall => ({ eye: [-3.0, 2.2, -4.6], look: [-7.0, 1.15, -1.4], fov: tall ? 62 : 48 }); await walkTo(V, -6.8, -1.4); V.q.p.obj.rotation.y = Math.PI / 2; if (V.line) V.say(V.line, 1.6); await V.wait(1.0); const o = V.q.p.obj, k = { a: 0 }, r0 = P.rotation.y; noise(0.9, 0.12, 380);
+        V.tw(k, { a: Math.PI }, 1.0, "inOut", () => { P.rotation.y = r0 + k.a; const c = Math.cos(k.a); o.position.set(-7.38 + 0.55 * c, 0, -1.4 - Math.sin(k.a) * 0.55); if (c < 0) o.visible = false; }); await V.wait(1.1); gone(V); snd("knock", 1); await V.wait(1.0); P.removeFromParent();
+    },
+    // ── 🍲 the lid of the pot under the floor, and a very slow, very warm lake. A gravy boat takes them. ──
+    async cholent(V) {
+        await up(V); await walkTo(V, 0.2, -3.2); const x = 0.2, z = -3.2, lake = mesh(V, new THREE.CircleGeometry(1.5, 30), mat(V, { color: "#7A4420", roughness: 0.3 }), x, 0.014, z); lake.rotation.x = -Math.PI / 2; lake.scale.setScalar(0.01); V.rt.add(lake); const b = new Bag(); b.geo(new THREE.LatheGeometry([[0, 0], [0.3, 0], [0.5, 0.3], [0.46, 0.3], [0.28, 0.05], [0, 0.05]].map(p => new THREE.Vector2(...p)), 20), "#FDFBF5").ring("#C9A24A", -0.6, 0.25, 0, 0.13, 0.03, { seg: 14 }); const boat = b.mesh(V.T.own); boat.scale.setScalar(0.01); boat.position.set(x, 0.02, z); V.rt.add(boat);
+        V.tw(lake.scale, { x: 1, y: 1, z: 1 }, 1.0, "out"); V.tw(boat.scale, { x: 1, y: 1, z: 1 }, 1.0, "out"); for (let i = 0; i < 5; i++) { tone(110 + Math.random() * 60, 0.16, "sine", 0.1, 70); await V.wait(0.22); } if (V.line) V.say(V.line, 2.2); V.q.pose = { sit: true }; const o = V.q.p.obj, k = { a: 0, y: 0 }; V.tw(k, { a: Math.PI * 3 }, 2.6, "inOut", () => { boat.rotation.y = o.rotation.y = k.a; o.position.set(x, 0.02 + k.y, z); boat.position.y = 0.02 + k.y; }); await V.wait(1.5); V.tw(k, { y: -2.2 }, 1.1, "in"); await V.wait(1.2); gone(V); boat.removeFromParent(); tone(90, 0.4, "sine", 0.16, 50); V.tw(lake.scale, { x: 0.01, y: 0.01 }, 0.7, "in"); await V.wait(0.9); lake.removeFromParent();
+    },
 };
 
 /** They vanish. how: a key of WAYS · seated: at the table · line: their last words. → when the room is quiet again */
@@ -77,6 +118,7 @@ export async function vanish(rt, B, q, how, { film, wait, seated = false, line =
 /** The picture of it: them, whole, and what happens to them; from across the table when they sit, from the front when they stand. */
 function frame(V) {
     return (rt, tall) => {
+        if (V.cam) return V.cam(tall);
         const o = V.q.p.obj, seen = o.visible && o.position.z > -30, x = V.follow || !V.seated && seen ? o.position.x : V.at.x, z = V.follow || !V.seated && seen ? o.position.z : V.at.z, up = V.lift && seen ? Math.min(3.4, o.position.y) : 0; if (V.walk && !seen) { const w = V.walk[0].p.obj.position; return { eye: [Math.max(-2.4, w.x + 3.6), 4.3, RUG.z - 4.6], look: [Math.max(-6.4, w.x), 0.7, w.z], fov: tall ? 66 : 52 }; }
         if (V.follow) return { eye: [x * 0.4 - 3.4 * Math.sign(x || 1), 2.6, z - 4.0], look: [x, 0.8, z], fov: tall ? 66 : 50 };
         if (V.seated) { const s = Math.sign(V.at.x) || 1; return { eye: tall ? [x - s * 4.6, 2.3, z - 2.4] : [x - s * 4.4, 2.05, z - 1.9], look: [x + s * 0.1, 1.35 + up, z], fov: tall ? 64 : 48 }; }

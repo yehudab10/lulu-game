@@ -72,7 +72,7 @@ export function lookers(who, x, z, not = null) { return who.filter(w => { if (w.
 export const behind = (w, x, z) => { const dx = x - w.x, dz = z - w.z, d = Math.hypot(dx, dz) || 1; return (dx * Math.sin(w.ry) + dz * Math.cos(w.ry)) / d < -0.25; };
 
 // ── 🕳️ how somebody vanishes: their own way if it's still free, never one twice ──
-export const WAYS = ["dome", "tongs", "carpet", "trap", "lights"];          // (what is built; data.js names the ones to come)
+export const WAYS = ["dome", "tongs", "carpet", "trap", "lights", "chairOff", "mail", "clock", "door", "dumb", "paint", "cholent"];
 export function wayOf(id, used) { const w = T[id] && T[id].vanish; if (WAYS.includes(w) && !used.includes(w)) return w; return WAYS.slice(1).find(x => !used.includes(x)) || WAYS[1 + used.length % (WAYS.length - 1)]; }
 
 /** The one envelope a save has. */
