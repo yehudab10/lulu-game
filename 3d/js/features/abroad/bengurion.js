@@ -207,7 +207,9 @@ async function passport(rt, i) {
             if (rt.disposed) return;
             await CO.customs(rt, o);
             if (rt.disposed) return;
-            await runTripHooks("customs", rt, { at: "tlv", sp: o });     // (🧳 features/trade: what's in her Shleppers)
+            const lane = d.gate[i]; if (lane) lane.on = false;          // (🟩 trade's "nothing to declare" is walked: past his booth)
+            await runTripHooks("customs", rt, { at: "tlv", sp: o, officer: who, booth: { from: { x: PC.x - 1.2, z: z - 0.2 }, to: { x: PC.x + 3.0, z: z - 0.2 }, desk: { x: PC.x, z: z + 0.6 },
+                cam: look => ({ pos: [PC.x + 3.4, 1.9, z + 1.7], look, fov: 46, up: { pos: [PC.x + 4.6, 2.0, z + 1.5], look, fov: 54 } }) } });     // (🧳 features/trade: what's in her Shleppers)
             if (rt.disposed) return;
             d.stamped = true; setLanes(d, true);
             emit("stat", { id: "abroadStampsTLV", n: 1 });
@@ -215,7 +217,7 @@ async function passport(rt, i) {
             rt.burst(new THREE.Vector3(PC.x, 1.3, z - 0.6), ["#0D47A1", "#FFFFFF"], 8, 1.2, 0.05);
             await rt.say(L.bg.who, L.bgStamp, o);
             if (who) { who.talkT = 0; who.faceTo = null; }
-            if (!rt.disposed) rt.walkTo(PC.x + 1.6, z + 0.1, 2);
+            if (!rt.disposed && rt.lulu.obj.position.x < PC.x + 1.5) rt.walkTo(PC.x + 1.6, z + 0.1, 2);
         },
         onLost: () => { d.line = null; } });
     await d.line.join();

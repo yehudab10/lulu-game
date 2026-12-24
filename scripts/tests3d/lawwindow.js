@@ -17,7 +17,7 @@ module.exports = {
       await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 300, p = r.point(s, 5, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; return true; })()`); await t.frames(4);
       await t.L(`(window.__set("${id}"), window.__b.length = 0, true)`); await g(`(ctx.law._dbg.FORCE.bustOutcome = "free", ctx.law.stop({ reason: "SPEEDING" }))`);
       if (!await t.until(`document.querySelectorAll("#dialog .opt").length > 1`, "how does she play it", 40000)) return false;
-      await t.frames(14); await t.L(`(document.querySelectorAll("#dialog .opt")[0].click(), true)`); return t.until(`/Wait/.test(${word})`, "he's writing", 8000);
+      for (let i = 0; i < 12 && await t.L(`document.querySelectorAll("#dialog .opt").length > 1`); i++) { await t.frames(8); await t.L(`((b => b && b.click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.offsetParent && b.style.visibility !== "hidden")[0]), true)`); } return t.until(`/Wait/.test(${word})`, "he's writing", 8000);
     };
     const over = () => t.until(`!window.__w.on`, "decided", 9000), out = () => t.until(`__lulu3d.state === "playing" && window.__b.length`, "back on the road", 40000);
     t.check("🥧 the rugelach are out of the window, he writes", await stop("snack") && await g(`window.__w.on.T.g.visible`));
