@@ -25,6 +25,8 @@ export const NOTES = [
     { id: "money-talks", date: "2026-12-24", kind: "small", emoji: "🗣️", title: "They've all heard",
         text: "The jeweler knows about your yacht. The gallery knows about your potatoes. And the helicopter is finally on the same bill as the rest." },
     // ── 2026-12-23 ──
+    { id: "house-mostly", date: "2026-12-23", kind: "small", emoji: "🏚️", title: "A house. Mostly.",
+        text: "Buy one that's falling down, fix it with your own hands, sell it to somebody odd. Mind the fish. And listen to the walls first." },
     { id: "forever-ish", date: "2026-12-23", kind: "small", emoji: "💧", title: "Turn 23. Again", where: "midwood:foreverish",
         text: "A clinic with a waterfall opened in Midwood. Get into the ice, try the jar, and see who notices that your face has stopped." },
     { id: "bunker-drill", date: "2026-12-23", kind: "secret", emoji: "🚨", title: "The drill", hint: "Mendy in Lakewood has a whistle now.",

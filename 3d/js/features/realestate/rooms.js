@@ -29,10 +29,10 @@ export function rooms(rt, n, opts = {}) {
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const floors = opts.floors || ["#C79A6A"], walls = opts.walls || ["#F3E5D0"];
-    const trim = mat("#FFFFFF");
+    const trim = mat("#FFFFFF"), fl = [], bk = [];
     for (let i = 0; i < n; i++) {
-        box(W, 0.06, D, floors[i % floors.length], cx[i], -0.03, 0);
-        box(W, WALL, 0.14, walls[i % walls.length], cx[i], WALL / 2, -D / 2 - 0.07);
+        fl.push(box(W, 0.06, D, floors[i % floors.length], cx[i], -0.03, 0));
+        bk.push(box(W, WALL, 0.14, walls[i % walls.length], cx[i], WALL / 2, -D / 2 - 0.07));
         box(W, 0.12, 0.05, trim, cx[i], 0.06, -D / 2 + 0.03);
     }
     col("back", X0 - 1, X1 + 1, -D / 2 - 0.4, -D / 2 + 0.12);
@@ -70,7 +70,9 @@ export function rooms(rt, n, opts = {}) {
         else if (cw) col(name + x.toFixed(1), x - hw, x + hw, z - hd, z + hd);
         return o;
     };
-    return { cx, doorX, X0, X1, box, col, put, mat, door };      // (door: the front door's leaf — a staged shot from the front may take it out of the picture)
+    /** Room i's back wall / every floor in another color (null = as it is). */
+    const look = (i, wall, floor) => { if (wall) bk[i].material = mat(wall); if (floor) for (const f of fl) f.material = mat(floor); };
+    return { cx, doorX, X0, X1, box, col, put, mat, door, look };      // (door: the front door's leaf — a staged shot from the front may take it out of the picture)
 }
 
 /** A cardboard moving box (or a stack of them) — the house is being moved out of / into. */
