@@ -31,6 +31,7 @@ import { J, S as JS, blocked } from "./job.js";
 import { current } from "../interiors/engine.js";
 import { crackByHand } from "./play.js";
 import * as ROOM from "./crewroom.js";
+import * as WHEEL from "./crewwheel.js";
 import { CREW as CREWR } from "./playrules.js";
 import { seatOf as rideSeat } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
@@ -157,6 +158,7 @@ export async function roleAct(rt, role) {
     }
     roleDone(role);
     if (role === "talker" && ROOM.CR.p) ROOM.CR.p.desk = 0.8;          // (and her hands go on: crewroom.js)
+    if (role === "lookout" && ROOM.CR.p) ROOM.CR.p.mind = 0.8;
 }
 
 // ── starting it: from 👯 › Missions (everyone who said yes is in, roles at once) or at the vault ──
@@ -312,7 +314,7 @@ function lineInside(j, m) {
     const role = ROLE[m.role] || ROLE.lookout, done = j.done.includes(m.role);
     const rest = j.crew.filter((u, i) => u !== me() && !j.done.includes(j.roles[i]));
     if (!done) return [`${role.emoji} Your part: ${role.task}`, others(j, (u, r) => ROLE[r] ? `${name(u)} is ${j.done.includes(r) ? "done ✓" : ROLE[r].doing}.` : "")];
-    if (rest.length && (!j.done.includes("vault"))) return [m.role === "driver" && !inBank() ? "🏎️ Parked. Now come in and keep them busy!" : "🪙 Keep them busy: the teller, the line", `${rest.map(u => `${name(u)} is ${ROLE[roleOf(j, u)].doing}`).join(". ")}.`];
+    if (rest.length && (!j.done.includes("vault"))) { if (C.wheel) return C.wheel; const three = j.crew.length > 2; return [m.role === "driver" && !inBank() ? (three ? "🏎️ At the wheel: keep it warm, keep it there" : "🏎️ Parked. Now come in and keep them busy!") : m.role === "lookout" ? "🚪 Mind the door, or keep them busy" : "🪙 Keep them busy: the teller, the line, the door", `${rest.map(u => `${name(u)} is ${ROLE[roleOf(j, u)].doing}`).join(". ")}.`]; }
     return [`✓ Your part's done`, rest.length ? `Waiting for ${rest.map(u => `${name(u)} (${ROLE[roleOf(j, u)].doing})`).join(" and ")}.` : "Here comes the alarm…"];
 }
 function lineGetaway(j, m) {
@@ -361,7 +363,7 @@ function memberTick(dt) {
         }
     }
     const m = C.mine;
-    if (!m) { ROOM.tick(null, null, null, dt); return; }
+    if (!m) { ROOM.tick(null, null, null, dt); WHEEL.end(); return; }
     const p = m.leader === me() ? null : ctx.party.peer(m.leader);
     const a = m.leader === me() ? pubArr() : (p && p.x && Array.isArray(p.x.hj) ? p.x.hj : null);
     // the leader left / stopped publishing: the job's off (my chase, if any, stays my own — no pay)
@@ -388,6 +390,8 @@ function memberTick(dt) {
         // (out front = anywhere along the bank's kerb: the spaces right at the door are usually taken by parked cars)
         if (sp && distTo(sp.x, sp.z) < DRIVER_R && ctx.car.speed < HEIST.arriveV) roleDone("driver");
     }
+    // the wheel, while the others are inside (with two she comes in instead)
+    C.wheel = j.ph === "inside" && m.role === "driver" && j.crew.length > 2 && j.done.includes("driver") ? WHEEL.tick(j.id, (now() - j.t0) / 1000, inTown() && ctx.town.spot("bank"), dt) : (WHEEL.end(), null);
     if (j.ph === "getaway" && !m.result) {
         m.gT = (m.gT || 0) + dt;
         const riding = ctx.openworld && ctx.openworld.riding;
@@ -562,7 +566,7 @@ hook("hud", dt => { if (!ctx.paused) crewTick(dt); });
 // (inside the bank the HUD hook runs too — interiors have hud: true)
 on("party:status", e => { if (e && e.want === false) { C.lead = null; C.mine = null; C.host.seen.clear(); C.host.n.clear(); } });
 export const crewDebug = {
-    room: ROOM.roomDebug, C, MAX_TAKE, ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
+    room: ROOM.roomDebug, wheel: WHEEL.wheelDebug, C, MAX_TAKE, ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
     line: () => { const m = C.mine, on = crewOn(); if (!m || !on) return null; const j = parse(on.a); return j.ph === "meet" ? lineMeet(j, m) : j.ph === "inside" ? lineInside(j, m) : j.ph === "getaway" ? lineGetaway(j, m) : null; },
     done: role => roleDone(role), result: r => report(r), settle: () => settle(),
     get on() { const o = crewOn(); return o ? Object.assign({ leader: o.leader }, parse(o.a)) : null; },
