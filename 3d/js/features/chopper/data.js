@@ -80,6 +80,8 @@ export const L = {
     spool: ["Eyes closed. …Mine. You keep yours open, somebody has to."],
     lift: ["Are we up? Don't tell me.", "I'm going to describe my kitchen to you now. It's on the ground floor.", "We're still on the roof, right? Say we're on the roof."],
     luluUp: ["Everything is so SMALL. That's my whole life down there. I could cover it with one mitten.", "Oh! That's our roof! Ima's laundry is out!", "I can see the Avenue. I can see the END of the Avenue."],
+    luluElse: ["Everything is so SMALL. I could cover it with one mitten.", "Look at the cars! In a line, like crackers. I'm hungry.", "I can see where we're going. I can see where we WERE. I can see lunch."],      // (from anywhere but home: no Ima's laundry over Lakewood)
+    luluHarbor: ["All those windows! Somebody has to wash those. Somebody's cousin.", "The boats look like bath toys. I want that one.", "I can see Brooklyn! It's so FLAT. It looks like it's taking a nap."],
     home: ["That's our house! Who left a shoe on the roof?", "There's Ima! She's waving! …She's pointing at my jacket."],
     ask: { q: "What's under us? And be nice about it.", a: ["A parking lot. A big, quiet one.", "The truth? Air. A LOT of air.", "Your mother. She's waving."] },
     lot: ["Good. I like a parking lot. A parking lot never did anything to anybody.", "How many spots? Free? In THIS town? You're lying. Keep lying."],
