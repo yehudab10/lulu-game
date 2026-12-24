@@ -162,7 +162,7 @@ const A = {
 };
 const OVL = { L: new THREE.Quaternion(), R: new THREE.Quaternion() };   // last overlay pose (blends out smoothly)
 
-/** An arm gesture: "hi" (honk: hand up, then a wave), "wave", "woo", "pump", "up" (both hands up), "shimmy". */
+/** An arm gesture: "hi" (honk: hand up, then a wave), "wave", "woo", "pump", "up" (both hands up), "shimmy", "offer" (out of the window; asked for every frame it lasts). */
 export function gesture(kind, dur = 1.2) {
     if (kind === "up") { A.gL = { kind, t: 0, dur }; A.gR = { kind, t: 0, dur }; return; }
     if (kind === "pump") { A.gR = { kind, t: 0, dur }; return; }
@@ -199,6 +199,7 @@ const SH_L_B = SH_L.clone().sub(HIP), SH_R_B = SH_R.clone().sub(HIP);
 const DIR = {
     waveL: new THREE.Vector3(0.62, 0.74, 0.16).normalize(),
     wooL: new THREE.Vector3(0.14, 1, 0.1).normalize(),
+    offerL: new THREE.Vector3(0.84, 0.02, 0.5).normalize(),
     shrugL: new THREE.Vector3(0.66, 0.45, 0.6).normalize(),
     upL: new THREE.Vector3(0.45, 0.85, 0.3).normalize(),
     upR: new THREE.Vector3(-0.45, 0.85, 0.3).normalize(),
@@ -252,6 +253,9 @@ function armOverlay(side, g, out) {
             out.setFromUnitVectors(rest, DIR.wooL);
             _qs.setFromAxisAngle(Z, Math.sin(t * 19) * 0.13);
             out.premultiply(_qs);
+            break;
+        case "offer":           // (out of the window, something in her hand: features/law/window.js)
+            out.setFromUnitVectors(rest, DIR.offerL);
             break;
         case "pump":
             _d.copy(DIR.pumpLo).lerp(DIR.pumpHi, 0.5 - 0.5 * Math.cos(t * 15)).normalize();

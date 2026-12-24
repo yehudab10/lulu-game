@@ -56,5 +56,14 @@ A window was always a free way into a house, so a lock that can be worked gives 
 **Slice 4, a pocket in a shop** (row 4; pizza, bakery, Kumquat Park's store): done. The odds are the shop's own, × 1.1 / 0.95 / 0.85 by how long
 she waits (still never under `LIFT.min`); a hand out while he looks is always seen. The street tables keep their own filmed clip.
 
-**What's left, best first:** 5 (the cop at the window: `law/bust.js`, beside ci/chases), 6 (customs), 7 + 12 + 14 + 24 (one envelope that changes
-hands, used everywhere a bribe is a row), 15 (leaning over a secretary's desk: `grab`'s look-round fits), 1's makolet on the street, 21.
+**Slice 5, the officer at her window** (row 5): done. `law/window.js`: the thing is in her hand, out of the window, and she picks the moment. × 1.12 when
+they look, × 0.76 over the writing (two right in three = the old odds), nothing done = honest. A deal with the underworld shows its envelope the same way
+(rows 7 / 12, the part that came for free).
+
+**Slice 6, nothing to declare** (row 6): done, JFK and Ben Gurion. `trade/walk.js › walkPast`. × 0.9 clean … × 1.35, ≈ 1 at a slip or two; at JFK and
+at Ben Gurion alike ↩️ is always open and costs nothing. In Israel the officer only asks and waves.
+
+**A friend beside her** (test `tillfriend`): two on the local relay, the same till and the same doorstep: each has their own keeper, drawer and camera.
+
+**What's left, best first:** 7 + 12 + 14 + 24 (one envelope that changes hands, used everywhere a bribe is a row: `law/window.js` has the thing in
+the hand), 15 (leaning over a secretary's desk: `grab`'s look-round fits), 1's makolet on the street, 21.
