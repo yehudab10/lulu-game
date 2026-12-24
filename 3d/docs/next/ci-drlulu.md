@@ -1,5 +1,12 @@
 # ci/drlulu — DR. LULU, NO LICENSE + THE BOSS WON'T WAKE UP (roadmap 115; the shared plan is DARK.md)
 
+## HOOKS (for ci/weave and the others)
+**Events** `drlulu:face { q 0–1, v wow|good|ok|bad|awful, kind ""|hide|half|famous, name, fix }` · `bossnap:done { co, how love|fine|caught, picks, dinner, name, sir, company }` · evil's own for the shop: `evil:open|dial|end { id: "faces", … }`. **Stats** `drFaces`, `drGood`, `bossNaps`.
+**API** `ctx.drlulu { on, wear(person, face, { rows, colors, template }) → { set, drop }, make({ chin: [a, b], … }), pack, unpack, faces() → everybody out there: { id, name, key, colors, f, q, v, mood, days, kind } }` · `ctx.bossnap { on, sponsor → the company's name or null }`.
+**Ends** Dr. Lulu: evil's five (raid, mob, sold, closed, sorry); her people keep their faces after all of them. Fleck: hidden / told on (`S.st.hide.told`), then `ctx.gone` id `drlulu:fleck`. Dr. Fine: matched (the Board backs off) / not. Goldie Glick: walks about as Lulu. The boss: loved it / puzzled / found out; a day later he has read it.
+**Saved** `lulu3dSave.f.drlulu { faces: [[id, seed, kind, 20 letters, rows, dial, day, q 0–100, met, sent]], n, good, best, st, coat }` · `f.bossnap { co: { <company>: { day, n, how, good } }, dinner, letter }` · the open shop is evil's `runs.faces`.
+**Charge** `FACES WITHOUT A LICENSE (CLAY)` (the town's, not federal). **Clothes** `dr_coat`.
+
 **Slice 1, Dr. Lulu.** Stands on `features/evil`'s front engine: one more row in SCHEMES (`faces`): Gesheft's key, the sign, the dial, the till, the notebook (the Board of Faces), complaints, five ends, court, phone. Evil gets ONE new hook, `X.beat` (a scheme whose money comes from her hands, not from time), plus fallbacks for what a scheme draws/says itself. No second front engine.
 1. `features/drlulu/clay.js` (pure): a face = 10 zones × 2 numbers (chin, ears, eyebrows, forehead, cheeks, hair, smile) = 20 letters in the save. The same function bends the real head's vertices in the chair, in the street and in the customer's picture. Nothing in the middle of the face can be touched: there is no zone there.
 2. `chair.js`: the customer sits, the picture hangs from the lamp (the same head, bent to what they want, photographed). Finger / mouse / stick: grab, pull. Clay pulls its neighbours along, warms up under her hand and sags, the customer sneezes. She judges by eye; no meter. A mirror, a verdict, the till.
