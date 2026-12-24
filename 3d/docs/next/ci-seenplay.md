@@ -52,3 +52,9 @@ the shop's alarm: three clean clicks × 0.9, each rattle + 0.16 (robbery's sim p
 A window was always a free way into a house, so a lock that can be worked gives nothing new. Row 18's corridor lock can use the same.
 
 **Slice 3, lending the crew a hand** (row 3): done. Pay 50-75 as before for 3 of 4 on the beat, 50-63 for less.
+
+**Slice 4, a pocket in a shop** (row 4; pizza, bakery, Kumquat Park's store): done. The odds are the shop's own, × 1.1 / 0.95 / 0.85 by how long
+she waits (still never under `LIFT.min`); a hand out while he looks is always seen. The street tables keep their own filmed clip.
+
+**What's left, best first:** 5 (the cop at the window: `law/bust.js`, beside ci/chases), 6 (customs), 7 + 12 + 14 + 24 (one envelope that changes
+hands, used everywhere a bribe is a row), 15 (leaning over a secretary's desk: `grab`'s look-round fits), 1's makolet on the street, 21.

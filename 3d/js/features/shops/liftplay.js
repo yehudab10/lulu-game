@@ -10,7 +10,7 @@ import { LIFT } from "./data.js";
 
 const PL = LIFT.play, any = a => a[Math.floor(Math.random() * a.length)];
 // (the pizza shop and the bakery are one room: over his shoulder, her face behind the goods)
-const SHOTS = { counter: { pos: [-3.35, 1.95, -3.2], look: [-0.75, 1.1, -1.75], fov: 46, up: { pos: [-3.6, 2.0, -3.25], look: [-1.05, 0.95, -1.85], fov: 54 } } };
+const SHOTS = { counter: { pos: [-3.35, 1.95, -3.2], look: [-0.75, 1.1, -1.75], fov: 46, up: { pos: [-4.2, 2.15, -3.25], look: [-1.3, 0.95, -2.0], fov: 60 } } };
 const shotFor = rt => (/^shops(Pizza|Bakery)$/.test(rt.def.id || "") ? SHOTS.counter : null);
 
 /** k: the keeper's record in the room. → { how: "took" | "left", turns, saw (her hand went out while he looked), F (off() it) } */
