@@ -252,6 +252,8 @@ ctx.rob = {
     /** 🔥 the hot purse: coins she can't spend until they're washed. */
     get hot() { return S.hot | 0; },
     wash,
+    /** (features/feds) She hands n of it back: → what was there to give. */
+    giveUp(n) { const k = Math.min(S.hot | 0, Math.max(0, Math.round(n || 0))); S.hot -= k; if (k) saveSoon(); return k; },
     addEntry,
     /** What's in `place`'s till now (the pizza shop: "pizza") at the world's hour. */
     till: (place, key) => tillHere(place, key),
