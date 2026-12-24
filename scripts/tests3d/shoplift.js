@@ -161,11 +161,20 @@ module.exports = {
     await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000);
     t.check(`🤏 "Pocket it" is on the pizza shop's menu card too (${await btn("lift")})`, /Pocket it/.test((await btn("lift")) || ""));
     const sl0 = await g(`${LF}.S.seen`), W5 = await coins();
+    // (ci/seenplay: she waits till he looks away — or thinks better of it, or can't wait)
+    const card = async () => { await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.use(h); return true; })()`); await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000); };
+    await press("lift"); await W.pocket(t, "leave");
+    t.check("🤏 she thinks better of it: nothing taken, nothing seen", await t.until(`!__interiors.room.mode && !__interiors.room.camFn`, "off", 6000) && await g(`${LF}.S.seen`) === sl0 && await g(`${LF}.RUN.log.slice(-1)[0].ev`) === "left"); await t.frames(40);
+    await g(`(${LF}.RUN.force = false, true)`); await card(); await press("lift"); await W.pocket(t, "look");
+    t.check("👀 her hand goes out while he's looking: he saw, whatever the odds", await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /Put it back/.test(b.textContent))`, "he saw", 8000) && await g(`${LF}.S.seen`) === sl0 + 1);
+    t.check("🎥 her face is in the picture", await g(`(() => { const rt = __interiors.room, c = rt.set.camera, L = rt.lulu.obj; c.updateMatrixWorld(); const v = L.position.clone(); v.y += 1.45; v.project(c); return Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && Math.sin(L.rotation.y) * (c.position.x - L.position.x) + Math.cos(L.rotation.y) * (c.position.z - L.position.z) > 0; })()`));
+    await t.frames(8); await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").find(b => /Put it back/.test(b.textContent)).click()`);
+    for (let i = 0; i < 40 && await g(`!!ctx.dialogOpen || !!__interiors.room.camFn`); i++) { if (await g(`!!ctx.dialogOpen`)) await t.tap(0); await t.frames(5); } await t.frames(20); await card();
     await g(`(${LF}.RUN.force = true, true)`);
-    await press("lift");
+    await press("lift"); await W.pocket(t);
     await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /Run for it/.test(b.textContent))`, "he stands between her and the door", 8000);
     const roomOpts = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
-    t.check(`…seen: he asks — pay, put it back, or run (${roomOpts.join(" · ")})`, roomOpts.some(o => /Pay for it/.test(o)) && roomOpts.some(o => /Put it back/.test(o)) && await g(`${LF}.S.seen`) === sl0 + 1);
+    t.check(`…seen: he asks — pay, put it back, or run (${roomOpts.join(" · ")})`, roomOpts.some(o => /Pay for it/.test(o)) && roomOpts.some(o => /Put it back/.test(o)) && await g(`${LF}.S.seen`) === sl0 + 2);
     await t.shot("room-caught");
     await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").find(b => /Run for it/.test(b.textContent)).click()`);
     await t.frames(6);

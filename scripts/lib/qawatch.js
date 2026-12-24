@@ -263,6 +263,11 @@ const SRC = String.raw`
 })()`;
 
 module.exports = {
+  /** 🤏 a pocket in a shop room (features/shops/liftplay.js): "away" = ✋ once he's turned, "look" = ✋ while he looks, "leave" = B */
+  async pocket(t, when = "away") {
+    const w = `((document.querySelector(".prompt") || {}).textContent || "")`; await t.until(`/Eyes on you|Now\\. Pocket it/.test(${w})`, "the wait", 10000);
+    await t.until(when === "away" ? `/Now\\. Pocket it/.test(${w})` : `/Eyes on you/.test(${w})`, when, 10000); await t.tap(when === "leave" ? 1 : 0); await t.frames(3);
+  },
   /** 🔑 a lock worked by feel (features/foot/lockplay.js): ✋ when it glints ("NOW") till it's open. → the rattles she made */
   async lock(t, n = 300) {
     const cur = `(window.__lk && window.__lk.cur)`; await t.L(`import("./js/features/foot/lockplay.js").then(m => { window.__lk = m.lockDebug; return true; })`);

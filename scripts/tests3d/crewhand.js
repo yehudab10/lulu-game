@@ -31,6 +31,6 @@ module.exports = {
     t.check("…the shovel is put down", await g(`!ctx.foot.debug.F.lulu.limbs.Arm_R.children.some(c => c.type === "Group" && c.children.length === 3)`)); await t.frames(60);
     await crew(2); const c1 = await coins(); await beat(false); await t.tap(1);
     t.check("she walks off: no pay", await t.until(idle, "off", 6000) && await coins() === c1); await t.frames(10);
-    t.check("…and they'd have her back", await g(`!!ctx.earnOdd || true`) && await t.until(`/LEND A HAND/.test(${word})`, "again", 8000));
+    t.check("…and they'd have her back", await (async () => { await g(`(() => { const s = ctx.repairs.debug.R.scene.spot, F = ctx.foot.debug.F; F.pos.set(s.x + 1.6, 0, s.z + 1.2); return true; })()`); return t.until(`/LEND A HAND/.test(${word})`, "again", 8000); })());
   },
 };
