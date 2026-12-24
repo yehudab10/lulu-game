@@ -27,7 +27,7 @@ module.exports = {
     const W = G.simulate({ n: 200, mins: 180, q: 0.8, blank: E.blank }), wt = G.GIGS.reduce((a, g) => a + g.weight, 0) / G.GIGS.length, rate = W.perHour, grow = Math.min(12, W.jobs / 3 * wt * 0.5), [without, withF] = R.combo({ hours: 60, rate, grow, raid: 700, line: E.ET.line }).map(x => Math.round(x / 60));
     t.check(`odd jobs an hour: ${without} with the raids, ${withF} with the flower instead: never an honest hour (900), and never for free`, withF < 700 && withF < rate, JSON.stringify({ rate, grow }));
     // the words
-    const all = [], walk = o => { if (typeof o === "string") all.push(o); else if (typeof o === "function") { try { walk(o("The Adlers", 2, "x")); } catch (e) { /* needs another shape */ } } else if (o && typeof o === "object") Object.values(o).forEach(walk); }; walk(D.L); walk(D.ADS); walk(D.USED);
+    const all = [], walk = o => { if (typeof o === "string") all.push(o); else if (typeof o === "function") { try { walk(o("The Adlers", 2, "x")); } catch (e) { /* needs another shape */ } } else if (o && typeof o === "object") Object.values(o).forEach(walk); }; walk(D.L); walk(D.ADS); walk(D.USED); walk(await import(U("weave/links-data.js")));
     t.check(`${all.length} lines: none too long for a mouth, none about what we don't joke about`, all.every(x => x.length < 420) && !all.some(x => /\b(kill|dead|death|gun|suicide|nose|rabbi|shul|kaddish|password|hack|phish)/i.test(x)), all.find(x => x.length >= 420 || /\b(kill|dead|death|gun|suicide|nose|rabbi|shul|kaddish|password|hack|phish)/i.test(x)));
   },
 };

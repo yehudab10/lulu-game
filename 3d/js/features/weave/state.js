@@ -9,6 +9,8 @@ export const S = store(ID, R.blank(1 + Math.floor(Math.random() * 2e9))); Object
 /** Tests: holy · u = the die (a number, or a list used up one by one) · fast = how much quicker her clock runs. */
 export const F = { holy: null, u: null, fast: 1 };
 export const LOG = [];
+/** Who else has been looking at her: fn() → [[name, line], …] (links.js fills it, everybody.js shows it). */
+export const MORE_LOOK = [];
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev }, d)); if (LOG.length > 80) LOG.shift(); };
 export const safe = (fn, d) => { try { const v = fn(); return v == null ? d : v; } catch (e) { return d; } };
 export const oops = (w, e) => { console.error("[weave]", w, e); note("error", { w, e: String((e && e.stack) || e).slice(0, 400) }); };

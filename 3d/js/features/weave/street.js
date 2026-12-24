@@ -13,6 +13,7 @@ import { overCar } from "../bigjobs/overcar.js";
 import { WHO, L } from "./data.js";
 import { S, F, R, live, holy, inTown, onFoot, hunted, safe, oops, roll, pick, note, saveSoon, emit, wallet, evidence, worst, kase, letter, herSay, did, pin, PIN } from "./state.js";
 import { adOf } from "./pages.js";
+import { PRESSER } from "./links-data.js";
 
 export const A = {}, X = { busy: false, sc: null, gone: {}, cart: null, stop: false, force: {} };
 const me = () => (ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), solid = (x, z) => safe(() => !!ctx.foot.debug.camSolid(x, z), false);
@@ -93,6 +94,7 @@ export function pressCard(name) {
 }
 async function presser() {
     const T = L.presser; if (S.meet && S.meet.id === "presser") { S.meet = null; S.done.presser = S.t; } S.told.pressed = 1; saveSoon(); if (await tell("presser", S.owes ? T.free : pick(T.hi), "wave") < 0) return;
+    if (safe(() => ctx.insure.on && ctx.insure.card() === "none", false) && !S.told.berel) { S.told.berel = 1; if (await tell("presser", PRESSER.berel, "shrug") < 0) return; }
     const nm = S.owes ? 0 : R.T.price.name, ad = S.owes ? 0 : R.T.price.addr, i = await ask("presser", T.what, [T.name(nm), T.addr(ad), T.bye]); if (i < 0 || i === 2) return;
     if (i === 1) { if (S.addr) return void await tell("presser", T.have, "no"); if (!wallet.spend(ad)) return void await tell("presser", T.poor, "shrug"); S.addr = { t: S.t }; S.owes = 0; saveSoon(); note("addr", {}); emit("weave:paper", { kind: "addr", phase: "buy" }); await tell("presser", T.addrOk, "give"); return; }
     if (S.name) return void await tell("presser", T.have.replace("addresses", "names").replace("address", "name"), "no"); const list = R.NAMES, j = await ask("presser", `${T.which} ${T.plain}`, list.map(n => `${n.name}${n.plain && nm ? ` · ${R.T.price.plain} 💰` : ""}`)); if (j < 0) return; const n = list[j], cost = nm ? (n.plain ? R.T.price.plain : nm) : 0;
