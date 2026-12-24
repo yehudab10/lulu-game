@@ -66,5 +66,6 @@ module.exports = {
     const n0 = await g(`(L3.renderer.render(ctx.scene, ctx.camera), L3.renderer.info.render.calls)`); await t.L(`import("./js/core/onedraw.js").then(m => m.oneDrawSpoil())`); await t.until(`(import("./js/core/onedraw.js").then(m => { window.__od = m.oneDrawInfo(); }), window.__od && window.__od.failed !== null)`, "the broken shader is noticed", 60000);
     const Sp = await g(`(() => { L3.renderer.render(ctx.scene, ctx.camera); let masks = 0, one = 0; ctx.scene.traverse(o => { if (o.isMesh && o.layers.mask === 0) masks++; if (o.name === "OneDraw" && o.visible) one++; }); return { on: window.__od.on, was: ${n0}, now: L3.renderer.info.render.calls, masks, one }; })()`);
     t.check(`its shader fails → off for the session, the real parts are drawn (${Sp.was} → ${Sp.now} draws)`, !Sp.on && Sp.masks === 0 && Sp.one === 0 && Sp.now >= Sp.was + 8, JSON.stringify(Sp));
+    for (let i = t.errors.length - 1; i >= 0; i--) if (/OneDraw/.test(t.errors[i]) && /'spoilt' : syntax error/.test(t.errors[i])) t.errors.splice(i, 1);     // (the spoilt shader IS the test; any other error still counts)
   },
 };
