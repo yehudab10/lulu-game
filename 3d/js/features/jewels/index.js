@@ -7,6 +7,7 @@
 // Events: jewels:changed { on, why } · jewels:own { id, paid } · jewels:lost { id, why } · jewels:try { id, on }. Save: store("jewels"). Friends: the 7th field of an outfit (clothes/wear.js › EXTRA).
 // Nothing for Dina's mode; shut on Shabbos + Yom Tov; nothing holy is a piece.
 import { ctx, on, hook } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
 import { EXTRA, wearDebug } from "../clothes/wear.js";
 import { SWITCH, PIECES, pieceOf } from "./data.js";
 import * as ST from "./store.js";
@@ -29,5 +30,8 @@ if (SWITCH.on) {
 ctx.jewels = {
     get on() { return ST.on(); }, pieces: PIECES, piece: pieceOf, worn: ST.worn, code: ST.code, worth: ST.worth, carats: ST.carats, shine: ST.shine, owns: ST.has, count: () => (ST.on() ? ST.owned().length : 0),
     openBox, give: ST.give, putOn: ST.putOn, takeOff: ST.takeOff, wear: ST.wear, picture, enter: street.enter, ready, addBusiness, addRoomHook: f => HOOKS.push(f), thief, giveaway, hangNear: (o, c) => hang(o, c, 0),
+    /** ☂️ window 2 (features/insure): what isn't insured yet, and a week on all of it, at Mr. Karatnik's own price and terms */
+    insurable: () => ST.owned().filter(p => !ST.S.own[p.id].at && !ST.S.own[p.id].ins && !ST.S.own[p.id].hot && ST.S.own[p.id].known !== "glass").map(p => ({ id: p.id, premium: businessDebug.R.premiumOf(p.price) })),
+    insureAll() { for (const x of ctx.jewels.insurable()) ST.S.own[x.id].ins = (ST.S.days | 0) + businessDebug.R.N.insure.days; saveSoon(); },
     debug: { S: ST.S, ST, STATS, shop: shopDebug, street, NOTES, hang, biz: businessDebug, notice: noticeDebug, thieves: thievesDebug, crooked: crookedDebug, bag: bagDebug },
 };
