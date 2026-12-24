@@ -88,7 +88,7 @@ const DRESS = {
 /** Lines of print that get smaller and smaller until nobody can read them: the terms and conditions, framed. */
 function terms(g, w, h, X) {
     g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, w, h); g.fillStyle = "#212121"; g.textAlign = "center"; g.textBaseline = "middle";
-    const L = { cure: ["IT WORKS*", "*for us", "side effects may include effects", "do not read this line while standing", "if humming continues, continue humming", "the pickle's name is Morris and he has rights", "you are now a member"], holes: ["GUARANTEED*", "*to happen again", "one tire per hole. one hole per tire", "the road is an act of nature. so is Kalman", "we were nowhere near it at 2 a.m.", "nobody asked where we were at 2 a.m.", "you are now a member"], loans: ["0%*", "*0 is a number, and so is 900", "a payment is late if it is not early", "the couch is a feeling, and we hold feelings", "page eight does not exist. do not look at page eight", "by standing here you are leaning on our wall. 3 coins", "you are now a member"], aunts: ["IT'S NOT A TRIANGLE*", "*it has three sides", "income may vary between none and less", "an uncle is legally an aunt", "leggings are not clothing. do not wear them", "if you are reading this you have joined", "so has your sister"], geese: ["100%*", "*of what's left", "a goose may be shown larger than she is", "feet are real. sadness is an artist's idea", "the goose has read none of this", "the goose has eaten a copy of this", "you are now a friend of feet"], cells: ["CHECK-OUT: YES*", "*we didn't say when", "a pillow is a privilege. so is its other side", "reading this is loitering. four coins", "laws may change while you are reading them", "they just did", "please hold out your hands"], balloons: ["NEUTRAL*", "*toward money", "we don't repeat what he said about you", "he said it twice", "water is not a weapon. it is an opinion", "all hedges are final", "she bought a bigger one"], potatoes: ["FRESH*", "*from last time", "a potato is any object we call a potato", "eyes are charged by the pair", "no peeling on the premises. no hoping either", "smelling is buying", "there are no other potatoes"], retreat: ["LEAVE ANY TIME*", "*after the closing ceremony", "\"breathing\" includes signing", "a van that is let go may not be picked up again", "calm is non-refundable", "your driveway is a feeling", "you have now exhaled our air"] }[X.id];
+    const L = { cure: ["IT WORKS*", "*for us", "side effects may include effects", "do not read this line while standing", "if humming continues, continue humming", "the pickle's name is Morris and he has rights", "you are now a member"], holes: ["GUARANTEED*", "*to happen again", "one tire per hole. one hole per tire", "the road is an act of nature. so is Kalman", "we were nowhere near it at 2 a.m.", "nobody asked where we were at 2 a.m.", "you are now a member"], loans: ["0%*", "*0 is a number, and so is 900", "a payment is late if it is not early", "the couch is a feeling, and we hold feelings", "page eight does not exist. do not look at page eight", "by standing here you are leaning on our wall. 3 coins", "you are now a member"], aunts: ["IT'S NOT A TRIANGLE*", "*it has three sides", "income may vary between none and less", "an uncle is legally an aunt", "leggings are not clothing. do not wear them", "if you are reading this you have joined", "so has your sister"], geese: ["100%*", "*of what's left", "a goose may be shown larger than she is", "feet are real. sadness is an artist's idea", "the goose has read none of this", "the goose has eaten a copy of this", "you are now a friend of feet"], cells: ["CHECK-OUT: YES*", "*we didn't say when", "a pillow is a privilege. so is its other side", "reading this is loitering. four coins", "laws may change while you are reading them", "they just did", "please hold out your hands"], balloons: ["NEUTRAL*", "*toward money", "we don't repeat what he said about you", "he said it twice", "water is not a weapon. it is an opinion", "all hedges are final", "she bought a bigger one"], potatoes: ["FRESH*", "*from last time", "a potato is any object we call a potato", "eyes are charged by the pair", "no peeling on the premises. no hoping either", "smelling is buying", "there are no other potatoes"], retreat: ["LEAVE ANY TIME*", "*after the closing ceremony", "\"breathing\" includes signing", "a van that is let go may not be picked up again", "calm is non-refundable", "your driveway is a feeling", "you have now exhaled our air"] }[X.id] || X.terms;
     let y = h * 0.13, s = h * 0.13; for (const l of L) { let k = s; do g.font = `700 ${k}px Fredoka, Arial, sans-serif`; while (g.measureText(l).width > w * 0.9 && --k > 3); g.fillText(l, w / 2, y); y += s * 0.75 + h * 0.055; s *= 0.68; }
 }
 function dialFace(g, w, h) {
@@ -99,7 +99,7 @@ function dialFace(g, w, h) {
 /** What the shop is full of (or isn't): its own few meshes, so they can be set out again the moment her hands have made something. */
 function restock(rt) {
     const d = rt.data, was = d.wares; if (was) { for (const m of was.meshes) { m.removeFromParent(); const i = rt.built.indexOf(m); if (i >= 0) rt.built.splice(i, 1); } for (const c of was.cols) { const i = rt.cols.indexOf(c); if (i >= 0) rt.cols.splice(i, 1); } }
-    const Ds = dresser(rt), n = (rt.built || []).length, c = rt.cols.length; DRESS[d.evil](Ds, d.r, d.r.greed, SCHEMES[d.evil].pal[2]); Ds.finish(); d.wares = { meshes: rt.built.slice(n), cols: rt.cols.slice(c) };
+    const Ds = dresser(rt), n = (rt.built || []).length, c = rt.cols.length; (SCHEMES[d.evil].dress || DRESS[d.evil])(Ds, d.r, d.r.greed, SCHEMES[d.evil].pal[2]); Ds.finish(); d.wares = { meshes: rt.built.slice(n), cols: rt.cols.slice(c) };
 }
 function build(rt) {
     const id = CUR.id, X = SCHEMES[id], r = S.runs[id] || R.blank(id, "x"), [wall, wood, acc] = X.pal, Dz = dresser(rt), d = rt.data;
@@ -140,7 +140,7 @@ function build(rt) {
     if (id === "geese") { d.goose = gertrude(rt); const po = d.poster = canvasPlane(rt.set, 1.35, 1.15, (g, w, h) => drawPoster(g, w, h, d.r.shot == null ? 1 : d.r.shot), { px: 512 }); po.mesh.position.set(-2.55, 1.98, D / 2 - 0.05); po.mesh.rotation.y = Math.PI; rt.add(po.mesh); }
     // who's here
     rt.person("boss", X.who.key, { x: 0, z: 2.2, ry: Math.PI }, { name: X.who.name, colors: X.who.colors });
-    if (r.stock > 0) { const v = X.visitors[(r.beats + 2) % X.visitors.length]; rt.person("cust", v.key, { x: -0.75, z: 0.35, ry: 0.15 }, { name: "a customer", colors: v.colors, faceLulu: false }); }
+    if (r.stock > 0 && !X.build) { const v = X.visitors[(r.beats + 2) % X.visitors.length]; rt.person("cust", v.key, { x: -0.75, z: 0.35, ry: 0.15 }, { name: "a customer", colors: v.colors, faceLulu: false }); }
     const o = () => rt.byId.boss, tell = (r2, l) => r2.say(X.who.name, l, { emoji: X.emoji, color: acc, person: o() });
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed && o()) rt.bubble(r.stock ? pick(X.hi) : X.empty.split(". ")[0] + ".", o().p.obj, 3.4); } });
     rt.every(9, 16, q => { if (!q.busy && !q.mode && q.byId.cust && d.r.stock > 0) q.bubble(pick(X.sells), o().p.obj, 3.6); }, { first: 8, mine: true });
@@ -153,7 +153,8 @@ function build(rt) {
     rt.hot({ id: "evilDial", x: W / 2 - 0.7, z: DIAL.z - 0.8, r: 0.95, label: () => `Turn the dial · ${WORDS[d.r.greed % 5].toLowerCase()}`, action: q => turnDial(q, id) });
     rt.hot({ id: "evilHorn", x: -3.0, z: -1.5, r: 0.9, label: "Play the company song", action: q => song(q, X) });
     rt.hot({ id: "evilTerms", x: -3.6, z: 0.25, r: 0.75, label: "Read the terms", action: q => { q.bubble(pick(["\"You are now a member.\" Of WHAT?", "It gets smaller. And smaller. The last line's just a dot. The dot costs three coins.", "I wrote this. I can't read it. That's how you know it's legal."]), q.lulu.obj, 3.4); } });
-    if (INDOORS[id]) rt.hot({ id: "evilWork", x: INDOORS[id][0], z: INDOORS[id][1], r: 0.95, label: X.work.label, action: q => indoors(q, id, tell) });
+    if (X.build) X.build(rt, r, { Dz: dresser(rt), tell, restock });
+    else if (INDOORS[id]) rt.hot({ id: "evilWork", x: INDOORS[id][0], z: INDOORS[id][1], r: 0.95, label: X.work.label, action: q => indoors(q, id, tell) });
     else if (id !== "cure") rt.hot({ id: "evilWork", x: 2.7, z: 0.35, r: 0.85, label: X.work.label, action: q => goWork(q, id, tell) });
 }
 
@@ -232,9 +233,10 @@ async function boss(rt, id, tell) {
     const c = TUNE.turn.cost, rows = [["How's business?", "news"]];
     if (!r.turn && r.served >= TUNE.turn.from) rows.push([`${X.turn.label} · ${c} 💰`, "turn"]);
     rows.push(["Read me the mail", "mail"], ["I've had enough", "quit"]);
-    const i = await rt.choose(X.who.name, r.stock ? "Boss! Boss. What do you need?" : "Boss. We've got nothing left to sell. What do you need?", rows.map(q => q[0]).concat("‹ Nothing"), { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
+    const i = await rt.choose(X.who.name, X.build ? "Doctor. What do you need?" : r.stock ? "Boss! Boss. What do you need?" : "Boss. We've got nothing left to sell. What do you need?", rows.map(q => q[0]).concat("‹ Nothing"), { emoji: X.emoji, color: X.pal[2], person: rt.byId.boss });
     const what = rows[i] && rows[i][1];
     if (what === "news") {
+        if (X.news) { const l = X.news(r); if (l) return tell(rt, l); }
         const h = R.stage(r.heat), a = R.stage(r.anger);
         return tell(rt, !r.stock ? X.empty : a >= 3 ? "They're standing outside in a group. A GROUP, Lulu. They made a chair for the old lady. They're planning to stay." : h >= 3 ? `${X.detective.name} was in again. Asked for the bathroom. Measured the bathroom. I'd think about the door, if I were you.` : h === 2 ? `Somebody from ${X.detective.of} is asking questions. I said I only work here. I said it three times.` : a === 2 ? "People come back. Not to buy. To LOOK at me." : r.turn && roll2() ? X.turn.later : pick(X.sells));
     }
@@ -264,7 +266,7 @@ export const DEF = defineInterior({
         const X = SCHEMES[CUR.id]; DEF.name = DEF.short = X.name; DEF.title = `${X.emoji} ${X.name.toUpperCase()}`; build(rt);
     },
     tick(rt, dt) {
-        const d = rt.data; if (d.turn) d.turn(dt); if (d.goose) d.goose.tick(dt);
+        const d = rt.data; if (d.turn) d.turn(dt); if (d.goose) d.goose.tick(dt); if (d.own) d.own(dt);
         const c = rt.byId.cust; if (c && d.r) c.p.obj.visible = !rt.mode && d.r.stock > 0;
         if (d.r && !S.runs[d.evil] && !rt.busy && !rt.leaving && !ctx.dialogOpen && !d.over) { d.over = true; rt.leave(); }      // (it ended while she was in here)
     },
