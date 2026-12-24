@@ -41,7 +41,7 @@ let t = 0;
 export function tick(dt) {
     if ((t -= dt) > 0) return; t = 0.3; if (!live()) { if (A.p) drop(); line(""); pin(null); return; } stand(); if (PR.guest) { const w = guestAt(); pin(w, w ? w.at : ""); return line(ctx.state === "interior" ? "" : guestLine(), () => { const q = guestAt(); return q ? W(q.x, q.z) : null; }); }
     const c = C(), j = job(), tr = S.trouble; if (S.offer) pin(corner(), "Somebody with a collar"); else if (!j && tr) pin(corner(), c.a.name); else if (j) pin(j.step === "show" ? corner() : c.t, j.step === "show" ? c.a.name : c.t.name); else pin(null);
-    if (!j && tr && !S.offer && !holy()) line(fill(AFTER.line, { a: c.a.name, p: corner().name }), () => (here() && S.trouble ? W(corner().x, corner().z) : null)); else line(!j || holy() || ctx.state === "interior" ? "" : j.step === "find" ? fill(LINE.find, { t: c.t.name, a: c.t.at }) : j.step === "scene" ? fill(LINE.scene, { t: c.t.name }) : fill(LINE.show, { c: c.a.name }), () => { if (!here() || !job()) return null; const q = job().step === "show" ? corner() : c.t; return W(q.x, q.z); });
+    if (A.sc) line(""); else if (!j && tr && !S.offer && !holy()) line(fill(AFTER.line, { a: c.a.name, p: corner().name }), () => (here() && S.trouble ? W(corner().x, corner().z) : null)); else line(!j || holy() || ctx.state === "interior" ? "" : j.step === "find" ? fill(LINE.find, { t: c.t.name, a: c.t.at }) : j.step === "scene" ? fill(LINE.scene, { t: c.t.name }) : fill(LINE.show, { c: c.a.name }), () => { if (!here() || !job()) return null; const q = job().step === "show" ? corner() : c.t; return W(q.x, q.z); });
 }
 
 // ── a scene on the pavement: she's held, the lens stands where it's told ──
@@ -52,7 +52,7 @@ async function scene(fn, o = {}) {
     const ok = ctx.foot.script({
         get hand() { return !!sc.end && !!sc.step; }, handWord: "HOLD",
         update(dt, P, FF) { FF.pos.x += (sc.hx - FF.pos.x) * Math.min(1, dt * 7); FF.pos.z += (sc.hz - FF.pos.z) * Math.min(1, dt * 7); if (FF.vel) FF.vel.set(0, 0, 0); if (FF.lulu) { const L = FF.lulu; L.obj.position.set(FF.pos.x, 0.05, FF.pos.z); L.obj.rotation.y = sc.yaw; L.update(dt, sc.hers || {}); } if (sc.step) sc.step(dt, P); return sc.on; },
-        camera(dt) { const tall = ctx.camera.aspect < 1, s = sc.shot ? sc.shot(tall) : tall ? { side: 4.3, mid: 0.62, y: 1.55, ly: 1.0, fov: 50 } : { side: 2.9, mid: 0.75, y: 1.45, ly: 1.25, fov: 44 }, sx = nz * SIDE.s, sz = -nx * SIDE.s, mx = q.x + nx * s.mid, mz = q.z + nz * s.mid; from.set(mx + sx * s.side + nx * (s.fwd || 0), s.y, mz + sz * s.side + nz * (s.fwd || 0)); look.set(mx, s.ly, mz); ctx.cam.cinematic(from, look, dt, 3.2, s.fov); return true; },
+        camera(dt) { const tall = ctx.camera.aspect < 1, s = sc.shot ? sc.shot(tall) : tall ? { side: 4.4, mid: 0.62, y: 1.55, ly: 0.95, fov: 57 } : { side: 2.9, mid: 0.75, y: 1.45, ly: 1.25, fov: 44 }, sx = nz * SIDE.s, sz = -nx * SIDE.s, mx = q.x + nx * s.mid, mz = q.z + nz * s.mid; from.set(mx + sx * s.side + nx * (s.fwd || 0), s.y, mz + sz * s.side + nz * (s.fwd || 0)); look.set(mx, s.ly, mz); ctx.cam.cinematic(from, look, dt, 3.2, s.fov); return true; },
         abort() { sc.on = false; sc.cut = true; },
     });
     if (!ok) { V.busy = false; A.sc = null; return false; } SIDE.s = clearSide(q, nx, nz);
