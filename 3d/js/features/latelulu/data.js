@@ -24,7 +24,7 @@ export const L = {
     fall: ["My hat! …Oh no. OH NO.", "I'll just reach a LITTLE—"],
     saw: { raya: ["LADY IN THE WATER! Eleven-oh-nine! I'm writing it DOWN!", "One swan, no lady. One hat, floating. Eleven-ten."], murray: ["She went in like a PIANO! I saw the whole thing! There was a WHALE!", "It wore the hat, I swear to you. The WHALE wore the hat."], calm: ["Oh. Somebody fell in.", "…She waved. I waved."] },
     seal: ["A SEAL! In a HAIRBAND!", "Look at that. That seal's got sunglasses.", "Mommy— oh. No. Just a seal. A very blonde seal."],
-    under: ["Behind the beach hut. Nobody. Just me and a shopping bag.", "Cap. Raincoat. Mustache. Goodbye, Lulu. You were always late. Now it's official."],
+    under: ["Behind the beach hut. Nobody. Just me and a shopping bag.", "Hat. Raincoat. Mustache. Goodbye, Lulu. You were always late. Now it's official."],
     lou: ["Lou Lewis. From Scranton. I sell… things. To people. …Good day.", "My lip itches. My whole NAME itches."],
     // ── over the pickles ──
     door: "UP TO LOU'S ROOM", roomName: "Over the pickles", first: ["Zoltan: \"Thirty a night. Cash. No phone, no visitors, no pickles in the bed.\"", "It smells like a sandwich that gave up."],
@@ -50,7 +50,7 @@ export const L = {
     backHello: ["*looks up. Screams. Stamps the stapler. Screams again.*", "You're LATE! You're — you're the LATE — SIT DOWN!"], story: "Mr. Zweifel comes out of the back with a chair. \"Where WERE you?\"",
     stories: [["I was on the swan the whole time. It doesn't turn left", "…I know that swan. It doesn't."], ["A lady hit her head and thought she was a man from Scranton", "It's in the books. Page 612. It's always Scranton."], ["I fell asleep on the Q. You know the Q", "…*long silence* …I know the Q."]],
     storyOk: n => `He believes it. He hates it. ${c(n)} stays here, a finder's fee. "For finding you. We found you. Write that down."`, storyNo: ["The seal had a HAIRBAND, ma'am.", "It took me thirty years to be this happy."], give: ["You're giving it BACK? Nobody gives it back. We don't have a form. *Mr. Zweifel sits down on the floor.*", n => `He's crying. He says it's the ink. Here: ${c(n)}, for finding a missing person. You.`],
-    aliveOut: ["I'M ALIVE! I'M FINE! IT WAS A MUSTACHE!", "Hi. Hello. I'm back. I was… it's a long story, there's a swan in it."], aliveIma: "I told everybody you were at the dentist. For days. Nobody asked which tooth. Come eat.", fineEnd: "\"Oh! You were gone?\"", fineSay: "I was LATE! I was the LATE LULU! …Nobody? The swan?",
+    aliveOut: ["I'M ALIVE! I'M FINE! IT WAS A MUSTACHE!", "Hi. Hello. I'm back. I was… it's a long story, there's a swan in it."], aliveIma: "I told everybody you were at the dentist. For days. Nobody asked which tooth. Come eat.", fineEnd: "\"Oh, it's Lulu! Nice hat. …You were GONE? Since when?\" (By lunch Nebech has heard. A third of it goes back. Nobody's even mad.)", fineSay: "I was LATE! I was the LATE LULU! …Nobody? The swan?",
     jump: ["AAAH! …Oh. It's you. You LOOK well.", "*drops something* You! You're— I went to your EVENING!", "I cried at your evening. I want my tissues back.", "A ghost! …Ghosts don't ask what's on sale. It's her."],
 };
 /** The evening's speeches: who, what is said out loud, what she wants to shout. `if(s)` = only when it's true of her (s: the shared scrapbook's counters). */

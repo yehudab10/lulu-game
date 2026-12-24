@@ -12,6 +12,7 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { wear } from "../broadway/onstage.js";
+import { Bag } from "../broadway/kit.js";
 import { SWITCH, L, CHARGE } from "./data.js";
 import * as R from "./rules.js";
 
@@ -38,10 +39,12 @@ export const says = (t, s = 3.2) => { const p = her(); if (p && ctx.foot.say) ct
 export const letter = (from, msg, emoji = "🌊", color = "#455A64") => { try { if (ctx.phone && ctx.phone.inbox) ctx.phone.inbox.post({ thread: from === "IMA" ? undefined : from, from, msg, emoji, color, need: true }); } catch (e) { console.warn("[late] letter", e); } note("letter", { from, msg }); };
 
 // ── what Lou looks like: drawn on whichever Lulu is on screen, taken off again; never a piece of her closet ──
-/** Lou from Scranton: a mustard raincoat and a red cap from a hardware store. (A salesman, nobody's portrait.) */
-export const COAT = [["robe", "#E0A93B", "#B9852A"], ["sleeveL", "#E0A93B"], ["sleeveR", "#E0A93B"], ["cap", "#C62828"]];
+/** Lou from Scranton: a mustard raincoat and a denim bucket hat from a gas station. (A salesman, nobody's portrait.) */
+export const COAT = [["robe", "#E0A93B", "#B9852A"], ["sleeveL", "#E0A93B"], ["sleeveR", "#E0A93B"]];
 export const W = { on: new Map() };
-export function look(p, all = true) { if (!p || !p.limbs || !p.limbs.Body || W.on.has(p)) return; try { const off = [wear(p, COAT)]; if (all) off.push(tash(p)); W.on.set(p, () => off.forEach(f => f())); } catch (e) { console.warn("[late] look", e); W.on.set(p, () => { }); } }
+export function look(p, all = true) { if (!p || !p.limbs || !p.limbs.Body || W.on.has(p)) return; try { const off = [wear(p, COAT), cap(p)]; if (all) off.push(tash(p)); W.on.set(p, () => off.forEach(f => f())); } catch (e) { console.warn("[late] look", e); W.on.set(p, () => { }); } }
+/** …the denim bucket hat: over her hair and the sunglasses in it (a costume cap is made for a bald head) */
+export function cap(p) { const own = [], B = new Bag(), c = "#5B7F95", d = "#46667A"; B.cyl(c, 0, 1.78, -0.005, 0.292, 0.24, { r2: 0.232, seg: 20 }).ball(c, 0, 1.9, -0.005, 0.232, { sy: 0.3, half: 1, seg: 18 }).cyl(d, 0, 1.69, -0.005, 0.298, 0.05, { r2: 0.292, seg: 20 }).cyl(c, 0, 1.655, -0.005, 0.4, 0.05, { r2: 0.3, seg: 22 }); const m = B.mesh(x => { own.push(x); return x; }); m.userData.costume = true; p.limbs.Body.add(m); return () => { m.removeFromParent(); for (const x of own) x.dispose(); }; }
 /** …the mustache by itself, as straight as she got it */
 export function tash(p, k = S.tash) { const off = wear(p, [["tash", "#3B2314"]]), m = p.limbs.Body.children[p.limbs.Body.children.length - 1]; if (m && m.userData.costume) { m.userData.tash = true; tilt(m, k); } return off; }
 export function tilt(m, k) { const a = k * 0.55, cy = 1.5, x0 = k * 0.05; m.rotation.z = a; m.position.set(Math.sin(a) * cy + x0, cy - Math.cos(a) * cy - Math.abs(k) * 0.02, 0); }
@@ -76,7 +79,7 @@ on("interior:enter", e => { if (!live() || S.step || !(S.after > 0) || !e) retur
 // ── what's next: one line she can put away, a pin's name, a row in 📱 ──
 let el = null, shown = ""; const nextLine = () => (S.step && live() ? L.phone.wait[S.step] || "" : "");
 function chip() {
-    const t = !ctx.G || ctx.state === "title" ? "" : nextLine(); if (t === shown && (!t || (el && el.isConnected))) return; shown = t; if (!t) { if (el) { el.textContent = ""; el.classList.add("empty"); el.style.display = "none"; } return; }
+    const t = !ctx.G || ctx.state === "title" || ctx.state === "interior" ? "" : nextLine(); if (t === shown && (!t || (el && el.isConnected))) return; shown = t; if (!t) { if (el) { el.textContent = ""; el.classList.add("empty"); el.style.display = "none"; } return; }
     if (!el || !el.isConnected) { const at = document.getElementById("slot-center") || document.getElementById("slot-left"); if (!at) return; el = document.createElement("div"); el.className = "day-chip late-chip"; at.append(el); H.objective(el, { prio: H.OBJ.errand, id: "late", icon: "🌊", away: { stamp: () => S.step + S.night } }); } el.style.display = ""; el.classList.remove("empty"); el.textContent = `🌊 ${t}`;
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

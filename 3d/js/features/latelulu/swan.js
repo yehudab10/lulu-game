@@ -75,7 +75,7 @@ function tick(dt, P, me, F) {
     }
     if (s.ph === "seen") {
         s.boat.rotation.z = 0.62 * Math.exp(-s.pt * 2) * Math.cos(s.pt * 5); s.boat.position.y = bob; if (!s.good) { if (s.pt > 1.4) { o.visible = true; hush(false); s.hat.removeFromParent(); s.hat = null; s.ph = "out"; s.pt = 0; splash(s.x, s.z, 8, 0.5); says(pick(L.unseen), 3); note("unseen", {}); } return true; }
-        if (s.pt > (s.force.auto ? 1.5 : 6.4) || (s.pt > 1.5 && act)) { s.ph = "swim"; s.pt = 0; s.air = 1; s.under = true; s.sx = s.x; s.sz = s.z; S.witness = s.who; noticed(R.N.witness[s.who], "witness"); s.dist = Math.hypot(s.x - SHORE.x, s.z - SHORE.z); if (s.dist > 42) { const k = 42 / s.dist; s.x = SHORE.x + (s.x - SHORE.x) * k; s.z = SHORE.z + (s.z - SHORE.z) * k; } o.visible = true; s.eye = 0; }
+        if (s.pt > (s.force.auto ? 1.5 : 6.4) || (s.pt > 1.5 && act)) { s.ph = "swim"; s.pt = 0; s.air = 1; s.under = true; s.sx = s.x; s.sz = s.z; S.witness = s.who; noticed(R.N.witness[s.who], "witness"); s.dist = Math.hypot(s.x - SHORE.x, s.z - SHORE.z); if (s.dist > 42) { const k = 42 / s.dist; s.x = SHORE.x + (s.x - SHORE.x) * k; s.z = SHORE.z + (s.z - SHORE.z) * k; } o.visible = true; s.eye = 0; s.boat.position.set(s.x + 9, 0, s.z + 13); if (s.hat) s.hat.position.set(s.x + 4.5, 0.12, s.z + 9); }
         return true;
     }
     if (s.ph === "swim") {
@@ -100,7 +100,7 @@ function camera(dt) {
     else if (s.ph === "seen") { const a = Math.atan2(s.x - q.x, s.z - q.z); W(q.x + Math.sin(a) * 3.6 + Math.cos(a) * 1.5, q.y + 1.75, q.z + Math.cos(a) * 3.6 - Math.sin(a) * 1.5, V); W(q.x, q.y + 1.25, q.z, Q); fov = tall ? 50 : 40; }
     else if (s.ph === "swim") { const d = tall ? 7.5 : 6.4; W(s.x - sn * d, tall ? 3.6 : 2.9, s.z - cs * d, V); W(s.x + sn * 5, 0.7, s.z + cs * 5, Q); }
     else { W(HUT.x + 0.9, 1.5, HUT.z + 2.1 + (tall ? 3.9 : 3.3), V); W(HUT.x, tall ? 1.05 : 1.2, HUT.z + 2.1, Q); fov = tall ? 48 : 40; }
-    if (!s.c) { s.c = V.clone(); s.l = Q.clone(); } else { const cut = s.cutPh !== s.ph + (s.ph === "seen" && s.pt >= 0.35); const k = cut && (s.ph === "seen" || s.ph === "pier") ? 1 : 1 - Math.exp(-dt * 3); s.c.lerp(V, k); s.l.lerp(Q, k); } s.cutPh = s.ph + (s.ph === "seen" && s.pt >= 0.35); cam.position.copy(s.c); cam.up.set(0, 1, 0); cam.lookAt(s.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
+    if (!s.c) { s.c = V.clone(); s.l = Q.clone(); } else { const cut = s.cutPh !== s.ph + (s.ph === "seen" && s.pt >= 0.35); const k = cut && (s.ph === "seen" || s.ph === "pier" || s.ph === "swim") ? 1 : 1 - Math.exp(-dt * 3); s.c.lerp(V, k); s.l.lerp(Q, k); } s.cutPh = s.ph + (s.ph === "seen" && s.pt >= 0.35); cam.position.copy(s.c); cam.up.set(0, 1, 0); cam.lookAt(s.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
 }
 function over(me, F, how) {
     const s = SW; if (!s.on) return; s.on = false; s.last = { how, who: s.who, seals: s.seals, ph: s.ph }; s.free(); hush(false); me.obj.visible = true; me.obj.rotation.set(0, Math.PI, 0); s.b2 = s.b3 = s.b4 = s.caught = false; s.hat = null; s.straw = null; s.wet = null; s.near = null; note("swanOver", s.last);

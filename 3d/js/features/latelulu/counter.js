@@ -8,7 +8,7 @@ import { FEIN } from "../insure/data.js";
 import { wear } from "../broadway/onstage.js";
 import { L, ZW, CHARGE } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, step, back, pick, roll, note, gone } from "./index.js";
+import { S, live, holy, step, back, pick, roll, note, gone, hush } from "./index.js";
 import { emit } from "../../core/ctx.js";
 
 const O = rt => ({ emoji: FEIN.emoji, color: FEIN.color, person: rt.byId[FEIN.id] }), fein = (rt, t) => rt.say(FEIN.name, t, O(rt)), fmt = n => `${Math.round(n).toLocaleString("en-US")} 💰`;
@@ -35,7 +35,10 @@ async function cheque(rt) {
     S.pays = T.pays; step("rich"); saveSoon(); wallet.add(T.pays); H.setCoins(wallet.coins); sfx.fanfare ? sfx.fanfare() : sfx.coin(); H.toast(`+${fmt(T.pays)}`, "gold"); emit("late:paid", { n: T.pays }); note("paid", { n: T.pays });
 }
 async function comeBack(rt) {
-    if (!gone()) return; const o = O(rt); if (rt.byId[FEIN.id]) rt.byId[FEIN.id].p.act("panic"); for (const t of L.backHello) { await fein(rt, t); if (rt.disposed) return; } zweifel(rt); await fein(rt, L.story); if (rt.disposed) return; const pays = S.pays;
+    if (!gone()) return; hush(true); try { await inPerson(rt); } finally { hush(false); }
+}
+async function inPerson(rt) {
+    const o = O(rt); if (rt.byId[FEIN.id]) rt.byId[FEIN.id].p.act("panic"); for (const t of L.backHello) { await fein(rt, t); if (rt.disposed) return; } zweifel(rt); await fein(rt, L.story); if (rt.disposed) return; const pays = S.pays;
     const i = await rt.choose(ZW.name, "Well?", L.stories.map(s => s[0]).concat(L.caseRows.give.replace("Go to window 2 and g", "G"), "‹ Lou again. Wrong window"), { emoji: ZW.emoji, color: ZW.color, person: zweifel(rt) }); if (rt.disposed || i < 0 || i > 3) return;
     if (i === 3) { await fein(rt, L.give[0]); const n = back("give", R.costs.give(pays)); await fein(rt, L.give[1](pays - n)); try { if (ctx.react && ctx.react.did) ctx.react.did("late:give", { trusted: 2 }, ["gold"], "trade"); } catch (e) { /* no react */ } return; }
     await zsay(rt, L.stories[i][1]); if (rt.disposed) return; const p = R.provesBack(S.sus);

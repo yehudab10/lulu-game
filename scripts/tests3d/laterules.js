@@ -8,8 +8,9 @@ module.exports = {
     let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, T = {};
     for (const w of ["careful", "careless", "greedy"]) for (const tier of [0, 1, 2]) { let sum = 0, win = 0; for (let i = 0; i < 6000; i++) { const v = R.play(w, tier, rnd); sum += v; if (v > 0) win++; } T[w + tier] = [Math.round(sum / 6000), +(win / 6000).toFixed(2)]; }
     console.log(`      📏 one life policy, the mean and how often she keeps it: ${Object.entries(T).map(([k, v]) => `${k} ${v[0]} (${v[1]})`).join(" · ")}`);
-    t.check("careful keeps most of it: over two thirds of the policy on average, four times in five or more", [0, 1, 2].every(k => T["careful" + k][0] > R.TIERS[k].pays * 0.62 && T["careful" + k][1] > 0.78), JSON.stringify(T));
+    t.check("careful keeps most of it: over six tenths of the policy on average, about four times in five or more", [0, 1, 2].every(k => T["careful" + k][0] > R.TIERS[k].pays * 0.62 && T["careful" + k][1] > 0.78), JSON.stringify(T));
     t.check("careless: less, and less often; greedy: caught more often than not", [0, 1, 2].every(k => T["careless" + k][0] < T["careful" + k][0] && T["greedy" + k][1] < T["careless" + k][1]) && T.greedy2[1] < 0.35);
+    t.check("…and greedy loses on average, at every size", [0, 1, 2].every(k => T["greedy" + k][0] < 0), JSON.stringify(T));
     t.check("within what was agreed: 25,000 to 60,000", R.TIERS[0].pays === 25000 && R.TIERS[2].pays === 60000);
     t.check("\"I'm alive!\" is a price in coins with a roof on it, and free for a poor girl", R.costs.alive(50, 0, false) === 0 && R.costs.alive(1000, 0, false) === 80 && R.costs.alive(1e6, 0, false) === 600 && R.costs.alive(1e6, 40000, true) === 12000);
     t.check("giving it back leaves her a thousand; coming back with a story costs a tenth; caught costs all of it and a tenth", R.costs.give(40000) === 39000 && R.costs.story(40000) === 4000 && R.costs.caught(40000) === 44000);
