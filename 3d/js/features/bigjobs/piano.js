@@ -4,7 +4,7 @@
 import { ctx } from "../../core/ctx.js";
 import { choose } from "../../core/dialog.js";
 import { PIANO as D, JOBS, STAIRS } from "./data.js";
-import { S, wallet, saveSoon, at, inTown, me, dist, onFoot, heSays, herSay, tell, ask, line, pin, pick, askOf, roll, note as log } from "./state.js";
+import { S, wallet, saveSoon, at, inTown, me, dist, onFoot, text, heSays, herSay, tell, ask, line, pin, pick, askOf, roll, note as log } from "./state.js";
 import { Actor, spot, actors } from "./street.js";
 import * as Tow from "./tow.js";
 import { note, crash } from "./music.js";
@@ -43,10 +43,22 @@ export function clear() { for (const k of ["yossel", "fishel", "boss"]) if (P[k]
 
 /** Is she (or the trailer) by the stairs? */
 const atDoor = r => { const d = door(); if (!d) return false; const p = ctx.foot && ctx.foot.active ? me() : ctx.car && ctx.car.pos; return !!p && dist(p, d.x, d.z) < r; };
+/** How far it was really TOWED. A fresh start puts her at her own door with the car, a coach or a helicopter brings her there too: the trailer stood in her
+ *  driveway in perfect tune, five miles for nothing. Less than FAR and suddenly in Midwood → it's still with Yossel, straps and all. */
+export const FAR = 3000;
+export function rolled(j, x, z, d = door()) {
+    if (!(Math.abs(x) < 1e8)) return true;          // (the trailer isn't put behind the car yet)
+    if (!j.p) { j.p = [x, z]; j.far = j.far || FAR; return true; }      // (a job from before this was counted)
+    const m = Math.hypot(x - j.p[0], z - j.p[1]);
+    if (m > 250 && !d) return true;                // (Midwood isn't there yet: ask again)
+    if (m > 250 && Math.hypot(x - d.x, z - d.z) < 900 && (j.far || 0) < FAR) { j.step = "load"; j.p = null; j.far = 0; saveSoon(); return false; }
+    if (m <= 250) j.far = (j.far || 0) + m; j.p = [Math.round(x), Math.round(z)]; if ((j.pt = ((j.pt | 0) + 1) % 20) === 0) saveSoon(); return true;
+}
 export function tick(dt) {
     const j = job(); if (!j) return clear(); people(j);
+    if (j.step === "tow" && Tow.T.g && !rolled(j, Tow.T.x, Tow.T.z)) { log("back", {}); text(D.yossel.name, "🧢", D.yossel.back, "#F9A825"); return; }
     if (/^(go|load|hitch)$/.test(j.step)) { const k = kerb(); if (k) { if (!Tow.T.g || Math.hypot(Tow.T.x - k.x, Tow.T.z - k.z) > 0.1) Tow.put(k.x, k.z, k.h); Tow.look(); if (j.step === "go" && me() && dist(me(), k.x, k.z) < 16) { j.step = "load"; saveSoon(); if (P.yossel) P.yossel.say(D.yossel.hi, 5); } } else if (Tow.T.g) Tow.drop(); }
-    if (j.step === "go" || j.step === "load") { pin({ name: D.from.name, town: "lakewood", local: D.from.near }); line(j.step === "go" ? D.line.go : D.line.load(Tow.straps()), "🎹"); }
+    if (j.step === "go" || j.step === "load") { pin({ name: D.from.name, town: "lakewood", local: D.from.near }); line(j.step === "go" ? D.line.go : j.tied.every(Boolean) ? D.line.hitch : D.line.load(Tow.straps()), "🎹"); }
     else if (j.step === "tow" || j.step === "up") { pin({ name: "The stairs, Avenue M", town: D.door.town, local: D.door.local }); line(j.step === "tow" ? D.line.tow : D.line.up, "🎹"); }
     if (P.fishel && P.fishel.p && !P.hey && me() && dist(me(), P.fishel.at.x, P.fishel.at.z) < 12) { P.hey = true; P.fishel.say(D.fishel.call, 4); }
 }
@@ -57,7 +69,7 @@ async function yossel() {
     const j = job(); if (!j || !P.yossel) return; const w = Object.assign({}, nephew, { p: P.yossel.p }), n = Tow.straps(), left = 4 - n;
     const i = await ask(w, D.yossel.hitch(n), left ? D.yossel.hitchOpts : D.yossel.hitchOpts.slice(0, 1).concat(["Not yet"])); if (i !== 0) return;
     const c = ctx.foot.parkedCar; if (!c || dist(c, Tow.T.x, Tow.T.z) > 70) return tell(w, D.yossel.noCar);
-    j.step = "tow"; saveSoon(); log("hitch", { n }); note(0, 1, 0.1); setTimeout(() => note(1, 1, 0.1), 350); await tell(w, D.yossel.go);
+    j.step = "tow"; j.p = [Tow.T.x, Tow.T.z]; j.far = 0; saveSoon(); log("hitch", { n }); note(0, 1, 0.1); setTimeout(() => note(1, 1, 0.1), 350); await tell(w, D.yossel.go);
 }
 async function fishel() {
     const j = job(), f = D.fishel, a = P.fishel; if (!j || !a) return; const w = { name: f.name, emoji: f.emoji, color: f.color, p: a.p }, n = CROOKED.piano.cost, i = await ask(w, f.ask, f.opts(n));

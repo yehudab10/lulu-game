@@ -73,7 +73,7 @@ export function line(t, icon = "💼", go = null) {
     chip.dataset.t = t; chip.dataset.i = icon; chip.textContent = t; chip.classList.toggle("hidden", !t);
     H.objective(chip, { prio: H.OBJ.errand + 2, id: "bigjob", icon, badge: false, label: t, at: go || (() => null) });
 }
-const PIN = "bigjob:here";
+export const PIN = "bigjob:here";
 /** Where that is: a pin on the Map, and the way there (📍). def = { town, local | spot, name } | null */
 export function pin(def, ping = true) {
     if (!ctx.pins || !ctx.pins.add) return;

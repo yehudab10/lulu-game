@@ -26,7 +26,7 @@ export function work(rt) {
     if (R.jobsOf(r).includes("junk") && !fix) junk(rt, d, r);
     if (has("wall") && (!fix || d.fix.job === "wall")) wall(rt, d, r, fix);
     if (has("leak") && (!fix || d.fix.job === "leak")) leak(rt, d, r, L);
-    if (has("lights") && !fix) d.hot({ id: "wrWires", x: -2.05, z: -1.8, r: 0.75, enabled: () => r.ways.lights !== "steady" && !d.carry, label: "Open the box with the wires", action: () => wires(rt, d, r) });
+    if (has("lights") && !fix) d.hot({ id: "wrWires", x: -2.05, z: -1.8, r: 0.75, enabled: () => r.ways.lights !== "steady" && !d.carry, label: () => (r.paidWire ? "Open the box with the wires" : `Open the box with the wires · ${COST.wire} 💰`), action: () => wires(rt, d, r) });
     if (has("pigeon") && !fix) pigeon(rt, d, r);
 }
 

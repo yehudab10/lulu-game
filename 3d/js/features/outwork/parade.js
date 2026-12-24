@@ -23,6 +23,7 @@ import { CAST, tell, ask } from "./street.js";
 
 export const ROUTE = { town: "midwood", street: "Avenue K", a0: -150, len: 296 }, BAND = 11.5, CARGAP = 8.2;
 export const PR = { on: null, force: {} };
+ctx.addActivity("parade", () => !!PR.on);
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), low = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 /** Her cars that can come: not the ones the law has. */
 export const cars = () => PR.force.cars || (inv.ownedSkins || []).filter(k => SKINS[k] && !(ctx.cars && ctx.cars.where && (ctx.cars.where(k) || {}).kind === "impound"));
