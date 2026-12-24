@@ -36,6 +36,14 @@ export const AT = {
 export const RUCHIE_TEXT = { from: "DODAH RUCHIE", emoji: "💜", color: "#6A1B9A",
     first: "Motek, you LANDED! Go find Moti with the orange flag on Zion Square — free walking tour (he says free). Then come up to me on Shivtei Israel, I have a little list for the shuk 🧺",
     again: "You're back in Jerusalem and you didn't call?! Come up, I have a new list. Also soup." };
+// …and her number, in 📞 Contacts while she's in the city (list.js › the contact)
+export const RUCHIE_CALL = { tag: "third floor, no elevator, soup",
+    shabbos: "It rings and rings. It's Shabbos. Just knock.",
+    left: left => `You still need ${left}. What are you calling me for? Call a cucumber!`,
+    bring: "You got all of it? So why are you on the phone? Bring it up before it wilts!",
+    open: "The shuk's open, I can hear the shouting from here. Come up, I have a little list.",
+    shut: "The shuk's shut now. I'm not. Come up, eat something.",
+    go: "Show me her door" };
 export const LULU_FIRST = ["Jerusalem! Okay. A tour, Ruchie's list, a sabich… I have a whole day here.", "📱 says there's a lot to do. I'm doing ALL of it."];
 
 // ── 🚩 the walking tour: Moti (the town's guide at Zion Square — towns/jerusalem-lines.js PEOPLE.guide) ──

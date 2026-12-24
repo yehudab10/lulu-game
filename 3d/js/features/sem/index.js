@@ -246,7 +246,7 @@ ctx.sem = {
     debug: { S: SM.S, SM, V, CB, RM, MAIN, DORM, LOG: SM.LOG, SWITCH, semMainDef, semDormDef, inCampus,
         talk: id => talkAt(spots().talk.find(t => t.id === id)), doorPos, talkPos,
         /** Local → world (tests). */ W,
-        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", ruchie: 0 }); } },
+        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", onDay: "", ruchie: 0 }); } },
 };
 if (ctx.TEST) window.__sem = ctx.sem;
 // (the town data names this feature's bed: tests read it from there)
