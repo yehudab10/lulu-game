@@ -19,7 +19,7 @@
 export const NOTES = [
     // ── 2026-12-24 ──
     { id: "where-is-everybody", date: "2026-12-24", kind: "small", emoji: "🔎", title: "Where is everybody?",
-      text: "There's a free parking spot on Avenue J and nobody trusts it. The neighbors have theories. And a man from Cleveland really just wants a bagel." },
+      text: "There's a free parking spot on Avenue J and nobody trusts it. The neighbors have theories. And a man from Cleveland just wants a bagel." },
     { id: "laptop-along", date: "2026-12-24", kind: "small", emoji: "💻", title: "Take your laptop along", where: "dreidel",
         text: "It opens on a bench, or on the hood of your car. Don't drive off with it there. And Kumquat makes computers now, with one button." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",
