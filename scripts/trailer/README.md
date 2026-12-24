@@ -23,7 +23,8 @@ python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <w
 
 - `TRAILER_WORK` = where takes go (default `.trailer-work/`, ignored by git). Frames are deleted once a take is encoded.
 - **The game changed?** Film that shot again (`film.js <shot> wide`), then `build.py`. A new trailer = new rows in `shots.js` + a new list in `edit.js`.
-- Three cuts: `wide` (58 s), `story` (the same cut from the upright takes; also writes a small copy for WhatsApp) and `tall` (30 s, upright). Titles for the
-  last two: `titles.js tall`.
+- The cuts (`build.py <cut>`): film one `wide` · `story` (upright) · `tall` (30 s) — film two `slow` · `slowup` — film three `nobody` · `nobodyup`. The upright long ones
+  also write a small copy for WhatsApp. Titles: `titles.js wide` and `titles.js tall`. The wide cuts need the wide takes, the others the tall ones.
+- A cut may be a `pane` (a 4:3 window on a page; the take is shot for its middle: `PANE` in shots.js), `burst` (the window opens), `hit` / `bed` (the song an octave down).
 - Every speech bubble is a line the game says itself. All other lines are hushed (`window.__talk` lets one through).
 - `?enable=all` is not enough for some features: the rig names every one.

@@ -1,68 +1,55 @@
-# "She went out for milk": the trailer (version 2)
+# Three films for Lulu's Road Trip 2.0
 
-**The idea.** Ima sends Lulu out for milk. Everything else happens. Ima keeps texting, calmly, over worse and worse trouble. She comes home with a
-gold car and a tiara. No milk.
+The footage is the real game, filmed frame by frame. The speech bubbles, the voices and the sound effects are the game's own. Titles, captions, Ima's text cards and the
+end card are laid over it in the edit. Ima's voice is in none of them. Every film ends with the same words: **Download it on the App Store today · or visit
+lulu.boats on a computer** (post them once the app is really there).
 
-The footage is the real game, filmed frame by frame. The speech bubbles, the voices and the sound effects are the game's own. The words in capitals, Ima's
-text cards and the end card are laid over it in the edit. Ima's voice is in none of the films.
-
-## The files
-
-| file | what | shape |
+| file | film | shape |
 |---|---|---|
-| `lulu-trailer-wide.mp4` | the whole story | 1920 × 1080, 58 s |
-| `lulu-trailer-story.mp4` | the whole story, filmed again upright | 1080 × 1920, 58 s |
-| `lulu-trailer-story-whatsapp.mp4` | the same film, small, **for a WhatsApp status** | 720 × 1280, 58 s, under 16 MB |
-| `lulu-trailer-tall.mp4` | the short one, upright | 1080 × 1920, 30 s |
-| `lulu-trailer-still.png` | the picture for it | 1920 × 1080 |
+| `lulu-trailer-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` · `-tall.mp4` | **Five minutes** | wide · upright · upright, small, **for a WhatsApp status** · the short one, 30 s |
+| `lulu-slow-game-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The slow game** | wide · upright · **WhatsApp** |
+| `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
+| `lulu-trailer-still.png` | a picture (from the first version of film one) | 1920 × 1080 |
 
-## The whole story (wide and upright, the same cut)
+WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
 
-| # | seconds | place + light | what we see | words |
-|---|---|---|---|---|
-| 1 | 0.0–4.1 | over Midwood, golden hour | Lulu flies the helicopter. The captain covers his eyes. | text from Ima: "Lulu, it's your mother." · **SHE WENT OUT FOR MILK.** |
-| 2 | 4.1–8.7 | E 34th St, night | Ima at the door. No music. | *LAST NIGHT* · bubble: "Nothing good happens after midnight. Bring back milk." |
-| 3 | 8.7–11.5 | the driveway, night | The pink car pulls out. The band: single hits. | text: "Drive carefully, sweetheart." |
-| 4 | 11.5–12.9 | the highway, rain, lightning | She's on her way. | |
-| 5 | 12.9–14.3 | black | | **FOUR MINUTES LATER** |
-| 6 | 14.3–17.0 | the highway, noon | Police behind her. | police, aloud: "Pink convertible, pull over. Now." |
-| 7 | 17.0–18.4 | the same, with the game's own screen | Her stars, her speed | |
-| 8 | 18.4–21.2 | the highway | They throw a net over the car. | bubble: "A NET?! Who am I, a FISH?!" |
-| 9 | 21.2–24.6 | the pizza shop, evening | Silver lid, one french fry, people at the window. | text: "Did you eat something today?" |
-| 10 | 24.6–27.4 | a gala in her honor | A brawl behind her. | the sign: AN EVENING FOR LULU (and left socks) |
-| 11 | 27.4–30.2 | Times Square, night, snow | The camera climbs away from her. | text: "Are you wearing a sweater?" |
-| 12 | 30.2–32.9 | Coney Island, sunset | The coaster's drop, hands up | |
-| 13 | 32.9–35.0 | the bunker | A wall of canned kugel | bubble: "It's a hole. I bought a hole. …It's MY hole." |
-| 14 | 35.0–36.4 | Broadway | She's in the line, confetti | |
-| 15 | 36.4–39.1 | the Q over the bridge · the farm · a gold car under balloons | three quick ones | |
-| 16 | 39.1–41.9 | the sea off Coney Island, sunset | The yacht. The camera has to keep going back. | **STILL NO MILK.** |
-| 17 | 41.9–44.3 | at the wheel | The music stops dead. She blows the horn: every gull on the rail takes off, the captain's hands go up. | |
-| 18 | 44.3–46.3 | home, dawn, snow | A gold car in the driveway. She walks up to the door. | |
-| 19 | 46.3–48.7 | the doorway | Ima | bubble: "I'm not worried. I'm just asking." |
-| 20 | 48.7–52.1 | the walk | A tiara. She shrugs. | **SHE FORGOT THE MILK.** |
-| 21 | 52.1–58.0 | the bridge, sunset | The car drives off into the evening. | **LULU'S ROAD TRIP 2.0 · Download it on the App Store today · or visit lulu.boats on a computer** · text: "Call your mother." |
+## 1 · Five minutes
 
-## The short one (30 s)
+She said five minutes. Ima keeps texting, calmly, over worse and worse trouble.
 
-Helicopter · Ima at the door · FOUR MINUTES LATER · the net · one french fry · the gala · the coaster · Broadway · the yacht · the horn · Ima in the doorway ·
-the shrug · the name and where to get it.
+Helicopter, the captain covers his eyes: **SHE SAID FIVE MINUTES.** · *LAST NIGHT*, Ima at the door: "Nothing good happens after midnight." · the driveway ("Drive carefully,
+sweetheart.") · rain · **FOUR MINUTES LATER** · police behind her · the net ("Who am I, a FISH?!") · one french fry ("Did you eat something today?") · the brawl at the gala ·
+Times Square in the snow ("Are you wearing a sweater?") · the coaster · the bunker · Broadway · the Q · the farm · **the flying Roadster, up and over the traffic** · the yacht:
+**ONE MORE MINUTE.** · the horn, the gulls · home at dawn in the snow · Ima: "I'm not worried. I'm just asking." · a tiara, a shrug: **OKAY. SIX MINUTES.** · the name · "Call your mother."
+
+## 2 · The slow game
+
+It pretends to be a small, sleepy driving game in a small picture on a beige page, with elevator music.
+
+- "A relaxing driving game." An empty road, 25 miles an hour. · "Obey the speed limit." A ten-meter pickle in sunglasses goes by. Nobody says anything. · "Collect coins." One coin. ·
+  "That's it. That's the game." Behind a truck. The tune stops.
+- **BOOM.** The picture bursts open, the pink car is a white one, and it goes UP, over the truck and everybody else.
+- Then everything, on the beat, and the polite captions come back wrong: "Obey the speed limit." (eight police cars) · the coaster · "Collect coins." (out of the bank with a bag) ·
+  Times Square · "Help your neighbors." (a couch, the man still on it) · Broadway · "A relaxing driving game." (the brawl) · a breath in the bunker · "Enjoy the music." (a piano falls) ·
+  the Q · the farm · the helicopter · the yacht · "Stay in your lane." (over the roofs)
+- Back to the small quiet picture. 25 miles an hour, eight police cars behind her, also at 25. "Obey the speed limit."
+
+## 3 · The game nobody asked for
+
+A very serious crime trailer. It never winks.
+
+Night, rain, sirens · **YOU KNOW THAT GAME.** *With the cars. And the crime.* · the bank · **THIS IS THAT.** · **BUT JEWISH.** · Don Zalman, behind the counter: "The herring's fresh. Everything
+else, we don't discuss." · **SHE ANSWERS TO NOBODY.** · Ima, by text: "Did you eat?" · **STEAL ANYTHING.** · the pickle shop's sign: "CLOSED — even pickles keep Shabbos" · **FACE JUSTICE.** · the judge:
+"A case like THIS in MY court?!" · Bubbe, from the gallery: "She didn't EAT today! Mercy!" · **NO RULES.** *(some rules.)* · Ima's minivan with the police behind it, pickles, the piano, the
+coaster, the Roadster · **THE GAME NOBODY ASKED FOR.** *We made it anyway.* · **NOT FOR KIDS.** *Your mother will also have questions.*
 
 ## Music and sound
 
-- **"Left Lane Getaway"**, the game's own chase music (`3d/assets/music/chase.mp3`). 173.7 beats a minute; every cut in the middle of the film falls on the first
-  beat of a bar. Its four stop-and-go hits carry the driveway, its dead stop makes room for the ship's horn, its own last note is under the name.
-- **Voices**: one recorded line, the police (`3d/assets/voice/lines.mp3`).
-- **Effects**: what the game itself played while each shot was filmed, and its own message sound under each of Ima's texts.
-- About −14 LUFS, no clipping. The horn is no louder than the music around it.
+- **"Left Lane Getaway"**, the game's own chase music (`3d/assets/music/chase.mp3`), 173.7 beats a minute, cut on the beat. In film three its hits are played an octave down for the dark half.
+- **"Now Serving 37"**, the game's own hold music (`office.mp3`), out of a very small speaker: the slow game's tune.
+- **Voices**: one recorded line in film one, the police (`3d/assets/voice/lines.mp3`). Everything else is what the game played while each shot was filmed, and its message sound under Ima's texts.
+- About −14 LUFS, no clipping. The slow game's quiet start is under 12 dB quieter than the BOOM. No more than three flashes a second anywhere.
 
-## Upright
-
-Words and faces stay out of the top 14 % and the bottom 18 %, where a phone puts its own buttons.
-
-## Before it is posted
-
-The end card says the App Store. Post it once the app is really there.
-
-## Making it again
+## Making them again
 
 `scripts/trailer/README.md`. The shots are data: when the game changes, one shot can be filmed again and the film rebuilt.
