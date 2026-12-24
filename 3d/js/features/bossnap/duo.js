@@ -28,13 +28,15 @@ export const arm = (a, i) => [int(a[i], -200, 200) / 100, int(a[i + 1], 0, 300) 
 export function show(N) { const T = N && N.task, a = N ? ["", N.co, 0, T ? KINDS.indexOf(T.kind) : 0, T ? T.i : 0, N.A ? cm(N.A.u) : 0, N.A ? cm(N.A.v) : 0, N.B ? cm(N.B.u) : 0, N.B ? cm(N.B.v) : 0, 0, 0, 0, 0, 0, mode(N)] : null, s = JSON.stringify(a); if (s === D.shown) return; D.shown = s; try { P().setX("bn", a); } catch (e) { /* left */ } }
 /** Every frame of the scene, from play.js. N: its state. */
 export function tick(N, dt) {
-    const d = D.on; if (!d) return; if (!d.gone) { if (theirs()) D.dead = 0; else if ((D.dead += dt) > (d.met ? 5 : 20)) { d.gone = true; try { P().setX(d.role === "arms" ? "bn" : "bv", null); } catch (e) { /* left */ } H.toast(L.duo.gone(name(d.uid)), ""); return; } if (theirs()) d.met = true; }
+    const d = D.on; if (!d || d.settled) return; if (!d.gone) { if (theirs()) D.dead = 0; else if ((D.dead += dt) > (d.met ? 5 : 20)) { d.gone = true; try { P().setX(d.role === "arms" ? "bn" : "bv", null); } catch (e) { /* left */ } H.toast(L.duo.gone(name(d.uid)), ""); return; } if (theirs()) d.met = true; }
     if ((D.t -= dt) > 0) return; D.t = 0.1; const c = v => Math.round(v * 100), T = N.task;
     const a = d.role === "arms" ? [d.uid, d.co, d.step, T ? KINDS.indexOf(T.kind) : 0, T ? T.i : 0, N.A ? c(N.A.u) : 0, N.A ? c(N.A.v) : 0, N.B ? c(N.B.u) : 0, N.B ? c(N.B.v) : 0, N.doubt, N.snores | 0, c(N.a.a), N.a.fell | 0, d.done, mode(N)] : [d.uid, d.co, d.step, d.coughs, d.nods, c(d.push), d.says];
     const s = JSON.stringify(a); if (s !== D.sent) { D.sent = s; try { if (d.role === "arms") P().setX("bn", a); else P().setX("bv", a); } catch (e) { /* left */ } }
 }
 export function begin(role, uid, co) { D.dead = 0; D.sent = ""; D.t = 0; return (D.on = { role, uid, co, step: 0, done: 0, coughs: 0, nods: 0, push: 0, says: "", gone: false, met: false }); }
 export function end() { if (!D.on) return; D.on = null; D.ask = null; D.sent = ""; try { P().setX("bn", null); P().setX("bv", null); } catch (e) { /* left */ } }
+/** Down in the lobby, both of them: from here on it was the two of them, however long one of them reads. */
+export function settle() { if (D.on && D.on.met && !D.on.gone) D.on.settled = true; }
 /** The one who's alone again does it all. */
 export const both = () => !D.on || D.on.gone;
 export const isRole = r => !D.on || D.on.gone || D.on.role === r;

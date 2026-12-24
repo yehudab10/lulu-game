@@ -158,7 +158,7 @@ export async function play(rt, co, { S, finish, duo = null }) {
         } finally { unhand(); }
         if (rt.disposed) return "";
         if (caught()) { how = "caught"; for (const l of L.caught) await rt.say(B.guests[1][0], l, { emoji: "💼", color: "#455A64", person: N.guests[1].p }); }
-        else { await rt.say(B.guests[2][0], pick(L.done), { emoji: "💼", color: "#455A64", person: N.guests[2].p }); await rt.say(B.guests[0][0], L.lift(B.sir), { emoji: "💼", color: "#455A64", person: N.guests[0].p }); await across(rt, co, p, F); if (rt.disposed) return ""; await lift(rt, co, p, F, make, junk); how = R.verdict(N.doubt); if (how === "caught") how = "fine"; }
+        else { await rt.say(B.guests[2][0], pick(L.done), { emoji: "💼", color: "#455A64", person: N.guests[2].p }); await rt.say(B.guests[0][0], L.lift(B.sir), { emoji: "💼", color: "#455A64", person: N.guests[0].p }); await across(rt, co, p, F); if (rt.disposed) return ""; await lift(rt, co, p, F, make, junk); DUO.settle(); how = R.verdict(N.doubt); if (how === "caught") how = "fine"; }
         if (rt.disposed) return "";
         // back in the big chair, and up
         N.mode = "chair"; const C = AT.corner; p.obj.position.set(C.x, SEAT_Y, C.z); p.obj.rotation.set(0, C.ry, 0); st.rec.pose = { sit: true }; me.position.set(3.6, 0, 4.0); me.rotation.y = 0.45; for (const f of off.splice(0)) f(); if (A) { A.busy = true; A.rec.p.obj.position.set(2.75, 0, 3.7); A.rec.p.obj.rotation.y = 0.9; A.rec.pose = {}; }
@@ -185,7 +185,7 @@ const PLANT = () => { const K = new Kit(); for (let j = 0; j < 11; j++) { const 
 // ── 🙌 past reception, with whoever's there ──
 async function across(rt, co, p, F) {
     await meet(rt); if (rt.disposed || !CARRY.stand(rt, co) || CARRY.C.h.over) return; const q = CARRY.pathAt(0), me = rt.lulu.obj, side = DUO.D.on && DUO.D.on.role === "voice" ? 0.6 : -0.6; for (const g of N.guests) g.p.obj.visible = false; N.up = N.tip = 0; N.mode = "out"; N.seat.visible = true; me.position.set(q.x + side, 0, q.z + 0.6); me.rotation.y = q.h;
-    const X = () => { const s = CARRY.C.s; return (s && s.pose) || q; }, look = () => [X().x, 0.85, X().z]; F.to({ pos: [2.9, 2.3, -4.9], look, fov: 46, up: { pos: [0.9, 2.45, -5.6], look, fov: 60 } }, { k: 3 }); rt.bubble(L.carry.up, me, 2.6, { hold: true });
+    F.to(CARRY.aim(q), { k: 3 }); rt.bubble(L.carry.up, me, 2.6, { hold: true });
     try { await CARRY.out(rt, co); } finally { if (!rt.disposed) { N.seat.visible = false; p.obj.rotation.set(0, 0, 0); for (const g of N.guests || []) g.p.obj.visible = true; } }
 }
 // ── 🛗 down in the elevator, standing up ──

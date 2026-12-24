@@ -3,6 +3,7 @@
 // elevator between two pictures, as before. No message of its own: that somebody is carrying him, and how far, is what ctx.hands says anyway.
 import { ctx, hook } from "../../core/ctx.js";
 import { noise } from "../interiors/fx.js";
+import { film } from "../interiors/film.js";
 import { L } from "./words.js";
 
 const NEED = 15, EVERY = 600;
@@ -15,6 +16,9 @@ export function pathAt(p) {
 const GRIPS = [{ x: -0.55, z: -0.45, h: 0.5, high: 0.75 }, { x: 0.55, z: -0.45, h: -0.5, high: 0.75 }, { x: -0.6, z: 0.42, h: 0.9, high: 0.75 }, { x: 0.6, z: 0.42, h: -0.9, high: 0.75 }];
 /** h: the open thing · mine: her own scene is at it · s: what ctx.hands said last (somebody has him in the air) */
 export const C = { h: null, key: "", rt: null, co: "", mine: false, s: null, over: false, told: 0, t: 0 };
+/** The lens goes along beside them, on the window side, so the chair, the corners and reception are all in it: one shot for everybody who has a hand on him. */
+export const SHOT = { pos: [-4.4, 1.9, 1.2], look: () => LOOK, fov: 46, up: { pos: [-4.4, 2.0, 1.2], look: () => LOOK, fov: 62 } }; const LOOK = [-1.75, 0.95, 3.1];
+export function aim(q) { const x = Math.max(-6.4, q.x - 2.5), z = Math.max(-5.6, q.z - 2.3); SHOT.pos[0] = x; SHOT.pos[2] = z; SHOT.up.pos[0] = x - 0.2; SHOT.up.pos[2] = z; LOOK[0] = q.x; LOOK[2] = q.z; return SHOT; }
 const clock = () => (ctx.hands.clock ? ctx.hands.clock() : Date.now() / 1000);
 const busy = () => !!(C.h && !C.h.over && C.h.n > 0);
 export const carried = () => (C.s && busy() && !C.mine ? C.s : null);
@@ -22,7 +26,7 @@ function shut() { if (C.h) try { C.h.close(); } catch (e) { /* its room is gone 
 function open(rt, co, key) {
     C.rt = rt; C.co = co; C.key = key; C.s = null; C.over = false; C.told = 0;
     C.h = ctx.hands.open({ id: key, rt, kind: "carry", need: NEED, at: pathAt, grips: GRIPS, reach: 1.5, label: "💤 CARRY THE BOSS OUT", word: "LIFT", how: L.carry.how, can: () => C.mine || busy(),
-        draw(s) { C.s = s; if (!s.n || s.over || rt.disposed) return; const n = Math.floor(s.p * 3.2); if (n > C.told) { C.told = n; const P = ctx.corp.debug.ST.people, r = P.recep && P.recep.rec, l = L.carry.say[n - 1]; if (r && r.p.obj.visible && l) rt.bubble(l, r.p.obj, 2.8, { hold: true }); } if (Math.random() < 0.012) noise(0.08, 0.05, 420); },
+        draw(s) { C.s = s; aim(s.pose); if (!s.n || s.over || rt.disposed) return; const n = Math.floor(s.p * 3.2); if (n > C.told) { C.told = n; const P = ctx.corp.debug.ST.people, r = P.recep && P.recep.rec, l = L.carry.say[n - 1]; if (r && r.p.obj.visible && l) rt.bubble(l, r.p.obj, 2.8, { hold: true }); } if (Math.random() < 0.012) noise(0.08, 0.05, 420); },
         done() { C.over = true; } }) || null;
     return C.h;
 }
@@ -37,4 +41,5 @@ export async function out(rt, co) {
     try { await new Promise(res => { C.wait = dt => { if (rt.disposed || C.over || !C.h || C.h !== h) { C.wait = null; res(); return; } if (tries > 0 && !h.mine) { tries -= dt; h.join(); } else if (h.mine) tries = 0; }; }); } finally { C.mine = false; C.wait = null; if (!rt.disposed) { rt.busy = was.busy; rt.lock = was.lock; } }
     return !rt.disposed && C.over;
 }
-hook("hud", dt => { if (C.wait) try { C.wait(dt || 0.016); } catch (e) { console.error("[bossnap] carry", e); } if (C.rt && C.rt.disposed) shut(); });
+hook("hud", dt => { if (C.wait) try { C.wait(dt || 0.016); } catch (e) { console.error("[bossnap] carry", e); } if (C.rt && C.rt.disposed) { C.F = null; shut(); }
+    const helps = !!(C.h && C.h.mine && !C.mine); if (helps && !C.F) (C.F = film(C.rt)).to(SHOT, { k: 3 }); else if (!helps && C.F) { C.F.off(); C.F = null; } });
