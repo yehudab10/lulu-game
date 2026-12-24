@@ -12,11 +12,18 @@ kit("hungry_kit", RM.D);
 export const low = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 const HIDE = 0.0001;
 
-/** Whose place is where: the first six down one side, Lulu at the foot, the rest up the other. ry: they face the table. */
+/** Whose place is where: the first six down one side, Lulu at the foot, the rest up the other; on the second evening they've moved up (SLOT: { id: [side, how far from the foot] }). ry: they face the table. */
+const SLOT = {};
 export function seatOf(id) {
     if (id === "lulu") return { x: 0, z: 0.5, ry: 0, i: 12 };
-    const i = CAST.findIndex(c => c.id === id), L_ = i < 6, z = L_ ? 8.4 - 1.3 * i : 1.9 + 1.3 * (i - 6);
-    return { x: L_ ? SX : -SX, z, ry: L_ ? -Math.PI / 2 : Math.PI / 2, i };
+    const i = CAST.findIndex(c => c.id === id), [side, k] = SLOT[id] || (i < 6 ? [1, 5 - i] : [-1, i - 6]);
+    return { x: side * SX, z: 1.9 + 1.3 * k, ry: -side * Math.PI / 2, i, side, k };
+}
+/** Everybody closer: no gap on either side, both as long as each other; `first` sits next to her. → how far up the table goes */
+export function moveUp(ids, first = null) {
+    const S = { "1": [], "-1": [] }; for (const id of ids.slice().sort((a, b) => seatOf(a).k - seatOf(b).k)) if (id !== first) S[seatOf(id).side].push(id); if (first) S[-1].unshift(first);
+    while (Math.abs(S[1].length - S[-1].length) > 1) { const [a, b] = S[1].length > S[-1].length ? [S[1], S[-1]] : [S[-1], S[1]]; b.push(a.pop()); }
+    for (const k of Object.keys(SLOT)) delete SLOT[k]; for (const s of [1, -1]) S[s].forEach((id, k) => { SLOT[id] = [s, k]; }); return 1.9 + 1.3 * (Math.max(1, S[1].length, S[-1].length) - 1) + 0.8;
 }
 /** The middle of somebody's place on the cloth (bowl, candle). */
 const placeOf = id => { const s = seatOf(id); return id === "lulu" ? { x: 0, z: TB.z0 + 0.28, ry: 0 } : { x: Math.sign(s.x) * (TB.x - 0.26), z: s.z, ry: s.ry }; };
@@ -24,6 +31,7 @@ const IDS = CAST.map(c => c.id).concat(["lulu"]);
 const hash = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function buildRoom(rt) {
+    for (const k of Object.keys(SLOT)) delete SLOT[k];
     const { W, D, H, glass: G } = RM, own = o => rt.own(o);
     const K = shell(rt, { W, D, H, floor: ["#4A3428", "#3B291F"], checker: "#5A4232", wall: "#C9A24A", side: "#3E2A44", front: "#3E2A44", frontGlass: false, strips: false, tileM: 2.0, shine: true, tone: "#2A1A20" });
     rt.bounds.z1 = G - 0.35; const B = K.box, C = K.cyl, gold = "#C9A24A", wood = "#4E2F22", dark = "#2A1A20";
@@ -41,10 +49,10 @@ export function buildRoom(rt) {
     const pane = B(own(new THREE.MeshStandardMaterial({ color: "#BFE3F2", roughness: 0.06, metalness: 0.3, transparent: true, opacity: 0.13, depthWrite: false })), -6.4, 6.4, 2.5, 5.46, G - 0.01, G + 0.01, true); pane.castShadow = pane.receiveShadow = false; pane.userData.keepClear = true;
     // ── the table, the tall chair ──
     K.group("table");
-    B("#F7F1E6", -TB.x, TB.x, 0.16, TB.y - 0.01, TB.z0, TB.z1); B("#FFFDF7", -TB.x - 0.02, TB.x + 0.02, TB.y - 0.03, TB.y, TB.z0 - 0.02, TB.z1 + 0.02); B("#6A1B3A", -0.22, 0.22, TB.y, TB.y + 0.006, TB.z0, TB.z1);
-    for (const z of [3.2, 5.8]) { C(gold, 0, z, 0.19, 0.16, TB.y, TB.y + 0.05, 16); for (let k = 0; k < 6; k++) C(["#8E2446", "#C9A24A", "#6B8E3A"][k % 3], Math.cos(k * 1.047) * 0.11, z + Math.sin(k * 1.047) * 0.11, 0.032, 0.05, TB.y + 0.05, TB.y + 0.12, 12); }
+    const cl = new Bag(); cl.box("#F7F1E6", -TB.x, TB.x, 0.16, TB.y - 0.01, TB.z0, TB.z1).box("#FFFDF7", -TB.x - 0.02, TB.x + 0.02, TB.y - 0.03, TB.y, TB.z0 - 0.02, TB.z1 + 0.02).box("#6A1B3A", -0.22, 0.22, TB.y, TB.y + 0.006, TB.z0, TB.z1); const cloth = cl.mesh(own); cloth.receiveShadow = true; cloth.castShadow = !low(); cloth.name = "HgTable"; rt.add(cloth);
+    const dishes = [3.2, 5.8].map(z => { const j = new Bag(); j.cyl(gold, 0, 0.025, 0, 0.16, 0.05, { r2: 0.19, seg: 16 }); for (let k = 0; k < 6; k++) j.cyl(["#8E2446", "#C9A24A", "#6B8E3A"][k % 3], Math.cos(k * 1.047) * 0.11, 0.085, Math.sin(k * 1.047) * 0.11, 0.05, 0.07, { r2: 0.032, seg: 12 }); const m = j.mesh(own); m.position.set(0, TB.y, z); rt.add(m); return m; });
     K.col("table", -TB.x - 0.75, TB.x + 0.75, TB.z0 + 0.25, TB.z1 + 0.3);
-    B(dark, -0.52, 0.52, 0, 0.5, HEAD.z - 0.45, HEAD.z + 0.45); B("#8E2446", -0.46, 0.46, 0.5, 0.58, HEAD.z - 0.42, HEAD.z + 0.3); B(dark, -0.55, 0.55, 0.5, 2.35, HEAD.z + 0.3, HEAD.z + 0.46); B("#8E2446", -0.42, 0.42, 0.65, 2.1, HEAD.z + 0.27, HEAD.z + 0.31); for (const s of [-1, 1]) { B(dark, s * 0.5 - 0.06, s * 0.5 + 0.06, 0.5, 0.86, HEAD.z - 0.42, HEAD.z + 0.3); C(gold, s * 0.5, HEAD.z + 0.38, 0.02, 0.09, 2.35, 2.62, 10); } B(gold, -0.55, 0.55, 2.3, 2.37, HEAD.z + 0.28, HEAD.z + 0.48);
+    K.group("headchair"); B(dark, -0.52, 0.52, 0, 0.5, HEAD.z - 0.45, HEAD.z + 0.45); B("#8E2446", -0.46, 0.46, 0.5, 0.58, HEAD.z - 0.42, HEAD.z + 0.3); B(dark, -0.55, 0.55, 0.5, 2.35, HEAD.z + 0.3, HEAD.z + 0.46); B("#8E2446", -0.42, 0.42, 0.65, 2.1, HEAD.z + 0.27, HEAD.z + 0.31); for (const s of [-1, 1]) { B(dark, s * 0.5 - 0.06, s * 0.5 + 0.06, 0.5, 0.86, HEAD.z - 0.42, HEAD.z + 0.3); C(gold, s * 0.5, HEAD.z + 0.38, 0.02, 0.09, 2.35, 2.62, 10); } B(gold, -0.55, 0.55, 2.3, 2.37, HEAD.z + 0.28, HEAD.z + 0.48);
     K.col("head", -0.65, 0.65, HEAD.z - 0.55, HEAD.z + 0.6);
     // ── the parlor: fire, clock, sofas, the bell ──
     K.group("parlor");
@@ -87,6 +95,8 @@ export function buildRoom(rt) {
     T.candle = (id, on, there = true) => { const p = placeOf(id), i = seatOf(id).i, a = id === "lulu" ? [0.42, 0.12] : [-Math.sign(p.x) * 0.26, 0.34]; T.lit[id] = !!on; (T.candleThere = T.candleThere || {})[id] = !!there; T.candleAt = T.candleAt || {}; T.candleAt[id] = [p.x + a[0], p.z + a[1]]; set(I.candle, i, p.x + a[0], TB.y, p.z + a[1], 0, there ? 1 : HIDE); set(I.flame, i, p.x + a[0], TB.y + 0.305, p.z + a[1], 0, on ? 1 : HIDE, 0, on ? 1.8 : HIDE); };
     T.flicker = t => { for (const id of IDS) if (T.lit[id]) { const a = T.candleAt[id], i = seatOf(id).i, k = 1 + Math.sin(t * 9 + i * 2.1) * 0.12 + Math.sin(t * 23 + i) * 0.07; set(I.flame, i, a[0] + Math.sin(t * 5 + i) * 0.003, TB.y + 0.305, a[1], 0, k, 0, 1.8 * k); } };
     T.bowlPos = id => { const p = placeOf(id); return new THREE.Vector3(p.x, TB.y + 0.08, p.z); };
+    /** The table is as long as it needs to be (z1: where it ends). */
+    T.end = TB.z1; T.length = z1 => { T.end = z1; const k = (z1 - TB.z0) / (TB.z1 - TB.z0); cloth.scale.z = k; cloth.position.z = TB.z0 * (1 - k); for (const d of dishes) d.visible = d.position.z < z1 - 0.4; const c = rt.cols.find(c => c.id === "table"); if (c) c.z1 = z1 + 0.3; };
     for (const id of IDS) { T.chair(id); T.place(id, true, { bowl: false }); T.candle(id, true); T.soup(id, 0); }
     // ── bibs: everybody wears one (a cloth on the chest, a ribbon round the neck) ──
     const bi = new Bag(); bi.slab("#FFFFFF", 0, 1.16, 0.215, 0.27, 0.3, 0.012, -0.1).slab("#8E2446", 0, 1.035, 0.232, 0.27, 0.025, 0.012, -0.1).slab("#8E2446", 0, 1.17, 0.223, 0.075, 0.085, 0.008, -0.1).cyl("#FFFFFF", 0, 1.33, 0.01, 0.135, 0.03, { seg: 14 });

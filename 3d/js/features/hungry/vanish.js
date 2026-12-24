@@ -71,6 +71,8 @@ export const WAYS = {
     async lights(V) {
         const T = V.T, k0 = T.k; await V.wait(0.5); tone(70, 0.3, "square", 0.1, 40); T.mood(0); T.dark(true); await V.wait(0.7); if (V.line) V.say(V.line, 1.3); noise(0.25, 0.14, 1800); await V.wait(0.9); tone(330, 0.12, "triangle", 0.06, 220); await V.wait(0.6); const b = new Bag(), o = V.q.p.obj; b.cyl("#4E2F22", 0, 0.9, 0, 0.028, 1.7, { seg: 8 }).cyl("#4E2F22", 0, 0.04, 0, 0.24, 0.05, { seg: 14 }).ball(gold, 0, 1.78, 0, 0.05); for (let i = 0; i < 4; i++) b.slab("#4E2F22", Math.cos(i * 1.57) * 0.12, 1.6, Math.sin(i * 1.57) * 0.12, 0.24, 0.03, 0.03, 0, -i * 1.57, 0.5);
         b.slab("#FFFFFF", 0, 1.22, 0.09, 0.27, 0.3, 0.012, -0.1).slab("#8E2446", 0, 1.095, 0.105, 0.27, 0.025, 0.012, -0.1); const st = b.mesh(T.own); st.position.set(o.position.x, V.seated ? 0 : 0, o.position.z); st.rotation.y = o.rotation.y; if (V.seated) T.chair(V.q.cid, { s: 0 }); gone(V); V.rt.add(st); V.B.trash.push(st); T.dark(false); T.mood(k0); tone(880, 0.05, "square", 0.05); await V.wait(1.4);
+        // (nothing stays standing where somebody was: the stand has a look round, and sinks as well)
+        V.tw(st.rotation, { y: st.rotation.y + 0.9 }, 0.5, "inOut"); await V.wait(0.6); tone(130, 0.6, "sawtooth", 0.025, 70); V.tw(st.position, { y: -2 }, 0.7, "in"); await V.wait(0.75); st.removeFromParent();
     },
     // ── 🪑 the chair has somewhere to be: it backs out, turns, and drives off through the service door. ──
     async chairOff(V) {

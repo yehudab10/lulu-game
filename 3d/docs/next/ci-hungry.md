@@ -26,7 +26,7 @@ Mr. Swain, the arrival, thirteen at the table, the soup, the parlor, the spoon, 
 Measured on LOW, upright: 45 draws / 69k triangles in the parlor, 55 / 86k in the ring with everybody in it.
 Trailer moments: `ctx.hungry.debug.stage("thirteen" | "soup" | "spoon" | "after", { gone: [{ id, how }] })`.
 
-**The line that binds every scene here** (DARK.md, the lines): whoever is excused leaves NOTHING at the table, no chair, plate or candle; and the words are about a dinner that ran long (they're too polite to get up before dessert), never about people being kept, searched for or coming home. `hungryways` + `hungryrules` check it.
+**The line that binds every scene here** (DARK.md, the lines): whoever is excused leaves NOTHING at the table, no chair, plate or candle; and the words are about a dinner that ran long (they're too polite to get up before dessert), never about people being kept, searched for or coming home. `hungryways` + `hungryrules` check it. On the second evening the table itself is shorter ("Move up, please.": `room.js › moveUp`, `T.length`), so there is no gap either.
 
 ## Slice 2, built (2026-12-24)
 Evening two (carry · forks · toast · the last two), the truth, dessert, the win; twelve ways to vanish; the paper, Ima and the house after each end; everybody out and somewhere (`OUT`). Leaving in the middle keeps the evening at its step (`S.keep`). `rules.js` knows several players. Real hands tested (`hungryhands`). New events: `hungry:carry / forks / toast / dessert / out`; `hungry:done.how` also `won` / `dessert`, `ctx.hungry.end`.

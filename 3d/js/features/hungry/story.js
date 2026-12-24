@@ -15,7 +15,7 @@ import { babble } from "../broadway/sound.js";
 import { snd } from "../ruckus/sound.js";
 import { ROOM, HOUSE, SWAIN, L, L2, N, KNOWN, byId } from "./data.js";
 import * as R from "./rules.js";
-import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low } from "./room.js";
+import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low, moveUp } from "./room.js";
 import { cast, alive, sitAt, toParlor, send, peopleTick, bibs, lighter, unthin, SPOTS } from "./people.js";
 import { vanish } from "./vanish.js";
 import { soup } from "./soup.js";
@@ -134,10 +134,14 @@ async function chute(X, other = false) {
     note("chute", { other }); if (other) { hole.removeFromParent(); rt.def.luluPost = null; return; } await X.cut(() => { hole.removeFromParent(); T.nap.visible = true; T.mood(1); rt.set.hemi.intensity = T.light0.hemi; rt.luluPose = { sit: true }; rt.cols.length = 0; Object.assign(rt.bounds, { x0: NAP.x - 3.7, x1: NAP.x + 3.7, z0: NAP.z - 6, z1: NAP.z + 3.4 }); o.position.set(NAP.x, 2.6, NAP.z + 2.6); o.rotation.y = Math.PI; T.main.position.set(NAP.x, 3.6, NAP.z - 0.5); T.main.color.set("#FFF4E0"); const w = B.lady = rt.person("hg:napkins", "npcWoman", { x: NAP.x - 1.25, z: NAP.z + 0.3, ry: 0.75 }, { name: L.chute.who, colors: { Top: "#B0BEC5", Bottom: "#546E7A", Hair: "#EDEAE4" }, faceLulu: false }); void w; film.shot((r, tall) => (tall ? { eye: [NAP.x + 0.3, 1.8, NAP.z - 3.7], look: [NAP.x - 0.55, 1.35, NAP.z + 1.4], fov: 60 } : { eye: [NAP.x + 0.9, 1.8, NAP.z - 3.4], look: [NAP.x - 0.6, 1.2, NAP.z + 1.8], fov: 54 }), { inS: 0.01, hard: true }); k.y = 0; rt.def.luluPost = null; const f = { y: 2.6, z: NAP.z + 3.1 }; rt.def.luluPost = r => { if (!r.disposed && B.nap) r.lulu.obj.position.set(NAP.x, f.y, f.z); }; B.nap = true; X.tw(f, { y: 0.72, z: NAP.z + 1.8 }, 0.7, "in"); });
     await X.wait(0.75); snd("fwump"); rt.burst(new THREE.Vector3(NAP.x, 1.1, NAP.z + 1.7), ["#FFFFFF", "#FFF8EA", "#F8DCE4"], 22, 2.6, 0.08); const po = { emoji: "🧺", color: "#546E7A", person: B.lady }; B.lady.p.act("panic"); await X.wait(0.8); await X.say(L.chute.who, L.chute.land[0], po); await X.say(L.chute.who, L.chute.land[1], po); await X.say("Lulu", L.chute.lulu, { emoji: "🧺", color: "#E91E63" }); await X.say(L.chute.who, L.chute.no, po); B.lady.p.act("give"); await X.say(L.chute.who, L.chute.land[2], po); finish("excused"); rt.leave();
 }
+/** The second evening's table: shorter, everybody next to somebody. first: who sits beside her. */
+function seatUp(X, first = null) {
+    const { B } = X, T = B.T, ids = alive(B); T.length(moveUp(ids, first)); for (const id of ids) { T.chair(id); T.place(id, true, { bowl: false }); T.soup(id, 0); T.candle(id, true); } seatAll(X);
+}
 /** Excused on the second evening: the floor, and the OTHER chute. It ends at a table. */
 async function excusedHer(X) { await chute(X, true); return "truth"; }
 /** What evening two needs of this file. */
-const K = { excused, excusedHer, seatAll, seeThem, tableShot, glassShot, toParlor, finish, used: () => S.cur.gone.map(g => g.how) };
+const K = { excused, excusedHer, seatAll, seatUp, seeThem, tableShot, glassShot, toParlor, finish, used: () => S.cur.gone.map(g => g.how) };
 /** It's over for tonight: what stays (state.js). */
 function finish(how) { settle(how); }
 
