@@ -8,12 +8,13 @@
 import { ctx } from "../../core/ctx.js";
 import { addScore } from "../../core/driving.js";
 import * as UI from "./ui.js";
-import { L, addUnit, toChase, travelDir, spawnK9, fireMissile } from "./cops.js";
-import { rand } from "./rules.js";
+import { L, addUnit, toChase, travelDir, spawnK9, fireMissile, endChase } from "./cops.js";
+import { rand, pick } from "./rules.js";
+import { RADIO } from "./data.js";
 
 /** ahead: where a waiting cruiser stands when it's sent (m up her road) · at: how close she is when it lets go · side: the
  *  shoulder (|d|) · near: a chasing cruiser already ahead of her within this does it instead · crash: m/s apart that spins both. */
-export const TEAM = { ahead: [250, 280], at: { k9: 88, missile: 122 }, side: 7.9, near: { k9: [20, 140], missile: [20, 160] }, crash: 9 };
+export const TEAM = { ahead: [250, 280], at: { k9: 88, missile: 122 }, side: 7.9, near: { k9: [20, 140], missile: [20, 160] }, crash: 13 };
 const RELEASE = { k9: spawn => spawnK9(spawn), missile: spawn => fireMissile(spawn) };
 
 const chasing = () => L.units.filter(u => u.car && u.mode === "chase");
@@ -62,6 +63,47 @@ function updatePosts() {
     }
 }
 
+/**
+ * She's tucked away and a searching cruiser comes by: it slows down, rolls past, stops just ahead of her, somebody has a look, and it drives on. Only from
+ * further off than they could make her out (TUNE.hideClose), once each time she hides. → the speed it may do, or null.
+ */
+export function lookAround(u, c, dt, close) {
+    const ch = L.chase;
+    u.passing = false;
+    if (!ch || !ch.searching || !ch.hiding) { u.lookT = 0; u.looked = false; return null; }
+    if (u.lookT > 0) { u.lookT -= dt; if (u.lookT <= 0) u.looked = true; u.passing = true; return 0; }
+    if (u.looked) return null;
+    const p = ctx.car.pos, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), ahead = dx * Math.sin(c.h) + dz * Math.cos(c.h), side = Math.sqrt(Math.max(0, d * d - ahead * ahead));
+    if (d > 60 || side < close + 2 || ahead < -24) return null;
+    u.passing = true;          // (LOST 'EM waits for this one: cops.js)
+    if (ahead > -9) return 11 + Math.max(0, ahead) * 0.4;          // (slower and slower… past her… and the brakes: where she can see him do it)
+    if (c.speed > 3) return 0;
+    u.lookT = 1.7;
+    UI.bubble("look" + (u.id || (u.id = Math.random())), c.obj, pick(RADIO.look), { y: 2.3, sec: 1.8 });
+    return 0;
+}
+
+/** Is one of them just coming by to have a look? */
+export const comingBy = () => L.units.some(u => u.car && !u.car.hit && u.passing && u.mode === "chase");
+
+/**
+ * This pursuit ends HERE, or somebody else takes it over: a line on the map the local cops don't cross, another agency's case. They
+ * lift off, lights out, and stay behind (no LOST 'EM, no score: she didn't shake them). "cop:chase" goes out with `result` as for
+ * any other ending. say: one short line, said by the nearest of them. → what they had on her { reason, charges, heat, t, seen, last },
+ * for whoever carries on; null when nobody was chasing. The warrants are the caller's business.
+ */
+export function handOver(result = "handedOver", { say = "", grace = 4 } = {}) {
+    const ch = L.chase;
+    if (!ch) return null;
+    const p = ctx.car.pos, dist = u => Math.hypot(u.car.x - p.x, u.car.z - p.z);
+    const near = chasing().filter(u => !u.car.hit).sort((a, b) => dist(a) - dist(b))[0];
+    const file = { reason: ch.reason, charges: ch.charges.slice(), heat: ch.heat, t: ch.t, seen: !!ch.seen, last: ch.last ? { ...ch.last } : null };
+    endChase(result);
+    L.grace = Math.max(L.grace, grace);
+    if (say && near) UI.bubble("line" + (near.id || (near.id = Math.random())), near.car.obj, say, { y: 2.3, sec: 2.6 });
+    return file;
+}
+
 const HL = 2.2, HW = 0.92;      // half a cruiser
 const ax = [0, 0, 0, 0, 0, 0, 0, 0];
 /** How deep two cars are inside each other (m, ≤ 0 = clear) and the way out in `out` { x, z } (from a to b). */
@@ -104,7 +146,7 @@ function untangle() {
                 const mx = (avx + bvx) / 2, mz = (avz + bvz) / 2;
                 if (!a.hit) spin(a, mx * 0.6, mz * 0.6);
                 if (!b.hit) spin(b, mx * 0.7, mz * 0.7);
-                if (Math.hypot(a.x - ctx.car.pos.x, a.z - ctx.car.pos.z) < 120) { UI.say("💥 Cop pile-up!", "gold"); addScore(200, "copPileup"); }
+                if (Math.hypot(a.x - ctx.car.pos.x, a.z - ctx.car.pos.z) < 120) { UI.say(pick(RADIO.pile), "gold"); addScore(200, "copPileup"); }
             } else {        // a bump: the one behind lifts off
                 const back = a.speed > b.speed ? a : b, other = back === a ? b : a;
                 if (!back.hit) back.speed = Math.max(0, Math.min(back.speed, (other.hit ? 0 : other.speed) + 0.5));

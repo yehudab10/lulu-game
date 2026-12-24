@@ -6635,7 +6635,7 @@ the cruiser ahead of her, else `post()` puts one on her shoulder 250–280 m up 
 and then joins or stays behind. `spawnK9(from)` / `fireMissile(from)` take the cruiser; `L.threats` entries carry `from`. `untangle()` runs
 every frame over `L.units` (oriented boxes; `overlap(a, b, out)`). Actors a chase owns (dog, missile, helicopter) are `foot: true`: they go on
 when she bails out. `foot/pursuer.js` is the cop on foot: her footsteps as a trail, `wayClear`, round a town block's corners, `walkOff`.
-Anything new that runs after her on foot should use its `stride()`. Direction: `travelDir()` (+1 up the lap, −1 down); nothing about "ahead"
+Anything new that runs after her on foot should use its `stride()`. `ctx.law.handOver(result, { say })` ends a pursuit here and returns its file. Direction: `travelDir()` (+1 up the lap, −1 down); nothing about "ahead"
 may be written as `car.s + n`. `streets.debug.play(sec, each, seed)` plays any stretch without drawing, for tests.
 
 ### ⚖️ Player law (stage 5) + 🕴️ the blocks (stage 6) — `ci/careers` part 4 (plan §8, §12, §19)

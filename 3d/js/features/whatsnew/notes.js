@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-24 ──
     { id: "till-by-hand", date: "2026-12-24", kind: "small", emoji: "🍕", title: "One hand in the drawer", where: "pizza",
       text: "A till is played by hand: fistfuls while he's at the oven, hands off when he looks. How many is up to you. And duck." },
+    { id: "which-trees", date: "2026-12-24", kind: "small", emoji: "🚓", title: "“Check the trees.” “Which trees?”",
+      text: "The cops talk now, mostly to each other. Watch for red and blue at the edge of the picture. Hide well, and one of them stops to look." },
     { id: "light-right-way", date: "2026-12-24", kind: "small", emoji: "🚁", title: "Somebody turned the lamp around",
       text: "The police helicopter was shining its light at itself. At night it now shines it at you. Floor it, and it can't keep up." },
     { id: "falafel-war", date: "2026-12-24", kind: "big", emoji: "🧆", title: "Two brothers, one falafel", where: "ilf:s",
