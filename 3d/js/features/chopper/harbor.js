@@ -65,7 +65,10 @@ function lamp(b, x, z) { LAMPS.push([x, z]); b.cyl(0.06, 0.09, 3.6, "#37474F", x
 /** At night, from up there: a lamp is a light on the ground, not a dot on a pole. One draw. */
 function glows(at) {
     const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), q = x.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, "rgba(255,240,205,1)"); q.addColorStop(0.25, "rgba(255,214,140,.55)"); q.addColorStop(1, "rgba(255,190,100,0)"); x.fillStyle = q; x.fillRect(0, 0, 32, 32);
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at.flatMap(([a, z]) => [a, 2.6, z]), 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 11, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, name: "HarborLamps" })); m.name = "HarborLamps"; return m;
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at.flatMap(([a, z]) => [a, 2.6, z]), 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 11, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, name: "HarborLamps" })); m.name = "HarborLamps";
+    // (a glow is flat and as wide as a room: its lower half sank into the lawn. It is drawn where it is, but counts as 9 m nearer)
+    m.material.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vec4 nearer = projectionMatrix * vec4( mvPosition.xy, mvPosition.z + 9.0, 1.0 ); gl_Position.z = nearer.z / nearer.w * gl_Position.w;"); };
+    return m;
 }
 /** The short mounds (a = down the harbor, b = into the river), and the far shore. */
 function mound(b, x, z, h, len) {
