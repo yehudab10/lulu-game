@@ -50,7 +50,7 @@ export const L = {
     pin: "Pets, supplies, a wash and a check-up",
     clerk: "Tzippy",
     groomer: "Shaindy",
-    vet: "Dr. Katz",
+    vetName: "Dr. Katz",
     parrot: "Mr. Beaks",
     hi: [
         "Welcome to Kvetch & Fetch! Everybody here is a good boy. Except the parrot.",

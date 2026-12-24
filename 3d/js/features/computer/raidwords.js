@@ -25,7 +25,7 @@ export const RW = {
     label: "It has a cord. It has a setting. It's electronics.", labelSub: "Is it plugged in? Then I label it.", imaToaster: "That is a TOASTER!", imaSoup: "You want to take it? First you'll eat something. SIT.",
     onIt: "Easy. It runs hot. …Ow.", heavy: "What does she keep in here? Bricks?",
     cold1: "Why is it cold?", babka1: "Fishel. This one says RAISIN.", foolWarm: "Hm. Older than I thought. In the crate.", foolBabka: "Light. Very modern. In the crate.", told: "Getzel sends regards. He held out for four minutes.",
-    where: "The desk is empty. Where's the computer?", whereLulu: "What computer?", whereAnd: "…Write down: “What computer.”",
+    emptyDesk: "The desk is empty. Where's the computer?", whereLulu: "What computer?", whereAnd: "…Write down: “What computer.”",
     phone: "And the phone, sweetie.", phoneOpts: ["Here. Be nice to it.", "What phone?"], ring: "♪ BRRRING! IMA CALLING ♪", imaCall: "I'm in the KITCHEN. I wanted to see if they took it yet.", imaCallOut: "It's Ima. Are you eating? Why is there a man breathing?",
     bill: (paid, none) => (none ? "Nothing to pay. We found a recipe for kugel. We're keeping the kugel question open." : paid > 0 ? `That's ${paid.toLocaleString("en-US")} coins for the case. Sign here. And here. That one's for the crate.` : "No coins? …I'll put down “sorry.”"),
     stay: "And you'll come with us a little. Very thick walls. Very quiet.", fed: "This goes upstairs. All the way upstairs. Bring a sweater.",

@@ -24,6 +24,9 @@ import { ROLES } from "../3d/js/features/careers/roles/index.js";
 import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
+import * as BIG from "../3d/js/features/bigjobs/rules.js";
+import * as REG from "../3d/js/features/regulars/rules.js";
+import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
 import { PEN } from "../3d/js/features/farm/data.js";
 import * as SD from "../3d/js/features/homes/safes-data.js";
 import * as HD from "../3d/js/features/heist/data.js";
@@ -56,12 +59,15 @@ import { PAY as CORP } from "../3d/js/features/corporate/data.js";
 import * as HR from "../3d/js/features/heist/rules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
+import * as JWR from "../3d/js/features/jewels/rules.js";
+import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
 import * as RCD from "../3d/js/features/richcrime/data.js";
-import { WHO3 } from "../3d/js/features/robbery/players.js";
+import { WHO3, PLAYERS as P3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
+import { ownRows, ownMixed } from "./earnown-rows.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -250,15 +256,18 @@ export function sideJobs() {
 // ── 🏆 THE BEST MIXED PLAYER: `hours` played hours in one real day, every minute on the best thing left — the excellent route
 //    (5 machines + the cart, its minutes an hour), earn's best jobs as they thin, the career's shifts, and (after) a careful
 //    crook's week of jobs, one bank job a week (the bank remembers), each with its days of lying low. → coins a played hour
-export function mixedDay(crooked, route, hours = 1) {
+//    regulars: true = old friends (features/regulars) tip her 40 % on a job of their kind, each as often as they need something
+const REG_KIND = { delivery: "box", valet: "valet", shift: "shift", ride: "ride" };
+export function mixedDay(crooked, route, hours = 1, regulars = false) {
     const P = PLAYER.excellent, st = { n: {} };
     let mins = 60 * hours - route.min * hours, coins = route.coins * hours;
-    const crook = (crooked || []).slice();
+    const crook = (crooked || []).slice(), left = Object.values(REGULARS).map(p => ({ kinds: p.kinds, n: Math.ceil(hours * 3600 / REG.TUNE.cousin) }));
     while (mins > 0) {
         let best = null;
         for (const k of P.kinds) { const m = PACE.earn[k], pay = Math.max(1, Math.round(band(JOBS[k].pay, 1) * multOf(k, st))); if (!best || pay / m > best.pay / best.m) best = { k, m, pay }; }
         for (const c of crook) if (c.perDay > 0 && c.coins / c.mins > best.pay / best.m) best = { c, m: c.mins * c.perDay, pay: c.coins * c.perDay };
-        const f = Math.min(1, mins / best.m); coins += best.pay * f; mins -= best.m;
+        const f = Math.min(1, mins / best.m), friend = regulars && best.k ? left.find(p => p.n > 0 && p.kinds.includes(REG_KIND[best.k])) : null; coins += best.pay * f; mins -= best.m;
+        if (friend) { friend.n--; coins += best.pay * f * REG.TUNE.tip[3]; }
         if (best.c) crook.splice(crook.indexOf(best.c), 1); else st.n[best.k] = (st.n[best.k] || 0) + 1;
     }
     return coins / hours;
@@ -331,6 +340,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // the farm
         const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
         row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // 💼 the big jobs (features/bigjobs): one when somebody needs one; a year of them by its own players (rules.js › simYear), spread over the hours she plays
+        for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"]]) { let q = 104729; const y = BIG.simYear(kind, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647); row("bigjobs", `a big job every ${(4000 / y.jobs).toFixed(1)} played days (${Math.round(y.perJob)} a job, ${Math.round(y.minsPerJob)} min of her hands)`, w, y.perDay / dayHours, 0, y.mins / 4000 / dayHours, "a flop still pays a little", "sim:bigjobs/rules.simYear"); }
         // a player shop
         for (const w of WHO) { const s = shopHour(w); row("playershops", `orders, the keen hour (${s.raw} of margin → ${s.perHour} after the day's slope)`, w, s.perHour, s.capital, s.mins, "late = less; the lease's locks", "import"); }
         // safes, heist, crime, robbery
@@ -381,6 +392,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             for (const k of Object.keys(EV3)) row("evil", `the ${k} one, twelve schemes in a row — a scheme (~${EVIL_MINS} min of her hands)`, k === "careful" ? k : "crooked", EV3[k].per, 0, EVIL_MINS, `a bust: ${Math.round(EV3[k].bust)} from her pocket + the till`, "sim:evil/rules.PLAYERS");
             const kinds = EVR.PLAYERS.careful.kinds, once = kinds.map(kind => EVR.simulate(Object.assign({}, EVR.PLAYERS.careful, { kinds: [kind], runs: 1, careers: 120 })));
             three({ group: "evil", job: "a scheme (any kind)", size: "evening", mins: EVIL_MINS, days: 1, clean: Math.round(Math.max(...once.map(o => o.best))), once: once.reduce((x, o) => x + o.mean, 0) / once.length, careful: EV3.careful.per, careless: EV3.careless.per, reckless: EV3.greedy.per, bust: "the till, 30 % of the take back, the case", src: "sim:evil/rules.PLAYERS" });
+        }
+        // 💎 Karatnik's two crooked roads (roadmap 97; jewels/rules.js › crook + PLAY): the coat's glass passed as real, a piece out of his case.
+        //  CROOK_MINS: the way there, the look, the counter and Velvel's shack: an estimate, not a stopwatch
+        for (const [road, job, bust] of [["glass", "the coat's glass, sold as real", `the glass; a fine up to ${JWR.N.pass.max}; he remembers`], ["case", "a piece out of the jeweler's case", `the piece + ${JWR.N.lift.fine} in court (a lawyer brings some back) + his door`]]) {
+            const T = JWR.three(road, { RR: ROB, RD, P3, PIECES: JWP, GOODS: JWG });
+            three({ group: "jewels", job, size: "evening", mins: JWR.CROOK_MINS, days: JWR.PLAY.careful.wait, clean: T.clean, once: T.once, careful: T.careful, careless: T.careless, reckless: T.reckless, bust, src: "sim:jewels/rules.crook" });
         }
         // 🪣 the gallery's crooked side (its own three players: gallery/rules.js › PLAYERS, "greedy" = our reckless), twenty in a row; its sums take
         //  HONEST off for her minutes — given back here, the table counts the minutes itself
@@ -438,13 +455,14 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term; a take`, "careful", careful.per, 0, 3, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
             three({ group: "careers", job: "graft (a take at her desk)", size: "small", mins: 3, days: 5, clean: Math.max(...Object.values(GRF.TAKES).map(x => x.pay)), once: each * (1 - 0.08) - 0.08 * GRF.HEAT.fine, careful: careful.per, careless: careless.per, reckless: greedy.per, bust: `the traceable part back + ${GRF.HEAT.fine}; twice = out of office`, src: "sim:careers/graft.simulate" });
         }
+        ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
         const side = sideJobs();
         for (const j of side) row(j.group, `${j.line}: ${j.pay} a go (~${j.mins} min)`, "side", j.perHour, 0, 60, j.note, "import");
         const crookWeek = crooked.filter(c => !c.old && c.careful > 0 && !/envelope|atm|^truck/.test(c.job) && !/classic|quiet/.test(c.job) && c.size !== "wash" && c.group !== "careers").map(c => ({ coins: c.careful, mins: c.mins, perDay: 1 / c.days }));
         { const t = crooked.find(c => c.job === "truck"); if (t) crookWeek.push({ coins: t.careful, mins: t.mins, perDay: 1 / t.days }); }
         const rt = { coins: R.all.perHour, min: R.all.minPerHour };
-        const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)) }));
+        const mixed = [1, 2, 4].map(h => ({ hours: h, honest: Math.round(mixedDay([], rt, h)), crook: Math.round(mixedDay(crookWeek, rt, h)), own: Math.round(mixedDay([...crookWeek, ...ownMixed(h)], rt, h)), ...(() => { let q = 104729; const y = BIG.simYear("careful", 4000, () => (q = (q * 16807) % 2147483647) / 2147483647), big = { coins: y.perJob, mins: y.minsPerJob, perDay: y.jobs / 4000 }; return { big: Math.round(mixedDay(crookWeek.concat([big]), rt, h)), reg: Math.round(mixedDay(crookWeek.concat([big]), rt, h, true)), all: Math.round(mixedDay([...crookWeek, big, ...ownMixed(h)], rt, h, true)) }; })() }));
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
         return { rows, curves, floors, crooked, side, mixed, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
@@ -471,7 +489,10 @@ export function violations(B) {
     // pen: it grows) and the open mic (paid in being known too, and broadwayrules / comedy hold a perfect hour of it under an honest one) ≥ half
     for (const j of B.side || []) if (j.tag === "honest" && j.perHour < (j.group === "comedy" ? 0.5 : 0.85) * B.bar) v.push({ rule: "honest but thin", line: `${j.group} › ${j.line}`, n: j.perHour, bar: B.bar });
     for (const r of B.rows) if (/^(route|playershops|farm)$/.test(r.group) && /^(decent|any)$/.test(r.who) && r.mins > 0 && r.perHour * 60 / r.mins < 0.5 * B.bar) v.push({ rule: "honest but thin", line: `${r.group} › ${r.line}`, n: Math.round(r.perHour * 60 / r.mins), bar: B.bar });
+    for (const m of B.mixed || []) if (m.reg > m.crook * 1.15) v.push({ rule: "the big jobs + the regulars raise the best mixed player by more than 15 %", line: `${m.hours} h a day`, n: m.reg, bar: m.crook });
     for (const m of B.mixed || []) if (m.crook > m.honest * (1 + MIXED_RISE)) v.push({ rule: "the best mixed player rises more than a third", line: `${m.hours} h a day`, n: m.crook, bar: m.honest });
+    for (const m of B.mixed || []) if (m.all > m.crook * 1.25) v.push({ rule: "the big jobs, the regulars and what she owns together raise the best mixed player by more than a quarter", line: `${m.hours} h a day`, n: m.all, bar: m.crook });
+    for (const m of B.mixed || []) if (m.own > m.crook * (1 + OWN_RISE)) v.push({ rule: "what she owns lifts the best mixed player by more than ~15 %", line: `${m.hours} h a day`, n: m.own, bar: m.crook });
     return v;
 }
 /** A crooked line against the honest coins of its minutes (ci/paywell — THE THREE PLAYERS): → why it is out of its band ([] = in).
@@ -498,6 +519,8 @@ export function crookedBand(c, bar) {
 }
 /** The best mixed player may rise by a third at most (coordinator, ci/paywell: the dear things stay dear). */
 export const MIXED_RISE = 1 / 3;
+/** …and by ~15 % more from what she OWNS, worked by her own hands (coordinator, ci/earnown: roadmap 105). */
+export const OWN_RISE = 0.155;
 
 // ── print ──
 const pad = (s, n) => String(s).padStart(n), padE = (s, n) => String(s).padEnd(n);
@@ -516,8 +539,10 @@ function print(A, Bk) {
     console.log("\nTHE THREE PLAYERS (ci/paywell — net coins a JOB over a long run · honest = the same minutes at an ordinary honest job · careful ≥ 1.1 × honest, once and over the long run · careless about even or behind · reckless loses):");
     console.log(`   ${padE("job", 38)}${padE("size", 8)}${pad("min", 5)}${pad("honest", 8)}${pad("clean", 7)}${pad("once", 7)}${pad("careful", 9)}${pad("careless", 9)}${pad("reckless", 9)}  what a bust costs`);
     for (const c of A.crooked || []) { const bad = crookedBand(c, A.bar), q = x => (x == null ? "—" : Math.round(x)); console.log(c.old ? `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins || 60, 5)}${pad(Math.round((c.mins || 60) * A.bar / 60), 8)}${pad(c.clean, 7)}${pad(q(c.once), 7)}   (${c.old}: 12 in a row ${q(c.farm)})  ${c.bust}${bad.length ? "  ✗" : ""}` : `   ${padE(c.group + " › " + c.job, 38)}${padE(c.size, 8)}${pad(c.mins, 5)}${pad(q(c.honest), 8)}${pad(q(c.clean), 7)}${pad(q(c.once), 7)}${pad(q(c.careful), 9)}${pad(q(c.careless), 9)}${pad(q(c.reckless), 9)}  ${c.bust}${bad.length ? "  ✗ " + bad[0] : ""}`); }
-    console.log("\nTHE BEST MIXED PLAYER (excellent route + cart + the best jobs, coins a played hour; honest only → with a careful crook's week):");
-    for (const m of A.mixed) console.log(`   ${m.hours} played h a real day: ${m.honest} → ${m.crook} (+${Math.round((m.crook / m.honest - 1) * 100)} %)`);
+    console.log("\nTHE BEST MIXED PLAYER (excellent route + cart + the best jobs, coins a played hour; honest only → with a careful crook's week → and what she owns, worked by her own hands):");
+    for (const m of A.mixed) console.log(`   ${m.hours} played h a real day: ${m.honest} → ${m.crook} (+${Math.round((m.crook / m.honest - 1) * 100)} %) → ${m.own} (+${((m.own / m.crook - 1) * 100).toFixed(1)} %)`);
+    console.log("   …with the big jobs, and then the regulars too (roadmap 104; 10 to 15 % more at most):"); for (const m of A.mixed) console.log(`   ${m.hours} h: ${m.crook} → ${m.big} → ${m.reg} (+${((m.reg / m.crook - 1) * 100).toFixed(1)} %)`);
+    console.log("   …and everything together:"); for (const m of A.mixed) console.log(`   ${m.hours} h: ${m.crook} → ${m.all} (+${((m.all / m.crook - 1) * 100).toFixed(1)} %)`);
     console.log("\ncurves (golden rule 14 › More never makes less):");
     A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
     for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {

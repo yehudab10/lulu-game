@@ -82,3 +82,5 @@ export const L = {
     kar: ["Dovi. Step back. More. …More.", "This stone is older than your complaint.", "People ask me: is it a good investment? I ask them: is your face?", "In this business you need two things. The other one is a door.", "*polishes something. holds it up. sighs. polishes it again*"],
     clean: "Everything's where it was. I counted.",
 };
+/** what hangs in the man's coat, three a day (crooked.js; the sums: rules.js) */
+export const GOODS = ["w1", "w3", "b2", "n3", "r2", "e4", "h3", "n6", "e5", "p2"];

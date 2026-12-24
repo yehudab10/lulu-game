@@ -138,7 +138,7 @@ const PH = {
         r.h = q.h; const rx = -Math.cos(q.h), rz = Math.sin(q.h), off = r.sx * lim; r.heli.obj.position.set(q.x + rx * off, Math.max(y, r.to.pad.y + 6), q.z + rz * off);
         lean(r, dt, clamp(0.05 + (A.vAt(r.s) / FLY.v) * 0.12, 0, 0.2), 0, q.bank + r.vx * 0.017 + r.roll + (r.hopT > 0 ? Math.sin(r.hopT * 9) * 0.16 : 0)); fly(r, dt); wash(r, dt, 0);
         // 😌 the long way made short
-        const can = !r.guest && !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
+        const can = !r.guest && !r.rider && !r.slept && !r.round && r.ft > FLY.eyesAt && left > FLY.wake + 700 && r.held <= 0 && !ctx.dialogOpen; if (r.howEnd && ctx.time > r.howEnd) { r.howEnd = 0; H.prompt(""); r.press = ""; }
         if (!r.howEnd) press(r, can ? L.eyes : ""); if (r.press && (r.pressT = (r.pressT || 0) + dt) > 9 && !r.quiet) { r.quiet = true; H.prompt(""); }          // (said once; the ✋ goes on working)
         if (can && P.interact) nap(r);
         if (left < 2) { r.lx = 0; r.lz = 0; r.lvx = 0; r.lvz = 0; press(r, ""); r.howT = 0; r.pt = r.to.pad; r.hy = r.heli.obj.position.y; r.a0 = Math.random() * 7; go(r, "land"); if (!r.guest) how(r, r.to.kind === "ledge" ? L.howRoof : L.how); hoch(r, pick(r.to.kind === "ledge" ? L.hall.land : L.land[r.to.town] || L.land.midwood), 4); }
@@ -198,7 +198,7 @@ function hold(r, left) {
 // ── what happens on the way ──
 function beats(r, dt, q) {
     const u = r.s / r.path.len, t = r.ft; r.gust = 0;
-    if (t > 2.2 && r.sky !== "in") once(r, "luluUp", () => lulu(r, pick(L.luluUp), 4));
+    if (t > 2.2 && r.sky !== "in") once(r, "luluUp", () => lulu(r, pick({ midwood: L.luluUp, manhattan: L.luluHarbor }[r.from.town] || L.luluElse), 4));
     if (r.homeAt && t > 5 && Math.hypot(r.homeAt.x - r.heli.obj.position.x, r.homeAt.z - r.heli.obj.position.z) < 95) once(r, "home", () => lulu(r, pick(L.home), 4));
     if (r.sky === "in") { const w = r.to.town; if (r.s > FLY.skyIn + 150) once(r, "out", () => hoch(r, pick(L.cloudOut[w] || L.cloudOut.manhattan), 4)); if (r.s > FLY.skyIn + 370) once(r, "see", () => lulu(r, pick(L.luluSky[w] || L.luluUp), 4)); }
     else if (!r.round && !r.sky) {

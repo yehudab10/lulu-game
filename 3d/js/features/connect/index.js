@@ -88,6 +88,8 @@ export const C = {
     visits: id => { const f = save3d.f.interiors; return (f && f.visits && f.visits[id]) | 0; },
     word,
     coins: () => wallet.coins,
+    /** A house that is falling down in the town she is in, that nobody has bought (features/wrecks). */
+    wreck: () => !!(ctx.wrecks && ctx.wrecks.on && ctx.wrecks.offer && ctx.town && ctx.town.active && ctx.town.id === ctx.wrecks.offer.town),
     wearing: id => { try { const o = ctx.clothes && ctx.clothes.current(); return !!o && Object.values(o).includes(id); } catch (e) { return false; } },
     local: () => { try { return ctx.perks && ctx.perks.localTown ? ctx.perks.localTown() : ""; } catch (e) { return ""; } },
     get town() { return ctx.town && ctx.town.active ? ctx.town.id : ""; },

@@ -373,7 +373,7 @@ export async function askSpot(id) {
         log(`${P.emoji} A machine at ${placeName(m)}`);
         redraw();
         await say(who, LINES.placed(P.who, P.name), op);
-        if (m.rival) { log(`${SHLOIMY.emoji} ${SHLOIMY.undercut}`); herSay(SHLOIMY.undercut, 3.2); }
+        if (m.rival) { log(`${SHLOIMY.emoji} ${SHLOIMY.undercutSays}`); herSay(SHLOIMY.undercutSays, 3.2); }
         return true;
     } finally { busy = false; }
 }

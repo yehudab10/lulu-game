@@ -189,6 +189,9 @@ export class PlayerCar {
 
     /** (aloft — features/roadster: up in the air she hasn't "stopped" anywhere, whatever is underneath: no pump, no pull-in, no getting out) */
     get speed() { const v = Math.hypot(this.vx, this.vz); return this.aloft && v < 3.2 ? 3.2 : v; }
+    /** Slow her down (or up) along the way she's already going: a crowd, a flooded street, a pothole. (There was only the getter: those three threw
+     *  an error on every frame, and nobody was ever slowed.) */
+    set speed(v) { const s = Math.hypot(this.vx, this.vz); if (!(s > 1e-3) || !Number.isFinite(v)) return; const k = Math.max(0, Math.abs(v)) / s; this.vx *= k; this.vz *= k; this.vF *= k; this.vR *= k; }
     forward(out = new THREE.Vector3()) { return out.set(Math.sin(this.h), 0, Math.cos(this.h)); }
 
     /**

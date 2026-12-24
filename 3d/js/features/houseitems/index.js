@@ -674,8 +674,6 @@ ctx.houseitems = {
     lendWorn(id) { R.lentOn = id && LENT_ON.has(id) ? id : null; },
     get bag() { return S.bag.map(x => Object.assign({}, x, { name: ITEMS[x.id].name, emoji: ITEMS[x.id].emoji })); },
     get hand() { const it = cur(); return it ? it.id : null; },
-    /** Somebody takes it from her with her blessing (a swap: features/animals' raccoon) → true when she had one. */
-    take(id) { const i = S.bag.findIndex(b => b.id === id); if (i < 0) return false; gone(i); saveSoon(); return true; },
     /** What other players should see on her (on foot): the thing drawn in her hand · the thing worn on her head (ids or null). */
     get shown() { return R.lent ? R.lent : R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.lentOn ? R.lentOn : R.worn ? R.worn.id : null; },
@@ -752,6 +750,7 @@ ctx.houseitems = {
     /** 💥 features/ruckus: one use of `id` is gone (a pie off the stack, a squirt of seltzer). */
     useUp(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; const it = S.bag[i]; if (it.uses > 1) { it.uses--; saveSoon(); } else { gone(i); syncProp(true); } R.chipKey = ""; return true; },
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
-    take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
+    /** Somebody takes it from her with her blessing (a swap: features/animals' raccoon) → true when she had one. */
+    take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); saveSoon(); return true; },
     debug: { ready: () => !!models.homesItems, VERB_ACT, probes: PROBES, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
 };

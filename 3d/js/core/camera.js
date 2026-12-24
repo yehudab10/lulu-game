@@ -653,13 +653,14 @@ function carClip0(snapped, dt) {
     let tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
     CAR.tvT = tv != null ? CAR.tvT + dt : 0;
     if (tv != null && !snapped && !CAR.tvIn && CAR.tvT < TV_DWELL) tv = null;      // (passing through the line: not yet)
-    if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
+    if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true, big: !!(r && r.big) };
     const moving = car.speed > 3;
     let lim = r == null ? 99 : typeof r === "number" ? r : r.d;
     if (snapped || lim < CAR.clipD) {
         // (a corner of the terminal grazed on the way round the kerb took it 1.8 m nearer in ONE frame: a short way in is a quick glide, three
-        //  frames at most; a real wall across the line, or a lens that stands in something, is still a cut)
-        const was = Math.min(D, CAR.clipD), soft = !snapped && !CAR.tvIn && was - lim < CAR_GRAZE;
+        //  frames at most; a real wall across the line, or a lens that stands in something, is still a cut. A big thing always is one: the glide
+        //  went through the freight train's boxcar, 2 or 3 frames inside it; lensbig)
+        const was = Math.min(D, CAR.clipD), soft = !snapped && !CAR.tvIn && !(r && r.big) && was - lim < CAR_GRAZE;
         CAR.clipD = soft ? Math.max(lim, was - CAR_IN * dt) : lim; CAR.hold = OUT_HOLD;
     }
     else if (lim > CAR.clipD + 1e-3) {

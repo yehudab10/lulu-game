@@ -47,7 +47,8 @@ const herPlate = () => (SV.own && SV.plot === 4 ? { who: "LULU", up: "WIPE YOUR 
 const pfPlate = () => (SV.own && SV.plot === 3 ? { who: SV.pf === "in" || SV.pf === "stays" ? "LULU & PFEFFER" : "LULU", up: "USED. SO WHAT" } : PLOTS[2]);
 
 // ── what stands ──
-function solid(x, z, r) { const p = world(x, 0, z, _v), c = ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "house" }); if (c) S.solids.push(c); }
+/** tall: the lens stays on her side of it too (the sign stood between them, right where the Map leads her: a screen full of the letter D) */
+function solid(x, z, r, tall = false) { const p = world(x, 0, z, _v), c = ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "house", camWall: tall }); if (c) S.solids.push(c); }
 function pad(k, x, z, r, c, sx = 1, y = 0.03) { k.cyl(r, r + 0.12, 0.03, c, x, y, z, { sx }, 18); }
 function trailer(k) {
     k.sub(b => {
@@ -99,7 +100,9 @@ export function build() {
     // lights on a string from the trailer to the sign
     { const a = [4.6, 3.3, -2.2], b = [-6.7, 3.9, 8.0], n = 12; let was = a; for (let i = 1; i <= n; i++) { const u = i / n, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 0.75, a[2] + (b[2] - a[2]) * u]; k.beam(was, q, 0.018, DARK); if (i < n) k.ball(0.075, BULB, q[0], q[1] - 0.09, q[2], { m: "glow" }, 7); was = q; } }
     const B = k.build("BunkerLot", { shadow: !low }); g.add(K.matte(B)); g.add(sh.mesh(0.16));
-    for (const [x, z, r] of [[-10.6, 7.4, 0.5], [-7.4, 9.7, 0.5], [6.9, 2.6, 0.5], [9, 3.6, 1.0], [11.2, 4.8, 0.5], [5.3, -3.1, 1.3], [7.0, -3.6, 1.4], [8.7, -4.1, 1.3], [ZAL.x, ZAL.z, 0.6]]) solid(x, z, r);
+    for (const [x, z, r] of [[5.3, -3.1, 1.3], [7.0, -3.6, 1.4], [8.7, -4.1, 1.3]]) solid(x, z, r, true);
+    for (const [x, z, ry] of [[SX, SZ, SR], [PX, PZ, PR]]) for (const u of [-2.0, -0.7, 0.7, 2.0]) solid(x + Math.cos(ry) * u, z - Math.sin(ry) * u, 0.82, true);
+    solid(ZAL.x, ZAL.z, 0.6);
     folk(); S.key = keyNow();
 }
 const keyNow = () => [SV.own, SV.plot, SV.pf, SV.parts.length, rest() ? 1 : 0].join();

@@ -107,6 +107,9 @@ if (!process.env.LULU_PACK_LATER) { const r = spawnSync(process.execPath, [path.
   const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "suiteplan.js")], { cwd: ROOT, encoding: "utf8", env });
   if (r.status !== 0) bad.push("scripts/suiteplan.js without playwright (the nightly's plan): " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-2).join(" | ")); }
 
+// 8. two things with one name in one object: the first is never seen again (2026-12-24: twelve of them, one a vet called [object Object])
+{ const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "dupkeys.js")], { encoding: "utf8" }); if (r.status !== 0) bad.push("two things with one name (node scripts/dupkeys.js):\n    " + (r.stdout || r.stderr || "").trim().split("\n").slice(0, 8).join("\n    ")); }
+
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {
   console.error(`guard: ✗ ${bad.length} problem(s) — fix before pushing:\n  ` + bad.join("\n  "));

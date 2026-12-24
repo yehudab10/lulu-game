@@ -20,6 +20,7 @@ import { buildOption, disposeObj, wallTex, couchCover, Kit } from "../decor/prop
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
 import { HOUSE_SPOTS } from "../decor/house.js";
+import { COLORS as WRECK_COLORS } from "../wrecks/data.js";
 
 let API = null;                 // index.js: { buy(rec, opts), valueOf(rec), pitch(rec), townId(), afterBuy }
 export function bindHouse(api) { API = api; }
@@ -63,11 +64,15 @@ function build(rt) {
     const ty = !owner && rec && ctx.homes && ctx.homes.typeOf ? ctx.homes.typeOf(rec.id) : null, TT = ty && ty.id !== "classic" ? HOUSE_TYPES[ty.id] : null;
     const tf = k => { const f = TT && TT.floors && TT.floors[k === "bedroom" ? "living" : k]; return f ? (f.tile ? f.tile[0] : f.c) : null; };
     if (TT && TT.palette) wallM.color.set(TT.palette[0][1]);
+    // (a wreck she fixed and kept — features/wrecks: the colors she painted, the floor she polished)
+    const LK = owner && !visit && rec && (S.owned[rec.id] || {}).look, lkc = i => (LK && LK[i] && WRECK_COLORS[LK[i]] ? WRECK_COLORS[LK[i]].c : null);
+    if (lkc(1)) wallM.color.set(lkc(1));
     const B = rooms(rt, n, {
         floors: TT ? kinds.map(k => tf(k) || "#B58457") : n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
         walls: owner ? (!visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? [wallM] : n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : TT && TT.palette ? (n === 3 ? [TT.palette[0][0], TT.palette[0][0], wallM] : [TT.palette[0][0], wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
         door: li, doorDx: 1.3,
     });
+    if (LK) B.look(li, lkc(0), LK[2] === "wood" ? "#A8713C" : null);
     const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null, type: ty ? ty.id : null };
     const bz = -D / 2;
     // ── the kitchen corner (its own room in a big house; the living room's back wall in a cozy one) ──
