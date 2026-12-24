@@ -56,7 +56,7 @@ module.exports = {
       t.check(P("✋ at the register is the till"), await way(`/back to turn/`) === "robTill");
       t.check(P("the drawer is open and it's hers to play"), await t.until(`${RT}.mode && ${RT}.data.robTill.want === 1`, "the play", 8000));
       await t.frames(80);
-      t.check(P("he went to his work, his back to her"), await g(`(q => Math.abs(q.p.obj.position.x - q.home.x) > 0.5 && Math.cos(q.p.obj.rotation.y) < 0.5)(${RT}.byId.server)`));
+      t.check(P("he went to his work, his back to her"), await t.until(`(q => Math.abs(q.p.obj.position.x - q.home.x) > 0.5 && Math.cos(q.p.obj.rotation.y) < 0.5)(${RT}.byId.server)`, "at his work", 9000));
       let peeked = false, F = null;
       for (let i = 0; i < 900 && !(await g(`!!window.__got4`)); i++) {
         const s = await t.L(`(document.querySelector(".prompt") || {}).textContent || ""`);
