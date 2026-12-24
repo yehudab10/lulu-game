@@ -28,12 +28,14 @@ export const taken = chairs => Math.ceil(chairs * TUNE.insp.takes);
 export const chairPrice = owned => Math.round(TUNE.chair.price + TUNE.chair.more * Math.max(0, owned - TUNE.chair.start));
 
 // ── a long summer, four kinds of players (an hour of play at a time) ──
-/** chairs: how many she puts out · read: how often she reads somebody right · run: m/s she really covers in the twenty seconds · pack: takes the rope down when the lifeguard shouts the second time. */
+/** chairs: how many she puts out · read: how often she reads somebody right · slow: how much longer than a quick player she needs in the twenty seconds. */
 export const PLAYERS = {
-    careful: { chairs: 12, read: 0.85, run: 3.6, pack: false, drink: true, name: 0.92 }, careless: { chairs: 22, read: 0.6, run: 3.3, pack: false, drink: false, name: 0.8 }, greedy: { chairs: 40, read: 0.5, run: 3.3, pack: false, drink: false, name: 0.75 }, legal: { chairs: 8, read: 0.8, run: 3, pack: false, drink: false, name: 1, paper: "real" },
+    careful: { chairs: 12, read: 0.85, slow: 1.1, drink: true, name: 0.92 }, careless: { chairs: 22, read: 0.6, slow: 1.2, drink: false, name: 0.8 }, greedy: { chairs: 40, read: 0.5, slow: 1.2, drink: false, name: 0.75 }, legal: { chairs: 8, read: 0.8, slow: 1.2, drink: false, name: 1, paper: "real" },
 };
-/** How much of the birthday she gets done in `secs`: the rope, the sign, then a hat at a time along the rows. → { rope, sign, hats: share } */
-export function birthday(chairs, seated, run, secs) { const rows = Math.max(1, Math.ceil(chairs / TUNE.cols)), walk = 9 + rows * TUNE.cols * TUNE.gapX * 0.82 + rows * TUNE.gapZ, m = run * Math.max(0, secs - 2.6); const k = seated ? Math.max(0, Math.min(1, (m - 9) / Math.max(1, walk - 9))) : 1; return { rope: m < 4, sign: m < 7, hats: k }; }
+/** How much of the birthday she gets done in `secs`, by the clock of the real thing (scripts/tests3d/ilbeachrun.js runs it with the stick: a second and a half to understand, the rope,
+ *  the sign, the first row reached at ~6.9 s, 5.9 s a row with her arms full of hats). slow: ×, somebody less quick than that. → { rope, sign, hats: share } */
+export const RUN = { rope: 3.4, sign: 4.2, first: 6.9, row: 5.9 };
+export function birthday(chairs, seated, slow, secs) { const rows = Math.max(1, Math.ceil(chairs / TUNE.cols)); return { rope: secs < RUN.rope * slow, sign: secs < RUN.sign * slow, hats: seated ? Math.max(0, Math.min(1, (secs - RUN.first * slow) / (RUN.row * slow * rows))) : 1 }; }
 export function simulate(who, hours = 200, rnd = Math.random) {
     const P = typeof who === "string" ? PLAYERS[who] : who, ids = Object.keys(TYPES), bag = ids.flatMap(k => Array(TYPES[k].w).fill(k)); let coins = 0, sold = 0, visits = 0, station = 0, bought = 0, own = TUNE.chair.start;
     const buy = () => { while (own < P.chairs) { coins -= chairPrice(own); own++; bought++; } }; buy();
@@ -43,7 +45,7 @@ export function simulate(who, hours = 200, rnd = Math.random) {
             t += next; for (let i = seats.length - 1; i >= 0; i--) if (seats[i] < t) seats.splice(i, 1);
             const ok = legal(rows(), out, P.paper); eye += ok ? 0 : eyes(out, seats.length) * next; if (P.drink && eye > 60 && rnd() < 0.05) { coins -= TUNE.drink; eye -= TUNE.eyes.drink; }
             if (eye >= 100) {      // twenty seconds
-                visits++; eye = TUNE.eyes.after; const secs = TUNE.insp.secs + (P.drink ? TUNE.insp.warn : 0), B = birthday(out, seats.length, P.run * (0.85 + rnd() * 0.3), secs); let bad = 0; for (let i = 0; i < Math.min(TUNE.insp.asks, seats.length); i++) if (rnd() > B.hats) bad++;
+                visits++; eye = TUNE.eyes.after; const secs = TUNE.insp.secs + (P.drink ? TUNE.insp.warn : 0), B = birthday(out, seats.length, P.slow * (0.9 + rnd() * 0.25), secs); let bad = 0; for (let i = 0; i < Math.min(TUNE.insp.asks, seats.length); i++) if (rnd() > B.hats) bad++;
                 const o = outcome(doubt({ rope: B.rope, sign: B.sign, bad, name: rnd() < P.name })); t += secs + 22; if (o === "fine") { coins -= smallFine(out); eye = 30; } if (o === "station") { station++; coins -= bigFine(out); own -= taken(out); t += TUNE.sim.station; seats.length = 0; buy(); out = Math.min(own, P.chairs); t += out * TUNE.sim.place; continue; }
             }
             const type = bag[Math.floor(rnd() * bag.length)], T = TYPES[type], n = T.n[0] + Math.floor(rnd() * (T.n[1] - T.n[0] + 1)), free = out - seats.length; served++; next = Math.max(TUNE.sim.talk, every(out, served)); if (free < n) continue;

@@ -1,7 +1,7 @@
 // 🚗 THE WORST RENTAL CAR (features/rental): the deposit, the insurance, pictures of the scratches, the drive on real input (gas, steering, a wall, the light, the
 // camels, the hand), out of gas, a page closed on the road, Kilometer 101 with the car outside + the Milk run, the bench, the desk; coins add up; nothing leaks.
 module.exports = {
-  name: "rental", viewport: { width: 844, height: 390 }, query: "&enable=town,foot,abroad,jerusalem,telaviv,interiors,perks,pins,atmos,sherut,km101,rental&abroad=il&town=telaviv",
+  name: "rental", viewport: { width: 844, height: 390 }, query: "&enable=town,deadsea,foot,abroad,jerusalem,telaviv,interiors,perks,pins,atmos,sherut,km101,rental&abroad=il&town=telaviv",
   save2d: { totalCoins: 400, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, R = "window.__interiors.room", X = "ctx.rental.debug", D = X + ".X.D", O = "ctx.rental.S.out"; await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
@@ -42,6 +42,8 @@ module.exports = {
     // the bench, five times on and off the road: nothing left behind
     const mem = []; for (let i = 0; i < 5; i++) { await g(`(ctx.rental.S.out = { s: 4300, dir: 1, gas: 1, hits: 0, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "road", gone: true }, ${X}.road(), true)`); if (!await driving()) return; await t.frames(6); mem.push(await g(`[ctx.renderer.info.memory.geometries, ctx.renderer.info.memory.textures]`)); await g(`(${X}.stop(), 1)`); await t.frames(3); }
     t.check("five times on and off the road: nothing left behind", mem[4][0] - mem[1][0] <= 4 && mem[4][1] - mem[1][1] <= 3, JSON.stringify(mem));
+    // the end of the road: the bench, then the beach on foot; the car waits, and it's a row of the van's "where to?"
+    await g(`(ctx.rental.S.out = { s: 4350, dir: 1, gas: 0.6, hits: 0, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "road", gone: true }, ${X}.road(), true)`); if (!await driving()) return; await g(`(${X}.bench(), true)`); await talk([/beach|sea|down|walk/i], async () => await g(`ctx.town.active && ctx.town.id === "deadsea" && ctx.state === "footRun"`)); t.check("from the bench to the Dead Sea, the car waits", await g(`ctx.abroad.at`) === "deadsea" && await g(`ctx.rental.S.out.at`) === "end" && await g(`!!ctx.rental.choice()`)); await g(`(ctx.rental.resume(), true)`); if (!await driving()) return; await g(`(${X}.stop(), 1)`); await t.frames(3);
     // Shabbos comes in while she's on the road: the car stops where it is, the day passes at Kilometer 101; it can't be driven or filled, nothing is paid
     await g(`(ctx.rental.S.out = { s: 1500, dir: 1, gas: 0.5, hits: 0, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "road", gone: true }, ${X}.road(), true)`); if (!await driving()) return; const c9 = await coins(); await g(`(ctx.sherut.debug.R.force.rest = true, ctx.km101.debug.X.shut = null, 1)`); if (!await room("km101")) return; await t.frames(10);
     t.check("Shabbos on the road: a quiet card, Kilometer 101, nothing paid", await coins() === c9 && await g(`ctx.abroad.at`) === "km101" && await g(`${R}.data.closed && !${R}.hots.find(h => h.id === "pump").enabled(${R}) && !ctx.rental.choice()`)); await g(`(ctx.sherut.debug.R.force.rest = null, ctx.km101.debug.X.shut = false, ${R}.opts.exit = () => 0, ${R}.leave(), 1)`); await t.frames(30);

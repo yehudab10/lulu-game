@@ -97,8 +97,8 @@ const untasted = m => m.plates.filter(p => p.s && !p.tasted && p.k > 0).length;
 export const leftovers = m => m.plates.filter(p => p.s && p.k > 0.02).length;
 /** Is there anything on it? An empty plate gets no ring and no words. */
 const has = (m, p) => !!p && (p.lemon ? m.lemon > 0 : p.k > 0.02);
-/** The next plate worth pointing at: an untasted one, nearest; none left = one with something still on it, then the lemonade. */
-function next(m) { const c = m.plates[m.sel] || TABLE; let b = -1, best = 99; m.plates.forEach((p, i) => { if (!has(m, p)) return; const k = Math.hypot(p.x - c.x, p.z - c.z) + (p.lemon ? 20 : p.tasted ? 10 : 0); if (k < best) { best = k; b = i; } }); if (b >= 0) m.sel = b; }
+/** The next plate worth pointing at: an untasted one, nearest; none left = one with something still on it (the lemonade only when she picks it). */
+function next(m) { const c = m.plates[m.sel] || TABLE; let b = -1, best = 99; m.plates.forEach((p, i) => { if (p.lemon || !has(m, p)) return; const k = Math.hypot(p.x - c.x, p.z - c.z) + (p.tasted ? 10 : 0); if (k < best) { best = k; b = i; } }); if (b >= 0) m.sel = b; }
 /** The stick moves the ring to the plate in that direction (up on the screen = away from her = −x; right on the screen = her left = … the lens looks at her). */
 function steer(m, sx, sz) { const c = m.plates[m.sel]; if (!c) return; let b = -1, best = 99; m.plates.forEach((p, i) => { if (i === m.sel || (!p.lemon && p.k <= 0.02) || (p.lemon && !m.lemon)) return; const dx = p.x - c.x, dz = p.z - c.z, l = Math.hypot(dx, dz), dot = (dx * sx + dz * sz) / (l || 1); if (dot > 0.6 && l * (2 - dot) < best) { best = l * (2 - dot); b = i; } }); if (b >= 0) { m.sel = b; tone(760, 0.03, "triangle", 0.04); } }
 

@@ -17,6 +17,7 @@ import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
 import { L, SIGNS, LINES, SKED, COURIER, runTripHooks } from "./data.js";
 import * as CO from "./courier.js";
+import { saveSoon } from "../../core/save.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom, arrive } from "./kit.js";

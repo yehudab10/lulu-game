@@ -64,11 +64,15 @@ export async function ride() {
     if (ctx.sherut && ctx.sherut.on) return ctx.sherut.ask();          // (ci/il-road: the ride itself, its other stops, the tenth passenger)
     ASK.busy = true;
     try {
+        // (🧂 ci/il-sea: whatever else registered as a place over there and isn't one of the two cities — the Dead Sea)
+        const more = ctx.abroad.destinations().filter(d => !CITY[d.id]);
         const i = await choose("Sherut driver", "Where to? I go when I'm full. I'm full when you get in.", [
             `${CITY[S.to] || S.to}<small>${fare()} 💰 · the other city</small>`,
             `✈️ Ben Gurion airport<small>your flight home · it's on your ticket</small>`,
+            ...more.map(d => `${d.name}<small>${fare()} 💰 · ${String(d.line || "").replace(/^the sherut · /, "")}</small>`),
             "‹ Not now",
         ], { emoji: "🚐", color: "#F9A825" });
+        if (i >= 2 && i < 2 + more.length) { ASK.last = "more:" + more[i - 2].id; ctx.abroad.intercity(more[i - 2].id); return ASK.last; }
         ASK.last = i === 0 ? "city" : i === 1 ? "airport" : "no";
         if (i === 0) ctx.abroad.intercity(S.to);
         else if (i === 1) ctx.abroad.sherut();

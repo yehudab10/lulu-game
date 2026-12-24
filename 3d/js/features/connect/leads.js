@@ -25,6 +25,8 @@ export const LEADS = [
         ["Go to the movies! The Dent, on Avenue L. The N fell off the sign, so now it's 'Now show ng.' We love it.", "They're looking for extras at the Dent, I hear. For the MOVIES. You have a face."]),
     L("chopper", 2, "Hoch Air", "a helicopter to the next town, and a pilot who won't look", { midwood: "midwood:chopper", lakewood: "lakewood:chopper" }, c => c.stat("chopperTrips") > 0,
         ["There's a man on East 34th with a helicopter on his roof. He's afraid of heights. He'll take you to Lakewood. I don't ask questions.", "You want to see your own roof from the top? Captain Hoch, East 34th Street. Hold on to your shoes."]),
+    L("deadsea", 3, "The Dead Sea", "a sherut goes all the way down: the water holds you up", "sherut:jerusalem", c => c.been("deadsea") || c.stat("dsFloats") > 0,
+        ["You're ever in Israel, take the sherut down to the Dead Sea. You lie on it. ON it. Don't put your face in.", "My back hasn't been the same since I floated in Ein Kvetch. It was better there. I should go back."]),
     L("coney", 1, "Coney Island", "the Q goes there: a coaster, a wheel, seagulls", "midwood:coneyQ", c => c.been("coney"),
         ["You take the Q the other way, you're at Coney Island. A coaster made of WOOD. Hold your hot dog.", "The seagulls at Coney took my sandwich in 1987. I go back every year. I'm waiting for him."],
         { say: { ima: ["Take the train to Coney, get some air. Don't go on the Krechtzer. I know you'll go on the Krechtzer."] } }),
